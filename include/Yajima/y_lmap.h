@@ -10,6 +10,6 @@ void Y_Misc_SetBoxfillRect(KwlnTask* task, YajimaVec2 position, YSpriteRect rect
 void Y_Misc_SetBoxfillColor(KwlnTask* task, u8 red, u8 green, u8 blue, u8 alpha);
 void Y_Misc_SetBoxfillShown(KwlnTask* task, u8 shown);
 
-s32 FUN_00421ef0(KwlnTask* task);
+s32 Y_Misc_IsLmapProcDone(KwlnTask* task);
 
 #endif

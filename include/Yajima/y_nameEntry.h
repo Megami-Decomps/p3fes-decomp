@@ -21,7 +21,7 @@ typedef struct NameEntrySelectionTweens {
 /* A selection button: 0 unavailable (drawn at half strength), 1 available, 3 not shown yet (it slides in). */
 typedef struct YNameEntrySlot {
     s16 status;                 /* 0x00 */
-    s16 shown;                  /* 0x02 the status FUN_0045c8c0 last started a tween for */
+    s16 shown;                  /* 0x02 the status yTimeLimitDrawButton last started a tween for */
 } YNameEntrySlot;
 
 /* Work of the name-entry screen task (0x1c68 bytes, allocated by the launcher Y_TimeLimit_UpdateMNameEntryTask). */

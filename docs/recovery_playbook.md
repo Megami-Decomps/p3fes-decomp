@@ -462,7 +462,7 @@ declaration because the caller's types, not the callee, are wrong. Evidence is t
 the instruction that moves; the likely real fix is retyping the caller's variables.
 
 - `RwMatrixDestroy` / `func_004c3880` (`include/rw/rwplcore.h`, `RwBool RwMatrixDestroy(RwMatrix*)`):
-  - `src/Yajima/y_stparts.c`, `FUN_004561f0` (MATCH) holds the matrix as a `u32` and passes it on as
+  - `src/Yajima/y_stparts.c`, `Y_StParts_UpdateIconVertices` (MATCH) holds the matrix as a `u32` and passes it on as
     `(void *)matrix`; with the real prototype mwcc rejects `unsigned int` -> `RwMatrix *`. The local
     `extern void FUN_004c3880(u32 matrix);` stays. Fix: type the local `RwMatrix *` together with
     `FUN_004c31b0` (RwMatrixRotate) and `FUN_004c6be0` (RwV3dTransformPoint), which that body also

@@ -110,26 +110,26 @@ typedef struct YLmapMenuWork
     u8 reserved1c2[2];          /* 0x1c2 */
 } YLmapMenuWork;
 
-extern KwlnTask* gp0xffffb9b4;
+extern KwlnTask* gYLmapProcTask;
 
-void FUN_00421fb0(void);
+void Y_Misc_FreeScrCmdState(void);
 void* Y_Misc_UpdateLmapProcTask(KwlnTask* task);
-void FUN_00421f20(void);
+void Y_Misc_InitScrCmdState(void);
 KwlnTask* Y_Misc_CreateLMapMenuProcTask(KwlnTask* parent, s8 slot0, s8 slot1, s8 slot2, s8 slot3, s8 slot4, s8 slot5, s8 location);
-s8 FUN_00423b50(KwlnTask* task);
-s8 FUN_00423b70(KwlnTask* task);
+s8 Y_Misc_GetLMapMenuSelectedPlace(KwlnTask* task);
+s8 Y_Misc_IsLMapMenuPlaceChosen(KwlnTask* task);
 void FUN_00423ba0(KwlnTask* task);
 s32 FUN_00423bf0(KwlnTask* task);
-void FUN_00423c10(KwlnTask* task, s8 slotId);
+void Y_Misc_SelectLMapMenuPlace(KwlnTask* task, s8 slotId);
 void FUN_00423fc0(KwlnTask* task);
-void FUN_00423cd0(KwlnTask* task);
+void Y_Misc_PlaceLMapMenuSprites(KwlnTask* task);
 void* Y_Misc_UpdateBoxfillProcTask(KwlnTask* task);
 void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task);
 
 // FUN_00421760
-KwlnTask** FUN_00421760(void)
+KwlnTask** Y_Misc_GetLmapProcTaskSlot(void)
 {
-    return &gp0xffffb9b4;
+    return &gYLmapProcTask;
 }
 
 // FUN_00421770
@@ -142,7 +142,7 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
     switch (work->state)
     {
         case 0:
-            FUN_00421f20();
+            Y_Misc_InitScrCmdState();
             work->scriptRequest = H_Cdvd_Request("field/script/lmap.bf", 0);
             work->state = 1;
             break;
@@ -213,7 +213,7 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
             work->state = 8;
             break;
         case 8:
-            FUN_00426040(work->mapTask, FUN_00423b50(work->menuTask));
+            FUN_00426040(work->mapTask, Y_Misc_GetLMapMenuSelectedPlace(work->menuTask));
             if (FUN_00426070(work->mapTask) != 1 && FUN_00423bf0(work->menuTask) != 0)
             {
                 if (work->dataRequest != NULL)
@@ -231,18 +231,18 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
                 FUN_00423fc0(work->menuTask);
                 if (gYScrCmdState->flag_09 == 1)
                 {
-                    FUN_00423c10(work->menuTask, gYScrCmdState->unk_0a);
+                    Y_Misc_SelectLMapMenuPlace(work->menuTask, gYScrCmdState->unk_0a);
                 }
                 work->state = 10;
             }
             break;
         case 10:
-            FUN_00426040(work->mapTask, FUN_00423b50(work->menuTask));
-            if (FUN_00423b70(work->menuTask) == 1)
+            FUN_00426040(work->mapTask, Y_Misc_GetLMapMenuSelectedPlace(work->menuTask));
+            if (Y_Misc_IsLMapMenuPlaceChosen(work->menuTask) == 1)
             {
                 FUN_00426050(work->mapTask);
-                work->scriptTask = scrCreateTaskFromScriptMemory(10, work->scriptBuffer, work->scriptSize, FUN_00423b50(work->menuTask) + 1);
-                FUN_00425d30(work->mapTask, work->location, FUN_00423b50(work->menuTask));
+                work->scriptTask = scrCreateTaskFromScriptMemory(10, work->scriptBuffer, work->scriptSize, Y_Misc_GetLMapMenuSelectedPlace(work->menuTask) + 1);
+                FUN_00425d30(work->mapTask, work->location, Y_Misc_GetLMapMenuSelectedPlace(work->menuTask));
                 work->state = 11;
             }
             break;
@@ -251,7 +251,7 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
         case 12:
             if (kwlnTaskExists(work->scriptTask) == 0)
             {
-                work->location = FUN_00423b50(work->menuTask);
+                work->location = Y_Misc_GetLMapMenuSelectedPlace(work->menuTask);
                 FUN_00425d10(work->mapTask, work->location);
                 work->state = 10;
                 if (gYLmapQuitRequest == 1)
@@ -261,9 +261,9 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
                     {
                         kwlnTaskDestroyWithHierarchy(work->menuTask);
                     }
-                    if (kwlnTaskExists(*FUN_00426090()) == 1)
+                    if (kwlnTaskExists(*Y_Misc_GetLmapMoveTaskSlot()) == 1)
                     {
-                        kwlnTaskDestroyWithHierarchy(*FUN_00426090());
+                        kwlnTaskDestroyWithHierarchy(*Y_Misc_GetLmapMoveTaskSlot());
                     }
                     if (kwlnTaskExists(work->mapTask) == 1)
                     {
@@ -292,19 +292,21 @@ void Y_Misc_DestroyLmapProcTask(KwlnTask* task)
     YLmapProcWork* work;
 
     work = task->workData;
-    FUN_00421fb0();
+    Y_Misc_FreeScrCmdState();
     MT_Scene_Destroy();
     RwFree(work->scriptBuffer);
     RwFree(task->workData);
 }
 
+/* Create the 'y_lmap proc' task (priority 0x106f), clearing and filling gp0xffffb9b4 with it. Stores the start
+ * location and four byte arguments from script command 119 in YLmapProcWork. */
 // FUN_00421DE0
 KwlnTask* Y_Misc_CreateLmapProcTask(s8 location, s8 param0, s8 param1, s8 param2, s8 param3)
 {
     YLmapProcWork* work;
     KwlnTask* task;
 
-    memset(&gp0xffffb9b4, 0, 4);
+    memset(&gYLmapProcTask, 0, 4);
     work = RwCalloc(1, sizeof(YLmapProcWork), rwMEMHINTDUR_GLOBAL);
     if (work == NULL)
     {
@@ -323,12 +325,12 @@ KwlnTask* Y_Misc_CreateLmapProcTask(s8 location, s8 param0, s8 param1, s8 param2
     {
         work->unk_11 = 2;
     }
-    gp0xffffb9b4 = task;
+    gYLmapProcTask = task;
     return task;
 }
 
 // FUN_00421EF0
-s32 FUN_00421ef0(KwlnTask* task)
+s32 Y_Misc_IsLmapProcDone(KwlnTask* task)
 {
     return ((YLmapProcWork*)task->workData)->state == 0xf;
 }
@@ -340,7 +342,7 @@ HCdvd* Y_Misc_GetLmapProcDataRequest(KwlnTask* task)
 }
 
 // FUN_00421F20
-void FUN_00421f20(void)
+void Y_Misc_InitScrCmdState(void)
 {
     gYScrCmdState = RwCalloc(1, sizeof(YScrCmdState), rwMEMHINTDUR_GLOBAL);
     gYScrCmdState->param[0] = 0;
@@ -356,17 +358,17 @@ void FUN_00421f20(void)
 }
 
 // FUN_00421FB0
-void FUN_00421fb0(void)
+void Y_Misc_FreeScrCmdState(void)
 {
     RwFree(gYScrCmdState);
     gYScrCmdState = NULL;
 }
 
-/* measured: FUN_004222d0 nd 231 -> 0 with auto_inline on at this definition (retail expands the ease into both coordinates; the standalone copy stays for y_stparts.c). */
+/* measured: Y_Misc_EaseVec2 nd 231 -> 0 with auto_inline on at this definition (retail expands the ease into both coordinates; the standalone copy stays for y_stparts.c). */
 #pragma push
 #pragma auto_inline on
 // FUN_00421FE0
-f32 FUN_00421fe0(s8 mode, s16 from, s16 to, s16 time, s16 duration)
+f32 Y_Misc_EaseValue(s8 mode, s16 from, s16 to, s16 time, s16 duration)
 {
     if (time == duration)
     {
@@ -407,18 +409,21 @@ f32 fclEaseInterpolate(char mode, f32 from, f32 to, f32 time, f32 duration)
 }
 
 // FUN_004222D0
-void FUN_004222d0(YajimaVec2* position, char mode, s16 fromX, s16 toX, s16 fromY, s16 toY, s16 frame, s16 duration)
+void Y_Misc_EaseVec2(YajimaVec2* position, char mode, s16 fromX, s16 toX, s16 fromY, s16 toY, s16 frame, s16 duration)
 {
     YajimaVec2 result;
 
-    result.x = FUN_00421fe0(mode, fromX, toX, frame, duration);
-    result.y = FUN_00421fe0(mode, fromY, toY, frame, duration);
+    result.x = Y_Misc_EaseValue(mode, fromX, toX, frame, duration);
+    result.y = Y_Misc_EaseValue(mode, fromY, toY, frame, duration);
     *position = result;
 }
 
 /* measured: Y_Misc_UpdateBoxfillProcTask edits 62 -> 0 with loop invariants on (the rwGlobals page address is formed once ahead of the vertex loop), as in H_Cursor_UpdateTask. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Update callback of the 'y_boxfill proc' tasks: sets the 2D render states and, unless `shown` is 1, draws the
+ * four-corner filled rectangle (position, size, per-corner colour, depth) as a triangle strip; state 2 ends the
+ * task. */
 // FUN_00422670
 void* Y_Misc_UpdateBoxfillProcTask(KwlnTask* task)
 {
@@ -479,6 +484,8 @@ void Y_Misc_DestroyBoxfillProcTask(KwlnTask* task)
 /* measured: Y_Misc_CreateBoxfillProcTask edits 18 -> 0 with loop invariants on (the colour constants 0xff and 0x80 are formed once ahead of the loop) and the declaration order. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Create a 'y_boxfill proc' task: type 0 auto priority 0x106f, 1 priority 0x1065, 2 priority 0x18a7, 3 priority
+ * 0x18a6. White, half-alpha corners, depth 1, a default rectangle of 8 font heights. */
 // FUN_004229D0
 KwlnTask* Y_Misc_CreateBoxfillProcTask(KwlnTask* parent, YajimaVec2 position, s8 type)
 {
@@ -576,7 +583,7 @@ void Y_Misc_SetBoxfillShown(KwlnTask* task, u8 shown)
 /* Residual: 15 edits of 684 instructions (same length), all register colouring in state 6's loop: retail keeps the cell index in $s4 and the frame in $s5
  * (ours: $s5 and $s4) and the selected cell's y in $s7 with the cell's own y in $s6 (ours: the reverse); ra_want finds the pair is a single vreg-order
  * swap (v33 vs v110) that no declaration or statement order reached (declaration hill-climb 80 steps, the four orders of frame/targetY/y: 18-31).
- * 1,774 -> 15 edits came from: dont_inline on (the ease FUN_00421fe0 is a call here, inlined in FUN_004222d0), the backdrop as a macro (retail expands it
+ * 1,774 -> 15 edits came from: dont_inline on (the ease Y_Misc_EaseValue is a call here, inlined in Y_Misc_EaseVec2), the backdrop as a macro (retail expands it
  * in every state; a static inline helper is not expanded under dont_inline), the sprite-name if chain (6, 7, not 24; a switch tests the labels in the
  * other order), direct subscripts, opt_lifetimes on (529 -> 480 nd), opt_loop_invariants on (164 -> 35: the -219.0f and 19.0f loop constants are formed
  * ahead of their loops), `return NULL` for the unconfirmed state-3 exit (35 -> 26; a `break` jumps to the shared exit), the clamp comparing against
@@ -587,6 +594,9 @@ void Y_Misc_SetBoxfillShown(KwlnTask* task, u8 shown)
 #pragma dont_inline on
 #pragma opt_lifetimes on
 #pragma opt_loop_invariants on
+/* Update callback of the 'y_LMapMenu proc' task (the lmap place menu): 0 loads the sprite pack from the lmap
+ * archive, 1 builds the sprites and cell positions, 2-3 wait for the show request, 3 slides the entries in, 5
+ * handles Up / Down / Cross, 6 collapses the chosen entry, 12 settled, 13 ends. */
 // FUN_00422CE0
 void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
 {
@@ -606,7 +616,7 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
     switch (work->state)
     {
         case 0:
-            work->pack = func_00112420(H_Cdvd_ArchiveGetFile(Y_Misc_GetLmapProcDataRequest(*FUN_00421760()), 12, &size));
+            work->pack = func_00112420(H_Cdvd_ArchiveGetFile(Y_Misc_GetLmapProcDataRequest(*Y_Misc_GetLmapProcTaskSlot()), 12, &size));
             work->state = 1;
         case 1:
             if (H_Maestro_00111f30(&work->pack->state) == 1)
@@ -696,8 +706,8 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
 
                     frame = work->anim[i].frame;
                     y = work->cellPos[i].y;
-                    result.x = FUN_00421fe0(1, -219, 19, frame, 15);
-                    result.y = FUN_00421fe0(1, y, y, frame, 15);
+                    result.x = Y_Misc_EaseValue(1, -219, 19, frame, 15);
+                    result.y = Y_Misc_EaseValue(1, y, y, frame, 15);
                     work->cellPos[i] = result;
                     if (work->anim[i].frame < 15)
                     {
@@ -711,7 +721,7 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
                     moving = 1;
                 }
             }
-            FUN_00423cd0(task);
+            Y_Misc_PlaceLMapMenuSprites(task);
             if (moving == 0)
             {
                 work->state = 4;
@@ -728,7 +738,7 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
             }
             break;
         case 4:
-            FUN_00423cd0(task);
+            Y_Misc_PlaceLMapMenuSprites(task);
             Y_LMAP_MENU_DRAW_BACKDROP(work, backdrop);
             work->state = 5;
             break;
@@ -769,7 +779,7 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
                     sdkSndStartStream(0, 0, 0, 1);
                 }
             }
-            FUN_00423cd0(task);
+            Y_Misc_PlaceLMapMenuSprites(task);
             Y_LMAP_MENU_DRAW_BACKDROP(work, backdrop);
             break;
         case 6:
@@ -783,8 +793,8 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
                 elapsed = work->anim[i].frame;
                 selectedY = work->cellPos[work->selected].y;
                 currentY = work->cellPos[i].y;
-                result.x = FUN_00421fe0(1, work->cellPos[i].x, work->cellPos[i].x, elapsed, 15);
-                result.y = FUN_00421fe0(1, currentY, selectedY, elapsed, 15);
+                result.x = Y_Misc_EaseValue(1, work->cellPos[i].x, work->cellPos[i].x, elapsed, 15);
+                result.y = Y_Misc_EaseValue(1, currentY, selectedY, elapsed, 15);
                 work->cellPos[i] = result;
                 work->anim[i].frame++;
                 if (work->anim[i].frame >= 15)
@@ -806,11 +816,11 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
                 }
                 work->state = 12;
             }
-            FUN_00423cd0(task);
+            Y_Misc_PlaceLMapMenuSprites(task);
             Y_LMAP_MENU_DRAW_BACKDROP(work, backdrop);
             break;
         case 12:
-            FUN_00423cd0(task);
+            Y_Misc_PlaceLMapMenuSprites(task);
             Y_LMAP_MENU_DRAW_BACKDROP(work, backdrop);
             break;
         case 13:
@@ -832,6 +842,8 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
  * index-first `i * 4` (8 to 11). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Destroy callback of the lmap menu: submits all sprites (25 label sprites, six front and back cells), releases
+ * the sprite pack and frees the work. */
 // FUN_00423790
 void Y_Misc_DestroyLMapMenuProcTask(KwlnTask* task)
 {
@@ -872,6 +884,8 @@ void Y_Misc_DestroyLMapMenuProcTask(KwlnTask* task)
 /* measured: Y_Misc_CreateLMapMenuProcTask edits 15 -> 0 with loop invariants on (the s8 location is narrowed once ahead of the search loop). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Create the 'y_LMapMenu proc' task: the six slot arguments say which places are offered (slotN == 1 adds place N
+ * to slotId[]); the entry for `location` starts selected. */
 // FUN_004238B0
 KwlnTask* Y_Misc_CreateLMapMenuProcTask(KwlnTask* parent, s8 slot0, s8 slot1, s8 slot2, s8 slot3, s8 slot4, s8 slot5, s8 location)
 {
@@ -938,7 +952,7 @@ KwlnTask* Y_Misc_CreateLMapMenuProcTask(KwlnTask* parent, s8 slot0, s8 slot1, s8
 #pragma pop
 
 // FUN_00423B50
-s8 FUN_00423b50(KwlnTask* task)
+s8 Y_Misc_GetLMapMenuSelectedPlace(KwlnTask* task)
 {
     YLmapMenuWork* work;
 
@@ -947,7 +961,7 @@ s8 FUN_00423b50(KwlnTask* task)
 }
 
 // FUN_00423B70
-s8 FUN_00423b70(KwlnTask* task)
+s8 Y_Misc_IsLMapMenuPlaceChosen(KwlnTask* task)
 {
     s8 state;
 
@@ -981,11 +995,13 @@ s32 FUN_00423bf0(KwlnTask* task)
     return ((YLmapMenuWork*)task->workData)->state > 1;
 }
 
-/* measured: FUN_00423c10 nd 130 -> 0 with loop invariants on (the s8 id is narrowed once ahead of the loop) and the declaration order. */
+/* measured: Y_Misc_SelectLMapMenuPlace nd 130 -> 0 with loop invariants on (the s8 id is narrowed once ahead of the loop) and the declaration order. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Choose a place in the lmap menu by place id without input. Finds the entry whose slotId == the place id, sets
+ * selected to it, clears the entry values, state = 6 (as if Cross was pressed) and gYScrCmdState->unk_07 = 1. */
 // FUN_00423C10
-void FUN_00423c10(KwlnTask* task, s8 slotId)
+void Y_Misc_SelectLMapMenuPlace(KwlnTask* task, s8 slotId)
 {
     s32 i;
     YLmapMenuEntry* entry;
@@ -1017,12 +1033,15 @@ void FUN_00423c10(KwlnTask* task, s8 slotId)
 }
 #pragma pop
 
-/* measured: FUN_00423cd0 edits 371 -> 0 with loop invariants on (the float and colour constants are formed once ahead of the loop) and the sprite index kept in a local
+/* measured: Y_Misc_PlaceLMapMenuSprites edits 371 -> 0 with loop invariants on (the float and colour constants are formed once ahead of the loop) and the sprite index kept in a local
  * (each store address is the shared work + index * 4, not the distributed form). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Position and show/hide the sprites of every entry of the lmap menu from the cell positions. For every menu
+ * entry: sets the two label sprites (slotId * 2 + 0xb / + 0xc; the selected one shows the highlighted variant at
+ * depth 10). */
 // FUN_00423CD0
-void FUN_00423cd0(KwlnTask* task)
+void Y_Misc_PlaceLMapMenuSprites(KwlnTask* task)
 {
     YLmapMenuWork* work;
     s32 i;

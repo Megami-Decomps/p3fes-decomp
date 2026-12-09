@@ -9,7 +9,7 @@
  * every function is byte-identical in SOURCE to its y_runtime original (verified
  * by diffing each block), and 265 of 378 Yajima markers still MATCH with none
  * lost and nothing over window.  Three functions moved on normalized_diff --
- * FUN_0045CE90 2022->2071, FUN_0045D990 900->947, Y_TimeLimit_UpdateMNameKeyProcTask 392->516 -- purely
+ * yTimeNameDrawKeyboard 2022->2071, yTimeNameDrawReveal 900->947, Y_TimeLimit_UpdateMNameKeyProcTask 392->516 -- purely
  * because a smaller translation unit assigns $gp/small-data slots differently.
  * Adding y_timeLimit.h to the old y_runtime.c does NOT reproduce it, so it is the
  * TU boundary itself, not an include or a lost pragma.  These numbers should
@@ -76,7 +76,7 @@ typedef struct YPositionWork {
 } YPositionWork;
 extern char gp0xffffae24[4];
 extern YTimerPulseCell gYTimerPulseCells[9]; // 006b4b80
-/* One two-byte glyph of a typed name and its terminator: the text FUN_0045ce90 hands to the font (0x007ce6fc). */
+/* One two-byte glyph of a typed name and its terminator: the text yTimeNameDrawKeyboard hands to the font (0x007ce6fc). */
 extern char gNameEntryGlyphText[4];
 extern u8* gNameEntryRowText[6];
 
@@ -118,7 +118,7 @@ extern u8* gNameEntryRowText[6];
 
 
 
-void FUN_0045c8c0(KwlnTask *task, s32 index);
+void yTimeLimitDrawButton(KwlnTask *task, s32 index);
 void Y_TimeLimit_DestroyMNameEntryTask(KwlnTask *task);
 
 
@@ -141,7 +141,7 @@ void Y_TimeLimit_DestroyMNameEntryTask(KwlnTask *task);
 
 /* W212: first divergence is offset 216 after an exact prefix; the residual begins with
  * retail retaining the divided float in $f2 while this build puts it in $f0.  The
- * FUN_0045b620 template shares calls but not this straight-line float lifetime shape. */
+ * yTimeLimitDrawScaledSprite template shares calls but not this straight-line float lifetime shape. */
 
 
 
@@ -341,7 +341,7 @@ typedef struct {
 
 /* W212: first divergence is offset 40 (global-base setup and saved work pointer);
  * the 260-byte object deficit confirms a full four-direction path reconstruction,
- * not the matched FUN_00431aa0 dispatch idiom. */
+ * not the matched Y_Misc_PickFollowerDirectionLeftHand dispatch idiom. */
 
 
 
@@ -470,14 +470,14 @@ void Y_TimeLimit_Stop(void)
 
 
 // FUN_0045A430
-void FUN_0045a430(char enabled)
+void Y_TimeLimit_SetFrozen(char frozen)
 {
     YTimerWork *work;
 
     if (gYTimerTask != NULL) {
         work = gYTimerTask->workData;
-        work->enabled = enabled;
-        if (enabled == '\0') {
+        work->frozen = frozen;
+        if (frozen == '\0') {
             work->stopTime = gFrameCount - work->unk_5c;
         } else {
             work->unk_5c = gFrameCount - work->stopTime;
@@ -492,8 +492,11 @@ void FUN_0045a430(char enabled)
  * The final 0x57 record now uses those independent reads: object 1784/2128
  * (83.8%); the retail-only tail still begins at byte offset 0x6e4. */
 #pragma opt_pulloutconstants off
+/* Draw the countdown clock (frame, colon and the four digits). Draws the clock face from the sprite set: sprite 0
+ * (frame) at (16, 140) scaled by YTimerWork.scale, sprite 0x14 (colon) and the four digit sprites digit[0..3] + 10
+ * at fixed offsets. */
 // FUN_0045A490
-void FUN_0045a490(void)
+void Y_TimeLimit_DrawClock(void)
 {
   YTimerWork* timeLimit;
   MaestroRenderNode* sprite;
@@ -584,8 +587,11 @@ void FUN_0045a490(void)
 #pragma opt_pulloutconstants reset
 #pragma pop
 #pragma opt_propagation reset
+/* Count the clock down (one second per 30 frames), rebuild its digits and draw the pulsing second marker. While
+ * frozen == 0 and seconds != 0: pulsePhase = frames since stopTime; draws the pulsing marker of the current of the
+ * nine gYTimerPulseCells (alpha 255 - 255 sin(pi/30 * phase)). */
 // FUN_0045ACE0
-void FUN_0045ace0(void)
+void Y_TimeLimit_UpdateCountdown(void)
 {
     YTimerWork* work;
     YTimerPulseCell* cell;
@@ -598,7 +604,7 @@ void FUN_0045ace0(void)
     if (gYTimerTask != NULL) {
         work = gYTimerTask->workData;
         if (gYTimerTask != NULL) {
-            if (work->enabled == 0 && work->seconds != 0) {
+            if (work->frozen == 0 && work->seconds != 0) {
                 work->pulsePhase = gFrameCount - work->stopTime;
             }
             for (i = 0; i < 9; i++) {
@@ -613,7 +619,7 @@ void FUN_0045ace0(void)
                     campD8SubmitSprite(sprite);
                 }
             }
-            if (work->enabled == 0 && work->seconds != 0 && work->pulsePhase >= 30) {
+            if (work->frozen == 0 && work->seconds != 0 && work->pulsePhase >= 30) {
                 work->stopTime = gFrameCount;
                 work->pulseIndex++;
                 if (work->pulseIndex >= 9) {
@@ -635,7 +641,7 @@ void FUN_0045ace0(void)
 #pragma opt_loop_invariants reset
 
 // FUN_0045AF40
-u32 FUN_0045af40(void)
+u32 Y_TimeLimit_GetSeconds(void)
 {
     if (gYTimerTask == NULL) {
         return 0xffffffff;
@@ -644,7 +650,7 @@ u32 FUN_0045af40(void)
 }
 
 // FUN_0045AF70
-void FUN_0045af70(u8 value)
+void Y_TimeLimit_SetPaused(u8 value)
 {
     if (gYTimerTask != NULL) {
         ((YTimerWork *)gYTimerTask->workData)->paused = value;
@@ -841,6 +847,8 @@ s32 yTimeTrackIsIdle(NameTweenState* track)
   return idle;
 }
 
+/* Progress 0..1 of a name entry tween track: 1 when finished, 0 when idle, otherwise the position of the track's
+ * timer between its first delay and its last hold. */
 // FUN_0045B4E0
 f32 yTimeTrackProgress(NameTweenState* track)
 {
@@ -891,8 +899,9 @@ f32 yTimeTrackProgress(NameTweenState* track)
   return progress;
 }
 
+/* Draw one sprite of the name entry sprite set with a scale and alpha (optionally centred). */
 // FUN_0045B620
-void FUN_0045b620(u32 frame, f32 x, f32 y, f32 scaleX, f32 scaleY, u8 alpha, s32 centered)
+void yTimeLimitDrawScaledSprite(u32 frame, f32 x, f32 y, f32 scaleX, f32 scaleY, u8 alpha, s32 centered)
 {
     MaestroRenderNode *sprite;
     f32 width;
@@ -970,11 +979,14 @@ static inline s32 nameEntryFirstPress(u16 buttons)
     return pressed;
 }
 
-/* measured: FUN_0045b8f0 nd 394 -> 0 with opt_loop_invariants (retail hoists the pad and grid bases out of the four scan loops) */
+/* measured: yTimeLimitMoveGridCursor nd 394 -> 0 with opt_loop_invariants (retail hoists the pad and grid bases out of the four scan loops) */
 #pragma push
 #pragma opt_loop_invariants on
+/* Move the name entry grid cursor with the D-pad over the glyph grid (skipping empty cells). Remembers the
+ * previous column / row / cell, then for each of the four D-pad directions (repeat events of the raw and virtual
+ * pad) steps cursorRow (6 rows) / cursorColumn (20 columns) in gNameEntryGrid skipping cells < 0. */
 // FUN_0045B8F0
-void FUN_0045b8f0(KwlnTask *task)
+void yTimeLimitMoveGridCursor(KwlnTask *task)
 {
     YNameEntryWork *work;
 
@@ -1042,7 +1054,7 @@ void FUN_0045b8f0(KwlnTask *task)
 #pragma pop
 
 // FUN_0045BCB0
-void FUN_0045bcb0(KwlnTask *task, u16 *glyph)
+void yTimeLimitInsertGlyph(KwlnTask *task, u16 *glyph)
 {
     YNameEntryWork *work;
 
@@ -1064,7 +1076,7 @@ void FUN_0045bcb0(KwlnTask *task, u16 *glyph)
 }
 
 // FUN_0045BD90
-void FUN_0045bd90(KwlnTask* task)
+void yTimeLimitUpdateInput(KwlnTask* task)
 {
     u16 character[2];
     s32 secondPosition;
@@ -1238,7 +1250,7 @@ void FUN_0045bd90(KwlnTask* task)
     }
     if (nameEntryFirstPress(HPAD_BTN_CROSS) && canInsert > 0) {
         memcpy(character, gNameEntryRowText[work->cursorRow] + work->cursorColumn * 2, 2);
-        FUN_0045bcb0(task, character);
+        yTimeLimitInsertGlyph(task, character);
         sdkSndStartStream(0, 0, 0, 1);
         return;
     }
@@ -1276,7 +1288,7 @@ void FUN_0045bd90(KwlnTask* task)
         work->selectionFlash[4] = 1;
         sdkSndStartStream(0, 0, 0, 0);
     }
-    FUN_0045b8f0(task);
+    yTimeLimitMoveGridCursor(task);
 }
 /* Screen position of a name grid column / row: five columns per block, the block origins are 0x1e, 0xb2, 0x146 and 0x1da. */
 static inline s32 nameEntryCellX(s32 column)
@@ -1306,11 +1318,11 @@ static inline s32 nameEntryCellY(s32 row)
     return row * 25 + 0xe5;
 }
 
-/* FUN_0045c530: the pulse of the name grid cursor (a 60-frame tween started after 90 idle frames on one cell).  No
+/* yTimeLimitDrawIdlePulse: the pulse of the name grid cursor (a 60-frame tween started after 90 idle frames on one cell).  No
    pragma: with the track passed as a pointer b210 re-forms `&work->cursorPulse` at each call as retail does; the earlier
    body cast the address to an int, which is kept in a saved register, and compensated with opt_common_subs off. */
 // FUN_0045C530
-void FUN_0045c530(KwlnTask *task)
+void yTimeLimitDrawIdlePulse(KwlnTask *task)
 {
     YNameEntryWork *work;
     s32 row;
@@ -1356,18 +1368,18 @@ void FUN_0045c530(KwlnTask *task)
             alpha = (u8)(255.0f * (1.0f - progress));
             scale = 1.0f + (1.0f - progress);
         }
-        FUN_0045b620(0xf, (f32)(x - 12), (f32)(y - 12), scale, scale, alpha, 1);
+        yTimeLimitDrawScaledSprite(0xf, (f32)(x - 12), (f32)(y - 12), scale, scale, alpha, 1);
     }
 }
 
 /* Sprite draws of the name-entry screen: a frame of the screen's sprite sheet at (x, y) with the given opacity.
    Retail passes a never-set register or stack word as the first argument of func_001159f0 / func_00115bc0, and a
-   different one from call site to call site: $s6 and $s7 in FUN_0045c8c0 (0x0045ca7c, 0x0045cd40); the incoming $a0,
-   $s7 and the words at 0xB4, 0xB0, 0xAC, 0xA8, 0xA4 and 0xA0($sp) in FUN_0045ce90 (0x0045cedc, 0x0045d010, 0x0045d3a0,
-   0x0045d478, 0x0045d548, 0x0045d644, 0x0045d78c, 0x0045d7e8); $s3 and 0xA4($sp) in FUN_0045d990 (0x0045da5c,
+   different one from call site to call site: $s6 and $s7 in yTimeLimitDrawButton (0x0045ca7c, 0x0045cd40); the incoming $a0,
+   $s7 and the words at 0xB4, 0xB0, 0xAC, 0xA8, 0xA4 and 0xA0($sp) in yTimeNameDrawKeyboard (0x0045cedc, 0x0045d010, 0x0045d3a0,
+   0x0045d478, 0x0045d548, 0x0045d644, 0x0045d78c, 0x0045d7e8); $s3 and 0xA4($sp) in yTimeNameDrawReveal (0x0045da5c,
    0x0045de8c).  Each draw therefore has its own uninitialised local, which is what an inline wrapper with a local of
    its own expands to; one function-scope local passed by every call is a single saved register (measured on
-   FUN_0045d990: 53 edit instructions that way, 0 with the wrapper).  The callees ignore the argument and allocate the
+   yTimeNameDrawReveal: 53 edit instructions that way, 0 with the wrapper).  The callees ignore the argument and allocate the
    node themselves. */
 static inline void nameEntryDrawSprite(s32 frame, f32 x, f32 y, u8 alpha)
 {
@@ -1391,14 +1403,14 @@ typedef struct NameEntryButton {
     s32 y;                      /* 0x0c */
 } NameEntryButton;
 
-/* FUN_0045c8c0 draws one selection button: sliding in while its status is 3, otherwise the plain button with the lit
+/* yTimeLimitDrawButton draws one selection button: sliding in while its status is 3, otherwise the plain button with the lit
    one over it (half strength while the button is unavailable) and the flash of a press. */
 #pragma push
-/* measured: FUN_0045c8c0 35 edit instructions -> 0 with opt_lifetimes (x and y are $s2/$s5 around the slide tween and
+/* measured: yTimeLimitDrawButton 35 edit instructions -> 0 with opt_lifetimes (x and y are $s2/$s5 around the slide tween and
    $s5/$s6 around the flash tween: one pair of locals whose live ranges are coloured separately). */
 #pragma opt_lifetimes on
 // FUN_0045C8C0
-void FUN_0045c8c0(KwlnTask *task, s32 index)
+void yTimeLimitDrawButton(KwlnTask *task, s32 index)
 {
     YNameEntryWork *work = task->workData;
     NameEntryButton buttons[6] = {
@@ -1457,7 +1469,7 @@ void FUN_0045c8c0(KwlnTask *task, s32 index)
         x = (s32)position[0];
         y = (s32)position[1];
         scale = 1.0f + progress / 3.0f;
-        FUN_0045b620(buttons[index].litFrame, (f32)x, (f32)y, scale, scale, alpha, 1);
+        yTimeLimitDrawScaledSprite(buttons[index].litFrame, (f32)x, (f32)y, scale, scale, alpha, 1);
     }
     if (*status != *shown) {
         if (*status == 0) {
@@ -1483,7 +1495,7 @@ void FUN_0045c8c0(KwlnTask *task, s32 index)
 #pragma pop
 
 // FUN_0045CDD0
-void FUN_0045cdd0(KwlnTask *task, s32 mode)
+void yTimeNameDrawSelections(KwlnTask *task, s32 mode)
 {
     YNameEntryWork *work;
     YNameEntrySlot *slot;
@@ -1496,25 +1508,25 @@ void FUN_0045cdd0(KwlnTask *task, s32 mode)
             slot->status = 0;
         }
     }
-    FUN_0045c8c0(task, 0);
-    FUN_0045c8c0(task, 1);
-    FUN_0045c8c0(task, 2);
-    FUN_0045c8c0(task, 4);
-    FUN_0045c8c0(task, 5);
+    yTimeLimitDrawButton(task, 0);
+    yTimeLimitDrawButton(task, 1);
+    yTimeLimitDrawButton(task, 2);
+    yTimeLimitDrawButton(task, 4);
+    yTimeLimitDrawButton(task, 5);
 }
 
-/* FUN_0045ce90 draws the name-entry screen while it is in use: the backdrop, the two mode labels, the selection
+/* yTimeNameDrawKeyboard draws the name-entry screen while it is in use: the backdrop, the two mode labels, the selection
    buttons, the name fields with their cursor, the 24 cell plates with the highlight of the cursor's block, the cursor,
    the glyph rows and the two names typed so far (Persona 4's yTimeNameDrawKeyboard).  `x` is in turn the screen x of
    the name cursor, of a plate and of the grid cursor, and the grid column in the glyph loop. */
 #pragma push
-/* measured: FUN_0045ce90 40 edit instructions without opt_loop_invariants (the glyph row and its y are formed in the
+/* measured: yTimeNameDrawKeyboard 40 edit instructions without opt_loop_invariants (the glyph row and its y are formed in the
    column loop's preheader, 0x0045d66c), 36 without opt_lifetimes (the grid column, a later live range of `x`, takes
    $s3 ahead of the row counter), 63 with neither, 0 with both. */
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 // FUN_0045CE90
-void FUN_0045ce90(KwlnTask *task)
+void yTimeNameDrawKeyboard(KwlnTask *task)
 {
     YNameEntryWork *work;
     YNameEntryWork *fieldWork;
@@ -1571,7 +1583,7 @@ void FUN_0045ce90(KwlnTask *task)
     nameEntryDrawSprite(0x11, (f32)(originX + 0x69), (f32)originY, inactiveAlpha);
     nameEntryDrawSprite(0x13, (f32)originX, (f32)(originY + 0x14), activeAlpha);
     nameEntryDrawSprite(0x12, (f32)(originX + 0x69), (f32)(originY + 0x14), activeAlpha);
-    FUN_0045cdd0(task, 0);
+    yTimeNameDrawSelections(task, 0);
     if (work->unk_1c34 != 0) {
         alpha = 0xff;
     }
@@ -1618,7 +1630,7 @@ void FUN_0045ce90(KwlnTask *task)
             }
         }
     }
-    FUN_0045c530(task);
+    yTimeLimitDrawIdlePulse(task);
     if (work->state != 3) {
         row = work->cursorRow;
         column = work->cursorColumn;
@@ -1674,17 +1686,20 @@ void FUN_0045ce90(KwlnTask *task)
 #pragma opt_lifetimes reset
 #pragma pop
 
-/* FUN_0045d990 draws the staged reveal of the name-entry screen: the backdrop, the two frame halves, the 24 cell
+/* yTimeNameDrawReveal draws the staged reveal of the name-entry screen: the backdrop, the two frame halves, the 24 cell
    plates and then the glyph rows (Persona 4's yTimeNameDrawReveal).  `x` is the plate's screen x in the plate loop and
    the grid column in the glyph loop; `y` is the screen y in both. */
 #pragma push
-/* measured: FUN_0045d990 68 edit instructions without opt_loop_invariants (the glyph row base and the row's y are
+/* measured: yTimeNameDrawReveal 68 edit instructions without opt_loop_invariants (the glyph row base and the row's y are
    formed in the column loop's preheader, 0x0045dd10), 16 without opt_lifetimes (the column counter, a second live range
    of `x`, is coloured ahead of the row's track address: $s1/$s2/$s3), 0 with both. */
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Draw the staged reveal of the name entry screen. Draws the name entry screen's intro by stage (0 backdrop tween,
+ * 1 the row origin sprites, 2+ the cell plates and glyphs) from the reveal tweens yTimeNameRevealBackground /
+ * Origin / Rows. */
 // FUN_0045D990
-void FUN_0045d990(KwlnTask *task, s32 stage)
+void yTimeNameDrawReveal(KwlnTask *task, s32 stage)
 {
     YNameEntryWork *work;
     f32 position[2];
@@ -1705,7 +1720,7 @@ void FUN_0045d990(KwlnTask *task, s32 stage)
         nameEntryDrawSprite(0xa4, 0.0f, 0.0f, alpha);
     }
     if (stage > 0) {
-        FUN_0045cdd0(task, 1);
+        yTimeNameDrawSelections(task, 1);
         if (yTimeTrackIsIdle(&work->rowOrigin) == 0) {
             yTimeTrackCurrentKey(&work->rowOrigin, position);
             alpha = (u8)(255.0f * yTimeTrackProgress(&work->rowOrigin));
@@ -1750,6 +1765,8 @@ void FUN_0045d990(KwlnTask *task, s32 stage)
 
 extern BmdHeader sNameEntryMessageBmd;
 
+/* Open the name confirmation message window (sNameEntryMessageBmd), run it until it closes and return the answer
+ * index of the choice (0 = Yes, 1 = No); -1 while it is open. */
 // FUN_0045DF00
 u32 yTimeNameConfirm(KwlnTask *task)
 {
@@ -1904,6 +1921,9 @@ static YNameEntryRevealFunc gNameEntryReveal[3] = {
 #pragma push
 /* measured: Y_TimeLimit_UpdateMNameKeyProcTask nd 593 -> 0; reuse the phase constant when initializing the six slots. */
 #pragma opt_loop_invariants on
+/* Update callback of the 'M_Name_KeyProc' task (the hero name entry screen): 0 sets up the six button statuses, 1
+ * plays the three reveal tweens, 2 runs input and drawing; on START it asks for confirmation (yTimeNameConfirm),
+ * stores the name with datSetHeroNameParts, fades out the BGM and the screen, 3 ends. */
 // FUN_0045E3E0
 void* Y_TimeLimit_UpdateMNameKeyProcTask(KwlnTask* task)
 {
@@ -1935,7 +1955,7 @@ void* Y_TimeLimit_UpdateMNameKeyProcTask(KwlnTask* task)
         if (work->transitionStep < 3 && gNameEntryReveal[work->transitionStep](task) == 1) {
             work->transitionStep++;
         }
-        FUN_0045d990(task, work->transitionStep);
+        yTimeNameDrawReveal(task, work->transitionStep);
         if (work->transitionStep >= 3) {
             work->transitionStep = 0;
             work->transitionStarted = 0;
@@ -1948,7 +1968,7 @@ void* Y_TimeLimit_UpdateMNameKeyProcTask(KwlnTask* task)
         break;
     case 2:
         if (work->state == 1) {
-            FUN_0045bd90(task);
+            yTimeLimitUpdateInput(task);
             nextState = work->state;
             if (nextState != 2 && nextState == 3) {
                 work->transitionStarted = 0;
@@ -1996,7 +2016,7 @@ void* Y_TimeLimit_UpdateMNameKeyProcTask(KwlnTask* task)
                 work->timer++;
             }
         }
-        FUN_0045ce90(task);
+        yTimeNameDrawKeyboard(task);
         if (work->state == 3 && work->transitionStarted == 1) {
             alpha = (u8)((255.0f * (f32)work->timer) / 30.0f);
             func_00113a30(0.0f, alpha, 0.0f, 0.0f, 640, 480);
@@ -2051,6 +2071,8 @@ void yTimeLimitReset(void)
 }
 
 
+/* Update callback of the 'M_NameEntry' launcher task: resets the name entry state and starts the BGM, loads
+ * camp/i_nameent01.spr, creates the 'M_Name_KeyProc' screen task and waits until it has ended. */
 // FUN_0045E8C0
 void *Y_TimeLimit_UpdateMNameEntryTask(KwlnTask *task)
 {
@@ -2136,7 +2158,7 @@ u32 Y_TimeLimit_CreateMNameEntryTask(void)
 }
 
 // FUN_0045EBA0
-u32 FUN_0045eba0(void)
+u32 Y_TimeLimit_IsMNameEntryDone(void)
 {
     if (sTimeLimitTask == NULL) {
         return 1;

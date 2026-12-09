@@ -68,7 +68,7 @@ extern FldUnit* K_FldUnit_CreateEnemy(u32 encounter, FldUnitData* spawn);
 extern u32 K_FldUnit_SetupEcUnit(u32 index);
 extern u32 FUN_0017e480(u32 a, u32 b, u32 c, u32 d);
 extern void MT_Scene_DestroyRes(u16 resourceId);
-extern RwV3d func_00452010(void);
+extern RwV3d Y_StParts_FindReaperSpawnPos(void);
 extern void func_004cb420(RwFrame* parent, RwFrame* child);
 extern f32 sinf(f32 value);
 extern KwlnTask* K_Misc_CreateRmdFadeTask(KwlnTask* parentTask, Model* mdl,
@@ -727,7 +727,7 @@ s32 K_FldUnit_SetupPcUnits(void)
     }
     if (K_FldDungeon_GetFloorEffect() == 4)
     {
-        FUN_004350e0(0, 1);
+        Y_Misc_SetFollowersPausedExcept(0, 1);
     }
     RwMatrixDestroy(camera);
     return 1;
@@ -2496,7 +2496,7 @@ void* K_FldUnit_UpdateEnemyPopSchedulerTask(KwlnTask* task)
         }
         if (work->limit < work->elapsed / 30 && work->limit != 0 && work->spawned == 0)
         {
-            RwV3d pos = func_00452010();
+            RwV3d pos = Y_StParts_FindReaperSpawnPos();
 
             K_FldUnit_CreateReaper(1, &pos);
             datSetFlag(FLG_REAPER_SPAWNED, 1);
@@ -2663,7 +2663,7 @@ void K_FldUnit_SummonReaperNow(KwlnTask* task)
     f32 z;
 
     work = (FldReaperWork*)task->workData;
-    position = func_00452010();
+    position = Y_StParts_FindReaperSpawnPos();
     spawnPosPtr = &spawnPos;
     x = position.x;
     y = position.y;

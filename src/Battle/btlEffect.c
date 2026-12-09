@@ -95,7 +95,9 @@ extern BtlPacket* btlPacketFindWaitingByUid(u64 uid, u64 mask);
 extern s32 FUN_002d1a70(void);
 extern void FUN_00317a20(Model* param_1);
 /* Old-style on purpose (measured): retail calls these two without narrowing or, for func_0045a430, without an argument; the prototypes in
- * y_timeLimit.h (char / u8 parameters) add the andi (FUN_0045af70: func_002bfc70 nd 19) and reject the no-argument call. */
+ * y_timeLimit.h (char / u8 parameters) add the andi (Y_TimeLimit_SetPaused: func_002bfc70 nd 19) and reject the no-argument call.
+ * They stay under their address spelling: func_0045a430 is Y_TimeLimit_SetFrozen and func_0045af70 is Y_TimeLimit_SetPaused, and a
+ * second declaration under the real name would redeclare the header's prototype (171 COMPILE_ERRORs). */
 /* FUN_00325500/FUN_00326030 are old-style too: btlEffect holds the effect root as the u8* BtlEffectNode::effect, which an MdlEffectRoot* parameter rejects. */
 extern void FUN_00325500();
 extern void FUN_00326030();
@@ -2526,7 +2528,7 @@ void func_002bfc70(s32 mode)
 u32 func_002bfc90(void)
 
 {
-  return FUN_0045af40();
+  return Y_TimeLimit_GetSeconds();
 }
 
 /* Candidate list of the target selection (P3 layout): entry pointers, then counters. */

@@ -64,8 +64,7 @@ typedef struct YPositionWork {
     u8 pad_0f0[4];
     s16 counter1;
 } YPositionWork;
-char cGpffffb9ec;
-u8 uGpffffb9ec;
+s8 gSmapDrawReady; /* 007ce6dc */
 extern f32 sinf(f32 value);
 
 /* FUSION_EXACT_PROTOS */
@@ -74,9 +73,9 @@ void *Y_Misc_UpdateLmapModelProcTask(KwlnTask *task);
 void Y_Misc_DestroyLmapModelProcTask(KwlnTask *task);
 void *Y_Misc_UpdateLmapModelMoveTask(KwlnTask *task);
 void Y_Misc_DestroyLmapModelMoveTask(KwlnTask *task);
-KwlnTask *FUN_004264d0(KwlnTask *parent, s8 target);
-void* FUN_00426590(KwlnTask* task);
-void FUN_00427640(KwlnTask *task);
+KwlnTask *Y_Misc_CreateLmapModelMoveTask(KwlnTask *parent, s8 target);
+void* Y_Misc_UpdateTmxDispProcTask(KwlnTask* task);
+void Y_Misc_DestroyTmxDispProcTask(KwlnTask *task);
 void Y_Misc_DestroySmapDrawProcTask(KwlnTask *task);
 f32 FUN_00429ef0(f32 size, s8 slot);
 f32 FUN_00429fe0(f32 size, s8 slot);
@@ -86,10 +85,10 @@ f32 FUN_0042a230(f32 size, s8 slot);
 f32 FUN_0042a310(f32 size, s8 slot);
 f32 FUN_0042a3f0(f32 size, const RwV3d *position);
 f32 FUN_0042a4a0(f32 size, const RwV3d *position);
-void FUN_0042ac60(KwlnTask *task, s32 id, s32 minorId);
-void FUN_0042bc10(KwlnTask *task);
+void Y_Misc_LoadSmapFloorTextures(KwlnTask *task, s32 id, s32 minorId);
+void Y_Misc_CreateSmapFloorCursor(KwlnTask *task);
 void FUN_0042cd80(KwlnTask *task);
-void FUN_0042bfd0(KwlnTask *task);
+void Y_Misc_CreateSmapCursor(KwlnTask *task);
 
 /* FUSION_GLOBALS */
 /* Retail pulse rates, float words 0x3da0d97c and 0x3e20d97c. */
@@ -117,25 +116,25 @@ KwlnTask* gYTimerTask;
 extern Model* gLmapModelsA[];
 extern Model* gLmapModelsB[];
 /* Path buffers of the floor map sections: the texture file Y_Misc_RequestSmapFloorFiles requests (0x0095bee0) and the texture name
-   FUN_0042ac60 reads (0x0095bfe0). */
+   Y_Misc_LoadSmapFloorTextures reads (0x0095bfe0). */
 extern char sSmapFloorFilePath[0x100];
 extern char sSmapFloorTexturePath[0x100];
 u32 LAB_00425aec[];
 /* Prototypes for the callees of the script bindings and the combine-effect player. */
-KwlnTask **FUN_00421760(void);
+KwlnTask **Y_Misc_GetLmapProcTaskSlot(void);
 HCdvd *Y_Misc_GetLmapProcDataRequest(KwlnTask *task);
 RwV3d FUN_004311f0(u32 x, u32 y);
-void FUN_00456410();
+void Y_StParts_RequestReportEndGather();
 s8 Y_Misc_RequestSmapFloorFiles(KwlnTask *task, s32 major, s32 minor);
-void FUN_0042b050(KwlnTask *task);
-void FUN_0042b540(KwlnTask *task);
-void FUN_0042ba50(KwlnTask *task);
-void FUN_0042bd80(KwlnTask *task);
-void FUN_0042c0a0(KwlnTask *task, s8 slot, s16 column, s16 row, s32 x, s32 y);
-void FUN_0042cfc0(KwlnTask *task, s16 column, s16 row, s32 x, s32 y);
-void FUN_0042dd90(KwlnTask *task, s16 column, s16 row, s32 x, s32 y);
-void FUN_0042ea60(KwlnTask *task, s16 column, s16 row, s32 x, s32 y);
-void FUN_0042f440(KwlnTask *task, s16 column, s16 row, s32 x, s32 y);
+void Y_Misc_DrawSmapFloorPartyArrows(KwlnTask *task);
+void Y_Misc_DrawSmapFloorEnemyArrows(KwlnTask *task);
+void Y_Misc_CreateSmapFloorTileSprites(KwlnTask *task);
+void Y_Misc_CreateSmapCellTileSprites(KwlnTask *task);
+void Y_Misc_DrawSmapPartySymbol(KwlnTask *task, s8 slot, s16 column, s16 row, s32 x, s32 y);
+void Y_Misc_DrawSmapEnemySymbols(KwlnTask *task, s16 column, s16 row, s32 x, s32 y);
+void Y_Misc_DrawSmapMarkers(KwlnTask *task, s16 column, s16 row, s32 x, s32 y);
+void Y_Misc_DrawSmapObjects(KwlnTask *task, s16 column, s16 row, s32 x, s32 y);
+void Y_Misc_DrawSmapTeleportMarker(KwlnTask *task, s16 column, s16 row, s32 x, s32 y);
 s32 FUN_00530da0(f32 value);
 /* FUSION_PROTOS */
 #include "sce/eeregs.h"
@@ -154,8 +153,6 @@ u32 LAB_0041b798[];
 
 /* declarations hoisted from between function bodies */
 extern f32 sqrtf(f32 value);
-extern char DAT_006b45e0[];
-extern char DAT_006b44f0[];
 
 extern u8 FUN_0016c470(s16 id);
 
@@ -171,8 +168,8 @@ extern void K_FldDungeon_GetCellMarkerPos(void *, u16, u16);
 
 extern u8 FUN_0016c470(s16 id);
 
-void FUN_00456410();
-void FUN_00456410();
+void Y_StParts_RequestReportEndGather();
+void Y_StParts_RequestReportEndGather();
 
 
 
@@ -249,16 +246,16 @@ void Y_Misc_SeqCallMap(s32 isRestored, void* seqData)
 
     // HARVESTED 3D-42FF
     args = (s8*)seqData;
-    *FUN_00421760() = Y_Misc_CreateLmapProcTask(args[0], args[1], args[2], args[3], args[4]);
+    *Y_Misc_GetLmapProcTaskSlot() = Y_Misc_CreateLmapProcTask(args[0], args[1], args[2], args[3], args[4]);
 }
 
 // FUN_00424230
 s32 Y_Misc_SeqExitMap(void)
 {
-    if (*FUN_00421760() != 0) {
-        if (FUN_00421ef0(*FUN_00421760()) == 1) {
-            kwlnTaskDestroyWithHierarchy(*FUN_00421760());
-            *FUN_00421760() = 0;
+    if (*Y_Misc_GetLmapProcTaskSlot() != 0) {
+        if (Y_Misc_IsLmapProcDone(*Y_Misc_GetLmapProcTaskSlot()) == 1) {
+            kwlnTaskDestroyWithHierarchy(*Y_Misc_GetLmapProcTaskSlot());
+            *Y_Misc_GetLmapProcTaskSlot() = 0;
             return 0;
         }
     }
@@ -268,15 +265,15 @@ s32 Y_Misc_SeqExitMap(void)
 // FUN_004242B0
 s32 Y_Misc_SeqCheckMap(void)
 {
-    if (kwlnTaskExists(*FUN_00421760()) == 1) {
+    if (kwlnTaskExists(*Y_Misc_GetLmapProcTaskSlot()) == 1) {
         return 0;
     }
-    *FUN_00421760() = 0;
+    *Y_Misc_GetLmapProcTaskSlot() = 0;
     return 1;
 }
 
 // FUN_00424310
-u32 FUN_00424310(void)
+u32 Y_Misc_ScrCmd_CALL_LMAP(void)
 {
     u8 seqData[8];
 
@@ -287,15 +284,15 @@ u32 FUN_00424310(void)
 }
 
 // FUN_00424370
-u32 FUN_00424370(void)
+u32 Y_Misc_ScrCmd_LMAP_START_MODEL_MOVE(void)
 {
     gYScrCmdState->unk_06 = scrGetIntPara(0);
-    *FUN_00426090() = FUN_004264d0(0, gYScrCmdState->unk_06);
+    *Y_Misc_GetLmapMoveTaskSlot() = Y_Misc_CreateLmapModelMoveTask(0, gYScrCmdState->unk_06);
     return 1;
 }
 
 // FUN_004243D0
-u32 FUN_004243d0(void)
+u32 Y_Misc_ScrCmd_LMAP_SET_AVAILABLE_PLACES(void)
 {
     gYScrCmdState->param[0] = scrGetIntPara(0);
     gYScrCmdState->param[1] = scrGetIntPara(1);
@@ -308,14 +305,14 @@ u32 FUN_004243d0(void)
 }
 
 // FUN_00424470
-u32 FUN_00424470(void)
+u32 Y_Misc_ScrCmd_LMAP_REQUEST_QUIT(void)
 {
     gYLmapQuitRequest = 1;
     return 1;
 }
 
 // FUN_00424480
-u32 FUN_00424480(void)
+u32 Y_Misc_ScrCmd_LMAP_WAIT_MODEL_MOVE(void)
 {
     return gYScrCmdState->phase == 1;
 }
@@ -329,7 +326,7 @@ u32 FUN_004244a0(void)
 }
 
 // FUN_004244E0
-u32 FUN_004244e0(void)
+u32 Y_Misc_ScrCmd_COUNT_MEMBER_COLLECTED_ITEMS(void)
 {
     s32 i;
     s32 pcId;
@@ -350,8 +347,10 @@ u32 FUN_004244e0(void)
     return 1;
 }
 
+/* Script command 335: id of the index-th thing the party member has collected (its equipment records first, then
+ * the item rows). */
 // FUN_004245C0
-u32 FUN_004245c0(void)
+u32 Y_Misc_ScrCmd_GET_MEMBER_COLLECTED_ITEM_ID(void)
 {
     s32 pcId;
     s32 index;
@@ -384,10 +383,11 @@ u32 FUN_004245c0(void)
     return 1;
 }
 
+/* Script command 336: quantity of the index-th thing the party member has collected (1 for equipment). */
 // FUN_00424730
 
 
-u32 FUN_00424730(void)
+u32 Y_Misc_ScrCmd_GET_MEMBER_COLLECTED_ITEM_COUNT(void)
 {
   s32 result = -1;
   s32 type = scrGetIntPara(0);
@@ -420,6 +420,8 @@ u32 FUN_00424730(void)
 /* Keep the lookup index and the fallback loop index in separate lifetimes (nd 10 -> 0). */
 #pragma push
 #pragma opt_lifetimes on
+/* Script command 338: rank (extra effect) value of the index-th collected equipment piece, 0 for item rows.
+ * Equipment records: datGetEquipmentRank(pcId + 0x100, index) as u8; item rows: 0. */
 // FUN_00424880
 u32 FUN_00424880(void)
 {
@@ -449,8 +451,10 @@ u32 FUN_00424880(void)
 }
 #pragma pop
 
+/* Script command 337: clear everything the party member has collected and reset its follower 'carries something'
+ * flag. */
 // FUN_004249B0
-u32 FUN_004249b0(void)
+u32 Y_Misc_ScrCmd_CLEAR_MEMBER_COLLECTED_ITEMS(void)
 {
     s32 pcId;
     s32 i;
@@ -498,13 +502,15 @@ u32 FUN_004249b0(void)
     return 1;
 }
 
-/* measured: FUN_00424b60 opt_loop_invariants on 155 -> 90 diff instructions; the row test through Y_UnitRow_IsActive on the array element (unfolded compare)
+/* measured: Y_Misc_ScrCmd_PARTY_TALK_ASK_HEAL opt_loop_invariants on 155 -> 90 diff instructions; the row test through Y_UnitRow_IsActive on the array element (unfolded compare)
  * with the row pointer assigned right before the distance call, and the block-scoped `point = K_FldFrame_CtlGetPos(...)` (call temporary, then copy) take it
  * from 33 edit instructions to 0. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Script command 394: the party talk menu's request to the party members (asks each member nearby whether it can
+ * heal, returns the reply code the script picks a message from). */
 // FUN_00424B60
-s32 FUN_00424b60(void)
+s32 Y_Misc_ScrCmd_PARTY_TALK_ASK_HEAL(void)
 {
     s16 reply;
     s16 speaker;
@@ -596,7 +602,7 @@ u32 FUN_00424f10(void)
 }
 
 // FUN_00424F80
-void FUN_00424f80(void)
+void Y_Misc_ScrCmd_CLEAR_FOLLOWER_MOVE_POINTS(void)
 {
     FldUnit *row;
     u32 active;
@@ -616,7 +622,7 @@ void FUN_00424f80(void)
 }
 
 // FUN_00425020
-u32 FUN_00425020(void)
+u32 Y_Misc_ScrCmd_START_STRATUM_PARTS(void)
 {
     if (gSmapTask != 0) {
         gSmapTask = 0;
@@ -626,19 +632,19 @@ u32 FUN_00425020(void)
 }
 
 // FUN_00425070
-u32 FUN_00425070(void)
+u32 Y_Misc_ScrCmd_WAIT_STRATUM_PARTS(void)
 {
     if (gSmapTask != 0) {
         return 0;
     }
-    FUN_00449fa0();
+    Y_StParts_FreeStratumCfg();
     return 1;
 }
 
 // FUN_004250B0
 u32 FUN_004250b0(void)
 {
-    gYSmapCfg->slotCount = scrGetIntPara(0);
+    gYStratumCfg->slotCount = scrGetIntPara(0);
     return 1;
 }
 
@@ -653,20 +659,20 @@ u32 FUN_004250e0(void)
     flag = scrGetIntPara(1);
     value = scrGetIntPara(2);
     slot--;
-    gYSmapCfg->slot[slot].value = value;
-    gYSmapCfg->slot[slot].frame = 0;
-    gYSmapCfg->slot[slot].unk_04 = 0;
-    gYSmapCfg->slotFlag[slot] = flag;
+    gYStratumCfg->slot[slot].value = value;
+    gYStratumCfg->slot[slot].frame = 0;
+    gYStratumCfg->slot[slot].unk_04 = 0;
+    gYStratumCfg->slotFlag[slot] = flag;
     return 1;
 }
 
 // FUN_00425190
-u32 FUN_00425190(void)
+u32 Y_Misc_ScrCmd_STRATUM_CFG_ADD_ENTRY(void)
 {
     if (scrGetIntPara(0) != 0) {
-        gYSmapCfg->entry[gYSmapCfg->entryCount].id = scrGetIntPara(0);
-        gYSmapCfg->entry[gYSmapCfg->entryCount].value = scrGetIntPara(1);
-        gYSmapCfg->entryCount++;
+        gYStratumCfg->entry[gYStratumCfg->entryCount].block = scrGetIntPara(0);
+        gYStratumCfg->entry[gYStratumCfg->entryCount].floor = scrGetIntPara(1);
+        gYStratumCfg->entryCount++;
     }
     return 1;
 }
@@ -674,22 +680,22 @@ u32 FUN_00425190(void)
 // FUN_00425220
 u32 FUN_00425220(void)
 {
-    gYSmapCfg->unk_a4 = scrGetIntPara(0);
-    gYSmapCfg->unk_a2 = scrGetIntPara(1);
+    gYStratumCfg->selectedBlock = scrGetIntPara(0);
+    gYStratumCfg->selectedFloor = scrGetIntPara(1);
     return 1;
 }
 
 // FUN_00425270
 u32 FUN_00425270(void)
 {
-    gYSmapCfg->unk_ae = scrGetIntPara(0);
+    gYStratumCfg->unk_ae = scrGetIntPara(0);
     return 1;
 }
 
 // FUN_004252A0
 u32 FUN_004252a0(void)
 {
-    gYSmapCfg->unk_af = scrGetIntPara(0);
+    gYStratumCfg->unk_af = scrGetIntPara(0);
     return 1;
 }
 
@@ -709,25 +715,25 @@ u32 FUN_00425320(void)
     if (gSmapTask != 0) {
         return 0;
     }
-    FUN_00449fa0();
+    Y_StParts_FreeStratumCfg();
     return 1;
 }
 
 // FUN_00425360
-u32 FUN_00425360(void)
+u32 Y_Misc_ScrCmd_START_KYOTO_NPC_PATROL(void)
 {
     FldUnit *row;
     s32 i;
 
     for (i = 0; i < 4; i++) {
         row = &gFldUnitRows86e6a0[i];
-        FUN_00458850(row->thinkTask);
+        Y_StParts_StartKyotoNpcPatrol(row->thinkTask);
     }
     return 1;
 }
 
 // FUN_004253D0
-u32 FUN_004253d0(void)
+u32 Y_Misc_ScrCmd_SET_SMAP_MARKER(void)
 {
     s16 slot;
 
@@ -739,7 +745,7 @@ u32 FUN_004253d0(void)
 }
 
 // FUN_00425480
-u32 FUN_00425480(void)
+u32 Y_Misc_ScrCmd_CREATE_TIME_LIMIT(void)
 {
     u32 time;
 
@@ -770,7 +776,7 @@ u32 FUN_00425530(void)
     if (gYTimerTask == NULL) {
         scrSetIntReturnVal(-1);
     }
-    Y_StParts_RequestTimerStop();
+    Y_StParts_RequestTimeLimitStart();
     scrSetIntReturnVal(0);
     return 1;
 }
@@ -799,7 +805,7 @@ u32 FUN_00425580(void)
 }
 
 // FUN_004255D0
-u32 FUN_004255d0(void)
+u32 Y_Misc_ScrCmd_FREEZE_TIME_LIMIT(void)
 {
     s32 value;
 
@@ -807,20 +813,20 @@ u32 FUN_004255d0(void)
     if (gYTimerTask == NULL) {
         scrSetIntReturnVal(-1);
     }
-    FUN_0045a430((s8)value);
+    Y_TimeLimit_SetFrozen((s8)value);
     scrSetIntReturnVal(0);
     return 1;
 }
 
 // FUN_00425640
-u32 FUN_00425640(void)
+u32 Y_Misc_ScrCmd_GET_TIME_LIMIT_SECONDS(void)
 {
     u32 result;
 
     if (gYTimerTask == NULL) {
         scrSetIntReturnVal(-1);
     }
-    result = FUN_0045af40();
+    result = Y_TimeLimit_GetSeconds();
     scrSetIntReturnVal(result);
     return 1;
 }
@@ -828,6 +834,10 @@ u32 FUN_00425640(void)
 /* measured: Y_Misc_UpdateLmapModelProcTask nd 1 -> 0 with opt_loop_invariants on (the archive-index displacement stays in the store). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Update callback of the 'y_lmap_model proc' task: keeps the field lighting aside, uses the lmap's own light, then
+ * in state 0 builds the 12 lmap models from the data archive (gLmapModelsA: 6 highlight models, gLmapModelsB: 6
+ * place models), waits for their streams (1), and draws the current place model and the highlighted model by state
+ * (2: both, 3: highlight only, 4: destination). */
 // FUN_00425690
 void *Y_Misc_UpdateLmapModelProcTask(KwlnTask *task)
 {
@@ -853,7 +863,7 @@ void *Y_Misc_UpdateLmapModelProcTask(KwlnTask *task)
     if (RwCameraBeginUpdate(kwlnGetMainCamera()) != NULL) {
         switch (work->state) {
         case 0:
-            archive = Y_Misc_GetLmapProcDataRequest(*FUN_00421760());
+            archive = Y_Misc_GetLmapProcDataRequest(*Y_Misc_GetLmapProcTaskSlot());
             for (i = 1; i < 7; i++) {
                 gLmapModelsA[i - 1] = mdlCreateFromRmdMemory(0, 0, H_Cdvd_ArchiveGetFile(archive, i - 1, &fileSize), fileSize, 0);
             }
@@ -956,7 +966,7 @@ void FUN_00425d30(KwlnTask *task, s8 modelIdx, s8 unk)
 }
 
 // FUN_00425D50
-u32 FUN_00425d50(s8 current, s8 next)
+u32 Y_Misc_GetLmapModelTransitionAnim(s8 current, s8 next)
 {
     u32 animation = 0;
 
@@ -1120,7 +1130,7 @@ s8 FUN_00426070(KwlnTask *task)
 // FUN_00426090
 
 
-KwlnTask ** FUN_00426090(void)
+KwlnTask ** Y_Misc_GetLmapMoveTaskSlot(void)
 
 
 
@@ -1130,6 +1140,9 @@ KwlnTask ** FUN_00426090(void)
 
 }
 
+/* Update callback of the 'lmap_model_move' task: plays the place model's transition animation to the target place
+ * (Y_Misc_GetLmapModelTransitionAnim) at double speed while Circle is held, switches the current place when it
+ * ends and sets gYScrCmdState->phase = 1 for script command 191. */
 // FUN_004260A0
 void *Y_Misc_UpdateLmapModelMoveTask(KwlnTask *task)
 {
@@ -1152,9 +1165,9 @@ void *Y_Misc_UpdateLmapModelMoveTask(KwlnTask *task)
     if (RwCameraBeginUpdate(kwlnGetMainCamera()) != NULL) {
         switch (work->state) {
         case 0:
-            mdlAnimSet(gLmapModelsB[sLmapModelIdx], 0, (s8)FUN_00425d50(sLmapModelIdx, work->modelIdx), 0, 0);
+            mdlAnimSet(gLmapModelsB[sLmapModelIdx], 0, (s8)Y_Misc_GetLmapModelTransitionAnim(sLmapModelIdx, work->modelIdx), 0, 0);
             work->state = 1;
-            if ((s8)FUN_00425d50(sLmapModelIdx, work->modelIdx) == 0) {
+            if ((s8)Y_Misc_GetLmapModelTransitionAnim(sLmapModelIdx, work->modelIdx) == 0) {
                 sLmapModelIdx = work->modelIdx;
                 mdlAnimSet(gLmapModelsB[sLmapModelIdx], 0, 0, 0, 0);
                 work->state = 2;
@@ -1194,7 +1207,7 @@ void Y_Misc_DestroyLmapModelMoveTask(KwlnTask *task)
 }
 
 // FUN_004264D0
-KwlnTask *FUN_004264d0(KwlnTask *parent, s8 target)
+KwlnTask *Y_Misc_CreateLmapModelMoveTask(KwlnTask *parent, s8 target)
 {
     YLmapMoveWork *work;
     KwlnTask *task;
@@ -1217,8 +1230,9 @@ KwlnTask *FUN_004264d0(KwlnTask *parent, s8 target)
  * the engine-global accessor `RwIm2DGetNearScreenZ() - work->depth` (RWSRCGLOBAL, include/rw/rwplcore.h), which loads the near-Z slot before the depth as retail does. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Update callback of the screen sprite ('tmx disp') tasks: draws one textured quad from the YSpriteWork. */
 // FUN_00426590
-void* FUN_00426590(KwlnTask* task)
+void* Y_Misc_UpdateTmxDispProcTask(KwlnTask* task)
 {
     YSpriteWork *work;
     f32 reciprocalZ;
@@ -1261,7 +1275,7 @@ void* FUN_00426590(KwlnTask* task)
         RpSkyRenderStateSet(2, (void *)0x48);
         RpSkyRenderStateSet(3, (void *)0x71801);
     }
-    if (work->unk_150 == 1) {
+    if (work->hidden == 1) {
         return KWLNTASK_CONTINUE;
     }
     switch (work->state) {
@@ -1272,7 +1286,7 @@ void* FUN_00426590(KwlnTask* task)
         case 0: {
             s32 i;
 
-            if (work->unk_150 == 0) {
+            if (work->hidden == 0) {
                 for (i = 0; i < 4; i++) {
                     work->vertex[i].lane[2] = RwIm2DGetNearScreenZ() - work->depth;
                     work->vertex[i].lane[6] = reciprocalZ;
@@ -1281,7 +1295,7 @@ void* FUN_00426590(KwlnTask* task)
                     work->vertex[i].lane[10] = (f32)work->color[i].b;
                     work->vertex[i].lane[11] = (f32)work->color[i].a;
                 }
-            } else if (work->unk_150 == 1) {
+            } else if (work->hidden == 1) {
                 return KWLNTASK_CONTINUE;
             }
             work->vertex[0].lane[4] = work->u0;
@@ -1471,13 +1485,15 @@ void* FUN_00426590(KwlnTask* task)
 #pragma pop
 
 // FUN_00427640
-void FUN_00427640(KwlnTask *task)
+void Y_Misc_DestroyTmxDispProcTask(KwlnTask *task)
 {
     RwFree(task->workData);
 }
 
 #pragma push
 #pragma opt_loop_invariants on
+/* Create a 'y_tmx_disp_proc' sprite task (priority 0x18a7) with a texture, a variant (>= 5 selects the 37 pixel
+ * cell, otherwise the 19 pixel cell of the sheet), a flip mode and u1/v1; starts hidden. */
 // FUN_00427670
 KwlnTask *Y_Misc_CreateTmxDispProcTask(KwlnTask *parent, RwTexture *texture, s8 variant, s8 flag, f32 u, f32 v)
 {
@@ -1489,7 +1505,7 @@ KwlnTask *Y_Misc_CreateTmxDispProcTask(KwlnTask *parent, RwTexture *texture, s8 
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreate(parent, "y_tmx_disp_proc", 0x18a7, FUN_00426590, FUN_00427640, work);
+    task = kwlnTaskCreate(parent, "y_tmx_disp_proc", 0x18a7, Y_Misc_UpdateTmxDispProcTask, Y_Misc_DestroyTmxDispProcTask, work);
     work->state = 0;
     for (i = 0; i < 4; i++) {
         YajimaColor *vertexColor = &work->color[i];
@@ -1527,14 +1543,15 @@ KwlnTask *Y_Misc_CreateTmxDispProcTask(KwlnTask *parent, RwTexture *texture, s8 
     work->texture = (RwTexture *)texture;
     work->unk_140 = flag;
     work->blend = 0;
-    work->unk_150 = 1;
+    work->hidden = 1;
     work->unk_18c = 0;
     return task;
 }
 #pragma pop
 
+/* Create a 'y_tmx_disp_ex_proc' sprite task at an auto priority (the floor screen's sprites). */
 // FUN_00427830
-KwlnTask *FUN_00427830(KwlnTask *parent, RwTexture *texture, YajimaVec2 position, RwRGBA color, f32 depth,
+KwlnTask *Y_Misc_CreateTmxDispExProcTaskAutoPriority(KwlnTask *parent, RwTexture *texture, YajimaVec2 position, RwRGBA color, f32 depth,
                        YSpriteRect *size, YSpriteRect *rect, s32 blend)
 {
     YSpriteWork *work;
@@ -1549,8 +1566,8 @@ KwlnTask *FUN_00427830(KwlnTask *parent, RwTexture *texture, YajimaVec2 position
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "y_tmx_disp_ex_proc", FUN_00426590,
-                                          FUN_00427640, work);
+    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "y_tmx_disp_ex_proc", Y_Misc_UpdateTmxDispProcTask,
+                                          Y_Misc_DestroyTmxDispProcTask, work);
     work->state = 0;
     for (i = 0; i < 4; i++) {
         YajimaColor *vertexColor = &work->color[i];
@@ -1569,13 +1586,16 @@ KwlnTask *FUN_00427830(KwlnTask *parent, RwTexture *texture, YajimaVec2 position
     work->unk_14c = 1.0f;
     work->unk_144 = (1.0f / (f32)sizeCopy.width) * (f32)rectCopy.width;
     work->unk_148 = (1.0f / (f32)sizeCopy.height) * (f32)rectCopy.height;
-    work->unk_150 = 0;
+    work->hidden = 0;
     work->unk_18c = 0;
     return task;
 }
 
+/* Create a 'y_tmx_disp_ex_proc' sprite task at priority 0x18a6. Same body as
+ * Y_Misc_CreateTmxDispExProcTaskAutoPriority but kwlnTaskCreate(parent, "y_tmx_disp_ex_proc", 0x18a6, ...) with an
+ * explicit priority. */
 // FUN_00427a10
-KwlnTask *FUN_00427a10(KwlnTask *parent, RwTexture *texture, YajimaVec2 position, RwRGBA color, f32 depth,
+KwlnTask *Y_Misc_CreateTmxDispExProcTask(KwlnTask *parent, RwTexture *texture, YajimaVec2 position, RwRGBA color, f32 depth,
                        YSpriteRect *size, YSpriteRect *rect, s32 blend)
 {
     YSpriteWork *work;
@@ -1590,8 +1610,8 @@ KwlnTask *FUN_00427a10(KwlnTask *parent, RwTexture *texture, YajimaVec2 position
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreate(parent, "y_tmx_disp_ex_proc", 0x18a6, FUN_00426590,
-                          FUN_00427640, work);
+    task = kwlnTaskCreate(parent, "y_tmx_disp_ex_proc", 0x18a6, Y_Misc_UpdateTmxDispProcTask,
+                          Y_Misc_DestroyTmxDispProcTask, work);
     work->state = 0;
     for (i = 0; i < 4; i++) {
         YajimaColor *vertexColor = &work->color[i];
@@ -1610,13 +1630,15 @@ KwlnTask *FUN_00427a10(KwlnTask *parent, RwTexture *texture, YajimaVec2 position
     work->unk_14c = 1.0f;
     work->unk_144 = (1.0f / (f32)sizeCopy.width) * (f32)rectCopy.width;
     work->unk_148 = (1.0f / (f32)sizeCopy.height) * (f32)rectCopy.height;
-    work->unk_150 = 0;
+    work->hidden = 0;
     work->unk_18c = 0;
     return task;
 }
 
+/* Create a 'y_tmx_disp_ex_proc' sprite task with an explicit quad size and texture extents (the floor overlay
+ * tiles). */
 // FUN_00427BF0
-KwlnTask *FUN_00427bf0(KwlnTask *parent, RwTexture *texture, YajimaVec2 position, RwRGBA color, f32 depth, f32 width,
+KwlnTask *Y_Misc_CreateTmxDispExSizedProcTask(KwlnTask *parent, RwTexture *texture, YajimaVec2 position, RwRGBA color, f32 depth, f32 width,
                        f32 height, f32 u1, f32 v1, YSpriteRect *rect)
 {
     YSpriteWork *work;
@@ -1629,8 +1651,8 @@ KwlnTask *FUN_00427bf0(KwlnTask *parent, RwTexture *texture, YajimaVec2 position
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreate(parent, "y_tmx_disp_ex_proc", 0x18a7, FUN_00426590,
-                          FUN_00427640, work);
+    task = kwlnTaskCreate(parent, "y_tmx_disp_ex_proc", 0x18a7, Y_Misc_UpdateTmxDispProcTask,
+                          Y_Misc_DestroyTmxDispProcTask, work);
     work->state = 0;
     for (i = 0; i < 4; i++) {
         YajimaColor *vertexColor = &work->color[i];
@@ -1647,7 +1669,7 @@ KwlnTask *FUN_00427bf0(KwlnTask *parent, RwTexture *texture, YajimaVec2 position
     work->texture = (RwTexture *)texture;
     work->blend = 3;
     work->unk_14c = 1.0f;
-    work->unk_150 = 1;
+    work->hidden = 1;
     work->u1 = u1;
     work->v1 = v1;
     work->width = width;
@@ -1657,7 +1679,7 @@ KwlnTask *FUN_00427bf0(KwlnTask *parent, RwTexture *texture, YajimaVec2 position
 }
 
 // FUN_00427DB0
-void FUN_00427db0(KwlnTask *task, YajimaVec2 position)
+void Y_Misc_SetTmxDispPosition(KwlnTask *task, YajimaVec2 position)
 {
     YSpriteWork *work;
 
@@ -1666,7 +1688,7 @@ void FUN_00427db0(KwlnTask *task, YajimaVec2 position)
 }
 
 // FUN_00427DE0
-void FUN_00427de0(KwlnTask *task, u8 r, u8 g, u8 b, u8 a)
+void Y_Misc_SetTmxDispColor(KwlnTask *task, u8 r, u8 g, u8 b, u8 a)
 {
     YSpriteWork *work;
     s32 i;
@@ -1683,7 +1705,7 @@ void FUN_00427de0(KwlnTask *task, u8 r, u8 g, u8 b, u8 a)
 }
 
 // FUN_00427E20
-void FUN_00427e20(f32 width, f32 height, KwlnTask *task)
+void Y_Misc_SetTmxDispSize(f32 width, f32 height, KwlnTask *task)
 {
     YSpriteWork *work;
 
@@ -1693,9 +1715,9 @@ void FUN_00427e20(f32 width, f32 height, KwlnTask *task)
 }
 
 // FUN_00427E50
-void FUN_00427e50(KwlnTask *task, u8 value)
+void Y_Misc_SetTmxDispHidden(KwlnTask *task, u8 value)
 {
-    ((YSpriteWork *)task->workData)->unk_150 = value;
+    ((YSpriteWork *)task->workData)->hidden = value;
 }
 
 // FUN_00427E60
@@ -1708,6 +1730,9 @@ void FUN_00427e60(KwlnTask *task, u8 value)
 #pragma opt_loop_invariants on
 static s8 sSmapMarkedCells[256]; // 0095c110
 
+/* Draw one textured, tinted rectangle immediately (not through a task). Immediate draw of one texture quad: render
+ * states, a colour packed in a u32 (alpha in the top byte), position/width/height, depth;
+ * RwIm2DRenderPrimitive(TRISTRIP, 4); caller Y_StParts_UpdateStratumPartsProcTask. */
 // FUN_00427E70
 
 
@@ -1795,6 +1820,10 @@ void FUN_00427e70(float depth, u32 color, float x, float y, int width, int heigh
 #pragma opt_lifetimes on
 #pragma opt_propagation off
 #pragma opt_pulloutconstants off
+/* Update callback of the 'y_smap draw proc' task, the Tartarus mini map. States 0-2 choose the mode, 3-11 load the
+ * nine tile textures, 12-14 draw generated floors from the 16x16 dungeon cells (tiles, party, enemy, marker,
+ * object and teleport symbols, discovery by Y_Misc_RevealSmapCells), 15-18 draw fixed-floor maps from
+ * smap/sNNN_NNN.tmx sections, 19 ends; hides everything while Y_Misc_SetSmapDrawVisible(0). */
 // FUN_004281F0
 void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
 {
@@ -1807,15 +1836,15 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
     s32 i;
 
     work = task->workData;
-    work->unk_938[0] = 0;
-    work->unk_938[1] = 0;
-    work->unk_938[2] = 0;
-    if (work->unk_864 == 0) {
+    work->partyShown[0] = 0;
+    work->partyShown[1] = 0;
+    work->partyShown[2] = 0;
+    if (work->visible == 0) {
         if (work->state == 0xE || work->state == 0x12) {
             for (i = 0; i < 0x10; i++) {
                 for (j = 0; j < 0x10; j++) {
                     if (work->tile[i][j].task != NULL) {
-                        ((YSpriteWork *)work->tile[i][j].task->workData)->unk_150 = 1;
+                        ((YSpriteWork *)work->tile[i][j].task->workData)->hidden = 1;
                     }
                 }
             }
@@ -1825,7 +1854,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
             }
             if (active) {
                 if (work->cursorTask != 0) {
-                    FUN_00456400(work->cursorTask, 0);
+                    Y_StParts_SetIconVisible(work->cursorTask, 0);
                 }
             }
             for (i = 0; i < 4; i++) {
@@ -1974,17 +2003,17 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
     case 13: {
         s8 scale;
 
-        FUN_0042bd80(task);
+        Y_Misc_CreateSmapCellTileSprites(task);
         if (work->markTask != 0) {
             work->markTask = 0;
         }
         work->markTask = Y_Misc_CreateStaireDispProcTask(task);
-        FUN_0042bfd0(task);
+        Y_Misc_CreateSmapCursor(task);
         for (i = 0; i < 3; i++) {
             if (Y_UnitRow_IsActive(&gFldUnitsPc[i + 1]) == 1) {
                 work->partyPos[i].x = 2.0f + ((f32)(work->scale / 4) + (work->scroll.x + FUN_00429ef0((f32)work->scale, 0) - FUN_00429ef0((f32)work->scale, i + 1)));
                 work->partyPos[i].y = 2.0f + ((f32)(work->scale / 4) + (work->scroll.y + FUN_00429fe0((f32)work->scale, 0) - FUN_00429fe0((f32)work->scale, i + 1)));
-                FUN_00430a40(i + 1);
+                Y_Misc_ResetSmapPartySparkles(i + 1);
             }
         }
         for (i = 0; i < 0x18; i++) {
@@ -2014,7 +2043,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
         }
         FUN_00430630(task);
         work->state = 0xE;
-        DAT_007ce6dc = 1;
+        gSmapDrawReady = 1;
         break;
     }
     case 14: {
@@ -2032,7 +2061,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
                 YSmapTile *slot = &work->tile[i][j];
 
                 if (kwlnTaskExists(slot->task) == 1) {
-                    ((YSpriteWork *)slot->task->workData)->unk_150 = 1;
+                    ((YSpriteWork *)slot->task->workData)->hidden = 1;
                 }
             }
         }
@@ -2042,8 +2071,8 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
             work->cursorPos.x = work->scroll.x + offset.x;
             work->cursorPos.y = work->scroll.y + offset.y;
             Y_StParts_SetIconPosition(work->cursorTask, work->cursorPos.x, work->cursorPos.y);
-            FUN_00456400(work->cursorTask, 1);
-            FUN_0042a550(task, 0, K_FldFrame_CtlGetXGrid(gFldUnitsPc[0].resrc->collisCtlTask), K_FldFrame_CtlGetZGrid(gFldUnitsPc[0].resrc->collisCtlTask));
+            Y_StParts_SetIconVisible(work->cursorTask, 1);
+            Y_Misc_RevealSmapCells(task, 0, K_FldFrame_CtlGetXGrid(gFldUnitsPc[0].resrc->collisCtlTask), K_FldFrame_CtlGetZGrid(gFldUnitsPc[0].resrc->collisCtlTask));
             if (DAT_007ce6c4 == 0) {
                 if (work->unk_b0b == K_FldFrame_CtlGetXGrid(gFldUnitsPc[0].resrc->collisCtlTask) && work->unk_b0c == K_FldFrame_CtlGetZGrid(gFldUnitsPc[0].resrc->collisCtlTask)) {
                     DAT_007ce6c4 = 1;
@@ -2063,15 +2092,15 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
         }
         active = K_FldUnit_HasResources(&gFldUnitsPc[1]);
         if (active) {
-            FUN_0042a550(task, 1, K_FldFrame_CtlGetXGrid(gFldUnitsPc[1].resrc->collisCtlTask), K_FldFrame_CtlGetZGrid(gFldUnitsPc[1].resrc->collisCtlTask));
+            Y_Misc_RevealSmapCells(task, 1, K_FldFrame_CtlGetXGrid(gFldUnitsPc[1].resrc->collisCtlTask), K_FldFrame_CtlGetZGrid(gFldUnitsPc[1].resrc->collisCtlTask));
         }
         active = K_FldUnit_HasResources(&gFldUnitsPc[2]);
         if (active) {
-            FUN_0042a550(task, 2, K_FldFrame_CtlGetXGrid(gFldUnitsPc[2].resrc->collisCtlTask), K_FldFrame_CtlGetZGrid(gFldUnitsPc[2].resrc->collisCtlTask));
+            Y_Misc_RevealSmapCells(task, 2, K_FldFrame_CtlGetXGrid(gFldUnitsPc[2].resrc->collisCtlTask), K_FldFrame_CtlGetZGrid(gFldUnitsPc[2].resrc->collisCtlTask));
         }
         active = K_FldUnit_HasResources(&gFldUnitsPc[3]);
         if (active) {
-            FUN_0042a550(task, 3, K_FldFrame_CtlGetXGrid(gFldUnitsPc[3].resrc->collisCtlTask), K_FldFrame_CtlGetZGrid(gFldUnitsPc[3].resrc->collisCtlTask));
+            Y_Misc_RevealSmapCells(task, 3, K_FldFrame_CtlGetXGrid(gFldUnitsPc[3].resrc->collisCtlTask), K_FldFrame_CtlGetZGrid(gFldUnitsPc[3].resrc->collisCtlTask));
         }
         for (y = 0; y < work->unk_b28 + 4; y++) {
             for (x = 0; x < work->unk_b28 + 4; x++) {
@@ -2083,7 +2112,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
                         if (kwlnTaskExists(tile->task) == 1) {
                             u32 rowOffset = row * 0x10U;
 
-                            ((YSpriteWork *)tile->task->workData)->unk_150 = 0;
+                            ((YSpriteWork *)tile->task->workData)->hidden = 0;
                             if (sSmapMarkedCells[column + rowOffset] == 1) {
                                 YSpriteWork *sprite = tile->task->workData;
 
@@ -2113,13 +2142,13 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
                             ((YSpriteWork *)tile->task->workData)->position = tilePos;
                         }
                     }
-                    FUN_0042c0a0(task, 1, column, row, x, y);
-                    FUN_0042c0a0(task, 2, column, row, x, y);
-                    FUN_0042c0a0(task, 3, column, row, x, y);
-                    FUN_0042cfc0(task, column, row, x, y);
-                    FUN_0042dd90(task, column, row, x, y);
-                    FUN_0042ea60(task, column, row, x, y);
-                    FUN_0042f440(task, column, row, x, y);
+                    Y_Misc_DrawSmapPartySymbol(task, 1, column, row, x, y);
+                    Y_Misc_DrawSmapPartySymbol(task, 2, column, row, x, y);
+                    Y_Misc_DrawSmapPartySymbol(task, 3, column, row, x, y);
+                    Y_Misc_DrawSmapEnemySymbols(task, column, row, x, y);
+                    Y_Misc_DrawSmapMarkers(task, column, row, x, y);
+                    Y_Misc_DrawSmapObjects(task, column, row, x, y);
+                    Y_Misc_DrawSmapTeleportMarker(task, column, row, x, y);
                     if (DAT_007ce6c4 == 1 && K_Field_Get()->dungeonCells[row][column].patternId == 8 && K_Field_Get()->dungeonCells[row][column].placed == 1) {
                         FUN_00430270(&tint, work->markTask);
                         if (work->useFixedPosition == 0) {
@@ -2154,7 +2183,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
         if (loaded == work->count) {
             KwlnTask* sprite;
 
-            FUN_0042ac60(task, gMtScene->fldMajorId, gMtScene->fldMinorId);
+            Y_Misc_LoadSmapFloorTextures(task, gMtScene->fldMajorId, gMtScene->fldMinorId);
             rect2.width = 0x7E;
             rect2.height = 0x7E;
             if (work->fillTask != NULL) {
@@ -2178,10 +2207,10 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
         break;
     }
     case 17:
-        FUN_0042ba50(task);
+        Y_Misc_CreateSmapFloorTileSprites(task);
         work->markerTask = Y_Misc_CreateSmapMaskDrawTask(task, work->scroll, work->unk_b28, 1);
-        FUN_0042bc10(task);
-        DAT_007ce6dc = 1;
+        Y_Misc_CreateSmapFloorCursor(task);
+        gSmapDrawReady = 1;
         FUN_00430630(task);
         work->state = 0x12;
         break;
@@ -2189,14 +2218,14 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
         Y_Misc_SetBoxfillShown(work->fillTask, 1);
         active = K_FldUnit_HasResources(&gFldUnitsPc[0]);
         if (active) {
-            FUN_00456400(work->cursorTask, 1);
+            Y_StParts_SetIconVisible(work->cursorTask, 1);
         }
         for (i = 0; i < work->count; i++) {
-            ((YSpriteWork *)work->tile[0][i].task->workData)->unk_150 = 0;
+            ((YSpriteWork *)work->tile[0][i].task->workData)->hidden = 0;
         }
-        FUN_0042adb0(task);
-        FUN_0042b050(task);
-        FUN_0042b540(task);
+        Y_Misc_UpdateSmapFloorTilePositions(task);
+        Y_Misc_DrawSmapFloorPartyArrows(task);
+        Y_Misc_DrawSmapFloorEnemyArrows(task);
         break;
     case 19:
         return KWLNTASK_STOP;
@@ -2268,19 +2297,19 @@ KwlnTask* Y_Misc_CreateSmapDrawProcTask(KwlnTask* parent, RwV2d scroll)
         *timer = 0;
     }
     work->useFixedPosition = 0;
-    work->unk_864 = 0;
-    uGpffffb9ec = 0;
+    work->visible = 0;
+    gSmapDrawReady = 0;
     return task;
 }
 
 // FUN_00429E80
-void FUN_00429e80(KwlnTask *task, u8 value)
+void Y_Misc_SetSmapDrawVisible(KwlnTask *task, u8 value)
 {
-    ((YSmapDrawWork *)task->workData)->unk_864 = value;
+    ((YSmapDrawWork *)task->workData)->visible = value;
 }
 
 // FUN_00429E90
-void FUN_00429e90(KwlnTask *task, u8 value)
+void Y_Misc_SetSmapDrawFixedPosition(KwlnTask *task, u8 value)
 {
     YSmapDrawWork *work;
     RwV3d pos;
@@ -2303,7 +2332,7 @@ static inline f32 Y_SmapProject(f32 size, f32 delta)
     return half + 0.0f - delta * ratio;
 }
 
-/* Retail expands these projections into the five tile-symbol drawers below (FUN_0042c0a0, FUN_0042cfc0, FUN_0042dd90, FUN_0042ea60, FUN_0042f440)
+/* Retail expands these projections into the five tile-symbol drawers below (Y_Misc_DrawSmapPartySymbol, Y_Misc_DrawSmapEnemySymbols, Y_Misc_DrawSmapMarkers, Y_Misc_DrawSmapObjects, Y_Misc_DrawSmapTeleportMarker)
  * and keeps the standalone copies for the task update above, which sits before them in the unit and so still calls them. */
 #pragma push
 #pragma auto_inline on
@@ -2408,14 +2437,18 @@ f32 FUN_0042a4a0(f32 size, const RwV3d *position)
 }
 #pragma pop
 
+/* Mark the dungeon cell a party member stands in and its connected neighbours as discovered on the mini map. Sets
+ * sSmapMarkedCells (the 16x16 table of cells the map has shown) for the unit's cell (or the anchor cell of a
+ * 2-wide room) and for each neighbour behind an open connection bit; a follower (slot != 0) also requests the
+ * find-escape and find-stair reports, once each (DAT_007ce6c8 / DAT_007ce6c4). */
 // FUN_0042A550
-void FUN_0042a550(KwlnTask *task, s32 slot, s8 column, s8 row)
+void Y_Misc_RevealSmapCells(KwlnTask *task, s32 slot, s8 column, s8 row)
 {
     YSmapDrawWork *work;
     s32 index;
 
     work = task->workData;
-    index = FUN_00433810(column, row) & 0xff;
+    index = Y_Misc_GetSmapRoomAnchor(column, row) & 0xff;
     if (index == 0) {
         index = 1;
         sSmapMarkedCells[row * 0x10 + column] = 1;
@@ -2423,7 +2456,7 @@ void FUN_0042a550(KwlnTask *task, s32 slot, s8 column, s8 row)
         sSmapMarkedCells[index] = 1;
     }
     if (K_Field_Get()->dungeonCells[row][column].connections & 8) {
-        index = FUN_00433810(column + 1, row) & 0xff;
+        index = Y_Misc_GetSmapRoomAnchor(column + 1, row) & 0xff;
         if (index == 0) {
             sSmapMarkedCells[row * 0x10 + column + 1] = 1;
         } else {
@@ -2431,7 +2464,7 @@ void FUN_0042a550(KwlnTask *task, s32 slot, s8 column, s8 row)
         }
     }
     if (K_Field_Get()->dungeonCells[row][column].connections & 2) {
-        index = FUN_00433810(column - 1, row) & 0xff;
+        index = Y_Misc_GetSmapRoomAnchor(column - 1, row) & 0xff;
         if (index == 0) {
             sSmapMarkedCells[row * 0x10 + column - 1] = 1;
         } else {
@@ -2439,7 +2472,7 @@ void FUN_0042a550(KwlnTask *task, s32 slot, s8 column, s8 row)
         }
     }
     if (K_Field_Get()->dungeonCells[row][column].connections & 1) {
-        index = FUN_00433810(column, row - 1) & 0xff;
+        index = Y_Misc_GetSmapRoomAnchor(column, row - 1) & 0xff;
         if (index == 0) {
             sSmapMarkedCells[(row - 1) * 0x10 + column] = 1;
         } else {
@@ -2447,7 +2480,7 @@ void FUN_0042a550(KwlnTask *task, s32 slot, s8 column, s8 row)
         }
     }
     if (K_Field_Get()->dungeonCells[row][column].connections & 4) {
-        index = FUN_00433810(column, row + 1) & 0xff;
+        index = Y_Misc_GetSmapRoomAnchor(column, row + 1) & 0xff;
         if (index == 0) {
             sSmapMarkedCells[(row + 1) * 0x10 + column] = 1;
         } else {
@@ -2456,17 +2489,17 @@ void FUN_0042a550(KwlnTask *task, s32 slot, s8 column, s8 row)
     }
     if ((s8)slot != 0) {
         if ((s8)FUN_00435260(slot) == 0) {
-            if (FUN_004353f0(&gFldUnitsPc[(s8)slot]) != 1 && DAT_007ce6c8 == 0 &&
+            if (Y_Misc_GetUnitThinkMode(&gFldUnitsPc[(s8)slot]) != 1 && DAT_007ce6c8 == 0 &&
                 sSmapMarkedCells[work->unk_b09 * 0x10 + work->unk_b08] == 1) {
-                FUN_00456490(slot);
+                Y_StParts_RequestReportFindEscape(slot);
                 DAT_007ce6c8 = 1;
             }
             if (DAT_007ce6c4 == 0) {
                 if (work->unk_b0b == K_FldFrame_CtlGetXGrid(gFldUnitsPc[(s8)slot].resrc->collisCtlTask) &&
                     work->unk_b0c == K_FldFrame_CtlGetZGrid(gFldUnitsPc[(s8)slot].resrc->collisCtlTask)) {
                     if (FUN_0043c730(slot) == 1) {
-                        if (FUN_004353f0(&gFldUnitsPc[(s8)slot]) != 1) {
-                            FUN_00456450(slot);
+                        if (Y_Misc_GetUnitThinkMode(&gFldUnitsPc[(s8)slot]) != 1) {
+                            Y_StParts_RequestReportFindStair(slot);
                         }
                         DAT_007ce6c4 = 1;
                     }
@@ -2476,7 +2509,7 @@ void FUN_0042a550(KwlnTask *task, s32 slot, s8 column, s8 row)
                 }
             }
         }
-    } else if (FUN_004352e0() == 0 && DAT_007ce6c8 == 0 &&
+    } else if (Y_Misc_IsAnyFollowerPaused() == 0 && DAT_007ce6c8 == 0 &&
                sSmapMarkedCells[work->unk_b09 * 0x10 + work->unk_b08] == 1) {
         DAT_007ce6c8 = 1;
     }
@@ -2491,6 +2524,9 @@ void FUN_0042a550(KwlnTask *task, s32 slot, s8 column, s8 row)
    it: the second loop's counter is coloured ahead of the hoisted index, $s1/$s2). */
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Request the texture files smap/sNNN_NNN.tmx of the floor's map sections (all sections of the same category as
+ * the section that matches the major and minor field id); returns how many were requested, 0 when the field has no
+ * entry. */
 // FUN_0042AA40
 s8 Y_Misc_RequestSmapFloorFiles(KwlnTask* task, s32 id, s32 minorId)
 {
@@ -2534,14 +2570,14 @@ s8 Y_Misc_RequestSmapFloorFiles(KwlnTask* task, s32 id, s32 minorId)
 #pragma opt_loop_invariants reset
 #pragma opt_lifetimes reset
 #pragma pop
-/* FUN_0042ac60 reads the textures Y_Misc_RequestSmapFloorFiles requested: the sections of the selected one's category, in order. */
+/* Y_Misc_LoadSmapFloorTextures reads the textures Y_Misc_RequestSmapFloorFiles requested: the sections of the selected one's category, in order. */
 #pragma push
-/* measured: FUN_0042ac60 31 edit instructions without opt_loop_invariants, 0 with (the scaled floor index is formed in
+/* measured: Y_Misc_LoadSmapFloorTextures 31 edit instructions without opt_loop_invariants, 0 with (the scaled floor index is formed in
    the loop's preheader).  Written like Y_Misc_RequestSmapFloorFiles, with the plain `sSmapFloors[mapIndex]` at every use; the earlier
    body reached the same bytes through three integer pointer sums. */
 #pragma opt_loop_invariants on
 // FUN_0042AC60
-void FUN_0042ac60(KwlnTask* task, s32 id, s32 minorId)
+void Y_Misc_LoadSmapFloorTextures(KwlnTask* task, s32 id, s32 minorId)
 {
     YSmapDrawWork* work;
     s8 mapIndex;
@@ -2573,11 +2609,13 @@ static const RwV3d sSmapPartyArrowAxis = { 0.0f, 1.0f, 0.0f };
 static const RwV3d sSmapEnemyArrowAxis = { 0.0f, 1.0f, 0.0f };
 
 #pragma push
-/* measured: FUN_0042adb0 edit instructions 1 -> 0 with opt_loop_invariants on (hoists the projection out of the tile loop). The centre is initialised
+/* measured: Y_Misc_UpdateSmapFloorTilePositions edit instructions 1 -> 0 with opt_loop_invariants on (hoists the projection out of the tile loop). The centre is initialised
  * from the call (call temporary, then copy), which keeps the snapshot without the propagation / constant-pull pragmas an earlier form needed. */
 #pragma opt_loop_invariants on
+/* Scroll the fixed-floor map sprites so the hero's position stays at the centre of the map window. Rotates (hero
+ * or fixed position - unk_ba4) by the floor entry's cursorRotation. */
 // FUN_0042ADB0
-void FUN_0042adb0(KwlnTask *task)
+void Y_Misc_UpdateSmapFloorTilePositions(KwlnTask *task)
 {
     YSmapDrawWork *work = task->workData;
     YajimaVec2 projected;
@@ -2624,10 +2662,12 @@ void FUN_0042adb0(KwlnTask *task)
 #pragma pop
 
 #pragma push
-/* measured: FUN_0042b050 edit instructions 106 -> 0 with opt_loop_invariants on (the centre z is held across the party loop). */
+/* measured: Y_Misc_DrawSmapFloorPartyArrows edit instructions 106 -> 0 with opt_loop_invariants on (the centre z is held across the party loop). */
 #pragma opt_loop_invariants on
+/* Draw the party member arrows on the fixed-floor mini map. For follower slots 1..3 (active) builds a rotation by
+ * the floor entry's cursorRotation, converts the member's position to map pixels (2.25 / 100 per unit). */
 // FUN_0042B050
-void FUN_0042b050(KwlnTask *task)
+void Y_Misc_DrawSmapFloorPartyArrows(KwlnTask *task)
 {
     YSmapDrawWork *work = task->workData;
     RwV3d center = K_FldFrame_CtlGetPos(gFldUnitsPc[FLDUNIT_PC_HERO].resrc->collisCtlTask);
@@ -2687,10 +2727,11 @@ void FUN_0042b050(KwlnTask *task)
 #pragma pop
 
 #pragma push
-/* measured: FUN_0042b540 edit instructions 106 -> 0 with opt_loop_invariants on (as FUN_0042b050). */
+/* measured: Y_Misc_DrawSmapFloorEnemyArrows edit instructions 106 -> 0 with opt_loop_invariants on (as Y_Misc_DrawSmapFloorPartyArrows). */
 #pragma opt_loop_invariants on
+/* Draw the enemy marks on the fixed-floor mini map. */
 // FUN_0042B540
-void FUN_0042b540(KwlnTask *task)
+void Y_Misc_DrawSmapFloorEnemyArrows(KwlnTask *task)
 {
     YSmapDrawWork *work = task->workData;
     RwV3d center = K_FldFrame_CtlGetPos(gFldUnitsPc[FLDUNIT_PC_HERO].resrc->collisCtlTask);
@@ -2758,20 +2799,20 @@ s32 FUN_0042ba30(void)
 
 {
 
-  return cGpffffb9ec == '\x01';
+  return gSmapDrawReady == 1;
 
 }
 
-/* FUN_0042ba50 creates the sprites of the floor overlay: one per texture, placed at the map scroll plus the floor
+/* Y_Misc_CreateSmapFloorTileSprites creates the sprites of the floor overlay: one per texture, placed at the map scroll plus the floor
    entry's texture offset. */
 #pragma push
-/* measured: FUN_0042ba50 67 edit instructions without opt_loop_invariants, 0 with (`work + i * 8` is formed once per
+/* measured: Y_Misc_CreateSmapFloorTileSprites 67 edit instructions without opt_loop_invariants, 0 with (`work + i * 8` is formed once per
    pass, base first, and serves the tile offset and the tile, 0x0042ba88).  The four colour bytes are one assignment:
    retail stores a, g, b, r in that order inside the loop (0x0042bb44); four statements are hoisted out of it behind a
    count test (96 edit instructions), as y_stparts.c's colour fills are written. */
 #pragma opt_loop_invariants on
 // FUN_0042BA50
-void FUN_0042ba50(KwlnTask *task)
+void Y_Misc_CreateSmapFloorTileSprites(KwlnTask *task)
 {
     YSmapDrawWork *work = task->workData;
     YSpriteRect rect;
@@ -2784,7 +2825,7 @@ void FUN_0042ba50(KwlnTask *task)
         rect.height = work->texture[i]->raster->height;
         rect.width = work->texture[i]->raster->width;
         color.r = color.b = color.g = color.a = 0xff;
-        work->tile[0][i].task = FUN_00427bf0(task, work->texture[i], work->tileOffset[i], color, 5.0f,
+        work->tile[0][i].task = Y_Misc_CreateTmxDispExSizedProcTask(task, work->texture[i], work->tileOffset[i], color, 5.0f,
                                              sSmapFloors[gMtScene->fldMajorId - 31].entry[work->slot[i]].width,
                                              sSmapFloors[gMtScene->fldMajorId - 31].entry[work->slot[i]].height,
                                              sSmapFloors[gMtScene->fldMajorId - 31].entry[work->slot[i]].width / (f32)rect.width,
@@ -2799,8 +2840,11 @@ void FUN_0042ba50(KwlnTask *task)
 /* Keep common dimensions and hoist the visible flag (nd 9 -> 0). */
 #pragma opt_common_subs on
 #pragma opt_loop_invariants on
+/* Create the hero cursor of the fixed-floor mini map and place the section sprites. Creates the hero's cursor
+ * (Y_StParts_CreateSmapSymbolDirpTask 32x32), gives it the floor selection and the cursorRotation (FUN_004563c0 /
+ * Y_StParts_SetIconRotation), zeroes unk_ba4. */
 // FUN_0042BC10
-void FUN_0042bc10(KwlnTask *task)
+void Y_Misc_CreateSmapFloorCursor(KwlnTask *task)
 {
     YSmapDrawWork *work = task->workData;
     YajimaVec2 offset;
@@ -2819,25 +2863,25 @@ void FUN_0042bc10(KwlnTask *task)
         Y_StParts_SetIconRotation(work->cursorTask, sSmapFloors[gMtScene->fldMajorId - 31].entry[work->selected].cursorRotation);
         work->unk_ba4.x = 0.0f;
         work->unk_ba4.z = 0.0f;
-        FUN_0042adb0(task);
+        Y_Misc_UpdateSmapFloorTilePositions(task);
         for (i = 0; i < work->count; i++) {
             YSmapTile *tile = &work->tile[0][i];
-            ((YSpriteWork *)tile->task->workData)->unk_150 = 1;
+            ((YSpriteWork *)tile->task->workData)->hidden = 1;
         }
     }
 }
 #pragma pop
 
-/* FUN_0042bd80 creates the tile sprite of every placed dungeon cell of the 16x16 mini map. */
+/* Y_Misc_CreateSmapCellTileSprites creates the tile sprite of every placed dungeon cell of the 16x16 mini map. */
 #pragma push
-/* measured: FUN_0042bd80 42 edit instructions -> 15 with opt_loop_invariants on, no `tile` pointer local (the tile is
+/* measured: Y_Misc_CreateSmapCellTileSprites 42 edit instructions -> 15 with opt_loop_invariants on, no `tile` pointer local (the tile is
    spelled `work->tile[row][column]` at each use) and `column` declared before `row`; 15 -> 0 with opt_dead_assignments off
    and the cell address the original takes without using it (below).  Without that pragma the assignment is removed
    before the index temporaries are placed (15 edits), and a bare `K_Field_Get();` statement measures 15 either way. */
 #pragma opt_loop_invariants on
 #pragma opt_dead_assignments off
 // FUN_0042BD80
-void FUN_0042bd80(KwlnTask *task)
+void Y_Misc_CreateSmapCellTileSprites(KwlnTask *task)
 {
     YSmapDrawWork *work = task->workData;
     s32 column;
@@ -2864,7 +2908,7 @@ void FUN_0042bd80(KwlnTask *task)
                                                   K_Field_Get()->dungeonCells[row][column].patternId,
                                                   K_Field_Get()->dungeonCells[row][column].direction, 0.59375f, 0.59375f);
                     }
-                    ((YSpriteWork *)work->tile[row][column].task->workData)->unk_150 = 1;
+                    ((YSpriteWork *)work->tile[row][column].task->workData)->hidden = 1;
                     work->tile[row][column].unk_04 = 0;
                 }
             }
@@ -2876,7 +2920,7 @@ void FUN_0042bd80(KwlnTask *task)
 #pragma pop
 
 // FUN_0042BFD0
-void FUN_0042bfd0(KwlnTask *task)
+void Y_Misc_CreateSmapCursor(KwlnTask *task)
 {
     YSmapDrawWork *work;
     YajimaVec2 offset;
@@ -2896,10 +2940,14 @@ void FUN_0042bfd0(KwlnTask *task)
 }
 
 #pragma push
-/* measured: FUN_0042c0a0 edit instructions 18 -> 0 with opt_lifetimes on (the sprite and position pointers take the retail registers). */
+/* measured: Y_Misc_DrawSmapPartySymbol edit instructions 18 -> 0 with opt_lifetimes on (the sprite and position pointers take the retail registers). */
 #pragma opt_lifetimes on
+/* Draw one party member's arrow (or, while poisoned, a pulsing poison symbol) on the cell of the generated-floor
+ * mini map. When party member `slot` stands in cell (column,row): computes its map position from the cell origin
+ * (x,y), the cell shifts and the scroll, clips it to the 126-pixel window (partyShown[slot-1] = 1), then draws the
+ * arrow (sprite 7), or sprites 9 and 0xa while the member is poisoned. */
 // FUN_0042C0A0
-void FUN_0042c0a0(KwlnTask *task, s8 slot, s16 column, s16 row, s32 x, s32 y)
+void Y_Misc_DrawSmapPartySymbol(KwlnTask *task, s8 slot, s16 column, s16 row, s32 x, s32 y)
 {
     YSmapDrawWork *work = task->workData;
     MaestroRenderNode *sprite;
@@ -2926,7 +2974,7 @@ void FUN_0042c0a0(KwlnTask *task, s8 slot, s16 column, s16 row, s32 x, s32 y)
             if (work->scroll.y < 8.0f + work->partyPos[slot - 1].y) {
                 if (!(126.0f + work->scroll.x <= 12.0f + work->partyPos[slot - 1].x) &&
                     !(126.0f + work->scroll.y <= 12.0f + work->partyPos[slot - 1].y)) {
-                    work->unk_938[slot - 1] = 1;
+                    work->partyShown[slot - 1] = 1;
                     if (datGetBadStatusNoDown(gFldUnitsPc[slot].charId) & UNIT_BADSTATUS_POISON) {
                         pulse = sinf(sPartyPulseScaleRate * (f32)work->slotTimer[slot - 1]) * -128.0f + 128.0f;
                         work->slotTimer[slot - 1]++;
@@ -2984,11 +3032,14 @@ void FUN_0042c0a0(KwlnTask *task, s8 slot, s16 column, s16 row, s32 x, s32 y)
 #pragma pop
 
 
-void func_00430780(f32 unusedNominalSize, YajimaVec2 position, s32 x, s32 y, s32 frame);
+void Y_Misc_DrawSmapPartySparkle(f32 unusedNominalSize, YajimaVec2 position, s32 x, s32 y, s32 frame);
 
 #pragma push
 /* Keep the party position and strip bound outside the pulse loop. */
 #pragma opt_loop_invariants on
+/* Draw the five twinkling marks around a follower's mini map symbol while that follower is fighting a Shadow on
+ * its own: for each follower slot whose symbol is visible (partyShown) and Y_Misc_IsFollowerInSoloBattle(slot + 1)
+ * == 1 (mode 5 with the battle task running): five strips per slot. */
 // FUN_0042CD80
 void FUN_0042cd80(KwlnTask *task)
 {
@@ -2997,14 +3048,14 @@ void FUN_0042cd80(KwlnTask *task)
     s32 strip;
 
     for (slot = 0; slot < 3; slot++) {
-        if (work->unk_938[slot] == 1 && FUN_0043a230(slot + 1) == 1) {
+        if (work->partyShown[slot] == 1 && Y_Misc_IsFollowerInSoloBattle(slot + 1) == 1) {
             for (strip = slot * 5; strip < (slot + 1) * 5; strip++) {
                 s8 *frame = &work->counter[strip];
                 s16 *y = &work->offsetY[strip];
                 s16 *x = &work->offsetX[strip];
                 s8 *delay;
 
-                func_00430780(8.0f, work->partyPos[slot], (s8)*x, (s8)*y, *frame);
+                Y_Misc_DrawSmapPartySparkle(8.0f, work->partyPos[slot], (s8)*x, (s8)*y, *frame);
                 delay = &work->delay[strip];
                 if (*delay <= 0) {
                     work->counter[strip]++;
@@ -3023,10 +3074,13 @@ void FUN_0042cd80(KwlnTask *task)
 }
 #pragma pop
 
-/* measured: FUN_0042cfc0 edit instructions 262 -> 0 with opt_loop_invariants on (the unit pointer, resource pointer and entry base stay in registers). */
+/* measured: Y_Misc_DrawSmapEnemySymbols edit instructions 262 -> 0 with opt_loop_invariants on (the unit pointer, resource pointer and entry base stay in registers). */
 #pragma opt_loop_invariants on
+/* Draw the enemy marks of one cell of the generated-floor mini map. For each active gFldUnitsEc[i] standing in
+ * cell (column,row): map position from the cell shifts, within 2000 units of the hero
+ * (K_FldEvent_AreUnitsWithinDist) draws sprite 0xb of gSmapMiniMapSprites (pulsing alpha when enemyKind == 4). */
 // FUN_0042CFC0
-void FUN_0042cfc0(KwlnTask *task, s16 column, s16 row, s32 x, s32 y)
+void Y_Misc_DrawSmapEnemySymbols(KwlnTask *task, s16 column, s16 row, s32 x, s32 y)
 {
     YSmapDrawWork *work = task->workData;
     s32 i;
@@ -3087,11 +3141,15 @@ void FUN_0042cfc0(KwlnTask *task, s16 column, s16 row, s32 x, s32 y)
 #pragma opt_loop_invariants reset
 
 #pragma push
-/* measured: FUN_0042dd90 edit instructions 263 -> 0 with opt_loop_invariants on (the cell pointer and the sign-extended column/row are hoisted);
+/* measured: Y_Misc_DrawSmapMarkers edit instructions 263 -> 0 with opt_loop_invariants on (the cell pointer and the sign-extended column/row are hoisted);
  * the screen position stays one YajimaVec2 so both floats take the retail registers. */
 #pragma opt_loop_invariants on
+/* Draw the script-placed markers (Y_Misc_ScrCmd_SET_SMAP_MARKER) that lie in one cell of the mini map. For the 8
+ * gSmapMarkers (written by script command 415): when a marker lies in the cell, switch on its kind: 1 sprite 7, 2
+ * sprite 0xb when within 2000 units of the hero, 3 sprite 0xc, 4 sprite 5 (3 and 4 only visible once
+ * sSmapMarkedCells has the cell). */
 // FUN_0042DD90
-void FUN_0042dd90(KwlnTask *task, s16 column, s16 row, s32 x, s32 y)
+void Y_Misc_DrawSmapMarkers(KwlnTask *task, s16 column, s16 row, s32 x, s32 y)
 {
     YSmapDrawWork *work = task->workData;
     s32 i;
@@ -3164,11 +3222,11 @@ void FUN_0042dd90(KwlnTask *task, s16 column, s16 row, s32 x, s32 y)
                     if (work->scroll.x < 8.0f + screen.x) {
                         if (work->scroll.y < 8.0f + screen.y) {
                             if (!(126.0f + work->scroll.x <= 12.0f + screen.x) && !(126.0f + work->scroll.y <= 12.0f + screen.y)) {
-                                if ((FUN_00433810(column, row) & 0xff) == 0) {
+                                if ((Y_Misc_GetSmapRoomAnchor(column, row) & 0xff) == 0) {
                                     if (sSmapMarkedCells[row * 0x10 + column] == 1) {
                                         sprite->alphaCutoff = 0;
                                     }
-                                } else if (sSmapMarkedCells[FUN_00433810(column, row) & 0xff] == 1) {
+                                } else if (sSmapMarkedCells[Y_Misc_GetSmapRoomAnchor(column, row) & 0xff] == 1) {
                                     sprite->alphaCutoff = 0;
                                 }
                             }
@@ -3186,11 +3244,11 @@ void FUN_0042dd90(KwlnTask *task, s16 column, s16 row, s32 x, s32 y)
                     if (work->scroll.x < 8.0f + screen.x) {
                         if (work->scroll.y < 8.0f + screen.y) {
                             if (!(126.0f + work->scroll.x <= 12.0f + screen.x) && !(126.0f + work->scroll.y <= 12.0f + screen.y)) {
-                                if ((FUN_00433810(column, row) & 0xff) == 0) {
+                                if ((Y_Misc_GetSmapRoomAnchor(column, row) & 0xff) == 0) {
                                     if (sSmapMarkedCells[row * 0x10 + column] == 1) {
                                         sprite->alphaCutoff = 0;
                                     }
-                                } else if (sSmapMarkedCells[FUN_00433810(column, row) & 0xff] == 1) {
+                                } else if (sSmapMarkedCells[Y_Misc_GetSmapRoomAnchor(column, row) & 0xff] == 1) {
                                     sprite->alphaCutoff = 0;
                                 }
                             }
@@ -3206,10 +3264,13 @@ void FUN_0042dd90(KwlnTask *task, s16 column, s16 row, s32 x, s32 y)
 }
 #pragma pop
 
-/* measured: FUN_0042ea60 edit instructions 246 -> 0 with opt_loop_invariants on (the cell pointer and the sign-extended column/row are hoisted). */
+/* measured: Y_Misc_DrawSmapObjects edit instructions 246 -> 0 with opt_loop_invariants on (the cell pointer and the sign-extended column/row are hoisted). */
 #pragma opt_loop_invariants on
+/* Draw the field objects (chests etc.) that lie in one cell of the mini map. For gFldObjects[0..32) that are
+ * active and whose spawn position (vec100) lies in the cell: draws sprite 0xc centred at the cell shifts, visible
+ * once the cell is marked in sSmapMarkedCells. */
 // FUN_0042EA60
-void FUN_0042ea60(KwlnTask *task, s16 column, s16 row, s32 x, s32 y)
+void Y_Misc_DrawSmapObjects(KwlnTask *task, s16 column, s16 row, s32 x, s32 y)
 {
     YSmapDrawWork *work = task->workData;
     s32 i;
@@ -3250,11 +3311,11 @@ void FUN_0042ea60(KwlnTask *task, s16 column, s16 row, s32 x, s32 y)
                     if (work->scroll.y < 8.0f + work->objectPos[i].y) {
                         if (!(126.0f + work->scroll.x <= 12.0f + work->objectPos[i].x) &&
                             !(126.0f + work->scroll.y <= 12.0f + work->objectPos[i].y)) {
-                            if ((FUN_00433810(column, row) & 0xff) == 0) {
+                            if ((Y_Misc_GetSmapRoomAnchor(column, row) & 0xff) == 0) {
                                 if (sSmapMarkedCells[row * 0x10 + column] == 1) {
                                     sprite->alphaCutoff = 0;
                                 }
-                            } else if (sSmapMarkedCells[FUN_00433810(column, row) & 0xff] == 1) {
+                            } else if (sSmapMarkedCells[Y_Misc_GetSmapRoomAnchor(column, row) & 0xff] == 1) {
                                 sprite->alphaCutoff = 0;
                             }
                         }
@@ -3268,8 +3329,11 @@ void FUN_0042ea60(KwlnTask *task, s16 column, s16 row, s32 x, s32 y)
 }
 #pragma opt_loop_invariants reset
 
+/* Draw the Tartarus teleport pad (gFldDungeonTeleport) on the mini map when it is in this cell. When
+ * gFldDungeonTeleport.state == 1 and its spawn position (vec100) lies in the cell: draws sprite 5 at the cell
+ * shifts into markerPos, visible once the cell is marked. */
 // FUN_0042F440
-void FUN_0042f440(KwlnTask *task, s16 column, s16 row, s32 x, s32 y)
+void Y_Misc_DrawSmapTeleportMarker(KwlnTask *task, s16 column, s16 row, s32 x, s32 y)
 {
     YSmapDrawWork *work = task->workData;
     MaestroRenderNode *sprite;
@@ -3309,11 +3373,11 @@ void FUN_0042f440(KwlnTask *task, s16 column, s16 row, s32 x, s32 y)
                     if (work->scroll.y < 8.0f + work->markerPos.y) {
                         if (!(126.0f + work->scroll.x <= 12.0f + work->markerPos.x) &&
                             !(126.0f + work->scroll.y <= 12.0f + work->markerPos.y)) {
-                            if ((FUN_00433810(column, row) & 0xff) == 0) {
+                            if ((Y_Misc_GetSmapRoomAnchor(column, row) & 0xff) == 0) {
                                 if (sSmapMarkedCells[row * 0x10 + column] == 1) {
                                     sprite->alphaCutoff = 0;
                                 }
-                            } else if (sSmapMarkedCells[FUN_00433810(column, row) & 0xff] == 1) {
+                            } else if (sSmapMarkedCells[Y_Misc_GetSmapRoomAnchor(column, row) & 0xff] == 1) {
                                 sprite->alphaCutoff = 0;
                             }
                         }
@@ -3408,7 +3472,7 @@ void *Y_Misc_UpdateStaireDispProcTask(KwlnTask *task)
     MaestroRenderNode *sprite;
 
     work = task->workData;
-    if (work->flag18 == 0) {
+    if (work->shown == 0) {
         return KWLNTASK_CONTINUE;
     }
     sprite = campD8MakeSprite(NULL, gSmapMiniMapSprites, 4);
@@ -3439,11 +3503,11 @@ KwlnTask *Y_Misc_CreateStaireDispProcTask(KwlnTask *parent)
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreate(parent, DAT_006b44f0, 0x18a7, Y_Misc_UpdateStaireDispProcTask, Y_Misc_DestroyStaireDispProcTask, work);
+    task = kwlnTaskCreate(parent, "y_staire_disp_proc", 0x18a7, Y_Misc_UpdateStaireDispProcTask, Y_Misc_DestroyStaireDispProcTask, work);
     work->y = 0;
     work->x = 0;
     work->scale = 1.0f;
-    work->flag18 = 0;
+    work->shown = 0;
     return task;
 }
 
@@ -3455,7 +3519,7 @@ void FUN_00430220(KwlnTask *task, YajimaVec2 position)
     work = task->workData;
     work->x = (s16)(s32)position.x;
     work->y = (s16)(s32)position.y;
-    work->flag18 = 1;
+    work->shown = 1;
 }
 
 // FUN_00430270
@@ -3467,9 +3531,11 @@ void FUN_00430270(RwV4d *output, KwlnTask *task)
 // FUN_004302A0
 void FUN_004302a0(KwlnTask *task)
 {
-    ((YMarkWork *)task->workData)->flag18 = 0;
+    ((YMarkWork *)task->workData)->shown = 0;
 }
 
+/* Load the mini map resources synchronously: the sprite set smap/i_mini_map01.spr, the nine tile textures
+ * smap/smap0..8.tmx and the backdrop smap/symbol/smap_p.tmx. */
 // FUN_004302B0
 void Y_Misc_LoadSmapTextures(void)
 {
@@ -3524,6 +3590,9 @@ void Y_Misc_LoadSmapTextures(void)
     H_Cdvd_Destroy(file);
 }
 
+/* Create the four corner sprites of the mini map window. On the YMarkerWork of the task: four campD8 sprites
+ * (gSmapMiniMapSprites 0..3) at (7,227), (95,227), (7,313), (95,313) depth 50, alphaCutoff 0xff: the four corners
+ * of the map window. */
 // FUN_00430630
 void FUN_00430630(KwlnTask *task)
 {
@@ -3559,8 +3628,9 @@ void FUN_00430630(KwlnTask *task)
 
 #pragma push
 /* The sole retail caller supplies 8.0f in f12; this routine uses the sprite's own dimensions. */
+/* Draw one pulsing sparkle sprite of a follower report effect on the mini map. */
 // FUN_00430780
-void func_00430780(f32 unusedNominalSize, YajimaVec2 position, s32 x, s32 y, s32 frame)
+void Y_Misc_DrawSmapPartySparkle(f32 unusedNominalSize, YajimaVec2 position, s32 x, s32 y, s32 frame)
 {
     f32 scale;
     f32 intensity;
@@ -3593,7 +3663,7 @@ void func_00430780(f32 unusedNominalSize, YajimaVec2 position, s32 x, s32 y, s32
 
 #pragma opt_loop_invariants on
 // FUN_00430A40
-void FUN_00430a40(char slot)
+void Y_Misc_ResetSmapPartySparkles(char slot)
 {
     Field *field;
     YSmapDrawWork *work;
@@ -3614,6 +3684,8 @@ void FUN_00430a40(char slot)
 }
 
 #pragma opt_loop_invariants off
+/* Update callback of the 'y_smap mask draw' task: in state 0 builds the four border boxes (y_boxfill tasks, black,
+ * depth 1) around the 126-pixel map window, in the small layout or in the full-screen layout (`wide`). */
 // FUN_00430BB0
 void* Y_Misc_UpdateSmapMaskDrawTask(KwlnTask* task)
 {
@@ -3715,7 +3787,7 @@ KwlnTask *Y_Misc_CreateSmapMaskDrawTask(KwlnTask *parent, YajimaVec2 position, s
     if (work == NULL) {
         task = NULL;
     } else {
-        task = kwlnTaskCreate(parent, DAT_006b45e0, 0x18a6, Y_Misc_UpdateSmapMaskDrawTask, Y_Misc_DestroySmapMaskDrawTask, work);
+        task = kwlnTaskCreate(parent, "y_smap mask draw ", 0x18a6, Y_Misc_UpdateSmapMaskDrawTask, Y_Misc_DestroySmapMaskDrawTask, work);
         work->state = 0;
         *(YajimaVec2 *)work->position = position;
         work->unk_7c = arg / 2;
@@ -3738,6 +3810,10 @@ void smapCellToWorld(YVec3f *output, u32 column, u32 row)
 
 #pragma pop
 void* Y_Misc_UpdateNpcThinkProcTask(KwlnTask* task);
+/* Update callback of the 'npc think proc' task: one per follower (party slots 1..3). Returns while the unit is
+ * missing or paused or has no HP, runs a requested report script, an aid or a revive approach first, then switches
+ * on the think mode: 0 start, 1 follow (Y_Misc_UpdateFollowerFollowMode), 2 explore
+ * (Y_Misc_UpdateFollowerExploreMode), 5 solo battle (Y_Misc_UpdateFollowerSoloBattleMode), 6 inactive. */
 // FUN_004312B0
 void* Y_Misc_UpdateNpcThinkProcTask(KwlnTask* task)
 {
@@ -3756,14 +3832,14 @@ void* Y_Misc_UpdateNpcThinkProcTask(KwlnTask* task)
         return 0;
     }
     if (work->scriptRequested == 1) {
-        FUN_0043a2f0(task);
+        Y_Misc_UpdateFollowerReport(task);
         return 0;
     }
-    if (work->unk_1238 == 1) {
+    if (work->aidActive == 1) {
         FUN_0043a960(task);
         return 0;
     }
-    if (work->unk_1254 == 1) {
+    if (work->reviveApproachActive == 1) {
         FUN_0043bf50(task);
         return 0;
     }
@@ -3776,34 +3852,34 @@ void* Y_Misc_UpdateNpcThinkProcTask(KwlnTask* task)
         work->mapY = smapWorldToRow(work->position);
         work->savedX = work->mapX;
         work->savedY = work->mapY;
-        if (gYFollowerDash == 0) {
+        if (gYFollowersDispersed == 0) {
             FUN_0043c7a0(work->unk_04, 1);
-            work->dash = 0;
-        } else if (gYFollowerDash == 1) {
+            work->dispersed = 0;
+        } else if (gYFollowersDispersed == 1) {
             FUN_0043c7a0(work->unk_04, 2);
-            work->dash = 1;
-        } else if (gYFollowerDash == 2) {
+            work->dispersed = 1;
+        } else if (gYFollowersDispersed == 2) {
             FUN_0043c7a0(work->unk_04, 1);
-            work->dash = 0;
+            work->dispersed = 0;
         }
         if (datUnitIsGenusDefeated(gFldUnitsPc[work->unitIndex].genusBase) == 1) {
             FUN_0043c7a0(work->unk_04, 6);
         }
         break;
     case 1:
-        FUN_00435c00(task);
-        work->dash = 0;
+        Y_Misc_UpdateFollowerFollowMode(task);
+        work->dispersed = 0;
         break;
     case 2:
-        FUN_00438010(task);
-        work->dash = 1;
+        Y_Misc_UpdateFollowerExploreMode(task);
+        work->dispersed = 1;
         break;
     case 5:
-        FUN_00439520(task);
+        Y_Misc_UpdateFollowerSoloBattleMode(task);
         break;
     case 6:
         if (datUnitIsGenusDefeated(gFldUnitsPc[work->unitIndex].genusBase) == 0) {
-            if (gYFollowerDash == 0) {
+            if (gYFollowersDispersed == 0) {
                 FUN_0043c7a0(work->unk_04, 1);
             } else {
                 FUN_0043c7a0(work->unk_04, 2);
@@ -3821,6 +3897,9 @@ void Y_Misc_DestroyNpcThinkProcTask(KwlnTask *task)
     RwFree(task->workData);
 }
 
+/* Create a follower's 'npc think proc' task (priority 10): stores the hero model and the member's model, the party
+ * slot, the initial search policy phase (slot 1..3 -> 0..2), the saved mode and paused byte from FldUnitSavedState
+ * and the default combat order DAT_007cdb10. */
 // FUN_00431670
 KwlnTask* Y_Misc_CreateNpcThinkProcTask(KwlnTask* parent, s8 slot, FldUnit* fieldUnit)
 {
@@ -3838,8 +3917,8 @@ KwlnTask* Y_Misc_CreateNpcThinkProcTask(KwlnTask* parent, s8 slot, FldUnit* fiel
     resId = RESRC_MAKE_TYPEID(slot, RESRC_TYPE_MODELCHAR);
     work->mainModel = (ResrcModelChar*)MT_Scene_GetRes(resId);
     work->state = 0;
-    work->unk_1223 = 0;
-    work->unk_1220 = 0;
+    work->followState = 0;
+    work->exploreState = 0;
     work->unk_01 = 0;
     work->unitIndex = slot;
     work->body = fieldUnit;
@@ -3857,22 +3936,22 @@ KwlnTask* Y_Misc_CreateNpcThinkProcTask(KwlnTask* parent, s8 slot, FldUnit* fiel
     work->direction = 1;
     work->unk_107 = 0;
     work->unk_108 = 0;
-    work->dash = 0;
+    work->dispersed = 0;
     gUnitSlotFlag[work->unitIndex] = 0;
     work->paused = 0;
     work->unk_1216 = DAT_007cdb10;
     work->scriptRequested = 0;
-    work->unk_1238 = 0;
+    work->aidActive = 0;
     work->unk_123b = 0;
     initialMode = gFldUnitsPc[slot].savedState.mode;
     if (initialMode != 0) {
         work->unk_01 = initialMode;
-        if (gYFollowerDash == 0) {
-            work->dash = 0;
-        } else if (gYFollowerDash == 1) {
-            work->dash = 1;
-        } else if (gYFollowerDash == 2) {
-            work->dash = 0;
+        if (gYFollowersDispersed == 0) {
+            work->dispersed = 0;
+        } else if (gYFollowersDispersed == 1) {
+            work->dispersed = 1;
+        } else if (gYFollowersDispersed == 2) {
+            work->dispersed = 0;
         }
     }
     if (gFldUnitsPc[slot].savedState.paused == 1) {
@@ -3881,6 +3960,8 @@ KwlnTask* Y_Misc_CreateNpcThinkProcTask(KwlnTask* parent, s8 slot, FldUnit* fiel
     return task;
 }
 
+/* Count a follower's visit to its current dungeon cell and report when the cell has been visited often enough to
+ * change the search. */
 // FUN_00431880
 u32 FUN_00431880(KwlnTask *task)
 {
@@ -3928,8 +4009,12 @@ u32 FUN_00431880(KwlnTask *task)
     return 0;
 }
 
+/* Next direction of a follower exploring with the left-hand rule (left, straight, right, back). For the current
+ * direction (1 up, 2 left, 3 down, 4 right: connection bits 1, 2, 4, 8) it tries left turn, straight, right turn,
+ * back in that order and returns the first open direction, moving savedX / savedY into that neighbour cell and
+ * calling FUN_004332f0. */
 // FUN_00431AA0
-u32 FUN_00431aa0(KwlnTask *task)
+u32 Y_Misc_PickFollowerDirectionLeftHand(KwlnTask *task)
 {
     YUnitWork *work;
 
@@ -4027,8 +4112,9 @@ u32 FUN_00431aa0(KwlnTask *task)
     return 0;
 }
 
+/* Next direction of a follower exploring with the right-hand rule. */
 // FUN_00432050
-u32 FUN_00432050(KwlnTask *task)
+u32 Y_Misc_PickFollowerDirectionRightHand(KwlnTask *task)
 {
     YUnitWork *work;
 
@@ -4126,8 +4212,10 @@ u32 FUN_00432050(KwlnTask *task)
     return 0;
 }
 
+/* Next direction of a follower that keeps going straight and prefers right turns. Order straight, right turn, left
+ * turn, back (heading 1: 1, 4, 2, 3), calls FUN_004333d0 after each step; used for phase 2 (follower 3). */
 // FUN_00432600
-u32 FUN_00432600(KwlnTask *task)
+u32 Y_Misc_PickFollowerDirectionStraightThenRight(KwlnTask *task)
 {
     YUnitWork *work;
 
@@ -4225,6 +4313,8 @@ u32 FUN_00432600(KwlnTask *task)
     return 0;
 }
 
+/* Next direction of a follower that keeps going straight and prefers left turns. Order straight, left turn, right
+ * turn, back (heading 1: 1, 2, 4, 3), FUN_004333d0 after each step. */
 // FUN_00432BB0
 u32 FUN_00432bb0(KwlnTask *task)
 {
@@ -4325,10 +4415,10 @@ u32 FUN_00432bb0(KwlnTask *task)
 }
 
 #pragma push
-/* Removing this loses FUN_00433160 (MATCH nd0 -> MISMATCH nd123) - measured. */
+/* Removing this loses Y_Misc_FindFollowerUnvisitedDirection (MATCH nd0 -> MISMATCH nd123) - measured. */
 #pragma opt_common_subs off
 // FUN_00433160
-u32 FUN_00433160(KwlnTask *task)
+u32 Y_Misc_FindFollowerUnvisitedDirection(KwlnTask *task)
 {
     YUnitWork *work;
     u32 result;
@@ -4373,7 +4463,7 @@ u32 FUN_00433160(KwlnTask *task)
 #pragma pop
 
 // FUN_00433810
-u32 FUN_00433810(s8 x, s8 y)
+u32 Y_Misc_GetSmapRoomAnchor(s8 x, s8 y)
 {
     u32 anchor;
 
@@ -4496,6 +4586,9 @@ static s8 Y_NpcCellBlocked(u8 column, u8 row)
     return result;
 }
 
+/* Direction of the least visited open neighbour cell for a follower. Among the open neighbours (connection bits 1,
+ * 2, 8, 4) picks the direction with the lowest visit[] value (ties go to the later one), skipping cells whose
+ * patternId is 4 (Y_NpcCellBlocked), stores it in direction and returns it. */
 // FUN_004339D0
 s32 FUN_004339d0(KwlnTask *task)
 {
@@ -4555,8 +4648,9 @@ s32 FUN_004339d0(KwlnTask *task)
 
 
 
+/* One expansion step of the follower's breadth-first path search over the dungeon cells. */
 // FUN_00433DE0
-s32 FUN_00433de0(KwlnTask *task)
+s32 Y_Misc_ExpandFollowerPathSearch(KwlnTask *task)
 {
     YUnitWork *work;
     u8 goalIndex;
@@ -4648,6 +4742,9 @@ s32 FUN_00433de0(KwlnTask *task)
 
 #pragma push
 #pragma opt_loop_invariants on
+/* Build the follower's route (cell list) from the path search result. Clears route[], then walks path[] from the
+ * goal cell back through the .next links until the destination is reached (at most 100 steps), writing the cells
+ * into route[] and the step count into stepCount. */
 // FUN_004343D0
 void FUN_004343d0(KwlnTask *task)
 {
@@ -4698,6 +4795,9 @@ void FUN_004343d0(KwlnTask *task)
 
 #pragma pop
 /* The sole retail caller (0x434824) prepares a0-a3 before f12. */
+/* Point a follower should walk to to stand `distance` units from the target, offset sideways by its formation
+ * slot. From the point `from`, steps towards `to` until `distance` away, then adds a sideways offset (cross
+ * product with the up axis) by the formation slot gUnitSlotFlag[unitIndex]: 1 -> +20, 2 -> -40, 3 -> +60 units. */
 // FUN_004344F0
 void FUN_004344f0(YVec3f* output, KwlnTask* task, YVec3f* from, YVec3f* to, f32 distance)
 {
@@ -4905,7 +5005,7 @@ static inline s8 Y_FindNearbyFoe(s8 slot)
         if (i != slot) {
             if (Y_UnitRow_IsActive(&gFldUnitsPc[i]) == 1) {
                 row = &gFldUnitsPc[i];
-                if (FUN_004353f0(row) == 6 && K_FldEvent_AreUnitsWithinDist(self, row, 500.0f) == 1) {
+                if (Y_Misc_GetUnitThinkMode(row) == 6 && K_FldEvent_AreUnitsWithinDist(self, row, 500.0f) == 1) {
                     return i;
                 }
             }
@@ -4938,8 +5038,13 @@ void FUN_00434c90(char slot)
 }
 
 #pragma pop
+/* Order the party followers to split up (the field order menu entry whose retail messages are *_DISPERSION: spread
+ * out and look for stairs, Access Points and items; script command 287 with a non-zero argument). For every
+ * follower slot 1..3 with a think task whose mode (FUN_0043c7f0) is not 6, a member in mode 5 keeps its battle and
+ * gets dispersed = 1, the others go to mode 2 (the explore walk) unless blocked (FUN_0043c7a0); sets
+ * gYFollowersDispersed = 1 and clears the single-file queue. */
 // FUN_00434D30
-void FUN_00434d30(void)
+void Y_Misc_DisperseFollowers(void)
 {
     char state;
     s32 slot;
@@ -4956,14 +5061,14 @@ void FUN_00434d30(void)
             if (state != 6) {
                 state = FUN_0043c7f0(slot);
                 if (state == 5) {
-                    ((YUnitWork *)(*unit)->workData)->dash = 1;
+                    ((YUnitWork *)(*unit)->workData)->dispersed = 1;
                 } else if (((YUnitWork *)(*unit)->workData)->unk_1222 == 0) {
                     FUN_0043c7a0(slot, 2);
                 }
             }
         }
     }
-    gYFollowerDash = 1;
+    gYFollowersDispersed = 1;
     i = 0;
     slots = DAT_007ce6e8;
     for (; i < 3; i++) {
@@ -4971,7 +5076,7 @@ void FUN_00434d30(void)
     }
 }
 // FUN_00434E60
-void FUN_00434e60(void)
+void Y_Misc_GatherFollowers(void)
 {
     char state;
     s32 slot;
@@ -4986,14 +5091,14 @@ void FUN_00434e60(void)
             if (state != 6) {
                 state = FUN_0043c7f0(slot);
                 if (state == 5) {
-                    ((YUnitWork *)(*unit)->workData)->dash = 0;
+                    ((YUnitWork *)(*unit)->workData)->dispersed = 0;
                 } else if (((YUnitWork *)(*unit)->workData)->unk_1222 == 0) {
                     FUN_0043c7a0(slot, 1);
                 }
             }
         }
     }
-    gYFollowerDash = 0;
+    gYFollowersDispersed = 0;
 }
 
 // FUN_00434F60
@@ -5002,8 +5107,11 @@ void func_00434f60(u8 value)
     DAT_007ce6c0 = value;
 }
 
+/* Reset the followers' order/formation state and the mini map's discovered-cell table. Resets
+ * gYFollowersDispersed, the formation byte, DAT_007ce6e8[], clears sSmapMarkedCells (256 cells) unless flag 0x1414
+ * is set, DAT_007ce6f4 = -1, DAT_007ce6f0 = 0, the arrived flags DAT_007ce6c4 / DAT_007ce6c8, DAT_007cdb10 = 1. */
 // FUN_00434F70
-void FUN_00434f70(void)
+void Y_Misc_ResetFollowerAndSmapState(void)
 {
     s32 i;
     s32 flag;
@@ -5011,7 +5119,7 @@ void FUN_00434f70(void)
     s8 *table;
     YSmapMarker *markers;
 
-    gYFollowerDash = 0;
+    gYFollowersDispersed = 0;
     DAT_007ce6c0 = 0;
     i = 0;
     slots = DAT_007ce6e8;
@@ -5036,13 +5144,13 @@ void FUN_00434f70(void)
     for (; i < 8; i++) {
         markers[i].active = 0;
     }
-    FUN_00455cf0();
+    Y_StParts_ClearSavedThinkStates();
 }
 
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_00435060
-void FUN_00435060(s8 value)
+void Y_Misc_SetFollowersPaused(s8 value)
 {
     s32 i;
 
@@ -5057,7 +5165,7 @@ void FUN_00435060(s8 value)
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_004350E0
-void FUN_004350e0(char exclude, s32 value)
+void Y_Misc_SetFollowersPausedExcept(char exclude, s32 value)
 {
     s32 i;
     YUnitWork *work;
@@ -5098,7 +5206,7 @@ char slot;
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_004352E0
-u32 FUN_004352e0(void)
+u32 Y_Misc_IsAnyFollowerPaused(void)
 {
     s32 i;
 
@@ -5127,7 +5235,7 @@ void FUN_00435370(s8 value)
     DAT_007cdb10 = value;
 }
 #pragma pop
-/* The party unit's state byte: unk_01 for genus 0, unk_02 for genus 1, else 0. Retail has it as a standalone function (FUN_004353f0) and expanded into FUN_00435660 and FUN_00435810. */
+/* The party unit's state byte: unk_01 for genus 0, unk_02 for genus 1, else 0. Retail has it as a standalone function (Y_Misc_GetUnitThinkMode) and expanded into Y_Misc_FindPoisonedMemberNear and Y_Misc_FindBestStatusCureMember. */
 static inline s8 Y_UnitRowMode(FldUnit *row)
 {
     s8 result;
@@ -5142,13 +5250,15 @@ static inline s8 Y_UnitRowMode(FldUnit *row)
 }
 
 // FUN_004353F0
-s8 FUN_004353f0(FldUnit *row)
+s8 Y_Misc_GetUnitThinkMode(FldUnit *row)
 {
     return Y_UnitRowMode(row);
 }
 
 #pragma push
 #pragma opt_loop_invariants on
+/* Number of party members near a follower whose HP is below full. Counts the active party rows within 500 units of
+ * `slot`'s unit whose HP is below their maximum (the hero via datGetHp/datGetMaxHp, followers via FUN_0043c910). */
 // FUN_00435440
 char FUN_00435440(char slot)
 {
@@ -5186,8 +5296,11 @@ char FUN_00435440(char slot)
 #pragma pop
 #pragma push
 #pragma opt_loop_invariants on
+/* Slot of the first nearby poisoned party member, -1 when there is none. First other party row within 500 units
+ * (the hero, or a follower in mode 1) with the POISON bit (datGetBadStatusNoDown & UNIT_BADSTATUS_POISON); returns
+ * its slot or -1; Y_Misc_UpdateFollowerFollowMode uses it to start the cure of another member. */
 // FUN_00435660
-short FUN_00435660(char slot)
+short Y_Misc_FindPoisonedMemberNear(char slot)
 {
     s32 i;
     s8 state;
@@ -5218,11 +5331,14 @@ short FUN_00435660(char slot)
 }
 
 #pragma pop
-/* measured: FUN_00435810 nd 42 -> 0 with the unit row spelled `gFldUnitsPc[slot]` at every use (a `row` pointer local folds the active test or recomputes the address) and the standalone FUN_004353f0 expanded by auto_inline; opt_loop_invariants on is needed for the skill walk. */
+/* measured: Y_Misc_FindBestStatusCureMember nd 42 -> 0 with the unit row spelled `gFldUnitsPc[slot]` at every use (a `row` pointer local folds the active test or recomputes the address) and the standalone Y_Misc_GetUnitThinkMode expanded by auto_inline; opt_loop_invariants on is needed for the skill walk. */
 #pragma push
 #pragma opt_loop_invariants on
+/* The follower that is best placed to cure a status ailment (Posumudi / Amrita, most SP), -1 when none. Over
+ * follower slots 1..3 in mode 1 that know SKILL_POSUMUDI or SKILL_AMRITA picks the one with the highest SP
+ * (datGetSp); returns its slot or -1. */
 // FUN_00435810
-char FUN_00435810(void)
+char Y_Misc_FindBestStatusCureMember(void)
 {
     s32 slot;
     s32 i;
@@ -5263,8 +5379,12 @@ char FUN_00435810(void)
 }
 #pragma pop
 
+/* Plan a cell route for a follower from (startX, startY) to the goal cell with a breadth-first search. Sets the
+ * follower's cell and position, clears its path / queue arrays, then loops Y_Misc_ExpandFollowerPathSearch
+ * (breadth-first expansion) until the goal (2) or exhaustion; on success FUN_004343d0 builds the route; returns 1
+ * when a route exists. */
 // FUN_004359F0
-s32 FUN_004359f0(KwlnTask *task, s32 startX, s32 startY, YVec3f *position, s8 goalX, s8 goalY)
+s32 Y_Misc_PlanFollowerRoute(KwlnTask *task, s32 startX, s32 startY, YVec3f *position, s8 goalX, s8 goalY)
 {
     char failed;
     char result;
@@ -5304,7 +5424,7 @@ s32 FUN_004359f0(KwlnTask *task, s32 startX, s32 startY, YVec3f *position, s8 go
     work->goal = pos;
     failed = 0;
     do {
-        result = FUN_00433de0(task);
+        result = Y_Misc_ExpandFollowerPathSearch(task);
         work = task->workData;
         head = work->queue[0];
         work->stepCount = 0;
@@ -5331,11 +5451,12 @@ s32 FUN_004359f0(KwlnTask *task, s32 startX, s32 startY, YVec3f *position, s8 go
     return 0;
 }
 
-/* measured: FUN_00435C00 nd 210 -> 0 with opt_loop_invariants on */
+/* measured: Y_Misc_UpdateFollowerFollowMode nd 210 -> 0 with opt_loop_invariants on */
 #pragma push
 #pragma opt_loop_invariants on
+/* Think step of a party follower that follows the hero (mode 1). */
 // FUN_00435C00
-void FUN_00435c00(KwlnTask *task)
+void Y_Misc_UpdateFollowerFollowMode(KwlnTask *task)
 {
     YNpcThinkWork *work;
     YUnitRadius *radius;
@@ -5361,56 +5482,56 @@ void FUN_00435c00(KwlnTask *task)
     radius = gUnitRadiusTable;
     if (datGetBadStatusNoDown(gFldUnitsPc[work->unitIndex].charId) != 0) {
         unit = work->unitIndex;
-        if (unit == FUN_00435810()) {
-            FUN_00456670(task, (s8)unit);
+        if (unit == Y_Misc_FindBestStatusCureMember()) {
+            Y_StParts_FollowerCureSelf(task, (s8)unit);
         }
     }
-    if (FUN_00435660(work->unitIndex) != -1) {
+    if (Y_Misc_FindPoisonedMemberNear(work->unitIndex) != -1) {
         unit = work->unitIndex;
-        if (unit == FUN_00435810()) {
-            work->unk_1226 = FUN_00435660((s8)unit);
-            FUN_00456a90(task, work->unitIndex, (s8)work->unk_1226);
+        if (unit == Y_Misc_FindBestStatusCureMember()) {
+            work->unk_1226 = Y_Misc_FindPoisonedMemberNear((s8)unit);
+            Y_StParts_FollowerCureMember(task, work->unitIndex, (s8)work->unk_1226);
         }
     }
     if (Y_FindNearbyFoe(work->unitIndex) != 0) {
         if (!(FUN_0043c910(Y_FindNearbyFoe(work->unitIndex)) & 0xFFFF)) {
-            if (FUN_0043c180(Y_FindNearbyFoe(work->unitIndex)) == 0) {
+            if (Y_Misc_FindSamarecarmUser(Y_FindNearbyFoe(work->unitIndex)) == 0) {
                 foe = Y_FindNearbyFoe(work->unitIndex);
                 unit = work->unitIndex;
-                if (unit == FUN_0043c340(foe)) {
+                if (unit == Y_Misc_FindRecarmUser(foe)) {
                     slot = unit;
                     work->unk_1226 = Y_FindNearbyFoe(slot);
-                    work->unk_1254 = 1;
-                    work->unk_1255 = 0;
+                    work->reviveApproachActive = 1;
+                    work->reviveApproachStep = 0;
                 }
             } else {
                 foe = Y_FindNearbyFoe(work->unitIndex);
                 unit = work->unitIndex;
-                if (unit == FUN_0043c180(foe)) {
+                if (unit == Y_Misc_FindSamarecarmUser(foe)) {
                     slot = unit;
                     work->unk_1226 = Y_FindNearbyFoe(slot);
-                    work->unk_1254 = 1;
-                    work->unk_1255 = 0;
+                    work->reviveApproachActive = 1;
+                    work->reviveApproachStep = 0;
                 }
             }
         }
     }
-    switch (work->unk_1223) {
+    switch (work->followState) {
     case 0:
         K_FldFrame_SetMovePathMode(work->body->moverTask, 1);
         K_FldFrame_ClearMovePoints(work->body->moverTask);
         if (K_FldEvent_IsUnitWithinDistOfHero(work->body, 800.0f) == 0) {
             if (K_Scene_IsRandomDungeonFloor() == 1 || K_Scene_IsBossFloor() == 1) {
-                work->unk_1223 = 1;
+                work->followState = 1;
             } else {
-                work->unk_1223 = 0xD;
+                work->followState = 0xD;
             }
         } else {
             if (FldEvent_HasLineOfSight(mdlGetMatrix(gFldUnitsPc[work->unitIndex].mdl), &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, radius->sightFov, radius->sightDist) == 1) {
                 switch (DAT_007ce6c0) {
                 case 0:
-                    if (work->unk_1223 != 7) {
-                        work->unk_1223 = 7;
+                    if (work->followState != 7) {
+                        work->followState = 7;
                         switch (work->unitIndex) {
                         case 1:
                             if (DAT_007ce6cc == 1) {
@@ -5431,15 +5552,15 @@ void FUN_00435c00(KwlnTask *task)
                     }
                     break;
                 case 1:
-                    if (work->unk_1223 < 0xA || work->unk_1223 > 0xC) {
-                        work->unk_1223 = 0xA;
+                    if (work->followState < 0xA || work->followState > 0xC) {
+                        work->followState = 0xA;
                     }
                     break;
                 }
             } else if (K_Scene_IsRandomDungeonFloor() == 1 || K_Scene_IsBossFloor() == 1) {
-                work->unk_1223 = 1;
+                work->followState = 1;
             } else {
-                work->unk_1223 = 0xD;
+                work->followState = 0xD;
             }
         }
         if (work->unk_1222 == 1) {
@@ -5466,10 +5587,10 @@ void FUN_00435c00(KwlnTask *task)
             gUnitSlotFlag[work->unitIndex] = work->unitIndex;
             K_FldFrame_ClearMovePoints(work->body->moverTask);
             work->goal = mdlGetMatrix(work->mainModel->mdl)->pos;
-            work->unk_1223 = 8;
+            work->followState = 8;
             break;
         }
-        work->unk_1223 = 1;
+        work->followState = 1;
         break;
     }
     case 8: {
@@ -5477,8 +5598,8 @@ void FUN_00435c00(KwlnTask *task)
         RwV3d heroPos;
         RwV3d otherPos;
 
-        if (gYFollowerDash == 1) {
-            FUN_00434d30();
+        if (gYFollowersDispersed == 1) {
+            Y_Misc_DisperseFollowers();
             break;
         }
         if (FUN_0043a0b0(task, work->unitIndex) == 1) {
@@ -5486,7 +5607,7 @@ void FUN_00435c00(KwlnTask *task)
             break;
         }
         if (K_FldEvent_IsUnitWithinDistOfHero(work->body, 800.0f) == 0) {
-            work->unk_1223 = 1;
+            work->followState = 1;
             break;
         }
         body = work->body;
@@ -5498,15 +5619,15 @@ void FUN_00435c00(KwlnTask *task)
         RwV3dNormalize(&delta, &delta);
         withinHero = K_FldEvent_IsUnitWithinDistOfHero(body, 150.0f) != 0;
         if (withinHero == 0) {
-            work->unk_1223 = 9;
+            work->followState = 9;
             break;
         }
         K_FldFrame_ClearMovePoints(work->body->moverTask);
         break;
     }
     case 9:
-        if (gYFollowerDash == 1) {
-            FUN_00434d30();
+        if (gYFollowersDispersed == 1) {
+            Y_Misc_DisperseFollowers();
             break;
         }
         if (FUN_0043a0b0(task, work->unitIndex) == 1) {
@@ -5528,7 +5649,7 @@ void FUN_00435c00(KwlnTask *task)
             break;
         }
         if (FUN_00434920(task, &mdlGetMatrix(work->heroModel->mdl)->pos, limit, reach) != 0) {
-            work->unk_1223 = 8;
+            work->followState = 8;
             break;
         }
         break;
@@ -5549,11 +5670,11 @@ void FUN_00435c00(KwlnTask *task)
         if (withinHero == 1) {
             FUN_00434c90(work->unitIndex);
             K_FldFrame_ClearMovePoints(work->body->moverTask);
-            work->unk_1223 = 0xB;
+            work->followState = 0xB;
         } else if (K_Scene_IsRandomDungeonFloor() == 1 || K_Scene_IsBossFloor() == 1) {
-            work->unk_1223 = 1;
+            work->followState = 1;
         } else {
-            work->unk_1223 = 0xD;
+            work->followState = 0xD;
         }
         K_FldFrame_SetMovePathMode(work->body->moverTask, 0);
         break;
@@ -5575,7 +5696,7 @@ void FUN_00435c00(KwlnTask *task)
             withinHero = K_FldEvent_IsUnitWithinDistOfHero(body, 150.0f) != 0;
         if (withinHero == 0) {
                 work->goal = mdlGetMatrix(work->mainModel->mdl)->pos;
-                work->unk_1223 = 0xC;
+                work->followState = 0xC;
                 break;
             }
             K_FldFrame_ClearMovePoints(work->body->moverTask);
@@ -5596,7 +5717,7 @@ void FUN_00435c00(KwlnTask *task)
             withinHero = K_FldEvent_IsUnitWithinDistOfHero(body, 150.0f) != 0;
         if (withinHero == 0) {
                 work->goal = mdlGetMatrix(work->mainModel->mdl)->pos;
-                work->unk_1223 = 0xC;
+                work->followState = 0xC;
                 break;
             }
             break;
@@ -5616,7 +5737,7 @@ void FUN_00435c00(KwlnTask *task)
             withinHero = K_FldEvent_IsUnitWithinDistOfHero(body, 150.0f) != 0;
         if (withinHero == 0) {
                 work->goal = mdlGetMatrix(work->mainModel->mdl)->pos;
-                work->unk_1223 = 0xC;
+                work->followState = 0xC;
                 break;
             }
             break;
@@ -5632,7 +5753,7 @@ void FUN_00435c00(KwlnTask *task)
             RwV3d delta;
 
             if (FUN_00434770(task, 125.0f, 200.0f, &mdlGetMatrix(work->heroModel->mdl)->pos) != 0) {
-                work->unk_1223 = 0xB;
+                work->followState = 0xB;
             }
             selfPos = &mdlGetMatrix(gFldUnitsPc[work->unitIndex].mdl)->pos;
             heroPos = mdlGetMatrix(work->heroModel->mdl)->pos;
@@ -5645,10 +5766,10 @@ void FUN_00435c00(KwlnTask *task)
             distant = length >= 800.0f;
             if ((distant ^ 1) == 0) {
                 if (K_Scene_IsRandomDungeonFloor() == 1 || K_Scene_IsBossFloor() == 1) {
-                    work->unk_1223 = 1;
+                    work->followState = 1;
                     break;
                 }
-                work->unk_1223 = 0xD;
+                work->followState = 0xD;
                 break;
             }
             break;
@@ -5670,7 +5791,7 @@ void FUN_00435c00(KwlnTask *task)
                 }
             }
             if (FUN_00434770(task, 125.0f, 200.0f, &mdlGetMatrix(gFldUnitsPc[(s8)(leader + 1)].mdl)->pos) != 0) {
-                work->unk_1223 = 0xB;
+                work->followState = 0xB;
             }
             follower = 0;
             for (j = 0; j < 3; j++) {
@@ -5689,10 +5810,10 @@ void FUN_00435c00(KwlnTask *task)
             distant = length >= 800.0f;
             if ((distant ^ 1) == 0) {
                 if (K_Scene_IsRandomDungeonFloor() == 1 || K_Scene_IsBossFloor() == 1) {
-                    work->unk_1223 = 1;
+                    work->followState = 1;
                     break;
                 }
-                work->unk_1223 = 0xD;
+                work->followState = 0xD;
                 break;
             }
             break;
@@ -5714,7 +5835,7 @@ void FUN_00435c00(KwlnTask *task)
                 }
             }
             if (FUN_00434770(task, 125.0f, 200.0f, &mdlGetMatrix(gFldUnitsPc[(s8)(leader + 1)].mdl)->pos) != 0) {
-                work->unk_1223 = 0xB;
+                work->followState = 0xB;
             }
             follower = 0;
             for (j = 0; j < 3; j++) {
@@ -5733,10 +5854,10 @@ void FUN_00435c00(KwlnTask *task)
             distant = length >= 800.0f;
             if ((distant ^ 1) == 0) {
                 if (K_Scene_IsRandomDungeonFloor() == 1 || K_Scene_IsBossFloor() == 1) {
-                    work->unk_1223 = 1;
+                    work->followState = 1;
                     break;
                 }
-                work->unk_1223 = 0xD;
+                work->followState = 0xD;
                 break;
             }
             break;
@@ -5756,8 +5877,8 @@ void FUN_00435c00(KwlnTask *task)
         startX = (s8)K_FldFrame_CtlGetXGrid(work->body->resrc->collisCtlTask);
         startZ = (s8)K_FldFrame_CtlGetZGrid(work->body->resrc->collisCtlTask);
         goalX = K_FldFrame_CtlGetXGrid(gFldUnitsPc[0].resrc->collisCtlTask);
-        if (FUN_004359f0(task, startX, startZ, &goalPos, goalX, (s8)K_FldFrame_CtlGetZGrid(gFldUnitsPc[0].resrc->collisCtlTask)) == 1) {
-            work->unk_1223 = 3;
+        if (Y_Misc_PlanFollowerRoute(task, startX, startZ, &goalPos, goalX, (s8)K_FldFrame_CtlGetZGrid(gFldUnitsPc[0].resrc->collisCtlTask)) == 1) {
+            work->followState = 3;
             break;
         }
         FUN_00437e80(&cell, 0);
@@ -5769,12 +5890,12 @@ void FUN_00435c00(KwlnTask *task)
             nextX = (s8)K_FldFrame_CtlGetXGrid(work->body->resrc->collisCtlTask);
             nextZ = (s8)K_FldFrame_CtlGetZGrid(work->body->resrc->collisCtlTask);
         }
-        if (FUN_004359f0(task, nextX, nextZ, &goalPos, (s8)smapWorldToColumn(cell), (s8)smapWorldToRow(cell)) == 1) {
-            work->unk_1223 = 3;
+        if (Y_Misc_PlanFollowerRoute(task, nextX, nextZ, &goalPos, (s8)smapWorldToColumn(cell), (s8)smapWorldToRow(cell)) == 1) {
+            work->followState = 3;
             work->unk_1235 = 1;
             break;
         }
-        work->unk_1223 = 5;
+        work->followState = 5;
         break;
     }
     case 3: {
@@ -5784,24 +5905,24 @@ void FUN_00435c00(KwlnTask *task)
             work->target.z = 800.0f * work->route[work->stepCount].y;
             K_FldDungeon_GetCellMarkerPos(&cell3, (u16)smapWorldToColumn(work->target), (u16)smapWorldToRow(work->target));
             work->target = cell3;
-            work->unk_1223 = 4;
+            work->followState = 4;
             break;
         }
-        work->unk_1223 = 5;
+        work->followState = 5;
         break;
     }
     case 4:
         if (K_FldFrame_AddMovePoint(work->body->moverTask, &work->target, 25.6f) == 0) {
             if (K_FldFrame_CtlGetXGrid(gFldUnitsPc[0].resrc->collisCtlTask) == K_FldFrame_CtlGetXGrid(work->body->resrc->collisCtlTask)) {
                 if (K_FldFrame_CtlGetZGrid(gFldUnitsPc[0].resrc->collisCtlTask) == K_FldFrame_CtlGetZGrid(work->body->resrc->collisCtlTask)) {
-                    work->unk_1223 = 0;
+                    work->followState = 0;
                     break;
                 }
             }
         } else {
             work->goal = work->target;
             work->position = work->target;
-            work->unk_1223 = 3;
+            work->followState = 3;
             work->unk_00fc = 0;
             break;
         }
@@ -5809,26 +5930,26 @@ void FUN_00435c00(KwlnTask *task)
     case 5:
         if (K_FldFrame_CtlGetXGrid(gFldUnitsPc[0].resrc->collisCtlTask) == K_FldFrame_CtlGetXGrid(work->body->resrc->collisCtlTask) &&
             K_FldFrame_CtlGetZGrid(gFldUnitsPc[0].resrc->collisCtlTask) == K_FldFrame_CtlGetZGrid(work->body->resrc->collisCtlTask)) {
-            work->unk_1223 = 0;
+            work->followState = 0;
         } else if (work->goalY == K_FldFrame_CtlGetZGrid(work->body->resrc->collisCtlTask) &&
                    work->goalX == K_FldFrame_CtlGetXGrid(work->body->resrc->collisCtlTask)) {
             if (work->unk_1235 == 0) {
-                work->unk_1223 = 1;
+                work->followState = 1;
             } else {
                 K_FldFrame_SetMovePathMode(work->body->moverTask, 0);
                 if (K_FldFrame_AddMovePoint(work->body->moverTask, &mdlGetMatrix(work->heroModel->mdl)->pos, 25.6f) != 0) {
-                    work->unk_1223 = 6;
+                    work->followState = 6;
                 }
                 break;
             }
         }
         if (K_FldFrame_GetMovePointCount(work->body->moverTask) == 0) {
-            work->unk_1223 = 1;
+            work->followState = 1;
         }
         break;
     case 6:
         if (K_FldFrame_GetMovePointCount(work->body->moverTask) == 0) {
-            work->unk_1223 = 1;
+            work->followState = 1;
             break;
         }
         break;
@@ -5849,7 +5970,7 @@ void FUN_00435c00(KwlnTask *task)
             }
         }
         if (K_FldFrame_AddMovePoint(work->body->moverTask, &work->unk_1228, 25.6f) != 0) {
-            work->unk_1223 = 0xE;
+            work->followState = 0xE;
             break;
         }
         break;
@@ -5896,12 +6017,12 @@ void FUN_00435c00(KwlnTask *task)
             order++;
         }
         if (K_FldEvent_IsUnitWithinDistOfHero(work->body, 500.0f) == 1) {
-            work->unk_1223 = 0xA;
+            work->followState = 0xA;
             break;
         }
         if (K_FldFrame_GetMovePointCount(work->body->moverTask) == 0) {
             if (K_FldFrame_AddMovePoint(work->body->moverTask, &mdlGetMatrix(work->heroModel->mdl)->pos, 25.6f) != 0) {
-                work->unk_1223 = 0xF;
+                work->followState = 0xF;
                 break;
             }
         } else if (improved != 0) {
@@ -5912,11 +6033,11 @@ void FUN_00435c00(KwlnTask *task)
     }
     case 15:
         if (K_FldEvent_IsUnitWithinDistOfHero(work->body, 500.0f) == 1) {
-            work->unk_1223 = 0xA;
+            work->followState = 0xA;
             break;
         }
         if (K_FldFrame_GetMovePointCount(work->body->moverTask) == 0) {
-            work->unk_1223 = 0xE;
+            work->followState = 0xE;
         }
         break;
     }
@@ -5925,8 +6046,8 @@ void FUN_00435c00(KwlnTask *task)
 // FUN_00437E00
 void FUN_00437e00(char slot, s32 mode)
 {
-    /* Retail calls FUN_00456410 without loading its slot argument, so the callee is K&R here. */
-    FUN_00456410();
+    /* Retail calls Y_StParts_RequestReportEndGather without loading its slot argument, so the callee is K&R here. */
+    Y_StParts_RequestReportEndGather();
 }
 
 // FUN_00437E20
@@ -5934,7 +6055,7 @@ u32 FUN_00437e20(char slot)
 {
     char phase;
 
-    phase = ((YUnitWork *)gFldUnitsPc[slot].thinkTask->workData)->unk_1223;
+    phase = ((YUnitWork *)gFldUnitsPc[slot].thinkTask->workData)->followState;
     if (phase >= 7 && phase < 13) {
         return 0;
     }
@@ -5943,6 +6064,9 @@ u32 FUN_00437e20(char slot)
 
 #pragma push
 #pragma opt_loop_invariants on
+/* Marker position of the stairs-block cell nearest to the follower. Over the 16x16 dungeon cells with patternId ==
+ * 8 (the stairs block) takes K_FldDungeon_GetCellMarkerPos and returns the one closest to the follower's model
+ * (initial best distance 8000); used when the explore search finds no open direction. */
 // FUN_00437E80
 void FUN_00437e80(YVec3f *output, char slot)
 {
@@ -5980,11 +6104,11 @@ void FUN_00437e80(YVec3f *output, char slot)
 }
 
 #pragma pop
-/* measured: FUN_00438010 nd 152 -> 0 with opt_loop_invariants on (with the case 1 loop); adding opt_dead_assignments off is nd 12 */
+/* measured: Y_Misc_UpdateFollowerExploreMode nd 152 -> 0 with opt_loop_invariants on (with the case 1 loop); adding opt_dead_assignments off is nd 12 */
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_00438010
-void FUN_00438010(KwlnTask *task)
+void Y_Misc_UpdateFollowerExploreMode(KwlnTask *task)
 {
     YUnitWork *work;
     YUnitRadius *radius;
@@ -6008,38 +6132,38 @@ void FUN_00438010(KwlnTask *task)
 
     work = task->workData;
     radius = gUnitRadiusTable;
-    if (FUN_00439f60(task, work->unitIndex) == 1) {
+    if (Y_Misc_FollowerSeesFoe(task, work->unitIndex) == 1) {
         FUN_0043c7a0(work->unitIndex, 5);
         return;
     }
-    FUN_00439400(work->unitIndex);
+    Y_Misc_CheckFollowerChestSight(work->unitIndex);
     if (datGetBadStatusNoDown(gFldUnitsPc[work->unitIndex].charId) != 0) {
-        FUN_00456670(task, work->unitIndex);
+        Y_StParts_FollowerCureSelf(task, work->unitIndex);
     }
     if (Y_FindNearbyFoe(work->unitIndex) != 0) {
         if (!(FUN_0043c910(Y_FindNearbyFoe(work->unitIndex)) & 0xFFFF)) {
-            if (FUN_0043c180(Y_FindNearbyFoe(work->unitIndex)) == 0) {
+            if (Y_Misc_FindSamarecarmUser(Y_FindNearbyFoe(work->unitIndex)) == 0) {
                 foe = Y_FindNearbyFoe(work->unitIndex);
                 unit = work->unitIndex;
-                if (unit == FUN_0043c340(foe)) {
+                if (unit == Y_Misc_FindRecarmUser(foe)) {
                     slot = unit;
                     work->unk_1226 = Y_FindNearbyFoe(slot);
-                    work->unk_1254 = 1;
-                    work->unk_1255 = 0;
+                    work->reviveApproachActive = 1;
+                    work->reviveApproachStep = 0;
                 }
             } else {
                 foe = Y_FindNearbyFoe(work->unitIndex);
                 unit = work->unitIndex;
-                if (unit == FUN_0043c180(foe)) {
+                if (unit == Y_Misc_FindSamarecarmUser(foe)) {
                     slot = unit;
                     work->unk_1226 = Y_FindNearbyFoe(slot);
-                    work->unk_1254 = 1;
-                    work->unk_1255 = 0;
+                    work->reviveApproachActive = 1;
+                    work->reviveApproachStep = 0;
                 }
             }
         }
     }
-    switch (work->unk_1220) {
+    switch (work->exploreState) {
     case 0:
         K_FldFrame_SetMovePathMode(work->body->moverTask, 1);
         work->mapX = K_FldFrame_CtlGetXGrid(work->body->resrc->collisCtlTask);
@@ -6061,7 +6185,7 @@ void FUN_00438010(KwlnTask *task)
             break;
         }
         work->direction = 1;
-        work->unk_1220 = 1;
+        work->exploreState = 1;
     case 1:
         /* Retail has this loop: `beqz $v0, .-87` at 0x00438a18 goes back to 0x004388bc, the head of this body, testing
          * unk_100.  It never repeats: the only way to reach the test with unk_100 still 0 is through the block below,
@@ -6069,15 +6193,15 @@ void FUN_00438010(KwlnTask *task)
          * instructions, the missing back edge); earlier lanes recorded that as the floor. */
         do {
             if (work->phase == 0) {
-                action = FUN_00431aa0(task);
+                action = Y_Misc_PickFollowerDirectionLeftHand(task);
                 work->unk_100 = action;
                 work->direction = action;
             } else if (work->phase == 1) {
-                action = FUN_00432050(task);
+                action = Y_Misc_PickFollowerDirectionRightHand(task);
                 work->unk_100 = action;
                 work->direction = action;
             } else if (work->phase == 2) {
-                action = FUN_00432600(task);
+                action = Y_Misc_PickFollowerDirectionStraightThenRight(task);
                 work->unk_100 = action;
                 work->direction = action;
             } else if (work->phase == 3) {
@@ -6086,7 +6210,7 @@ void FUN_00438010(KwlnTask *task)
                 work->direction = action;
             }
             if ((s8)((YUnitWork *)task->workData)->visit[((YUnitWork *)task->workData)->savedY * 0x10 + ((YUnitWork *)task->workData)->savedX] > 0) {
-                found = FUN_00433160(task);
+                found = Y_Misc_FindFollowerUnvisitedDirection(task);
                 if (found != 0) {
                     work->unk_100 = found;
                     work->direction = found;
@@ -6098,13 +6222,13 @@ void FUN_00438010(KwlnTask *task)
                 K_FldFrame_ClearMovePoints(work->body->moverTask);
                 FUN_00437e80(&spot, work->unitIndex);
                 if (K_FldFrame_AddMovePoint(work->body->moverTask, &spot, 25.6f) != 0) {
-                    work->unk_1220 = 5;
+                    work->exploreState = 5;
                     goto waitDone; /* shared exit: case 5 tail, measured nd 16 when duplicated inline */
                 }
                 break;
             }
         } while (work->unk_100 == 0);
-        work->unk_1220 = 2;
+        work->exploreState = 2;
     case 2:
         K_FldDungeon_GetCellMarkerPos(&cell, smapWorldToColumn(work->position), smapWorldToRow(work->position));
         work->goal = cell;
@@ -6128,15 +6252,15 @@ void FUN_00438010(KwlnTask *task)
         }
         K_FldDungeon_GetCellMarkerPos(&cell2, smapWorldToColumn(work->target), smapWorldToRow(work->target));
         work->target = cell2;
-        work->unk_1220 = 3;
+        work->exploreState = 3;
         return;
     case 3:
         if (K_FldFrame_AddMovePoint(work->body->moverTask, &work->target, 25.6f) != 0 &&
             ((s16)(RpRandom() % 100) >= 10 || K_FldFrame_AddWaitPoint(work->body->moverTask, 0x3C) != 0)) {
             work->position = work->target;
-            work->unk_1220 = 1;
+            work->exploreState = 1;
             if ((s8)FUN_00431880(task) == 1) {
-                work->unk_1220 = 4;
+                work->exploreState = 4;
             }
             FUN_004334d0(task);
             work->unk_00fc = 0;
@@ -6145,23 +6269,23 @@ void FUN_00438010(KwlnTask *task)
         break;
     case 4:
         work->unk_100 = FUN_004339d0(task);
-        work->unk_1220 = 2;
+        work->exploreState = 2;
         return;
     case 5:
 waitDone:
         if (K_FldFrame_GetMovePointCount(work->body->moverTask) == 0) {
-            work->unk_1220 = 0;
+            work->exploreState = 0;
         }
         break;
     case 6:
         work->collision = K_FldEvent_FindObjectWithinDist(work->body, radius->sightDist);
         if (work->collision == NULL) {
-            if (gYFollowerDash == 0) {
+            if (gYFollowersDispersed == 0) {
                 FUN_0043c7a0(work->unitIndex, 1);
-                work->dash = 0;
-            } else if (gYFollowerDash == 1) {
+                work->dispersed = 0;
+            } else if (gYFollowersDispersed == 1) {
                 FUN_0043c7a0(work->unitIndex, 2);
-                work->dash = 1;
+                work->dispersed = 1;
             }
             work->unk_1222 = 0;
             return;
@@ -6181,43 +6305,43 @@ waitDone:
         aim.y = aim.y + there.y;
         aim.z = aim.z + there.z;
         K_FldFrame_AddMovePoint(work->body->moverTask, &aim, 25.6f);
-        work->unk_1220 = 7;
+        work->exploreState = 7;
     case 7:
         if (K_FldFrame_GetMovePointCount(work->body->moverTask) == 0) {
             if (work->collision == NULL) {
-                if (gYFollowerDash == 0) {
+                if (gYFollowersDispersed == 0) {
                     FUN_0043c7a0(work->unitIndex, 1);
-                    work->dash = 0;
-                } else if (gYFollowerDash == 1) {
+                    work->dispersed = 0;
+                } else if (gYFollowersDispersed == 1) {
                     FUN_0043c7a0(work->unitIndex, 2);
-                    work->dash = 1;
+                    work->dispersed = 1;
                 }
                 work->unk_1222 = 0;
                 return;
             }
             if (work->collision->active == 0) {
-                if (gYFollowerDash == 0) {
+                if (gYFollowersDispersed == 0) {
                     FUN_0043c7a0(work->unitIndex, 1);
-                    work->dash = 0;
-                } else if (gYFollowerDash == 1) {
+                    work->dispersed = 0;
+                } else if (gYFollowersDispersed == 1) {
                     FUN_0043c7a0(work->unitIndex, 2);
-                    work->dash = 1;
+                    work->dispersed = 1;
                 }
                 work->unk_1222 = 0;
                 return;
             }
             if (work->collision->triggered == 1) {
-                if (gYFollowerDash == 0) {
+                if (gYFollowersDispersed == 0) {
                     FUN_0043c7a0(work->unitIndex, 1);
-                    work->dash = 0;
-                } else if (gYFollowerDash == 1) {
+                    work->dispersed = 0;
+                } else if (gYFollowersDispersed == 1) {
                     FUN_0043c7a0(work->unitIndex, 2);
-                    work->dash = 1;
+                    work->dispersed = 1;
                 }
                 work->unk_1222 = 0;
                 return;
             }
-            FUN_00456620(work->unitIndex);
+            Y_StParts_RequestReportOpenBox(work->unitIndex);
             if (work->treasureFreeTask != NULL) {
                 work->treasureFreeTask = NULL;
             }
@@ -6274,19 +6398,19 @@ waitDone:
             gFldUnitsPc[work->unitIndex].heldItemId = work->collision->work->type;
             gFldUnitsPc[work->unitIndex].heldItemAmount = work->collision->work->flags;
             work->collision->triggered = 1;
-            work->unk_1220 = 8;
+            work->exploreState = 8;
             work->unk_1222 = 0;
             return;
         }
         break;
     case 8:
         if (kwlnTaskExists(work->treasureFreeTask) == 0) {
-            if (gYFollowerDash == 0) {
+            if (gYFollowersDispersed == 0) {
                 FUN_0043c7a0(work->unitIndex, 1);
-                work->dash = 0;
-            } else if (gYFollowerDash == 1) {
+                work->dispersed = 0;
+            } else if (gYFollowersDispersed == 1) {
                 FUN_0043c7a0(work->unitIndex, 2);
-                work->dash = 1;
+                work->dispersed = 1;
             }
             work->treasureFreeTask = NULL;
         }
@@ -6295,7 +6419,7 @@ waitDone:
 }
 #pragma pop
 // FUN_00439400
-void FUN_00439400(char slot)
+void Y_Misc_CheckFollowerChestSight(char slot)
 {
     YUnitWork *work;
     YUnitRadius *radius;
@@ -6315,15 +6439,16 @@ void FUN_00439400(char slot)
             if (FldEvent_HasLineOfSight(mdlGetMatrix(work->body->mdl), &entry->spawn.vec100, radius->sightFov,
                              radius->sightDist) == 1) {
                 work->unk_1222 = 1;
-                work->unk_1220 = 6;
+                work->exploreState = 6;
             }
         }
     }
 }
 
 #pragma opt_dead_assignments reset
+/* Think step of a party follower that fights a Shadow on its own (mode 5). */
 // FUN_00439520
-void FUN_00439520(KwlnTask *task)
+void Y_Misc_UpdateFollowerSoloBattleMode(KwlnTask *task)
 {
     YUnitWork *work;
     YUnitRadius *radius;
@@ -6336,15 +6461,15 @@ void FUN_00439520(KwlnTask *task)
 
     work = task->workData;
     radius = gUnitRadiusTable;
-    switch (work->unk_1218) {
+    switch (work->soloBattleState) {
     case 0:
         if (K_FldEvent_FindNearestVisibleEnemy(work->body, radius->unk_04) != NULL) {
-            work->unk_1218 = 2;
+            work->soloBattleState = 2;
             return;
         }
         K_FldFrame_SetMovePathMode(work->body->moverTask, 0);
         K_FldFrame_ClearMovePoints(work->body->moverTask);
-        if (gYFollowerDash == 0) {
+        if (gYFollowersDispersed == 0) {
             target = K_FldEvent_FindNearestVisibleEnemy(&gFldUnitsPc[0], radius->sightDist);
             if (K_FldEvent_IsUnitWithinDistOfHero(work->body, 800.0f) == 0) {
                 target = K_FldEvent_FindNearestVisibleEnemy(work->body, radius->sightDist);
@@ -6374,10 +6499,10 @@ void FUN_00439520(KwlnTask *task)
             point.z = point.z + targetPos.z;
             resultA = point;
             K_FldFrame_AddMovePoint(work->body->moverTask, &resultA, 25.6f);
-            work->unk_1218 = 1;
+            work->soloBattleState = 1;
             return;
         }
-        switch (work->dash) {
+        switch (work->dispersed) {
         case 0:
             FUN_0043c7a0(work->unk_04, 1);
             return;
@@ -6391,7 +6516,7 @@ void FUN_00439520(KwlnTask *task)
             if (work->battleTask != 0) {
                 work->battleTask = 0;
             }
-            work->unk_1218 = 2;
+            work->soloBattleState = 2;
             return;
         }
         break;
@@ -6399,7 +6524,7 @@ void FUN_00439520(KwlnTask *task)
         K_FldFrame_SetMovePathMode(work->body->moverTask, 0);
         near = K_FldEvent_FindNearestVisibleEnemy(work->body, radius->sightDist);
         if (near == NULL) {
-            work->unk_1218 = 4;
+            work->soloBattleState = 4;
             return;
         }
         if (K_FldEvent_FindNearestVisibleEnemy(work->body, radius->unk_04) == NULL) {
@@ -6424,22 +6549,22 @@ void FUN_00439520(KwlnTask *task)
             point.z = point.z + targetPos.z;
             resultB = point;
             K_FldFrame_AddMovePoint(work->body->moverTask, &resultB, 25.6f);
-            work->unk_1218 = 1;
+            work->soloBattleState = 1;
             return;
         }
         if (func_001d8d80(near) == 0) {
             work->battleTask = func_001d8b00(task, work->body, near);
-            work->unk_1218 = 3;
+            work->soloBattleState = 3;
             FUN_00453490(near->thinkTask);
             if (near->enemyKind == 4) {
                 unit = work->unitIndex;
                 if (gFldUnitsPc[unit].savedState.wasPcMode5 == 0) {
-                    FUN_00456530((s8)unit);
+                    Y_StParts_RequestReportFindDeath((s8)unit);
                 }
             } else {
                 unit = work->unitIndex;
                 if (gFldUnitsPc[unit].savedState.wasPcMode5 == 0) {
-                    FUN_00456580((s8)unit);
+                    Y_StParts_RequestReportStartBattle((s8)unit);
                 }
             }
             FUN_0044e530(near, (s8)work->unitIndex);
@@ -6449,32 +6574,32 @@ void FUN_00439520(KwlnTask *task)
         func_001d8e60(func_001d8d80(near), work->body, 0);
         work->battleTask = func_001d8d80(near);
         FUN_00453490(near->thinkTask);
-        work->unk_1218 = 3;
+        work->soloBattleState = 3;
         work->unk_121a = datGetLevel(gFldUnitsPc[work->unitIndex].charId);
         return;
     case 3:
         if (kwlnTaskExists(work->battleTask) == 0) {
             gFldUnitsPc[work->unitIndex].savedState.wasPcMode5 = 0;
-            work->unk_1218 = 4;
+            work->soloBattleState = 4;
             work->paused = 0;
             if (work->unk_1222 == 1) {
                 work->unk_1222 = 0;
             }
             if (datUnitIsGenusDefeated(gFldUnitsPc[work->unitIndex].genusBase) == 1) {
-                work->unk_1218 = 4;
+                work->soloBattleState = 4;
                 work->unk_01 = 6;
-                work->unk_1223 = 0;
-                work->unk_1220 = 0;
-                work->unk_1218 = 0;
+                work->followState = 0;
+                work->exploreState = 0;
+                work->soloBattleState = 0;
             }
         }
         if (datUnitIsGenusDefeated(gFldUnitsPc[work->unitIndex].genusBase) == 1) {
             gFldUnitsPc[work->unitIndex].savedState.wasPcMode5 = 0;
-            work->unk_1218 = 4;
+            work->soloBattleState = 4;
             work->unk_01 = 6;
-            work->unk_1223 = 0;
-            work->unk_1220 = 0;
-            work->unk_1218 = 0;
+            work->followState = 0;
+            work->exploreState = 0;
+            work->soloBattleState = 0;
             if (work->unk_1222 == 1) {
                 work->unk_1222 = 0;
                 return;
@@ -6483,14 +6608,14 @@ void FUN_00439520(KwlnTask *task)
         break;
     case 4:
         if ((datGetPhysicalCondition(gFldUnitsPc[work->unitIndex].charId) & 0xffff) == 3) {
-            FUN_004564e0(work->unk_04);
+            Y_StParts_RequestReportTired(work->unk_04);
         }
         if ((datGetPhysicalCondition(gFldUnitsPc[work->unitIndex].charId) & 0xffff) == 4) {
-            FUN_004565d0(work->unk_04);
+            Y_StParts_RequestReportCatchCold(work->unk_04);
         } else if ((datGetPhysicalCondition(gFldUnitsPc[work->unitIndex].charId) & 0xffff) == 5) {
-            FUN_004565d0(work->unk_04);
+            Y_StParts_RequestReportCatchCold(work->unk_04);
         }
-        switch (work->dash) {
+        switch (work->dispersed) {
         case 0:
             FUN_0043c7a0(work->unk_04, 1);
             return;
@@ -6503,48 +6628,48 @@ void FUN_00439520(KwlnTask *task)
         battle = func_001d8d80(&gFldUnitsEc[work->unk_1219]);
         work->battleTask = battle;
         if (battle != 0) {
-            work->unk_1218 = 6;
+            work->soloBattleState = 6;
             if (gFldUnitsEc[work->unk_1219].enemyKind == 4) {
                 unit = work->unitIndex;
                 if (gFldUnitsPc[unit].savedState.wasPcMode5 == 0) {
-                    FUN_00456530((s8)unit);
+                    Y_StParts_RequestReportFindDeath((s8)unit);
                     return;
                 }
             } else {
                 unit = work->unitIndex;
                 if (gFldUnitsPc[unit].savedState.wasPcMode5 == 0) {
-                    FUN_00456580((s8)unit);
+                    Y_StParts_RequestReportStartBattle((s8)unit);
                     return;
                 }
             }
         } else {
-            work->unk_1218 = 4;
+            work->soloBattleState = 4;
             return;
         }
         break;
     case 6:
         if (kwlnTaskExists(work->battleTask) == 0) {
-            work->unk_1218 = 4;
+            work->soloBattleState = 4;
             work->paused = 0;
             gFldUnitsPc[work->unitIndex].savedState.wasPcMode5 = 0;
             if (work->unk_1222 == 1) {
                 work->unk_1222 = 0;
             }
             if (datUnitIsGenusDefeated(gFldUnitsPc[work->unitIndex].genusBase) == 1) {
-                work->unk_1218 = 4;
+                work->soloBattleState = 4;
                 work->unk_01 = 6;
-                work->unk_1223 = 0;
-                work->unk_1220 = 0;
-                work->unk_1218 = 0;
+                work->followState = 0;
+                work->exploreState = 0;
+                work->soloBattleState = 0;
             }
         }
         if (datUnitIsGenusDefeated(gFldUnitsPc[work->unitIndex].genusBase) == 1) {
             gFldUnitsPc[work->unitIndex].savedState.wasPcMode5 = 0;
-            work->unk_1218 = 4;
+            work->soloBattleState = 4;
             work->unk_01 = 6;
-            work->unk_1223 = 0;
-            work->unk_1220 = 0;
-            work->unk_1218 = 0;
+            work->followState = 0;
+            work->exploreState = 0;
+            work->soloBattleState = 0;
             if (work->unk_1222 == 1) {
                 work->unk_1222 = 0;
             }
@@ -6553,8 +6678,12 @@ void FUN_00439520(KwlnTask *task)
     }
 }
 
+/* True when the follower sees a foe it is allowed to engage. Nearest unit around the follower (K_FldEvent_FindNearestVisibleEnemy with
+ * sightDist) in line of sight (FldEvent_HasLineOfSight with the follower's model, the unit's position and the
+ * sight fov / distance); with the stance value 0 any such unit counts, otherwise only a unit already in a battle
+ * (func_001d8d80). */
 // FUN_00439F60
-u32 FUN_00439f60(void *unused, char slot)
+u32 Y_Misc_FollowerSeesFoe(void *unused, char slot)
 {
     YUnitWork *work;
     YUnitRadius *radius;
@@ -6613,14 +6742,14 @@ void FUN_0043a1a0(char slot, char value)
     work = gFldUnitsPc[slot].thinkTask->workData;
     if (slot != 0) {
         work->unk_01 = 5;
-        work->unk_1218 = 5;
+        work->soloBattleState = 5;
         work->unk_1219 = value;
         work->unk_121a = FUN_0016c470(gFldUnitsPc[work->unitIndex].charId);
     }
 }
 
 // FUN_0043A230
-u32 FUN_0043a230(char slot)
+u32 Y_Misc_IsFollowerInSoloBattle(char slot)
 {
     YUnitWork *work;
     char phase;
@@ -6628,7 +6757,7 @@ u32 FUN_0043a230(char slot)
     if (Y_UnitRow_IsActive(&gFldUnitsPc[slot]) == 1) {
         work = gFldUnitsPc[slot].thinkTask->workData;
         if ((s8)work->unk_01 == 5) {
-            phase = work->unk_1218;
+            phase = work->soloBattleState;
             if (phase == 3 || phase == 6) {
                 return 1;
             }
@@ -6638,15 +6767,17 @@ u32 FUN_0043a230(char slot)
 }
 
 #pragma push
-/* W380 measured FUN_0043A2F0: pre-closure 1524/967; loop_invariants on 1524/967 (window 1648). Restores a setting lost when a leaked file-scope pragma was closed. */
+/* W380 measured Y_Misc_UpdateFollowerReport: pre-closure 1524/967; loop_invariants on 1524/967 (window 1648). Restores a setting lost when a leaked file-scope pragma was closed. */
 #pragma opt_loop_invariants on
+/* Run a follower's requested report script (party_end_gather / report_find_stair / ...) with the rest of the field
+ * paused. */
 // FUN_0043A2F0
-void FUN_0043a2f0(KwlnTask *task)
+void Y_Misc_UpdateFollowerReport(KwlnTask *task)
 {
     YUnitWork *work;
 
     work = task->workData;
-    switch (work->unk_1236) {
+    switch (work->reportState) {
     case 0: {
         YUnitWork *other;
         s32 i;
@@ -6675,13 +6806,13 @@ void FUN_0043a2f0(KwlnTask *task)
                             }
                         }
                     }
-                    FUN_004532d0(1);
+                    Y_StParts_SetEnemiesPaused(1);
                     K_VPad_SetControlFlags(K_Field_Get()->playerPadTask, 1);
                     func_001d3810(K_Field_Get()->reaperTask, 1);
                     K_FldEvent_SetInteractionLocked(K_Field_Get()->eventTask, 1);
                     K_Encount_SetPaused(1);
                     if (K_Field_Get()->mapTask != 0) {
-                        FUN_00429e80(K_Field_Get()->mapTask, 0);
+                        Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 0);
                     }
                     if (K_Field_Get()->partyPanelTask != 0) {
                         func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
@@ -6698,7 +6829,7 @@ void FUN_0043a2f0(KwlnTask *task)
                 work->scriptRequested = 0;
                 return;
             }
-            work->unk_1236 = 1;
+            work->reportState = 1;
     }
     case 1: {
         YUnitWork *other;
@@ -6729,13 +6860,13 @@ void FUN_0043a2f0(KwlnTask *task)
                         }
                     }
                     K_FldFrame_SetMoverUpdateMode(work->body->moverTask, 0);
-                    FUN_004532d0(0);
+                    Y_StParts_SetEnemiesPaused(0);
                     K_VPad_SetControlFlags(K_Field_Get()->playerPadTask, 0);
                     func_001d3810(K_Field_Get()->reaperTask, 0);
                     K_FldEvent_SetInteractionLocked(K_Field_Get()->eventTask, 0);
                     K_Encount_SetPaused(0);
                     if (K_Field_Get()->mapTask != 0) {
-                        FUN_00429e80(K_Field_Get()->mapTask, 1);
+                        Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 1);
                     }
                     if (K_Field_Get()->partyPanelTask != 0) {
                         func_0018c0c0(K_Field_Get()->partyPanelTask, 1);
@@ -6770,8 +6901,8 @@ void FUN_0043a960(KwlnTask *task)
         work->unk_1237 = work->unk_1237 + 1;
         break;
     case 2:
-        work->unk_1238 = 0;
-        work->unk_1239 = -1;
+        work->aidActive = 0;
+        work->aidKind = -1;
         work->unk_1226 = -1;
         break;
     }
@@ -6845,6 +6976,8 @@ static inline s32 Y_CanHealTarget(FldUnit *unit, s16 slot, char target)
     return 0;
 }
 
+/* Choose the healing skill a follower would use on a party member (reply code for the party talk). Scans the 8
+ * skills of the member (datPersonaGetSkillsByPcId) for SKILL 0xc0..0xc5 (Dia .. Mediarahan); no such skill -> 3. */
 // FUN_0043A9D0
 s16 FUN_0043a9d0(char user, char target, char mode)
 {
@@ -7005,10 +7138,15 @@ s16 FUN_0043a9d0(char user, char target, char mode)
 #pragma pop
 
 #pragma push
-/* measured: FUN_0043b980 edit instructions 66 -> 0 with opt_loop_invariants on, FUN_0017be10 taking the two unit ids as s16 and the 0xCA arm re-reading skills[i]. */
+/* measured: Y_Misc_ChooseFollowerCureSkill edit instructions 66 -> 0 with opt_loop_invariants on, FUN_0017be10 taking the two unit ids as s16 and the 0xCA arm re-reading skills[i]. */
 #pragma opt_loop_invariants on
+/* Pick the cure skill (Posumudi or Amrita) a follower should cast on a member, -1 when none. Among the member's
+ * skills looks for SKILL_POSUMUDI (0xca: returned at once when poison, bad status 0x80, is the target's only
+ * ailment, a candidate when the target is poisoned among others) and SKILL_AMRITA (0xcb: a candidate for any
+ * ailment, returned at once when the target has more than one), each only when usable (datGetPcSkillUsability);
+ * returns the best candidate. */
 // FUN_0043B980
-short FUN_0043b980(char slotA, char slotB)
+short Y_Misc_ChooseFollowerCureSkill(char slotA, char slotB)
 {
     s32 i;
     short best;
@@ -7037,7 +7175,7 @@ short FUN_0043b980(char slotA, char slotB)
                 FUN_0017be10((s16)gFldUnitsPc[slotA].charId, pcIdB, skills[i], 0, &out0, &out1, &out2);
                 return skills[i];
             }
-            if (FUN_0043bc20(slotB) > 0 && (datGetBadStatusNoDown(pcIdB) & UNIT_BADSTATUS_POISON) != 0 &&
+            if (Y_Misc_CountMemberBadStatuses(slotB) > 0 && (datGetBadStatusNoDown(pcIdB) & UNIT_BADSTATUS_POISON) != 0 &&
                 datGetPcSkillUsability((s16)rowA->charId, *entry) == 0) {
                 FUN_0017be10((s16)rowA->charId, pcIdB, skills[i], 0, &out0, &out1, &out2);
                 best = skills[i];
@@ -7045,7 +7183,7 @@ short FUN_0043b980(char slotA, char slotB)
         } else if (id == 0xcb) {
             if (datGetBadStatusNoDown(pcIdB) != 0 && datGetPcSkillUsability((s16)rowA->charId, *entry) == 0) {
                 FUN_0017be10((s16)rowA->charId, pcIdB, *entry, 0, &out0, &out1, &out2);
-                if (FUN_0043bc20(slotB) > 1) {
+                if (Y_Misc_CountMemberBadStatuses(slotB) > 1) {
                     return *entry;
                 }
                 best = *entry;
@@ -7057,7 +7195,7 @@ short FUN_0043b980(char slotA, char slotB)
 
 #pragma pop
 // FUN_0043BC20
-char FUN_0043bc20(char slot)
+char Y_Misc_CountMemberBadStatuses(char slot)
 {
     char count;
     s16 pcId;
@@ -7091,8 +7229,12 @@ char FUN_0043bc20(char slot)
 
 #pragma push
 #pragma opt_loop_invariants on
+/* Pick the revive skill (Recarm or Samarecarm) a follower casts on a defeated member, -1 when none. Looks for
+ * SKILL_RECARM (0xcc) and SKILL_SAMARECARM (0xcd) in the caster's skills (usable per datGetPcSkillUsability);
+ * returns Samarecarm immediately, otherwise Recarm, -1 when none; caller Y_StParts_FollowerReviveMember (the
+ * revive action). */
 // FUN_0043BDA0
-short FUN_0043bda0(char slotA, char slotB)
+short Y_Misc_ChooseFollowerReviveSkill(char slotA, char slotB)
 {
     s32 i;
     short best;
@@ -7134,12 +7276,15 @@ short FUN_0043bda0(char slotA, char slotB)
 }
 
 #pragma pop
+/* Walk a follower to a defeated member and revive it. Runs while reviveApproachActive == 1: walks to a point 200
+ * units from the defeated member unk_1226 (move point at speed 25.6), then calls Y_StParts_FollowerReviveMember
+ * (cast the revive skill), goes back to mode 2 or 1 by gYFollowersDispersed; reviveApproachStep steps 0, 1, 2. */
 // FUN_0043BF50
 void FUN_0043bf50(KwlnTask *task)
 {
     YUnitWork *work = task->workData;
 
-    switch (work->unk_1255) {
+    switch (work->reviveApproachStep) {
     case 0:
         K_FldFrame_ClearMovePoints(work->body->moverTask);
         K_FldFrame_SetMovePathMode(work->body->moverTask, 0);
@@ -7161,32 +7306,36 @@ void FUN_0043bf50(KwlnTask *task)
             aim.z = aim.z + hero.z;
             K_FldFrame_AddMovePoint(work->body->moverTask, &aim, 25.6f);
         }
-        work->unk_1255 = 1;
+        work->reviveApproachStep = 1;
     case 1:
         if (K_FldFrame_GetMovePointCount(work->body->moverTask) != 0) {
             return;
         }
-        FUN_00456ea0(task, work->unitIndex, (s8)work->unk_1226);
-        work->unk_1255 = 2;
-        if (gYFollowerDash == 1) {
+        Y_StParts_FollowerReviveMember(task, work->unitIndex, (s8)work->unk_1226);
+        work->reviveApproachStep = 2;
+        if (gYFollowersDispersed == 1) {
             FUN_0043c7a0(work->unitIndex, 2);
             return;
-        } else if (gYFollowerDash == 0) {
+        } else if (gYFollowersDispersed == 0) {
             FUN_0043c7a0(work->unitIndex, 1);
             return;
         }
         break;
     case 2:
-        work->unk_1254 = 0;
+        work->reviveApproachActive = 0;
         break;
     }
 }
 #pragma push
 #pragma opt_loop_invariants on
-/* measured: FUN_0043c180 edit instructions 75 -> 0 (opt_common_subs off made the active test fold to two sltu; the row pointer is assigned just before the distance
+/* measured: Y_Misc_FindSamarecarmUser edit instructions 75 -> 0 (opt_common_subs off made the active test fold to two sltu; the row pointer is assigned just before the distance
  * call so the test and the argument share one address; the skill owner is read through gFldUnitsPc[slot] so the hoisted address is rebuilt after the call). */
+/* Slot of the nearby follower that can cast Samarecarm and has the most SP (0 when none). Among the other active
+ * followers within 500 units of `slotIndex` with SKILL_SAMARECARM usable, the one with the highest SP (datGetSp);
+ * returns its slot or 0; callers Y_Misc_UpdateFollowerFollowMode / Y_Misc_UpdateFollowerExploreMode (to see who
+ * revives a downed member). */
 // FUN_0043C180
-short FUN_0043c180(char slotIndex)
+short Y_Misc_FindSamarecarmUser(char slotIndex)
 {
     FldUnit *self;
     FldUnit *other;
@@ -7228,8 +7377,9 @@ short FUN_0043c180(char slotIndex)
 #pragma pop
 #pragma push
 #pragma opt_loop_invariants on
+/* Slot of the nearby follower that can cast Recarm and has the most SP (0 when none). */
 // FUN_0043C340
-short FUN_0043c340(char slotIndex)
+short Y_Misc_FindRecarmUser(char slotIndex)
 {
     FldUnit *self;
     FldUnit *other;
@@ -7269,6 +7419,9 @@ short FUN_0043c340(char slotIndex)
 }
 
 #pragma pop
+/* Update callback of the 'treasure free proc' task: plays the opened chest's animation (effect model 1 of the
+ * object's resource) and releases the field object (K_FldObject_Destroy) when it ended, or at once when the model has no
+ * animation. */
 // FUN_0043C500
 void* Y_Misc_UpdateTreasureFreeProcTask(KwlnTask* task)
 {
@@ -7349,10 +7502,10 @@ char slot;
     if (work->scriptRequested == 1) {
         return 0;
     }
-    if (work->unk_1238 == 1) {
+    if (work->aidActive == 1) {
         return 0;
     }
-    return work->unk_1254 != 1;
+    return work->reviveApproachActive != 1;
 }
 
 // FUN_0043C7A0
@@ -7362,11 +7515,11 @@ void FUN_0043c7a0(char slot, u8 value)
 
     work = gFldUnitsPc[slot].thinkTask->workData;
     work->unk_01 = value;
-    work->unk_1223 = 0;
+    work->followState = 0;
     work->unk_1224 = 0;
-    work->unk_1220 = 0;
+    work->exploreState = 0;
     work->unk_1221 = 0;
-    work->unk_1218 = 0;
+    work->soloBattleState = 0;
 }
 
 // FUN_0043C7F0
@@ -7422,7 +7575,7 @@ u32 FUN_0043c910(char slot)
 #pragma opt_loop_invariants on
 /* W373/W419 measured propagation off: nd34998/object43300; on: nd35860/object44904; on matches retail frame -0x1f0 vs off -0x240. */
 #pragma opt_propagation on
-/* W419 negative: sinking the case29 float local after FUN_004222d0 regressed nd35564/object44892 to nd35841/object44900; reverted. */
+/* W419 negative: sinking the case29 float local after Y_Misc_EaseVec2 regressed nd35564/object44892 to nd35841/object44900; reverted. */
 /* W419 negative: sinking the case23 float local after FUN_00448060 regressed nd35547/object44884 to nd35927/object44900; reverted. */
 /* W419 negative: reordering the case27 post-call float assignments regressed nd35547/object44884 to nd35800/object44872; reverted. */
 /* W419 negative: whole float-census sink candidate (case27/case29 survivors after calls; case23 helper int) regressed nd35545/object44884 (rate .791930) to nd35785/object44864 (rate .797633); reverted. */
@@ -7487,7 +7640,7 @@ u32 FUN_0043c910(char slot)
 #pragma opt_loop_invariants on
 /* W212: first divergence is the prologue (ours 0x100-byte frame, retail 0x150);
  * the missing 0x50 bytes are live search-state/aggregate structure, not a transfer
- * from the scalar FUN_00431aa0 template. */
+ * from the scalar Y_Misc_PickFollowerDirectionLeftHand template. */
 /* W373 singles base 683/912; loop 683/912; common 783/1016; life 683/912; propagation 674/908; strength 683/912; dead 674/908; pair propagation+dead 674/908. */
 #pragma opt_propagation off
 #pragma opt_dead_assignments off
@@ -7508,7 +7661,7 @@ u32 FUN_0043c910(char slot)
 
 /* W212: first divergence is offset 40 (global-base setup and saved work pointer);
  * the 260-byte object deficit confirms a full four-direction path reconstruction,
- * not the matched FUN_00431aa0 dispatch idiom. */
+ * not the matched Y_Misc_PickFollowerDirectionLeftHand dispatch idiom. */
 #pragma push
 /* W373 singles base 1697/2260; loop 1697/2260; common 1909/2600; life 1697/2260; propagation 1625/2208; strength 1697/2260; dead 1713/2252. */
 #pragma opt_propagation off
@@ -7548,7 +7701,7 @@ u32 FUN_0043c910(char slot)
 #pragma pop
 #pragma opt_propagation reset
 #pragma push
-/* W380 measured FUN_00455B50: pre-closure 336/243; loop_invariants on 336/243 (window 416). Restores a setting lost when a leaked file-scope pragma was closed. */
+/* W380 measured Y_StParts_SaveThinkStates: pre-closure 336/243; loop_invariants on 336/243 (window 416). Restores a setting lost when a leaked file-scope pragma was closed. */
 #pragma opt_loop_invariants on
 #pragma pop
 #pragma opt_loop_invariants reset

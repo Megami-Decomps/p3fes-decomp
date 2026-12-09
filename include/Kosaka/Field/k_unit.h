@@ -29,11 +29,11 @@ typedef struct FldUnitMdl
 /* Unit-control bytes saved by the party/enemy tasks and cleared on unit reset. */
 typedef struct FldUnitSavedState
 {
-    s8 targetPc;                // 0x198 in FldUnit (retail loads it signed). Party slot the enemy was following: FUN_00455b50 saves YUnitCtlWork.targetPc here and Y_StParts_CreateEneThinkProcTask restores it
+    s8 targetPc;                // 0x198 in FldUnit (retail loads it signed). Party slot the enemy was following: Y_StParts_SaveThinkStates saves YUnitCtlWork.targetPc here and Y_StParts_CreateEneThinkProcTask restores it
     u8 packedSpawnParams;       // 0x199. Two four-bit spawn parameters
     s8 mode;                    // 0x19a
     s8 wasPcMode5;              // 0x19b. Set when saving a PC in mode 5
-    s8 paused;                  // 0x19c. Paused when saved: YUnitWork.paused (party) or YUnitCtlWork.paused (enemy) was 1 (FUN_00455b50); restored by Y_Misc_CreateNpcThinkProcTask / Y_StParts_CreateEneThinkProcTask
+    s8 paused;                  // 0x19c. Paused when saved: YUnitWork.paused (party) or YUnitCtlWork.paused (enemy) was 1 (Y_StParts_SaveThinkStates); restored by Y_Misc_CreateNpcThinkProcTask / Y_StParts_CreateEneThinkProcTask
 } FldUnitSavedState;
 typedef char FldUnitSavedStateSizeCheck[(sizeof(FldUnitSavedState) == 5) ? 1 : -1];
 

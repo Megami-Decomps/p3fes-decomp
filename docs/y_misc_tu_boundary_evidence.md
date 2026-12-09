@@ -45,7 +45,7 @@ Addresses are the retail functions whose body calls the symbol with that prototy
 - `u32 @(f32, void *, void *);` : 00435440, 00435c00, 0043c180, 0043c340
 - `int @(u32, void *, void *);` : 00435660
 
-## FUN_004222d0
+## Y_Misc_EaseVec2
 - `void @(float *, char, int, int, int, int, s16, short);` : 00449fe0, 0044a110
 - `void @(float *,char,int,int,int,int, int,short);` : 0043ca30
 
@@ -71,9 +71,9 @@ Addresses are the retail functions whose body calls the symbol with that prototy
 These were separate typed aliases of one symbol; the definition and the call sites need different parameter orders to reproduce retail,
 so they cannot share one prototype in a single translation unit. Defining side first, calling side second.
 
-- `FUN_00427670`, `FUN_00427830`, `FUN_00427a10` (sprite task creators, 0x427670-0x427bf0): the definitions keep the float
+- `FUN_00427670`, `Y_Misc_CreateTmxDispExProcTaskAutoPriority`, `Y_Misc_CreateTmxDispExProcTask` (sprite task creators, 0x427670-0x427bf0): the definitions keep the float
   parameter after the integer parameters (prologue copy order); the callers in the map update proc (0x4281f0, 0x43ca30 range) pass
-  the float first. `FUN_00427830/a10` take the position as an 8-byte struct in the definition and a packed 64-bit load at the callers.
+  the float first. `Y_Misc_CreateTmxDispExProcTaskAutoPriority` / `Y_Misc_CreateTmxDispExProcTask` take the position as an 8-byte struct in the definition and a packed 64-bit load at the callers.
 - `FUN_004560d0` (icon task creator, defined at 0x4560d0): defined `(parent, x, y, handle, texture, unk128)`; called from 0x42bc10 and
   0x42bfd0 as `(parent, x, y, unk128, handle, texture)`.
 - `FUN_001159f0`, `FUN_00115bc0` (immediate sprite draw, h_maestro 0x1159f0/0x115bc0): defined `(unused, blob, index, x, y, ..., depth)`;

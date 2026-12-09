@@ -44,7 +44,7 @@ void FUN_00524828(void *, void *, int);
 f32 FUN_0052ea18(f32 x, f32 y);
 
 /* Screen mapping: eases a position pair between two endpoints (mode 0 linear, 1 sine, 2 cosine). */
-void FUN_004222d0(YajimaVec2 *position, char mode, s16 fromX, s16 toX, s16 fromY, s16 toY, s16 frame, s16 duration);
+void Y_Misc_EaseVec2(YajimaVec2 *position, char mode, s16 fromX, s16 toX, s16 fromY, s16 toY, s16 frame, s16 duration);
 /* The lmap model task (y_misc.c): the model index it shows, its state and the move task slot. */
 KwlnTask* Y_Misc_CreateLmapModelProcTask(KwlnTask* parent, s8 modelIdx);
 void FUN_00425d10(KwlnTask* task, s8 modelIdx);
@@ -52,7 +52,7 @@ void FUN_00425d30(KwlnTask* task, s8 modelIdx, s8 unk);
 void FUN_00426040(KwlnTask* task, s8 value);
 void FUN_00426050(KwlnTask* task);
 s8 FUN_00426070(KwlnTask* task);
-KwlnTask** FUN_00426090(void);
+KwlnTask** Y_Misc_GetLmapMoveTaskSlot(void);
 
 /* Screen mapping offset of a pair of halfword extents (mode 0 half of the first pair, 1 centre between the pairs, 2 difference of the halves). */
 YajimaVec2 func_00423fe0(s8 mode, s16 a, s16 b, s16 c, s16 d);
@@ -62,7 +62,7 @@ YajimaVec2 func_00423fe0(s8 mode, s16 a, s16 b, s16 c, s16 d);
 f32 fclEaseInterpolate(char mode, f32 from, f32 to, f32 time, f32 duration);
 
 /* Distance test of two positions against a radius (retail evaluates the radius last), and the effect cue task of a party unit. */
-s16 FUN_0043bda0(char slotA, char slotB);
+s16 Y_Misc_ChooseFollowerReviveSkill(char slotA, char slotB);
 void FUN_004501b0(char slot);
 void FUN_00450b30(char slot);
 u32 FUN_00452a70(char slot, char pcSlot);
@@ -75,7 +75,7 @@ void K_VPad_SetControlFlags(KwlnTask *task, s32 controlFlags);
 u32 FUN_0043c910(char slot);
 
 /* Map cell helpers (y_misc.c): the dungeon cell anchor index of a cell, and the tile sprite of a party slot. */
-void FUN_0042a550(KwlnTask *task, s32 slot, s8 column, s8 row);
+void Y_Misc_RevealSmapCells(KwlnTask *task, s32 slot, s8 column, s8 row);
 
 /* Encounter start between a player unit and an enemy row (func_001d8b00 creates the task, func_001d8e60 joins an existing one). */
 KwlnTask *func_001d8b00(KwlnTask *parent, struct FldUnit *pc, struct FldUnit *ec);
@@ -85,32 +85,32 @@ u32 func_001d8e60(KwlnTask *owner, struct FldUnit *pc, struct FldUnit *ec);
  * callers pass it as an int; FUN_0044e530 stores its value byte signed. */
 u32 FUN_00435260(int slot);
 s32 FUN_0043c730(int slot);
-void FUN_00456450(int slot);
-void FUN_00456490(int slot);
-void FUN_004564e0(int slot);
-void FUN_00456530(int slot);
-void FUN_00456580(int slot);
-void FUN_004565d0(int slot);
+void Y_StParts_RequestReportFindStair(int slot);
+void Y_StParts_RequestReportFindEscape(int slot);
+void Y_StParts_RequestReportTired(int slot);
+void Y_StParts_RequestReportFindDeath(int slot);
+void Y_StParts_RequestReportStartBattle(int slot);
+void Y_StParts_RequestReportCatchCold(int slot);
 
 /* Screen sprite tasks (y_misc.c, fclCombineEffect.c players). */
 KwlnTask *Y_Misc_CreateTmxDispProcTask(KwlnTask *parent, RwTexture *texture, s8 variant, s8 flag, f32 u, f32 v);
-KwlnTask *FUN_00427830(KwlnTask *parent, RwTexture *texture, YajimaVec2 position, RwRGBA color, f32 depth,
+KwlnTask *Y_Misc_CreateTmxDispExProcTaskAutoPriority(KwlnTask *parent, RwTexture *texture, YajimaVec2 position, RwRGBA color, f32 depth,
                        YSpriteRect *size, YSpriteRect *rect, s32 blend);
-KwlnTask *FUN_00427a10(KwlnTask *parent, RwTexture *texture, YajimaVec2 position, RwRGBA color, f32 depth,
+KwlnTask *Y_Misc_CreateTmxDispExProcTask(KwlnTask *parent, RwTexture *texture, YajimaVec2 position, RwRGBA color, f32 depth,
                        YSpriteRect *size, YSpriteRect *rect, s32 blend);
-KwlnTask *FUN_00427bf0(KwlnTask *parent, RwTexture *texture, YajimaVec2 position, RwRGBA color, f32 depth, f32 width,
+KwlnTask *Y_Misc_CreateTmxDispExSizedProcTask(KwlnTask *parent, RwTexture *texture, YajimaVec2 position, RwRGBA color, f32 depth, f32 width,
                        f32 height, f32 u1, f32 v1, YSpriteRect *rect);
-void FUN_00427db0(KwlnTask *task, YajimaVec2 position);
-void FUN_00427de0(KwlnTask *task, u8 r, u8 g, u8 b, u8 a);
-void FUN_00427e20(f32 width, f32 height, KwlnTask *task);
-void FUN_00427e50(KwlnTask *task, u8 value);
+void Y_Misc_SetTmxDispPosition(KwlnTask *task, YajimaVec2 position);
+void Y_Misc_SetTmxDispColor(KwlnTask *task, u8 r, u8 g, u8 b, u8 a);
+void Y_Misc_SetTmxDispSize(f32 width, f32 height, KwlnTask *task);
+void Y_Misc_SetTmxDispHidden(KwlnTask *task, u8 value);
 void FUN_00427e60(KwlnTask *task, u8 value);
 void FUN_00427e70(f32 depth, u32 color, f32 x, f32 y, s32 width, s32 height, RwTexture *texture);
 
 /* Sets the enable byte of every active field unit row. */
 
 /* Minimap cursor and sprite refresh. */
-void FUN_0042adb0(KwlnTask *task);
+void Y_Misc_UpdateSmapFloorTilePositions(KwlnTask *task);
 
 
 u32 FUN_001acc30(void *, void *);

@@ -401,7 +401,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                 break;
             }
             K_FldUnit_SetEnemyPopPaused(sField.reaperTask, 1);
-            FUN_004532d0(1);
+            Y_StParts_SetEnemiesPaused(1);
             if (K_FldDungeon_IsRequestLoaded(work->blockScriptRequest) == 0)
             {
                 break;
@@ -503,11 +503,11 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             sField.eventTask = K_FldEvent_CreateTasks(fldRootTask);
             K_FldUnit_SetEnemyPopPaused(sField.reaperTask, 0);
             K_Support_SetPeriodicDisabled(sField.supporterTask, 0);
-            FUN_004532d0(0);
-            FUN_004350e0(0, 0);
+            Y_StParts_SetEnemiesPaused(0);
+            Y_Misc_SetFollowersPausedExcept(0, 0);
             if (sField.mapTask != 0 && sField.mapObjectsEnabled == 0)
             {
-                FUN_00429e80(sField.mapTask, 1);
+                Y_Misc_SetSmapDrawVisible(sField.mapTask, 1);
             }
             if (sField.partyPanelTask != 0)
             {
@@ -517,8 +517,8 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             {
                 func_0018eb30(sField.areaPanelTask, 1);
             }
-            FUN_0045a430(0);
-            FUN_0045af70(0);
+            Y_TimeLimit_SetFrozen(0);
+            Y_TimeLimit_SetPaused(0);
             work->state++;
             break;
 
@@ -613,8 +613,8 @@ void K_Field_DestroyRootTask(KwlnTask* fldRootTask)
     {
         nowLoadingRequestFadeOut(work->nowLoadingTask);
     }
-    FUN_0045a430(1);
-    FUN_0045af70(1);
+    Y_TimeLimit_SetFrozen(1);
+    Y_TimeLimit_SetPaused(1);
     FUN_003c8f70();
     func_003c8f40();
     func_00109170();
@@ -626,7 +626,7 @@ void K_Field_DestroyRootTask(KwlnTask* fldRootTask)
     }
     K_FldUnit_DestroyAllPc();
     K_FldUnit_DestroyAllEc();
-    FUN_00458bb0();
+    Y_StParts_DestroyKyotoNpcRows();
     if (work->sceneResource != 0)
     {
         kwlnTaskDestroyWithHierarchy(work->sceneResource);

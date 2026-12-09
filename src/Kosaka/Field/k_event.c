@@ -886,7 +886,7 @@ void K_FldEvent_FillBtlStartInfo(BtlStartInfo* info, FldUnit* leader)
                 }
             }
         }
-        if (FUN_0043a230(i) != 1 || inEncounter != 0)
+        if (Y_Misc_IsFollowerInSoloBattle(i) != 1 || inEncounter != 0)
         {
             RwV3d delta;
             f32 distance;
@@ -1461,7 +1461,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
     work = (FldEvent*)fldEventTask->workData;
     attackPending = 0;
     K_FldEvent_SetInputLocked(K_Field_Get()->eventTask, gFldEventInputLocked);
-    if (work->eventType > 0 && work->battleTask == NULL && FUN_0045af40() == 0 && work->unk_10 == 0) {
+    if (work->eventType > 0 && work->battleTask == NULL && Y_TimeLimit_GetSeconds() == 0 && work->unk_10 == 0) {
         func_00109f60(3, 0);
         mtMiscPlayEventAdx(0, 0x87, 3);
         H_Fade_FadeOut();
@@ -1512,8 +1512,8 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                     }
                     K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                     K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 1);
-                    FUN_004532d0(1);
-                    FUN_004350e0(0, 1);
+                    Y_StParts_SetEnemiesPaused(1);
+                    Y_Misc_SetFollowersPausedExcept(0, 1);
                     K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                     mdlAnimSet(work->target->mdl, 0, 3, 0, 0);
                     work->eventType = 4;
@@ -1526,10 +1526,10 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                 K_Encount_SetPaused(1);
                 K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                 K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 1);
-                FUN_004532d0(1);
-                FUN_004350e0(0, 1);
+                Y_StParts_SetEnemiesPaused(1);
+                Y_Misc_SetFollowersPausedExcept(0, 1);
                 if (K_Field_Get()->mapTask != NULL) {
-                    FUN_00429e80(K_Field_Get()->mapTask, 0);
+                    Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 0);
                 }
                 if (K_Field_Get()->partyPanelTask != NULL) {
                     func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
@@ -1558,11 +1558,11 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                 K_FldUnit_HidePcModels();
                 K_FldUnit_HideEcModels();
                 K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 1);
-                FUN_004532d0(1);
-                FUN_004350e0(0, 1);
+                Y_StParts_SetEnemiesPaused(1);
+                Y_Misc_SetFollowersPausedExcept(0, 1);
                 K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
-                FUN_0045a430(1);
-                FUN_0045af70(1);
+                Y_TimeLimit_SetFrozen(1);
+                Y_TimeLimit_SetPaused(1);
                 K_FldUnit_DestroyPcBadstatTasks();
                 if (K_Field_Get()->battleEffectTasks[3] != NULL) {
                     K_FldFrame_StopAllEplSlots(K_Field_Get()->battleEffectTasks[3]);
@@ -1605,10 +1605,10 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                         K_Encount_SetPaused(1);
                         K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                         K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 1);
-                        FUN_004532d0(1);
-                        FUN_004350e0(0, 1);
+                        Y_StParts_SetEnemiesPaused(1);
+                        Y_Misc_SetFollowersPausedExcept(0, 1);
                         if (K_Field_Get()->mapTask != NULL) {
-                            FUN_00429e80(K_Field_Get()->mapTask, 0);
+                            Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 0);
                         }
                         if (K_Field_Get()->partyPanelTask != NULL) {
                             func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
@@ -1631,10 +1631,10 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                         K_Encount_SetPaused(1);
                         K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                         K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 1);
-                        FUN_004532d0(1);
-                        FUN_004350e0(0, 1);
+                        Y_StParts_SetEnemiesPaused(1);
+                        Y_Misc_SetFollowersPausedExcept(0, 1);
                         if (K_Field_Get()->mapTask != NULL) {
-                            FUN_00429e80(K_Field_Get()->mapTask, 0);
+                            Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 0);
                         }
                         if (K_Field_Get()->partyPanelTask != NULL) {
                             func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
@@ -1661,10 +1661,10 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                             K_Encount_SetPaused(1);
                             K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                             K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 1);
-                            FUN_004532d0(1);
-                            FUN_004350e0(0, 1);
+                            Y_StParts_SetEnemiesPaused(1);
+                            Y_Misc_SetFollowersPausedExcept(0, 1);
                             if (K_Field_Get()->mapTask != NULL) {
-                                FUN_00429e80(K_Field_Get()->mapTask, 0);
+                                Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 0);
                             }
                             if (K_Field_Get()->partyPanelTask != NULL) {
                                 func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
@@ -1709,7 +1709,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                     mdlLookAtSetFlags(work->interactableNpc->mdl, mdlLookAtGetFlags(work->interactableNpc->mdl) & ~0x800);
                                 }
                                 if (K_Field_Get()->mapTask != NULL) {
-                                    FUN_00429e80(K_Field_Get()->mapTask, 0);
+                                    Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 0);
                                 }
                                 if (K_Field_Get()->partyPanelTask != NULL) {
                                     func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
@@ -1741,7 +1741,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                         mdlLookAtSetFlags(work->interactableNpc->mdl, mdlLookAtGetFlags(work->interactableNpc->mdl) & ~0x800);
                                     }
                                     if (K_Field_Get()->mapTask != NULL) {
-                                        FUN_00429e80(K_Field_Get()->mapTask, 0);
+                                        Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 0);
                                     }
                                     if (K_Field_Get()->partyPanelTask != NULL) {
                                         func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
@@ -1775,7 +1775,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                     K_Support_SetFieldIconVisible(work->interactableNpc->unkTask, 0);
                                 }
                                 if (K_Field_Get()->mapTask != NULL) {
-                                    FUN_00429e80(K_Field_Get()->mapTask, 0);
+                                    Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 0);
                                 }
                                 if (K_Field_Get()->partyPanelTask != NULL) {
                                     func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
@@ -1805,7 +1805,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                         K_Support_SetFieldIconVisible(work->interactableNpc->unkTask, 0);
                                     }
                                     if (K_Field_Get()->mapTask != NULL) {
-                                        FUN_00429e80(K_Field_Get()->mapTask, 0);
+                                        Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 0);
                                     }
                                     if (K_Field_Get()->partyPanelTask != NULL) {
                                         func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
@@ -1924,10 +1924,10 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                         K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                         K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                         K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 1);
-                        FUN_004532d0(1);
-                        FUN_004350e0(0, 1);
+                        Y_StParts_SetEnemiesPaused(1);
+                        Y_Misc_SetFollowersPausedExcept(0, 1);
                         if (K_Field_Get()->mapTask != NULL) {
-                            FUN_00429e80(K_Field_Get()->mapTask, 0);
+                            Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 0);
                         }
                         if (K_Field_Get()->partyPanelTask != NULL) {
                             func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
@@ -1935,7 +1935,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                         if (K_Field_Get()->areaPanelTask != NULL) {
                             func_0018eb30(K_Field_Get()->areaPanelTask, 0);
                         }
-                        FUN_00458890();
+                        Y_StParts_PauseKyotoNpcs();
                         work->promptShown = 0;
                         work->eventType = 2;
                     }
@@ -1946,7 +1946,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                 }
 noFldHit:
                 partyUnit = K_FldEvent_FindNearestPcInFov(&gFldUnitsPc[0], 90.0f, 200.0f);
-                if (partyUnit != NULL && FUN_004353f0(partyUnit) == 1) {
+                if (partyUnit != NULL && Y_Misc_GetUnitThinkMode(partyUnit) == 1) {
                     if (work->target == NULL) {
                         work->promptShown = 1;
                     }
@@ -1956,10 +1956,10 @@ noFldHit:
                         K_Encount_SetPaused(1);
                         K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                         K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 1);
-                        FUN_004532d0(1);
-                        FUN_004350e0(0, 1);
+                        Y_StParts_SetEnemiesPaused(1);
+                        Y_Misc_SetFollowersPausedExcept(0, 1);
                         if (K_Field_Get()->mapTask != NULL) {
-                            FUN_00429e80(K_Field_Get()->mapTask, 0);
+                            Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 0);
                         }
                         if (K_Field_Get()->partyPanelTask != NULL) {
                             func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
@@ -1967,7 +1967,7 @@ noFldHit:
                         if (K_Field_Get()->areaPanelTask != NULL) {
                             func_0018eb30(K_Field_Get()->areaPanelTask, 0);
                         }
-                        FUN_00458890();
+                        Y_StParts_PauseKyotoNpcs();
                         work->promptShown = 0;
                         work->eventType = 2;
                         break;
@@ -2033,7 +2033,7 @@ swing:
                     work->cameraType = K_FldCamera_GetType(K_Field_Get()->cameraCtlTask);
                     K_FldCamera_SetType(K_Field_Get()->cameraCtlTask, 1);
                     if (K_Field_Get()->mapTask != NULL) {
-                        FUN_00429e90(K_Field_Get()->mapTask, 1);
+                        Y_Misc_SetSmapDrawFixedPosition(K_Field_Get()->mapTask, 1);
                     }
                     work->eventType = 8;
                 }
@@ -2046,10 +2046,10 @@ swing:
             K_Encount_SetPaused(0);
             K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 0);
             K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 0);
-            FUN_004532d0(0);
-            FUN_004350e0(0, 0);
+            Y_StParts_SetEnemiesPaused(0);
+            Y_Misc_SetFollowersPausedExcept(0, 0);
             if (K_Field_Get()->mapTask != NULL) {
-                FUN_00429e80(K_Field_Get()->mapTask, 1);
+                Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 1);
             }
             if (K_Field_Get()->partyPanelTask != NULL) {
                 func_0018c0c0(K_Field_Get()->partyPanelTask, 1);
@@ -2057,7 +2057,7 @@ swing:
             if (K_Field_Get()->areaPanelTask != NULL) {
                 func_0018eb30(K_Field_Get()->areaPanelTask, 1);
             }
-            FUN_00458930();
+            Y_StParts_ResumeKyotoNpcs();
             work->objScrTask = NULL;
             work->eventType = 1;
         }
@@ -2077,7 +2077,7 @@ swing:
             H_Pad_StartRumblePattern(3, 0xff, 3, 0);
             sdkSndStartStream(0, 7, 3, 0);
             mdlAnimSet(gFldUnitsPc[FUN_00453480()].mdl, 0, 2, 0, 0);
-            FUN_0045a430(1);
+            Y_TimeLimit_SetFrozen(1);
             FUN_003c8f70();
             func_003c8f20();
             work->eventType = 5;
@@ -2092,8 +2092,8 @@ swing:
     case 6:
         K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
         K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 1);
-        FUN_004532d0(1);
-        FUN_004350e0(0, 1);
+        Y_StParts_SetEnemiesPaused(1);
+        Y_Misc_SetFollowersPausedExcept(0, 1);
         K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
         mdlAnimSetSpeed(gFldUnitsPc[0].mdl, 0, 0.0f);
         battleEffectPos = mdlGetMatrix(work->target->mdl)->pos;
@@ -2115,7 +2115,7 @@ swing:
         }
         sdkSndStartStream(0, 7, 3, 0);
         mdlAnimSet(work->target->mdl, 0, 2, 0, 0);
-        FUN_0045a430(1);
+        Y_TimeLimit_SetFrozen(1);
         FUN_003c8f70();
         func_003c8f20();
         work->eventType = 7;
@@ -2179,7 +2179,7 @@ swing:
                 K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[9], hitHandle, 3);
             }
         }
-        if (frame >= work->weaponTiming->hitFrame && frame < work->weaponTiming->hitFrame + 5 && FUN_004352e0() == 0) {
+        if (frame >= work->weaponTiming->hitFrame && frame < work->weaponTiming->hitFrame + 5 && Y_Misc_IsAnyFollowerPaused() == 0) {
             unit = K_FldEvent_FindNearestVisibleEnemyInFov(&gFldUnitsPc[0], work->weaponTiming->hitRange, work->weaponTiming->hitFov);
             if (unit != NULL && datUnitIsGenusDefeated(unit->genusBase) == 1) {
                 unit = NULL;
@@ -2188,11 +2188,11 @@ swing:
             if (unit != NULL) {
                 if (D_007CE210 == 0) {
                     K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 1);
-                    FUN_004532d0(1);
-                    FUN_004350e0(0, 1);
+                    Y_StParts_SetEnemiesPaused(1);
+                    Y_Misc_SetFollowersPausedExcept(0, 1);
                     K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                     K_FldEvent_FillBtlStartInfo(&work->startInfo, work->target);
-                    kind = FUN_004353f0(work->target);
+                    kind = Y_Misc_GetUnitThinkMode(work->target);
                     if (kind == 3 || kind == 5) {
                         work->startInfo.openingFlags |= 2;
                     }
@@ -2232,7 +2232,7 @@ swing:
                     K_Encount_SetPaused(0);
                     K_FldCamera_SetType(K_Field_Get()->cameraCtlTask, work->cameraType);
                     if (K_Field_Get()->mapTask != NULL) {
-                        FUN_00429e90(K_Field_Get()->mapTask, 0);
+                        Y_Misc_SetSmapDrawFixedPosition(K_Field_Get()->mapTask, 0);
                     }
                     work->eventType = 1;
                 }
@@ -2255,8 +2255,8 @@ swing:
                 }
                 K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                 K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 1);
-                FUN_004532d0(1);
-                FUN_004350e0(0, 1);
+                Y_StParts_SetEnemiesPaused(1);
+                Y_Misc_SetFollowersPausedExcept(0, 1);
                 K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                 mdlAnimSet(work->target->mdl, 0, 3, 0, 0);
                 K_FldCamera_SetType(K_Field_Get()->cameraCtlTask, work->cameraType);
@@ -2278,7 +2278,7 @@ swing:
             K_Encount_SetPaused(0);
             K_FldCamera_SetType(K_Field_Get()->cameraCtlTask, work->cameraType);
             if (K_Field_Get()->mapTask != NULL) {
-                FUN_00429e90(K_Field_Get()->mapTask, 0);
+                Y_Misc_SetSmapDrawFixedPosition(K_Field_Get()->mapTask, 0);
             }
             work->eventType = 1;
         }
@@ -2314,7 +2314,7 @@ swing:
                 func_0018eb30(K_Field_Get()->areaPanelTask, 0);
             }
             K_FldUnit_DestroyPcBadstatTasks();
-            FUN_00455b50();
+            Y_StParts_SaveThinkStates();
             K_FldUnit_ApplyPcWeaponAnims();
             K_FldUnit_ReleasePcSceneRes(1);
             K_FldUnit_ReleaseEcSceneRes(1);
@@ -2377,7 +2377,7 @@ swing:
     case 15:
         if (kwlnTaskExists(work->battleTask) != 1 && K_Fldrc_IsFldPacLoaded() != 0 && K_Fldrc_IsFpcLoaded() != 0) {
             K_Fldrc_RequestFldPac(K_Field_GetMajorId(K_Field_Get()->rootTask), K_Field_GetMinorId(K_Field_Get()->rootTask));
-            battleResult = FUN_0045af40();
+            battleResult = Y_TimeLimit_GetSeconds();
             if (battleResult == 0) {
                 K_Fldrc_DestroyFldPac();
                 K_Fldrc_DestroyFldFpc();
@@ -2391,8 +2391,8 @@ swing:
                 work->eventType = 0x1e;
             } else {
                 if (battleResult > 0) {
-                    FUN_0045a430(0);
-                    FUN_0045af70(0);
+                    Y_TimeLimit_SetFrozen(0);
+                    Y_TimeLimit_SetPaused(0);
                 }
                 if (work->startInfo.enmUnits->encountId != BTLENCOUNT_REAPER) {
                     K_FldUnit_Destroy(work->target);
@@ -2480,8 +2480,8 @@ swing:
                 K_FldUnit_Destroy(work->target);
             }
             K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 0);
-            FUN_004532d0(0);
-            FUN_004350e0(0, 0);
+            Y_StParts_SetEnemiesPaused(0);
+            Y_Misc_SetFollowersPausedExcept(0, 0);
             K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 0);
             K_FldDungeon_PlaceTeleportPad();
             K_FldObject_RecreateModels();
@@ -2511,7 +2511,7 @@ swing:
             }
             K_FldCamera_SetPlayerResrcByTypeid(K_Field_Get()->cameraCtlTask, gFldUnitsPc[0].resrc->base.resTypeId);
             if (func_001a01c0() == 1 && K_Field_Get()->mapObjectsEnabled == 0) {
-                FUN_00429e80(K_Field_Get()->mapTask, 1);
+                Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 1);
             }
             K_Field_Get()->playerPadTask = K_VPad_CreateTask(K_Field_Get()->rootTask, gFldUnitsPc[0].resrc->collisCtlTask, gFldUnitsPc[0].mdl);
             K_Field_Get()->transWallTask = K_FldDungeon_CreateTransWallCtlTask(K_Field_Get()->rootTask, gFldUnitsPc[0].resrc->collisCtlTask);
@@ -2565,7 +2565,7 @@ swing:
             K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 0);
             K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 0);
             if (K_Field_Get()->mapTask != NULL) {
-                FUN_00429e80(K_Field_Get()->mapTask, 1);
+                Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 1);
             }
             if (K_Field_Get()->partyPanelTask != NULL) {
                 func_0018c0c0(K_Field_Get()->partyPanelTask, 1);
@@ -2603,7 +2603,7 @@ swing:
             K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 0);
             work->objScrTask = NULL;
             if (K_Field_Get()->mapTask != NULL) {
-                FUN_00429e80(K_Field_Get()->mapTask, 1);
+                Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 1);
             }
             if (K_Field_Get()->partyPanelTask != NULL) {
                 func_0018c0c0(K_Field_Get()->partyPanelTask, 1);
@@ -2619,7 +2619,7 @@ swing:
         if (func_001d1a90() != 0 && func_001d1ce0() != 0 && K_FldUnit_SetupAllEcUnits() != 0) {
             kwlnTaskEnableFlags(K_Field_Get()->transWallTask, 0x20, 2);
             kwlnTaskEnableFlags(K_Field_Get()->cameraCtlTask, 0x20, 2);
-            FUN_00455b50();
+            Y_StParts_SaveThinkStates();
             K_FldUnit_ReleasePcSceneRes(1);
             K_FldUnit_ReleaseEcSceneRes(0);
             work->weaponType = datCalcGetHeldWeaponType(gFldUnitsPc[0].genusBase->unit) & 0xff;
@@ -2712,14 +2712,14 @@ swing:
             func_00195710(K_Field_Get()->cameraCtlTask, 0x20, 2);
             K_FldUnit_SetPcShadowsPaused(0);
             if (K_Field_Get()->mapTask != NULL && K_Field_Get()->mapObjectsEnabled == 0) {
-                FUN_00429e80(K_Field_Get()->mapTask, 1);
+                Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 1);
             }
-            FUN_0045a430(0);
-            FUN_0045af70(0);
+            Y_TimeLimit_SetFrozen(0);
+            Y_TimeLimit_SetPaused(0);
             K_Field_Get()->playerPadTask = K_VPad_CreateTask(K_Field_Get()->rootTask, gFldUnitsPc[0].resrc->collisCtlTask, gFldUnitsPc[0].mdl);
             K_FldEvent_SetInputLocked(K_Field_Get()->eventTask, 0);
-            FUN_004532d0(0);
-            FUN_004350e0(0, 0);
+            Y_StParts_SetEnemiesPaused(0);
+            Y_Misc_SetFollowersPausedExcept(0, 0);
             K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 0);
             work->eventType = 1;
         }

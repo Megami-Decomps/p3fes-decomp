@@ -3003,7 +3003,7 @@ gDungeonSequenceFlag 007ce26c inferred inferred: dungeon setup sets it and field
 gCalendarScenarioTable 0083ab30 inferred inferred: calendar scenario dispatch indexes dates and event flags from this table
 gDungeonTpMdl 007ce280 inferred inferred: used by the file scope in src/Kosaka/Field/k_dungeon.c: Model* gDungeonTpMdl;   // 007ce280. FOBJ000.RMD, model for the telepo
 gFldDungeonTeleport 0086e580 inferred inferred: 001d2610 places the FOBJ000 teleport pad at the saved marker and stores its shadow model; 001cd7f4 clears the full record
-gUnitRadiusTable 007ce290 inferred inferred: `YUnitRadius *gUnitRadiusTable;`; used by FUN_00435c00 (src/Yajima/y_misc.c)
+gUnitRadiusTable 007ce290 inferred inferred: `YUnitRadius *gUnitRadiusTable;`; used by Y_Misc_UpdateFollowerFollowMode (src/Yajima/y_misc.c)
 sFilterFile 007ce298 inferred inferred: `void* sFilterFile;`; used by K_FldFilter_Init (src/Kosaka/Field/k_fldFilter.c)
 sFilterCurrent 007ce2a0 inferred inferred: `s32 sFilterCurrent;`; used by K_FldFilter_Main (src/Kosaka/Field/k_fldFilter.c)
 sFilterBrightness 007ce29c inferred inferred: `s32 sFilterBrightness;`; alpha bias K_FldFilter_Main adds to every filter corner (src/Kosaka/Field/k_fldFilter.c)
@@ -3027,6 +3027,9 @@ sTaskCameraFallbackView 00847ea0 inferred inferred: `KwlnTaskCameraView sTaskCam
 gFldDngFloorsData 00867f60 inferred inferred: used by K_FldDungeon_UpdateTask in src/Kosaka/Field/k_dungeon.c: dungeon->floorsData = gFldDngFloorsData;
 gFieldLoadMajorId 0086afa8 inferred inferred: read by fldRootSetLoadSlot in src/Kosaka/Field/k_dungeon.c as the field id pair handed to FUN_0035bc00(10, major, minor, slot); the word at 0086afac is the minor id
 gFieldLoadMinorId 0086afac inferred inferred: read next to gFieldLoadMajorId and passed as the third argument of the field load call
+gSmapMarkers 0086be00 inferred inferred: `YSmapMarker gSmapMarkers[];`; used by Y_Misc_ScrCmd_SET_SMAP_MARKER (src/Yajima/y_misc.c)
+gFldUnitsEc 0086eda0 inferred inferred: `gFldUnitsEc[i].resrc->base.flags |= 2;`; used by func_001bd950 (src/Kosaka/Field/k_dungeon.c)
+gFldUnitsPc 008717a0 inferred inferred: `FldUnit* unit = &gFldUnitsPc[i];`; used by func_001bd950 (src/Kosaka/Field/k_dungeon.c)
 gSmapMarkers 0086be00 inferred inferred: `YSmapMarker gSmapMarkers[];`; used by FUN_004253d0 (src/Yajima/y_misc.c)
 gFldUnitsEc 0086eda0 inferred inferred: `gFldUnitsEc[i].resrc->base.flags |= 2;`; used by K_FldDungeon_UpdateCellVisibility (src/Kosaka/Field/k_dungeon.c)
 gFldUnitsPc 008717a0 inferred inferred: `FldUnit* unit = &gFldUnitsPc[i];`; used by K_FldDungeon_UpdateCellVisibility (src/Kosaka/Field/k_dungeon.c)
@@ -3035,9 +3038,9 @@ gZeroVector3 00957180 inferred inferred: zero-initialized RwV3d read at 0027f538
 gMdlHierarchyScale 009571b0 inferred inferred: `MdlHierarchyScaleState gMdlHierarchyScale;`; used by func_00311730 (src/Graphics/Model/mdlManager.c)
 gFrFontTextSlots 0095ac70 inferred inferred: frFontSetTextSlot writes the 32 text-command slots; the font and interpreter read strings or word tokens
 gFrFontManager 0095acf0 inferred inferred: `FrFontManagerData gFrFontManager;`; used by FUN_003afad0 (src/frFont.c)
-gSmapTexture 0095c0e0 inferred inferred: `u32 gSmapTexture[9];`; used by FUN_0042bd80 (src/Yajima/y_misc.c)
-sSmapFloors 007ce2b0 inferred inferred: FUN_0042ac60 loads the per-floor map table pointer from gp-0x4a40, using a stride of 0x3c4
-sSmapFloorTexturePath 0095bfe0 inferred inferred: FUN_0042ac60 clears this buffer and formats the path of each floor texture into it
+gSmapTexture 0095c0e0 inferred inferred: `u32 gSmapTexture[9];`; used by Y_Misc_CreateSmapCellTileSprites (src/Yajima/y_misc.c)
+sSmapFloors 007ce2b0 inferred inferred: Y_Misc_LoadSmapFloorTextures loads the per-floor map table pointer from gp-0x4a40, using a stride of 0x3c4
+sSmapFloorTexturePath 0095bfe0 inferred inferred: Y_Misc_LoadSmapFloorTextures clears this buffer and formats the path of each floor texture into it
 sFusionPanelSpinAxis 006b2fb8 inferred aligned Y axis {0,1,0} used for panel rotation in func_0041a730
 sSmapDrawTaskName 006b4470 file-literal y_smap draw proc
 sNpcThinkTaskName 006b45f8 file-literal npc think proc
@@ -3522,9 +3525,9 @@ sCampSelectedConsumable 007cdf94 inferred 0014ce28 saves the selected consumable
 sFclStockCountFormat 007cd900 inferred inferred: four-byte small-data decimal format used by the facility item-stat draws at 003f5ab0, 003f5d10 and 003f5f50
 sBrDataPersonaEvolutions 007ce43c inferred inferred: points to six-byte source ID, destination ID and chance rows scanned for shuffle evolution at 001fb634.
 sBrDataPersonaFallbacks 007ce440 inferred inferred: points to the thirteen fallback Persona IDs scanned at 001fb9b0 after both shuffle selection attempts fail.
-gUnitCtlState 0095c210 inferred inferred: u8 per unit slot (24 field units) written 0/1/2/3 by the unit control task updates (FUN_0044aaf0 sets 1 after FUN_0044beb0, FUN_0044af60 and the state handlers reset it)
-gSmapTask 007ce6ac inferred inferred: the smap (map member menu) KwlnTask; FUN_00425020 stores FUN_00447e70(0, 1, 0) there and FUN_00447ad0 destroys it with its hierarchy
-gNameEntryGrid 007bc730 inferred inferred: 6x20 s16 glyph index grid scanned by FUN_0045b8f0 for the name-entry cursor (-1 marks an empty cell); the same base is also read at 0045d678 and 0045dd1c
+gUnitCtlState 0095c210 inferred inferred: u8 per unit slot (24 field units) written 0/1/2/3 by the unit control task updates (FUN_0044aaf0 sets 1 after Y_StParts_UpdateEnePursuitMode, Y_StParts_UpdateEneWanderMode and the state handlers reset it)
+gSmapTask 007ce6ac inferred inferred: the smap (map member menu) KwlnTask; Y_Misc_ScrCmd_START_STRATUM_PARTS stores FUN_00447e70(0, 1, 0) there and FUN_00447ad0 destroys it with its hierarchy
+gNameEntryGrid 007bc730 inferred inferred: 6x20 s16 glyph index grid scanned by yTimeLimitMoveGridCursor for the name-entry cursor (-1 marks an empty cell); the same base is also read at 0045d678 and 0045dd1c
 gSkillNameTable 007ce4ec inferred inferred: pointer to the 19-byte skill name strings; datCalcGetSkillName returns the entry for an asserted skill ID below 0x270, the message manager's case 5 passes an entry to FUN_003a4220, and the Camp skill-list panes print entries with %s
 gCampResources 00833b70 inferred inferred: fourteen Camp Maestro resource pointers cleared at 00119a20 and indexed by the 00119a60 getter and 00119a80 setter
 gBtlCharRecords 007ce42c inferred inferred: pointer to the 0x58-byte per-character battle records (flags, actor geometry, two placement offsets, scale, animation table) indexed by BtlUnit.charId in btlUnit/btlTarget/btlBossElizabeth and by id in 0017c0e0
@@ -3534,7 +3537,7 @@ gCampOldDocuments 005da500 inferred inferred: 0x1c-byte records of a title and s
 gCampSpriteSetupTask 007cdf48 inferred inferred: 00119f10 assigns the Camp sprite setup task after creation, 00119e00 clears it, and 0015b430 and 001675e0 wait for setup state 3
 gCampTransitions 007cdf4c inferred inferred: Camp transition pool allocated by 00119aa0 at 00119d00 (200 records of 0x44 bytes) and stored at 00119d0c
 gSmapBackdropTexture 007ce6e0 inferred inferred: RwTexture pointer loaded by FUN_004d1260 (y_misc.c) and bound by its raster word (lw 0(x)) to RwRenderStateSet(1) in FUN_0044a990 and FUN_00455e00
-gYTimerPulseCells 006b4b80 inferred inferred: nine {s8 frame, s16 x, s16 y} cells read by the time-limit clock pulse (FUN_0045ace0), which looks one up by the pulse index and draws it through FUN_001158b0
+gYTimerPulseCells 006b4b80 inferred inferred: nine {s8 frame, s16 x, s16 y} cells read by the time-limit clock pulse (Y_TimeLimit_UpdateCountdown), which looks one up by the pulse index and draws it through FUN_001158b0
 sCampSelectedEntry 007cdf44 inferred inferred: initial entry index loaded by the root draw task at 0011b45c
 sCampPanelTransitionTask 007cdf54 inferred inferred: shared Camp panel animation task, requested at 0011b514
 sCampKaniControlTask 007cdf58 inferred inferred: shared persona Kani animation controller, requested at 0011b524
@@ -3547,7 +3550,7 @@ Rt2dAnimGetFinalKeyFrameListTime 004b1a70 sdk RenderWare rt2danim.h; reads the t
 _rwSListGetArray 004c2090 sdk RenderWare rw/plcore/balist.h; returns listElements if numElementsFilled is nonzero
 gEffectTextures 00957a20 inferred 00322010 fills the 22 texture-pack slots with RwTextureRead; 003210a0 indexes this array.
 gBossCommandAnimRows 007ce4a4 inferred inferred: pointer load at 002F9490 selects a row by enemy ID 0x95..0x9c; four halfword command IDs select the animation (src/Battle/btlBossElizabeth.c)
-gNameEntryRowText 006b4de0 inferred inferred: six row strings of the name-entry grid (two bytes per glyph, 20 columns) indexed by the cursor row in FUN_0045bd90
+gNameEntryRowText 006b4de0 inferred inferred: six row strings of the name-entry grid (two bytes per glyph, 20 columns) indexed by the cursor row in yTimeLimitUpdateInput
 gNumOfDaysInMonths 005e3b60 inferred src/datCalendar.c:12 signed halfwords for January through December; 00153ca8 loads March, 00153984 bases the month-index load here.
 gDatCalendarEventNames 0083aaa0 inferred The 0016c2f0 archive loader points 35 entries at consecutive 32-byte strings. The calendar renderer indexes the table by event type at 0015a278 and passes the string to sprintf.
 
@@ -3591,7 +3594,7 @@ gBppPanelSparkGrowMid 007cc454 inferred inferred: gp-relative float variable (0.
 gMdlScalarSample0 007ce530 inferred inferred: the (time, value) scratch pair mdlSampleTrackScalar and the track blend functions fill and return (their result pointer)
 gMdlScalarSample1 007ce538 inferred inferred: the (time, value) scratch pair the track blend function returns after interpolating the two samples
 gBrCardDoubleDrawChance 007cc378 inferred inferred: percent chance, indexed by the number of reserved entries, that the result card draw is a double draw (func_001f2300 state 11 compares a 0..99 roll against it)
-gNameEntryGlyphText 007ce6fc inferred inferred: four-byte text buffer FUN_0045ce90 copies each two-byte glyph of the two typed names into (0045d858, 0045d900) and hands to the font draw FUN_003b2cb0
+gNameEntryGlyphText 007ce6fc inferred inferred: four-byte text buffer yTimeNameDrawKeyboard copies each two-byte glyph of the two typed names into (0045d858, 0045d900) and hands to the font draw FUN_003b2cb0
 
 gSfdMovieTable 005d4b70 inferred 44-row movie table (0x28-byte rows: raster kind, .sfd path, size, fade frames) read by H_SfdPlay_UpdateTask; it ends at 0x005d5250 where the unit's string pool starts
 gEvtSavedPosition 00958840 inferred camera/position pages of the debug event menu save the edited position here with SELECT and restore it with START (FUN_00373700, case 8)
@@ -3682,12 +3685,12 @@ Y_Misc_CreateTmxDispProcTask 00427670 inferred inferred: creates the "y_tmx_disp
 Y_Misc_UpdateSmapDrawProcTask 004281f0 inferred inferred: update callback of the "y_smap draw proc" task (the name string sSmapDrawTaskName is passed to kwlnTaskCreateWithAutoPriority with it)
 Y_Misc_DestroySmapDrawProcTask 00429c60 inferred inferred: destroy callback of the "y_smap draw proc" task (the name string sSmapDrawTaskName is passed to kwlnTaskCreateWithAutoPriority with it)
 Y_Misc_CreateSmapDrawProcTask 00429d40 inferred inferred: creates the "y_smap draw proc" task with kwlnTaskCreateWithAutoPriority (name string sSmapDrawTaskName)
-Y_Misc_UpdateStaireDispProcTask 00430060 inferred inferred: update callback of the "y_staire_disp_proc" task (the name string DAT_006b44f0 is passed to kwlnTaskCreate with it)
-Y_Misc_DestroyStaireDispProcTask 00430150 inferred inferred: destroy callback of the "y_staire_disp_proc" task (the name string DAT_006b44f0 is passed to kwlnTaskCreate with it)
-Y_Misc_CreateStaireDispProcTask 00430180 inferred inferred: creates the "y_staire_disp_proc" task with kwlnTaskCreate (name string DAT_006b44f0)
-Y_Misc_UpdateSmapMaskDrawTask 00430bb0 inferred inferred: update callback of the "y_smap mask draw " task (the name string DAT_006b45e0 is passed to kwlnTaskCreate with it)
-Y_Misc_DestroySmapMaskDrawTask 004310e0 inferred inferred: destroy callback of the "y_smap mask draw " task (the name string DAT_006b45e0 is passed to kwlnTaskCreate with it)
-Y_Misc_CreateSmapMaskDrawTask 00431110 inferred inferred: creates the "y_smap mask draw " task with kwlnTaskCreate (name string DAT_006b45e0)
+Y_Misc_UpdateStaireDispProcTask 00430060 inferred inferred: update callback of the "y_staire_disp_proc" task (the name literal is passed to kwlnTaskCreate with it)
+Y_Misc_DestroyStaireDispProcTask 00430150 inferred inferred: destroy callback of the "y_staire_disp_proc" task (the name literal is passed to kwlnTaskCreate with it)
+Y_Misc_CreateStaireDispProcTask 00430180 inferred inferred: creates the "y_staire_disp_proc" task with kwlnTaskCreate (name literal)
+Y_Misc_UpdateSmapMaskDrawTask 00430bb0 inferred inferred: update callback of the "y_smap mask draw " task (the name literal is passed to kwlnTaskCreate with it)
+Y_Misc_DestroySmapMaskDrawTask 004310e0 inferred inferred: destroy callback of the "y_smap mask draw " task (the name literal is passed to kwlnTaskCreate with it)
+Y_Misc_CreateSmapMaskDrawTask 00431110 inferred inferred: creates the "y_smap mask draw " task with kwlnTaskCreate (name literal)
 Y_Misc_UpdateNpcThinkProcTask 004312b0 inferred inferred: update callback of the "npc think proc" task (the name string sNpcThinkTaskName is passed to kwlnTaskCreateWithAutoPriority with it)
 Y_Misc_DestroyNpcThinkProcTask 00431630 inferred inferred: destroy callback of the "npc think proc" task (the name string sNpcThinkTaskName is passed to kwlnTaskCreateWithAutoPriority with it)
 Y_Misc_UpdateTreasureFreeProcTask 0043c500 inferred inferred: update callback of the "treasure free proc" task (the name string DAT_006b4630 is passed to kwlnTaskCreateWithAutoPriority with it)
@@ -3696,14 +3699,14 @@ Y_Misc_CreateTreasureFreeProcTask 0043c690 inferred inferred: creates the "treas
 Y_StParts_UpdateStratumPartsProcTask 0043ca30 inferred inferred: update callback of the "y_StratumParts_proc" task (the name string DAT_006b4a00 is passed to kwlnTaskCreateWithAutoPriority with it)
 Y_StParts_DestroyStratumPartsProcTask 00447ad0 inferred inferred: destroy callback of the "y_StratumParts_proc" task (the name string DAT_006b4a00 is passed to kwlnTaskCreateWithAutoPriority with it)
 Y_StParts_CreateStratumPartsProcTask 00447e70 inferred inferred: creates the "y_StratumParts_proc" task with kwlnTaskCreateWithAutoPriority (name string DAT_006b4a00)
-Y_StParts_UpdateEneThinkProcTask 0044aaf0 inferred inferred: update callback of the "ene think proc" task (the name string DAT_006b4a18 is passed to kwlnTaskCreateWithAutoPriority with it)
-Y_StParts_DestroyEneThinkProcTask 0044acf0 inferred inferred: destroy callback of the "ene think proc" task (the name string DAT_006b4a18 is passed to kwlnTaskCreateWithAutoPriority with it)
+Y_StParts_UpdateEneThinkProcTask 0044aaf0 inferred inferred: update callback of the "ene think proc" task (the name literal is passed to kwlnTaskCreateWithAutoPriority with it)
+Y_StParts_DestroyEneThinkProcTask 0044acf0 inferred inferred: destroy callback of the "ene think proc" task (the name literal is passed to kwlnTaskCreateWithAutoPriority with it)
 Y_StParts_UpdateEneDeadEffectProcTask 004541f0 inferred inferred: update callback of the "y_ene_dead effect proc" task (the name string DAT_006b4a30 is passed to kwlnTaskCreateWithAutoPriority with it)
 Y_StParts_DestroyEneDeadEffectProcTask 00454290 inferred inferred: destroy callback of the "y_ene_dead effect proc" task (the name string DAT_006b4a30 is passed to kwlnTaskCreateWithAutoPriority with it)
 Y_StParts_CreateEneDeadEffectProcTask 004542c0 inferred inferred: creates the "y_ene_dead effect proc" task with kwlnTaskCreateWithAutoPriority (name string DAT_006b4a30)
-Y_StParts_UpdateSmapSymbolDirpTask 00455e00 inferred inferred: update callback of the "smap_symbol_dirp" task (the name string DAT_006b4a60 is passed to kwlnTaskCreate with it)
-Y_StParts_DestroySmapSymbolDirpTask 00456050 inferred inferred: destroy callback of the "smap_symbol_dirp" task (the name string DAT_006b4a60 is passed to kwlnTaskCreate with it)
-Y_StParts_CreateSmapSymbolDirpTask 004560d0 inferred inferred: creates the "smap_symbol_dirp" task with kwlnTaskCreate (name string DAT_006b4a60)
+Y_StParts_UpdateSmapSymbolDirpTask 00455e00 inferred inferred: update callback of the "smap_symbol_dirp" task (the name literal is passed to kwlnTaskCreate with it)
+Y_StParts_DestroySmapSymbolDirpTask 00456050 inferred inferred: destroy callback of the "smap_symbol_dirp" task (the name literal is passed to kwlnTaskCreate with it)
+Y_StParts_CreateSmapSymbolDirpTask 004560d0 inferred inferred: creates the "smap_symbol_dirp" task with kwlnTaskCreate (name literal)
 Y_StParts_UpdateKyotoNpcModeReadProcTask 004575e0 inferred inferred: update callback of the "Kyoto_NpcModeRead proc" task (the name string DAT_006b4b30 is passed to kwlnTaskCreateWithAutoPriority with it)
 Y_StParts_DestroyKyotoNpcModeReadProcTask 00457980 inferred inferred: destroy callback of the "Kyoto_NpcModeRead proc" task (the name string DAT_006b4b30 is passed to kwlnTaskCreateWithAutoPriority with it)
 Y_StParts_CreateKyotoNpcModeReadProcTask 004579b0 inferred inferred: creates the "Kyoto_NpcModeRead proc" task with kwlnTaskCreateWithAutoPriority (name string DAT_006b4b30)
@@ -3812,7 +3815,6 @@ brItemCreateStockOverBgTask 0025f370 inferred inferred: creates the "stock over 
 K_Clump_CreateMetricsDrawTask 001a7020 inferred inferred: stub that creates nothing (returns NULL, ignores its a0 = 0); the metrics toggle in evtEventViewerUpdatePlay calls it when no "metrics draw" task exists and K_Clump_CreateKillMetricsTask when one does
 h_perefect2CreateCampSprSetupFileTask 00119f10 inferred inferred: creates the Camp sprite setup file task that h_camp assigns to gCampSpriteSetupTask
 btlGetEncountId 002d5550 inferred inferred: returns the encounter id of the first enemy unit of the battle start info (gBtl->startInfo.enmUnits->encountId)
-gYSmapCfg 007ce6ec inferred inferred: the Smap/lmap event configuration (YSmapCfg*): allocated with RwCalloc(1, sizeof(YSmapCfg)) in y_stparts.c, read and written by the smap script commands in y_misc.c
 gEffectVuOnes 0069c4a0 inferred inferred: VU0 constant quad (1, 1, 1, 1): the initial scale quad loaded into $vf10/$vf11 and copied into the effect state's scaleVector (mdlEffect.c); retail bytes 3f800000 x4
 gEffectVuAxisZ 0069c4b0 inferred inferred: VU0 constant quad (0, 0, 1, 1): the second operand of the vopmula cross product against the computed axis (mdlEffect.c); retail bytes 0,0,1,1
 gEffectVuAxisY 0069c4c0 inferred inferred: VU0 constant quad (0, 1, 0, 1): the cross-product reference axis loaded into $vf11 (mdlEffect.c); retail bytes 0,1,0,1
@@ -4009,7 +4011,7 @@ K_Support_CreateFieldIconDrawTask 001dd460 inferred inferred: creates the "field
 K_Support_CreateSetFreeCameraProcTask 001e0510 inferred inferred: creates the "set free camera proc" task with kwlnTaskCreateWithAutoPriority (name string literal)
 brRootUpdateBattleResultTask 001ef7f0 inferred inferred: update callback of the "battle result" task (the name string D_00684548 is passed to kwlnTaskCreateWithAutoPriority with it)
 brRootDestroyBattleResultTask 001f0970 inferred inferred: destroy callback of the "battle result" task (the name string D_00684548 is passed to kwlnTaskCreateWithAutoPriority with it)
-Y_StParts_CreateEneThinkProcTask 0044ad20 inferred inferred: creates the "ene think proc" task with kwlnTaskCreateWithAutoPriority (name string DAT_006b4a18)
+Y_StParts_CreateEneThinkProcTask 0044ad20 inferred inferred: creates the "ene think proc" task with kwlnTaskCreateWithAutoPriority (name literal)
 btlCameraGetState 002a3a80 inferred inferred: returns gBtl->camera.state
 evtCutinGetSequenceIndex 00397500 inferred inferred: returns the work's sequenceIndex
 evtCutinSetSequenceIndex 00397510 inferred inferred: stores the index in the work's sequenceIndex
@@ -4187,7 +4189,7 @@ gComuLinkTypeTable 006a3d70 inferred inferred: per social link: a 4-byte row (ty
 gBtlCameraResRadiusScale 007cad8c inferred inferred: the 1.35 factor func_002ab330 multiplies the resource radius by, radius-first (a literal in that product loads constant-first)
 
 gSmapMiniMapSprites 007ce6e4 debug-string string:"smap/i_mini_map01.spr" loaded into it by the smap setup and passed as the blob of campD8MakeSprite by the smap draw functions
-gLmapMoveTask 007ce6b8 debug-string string:"lmap_model_move" the task FUN_004264d0 creates and stores here (cleared with memset before the create)
+gLmapMoveTask 007ce6b8 debug-string string:"lmap_model_move" the task Y_Misc_CreateLmapModelMoveTask creates and stores here (cleared with memset before the create)
 gLmapModelsA 0095bea0 inferred inferred: Model array y_lmap_model proc fills from archive entries 0..5 (mdlCreateFromRmdMemory) and streams, animates and draws
 gLmapModelsB 0095bec0 inferred inferred: Model array y_lmap_model proc fills from archive entries 6..11 and selects with work->modelIdx
 
@@ -4241,7 +4243,7 @@ gFldPadCameraTurnStep 007ce22c inferred inferred: f32 the player pad task (FUN_0
 gFldPadDefaultMoveSpeed 007ce230 inferred inferred: f32 K_VPad_GetMoveSpeed returns when the debug pad move speed sVPadMoveSpeed is not positive
 gFldPadRunSpeedScale 007ce234 inferred inferred: f32 the player pad task (FUN_001e05b0) multiplies by 128 and by the sine of the stick deflection to get the running speed
 
-gYScrCmdState 007ce6a8 inferred inferred: the YScrCmdState block the Yajima script commands fill byte by byte with scrGetIntPara (FUN_004243d0 stores params 0..5 with sb) and read the phase of; FUN_00421fb0 frees it and clears the pointer
+gYScrCmdState 007ce6a8 inferred inferred: the YScrCmdState block the Yajima script commands fill byte by byte with scrGetIntPara (Y_Misc_ScrCmd_LMAP_SET_AVAILABLE_PLACES stores params 0..5 with sb) and read the phase of; Y_Misc_FreeScrCmdState frees it and clears the pointer
 gPcDefaultItemSlots 005e3c20 inferred inferred: 9 rows (pc ids 2..10) of 12 {item id, count} pairs that datScrCmd_RESET_PARTY_ITEM_SLOTS and clndStartDay copy slot by slot into gPcs[pcId].itemSlots through datGetItemSlotPtr
 gEvtCEventModeNames 0069d880 inferred inferred: the 14 custom-event mode labels (HIRU SASO ... PERUKOE) the event editor lists for kindCEvent.mode (mt_evtMain's page opener) and prints for it (mt_evtMenu's row drawer)
 gEvtFieldobjModeNames 007cca88 inferred inferred: {DISP, ANIM}, indexed by kindFieldobj.mode in both mt_evtMain's page opener and mt_evtMenu's row drawer
@@ -4379,7 +4381,7 @@ gEffectRecordCallbacks 0069be20 inferred inferred: the callback row of each effe
 gEffectDrawLayer 007cca28 inferred inferred: the layer (row of the effect pools) the effect creators file new nodes under; kwlnSetDrawLayer sets it, kwlnGetDrawLayer and the pool inserts read it
 gEffectColorBoxTask 007ce548 inferred inferred: the colour-box task mdlEffect creates from a palette entry (K_Draw_CreateColorBoxTask) and enables or disables for the effect's duration
 gFldEncounterTasks 00875a40 inferred three slots of the running field encounter tasks ("battle(kosaka)"): func_001d8b00 files the new task under the first free slot and stores it in EncounterWork.taskSlot, the pause and reset functions walk the slots, the task's destroy clears its slot
-gYLmapQuitRequest 007ce6b0 inferred inferred: the byte FUN_004243d0 clears after reading the script parameters and FUN_00424470 sets to 1; the y_lmap proc (Y_Misc_UpdateLmapProcTask, state 12) tears the menu, map and move tasks down when it reads 1;size=0x1
+gYLmapQuitRequest 007ce6b0 inferred inferred: the byte Y_Misc_ScrCmd_LMAP_SET_AVAILABLE_PLACES clears after reading the script parameters and Y_Misc_ScrCmd_LMAP_REQUEST_QUIT sets to 1; the y_lmap proc (Y_Misc_UpdateLmapProcTask, state 12) tears the menu, map and move tasks down when it reads 1;size=0x1
 gMcSpritePackFile 006a99c0 inferred inferred: the tenth sprite pack file after the nine shop packs (names at 0x7cd7dc, 60 entries at 0x6a9750): FUN_003efef0 returns it and mcUpdateProcTask hands it to fclSpritePackInit for the memory-card window's pack (facility/mc.pak);size=0x10
 gMcMenuRows 007cdac8 inferred inferred: pointer to the memory-card window's table of message rows (label list, count, packed kind and mode word) that the checked accessors of mc.c (asserts at its lines 0x131, 0x136, 0x13b, 0x140) read by node slot;size=0x4
 gMcMenuRowCount 007cdacc inferred inferred: the row count (29) the checked accessors of mc.c compare the slot against before reading gMcMenuRows;size=0x4
@@ -4482,7 +4484,6 @@ gCampKeepOptionFlags 007cdf78 inferred set to 1 by the Camp system screen when t
 gFrFontDefaultSpacing 007cd4ec inferred the extra spacing (in pixels) a new font line is given: the glyph parser of FUN_003b2020 (_frFont) copies this byte into each line's spacing field (lb at 003b1f88 and 003b2204); no code writes it
 gFrFontLineSpacing 007cd4f0 inferred the line pitch of message text in units of 8: frFontResetLineSpacing resets it to 0x19, frFontSetLineSpacing sets it from a message command, and the newline step (FUN_003b2400 and the text layout's '\n' case) advances the draw position by value * 8
 gItfMesInlineText 0095abf0 inferred the 0x80-byte buffer of a message command's inline text: FUN_003ae650 (frTagTable) clears it, copies the command's text up to the newline into it and sets the font flag 0x10; the line layout in itfMesManager (FUN_003a5980) then hands it to FUN_003a6060 when that flag is set
-gYFollowerDash 007ce6bc inferred party followers' movement mode of the field: FUN_00434D30 sets it to 1 after switching every follower (gFldUnitsPc[1..3]) to FUN_0043c7a0 mode 2, FUN_00434e60 sets it to 0 after switching them back to mode 1, and the npc think task (y_misc) picks mode 2 for a new follower while it is 1
 gBrpCursorSkillId 007cc4dc inferred the skill the cursor of the persona birth screen is on (-1 for none): brp_seq's cursor update (FUN_00272810) stores the initial skill under the cursor, and brp_param's skill description (brpParamDraw) reads it
 gComuSasoiCandidates 0095b7e0 inferred the list of social links that may invite the player today (ComuSasoiCandidates: count, the records FUN_003be8e0 fills and the mode), built by comuSasoi's candidate collector and returned to its callers; the pending invitation gComuSasoiRequest (0095b790) sits right before it
 gBaiEffectWork 007ce338 inferred the work area of the battle-result effect panel (BaiEffectWork: mode, flags, timer and the four quads of its fade bar): FUN_0024C100 installs it from BpRootWork.resultResources, bai_main's panel routines (0024cxxx) run on it
@@ -4951,7 +4952,6 @@ Y_Misc_RequestSmapFloorFiles 0042aa40 inferred inferred: runtime: Orpheus fntrac
 Y_Misc_LoadSmapTextures 004302b0 inferred inferred: runtime: Orpheus fntrace (10 routes, 156,553 flips traced): ran in 10 flips (10 calls), first flip 0, boot; code: boot function (caller kwln00198010): loads the sprite "smap/i_mini_map01.spr" (Maestro blob, polled until ready), the textures "smap/smap0.tmx" .. "smap/smap8.tmx" into gSmapTexture[0..8] and "smap/symbol/smap_p.tmx" into gSmapBackdropTexture (RwTextureRead)
 Y_StParts_SetIconPosition 004561d0 inferred inferred: runtime: Orpheus fntrace (5 routes, 156,553 flips traced): ran in 277 flips (277 calls), first flip 1491, situation:scene=f021_000; code: ((YIconWork*)task->workData)->x = x and ->y = y; caller Y_Misc_UpdateSmapDrawProcTask
 Y_StParts_SetIconRotation 004563b0 inferred inferred: runtime: Orpheus fntrace (1 routes, 156,553 flips traced): ran in 13 flips (13 calls), first flip 8775, situation:task=y_boxfill proc; code: ((YIconWork*)task->workData)->rotation = rotation; caller the function at 0042bc10
-Y_StParts_RequestTimerStop 0045a3e0 inferred inferred: runtime: Orpheus fntrace (1 routes, 156,553 flips traced): ran in 1 flips (1 calls), first flip 17803, situation:task=battle_encount_fade; code: sets ((YTimerWork*)gYTimerTask->workData)->stopRequested = 1 when gYTimerTask exists; caller the function at 00425530
 Y_TimeLimit_UpdateMNameEntryTask 0045e8c0 inferred inferred: runtime: Orpheus fntrace (1 routes, 156,553 flips traced): ran in 331 flips (331 calls), first flip 9676, situation:task=M_Name_KeyProc; timing run logs of 10 routes: PASS: only task=M_NameEntry: 331 of 331 flips of its runs are under the atom (1 logs); code: the update callback of the task "M_NameEntry" created by the named Y_TimeLimit_CreateMNameEntryTask (y_timeLimit.c); the name-entry screen
 mdlEffectUpdateModelChildTransforms 0034cc00 inferred inferred: same function as P4 mdlEffectUpdateModelChildTransforms 0x004ADB50 (P4's own inferred name, no twin pair): animates the model, propagates the indexed helper transforms, scale and colour to the child effect trees; called with mdlEffectDrawModelChildren by mdlEffectAdvanceAndDrawChildren
 mdlEffectDrawModelChildren 0034cf30 p4-twin P4 0x004ADE80 mdlEffectDrawModelChildren (byte-identical twin); body draws debug axes per helper matrix or FUN_00325500(child) per child while age<duration
@@ -6453,6 +6453,156 @@ brHeroGetPortraitFrame 00264ca0 inferred inferred: returns the portrait frame fo
 K_SPipe_Destroy3DDrwTask 00199410 inferred inferred: destroys the 3D draw task's work block and clears gDraw3DTask (the global k_spipe.c defines); it is the destroy callback K_SPipe_Create3DDrwTask registers and sits right before it (0x199410), so it is the head of the k_spipe.c unit, not kwlnRoot's; renamed from kwlnRootDestroy3DDrawTask (K_SPipe_ is the prefix of the unit's other 3DDrw tasks)
 K_SPipe_Create3DDrwTask 00199440 inferred inferred: creates the "3D Draw" task with its work block and its shadow-node, 3DDrw-begin and 3DDrw-end child tasks; its K_Assert("k_spipe.c") is the first user of that unit's assert literal (0x199440), so the kwlnRoot prefix named the wrong unit; renamed from kwlnRootCreate3DDrawTask
 fclPanelStreamStartShopPartyListPanel 003e04e0 inferred inferred: 4x2 preset table; starts the enter/exit motion of one panel (0-3) of a panel stream; ALL 11 call sites are in fclShopMisc.c party-list code (7008-7072): the shop party list; the function itself sits in the panel-stream group of the fclCombineList.c part (0x3e04e0 is before the first fclShop.c literal user 0x3e0950, next to fclCombineListStartPanel/fclRowMenuStartPanel), so it carries the panel-stream prefix of its neighbours, not the fclShop module word; renamed from fclShopPartyListStartPanel
+Y_Misc_GetLmapProcTaskSlot 00421760 inferred inferred: returns the address of the y_lmap proc task slot (gYLmapProcTask) that Y_Misc_CreateLmapProcTask fills; trivial accessor, 4,919 calls
+Y_Misc_IsLmapProcDone 00421ef0 inferred inferred: state == 0xf terminal state; SeqExitMap destroys the task on 1
+Y_Misc_InitScrCmdState 00421f20 inferred inferred: allocates and clears gYScrCmdState; called in state 0 of the lmap proc task
+Y_Misc_FreeScrCmdState 00421fb0 inferred inferred: frees gYScrCmdState
+Y_Misc_EaseValue 00421fe0 inferred inferred: int ease: mode 0 linear, 1 sine, 2 cosine; returns `to` when t == duration, else -1.0f; 17,936 calls
+Y_Misc_EaseVec2 004222d0 inferred inferred: two calls of the int ease into a YajimaVec2
+Y_Misc_GetLMapMenuSelectedPlace 00423b50 inferred inferred: work->slotId[work->selected]
+Y_Misc_IsLMapMenuPlaceChosen 00423b70 inferred inferred: state 6 or 0xc after a Cross press
+Y_Misc_SelectLMapMenuPlace 00423c10 inferred inferred: finds the entry by place id, sets selected, state 6 (as if confirmed)
+Y_Misc_PlaceLMapMenuSprites 00423cd0 inferred inferred: 3,722 calls; positions/shows the label sprites by slotId*2+0xb/0xc per entry
+Y_Misc_ScrCmd_CALL_LMAP 00424310 inferred inferred: script command 119 (row 119 of gScrCmdTable at 0x7b92b0 -> 0x424310); body = adminiChangeSeq(4, ...) ADMINI_SEQ_MAP whose callback creates the y_lmap proc; the retail scripts call_lmap* / get_out_here use it
+Y_Misc_ScrCmd_LMAP_START_MODEL_MOVE 00424370 inferred inferred: table row 188; first command of the six lmap_<place> procs; body creates the lmap_model_move task with the place index
+Y_Misc_ScrCmd_LMAP_SET_AVAILABLE_PLACES 004243d0 inferred inferred: table row 189 (6 params); only init_lmap calls it; params go to Y_Misc_CreateLMapMenuProcTask slot0..5 (y_lmap.c) so on/off per place; note flw_dis prints args reversed (param[0] = last printed)
+Y_Misc_ScrCmd_LMAP_REQUEST_QUIT 00424470 inferred inferred: table row 190; sets gYLmapQuitRequest tested by y_lmap.c; last cmd of each lmap_<place> proc
+Y_Misc_ScrCmd_LMAP_WAIT_MODEL_MOVE 00424480 inferred inferred: table row 191; returns phase==1; CodeFunc_Comm yields on 0 (scrTraceCode.c) so it is a wait; follows cmd188 in each lmap_<place> proc
+Y_Misc_ScrCmd_COUNT_MEMBER_COLLECTED_ITEMS 004244e0 inferred inferred: table row 334; l0 = cmd334(3) is the loop bound of the item list; body counts equipment records + equipPairs rows >0
+Y_Misc_ScrCmd_GET_MEMBER_COLLECTED_ITEM_ID 004245c0 inferred inferred: table row 335; party_end_gather feeds it into cmd28(17,..,1) as the item id of the listed row
+Y_Misc_ScrCmd_GET_MEMBER_COLLECTED_ITEM_COUNT 00424730 inferred inferred: table row 336; party_end_gather feeds it to cmd28(0,..,2) as the number
+Y_Misc_ScrCmd_CLEAR_MEMBER_COLLECTED_ITEMS 004249b0 inferred inferred: table row 337; party_end_gather ends cmd324/cmd325 then cmd337(3); body clears equipPairs+equipment records of the member
+Y_Misc_ScrCmd_PARTY_TALK_ASK_HEAL 00424b60 inferred inferred: script command 394 (party_talk only: the second entry of the member talk menu; the reply code then picks the messages g74..g77); body = the heal-skill chooser over Dia..Mediarahan for each member within 500 units plus an effect SE; the game's talk menu offers 'Request Healing' to a party member (GameFAQs P3 FES boards, a lead; the retail script and the body agree); never ran in the traces, reply codes 0/1/2/4 from the script
+Y_Misc_ScrCmd_CLEAR_FOLLOWER_MOVE_POINTS 00424f80 inferred inferred: table row 486; body K_FldFrame_ClearMovePoints on the follower bodies' movers; door/stairs procs call it
+Y_Misc_ScrCmd_START_STRATUM_PARTS 00425020 inferred inferred: table row 362 + scripts warp_point / fix_dungeon_warp + creates the task of retail string y_StratumParts_proc; name = the task name
+Y_Misc_ScrCmd_WAIT_STRATUM_PARTS 00425070 inferred inferred: table row 363, wait (returns 0 while gSmapTask) right after 362 in warp_point
+Y_Misc_ScrCmd_STRATUM_CFG_ADD_ENTRY 00425190 inferred inferred: table row 366; printed cmd366(25,2) => para0=2 (block), para1=25 (floor); the 28 calls (1,1)(5,1)(10,1)(14,1)(25,2)...(262,6) are floors with Terminal Point flags, blocks 1..6; handler appends id=block value=floor; megamitensei wiki Tartarus page: 'teleport terminals ... access the lobby and other previously unlocked subsection terminals'
+Y_Misc_ScrCmd_START_KYOTO_NPC_PATROL 00425360 inferred inferred: table row 382; f014_005_init; body calls Y_StParts_StartKyotoNpcPatrol (Y_StParts_StartKyotoNpcPatrol, think state 1) on the four rows
+Y_Misc_ScrCmd_SET_SMAP_MARKER 004253d0 inferred inferred: table row 415 (4 params); body gSmapMarkers[slot] active/x/z; 590 script users
+Y_Misc_ScrCmd_CREATE_TIME_LIMIT 00425480 inferred inferred: table row 418; eve_151 cmd418(480) creates the retail-string y_TimeLimit draw task
+Y_Misc_ScrCmd_FREEZE_TIME_LIMIT 004255d0 inferred inferred: table row 422; script reading: check_status / equip_transfer bracket the status menu with cmd422(1) ... cmd422(0) = hold / release; Y_TimeLimit_SetFrozen stores/restores the frame phase (stopTime/unk_5c)
+Y_Misc_ScrCmd_GET_TIME_LIMIT_SECONDS 00425640 inferred inferred: table row 423; returns YTimerWork.seconds or -1; battle AI event calls it
+Y_Misc_GetLmapModelTransitionAnim 00425d50 inferred inferred: 6x6 switch current,next -> animation index; the source comment explains it; sole caller is the model update
+Y_Misc_GetLmapMoveTaskSlot 00426090 inferred inferred: returns &gLmapMoveTask (existing global name); trivial, name = body
+Y_Misc_CreateLmapModelMoveTask 004264d0 inferred inferred: kwlnTaskCreate(parent,"lmap_model_move",...) retail task string; sole caller cmd188
+Y_Misc_UpdateTmxDispProcTask 00426590 inferred inferred: update callback registered by the three y_tmx_disp_ex_proc creators (retail task string); 395k calls
+Y_Misc_DestroyTmxDispProcTask 00427640 inferred inferred: destroy callback = RwFree(workData); registered by the same creators
+Y_Misc_CreateTmxDispExProcTaskAutoPriority 00427830 inferred inferred: creates y_tmx_disp_ex_proc with kwlnTaskCreateWithAutoPriority (retail string + the auto-priority callee)
+Y_Misc_CreateTmxDispExProcTask 00427a10 inferred inferred: creates y_tmx_disp_ex_proc with the explicit priority 0x18a6; same body as Y_Misc_CreateTmxDispExProcTaskAutoPriority except the create call
+Y_Misc_CreateTmxDispExSizedProcTask 00427bf0 inferred inferred: creates y_tmx_disp_ex_proc at priority 0x18a7 with explicit width/height/u1/v1; sole caller Y_Misc_CreateSmapFloorTileSprites; the name is the task string plus the argument shape
+Y_Misc_SetTmxDispPosition 00427db0 inferred inferred: work->position = position; caller stratum task
+Y_Misc_SetTmxDispColor 00427de0 inferred inferred: writes rgba to the four vertex colours
+Y_Misc_SetTmxDispSize 00427e20 inferred inferred: rect.width/height = (s32)width/height
+Y_Misc_SetTmxDispHidden 00427e50 inferred inferred: writes the hidden flag (YSpriteWork offset 0x150); the update task returns early on 1 and the creators initialise it to 1
+Y_Misc_SetSmapDrawVisible 00429e80 inferred inferred: writes YSmapDrawWork offset 0x864; the script command that shows / hides the mini map calls it; the update task hides the sprites on 0
+Y_Misc_SetSmapDrawFixedPosition 00429e90 inferred inferred: sets useFixedPosition and snapshots the hero position into the draw work; used by the Aiges calendar task
+Y_Misc_RevealSmapCells 0042a550 inferred inferred: marks sSmapMarkedCells for the unit's cell and the connected neighbours (connections bits); table cleared in Y_Misc_ResetFollowerAndSmapState when flag 0x1414==0
+Y_Misc_LoadSmapFloorTextures 0042ac60 inferred inferred: retail path strings smap/s%03d_%03d + RwTextureRead into work->texture[]
+Y_Misc_UpdateSmapFloorTilePositions 0042adb0 inferred inferred: scrolls the floor tile sprites around the hero/fixed position
+Y_Misc_DrawSmapFloorPartyArrows 0042b050 inferred inferred: follower slots 1..3 arrows on the fixed floor map; names agree with the enemy twin
+Y_Misc_DrawSmapFloorEnemyArrows 0042b540 inferred inferred: enemy twin over gFldUnitsEc
+Y_Misc_CreateSmapFloorTileSprites 0042ba50 inferred inferred: creates one Ex-sized sprite per loaded floor section
+Y_Misc_CreateSmapFloorCursor 0042bc10 inferred inferred: creates the hero cursor (symbol dirp task) for the fixed floor map
+Y_Misc_CreateSmapCellTileSprites 0042bd80 inferred inferred: for every occupied+placed dungeon cell creates a hidden tmx disp sprite
+Y_Misc_CreateSmapCursor 0042bfd0 inferred inferred: creates the hero cursor symbol for the generated-floor map (twin of 42bc10 for fixed floors)
+Y_Misc_DrawSmapPartySymbol 0042c0a0 inferred inferred: 679k calls; draws the party member symbol when the member is in the given cell
+Y_Misc_DrawSmapEnemySymbols 0042cfc0 inferred inferred: enemy marks per cell; 1.4M calls
+Y_Misc_DrawSmapMarkers 0042dd90 inferred inferred: 8 gSmapMarkers written by cmd415; kind switch
+Y_Misc_DrawSmapObjects 0042ea60 inferred inferred: gFldObjects[0..32) active in the cell, sprite 0xc
+Y_Misc_DrawSmapTeleportMarker 0042f440 inferred inferred: gFldDungeonTeleport.state==1 position in the cell, sprite 5
+Y_Misc_DrawSmapPartySparkle 00430780 inferred inferred: sprite 13 pulsing; runs in report_start_battle route (615 calls)
+Y_Misc_ResetSmapPartySparkles 00430a40 inferred inferred: resets the five strips of follower slot; delay/counter/offsets
+Y_Misc_PickFollowerDirectionLeftHand 00431aa0 inferred inferred: heading 1 tries connection bit 2 (left) first then 1 (straight): left-hand wall following; ran 19 calls
+Y_Misc_PickFollowerDirectionRightHand 00432050 inferred inferred: heading 1 tries bit 8 (right) first: right-hand twin
+Y_Misc_PickFollowerDirectionStraightThenRight 00432600 inferred inferred: heading 1 tries bit 1 (straight) then bit 8 (right)
+Y_Misc_FindFollowerUnvisitedDirection 00433160 inferred inferred: first neighbour with visit==0 and an open connection, returns direction 1..4
+Y_Misc_GetSmapRoomAnchor 00433810 inferred inferred: returns the anchor cell index of a width==2 block; 56k calls
+Y_Misc_ExpandFollowerPathSearch 00433de0 inferred inferred: BFS expansion step over the cell connection bits with prev/next links
+Y_Misc_DisperseFollowers 00434d30 inferred inferred: the field order menu's 'spread out' action (FIELD.BF field_order_party -> tartaros_order_party: menu result 1 sets flag 499, calls script command 287 with 1 and shows the HUKA_/MITSURU_DISPERSION message 'spread out and proceed individually'; ORDER_ACTION_HELP: 'spread out and look for stairs, Access Points and items'); the retail labels DISPERSION / GATHER name the pair, the menu's separate 'Priority: explore' entry is the stance order (script command 288). Body: followers not in mode 6 go to mode 2 (explore walk) or keep mode 5 and get dispersed = 1; sets gYFollowersDispersed
+Y_Misc_GatherFollowers 00434e60 inferred inferred: mirror of Y_Misc_DisperseFollowers: modes 2 -> 1 (follow the hero), dispersed = 0, gYFollowersDispersed = 0; script command 287 with 0 shows the *_GATHER message 'Everyone, return to the leader'; never ran in the traces
+Y_Misc_ResetFollowerAndSmapState 00434f70 inferred inferred: resets gYFollowersDispersed, the formation byte, DAT_007ce6e8[], sSmapMarkedCells unless flag 0x1414 is set, and the marker active bytes; the name states what is reset (follower and smap state)
+Y_Misc_SetFollowersPaused 00435060 inferred inferred: paused = value for the active follower rows; the 'npc think proc' update returns early on paused
+Y_Misc_SetFollowersPausedExcept 004350e0 inferred inferred: same for all but one slot and stops the mover / idle animation when pausing
+Y_Misc_IsAnyFollowerPaused 004352e0 inferred inferred: any active follower with paused==1; 33 calls from the event task
+Y_Misc_GetUnitThinkMode 004353f0 inferred inferred: returns the think mode byte through the inline Y_UnitRowMode (unk_01 party / unk_02 enemy); mode meaning per the NpcThinkProc switch (1 follow,2 explore,5 solo battle,6 inactive)
+Y_Misc_FindPoisonedMemberNear 00435660 inferred inferred: first other active row within 500 with the poison bit; 30k calls; returns slot or -1
+Y_Misc_FindBestStatusCureMember 00435810 inferred inferred: best SP among followers in mode 1 knowing SKILL_POSUMUDI or SKILL_AMRITA (SkillId enums)
+Y_Misc_PlanFollowerRoute 004359f0 inferred inferred: BFS planner looping the high Expand function until goal/exhaustion
+Y_Misc_UpdateFollowerFollowMode 00435c00 inferred inferred: case 1 of the NpcThinkProc switch
+Y_Misc_UpdateFollowerExploreMode 00438010 inferred inferred: mode 2 case of the NpcThinkProc switch; walks cells, picks a direction policy, sights chests; the 'explore' word is also the retail help text ('look for stairs, Access Points and items'); keep distinct from the 'Priority: explore' stance
+Y_Misc_CheckFollowerChestSight 00439400 inferred inferred: from the exploring follower's chest/object sight check: object not triggered, line of sight, sets the goal
+Y_Misc_UpdateFollowerSoloBattleMode 00439520 inferred inferred: mode 5 states: 0 look for a foe, 1 walk to a point 200 units from it, 2 start the battle / join, 3 and 6 wait for the battle task to end, requests the member script procedures report_start_battle (5) and report_find_death (4)
+Y_Misc_FollowerSeesFoe 00439f60 inferred inferred: nearest unit in sight; stance value 0 (engage any foe in sight): any unit in line of sight counts, else only a unit already in a battle
+Y_Misc_IsFollowerInSoloBattle 0043a230 inferred inferred: mode 5 with sub-state 3 or 6, both of which wait for battleTask to end
+Y_Misc_UpdateFollowerReport 0043a2f0 inferred inferred: runs the requested member script procedure with the field paused; 302 calls in the report_find_escape situation
+Y_Misc_ChooseFollowerCureSkill 0043b980 inferred inferred: never ran; body checks SKILL_POSUMUDI/SKILL_AMRITA (SkillId enums) and the bad-status bits; name = body
+Y_Misc_CountMemberBadStatuses 0043bc20 inferred inferred: never ran; counts the UNIT_BADSTATUS_* bits named in the body
+Y_Misc_ChooseFollowerReviveSkill 0043bda0 inferred inferred: never ran; SKILL_RECARM/SKILL_SAMARECARM ids from the SkillId enums; name = body
+Y_Misc_FindSamarecarmUser 0043c180 inferred inferred: 281 calls; nearby follower with usable SKILL_SAMARECARM and most SP
+Y_Misc_FindRecarmUser 0043c340 inferred inferred: twin for SKILL_RECARM
+Y_StParts_ClearSpriteCounters 00449d10 inferred inferred: zeroes a/b/c of 0x38 counters; trivial name = body
+Y_StParts_InitStratumCfg 00449ed0 inferred inferred: allocates gYStratumCfg and clears its entries; called when the Terminal Point screen is created
+Y_StParts_FreeStratumCfg 00449fa0 inferred inferred: frees gYStratumCfg; callers are script commands 363 / 472 and the task destroy
+Y_StParts_DrawSprite 0044a240 inferred inferred: campD8 sprite draw from spriteSet; name = body
+Y_StParts_DrawSprite2 0044a330 inferred inferred: same with spriteSet2
+Y_StParts_HideAllSprites 0044a630 inferred inferred: sets alphaCutoff 0xff on all icon/frame sprites of the screen work
+Y_StParts_UpdateEneWanderMode 0044af60 inferred inferred: mode 4 case of Y_StParts_UpdateEneThinkProcTask
+Y_StParts_UpdateEneWanderModeOpenField 0044b7d0 inferred inferred: open-field twin called from FUN_00454110; 764 calls in f031_006 (monorail)
+Y_StParts_UpdateEnePursuitMode 0044beb0 inferred inferred: mode 3 case (y_stparts.c)
+Y_StParts_UpdateEnePursuitModeOpenField 0044d600 inferred inferred: open-field twin of the pursuit
+Y_StParts_UpdateEneEngageMode 0044dfc0 inferred inferred: mode 5 case (y_stparts.c); starts the encounter
+Y_StParts_PickEneWanderDirection 0044e560 inferred inferred: random direction 0..7 with distance, 8 attempts
+Y_StParts_IsWithinDistance 0044f1c0 inferred inferred: RwV3dLength(a-b) < radius
+Y_StParts_GetDistance 0044f270 inferred inferred: RwV3dLength(a-b); trivial
+Y_StParts_DetectParty 0044fab0 inferred inferred: detection step for wandering Shadows (a party member in sight starts the chase); skipped for kind 2 while the followers are dispersed
+Y_StParts_DetectHeroOpenField 0044ffb0 inferred inferred: open-field twin of the detection, hero only
+Y_StParts_FindReaperSpawnPos 00452010 inferred inferred: the open dungeon cell farthest from the hero, where the Reaper appears; 1 call in the reaper route
+Y_StParts_SetEnemiesPaused 004532d0 inferred inferred: enemyPaused = value for the 0x18 enemy rows and mover update mode
+Y_StParts_ExpandEnePathSearch 004534b0 inferred inferred: BFS expansion for the enemy route search; twin of the follower one
+Y_StParts_PlanEneRoute 00453ed0 inferred inferred: loops the expand step until the goal and builds the route
+Y_StParts_SetEneMode 004543c0 inferred inferred: sets mode and clears sub-states; modes 3/4/5/6 from the dispatcher
+Y_StParts_IsWithinSpawnRadius 00454520 inferred inferred: distance from spawn placement to input < gUnitRadiusTable[kind].radius
+Y_StParts_SaveThinkStates 00455b50 inferred inferred: copies paused/mode of followers and enemy think state into FldUnitSavedState
+Y_StParts_ClearSavedThinkStates 00455cf0 inferred inferred: zeroes the saved states
+Y_StParts_UpdateIconVertices 004561f0 inferred inferred: rotates the icon quad corners about the up axis by the heading
+Y_StParts_SetIconVisible 00456400 inferred inferred: unk_148 gates drawing in the symbol dirp update
+Y_StParts_RequestReportEndGather 00456410 inferred inferred: sets scriptProcIndex 0; procedure 0 of all eight member BFs (AEGIS AMADA ARAGAKI JUNPEI KOROMARU MITURU YUKARI SANADA disassembled on upc1) is party_end_gather
+Y_StParts_RequestReportFindStair 00456450 inferred inferred: index 1 = report_find_stair in all eight member BFs
+Y_StParts_RequestReportFindEscape 00456490 inferred inferred: index 2 = report_find_escape in all eight BFs
+Y_StParts_RequestReportTired 004564e0 inferred inferred: index 3 = report_tired in all eight BFs
+Y_StParts_RequestReportFindDeath 00456530 inferred inferred: index 4 = report_find_death; the caller requests it for enemyKind 4 (the Reaper) in mode 5
+Y_StParts_RequestReportStartBattle 00456580 inferred inferred: index 5 = report_start_battle; requested when a solo battle begins
+Y_StParts_RequestReportCatchCold 004565d0 inferred inferred: index 6 = report_catch_cold; requested for physical condition 4/5 in the mode 5 state 4
+Y_StParts_RequestReportOpenBox 00456620 inferred inferred: index 7 = report_open_box in all eight BFs
+Y_StParts_FollowerCureSelf 00456670 inferred inferred: after 0x32 frames of ailing picks the cure skill for itself, effect sound, datApplyPcSkill(SKILL_POSUMUDI/SKILL_AMRITA), pays HP/SP cost, starts aid kind 2; never ran
+Y_StParts_FollowerCureMember 00456a90 inferred inferred: twin for another member (aid kind 3); never ran
+Y_StParts_FollowerReviveMember 00456ea0 inferred inferred: revive twin (Recarm/Samarecarm via the revive chooser); never ran
+Y_StParts_SetupKyotoNpcRow 00457470 inferred inferred: finishes the Kyoto NPC row creation (46 calls in bath routes; retail task strings Kyoto_NpcModeRead / Kyoto_NpcThink)
+Y_StParts_StartKyotoNpcPatrol 00458850 inferred inferred: state=1; sole script cmd382 caller f014_005_init
+Y_StParts_PauseKyotoNpcs 00458890 inferred inferred: freezes the movers and think tasks of the four NPC rows; 256 calls
+Y_StParts_ResumeKyotoNpcs 00458930 inferred inferred: mirror of 458890
+Y_StParts_DestroyKyotoNpcRows 00458bb0 inferred inferred: destroys the genus/model of the four rows at field teardown; 397 calls
+Y_StParts_DestroyKyotoNpcFxTasks 00459d60 inferred inferred: destroys fxHandle[0..1] tasks of the four NPCs
+Y_StParts_RequestTimeLimitStart 0045a3e0 inferred inferred: only sets YTimerWork.startRequested, which moves the clock task from state 2 to the grow-in (3) and the draw / countdown (4); nothing stops. The clock is ended by Y_TimeLimit_Stop (state 6 = FINISHED, script command 421); script order in eve_151: command 418 creates the clock, 420 starts it, 421 ends it
+Y_TimeLimit_SetFrozen 0045a430 inferred inferred: the countdown (Y_TimeLimit_UpdateCountdown) runs only while the field is 0; k_event.c and k_field.c call this with 1 when events start (twice together with Y_TimeLimit_SetPaused(1)) and with 0 plus SetPaused(0) when control returns; check_status / equip_transfer bracket the status menu with script command 422 (1 ... 0), so the field means frozen
+Y_TimeLimit_DrawClock 0045a490 inferred inferred: draws frame sprite 0 at (16,140), colon sprite 0x14 and four digit sprites digit[i]+10; 36k calls
+Y_TimeLimit_UpdateCountdown 0045ace0 inferred inferred: counts seconds down every 30 frames of pulsePhase while frozen == 0, rebuilds the digits, draws the nine-cell pulse marker
+Y_TimeLimit_GetSeconds 0045af40 inferred inferred: returns seconds or -1; polled by btlEffect and the field tasks; cmd423
+Y_TimeLimit_SetPaused 0045af70 inferred inferred: paused byte gates the whole clock task update (Y_StParts_UpdateTimeLimitDrawTask head)
+yTimeLimitDrawScaledSprite 0045b620 inferred inferred: draws one i_nameent01 sprite frame at (x, y) with scale and alpha, optionally re-centred; used by yTimeLimitDrawIdlePulse; belongs to the yTimeLimit* family
+yTimeLimitMoveGridCursor 0045b8f0 inferred inferred: D-pad repeat events step cursorRow (6) / cursorColumn (20) in gNameEntryGrid skipping cells < 0, wrap only on a first press, update the cell index
+yTimeLimitInsertGlyph 0045bcb0 inferred inferred: copies a two-byte glyph into sNameEntryRow0/Row1 at the typing cursor, advances it, starts the row transition at 8; caller UpdateInput on Cross
+yTimeLimitUpdateInput 0045bd90 inferred inferred: name entry input update (all 246 lines read): slot[0] Circle edit ops (10/20/21/30/31), slot[1] Cross insert, slot[2] L1 back, slot[4] R1 forward, slot[5] Start confirm -> state 3, then the grid cursor
+yTimeLimitDrawIdlePulse 0045c530 inferred inferred: 90 idle frames on one cell start a 60 frame pulse tween drawn at the cell with sprite 0xf, scale 1+progress
+yTimeLimitDrawButton 0045c8c0 inferred inferred: six-button table; status 3 slide-in tween, normal / disabled draw, pressed flash
+yTimeNameDrawSelections 0045cdd0 inferred inferred: clears the six slot statuses when mode 0 and the screen is not in state 1 then draws buttons 0,1,2,4,5 via DrawButton
+yTimeNameDrawKeyboard 0045ce90 inferred inferred: draws the whole in-use name entry screen (backdrop 0xa4, labels, buttons, name fields, 24 cell plates, cursor, glyph rows, typed names); 'Keyboard' is the glyph grid
+yTimeNameDrawReveal 0045d990 inferred inferred: stage 0 backdrop fade, stage>0 buttons + row origin sprites, stage>=2 plates and sliding glyph rows (reveal tweens yTimeNameReveal*)
+Y_TimeLimit_IsMNameEntryDone 0045eba0 inferred inferred: table row 448; wait command: true when the name entry task is gone or in state 3; follows cmd447 = Y_TimeLimit_CreateMNameEntryTask (existing name) in e101_1to103_1
+gYFollowersDispersed 007ce6bc inferred inferred: 1 while the party followers are split up (the field order menu's 'spread out' action, retail labels *_DISPERSION: Y_Misc_DisperseFollowers sets it, Y_Misc_GatherFollowers and Y_Misc_ResetFollowerAndSmapState clear it); the follower think steps read it to pick the mode to return to after a solo battle or a report, and kind 2 Shadows do not detect the party while it is 1
+gYLmapProcTask 007ce6a4 inferred inferred: the KwlnTask Y_Misc_CreateLmapProcTask stores (after clearing the slot) when it creates the "y_lmap proc" task; Y_Misc_GetLmapProcTaskSlot returns its address
+gSmapDrawReady 007ce6dc inferred inferred: the byte FUN_0042ba30 returns (== 1) and k_field.c / k_event.c wait on: Y_Misc_UpdateSmapDrawProcTask sets it to 1 once the floor tile and cursor sprites exist (states 13 and 17) and the destroy callback clears it; it was spelled three ways in y_misc.c (cGpffffb9ec, uGpffffb9ec, DAT_007ce6dc)
+gYStratumCfg 007ce6ec inferred inferred: the configuration of the Terminal Point (Tartarus teleport terminal) screen: written only by script commands 364..368 / 379 (village.bf init_village registers the terminal floors per block) and read only by the stratum parts screen (retail task string y_StratumParts_proc, stratum/*.tmx); the mini map uses YSmapDrawWork
 gFldWeaponTimings 007ce294 inferred inferred: the eight FldEventWeaponTiming rows (0x18 bytes each) that follow the six YUnitRadius rows in ENEMY.BIN (6 x 0x40 + 8 x 0x18 = 0x240): K_FldUnit_LoadEnemyTable and K_FldEnemy_InstallTable point it at gUnitRadiusTable[6] after copying the file, K_FldEvent_UpdateFldEventTask indexes it with the held weapon type (0..7) and reads startFrame / endFrame / retreatEnd / lungeStart / distance / hitFrame / hitFov / hitRange
 K_FldShadow_SetRenderTexPaused 0019c2f0 inferred inferred: stores FldShadowRenderTex.paused; K_SPipe_UpdateRenderTexForShadowTask returns CONTINUE while it is 1 (k_spipe.c:945); sole caller K_FldUnit_SetPcShadowsPaused passes 1/0 for the PC shadows; ran 10x (w4 party/ft routes)
 K_FldShadow_GetRenderTexMode 0019c300 inferred inferred: returns FldShadowRenderTex.mode (the switch of K_FldShadow_CreateRenderTexTask); caller = NPC editor copying it into node->state; plain accessor of a named field (never ran: editor only)

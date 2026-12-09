@@ -1004,7 +1004,7 @@ u32 FUN_001C3DF0()
     {
         if (K_Field_Get()->mapTask != NULL)
         {
-            FUN_00429e80(K_Field_Get()->mapTask, 0);
+            Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 0);
         }
         K_Field_Get()->mapObjectsEnabled = 1;
     }
@@ -1012,7 +1012,7 @@ u32 FUN_001C3DF0()
     {
         if (K_Field_Get()->mapTask != NULL)
         {
-            FUN_00429e80(K_Field_Get()->mapTask, 1);
+            Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 1);
         }
         K_Field_Get()->mapObjectsEnabled = 0;
     }
@@ -1027,11 +1027,11 @@ u32 K_Cmd_SET_PARTY_SPREAD_OUT()
     value = scrGetIntPara(0);
     if (value == 0)
     {
-        FUN_00434e60();
+        Y_Misc_GatherFollowers();
     }
     else
     {
-        FUN_00434d30();
+        Y_Misc_DisperseFollowers();
     }
     scrSetIntReturnVal(value);
 
@@ -1845,7 +1845,7 @@ u32 K_Cmd_IS_FOLLOWER_IN_BATTLE()
     s8 followerIndex;
 
     followerIndex = (s8)(scrGetIntPara(0) + 1);
-    if (FUN_0043a230(followerIndex) == false)
+    if (Y_Misc_IsFollowerInSoloBattle(followerIndex) == false)
     {
         scrSetIntReturnVal(false);
     }
@@ -2019,7 +2019,7 @@ u32 K_Cmd_END_STATUS_CHECK()
             return false;
         }
 
-        FUN_00455b50();
+        Y_StParts_SaveThinkStates();
         for (slot = 1; slot < 4; slot++)
         {
             if (K_FldUnit_IsPcActive(slot) && gFldUnitsPc[slot].charId == pcId)
@@ -2113,7 +2113,7 @@ u32 func_001c5d30()
 {
     sCmdTimeLimitStage = 0;
     sCmdTimeLimitFrame = 0;
-    if (FUN_0045af40() == false)
+    if (Y_TimeLimit_GetSeconds() == false)
     {
         mtMiscPlayEventAdx(0, 0x87, 3);
         sCmdTimeLimitStage = 1;

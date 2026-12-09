@@ -1958,7 +1958,7 @@ s32 FldFrame_ResolveSphereMove(void* collisionWorld, const RwV3d* pos, RwV3d* tr
                     if (RwV3dNormalize(&dir, &dir) < 97.0f)
                     {
                         if (K_FldFrame_GetMovePointCount(gFldUnitsPc[i].moverTask) == 0 && datUnitIsGenusDefeated(gFldUnitsPc[i].genusBase) == 0 &&
-                            FUN_004353f0(&gFldUnitsPc[i]) != 5)
+                            Y_Misc_GetUnitThinkMode(&gFldUnitsPc[i]) != 5)
                         {
                             dir.x *= 50.0f;
                             dir.y *= 50.0f;

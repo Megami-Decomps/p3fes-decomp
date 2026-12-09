@@ -115,7 +115,7 @@ void K_Encount_SetPaused(u32 paused)
 void func_001d8cb0(void)
 {
     memset(gFldEncounterTasks, 0, sizeof(KwlnTask*) * 3);
-    FUN_00434f70();
+    Y_Misc_ResetFollowerAndSmapState();
 }
 
 // FUN_001d8cf0
