@@ -32,7 +32,7 @@ void FUN_003a2a30(s32 stream);
 void FUN_003a3420(s32 stream, s32 enable);
 void FUN_003a3e90(s32 stream, u32 mask);
 extern u8 *comuGetLinkTitle(int param_1);
-extern u8 *func_0013bcb0(s32 param_1, s32 param_2);
+extern u8 *h_campGetSocialLinkTitle(s32 socialLink, s32 rank);
 extern s8 FUN_0016dba0(s16 param_1);
 extern u32 FUN_003a51a0(int param_1);
 extern void FUN_003a4010(); // unprototyped in retail callers (arguments keep their own widths)
@@ -193,7 +193,7 @@ void FUN_0039f120(EvtMessageWindow* window, s32 channel, s32 eventNo, s32 arcana
 {
     u8* data;
 
-    data = func_0013bcb0(eventNo, arcana);
+    data = h_campGetSocialLinkTitle(eventNo, arcana);
     if (evtMessageWindowOpenTest(window)) {
         FUN_003a4220(window->handle, channel, data);
     }

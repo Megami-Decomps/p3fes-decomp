@@ -160,7 +160,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
                 if (record->enabled != 0) {
                     if (func_0018b700(record) != 0) {
                         records = work->listRecords;
-                        FUN_00161d90(records + row, row, work);
+                        h_campDrawFrStatusEquipmentRecord(records + row, row, work);
                     }
                     if (work->listRecords[row].elapsed != work->listRecords[row].end) {
                         complete = 0;
@@ -243,7 +243,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
                 if (record->enabled != 0) {
                     if (func_0018b700(record) != 0) {
                         records = work->listRecords;
-                        FUN_00161d90(records + row, row, work);
+                        h_campDrawFrStatusEquipmentRecord(records + row, row, work);
                     }
                 }
             }
@@ -278,7 +278,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
                 if (record->enabled != 0) {
                     if (func_0018b700(record) != 0) {
                         records = work->listRecords;
-                        FUN_00161d90(records + row, row, work);
+                        h_campDrawFrStatusEquipmentRecord(records + row, row, work);
                     }
                     if (work->listRecords[row].elapsed != work->listRecords[row].end) {
                         complete = 0;
@@ -299,7 +299,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
                 if (record->enabled != 0) {
                     if (func_0018b700(record) != 0) {
                         records = work->listRecords;
-                        FUN_00161d90(records + row, row, work);
+                        h_campDrawFrStatusEquipmentRecord(records + row, row, work);
                     }
                 }
             }
@@ -341,7 +341,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
                 if (record->enabled != 0) {
                     if (func_0018b700(record) != 0) {
                         records = work->listRecords;
-                        FUN_00161d90(records + row, row, work);
+                        h_campDrawFrStatusEquipmentRecord(records + row, row, work);
                     }
                     if (work->listRecords[row].elapsed != work->listRecords[row].end) {
                         complete = 0;
@@ -362,7 +362,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
                 if (record->enabled != 0) {
                     if (func_0018b700(record) != 0) {
                         records = work->listRecords;
-                        FUN_00161d90(records + row, row, work);
+                        h_campDrawFrStatusEquipmentRecord(records + row, row, work);
                     }
                 }
             }
@@ -393,7 +393,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
                 if (record->enabled != 0) {
                     if (func_0018b700(record) != 0) {
                         records = work->listRecords;
-                        FUN_00161d90(records + row, row, work);
+                        h_campDrawFrStatusEquipmentRecord(records + row, row, work);
                     }
                 }
             }
@@ -449,7 +449,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
                 if (record->enabled != 0) {
                     if (func_0018b700(record) != 0) {
                         records = work->listRecords;
-                        FUN_00161d90(records + row, row, work);
+                        h_campDrawFrStatusEquipmentRecord(records + row, row, work);
                     }
                     if (work->listRecords[row].elapsed != work->listRecords[row].end) {
                         complete = 0;
@@ -468,7 +468,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
                 if (record->enabled != 0) {
                     if (func_0018b700(record) != 0) {
                         records = work->detailRecords;
-                        FUN_00163330(records + row, row, work);
+                        h_campDrawFrStatusChangeListRecord(records + row, row, work);
                     }
                 }
             }
@@ -484,7 +484,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
                 if (record->enabled != 0) {
                     if (func_0018b700(record) != 0) {
                         records = work->detailRecords;
-                        FUN_00163330(records + row, row, work);
+                        h_campDrawFrStatusChangeListRecord(records + row, row, work);
                     }
                     if (work->detailRecords[row].elapsed != work->detailRecords[row].end) {
                         complete = 0;
@@ -575,7 +575,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
                 if (record->enabled != 0) {
                     if (func_0018b700(record) != 0) {
                         records = work->detailRecords;
-                        FUN_00163330(records + row, row, work);
+                        h_campDrawFrStatusChangeListRecord(records + row, row, work);
                     }
                 }
             }
@@ -630,7 +630,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
             if (record->enabled != 0) {
                 if (func_0018b700(record) != 0) {
                     records = work->detailRecords;
-                    FUN_00163330(records + row, row, work);
+                    h_campDrawFrStatusChangeListRecord(records + row, row, work);
                 }
                 if (work->detailRecords[row].elapsed != work->detailRecords[row].end) {
                     settled = 0;
@@ -652,7 +652,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
                 if (record->enabled != 0) {
                     if (func_0018b700(record) != 0) {
                         records = work->listRecords;
-                        FUN_00161d90(records + row, row, work);
+                        h_campDrawFrStatusEquipmentRecord(records + row, row, work);
                     }
                 }
             }
@@ -679,6 +679,8 @@ void h_campFrStatusDestroyPartyStatusDrawTask(KwlnTask* task)
     RwFree(work);
 }
 
+/* Creates the "H_CampPartyStatusDraw" task for one party member (0x38-byte work): stores the command flags and the
+ * member id and requests the member's camp_frNN.pak archive (the AGS_ variants for the scenario mode of The Answer). */
 // FUN_00166A50
 KwlnTask* h_campFrStatusCreatePartyStatusDrawTask(KwlnTask* parent, u32 priority, s16 pcId,
                        u32 mode, u32 displayMode)
@@ -934,8 +936,8 @@ void* h_campFrStatusUpdatePartyStatusRootTask(KwlnTask* task)
 #undef h_campFrStatusCreatePersonaDrawTask
 /* Target entry prototypes keep all callbacks visible before their first use. */
 void h_campFrStatusDestroyPartyStatusRootTask(KwlnTask*);
-void* FUN_001675e0(KwlnTask*);
-void FUN_001678e0(KwlnTask*);
+void* h_campFrStatusUpdateFrStatusDispTask(KwlnTask*);
+void h_campFrStatusDestroyFrStatusDispTask(KwlnTask*);
 void* h_campFrStatusUpdatePersonaDrawTask(KwlnTask*);
 void h_campFrStatusDestroyPersonaDrawTask(KwlnTask*);
 KwlnTask* h_campFrStatusCreatePersonaDrawTask(KwlnTask*, u32, CampFloatPair, s16, s16, s16, f32);
@@ -943,9 +945,9 @@ void* h_campFrStatusUpdateFrStatusFlashDrawTask(KwlnTask*);
 u32 FUN_001685d0(KwlnTask*);
 void FUN_001685e0(KwlnTask*, s32);
 void h_campFrStatusDestroyFrStatusFlashDrawTask(KwlnTask*);
-void* FUN_00168810(KwlnTask* task);
-void FUN_00169040(KwlnTask* task);
-void FUN_00169AE0(KwlnTask* task);
+void* h_campTradeUpdateEquipmentSwapDrawTask(KwlnTask* task);
+void h_campTradeDestroyEquipmentSwapDrawTask(KwlnTask* task);
+void h_campTradeDestroyItemDiscardDrawTask(KwlnTask* task);
 void datPsModelLoadTable(void) __attribute__((aligned(16)));
 // FUN_001675b0
 void h_campFrStatusDestroyPartyStatusRootTask(KwlnTask* task)
@@ -953,8 +955,10 @@ void h_campFrStatusDestroyPartyStatusRootTask(KwlnTask* task)
     RwFree(task->workData);
 }
 
+/* Update callback of the "H_FRStatusDisp" task that the status script commands start: builds the FR status window and
+ * waits for it. */
 // FUN_001675e0 MATCHING
-void* FUN_001675e0(KwlnTask* task)
+void* h_campFrStatusUpdateFrStatusDispTask(KwlnTask* task)
 {
     CampBridgeStateWork* work;
     s32 ready;
@@ -1068,7 +1072,7 @@ void* FUN_001675e0(KwlnTask* task)
 }
 
 // FUN_001678e0
-void FUN_001678e0(KwlnTask* task)
+void h_campFrStatusDestroyFrStatusDispTask(KwlnTask* task)
 {
     void* work;
 
@@ -1107,7 +1111,7 @@ void* h_campFrStatusUpdatePersonaDrawTask(KwlnTask* task)
         break;
     case 2:
         done = 0;
-        FUN_00133a80(work->childTask);
+        h_campPersonaDispCtlDraw(work->childTask);
         if (work->screenMode == 0) {
             if (work->fadeTimer != 20) {
                 work->fadeTimer++;
@@ -1253,8 +1257,9 @@ typedef struct CampScriptTaskWork
     u8 reserved12[2];   // 0x12
 } CampScriptTaskWork;
 
+/* Script command 308: open the status window of one party member (task "H_FRStatusDisp", mode 0). */
 // FUN_00168040
-u32 FUN_00168040(void)
+u32 h_campFrStatusScrCmd_OPEN_MEMBER_STATUS(void)
 {
     s16 value;
     CampScriptTaskWork* work;
@@ -1266,8 +1271,8 @@ u32 FUN_00168040(void)
     }
     else {
         taskValue = kwlnTaskCreate(0, "H_FRStatusDisp", 100,
-                                 FUN_001675e0,
-                                 FUN_001678e0,
+                                 h_campFrStatusUpdateFrStatusDispTask,
+                                 h_campFrStatusDestroyFrStatusDispTask,
                                  work);
         if (taskValue == 0) {
             taskValue = 0;
@@ -1281,8 +1286,9 @@ u32 FUN_00168040(void)
     return 1;
 }
 
+/* Script command 309: open the party status window (task "H_FRStatusDisp", mode 1: member list with L1 / R1). */
 // FUN_00168100
-u32 FUN_00168100(void)
+u32 h_campFrStatusScrCmd_OPEN_PARTY_STATUS(void)
 {
     s16 value;
     CampScriptTaskWork* work;
@@ -1294,8 +1300,8 @@ u32 FUN_00168100(void)
     }
     else {
         taskValue = kwlnTaskCreate(0, "H_FRStatusDisp", 100,
-                                 FUN_001675e0,
-                                 FUN_001678e0,
+                                 h_campFrStatusUpdateFrStatusDispTask,
+                                 h_campFrStatusDestroyFrStatusDispTask,
                                  work);
         if (taskValue == 0) {
             taskValue = 0;
@@ -1310,7 +1316,7 @@ u32 FUN_00168100(void)
 }
 
 // FUN_001681d0
-bool FUN_001681d0(void)
+bool h_campFrStatusScrCmd_WAIT_STATUS_CLOSED(void)
 {
     u32 state;
 
@@ -1322,6 +1328,9 @@ bool FUN_001681d0(void)
     return 0;
 }
 
+/* Update of "H_FrStatusFlashDraw": loads camp/anm_status.pak, then starts the maestro animation of the current mode
+ * (if_c_sta_nakama01 / 07 / 09, if_c_equ_trade01), waits for it to initialise and, in mode 3, fades the source
+ * animation out over 10 frames. */
 // FUN_00168220
 void* h_campFrStatusUpdateFrStatusFlashDrawTask(KwlnTask* task)
 {
@@ -1441,6 +1450,8 @@ u32 FUN_001685d0(KwlnTask* task)
     return ((u32*)task->workData)[2];
 }
 
+/* Request the next backdrop animation (nakama = party member status, or the equipment trade view) of the
+ * "H_FrStatusFlashDraw" task for a page change. */
 // FUN_001685e0
 void FUN_001685e0(KwlnTask* task, s32 command)
 {
@@ -1514,6 +1525,7 @@ void h_campFrStatusDestroyFrStatusFlashDrawTask(KwlnTask* task)
     RwFree(work);
 }
 
+/* Creates the "H_FrStatusFlashDraw" task (0x1c-byte CampBridgeBlendWork) with its update / destroy callbacks. */
 // FUN_00168770
 KwlnTask* h_campFrStatusCreateFrStatusFlashDrawTask(KwlnTask* parent, u32 priority)
 {
@@ -1545,7 +1557,7 @@ KwlnTask* h_campFrStatusCreateFrStatusFlashDrawTask(KwlnTask* parent, u32 priori
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 // FUN_00168810
-void* FUN_00168810(KwlnTask* task)
+void* h_campTradeUpdateEquipmentSwapDrawTask(KwlnTask* task)
 {
     CampTargetLoadWork* work;
     CampEquipmentWork* list;
@@ -1710,8 +1722,9 @@ void* FUN_00168810(KwlnTask* task)
 }
 #pragma pop
 
+/* Destroy callback of the equipment swap screen task. */
 // FUN_00169040
-void FUN_00169040(KwlnTask* task)
+void h_campTradeDestroyEquipmentSwapDrawTask(KwlnTask* task)
 {
     CampTargetLoadWork* work;
     MaestroBlobNode** slot;
@@ -1786,8 +1799,8 @@ void FUN_001691F0(s16 sourceId, CampPair position, CampEquipmentWork* primary, C
 }
 #pragma pop
 
-// Creates the target-list loader task (its work block is freed by FUN_00169040).
-static inline KwlnTask* campCreateTargetLoadTask(s16 language)
+// Creates the target-list loader task (its work block is freed by h_campTradeDestroyEquipmentSwapDrawTask).
+static inline KwlnTask* campCreateTargetLoadTask(s16 pcId)
 {
     CampTargetLoadWork* work;
     KwlnTask* task;
@@ -1796,27 +1809,28 @@ static inline KwlnTask* campCreateTargetLoadTask(s16 language)
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreate(NULL, "H_CampTradeDraw", 0x18bf, FUN_00168810, FUN_00169040, work);
+    task = kwlnTaskCreate(NULL, "H_CampTradeDraw", 0x18bf, h_campTradeUpdateEquipmentSwapDrawTask, h_campTradeDestroyEquipmentSwapDrawTask, work);
     if (task == NULL) {
         return NULL;
     }
-    work->drawIdWord = language;
+    work->drawIdWord = pcId;
     work->archive = H_Cdvd_Request("camp/camp_item.pak", 1);
     return task;
 }
 
 // FUN_00169330
-u32 FUN_00169330(void)
+u32 h_campTradeScrCmd_START_EQUIPMENT_SWAP(void)
 {
-    s16 language;
+    s16 pcId;
 
-    language = scrGetIntPara(0);
-    sCampTargetLoadTask = campCreateTargetLoadTask(language);
+    pcId = scrGetIntPara(0);
+    sCampTargetLoadTask = campCreateTargetLoadTask(pcId);
     return 1;
 }
 
+/* Script command 322: wait until the equipment swap screen has finished. */
 // FUN_00169420
-bool FUN_00169420(void)
+bool h_campTradeScrCmd_WAIT_EQUIPMENT_SWAP(void)
 {
     if (kwlnTaskGetState(sCampTargetLoadTask) == 3) {
         sCampTargetLoadTask = NULL;
@@ -1836,7 +1850,7 @@ void FUN_00169B90(MaestroBlobNode** resources, CampPair position, CampEquipmentW
  * a confirmed discard clears the item, rebuilds the list and keeps the cursor in range, then hands every carried equipment
  * record back to the shared inventory (datAddHeroEquipment) before closing. */
 // FUN_00169470
-void* FUN_00169470(KwlnTask* task)
+void* h_campTradeUpdateItemDiscardDrawTask(KwlnTask* task)
 {
     CampTargetMenuWork* work;
     CampEquipmentWork* list;
@@ -1992,8 +2006,9 @@ void* FUN_00169470(KwlnTask* task)
     return NULL;
 }
 #pragma pop
+/* Destroy callback of the item discard screen task. */
 // FUN_00169AE0
-void FUN_00169AE0(KwlnTask* task)
+void h_campTradeDestroyItemDiscardDrawTask(KwlnTask* task)
 {
     CampTargetMenuWork* work;
     MaestroBlobNode** slot;
@@ -2068,10 +2083,10 @@ void FUN_00169B90(MaestroBlobNode** resources, CampPair position, CampEquipmentW
     func_00115de0(inheritedParent, resources[1], 0x27, (f32)603 + position.x, 404.0f + y, 0xbae, fade, 4, 0x2a, 0x46,
                   RwIm2DGetNearScreenZ() - func_0021ea00(40));
 }
-/* measured: FUN_0016A030 opt_lifetimes off 57 edits -> on 0 (retail splits the shared loop counter and the count). */
+/* measured: h_campScrCmd_TRANSFER_MEMBER_COLLECTED_ITEMS opt_lifetimes off 57 edits -> on 0 (retail splits the shared loop counter and the count). */
 #pragma push
 #pragma opt_lifetimes on
-/* Creates the item discard task (its work block is freed by FUN_00169AE0). */
+/* Creates the item discard task (its work block is freed by h_campTradeDestroyItemDiscardDrawTask). */
 static inline KwlnTask* campCreateItemDiscardTask(void)
 {
     CampTargetMenuWork* work;
@@ -2081,7 +2096,7 @@ static inline KwlnTask* campCreateItemDiscardTask(void)
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreate(NULL, "H_CampTradeDraw", 0x18bf, FUN_00169470, FUN_00169AE0, work);
+    task = kwlnTaskCreate(NULL, "H_CampTradeDraw", 0x18bf, h_campTradeUpdateItemDiscardDrawTask, h_campTradeDestroyItemDiscardDrawTask, work);
     if (task == NULL) {
         return NULL;
     }
@@ -2093,7 +2108,7 @@ static inline KwlnTask* campCreateItemDiscardTask(void)
  * consumables (ids 4000..4299 for the hero, the 20 carried slots otherwise) are added to the hero's stack (99 at most) and
  * cleared, then the equipment goes back to the inventory, or to the discard screen when it would exceed 300 records. */
 // FUN_0016A030
-u32 FUN_0016A030(void)
+u32 h_campScrCmd_TRANSFER_MEMBER_COLLECTED_ITEMS(void)
 {
     s32 pcId;
     s32 owner;
@@ -2185,7 +2200,7 @@ u32 FUN_0016A030(void)
 #pragma pop
 
 // FUN_0016A6A0
-u32 FUN_0016A6A0(void)
+u32 h_campScrCmd_WAIT_ITEM_TRANSFER(void)
 {
     if (sCampItemDiscardTask == NULL) {
         return 1;

@@ -96,13 +96,13 @@ typedef struct FclMisc9850Work
     u32 initialData[3];
     u8 reservede8[4];
 } FclMisc9850Work;
-void FUN_00133180(CampVec2 position, f32 alpha, const CampStatPreview *preview,
+void h_campStatusDrawPersonaCard(CampVec2 position, f32 depth, const CampStatPreview *preview,
                   DatPersonaWork *persona, s32 fade);
-void FUN_001332f0(CampVec2 position, f32 alpha, void *unused,
+void h_campStatusDrawPersonaCardNoValues(CampVec2 position, f32 depth, void *unused,
                   DatPersonaWork *persona, s32 fade);
 void FUN_00133460(CampVec2 position, f32 alpha, const CampStatPreview *preview,
                   DatPersonaWork *persona, s32 fade);
-void FUN_00133a80(KwlnTask *task);
+void h_campPersonaDispCtlDraw(KwlnTask *task);
 extern f32 sinf(f32 angle);
 extern s8 datGetSocialLinkLevel(s16 socialLink);
 static char sFclStatusRankFormat[4] = "%d";
@@ -116,7 +116,7 @@ void func_00106f60(s16 index, s16 value);
 
 void FUN_00133b40(KwlnTask *task, u32 mode);
 u32 FUN_00133b70(KwlnTask *task);
-void FUN_00133b80(KwlnTask *task, u32 personaId, u32 mode);
+void h_campPersonaDispCtlSetPersona(KwlnTask *task, u32 personaId, u32 tint);
 
 extern u32 gp0xffffaa08;
 
@@ -133,7 +133,7 @@ extern RtQuat DAT_006a4240;
 static const RwV3d sFclMiscAssistAxis = { 0.0f, 1.0f, 0.0f }; // 006a4250
 static const RwV3d sFclMiscUnitScale = { 1.0f, 1.0f, 1.0f }; // 006a4260
 /* Two assist handles of the facility menu (the second is the one func_003c9790 drives). */
-extern KwlnTask* h_campPersonaCreateDispCtlDrawTask(KwlnTask* parent, u32 priority, f32 alpha, u32 personaId, u32 mode);
+extern KwlnTask* h_campPersonaCreateDispCtlDrawTask(KwlnTask* parent, u32 priority, f32 depth, u32 personaId, u32 tint);
 
 extern FclAssistManager* iGpffffb98c;
 
@@ -1096,13 +1096,13 @@ u32 psStatusUpdateTask(KwlnTask *task)
         work->update(work);
         if ((work->flags & 1) != 0) {
             if ((work->flags & 4) != 0) {
-                FUN_00133b80(work->drawTask, 0, (work->personaTint & ~0xff) | (u8)FUN_00133b70(work->drawTask));
+                h_campPersonaDispCtlSetPersona(work->drawTask, 0, (work->personaTint & ~0xff) | (u8)FUN_00133b70(work->drawTask));
                 work->flags &= ~4;
             }
-            FUN_00133b80(work->drawTask, work->preview.persona.id, (work->personaTint & ~0xff) | (u8)FUN_00133b70(work->drawTask));
+            h_campPersonaDispCtlSetPersona(work->drawTask, work->preview.persona.id, (work->personaTint & ~0xff) | (u8)FUN_00133b70(work->drawTask));
             FUN_00133b40(work->drawTask, (u8)work->drawColor);
         } else {
-            FUN_00133b80(work->drawTask, 0, (work->personaTint & ~0xff) | (u8)FUN_00133b70(work->drawTask));
+            h_campPersonaDispCtlSetPersona(work->drawTask, 0, (work->personaTint & ~0xff) | (u8)FUN_00133b70(work->drawTask));
         }
         break;
     }
@@ -1229,9 +1229,9 @@ void FUN_003ca960(FclMiscScreenWork *work)
             }
             fade = (s32)((f32)work->drawColor * (1.0f - weight));
             if ((work->flags & 2) != 0) {
-                FUN_001332f0(position, 0.0f, preview, &preview->persona, fade);
+                h_campStatusDrawPersonaCardNoValues(position, 0.0f, preview, &preview->persona, fade);
             } else {
-                FUN_00133180(position, 0.0f, preview, &preview->persona, fade);
+                h_campStatusDrawPersonaCard(position, 0.0f, preview, &preview->persona, fade);
             }
         }
         preview = work->index == 0 ? &work->preview : &work->alternatePreview;
@@ -1246,20 +1246,20 @@ void FUN_003ca960(FclMiscScreenWork *work)
             }
             fade = (s32)((f32)work->drawColor * weight);
             if ((work->flags & 2) != 0) {
-                FUN_001332f0(position, 0.0f, preview, &preview->persona, fade);
+                h_campStatusDrawPersonaCardNoValues(position, 0.0f, preview, &preview->persona, fade);
             } else {
-                FUN_00133180(position, 0.0f, preview, &preview->persona, fade);
+                h_campStatusDrawPersonaCard(position, 0.0f, preview, &preview->persona, fade);
             }
         }
     } else {
         if ((flags & 2) != 0) {
             f32 depth = 0.0f;
             s16 fade = work->drawColor;
-            FUN_001332f0(position, depth, selected, &selected->persona, fade);
+            h_campStatusDrawPersonaCardNoValues(position, depth, selected, &selected->persona, fade);
         } else {
             f32 depth = 0.0f;
             s16 fade = work->drawColor;
-            FUN_00133180(position, depth, selected, &selected->persona, fade);
+            h_campStatusDrawPersonaCard(position, depth, selected, &selected->persona, fade);
         }
     }
 }
@@ -1356,7 +1356,7 @@ static inline void fclMiscDrawStatusBackdrop(FclMiscScreenWork *work)
     psStatusDrawSprite(0x16b, 0x25, 0.0f, work->drawColor | -0x100, 6, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
     psStatusDrawSprite(0, 0x62, 0.0f, work->drawColor | -0x100, 4, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
     psStatusDrawSprite(0, 0, 0.0f, work->drawColor | -0x100, 3, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
-    FUN_00133a80(work->drawTask);
+    h_campPersonaDispCtlDraw(work->drawTask);
 }
 
 #define FCL_MISC_DRAW_STATUS_PREVIEW(work, draw, position) \
@@ -1365,7 +1365,7 @@ static inline void fclMiscDrawStatusBackdrop(FclMiscScreenWork *work)
         if ((work->flags & 2) != 0) { \
             f32 depth = 0.0f; \
             s16 fade = work->drawColor; \
-            FUN_001332f0(position, depth, &work->preview, &work->preview.persona, fade); \
+            h_campStatusDrawPersonaCardNoValues(position, depth, &work->preview, &work->preview.persona, fade); \
         } else { \
             f32 depth = 0.0f; \
             s16 fade = work->drawColor; \
@@ -1406,7 +1406,7 @@ static inline void fclMiscDrawSocialLinkBonus(FclMiscScreenWork *work)
 // FUN_003CB1F0
 void psStatusDrawHighCombine(FclMiscScreenWork *work)
 {
-    fclMiscDrawStatusBody(work, FUN_00133180);
+    fclMiscDrawStatusBody(work, h_campStatusDrawPersonaCard);
     switch (work->labelMode) {
     case 0:
         psStatusDrawSprite(0xc1, 8, 0.0f, work->drawColor | -0x100, 0x14, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
@@ -1478,7 +1478,7 @@ void psStatusDrawHighBook(FclMiscScreenWork *work)
     case 3:
         if (work->index == 1) {
             fclMiscDrawStatusBackdrop(work);
-            FCL_MISC_DRAW_STATUS_PREVIEW(work, FUN_00133180, position);
+            FCL_MISC_DRAW_STATUS_PREVIEW(work, h_campStatusDrawPersonaCard, position);
             fclMiscDrawStatusKindLabels(work);
             FCL_DRAW_STATUS_TABS(sFclStatusPreviewTabX, 0x33, 0x35, 0x37,
                                  0x32, 0x34, 0x36);
@@ -1542,7 +1542,7 @@ void psStatusDrawLowBattle(void)
 void psStatusDrawHighBattle(FclMiscScreenWork *work)
 {
     fclMiscDrawScreenFrame(work);
-    fclMiscDrawStatusBody(work, FUN_00133180);
+    fclMiscDrawStatusBody(work, h_campStatusDrawPersonaCard);
     fclMiscDrawStatusDecorations(work);
     if (work->labelMode == 1) {
         fclMiscDrawStatusKindLabels(work);
@@ -1561,7 +1561,7 @@ void psStatusDrawLowShuffle(void)
 void psStatusDrawHighShuffle(FclMiscScreenWork *work)
 {
     fclMiscDrawScreenFrame(work);
-    fclMiscDrawStatusBody(work, FUN_00133180);
+    fclMiscDrawStatusBody(work, h_campStatusDrawPersonaCard);
     fclMiscDrawStatusDecorations(work);
     if (work->labelMode == 1) {
         fclMiscDrawStatusKindLabels(work);

@@ -12,11 +12,11 @@ typedef struct CampPersonaDispCtlWork
     u32 state;
     u32 personaId;
     u32 reserved08;
-    u32 mode;
-    f32 alpha;
+    u32 tint;
+    f32 depth;
     f32 slideStep;
     f32 slidePosition;
-    f32 depth;
+    f32 y;
     void* parseRequest;
     HCdvd* cdvd;
     void* resource;
@@ -38,7 +38,7 @@ void* h_campPersonaUpdateDispCtlDrawTask(KwlnTask* task)
             work->cdvd = cdvd;
             work->state = 1;
             work->slidePosition = 700.0f;
-            work->depth = -117.0f;
+            work->y = -117.0f;
             work->slideStep = 10.0f;
         } else {
             work->state = 3;
@@ -95,7 +95,7 @@ typedef struct CampCommuRootWork
     u8 unk_160[4];
     struct HSfdAsyncEntry* streamRequests[2]; // 0x164
     void* cardTextures[2];               // 0x16c
-    KwlnTask* portraitTask;              // 0x174: the portrait loader child (FUN_00134a10 / FUN_00134d80)
+    KwlnTask* portraitTask;              // 0x174: the portrait loader child (h_campComuUpdateFileSetupTask / h_campComuDestroyFileSetupTask)
     u8 unk_178[0x28];
 } CampCommuRootWork;
 typedef char CampCommuRootWorkSize[(sizeof(CampCommuRootWork) == 0x1a0) ? 1 : -1];
@@ -134,14 +134,14 @@ void h_campPersonaDestroyDispCtlDrawTask(KwlnTask* task)
 #pragma push
 #pragma auto_inline on
 // FUN_001339a0
-KwlnTask* h_campPersonaCreateDispCtlDrawTask(KwlnTask* parent, u32 priority, f32 alpha,
-                       u32 personaId, u32 mode)
+KwlnTask* h_campPersonaCreateDispCtlDrawTask(KwlnTask* parent, u32 priority, f32 depth,
+                       u32 personaId, u32 tint)
 {
-    f32 savedAlpha;
+    f32 savedDepth;
     CampPersonaDispCtlWork* work;
     KwlnTask* task;
 
-    savedAlpha = alpha;
+    savedDepth = depth;
     work = (CampPersonaDispCtlWork*)RwCalloc(1, 0x12c, 0x40000);
     if (work == NULL) {
         return NULL;
@@ -152,14 +152,15 @@ KwlnTask* h_campPersonaCreateDispCtlDrawTask(KwlnTask* parent, u32 priority, f32
         return NULL;
     }
     work->personaId = personaId;
-    work->mode = mode;
-    work->alpha = savedAlpha;
+    work->tint = tint;
+    work->depth = savedDepth;
     return task;
 }
 
 
+/* Per-frame draw of the persona portrait of a "CampPersonaDispCtlDraw" task (slides in, then stays). */
 // FUN_00133a80
-void FUN_00133a80(KwlnTask* task)
+void h_campPersonaDispCtlDraw(KwlnTask* task)
 {
     CampPersonaDispCtlWork* work;
 
@@ -172,8 +173,8 @@ void FUN_00133a80(KwlnTask* task)
                 work->slidePosition = 60.0f;
             }
         }
-        func_00114450(work->alpha, work->mode, 0x4FA4FF19,
-                     work->slidePosition, work->depth, 0x280, 0x280,
+        func_00114450(work->depth, work->tint, 0x4FA4FF19,
+                     work->slidePosition, work->y, 0x280, 0x280,
                      work->resource);
     }
 }
@@ -185,7 +186,7 @@ void FUN_00133b40(KwlnTask* task, u32 mode)
     CampPersonaDispCtlWork* work;
 
     work = (CampPersonaDispCtlWork*)task->workData;
-    work->mode = (work->mode & 0xffffff00) | (mode & 0xff);
+    work->tint = (work->tint & 0xffffff00) | (mode & 0xff);
 }
 
 // FUN_00133B70
@@ -194,16 +195,17 @@ u32 FUN_00133b70(KwlnTask* task)
     CampPersonaDispCtlWork* work;
 
     work = (CampPersonaDispCtlWork*)task->workData;
-    return work->mode;
+    return work->tint;
 }
 
+/* Switch a persona display control task to another persona / tint, releasing the old portrait texture. */
 // FUN_00133B80
-void FUN_00133b80(KwlnTask* task, u32 personaId, u32 mode)
+void h_campPersonaDispCtlSetPersona(KwlnTask* task, u32 personaId, u32 tint)
 {
     CampPersonaDispCtlWork* work;
 
     work = (CampPersonaDispCtlWork*)task->workData;
-    if (work->personaId != personaId || work->mode != mode) {
+    if (work->personaId != personaId || work->tint != tint) {
         if (work->parseRequest != NULL) {
             h_campPersonaCreateDispCtlFreeTask(work->parseRequest, work->cdvd);
             work->parseRequest = NULL;
@@ -219,14 +221,15 @@ void FUN_00133b80(KwlnTask* task, u32 personaId, u32 mode)
                 work->resource = NULL;
             }
         }
-        work->mode = mode;
+        work->tint = tint;
         work->personaId = personaId;
         work->state = 0;
     }
 }
 
+/* Update callback of the "CampPersonaDispCtlFree" task: finishes the pending texture parse and releases the texture. */
 // FUN_00133C40
-void* FUN_00133c40(KwlnTask* task)
+void* h_campPersonaUpdateDispCtlFreeTask(KwlnTask* task)
 {
     CampTextureParserWork* work;
     u32 wasReady;
@@ -252,7 +255,7 @@ void* FUN_00133c40(KwlnTask* task)
 }
 
 // FUN_00133D00
-void FUN_00133d00(KwlnTask* task)
+void h_campPersonaDestroyDispCtlFreeTask(KwlnTask* task)
 {
     RwFree(task->workData);
 }
@@ -267,8 +270,8 @@ KwlnTask* h_campPersonaCreateDispCtlFreeTask(void* stream, HCdvd* cdvd)
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreate(NULL, "CampPersonaDispCtlFree", 0x18bf, FUN_00133c40,
-                          FUN_00133d00, work);
+    task = kwlnTaskCreate(NULL, "CampPersonaDispCtlFree", 0x18bf, h_campPersonaUpdateDispCtlFreeTask,
+                          h_campPersonaDestroyDispCtlFreeTask, work);
     if (task == NULL) {
         return NULL;
     }
@@ -312,10 +315,10 @@ typedef struct CampMainListEntry
     s32 cursor;
 } CampMainListEntry;
 
-void func_00133e10(CampMainDrawItem* item, MaestroBlobNode* const* atlas,
-                    s32 mode, const s16* personaIds, s16 selected);
+void h_campStatusDrawPersonaListRecord(CampMainDrawItem* item, MaestroBlobNode* const* atlas,
+                    s32 recordIndex, const s16* personaIds, s16 selected);
 // FUN_00133E10
-void func_00133e10(CampMainDrawItem* item, MaestroBlobNode* const* atlas, s32 mode,
+void h_campStatusDrawPersonaListRecord(CampMainDrawItem* item, MaestroBlobNode* const* atlas, s32 recordIndex,
                     const s16* personaIds, s16 selected)
 {
     MaestroRenderNode* sprite;
@@ -323,7 +326,7 @@ void func_00133e10(CampMainDrawItem* item, MaestroBlobNode* const* atlas, s32 mo
     MaestroRenderNode* parent;
     char text[256];
 
-    switch (mode) {
+    switch (recordIndex) {
     case 0:
         sprite = campD8MakeSprite(NULL, atlas[0], 0);
         sprite->depth = item->spriteScale;
@@ -357,9 +360,9 @@ void func_00133e10(CampMainDrawItem* item, MaestroBlobNode* const* atlas, s32 mo
     case 29:
         break;
     default:
-        if (mode < 14) {
+        if (recordIndex < 14) {
             DatPersonaWork* persona;
-            s32 row = mode - 1;
+            s32 row = recordIndex - 1;
             u32 color;
             const s16* heroIndex = &personaIds[row];
             persona = datPersonaGetHeroPersona(*heroIndex);
@@ -368,7 +371,7 @@ void func_00133e10(CampMainDrawItem* item, MaestroBlobNode* const* atlas, s32 mo
             color |= 0xffffff00u;
             FUN_003b2cb0((s32)item->position.x, (s32)item->position.y, 100.0f, color, 10, 1, text, 0x10, 0);
         } else {
-            s32 row = mode - 14;
+            s32 row = recordIndex - 14;
             DatPersonaWork* persona = datPersonaGetHeroPersona(personaIds[row]);
             if (row == selected) {
                 func_001159f0(parent, atlas[1], 8, 60.0f + item->position.x, 3.0f + item->position.y, item->alpha, item->spriteScale);
@@ -399,7 +402,7 @@ void func_00133e10(CampMainDrawItem* item, MaestroBlobNode* const* atlas, s32 mo
 
 
 // FUN_001344b0
-u32 FUN_001344b0(CampMainDrawItem* items, MaestroBlobNode* const* resources,
+u32 h_campStatusUpdatePersonaListRecords(CampMainDrawItem* items, MaestroBlobNode* const* resources,
                  const s16* personaIds, s16 selected)
 {
     s32 i;
@@ -411,7 +414,7 @@ u32 FUN_001344b0(CampMainDrawItem* items, MaestroBlobNode* const* resources,
         item = campMainDrawItemAt(items, i);
         if (item->active != 0) {
             if (func_0018b700(item) != 0) {
-                func_00133e10(item, resources, i, personaIds, selected);
+                h_campStatusDrawPersonaListRecord(item, resources, i, personaIds, selected);
             }
             if (campMainDrawItemAt(items, i)->progress != campMainDrawItemAt(items, i)->endFrame) {
                 complete = 0;
@@ -421,21 +424,21 @@ u32 FUN_001344b0(CampMainDrawItem* items, MaestroBlobNode* const* resources,
     return complete;
 }
 
-/* A persona card: the stat panel (FUN_0012b860) and the level row 96 lines below it, faded by FADE (0 is opaque). */
+/* A persona card: the stat panel (h_campStatusDrawPersonaStatPanel) and the level row 96 lines below it, faded by FADE (0 is opaque). */
 static inline void campDrawPersonaCard(CampVec2 position, f32 scale, DatPersonaWork* persona, s32 fade)
 {
     s32 drawAlpha;
 
     drawAlpha = 0xff - fade;
-    FUN_0012b860(position, scale, NULL, persona, drawAlpha);
+    h_campStatusDrawPersonaStatPanel(position, scale, NULL, persona, drawAlpha);
     position.x += 12.0f;
     position.y += 96.0f;
-    FUN_00125b40(position, position, scale, persona, drawAlpha);
+    h_campStatusDrawPersonaSteady(position, position, scale, persona, drawAlpha);
 }
 
 /* Persona list page draw callback: the selected and the compared persona cards, the list frames and the footer. */
 // FUN_001345b0
-void FUN_001345b0(CampMainDrawItem* item, MaestroBlobNode* const* resources, s32 mode, const s16* personaIds, s16 selected,
+void h_campStatusDrawPersonaDetailRecord(CampMainDrawItem* item, MaestroBlobNode* const* resources, s32 recordIndex, const s16* personaIds, s16 selected,
                   s16 personaIndex)
 {
     /* Retail passes the unset s0 as the sprite parent, which the draw API ignores. */
@@ -443,7 +446,7 @@ void FUN_001345b0(CampMainDrawItem* item, MaestroBlobNode* const* resources, s32
     DatPersonaWork* persona;
     s32 fade;
 
-    switch (mode) {
+    switch (recordIndex) {
     case 0:
         persona = datPersonaGetHeroPersona(personaIds[selected]);
         fade = 0xff - item->alpha;
@@ -475,8 +478,9 @@ void FUN_001345b0(CampMainDrawItem* item, MaestroBlobNode* const* resources, s32
     }
 }
 
+/* Draw the Persona page detail records and report whether all have settled. */
 // FUN_00134900
-u32 FUN_00134900(CampMainDrawItem* items, MaestroBlobNode* const* resources,
+u32 h_campStatusUpdatePersonaDetailRecords(CampMainDrawItem* items, MaestroBlobNode* const* resources,
                  const s16* personaIds, s16 selected, s16 personaIndex)
 {
     s32 i;
@@ -488,7 +492,7 @@ u32 FUN_00134900(CampMainDrawItem* items, MaestroBlobNode* const* resources,
         item = campMainDrawItemAt(items, i);
         if (item->active != 0) {
             if (func_0018b700(item) != 0) {
-                FUN_001345b0(item, resources, i, personaIds,
+                h_campStatusDrawPersonaDetailRecord(item, resources, i, personaIds,
                                  selected, personaIndex);
             }
             if (campMainDrawItemAt(items, i)->progress != campMainDrawItemAt(items, i)->endFrame) {

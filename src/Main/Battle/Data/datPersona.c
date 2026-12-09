@@ -2289,9 +2289,9 @@ u8 func_00177a40(u32 pcId, s32 slot)
 /* Work area allocated by h_campFrStatusCreateFrStatusFlashDrawTask (0x1c bytes). */
 
 
-/* Work area used by FUN_00168810/FUN_00169040. */
+/* Work area used by h_campTradeUpdateEquipmentSwapDrawTask/h_campTradeDestroyEquipmentSwapDrawTask. */
 
-/* Work area used by FUN_00169470/FUN_00169AE0. */
+/* Work area used by h_campTradeUpdateItemDiscardDrawTask/h_campTradeDestroyItemDiscardDrawTask. */
 
 
 

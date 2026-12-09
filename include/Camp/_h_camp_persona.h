@@ -17,13 +17,13 @@ typedef struct CampPersonaDrawParams
     s32 fade;
 } CampPersonaDrawParams;
 
-void FUN_00124e00(CampVec2 position, CampVec2 otherPosition, f32 alpha,
+void h_campStatusDrawPersona(CampVec2 position, CampVec2 otherPosition, f32 depth,
                   void* persona, s32 mode, s32 frame, s32 fade);
-void FUN_00124e60(CampVec2 position, f32 alpha, void* persona, s32 fade);
-void FUN_00124fd0(CampVec2 position, f32 alpha, void* persona, s32 fade);
-void FUN_00125740(CampVec2 position, f32 alpha, DatPersonaWork* persona,
-                  s32 frame);
-void* FUN_00125d70(KwlnTask* task);
+void h_campStatusDrawPersonaLevel(CampVec2 position, f32 depth, void* persona, s32 fade);
+void h_campStatusDrawPersonaNameAndRing(CampVec2 position, f32 depth, void* persona, s32 fade);
+void h_campStatusDrawPersonaTransition(CampVec2 position, f32 depth, DatPersonaWork* persona,
+                  s32 animationFrame);
+void* h_campStatusUpdatePcStatusPartsTask(KwlnTask* task);
 KwlnTask* h_campPersonaCreateDispCtlFreeTask(void* stream, HCdvd* cdvd);
 
 #endif

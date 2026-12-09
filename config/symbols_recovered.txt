@@ -1934,7 +1934,9 @@ gCampCardTextures = 0x00833a80; // type:data
 gCampComuSprites = 0x00833b40; // type:data
 gCampSmallCardPaths = 0x005db940; // type:data
 gCampBigCardPaths = 0x005db998; // type:data
-gCampLinkLevelNames = 0x005d80e4; // type:data
+gCampLinkTitles = 0x005d80e4; // type:data
+gCampComuRankMessageIds = 0x005d6ff0; // type:data
+gCampItemBannerScrollX = 0x007cdf90; // type:data size:0x4
 gCampBackdropScrollY = 0x007cdf9c; // type:data size:0x4
 
 gEvtMajorNo = 0x007cca68; // type:data size:0x2

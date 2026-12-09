@@ -24,13 +24,13 @@ struct MaestroBlobNode;
 
 // Persona display-control screen (camp main menu / status persona selector).
 void* h_campPersonaUpdateDispCtlDrawTask(KwlnTask* task);
-KwlnTask* h_campPersonaCreateDispCtlDrawTask(KwlnTask* parent, u32 priority, f32 alpha, u32 personaId, u32 mode);
-void FUN_00133a80(KwlnTask* task);
-u32 FUN_001344b0(CampMainDrawItem* items, struct MaestroBlobNode* const* resources,
+KwlnTask* h_campPersonaCreateDispCtlDrawTask(KwlnTask* parent, u32 priority, f32 depth, u32 personaId, u32 tint);
+void h_campPersonaDispCtlDraw(KwlnTask* task);
+u32 h_campStatusUpdatePersonaListRecords(CampMainDrawItem* items, struct MaestroBlobNode* const* resources,
                  const s16* personaIds, s16 selected);
-void FUN_001345b0(CampMainDrawItem* item, struct MaestroBlobNode* const* resources, s32 mode,
+void h_campStatusDrawPersonaDetailRecord(CampMainDrawItem* item, struct MaestroBlobNode* const* resources, s32 recordIndex,
                   const s16* personaIds, s16 selected, s16 personaIndex);
-u32 FUN_00134900(CampMainDrawItem* items, struct MaestroBlobNode* const* resources,
+u32 h_campStatusUpdatePersonaDetailRecords(CampMainDrawItem* items, struct MaestroBlobNode* const* resources,
                  const s16* personaIds, s16 selected, s16 personaIndex);
 
 // Draws a number or string field at a fixed width (same declaration as Event/Fcl/fclShopDraw.h).

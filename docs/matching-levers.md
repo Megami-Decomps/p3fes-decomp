@@ -467,7 +467,7 @@ For a typed array or record element address (`p->arr[i]`, `p->rows[i].f`) read E
    the helper already exists with real uses; CONDITIONAL for a new helper (must be reusable and defined once, with a `measured` note; a helper
    created for one site is a one-off wrapper).
 2. Raw byte-offset form `*(T*)((int)base + i*4 + off)` gives `base + index`. **[in matching.md]**
-3. Name the scaled offset: `s32 off = index * 12; p = (u8 *)(off + (s32)base);` gives `index + base` (`func_001344b0`,
+3. Name the scaled offset: `s32 off = index * 12; p = (u8 *)(off + (s32)base);` gives `index + base` (`h_campStatusUpdatePersonaListRecords`,
    `mdlSetAttachedSlotValue` `func_0047adf0`, both 1 -> 0). **[new]**
 4. Hold the base as `u32`/integer so the offset is the first operand; spell `(u32)base + j * 12 + 0x290` (`func_0019c0d0`, `func_001265a0`).
    **[new]**
@@ -1491,7 +1491,7 @@ Run with `tools/fndiff.py` and `tools/verify.py` (file-level status counts befor
 | `FUN_00202A10` ... `FUN_00207010` (`bcm_main.c`, 16 functions), `FUN_0021F0C0`/`FUN_0021F150` (`bp_tex.c`), `FUN_003D4CD0` (`fclCombine.c`), `FUN_003F5AB0`/`FUN_003F5D10` (`fclShopMisc.c`), `scrComu0035fdb0`/`scrComu00360110` (`scrComuCommand.c`) | E.5 element pointer in a local | **MATCH** for all 23 (`probe_variants` nd 0, then `verify.py` on the whole file with no sibling changing status); `bcm_main.c` 70 -> 88 MATCH, `bp_tex.c` 48 -> 50, `fclCombine.c` 27 -> 28, `fclShopMisc.c` 180 -> 182, `scrComuCommand.c` +2 |
 | `FUN_002024B0`, `FUN_002025E0` (`bcm_main.c`) | E.5 accessor `bcmListRow` (address as a value inside an argument list / reloaded per use) | **MATCH**; element pointer at the loop head scored nd 151 (address materialised early) |
 | `FUN_00203630`, `FUN_002E3D50`, `FUN_003F5830`, `FUN_0040B3A0` | E.5 and the reverse direction | not closed; reverse-direction and argument-order residuals are listed in E.5 (`FUN_00203630` later closed by E.8) |
-| `FUN_00154F70`, `FUN_00155710`, `FUN_00156140`, `FUN_00156E80`, `FUN_00159900` (`h_camp.c`) | E.5 accessor `campMenuItemAt(items, i)` (one helper, five functions; the settle check re-forms the address after the draw callback) | **MATCH**; a second element pointer at the check scored nd 70 (CSE with the loop's pointer) |
+| `h_campSystemUpdateMenuRecords`, `h_campSystemUpdateOldDocumentRecords`, `h_campSystemUpdateConfigRecords`, `h_campSystemUpdateFusionSpellRecords`, `h_campSystemUpdateQuestRecords` (`h_camp.c`) | E.5 accessor `campMenuItemAt(items, i)` (one helper, five functions; the settle check re-forms the address after the draw callback) | **MATCH**; a second element pointer at the check scored nd 70 (CSE with the loop's pointer) |
 | mdlEffect geometry-block constructors | allocation result in `$v0` for the header stores, copy in `$s` | Flat aliases give nd 2-3 (M.1). The real enclosing allocation type closes the rotating and radial flash trio without a chained assignment. The remaining variants need their own measured layouts. |
 | `func_001ce880` (`k_unit.c`) | E.7 first-access pointer | the `addu` closes, but retail's `sltu $v1,$zero,$a1; beqz` needs the boolean re-normalised (`active = active != 0` or `if (active ? 1 : 0)`, both banned); an inline `IsLoaded` helper and the value form `active = a && b` score nd 130. Kept NONMATCHING |
 | `func_002D8680` (`btlTarget.c`), `btlVoiceSelectPersonaChange` (`btlSound.c`), `func_0018f190` (`h_memcard.c`) | shared exit blocks read as switch layout (D.4/D.5): `case 0` written before `case 1` (retail tests 1 first); a switch arm that only `return`s plus a fall-out `return -1`; the main work inside `case 1:` of the status switch with `return status` after it | **MATCH**; the demoted nested-`if` forms scored nd 1-12 |
@@ -1560,7 +1560,7 @@ object's disassembly, which is the fastest loop for a reduced test.
 
 - **Pointer advance from a loaded base.** `record = source->records + i;` and `&source->records[i]` scale the index first and load `source->records`
   second; `record = source->records; record += i;` loads first (retail `lw base; sll/subu/sll; addu`). Closed `evtLoadUnitChildren` (nd 15 -> 0). It did not help the
-  element address re-formed after a call (`h_camp` `FUN_001344b0`, `FUN_0015B330`: retail adds the base first, the typed form index-first, nd 2).
+  element address re-formed after a call (`h_camp` `h_campStatusUpdatePersonaListRecords`, `h_campSystemUpdateCalendarRecords`: retail adds the base first, the typed form index-first, nd 2).
 - **A local array with a constant initializer is the `lw/lw/sw/sw` x 63 copy loop** (`lui/addiu @N; li 63; ...`): that is how `fclShopMisc`
   `FUN_00404750` and `FUN_004072d0` build their 18 and 28 entry key tables. A struct assignment from an `extern` struct uses `lq/sq` instead, and
   `memcpy` of the table is a call. The initializer then makes the unit own the data (`D_006AF3E0`, `D_006AF620` are the compiler's merged image).
@@ -1667,7 +1667,7 @@ object's disassembly, which is the fastest loop for a reduced test.
   `addu` operand order different (`addu $v0,$s0,$v0` wanted), an element pointer written `slot = workData + 22 + i;` (not `&workData[22 + i]`, 13 edits, and not a hoisted `workData + 22`, 160) is exact
   (`h_campStatusDestroyPersonaDrawTask`, `h_campItemDestroyNewItemTask`). `h_campSkillDestroySkillDrawTask` stays 1 instruction off with every spelling (nd 2) and is demoted. A `void*`
   persona read as `*((u8*)p + 4)` is `((DatPersonaWork*)p)->level`.
-- **Cleared from the `h_camp.c` grandfathered list (6):** `FUN_00133780`, `FUN_00133a80`, `FUN_00141590`, `FUN_00141660`, `FUN_00145350`, `FUN_001548a0`
+- **Cleared from the `h_camp.c` grandfathered list (6):** `FUN_00133780`, `h_campPersonaDispCtlDraw`, `FUN_00141590`, `h_campItemOpenItemsTab`, `FUN_00145350`, `FUN_001548a0`
   were cleaned without splitting the unit: one full-shape `FUN_00114450` declaration for the 7-argument callers, one `func_0018bc10` prototype for about 440
   call sites, and the per-unit `#define`/`_buffirst_subb` scaffolding removed. The record is in the
   [census appendix](tu_census.md#appendix-a-h_campc-unit-shape-and-per-callee-prototypes).
@@ -1764,10 +1764,10 @@ reads the register — that is a real bug in the game's code, so reproduce it ra
 - **A second prototype that only reorders the arguments is a statement about evaluation order, so the real prototype's order is the order retail evaluates in.** `h_camp.c` carried a
   dozen names for `FUN_001159f0` (`campStatusDrawSpriteCall`, `...CallXY`, `...PackedCall`, `campPersonaDrawSprite`, `campDrawSprite_subb`, `campDrawSpriteX/XY`). In this ABI floats take `$f12..`
   and integers `$a0..` independently, so every variant fills the same registers; they differ only in where an argument's load/`andi` is scheduled. The prototype that all of them
-  agree with is `(u32 parent, void *resource, s32 frame, f32 x, f32 y, u8 alpha, f32 scale)`: with `(…, alpha, x, y, …)` the persona functions (`FUN_00124e60`) lose their late `andi $a3,..,0xff`,
+  agree with is `(u32 parent, void *resource, s32 frame, f32 x, f32 y, u8 alpha, f32 scale)`: with `(…, alpha, x, y, …)` the persona functions (`h_campStatusDrawPersonaLevel`) lose their late `andi $a3,..,0xff`,
   with `(x, y, alpha)` the status functions (whose alpha is a constant or a cheap cast) keep their bytes. Same story for `FUN_00115bc0` = `(parent, res, frame, x, y, u8 alpha, r, g, b, scale)` and
   `FUN_003c7e20` = `(s32 x, s32 y, f32 scale, color, font, alignment, style, value)`. Re-spelling about 230 call sites by a mechanical argument permutation kept all 152 MATCH functions of `h_camp.c`;
-  the `u8 alpha` parameter supplies the `andi` that the call sites had spelled `(u8)`. A NONMATCHING near-miss that was written in the odd order on purpose (`h_campDrawListEntry`, nd 18) went to nd 87 with the
+  the `u8 alpha` parameter supplies the `andi` that the call sites had spelled `(u8)`. A NONMATCHING near-miss that was written in the odd order on purpose (`h_campItemDrawEquipmentRecord`, nd 18) went to nd 87 with the
   real order, so it keeps its alias; aliases used only by NONMATCHING bodies do not reach the gate.
 - **`parent` first parameter.** The status unit passes `(u32)task`, the equipment units pass a `void *parent` local; the prototype takes `u32` and the 8 equipment macros cast `(u32)parent`.
 - **Pointer handles read through a `u8 X_abs[]` byte array become `extern void *X[];` and `X[0]`** when every scalar use of the address is in a NONMATCHING function (retail loads them with `lui/lw`;
@@ -1779,8 +1779,8 @@ reads the register — that is a real bug in the game's code, so reproduce it ra
 - **A 48-byte lookup table copied to the stack is a local array with a constant initializer.** `s16 table[24] = {0x13, 0x14, ...}` gives the `lh/sh` x12 copy loop; an `extern struct { s16 id[24]; }` gives `lq/sq`.
   The same table appears in the `static inline` search helper and in `FUN_00401800`, which is now `return fclShopFindSkillFlag((u16)id);`.
 - **Pad state is `gPads`.** `DAT_007e094e/0952/0958/095a` in `fclShopMisc.c` are `gPads[HPAD_PORT_1].btn[0].justPressed`, `.btn[0].justReleased`, `.btn[1].released`, `.btn[1].justReleased`.
-- **Struct-by-value helpers.** The `CampStatusPackedPosition` union (a `u64` and two floats) existed to call `FUN_0012b860/bce0/bfb0` and `FUN_00124e60/fd0` under second prototypes; the three status task
-  functions take `CampVec2 position` and call the real functions. The header prototypes say `u8 alpha` but the definitions pass `s32`; making the header `s32` moved `FUN_0012b860/bfb0` from 57 to 49 edits.
+- **Struct-by-value helpers.** The `CampStatusPackedPosition` union (a `u64` and two floats) existed to call `h_campStatusDrawPersonaStatPanel`, `h_campStatusDrawPersonaStatPanelNoValues` and `FUN_0012bfb0`, and `h_campStatusDrawPersonaLevel` and `h_campStatusDrawPersonaNameAndRing` under second prototypes; the three status task
+  functions take `CampVec2 position` and call the real functions. The header prototypes say `u8 alpha` but the definitions pass `s32`; making the header `s32` moved `h_campStatusDrawPersonaStatPanel` and `FUN_0012bfb0` from 57 to 49 edits.
 - **`alias_prune2.py`-style pruning.** After every rewrite, drop any `#pragma alias A B` whose name `A` has no remaining use outside its own pragma/extern lines (40 in `h_camp.c`, 92 in `btlSound.c`).
   Do it with an index of identifiers per line; a per-pragma rescan of a 29k-line file takes minutes.
 - **Typed table pointers fix `addu` operand order.** `iGpffffb730` (skill rows), `DAT_007ce420` (skill rows) and `DAT_007ce4e4` (17-byte names) were `u8 *`/`u32` with `(T *)` casts at each use; declared as
@@ -1799,7 +1799,7 @@ reads the register — that is a real bug in the game's code, so reproduce it ra
 
 - `FUN_00114450` takes eight parameters `(f32 depth, u32 mode, u32 color, f32 x, f32 y, u32 width, u32 height, void *resource)`. `u32 mode` matters: `s32` schedules `lw $a0` ahead of the first
   `lwc1`. The seven-argument callers leave `$t0` untouched in retail, which no single C prototype can say, so those NONMATCHING bodies keep their own names.
-- `func_0018bc10 (void *transition, f32 depth, ...)` is the order `FUN_00141660` and `FUN_00145350` need; another unit's order (`datCalendar.c` defines it depth-first) is not evidence for this one.
+- `func_0018bc10 (void *transition, f32 depth, ...)` is the order `h_campItemOpenItemsTab` and `FUN_00145350` need; another unit's order (`datCalendar.c` defines it depth-first) is not evidence for this one.
 - mwcc passes floats of a K&R call as doubles (`fptodp`) and floats of a variadic call as doubles in integer registers, so neither shape can stand in for a typed prototype.
 - A mid-file `#include` of a header that declares a callee in another shape is a redeclaration error; drop the include and declare what the unit uses.
 
@@ -2000,7 +2000,7 @@ committed. Stages 2-4 were attempted and reverted; the blocker is no longer the 
 Two traps worth recording:
 
 - A blanket `sed`-style strip of every `*(u64*)&` in the unit is wrong: the same cast idiom is
-  used to pass a packed pair to *other* callees (`FUN_001368a0(local, 0, alpha)`), and stripping
+  used to pass a packed pair to *other* callees (`h_campComuDrawScrollingBackdrop(local, 0, alpha)`), and stripping
   there produces 600+ type errors that look like a structural problem but are just collateral.
   Strip only inside the argument lists of the draw calls.
 - When converting literals to floats, emit a value with a decimal point: `f'{v:.6g}' + 'f'`
@@ -2034,7 +2034,7 @@ Census of the packed-pair call arguments in the camp unit (76 calls):
 Two practical notes from this attempt: a regex that inserts the declaration at "the start of
 the call's first line" is wrong for multi-line calls (it lands inside the argument list), and a
 blanket strip of `*(u64*)&` in the unit is wrong because the same idiom feeds other callees
-(`FUN_001368a0(local, 0, alpha)`).
+(`h_campComuDrawScrollingBackdrop(local, 0, alpha)`).
 
 ### VI.3 Third pass: what the migration still needs, measured
 

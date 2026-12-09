@@ -152,7 +152,7 @@
 #define FLG_COMU_INVITED_BASE                   2400 // idx 75 (1 << 0). link 0..29: FLG_COMU_INVITED_BASE + link. The link already made its invitation at its current rank: comuEventExecStep sets it at the end of an invitation record and clears it when the link ranks up, comuSasoiCanInvite requires it clear (a bank of 30 flags)
 #define FLG_SICK_RECOVERY_30_BASE               2606 // idx 81 (1 << 14). pc 2..10: FLG_SICK_RECOVERY_30_BASE - pcId, a sick member recovers 30 faster tonight (the hero uses FLG_HERO_SICK_RECOVERY_30)
 #define FLG_SICK_RECOVERY_60_BASE               2624 // idx 82 (1 << 0). pc 2..10: FLG_SICK_RECOVERY_60_BASE - pcId, 60 faster (the hero uses FLG_HERO_SICK_RECOVERY_60)
-#define FLG_FUSION_SPELL_FIRST                  5072 // idx 158 (1 << 16). Fusion spell n's unlock flag is FLG_FUSION_SPELL_FIRST + n: the camp's fusion spell list (FUN_00156240) shows row n only when it is set
+#define FLG_FUSION_SPELL_FIRST                  5072 // idx 158 (1 << 16). Fusion spell n's unlock flag is FLG_FUSION_SPELL_FIRST + n: the camp's fusion spell list (h_campSystemDrawFusionSpellRecord) shows row n only when it is set
 
 #define FLG_MAX 5632
 

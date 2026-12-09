@@ -111,7 +111,7 @@ typedef struct CampMenuWork
 {
     u32 state;                 // 0x00: menu dispatcher state
     u32 animationState;        // 0x04: animation callback substate
-    u32 command;               // 0x08
+    u32 page;                  // 0x08: the current menu page (0 closed, 1 root, 2-16 the pages and sub-pages h_campRequestRootMenuTransition switches on)
     u32 timer;                 // 0x0c
     u32 transitionComplete;    // 0x10
     KwlnTask* childTasks[10];  // 0x14
@@ -171,7 +171,7 @@ u32 h_campRequestRootMenuTransition(KwlnTask* task, u32 command);
 
 struct CampMenuDrawItem;
 struct MaestroBlobNode;
-u32 FUN_0015B330(struct CampMenuDrawItem* entries, struct MaestroBlobNode** resources,
+u32 h_campSystemUpdateCalendarRecords(struct CampMenuDrawItem* entries, struct MaestroBlobNode** resources,
                  s32 month, s32 day);
 KwlnTask* h_campSystemCreateConfigMenuDrawTask(KwlnTask* parent);
 void* h_campUpdateMenuTask(KwlnTask* task);
@@ -186,12 +186,12 @@ void h_campUpdateStatusFadeTransition(KwlnTask* task);
 void h_campUpdateItemMainAnimation(KwlnTask* task);
 void h_campUpdateItemDetailAnimation(KwlnTask* task);
 void h_campUpdateItemAnimationBlend(KwlnTask* task);
-void h_campUpdateItemThirdAnimation(KwlnTask* task);
-void h_campUpdateItemEighthAnimation(KwlnTask* task);
-void h_campUpdateItemSixthAnimation(KwlnTask* task);
-void h_campUpdateItemFifthAnimation(KwlnTask* task);
-void h_campUpdateItemFourthAnimation(KwlnTask* task);
-void h_campUpdateItemSeventhAnimation(KwlnTask* task);
+void h_campUpdateItemsToEquipmentAnimation(KwlnTask* task);
+void h_campUpdateEquipmentToItemsAnimation(KwlnTask* task);
+void h_campUpdateItemsToKeyItemsAnimation(KwlnTask* task);
+void h_campUpdateKeyItemsToItemsAnimation(KwlnTask* task);
+void h_campUpdateEquipmentToKeyItemsAnimation(KwlnTask* task);
+void h_campUpdateKeyItemsToEquipmentAnimation(KwlnTask* task);
 void h_campUpdateSocialMainAnimation(KwlnTask* task);
 void h_campUpdateSocialDetailAnimation(KwlnTask* task);
 void h_campUpdateSocialTransition(KwlnTask* task);

@@ -277,8 +277,8 @@ typedef struct EeThreadStatus
  *       in h_permixefcUpdatePerEfcMixraidDrawTask.
  *   src/h_fade.c: func_001140d0 extern plus the H_Fade_Day call.
  *   src/Camp/h_camp.c: hCampMainDrawQuad7/6 alias declarations, one
- *       hCampMainDrawQuad7 call in FUN_00137300, and four hCampMainDrawQuad6
- *       calls in FUN_00139FC0.
+ *       hCampMainDrawQuad7 call in h_campComuDrawLinkRowPortrait, and four hCampMainDrawQuad6
+ *       calls in h_campComuDrawDetailEntrance.
  *   src/Main/Game/game_support_late.c: func_00114af0 extern (no call site).
  */
 
@@ -297,8 +297,8 @@ typedef struct EeThreadStatus
  *       in h_permixefcUpdatePerEfcMixraidDrawTask.
  *   src/h_fade.c: func_001140d0 extern plus the H_Fade_Day call.
  *   src/Camp/h_camp.c: hCampMainDrawQuad7/6 alias declarations, one
- *       hCampMainDrawQuad7 call in FUN_00137300, and four hCampMainDrawQuad6
- *       calls in FUN_00139FC0.
+ *       hCampMainDrawQuad7 call in h_campComuDrawLinkRowPortrait, and four hCampMainDrawQuad6
+ *       calls in h_campComuDrawDetailEntrance.
  *   src/Main/Game/game_support_late.c: func_00114af0 extern (no call site).
  */
 /* W414: interleaving the integer color parameter between the float parameters, plus i = 0 before the absolute z load, reproduces the retail prologue and loop; nd22 -> 0 (obj 884/896). */

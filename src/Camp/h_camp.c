@@ -33,13 +33,13 @@
  *     with a scoped push / reset / pop so each function keeps its own state;
  *   - RpSkyRenderStateSet macro collisions after the moved persona band;
  *   - an `opt_common_subs off` sitting before the persona aliases, which broke
- *     FUN_00124E00 and FUN_00124E60 until moved before FUN_001230C0;
- *   - a global FUN_0012E170 prototype that would have leaked into and altered
- *     FUN_00163330, avoided with an equipment-local alias;
+ *     h_campStatusDrawPersona and h_campStatusDrawPersonaLevel until moved before FUN_001230C0;
+ *   - a global h_campDrawSpriteNumber prototype that would have leaked into and altered
+ *     h_campDrawFrStatusChangeListRecord, avoided with an equipment-local alias;
  *   - the mid-file Camp/_h_camp_persona.h include, which contributes guarded
  *     Utils/status includes, a KwlnTask forward declaration, CampPersonaDrawParams
  *     and six typed prototypes. Hoisting it naively clashes on the
- *     FUN_00125B40 versus raw equipment FUN_00125B40 signatures; a narrow
+ *     h_campStatusDrawPersonaSteady versus raw equipment h_campStatusDrawPersonaSteady signatures; a narrow
  *     macro fence around the hoisted include is what makes it zero-loss.
  *
  * Metric note for anyone re-checking: m_tu_order's `inversions` counts only
@@ -70,9 +70,9 @@ extern int sprintf(char* buffer, const char* format, ...);
 #include "Main/g_data.h"
 #include "Main/datSkill.h"
 /* Skill functions of g_data_2.c (Main/datSkill.h has the definitions' forms, which this unit does not include: a skill id is a u16 parameter).
- * datApplyPcSkill / datCanPcSkillTakeEffect take the u16 id of their definitions. _h_camp_comu.c's FUN_0013BE50 passes `card->skillId`, a u32 word of the skill card
+ * datApplyPcSkill / datCanPcSkillTakeEffect take the u16 id of their definitions. _h_camp_comu.c's h_campItemUseSelectedOnTarget passes `card->skillId`, a u32 word of the skill card
  * (DatCalcSkillCard, 0x08): the narrowing to the u16 parameter is a conversion node, so retail loads it ahead of the constant arguments
- * (`lhu $a2, 8($s0)` at 0x13bec0), and FUN_0015C520 narrows its u32 id at every call (`andi $a2, $s0, 0xFFFF`). With a u16 card field neither gets
+ * (`lhu $a2, 8($s0)` at 0x13bec0), and h_campSkillUseSelectedOnTarget narrows its u32 id at every call (`andi $a2, $s0, 0xFFFF`). With a u16 card field neither gets
  * a conversion and the first needed the wide parameter instead (F.30). */
 s16 FUN_0017b480(u16 skillId);
 s32 datIsSkillUsableInCamp(u16 skillId);
@@ -90,7 +90,7 @@ s32 datCanPcSkillTakeEffect(s16 player, s16 sourcePlayer, u16 skillId, u32 extra
 #include "Camp/_h_camp_persona.h"
 #include "h_snd.h"
 typedef int bool;
-extern void FUN_0012e170(void* atlas, s32 baseTile, CampVec2 position, s32 scale, u8 red, u8 green, u8 blue, s32 alpha, s32 value, s32 digits);
+extern void h_campDrawSpriteNumber(void* atlas, s32 baseTile, CampVec2 position, s32 depth, u8 red, u8 green, u8 blue, s32 alpha, s32 value, s32 digits);
 extern void* datGetSkillCardRecord(s16 itemId);
 extern u8 datPersonaSetEquippedHeroPersona(s16 heroPersonaIdx);
 extern KwlnTask* h_campFrStatusCreateFrStatusFlashDrawTask(KwlnTask*, u32);
@@ -110,7 +110,7 @@ KwlnTask* h_campStatusCreatePcStatusRootTask(KwlnTask* parent, u32 priority, s16
 KwlnTask* h_campStatusCreatePersonaDrawTask(KwlnTask* parent, u32 priority, CampVec2 position, u16 mode);
 KwlnTask* h_campSystemCreateMenuDrawTask(KwlnTask* parent, u32 priority);
 KwlnTask* h_campCreateNewItemTask(KwlnTask* parent, u32 priority);
-KwlnTask* h_campSystemCreateNewCampSkillDrawTask(KwlnTask* parent, u32 priority);
+KwlnTask* h_campSkillCreateSkillDrawTask(KwlnTask* parent, u32 priority);
 
 /* The root dispatcher passes the origin aggregate in a2 at 0011a55c. */
 extern KwlnTask* h_campComuCreateDrawTask(KwlnTask* parent, u32 priority, CampVec2 unusedOrigin);
@@ -137,11 +137,11 @@ static KwlnTask* sCampKaniControlTask;
 static s32 sCampSelectedEntry;
 static KwlnTask* sCampSpriteSetupTask;
 static void* sCampSpriteSetupOwner;
-static KwlnTask* sCampItemDiscardTask; // 007cdf7c. The item discard task of a script command (FUN_0016A030 starts it, FUN_0016A6A0 polls it)
-static KwlnTask* sCampTargetLoadTask; // 007cdf80. The target load task of a script command (FUN_00169330 starts it, FUN_00169420 polls it)
-static KwlnTask* sCampScriptTask; // 007cdf84. The CampScriptTaskWork task FUN_00168040 / FUN_00168100 start, FUN_001681d0 polls
+static KwlnTask* sCampItemDiscardTask; // 007cdf7c. The item discard task of a script command (h_campScrCmd_TRANSFER_MEMBER_COLLECTED_ITEMS starts it, h_campScrCmd_WAIT_ITEM_TRANSFER polls it)
+static KwlnTask* sCampTargetLoadTask; // 007cdf80. The target load task of a script command (h_campTradeScrCmd_START_EQUIPMENT_SWAP starts it, h_campTradeScrCmd_WAIT_EQUIPMENT_SWAP polls it)
+static KwlnTask* sCampScriptTask; // 007cdf84. The CampScriptTaskWork task h_campFrStatusScrCmd_OPEN_MEMBER_STATUS / h_campFrStatusScrCmd_OPEN_PARTY_STATUS start, h_campFrStatusScrCmd_WAIT_STATUS_CLOSED polls
 static KwlnTask* sCampFrStatusFlashTask; // 007cdf88. The Fr status flash draw task
-static s32 sCampSystemScroll; // 007cdf8c. Horizontal scroll of the system screen's banner sprite (FUN_0015D8E0 decrements it each frame and wraps it at -640)
+static s32 sCampSystemScroll; // 007cdf8c. Horizontal scroll of the system screen's banner sprite (h_campSkillDrawBanner decrements it each frame and wraps it at -640)
 static void* sCampSpriteResources[14];
 
 typedef struct CampDrawWork
@@ -401,7 +401,7 @@ void* h_campUpdateTask(KwlnTask* task)
         }
         break;
     case 19:
-        work->activeScreenTask = h_campSystemCreateNewCampSkillDrawTask(task, 0x18be);
+        work->activeScreenTask = h_campSkillCreateSkillDrawTask(task, 0x18be);
         work->state = 20;
         break;
     case 20:
@@ -469,6 +469,9 @@ const char* h_camp_getCourageLevelString(s16 idx)
 /* Removing this loop-invariant pragma leaves h_campUpdateSpriteSetupTask at normalized_diff 16; measured with it, normalized_diff is 0. */
 #pragma opt_loop_invariants on
 
+/* Update of the camp sprite setup file task: once camp_all.pak has loaded, builds the maestro sprite sets from its
+ * entries (0 -> slot 0, 1 -> slot 1, 2 -> slot 6, 3 -> 8, 4 -> 9, 5 -> 10, 6 -> 11, 7 -> 12), waits for all and
+ * publishes them in gCampResources. */
 // FUN_0011a8a0
 void* h_campUpdateSpriteSetupTask(KwlnTask* task)
 {
@@ -559,6 +562,9 @@ void h_campDestroySpriteSetupTask(KwlnTask* task)
 }
 #pragma pop
 
+/* Cursor and scroll update of a paged list: reads Up / Down (with repeat) and moves the selected row, scrolls
+ * firstEntry when the cursor reaches the page edge, wraps at both ends, plays the cursor sound and returns whether
+ * the selection changed. */
 // FUN_0011abd0
 u32 h_campUpdatePagedCursor(u32 entryCount, u32 pageSize, s32* firstEntry, s32* selectedEntry)
 {
@@ -692,6 +698,8 @@ u32 h_campUpdatePagedCursor(u32 entryCount, u32 pageSize, s32* firstEntry, s32* 
     return changed;
 }
 
+/* Update of the "CampPersonaTexControl" task: requests camp/persona/pst_XXX.tmx for resourceId, waits for the file,
+ * parses it as a texture and keeps it in work->archive (state 3). */
 // FUN_0011b0b0
 void* h_campUpdatePersonaTextureControlTask(KwlnTask* task)
 {
@@ -731,6 +739,8 @@ void* h_campUpdatePersonaTextureControlTask(KwlnTask* task)
     return KWLNTASK_CONTINUE;
 }
 
+/* Destroy callback of "CampPersonaTexControl": hands a pending parse to the "CampPersonaDispCtlFree" task or destroys
+ * the cdvd request and the texture, then frees the work. */
 // FUN_0011b210
 void h_campDestroyPersonaTextureControlTask(KwlnTask* task)
 {
@@ -756,6 +766,7 @@ void h_campDestroyPersonaTextureControlTask(KwlnTask* task)
     sCampPersonaControlTask = NULL;
 }
 
+/* Creates the "CampPersonaTexControl" task for persona texture id resourceId. */
 // FUN_0011b2b0
 KwlnTask* h_campCreatePersonaTextureControlTask(KwlnTask* parent, u32 resourceId)
 {
@@ -777,6 +788,8 @@ KwlnTask* h_campCreatePersonaTextureControlTask(KwlnTask* parent, u32 resourceId
     return task;
 }
 
+/* Replaces the persona texture of the "CampPersonaTexControl" task: releases the old texture (through the free task
+ * when a parse is pending) and restarts the load for the new resource id. */
 // FUN_0011b370
 void h_campReplacePersonaTextureControlResource(u32 resourceId)
 {
@@ -1010,6 +1023,8 @@ void h_campDestroyRootDrawTask(KwlnTask* task)
     sCampRootDrawTask = NULL;
 }
 
+/* Creates the "H_CampRootDraw" task (the root menu draw) bound to the menu task and menu mode, with no command
+ * selected (-1). */
 // FUN_0011bad0
 KwlnTask* h_campCreateRootDrawTask(KwlnTask* parent, KwlnTask* menuTask, u32 menuMode)
 {
@@ -1512,6 +1527,8 @@ void h_campUpdateRootMenuEntryTransition(CampRootDrawWork* work, f32 depth)
     h_campDrawRootUi(work, depth);
 }
 
+/* Starts the fade-out (func_0018bc10 alpha mode 2) of the seven root menu entry records and the cursor / selected /
+ * calendar / hint / money records; called when a page opens over the root menu. */
 // FUN_0011d3a0
 void h_campDrawRootMenuEntriesClosing(CampRootDrawWork* work, f32 depth)
 {
@@ -1627,6 +1644,8 @@ void h_campUpdateRootMenuEntryFadeOut(CampRootDrawWork* work, f32 depth)
     h_campDrawRootUi(work, depth);
 }
 
+/* Byte-identical twin of h_campDrawRootMenuEntriesClosing (two copies exist in retail); called by the Item and Skill
+ * page tasks. */
 // FUN_0011da80
 void h_campDrawRootMenuEntriesFadeOut(CampRootDrawWork* work, f32 depth)
 {
@@ -1770,6 +1789,10 @@ u32 h_campGetRootMenuTransitionComplete(KwlnTask* task)
     return work->transitionComplete;
 }
 
+/* Page transition request of the camp menu task: command is the target menu page (0 close, 1 root, 2-3 Status, 4-5
+ * Persona, 6 System, 7-8 S.Link, 9-12 Item tabs / targets, 13-14 Skill, 15-16 Equip); with the current page in
+ * work->page it picks the transition animation state (1..58) for h_campUpdateMenuTask, or 0 when one is already
+ * running; returns 0 if busy. */
 // FUN_0011e380
 u32 h_campRequestRootMenuTransition(KwlnTask* task, u32 command)
 {
@@ -1785,7 +1808,7 @@ u32 h_campRequestRootMenuTransition(KwlnTask* task, u32 command)
         break;
     case 1:
     {
-        u32 secondary = work->command;
+        u32 secondary = work->page;
         switch (secondary) {
         case 0:
             work->state = 1;
@@ -1822,7 +1845,7 @@ u32 h_campRequestRootMenuTransition(KwlnTask* task, u32 command)
     }
     case 2:
     {
-        u32 secondary = work->command;
+        u32 secondary = work->page;
         switch (secondary) {
         case 0:
             work->state = 3;
@@ -1847,7 +1870,7 @@ u32 h_campRequestRootMenuTransition(KwlnTask* task, u32 command)
     }
     case 3:
     {
-        u32 secondary = work->command;
+        u32 secondary = work->page;
         switch (secondary) {
         case 0:
             work->state = 7;
@@ -1872,7 +1895,7 @@ u32 h_campRequestRootMenuTransition(KwlnTask* task, u32 command)
     }
     case 9:
     {
-        u32 secondary = work->command;
+        u32 secondary = work->page;
         switch (secondary) {
         case 0:
             work->transitionComplete = 1;
@@ -1915,7 +1938,7 @@ u32 h_campRequestRootMenuTransition(KwlnTask* task, u32 command)
     }
     case 10:
     {
-        u32 secondary = work->command;
+        u32 secondary = work->page;
         switch (secondary) {
         case 9:
             work->state = 17;
@@ -1928,7 +1951,7 @@ u32 h_campRequestRootMenuTransition(KwlnTask* task, u32 command)
     }
     case 11:
     {
-        u32 secondary = work->command;
+        u32 secondary = work->page;
         switch (secondary) {
         case 1:
             work->state = 15;
@@ -1944,7 +1967,7 @@ u32 h_campRequestRootMenuTransition(KwlnTask* task, u32 command)
     }
     case 12:
     {
-        u32 secondary = work->command;
+        u32 secondary = work->page;
         switch (secondary) {
         case 1:
             work->state = 15;
@@ -1960,7 +1983,7 @@ u32 h_campRequestRootMenuTransition(KwlnTask* task, u32 command)
     }
     case 13:
     {
-        u32 secondary = work->command;
+        u32 secondary = work->page;
         switch (secondary) {
         case 0:
             work->transitionComplete = 1;
@@ -1991,7 +2014,7 @@ u32 h_campRequestRootMenuTransition(KwlnTask* task, u32 command)
     }
     case 14:
     {
-        u32 secondary = work->command;
+        u32 secondary = work->page;
         switch (secondary) {
         case 13:
             work->state = 41;
@@ -2001,7 +2024,7 @@ u32 h_campRequestRootMenuTransition(KwlnTask* task, u32 command)
     }
     case 7:
     {
-        u32 secondary = work->command;
+        u32 secondary = work->page;
         switch (secondary) {
         case 1:
             work->state = 33;
@@ -2016,7 +2039,7 @@ u32 h_campRequestRootMenuTransition(KwlnTask* task, u32 command)
     }
     case 8:
     {
-        u32 secondary = work->command;
+        u32 secondary = work->page;
         switch (secondary) {
         case 7:
             work->state = 35;
@@ -2028,7 +2051,7 @@ u32 h_campRequestRootMenuTransition(KwlnTask* task, u32 command)
     }
     case 15:
     {
-        u32 secondary = work->command;
+        u32 secondary = work->page;
         switch (secondary) {
         case 1:
             work->state = 45;
@@ -2041,7 +2064,7 @@ u32 h_campRequestRootMenuTransition(KwlnTask* task, u32 command)
     }
     case 16:
     {
-        u32 secondary = work->command;
+        u32 secondary = work->page;
         switch (secondary) {
         case 15:
             work->state = 47;
@@ -2051,7 +2074,7 @@ u32 h_campRequestRootMenuTransition(KwlnTask* task, u32 command)
     }
     case 4:
     {
-        u32 secondary = work->command;
+        u32 secondary = work->page;
         switch (secondary) {
         case 1:
             work->state = 45;
@@ -2064,7 +2087,7 @@ u32 h_campRequestRootMenuTransition(KwlnTask* task, u32 command)
     }
     case 5:
     {
-        u32 secondary = work->command;
+        u32 secondary = work->page;
         switch (secondary) {
         case 4:
             work->state = 53;
@@ -2074,7 +2097,7 @@ u32 h_campRequestRootMenuTransition(KwlnTask* task, u32 command)
     }
     case 6:
     {
-        u32 secondary = work->command;
+        u32 secondary = work->page;
         switch (secondary) {
         case 1:
             work->state = 57;
@@ -2083,10 +2106,13 @@ u32 h_campRequestRootMenuTransition(KwlnTask* task, u32 command)
         break;
     }
     }
-    work->command = command;
+    work->page = command;
     return 1;
 }
 
+/* Update of the camp menu task: a state machine whose odd states start and even states run the page transition
+ * animations (root, Status, Item tab switches, S.Link, Skill, Equip, Persona, System), each handled by its own
+ * h_campUpdate*Animation / *Blend / *Transition function; state 0 is idle. */
 // FUN_0011ea20
 void* h_campUpdateMenuTask(KwlnTask* task)
 {
@@ -2218,7 +2244,7 @@ void* h_campUpdateMenuTask(KwlnTask* task)
         work->animationState = 0;
         break;
     case 22:
-        h_campUpdateItemThirdAnimation(task);
+        h_campUpdateItemsToEquipmentAnimation(task);
         if (work->animationState != 999) {
             break;
         }
@@ -2230,7 +2256,7 @@ void* h_campUpdateMenuTask(KwlnTask* task)
         work->animationState = 0;
         break;
     case 24:
-        h_campUpdateItemEighthAnimation(task);
+        h_campUpdateEquipmentToItemsAnimation(task);
         if (work->animationState != 999) {
             break;
         }
@@ -2242,7 +2268,7 @@ void* h_campUpdateMenuTask(KwlnTask* task)
         work->animationState = 0;
         break;
     case 26:
-        h_campUpdateItemSixthAnimation(task);
+        h_campUpdateItemsToKeyItemsAnimation(task);
         if (work->animationState != 999) {
             break;
         }
@@ -2254,7 +2280,7 @@ void* h_campUpdateMenuTask(KwlnTask* task)
         work->animationState = 0;
         break;
     case 30:
-        h_campUpdateItemFifthAnimation(task);
+        h_campUpdateKeyItemsToItemsAnimation(task);
         if (work->animationState != 999) {
             break;
         }
@@ -2266,7 +2292,7 @@ void* h_campUpdateMenuTask(KwlnTask* task)
         work->animationState = 0;
         break;
     case 28:
-        h_campUpdateItemFourthAnimation(task);
+        h_campUpdateEquipmentToKeyItemsAnimation(task);
         if (work->animationState != 999) {
             break;
         }
@@ -2278,7 +2304,7 @@ void* h_campUpdateMenuTask(KwlnTask* task)
         work->animationState = 0;
         break;
     case 32:
-        h_campUpdateItemSeventhAnimation(task);
+        h_campUpdateKeyItemsToEquipmentAnimation(task);
         if (work->animationState != 999) {
             break;
         }
@@ -2475,10 +2501,12 @@ KwlnTask* h_campCreateMenuTask(KwlnTask* parent)
     if (task == NULL) {
         return NULL;
     }
-    work->command = 0;
+    work->page = 0;
     return task;
 }
 
+/* Root menu animation: plays camp/main_all/if_c_mai01.anm (sound 3), flags transitionComplete when it started and
+ * after 24 frames destroys the older child animations and keeps this one as child 0. */
 // FUN_0011f260
 void h_campUpdateMainMenuAnimation(KwlnTask* task)
 {
@@ -2535,6 +2563,8 @@ void h_campUpdateMainMenuAnimation(KwlnTask* task)
 }
 
 
+/* Status page entry animation: plays camp/status/anm/if_c_sta01.anm (sound 3), flags transitionComplete, and after 24
+ * frames hides the root menu animation (child 0), destroys the other children and keeps this one as child 1. */
 // FUN_0011f400
 void h_campUpdateStatusMainAnimation(KwlnTask* task)
 {
@@ -2595,6 +2625,9 @@ void h_campUpdateStatusMainAnimation(KwlnTask* task)
 }
 
 
+/* Animation of the move to the Status page's persona panel (root command 3): plays camp/status/anm/if_c_sta07.anm
+ * (sound 5), flags transitionComplete, and after 24 frames hides child 0, destroys children 1-9 and keeps the new
+ * animation as child 1. */
 // FUN_0011f5c0
 void h_campUpdateStatusDetailAnimation(KwlnTask* task)
 {
@@ -2649,6 +2682,9 @@ void h_campUpdateStatusDetailAnimation(KwlnTask* task)
 }
 
 
+/* Animation of the switch from the Status page's persona panel (root command 2 from page 3): plays
+ * camp/status/anm/if_c_sta09.anm (sound 5) and, after 24 frames, hides child 0, destroys children 1-9 and keeps it as
+ * child 1. */
 // FUN_0011f760
 void h_campUpdateStatusPersonaAnimation(KwlnTask* task)
 {
@@ -2766,6 +2802,8 @@ void h_campUpdateStatusExitTransition(KwlnTask* task)
 }
 #pragma pop
 
+/* Fade transition of the camp menu (state 13 / 14, root command 0): flags transitionComplete, plays sound 4, then
+ * counts frames while the children are faded and released (child 0's alpha follows the progress). */
 // FUN_0011faf0
 void h_campUpdateStatusFadeTransition(KwlnTask* task)
 {
@@ -2822,6 +2860,8 @@ void h_campUpdateStatusFadeTransition(KwlnTask* task)
 }
 
 
+/* Item page entry animation: plays camp/item/anm/i_c_ite01.anm (sound 3) when the page opens from the root menu (root
+ * commands 9 / 11 / 12 from page 1); after 24 frames hides child 0 and keeps it as child 1. */
 // FUN_0011fca0
 void h_campUpdateItemMainAnimation(KwlnTask* task)
 {
@@ -2877,6 +2917,8 @@ void h_campUpdateItemMainAnimation(KwlnTask* task)
     }
 }
 
+/* Item page target list animation: plays camp/item/anm/i_c_ite02.anm (sound 5) when the target window opens (root
+ * command 10 from page 9 / 13), hides child 1, destroys the rest and keeps it as child 2. */
 // FUN_0011fe50
 void h_campUpdateItemDetailAnimation(KwlnTask* task)
 {
@@ -2925,6 +2967,9 @@ void h_campUpdateItemDetailAnimation(KwlnTask* task)
     }
 }
 
+/* Item page blend (state 19 / 20): used when the Items tab is re-entered from the Item target window (root command 9
+ * from page 10) or the Skill target window (from page 14); steps child animation 2 down to alpha 0.8 and 0.6 on the
+ * first two calls, then (case fall-through) 0.4, 0.2, 0.0 on the third, destroys it and flags transitionComplete. */
 // FUN_0011ffd0
 void h_campUpdateItemAnimationBlend(KwlnTask* task)
 {
@@ -2963,8 +3008,9 @@ void h_campUpdateItemAnimationBlend(KwlnTask* task)
     }
 }
 
+/* Root menu animation for the Item page tab switch Items -> Equipment. */
 // FUN_00120150
-void h_campUpdateItemThirdAnimation(KwlnTask* task)
+void h_campUpdateItemsToEquipmentAnimation(KwlnTask* task)
 {
     CampMenuWork* work;
     KwlnTask* child;
@@ -3008,8 +3054,9 @@ void h_campUpdateItemThirdAnimation(KwlnTask* task)
 }
 
 
+/* Root menu animation for the tab switch Equipment -> Items. */
 // FUN_001202b0
-void h_campUpdateItemEighthAnimation(KwlnTask* task)
+void h_campUpdateEquipmentToItemsAnimation(KwlnTask* task)
 {
     CampMenuWork* work;
     KwlnTask* child;
@@ -3052,8 +3099,9 @@ void h_campUpdateItemEighthAnimation(KwlnTask* task)
     }
 }
 
+/* Root menu animation for the tab switch Items -> Key Items. */
 // FUN_00120410
-void h_campUpdateItemSixthAnimation(KwlnTask* task)
+void h_campUpdateItemsToKeyItemsAnimation(KwlnTask* task)
 {
     CampMenuWork* work;
     KwlnTask* child;
@@ -3096,8 +3144,9 @@ void h_campUpdateItemSixthAnimation(KwlnTask* task)
     }
 }
 
+/* Root menu animation for the tab switch Key Items -> Items. */
 // FUN_00120570
-void h_campUpdateItemFifthAnimation(KwlnTask* task)
+void h_campUpdateKeyItemsToItemsAnimation(KwlnTask* task)
 {
     CampMenuWork* work;
     KwlnTask* child;
@@ -3140,8 +3189,9 @@ void h_campUpdateItemFifthAnimation(KwlnTask* task)
     }
 }
 
+/* Root menu animation for the tab switch Equipment -> Key Items. */
 // FUN_001206d0
-void h_campUpdateItemFourthAnimation(KwlnTask* task)
+void h_campUpdateEquipmentToKeyItemsAnimation(KwlnTask* task)
 {
     CampMenuWork* work;
     KwlnTask* child;
@@ -3184,8 +3234,9 @@ void h_campUpdateItemFourthAnimation(KwlnTask* task)
     }
 }
 
+/* Root menu animation for the tab switch Key Items -> Equipment. */
 // FUN_00120830
-void h_campUpdateItemSeventhAnimation(KwlnTask* task)
+void h_campUpdateKeyItemsToEquipmentAnimation(KwlnTask* task)
 {
     CampMenuWork* work;
     KwlnTask* child;
@@ -3228,6 +3279,8 @@ void h_campUpdateItemSeventhAnimation(KwlnTask* task)
     }
 }
 
+/* S.Link page entry animation: plays camp/commu/anm/i_c_com01.anm (sound 3) when the page opens from the root menu
+ * (root command 7 from page 1). */
 // FUN_00120990
 void h_campUpdateSocialMainAnimation(KwlnTask* task)
 {
@@ -3277,6 +3330,8 @@ void h_campUpdateSocialMainAnimation(KwlnTask* task)
 }
 
 
+/* S.Link detail animation: plays camp/commu/anm/i_c_com02.anm (sound 3) when the list moves to the detail card (root
+ * command 8 from page 7). */
 // FUN_00120b10
 void h_campUpdateSocialDetailAnimation(KwlnTask* task)
 {
@@ -3326,6 +3381,8 @@ void h_campUpdateSocialDetailAnimation(KwlnTask* task)
     }
 }
 
+/* S.Link list / detail transition (state 37 / 38, root command 7 from page 8): plays sound 4 and cross-fades child 1
+ * in over 5 frames (alpha = count / 5), then releases the other children and flags transitionComplete. */
 // FUN_00120ca0
 void h_campUpdateSocialTransition(KwlnTask* task)
 {
@@ -3369,6 +3426,8 @@ void h_campUpdateSocialTransition(KwlnTask* task)
     }
 }
 
+/* Skill page entry animation: plays camp/skill/anm/if_c_skl01.anm (sound 3) when the page opens from the root menu
+ * (root command 13 from page 1). */
 // FUN_00120e20
 void h_campUpdateSkillMainAnimation(KwlnTask* task)
 {
@@ -3425,6 +3484,8 @@ void h_campUpdateSkillMainAnimation(KwlnTask* task)
 }
 
 
+/* Equip page entry animation: plays camp/EQUIP/anm/if_c_equ01.anm (sound 3) for root command 15 from page 1; state 45
+ * / 46 is also taken by the Persona list (command 4 from page 1). */
 // FUN_00120fd0
 void h_campUpdateEquipMainAnimation(KwlnTask* task)
 {
@@ -3480,6 +3541,8 @@ void h_campUpdateEquipMainAnimation(KwlnTask* task)
     }
 }
 
+/* Skill page target list animation: plays camp/skill/anm/if_c_skl02.anm (sound 5) when the cast target window opens
+ * (root command 14 from page 13). */
 // FUN_00121180
 void h_campUpdateSkillDetailAnimation(KwlnTask* task)
 {
@@ -3528,6 +3591,8 @@ void h_campUpdateSkillDetailAnimation(KwlnTask* task)
     }
 }
 
+/* Equip page item list animation: plays camp/EQUIP/anm/if_c_equ02.anm (sound 5) when the item list opens (root
+ * command 16 from page 15). */
 // FUN_00121300
 void h_campUpdateEquipDetailAnimation(KwlnTask* task)
 {
@@ -3576,6 +3641,8 @@ void h_campUpdateEquipDetailAnimation(KwlnTask* task)
     }
 }
 
+/* Skill blend (state 43 / 44, root command 13 from page 14): fades child animation 2 out in steps while child 1 stays
+ * opaque and flags transitionComplete; used when the cast target window closes back to the skill list. */
 // FUN_00121480
 void h_campUpdateSkillEquipBlend(KwlnTask* task)
 {
@@ -3614,6 +3681,8 @@ void h_campUpdateSkillEquipBlend(KwlnTask* task)
     }
 }
 
+/* Equip exit blend (state 49 / 50, command 15 from page 16): the same stepwise blend when the Equip item list returns
+ * to the categories. */
 // FUN_00121600
 void h_campUpdateSkillEquipExitBlend(KwlnTask* task)
 {
@@ -3652,6 +3721,8 @@ void h_campUpdateSkillEquipExitBlend(KwlnTask* task)
     }
 }
 
+/* Persona page entry animation: plays camp/persona/anm/if_c_per01.anm (sound 3); no request path selects its state
+ * (51), it never ran. */
 // FUN_00121780
 void h_campUpdatePersonaMainAnimation(KwlnTask* task)
 {
@@ -3708,6 +3779,8 @@ void h_campUpdatePersonaMainAnimation(KwlnTask* task)
 }
 
 
+/* Persona page detail animation: plays camp/persona/anm/if_c_per02.anm (sound 5) when the list moves to the persona
+ * details (root command 5 from page 4). */
 // FUN_00121930
 void h_campUpdatePersonaDetailAnimation(KwlnTask* task)
 {
@@ -3756,6 +3829,8 @@ void h_campUpdatePersonaDetailAnimation(KwlnTask* task)
     }
 }
 
+/* Persona blend (state 55 / 56, command 4 from page 5): the stepwise blend when the detail view returns to the
+ * persona list. */
 // FUN_00121ab0
 void h_campUpdatePersonaBlend(KwlnTask* task)
 {
@@ -3794,6 +3869,8 @@ void h_campUpdatePersonaBlend(KwlnTask* task)
     }
 }
 
+/* System page entry animation: plays camp/system/anm/if_c_sys01.anm (sound 3) when the page opens from the root menu
+ * (root command 6 from page 1). */
 // FUN_00121c30
 void h_campUpdateSystemMainAnimation(KwlnTask* task)
 {
@@ -3849,6 +3926,9 @@ void h_campUpdateSystemMainAnimation(KwlnTask* task)
     }
 }
 
+/* Page transition request of the PC kani side panel control task: command is the target menu page; with the current
+ * page word (work + 0xc) it picks the panel state (1, 7, 9, 11 or 13) and then stores the command as the new current
+ * page. */
 // FUN_00121de0
 u32 h_campRequestMenuTransition(KwlnTask* task, u32 command)
 {
@@ -4168,14 +4248,14 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask*);
 extern void (*jtbl_007B5AF0[6])();
 /* Fade XY order: h_campStatusDrawSp nd637/1020B -> nd591/1024B. */
 
-extern void FUN_00133b80(KwlnTask* task, u32 personaId, u32 mode);
+extern void h_campPersonaDispCtlSetPersona(KwlnTask* task, u32 personaId, u32 tint);
 extern f32 sinf(f32 angle);
 extern f32 cosf(f32 angle);
-extern void FUN_00124e60(CampVec2 position, f32 alpha, void* persona,
+extern void h_campStatusDrawPersonaLevel(CampVec2 position, f32 depth, void* persona,
                          s32 fade);
-extern void FUN_00124fd0(CampVec2 position, f32 alpha, void* persona,
+extern void h_campStatusDrawPersonaNameAndRing(CampVec2 position, f32 depth, void* persona,
                          s32 fade);
-extern void* FUN_00125d70(KwlnTask* task);
+extern void* h_campStatusUpdatePcStatusPartsTask(KwlnTask* task);
 void h_campStatusDrawPanelFrame(s16 pcId, CampVec2 position, s32 alpha);
 extern u32 datPersonaRemoveHeroPersona(s16 heroPersonaIdx);
 
@@ -4394,8 +4474,8 @@ typedef KwlnTask* (*CampStatusPersonaChildCreateFn)(KwlnTask* parent,
 
 
 
-extern void FUN_00124e00(CampVec2 position, CampVec2 otherPosition,
-                         f32 alpha, void* persona,
+extern void h_campStatusDrawPersona(CampVec2 position, CampVec2 otherPosition,
+                         f32 depth, void* persona,
                          s32 mode, s32 frame, s32 fade);
 extern void* h_campUpdatePanelTransition(KwlnTask* task);
 
@@ -4436,6 +4516,7 @@ KwlnTask* h_campCreatePcKaniControlTask(KwlnTask* parent)
     work->drawId = 1;
     return task;
 }
+/* Request a page transition of the persona kani side panel control task (command = menu page id). */
 // FUN_00122710
 u32 FUN_00122710(KwlnTask* task, u32 command)
 {
@@ -4613,12 +4694,12 @@ void* h_campUpdatePersonaKaniControlTask(KwlnTask* task)
             case 0:
                 position.x = 30.0f;
                 position.y = 219.0f;
-                FUN_00124e00(position, position, 100.0f, work->persona, 1, 0, 0);
+                h_campStatusDrawPersona(position, position, 100.0f, work->persona, 1, 0, 0);
                 break;
             case 1:
                 position.x = 12.0f;
                 position.y = 96.0f;
-                FUN_00124e00(position, position, 100.0f, work->persona, 1, 0, 0);
+                h_campStatusDrawPersona(position, position, 100.0f, work->persona, 1, 0, 0);
                 break;
             }
         }
@@ -4634,7 +4715,7 @@ void* h_campUpdatePersonaKaniControlTask(KwlnTask* task)
         }
         position.x = 30.0f;
         position.y = 219.0f;
-        FUN_00124e00(position, position, 100.0f, work->persona, 0, work->timer, 0);
+        h_campStatusDrawPersona(position, position, 100.0f, work->persona, 0, work->timer, 0);
         work->visible = 1;
         break;
     case 3:
@@ -4650,7 +4731,7 @@ void* h_campUpdatePersonaKaniControlTask(KwlnTask* task)
         fade = 255 - work->timer * 255 / 20;
         position.x = 30.0f;
         position.y = 219.0f;
-        FUN_00124e00(position, position, 100.0f, work->persona, 1, 0, fade);
+        h_campStatusDrawPersona(position, position, 100.0f, work->persona, 1, 0, fade);
         break;
     case 5:
         if (work->visible == 0) {
@@ -4659,7 +4740,7 @@ void* h_campUpdatePersonaKaniControlTask(KwlnTask* task)
             position.x = 30.0f;
             position.y = 219.0f;
             work->timer = 0;
-            FUN_00124e00(position, position, 100.0f, work->persona, 1, 0, 0);
+            h_campStatusDrawPersona(position, position, 100.0f, work->persona, 1, 0, 0);
             work->state = 6;
         }
         break;
@@ -4671,7 +4752,7 @@ void* h_campUpdatePersonaKaniControlTask(KwlnTask* task)
         }
         position.x = 30.0f;
         position.y = 219.0f;
-        FUN_00124e00(position, position, 100.0f, work->persona, 1, 0, work->timer * 255 / 20);
+        h_campStatusDrawPersona(position, position, 100.0f, work->persona, 1, 0, work->timer * 255 / 20);
         break;
     case 7:
         if (work->visible == 0) {
@@ -4680,7 +4761,7 @@ void* h_campUpdatePersonaKaniControlTask(KwlnTask* task)
             position.x = 30.0f;
             position.y = 219.0f;
             work->timer = 0;
-            FUN_00124e00(position, position, 100.0f, work->persona, 1, 0, 0);
+            h_campStatusDrawPersona(position, position, 100.0f, work->persona, 1, 0, 0);
             work->state = 8;
         }
         break;
@@ -4702,7 +4783,7 @@ void* h_campUpdatePersonaKaniControlTask(KwlnTask* task)
             }
             basePosition.x = 30.0f;
             basePosition.y = 219.0f;
-            FUN_00124e00(position, basePosition, 100.0f, work->persona, 1, 0, fade);
+            h_campStatusDrawPersona(position, basePosition, 100.0f, work->persona, 1, 0, fade);
         }
         break;
     case 9:
@@ -4719,7 +4800,7 @@ void* h_campUpdatePersonaKaniControlTask(KwlnTask* task)
         fade = 255 - frame * 255 / 10;
         position.x = 12.0f + (f32)((10 - frame) * 800 / 20);
         position.y = 96.0f;
-        FUN_00124e00(position, position, 100.0f, work->persona, 1, 0, fade);
+        h_campStatusDrawPersona(position, position, 100.0f, work->persona, 1, 0, fade);
         break;
     case 11:
         work->state = 12;
@@ -4734,7 +4815,7 @@ void* h_campUpdatePersonaKaniControlTask(KwlnTask* task)
         frame = work->timer;
         position.x = 12.0f + (f32)(frame * 800 / 10);
         position.y = 96.0f;
-        FUN_00124e00(position, position, 100.0f, work->persona, 1, 0, frame * 255 / 10);
+        h_campStatusDrawPersona(position, position, 100.0f, work->persona, 1, 0, frame * 255 / 10);
         break;
     case 13:
         work->state = 14;
@@ -4749,11 +4830,11 @@ void* h_campUpdatePersonaKaniControlTask(KwlnTask* task)
         fade = work->timer * 255 / 20;
         position.x = 12.0f;
         position.y = 96.0f;
-        FUN_00124e00(position, position, 100.0f, work->persona, 1, 0, fade);
+        h_campStatusDrawPersona(position, position, 100.0f, work->persona, 1, 0, fade);
         fade = 255 - fade;
         position.x = 30.0f;
         position.y = 219.0f;
-        FUN_00124e00(position, position, 100.0f, work->persona, 1, 0, fade);
+        h_campStatusDrawPersona(position, position, 100.0f, work->persona, 1, 0, fade);
         break;
     }
     return NULL;
@@ -4764,6 +4845,8 @@ void h_campPersonaDestroyKaniControlTask(KwlnTask* task)
     RwFree(task->workData);
 }
 
+/* Creates the "h_camp_persona_kani_control" task (the persona side panel control) for a persona, starting with
+ * command 0 and pcId 1. */
 // FUN_00123000
 KwlnTask* h_campPersonaCreateKaniControlTask(KwlnTask* parent, DatPersonaWork* persona)
 {

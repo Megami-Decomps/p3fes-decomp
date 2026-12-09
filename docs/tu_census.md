@@ -1745,11 +1745,11 @@ How a merge was judged: the variants were collapsed into one declaration, the fi
 Why the remaining names cannot be merged:
 
 - **Float parameters.** A K&R declaration promotes `f32` to `double`, so a callee with `f32` parameters (`FUN_00113a30`, `FUN_00114450`, `FUN_001159f0`, `FUN_00115bc0`, `FUN_003b2cb0`) needs its typed prototype, while the other sections call it with integers or pointers where the typed prototype expects `f32` (`FUN_001159f0`: `illegal implicit conversion from 'void *' to 'float'`). The typed prototype fails to compile at those call sites and the K&R one changes the argument registers at the typed ones (`FUN_00114450`: `00133a80` goes `MATCH` -> `MISMATCH 186`).
-- **Struct versus packed integer.** `FUN_0012b860`, `FUN_0012bce0` and `FUN_00139fc0` take a two-float position that one unit passes as `CampVec2` and another as `u64`; both travel in one 64-bit register, but a single parameter type cannot accept both at the call sites without a cast that changes the generated code.
-- **Defined in this file.** A callee defined inside the file (`FUN_00125b40`, `FUN_0013c240`, `FUN_0013cc90`, `FUN_0013cf80`, `FUN_0013d1a0`, `FUN_00141590`, `FUN_001474f0`, `func_0018bc10`, ...) is declared by its own definition for everything after it, so earlier retail units that call it implicitly (`int @()`) see a different prototype from the later ones; the split falls on the unit boundary.
+- **Struct versus packed integer.** `h_campStatusDrawPersonaStatPanel`, `h_campStatusDrawPersonaStatPanelNoValues` and `h_campComuDrawDetailEntrance` take a two-float position that one unit passes as `CampVec2` and another as `u64`; both travel in one 64-bit register, but a single parameter type cannot accept both at the call sites without a cast that changes the generated code.
+- **Defined in this file.** A callee defined inside the file (`h_campStatusDrawPersonaSteady`, `FUN_0013c240`, `h_campBuildEquipmentList`, `FUN_0013cf80`, `FUN_0013d1a0`, `FUN_00141590`, `h_campItemSwitchEquipmentToItems`, `func_0018bc10`, ...) is declared by its own definition for everything after it, so earlier retail units that call it implicitly (`int @()`) see a different prototype from the later ones; the split falls on the unit boundary.
 - **Return type read both ways.** The typed callers assign the result to a pointer or struct, other callers keep it in `s32`/`u32`; one return type changes the extension instructions around the call in one of the groups (`FUN_00177790`: `001236a0` goes nd 792 -> 850).
 
-Merged this round (declaration kept, statuses unchanged): `FUN_001158b0`, `FUN_0010c1a0`, `FUN_0010c3a0`, `FUN_00112420`, `FUN_00102100`, `FUN_00173220`, `FUN_00174a90` (K&R), `FUN_0012e170` (typed; the skill unit's private `CampSkillVec2` was the same two-float struct as `CampVec2`).
+Merged this round (declaration kept, statuses unchanged): `FUN_001158b0`, `FUN_0010c1a0`, `FUN_0010c3a0`, `FUN_00112420`, `FUN_00102100`, `FUN_00173220`, `FUN_00174a90` (K&R), `h_campDrawSpriteNumber` (typed; the skill unit's private `CampSkillVec2` was the same two-float struct as `CampVec2`).
 
 ### FUN_00113a30
 - `void @(f32 depth, f32 x, f32 y, u32 color, s32 width, s32 height);` : 0014f7d0, 0015b430, 0015fa90
@@ -1780,18 +1780,18 @@ Merged this round (declaration kept, statuses unchanged): `FUN_001158b0`, `FUN_0
 - call without declaration (implicit `int @()`): 001616d0, 00161d90, 00163330, 00169b90
 - defined at: 00160800, 001616d0
 
-### FUN_00125b40
+### h_campStatusDrawPersonaSteady
 - `s32 @();` : 00124e00, 001344b0, 001345b0
 - defined at: 00125b40, 00133d30
 
-### FUN_0012b860
+### h_campStatusDrawPersonaStatPanel
 - call without declaration (implicit `int @()`): 001344b0, 001345b0
 - defined at: 00121ff0, 0012b860, 00133d30
 
-### FUN_0012bce0
+### h_campStatusDrawPersonaStatPanelNoValues
 - defined at: 00121ff0, 0012bce0
 
-### FUN_00139fc0
+### h_campComuDrawDetailEntrance
 - call without declaration (implicit `int @()`): 00138e80
 - defined at: 00139fc0
 
@@ -1804,7 +1804,7 @@ Merged this round (declaration kept, statuses unchanged): `FUN_001158b0`, `FUN_0
 - `u32 @();` : 00169470
 - defined at: 0013c780
 
-### FUN_0013cc90
+### h_campBuildEquipmentList
 - `u32 @();` : no body call (declaration only)
 - call without declaration (implicit `int @()`): 00141590, 0014c5c0
 - defined at: 0013cc90
@@ -1817,7 +1817,7 @@ Merged this round (declaration kept, statuses unchanged): `FUN_001158b0`, `FUN_0
 - `u32 @();` : no body call (declaration only)
 - defined at: 0013d1a0
 
-### FUN_0013e710
+### h_campItemDrawEquipmentList
 - `void @(CampPair position, f32 alpha, void* work, s32 fade);` : 00148880
 - defined at: 0013e710
 
@@ -1829,23 +1829,23 @@ Merged this round (declaration kept, statuses unchanged): `FUN_001158b0`, `FUN_0
 - `u32 @();` : 0014c5c0
 - defined at: 00141590
 
-### FUN_00141660
+### h_campItemOpenItemsTab
 - `u32 @();` : 0014c5c0
 - defined at: 00141660
 
-### FUN_00141fb0
+### h_campItemOpenTargetList
 - `u32 @();` : 0014c5c0
 - defined at: 00141fb0
 
-### FUN_00142930
+### h_campItemCloseTargetList
 - `u32 @();` : 0014c5c0
 - defined at: 00142930
 
-### FUN_001432f0
+### h_campItemCloseItemsTab
 - `u32 @();` : 0014c5c0
 - defined at: 001432f0
 
-### FUN_00143a00
+### h_campItemMoveTargetHighlight
 - `u32 @();` : 0014c5c0
 - defined at: 00143a00
 
@@ -1861,19 +1861,19 @@ Merged this round (declaration kept, statuses unchanged): `FUN_001158b0`, `FUN_0
 - `u32 @();` : 0014c5c0
 - defined at: 00145350
 
-### FUN_00145520
+### h_campItemDrawRecord
 - `u32 @();` : 0014c5c0
 - defined at: 00145520
 
-### FUN_00146710
+### h_campItemSwitchItemsToEquipment
 - `u32 @();` : 0014c5c0
 - defined at: 00146710
 
-### FUN_001474f0
+### h_campItemSwitchEquipmentToItems
 - `u32 @();` : 0014c5c0
 - defined at: 001474f0
 
-### FUN_00155830
+### h_campSystemDrawConfigRecord
 - `void @(void *record, void *blobPair, s32 index, u32 selectedPanel, const u32 *panelFlags);` : 00156140, 0015b430
 - defined at: 00155830
 

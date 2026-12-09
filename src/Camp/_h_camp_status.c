@@ -18,7 +18,7 @@
 
 
 
-void FUN_00125b40(CampVec2 position, CampVec2 unused, f32 alpha,
+void h_campStatusDrawPersonaSteady(CampVec2 position, CampVec2 unused, f32 depth,
                   DatPersonaWork* persona, s32 fade);
 
 
@@ -188,6 +188,8 @@ KwlnTask* h_campStatusCreatePcStatusRootTask(KwlnTask* parent, u32 priority, s16
     return task;
 }
 
+/* Mode switch of the party-member block of the kani side panel: mode 0 = entrance animation (by phase), mode 1 =
+ * settled block. */
 // FUN_00123640
 void h_campStatusDrawScreen(CampVec2 position, CampVec2 otherPosition,
                             f32 alpha, s16 pcId, s32 mode,
@@ -338,6 +340,8 @@ void h_campStatusDrawSp(CampVec2 position, f32 depth, s32 pcId, s32 barOffset, s
     }
 }
 
+/* Draws the physical condition icon of a member (datGetPhysicalCondition 0..5 select frames 0x0B, 0x0D, 0x0C, 0x10,
+ * 0x0E, 0x0F of gCampResources[8], anything else 0x2B) beside the HP / SP gauges. */
 // FUN_00123F80
 void h_campStatusDrawPhysicalCondition(CampVec2 position, f32 alpha,
                                         s16 pcId, s32 fade)
@@ -362,6 +366,8 @@ void h_campStatusDrawPhysicalCondition(CampVec2 position, f32 alpha,
                                (u8)bright, alpha);
 }
 
+/* When the member is poisoned (UNIT_BADSTATUS_POISON in datGetBadStatusNoDown) draws 12 poison particle sprites that
+ * fan out and fade on a 100-frame counter (sCampPoisonParticlePhase). */
 // FUN_00124090
 void h_campStatusDrawBadStatus(CampVec2 position, f32 depth, s16 pcId, s32 fade)
 {
@@ -601,20 +607,21 @@ void h_campStatusDrawStatus(CampVec2 position, CampVec2 unused,
 
 
 // FUN_00124E00
-void FUN_00124e00(CampVec2 position, CampVec2 otherPosition, f32 alpha,
+void h_campStatusDrawPersona(CampVec2 position, CampVec2 otherPosition, f32 depth,
                   void* persona, s32 mode, s32 frame, s32 fade)
 {
     switch (mode) {
     case 0:
-        FUN_00125740(position, alpha, persona, frame);
+        h_campStatusDrawPersonaTransition(position, depth, persona, frame);
         break;
     case 1:
-        FUN_00125b40(position, otherPosition, alpha, persona, fade);
+        h_campStatusDrawPersonaSteady(position, otherPosition, depth, persona, fade);
         break;
     }
 }
+/* Draw the Persona level digits of the status panel header. */
 // FUN_00124E60
-void FUN_00124e60(CampVec2 position, f32 alpha, void* personaData, s32 fade)
+void h_campStatusDrawPersonaLevel(CampVec2 position, f32 depth, void* personaData, s32 fade)
 {
     DatPersonaWork* persona = (DatPersonaWork*)personaData;
     u8 level;
@@ -625,23 +632,23 @@ void FUN_00124e60(CampVec2 position, f32 alpha, void* personaData, s32 fade)
         func_001159f0(parent, FUN_001120a0(2),
                                  level / 10 + 0xb,
                                  position.x + 67.0f,
-                                 position.y + 127.0f, fade, alpha);
+                                 position.y + 127.0f, fade, depth);
         func_001159f0(parent, FUN_001120a0(2),
                                  persona->level % 10 + 0xb,
                                  position.x + 82.0f,
-                                 position.y + 127.0f, fade, alpha);
+                                 position.y + 127.0f, fade, depth);
     } else {
         func_001159f0(parent, FUN_001120a0(2),
                                  level % 10 + 0xb,
                                  position.x + 75.0f,
-                                 position.y + 127.0f, fade, alpha);
+                                 position.y + 127.0f, fade, depth);
     }
 }
 /* The persona name line of the status page and, once the persona has the mark FUN_00176600 tests, its ring: a frame
  * sprite and, when fully faded in, the ring with its glow and two sparks. The sums 256.0f + x and 112.0f + y are
  * written at each use; retail keeps them in the registers of x and y. */
 // FUN_00124FD0
-void FUN_00124fd0(CampVec2 position, f32 alpha, void* persona, s32 fade)
+void h_campStatusDrawPersonaNameAndRing(CampVec2 position, f32 depth, void* persona, s32 fade)
 {
     char text[0x100];
     f32 x;
@@ -663,7 +670,7 @@ void FUN_00124fd0(CampVec2 position, f32 alpha, void* persona, s32 fade)
     opacity = 255 - fade;
     cutoff = 255 - opacity;
     sprintf(text, sCampHpNameFormat, func_00173220(((DatPersonaWork*)persona)->id));
-    frFontDrawTextEffect(111.0f + x, 122.0f + y, alpha, opacity | 0xffffff00U, 10, 1, text, 0x10, 0x74);
+    frFontDrawTextEffect(111.0f + x, 122.0f + y, depth, opacity | 0xffffff00U, 10, 1, text, 0x10, 0x74);
     if (FUN_00176600(persona) != 0) {
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
         RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEGOURAUD);
@@ -676,14 +683,14 @@ void FUN_00124fd0(CampVec2 position, f32 alpha, void* persona, s32 fade)
         RpSkyRenderStateSet((RpSkyRenderState)2, (void*)0x44);
         RpSkyRenderStateSet((RpSkyRenderState)3, (void*)0x717FB);
         x += 20.0f;
-        func_001159f0(sprite, gCampResources[8], 0x1a, 252.0f + x, 110.0f + y, (u8)cutoff, alpha);
+        func_001159f0(sprite, gCampResources[8], 0x1a, 252.0f + x, 110.0f + y, (u8)cutoff, depth);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
         if (cutoff == 0) {
             /* The ring, then the pulsing glow on a 20-frame counter, then two sparks that grow and fade in opposite
              * phase of its triangle wave. */
             sprite = campD8MakeSprite(NULL, gCampResources[8], 0x1b);
-            sprite->depth = alpha;
+            sprite->depth = depth;
             sprite->x = 256.0f + x;
             sprite->y = 112.0f + y;
             sprite->alphaCutoff = cutoff;
@@ -699,7 +706,7 @@ void FUN_00124fd0(CampVec2 position, f32 alpha, void* persona, s32 fade)
             RpSkyRenderStateSet((RpSkyRenderState)3, (void*)0x71801);
             glowAlpha = sCampStatusGlowFrame * 128 / 10;
             glow = campD8MakeSprite(NULL, gCampResources[8], 0x1c);
-            glow->depth = alpha;
+            glow->depth = depth;
             glow->x = 256.0f + x;
             glow->y = 112.0f + y;
             glow->alphaCutoff = 0;
@@ -718,7 +725,7 @@ void FUN_00124fd0(CampVec2 position, f32 alpha, void* persona, s32 fade)
             }
             sparkAlpha = frame * 102 / 10;
             spark = campD8MakeSprite(NULL, gCampResources[8], 0x1e);
-            spark->depth = alpha;
+            spark->depth = depth;
             spark->alphaCutoff = 0;
             spark->alphaLoss = sparkAlpha + 102;
             spark->xScale = scale;
@@ -735,7 +742,7 @@ void FUN_00124fd0(CampVec2 position, f32 alpha, void* persona, s32 fade)
             }
             sparkAlpha = (10 - frame) * 102 / 10;
             spark = campD8MakeSprite(NULL, gCampResources[8], 0x1d);
-            spark->depth = alpha;
+            spark->depth = depth;
             spark->alphaCutoff = 0;
             spark->alphaLoss = sparkAlpha + 102;
             spark->xScale = scale;
@@ -750,10 +757,10 @@ void FUN_00124fd0(CampVec2 position, f32 alpha, void* persona, s32 fade)
 /* nd 15 -> 0: retain the per-layer coordinate snapshot and branch-local fade. */
 #pragma push
 #pragma opt_propagation off
-/* Removing this loses FUN_00125740 (MATCH nd0 -> MISMATCH nd23) - measured. */
+/* Removing this loses h_campStatusDrawPersonaTransition (MATCH nd0 -> MISMATCH nd23) - measured. */
 #pragma opt_rebuildconditionals off
 // FUN_00125740
-void FUN_00125740(CampVec2 position, f32 alpha, DatPersonaWork* persona, s32 frame)
+void h_campStatusDrawPersonaTransition(CampVec2 position, f32 depth, DatPersonaWork* persona, s32 animationFrame)
 {
     // Draws ignore context. The first keeps a0 at 00125840; later draws use inherited s4 at 00125938.
     MaestroRenderNode* inheritedParent;
@@ -771,10 +778,10 @@ void FUN_00125740(CampVec2 position, f32 alpha, DatPersonaWork* persona, s32 fra
     CampVec2 arcanaPanel;
     CampVec2 levelPanel;
 
-    if ((s16)frame < 15) {
+    if ((s16)animationFrame < 15) {
         return;
     }
-    elapsed = (s16)((s16)frame - 15);
+    elapsed = (s16)((s16)animationFrame - 15);
     if (elapsed < 3) {
         panelFade = 255 - elapsed * 255 / 3;
         sliding.x = (f32)((3 - elapsed) * 20 / 3);
@@ -786,7 +793,7 @@ void FUN_00125740(CampVec2 position, f32 alpha, DatPersonaWork* persona, s32 fra
     }
     firstPanel = sliding;
     func_001159f0(firstParent, gCampResources[8], 1, 22.0f + firstPanel.x, 117.0f + firstPanel.y,
-                 (u8)panelFade, alpha);
+                 (u8)panelFade, depth);
     if (elapsed > 0) {
         if (elapsed < 5) {
             arcanaFade = 255 - ((s16)elapsed - 1) * 255 / 4;
@@ -801,7 +808,7 @@ void FUN_00125740(CampVec2 position, f32 alpha, DatPersonaWork* persona, s32 fra
         arcanaAtlas = gCampResources[6];
         arcana = datPersonaGetArcana(persona->id) - 1;
         func_001159f0(inheritedParent, arcanaAtlas, arcana, 105.0f + arcanaPanel.x, 142.0f + arcanaPanel.y,
-                     (u8)arcanaFade, alpha);
+                     (u8)arcanaFade, depth);
     }
     if (elapsed >= 5) {
         if (elapsed < 9) {
@@ -816,14 +823,14 @@ void FUN_00125740(CampVec2 position, f32 alpha, DatPersonaWork* persona, s32 fra
             f32 digitY = 127.0f + top;
             MaestroBlobNode* font = H_Maestro_001120a0(2);
             func_001159f0(inheritedParent, font, level / 10 + 11, 67.0f + levelPanel.x, digitY,
-                         (u8)levelFade, alpha);
+                         (u8)levelFade, depth);
             font = H_Maestro_001120a0(2);
             func_001159f0(inheritedParent, font, persona->level % 10 + 11, 82.0f + levelPanel.x, digitY,
-                         (u8)levelFade, alpha);
+                         (u8)levelFade, depth);
         } else {
             MaestroBlobNode* font = H_Maestro_001120a0(2);
             func_001159f0(inheritedParent, font, level % 10 + 11, 75.0f + levelPanel.x, 127.0f + levelPanel.y,
-                         (u8)levelFade, alpha);
+                         (u8)levelFade, depth);
         }
     }
     if (elapsed >= 6) {
@@ -832,16 +839,16 @@ void FUN_00125740(CampVec2 position, f32 alpha, DatPersonaWork* persona, s32 fra
         } else {
             statsFade = 0;
         }
-        FUN_00124fd0(position, alpha, persona, statsFade);
+        h_campStatusDrawPersonaNameAndRing(position, depth, persona, statsFade);
     }
 }
 #pragma pop
 
-/* measured: FUN_00125b40 nd 251 -> 0; retain the level-row Y load before applying its offset. */
+/* measured: h_campStatusDrawPersonaSteady nd 251 -> 0; retain the level-row Y load before applying its offset. */
 #pragma push
 #pragma opt_propagation off
 // FUN_00125B40
-void FUN_00125b40(CampVec2 position, CampVec2 unused, f32 alpha, DatPersonaWork* persona, s32 fade)
+void h_campStatusDrawPersonaSteady(CampVec2 position, CampVec2 unused, f32 depth, DatPersonaWork* persona, s32 fade)
 {
     MaestroRenderNode* inheritedParent;
     MaestroRenderNode* firstParent;
@@ -855,28 +862,28 @@ void FUN_00125b40(CampVec2 position, CampVec2 unused, f32 alpha, DatPersonaWork*
     firstPanel = position;
     // The sprite API ignores its first argument; retail leaves a0 untouched at 00125ba8.
     func_001159f0(firstParent, gCampResources[8], 1,
-                 22.0f + firstPanel.x, 117.0f + firstPanel.y, (u8)fade, alpha);
+                 22.0f + firstPanel.x, 117.0f + firstPanel.y, (u8)fade, depth);
     arcanaPanel = position;
     arcanaAtlas = gCampResources[6];
     arcana = datPersonaGetArcana(persona->id) - 1;
     // The remaining sprite calls use the inherited s1 at 00125bf8, 00125c68, 00125cb4 and 00125d14.
     func_001159f0(inheritedParent, arcanaAtlas, arcana,
-                 105.0f + arcanaPanel.x, 142.0f + arcanaPanel.y, (u8)fade, alpha);
+                 105.0f + arcanaPanel.x, 142.0f + arcanaPanel.y, (u8)fade, depth);
     levelPanel = position;
     level = persona->level;
     if (level >= 10) {
         f32 top = levelPanel.y;
         f32 digitY = 127.0f + top;
         MaestroBlobNode* font = H_Maestro_001120a0(2);
-        func_001159f0(inheritedParent, font, level / 10 + 11, 67.0f + levelPanel.x, digitY, (u8)fade, alpha);
+        func_001159f0(inheritedParent, font, level / 10 + 11, 67.0f + levelPanel.x, digitY, (u8)fade, depth);
         font = H_Maestro_001120a0(2);
-        func_001159f0(inheritedParent, font, persona->level % 10 + 11, 82.0f + levelPanel.x, digitY, (u8)fade, alpha);
+        func_001159f0(inheritedParent, font, persona->level % 10 + 11, 82.0f + levelPanel.x, digitY, (u8)fade, depth);
     } else {
         MaestroBlobNode* font = H_Maestro_001120a0(2);
         func_001159f0(inheritedParent, font, level % 10 + 11,
-                     75.0f + levelPanel.x, 127.0f + levelPanel.y, (u8)fade, alpha);
+                     75.0f + levelPanel.x, 127.0f + levelPanel.y, (u8)fade, depth);
     }
-    FUN_00124fd0(position, alpha, persona, fade);
+    h_campStatusDrawPersonaNameAndRing(position, depth, persona, fade);
 }
 #pragma pop
 /* Work of the "H_PcStatusParts00" task (0xc bytes, allocated by h_campStatusUpdatePartsTask at 00126b90). */
@@ -891,12 +898,12 @@ typedef struct CampPcStatusPartsWork
 /* Update callback of the "H_PcStatusParts00" task: the backdrop, the frame sprite and the footer strip of the status
  * page. Mode 0 is the entrance (the backdrop slides away over frames 5-19 while the frame sprite settles and the
  * footer fades in), mode 1 fades the frame and footer out over eight frames, mode 2 fades them back in. */
-/* measured: FUN_00125d70 nd 115 -> 0 with opt_lifetimes on (the sprite and the fade take a register per mode: s3/s0,
+/* measured: h_campStatusUpdatePcStatusPartsTask nd 115 -> 0 with opt_lifetimes on (the sprite and the fade take a register per mode: s3/s0,
  * s0/s3, s2/s0 in retail). */
 #pragma push
 #pragma opt_lifetimes on
 // FUN_00125D70
-void* FUN_00125d70(KwlnTask* task)
+void* h_campStatusUpdatePcStatusPartsTask(KwlnTask* task)
 {
     CampPcStatusPartsWork* work = task->workData;
     /* Never assigned: the footer draws ignore their first argument and retail forwards inherited s1 (00126188). */
@@ -1145,7 +1152,7 @@ static inline KwlnTask* h_campStatusCreatePcStatusPartsTask(KwlnTask* parent, s1
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreate(parent, "H_PcStatusParts00", 0x18be, FUN_00125d70, h_campStatusDestroyPcStatusPartsTask, work);
+    task = kwlnTaskCreate(parent, "H_PcStatusParts00", 0x18be, h_campStatusUpdatePcStatusPartsTask, h_campStatusDestroyPcStatusPartsTask, work);
     if (task == NULL) {
         return NULL;
     }
@@ -1508,6 +1515,9 @@ KwlnTask* h_campStatusCreatePartsTask(KwlnTask* parent, u32 priority, f32 unused
     return task;
 }
 
+/* Update of "H_CampStatusPersonaDraw" (the Status page's persona panel): requests root page 3, creates the persona
+ * portrait child, plays the entrance (panelMode 0, 20 frames) or the fade-in, accepts Circle (result -1) and Left
+ * (result 1); states 3-5 are the fade and slide exits. */
 // FUN_00127C00
 void* h_campStatusUpdatePanelTask(KwlnTask* task)
 {
@@ -1534,7 +1544,7 @@ void* h_campStatusUpdatePanelTask(KwlnTask* task)
         break;
     case 2:
         acceptsInput = 0;
-        FUN_00133a80(work->child);
+        h_campPersonaDispCtlDraw(work->child);
         if (work->panelMode == 0) {
             if (work->animationFrame != 20) {
                 work->animationFrame++;
@@ -1669,6 +1679,8 @@ KwlnTask* h_campStatusCreatePanelTask(KwlnTask* parent, u32 priority, f32 unused
     return task;
 }
 
+/* Render mode switch of the persona stat panel: 0 transition (frame), 1 entering (frame), 2 steady (alpha), 3 the
+ * stat-bar variant FUN_0012b300. */
 // FUN_00128140
 void h_campStatusRenderMode(CampVec2 position, f32 scale, void* persona,
                             s32 mode, s32 frame, s32 alpha)
@@ -1689,6 +1701,8 @@ void h_campStatusRenderMode(CampVec2 position, f32 scale, void* persona,
     }
 }
 
+/* Draws one of the nine stat / affinity header icons (stat 0..8 of gCampResources[10], x = position.x + 29 + 40 * n
+ * with the third gap 50, y + 44). */
 // FUN_001281E0
 void h_campStatusRenderStatIcon(CampVec2 position, f32 scale,
                                 s32 stat, s32 alpha)
@@ -1744,6 +1758,8 @@ void h_campStatusRenderStatIcon(CampVec2 position, f32 scale,
     }
 }
 
+/* Draws the persona's nine affinity marks (elements 0-6, 8, 9 through datPersonaGetAffinity): frame 13 absorb, 14
+ * repel, 12 null, 11 resist, 10 weak, otherwise 15; the row wraps to x = 162 after the third. */
 // FUN_00128480
 void h_campStatusDrawStatLabels(CampVec2 position, f32 scale, void* persona,
                                 s32 alpha)
@@ -2662,7 +2678,7 @@ void FUN_0012b300(CampVec2 position, f32 scale, DatPersonaWork* persona, s32 alp
 #pragma pop
 
 // FUN_0012B860
-void FUN_0012b860(CampVec2 position, f32 scale, const CampStatPreview* preview,
+void h_campStatusDrawPersonaStatPanel(CampVec2 position, f32 depth, const CampStatPreview* preview,
                   DatPersonaWork* persona, s32 alpha)
 {
     u32 row;
@@ -2678,16 +2694,16 @@ void FUN_0012b860(CampVec2 position, f32 scale, const CampStatPreview* preview,
     f32 textY;
 
     for (row = 0; row < 9; row++) {
-        h_campStatusRenderStatIcon(position, scale, row, alpha);
+        h_campStatusRenderStatIcon(position, depth, row, alpha);
     }
-    h_campStatusDrawStatLabels(position, scale, persona, alpha);
+    h_campStatusDrawStatLabels(position, depth, persona, alpha);
     // The sprite API ignores its first argument. Retail uses inherited $s0 at 0012b930.
     header = position;
     func_001159f0(headerParent, gCampResources[10], 0x12, header.x + 30.0f,
-                 (125.0f + header.y) - 25.0f, alpha, scale);
+                 (125.0f + header.y) - 25.0f, alpha, depth);
     func_001159f0(headerParent, gCampResources[10], 0x13, header.x + 30.0f,
-                 (184.0f + header.y) - 25.0f, alpha, scale);
-    h_campStatusDrawStatValues(position, scale, preview, persona, alpha);
+                 (184.0f + header.y) - 25.0f, alpha, depth);
+    h_campStatusDrawStatValues(position, depth, preview, persona, alpha);
     for (row = 0; row < PERSONA_STAT_MAX; row++) {
         switch (row) {
         case PERSONA_STAT_STRENGTH:
@@ -2726,18 +2742,18 @@ void FUN_0012b860(CampVec2 position, f32 scale, const CampStatPreview* preview,
                 break;
             }
         }
-        h_campStatusDrawRankValue(position, scale, row, baseStat, bonus, alpha);
+        h_campStatusDrawRankValue(position, depth, row, baseStat, bonus, alpha);
     }
-    h_campStatusDrawEquipment(position, scale, preview, persona, alpha);
+    h_campStatusDrawEquipment(position, depth, preview, persona, alpha);
     // The footer likewise uses inherited $s5 at 0012bb9c.
     footer = position;
     inverseAlpha = 0xff - alpha;
     footer.x += 12.0f;
     footer.y += 96.0f;
     func_001159f0(footerParent, gCampResources[8], 0x11, footer.x + 21.0f,
-                 footer.y + 182.0f, alpha, scale);
+                 footer.y + 182.0f, alpha, depth);
     func_001159f0(footerParent, gCampResources[8], 0x22, footer.x + 275.0f,
-                 footer.y + 182.0f, alpha, scale);
+                 footer.y + 182.0f, alpha, depth);
     textX = footer.x + 21.0f + 254.0f;
     textY = footer.y + 182.0f + 2.0f;
     if (persona->level == 99) {
@@ -2747,15 +2763,15 @@ void FUN_0012b860(CampVec2 position, f32 scale, const CampStatPreview* preview,
         s32 currentExp = datPersonaGetExp(persona);
         sprintf(text, "%d", threshold - currentExp);
     }
-    fclDrawNumber((s32)textX, (s32)textY, scale, (u8)inverseAlpha, 4, text, 1);
+    fclDrawNumber((s32)textX, (s32)textY, depth, (u8)inverseAlpha, 4, text, 1);
 }
 
-/* measured: FUN_0012bce0 nd 423 -> 0 with opt_pulloutconstants off (each 25.0f stays at its use); the
+/* measured: h_campStatusDrawPersonaStatPanelNoValues nd 423 -> 0 with opt_pulloutconstants off (each 25.0f stays at its use); the
  * earlier loop_invariants / dead_assignments pragmas are not needed with this body. */
 #pragma push
 #pragma opt_pulloutconstants off
 // FUN_0012BCE0
-void FUN_0012bce0(CampVec2 position, f32 scale, void* unused,
+void h_campStatusDrawPersonaStatPanelNoValues(CampVec2 position, f32 depth, void* unused,
                   DatPersonaWork* persona, s32 alpha)
 {
     u32 i;
@@ -2772,22 +2788,22 @@ void FUN_0012bce0(CampVec2 position, f32 scale, void* unused,
 
     (void)unused;
     for (i = 0; i < 9; i++) {
-        h_campStatusRenderStatIcon(position, scale, i, alpha);
+        h_campStatusRenderStatIcon(position, depth, i, alpha);
     }
-    h_campStatusDrawStatLabels(position, scale, persona, alpha);
+    h_campStatusDrawStatLabels(position, depth, persona, alpha);
     header = position;
     func_001159f0(headerParent, gCampResources[10], 0x12, header.x + 30.0f,
-                 (125.0f + header.y) - 25.0f, alpha, scale);
+                 (125.0f + header.y) - 25.0f, alpha, depth);
     func_001159f0(headerParent, gCampResources[10], 0x13, header.x + 30.0f,
-                 (184.0f + header.y) - 25.0f, alpha, scale);
+                 (184.0f + header.y) - 25.0f, alpha, depth);
     footer = position;
     inverseAlpha = 0xff - alpha;
     footer.x += 12.0f;
     footer.y += 96.0f;
     func_001159f0(footerParent, gCampResources[8], 0x11, footer.x + 21.0f,
-                 footer.y + 182.0f, alpha, scale);
+                 footer.y + 182.0f, alpha, depth);
     func_001159f0(footerParent, gCampResources[8], 0x22, footer.x + 275.0f,
-                 footer.y + 182.0f, alpha, scale);
+                 footer.y + 182.0f, alpha, depth);
     textX = footer.x + 21.0f + 254.0f;
     textY = footer.y + 182.0f + 2.0f;
     if (persona->level == 99) {
@@ -2797,7 +2813,7 @@ void FUN_0012bce0(CampVec2 position, f32 scale, void* unused,
         current = datPersonaGetExp(persona);
         sprintf(text, "%d", value - current);
     }
-    fclDrawNumber((s32)textX, (s32)textY, scale, (u8)inverseAlpha, 4, text, 1);
+    fclDrawNumber((s32)textX, (s32)textY, depth, (u8)inverseAlpha, 4, text, 1);
 }
 #pragma pop
 
@@ -2904,17 +2920,17 @@ void FUN_0012bfb0(CampVec2 position, f32 scale, const CampStatPreview* preview,
 
 
 
-extern int FUN_00131000(const void* left, const void* right);
+extern int h_campCompareEquipmentIds(const void* left, const void* right);
 extern void qsort(void* base, u32 count, u32 width,
                   int (*compare)(const void*, const void*));
-void func_0012e3b0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record);
-void func_0012f6d0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record);
-u32 FUN_0012dc20(CampEquipDrawWork* work);
-u32 FUN_0012dcf0(CampEquipDrawWork* work);
-void FUN_0012ddc0(CampEquipDrawWork* work);
-extern s32 FUN_0012df50(u32 mask);
+void h_campEquipDrawCategoryRecord(CampEquipDrawWork* work, s32 recordIndex, CampMenuDrawItem* record);
+void h_campEquipDrawItemRecord(CampEquipDrawWork* work, s32 recordIndex, CampMenuDrawItem* record);
+u32 h_campEquipUpdateCategoryRecords(CampEquipDrawWork* work);
+u32 h_campEquipUpdateItemRecords(CampEquipDrawWork* work);
+void h_campEquipDrawBanner(CampEquipDrawWork* work);
+extern s32 h_campGetEquipmentTypeIconIndex(u32 mask);
 
-extern s32 FUN_00131090(u16* output, void* unused, u16 pcId, s32 category);
+extern s32 h_campBuildEquipCategoryList(u16* output, void* unused, u16 pcId, s32 category);
 
 enum CampEquipDrawState {
     CAMP_EQUIP_REQUEST_ARCHIVE,
@@ -3074,8 +3090,8 @@ void* h_campStatusUpdateSoubi1DrawTask(KwlnTask* task)
                 }
             }
         }
-        FUN_0012ddc0(work);
-        work->ready = FUN_0012dc20(work);
+        h_campEquipDrawBanner(work);
+        work->ready = h_campEquipUpdateCategoryRecords(work);
         break;
     case CAMP_EQUIP_CLOSE_CATEGORIES:
         position.x = 0.0f;
@@ -3107,8 +3123,8 @@ void* h_campStatusUpdateSoubi1DrawTask(KwlnTask* task)
         categoryPanelBeforeClose = position;
         position.x += 300.0f;
         func_0018bc10(&work->mainRecords[5], 0, 2, 2, categoryPanelBeforeClose, position, 0, 0, 100.0f, 0, 10);
-        FUN_0012ddc0(work);
-        FUN_0012dc20(work);
+        h_campEquipDrawBanner(work);
+        h_campEquipUpdateCategoryRecords(work);
 
         position.x = 182.0f;
         position.y = 242.0f;
@@ -3130,8 +3146,8 @@ void* h_campStatusUpdateSoubi1DrawTask(KwlnTask* task)
         work->state = CAMP_EQUIP_WAIT_FOR_CLOSE;
         break;
     case CAMP_EQUIP_WAIT_FOR_CLOSE:
-        FUN_0012ddc0(work);
-        if (FUN_0012dc20(work) != 0) {
+        h_campEquipDrawBanner(work);
+        if (h_campEquipUpdateCategoryRecords(work) != 0) {
             return KWLNTASK_STOP;
         }
         break;
@@ -3139,12 +3155,12 @@ void* h_campStatusUpdateSoubi1DrawTask(KwlnTask* task)
         if (h_campRequestRootMenuTransition(sCampMenuTask, 16) != 0) {
             work->firstVisibleEntry = 0;
             work->selectedEntry = 0;
-            work->entryCount = FUN_00131090(work->inventorySlots, work->inventoryScratch,
+            work->entryCount = h_campBuildEquipCategoryList(work->inventorySlots, work->inventoryScratch,
                                           work->pcId, work->selectedCategory);
             work->state = CAMP_EQUIP_OPEN_ITEMS;
         }
-        FUN_0012ddc0(work);
-        FUN_0012dc20(work);
+        h_campEquipDrawBanner(work);
+        h_campEquipUpdateCategoryRecords(work);
         break;
     case CAMP_EQUIP_OPEN_ITEMS:
         position.x = 0.0f;
@@ -3231,15 +3247,15 @@ void* h_campStatusUpdateSoubi1DrawTask(KwlnTask* task)
         itemsHintFrom = position;
         itemsHintFrom.x -= 600.0f;
         func_0018bc10(&work->subRecords[7], 0, 2, 1, itemsHintFrom, position, 0, 0, 100.0f, 0, 10);
-        FUN_0012ddc0(work);
-        FUN_0012dc20(work);
-        FUN_0012dcf0(work);
+        h_campEquipDrawBanner(work);
+        h_campEquipUpdateCategoryRecords(work);
+        h_campEquipUpdateItemRecords(work);
         work->state = CAMP_EQUIP_WAIT_FOR_ITEMS;
         break;
     case CAMP_EQUIP_WAIT_FOR_ITEMS:
-        FUN_0012ddc0(work);
-        FUN_0012dc20(work);
-        if (FUN_0012dcf0(work) != 0) {
+        h_campEquipDrawBanner(work);
+        h_campEquipUpdateCategoryRecords(work);
+        if (h_campEquipUpdateItemRecords(work) != 0) {
             work->state = CAMP_EQUIP_SELECT_ITEM;
         }
         break;
@@ -3270,8 +3286,8 @@ void* h_campStatusUpdateSoubi1DrawTask(KwlnTask* task)
         } else {
             h_campUpdatePagedCursor(work->entryCount, 5, &work->firstVisibleEntry, &work->selectedEntry);
         }
-        FUN_0012ddc0(work);
-        FUN_0012dcf0(work);
+        h_campEquipDrawBanner(work);
+        h_campEquipUpdateItemRecords(work);
         break;
     case CAMP_EQUIP_RETURN_TO_CATEGORIES:
         if (h_campRequestRootMenuTransition(sCampMenuTask, 15) != 0) {
@@ -3331,16 +3347,16 @@ void* h_campStatusUpdateSoubi1DrawTask(KwlnTask* task)
             position.y = 415.0f;
             func_0018bc10(&work->subRecords[7], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
         }
-        FUN_0012ddc0(work);
-        FUN_0012dcf0(work);
+        h_campEquipDrawBanner(work);
+        h_campEquipUpdateItemRecords(work);
         break;
     case CAMP_EQUIP_WAIT_FOR_RETURN:
         ready = 1;
-        FUN_0012ddc0(work);
-        if (FUN_0012dc20(work) == 0) {
+        h_campEquipDrawBanner(work);
+        if (h_campEquipUpdateCategoryRecords(work) == 0) {
             ready = 0;
         }
-        if (FUN_0012dcf0(work) == 0) {
+        if (h_campEquipUpdateItemRecords(work) == 0) {
             ready = 0;
         }
         if (ready != 0) {
@@ -3354,7 +3370,7 @@ void* h_campStatusUpdateSoubi1DrawTask(KwlnTask* task)
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_0012DC20
-u32 FUN_0012dc20(CampEquipDrawWork* work)
+u32 h_campEquipUpdateCategoryRecords(CampEquipDrawWork* work)
 {
     CampMenuDrawItem* records;
     s32 i;
@@ -3366,7 +3382,7 @@ u32 FUN_0012dc20(CampEquipDrawWork* work)
         records = work->mainRecords;
         if (records[i].active != 0) {
             if (func_0018b700(&records[i]) != 0) {
-                func_0012e3b0(work, i, &work->mainRecords[i]);
+                h_campEquipDrawCategoryRecord(work, i, &work->mainRecords[i]);
             }
             records = work->mainRecords;
             if (records[i].current != records[i].target) {
@@ -3383,7 +3399,7 @@ u32 FUN_0012dc20(CampEquipDrawWork* work)
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_0012DCF0
-u32 FUN_0012dcf0(CampEquipDrawWork* work)
+u32 h_campEquipUpdateItemRecords(CampEquipDrawWork* work)
 {
     CampMenuDrawItem* records;
     s32 i;
@@ -3395,7 +3411,7 @@ u32 FUN_0012dcf0(CampEquipDrawWork* work)
         records = work->subRecords;
         if (records[i].active != 0) {
             if (func_0018b700(&records[i]) != 0) {
-                func_0012f6d0(work, i, &work->subRecords[i]);
+                h_campEquipDrawItemRecord(work, i, &work->subRecords[i]);
             }
             records = work->subRecords;
             if (records[i].current != records[i].target) {
@@ -3408,8 +3424,9 @@ u32 FUN_0012dcf0(CampEquipDrawWork* work)
 }
 #pragma pop
 #pragma opt_loop_invariants reset
+/* Draw the scrolling banner strip of the equip screen. */
 // FUN_0012DDC0
-void FUN_0012ddc0(CampEquipDrawWork* work)
+void h_campEquipDrawBanner(CampEquipDrawWork* work)
 {
     MaestroRenderNode* sprite;
     if (func_0018b700(work->banner) == 0) {
@@ -3434,8 +3451,9 @@ void FUN_0012ddc0(CampEquipDrawWork* work)
         work->banner->scrollX += 700.0f;
     }
 }
+/* Icon index (in the equipment type icon atlas) of an equipment type mask. */
 // FUN_0012DF50
-s32 FUN_0012df50(u32 mask)
+s32 h_campGetEquipmentTypeIconIndex(u32 mask)
 {
     if ((mask & 0x000001) != 0) return 0;
     if ((mask & 0x000002) != 0) return 1;
@@ -3460,9 +3478,10 @@ s32 FUN_0012df50(u32 mask)
     if ((mask & 0x100000) != 0) return 13;
     return 0;
 }
+/* Draw a number of up to three digits from a sprite atlas (digits start at baseTile). */
 // FUN_0012E170
-void FUN_0012e170(void* atlas, s32 baseTile, CampVec2 position,
-                  s32 scale, u8 red, u8 green, u8 blue, s32 alpha,
+void h_campDrawSpriteNumber(void* atlas, s32 baseTile, CampVec2 position,
+                  s32 depth, u8 red, u8 green, u8 blue, s32 alpha,
                   s32 value, s32 digits)
 {
     f32 x;
@@ -3474,7 +3493,7 @@ void FUN_0012e170(void* atlas, s32 baseTile, CampVec2 position,
 
             sprite = campD8MakeSprite(
                 0, atlas, baseTile + value / 100);
-            sprite->depth = (f32)scale;
+            sprite->depth = (f32)depth;
             sprite->x = x;
             sprite->y = position.y;
             sprite->alphaCutoff = (u8)alpha;
@@ -3493,7 +3512,7 @@ void FUN_0012e170(void* atlas, s32 baseTile, CampVec2 position,
 
             sprite = campD8MakeSprite(
                 0, atlas, baseTile + (value / 10) % 10);
-            sprite->depth = (f32)scale;
+            sprite->depth = (f32)depth;
             sprite->x = x;
             sprite->y = position.y;
             sprite->alphaCutoff = (u8)alpha;
@@ -3510,7 +3529,7 @@ void FUN_0012e170(void* atlas, s32 baseTile, CampVec2 position,
 
         sprite = campD8MakeSprite(
             0, atlas, baseTile + value % 10);
-        sprite->depth = (f32)scale;
+        sprite->depth = (f32)depth;
         sprite->x = x;
         sprite->y = position.y;
         sprite->alphaCutoff = (u8)alpha;
@@ -3524,7 +3543,7 @@ void FUN_0012e170(void* atlas, s32 baseTile, CampVec2 position,
 
 
 // FUN_0012E3B0
-void func_0012e3b0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
+void h_campEquipDrawCategoryRecord(CampEquipDrawWork* work, s32 recordIndex, CampMenuDrawItem* record)
 {
     s32 icons[4];
     char text[4][256];
@@ -3537,7 +3556,7 @@ void func_0012e3b0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
         s32 slot = datGetEquipmentIdx(work->pcId, category);
         s16 id;
 
-        icons[category] = FUN_0012df50(datGetEquipmentType(PC_HERO, slot));
+        icons[category] = h_campGetEquipmentTypeIconIndex(datGetEquipmentType(PC_HERO, slot));
         id = datGetEquipmentId(work->pcId, slot);
         {
             s32 effect = datGetEquipmentRank(work->pcId, slot);
@@ -3545,7 +3564,7 @@ void func_0012e3b0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
         }
     }
 
-    switch ((u32)index) {
+    switch ((u32)recordIndex) {
     case 0: {
         s32 attack = datGetEquipmentAttack(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_WEAPON));
         s32 accuracy = datGetEquipmentAccuracy(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_WEAPON));
@@ -3569,11 +3588,11 @@ void func_0012e3b0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
                           (u8)record->alpha, record->scale);
             digits.x = 443.0f + record->x;
             digits.y = 15.0f + record->y;
-            FUN_0012e170(H_Maestro_001120a0(1), 0xb, digits, (s32)record->scale,
+            h_campDrawSpriteNumber(H_Maestro_001120a0(1), 0xb, digits, (s32)record->scale,
                          0xff, 0xff, 0xff, record->alpha, attack, 3);
             digits.x = 544.0f + record->x;
             digits.y = 15.0f + record->y;
-            FUN_0012e170(H_Maestro_001120a0(1), 0xb, digits, (s32)record->scale,
+            h_campDrawSpriteNumber(H_Maestro_001120a0(1), 0xb, digits, (s32)record->scale,
                          0xff, 0xff, 0xff, record->alpha, accuracy, 3);
             return;
         }
@@ -3593,11 +3612,11 @@ void func_0012e3b0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
                       (u8)record->alpha, record->scale);
         digits.x = 443.0f + record->x;
         digits.y = 15.0f + record->y;
-        FUN_0012e170(H_Maestro_001120a0(2), 0xb, digits, (s32)record->scale,
+        h_campDrawSpriteNumber(H_Maestro_001120a0(2), 0xb, digits, (s32)record->scale,
                      0xff, 0xff, 0xff, record->alpha, attack, 3);
         digits.x = 544.0f + record->x;
         digits.y = 15.0f + record->y;
-        FUN_0012e170(H_Maestro_001120a0(2), 0xb, digits, (s32)record->scale,
+        h_campDrawSpriteNumber(H_Maestro_001120a0(2), 0xb, digits, (s32)record->scale,
                      0xff, 0xff, 0xff, record->alpha, accuracy, 3);
         break;
     }
@@ -3621,7 +3640,7 @@ void func_0012e3b0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
                           (u8)record->alpha, record->scale);
             digits.x = 443.0f + record->x;
             digits.y = 15.0f + record->y;
-            FUN_0012e170(H_Maestro_001120a0(1), 0xb, digits, (s32)record->scale,
+            h_campDrawSpriteNumber(H_Maestro_001120a0(1), 0xb, digits, (s32)record->scale,
                          0xff, 0xff, 0xff, record->alpha, defense, 3);
             return;
         }
@@ -3639,7 +3658,7 @@ void func_0012e3b0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
                       (u8)record->alpha, record->scale);
         digits.x = 443.0f + record->x;
         digits.y = 15.0f + record->y;
-        FUN_0012e170(H_Maestro_001120a0(2), 0xb, digits, (s32)record->scale,
+        h_campDrawSpriteNumber(H_Maestro_001120a0(2), 0xb, digits, (s32)record->scale,
                      0xff, 0xff, 0xff, record->alpha, defense, 3);
         break;
     }
@@ -3663,7 +3682,7 @@ void func_0012e3b0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
                           (u8)record->alpha, record->scale);
             digits.x = 443.0f + record->x;
             digits.y = 15.0f + record->y;
-            FUN_0012e170(H_Maestro_001120a0(1), 0xb, digits, (s32)record->scale,
+            h_campDrawSpriteNumber(H_Maestro_001120a0(1), 0xb, digits, (s32)record->scale,
                          0xff, 0xff, 0xff, record->alpha, evasion, 3);
             return;
         }
@@ -3681,7 +3700,7 @@ void func_0012e3b0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
                       (u8)record->alpha, record->scale);
         digits.x = 443.0f + record->x;
         digits.y = 15.0f + record->y;
-        FUN_0012e170(H_Maestro_001120a0(2), 0xb, digits, (s32)record->scale,
+        h_campDrawSpriteNumber(H_Maestro_001120a0(2), 0xb, digits, (s32)record->scale,
                      0xff, 0xff, 0xff, record->alpha, evasion, 3);
         break;
     }
@@ -3747,19 +3766,19 @@ void func_0012e3b0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
     }
 }
 
-/* measured: func_0012f6d0 nd 14 -> 0 (5,988 bytes) with opt_loop_invariants on: the seven per-row
+/* measured: h_campEquipDrawItemRecord nd 14 -> 0 (5,988 bytes) with opt_loop_invariants on: the seven per-row
  * inventorySlots[firstVisibleEntry + row] reads add the base first (addu v0,s1,v0), case 6's stays index first. */
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_0012F6D0
-void func_0012f6d0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
+void h_campEquipDrawItemRecord(CampEquipDrawWork* work, s32 recordIndex, CampMenuDrawItem* record)
 {
     char text[256];
     CampPair digits;
     /* The sprite emitters ignore their first argument; retail forwards inherited s4 at 0012f730 and keeps case 4's sprite in the same register. */
     MaestroRenderNode* sprite;
 
-    switch ((u32)index) {
+    switch ((u32)recordIndex) {
     case 0:
         func_001159f0(sprite, work->equipmentAtlas, 0x17, record->x, record->y,
                       (u8)record->alpha, record->scale);
@@ -3785,7 +3804,7 @@ void func_0012f6d0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
         break;
     case 2: {
         s32 equipment = datGetEquipmentIdx(work->pcId, work->selectedCategory);
-        s32 icon = FUN_0012df50(datGetEquipmentType(PC_HERO, equipment));
+        s32 icon = h_campGetEquipmentTypeIconIndex(datGetEquipmentType(PC_HERO, equipment));
         s16 id = datGetEquipmentId(work->pcId, equipment);
         {
             s32 effect = datGetEquipmentRank(work->pcId, equipment);
@@ -3809,11 +3828,11 @@ void func_0012f6d0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
             }
             digits.x = 434.0f + record->x;
             digits.y = 15.0f + record->y;
-            FUN_0012e170(H_Maestro_001120a0(1), 0xb, digits, (s32)record->scale,
+            h_campDrawSpriteNumber(H_Maestro_001120a0(1), 0xb, digits, (s32)record->scale,
                          0xff, 0xff, 0xff, record->alpha, datGetEquipmentAttack(work->pcId, equipment), 3);
             digits.x = 525.0f + record->x;
             digits.y = 15.0f + record->y;
-            FUN_0012e170(H_Maestro_001120a0(1), 0xb, digits, (s32)record->scale,
+            h_campDrawSpriteNumber(H_Maestro_001120a0(1), 0xb, digits, (s32)record->scale,
                          0xff, 0xff, 0xff, record->alpha, datGetEquipmentAccuracy(work->pcId, equipment), 3);
             break;
         case 1:
@@ -3831,7 +3850,7 @@ void func_0012f6d0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
             }
             digits.x = 434.0f + record->x;
             digits.y = 15.0f + record->y;
-            FUN_0012e170(H_Maestro_001120a0(1), 0xb, digits, (s32)record->scale,
+            h_campDrawSpriteNumber(H_Maestro_001120a0(1), 0xb, digits, (s32)record->scale,
                          0xff, 0xff, 0xff, record->alpha, datGetEquipmentDefense(work->pcId, equipment), 3);
             break;
         case 2:
@@ -3849,7 +3868,7 @@ void func_0012f6d0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
             }
             digits.x = 434.0f + record->x;
             digits.y = 15.0f + record->y;
-            FUN_0012e170(H_Maestro_001120a0(1), 0xb, digits, (s32)record->scale,
+            h_campDrawSpriteNumber(H_Maestro_001120a0(1), 0xb, digits, (s32)record->scale,
                          0xff, 0xff, 0xff, record->alpha, datGetEquipmentEvasion(work->pcId, equipment), 3);
             break;
         case 3:
@@ -3919,7 +3938,7 @@ void func_0012f6d0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
                 u8 betterGreen;
                 u8 betterRed;
 
-                icon = FUN_0012df50(datGetEquipmentType(work->pcId,
+                icon = h_campGetEquipmentTypeIconIndex(datGetEquipmentType(work->pcId,
                                                 work->inventorySlots[work->firstVisibleEntry + row]));
                 id = datGetEquipmentId(work->pcId, work->inventorySlots[work->firstVisibleEntry + row]);
                 {
@@ -3995,7 +4014,7 @@ void func_0012f6d0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
                         green = 0xff;
                         blue = 0xff;
                     }
-                    FUN_0012e170(H_Maestro_001120a0(font), 0xb, digits, (s32)record->scale,
+                    h_campDrawSpriteNumber(H_Maestro_001120a0(font), 0xb, digits, (s32)record->scale,
                                  red, green, blue, record->alpha, value, 3);
                     {
                         u16 value = datGetEquipmentAccuracy(work->pcId, work->inventorySlots[work->firstVisibleEntry + row]);
@@ -4018,7 +4037,7 @@ void func_0012f6d0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
                             green = 0xff;
                             blue = 0xff;
                         }
-                        FUN_0012e170(H_Maestro_001120a0(font), 0xb, digits, (s32)record->scale,
+                        h_campDrawSpriteNumber(H_Maestro_001120a0(font), 0xb, digits, (s32)record->scale,
                                      red, green, blue, record->alpha, value, 3);
                     }
                     break;
@@ -4045,7 +4064,7 @@ void func_0012f6d0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
                         green = 0xff;
                         blue = 0xff;
                     }
-                    FUN_0012e170(H_Maestro_001120a0(font), 0xb, digits, (s32)record->scale,
+                    h_campDrawSpriteNumber(H_Maestro_001120a0(font), 0xb, digits, (s32)record->scale,
                                  red, green, blue, record->alpha, value, 3);
                     break;
                 }
@@ -4071,7 +4090,7 @@ void func_0012f6d0(CampEquipDrawWork* work, s32 index, CampMenuDrawItem* record)
                         green = 0xff;
                         blue = 0xff;
                     }
-                    FUN_0012e170(H_Maestro_001120a0(font), 0xb, digits, (s32)record->scale,
+                    h_campDrawSpriteNumber(H_Maestro_001120a0(font), 0xb, digits, (s32)record->scale,
                                  red, green, blue, record->alpha, value, 3);
                     break;
                 }
@@ -4168,7 +4187,7 @@ KwlnTask* h_campEquipCreateSoubi1DrawTask(KwlnTask* parent, u32 priority, CampVe
     return task;
 }
 // FUN_00131000
-int FUN_00131000(const void* left, const void* right)
+int h_campCompareEquipmentIds(const void* left, const void* right)
 {
     u16 leftId;
     u16 rightId;
@@ -4183,8 +4202,9 @@ int FUN_00131000(const void* left, const void* right)
     }
     return 1;
 }
+/* Build the sorted list of hero inventory slots the member can equip in a category; returns the count. */
 // FUN_00131090
-s32 FUN_00131090(u16* output, void* unused, u16 pcId, s32 category)
+s32 h_campBuildEquipCategoryList(u16* output, void* unused, u16 pcId, s32 category)
 {
     u16 indexes[300];
     s32 index;
@@ -4215,7 +4235,7 @@ s32 FUN_00131090(u16* output, void* unused, u16 pcId, s32 category)
         indexes[count++] = (u16)index;
     }
     if (count > 1) {
-        qsort(indexes, count, sizeof(indexes[0]), FUN_00131000);
+        qsort(indexes, count, sizeof(indexes[0]), h_campCompareEquipmentIds);
     }
     for (copyIndex = 0; copyIndex < count; copyIndex++) {
         outputIndexes[copyIndex] = indexes[copyIndex];
@@ -4435,10 +4455,10 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
                 target.x += 21.0f;
                 func_0018bc10(&work->listSprites[work->selected + 14], 0, 2, 0, selectedIcon, target, 0, 0, 100.0f, 0, 2);
             }
-            FUN_00133b80(work->child, work->personaIds[work->selected], -1);
+            h_campPersonaDispCtlSetPersona(work->child, work->personaIds[work->selected], -1);
         }
-        FUN_00133a80(work->child);
-        work->ready = FUN_001344b0(work->listSprites, work->resources, work->heroPersonaIdx, work->selected);
+        h_campPersonaDispCtlDraw(work->child);
+        work->ready = h_campStatusUpdatePersonaListRecords(work->listSprites, work->resources, work->heroPersonaIdx, work->selected);
         break;
     case CAMP_PERSONA_LIST_CLOSE: {
         CampMainDrawItem* first = work->listSprites;
@@ -4475,12 +4495,12 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
         target.x = 34.0f;
         target.y = 415.0f;
         func_0018bc10(&work->listSprites[28], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
-        FUN_001344b0(work->listSprites, work->resources, work->heroPersonaIdx, work->selected);
+        h_campStatusUpdatePersonaListRecords(work->listSprites, work->resources, work->heroPersonaIdx, work->selected);
         work->state = CAMP_PERSONA_LIST_WAIT_CLOSE;
         break;
     }
     case CAMP_PERSONA_LIST_WAIT_CLOSE:
-        if (FUN_001344b0(work->listSprites, work->resources, work->heroPersonaIdx, work->selected)) {
+        if (h_campStatusUpdatePersonaListRecords(work->listSprites, work->resources, work->heroPersonaIdx, work->selected)) {
             return KWLNTASK_STOP;
         }
         break;
@@ -4545,9 +4565,9 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
             work->ready = 0;
             work->state = CAMP_PERSONA_DETAIL_SELECT;
         }
-        FUN_00133b80(work->child, work->personaIds[work->selected], -1);
-        FUN_00133a80(work->child);
-        FUN_001344b0(work->listSprites, work->resources, work->heroPersonaIdx, work->selected);
+        h_campPersonaDispCtlSetPersona(work->child, work->personaIds[work->selected], -1);
+        h_campPersonaDispCtlDraw(work->child);
+        h_campStatusUpdatePersonaListRecords(work->listSprites, work->resources, work->heroPersonaIdx, work->selected);
         break;
     case CAMP_PERSONA_DETAIL_SELECT:
         if (work->ready) {
@@ -4593,10 +4613,10 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
                 work->ready = 0;
             }
         }
-        FUN_00133b80(work->child, work->personaIds[work->selected], -1);
-        FUN_00133a80(work->child);
-        FUN_001344b0(work->listSprites, work->resources, work->heroPersonaIdx, work->selected);
-        work->ready = FUN_00134900(work->detailSprites, work->resources, work->heroPersonaIdx,
+        h_campPersonaDispCtlSetPersona(work->child, work->personaIds[work->selected], -1);
+        h_campPersonaDispCtlDraw(work->child);
+        h_campStatusUpdatePersonaListRecords(work->listSprites, work->resources, work->heroPersonaIdx, work->selected);
+        work->ready = h_campStatusUpdatePersonaDetailRecords(work->detailSprites, work->resources, work->heroPersonaIdx,
                                   work->selected, work->previous);
         break;
     case CAMP_PERSONA_DETAIL_CLOSE:
@@ -4651,32 +4671,32 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
             work->ready = 0;
             work->state = CAMP_PERSONA_DETAIL_WAIT_CLOSE;
         }
-        FUN_00133b80(work->child, work->personaIds[work->selected], -1);
-        FUN_00133a80(work->child);
-        FUN_00134900(work->detailSprites, work->resources, work->heroPersonaIdx, work->selected, work->previous);
+        h_campPersonaDispCtlSetPersona(work->child, work->personaIds[work->selected], -1);
+        h_campPersonaDispCtlDraw(work->child);
+        h_campStatusUpdatePersonaDetailRecords(work->detailSprites, work->resources, work->heroPersonaIdx, work->selected, work->previous);
         work->ready = 0;
         break;
     case CAMP_PERSONA_DETAIL_WAIT_CLOSE:
-        if (FUN_001344b0(work->listSprites, work->resources, work->heroPersonaIdx, work->selected)) {
+        if (h_campStatusUpdatePersonaListRecords(work->listSprites, work->resources, work->heroPersonaIdx, work->selected)) {
             work->state = CAMP_PERSONA_LIST_SELECT;
         }
-        FUN_00133b80(work->child, work->personaIds[work->selected], -1);
-        FUN_00133a80(work->child);
-        FUN_00134900(work->detailSprites, work->resources, work->heroPersonaIdx, work->selected, work->previous);
+        h_campPersonaDispCtlSetPersona(work->child, work->personaIds[work->selected], -1);
+        h_campPersonaDispCtlDraw(work->child);
+        h_campStatusUpdatePersonaDetailRecords(work->detailSprites, work->resources, work->heroPersonaIdx, work->selected, work->previous);
         break;
     case CAMP_PERSONA_EQUIP_PROMPT:
-        FUN_00133b80(work->child, work->personaIds[work->selected], -1);
-        FUN_00133a80(work->child);
-        FUN_00134900(work->detailSprites, work->resources, work->heroPersonaIdx, work->selected, work->previous);
+        h_campPersonaDispCtlSetPersona(work->child, work->personaIds[work->selected], -1);
+        h_campPersonaDispCtlDraw(work->child);
+        h_campStatusUpdatePersonaDetailRecords(work->detailSprites, work->resources, work->heroPersonaIdx, work->selected, work->previous);
         FUN_003c7430(3);
         FUN_003c74e0(0);
         nmMesWindowSetCurrentFlag(0);
         work->state = CAMP_PERSONA_EQUIP_WAIT;
         break;
     case CAMP_PERSONA_EQUIP_WAIT:
-        FUN_00133b80(work->child, work->personaIds[work->selected], -1);
-        FUN_00133a80(work->child);
-        FUN_00134900(work->detailSprites, work->resources, work->heroPersonaIdx, work->selected, work->previous);
+        h_campPersonaDispCtlSetPersona(work->child, work->personaIds[work->selected], -1);
+        h_campPersonaDispCtlDraw(work->child);
+        h_campStatusUpdatePersonaDetailRecords(work->detailSprites, work->resources, work->heroPersonaIdx, work->selected, work->previous);
         if (nmMesWindowCurrentOpenState() == 0) {
             switch (nmMesWindowCurrentAnimFlag()) {
             case 0:
@@ -4693,8 +4713,8 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
         break;
     case CAMP_PERSONA_DISCARD_PROMPT: {
         s16 heroSlot;
-        FUN_00133a80(work->child);
-        FUN_001344b0(work->listSprites, work->resources, work->heroPersonaIdx, work->selected);
+        h_campPersonaDispCtlDraw(work->child);
+        h_campStatusUpdatePersonaListRecords(work->listSprites, work->resources, work->heroPersonaIdx, work->selected);
         heroSlot = work->heroPersonaIdx[work->selected];
         if (heroSlot == datGetEquippedPersona(1)) {
             FUN_003c7430(2);
@@ -4708,8 +4728,8 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
         break;
     }
     case CAMP_PERSONA_DISCARD_WAIT:
-        FUN_00133a80(work->child);
-        FUN_001344b0(work->listSprites, work->resources, work->heroPersonaIdx, work->selected);
+        h_campPersonaDispCtlDraw(work->child);
+        h_campStatusUpdatePersonaListRecords(work->listSprites, work->resources, work->heroPersonaIdx, work->selected);
         if (nmMesWindowCurrentOpenState() == 0) {
             switch (nmMesWindowCurrentAnimFlag()) {
             case 0: {
@@ -4777,8 +4797,8 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
         }
         break;
     case CAMP_PERSONA_DISCARD_DENIED:
-        FUN_00133a80(work->child);
-        FUN_001344b0(work->listSprites, work->resources, work->heroPersonaIdx, work->selected);
+        h_campPersonaDispCtlDraw(work->child);
+        h_campStatusUpdatePersonaListRecords(work->listSprites, work->resources, work->heroPersonaIdx, work->selected);
         if (nmMesWindowCurrentOpenState() == 0) {
             nmMesWindowReleaseCurrent();
             work->state = CAMP_PERSONA_LIST_SELECT;
@@ -4790,39 +4810,10 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
 #pragma pop
 #pragma opt_propagation reset
 
+/* Draw a complete Persona card (stat panel and header) for the status screens of the fusion, compendium, battle
+ * result and Shuffle Time panels. */
 // FUN_00133180
-void FUN_00133180(CampVec2 position, f32 alpha, const CampStatPreview* preview,
-                  DatPersonaWork* currentStats, s32 fade)
-{
-    CampVec2 firstSpritePosition;
-    CampVec2 secondSpritePosition;
-    MaestroRenderNode* parent;
-    void* secondResource;
-    s32 drawAlpha;
-    s32 arcanaFrame;
-
-    drawAlpha = 0xff - fade;
-    FUN_0012b860(position, alpha, preview, currentStats, drawAlpha);
-    position.x += 12.0f;
-    position.y += 96.0f;
-    firstSpritePosition = position;
-    func_001159f0(
-        parent,
-        gCampResources[8], 1,
-        firstSpritePosition.x + 22.0f, firstSpritePosition.y + 117.0f, (u8)drawAlpha, alpha);
-    secondSpritePosition = position;
-    secondResource = gCampResources[6];
-    arcanaFrame = (datPersonaGetArcana(currentStats->id) & 0xff) - 1;
-    func_001159f0(
-        parent,
-        secondResource, arcanaFrame,
-        secondSpritePosition.x + 105.0f, secondSpritePosition.y + 142.0f, (u8)drawAlpha, alpha);
-    FUN_00124e60(position, alpha, currentStats, drawAlpha);
-    FUN_00124fd0(position, alpha, currentStats, drawAlpha);
-}
-
-// FUN_001332F0
-void FUN_001332f0(CampVec2 position, f32 alpha, void* unused,
+void h_campStatusDrawPersonaCard(CampVec2 position, f32 depth, const CampStatPreview* preview,
                   DatPersonaWork* persona, s32 fade)
 {
     CampVec2 firstSpritePosition;
@@ -4833,25 +4824,58 @@ void FUN_001332f0(CampVec2 position, f32 alpha, void* unused,
     s32 arcanaFrame;
 
     drawAlpha = 0xff - fade;
-    FUN_0012bce0(position, alpha, unused, persona, drawAlpha);
+    h_campStatusDrawPersonaStatPanel(position, depth, preview, persona, drawAlpha);
     position.x += 12.0f;
     position.y += 96.0f;
     firstSpritePosition = position;
     func_001159f0(
         parent,
         gCampResources[8], 1,
-        firstSpritePosition.x + 22.0f, firstSpritePosition.y + 117.0f, (u8)drawAlpha, alpha);
+        firstSpritePosition.x + 22.0f, firstSpritePosition.y + 117.0f, (u8)drawAlpha, depth);
     secondSpritePosition = position;
     secondResource = gCampResources[6];
     arcanaFrame = (datPersonaGetArcana(persona->id) & 0xff) - 1;
     func_001159f0(
         parent,
         secondResource, arcanaFrame,
-        secondSpritePosition.x + 105.0f, secondSpritePosition.y + 142.0f, (u8)drawAlpha, alpha);
-    FUN_00124e60(position, alpha, persona, drawAlpha);
-    FUN_00124fd0(position, alpha, persona, drawAlpha);
+        secondSpritePosition.x + 105.0f, secondSpritePosition.y + 142.0f, (u8)drawAlpha, depth);
+    h_campStatusDrawPersonaLevel(position, depth, persona, drawAlpha);
+    h_campStatusDrawPersonaNameAndRing(position, depth, persona, drawAlpha);
 }
 
+/* Persona card without stat values (the variant selected by status screen flag 2). */
+// FUN_001332F0
+void h_campStatusDrawPersonaCardNoValues(CampVec2 position, f32 depth, void* unused,
+                  DatPersonaWork* persona, s32 fade)
+{
+    CampVec2 firstSpritePosition;
+    CampVec2 secondSpritePosition;
+    MaestroRenderNode* parent;
+    void* secondResource;
+    s32 drawAlpha;
+    s32 arcanaFrame;
+
+    drawAlpha = 0xff - fade;
+    h_campStatusDrawPersonaStatPanelNoValues(position, depth, unused, persona, drawAlpha);
+    position.x += 12.0f;
+    position.y += 96.0f;
+    firstSpritePosition = position;
+    func_001159f0(
+        parent,
+        gCampResources[8], 1,
+        firstSpritePosition.x + 22.0f, firstSpritePosition.y + 117.0f, (u8)drawAlpha, depth);
+    secondSpritePosition = position;
+    secondResource = gCampResources[6];
+    arcanaFrame = (datPersonaGetArcana(persona->id) & 0xff) - 1;
+    func_001159f0(
+        parent,
+        secondResource, arcanaFrame,
+        secondSpritePosition.x + 105.0f, secondSpritePosition.y + 142.0f, (u8)drawAlpha, depth);
+    h_campStatusDrawPersonaLevel(position, depth, persona, drawAlpha);
+    h_campStatusDrawPersonaNameAndRing(position, depth, persona, drawAlpha);
+}
+
+/* Persona card with the skill-values panel. */
 // FUN_00133460
 void FUN_00133460(CampVec2 position, f32 alpha, const CampStatPreview* preview,
                   DatPersonaWork* persona, s32 fade)
@@ -4879,8 +4903,8 @@ void FUN_00133460(CampVec2 position, f32 alpha, const CampStatPreview* preview,
         parent,
         secondResource, arcanaFrame,
         secondSpritePosition.x + 105.0f, secondSpritePosition.y + 142.0f, (u8)drawAlpha, alpha);
-    FUN_00124e60(position, alpha, persona, drawAlpha);
-    FUN_00124fd0(position, alpha, persona, drawAlpha);
+    h_campStatusDrawPersonaLevel(position, alpha, persona, drawAlpha);
+    h_campStatusDrawPersonaNameAndRing(position, alpha, persona, drawAlpha);
 }
 
 // FUN_001335d0. Destroy callback of the "H_CampStatusPersonaDraw" task

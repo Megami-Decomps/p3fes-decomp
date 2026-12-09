@@ -90,7 +90,6 @@ frFontSetListSlot | 1
 func_0010a240 | 1
 func_0010a370 | 1
 func_00116f10 | 1
-func_0013bcb0 | 1
 func_001712d0 | 1
 func_001720c0 | 1
 func_001725a0 | 2
@@ -190,6 +189,7 @@ func_004e3630 | 1
 func_00530da0 | 2
 func_0053c268 | 1
 gcPoseInit | 1
+h_campGetSocialLinkTitle | 1
 itfMesApplyRelocs | 1
 kwlnGetMainCamera | 1
 mdlCloneSharedWrapper | 1
