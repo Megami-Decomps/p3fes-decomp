@@ -1635,7 +1635,7 @@ void* h_campTradeUpdateEquipmentSwapDrawTask(KwlnTask* task)
             if (work->listB->entryCount != 0) {
                 work->state = 4;
             } else {
-                FUN_003c7430(4);
+                nmMesWindowRequestCurrentMessage(4);
                 work->state = 5;
             }
         } else {
@@ -1908,12 +1908,12 @@ void* h_campTradeUpdateItemDiscardDrawTask(KwlnTask* task)
         if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) != 0) {
             sdkSndStartStream(0, 0, 0, 1);
             if (work->list->entries[work->list->firstVisibleEntry + work->list->selectedEntry].availableFlag != 0) {
-                FUN_003c7430(5);
-                FUN_003c74e0(0);
-                nmMesWindowSetCurrentFlag(0);
+                nmMesWindowRequestCurrentMessage(5);
+                nmMesWindowQueueCurrentChoice(0);
+                nmMesWindowSetCurrentDefaultChoice(0);
                 work->state = 4;
             } else {
-                FUN_003c7430(6);
+                nmMesWindowRequestCurrentMessage(6);
                 work->state = 5;
             }
         } else {
@@ -1928,7 +1928,7 @@ void* h_campTradeUpdateItemDiscardDrawTask(KwlnTask* task)
         break;
     case 4:
         if (nmMesWindowCurrentOpenState() == 0) {
-            switch (nmMesWindowCurrentAnimFlag()) {
+            switch (nmMesWindowGetCurrentChoice()) {
             case 0: {
                 s32 index = work->list->entries[work->list->firstVisibleEntry + work->list->selectedEntry].sourceIndex;
                 s32 oldFirst;
@@ -2568,7 +2568,7 @@ void FUN_0016af90(MaestroBlobNode** resources, CampPair position, f32 depth, Cam
                           8.0f + ((f32)313 + position.y), fade, depth);
             break;
         }
-        FUN_003c7e20((s32)(55.0f + position.x), (s32)(356.0f + position.y), depth, shade | 0xffffff00u, 1, 10, 1,
+        nmHelpMessageDraw((s32)(55.0f + position.x), (s32)(356.0f + position.y), depth, shade | 0xffffff00u, 1, 10, 1,
                      (u16)list->entries[item].itemId | ((list->entries[item].effect << 16) & 0xffff0000u));
     } else {
         func_001159f0(inheritedParent, resources[1], 0x4f, 74.0f + (55.0f + position.x),

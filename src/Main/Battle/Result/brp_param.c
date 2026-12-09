@@ -627,7 +627,7 @@ void brpParamDraw(void)
         if ((work->flags & 0x20) != 0) {
             skill = gBrpCursorSkillId;
             if (skill != -1) {
-                FUN_003c7e20(0x13c, 0x100, 0.0f, -1, 1, 6, 3, skill);
+                nmHelpMessageDraw(0x13c, 0x100, 0.0f, -1, 1, 6, 3, skill);
             }
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(res1, 0)));
             RpSkyRenderStateSet(3, (void*)0x71801);

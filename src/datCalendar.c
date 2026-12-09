@@ -5483,7 +5483,7 @@ KwlnTask* clndCreateGojituDayPartsDrawTask(KwlnTask* parent, s32 month, s32 day,
  * These helpers are implemented by the game-support and memory-card modules.
  * Their retail symbols are kept here until those modules are decompiled.
  */
-extern KwlnTask* FUN_00420340(KwlnTask* parentTask, u32 mode);
+extern KwlnTask* mcCreateProcTask(KwlnTask* parentTask, u32 mode);
 extern void H_Memcard_Reset(void);
 extern s32 func_00191260(void);
 extern void func_001967d0(void);
@@ -5538,7 +5538,7 @@ u32 func_001885a0(void)
     floor = K_FldDungeon_GetCurrentFloor();
     datSetAuxData(0x35, floor);
     gMcOtherGameSaveMode = 0;
-    DAT_007ce000 = FUN_00420340(NULL, 1);
+    DAT_007ce000 = mcCreateProcTask(NULL, 1);
     return 1;
 }
 
@@ -5600,12 +5600,12 @@ void* bootupCheckMemcardUpdateTask(KwlnTask* task)
     switch (work->state)
     {
         case 0:
-            work->task = func_004214e0(task, 1);
+            work->task = mcCreateWndProcTask(task, 1);
             work->state = 1;
             break;
 
         case 1:
-            func_004215b0(work->task, 0xf);
+            mcShowMessage(work->task, 0xf);
             work->timer = 0x3c;
             work->state = 2;
             break;
@@ -5626,7 +5626,7 @@ void* bootupCheckMemcardUpdateTask(KwlnTask* task)
             {
                 if (status == 100)
                 {
-                    func_00421650(work->task);
+                    mcCloseMessage(work->task);
                     return KWLNTASK_STOP;
                 }
                 work->state = 4;
@@ -5636,20 +5636,20 @@ void* bootupCheckMemcardUpdateTask(KwlnTask* task)
         case 4:
             if (work->result == -6)
             {
-                func_004215b0(work->task, 0x15);
+                mcShowMessage(work->task, 0x15);
             }
             else
             {
-                func_004215b0(work->task, 0x10);
+                mcShowMessage(work->task, 0x10);
             }
             work->state = 5;
             break;
 
         case 5:
-            status = func_00421700(work->task);
+            status = mcPollMessageAnswer(work->task);
             if (status == 1)
             {
-                func_00421650(work->task);
+                mcCloseMessage(work->task);
                 return KWLNTASK_STOP;
             }
             if (status == 2)
@@ -5707,34 +5707,34 @@ void* func_00188900(KwlnTask* task)
     {
         case 0:
             func_001967d0();
-            work->task = func_004214e0(task, 1);
+            work->task = mcCreateWndProcTask(task, 1);
             work->state = 1;
             break;
 
         case 1:
-            func_004215b0(work->task, 0x11);
+            mcShowMessage(work->task, 0x11);
             work->state = 2;
             break;
 
         case 2:
-            status = func_00421700(work->task);
+            status = mcPollMessageAnswer(work->task);
             if (status == 1)
             {
-                func_004215b0(work->task, 0x12);
+                mcShowMessage(work->task, 0x12);
                 work->state = 4;
             }
             else if (status == 2)
             {
-                func_004215b0(work->task, 0x13);
+                mcShowMessage(work->task, 0x13);
                 work->state = 3;
             }
             break;
 
         case 3:
-            status = func_00421700(work->task);
+            status = mcPollMessageAnswer(work->task);
             if (status == 1)
             {
-                func_00421650(work->task);
+                mcCloseMessage(work->task);
                 return KWLNTASK_STOP;
             }
             if (status == 2)
@@ -5744,12 +5744,12 @@ void* func_00188900(KwlnTask* task)
             break;
 
         case 4:
-            status = func_00421700(work->task);
+            status = mcPollMessageAnswer(work->task);
             if (status == 1)
             {
-                func_00421650(work->task);
+                mcCloseMessage(work->task);
                 gMcOtherGameSaveMode = 0;
-                work->transitionTask = FUN_00420340(task, 1);
+                work->transitionTask = mcCreateProcTask(task, 1);
                 work->state = 5;
             }
             break;
@@ -5758,16 +5758,16 @@ void* func_00188900(KwlnTask* task)
             status = kwlnTaskGetState(work->transitionTask);
             if (status == 3)
             {
-                status = func_004204f0(work->transitionTask);
+                status = mcIsSaveCompleted(work->transitionTask);
                 if (status == 0)
                 {
-                    work->task = func_004214e0(task, 1);
-                    func_004215b0(work->task, 0x13);
+                    work->task = mcCreateWndProcTask(task, 1);
+                    mcShowMessage(work->task, 0x13);
                     work->state = 3;
                 }
                 else
                 {
-                    func_00421650(work->task);
+                    mcCloseMessage(work->task);
                     return KWLNTASK_STOP;
                 }
             }

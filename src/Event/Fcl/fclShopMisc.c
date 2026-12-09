@@ -24,7 +24,7 @@ extern DatPersonaWork* FUN_00174a90(s16 slot);
 
 
 /* nmCmdList.c, included by this TU only as the prototypes it needs. */
-NmNode* FUN_003c6c50(NmContext* ctx);
+NmNode* nmCmdListGetConfirmed(NmContext* ctx);
 void FUN_003c6f50(NmContext* ctx);
 
 
@@ -59,7 +59,7 @@ static inline void FclShopSpawnMarker(FclShopMenu* handles, FclShopListLink* sel
     marker->mode = mode;
 }
 
-void* FUN_003c5460();
+void* nmSeqGetExtra();
 
 FclShopRequestRecord *datFindRequestSlot(s16 slot);
 s16* datGetRequestSlotValue(s32 index);
@@ -3341,13 +3341,13 @@ u32 fclShopAddStockRowItems(NmContext *owner, const FclShopStockRow *stock, u32 
                 }
                 if (unique != 0) {
                     s16 itemKey = id;
-                    if (FUN_003c4bf0(owner, &owner->list, itemKey) != NULL) {
+                    if (nmListFindNodeByKey(owner, &owner->list, itemKey) != NULL) {
                         allow = 0;
                     }
                 }
             }
             if (allow != 0) {
-                NmNode *node = FUN_003c5a40(owner, owner->list.count + 1, sizeof(FclShopListNode), NULL);
+                NmNode *node = nmCmdListAddItem(owner, owner->list.count + 1, sizeof(FclShopListNode), NULL);
                 FclShopListNode *row;
                 FclShopItem *item;
                 s16 percent;
@@ -3464,7 +3464,7 @@ u32 fclShopAddEntryListItems(NmContext *owner, const FclShopListEntry *stockEntr
                 }
                 if (unique != 0) {
                     s16 itemKey = id;
-                    if (FUN_003c4bf0(owner, &owner->list, itemKey) != NULL) {
+                    if (nmListFindNodeByKey(owner, &owner->list, itemKey) != NULL) {
                         allow = 0;
                     }
                 }
@@ -3473,7 +3473,7 @@ u32 fclShopAddEntryListItems(NmContext *owner, const FclShopListEntry *stockEntr
                 allow = 0;
             }
             if (allow != 0) {
-                NmNode *node = FUN_003c5a40(owner, owner->list.count + 1, sizeof(FclShopListNode), NULL);
+                NmNode *node = nmCmdListAddItem(owner, owner->list.count + 1, sizeof(FclShopListNode), NULL);
                 FclShopListNode *row;
                 s16 itemKey = id;
                 node->key = itemKey;
@@ -3736,7 +3736,7 @@ NmContext *fclShopCreateBuyList(s32 shopMode, u32 options)
         flags |= 0x800;
     }
     shop = fclShopGetEntry(shopMode);
-    owner = FUN_003c58f0(0, 0x58, rows, 0x1a);
+    owner = nmCmdListCreate(0, 0x58, rows, 0x1a);
     work = nmContextManager(owner)->work;
     work->shopMode = shopMode;
     work->listKind = shopMode;
@@ -3787,19 +3787,19 @@ NmContext *fclShopCreateBuyList(s32 shopMode, u32 options)
 
             if ((other = FUN_003f39a0(shopMode, 1, options)) != NULL) {
                 result = (NmContext *)FUN_003f3e60(owner, other);
-                FUN_003c5a20(other);
+                nmCmdListDestroy(other);
             }
-            FUN_003c5a20(owner);
+            nmCmdListDestroy(owner);
             return result;
         }
         FUN_0017d610(shopMode);
         if ((other = FUN_003f3970(shopMode, options)) != NULL) {
             FUN_003f3dc0(owner, other);
-            FUN_003c5a20(other);
+            nmCmdListDestroy(other);
         }
     }
-    FUN_003c7000(owner, fclShopCompareListRows, 0);
-    FUN_003c6ee0(owner);
+    nmCmdListSortItems(owner, fclShopCompareListRows, 0);
+    nmCmdListRequestOpen(owner);
     {
         NmUpdateCallback update[8] = {fclShopListUpdateWeapon, fclShopListUpdateAccessory, fclShopListUpdateDrugstore,
                                 fclShopListUpdateCompany, fclShopListUpdateAntique, fclShopListUpdateAccessory,
@@ -3812,10 +3812,10 @@ NmContext *fclShopCreateBuyList(s32 shopMode, u32 options)
                               FUN_003f85a0, FUN_003f85a0};
         s32 positions[8][2] = {{42, 80}, {42, 80}, {42, 80}, {42, 58}, {57, 67}, {22, 67}, {22, 67}, {22, 67}};
 
-        FUN_003c5e80(owner, update[shopMode]);
-        FUN_003c5e20(owner, panel[shopMode]);
-        FUN_003c5ee0(owner, draw[shopMode]);
-        FUN_003c6d40(owner, positions[shopMode][0], positions[shopMode][1]);
+        nmCmdListSetUpdateCallback(owner, update[shopMode]);
+        nmCmdListSetDrawCallback(owner, panel[shopMode]);
+        nmCmdListSetItemCallback(owner, draw[shopMode]);
+        nmCmdListSetPosition(owner, positions[shopMode][0], positions[shopMode][1]);
     }
     if (shopMode == 4) {
         nmContextManager(owner)->fadeInFrames = 10;
@@ -3866,7 +3866,7 @@ NmContext *FUN_003f39a0(s32 title, s32 alt, u32 options)
         flags |= 0x800;
     }
     shop = fclShopGetEntry(title);
-    owner = FUN_003c58f0(0, 0x58, 5, 0x1a);
+    owner = nmCmdListCreate(0, 0x58, 5, 0x1a);
     if (shop->regularStock.count <= date.stockIndex) {
         stock = NULL;
     } else {
@@ -3907,7 +3907,7 @@ void FUN_003f3dc0(NmContext *owner, NmContext *nmlist)
 
     for (link = owner->list.head; link != NULL; link = link->next) {
         node = ((FclShopListMeta *)link->obj)->data;
-        if ((found = FUN_003c4bf0(nmlist, &nmlist->list, node->item.id)) != 0) {
+        if ((found = nmListFindNodeByKey(nmlist, &nmlist->list, node->item.id)) != 0) {
             nmListRemoveAndFreeNode(nmlist, &nmlist->list, found);
         } else {
             node->flags |= 0x80;
@@ -3922,7 +3922,7 @@ u32 FUN_003f3e60(NmContext *owner, NmContext *nmlist)
 
     while (link != NULL) {
         FclShopListNode *node = ((FclShopListMeta *)link->obj)->data;
-        NmNode *found = FUN_003c4bf0(nmlist, &nmlist->list, node->item.id);
+        NmNode *found = nmListFindNodeByKey(nmlist, &nmlist->list, node->item.id);
 
         if (found != 0) {
             nmListRemoveAndFreeNode(nmlist, &nmlist->list, found);
@@ -3939,10 +3939,10 @@ u32 FUN_003f3f00(FclShopListOwner *task)
 {
     u32 result = FUN_003fa1e0(task);
 
-    if (FUN_003c6ce0(task) != 0 || FUN_003c6d10(task) != 0) {
+    if (nmCmdListGetMovedDown(task) != 0 || nmCmdListGetMovedUp(task) != 0) {
         sdkSndStartStream(0, 0, 0, 0);
     }
-    if (FUN_003c6ca0(task) != 0 || FUN_003c6cc0(task) != 0) {
+    if (nmCmdListWasPagedDown(task) != 0 || nmCmdListWasPagedUp(task) != 0) {
         sdkSndStartStream(0, 0, 0, 5);
     }
     return result;
@@ -3961,7 +3961,7 @@ void fclShopListDrawPanelWeapon(s32 x, s32 y, u32 alpha, void* context)
 
     x += work->pose.x;
     y += work->pose.y;
-    switch (FUN_003c6e10(owner)) {
+    switch (nmCmdListGetDisplayState(owner)) {
     case 12:
         panelAlpha = 255;
         break;
@@ -4033,7 +4033,7 @@ void fclShopListDrawPanelAccessory(s32 x, s32 y, u32 alpha, void* context)
 
     x += work->pose.x;
     y += work->pose.y;
-    switch (FUN_003c6e10(owner)) {
+    switch (nmCmdListGetDisplayState(owner)) {
     case 12:
         panelAlpha = 255;
         break;
@@ -4093,7 +4093,7 @@ void fclShopListDrawPanelDrugstore(s32 x, s32 y, u32 alpha, void* context)
 
     x += work->pose.x;
     y += work->pose.y;
-    switch (FUN_003c6e10(owner)) {
+    switch (nmCmdListGetDisplayState(owner)) {
     case 12:
         panelAlpha = 255;
         break;
@@ -4152,7 +4152,7 @@ void fclShopListDrawPanelCompany(s32 x, s32 y, u32 alpha, void* context)
 
     x += work->pose.x;
     y += work->pose.y;
-    switch (FUN_003c6e10(owner)) {
+    switch (nmCmdListGetDisplayState(owner)) {
     case 12:
         panelAlpha = 255;
         break;
@@ -4264,7 +4264,7 @@ void fclShopListDrawPanelAntique(s32 x, s32 y, u32 alpha, void* context)
     pose = &work->pose;
     x += work->pose.x;
     y += work->pose.y;
-    switch (FUN_003c6e10(owner)) {
+    switch (nmCmdListGetDisplayState(owner)) {
     case 12:
         panelAlpha = 255;
         break;
@@ -4977,27 +4977,27 @@ void FUN_003f7a80(s32 x, s32 y, u32 alpha, NmContext *owner, NmNode *node)
     FclShopListWork *work = nmContextManager(owner)->work;
 
     if (work->listKind == -1 && (entry->item.attrs & 0x1000) != 0) {
-        FUN_003c7e20(x, y, 0.0f, alpha | 0xffffff00, 1, 5, 2, entry->item.slot);
+        nmHelpMessageDraw(x, y, 0.0f, alpha | 0xffffff00, 1, 5, 2, entry->item.slot);
         return;
     }
     if ((entry->item.attrs & 0x1000) != 0) {
         u8 effect = func_001715f0(entry->item.id);
         switch (effect) {
         case 0xff:
-            FUN_003c7e20(x, y, 0.0f, alpha | 0xffffff00, 1, 5, 1,
+            nmHelpMessageDraw(x, y, 0.0f, alpha | 0xffffff00, 1, 5, 1,
                          FCL_SHOP_PACK_WORD(entry->item.id, entry->item.effect));
             break;
         case 0:
-            FUN_003c7e20(x, y, 0.0f, alpha | 0xffffff00, 1, 5, 1,
+            nmHelpMessageDraw(x, y, 0.0f, alpha | 0xffffff00, 1, 5, 1,
                          FCL_SHOP_PACK_WORD(entry->item.id, 0));
             break;
         default:
-            FUN_003c7e20(x, y, 0.0f, alpha | 0xffffff00, 1, 5, 1,
+            nmHelpMessageDraw(x, y, 0.0f, alpha | 0xffffff00, 1, 5, 1,
                          FCL_SHOP_PACK_WORD(entry->item.id, effect));
             break;
         }
     } else {
-        FUN_003c7e20(x, y, 0.0f, alpha | 0xffffff00, 1, 5, 0, entry->item.id);
+        nmHelpMessageDraw(x, y, 0.0f, alpha | 0xffffff00, 1, 5, 0, entry->item.id);
     }
 }
 
@@ -5009,13 +5009,13 @@ void FUN_003f7c60(s32 x, s32 y, u32 alpha, NmContext *owner, NmNode *node)
     FclShopListWork *work = nmContextManager(owner)->work;
 
     if (work->listKind == -1 && (entry->item.attrs & 0x1000) != 0) {
-        FUN_003c7e20(x, y, 0.0f, alpha | 0xffffff00, 1, 5, 2, entry->item.slot);
+        nmHelpMessageDraw(x, y, 0.0f, alpha | 0xffffff00, 1, 5, 2, entry->item.slot);
         return;
     }
     if ((entry->item.attrs & 0x1000) != 0) {
-        FUN_003c7e20(x, y, 0.0f, alpha | 0xffffff00, 1, 5, 1, FCL_SHOP_PACK_WORD(entry->item.id, entry->item.effect));
+        nmHelpMessageDraw(x, y, 0.0f, alpha | 0xffffff00, 1, 5, 1, FCL_SHOP_PACK_WORD(entry->item.id, entry->item.effect));
     } else {
-        FUN_003c7e20(x, y, 0.0f, alpha | 0xffffff00, 1, 5, 0, entry->item.id);
+        nmHelpMessageDraw(x, y, 0.0f, alpha | 0xffffff00, 1, 5, 0, entry->item.id);
     }
 }
 
@@ -5180,7 +5180,7 @@ void FUN_003f85a0(s32 x, s32 y, u32 alpha, void* context, void* node)
     FclShopListLink * link = node;
     FclShopListWork *work;
 
-    switch (FUN_003c6e10(owner)) {
+    switch (nmCmdListGetDisplayState(owner)) {
     case 0xc:
         FUN_003f7d50(x, y, alpha, owner, link);
         break;
@@ -5204,7 +5204,7 @@ void fclShopListDrawRowWeapon(s32 x, s32 y, u32 alpha, void* context, void* node
     FclShopListWork *work;
 
     work = nmContextManager(owner)->work;
-    switch (FUN_003c6e10(owner)) {
+    switch (nmCmdListGetDisplayState(owner)) {
     case 12:
         if (owner->list.cursor == link) {
             fclDrawPackSprite(x, y, 0.0f, alpha, 0x25, 0);
@@ -5259,7 +5259,7 @@ static inline void fclShopDrawSlidingStock(s32 x, s32 y, u32 alpha, FclShopListO
     fade = 0;
     step = 0;
     work = nmContextManager(owner)->work;
-    switch (FUN_003c6e10(owner)) {
+    switch (nmCmdListGetDisplayState(owner)) {
     case 12: {
         NmManager *manager;
         FclShopListMeta *top;
@@ -5376,7 +5376,7 @@ void fclShopListDrawRowCompany(s32 x, s32 y, u32 alpha, void* context, void* nod
     fade = 0;
     step = 0;
     work = nmContextManager(owner)->work;
-    switch (FUN_003c6e10(owner)) {
+    switch (nmCmdListGetDisplayState(owner)) {
     case 12: {
         NmManager *manager;
         FclShopListMeta *top;
@@ -5477,7 +5477,7 @@ void fclShopListDrawRowAntique(s32 x, s32 y, u32 alpha, void* context, void* nod
         draw = fclShopDrawListRow;
         break;
     }
-    switch (FUN_003c6e10(owner)) {
+    switch (nmCmdListGetDisplayState(owner)) {
     case 12: {
         NmManager *manager;
         FclShopListMeta *top;
@@ -5598,7 +5598,7 @@ u32 fclShopAddOwnedEquipRows(FclShopListOwner *owner,u32 mask)
     bits = datGetEquipmentType(PC_HERO,slot);
     if ((((mask & bits) != 0) && ((ok = fclShopMakeItemFromEquipSlot(PC_HERO,&item,slot)) != 0)) &&
        ((ok = FUN_003f98f0(slot & 0xffff)) != 0)) {
-      link = (FclShopListLink *)FUN_003c5a40(owner,owner->list.count + 1,0x20,0);
+      link = (FclShopListLink *)nmCmdListAddItem(owner,owner->list.count + 1,0x20,0);
       node = (FclShopListNode *)((FclShopListMeta *)link->obj)->data;
       memcpy(&node->item,&item,0x1c);
       if (((item.attrs & 0x1000) != 0) &&
@@ -5632,7 +5632,7 @@ u32 fclShopRefreshSellRow(NmContext* ctx, NmNode* selected)
         }
     }
     if (row->item.count == 0) {
-        FUN_003c5fa0(ctx, selected);
+        nmCmdListRemoveItem(ctx, selected);
     }
     return 0;
 }
@@ -5711,7 +5711,7 @@ s32 FUN_003f9cb0(const void *leftEntry, const void *rightEntry)
   return result;
 }
 
-// Hidden sibling: only referenced via FUN_003c7000(task,0x3f9cb0,0) as a
+// Hidden sibling: only referenced via nmCmdListSortItems(task,0x3f9cb0,0) as a
 // raw callback pointer literal in fclShopCreateSellList below, never via jal, so
 // Ghidra's boundary scan absorbed it into fclShopRefreshSellRow's window (784B
 // instead of the true 400B). Splitting it out here as its own function
@@ -5746,7 +5746,7 @@ static const FclShopMenuItemCallbacks sFclStockItemPreset = {{
     FUN_003f85a0, FUN_003f85a0
 }};
 /* Create the SELL item list of a shop.
- * Creates the list context (FUN_003c58f0), adds the hero's sellable equipment (fclShopAddOwnedEquipRows) and
+ * Creates the list context (nmCmdListCreate), adds the hero's sellable equipment (fclShopAddOwnedEquipRows) and
  * consumables (FUN_003f2240 per consumable id), sorts with FUN_003f9cb0 and installs the SELL list callbacks. */
 // FUN_003F9E30
 NmContext *fclShopCreateSellList(s32 mode)
@@ -5763,7 +5763,7 @@ NmContext *fclShopCreateSellList(s32 mode)
         FclShopMenuUpdateCallbacks updateFns;
     } rows;
 
-    owner = FUN_003c58f0(0, 0x58, 5, 0x1a);
+    owner = nmCmdListCreate(0, 0x58, 5, 0x1a);
     work = nmContextManager(owner)->work;
     work->shopMode = mode;
     work->listKind = -1;
@@ -5773,7 +5773,7 @@ NmContext *fclShopCreateSellList(s32 mode)
             break;
         }
         if (FUN_003f2240(&rows.item, itemId) != 0 && FUN_003f98f0((u16)itemId) != 0) {
-            NmNode *link = FUN_003c5a40(owner, owner->list.count + 1, sizeof(FclShopListNode), 0);
+            NmNode *link = nmCmdListAddItem(owner, owner->list.count + 1, sizeof(FclShopListNode), 0);
             FclShopListNode *entry = ((FclShopListMeta *)link->obj)->data;
             memcpy(&entry->item, &rows.item, sizeof(rows.item));
             entry->item.price >>= 2;
@@ -5782,17 +5782,17 @@ NmContext *fclShopCreateSellList(s32 mode)
             }
         }
     }
-    FUN_003c7000(owner, FUN_003f9cb0, 0);
-    FUN_003c6ee0(owner);
+    nmCmdListSortItems(owner, FUN_003f9cb0, 0);
+    nmCmdListRequestOpen(owner);
     {
         rows.updateFns = sFclStockUpdatePreset;
         rows.drawFns = sFclStockDrawPreset;
         rows.itemFns = sFclStockItemPreset;
-        FUN_003c5e80(owner, rows.updateFns.fn[mode]);
-        FUN_003c5e20(owner, rows.drawFns.fn[mode]);
-        FUN_003c5ee0(owner, rows.itemFns.fn[mode]);
+        nmCmdListSetUpdateCallback(owner, rows.updateFns.fn[mode]);
+        nmCmdListSetDrawCallback(owner, rows.drawFns.fn[mode]);
+        nmCmdListSetItemCallback(owner, rows.itemFns.fn[mode]);
     }
-    FUN_003c6d40(owner, positions[mode][0], positions[mode][1]);
+    nmCmdListSetPosition(owner, positions[mode][0], positions[mode][1]);
     nmContextManager(owner)->fadeInFrames = 20;
     nmContextManager(owner)->fadeOutFrames = 10;
     return owner;
@@ -5803,10 +5803,10 @@ u32 FUN_003fa0d0(FclShopListOwner *task)
 {
     u32 result = FUN_003fa1e0(task);
 
-    if (FUN_003c6ce0(task) != 0 || FUN_003c6d10(task) != 0) {
+    if (nmCmdListGetMovedDown(task) != 0 || nmCmdListGetMovedUp(task) != 0) {
         sdkSndStartStream(0, 0, 0, 0);
     }
-    if (FUN_003c6ca0(task) != 0 || FUN_003c6cc0(task) != 0) {
+    if (nmCmdListWasPagedDown(task) != 0 || nmCmdListWasPagedUp(task) != 0) {
         sdkSndStartStream(0, 0, 0, 5);
     }
     return result;
@@ -5835,7 +5835,7 @@ u32 FUN_003fa1b0(FclShopListOwner *owner)
 
 u32 FUN_003fa1e0(NmContext *task)
 {
-  return FUN_003c6270(task) == 3;
+  return nmCmdListUpdate(task) == 3;
 }
 
 /* Per-frame update callback of the police-box BUY and SELL lists. */
@@ -5847,7 +5847,7 @@ void fclShopListUpdateWeapon(void* context)
     s16 frame;
     s32 step;
 
-    switch (FUN_003c6e10(owner)) {
+    switch (nmCmdListGetDisplayState(owner)) {
     case 0xc:
         frame = nmContextManager(owner)->frame;
         work->pose.x = 0;
@@ -5916,7 +5916,7 @@ void fclShopListUpdateAccessory(void* context)
     s32 step;
     u32 state;
 
-    state = FUN_003c6e10(owner);
+    state = nmCmdListGetDisplayState(owner);
     if (state != 1) {
         switch (state) {
         case 0xc:
@@ -5978,7 +5978,7 @@ void fclShopListUpdateDrugstore(void* context)
     s32 step;
     u32 state;
 
-    state = FUN_003c6e10(owner);
+    state = nmCmdListGetDisplayState(owner);
     if (state != 1) {
         switch (state) {
         case 0xc:
@@ -6040,7 +6040,7 @@ void fclShopListUpdateCompany(void* context)
     s32 step;
     u32 state;
 
-    state = FUN_003c6e10(owner);
+    state = nmCmdListGetDisplayState(owner);
     if (state != 1) {
         switch (state) {
         case 0xc:
@@ -6102,7 +6102,7 @@ void fclShopListUpdateAntique(void* context)
     s32 step;
     u32 state;
 
-    state = FUN_003c6e10(owner);
+    state = nmCmdListGetDisplayState(owner);
     switch (state) {
     case 0xc:
         frame = nmContextManager(owner)->frame;
@@ -6468,7 +6468,7 @@ int fclShopQuantityPanelUpdate(FclShopQuantityPanel *panel)
     case FCL_QUANTITY_CONFIRM:
         if (nmMesWindowCurrentOpenState() == 0) {
             nmMesWindowReleaseCurrent();
-            if (nmMesWindowCurrentAnimFlag() == 0) {
+            if (nmMesWindowGetCurrentChoice() == 0) {
                 quantity->flags |= FCL_QUANTITY_ACCEPTED;
             } else {
                 quantity->flags |= FCL_QUANTITY_CANCELLED;
@@ -6487,12 +6487,12 @@ int fclShopQuantityPanelUpdate(FclShopQuantityPanel *panel)
             sprintf(priceText, sFclStockCountFormat, quantity->item.price * quantity->value);
             nmMesWindowSetCurrentString(0, priceText);
             if ((quantity->flags & FCL_QUANTITY_BUYING) != 0) {
-                FUN_003c7430(4);
+                nmMesWindowRequestCurrentMessage(4);
             } else if ((quantity->flags & FCL_QUANTITY_SELLING) != 0) {
-                FUN_003c7430(6);
+                nmMesWindowRequestCurrentMessage(6);
             }
-            FUN_003c74e0(0);
-            nmMesWindowSetCurrentFlag(0);
+            nmMesWindowQueueCurrentChoice(0);
+            nmMesWindowSetCurrentDefaultChoice(0);
         } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) ||
                    (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_CIRCLE)) {
             sdkSndStartStream(0, 0, 0, 2);
@@ -6824,13 +6824,13 @@ void FUN_003fcad0(s32 unusedX, s32 unusedY, u32 alpha, void* context)
     FclShopListWork *work = nmContextManager(owner)->work;
 
     if (work->listKind == -1 && (entry->item.attrs & 0x1000) != 0) {
-        FUN_003c7e20(0x125, 0xe3, 0.0f, alpha | 0xffffff00, 1, 5, 2, entry->item.slot);
+        nmHelpMessageDraw(0x125, 0xe3, 0.0f, alpha | 0xffffff00, 1, 5, 2, entry->item.slot);
         return;
     }
     if ((entry->item.attrs & 0x1000) != 0) {
-        FUN_003c7e20(0x125, 0xe3, 0.0f, alpha | 0xffffff00, 1, 5, 1, FCL_SHOP_PACK_WORD(entry->item.id, entry->item.effect));
+        nmHelpMessageDraw(0x125, 0xe3, 0.0f, alpha | 0xffffff00, 1, 5, 1, FCL_SHOP_PACK_WORD(entry->item.id, entry->item.effect));
     } else {
-        FUN_003c7e20(0x125, 0xe3, 0.0f, alpha | 0xffffff00, 1, 5, 0, entry->item.id);
+        nmHelpMessageDraw(0x125, 0xe3, 0.0f, alpha | 0xffffff00, 1, 5, 0, entry->item.id);
     }
 }
 // FUN_003FCBE0
@@ -6944,13 +6944,13 @@ void FUN_003fd030(s32 unusedX, s32 unusedY, u32 alpha, void* context)
     FclShopListWork *work = nmContextManager(owner)->work;
 
     if (work->listKind == -1 && (entry->item.attrs & 0x1000) != 0) {
-        FUN_003c7e20(0x53, 0xfa, 0.0f, alpha | 0xffffff00, 1, 5, 2, entry->item.slot);
+        nmHelpMessageDraw(0x53, 0xfa, 0.0f, alpha | 0xffffff00, 1, 5, 2, entry->item.slot);
         return;
     }
     if ((entry->item.attrs & 0x1000) != 0) {
-        FUN_003c7e20(0x53, 0xfa, 0.0f, alpha | 0xffffff00, 1, 5, 1, FCL_SHOP_PACK_WORD(entry->item.id, entry->item.effect));
+        nmHelpMessageDraw(0x53, 0xfa, 0.0f, alpha | 0xffffff00, 1, 5, 1, FCL_SHOP_PACK_WORD(entry->item.id, entry->item.effect));
     } else {
-        FUN_003c7e20(0x53, 0xfa, 0.0f, alpha | 0xffffff00, 1, 5, 0, entry->item.id);
+        nmHelpMessageDraw(0x53, 0xfa, 0.0f, alpha | 0xffffff00, 1, 5, 0, entry->item.id);
     }
 }
 
@@ -7083,7 +7083,7 @@ u32 FUN_003fd7e0(void* unused0, void* node)
     FclShopListMeta *meta = (link->obj);
 
     fclPanelStreamDestroy(meta->result);
-    FUN_003c5a20(meta->task);
+    nmCmdListDestroy(meta->task);
     return 0;
 }
 
@@ -7114,7 +7114,7 @@ void FUN_003fd8e0(FclShopPartyList *handles)
 {
     FclShopListMeta *meta = (handles->owner->list.cursor->obj);
 
-    FUN_003c6ee0(meta->task);
+    nmCmdListRequestOpen(meta->task);
     fclPanelStreamStartShopPartyListPanel(handles->result, 0, 0, 0);
     fclPanelStreamStartShopPartyListPanel(handles->result, 3, 0, 0);
     fclPanelStreamStartShopPartyListPanel(meta->result, 1, 0, 5);
@@ -7142,34 +7142,34 @@ u32 FUN_003fd990(FclShopPartyList *party)
     }
     selected = owner->list.cursor;
     meta = selected->obj;
-    if ((FUN_003c6d80(meta->task) & 0x40000000) != 0) {
+    if ((nmCmdListGetStatus(meta->task) & 0x40000000) != 0) {
         if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_L1) || (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_L1)) {
-            if (selected != FUN_003c4d20(owner, &owner->list)) {
+            if (selected != nmListStepCursorBackward(owner, &owner->list)) {
                 s32 index;
                 FclShopListMeta *next;
                 NmContext *list;
                 sdkSndStartStream(0, 0, 0, 5);
-                FUN_003c6f10(meta->task);
+                nmCmdListRequestClose(meta->task);
                 fclPanelStreamStartShopPartyListPanel(meta->result, 1, 1, 0);
                 index = meta->task->list.cursor->id - 1;
                 next = owner->list.cursor->obj;
                 fclPanelStreamStartShopPartyListPanel(next->result, 1, 0, 5);
-                FUN_003c6ee0(next->task);
+                nmCmdListRequestOpen(next->task);
                 list = next->task;
                 FUN_003c4df0(list, &list->list, index);
             }
         } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_R1) || (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_R1)) {
-            if (selected != FUN_003c4c80(owner, &owner->list)) {
+            if (selected != nmListStepCursorForward(owner, &owner->list)) {
                 s32 index;
                 FclShopListMeta *next;
                 NmContext *list;
                 sdkSndStartStream(0, 0, 0, 5);
-                FUN_003c6f10(meta->task);
+                nmCmdListRequestClose(meta->task);
                 fclPanelStreamStartShopPartyListPanel(meta->result, 1, 1, 0);
                 index = meta->task->list.cursor->id - 1;
                 next = owner->list.cursor->obj;
                 fclPanelStreamStartShopPartyListPanel(next->result, 1, 0, 5);
-                FUN_003c6ee0(next->task);
+                nmCmdListRequestOpen(next->task);
                 list = next->task;
                 FUN_003c4df0(list, &list->list, index);
             }
@@ -7177,14 +7177,14 @@ u32 FUN_003fd990(FclShopPartyList *party)
             sdkSndStartStream(0, 0, 0, 4);
             for (row = party->owner->list.head; row != NULL; row = row->next) {
                 FclShopListMeta *member = row->obj;
-                FUN_003c6f10(member->task);
+                nmCmdListRequestClose(member->task);
             }
             result = 1;
             fclPanelStreamStartShopPartyListPanel(((FclShopListMeta *)owner->list.cursor->obj)->result, 1, 1, 0);
             fclPanelStreamStartShopPartyListPanel(party->result, 0, 1, 0);
             fclPanelStreamStartShopPartyListPanel(party->result, 3, 1, 0);
         }
-        FUN_003c4dc0(owner, &owner->list);
+        nmListResetCursorWalk(owner, &owner->list);
     }
     return result;
 }
@@ -7266,7 +7266,7 @@ u32 FUN_003fdf80(FclShopPartyList *handles)
         FclShopListMeta *meta = (link->obj);
 
         fclPanelStreamForEach(meta->result, FUN_003fdcc0, handles);
-        FUN_003c6380(meta->task);
+        nmCmdListDraw(meta->task);
     }
     return 0;
 }
@@ -7279,13 +7279,13 @@ static inline void fclShopListAddEquipRow(FclShopListOwner *list, s32 pcId, s32 
     s16 equipIdx = datGetEquipmentIdx((short)pcId, (short)i);
 
     fclShopMakeItemFromEquipSlot(pcId, &item, equipIdx);
-    link = (FclShopListLink *)FUN_003c5a40(list, list->list.count + 1, 0x20, 0);
+    link = (FclShopListLink *)nmCmdListAddItem(list, list->list.count + 1, 0x20, 0);
     memcpy(&((FclShopListNode *)((FclShopListMeta *)link->obj)->data)->item, &item, 0x1c);
 }
 
 /* measured: 003FE020 nd 18 -> 0; the row fill is an inlined helper (its item buffer sits below the table copies in the frame). */
 /* Create the equipped-items preview list of one party member.
- * Creates a 4-row list context (FUN_003c58f0) and adds the party member's four equipped items through the inline
+ * Creates a 4-row list context (nmCmdListCreate) and adds the party member's four equipped items through the inline
  * fclShopListAddEquipRow (fclShopMakeItemFromEquipSlot per slot). */
 // FUN_003FE020
 NmContext *fclShopCreateEquipList(s32 mode, s32 pcId)
@@ -7294,7 +7294,7 @@ NmContext *fclShopCreateEquipList(s32 mode, s32 pcId)
     FclShopListWork *work;
     s32 i;
 
-    list = FUN_003c58f0(0, 0x58, 5, 0x24);
+    list = nmCmdListCreate(0, 0x58, 5, 0x24);
     work = (FclShopListWork *)nmContextManager(list)->work;
     if ((mode != 0) && (mode != 1)) {
         K_Assert("fclShopMisc.c", 0x148a);
@@ -7308,9 +7308,9 @@ NmContext *fclShopCreateEquipList(s32 mode, s32 pcId)
         NmItemCallback draw[2] = {FUN_003fd010, FUN_003fd320};
         s32 size[4] = {26, 78, 26, 104};
 
-        FUN_003c5e20(list, update[mode]);
-        FUN_003c5ee0(list, draw[mode]);
-        FUN_003c6d40(list, size[mode * 2], size[mode * 2 + 1]);
+        nmCmdListSetDrawCallback(list, update[mode]);
+        nmCmdListSetItemCallback(list, draw[mode]);
+        nmCmdListSetPosition(list, size[mode * 2], size[mode * 2 + 1]);
     }
     nmContextManager(list)->fadeInFrames = 10;
     nmContextManager(list)->fadeOutFrames = 5;
@@ -7318,16 +7318,16 @@ NmContext *fclShopCreateEquipList(s32 mode, s32 pcId)
 }
 
 /* Per-frame input/sound helper of a party member's equipment list.
- * FUN_003c6270(task) then the list's cursor / tab sounds (sdkSndStartStream 0 and 5). */
+ * nmCmdListUpdate(task) then the list's cursor / tab sounds (sdkSndStartStream 0 and 5). */
 // FUN_003FE1F0
 u32 FUN_003fe1f0(FclShopListOwner *task)
 {
-    u32 finished = FUN_003c6270(task) == 3;
+    u32 finished = nmCmdListUpdate(task) == 3;
 
-    if (FUN_003c6ce0(task) != 0 || FUN_003c6d10(task) != 0) {
+    if (nmCmdListGetMovedDown(task) != 0 || nmCmdListGetMovedUp(task) != 0) {
         sdkSndStartStream(0, 0, 0, 0);
     }
-    if (FUN_003c6ca0(task) != 0 || FUN_003c6cc0(task) != 0) {
+    if (nmCmdListWasPagedDown(task) != 0 || nmCmdListWasPagedUp(task) != 0) {
         sdkSndStartStream(0, 0, 0, 5);
     }
     return finished;
@@ -7395,13 +7395,13 @@ NmContext *FUN_003fe3e0(s32 menuId)
     FclShopItem item;
     s32 personaIndex;
 
-    owner = FUN_003c58f0(0, 0x58, 7, 0x1a);
+    owner = nmCmdListCreate(0, 0x58, 7, 0x1a);
     work = nmContextManager(owner)->work;
     work->shopMode = menuId;
     work->listKind = -4;
     for (index = 0; (id = fclShopLandmarkId(index)) != 0; index++) {
         if (FUN_003f2240(&item, id) != 0) {
-            NmNode *link = FUN_003c5a40(owner, owner->list.count + 1, 0x20, NULL);
+            NmNode *link = nmCmdListAddItem(owner, owner->list.count + 1, 0x20, NULL);
             NmItem *row = link->obj;
             FclShopListNode *entry = row->work;
             memcpy(&entry->item, &item, sizeof(item));
@@ -7411,11 +7411,11 @@ NmContext *FUN_003fe3e0(s32 menuId)
         }
     }
     fclShopAddOwnedEquipRows(owner, 0xff00);
-    FUN_003c6ee0(owner);
-    FUN_003c5e80(owner, fclShopListUpdateAntique);
-    FUN_003c5e20(owner, fclShopListDrawPanelAntique);
-    FUN_003c5ee0(owner, fclShopListDrawRowAntique);
-    FUN_003c6d40(owner, 0x39, 0x48);
+    nmCmdListRequestOpen(owner);
+    nmCmdListSetUpdateCallback(owner, fclShopListUpdateAntique);
+    nmCmdListSetDrawCallback(owner, fclShopListDrawPanelAntique);
+    nmCmdListSetItemCallback(owner, fclShopListDrawRowAntique);
+    nmCmdListSetPosition(owner, 0x39, 0x48);
     nmContextManager(owner)->fadeInFrames = 11;
     nmContextManager(owner)->fadeOutFrames = 6;
     return owner;
@@ -7427,12 +7427,12 @@ NmContext *FUN_003fe3e0(s32 menuId)
 // FUN_003FE5D0
 u32 FUN_003fe5d0(FclShopListOwner *task)
 {
-    u32 finished = FUN_003c6270(task) == 3;
+    u32 finished = nmCmdListUpdate(task) == 3;
 
-    if (FUN_003c6ce0(task) != 0 || FUN_003c6d10(task) != 0) {
+    if (nmCmdListGetMovedDown(task) != 0 || nmCmdListGetMovedUp(task) != 0) {
         sdkSndStartStream(0, 0, 0, 0);
     }
-    if (FUN_003c6ca0(task) != 0 || FUN_003c6cc0(task) != 0) {
+    if (nmCmdListWasPagedDown(task) != 0 || nmCmdListWasPagedUp(task) != 0) {
         sdkSndStartStream(0, 0, 0, 5);
     }
     return finished;
@@ -7453,7 +7453,7 @@ u32 FUN_003fe690(NmContext* task, FclShopItem *item, s32 unused)
 
     for (i = 0; i < (s32)(datPersonaGetHeroStockCapacity() & 0xffff); i++) {
         if ((persona = (void *)datPersonaGetHeroPersona((s16)i)) != 0) {
-            link = (FclShopListLink *)FUN_003c5a40((FclShopListOwner *)task, ((FclShopListOwner *)task)->list.count + 1, 0x20, 0);
+            link = (FclShopListLink *)nmCmdListAddItem((FclShopListOwner *)task, ((FclShopListOwner *)task)->list.count + 1, 0x20, 0);
             node = ((FclShopListMeta *)link->obj)->data;
             memcpy(&((FclShopListNode *)node)->item, item, 0x1c);
             node->persona = persona;
@@ -7492,17 +7492,17 @@ NmContext *fclShopCreateFusionPersonaList(u16 title, FclShopItem *item)
     FclShopListWork *work;
     NmContext *task;
 
-    task = FUN_003c58f0(0, 0x58, 6, 0x1e);
+    task = nmCmdListCreate(0, 0x58, 6, 0x1e);
     owner = (FclShopListOwner *)task;
     work = nmContextManager(owner)->work;
     work->shopMode = title;
     work->listKind = -5;
     FUN_003fe690(task, item, 0);
-    FUN_003c6ee0(owner);
-    FUN_003c5e80(task, fclShopListUpdateAntique);
-    FUN_003c5e20(task, fclShopListDrawPanelAntique);
-    FUN_003c5ee0(task, fclShopListDrawRowAntique);
-    FUN_003c6d40(task, 0x19, 0x79);
+    nmCmdListRequestOpen(owner);
+    nmCmdListSetUpdateCallback(task, fclShopListUpdateAntique);
+    nmCmdListSetDrawCallback(task, fclShopListDrawPanelAntique);
+    nmCmdListSetItemCallback(task, fclShopListDrawRowAntique);
+    nmCmdListSetPosition(task, 0x19, 0x79);
     nmContextManager(owner)->fadeInFrames = 0xb;
     nmContextManager(owner)->fadeOutFrames = 6;
     return owner;
@@ -7511,12 +7511,12 @@ NmContext *fclShopCreateFusionPersonaList(u16 title, FclShopItem *item)
 // FUN_003FE950
 u32 FUN_003fe950(FclShopListOwner *task)
 {
-    u32 finished = FUN_003c6270(task) == 3;
+    u32 finished = nmCmdListUpdate(task) == 3;
 
-    if (FUN_003c6ce0(task) != 0 || FUN_003c6d10(task) != 0) {
+    if (nmCmdListGetMovedDown(task) != 0 || nmCmdListGetMovedUp(task) != 0) {
         sdkSndStartStream(0, 0, 0, 0);
     }
-    if (FUN_003c6ca0(task) != 0 || FUN_003c6cc0(task) != 0) {
+    if (nmCmdListWasPagedDown(task) != 0 || nmCmdListWasPagedUp(task) != 0) {
         sdkSndStartStream(0, 0, 0, 5);
     }
     return finished;
@@ -7542,7 +7542,7 @@ u32 fclShopAddOfferRows(FclShopListOwner *owner,FclShopOfferList *list,int unuse
     if ((row->flagId == 0) || ((flag = datGetFlag(row->flagId)) == 1)) {
       id = row->id;
       if ((id != 0) && (row->data[1] != 0)) {
-        link = (FclShopListLink *)FUN_003c5a40(owner,owner->list.count + 1,0x20,0);
+        link = (FclShopListLink *)nmCmdListAddItem(owner,owner->list.count + 1,0x20,0);
         link->key = (int)id;
         node = (FclShopListNode *)((FclShopListMeta *)link->obj)->data;
         flag = (short)id;
@@ -7634,7 +7634,7 @@ NmContext *fclShopCreateTradeList(s32 title, s32 alt)
     NmContext *owner;
     FclShopListWork *work;
 
-    owner = FUN_003c58f0(0, 0x58, 5, 0x1a);
+    owner = nmCmdListCreate(0, 0x58, 5, 0x1a);
     work = nmContextManager(owner)->work;
     work->shopMode = title;
     config = &PTR_DAT_006ad4a0;
@@ -7668,14 +7668,14 @@ NmContext *fclShopCreateTradeList(s32 title, s32 alt)
         FUN_0017d610(title);
         if ((filter = FUN_003ff150(title, alt)) != NULL) {
             FUN_003ff460(owner, filter);
-            FUN_003c5a20(filter);
+            nmCmdListDestroy(filter);
         }
     }
-    FUN_003c6ee0(owner);
-    FUN_003c5e80(owner, fclShopListUpdateAntique);
-    FUN_003c5e20(owner, fclShopListDrawPanelAntique);
-    FUN_003c5ee0(owner, fclShopListDrawRowAntique);
-    FUN_003c6d40(owner, 0x39, 0x48);
+    nmCmdListRequestOpen(owner);
+    nmCmdListSetUpdateCallback(owner, fclShopListUpdateAntique);
+    nmCmdListSetDrawCallback(owner, fclShopListDrawPanelAntique);
+    nmCmdListSetItemCallback(owner, fclShopListDrawRowAntique);
+    nmCmdListSetPosition(owner, 0x39, 0x48);
     nmContextManager(owner)->fadeInFrames = 10;
     nmContextManager(owner)->fadeOutFrames = 5;
     return owner;
@@ -7699,7 +7699,7 @@ NmContext *FUN_003ff150(s32 title, s32 alt)
     dat0017d6d0(title, &date);
     flags = fclShopGetOfferFlags();
     fclShopSetOfferFlags(date.offerFlags);
-    owner = FUN_003c58f0(0, 0x58, 5, 0x1a);
+    owner = nmCmdListCreate(0, 0x58, 5, 0x1a);
     work = nmContextManager(owner)->work;
     config = &PTR_DAT_006ad4a0;
     if (alt == 0) {
@@ -7741,7 +7741,7 @@ void FUN_003ff460(NmContext* menu, NmContext* filter)
     for (entry = menu->list.head; entry != NULL; entry = entry->next) {
         FclShopListNode* row = ((FclShopListMeta*)entry->obj)->data;
         NmNode* found;
-        if ((found = FUN_003c4bf0(filter, &filter->list, row->item.id)) != NULL) {
+        if ((found = nmListFindNodeByKey(filter, &filter->list, row->item.id)) != NULL) {
             FclShopListNode* other = ((FclShopListMeta*)found->obj)->data;
             s32 same = row->item.stat[1] == other->item.stat[1] &&
                   row->item.stat[0] == other->item.stat[0] &&
@@ -7760,12 +7760,12 @@ void FUN_003ff460(NmContext* menu, NmContext* filter)
 // FUN_003FF570
 u32 FUN_003ff570(FclShopListOwner *task)
 {
-    u32 finished = FUN_003c6270(task) == 3;
+    u32 finished = nmCmdListUpdate(task) == 3;
 
-    if (FUN_003c6ce0(task) != 0 || FUN_003c6d10(task) != 0) {
+    if (nmCmdListGetMovedDown(task) != 0 || nmCmdListGetMovedUp(task) != 0) {
         sdkSndStartStream(0, 0, 0, 0);
     }
-    if (FUN_003c6ca0(task) != 0 || FUN_003c6cc0(task) != 0) {
+    if (nmCmdListWasPagedDown(task) != 0 || nmCmdListWasPagedUp(task) != 0) {
         sdkSndStartStream(0, 0, 0, 5);
     }
     return finished;
@@ -7869,27 +7869,27 @@ void FUN_003ffbb0(FclShopListOwner *owner, FclShopListLink *firstLink)
         switch (node->kind) {
         case 1:
             mode = fclShopGetMode();
-            task = FUN_003c58f0(0, 0x58, 5, 0x1a);
+            task = nmCmdListCreate(0, 0x58, 5, 0x1a);
             result = FUN_003f2f70(task, mode, 0);
-            FUN_003c5a20(task);
+            nmCmdListDestroy(task);
             if (result == 0) {
                 node->flags |= 1;
             }
             break;
         case 5:
             mode = fclShopGetMode();
-            task = FUN_003c58f0(0, 0x58, 5, 0x1a);
+            task = nmCmdListCreate(0, 0x58, 5, 0x1a);
             result = FUN_003f2f70(task, mode, 1);
-            FUN_003c5a20(task);
+            nmCmdListDestroy(task);
             if (result == 0) {
                 node->flags |= 1;
             }
             break;
         case 6:
             mode = fclShopGetMode();
-            task = FUN_003c58f0(0, 0x58, 5, 0x1a);
+            task = nmCmdListCreate(0, 0x58, 5, 0x1a);
             result = FUN_003f2f70(task, mode, 2);
-            FUN_003c5a20(task);
+            nmCmdListDestroy(task);
             if (result == 0) {
                 node->flags |= 1;
             }
@@ -8067,7 +8067,7 @@ FclShopMenu *fclShopMenuCreate(s32 mode)
         }
         break;
     }
-    owner = FUN_003c58f0(0, 0xc, 0xa, id);
+    owner = nmCmdListCreate(0, 0xc, 0xa, id);
     handles = nmContextManager(owner)->work;
     handles->owner = owner;
     helper = nmListAllocContext(4, NULL, NULL, NULL);
@@ -8077,15 +8077,15 @@ FclShopMenu *fclShopMenuCreate(s32 mode)
     for (i = 0; i < count; i++) {
         s32 kind = items.kinds[i];
 
-        node = FUN_003c5a40(owner, kind, 8, NULL);
+        node = nmCmdListAddItem(owner, kind, 8, NULL);
         ((FclShopMenuNode *)((FclShopListMeta *)node->obj)->data)->kind = items.kinds[i];
         FUN_003ffbb0(owner, node);
     }
-    FUN_003c6d60(owner, 0x800);
-    FUN_003c6d40(owner, x, y);
-    FUN_003c6ee0(owner);
-    FUN_003c5e20(owner, draw);
-    FUN_003c5ee0(owner, itemDraw);
+    nmCmdListAddFlags(owner, 0x800);
+    nmCmdListSetPosition(owner, x, y);
+    nmCmdListRequestOpen(owner);
+    nmCmdListSetDrawCallback(owner, draw);
+    nmCmdListSetItemCallback(owner, itemDraw);
     nmContextManager(owner)->fadeInFrames = 10;
     nmContextManager(owner)->fadeOutFrames = 10;
     return handles;
@@ -8098,13 +8098,13 @@ void fclShopMenuDestroy(FclShopMenu *handles)
         if (handles->helper != 0) {
             nmListDestroyContext(handles->helper);
         }
-        FUN_003c5a20(handles->owner);
+        nmCmdListDestroy(handles->owner);
     }
 }
 
 // W417 failed shape probes: top-level inversion nd342, direct sentinel return nd340, nested branch restructure nd291, flag/inner reorder nd207, direct zero return nd205, branch return nd31 (obj664), and final direct return nd137 (obj668); reverted. The explicit branch return 4 is exact.
 /* Per-frame input of the shop's top menu; returns the chosen row id.
- * Returns -1 on cancel (FUN_003c6270 == 2), 0 while idle, the picked row's id (greyed rows play the error sound 8 and
+ * Returns -1 on cancel (nmCmdListUpdate == 2), 0 while idle, the picked row's id (greyed rows play the error sound 8 and
  * return 0), 4 on the back button. */
 // FUN_004003F0
 
@@ -8117,32 +8117,32 @@ u32 fclShopMenuUpdate(FclShopMenu* handles)
     u32 result;
 
     owner = handles->owner;
-    if (FUN_003c6270(owner) == 2) {
+    if (nmCmdListUpdate(owner) == 2) {
         return 0xffffffff;
     }
     selected = owner->list.cursor;
-    link = (FclShopListLink*)FUN_003c6c50(owner);
+    link = (FclShopListLink*)nmCmdListGetConfirmed(owner);
     if (link != 0) {
         if ((*(u32*)((FclShopListMeta *)link->obj)->data & 1) != 0) {
             sdkSndStartStream(0, 0, 0, 8);
             return 0;
         }
-        FUN_003c6ea0(owner);
+        nmCmdListLockInput(owner);
         sdkSndStartStream(0, 0, 0, 1);
         result = link->id;
-        FUN_003c6f10(owner);
+        nmCmdListRequestClose(owner);
         FclShopSpawnMarker(handles, selected, 5, 0);
         return result;
     }
-    link = (FclShopListLink*)FUN_003c6c80(owner);
+    link = (FclShopListLink*)nmCmdListIsCancelled(owner);
     if (link != 0) {
-        FUN_003c6ea0(owner);
+        nmCmdListLockInput(owner);
         sdkSndStartStream(0, 0, 0, 2);
-        FUN_003c6f10(owner);
+        nmCmdListRequestClose(owner);
         FclShopSpawnMarker(handles, selected, 5, 0);
         return 4;
     }
-    if (FUN_003c6ce0(owner) != 0 || FUN_003c6d10(owner) != 0) {
+    if (nmCmdListGetMovedDown(owner) != 0 || nmCmdListGetMovedUp(owner) != 0) {
         sdkSndStartStream(0, 0, 0, 0);
         FclShopSpawnMarker(handles, selected, 7, 1);
     }
@@ -8152,7 +8152,7 @@ u32 fclShopMenuUpdate(FclShopMenu* handles)
 // FUN_00400690
 u32 FUN_00400690(FclShopMenu *handles)
 {
-    FUN_003c6380(handles->owner);
+    nmCmdListDraw(handles->owner);
     return 0;
 }
 
@@ -8318,7 +8318,7 @@ void fclShopMenuDrawRow(s32 x, s32 y, u32 alpha, void* context, void* node)
 {
     FclShopListOwner* owner = context;
     FclShopListLink* link = node;
-    switch (FUN_003c6e10(owner)) {
+    switch (nmCmdListGetDisplayState(owner)) {
     case 0xc:
         FclShopDrawBadge(x, y, alpha, owner, link);
         break;
@@ -9131,7 +9131,7 @@ static inline void fclShopFormatSlotName(char *text, s32 kind, const FclShopSlot
 // FUN_00402800
 void FUN_00402800(s16 slot)
 {
-    s32 window = FUN_003c7d60(8);
+    s32 window = nmMesWindowGetHandle(8);
     FclShopRequirement *requirement = fclShopGetRequestRequirement(slot);
     FclShopReward *reward = fclShopGetRequestReward(slot);
     char text[32];
@@ -9174,7 +9174,7 @@ void FUN_00402800(s16 slot)
 #pragma push
 #pragma opt_propagation off
 /* Set the message window arguments (item names, counts, dates) of a request text.
- * The same formatting but into the message window arguments (nmMesWindowSetCurrentString x8 / func_003c7c20 x4). */
+ * The same formatting but into the message window arguments (nmMesWindowSetCurrentString x8 / nmMesWindowSetCurrentValue x4). */
 // FUN_00402C80
 void FUN_00402c80(s16 slot)
 {
@@ -9186,21 +9186,21 @@ void FUN_00402c80(s16 slot)
     nmMesWindowSetCurrentString(0, text);
     if (requirement->kind == 0) {
         s32 category;
-        FUN_003c7c20(2, (s16)requirement->value.item.id, 0x11);
+        nmMesWindowSetCurrentValue(2, (s16)requirement->value.item.id, 0x11);
         if ((requirement->bits & 2) != 0) {
             category = 2;
         } else {
             category = requirement->value.item.category;
         }
-        FUN_003c7c20(3, category, 0x11);
+        nmMesWindowSetCurrentValue(3, category, 0x11);
     }
     sprintf(text, sFclStockCountFormat, requirement->count);
     nmMesWindowSetCurrentString(1, text);
     fclShopFormatSlotName(text, reward->kind, &reward->value);
     nmMesWindowSetCurrentString(5, text);
     if (reward->kind == 0) {
-        FUN_003c7c20(7, (s16)reward->value.item.id, 0x11);
-        FUN_003c7c20(8, reward->value.item.category, 0x11);
+        nmMesWindowSetCurrentValue(7, (s16)reward->value.item.id, 0x11);
+        nmMesWindowSetCurrentValue(8, reward->value.item.category, 0x11);
     }
     sprintf(text, sFclStockCountFormat, reward->count);
     nmMesWindowSetCurrentString(6, text);
@@ -9243,7 +9243,7 @@ void FUN_00403130(s32 x, s32 y, s32 depth, s32 color, s32 unk0, s32 unk1, s32 sl
     datSetFlag(FLG_MES_RW_ALLOC, 1);
     FUN_00402800(slot);
     datSetFlag(FLG_MES_RW_ALLOC, 0);
-    FUN_003c7e20(x, y, depth, color, unk0, unk1, 6, FUN_00403760(slot));
+    nmHelpMessageDraw(x, y, depth, color, unk0, unk1, 6, FUN_00403760(slot));
 }
 #pragma pop
 
@@ -9251,7 +9251,7 @@ void FUN_00403130(s32 x, s32 y, s32 depth, s32 color, s32 unk0, s32 unk1, s32 sl
 void FUN_00403220(s32 x, s32 y, s32 depth, s32 color, s32 unk0, s32 unk1, s32 slot)
 {
     FUN_00402800(slot);
-    FUN_003c7e20(x, y, depth, color, unk0, unk1, 6, FUN_00403780(slot));
+    nmHelpMessageDraw(x, y, depth, color, unk0, unk1, 6, FUN_00403780(slot));
 }
 
 // FUN_004032F0
@@ -9952,7 +9952,7 @@ void fclShopFillRequestRows(FclShopListOwner* owner)
             if (candidate->reward.stat[5] != 0) {
                 if (FclShopSlotIsAvailable(row)) {
                     FclShopSlotMenuItem* item;
-                    link = FUN_003c5a40(owner, owner->list.count + 1, sizeof(FclShopSlotMenuItem), NULL);
+                    link = nmCmdListAddItem(owner, owner->list.count + 1, sizeof(FclShopSlotMenuItem), NULL);
                     item = ((FclShopListMeta*)link->obj)->data;
                     item->slot = index;
                     item->list = fclPanelStreamCreate(NULL);
@@ -10113,7 +10113,7 @@ s32 FUN_00405a90(u32 unused0, FclShopListLink *link)
 }
 
 /* Create the request list (Accept list or the accepted-requests Cancel list) of the Elizabeth counter.
- * Creates the list context (FUN_003c58f0): mode 0 fills it with the requests on offer (fclShopFillRequestRows),
+ * Creates the list context (nmCmdListCreate): mode 0 fills it with the requests on offer (fclShopFillRequestRows),
  * otherwise with the accepted requests (datCountRequests count, datFindRequestSlot records). */
 // FUN_00405AC0
 
@@ -10130,7 +10130,7 @@ NmContext *fclShopCreateRequestList(s32 shopMode, s32 mode)
     s32 slot;
     s32 state;
 
-    task = FUN_003c58f0(0, 0xc, 5, 0x1c);
+    task = nmCmdListCreate(0, 0xc, 5, 0x1c);
     owner = task;
     work = nmContextManager(owner)->work;
     if (mode == 0) {
@@ -10139,7 +10139,7 @@ NmContext *fclShopCreateRequestList(s32 shopMode, s32 mode)
         count = datCountRequests();
         for (slot = 0; slot < count; slot++) {
             ref = (FclShopRequestRecord *)datGetRequestSlotValue(slot);
-            link = (FclShopListLink*)FUN_003c5a40(owner, owner->list.count + 1, 0xc, 0);
+            link = (FclShopListLink*)nmCmdListAddItem(owner, owner->list.count + 1, 0xc, 0);
             item = ((FclShopListMeta *)link->obj)->data;
             item->slot = ref->requestId;
             item->list = fclPanelStreamCreate(0);
@@ -10158,11 +10158,11 @@ NmContext *fclShopCreateRequestList(s32 shopMode, s32 mode)
     }
     FUN_00405e00(owner);
     work->list = fclPanelStreamCreate(0);
-    FUN_003c6ee0(owner);
-    FUN_003c5f40(task, FUN_00405a90);
-    FUN_003c5e20(task, FUN_00407180);
-    FUN_003c5ee0(task, FUN_00407210);
-    FUN_003c6d40(task, 0, 0);
+    nmCmdListRequestOpen(owner);
+    nmCmdListSetExitCallback(task, FUN_00405a90);
+    nmCmdListSetDrawCallback(task, FUN_00407180);
+    nmCmdListSetItemCallback(task, FUN_00407210);
+    nmCmdListSetPosition(task, 0, 0);
     nmContextManager(owner)->fadeInFrames = 10;
     nmContextManager(owner)->fadeOutFrames = 10;
     FUN_00404750(task, 6, 0);
@@ -10182,7 +10182,7 @@ void fclShopRequestListDestroy(FclShopListOwner *owner)
     FclShopSlotMenuWork *work = nmContextManager(owner)->work;
 
     fclPanelStreamDestroy(work->list);
-    FUN_003c5a20(owner);
+    nmCmdListDestroy(owner);
 }
 
 // FUN_00405DB0
@@ -10201,7 +10201,7 @@ s32 FUN_00405db0(const void *leftEntry, const void *rightEntry)
 // FUN_00405E00
 void FUN_00405e00(FclShopListOwner *owner)
 {
-    FUN_003c7000(owner, FUN_00405db0, 0);
+    nmCmdListSortItems(owner, FUN_00405db0, 0);
 }
 
 // FUN_00405E30
@@ -10215,12 +10215,12 @@ u32 FUN_00405e30(FclShopListOwner *owner)
     for (link = owner->list.head; link != NULL; link = link->next) {
         fclPanelStreamUpdate(((FclShopSlotMenuItem *)((FclShopListMeta *)link->obj)->data)->list);
     }
-    finished = FUN_003c6270(owner);
+    finished = nmCmdListUpdate(owner);
     finished = (finished == 3);
-    if (FUN_003c6ce0(owner) != 0 || FUN_003c6d10(owner) != 0) {
+    if (nmCmdListGetMovedDown(owner) != 0 || nmCmdListGetMovedUp(owner) != 0) {
         sdkSndStartStream(0, 0, 0, 0);
     }
-    if (FUN_003c6ca0(owner) != 0 || FUN_003c6cc0(owner) != 0) {
+    if (nmCmdListWasPagedDown(owner) != 0 || nmCmdListWasPagedUp(owner) != 0) {
         sdkSndStartStream(0, 0, 0, 5);
     }
     FUN_00404750(owner, 1, 1);
@@ -10374,7 +10374,7 @@ void FUN_004064e0(s32 x, s32 y, s32 alpha, FclShopListOwner *owner, FclShopListL
         fclDrawPackSprite(x, y, 0.0f, alpha, 0x52, 0);
         slot = node->item.id;
         FUN_00402800(slot);
-        FUN_003c7e20(x + 0x3d, y + 0x127, 0.0f, (u8)(u32)(0.85f * (f32)alpha) | 0x1e225d00, 1, 6, 6, FUN_00403780(slot));
+        nmHelpMessageDraw(x + 0x3d, y + 0x127, 0.0f, (u8)(u32)(0.85f * (f32)alpha) | 0x1e225d00, 1, 6, 6, FUN_00403780(slot));
         fclDrawPackSprite(x, y, 0.0f, alpha, 0x53, 0);
         switch (reward->kind) {
         case 0:
@@ -10597,7 +10597,7 @@ void FUN_00406ca0(FclPanelStream *stream, FclPanelNode *node, void *userData)
         fclDrawPackSprite(0, 0, 0.0f, alpha, 0x1b, 0);
         return;
     case 7:
-        if (owner->list.count >= (u32)manager->itemCount) {
+        if (owner->list.count >= (u32)manager->visibleRows) {
             s32 scroll = manager->scroll.topPos;
             {
                 f32 depth = 0.0f;
@@ -10714,7 +10714,7 @@ void FUN_004072d0(NmContext *owner, s32 row, s32 side)
 
   case 0xf:
     if (side == 0) {
-      fclShopPlayScreenPanel(FUN_003c5460(fclShopGetContext()), 2, 0);
+      fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), 2, 0);
       FCL_SHOP_MISC_BUILD(result, 8, 0, 16, out6);
       FCL_SHOP_MISC_BUILD(result, 4, 5, 8, out7);
       FCL_SHOP_MISC_BUILD(result, 5, 5, 10, out8);
@@ -10722,7 +10722,7 @@ void FUN_004072d0(NmContext *owner, s32 row, s32 side)
       FCL_SHOP_MISC_BUILD(result, 7, 0, 14, out10);
       FCL_SHOP_MISC_BUILD(result, 3, 10, 6, out11);
     } else if (side == 1) {
-      fclShopPlayScreenPanel(FUN_003c5460(fclShopGetContext()), 2, 2);
+      fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), 2, 2);
       FCL_SHOP_MISC_BUILD(result, 8, 0, 17, out12);
       FCL_SHOP_MISC_BUILD(result, 4, 0, 9, out13);
       FCL_SHOP_MISC_BUILD(result, 5, 0, 11, out14);
@@ -10796,7 +10796,7 @@ u32 fclShopFillBookRows(NmContext* list)
             FclShopPersonaNode* row;
             s32 stats;
 
-            node = FUN_003c5a40(list, list->list.count + 1, sizeof(FclShopPersonaNode), 0);
+            node = nmCmdListAddItem(list, list->list.count + 1, sizeof(FclShopPersonaNode), 0);
             row = ((NmItem*)node->obj)->work;
             row->persona = persona;
             stats = fclShopPersonaStatSum(persona);
@@ -10841,7 +10841,7 @@ s32 FUN_00409f20(u32 unused0, FclShopListLink *link)
 }
 
 /* Create the Persona compendium list shown by the BOOK / BOOKREGIST nodes.
- * Creates the compendium list context (FUN_003c58f0), fills it (fclShopFillBookRows, or the hero's own Personas for
+ * Creates the compendium list context (nmCmdListCreate), fills it (fclShopFillBookRows, or the hero's own Personas for
  * mode 1), installs the update / panel / item draw callbacks FUN_00409f20 / FUN_0040b630 / FUN_0040b780 and the
  * default sort. */
 // FUN_00409F50
@@ -10856,7 +10856,7 @@ NmContext *fclShopCreateBookList(s32 shopMode, s32 mode)
   u32 isPersona;
   int i;
 
-  list = FUN_003c58f0(0,0x28,8,0x18);
+  list = nmCmdListCreate(0,0x28,8,0x18);
   work = (FclShopDrawWork *)nmContextManager(list)->work;
   if (mode == 0) {
     work->mode = 0xfffffff8;
@@ -10870,7 +10870,7 @@ NmContext *fclShopCreateBookList(s32 shopMode, s32 mode)
       if ((persona = FUN_00174a90((short)i)) != 0) {
         isPersona = FUN_0017ca10(persona);
         if (isPersona == 1) {
-          link = (FclShopListLink *)FUN_003c5a40(list,list->list.count + 1,0x10,0);
+          link = (FclShopListLink *)nmCmdListAddItem(list,list->list.count + 1,0x10,0);
           node = (FclShopPersonaNode *)((FclShopListMeta *)link->obj)->data;
           node->persona = persona;
           node->result = fclPanelStreamCreate(0);
@@ -10884,11 +10884,11 @@ NmContext *fclShopCreateBookList(s32 shopMode, s32 mode)
   if (mode == 0) {
     work->selectList = fclPanelStreamCreate(0);
   }
-  FUN_003c6ee0(list);
-  FUN_003c5f40(list,FUN_00409f20);
-  FUN_003c5e20(list,FUN_0040b630);
-  FUN_003c5ee0(list,FUN_0040b780);
-  FUN_003c6d40(list,0,0);
+  nmCmdListRequestOpen(list);
+  nmCmdListSetExitCallback(list,FUN_00409f20);
+  nmCmdListSetDrawCallback(list,FUN_0040b630);
+  nmCmdListSetItemCallback(list,FUN_0040b780);
+  nmCmdListSetPosition(list,0,0);
   nmContextManager(list)->fadeInFrames = 10;
   nmContextManager(list)->fadeOutFrames = 5;
   if (mode == 0) {
@@ -10915,7 +10915,7 @@ void FUN_0040a200(FclShopListOwner *owner)
     if (work->selectList != 0) {
         fclPanelStreamDestroy(work->selectList);
     }
-    FUN_003c5a20(owner);
+    nmCmdListDestroy(owner);
 }
 
 // FUN_0040A260
@@ -10931,7 +10931,7 @@ void FUN_0040a260(FclShopListOwner *owner)
 }
 
 /* Per-frame input and row motion update of the compendium list (BOOK node).
- * Steps the panel streams and rows, tests the list state (FUN_003c6270 == 3 = closed), plays the cursor / tab sounds
+ * Steps the panel streams and rows, tests the list state (nmCmdListUpdate == 3 = closed), plays the cursor / tab sounds
  * and starts the row motions (FUN_004072d0). */
 // FUN_0040A2B0
 u32 FUN_0040a2b0(FclShopListOwner *owner)
@@ -10951,14 +10951,14 @@ u32 FUN_0040a2b0(FclShopListOwner *owner)
   for (link = owner->list.head; link != 0; link = link->next) {
     fclPanelStreamUpdate(((FclShopPersonaNode *)((FclShopListMeta *)link->obj)->data)->result);
   }
-  isDone = FUN_003c6270(owner);
+  isDone = nmCmdListUpdate(owner);
   isDone = (isDone == 3);
-  pad = FUN_003c6ce0(owner);
-  if ((pad != 0) || ((pad = FUN_003c6d10(owner)) != 0)) {
+  pad = nmCmdListGetMovedDown(owner);
+  if ((pad != 0) || ((pad = nmCmdListGetMovedUp(owner)) != 0)) {
     sdkSndStartStream(0,0,0,0);
   }
-  pad = FUN_003c6ca0(owner);
-  if ((pad != 0) || ((pad = FUN_003c6cc0(owner)) != 0)) {
+  pad = nmCmdListWasPagedDown(owner);
+  if ((pad != 0) || ((pad = nmCmdListWasPagedUp(owner)) != 0)) {
     sdkSndStartStream(0,0,0,5);
   }
   FUN_004072d0(owner,2,1);
@@ -10988,12 +10988,12 @@ u32 FUN_0040a490(FclShopListOwner *owner)
     for (link = owner->list.head; link != NULL; link = link->next) {
         fclPanelStreamUpdate(((FclShopPersonaNode *)((FclShopListMeta *)link->obj)->data)->result);
     }
-    finished = FUN_003c6270(owner);
+    finished = nmCmdListUpdate(owner);
     finished = (finished == 3);
-    if (FUN_003c6ce0(owner) != 0 || FUN_003c6d10(owner) != 0) {
+    if (nmCmdListGetMovedDown(owner) != 0 || nmCmdListGetMovedUp(owner) != 0) {
         sdkSndStartStream(0, 0, 0, 0);
     }
-    if (FUN_003c6ca0(owner) != 0 || FUN_003c6cc0(owner) != 0) {
+    if (nmCmdListWasPagedDown(owner) != 0 || nmCmdListWasPagedUp(owner) != 0) {
         sdkSndStartStream(0, 0, 0, 5);
     }
     FUN_004072d0(owner, 2, 1);
@@ -11049,13 +11049,13 @@ s32 FUN_0040a640(const void *leftEntry, const void *rightEntry)
 void fclShopBookListSetSortMode(FclShopListOwner *owner, s32 mode)
 {
     FclShopDrawWork *work = nmContextManager(owner)->work;
-    u32 callbackSet = FUN_003c6fb0(owner);
+    u32 callbackSet = nmCmdListGetCursorRow(owner);
     FclShopListLink *selected = owner->list.cursor;
 
     if (mode == 1) {
-        FUN_003c7000(owner, FUN_0040a640, 0);
+        nmCmdListSortItems(owner, FUN_0040a640, 0);
     } else {
-        FUN_003c7000(owner, FUN_0040a5b0, 0);
+        nmCmdListSortItems(owner, FUN_0040a5b0, 0);
     }
     FUN_003c5d40(owner, selected, callbackSet);
     if (mode == 1) {
@@ -11123,7 +11123,7 @@ void FUN_0040a7f0(FclPanelStream* unused, void* payload, void* context)
         }
         i = 0;
         color = alpha | 0xffffff00U;
-        while (i < ((NmManager*)draw->owner->work)->itemCount) {
+        while (i < ((NmManager*)draw->owner->work)->visibleRows) {
             s32 highlight;
             highlight = 0;
             if (nameRow == draw->owner->list.cursor) {
@@ -11159,7 +11159,7 @@ void FUN_0040a7f0(FclPanelStream* unused, void* payload, void* context)
         NmNode *row = list->topNode;
         s32 i = 0;
         char priceText[16];
-        while (i < ((NmManager*)draw->owner->work)->itemCount) {
+        while (i < ((NmManager*)draw->owner->work)->visibleRows) {
             s32 highlight;
             s32 rowY;
             highlight = 0;
@@ -11276,14 +11276,14 @@ void FUN_0040a7f0(FclPanelStream* unused, void* payload, void* context)
         break;
     case 13:
         if (work->mode == -8) {
-            if (owner->list.count >= (u32)list->itemCount) {
+            if (owner->list.count >= (u32)list->visibleRows) {
                 s32 progress = list->scroll.topPos;
                 fclDrawPackSpriteEx(x, y, 0.0f, alpha, 0x8a, 0, 0, 0, 0.0f, 1.0f, 1.0f);
                 fclDrawPackSpriteEx(x, y, 0.0f, alpha, 0x8b, 0, 0, 0, 0.0f, 1.0f, 1.0f);
                 fclDrawPackSpriteEx(x + 0x212, y + 0x80 + progress * 125 / 65535, 0.0f,
                              alpha, 0x8c, 0, 0, 0, 0.0f, 1.0f, 1.0f);
             }
-        } else if (owner->list.count >= (u32)list->itemCount) {
+        } else if (owner->list.count >= (u32)list->visibleRows) {
             s32 progress = list->scroll.topPos;
             fclDrawPackSpriteEx(x - 0x54, y - 0x1c, 0.0f, alpha, 0x8a, 0, 0, 0, 0.0f, 1.0f, 1.0f);
             fclDrawPackSpriteEx(x - 0x54, y - 0x1c, 0.0f, alpha, 0x8b, 0, 0, 0, 0.0f, 1.0f, 1.0f);
@@ -11329,7 +11329,7 @@ void FUN_0040b3a0(FclPanelStream* unused, void* payload, void* context)
       fclDrawPackSprite(x, y, 0.0f, alpha, 0xa5, 0);
       drawX = x + 0x16c;
       drawY = y + 0x77;
-      FUN_003c7e20(drawX, drawY, 0.0f, alpha | 0xffffff00, 1, 6, 4, work->info->index);
+      nmHelpMessageDraw(drawX, drawY, 0.0f, alpha | 0xffffff00, 1, 6, 4, work->info->index);
       break;
     case 0xc:
       work = (FclShopSkillPickNode *)((FclShopListMeta *)data->selected->obj)->data;
@@ -11420,7 +11420,7 @@ void FUN_0040b840(FclShopListOwner *owner)
     psStatusSetStateON(work->personaPanel, 8);
     psStatusSetLabelMode(work->personaPanel, 3);
     FUN_003c9e30(work->personaPanel, 2, work->cursorLocked ^ 1);
-    mainWork = (void *)FUN_003c5460(fclShopGetContext());
+    mainWork = (void *)nmSeqGetExtra(fclShopGetContext());
     fclShopPlayScreenPanel(mainWork, 0xd, 0);
 }
 
@@ -11462,7 +11462,7 @@ u32 FUN_0040b910(NmContext *ctx)
     case 2:
     case 3:
     case 4:
-        if ((FUN_003c6d80(ctx) & 5) != 0) {
+        if ((nmCmdListGetStatus(ctx) & 5) != 0) {
             return 0;
         }
         allowInput = 1;
@@ -11470,25 +11470,25 @@ u32 FUN_0040b910(NmContext *ctx)
     case 5:
         work->panelState = 7;
         if (datPersonaGetHeroPersonaById(entry->persona->id) != NULL) {
-            FUN_003c7430(21);
+            nmMesWindowRequestCurrentMessage(21);
         } else {
             s32 count = (u16)datPersonaCountHeroPersonas();
             if (count >= (u16)datPersonaGetHeroStockCapacity()) {
-                FUN_003c7430(22);
+                nmMesWindowRequestCurrentMessage(22);
             } else {
                 u32 price = entry->price;
                 if (datGetMoney() < price) {
                     sprintf(text, sFclCompendiumNumberFormat, price);
                     nmMesWindowSetCurrentString(0, text);
-                    FUN_003c7430(19);
+                    nmMesWindowRequestCurrentMessage(19);
                 } else {
                     sprintf(text, sFclCompendiumNumberFormat, price);
                     nmMesWindowSetCurrentString(0, text);
-                    FUN_003c7430(18);
-                    FUN_003c74e0(0);
-                    nmMesWindowSetCurrentFlag(1);
+                    nmMesWindowRequestCurrentMessage(18);
+                    nmMesWindowQueueCurrentChoice(0);
+                    nmMesWindowSetCurrentDefaultChoice(1);
                     work->panelState = 6;
-                    fclShopPlayScreenPanel(FUN_003c5460(fclShopGetContext()), 3, 0);
+                    fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), 3, 0);
                 }
             }
         }
@@ -11496,15 +11496,15 @@ u32 FUN_0040b910(NmContext *ctx)
     case 6:
         if (nmMesWindowCurrentOpenState() == 0) {
             nmMesWindowReleaseCurrent();
-            if (nmMesWindowCurrentAnimFlag() == 0) {
+            if (nmMesWindowGetCurrentChoice() == 0) {
                 entry = (FclShopPersonaNode *)nmNodeObject(owner->list.cursor)->params[1];
                 datAddMoney(-entry->price);
                 datPersonaAddHeroPersonaCopy(entry->persona);
                 work->panelState = 8;
-                fclShopPlayScreenPanel(FUN_003c5460(fclShopGetContext()), 3, 1);
+                fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), 3, 1);
             } else {
                 work->panelState = 1;
-                fclShopPlayScreenPanel(FUN_003c5460(fclShopGetContext()), 3, 2);
+                fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), 3, 2);
             }
         }
         break;
@@ -11519,7 +11519,7 @@ u32 FUN_0040b910(NmContext *ctx)
         entry = (FclShopPersonaNode *)nmNodeObject(owner->list.cursor)->params[1];
         sprintf(text, sFclCompendiumPurchaseName, gDatPersonaNames[entry->persona->id].text);
         nmMesWindowSetCurrentString(0, text);
-        FUN_003c7430(20);
+        nmMesWindowRequestCurrentMessage(20);
         /* fall through */
     case 9:
         if (nmMesWindowCurrentOpenState() == 0) {
@@ -11535,21 +11535,21 @@ u32 FUN_0040b910(NmContext *ctx)
     if (((repeat = gPads[HPAD_PORT_1].btn[0].justReleased) & HPAD_BTN_UP) != 0 ||
         ((virtualRepeat = gPads[HPAD_PORT_1].btn[1].justReleased) & HPAD_BTN_UP) != 0) {
         if (owner->list.count > 1U) {
-            if (FUN_003c5af0(owner) != NULL) {
+            if (nmCmdListCursorUp(owner) != NULL) {
                 sdkSndStartStream(0, 0, 0, 0);
                 refresh = 1;
             }
         }
-        FUN_003c4dc0(owner, &owner->list);
+        nmListResetCursorWalk(owner, &owner->list);
     } else if ((repeat & HPAD_BTN_DOWN) != 0 ||
                (virtualRepeat & HPAD_BTN_DOWN) != 0) {
         if (owner->list.count > 1U) {
-            if (FUN_003c5bb0(owner) != NULL) {
+            if (nmCmdListCursorDown(owner) != NULL) {
                 sdkSndStartStream(0, 0, 0, 0);
                 refresh = 1;
             }
         }
-        FUN_003c4dc0(owner, &owner->list);
+        nmListResetCursorWalk(owner, &owner->list);
     } else if (((pressed = gPads[HPAD_PORT_1].btn[0].justPressed) & HPAD_BTN_CROSS) != 0 ||
                ((virtualPressed = gPads[HPAD_PORT_1].btn[1].released) & HPAD_BTN_CROSS) != 0) {
         if (work->cursorLocked == 0) {
@@ -11566,8 +11566,8 @@ u32 FUN_0040b910(NmContext *ctx)
         FUN_003cde70(work->effect, 1);
         FUN_003c9e70(work->personaPanel, work->cursorLocked ^ 1);
         refresh = 1;
-        fclShopPlayScreenPanel(FUN_003c5460(fclShopGetContext()), 13, 0);
-        fclShopPlayScreenPanel(FUN_003c5460(fclShopGetContext()), 14, refresh);
+        fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), 13, 0);
+        fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), 14, refresh);
     } else if (((pressed & HPAD_BTN_L1) != 0 ||
                 (virtualPressed & HPAD_BTN_L1) != 0) && work->cursorLocked == 0) {
         sdkSndStartStream(0, 0, 0, 5);
@@ -11577,8 +11577,8 @@ u32 FUN_0040b910(NmContext *ctx)
         FUN_003cde00(work->effect, 1);
         FUN_003c9e70(work->personaPanel, work->cursorLocked ^ 1);
         refresh = 1;
-        fclShopPlayScreenPanel(FUN_003c5460(fclShopGetContext()), 13, refresh);
-        fclShopPlayScreenPanel(FUN_003c5460(fclShopGetContext()), 14, 0);
+        fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), 13, refresh);
+        fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), 14, 0);
     } else if ((pressed & HPAD_BTN_CIRCLE) != 0 ||
                (virtualPressed & HPAD_BTN_CIRCLE) != 0) {
         sdkSndStartStream(0, 0, 0, 2);
@@ -11588,9 +11588,9 @@ u32 FUN_0040b910(NmContext *ctx)
             if (locked == 1) {
                 FUN_004072d0(owner, 11, 1);
                 FUN_004072d0(owner, 12, 1);
-                fclShopPlayScreenPanel(FUN_003c5460(fclShopGetContext()), 14, 1);
+                fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), 14, 1);
             } else {
-                fclShopPlayScreenPanel(FUN_003c5460(fclShopGetContext()), 13, 1);
+                fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), 13, 1);
             }
         }
     }
@@ -11674,7 +11674,7 @@ void FUN_0040c1e0(FclRowMenu *work,FclShopGatedList *list,s32 *slots)
       else {
         slot = owner->list.count + 1;
       }
-      link = (FclShopListLink *)FUN_003c5a40(owner,slot,0xc,0);
+      link = (FclShopListLink *)nmCmdListAddItem(owner,slot,0xc,0);
       node = (FclShopGatedNode *)((FclShopListMeta *)link->obj)->data;
       node->row = row;
       node->result = fclPanelStreamCreate(list);
@@ -11796,7 +11796,7 @@ FclRowMenu *fclRowMenuCreate(s32 mode)
     if (mode < 0 || mode > 2) {
         K_Assert("fclShopMisc.c", 0x27ad);
     }
-    owner = FUN_003c58f0(0, sizeof(FclRowMenu), 7, 0x1c);
+    owner = nmCmdListCreate(0, sizeof(FclRowMenu), 7, 0x1c);
     work = nmContextManager(owner)->work;
     work->task = owner;
     work->result = fclPanelStreamCreate(work);
@@ -11808,12 +11808,12 @@ FclRowMenu *fclRowMenuCreate(s32 mode)
     } else {
         FUN_0040c1e0(work, &DAT_006a5390[mode], NULL);
     }
-    FUN_003c6ee0(owner);
-    FUN_003c5e80(owner, FUN_0040d330);
-    FUN_003c5e20(owner, FUN_0040d3b0);
-    FUN_003c5ee0(owner, FUN_0040d400);
-    FUN_003c5f40(owner, (NmCallback)FUN_0040c460);
-    FUN_003c6d40(owner, 0, 0);
+    nmCmdListRequestOpen(owner);
+    nmCmdListSetUpdateCallback(owner, FUN_0040d330);
+    nmCmdListSetDrawCallback(owner, FUN_0040d3b0);
+    nmCmdListSetItemCallback(owner, FUN_0040d400);
+    nmCmdListSetExitCallback(owner, (NmCallback)FUN_0040c460);
+    nmCmdListSetPosition(owner, 0, 0);
     nmContextManager(owner)->fadeInFrames = 10;
     nmContextManager(owner)->fadeOutFrames = 10;
     if (mode == 2) {
@@ -11838,7 +11838,7 @@ void fclRowMenuDestroy(FclRowMenu *work)
 {
     K_ASSERT(work != NULL, 0x27d2);
     fclPanelStreamDestroy(work->result);
-    FUN_003c5a20(work->task);
+    nmCmdListDestroy(work->task);
 }
 
 // FUN_0040CA00
@@ -11846,7 +11846,7 @@ u32 fclRowMenuUpdate(FclRowMenu *owner)
 {
     u32 state;
 
-    if ((state = FUN_003c6270(owner->task)) == 2) {
+    if ((state = nmCmdListUpdate(owner->task)) == 2) {
         fclRowMenuPlayPanel(owner, 4, 1);
         fclRowMenuPlayPanel(owner, 0, 1);
         fclRowMenuPlayPanel(owner, 1, 1);
@@ -11858,7 +11858,7 @@ u32 fclRowMenuUpdate(FclRowMenu *owner)
 }
 
 /* Draw the row menu.
- * Draws the list context (FUN_003c6380) and runs the panel stream draw fclPanelStreamForEach twice with FUN_0040cc30. */
+ * Draws the list context (nmCmdListDraw) and runs the panel stream draw fclPanelStreamForEach twice with FUN_0040cc30. */
 // FUN_0040CAD0
 void fclRowMenuDraw(FclRowMenu *work)
 {
@@ -11871,7 +11871,7 @@ void fclRowMenuDraw(FclRowMenu *work)
 
   count = 0;
   owner = work->task;
-  FUN_003c6380(owner);
+  nmCmdListDraw(owner);
   link = nmContextManager(owner)->topNode;
   selected = owner->list.cursor;
   while (link != 0) {
@@ -11887,7 +11887,7 @@ void fclRowMenuDraw(FclRowMenu *work)
     }
     link = link->next;
     count = count + 1;
-    if (count >= nmContextManager(owner)->itemCount) {
+    if (count >= nmContextManager(owner)->visibleRows) {
       break;
     }
   }
@@ -12028,7 +12028,7 @@ void FUN_0040cc30(FclPanelStream* stream, void* payload, void* context)
         return;
     case 7:
         if (work->mode == 0) {
-            if (owner->list.count >= (u32)list->itemCount) {
+            if (owner->list.count >= (u32)list->visibleRows) {
                 s32 progress = list->scroll.topPos;
                 fclDrawPackSpriteEx(x, y, 0.0f, alpha, 0x5a, 0, 0, 0, 0.0f, 1.0f, 1.0f);
                 fclDrawPackSpriteEx(x, y, 0.0f, alpha, 0x5b, 0, 0, 0, 0.0f, 1.0f, 1.0f);
@@ -12036,7 +12036,7 @@ void FUN_0040cc30(FclPanelStream* stream, void* payload, void* context)
                              alpha, 0x5c, 0, 0, 0, 0.0f, 1.0f, 1.0f);
                 return;
             }
-        } else if (owner->list.count >= (u32)list->itemCount) {
+        } else if (owner->list.count >= (u32)list->visibleRows) {
             s32 progress = list->scroll.topPos;
             fclDrawPackSpriteEx(x, y, 0.0f, alpha, 0x18, 0, 0, 0, 0.0f, 1.0f, 1.0f);
             fclDrawPackSpriteEx(x, y, 0.0f, alpha, 0x19, 0, 0, 0, 0.0f, 1.0f, 1.0f);

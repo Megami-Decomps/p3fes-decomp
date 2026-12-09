@@ -1776,25 +1776,25 @@ u32 yTimeNameConfirm(KwlnTask *task)
     switch (work->mode) {
     case 0:
         sMesAnimCache = 0;
-        FUN_003c77a0();
+        fclDestroyMessage();
         nmMesWindowOpenCurrent(&sNameEntryMessageBmd);
-        FUN_003c7430(1);
-        FUN_003c74e0(0);
-        nmMesWindowSetCurrentFlag(0);
+        nmMesWindowRequestCurrentMessage(1);
+        nmMesWindowQueueCurrentChoice(0);
+        nmMesWindowSetCurrentDefaultChoice(0);
         work->mode = 1;
         break;
     case 1:
         if (nmMesWindowCurrentOpenState()) {
-            FUN_003c7b90();
-            if (nmMesWindowLatchAnimAux() == 0) {
-                sMesAnimCache = nmMesWindowCurrentAnim();
+            nmMesWindowUpdateCurrentAndRelease();
+            if (nmMesWindowLatchChoice() == 0) {
+                sMesAnimCache = nmMesWindowGetCurrentCursor();
             }
         } else {
             work->mode = 2;
         }
         break;
     case 2:
-        FUN_003c77a0();
+        fclDestroyMessage();
         work->mode = 0;
         return sMesAnimCache;
     default:

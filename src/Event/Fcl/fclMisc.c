@@ -62,9 +62,9 @@ static inline void FclMiscHandleReset(NmMesWindow* h)
     h->handle = -1;
     h->openState = 0;
     h->paused = 0;
-    h->string = -1;
-    h->flag = 1;
-    h->animFlag = 1;
+    h->pendingChoiceRecord = -1;
+    h->defaultChoice = 1;
+    h->choice = 1;
   }
 }
 
@@ -643,8 +643,8 @@ void fclMiscUpdateHandle(NmMesWindow* handle)
     }
     break;
   case 2:
-    if (handle->string >= 0) {
-      handle->string = -1;
+    if (handle->pendingChoiceRecord >= 0) {
+      handle->pendingChoiceRecord = -1;
     }
     if (handle->paused == 0) {
       handle->openState = 3;
@@ -1999,20 +1999,20 @@ extern f32 cosf(f32);
 
 
 
-void* FUN_003c5470(NmNode* node);
-void* FUN_003c5460();
+void* nmSeqNodeGetWork(NmNode* node);
+void* nmSeqGetExtra();
 
 void FUN_003c6f50(NmContext* ctx);
 
 
-u32 FUN_003c5490(NmContext* ctx);
+u32 nmSeqUpdate(NmContext* ctx);
 
-void FUN_003c77a0(void);
-NmNode* FUN_003c5240(NmContext* ctx, u32 id, const NmNodeDesc* desc, u16 argA, u16 argB);
-void** FUN_003c5480(NmNode* node);
-NmNode* FUN_003c6c50(NmContext* ctx);
-NmNode* FUN_003c4e60(NmContext* ctx, NmList* list);
-u32 FUN_003c4de0(NmContext* ctx, NmList* list, NmNode* cursor);
+void fclDestroyMessage(void);
+NmNode* nmSeqCreateNode(NmContext* ctx, u32 id, const NmNodeDesc* desc, u16 delayFrames, u16 lingerFrames);
+void** nmSeqNodeGetWorkSlot(NmNode* node);
+NmNode* nmCmdListGetConfirmed(NmContext* ctx);
+NmNode* nmListCursorToTail(NmContext* ctx, NmList* list);
+u32 nmListSetCursor(NmContext* ctx, NmList* list, NmNode* cursor);
 void FUN_003c6f50(NmContext* ctx);
 
 

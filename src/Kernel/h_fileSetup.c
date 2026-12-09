@@ -356,7 +356,7 @@ static void hmallocApplyInputTable(void)
 #pragma pop
 
 
-extern KwlnTask* FUN_00420340(KwlnTask* parentTask, u32 mode);
+extern KwlnTask* mcCreateProcTask(KwlnTask* parentTask, u32 mode);
 
 static inline void hmallocReleaseImportResources(void)
 {
@@ -393,7 +393,7 @@ static void* hmallocUpdateHikitugiDataProcTask(KwlnTask* task)
             sHmallocResourceD = RwCalloc(1, 0x2c, 0x40000);
             gMcSaveLoaded = 0;
             gMcOtherGameSaveMode = 1;
-            work->transitionTask = FUN_00420340(task, 0);
+            work->transitionTask = mcCreateProcTask(task, 0);
             work->phase = 1;
         }
         break;
@@ -506,14 +506,14 @@ static void* hmallocUpdateTstDvdChkDrawTask(KwlnTask* task)
     switch (work->state)
     {
         case 0:
-            work->handle = func_004214e0(task, 1);
+            work->handle = mcCreateWndProcTask(task, 1);
             work->state = 1;
             work->busy = 0;
             work->found = 0;
             break;
 
         case 1:
-            func_004215b0(work->handle, 0x16);
+            mcShowMessage(work->handle, 0x16);
             work->state = 3;
             work->busy = 0;
             work->pending = 0;
@@ -558,19 +558,19 @@ static void* hmallocUpdateTstDvdChkDrawTask(KwlnTask* task)
                         }
                         if (work->found != 0)
                         {
-                            func_004215b0(work->handle, 0x18);
+                            mcShowMessage(work->handle, 0x18);
                             work->state = 4;
                         }
                         else
                         {
-                            func_004215b0(work->handle, 0x1a);
+                            mcShowMessage(work->handle, 0x1a);
                         }
                     }
                     else if (status == 5 || status == 0x10 ||
                              status == 0x11 || status == 0x12 ||
                              status == 0x13 || (u32)(status - 0xfd) < 3)
                     {
-                        func_004215b0(work->handle, 0x1a);
+                        mcShowMessage(work->handle, 0x1a);
                         work->pending = 0;
                     }
                 }
@@ -618,17 +618,17 @@ static void* hmallocUpdateTstDvdChkDrawTask(KwlnTask* task)
                     }
                     if (work->found != 0)
                     {
-                        func_00421650(work->handle);
+                        mcCloseMessage(work->handle);
                         return KWLNTASK_STOP;
                     }
-                    func_004215b0(work->handle, 0x1b);
+                    mcShowMessage(work->handle, 0x1b);
                     work->pending = 0;
                 }
                 else if (status == 5 || status == 0x10 ||
                          status == 0x11 || status == 0x12 ||
                          status == 0x13 || (u32)(status - 0xfd) < 3)
                 {
-                    func_004215b0(work->handle, 0x1b);
+                    mcShowMessage(work->handle, 0x1b);
                     work->pending = 0;
                 }
             }

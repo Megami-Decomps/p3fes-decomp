@@ -5,6 +5,6 @@
 
 struct RtQuat;
 
-void FUN_003c7070(struct RtQuat* out, const struct RtQuat* first, const struct RtQuat* second, f32 weight);
+void nmQuatSlerp(struct RtQuat* out, const struct RtQuat* first, const struct RtQuat* second, f32 weight);
 
 #endif

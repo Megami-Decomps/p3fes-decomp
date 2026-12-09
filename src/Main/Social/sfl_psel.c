@@ -324,14 +324,14 @@ void sflPselUpdate(void)
             }
             break;
         case 1:
-            func_003c7990(0);
+            nmMesWindowUpdateCurrent(0);
             if (nmMesWindowCurrentOpenState() == 0) {
                 work->state = 2;
             }
             break;
         case 2:
-            if (nmMesWindowLatchAnimAux() == 0) {
-                switch (nmMesWindowCurrentAnimFlag()) {
+            if (nmMesWindowLatchChoice() == 0) {
+                switch (nmMesWindowGetCurrentChoice()) {
                 case 0:
                     nmMesWindowCloseCurrent(0);
                     entry = &work->entries[work->orderIndices[work->cursor.selected]];
@@ -355,7 +355,7 @@ void sflPselUpdate(void)
                     entry->flags |= 1;
                     func_002170c0();
                     nmMesWindowSetCurrentString(0, datPersonaGetRow(entry->id));
-                    FUN_003c7430(0x2f);
+                    nmMesWindowRequestCurrentMessage(0x2f);
                     work->state = 3;
                     break;
                 case 1:
@@ -369,7 +369,7 @@ void sflPselUpdate(void)
             }
             break;
         case 3:
-            func_003c7990(1);
+            nmMesWindowUpdateCurrent(1);
             if (nmMesWindowCurrentOpenState() == 0) {
                 nmMesWindowCloseCurrent(1);
                 if (work->activeCount == work->totalPersonaCount - 1) {
@@ -384,7 +384,7 @@ void sflPselUpdate(void)
             }
             break;
         case 4:
-            func_003c7990(1);
+            nmMesWindowUpdateCurrent(1);
             if (nmMesWindowCurrentOpenState() == 0) {
                 nmMesWindowCloseCurrent(1);
                 func_002187b0();
@@ -1380,13 +1380,13 @@ void func_00219b90(void)
     entry = &work->entries[work->orderIndices[listIndex]];
     if ((entry->flags & 4) != 0)
     {
-        FUN_003c7430(0x31);
+        nmMesWindowRequestCurrentMessage(0x31);
         work->state = 4;
     }
     else
     {
-        FUN_003c7430(0x2e);
-        FUN_003c74e0(0x30);
+        nmMesWindowRequestCurrentMessage(0x2e);
+        nmMesWindowQueueCurrentChoice(0x30);
         K_ASSERT(sSflPsel != NULL, 0xcb);
         resetWork = sSflPsel;
         resetWork->fadeFrame = 0;

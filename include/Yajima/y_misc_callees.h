@@ -17,13 +17,13 @@
 /* Message window routines of nmCmdList.c. */
 struct BmdHeader;
 u8 nmMesWindowOpenCurrent(struct BmdHeader* message);
-u32 FUN_003c74e0(s32 string);
-void nmMesWindowSetCurrentFlag(u8 flag);
-u32 nmMesWindowCurrentAnim(void);
+u32 nmMesWindowQueueCurrentChoice(s32 string);
+void nmMesWindowSetCurrentDefaultChoice(u8 flag);
+u32 nmMesWindowGetCurrentCursor(void);
 s32 nmMesWindowCurrentOpenState(void);
-u32 FUN_003c77a0(void);
-u32 nmMesWindowLatchAnimAux(void);
-void FUN_003c7b90(void);
+u32 fclDestroyMessage(void);
+u32 nmMesWindowLatchChoice(void);
+void nmMesWindowUpdateCurrentAndRelease(void);
 
 /* Engine routines called by y_misc.c, y_timeLimit.c (prototypes recovered from call sites). */
 RwV3d FUN_0042fd80(KwlnTask *task);
@@ -120,7 +120,7 @@ u32 K_Scene_IsBossFloor(void);
 
 
 
-void FUN_003c7b90(void);
+void nmMesWindowUpdateCurrentAndRelease(void);
 
 /* nm list library (comuData.c) called through the Yajima NmlistManager view of its context. */
 NmlistManager *nmListAllocContext(s32 payloadSize, s32 (*onInsert)(), s32 (*onRemove)(), s32 (*onUpdate)());

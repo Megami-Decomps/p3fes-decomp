@@ -48,7 +48,7 @@ extern void func_00102720(const char* path, const void* archive);
 extern const char D_005D7AE0[];
 extern u32 func_0018b700(void* animation);
 extern void* func_0018b6d0(s32 size);
-extern void FUN_003c7b90(void);
+extern void nmMesWindowUpdateCurrentAndRelease(void);
 typedef struct MaestroMarkSpriteWork
 {
     s32 state;
@@ -1150,7 +1150,7 @@ void* h_perefect2UpdateCampSprSetupFileTask(KwlnTask* task)
     case 3:
         break;
     }
-    FUN_003c7b90();
+    nmMesWindowUpdateCurrentAndRelease();
     return KWLNTASK_CONTINUE;
 }
 #pragma pop
@@ -1200,7 +1200,7 @@ void h_perefect2DestroyCampSprSetupFileTask(KwlnTask* task)
     RwFree(work);
     if (work->initializeMessages != 0)
     {
-        FUN_003c77a0();
+        fclDestroyMessage();
     }
     gCampSpriteSetupTask = NULL;
 }

@@ -11,6 +11,6 @@ void sdkSndStartStream(s32 bank, s32 cue, s32 variant, s32 pan);
 u32 datAddItemCount();
 u16 datPersonaGetHeroStockCapacity(void);
 /* Some retail Fcl callers forward a word return value without a width conversion. */
-u32 FUN_003c7430();
+u32 nmMesWindowRequestCurrentMessage();
 
 #endif

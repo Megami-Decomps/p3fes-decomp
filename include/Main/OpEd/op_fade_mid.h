@@ -40,10 +40,10 @@ typedef struct BrpSeqWork
     u32 pad_0x0c;               // 0x00c
     s32 state;                  // 0x010
     u32 subState;               // 0x014
-    u32 skillTimer;             // 0x018
-    u32 exitTimer;              // 0x01c
-    u32 evolveTimer;            // 0x020
-    u32 statTimer;              // 0x024
+    u32 skillStep;              // 0x018. Step of the skill-learn stage (state 3: message, forget grid, answer prompt)
+    u32 birthStep;              // 0x01c. Step of the birth reward stage (state 5, steps 0-6)
+    u32 changeStep;             // 0x020. Step of the skill change prompt (state 4: old -> new skill, steps 0 / 1)
+    u32 statStep;               // 0x024. Step of the stat gain stage (state 2; step 1 = the stat panel animation)
     s32 firstStatIndex;         // 0x028
     s32 lastStatIndex;          // 0x02c
     DatPersonaWork *persona;    // 0x030
@@ -94,13 +94,13 @@ typedef struct BrpPersonaWork
     u16 pad;
 } BrpPersonaWork;
 
-typedef struct OpTailPosition {
+typedef struct BpSelectPosition {
     f32 x;
     f32 y;
-} OpTailPosition;
+} BpSelectPosition;
 
-/* Work area of the ending scroll selection list (gBpSelectWork). */
-typedef struct OpTailWork
+/* Work area of the battle panel marker sprite (bpRes texture 2 frame 0x3a, shown by btlVoice.c's boss scene): gBpSelectWork. */
+typedef struct BpSelectWork
 {
     u32 flags;              // 0x000
     u32 unk_004;            // 0x004
@@ -108,8 +108,8 @@ typedef struct OpTailWork
     u32 unk_00c;            // 0x00c
     BcmPanelSlot quad;      // 0x010
     s32 timer;              // 0x110
-    OpTailPosition position;// 0x114
-} OpTailWork;
+    BpSelectPosition position;// 0x114
+} BpSelectWork;
 
 /* The work pointers of the opening/ending/result flow, one per module (the owner's functions work on it; the modules around
  * it read it): brp_seq 3c0, brp_root 3c4, br_lvpnl 3c8, brp_persona 3cc, brp_param 3d0, ed_scroll 3d4, ed_res 3d8, ed_sr 3dc and
@@ -122,13 +122,13 @@ extern u32 *gEdScrollWork;                  // 007ce3d4
 extern u32 *gEdResWork;                     // 007ce3d8
 extern u32 *gEdSrWork;                      // 007ce3dc
 extern struct KwlnTask *gEdSrTask;           // 007ce3e0
-extern OpTailWork *gBpSelectWork;          // 007ce3e4
+extern BpSelectWork *gBpSelectWork;        // 007ce3e4
 
 struct BrpParamWork;
-DatPersonaLearnEntry* func_00275050(s32 index);
+DatPersonaLearnEntry* brpSeqGetLearnEntry(s32 index);
 u32 func_00275370(void);
-void func_002753c0(void);
-void func_00275440(void);
+void brpSeqStartLevelUpMessage(void);
+void brpCreatePersonaGrowTasks(void);
 void func_00275520(void);
 u32 func_00275670(void);
 void* brpRootUpdatePersonaGrowTask(KwlnTask* task);
@@ -143,15 +143,15 @@ void brLvpnlDraw(void);
 void func_002760f0(void);
 void brLvpnlDisableDrawing(void);
 void brLvpnlEnableDrawing(void);
-void func_00276910(BrpPersonaWork *work);
-void func_00276920(void);
-void func_00276930(void);
-void func_002769c0(struct KwlnTask *arg0, u16 arg1);
+void brpPersonaInit(BrpPersonaWork *work);
+void brpPersonaShutdown(void);
+void brpPersonaUpdate(void);
+void brpPersonaOpen(struct KwlnTask *statusTask, u16 personaId);
 void func_00276a80(void);
 void func_00276b10(void);
 void func_00276ba0(void);
 void func_00276c30(void);
-u32 func_00276cc0(void);
+u32 brpPersonaIsLoading(void);
 void func_00276d10(struct BrpParamWork *work);
 void brpParamShutdown(void);
 void func_00276d90(void);

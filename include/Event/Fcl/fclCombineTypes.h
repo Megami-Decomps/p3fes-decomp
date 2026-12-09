@@ -95,7 +95,7 @@ typedef struct FclCombineSlot {
     struct DatPersonaTableEntry* table;  /* 0x08 */
 } FclCombineSlot;
 
-// Work area of the fusion screen task (0xe0 bytes, created with FUN_003c5180)
+// Work area of the fusion screen task (0xe0 bytes, created with nmSeqAllocContext)
 typedef struct FclCombineMain {
     u32 flags;        /* 0x00. FCL_COMBINE_MAIN_*: 0x1 the EXP award / level-up pages are running (set in SPREAD state 30), 0x2 set by the draw task while it draws the front panels */
     u8 unk_04[4];     /* 0x04 */

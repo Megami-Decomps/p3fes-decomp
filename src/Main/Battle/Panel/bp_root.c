@@ -51,7 +51,7 @@ void func_00242720(void*, u32);
 void func_002453d0(s32);
 u32 func_00207f70(void);
 u32 func_00207fc0(void);
-void func_0027bae0();
+void bpSelectSetPosition();
 
 
 
@@ -98,7 +98,7 @@ void bcmInit(void*);
 void biMainInit(void*);
 void bpDialogInit(void*);
 void FUN_00266eb0(void*);
-void func_0027b5b0(void*);
+void bpSelectInit(void*);
 void bppMainEnable(void);
 void FUN_0025cf20(void);
 void bpRootDestroyTask(KwlnTask*);
@@ -144,7 +144,7 @@ KwlnTask* bpRootCreateTasks(KwlnTask* parent)
     bpDialogInit(workData->dialog);
     bpRushInit(&workData->rush);
     FUN_00266eb0(workData->persona);
-    func_0027b5b0(workData->endScreen);
+    bpSelectInit(workData->endScreen);
     bppMainEnable();
     FUN_0025cf20();
     return task;
@@ -200,7 +200,7 @@ void* bpRootUpdateBattlePanelTask(KwlnTask* task)
     bpcUpdate();
     bpDialogUpdate();
     bpPersonaUpdate();
-    func_0027b610();
+    bpSelectUpdate();
     if ((work->flags & 0x10000) && (bpmIsActive() == 0) && (work->flags & 0x20000)) {
         bpcClearFlag80();
         work->flags &= ~0x20000;
@@ -248,7 +248,7 @@ void* bpRootUpdateBattlePanelDrawTask(KwlnTask* task)
     bpoDraw();
     bpDialogDraw();
     bpRushDraw();
-    func_0027b880();
+    bpSelectDraw();
     return NULL;
 }
 
@@ -285,7 +285,7 @@ void bpRootDestroy(KwlnTask* btlPanelTask)
     bppMainShutdown();
     FUN_00215770(workData + 0x466c);
     bpResShutdown(workData + 0x7023);
-    func_0027b5d0();
+    bpSelectShutdown();
     sBtlPanelTask = NULL;
     RwFree(btlPanelTask->workData);
 }
@@ -1255,19 +1255,19 @@ void FUN_001FF3B0(void)
 // FUN_001FF3D0
 void FUN_001FF3D0(void)
 {
-    func_0027b9f0();
+    bpSelectShow();
 }
 
 // FUN_001FF3F0
 void FUN_001FF3F0(void)
 {
-    func_0027ba90();
+    bpSelectHide();
 }
 
 // FUN_001FF410
 void FUN_001FF410(void)
 {
-    func_0027bae0();
+    bpSelectSetPosition();
 }
 
 

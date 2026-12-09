@@ -17,7 +17,7 @@ void FUN_00251a20(void);
 
 u32 func_001114b0(KwlnTask* task);
 u32 nmMesWindowCloseCurrent(s32 param_1);
-void func_003c7990(s32 param_1);
+void nmMesWindowUpdateCurrent(s32 param_1);
 
 
 
@@ -84,33 +84,33 @@ void bpTutUpdate(void)
                 func_00111530(work->task);
                 switch (work->type) {
                 case 0:
-                    FUN_003c7430(0);
+                    nmMesWindowRequestCurrentMessage(0);
                     break;
                 case 1:
-                    FUN_003c7430(5);
+                    nmMesWindowRequestCurrentMessage(5);
                     break;
                 case 2:
-                    FUN_003c7430(0xb);
+                    nmMesWindowRequestCurrentMessage(0xb);
                     break;
                 case 3:
-                    FUN_003c7430(0x10);
+                    nmMesWindowRequestCurrentMessage(0x10);
                     break;
                 }
                 switch (work->type) {
                 case 0:
-                    FUN_003c74e0(1);
+                    nmMesWindowQueueCurrentChoice(1);
                     break;
                 case 1:
-                    FUN_003c74e0(6);
+                    nmMesWindowQueueCurrentChoice(6);
                     break;
                 case 2:
-                    FUN_003c74e0(0xc);
+                    nmMesWindowQueueCurrentChoice(0xc);
                     break;
                 case 3:
-                    FUN_003c74e0(0x11);
+                    nmMesWindowQueueCurrentChoice(0x11);
                     break;
                 }
-                nmMesWindowSetCurrentFlag(0);
+                nmMesWindowSetCurrentDefaultChoice(0);
                 work->step = 0;
                 work->phase = 1;
             }
@@ -119,9 +119,9 @@ void bpTutUpdate(void)
         case 1:
             switch (work->step) {
             case 0:
-                func_003c7990(1);
+                nmMesWindowUpdateCurrent(1);
                 if (nmMesWindowCurrentOpenState() == 0) {
-                    switch (nmMesWindowCurrentAnimFlag()) {
+                    switch (nmMesWindowGetCurrentChoice()) {
                     case 0:
                         nmMesWindowCloseCurrent(1);
                         switch (work->type) {
@@ -130,31 +130,31 @@ void bpTutUpdate(void)
                         case 3:
                             switch (work->type) {
                             case 0:
-                                FUN_003c7430(2);
+                                nmMesWindowRequestCurrentMessage(2);
                                 break;
                             case 2:
-                                FUN_003c7430(0xd);
+                                nmMesWindowRequestCurrentMessage(0xd);
                                 break;
                             case 3:
-                                FUN_003c7430(0x12);
+                                nmMesWindowRequestCurrentMessage(0x12);
                                 break;
                             }
                             switch (work->type) {
                             case 0:
-                                FUN_003c74e0(3);
+                                nmMesWindowQueueCurrentChoice(3);
                                 break;
                             case 2:
-                                FUN_003c74e0(0xe);
+                                nmMesWindowQueueCurrentChoice(0xe);
                                 break;
                             case 3:
-                                FUN_003c74e0(0x13);
+                                nmMesWindowQueueCurrentChoice(0x13);
                                 break;
                             }
-                            nmMesWindowSetCurrentFlag(0);
+                            nmMesWindowSetCurrentDefaultChoice(0);
                             work->step = 1;
                             break;
                         case 1:
-                            FUN_003c7430(7);
+                            nmMesWindowRequestCurrentMessage(7);
                             work->step = 3;
                             break;
                         }
@@ -164,16 +164,16 @@ void bpTutUpdate(void)
                         nmMesWindowCloseCurrent(1);
                         switch (work->type) {
                         case 0:
-                            FUN_003c7430(4);
+                            nmMesWindowRequestCurrentMessage(4);
                             break;
                         case 1:
-                            FUN_003c7430(10);
+                            nmMesWindowRequestCurrentMessage(10);
                             break;
                         case 2:
-                            FUN_003c7430(0xf);
+                            nmMesWindowRequestCurrentMessage(0xf);
                             break;
                         case 3:
-                            FUN_003c7430(0x14);
+                            nmMesWindowRequestCurrentMessage(0x14);
                             break;
                         }
                         work->step = 2;
@@ -183,9 +183,9 @@ void bpTutUpdate(void)
                 break;
 
             case 1:
-                func_003c7990(1);
+                nmMesWindowUpdateCurrent(1);
                 if (nmMesWindowCurrentOpenState() == 0) {
-                    switch (nmMesWindowCurrentAnimFlag()) {
+                    switch (nmMesWindowGetCurrentChoice()) {
                     case 1:
                         nmMesWindowCloseCurrent(1);
                         switch (work->type) {
@@ -194,31 +194,31 @@ void bpTutUpdate(void)
                         case 3:
                             switch (work->type) {
                             case 0:
-                                FUN_003c7430(2);
+                                nmMesWindowRequestCurrentMessage(2);
                                 break;
                             case 2:
-                                FUN_003c7430(0xd);
+                                nmMesWindowRequestCurrentMessage(0xd);
                                 break;
                             case 3:
-                                FUN_003c7430(0x12);
+                                nmMesWindowRequestCurrentMessage(0x12);
                                 break;
                             }
                             switch (work->type) {
                             case 0:
-                                FUN_003c74e0(3);
+                                nmMesWindowQueueCurrentChoice(3);
                                 break;
                             case 2:
-                                FUN_003c74e0(0xe);
+                                nmMesWindowQueueCurrentChoice(0xe);
                                 break;
                             case 3:
-                                FUN_003c74e0(0x13);
+                                nmMesWindowQueueCurrentChoice(0x13);
                                 break;
                             }
-                            nmMesWindowSetCurrentFlag(0);
+                            nmMesWindowSetCurrentDefaultChoice(0);
                             work->step = 1;
                             break;
                         case 1:
-                            FUN_003c7430(7);
+                            nmMesWindowRequestCurrentMessage(7);
                             work->step = 3;
                             break;
                         }
@@ -228,16 +228,16 @@ void bpTutUpdate(void)
                         nmMesWindowCloseCurrent(1);
                         switch (work->type) {
                         case 0:
-                            FUN_003c7430(4);
+                            nmMesWindowRequestCurrentMessage(4);
                             break;
                         case 1:
-                            FUN_003c7430(10);
+                            nmMesWindowRequestCurrentMessage(10);
                             break;
                         case 2:
-                            FUN_003c7430(0xf);
+                            nmMesWindowRequestCurrentMessage(0xf);
                             break;
                         case 3:
-                            FUN_003c7430(0x14);
+                            nmMesWindowRequestCurrentMessage(0x14);
                             break;
                         }
                         work->step = 2;
@@ -248,7 +248,7 @@ void bpTutUpdate(void)
 
 
             case 2:
-                func_003c7990(1);
+                nmMesWindowUpdateCurrent(1);
                 if (nmMesWindowCurrentOpenState() == 0) {
                     nmMesWindowCloseCurrent(1);
                     func_00111500(work->task);
@@ -257,11 +257,11 @@ void bpTutUpdate(void)
                 break;
 
             case 3:
-                func_003c7990(1);
+                nmMesWindowUpdateCurrent(1);
                 if (nmMesWindowCurrentOpenState() == 0) {
                     nmMesWindowCloseCurrent(1);
                     func_00111500(work->task);
-                    FUN_003c77a0();
+                    fclDestroyMessage();
                     work->step = 4;
                 }
                 break;
@@ -276,14 +276,14 @@ void bpTutUpdate(void)
                 break;
 
             case 5:
-                func_003c7990(1);
+                nmMesWindowUpdateCurrent(1);
                 if (nmMesWindowCurrentOpenState() == 0) {
                     nmMesWindowCloseCurrent(1);
-                    FUN_003c77a0();
+                    fclDestroyMessage();
                     nmMesWindowOpenCurrent(func_0021c8b0(0));
-                    FUN_003c7430(8);
-                    FUN_003c74e0(9);
-                    nmMesWindowSetCurrentFlag(0);
+                    nmMesWindowRequestCurrentMessage(8);
+                    nmMesWindowQueueCurrentChoice(9);
+                    nmMesWindowSetCurrentDefaultChoice(0);
                     dimensions.values[0] = 4;
                     dimensions.values[1] = 4;
                     dimensions.values[2] = 2;
@@ -371,7 +371,7 @@ u32 FUN_002519d0(void)
 }
 
 /* Close the tutorial message window and free its buffers.
- * Asserts gBpTutWork, closes the message window (FUN_003c77a0) and frees the tutorial buffers (bpRes0021c930). */
+ * Asserts gBpTutWork, closes the message window (fclDestroyMessage) and frees the tutorial buffers (bpRes0021c930). */
 // FUN_00251A20
 
 
@@ -386,7 +386,7 @@ void FUN_00251a20(void)
 
   }
 
-  FUN_003c77a0();
+  fclDestroyMessage();
 
   bpRes0021c930();
 

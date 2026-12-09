@@ -6520,7 +6520,7 @@ void evtMainUpdateWaitFlags(EvtEventWork* work)
             nmMesWindowReleaseCurrent();
             work->flags &= ~EVT_FLAG_NM_MESSAGE_OPEN;
         }
-        FUN_003c7b90();
+        nmMesWindowUpdateCurrentAndRelease();
     }
 
     if ((work->flags & EVT_FLAG_KOMA0_BUSY) != 0 && mtMiscGetKomaState(0) != 1) {

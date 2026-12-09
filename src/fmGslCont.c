@@ -611,7 +611,7 @@ void func_003b4ee0(void)
 {
   HCdvd* fontHandle;
   FclBankTable* bankTable;
-  FUN_003c7270();
+  nmMesWindowInitCurrent();
   bankTable = fclBankManagerCreate();
   bankTable->task = kwlnTaskInitEx("fclBank", 0x18b0, 0, 0, fclBankManagerUpdateTask, NULL, NULL);
   FUN_003af7a0(0x100,0x100);

@@ -192,22 +192,22 @@ typedef struct RuntimeCommandWork
 extern HCdvd* K_Fldrc_GetFldPacCdvd(void);
 #define FIELD_RUNTIME_ALLOCATOR RwCalloc
 #define FIELD_RUNTIME_PRIMARY_ALLOCATOR RwMalloc
-extern void func_003c7990();
+extern void nmMesWindowUpdateCurrent();
 extern void sflCameraUpdate(void);
 extern void func_003c94e0(void* resource);
 extern void func_003c9790(s32 mode);
-extern void func_003c7c20(s32 group, u32 id, u32 kind);
+extern void nmMesWindowSetCurrentValue(s32 slot, u32 value, u32 format);
 extern void sdkSndStartStream(s32 a0, s32 a1, s32 a2, s32 a3);
 extern void H_Snd_PlayBgm(s32 id, s32 restart);
 extern void func_0010a370(s32 mode, const char* name);
 extern void brLvpnlUpdate(void);
-extern void func_00276930(void);
+extern void brpPersonaUpdate(void);
 extern void brpParamUpdate(void);
 extern void* func_00264ff0(void);
-extern void func_002769c0(struct KwlnTask *arg0, u16 arg1);
+extern void brpPersonaOpen(struct KwlnTask *statusTask, u16 personaId);
 extern void func_00276ba0(void);
 extern void func_00276d90(void);
-extern void func_002753c0(void);
+extern void brpSeqStartLevelUpMessage(void);
 extern void func_00277070(void);
 
 
@@ -230,7 +230,7 @@ extern void brPanelDraw(void);
 extern void brpParamDraw(void);
 extern void brLvpnlDraw(void);
 extern void func_00275a80(void);
-extern void func_00276920(void);
+extern void brpPersonaShutdown(void);
 extern void brpParamShutdown(void);
 extern void func_00275a90(void);
 
@@ -284,9 +284,9 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
     brResUpdate();
     brPanel00235010();
     brHero00263170();
-    func_00272810();
+    brpSeqUpdate();
     brLvpnlUpdate();
-    func_00276930();
+    brpPersonaUpdate();
     brpParamUpdate();
 
     if ((work->flags & 0x40) != 0)
@@ -471,7 +471,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     work->subMode3c = 2;
                     work->sixthPersonaSkillIdx = 0;
                     id = work->sixthPersonaSkills[work->sixthPersonaSkillIdx];
-                    func_003c7c20(0, id, 5);
+                    nmMesWindowSetCurrentValue(0, id, 5);
                     if (gBtl != NULL)
                     {
                         value = func_001fb1b0(6, id);
@@ -486,11 +486,11 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                                 value = 8;
                             }
                         }
-                        FUN_003c7430(value);
+                        nmMesWindowRequestCurrentMessage(value);
                     }
                     else
                     {
-                        FUN_003c7430(5);
+                        nmMesWindowRequestCurrentMessage(5);
                     }
                     printf("start huka\n");
                     work->subState38 = 1;
@@ -500,15 +500,15 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                 case 1:
                 {
                     s32 value;
-                    func_003c7990(1);
+                    nmMesWindowUpdateCurrent(1);
                     if (nmMesWindowCurrentOpenState() != 0)
                     {
                         break;
                     }
                     nmMesWindowCloseCurrent(1);
                     value = work->sixthPersonaSkillIdx;
-                    func_003c7c20(0, work->sixthPersonaSkills[value], 5);
-                    FUN_003c7430(6);
+                    nmMesWindowSetCurrentValue(0, work->sixthPersonaSkills[value], 5);
+                    nmMesWindowRequestCurrentMessage(6);
                     work->subState38 = 2;
                     break;
                 }
@@ -517,7 +517,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                 {
                     u16 id;
                     s32 value;
-                    func_003c7990(1);
+                    nmMesWindowUpdateCurrent(1);
                     if (nmMesWindowCurrentOpenState() != 0)
                     {
                         break;
@@ -527,7 +527,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     if (value < work->sixthPersonaSkillCount)
                     {
                         id = work->sixthPersonaSkills[value];
-                        func_003c7c20(0, id, 5);
+                        nmMesWindowSetCurrentValue(0, id, 5);
                         if (gBtl != NULL)
                         {
                             value = func_001fb1b0(6, id);
@@ -542,11 +542,11 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                                     value = 8;
                                 }
                             }
-                            FUN_003c7430(value);
+                            nmMesWindowRequestCurrentMessage(value);
                         }
                         else
                         {
-                            FUN_003c7430(5);
+                            nmMesWindowRequestCurrentMessage(5);
                         }
                         work->subState38 = 1;
                     }
@@ -583,7 +583,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                         {
                             K_Assert("br_root.c", 0x32a);
                         }
-                        FUN_003c77a0();
+                        fclDestroyMessage();
                         nmMesWindowOpenCurrent(brRes002345d0(0));
                         work->subMode3c = 1;
                         func_001f0d70(task);
@@ -633,7 +633,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     }
                     if ((work->flags & 0x40000) != 0)
                     {
-                        func_003c7990(0);
+                        nmMesWindowUpdateCurrent(0);
                         if (nmMesWindowCurrentOpenState() != 0)
                         {
                             break;
@@ -643,7 +643,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     }
                     else if (work->nextMode == 2)
                     {
-                        func_003c7990(1);
+                        nmMesWindowUpdateCurrent(1);
                         if (nmMesWindowCurrentOpenState() != 0)
                         {
                             break;
@@ -653,7 +653,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     }
                     else
                     {
-                        func_003c7990(1);
+                        nmMesWindowUpdateCurrent(1);
                         if (nmMesWindowCurrentOpenState() != 0)
                         {
                             break;
@@ -664,14 +664,14 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     break;
 
                 case 2:
-                    func_003c7990(0);
+                    nmMesWindowUpdateCurrent(0);
                     if (nmMesWindowCurrentOpenState() != 0)
                     {
                         break;
                     }
                     nmMesWindowCloseCurrent(0);
-                    func_003c7c20(0, datPersonaGetHeroStockCapacity() & 0xffff, 0);
-                    FUN_003c7430(4);
+                    nmMesWindowSetCurrentValue(0, datPersonaGetHeroStockCapacity() & 0xffff, 0);
+                    nmMesWindowRequestCurrentMessage(4);
                     sdkSndStartStream(1, 0, 8, 0);
                     work->phase = 3;
                     break;
@@ -679,7 +679,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                 case 3:
                     if (work->nextMode == 2)
                     {
-                        func_003c7990(1);
+                        nmMesWindowUpdateCurrent(1);
                         if (nmMesWindowCurrentOpenState() != 0)
                         {
                             break;
@@ -689,7 +689,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     }
                     else
                     {
-                        func_003c7990(1);
+                        nmMesWindowUpdateCurrent(1);
                         if (nmMesWindowCurrentOpenState() != 0)
                         {
                             break;
@@ -734,7 +734,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     nmMesWindowSetCurrentString(
                         0, datPersonaGetRow(
                                work->learnedPersonaIds[work->learnedSkillIdx]));
-                    FUN_003c7430(1);
+                    nmMesWindowRequestCurrentMessage(1);
                     work->selection = 1;
                     break;
 
@@ -743,7 +743,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     {
                         break;
                     }
-                    func_003c7990(1);
+                    nmMesWindowUpdateCurrent(1);
                     if (nmMesWindowCurrentOpenState() != 0)
                     {
                         break;
@@ -769,7 +769,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     break;
 
                 case 3:
-                    FUN_003c77a0();
+                    fclDestroyMessage();
                     work->subMode3c = 0;
                     if ((~work->flags & 0x100000) != 0)
                     {
@@ -785,8 +785,8 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     entry.param.unitId = 0;
                     entry.param.personaId = work->learnedPersonaIds[work->learnedSkillIdx];
                     entry.resource = func_00264ff0();
-                    func_00272400(&entry.param);
-                    func_002769c0(entry.resource, entry.param.personaId);
+                    brpSeqStart(&entry.param);
+                    brpPersonaOpen(entry.resource, entry.param.personaId);
                     work->flags |= 0x10000;
                     if ((work->flags & 8) != 0)
                     {
@@ -819,7 +819,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                 case 5:
                     if (H_Fade_IsFadeOutDone() != 0)
                     {
-                        func_002753c0();
+                        brpSeqStartLevelUpMessage();
                         work->selection = 6;
                     }
                     break;
@@ -827,7 +827,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                 case 6:
                 {
                     s32 value;
-                    if (func_002727c0() != 0)
+                    if (brpSeqIsRunning() != 0)
                     {
                         break;
                     }
@@ -838,7 +838,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                         entry.param.unitId = 0;
                         entry.param.personaId = work->learnedPersonaIds[work->learnedSkillIdx];
                         entry.resource = func_00264ff0();
-                        func_00272400(&entry.param);
+                        brpSeqStart(&entry.param);
                         brPersonaSetPersona(work->learnedPersonaIds[work->learnedSkillIdx]);
                         work->selection = 4;
                     }
@@ -902,7 +902,7 @@ void* brRootUpdateBattleResultDraw0Task(KwlnTask* task)
         (*drawQuad)(channel, 4, 0, 2, 3);
     }
     brHeroDraw();
-    brpSeq002737a0();
+    brpSeqDrawBirthScene();
     return KWLNTASK_CONTINUE;
 }
 
@@ -949,15 +949,15 @@ void brRootShutdownSubsystems(KwlnTask *task)
 {
     BrRootWork *work = (BrRootWork *)task->workData;
     if ((work->flags & 4) != 0 || (work->flags & 8) != 0 || (work->flags & 0x20) != 0) {
-        FUN_003c77a0();
+        fclDestroyMessage();
     }
     brPersonaShutdown();
     brHeroShutdown();
     brPanelShutdown();
     brResShutdown();
-    func_00272380();
+    brpSeqShutdown();
     func_00275a80();
-    func_00276920();
+    brpPersonaShutdown();
     brpParamShutdown();
     if ((work->flags & 0x8000) != 0) {
         func_001f30d0(work->cardTask);
@@ -1153,8 +1153,8 @@ void brRootStartHeroLevelUp(void)
 {
     BrRootWork *work = (BrRootWork *)brRoot001f1c50();
     u32 level = datGetLevel(PC_HERO);
-    func_003c7c20(0, level, 0);
-    FUN_003c7430(2);
+    nmMesWindowSetCurrentValue(0, level, 0);
+    nmMesWindowRequestCurrentMessage(2);
     brPanel002362e0();
     work->flags &= ~0x200000u;
     work->flags &= ~0x80000u;
@@ -1169,7 +1169,7 @@ void brRootStartHeroLevelUp(void)
 void func_001f10b0(void)
 {
     BrRootWork *work = (BrRootWork *)brRoot001f1c50();
-    FUN_003c7430(3);
+    nmMesWindowRequestCurrentMessage(3);
     work->phase = 2;
 }
 
@@ -1196,7 +1196,7 @@ void func_001f1140(KwlnTask *task)
     } else {
         work->learnedSkillIdx = 0;
         nmMesWindowSetCurrentString(0, datPersonaGetRow(work->learnedPersonaIds[work->learnedSkillIdx]));
-        FUN_003c7430(1);
+        nmMesWindowRequestCurrentMessage(1);
         work->selection = 1;
     }
     work->state = 12;
@@ -1847,8 +1847,8 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             sdkSndStartStream(1, 0xf, 6, 0xd);
             func_0023f1d0();
             func_0023cda0();
-            FUN_003c7430(5);
-            FUN_003c74e0(8);
+            nmMesWindowRequestCurrentMessage(5);
+            nmMesWindowQueueCurrentChoice(8);
             work->state = 0xe;
             break;
 
@@ -1863,7 +1863,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             }
             if ((work->flags & 0x200) != 0)
             {
-                func_003c7990(1);
+                nmMesWindowUpdateCurrent(1);
                 if (nmMesWindowCurrentOpenState() != 0)
                 {
                     break;
@@ -1872,7 +1872,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             }
             else
             {
-                func_003c7990(0);
+                nmMesWindowUpdateCurrent(0);
                 if (nmMesWindowCurrentOpenState() != 0)
                 {
                     break;
@@ -1944,19 +1944,19 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             }
             if (datGetFlag(0x1416) == 0)
             {
-                FUN_003c7430(7);
+                nmMesWindowRequestCurrentMessage(7);
                 datSetFlag(0x1416, 1);
             }
             else
             {
-                FUN_003c7430(6);
+                nmMesWindowRequestCurrentMessage(6);
             }
-            FUN_003c74e0(8);
+            nmMesWindowQueueCurrentChoice(8);
             work->state = 0x14;
             break;
 
         case 20:
-            func_003c7990(0);
+            nmMesWindowUpdateCurrent(0);
             if (nmMesWindowCurrentOpenState() != 0)
             {
                 break;
@@ -1966,7 +1966,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
 
         case 21:
             nmMesWindowCloseCurrent(1);
-            switch (nmMesWindowCurrentAnimFlag())
+            switch (nmMesWindowGetCurrentChoice())
             {
                 case 0:
                     func_001f5650();
@@ -1990,7 +1990,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             break;
 
         case 14:
-            func_003c7990(0);
+            nmMesWindowUpdateCurrent(0);
             if (nmMesWindowCurrentOpenState() != 0)
             {
                 break;
@@ -1999,13 +1999,13 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             break;
 
         case 15:
-            if (nmMesWindowLatchAnimAux() != 0)
+            if (nmMesWindowLatchChoice() != 0)
             {
                 break;
             }
             nmMesWindowCloseCurrent(0);
             printf("+------------- SFL_MODE_LAST_SEL -------------+\n");
-            switch (nmMesWindowCurrentAnimFlag())
+            switch (nmMesWindowGetCurrentChoice())
             {
                 case 0:
                     sflCardStartShuffleSpin();
@@ -2046,40 +2046,40 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             {
                 break;
             }
-            FUN_003c77a0();
+            fclDestroyMessage();
             nmMesWindowOpenCurrent(sflResGetTutorialFile(0));
-            FUN_003c7430(0);
+            nmMesWindowRequestCurrentMessage(0);
             work->state = 5;
             break;
 
         case 5:
-            func_003c7990(1);
+            nmMesWindowUpdateCurrent(1);
             if (nmMesWindowCurrentOpenState() != 0)
             {
                 break;
             }
             nmMesWindowCloseCurrent(1);
-            FUN_003c77a0();
+            fclDestroyMessage();
             func_003c94e0(sflResGetTutorialFile(1));
             func_003c9790(0);
             work->state = 6;
             break;
 
         case 6:
-            func_003c7990(1);
+            nmMesWindowUpdateCurrent(1);
             if (nmMesWindowCurrentOpenState() != 0)
             {
                 break;
             }
             nmMesWindowCloseCurrent(1);
-            FUN_003c77a0();
+            fclDestroyMessage();
             sflResDestroyTutorialFiles();
             nmMesWindowOpenCurrent(sflResGetBaseSpriteData());
             work->state = 3;
             break;
 
         case 24:
-            func_003c7990(0);
+            nmMesWindowUpdateCurrent(0);
             if (nmMesWindowCurrentOpenState() != 0)
             {
                 break;
@@ -2145,7 +2145,7 @@ void brRootShutdownShuffleSubsystems(KwlnTask *task)
     sflGroundShutdown();
     func_0021a1b0();
     sflResShutdown();
-    FUN_003c77a0();
+    fclDestroyMessage();
     RwFree(task->workData);
     gBrCard = NULL;
 }

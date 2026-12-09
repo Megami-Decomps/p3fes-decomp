@@ -27,7 +27,7 @@
 /* Retail helpers used by the opening/ending result state. */
 
 extern void *datPersonaGetHeroPersonaById(u16 id);
-extern void func_00272380(void);
+extern void brpSeqShutdown(void);
 extern void brLvpnlDisableDrawing(void);
 extern void brLvpnlEnableDrawing(void);
 #define opTexW(resource, frame) \
@@ -51,14 +51,14 @@ extern void brLvpnlEnableDrawing(void);
 // FUN_00275520
 void func_00275520(void)
 {
-    OpFadeSceneWork *work;
+    BrpRootWork *work;
     OP_MATCH_ASSERT(gBrpRootWork != NULL, 0x46);
     work = gBrpRootWork;
     func_00276c30();
-    func_00272380();
+    brpSeqShutdown();
     brResShutdown();
     func_00275a80();
-    func_00276920();
+    brpPersonaShutdown();
     brpParamShutdown();
     kwlnTaskDestroyWithHierarchy(work->growTask);
     kwlnTaskDestroyWithHierarchy(work->growDrawTask);
@@ -69,12 +69,12 @@ void func_00275520(void)
 // FUN_002755d0
 void func_002755d0(const BrpSeqParam *param)
 {
-    OpFadeSceneWork *work;
+    BrpRootWork *work;
     OP_MATCH_ASSERT(gBrpRootWork != NULL, 0x46);
     work = gBrpRootWork;
     func_00275a90();
     func_00277070();
-    func_00272400(param);
+    brpSeqStart(param);
     func_00276d90();
     func_0010a370(3, "SOUND2\\EVENT\\EVE_530.ADX");
     work->flags |= 2;
@@ -91,20 +91,20 @@ u32 func_00275670(void)
 // FUN_002756c0
 void* brpRootUpdatePersonaGrowTask(KwlnTask* task)
 {
-    OpFadeSceneWork *work;
+    BrpRootWork *work;
     OP_MATCH_ASSERT(gBrpRootWork != NULL, 0x46);
     work = gBrpRootWork;
     brResUpdate();
     brLvpnlUpdate();
-    func_00272810();
-    func_00276930();
+    brpSeqUpdate();
+    brpPersonaUpdate();
     brpParamUpdate();
     if ((work->flags & 2) != 0 && func_00275370() == 0)
     {
-        func_002753c0();
+        brpSeqStartLevelUpMessage();
         work->flags &= ~2u;
     }
-    if ((work->flags & 1) != 0 && func_002727c0() == 0)
+    if ((work->flags & 1) != 0 && brpSeqIsRunning() == 0)
         work->flags &= ~1u;
     return KWLNTASK_CONTINUE;
 }
@@ -175,7 +175,7 @@ void func_002758e0(struct KwlnTask *arg0, u16 arg1)
     s32 i;
     void *persona;
     u16 *personaSkills;
-    func_002769c0(arg0, arg1);
+    brpPersonaOpen(arg0, arg1);
     func_00276ba0();
     persona = datPersonaGetHeroPersonaById(arg1);
     count = (s32)datPersonaCountValidSkills(persona);

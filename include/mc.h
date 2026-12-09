@@ -4,10 +4,10 @@
 #include "Kernel/Kwln/kwlnTask.h"
 
 /* The memory-card window tasks of mc.c that other units create and query. */
-s32 func_004204f0(KwlnTask* task);
-KwlnTask* func_004214e0(KwlnTask* parent, s32 mode);
-void func_004215b0(KwlnTask* task, s32 slot);
-void func_00421650(KwlnTask* task);
-s32 func_00421700(KwlnTask* task);
+s32 mcIsSaveCompleted(KwlnTask* task);
+KwlnTask* mcCreateWndProcTask(KwlnTask* parent, s32 mode);
+void mcShowMessage(KwlnTask* task, s32 messageId);
+void mcCloseMessage(KwlnTask* task);
+s32 mcPollMessageAnswer(KwlnTask* task);
 
 #endif

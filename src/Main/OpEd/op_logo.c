@@ -6,9 +6,9 @@
 #include "h_pad.h"
 #include "Main/Battle/Panel/bp_tex.h"
 
-extern void func_00271e10(void);
+extern void opFadeStartOut(void);
 
-extern void func_00271db0(void);
+extern void opFadeStartIn(void);
 
 typedef struct OpLogoWork
 {
@@ -17,7 +17,7 @@ typedef struct OpLogoWork
     u32 unk_08;                /* 0x0008 */
     u32 unk_0c;                /* 0x000c */
     RwIm2DVertex render[4];    /* 0x0010 */
-    u32 unk_110;               /* 0x0110 */
+    u32 holdFrames;            /* 0x0110. Frames the current logo has been held (phase 1 ends at 0x4b or on a press) */
     u32 phase;                 /* 0x0114 */
 } OpLogoWork;
 
@@ -32,14 +32,17 @@ void opLogoInit(OpLogoWork* work)
 }
 
 // FUN_00269d10
-void opLogo00269d10(void)
+void opLogoShutdown(void)
 {
     K_ASSERT(sOpLogo != NULL, 0x2c);
     sOpLogo = NULL;
 }
 
+/* Per-frame opening logo sequence: two logo screens one after the other (opResGetLogoRaster 0 = OPRES_LOGO_ATLUS,
+ * then 1 = OPRES_LOGO_CRI), each fading in, held for 75 frames or until a button, and faded out; clears the
+ * running flag after the second. */
 // FUN_00269D50
-void opLogo00269d50(void)
+void opLogoUpdate(void)
 {
     OpLogoWork* work;
     s32 phase;
@@ -59,27 +62,27 @@ void opLogo00269d50(void)
             switch (phase)
             {
                 case 0:
-                    if (func_00271e70() == 0)
+                    if (opFadeIsRunning() == 0)
                     {
-                        work->unk_110 = 0;
+                        work->holdFrames = 0;
                         work->phase = 1;
                         return;
                     }
                     break;
                 case 1:
-                    work->unk_110++;
+                    work->holdFrames++;
                     input = !gPads[HPAD_PORT_1].btn[0].justPressed;
-                    if (input != 0 && (s32)work->unk_110 < 0x4b)
+                    if (input != 0 && (s32)work->holdFrames < 0x4b)
                     {
                         break;
                     }
-                    func_00271db0();
+                    opFadeStartIn();
                     work->phase = 2;
                     return;
                 case 2:
-                    if (func_00271e70() == 0)
+                    if (opFadeIsRunning() == 0)
                     {
-                        func_00271e10();
+                        opFadeStartOut();
                         work->phase = 0;
                         work->state = 1;
                         return;
@@ -92,25 +95,25 @@ void opLogo00269d50(void)
             switch (phase)
             {
                 case 0:
-                    if (func_00271e70() == 0)
+                    if (opFadeIsRunning() == 0)
                     {
-                        work->unk_110 = 0;
+                        work->holdFrames = 0;
                         work->phase = 1;
                         return;
                     }
                     break;
                 case 1:
-                    work->unk_110++;
+                    work->holdFrames++;
                     input = !gPads[HPAD_PORT_1].btn[0].justPressed;
-                    if (input != 0 && (s32)work->unk_110 < 0x4b)
+                    if (input != 0 && (s32)work->holdFrames < 0x4b)
                     {
                         break;
                     }
-                    func_00271db0();
+                    opFadeStartIn();
                     work->phase = 2;
                     return;
                 case 2:
-                    if (func_00271e70() == 0)
+                    if (opFadeIsRunning() == 0)
                     {
                         work->flags &= ~1;
                     }
@@ -120,8 +123,9 @@ void opLogo00269d50(void)
     }
 }
 
+/* Draws the current opening logo quad (raster 0 or 1) with the 2D render states. */
 // FUN_00269F50
-void opLogo00269f50(void)
+void opLogoDraw(void)
 {
     OpLogoWork* work;
     RwRaster* raster;
@@ -153,6 +157,8 @@ void opLogo00269f50(void)
     }
 }
 
+/* Prepares the logo quad (640 x 448, white), starts the cover fade-out and the first logo (state 0, phase 0) and
+ * marks the part active. */
 // FUN_0026A0F0
 void opLogoStartRaster(void)
 {
@@ -179,14 +185,14 @@ void opLogoStartRaster(void)
     color[3] = 0xff;
     bpTexSetQuadColor(work->render, color);
     opFadeStart(0x14);
-    func_00271e10();
+    opFadeStartOut();
     work->phase = 0;
     work->state = 0;
     work->flags |= 1;
 }
 
 // FUN_0026a1e0
-u32 opLogo0026a1e0(void)
+u32 opLogoIsRunning(void)
 {
     K_ASSERT(sOpLogo != NULL, 0x2c);
     return sOpLogo->flags & 1;

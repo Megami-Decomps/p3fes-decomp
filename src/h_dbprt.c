@@ -95,6 +95,8 @@ static inline void H_Dbprt_AppendText3D(HDbText3D* text)
 }
 
 
+/* Loads font/size12/f11_001.tmx into a palettised texture raster for the debug text and clears the character grid
+ * and the 3D text list. */
 // FUN_001042E0
 void H_Dbprt_Init()
 {
@@ -152,6 +154,8 @@ void H_Dbprt_Flush()
 #pragma opt_lifetimes on
 /* Removing this worsens FUN_00104420 (nd244 -> nd268) - measured W161. */
 #pragma opt_loop_invariants on
+/* Draws the debug text grid: one textured quad per non-blank cell from the 16 x 16 font sheet, then the 3D debug
+ * texts and the log window. */
 // FUN_00104420
 void H_Dbprt_Main()
 {
@@ -546,6 +550,8 @@ static f32 H_Dbprt_CalculateScreenZ(f32 zOffset)
     return z;
 }
 
+/* Formats a debug log line (vsprintf into a fixed buffer) and appends it to the log, scrolling the oldest line out
+ * when the log is full. */
 // FUN_001052B0
 void H_Dbprt_FmtLog(const char* fmt, ...)
 {
@@ -580,6 +586,8 @@ void H_Dbprt_FmtLog(const char* fmt, ...)
  * hoisted out of the glyph loops). The render state and the primitive calls are the SDK macros: retail keeps each device
  * slot's address in one saved register from its first use ($s0, $s1). */
 #pragma opt_loop_invariants on
+/* Draws the debug log window: a translucent grey box and then every logged line as font quads at the log's text
+ * origin; nothing when the log is hidden. */
 // FUN_001053F0
 void H_Dbprt_DrawLog(void)
 {

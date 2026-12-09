@@ -23,7 +23,7 @@ extern u32 func_00279700(void);
 extern u32 func_002797a0(void);
 extern void func_002797f0(void);
 extern void func_00279890(u32 mode, u32 page);
-extern u32 func_00276cc0(void);
+extern u32 brpPersonaIsLoading(void);
 extern void brLvpnlDisableDrawing(void);
 extern void brLvpnlEnableDrawing(void);
 #include "Main/OpEd/op_fade_mid.h"
@@ -47,6 +47,7 @@ extern void brLvpnlEnableDrawing(void);
 
 
 
+/* Initialises the opening fade cover: a 640 x 448 quad, state START, black cover colour, gOpFadeWork = work. */
 // FUN_00271CD0
 void opFadeInit(OpFadeWork* work)
 {
@@ -75,14 +76,14 @@ void opFadeInit(OpFadeWork* work)
 }
 
 // FUN_00271D70
-void func_00271d70(void)
+void opFadeShutdown(void)
 {
     K_ASSERT(gOpFadeWork != NULL, 31);
     gOpFadeWork = NULL;
 }
 
 // FUN_00271DB0
-void func_00271db0(void)
+void opFadeStartIn(void)
 {
     OpFadeWork* work;
 
@@ -95,7 +96,7 @@ void func_00271db0(void)
 }
 
 // FUN_00271E10
-void func_00271e10(void)
+void opFadeStartOut(void)
 {
     OpFadeWork* work;
 
@@ -108,14 +109,16 @@ void func_00271e10(void)
 }
 
 // FUN_00271E70
-u32 func_00271e70(void)
+u32 opFadeIsRunning(void)
 {
     K_ASSERT(gOpFadeWork != NULL, 31);
     return gOpFadeWork->flags & 1;
 }
 
+/* Advances the fade timer toward its duration (clearing flag 1 at the end) and sets the cover quad's alpha from
+ * the state: 0 (START), timer / duration (IN), 1 - timer / duration (OUT) times the colour alpha. */
 // FUN_00271EC0
-void func_00271ec0(void)
+void opFadeUpdate(void)
 {
     OpFadeWork* work;
     f32 alphaScale;
@@ -164,7 +167,7 @@ void func_00271ec0(void)
 }
 
 // FUN_002720C0
-void func_002720c0(void)
+void opFadeDraw(void)
 {
     OpFadeWork* work;
 
@@ -254,7 +257,7 @@ extern void func_002798f0(void);
 
 /* W418 cast probe: (u32)randomValue reduced nd689/1644B (0.4191) to nd688/1644B (0.4185); declaration move stayed nd689/1644B. */
 /* SocialA W417 negative: moving rankMap after skillCount was byte-identical (nd 689, object 1644/1648); retained source order. */
-/* Removing this loses func_00274c00 (MATCH nd0 -> MISMATCH nd8) - measured W161. */
+/* Removing this loses brpSeqUpdateParamPanel (MATCH nd0 -> MISMATCH nd8) - measured W161. */
 #pragma optimization_level 2
 
 /* Retail helpers used by the opening/ending result state. */

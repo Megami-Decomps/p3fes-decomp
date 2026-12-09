@@ -34,6 +34,8 @@ void opResShutdown(void)
     sWork = NULL;
 }
 
+/* Polls the title and logo archive requests; when one has loaded, builds the rasters (title: sprite atlas +
+ * newtitle009-022, logo: Atlus and CRI) from the archive files and releases the request. */
 // FUN_00266710
 void opResUpdate(void)
 {

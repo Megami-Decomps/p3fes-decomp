@@ -37,7 +37,7 @@ extern void brPanelDraw(void);
 extern void brpParamDraw(void);
 extern void brLvpnlDraw(void);
 extern void func_00275a80(void);
-extern void func_00276920(void);
+extern void brpPersonaShutdown(void);
 extern void brpParamShutdown(void);
 extern void func_00275a90(void);
 
@@ -45,7 +45,7 @@ extern void sflPselUpdate(void);
 extern u32 sflCountIsActive(void);
 extern void sflCountFadeOut(void);
 extern SflCardNode *sflCardGetCurrentNode(void);
-extern void func_003c7990(s32);
+extern void nmMesWindowUpdateCurrent(s32);
 extern u32 nmMesWindowCloseCurrent(s32);
 
 extern void sflCardDraw(void);
@@ -61,6 +61,7 @@ extern void sflPselOpen(void);
 extern void sflResRequestBaseArchive(void);
 extern void *sflResGetBaseDataFile(s32);
 extern void datSetMoney(u32);
+// Retail calls the window value setter here with an unsigned value (the shared prototype in nmCmdList.h takes s32 and loads it in another order).
 extern u32 func_003c7c20(s32, u32, u32);
 extern void sdkSndStartStream(s32, s32, s32, s32);
 static const char *const sSflSuitNames[4] = // 00684610
@@ -703,24 +704,24 @@ void func_001f4750(KwlnTask *task)
     switch (card->header.type) {
     case SFL_CARD_PERSONA:
         if (sflCard002561c0(card) != 0) {
-            FUN_003c7430(2);
+            nmMesWindowRequestCurrentMessage(2);
             sdkSndStartStream(1, 15, 6, 11);
         } else {
             nmMesWindowSetCurrentString(0, datPersonaGetRow(card->header.data.card.id));
             if (func_001f5760(card->header.data.card.id) != 0) {
-                FUN_003c7430(3);
+                nmMesWindowRequestCurrentMessage(3);
             } else {
-                FUN_003c7430(1);
+                nmMesWindowRequestCurrentMessage(1);
             }
         }
         break;
     case SFL_CARD_SUIT:
         func_003c7c20(0, card->header.data.blank.minorId, 0);
         nmMesWindowSetCurrentString(1, sSflSuitNames[card->header.data.blank.majorId]);
-        FUN_003c7430(0);
+        nmMesWindowRequestCurrentMessage(0);
         break;
     case SFL_CARD_BLANK:
-        FUN_003c7430(4);
+        nmMesWindowRequestCurrentMessage(4);
         sdkSndStartStream(1, 15, 6, 11);
         break;
     }
@@ -1008,7 +1009,7 @@ void func_001f54a0(void)
     BrCardWork *work;
     K_ASSERT(gBrCard != NULL, 0xfe);
     work = gBrCard;
-    FUN_003c7430(0x32);
+    nmMesWindowRequestCurrentMessage(0x32);
     sdkSndStartStream(1, 15, 6, 12);
     work->state = 24;
 }

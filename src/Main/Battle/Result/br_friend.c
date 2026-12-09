@@ -48,7 +48,7 @@ extern void brPanelDraw(void);
 extern void brpParamDraw(void);
 extern void brLvpnlDraw(void);
 extern void func_00275a80(void);
-extern void func_00276920(void);
+extern void brpPersonaShutdown(void);
 extern void brpParamShutdown(void);
 extern void func_00275a90(void);
 extern void sflPselUpdate(void);

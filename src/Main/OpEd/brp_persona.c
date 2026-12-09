@@ -55,19 +55,19 @@ extern void brLvpnlEnableDrawing(void);
 
 
 // FUN_00276910
-void func_00276910(BrpPersonaWork *work)
+void brpPersonaInit(BrpPersonaWork *work)
 {
     work->flags = 0;
     gBrpPersonaWork = work;
 }
 // FUN_00276920
-void func_00276920(void)
+void brpPersonaShutdown(void)
 {
     gBrpPersonaWork = NULL;
 }
 
 // FUN_00276930
-void func_00276930(void)
+void brpPersonaUpdate(void)
 {
     BrpPersonaWork *work;
     s32 flags;
@@ -79,17 +79,17 @@ void func_00276930(void)
 }
 
 // FUN_002769c0
-void func_002769c0(struct KwlnTask *arg0, u16 arg1)
+void brpPersonaOpen(struct KwlnTask *statusTask, u16 personaId)
 {
     BrpPersonaWork *work;
 
     OP_MATCH_ASSERT(gBrpPersonaWork != NULL, 0x25);
     work = gBrpPersonaWork;
-    psStatusSetPreviewPersona(arg0, datPersonaGetHeroPersonaById(arg1));
-    psStatusSetStateON(arg0, 8);
-    psStatusSetPersonaTint(arg0, -1);
-    work->personaId = (s16)arg1;
-    work->handle = arg0;
+    psStatusSetPreviewPersona(statusTask, datPersonaGetHeroPersonaById(personaId));
+    psStatusSetStateON(statusTask, 8);
+    psStatusSetPersonaTint(statusTask, -1);
+    work->personaId = (s16)personaId;
+    work->handle = statusTask;
     work->flags |= 8;
     work->flags |= 1;
 }
@@ -140,7 +140,7 @@ void func_00276c30(void)
 
 
 // FUN_00276cc0
-u32 func_00276cc0(void)
+u32 brpPersonaIsLoading(void)
 {
     OP_MATCH_ASSERT(gBrpPersonaWork != NULL, 0x25);
     return gBrpPersonaWork->flags & 8;

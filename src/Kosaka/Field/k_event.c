@@ -1305,7 +1305,7 @@ extern s32 func_001b8fd0(void* record, void* heap, s32 size);
 extern void func_003c72d0(void* script);
 extern void func_003c7700(void);
 extern s32 func_003c7850(void);
-extern void FUN_003c7b90(void);
+extern void nmMesWindowUpdateCurrentAndRelease(void);
 /* kept old-style: FUN_0042ba30 returns u8 (y_misc.h), but retail does not narrow the result here; the u8 prototype adds an andi at both calls
    and moves K_FldEvent_UpdateFldEventTask nd 7752 -> 7897 */
 extern void func_004c43b0(void);
@@ -1689,7 +1689,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                             talkA = work->interactableNpc->talkA;
                             if (talkA->msgId != -1) {
                                 func_003c72d0(K_Field_Get()->nmScript);
-                                FUN_003c7430(work->interactableNpc->talkA->msgId);
+                                nmMesWindowRequestCurrentMessage(work->interactableNpc->talkA->msgId);
                                 K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                                 K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                                 work->npcAnimId = mdlAnimGetId(work->interactableNpc->mdl, 0);
@@ -1757,7 +1757,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                             if (talkB->msgId != -1) {
                                 func_003c72d0(work->interactableNpc->heap208);
                                 npc = work->interactableNpc;
-                                FUN_003c7430(func_001b8fd0(npc->talkB, npc->heap200, npc->heap200Size));
+                                nmMesWindowRequestCurrentMessage(func_001b8fd0(npc->talkB, npc->heap200, npc->heap200Size));
                                 K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                                 K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                                 anim = mdlAnimGetId(work->interactableNpc->mdl, 0);
@@ -2537,7 +2537,7 @@ swing:
         }
         break;
     case FLDEVENT_TYPE_NPC_INTERACT:
-        FUN_003c7b90();
+        nmMesWindowUpdateCurrentAndRelease();
         if ((gMtScene->fldMajorId != FLD_MAJOR_DORM && gMtScene->fldMajorId != 4) ||
             (gMtScene->fldMajorId == FLD_MAJOR_DORM && work->npcAnimId < 4) ||
             (gMtScene->fldMajorId == 4 && work->npcAnimId < 4)) {
@@ -2551,7 +2551,7 @@ swing:
         }
         if (func_003c7850() == 0) {
             func_003c7700();
-            FUN_003c77a0();
+            fclDestroyMessage();
             if ((gMtScene->fldMajorId != FLD_MAJOR_DORM && gMtScene->fldMajorId != 4) ||
                 (gMtScene->fldMajorId == FLD_MAJOR_DORM && work->npcAnimId < 4) ||
                 (gMtScene->fldMajorId == 4 && work->npcAnimId < 4)) {

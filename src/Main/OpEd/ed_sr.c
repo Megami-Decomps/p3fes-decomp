@@ -64,8 +64,10 @@ typedef struct EdResTailWork
 
 
 
+/* State machine of the staff roll task: waits for the archive, fades in, starts the credits, waits until the
+ * scroll and the movie end, fades out and stops; also runs edResUpdate and edScrollUpdate every frame. */
 // FUN_0027b0b0
-void func_0027b0b0(void)
+void edSrUpdate(void)
 {
     EdResTailWork* work;
     u32 state;
@@ -80,19 +82,19 @@ void func_0027b0b0(void)
     state = work->mode;
     switch (state) {
     case 0:
-        if (func_0027af80() == 0) {
+        if (edResCheckRequest() == 0) {
             H_Fade_FadeIn();
             work->mode = 1;
         }
         break;
     case 1:
         if (H_Fade_IsFadeOutDone() != 0) {
-            func_0027b200();
+            edSrStartCredits();
         }
         break;
     case 2:
         work->unk_1254++;
-        if (func_00279d10() == 0 &&
+        if (edScrollIsRunning() == 0 &&
             kwlnTaskExists((KwlnTask*)work->task) == 0) {
             H_Fade_FadeOut();
             work->mode = 3;
@@ -104,12 +106,14 @@ void func_0027b0b0(void)
         }
         break;
     }
-    func_0027ace0();
-    func_00279d60();
+    edResUpdate();
+    edScrollUpdate();
 }
 
+/* Chooses the ending movie (Journey: 0x20 or 0x21 by flag 0xb8e, Answer: 0x2a), starts the scroll and the movie
+ * task and enters the credits mode. */
 // FUN_0027b200
-void func_0027b200(void)
+void edSrStartCredits(void)
 {
     EdResTailWork* work;
     u32 id;
@@ -128,7 +132,7 @@ void func_0027b200(void)
     } else {
         id = 0x2a;
     }
-    func_00279c90();
+    edScrollStart();
     task = func_0010bce0(work->parent, id);
     work->task = task;
     work->unk_1254 = 0;
@@ -138,7 +142,7 @@ void func_0027b200(void)
 // FUN_0027b2b0
 void* edSrUpdateEdsrTask(KwlnTask* task)
 {
-    func_0027b0b0();
+    edSrUpdate();
     if (gEdSrWork == NULL) {
         K_Assert("ed_sr.c", 0x3d);
     }
@@ -157,7 +161,7 @@ void* edSrUpdateEdsrDrawTask(KwlnTask* task)
             K_Assert("ed_sr.c", 0x3d);
         }
         if ((~gEdSrWork[0] & 1) == 0) {
-            func_0027a3b0();
+            edScrollDraw();
         }
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, saved);
         RwCameraEndUpdate(kwlnGetMainCamera());
@@ -171,13 +175,16 @@ void edSrDestroyEdsrTask(KwlnTask* task)
     if (gEdSrWork == NULL) {
         K_Assert("ed_sr.c", 0x3d);
     }
-    func_00279bf0();
-    func_0027ac80();
+    edScrollShutdown();
+    edResShutdown();
     RwFree(task->workData);
 }
 
+/* Creates the 'edsr' staff roll task on the first call (resources, scroll, archive request) and returns 0 while it
+ * runs, 1 once the task has ended. It is script command 468 (retail gScrCmdTable row {0x0027b460, 0 parameters}),
+ * polled by the story-script procedures Game_Ending_StaffRoll and phase_end. */
 // FUN_0027b460
-u32 func_0027b460(void)
+u32 edSrRunCredits(void)
 {
     u32* root;
     void* task;
@@ -193,7 +200,7 @@ u32 func_0027b460(void)
         root[2] = (u32)resource;
         kwlnTaskAddChild(task, resource);
         root[0] = 0;
-        func_0027ac60(root + 3);
+        edResInit(root + 3);
         func_00279b30(root + 7);
         root[1] = (u32)task;
         gEdSrWork = root;
@@ -201,7 +208,7 @@ u32 func_0027b460(void)
             K_Assert("ed_sr.c", 0x3d);
         }
         root = gEdSrWork;
-        func_0027ae90();
+        edResRequest();
         root[0x493] = 0;
         root[0] |= 1;
         gEdSrTask = task;

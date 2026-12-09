@@ -56,7 +56,7 @@ u32 h_campIsSocialLinkAvailable(s32 first, s32 second)
 extern void K_Field_RequestShutdown(void);
 extern u32 clndReqStop(void);
 /* nmCmdList.h also retypes 003c7e20, which changes the equipment-panel callers. */
-extern u32 FUN_003c74e0(s32 string);
+extern u32 nmMesWindowQueueCurrentChoice(s32 string);
 u32 h_campSystemUpdateMenuRecords(GsTransition* transitions, MaestroBlobNode** resources, RwTexture* texture,
                  s32 selectedRow);
 u32 h_campSystemUpdateOldDocumentRecords(CampMenuDrawItem* items, MaestroBlobNode** resources, const s32* unlockedDocuments,
@@ -212,9 +212,9 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                     work->state = CAMP_SYSTEM_ENTER_OPTIONS;
                     break;
                 case 5:
-                    FUN_003c7430(7);
-                    FUN_003c74e0(0);
-                    nmMesWindowSetCurrentFlag(1);
+                    nmMesWindowRequestCurrentMessage(7);
+                    nmMesWindowQueueCurrentChoice(0);
+                    nmMesWindowSetCurrentDefaultChoice(1);
                     work->state = CAMP_SYSTEM_WAIT_CONFIRM;
                 }
             } else {
@@ -276,7 +276,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         h_campSystemUpdateMenuRecords(work->transitions, work->drawResources, work->texture, work->selectedRow);
         status = nmMesWindowCurrentOpenState();
         if (status == 0) {
-            s32 choice = nmMesWindowCurrentAnimFlag();
+            s32 choice = nmMesWindowGetCurrentChoice();
             switch (choice) {
             case 0:
                 work->state = CAMP_SYSTEM_START_FADE;
@@ -1873,7 +1873,7 @@ void h_campSystemDrawFusionSpellRecord(CampMenuDrawItem* item, MaestroBlobNode**
     case 2: {
         u32 color = 0xff - item->alpha;
         if (datGetFlag(FLG_FUSION_SPELL_FIRST + cursor + scroll) != 0) {
-            FUN_003c7e20((s32)item->x, (s32)item->y, item->scale, color | 0xffffff00u, 1, 10, 8, cursor + scroll);
+            nmHelpMessageDraw((s32)item->x, (s32)item->y, item->scale, color | 0xffffff00u, 1, 10, 8, cursor + scroll);
         }
         break;
     }
@@ -3497,7 +3497,7 @@ void h_campSkillDrawList(CampSystemPosition position, f32 depth, CampSkillEntryP
         }
     }
     if (pool->items[pool->firstVisibleItem + pool->selectedItem].skillId != 0) {
-        FUN_003c7e20((s32)(54.0f + position.x), (s32)(((210.0f + position.y) - 30.0f) - 20.0f), depth, 0xffffffffu, 1,
+        nmHelpMessageDraw((s32)(54.0f + position.x), (s32)(((210.0f + position.y) - 30.0f) - 20.0f), depth, 0xffffffffu, 1,
                      10, 3, pool->items[pool->firstVisibleItem + pool->selectedItem].skillId);
     }
     if (pool->itemCount != 0) {
@@ -5743,7 +5743,7 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
         u32 color = 0xff - record->alpha;
         const CampEquipmentWork* list = work->detailData;
         color |= 0xffffff00u;
-        FUN_003c7e20((s32)record->position.valueF[0], (s32)record->position.valueF[1], record->depth,
+        nmHelpMessageDraw((s32)record->position.valueF[0], (s32)record->position.valueF[1], record->depth,
                      color, 1, 10, 1,
                      (u16)list->entries[list->selectedEntry + list->firstVisibleEntry].itemId |
                          ((list->entries[list->selectedEntry + list->firstVisibleEntry].effect << 16) & 0xffff0000u));

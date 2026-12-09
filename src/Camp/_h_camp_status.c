@@ -3737,7 +3737,7 @@ void h_campEquipDrawCategoryRecord(CampEquipDrawWork* work, s32 recordIndex, Cam
 
         /* Item word for the message renderer: id in the low half, effect in the high half. The pack macro masks
          * both halves, which is what makes b210 call the id getter before the effect getter (nd 44 without the low mask). */
-        FUN_003c7e20((s32)record->x, (s32)record->y, record->scale, color | 0xffffff00u, 1, 10, 1,
+        nmHelpMessageDraw((s32)record->x, (s32)record->y, record->scale, color | 0xffffff00u, 1, 10, 1,
                      FCL_SHOP_PACK_WORD(
                          datGetEquipmentId(work->pcId, datGetEquipmentIdx(work->pcId, work->selectedCategory)),
                          datGetEquipmentEffect(work->pcId, datGetEquipmentIdx(work->pcId, work->selectedCategory))));
@@ -4115,7 +4115,7 @@ void h_campEquipDrawItemRecord(CampEquipDrawWork* work, s32 recordIndex, CampMen
 
         /* Item word for the message renderer: id in the low half, effect in the high half. The pack macro masks
          * both halves, which is what makes b210 call the id getter before the effect getter (nd 44 without the low mask). */
-        FUN_003c7e20((s32)record->x, (s32)record->y, record->scale, color | 0xffffff00u, 1, 10, 1,
+        nmHelpMessageDraw((s32)record->x, (s32)record->y, record->scale, color | 0xffffff00u, 1, 10, 1,
                      FCL_SHOP_PACK_WORD(
                          datGetEquipmentId(work->pcId,
                                            work->inventorySlots[work->selectedEntry + work->firstVisibleEntry]),
@@ -4263,7 +4263,7 @@ enum CampStatusPersonaState {
 };
 
 extern s32 printf(const char* format, ...);
-extern u32 FUN_003c74e0(s32 string);
+extern u32 nmMesWindowQueueCurrentChoice(s32 string);
 
 /* measured: rematerialize draw constants, and keep loop-invariant values in
  * the retail register allocation (with only pulloutconstants off, nd 386; both, nd 0). */
@@ -4688,9 +4688,9 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
         h_campPersonaDispCtlSetPersona(work->child, work->personaIds[work->selected], -1);
         h_campPersonaDispCtlDraw(work->child);
         h_campStatusUpdatePersonaDetailRecords(work->detailSprites, work->resources, work->heroPersonaIdx, work->selected, work->previous);
-        FUN_003c7430(3);
-        FUN_003c74e0(0);
-        nmMesWindowSetCurrentFlag(0);
+        nmMesWindowRequestCurrentMessage(3);
+        nmMesWindowQueueCurrentChoice(0);
+        nmMesWindowSetCurrentDefaultChoice(0);
         work->state = CAMP_PERSONA_EQUIP_WAIT;
         break;
     case CAMP_PERSONA_EQUIP_WAIT:
@@ -4698,7 +4698,7 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
         h_campPersonaDispCtlDraw(work->child);
         h_campStatusUpdatePersonaDetailRecords(work->detailSprites, work->resources, work->heroPersonaIdx, work->selected, work->previous);
         if (nmMesWindowCurrentOpenState() == 0) {
-            switch (nmMesWindowCurrentAnimFlag()) {
+            switch (nmMesWindowGetCurrentChoice()) {
             case 0:
                 sdkSndStartStream(1, 0, 2, 4);
                 datPersonaSetEquippedHeroPersona(work->heroPersonaIdx[work->selected]);
@@ -4717,12 +4717,12 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
         h_campStatusUpdatePersonaListRecords(work->listSprites, work->resources, work->heroPersonaIdx, work->selected);
         heroSlot = work->heroPersonaIdx[work->selected];
         if (heroSlot == datGetEquippedPersona(1)) {
-            FUN_003c7430(2);
+            nmMesWindowRequestCurrentMessage(2);
             work->state = CAMP_PERSONA_DISCARD_DENIED;
         } else {
-            FUN_003c7430(1);
-            FUN_003c74e0(0);
-            nmMesWindowSetCurrentFlag(0);
+            nmMesWindowRequestCurrentMessage(1);
+            nmMesWindowQueueCurrentChoice(0);
+            nmMesWindowSetCurrentDefaultChoice(0);
             work->state = CAMP_PERSONA_DISCARD_WAIT;
         }
         break;
@@ -4731,7 +4731,7 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
         h_campPersonaDispCtlDraw(work->child);
         h_campStatusUpdatePersonaListRecords(work->listSprites, work->resources, work->heroPersonaIdx, work->selected);
         if (nmMesWindowCurrentOpenState() == 0) {
-            switch (nmMesWindowCurrentAnimFlag()) {
+            switch (nmMesWindowGetCurrentChoice()) {
             case 0: {
                 s32 count;
                 s32 slot;

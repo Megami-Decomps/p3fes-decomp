@@ -5,13 +5,13 @@
  *
  * Names and evidence: the w2-fclcomb enum proposals and their independent review (docs/notes/recovery-inventory-51.md).
  * Message ids are record indices of msg_combine.bmd (FACILITY/FCL_COMBINE.PAK on the disc): the argument of
- * FUN_003c7430 / FUN_003c74e0 is the record index. Only the fusion units use this table; the other facilities and the
+ * nmMesWindowRequestCurrentMessage / nmMesWindowQueueCurrentChoice is the record index. Only the fusion units use this table; the other facilities and the
  * camp open their own message files with the same calls, so their literals are not these ids.
  * Confidence (review): high unless a row says otherwise. The names say what the code does with the value; a value that
  * no code path produces is named from the retail record or from the dead branch that tests it and says so. */
 
 typedef enum FclCombineMessage {
-    FCL_COMBINE_MSG_SELECT_YES_NO = 0,       /* the Yes / No choice shown with the Social Link prompt (FUN_003c74e0(0)) */
+    FCL_COMBINE_MSG_SELECT_YES_NO = 0,       /* the Yes / No choice shown with the Social Link prompt (nmMesWindowQueueCurrentChoice(0)) */
     FCL_COMBINE_MSG_COMU_NONE = 2,           /* medium: record is not Latin text in the US disc; opened for result flag 8, which no unit sets */
     FCL_COMBINE_MSG_LEVEL_TOO_HIGH = 3,      /* "not at a high enough level": fclCombineConfirmUpdate, result flag FCL_RESULT_ABOVE_LEVEL */
     FCL_COMBINE_MSG_ALREADY_OWNED = 4,       /* "you already have that Persona": fclCombineIsResultOwned */
@@ -85,7 +85,7 @@ typedef enum FclCombineFuseResult {
     FCL_FUSE_SPECIAL = 2   /* a special recipe matched */
 } FclCombineFuseResult;
 
-/* Kind of a child node of the fusion screen: the id argument of FUN_003c5240(gFclCombineContext, id, ...); FclCombineMain::nodes[id - 1]. */
+/* Kind of a child node of the fusion screen: the id argument of nmSeqCreateNode(gFclCombineContext, id, ...); FclCombineMain::nodes[id - 1]. */
 typedef enum FclCombineNodeKind {
     FCL_NODE_ROOT = 1,   /* the menu */
     FCL_NODE_SPREAD = 2, /* one fusion session */
@@ -128,7 +128,7 @@ typedef enum FclPanelNodePhase {
 #define FCL_CONFIRM_OWNED_NOTICE 0x8 /* the already-owned message was shown */
 
 /* Bits of FclCombineMain::flags (the fusion screen). Medium; named FCL_COMBINE_MAIN_* because the screen's work is FclCombineMain. */
-#define FCL_COMBINE_MAIN_LEVELUP_ACTIVE 0x1 /* the EXP award / level-up pages run (session state 30 sets it): the per-frame FUN_003c7b90 is skipped */
+#define FCL_COMBINE_MAIN_LEVELUP_ACTIVE 0x1 /* the EXP award / level-up pages run (session state 30 sets it): the per-frame nmMesWindowUpdateCurrentAndRelease is skipped */
 #define FCL_COMBINE_MAIN_DRAW_FRONT 0x2     /* set by the fclCombineDraw task while it draws panel modes 2-9 */
 
 /* Bits of FclCombineResult::flags. Medium. Bits 0x8 / 0x10 are tested by the confirm code but no unit sets them. */

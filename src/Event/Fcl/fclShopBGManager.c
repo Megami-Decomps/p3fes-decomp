@@ -4,8 +4,8 @@
 
 
 
-void* FUN_003c5470(NmNode* node);
-void* FUN_003c5460();
+void* nmSeqNodeGetWork(NmNode* node);
+void* nmSeqGetExtra();
 
 
 
@@ -26,7 +26,7 @@ void H_Maestro_SetAlphaMult(KwlnTask* hmaestroTask, f32 alphaMult);
 
 
 
-void* FUN_003c5470(NmNode* node);
+void* nmSeqNodeGetWork(NmNode* node);
 const char *datGetItemName(s16 id, s16 rank);
 
 
@@ -1322,7 +1322,7 @@ static inline void fclShopBgSeedPose(FclShopBgDrawRow *live, FclShopBgFrameSet *
 }
 
 /* BG layer step of the antique shop's menu plates (phase 3 rows).
- * Reads the shop state through FUN_003c5470(fclShopGetContext). */
+ * Reads the shop state through nmSeqNodeGetWork(fclShopGetContext). */
 // FUN_00413B70
 u32 FUN_00413b70(FclShopBgManager *title, FclShopBgLayer *row, const FclShopBgEvent *event)
 {
@@ -1376,8 +1376,8 @@ u32 FUN_00413b70(FclShopBgManager *title, FclShopBgLayer *row, const FclShopBgEv
         s32 mode = event->operation - 23;
         work->mode = mode;
         if (event->operation == 25 || event->operation == 26) {
-            FclShopMain *main = FUN_003c5460(fclShopGetContext());
-            FclShopSeqWork *itemWindow = FUN_003c5470(main->nodes[6]);
+            FclShopMain *main = nmSeqGetExtra(fclShopGetContext());
+            FclShopSeqWork *itemWindow = nmSeqNodeGetWork(main->nodes[6]);
             FclShopListNode *entry = ((FclShopListMeta *)itemWindow->seq->list.cursor->obj)->data;
             memcpy(&work->item, &entry->item, sizeof(work->item));
         }
@@ -1965,8 +1965,8 @@ u32 FUN_00415dc0(FclShopBgManager *title, FclShopBgLayer *row, const FclShopBgEv
 
             work->phase = 0;
             work->frame = 0;
-            main = FUN_003c5460(fclShopGetContext());
-            menu = FUN_003c5470(main->nodes[6]);
+            main = nmSeqGetExtra(fclShopGetContext());
+            menu = nmSeqNodeGetWork(main->nodes[6]);
             memcpy(&work->equipped, &menu->equipped, sizeof(work->equipped));
             memcpy(&work->date, &menu->date, sizeof(work->date));
             personaEntry = ((FclShopListMeta *)menu->sequence.extra->list.cursor->obj)->data;
@@ -2190,7 +2190,7 @@ void FUN_00416b90(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s3
     fade = 0.82f * (float)(int)alpha;
     fclDrawPackSprite(x + 0x126, y + 0xf5, (float)depth, (u8)fade, 0xf8, 0);
     fclDrawPackSprite(x + 0x126, y + 0xf5, (float)depth, (u8)fade, 0xf9, 0);
-    FUN_003c7e20(x + 0x148, y + 0xf9, 0.0f, alpha | 0xffffff00, 1, 5, 1,
+    nmHelpMessageDraw(x + 0x148, y + 0xf9, 0.0f, alpha | 0xffffff00, 1, 5, 1,
                  FCL_SHOP_PACK_WORD(equipped->id, equipped->effect));
 }
 

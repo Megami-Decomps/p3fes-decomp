@@ -30,7 +30,7 @@ typedef struct McNodeWork
 {
     s32 slot;                       /* 0x00 argument of the creator (index into the table at gp-0x145c) */
     u32 flags;                      /* 0x04 bit 0 drawn, bit 1 reserved, bit 2 finishing */
-    s32 phase;                      /* 0x08 state of the node's own machine (FUN_00420fe0) */
+    s32 phase;                      /* 0x08 state of the node's own machine (mcStepMessageNode) */
     s32 frame;                      /* 0x0c frame counter of the fade phases */
     s32 choice;                     /* 0x10 */
     NmNode* node;                   /* 0x14 the node that carries this work */
@@ -134,19 +134,19 @@ typedef struct McSaveBuffer
     u8 storage[0x20000];            /* 0x08 */
 } McSaveBuffer;
 
-/* One save slot of the file list (0x34 bytes), as the two slot draws read it. */
+/* One save slot of the file list (0x34 bytes), as the two slot draws read it: the same record as DatSaveHeader (g_data_2.c), same field names. */
 typedef struct McSaveSlot
 {
-    s16 day;                        /* 0x00 days since April 5 (the calendar helpers' argument) */
-    s16 unk_02;                     /* 0x02 */
+    s16 days;                       /* 0x00 days since April 5 (the calendar helpers' argument) */
+    s16 time;                       /* 0x02 time of day; 0 on the first save of a new cycle (the compact row's test) */
     u32 playFrames;                 /* 0x04 play time in frames, 30 to the second */
     u8 level;                       /* 0x08 */
-    u8 mode;                        /* 0x09 */
-    u8 flag;                        /* 0x0a */
+    u8 difficulty;                  /* 0x09 0 normal, 1 easy, 2 hard (the mark sprite 0x2f / 0x30 / 0x3b) */
+    u8 cycleCount;                  /* 0x0a New Game+ cycle count; the mark sprite 0x32 when non-zero */
     u8 reserved0b[0x13];            /* 0x0b */
     u8 name[0x12];                  /* 0x1e */
-    u8 locationA;                   /* 0x30 */
-    u8 locationB;                   /* 0x31 */
+    u8 fldMajor;                    /* 0x30 field major id of the saved place (McLocationRow.major) */
+    u8 fldMinor;                    /* 0x31 field minor id (McLocationRow.minor) */
     u8 reserved32[2];               /* 0x32 */
 } McSaveSlot;
 
@@ -161,14 +161,14 @@ typedef struct McWindowEntries
 typedef struct McWindowWork
 {
     s16 state;                      /* 0x000 */
-    s16 phase;                      /* 0x002 step of the window's own machine (FUN_0041e010) */
+    s16 phase;                      /* 0x002 step of the window's own machine (mcUpdateWindowSequence) */
     u32 flags;                      /* 0x004 bit 0 shown, bit 1 set by mode 1 of the creator, 0x400 fading out, 0x800 fading in */
-    s32 operation;                  /* 0x008 the memory-card operation FUN_0041cc70 started */
+    s32 operation;                  /* 0x008 the memory-card operation mcStartOperation started */
     s32 step;                       /* 0x00c step of that operation's machine */
     u32 saveFlags;                  /* 0x010 bit 0 set while the format that precedes the save runs */
     McWindowEntries entries;        /* 0x014 indexed by the id of the list's current node, minus one */
     KwlnTask* drawTask;             /* 0x394 the "mcProcDraw" task */
-    KwlnTask* listTask;             /* 0x398 the list task of func_004214e0 */
+    KwlnTask* listTask;             /* 0x398 the list task of mcCreateWndProcTask */
     NmContext* list;                /* 0x39c */
     McSaveBuffer* saveBuffer;       /* 0x3a0 the image being saved */
     FclPanelStream* streamA;       /* 0x3a4 */
@@ -206,38 +206,40 @@ static inline McNodeWork* mcFindOpenNode(NmContext* context)
     return NULL;
 }
 
-void FUN_004202e0(McWindowWork* work);
-s32 FUN_0041db20(McWindowWork* work);
-s32 FUN_0041d330(McWindowWork* work);
+void mcDestroyWindowResources(McWindowWork* work);
+s32 mcStepLoadOperation(McWindowWork* work);
+s32 mcStepSaveOperation(McWindowWork* work);
 void FUN_0041c180(McWindowWork* work, s32 kind, s32 side);
-void FUN_0041cc70(McWindowWork* work, s32 operation);
-s32 FUN_0041d120(McWindowWork* work);
-s32 FUN_0041cea0(McWindowWork* work);
+void mcStartOperation(McWindowWork* work, s32 operation);
+s32 mcStepPrepareSlotOperation(McWindowWork* work);
+s32 mcStepCheckOperation(McWindowWork* work);
 void FUN_0041ff50(FclPanelStream* stream, void* payload, void* context);
 void FUN_0041eca0(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* node);
 void FUN_0041c140(u32 arg0, u32 arg1, u8 arg2, s32 index);
-void FUN_0041f940(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32 selected);
-void FUN_0041f370(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32 selected);
+void mcDrawSaveSlotRowCompact(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32 selected);
+void mcDrawSaveSlotRow(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32 selected);
 void FUN_0041ef40(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* node);
-s32 FUN_0041e010(McWindowWork* work);
-u32 FUN_0041ec70(McWindowWork* work);
-void FUN_0041ec30(void* contextArg);
-void FUN_0041ec60(s32 drawX, s32 drawY, u32 alpha, void* context);
-void FUN_0041fd90(s32 x, s32 y, u32 alpha, void* contextArg, void* nodeArg);
+s32 mcUpdateWindowSequence(McWindowWork* work);
+u32 mcIsCurrentSlotUsed(McWindowWork* work);
+void mcListUpdateCallback(void* contextArg);
+void mcListDrawNoop(s32 drawX, s32 drawY, u32 alpha, void* context);
+void mcDrawListItem(s32 x, s32 y, u32 alpha, void* contextArg, void* nodeArg);
 void* mcUpdateProcTask(KwlnTask* task);
-void* FUN_0041eb50(KwlnTask* task);
+void* mcUpdateProcDrawTask(KwlnTask* task);
 void mcDestroyProcTask(KwlnTask* task);
-void FUN_00420520(McNodeWork* node, s32 kind, s32 mode);
-void FUN_00420da0(FclPanelStream* stream, void* payload, void* context);
-void FUN_00420a20(s32 x, s32 y, s32 alpha, McNodeWork* node);
-s32 FUN_00420fe0(McListWork* work, McNodeWork* node);
-u32 FUN_00420f60(void* contextArg, void* nodeArg);
+void mcStartMessagePanels(McNodeWork* node, s32 panelKind, s32 leaving);
+void mcDrawMessagePanel(FclPanelStream* stream, void* payload, void* context);
+void mcDrawMessageText(s32 x, s32 y, s32 alpha, McNodeWork* node);
+s32 mcStepMessageNode(McListWork* work, McNodeWork* node);
+u32 mcOnDestroyMessageNode(void* contextArg, void* nodeArg);
 void mcDestroyWndProcTask(KwlnTask* task);
 void* mcUpdateWndProcTask(KwlnTask* task);
 void* mcUpdateWndProcDrawTask(KwlnTask* task);
 
+/* Starts one memory card operation (0 check the card, 1 prepare the slot, 2 save, 3 load): resets the step and
+ * starts the matching card call and message. */
 // FUN_0041CC70
-void FUN_0041cc70(McWindowWork* work, s32 operation)
+void mcStartOperation(McWindowWork* work, s32 operation)
 {
     McSaveBuffer* buffer;
     s32 slot;
@@ -251,7 +253,7 @@ void FUN_0041cc70(McWindowWork* work, s32 operation)
     {
         case 0:
             func_00190cb0(work->entries.used);
-            func_004215b0(work->listTask, 15);
+            mcShowMessage(work->listTask, 15);
             MC_LOG(0x29e, "MEMCARD_CHECK\n");
             break;
         case 1:
@@ -272,7 +274,7 @@ void FUN_0041cc70(McWindowWork* work, s32 operation)
             RwFree(image);
             func_0018f170(slot, buffer->data, buffer->size);
             work->saveBuffer = buffer;
-            func_004215b0(work->listTask, 15);
+            mcShowMessage(work->listTask, 15);
             MC_LOG(0x2a9, "MEMCARD_SAVE START\n");
             work->step = 0;
             break;
@@ -284,8 +286,10 @@ void FUN_0041cc70(McWindowWork* work, s32 operation)
 }
 
 
+/* Steps the memory card check: polls the slot scan, handles an unformatted card and the error cases with their
+ * messages; returns 1 when usable, 3 / 4 to re-check / give up. */
 // FUN_0041CEA0
-s32 FUN_0041cea0(McWindowWork* work)
+s32 mcStepCheckOperation(McWindowWork* work)
 {
     s32 result;
     s32 done;
@@ -297,7 +301,7 @@ s32 FUN_0041cea0(McWindowWork* work)
             switch (result = func_00190cd0())
             {
                 case 100:
-                    func_00421650(work->listTask);
+                    mcCloseMessage(work->listTask);
                     MC_LOG(0x2c8, "MEMCARD_CHECK OK\n");
                     return 1;
                 case -2:
@@ -309,7 +313,7 @@ s32 FUN_0041cea0(McWindowWork* work)
                 case -3:
                 case -4:
                 case -5:
-                    func_004215b0(work->listTask, 0);
+                    mcShowMessage(work->listTask, 0);
                     MC_LOG_VALUE(0x2d9, "MEMCARD_ERROR %d\n", result);
                     work->step = 10;
                     break;
@@ -319,7 +323,7 @@ s32 FUN_0041cea0(McWindowWork* work)
             work->step = 11;
             H_Memcard_SetAbort();
         case 11:
-            if (func_00421700(work->listTask) != 0)
+            if (mcPollMessageAnswer(work->listTask) != 0)
             {
                 done = 1;
             }
@@ -342,7 +346,7 @@ s32 FUN_0041cea0(McWindowWork* work)
             work->frame = work->frame + 1;
             if (work->frame >= 15)
             {
-                func_00421650(work->listTask);
+                mcCloseMessage(work->listTask);
                 return 1;
             }
             break;
@@ -350,8 +354,10 @@ s32 FUN_0041cea0(McWindowWork* work)
     return 0;
 }
 
+/* Steps the free-area check for the chosen slot: ok -> 1, capacity shortage and card errors show their message
+ * first. */
 // FUN_0041D120
-s32 FUN_0041d120(McWindowWork* work)
+s32 mcStepPrepareSlotOperation(McWindowWork* work)
 {
     s32 result;
 
@@ -365,7 +371,7 @@ s32 FUN_0041d120(McWindowWork* work)
                     MC_LOG(0x30a, "MEMCARD AREA OK\n");
                     return 1;
                 case -6:
-                    func_004215b0(work->listTask, 6);
+                    mcShowMessage(work->listTask, 6);
                     MC_LOG(0x30f, "MEMCARD CAPACITY_SHORTAGE\n");
                     work->step = 10;
                     break;
@@ -373,7 +379,7 @@ s32 FUN_0041d120(McWindowWork* work)
                 case -4:
                 case -5:
                 case -9:
-                    func_004215b0(work->listTask, 0);
+                    mcShowMessage(work->listTask, 0);
                     MC_LOG_VALUE(0x318, "MEMCARD_ERROR %d\n", 0);
                     work->step = 10;
                     break;
@@ -382,16 +388,16 @@ s32 FUN_0041d120(McWindowWork* work)
         case 10:
             work->step = 11;
         case 11:
-            if (func_00421700(work->listTask) != 0)
+            if (mcPollMessageAnswer(work->listTask) != 0)
             {
                 work->step = 12;
             }
             break;
         case 12:
             work->step = 13;
-            func_004215b0(work->listTask, 8);
+            mcShowMessage(work->listTask, 8);
         case 13:
-            if (func_00421700(work->listTask) != 0)
+            if (mcPollMessageAnswer(work->listTask) != 0)
             {
                 return 4;
             }
@@ -400,8 +406,10 @@ s32 FUN_0041d120(McWindowWork* work)
     return 0;
 }
 
+/* Steps the memory card save: polls the write, asks before overwriting an existing file, offers to format an
+ * unformatted card, shows the result messages; returns 1 saved, 2 declined, 4 abandoned. */
 // FUN_0041D330
-s32 FUN_0041d330(McWindowWork* work)
+s32 mcStepSaveOperation(McWindowWork* work)
 {
     s32 status;
     s32 error;
@@ -435,7 +443,7 @@ s32 FUN_0041d330(McWindowWork* work)
             switch (status)
             {
                 case 100:
-                    func_004215b0(work->listTask, 9);
+                    mcShowMessage(work->listTask, 9);
                     MC_LOG(0x33e, "MEMCARD_SAVE OK\n");
                     work->step = 9;
                     break;
@@ -449,29 +457,29 @@ s32 FUN_0041d330(McWindowWork* work)
                 case 4:
                     MC_LOG(0x349, "MEMCARD_CHECK FORMAT OK\n");
                     work->saveFlags &= ~1;
-                    func_004215b0(work->listTask, 7);
+                    mcShowMessage(work->listTask, 7);
                     break;
                 case 5:
-                    func_004215b0(work->listTask, 7);
+                    mcShowMessage(work->listTask, 7);
                     break;
                 case -5:
                     MC_LOG_VALUE(0x353, "MEMCARD_ERROR %d\n", status);
-                    func_004215b0(work->listTask, 0);
+                    mcShowMessage(work->listTask, 0);
                     work->step = 10;
                     break;
                 case -3:
                     MC_LOG_VALUE(0x358, "MEMCARD_ERROR %d\n", status);
-                    func_004215b0(work->listTask, 0);
+                    mcShowMessage(work->listTask, 0);
                     work->step = 10;
                     break;
                 case -6:
                     MC_LOG_VALUE(0x35d, "MEMCARD_ERROR %d\n", status);
-                    func_004215b0(work->listTask, 6);
+                    mcShowMessage(work->listTask, 6);
                     work->step = 10;
                     break;
                 case -7:
                     MC_LOG_VALUE(0x362, "MEMCARD_ERROR %d\n", status);
-                    func_004215b0(work->listTask, 28);
+                    mcShowMessage(work->listTask, 28);
                     work->step = 10;
                     break;
                 case 0:
@@ -480,14 +488,14 @@ s32 FUN_0041d330(McWindowWork* work)
             break;
         case 3:
             work->step = 4;
-            func_004215b0(work->listTask, 4);
+            mcShowMessage(work->listTask, 4);
             H_Memcard_SetAbort();
         case 4:
-            switch (func_00421700(work->listTask))
+            switch (mcPollMessageAnswer(work->listTask))
             {
                 case 1:
                     work->step = 0;
-                    func_004215b0(work->listTask, 7);
+                    mcShowMessage(work->listTask, 7);
                     func_0018f2a0();
                     break;
                 case 2:
@@ -499,7 +507,7 @@ s32 FUN_0041d330(McWindowWork* work)
                 case -5:
                 case 3:
                     MC_LOG_VALUE(0x380, "MEMCARD_ERROR %d\n", error);
-                    func_004215b0(work->listTask, 0);
+                    mcShowMessage(work->listTask, 0);
                     work->step = 10;
                     break;
             }
@@ -507,14 +515,14 @@ s32 FUN_0041d330(McWindowWork* work)
         case 5:
             work->step = 6;
             work->saveFlags |= 1;
-            func_004215b0(work->listTask, 1);
+            mcShowMessage(work->listTask, 1);
             H_Memcard_SetAbort();
         case 6:
-            switch (func_00421700(work->listTask))
+            switch (mcPollMessageAnswer(work->listTask))
             {
                 case 1:
                     work->step = 0;
-                    func_004215b0(work->listTask, 2);
+                    mcShowMessage(work->listTask, 2);
                     func_0018f2b0();
                     break;
                 case 2:
@@ -525,13 +533,13 @@ s32 FUN_0041d330(McWindowWork* work)
                 case -5:
                 case 3:
                     MC_LOG_VALUE(0x39b, "MEMCARD_ERROR %d\n", error);
-                    func_004215b0(work->listTask, 0);
+                    mcShowMessage(work->listTask, 0);
                     work->step = 10;
                     break;
             }
             break;
         case 9:
-            if (func_00421700(work->listTask) != 0)
+            if (mcPollMessageAnswer(work->listTask) != 0)
             {
                 return 1;
             }
@@ -540,7 +548,7 @@ s32 FUN_0041d330(McWindowWork* work)
             work->step = 11;
             H_Memcard_SetAbort();
         case 11:
-            if (func_00421700(work->listTask) != 0)
+            if (mcPollMessageAnswer(work->listTask) != 0)
             {
                 work->step = 12;
             }
@@ -557,16 +565,16 @@ s32 FUN_0041d330(McWindowWork* work)
             H_Memcard_SetAbort();
             if ((work->saveFlags & 1) != 0)
             {
-                func_004215b0(work->listTask, 3);
+                mcShowMessage(work->listTask, 3);
             }
             else
             {
-                func_004215b0(work->listTask, 8);
+                mcShowMessage(work->listTask, 8);
             }
             work->saveFlags &= ~1;
             RwFree(work->saveBuffer);
         case 13:
-            if (func_00421700(work->listTask) != 0)
+            if (mcPollMessageAnswer(work->listTask) != 0)
             {
                 return 4;
             }
@@ -582,8 +590,10 @@ s32 FUN_0041d330(McWindowWork* work)
 }
 
 
+/* Steps the memory card load: confirms ('Load this file?'), reads the slot, verifies and applies the save image
+ * (sets gMcSaveLoaded), shows success / corrupt / failed messages. */
 // FUN_0041DB20
-s32 FUN_0041db20(McWindowWork* work)
+s32 mcStepLoadOperation(McWindowWork* work)
 {
     McSaveBuffer* buffer;
     void* image;
@@ -597,13 +607,13 @@ s32 FUN_0041db20(McWindowWork* work)
     {
         case 14:
             work->step = 15;
-            func_004215b0(work->listTask, 11);
+            mcShowMessage(work->listTask, 11);
             H_Memcard_SetAbort();
         case 15:
-            switch (func_00421700(work->listTask))
+            switch (mcPollMessageAnswer(work->listTask))
             {
                 case 1:
-                    func_004215b0(work->listTask, 12);
+                    mcShowMessage(work->listTask, 12);
                     work->step = 16;
                     break;
                 case 2:
@@ -670,19 +680,19 @@ s32 FUN_0041db20(McWindowWork* work)
             break;
         case 18:
             work->step = 19;
-            func_004215b0(work->listTask, 13);
+            mcShowMessage(work->listTask, 13);
         case 19:
-            if (func_00421700(work->listTask) != 0)
+            if (mcPollMessageAnswer(work->listTask) != 0)
             {
                 return 1;
             }
             break;
         case 20:
             work->step = 21;
-            func_004215b0(work->listTask, 20);
+            mcShowMessage(work->listTask, 20);
             H_Memcard_SetAbort();
         case 21:
-            if (func_00421700(work->listTask) != 0)
+            if (mcPollMessageAnswer(work->listTask) != 0)
             {
                 work->step = 12;
             }
@@ -697,9 +707,9 @@ s32 FUN_0041db20(McWindowWork* work)
         case 12:
             work->step = 13;
             H_Memcard_SetAbort();
-            func_004215b0(work->listTask, 14);
+            mcShowMessage(work->listTask, 14);
         case 13:
-            if (func_00421700(work->listTask) != 0)
+            if (mcPollMessageAnswer(work->listTask) != 0)
             {
                 return 4;
             }
@@ -715,8 +725,8 @@ s32 FUN_0041db20(McWindowWork* work)
     return 0;
 }
 
-/* Runs one step of the machine of the operation the window is in and returns its verdict (the four machines are defined above FUN_0041e010; retail expands this
- * at each of the four places FUN_0041e010 steps one). */
+/* Runs one step of the machine of the operation the window is in and returns its verdict (the four machines are defined above mcUpdateWindowSequence; retail expands this
+ * at each of the four places mcUpdateWindowSequence steps one). */
 static inline s32 mcStepOperation(McWindowWork* work)
 {
     s32 result = 0;
@@ -724,33 +734,35 @@ static inline s32 mcStepOperation(McWindowWork* work)
     switch (work->operation)
     {
         case 0:
-            result = FUN_0041cea0(work);
+            result = mcStepCheckOperation(work);
             break;
         case 1:
-            result = FUN_0041d120(work);
+            result = mcStepPrepareSlotOperation(work);
             break;
         case 2:
-            result = FUN_0041d330(work);
+            result = mcStepSaveOperation(work);
             break;
         case 3:
-            result = FUN_0041db20(work);
+            result = mcStepLoadOperation(work);
             break;
     }
     return result;
 }
 
+/* Phase machine of the memory card window: card check, the slot list (confirm / cancel / sounds), then the save
+ * (prepare slot, write) or load operation of the chosen slot; returns 1 when the window is done. */
 // FUN_0041E010
-s32 FUN_0041e010(McWindowWork* work)
+s32 mcUpdateWindowSequence(McWindowWork* work)
 {
     s32 result;
     s32 status;
 
-    FUN_003c6270(work->list);
-    if (FUN_003c6ce0(work->list) != 0 || FUN_003c6d10(work->list) != 0)
+    nmCmdListUpdate(work->list);
+    if (nmCmdListGetMovedDown(work->list) != 0 || nmCmdListGetMovedUp(work->list) != 0)
     {
         sdkSndStartStream(0, 0, 0, 0);
     }
-    if (FUN_003c6ca0(work->list) != 0 || FUN_003c6cc0(work->list) != 0)
+    if (nmCmdListWasPagedDown(work->list) != 0 || nmCmdListWasPagedUp(work->list) != 0)
     {
         sdkSndStartStream(0, 0, 0, 5);
     }
@@ -765,7 +777,7 @@ s32 FUN_0041e010(McWindowWork* work)
             break;
         case 2:
             work->phase = 3;
-            FUN_0041cc70(work, 0);
+            mcStartOperation(work, 0);
             FUN_0041c180(work, 5, 0);
         case 3:
             result = mcStepOperation(work);
@@ -787,27 +799,27 @@ s32 FUN_0041e010(McWindowWork* work)
             break;
         case 4:
             work->phase = 5;
-            FUN_003c6ee0(work->list);
-            FUN_003c6ec0(work->list);
+            nmCmdListRequestOpen(work->list);
+            nmCmdListUnlockInput(work->list);
         case 5:
             work->phase = 6;
             H_Memcard_SetAbort();
-            FUN_003c6ec0(work->list);
+            nmCmdListUnlockInput(work->list);
             FUN_0041c180(work, 6, 0);
             FUN_0041c180(work, 4, 0);
         case 6:
-            if (FUN_003c6c50(work->list) != 0)
+            if (nmCmdListGetConfirmed(work->list) != 0)
             {
                 if ((work->flags & 2) != 0)
                 {
                     work->phase = 7;
-                    FUN_003c6ea0(work->list);
+                    nmCmdListLockInput(work->list);
                     sdkSndStartStream(0, 0, 0, 1);
                 }
-                else if (FUN_0041ec70(work) != 0)
+                else if (mcIsCurrentSlotUsed(work) != 0)
                 {
                     work->phase = 12;
-                    FUN_003c6ea0(work->list);
+                    nmCmdListLockInput(work->list);
                     sdkSndStartStream(0, 0, 0, 1);
                 }
                 else
@@ -815,7 +827,7 @@ s32 FUN_0041e010(McWindowWork* work)
                     sdkSndStartStream(0, 0, 0, 8);
                 }
             }
-            else if (FUN_003c6c80(work->list) != 0)
+            else if (nmCmdListIsCancelled(work->list) != 0)
             {
                 FUN_0041c180(work, 6, 1);
                 FUN_0041c180(work, 4, 1);
@@ -834,7 +846,7 @@ s32 FUN_0041e010(McWindowWork* work)
                 case -4:
                 case -5:
                     work->phase = 2;
-                    FUN_003c6ea0(work->list);
+                    nmCmdListLockInput(work->list);
                     FUN_0041c180(work, 4, 1);
                     break;
             }
@@ -844,7 +856,7 @@ s32 FUN_0041e010(McWindowWork* work)
             FUN_0041c180(work, 6, 1);
             FUN_0041c180(work, 4, 1);
             FUN_0041c180(work, 5, 0);
-            FUN_0041cc70(work, 1);
+            mcStartOperation(work, 1);
         case 8:
             result = mcStepOperation(work);
             switch (result)
@@ -860,7 +872,7 @@ s32 FUN_0041e010(McWindowWork* work)
             break;
         case 9:
             work->phase = 11;
-            FUN_0041cc70(work, 2);
+            mcStartOperation(work, 2);
         case 11:
             result = mcStepOperation(work);
             switch (result)
@@ -884,7 +896,7 @@ s32 FUN_0041e010(McWindowWork* work)
             FUN_0041c180(work, 6, 1);
             FUN_0041c180(work, 4, 1);
             FUN_0041c180(work, 5, 0);
-            FUN_0041cc70(work, 3);
+            mcStartOperation(work, 3);
         case 13:
             result = mcStepOperation(work);
             switch (result)
@@ -907,6 +919,8 @@ s32 FUN_0041e010(McWindowWork* work)
     return 0;
 }
 
+/* Update of the 'mcProc' task: loads facility/mc.pak and the camp icon archive, starts the window, steps
+ * mcUpdateWindowSequence and the cover fade, and stops when the cover is opaque again. */
 // FUN_0041E830
 void* mcUpdateProcTask(KwlnTask* task)
 {
@@ -956,7 +970,7 @@ void* mcUpdateProcTask(KwlnTask* task)
             work->state = 8;
             FUN_0041c180(work, 0, 0);
         case 8:
-            if (FUN_0041e010(work) != 0)
+            if (mcUpdateWindowSequence(work) != 0)
             {
                 work->state = 9;
             }
@@ -1007,11 +1021,11 @@ void mcDestroyProcTask(KwlnTask* task)
         H_Cdvd_Destroy(work->cdvd);
     }
     fclSpritePackDestroy();
-    FUN_004202e0(work);
+    mcDestroyWindowResources(work);
 }
 
 // FUN_0041EB50
-void* FUN_0041eb50(KwlnTask* task)
+void* mcUpdateProcDrawTask(KwlnTask* task)
 {
     McWindowWork* work;
 
@@ -1023,7 +1037,7 @@ void* FUN_0041eb50(KwlnTask* task)
     work->flags |= 4;
     fclPanelStreamForEach(work->streamB, FUN_0041ff50, work);
     work->flags &= ~4;
-    FUN_003c6380(work->list);
+    nmCmdListDraw(work->list);
     fclPanelStreamForEach(work->streamB, FUN_0041ff50, work);
     if (work->fadeAlpha)
     {
@@ -1033,7 +1047,7 @@ void* FUN_0041eb50(KwlnTask* task)
 }
 
 // FUN_0041EC30
-void FUN_0041ec30(void* contextArg)
+void mcListUpdateCallback(void* contextArg)
 {
     NmContext* context = contextArg;
     McWindowWork* work;
@@ -1043,12 +1057,12 @@ void FUN_0041ec30(void* contextArg)
 }
 
 // FUN_0041EC60
-void FUN_0041ec60(s32 drawX, s32 drawY, u32 alpha, void* context)
+void mcListDrawNoop(s32 drawX, s32 drawY, u32 alpha, void* context)
 {
 }
 
 // FUN_0041EC70
-u32 FUN_0041ec70(McWindowWork* work)
+u32 mcIsCurrentSlotUsed(McWindowWork* work)
 {
     s32 index;
 
@@ -1056,6 +1070,8 @@ u32 FUN_0041ec70(McWindowWork* work)
     return work->entries.used[index];
 }
 
+/* Draws the slot list's scroll arrows (sprites 6-9) with a 50-frame pulse, dimming the one at the end of the list
+ * the cursor is on. */
 // FUN_0041ECA0
 void FUN_0041eca0(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* node)
 {
@@ -1106,6 +1122,8 @@ void FUN_0041eca0(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* nod
     fclDrawPackSprite(0, 0, 0.0f, right, 9, 2);
 }
 
+/* Draws the window's third rotated sprite pair (pack sprites 5 back / 2 front, -90 degrees) with an 88-frame slide
+ * and fade loop. */
 // FUN_0041EF40
 void FUN_0041ef40(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* node)
 {
@@ -1175,12 +1193,12 @@ void FUN_0041ef40(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* nod
  * from the match (a `break` is followed by a re-test, a flag by a NULL test: 51 and 23 edits, the jump 14 -> 1 with the table pointer and count read into locals ahead
  * of the loop and the location bytes as u32 locals). The table id is passed as `(s8)ids[selected]`: retail loads it with `lb`, a signed byte (the shared prototype
  * stays u32 because an s8 parameter regresses 95 MATCH callers), 1 -> 0.
- * measured: FUN_0041f370 nd 57 -> 28 with opt_lifetimes on and opt_dead_code off (the slot and shade colours then match retail), scoped to this function. */
+ * measured: mcDrawSaveSlotRow nd 57 -> 28 with opt_lifetimes on and opt_dead_code off (the slot and shade colours then match retail), scoped to this function. */
 #pragma push
 #pragma opt_lifetimes on
 #pragma opt_dead_code off
 // FUN_0041F370
-void FUN_0041f370(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32 selected)
+void mcDrawSaveSlotRow(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32 selected)
 {
     s32 ids[2] = {5, 6};
     McSaveSlot* slot;
@@ -1205,9 +1223,9 @@ void FUN_0041f370(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32
     index = node->id - 1;
     work = nmContextManager(context)->work;
     slot = &work->entries.slot[index];
-    month = clndGetMonthFromDaysSinceApr5(slot->day);
-    day = clndGetDayOfMonthFromDaysSinceApr5(slot->day);
-    week = clndGetWeekDay(slot->day) - 1;
+    month = clndGetMonthFromDaysSinceApr5(slot->days);
+    day = clndGetDayOfMonthFromDaysSinceApr5(slot->days);
+    week = clndGetWeekDay(slot->days) - 1;
     if (week < 0)
     {
         week = 6;
@@ -1225,7 +1243,7 @@ void FUN_0041f370(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32
     fclDrawPackSprite(x, y, 0.0f, alpha, selected * 2 + 0x18, 0);
     fclDrawPackSprite(x, y, 0.0f, alpha, selected * 2 + 0x15, index);
     fclDrawPackSprite(x, y, 0.0f, alpha, selected * 2 + 0x28, 0);
-    if (slot->flag != 0)
+    if (slot->cycleCount != 0)
     {
         fclDrawPackSprite(x, y, 0.0f, alpha, selected + 0x32, 0);
     }
@@ -1239,8 +1257,8 @@ void FUN_0041f370(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32
     fclDrawPackSprite(x - 0x25, y, 0.0f, shade, selected + 0x22, 0);
     fclDrawPackSprite(x - 0x25, y, 0.0f, shade, selected + 0x26, week);
     fclDrawPackSprite(x - 0x25, y, 0.0f, shade, selected + 0x24, 0);
-    locationB = slot->locationB;
-    locationA = slot->locationA;
+    locationB = slot->fldMinor;
+    locationA = slot->fldMajor;
     rows = gMcLocationRows;
     count = gMcLocationRowCount;
     for (i = 1; i < count; i++)
@@ -1267,7 +1285,7 @@ located:
     fclDrawPackSprite(x - 0xc, y, 0.0f, shade, 0x2e, 0);
     sprintf(text, "%d", minutes);
     FUN_0040ec20(x + 0x15a, y + 0x3f, 0.0f, color, 0, text, 1, 0x10, (FclShopFontCallback)FUN_0041c140);
-    switch (slot->mode)
+    switch (slot->difficulty)
     {
         case 0:
             fclDrawPackSprite(x, y, 0.0f, shade, 0x2f, 0);
@@ -1283,8 +1301,10 @@ located:
 
 #pragma pop
 
+/* Draws the compact filled-slot row (date, level, play time) used for a cycle-flagged save at day 2 / time 0: the
+ * save written right after the New Game+ cycle reset (kwln.c sets day 2, time 0), before anything was played. */
 // FUN_0041F940
-void FUN_0041f940(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32 selected)
+void mcDrawSaveSlotRowCompact(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32 selected)
 {
     McWindowWork* work;
     McSaveSlot* slot;
@@ -1302,9 +1322,9 @@ void FUN_0041f940(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32
     index = node->id - 1;
     work = nmContextManager(context)->work;
     slot = &work->entries.slot[index];
-    month = clndGetMonthFromDaysSinceApr5(slot->day);
-    day = clndGetDayOfMonthFromDaysSinceApr5(slot->day);
-    week = clndGetWeekDay(slot->day);
+    month = clndGetMonthFromDaysSinceApr5(slot->days);
+    day = clndGetDayOfMonthFromDaysSinceApr5(slot->days);
+    week = clndGetWeekDay(slot->days);
     hours = slot->playFrames / 108000;
     minutes = slot->playFrames / 1800 % 60;
     left = x + 0x104;
@@ -1336,8 +1356,10 @@ void FUN_0041f940(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32
     FUN_0040ec20(x + 0x15a, y + 0x3f, 0.0f, color, 0, text, 1, 0x10, (FclShopFontCallback)FUN_0041c140);
 }
 
+/* Item callback of the slot list: draws an empty slot's frame, or a filled slot through mcDrawSaveSlotRow /
+ * mcDrawSaveSlotRowCompact. */
 // FUN_0041FD90
-void FUN_0041fd90(s32 x, s32 y, u32 alpha, void* contextArg, void* nodeArg)
+void mcDrawListItem(s32 x, s32 y, u32 alpha, void* contextArg, void* nodeArg)
 {
     NmContext* context = contextArg;
     NmNode* node = nodeArg;
@@ -1356,12 +1378,12 @@ void FUN_0041fd90(s32 x, s32 y, u32 alpha, void* contextArg, void* nodeArg)
     }
     if (work->entries.used[index] != 0)
     {
-        if (slot->flag != 0 && slot->day == 2 && slot->unk_02 == 0)
+        if (slot->cycleCount != 0 && slot->days == 2 && slot->time == 0)
         {
-            FUN_0041f940(x, y, alpha, context, node, selected);
+            mcDrawSaveSlotRowCompact(x, y, alpha, context, node, selected);
             return;
         }
-        FUN_0041f370(x, y, alpha, context, node, selected);
+        mcDrawSaveSlotRow(x, y, alpha, context, node, selected);
         return;
     }
     fclDrawPackSprite(x, y, 0.0f, alpha, selected * 2 + 0x18, 0);
@@ -1371,6 +1393,8 @@ void FUN_0041fd90(s32 x, s32 y, u32 alpha, void* contextArg, void* nodeArg)
     fclDrawPackSprite(x, y, 0.0f, alpha, selected + 0x37, 0);
 }
 
+/* Panel stream draw callback of the window: draws the panel by its id (frame bars, mode texts, list arrows,
+ * rotated sprite pairs) from the node's animated position and alpha. */
 // FUN_0041FF50
 void FUN_0041ff50(FclPanelStream* stream, void* nodeArg, void* context)
 {
@@ -1456,7 +1480,7 @@ void FUN_0041ff50(FclPanelStream* stream, void* nodeArg, void* context)
 }
 
 // FUN_004202E0
-void FUN_004202e0(McWindowWork* work)
+void mcDestroyWindowResources(McWindowWork* work)
 {
     if (work->archive != NULL)
     {
@@ -1464,11 +1488,13 @@ void FUN_004202e0(McWindowWork* work)
     }
     fclPanelStreamDestroy(work->streamA);
     fclPanelStreamDestroy(work->streamB);
-    FUN_003c5a20(work->list);
+    nmCmdListDestroy(work->list);
 }
 
+/* Creates the memory card window: the 'mcProc' task and its draw child, the slot list (16 rows, 4 visible) with
+ * its callbacks, and the 'mcWNDProc' message window; mode 1 = save, 0 = load. */
 // FUN_00420340
-KwlnTask* FUN_00420340(KwlnTask* parent, u32 mode)
+KwlnTask* mcCreateProcTask(KwlnTask* parent, u32 mode)
 {
     NmContext* context;
     McWindowWork* work;
@@ -1476,19 +1502,19 @@ KwlnTask* FUN_00420340(KwlnTask* parent, u32 mode)
     KwlnTask* task;
     s32 i;
 
-    context = FUN_003c58f0(0, 0x3bc, 4, 0x5a);
+    context = nmCmdListCreate(0, 0x3bc, 4, 0x5a);
     work = nmContextManager(context)->work;
     work->list = context;
     work->streamA = fclPanelStreamCreate(work);
     work->streamB = fclPanelStreamCreate(work);
-    FUN_003c5e80(context, FUN_0041ec30);
-    FUN_003c5e20(context, FUN_0041ec60);
-    FUN_003c5ee0(context, FUN_0041fd90);
-    FUN_003c6d40(context, 0x4b, 0x29);
+    nmCmdListSetUpdateCallback(context, mcListUpdateCallback);
+    nmCmdListSetDrawCallback(context, mcListDrawNoop);
+    nmCmdListSetItemCallback(context, mcDrawListItem);
+    nmCmdListSetPosition(context, 0x4b, 0x29);
     list = work->list;
     for (i = 0; i < 0x10; i++)
     {
-        FUN_003c5a40(list, list->list.count + 1, 0, NULL);
+        nmCmdListAddItem(list, list->list.count + 1, 0, NULL);
     }
     work->state = 0;
     work->phase = 0;
@@ -1497,13 +1523,13 @@ KwlnTask* FUN_00420340(KwlnTask* parent, u32 mode)
         work->flags |= 2;
     }
     task = kwlnTaskCreate(parent, "mcProc", 10, mcUpdateProcTask, mcDestroyProcTask, work);
-    work->drawTask = kwlnTaskCreate(task, "mcProcDraw", 0x1cc4, FUN_0041eb50, NULL, work);
-    work->listTask = func_004214e0(task, 0);
+    work->drawTask = kwlnTaskCreate(task, "mcProcDraw", 0x1cc4, mcUpdateProcDrawTask, NULL, work);
+    work->listTask = mcCreateWndProcTask(task, 0);
     return task;
 }
 
 // FUN_004204F0
-s32 func_004204f0(KwlnTask* task)
+s32 mcIsSaveCompleted(KwlnTask* task)
 {
     return (((FclCombineWork*)kwlnTaskGetWorkData(task))->flags & 8) != 0;
 }
@@ -1514,25 +1540,27 @@ s32 func_004204f0(KwlnTask* task)
 
 #define MC_NODE_APPLY(ID, DELAY, ROW, MOTION)     do     {         FclPanelStream* stream = node->stream;         s16 delay = (DELAY);         s32 value = (ID);         FclPanelMotion presets[6] = MC_NODE_TABLE;         memcpy(&(MOTION), &presets[(ROW)], sizeof(MOTION));         fclPanelStreamApplyRecord(fclPanelStreamStartPanel(stream, (ID), (MOTION).extraSize), &(MOTION));     } while (0)
 
+/* Starts a message node's panel poses: kind 0 the frame, kind 1 the text (and the confirm triangle for an OK
+ * message), mode 0 entering, mode 1 leaving. */
 // FUN_00420520
-void FUN_00420520(McNodeWork* node, s32 kind, s32 mode)
+void mcStartMessagePanels(McNodeWork* node, s32 panelKind, s32 leaving)
 {
     FclPanelMotion motionA, motionB, motionC, motionD, motionE, motionF;
 
-    switch (kind)
+    switch (panelKind)
     {
         case 0:
-            if (mode == 0)
+            if (leaving == 0)
             {
                 MC_NODE_APPLY(0, 0, 0, motionA);
             }
-            else if (mode == 1)
+            else if (leaving == 1)
             {
                 MC_NODE_APPLY(0, 6, 1, motionB);
             }
             break;
         case 1:
-            if (mode == 0)
+            if (leaving == 0)
             {
                 MC_NODE_APPLY(1, 6, 2, motionC);
                 if (mcMenuRowKind(node->slot) == 1)
@@ -1540,7 +1568,7 @@ void FUN_00420520(McNodeWork* node, s32 kind, s32 mode)
                     MC_NODE_APPLY(2, 10, 4, motionD);
                 }
             }
-            else if (mode == 1)
+            else if (leaving == 1)
             {
                 MC_NODE_APPLY(1, 6, 3, motionE);
                 if (mcMenuRowKind(node->slot) == 1)
@@ -1552,12 +1580,12 @@ void FUN_00420520(McNodeWork* node, s32 kind, s32 mode)
     }
 }
 
-/* The four label ids are passed as `(s8)ids[node->choice][n]` (retail's `lb`, as in FUN_0041f370), and `i = 0` is set ahead of the colour word with the loop
+/* The four label ids are passed as `(s8)ids[node->choice][n]` (retail's `lb`, as in mcDrawSaveSlotRow), and `i = 0` is set ahead of the colour word with the loop
  * written `for (; i < count; i++)`, which is where retail issues the counter's `daddu $s3,$zero,$zero` (6 -> 0). Earlier moves kept: fclDrawRect takes (x, y, depth, ...)
  * (retail's `mtc1 $zero` follows the second integer argument), the row index is read once into `slot` for the first two accessors (the third re-reads node->slot, as
  * retail), the kind switch is written `case 2` before `case 1` (retail tests 1 then 2), and `top` holds the half extent before the shade conversion and the top y after it. */
 // FUN_00420A20
-void FUN_00420a20(s32 x, s32 y, s32 alpha, McNodeWork* node)
+void mcDrawMessageText(s32 x, s32 y, s32 alpha, McNodeWork* node)
 {
     s32 ids[2][2] = {{8, 7}, {7, 8}};
     u32 slot;
@@ -1607,8 +1635,9 @@ void FUN_00420a20(s32 x, s32 y, s32 alpha, McNodeWork* node)
     }
 }
 
+/* Panel stream draw callback of one message node: the frame rectangle, the text and the confirm triangle. */
 // FUN_00420DA0
-void FUN_00420da0(FclPanelStream* stream, void* payload, void* context)
+void mcDrawMessagePanel(FclPanelStream* stream, void* payload, void* context)
 {
     FclPanelNode* node = payload;
     McListWork* work = context;
@@ -1640,10 +1669,10 @@ void FUN_00420da0(FclPanelStream* stream, void* payload, void* context)
                 switch (work->mode)
                 {
                     case 0:
-                        FUN_00420a20(x, y, alpha, owner);
+                        mcDrawMessageText(x, y, alpha, owner);
                         break;
                     case 1:
-                        FUN_00420a20(x - 0x24, y, alpha, owner);
+                        mcDrawMessageText(x - 0x24, y, alpha, owner);
                         break;
                 }
                 break;
@@ -1663,7 +1692,7 @@ void FUN_00420da0(FclPanelStream* stream, void* payload, void* context)
 }
 
 // FUN_00420F60
-u32 FUN_00420f60(void* contextArg, void* nodeArg)
+u32 mcOnDestroyMessageNode(void* contextArg, void* nodeArg)
 {
     NmNode* node = nodeArg;
     fclPanelStreamDestroy((FclPanelStream*)nmNodeObject(node)->params[0]);
@@ -1680,16 +1709,18 @@ void mcDestroyWndProcTask(KwlnTask* task)
     nmListDestroyContext(work->context);
 }
 
+/* Per-frame machine of one message: enter animation, wait for the answer (OK, or Yes / No with Left / Right) and
+ * the exit animation; returns 1 when the message is gone. */
 // FUN_00420FE0
-s32 FUN_00420fe0(McListWork* work, McNodeWork* node)
+s32 mcStepMessageNode(McListWork* work, McNodeWork* node)
 {
     switch (node->phase)
     {
         case 0:
             node->phase = 2;
             node->flags |= 1;
-            FUN_00420520(node, 0, 0);
-            FUN_00420520(node, 1, 0);
+            mcStartMessagePanels(node, 0, 0);
+            mcStartMessagePanels(node, 1, 0);
             switch (mcMenuRowFlag(node->slot))
             {
                 case 1:
@@ -1740,8 +1771,8 @@ s32 FUN_00420fe0(McListWork* work, McNodeWork* node)
             if ((node->flags & 4) != 0)
             {
                 node->phase = 4;
-                FUN_00420520(node, 0, 1);
-                FUN_00420520(node, 1, 1);
+                mcStartMessagePanels(node, 0, 1);
+                mcStartMessagePanels(node, 1, 1);
             }
             break;
         case 4:
@@ -1762,6 +1793,8 @@ s32 FUN_00420fe0(McListWork* work, McNodeWork* node)
     return 0;
 }
 
+/* Update of the 'mcWNDProc' task: steps every answered node's exit and the first open node, removing nodes that
+ * finish. */
 // FUN_00421330
 void* mcUpdateWndProcTask(KwlnTask* task)
 {
@@ -1775,7 +1808,7 @@ void* mcUpdateWndProcTask(KwlnTask* task)
     {
         entry = node->obj;
         next = node->next;
-        if ((entry->flags & 4) != 0 && FUN_00420fe0(work, entry) != 0)
+        if ((entry->flags & 4) != 0 && mcStepMessageNode(work, entry) != 0)
         {
             if (work->current == entry)
             {
@@ -1785,7 +1818,7 @@ void* mcUpdateWndProcTask(KwlnTask* task)
         }
     }
     entry = mcFindOpenNode(work->context);
-    if (entry != NULL && FUN_00420fe0(work, entry) != 0)
+    if (entry != NULL && mcStepMessageNode(work, entry) != 0)
     {
         if (work->current == entry)
         {
@@ -1809,20 +1842,20 @@ void* mcUpdateWndProcDrawTask(KwlnTask* task)
         entry = node->obj;
         if ((entry->flags & 1) != 0)
         {
-            fclPanelStreamForEach(entry->stream, FUN_00420da0, work);
+            fclPanelStreamForEach(entry->stream, mcDrawMessagePanel, work);
         }
     }
     return KWLNTASK_CONTINUE;
 }
 
 // FUN_004214E0
-KwlnTask* func_004214e0(KwlnTask* parent, s32 mode)
+KwlnTask* mcCreateWndProcTask(KwlnTask* parent, s32 mode)
 {
     NmContext* context;
     McListWork* work;
     KwlnTask* drawTask;
 
-    context = nmListAllocContext(0x28, NULL, FUN_00420f60, NULL);
+    context = nmListAllocContext(0x28, NULL, mcOnDestroyMessageNode, NULL);
     work = context->work;
     work->context = context;
     work->resultStream = fclPanelStreamCreate(work);
@@ -1834,7 +1867,7 @@ KwlnTask* func_004214e0(KwlnTask* parent, s32 mode)
 }
 
 // FUN_004215B0
-void func_004215b0(KwlnTask* task, s32 slot)
+void mcShowMessage(KwlnTask* task, s32 messageId)
 {
     McListWork* work;
     McNodeWork* node;
@@ -1843,12 +1876,12 @@ void func_004215b0(KwlnTask* task, s32 slot)
     work = kwlnTaskGetWorkData(task);
     if (work->current != NULL)
     {
-        func_00421650(task);
+        mcCloseMessage(task);
     }
     created = nmListAppendNewNode(work->context, work->context->list.count + 1, 0x1c);
     node = created->obj;
     node->node = created;
-    node->slot = slot;
+    node->slot = messageId;
     node->stream = fclPanelStreamCreate(node);
     node->phase = 0;
     node->frame = 0;
@@ -1856,7 +1889,7 @@ void func_004215b0(KwlnTask* task, s32 slot)
 }
 
 // FUN_00421650
-void func_00421650(KwlnTask* task)
+void mcCloseMessage(KwlnTask* task)
 {
     McListWork* work;
     McNodeWork* entry;
@@ -1865,14 +1898,14 @@ void func_00421650(KwlnTask* task)
     entry = mcFindOpenNode(work->context);
     if (entry != NULL && (entry->flags & 4) == 0)
     {
-        FUN_00420520(entry, 0, 1);
-        FUN_00420520(entry, 1, 1);
+        mcStartMessagePanels(entry, 0, 1);
+        mcStartMessagePanels(entry, 1, 1);
         entry->flags |= 4;
     }
 }
 
 // FUN_00421700
-s32 func_00421700(KwlnTask* task)
+s32 mcPollMessageAnswer(KwlnTask* task)
 {
     McTaskWork* work;
     FclCombineWork* node;

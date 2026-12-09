@@ -364,15 +364,15 @@ void func_0024adf0(void)
             if (brpRes0024c040() == 0) {
                 nmMesWindowOpenCurrent(brpRes0024c090());
                 nmMesWindowSetCurrentString(1, datPersonaGetRow(work->date));
-                FUN_003c7430(datGetPersonaArrivalMessage(work->date));
+                nmMesWindowRequestCurrentMessage(datGetPersonaArrivalMessage(work->date));
                 work->state = 11;
             }
             break;
         case 11:
-            func_003c7990(1);
+            nmMesWindowUpdateCurrent(1);
             if (nmMesWindowCurrentOpenState() == 0) {
                 nmMesWindowCloseCurrent(1);
-                FUN_003c77a0();
+                fclDestroyMessage();
                 work->state = 7;
                 work->flags &= ~1u;
             }

@@ -200,8 +200,8 @@ typedef struct DatSaveHeader
     s16 time;       // 0x02
     s32 playTime;   // 0x04
     s8 level;       // 0x08
-    s8 mode;        // 0x09
-    s8 persona;     // 0x0a
+    s8 difficulty;  // 0x09. 0 normal, 1 easy (FLG_DIFFICULTY_EASY), 2 hard (FLG_DIFFICULTY_HARD)
+    s8 cycleCount;  // 0x0a. New Game+ cycle count
     u8 unk_0b;      // 0x0b
     s8 name1[0x12]; // 0x0c
     s8 name2[0x12]; // 0x1e
@@ -271,13 +271,13 @@ void* datBuildSaveImage(u32 saveType, s32* outSize)
     header.fldMajor = gMtScene->fldMajorId;
     header.fldMinor = gMtScene->fldMinorId;
     header.level = datGetLevelFromExp_impl(gGlobalWork.heroStatus.exp);
-    header.persona = func_0017d7b0();
+    header.cycleCount = func_0017d7b0();
     if (gGlobalWork.flags[152] & 0x02000000) {
-        header.mode = 2;
+        header.difficulty = 2;
     } else if (gGlobalWork.flags[152] & 0x20000) {
-        header.mode = 1;
+        header.difficulty = 1;
     } else {
-        header.mode = 0;
+        header.difficulty = 0;
     }
     headerBytes = (u8*)&header;
     headerSum = 0;

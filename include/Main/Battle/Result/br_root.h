@@ -90,7 +90,7 @@ typedef struct BrRootWork
     BrPersonaWork persona;        // 0x63d0 (brPersonaInit)
     u8 pad_63dc[4];               // 0x63dc
     BrLvpnlWork lvpnl;            // 0x63e0 (brLvpnlInit)
-    BrpPersonaWork personaWindow; // 0x6a00 (func_00276910)
+    BrpPersonaWork personaWindow; // 0x6a00 (brpPersonaInit)
     u8 pad_6a0c[4];               // 0x6a0c
     BrpParamWork param;           // 0x6a10 (func_00276d10)
     u32 nextMode;                 // 0xa680

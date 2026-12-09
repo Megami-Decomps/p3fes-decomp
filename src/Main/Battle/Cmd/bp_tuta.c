@@ -15,7 +15,7 @@
 
 /* Recovered battle-misc support prelude */
 void bpTutaClose(void);
-void func_003c7990(s32 mode);
+void nmMesWindowUpdateCurrent(s32 mode);
 u32 nmMesWindowCloseCurrent(s32 close);
 
 
@@ -59,9 +59,9 @@ void bpTutaUpdate(void)
                 } else {
                     selection = 0;
                 }
-                FUN_003c7430(selection);
-                FUN_003c74e0(1);
-                nmMesWindowSetCurrentFlag(0);
+                nmMesWindowRequestCurrentMessage(selection);
+                nmMesWindowQueueCurrentChoice(1);
+                nmMesWindowSetCurrentDefaultChoice(0);
                 work->step = 0;
             }
             break;
@@ -70,9 +70,9 @@ void bpTutaUpdate(void)
             state = gBpTutaWork->step;
             switch (state) {
             case 0:
-                func_003c7990(1);
+                nmMesWindowUpdateCurrent(1);
                 if (nmMesWindowCurrentOpenState() == 0) {
-                    switch (nmMesWindowCurrentAnimFlag()) {
+                    switch (nmMesWindowGetCurrentChoice()) {
                     case 0:
                         nmMesWindowCloseCurrent(1);
                         result = datGetScenarioMode();
@@ -81,8 +81,8 @@ void bpTutaUpdate(void)
                         } else {
                             selection = 2;
                         }
-                        FUN_003c7430(selection);
-                        FUN_003c74e0(3);
+                        nmMesWindowRequestCurrentMessage(selection);
+                        nmMesWindowQueueCurrentChoice(3);
                         work->step = 1;
                         break;
 
@@ -94,7 +94,7 @@ void bpTutaUpdate(void)
                         } else {
                             selection = 4;
                         }
-                        FUN_003c7430(selection);
+                        nmMesWindowRequestCurrentMessage(selection);
                         work->step = 2;
                         break;
                     }
@@ -102,9 +102,9 @@ void bpTutaUpdate(void)
                 break;
 
             case 1:
-                func_003c7990(1);
+                nmMesWindowUpdateCurrent(1);
                 if (nmMesWindowCurrentOpenState() == 0) {
-                    switch (nmMesWindowCurrentAnimFlag()) {
+                    switch (nmMesWindowGetCurrentChoice()) {
                     case 0:
                         nmMesWindowCloseCurrent(1);
                         result = datGetScenarioMode();
@@ -113,9 +113,9 @@ void bpTutaUpdate(void)
                         } else {
                             selection = 2;
                         }
-                        FUN_003c7430(selection);
-                        FUN_003c74e0(3);
-                        nmMesWindowSetCurrentFlag(1);
+                        nmMesWindowRequestCurrentMessage(selection);
+                        nmMesWindowQueueCurrentChoice(3);
+                        nmMesWindowSetCurrentDefaultChoice(1);
                         work->step = 1;
                         break;
 
@@ -127,7 +127,7 @@ void bpTutaUpdate(void)
                         } else {
                             selection = 4;
                         }
-                        FUN_003c7430(selection);
+                        nmMesWindowRequestCurrentMessage(selection);
                         work->step = 2;
                         break;
                     }
@@ -135,7 +135,7 @@ void bpTutaUpdate(void)
                 break;
 
             case 2:
-                func_003c7990(1);
+                nmMesWindowUpdateCurrent(1);
                 if (nmMesWindowCurrentOpenState() == 0) {
                     nmMesWindowCloseCurrent(1);
                     if (datGetScenarioMode() == 0) {
@@ -150,10 +150,10 @@ void bpTutaUpdate(void)
                 break;
 
             case 3:
-                func_003c7990(1);
+                nmMesWindowUpdateCurrent(1);
                 if (nmMesWindowCurrentOpenState() == 0) {
                     nmMesWindowCloseCurrent(1);
-                    FUN_003c77a0();
+                    fclDestroyMessage();
                     bpTutaClose();
                     work->flags &= ~1;
                 }
@@ -200,7 +200,7 @@ void bpTutaClose(void)
     if (gBpTutaWork == NULL) {
         K_Assert("bp_tuta.c", 0x31);
     }
-    FUN_003c77a0();
+    fclDestroyMessage();
     bpRes0021c930();
 }
 

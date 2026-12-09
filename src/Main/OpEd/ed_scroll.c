@@ -67,7 +67,7 @@ extern void printf(const void* text, ...);
 
 
 // FUN_00279bf0
-void func_00279bf0(void)
+void edScrollShutdown(void)
 {
     s32 i;
     u32* work;
@@ -84,7 +84,7 @@ void func_00279bf0(void)
 }
 
 // FUN_00279c90
-void func_00279c90(void)
+void edScrollStart(void)
 {
     u32* work;
 
@@ -97,20 +97,23 @@ void func_00279c90(void)
     work[0x481] = 0;
     work[0x482] = 0;
     work[0x483] = 0;
-    func_0027a5d0();
+    edScrollUpdateRecords();
     work[0] |= 1;
     work[0x489] = 0;
 }
 
 // FUN_00279d10
-u32 func_00279d10(void)
+u32 edScrollIsRunning(void)
 {
     K_ASSERT(gEdScrollWork != NULL, 0x58);
     return gEdScrollWork[0] & 1;
 }
 
+/* Per-frame staff roll: reads the credits stream (text / caption / blank lines / half line), registers new lines
+ * below the screen, scrolls all records up by the frame's drift, frees those that left, and decelerates and fades
+ * the final line when it is registered. */
 // FUN_00279d60
-void func_00279d60(void)
+void edScrollUpdate(void)
 {
     EdScrollListWork* work;
     EdScrollRecord* entry;
@@ -199,13 +202,13 @@ void func_00279d60(void)
         default:
             break;
         }
-        stream = func_0027b070();
+        stream = edResGetStream();
         if ((~work->flags & 2) != 0) {
             height = work->height - drift;
             parse = 1;
             align = 0;
             while ((!(height < 448.0f)) == 0 && parse != 0) {
-                type = func_0027aaa0();
+                type = edScrollPeekCommand();
                 switch (type) {
                 case 0:
                     work->flags |= 2;
@@ -214,10 +217,10 @@ void func_00279d60(void)
                     break;
                 case 1:
                 {
-                    entry = (EdScrollRecord*)func_0027a4a0();
+                    entry = (EdScrollRecord*)edScrollAllocRecord();
                     align = align != 0;
                     text = brpParamGetEntry(stream, work->textIndex);
-                    func_0027a6a0((u32*)entry, (char*)(uintptr_t)text, align);
+                    edScrollBuildRecord((u32*)entry, (char*)(uintptr_t)text, align);
                     frame = work->textIndex;
                     work->textIndex = frame + 1;
                     if (frame + 1 == brpParamReadWord1(stream)) {
@@ -236,7 +239,7 @@ void func_00279d60(void)
                     break;
                 case 3:
                     work->height =
-                        (f32)func_0027ab10() * 24.0f +
+                        (f32)edScrollPeekCommandArg() * 24.0f +
                         work->height + 0.0f;
                     printf("empty line\n");
                     break;
@@ -247,7 +250,7 @@ void func_00279d60(void)
                 default:
                     break;
                 }
-                func_0027ab80();
+                edScrollAdvanceStream();
                 height = work->height - drift;
             }
         }
@@ -261,12 +264,12 @@ void func_00279d60(void)
             }
         }
         work->height -= drift;
-        func_0027a5d0();
+        edScrollUpdateRecords();
     }
 }
 
 // FUN_0027a3b0
-void func_0027a3b0(void)
+void edScrollDraw(void)
 {
     s32 i;
     s32 j;
@@ -289,7 +292,7 @@ void func_0027a3b0(void)
 }
 
 // FUN_0027a4a0
-u32* func_0027a4a0(void)
+u32* edScrollAllocRecord(void)
 {
     s32 i;
     u32* work;
@@ -322,7 +325,7 @@ void edScrollFreeRecord(u32* record)
 }
 
 // FUN_0027a5d0
-void func_0027a5d0(void)
+void edScrollUpdateRecords(void)
 {
     EdScrollListWork* work;
     EdScrollRecord* record;
@@ -341,8 +344,10 @@ void func_0027a5d0(void)
         }
     }
 }
+/* Builds a credits record from a text line: splits it into words (space = 10 px, tab = 40 px) and creates one font
+ * line handle per word (style 6 normal, 7 caption) with its x offset. */
 // FUN_0027a6a0
-void func_0027a6a0(u32* work, char* text, s32 align)
+void edScrollBuildRecord(u32* recordWork, char* text, s32 isCaption)
 {
     EdScrollRecord* record;
     EdScrollGlyph* glyph;
@@ -358,7 +363,7 @@ void func_0027a6a0(u32* work, char* text, s32 align)
     s32 mode;
     char token[256];
 
-    record = (EdScrollRecord*)work;
+    record = (EdScrollRecord*)recordWork;
     cursor = text;
     start = text;
     length = func_00524388(text);
@@ -377,7 +382,7 @@ void func_0027a6a0(u32* work, char* text, s32 align)
                 tokenLength = (s32)(cursor - start);
                 strncpy(token, start, tokenLength);
                 token[tokenLength] = 0;
-                switch (align) {
+                switch (isCaption) {
                 case 0:
                     style = 6;
                     mode = 0;
@@ -466,7 +471,7 @@ void edScrollSetRecordColor(u32* work, const u8* color)
 }
 
 // FUN_0027aaa0
-u32 func_0027aaa0(void)
+u32 edScrollPeekCommand(void)
 {
     EdScrollListWork* work;
     const u32* stream;
@@ -474,13 +479,13 @@ u32 func_0027aaa0(void)
 
     K_ASSERT(gEdScrollWork != NULL, 0x58);
     work = (EdScrollListWork*)gEdScrollWork;
-    stream = func_0027b070();
+    stream = edResGetStream();
     base = brpParamReadWord4(stream);
     return *(u8*)(uintptr_t)(base + work->streamOffset);
 }
 
 // FUN_0027ab10
-s32 func_0027ab10(void)
+s32 edScrollPeekCommandArg(void)
 {
     EdScrollListWork* work;
     const u32* stream;
@@ -488,13 +493,14 @@ s32 func_0027ab10(void)
 
     K_ASSERT(gEdScrollWork != NULL, 0x58);
     work = (EdScrollListWork*)gEdScrollWork;
-    stream = func_0027b070();
+    stream = edResGetStream();
     base = brpParamReadWord4(stream);
     return *(u8*)(uintptr_t)(work->streamOffset + base + 1);
 }
 
+/* Advances the credits stream offset past the current command (1 byte, 2 for the blank-lines command). */
 // FUN_0027ab80
-void func_0027ab80(void)
+void edScrollAdvanceStream(void)
 {
     EdScrollListWork* work;
     const u32* stream;
@@ -504,7 +510,7 @@ void func_0027ab80(void)
 
     K_ASSERT(gEdScrollWork != NULL, 0x58);
     work = (EdScrollListWork*)gEdScrollWork;
-    stream = func_0027b070();
+    stream = edResGetStream();
     base = brpParamReadWord4(stream);
     offset = work->streamOffset;
     command = *(u8*)(uintptr_t)(base + offset);

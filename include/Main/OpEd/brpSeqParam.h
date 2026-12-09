@@ -9,7 +9,7 @@ typedef struct BrpSeqParam {
     u16 pad_0x06;           /* 0x06 */
 } BrpSeqParam;
 
-void func_00272400(const BrpSeqParam *param);
+void brpSeqStart(const BrpSeqParam *param);
 void func_002755d0(const BrpSeqParam *param);
 
 #endif

@@ -514,7 +514,7 @@ void evtSceneSourceRelease(EvtSceneSource* source, EvtMessageWindow* messageWind
         if (isOpen == 1) {
             evtMessageWindowClose(messageWindow);
             if ((source->times->options & 8) != 0) {
-                FUN_003c77a0();
+                fclDestroyMessage();
             }
         }
         evtFreePooled(source, EVT_POOL_SCENE, 0x130);

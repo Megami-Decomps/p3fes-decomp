@@ -1262,7 +1262,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
       u32 persona;
 
       persona = work->skills[work->skillIndex];
-      FUN_003c7c20(0, gPersonaTable[persona].baseLevel, 0);
+      nmMesWindowSetCurrentValue(0, gPersonaTable[persona].baseLevel, 0);
       nmMesWindowSetCurrentString(1, datPersonaGetRow((u16)persona));
       for (i = 0; i < 3; i++) {
         nmMesWindowSetCurrentString(i + 2, FUN_003c43f0());
@@ -1282,7 +1282,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
       work->skillIndex = work->skillIndex + 1;
       work->phase = 0x13;
     }
-    FUN_003c7b90();
+    nmMesWindowUpdateCurrentAndRelease();
     break;
   case 21: {
     const char* text;
@@ -1357,7 +1357,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
       u32 persona;
 
       persona = work->skills[work->skillIndex];
-      FUN_003c7c20(0, gPersonaTable[persona].baseLevel, 0);
+      nmMesWindowSetCurrentValue(0, gPersonaTable[persona].baseLevel, 0);
       nmMesWindowSetCurrentString(1, datPersonaGetRow((u16)persona));
       for (i = 0; i < 3; i++) {
         nmMesWindowSetCurrentString(i + 2, FUN_003c43f0());
@@ -1377,7 +1377,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
       work->skillIndex = work->skillIndex + 1;
       work->phase = 0x1a;
     }
-    FUN_003c7b90();
+    nmMesWindowUpdateCurrentAndRelease();
     break;
   case 29: {
     const char* text;
@@ -1428,7 +1428,7 @@ void evtCustomEventDestroyHanDenwaTask(KwlnTask* task)
 
     work = task->workData;
     if (work->pending != 0) {
-        FUN_003c77a0();
+        fclDestroyMessage();
         work->pending = 0;
     }
     if (work->cdvd != NULL) {
@@ -2517,7 +2517,7 @@ void* evtCustomEventUpdatePerukoeTask(KwlnTask* task)
         }
         {
             u8 level = gPersonaTable[persona].baseLevel;
-            FUN_003c7c20(0, level, 0);
+            nmMesWindowSetCurrentValue(0, level, 0);
         }
         nmMesWindowSetCurrentString(1, datPersonaGetRow((u16)persona));
         for (i = 0; i < 3; i++) {
@@ -2538,7 +2538,7 @@ void* evtCustomEventUpdatePerukoeTask(KwlnTask* task)
             work->index++;
             work->phase = 2;
         }
-        FUN_003c7b90();
+        nmMesWindowUpdateCurrentAndRelease();
         break;
     case 4: {
         const char* text;
@@ -2571,7 +2571,7 @@ void evtCustomEventDestroyPerukoeTask(KwlnTask* task)
 
     work = task->workData;
     if (work->pending != 0) {
-        FUN_003c77a0();
+        fclDestroyMessage();
         work->pending = 0;
     }
     if (work->cdvd != NULL) {

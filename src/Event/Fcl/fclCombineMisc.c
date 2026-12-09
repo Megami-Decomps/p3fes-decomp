@@ -1469,7 +1469,7 @@ void fclCombineInheritSkills(DatPersonaWork *persona, DatPersonaWork **inputs, s
             if (skill != 0) {
                 total++;
                 if (datPersonaFindSkillIdx(persona, skill) == -1 &&
-                    FUN_003c4bf0(candidates, &candidates->list, skill) == NULL) {
+                    nmListFindNodeByKey(candidates, &candidates->list, skill) == NULL) {
                     if (fclCombineSkillWeight(persona, skill) != 0) {
                         node = nmListAppendNewNode(candidates, 0, 0);
                         node->key = skill;
@@ -2398,14 +2398,14 @@ void fclCombineListBuildIngredientRows(FclList* work)
     slot = &slots[i];
     node = 0;
     if (slot->persona != 0 && slot->persona->id != 0) {
-      node = FUN_003c5a40(context, context->list.count + 1, 0x8c, 0);
+      node = nmCmdListAddItem(context, context->list.count + 1, 0x8c, 0);
       item = (FclCombineItemWork *)((NmItem *)node->obj)->work;
       if (work->spread == FCL_SPREAD_NORMAL) {
         item->partnerMask = fclCombineGetNormalPartnerMask(slots, i);
       }
       item->persona = slot->persona;
     } else if (i < (s32)(datPersonaGetHeroStockCapacity() & 0xffff)) {
-      node = FUN_003c5a40(context, context->list.count + 1, 0x8c, 0);
+      node = nmCmdListAddItem(context, context->list.count + 1, 0x8c, 0);
       item = (FclCombineItemWork *)((NmItem *)node->obj)->work;
       item->partnerMask = 0;
       item->persona = 0;
@@ -2414,12 +2414,12 @@ void fclCombineListBuildIngredientRows(FclList* work)
       item->panels = fclPanelStreamCreate(work);
     }
   }
-  FUN_003c5e80(context, fclCombineListUpdateCallback);
-  FUN_003c5e20(context, fclCombineListDrawCallback);
-  FUN_003c5ee0(context, fclCombineListItemCallback);
-  FUN_003c5f40(context, fclCombineListItemExit);
-  FUN_003c6d40(context, 0, 0);
-  FUN_003c6ee0(context);
+  nmCmdListSetUpdateCallback(context, fclCombineListUpdateCallback);
+  nmCmdListSetDrawCallback(context, fclCombineListDrawCallback);
+  nmCmdListSetItemCallback(context, fclCombineListItemCallback);
+  nmCmdListSetExitCallback(context, fclCombineListItemExit);
+  nmCmdListSetPosition(context, 0, 0);
+  nmCmdListRequestOpen(context);
   work->state = 3;
 }
 
@@ -2452,7 +2452,7 @@ void fclCombineListBuildRecipeRows(FclList* work)
   }
   for (j = 0; j <= fclCombineGetRecipeCount(spread); j++) {
     if (fclCombineMatchRecipeByIndex(&scratch, spread, j, slots) != 0) {
-      node = FUN_003c5a40(context, context->list.count + 1, 0x8c, 0);
+      node = nmCmdListAddItem(context, context->list.count + 1, 0x8c, 0);
       item = (FclCombineItemWork *)((NmItem *)node->obj)->work;
       item->partnerMask = 0;
       memcpy(&item->match, &scratch, 0x28);
@@ -2471,12 +2471,12 @@ void fclCombineListBuildRecipeRows(FclList* work)
       item->panels = fclPanelStreamCreate(work);
     }
   }
-  FUN_003c5e80(context, fclCombineListUpdateCallback);
-  FUN_003c5e20(context, fclCombineListRecipeDrawCallback);
-  FUN_003c5ee0(context, fclCombineListRecipeItemCallback);
-  FUN_003c5f40(context, fclCombineListItemExit);
-  FUN_003c6d40(context, 0, 0);
-  FUN_003c6ee0(context);
+  nmCmdListSetUpdateCallback(context, fclCombineListUpdateCallback);
+  nmCmdListSetDrawCallback(context, fclCombineListRecipeDrawCallback);
+  nmCmdListSetItemCallback(context, fclCombineListRecipeItemCallback);
+  nmCmdListSetExitCallback(context, fclCombineListItemExit);
+  nmCmdListSetPosition(context, 0, 0);
+  nmCmdListRequestOpen(context);
   work->state = 3;
 }
 #pragma pop

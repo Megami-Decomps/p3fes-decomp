@@ -18,13 +18,13 @@ typedef struct NmNodeDesc
 // Object behind a node
 typedef struct NmObject
 {
-    u32 hash;       // 0x00
-    u32 key[4];     // 0x04
-    u32 flags;      // 0x14. Bit 2 is set on creation, bit 3 once the node finished
-    u32 params[4];  // 0x18
-    void* work;     // 0x28. Points at the work area behind the object
-    u16 argA;       // 0x2c
-    u16 argB;       // 0x2e
+    u32 hash;          // 0x00
+    u32 key[4];        // 0x04
+    u32 flags;         // 0x14. Bit 2 is set on creation, bit 3 once the node finished
+    u32 params[4];     // 0x18
+    void* work;        // 0x28. Points at the work area behind the object
+    u16 delayFrames;   // 0x2c. Frames the node waits in the delayed list before it runs
+    u16 lingerFrames;  // 0x2e. Frames the finished node stays in the finished list before it is freed
 } NmObject;
 
 // Node of an NmList. The node object is allocated with its work area behind it (0x18 header bytes, then obj).
@@ -45,7 +45,7 @@ static inline NmObject* nmNodeObject(NmNode* node)
 }
 
 /* Retail tests a node cursor against NULL as an inlined value (`sltu`, `xori`, then the branch), not as a direct branch on the pointer:
- * FUN_003c5d40 at 0x3c5dc4 (backward walk) and FUN_003c5fa0 at 0x3c603c (forward walk). */
+ * FUN_003c5d40 at 0x3c5dc4 (backward walk) and nmCmdListRemoveItem at 0x3c603c (forward walk). */
 static inline s32 nmNodeIsEnd(const NmNode* node)
 {
     return node ? 0 : 1;
@@ -58,7 +58,7 @@ typedef struct NmList
     NmNode* tail;    // 0x04
     NmNode* cursor;  // 0x08
     u16 count;       // 0x0c
-    s16 flags;       // 0x0e. Bit 1 is set while the cursor walks and cleared by FUN_003c4dc0
+    s16 flags;       // 0x0e. Bit 1 is set while the cursor walks and cleared by nmListResetCursorWalk
 } NmList;
 
 // The exit callback and the callbacks of the sequences nobody typed yet are called unprototyped.
@@ -108,7 +108,7 @@ typedef struct NmManager
     s32 drawX;               // 0x14. First draw argument
     s32 drawY;               // 0x18
     u32 alpha;               // 0x1c. 0-255 fade value
-    s32 itemCount;           // 0x20
+    s32 visibleRows;         // 0x20. Rows the list window shows at once (not the node count)
     NmScroll scroll;         // 0x24
     NmNode* topNode;         // 0x2c. First visible node (its object key[2] is the first index)
     NmItemCallback itemCallback; // 0x30. Called with (x, y, alpha, context, node) for every item
@@ -138,7 +138,7 @@ static inline NmManager* nmContextManager(NmContext* context)
 }
 
 // State of the current message window (global at 0x95be90; nmMesWindow* functions in nmCmdList.c).
-// Work area of a sequence created by FUN_003c5180: the context work starts with this 0x30 byte header, the
+// Work area of a sequence created by nmSeqAllocContext: the context work starts with this 0x30 byte header, the
 // caller's extra work (extraSize bytes) follows it.
 typedef struct NmSeqWork
 {
@@ -146,8 +146,8 @@ typedef struct NmSeqWork
     u32 unk_04;          // 0x04
     NmHandlerCallback handler;  // 0x08. Called with the context every update, a non-zero result starts the finish
     void* extra;         // 0x0c
-    NmList delayed;      // 0x10. Nodes waiting out NmObject.argA frames before they run
-    NmList finished;     // 0x20. Finished nodes that linger for NmObject.argB frames
+    NmList delayed;      // 0x10. Nodes waiting out NmObject.delayFrames frames before they run
+    NmList finished;     // 0x20. Finished nodes that linger for NmObject.lingerFrames frames
 } NmSeqWork;
 
 typedef char NmManagerSizeCheck[(sizeof(NmManager) == 0x48) ? 1 : -1];

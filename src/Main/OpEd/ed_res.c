@@ -65,7 +65,7 @@ extern void func_003af770(s32 slot, void* data);
 
 
 // FUN_0027AC60
-void func_0027ac60(u32* work)
+void edResInit(u32* work)
 {
     work[0] = 0;
     work[1] = 0;
@@ -73,17 +73,19 @@ void func_0027ac60(u32* work)
 }
 
 // FUN_0027ac80
-void func_0027ac80(void)
+void edResShutdown(void)
 {
     K_ASSERT(gEdResWork != NULL, 0x31);
     if ((((EdResWork*)gEdResWork)->state & 1) != 0) {
-        func_0027afd0();
+        edResDestroy();
     }
     gEdResWork = NULL;
 }
 
+/* Polls the staff roll archive request; when loaded builds the credits stream from file 0, installs files 1 and 2
+ * as the font data slots 6 and 7 and releases the request. */
 // FUN_0027ace0
-void func_0027ace0(void)
+void edResUpdate(void)
 {
     EdResWork* work;
     u32 size;
@@ -121,7 +123,7 @@ void func_0027ace0(void)
 }
 
 // FUN_0027ae90
-void func_0027ae90(void)
+void edResRequest(void)
 {
     EdResWork* work;
 
@@ -144,14 +146,14 @@ void func_0027ae90(void)
 }
 
 // FUN_0027af80
-u32 func_0027af80(void)
+u32 edResCheckRequest(void)
 {
     K_ASSERT(gEdResWork != NULL, 0x31);
     return ((EdResWork*)gEdResWork)->flags & 1;
 }
 
 // FUN_0027afd0
-void func_0027afd0(void)
+void edResDestroy(void)
 {
     EdResWork* work;
 
@@ -165,7 +167,7 @@ void func_0027afd0(void)
 }
 
 // FUN_0027b070
-const u32* func_0027b070(void)
+const u32* edResGetStream(void)
 {
     K_ASSERT(gEdResWork != NULL, 0x31);
     return ((EdResWork*)gEdResWork)->stream;

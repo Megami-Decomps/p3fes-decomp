@@ -57,6 +57,7 @@ RwV3dTransformPoint | 3
 biMainInit | 1
 bpDialogInit | 1
 bpRoot001fe9b0 | 1
+bpSelectInit | 1
 bpTexSetQuadColor | 1
 btlActionFindByUnit | 2
 btlCameraAdvanceKeyframes | 1
@@ -86,6 +87,7 @@ datPersonaInit | 1
 datPsModelGetAmbientColor | 1
 datPsModelGetDirectionalColor | 1
 fclCombineList003db580 | 1
+fclDestroyMessage | 5
 frFontSetListSlot | 1
 func_0010a240 | 1
 func_0010a370 | 1
@@ -104,7 +106,6 @@ func_0020ac90 | 2
 func_0020c7b0 | 1
 func_0020cc80 | 1
 func_0021e170 | 1
-func_0027b5b0 | 1
 func_00283fe0 | 1
 func_002ba3a0 | 1
 func_002ba900 | 1
@@ -145,10 +146,6 @@ func_003bd8a0 | 1
 func_003bdbb0 | 1
 func_003beca0 | 2
 func_003bee80 | 2
-func_003c7430 | 1
-func_003c74e0 | 2
-func_003c77a0 | 5
-func_003c7c20 | 3
 func_003c94e0 | 2
 func_003c9790 | 2
 func_003cdc80 | 1
@@ -207,6 +204,9 @@ nmListFindNodeById | 1
 nmListRemoveAndFreeNode | 1
 nmMesWindowCloseCurrent | 1
 nmMesWindowOpenCurrent | 2
+nmMesWindowQueueCurrentChoice | 2
+nmMesWindowRequestCurrentMessage | 1
+nmMesWindowSetCurrentValue | 2
 primAxisLine3D | 2
 primQuad3D | 1
 printf | 2

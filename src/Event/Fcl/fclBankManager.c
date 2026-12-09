@@ -50,26 +50,26 @@ extern f32 sinf(f32);
 
 
 
-void* FUN_003c5470(NmNode* node);
-void* FUN_003c5460();
+void* nmSeqNodeGetWork(NmNode* node);
+void* nmSeqGetExtra();
 
 void FUN_003c6f50(NmContext* ctx);
 
 
-u32 FUN_003c5490(NmContext* ctx);
+u32 nmSeqUpdate(NmContext* ctx);
 
-void FUN_003c77a0(void);
-NmNode* FUN_003c5240(NmContext* ctx, u32 id, const NmNodeDesc* desc, u16 argA, u16 argB);
-void** FUN_003c5480(NmNode* node);
-NmNode* FUN_003c6c50(NmContext* ctx);
-NmNode* FUN_003c4e60(NmContext* ctx, NmList* list);
-u32 FUN_003c4de0(NmContext* ctx, NmList* list, NmNode* cursor);
+void fclDestroyMessage(void);
+NmNode* nmSeqCreateNode(NmContext* ctx, u32 id, const NmNodeDesc* desc, u16 delayFrames, u16 lingerFrames);
+void** nmSeqNodeGetWorkSlot(NmNode* node);
+NmNode* nmCmdListGetConfirmed(NmContext* ctx);
+NmNode* nmListCursorToTail(NmContext* ctx, NmList* list);
+u32 nmListSetCursor(NmContext* ctx, NmList* list, NmNode* cursor);
 void FUN_003c6f50(NmContext* ctx);
 
 
 
 
-void FUN_003c7b90(void);
+void nmMesWindowUpdateCurrentAndRelease(void);
 
 
 
@@ -629,7 +629,7 @@ s32 fclCombineUpdateDrawTask(void)
 {
     FclCombineMain *work;
 
-    work = FUN_003c5460(gFclCombineContext);
+    work = nmSeqGetExtra(gFclCombineContext);
     fclCombineDrawContext();
     work->flags |= FCL_COMBINE_MAIN_DRAW_FRONT;
     fclPanelStreamForEach(work->panelStream, fclCombineDrawScreenPanel, 0);
@@ -642,7 +642,7 @@ s32 fclCombineUpdateDraw2Task(void)
 {
     FclCombineMain* work;
 
-    work = FUN_003c5460(gFclCombineContext);
+    work = nmSeqGetExtra(gFclCombineContext);
     fclPanelStreamForEach(work->panelStream, fclCombineDrawScreenPanel, 0);
     return 0;
 }
@@ -661,8 +661,8 @@ FclCombineMain* fclCombineCreateContext(void)
     if (gFclCombineContext != 0) {
         return NULL;
     }
-    gFclCombineContext = FUN_003c5180(fclCombineUpdateSequence, 0xe0);
-    work = FUN_003c5460(gFclCombineContext);
+    gFclCombineContext = nmSeqAllocContext(fclCombineUpdateSequence, 0xe0);
+    work = nmSeqGetExtra(gFclCombineContext);
     work->state = 1;
     work->panelStream = fclPanelStreamCreate(work);
     fclCombineFillStockSlots(work->slots);
@@ -675,9 +675,9 @@ void fclCombineDestroy(void)
     FclCombineMain* work;
 
     if (gFclCombineContext != 0) {
-        work = FUN_003c5460(gFclCombineContext);
+        work = nmSeqGetExtra(gFclCombineContext);
         fclSpritePackDestroy();
-        FUN_003c77a0();
+        fclDestroyMessage();
         if (work->packageRequest != 0) {
             H_Cdvd_Destroy(work->packageRequest);
             work->packageRequest = 0;
@@ -686,7 +686,7 @@ void fclCombineDestroy(void)
             H_Cdvd_Destroy(work->brpBaseRequest);
         }
         fclPanelStreamDestroy(work->panelStream);
-        FUN_003c5220(gFclCombineContext);
+        nmSeqDestroyContext(gFclCombineContext);
     }
     gFclCombineContext = 0;
 }
@@ -702,10 +702,10 @@ s32 fclCombineUpdateContext(void)
 {
     FclCombineMain* work;
 
-    if (FUN_003c5490(gFclCombineContext) != 0) {
-        work = FUN_003c5460(gFclCombineContext);
+    if (nmSeqUpdate(gFclCombineContext) != 0) {
+        work = nmSeqGetExtra(gFclCombineContext);
         fclSpritePackDestroy();
-        FUN_003c77a0();
+        fclDestroyMessage();
         if (work->packageRequest != 0) {
             H_Cdvd_Destroy(work->packageRequest);
             work->packageRequest = 0;
@@ -714,7 +714,7 @@ s32 fclCombineUpdateContext(void)
             H_Cdvd_Destroy(work->brpBaseRequest);
         }
         fclPanelStreamDestroy(work->panelStream);
-        FUN_003c5220(gFclCombineContext);
+        nmSeqDestroyContext(gFclCombineContext);
         gFclCombineContext = 0;
         return 1;
     }
@@ -850,7 +850,7 @@ void fclCombinePlayScreenPanel(FclCombineMain *bank, s32 preset, s32 phase)
 void fclCombineDrawScreenPanel(FclPanelStream* stream, void* payload, void* context)
 {
     FclDrawResult * panel = payload;
-    FclCombineMain *work = FUN_003c5460(gFclCombineContext);
+    FclCombineMain *work = nmSeqGetExtra(gFclCombineContext);
     s32 sprites[3] = {9, 10, 8}; /* Retail table at 006A4610. */
     s32 x = panel->x_offset;
     s32 y = panel->y_offset;
@@ -921,7 +921,7 @@ void fclCombineDrawScreenPanel(FclPanelStream* stream, void* payload, void* cont
 // FUN_003d21d0
 s32 fclCombineDrawContext(void)
 {
-    FUN_003c5760(gFclCombineContext);
+    nmSeqDraw(gFclCombineContext);
     return 0;
 }
 
@@ -932,14 +932,14 @@ s32 fclCombineDrawContext(void)
 u32 fclCombineUpdateSequence(void* contextArg)
 {
     NmContext * context = contextArg;
-    FclCombineMain *work = FUN_003c5460(context);
+    FclCombineMain *work = nmSeqGetExtra(context);
     FclCombineSlot slots[12];
     s32 option;
     s32 notice;
     s32 spread;
 
     if ((work->flags & FCL_COMBINE_MAIN_LEVELUP_ACTIVE) == 0) {
-        FUN_003c7b90();
+        nmMesWindowUpdateCurrentAndRelease();
     }
     fclPanelStreamUpdate(work->panelStream);
     switch (work->state) {
@@ -974,11 +974,11 @@ u32 fclCombineUpdateSequence(void* contextArg)
             }
         }
         if (notice != 0) {
-            FUN_003c7430(notice);
+            nmMesWindowRequestCurrentMessage(notice);
         } else {
             option = FUN_003f0830(7);
             if (option != -1) {
-                FUN_003c7430(option);
+                nmMesWindowRequestCurrentMessage(option);
             } else {
                 work->state = FCL_COMBINE_STATE_ROOT_START;
                 break;
@@ -1022,7 +1022,7 @@ u32 fclCombineUpdateSequence(void* contextArg)
     case FCL_COMBINE_STATE_SPREAD_PREVIEW_MESSAGE:
         work->state = FCL_COMBINE_STATE_SPREAD_PREVIEW_WAIT;
         nmMesWindowSetCurrentString(0, fclCombineGetSpreadName(work->spread));
-        FUN_003c7430(FCL_COMBINE_MSG_SPREAD_PREVIEW);
+        nmMesWindowRequestCurrentMessage(FCL_COMBINE_MSG_SPREAD_PREVIEW);
         /* fall through */
     case FCL_COMBINE_STATE_SPREAD_PREVIEW_WAIT:
         if (nmMesWindowCurrentOpenState() == 0) {
@@ -1043,7 +1043,7 @@ u32 fclCombineUpdateSequence(void* contextArg)
         work->state = FCL_COMBINE_STATE_UNUSED_15;
         option = FUN_003f0ac0(7);
         if (option != -1) {
-            FUN_003c7430(option);
+            nmMesWindowRequestCurrentMessage(option);
         } else {
             work->state = FCL_COMBINE_STATE_ROOT_START;
             break;
@@ -1102,7 +1102,7 @@ void fclCombineLoadNodeStart(FclCombineMain* owner)
     NmNode* node;
 
     desc = sFclCombineLoadNodeDesc;
-    node = FUN_003c5240(gFclCombineContext, FCL_NODE_LOAD, &desc, 0, 2);
+    node = nmSeqCreateNode(gFclCombineContext, FCL_NODE_LOAD, &desc, 0, 2);
     if (owner != 0) {
         owner->nodes[FCL_NODE_LOAD - 1] = node;
     }
@@ -1120,7 +1120,7 @@ s32 fclCombineLoadNodeTakeResult(FclCombineMain* owner)
         return -1;
     }
     if ((obj->flags & 8) != 0) {
-        work = FUN_003c5470(node);
+        work = nmSeqNodeGetWork(node);
         owner->nodes[FCL_NODE_LOAD - 1] = 0;
         return work->result;
     }
@@ -1132,8 +1132,8 @@ s32 fclCombineLoadNodeInit(NmContext* ctx, NmNode* node)
 {
     FclCombineWork* work;
 
-    FUN_003c5460(ctx);
-    work = FUN_003c5470(node);
+    nmSeqGetExtra(ctx);
+    work = nmSeqNodeGetWork(node);
     work->unk_0c = 0;
     work->unk_08 = 0;
     work->flags = 0;
@@ -1142,6 +1142,6 @@ s32 fclCombineLoadNodeInit(NmContext* ctx, NmNode* node)
 
 // FUN_003D2710
 s32 fclCombineLoadNodeDestroy(s32 context, NmNode* node, s32 unused) {
-    FUN_003c5470(node);
+    nmSeqNodeGetWork(node);
     return 0;
 }

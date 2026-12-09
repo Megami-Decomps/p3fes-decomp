@@ -847,23 +847,23 @@ void bcmUpdate(void)
             }
             break;
         case 3:
-            func_003c7990(0);
+            nmMesWindowUpdateCurrent(0);
             if (nmMesWindowCurrentOpenState() == 0) {
                 nmMesWindowCloseCurrent(0);
-                switch (nmMesWindowCurrentAnimFlag()) {
+                switch (nmMesWindowGetCurrentChoice()) {
                 case 0:
                     work->flags &= ~0x4000;
                     switch (bpMiscGetSupportKind()) {
                     case 0:
-                        FUN_003c7430(2);
+                        nmMesWindowRequestCurrentMessage(2);
                         break;
                     case 1:
                         switch (btlGetEncountId()) {
                         case BTLENCOUNT_EMPRESS_EMPEROR:
-                            FUN_003c7430(8);
+                            nmMesWindowRequestCurrentMessage(8);
                             break;
                         default:
-                            FUN_003c7430(5);
+                            nmMesWindowRequestCurrentMessage(5);
                             break;
                         }
                         break;
@@ -874,33 +874,33 @@ void bcmUpdate(void)
                     work->unk_0018 = 4U;
                     break;
                 case 1:
-                    FUN_003c77a0();
+                    fclDestroyMessage();
                     FUN_00206E40();
                     break;
                 }
             }
             break;
         case 4:
-            func_003c7990(1);
+            nmMesWindowUpdateCurrent(1);
             if (nmMesWindowCurrentOpenState() == 0) {
                 nmMesWindowCloseCurrent(1);
-                FUN_003c77a0();
+                fclDestroyMessage();
                 FUN_00206E40();
             }
             break;
         case 5:
-            func_003c7990(0);
+            nmMesWindowUpdateCurrent(0);
             if (nmMesWindowCurrentOpenState() == 0) {
                 nmMesWindowCloseCurrent(0);
-                switch (nmMesWindowCurrentAnimFlag()) {
+                switch (nmMesWindowGetCurrentChoice()) {
                 case 0:
                     work->flags &= ~0x10000u;
                     switch (bpMiscGetSupportKind()) {
                     case 0:
-                        FUN_003c7430(0xB);
+                        nmMesWindowRequestCurrentMessage(0xB);
                         break;
                     case 1:
-                        FUN_003c7430(0xE);
+                        nmMesWindowRequestCurrentMessage(0xE);
                         break;
                     default:
                         K_ASSERT(0, 0x62a);
@@ -909,30 +909,30 @@ void bcmUpdate(void)
                     work->unk_0018 = 6U;
                     break;
                 case 1:
-                    FUN_003c77a0();
+                    fclDestroyMessage();
                     FUN_00206E40();
                     break;
                 }
             }
             break;
         case 6:
-            func_003c7990(1);
+            nmMesWindowUpdateCurrent(1);
             if (nmMesWindowCurrentOpenState() == 0) {
                 nmMesWindowCloseCurrent(1);
-                FUN_003c77a0();
+                fclDestroyMessage();
                 FUN_00206E40();
             }
             break;
         case 7:
-            func_003c7990(0);
+            nmMesWindowUpdateCurrent(0);
             if (nmMesWindowCurrentOpenState() == 0) {
                 nmMesWindowCloseCurrent(0);
-                switch (nmMesWindowCurrentAnimFlag()) {
+                switch (nmMesWindowGetCurrentChoice()) {
                 case 0:
                     work->flags &= ~0x8000u;
                     switch (bpMiscGetSupportKind()) {
                     case 1:
-                        FUN_003c7430(0x11);
+                        nmMesWindowRequestCurrentMessage(0x11);
                         break;
                     default:
                     case 0:
@@ -942,17 +942,17 @@ void bcmUpdate(void)
                     work->unk_0018 = 8U;
                     break;
                 case 1:
-                    FUN_003c77a0();
+                    fclDestroyMessage();
                     FUN_00206E40();
                     break;
                 }
             }
             break;
         case 8:
-            func_003c7990(1);
+            nmMesWindowUpdateCurrent(1);
             if (nmMesWindowCurrentOpenState() == 0) {
                 nmMesWindowCloseCurrent(1);
-                FUN_003c77a0();
+                fclDestroyMessage();
                 FUN_00206E40();
             }
             break;
@@ -1746,7 +1746,7 @@ void FUN_00202A10(void)
         bcmDestroyOwnedResource();
     }
     description = FUN_003a5540(
-        100, 100, 0.0f, -1, 2, 6, (s32)FUN_003c7d60(7),
+        100, 100, 0.0f, -1, 2, 6, (s32)nmMesWindowGetHandle(7),
         work->rows[work->rowList.selected].id);
     bcmStoreOwnedResource(description);
     frFontSetFlagBits(1);
@@ -2073,7 +2073,7 @@ void FUN_00203410(void)
         bcmDestroyOwnedResource();
     }
     descriptionHandle = FUN_003a5540(
-        100, 100, 0.0f, -1, 2, 6, (s32)FUN_003c7d60(5),
+        100, 100, 0.0f, -1, 2, 6, (s32)nmMesWindowGetHandle(5),
         (u16)work->itemIds[work->itemList.selected] - 0xfa0);
     bcmStoreOwnedResource(descriptionHandle);
     frFontSetFlagBits(1);
@@ -3976,19 +3976,19 @@ void FUN_00207340(void)
             switch (bpMiscGetSupportKind())
             {
             case 0:
-                FUN_003c7430(0);
-                FUN_003c74e0(1);
+                nmMesWindowRequestCurrentMessage(0);
+                nmMesWindowQueueCurrentChoice(1);
                 break;
             case 1:
                 switch (btlGetEncountId())
                 {
                 case BTLENCOUNT_EMPRESS_EMPEROR:
-                    FUN_003c7430(6);
-                    FUN_003c74e0(7);
+                    nmMesWindowRequestCurrentMessage(6);
+                    nmMesWindowQueueCurrentChoice(7);
                     break;
                 default:
-                    FUN_003c7430(3);
-                    FUN_003c74e0(4);
+                    nmMesWindowRequestCurrentMessage(3);
+                    nmMesWindowQueueCurrentChoice(4);
                     break;
                 }
                 break;
@@ -4034,12 +4034,12 @@ void FUN_00207340(void)
             switch (bpMiscGetSupportKind())
             {
             case 0:
-                FUN_003c7430(9);
-                FUN_003c74e0(0xa);
+                nmMesWindowRequestCurrentMessage(9);
+                nmMesWindowQueueCurrentChoice(0xa);
                 break;
             case 1:
-                FUN_003c7430(0xc);
-                FUN_003c74e0(0xd);
+                nmMesWindowRequestCurrentMessage(0xc);
+                nmMesWindowQueueCurrentChoice(0xd);
                 break;
             default:
                 K_ASSERT(0, 0x1288);
@@ -4069,8 +4069,8 @@ void FUN_00207340(void)
             switch (bpMiscGetSupportKind())
             {
             case 1:
-                FUN_003c7430(0xf);
-                FUN_003c74e0(0x10);
+                nmMesWindowRequestCurrentMessage(0xf);
+                nmMesWindowQueueCurrentChoice(0x10);
                 break;
             default:
             case 0:

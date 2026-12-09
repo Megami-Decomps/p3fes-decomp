@@ -197,13 +197,13 @@ extern void AfPackUpdate(RuntimeRenderCollection* work);
 extern void effAfterResetCommand(RuntimeResetWork* work);
 extern void effAfterRunCommands(RuntimeCommandWork* work, u32* result);
 extern void brLvpnlUpdate(void);
-extern void func_00276930(void);
+extern void brpPersonaUpdate(void);
 extern void brpParamUpdate(void);
 extern void func_00275a90(void);
-extern void func_002769c0(struct KwlnTask *arg0, u16 arg1);
+extern void brpPersonaOpen(struct KwlnTask *statusTask, u16 personaId);
 extern void func_00276ba0(void);
 extern void func_00276d90(void);
-extern void func_002753c0(void);
+extern void brpSeqStartLevelUpMessage(void);
 extern void func_00277070(void);
 
 extern void func_00272330(void* work);
@@ -1003,7 +1003,7 @@ KwlnTask* brRootCreateBattleResultTask(const struct BtlResult* params)
     brPersonaInit(&work->persona);
     func_00272330(&work->seq);
     brLvpnlInit(&work->lvpnl);
-    func_00276910(&work->personaWindow);
+    brpPersonaInit(&work->personaWindow);
     func_00276d10(&work->param);
     bpTexSetQuadDepth(work->drawQuad, 0.0f);
     layout.rectangle[0] = 0.0f;

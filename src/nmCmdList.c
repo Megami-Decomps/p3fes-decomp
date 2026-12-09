@@ -22,11 +22,6 @@ extern s32 sNmItemMessageHandles[13];
 extern u32 gp0xffffaa08;
 extern char DAT_006a3e18[];
 extern char DAT_006a3e30[];
-extern s8 DAT_0095be94[]; // unsized: retail re-materialises lui per field
-extern s8 DAT_0095be95[];
-extern s32 DAT_0095be98[]; // unsized: retail re-materialises lui
-extern s8 DAT_0095be9c[];
-extern u8 DAT_0095be9d[];
 
 #ifndef CONCAT44
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
@@ -37,7 +32,7 @@ extern u8 DAT_0095be9d[];
 /* Region call-cast macros */
 
 // FUN_003C5E20
-void FUN_003c5e20(NmContext* ctx, NmDrawCallback callback)
+void nmCmdListSetDrawCallback(NmContext* ctx, NmDrawCallback callback)
 {
     if (callback == NULL) {
         K_Assert("nmCmdList.c", 0x144);
@@ -45,7 +40,7 @@ void FUN_003c5e20(NmContext* ctx, NmDrawCallback callback)
     nmContextManager(ctx)->drawCallback = callback;
 }
 // FUN_003C5E80
-void FUN_003c5e80(NmContext* ctx, NmUpdateCallback callback)
+void nmCmdListSetUpdateCallback(NmContext* ctx, NmUpdateCallback callback)
 {
     if (callback == NULL) {
         K_Assert("nmCmdList.c", 0x153);
@@ -53,7 +48,7 @@ void FUN_003c5e80(NmContext* ctx, NmUpdateCallback callback)
     nmContextManager(ctx)->updateCallback = callback;
 }
 // FUN_003C5EE0
-void FUN_003c5ee0(NmContext* ctx, NmItemCallback callback)
+void nmCmdListSetItemCallback(NmContext* ctx, NmItemCallback callback)
 {
     if (callback == NULL) {
         K_Assert("nmCmdList.c", 0x172);
@@ -61,7 +56,7 @@ void FUN_003c5ee0(NmContext* ctx, NmItemCallback callback)
     nmContextManager(ctx)->itemCallback = callback;
 }
 // FUN_003C5F40
-void FUN_003c5f40(NmContext* ctx, NmCallback callback)
+void nmCmdListSetExitCallback(NmContext* ctx, NmCallback callback)
 {
     if (callback == NULL) {
         K_Assert("nmCmdList.c", 0x181);
@@ -72,7 +67,7 @@ void FUN_003c5f40(NmContext* ctx, NmCallback callback)
  * Returns the node that followed NODE: retail leaves nmListRemoveAndFreeNode's result in $v0 from the call to the `jr` (no later write), stores
  * it to mgr->topNode from $v0 (0x003C5FF8) and walks the rest of the list through a copy in $a1 (0x003C5FE8). */
 // FUN_003C5FA0
-NmNode* FUN_003c5fa0(NmContext* ctx, NmNode* node)
+NmNode* nmCmdListRemoveItem(NmContext* ctx, NmNode* node)
 {
     s32 remaining;
     NmNode* next;
@@ -99,7 +94,7 @@ NmNode* FUN_003c5fa0(NmContext* ctx, NmNode* node)
     }
     top = mgr->topNode;
     walker = top;
-    remaining = mgr->itemCount;
+    remaining = mgr->visibleRows;
     while (!nmNodeIsEnd(walker) && remaining != 0) {
         walker = walker->next;
         remaining--;
@@ -116,7 +111,7 @@ NmNode* FUN_003c5fa0(NmContext* ctx, NmNode* node)
     return next;
 }
 // FUN_003C60C0
-u32 FUN_003c60c0(void* context, void* nodeArg)
+u32 nmCmdListOnCreateItem(void* context, void* nodeArg)
 {
     NmContext* ctx = context;
     NmNode* node = nodeArg;
@@ -132,16 +127,16 @@ u32 FUN_003c60c0(void* context, void* nodeArg)
     return 0;
 }
 // FUN_003C60F0
-u32 FUN_003c60f0(void* context, void* node)
+u32 nmCmdListOnDestroyItem(void* context, void* node)
 {
     NmContext* ctx = context;
     nmContextManager(ctx)->exitCallback();
     return 0;
 }
-// W419 staged call-argument locals for FUN_003c6120; nd28/object324 was unchanged.
+// W419 staged call-argument locals for nmCmdListDrawItem; nd28/object324 was unchanged.
 // W420 reversed mixed-argument static inline helper measured nd29/object324/window336; commutative OR helper measured nd32/object324/window336; reverted.
 // FUN_003C6120
-u32 FUN_003c6120(void* context, void* nodeArg)
+u32 nmCmdListDrawItem(void* context, void* nodeArg)
 {
     NmContext* ctx = context;
     NmNode* node = nodeArg;
@@ -161,7 +156,7 @@ u32 FUN_003c6120(void* context, void* nodeArg)
     if (index < first) {
         return 0;
     }
-    if (!(index < mgr->itemCount + first)) {
+    if (!(index < mgr->visibleRows + first)) {
         return 0;
     }
     x = mgr->drawX;
@@ -182,8 +177,10 @@ u32 FUN_003c6120(void* context, void* nodeArg)
     mgr->itemCallback(item->x, item->y, item->alpha, ctx, node);
     return 0;
 }
+/* Per-frame command list update: input, open / close requests, fade, scroll bar, the update callback and (unless
+ * the owner draws) the draw; returns 0 shown, 2 / 3 closed, or the confirmed id / 1 for a modal list. */
 // FUN_003C6270
-u32 FUN_003c6270(NmContext* ctx)
+u32 nmCmdListUpdate(NmContext* ctx)
 {
     NmManager* mgr;
     u32 result;
@@ -191,20 +188,20 @@ u32 FUN_003c6270(NmContext* ctx)
     NmNode* node;
 
     mgr = ctx->work;
-    FUN_003c63f0(ctx);
-    FUN_003c6900(ctx);
-    FUN_003c69d0(ctx);
-    FUN_003c6b70(ctx);
+    nmCmdListUpdateInput(ctx);
+    nmCmdListApplyRequests(ctx);
+    nmCmdListUpdateFade(ctx);
+    nmCmdListUpdateScroll(ctx);
     mgr->updateCallback(ctx);
     if ((mgr->flags & 0x1000) == 0) {
-        FUN_003c6380(ctx);
+        nmCmdListDraw(ctx);
     }
     if ((mgr->flags & 0x200) != 0) {
-        node = FUN_003c6c50(ctx);
+        node = nmCmdListGetConfirmed(ctx);
         if (node != NULL) {
             return node->id;
         }
-        value = FUN_003c6c80(ctx);
+        value = nmCmdListIsCancelled(ctx);
         if (value != 0) {
             return 1;
         }
@@ -217,7 +214,7 @@ u32 FUN_003c6270(NmContext* ctx)
     return result;
 }
 // FUN_003C6380
-u32 FUN_003c6380(NmContext* ctx)
+u32 nmCmdListDraw(NmContext* ctx)
 {
     NmManager* mgr;
 
@@ -235,15 +232,15 @@ static inline s32 nmCursorInputHeld(u16 directionMask)
            (gPads[HPAD_PORT_1].btn[1].justPressed & directionMask) != 0;
 }
 
-/* As in FUN_003c5bb0, keep the advanced selection visible. This caller uses
+/* As in nmCmdListCursorDown, keep the advanced selection visible. This caller uses
  * the selected node to report a movement event. */
 static inline NmNode* nmAdvanceCursorAndScroll(NmContext* ctx)
 {
     NmManager* mgr = ctx->work;
-    NmNode* node = FUN_003c4c80(ctx, &ctx->list);
+    NmNode* node = nmListStepCursorForward(ctx, &ctx->list);
 
     if (node != NULL) {
-        u32 limit = mgr->itemCount + (s32)nmNodeObject(mgr->topNode)->key[2] - 1;
+        u32 limit = mgr->visibleRows + (s32)nmNodeObject(mgr->topNode)->key[2] - 1;
         if (nmNodeObject(node)->key[2] >= limit) {
             if (limit != ctx->list.count) {
                 mgr->topNode = mgr->topNode->next;
@@ -255,8 +252,11 @@ static inline NmNode* nmAdvanceCursorAndScroll(NmContext* ctx)
     return node;
 }
 
+/* Reads pad 1 for the list: Up / Down (Left / Right when horizontal) move the cursor with scrolling, L2 / R2 page,
+ * Cross confirms, Circle cancels; results go into the manager flags for the getters; re-arms the cursor wrap on
+ * release. */
 // FUN_003C63F0
-u32 FUN_003c63f0(NmContext* ctx)
+u32 nmCmdListUpdateInput(NmContext* ctx)
 {
     NmManager* mgr;
     NmNode* node;
@@ -277,7 +277,7 @@ u32 FUN_003c63f0(NmContext* ctx)
         if ((flags & 0x800) != 0) {
             if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_LEFT) ||
                 (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_LEFT)) {
-                if (FUN_003c5af0(ctx) != NULL) {
+                if (nmCmdListCursorUp(ctx) != NULL) {
                     mgr->flags |= 0x4000;
                 }
             } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_RIGHT) ||
@@ -290,7 +290,7 @@ u32 FUN_003c63f0(NmContext* ctx)
         } else {
             if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_UP) ||
                 (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_UP)) {
-                if (FUN_003c5af0(ctx) != NULL) {
+                if (nmCmdListCursorUp(ctx) != NULL) {
                     mgr->flags |= 0x4000;
                 }
             } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_DOWN) ||
@@ -310,14 +310,14 @@ u32 FUN_003c63f0(NmContext* ctx)
 
                 node = NULL;
                 pageMgr = ctx->work;
-                count = pageMgr->itemCount;
+                count = pageMgr->visibleRows;
                 for (steps = 0; steps < count; steps++) {
                     NmNode* top = pageMgr->topNode;
                     if (top == ctx->list.head) {
                         break;
                     }
                     pageMgr->topNode = top->prev;
-                    node = FUN_003c4d20(ctx, &ctx->list);
+                    node = nmListStepCursorBackward(ctx, &ctx->list);
                 }
                 if (node != NULL) {
                     mgr->flags |= 0x10000;
@@ -340,7 +340,7 @@ u32 FUN_003c63f0(NmContext* ctx)
                     held = 0;
                 }
                 if (!held && !nmCursorInputHeld(HPAD_BTN_RIGHT)) {
-                    FUN_003c4dc0(ctx, &ctx->list);
+                    nmListResetCursorWalk(ctx, &ctx->list);
                 }
             } else {
                 held = 1;
@@ -349,7 +349,7 @@ u32 FUN_003c63f0(NmContext* ctx)
                     held = 0;
                 }
                 if (!held && !nmCursorInputHeld(HPAD_BTN_DOWN)) {
-                    FUN_003c4dc0(ctx, &ctx->list);
+                    nmListResetCursorWalk(ctx, &ctx->list);
                 }
             }
         }
@@ -358,7 +358,7 @@ u32 FUN_003c63f0(NmContext* ctx)
     return 0;
 }
 // FUN_003C6900
-void FUN_003c6900(NmContext* ctx)
+void nmCmdListApplyRequests(NmContext* ctx)
 {
     NmManager* mgr;
 
@@ -393,8 +393,10 @@ typedef struct {
   u32 value;
 } NmCmdState;
 
+/* Open / close fade state machine of a command list: alpha 0 -> 255 over fadeInFrames, 255 -> 0 over
+ * fadeOutFrames, with the shown / input / idle flags set at the matching moments. */
 // FUN_003C69D0
-void FUN_003c69d0(NmContext* ctx)
+void nmCmdListUpdateFade(NmContext* ctx)
 {
     NmManager* mgr;
 
@@ -446,8 +448,9 @@ void FUN_003c69d0(NmContext* ctx)
         break;
     }
 }
+/* Recomputes the list's scroll bar positions (cursor and window top, scaled to 0..0xffff). */
 // FUN_003C6B70
-u32 FUN_003c6b70(NmContext* ctx)
+u32 nmCmdListUpdateScroll(NmContext* ctx)
 {
     NmManager* mgr;
     NmScroll* scroll;
@@ -472,7 +475,7 @@ u32 FUN_003c6b70(NmContext* ctx)
             scroll->cursorPos = 0;
         }
         total = ctx->list.count;
-        span = FUN_003c6f80(ctx);
+        span = nmCmdListGetVisibleCount(ctx);
         span = total - span;
         if (span >= 1) {
             scroll->topPos = (top * 0xffff) / span;
@@ -483,7 +486,7 @@ u32 FUN_003c6b70(NmContext* ctx)
     return 0;
 }
 // FUN_003C6C50
-NmNode* FUN_003c6c50(NmContext* ctx)
+NmNode* nmCmdListGetConfirmed(NmContext* ctx)
 {
     if ((nmContextManager(ctx)->flags & 0x10) != 0) {
         return ctx->list.cursor;
@@ -491,22 +494,22 @@ NmNode* FUN_003c6c50(NmContext* ctx)
     return NULL;
 }
 // FUN_003C6C80
-u32 FUN_003c6c80(NmContext* ctx)
+u32 nmCmdListIsCancelled(NmContext* ctx)
 {
     return nmContextManager(ctx)->flags & 0x20;
 }
 // FUN_003C6CA0
-u32 FUN_003c6ca0(NmContext* ctx)
+u32 nmCmdListWasPagedDown(NmContext* ctx)
 {
     return nmContextManager(ctx)->flags & 0x8000;
 }
 // FUN_003C6CC0
-u32 FUN_003c6cc0(NmContext* ctx)
+u32 nmCmdListWasPagedUp(NmContext* ctx)
 {
     return nmContextManager(ctx)->flags & 0x10000;
 }
 // FUN_003C6CE0
-u32 FUN_003c6ce0(NmContext* ctx)
+u32 nmCmdListGetMovedDown(NmContext* ctx)
 {
     if ((nmContextManager(ctx)->flags & 0x2000) != 0) {
         return (u32)ctx->list.cursor;
@@ -514,7 +517,7 @@ u32 FUN_003c6ce0(NmContext* ctx)
     return 0;
 }
 // FUN_003C6D10
-u32 FUN_003c6d10(NmContext* ctx)
+u32 nmCmdListGetMovedUp(NmContext* ctx)
 {
     if ((nmContextManager(ctx)->flags & 0x4000) != 0) {
         return (u32)ctx->list.cursor;
@@ -522,7 +525,7 @@ u32 FUN_003c6d10(NmContext* ctx)
     return 0;
 }
 // FUN_003C6D40
-void FUN_003c6d40(NmContext* ctx, s32 x, s32 y)
+void nmCmdListSetPosition(NmContext* ctx, s32 x, s32 y)
 {
     NmManager* mgr;
 
@@ -531,13 +534,13 @@ void FUN_003c6d40(NmContext* ctx, s32 x, s32 y)
     mgr->drawY = y;
 }
 // FUN_003C6D60
-u32 FUN_003c6d60(NmContext* ctx, u32 flags)
+u32 nmCmdListAddFlags(NmContext* ctx, u32 flags)
 {
     nmContextManager(ctx)->flags |= flags;
     return 0;
 }
 // FUN_003C6D80
-u32 FUN_003c6d80(NmContext* ctx)
+u32 nmCmdListGetStatus(NmContext* ctx)
 {
     u32 flags;
     u32 result;
@@ -562,22 +565,22 @@ u32 FUN_003c6d80(NmContext* ctx)
     return result | 2;
 }
 // FUN_003C6E10
-u32 FUN_003c6e10(NmContext* ctx)
+u32 nmCmdListGetDisplayState(NmContext* ctx)
 {
-    return FUN_003c6d80(ctx) & 0xfffffff;
+    return nmCmdListGetStatus(ctx) & 0xfffffff;
 }
 // FUN_003C6EA0
-void FUN_003c6ea0(NmContext* ctx)
+void nmCmdListLockInput(NmContext* ctx)
 {
     nmContextManager(ctx)->flags |= 0x400;
 }
 // FUN_003C6EC0
-void FUN_003c6ec0(NmContext* ctx)
+void nmCmdListUnlockInput(NmContext* ctx)
 {
     nmContextManager(ctx)->flags &= ~0x400;
 }
 // FUN_003C6EE0
-void FUN_003c6ee0(NmContext* ctx)
+void nmCmdListRequestOpen(NmContext* ctx)
 {
     u32 flags;
 
@@ -587,7 +590,7 @@ void FUN_003c6ee0(NmContext* ctx)
     }
 }
 // FUN_003C6F10
-void FUN_003c6f10(NmContext* ctx)
+void nmCmdListRequestClose(NmContext* ctx)
 {
     u32 flags;
 
@@ -606,25 +609,25 @@ void FUN_003c6f50(NmContext* ctx)
     mgr->flags |= 0x200000;
 }
 // FUN_003C6F80
-u32 FUN_003c6f80(NmContext* ctx)
+u32 nmCmdListGetVisibleCount(NmContext* ctx)
 {
     u32 count;
     u32 visible;
 
     count = ctx->list.count;
-    visible = nmContextManager(ctx)->itemCount;
+    visible = nmContextManager(ctx)->visibleRows;
     if ((s32)visible < (s32)count) {
         return visible;
     }
     return count;
 }
-/* measured: FUN_003c6fb0 nd 21 -> 0 with loop invariants enabled and propagation disabled;
+/* measured: nmCmdListGetCursorRow nd 21 -> 0 with loop invariants enabled and propagation disabled;
  * loop invariants alone leave the cursor load in the loop preheader (nd 4). */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_propagation off
 // FUN_003C6FB0
-s32 FUN_003c6fb0(NmContext* ctx)
+s32 nmCmdListGetCursorRow(NmContext* ctx)
 {
     NmManager* mgr;
     NmNode* node;
@@ -647,7 +650,7 @@ s32 FUN_003c6fb0(NmContext* ctx)
 #pragma pop
 
 // FUN_003C7000
-void FUN_003c7000(NmContext* ctx, NmCompareFunc compare, s32 reserved)
+void nmCmdListSortItems(NmContext* ctx, NmCompareFunc compare, s32 reserved)
 {
     NmNode* node;
     s32 index;
@@ -661,14 +664,14 @@ void FUN_003c7000(NmContext* ctx, NmCompareFunc compare, s32 reserved)
         index++;
     }
     nmContextManager(ctx)->topNode = ctx->list.head;
-    FUN_003c6b70(ctx);
+    nmCmdListUpdateScroll(ctx);
 }
-/* measured: FUN_003c7070 nd 132 -> 0 with scoped CSE disabled; keep the
+/* measured: nmQuatSlerp nd 132 -> 0 with scoped CSE disabled; keep the
  * retail dot products and the four component reloads separate. */
 #pragma push
 #pragma opt_common_subs off
 // FUN_003C7070
-void FUN_003c7070(RtQuat* out, const RtQuat* first, const RtQuat* second, f32 weight)
+void nmQuatSlerp(RtQuat* out, const RtQuat* first, const RtQuat* second, f32 weight)
 {
     f32 inheritedComponent;
     f32 firstX = first->imag.x;
@@ -716,7 +719,7 @@ void FUN_003c7070(RtQuat* out, const RtQuat* first, const RtQuat* second, f32 we
 // FUN_003C7270
 
 
-void FUN_003c7270(void)
+void nmMesWindowInitCurrent(void)
 
 
 
@@ -740,11 +743,11 @@ void nmMesWindowInitRecord(NmMesWindow* record)
 
     record->paused = 0;
 
-    record->string = 0xffffffff;
+    record->pendingChoiceRecord = 0xffffffff;
 
-    record->flag = 1;
+    record->defaultChoice = 1;
 
-    record->animFlag = 1;
+    record->choice = 1;
 
   }
 
@@ -760,13 +763,13 @@ u8 nmMesWindowOpenCurrent(BmdHeader* message)
     if (&gFclMiscHandles[1] != NULL)
     {
         gFclMiscHandles[1].handle = -1;
-        DAT_0095be94[0] = 0;
-        DAT_0095be95[0] = 0;
-        DAT_0095be98[0] = -1;
-        DAT_0095be9c[0] = 1;
-        DAT_0095be9d[0] = 1;
+        gFclMiscHandles[1].openState = 0;
+        gFclMiscHandles[1].paused = 0;
+        gFclMiscHandles[1].pendingChoiceRecord = -1;
+        gFclMiscHandles[1].defaultChoice = 1;
+        gFclMiscHandles[1].choice = 1;
     }
-    command = (s32*)FUN_003c7d50();
+    command = (s32*)nmMesWindowGetCurrent();
     if (*command < 0)
     {
         *command = itfMesMngInitialize(message);
@@ -776,11 +779,11 @@ u8 nmMesWindowOpenCurrent(BmdHeader* message)
     return 0;
 }
 // FUN_003C7390
-void FUN_003c7390(u32 flags)
+void nmMesWindowSetCurrentMesFlags(u32 flags)
 {
     NmMesWindow* win;
 
-    win = FUN_003c7d50();
+    win = nmMesWindowGetCurrent();
     if (win == NULL)
         return;
     if (win->handle < 0)
@@ -788,11 +791,11 @@ void FUN_003c7390(u32 flags)
     FUN_003a3e10(win->handle, flags);
 }
 // FUN_003C73E0
-void FUN_003c73e0(u32 flags)
+void nmMesWindowClearCurrentMesFlags(u32 flags)
 {
     NmMesWindow* win;
 
-    win = FUN_003c7d50();
+    win = nmMesWindowGetCurrent();
     if (win == NULL)
         return;
     if (win->handle < 0)
@@ -802,12 +805,12 @@ void FUN_003c73e0(u32 flags)
 extern u32 itfMesMngRequestMessage(s32 handleIndex, s32 recordIndex, u16 textIndex);
 
 // FUN_003C7430
-u32 FUN_003c7430(s32 recordIndex)
+u32 nmMesWindowRequestCurrentMessage(s32 recordIndex)
 {
     u32 result;
     NmMesWindow* win;
 
-    win = FUN_003c7d50();
+    win = nmMesWindowGetCurrent();
     if (win == NULL) {
         result = 0;
     } else {
@@ -825,45 +828,45 @@ u32 FUN_003c7430(s32 recordIndex)
     return result;
 }
 // FUN_003C74E0
-u32 FUN_003c74e0(s32 string)
+u32 nmMesWindowQueueCurrentChoice(s32 string)
 {
     u8 anim;
     u32 result;
     NmMesWindow* win;
 
-    win = FUN_003c7d50();
+    win = nmMesWindowGetCurrent();
     if (win == NULL) {
         result = 0;
     } else {
         if (win->handle < 0) {
             result = 0;
         } else {
-            win->string = string;
-            anim = nmMesWindowCurrentAnim();
-            win->animFlag = anim;
+            win->pendingChoiceRecord = string;
+            anim = nmMesWindowGetCurrentCursor();
+            win->choice = anim;
             result = 1;
         }
     }
     return result;
 }
 // FUN_003C7560
-void nmMesWindowSetCurrentFlag(u8 flag)
+void nmMesWindowSetCurrentDefaultChoice(u8 flag)
 {
     NmMesWindow* win;
 
-    win = FUN_003c7d50();
+    win = nmMesWindowGetCurrent();
     if (win == NULL)
         return;
     if (win->handle < 0)
         return;
-    win->flag = flag;
+    win->defaultChoice = flag;
 }
 // FUN_003C75B0
-u32 nmMesWindowCurrentAnim(void)
+u32 nmMesWindowGetCurrentCursor(void)
 {
     NmMesWindow* win;
 
-    win = FUN_003c7d50();
+    win = nmMesWindowGetCurrent();
     if (win == NULL) {
         return -1;
     }
@@ -873,16 +876,16 @@ u32 nmMesWindowCurrentAnim(void)
     return FUN_003a2830(win->handle);
 }
 // FUN_003C7610
-s32 nmMesWindowCurrentAnimFlag(void)
+s32 nmMesWindowGetCurrentChoice(void)
 {
     s32 result;
     NmMesWindow* win;
 
-    win = FUN_003c7d50();
+    win = nmMesWindowGetCurrent();
     if (win == NULL) {
         result = 1;
     } else {
-        result = win->animFlag;
+        result = win->choice;
     }
     return result;
 }
@@ -891,7 +894,7 @@ u32 nmMesWindowCloseCurrent(s32 release)
 {
     NmMesWindow* win;
 
-    win = FUN_003c7d50();
+    win = nmMesWindowGetCurrent();
     if (win == NULL) {
         return 0;
     }
@@ -913,7 +916,7 @@ u32 nmMesWindowReleaseCurrent(void)
     u32 result;
     NmMesWindow* win;
 
-    win = FUN_003c7d50();
+    win = nmMesWindowGetCurrent();
     if (win == NULL) {
         result = 0;
     } else {
@@ -931,12 +934,12 @@ u32 nmMesWindowReleaseCurrent(void)
     return result;
 }
 // FUN_003C77A0
-u32 FUN_003c77a0(void)
+u32 fclDestroyMessage(void)
 {
     u32 result;
     NmMesWindow* win;
 
-    win = FUN_003c7d50();
+    win = nmMesWindowGetCurrent();
     FUN_005225a8(&gp0xffffaa08, &DAT_006a3e18[0], 0x158);
     FUN_005225a8(&DAT_006a3e30[0]);
     H_Dbprt_FmtLog(&DAT_006a3e30[0]);
@@ -960,7 +963,7 @@ s32 nmMesWindowCurrentOpenState(void)
     s32 result;
     NmMesWindow* win;
 
-    win = FUN_003c7d50();
+    win = nmMesWindowGetCurrent();
     if (win == NULL) {
         result = 0;
     } else {
@@ -977,12 +980,12 @@ s32 nmMesWindowCurrentOpenState(void)
     return result;
 }
 // FUN_003C78D0
-u32 nmMesWindowLatchAnimAux(void)
+u32 nmMesWindowLatchChoice(void)
 {
     u32 result;
     NmMesWindow* win;
 
-    win = FUN_003c7d50();
+    win = nmMesWindowGetCurrent();
     if (win == NULL) {
         result = 0;
     } else if (win->handle < 0) {
@@ -991,18 +994,20 @@ u32 nmMesWindowLatchAnimAux(void)
         if (FUN_003a2750(win->handle) < 0) {
             result = 0;
         } else {
-            win->animFlag = nmMesWindowCurrentAnim();
+            win->choice = nmMesWindowGetCurrentCursor();
             result = 1;
         }
     }
     return result;
 }
+/* Per-frame state machine of the current message window: waits for the message, opens the queued choice and waits
+ * for its answer, then closes it (freeing the window when `release` is set). */
 // FUN_003C7990
-void func_003c7990(s32 release)
+void nmMesWindowUpdateCurrent(s32 release)
 {
     NmMesWindow* win;
 
-    win = FUN_003c7d50();
+    win = nmMesWindowGetCurrent();
     if (win != NULL && win->handle >= 0) {
         switch (win->openState) {
         case 0:
@@ -1013,13 +1018,13 @@ void func_003c7990(s32 release)
             }
             break;
         case 2:
-            if (win->string >= 0) {
-                FUN_003a3c10(win->handle, win->flag);
-                FUN_003a37c0(win->handle, win->string);
-                win->string = -1;
+            if (win->pendingChoiceRecord >= 0) {
+                FUN_003a3c10(win->handle, win->defaultChoice);
+                FUN_003a37c0(win->handle, win->pendingChoiceRecord);
+                win->pendingChoiceRecord = -1;
             }
             if (win->paused == 0) {
-                if (nmMesWindowLatchAnimAux() == 0) {
+                if (nmMesWindowLatchChoice() == 0) {
                     win->openState = 3;
                 }
             }
@@ -1035,13 +1040,13 @@ void func_003c7990(s32 release)
 // FUN_003C7B90
 
 
-void FUN_003c7b90(void)
+void nmMesWindowUpdateCurrentAndRelease(void)
 
 
 
 {
 
-  func_003c7990(1);
+  nmMesWindowUpdateCurrent(1);
 
   return;
 
@@ -1051,19 +1056,19 @@ void nmMesWindowSetCurrentString(s32 slot, const void* text)
 {
     NmMesWindow* win;
 
-    win = FUN_003c7d50();
+    win = nmMesWindowGetCurrent();
     if (win != NULL) {
         FUN_003a4220(win->handle, slot, text);
     }
 }
 // FUN_003C7C20
-void FUN_003c7c20(s32 group, s32 id, s32 kind)
+void nmMesWindowSetCurrentValue(s32 slot, s32 value, s32 format)
 {
     NmMesWindow* win;
 
-    win = FUN_003c7d50();
+    win = nmMesWindowGetCurrent();
     if (win != NULL) {
-        FUN_003a4010(win->handle, group, id, kind);
+        FUN_003a4010(win->handle, slot, value, format);
     }
 }
 // FUN_003C7C90
@@ -1071,7 +1076,7 @@ void nmMesWindowSetCurrentRunning(s32 running)
 {
     NmMesWindow* win;
 
-    win = FUN_003c7d50();
+    win = nmMesWindowGetCurrent();
     if (win != NULL) {
         if (running != 0) {
             FUN_003a3e90(win->handle, 0x800000);
@@ -1087,14 +1092,14 @@ void nmMesWindowSetCurrentRunning(s32 running)
     }
 }
 // FUN_003C7D50
-NmMesWindow* FUN_003c7d50(void)
+NmMesWindow* nmMesWindowGetCurrent(void)
 {
     return &gFclMiscHandles[1];
 }
 // FUN_003C7D60
 
 
-u32 FUN_003c7d60(s32 index)
+u32 nmMesWindowGetHandle(s32 index)
 {
   return sNmItemMessageHandles[index];
 }
@@ -1124,17 +1129,17 @@ void nmMesWindowReleaseHandle(int index)
 // FUN_003C7E20
 
 
-void FUN_003c7e20(s32 x, s32 y, f32 scale, u32 color, u32 style, u32 effect, u32 category, u32 item)
+void nmHelpMessageDraw(s32 x, s32 y, f32 scale, u32 color, u32 style, u32 effect, u32 category, u32 item)
 {
-  FUN_003c7e50(x, y, scale, color, style, effect, 1, category, item);
+  nmHelpMessageDrawWithFlags(x, y, scale, color, style, effect, 1, category, item);
 }
-/* measured: FUN_003c7e50 nd 64 -> 0 with scoped propagation/lifetimes; retain
+/* measured: nmHelpMessageDrawWithFlags nd 64 -> 0 with scoped propagation/lifetimes; retain
  * item-ID materialization before both format lookups and arm-local records. */
 #pragma push
 #pragma opt_propagation off
 #pragma opt_lifetimes on
 // FUN_003C7E50
-u32 FUN_003c7e50(s32 x, s32 y, f32 scale, u32 color, s32 style, s32 effect, u32 flags, s32 category, s32 item)
+u32 nmHelpMessageDrawWithFlags(s32 x, s32 y, f32 scale, u32 color, s32 style, s32 effect, u32 flags, s32 category, s32 item)
 {
     s32 itemTables[6] = {0, 1, 2, 3, 5, 6};
     s32 categoryTables[9] = {0, 0, 0, 7, 9, 10, 8, 11, 12};

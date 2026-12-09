@@ -7,6 +7,8 @@ void* H_Cursor_UpdateTask(KwlnTask* hcursorTask);
 /* measured: loop invariants on hoists the rwGlobals page address out of the vertex loop (edit instructions 84 -> 3). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Draw callback of the 'H CURSOR Draw' task: sets the 2D render states and, when shouldDraw is set, draws the
+ * cursor's coloured rectangle (a 4-vertex strip from pos and rect, z shifted by zOffset); state 2 ends the task. */
 // FUN_00100230
 void* H_Cursor_UpdateTask(KwlnTask* hcursorTask)
 {
@@ -67,6 +69,8 @@ void H_Cursor_DestroyTask(KwlnTask* hcursorTask)
     RwFree(hcursorTask->workData);
 }
 
+/* Creates the 'H CURSOR Draw' task: a rectangle cursor at `pos` of size `rect`, all four corners one colour, drawn
+ * from the start (its users are the calendar's debug cursors, datCalendar.c). */
 // FUN_001005b0
 KwlnTask* H_Cursor_CreateTask(KwlnTask* parent, f32 zOffset, RwV2d pos, RwRect rect, RwRGBA color)
 {

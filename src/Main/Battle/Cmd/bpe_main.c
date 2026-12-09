@@ -92,9 +92,11 @@ typedef struct BpeIconWork
 extern void* func_0021c550(s32 index);
 extern void nmMesWindowOpenCurrent(void* resource);
 extern void nmMesWindowCloseCurrent(s32 mode);
-extern void func_003c7990(s32 mode);
-extern void func_003c7c20(s32 mode, u32 value, s32 count);
-extern void FUN_003c77a0(void);
+extern void nmMesWindowUpdateCurrent(s32 mode);
+extern void nmMesWindowSetCurrentValue(s32 slot, u32 value, s32 format);
+/* The window's numbered text slots: 0 and 1 hold the actor and target persona names, 2 the result value (format 5). */
+#define BPE_VALUE_SLOT_RESULT 2
+extern void fclDestroyMessage(void);
 /* Old-style on purpose: retail narrows the persona id (andi 0xffff) before each call, as a u16 parameter does; the canonical
  * datPersonaGetRow(s32) would drop the narrowing. */
 extern const char* func_00173220(u16 value);
@@ -153,7 +155,7 @@ enum
  
 
  
-void FUN_003c77a0();
+void fclDestroyMessage();
 
 
 // FUN_00249240
@@ -169,14 +171,14 @@ void bpeShutdown(void)
     K_ASSERT(gBpeWork != NULL, 0x37);
     if (gBpeWork->flags & 1)
     {
-        FUN_003c77a0();
+        fclDestroyMessage();
     }
     gBpeWork = NULL;
 }
 
 /* Per-flip update of the tutorial message window.
  * While flags & 1 steps the message window (nmMesWindowOpenCurrent/CurrentOpenState/CloseCurrent, strings from the
- * persona rows of work->actor / work->target and func_003c7c20(2, work->result)) through mode 0/1. */
+ * persona rows of work->actor / work->target and nmMesWindowSetCurrentValue(2, work->result)) through mode 0/1. */
 // FUN_002492B0
 void bpeUpdate(void)
 {
@@ -191,24 +193,24 @@ void bpeUpdate(void)
         mode = work->mode;
         switch (mode) {
         case 0:
-            func_003c7990(0);
+            nmMesWindowUpdateCurrent(0);
             if (nmMesWindowCurrentOpenState() == 0) {
                 nmMesWindowCloseCurrent(0);
-                FUN_003c77a0();
+                fclDestroyMessage();
                 nmMesWindowOpenCurrent(cursor);
                 nmMesWindowSetCurrentString(0, func_00173220(work->actor));
                 nmMesWindowSetCurrentString(1, func_00173220(work->target));
-                func_003c7c20(2, work->result, 5);
-                FUN_003c7430(0);
+                nmMesWindowSetCurrentValue(BPE_VALUE_SLOT_RESULT, work->result, 5);
+                nmMesWindowRequestCurrentMessage(0);
                 work->mode = 1;
                 return;
             }
             break;
         case 1:
-            func_003c7990(1);
+            nmMesWindowUpdateCurrent(1);
             if (nmMesWindowCurrentOpenState() == 0) {
                 nmMesWindowCloseCurrent(1);
-                FUN_003c77a0();
+                fclDestroyMessage();
                 work->flags &= ~1u;
             }
             break;
@@ -248,8 +250,8 @@ void func_00249420(u16 result, u16 actor, u16 target)
         nmMesWindowOpenCurrent(second);
         nmMesWindowSetCurrentString(0, func_00173220(actor));
         nmMesWindowSetCurrentString(1, func_00173220(target));
-        func_003c7c20(2, (u16)result, 5);
-        FUN_003c7430(0);
+        nmMesWindowSetCurrentValue(BPE_VALUE_SLOT_RESULT, (u16)result, 5);
+        nmMesWindowRequestCurrentMessage(0);
         work->mode = 1;
     }
     work->result = result;

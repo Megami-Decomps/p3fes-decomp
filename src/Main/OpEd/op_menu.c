@@ -12,7 +12,7 @@ extern f32 cosf(f32 angle);
 
 void opMenuSelectItem(s32 param_1);
 void opMenuSelectSecondItem(s32 param_1);
-void opMenu0026dc20(void);
+void opMenuShowGameList(void);
 void opMenu0026dc70(void);
 
 /* Opening menu work area (partial layout). */
@@ -38,7 +38,7 @@ typedef struct OpMenuItem
 // 0x210 bytes. Cursor sprite pair, read as one record by the draw routine.
 typedef struct OpMenuCursorRecord
 {
-    s32 unk_00;              // 0x00
+    s32 fadeFrame;           // 0x00. Cursor fade-in frame, counted up to 8 (both cursor sprites' alpha = fadeFrame / 8)
     s32 unk_04;              // 0x04
     u8  unk_08[8];           // 0x08
     BcmPanelSlot sprites[2]; // 0x10
@@ -50,7 +50,7 @@ typedef struct OpMenuWork
     u8 unk_04[0xc];
     BcmPanelSlot sprites[9];      // 0x10
     s32 unk_910[3];               // 0x910
-    s32 unk_91c;                  // 0x91c
+    s32 entranceFrame;            // 0x91c. Entrance animation frame 0..0x50 (flag 4); drives every sprite's slide and fade
     BcmPanelSlot titleSprite;     // 0x920
     RwIm2DVertex triangle[3];    // 0xa20. Corners of the fade bar
     s32 unk_ae0[6];               // 0xae0
@@ -105,7 +105,7 @@ void opMenuInit(OpMenuWork* work)
 }
 
 // FUN_0026a280
-void opMenu0026a280(void)
+void opMenuShutdown(void)
 {
     K_ASSERT(sOpMenu != NULL, 0x87);
     sOpMenu = NULL;
@@ -113,9 +113,9 @@ void opMenu0026a280(void)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
-/* measured: opMenu0026a2c0 fnalign edit instructions 876 -> 135 -> 11 -> 0 (angleSwing/scaleX reuse angle/scale: a later web is numbered after the inline helper's return temporaries): opt_loop_invariants hoists the 320/224/scale constants out of the quad transform loops, opt_lifetimes + declaration order give retail s0 item, s1 work, s2 loop index, s3 id, s4 atlas */
+/* measured: opMenuUpdate fnalign edit instructions 876 -> 135 -> 11 -> 0 (angleSwing/scaleX reuse angle/scale: a later web is numbered after the inline helper's return temporaries): opt_loop_invariants hoists the 320/224/scale constants out of the quad transform loops, opt_lifetimes + declaration order give retail s0 item, s1 work, s2 loop index, s3 id, s4 atlas */
 // FUN_0026A2C0
-void opMenu0026a2c0(void)
+void opMenuUpdate(void)
 {
     OpMenuFrame* frame;
     void* atlas;
@@ -172,8 +172,8 @@ void opMenu0026a2c0(void)
             work->flags &= ~8;
         }
         if (work->flags & 4) {
-            if (work->unk_91c < 0x50) {
-                work->unk_91c++;
+            if (work->entranceFrame < 0x50) {
+                work->entranceFrame++;
             } else {
                 work->flags &= ~4;
             }
@@ -191,8 +191,8 @@ void opMenu0026a2c0(void)
                 }
             }
             cursor = &work->cursor;
-            if (cursor->unk_00 < 8) {
-                cursor->unk_00++;
+            if (cursor->fadeFrame < 8) {
+                cursor->fadeFrame++;
             }
         } else {
             for (i = 0; i < 2; i++) {
@@ -208,11 +208,11 @@ void opMenu0026a2c0(void)
             }
         }
 
-        fade = opMenuFade(work->unk_91c, 0, 70);
+        fade = opMenuFade(work->entranceFrame, 0, 70);
         opMenuSetRect(poly, &work->sprites[0], 0.0f, 0.0f, 640.0f, 448.0f);
         opMenuColor(&work->sprites[0], 255.0f * fade, color);
 
-        fadeBar = opMenuFade(work->unk_91c, 0, 0);
+        fadeBar = opMenuFade(work->entranceFrame, 0, 0);
         ease = (f32)work->unk_910[0] / 1300.0f;
         barX = -320.0f - 1100.0f * (1.0f - ease);
         ease = (f32)work->unk_910[1] / 500.0f;
@@ -305,7 +305,7 @@ void opMenu0026a2c0(void)
         opMenuColor(&work->sprites[3], 255.0f, color);
         opMenuColor(&work->sprites[4], 255.0f, color);
 
-        fadeBar = opMenuFade(work->unk_91c, 0, 0);
+        fadeBar = opMenuFade(work->entranceFrame, 0, 0);
         angle = 3.1415927f * (2.0f * ((25.0f * sinf(3.1415927f * (2.0f * (0.2f + (f32)work->unk_ae0[1] / 150.0f)))) / 360.0f));
         angleWave = 3.1415927f * (2.0f * ((f32)work->unk_ae0[0] / 80.0f));
         scale = 1.7f + 0.25f * sinf(angleWave);
@@ -358,14 +358,14 @@ void opMenu0026a2c0(void)
         }
         opMenuColor(&work->sprites[6], 153.0f * fadeBar * appear, color);
 
-        fade = opMenuFade(work->unk_91c, 20, 50);
+        fade = opMenuFade(work->entranceFrame, 20, 50);
         opMenuSetRect(poly, &work->sprites[7], 0.0f, 0.0f, 640.0f, 448.0f);
         opMenuColor(&work->sprites[7], 204.0f * fade, color);
-        fade = opMenuFade(work->unk_91c, 10, 80);
+        fade = opMenuFade(work->entranceFrame, 10, 80);
         opMenuSetRect(poly, &work->sprites[8], 0.0f, 0.0f, 640.0f, 448.0f);
         opMenuColor(&work->sprites[8], 255.0f * fade, color);
 
-        age = work->unk_91c;
+        age = work->entranceFrame;
         if (age < 20) {
             slideX = (f32)750;
         } else if (age < 40) {
@@ -391,7 +391,7 @@ void opMenu0026a2c0(void)
                 item = &work->items[i];
                 begin = i * 5;
                 start = begin + 20;
-                age = work->unk_91c;
+                age = work->entranceFrame;
                 if (age < start) {
                     rowSlide = -50.0f;
                 } else if (age < begin + 30) {
@@ -492,7 +492,7 @@ void opMenu0026a2c0(void)
             poly[2] = (f32)frame->width;
             poly[3] = (f32)frame->height;
             bpTexSetQuadRect(&cursor->sprites[1], poly);
-            appear = (f32)cursor->unk_00 / 8.0f;
+            appear = (f32)cursor->fadeFrame / 8.0f;
             color[0] = 0xff;
             color[1] = 0xff;
             color[2] = 0xff;
@@ -507,7 +507,7 @@ void opMenu0026a2c0(void)
                 item = &work->items2[i];
                 begin = i * 5;
                 start = begin + 20;
-                age = work->unk_91c;
+                age = work->entranceFrame;
                 if (age < start) {
                     rowSlide = -50.0f;
                 } else if (age < begin + 30) {
@@ -566,7 +566,7 @@ void opMenu0026a2c0(void)
             }
         }
 
-        fadeBar = opMenuFade(work->unk_91c, 0, 0);
+        fadeBar = opMenuFade(work->entranceFrame, 0, 0);
         poly[0] = 0.0f;
         poly[1] = -88.0f;
         poly[2] = (f32)0x43e;
@@ -628,6 +628,8 @@ void opMenu0026a2c0(void)
 }
 #pragma pop
 
+/* Draws the title menu's background layers in order: the backdrop, the two bars, the overlays and the fade
+ * triangle, each with its own raster and GS state. */
 // FUN_0026C710
 void opMenuDrawTitleRasters(void)
 {
@@ -689,6 +691,8 @@ void opMenuDrawTitleRasters(void)
     RwIm2DRenderTriangle(work->sprites[8].vertices, 4, 0, 2, 3);
 }
 
+/* Draws the title logo sprite, then the active list's rows (the 4 rows' bright and dim labels with the glow layer,
+ * or the 2 game list rows) and the cursor sprites. */
 // FUN_0026CC90
 void opMenuDrawTitleSprite(void)
 {
@@ -817,8 +821,10 @@ void opMenuDrawTitleSprite(void)
 /* measured: opt_lifetimes on keeps the layout/frame temporaries in retail's registers (nd 124 -> 34 before the store-order fixes; 97 words without it). */
 #pragma push
 #pragma opt_lifetimes on
+/* Starts the title menu: builds every quad and frame, resets both lists to item 0, zeroes the animation clocks,
+ * starts the entrance animation and marks the menu active. */
 // FUN_0026D430
-void opMenu0026d430(void)
+void opMenuStart(void)
 {
     OpMenuWork* work;
     void* atlas;
@@ -942,7 +948,7 @@ void opMenu0026d430(void)
         bpTexSetQuadFrame(&work->items[i].sprites[2], frame);
     }
 
-    work->cursor.unk_00 = 0;
+    work->cursor.fadeFrame = 0;
     work->cursor.unk_04 = 0;
     frame = bpTexGetFrame(atlas, 0x22);
     bpTexSetQuadFrame(&work->cursor.sprites[0], frame);
@@ -1011,7 +1017,7 @@ void opMenu0026d430(void)
 #pragma pop
 
 // FUN_0026da10
-void opMenu0026da10(void)
+void opMenuStop(void)
 {
     OpMenuWork* work;
 
@@ -1019,7 +1025,7 @@ void opMenu0026da10(void)
     work = sOpMenu;
     opMenuSelectItem(0);
     opMenuSelectSecondItem(0);
-    opMenu0026dc20();
+    opMenuShowGameList();
     work->flags &= 0xfffffffe;
 }
 
@@ -1056,14 +1062,14 @@ void opMenuSelectSecondItem(s32 index)
 }
 
 // FUN_0026dbd0
-void opMenu0026dbd0(void)
+void opMenuShowMainList(void)
 {
     K_ASSERT(sOpMenu != NULL, 0x87);
     sOpMenu->flags |= 0x20;
 }
 
 // FUN_0026DC20
-void opMenu0026dc20(void)
+void opMenuShowGameList(void)
 {
     K_ASSERT(sOpMenu != NULL, 0x87);
     sOpMenu->flags &= ~0x20u;
@@ -1076,12 +1082,12 @@ void opMenu0026dc70(void)
 
     K_ASSERT(sOpMenu != NULL, 0x87);
     work = sOpMenu;
-    work->unk_91c = 0;
+    work->entranceFrame = 0;
     work->flags |= 4;
 }
 
 // FUN_0026dcc0
-u32 opMenu0026dcc0(void)
+u32 opMenuIsIntroPlaying(void)
 {
     K_ASSERT(sOpMenu != NULL, 0x87);
     return sOpMenu->flags & 8;

@@ -16,15 +16,15 @@
 #include "h_snd.h"
 #include "h_sfdply.h"
 #include "Main/Battle/Panel/op_title.h"
-void opRoot00265b30(void);
-void opRoot00265bb0(void);
-void opRoot00266060(void);
+void opRootStartLoadGame(void);
+void opRootStartConfigMenu(void);
+void opRootEnterMainMenu(void);
 u32 func_00188660(void);
 void func_00188680(void);
 KwlnTask* bootupCheckMemcardCreateTask(KwlnTask* parent);
-void* opRoot00265dc0(KwlnTask* task);
-void* opRoot00265e30(KwlnTask* task);
-void opRoot00265ef0(KwlnTask* task);
+void* opRootUpdateTask(KwlnTask* task);
+void* opRootUpdateDrawTask(KwlnTask* task);
+void opRootDestroyTask(KwlnTask* task);
 extern void opResInit(OpResWork* work);
 extern void opLogoInit();      /* op logo task */
 extern void opTitleInit();   /* op title task */
@@ -44,42 +44,42 @@ typedef struct OpRootWork
     s32 mode;              // 0x0004
     KwlnTask* task;        // 0x0008
     KwlnTask* drawTask;    // 0x000c
-    KwlnTask* memcardTask; // 0x0010. The memory-card process task (FUN_00420340, started by opRoot00265b30); opRoot00265030 waits on it with kwlnTaskExists while flags & 2
-    KwlnTask* unk_0014;    // 0x0014
-    KwlnTask* configMenuTask; // 0x0018. The config menu draw task (h_campSystemCreateConfigMenuDrawTask, started by opRoot00265bb0); waited on with kwlnTaskExists while flags & 4
-    KwlnTask* unk_001c;    // 0x001c
+    KwlnTask* memcardTask; // 0x0010. The memory-card process task (mcCreateProcTask, started by opRootStartLoadGame); opRootUpdateMode waits on it with kwlnTaskExists while flags & 2
+    KwlnTask* movieTask;   // 0x0014. The opening movie task (mode 4 starts it, mode 5 waits for it with kwlnTaskExists)
+    KwlnTask* configMenuTask; // 0x0018. The config menu draw task (h_campSystemCreateConfigMenuDrawTask, started by opRootStartConfigMenu); waited on with kwlnTaskExists while flags & 4
+    KwlnTask* fileSetupTask; // 0x001c. The HonpenFileSetup / GojitudanFileSetup task (mode 0x11 starts it, mode 0x12 waits for state 3)
     u8  resWork[0x60];     // 0x0020
     u8  logoWork[0x120];   // 0x0080
     u8  titleWork[0x1050]; // 0x01a0
     u8  waitWork[0x1180];  // 0x11f0
     u8  menuWork[0x2090];  // 0x2370
     u8  fadeWork[0x120];   // 0x4400
-    s32 selectedItem;      // 0x4520. Selected menu item: the pad moves it, opRoot00265030 switches on it (cases 0-3), func_0026da90 / func_0026db30 take it as their index
+    s32 selectedItem;      // 0x4520. Selected menu item: the pad moves it, opRootUpdateMode switches on it (cases 0-3), func_0026da90 / func_0026db30 take it as their index
     s32 idleFrames;        // 0x4524. Idle frames: counted up every frame, reset by every button use, compared with 0x1c2 (450) in three places
     u32 stage;             // 0x4528. 8 title, 9 and 0x11 menu
-    KwlnTask* unk_452c;    // 0x452c
+    KwlnTask* dvdCheckTask; // 0x452c. The H_TstDvdChkDraw task (mode 2 starts it, mode 3 waits for state 3)
 } OpRootWork;              // 0x4530
 static OpRootWork* sOpRoot; // 007ce388
 static u8 sMovieToggle;     // 007ce384. Alternates the two opening movies
 
-void func_00265030(void);
-KwlnTask* FUN_00420340(KwlnTask* parentTask, u32 mode);
+void opRootUpdateMode(void);
+KwlnTask* mcCreateProcTask(KwlnTask* parentTask, u32 mode);
 u8 H_Snd_PlayBgm(s16 id, s32 unused);
-void func_00269f50(void);
+void opLogoDraw(void);
 void opMenuDrawTitleRasters(void);
-void opWait0026e000(void);
+void opWaitDraw(void);
 void opMenuDrawTitleSprite(void);
 void opTitleDraw(void);
-void func_002720c0(void);
+void opFadeDraw(void);
 void H_Snd_StopBgm(void);
 void opResDestroyTitle(void);
-void opWait0026ebf0(void);
-void opMenu0026da10(void);
-void opLogo00269d10(void);
+void opWaitStop(void);
+void opMenuStop(void);
+void opLogoShutdown(void);
 void opTitleShutdown(void);
-void opWait0026dd60(void);
-void opMenu0026a280(void);
-void func_00271d70(void);
+void opWaitShutdown(void);
+void opMenuShutdown(void);
+void opFadeShutdown(void);
 void opResShutdown(void);
 void H_Free(void* memory);
 void opResDestroyLogo(void);
@@ -88,33 +88,33 @@ extern KwlnTask* func_001938e0(KwlnTask* parent);
 extern KwlnTask* func_001928d0(void);
 extern KwlnTask* func_00192aa0(void);
 void func_0026a0f0(void);
-u32 opLogo0026a1e0(void);
+u32 opLogoIsRunning(void);
 void opRes00266dc0(void);
 void func_002692d0(void);
-void func_0026e780(void);
-u32 opWait0026ee80(void);
+void opWaitStart(void);
+u32 opWaitIsIntroRunning(void);
 u32 opTitleIsReady(void);
-u32 opWait0026ee30(void);
-void func_00271c10(void);
+u32 opWaitIsTimerRunning(void);
+void opWaitSkipIntro(void);
 void opTitle002695b0(void);
-void func_0026d430(void);
-void func_0026edb0(void);
+void opMenuStart(void);
+void opWaitBeginOutro(void);
 void opTitle00269550(void);
 void gmRootSetResult(u32 result);
-u32 opMenu0026dcc0(void);
-void func_0026dc20(void);
+u32 opMenuIsIntroPlaying(void);
+void opMenuShowGameList(void);
 void func_0026db30(s32 index);
 void func_0026da90(s32 index);
-void func_00271db0(void);
-u32 func_00271e70(void);
-void opMenu0026dbd0(void);
-void func_00269d50(void);
+void opFadeStartIn(void);
+u32 opFadeIsRunning(void);
+void opMenuShowMainList(void);
+void opLogoUpdate(void);
 void opTitleUpdate(void);
-void func_0026ddc0(void);
-void func_0026a2c0(void);
-void func_00271ec0(void);
-void opRoot00265f80(void);
-void opRoot002660d0(void);
+void opWaitUpdate(void);
+void opMenuUpdate(void);
+void opFadeUpdate(void);
+void opRootRestartOpening(void);
+void opRootEnterGameSelectMenu(void);
 void sdkSndStartStream(s32 bank, s32 stream, s32 variant, s32 pan);
 /* Buttons that end the title's idle wait: every face and shoulder button, SELECT and START. */
 #define OPROOT_TITLE_BUTTONS (HPAD_BTN_L2 | HPAD_BTN_R2 | HPAD_BTN_L1 | HPAD_BTN_R1 | HPAD_BTN_TRIANGLE | HPAD_BTN_CIRCLE | \
@@ -125,7 +125,7 @@ void sdkSndStartStream(s32 bank, s32 stream, s32 variant, s32 pan);
  * 8 the title, 9 and 0x11 the menu lists, 10 leaving to the previous stage, 7 and 0xc to 0xf the exits chosen from the menu, 0x12 the
  * task started from the second list. */
 // FUN_00265030
-void opRoot00265030(void)
+void opRootUpdateMode(void)
 {
     OpRootWork* work;
     RwRGBA color;
@@ -152,7 +152,7 @@ void opRoot00265030(void)
             }
             break;
         case 1:
-            if (opLogo0026a1e0() == 0)
+            if (opLogoIsRunning() == 0)
             {
                 opFadeOut();
                 if (gMcSlotScanDone != 0)
@@ -166,13 +166,13 @@ void opRoot00265030(void)
             }
             break;
         case 2:
-            work->unk_452c = func_001938e0(NULL);
+            work->dvdCheckTask = func_001938e0(NULL);
             work->mode = 3;
             break;
         case 3:
-            if (kwlnTaskGetState(work->unk_452c) == 3)
+            if (kwlnTaskGetState(work->dvdCheckTask) == 3)
             {
-                work->unk_452c = NULL;
+                work->dvdCheckTask = NULL;
                 gMcSlotScanDone = 1;
                 work->mode = 4;
             }
@@ -181,18 +181,18 @@ void opRoot00265030(void)
             opRes00266dc0();
             if (sMovieToggle == 0)
             {
-                work->unk_0014 = func_0010bc20(work->task, 0x23);
+                work->movieTask = func_0010bc20(work->task, 0x23);
                 sMovieToggle = 1;
             }
             else
             {
-                work->unk_0014 = func_0010bc20(work->task, 1);
+                work->movieTask = func_0010bc20(work->task, 1);
                 sMovieToggle = 0;
             }
             work->mode = 5;
             break;
         case 5:
-            if (kwlnTaskExists(work->unk_0014) == 0)
+            if (kwlnTaskExists(work->movieTask) == 0)
             {
                 opFadeIn();
                 opResRequestTitle();
@@ -204,18 +204,18 @@ void opRoot00265030(void)
             {
                 opFadeOut();
                 func_002692d0();
-                func_0026e780();
+                opWaitStart();
                 H_Snd_PlayBgm(0x73, 1);
                 work->idleFrames = 0;
                 work->mode = 8;
             }
             break;
         case 8:
-            if (opWait0026ee80() != 0 && opTitleIsReady() != 0 && opWait0026ee30() != 0)
+            if (opWaitIsIntroRunning() != 0 && opTitleIsReady() != 0 && opWaitIsTimerRunning() != 0)
             {
                 if (HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, OPROOT_TITLE_BUTTONS))
                 {
-                    func_00271c10();
+                    opWaitSkipIntro();
                     opTitle002695b0();
                 }
             }
@@ -232,19 +232,19 @@ void opRoot00265030(void)
                     color.b = 0;
                     color.a = 0xff;
                     opFadeSetColor(&color);
-                    func_00271db0();
+                    opFadeStartIn();
                     work->stage = work->mode;
                     work->mode = 10;
                     break;
                 }
                 if (HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, OPROOT_TITLE_BUTTONS))
                 {
-                    func_0026d430();
-                    func_0026edb0();
+                    opMenuStart();
+                    opWaitBeginOutro();
                     opTitle00269550();
                     work->selectedItem = 0;
                     sdkSndStartStream(0, 0, 0, 1);
-                    opRoot002660d0();
+                    opRootEnterGameSelectMenu();
                 }
             }
             break;
@@ -252,7 +252,7 @@ void opRoot00265030(void)
         {
             s32 handled;
 
-            if (opMenu0026dcc0() != 0)
+            if (opMenuIsIntroPlaying() != 0)
             {
                 break;
             }
@@ -267,7 +267,7 @@ void opRoot00265030(void)
                 color.b = 0;
                 color.a = 0xff;
                 opFadeSetColor(&color);
-                func_00271db0();
+                opFadeStartIn();
                 work->stage = work->mode;
                 work->mode = 10;
                 break;
@@ -297,7 +297,7 @@ void opRoot00265030(void)
                     break;
                 case 3:
                     work->selectedItem = 0;
-                    func_0026dc20();
+                    opMenuShowGameList();
                     func_0026db30(0);
                     work->mode = 0x11;
                     break;
@@ -354,9 +354,9 @@ void opRoot00265030(void)
             break;
         }
         case 10:
-            if (func_00271e70() == 0)
+            if (opFadeIsRunning() == 0)
             {
-                opRoot00265f80();
+                opRootRestartOpening();
             }
             break;
         case 7:
@@ -368,7 +368,7 @@ void opRoot00265030(void)
         case 12:
             if (H_Fade_IsFadeOutDone() != 0)
             {
-                opRoot00265b30();
+                opRootStartLoadGame();
             }
             break;
         case 11:
@@ -391,11 +391,11 @@ void opRoot00265030(void)
         case 13:
             if (H_Fade_IsFadeOutDone() != 0)
             {
-                opRoot00266060();
+                opRootEnterMainMenu();
             }
             break;
         case 15:
-            opRoot00265bb0();
+            opRootStartConfigMenu();
             break;
         case 14:
             if (!(work->flags & 4))
@@ -404,13 +404,13 @@ void opRoot00265030(void)
             }
             break;
         case 16:
-            opRoot00266060();
+            opRootEnterMainMenu();
             break;
         case 17:
         {
             s32 handled;
 
-            if (opMenu0026dcc0() != 0)
+            if (opMenuIsIntroPlaying() != 0)
             {
                 break;
             }
@@ -425,7 +425,7 @@ void opRoot00265030(void)
                 color.b = 0;
                 color.a = 0xff;
                 opFadeSetColor(&color);
-                func_00271db0();
+                opFadeStartIn();
                 work->stage = work->mode;
                 work->mode = 10;
                 break;
@@ -438,10 +438,10 @@ void opRoot00265030(void)
                 switch (work->selectedItem)
                 {
                 case 0:
-                    work->unk_001c = func_001928d0();
+                    work->fileSetupTask = func_001928d0();
                     break;
                 default:
-                    work->unk_001c = func_00192aa0();
+                    work->fileSetupTask = func_00192aa0();
                     break;
                 }
                 work->mode = 0x12;
@@ -496,28 +496,28 @@ void opRoot00265030(void)
             break;
         }
         case 18:
-            if (kwlnTaskGetState(work->unk_001c) == 3)
+            if (kwlnTaskGetState(work->fileSetupTask) == 3)
             {
                 kwlnInitGameData();
                 work->selectedItem = 0;
-                work->unk_001c = NULL;
-                opMenu0026dbd0();
+                work->fileSetupTask = NULL;
+                opMenuShowMainList();
                 func_0026da90(0);
                 work->mode = 9;
             }
             break;
         }
         opResUpdate();
-        func_00269d50();
+        opLogoUpdate();
         opTitleUpdate();
-        func_0026ddc0();
-        func_0026a2c0();
-        func_00271ec0();
+        opWaitUpdate();
+        opMenuUpdate();
+        opFadeUpdate();
     }
 }
 
 // FUN_00265b30
-void opRoot00265b30(void)
+void opRootStartLoadGame(void)
 {
     OpRootWork* work;
 
@@ -525,13 +525,13 @@ void opRoot00265b30(void)
     work = sOpRoot;
     gMcSaveLoaded = 0;
     gMcOtherGameSaveMode = 0;
-    work->memcardTask = FUN_00420340(work->task, 0);
+    work->memcardTask = mcCreateProcTask(work->task, 0);
     work->flags |= 2;
     work->mode = 0xb;
 }
 
 // FUN_00265bb0
-void opRoot00265bb0(void)
+void opRootStartConfigMenu(void)
 {
     OpRootWork* work;
 
@@ -542,6 +542,8 @@ void opRoot00265bb0(void)
     work->mode = 0xe;
 }
 
+/* Creates the opening root: the 'op' task (update / destroy) with a 0x4530-byte work, the 'op draw' child,
+ * initialises the logo, title, wait, menu and fade parts, starts the cover and requests the logo resources. */
 // FUN_00265c20
 KwlnTask* opRootCreateTask(KwlnTask* parent)
 {
@@ -553,9 +555,9 @@ KwlnTask* opRootCreateTask(KwlnTask* parent)
 
     work = (OpRootWork*)H_Malloc(0x4530);
     task = kwlnTaskCreateWithAutoPriority(parent, 10, "op",
-                        opRoot00265dc0, opRoot00265ef0, work);
+                        opRootUpdateTask, opRootDestroyTask, work);
     child = kwlnTaskInitEx("op draw", 0x106f, 1, 2,
-                         opRoot00265e30, 0, 0);
+                         opRootUpdateDrawTask, 0, 0);
     work->drawTask = child;
     kwlnTaskAddChild(task, child);
     work->flags = 0;
@@ -587,9 +589,9 @@ KwlnTask* opRootCreateTask(KwlnTask* parent)
 }
 
 // FUN_00265dc0
-void* opRoot00265dc0(KwlnTask* task)
+void* opRootUpdateTask(KwlnTask* task)
 {
-    func_00265030();
+    opRootUpdateMode();
     K_ASSERT(sOpRoot != NULL, 0x9a);
     if ((sOpRoot->flags & 1) != 0) {
         return KWLNTASK_CONTINUE;
@@ -598,7 +600,7 @@ void* opRoot00265dc0(KwlnTask* task)
 }
 
 // FUN_00265e30
-void* opRoot00265e30(KwlnTask* task)
+void* opRootUpdateDrawTask(KwlnTask* task)
 {
     OpRootWork* work;
 
@@ -606,30 +608,30 @@ void* opRoot00265e30(KwlnTask* task)
     work = sOpRoot;
     if (work->mode != 5 && (~work->flags & 1) == 0)
     {
-        func_00269f50();
+        opLogoDraw();
         if (work->mode != 0xb)
             opMenuDrawTitleRasters();
-        opWait0026e000();
+        opWaitDraw();
         if (work->mode != 0xb)
         {
             opMenuDrawTitleSprite();
             opTitleDraw();
         }
-        func_002720c0();
+        opFadeDraw();
     }
     return KWLNTASK_CONTINUE;
 }
  
 // FUN_00265ef0
-void opRoot00265ef0(KwlnTask* task)
+void opRootDestroyTask(KwlnTask* task)
 {
 
     K_ASSERT(sOpRoot != NULL, 0x9a);
-    opLogo00269d10();
+    opLogoShutdown();
     opTitleShutdown();
-    opWait0026dd60();
-    opMenu0026a280();
-    func_00271d70();
+    opWaitShutdown();
+    opMenuShutdown();
+    opFadeShutdown();
     opResDestroyTitle();
     opResShutdown();
     sOpRoot = NULL;
@@ -637,8 +639,10 @@ void opRoot00265ef0(KwlnTask* task)
 }
 
 
+/* After the idle timeout: stops the BGM, frees the title resources, shuts the wait / title / menu parts down for
+ * the stage the timeout happened in and restarts at the logo. */
 // FUN_00265f80
-void opRoot00265f80(void)
+void opRootRestartOpening(void)
 {
     OpRootWork* root;
     s32 state;
@@ -651,14 +655,14 @@ void opRoot00265f80(void)
     switch (state)
     {
         case 8:
-            opWait0026ebf0();
+            opWaitStop();
             opTitle002694b0();
             break;
         case 9:
         case 0x11:
-            opWait0026ebf0();
+            opWaitStop();
             opTitle002694b0();
-            opMenu0026da10();
+            opMenuStop();
             break;
         default:
             K_ASSERT(false, 0x327);
@@ -669,7 +673,7 @@ void opRoot00265f80(void)
 }
 
 // FUN_00266060
-void opRoot00266060(void)
+void opRootEnterMainMenu(void)
 {
     OpRootWork* work;
 
@@ -698,7 +702,7 @@ void opRoot00266060(void)
 
 
 // FUN_002660d0
-void opRoot002660d0(void)
+void opRootEnterGameSelectMenu(void)
 {
     OpRootWork* work;
 

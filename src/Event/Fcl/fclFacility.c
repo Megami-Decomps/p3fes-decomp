@@ -344,7 +344,7 @@ void fclBankManagerUpdateSlots(void);
 void fclCombineDrawScreenPanel(FclPanelStream* stream, void* payload, void* context);
 u32 fclCombineUpdateSequence(void* contextArg);
 
-extern int FUN_003c5170(void);
+extern int nmStepDone(void);
 
 void** fclCombineRootListStart(void);
 void FUN_003d38b0(FclPanelStream* stream, void* payload, void* context);
@@ -490,7 +490,7 @@ NmContext *FUN_003f3970(s32 title, u32 flags);
 void fclShopListDrawPanelWeapon(s32 x, s32 y, u32 alpha, void* context);
 void fclShopListDrawPanelAccessory(s32 x, s32 y, u32 alpha, void* context);
 void fclShopListDrawPanelDrugstore(s32 x, s32 y, u32 alpha, void* context);
-u32 FUN_003c6e10(NmContext *ctx);
+u32 nmCmdListGetDisplayState(NmContext *ctx);
 void fclShopListDrawPanelCompany(s32 x, s32 y, u32 alpha, void* context);
 s32 FUN_003f4a90(s32 x, s32 y, s32 alpha, s32 style, NmContext *unused, const FclShopPanelPose *pose);
 void fclShopListDrawPanelAntique(s32 x, s32 y, u32 alpha, void* context);
@@ -581,8 +581,8 @@ void* fclShopMiscUpdateDrawBgHighTopTask(KwlnTask* task);
 
 u32 FUN_004016d0(void *persona);
 int FUN_00401800(u16 id);
-NmNode *FUN_003c5af0(NmContext *ctx);
-NmNode *FUN_003c5bb0(NmContext *ctx);
+NmNode *nmCmdListCursorUp(NmContext *ctx);
+NmNode *nmCmdListCursorDown(NmContext *ctx);
 u8 datPersonaAddHeroPersonaCopy(DatPersonaWork *source);
 /* 003E7A90 loads an unsigned halfword and 003EB748 loads a signed one. */
 u32 FUN_00401890(s32 id);
@@ -640,7 +640,7 @@ void FUN_00407180(s32 x, s32 y, u32 alpha, void* context);
 void FUN_00407210(s32 x, s32 y, u32 alpha, void* context, void* node);
 void FUN_004072d0(NmContext *owner, s32 row, s32 side);
 u32 fclShopFillBookRows(NmContext* list);
-NmNode* FUN_003c5a40(NmContext* ctx, u32 id, u32 workSize, const char* text);
+NmNode* nmCmdListAddItem(NmContext* ctx, u32 id, u32 workSize, const char* label);
 u32 FUN_00409e90(void);
 s32 FUN_00409f20(u32 unused0, FclShopListLink *link);
 

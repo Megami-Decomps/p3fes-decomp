@@ -35,7 +35,7 @@ typedef struct HFileSetupSaveWork
     u32 found;          // 0x0014
     u32 pending;        // 0x0018
     u8 unk_001c[0x1400];// 0x001c
-    KwlnTask* handle;   // 0x141c. The memory-card window task (func_004214e0)
+    KwlnTask* handle;   // 0x141c. The memory-card window task (mcCreateWndProcTask)
 } HFileSetupSaveWork;
 
 typedef char HFileSetupSaveWork_size_must_be_0x1420[sizeof(HFileSetupSaveWork) == 0x1420 ? 1 : -1];

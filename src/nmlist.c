@@ -4,24 +4,24 @@
 #include "nmList.h"
 
 // nm list library: retail unit nmlist.c (0x3c4400-0x3c5220), the code between comuData.c and nmSequence.c.
-// The "nmlist.c" literal is used from nmListAllocNode (0x3c4430) to nmListFindNodeById/FUN_003c4bf0 (0x3c4bf0);
+// The "nmlist.c" literal is used from nmListAllocNode (0x3c4430) to nmListFindNodeById/nmListFindNodeByKey (0x3c4bf0);
 // the three no-op callbacks before it are the defaults nmListAllocContext installs, the functions after it are the list
 // operations of the same NmContext up to nmSequence.c's first function (0x3c5240).
 
 // FUN_003C4400
-u32 FUN_003c4400(void* context, void* node)
+u32 nmListNoopCreateCallback(void* context, void* node)
 {
     return 0;
 }
 
 // FUN_003C4410
-u32 FUN_003c4410(void* context, void* node)
+u32 nmListNoopDestroyCallback(void* context, void* node)
 {
     return 0;
 }
 
 // FUN_003C4420
-u32 FUN_003c4420(void* context, void* node)
+u32 nmListNoopCheckCallback(void* context, void* node)
 {
     return 0;
 }
@@ -72,17 +72,17 @@ NmContext* nmListAllocContext(u32 workSize, NmNodeCallback onCreate, NmNodeCallb
     if (onCreate != NULL) {
         ctx->onCreate = onCreate;
     } else {
-        ctx->onCreate = FUN_003c4400;
+        ctx->onCreate = nmListNoopCreateCallback;
     }
     if (onDestroy != NULL) {
         ctx->onDestroy = onDestroy;
     } else {
-        ctx->onDestroy = FUN_003c4410;
+        ctx->onDestroy = nmListNoopDestroyCallback;
     }
     if (onCheck != NULL) {
         ctx->onCheck = onCheck;
     } else {
-        ctx->onCheck = FUN_003c4420;
+        ctx->onCheck = nmListNoopCheckCallback;
     }
     return ctx;
 }
@@ -97,7 +97,7 @@ void nmListDestroyContext(NmContext* ctx)
     RwFree(ctx);
 }
 // FUN_003C4650
-NmNode* FUN_003c4650(NmContext* ctx, u32 id, u32 workSize)
+NmNode* nmListAllocNodeWithId(NmContext* ctx, u32 id, u32 workSize)
 {
     u32 size;
     NmNode* node;
@@ -278,7 +278,7 @@ NmNode* nmListFindNodeById(NmContext* ctx, NmList* list, u32 id)
     return NULL;
 }
 // FUN_003C4BF0
-NmNode* FUN_003c4bf0(NmContext* ctx, NmList* list, s32 key)
+NmNode* nmListFindNodeByKey(NmContext* ctx, NmList* list, s32 key)
 {
     NmNode* node;
 
@@ -294,7 +294,7 @@ NmNode* FUN_003c4bf0(NmContext* ctx, NmList* list, s32 key)
 }
 /* Moves the list's cursor one node forward (wraps once from the tail to the head); returns the new cursor node or NULL. */
 // FUN_003C4C80
-NmNode* FUN_003c4c80(NmContext* ctx, NmList* list)
+NmNode* nmListStepCursorForward(NmContext* ctx, NmList* list)
 {
     NmNode* next;
     NmNode* result;
@@ -323,7 +323,7 @@ NmNode* FUN_003c4c80(NmContext* ctx, NmList* list)
 }
 /* Moves the list's cursor one node back (wraps once from the head to the tail). */
 // FUN_003C4D20
-NmNode* FUN_003c4d20(NmContext* ctx, NmList* list)
+NmNode* nmListStepCursorBackward(NmContext* ctx, NmList* list)
 {
     NmNode* prev;
     NmNode* result;
@@ -351,14 +351,14 @@ NmNode* FUN_003c4d20(NmContext* ctx, NmList* list)
     return result;
 }
 // FUN_003C4DC0
-void FUN_003c4dc0(NmContext* ctx, NmList* list)
+void nmListResetCursorWalk(NmContext* ctx, NmList* list)
 {
     if (list != NULL) {
         list->flags &= ~2;
     }
 }
 // FUN_003C4DE0
-u32 FUN_003c4de0(NmContext* ctx, NmList* list, NmNode* cursor)
+u32 nmListSetCursor(NmContext* ctx, NmList* list, NmNode* cursor)
 {
     list->cursor = cursor;
     return 0;
@@ -385,12 +385,12 @@ NmNode* FUN_003c4df0(NmContext* ctx, NmList* list, s32 index)
     return NULL;
 }
 // FUN_003C4E50
-NmNode* FUN_003c4e50(NmContext* ctx, NmList* list)
+NmNode* nmListCursorToHead(NmContext* ctx, NmList* list)
 {
     return list->cursor = list->head;
 }
 // FUN_003C4E60
-NmNode* FUN_003c4e60(NmContext* ctx, NmList* list)
+NmNode* nmListCursorToTail(NmContext* ctx, NmList* list)
 {
     return list->cursor = list->tail;
 }
@@ -408,7 +408,7 @@ u32 nmListRemoveCheckedNodes(NmContext* ctx)
                 ctx->list.cursor = next;
             }
             ctx->onDestroy(ctx, node);
-            FUN_003c4f30(node);
+            nmListFreeNode(node);
             node = next;
         } else {
             node = node->next;
@@ -417,7 +417,7 @@ u32 nmListRemoveCheckedNodes(NmContext* ctx)
     return 0;
 }
 // FUN_003C4F30
-void FUN_003c4f30(NmNode* node)
+void nmListFreeNode(NmNode* node)
 {
     if (node != NULL) {
         memset(node, 0, node->allocSize);
@@ -425,7 +425,7 @@ void FUN_003c4f30(NmNode* node)
     }
 }
 // FUN_003C4F80
-s32 FUN_003c4f80(const char* name)
+s32 nmCalcKeyHash(const char* name)
 {
     s32 sum;
     s32 i;
@@ -452,14 +452,14 @@ void nmListSort(NmContext* ctx, NmCompareFunc compare, s32 reserved)
             count++;
         }
         qsort(nodes, count, 4, compare);
-        FUN_003c50b0(ctx, nodes, count);
+        nmListRebuildFromArray(ctx, nodes, count);
         ctx->list.cursor = ctx->list.head;
         RwFree(nodes);
     }
 }
 
 // FUN_003C50B0
-s32 FUN_003c50b0(NmContext* ctx, NmNode** nodes, s32 count)
+s32 nmListRebuildFromArray(NmContext* ctx, NmNode** nodes, s32 count)
 {
     s32 index;
 
@@ -475,20 +475,20 @@ s32 FUN_003c50b0(NmContext* ctx, NmNode** nodes, s32 count)
     return index;
 }
 // FUN_003C5170
-int FUN_003c5170(void)
+int nmStepDone(void)
 {
     return 0;
 }
 // FUN_003C5180
-NmContext* FUN_003c5180(NmHandlerCallback handler, s32 extraSize)
+NmContext* nmSeqAllocContext(NmHandlerCallback handler, s32 extraSize)
 {
     NmContext* ctx;
     NmSeqWork* work;
 
-    ctx = nmListAllocContext(extraSize + 0x30, FUN_003c57e0, FUN_003c5810, (NmNodeCallback)FUN_003c5840);
+    ctx = nmListAllocContext(extraSize + 0x30, nmSeqNodeOnCreate, nmSeqNodeOnDestroy, (NmNodeCallback)nmSeqNodeRunUpdate);
     work = ctx->work;
     if (handler == NULL) {
-        work->handler = FUN_003c5210;
+        work->handler = nmSeqDefaultHandler;
     } else {
         work->handler = handler;
     }
@@ -498,14 +498,14 @@ NmContext* FUN_003c5180(NmHandlerCallback handler, s32 extraSize)
     return ctx;
 }
 // FUN_003C5210
-u32 FUN_003c5210(void* context)
+u32 nmSeqDefaultHandler(void* context)
 {
     return 0;
 }
 // FUN_003C5220
 
 
-void FUN_003c5220(NmContext* ctx)
+void nmSeqDestroyContext(NmContext* ctx)
 {
   nmListDestroyContext(ctx);
 }

@@ -1804,13 +1804,13 @@ static inline void campDetailLevel(f32 alpha, CampPair position, s32 id, s32 lev
 
     if (level != 0) {
         if (FUN_001717c0(id) != 0) {
-            FUN_003c7e20((143.0f + position.x) - 14.0f, (73.0f + position.y) - 8.0f, alpha - 2.0f,
+            nmHelpMessageDraw((143.0f + position.x) - 14.0f, (73.0f + position.y) - 8.0f, alpha - 2.0f,
                          opacity | 0xffffff00U, 1, 10, 7, gCampComuRankMessageIds[id][10]);
         } else if (FUN_00172160(id) != 0) {
-            FUN_003c7e20((143.0f + position.x) - 14.0f, (73.0f + position.y) - 8.0f, alpha - 2.0f,
+            nmHelpMessageDraw((143.0f + position.x) - 14.0f, (73.0f + position.y) - 8.0f, alpha - 2.0f,
                          opacity | 0xffffff00U, 1, 10, 7, gCampComuRankMessageIds[id][11]);
         } else {
-            FUN_003c7e20((143.0f + position.x) - 14.0f, (73.0f + position.y) - 8.0f, alpha - 2.0f,
+            nmHelpMessageDraw((143.0f + position.x) - 14.0f, (73.0f + position.y) - 8.0f, alpha - 2.0f,
                          opacity | 0xffffff00U, 1, 10, 7, gCampComuRankMessageIds[id][level - 1]);
         }
     }
@@ -1836,7 +1836,7 @@ static inline void campDetailPortrait(f32 alpha, CampPair position, s32 level, s
     func_001159f0(sprite, gCampComuSprites[6], 0x1f, 272.0f + position.x, rowY, fade, alpha - 2.0f);
     func_001159f0(sprite, gCampComuSprites[6], 0x20, 607.0f + position.x, rowY, fade, alpha - 2.0f);
     if (level != 0) {
-        FUN_003c7e50((289.0f + position.x) - 4.0f, 2.0f + ((341.0f + position.y) - 10.0f), alpha - 2.0f,
+        nmHelpMessageDrawWithFlags((289.0f + position.x) - 4.0f, 2.0f + ((341.0f + position.y) - 10.0f), alpha - 2.0f,
                      opacity | 0xffffff00U, 1, 10, 0, 7, D_005D72AC[portrait][level - 1]);
     }
 }
@@ -2819,7 +2819,7 @@ void FUN_0013d1a0(CampPair position, f32 depth, CampEquipmentWork* work, s32 alp
                 item = campEquipmentEntry(work, work->firstVisibleEntry + row);
                 effect = item->effect;
                 itemId = item->itemId;
-                FUN_003c7e20(helpX, helpY, depth, color, 1, 10, 1,
+                nmHelpMessageDraw(helpX, helpY, depth, color, 1, 10, 1,
                              itemId | ((effect << 16) & 0xffff0000u));
             }
         } else {
@@ -3231,7 +3231,7 @@ void h_campItemDrawEquipmentList(CampPair position, f32 depth, CampEquipmentWork
                 item = campEquipmentEntry(work, work->firstVisibleEntry + row);
                 effect = item->effect;
                 itemId = item->itemId;
-                FUN_003c7e20(helpX, helpY, depth, color, 1, 10, 1,
+                nmHelpMessageDraw(helpX, helpY, depth, color, 1, 10, 1,
                              itemId | ((effect << 16) & 0xffff0000u));
             }
         } else {
@@ -3681,7 +3681,7 @@ void h_campItemDrawItemList(CampPair position, f32 texture,
               detail,
               detail->firstVisibleEntry + entryIndex)->value % 10 + 0xb,
           panelX, digitY, (u32)alpha, texture);
-      FUN_003c7e20(
+      nmHelpMessageDraw(
           valueX, valueY, texture, packedValue, 1, 10, 0,
           campDetailEntry(
               detail,
@@ -3821,7 +3821,7 @@ void h_campItemDrawKeyItemList(CampPair position, f32 texture,
               detail,
               detail->firstVisibleEntry + entryIndex)->value % 10 + 0xb,
           panelX, digitY, (u32)alpha, texture);
-      FUN_003c7e20(
+      nmHelpMessageDraw(
           valueX, valueY, texture, packedValue, 1, 10, 0,
           campDetailEntry(
               detail,
@@ -6638,7 +6638,7 @@ void h_campItemDrawKeyItemRecord(CampMenuDrawItem* item, s32 type, CampEquipment
     }
 }
 
-extern u32 FUN_003c74e0(s32 string);
+extern u32 nmMesWindowQueueCurrentChoice(s32 string);
 enum CampItemScreenState {
     CAMP_ITEM_LOAD = 0,
     CAMP_ITEM_WAIT_RESOURCES = 1,
@@ -7492,12 +7492,12 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
         partyId = datGetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_WEAPON);
         if (result == partyId || result == datGetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_ARMOR) ||
             result == datGetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_BOOTS) || result == datGetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_ACCESSORY)) {
-            FUN_003c7430(6);
+            nmMesWindowRequestCurrentMessage(6);
             work->state = CAMP_ITEM_WAIT_EQUIP_NOTICE;
         } else {
-            FUN_003c7430(5);
-            FUN_003c74e0(0);
-            nmMesWindowSetCurrentFlag(0);
+            nmMesWindowRequestCurrentMessage(5);
+            nmMesWindowQueueCurrentChoice(0);
+            nmMesWindowSetCurrentDefaultChoice(0);
             work->state = CAMP_ITEM_WAIT_EQUIP_PROMPT;
         }
         break;
@@ -7529,7 +7529,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
         }
         result = nmMesWindowCurrentOpenState();
         if (result == 0) {
-            result = nmMesWindowCurrentAnimFlag();
+            result = nmMesWindowGetCurrentChoice();
             switch (result) {
             case 0:
                 FUN_00141590(work->equipmentListAlt);

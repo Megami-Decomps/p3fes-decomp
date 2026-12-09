@@ -162,9 +162,9 @@ void FUN_0029b070();
 u32 btlTargetRollShuffleTime();
 u32 btlCanReviveOnDefeat();
 void nmMesWindowOpenCurrent(void* param_1);
-void FUN_003c7430();
-void nmMesWindowSetCurrentFlag();
-void FUN_003c74e0();
+void nmMesWindowRequestCurrentMessage();
+void nmMesWindowSetCurrentDefaultChoice();
+void nmMesWindowQueueCurrentChoice();
 void FUN_0048d480(void* curve,s32 mode,f32 time,RwV3d* dst,void* aux);
 
 
@@ -182,7 +182,7 @@ void func_002bfc50(s32 param_1);
 u32 btlVoiceStartBattleStartEvent(BtlAction* action);
 void FUN_0029b040();
 void bpRoot001fdd20();
-void FUN_003c7b90();
+void nmMesWindowUpdateCurrentAndRelease();
 void btlMainInitStateNon(BtlStateWork* work);
 u32 btlMainUpdateStateNon(BtlStateWork* work);
 void btlMainInitStateInit(BtlStateWork* work);
@@ -842,9 +842,9 @@ void btlMainInitStateRevivalMes(BtlStateWork* work)
     BtlAction* action;
     action = gBtl->actionList.head;
     nmMesWindowOpenCurrent(DAT_006935c0);
-    FUN_003c7430(1);
-    nmMesWindowSetCurrentFlag(0);
-    FUN_003c74e0(0);
+    nmMesWindowRequestCurrentMessage(1);
+    nmMesWindowSetCurrentDefaultChoice(0);
+    nmMesWindowQueueCurrentChoice(0);
     packet = btlFormationCreateResetPacket(3, 0xfff);
     packet->actionUID = action->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_0);
@@ -855,10 +855,10 @@ u32 btlMainUpdateStateRevivalMes(BtlStateWork* work)
 {
     u32 ret;
 
-    FUN_003c7b90();
+    nmMesWindowUpdateCurrentAndRelease();
     if (nmMesWindowCurrentOpenState() == 0)
     {
-        if (nmMesWindowCurrentAnimFlag() == 0)
+        if (nmMesWindowGetCurrentChoice() == 0)
         {
             FUN_001FF3B0();
             ret = BTL_STATE_REVIVAL;

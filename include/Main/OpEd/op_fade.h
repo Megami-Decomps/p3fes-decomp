@@ -29,8 +29,8 @@ typedef struct OpFadeWork
 /* The opening fade's work: op_wait.c's init stores it, op_fade.c's functions work on it. */
 extern OpFadeWork* gOpFadeWork;             // 007ce3bc
 
-// 0x4510 bytes. Scene-fade work blob allocated by func_00275440.
-typedef struct OpFadeSceneWork
+// 0x4510 bytes. Persona grow scene work allocated by brpCreatePersonaGrowTasks.
+typedef struct BrpRootWork
 {
     BrpSeqWork seq;       // 0x0000 (func_00272330 initialises it)
     u8 pad_020c[4];       // 0x020c
@@ -43,19 +43,19 @@ typedef struct OpFadeSceneWork
     KwlnTask* growTask;   // 0x4504. "persona grow", its update is brpRootUpdatePersonaGrowTask
     KwlnTask* growDrawTask; // 0x4508. "persona grow draw"
     u32 reserved450c;     // 0x450c
-} OpFadeSceneWork;
+} BrpRootWork;
 
-typedef char OpFadeSceneWork_size_must_be_0x4510[
-    sizeof(OpFadeSceneWork) == 0x4510 ? 1 : -1];
+typedef char BrpRootWork_size_must_be_0x4510[
+    sizeof(BrpRootWork) == 0x4510 ? 1 : -1];
 
-/* The persona grow scene (brp_seq.c func_00275440 allocates it, brp_root.c works on it) */
-extern OpFadeSceneWork* gBrpRootWork; // 007ce3c4
+/* The persona grow scene (brp_seq.c brpCreatePersonaGrowTasks allocates it, brp_root.c works on it) */
+extern BrpRootWork* gBrpRootWork;     // 007ce3c4
 
 void opFadeStart(u32 duration);
 void opFadeSetColor(const RwRGBA* color);
 void opFadeIn();
 void opFadeOut();
 
-u32 func_00271e70(void);
+u32 opFadeIsRunning(void);
 
 #endif

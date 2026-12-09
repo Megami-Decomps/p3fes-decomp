@@ -21,18 +21,18 @@
 
 #include "h_cdvd.h"
 
-void func_0027b6c0(void);
-void func_0027b6c0(void);
+void bpSelectUpdateQuad(void);
+void bpSelectUpdateQuad(void);
 
-/* 0x14 bytes. Frame info of an atlas entry (bpTexGetFrame result). */
-typedef struct OpTailFrame
+/* 0x14 bytes. Frame info of an atlas entry (bpTexGetFrame result; the same layout as OpMenuFrame). */
+typedef struct BpSelectFrame
 {
     u32 unk_00; // 0x00
     u32 unk_04; // 0x04
     u32 unk_08; // 0x08
     s32 width;  // 0x0c
     s32 height; // 0x10
-} OpTailFrame;
+} BpSelectFrame;
 
 
 
@@ -83,7 +83,7 @@ typedef struct OpTailFrame
 
 
 // FUN_0027B5B0
-void func_0027b5b0(OpTailWork* work)
+void bpSelectInit(BpSelectWork* work)
 {
     work->flags = 0;
     work->position.x = 100.0f;
@@ -92,16 +92,16 @@ void func_0027b5b0(OpTailWork* work)
 }
 
 // FUN_0027b5d0
-void func_0027b5d0(void)
+void bpSelectShutdown(void)
 {
     K_ASSERT(gBpSelectWork != NULL, 0x27);
     gBpSelectWork = NULL;
 }
 
 // FUN_0027b610
-void func_0027b610(void)
+void bpSelectUpdate(void)
 {
-    OpTailWork* work;
+    BpSelectWork* work;
     u32 flags;
 
     K_ASSERT(gBpSelectWork != NULL, 0x27);
@@ -117,18 +117,20 @@ void func_0027b610(void)
         } else if (work->timer < 0x14) {
             work->timer++;
         }
-        func_0027b6c0();
+        bpSelectUpdateQuad();
     }
 }
 
+/* Positions the marker quad at `position` with the size of frame 0x3a of bpRes texture 2 and sets its alpha from
+ * the fade: 1 - timer / 20 while fading out, timer / 20 while fading in, then 1. */
 // FUN_0027b6c0
-void func_0027b6c0(void)
+void bpSelectUpdateQuad(void)
 {
     typedef struct {
         u8 scratch[0x1c];
         u8 rgba[4];
     } ColorWorkspace;
-    OpTailWork* work;
+    BpSelectWork* work;
     void*texture;
     void*descriptor;
     ColorWorkspace color;
@@ -141,8 +143,8 @@ void func_0027b6c0(void)
     descriptor = bpTexGetFrame(texture, 0x3a);
     values[0] = work->position.x;
     values[1] = work->position.y;
-    values[2] = (f32)((OpTailFrame*)descriptor)->width;
-    values[3] = (f32)((OpTailFrame*)descriptor)->height;
+    values[2] = (f32)((BpSelectFrame*)descriptor)->width;
+    values[3] = (f32)((BpSelectFrame*)descriptor)->height;
     bpTexSetQuadRect(&work->quad, values);
     if ((work->flags & 2) != 0) {
         if (work->timer < 0x14) {
@@ -163,9 +165,9 @@ void func_0027b6c0(void)
 }
 
 // FUN_0027b880
-void func_0027b880(void)
+void bpSelectDraw(void)
 {
-    OpTailWork* work;
+    BpSelectWork* work;
     void*texture;
     RwRaster* descriptor;
 
@@ -187,9 +189,9 @@ void func_0027b880(void)
 }
 
 // FUN_0027b9f0
-void func_0027b9f0(void)
+void bpSelectShow(void)
 {
-    OpTailWork* work;
+    BpSelectWork* work;
     void*texture;
 
     K_ASSERT(gBpSelectWork != NULL, 0x27);
@@ -198,14 +200,14 @@ void func_0027b9f0(void)
     bpTexSetQuadFrame(&work->quad, texture);
     work->timer = 0;
     work->flags &= ~2u;
-    func_0027b6c0();
+    bpSelectUpdateQuad();
     work->flags |= 1;
 }
 
 // FUN_0027ba90
-void func_0027ba90(void)
+void bpSelectHide(void)
 {
-    OpTailWork* work;
+    BpSelectWork* work;
 
     K_ASSERT(gBpSelectWork != NULL, 0x27);
     work = gBpSelectWork;
@@ -214,14 +216,14 @@ void func_0027ba90(void)
 }
 
 // FUN_0027bae0
-void func_0027bae0(const OpTailPosition* value)
+void bpSelectSetPosition(const BpSelectPosition* position)
 {
-    OpTailWork* work;
+    BpSelectWork* work;
 
     K_ASSERT(gBpSelectWork != NULL, 0x27);
     work = gBpSelectWork;
-    work->position = *value;
+    work->position = *position;
     if ((work->flags & 1) != 0) {
-        func_0027b6c0();
+        bpSelectUpdateQuad();
     }
 }

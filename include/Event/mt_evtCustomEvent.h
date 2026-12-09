@@ -199,7 +199,7 @@ typedef struct EvtCustomWorkB830
     s32 skillCount;              // 0x8cc
     s32 skillIndex;              // 0x8d0
     u16* skills;                 // 0x8d4
-    s32 pending;                 // 0x8d8: nonzero while FUN_003c77a0 must run on teardown
+    s32 pending;                 // 0x8d8: nonzero while fclDestroyMessage must run on teardown
 } EvtCustomWorkB830;
 typedef char EvtCustomWorkB830SizeCheck[(sizeof(EvtCustomWorkB830) == 0x8dc) ? 1 : -1];
 

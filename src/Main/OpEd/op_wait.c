@@ -28,10 +28,10 @@ static inline void opWaitSetRect(f32* points, f32 x, f32 y, f32 width, f32 heigh
 
 
 
-void opWait0026ec50(void);
-void opWait0026eca0(void);
-void opWait0026eed0(void);
-void opWait0026edd0(void);
+void opWaitBeginIntroTimer(void);
+void opWaitCreateMeshes(void);
+void opWaitUpdateQuads(void);
+void opWaitStartOutroTimer(void);
 extern void opWaitReleaseMeshes(void);
 
 
@@ -73,7 +73,7 @@ void opWaitInit(OpWaitWork* work)
 }
 
 // FUN_0026dd60
-void opWait0026dd60(void)
+void opWaitShutdown(void)
 {
     K_ASSERT(sOpWait != NULL, 0xdb);
     if (sOpWait->flags & 2)
@@ -81,8 +81,10 @@ void opWait0026dd60(void)
     sOpWait = NULL;
 }
 
+/* Per-frame update of the title wait scene: steps the wave clocks, the intro sweep counter and the intro / outro
+ * timer, then lays the quads and meshes out for the frame. */
 // FUN_0026DDC0
-void opWait0026ddc0(void)
+void opWaitUpdate(void)
 {
     OpWaitWork* work;
 
@@ -135,12 +137,12 @@ void opWait0026ddc0(void)
                     break;
             }
         }
-        opWait0026eed0();
+        opWaitUpdateQuads();
     }
 }
 
 // FUN_0026E000
-void opWait0026e000(void)
+void opWaitDraw(void)
 {
     OpWaitWork* work;
     void* sprite;
@@ -236,8 +238,10 @@ void opWait0026e000(void)
     RwIm2DRenderTriangle(work->quads[13].vertices, 4, 0, 2, 3);
 }
 
+/* Starts the wait scene: builds its quads (the three band segments in a random order), sets the label frames,
+ * starts the intro timer, creates the meshes and does the first layout. */
 // FUN_0026E780
-void opWait0026e780(void)
+void opWaitStart(void)
 {
     OpWaitWork* work;
     void* atlas;
@@ -331,7 +335,7 @@ void opWait0026e780(void)
     bpTexSetQuadFrame(work->quads[12].vertices, frame);
     frame = bpTexGetFrame(atlas, 0x10);
     bpTexSetQuadFrame(work->quads[13].vertices, frame);
-    opWait0026ec50();
+    opWaitBeginIntroTimer();
     work->counters[0] = 0;
     work->counters[1] = 0;
     work->counters[2] = 0;
@@ -341,15 +345,15 @@ void opWait0026e780(void)
     work->counters[6] = 0;
     work->counters[7] = 0;
     work->flags |= 8;
-    opWait0026eca0();
-    opWait0026eed0();
+    opWaitCreateMeshes();
+    opWaitUpdateQuads();
     work->counters[8] = 0;
     work->counters[9] = 0;
     work->flags |= 1;
 }
 
 // FUN_0026EBF0
-void opWait0026ebf0(void)
+void opWaitStop(void)
 {
     u32 flags;
 
@@ -361,7 +365,7 @@ void opWait0026ebf0(void)
 }
 
 // FUN_0026EC50
-void opWait0026ec50(void)
+void opWaitBeginIntroTimer(void)
 {
     OpWaitWork* work;
 
@@ -373,7 +377,7 @@ void opWait0026ec50(void)
 }
 
 // FUN_0026ECA0
-void opWait0026eca0(void)
+void opWaitCreateMeshes(void)
 {
     OpWaitWork* work;
 
@@ -399,13 +403,13 @@ void opWaitReleaseMeshes(void)
 }
 
 // FUN_0026edb0
-void opWait0026edb0(void)
+void opWaitBeginOutro(void)
 {
-    opWait0026edd0();
+    opWaitStartOutroTimer();
 }
 
 // FUN_0026EDD0
-void opWait0026edd0(void)
+void opWaitStartOutroTimer(void)
 {
     OpWaitWork* work;
 
@@ -417,32 +421,32 @@ void opWait0026edd0(void)
 }
 
 // FUN_0026EE30
-u32 opWait0026ee30(void)
+u32 opWaitIsTimerRunning(void)
 {
     K_ASSERT(sOpWait != NULL, 0xdb);
     return sOpWait->flags & 4;
 }
 
 // FUN_0026EE80
-u32 opWait0026ee80(void)
+u32 opWaitIsIntroRunning(void)
 {
     K_ASSERT(sOpWait != NULL, 0xdb);
     return sOpWait->flags & 8;
 }
 
 
-void func_00271230(OpTitleMeshArgs* args);
-void func_002716d0(OpTitleMeshArgs* args);
+void opWaitMeshWarpVertex(OpTitleMeshArgs* meshArgs);
+void opWaitMeshShadeVertex(OpTitleMeshArgs* meshArgs);
 
 // Retail's frame-0x10 overlay uses a dynamic x offset and fixed 256/375/202 geometry.
 // Keep the explicit atlas lookup and default-mode alpha path; strict endpoint
 // tests in opWaitClamp01 reproduce the retail branch orientation.
-/* measured: opt_loop_invariants on, opWait0026eed0 261 -> 0 edit instructions (the quads' scale and offset loops
+/* measured: opt_loop_invariants on, opWaitUpdateQuads 261 -> 0 edit instructions (the quads' scale and offset loops
  * keep their factors in preheader registers). */
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_0026EED0
-void opWait0026eed0(void)
+void opWaitUpdateQuads(void)
 {
     // opt_lifetimes is off here, so retail gives each variable one register, and its colouring shows the quads sharing a few working floats:
     // x/y hold each quad's position or offset (and the part loop's progress and fade), startX/startY/endX/endY the slide endpoints (Q4 parks its
@@ -1046,15 +1050,15 @@ void opWait0026eed0(void)
     }
 
     cb.user = work;
-    cb.function = func_00271230;
+    cb.function = opWaitMeshWarpVertex;
     opTitle00269a10(work->resources[0], &cb);
-    cb.function = func_002716d0;
+    cb.function = opWaitMeshShadeVertex;
     opTitle00269a10(work->resources[1], &cb);
 }
 #pragma pop
 
 // FUN_00271230
-void func_00271230(OpTitleMeshArgs* args)
+void opWaitMeshWarpVertex(OpTitleMeshArgs* meshArgs)
 {
     OpWaitWork* work;
     RwIm2DVertex* vertex;
@@ -1081,14 +1085,14 @@ void func_00271230(OpTitleMeshArgs* args)
     f32 wave2;
     f32 opacity;
 
-    work = args->user;
+    work = meshArgs->user;
     reciprocalZ = 1.0f / kwlnGetMainCamera()->nearPlane;
     /* UV and opacity use separate phase locals; retail merges their reads of counters[8]. */
     primaryClock = (f32)work->counters[8] / 180.0f;
     secondaryClock = (f32)work->counters[9] / 512.0f;
     shimmerClock = (f32)work->counters[8] / 180.0f;
-    x = 640.0f * args->u;
-    y = 448.0f * args->v;
+    x = 640.0f * meshArgs->u;
+    y = 448.0f * meshArgs->v;
     dx = x - 100.0f;
     dy = y - 100.0f;
     theta = atan2f(dy, dx);
@@ -1101,8 +1105,8 @@ void func_00271230(OpTitleMeshArgs* args)
     transformedX = 100.0f + warpedRadius * opTitle00269ca0(warpAngle);
     transformedY = 100.0f + warpedRadius * opTitle00269c80(warpAngle);
 
-    x = 640.0f * args->u;
-    y = 448.0f * args->v;
+    x = 640.0f * meshArgs->u;
+    y = 448.0f * meshArgs->v;
     shimmerDx = x - 100.0f;
     shimmerDy = y - 100.0f;
     shimmerTheta = atan2f(shimmerDy, shimmerDx);
@@ -1113,9 +1117,9 @@ void func_00271230(OpTitleMeshArgs* args)
     opacity = 0.5f + 0.5f * wave;
     opacity = 0.2f + 0.8f * (1.0f - opacity);
 
-    vertex = &args->mesh->vertices[args->index];
-    x = 640.0f * args->u;
-    y = 448.0f * args->v;
+    vertex = &meshArgs->mesh->vertices[meshArgs->index];
+    x = 640.0f * meshArgs->u;
+    y = 448.0f * meshArgs->v;
     alpha = (u8)(255.0f * opacity * work->alpha);
     vertex->u.els.scrVertex.x = x;
     vertex->u.els.scrVertex.y = y;
@@ -1129,14 +1133,14 @@ void func_00271230(OpTitleMeshArgs* args)
     vertex->u.els.recipZ = reciprocalZ;
 }
 
-/* The sibling of func_00271230: the same ripple, but the texture coordinates are the untouched x / 640, y / 448 and the
+/* The sibling of opWaitMeshWarpVertex: the same ripple, but the texture coordinates are the untouched x / 640, y / 448 and the
  * shade is 0.8 + 0.2 * wave at 204 alpha.
- * measured: opt_lifetimes on, func_002716d0 25 -> 0 edit instructions (the first x/y web is call-crossing, the later ones
+ * measured: opt_lifetimes on, opWaitMeshShadeVertex 25 -> 0 edit instructions (the first x/y web is call-crossing, the later ones
  * are temporaries). */
 #pragma push
 #pragma opt_lifetimes on
 // FUN_002716D0
-void func_002716d0(OpTitleMeshArgs* args)
+void opWaitMeshShadeVertex(OpTitleMeshArgs* meshArgs)
 {
     OpWaitWork* work;
     RwIm2DVertex* vertex;
@@ -1162,19 +1166,19 @@ void func_002716d0(OpTitleMeshArgs* args)
     f32 intensity;
     u8 alpha;
 
-    work = args->user;
+    work = meshArgs->user;
     reciprocalZ = 1.0f / kwlnGetMainCamera()->nearPlane;
     primaryClock = (f32)work->counters[8] / 180.0f;
     secondaryClock = (f32)work->counters[9] / 512.0f;
-    x = 640.0f * args->u;
-    y = 448.0f * args->v;
+    x = 640.0f * meshArgs->u;
+    y = 448.0f * meshArgs->v;
     centerX = 100.0f;
     centerY = 100.0f;
     dx = x - centerX;
     dy = y - centerY;
     theta = atan2f(dy, dx);
     radius = sqrtf(dx * dx + dy * dy);
-    /* copy of func_00271230's warp; results unused in retail, the calls at 0x002717DC, 0x00271834 and 0x00271840 remain.
+    /* copy of opWaitMeshWarpVertex's warp; results unused in retail, the calls at 0x002717DC, 0x00271834 and 0x00271840 remain.
      * The dead `if` also splits the frontend flow graph, which keeps the final x below from being propagated into its store. */
     wave = 20.0f * opTitle00269c80(3.1415927f * (2.0f * (0.05f + (-primaryClock + radius / 1200.0f))));
     if (wave > 0.0f)
@@ -1187,8 +1191,8 @@ void func_002716d0(OpTitleMeshArgs* args)
     texV = y / 448.0f;
     centerX = 0.0f;
     centerY = 0.0f;
-    x = 640.0f * args->u;
-    y = 448.0f * args->v;
+    x = 640.0f * meshArgs->u;
+    y = 448.0f * meshArgs->v;
     dx = x - centerX;
     dy = y - centerY;
     radius = sqrtf(dx * dx + dy * dy);
@@ -1196,9 +1200,9 @@ void func_002716d0(OpTitleMeshArgs* args)
     wave = opTitle00269c80(3.1415927f * (2.0f * (radius / 1200.0f + theta / 6.2831855f + 0.2f * wave)));
     opacity = 0.8f + 0.2f * wave;
 
-    vertex = &args->mesh->vertices[args->index];
-    x = 640.0f * args->u;
-    y = 448.0f * args->v;
+    vertex = &meshArgs->mesh->vertices[meshArgs->index];
+    x = 640.0f * meshArgs->u;
+    y = 448.0f * meshArgs->v;
     alpha = (u8)(204.0f * opacity * work->alpha);
     vertex->u.els.scrVertex.x = x;
     vertex->u.els.scrVertex.y = y;
@@ -1215,7 +1219,7 @@ void func_002716d0(OpTitleMeshArgs* args)
 #pragma pop
 
 // FUN_00271C10
-void func_00271c10(void)
+void opWaitSkipIntro(void)
 {
     OpWaitWork* work;
 

@@ -3,8 +3,10 @@
 #include "Kosaka/k_assert.h"
 #include "nmCmdList.h"
 
+/* Creates a sequence node from a descriptor: copies the key, params and hash into the node object, sets the delay
+ * / linger counts, links it into the delayed list and runs the context's create callback. */
 // FUN_003C5240
-NmNode* FUN_003c5240(NmContext* ctx, u32 id, const NmNodeDesc* desc, u16 argA, u16 argB)
+NmNode* nmSeqCreateNode(NmContext* ctx, u32 id, const NmNodeDesc* desc, u16 delayFrames, u16 lingerFrames)
 {
     NmSeqWork* work;
     NmNode* node;
@@ -15,21 +17,21 @@ NmNode* FUN_003c5240(NmContext* ctx, u32 id, const NmNodeDesc* desc, u16 argA, u
     K_ASSERT(desc->key != NULL, 0x88);
     work = ctx->work;
     K_ASSERT(id != 0, 0x8c);
-    node = FUN_003c4650(ctx, id, desc->workSize + 0x30);
+    node = nmListAllocNodeWithId(ctx, id, desc->workSize + 0x30);
     obj = node->obj;
-    obj->hash = FUN_003c4f80((const char*)desc->key);
+    obj->hash = nmCalcKeyHash((const char*)desc->key);
     memcpy(obj->key, desc->key, 0x10);
     obj->flags |= 4;
     obj->params[0] = desc->params[0];
     obj->params[1] = desc->params[1];
     obj->params[2] = desc->params[2];
     obj->params[3] = desc->params[3];
-    obj->argA = argA;
-    obj->argB = argB;
+    obj->delayFrames = delayFrames;
+    obj->lingerFrames = lingerFrames;
     if (desc->workSize != 0) {
         obj->work = obj + 1;
     }
-    FUN_003c53e0(&work->delayed, node->id, node);
+    nmSeqInsertNodeSorted(&work->delayed, node->id, node);
     ctx->onCreate(ctx, node);
     return node;
 }
@@ -53,13 +55,13 @@ static inline void nmListInsertSorted(NmList* list, u32 id, NmNode* node)
 }
 
 // FUN_003C53E0
-void FUN_003c53e0(NmList* list, u32 id, NmNode* node)
+void nmSeqInsertNodeSorted(NmList* list, u32 id, NmNode* node)
 {
     nmListInsertSorted(list, id, node);
 }
 
 // FUN_003C5460
-void* FUN_003c5460(NmContext* ctx)
+void* nmSeqGetExtra(NmContext* ctx)
 {
     {
         NmSeqWork* work = ctx->work;
@@ -67,12 +69,12 @@ void* FUN_003c5460(NmContext* ctx)
     }
 }
 // FUN_003C5470
-void* FUN_003c5470(NmNode* node)
+void* nmSeqNodeGetWork(NmNode* node)
 {
     return nmNodeObject(node)->work;
 }
 // FUN_003C5480
-void** FUN_003c5480(NmNode* node)
+void** nmSeqNodeGetWorkSlot(NmNode* node)
 {
     return &nmNodeObject(node)->work;
 }
@@ -84,7 +86,7 @@ void** FUN_003c5480(NmNode* node)
  * (4 edits; if/else 15, flag 14, switch 21). The id is read into a signed local before the insert call: retail loads it
  * ahead of `&ctx->list` (0x003C5564), the order of an argument that needs a conversion. */
 // FUN_003C5490
-u32 FUN_003c5490(NmContext* ctx)
+u32 nmSeqUpdate(NmContext* ctx)
 {
     NmSeqWork* work;
     NmSeqWork* delayedWork;
@@ -104,7 +106,7 @@ u32 FUN_003c5490(NmContext* ctx)
     node = work->finished.head;
     while (node != NULL) {
         obj = node->obj;
-        if (obj->argB == 0 || obj->argB-- == 0) {
+        if (obj->lingerFrames == 0 || obj->lingerFrames-- == 0) {
             NmNode* following = nmListRemoveAndFreeNode(ctx, &work->finished, node);
 
             node = following;
@@ -118,10 +120,10 @@ u32 FUN_003c5490(NmContext* ctx)
     delayedNode = delayedWork->delayed.head;
     while (delayedNode != NULL) {
         obj = delayedNode->obj;
-        if (obj->argA == 0 || obj->argA-- == 0) {
+        if (obj->delayFrames == 0 || obj->delayFrames-- == 0) {
             next = nmListUnlinkNode(&delayedWork->delayed, delayedNode);
             id = delayedNode->id;
-            FUN_003c53e0(&ctx->list, id, delayedNode);
+            nmSeqInsertNodeSorted(&ctx->list, id, delayedNode);
             obj->flags &= ~4;
             delayedNode = next;
             if (delayedNode == NULL) {
@@ -144,7 +146,7 @@ u32 FUN_003c5490(NmContext* ctx)
     while (listNode != NULL) {
         ctx->list.cursor = listNode;
         obj = listNode->obj;
-        step = FUN_003c5840(ctx, listNode);
+        step = nmSeqNodeRunUpdate(ctx, listNode);
         if (step != NULL || (obj->flags & 1) != 0) {
             do {
                 if (step == NULL) {
@@ -166,73 +168,75 @@ u32 FUN_003c5490(NmContext* ctx)
 }
 
 // FUN_003C5760
-u32 FUN_003c5760(NmContext* ctx)
+u32 nmSeqDraw(NmContext* ctx)
 {
     NmNode* node;
 
     K_ASSERT(ctx != NULL, 0x1ce);
     for (node = ctx->list.head; node != NULL; node = node->next) {
-        FUN_003c5870(ctx, node);
+        nmSeqNodeRunDraw(ctx, node);
     }
     return 0;
 }
 // FUN_003C57E0
-u32 FUN_003c57e0(void* context, void* nodeArg)
+u32 nmSeqNodeOnCreate(void* context, void* nodeArg)
 {
     NmNode* node = nodeArg;
     ((NmCallback)nmNodeObject(node)->params[0])();
     return 0;
 }
 // FUN_003C5810
-u32 FUN_003c5810(void* context, void* nodeArg)
+u32 nmSeqNodeOnDestroy(void* context, void* nodeArg)
 {
     NmNode* node = nodeArg;
     ((NmCallback)nmNodeObject(node)->params[1])();
     return 0;
 }
 // FUN_003C5840
-void* FUN_003c5840(NmContext* ctx, NmNode* node)
+void* nmSeqNodeRunUpdate(NmContext* ctx, NmNode* node)
 {
     return ((NmStepFunc)nmNodeObject(node)->params[2])();
 }
 // FUN_003C5870
-u32 FUN_003c5870(NmContext* ctx, NmNode* node)
+u32 nmSeqNodeRunDraw(NmContext* ctx, NmNode* node)
 {
     ((NmCallback)nmNodeObject(node)->params[3])();
     return 0;
 }
 // FUN_003C58A0
-void FUN_003c58a0(void* context)
+void nmCmdListDefaultUpdateCallback(void* context)
 {
   return;
 }
 // FUN_003C58B0
-void FUN_003c58b0(void* context)
+void nmCmdListDefaultInputCallback(void* context)
 {
   return;
 }
 // FUN_003C58C0
-void FUN_003c58c0(s32 x, s32 y, u32 alpha, void* context, void* node)
+void nmCmdListDefaultItemCallback(s32 x, s32 y, u32 alpha, void* context, void* node)
 {
   return;
 }
 // FUN_003C58D0
-void FUN_003c58d0(s32 drawX, s32 drawY, u32 alpha, void* context)
+void nmCmdListDefaultDrawCallback(s32 drawX, s32 drawY, u32 alpha, void* context)
 {
   return;
 }
 // FUN_003C58E0
-void FUN_003c58e0(void)
+void nmCmdListDefaultExitCallback(void)
 {
   return;
 }
+/* Creates a command list context with its NmManager: visible rows, row spacing, 5-frame fades, the default
+ * callbacks and flags; creation flag bit 0 also opens it at once (modal). */
 // FUN_003C58F0
-NmContext* FUN_003c58f0(u32 flags, u32 extraSize, s32 itemCount, s32 itemSpacing)
+NmContext* nmCmdListCreate(u32 flags, u32 extraSize, s32 visibleRows, s32 itemSpacing)
 {
     NmContext* ctx;
     NmManager* mgr;
 
-    ctx = nmListAllocContext(extraSize + 0x48, FUN_003c60c0, FUN_003c60f0, FUN_003c6120);
+    ctx = nmListAllocContext(extraSize + 0x48, nmCmdListOnCreateItem, nmCmdListOnDestroyItem, nmCmdListDrawItem);
     mgr = ctx->work;
     if (extraSize != 0) {
         mgr->work = mgr + 1;
@@ -240,35 +244,35 @@ NmContext* FUN_003c58f0(u32 flags, u32 extraSize, s32 itemCount, s32 itemSpacing
     mgr->itemSpacing = itemSpacing;
     mgr->fadeInFrames = 5;
     mgr->fadeOutFrames = 5;
-    mgr->itemCount = itemCount;
-    mgr->itemCallback = FUN_003c58c0;
-    mgr->drawCallback = FUN_003c58d0;
-    mgr->updateCallback = FUN_003c58a0;
-    mgr->inputCallback = FUN_003c58b0;
-    mgr->exitCallback = (NmCallback)FUN_003c58e0;
+    mgr->visibleRows = visibleRows;
+    mgr->itemCallback = nmCmdListDefaultItemCallback;
+    mgr->drawCallback = nmCmdListDefaultDrawCallback;
+    mgr->updateCallback = nmCmdListDefaultUpdateCallback;
+    mgr->inputCallback = nmCmdListDefaultInputCallback;
+    mgr->exitCallback = (NmCallback)nmCmdListDefaultExitCallback;
     mgr->state = 0;
     mgr->flags |= 8;
     mgr->flags |= 0x1000;
     if ((flags & 1) != 0) {
-        FUN_003c6ee0(ctx);
+        nmCmdListRequestOpen(ctx);
         mgr->flags |= 0x200;
     }
     return ctx;
 }
 // FUN_003C5A20
-void FUN_003c5a20(NmContext* ctx)
+void nmCmdListDestroy(NmContext* ctx)
 {
     nmListDestroyContext(ctx);
 }
 // FUN_003C5A40
-NmNode* FUN_003c5a40(NmContext* ctx, u32 id, u32 workSize, const char* text)
+NmNode* nmCmdListAddItem(NmContext* ctx, u32 id, u32 workSize, const char* label)
 {
     NmNode* node;
     NmItem* item;
     s32 size;
 
     size = workSize + 0x20;
-    if (text != NULL) {
+    if (label != NULL) {
         size += 0x20;
     }
     node = nmListAppendNewNode(ctx, id, size);
@@ -276,18 +280,20 @@ NmNode* FUN_003c5a40(NmContext* ctx, u32 id, u32 workSize, const char* text)
     if (workSize != 0) {
         item->work = item + 1;
     }
-    if (text != NULL) {
+    if (label != NULL) {
         item->text = (char*)(item + 1) + workSize;
-        strcpy(item->text, text);
+        strcpy(item->text, label);
     }
     nmContextManager(ctx)->topNode = ctx->list.head;
     return node;
 }
-/* measured: FUN_003c5af0 nd 3 -> 0 with opt_propagation off. */
+/* measured: nmCmdListCursorUp nd 3 -> 0 with opt_propagation off. */
 #pragma push
 #pragma opt_propagation off
+/* Moves the cursor up one row; scrolls the window back when the cursor leaves its top row, and shows the last rows
+ * when it wraps to the tail. */
 // FUN_003C5AF0
-NmNode* FUN_003c5af0(NmContext* ctx)
+NmNode* nmCmdListCursorUp(NmContext* ctx)
 {
     NmManager* mgr;
     NmNode* node;
@@ -297,7 +303,7 @@ NmNode* FUN_003c5af0(NmContext* ctx)
     s32 selectedIndex;
 
     mgr = ctx->work;
-    node = FUN_003c4d20(ctx, &ctx->list);
+    node = nmListStepCursorBackward(ctx, &ctx->list);
     if (node != NULL) {
         topIndex = (s32)nmNodeObject(mgr->topNode)->key[2];
         selectedIndex = (s32)nmNodeObject(node)->key[2];
@@ -308,7 +314,7 @@ NmNode* FUN_003c5af0(NmContext* ctx)
             }
         } else {
             if (node == ctx->list.tail) {
-                remaining = mgr->itemCount - 1;
+                remaining = mgr->visibleRows - 1;
                 while (remaining > 0) {
                     prev = node->prev;
                     if (prev == NULL) {
@@ -326,16 +332,16 @@ NmNode* FUN_003c5af0(NmContext* ctx)
 #pragma pop
 #pragma opt_propagation reset
 // FUN_003C5BB0
-NmNode* FUN_003c5bb0(NmContext* ctx)
+NmNode* nmCmdListCursorDown(NmContext* ctx)
 {
     NmManager* mgr;
     NmNode* node;
     u32 limit;
 
     mgr = ctx->work;
-    node = FUN_003c4c80(ctx, &ctx->list);
+    node = nmListStepCursorForward(ctx, &ctx->list);
     if (node != NULL) {
-        limit = mgr->itemCount + (s32)nmNodeObject(mgr->topNode)->key[2] - 1;
+        limit = mgr->visibleRows + (s32)nmNodeObject(mgr->topNode)->key[2] - 1;
         if (nmNodeObject(node)->key[2] >= limit) {
             if (limit != ctx->list.count) {
                 mgr->topNode = mgr->topNode->next;
@@ -346,6 +352,8 @@ NmNode* FUN_003c5bb0(NmContext* ctx)
     }
     return node;
 }
+/* Pages forward by one window: advances the window top and the cursor by up to visibleRows nodes (stops at the
+ * tail); returns the last cursor node. */
 // FUN_003C5C50
 NmNode* FUN_003c5c50(NmContext* ctx)
 {
@@ -360,9 +368,9 @@ NmNode* FUN_003c5c50(NmContext* ctx)
 
     result = NULL;
     mgr = ctx->work;
-    itemCount = mgr->itemCount;
+    itemCount = mgr->visibleRows;
     walker = mgr->topNode;
-    visible = FUN_003c6f80(ctx);
+    visible = nmCmdListGetVisibleCount(ctx);
     index = 0;
     last = visible - 1;
     while (index < last) {
@@ -379,7 +387,7 @@ NmNode* FUN_003c5c50(NmContext* ctx)
         }
         walker = walker->next;
         mgr->topNode = mgr->topNode->next;
-        result = FUN_003c4c80(ctx, &ctx->list);
+        result = nmListStepCursorForward(ctx, &ctx->list);
         steps++;
     }
     return result;
@@ -387,6 +395,8 @@ NmNode* FUN_003c5c50(NmContext* ctx)
 /* measured: opt_loop_invariants on hoists (visible - offset) - 1 out of the forward walk (retail computes it once before the loop): 31 -> 8 edits. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Selects `node` and places the window so that it sits at the given row of the visible rows (clamped at the head
+ * and the tail). */
 // FUN_003C5D40
 void FUN_003c5d40(NmContext* ctx, NmNode* node, s32 offset)
 {
@@ -397,7 +407,7 @@ void FUN_003c5d40(NmContext* ctx, NmNode* node, s32 offset)
     s32 remaining;
 
     mgr = ctx->work;
-    visible = FUN_003c6f80(ctx);
+    visible = nmCmdListGetVisibleCount(ctx);
     walker = node;
     if (walker != NULL) {
         index = 0;
@@ -417,7 +427,7 @@ void FUN_003c5d40(NmContext* ctx, NmNode* node, s32 offset)
             walker = ctx->list.head;
         }
         mgr->topNode = walker;
-        FUN_003c4de0(ctx, &ctx->list, node);
+        nmListSetCursor(ctx, &ctx->list, node);
     }
 }
 #pragma pop

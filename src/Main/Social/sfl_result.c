@@ -59,7 +59,7 @@ extern void brPanelDraw(void);
 extern void brpParamDraw(void);
 extern void brLvpnlDraw(void);
 extern void func_00275a80(void);
-extern void func_00276920(void);
+extern void brpPersonaShutdown(void);
 extern void brpParamShutdown(void);
 extern void func_00275a90(void);
 extern void sflPselUpdate(void);
@@ -233,13 +233,13 @@ void brRewardUpdate(void)
         break;
     case 2:
         if (work->flags & 0x40) {
-            func_003c7990(1);
+            nmMesWindowUpdateCurrent(1);
             if (nmMesWindowCurrentOpenState()) {
                 break;
             }
             nmMesWindowCloseCurrent(1);
         } else {
-            func_003c7990(0);
+            nmMesWindowUpdateCurrent(0);
             if (nmMesWindowCurrentOpenState()) {
                 break;
             }
@@ -266,7 +266,7 @@ void brRewardUpdate(void)
         brRewardAdvanceState();
         break;
     case 5:
-        func_003c7990(0);
+        nmMesWindowUpdateCurrent(0);
         if (nmMesWindowCurrentOpenState()) {
             break;
         }
@@ -279,7 +279,7 @@ void brRewardUpdate(void)
         }
         break;
     case 6:
-        func_003c7990(0);
+        nmMesWindowUpdateCurrent(0);
         if (nmMesWindowCurrentOpenState()) {
             break;
         }
@@ -299,7 +299,7 @@ void brRewardUpdate(void)
             } else {
                 release = 0;
             }
-            func_003c7990(release);
+            nmMesWindowUpdateCurrent(release);
             if (nmMesWindowCurrentOpenState()) {
                 if (work->flags & 0x800) {
                     sflResult001f9c60();
@@ -319,7 +319,7 @@ void brRewardUpdate(void)
             }
             break;
         case 1:
-            func_003c7990(release);
+            nmMesWindowUpdateCurrent(release);
             if (nmMesWindowCurrentOpenState()) {
                 break;
             }
@@ -327,8 +327,8 @@ void brRewardUpdate(void)
             work->statPairCursor++;
             if (work->statPairCursor < work->statPairCount) {
                 nmMesWindowSetCurrentString(0, sSflStatNames[work->statPairs[work->statPairCursor].stat]);
-                FUN_003c7c20(1, work->statPairs[work->statPairCursor].amount, 0);
-                FUN_003c7430(0x17);
+                nmMesWindowSetCurrentValue(1, work->statPairs[work->statPairCursor].amount, 0);
+                nmMesWindowRequestCurrentMessage(0x17);
             } else {
                 work->nonPersonaCursor++;
                 if (work->nonPersonaCursor == work->nonPersonaCount) {
@@ -344,7 +344,7 @@ void brRewardUpdate(void)
             } else {
                 release = 0;
             }
-            func_003c7990(release);
+            nmMesWindowUpdateCurrent(release);
             if (nmMesWindowCurrentOpenState()) {
                 break;
             }
@@ -599,7 +599,7 @@ void brRewardAdvanceState(void)
             state = 7;
             continue;
         case 7:
-            FUN_003c77a0();
+            fclDestroyMessage();
             for (i = 0; i < work->rewardEquipmentCount; i++) {
                 datSetEquipmentRecord(-1, i, &work->rewardEquipment[i]);
             }
@@ -695,7 +695,7 @@ void brRewardAnimateCurrentEntry(void)
     }
     idx = work->personaIndices[work->personaCursor];
     nmMesWindowSetCurrentString(0, datPersonaGetRow(work->entries[idx].header.data.card.id));
-    FUN_003c7430(9);
+    nmMesWindowRequestCurrentMessage(9);
     if (work->personaCursor == work->personaCount - 1) {
         work->flags |= 0x40;
     }
@@ -711,7 +711,7 @@ void func_001f7030(void)
     work = gBrReward;
     nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
     nmMesWindowSetCurrentString(1, datPersonaGetRow(work->dismissedIds[work->dismissedCursor]));
-    FUN_003c7430(14);
+    nmMesWindowRequestCurrentMessage(14);
     work->state = 5;
 }
 
@@ -826,7 +826,7 @@ void func_001f70d0(void)
     work = gBrReward;
     nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
     nmMesWindowSetCurrentString(1, datPersonaGetRow(work->obtainedIds[work->obtainedCursor]));
-    FUN_003c7430(16);
+    nmMesWindowRequestCurrentMessage(16);
     work->state = 6;
 }
 
@@ -1466,127 +1466,127 @@ void brRewardApplySuitCard(void)
     switch (selectedKind) {
     case 1:
         nmMesWindowSetCurrentString(0, datGetItemName((s16)selectedItem, (s16)equipmentRank));
-        FUN_003c7430(0xa);
+        nmMesWindowRequestCurrentMessage(0xa);
         break;
     case 2:
         nmMesWindowSetCurrentString(0, datGetItemName((s16)selectedItem, 0));
-        FUN_003c7c20(1, itemCount, 0);
-        FUN_003c7430(0xb);
+        nmMesWindowSetCurrentValue(1, itemCount, 0);
+        nmMesWindowRequestCurrentMessage(0xb);
         break;
     case 3:
-        FUN_003c7c20(0, money, 0);
-        FUN_003c7430(0xc);
+        nmMesWindowSetCurrentValue(0, money, 0);
+        nmMesWindowRequestCurrentMessage(0xc);
         break;
     case 4:
         nmMesWindowSetCurrentString(0, datPersonaGetRow(persona->id));
-        FUN_003c7c20(1, amount, 0);
-        FUN_003c7430(0x11);
+        nmMesWindowSetCurrentValue(1, amount, 0);
+        nmMesWindowRequestCurrentMessage(0x11);
         break;
     case 5:
         nmMesWindowSetCurrentString(0, datPersonaGetRow(persona->id));
-        FUN_003c7c20(1, amount, 0);
-        FUN_003c7430(0x14);
+        nmMesWindowSetCurrentValue(1, amount, 0);
+        nmMesWindowRequestCurrentMessage(0x14);
         break;
     case 6:
         nmMesWindowSetCurrentString(0, datPersonaGetRow(persona->id));
-        FUN_003c7c20(1, amount, 0);
-        FUN_003c7430(0x12);
+        nmMesWindowSetCurrentValue(1, amount, 0);
+        nmMesWindowRequestCurrentMessage(0x12);
         break;
     case 7:
         nmMesWindowSetCurrentString(0, datPersonaGetRow(persona->id));
-        FUN_003c7c20(1, amount, 0);
-        FUN_003c7430(0x13);
+        nmMesWindowSetCurrentValue(1, amount, 0);
+        nmMesWindowRequestCurrentMessage(0x13);
         break;
     case 8:
         nmMesWindowSetCurrentString(0, datPersonaGetRow(persona->id));
-        FUN_003c7c20(1, amount, 0);
-        FUN_003c7430(0x15);
+        nmMesWindowSetCurrentValue(1, amount, 0);
+        nmMesWindowRequestCurrentMessage(0x15);
         break;
     case 9:
         nmMesWindowSetCurrentString(0, datPersonaGetRow(persona->id));
-        FUN_003c7430(0x16);
+        nmMesWindowRequestCurrentMessage(0x16);
         break;
     case 10:
         if (~changedLevel & 1) {
             nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
-            FUN_003c7430(0x1a);
+            nmMesWindowRequestCurrentMessage(0x1a);
         } else {
             nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
             nmMesWindowSetCurrentString(1, h_camp_getAcademicLevelString(datGetAcademicLevel(datGetAcademicPoint(PC_HERO))));
-            FUN_003c7430(0x1d);
+            nmMesWindowRequestCurrentMessage(0x1d);
         }
         break;
     case 11:
         if (~changedLevel & 1) {
             nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
-            FUN_003c7430(0x19);
+            nmMesWindowRequestCurrentMessage(0x19);
         } else {
             nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
             nmMesWindowSetCurrentString(1, h_camp_getCharmLevelString(datGetCharmLevel(datGetCharmPoint(PC_HERO))));
-            FUN_003c7430(0x1c);
+            nmMesWindowRequestCurrentMessage(0x1c);
         }
         break;
     case 12:
         if (~changedLevel & 1) {
             nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
-            FUN_003c7430(0x18);
+            nmMesWindowRequestCurrentMessage(0x18);
         } else {
             nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
             nmMesWindowSetCurrentString(1, h_camp_getCourageLevelString(datGetCourageLevel(datGetCouragePoint(PC_HERO))));
-            FUN_003c7430(0x1b);
+            nmMesWindowRequestCurrentMessage(0x1b);
         }
         break;
     case 13:
-        FUN_003c7430(0x1e);
+        nmMesWindowRequestCurrentMessage(0x1e);
         break;
     case 14:
         nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
-        FUN_003c7430(0x1f);
+        nmMesWindowRequestCurrentMessage(0x1f);
         break;
     case 15:
-        FUN_003c7430(0x20);
+        nmMesWindowRequestCurrentMessage(0x20);
         break;
     case 16:
         nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
-        FUN_003c7430(0x21);
+        nmMesWindowRequestCurrentMessage(0x21);
         break;
     case 17:
-        FUN_003c7430(0x22);
+        nmMesWindowRequestCurrentMessage(0x22);
         break;
     case 18:
         nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
-        FUN_003c7430(0x23);
+        nmMesWindowRequestCurrentMessage(0x23);
         break;
     case 19:
-        FUN_003c7430(0x24);
+        nmMesWindowRequestCurrentMessage(0x24);
         break;
     case 20:
         nmMesWindowSetCurrentString(0, datPersonaGetRow(persona->id));
-        FUN_003c7430(0x25);
+        nmMesWindowRequestCurrentMessage(0x25);
         break;
     case 21:
         nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
-        FUN_003c7430(0x26);
+        nmMesWindowRequestCurrentMessage(0x26);
         break;
     case 22:
-        FUN_003c7430(0x27);
+        nmMesWindowRequestCurrentMessage(0x27);
         break;
     case 23:
         nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
-        FUN_003c7430(0x28);
+        nmMesWindowRequestCurrentMessage(0x28);
         break;
     case 24:
-        FUN_003c7430(0x29);
+        nmMesWindowRequestCurrentMessage(0x29);
         break;
     case 25:
         nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
-        FUN_003c7430(0x2a);
+        nmMesWindowRequestCurrentMessage(0x2a);
         break;
     case 26:
-        FUN_003c7430(0x2b);
+        nmMesWindowRequestCurrentMessage(0x2b);
         break;
     case 27:
-        FUN_003c7430(0x2c);
+        nmMesWindowRequestCurrentMessage(0x2c);
         break;
     }
     if (work->nonPersonaCursor != 0) {
