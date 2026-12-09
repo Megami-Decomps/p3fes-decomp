@@ -45,20 +45,20 @@ HCdvd* K_FldDungeon_RequestScript(void);
 void K_FldDungeon_DestroyScrMemory(void);
 u32 K_FldDungeon_CreateScrMemory(HCdvd* scrCdvd);
 
-s32 func_001bf340(FldDungeonFloorData* floorData);
-u32 func_001c0440(void);
-u32 func_001c0740(void);
+s32 K_FldDungeon_RollFloorEffect(FldDungeonFloorData* floorData);
+u32 K_FldDungeon_CreateBattleEffectTasks(void);
+u32 K_FldDungeon_AreBattleEffectTasksLoaded(void);
 void K_FldDungeon_DestroyBattleEffectTasks(void);
 s32 K_FldFrame_StartEplSlot(KwlnTask* eplTask, void* data);
-KwlnTask* func_001ba5f0(KwlnTask* parentTask, u16 majorId, u16 minorId, u16 param_4,
-                         u16 param_5, u16 param_6, u32 flags, u8 param_8, u8 param_9,
-                         s16 param_10, s32 eventId, s32 variantId, s32 subVariantId,
+KwlnTask* K_Field_CreateRootTask(KwlnTask* parentTask, u16 majorId, u16 minorId, u16 entryId,
+                         s16 param5, s16 altMinorId, u32 flags, u8 minRooms, u8 maxRooms,
+                         s16 teleportChance, s32 eventId, s32 variantId, s32 subVariantId,
                          s32 useAllocatedTables);
-void func_001baa50(KwlnTask* fldRootTask, u32 enabled);
+void K_Field_SetFadeInHold(KwlnTask* fldRootTask, u32 hold);
 
 extern void K_FldUnit_DestroyPcBadstatTasks(void);
-extern s32 DAT_007ce250;
-extern s32 DAT_007ce254;
+static s32 sDungeonHeroGridX; // 007ce250. Grid column of the hero's collision controller, stored every update; the centre column of the visible-cell loop
+static s32 sDungeonHeroGridZ; // 007ce254. Grid row of the hero's collision controller (same store)
 extern f32 func_001a5aa0(const void* matrix);
 extern f32 K_FldFrame_CtlGetSphereCollisRadius(KwlnTask* collisCtlTask);
 
@@ -81,13 +81,13 @@ typedef struct DungeonModelFadeWork
 } DungeonModelFadeWork;
 typedef char DungeonModelFadeWorkSizeCheck[(sizeof(DungeonModelFadeWork) == 0x14) ? 1 : -1];
 extern void K_FldDungeon_DestroyTransWallCtlTask(KwlnTask* transWallTask);
-extern void func_001d0270(void);
+extern void K_FldUnit_SuspendThinkTasks(void);
 // 28 bytes. Payload of adminiChangeSeq(ADMINI_SEQ_FIELD): the field map to enter (K_Seq_CallField); same layout as CalendarFieldSequenceData (datCalendar.c) and ComuFieldSeqReq (comuTimerSequence.h)
 typedef struct
 {
-    u16 majorId; // 0x00. Field major id (K_Seq_CallField reads it as func_001ba5f0's majorId)
+    u16 majorId; // 0x00. Field major id (K_Seq_CallField reads it as K_Field_CreateRootTask's majorId)
     u16 minorId; // 0x02. Field minor id
-    u16 unk_04;
+    u16 entryId; // 0x04. Entry marker the party arrives at (script parameter 2; K_Seq_CallField hands it on as K_Field_CreateRootTask's entryId)
     u16 unk_06;
     u16 altMinorId; // 0x08. Alternate minor id (script parameter 3; the field root derives it when 0)
     u8 unkData[0x12];
@@ -103,7 +103,7 @@ typedef struct
 #include "Kosaka/Field/k_event.h"
 #include "rw/rprandom.h"
 extern const char sKDungeonSourceFile[];
-extern u32 func_001a02c0(void);
+extern u32 K_Scene_IsBossFloor(void);
 u32 gDungeonSequenceFlag;       // 007ce26c
 static u32 sDungeonGenerationAttempts; // 007ce260
 static u32 sDungeonGenerationFailed;   // 007ce264
@@ -113,16 +113,16 @@ extern void K_FldUnit_DestroyPcMdl(s32 unitId);
 extern void MT_Scene_Load(s32 majorId, s32 minorId);
 extern s32 K_FldFrame_CtlGetXGrid(KwlnTask* collisCtlTask);
 extern s32 K_FldFrame_CtlGetZGrid(KwlnTask* collisCtlTask);
-extern u32 func_001c0440(void);
-extern u32 func_001c0740(void);
-extern void func_001d19d0(void);
-extern void func_001d70a0(void);
-extern void func_001d2610(void);
-extern void func_001d2a10(void);
-void func_001bb300(u16 patternId, u16 x, u16 y);
+extern u32 K_FldDungeon_CreateBattleEffectTasks(void);
+extern u32 K_FldDungeon_AreBattleEffectTasksLoaded(void);
+extern void K_FldUnit_ShowPcModels(void);
+extern void K_FldCamera_ApplySceneCameraResource(void);
+extern void K_FldDungeon_PlaceTeleportPad(void);
+extern void K_FldUnit_RebuildEventGrid(void);
+void K_FldDungeon_BuildCellRoom(u16 patternId, u16 x, u16 y);
 
 void* K_FldDungeon_UpdateAtomicFadeCtlTask(KwlnTask* task);
-void func_001c0920(KwlnTask* task);
+void K_FldDungeon_DestroyAtomicFadeCtlTask(KwlnTask* task);
 
 #pragma push
 #pragma opt_loop_invariants on
@@ -167,9 +167,9 @@ void K_FldDungeon_PlacePattern(const DungeonPattern* pattern, u16 x, u16 y, s16 
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
-/* measured: func_001bb300 edit instructions 569 -> 0 with opt_loop_invariants + opt_lifetimes (hoisted cell addresses; j and k are reused as the light and vertex counters, which orders the spill slots) */
+/* measured: K_FldDungeon_BuildCellRoom edit instructions 569 -> 0 with opt_loop_invariants + opt_lifetimes (hoisted cell addresses; j and k are reused as the light and vertex counters, which orders the spill slots) */
 // FUN_001bb300
-void func_001bb300(u16 patternId, u16 x, u16 y)
+void K_FldDungeon_BuildCellRoom(u16 patternId, u16 x, u16 y)
 {
     RwV3d origin;
     RwV3d axis = { 0.0f, 1.0f, 0.0f };
@@ -204,12 +204,12 @@ void func_001bb300(u16 patternId, u16 x, u16 y)
         origin.x = (f32)x * 800.0f + (f32)(K_Field_Get()->dungeonCells[y][x].width - 1) * 400.0f;
         origin.y = 300.0f * (f32)K_Field_Get()->dungeonCells[y][x].elevation;
         origin.z = (f32)y * 800.0f + (f32)(K_Field_Get()->dungeonCells[y][x].height - 1) * 400.0f;
-        room = FUN_001b5380(K_Field_Get()->rcRes[K_Field_Get()->dungeonCells[y][x].patternId], &origin,
+        room = FldRc_CloneRoom(K_Field_Get()->rcRes[K_Field_Get()->dungeonCells[y][x].patternId], &origin,
                             (K_Field_Get()->dungeonCells[y][x].direction + 2) % 4);
         resId = MT_Scene_CreateResFld(patternId, room);
         cellRes = MT_Scene_GetRes(resId);
         SceneDraw_SetResVisible(resId, 1);
-        func_0019ff10();
+        K_Scene_SetDefaultFieldLight();
         for (j = 0; j < K_Field_Get()->dungeonCells[y][x].height; j++)
         {
             for (k = 0; k < K_Field_Get()->dungeonCells[y][x].width; k++)
@@ -255,7 +255,7 @@ void func_001bb300(u16 patternId, u16 x, u16 y)
             j = 0;
             while (j < header->lightCount)
             {
-                if (K_Scene_001a0250() == 1)
+                if (K_Scene_IsRandomDungeonFloor() == 1)
                 {
                     resId = MT_Scene_CreateResFldHit(light->id & 0x3ff, &light->position, light->first, light->second, light->third,
                                          light->color);
@@ -285,7 +285,7 @@ void func_001bb300(u16 patternId, u16 x, u16 y)
             i = 0;
             while (i < header->pointAltCount)
             {
-                if (K_Scene_001a0250() == 1)
+                if (K_Scene_IsRandomDungeonFloor() == 1)
                 {
                     altPos = point->position;
                     angle = 90.0f * (f32)((K_Field_Get()->dungeonCells[y][x].direction + 2) % 4);
@@ -308,7 +308,7 @@ void func_001bb300(u16 patternId, u16 x, u16 y)
             i = 0;
             while (i < header->pointExtraCount)
             {
-                if (K_Scene_001a0250() == 1)
+                if (K_Scene_IsRandomDungeonFloor() == 1)
                 {
                     extraPos = point->position;
                     angle = 90.0f * (f32)((K_Field_Get()->dungeonCells[y][x].direction + 2) % 4);
@@ -333,7 +333,7 @@ void func_001bb300(u16 patternId, u16 x, u16 y)
                 i = 0;
                 while (i < header->pointExtendedCount)
                 {
-                    if (K_Scene_001a0250() == 1)
+                    if (K_Scene_IsRandomDungeonFloor() == 1)
                     {
                         extendedPos = point->position;
                         angle = 90.0f * (f32)((K_Field_Get()->dungeonCells[y][x].direction + 2) % 4);
@@ -569,7 +569,7 @@ found:
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
-/* measured: func_001bcac0 nd 348 -> 0 with opt_loop_invariants + opt_lifetimes and the template index reused as the side counter (a second web numbered after the cell sums) */
+/* measured: K_FldDungeon_PlaceRoomsFrom nd 348 -> 0 with opt_loop_invariants + opt_lifetimes and the template index reused as the side counter (a second web numbered after the cell sums) */
 static const DungeonPattern sDungeonPatternsJourney[9][10] = // 0067f720
 {
     {
@@ -794,8 +794,12 @@ static const DungeonPattern sDungeonPatternsAnswer[9][10] = // 00681560
     },
 };
 
+/* Recursive room placement of the random floor generator: at the target cell it places the end pattern; elsewhere it
+ * draws random patterns and rotations (up to 10,000 tries), requires the entry pattern with at most one door on the
+ * start cell, lets K_FldDungeon_FindPatternPlacement pick the cell, places it and marks its open neighbours before
+ * recursing on the exits. */
 // FUN_001bcac0
-void func_001bcac0(u32 patternId, u32 x, u32 y, u32 fromX, u32 fromY)
+void K_FldDungeon_PlaceRoomsFrom(u32 patternId, u32 x, u32 y, u32 fromX, u32 fromY)
 {
     DungeonPattern pattern;
     s32 placeX;
@@ -822,7 +826,7 @@ void func_001bcac0(u32 patternId, u32 x, u32 y, u32 fromX, u32 fromY)
             {
                 pattern = sDungeonPatternsAnswer[patternId][9];
             }
-            func_001bab60(&pattern, 1 << K_Field_Get()->dungeonTargetDirection);
+            K_FldDungeon_RotatePattern(&pattern, 1 << K_Field_Get()->dungeonTargetDirection);
             K_FldDungeon_PlacePattern(&pattern, x, y, K_Field_Get()->dungeonTargetDirection);
         }
         else
@@ -886,7 +890,7 @@ void func_001bcac0(u32 patternId, u32 x, u32 y, u32 fromX, u32 fromY)
                 {
                     pattern = sDungeonPatternsAnswer[patternId][i];
                 }
-                func_001bab60(&pattern, 1 << rotation);
+                K_FldDungeon_RotatePattern(&pattern, 1 << rotation);
                 placeX = x;
                 placeY = y;
                 if (K_FldDungeon_FindPatternPlacement(&pattern, &placeX, &placeY) != 1)
@@ -951,16 +955,16 @@ void func_001bcac0(u32 patternId, u32 x, u32 y, u32 fromX, u32 fromY)
                         switch (i)
                         {
                             case 0:
-                                func_001bcac0(patternId, x + col, y + row - 1, x + col, y + row);
+                                K_FldDungeon_PlaceRoomsFrom(patternId, x + col, y + row - 1, x + col, y + row);
                                 break;
                             case 1:
-                                func_001bcac0(patternId, x + col - 1, y + row, x + col, y + row);
+                                K_FldDungeon_PlaceRoomsFrom(patternId, x + col - 1, y + row, x + col, y + row);
                                 break;
                             case 2:
-                                func_001bcac0(patternId, x + col, y + row + 1, x + col, y + row);
+                                K_FldDungeon_PlaceRoomsFrom(patternId, x + col, y + row + 1, x + col, y + row);
                                 break;
                             case 3:
-                                func_001bcac0(patternId, x + col + 1, y + row, x + col, y + row);
+                                K_FldDungeon_PlaceRoomsFrom(patternId, x + col + 1, y + row, x + col, y + row);
                                 break;
                         }
                     }
@@ -976,7 +980,7 @@ void func_001bcac0(u32 patternId, u32 x, u32 y, u32 fromX, u32 fromY)
 #pragma opt_lifetimes on
 /* mode is ignored: retail's caller K_Fldrc_Init (001b10f0) passes a1 = 1 and this body never reads $a1. */
 // FUN_001bd450
-void func_001bd450(u32 patternId, u32 mode)
+void K_FldDungeon_GenerateLayout(u32 patternId, u32 mode)
 {
     u32 targetX;
     u32 column;
@@ -1040,7 +1044,7 @@ void func_001bd450(u32 patternId, u32 mode)
         }
         currentX = K_Field_Get()->dungeonTargetX;
         currentY = K_Field_Get()->dungeonTargetY;
-        func_001bcac0(patternId, currentX, currentY, 0, 0);
+        K_FldDungeon_PlaceRoomsFrom(patternId, currentX, currentY, 0, 0);
 
         row = 0;
         rooms = 0;
@@ -1080,16 +1084,16 @@ void K_FldDungeon_InitCells(void)
         for (; x < 0x10; x++)
         {
             packed = (u32)x + rowOffset;
-            func_001bb300((u16)packed, (u16)x, (u16)y);
+            K_FldDungeon_BuildCellRoom((u16)packed, (u16)x, (u16)y);
         }
     }
 }
 
 #pragma push
 #pragma opt_loop_invariants on
-/* measured: func_001bd950 nd 60 -> 0: opt_loop_invariants hoists the grid index shifts out of the visible-cell lists; retained */
+/* measured: K_FldDungeon_UpdateCellVisibility nd 60 -> 0: opt_loop_invariants hoists the grid index shifts out of the visible-cell lists; retained */
 // FUN_001bd950
-void func_001bd950(void)
+void K_FldDungeon_UpdateCellVisibility(void)
 {
     Resrc* fieldResource;
     ResrcModelChar* heroResource;
@@ -1099,7 +1103,7 @@ void func_001bd950(void)
     s32 zGrid;
     s32 i;
     f32 angle;
-    if (K_Scene_001a0250() != true && func_001a02c0() != true)
+    if (K_Scene_IsRandomDungeonFloor() != true && K_Scene_IsBossFloor() != true)
     {
         return;
     }
@@ -1111,8 +1115,8 @@ void func_001bd950(void)
 
     if (heroResource != NULL)
     {
-        DAT_007ce250 = K_FldFrame_CtlGetXGrid(heroResource->collisCtlTask);
-        DAT_007ce254 = K_FldFrame_CtlGetZGrid(heroResource->collisCtlTask);
+        sDungeonHeroGridX = K_FldFrame_CtlGetXGrid(heroResource->collisCtlTask);
+        sDungeonHeroGridZ = K_FldFrame_CtlGetZGrid(heroResource->collisCtlTask);
         for (; fieldResource != NULL; fieldResource = fieldResource->next)
         {
             fieldResource->flags &= ~2u;
@@ -1127,8 +1131,8 @@ void func_001bd950(void)
         }
         (void)MT_Scene_GetResListHead(RESRC_TYPE_FLD);
     }
-    xGrid = DAT_007ce250;
-    zGrid = DAT_007ce254;
+    xGrid = sDungeonHeroGridX;
+    zGrid = sDungeonHeroGridZ;
 
     angle = func_001a5aa0(
         &((RwFrame*)kwlnGetMainCamera()->object.object.parent)->modelling);
@@ -1384,7 +1388,7 @@ void K_FldDungeon_GetCellMarkerPos(RwV3d* dst, u32 x, u32 y)
     RwV3d result;
     resource = (ResrcVecParam*)MT_Scene_GetResListHead(RESRC_TYPE_18);
     memset(&result, 0, sizeof(result));
-    if (K_Scene_001a0250() == true || func_001a02c0() == true)
+    if (K_Scene_IsRandomDungeonFloor() == true || K_Scene_IsBossFloor() == true)
     {
         while (resource != NULL)
         {
@@ -1403,8 +1407,13 @@ void K_FldDungeon_GetCellMarkerPos(RwV3d* dst, u32 x, u32 y)
 #pragma pop
 #pragma opt_loop_invariants reset
 
+/* Rolls the random floor effect of the floor being entered: returns 0 when the floor is at or above the aux-data
+ * floor limit, on a fixed floor (minorId != 0) or while the countdown (aux 0x3b) runs; when it expires and the chance
+ * roll (aux 0x3c) passes it picks 1 / 2 / 3 by the three weights (aux 0x3d / 0x3e / 0x37) and 4 (party split) only
+ * when a party member is present, then rearms the countdown. (1 = more Shadows, 2 = no Shadows, 3 = gold Shadows
+ * only, 4 = party split). */
 // FUN_001bf340
-s32 func_001bf340(FldDungeonFloorData* floorData)
+s32 K_FldDungeon_RollFloorEffect(FldDungeonFloorData* floorData)
 {
     s32 chance;
     u32 currentFloor;
@@ -1474,6 +1483,11 @@ s32 func_001bf340(FldDungeonFloorData* floorData)
     return 0;
 }
 
+/* Update of the 'automatic dungeon' task, one case per FldDungeonState: INITIALIZE waits for the teleport model, the
+ * floor script and the battle-effect tasks and starts the floor's DNG%02d.EPL effect, WAIT_EFFECT starts its slot,
+ * CREATE_FIELD rolls the floor effect, creates the 'field root' task for the current floor (K_Field_CreateRootTask)
+ * and, on the six block-start floors of the Journey, the block title task (WAIT_TRANSITION until it ends), IDLE waits
+ * for shouldShutdown, RELOAD_FIELD repeats CREATE_FIELD after a floor change, STOP ends the task. */
 // FUN_001bf570
 void* K_FldDungeon_UpdateTask(KwlnTask* dungeonTask)
 {
@@ -1501,12 +1515,12 @@ void* K_FldDungeon_UpdateTask(KwlnTask* dungeonTask)
             }
 
             dungeon->scrCdvd = NULL;
-            if (!func_001c0440())
+            if (!K_FldDungeon_CreateBattleEffectTasks())
             {
                 break;
             }
 
-            if (!func_001c0740())
+            if (!K_FldDungeon_AreBattleEffectTasksLoaded())
             {
                 break;
             }
@@ -1516,7 +1530,7 @@ void* K_FldDungeon_UpdateTask(KwlnTask* dungeonTask)
             {
                 sprintf(eplPath, "field/effect/DNG%02d.EPL",
                         dungeon->floorsData[dungeon->currFloor].effectId);
-                dungeon->effectEplTask = func_001a9080(dungeonTask, eplPath, -1, NULL);
+                dungeon->effectEplTask = K_FldFrame_CreateEplTask(dungeonTask, eplPath, -1, NULL);
             }
             else
             {
@@ -1538,7 +1552,7 @@ void* K_FldDungeon_UpdateTask(KwlnTask* dungeonTask)
             }
             if (dungeon->effectEplTask != NULL)
             {
-                if (!func_001a9180(dungeon->effectEplTask))
+                if (!K_FldFrame_IsEplLoaded(dungeon->effectEplTask))
                 {
                     break;
                 }
@@ -1549,13 +1563,13 @@ void* K_FldDungeon_UpdateTask(KwlnTask* dungeonTask)
             dungeon->state++;
 
         case FLDDUNGEON_STATE_CREATE_FIELD:
-            dungeon->encounterResult = func_001bf340(&dungeon->floorsData[dungeon->currFloor]);
+            dungeon->floorEffect = K_FldDungeon_RollFloorEffect(&dungeon->floorsData[dungeon->currFloor]);
             gFldDungeonTeleport.state = 0;
             dungeon->fieldFlags = dungeon->floorsData[dungeon->currFloor].fieldFlags | 0x80000000;
-            dungeon->fldRootTask = func_001ba5f0(dungeonTask,
+            dungeon->fldRootTask = K_Field_CreateRootTask(dungeonTask,
                                                   dungeon->floorsData[dungeon->currFloor].majorId,
                                                   dungeon->floorsData[dungeon->currFloor].minorId,
-                                                  (u16)dungeon->unk_08,
+                                                  (u16)dungeon->entryId,
                                                   0,
                                                   0,
                                                   dungeon->fieldFlags,
@@ -1581,7 +1595,7 @@ void* K_FldDungeon_UpdateTask(KwlnTask* dungeonTask)
 
             if (i < 6)
             {
-                func_001baa50(dungeon->fldRootTask, true);
+                K_Field_SetFadeInHold(dungeon->fldRootTask, true);
                 datSetFlag(FLG_NOW_LOADING_HIDDEN, true);
                 dungeon->transitionTask = Y_StParts_CreateStratumPartsProcTask(dungeonTask, 0, 0);
                 dungeon->state = FLDDUNGEON_STATE_WAIT_TRANSITION;
@@ -1624,14 +1638,14 @@ void* K_FldDungeon_UpdateTask(KwlnTask* dungeonTask)
             }
 
             dungeon->scrCdvd = NULL;
-            if (!func_001c0440() || !func_001c0740())
+            if (!K_FldDungeon_CreateBattleEffectTasks() || !K_FldDungeon_AreBattleEffectTasksLoaded())
             {
                 break;
             }
 
             if (dungeon->effectEplTask != NULL)
             {
-                if (!func_001a9180(dungeon->effectEplTask))
+                if (!K_FldFrame_IsEplLoaded(dungeon->effectEplTask))
                 {
                     break;
                 }
@@ -1639,13 +1653,13 @@ void* K_FldDungeon_UpdateTask(KwlnTask* dungeonTask)
                 dungeon->effectEplSlot = K_FldFrame_StartEplSlot(dungeon->effectEplTask, reloadEffectData);
             }
 
-            dungeon->encounterResult = func_001bf340(&dungeon->floorsData[dungeon->currFloor]);
+            dungeon->floorEffect = K_FldDungeon_RollFloorEffect(&dungeon->floorsData[dungeon->currFloor]);
             gFldDungeonTeleport.state = 0;
             dungeon->fieldFlags |= dungeon->floorsData[dungeon->currFloor].fieldFlags;
-            dungeon->fldRootTask = func_001ba5f0(dungeonTask,
+            dungeon->fldRootTask = K_Field_CreateRootTask(dungeonTask,
                                                   dungeon->floorsData[dungeon->currFloor].majorId,
                                                   dungeon->floorsData[dungeon->currFloor].minorId,
-                                                  (u16)dungeon->unk_08,
+                                                  (u16)dungeon->entryId,
                                                   0,
                                                   0,
                                                   dungeon->fieldFlags,
@@ -1671,7 +1685,7 @@ void* K_FldDungeon_UpdateTask(KwlnTask* dungeonTask)
 
             if (i < 6)
             {
-                func_001baa50(dungeon->fldRootTask, true);
+                K_Field_SetFadeInHold(dungeon->fldRootTask, true);
                 datSetFlag(FLG_NOW_LOADING_HIDDEN, true);
                 dungeon->transitionTask = Y_StParts_CreateStratumPartsProcTask(dungeonTask, 0, 0);
                 dungeon->state = FLDDUNGEON_STATE_WAIT_TRANSITION;
@@ -1686,7 +1700,7 @@ void* K_FldDungeon_UpdateTask(KwlnTask* dungeonTask)
             if (kwlnTaskExists(dungeon->transitionTask) != true)
             {
                 datSetFlag(FLG_NOW_LOADING_HIDDEN, false);
-                func_001baa50(dungeon->fldRootTask, false);
+                K_Field_SetFadeInHold(dungeon->fldRootTask, false);
                 dungeon->state = FLDDUNGEON_STATE_IDLE;
             }
             break;
@@ -1698,6 +1712,9 @@ void* K_FldDungeon_UpdateTask(KwlnTask* dungeonTask)
     return KWLNTASK_CONTINUE;
 }
 
+/* Destroy of the dungeon task: destroys the battle-effect tasks and the floor script memory, clears gDungeonTask and
+ * gMtScene->fldMajorId, frees the saved field resource slots (gFldDungeonRcRes) and the teleport pad model, then the
+ * work. */
 // FUN_001bfaf0
 void K_FldDungeon_DestroyTask(KwlnTask* dungeonTask)
 {
@@ -1712,7 +1729,7 @@ void K_FldDungeon_DestroyTask(KwlnTask* dungeonTask)
     {
         if (gFldDungeonRcRes[i] != NULL)
         {
-            func_001b3c90(gFldDungeonRcRes[i]);
+            FldRc_Destroy(gFldDungeonRcRes[i]);
             gFldDungeonRcRes[i] = NULL;
         }
     }
@@ -1727,8 +1744,10 @@ void K_FldDungeon_DestroyTask(KwlnTask* dungeonTask)
     RwFree(dungeonTask->workData);
 }
 
+/* Creates the 'automatic dungeon' task for a floor (the work holds currFloor and entryId); from floor 2 on it also
+ * starts loading the teleport pad model (FOBJ000.RMD), the floor script and the battle-effect archive. */
 // FUN_001bfbc0
-KwlnTask* K_FldDungeon_CreateTask(KwlnTask* parentTask, u32 floor, u32 unk08Value)
+KwlnTask* K_FldDungeon_CreateTask(KwlnTask* parentTask, u32 floor, u32 entryId)
 {
     KwlnTask* dungeonTask;
     FldDungeon* dungeon;
@@ -1747,7 +1766,7 @@ KwlnTask* K_FldDungeon_CreateTask(KwlnTask* parentTask, u32 floor, u32 unk08Valu
                                                                 dungeon);
 
     dungeon->currFloor = floor;
-    dungeon->unk_08 = unk08Value;
+    dungeon->entryId = entryId;
 
     if (floor > 1)
     {
@@ -1758,14 +1777,18 @@ KwlnTask* K_FldDungeon_CreateTask(KwlnTask* parentTask, u32 floor, u32 unk08Valu
 
         dungeon->scrCdvd = K_FldDungeon_RequestScript();
 
-        K_FldDungeon_FUN_001c03f0();
+        K_FldDungeon_RequestBattleEffectArchive();
     }
 
     return dungeonTask;
 }
 
+/* Starts the move to the next floor: stops the dungeon battle effects and the party's bad-status effects, replaces
+ * the floor effect when the next floor's effectId differs, requests the next floor's script, flags a field reload
+ * when the next floor uses another map, advances currFloor, asks the field root task to shut down and sets the
+ * dungeon state to UNK_04. */
 // FUN_001bfcc0
-void func_001bfcc0(void)
+void K_FldDungeon_BeginNextFloor(void)
 {
     FldDungeon* dungeon;
     char eplPath[48];
@@ -1776,7 +1799,7 @@ void func_001bfcc0(void)
     }
 
     dungeon = DUNGEON_GET_WORK();
-    dungeon->unk_08 = 0;
+    dungeon->entryId = 0;
     K_FldFrame_StopAllEplSlots(K_Field_Get()->battleEffectTasks[3]);
     K_FldUnit_DestroyPcBadstatTasks();
 
@@ -1791,7 +1814,7 @@ void func_001bfcc0(void)
         {
             sprintf(eplPath, "field/effect/DNG%02d.EPL",
                     dungeon->floorsData[dungeon->currFloor + 1].effectId);
-            dungeon->effectEplTask = func_001a9080(
+            dungeon->effectEplTask = K_FldFrame_CreateEplTask(
                 gDungeonTask, eplPath, -1, NULL);
         }
         else
@@ -1813,7 +1836,7 @@ void func_001bfcc0(void)
                                                MDL_READASYNC);
         }
         dungeon->scrCdvd = K_FldDungeon_RequestScript();
-        K_FldDungeon_FUN_001c03f0();
+        K_FldDungeon_RequestBattleEffectArchive();
     }
 
     if (dungeon->floorsData[dungeon->currFloor].majorId !=
@@ -1822,13 +1845,13 @@ void func_001bfcc0(void)
             dungeon->floorsData[dungeon->currFloor + 1].minorId)
     {
         dungeon->fieldFlags |= 0x80000000;
-        if (K_Scene_001a0250() == true || func_001a02c0() == true)
+        if (K_Scene_IsRandomDungeonFloor() == true || K_Scene_IsBossFloor() == true)
         {
             for (i = 0; i < 9; i++)
             {
                 if (gFldDungeonRcRes[i] != NULL)
                 {
-                    func_001b3c90(gFldDungeonRcRes[i]);
+                    FldRc_Destroy(gFldDungeonRcRes[i]);
                     gFldDungeonRcRes[i] = NULL;
                 }
             }
@@ -1916,31 +1939,33 @@ u32 K_FldDungeon_GetScrSize(void)
 }
 
 // FUN_001c0040
-u32 K_FldDungeon_GetEncounterResult(void)
+u32 K_FldDungeon_GetFloorEffect(void)
 {
     if (gDungeonTask == NULL)
     {
         return 0;
     }
-    return DUNGEON_GET_WORK()->encounterResult;
+    return DUNGEON_GET_WORK()->floorEffect;
 }
 
+/* Experience multiplier of the current floor effect: 2.0 when FldDungeon.floorEffect is 1 (more Shadows) or 3 (gold
+ * Shadows), else 1.0. */
 // FUN_001c0070
-f32 func_001c0070(void)
+f32 K_FldDungeon_GetExpMultiplier(void)
 {
     f32 result;
-    s32 encounterResult;
+    s32 floorEffect;
 
     result = 1.0f;
     if (gDungeonTask == NULL)
     {
-        encounterResult = 0;
+        floorEffect = 0;
     }
     else
     {
-        encounterResult = DUNGEON_GET_WORK()->encounterResult;
+        floorEffect = DUNGEON_GET_WORK()->floorEffect;
     }
-    switch (encounterResult)
+    switch (floorEffect)
     {
         case 1:
         case 3:
@@ -1962,6 +1987,8 @@ void K_FldDungeon_StopEffectEpl(void)
     }
 }
 
+/* Starts one instance of the floor's effect at the origin (a zeroed position): does nothing without a dungeon task or
+ * effect task, otherwise stores the slot K_FldFrame_StartEplSlot returns in effectEplSlot. */
 // FUN_001c0110
 void K_FldDungeon_StartEffectEpl(void)
 {
@@ -2018,6 +2045,9 @@ HCdvd* K_FldDungeon_RequestScript(void)
     return cdvd;
 }
 
+/* Copies the loaded dungeon script file (request scrCdvd) into an RwCalloc'd buffer (scrMemory / scrSize) and
+ * releases the request; returns 1 when there is no dungeon task or no request or the copy is done, 0 while the file
+ * is still loading. */
 // FUN_001c0210. Allocate a new memory block to store tartarus main script by copying H_Cdvd's 'fileMemory'
 u32 K_FldDungeon_CreateScrMemory(HCdvd* scrCdvd)
 {
@@ -2118,7 +2148,7 @@ u32 K_FldDungeon_IsRequestLoaded(HCdvd* cdvd)
 
 
 // FUN_001c03f0
-void K_FldDungeon_FUN_001c03f0(void)
+void K_FldDungeon_RequestBattleEffectArchive(void)
 {
     Field* field;
 
@@ -2130,8 +2160,11 @@ void K_FldDungeon_FUN_001c03f0(void)
 }
 
 
+/* Poll: once the btl_eff.pac archive request has loaded it creates the ten epl tasks of Field.battleEffectTasks[0..9]
+ * (ENCONT_N, F_MOUDOK, F_SAISEI, F_DAMEJI, F_SIBOU, F_HAKEN, F_KAIFKU, AEGIS_MAZ, AEGIS_R, IMPACT_F) from it; returns
+ * 1 when no request is pending, 0 while it loads. */
 // FUN_001c0440
-u32 func_001c0440(void)
+u32 K_FldDungeon_CreateBattleEffectTasks(void)
 {
     if (sDngBtlEffectCdvd == NULL)
     {
@@ -2145,43 +2178,43 @@ u32 func_001c0440(void)
     if (K_Field_Get()->battleEffectTasks[0] == NULL)
     {
         K_Field_Get()->battleEffectTasks[0] =
-            func_001a9080(NULL, "field/btl_effect/ENCONT_N.EPL", 30,
+            K_FldFrame_CreateEplTask(NULL, "field/btl_effect/ENCONT_N.EPL", 30,
                           sDngBtlEffectCdvd);
     }
     if (K_Field_Get()->battleEffectTasks[1] == NULL)
     {
         K_Field_Get()->battleEffectTasks[1] =
-            func_001a9080(NULL, "field/btl_effect/F_MOUDOK.EPL", -1,
+            K_FldFrame_CreateEplTask(NULL, "field/btl_effect/F_MOUDOK.EPL", -1,
                           sDngBtlEffectCdvd);
     }
     if (K_Field_Get()->battleEffectTasks[2] == NULL)
     {
         K_Field_Get()->battleEffectTasks[2] =
-            func_001a9080(NULL, "field/btl_effect/F_SAISEI.EPL", 60,
+            K_FldFrame_CreateEplTask(NULL, "field/btl_effect/F_SAISEI.EPL", 60,
                           sDngBtlEffectCdvd);
     }
     if (K_Field_Get()->battleEffectTasks[3] == NULL)
     {
         K_Field_Get()->battleEffectTasks[3] =
-            func_001a9080(NULL, "field/btl_effect/F_DAMEJI.EPL", -1,
+            K_FldFrame_CreateEplTask(NULL, "field/btl_effect/F_DAMEJI.EPL", -1,
                           sDngBtlEffectCdvd);
     }
     if (K_Field_Get()->battleEffectTasks[4] == NULL)
     {
         K_Field_Get()->battleEffectTasks[4] =
-            func_001a9080(NULL, "field/btl_effect/F_SIBOU.EPL", 40,
+            K_FldFrame_CreateEplTask(NULL, "field/btl_effect/F_SIBOU.EPL", 40,
                           sDngBtlEffectCdvd);
     }
     if (K_Field_Get()->battleEffectTasks[5] == NULL)
     {
         K_Field_Get()->battleEffectTasks[5] =
-            func_001a9080(NULL, "field/btl_effect/F_HAKEN.EPL", 30,
+            K_FldFrame_CreateEplTask(NULL, "field/btl_effect/F_HAKEN.EPL", 30,
                           sDngBtlEffectCdvd);
     }
     if (K_Field_Get()->battleEffectTasks[6] == NULL)
     {
         K_Field_Get()->battleEffectTasks[6] =
-            func_001a9080(NULL, "field/btl_effect/F_KAIFKU.EPL", 40,
+            K_FldFrame_CreateEplTask(NULL, "field/btl_effect/F_KAIFKU.EPL", 40,
                           sDngBtlEffectCdvd);
     }
     if (datGetScenarioMode() == SCENARIO_MODE_JOURNEY)
@@ -2191,33 +2224,33 @@ u32 func_001c0440(void)
     if (K_Field_Get()->battleEffectTasks[7] == NULL)
     {
         K_Field_Get()->battleEffectTasks[7] =
-            func_001a9080(NULL, "field/btl_effect/AEGIS_MAZ.EPL", 8,
+            K_FldFrame_CreateEplTask(NULL, "field/btl_effect/AEGIS_MAZ.EPL", 8,
                           sDngBtlEffectCdvd);
     }
     if (K_Field_Get()->battleEffectTasks[8] == NULL)
     {
         K_Field_Get()->battleEffectTasks[8] =
-            func_001a9080(NULL, "field/btl_effect/AEGIS_R.EPL", 20,
+            K_FldFrame_CreateEplTask(NULL, "field/btl_effect/AEGIS_R.EPL", 20,
                           sDngBtlEffectCdvd);
     }
     if (K_Field_Get()->battleEffectTasks[9] == NULL)
     {
         K_Field_Get()->battleEffectTasks[9] =
-            func_001a9080(NULL, "field/btl_effect/IMPACT_F.EPL", 50,
+            K_FldFrame_CreateEplTask(NULL, "field/btl_effect/IMPACT_F.EPL", 50,
                           sDngBtlEffectCdvd);
     }
     return true;
 }
 
 // FUN_001c0740
-u32 func_001c0740(void)
+u32 K_FldDungeon_AreBattleEffectTasksLoaded(void)
 {
     s32 i;
 
     for (i = 0; i < 10; i++)
     {
         if (K_Field_Get()->battleEffectTasks[i] != NULL &&
-            !func_001a9180(K_Field_Get()->battleEffectTasks[i]))
+            !K_FldFrame_IsEplLoaded(K_Field_Get()->battleEffectTasks[i]))
         {
             return false;
         }
@@ -2245,6 +2278,9 @@ void K_FldDungeon_DestroyBattleEffectTasks(void)
     }
 }
 
+/* Update of the 'atomic fade CTL' task of a room node: state 0 moves the node's alpha toward the goal by (alpha -
+ * goal) / frames each update (frames counts down), then sets it to the goal and goes to state 1; state 1 stops the
+ * task. */
 // FUN_001C0880
 void* K_FldDungeon_UpdateAtomicFadeCtlTask(KwlnTask* task)
 {
@@ -2281,7 +2317,7 @@ void* K_FldDungeon_UpdateAtomicFadeCtlTask(KwlnTask* task)
 }
 
 // FUN_001c0920
-void func_001c0920(KwlnTask* task)
+void K_FldDungeon_DestroyAtomicFadeCtlTask(KwlnTask* task)
 {
     DungeonNodeFadeWork* work;
 
@@ -2472,12 +2508,12 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                         line.start.x += direction.x;
                         line.start.y += direction.y;
                         line.start.z += direction.z;
-                        func_001ad050(mdlGetClump(modelFld->mdl), &sphere, &line, &query);
+                        K_FldFrame_FindTransWallsInClump(mdlGetClump(modelFld->mdl), &sphere, &line, &query);
                         line.start = cameraFrame->pos;
                         line.start.x -= direction.x;
                         line.start.y -= direction.y;
                         line.start.z -= direction.z;
-                        func_001ad050(mdlGetClump(modelFld->mdl), &sphere, &line, &query);
+                        K_FldFrame_FindTransWallsInClump(mdlGetClump(modelFld->mdl), &sphere, &line, &query);
                         if (query.itemCount > 0)
                         {
                             if (modelFld->fadeTask == NULL && mdlGetColor(modelFld->mdl)->a == 0xff)
@@ -2544,11 +2580,11 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                         line.start.x += direction.x;
                                         line.start.y += direction.y;
                                         line.start.z += direction.z;
-                                        func_001ad220(node, &line, &query);
+                                        K_FldFrame_FindTransWallsInAtomic(node, &line, &query);
                                         swap0 = line.start;
                                         line.start = line.end;
                                         line.end = swap0;
-                                        func_001ad220(node, &line, &query);
+                                        K_FldFrame_FindTransWallsInAtomic(node, &line, &query);
                                         swap1 = line.start;
                                         line.start = line.end;
                                         line.end = swap1;
@@ -2556,18 +2592,18 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                         line.start.x -= direction.x;
                                         line.start.y -= direction.y;
                                         line.start.z -= direction.z;
-                                        func_001ad220(node, &line, &query);
+                                        K_FldFrame_FindTransWallsInAtomic(node, &line, &query);
                                         swap2 = line.start;
                                         line.start = line.end;
                                         line.end = swap2;
-                                        func_001ad220(node, &line, &query);
+                                        K_FldFrame_FindTransWallsInAtomic(node, &line, &query);
                                         swap3 = line.start;
                                         line.start = line.end;
                                         line.end = swap3;
                                         if (func_001a01c0() == 0)
                                         {
                                             line.start = cameraFrame->pos;
-                                            func_001ad220(node, &line, &query);
+                                            K_FldFrame_FindTransWallsInAtomic(node, &line, &query);
                                         }
                                         if (gMtScene->fldMajorId == 0x23)
                                         {
@@ -2587,7 +2623,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                             special.end.x = special.end.x + sideFrame->pos.x;
                                             special.end.y = special.end.y + sideFrame->pos.y;
                                             special.end.z = special.end.z + sideFrame->pos.z;
-                                            func_001ad220(node, &special, &query);
+                                            K_FldFrame_FindTransWallsInAtomic(node, &special, &query);
                                         }
                                         if (query.count > 0)
                                         {
@@ -2600,7 +2636,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                                 }
                                                 else
                                                 {
-                                                    child = kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, func_001c0920, nodeWorkA);
+                                                    child = kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, K_FldDungeon_DestroyAtomicFadeCtlTask, nodeWorkA);
                                                     nodeWorkA->node = node;
                                                     nodeWorkA->frames = 5;
                                                     nodeWorkA->goal = 0.0f;
@@ -2616,7 +2652,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                                 nodeWorkA = RwCalloc(1, 0x14, rwMEMHINTDUR_GLOBAL);
                                                 if (nodeWorkA != NULL)
                                                 {
-                                                    kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, func_001c0920, nodeWorkA);
+                                                    kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, K_FldDungeon_DestroyAtomicFadeCtlTask, nodeWorkA);
                                                     nodeWorkA->node = node;
                                                     nodeWorkA->frames = 10;
                                                     nodeWorkA->goal = 1.0f;
@@ -2642,11 +2678,11 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                         line.start.x += direction.x;
                                         line.start.y += direction.y;
                                         line.start.z += direction.z;
-                                        func_001ad220(node, &line, &query);
+                                        K_FldFrame_FindTransWallsInAtomic(node, &line, &query);
                                         swap4 = line.start;
                                         line.start = line.end;
                                         line.end = swap4;
-                                        func_001ad220(node, &line, &query);
+                                        K_FldFrame_FindTransWallsInAtomic(node, &line, &query);
                                         swap5 = line.start;
                                         line.start = line.end;
                                         line.end = swap5;
@@ -2654,11 +2690,11 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                         line.start.x -= direction.x;
                                         line.start.y -= direction.y;
                                         line.start.z -= direction.z;
-                                        func_001ad220(node, &line, &query);
+                                        K_FldFrame_FindTransWallsInAtomic(node, &line, &query);
                                         swap6 = line.start;
                                         line.start = line.end;
                                         line.end = swap6;
-                                        func_001ad220(node, &line, &query);
+                                        K_FldFrame_FindTransWallsInAtomic(node, &line, &query);
                                         swap7 = line.start;
                                         line.start = line.end;
                                         line.end = swap7;
@@ -2673,7 +2709,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                                 }
                                                 else
                                                 {
-                                                    child = kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, func_001c0920, nodeWorkB);
+                                                    child = kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, K_FldDungeon_DestroyAtomicFadeCtlTask, nodeWorkB);
                                                     nodeWorkB->node = node;
                                                     nodeWorkB->frames = 5;
                                                     nodeWorkB->goal = 0.0f;
@@ -2689,7 +2725,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                                 nodeWorkB = RwCalloc(1, 0x14, rwMEMHINTDUR_GLOBAL);
                                                 if (nodeWorkB != NULL)
                                                 {
-                                                    kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, func_001c0920, nodeWorkB);
+                                                    kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, K_FldDungeon_DestroyAtomicFadeCtlTask, nodeWorkB);
                                                     nodeWorkB->node = node;
                                                     nodeWorkB->frames = 10;
                                                     nodeWorkB->goal = 1.0f;
@@ -2715,11 +2751,11 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                         line.start.x += direction.x;
                                         line.start.y += direction.y;
                                         line.start.z += direction.z;
-                                        func_001ad220(node, &line, &query);
+                                        K_FldFrame_FindTransWallsInAtomic(node, &line, &query);
                                         swap8 = line.start;
                                         line.start = line.end;
                                         line.end = swap8;
-                                        func_001ad220(node, &line, &query);
+                                        K_FldFrame_FindTransWallsInAtomic(node, &line, &query);
                                         swap9 = line.start;
                                         line.start = line.end;
                                         line.end = swap9;
@@ -2727,11 +2763,11 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                         line.start.x -= direction.x;
                                         line.start.y -= direction.y;
                                         line.start.z -= direction.z;
-                                        func_001ad220(node, &line, &query);
+                                        K_FldFrame_FindTransWallsInAtomic(node, &line, &query);
                                         swap10 = line.start;
                                         line.start = line.end;
                                         line.end = swap10;
-                                        func_001ad220(node, &line, &query);
+                                        K_FldFrame_FindTransWallsInAtomic(node, &line, &query);
                                         swap11 = line.start;
                                         line.start = line.end;
                                         line.end = swap11;
@@ -2746,7 +2782,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                                 }
                                                 else
                                                 {
-                                                    child = kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, func_001c0920, nodeWorkC);
+                                                    child = kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, K_FldDungeon_DestroyAtomicFadeCtlTask, nodeWorkC);
                                                     nodeWorkC->node = node;
                                                     nodeWorkC->frames = 5;
                                                     nodeWorkC->goal = 0.0f;
@@ -2762,7 +2798,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                                 nodeWorkC = RwCalloc(1, 0x14, rwMEMHINTDUR_GLOBAL);
                                                 if (nodeWorkC != NULL)
                                                 {
-                                                    kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, func_001c0920, nodeWorkC);
+                                                    kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, K_FldDungeon_DestroyAtomicFadeCtlTask, nodeWorkC);
                                                     nodeWorkC->node = node;
                                                     nodeWorkC->frames = 10;
                                                     nodeWorkC->goal = 1.0f;
@@ -2814,7 +2850,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
 
 
 
-/* Removing this pragma leaves func_001ba8d0 at normalized_diff 132 (object 372B); with it, normalized_diff 0 (object 376B) — measured W310. */
+/* Removing this pragma leaves K_Field_RequestShutdown at normalized_diff 132 (object 372B); with it, normalized_diff 0 (object 376B) — measured W310. */
 
 
 
@@ -2831,6 +2867,8 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
 
 
 
+/* Destroy of the transparent-wall controller: for every visible FLD model that is fully transparent (alpha 0) it
+ * starts a 1-frame 'RMD fade CTL' task to alpha 255 so no model stays hidden, then frees the work. */
 // FUN_001c1e20
 void K_FldDungeon_DestroyTransWallCtlTask(KwlnTask* transWallTask)
 {
@@ -2869,6 +2907,8 @@ void K_FldDungeon_DestroyTransWallCtlTask(KwlnTask* transWallTask)
     RwFree(transWallTask->workData);
 }
 
+/* Creates the 'trans wall CTL' task (priority 0x83d) with a 0x20c-byte TransWallCtlWork that keeps the hero's
+ * collision controller task; the update fades the room walls between the camera and the hero. */
 // FUN_001C1F30
 KwlnTask* K_FldDungeon_CreateTransWallCtlTask(KwlnTask* parentTask, KwlnTask* collisionTask)
 {
@@ -2910,7 +2950,7 @@ void K_FldDungeon_SetTransWallCollisionTask(KwlnTask* transWallTask, KwlnTask* c
 }
 
 // FUN_001C2010
-u32 FUN_001c2010(void)
+u32 K_Cmd_CHANGE_FIELD(void)
 {
     FieldSequenceData data;
 
@@ -2918,15 +2958,15 @@ u32 FUN_001c2010(void)
     memset(&data, 0, sizeof(data));
     data.majorId = (u16)scrGetIntPara(0);
     data.minorId = (u16)scrGetIntPara(1);
-    data.unk_04 = (u16)scrGetIntPara(2);
+    data.entryId = (u16)scrGetIntPara(2);
     data.altMinorId = (u16)scrGetIntPara(3);
     adminiChangeSeq(ADMINI_SEQ_FIELD, &data, 0x1c, false);
-    func_001d0270();
+    K_FldUnit_SuspendThinkTasks();
 
     return true;
 }
 
-/* W377: opt_loop_invariants on improves func_001bd450 (nd439 -> nd431; object 1132/1136). */
+/* W377: opt_loop_invariants on improves K_FldDungeon_GenerateLayout (nd439 -> nd431; object 1132/1136). */
 // FUN_001C20B0
 u32 FUN_001c20b0(void)
 {
@@ -2937,16 +2977,19 @@ u32 FUN_001c20b0(void)
     memset(&data, 0, sizeof(data));
     data.majorId = (u16)scrGetIntPara(0);
     data.minorId = (u16)scrGetIntPara(1);
-    data.unk_04 = (u16)scrGetIntPara(2);
+    data.entryId = (u16)scrGetIntPara(2);
     data.altMinorId = (u16)scrGetIntPara(3);
     adminiChangeSeq(ADMINI_SEQ_FIELD, &data, 0x1c, false);
-    func_001d0270();
+    K_FldUnit_SuspendThinkTasks();
 
     return true;
 }
 
+/* Script command 118: sets no active social link (0xff), then reads the event id, variant and sub-variant from the
+ * script and, on the first call (command timer 0), starts the ADMINI_SEQ_FIELD2 sequence with them; after more than
+ * 10 timer ticks it returns true once no admini sequence is running or queued, false until then. */
 // FUN_001C2160
-u32 FUN_001c2160(void)
+u32 K_Cmd_CALL_EVENT(void)
 {
     SocialLinkSequenceData data;
     s32 cmdTimer;
@@ -2972,9 +3015,9 @@ u32 FUN_001c2160(void)
     return false;
 }
 
-/* W377: stacking opt_loop_invariants on and opt_dead_assignments off improves func_001bd950 (nd3513 -> nd2143; object 6328/6352). */
+/* W377: stacking opt_loop_invariants on and opt_dead_assignments off improves K_FldDungeon_UpdateCellVisibility (nd3513 -> nd2143; object 6328/6352). */
 // FUN_001C2240
-u32 FUN_001c2240(void)
+u32 K_Cmd_CALL_LINK_EVENT(void)
 {
     SocialLinkSequenceData data;
     s32 socialLink;
@@ -3004,25 +3047,28 @@ u32 FUN_001c2240(void)
 }
 
 // FUN_001C2340
-u32 FUN_001c2340(void)
+u32 K_Cmd_CHANGE_DUNGEON_FLOOR(void)
 {
     SeqDungeon data;
 
     func_0017f8d0();
     data.floor = (u32)scrGetIntPara(0);
-    data.unk_04 = 0;
+    data.entryId = 0;
     if (data.floor == 1)
     {
         gDungeonSequenceFlag = 1;
     }
     adminiChangeSeq(ADMINI_SEQ_DUNGEON, &data, sizeof(data), false);
-    func_001d0270();
+    K_FldUnit_SuspendThinkTasks();
 
     return true;
 }
 
+/* Script command 296: starts the ADMINI_SEQ_DUNGEON sequence for floor = parameter 0 with parameter 1 as the entry
+ * marker (gDungeonSequenceFlag = 1 for floor 1), then sets the suspended flag on every party unit's think task;
+ * returns true. */
 // FUN_001C23B0
-u32 FUN_001c23b0(void)
+u32 K_Cmd_CHANGE_DUNGEON_FLOOR_AT_ENTRY(void)
 {
     SeqDungeon data;
     s32 i;
@@ -3030,7 +3076,7 @@ u32 FUN_001c23b0(void)
 
     func_0017f8d0();
     data.floor = (u32)scrGetIntPara(0);
-    data.unk_04 = (u32)scrGetIntPara(1);
+    data.entryId = (u32)scrGetIntPara(1);
     if (data.floor == 1)
     {
         gDungeonSequenceFlag = 1;

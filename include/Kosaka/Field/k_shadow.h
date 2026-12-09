@@ -43,9 +43,9 @@ u32 K_FldShadow_Draw(f32 xLeft, f32 yTop, f32 xRight, f32 yBot, const RwRGBA* to
 extern u32 gFldShadowCharRenderGuard; // 007cc1ec
 extern u32 gFldShadowRenderActive; // 007ce158
 
-void func_0019c310(KwlnTask* renderTexTask, u16 mode);
+void K_FldShadow_SetRenderTexMode(KwlnTask* renderTexTask, u16 mode);
 
-void func_0019c2f0(KwlnTask* renderTexTask, u32 value);
+void K_FldShadow_SetRenderTexPaused(KwlnTask* renderTexTask, u32 value);
 
 s32 FldShadow_InstallIntcHandler(void);
 

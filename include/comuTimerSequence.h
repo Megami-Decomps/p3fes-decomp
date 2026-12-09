@@ -52,7 +52,7 @@ typedef struct ComuTimerSeqReq
     u32 unk_18;      // 0x18
 } ComuTimerSeqReq;
 
-// 28 bytes. Payload of adminiChangeSeq(ADMINI_SEQ_FIELD): changes the field map (K_Seq_CallField reads the five u16 as func_001ba5f0's majorId, minorId, slot 0x04, slot 0x06, altMinorId)
+// 28 bytes. Payload of adminiChangeSeq(ADMINI_SEQ_FIELD): changes the field map (K_Seq_CallField reads the five u16 as K_Field_CreateRootTask's majorId, minorId, slot 0x04, slot 0x06, altMinorId)
 typedef struct ComuFieldSeqReq
 {
     u16 majorId;     // 0x00

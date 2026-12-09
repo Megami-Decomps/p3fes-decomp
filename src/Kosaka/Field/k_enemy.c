@@ -88,7 +88,7 @@ typedef struct FldMarkerListNode
 
 
 
-/* Removing this worsens func_001d0880 (nd485 -> nd512) - measured W161. */
+/* Removing this worsens K_FldUnit_PickEnemySpawnMarker (nd485 -> nd512) - measured W161. */
 
 
 // Measured opt_loop_invariants on: nd491 -> 418, object 804/864; retained (under window).
@@ -108,7 +108,7 @@ typedef struct FldMarkerListNode
 
 
 
-/* Removing this worsens func_001d2300 (nd502 -> nd511) - measured W161. */
+/* Removing this worsens K_FldObject_PickSpawnMarker (nd502 -> nd511) - measured W161. */
 
 
 // Measured opt_dead_assignments off: nd1517 -> 1499, object 2116/2192; retained (under window).
@@ -138,7 +138,7 @@ typedef struct FldMarkerListNode
 #pragma opt_propagation off
 
 // FUN_001d43e0
-u32 func_001d43e0(void* object)
+u32 K_FldEnemy_InstallTable(void* object)
 {
     HCdvd* cdvd;
     u32 fileSize;
@@ -148,10 +148,10 @@ u32 func_001d43e0(void* object)
         return 0;
     }
     cdvd = (HCdvd*)object;
-    gUnitRadiusTable = gFldEnemyTableBuffer;
+    gUnitRadiusTable = gFldEnemyTableBuffer.radius;
     fileSize = cdvd->fileSize;
-    memcpy(gFldEnemyTableBuffer, cdvd->fileMemory, fileSize);
-    DAT_007ce294 = &gUnitRadiusTable[6];
+    memcpy(&gFldEnemyTableBuffer, cdvd->fileMemory, fileSize);
+    gFldWeaponTimings = (FldEventWeaponTiming*)&gUnitRadiusTable[6];
     H_Cdvd_Destroy(cdvd);
     return 1;
 }

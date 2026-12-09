@@ -392,7 +392,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
             break;
 
         case 4:
-            if (func_001b07d0() != 0)
+            if (K_Fldrc_ArePacksLoaded() != 0)
             {
                 K_Fldrc_DestroyArchives();
                 work->state = 5;

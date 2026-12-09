@@ -144,9 +144,9 @@ extern RwRGBAReal gBtlUnitLightColorB;
  * flag. The flag is declared unsized: a sized word would be gp-relative, retail stores it with lui/sw. */
 
 RwRGBAReal* K_Scene_GetCharAmbLightColor(void);
-void* func_001a0700(u16 resTypeId);
-void* func_001a08e0(u16 resTypeId);
-void func_0019f8f0(const RwRGBAReal* color);
+void* K_Scene_GetResAmbLightColor(u16 resTypeId);
+void* K_Scene_GetResDirLightMat(u16 resTypeId);
+void K_Scene_SetFieldColorScale(const RwRGBAReal* color);
 
 extern char DAT_006935c0[];
 
@@ -1617,7 +1617,7 @@ void btlMainInitLightSetsFromScene(void)
     gBtl->lightSets[1].ambient = *color;
     color = K_Scene_GetCharDirLightColor();
     gBtl->lightSets[1].directional = *color;
-    matrix = func_001a0a50();
+    matrix = K_Scene_GetCharDirLightMat();
     RtQuatConvertFromMatrix(&gBtl->lightSets[1].direction, matrix);
     memcpy(&gBtl->lightSets[2], &gBtl->lightSets[1], sizeof(BtlLightSet));
 
@@ -1885,7 +1885,7 @@ void func_0029ee20(BtlUnit* unit)
             light.up = up;
             dstf = (f32*)FUN_001a07f0(unit->resTypeId);
             *(RwRGBAReal*)dstf = unit->lightColor;
-            *(RwMatrix*)func_001a08e0(unit->resTypeId) = light;
+            *(RwMatrix*)K_Scene_GetResDirLightMat(unit->resTypeId) = light;
             break;
         }
         case 2:
@@ -1893,7 +1893,7 @@ void func_0029ee20(BtlUnit* unit)
             f32* dstf;
 
             RwMatrixRotate(&light, &gBtlAxisX, -90.0f, rwCOMBINEREPLACE);
-            dstf = (f32*)func_001a0700(unit->resTypeId);
+            dstf = (f32*)K_Scene_GetResAmbLightColor(unit->resTypeId);
             red = gBtlUnitLightColorA.r;
             green = gBtlUnitLightColorA.g;
             blue = gBtlUnitLightColorA.b;
@@ -1911,7 +1911,7 @@ void func_0029ee20(BtlUnit* unit)
             dstf[1] = green;
             dstf[2] = blue;
             dstf[3] = alpha;
-            *(RwMatrix*)func_001a08e0(unit->resTypeId) = light;
+            *(RwMatrix*)K_Scene_GetResDirLightMat(unit->resTypeId) = light;
             break;
         }
         default:
@@ -2238,7 +2238,7 @@ u32 btlMainUpdateColorWorkPacket(void* workData)
         color.b = firstB + secondB * ratio;
         color.a = 1.0f;
         gBtl->tints[0] = color;
-        func_0019f8f0(&color);
+        K_Scene_SetFieldColorScale(&color);
 
         firstR = work->current1.r * inverse;
         firstG = work->current1.g * inverse;
@@ -2267,7 +2267,7 @@ u32 btlMainUpdateColorWorkPacket(void* workData)
     }
     else
     {
-        func_0019f8f0(&work->target0);
+        K_Scene_SetFieldColorScale(&work->target0);
         gBtl->tints[0] = work->target0;
         gBtl->lightSets[1].ambient = work->target1;
         gBtl->lightSets[1].directional = work->target2;
@@ -2416,7 +2416,7 @@ u32 btlMainUpdateFadePacket(void* workData)
         color.b = firstB + secondB * ratio;
         color.a = 1.0f;
         gBtl->tints[0] = color;
-        func_0019f8f0(&color);
+        K_Scene_SetFieldColorScale(&color);
 
         firstR = work->start[1].r * inverse;
         firstG = work->start[1].g * inverse;
@@ -2504,7 +2504,7 @@ u32 btlMainUpdateFadePacket(void* workData)
     }
     else
     {
-        func_0019f8f0(&target);
+        K_Scene_SetFieldColorScale(&target);
         gBtl->tints[0] = target;
         *K_Scene_GetFldAmbLightColor() = gBtl->lightSets[0].ambient;
         *K_Scene_GetFldDirLightColor() = gBtl->lightSets[0].directional;

@@ -15,9 +15,9 @@ typedef struct FldDungeonFloorData
 {
     u16 majorId;        // 0x00
     u16 minorId;        // 0x02
-    s16 teleportChance; // 0x04. Percent chance of a teleport marker on the floor: K_FldDungeon_UpdateTask passes it as func_001ba5f0's param10, stored as Field.teleportChance
-    u8 minRooms;        // 0x06. Minimum room count the generated floor must have (func_001ba5f0 param8, stored as Field.dungeonMinRooms; the generator retries outside the range)
-    u8 maxRooms;        // 0x07. Maximum room count of the generated floor (func_001ba5f0 param9, stored as Field.dungeonMaxRooms)
+    s16 teleportChance; // 0x04. Percent chance of a teleport marker on the floor: K_FldDungeon_UpdateTask passes it as K_Field_CreateRootTask's teleportChance argument, stored as Field.teleportChance
+    u8 minRooms;        // 0x06. Minimum room count the generated floor must have (K_Field_CreateRootTask's minRooms argument, stored as Field.dungeonMinRooms; the generator retries outside the range)
+    u8 maxRooms;        // 0x07. Maximum room count of the generated floor (K_Field_CreateRootTask's maxRooms argument, stored as Field.dungeonMaxRooms)
     u32 fieldFlags;     // 0x08
     u8 blockId;         // 0x0c. Tartarus block id: K_Field_UpdateRootTask passes it to K_FldDungeon_RequestBlockScript, which loads field/script/dungeonat%02d.bf
     u8 effectId;        // 0x0d

@@ -23,7 +23,7 @@
 #include "Scene/mt_sceneFunc.h"
 
 extern void SceneDraw_SetCustomLight(u16 resTypeId, u32 customLight);
-extern RwRGBAReal* func_001a0d40(void);
+extern RwRGBAReal* K_Scene_GetNpcDirLightColor(void);
 
 typedef u8 bool;
 #ifndef CONCAT44
@@ -1479,8 +1479,8 @@ EvtLightBurst* FUN_0038ab00(s32 mode, u16 resId)
     burst->count = total;
     burst->value = mode;
     burst->entries = rows;
-    color = func_001a0d00();
-    matrix = func_001a0d80();
+    color = K_Scene_GetNpcAmbLightColor();
+    matrix = K_Scene_GetNpcDirLightMat();
     if (color != NULL) {
         r = color->r;
         g = color->g;
@@ -1491,7 +1491,7 @@ EvtLightBurst* FUN_0038ab00(s32 mode, u16 resId)
         burst->color0[2] = b;
         burst->color0[3] = a;
     }
-    color = func_001a0d40();
+    color = K_Scene_GetNpcDirLightColor();
     if (color != NULL) {
         r = color->r;
         g = color->g;
@@ -1617,9 +1617,9 @@ void FUN_0038b140(EvtLightBurst *burst)
     for (i = 0; i < burst->count; i++) {
       FUN_0038af70(&burst->entries[i]);
     }
-    first = (f32 *)func_001a0d00();
-    second = (f32 *)func_001a0d00();
-    table = (u32 *)func_001a0d80();
+    first = (f32 *)K_Scene_GetNpcAmbLightColor();
+    second = (f32 *)K_Scene_GetNpcAmbLightColor();
+    table = (u32 *)K_Scene_GetNpcDirLightMat();
     if (first != 0) {
       color0 = burst->color0[0];
       color1 = burst->color0[1];
@@ -1688,9 +1688,9 @@ void FUN_0038b2c0(const EvtMenuRow* row, const RwRGBAReal* ambient,
             case 1:
             case 2:
                 SceneDraw_SetCustomLight(npc->base.resTypeId, 0);
-                *func_001a0d00() = npc->ambientColor;
-                *func_001a0d40() = npc->customDirColor;
-                *func_001a0d80() = npc->customDirMat;
+                *K_Scene_GetNpcAmbLightColor() = npc->ambientColor;
+                *K_Scene_GetNpcDirLightColor() = npc->customDirColor;
+                *K_Scene_GetNpcDirLightMat() = npc->customDirMat;
                 break;
             case 3:
                 SceneDraw_SetCustomLight(npc->base.resTypeId, 1);
@@ -2416,9 +2416,9 @@ void evtApplyLightSlotToResource(EvtMiscWork *work, Resrc *resource, Resrc *sour
                 ((ResrcModelNpc*)resource)->ambientColor = ((ResrcModelNpc*)sourceResource)->ambientColor;
                 ((ResrcModelNpc*)resource)->customDirColor = ((ResrcModelNpc*)sourceResource)->customDirColor;
                 ((ResrcModelNpc*)resource)->customDirMat = ((ResrcModelNpc*)sourceResource)->customDirMat;
-                ambient = func_001a0d00();
-                directional = func_001a0d40();
-                matrix = func_001a0d80();
+                ambient = K_Scene_GetNpcAmbLightColor();
+                directional = K_Scene_GetNpcDirLightColor();
+                matrix = K_Scene_GetNpcDirLightMat();
                 *ambient = work->sceneAmbientColor;
                 *directional = work->sceneDirectionalColor;
                 *matrix = work->sceneDirectionalMatrix;
@@ -2454,9 +2454,9 @@ void evtApplyLightSlotToResource(EvtMiscWork *work, Resrc *resource, Resrc *sour
         yaw = gSceneLightSlots[found].angles.y;
         evtBuildLightMatrix(&npc->customDirMat, pitch, yaw);
         if (reload == 1) {
-            ambient = func_001a0d00();
-            directional = func_001a0d40();
-            matrix = func_001a0d80();
+            ambient = K_Scene_GetNpcAmbLightColor();
+            directional = K_Scene_GetNpcDirLightColor();
+            matrix = K_Scene_GetNpcDirLightMat();
             *ambient = npc->ambientColor;
             *directional = npc->customDirColor;
             *matrix = npc->customDirMat;

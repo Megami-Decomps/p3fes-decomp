@@ -7,7 +7,7 @@
 typedef struct DungeonSeq
 {
     u32 floor;  // 0x00
-    u32 unk_04; // 0x04
+    u32 entryId; // 0x04
 } SeqDungeon;
 
 void K_Seq_CallField(s32 isRestored, void* seqData);

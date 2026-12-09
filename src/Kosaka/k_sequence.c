@@ -26,11 +26,7 @@ typedef struct FldrcColor
 } __attribute__((packed)) FldrcColor;
 typedef u32 (*KFldTaskUpdateFunc)(u32 task);
 typedef void (*KFldTaskDestroyFunc)(u32 task);
-extern u32 FUN_001ba5f0(u32 parentTask, u16 majorId, u16 minorId,
-                        u16 param4, s16 param5, s16 param6, u32 flags,
-                        u8 param8, u8 param9, s16 param10,
-                        s32 param11, s32 param12, s32 param13, s32 param14);
-extern u32 func_001a02c0(void);
+extern u32 K_Scene_IsBossFloor(void);
 extern u32 K_FldCamera_ReadCmr(HCdvd* request, RwMatrix* matrix, f32* fov,
                          u32* type, RwV3d* posOffset, f32* xzDeadZone,
                          f32* yDeadZone);
@@ -42,17 +38,16 @@ typedef struct FldrcCloneRecord
 
 
 
-// This field-root task creator has no recovered canonical name; see k_field.c.
-KwlnTask* func_001ba5f0(KwlnTask* parentTask, u16 majorId, u16 minorId,
-                        u16 fieldParam4, u16 fieldParam5, u16 fieldParam6, u32 flags,
-                        u8 fieldParam8, u8 fieldParam9, s16 fieldParam10,
+KwlnTask* K_Field_CreateRootTask(KwlnTask* parentTask, u16 majorId, u16 minorId,
+                        u16 entryId, s16 param5, s16 altMinorId, u32 flags,
+                        u8 minRooms, u8 maxRooms, s16 teleportChance,
                         s32 eventId, s32 variantId, s32 subVariantId, s32 useAllocatedTables);
 
 // 28-byte ADMINI_SEQ_FIELD2 payload.  The first 12 bytes are not read by this callback.
 typedef struct
 {
     u8 unused[0x0c];
-    s32 eventId;     // 0x0c. Event id: func_001ba5f0's param eventId, evtPMFileReaderCreateTask's eventId
+    s32 eventId;     // 0x0c. Event id: K_Field_CreateRootTask's param eventId, evtPMFileReaderCreateTask's eventId
     s32 variantId;   // 0x10. Variant id: evtPMFileReaderCreateTask's variantId
     s32 subVariantId; // 0x14. Sub-variant id: evtPMFileReaderCreateTask's subVariantId
 } SeqField2;
@@ -61,20 +56,18 @@ typedef struct
 void K_Seq_CallField(s32 isRestored, void* seqData)
 {
     const s16* params;
-    u32* field;
-    u32 task;
+    KwlnTask* task;
 
     params = (const s16*)seqData;
     if (((const u16*)params)[0] == 0)
     {
         K_Assert("k_sequence.c", 0x58);
     }
-    task = FUN_001ba5f0(0, ((const u16*)params)[0],
+    task = K_Field_CreateRootTask(NULL, ((const u16*)params)[0],
                         ((const u16*)params)[1], ((const u16*)params)[2],
                         params[3], params[4], 0, 6, 0x80, 0,
                         -1, -1, -1, -1);
-    field = (u32*)K_Field_Get();
-    *field = task;
+    K_Field_Get()->rootTask = task;
 }
 
 // FUN_001b7850
@@ -111,7 +104,7 @@ void K_Seq_CallField2(s32 isRestored, void* seqData)
     fieldData = (SeqField2*)seqData;
     K_ASSERT(fieldData->eventId != 0, 0x91);
 
-    K_Field_Get()->rootTask = func_001ba5f0(NULL,
+    K_Field_Get()->rootTask = K_Field_CreateRootTask(NULL,
                                             0, 0, 0, 0, 0,
                                             0, 0, 0, 0,
                                             fieldData->eventId,
@@ -149,7 +142,7 @@ void K_Seq_CallDungeon(s32 isRestored, void* seqData)
 {
     SeqDungeon* seq = (SeqDungeon*)seqData;
 
-    gDungeonTask = K_FldDungeon_CreateTask(NULL, seq->floor, seq->unk_04);
+    gDungeonTask = K_FldDungeon_CreateTask(NULL, seq->floor, seq->entryId);
 }
 
 // FUN_001b7a90

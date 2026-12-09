@@ -57,8 +57,6 @@ static const char sFldPartyScriptPaths[11][0x20] = // 006837b0
  
 
 extern const char sFldPartyScriptPaths[][0x20]; /* the party members' field script paths, by pcId */
-extern YUnitRadius* DAT_007ce294;
-extern YUnitRadius gFldEnemyTableBuffer[8];
 static RwV3d sFldUnitAxis = { 0.0f, 1.0f, 0.0f }; // 00683910
 static RwV3d sFldUnitSpawnPos = { 0.0f, 2.0f, 0.0f }; // 00683920
 extern const char sEnemyPopSchedulerTaskName[];
@@ -66,7 +64,7 @@ extern const char sEnemyMaterialAnimTaskName[];
 extern const char sFieldTableEnemyBinPath[];
 extern const char sFieldTableEnemyAegisBinPath[];
 
-extern FldUnit* func_001cf940(u32 encounter, FldUnitData* spawn);
+extern FldUnit* K_FldUnit_CreateEnemy(u32 encounter, FldUnitData* spawn);
 extern u32 K_FldUnit_SetupEcUnit(u32 index);
 extern u32 FUN_0017e480(u32 a, u32 b, u32 c, u32 d);
 extern void MT_Scene_DestroyRes(u16 resourceId);
@@ -76,7 +74,7 @@ extern f32 sinf(f32 value);
 extern KwlnTask* K_Misc_CreateRmdFadeTask(KwlnTask* parentTask, Model* mdl,
                                u32 targetAlpha, s32 frames);
 extern void* K_FldFrame_StartEplSlot(void* task, const RwV3d* pos);
-extern void func_001a92d0(void* task, void* handle, const RwV3d* pos);
+extern void K_FldFrame_SetEplSlotPosition(void* task, void* handle, const RwV3d* pos);
 extern void K_FldFrame_SetEplSlotStatus(void* task, void* handle, u32 value);
 extern void K_FldFrame_StopEplSlot(void* task, void* handle);
 extern void* K_FldFrame_CreateCollisMoverTask(u32 parent, void* resource);
@@ -541,14 +539,14 @@ s32 K_FldUnit_SetupPcUnits(void)
             mdlScale(gFldUnitsPc[i].resrc->baseMdl, &scale, rwCOMBINEPOSTCONCAT);
             func_004cb420(mdlGetClumpFrame(gFldUnitsPc[i].mdl), mdlGetClumpFrame(gFldUnitsPc[i].resrc->baseMdl));
             mdl00317730(gFldUnitsPc[i].resrc->baseMdl);
-            if (K_Scene_001a0250() == 1)
+            if (K_Scene_IsRandomDungeonFloor() == 1)
             {
                 dungeonPos.x = 800.0f * K_Field_Get()->dungeonStartX;
                 dungeonPos.y = 2.0f;
                 dungeonPos.z = 800.0f * K_Field_Get()->dungeonStartY;
                 *camera = *mdlGetMatrix(gFldUnitsPc[0].resrc->mdl);
                 K_FldFrame_CtlRotate(gFldUnitsPc[i].resrc->collisCtlTask, &axis, 90.0f * (f32)((K_Field_Get()->dungeonCells[K_Field_Get()->dungeonStartY][K_Field_Get()->dungeonStartX].direction + 2) % 4));
-                if (K_FldDungeon_GetEncounterResult() != 4)
+                if (K_FldDungeon_GetFloorEffect() != 4)
                 {
                     switch (i)
                     {
@@ -610,7 +608,7 @@ s32 K_FldUnit_SetupPcUnits(void)
                             partyCount++;
                         }
                     }
-                    func_001d0bc0(formation, partyCount);
+                    K_FldUnit_PickPartySpawnMarkers(formation, partyCount);
                     K_FldFrame_CtlSetPosition(gFldUnitsPc[i].resrc->collisCtlTask, &formation[i - 1].vec100);
                 }
             }
@@ -719,7 +717,7 @@ s32 K_FldUnit_SetupPcUnits(void)
             K_FldFrame_CtlSetFlags(gFldUnitsPc[i].resrc->collisCtlTask, 0x40000000);
         }
     }
-    if ((gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING) || K_Scene_001a0250() == 1)
+    if ((gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING) || K_Scene_IsRandomDungeonFloor() == 1)
     {
         func_00434f60(0);
     }
@@ -727,7 +725,7 @@ s32 K_FldUnit_SetupPcUnits(void)
     {
         func_00434f60(1);
     }
-    if (K_FldDungeon_GetEncounterResult() == 4)
+    if (K_FldDungeon_GetFloorEffect() == 4)
     {
         FUN_004350e0(0, 1);
     }
@@ -736,8 +734,12 @@ s32 K_FldUnit_SetupPcUnits(void)
 }
 #pragma pop
 #pragma opt_loop_invariants off
+/* Takes a free enemy slot, creates the DatUnitEc for the encounter id (low half of the word), sets scale from the
+ * member count and enemyKind from the mode (high half: 1 -> 1, or 5 in the Thebel boss field, 2 -> 2, 4 -> 3), starts
+ * the symbol model, copies the spawn record, computes the grid cell and the mean level (1000 for kind 3) and counts
+ * the unit. */
 // FUN_001CF940
-FldUnit* func_001cf940(u32 encounter, FldUnitData* spawn)
+FldUnit* K_FldUnit_CreateEnemy(u32 encounter, FldUnitData* spawn)
 {
     FldUnit* units;
     FldUnit* unit;
@@ -821,15 +823,17 @@ FldUnit* func_001cf940(u32 encounter, FldUnitData* spawn)
         const DatUnit* member = fldGetMember(unit, index);
         total += member->level;
     }
-    unit->unk_184 = total / (u16)count;
+    unit->aiLevel = total / (u16)count;
     if (unit->enemyKind == 3)
     {
-        unit->unk_184 = 1000;
+        unit->aiLevel = 1000;
     }
     gFldUnitsEcCount++;
     return unit;
 }
 
+/* Creates the Reaper as enemy unit kind 4 (encounter BTLENCOUNT_REAPER, symbol model 3, level 1000) at the given
+ * position unless enemy spawning is off or no slot is free. */
 // FUN_001cfc50
 FldUnit* K_FldUnit_CreateReaper(u32 unused, const RwV3d* spawnPos)
 {
@@ -870,13 +874,16 @@ FldUnit* K_FldUnit_CreateReaper(u32 unused, const RwV3d* spawnPos)
     unit->placement = &unit->data;
     unit->xGrid = (spawnPos->x + 400.0f) / 800.0f;
     unit->zGrid = (spawnPos->z + 400.0f) / 800.0f;
-    unit->unk_184 = 1000;
+    unit->aiLevel = 1000;
 
     gFldUnitsEcCount++;
 
     return unit;
 }
 
+/* Finishes one enemy unit once its model has streamed in: creates its model resource, scale, position and facing,
+ * collision radius 35, base model, mover and think tasks, the material animation (kind 2) and the weak-enemy icon;
+ * returns 1 when the unit is done or empty. */
 // FUN_001CFDD0
 u32 K_FldUnit_SetupEcUnit(u32 index)
 {
@@ -924,7 +931,7 @@ u32 K_FldUnit_SetupEcUnit(u32 index)
     {
         unit->materialAnimTask = (KwlnTask*)K_FldUnit_CreateEnemyMaterialAnimTask(NULL, unit->resrc->mdl);
     }
-    if (func_001c65e0(unit) == 0)
+    if (K_FldEvent_WillEnemyEngage(unit) == 0)
     {
         unit->iconTask = (KwlnTask*)K_Support_CreateFieldIconDrawTask(0, 5, 0x1058);
         K_Support_SetFieldIconModel(unit->iconTask, unit->mdl);
@@ -948,6 +955,8 @@ u32 K_FldUnit_SetupAllEcUnits(void)
     return true;
 }
 
+/* Destroys a field unit: its DatUnit genus, scene resource, model (delayed free), think / mover / icon / material /
+ * bad-status tasks and script memory, clears the slot and refiles the event grid. */
 // FUN_001d0110
 void K_FldUnit_Destroy(FldUnit* unit)
 {
@@ -1012,11 +1021,11 @@ void K_FldUnit_Destroy(FldUnit* unit)
     }
 
     memset(&unit->savedState, 0, sizeof(unit->savedState));
-    func_001d2a10();
+    K_FldUnit_RebuildEventGrid();
 }
 
 // FUN_001d0270
-void func_001d0270(void)
+void K_FldUnit_SuspendThinkTasks(void)
 {
     s32 i;
 
@@ -1067,8 +1076,11 @@ void K_FldUnit_DestroyAllEc(void)
  * measured: K_FldUnit_CreatePcUnits 96 -> 0 edit instructions with opt_loop_invariants on. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Creates the field party: the hero first, then each party member slot (their field script request, revive of a dead
+ * member when flag FLG_FIELD_REVIVE_DEAD_PC is set), every unit holding the spawn marker named by entryId; alone in
+ * the Velvet Room and the hero-alone fields it drops the members' cached models instead. */
 // FUN_001d03f0
-void K_FldUnit_CreatePcUnits(u16 charId)
+void K_FldUnit_CreatePcUnits(u16 entryId)
 {
     ResrcVecParam* marker;
     s32 i;
@@ -1078,11 +1090,11 @@ void K_FldUnit_CreatePcUnits(u16 charId)
     FldUnit* unit;
 
     marker = (ResrcVecParam*)MT_Scene_GetResListHead(RESRC_TYPE_14);
-    if (marker != NULL || charId != 0xFFFF)
+    if (marker != NULL || entryId != 0xFFFF)
     {
         while (marker != NULL)
         {
-            if ((marker->base.resTypeId & 0x3FF) == charId)
+            if ((marker->base.resTypeId & 0x3FF) == entryId)
             {
                 break;
             }
@@ -1097,7 +1109,7 @@ void K_FldUnit_CreatePcUnits(u16 charId)
         unit->mdl = K_FldUnit_LoadPcModel(1);
         unit->charId = 1;
         unit->unk_44 = 0;
-        unit->unk_184 = datPersonaGetLevelByPcId(PC_HERO);
+        unit->aiLevel = datPersonaGetLevelByPcId(PC_HERO);
         unit->unk_188 = datGetLevel(PC_HERO);
         unit->iconTask = (KwlnTask*)K_Support_CreateFieldIconDrawTask(0, 0, 0x106F);
         unit->placement = marker;
@@ -1136,7 +1148,7 @@ void K_FldUnit_CreatePcUnits(u16 charId)
                 unit->mdl = K_FldUnit_LoadPcModel(id);
                 unit->charId = id;
                 unit->unk_44 = 0;
-                unit->unk_184 = datPersonaGetLevelByPcId(id);
+                unit->aiLevel = datPersonaGetLevelByPcId(id);
                 if (id == 1)
                 {
                     unit->unk_188 = datGetLevel(id);
@@ -1167,8 +1179,11 @@ void K_FldUnit_CreatePcUnits(u16 charId)
 
 
 
+/* Returns 0 when enemy spawning is off or on the non-floor majors 20..28 / 40..48 with a minor; otherwise creates
+ * enemy units (K_FldUnit_CreateEnemy) from picked encounters at free spawn markers (K_FldUnit_PickEnemySpawnMarker)
+ * and returns how many. */
 // FUN_001d0720
-s32 func_001d0720(s32 targetCount)
+s32 K_FldUnit_SpawnEnemies(s32 targetCount)
 {
     FldUnitData* entry;
     s32 spawned;
@@ -1187,11 +1202,11 @@ s32 func_001d0720(s32 targetCount)
         return 0;
     }
 
-    while ((entry = func_001d0880(spawned, targetCount)) != NULL)
+    while ((entry = K_FldUnit_PickEnemySpawnMarker(spawned, targetCount)) != NULL)
     {
         MtScene* map = gMtScene;
         u16 floor = K_FldDungeon_GetCurrentFloor();
-        u32 encounter = K_Encount_001d7300((u16)map->fldMajorId, (u16)map->fldMinorId, floor);
+        u32 encounter = K_Encount_PickEnemyEncounter((u16)map->fldMajorId, (u16)map->fldMinorId, floor);
         if (gMtScene->fldMajorId == FLD_MAJOR_THEBEL_BOSS && gMtScene->fldMinorId == 1)
         {
             encounter = (spawned + 0x1d2) | 0x10000;
@@ -1201,7 +1216,7 @@ s32 func_001d0720(s32 targetCount)
             K_Assert("k_unit.c", 0x57c);
             encounter = 1;
         }
-        func_001cf940(encounter, entry);
+        K_FldUnit_CreateEnemy(encounter, entry);
         spawned++;
     }
     return spawned;
@@ -1210,11 +1225,14 @@ s32 func_001d0720(s32 targetCount)
 /* Picks the encounter spawn marker (resource type 15). In a dungeon: the marker farthest from the spawned encounters
  * that is clear of every active PC and encounter by `range` (the first clear one when none is spawned yet), only while
  * fewer than `targetCount` are out; elsewhere the `ordinal`-th marker.
- * measured: func_001d0880 88 -> 0 edit instructions with opt_loop_invariants on. */
+ * measured: K_FldUnit_PickEnemySpawnMarker 88 -> 0 edit instructions with opt_loop_invariants on. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Picks the next type-15 marker: on a generated floor the one that keeps >= 1500 / 2000 units from every active party
+ * unit and is farthest from the enemies already out (only while fewer than targetCount are alive), elsewhere the
+ * ordinal-th marker. */
 // FUN_001d0880
-FldUnitData* func_001d0880(s32 ordinal, s32 targetCount)
+FldUnitData* K_FldUnit_PickEnemySpawnMarker(s32 ordinal, s32 targetCount)
 {
     ResrcVecParam* entry;
     ResrcVecParam* marker;
@@ -1234,7 +1252,7 @@ FldUnitData* func_001d0880(s32 ordinal, s32 targetCount)
     best = NULL;
     K_FldDungeon_GetCurrentFloor();
     range = 2000.0f;
-    mode = K_FldDungeon_GetEncounterResult();
+    mode = K_FldDungeon_GetFloorEffect();
     switch (mode)
     {
     case 1:
@@ -1243,9 +1261,9 @@ FldUnitData* func_001d0880(s32 ordinal, s32 targetCount)
         break;
     }
 
-    if (K_Scene_001a0250() == 1)
+    if (K_Scene_IsRandomDungeonFloor() == 1)
     {
-        if (func_001d0e40() < targetCount)
+        if (K_FldUnit_GetEnemyCount() < targetCount)
         {
             bestDist = 1.17549435e-38f;
             marker = (ResrcVecParam*)MT_Scene_GetResListHead(RESRC_TYPE_15);
@@ -1270,7 +1288,7 @@ FldUnitData* func_001d0880(s32 ordinal, s32 targetCount)
                     marker = (ResrcVecParam*)marker->base.next;
                     continue;
                 }
-                if (func_001d0e40() == 0)
+                if (K_FldUnit_GetEnemyCount() == 0)
                 {
                     return (FldUnitData*)marker;
                 }
@@ -1318,8 +1336,10 @@ FldUnitData* func_001d0880(s32 ordinal, s32 targetCount)
 #pragma opt_loop_invariants reset
 #pragma pop
 
+/* On a generated floor chooses `count` type-15 markers into three output records, each the marker with the largest
+ * summed distance from the hero and the ones already chosen (assert when there are fewer markers than count). */
 // FUN_001d0bc0
-void func_001d0bc0(ResrcVecParam* output, u32 count)
+void K_FldUnit_PickPartySpawnMarkers(ResrcVecParam* output, u32 count)
 {
     f32 distance;
     ResrcVecParam* chosen;
@@ -1336,7 +1356,7 @@ void func_001d0bc0(ResrcVecParam* output, u32 count)
     node = (ResrcVecParam*)MT_Scene_GetResListHead(RESRC_TYPE_15);
     i = 0;
     memset(output, 0, 3 * sizeof(ResrcVecParam));
-    if (K_Scene_001a0250() == 1)
+    if (K_Scene_IsRandomDungeonFloor() == 1)
     {
         while (node != NULL)
         {
@@ -1379,7 +1399,7 @@ void func_001d0bc0(ResrcVecParam* output, u32 count)
 }
 
 // FUN_001d0e40
-s32 func_001d0e40(void)
+s32 K_FldUnit_GetEnemyCount(void)
 {
     return gFldUnitsEcCount;
 }
@@ -1389,6 +1409,9 @@ s32 func_001d0e40(void)
  * local folds the charId read onto it). The else call passes 1, the compare constant already in $a0.
  * measured: opt_loop_invariants on, K_FldUnit_RestorePcUnits 70 -> 0 edit instructions. */
 #pragma opt_loop_invariants on
+/* Recreates the party units' scene resources after a battle or floor load (from slot 1, or from the hero in a
+ * dungeon): model resource, saved matrix, collision flags and radius (60 for the hero, 35 otherwise), base model,
+ * animation, mover and think tasks and the bad-status task. */
 // FUN_001d0e50
 void K_FldUnit_RestorePcUnits(s32 isDungeon)
 {
@@ -1438,7 +1461,7 @@ void K_FldUnit_RestorePcUnits(s32 isDungeon)
             }
         }
     }
-    if (K_Scene_001a0250() == 1)
+    if (K_Scene_IsRandomDungeonFloor() == 1)
     {
         func_00434f60(0);
     }
@@ -1449,6 +1472,8 @@ void K_FldUnit_RestorePcUnits(s32 isDungeon)
 }
 #pragma opt_loop_invariants off
 
+/* Starts loading the symbol model of every enemy unit by its enemyKind (kinds 1 / 5 model 1, 2 model 2, 4 model 3, 3
+ * model 4). */
 // FUN_001d11b0
 void K_FldUnit_CreateEcModels(void)
 {
@@ -1503,6 +1528,9 @@ u32 K_FldUnit_AreAllEcModelsStreamed(void)
 
 /* Removing this worsens K_FldUnit_RestoreEcUnits (nd448 -> nd516) - measured W161. */
 #pragma opt_loop_invariants on
+/* Recreates the enemy units' scene resources after a battle: model resource, scale, saved matrix, collision, base
+ * model, mover and think tasks, the material animation for kind 2 and the weak-enemy icon, then refiles the event
+ * grid. */
 // FUN_001d1360
 void K_FldUnit_RestoreEcUnits(void)
 {
@@ -1549,7 +1577,7 @@ void K_FldUnit_RestoreEcUnits(void)
                         NULL, (*resource)->mdl);
                 }
             }
-            if (func_001c65e0(unit) == 0)
+            if (K_FldEvent_WillEnemyEngage(unit) == 0)
             {
                 gFldUnitsEc[i].iconTask =
                     (KwlnTask*)K_Support_CreateFieldIconDrawTask(0, 5, 0x1058);
@@ -1558,9 +1586,11 @@ void K_FldUnit_RestoreEcUnits(void)
             }
         }
     }
-    func_001d2a10();
+    K_FldUnit_RebuildEventGrid();
 }
 #pragma opt_loop_invariants off
+/* Releases one unit's scene resource: saves its model matrix (matBeforeBtl), frees the resource, optionally destroys
+ * the model, and destroys its think, mover, material animation, bad-status and icon tasks. */
 // FUN_001d1640
 void K_FldUnit_ReleaseSceneRes(FldUnit* unit, s32 destroyModel)
 {
@@ -1612,10 +1642,10 @@ void K_FldUnit_ReleaseEcSceneRes(s32 destroyModel)
 }
 
 #pragma push
-/* measured: func_001d1860 0 edit instructions with opt_loop_invariants on, 23 without (the unit base is formed once per scan) */
+/* measured: K_FldUnit_SetPcShadowsPaused 0 edit instructions with opt_loop_invariants on, 23 without (the unit base is formed once per scan) */
 #pragma opt_loop_invariants on
 // FUN_001d1860
-void func_001d1860(u32 value)
+void K_FldUnit_SetPcShadowsPaused(u32 value)
 {
     s32 i;
 
@@ -1623,7 +1653,7 @@ void func_001d1860(u32 value)
     {
         if (K_FldUnit_IsPcActive(i) == 1)
         {
-            func_0019c2f0(gFldUnitsPc[i].resrc->renderTexShadowTask, value);
+            K_FldShadow_SetRenderTexPaused(gFldUnitsPc[i].resrc->renderTexShadowTask, value);
         }
     }
 }
@@ -1632,10 +1662,10 @@ void func_001d1860(u32 value)
 
 
 #pragma push
-/* measured: func_001d1910 0 edit instructions with opt_loop_invariants on, 22 without (the unit base is formed once per scan, as in k_battle.c 001d9310) */
+/* measured: K_FldUnit_HidePcModels 0 edit instructions with opt_loop_invariants on, 22 without (the unit base is formed once per scan, as in k_battle.c 001d9310) */
 #pragma opt_loop_invariants on
 // FUN_001d1910
-void func_001d1910(void)
+void K_FldUnit_HidePcModels(void)
 {
     s32 i;
 
@@ -1651,10 +1681,10 @@ void func_001d1910(void)
 #pragma opt_loop_invariants reset
 #pragma pop
 #pragma push
-/* measured: func_001d19d0 0 edit instructions with opt_loop_invariants on, 20 without (the unit base is formed once per scan, as in k_battle.c 001d9310) */
+/* measured: K_FldUnit_ShowPcModels 0 edit instructions with opt_loop_invariants on, 20 without (the unit base is formed once per scan, as in k_battle.c 001d9310) */
 #pragma opt_loop_invariants on
 // FUN_001d19d0
-void func_001d19d0(void)
+void K_FldUnit_ShowPcModels(void)
 {
     s32 i;
 
@@ -1673,6 +1703,7 @@ void func_001d19d0(void)
 #pragma push
 /* measured: func_001d1a90 0 edit instructions with opt_loop_invariants on, 21 without (the unit base is formed once per scan) */
 #pragma opt_loop_invariants on
+/* 1 unless an active party unit still has a live task in unk_17c; finished markers are cleared. */
 // FUN_001d1a90
 u32 func_001d1a90(void)
 {
@@ -1707,10 +1738,10 @@ u32 func_001d1a90(void)
 #pragma opt_loop_invariants reset
 #pragma pop
 #pragma push
-/* measured: func_001d1b60 0 edit instructions with opt_loop_invariants on, 20 without (the unit base is formed once per scan, as in k_battle.c 001d9310) */
+/* measured: K_FldUnit_HideEcModels 0 edit instructions with opt_loop_invariants on, 20 without (the unit base is formed once per scan, as in k_battle.c 001d9310) */
 #pragma opt_loop_invariants on
 // FUN_001d1b60
-void func_001d1b60(void)
+void K_FldUnit_HideEcModels(void)
 {
     s32 i;
 
@@ -1727,10 +1758,10 @@ void func_001d1b60(void)
 #pragma pop
 
 #pragma push
-/* measured: func_001d1c20 0 edit instructions with opt_loop_invariants on, 20 without (the unit base is formed once per scan, as in k_battle.c 001d9310) */
+/* measured: K_FldUnit_ShowEcModels 0 edit instructions with opt_loop_invariants on, 20 without (the unit base is formed once per scan, as in k_battle.c 001d9310) */
 #pragma opt_loop_invariants on
 // FUN_001d1c20
-void func_001d1c20(void)
+void K_FldUnit_ShowEcModels(void)
 {
     s32 i;
 
@@ -1749,6 +1780,7 @@ void func_001d1c20(void)
 #pragma push
 /* measured: func_001d1ce0 0 edit instructions with opt_loop_invariants on, 21 without (the unit base is formed once per scan) */
 #pragma opt_loop_invariants on
+/* The same for the enemy units. */
 // FUN_001d1ce0
 u32 func_001d1ce0(void)
 {
@@ -1782,8 +1814,10 @@ u32 func_001d1ce0(void)
 #pragma opt_loop_invariants reset
 #pragma pop
 
+/* Creates the model resource of a treasure object from Field.dungeonModels[variant] at its spawn marker with a shadow
+ * model and the grid cell's resource link, shows it and counts it in gFldObjectCount. */
 // FUN_001d1db0
-void func_001d1db0(FldObject* object, const ResrcVecParam* source, u32 resourceId)
+void K_FldObject_CreateModel(FldObject* object, const ResrcVecParam* source, u32 resourceId)
 {
     const RwV3d axis = {0.0f, 1.0f, 0.0f};
     const RwV3d shadowScale = {30.0f, 30.0f, 30.0f};
@@ -1816,11 +1850,11 @@ void func_001d1db0(FldObject* object, const ResrcVecParam* source, u32 resourceI
 }
 
 // FUN_001d1fa0
-void func_001d1fa0(void)
+void K_FldObject_PlaceFloorObjects(void)
 {
     /* retail views (config/retail_view_allowlist.txt): this unit takes the area as a halfword and uses the results as a word / a halfword pointer. */
-    extern u32 K_Encount_001d77d0(u32 major, u32 minor, u16 area);
-    extern u16* K_Encount_001d78c0(u32 major, u32 minor, u16 area);
+    extern u32 K_Encount_GetFloorObjectCount(u32 major, u32 minor, u16 area);
+    extern u16* K_Encount_PickWeightedObjectEntry(u32 major, u32 minor, u16 area);
     u32 area;
     FldObject* candidate;
     u16 spawnId;
@@ -1837,8 +1871,8 @@ void func_001d1fa0(void)
     gFldObjectCount = 0;
     /* Retail reads these two fields mostly as words (lw 00177DE4, 00177DF0) and in a few functions as halfwords (lhu 001B16B8, 001B16BC):
      * the u16 casts are those halfword reads, not a steer. */
-    count = K_Encount_001d77d0((u16)gMtScene->fldMajorId, (u16)gMtScene->fldMinorId, area);
-    switch (K_FldDungeon_GetEncounterResult())
+    count = K_Encount_GetFloorObjectCount((u16)gMtScene->fldMajorId, (u16)gMtScene->fldMinorId, area);
+    switch (K_FldDungeon_GetFloorEffect())
     {
         case 0:
         case 1:
@@ -1855,9 +1889,9 @@ void func_001d1fa0(void)
         return;
     }
     index = 0;
-    while ((spawn = func_001d2300(index, count)) != NULL)
+    while ((spawn = K_FldObject_PickSpawnMarker(index, count)) != NULL)
     {
-        work = (FldObjectWork*)K_Encount_001d78c0((u16)gMtScene->fldMajorId, (u16)gMtScene->fldMinorId, area);
+        work = (FldObjectWork*)K_Encount_PickWeightedObjectEntry((u16)gMtScene->fldMajorId, (u16)gMtScene->fldMinorId, area);
         if (work == NULL)
         {
             K_Assert("k_unit.c", 0x85c);
@@ -1878,7 +1912,7 @@ void func_001d1fa0(void)
         object->active = 1;
         object->work = work;
         object->spawn = *spawn;
-        func_001d1db0(object, spawn, 0x3fe - index);
+        K_FldObject_CreateModel(object, spawn, 0x3fe - index);
         spawnId = work->type;
         if (spawnId < KEYITEM_FIRST)
         {
@@ -1903,7 +1937,7 @@ void func_001d1fa0(void)
 }
 
 // FUN_001d2210
-void func_001d2210(void)
+void K_FldObject_RecreateModels(void)
 {
     s32 i;
     FldObject* object;
@@ -1913,28 +1947,28 @@ void func_001d2210(void)
         object = &gFldObjects[i];
         if (object->active != 0)
         {
-            func_001d1db0(object, &object->spawn, object->resTypeId & 0x3ff);
+            K_FldObject_CreateModel(object, &object->spawn, object->resTypeId & 0x3ff);
         }
     }
-    func_001d2a10();
+    K_FldUnit_RebuildEventGrid();
 }
 
 // FUN_001d22a0
-void func_001d22a0(FldObject* object)
+void K_FldObject_Destroy(FldObject* object)
 {
     MT_Scene_DestroyRes(object->resTypeId);
     memset(object, 0, 0x0c);
     gFldObjectCount--;
-    func_001d2a10();
+    K_FldUnit_RebuildEventGrid();
 }
 
 enum { FLD_DUNGEON_TELEPORT_PLACED = 1, FLDOBJECT_MAX = 32 };
 
-/* Measured: func_001d2300 nd 559 -> 0 with lifetimes for the nested scans. */
+/* Measured: K_FldObject_PickSpawnMarker nd 559 -> 0 with lifetimes for the nested scans. */
 #pragma push
 #pragma opt_lifetimes on
 // FUN_001d2300
-ResrcVecParam* func_001d2300(s32 ordinal, s32 maxCount)
+ResrcVecParam* K_FldObject_PickSpawnMarker(s32 ordinal, s32 maxCount)
 {
     ResrcVecParam* marker;
     ResrcVecParam* selected;
@@ -1949,7 +1983,7 @@ ResrcVecParam* func_001d2300(s32 ordinal, s32 maxCount)
     marker = (ResrcVecParam*)MT_Scene_GetResListHead(RESRC_TYPE_16);
     selected = NULL;
     K_FldDungeon_GetCurrentFloor();
-    if (K_Scene_001a0250() == 1)
+    if (K_Scene_IsRandomDungeonFloor() == 1)
     {
         if (gFldObjectCount < maxCount)
         {
@@ -2031,8 +2065,11 @@ ResrcVecParam* func_001d2300(s32 ordinal, s32 maxCount)
 
 #pragma pop
 
+/* Decides (RpRandom() % 100 < Field.teleportChance, 100 on boss floors) whether a teleport pad appears and picks a
+ * type-17 marker >= 500 units from the hero (state 1) or none (state 2); state 1 creates the pad model resource, its
+ * shadow and cell link. */
 // FUN_001d2610
-void func_001d2610(void)
+void K_FldDungeon_PlaceTeleportPad(void)
 {
     s32 tries;
     s32 count;
@@ -2046,13 +2083,13 @@ void func_001d2610(void)
     s32 cellZ;
     RwV3d diff;
 
-    if (K_Scene_001a0250() == 0 && func_001a02c0() == 0)
+    if (K_Scene_IsRandomDungeonFloor() == 0 && K_Scene_IsBossFloor() == 0)
     {
         return;
     }
     if (gFldDungeonTeleport.state == 0)
     {
-        if (func_001a02c0() == 1)
+        if (K_Scene_IsBossFloor() == 1)
         {
             K_Field_Get()->teleportChance = 100;
         }
@@ -2123,7 +2160,7 @@ void func_001d2610(void)
 
 
 /* Event grid column or row (4 x 4 cells of 3200 units) of a world coordinate into `cell`; 0 outside a dungeon. */
-#define FLDUNIT_EVENT_GRID(cell, value)                                         do                                                                          {                                                                               (cell) = 0;                                                                 if (K_Scene_001a0250() != 0)                                                {                                                                               (cell) = (s32)((s32)(400.0f + (value)) / 800.0f) / 4;                   }                                                                       } while (0)
+#define FLDUNIT_EVENT_GRID(cell, value)                                         do                                                                          {                                                                               (cell) = 0;                                                                 if (K_Scene_IsRandomDungeonFloor() != 0)                                                {                                                                               (cell) = (s32)((s32)(400.0f + (value)) / 800.0f) / 4;                   }                                                                       } while (0)
 
 /* Files every encounter unit, pickup object and the teleport into the 4 x 4 event grid cells their 3 x 3 footprint
  * touches (the Reaper into every cell); outside a dungeon everything goes into cell [0][0].
@@ -2133,12 +2170,12 @@ void func_001d2610(void)
  * the loop conditions (49 edit instructions) or a break plus a re-test of the column counter (27 / 38) adds code.
  * Each pass has its own counters (retail colours them per pass); the Reaper pass zeroes i before count, as the
  * while loop of K_FldUnit_CreateEcModels.
- * measured: func_001d2a10 246 -> 36 edit instructions with opt_loop_invariants on, 355 -> 36 with opt_lifetimes on. */
+ * measured: K_FldUnit_RebuildEventGrid 246 -> 36 edit instructions with opt_loop_invariants on, 355 -> 36 with opt_lifetimes on. */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 // FUN_001d2a10
-void func_001d2a10(void)
+void K_FldUnit_RebuildEventGrid(void)
 {
     FldUnit* unit;
     FldObject* object;
@@ -2155,7 +2192,7 @@ void func_001d2a10(void)
     {
         return;
     }
-    if (K_Scene_001a0250() != 0)
+    if (K_Scene_IsRandomDungeonFloor() != 0)
     {
         for (z = 0; z < 4; z++)
         {
@@ -2351,6 +2388,11 @@ static inline s32 K_FldUnit_LoadEcModels(void)
  * measured: K_FldUnit_UpdateEnemyPopSchedulerTask 83 -> 0 edit instructions with opt_loop_invariants on (opt_lifetimes not needed). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Update of the enemy-pop scheduler ('Reaper countdown') task. State 0 sets the time limit (occupied cells x 10
+ * seconds), clears the enemy count, spawns the floor's enemies (count doubled and capped at 18 for the floor effects
+ * 1 / 3, none for 2; the limit is shortened to 2 s per occupied cell for effects 1 / 2 / 3) ; state 1 waits for their
+ * models to load and refiles the event grid; state 2 refills to the floor's minimum and, once elapsed / 30 passes the
+ * limit, creates the Reaper (FLG_REAPER_SPAWNED). Returns early in the Kyoto hot spring or while paused / halted. */
 // FUN_001d32a0
 void* K_FldUnit_UpdateEnemyPopSchedulerTask(KwlnTask* task)
 {
@@ -2375,7 +2417,7 @@ void* K_FldUnit_UpdateEnemyPopSchedulerTask(KwlnTask* task)
     switch (work->state)
     {
     case 0:
-        if (K_Scene_001a0250() == 1)
+        if (K_Scene_IsRandomDungeonFloor() == 1)
         {
             z = 0;
             count = 0;
@@ -2392,8 +2434,8 @@ void* K_FldUnit_UpdateEnemyPopSchedulerTask(KwlnTask* task)
             work->limit = count * 10;
         }
         gFldUnitsEcCount = 0;
-        available = K_Encount_001d75f0(gMtScene->fldMajorId, gMtScene->fldMinorId, K_FldDungeon_GetCurrentFloor());
-        switch (K_FldDungeon_GetEncounterResult())
+        available = K_Encount_GetFloorEnemyCount(gMtScene->fldMajorId, gMtScene->fldMinorId, K_FldDungeon_GetCurrentFloor());
+        switch (K_FldDungeon_GetFloorEffect())
         {
         case 0:
             break;
@@ -2403,11 +2445,11 @@ void* K_FldUnit_UpdateEnemyPopSchedulerTask(KwlnTask* task)
             {
                 available = 18;
             }
-            func_001d38d0(task, 2);
+            K_FldUnit_ShortenReaperLimit(task, 2);
             break;
         case 2:
             available = 0;
-            func_001d38d0(task, 2);
+            K_FldUnit_ShortenReaperLimit(task, 2);
             break;
         case 3:
             available *= 2;
@@ -2415,24 +2457,24 @@ void* K_FldUnit_UpdateEnemyPopSchedulerTask(KwlnTask* task)
             {
                 available = 18;
             }
-            func_001d38d0(task, 2);
+            K_FldUnit_ShortenReaperLimit(task, 2);
             break;
         case 4:
             break;
         }
-        func_001d0720(available);
+        K_FldUnit_SpawnEnemies(available);
         work->state++;
         break;
     case 1:
         if (K_FldUnit_LoadEcModels())
         {
-            func_001d2a10();
+            K_FldUnit_RebuildEventGrid();
             work->state++;
         }
         break;
     case 2:
         available = K_Encount_001d76e0(gMtScene->fldMajorId, gMtScene->fldMinorId, K_FldDungeon_GetCurrentFloor());
-        switch (K_FldDungeon_GetEncounterResult())
+        switch (K_FldDungeon_GetFloorEffect())
         {
         case 0:
             break;
@@ -2448,7 +2490,7 @@ void* K_FldUnit_UpdateEnemyPopSchedulerTask(KwlnTask* task)
         case 4:
             break;
         }
-        if (gFldUnitsEcCount < available && func_001d0720(available) > 0)
+        if (gFldUnitsEcCount < available && K_FldUnit_SpawnEnemies(available) > 0)
         {
             work->state = 1;
         }
@@ -2496,7 +2538,7 @@ KwlnTask* K_FldUnit_CreateEnemyPopSchedulerTask(KwlnTask* parent)
 }
 
 // FUN_001d3790
-u32 func_001d3790(KwlnTask* task)
+u32 K_FldUnit_IsEnemyPopReady(KwlnTask* task)
 {
     FldReaperWork* work;
 
@@ -2544,7 +2586,7 @@ s32 K_FldUnit_GetReaperCountdownStage(KwlnTask* task)
     }
     else
     {
-        remaining = func_001d38a0(task);
+        remaining = K_FldUnit_GetReaperSecondsRemaining(task);
         if (remaining == 0)
         {
             result = 2;
@@ -2559,7 +2601,7 @@ s32 K_FldUnit_GetReaperCountdownStage(KwlnTask* task)
 #pragma pop
 
 // FUN_001d38a0
-s32 func_001d38a0(KwlnTask* task)
+s32 K_FldUnit_GetReaperSecondsRemaining(KwlnTask* task)
 {
     FldReaperWork* work;
     s32 remaining;
@@ -2573,8 +2615,9 @@ s32 func_001d38a0(KwlnTask* task)
 /* Measured: hoist the grid row index across the inner scan (nd 148 -> 0). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Lowers FldReaperWork.limit to (occupied cells x multiplier) seconds when that is smaller (generated floors only). */
 // FUN_001d38d0
-void func_001d38d0(KwlnTask* task, s32 multiplier)
+void K_FldUnit_ShortenReaperLimit(KwlnTask* task, s32 multiplier)
 {
     FldReaperWork* work;
     s32 i;
@@ -2583,7 +2626,7 @@ void func_001d38d0(KwlnTask* task, s32 multiplier)
     u32 newLimit;
 
     work = (FldReaperWork*)task->workData;
-    if (K_Scene_001a0250() == 1)
+    if (K_Scene_IsRandomDungeonFloor() == 1)
     {
         i = 0;
         count = 0;
@@ -2609,7 +2652,7 @@ void func_001d38d0(KwlnTask* task, s32 multiplier)
 #pragma push
 #pragma opt_propagation off
 // FUN_001d39c0
-void func_001d39c0(KwlnTask* task)
+void K_FldUnit_SummonReaperNow(KwlnTask* task)
 {
     FldReaperWork* work;
     RwV3d spawnPos;
@@ -2742,7 +2785,7 @@ void* K_FldUnit_UpdateBadstatCtlTask(KwlnTask* task)
             current = *mdlGetColor(work->unit->mdl);
             colors[1].a = current.a;
             mdlSetColor(work->unit->mdl, &colors[1]);
-            func_001a92d0(K_Field_Get()->battleEffectTasks[1], work->effect, &pos);
+            K_FldFrame_SetEplSlotPosition(K_Field_Get()->battleEffectTasks[1], work->effect, &pos);
         }
     }
     else
@@ -2785,8 +2828,9 @@ KwlnTask* K_FldUnit_CreateBadstatCtlTask(KwlnTask* parent, FldUnit* unit)
 }
 
 #pragma push
-/* measured: K_FldUnit_DestroyPcBadstatTasks 0 edit instructions with opt_loop_invariants on, 25 without (the same unit scan as func_001d1910) */
+/* measured: K_FldUnit_DestroyPcBadstatTasks 0 edit instructions with opt_loop_invariants on, 25 without (the same unit scan as K_FldUnit_HidePcModels) */
 #pragma opt_loop_invariants on
+/* For each active party unit: stops the bad-status effect slot when shown and destroys its bad-status task. */
 // FUN_001d4180
 void K_FldUnit_DestroyPcBadstatTasks(void)
 {
@@ -2835,9 +2879,9 @@ void K_FldUnit_LoadEnemyTable(void)
     {
         object = (HCdvd*)H_Cdvd_Request(path, 0);
         H_Cdvd_ReadSync(object);
-        gUnitRadiusTable = gFldEnemyTableBuffer;
-        memcpy(gFldEnemyTableBuffer, object->fileMemory, object->fileSize);
-        DAT_007ce294 = &gUnitRadiusTable[6];
+        gUnitRadiusTable = gFldEnemyTableBuffer.radius;
+        memcpy(&gFldEnemyTableBuffer, object->fileMemory, object->fileSize);
+        gFldWeaponTimings = (FldEventWeaponTiming*)&gUnitRadiusTable[6];
         H_Cdvd_Destroy(object);
     }
 }

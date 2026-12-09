@@ -60,7 +60,7 @@ static s32 sCmdTimeLimitFrame; // 007ce270
  * this translation unit's original ABI declaration local.
  */
 extern void H_Pad_StartRumblePattern(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
-extern KwlnTask* func_001d6630(KwlnTask* parentTask, s32 duration, s32 heading);
+extern KwlnTask* K_FldCamera_CreateRotationToHeadingTask(KwlnTask* parentTask, s32 duration, s32 heading);
 extern void FUN_003c8f70(void);
 extern void fclMiscSetDoneFlag(void);
 extern u32 K_FldUnit_SetupAllEcUnits(void);
@@ -70,7 +70,7 @@ extern void func_004c43b0(void);
 extern void func_0030c440(void);
 extern void btlRollPartyFatigue(void);
 extern void func_003b78b0(u16 resourceId, void* data, void* values);
-extern void func_0019c320(KwlnTask* task, f32 value);
+extern void K_FldShadow_SetRingRadius(KwlnTask* task, f32 value);
 extern void fclMiscSetBmdSource(BmdHeader* header);
 extern u32 fclMiscHasEntry(s32 arg0, s32 arg1);
 static const RwV3d sKCommandAxis = { 0.0f, 1.0f, 0.0f }; // 00683670
@@ -133,8 +133,8 @@ u32 K_Cmd_REQ_CLND_SKIP()
 // FUN_001c2580
 u32 K_Cmd_ADVANCE_DUNGEON_FLOOR()
 {
-    func_001d0270();
-    func_001bfcc0();
+    K_FldUnit_SuspendThinkTasks();
+    K_FldDungeon_BeginNextFloor();
 
     return true;
 }
@@ -429,7 +429,7 @@ u32 K_Cmd_RESRC_MODEL_SCALE()
 }
 
 /* Script command: for an NPC resource that has a render-texture shadow task passes the float parameter 1 to it
- * (func_0019c320); a MODELCHAR or MODELFLD resource is ignored and other types assert. */
+ * (K_FldShadow_SetRingRadius); a MODELCHAR or MODELFLD resource is ignored and other types assert. */
 // FUN_001C2DD0
 u32 K_Cmd_SET_NPC_SHADOW()
 {
@@ -445,7 +445,7 @@ u32 K_Cmd_SET_NPC_SHADOW()
         npc = (ResrcModelNpc*)MT_Scene_GetRes((u16)resTypeId);
         if (npc != NULL && npc->renderTexShadowTask != NULL)
         {
-            func_0019c320(npc->renderTexShadowTask,
+            K_FldShadow_SetRingRadius(npc->renderTexShadowTask,
                           scrGetFloatPara(1));
         }
         break;
@@ -742,7 +742,7 @@ u32 K_Cmd_SET_EQUIPMENT_INDEX()
 // FUN_001c3790
 u32 K_Cmd_GET_FIELD_SCRIPT_PHASE()
 {
-    scrSetIntReturnVal(func_001b9130());
+    scrSetIntReturnVal(K_Field_GetScriptPhase());
 
     return true;
 }
@@ -753,7 +753,7 @@ u32 K_Cmd_SET_CAMERA_FOCUS()
     s32 value;
 
     value = scrGetIntPara(0);
-    func_001d6270(NULL, scrGetIntPara(1), value);
+    K_FldCamera_CreateRotationToPlayerHeadingTask(NULL, scrGetIntPara(1), value);
     return true;
 }
 // FUN_001C3820
@@ -762,7 +762,7 @@ u32 K_Cmd_SET_CAMERA_HEADING()
     s32 value;
 
     value = scrGetIntPara(0);
-    func_001d6630(NULL, scrGetIntPara(1), value);
+    K_FldCamera_CreateRotationToHeadingTask(NULL, scrGetIntPara(1), value);
     return true;
 }
 // FUN_001C3880
@@ -875,7 +875,7 @@ u32 K_Cmd_GET_FIELD_OBJECT_COUNT()
 // FUN_001C3AD0
 u32 K_Cmd_RESET_FIELD_OBJECT()
 {
-    func_001d22a0(gFldScriptObject);
+    K_FldObject_Destroy(gFldScriptObject);
     return true;
 }
 
@@ -1308,11 +1308,11 @@ u32 K_Cmd_CREATE_FLD_MDL_SYNC()
 
         resTypeId = MT_Scene_CreateResModelFld(resId, fldModel);
         /* The loop-shaped block is retail's own layout (jump to the count test, one pass, leave); Persona 4's twin
-         * (00177B30) is written the same way. hasOverlay is never initialised: FUN_001b32f0 writes it, and
+         * (00177B30) is written the same way. hasOverlay is never initialised: FldRc_FindObjectFrame writes it, and
          * retail compares it against 1 unconditionally after the block. */
         while (K_Field_Get()->rcResCount > 0)
         {
-            frame = FUN_001b32f0(K_Field_Get()->rcRes[0], resId, &hasOverlay);
+            frame = FldRc_FindObjectFrame(K_Field_Get()->rcRes[0], resId, &hasOverlay);
             break;
         }
         if (frame != NULL)
@@ -1859,7 +1859,7 @@ u32 K_Cmd_IS_FOLLOWER_IN_BATTLE()
 // FUN_001c5670
 u32 K_Cmd_GET_ENCOUNTER_RESULT()
 {
-    scrSetIntReturnVal(K_FldDungeon_GetEncounterResult());
+    scrSetIntReturnVal(K_FldDungeon_GetFloorEffect());
 
     return true;
 }
@@ -1969,9 +1969,9 @@ u32 K_Cmd_GET_MOON_PHASE()
 u32 K_Cmd_BEGIN_STATUS_CHECK()
 {
     (void)scrGetIntPara(0);
-    func_001d1860(1);
-    func_001d1910();
-    func_001d1b60();
+    K_FldUnit_SetPcShadowsPaused(1);
+    K_FldUnit_HidePcModels();
+    K_FldUnit_HideEcModels();
     K_FldUnit_DestroyPcBadstatTasks();
 
     if (K_Field_Get()->battleEffectTasks[3] != NULL)
@@ -2073,10 +2073,10 @@ u32 K_Cmd_END_STATUS_CHECK()
 
         gFldUnitsPc[0].badstatTask = K_FldUnit_CreateBadstatCtlTask(NULL, &gFldUnitsPc[0]);
         K_FldUnit_RestorePcUnits(0);
-        func_001d19d0();
+        K_FldUnit_ShowPcModels();
         K_FldUnit_RestoreEcUnits();
-        func_001d1c20();
-        func_001d1860(0);
+        K_FldUnit_ShowEcModels();
+        K_FldUnit_SetPcShadowsPaused(0);
         sCmdPartySwapState++;
         return false;
     }

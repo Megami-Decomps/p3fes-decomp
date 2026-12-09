@@ -52,16 +52,16 @@ typedef struct EncounterAreaData
 {
     u16 groupId;         // 0x00
     u8 unk_02;           // 0x02
-    u8 unk_03;           // 0x03
-    u8 unk_04;           // 0x04
+    u8 enemyCount;       // 0x03. Enemies the enemy-pop scheduler spawns on the floor (doubled, capped at 18, by floor effects 1 and 3; 0 for effect 2)
+    u8 objectCount;      // 0x04. Floor objects (chests) placed on the floor; floor effect 2 raises it to 10
     u8 unk_05;           // 0x05
-    u16 objectGroupId;   // 0x06. Index of the object group (gFldEncountGroups) of the area: K_Encount_001d78c0 picks a weighted entry whose only caller (func_001d1fa0) uses it as a FldObjectWork pickup (type/variant); the enemy group is groupId
+    u16 objectGroupId;   // 0x06. Index of the object group (gFldEncountGroups) of the area: K_Encount_PickWeightedObjectEntry picks a weighted entry whose only caller (K_FldObject_PlaceFloorObjects) uses it as a FldObjectWork pickup (type/variant); the enemy group is groupId
     u8 unk_08;           // 0x08
     u8 unk_09;           // 0x09
 } EncounterAreaData;
 typedef char EncounterAreaDataSizeCheck[(sizeof(EncounterAreaData) == 10) ? 1 : -1];
 
-// 200 bytes. Per-map encounter table record: twenty area records, the rows K_Encount_001d78c0 and K_FldCamera index with the flag.
+// 200 bytes. Per-map encounter table record: twenty area records, the rows K_Encount_PickWeightedObjectEntry and K_FldCamera index with the flag.
 typedef struct EncounterMapData
 {
     EncounterAreaData areas[20];
@@ -109,11 +109,11 @@ extern EncounterAreaData* gFldEncountAreas;     // 007ce4b0. Indexed by area id
 extern EncounterMapData* gFldEncountMaps;       // 007ce4b4. 0xc8 bytes per map
 extern EncounterGroup* gFldEncountGroups;       // 007ce4b8. Indexed by an area record's unk_06
 
-u32 K_Encount_001d75f0(u16 mapId, u16 flag, u16 areaId);
+u32 K_Encount_GetFloorEnemyCount(u16 mapId, u16 flag, u16 areaId);
 u32 K_Encount_001d76e0(u16 mapId, u16 flag, u16 areaId);
-u8 K_Encount_001d77d0(u32 mapId, u16 flag, u32 areaId);
-u32 K_Encount_001d7300(u32 mapId, u16 flag, u32 areaId);
-EncounterGroupEntry* K_Encount_001d78c0(u32 mapId, u16 flag, u32 areaId);
+u8 K_Encount_GetFloorObjectCount(u32 mapId, u16 flag, u32 areaId);
+u32 K_Encount_PickEnemyEncounter(u32 mapId, u16 flag, u32 areaId);
+EncounterGroupEntry* K_Encount_PickWeightedObjectEntry(u32 mapId, u16 flag, u32 areaId);
 extern RwV3d sEncountAxis; // 00683b38
 extern RwV3d sEncountForward; // 00683b48
 

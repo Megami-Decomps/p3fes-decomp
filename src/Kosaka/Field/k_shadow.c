@@ -39,7 +39,7 @@ typedef struct FldShadowRingWork FldShadowRingWork;
 typedef struct FldShadowRenderTex
 {
     s32 state;              // 0x00
-    u32 unk_04;             // 0x04
+    u32 paused;             // 0x04. 1 while the render-texture shadow is paused (K_SPipe_UpdateRenderTexForShadowTask returns CONTINUE; set by K_FldShadow_SetRenderTexPaused)
     u16 resTypeId;          // 0x08
     u16 mode;               // 0x0a
     Resrc* res;             // 0x0c
@@ -50,7 +50,7 @@ typedef struct FldShadowRenderTex
     RwTexture* texture;     // 0x3c
     RwRaster* raster;       // 0x40
     RwCamera* camera;       // 0x44
-    void* unk_48;           // 0x48
+    struct FldShadowProjectionWork* projectionWork; // 0x48. 0x54d0-byte projection work (RwCalloc'd for mode 1 in K_FldShadow_CreateRenderTexTask, passed as the projection argument, freed with the task)
     union
     {
         f32* radius;            // 0x4c. Field-shadow radius (RwV3d)
@@ -259,7 +259,7 @@ KwlnTask* K_FldShadow_CreateRenderTexTask(KwlnTask* parent, u16 resTypeId, u16 s
         *cameraSlot = camera;
         RpWorldAddCamera(kwlnGetWorld(gCurrWorldIdx), *cameraSlot);
         (*cameraSlot)->frameBuffer = *rasterSlot;
-        shadow->unk_48 = RwCalloc(1, 0x54d0, rwMEMHINTDUR_GLOBAL);
+        shadow->projectionWork = RwCalloc(1, 0x54d0, rwMEMHINTDUR_GLOBAL);
         break;
     case 4:
     case 3:
@@ -302,28 +302,30 @@ typedef struct FldShadowRingWork
 } FldShadowRingWork;
 
 // FUN_0019c2f0
-void func_0019c2f0(KwlnTask* renderTexTask, u32 value)
+void K_FldShadow_SetRenderTexPaused(KwlnTask* renderTexTask, u32 value)
 {
     FldShadowRenderTex* shadow;
 
     shadow = (FldShadowRenderTex*)renderTexTask->workData;
-    shadow->unk_04 = value;
+    shadow->paused = value;
 }
 
 // FUN_0019c300
-u16 func_0019c300(KwlnTask* renderTexTask)
+u16 K_FldShadow_GetRenderTexMode(KwlnTask* renderTexTask)
 {
     return ((FldShadowRenderTex*)renderTexTask->workData)->mode;
 }
 
 // FUN_0019c310
-void func_0019c310(KwlnTask* renderTexTask, u16 mode)
+void K_FldShadow_SetRenderTexMode(KwlnTask* renderTexTask, u16 mode)
 {
     ((FldShadowRenderTex*)renderTexTask->workData)->mode = mode;
 }
 
+/* Stores the radius in the ring work and rewrites the 34 vertices of the ring atomic (centre at y 5, 32 points on the
+ * circle, closing point). */
 // FUN_0019c320
-void func_0019c320(KwlnTask* renderTexTask, f32 radius)
+void K_FldShadow_SetRingRadius(KwlnTask* renderTexTask, f32 radius)
 {
     FldShadowRenderTex* shadow;
     RpGeometry* geometry;
@@ -369,7 +371,7 @@ void func_0019c320(KwlnTask* renderTexTask, f32 radius)
 }
 
 // FUN_0019c490
-f32 func_0019c490(KwlnTask* renderTexTask)
+f32 K_FldShadow_GetRingRadius(KwlnTask* renderTexTask)
 {
     FldShadowRenderTex* shadow = (FldShadowRenderTex*)renderTexTask->workData;
     f32 radius = 0.0f;
@@ -444,7 +446,7 @@ void* K_FldShadow_UpdateShadowMapTask(KwlnTask* fldShadowMapTask)
                                 RwMatrixTolerance tolerance;
                                 RwMatrix* matrix;
 
-                                matrix = func_001a0a50();
+                                matrix = K_Scene_GetCharDirLightMat();
                                 frame = (RwFrame*)rwObjectGetParent(camera);
                                 frame->modelling.right = matrix->right;
                                 frame->modelling.up = matrix->up;
@@ -590,7 +592,7 @@ void* K_FldShadow_UpdateShadowMapTask(KwlnTask* fldShadowMapTask)
                                 RwMatrixTolerance tolerance;
                                 RwMatrix* matrix;
 
-                                matrix = func_001a0d80();
+                                matrix = K_Scene_GetNpcDirLightMat();
                                 frame = (RwFrame*)rwObjectGetParent(camera);
                                 frame->modelling.right = matrix->right;
                                 frame->modelling.up = matrix->up;
@@ -724,6 +726,8 @@ KwlnTask* K_FldShadow_CreateShadowMapTask(KwlnTask* fldSceneDrawTask)
     return kwlnTaskCreate(fldSceneDrawTask, "shadow map camera", 2068, K_FldShadow_UpdateShadowMapTask, K_FldShadow_DestroyShadowMapTask, fldShadowMap);
 }
 
+/* Interrupt handler body: reads INTC_STAT (0x12001000), returns -1 when bit 13 is clear and 0 when set, executing
+ * sync + ei in both cases. */
 // FUN_0019D320
 s32 FldShadow_PollIntcBit13(void)
 {

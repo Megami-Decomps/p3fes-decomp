@@ -292,7 +292,7 @@ u16 btlTargetGetGenusMask(BtlTarget* target);
 // FUN_002D7560
 void btlTargetAddEnemyRewards(BtlAction *action)
 {
-    extern f32 FUN_001c0070(void);
+    extern f32 K_FldDungeon_GetExpMultiplier(void);
     BtlUnit *unit;
 
     if ((action->unk_1a & 1) != 0)
@@ -305,16 +305,16 @@ void btlTargetAddEnemyRewards(BtlAction *action)
             if ((action->unk_1a & 0x20) == 0)
             {
                 u32 rawValue;
-                f32 timeScale;
+                f32 expMultiplier;
                 f32 value;
                 u32 amount;
                 u16 personaId;
                 int found;
                 action->unk_1a |= 0x20;
                 rawValue = datCalcGetEnemyExperience(unit->datUnit);
-                timeScale = FUN_001c0070();
+                expMultiplier = K_FldDungeon_GetExpMultiplier();
                 value = (f32)rawValue;
-                amount = (u32)(value * timeScale);
+                amount = (u32)(value * expMultiplier);
                 gBtl->result.baseExperience += amount;
 
                 personaId = datCalcRollEnemySpoils(unit->datUnit, &outFlag);

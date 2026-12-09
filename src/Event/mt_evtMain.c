@@ -1142,8 +1142,8 @@ static const RwV3d sCameraSpinAxis = {0.0f, 1.0f, 0.0f};
 static const RwV3d sCameraTiltAxis = {1.0f, 0.0f, 0.0f};
 extern s32 gEvtDebugCameraLastView;
 extern s32 gEvtDebugCameraViewStep;
-extern RwMatrix* func_001a1150(void);
-extern f32 func_001a1190(void);
+extern RwMatrix* K_Scene_GetCameraResMatrix(void);
+extern f32 K_Scene_GetCameraResFov(void);
 /* Event debug camera: the stick moves the scene camera resource 0x1e59 along its own axes (forward/side vectors are the
  * two lookAxis/sideAxis constants rotated by the camera), the pad flags raise/lower it and change the fov, and the
  * select-style combination cycles through three stored viewpoints (gEvtDebugCameraViewStep is the step, gEvtDebugCameraLastView the last one).
@@ -1197,7 +1197,7 @@ void evtMenuUpdateDebugCamera(EvtEventWork* unused)
                         res->base.rotation.z = 0.0f;
                         res->fov = 35.0f;
                         gEvtDebugCameraLastView = 2;
-                        if (func_001a11d0() == 0) {
+                        if (K_Scene_IsCameraResFixed() == 0) {
                             gEvtDebugCameraViewStep = 0;
                             return;
                         }
@@ -1206,9 +1206,9 @@ void evtMenuUpdateDebugCamera(EvtEventWork* unused)
                     case 3:
                         gEvtDebugCameraViewStep = 0;
                         gEvtDebugCameraLastView = 3;
-                        if (func_001a11d0() == 1) {
-                            fov = func_001a1190();
-                            fieldMatrix = *func_001a1150();
+                        if (K_Scene_IsCameraResFixed() == 1) {
+                            fov = K_Scene_GetCameraResFov();
+                            fieldMatrix = *K_Scene_GetCameraResMatrix();
                             MT_Scene_MatrixToPlacement(&fieldMatrix, &rotationOut, &positionOut);
                             res->fov = fov;
                             res->base.position = positionOut;

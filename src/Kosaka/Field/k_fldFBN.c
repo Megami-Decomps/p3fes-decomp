@@ -24,9 +24,9 @@
 
 extern f32 KDraw_MatrixYawDeg(const RwMatrix* matrix);
 extern void func_001a0dc0(u16 resourceId, s32 value);
-extern void func_0019c320(KwlnTask* renderTexTask, f32 radius);
+extern void K_FldShadow_SetRingRadius(KwlnTask* renderTexTask, f32 radius);
 /* Cross-unit split: the owner (src/Scene/mt_scene.c) defines the second parameter as u8, the caller here sees an int:
- * func_001e3940 narrows its byte local itself (`andi $a1,$s0,0xFF` at 0x001e3ac8), which it does not do for a u8
+ * K_FldFBN_PlaceNpcModels narrows its byte local itself (`andi $a1,$s0,0xFF` at 0x001e3ac8), which it does not do for a u8
  * parameter. Only that call uses it. */
 /* Set while the talk tables supplied a model (func_001e2bd0 in k_vpad.c reads it). */
 extern s32 D_007CE2C0;
@@ -199,7 +199,7 @@ static inline void FbnCreateModels(void* file)
 
 // FUN_001E2E50
 /* Starts the NPC models of a field from its record file (.FBN): the request's own buffer when there is no field
- * pack, else the pack's cached "field/pack/fAAA_BBB_CCC.FBN" (handed back through outFile for func_001e3940).
+ * pack, else the pack's cached "field/pack/fAAA_BBB_CCC.FBN" (handed back through outFile for K_FldFBN_PlaceNpcModels).
  * Returns 0 while the request is still loading. */
 u32 K_FldFBN_StartNpcModels(HCdvd* request, void** outFile, u16 majorId, u16 minorId, s16 variant)
 {
@@ -237,7 +237,7 @@ u32 K_FldFBN_StartNpcModels(HCdvd* request, void** outFile, u16 majorId, u16 min
 #pragma pop
 
 #pragma push
-#pragma opt_loop_invariants on /* measured: func_001e3940 0 edits with opt_loop_invariants on, 3 without (the metadata element address is formed base first) */
+#pragma opt_loop_invariants on /* measured: K_FldFBN_PlaceNpcModels 0 edits with opt_loop_invariants on, 3 without (the metadata element address is formed base first) */
 // FUN_001E3940
 /* Places the NPCs of a field from its record file once every model has streamed in: creates the NPC resource of
  * each record, puts the model and a clone of the base model at the recorded matrix, copies type / value / source
@@ -245,7 +245,7 @@ u32 K_FldFBN_StartNpcModels(HCdvd* request, void** outFile, u16 majorId, u16 min
  * Returns 0 while a model is still loading. `file` is the buffer the pack loader handed over; without a field pack
  * the request's own buffer is used. The middle arm of that choice is a copy the compiler removes, which leaves
  * retail's `beqz; b` pair (0x001e3a1c). */
-s32 func_001e3940(HCdvd* request, void* file)
+s32 K_FldFBN_PlaceNpcModels(HCdvd* request, void* file)
 {
     FieldNpcFileHeader* header;
     u8* records;
@@ -305,7 +305,7 @@ s32 func_001e3940(HCdvd* request, void* file)
         MT_Scene_SetResPlacement(resourceId, &record->matrix.pos, &rotation);
         RwMatrixUpdate(mdlGetMatrix(K_Field_Get()->models[j]));
         K_FldFrame_CtlSetSphereCollisRadius(resource->collisCtlTask, record->collisionRadius);
-        func_0019c320(resource->renderTexShadowTask, record->shadowRadius);
+        K_FldShadow_SetRingRadius(resource->renderTexShadowTask, record->shadowRadius);
         scale.x = record->collisionRadius;
         scale.y = record->collisionRadius;
         scale.z = record->collisionRadius;
@@ -365,7 +365,7 @@ s32 func_001e3940(HCdvd* request, void* file)
     RwFree(K_Field_Get()->modelMeta);
     if (header->version <= 0x10000)
     {
-        func_001a1540(0, 0, 0x184, "CAUTION!! READ OLD VER FBN DATA");
+        K_SceneDraw_ShowDebugText(0, 0, 0x184, "CAUTION!! READ OLD VER FBN DATA");
     }
     K_Field_Get()->modelCount = 0;
     K_Field_Get()->models = NULL;

@@ -90,15 +90,15 @@ void sdkLboxSetEntryFloat(KwlnTask* task, u32 id, s32 value, s32 minValue,
 
 
 extern void func_00317a20(Model* mdl);
-extern void func_001b56f0(void* fieldData, const void* color);
+extern void FldRc_ScaleMaterialColors(void* fieldData, const void* color);
 extern void* func_004d1110(void* manager, void* object);
 extern void* func_004d1170(void* manager, void* object);
 extern void* func_004d11f0(void);
 extern char* strcpy(char* destination, const char* source);
 extern int printf(const char* format, ...);
 extern void func_0034fd70(Model* mdl, s32 param);
-s32 func_0019db10(KwlnTask* task);
-s32 func_0019de80(KwlnTask* task);
+s32 K_SceneDraw_DrawTransFldObjects(KwlnTask* task);
+s32 K_SceneDraw_DrawTransFldObjPreChar(KwlnTask* task);
 s32 K_SceneDraw_CompareCharCameraDistance(const void* charPtr1, const void* charPtr2);
 
 
@@ -121,7 +121,7 @@ void* K_SceneDraw_UpdateDrwOpcFldTask(KwlnTask* drwOpcFldTask)
     field = K_Field_Get();
     if (field->unk_34 == 0)
     {
-        func_001bd950();
+        K_FldDungeon_UpdateCellVisibility();
     }
 
     while (fld != NULL)
@@ -149,7 +149,7 @@ void* K_SceneDraw_UpdateDrwTrnsFldTask(KwlnTask* drwTrnsFldTask)
         {
             if (fld->base.flags & SCENEDRAW_RESRC_FLAG_VISIBLE)
             {
-                func_001b4720(kwlnGetMainCamera(), fld->fieldData);
+                K_Fldrc_DrawTransparent(kwlnGetMainCamera(), fld->fieldData);
             }
 
             fld = (ResrcFld*)fld->base.next;
@@ -159,6 +159,9 @@ void* K_SceneDraw_UpdateDrwTrnsFldTask(KwlnTask* drwTrnsFldTask)
     return KWLNTASK_CONTINUE;
 }
 
+/* Update of 'draw trans field(sort)': when the sorted node list gUnk_008668f0 is not empty, swaps in the field
+ * lights, takes the secondary light out of the world and draws the list back to front
+ * (K_FldFrame_DrawSortedTransNodes) in one camera update, then restores the lights. */
 // FUN_0019d530
 void* K_SceneDraw_UpdateDrwTrnsFldSrtTask(KwlnTask* drwTrnsFldSrtTask)
 {
@@ -186,7 +189,7 @@ void* K_SceneDraw_UpdateDrwTrnsFldSrtTask(KwlnTask* drwTrnsFldSrtTask)
     RpWorldRemoveLight(kwlnGetWorld(gCurrWorldIdx), func_00198580());
     if (RwCameraBeginUpdate(kwlnGetMainCamera()) != NULL)
     {
-        func_001a8b10(&gKClumpBlendList);
+        K_FldFrame_DrawSortedTransNodes(&gKClumpBlendList);
         RwCameraEndUpdate(kwlnGetMainCamera());
     }
 
@@ -202,6 +205,10 @@ void* K_SceneDraw_UpdateDrwTrnsFldSrtTask(KwlnTask* drwTrnsFldSrtTask)
     return KWLNTASK_CONTINUE;
 }
 
+/* Update of 'draw opac field object': swaps in the field lights, draws the visible FLD models without alpha materials
+ * (and their base models), puts the lights back, draws the second model list (effects), and for majors >= 200 draws
+ * the fields and the two transparent-object passes (K_SceneDraw_DrawTransFldObjPreChar /
+ * K_SceneDraw_DrawTransFldObjects) too. */
 // FUN_0019d780
 void* K_SceneDraw_UpdateDrwOpcFldObjTask(KwlnTask* drwOpcFldObjTask)
 {
@@ -284,21 +291,23 @@ void* K_SceneDraw_UpdateDrwOpcFldObjTask(KwlnTask* drwOpcFldObjTask)
         {
             if (fld->base.flags & SCENEDRAW_RESRC_FLAG_VISIBLE)
             {
-                func_001b4720(kwlnGetMainCamera(), fld->fieldData);
+                K_Fldrc_DrawTransparent(kwlnGetMainCamera(), fld->fieldData);
             }
 
             fld = (ResrcFld*)fld->base.next;
         }
 
-        func_0019de80(drwOpcFldObjTask);
-        func_0019db10(drwOpcFldObjTask);
+        K_SceneDraw_DrawTransFldObjPreChar(drwOpcFldObjTask);
+        K_SceneDraw_DrawTransFldObjects(drwOpcFldObjTask);
     }
 
     return KWLNTASK_CONTINUE;
 }
 
+/* With field lights and fog set, draws the visible FLD models whose clump state has alpha material lists (and their
+ * base models) in one camera update. */
 // FUN_0019db10
-s32 func_0019db10(KwlnTask* task)
+s32 K_SceneDraw_DrawTransFldObjects(KwlnTask* task)
 {
     ResrcModelFld* modelFld;
     ResrcFld* fld;
@@ -373,13 +382,14 @@ void* K_SceneDraw_UpdateDrwTrnsFldObjTask(KwlnTask* drwTrnsFldObjTask)
 {
     if (gMtScene->fldMajorId < 200)
     {
-        func_0019db10(drwTrnsFldObjTask);
+        K_SceneDraw_DrawTransFldObjects(drwTrnsFldObjTask);
     }
 
     return KWLNTASK_CONTINUE;
 }
+/* The same draw loop for the FLD models flagged for the pass before the characters (clump state list 6). */
 // FUN_0019de80
-s32 func_0019de80(KwlnTask* task)
+s32 K_SceneDraw_DrawTransFldObjPreChar(KwlnTask* task)
 {
     ResrcModelFld* modelFld;
     ResrcFld* fld;
@@ -453,12 +463,13 @@ void* K_SceneDraw_UpdateDrwTrnsFldObjPCTask(KwlnTask* drwTrnsFldObjPCTask)
 {
     if (gMtScene->fldMajorId < 200)
     {
-        func_0019de80(drwTrnsFldObjPCTask);
+        K_SceneDraw_DrawTransFldObjPreChar(drwTrnsFldObjPCTask);
     }
 
     return KWLNTASK_CONTINUE;
 }
 
+/* qsort comparator over two ResrcModelChar pointers: orders by distance of the model to the main camera. */
 // FUN_0019e1f0
 s32 K_SceneDraw_CompareCharCameraDistance(const void* charPtr1, const void* charPtr2)
 {
@@ -489,6 +500,9 @@ s32 K_SceneDraw_CompareCharCameraDistance(const void* charPtr1, const void* char
 #pragma push
 /* Keep the loop-invariant values out of the model/effect loops, as in K_SceneDraw_UpdateDrwTrnsNpcSrtTask (measured: 156 -> 32 -> 0 with the block-local effect counters). */
 #pragma opt_loop_invariants on
+/* Update of 'draw character model': collects the character resources (assert beyond the sort limit), sorts them far
+ * to near when shouldSortChars is set, and draws each with the character light, its custom light or directional-only
+ * light, then draws the npcs and the other models the same way and restores all lights. */
 // FUN_0019e330
 void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
 {
@@ -773,6 +787,7 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
 }
 #pragma pop
 
+/* qsort comparator over two ResrcModelNpc pointers: orders by distance of the model to the main camera. */
 // FUN_0019ee40
 s32 K_SceneDraw_CompareNpcDistToCamera(const void* npcPtr1, const void* npcPtr2)
 {
@@ -803,6 +818,9 @@ s32 K_SceneDraw_CompareNpcDistToCamera(const void* npcPtr1, const void* npcPtr2)
 #pragma push
 /* Keep the loop-invariant values out of the model/effect loops (nd 862 -> 0). */
 #pragma opt_loop_invariants on
+/* Update of 'draw trans NPC(sort)': collects the npc resources whose model alpha is below 255, sorts them by camera
+ * distance when shouldSortNpcs is set and draws the visible ones back to front with their custom light or the npc
+ * light resource's lights, then draws their three attached effects. */
 // FUN_0019EF80
 void* K_SceneDraw_UpdateDrwTrnsNpcSrtTask(KwlnTask* drwTrnsNpcSrtTask)
 {
@@ -916,6 +934,9 @@ void* K_SceneDraw_UpdateDrwTrnsNpcSrtTask(KwlnTask* drwTrnsNpcSrtTask)
 }
 #pragma pop
 
+/* Update of 'draw persona model': for every visible RESRC_TYPE_MODELUNK resource that is not flagged persona it swaps
+ * in that resource's own ambient / directional / secondary lights, draws the model in a camera update and then
+ * restores the scene lights. */
 // FUN_0019f470
 void* K_SceneDraw_UpdateDrwPrsnaMdlTask(KwlnTask* drwPrsnaMdlTask)
 {
@@ -999,8 +1020,10 @@ KwlnTask* K_SceneDraw_CreateTasks(KwlnTask* rootProcTask)
     return sceneDrawTask;
 }
 
+/* Applies an RGBA colour scale to every FLD resource (FldRc_ScaleMaterialColors), hides the field resources when the
+ * scale is zero, and scales the clear colour and the fog colour (from gFldFogBase*) by it. */
 // FUN_0019f8f0
-void func_0019f8f0(const RwRGBAReal* color)
+void K_Scene_SetFieldColorScale(const RwRGBAReal* color)
 {
     ResrcFld* fld;
     RwRGBA clearColor;
@@ -1017,7 +1040,7 @@ void func_0019f8f0(const RwRGBAReal* color)
     fld = (ResrcFld*)MT_Scene_GetResListHead(RESRC_TYPE_FLD);
     while (fld != NULL)
     {
-        func_001b56f0(fld->fieldData, color);
+        FldRc_ScaleMaterialColors(fld->fieldData, color);
         fld = (ResrcFld*)fld->base.next;
     }
 
@@ -1090,23 +1113,23 @@ RwMatrix* K_Scene_GetFldDirLightMat(void)
 }
 
 // FUN_0019fdd0
-void func_0019fdd0(s32 value)
+void K_Scene_SetFilterIndex(s32 value)
 {
     MT_Scene_GetResListHead(RESRC_TYPE_FLD);
-    func_001b5950(gMtScene->fldFilterTask, value);
+    K_Fldrc_SetFilterIndex(gMtScene->fldFilterTask, value);
 }
 // FUN_0019fe20
-void func_0019fe20(u32 value)
+void K_Scene_SetFilterType(u32 value)
 {
     MT_Scene_GetResListHead(RESRC_TYPE_FLD);
-    func_001b5990(gMtScene->fldFilterTask, value);
+    K_Fldrc_SetFilterType(gMtScene->fldFilterTask, value);
 }
 
 // FUN_0019fe70
-void func_0019fe70(s32 value)
+void K_Scene_SetFilterDuration(s32 value)
 {
     MT_Scene_GetResListHead(RESRC_TYPE_FLD);
-    func_001b59c0(gMtScene->fldFilterTask, value);
+    K_Fldrc_SetFilterDuration(gMtScene->fldFilterTask, value);
 }
 
 // FUN_0019fec0
@@ -1116,8 +1139,10 @@ void K_Scene_SetFilterAlpha(u32 value)
     K_Fldrc_SetFilterAlpha(gMtScene->fldFilterTask, value);
 }
 
+/* Gives the first FLD resource ambient 0.3, directional 0.5 and a directional matrix turned -180 degrees about Y and
+ * -45 degrees about X. */
 // FUN_0019ff10
-void func_0019ff10(void)
+void K_Scene_SetDefaultFieldLight(void)
 {
     ResrcFld* res;
     RwRGBAReal* ambientColor;
@@ -1158,6 +1183,8 @@ void func_0019ff10(void)
 /* measured: K_Scene_SetFieldResVisible nd 61 -> 0 with opt_loop_invariants on (retail hoists the -3 mask and the 1 compare ahead of the model loop). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Shows or hides every FLD resource (and Field.unk_34 = !visible); with updateField = 1 also every FLD model
+ * resource. */
 // FUN_001a0040
 void K_Scene_SetFieldResVisible(u32 visible, u32 updateField)
 {
@@ -1219,11 +1246,11 @@ void SceneDraw_SetResVisible(u16 resTypeId, u32 visible)
 // FUN_001a01c0
 u32 func_001a01c0()
 {
-    if (K_Scene_001a0250() == 1)
+    if (K_Scene_IsRandomDungeonFloor() == 1)
     {
         return true;
     }
-    if (func_001a02c0() == 1)
+    if (K_Scene_IsBossFloor() == 1)
     {
         return true;
     }
@@ -1235,7 +1262,7 @@ u32 func_001a01c0()
 }
 
 // FUN_001a0250
-u32 K_Scene_001a0250(void)
+u32 K_Scene_IsRandomDungeonFloor(void)
 {
     s32 fldMajor;
 
@@ -1251,7 +1278,7 @@ u32 K_Scene_001a0250(void)
 }
 
 // FUN_001a02c0
-u32 func_001a02c0(void)
+u32 K_Scene_IsBossFloor(void)
 {
     s32 fldMajor;
 
@@ -1295,6 +1322,8 @@ void K_Scene_SetShouldSortNpcs(u32 shouldSortNpcs)
     gMtScene->shouldSortNpcs = shouldSortNpcs;
 }
 
+/* Sets or clears the custom-light flag of a character / npc / unk model resource (`customLight == 1` sets it,
+ * anything else clears it). */
 // FUN_001a0430
 void SceneDraw_SetCustomLight(u16 resTypeId, u32 customLight)
 {
@@ -1340,6 +1369,7 @@ void SceneDraw_SetCustomLight(u16 resTypeId, u32 customLight)
         else res->flags &= ~SCENEDRAW_RESRC_FLAG_CUSTOM_LIGHT;
     }
 }
+/* Sets or clears the directional-light-only flag of a character / npc / unk model resource. */
 // FUN_001a0590
 void SceneDraw_SetDirectionalOnly(u16 resTypeId, u32 directionalOnly)
 {
@@ -1387,7 +1417,7 @@ void SceneDraw_SetDirectionalOnly(u16 resTypeId, u32 directionalOnly)
 }
 
 // FUN_001a0700
-void* func_001a0700(u16 resTypeId)
+void* K_Scene_GetResAmbLightColor(u16 resTypeId)
 {
     Resrc* res;
     u32 type;
@@ -1437,7 +1467,7 @@ void* SceneDraw_GetLightMatrixA(u16 resTypeId)
 }
 
 // FUN_001a08e0
-void* func_001a08e0(u16 resTypeId)
+void* K_Scene_GetResDirLightMat(u16 resTypeId)
 {
     Resrc* res;
     u32 type;
@@ -1489,7 +1519,7 @@ RwRGBAReal* K_Scene_GetCharDirLightColor()
 }
 
 // FUN_001a0a50
-RwMatrix* func_001a0a50()
+RwMatrix* K_Scene_GetCharDirLightMat()
 {
     ResrcLightChar* res;
 
@@ -1501,6 +1531,9 @@ RwMatrix* func_001a0a50()
     return NULL;
 }
 
+/* Resets the character light resource (RESRC_TYPE_LIGHTCHAR) to its defaults: ambient 0.7 grey, directional 0.8 grey,
+ * the second directional colour black, and both directional matrices turned -180 degrees about Y and -45 degrees
+ * about X. */
 // FUN_001a0a90
 void K_Scene_InitCharLight()
 {
@@ -1595,7 +1628,7 @@ void K_Scene_InitCharLight()
 }
 
 // FUN_001a0d00
-RwRGBAReal* func_001a0d00(void)
+RwRGBAReal* K_Scene_GetNpcAmbLightColor(void)
 {
     ResrcLightNpc* res;
 
@@ -1608,7 +1641,7 @@ RwRGBAReal* func_001a0d00(void)
 }
 
 // FUN_001a0d40
-RwRGBAReal* func_001a0d40(void)
+RwRGBAReal* K_Scene_GetNpcDirLightColor(void)
 {
     ResrcLightNpc* res;
 
@@ -1621,7 +1654,7 @@ RwRGBAReal* func_001a0d40(void)
 }
 
 // FUN_001a0d80
-RwMatrix* func_001a0d80(void)
+RwMatrix* K_Scene_GetNpcDirLightMat(void)
 {
     ResrcLightNpc* res;
 
@@ -1681,6 +1714,8 @@ void SceneDraw_SetResPersona(u16 resTypeId, u32 persona)
     }
 }
 
+/* Resets the npc light resource (RESRC_TYPE_LIGHTNPC) to its defaults: ambient 0.3 grey, directional 0.5 grey, and
+ * its directional matrices turned -180 degrees about Y and -45 degrees about X. */
 // FUN_001a0ee0
 void K_Scene_InitNpcLight()
 {
@@ -1774,7 +1809,7 @@ void K_Scene_InitNpcLight()
     RwMatrixRotate(unk170, &axis, -45.0f, rwCOMBINEPOSTCONCAT);
 }
 // FUN_001a1150
-RwMatrix* func_001a1150(void)
+RwMatrix* K_Scene_GetCameraResMatrix(void)
 {
     ResrcType20* res;
     RwMatrix* value;
@@ -1789,7 +1824,7 @@ RwMatrix* func_001a1150(void)
 }
 
 // FUN_001a1190
-f32 func_001a1190(void)
+f32 K_Scene_GetCameraResFov(void)
 {
     ResrcType20* res;
     f32 value;
@@ -1804,7 +1839,7 @@ f32 func_001a1190(void)
 }
 
 // FUN_001a11d0
-u32 func_001a11d0()
+u32 K_Scene_IsCameraResFixed()
 {
     ResrcType20* res;
     u32 value;
@@ -1822,6 +1857,8 @@ u32 func_001a11d0()
 
 /* measured: retail keeps the global load in its own destination instead of propagating it. */
 #pragma opt_propagation off
+/* Aims a camera from `position` at `target`: at = normalised (target - position), right = at x up, up = at x right
+ * (up defaults to +Y), written into the camera frame's matrix. */
 // FUN_001a1210
 void K_ClumpLookAtBasis(RwCamera* camera, const RwV3d* position, const RwV3d* target, const RwV3d* referenceUp)
 {
@@ -1863,6 +1900,8 @@ void K_ClumpLookAtBasis(RwCamera* camera, const RwV3d* position, const RwV3d* ta
 }
 #pragma opt_propagation reset
 
+/* RwTexDictionaryForAllTextures callback: prints the texture's name and filter mode, registers the texture with the
+ * texture manager when it is not known yet and appends its name to the list in `data` (KSceneListNode). */
 // FUN_001a13b0
 RwTexture* K_Scene_AppendTextureToList(RwTexture* texture, void* data)
 {
@@ -1899,7 +1938,7 @@ RwTexture* K_Scene_AppendTextureToList(RwTexture* texture, void* data)
 }
 
 // FUN_001a14c0
-void func_001a14c0(KSceneListNode* list)
+void K_Scene_DestroyTextureList(KSceneListNode* list)
 {
     KSceneListNode* next;
     void* manager;
@@ -1921,7 +1960,7 @@ void func_001a14c0(KSceneListNode* list)
 // FUN_001a1540
 /* Retail ignores the arguments and returns 0; callers pass a K_Assert-like
  * (value, unused, line, file) set, so the prototype accepts four. */
-void* func_001a1540(s32 value, s32 unused, s32 line, const char* file)
+void* K_SceneDraw_ShowDebugText(s32 value, s32 unused, s32 line, const char* file)
 {
     return KWLNTASK_CONTINUE;
 }

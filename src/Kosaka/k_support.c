@@ -599,7 +599,7 @@ void* K_Support_UpdateTraestProcTask(KwlnTask* task)
     switch (work->state)
     {
     case 0:
-        if (func_001a9180(work->eplTask) != 0)
+        if (K_FldFrame_IsEplLoaded(work->eplTask) != 0)
         {
             RwV3d pos;
             pos = mdlGetMatrix(gFldUnitsPc[0].mdl)->pos;
@@ -669,11 +669,11 @@ KwlnTask* K_Support_CreateTraestProcTask(KwlnTask* parent, u32 mode)
     work->mode = mode;
     if (mode == 0)
     {
-        work->eplTask = (KwlnTask*)func_001a9080(task, "field/btl_effect/TRAEST.EPL", 0x53, 0);
+        work->eplTask = (KwlnTask*)K_FldFrame_CreateEplTask(task, "field/btl_effect/TRAEST.EPL", 0x53, 0);
     }
     else if (mode == 1)
     {
-        work->eplTask = (KwlnTask*)func_001a9080(task, "field/btl_effect/TRAEST.EPL", 0x32, 0);
+        work->eplTask = (KwlnTask*)K_FldFrame_CreateEplTask(task, "field/btl_effect/TRAEST.EPL", 0x32, 0);
     }
     return task;
 }
@@ -1058,7 +1058,7 @@ void K_Support_RefreshPartyPanel(void)
                     id = gFldUnitsPc[i].charId;
                     if (id == 1)
                     {
-                        gFldUnitsPc[i].unk_184 = personaLevel;
+                        gFldUnitsPc[i].aiLevel = personaLevel;
                         if (gFldUnitsPc[i].unk_188 < (u32)newLevel)
                         {
                             gFldUnitsPc[i].unk_188 = newLevel;
@@ -1071,9 +1071,9 @@ void K_Support_RefreshPartyPanel(void)
                     }
                     else
                     {
-                        if (gFldUnitsPc[i].unk_184 < (u32)personaLevel)
+                        if (gFldUnitsPc[i].aiLevel < (u32)personaLevel)
                         {
-                            gFldUnitsPc[i].unk_184 = personaLevel;
+                            gFldUnitsPc[i].aiLevel = personaLevel;
                             SupportSetPcPanel(gFldUnitsPc[i].charId, 3);
                             scrCreateTaskFromScriptMemory(10, gFldUnitsPc[i].scrMemory, gFldUnitsPc[i].scrSize, 8);
                         }
@@ -1134,7 +1134,7 @@ void K_Support_ShowAreaName(s32 areaIndex)
     Field* field;
 
     field = K_Field_Get();
-    if (field->footstepOwner == NULL)
+    if (field->areaPanelTask == NULL)
     {
         return;
     }
@@ -1147,7 +1147,7 @@ void K_Support_ShowAreaName(s32 areaIndex)
         areaName = gFldAreaNames[(u32)areaIndex];
     }
     field = K_Field_Get();
-    func_0018e5c0(field->footstepOwner, areaName);
+    func_0018e5c0(field->areaPanelTask, areaName);
 }
 
 // Reconstructed controller input, camera diagnostics, and frame transforms from retail.

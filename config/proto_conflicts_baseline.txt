@@ -3,6 +3,7 @@
 # function that is not listed, a count above its line, and a stale line (the function agrees now, or fewer sites remain).
 AfPackCreate | 1
 AfPackUpdate | 1
+FldRc_ScaleMaterialColors | 1
 H_Cursor_CreateTask | 1
 H_Cursor_SetColor | 1
 H_Cursor_SetPos | 1
@@ -14,10 +15,14 @@ H_Snd_PlayBgm | 1
 H_Snd_StreamTaskIsFinished | 1
 K_Clump_MatUsrDataGetInt | 1
 K_Draw_CreateColorBoxTask | 1
+K_Field_CreateRootTask | 1
 K_FldDungeon_GetCellMarkerPos | 2
 K_FldFrame_CreateCollisMoverTask | 1
 K_FldFrame_Raycast | 1
+K_FldFrame_SetEplSlotMatrix | 1
+K_FldFrame_SetEplSlotPosition | 1
 K_FldFrame_SetEplSlotStatus | 4
+K_FldFrame_SetMovePoint | 1
 K_FldFrame_StartEplSlot | 3
 K_FldFrame_StopEplSlot | 2
 K_Misc_FindMaterialUserDataByName | 1
@@ -93,12 +98,7 @@ func_00172750 | 1
 func_00177a40 | 1
 func_0018f0a0 | 1
 func_001a5aa0 | 2
-func_001a92d0 | 1
-func_001a9330 | 1
-func_001b01d0 | 1
-func_001b56f0 | 1
 func_001b8fd0 | 1
-func_001ba5f0 | 2
 func_001fb4b0 | 1
 func_001fc720 | 1
 func_0020ac90 | 2

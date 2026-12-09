@@ -35,8 +35,8 @@ static const RwV3d sKBattleForward = { 0.0f, 0.0f, 1.0f }; // 00683b88
 
 
 
-extern void* func_001d7d40(KwlnTask* task);
-extern void func_001d89b0(KwlnTask* task);
+extern void* K_Encount_UpdateBattleTask(KwlnTask* task);
+extern void K_Encount_DestroyBattleTask(KwlnTask* task);
 extern u16 func_002ffb00(DatUnitGenusBase* genus);
 
 
@@ -76,7 +76,7 @@ KwlnTask* func_001d8b00(KwlnTask* parent, FldUnit* pc, FldUnit* ec)
         return NULL;
     }
     task = kwlnTaskCreateWithAutoPriority(parent, 10, "battle(kosaka)",
-                                          func_001d7d40, func_001d89b0, work);
+                                          K_Encount_UpdateBattleTask, K_Encount_DestroyBattleTask, work);
     work->pc[0] = pc;
     work->pcCount = combatantsPerSide;
     work->ec[0] = ec;

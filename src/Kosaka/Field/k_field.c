@@ -32,7 +32,7 @@
 
 static RwV3d sFldCameraStartPosition = { 0.0f, 6e+01f, -1e+02f }; // 0067f5b8
 
-extern u32 func_001a02c0(void);
+extern u32 K_Scene_IsBossFloor(void);
 #include "Kernel/Kwln/kwlnTask.h"
 extern u32 gDungeonSequenceFlag;
 #include "temporary.h"
@@ -43,7 +43,7 @@ extern u32 gDungeonSequenceFlag;
 extern void func_00109e30();
 
 extern void func_001d8cb0(void);
-extern u32 DAT_007ce24c;
+static u32 sFieldScriptPhase; // 007ce24c. Script phase of the field root: states 3 / 5 / 8 / 11 / 15 of K_Field_UpdateRootTask write 0 / 3 / 1 / 2 / 1; read by K_Field_GetScriptPhase (script command 215)
 
 
 extern void K_Fldrc_RequestFldPac(s16 majorId, s16 minorId);
@@ -67,7 +67,7 @@ extern u32 K_FldEvent_InstallTableData(void* request);
 extern KwlnTask* nowLoadingCreateTask(void);
 extern KwlnTask* K_FldCamera_CreateFieldCameraControlerTask(KwlnTask* parent);
 extern s32 K_FldUnit_SetupPcUnits(void);
-extern void func_001aa1b0(void);
+extern void K_FldFrame_StartFieldAmbience(void);
 extern KwlnTask* K_FldDungeon_CreateTransWallCtlTask(KwlnTask* parent, KwlnTask* collisCtlTask);
 extern KwlnTask* K_Support_CreateSupporterProcTask(KwlnTask* parent);
 extern u32 func_001d9fd0(KwlnTask* task);
@@ -88,12 +88,15 @@ Field* K_Field_Get(void)
 }
 
 // FUN_001B9130
-u32 func_001b9130(void)
+u32 K_Field_GetScriptPhase(void)
 {
-    return DAT_007ce24c;
+    return sFieldScriptPhase;
 }
+/* Sets gFldPadRunSpeedScale, gFldPadDefaultMoveSpeed (128 x scale) and gFldPadCameraTurnStep: fixed values in the
+ * Kyoto hot spring (0.08) and the school halls / dorm floors (0.2), otherwise 0.2 x the camera-to-hero distance
+ * (clamped 720 .. 1100) / 1100. */
 // FUN_001b9140
-void func_001b9140(u16 majorId, u16 minorId)
+void K_Field_SetPadMoveSpeed(u16 majorId, u16 minorId)
 {
     f32 scale;
     f32 distance;
@@ -202,8 +205,8 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             break;
 
         case 1:
-            if (func_001b7d60() == 0 || K_Data_ChkFldBaseMdlStream() == 0 || func_001c0440() == 0 ||
-                func_001c0740() == 0)
+            if (func_001b7d60() == 0 || K_Data_ChkFldBaseMdlStream() == 0 || K_FldDungeon_CreateBattleEffectTasks() == 0 ||
+                K_FldDungeon_AreBattleEffectTasksLoaded() == 0)
             {
                 break;
             }
@@ -223,7 +226,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                 break;
             }
             work->scriptRequest = 0;
-            DAT_007ce24c = 0;
+            sFieldScriptPhase = 0;
             if (work->sceneResource == 0 && sField.fieldBuffer != 0)
             {
                 if ((work->majorId >= 0x14 && work->majorId <= 0x1c && work->minorId >= 0x32) ||
@@ -271,7 +274,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             {
                 break;
             }
-            DAT_007ce24c = 3;
+            sFieldScriptPhase = 3;
             if (sField.fieldBuffer != 0)
             {
                 if ((work->majorId >= 0x14 && work->majorId <= 0x1c && work->minorId >= 0x32) ||
@@ -295,10 +298,10 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                 break;
             }
             sField.cameraCtlTask = K_FldCamera_CreateFieldCameraControlerTask(fldRootTask);
-            func_001d70a0();
+            K_FldCamera_ApplySceneCameraResource();
             if (work->sceneResource == 0)
             {
-                K_FldUnit_CreatePcUnits(work->archiveId);
+                K_FldUnit_CreatePcUnits(work->entryId);
             }
             work->state++;
             // fall through
@@ -307,22 +310,22 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             {
                 break;
             }
-            func_001d19d0();
+            K_FldUnit_ShowPcModels();
             if (work->sceneResource != 0)
             {
                 if (datGetFlag(FLG_CLND_ACTION_RUNNING) == 1)
                 {
                     break;
                 }
-                if (work->unk_04 == 1)
+                if (work->fadeInHold == 1)
                 {
                     break;
                 }
                 if (func_003982d0(work->sceneResource) == 0)
                 {
-                    func_001a9850();
+                    K_FldFrame_StartFieldBgm();
                 }
-                func_001aa1b0();
+                K_FldFrame_StartFieldAmbience();
                 nowLoadingRequestFadeOut(work->nowLoadingTask);
                 work->nowLoadingTask = 0;
                 work->transitionTask = evtEventViewerCreateTask(fldRootTask, work->sceneResource);
@@ -331,13 +334,13 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             else
             {
                 K_FldCamera_SetPlayerResrcByTypeid(sField.cameraCtlTask, gFldUnitsPc[0].resrc->base.resTypeId);
-                func_001d6270(fldRootTask, 1, -1);
+                K_FldCamera_CreateRotationToPlayerHeadingTask(fldRootTask, 1, -1);
                 work->state++;
             }
             break;
 
         case 8:
-            DAT_007ce24c = 1;
+            sFieldScriptPhase = 1;
             if (work->sceneResource == 0 && sField.fieldBuffer != 0)
             {
                 if ((work->majorId >= 0x14 && work->majorId <= 0x1c && work->minorId >= 0x32) ||
@@ -371,8 +374,8 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             sField.transWallTask = K_FldDungeon_CreateTransWallCtlTask(fldRootTask, gFldUnitsPc[0].resrc->collisCtlTask);
             datSetFlag(0x1411, 0);
             sField.reaperTask = K_FldUnit_CreateEnemyPopSchedulerTask(fldRootTask);
-            func_001d2610();
-            func_001d1fa0();
+            K_FldDungeon_PlaceTeleportPad();
+            K_FldObject_PlaceFloorObjects();
             sField.supporterTask = K_Support_CreateSupporterProcTask(fldRootTask);
             if (K_Support_FieldHasPartyPanel() == 1)
             {
@@ -381,9 +384,9 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             }
             if (work->majorId < 200)
             {
-                sField.footstepOwner = h_permixefcCreateAreaPanelDrawProcTask(fldRootTask);
+                sField.areaPanelTask = h_permixefcCreateAreaPanelDrawProcTask(fldRootTask);
                 K_Support_ShowAreaName(-1);
-                func_0018eb30(sField.footstepOwner, 0);
+                func_0018eb30(sField.areaPanelTask, 0);
             }
             if (work->majorId == FLD_MAJOR_GODAIGO && work->minorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
             {
@@ -393,7 +396,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             work->state++;
             // fall through
         case 10:
-            if (func_001d3790(sField.reaperTask) == 0)
+            if (K_FldUnit_IsEnemyPopReady(sField.reaperTask) == 0)
             {
                 break;
             }
@@ -428,18 +431,18 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             {
                 break;
             }
-            if (work->unk_04 == 1)
+            if (work->fadeInHold == 1)
             {
                 break;
             }
-            func_001d2a10();
-            func_001a9850();
-            func_001aa1b0();
+            K_FldUnit_RebuildEventGrid();
+            K_FldFrame_StartFieldBgm();
+            K_FldFrame_StartFieldAmbience();
             if (work->majorId == FLD_MAJOR_DUNGEON && work->minorId == FLD_MINOR_DUNGEON_FIRST_FLOOR)
             {
                 func_00188650();
             }
-            func_001b9140(work->majorId, work->minorId);
+            K_Field_SetPadMoveSpeed(work->majorId, work->minorId);
             nowLoadingRequestFadeOut(work->nowLoadingTask);
             work->nowLoadingTask = 0;
             H_Fade_FadeIn();
@@ -455,7 +458,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             {
                 break;
             }
-            DAT_007ce24c = 2;
+            sFieldScriptPhase = 2;
             if (sField.fieldBuffer != 0)
             {
                 if ((work->majorId >= 0x14 && work->majorId <= 0x1c && work->minorId >= 0x32) ||
@@ -510,9 +513,9 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             {
                 func_0018c0c0(sField.partyPanelTask, 1);
             }
-            if (sField.footstepOwner != 0)
+            if (sField.areaPanelTask != 0)
             {
-                func_0018eb30(sField.footstepOwner, 1);
+                func_0018eb30(sField.areaPanelTask, 1);
             }
             FUN_0045a430(0);
             FUN_0045af70(0);
@@ -537,16 +540,16 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             }
             else
             {
-                func_001a9850();
-                func_001aa1b0();
+                K_FldFrame_StartFieldBgm();
+                K_FldFrame_StartFieldAmbience();
                 func_0017f8d0();
                 scrAllReleaseScript();
-                work->archiveId = evtMainGetKeyfreeStartPos();
-                K_FldUnit_CreatePcUnits(work->archiveId);
-                func_001d70a0();
+                work->entryId = evtMainGetKeyfreeStartPos();
+                K_FldUnit_CreatePcUnits(work->entryId);
+                K_FldCamera_ApplySceneCameraResource();
                 if (work->majorId < 200)
                 {
-                    sField.footstepOwner = h_permixefcCreateAreaPanelDrawProcTask(fldRootTask);
+                    sField.areaPanelTask = h_permixefcCreateAreaPanelDrawProcTask(fldRootTask);
                     K_Support_ShowAreaName(-1);
                 }
                 work->state = 0xf;
@@ -558,10 +561,10 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             {
                 break;
             }
-            func_001d2a10();
+            K_FldUnit_RebuildEventGrid();
             K_FldCamera_SetPlayerResrcByTypeid(sField.cameraCtlTask, gFldUnitsPc[0].resrc->base.resTypeId);
-            func_001d6270(fldRootTask, 1, -1);
-            DAT_007ce24c = 1;
+            K_FldCamera_CreateRotationToPlayerHeadingTask(fldRootTask, 1, -1);
+            sFieldScriptPhase = 1;
             if (sField.fieldBuffer != 0)
             {
                 work->loadRequest = scrCreateTaskFromHeader(10, sField.fieldBuffer, work->minorId - 1);
@@ -575,7 +578,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                 break;
             }
             sField.transWallTask = K_FldDungeon_CreateTransWallCtlTask(fldRootTask, gFldUnitsPc[0].resrc->collisCtlTask);
-            func_001b9140(work->majorId, work->minorId);
+            K_Field_SetPadMoveSpeed(work->majorId, work->minorId);
             H_Fade_FadeIn();
             work->state = 0xb;
             break;
@@ -597,6 +600,9 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
 
 
 
+/* Destroy of the 'field root' task: asks NOW LOADING to fade out, runs the field-end cleanups, destroys all party and
+ * enemy units, the event-scene task and the script / pack buffers, destroys the scene (MT_Scene_Destroy) unless the
+ * next admini sequence is 2 / 3 / 5, clears gDungeonSequenceFlag and sField.rootTask and frees the work. */
 // FUN_001ba3d0
 void K_Field_DestroyRootTask(KwlnTask* fldRootTask)
 {
@@ -657,10 +663,14 @@ void K_Field_DestroyRootTask(KwlnTask* fldRootTask)
     RwFree(fldRootTask->workData);
 }
 
+/* Clears sField and creates the 'field root' task with an FldRootWork; with an eventId it starts the event reader
+ * (state 0), otherwise it stores majorId / minorId / entry / setup / alt ids, the dungeon room limits and teleport
+ * chance, requests the field pack and sets state 1; then resets the main camera frame and creates the effect-sound
+ * task. */
 // FUN_001ba5f0 MATCHING
-KwlnTask* func_001ba5f0(KwlnTask* parentTask, u16 majorId, u16 minorId,
-                        u16 param4, u16 param5, u16 param6, u32 flags,
-                        u8 param8, u8 param9, s16 param10, s32 eventId,
+KwlnTask* K_Field_CreateRootTask(KwlnTask* parentTask, u16 majorId, u16 minorId,
+                        u16 entryId, s16 param5, s16 altMinorId, u32 flags,
+                        u8 minRooms, u8 maxRooms, s16 teleportChance, s32 eventId,
                         s32 variantId, s32 subVariantId, s32 useAllocatedTables)
 {
     KwlnTask* fldRootTask;
@@ -695,19 +705,19 @@ KwlnTask* func_001ba5f0(KwlnTask* parentTask, u16 majorId, u16 minorId,
         workData->majorId = majorId;
         workData->minorId = minorId;
         workData->unk_18 = param5;
-        workData->altMinorId = param6;
-        workData->archiveId = param4;
+        workData->altMinorId = altMinorId;
+        workData->entryId = entryId;
         sField.flags38 = flags;
-        sField.dungeonMinRooms = param8;
-        sField.dungeonMaxRooms = param9;
-        sField.teleportChance = (u16)param10;
+        sField.dungeonMinRooms = minRooms;
+        sField.dungeonMaxRooms = maxRooms;
+        sField.teleportChance = (u16)teleportChance;
         K_Fldrc_RequestFldPac((s16)majorId, (s16)minorId);
         if (majorId >= 0x1e)
         {
             if (majorId < 0x28 &&
                 K_FldDungeon_GetCurrentFloor() == 0)
             {
-                K_FldDungeon_FUN_001c03f0();
+                K_FldDungeon_RequestBattleEffectArchive();
             }
         }
         workData->state = 1;
@@ -729,7 +739,7 @@ KwlnTask* func_001ba5f0(KwlnTask* parentTask, u16 majorId, u16 minorId,
     return fldRootTask;
 }
 
-/* Removing this pragma leaves func_001ba8d0 at normalized_diff 132 (object 372B); with it, normalized_diff 0 (object 376B) — measured W310. */
+/* Removing this pragma leaves K_Field_RequestShutdown at normalized_diff 132 (object 372B); with it, normalized_diff 0 (object 376B) — measured W310. */
 // FUN_001ba880
 void K_Field_SetShouldShutdown(KwlnTask* fldRootTask, u32 shouldShutdown)
 {
@@ -742,8 +752,11 @@ void K_Field_SetShouldShutdown(KwlnTask* fldRootTask, u32 shouldShutdown)
 }
 
 #pragma opt_loop_invariants on
+/* Hides every npc and model resource, stops the time limit, zeroes the filter and clear colour, asks the dungeon task
+ * (or the root work: shouldShutdown = 1) to shut the field down, resets the party model slots and fades out the BGM
+ * and two sound channels (the 'BACK TO TITLE' path). */
 // FUN_001ba8d0 MATCHING
-void func_001ba8d0(void)
+void K_Field_RequestShutdown(void)
 {
     ResrcModelNpc* resource;
     Resrc* other;
@@ -792,24 +805,24 @@ void func_001ba8d0(void)
 #pragma opt_loop_invariants reset
 
 // FUN_001baa50
-void func_001baa50(KwlnTask* fldRootTask, u32 enabled)
+void K_Field_SetFadeInHold(KwlnTask* fldRootTask, u32 hold)
 {
     FldRootWork* work;
 
     work = (FldRootWork*)fldRootTask->workData;
     printf("shutdown field proc\n");
-    work->unk_04 = enabled;
+    work->fadeInHold = hold;
 }
 
 // FUN_001baaa0
-void func_001baaa0(KwlnTask* fldRootTask, u16 param2, u16 param3, u16 param4)
+void K_Field_RequestTransition(KwlnTask* fldRootTask, u16 majorId, u16 minorId, u16 entryId)
 {
     FldRootWork* work = (FldRootWork*)fldRootTask->workData;
 
-    func_001d0270();
-    work->transitionMajorId = param2;
-    work->transitionMinorId = param3;
-    work->transitionParam = param4;
+    K_FldUnit_SuspendThinkTasks();
+    work->transitionMajorId = majorId;
+    work->transitionMinorId = minorId;
+    work->transitionEntryId = entryId;
     work->unk_52 = 0;
     work->unk_54 = 0;
     H_Fade_FadeOut();
@@ -843,7 +856,7 @@ u16 func_001bab40(KwlnTask* task)
 }
 
 // FUN_001bab50
-u16 func_001bab50(KwlnTask* task)
+u16 K_Field_GetAltMinorId(KwlnTask* task)
 {
     return ((FldRootWork*)task->workData)->altMinorId;
 }
@@ -859,7 +872,7 @@ static inline u32 rotateNibble(u32 nibble, s32 steps)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
-/* measured: func_001bab60 edit instructions 190 -> 0 with opt_loop_invariants + opt_lifetimes (hoisted table base and row pointers) */
+/* measured: K_FldDungeon_RotatePattern edit instructions 190 -> 0 with opt_loop_invariants + opt_lifetimes (hoisted table base and row pointers) */
 static const DungeonPatternCell sFldDungeonTileCells[36] = // 0067f600
 {
     { 0 },
@@ -900,8 +913,11 @@ static const DungeonPatternCell sFldDungeonTileCells[36] = // 0067f600
     { 0 },
 };
 
+/* Copies the 3 x 3 tile cells of a room pattern from sFldDungeonTileCells by tile id, then rotates the arrangement
+ * (2x2 and 3x3 rings, the 1x2 to 2x1 flip) and the door nibbles of every cell by the number of quarter turns in
+ * rotationMask (1 << turns). */
 // FUN_001bab60
-void func_001bab60(DungeonPattern* pattern, s32 rotationMask)
+void K_FldDungeon_RotatePattern(DungeonPattern* pattern, s32 rotationMask)
 {
     s32 count;
     s32 i;
@@ -1000,17 +1016,17 @@ void func_001bab60(DungeonPattern* pattern, s32 rotationMask)
 #pragma pop
 
 
-/* W377: opt_propagation off improves func_001bb300 (nd3604 -> nd3024; object 4780/4912). */
+/* W377: opt_propagation off improves K_FldDungeon_BuildCellRoom (nd3604 -> nd3024; object 4780/4912). */
 
 // Residual MWCC register allocation and loop scheduling differ from retail; accepted floor.
 // Candidate bounds now follow the pattern dimensions; remaining mismatch is compiler codegen.
 /* W377: stacking opt_loop_invariants on and opt_propagation off improves K_FldDungeon_FindPatternPlacement (nd756 -> nd667; object 996/1168). */
 
-/* W377: stacking opt_common_subs off and opt_lifetimes on improves func_001bcac0 (nd1569 -> nd1551; object 2384/2448). */
+/* W377: stacking opt_common_subs off and opt_lifetimes on improves K_FldDungeon_PlaceRoomsFrom (nd1569 -> nd1551; object 2384/2448). */
 
-/* W377: opt_loop_invariants on improves func_001bd450 (nd439 -> nd431; object 1132/1136). */
+/* W377: opt_loop_invariants on improves K_FldDungeon_GenerateLayout (nd439 -> nd431; object 1132/1136). */
 
 
-/* W377: stacking opt_loop_invariants on and opt_dead_assignments off improves func_001bd950 (nd3513 -> nd2143; object 6328/6352). */
+/* W377: stacking opt_loop_invariants on and opt_dead_assignments off improves K_FldDungeon_UpdateCellVisibility (nd3513 -> nd2143; object 6328/6352). */
 
 

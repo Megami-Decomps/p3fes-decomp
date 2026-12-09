@@ -253,7 +253,7 @@ void brRewardUpdate(void)
         }
         break;
     case 3:
-        if (func_001b07d0()) {
+        if (K_Fldrc_ArePacksLoaded()) {
             K_Fldrc_DestroyArchives();
             brRewardOpenPersonaList();
         }

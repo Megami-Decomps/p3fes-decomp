@@ -87,12 +87,12 @@ typedef struct FldFrameAtomicQuery
 } FldFrameAtomicQuery;
 typedef char FldFrameAtomicQuerySizeCheck[(sizeof(FldFrameAtomicQuery) == 0x34) ? 1 : -1];
 extern s32 FldFrame_SphereSweepWorld(void* collisionWorld, const RwV3d* origin, RwV3d* vector, f32 radius);
-extern s32 func_001abd20(void* collisionWorld, const RwV3d* pos, RwV3d* translation,
+extern s32 FldFrame_ResolveSphereMove(void* collisionWorld, const RwV3d* pos, RwV3d* translation,
                           f32 sphereCollisRadius, u16 resTypeId);
 extern s32 K_FldFrame_GetMovePointCount(KwlnTask* task);
 extern void* FldFrame_RaycastSector(const RwV3d* line, void* unused,
                            const void* triangle, FldFrameRaycast* raycast);
-extern void* func_001acb20(void* collisionWorld, FldFrameRaycast* raycast);
+extern void* FldFrame_RaycastAtomicCallback(void* collisionWorld, FldFrameRaycast* raycast);
 extern void func_00464020(void* collision, void* intersection, void* callback, void* param);
 extern void func_00464120(void* collision, void* state, void* callback, void* param);
 extern void RpClumpForAllAtomics(void* collisionWorld, void* callback, void* param);
@@ -281,6 +281,7 @@ extern void K_Clump_ApplyMaterialColorScale(void* atomic, f32* tint);
 extern void* K_FldFrame_UpdateEplTask(KwlnTask* task);
 extern s32 K_FldFrame_StartEplSlot(KwlnTask* task, void* data);
 
+/* qsort comparator: orders two nodes by their distance to the main camera (left minus right). */
 // FUN_001a89c0
 int K_FldFrame_CompareNodeCameraDistance(const void* leftArg, const void* rightArg)
 {
@@ -308,8 +309,10 @@ int K_FldFrame_CompareNodeCameraDistance(const void* leftArg, const void* rightA
     return (s32)(leftDistance - rightDistance);
 }
 
+/* Sorts the transparent field nodes by camera distance and draws them back to front with the alpha sky render states
+ * chosen by node kind. */
 // FUN_001a8b10
-void func_001a8b10(KClumpNodeList* list)
+void K_FldFrame_DrawSortedTransNodes(KClumpNodeList* list)
 {
     s32 i;
     KClumpMaterialNode* item;
@@ -466,7 +469,7 @@ void* K_FldFrame_UpdateEplTask(KwlnTask* task)
 }
 
 // FUN_001a8fe0
-void func_001a8fe0(KwlnTask* task)
+void K_FldFrame_DestroyEplTask(KwlnTask* task)
 {
     KClumpStreamWork* work;
     s32 i;
@@ -488,8 +491,10 @@ void func_001a8fe0(KwlnTask* task)
     RwFree(task->workData);
 }
 
+/* Creates an 'epl(kosaka)' effect task that loads an .EPL file (own request, a given HCdvd or the pack cache) and
+ * runs its instances for `duration` frames. */
 // FUN_001a9080
-KwlnTask* func_001a9080(KwlnTask* parent, const char* path, u32 state, HCdvd* cdvd)
+KwlnTask* K_FldFrame_CreateEplTask(KwlnTask* parent, const char* path, u32 state, HCdvd* cdvd)
 {
     KwlnTask* task;
     KClumpStreamWork* work;
@@ -501,7 +506,7 @@ KwlnTask* func_001a9080(KwlnTask* parent, const char* path, u32 state, HCdvd* cd
     }
     task = kwlnTaskCreate(parent, "epl(kosaka)", 0x14,
                           K_FldFrame_UpdateEplTask,
-                          func_001a8fe0, work);
+                          K_FldFrame_DestroyEplTask, work);
     if (cdvd == NULL)
     {
         work->cdvd = H_Cdvd_Request(path, 0);
@@ -517,7 +522,7 @@ KwlnTask* func_001a9080(KwlnTask* parent, const char* path, u32 state, HCdvd* cd
 }
 
 // FUN_001a9180
-u32 func_001a9180(const KwlnTask* task)
+u32 K_FldFrame_IsEplLoaded(const KwlnTask* task)
 {
     if (task == NULL)
     {
@@ -526,6 +531,8 @@ u32 func_001a9180(const KwlnTask* task)
     return *(s32*)task->workData >= 1;
 }
 
+/* Starts one instance of the loaded effect at a position: with the first instance running it takes the next free of
+ * eight queued slots (returns its index), otherwise it uses the main stream (returns -1); sets the task's state to 2. */
 // FUN_001a91b0
 s32 K_FldFrame_StartEplSlot(KwlnTask* task, void* data)
 {
@@ -568,7 +575,7 @@ s32 K_FldFrame_StartEplSlot(KwlnTask* task, void* data)
 }
 
 // FUN_001a92d0
-void func_001a92d0(KwlnTask* task, s32 index, void* data)
+void K_FldFrame_SetEplSlotPosition(KwlnTask* task, s32 index, void* data)
 {
     KClumpStreamWork* work = (KClumpStreamWork*)task->workData;
     void* stream;
@@ -588,7 +595,7 @@ void func_001a92d0(KwlnTask* task, s32 index, void* data)
 }
 
 // FUN_001a9330
-void func_001a9330(KwlnTask* task, s32 index, void* data)
+void K_FldFrame_SetEplSlotMatrix(KwlnTask* task, s32 index, void* data)
 {
     KClumpStreamWork* work = (KClumpStreamWork*)task->workData;
     void* stream;
@@ -626,7 +633,7 @@ void K_FldFrame_SetEplSlotStatus(KwlnTask* task, s32 index, u16 value)
 }
 
 // FUN_001a93d0
-s32 func_001a93d0(const KwlnTask* task, s32 index)
+s32 K_FldFrame_GetEplSlotFrame(const KwlnTask* task, s32 index)
 {
     const KClumpStreamWork* work = (const KClumpStreamWork*)task->workData;
     if (index >= 0)
@@ -655,6 +662,7 @@ void K_FldFrame_StopEplSlot(KwlnTask* task, s32 index)
     }
 }
 
+/* Destroys all queued effect instances of an epl task and stops its main stream. */
 // FUN_001a9470
 void K_FldFrame_StopAllEplSlots(KwlnTask* task)
 {
@@ -686,6 +694,8 @@ void K_FldFrame_StopAllEplSlots(KwlnTask* task)
 /* measured: K_FldFrame_UpdateEplDelayTask 2 -> 0 edit instructions with opt_loop_invariants on (the work base is formed once ahead of the shift loop, so the four array sums are base-first as retail; before it the member arrays at a nonzero offset gave the swapped `addu`, matching-levers E.5). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Update of the 'epl delay(kosaka)' task: every `delay` (20) frames takes the first queued (effect index, position,
+ * sound, flags) entry, starts that battle effect slot at the position and the sound, and shifts the queue. */
 // FUN_001a9500
 void* K_FldFrame_UpdateEplDelayTask(KwlnTask* task)
 {
@@ -761,7 +771,7 @@ KwlnTask* K_FldFrame_CreateEplDelayTask(KwlnTask* parent)
 
 
 // FUN_001a9760
-void func_001a9760(KwlnTask* task, u32 value, const RwV3d* position, u32 sound, u32 flags)
+void K_FldFrame_QueueEplSound(KwlnTask* task, u32 value, const RwV3d* position, u32 sound, u32 flags)
 {
     KClumpSoundWork* work;
 
@@ -784,7 +794,7 @@ void func_001a9760(KwlnTask* task, u32 value, const RwV3d* position, u32 sound, 
 /* Starts the field's background music (nothing when `gFldBgmDisabled` is 1): a dungeon floor track (the aux data slot 1 first, then the scenario's floor bands), otherwise the
  * scene/flag rules (named fixed tracks, fades) and the calendar windows of the school and town fields. */
 // FUN_001a9850
-void func_001a9850(void)
+void K_FldFrame_StartFieldBgm(void)
 {
     s32 floor;
 
@@ -1053,8 +1063,10 @@ void func_001a9850(void)
     }
 }
 
+/* Picks the environment sound by field, time of day and date window (ENV_001 / 003 / 004 / 005 / 007 / 008 / 010 /
+ * 011 / 050 / 054.ADX) and starts it on stream channel 4, else stops that channel. */
 // FUN_001aa1b0
-void func_001aa1b0(void)
+void K_FldFrame_StartFieldAmbience(void)
 {
     if (((gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && gMtScene->fldMinorId == FLD_MINOR_SCHOOL_MAIN_LOBBY) ||
          (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && gMtScene->fldMinorId == FLD_MINOR_SCHOOL_CLASSROOM_2F) ||
@@ -1162,6 +1174,8 @@ void func_001aa1b0(void)
     func_00109f60(4, 0);
 }
 
+/* Update of the Reaper's 'death se' task: plays sound 0x22 every 150 frames while `running` is 1, otherwise 0x21
+ * every 150 frames when the unit is within 2600 units of the hero and 0x20 every 180 frames when it is farther. */
 // FUN_001aa8f0
 void* K_FldFrame_UpdateDeathSeTask(KwlnTask* task)
 {
@@ -1214,7 +1228,7 @@ void K_FldFrame_DestroyDeathSeTask(KwlnTask* task)
 
 
 
-/* Removing this worsens FUN_001ae480 (nd16 -> nd101) - measured W161. */
+/* Removing this worsens K_FldFrame_PopMovePoint (nd16 -> nd101) - measured W161. */
 // FUN_001aaa20
 KwlnTask* K_FldFrame_CreateDeathSeTask(KwlnTask* parent, FldUnit* unit)
 {
@@ -1235,7 +1249,7 @@ KwlnTask* K_FldFrame_CreateDeathSeTask(KwlnTask* parent, FldUnit* unit)
 
 
 // FUN_001aaac0
-void func_001aaac0(KwlnTask* task, u32 value)
+void K_FldFrame_SetDeathSeRunning(KwlnTask* task, u32 value)
 {
     ((FldFrameStepSoundWork*)task->workData)->running = value;
 }
@@ -1361,6 +1375,8 @@ u32 K_FldFrame_IsPointInTriangle(const RwV3d* point, const RwV3d** tri, const Rw
     return inside;
 }
 
+/* Closest point to `point` on the segment start..end: clamps the projection to the endpoints, otherwise start + edge
+ * x fraction. */
 // FUN_001aae10
 RwV3d* FldFrame_ClosestPointOnSegment(RwV3d* dst, const RwV3d* point,
                      const RwV3d* start, const RwV3d* end)
@@ -1832,12 +1848,12 @@ void* FldFrame_SphereAtomicCallback(void* collisionWorld, void* state)
 }
 
 #pragma push
-/* measured: func_001abd20 234 -> 114 edit instructions with opt_loop_invariants on (the party unit base and the sphere reads are formed once per
+/* measured: FldFrame_ResolveSphereMove 234 -> 114 edit instructions with opt_loop_invariants on (the party unit base and the sphere reads are formed once per
  * iteration, as in retail), then 107 -> 60 with opt_lifetimes on (the counter shared by the loops colours per loop, as retail does) */
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 // FUN_001abd20
-s32 func_001abd20(void* collisionWorld, const RwV3d* pos, RwV3d* translation,
+s32 FldFrame_ResolveSphereMove(void* collisionWorld, const RwV3d* pos, RwV3d* translation,
                   f32 sphereCollisRadius, u16 resTypeId)
 {
     // Retail clears a RwV3d after the collector (memset call at 0x001abe9c) that nothing reads; it sits at 0xC18, in
@@ -1909,12 +1925,12 @@ s32 func_001abd20(void* collisionWorld, const RwV3d* pos, RwV3d* translation,
     }
     work.collector.mode = 0;
     gridX = 0;
-    if (K_Scene_001a0250() != 0)
+    if (K_Scene_IsRandomDungeonFloor() != 0)
     {
         gridX = (s32)((s32)(pos->x + 400.0f) / 800.0f) / 4;
     }
     gridZ = 0;
-    if (K_Scene_001a0250() != 0)
+    if (K_Scene_IsRandomDungeonFloor() != 0)
     {
         gridZ = (s32)((s32)(pos->z + 400.0f) / 800.0f) / 4;
     }
@@ -2065,6 +2081,9 @@ s32 func_001abd20(void* collisionWorld, const RwV3d* pos, RwV3d* translation,
 }
 #pragma pop
 
+/* Collision step for a controlled model: with a static field world it sweeps the sphere through it
+ * (FldFrame_SphereSweepWorld), otherwise it picks the collision world of the unit's grid cell (dungeon floors: the
+ * FLD resource of the cell) or the field's dynamic one and resolves the move with FldFrame_ResolveSphereMove. */
 // FUN_001ac750
 void K_FldFrame_HandleCollis(const RwV3d* pos, RwV3d* translation, f32 sphereCollisRadius,
                              u16 resTypeId)
@@ -2085,7 +2104,7 @@ void K_FldFrame_HandleCollis(const RwV3d* pos, RwV3d* translation, f32 sphereCol
     }
 
     collisionWorld = NULL;
-    if (K_Scene_001a0250() == true ||
+    if (K_Scene_IsRandomDungeonFloor() == true ||
         (gMtScene->fldMajorId >= 0x33 && gMtScene->fldMajorId < 0x4f))
     {
         fldRes = MT_Scene_GetResListHead(RESRC_TYPE_FLD);
@@ -2117,10 +2136,12 @@ void K_FldFrame_HandleCollis(const RwV3d* pos, RwV3d* translation, f32 sphereCol
         collisionWorld = K_Field_Get()->rcRes[0]->collisionWorld;
     }
 
-    func_001abd20(collisionWorld, pos, translation, sphereCollisRadius, resTypeId);
+    FldFrame_ResolveSphereMove(collisionWorld, pos, translation, sphereCollisRadius, resTypeId);
 }
 
 #pragma opt_propagation off
+/* Triangle callback of the sector raycast: intersects the line with the triangle's plane and stores the hit point
+ * (always counts as a hit, ends the walk by returning NULL). */
 // FUN_001ac950
 void* FldFrame_RaycastSector(const RwV3d* line, void* unused,
                     const void* triangle, FldFrameRaycast* raycast)
@@ -2170,7 +2191,7 @@ void* FldFrame_RaycastSector(const RwV3d* line, void* unused,
 #pragma opt_propagation on
 
 // FUN_001aca40
-void* func_001aca40(f32 fraction, const RwV3d* line,
+void* FldFrame_RaycastHitCallback(f32 fraction, const RwV3d* line,
                     void* unused, FldFrameRaycast* raycast)
 {
     RwLine lineCopy;
@@ -2196,11 +2217,11 @@ void* func_001aca40(f32 fraction, const RwV3d* line,
 }
 
 // FUN_001acb20
-void* func_001acb20(void* collisionWorld, FldFrameRaycast* raycast)
+void* FldFrame_RaycastAtomicCallback(void* collisionWorld, FldFrameRaycast* raycast)
 {
     raycast->hitObject = collisionWorld;
     func_00464120(collisionWorld, &raycast->intersection,
-                  func_001aca40, raycast);
+                  FldFrame_RaycastHitCallback, raycast);
     return collisionWorld;
 }
 
@@ -2224,7 +2245,7 @@ u32 FldFrame_RaycastWorld(void* collisionWorld, const RwLine* line,
     {
         return false;
     }
-    RpClumpForAllAtomics(collisionWorld, func_001acb20, &raycast);
+    RpClumpForAllAtomics(collisionWorld, FldFrame_RaycastAtomicCallback, &raycast);
     return raycast.didHit;
 }
 
@@ -2263,7 +2284,7 @@ u32 K_FldFrame_Raycast(RwLine line, RwV3d* hitPointDst)
     }
 
     collisionWorld = NULL;
-    if (K_Scene_001a0250() == true ||
+    if (K_Scene_IsRandomDungeonFloor() == true ||
         (gMtScene->fldMajorId >= 0x33 && gMtScene->fldMajorId < 0x4f))
     {
         fldRes = MT_Scene_GetResListHead(RESRC_TYPE_FLD);
@@ -2295,12 +2316,14 @@ u32 K_FldFrame_Raycast(RwLine line, RwV3d* hitPointDst)
     {
         return false;
     }
-    RpClumpForAllAtomics(collisionWorld, func_001acb20, &raycast);
+    RpClumpForAllAtomics(collisionWorld, FldFrame_RaycastAtomicCallback, &raycast);
     return raycast.didHit;
 }
 
+/* When the hit triangle's material carries the 'per3TrnsWall' user data, adds the clump's items to the output table
+ * (max 64, no duplicates). */
 // FUN_001ace90
-void* func_001ace90(void* resource, RpCollisionTriangle* triangle, FldFrameMaterialSet* set)
+void* FldFrame_TransWallClumpTriangleCallback(void* resource, RpCollisionTriangle* triangle, FldFrameMaterialSet* set)
 {
     FldFrameMaterialWork* work;
     FldFrameMaterialIndex* indices;
@@ -2370,7 +2393,7 @@ void* func_001ace90(void* resource, RpCollisionTriangle* triangle, FldFrameMater
 
 
 // FUN_001acfc0
-void* func_001acfc0(void* resource, FldFrameMaterialSet* set)
+void* FldFrame_TransWallAtomicCallback(void* resource, FldFrameMaterialSet* set)
 {
     RwSphere* sphere;
 
@@ -2379,13 +2402,13 @@ void* func_001acfc0(void* resource, FldFrameMaterialSet* set)
     if (RwCameraFrustumTestSphere((RwCamera*)rwGlobals.currCamera, sphere) != rwSPHEREOUTSIDE)
     {
         set->link = (FldFrameMaterialLink*)resource;
-        func_00464120(resource, set->intersection, func_001ace90, set);
+        func_00464120(resource, set->intersection, FldFrame_TransWallClumpTriangleCallback, set);
     }
     return resource;
 }
 
 // FUN_001ad050
-void func_001ad050(void* collisionWorld, const RwSphere* sphere, const RwLine* line, FldFrameAtomicOutput* result)
+void K_FldFrame_FindTransWallsInClump(void* collisionWorld, const RwSphere* sphere, const RwLine* line, FldFrameAtomicOutput* result)
 {
     struct
     {
@@ -2401,11 +2424,13 @@ void func_001ad050(void* collisionWorld, const RwSphere* sphere, const RwLine* l
     resources.line = *line;
     resources.sphere = *sphere;
     resources.output = result;
-    RpClumpForAllAtomics(collisionWorld, func_001acfc0, &resources);
+    RpClumpForAllAtomics(collisionWorld, FldFrame_TransWallAtomicCallback, &resources);
 }
 
+/* When the hit triangle's material carries 'per3TrnsWall', stores the query's atomic in the output (max 64, no
+ * duplicates). */
 // FUN_001ad120
-void* func_001ad120(void* unused, RpCollisionTriangle* triangle, FldFrameAtomicQuery* query)
+void* FldFrame_TransWallAtomicTriangleCallback(void* unused, RpCollisionTriangle* triangle, FldFrameAtomicQuery* query)
 {
     FldFrameGeometry* geometry;
     FldFrameTriangle* triangles;
@@ -2445,7 +2470,7 @@ void* func_001ad120(void* unused, RpCollisionTriangle* triangle, FldFrameAtomicQ
 }
 
 // FUN_001ad220
-void func_001ad220(DungeonNode* object, const RwLine* line, FldFrameAtomicOutput* result)
+void K_FldFrame_FindTransWallsInAtomic(DungeonNode* object, const RwLine* line, FldFrameAtomicOutput* result)
 {
     FldFrameAtomicQuery query;
     RwSphere* sphere;
@@ -2459,7 +2484,7 @@ void func_001ad220(DungeonNode* object, const RwLine* line, FldFrameAtomicOutput
     {
         query.atomic = object->atomic;
         func_00464120(query.atomic, &query.intersection,
-                      func_001ad120, &query);
+                      FldFrame_TransWallAtomicTriangleCallback, &query);
     }
 }
 // FUN_001ad2f0
@@ -2496,7 +2521,7 @@ void* K_FldFrame_UpdateCtlTask(KwlnTask* collisCtlTask)
             {
                 line.start = line.end = pos;
 
-                if (K_Scene_001a0250())
+                if (K_Scene_IsRandomDungeonFloor())
                 {
                     line.start.y += 600.0f;
                 }
@@ -2570,6 +2595,9 @@ void K_FldFrame_DestroyCtlTask(KwlnTask* collisCtlTask)
 /* measured: K_FldFrame_CreateCtlTask nd 58 -> 0; hoist the two unit table bases. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Creates the 'collision controler' task of a character or npc resource: the work keeps the resource id, sphere
+ * radius, the model and (for characters) the matching party / enemy unit with its charId, and a collision-sphere
+ * debug child task. */
 // FUN_001ad660
 KwlnTask* K_FldFrame_CreateCtlTask(KwlnTask* parent, u32 resTypeId, s32 unused, f32 sphereCollisRadius)
 {
@@ -2710,6 +2738,8 @@ RwV3d K_FldFrame_CtlGetPos(KwlnTask* collisCtlTask)
     return vec;
 }
 
+/* Replaces the rotation of the controlled model with `mat` while keeping its position: zeroes the position, copies
+ * right / up / at, re-applies the unit's scale and restores the position. */
 // FUN_001ad9e0
 void K_FldFrame_CtlUpdateMdlMat(KwlnTask* collisCtlTask, const RwMatrix* mat)
 {
@@ -2897,8 +2927,10 @@ void K_FldFrame_CtlRotate(KwlnTask* collisCtlTask, const RwV3d* axis, f32 angle)
 }
 #pragma pop
 
+/* Raycasts 800 units down from the model (+ sphere radius) and moves the model to the hit point + 3 with a refreshed
+ * grid cell. */
 // FUN_001ae0d0
-void func_001ae0d0(KwlnTask* collisCtlTask)
+void K_FldFrame_SnapToGround(KwlnTask* collisCtlTask)
 {
     CollisCtl* ctl;
     RwMatrix* matrix;
@@ -2931,6 +2963,8 @@ void func_001ae0d0(KwlnTask* collisCtlTask)
 /* measured: keep the separate model-position snapshot and sphere-center copy (opt_propagation off, nd 101 -> 0). */
 #pragma push
 #pragma opt_propagation off
+/* Debug draw child of the collision controller: while drawEnabled is set it draws the controlled model's collision
+ * sphere (radius at y + radius) in a debug colour. */
 // FUN_001ae290
 void* K_FldFrame_UpdateCollisSphereTask(KwlnTask* collisSphereTask)
 {
@@ -3007,8 +3041,9 @@ void K_FldFrame_CollisSphereSetDrawEnabled(KwlnTask* collisSphereTask, u32 drawE
 
 #pragma opt_loop_invariants on
 
+/* Removes the first queued point of a mover's path, destroying its debug draw task, and shifts the rest down. */
 // FUN_001ae480
-u32 func_001ae480(KwlnTask* task)
+u32 K_FldFrame_PopMovePoint(KwlnTask* task)
 {
     FldFrameMoveWork* work;
     s32 i;
@@ -3307,7 +3342,7 @@ void* K_FldFrame_UpdateCollisMoverTask(KwlnTask* task)
         }
         if (--work->frameCount < 0)
         {
-            func_001ae480(task);
+            K_FldFrame_PopMovePoint(task);
             if (work->points[0].kind == 1 || work->points[0].kind == 4)
             {
                 work->state = 1;
@@ -3335,7 +3370,7 @@ void* K_FldFrame_UpdateCollisMoverTask(KwlnTask* task)
                 mdlLookAtSetBlendRotFactor(work->resource->mdl, 0.2f);
                 mdlLookAtDisableTarget(work->resource->mdl);
             }
-            func_001ae480(task);
+            K_FldFrame_PopMovePoint(task);
             work->state = 1;
         }
         break;
@@ -3385,7 +3420,7 @@ void* K_FldFrame_UpdateCollisMoverTask(KwlnTask* task)
             RwMatrixSetIdentity(work->drawMatrix);
             RwMatrixRotate(work->drawMatrix, &axisY, work->currentAngle - 180.0f, rwCOMBINEPRECONCAT);
             K_FldFrame_CtlUpdateMdlMat(work->resource->collisCtlTask, work->drawMatrix);
-            func_001ae480(task);
+            K_FldFrame_PopMovePoint(task);
             work->state = 1;
         }
         break;
@@ -3408,6 +3443,9 @@ void K_FldFrame_DestroyCollisMoverTask(KwlnTask* task)
     RwFree(task->workData);
 }
 
+/* Creates the 'collis mover' task for a character / npc resource: a 0x5a0-byte FldFrameMoveWork (up to 47 queued
+ * points and 7 pending ones); resource ids below 100 (party units) take their animation set from the model id and
+ * turn at once, the others turn over 5 frames. */
 // FUN_001af930
 KwlnTask* K_FldFrame_CreateCollisMoverTask(KwlnTask* parent, ResrcModelChar* resource)
 {
@@ -3458,7 +3496,7 @@ u32 K_FldFrame_AddMovePoint(KwlnTask* task, const RwV3d* position, f32 duration)
     work = (FldFrameMoveWork*)task->workData;
     line.end = *position;
     line.start = line.end;
-    if (K_Scene_001a0250() != false)
+    if (K_Scene_IsRandomDungeonFloor() != false)
     {
         line.start.y += 600.0f;
     }
@@ -3516,6 +3554,8 @@ u32 K_FldFrame_AddMovePoint(KwlnTask* task, const RwV3d* position, f32 duration)
     }
 }
 
+/* Appends a kind-3 point at the ground below `position` (raycast from 600 / 200 units above); kind 3 points survive
+ * K_FldFrame_ClearMovePoints. */
 // FUN_001AFD40
 u32 func_001afd40(KwlnTask* task, const RwV3d* position, f32 duration)
 {
@@ -3527,7 +3567,7 @@ u32 func_001afd40(KwlnTask* task, const RwV3d* position, f32 duration)
     work = (FldFrameMoveWork*)task->workData;
     line.end = *position;
     line.start = line.end;
-    if (K_Scene_001a0250() != false)
+    if (K_Scene_IsRandomDungeonFloor() != false)
     {
         line.start.y += 600.0f;
     }
@@ -3564,7 +3604,7 @@ u32 func_001afd40(KwlnTask* task, const RwV3d* position, f32 duration)
 }
 
 // FUN_001AFF70
-u32 func_001aff70(KwlnTask* task, s32 duration)
+u32 K_FldFrame_AddWaitPoint(KwlnTask* task, s32 duration)
 {
     FldFrameMoveWork* work;
 
@@ -3585,7 +3625,7 @@ u32 func_001aff70(KwlnTask* task, s32 duration)
 }
 
 // FUN_001b0020
-u32 func_001b0020(KwlnTask* task, const RwV3d* position, s32 duration)
+u32 K_FldFrame_AddTurnPoint(KwlnTask* task, const RwV3d* position, s32 duration)
 {
     FldFrameMoveWork* work;
 
@@ -3601,6 +3641,8 @@ u32 func_001b0020(KwlnTask* task, const RwV3d* position, s32 duration)
     return false;
 }
 
+/* Clears a mover's queued and pending points (and their debug draw tasks) and returns it to the idle state; does
+ * nothing while the first point is of kind 3 or 4. */
 // FUN_001b00c0
 void K_FldFrame_ClearMovePoints(KwlnTask* task)
 {
@@ -3640,13 +3682,13 @@ void K_FldFrame_ClearMovePoints(KwlnTask* task)
 }
 
 // FUN_001b01b0
-u32* func_001b01b0(KwlnTask* task, s32 index)
+u32* K_FldFrame_GetMovePoint(KwlnTask* task, s32 index)
 {
     return &((FldFrameMoveWork*)task->workData)->points[index].kind;
 }
 
 // FUN_001b01d0
-void func_001b01d0(KwlnTask* task, s32 index, const FldFrameMovePoint* point)
+void K_FldFrame_SetMovePoint(KwlnTask* task, s32 index, const FldFrameMovePoint* point)
 {
     FldFrameMoveWork* work;
 
@@ -3662,7 +3704,7 @@ s32 K_FldFrame_GetMovePointCount(KwlnTask* task)
 
 // Retail offsets 0x000-0x730: scene/time/date dispatch and 13 audio-table branches; 0x734-0x73f is tail padding.
 // FUN_001b0230
-void func_001b0230(KwlnTask* task, s32 pointCount)
+void K_FldFrame_SetMovePointCount(KwlnTask* task, s32 pointCount)
 {
     ((FldFrameMoveWork*)task->workData)->pointCount = pointCount;
 }

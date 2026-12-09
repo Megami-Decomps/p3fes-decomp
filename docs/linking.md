@@ -161,7 +161,7 @@ retail bytes the matched functions reference (`--apply` appends them). Every `lu
 `name + K` carries K as its REL addend, so all of an object's references vote for its lower address, and the
 unit's declared size is appended as `size:0x..`; a function that loads a pooled float (`lwc1 $fN, lit(gp)`) is
 value-checked against retail's pool first, as `verify.py` does, so it still votes (before this, such a function
-was silently dropped: `sEncountAxis` / `sEncountForward` of `k_encount.c` `func_001d7d40` got no proposal).
+was silently dropped: `sEncountAxis` / `sEncountForward` of `k_encount.c` `K_Encount_UpdateBattleTask` got no proposal).
 `tests/test_infer_symbols.py` covers both.
 
 A function or data symbol whose source name is *another address's registered name* (a marker at

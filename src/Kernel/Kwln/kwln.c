@@ -209,7 +209,7 @@ void datClearPersonaSlotBits(void);
 void datClearShopDelivery(void);
 void datClearRequestSlots(void);
 void datInitShopStockHistory(void);
-void func_001cd7a0(void);
+void K_FldEvent_ClearFieldGlobals(void);
 void func_004ac860(u32 size, u32 alignment);
 RwCamera* kwlnCameraCreate(u32 width, u32 height, u32 zBuffer);
 void func_0045f7d0(void);
@@ -484,7 +484,7 @@ void kwlnInitGameData()
     datSetPartyId(3, 0);
     datResetTotalBtl();
     K_Field_Init();
-    func_001cd7a0();
+    K_FldEvent_ClearFieldGlobals();
     datClearCharIdBits();
     datInitShufflePickCounter();
     datInitShopStockHistory();

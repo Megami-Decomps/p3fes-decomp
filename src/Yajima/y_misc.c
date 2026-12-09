@@ -144,7 +144,7 @@ s32 FUN_00530da0(f32 value);
 #include "h_snd.h"
 #include "Main/Social/sfl_result.h"
 
-/* FldEvent_HasLineOfSight, K_FldFrame_AddMovePoint and func_001b0020 take a `const RwV3d*` (k_event.h, k_fldFrame.h); every call here passes the address of
+/* FldEvent_HasLineOfSight, K_FldFrame_AddMovePoint and K_FldFrame_AddTurnPoint take a `const RwV3d*` (k_event.h, k_fldFrame.h); every call here passes the address of
  * the position (a by-value view of the position, which this unit once carried, compiles to the same bytes: no block-scope
  * declarations are needed). */
 
@@ -561,7 +561,7 @@ s32 FUN_00424b60(void)
             {
                 RwV3d point = K_FldFrame_CtlGetPos(gFldUnitsPc[m].resrc->collisCtlTask);
 
-                func_001a9760(K_Field_Get()->effectSoundTask, 6, &point, 3, 1);
+                K_FldFrame_QueueEplSound(K_Field_Get()->effectSoundTask, 6, &point, 3, 1);
             }
             datSetAuxData(0, count);
         }
@@ -1849,9 +1849,9 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
     case 0:
         work->state = 0x13;
         if (func_001a01c0() == 1) {
-            if (K_Scene_001a0250() == 1) {
+            if (K_Scene_IsRandomDungeonFloor() == 1) {
                 work->state = 1;
-            } else if (func_001a02c0() == 1) {
+            } else if (K_Scene_IsBossFloor() == 1) {
                 work->state = 1;
             } else {
                 work->state = 0xF;
@@ -5400,7 +5400,7 @@ void FUN_00435c00(KwlnTask *task)
         K_FldFrame_SetMovePathMode(work->body->moverTask, 1);
         K_FldFrame_ClearMovePoints(work->body->moverTask);
         if (K_FldEvent_IsUnitWithinDistOfHero(work->body, 800.0f) == 0) {
-            if (K_Scene_001a0250() == 1 || func_001a02c0() == 1) {
+            if (K_Scene_IsRandomDungeonFloor() == 1 || K_Scene_IsBossFloor() == 1) {
                 work->unk_1223 = 1;
             } else {
                 work->unk_1223 = 0xD;
@@ -5436,7 +5436,7 @@ void FUN_00435c00(KwlnTask *task)
                     }
                     break;
                 }
-            } else if (K_Scene_001a0250() == 1 || func_001a02c0() == 1) {
+            } else if (K_Scene_IsRandomDungeonFloor() == 1 || K_Scene_IsBossFloor() == 1) {
                 work->unk_1223 = 1;
             } else {
                 work->unk_1223 = 0xD;
@@ -5550,7 +5550,7 @@ void FUN_00435c00(KwlnTask *task)
             FUN_00434c90(work->unitIndex);
             K_FldFrame_ClearMovePoints(work->body->moverTask);
             work->unk_1223 = 0xB;
-        } else if (K_Scene_001a0250() == 1 || func_001a02c0() == 1) {
+        } else if (K_Scene_IsRandomDungeonFloor() == 1 || K_Scene_IsBossFloor() == 1) {
             work->unk_1223 = 1;
         } else {
             work->unk_1223 = 0xD;
@@ -5644,7 +5644,7 @@ void FUN_00435c00(KwlnTask *task)
             delta.y = 0.0f;
             distant = length >= 800.0f;
             if ((distant ^ 1) == 0) {
-                if (K_Scene_001a0250() == 1 || func_001a02c0() == 1) {
+                if (K_Scene_IsRandomDungeonFloor() == 1 || K_Scene_IsBossFloor() == 1) {
                     work->unk_1223 = 1;
                     break;
                 }
@@ -5688,7 +5688,7 @@ void FUN_00435c00(KwlnTask *task)
             delta.y = 0.0f;
             distant = length >= 800.0f;
             if ((distant ^ 1) == 0) {
-                if (K_Scene_001a0250() == 1 || func_001a02c0() == 1) {
+                if (K_Scene_IsRandomDungeonFloor() == 1 || K_Scene_IsBossFloor() == 1) {
                     work->unk_1223 = 1;
                     break;
                 }
@@ -5732,7 +5732,7 @@ void FUN_00435c00(KwlnTask *task)
             delta.y = 0.0f;
             distant = length >= 800.0f;
             if ((distant ^ 1) == 0) {
-                if (K_Scene_001a0250() == 1 || func_001a02c0() == 1) {
+                if (K_Scene_IsRandomDungeonFloor() == 1 || K_Scene_IsBossFloor() == 1) {
                     work->unk_1223 = 1;
                     break;
                 }
@@ -6132,7 +6132,7 @@ void FUN_00438010(KwlnTask *task)
         return;
     case 3:
         if (K_FldFrame_AddMovePoint(work->body->moverTask, &work->target, 25.6f) != 0 &&
-            ((s16)(RpRandom() % 100) >= 10 || func_001aff70(work->body->moverTask, 0x3C) != 0)) {
+            ((s16)(RpRandom() % 100) >= 10 || K_FldFrame_AddWaitPoint(work->body->moverTask, 0x3C) != 0)) {
             work->position = work->target;
             work->unk_1220 = 1;
             if ((s8)FUN_00431880(task) == 1) {
@@ -6154,7 +6154,7 @@ waitDone:
         }
         break;
     case 6:
-        work->collision = func_001c7270(work->body, radius->sightDist);
+        work->collision = K_FldEvent_FindObjectWithinDist(work->body, radius->sightDist);
         if (work->collision == NULL) {
             if (gYFollowerDash == 0) {
                 FUN_0043c7a0(work->unitIndex, 1);
@@ -6305,7 +6305,7 @@ void FUN_00439400(char slot)
     work = gFldUnitsPc[slot].thinkTask->workData;
     radius = gUnitRadiusTable;
     if (work->unk_1222 != 1 &&
-        ((entry = func_001c7270(work->body, radius->sightDist)) != NULL) &&
+        ((entry = K_FldEvent_FindObjectWithinDist(work->body, radius->sightDist)) != NULL) &&
         entry->triggered != 1) {
         active = gFldUnitsPc[slot].genusBase != 0;
         if (active) {
@@ -6338,19 +6338,19 @@ void FUN_00439520(KwlnTask *task)
     radius = gUnitRadiusTable;
     switch (work->unk_1218) {
     case 0:
-        if (func_001c6720(work->body, radius->unk_04) != NULL) {
+        if (K_FldEvent_FindNearestVisibleEnemy(work->body, radius->unk_04) != NULL) {
             work->unk_1218 = 2;
             return;
         }
         K_FldFrame_SetMovePathMode(work->body->moverTask, 0);
         K_FldFrame_ClearMovePoints(work->body->moverTask);
         if (gYFollowerDash == 0) {
-            target = func_001c6720(&gFldUnitsPc[0], radius->sightDist);
+            target = K_FldEvent_FindNearestVisibleEnemy(&gFldUnitsPc[0], radius->sightDist);
             if (K_FldEvent_IsUnitWithinDistOfHero(work->body, 800.0f) == 0) {
-                target = func_001c6720(work->body, radius->sightDist);
+                target = K_FldEvent_FindNearestVisibleEnemy(work->body, radius->sightDist);
             }
         } else {
-            target = func_001c6720(work->body, radius->sightDist);
+            target = K_FldEvent_FindNearestVisibleEnemy(work->body, radius->sightDist);
         }
         if (target != NULL) {
             RwV3d *targetMat;
@@ -6397,19 +6397,19 @@ void FUN_00439520(KwlnTask *task)
         break;
     case 2:
         K_FldFrame_SetMovePathMode(work->body->moverTask, 0);
-        near = func_001c6720(work->body, radius->sightDist);
+        near = K_FldEvent_FindNearestVisibleEnemy(work->body, radius->sightDist);
         if (near == NULL) {
             work->unk_1218 = 4;
             return;
         }
-        if (func_001c6720(work->body, radius->unk_04) == NULL) {
+        if (K_FldEvent_FindNearestVisibleEnemy(work->body, radius->unk_04) == NULL) {
             RwV3d *targetMat;
             RwV3d selfPos;
             RwV3d targetPos;
             RwV3d direction;
             RwV3d point;
 
-            targetMat = &mdlGetMatrix(func_001c6720(work->body, radius->sightDist)->mdl)->pos;
+            targetMat = &mdlGetMatrix(K_FldEvent_FindNearestVisibleEnemy(work->body, radius->sightDist)->mdl)->pos;
             selfPos = mdlGetMatrix(work->body->mdl)->pos;
             targetPos = *targetMat;
             direction.x = selfPos.x - targetPos.x;
@@ -6562,7 +6562,7 @@ u32 FUN_00439f60(void *unused, char slot)
 
     work = gFldUnitsPc[slot].thinkTask->workData;
     radius = gUnitRadiusTable;
-    other = func_001c6720(work->body, radius->sightDist);
+    other = K_FldEvent_FindNearestVisibleEnemy(work->body, radius->sightDist);
     if (work->unk_1216 == 0) {
         if (other != NULL) {
             if (FldEvent_HasLineOfSight(mdlGetMatrix(work->body->mdl),
@@ -6594,7 +6594,7 @@ u32 FUN_0043a0b0(void *unused, char slot)
 
     work = gFldUnitsPc[slot].thinkTask->workData;
     radius = gUnitRadiusTable;
-    other = func_001c6720(gFldUnitsPc, radius->sightDist);
+    other = K_FldEvent_FindNearestVisibleEnemy(gFldUnitsPc, radius->sightDist);
     if (work->unk_1216 == 0 && other != NULL) {
         if (FldEvent_HasLineOfSight(mdlGetMatrix(gFldUnitsPc[slot].mdl),
                          &mdlGetMatrix(other->mdl)->pos, radius->sightFov,
@@ -6678,7 +6678,7 @@ void FUN_0043a2f0(KwlnTask *task)
                     FUN_004532d0(1);
                     K_VPad_SetControlFlags(K_Field_Get()->playerPadTask, 1);
                     func_001d3810(K_Field_Get()->reaperTask, 1);
-                    K_FldEvent_001cd670(K_Field_Get()->eventTask, 1);
+                    K_FldEvent_SetInteractionLocked(K_Field_Get()->eventTask, 1);
                     K_Encount_SetPaused(1);
                     if (K_Field_Get()->mapTask != 0) {
                         FUN_00429e80(K_Field_Get()->mapTask, 0);
@@ -6686,8 +6686,8 @@ void FUN_0043a2f0(KwlnTask *task)
                     if (K_Field_Get()->partyPanelTask != 0) {
                         func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
                     }
-                    if (K_Field_Get()->footstepOwner != 0) {
-                        func_0018eb30(K_Field_Get()->footstepOwner, 0);
+                    if (K_Field_Get()->areaPanelTask != 0) {
+                        func_0018eb30(K_Field_Get()->areaPanelTask, 0);
                     }
                 } else {
                     break;
@@ -6732,7 +6732,7 @@ void FUN_0043a2f0(KwlnTask *task)
                     FUN_004532d0(0);
                     K_VPad_SetControlFlags(K_Field_Get()->playerPadTask, 0);
                     func_001d3810(K_Field_Get()->reaperTask, 0);
-                    K_FldEvent_001cd670(K_Field_Get()->eventTask, 0);
+                    K_FldEvent_SetInteractionLocked(K_Field_Get()->eventTask, 0);
                     K_Encount_SetPaused(0);
                     if (K_Field_Get()->mapTask != 0) {
                         FUN_00429e80(K_Field_Get()->mapTask, 1);
@@ -6740,8 +6740,8 @@ void FUN_0043a2f0(KwlnTask *task)
                     if (K_Field_Get()->partyPanelTask != 0) {
                         func_0018c0c0(K_Field_Get()->partyPanelTask, 1);
                     }
-                    if (K_Field_Get()->footstepOwner != 0) {
-                        func_0018eb30(K_Field_Get()->footstepOwner, 1);
+                    if (K_Field_Get()->areaPanelTask != 0) {
+                        func_0018eb30(K_Field_Get()->areaPanelTask, 1);
                     }
                 }
                 work->scriptRequested = 0;
@@ -7296,14 +7296,14 @@ void* Y_Misc_UpdateTreasureFreeProcTask(KwlnTask* task)
         object = ((ResrcModelChar *)work->resource)->effects[1];
         if (object == NULL) {
             work->state = 2;
-            func_001d22a0((FldObject*)work->arg);
+            K_FldObject_Destroy((FldObject*)work->arg);
         } else if ((((ResrcModelChar *)work->resource)->base.flags & 2) != 0) {
             if (object->animSlots[0].anim.isAnimEnd == 1) {
-                func_001d22a0((FldObject*)work->arg);
+                K_FldObject_Destroy((FldObject*)work->arg);
                 work->state = 2;
             }
         } else {
-            func_001d22a0((FldObject*)work->arg);
+            K_FldObject_Destroy((FldObject*)work->arg);
             work->state = 2;
         }
         break;

@@ -53,7 +53,7 @@ u32 h_campIsSocialLinkAvailable(s32 first, s32 second)
     return 0;
 }
 
-extern void func_001ba8d0(void);
+extern void K_Field_RequestShutdown(void);
 extern u32 clndReqStop(void);
 /* nmCmdList.h also retypes 003c7e20, which changes the equipment-panel callers. */
 extern u32 FUN_003c74e0(s32 string);
@@ -304,7 +304,7 @@ void* h_campUpdateSystemMenuTask_148(KwlnTask* task)
         if (++work->fadeStep >= 10) {
             work->fadeStep = 10;
             clndReqStop();
-            func_001ba8d0();
+            K_Field_RequestShutdown();
         }
         break;
     case CAMP_SYSTEM_CLOSE_ROOT:

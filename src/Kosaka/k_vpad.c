@@ -120,8 +120,8 @@ static const u16 sQuadTriangleIndices[6] = // 006844e8
 };
 #define FIELD_RUNTIME_ALLOCATOR RwCalloc
 #define FIELD_RUNTIME_PRIMARY_ALLOCATOR RwMalloc
-extern u16 func_0019c300(KwlnTask* renderTexTask);
-extern f32 func_0019c490(KwlnTask* renderTexTask);
+extern u16 K_FldShadow_GetRenderTexMode(KwlnTask* renderTexTask);
+extern f32 K_FldShadow_GetRingRadius(KwlnTask* renderTexTask);
 extern void MT_Scene_DestroyRes(u16 resourceId);
 extern s32 func_001e2bd0();
 
@@ -139,9 +139,9 @@ extern void func_00277070(void);
 
 /* Retail addresses the controller state by absolute address. */
 
-extern void func_001d5e30(KwlnTask* cameraTask, f32 amount);
-extern KwlnTask* func_001d6270(KwlnTask* parent, s32 mode, s32 duration);
-extern KwlnTask* func_001d6630(KwlnTask* parent, s32 mode, s32 heading);
+extern void K_FldCamera_RotateAroundUp(KwlnTask* cameraTask, f32 amount);
+extern KwlnTask* K_FldCamera_CreateRotationToPlayerHeadingTask(KwlnTask* parent, s32 mode, s32 duration);
+extern KwlnTask* K_FldCamera_CreateRotationToHeadingTask(KwlnTask* parent, s32 mode, s32 heading);
 extern void K_VPad_SetControlMode(KwlnTask* task, s32 arg);
 extern s32 K_VPad_StartRotate(KwlnTask* rotateTask, f32 playerHeading, f32 inputHeading, const RwMatrix* matrix);
 /* The two list heads are one object: the reset clears both with one memset. */
@@ -154,7 +154,7 @@ static f32 sVPadMoveSpeed;
 
 
 extern RwMatrix* func_004c2fb0(RwMatrix* matrixOut, RwMatrix* matrixIn);
-extern f32 func_001b02c0(s32 padIndex, s32 stickIndex);
+extern f32 K_FldStick_GetHeading(s32 padIndex, s32 stickIndex);
 extern f32 KDraw_MatrixYawDeg(const RwMatrix* matrix);
 void* K_VPad_UpdateTask(KwlnTask* task);
 // FUN_001e05b0
@@ -223,7 +223,7 @@ void* K_VPad_UpdateTask(KwlnTask* task)
                             {
                                 work->cameraHeading += 360.0f;
                             }
-                            work->cameraTask = func_001d6630(task, 10, (s32)work->cameraHeading);
+                            work->cameraTask = K_FldCamera_CreateRotationToHeadingTask(task, 10, (s32)work->cameraHeading);
                         }
                     }
                     else
@@ -234,7 +234,7 @@ void* K_VPad_UpdateTask(KwlnTask* task)
                         {
                             amount *= -1.0f;
                         }
-                        func_001d5e30(K_Field_Get()->cameraCtlTask, amount);
+                        K_FldCamera_RotateAroundUp(K_Field_Get()->cameraCtlTask, amount);
                     }
                 }
             }
@@ -252,7 +252,7 @@ void* K_VPad_UpdateTask(KwlnTask* task)
                             {
                                 work->cameraHeading -= 360.0f;
                             }
-                            work->cameraTask = func_001d6630(task, 10, (s32)work->cameraHeading);
+                            work->cameraTask = K_FldCamera_CreateRotationToHeadingTask(task, 10, (s32)work->cameraHeading);
                         }
                     }
                     else
@@ -263,7 +263,7 @@ void* K_VPad_UpdateTask(KwlnTask* task)
                         {
                             amount *= -1.0f;
                         }
-                        func_001d5e30(K_Field_Get()->cameraCtlTask, amount);
+                        K_FldCamera_RotateAroundUp(K_Field_Get()->cameraCtlTask, amount);
                     }
                 }
             }
@@ -271,7 +271,7 @@ void* K_VPad_UpdateTask(KwlnTask* task)
                      (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) &&
                      K_FldCamera_GetType(K_Field_Get()->cameraCtlTask) == 0)
             {
-                work->cameraTask = func_001d6270(task, 10, -1);
+                work->cameraTask = K_FldCamera_CreateRotationToPlayerHeadingTask(task, 10, -1);
                 break;
             }
             if (move.z < -48.0f || !(move.z <= 48.0f) || move.x < -48.0f || !(move.x <= 48.0f))
@@ -312,7 +312,7 @@ void* K_VPad_UpdateTask(KwlnTask* task)
                 {
                     return KWLNTASK_CONTINUE;
                 }
-                stickYaw = func_001b02c0(0, 0);
+                stickYaw = K_FldStick_GetHeading(0, 0);
                 local.at.z = 1.0f;
                 local.up.y = 1.0f;
                 local.right.x = 1.0f;
@@ -442,7 +442,7 @@ void* K_VPad_UpdateTask(KwlnTask* task)
         if (kwlnTaskExists(work->eventTask) != 1)
         {
             K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 0);
-            K_FldEvent_001cd650(K_Field_Get()->eventTask, 0);
+            K_FldEvent_SetInputLocked(K_Field_Get()->eventTask, 0);
             work->state = 1;
         }
         break;
@@ -552,7 +552,7 @@ void* K_VPad_UpdateRotateTask(KwlnTask* rotatePcTask)
             if (work->steps >= work->maxSteps)
             {
                 K_FldFrame_CtlUpdateMdlMat(work->collisCtlTask, &work->mat);
-                K_FldEvent_001cd650(K_Field_Get()->eventTask, false);
+                K_FldEvent_SetInputLocked(K_Field_Get()->eventTask, false);
                 work->state = PCROTATE_STATE_IDLE;
             }
     }
@@ -689,7 +689,7 @@ s32 K_VPad_StartRotate(KwlnTask* rotateTask, f32 playerHeading, f32 inputHeading
         work->steps = 0;
         work->angle /= (f32)work->maxSteps;
         work->state = PCROTATE_STATE_ROTATING;
-        K_FldEvent_001cd650(K_Field_Get()->eventTask, true);
+        K_FldEvent_SetInputLocked(K_Field_Get()->eventTask, true);
         return 1;
     }
     return 0;
@@ -989,11 +989,11 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
                     case 1:
                         if (func_001e2bd0((s16)work->selection) == 1)
                         {
-                            func_001a1540((s32)task, 0, 0x190, "saved..");
+                            K_SceneDraw_ShowDebugText((s32)task, 0, 0x190, "saved..");
                         }
                         else
                         {
-                            func_001a1540((s32)task, 0, 0x190, "failed..");
+                            K_SceneDraw_ShowDebugText((s32)task, 0, 0x190, "failed..");
                         }
                         break;
                     default:
@@ -1088,8 +1088,8 @@ void K_VPad_BuildFieldEditorNodes(void)
         node->value = npc->fieldValue;
         node->sourceType = npc->sourceType;
         node->matrix = *mdlGetMatrix(npc->mdl);
-        node->shadowType = func_0019c300(npc->renderTexShadowTask);
-        node->shadowRadius = func_0019c490(npc->renderTexShadowTask);
+        node->shadowType = K_FldShadow_GetRenderTexMode(npc->renderTexShadowTask);
+        node->shadowRadius = K_FldShadow_GetRingRadius(npc->renderTexShadowTask);
         npc = (ResrcModelNpc*)npc->base.next;
     }
     while (resource != NULL)
@@ -1394,7 +1394,7 @@ s32 func_001e2bd0(void)
 extern void sdkLboxRemoveEntry(KwlnTask* task, s32 id);
 extern void func_001a0dc0(u16 resourceId, s32 value);
 extern void K_FldFrame_CtlSetPosition(KwlnTask* collisCtlTask, const RwV3d* position);
-extern void func_0019c320(KwlnTask* renderTexTask, f32 radius);
+extern void K_FldShadow_SetRingRadius(KwlnTask* renderTexTask, f32 radius);
 /* Cross-unit split: the owner (src/Scene/mt_scene.c) defines the second parameter as u8, the callers here see an int.
  * K_VPad_UpdateCreateNpcTask loads the byte field and then the id (`lbu $a1,0x20($s2); daddu $a0,$s0,$zero` at 0x001e438c); with
  * the u8 prototype the converted argument is evaluated first and the two instructions swap. Only that call uses it. */
@@ -1509,7 +1509,7 @@ void* K_VPad_UpdateCreateNpcTask(KwlnTask* task)
                 key = RESRC_MAKE_TYPEID(id, RESRC_TYPE_MODELNPC);
                 if (K_VPad_FindFieldResourceNode(key) != NULL)
                 {
-                    func_001a1540((s32)task, 0, 0xb4, "already exist resource ID");
+                    K_SceneDraw_ShowDebugText((s32)task, 0, 0xb4, "already exist resource ID");
                 }
                 else
                 {
@@ -1540,7 +1540,7 @@ void* K_VPad_UpdateCreateNpcTask(KwlnTask* task)
                 key = RESRC_MAKE_TYPEID(id, RESRC_TYPE_MODELNPC);
                 if (K_VPad_FindFieldResourceNode(key) != NULL)
                 {
-                    func_001a1540((s32)task, 0, 0xb4, "already exist resource ID");
+                    K_SceneDraw_ShowDebugText((s32)task, 0, 0xb4, "already exist resource ID");
                 }
                 else
                 {
@@ -1661,7 +1661,7 @@ void* K_VPad_UpdateCreateNpcTask(KwlnTask* task)
         }
         else if (gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_SQUARE)
         {
-            func_001ae0d0(work->collisCtlTask);
+            K_FldFrame_SnapToGround(work->collisCtlTask);
         }
         else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE)
         {
@@ -1697,7 +1697,7 @@ void* K_VPad_UpdateCreateNpcTask(KwlnTask* task)
             placed->matrix = *mdlGetMatrix(work->model);
             placed->shadowType = work->shadowType;
             placed->shadowRadius = work->shadowRadius;
-            func_0019c320(resource->renderTexShadowTask, work->shadowRadius);
+            K_FldShadow_SetRingRadius(resource->renderTexShadowTask, work->shadowRadius);
             rotation.x = KDraw_MatrixPitchDeg(&placed->matrix);
             rotation.y = KDraw_MatrixYawDeg(&placed->matrix);
             rotation.z = KDraw_MatrixRollDeg(&placed->matrix);
@@ -1895,7 +1895,7 @@ void* K_VPad_UpdateCreateNpcListTask(KwlnTask* task)
             MT_Scene_SetResPlacement(node->resourceId, &node->matrix.pos, &rotation);
             node->shadowType = work->shadowType;
             node->shadowRadius = work->shadowRadius;
-            func_0019c320(resource->renderTexShadowTask, work->shadowRadius);
+            K_FldShadow_SetRingRadius(resource->renderTexShadowTask, work->shadowRadius);
             rotation.x = KDraw_MatrixPitchDeg(&node->matrix);
             rotation.y = KDraw_MatrixYawDeg(&node->matrix);
             rotation.z = KDraw_MatrixRollDeg(&node->matrix);
@@ -1985,7 +1985,7 @@ void* K_VPad_UpdateCreateNpcListTask(KwlnTask* task)
         }
         else if (gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_SQUARE)
         {
-            func_001ae0d0(work->collisCtlTask);
+            K_FldFrame_SnapToGround(work->collisCtlTask);
         }
         else if (gPads[HPAD_PORT_1].btn[0].justPressed & (HPAD_BTN_CROSS | HPAD_BTN_CIRCLE))
         {
@@ -2187,7 +2187,7 @@ void K_VPad_CreateHbnResources(void* hbnFile)
         }
         for (lightIndex = 0; lightIndex < header->lightCount;)
         {
-            if (K_Scene_001a0250() == 0)
+            if (K_Scene_IsRandomDungeonFloor() == 0)
             {
                 MT_Scene_CreateResFldHit(lightCursor->id & 0x3ff, &lightCursor->position, lightCursor->first, lightCursor->second, lightCursor->third,
                               lightCursor->color);
@@ -2202,7 +2202,7 @@ void K_VPad_CreateHbnResources(void* hbnFile)
             pointIndex++;
             pointCursor++;
         }
-        if (K_Scene_001a0250() == 0)
+        if (K_Scene_IsRandomDungeonFloor() == 0)
         {
             for (pointIndex = 0; pointIndex < header->pointAltCount;)
             {
@@ -2257,7 +2257,7 @@ void K_VPad_CreateHbnResources(void* hbnFile)
         }
         if (header->version < 0x10003)
         {
-            func_001a1540(0, 0, 0x184, "CAUTION!! READ OLD VER HIT DATA");
+            K_SceneDraw_ShowDebugText(0, 0, 0x184, "CAUTION!! READ OLD VER HIT DATA");
         }
     }
 }

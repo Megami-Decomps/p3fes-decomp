@@ -2280,7 +2280,7 @@ void* mdlEnsureAtomicMatColors(void* atomic, void* data)
     geometry = (MdlGeometry*)((struct RpAtomic*)atomic)->geometry;
     materialCount = geometry->count;
     for (materialIndex = 0; materialIndex < materialCount; materialIndex = materialIndex + 1) {
-        FUN_001b5a30((u8*)geometry->materials[materialIndex]);
+        K_Fldrc_EnsureMaterialColorBackup((u8*)geometry->materials[materialIndex]);
     }
 
     return atomic;
@@ -4836,7 +4836,7 @@ u32 func_0031b220(Model* mdl)
         case 4:
         teardown:
             if (stream->sceneList != 0) {
-                func_001a14c0(stream->sceneList);
+                K_Scene_DestroyTextureList(stream->sceneList);
             }
             RwStreamClose(stream->rws, &stream->rmd);
             if (stream->cdvd != NULL) {

@@ -81,7 +81,7 @@ typedef struct FldCamera
     KwlnTask* pointTask2;        // 0x4c
     void* drawState;             // 0x50
     u8 unkData4[0x0c];           // 0x54
-    RwV3d deadZonePath[9];       // 0x60
+    RwV3d cameraPoints[9];       // 0x60. Nine points sampled from the field's camera curve (every 0.125) for camera types 3 and 4; the controller finds the one nearest to the hero
     ResrcModelChar* playerResrc; // 0xcc
 } FldCamera;
 
@@ -89,18 +89,18 @@ u32 K_FldCamera_GetType(KwlnTask* fldCameraTask);
 RwV3d* K_FldCamera_GetPos(KwlnTask* fldCameraTask);
 void K_FldCamera_SetPlayerResrcByTypeid(KwlnTask* fldCameraTask, u16 resTypeId);
 
-void func_001d5c10(KwlnTask* fldCameraTask, u32 type);
-void func_001d5e30(KwlnTask* fldCameraTask, f32 amount);
+void K_FldCamera_SetType(KwlnTask* fldCameraTask, u32 type);
+void K_FldCamera_RotateAroundUp(KwlnTask* fldCameraTask, f32 amount);
 void* K_FldCamera_UpdateFieldCameraRotationTask(KwlnTask* cameraRotationTask);
 void K_FldCamera_DestroyFieldCameraRotationTask(KwlnTask* cameraRotationTask);
-KwlnTask* func_001d6270(KwlnTask* parentTask, s32 duration, s32 heading);
-KwlnTask* func_001d6630(KwlnTask* parentTask, s32 duration, s32 heading);
+KwlnTask* K_FldCamera_CreateRotationToPlayerHeadingTask(KwlnTask* parentTask, s32 duration, s32 heading);
+KwlnTask* K_FldCamera_CreateRotationToHeadingTask(KwlnTask* parentTask, s32 duration, s32 heading);
 void K_FldCamera_SaveCmr(FldCameraRuntimeCmr* cmr, KwlnTask* fldCameraTask);
 void K_FldCamera_RestoreCmr(KwlnTask* fldCameraTask, const FldCameraRuntimeCmr* cmr);
 HCdvd* K_FldCamera_RequestCmr(void);
 u32 K_FldCamera_ReadCmr(HCdvd* cmrRequest, RwMatrix* matrix, f32* fov, u32* type,
                   RwV3d* posOffset, f32* xzDeadZone, f32* yDeadZone);
-void func_001d70a0(void);
+void K_FldCamera_ApplySceneCameraResource(void);
 void K_FldCamera_LoadOpmap(void);
 
 #endif

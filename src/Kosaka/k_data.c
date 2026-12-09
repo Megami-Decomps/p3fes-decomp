@@ -229,7 +229,7 @@ void* K_Data_UpdateReadStartupDataTask(KwlnTask* task)
                 work->request = NULL;
             }
         }
-        if (work->enemyTableRequest != NULL && func_001d43e0(work->enemyTableRequest))
+        if (work->enemyTableRequest != NULL && K_FldEnemy_InstallTable(work->enemyTableRequest))
         {
             work->enemyTableRequest = NULL;
         }
@@ -387,11 +387,11 @@ FldPackRecord* K_Data_FindCurrentPackRecord(void)
     lastTime = 8;
     for (i = 0; i < K_Field_Get()->packCount; i++, record--)
     {
-        if (FUN_0017e480(record->majorId, record->minorId, lastMonth, lastDay) == 1)
+        if (FUN_0017e480(record->month, record->day, lastMonth, lastDay) == 1)
         {
-            if (record->majorId == clndGetCurrentMonth() &&
-                record->minorId == clndGetCurrentDay() &&
-                (s32)(datGetTime() & 0xff) < (s32)record->day)
+            if (record->month == clndGetCurrentMonth() &&
+                record->day == clndGetCurrentDay() &&
+                (s32)(datGetTime() & 0xff) < (s32)record->timeOfDay)
             {
                 continue;
             }
@@ -407,9 +407,9 @@ FldPackRecord* K_Data_FindCurrentPackRecord(void)
                 break;
             }
         }
-        lastMonth = record->majorId;
-        lastDay = record->minorId;
-        lastTime = record->day;
+        lastMonth = record->month;
+        lastDay = record->day;
+        lastTime = record->timeOfDay;
     }
     if (i >= K_Field_Get()->packCount)
     {
@@ -435,13 +435,13 @@ void* K_Data_GetNpcTalkGroup(u32 index)
         {
             break;
         }
-        if (record->majorId == 0xffff)
+        if (record->month == 0xffff)
         {
             emptyCount++;
         }
         record++;
     }
-    return &record->majorId;
+    return &record->month;
 }
 #pragma pop
 

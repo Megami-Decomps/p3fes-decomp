@@ -20,7 +20,7 @@ audit counts the constructs that rule excludes, per marked function:
                 (an argument that is not widened, a result that is not narrowed) and hides that the callee's declared type
                 is wrong. Declare the pointer (or the table field) with its real type. Never grandfathered; a reviewed
                 site is listed in config/fnptr_call_allowlist.txt (see fnptr_call_sites).
-  fnptr_cast    a function (or a local) cast to a callback type, `(KwlnTaskUpdateFunc)func_00183410`, `(void (*)())FUN_001b5df0`: the callee
+  fnptr_cast    a function (or a local) cast to a callback type, `(KwlnTaskUpdateFunc)func_00183410`, `(void (*)())FldRc_ScaleAtomicMaterialColors`: the callee
                 is defined with a type the API's callback type does not have, and the cast hides the difference at the one place the
                 pointer is handed over. Give the callee the API's callback type (or the API the callee's), or list the function in
                 config/fnptr_cast_allowlist.txt with the reason. Never grandfathered (see fnptr_cast_sites).
@@ -1893,7 +1893,7 @@ def fnptr_call_stale():
 
 # --- BEGIN fnptr_cast ---
 
-# A function (or a local) cast to a callback type (always on): `(KwlnTaskUpdateFunc)func_00183410`, `(void (*)())FUN_001b5df0`,
+# A function (or a local) cast to a callback type (always on): `(KwlnTaskUpdateFunc)func_00183410`, `(void (*)())FldRc_ScaleAtomicMaterialColors`,
 # `(code)mdlAppendUniqueListEntry`. The function is handed to an API whose callback type it does not have, and the cast hides the
 # mismatch at the one call that hands it over: either the callee is declared with the wrong type or the API's callback type is. The
 # cast of NULL/0 and a cast in a typedef are not flagged. Never grandfathered; a reviewed function is one line in

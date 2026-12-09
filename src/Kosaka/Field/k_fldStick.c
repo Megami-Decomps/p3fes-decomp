@@ -1,4 +1,4 @@
-/* Stick heading of the field pad (func_001b02c0), 0x001b02c0..0x001b0710.
+/* Stick heading of the field pad (K_FldStick_GetHeading), 0x001b02c0..0x001b0710.
  * Split from k_fldFrame.c: retail reads 57.295776f (radians to degrees) from its own pool slot, 0x007cb114, while the mover code
  * of k_fldFrame.c (K_FldFrame_UpdateCollisMoverTask) reads the same value from 0x007cafa0. A translation unit pools one slot per value, so the two functions
  * are in different units (docs/tu_split.md, section 9). The retail file name is not known; P4 has the twin FldEvent_GetStickHeading. */
@@ -11,7 +11,7 @@
  * offset for those two reads), the lstickX read through `padIndex` itself: the signedness keeps the two `padIndex * 0x36` products apart, so retail's
  * button word reuses the first product's register and the lstickX product is formed again (17 -> 0 edit instructions). */
 // FUN_001b02c0
-f32 func_001b02c0(s32 padIndex, s32 stickIndex)
+f32 K_FldStick_GetHeading(s32 padIndex, s32 stickIndex)
 {
     RwV3d normalized;
     RwV3d input = {0};

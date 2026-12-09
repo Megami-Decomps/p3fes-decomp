@@ -54,7 +54,7 @@ typedef struct KClumpStreamWork
 } KClumpStreamWork;
 typedef char KClumpStreamWorkSizeCheck[(sizeof(KClumpStreamWork) == 0xb4) ? 1 : -1];
 
-/* 0xd0 bytes. The delayed sound task's work: sounds queued with func_001a9760, started one per `delay` frames by K_FldFrame_UpdateEplDelayTask. */
+/* 0xd0 bytes. The delayed sound task's work: sounds queued with K_FldFrame_QueueEplSound, started one per `delay` frames by K_FldFrame_UpdateEplDelayTask. */
 typedef struct KClumpSoundWork
 {
     s32 state;        // 0x00
@@ -73,7 +73,7 @@ void func_001a7b50(void* stateData, u32 mode);
 void K_Clump_RenderVisibleAtomics(void* object);
 void K_Clump_AddMaterialNode(KClumpNodeList* entries, const KClumpMaterialNode* source);
 void K_Clump_ClearNodeList(KClumpNodeList* list);   /* empties the list */
-void func_001a8b10(KClumpNodeList* list);
+void K_FldFrame_DrawSortedTransNodes(KClumpNodeList* list);
 extern KClumpNodeList gKClumpBlendList; // 008668f0. The field clump material list: filled by the stream player (k_clump.c), emptied and drawn by the shadow node and scene draw tasks
 
 /* Integer user-data lookup by ordinal: the output pair is the value and its owning frame. */

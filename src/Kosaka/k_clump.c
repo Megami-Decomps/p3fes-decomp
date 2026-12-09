@@ -772,7 +772,7 @@ void K_Clump_ApplyMaterialColorScale(void* atomic, f32* tint)
     for (i = 0; i < resources->count; i++)
     {
         material = resources->materials[i];
-        FUN_001b5a30(material);
+        K_Fldrc_EnsureMaterialColorBackup(material);
         packedColor = (u32)K_Clump_MatUsrDataGetInt((RpMaterial*)material, "per3modelMatColor");
         red = (s32)((f32)((packedColor >> 16) & 0xff) * tint[0]);
         green = (s32)((f32)((packedColor >> 8) & 0xff) * tint[1]);

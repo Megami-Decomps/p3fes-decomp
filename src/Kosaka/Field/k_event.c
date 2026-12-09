@@ -49,7 +49,7 @@
 #include "GameIds/itemIds.h"
 #include "pcId.h"
 #include "GameIds/encountIds.h"
-extern u32 func_001a02c0(void);
+extern u32 K_Scene_IsBossFloor(void);
 extern void* K_FldFrame_StartEplSlot(void* task, const RwV3d* pos);
 extern void K_FldFrame_SetEplSlotStatus(void* task, void* handle, u32 value);
 extern KwlnTask* K_FldUnit_CreateBadstatCtlTask(KwlnTask* parent, FldUnit* unit);
@@ -70,7 +70,7 @@ static const s16 sFldEventAverageThresholds[8] = // 006836b0
 {
     10, 3, 20, 4, 100, 5, -1, -1,
 };
-extern s32 func_001c6dd0(const FldUnit* unit, f32 maxDist);
+extern s32 K_FldEvent_FindNearestPcIndex(const FldUnit* unit, f32 maxDist);
 u32 K_FldEvent_IsPosWithinFov(const RwMatrix* viewerMat,
                                const RwV3d* targetPos,
                                f32 fov);
@@ -78,10 +78,10 @@ u32 K_FldEvent_IsPosWithinFov(const RwMatrix* viewerMat,
 
 extern void K_Abort(const char* message, const char* file, s32 line);
 extern void K_FldEvent_ReleaseTableData(void);
-extern u32 func_001c6080(void);
-extern u32 func_001c65e0(const FldUnit* unit);
-extern void* func_001c6a20(const FldUnit* unit, f32 maxDist, f32 fov);
-extern void func_001cd790(KwlnTask* task, u32 value);
+extern u32 K_FldEvent_AreOrdersAllowed(void);
+extern u32 K_FldEvent_WillEnemyEngage(const FldUnit* unit);
+extern void* K_FldEvent_FindNearestVisibleEnemyInFov(const FldUnit* unit, f32 maxDist, f32 fov);
+extern void K_FldEvent_SetDrawCmdText(KwlnTask* task, const char* text);
 
 // FUN_001c5ee0
 u16 K_FldEvent_FindFldHitAt(const RwV3d* heroPos, ResrcFldHit** fldHitDst)
@@ -95,7 +95,7 @@ u16 K_FldEvent_FindFldHitAt(const RwV3d* heroPos, ResrcFldHit** fldHitDst)
     resTypeId = -1;
     hit = (ResrcFldHit*)MT_Scene_GetResListHead(RESRC_TYPE_FLDHIT);
 
-    if (K_Scene_001a0250() == true)
+    if (K_Scene_IsRandomDungeonFloor() == true)
     {
         return -1;
     }
@@ -136,8 +136,10 @@ u16 K_FldEvent_FindFldHitAt(const RwV3d* heroPos, ResrcFldHit** fldHitDst)
     return resTypeId;
 }
 
+/* 0 in majors 4 .. 10, 12, 14, 0x21 (the forest), 0x27 (the Abyss of Time hub) and a few minors, 1 elsewhere; gates
+ * the Square press that opens the party order menu. */
 // FUN_001c6080
-u32 func_001c6080(void)
+u32 K_FldEvent_AreOrdersAllowed(void)
 {
     MtScene* scene;
     s32 major;
@@ -163,6 +165,9 @@ u32 func_001c6080(void)
     return result;
 }
 
+/* Tests whether a target position lies inside a horizontal field of view of the viewer: both yaw angles (from the
+ * viewer's at vector and from the vector to the target) are taken as 0..360 degrees and the target must be within fov
+ * / 2 of the viewer's, with the wrap around 0 / 360 handled. */
 // FUN_001c6200
 u32 K_FldEvent_IsPosWithinFov(const RwMatrix* viewerMat, const RwV3d* targetPos, f32 fov)
 {
@@ -273,11 +278,14 @@ u32 FldEvent_HasLineOfSight(const RwMatrix* viewerMat,
 }
 
 #pragma push
-/* Removing this loses func_001c65e0 (MATCH nd0 -> MISMATCH nd169) - measured W161. */
+/* Removing this loses K_FldEvent_WillEnemyEngage (MATCH nd0 -> MISMATCH nd169) - measured W161. */
 #pragma opt_rebuildconditionals off
 #pragma opt_loop_invariants on
+/* True when flag 0xc65 is set; otherwise averages the level (aiLevel) of the active party units and returns false
+ * when the enemy's level is at least 3 / 4 / 5 under that average (average <= 10 / 20 / 100); the enemy think procs
+ * chase on true and avoid on false. */
 // FUN_001c65e0 MATCHING
-u32 func_001c65e0(const FldUnit* unit)
+u32 K_FldEvent_WillEnemyEngage(const FldUnit* unit)
 {
     s32 i;
     s32 j;
@@ -311,7 +319,7 @@ u32 func_001c65e0(const FldUnit* unit)
             valid = valid != false;
             if (valid == 1)
             {
-                sum += units[i].unk_184;
+                sum += units[i].aiLevel;
                 active++;
             }
         }
@@ -322,7 +330,7 @@ u32 func_001c65e0(const FldUnit* unit)
     {
         if (average <= sFldEventAverageThresholds[j * 2])
         {
-            if ((average - target->unk_184) >= sFldEventAverageThresholds[j * 2 + 1])
+            if ((average - target->aiLevel) >= sFldEventAverageThresholds[j * 2 + 1])
             {
                 result = false;
             }
@@ -333,11 +341,11 @@ u32 func_001c65e0(const FldUnit* unit)
 }
 #pragma pop
 /* gFldEventUnitGrid is a 4x4 grid of 0xc4-byte cells (FldEventCell: 24 unit slots, then 25 collision-table
- * slots). The typed layout takes func_001c6720 from nd 46 to 40 and func_001c6a20 from 39 to 33; reading
+ * slots). The typed layout takes K_FldEvent_FindNearestVisibleEnemy from nd 46 to 40 and K_FldEvent_FindNearestVisibleEnemyInFov from 39 to 33; reading
  * cell[i] in place (no candidate pointer) is what makes the compiler recompute the slot address after each
  * branch as retail does. */
 // FUN_001c6720
-FldUnit* func_001c6720(const FldUnit* unit, f32 maxDist)
+FldUnit* K_FldEvent_FindNearestVisibleEnemy(const FldUnit* unit, f32 maxDist)
 {
     const RwV3d* viewerPos;
     FldUnit* result;
@@ -357,7 +365,7 @@ FldUnit* func_001c6720(const FldUnit* unit, f32 maxDist)
     nearest = gFltMax;
     viewerPos = &mdlGetMatrix(unit->mdl)->pos;
     x = 0;
-    if (K_Scene_001a0250() != false)
+    if (K_Scene_IsRandomDungeonFloor() != false)
     {
         rawX = (s32)((s32)(viewerPos->x + 400.0f) / 800.0f);
         x = rawX >> 2;
@@ -369,7 +377,7 @@ FldUnit* func_001c6720(const FldUnit* unit, f32 maxDist)
 
     viewerPos = &mdlGetMatrix(unit->mdl)->pos;
     z = 0;
-    if (K_Scene_001a0250() != false)
+    if (K_Scene_IsRandomDungeonFloor() != false)
     {
         rawZ = (s32)((s32)(viewerPos->z + 400.0f) / 800.0f);
         z = rawZ >> 2;
@@ -410,8 +418,10 @@ FldUnit* func_001c6720(const FldUnit* unit, f32 maxDist)
     return result;
 }
 
+/* Of the enemy units in the viewer's event-grid cell returns the nearest one within maxDist and fov whose line to the
+ * viewer (raised 100) K_FldFrame_Raycast reports clear; used for the hero's attack swing. */
 // FUN_001c6a20
-void* func_001c6a20(const FldUnit* unit, f32 maxDist, f32 fov)
+void* K_FldEvent_FindNearestVisibleEnemyInFov(const FldUnit* unit, f32 maxDist, f32 fov)
 {
     FldUnit* result;
     FldUnit* candidate;
@@ -433,7 +443,7 @@ void* func_001c6a20(const FldUnit* unit, f32 maxDist, f32 fov)
     nearest = gFltMax;
     viewerPos = &mdlGetMatrix(unit->mdl)->pos;
     x = 0;
-    if (K_Scene_001a0250() != false)
+    if (K_Scene_IsRandomDungeonFloor() != false)
     {
         rawX = (s32)((s32)(viewerPos->x + 400.0f) / 800.0f);
         x = rawX >> 2;
@@ -445,7 +455,7 @@ void* func_001c6a20(const FldUnit* unit, f32 maxDist, f32 fov)
 
     viewerPos = &mdlGetMatrix(unit->mdl)->pos;
     z = 0;
-    if (K_Scene_001a0250() != false)
+    if (K_Scene_IsRandomDungeonFloor() != false)
     {
         rawZ = (s32)((s32)(viewerPos->z + 400.0f) / 800.0f);
         z = rawZ >> 2;
@@ -489,13 +499,13 @@ void* func_001c6a20(const FldUnit* unit, f32 maxDist, f32 fov)
 }
 
 // FUN_001c6d70
-FldUnit* func_001c6d70(const FldUnit* unit, f32 maxDist)
+FldUnit* K_FldEvent_FindNearestPcUnit(const FldUnit* unit, f32 maxDist)
 {
     FldUnit* result;
     s32 index;
 
     result = NULL;
-    index = func_001c6dd0(unit, maxDist);
+    index = K_FldEvent_FindNearestPcIndex(unit, maxDist);
     if (index > -1)
     {
         result = &gFldUnitsPc[index];
@@ -503,8 +513,10 @@ FldUnit* func_001c6d70(const FldUnit* unit, f32 maxDist)
     return result;
 }
 
+/* Index into gFldUnitsPc of the nearest party unit within maxDist that is not the caller and not defeated, -1 when
+ * none. */
 // FUN_001c6dd0
-s32 func_001c6dd0(const FldUnit* unit, f32 maxDist)
+s32 K_FldEvent_FindNearestPcIndex(const FldUnit* unit, f32 maxDist)
 {
     RwV3d delta;
     f32 nearest;
@@ -562,14 +574,15 @@ s32 func_001c6dd0(const FldUnit* unit, f32 maxDist)
     return nearestIndex;
 }
 
-/* measured: FUN_001c6f50 edits 24 -> 0 only with opt_propagation off and opt_common_subs off together
- * (one alone leaves 15 and 18); the sibling func_001c6dd0 is written the same way. */
+/* measured: K_FldEvent_FindNearestPcInFov edits 24 -> 0 only with opt_propagation off and opt_common_subs off together
+ * (one alone leaves 15 and 18); the sibling K_FldEvent_FindNearestPcIndex is written the same way. */
 #pragma push
 #pragma opt_propagation off
-/* Removing this loses FUN_001C6F50 (MATCH nd0 -> MISMATCH nd160) - measured. */
+/* Removing this loses K_FldEvent_FindNearestPcInFov (MATCH nd0 -> MISMATCH nd160) - measured. */
 #pragma opt_common_subs off
+/* The nearest living party unit (not the caller) within maxDist and inside fov of the viewer, NULL when none. */
 // FUN_001c6f50
-FldUnit* func_001c6f50(const FldUnit* unit, f32 fov, f32 maxDist)
+FldUnit* K_FldEvent_FindNearestPcInFov(const FldUnit* unit, f32 fov, f32 maxDist)
 {
     RwV3d delta;
     f32 nearest;
@@ -672,7 +685,7 @@ u32 K_FldEvent_ArePosWithinDist(const RwV3d* posA, const RwV3d* posB, f32 maxDis
     return withinDist;
 }
 
-/* measured: func_001c7270 edits 145 -> 0 with opt_loop_invariants on; the cell terms (z * 784, x * 196) are
+/* measured: K_FldEvent_FindObjectWithinDist edits 145 -> 0 with opt_loop_invariants on; the cell terms (z * 784, x * 196) are
  * hoisted out of the search loop and the final return reuses them.
  * measured: auto_inline on with inline_max_auto_size(30) lets K_FldEvent_UpdateFldEventTask expand this search (retail
  * does: the hero, 200 units, the found entry and the loop-exit NULL merged in one register) and keeps this out-of-line
@@ -681,8 +694,10 @@ u32 K_FldEvent_ArePosWithinDist(const RwV3d* posA, const RwV3d* posB, f32 maxDis
 #pragma opt_loop_invariants on
 #pragma auto_inline on
 #pragma inline_max_auto_size(30)
+/* The first active treasure object listed in the viewer's event-grid cell whose spawn position is closer than maxDist
+ * (not the nearest one), NULL when none. */
 // FUN_001c7270
-FldObject* func_001c7270(const FldUnit* unit, f32 maxDist)
+FldObject* K_FldEvent_FindObjectWithinDist(const FldUnit* unit, f32 maxDist)
 {
     const RwV3d* viewerPos;
     RwV3d delta;
@@ -694,7 +709,7 @@ FldObject* func_001c7270(const FldUnit* unit, f32 maxDist)
 
     viewerPos = &mdlGetMatrix(unit->mdl)->pos;
     x = 0;
-    if (K_Scene_001a0250() != false)
+    if (K_Scene_IsRandomDungeonFloor() != false)
     {
         rawX = (s32)((s32)(viewerPos->x + 400.0f) / 800.0f);
         x = rawX >> 2;
@@ -706,7 +721,7 @@ FldObject* func_001c7270(const FldUnit* unit, f32 maxDist)
 
     viewerPos = &mdlGetMatrix(unit->mdl)->pos;
     z = 0;
-    if (K_Scene_001a0250() != false)
+    if (K_Scene_IsRandomDungeonFloor() != false)
     {
         rawZ = (s32)((s32)(viewerPos->z + 400.0f) / 800.0f);
         z = rawZ >> 2;
@@ -735,6 +750,10 @@ FldObject* func_001c7270(const FldUnit* unit, f32 maxDist)
 }
 #pragma pop
 
+/* For every npc resource: when it lies within 120 degrees in front of the hero and closer than 200 units its model
+ * looks at the hero (head look-at) and the first such npc is returned as the one the player can talk to; otherwise
+ * the look-at is disabled. In the dorm the npcs with animation >= 4 switch between the idle pair (even <-> odd)
+ * accordingly. */
 // FUN_001c74c0
 ResrcModelNpc* K_FldEvent_FindInteractableNpc()
 {
@@ -828,11 +847,11 @@ extern u32 func_001d8d50(KwlnTask* task);
 extern FldUnit* func_001d8d60(KwlnTask* task, s32 index);
 
 #pragma push
-#pragma opt_loop_invariants on /* measured: FUN_001c7830 nd 21 -> 0 */
+#pragma opt_loop_invariants on /* measured: K_FldEvent_FillBtlStartInfo nd 21 -> 0 */
 // FUN_001c7830
 /* Fills the battle start info from the field: the hero, the party members within range, the unit the hero is
  * fighting and, beyond range, the remaining members with their distance. */
-void func_001c7830(BtlStartInfo* info, FldUnit* leader)
+void K_FldEvent_FillBtlStartInfo(BtlStartInfo* info, FldUnit* leader)
 {
     s32 i;
     u32 j;
@@ -925,7 +944,7 @@ u32 K_FldEvent_IsUnitNearFldHit(const FldUnit* unit)
     isNear = false;
     hit = (ResrcFldHit*)MT_Scene_GetResListHead(RESRC_TYPE_FLDHIT);
 
-    if (!K_Scene_001a0250())
+    if (!K_Scene_IsRandomDungeonFloor())
     {
         return false;
     }
@@ -965,6 +984,8 @@ u32 K_FldEvent_IsUnitNearFldHit(const FldUnit* unit)
     return isNear;
 }
 
+/* True when the party member with `charId` stood within 1600 units of the hero in the matrices saved before the
+ * battle, and unconditionally in Adamah minors 0x33..0x35 and the Tartarus first floor. */
 // FUN_001c7ce0. Temp name maybe
 u32 K_FldEvent_IsCharNearHeroBeforeBtl(u32 charId)
 {
@@ -1037,6 +1058,9 @@ u32 K_FldEvent_RequestTableData(u16 resourceId, u16 variant)
     return true;
 }
 
+/* Installs the field's hit table (record size 0x2c): from the loaded request, or from the pack cache
+ * ('field/pack/hNNN_NNN.bin') when a field pack is in use, copies it into a new Field.tableData buffer and sets
+ * tableCount; returns 1 when there is nothing to wait for, 0 while the request loads. */
 // FUN_001C7F20
 u32 K_FldEvent_InstallTableData(void* resource)
 {
@@ -1125,7 +1149,7 @@ void K_FldEvent_PlaceExtraPartyInHeroCell(BtlStartInfo* startInfo)
     s32 cellX;
     s32 cellZ;
 
-    if (K_Scene_001a0250() != 0)
+    if (K_Scene_IsRandomDungeonFloor() != 0)
     {
         cellX = K_Event_WorldToCell(gFldUnitsPc[0].matBeforeBtl.pos.x);
         cellZ = K_Event_WorldToCell(gFldUnitsPc[0].matBeforeBtl.pos.z);
@@ -1253,17 +1277,16 @@ extern u32 gFldEventInputLocked;
 extern s32 D_007CE210;
 extern void* D_007CE23C;
 extern s32 D_007CE238;
-extern s32 D_007CE27C;
-extern FldEventWeaponTiming* DAT_007ce294;
+static s32 sFldEventGameOverTimer; // 007ce27c. Frames since the battle was lost: cleared when FLG_HERO_DIED is set, counted to 90 (Y_TimeLimit_Stop every tick) before the died-in-Tartarus script
 static const RwV3d sFldEventSwingAxis = { 0.0f, 1.0f, 0.0f }; // 00683740
 extern void mtMiscEndKoma(s32 arg);
 extern void FUN_003c8f70(void);
 extern void func_003c8f20(void);
-extern void func_001baaa0(KwlnTask* rootTask, u16 majorId, u16 minorId, u16 entry);
+extern void K_Field_RequestTransition(KwlnTask* rootTask, u16 majorId, u16 minorId, u16 entryId);
 extern s32 K_VPad_RequestFieldScript(u16 majorId);
 extern s32 K_VPad_InstallFieldScript(s32 value, u16 majorId);
-extern u32 func_001c0440(void);
-extern u32 func_001c0740(void);
+extern u32 K_FldDungeon_CreateBattleEffectTasks(void);
+extern u32 K_FldDungeon_AreBattleEffectTasksLoaded(void);
 extern void K_FldDungeon_StopEffectEpl(void);
 extern void K_FldDungeon_StartEffectEpl(void);
 extern void K_FldDungeon_DestroyBattleEffectTasks(void);
@@ -1276,7 +1299,7 @@ extern void K_FldUnit_ApplyPcWeaponAnims(void);
 extern s32 K_FldUnit_SetupPcUnits(void);
 extern u32 K_FldUnit_SetupAllEcUnits(void);
 extern void func_0030c440(void);
-extern void func_001a9330(KwlnTask* task, void* handle, const RwMatrix* matrix);
+extern void K_FldFrame_SetEplSlotMatrix(KwlnTask* task, void* handle, const RwMatrix* matrix);
 extern u32 K_Fldrc_IsFpcLoaded(void);
 extern s32 func_001b8fd0(void* record, void* heap, s32 size);
 extern void func_003c72d0(void* script);
@@ -1292,19 +1315,19 @@ extern void K_VPad_SetControlMode(KwlnTask* task, s32 locked);
 extern u32 K_FldCamera_GetType(KwlnTask* cameraTask);
 extern void K_FldCamera_SetPlayerResrcByTypeid(KwlnTask* cameraTask, u16 resTypeId);
 extern void K_Encount_SetPaused(u32 paused);
-extern void func_001d5c10(KwlnTask* cameraTask, u32 type);
+extern void K_FldCamera_SetType(KwlnTask* cameraTask, u32 type);
 extern void func_003b5ab0(void);
 extern void K_FldEvent_PlaceExtraPartyInHeroCell(BtlStartInfo* startInfo);
 extern void K_Support_ProjectFieldIcon(KwlnTask* task, const RwV3d* worldPos);
 /* Whether the hero stands within 200 units of the field model of scene resource 0x2bff. Retail allocates its delta vector
- * like an inline function's local (after the caller's block locals, before the expanded func_001c7270's), and keeps one result
+ * like an inline function's local (after the caller's block locals, before the expanded K_FldEvent_FindObjectWithinDist's), and keeps one result
  * variable per arm. */
 static inline u32 K_FldEvent_IsPcNearSceneModel(void)
 {
     u32 near;
 
     near = 0;
-    if (K_Scene_001a0250() == 0) {
+    if (K_Scene_IsRandomDungeonFloor() == 0) {
         near = 0; /* arm kept: retail branches to its own `b` stub at 001C8F5C (one beqz without a body) */
     } else if (gFldUnitsPc[0].genusBase != NULL) {
         ResrcModelFld* res = (ResrcModelFld*)MT_Scene_GetRes(0x2bff);
@@ -1325,7 +1348,7 @@ static inline u32 K_FldEvent_IsPcNearSceneModel(void)
 }
 
 /* The swing's hit line: from the hero matrix position along the facing, scaled by the weapon reach. Retail allocates the
- * swing position after the expanded func_001c7270's locals, i.e. as this inline function's local. */
+ * swing position after the expanded K_FldEvent_FindObjectWithinDist's locals, i.e. as this inline function's local. */
 static inline void K_FldEvent_SwingHitLine(FldEvent* work, const RwMatrix* swingMatrix, RwV3d* hitPos, RwV3d* forward, RwLine* line)
 {
     RwV3d swingPos = swingMatrix->pos;
@@ -1349,7 +1372,7 @@ static inline void K_FldEvent_SwingHitLine(FldEvent* work, const RwMatrix* swing
 
 /* Field event task: the state machine behind walking around a field (idle checks, field hits, object/npc scripts, the
  * attack swing, the battle start and the return to the field, the camp menu and the time limit). 'work->eventType' is the
- * state; every state ends by falling out of the switch to the prompt marker update. Retail expands func_001c7270 (the
+ * state; every state ends by falling out of the switch to the prompt marker update. Retail expands K_FldEvent_FindObjectWithinDist (the
  * nearest collision object around the hero) in place, see the pragmas on that function. */
 /* measured: K_FldEvent_UpdateFldEventTask edits 899 -> 472 with opt_loop_invariants on (retail hoists the grid-cell terms
  * of the expanded object search and the table offsets out of the loops); opt_lifetimes on 86 -> 56 together with one counter for
@@ -1437,7 +1460,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
 
     work = (FldEvent*)fldEventTask->workData;
     attackPending = 0;
-    K_FldEvent_001cd650(K_Field_Get()->eventTask, gFldEventInputLocked);
+    K_FldEvent_SetInputLocked(K_Field_Get()->eventTask, gFldEventInputLocked);
     if (work->eventType > 0 && work->battleTask == NULL && FUN_0045af40() == 0 && work->unk_10 == 0) {
         func_00109f60(3, 0);
         mtMiscPlayEventAdx(0, 0x87, 3);
@@ -1471,12 +1494,12 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
         break;
     case 1:
         if (work->inputLocked != 1 && work->interactionLocked != 1) {
-            func_001cd790(work->drawCmdTask, 0);
+            K_FldEvent_SetDrawCmdText(work->drawCmdTask, NULL);
             work->promptShown = 0;
             if (FUN_00453460() > -1) {
                 work->target = &gFldUnitsEc[FUN_00453460()];
                 if (datUnitIsGenusDefeated(work->target->genusBase) != 1) {
-                    func_001c7830(&work->startInfo, work->target);
+                    K_FldEvent_FillBtlStartInfo(&work->startInfo, work->target);
                     work->startInfo.openingFlags |= 1;
                     work->startInfo.openingFlags |= 2;
                     encount = work->target->encount;
@@ -1495,7 +1518,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                     mdlAnimSet(work->target->mdl, 0, 3, 0, 0);
                     work->eventType = 4;
                 }
-            } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & 0x80) && func_001c6080() == 1) {
+            } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & 0x80) && K_FldEvent_AreOrdersAllowed() == 1) {
                 sdkSndStartStream(0, 0, 0, 0);
                 work->objScrTask = scrCreateTaskFromHeader(0xa, gFldScrMemory, 2);
                 scrSetUserData(work->objScrTask, 0);
@@ -1511,8 +1534,8 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                 if (K_Field_Get()->partyPanelTask != NULL) {
                     func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
                 }
-                if (K_Field_Get()->footstepOwner != NULL) {
-                    func_0018eb30(K_Field_Get()->footstepOwner, 0);
+                if (K_Field_Get()->areaPanelTask != NULL) {
+                    func_0018eb30(K_Field_Get()->areaPanelTask, 0);
                 }
                 work->eventType = 2;
             } else if (datGetFlag(FLG_CAMP_MENU_DISABLED) == 0 && (gPads[HPAD_PORT_1].btn[0].justPressed & 0x10)) {
@@ -1528,12 +1551,12 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                     kwlnTaskDestroyWithHierarchy(K_Field_Get()->partyPanelTask);
                     K_Field_Get()->partyPanelTask = NULL;
                 }
-                if (K_Field_Get()->footstepOwner != NULL) {
-                    func_0018eb30(K_Field_Get()->footstepOwner, 0);
+                if (K_Field_Get()->areaPanelTask != NULL) {
+                    func_0018eb30(K_Field_Get()->areaPanelTask, 0);
                 }
-                func_001d1860(1);
-                func_001d1910();
-                func_001d1b60();
+                K_FldUnit_SetPcShadowsPaused(1);
+                K_FldUnit_HidePcModels();
+                K_FldUnit_HideEcModels();
                 K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 1);
                 FUN_004532d0(1);
                 FUN_004350e0(0, 1);
@@ -1564,8 +1587,8 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                 work->eventType = 0x17;
             } else {
                 work->weaponType = datCalcGetHeldWeaponType(gFldUnitsPc[0].genusBase->unit) & 0xff;
-                work->weaponTiming = &DAT_007ce294[work->weaponType];
-                work->target = func_001c6a20(&gFldUnitsPc[0], work->weaponTiming->hitRange, 180.0f);
+                work->weaponTiming = &gFldWeaponTimings[work->weaponType];
+                work->target = K_FldEvent_FindNearestVisibleEnemyInFov(&gFldUnitsPc[0], work->weaponTiming->hitRange, 180.0f);
                 if (gPads[HPAD_PORT_1].btn[0].justPressed & 0x40) {
                     if (work->target != NULL) {
                         goto swing; /* direct jump: retail 0x001C8DCC -> 0x001CA5A8 (into the swing); b210 does not thread (tools/jump_thread_lab.py); structured forms measured: the || block with a second pad test 17 edits, a state value 648, a flag set per arm 22, an inline predicate 20 */
@@ -1590,8 +1613,8 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                         if (K_Field_Get()->partyPanelTask != NULL) {
                             func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
                         }
-                        if (K_Field_Get()->footstepOwner != NULL) {
-                            func_0018eb30(K_Field_Get()->footstepOwner, 0);
+                        if (K_Field_Get()->areaPanelTask != NULL) {
+                            func_0018eb30(K_Field_Get()->areaPanelTask, 0);
                         }
                         work->promptShown = 0;
                         work->eventType = 2;
@@ -1616,15 +1639,15 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                         if (K_Field_Get()->partyPanelTask != NULL) {
                             func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
                         }
-                        if (K_Field_Get()->footstepOwner != NULL) {
-                            func_0018eb30(K_Field_Get()->footstepOwner, 0);
+                        if (K_Field_Get()->areaPanelTask != NULL) {
+                            func_0018eb30(K_Field_Get()->areaPanelTask, 0);
                         }
                         work->promptShown = 0;
                         work->eventType = 2;
                     }
                     break;
                 }
-                object = func_001c7270(&gFldUnitsPc[0], 200.0f);
+                object = K_FldEvent_FindObjectWithinDist(&gFldUnitsPc[0], 200.0f);
                 gFldScriptObject = object;
                 if (object != NULL) {
                     if (object->triggered == 0) {
@@ -1646,8 +1669,8 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                             if (K_Field_Get()->partyPanelTask != NULL) {
                                 func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
                             }
-                            if (K_Field_Get()->footstepOwner != NULL) {
-                                func_0018eb30(K_Field_Get()->footstepOwner, 0);
+                            if (K_Field_Get()->areaPanelTask != NULL) {
+                                func_0018eb30(K_Field_Get()->areaPanelTask, 0);
                             }
                             work->promptShown = 0;
                             work->eventType = 2;
@@ -1691,8 +1714,8 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                 if (K_Field_Get()->partyPanelTask != NULL) {
                                     func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
                                 }
-                                if (K_Field_Get()->footstepOwner != NULL) {
-                                    func_0018eb30(K_Field_Get()->footstepOwner, 0);
+                                if (K_Field_Get()->areaPanelTask != NULL) {
+                                    func_0018eb30(K_Field_Get()->areaPanelTask, 0);
                                 }
                                 work->eventType = 0x15;
                             } else {
@@ -1723,8 +1746,8 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                     if (K_Field_Get()->partyPanelTask != NULL) {
                                         func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
                                     }
-                                    if (K_Field_Get()->footstepOwner != NULL) {
-                                        func_0018eb30(K_Field_Get()->footstepOwner, 0);
+                                    if (K_Field_Get()->areaPanelTask != NULL) {
+                                        func_0018eb30(K_Field_Get()->areaPanelTask, 0);
                                     }
                                     work->eventType = 0x16;
                                 }
@@ -1757,8 +1780,8 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                 if (K_Field_Get()->partyPanelTask != NULL) {
                                     func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
                                 }
-                                if (K_Field_Get()->footstepOwner != NULL) {
-                                    func_0018eb30(K_Field_Get()->footstepOwner, 0);
+                                if (K_Field_Get()->areaPanelTask != NULL) {
+                                    func_0018eb30(K_Field_Get()->areaPanelTask, 0);
                                 }
                                 work->eventType = 0x15;
                             } else {
@@ -1787,8 +1810,8 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                     if (K_Field_Get()->partyPanelTask != NULL) {
                                         func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
                                     }
-                                    if (K_Field_Get()->footstepOwner != NULL) {
-                                        func_0018eb30(K_Field_Get()->footstepOwner, 0);
+                                    if (K_Field_Get()->areaPanelTask != NULL) {
+                                        func_0018eb30(K_Field_Get()->areaPanelTask, 0);
                                     }
                                     work->eventType = 0x16;
                                 }
@@ -1909,8 +1932,8 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                         if (K_Field_Get()->partyPanelTask != NULL) {
                             func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
                         }
-                        if (K_Field_Get()->footstepOwner != NULL) {
-                            func_0018eb30(K_Field_Get()->footstepOwner, 0);
+                        if (K_Field_Get()->areaPanelTask != NULL) {
+                            func_0018eb30(K_Field_Get()->areaPanelTask, 0);
                         }
                         FUN_00458890();
                         work->promptShown = 0;
@@ -1922,7 +1945,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                     K_Support_ShowAreaName(-1);
                 }
 noFldHit:
-                partyUnit = func_001c6f50(&gFldUnitsPc[0], 90.0f, 200.0f);
+                partyUnit = K_FldEvent_FindNearestPcInFov(&gFldUnitsPc[0], 90.0f, 200.0f);
                 if (partyUnit != NULL && FUN_004353f0(partyUnit) == 1) {
                     if (work->target == NULL) {
                         work->promptShown = 1;
@@ -1941,8 +1964,8 @@ noFldHit:
                         if (K_Field_Get()->partyPanelTask != NULL) {
                             func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
                         }
-                        if (K_Field_Get()->footstepOwner != NULL) {
-                            func_0018eb30(K_Field_Get()->footstepOwner, 0);
+                        if (K_Field_Get()->areaPanelTask != NULL) {
+                            func_0018eb30(K_Field_Get()->areaPanelTask, 0);
                         }
                         FUN_00458890();
                         work->promptShown = 0;
@@ -1966,7 +1989,7 @@ swing:
                     }
                     mdlAnimSet(gFldUnitsPc[0].mdl, 0, 4, 0, 0x20);
                     work->weaponType = datCalcGetHeldWeaponType(gFldUnitsPc[0].genusBase->unit) & 0xff;
-                    work->weaponTiming = &DAT_007ce294[work->weaponType];
+                    work->weaponTiming = &gFldWeaponTimings[work->weaponType];
                     mdlAnim00318770(gFldUnitsPc[0].mdl, 0, work->weaponTiming->startFrame);
                     switch (work->weaponType) {
                     case WEAPON_TYPE_1H_SWORD:
@@ -2008,7 +2031,7 @@ swing:
                     work->swingStartPos = heroMatrix->pos;
                     K_Encount_SetPaused(1);
                     work->cameraType = K_FldCamera_GetType(K_Field_Get()->cameraCtlTask);
-                    func_001d5c10(K_Field_Get()->cameraCtlTask, 1);
+                    K_FldCamera_SetType(K_Field_Get()->cameraCtlTask, 1);
                     if (K_Field_Get()->mapTask != NULL) {
                         FUN_00429e90(K_Field_Get()->mapTask, 1);
                     }
@@ -2031,8 +2054,8 @@ swing:
             if (K_Field_Get()->partyPanelTask != NULL) {
                 func_0018c0c0(K_Field_Get()->partyPanelTask, 1);
             }
-            if (K_Field_Get()->footstepOwner != NULL) {
-                func_0018eb30(K_Field_Get()->footstepOwner, 1);
+            if (K_Field_Get()->areaPanelTask != NULL) {
+                func_0018eb30(K_Field_Get()->areaPanelTask, 1);
             }
             FUN_00458930();
             work->objScrTask = NULL;
@@ -2040,7 +2063,7 @@ swing:
         }
         break;
     case 3:
-        func_001baaa0(K_Field_Get()->rootTask, K_Field_Get()->tableData[work->fldHitId & 0x3ff].destMajorId,
+        K_Field_RequestTransition(K_Field_Get()->rootTask, K_Field_Get()->tableData[work->fldHitId & 0x3ff].destMajorId,
                       K_Field_Get()->tableData[work->fldHitId & 0x3ff].destMinorId,
                       K_Field_Get()->tableData[work->fldHitId & 0x3ff].destEntry);
         work->eventType = 0x20;
@@ -2061,7 +2084,7 @@ swing:
         }
         break;
     case 5:
-        if (func_001a93d0(K_Field_Get()->battleEffectTasks[0], -1) >= 5) {
+        if (K_FldFrame_GetEplSlotFrame(K_Field_Get()->battleEffectTasks[0], -1) >= 5) {
             btlFadeCreateTask(0);
             work->eventType = 9;
         }
@@ -2084,7 +2107,7 @@ swing:
             effectMatrix.pos.x = 0.0f;
             RwMatrixRotate(&effectMatrix, &swingAxis, 180.0f, rwCOMBINEPOSTCONCAT);
             effectMatrix.pos = battleEffectPos;
-            func_001a9330(K_Field_Get()->battleEffectTasks[8], effectHandle, &effectMatrix);
+            K_FldFrame_SetEplSlotMatrix(K_Field_Get()->battleEffectTasks[8], effectHandle, &effectMatrix);
             K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[8], effectHandle, 3);
         } else {
             effectHandle = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[0], &battleEffectPos);
@@ -2099,10 +2122,10 @@ swing:
         break;
     case 7:
         if (datGetScenarioMode() == 1) {
-            if (func_001a93d0(K_Field_Get()->battleEffectTasks[8], -1) < 4) {
+            if (K_FldFrame_GetEplSlotFrame(K_Field_Get()->battleEffectTasks[8], -1) < 4) {
                 break;
             }
-        } else if (func_001a93d0(K_Field_Get()->battleEffectTasks[0], -1) < 5) {
+        } else if (K_FldFrame_GetEplSlotFrame(K_Field_Get()->battleEffectTasks[0], -1) < 5) {
             break;
         }
         mdlAnimSetSpeed(gFldUnitsPc[0].mdl, 0, 1.0f);
@@ -2137,7 +2160,7 @@ swing:
                 work->unk_e8 = 1;
                 if (mdlGetHelperMatrix(gFldUnitsPc[0].mdl->attachedWpns[0].wpnMdl, 0x12c, &weaponMatrix) != 0) {
                     hitHandle = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[7], &weaponMatrix.pos);
-                    func_001a9330(K_Field_Get()->battleEffectTasks[7], hitHandle, &weaponMatrix);
+                    K_FldFrame_SetEplSlotMatrix(K_Field_Get()->battleEffectTasks[7], hitHandle, &weaponMatrix);
                 }
             }
         }
@@ -2157,7 +2180,7 @@ swing:
             }
         }
         if (frame >= work->weaponTiming->hitFrame && frame < work->weaponTiming->hitFrame + 5 && FUN_004352e0() == 0) {
-            unit = func_001c6a20(&gFldUnitsPc[0], work->weaponTiming->hitRange, work->weaponTiming->hitFov);
+            unit = K_FldEvent_FindNearestVisibleEnemyInFov(&gFldUnitsPc[0], work->weaponTiming->hitRange, work->weaponTiming->hitFov);
             if (unit != NULL && datUnitIsGenusDefeated(unit->genusBase) == 1) {
                 unit = NULL;
             }
@@ -2168,7 +2191,7 @@ swing:
                     FUN_004532d0(1);
                     FUN_004350e0(0, 1);
                     K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
-                    func_001c7830(&work->startInfo, work->target);
+                    K_FldEvent_FillBtlStartInfo(&work->startInfo, work->target);
                     kind = FUN_004353f0(work->target);
                     if (kind == 3 || kind == 5) {
                         work->startInfo.openingFlags |= 2;
@@ -2176,7 +2199,7 @@ swing:
                     if (func_001d8d80(work->target) != NULL) {
                         work->startInfo.openingFlags |= 4;
                     }
-                    if (func_001c65e0(work->target) == 0) {
+                    if (K_FldEvent_WillEnemyEngage(work->target) == 0) {
                         work->startInfo.openingFlags |= 8;
                     }
                     encount = work->target->encount;
@@ -2187,7 +2210,7 @@ swing:
                         work->startInfo.fldMajorId = gMtScene->fldMajorId + 0xc8;
                         work->startInfo.fldMinorId = 1;
                     }
-                    func_001d5c10(K_Field_Get()->cameraCtlTask, work->cameraType);
+                    K_FldCamera_SetType(K_Field_Get()->cameraCtlTask, work->cameraType);
                     if (datGetScenarioMode() == 1) {
                         mdlAnimSetSpeed(gFldUnitsPc[0].mdl, 0, 1.0f);
                     }
@@ -2207,7 +2230,7 @@ swing:
                     mdlAnimSet(gFldUnitsPc[0].mdl, 0, K_Support_GetIdleAnimId(1), blend, 1);
                     K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 0);
                     K_Encount_SetPaused(0);
-                    func_001d5c10(K_Field_Get()->cameraCtlTask, work->cameraType);
+                    K_FldCamera_SetType(K_Field_Get()->cameraCtlTask, work->cameraType);
                     if (K_Field_Get()->mapTask != NULL) {
                         FUN_00429e90(K_Field_Get()->mapTask, 0);
                     }
@@ -2219,7 +2242,7 @@ swing:
         if (FUN_00453460() > -1) {
             work->target = &gFldUnitsEc[FUN_00453460()];
             if (datUnitIsGenusDefeated(work->target->genusBase) != 1) {
-                func_001c7830(&work->startInfo, work->target);
+                K_FldEvent_FillBtlStartInfo(&work->startInfo, work->target);
                 work->startInfo.openingFlags |= 1;
                 work->startInfo.openingFlags |= 2;
                 encount = work->target->encount;
@@ -2236,7 +2259,7 @@ swing:
                 FUN_004350e0(0, 1);
                 K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                 mdlAnimSet(work->target->mdl, 0, 3, 0, 0);
-                func_001d5c10(K_Field_Get()->cameraCtlTask, work->cameraType);
+                K_FldCamera_SetType(K_Field_Get()->cameraCtlTask, work->cameraType);
                 if (datGetScenarioMode() == 1) {
                     mdlAnimSetSpeed(gFldUnitsPc[0].mdl, 0, 1.0f);
                 }
@@ -2253,7 +2276,7 @@ swing:
             mdlAnimSet(gFldUnitsPc[0].mdl, 0, K_Support_GetIdleAnimId(1), blend, 1);
             K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 0);
             K_Encount_SetPaused(0);
-            func_001d5c10(K_Field_Get()->cameraCtlTask, work->cameraType);
+            K_FldCamera_SetType(K_Field_Get()->cameraCtlTask, work->cameraType);
             if (K_Field_Get()->mapTask != NULL) {
                 FUN_00429e90(K_Field_Get()->mapTask, 0);
             }
@@ -2263,7 +2286,7 @@ swing:
     case 9:
         if (btlFadeAllowsBattleTransition() != 0 && K_FldUnit_SetupAllEcUnits() != 0) {
             K_FldDungeon_StopEffectEpl();
-            func_001cd790(work->drawCmdTask, 0);
+            K_FldEvent_SetDrawCmdText(work->drawCmdTask, NULL);
             if (K_Field_Get()->transWallTask != NULL) {
                 kwlnTaskDestroyWithHierarchy(K_Field_Get()->transWallTask);
                 K_Field_Get()->transWallTask = NULL;
@@ -2287,8 +2310,8 @@ swing:
                 K_Field_Get()->cameraCtlTask = NULL;
             }
             K_VPad_ReleaseFieldBuffer();
-            if (K_Field_Get()->footstepOwner != NULL) {
-                func_0018eb30(K_Field_Get()->footstepOwner, 0);
+            if (K_Field_Get()->areaPanelTask != NULL) {
+                func_0018eb30(K_Field_Get()->areaPanelTask, 0);
             }
             K_FldUnit_DestroyPcBadstatTasks();
             FUN_00455b50();
@@ -2297,12 +2320,12 @@ swing:
             K_FldUnit_ReleaseEcSceneRes(1);
             K_Encount_DestroyTasks();
             K_FldDungeon_DestroyBattleEffectTasks();
-            if (K_Scene_001a0250() == 1 || func_001a02c0() == 1) {
+            if (K_Scene_IsRandomDungeonFloor() == 1 || K_Scene_IsBossFloor() == 1) {
                 u32 resIndex;
 
                 for (resIndex = 0; resIndex < 9; resIndex++) {
                     if (gFldDungeonRcRes[resIndex] != NULL) {
-                        func_001b3c90(gFldDungeonRcRes[resIndex]);
+                        FldRc_Destroy(gFldDungeonRcRes[resIndex]);
                         gFldDungeonRcRes[resIndex] = NULL;
                     }
                 }
@@ -2360,7 +2383,7 @@ swing:
                 K_Fldrc_DestroyFldFpc();
                 func_00109f60(3, 0);
                 mtMiscPlayEventAdx(0, 0x87, 3);
-                D_007CE27C = 0;
+                sFldEventGameOverTimer = 0;
                 if (work->objScrTask != NULL) {
                     kwlnTaskDestroyWithHierarchy(work->objScrTask);
                 }
@@ -2390,7 +2413,7 @@ swing:
                             datClearBadStatus(gFldUnitsPc[k].charId, 0x80000);
                         }
                     }
-                    K_FldDungeon_FUN_001c03f0();
+                    K_FldDungeon_RequestBattleEffectArchive();
                     K_FldUnit_CreateEcModels();
                     work->battleTask = NULL;
                     work->eventType = 0x10;
@@ -2419,7 +2442,7 @@ swing:
             K_Field_Get()->flags38 |= 0x80000000;
             MT_Scene_Load(K_Field_GetMajorId(K_Field_Get()->rootTask), K_Field_GetMinorId(K_Field_Get()->rootTask));
             FUN_003b58c0(func_001bab40(K_Field_Get()->rootTask));
-            MT_Scene_SetAltMinorId(func_001bab50(K_Field_Get()->rootTask));
+            MT_Scene_SetAltMinorId(K_Field_GetAltMinorId(K_Field_Get()->rootTask));
             work->eventType = 0x11;
         }
         break;
@@ -2428,7 +2451,7 @@ swing:
             work->sceneCdvd = NULL;
             if (K_VPad_InstallFieldScript(work->scriptRequest, K_Field_GetMajorId(K_Field_Get()->rootTask)) != 0) {
                 work->scriptRequest = 0;
-                if (func_001c0440() != 0 && func_001c0740() != 0 && K_FldUnit_AreAllEcModelsStreamed() != 0 && MT_Scene_TryLoadFinish() != 0) {
+                if (K_FldDungeon_CreateBattleEffectTasks() != 0 && K_FldDungeon_AreBattleEffectTasksLoaded() != 0 && K_FldUnit_AreAllEcModelsStreamed() != 0 && MT_Scene_TryLoadFinish() != 0) {
                     if (K_Support_FieldHasPartyPanel() == 1) {
                         K_Field_Get()->partyPanelTask = h_permixefcCreatePartyPanelDrawProcTask(fldEventTask);
                     }
@@ -2447,12 +2470,12 @@ swing:
             }
             K_FldUnit_RestoreEcUnits();
             if (datGetFlag(0x1411) == 1) {
-                func_001d38d0(K_Field_Get()->reaperTask, 2);
+                K_FldUnit_ShortenReaperLimit(K_Field_Get()->reaperTask, 2);
                 datSetFlag(0x1411, 0);
             }
             if (work->target != NULL) {
                 if (datUnitIsGenusDefeated(&work->startInfo.enmUnits->base) == 0) {
-                    func_001d39c0(K_Field_Get()->reaperTask);
+                    K_FldUnit_SummonReaperNow(K_Field_Get()->reaperTask);
                 }
                 K_FldUnit_Destroy(work->target);
             }
@@ -2460,11 +2483,11 @@ swing:
             FUN_004532d0(0);
             FUN_004350e0(0, 0);
             K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 0);
-            func_001d2610();
-            func_001d2210();
-            func_001d2a10();
-            if (K_Field_Get()->footstepOwner != NULL) {
-                func_0018eb30(K_Field_Get()->footstepOwner, 1);
+            K_FldDungeon_PlaceTeleportPad();
+            K_FldObject_RecreateModels();
+            K_FldUnit_RebuildEventGrid();
+            if (K_Field_Get()->areaPanelTask != NULL) {
+                func_0018eb30(K_Field_Get()->areaPanelTask, 1);
             }
             K_Field_Get()->cameraCtlTask = K_FldCamera_CreateFieldCameraControlerTask(K_Field_Get()->rootTask);
             K_FldCamera_RestoreCmr(K_Field_Get()->cameraCtlTask, &work->camera);
@@ -2493,7 +2516,7 @@ swing:
             K_Field_Get()->playerPadTask = K_VPad_CreateTask(K_Field_Get()->rootTask, gFldUnitsPc[0].resrc->collisCtlTask, gFldUnitsPc[0].mdl);
             K_Field_Get()->transWallTask = K_FldDungeon_CreateTransWallCtlTask(K_Field_Get()->rootTask, gFldUnitsPc[0].resrc->collisCtlTask);
             work->heroRes = (ResrcModelChar*)MT_Scene_GetRes(0x400);
-            func_001a9850();
+            K_FldFrame_StartFieldBgm();
             if (gMtScene->fldMajorId == FLD_MAJOR_MONORAIL) {
                 if (datGetFlag(0xe39) != 0) {
                     mtMiscPlayEventAdx(0, 0x2cf, 3);
@@ -2547,8 +2570,8 @@ swing:
             if (K_Field_Get()->partyPanelTask != NULL) {
                 func_0018c0c0(K_Field_Get()->partyPanelTask, 1);
             }
-            if (K_Field_Get()->footstepOwner != NULL) {
-                func_0018eb30(K_Field_Get()->footstepOwner, 1);
+            if (K_Field_Get()->areaPanelTask != NULL) {
+                func_0018eb30(K_Field_Get()->areaPanelTask, 1);
             }
             work->talkCooldown = 0xa;
             work->eventType = 1;
@@ -2585,8 +2608,8 @@ swing:
             if (K_Field_Get()->partyPanelTask != NULL) {
                 func_0018c0c0(K_Field_Get()->partyPanelTask, 1);
             }
-            if (K_Field_Get()->footstepOwner != NULL) {
-                func_0018eb30(K_Field_Get()->footstepOwner, 1);
+            if (K_Field_Get()->areaPanelTask != NULL) {
+                func_0018eb30(K_Field_Get()->areaPanelTask, 1);
             }
             work->talkCooldown = 0xa;
             work->eventType = 1;
@@ -2649,8 +2672,8 @@ swing:
                 if (K_Support_FieldHasPartyPanel() == 1) {
                     K_Field_Get()->partyPanelTask = h_permixefcCreatePartyPanelDrawProcTask(fldEventTask);
                 }
-                if (K_Field_Get()->footstepOwner != NULL) {
-                    func_0018eb30(K_Field_Get()->footstepOwner, 1);
+                if (K_Field_Get()->areaPanelTask != NULL) {
+                    func_0018eb30(K_Field_Get()->areaPanelTask, 1);
                 }
                 if ((gMtScene->fldMajorId == FLD_MAJOR_DUNGEON && gMtScene->fldMinorId == FLD_MINOR_DUNGEON_FIRST_FLOOR) ||
                     (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 1) ||
@@ -2664,12 +2687,12 @@ swing:
     case 26:
         if (K_Support_FieldHasPartyPanel() != 1 || func_0018c0a0(K_Field_Get()->partyPanelTask) != 0) {
             K_FldUnit_RestorePcUnits(1);
-            func_001d19d0();
+            K_FldUnit_ShowPcModels();
             if (K_Support_FieldHasPartyPanel() == 1) {
                 K_Support_RefreshPartyPanel();
             }
             K_FldUnit_RestoreEcUnits();
-            func_001d1c20();
+            K_FldUnit_ShowEcModels();
             K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 0);
             if (func_001a01c0() == 1) {
                 RwV2d mapPos = {32.0f, 251.0f};
@@ -2687,14 +2710,14 @@ swing:
             func_00195710(K_Field_Get()->transWallTask, 0x20, 2);
             K_FldCamera_SetPlayerResrcByTypeid(K_Field_Get()->cameraCtlTask, gFldUnitsPc[0].resrc->base.resTypeId);
             func_00195710(K_Field_Get()->cameraCtlTask, 0x20, 2);
-            func_001d1860(0);
+            K_FldUnit_SetPcShadowsPaused(0);
             if (K_Field_Get()->mapTask != NULL && K_Field_Get()->mapObjectsEnabled == 0) {
                 FUN_00429e80(K_Field_Get()->mapTask, 1);
             }
             FUN_0045a430(0);
             FUN_0045af70(0);
             K_Field_Get()->playerPadTask = K_VPad_CreateTask(K_Field_Get()->rootTask, gFldUnitsPc[0].resrc->collisCtlTask, gFldUnitsPc[0].mdl);
-            K_FldEvent_001cd650(K_Field_Get()->eventTask, 0);
+            K_FldEvent_SetInputLocked(K_Field_Get()->eventTask, 0);
             FUN_004532d0(0);
             FUN_004350e0(0, 0);
             K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 0);
@@ -2712,9 +2735,9 @@ swing:
         }
         break;
     case 30:
-        if (D_007CE27C < 0x5a) {
+        if (sFldEventGameOverTimer < 0x5a) {
             Y_TimeLimit_Stop();
-            D_007CE27C = D_007CE27C + 1;
+            sFldEventGameOverTimer = sFldEventGameOverTimer + 1;
         } else {
             work->objScrTask = scrCreateTaskFromScriptMemory(0xa, gFldScrMemory, gFldScrSize, 1);
             work->eventType = 0x1f;
@@ -2763,7 +2786,7 @@ KwlnTask* K_FldEvent_CreateTasks(KwlnTask* fldRootTask)
 }
 
 // FUN_001cd650
-void K_FldEvent_001cd650(KwlnTask* fldEventTask, u32 locked)
+void K_FldEvent_SetInputLocked(KwlnTask* fldEventTask, u32 locked)
 {
     if (fldEventTask != NULL)
     {
@@ -2772,7 +2795,7 @@ void K_FldEvent_001cd650(KwlnTask* fldEventTask, u32 locked)
 }
 
 // FUN_001cd670
-void K_FldEvent_001cd670(KwlnTask* fldEventTask, u32 locked)
+void K_FldEvent_SetInteractionLocked(KwlnTask* fldEventTask, u32 locked)
 {
     if (fldEventTask != NULL)
     {
@@ -2783,7 +2806,7 @@ void K_FldEvent_001cd670(KwlnTask* fldEventTask, u32 locked)
 // FUN_001cd690
 void* K_FldEvent_UpdateDrawCmdTask(KwlnTask* drawCmdTask)
 {
-    FUN_003b2cb0(0x140, 0xe0, 0.0f, -1, 0, 0, *(char**)drawCmdTask->workData, 0, 0);
+    FUN_003b2cb0(0x140, 0xe0, 0.0f, -1, 0, 0, ((FldDrawCmd*)drawCmdTask->workData)->text, 0, 0);
 
     return KWLNTASK_CONTINUE;
 }
@@ -2810,9 +2833,9 @@ KwlnTask* K_FldEvent_CreateDrawCmdTask(KwlnTask* fldEventTask)
 
 
 // FUN_001cd790
-void func_001cd790(KwlnTask* task, u32 value)
+void K_FldEvent_SetDrawCmdText(KwlnTask* task, const char* text)
 {
-    *(u32*)task->workData = value;
+    ((FldDrawCmd*)task->workData)->text = text;
 }
 
  
@@ -2831,7 +2854,7 @@ typedef struct FldModelNode
 } FldModelNode;
 
 // FUN_001CD7A0
-void func_001cd7a0(void)
+void K_FldEvent_ClearFieldGlobals(void)
 {
     memset(gFldUnitsPcMdl, 0, sizeof(gFldUnitsPcMdl));
     memset(gFldUnitsPc, 0, sizeof(gFldUnitsPc));
@@ -2876,7 +2899,7 @@ void func_001cd7a0(void)
 
 
 
-/* Removing this worsens func_001d0880 (nd485 -> nd512) - measured W161. */
+/* Removing this worsens K_FldUnit_PickEnemySpawnMarker (nd485 -> nd512) - measured W161. */
 
 
 // Measured opt_loop_invariants on: nd491 -> 418, object 804/864; retained (under window).
@@ -2896,7 +2919,7 @@ void func_001cd7a0(void)
 
 
 
-/* Removing this worsens func_001d2300 (nd502 -> nd511) - measured W161. */
+/* Removing this worsens K_FldObject_PickSpawnMarker (nd502 -> nd511) - measured W161. */
 
 // Measured opt_dead_assignments off: nd1517 -> 1499, object 2116/2192; retained (under window).
 

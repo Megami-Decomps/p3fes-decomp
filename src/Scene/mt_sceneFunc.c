@@ -1231,10 +1231,10 @@ u32 FUN_003bb0c0(Resrc* res, int enable)
         }
         else {
             if (enable == 1) {
-                func_0019c310(task, 3);
+                K_FldShadow_SetRenderTexMode(task, 3);
             }
             else {
-                func_0019c310(task, 0);
+                K_FldShadow_SetRenderTexMode(task, 0);
             }
             result = 1;
         }

@@ -23307,7 +23307,7 @@ void FUN_0034d990(u8 *particle, void *resourceData, int resourceInput)
     }
     RwStreamClose(handle, &memory);
     if (textureNames != NULL) {
-        func_001a14c0(textureNames);
+        K_Scene_DestroyTextureList(textureNames);
     }
     ((MdlEffectClumpOwner *)particle)->clump = resource;
     RpClumpForAllAtomics(resource, mdlEffectSetFlag40, 0);
@@ -26684,7 +26684,7 @@ void btlEplStepColorFade(u8 *effect)
         btlEplColorToVector(&color, &packed.rgba);
         color.a = 1.0f;
         *heap = color;
-        func_0019f8f0(&color);
+        K_Scene_SetFieldColorScale(&color);
         break;
     case 1:
         if (count == 0) {
@@ -26704,7 +26704,7 @@ void btlEplStepColorFade(u8 *effect)
         blend.b = a2 + b2 * scale;
         blend.a = 1.0f;
         *heap = blend;
-        func_0019f8f0(&blend);
+        K_Scene_SetFieldColorScale(&blend);
         break;
     case 2:
         if (count == total - param->fadeOut) {
@@ -26723,7 +26723,7 @@ void btlEplStepColorFade(u8 *effect)
         blend.b = a2 + b2 * scale;
         blend.a = 1.0f;
         *heap = blend;
-        func_0019f8f0(&blend);
+        K_Scene_SetFieldColorScale(&blend);
         break;
     }
 }

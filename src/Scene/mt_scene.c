@@ -77,7 +77,7 @@ void MT_Scene_Load(s32 fldMajorId, s32 fldMinorId)
     MT_Scene_Destroy();
 
     K_Fldrc_RequestFldPac(fldMajorId, fldMinorId);
-    K_Fldrc_001b0a20(fldMajorId, fldMinorId);
+    K_Fldrc_QueueFieldResources(fldMajorId, fldMinorId);
 
     gMtScene->fldFilterTask = K_Fldrc_CreateFilterTask(NULL);
     gMtScene->fldMajorId = fldMajorId;
@@ -219,7 +219,7 @@ void MT_Scene_Destroy(void)
         {
             if (gFldDungeonRcRes[i] != NULL)
             {
-                func_001b3c90(gFldDungeonRcRes[i]);
+                FldRc_Destroy(gFldDungeonRcRes[i]);
                 gFldDungeonRcRes[i] = NULL;
             }
         }
@@ -1017,7 +1017,7 @@ void MT_Scene_DestroyRes(u16 resTypeId)
                 ResrcFld* fld = (ResrcFld*)res;
 
                 if (fld->fieldData != NULL) {
-                    func_001b3c90(fld->fieldData);
+                    FldRc_Destroy(fld->fieldData);
                     fld->fieldData = NULL;
                     printf("delete field res =0x%x\n", res);
                 }

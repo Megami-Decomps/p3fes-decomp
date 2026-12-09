@@ -23,7 +23,7 @@ false-positive rate is 0%.
 Read the verdict as a prior, not a proof.  Confirm with `tools/decompme.py
 --try <addr> --against ee-gcc2.96,mwcps2-3.0.1b210-060308`, which compiles the
 function under each candidate toolchain and scores it against retail.  The
-first P3FES row tested this way, `func_001b02c0`, came back MWCC 5653 against
+first P3FES row tested this way, `K_FldStick_GetHeading`, came back MWCC 5653 against
 ee-gcc 21825 -- a false positive, and evidence P3FES may be single-toolchain
 where P4 is mixed.
 """

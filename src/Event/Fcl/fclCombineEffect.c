@@ -68,7 +68,7 @@ void fclDrawPackSprite();
 #include "rw/rwplcore.h"
 #include "h_snd.h"
 #include "Main/Social/sfl_result.h"
-/* FldEvent_HasLineOfSight, K_FldFrame_AddMovePoint and func_001b0020 take a `const RwV3d*` (k_event.h, k_fldFrame.h); every call here passes the address of
+/* FldEvent_HasLineOfSight, K_FldFrame_AddMovePoint and K_FldFrame_AddTurnPoint take a `const RwV3d*` (k_event.h, k_fldFrame.h); every call here passes the address of
  * the position (a by-value view of the position, which this unit once carried, compiles to the same bytes: no block-scope
  * declarations are needed). */
 

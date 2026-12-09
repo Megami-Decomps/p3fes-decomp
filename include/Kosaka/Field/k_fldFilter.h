@@ -5,13 +5,14 @@
 #include "rw/rwcore.h"
 #include "Kernel/Kwln/kwln.h"
 
-// 20 bytes
+// 20 bytes. Task data of the 'field filter' task (K_Fldrc_CreateFilterTask)
 typedef struct FldFilterWork
 {
-    u8 unkData1[0x08];
-    s32 unk_08;        // 0x08
-    s32 unk_0c;        // 0x0c
-    s32 unk_10;        // 0x10
+    u32 unk_00;      // 0x00
+    s32 filterIndex; // 0x04. fldFilterBeginTransition's index
+    u32 filterType;  // 0x08. Its type (1 when the task is created)
+    u32 alpha;       // 0x0c. The value K_Fldrc_SetFilterAlpha hands to K_FldFilter_SetAlpha (200 when the task is created)
+    s32 duration;    // 0x10. Its duration in frames
 } FldFilterWork;
 
 void K_FldFilter_Init();

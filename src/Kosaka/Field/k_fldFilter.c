@@ -34,38 +34,17 @@ extern f32 sFilterDuration;
 extern f32 sFilterBlend;
 extern s32 sFilterPreviousIndex;
 
-/* This word belongs to the neighbouring field-resource work block. */
-extern s32 gp0xffff95d8;
-#define FLDFILTER_ALPHA gp0xffff95d8
+static s32 sFldFilterAlpha; // 007cc2c8 / GP -0x6A28. Alpha of the field filter (255 = opaque): K_FldFilter_SetAlpha stores it, K_FldFilter_Main scales the corner colours by it / 255 unless it is 255
 
 extern void func_004cb420(RwFrame* parent, RwFrame* child);
 extern void func_004cb590(RwFrame* frame);
 extern void FUN_0048d480(void* curve, s32 mode, f32 time, RwV3d* dst, void* aux);
 
-/* Work data for the field camera controller (the public header intentionally
- * keeps the post-camera fields opaque). */
-typedef struct FldFilterCameraWork
-{
-    u32 state;                 // 0x00
-    u32 flags;                 // 0x04
-    u32 type;                  // 0x08
-    RwFrame* frame;            // 0x0c
-    RwFrame* parentFrame;      // 0x10
-    RwV3d posOffset;            // 0x14
-    f32 xzDeadZone;            // 0x20
-    f32 yDeadZone;             // 0x24
-    u8 unknown28[0x1c];         // 0x28
-    KwlnTask* pointTask0;       // 0x44
-    KwlnTask* pointTask1;       // 0x48
-    KwlnTask* pointTask2;       // 0x4c
-    u8 unknown50[0x10];         // 0x50
-    RwV3d cameraPoints[9];       // 0x60
-    ResrcModelChar* playerResrc;// 0xcc
-} FldFilterCameraWork;
-
 /* measured: retail's register lifetimes need these scoped optimizer settings. */
 #pragma opt_loop_invariants on
 #pragma opt_propagation off
+/* Initialises the quad grid of the filter: each FilterQuad covers 80 x 64 pixels at the camera's near plane with
+ * recipZ = 1 / near. */
 // FUN_001d4460
 static void K_FldFilter_InitQuads(RwCamera* camera)
 {
@@ -146,6 +125,10 @@ void K_FldFilter_Init()
  * and `k = 0` before the quad address. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Draws the field's colour filter every frame: advances the blend between the previous and the current FILTER.FLD
+ * table (sFilterBlend by 1 / duration), sets the sky render states by the table's type (0..3) and draws the 8 x 7
+ * grid of quads with each corner's colour, the brightness added to the alpha and, while blending, the previous
+ * table's colours mixed in. */
 // FUN_001D4610
 void K_FldFilter_Main(void)
 {
@@ -327,24 +310,24 @@ void K_FldFilter_Main(void)
                 b3 = (s32)((f32)b3 * blend + (f32)sb3 * inverse);
                 a3 = (s32)((f32)a3 * blend + (f32)sa3 * inverse);
             }
-            if (FLDFILTER_ALPHA != 255)
+            if (sFldFilterAlpha != 255)
             {
-                r0 = r0 * FLDFILTER_ALPHA / 255;
-                g0 = g0 * FLDFILTER_ALPHA / 255;
-                b0 = b0 * FLDFILTER_ALPHA / 255;
-                a0 = a0 * FLDFILTER_ALPHA / 255;
-                r1 = r1 * FLDFILTER_ALPHA / 255;
-                g1 = g1 * FLDFILTER_ALPHA / 255;
-                b1 = b1 * FLDFILTER_ALPHA / 255;
-                a1 = a1 * FLDFILTER_ALPHA / 255;
-                r2 = r2 * FLDFILTER_ALPHA / 255;
-                g2 = g2 * FLDFILTER_ALPHA / 255;
-                b2 = b2 * FLDFILTER_ALPHA / 255;
-                a2 = a2 * FLDFILTER_ALPHA / 255;
-                r3 = r3 * FLDFILTER_ALPHA / 255;
-                g3 = g3 * FLDFILTER_ALPHA / 255;
-                b3 = b3 * FLDFILTER_ALPHA / 255;
-                a3 = a3 * FLDFILTER_ALPHA / 255;
+                r0 = r0 * sFldFilterAlpha / 255;
+                g0 = g0 * sFldFilterAlpha / 255;
+                b0 = b0 * sFldFilterAlpha / 255;
+                a0 = a0 * sFldFilterAlpha / 255;
+                r1 = r1 * sFldFilterAlpha / 255;
+                g1 = g1 * sFldFilterAlpha / 255;
+                b1 = b1 * sFldFilterAlpha / 255;
+                a1 = a1 * sFldFilterAlpha / 255;
+                r2 = r2 * sFldFilterAlpha / 255;
+                g2 = g2 * sFldFilterAlpha / 255;
+                b2 = b2 * sFldFilterAlpha / 255;
+                a2 = a2 * sFldFilterAlpha / 255;
+                r3 = r3 * sFldFilterAlpha / 255;
+                g3 = g3 * sFldFilterAlpha / 255;
+                b3 = b3 * sFldFilterAlpha / 255;
+                a3 = a3 * sFldFilterAlpha / 255;
             }
             {
                 u8 bytes[16] = {0};
@@ -405,18 +388,19 @@ void fldFilterBeginTransition(s32 index, u32 type, s32 duration)
 }
 
 // FUN_001d5130
-void FUN_001d5130(u32 alpha)
+void K_FldFilter_SetAlpha(u32 alpha)
 {
-    FLDFILTER_ALPHA = alpha;
+    sFldFilterAlpha = alpha;
 }
 
 /* Return the closest camera point to the controlled character. */
 
+/* Index of the camera controller's cameraPoints[9] entry nearest to the hero. */
 // FUN_001d5140
-s32 FUN_001d5140(KwlnTask* cameraTask)
+s32 FldCamera_FindNearestPathPoint(KwlnTask* cameraTask)
 {
     s32 bestIndex;
-    FldFilterCameraWork* work;
+    FldCamera* work;
     struct
     {
         RwV3d playerPos;
@@ -433,7 +417,7 @@ s32 FUN_001d5140(KwlnTask* cameraTask)
     f32 pointX;
     s32 index;
 
-    work = (FldFilterCameraWork*)cameraTask->workData;
+    work = (FldCamera*)cameraTask->workData;
     scratch.playerPos = K_FldFrame_CtlGetPos(work->playerResrc->collisCtlTask);
     scratch.pointCopy = scratch.playerPos;
     bestDistance = 3.4028235e+38f;
@@ -458,11 +442,11 @@ s32 FUN_001d5140(KwlnTask* cameraTask)
     return bestIndex;
 }
 // FUN_001d5220
-void* K_FldFilter_UpdateFieldCameraControlerTask(KwlnTask* cameraTask)
+void* FldCamera_UpdateFieldCameraControlerTask(KwlnTask* cameraTask)
 {
-    FldFilterCameraWork* work;
+    FldCamera* work;
 
-    work = (FldFilterCameraWork*)cameraTask->workData;
+    work = (FldCamera*)cameraTask->workData;
     if (work->playerResrc == NULL)
     {
         return KWLNTASK_CONTINUE;
@@ -585,7 +569,7 @@ void* K_FldFilter_UpdateFieldCameraControlerTask(KwlnTask* cameraTask)
             s32 lower;
             s32 upper;
 
-            index = FUN_001d5140(cameraTask);
+            index = FldCamera_FindNearestPathPoint(cameraTask);
             if (K_Field_Get()->rcRes[0]->curve != NULL)
             {
                 lower = index - 1;
@@ -680,11 +664,11 @@ void* K_FldFilter_UpdateFieldCameraControlerTask(KwlnTask* cameraTask)
 }
 
 // FUN_001d59e0
-void K_FldFilter_DestroyFieldCameraControlerTask(KwlnTask* cameraTask)
+void FldCamera_DestroyFieldCameraControlerTask(KwlnTask* cameraTask)
 {
-    FldFilterCameraWork* work;
+    FldCamera* work;
 
-    work = (FldFilterCameraWork*)cameraTask->workData;
+    work = (FldCamera*)cameraTask->workData;
     if (((RwFrame*)kwlnGetMainCamera()->object.object.parent)->object.parent != NULL)
     {
         func_004cb590((RwFrame*)kwlnGetMainCamera()->object.object.parent);

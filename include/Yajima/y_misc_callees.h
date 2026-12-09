@@ -30,7 +30,7 @@ RwV3d FUN_0042fd80(KwlnTask *task);
 f32 func_001a5aa0(const void *matrix);
 void K_FldFrame_SetEplSlotStatus(void *task, s32 index, u16 value);
 KwlnTask* K_FldFrame_CreateCollisMoverTask(KwlnTask* parent, ResrcModelChar* resource);
-void func_001b01d0(void *task, s32 index, const void *point);
+void K_FldFrame_SetMovePoint(void *task, s32 index, const void *point);
 void K_FldFrame_SetMoverUpdateMode(KwlnTask* task, s32 mode);
 s32 K_FldFrame_GetMovePointCount(KwlnTask* task);
 
@@ -115,7 +115,7 @@ void FUN_0042adb0(KwlnTask *task);
 
 u32 FUN_001acc30(void *, void *);
 
-u32 func_001a02c0(void);
+u32 K_Scene_IsBossFloor(void);
 
 
 

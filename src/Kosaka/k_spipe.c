@@ -30,7 +30,7 @@ typedef struct FldShadowRingWork FldShadowRingWork;
 typedef struct FldShadowRenderTex
 {
     s32 state;              // 0x00
-    u32 unk_04;             // 0x04
+    u32 paused;             // 0x04. 1 while the render-texture shadow is paused (K_SPipe_UpdateRenderTexForShadowTask returns CONTINUE; set by K_FldShadow_SetRenderTexPaused)
     u16 resTypeId;          // 0x08
     u16 mode;               // 0x0a
     Resrc* res;             // 0x0c
@@ -43,7 +43,7 @@ typedef struct FldShadowRenderTex
     void* texture;          // 0x3c
     RwRaster* raster;       // 0x40
     RwCamera* camera;       // 0x44
-    void* unk_48;           // 0x48
+    struct FldShadowProjectionWork* projectionWork; // 0x48. 0x54d0-byte projection work (RwCalloc'd for mode 1 in K_FldShadow_CreateRenderTexTask, passed as the projection argument, freed with the task)
     FldShadowRingWork* ring;       // 0x4c
     u8 unk_50[0x24];
     RwV3d sourcePosition;   // 0x74
@@ -806,7 +806,7 @@ s32 FldShadow_ProjectOntoWorld(RwCamera* shadowCamera, RwRaster* shadowRaster, s
         count = 0;
         context.geometry = intersection;
         context.work = projection;
-        if (K_Scene_001a0250() == 1 || (gMtScene->fldMajorId >= 0x33 && gMtScene->fldMajorId <= 0x3a) ||
+        if (K_Scene_IsRandomDungeonFloor() == 1 || (gMtScene->fldMajorId >= 0x33 && gMtScene->fldMajorId <= 0x3a) ||
             (gMtScene->fldMajorId >= 0x47 && gMtScene->fldMajorId <= 0x4e))
         {
             tile = (ResrcModelChar*)MT_Scene_GetRes(0x400);
@@ -948,7 +948,7 @@ void* K_SPipe_UpdateRenderTexForShadowTask(KwlnTask* renderTexTask)
     {
         return KWLNTASK_CONTINUE;
     }
-    if (shadow->unk_04 == 1)
+    if (shadow->paused == 1)
     {
         return KWLNTASK_CONTINUE;
     }
@@ -1077,7 +1077,7 @@ void* K_SPipe_UpdateRenderTexForShadowTask(KwlnTask* renderTexTask)
                     if ((*(u32*)fieldRes->fieldData) & 1)
                     {
                         FldShadow_ProjectOntoWorld(shadow->camera, shadow->raster, 0, &intersection, 1.0f,
-                                      shadow->projectionDistance / 2.0f, 0, shadow->unk_48);
+                                      shadow->projectionDistance / 2.0f, 0, shadow->projectionWork);
                     }
                     else
                     {
@@ -1085,7 +1085,7 @@ void* K_SPipe_UpdateRenderTexForShadowTask(KwlnTask* renderTexTask)
                         intersection.t.sphere.center = mdlGetMatrix(shadow->model)->pos;
                         intersection.t.sphere.radius = shadow->projectionDistance;
                         FldShadow_ProjectOntoWorld(shadow->camera, shadow->raster, 1, &intersection, 1.0f,
-                                      shadow->projectionDistance / 2.0f, 0, shadow->unk_48);
+                                      shadow->projectionDistance / 2.0f, 0, shadow->projectionWork);
                     }
                     if (gFogEnabled == 1)
                     {
@@ -1270,9 +1270,9 @@ void K_SPipe_DestroyRenderTexForShadowTask(KwlnTask* renderTexTask)
     func_004cde90(shadow->raster);
     func_004d0be0(shadow->texture, NULL);
     RwTextureDestroy(shadow->texture);
-    if (shadow->unk_48 != NULL)
+    if (shadow->projectionWork != NULL)
     {
-        RwFree(shadow->unk_48);
+        RwFree(shadow->projectionWork);
     }
     /* fallthrough */
 

@@ -150,18 +150,18 @@ static const char sFclCombineEpisodeMessage[] = "facility/msg/AGS_msg_combine.bm
 static const char sFclCombineEpisodePackage[] = "facility/AGS_%s";
 static const char sFclCombinePackage[] = "facility/%s";
 
-extern RwMatrix *func_001a1150(void);
-extern f32 func_001a1190(void);
+extern RwMatrix *K_Scene_GetCameraResMatrix(void);
+extern f32 K_Scene_GetCameraResFov(void);
 
 static inline void fclApplyLoadedSceneCamera(RwMatrix *transform)
 {
-    const RwMatrix *fieldMatrix = func_001a1150();
+    const RwMatrix *fieldMatrix = K_Scene_GetCameraResMatrix();
     RwCamera *camera;
 
     *transform = *fieldMatrix;
     RwFrameTransform(kwlnGetMainCamera()->object.object.parent, transform, rwCOMBINEREPLACE);
     camera = kwlnGetMainCamera();
-    K_View_SetFov(camera, func_001a1190());
+    K_View_SetFov(camera, K_Scene_GetCameraResFov());
     K_Scene_SetFieldResVisible(1, 1);
 }
 

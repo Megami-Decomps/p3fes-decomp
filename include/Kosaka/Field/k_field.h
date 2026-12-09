@@ -47,9 +47,9 @@ struct FldPackHeader
 // 32 bytes
 struct FldPackRecord
 {
-    u16 majorId; // 0x00. 0xffff for an empty record
-    u16 minorId; // 0x02
-    u16 day;     // 0x04
+    u16 month;     // 0x00. Month of the record's date; 0xffff for an empty record
+    u16 day;       // 0x02. Day of the month
+    u16 timeOfDay; // 0x04. Time-of-day limit on that date (compared with datGetTime() & 0xff)
     u8 unk_06[2];
     s32 flagId;  // 0x08. -1: none
     u32 talkIndex; // 0x0c. Group of NPC talk records (K_Data_GetNpcTalkGroup) that goes with this record
@@ -89,7 +89,7 @@ typedef struct Field
     KwlnTask* supporterTask; // 0x20. Supporter process task (K_Support_CreateSupporterProcTask); the task argument of K_Support_SetPeriodicDisabled
     KwlnTask* reaperTask;   // 0x24. Task of the Reaper countdown (K_FldUnit_CreateEnemyPopSchedulerTask)
     KwlnTask* partyPanelTask; // 0x28. Party panel draw process task (h_permixefcCreatePartyPanelDrawProcTask); shown/hidden per character by func_0018c0c0 / func_0018bee0, destroyed in K_FldEvent_UpdateFldEventTask
-    KwlnTask* footstepOwner; // 0x2c. Task updated by the location-label setter (func_0018e5c0)
+    KwlnTask* areaPanelTask; // 0x2c. Area (location label) panel draw task (h_permixefcCreateAreaPanelDrawProcTask, created by the field root); shown / hidden with func_0018eb30, its label set with func_0018e5c0
     u8 unk_30[0x04];
     s32 unk_34;             // 0x34
     u32 flags38;            // 0x38
@@ -101,7 +101,7 @@ typedef struct Field
     u8 dungeonTargetDirection; // 0x41
     u8 dungeonMinRooms;     // 0x42
     u8 dungeonMaxRooms;     // 0x43
-    u16 teleportChance;     // 0x44. Percent chance of a teleport marker on a dungeon floor (100 when func_001a02c0 is 1)
+    u16 teleportChance;     // 0x44. Percent chance of a teleport marker on a dungeon floor (100 when K_Scene_IsBossFloor is 1)
     u8 unk_46[2];
     FieldDungeonCell dungeonCells[16][16]; // 0x48
     void* fieldBuffer;                          // 0x1048. Loaded field archive
@@ -139,15 +139,15 @@ typedef char FieldSizeCheck[(sizeof(Field) == 0x121c) ? 1 : -1];
 typedef struct FldRootWork
 {
     u32 state;                    // 0x00
-    u32 unk_04;                   // 0x04
+    u32 fadeInHold;               // 0x04. 1 holds the field root before it removes NOW LOADING / fades in (states 7 and 10): K_Field_SetFadeInHold sets it, the dungeon task holds it for the block title card
     u32 shouldShutdown;           // 0x08
-    s32 eventId;                  // 0x0c. Event id handed to the event reader evtPMFileReaderCreateTask(eventId, variantId, subVariantId, useAllocatedTables) by func_001ba5f0 (its param11); stored only, never read back
+    s32 eventId;                  // 0x0c. Event id handed to the event reader evtPMFileReaderCreateTask(eventId, variantId, subVariantId, useAllocatedTables) by K_Field_CreateRootTask (its param11); stored only, never read back
     u16 majorId;                  // 0x10
     u16 minorId;                  // 0x12
-    u16 archiveId;                // 0x14
+    u16 entryId;                  // 0x14. Entry marker the party arrives at: K_FldUnit_CreatePcUnits looks for the RESRC_TYPE_14 marker whose id matches
     u8 reserved16[2];
     s16 unk_18;                   // 0x18
-    s16 altMinorId;               // 0x1a. Alternate minor id of the field (MINORID, or MINORID + 100..700 for time of day and season): the event reader's out value, func_001ba5f0's last field parameter or K_Fldrc_GetAltMinorId; handed to MT_Scene_SetAltMinorId (MtScene.altMinorId), returned by func_001bab50
+    s16 altMinorId;               // 0x1a. Alternate minor id of the field (MINORID, or MINORID + 100..700 for time of day and season): the event reader's out value, K_Field_CreateRootTask's last field parameter or K_Fldrc_GetAltMinorId; handed to MT_Scene_SetAltMinorId (MtScene.altMinorId), returned by K_Field_GetAltMinorId
     u8 unk_1c[8];
     u32 tableRequest;             // 0x24. "field/table/hXXX_XXX.bin" request (K_FldEvent_RequestTableData), 1 when it is not needed
     void* scriptRequest;          // 0x28. "field/script/fXXX.bf" request (K_VPad_RequestFieldScript), 1 when it is not needed
@@ -160,7 +160,7 @@ typedef struct FldRootWork
     KwlnTask* spawnTask;          // 0x48
     u16 transitionMajorId;        // 0x4c
     u16 transitionMinorId;        // 0x4e
-    u16 transitionParam;          // 0x50
+    u16 transitionEntryId;        // 0x50. Entry marker of the transition: K_Field_RequestTransition's last argument, handed on as the entry of the next field
     u16 unk_52;                   // 0x52
     u16 unk_54;                   // 0x54
     u8 unk_56[0x12];
@@ -175,8 +175,8 @@ u16 K_Field_GetMajorId(KwlnTask* fldRootTask);
 u16 K_Field_GetMinorId(KwlnTask* fldRootTask);
 
 u16 func_001bab40(KwlnTask* task);
-u16 func_001bab50(KwlnTask* task);
+u16 K_Field_GetAltMinorId(KwlnTask* task);
 
-u32 func_001b9130(void);
+u32 K_Field_GetScriptPhase(void);
 
 #endif

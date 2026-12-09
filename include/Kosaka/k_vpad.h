@@ -69,7 +69,7 @@ f32 K_VPad_GetMoveSpeed(void);
 /* Field camera/environment (CMR/ENV) archive requests: request, poll, consume, release. */
 HCdvd* K_FldFBN_RequestFbn(u16 majorId, u16 minorId, s16 variant);
 u32 K_FldFBN_StartNpcModels(HCdvd* request, void** outFile, u16 majorId, u16 minorId, s16 variant);
-s32 func_001e3940(HCdvd* request, void* file);
+s32 K_FldFBN_PlaceNpcModels(HCdvd* request, void* file);
 HCdvd* K_VPad_RequestHbn(u16 majorId, u16 minorId);
 HCdvd* K_VPad_RequestMap(u16 majorId, u16 minorId);
 u32 K_VPad_ReadHbn(HCdvd* request, void** outFile, u16 majorId, u16 minorId);

@@ -45,15 +45,6 @@ typedef struct FldrcLightParam
     u8 unk_00[0x0c];
     RwV3d color; // 0x0c
 } FldrcLightParam;
-// 20 bytes. Task data of the field filter task
-typedef struct FldrcFilterWork
-{
-    u32 unk_00;   // 0x00
-    s32 filterIndex; // 0x04, fldFilterBeginTransition's index
-    u32 filterType;  // 0x08, its type
-    u32 alpha;       // 0x0c
-    s32 duration;    // 0x10, its duration in frames
-} FldrcFilterWork;
 // 12 bytes. Task data of the field script loader task
 typedef struct FldrcScriptLoadWork
 {
@@ -67,7 +58,7 @@ typedef u32 (*KFldTaskUpdateFunc)(u32 task);
 typedef void (*KFldTaskDestroyFunc)(u32 task);
 extern u32 K_Misc_FindMaterialUserDataByName();
 extern u32 FUN_001a64f0();
-extern void FUN_001d5130(u32 alpha);
+extern void K_FldFilter_SetAlpha(u32 alpha);
 extern u32 FUN_0048da30();
 extern u32 FUN_0048ee70();
 extern u32 FUN_0048eed0();
@@ -93,16 +84,16 @@ extern u32 K_FldCamera_ReadCmr(HCdvd* request, RwMatrix* matrix, f32* fov,
 u32 K_Fldrc_IsFpcLoaded(void);
 FldrcRes* FldRc_CreateResourceFromPath(const char* path);
 void* FldRc_CreateResource(s16 majorId, s16 minorId);
-void FUN_001b5e30(RpClump* clump, const void* scale);
-void FUN_001b5e60(u32 color, const void* scale);
-void FUN_001b60a0(RpClump* clump, const void* scale);
-void FUN_001b60d0(u32 value, const void* scale);
+void FldRc_ScaleClumpMaterialColors(RpClump* clump, const void* scale);
+void FldRc_ScaleWorldMaterialColors(u32 color, const void* scale);
+void FldRc_ScaleClumpSurfaceProps(RpClump* clump, const void* scale);
+void FldRc_ScaleWorldSurfaceProps(u32 value, const void* scale);
 
 
 
 void* K_Clump_CreateBuckets(void* sourceClump);
-void FUN_001b5610(FldrcRes* resource, const f32* color);
-void *FUN_001b6060(void *object, void *data);
+void FldRc_ScaleSurfaceProps(FldrcRes* resource, const f32* color);
+void *FldRc_ScaleAtomicSurfaceProps(void *object, void *data);
 /* Applies a field's .ENV record (FILE is its loaded bytes): the light parameters, the fog and clear colours, the camera planes, the field and model light
  * colours and matrices of the resource lists, according to the record version. */
 static inline void fldrc_apply_field_config(void* file)
@@ -122,9 +113,9 @@ static inline void fldrc_apply_field_config(void* file)
     config = (FldrcFieldConfig*)file;
     listA = (ResrcLightChar*)MT_Scene_GetResListHead(4);
     listB = (ResrcLightNpc*)MT_Scene_GetResListHead(RESRC_TYPE_LIGHTNPC);
-    func_0019fdd0(config->field08[0]);
-    func_0019fe20(config->field08[1]);
-    func_0019fe70(config->field08[2]);
+    K_Scene_SetFilterIndex(config->field08[0]);
+    K_Scene_SetFilterType(config->field08[1]);
+    K_Scene_SetFilterDuration(config->field08[2]);
     K_Scene_SetFilterAlpha(config->field08[3]);
     if (config->field08[7] == 1)
     {
@@ -189,7 +180,7 @@ static inline void fldrc_apply_field_config(void* file)
         {
             node = K_Field_Get()->rcRes[i];
             node->colorA = config->resourceColor;
-            FUN_001b5610(K_Field_Get()->rcRes[i], &K_Field_Get()->rcRes[i]->colorA.x);
+            FldRc_ScaleSurfaceProps(K_Field_Get()->rcRes[i], &K_Field_Get()->rcRes[i]->colorA.x);
         }
     }
 
@@ -214,23 +205,23 @@ static inline void fldrc_apply_field_config(void* file)
         while (modelList != NULL)
         {
             RpClump* clump = mdlGetClump(modelList->mdl);
-            RpClumpForAllAtomics(clump, FUN_001b6060, &config->modelColor);
+            RpClumpForAllAtomics(clump, FldRc_ScaleAtomicSurfaceProps, &config->modelColor);
             modelList = (ResrcModelChar*)modelList->base.next;
         }
         while (npcList != NULL)
         {
             RpClump* clump = mdlGetClump(npcList->mdl);
-            RpClumpForAllAtomics(clump, FUN_001b6060, &config->modelColor);
+            RpClumpForAllAtomics(clump, FldRc_ScaleAtomicSurfaceProps, &config->modelColor);
             npcList = (ResrcModelNpc*)npcList->base.next;
         }
     }
     if (config->version < 0x10004)
     {
-        func_001a1540(0, 0, 0x178, "CAUTION!! READ OLD VER ENV DATA");
+        K_SceneDraw_ShowDebugText(0, 0, 0x178, "CAUTION!! READ OLD VER ENV DATA");
     }
 }
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
-void *FUN_001b5df0(void *object, void *data);
+void *FldRc_ScaleAtomicMaterialColors(void *object, void *data);
 struct RpGeometry;
 struct RpMaterial;
 
@@ -254,7 +245,7 @@ void K_Fldrc_RequestArchives()
 }
 
 // FUN_001b07d0
-u32 func_001b07d0(void)
+u32 K_Fldrc_ArePacksLoaded(void)
 {
     u32 loaded;
 
@@ -359,7 +350,7 @@ static u32 sFldrcLoadedBytes; // 007ce164
  * rest use the nine default resources. The ranges 0x15-0x1C, 0x29-0x30, 0x33-0x3A and 0x47-0x4E also load the two dungeon models. Every access
  * reads the field through a fresh K_Field_Get(), as retail does. */
 // FUN_001b0a20
-void K_Fldrc_001b0a20(s16 majorId, s16 minorId)
+void K_Fldrc_QueueFieldResources(s16 majorId, s16 minorId)
 {
     char buffer[64];
     char altBuffer[64];
@@ -455,7 +446,7 @@ void K_Fldrc_001b0a20(s16 majorId, s16 minorId)
 }
 /* Three consecutive requests, started together (state 4) and waited for in order (state 5). */
 static HCdvd* sFldrcLoadRequests[3]; // 00867ef8
-extern u32 func_001a02c0(void);
+extern u32 K_Scene_IsBossFloor(void);
 extern f32 func_001a5aa0(const RwMatrix* matrix);
 extern void MT_Scene_DestroyRes(u16 resTypeId);
 
@@ -519,15 +510,15 @@ u32 K_Fldrc_Init(void)
         K_Field_Get()->rcLoadState = 1;
         /* fall through */
     case 1:
-        if (!FUN_001b2b30(K_Field_Get()->rcRes[K_Field_Get()->rcResCount])) {
+        if (!FldRc_IsPayloadLoaded(K_Field_Get()->rcRes[K_Field_Get()->rcResCount])) {
             return false;
         }
-        FUN_001b2b90(K_Field_Get()->rcRes[K_Field_Get()->rcResCount]);
+        FldRc_QueuePackChunks(K_Field_Get()->rcRes[K_Field_Get()->rcResCount]);
         K_Field_Get()->rcLoadState = 2;
         /* fall through */
     case 2: {
         s32 i;
-        if (!FUN_001b2f00(K_Field_Get()->rcRes[K_Field_Get()->rcResCount])) {
+        if (!FldRc_PollPayloadReaders(K_Field_Get()->rcRes[K_Field_Get()->rcResCount])) {
             return false;
         }
         K_Field_Get()->rcResCount++;
@@ -540,7 +531,7 @@ u32 K_Fldrc_Init(void)
             gMtScene->fldMinorId = K_Field_Get()->rcRes[0]->minorId;
         }
         for (i = 0; i < K_Field_Get()->rcResCount; i++) {
-            FUN_001b3480(K_Field_Get()->rcRes[i]);
+            FldRc_CreateObjectModels(K_Field_Get()->rcRes[i]);
         }
         K_Field_Get()->rcLoadState = 3;
     }
@@ -592,7 +583,7 @@ u32 K_Fldrc_Init(void)
             return false;
         }
         sFldrcLoadRequests[2] = NULL;
-        if (func_001a02c0() == 1) {
+        if (K_Scene_IsBossFloor() == 1) {
             K_Field_Get()->rcRes[0]->fbnRequest =
                 K_FldFBN_RequestFbn(gMtScene->fldMajorId, gMtScene->fldMinorId, gMtScene->unk_14);
         } else {
@@ -607,7 +598,7 @@ u32 K_Fldrc_Init(void)
     case 6: {
         s32 i;
         s32 errors = 0;
-        if (func_001a02c0() == 1) {
+        if (K_Scene_IsBossFloor() == 1) {
             MtScene* scene = gMtScene;
             if (!K_FldFBN_StartNpcModels(K_Field_Get()->rcRes[0]->fbnRequest, &K_Field_Get()->rcRes[0]->fbnBuffer,
                               scene->fldMajorId, scene->fldMinorId, scene->unk_14)) {
@@ -640,7 +631,7 @@ u32 K_Fldrc_Init(void)
             errors++;
         }
         for (i = 0; i < K_Field_Get()->rcResCount; i++) {
-            if (!func_001e3940(K_Field_Get()->rcRes[i]->fbnRequest, K_Field_Get()->rcRes[i]->fbnBuffer)) {
+            if (!K_FldFBN_PlaceNpcModels(K_Field_Get()->rcRes[i]->fbnRequest, K_Field_Get()->rcRes[i]->fbnBuffer)) {
                 errors++;
             } else {
                 K_Field_Get()->rcRes[i]->fbnRequest = NULL;
@@ -700,15 +691,15 @@ u32 K_Fldrc_Init(void)
                 K_Field_Get()->rcRes[i]->hbnRequest = NULL;
             }
         }
-        if (K_Scene_001a0250() == 1) {
+        if (K_Scene_IsRandomDungeonFloor() == 1) {
             s32 i;
             for (i = 0; i < FIELD_RC_RES_MAX; i++) {
                 gFldDungeonRcRes[i] = K_Field_Get()->rcRes[i];
             }
             if (datGetScenarioMode() == 0) {
-                func_001bd450(gMtScene->fldMajorId - 0x14, 1);
+                K_FldDungeon_GenerateLayout(gMtScene->fldMajorId - 0x14, 1);
             } else {
-                func_001bd450(gMtScene->fldMajorId - 0x28, 1);
+                K_FldDungeon_GenerateLayout(gMtScene->fldMajorId - 0x28, 1);
             }
             K_FldDungeon_InitCells();
         } else {
@@ -756,20 +747,20 @@ u32 K_Fldrc_Init(void)
                     }
                 }
                 K_Field_Get()->rcRes[0]->modelCount = 0;
-                func_0019ff10();
+                K_Scene_SetDefaultFieldLight();
                 K_Scene_SetFieldResVisible(1, 1);
             }
         }
-        gMtScene->cmrCdvd = FUN_001b6100(gMtScene->altMinorId);
+        gMtScene->envCmrRequest = K_Fldrc_RequestEnv(gMtScene->altMinorId);
         if (gMtScene->fldMajorId >= 200) {
             RwCameraSetNearClipPlane(kwlnGetMainCamera(), 35.0f);
         }
         if (gMtScene->fldMajorId < 200) {
             RwCameraSetNearClipPlane(kwlnGetMainCamera(), 100.0f);
         }
-        if (gMtScene->cmrCdvd == NULL) {
-            gMtScene->cmrCdvd = K_FldCamera_RequestCmr();
-            if (gMtScene->cmrCdvd != NULL) {
+        if (gMtScene->envCmrRequest == NULL) {
+            gMtScene->envCmrRequest = K_FldCamera_RequestCmr();
+            if (gMtScene->envCmrRequest != NULL) {
                 K_Field_Get()->rcLoadState = 10;
             } else {
                 K_Field_Get()->rcLoadState = 999;
@@ -780,9 +771,9 @@ u32 K_Fldrc_Init(void)
     }
         /* fall through */
     case 9:
-        if (K_Fldrc_ApplyEnv(gMtScene->cmrCdvd, gMtScene->altMinorId)) {
-            gMtScene->cmrCdvd = K_FldCamera_RequestCmr();
-            if (gMtScene->cmrCdvd != NULL) {
+        if (K_Fldrc_ApplyEnv(gMtScene->envCmrRequest, gMtScene->altMinorId)) {
+            gMtScene->envCmrRequest = K_FldCamera_RequestCmr();
+            if (gMtScene->envCmrRequest != NULL) {
                 K_Field_Get()->rcLoadState = 10;
             } else {
                 K_Field_Get()->rcLoadState = 999;
@@ -793,7 +784,7 @@ u32 K_Fldrc_Init(void)
         }
         /* fall through */
     case 10:
-        if (K_FldCamera_ReadCmr(gMtScene->cmrCdvd, &cameraMatrix, &cameraFov, &cameraType,
+        if (K_FldCamera_ReadCmr(gMtScene->envCmrRequest, &cameraMatrix, &cameraFov, &cameraType,
                           &cameraOffset, &xzDeadZone, &yDeadZone)) {
             MT_Scene_CreateResType20(0, cameraType, cameraFov, &cameraMatrix, &cameraOffset, xzDeadZone, yDeadZone);
             K_Field_Get()->rcLoadState = 999;
@@ -813,7 +804,7 @@ u32 K_Fldrc_Init(void)
             MT_Scene_DestroyRes(character->resTypeId);
             character = next;
         }
-        if (func_001a02c0() == 1) {
+        if (K_Scene_IsBossFloor() == 1) {
             K_Field_Get()->rcRes[0]->fbnRequest =
                 K_FldFBN_RequestFbn(gMtScene->fldMajorId, gMtScene->fldMinorId, gMtScene->unk_14);
         } else {
@@ -829,7 +820,7 @@ u32 K_Fldrc_Init(void)
     case 31: {
         s32 i;
         s32 errors = 0;
-        if (func_001a02c0() == 1) {
+        if (K_Scene_IsBossFloor() == 1) {
             MtScene* scene = gMtScene;
             if (!K_FldFBN_StartNpcModels(K_Field_Get()->rcRes[0]->fbnRequest, &K_Field_Get()->rcRes[0]->fbnBuffer,
                               scene->fldMajorId, scene->fldMinorId, scene->unk_14)) {
@@ -853,15 +844,15 @@ u32 K_Fldrc_Init(void)
     case 32: {
         s32 i;
         s32 errors = 0;
-        if (func_001a02c0() == 1) {
-            if (!func_001e3940(K_Field_Get()->rcRes[0]->fbnRequest, K_Field_Get()->rcRes[0]->fbnBuffer)) {
+        if (K_Scene_IsBossFloor() == 1) {
+            if (!K_FldFBN_PlaceNpcModels(K_Field_Get()->rcRes[0]->fbnRequest, K_Field_Get()->rcRes[0]->fbnBuffer)) {
                 errors++;
             } else {
                 K_Field_Get()->rcRes[0]->fbnRequest = NULL;
             }
         } else {
             for (i = 0; i < K_Field_Get()->rcResCount; i++) {
-                if (!func_001e3940(K_Field_Get()->rcRes[i]->fbnRequest, K_Field_Get()->rcRes[i]->fbnBuffer)) {
+                if (!K_FldFBN_PlaceNpcModels(K_Field_Get()->rcRes[i]->fbnRequest, K_Field_Get()->rcRes[i]->fbnBuffer)) {
                     errors++;
                 } else {
                     K_Field_Get()->rcRes[i]->fbnRequest = NULL;
@@ -880,11 +871,11 @@ u32 K_Fldrc_Init(void)
     }
         /* fall through */
     case 40:
-        gMtScene->cmrCdvd = FUN_001b6100(gMtScene->altMinorId);
+        gMtScene->envCmrRequest = K_Fldrc_RequestEnv(gMtScene->altMinorId);
         K_Field_Get()->rcLoadState = 41;
         /* fall through */
     case 41:
-        if (K_Fldrc_ApplyEnv(gMtScene->cmrCdvd, gMtScene->altMinorId)) {
+        if (K_Fldrc_ApplyEnv(gMtScene->envCmrRequest, gMtScene->altMinorId)) {
             K_Field_Get()->rcLoadState = 999;
             break;
         }
@@ -1026,7 +1017,7 @@ FldrcRes* FldRc_CreateResourceFromPath(const char* path)
 #pragma pop
 
 // FUN_001b2b30
-u32 FUN_001b2b30(FldrcRes* resource)
+u32 FldRc_IsPayloadLoaded(FldrcRes* resource)
 {
     FldrcPayload* payload;
 
@@ -1045,7 +1036,7 @@ u32 FUN_001b2b30(FldrcRes* resource)
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_001b2b90
-void FUN_001b2b90(FldrcRes* resource)
+void FldRc_QueuePackChunks(FldrcRes* resource)
 {
     u32 size;
     RwMemory memory;
@@ -1134,7 +1125,7 @@ static const char sFldShadowCollisionKey[] = "per3ShadowCollis";
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_001b2f00
-u32 FUN_001b2f00(FldrcRes* res)
+u32 FldRc_PollPayloadReaders(FldrcRes* res)
 {
     u32 pending = 0;
     FldrcPayload* payload = res->payload;
@@ -1173,7 +1164,7 @@ u32 FUN_001b2f00(FldrcRes* res)
                     K_Assert("k_fldrc.c", 0x550);
                 }
                 if (K_Clump_GeometryHasMatUsrData(world, sFldShadowCollisionKey)) {
-                    res->unk_10 = world;
+                    res->shadowCollision = world;
                 } else if (res->staticCollision == NULL) {
                     res->staticCollision = world;
                     func_004bcbf0(world, kwlnGetMainCamera());
@@ -1199,7 +1190,7 @@ u32 FUN_001b2f00(FldrcRes* res)
                     K_Assert("k_fldrc.c", 0x571);
                 }
                 if (K_Clump_ClumpHasMatUsrData(clump, sFldShadowCollisionKey)) {
-                    res->unk_10 = clump;
+                    res->shadowCollision = clump;
                 } else if (!(res->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD) && res->collisionWorld == NULL) {
                     res->collisionWorld = clump;
                     res->staticCollision = K_Clump_CreateBuckets(clump);
@@ -1242,7 +1233,7 @@ u32 FUN_001b2f00(FldrcRes* res)
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_001b32f0
-void* FUN_001b32f0(FldrcRes* res, u32 wanted, u32* hasOverlay)
+void* FldRc_FindObjectFrame(FldrcRes* res, u32 wanted, u32* hasOverlay)
 {
     u32 outer;
     s32 inner;
@@ -1294,8 +1285,11 @@ static char sFldMajorPrefix[] = "%03d_";
 /* Cache the clump entry address across property lookups (nd 935 -> 0). */
 #pragma push
 #pragma opt_loop_invariants on
+/* For each entry clump reads the per3FieldObject* user data and fills the resource's model records: type 0 loads
+ * 'field/rmd/mNNN_FFF.RMD' (or the pack cache), type 1 requests the effect 'field/effect/NNN_FFF.EPL', type 2 loads
+ * the global object 'field/grmd/foFFF.RMD'. */
 // FUN_001b3480
-void FUN_001b3480(FldrcRes* resource)
+void FldRc_CreateObjectModels(FldrcRes* resource)
 {
     char modelPath[64];
     char modelPart[64];
@@ -1390,6 +1384,9 @@ void FUN_001b3480(FldrcRes* resource)
 /* measured: FldRc_FinishModelLoad nd 444 -> 0 (retain each model index across calls). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Waits until every model of the resource has streamed in (and effect files loaded), then places each model at its
+ * frame's matrix with its animation, creates the effects at their positions and frees the payload's texture list;
+ * returns 1 when done. */
 // FUN_001b39e0
 u32 FldRc_FinishModelLoad(FldrcRes* resource)
 {
@@ -1448,7 +1445,7 @@ u32 FldRc_FinishModelLoad(FldrcRes* resource)
         }
     }
     if (resource->payload != NULL) {
-        func_001a14c0(resource->payload->sceneList);
+        K_Scene_DestroyTextureList(resource->payload->sceneList);
         RwFree(resource->payload);
         resource->payload = NULL;
     }
@@ -1459,8 +1456,10 @@ u32 FldRc_FinishModelLoad(FldrcRes* resource)
 /* Measured: hoist each resource index across the cleanup calls (nd 197 -> 0). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Releases a field resource set: collision worlds and entry clumps with their render data, models and effects, the
+ * camera curve, the HBN buffer and the resource. */
 // FUN_001b3c90
-void func_001b3c90(FldrcRes* resource)
+void FldRc_Destroy(FldrcRes* resource)
 {
     u32 firstIndex;
     u32 secondIndex;
@@ -1476,9 +1475,9 @@ void func_001b3c90(FldrcRes* resource)
         {
             FUN_0049a290(resource->staticCollision);
         }
-        if (resource->unk_10 != 0)
+        if (resource->shadowCollision != 0)
         {
-            FUN_0049a290(resource->unk_10);
+            FUN_0049a290(resource->shadowCollision);
         }
     }
     else
@@ -1488,9 +1487,9 @@ void func_001b3c90(FldrcRes* resource)
         {
             RpClumpDestroy(resource->collisionWorld);
         }
-        if (resource->unk_10 != 0)
+        if (resource->shadowCollision != 0)
         {
-            RpClumpDestroy(resource->unk_10);
+            RpClumpDestroy(resource->shadowCollision);
         }
     }
     for (firstIndex = 0; firstIndex < resource->entryCount; firstIndex++)
@@ -1523,8 +1522,8 @@ void func_001b3c90(FldrcRes* resource)
 #pragma opt_loop_invariants reset
 
 /* Draws the opaque part of the field into CAMERA: the scene lights are swapped for the field's (ambient and directional colours, the directional
- * frame, and the secondary light taken out of the world), the camera is moved into the field's own world (the debug-draw collision world,
- * the ground-snap one or the dynamic one, by RESOURCE->flags), the world and then every entry is rendered, and everything is put back. */
+ * frame, and the secondary light taken out of the world), the camera is moved into the field's own world (the static collision world,
+ * the shadow collision one or the dynamic one, by RESOURCE->flags), the world and then every entry is rendered, and everything is put back. */
 // FUN_001b3e50
 void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource)
 {
@@ -1551,9 +1550,9 @@ void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource)
         }
         else if (resource->flags & COLLISCTL_FLAG_GROUNDSNAP)
         {
-            if (resource->unk_10 != NULL)
+            if (resource->shadowCollision != NULL)
             {
-                RpWorldAddCamera(resource->unk_10, camera);
+                RpWorldAddCamera(resource->shadowCollision, camera);
             }
         }
         else
@@ -1569,8 +1568,8 @@ void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource)
         }
         else if (resource->flags & COLLISCTL_FLAG_GROUNDSNAP)
         {
-            RpWorldAddLight(resource->unk_10, kwlnGetAmbientLight());
-            RpWorldAddLight(resource->unk_10, kwlnGetDirectionalLight());
+            RpWorldAddLight(resource->shadowCollision, kwlnGetAmbientLight());
+            RpWorldAddLight(resource->shadowCollision, kwlnGetDirectionalLight());
         }
         else
         {
@@ -1604,7 +1603,7 @@ void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource)
                 }
                 else if (resource->flags & COLLISCTL_FLAG_GROUNDSNAP)
                 {
-                    func_0049a250(resource->unk_10);
+                    func_0049a250(resource->shadowCollision);
                 }
                 else
                 {
@@ -1642,7 +1641,7 @@ void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource)
         }
         else if (resource->flags & COLLISCTL_FLAG_GROUNDSNAP)
         {
-            K_Clump_RenderVisibleAtomics(resource->unk_10);
+            K_Clump_RenderVisibleAtomics(resource->shadowCollision);
         }
     }
     else
@@ -1675,8 +1674,8 @@ void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource)
         }
         else if (resource->flags & COLLISCTL_FLAG_GROUNDSNAP)
         {
-            RpWorldRemoveLight(resource->unk_10, kwlnGetAmbientLight());
-            RpWorldRemoveLight(resource->unk_10, kwlnGetDirectionalLight());
+            RpWorldRemoveLight(resource->shadowCollision, kwlnGetAmbientLight());
+            RpWorldRemoveLight(resource->shadowCollision, kwlnGetDirectionalLight());
         }
         else
         {
@@ -1691,7 +1690,7 @@ void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource)
         }
         else if (resource->flags & COLLISCTL_FLAG_GROUNDSNAP)
         {
-            RpWorldRemoveCamera(resource->unk_10, camera);
+            RpWorldRemoveCamera(resource->shadowCollision, camera);
         }
         else
         {
@@ -1715,8 +1714,11 @@ void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource)
 #pragma opt_lifetimes on
 #pragma push
 #pragma opt_loop_invariants on
+/* With the field's lights swapped in and the camera moved into the field world, draws the resource's entries (and the
+ * debug / ground-snap world selected by the flags) and puts everything back; the sibling of K_Fldrc_DrawOpaque for
+ * the 'draw trans field' task. */
 // FUN_001b4720
-void func_001b4720(RwCamera* camera, FldrcRes* field)
+void K_Fldrc_DrawTransparent(RwCamera* camera, FldrcRes* field)
 {
     struct {
         RwMatrix orientation;
@@ -1745,7 +1747,7 @@ void func_001b4720(RwCamera* camera, FldrcRes* field)
         if (field->flags & 0x80000000) {
             RpWorldAddCamera(field->staticCollision, camera);
         } else if (field->flags & 0x40000000) {
-            RpWorldAddCamera(field->unk_10, camera);
+            RpWorldAddCamera(field->shadowCollision, camera);
         } else {
             RpWorldAddCamera(field->collisionWorld, camera);
         }
@@ -1757,8 +1759,8 @@ void func_001b4720(RwCamera* camera, FldrcRes* field)
             RpWorldAddLight(field->staticCollision, kwlnGetAmbientLight());
             RpWorldAddLight(field->staticCollision, kwlnGetDirectionalLight());
         } else if (field->flags & 0x40000000) {
-            RpWorldAddLight(field->unk_10, kwlnGetAmbientLight());
-            RpWorldAddLight(field->unk_10, kwlnGetDirectionalLight());
+            RpWorldAddLight(field->shadowCollision, kwlnGetAmbientLight());
+            RpWorldAddLight(field->shadowCollision, kwlnGetDirectionalLight());
         } else {
             RpWorldAddLight(field->collisionWorld, kwlnGetAmbientLight());
             RpWorldAddLight(field->collisionWorld, kwlnGetDirectionalLight());
@@ -1782,7 +1784,7 @@ void func_001b4720(RwCamera* camera, FldrcRes* field)
                 func_001a8140(fieldRender, 1);
             }
         } else if (field->flags & 0x40000000) {
-            void* fieldRender = field->unk_10;
+            void* fieldRender = field->shadowCollision;
             if (fieldRender != NULL) {
                 K_Clump_RenderVisibleAtomics(fieldRender);
             }
@@ -1805,8 +1807,8 @@ void func_001b4720(RwCamera* camera, FldrcRes* field)
             RpWorldRemoveLight(field->staticCollision, kwlnGetAmbientLight());
             RpWorldRemoveLight(field->staticCollision, kwlnGetDirectionalLight());
         } else if (field->flags & 0x40000000) {
-            RpWorldRemoveLight(field->unk_10, kwlnGetAmbientLight());
-            RpWorldRemoveLight(field->unk_10, kwlnGetDirectionalLight());
+            RpWorldRemoveLight(field->shadowCollision, kwlnGetAmbientLight());
+            RpWorldRemoveLight(field->shadowCollision, kwlnGetDirectionalLight());
         } else {
             RpWorldRemoveLight(field->collisionWorld, kwlnGetAmbientLight());
             RpWorldRemoveLight(field->collisionWorld, kwlnGetDirectionalLight());
@@ -1818,7 +1820,7 @@ void func_001b4720(RwCamera* camera, FldrcRes* field)
         if (field->flags & 0x80000000) {
             RpWorldRemoveCamera(field->staticCollision, camera);
         } else if (field->flags & 0x40000000) {
-            RpWorldRemoveCamera(field->unk_10, camera);
+            RpWorldRemoveCamera(field->shadowCollision, camera);
         } else {
             RpWorldRemoveCamera(field->collisionWorld, camera);
         }
@@ -1842,8 +1844,10 @@ void func_001b4720(RwCamera* camera, FldrcRes* field)
 #pragma push
 #pragma opt_lifetimes on
 #pragma opt_loop_invariants on
+/* Moves a resource set by an offset: the collision world / shadow collision / entry frames, every model, and every
+ * effect child position (rotated by `angle` first). */
 // FUN_001b4e00
-void FUN_001b4e00(FldrcRes* resource, const RwV3d* offset, f32 angle)
+void FldRc_Translate(FldrcRes* resource, const RwV3d* offset, f32 angle)
 {
     u32 i;
 
@@ -1864,7 +1868,7 @@ void FUN_001b4e00(FldrcRes* resource, const RwV3d* offset, f32 angle)
             RwMatrixOptimize(&frame->modelling, &tolerance);
             RwFrameUpdateObjects(frame);
         }
-        object = resource->unk_10;
+        object = resource->shadowCollision;
         if (object != NULL) {
             RwFrame* frame;
             RwV3d position;
@@ -1928,8 +1932,10 @@ void FUN_001b4e00(FldrcRes* resource, const RwV3d* offset, f32 angle)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_dead_assignments off
+/* Rotates a resource set about the Y axis by `angle`: the world / entry frames, every model, and the Euler y of every
+ * effect. */
 // FUN_001b5200
-void FUN_001b5200(FldrcRes* resource, f32 angle)
+void FldRc_RotateY(FldrcRes* resource, f32 angle)
 {
     u32 i;
     RwV3d axis;
@@ -1941,9 +1947,9 @@ void FUN_001b5200(FldrcRes* resource, f32 angle)
         {
             RwFrameRotate(((RwObject*)resource->collisionWorld)->parent, &axis, angle, rwCOMBINEPOSTCONCAT);
         }
-        if (resource->unk_10 != NULL)
+        if (resource->shadowCollision != NULL)
         {
-            RwFrameRotate(((RwObject*)resource->unk_10)->parent, &axis, angle, rwCOMBINEPOSTCONCAT);
+            RwFrameRotate(((RwObject*)resource->shadowCollision)->parent, &axis, angle, rwCOMBINEPOSTCONCAT);
         }
     }
     for (i = 0; i < resource->entryCount; i++)
@@ -1973,11 +1979,13 @@ void FUN_001b5200(FldrcRes* resource, f32 angle)
 #pragma opt_dead_assignments reset
 #pragma opt_loop_invariants reset
 
-/* measured: FUN_001b5380 nd 319 -> 0; retain each indexed record base across clone calls. */
+/* measured: FldRc_CloneRoom nd 319 -> 0; retain each indexed record base across clone calls. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Clones a field resource (clumps cloned, models cloned, effects copied), then rotates it by 90 x direction and
+ * places it at `position`; NULL for a resource that is already a clone (flag 1). */
 // FUN_001b5380
-FldrcRes* FUN_001b5380(FldrcRes* resource, const RwV3d* position, u16 direction)
+FldrcRes* FldRc_CloneRoom(FldrcRes* resource, const RwV3d* position, u16 direction)
 {
     FldrcRes* copy;
     u32 i;
@@ -1996,8 +2004,8 @@ FldrcRes* FUN_001b5380(FldrcRes* resource, const RwV3d* position, u16 direction)
         copy->collisionWorld = RpClumpClone(resource->collisionWorld);
         copy->staticCollision = K_Clump_CreateBuckets(copy->collisionWorld);
     }
-    if (resource->unk_10 != NULL) {
-        copy->unk_10 = RpClumpClone(resource->unk_10);
+    if (resource->shadowCollision != NULL) {
+        copy->shadowCollision = RpClumpClone(resource->shadowCollision);
     }
     copy->entryCount = resource->entryCount;
     for (i = 0; i < resource->entryCount; i++) {
@@ -2018,14 +2026,14 @@ FldrcRes* FUN_001b5380(FldrcRes* resource, const RwV3d* position, u16 direction)
         }
     }
     copy->colorA = resource->colorA;
-    FUN_001b5200(copy, angle);
-    FUN_001b4e00(copy, position, angle);
+    FldRc_RotateY(copy, angle);
+    FldRc_Translate(copy, position, angle);
     return copy;
 }
 #pragma pop
 
 // FUN_001b5610
-void FUN_001b5610(FldrcRes* resource, const f32* color)
+void FldRc_ScaleSurfaceProps(FldrcRes* resource, const f32* color)
 {
     u32 i;
     ResrcModelFld* node;
@@ -2035,23 +2043,25 @@ void FUN_001b5610(FldrcRes* resource, const f32* color)
     node = (ResrcModelFld*)MT_Scene_GetResListHead(10);
     if ((resource->flags & 1) != 0)
     {
-        FUN_001b60d0((u32)resource->collisionWorld, color);
+        FldRc_ScaleWorldSurfaceProps((u32)resource->collisionWorld, color);
     }
     for (i = 0; i < resource->entryCount; i++)
     {
         entry = &resource->entries[i];
-        FUN_001b60a0(*entry, color);
+        FldRc_ScaleClumpSurfaceProps(*entry, color);
     }
     while (node != NULL)
     {
         model = mdlGetClump(node->mdl);
-        FUN_001b60a0(model, color);
+        FldRc_ScaleClumpSurfaceProps(model, color);
         node = (ResrcModelFld*)node->base.next;
     }
 }
 
+/* Scales the 'per3modelMatColor' material colours of the collision world and the entries by the RGBA colour and sets
+ * every FLD model's colour to the colour x 255 (+ 0.5). */
 // FUN_001b56f0
-void func_001b56f0(FldrcRes* resource, const f32* color)
+void FldRc_ScaleMaterialColors(FldrcRes* resource, const f32* color)
 {
     u32 i;
     ResrcModelFld* node;
@@ -2062,12 +2072,12 @@ void func_001b56f0(FldrcRes* resource, const f32* color)
     node = (ResrcModelFld*)MT_Scene_GetResListHead(10);
     if ((resource->flags & 1) != 0)
     {
-        FUN_001b5e60((u32)resource->collisionWorld, color);
+        FldRc_ScaleWorldMaterialColors((u32)resource->collisionWorld, color);
     }
     for (i = 0; i < resource->entryCount; i++)
     {
         entry = &resource->entries[i];
-        FUN_001b5e30(*entry, color);
+        FldRc_ScaleClumpMaterialColors(*entry, color);
     }
     while (node != NULL)
     {
@@ -2114,38 +2124,38 @@ KwlnTask* K_Fldrc_CreateFilterTask(KwlnTask* parent)
                           K_Fldrc_DestroyFilterTask,
                           work);
 
-    work->unk_08 = 1;
-    work->unk_0c = 200;
+    work->filterType = 1;
+    work->alpha = 200;
 
     return task;
 }
 
 // FUN_001b5950
-void func_001b5950(KwlnTask* task, s32 value)
+void K_Fldrc_SetFilterIndex(KwlnTask* task, s32 value)
 {
-    FldrcFilterWork* work;
+    FldFilterWork* work;
 
-    work = (FldrcFilterWork*)task->workData;
+    work = (FldFilterWork*)task->workData;
     work->filterIndex = value;
     fldFilterBeginTransition(value, work->filterType, work->duration);
 }
 
 // FUN_001b5990
-void func_001b5990(KwlnTask* task, u32 value)
+void K_Fldrc_SetFilterType(KwlnTask* task, u32 value)
 {
-    FldrcFilterWork* work;
+    FldFilterWork* work;
 
-    work = (FldrcFilterWork*)task->workData;
+    work = (FldFilterWork*)task->workData;
     work->filterType = value;
     fldFilterBeginTransition(work->filterIndex, value, work->duration);
 }
 
 // FUN_001b59c0
-void func_001b59c0(KwlnTask* task, s32 value)
+void K_Fldrc_SetFilterDuration(KwlnTask* task, s32 value)
 {
-    FldrcFilterWork* work;
+    FldFilterWork* work;
 
-    work = (FldrcFilterWork*)task->workData;
+    work = (FldFilterWork*)task->workData;
     work->duration = value;
     fldFilterBeginTransition(work->filterIndex, work->filterType, value);
 }
@@ -2153,14 +2163,14 @@ void func_001b59c0(KwlnTask* task, s32 value)
 // FUN_001b5a00
 void K_Fldrc_SetFilterAlpha(KwlnTask* task, u32 value)
 {
-    FldrcFilterWork* work;
+    FldFilterWork* work;
 
-    work = (FldrcFilterWork*)task->workData;
+    work = (FldFilterWork*)task->workData;
     work->alpha = value;
-    FUN_001d5130(value);
+    K_FldFilter_SetAlpha(value);
 }
 // FUN_001b5a30
-void FUN_001b5a30(u8* color)
+void K_Fldrc_EnsureMaterialColorBackup(u8* color)
 {
     u32 value;
     u32 packed;
@@ -2193,8 +2203,10 @@ void K_Fldrc_SetMaterialColorUserData(u32 value, const u8* rgba)
     FUN_0048efa0(target, 0, (u32)rgba[2] | packed);
 }
 
+/* Material callback; on first use stores the material's colour packed in a 'per3modelMatColor' int user-data array,
+ * then sets the colour to that base times the RGBA scale (clamped to 255). */
 // FUN_001b5b50
-RpMaterial* FUN_001b5b50(RpMaterial* material, const f32* scale)
+RpMaterial* FldRc_ScaleMaterialColor(RpMaterial* material, const f32* scale)
 {
     u32 mode;
     u32 value;
@@ -2239,27 +2251,29 @@ RpMaterial* FUN_001b5b50(RpMaterial* material, const f32* scale)
 }
 
 // FUN_001B5DF0
-void *FUN_001b5df0(void *object, void *data)
+void *FldRc_ScaleAtomicMaterialColors(void *object, void *data)
 {
     u8 *atomic = object;
-    FUN_004932c0(((FldRcAtomic *)atomic)->geometry, FUN_001b5b50, data);
+    FUN_004932c0(((FldRcAtomic *)atomic)->geometry, FldRc_ScaleMaterialColor, data);
     return object;
 }
 
 // FUN_001b5e30
-void FUN_001b5e30(RpClump* clump, const void* scale)
+void FldRc_ScaleClumpMaterialColors(RpClump* clump, const void* scale)
 {
-    RpClumpForAllAtomics(clump, (void (*)())FUN_001b5df0, scale);
+    RpClumpForAllAtomics(clump, (void (*)())FldRc_ScaleAtomicMaterialColors, scale);
 }
 
 // FUN_001b5e60
-void FUN_001b5e60(u32 color, const void* scale)
+void FldRc_ScaleWorldMaterialColors(u32 color, const void* scale)
 {
-    FUN_0049a7c0(color, (void (*)())FUN_001b5b50, scale);
+    FUN_0049a7c0(color, (void (*)())FldRc_ScaleMaterialColor, scale);
 }
 
+/* Material callback; on first use stores the three floats at +0x0c in a 'per3modelMatProp' user-data array, then sets
+ * them to base x the RGB scale (clamped to 1.0). */
 // FUN_001b5e90
-void* FUN_001b5e90(FldrcLightParam* value, const f32* scale)
+void* FldRc_ScaleMaterialSurfaceProps(FldrcLightParam* value, const f32* scale)
 {
     u32 created;
     u32 target;
@@ -2294,26 +2308,26 @@ void* FUN_001b5e90(FldrcLightParam* value, const f32* scale)
 }
 
 // FUN_001B6060
-void *FUN_001b6060(void *object, void *data)
+void *FldRc_ScaleAtomicSurfaceProps(void *object, void *data)
 {
     u8 *atomic = object;
-    FUN_004932c0(((FldRcAtomic *)atomic)->geometry, FUN_001b5e90, data);
+    FUN_004932c0(((FldRcAtomic *)atomic)->geometry, FldRc_ScaleMaterialSurfaceProps, data);
     return object;
 }
 
 // FUN_001b60a0
-void FUN_001b60a0(RpClump* clump, const void* scale)
+void FldRc_ScaleClumpSurfaceProps(RpClump* clump, const void* scale)
 {
-    RpClumpForAllAtomics(clump, (void (*)())FUN_001b6060, scale);
+    RpClumpForAllAtomics(clump, (void (*)())FldRc_ScaleAtomicSurfaceProps, scale);
 }
 
 // FUN_001b60d0
-void FUN_001b60d0(u32 value, const void* scale)
+void FldRc_ScaleWorldSurfaceProps(u32 value, const void* scale)
 {
-    FUN_0049a7c0(value, (void (*)())FUN_001b5e90, scale);
+    FUN_0049a7c0(value, (void (*)())FldRc_ScaleMaterialSurfaceProps, scale);
 }
 // FUN_001b6100
-HCdvd* FUN_001b6100(s32 id)
+HCdvd* K_Fldrc_RequestEnv(s32 id)
 {
     char path[128];
     HCdvd* request;
@@ -2514,6 +2528,8 @@ s32 K_Fldrc_GetAltMinorId(u16 majorId, u16 minorId)
     }
     return result;
 }
+/* Update of the everyday script task: state 0 waits for the script file ('field/script/everyday.bf') to load and
+ * starts it (scrCreateTaskFromHeader, procedure 0), state 1 waits for that script task to end, state 2 stops. */
 // FUN_001b75e0
 void* K_Fldrc_UpdateEverydayScriptTask(KwlnTask* task)
 {

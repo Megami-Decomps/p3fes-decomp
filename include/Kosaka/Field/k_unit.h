@@ -64,7 +64,7 @@ typedef struct FldUnit
     KwlnTask* materialAnimTask;   // 0x178. Enemy material animation task (K_FldUnit_CreateEnemyMaterialAnimTask, enemy kind 2 only)
     struct KwlnTask* unk_17c;    // 0x17c. Sprite/effect task marker
     KwlnTask* badstatTask;        // 0x180. Bad status control task of a party unit (K_FldUnit_CreateBadstatCtlTask); its workData is a FldUnitStatusWork
-    s32 unk_184;                  // 0x184
+    s32 aiLevel;                  // 0x184. Level the field AI compares: a party unit's Persona level (datPersonaGetLevelByPcId, raised when it levels up), an enemy unit's mean member level (1000 for enemyKind 3 and the Reaper); K_FldEvent_WillEnemyEngage compares them
     s32 unk_188;                  // 0x188
     s32 enemyKind;                // 0x18c. Enemy kind: 0 for party units, 1/2/3/5 written by the enemy creator from the encounter mode, 4 by K_FldUnit_CreateReaper; the row of gUnitRadiusTable that the enemy think code reads
     u32 scaleIdx;                // 0x190. Index for an array of different scale (RwV3d)
@@ -170,12 +170,12 @@ void K_FldUnit_Destroy(FldUnit* unit);
 void K_FldUnit_DestroyAllPc(void);
 void K_FldUnit_DestroyAllEc(void);
 
-void func_001d0270(void);
-void K_FldUnit_CreatePcUnits(u16 charId);
-s32 func_001d0720(s32 targetCount);
-FldUnitData* func_001d0880(s32 ordinal, s32 targetCount);
-void func_001d0bc0(ResrcVecParam* output, u32 count);
-s32 func_001d0e40(void);
+void K_FldUnit_SuspendThinkTasks(void);
+void K_FldUnit_CreatePcUnits(u16 entryId);
+s32 K_FldUnit_SpawnEnemies(s32 targetCount);
+FldUnitData* K_FldUnit_PickEnemySpawnMarker(s32 ordinal, s32 targetCount);
+void K_FldUnit_PickPartySpawnMarkers(ResrcVecParam* output, u32 count);
+s32 K_FldUnit_GetEnemyCount(void);
 void K_FldUnit_RestorePcUnits(s32 isDungeon);
 void K_FldUnit_CreateEcModels(void);
 u32 K_FldUnit_AreAllEcModelsStreamed(void);
@@ -183,30 +183,30 @@ void K_FldUnit_RestoreEcUnits(void);
 void K_FldUnit_ReleaseSceneRes(FldUnit* unit, s32 destroyModel);
 void K_FldUnit_ReleasePcSceneRes(s32 includeHero);
 void K_FldUnit_ReleaseEcSceneRes(s32 destroyModel);
-void func_001d1860(u32 value);
-void func_001d1910(void);
-void func_001d19d0(void);
+void K_FldUnit_SetPcShadowsPaused(u32 value);
+void K_FldUnit_HidePcModels(void);
+void K_FldUnit_ShowPcModels(void);
 u32 func_001d1a90(void);
-void func_001d1b60(void);
-void func_001d1c20(void);
+void K_FldUnit_HideEcModels(void);
+void K_FldUnit_ShowEcModels(void);
 u32 func_001d1ce0(void);
-void func_001d1db0(FldObject* object, const ResrcVecParam* source, u32 resourceId);
-void func_001d1fa0(void);
-void func_001d2210(void);
-void func_001d22a0(FldObject* object);
-ResrcVecParam* func_001d2300(s32 ordinal, s32 maxCount);
-void func_001d2610(void);
-void func_001d2a10(void);
+void K_FldObject_CreateModel(FldObject* object, const ResrcVecParam* source, u32 resourceId);
+void K_FldObject_PlaceFloorObjects(void);
+void K_FldObject_RecreateModels(void);
+void K_FldObject_Destroy(FldObject* object);
+ResrcVecParam* K_FldObject_PickSpawnMarker(s32 ordinal, s32 maxCount);
+void K_FldDungeon_PlaceTeleportPad(void);
+void K_FldUnit_RebuildEventGrid(void);
 void* K_FldUnit_UpdateEnemyPopSchedulerTask(KwlnTask* task);
 void K_FldUnit_DestroyEnemyPopSchedulerTask(KwlnTask* task);
 KwlnTask* K_FldUnit_CreateEnemyPopSchedulerTask(KwlnTask* parent);
-u32 func_001d3790(KwlnTask* task);
+u32 K_FldUnit_IsEnemyPopReady(KwlnTask* task);
 void K_FldUnit_SetEnemyPopPaused(KwlnTask* task, u32 value);
 void func_001d3810(KwlnTask* task, u32 value);
 s32 K_FldUnit_GetReaperCountdownStage(KwlnTask* task);
-s32 func_001d38a0(KwlnTask* task);
-void func_001d38d0(KwlnTask* task, s32 multiplier);
-void func_001d39c0(KwlnTask* task);
+s32 K_FldUnit_GetReaperSecondsRemaining(KwlnTask* task);
+void K_FldUnit_ShortenReaperLimit(KwlnTask* task, s32 multiplier);
+void K_FldUnit_SummonReaperNow(KwlnTask* task);
 void* K_FldUnit_UpdateEnemyMaterialAnimTask(KwlnTask* task);
 void K_FldUnit_DestroyEnemyMaterialAnimTask(KwlnTask* task);
 KwlnTask* K_FldUnit_CreateEnemyMaterialAnimTask(KwlnTask* parent, Model* model);
@@ -217,40 +217,40 @@ void K_FldUnit_DestroyPcBadstatTasks(void);
 void K_FldUnit_LoadEnemyTable(void);
 
 /* Existing callers use the auto-generated uppercase spellings. */
-#define func_001d0270 func_001d0270
-#define func_001d0720 func_001d0720
-#define func_001d0880 func_001d0880
-#define func_001d0bc0 func_001d0bc0
-#define func_001d0e40 func_001d0e40
-#define func_001d1860 func_001d1860
-#define func_001d1910 func_001d1910
-#define func_001d19d0 func_001d19d0
+#define K_FldUnit_SuspendThinkTasks K_FldUnit_SuspendThinkTasks
+#define K_FldUnit_SpawnEnemies K_FldUnit_SpawnEnemies
+#define K_FldUnit_PickEnemySpawnMarker K_FldUnit_PickEnemySpawnMarker
+#define K_FldUnit_PickPartySpawnMarkers K_FldUnit_PickPartySpawnMarkers
+#define K_FldUnit_GetEnemyCount K_FldUnit_GetEnemyCount
+#define K_FldUnit_SetPcShadowsPaused K_FldUnit_SetPcShadowsPaused
+#define K_FldUnit_HidePcModels K_FldUnit_HidePcModels
+#define K_FldUnit_ShowPcModels K_FldUnit_ShowPcModels
 #define func_001d1a90 func_001d1a90
-#define func_001d1b60 func_001d1b60
-#define func_001d1c20 func_001d1c20
+#define K_FldUnit_HideEcModels K_FldUnit_HideEcModels
+#define K_FldUnit_ShowEcModels K_FldUnit_ShowEcModels
 #define func_001d1ce0 func_001d1ce0
-#define func_001d1db0 func_001d1db0
-#define func_001d1fa0 func_001d1fa0
-#define func_001d2210 func_001d2210
-#define func_001d22a0 func_001d22a0
-#define func_001d2300 func_001d2300
-#define func_001d2610 func_001d2610
-#define func_001d2a10 func_001d2a10
+#define K_FldObject_CreateModel K_FldObject_CreateModel
+#define K_FldObject_PlaceFloorObjects K_FldObject_PlaceFloorObjects
+#define K_FldObject_RecreateModels K_FldObject_RecreateModels
+#define K_FldObject_Destroy K_FldObject_Destroy
+#define K_FldObject_PickSpawnMarker K_FldObject_PickSpawnMarker
+#define K_FldDungeon_PlaceTeleportPad K_FldDungeon_PlaceTeleportPad
+#define K_FldUnit_RebuildEventGrid K_FldUnit_RebuildEventGrid
 #define func_001d32a0 func_001d32a0
 #define func_001d36c0 func_001d36c0
 #define func_001d36f0 func_001d36f0
-#define func_001d3790 func_001d3790
+#define K_FldUnit_IsEnemyPopReady K_FldUnit_IsEnemyPopReady
 #define func_001d3810 func_001d3810
-#define func_001d38a0 func_001d38a0
-#define func_001d38d0 func_001d38d0
-#define func_001d39c0 func_001d39c0
+#define K_FldUnit_GetReaperSecondsRemaining K_FldUnit_GetReaperSecondsRemaining
+#define K_FldUnit_ShortenReaperLimit K_FldUnit_ShortenReaperLimit
+#define K_FldUnit_SummonReaperNow K_FldUnit_SummonReaperNow
 #define func_001d3a30 func_001d3a30
 #define func_001d3c10 func_001d3c10
 #define func_001d3c40 func_001d3c40
 #define func_001d3ce0 func_001d3ce0
 #define func_001d40b0 func_001d40b0
 #define func_001d40e0 func_001d40e0
-#define func_001d43e0 func_001d43e0
+#define K_FldEnemy_InstallTable K_FldEnemy_InstallTable
 void K_FldUnit_ResetPcModelSlots(void);
 
 #endif

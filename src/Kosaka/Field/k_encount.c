@@ -45,11 +45,14 @@ extern f32 acosf(f32 value);
 /* W423 retained parent/task local merge: nd16/object356/window368
  * (0.044944) -> nd14/356/368 (0.039326); parentTask carries the created
  * task through destruction, cylinder creation, and return. */
-/* measured: K_Encount_001d78c0 nd 49 -> 14 with scoped opt_lifetimes (retail frees the loop temporaries early), -> 0 with a separate pointer local per weight loop. */
+/* measured: K_Encount_PickWeightedObjectEntry nd 49 -> 14 with scoped opt_lifetimes (retail frees the loop temporaries early), -> 0 with a separate pointer local per weight loop. */
 #pragma push
 #pragma opt_lifetimes on
+/* Weighted pick of an object entry: selects the 15-entry EncounterGroup of the floor's area (objectGroupId, per the
+ * dungeon / boss map ranges), adds up the weights (entries flagged 1 count double while the floor effect is 2),
+ * asserts a non-zero total and returns the entry whose cumulative weight passes RpRandom() % total. */
 // FUN_001d78c0
-EncounterGroupEntry* K_Encount_001d78c0(u32 mapId, u16 flag, u32 areaId)
+EncounterGroupEntry* K_Encount_PickWeightedObjectEntry(u32 mapId, u16 flag, u32 areaId)
 {
     s32 roll;
     EncounterGroupEntry* chosen;
@@ -82,7 +85,7 @@ EncounterGroupEntry* K_Encount_001d78c0(u32 mapId, u16 flag, u32 areaId)
         return NULL;
     }
     multiplier = 1;
-    if (K_FldDungeon_GetEncounterResult() == 2)
+    if (K_FldDungeon_GetFloorEffect() == 2)
     {
         multiplier = 2;
     }
@@ -133,11 +136,13 @@ EncounterGroupEntry* K_Encount_001d78c0(u32 mapId, u16 flag, u32 areaId)
 
 
 
-/* measured: func_001d7b70 nd 144 -> 0 with scoped opt_loop_invariants (retail loads each count once) and one counter per loop. */
+/* measured: K_Encount_GetCombatantUnit nd 144 -> 0 with scoped opt_loop_invariants (retail loads each count once) and one counter per loop. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Maps a flat combatant index (party members first, then the living members of every enemy unit) to the DatUnit of
+ * that combatant; NULL past the end. */
 // FUN_001d7b70
-static DatUnit* func_001d7b70(KwlnTask* task, s32 index)
+static DatUnit* K_Encount_GetCombatantUnit(KwlnTask* task, s32 index)
 {
     EncounterWork* work;
     s32 pcIndex;
@@ -171,8 +176,9 @@ static DatUnit* func_001d7b70(KwlnTask* task, s32 index)
 /* measured: opt_loop_invariants hoists the encounter index base in the typed walk (nd 98 -> 0). */
 #pragma push
 #pragma opt_loop_invariants on
+/* The same flat walk as K_Encount_GetCombatantUnit but returns the FldUnit that owns the combatant. */
 // FUN_001D7C60
-static FldUnit* func_001d7c60(KwlnTask* task, s32 flatIndex)
+static FldUnit* K_Encount_GetCombatantFldUnit(KwlnTask* task, s32 flatIndex)
 {
     s32 unitIndex;
     s32 flatUnitIndex;
@@ -233,8 +239,13 @@ static inline FldUnit** encounterEnemySlot(EncounterWork* work, u32 index)
     return &work->ec[index];
 }
 
+/* Update of the 'battle(kosaka)' task: the automatic field fight between a party unit and an enemy unit. State 0
+ * centres the effect between them, turns both to face each other, counts the combatants and picks a random living
+ * attacker; state 1 waits `duration` frames, lets the selected combatant attack a random living opponent (a Reaper
+ * fight skips the party's attack), updates the party panel, destroys defeated enemy units and the effect when one
+ * side is down; state 2 stops the task. */
 // FUN_001d7d40
-void* func_001d7d40(KwlnTask* task)
+void* K_Encount_UpdateBattleTask(KwlnTask* task)
 {
     RwV3d center;
     RwV3d direction;
@@ -353,7 +364,7 @@ void* func_001d7d40(KwlnTask* task)
             }
             encounter->totalActive = encounter->pcTotal + encounter->ecTotal;
             work->selectedFlatIndex = RpRandom() % work->totalActive;
-            while (datCalcIsDead(func_001d7b70(task, work->selectedFlatIndex), 0) != 0)
+            while (datCalcIsDead(K_Encount_GetCombatantUnit(task, work->selectedFlatIndex), 0) != 0)
             {
                 work->selectedFlatIndex++;
                 if (work->selectedFlatIndex >= work->totalActive)
@@ -375,7 +386,7 @@ void* func_001d7d40(KwlnTask* task)
                 {
                     if (work->reaperFlag == 0)
                     {
-                        if (func_001fc720(func_001d7b70(task, work->selectedFlatIndex)) != 0)
+                        if (func_001fc720(K_Encount_GetCombatantUnit(task, work->selectedFlatIndex)) != 0)
                         {
                             position = mdlGetMatrix(work->pc[work->selectedFlatIndex]->mdl)->pos;
                             K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[6], &position);
@@ -393,14 +404,14 @@ void* func_001d7d40(KwlnTask* task)
                             encounter = (EncounterWork*)task->workData;
                             do
                             {
-                                victim = func_001d7b70(task, RpRandom() % encounter->ecTotal + encounter->pcTotal);
+                                victim = K_Encount_GetCombatantUnit(task, RpRandom() % encounter->ecTotal + encounter->pcTotal);
                             } while (victim->hp <= 0);
-                            func_001fc590(func_001d7b70(task, work->selectedFlatIndex), victim);
-                            unit = func_001d7c60(task, work->selectedFlatIndex);
+                            func_001fc590(K_Encount_GetCombatantUnit(task, work->selectedFlatIndex), victim);
+                            unit = K_Encount_GetCombatantFldUnit(task, work->selectedFlatIndex);
                             level = datPersonaGetLevelByPcId(unit->charId);
-                            if ((u32)unit->unk_184 < level)
+                            if ((u32)unit->aiLevel < level)
                             {
-                                unit->unk_184 = level;
+                                unit->aiLevel = level;
                                 if (K_Field_Get()->partyPanelTask != NULL)
                                 {
                                     func_0018bee0(K_Field_Get()->partyPanelTask, unit->charId, 3);
@@ -419,9 +430,9 @@ void* func_001d7d40(KwlnTask* task)
                     encounter = (EncounterWork*)task->workData;
                     do
                     {
-                        victim = func_001d7b70(task, RpRandom() % encounter->pcTotal);
+                        victim = K_Encount_GetCombatantUnit(task, RpRandom() % encounter->pcTotal);
                     } while (victim->hp <= 0);
-                    func_001fc590(func_001d7b70(task, work->selectedFlatIndex), victim);
+                    func_001fc590(K_Encount_GetCombatantUnit(task, work->selectedFlatIndex), victim);
                 }
                 dead = 0;
                 for (pcIndex = 0; pcIndex < work->pcCount; pcIndex++)
@@ -479,7 +490,7 @@ void* func_001d7d40(KwlnTask* task)
                                 }
                                 K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[4], &ecPosition);
                                 K_FldUnit_Destroy(*encounterEnemySlot(work, ecIndex));
-                                func_001d2a10();
+                                K_FldUnit_RebuildEventGrid();
                                 *encounterEnemySlot(work, ecIndex) = NULL;
                                 work->ecCount--;
                                 for (compactIndex = 0; compactIndex < work->ecCount; compactIndex++)
@@ -516,7 +527,7 @@ void* func_001d7d40(KwlnTask* task)
                             {
                                 work->selectedFlatIndex = 0;
                             }
-                        } while (datCalcIsDead(func_001d7b70(task, work->selectedFlatIndex), 0) != 0);
+                        } while (datCalcIsDead(K_Encount_GetCombatantUnit(task, work->selectedFlatIndex), 0) != 0);
                         if (work->duration > 0x16)
                         {
                             work->duration = 0x16;
@@ -570,8 +581,10 @@ void* func_001d7d40(KwlnTask* task)
 /* Return the closest camera point to the controlled character. */
 
 
+/* Destroy of the 'battle(kosaka)' task: for each party unit may roll func_002ffb00 (50%, flag 0xC22 clear, scenario
+ * 0) and restores its party panel entry when it survived, frees the task's slot in gFldEncounterTasks and the work. */
 // FUN_001d89b0
-void func_001d89b0(KwlnTask* task)
+void K_Encount_DestroyBattleTask(KwlnTask* task)
 {
     EncounterWork* work;
     u32 i;

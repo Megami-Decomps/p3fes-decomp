@@ -37,26 +37,8 @@ void* memcpy(void* dst, const void* src, int size);
 extern void func_004cb420(RwFrame* parent, RwFrame* child);
 extern void func_004cb590(RwFrame* frame);
 extern RwFrame* func_004caf10(void);
-typedef struct FldFilterCameraWork
-{
-    u32 state;                 // 0x00
-    u32 flags;                 // 0x04
-    u32 type;                  // 0x08
-    RwFrame* frame;            // 0x0c
-    RwFrame* parentFrame;      // 0x10
-    RwV3d posOffset;            // 0x14
-    f32 xzDeadZone;            // 0x20
-    f32 yDeadZone;             // 0x24
-    u8 unknown28[0x1c];         // 0x28
-    KwlnTask* pointTask0;       // 0x44
-    KwlnTask* pointTask1;       // 0x48
-    KwlnTask* pointTask2;       // 0x4c
-    u8 unknown50[0x10];         // 0x50
-    RwV3d cameraPoints[9];       // 0x60
-    ResrcModelChar* playerResrc;// 0xcc
-} FldFilterCameraWork;
-extern void* K_FldFilter_UpdateFieldCameraControlerTask(KwlnTask* cameraTask);
-extern void K_FldFilter_DestroyFieldCameraControlerTask(KwlnTask* cameraTask);
+extern void* FldCamera_UpdateFieldCameraControlerTask(KwlnTask* cameraTask);
+extern void FldCamera_DestroyFieldCameraControlerTask(KwlnTask* cameraTask);
 
 
 
@@ -91,17 +73,19 @@ static const RwV3d sKFldCameraUpAxis = { 0.0f, 1.0f, 0.0f }; // 00683a98
  * subsets of common_subs / propagation / dead_assignments / dead_code / strength_reduction off, and 35 undocumented opt_*
  * names; level 1 with those five knobs back on is still 0 edits, so it is a level-gated backend copy pass with no knob.
  * H003 waiver, measured for this function only: the pair at file scope breaks 9 of the unit's 19 other functions, and the
- * neighbours by address K_FldFilter_UpdateFieldCameraControlerTask (0 -> 101 edits), K_FldFilter_InitQuads (0 -> 86), K_FldFilter_Main (183 -> 226) get worse. */
+ * neighbours by address FldCamera_UpdateFieldCameraControlerTask (0 -> 101 edits), K_FldFilter_InitQuads (0 -> 86), K_FldFilter_Main (183 -> 226) get worse. */
 #pragma push
 #pragma optimization_level 1
 #pragma opt_common_subs on
+/* Creates the 'field camera controler' task: allocates its 0xd0-byte work, creates its own camera frame and inserts
+ * it between the main camera's frame and that frame's parent, and creates the dead-zone cylinder task. */
 // FUN_001d5a90
 KwlnTask* K_FldCamera_CreateFieldCameraControlerTask(KwlnTask* parentTask)
 {
     RwFrame** parentFrame;
     RwFrame** frame;
     KwlnTask* task;
-    FldFilterCameraWork* work;
+    FldCamera* work;
 
     work = RwCalloc(1, 0xd0, rwMEMHINTDUR_GLOBAL);
     if (work == NULL)
@@ -111,8 +95,8 @@ KwlnTask* K_FldCamera_CreateFieldCameraControlerTask(KwlnTask* parentTask)
     task = kwlnTaskCreateWithAutoPriority(parentTask,
                                           10,
                                           "field camera controler",
-                                          K_FldFilter_UpdateFieldCameraControlerTask,
-                                          K_FldFilter_DestroyFieldCameraControlerTask,
+                                          FldCamera_UpdateFieldCameraControlerTask,
+                                          FldCamera_DestroyFieldCameraControlerTask,
                                           work);
     frame = &work->frame;
     *frame = func_004caf10();
@@ -146,8 +130,10 @@ u32 K_FldCamera_GetType(KwlnTask* fldCameraTask)
     return ((FldCamera*)fldCameraTask->workData)->type;
 }
 
+/* Stores the camera type; for types 3 and 4 it samples nine path points from the field's camera curve (every 0.125)
+ * and shows the three debug point tasks, for the other types it destroys the dead-zone and point tasks. */
 // FUN_001d5c10
-void func_001d5c10(KwlnTask* fldCameraTask, u32 type)
+void K_FldCamera_SetType(KwlnTask* fldCameraTask, u32 type)
 {
     FldCamera* fldCamera;
     FldrcRes* res;
@@ -168,7 +154,7 @@ void func_001d5c10(KwlnTask* fldCameraTask, u32 type)
         {
             res = K_Field_Get()->rcRes[0];
             FUN_0048d480((f32)i * 0.125f, res->curve, 10,
-                         &fldCamera->deadZonePath[i], NULL);
+                         &fldCamera->cameraPoints[i], NULL);
         }
         if (fldCamera->pointTask0 == NULL)
         {
@@ -209,8 +195,10 @@ RwV3d* K_FldCamera_GetPos(KwlnTask* fldCameraTask)
 {
     return &((FldCamera*)fldCameraTask->workData)->frame->modelling.pos;
 }
+/* For camera type 0 turns the main camera's frame about the world up axis by `amount` degrees and re-aims it at the
+ * origin (K_ClumpLookAtBasis). */
 // FUN_001d5e30
-void func_001d5e30(KwlnTask* fldCameraTask, f32 amount)
+void K_FldCamera_RotateAroundUp(KwlnTask* fldCameraTask, f32 amount)
 {
     FldCamera* fldCamera;
     RwCamera* camera;
@@ -252,7 +240,7 @@ void K_FldCamera_SetPlayerResrcByTypeid(KwlnTask* fldCameraTask, u16 resTypeId)
     }
 }
 
-// FUN_001d5f90. Retail repeats the body of func_001d5e30 inline for both rotation steps.
+// FUN_001d5f90. Retail repeats the body of K_FldCamera_RotateAroundUp inline for both rotation steps.
 void* K_FldCamera_UpdateFieldCameraRotationTask(KwlnTask* cameraRotationTask)
 {
     FldCameraRotationWork* work;
@@ -334,11 +322,13 @@ void K_FldCamera_DestroyFieldCameraRotationTask(KwlnTask* cameraRotationTask)
 
 extern f32 KDraw_MatrixYawDeg(const RwMatrix* matrix);
 
-/* measured: func_001d6270 nd 244 -> 0 with opt_loop_invariants for the angle wraps. */
+/* measured: K_FldCamera_CreateRotationToPlayerHeadingTask nd 244 -> 0 with opt_loop_invariants for the angle wraps. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Creates the 'field camera rotation' task; its angleDelta turns the camera to the hero's yaw (heading -1: snapped to
+ * the nearest 0 / 90 / 180 / 270 degrees, otherwise yaw + heading) by the shorter way round. */
 // FUN_001D6270
-KwlnTask* func_001d6270(KwlnTask* parentTask, s32 duration, s32 heading)
+KwlnTask* K_FldCamera_CreateRotationToPlayerHeadingTask(KwlnTask* parentTask, s32 duration, s32 heading)
 {
     KwlnTask* task;
     FldCameraRotationWork* work;
@@ -406,11 +396,11 @@ KwlnTask* func_001d6270(KwlnTask* parentTask, s32 duration, s32 heading)
 }
 #pragma pop
 
-/* measured: func_001d6630 nd 179 -> 0 with opt_loop_invariants for the angle wraps. */
+/* measured: K_FldCamera_CreateRotationToHeadingTask nd 179 -> 0 with opt_loop_invariants for the angle wraps. */
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_001d6630
-KwlnTask* func_001d6630(KwlnTask* parentTask, s32 duration, s32 heading)
+KwlnTask* K_FldCamera_CreateRotationToHeadingTask(KwlnTask* parentTask, s32 duration, s32 heading)
 {
     KwlnTask* task;
     FldCameraRotationWork* work;
@@ -507,6 +497,8 @@ void K_FldCamera_SaveCmr(FldCameraRuntimeCmr* cmr, KwlnTask* fldCameraTask)
     *cmr = *(FldCameraRuntimeCmr*)data;
 }
 
+/* Restores a saved camera record (K_FldCamera_SaveCmr): fov, frame matrix, type (K_FldCamera_SetType), offsets and
+ * dead zones, then re-aims for types 0 / 5 (rotate by 0) and 2 (look at the target frame). */
 // FUN_001d69e0
 void K_FldCamera_RestoreCmr(KwlnTask* fldCameraTask, const FldCameraRuntimeCmr* cmr)
 {
@@ -522,7 +514,7 @@ void K_FldCamera_RestoreCmr(KwlnTask* fldCameraTask, const FldCameraRuntimeCmr* 
     FUN_004cb7f0(
         (RwFrame*)kwlnGetMainCamera()->object.object.parent,
         &runtime->mat, 0);
-    func_001d5c10(task, runtime->type);
+    K_FldCamera_SetType(task, runtime->type);
 
     ((FldCamera*)task->workData)->posOffset = runtime->posOffset;
     ((FldCamera*)task->workData)->xzDeadZone = runtime->xzDeadZone;
@@ -532,7 +524,7 @@ void K_FldCamera_RestoreCmr(KwlnTask* fldCameraTask, const FldCameraRuntimeCmr* 
     {
         case 0:
         case 5:
-            func_001d5e30(K_Field_Get()->cameraCtlTask, 0.0f);
+            K_FldCamera_RotateAroundUp(K_Field_Get()->cameraCtlTask, 0.0f);
             break;
         case 2:
             cameraFrame =
@@ -546,6 +538,8 @@ void K_FldCamera_RestoreCmr(KwlnTask* fldCameraTask, const FldCameraRuntimeCmr* 
             break;
     }
 }
+/* Requests the field's .CMR camera file ('field/env/fNNN_NNN.CMR') when it exists; returns NULL without a field,
+ * (HCdvd*)1 when a field pack is in use. */
 // FUN_001d6b10
 HCdvd* K_FldCamera_RequestCmr(void)
 {
@@ -583,9 +577,9 @@ static inline void FldCamera_ApplyCmr(CmrFile* cmr)
     K_View_SetFov(kwlnGetMainCamera(), cmr->fov);
     cameraFrame = (RwFrame*)kwlnGetMainCamera()->object.object.parent;
     FUN_004cb7f0(cameraFrame, &cmr->mat, 0);
-    func_001d5c10(K_Field_Get()->cameraCtlTask, cmr->type);
+    K_FldCamera_SetType(K_Field_Get()->cameraCtlTask, cmr->type);
     ((FldCamera*)K_Field_Get()->cameraCtlTask->workData)->posOffset = cmr->posOffset;
-    if (cmr->xzDeadZone == 0.0f && K_Scene_001a0250() == false)
+    if (cmr->xzDeadZone == 0.0f && K_Scene_IsRandomDungeonFloor() == false)
     {
         cmr->xzDeadZone = 50.0f;
     }
@@ -596,7 +590,7 @@ static inline void FldCamera_ApplyCmr(CmrFile* cmr)
     {
     case 0:
     case 5:
-        func_001d5e30(K_Field_Get()->cameraCtlTask, 0.0f);
+        K_FldCamera_RotateAroundUp(K_Field_Get()->cameraCtlTask, 0.0f);
         break;
     case 2:
         cameraFrame = (RwFrame*)kwlnGetMainCamera()->object.object.parent;
@@ -672,8 +666,10 @@ u32 K_FldCamera_ReadCmr(HCdvd* cmrRequest, RwMatrix* matrix, f32* fov, u32* type
 }
 #pragma pop
 
+/* Takes the scene's RESRC_TYPE_20 camera resource and sets the main camera's fov, matrix, type, offsets and dead
+ * zones from it (xzDeadZone 50 when 0 outside a dungeon), then re-aims for types 0 / 5 and 2. */
 // FUN_001d70a0
-void func_001d70a0(void)
+void K_FldCamera_ApplySceneCameraResource(void)
 {
     FldCameraResource* resource;
     KwlnTask* task;
@@ -694,11 +690,11 @@ void func_001d70a0(void)
     thunk_FUN_004c2330(&matrix, resource->matrix);
     FUN_004cb7f0((RwFrame*)kwlnGetMainCamera()->object.object.parent,
                  &matrix, 0);
-    func_001d5c10(K_Field_Get()->cameraCtlTask, resource->type);
+    K_FldCamera_SetType(K_Field_Get()->cameraCtlTask, resource->type);
     ((FldCamera*)K_Field_Get()->cameraCtlTask->workData)->posOffset =
         resource->posOffset;
 
-    if (resource->xzDeadZone == 0.0f && K_Scene_001a0250() == false)
+    if (resource->xzDeadZone == 0.0f && K_Scene_IsRandomDungeonFloor() == false)
     {
         resource->xzDeadZone = 50.0f;
     }
@@ -714,7 +710,7 @@ void func_001d70a0(void)
     {
     case 0:
     case 5:
-        func_001d5e30(K_Field_Get()->cameraCtlTask, 0.0f);
+        K_FldCamera_RotateAroundUp(K_Field_Get()->cameraCtlTask, 0.0f);
         break;
     case 2:
         cameraFrame =
@@ -755,8 +751,11 @@ void K_FldCamera_LoadOpmap(void)
 /* Measured: opt_loop_invariants hoists the table-record address out of both slot loops (retail loads it once before each); nd 24 -> 5 -> 0 with a separate accumulator for the second loop. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Reads the area's EncountTable (dungeon maps only, -1 otherwise), picks a rate bucket from rates[0..2] (kind 1 =
+ * slots 0..19, 2 = slots 20..24, 4 = slots 25..29; the floor effect 3 forces kind 4), then a weighted slot; returns
+ * (kind << 16) | encounter id. */
 // FUN_001d7300
-u32 K_Encount_001d7300(u32 mapId, u16 flag, u32 areaId)
+u32 K_Encount_PickEnemyEncounter(u32 mapId, u16 flag, u32 areaId)
 {
     EncounterAreaData* areas;
     EncountTable* table;
@@ -811,7 +810,7 @@ u32 K_Encount_001d7300(u32 mapId, u16 flag, u32 areaId)
         first = 25;
         last = 30;
     }
-    if (K_FldDungeon_GetEncounterResult() == 3)
+    if (K_FldDungeon_GetFloorEffect() == 3)
     {
         kind = 4;
         first = 25;
@@ -845,7 +844,7 @@ u32 K_Encount_001d7300(u32 mapId, u16 flag, u32 areaId)
 #pragma pop
 
 // FUN_001d75f0
-u32 K_Encount_001d75f0(u16 mapId, u16 flag, u16 areaId)
+u32 K_Encount_GetFloorEnemyCount(u16 mapId, u16 flag, u16 areaId)
 {
     u32 result;
     int map;
@@ -857,11 +856,11 @@ u32 K_Encount_001d75f0(u16 mapId, u16 flag, u16 areaId)
         (0x33 <= map && map <= 0x3a) ||
         (0x47 <= map && map < 0x4f))
     {
-        result = gFldEncountAreas[areaId].unk_03;
+        result = gFldEncountAreas[areaId].enemyCount;
     }
     else if (0x1e <= map && map < 0x28)
     {
-        result = gFldEncountMaps[map - 30].areas[0].unk_03;
+        result = gFldEncountMaps[map - 30].areas[0].enemyCount;
     }
     return result;
 }
@@ -889,7 +888,7 @@ u32 K_Encount_001d76e0(u16 mapId, u16 flag, u16 areaId)
 }
 
 // FUN_001d77d0
-u8 K_Encount_001d77d0(u32 mapId, u16 flag, u32 areaId)
+u8 K_Encount_GetFloorObjectCount(u32 mapId, u16 flag, u32 areaId)
 {
     u8 result;
     int map;
@@ -903,13 +902,13 @@ u8 K_Encount_001d77d0(u32 mapId, u16 flag, u32 areaId)
     {
         EncounterAreaData* table = gFldEncountAreas;
 
-        result = table[areaId & 0xffff].unk_04;
+        result = table[areaId & 0xffff].objectCount;
     }
     else if (0x1e <= map && map < 0x28)
     {
         EncounterMapData* table = gFldEncountMaps;
 
-        result = table[map - 30].areas[0].unk_04;
+        result = table[map - 30].areas[0].objectCount;
     }
     return result;
 }

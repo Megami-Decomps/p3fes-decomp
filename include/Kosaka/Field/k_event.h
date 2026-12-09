@@ -16,7 +16,7 @@ typedef struct HCdvd HCdvd;
 typedef struct FldObject FldObject;
 
 /* One cell of the 4x4 event grid (0xc4 bytes): the units standing in it, then the collision-table
- * objects registered to it (both lists end at a null entry, at most 24 each: func_001d2a10 asserts it), then
+ * objects registered to it (both lists end at a null entry, at most 24 each: K_FldUnit_RebuildEventGrid asserts it), then
  * the dungeon teleport when its marker lies in the cell. */
 typedef struct FldEventCell
 {
@@ -41,13 +41,10 @@ typedef enum
     FLDEVENT_TYPE_DESTROY = 0x20
 } FldEventType;
 
-// 4 bytes
+// 4 bytes on the PS2 target (the work is RwCalloc'd with sizeof)
 typedef struct FldDrawCmd
 {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-    u8 unk_03;
+    const char* text; // 0x00. Text the 'draw command' task draws every update (FUN_003b2cb0); K_FldEvent_SetDrawCmdText stores it, NULL for none
 } FldDrawCmd;
 
 // 24 bytes. Per-weapon timing of the hero's field attack swing, indexed by weapon type
@@ -62,6 +59,10 @@ typedef struct FldEventWeaponTiming
     f32 hitFov;      // 0x10. Field of view of the hit test
     f32 hitRange;    // 0x14. Range of the hit test
 } FldEventWeaponTiming;
+
+// 007ce294. The eight swing timings (one per weapon type) that follow the six YUnitRadius rows in the loaded field/table/enemy.bin:
+// K_FldUnit_LoadEnemyTable and K_FldEnemy_InstallTable point it at gUnitRadiusTable[6] once the file is copied
+extern FldEventWeaponTiming* gFldWeaponTimings;
 
 // 288 bytes
 typedef struct FldEvent
@@ -104,11 +105,11 @@ typedef struct FldEvent
 typedef char FldEventSizeCheck[(sizeof(FldEvent) == 0x120) ? 1 : -1];
 
 u32 FldEvent_HasLineOfSight(const RwMatrix* viewerMat, const RwV3d* targetPos, f32 fov, f32 maxDist);
-u32 func_001c65e0(const FldUnit* unit);
-FldUnit* func_001c6720(const FldUnit* unit, f32 maxDist);
-FldUnit* func_001c6d70(const FldUnit* unit, f32 maxDist);
-s32 func_001c6dd0(const FldUnit* unit, f32 maxDist);
-FldObject* func_001c7270(const FldUnit* unit, f32 maxDist);
+u32 K_FldEvent_WillEnemyEngage(const FldUnit* unit);
+FldUnit* K_FldEvent_FindNearestVisibleEnemy(const FldUnit* unit, f32 maxDist);
+FldUnit* K_FldEvent_FindNearestPcUnit(const FldUnit* unit, f32 maxDist);
+s32 K_FldEvent_FindNearestPcIndex(const FldUnit* unit, f32 maxDist);
+FldObject* K_FldEvent_FindObjectWithinDist(const FldUnit* unit, f32 maxDist);
 
 u32 K_FldEvent_IsPosWithinFov(const RwMatrix* viewerMat, const RwV3d* targetPos, f32 fov);
 u32 K_FldEvent_IsUnitWithinDistOfHero(const FldUnit* fldUnit, f32 maxDist);
@@ -119,8 +120,8 @@ u32 K_FldEvent_IsUnitHero(const FldUnit* fldUnit);
 u32 K_FldEvent_IsCharNearHeroBeforeBtl(u32 charId);
 
 KwlnTask* K_FldEvent_CreateTasks(KwlnTask* fldRootTask);
-void K_FldEvent_001cd650(KwlnTask* fldEventTask, u32 locked);
-void K_FldEvent_001cd670(KwlnTask* fldEventTask, u32 locked);
+void K_FldEvent_SetInputLocked(KwlnTask* fldEventTask, u32 locked);
+void K_FldEvent_SetInteractionLocked(KwlnTask* fldEventTask, u32 locked);
 extern char s__field_script_reserve_xxx_006837af[];
 
 #endif

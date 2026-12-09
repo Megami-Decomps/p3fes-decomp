@@ -20,7 +20,7 @@ typedef struct FldObjectWork
 // 312 bytes. Pickup object placed in the field (gFldObjects[32]). gFldScriptObject is the
 // one the running field script is talking to. Only the first 0x0c bytes are cleared
 // when the object is reset. The event grid (gFldEventUnitGrid) lists the objects of each cell;
-// func_001c7270 returns the nearest active one.
+// K_FldEvent_FindObjectWithinDist returns the nearest active one.
 typedef struct FldObject
 {
     u32 active;             // 0x00
@@ -44,7 +44,7 @@ typedef char FldDungeonTeleportSizeCheck[(sizeof(FldDungeonTeleport) == 0x118) ?
 
 extern FldDungeonTeleport gFldDungeonTeleport;
 extern FldObject gFldObjects[32];
-extern s32 gFldObjectCount; // 007ce288. How many of gFldObjects are live: incremented by func_001d1db0, decremented by func_001d22a0, zeroed by the field init
+extern s32 gFldObjectCount; // 007ce288. How many of gFldObjects are live: incremented by K_FldObject_CreateModel, decremented by K_FldObject_Destroy, zeroed by the field init
 extern FldObject* gFldScriptObject;
 
 #endif

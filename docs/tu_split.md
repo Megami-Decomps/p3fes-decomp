@@ -287,12 +287,12 @@ nothing forces those cuts yet.
 ## 9. Measured: the stick heading is not in `k_fldFrame.c`
 
 Retail holds the float `57.295776f` (`0x42652ee0`, 180/pi) twice: at `0x007cafa0`, read by `func_001ae580` (in the same pool run as that
-unit's other slots `0x007cada4`, `0x007caee8`, `0x007caefc`, `0x007cafa4`), and at `0x007cb114`, read by `func_001b02c0` (the last
+unit's other slots `0x007cada4`, `0x007caee8`, `0x007caefc`, `0x007cafa4`), and at `0x007cb114`, read by `K_FldStick_GetHeading` (the last
 function of the old unit, `0x001b02c0..0x001b0710`; `k_encount.c` and `k_fldCamera.c` read the same slot). With the literal spelled once
 in `k_fldFrame.c`, `link_report` demoted both functions ("it refers to a static retail has no single address for"; `--explain`:
 "`.lit4__3`: no address"), and a registered name for `0x007cb114` only hid it (`matching-levers.md` H.10 withdrew that name: the slot is
 pool, not a variable). Two retail slots for one value are the float counterpart of the duplicate strings in section 8, so
-`func_001b02c0` moved to `src/Kosaka/Field/k_fldStick.c` (retail name unknown; P4 has the twin `FldEvent_GetStickHeading`) with the
+`K_FldStick_GetHeading` moved to `src/Kosaka/Field/k_fldStick.c` (retail name unknown; P4 has the twin `FldEvent_GetStickHeading`) with the
 literal spelled in each unit. 81 functions before and after, statuses identical, both units clean in `link_report --explain`, 26
 demotions as before, no splat entry needed (as for `k_fldPosEdit.c`).
 

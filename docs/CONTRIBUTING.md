@@ -232,7 +232,7 @@ type; a reviewed site is one line in `config/fnptr_call_allowlist.txt` (file | F
 (`(void (*)())fn` to RpClumpForAllAtomics) is a callback type and is not flagged.
 
 The `fnptr_cast` check (always part of `--gate`, never grandfathered) flags a function or local cast to a callback type, `(KwlnTaskUpdateFunc)func_00183410`,
-`(void (*)())FUN_001b5df0`: the callee is defined with a type the API's callback type does not have, and the cast hides it at the one place the pointer is handed over. The callback
+`(void (*)())FldRc_ScaleAtomicMaterialColors`: the callee is defined with a type the API's callback type does not have, and the cast hides it at the one place the pointer is handed over. The callback
 types are the function-pointer typedefs of the first-party headers; a cast of NULL, of a call result or of a member is not flagged. A cast whose callee already has the callback's
 signature converts nothing and is deleted (38 were). The rest are one line each in `config/fnptr_cast_allowlist.txt` (file | FUN address | reason: the callee's signature against
 the callback's; the list may only shrink, stale lines fail). It is the work list for retyping the callees (e.g. the 87 `FormationPredicate` casts of the `btlCond_*` conditions:

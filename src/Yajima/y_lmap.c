@@ -186,8 +186,8 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
             }
             break;
         case 6:
-            matrix = *func_001a1150();
-            K_View_SetFov(kwlnGetMainCamera(), func_001a1190());
+            matrix = *K_Scene_GetCameraResMatrix();
+            K_View_SetFov(kwlnGetMainCamera(), K_Scene_GetCameraResFov());
             RwFrameTransform((RwFrame*)kwlnGetMainCamera()->object.object.parent, &matrix, rwCOMBINEREPLACE);
             if (clndIsDateInRange(4, 5, 12, 31) == 1 || clndIsDateInRange(4, 5, 12, 31) == 1 || clndIsDateInRange(3, 1, 3, 5) == 1)
             {

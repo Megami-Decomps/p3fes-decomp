@@ -3,7 +3,7 @@
 
 `tools/probe_subs.py FILE FUNC --pragmas` toggles one optimizer pragma at a time. Several recoveries only close with a
 *pair or triple* (`opt_propagation off` + `opt_pulloutconstants off` for func_0021e170, `opt_loop_invariants on` +
-`opt_pulloutconstants off` for effAfterRunCommands, `opt_propagation off` + `opt_common_subs off` for func_001c6f50).
+`opt_pulloutconstants off` for effAfterRunCommands, `opt_propagation off` + `opt_common_subs off` for K_FldEvent_FindNearestPcInFov).
 This tool wraps the function in `#pragma push` / `#pragma pop` with every combination of up to N pragmas, runs
 `tools/fnalign.py` on each and prints the best edit counts. The source file is restored byte for byte afterwards
 (CRLF, LF and mixed line endings are all preserved).

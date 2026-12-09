@@ -75,7 +75,7 @@ void* K_FldPosEdit_UpdateCreatePosTask(KwlnTask* task)
                 key = (id & 0x3ff) | 0x2000;
                 if (K_VPad_FindFieldTaskNode(key) != NULL)
                 {
-                    func_001a1540((s32)task, 0, 0xb4, "already exist resource ID");
+                    K_SceneDraw_ShowDebugText((s32)task, 0, 0xb4, "already exist resource ID");
                 }
                 else
                 {

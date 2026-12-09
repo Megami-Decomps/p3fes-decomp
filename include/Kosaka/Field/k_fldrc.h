@@ -78,7 +78,7 @@ typedef struct FldrcRes
     s16 minorId;          // 0x06
     void* collisionWorld; // 0x08. Dynamic field collision world
     void* staticCollision;// 0x0c. Static collision tree
-    void* unk_10;         // 0x10
+    void* shadowCollision;// 0x10. Collision world whose materials carry the 'per3ShadowCollis' user data (FldRc_PollPayloadReaders routes it here instead of staticCollision / collisionWorld)
     u32 entryCount;       // 0x14
     void* entries[32];    // 0x18. Model of each entry
     void* entryRender[32]; // 0x98. Render data of each entry
@@ -107,32 +107,32 @@ HCdvd* K_Fldrc_GetFldPacCdvd(void);
 void K_Fldrc_DestroyFldPac(void);
 void K_Fldrc_RequestFldFpc(s16 majorId, s16 minorId);
 void K_Fldrc_DestroyFldFpc();
-void K_Fldrc_001b0a20(s16 majorId, s16 minorId);
+void K_Fldrc_QueueFieldResources(s16 majorId, s16 minorId);
 /* The alternate minor id of a field (MINORID plus a time of day / season offset); the scene loader takes it as the scene's minor id. */
 s32 K_Fldrc_GetAltMinorId(u16 majorId, u16 minorId);
 
 u32 K_Fldrc_Init(void);
 void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource);
 /* For an already cached .ENV, the request is the sentinel (HCdvd*)1. */
-HCdvd* FUN_001b6100(s32 variant);
+HCdvd* K_Fldrc_RequestEnv(s32 variant);
 /* Applies the .ENV record of the field being loaded; 0 while the request is still loading. */
 u32 K_Fldrc_ApplyEnv(HCdvd* request, s32 archiveEntry);
 
 struct RwCamera;
-void func_001b4720(struct RwCamera* camera, FldrcRes* field);
+void K_Fldrc_DrawTransparent(struct RwCamera* camera, FldrcRes* field);
 
-u32 FUN_001b2b30(FldrcRes* resource);
-void FUN_001b2b90(FldrcRes* resource);
-u32 FUN_001b2f00(FldrcRes* resource);
-void FUN_001b3480(FldrcRes* resource);
+u32 FldRc_IsPayloadLoaded(FldrcRes* resource);
+void FldRc_QueuePackChunks(FldrcRes* resource);
+u32 FldRc_PollPayloadReaders(FldrcRes* resource);
+void FldRc_CreateObjectModels(FldrcRes* resource);
 u32 FldRc_FinishModelLoad(FldrcRes* resource);
-void* FUN_001b32f0(FldrcRes* res, u32 wanted, u32* hasOverlay);
-FldrcRes* FUN_001b5380(FldrcRes* resource, const RwV3d* position, u16 direction);
+void* FldRc_FindObjectFrame(FldrcRes* res, u32 wanted, u32* hasOverlay);
+FldrcRes* FldRc_CloneRoom(FldrcRes* resource, const RwV3d* position, u16 direction);
 
 KwlnTask* K_Fldrc_CreateFilterTask(KwlnTask* parent);
-void FUN_001b5a30(u8* color);
+void K_Fldrc_EnsureMaterialColorBackup(u8* color);
 KwlnTask* K_Fldrc_CreateEverydayScriptTask(KwlnTask* parent);
-u32 func_001b07d0(void);
+u32 K_Fldrc_ArePacksLoaded(void);
 
 
 /* The field's HBN effect table: a version word, then a count per record kind (the records follow in this order). */
@@ -177,12 +177,12 @@ typedef struct HbnPoint
     f32 radius;      // 0x10
 } HbnPoint;
 
-void func_001b3c90(FldrcRes* resource);
+void FldRc_Destroy(FldrcRes* resource);
 void K_Fldrc_SetMaterialColorUserData(u32 value, const u8* rgba);
 
-void func_001b5950(KwlnTask* task, s32 value);
-void func_001b5990(KwlnTask* task, u32 value);
-void func_001b59c0(KwlnTask* task, s32 value);
+void K_Fldrc_SetFilterIndex(KwlnTask* task, s32 value);
+void K_Fldrc_SetFilterType(KwlnTask* task, u32 value);
+void K_Fldrc_SetFilterDuration(KwlnTask* task, s32 value);
 void K_Fldrc_SetFilterAlpha(KwlnTask* task, u32 value);
 
 #endif

@@ -161,7 +161,7 @@ typedef struct YPathPoint {
     u8 unk_18;                  /* 0x0018 */ \
     u8 pad_0019[0xb]; \
     struct FldUnit *body;            /* 0x0024 */ \
-    struct FldObject *collision; /* 0x0028 object found by func_001c7270 */ \
+    struct FldObject *collision; /* 0x0028 object found by K_FldEvent_FindObjectWithinDist */ \
     struct KwlnTask *treasureFreeTask; /* 0x002c pickup effect task: Y_Misc_CreateTreasureFreeProcTask, stored and cleared by FUN_00438010 */ \
     u8 pad_0030[0x10]; \
     u8 enemyPaused;             /* 0x0040 enemy think task paused: FUN_004532d0 writes it through the YUnitWork alias of the enemy task (YUnitCtlWork.paused is the same byte); no use in the party task */ \
@@ -768,7 +768,7 @@ typedef struct YUnitRadius {
     f32 unk_08;                 /* 0x08 */
     f32 unk_0c;                 /* 0x0c */
     f32 sightFov;               /* 0x10 Sight field of view: the fov argument of FldEvent_HasLineOfSight (it goes to K_FldEvent_IsPosWithinFov) */
-    f32 sightDist;              /* 0x14 Sight distance: the maxDist argument of FldEvent_HasLineOfSight and of the nearby-unit searches (func_001c6720 / func_001c7270) */
+    f32 sightDist;              /* 0x14 Sight distance: the maxDist argument of FldEvent_HasLineOfSight and of the nearby-unit searches (K_FldEvent_FindNearestVisibleEnemy / K_FldEvent_FindObjectWithinDist) */
     s32 waitMin;                /* 0x18 Shortest wait in frames between wander steps (waitMin + RpRandom() % (waitMax - waitMin), FUN_0044af60 / FUN_0044b7d0) */
     s32 waitMax;                /* 0x1c Longest wait in frames between wander steps */
     u32 turnMode;               /* 0x20 Turn mode of the wander steps: K_FldFrame_SetMoveTurnMode(mover, turnMode), 0 turns at once, otherwise the frames the turn takes (k_fldFrame.c) */
@@ -778,7 +778,7 @@ typedef struct YUnitRadius {
 } YUnitRadius;
 extern YUnitRadius* gUnitRadiusTable; // 007ce290
 
-/* Collision entry returned by func_001c7270 for a unit body. */
+/* Collision entry returned by K_FldEvent_FindObjectWithinDist for a unit body. */
 /* Work of the unit control task named DAT_006b4a18 (0x1098 bytes, partial). */
 typedef struct YUnitCtlWork {
     char state;             /* 0x00 */

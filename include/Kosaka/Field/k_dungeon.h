@@ -27,7 +27,7 @@ typedef struct DungeonPattern
     u8 height;                      // 0x02
     u8 elevation;                   // 0x03
     u8 tileIds[3][3];               // 0x04. Index into the tile table
-    DungeonPatternCell cells[3][3]; // 0x0e. Filled from the tile table by func_001bab60
+    DungeonPatternCell cells[3][3]; // 0x0e. Filled from the tile table by K_FldDungeon_RotatePattern
 } DungeonPattern;
 typedef char DungeonPatternSizeCheck[(sizeof(DungeonPattern) == 0x56) ? 1 : -1];
 
@@ -92,7 +92,7 @@ typedef struct FldDungeon
 {
     FldDungeonState state;              // 0x00
     u32 currFloor;                      // 0x04
-    s32 unk_08;                         // 0x08
+    s32 entryId;                        // 0x08. Entry marker the party arrives at (the creator's third argument, handed to the field root at both floor loads; BeginNextFloor clears it)
     u32 shouldShutdown;                 // 0x0c. Transitions to FLDDUNGEON_STATE_STOP when 1
     s32 unk_10;                         // 0x10
     HCdvd* scrCdvd;                     // 0x14
@@ -100,7 +100,7 @@ typedef struct FldDungeon
     KwlnTask* transitionTask;           // 0x1c
     FldDungeonFloorData* floorsData;    // 0x20. Ptr to gFldDngFloorsData
     u32 fieldFlags;                     // 0x24. Passed to the field root task
-    s32 encounterResult;                // 0x28
+    s32 floorEffect;                    // 0x28. Random effect of the current floor (rolled per floor by K_FldDungeon_RollFloorEffect): 0 none, 1 more Shadows, 2 no Shadows, 3 gold Shadows, 4 party split
     KwlnTask* effectEplTask;            // 0x2c
     s32 effectEplSlot;                  // 0x30
     void* scrMemory;                    // 0x34. dungeonat.bf or dungeonat_aegis.bf contents
@@ -111,12 +111,12 @@ typedef struct FldDungeon
 extern KwlnTask* gDungeonTask;
 extern Model* gDungeonTpMdl;
 
-void func_001bab60(DungeonPattern* pattern, s32 rotationMask);
+void K_FldDungeon_RotatePattern(DungeonPattern* pattern, s32 rotationMask);
 void K_FldDungeon_PlacePattern(const DungeonPattern* pattern, u16 x, u16 y, s16 direction);
 u32 K_FldDungeon_FindPatternPlacement(const DungeonPattern* pattern, s32* x, s32* y);
-void func_001bcac0(u32 patternId, u32 x, u32 y, u32 fromX, u32 fromY);
-void func_001bd450(u32 patternId, u32 mode); /* mode is ignored */
-KwlnTask* K_FldDungeon_CreateTask(KwlnTask* parentTask, u32 floor, u32 unk08Value);
+void K_FldDungeon_PlaceRoomsFrom(u32 patternId, u32 x, u32 y, u32 fromX, u32 fromY);
+void K_FldDungeon_GenerateLayout(u32 patternId, u32 mode); /* mode is ignored */
+KwlnTask* K_FldDungeon_CreateTask(KwlnTask* parentTask, u32 floor, u32 entryId);
 void K_FldDungeon_RequestShutdown(void);
 u32 K_FldDungeon_GetCurrentFloor();
 s32 K_FldDungeon_IsCurrentFloorExplorable(void);
@@ -124,14 +124,14 @@ FldDungeonFloorData* K_FldDungeon_GetCurrentFloorData(void);
 void* K_FldDungeon_GetScrMemory(void);
 u32 K_FldDungeon_GetScrSize(void);
 HCdvd* K_FldDungeon_RequestBlockScript(u32 blockId);
-u32 K_FldDungeon_GetEncounterResult(void);
+u32 K_FldDungeon_GetFloorEffect(void);
 u32 K_FldDungeon_IsRequestLoaded(HCdvd* cdvd);
-u32 func_001c0440(void);
-u32 func_001c0740(void);
+u32 K_FldDungeon_CreateBattleEffectTasks(void);
+u32 K_FldDungeon_AreBattleEffectTasksLoaded(void);
 void K_FldDungeon_InitCells(void);
-void func_001bd950(void);
-void K_FldDungeon_FUN_001c03f0(void);
+void K_FldDungeon_UpdateCellVisibility(void);
+void K_FldDungeon_RequestBattleEffectArchive(void);
 
-void func_001bfcc0(void);
+void K_FldDungeon_BeginNextFloor(void);
 
 #endif

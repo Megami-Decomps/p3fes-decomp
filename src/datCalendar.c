@@ -173,7 +173,7 @@ extern CalendarDateTable* func_003bd890(void);
 extern CalendarFlagTable* func_003bd8a0(void);
 extern void func_001a5cd0(void);
 extern KwlnTask* comuTimerCreateProcessTask(KwlnTask* parent, u8 time);
-extern KwlnTask* func_001ba5f0(KwlnTask* parent, ...);
+extern KwlnTask* K_Field_CreateRootTask(KwlnTask* parent, ...);
 
 extern const DatPcEquipPair gPcDefaultItemSlots[9][12]; /* row pcId - 2: what datScrCmd_RESET_PARTY_ITEM_SLOTS and clndStartDay copy into gPcs[pcId].itemSlots */
 extern s32 sCalendarMoonBlinkCount;
@@ -1946,7 +1946,7 @@ KwlnTask* clndSouchouSeq(KwlnTask* clndTask)
                     {
                         func_001848f0(work->dayPartsTask, true);
                     }
-                    return func_001ba5f0(task, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x320, 1, 0, 0);
+                    return K_Field_CreateRootTask(task, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x320, 1, 0, 0);
                 }
             }
         }
@@ -2300,7 +2300,7 @@ s32 clndFindAndExecSiteibiEvents()
 }
 #pragma pop
 
-/* Starts the Siteibi event row: a row with a second selector byte runs its scene through func_001ba5f0 and confirms
+/* Starts the Siteibi event row: a row with a second selector byte runs its scene through K_Field_CreateRootTask and confirms
  * the HUD, otherwise its script procedure through func_003bdd60; then sets the skip target to the row's end date and
  * time. */
 // FUN_00181950
@@ -2316,7 +2316,7 @@ KwlnTask* clndExecSiteibiEvent(KwlnTask* clndTask, s32 eventIndex)
     {
         H_Dbprt_FmtLog("Exe Event = %d",
                        eventTable->events[eventIndex].scrPrcdIdx);
-        actionTask = func_001ba5f0(
+        actionTask = K_Field_CreateRootTask(
             clndTask, 0, 0, 0, 0, 0, 0, 0, 0, 0,
             eventTable->events[eventIndex].scrPrcdIdx,
             eventTable->events[eventIndex].unk_06,
@@ -2388,7 +2388,7 @@ typedef struct
     u16 minorId; // 0x02. Field minor id (gGlobalWork.savedFldMinorId)
     u16 unk_04;
     u16 unk_06; // 0x06. Never written by either writer (clndEnterSavedLocation, the calendar task): K_Seq_CallField passes it on as params[3]
-                // (FUN_001ba5f0, then FUN_003b58c0 -> MtScene.unk_14). Measured on retail (5/11 lounge load): 0, and the lounge's NPC models load;
+                // (K_Field_CreateRootTask, then FUN_003b58c0 -> MtScene.unk_14). Measured on retail (5/11 lounge load): 0, and the lounge's NPC models load;
                 // a nonzero value names a field pack that doesn't exist and they don't. A port must zero this local (stack garbage otherwise).
     u16 altMinorId; // 0x08. Alternate minor id, 0: the field root derives it with K_Fldrc_GetAltMinorId
     u8 reserved[0x12];
@@ -2579,7 +2579,7 @@ void* clndUpdateAigesCalendarTask(KwlnTask* task)
 
             if (scenarioTable[FUN_0017d810()].mode != 0xff)
             {
-                displayTask = func_001ba5f0(parent,
+                displayTask = K_Field_CreateRootTask(parent,
                                             0, 0, 0, 0, 0, 0, 0, 0, 0,
                                             scenarioTable[FUN_0017d810()].procedure,
                                             scenarioTable[FUN_0017d810()].argument,
