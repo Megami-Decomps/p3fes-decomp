@@ -11,8 +11,6 @@ H_Cursor_SetRect | 1
 H_Cursor_SetZOffset | 1
 H_Dbprt_FmtZOff3D | 1
 H_Snd_CreateStreamTask | 2
-H_Snd_PlayBgm | 1
-H_Snd_PlayFile | 1
 H_Snd_StreamTaskIsFinished | 1
 K_Clump_MatUsrDataGetInt | 1
 K_Draw_CreateColorBoxTask | 1
@@ -114,9 +112,6 @@ func_002c5fc0 | 1
 func_002d1de0 | 1
 func_002d1f30 | 1
 func_002fded0 | 1
-func_0031b680 | 2
-func_0031e1e0 | 1
-func_00320230 | 1
 func_003204a0 | 1
 func_00321fe0 | 1
 func_00324bd0 | 1
@@ -125,10 +120,7 @@ func_003257e0 | 1
 func_00325920 | 1
 func_00325c10 | 1
 func_00325d60 | 1
-func_00325e40 | 1
-func_00326030 | 1
 func_0034fd70 | 7
-func_00358460 | 1
 func_00393f30 | 1
 func_003952c0 | 1
 func_0039f350 | 1
@@ -189,11 +181,16 @@ itfMesMngSetVariable | 1
 itfMesMngSetVariableText | 2
 itfMesMngSetVariableValue | 1
 kwlnGetMainCamera | 1
+mdlAttachmentMarkDirty | 1
 mdlCloneSharedWrapper | 1
 mdlCueRetain | 1
+mdlEffectApplyPackedColor | 1
 mdlEffectListCopy | 1
 mdlEffectListCreate | 1
+mdlEffectSetChildScales | 1
+mdlFileDecodePcModelId | 2
 mdlMatAnimApplyWithPivot | 1
+mdlMatAnimListCreate | 1
 memcpy | 1
 memset | 1
 nmListAllocContext | 1

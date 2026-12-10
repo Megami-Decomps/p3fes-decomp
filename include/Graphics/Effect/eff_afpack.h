@@ -5,12 +5,9 @@
 #include "Kernel/Kwln/kwlnTask.h"
 
 void* AfPackUpdateAfterEffectRenderTask(KwlnTask* task);
-struct BtlResult;
-KwlnTask* brRootCreateBattleResultTask(const struct BtlResult* params);
-
-void func_001ef340(void* owner);
+void AfPackReleaseByOwner(void* owner);
 
 typedef struct RuntimeWork RuntimeWork;
-RuntimeWork* func_001eeb90(RuntimeWork* input);
+RuntimeWork* AfPackCreateInstance(RuntimeWork* input);
 
 #endif

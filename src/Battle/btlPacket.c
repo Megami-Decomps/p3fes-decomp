@@ -38,7 +38,7 @@ typedef struct BtlUnitPacketBackstep
     f32 phase;             // 0x20
 } BtlUnitPacketBackstep;
 
-u32 func_00318620(Model* mdl, u16 slotIdx, s16 id);
+u32 mdlAnimHasEntry(Model* mdl, u16 slotIdx, s16 id);
 s16 btlUnitGetCurrentAnimId(BtlUnit* unit);
 u32 btlUnitIsPlayingIdleAnim(BtlUnit* unit);
 
@@ -1045,8 +1045,8 @@ typedef struct BtlUnitPacketResource
 
 
 /* W389 measured: opt_propagation off nd2216->2197, object 3760/3776 -> 3672/3776. */
-extern void mdl00319050(Model* mdl);
-extern void mdl00319070(Model* mdl);
+extern void mdlSetSpecialTransparency(Model* mdl);
+extern void mdlClearSpecialTransparency(Model* mdl);
 extern void mdl003191b0(Model* mdl);
 
 

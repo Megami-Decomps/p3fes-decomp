@@ -26,7 +26,7 @@ typedef struct MdlAnimResourceEntry
 typedef struct MdlAnimResource {
     MdlAnimResourceEntry* entries;
     u32 unknown04;
-    void* objects;
+    void* uvMaterials;
     u16 count;
     u16 references;
 } MdlAnimResource;

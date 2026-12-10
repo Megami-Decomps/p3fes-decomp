@@ -129,7 +129,7 @@ typedef struct BlurFilterSlot {
         s32 signedValue;
     } unk04; /* +0x04 */
     u8 pad08[0x4];
-    union { /* packed: lw/sw .signedValue (+0xc) at 0x348f94/0x348f98; sb .byte[3] at 0x3491f4 (mdlEffectInitRandomQuad, FUN_00349090) */
+    union { /* packed: lw/sw .signedValue (+0xc) at 0x348f94/0x348f98; sb .byte[3] at 0x3491f4 (mdlEffectInitRandomQuad, effBlurFilterTickSlotsA) */
         s32 signedValue;
         u8 byte[4];
     } unk0C; /* +0x0C */
@@ -382,7 +382,7 @@ typedef struct MdlEffectObject {
     u8 pad60[4];
     u32 packedColor;
     u8 pad68[0x1c];
-    u32 unk84;
+    u32 frameCount;
 } MdlEffectObject;
 
 typedef struct MdlEffectQuadState {

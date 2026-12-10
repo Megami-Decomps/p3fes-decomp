@@ -805,7 +805,7 @@ u32 FUN_00418880(FclCmbEffWork *work, FclCmbEffCmdNode *node)
         FUN_0041bee0(item->object, &matrix, modes[cmd->flags & 3]);
         break;
     case 3:
-        mdl00318a70(item->object, &matrix, modes[cmd->flags & 3]);
+        mdlTransform(item->object, &matrix, modes[cmd->flags & 3]);
         break;
     case 6:
         /* retail reloads the panel's object around the call: no cached sprite pointer */
@@ -1069,7 +1069,7 @@ u32 FUN_00419790(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     RwMatrixRotate(&matrix, &axis, 180.0f, 0);
     RwMatrixTranslate(&matrix, &position, 2);
     RwMatrixMultiply(&matrix, &matrix, cameraMatrix);
-    mdl00318a70(item->object, &matrix, 0);
+    mdlTransform(item->object, &matrix, 0);
     mdlScale(item->object, &scale, 1);
     return 1;
 }
@@ -1745,7 +1745,7 @@ u32 FUN_0041b810(FclCmbEffWork *work)
             case 1:
                 FUN_0034fdb0(item->object, 5);
                 if (item->endFrame != 0) {
-                    if (mdlEffectGetWord84(item->object) < item->endFrame) {
+                    if (mdlEffectGetFrameCount(item->object) < item->endFrame) {
                         continue;
                     }
                     item->flags &= -2;
@@ -1759,7 +1759,7 @@ u32 FUN_0041b810(FclCmbEffWork *work)
                 pscModelDraw(item->object);
                 break;
             case 3:
-                FUN_00317a20(item->object);
+                mdlDraw(item->object);
                 break;
             default:
                 break;
@@ -1782,13 +1782,13 @@ u32 FUN_0041b950(FclCmbEffWork *work)
             case 1:
                 FUN_0034fdb0(item->object, 2);
                 if (item->endFrame != 0) {
-                    if (!(mdlEffectGetWord84(item->object) < item->endFrame)) {
+                    if (!(mdlEffectGetFrameCount(item->object) < item->endFrame)) {
                         item->flags &= ~1;
                     }
                 }
                 break;
             case 3:
-                FUN_00317a20(item->object);
+                mdlDraw(item->object);
                 break;
             case 2:
                 FUN_0041bf80(item->object);
@@ -1843,7 +1843,7 @@ u32 FUN_0041baf0(FclCmbEffWork *work)
         if ((item->flags & 0x10) != 0 && (item->flags & 1) != 0) {
             switch (item->key.kind) {
             case 3:
-                FUN_00317a20(item->object);
+                mdlDraw(item->object);
                 break;
             case 6:
                 func_0020ac90(item->object);

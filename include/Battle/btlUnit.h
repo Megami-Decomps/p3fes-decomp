@@ -92,7 +92,7 @@ struct BtlUnit
     u16 fadeFrames;               // 0x4c. Frames left, counted down from 8
     RwRGBA drawColor;             // 0x4e. Colour the unit was last drawn with
     u8 pad52[0x02];
-    RwV3d lightPos;               // 0x54. Position of the battle effect light on this unit: FUN_00352f70 stores the helper-bone or effect position, btlPacketResetUnit clears it, func_0029ee20 aims the light from it
+    RwV3d lightPos;               // 0x54. Position of the battle effect light on this unit: btlEplStepUnitFadeInOut stores the helper-bone or effect position, btlPacketResetUnit clears it, func_0029ee20 aims the light from it
     RwRGBAReal startLightColor;   // 0x60. Light colour a battle effect fade started from
     union
     {

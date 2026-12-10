@@ -6976,7 +6976,7 @@ void Y_StParts_FollowerReviveMember(void *unused, char slot, char target)
         centre.y -= 80.0f;
         K_FldFrame_QueueEplSound(K_Field_Get()->effectSoundTask, FLDBATTLEEFFECT_F_SAISEI, &centre, sound, flags);
         if (K_Field_Get()->partyPanelTask != NULL) {
-            func_0018bee0(K_Field_Get()->partyPanelTask, gFldUnitsPc[target].charId, 0);
+            h_permixefcSetPartyPanelMode(K_Field_Get()->partyPanelTask, gFldUnitsPc[target].charId, 0);
         }
         skill = Y_Misc_ChooseFollowerReviveSkill(slot, work->unk_1226);
         datApplyPcSkill(gFldUnitsPc[slot].charId, gFldUnitsPc[target].charId, skill, 0);
@@ -7102,7 +7102,7 @@ void* Y_StParts_UpdateKyotoNpcModeReadProcTask(KwlnTask* task)
             pcData = datUnitCreatePc(PC_YUKARI);
             row->genusBase = &pcData->base;
             model = mdlCreateAndResolvePath(9, 0x201, 0);
-            func_0031c1d0(model);
+            mdlFileAttachBtlCharWeapons(model);
             row->mdl = model;
             row->charId = 2;
             flags = datPersonaGetLevelByPcId(PC_YUKARI);
@@ -7124,7 +7124,7 @@ void* Y_StParts_UpdateKyotoNpcModeReadProcTask(KwlnTask* task)
             pcData = datUnitCreatePc(PC_MITSURU);
             row->genusBase = &pcData->base;
             model = mdlCreateAndResolvePath(9, 0x400, 0);
-            func_0031c1d0(model);
+            mdlFileAttachBtlCharWeapons(model);
             row->mdl = model;
             row->charId = 4;
             flags = datPersonaGetLevelByPcId(PC_MITSURU);
@@ -7146,7 +7146,7 @@ void* Y_StParts_UpdateKyotoNpcModeReadProcTask(KwlnTask* task)
             pcData = datUnitCreatePc(PC_FUUKA);
             row->genusBase = &pcData->base;
             model = mdlCreateAndResolvePath(9, 0x600, 0);
-            func_0031c1d0(model);
+            mdlFileAttachBtlCharWeapons(model);
             row->mdl = model;
             row->charId = 6;
             flags = datPersonaGetLevelByPcId(PC_FUUKA);
@@ -7168,7 +7168,7 @@ void* Y_StParts_UpdateKyotoNpcModeReadProcTask(KwlnTask* task)
             pcData = datUnitCreatePc(PC_AIGIS);
             row->genusBase = &pcData->base;
             model = mdlCreateAndResolvePath(9, 0x300, 0);
-            func_0031c1d0(model);
+            mdlFileAttachBtlCharWeapons(model);
             row->mdl = model;
             row->charId = 3;
             flags = datPersonaGetLevelByPcId(PC_AIGIS);

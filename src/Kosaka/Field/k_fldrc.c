@@ -1411,8 +1411,8 @@ u32 FldRc_FinishModelLoad(FldrcRes* resource)
         if (type == 0 || type == 2) {
             Model** object = &resource->models[j].mdl;
             RwMatrix* matrix = RwFrameGetLTM(resource->models[j].frame);
-            mdl00318a70(*object, matrix, 0);
-            func_00319230(*object, 3);
+            mdlTransform(*object, matrix, 0);
+            mdlSetEffectLayer(*object, 3);
             if (resource->models[j].flags & 1) {
                 mdlAnimSetSpeed(*object, 0, 0.0f);
             } else {

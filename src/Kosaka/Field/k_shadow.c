@@ -70,7 +70,7 @@ typedef struct FldShadowRenderTex
 #define FLDSHADOW_SOURCE_FILE ((const char*)0x00678948)
 
 extern RwMatrix* func_004c2fb0(RwMatrix* matrixOut, RwMatrix* matrixIn);
-extern void func_00317a20(Model* model);
+extern void mdlDraw(Model* model);
 extern RwRGBA gFldShadowClearColor; // 007ce138
 static s32 sFldShadowIntcHandler = -1; // 007cc148
 static s32 sFldShadowIntcEnableResult; // 007ce13c
@@ -515,7 +515,7 @@ void* K_FldShadow_UpdateShadowMapTask(KwlnTask* fldShadowMapTask)
                                     gFldShadowCharRenderGuard = false;
                                 }
                                 character->mdl->flags |= FLDSHADOW_MODEL_FLAGS_SHADOWPASS;
-                                func_00317a20(character->mdl);
+                                mdlDraw(character->mdl);
                                 character->mdl->flags &= ~FLDSHADOW_MODEL_FLAGS_SHADOWPASS;
                                 gFldShadowCharRenderGuard = true;
                                 gFldShadowRenderActive = false;
@@ -650,7 +650,7 @@ void* K_FldShadow_UpdateShadowMapTask(KwlnTask* fldShadowMapTask)
                                 }
                                 gFldShadowRenderActive = true;
                                 npc->mdl->flags |= FLDSHADOW_MODEL_FLAGS_SHADOWPASS;
-                                func_00317a20(npc->mdl);
+                                mdlDraw(npc->mdl);
                                 npc->mdl->flags &= ~FLDSHADOW_MODEL_FLAGS_SHADOWPASS;
                                 gFldShadowRenderActive = false;
                                 {

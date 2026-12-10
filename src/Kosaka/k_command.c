@@ -1209,7 +1209,7 @@ u32 K_Cmd_PLACE_RESRC_AT_MARKER()
                 mdlRotate(resource->baseMdl, &axis, markerParam->value10c, rwCOMBINEPOSTCONCAT);
                 mdlScale(resource->baseMdl, &scale, rwCOMBINEPOSTCONCAT);
                 mdlTranslate(resource->baseMdl, &markerParam->vec100, rwCOMBINEPOSTCONCAT);
-                mdl00317730(resource->baseMdl);
+                mdlUpdate(resource->baseMdl);
             }
         }
         break;
@@ -1323,8 +1323,8 @@ u32 K_Cmd_CREATE_FLD_MDL_SYNC()
             angles.y = KDraw_MatrixYawDeg(matrix);
             angles.z = KDraw_MatrixRollDeg(matrix);
             func_003b78b0((u16)resTypeId, &matrix->pos, &angles);
-            mdl00318a70(fldModel, matrix, 0);
-            func_00319230(fldModel, 3);
+            mdlTransform(fldModel, matrix, 0);
+            mdlSetEffectLayer(fldModel, 3);
             mdlAnimSet(fldModel, 0, 0, 8, MDLANIM_FLAG_LOOP);
         }
         if (hasOverlay == 1)
@@ -1464,7 +1464,7 @@ u32 K_Cmd_RESRC_MDL_SET_COLLIS_RADIUS()
                     baseMdlScale.x = sphereCollisRadius;
 
                     mdlScale(npc->baseMdl, &baseMdlScale, rwCOMBINEPOSTCONCAT);
-                    mdl00317730(npc->baseMdl);
+                    mdlUpdate(npc->baseMdl);
                 }
             }
             break;

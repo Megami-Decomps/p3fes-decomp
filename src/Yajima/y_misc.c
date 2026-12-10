@@ -881,15 +881,15 @@ void *Y_Misc_UpdateLmapModelProcTask(KwlnTask *task)
                 mdlAnimSet(gLmapModelsB[work->modelIdx], 0, 0, 0, 1);
                 work->state = 2;
         case 2:
-                FUN_00317a20(gLmapModelsB[work->modelIdx]);
-                FUN_00317a20(gLmapModelsA[work->unk_03]);
+                mdlDraw(gLmapModelsB[work->modelIdx]);
+                mdlDraw(gLmapModelsA[work->unk_03]);
             }
             break;
         case 3:
-            FUN_00317a20(gLmapModelsA[work->unk_03]);
+            mdlDraw(gLmapModelsA[work->unk_03]);
             break;
         case 4:
-            FUN_00317a20(gLmapModelsB[work->unk_02]);
+            mdlDraw(gLmapModelsB[work->unk_02]);
             break;
         }
     }
@@ -1174,7 +1174,7 @@ void *Y_Misc_UpdateLmapModelMoveTask(KwlnTask *task)
             }
             break;
         case 1:
-            FUN_00317a20(gLmapModelsB[sLmapModelIdx]);
+            mdlDraw(gLmapModelsB[sLmapModelIdx]);
             if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_CIRCLE) {
                 mdlAnimSetSpeed(gLmapModelsB[sLmapModelIdx], 0, 2.0f);
             } else {
@@ -1187,7 +1187,7 @@ void *Y_Misc_UpdateLmapModelMoveTask(KwlnTask *task)
             }
             break;
         case 2:
-            FUN_00317a20(gLmapModelsB[sLmapModelIdx]);
+            mdlDraw(gLmapModelsB[sLmapModelIdx]);
             gYScrCmdState->phase = 1;
             break;
         }
@@ -6815,10 +6815,10 @@ void Y_Misc_UpdateFollowerReport(KwlnTask *task)
                         Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 0);
                     }
                     if (K_Field_Get()->partyPanelTask != 0) {
-                        func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
+                        h_permixefcSetPartyPanelVisible(K_Field_Get()->partyPanelTask, 0);
                     }
                     if (K_Field_Get()->areaPanelTask != 0) {
-                        func_0018eb30(K_Field_Get()->areaPanelTask, 0);
+                        h_permixefcSetAreaPanelVisible(K_Field_Get()->areaPanelTask, 0);
                     }
                 } else {
                     break;
@@ -6869,10 +6869,10 @@ void Y_Misc_UpdateFollowerReport(KwlnTask *task)
                         Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 1);
                     }
                     if (K_Field_Get()->partyPanelTask != 0) {
-                        func_0018c0c0(K_Field_Get()->partyPanelTask, 1);
+                        h_permixefcSetPartyPanelVisible(K_Field_Get()->partyPanelTask, 1);
                     }
                     if (K_Field_Get()->areaPanelTask != 0) {
-                        func_0018eb30(K_Field_Get()->areaPanelTask, 1);
+                        h_permixefcSetAreaPanelVisible(K_Field_Get()->areaPanelTask, 1);
                     }
                 }
                 work->scriptRequested = 0;

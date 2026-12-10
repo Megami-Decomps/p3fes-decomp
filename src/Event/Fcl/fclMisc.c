@@ -981,19 +981,19 @@ void psStatusSpriteInit(FclMiscScreenWork* work)
   printf((char*)&gp0xffffaa08, DAT_006a3e18, 0x718);
   printf("psStatusSpriteInit 0\n");
   H_Dbprt_FmtLog("psStatusSpriteInit 0\n");
-  func_00119a20();
+  h_perefect2ClearCampResources();
   printf((char*)&gp0xffffaa08, DAT_006a3e18, 0x71a);
   printf("psStatusSpriteInit 1\n");
   H_Dbprt_FmtLog("psStatusSpriteInit 1\n");
   data = H_Cdvd_ArchiveGetFile(archive, 0, &size);
   data = func_00112420(data);
-  func_00119a80(6, data);
+  h_perefect2SetCampResource(6, data);
   data = H_Cdvd_ArchiveGetFile(archive, 1, &size);
   data = func_00112420(data);
-  func_00119a80(8, data);
+  h_perefect2SetCampResource(8, data);
   data = H_Cdvd_ArchiveGetFile(archive, 2, &size);
   data = func_00112420(data);
-  func_00119a80(10, data);
+  h_perefect2SetCampResource(10, data);
   data = H_Cdvd_ArchiveGetFile(archive, 3, &size);
   spriteSet = func_00112420(data);
   work->spriteA = spriteSet;
@@ -1141,11 +1141,11 @@ void psStatusDestroyTask(KwlnTask* task)
   void* resource;
 
   work = kwlnTaskGetWorkData(task);
-  resource = func_00119a60(6);
+  resource = h_perefect2GetCampResource(6);
   func_001124b0(resource);
-  resource = func_00119a60(8);
+  resource = h_perefect2GetCampResource(8);
   func_001124b0(resource);
-  resource = func_00119a60(10);
+  resource = h_perefect2GetCampResource(10);
   func_001124b0(resource);
   func_001124b0(work->spriteA);
   if (work->spriteB != 0) {
@@ -1829,20 +1829,20 @@ s32 psModelUpdateTask(KwlnTask *task)
             work->state = 3;
     case 3:
             if (mdlStreamRead(work->handle) != 0) {
-                func_00319230(work->handle, 8);
+                mdlSetEffectLayer(work->handle, 8);
                 work->state = 4;
                 work->flags |= 1;
                 if (work->pendingPersonaId != 0) {
                     psModelSetPersona(task, work->pendingPersonaId);
                 } else {
                     ((FclMiscEffect *)work->handle)->flags &= 0xfeff;
-                    mdl00319050(work->handle);
+                    mdlSetSpecialTransparency(work->handle);
                     switch ((u16)FUN_0017c0e0(work->personaId)) {
                     case 2:
                         ((FclMiscEffect *)work->handle)->flags |= 0x200;
                         break;
                     case 4:
-                        mdl00319070(work->handle);
+                        mdlClearSpecialTransparency(work->handle);
                         break;
                     case 8:
                         break;
@@ -1941,7 +1941,7 @@ s32 psModelRender(FclMiscEffectWork *work)
         RwMatrixRotate(&modelMatrix, &axis, record.angle, rwCOMBINEPRECONCAT);
         RwMatrixTranslate(&modelMatrix, &offset, rwCOMBINEPOSTCONCAT);
         RwMatrixMultiply(&modelMatrix, &modelMatrix, frameMatrix);
-        mdl00318a70(work->handle, &modelMatrix, rwCOMBINEREPLACE);
+        mdlTransform(work->handle, &modelMatrix, rwCOMBINEREPLACE);
         mdlScale(work->handle, &scale, rwCOMBINEPRECONCAT);
         mdlSetColor(work->handle, &color);
         RwCameraSetViewOffset(kwlnGetMainCamera(), &viewOffset);
@@ -1951,7 +1951,7 @@ s32 psModelRender(FclMiscEffectWork *work)
             RwRenderStateSet(0xe, 0);
             RpSkyRenderStateSet(2, (void *)0x44);
             RpSkyRenderStateSet(3, (void *)0x717fb);
-            func_00317a20(work->handle);
+            mdlDraw(work->handle);
             RwCameraEndUpdate(kwlnGetMainCamera());
         } else {
             K_Assert(DAT_006a3e18, 0xb2d);

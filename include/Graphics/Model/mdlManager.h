@@ -98,7 +98,7 @@ typedef struct MdlAnim
     f32 unk_48;                     // 0x48
 } MdlAnim;
 // Variable-sized resource tables retained by an animation slot, plus its pending effect list
-// and attachment (swapped in by func_00311480 once the slot's delay has expired).
+// and attachment (swapped in by mdlAnimResourceSetUpdate once the slot's delay has expired).
 struct MdlAnimResourceSet
 {
     u32 count;              // 0x00
@@ -145,7 +145,7 @@ typedef struct MdlAttachedWpn
 {
     u8 flags;      // 0x00
     Model* wpnMdl; // 0x04
-    s32 unk_08;    // 0x08. Always 500, 501 (-1 is base init value)
+    s32 helperId;    // 0x08. Always 500, 501 (-1 is base init value)
 } MdlAttachedWpn;
 
 // 8 bytes
@@ -183,7 +183,7 @@ typedef struct MdlStream
     MdlRmdFileMemory rmd; // 0x38
     struct KSceneListNode* sceneList; // 0x40. Resources registered during the stream read
     HCdvd* cdvd;          // 0x44
-    u8 state;             // 0x48. Load state 0..5, see func_0031b220
+    u8 state;             // 0x48. Load state 0..5, see mdlStreamAdvance
     u32 isInPacFile;      // 0x4c
 } MdlStream;
 // 8 bytes. Shared by a model and its clones; `memory` is released with the last reference.
@@ -191,7 +191,7 @@ typedef struct MdlRuntimeBlock
 {
     u16 count;      // 0x00
     u16 references; // 0x02
-    void* memory;   // 0x04
+    MdlAnimEntry *memory;   // 0x04
 } MdlRuntimeBlock;
 
 // 48 bytes. Resources shared by model animation and attachment state.
@@ -277,7 +277,7 @@ struct Model
     u16 id;                         // 0xd6. Usually, ids are linear. For 'MODEL_TYPE_FLDCHAR', id is composite (see 'MDL_FLDCHAR_*' macros)
     u16 flags;                      // 0xd8. See 'MDL_FLAG_*'
     RpClump* clump;                 // 0xdc
-    struct KClumpFreeState* clumpState; // 0xe0. Clump render state (K_Clump_CreateBuckets(clump), NULL when the clump has nothing to track; freed in mdlDestroy): func_003151d0 (planar shadow) and func_00315c20 pick the alpha test from its material lists, k_sceneDraw tests it with func_001a7660 / K_Clump_StateFlagIsSet
+    struct KClumpFreeState* clumpState; // 0xe0. Clump render state (K_Clump_CreateBuckets(clump), NULL when the clump has nothing to track; freed in mdlDestroy): mdlDrawPlanarShadow (planar shadow) and mdlDrawSpecialTransparent pick the alpha test from its material lists, k_sceneDraw tests it with func_001a7660 / K_Clump_StateFlagIsSet
     u32 gsAlpha1Reg;                // 0xe4. ALPHA_1 GS register value to set
     u32 gsTest1Reg;                 // 0xe8. TEST_1 GS register value to set
     MdlAnimSlot animSlots[4];       // 0xec
@@ -286,20 +286,20 @@ struct Model
         void* unk_35c;              // 0x35c
         MdlTrackTable* trackTable;  // 0x35c
     };
-    u32 unk_360;                    // 0x360
+    u32 trackCurrent;               // 0x360. The current track of trackTable (the MdlTrackPlayer pair {tracks, current} at 0x35c)
     MdlTrackAnim trackAnim;         // 0x364
-    u8 unk_388;                     // 0x388
+    u8 shadowFlags;                 // 0x388. Shadow-light flags of mdlDrawPlanarShadow: 1 directional light frame, 2 turn toward the light frame, 4 fixed tilt instead of the frame's rotation, 0x20 overrides 1 / 2, 8 material colour scale, 0x80 no effect-list draw (mdlDraw)
     u8 pad389[3];                   // 0x389
-    RtQuat lookAtRotation;          // 0x38c. Target of RtQuatConvertFromMatrix in the battle effect look-at pass
-    f32 unk_39c;                    // 0x39c
-    f32 unk_3a0;                    // 0x3a0
-    f32 unk_3a4;                    // 0x3a4
-    u8 shadowAlpha;                 // 0x3a8. Current alpha of the planar black shadow (func_003151d0 steps it toward shadowAlphaTarget by shadowAlphaStep each frame and scales the shadow colour alpha by it / 255); mdlInit sets 0xa0
+    RtQuat shadowLightRotation;     // 0x38c. Rotation of the planar shadow's light direction: mdlDrawPlanarShadow turns it toward the light frame's rotation; the battle effect pass sets it from a matrix (RtQuatConvertFromMatrix)
+    f32 shadowMinDirY;              // 0x39c. Lower bound of |light direction y| in mdlDrawPlanarShadow, eased toward shadowMinDirYTarget
+    f32 shadowMinDirYTarget;        // 0x3a0. Value shadowMinDirY is eased toward
+    f32 shadowMinDirYBlend;         // 0x3a4. Fraction of the remaining distance shadowMinDirY moves per frame
+    u8 shadowAlpha;                 // 0x3a8. Current alpha of the planar black shadow (mdlDrawPlanarShadow steps it toward shadowAlphaTarget by shadowAlphaStep each frame and scales the shadow colour alpha by it / 255); mdlInit sets 0xa0
     u8 shadowAlphaTarget;           // 0x3a9. Alpha the shadow fades to (mdlInit 0xa0; the battle colour and fade packets in btlMain.c set 0, 0x50 or 0xa0)
     u8 shadowAlphaStep;             // 0x3aa. Alpha change per frame of the shadow fade, never stepping past the target (btlMainUpdateFadePacket sets alpha / totalFrames)
     u8 pad3ab;                      // 0x3ab
-    f32 lookAtParamA;               // 0x3ac. Set by the battle effect look-at pass
-    f32 lookAtParamB;               // 0x3b0
+    f32 shadowLightBlend;           // 0x3ac. Per-frame slerp weight toward the light rotation (1.0 takes it at once); set by the battle code
+    f32 shadowLightMaxAngle;        // 0x3b0. Largest turn per frame (radians) toward the light rotation
     MdlAttachedWpn attachedWpns[5]; // 0x3b4. Only for 'MODEL_TYPE_BTLCHAR'
     MdlRuntimeData runtimeData;      // 0x3f0
     Model* next;                    // 0x420
@@ -331,7 +331,7 @@ extern RtAnimAnimation DAT_009571d0;
 
 Model* mdlInit(u16 type, u16 id);
 Model* mdlSearch(u16 type, u16 id, u16 flags);
-Model* func_00316c70(u16 type, u16 id, HCdvd* archive, u32 readMode);
+Model* mdlCreateFromArchive(u16 type, u16 id, HCdvd* archive, u32 readMode);
 Model* mdlCreateFromPath(u16 type, u16 id, const char* path, u32 readMode);
 Model* mdlCreateFromRmdMemory(u16 type, u16 id, void* rmdMemory, u32 rmdSize, u32 readMode);
 Model* mdlCreateAndResolvePath(u16 type, u16 id, u32 readMode);
@@ -340,16 +340,16 @@ u32 func_0031be80(Model* mdl);
 void mdlCopy(const Model* src, Model* dst);
 Model* mdlClone(const Model* mdl);
 void mdlDestroy(Model* mdl);
-void mdl00317730(Model* mdl);
-void func_00317a20(Model* mdl);
-void mdl00318a70(Model* mdl, RwMatrix* matrix, RwOpCombineType combineOp);
-void func_00319230(Model* mdl, u16 mode);
+void mdlUpdate(Model* mdl);
+void mdlDraw(Model* mdl);
+void mdlTransform(Model* mdl, RwMatrix* matrix, RwOpCombineType combineOp);
+void mdlSetEffectLayer(Model* mdl, u16 mode);
 u32 mdl00319770(Model* mdl, u16 wpnIdx);
 
 u32 mdlAnimSet(Model* mdl, u16 slotIdx, s16 id, u16 blendFrameCount, u16 flags);
 s16 mdlAnimGetId(Model* mdl, u16 slotIdx);
 u32 mdlAnim003185b0(const Model* mdl, u16 slotIdx);
-u32 func_00318620(Model* mdl, u16 slotIdx, s16 id);
+u32 mdlAnimHasEntry(Model* mdl, u16 slotIdx, s16 id);
 void mdlAnim00318770(Model* mdl, u16 slotIdx, f32 frame);
 f32 mdlAnimGetDurationInFrame(Model* mdl, u16 slotIdx);
 f32 mdlAnimGetDurationInFrameById(Model* mdl, u16 slotIdx, s16 animId);
@@ -368,8 +368,8 @@ RwFrame* mdlGetClumpFrame(Model* mdl);
 RpClump* mdlGetClump(Model* mdl);
 void mdlEnableFullShadow(Model* mdl);
 void mdlDisableFullShadow(Model* mdl);
-void mdl00319050(Model* mdl);
-void mdl00319070(Model* mdl);
+void mdlSetSpecialTransparency(Model* mdl);
+void mdlClearSpecialTransparency(Model* mdl);
 void FUN_0031f6d0(MdlCueOwner* owner, u16 a, u16 b, u16 c);
 
 void mdlLookAtSetBlendRotFactor(Model* mdl, f32 blendRotFactor);
@@ -391,8 +391,8 @@ void mdl003196d0(Model* mdl, u16 wpnIdx, s32 value);
 void func_003195f0(Model* mdl, u16 wpnIdx, Model* src);
 void mdlDestroyAttachedWpn(Model* mdl, u16 wpnIdx);
 void mdlUpdateModelMatrix(Model* model);
-u32 func_003186e0(Model* mdl, u16 slotIdx, s16 id);
-void FUN_00317a20(Model* mdl);
+u32 mdlAnimEntryIsPlaceholder(Model* mdl, u16 slotIdx, s16 id);
+void mdlDraw(Model* mdl);
 
 u32 func_00318b90(Model* mdl);
 

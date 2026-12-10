@@ -55,9 +55,9 @@ typedef struct BtlUnitPacketResource
     u32 state;
 } BtlUnitPacketResource;
 extern void btlTargetRemoveUnitObstacle(BtlUnit* unit);
-extern void mdl00319070(Model* mdl);
-extern void func_00358460(const RwRGBA* color, u32 mode);
-extern void func_00317a20(Model* mdl);
+extern void mdlClearSpecialTransparency(Model* mdl);
+extern void effMiscDrawScreenColor(const RwRGBA* color, u32 mode);
+extern void mdlDraw(Model* mdl);
 typedef struct BtlUnitSortEntry
 {
     u8 unk_0[0x128];
@@ -102,7 +102,7 @@ f32 func_0052ea18(f32 x, f32 z);
 s16 btlUnitGetModelAnimFrameCount(BtlUnit* unit, u16 id, f32 scale);
 f32 func_002fc5d0(const BtlUnit* actor, const BtlUnit* target, u16 mode);
 u32 btlUnitUpdateBackstepPacket(void* work);
-u32 func_00318620(Model* mdl, u16 slotIdx, s16 id);
+u32 mdlAnimHasEntry(Model* mdl, u16 slotIdx, s16 id);
 s16 btlUnitGetCurrentAnimId(BtlUnit* unit);
 u32 btlUnitIsPlayingIdleAnim(BtlUnit* unit);
 u32 btlUnitIsPlayingMoveAnim(BtlUnit* unit);
@@ -2034,11 +2034,11 @@ static inline s32 btlUnitAnimPending(BtlUnit* unit, s32 id)
     if ((unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0)
     {
         animation = (s16)(u16)btlUnitGetAnimIndex(unit, id);
-        if (func_00318620(unit->mdl, 0, animation) == 0)
+        if (mdlAnimHasEntry(unit->mdl, 0, animation) == 0)
         {
             return 0;
         }
-        if (func_003186e0(unit->mdl, 0, animation) == 1)
+        if (mdlAnimEntryIsPlaceholder(unit->mdl, 0, animation) == 1)
         {
             return 0;
         }
@@ -3130,9 +3130,9 @@ u32 btlUnitUpdateModelPacket(void* work)
     model = unit->mdl;
     if (model == NULL) {
         if (H_Cdvd_IsFileLoaded(packet->cdvd)) {
-            unit->mdl = func_00316c70(packet->type, packet->id, packet->cdvd, 0);
+            unit->mdl = mdlCreateFromArchive(packet->type, packet->id, packet->cdvd, 0);
             if (packet->type == MODEL_TYPE_BTLCHAR) {
-                func_0031c1d0(unit->mdl);
+                mdlFileAttachBtlCharWeapons(unit->mdl);
             }
         }
     } else if (mdlStreamRead(model)) {
@@ -3145,13 +3145,13 @@ u32 btlUnitUpdateModelPacket(void* work)
                 if (btlTargetIsHighCutArmorWearer(unit)) {
                     unit->mdl->flags |= 0x400;
                 }
-                func_00319230(unit->mdl, 1);
+                mdlSetEffectLayer(unit->mdl, 1);
                 break;
             case UNIT_GENUS_EC: {
                 u16 setup;
                 unit->resTypeId = MT_Scene_003b6000(btlFindFreeCharResId(), unit->mdl);
                 SceneDraw_SetDirectionalOnly(unit->resTypeId, 1);
-                func_00319230(unit->mdl, 1);
+                mdlSetEffectLayer(unit->mdl, 1);
                 setup = gBtlEnemyActorRecordTable[unit->charId].modelFlags;
                 if (setup & 2) {
                     unit->mdl->flags |= 0x200;
@@ -3178,7 +3178,7 @@ u32 btlUnitUpdateModelPacket(void* work)
                     unit->mdl->flags |= 0x400;
                 }
                 unit->resTypeId = MT_Scene_CreateResModelUnk(unit->charId, unit->mdl);
-                func_00319230(unit->mdl, 8);
+                mdlSetEffectLayer(unit->mdl, 8);
                 break;
             }
             }
@@ -3845,7 +3845,7 @@ u32 func_002863f0(void* work)
         }
         packet->state = 1;
     }
-    else if (func_0031ebe0(&unit->mdl->runtimeData.cueState.owner))
+    else if (mdlCueOwnerPoll(&unit->mdl->runtimeData.cueState.owner))
     {
         return 1;
     }
@@ -3979,7 +3979,7 @@ void btlUnitUpdateAll(void)
                 if (unit->flags2 & BTLUNIT_FLAG2_DIRTY)
                 {
                     RtQuatUnitConvertToMatrix(&unit->rot, &matrix);
-                    mdl00318a70(unit->mdl, &matrix, rwCOMBINEREPLACE);
+                    mdlTransform(unit->mdl, &matrix, rwCOMBINEREPLACE);
                     vector.x = vector.y = vector.z = unit->scale;
                     mdlScale(unit->mdl, &vector, rwCOMBINEPOSTCONCAT);
                     vector.x = unit->pos.x + unit->posOffset.x;
@@ -4029,7 +4029,7 @@ void btlUnitUpdateAll(void)
                 mdl = unit->mdl;
                 if (mdl->flags & 4)
                 {
-                    mdl00317730(mdl);
+                    mdlUpdate(mdl);
                 }
                 if (unit->effectHandle != NULL && btlUnitIsModelShown(unit) != 0)
                 {
@@ -4356,12 +4356,12 @@ void FUN_00287b20(BtlUnit* unit, u16 event)
                 break;
             case 1:
                 mdlEnableFullShadow(unit->mdl);
-                unit->mdl->unk_39c = gSflPanelGlowPulse;
-                unit->mdl->unk_3a0 = unit->mdl->unk_39c;
-                unit->mdl->unk_3a4 = 1.0f;
+                unit->mdl->shadowMinDirY = gSflPanelGlowPulse;
+                unit->mdl->shadowMinDirYTarget = unit->mdl->shadowMinDirY;
+                unit->mdl->shadowMinDirYBlend = 1.0f;
                 break;
             case 2:
-                mdl00319050(unit->mdl);
+                mdlSetSpecialTransparency(unit->mdl);
                 break;
             case 3:
                 lookAtFlags = mdlLookAtGetFlags(unit->mdl);
@@ -4404,11 +4404,11 @@ void FUN_00287cf0(BtlUnit* unit, u16 mode)
 
         case 1:
             mdlDisableFullShadow(unit->mdl);
-            unit->mdl->unk_388 &= 0xe2;
+            unit->mdl->shadowFlags &= 0xe2;
             break;
 
         case 2:
-            mdl00319070(unit->mdl);
+            mdlClearSpecialTransparency(unit->mdl);
             break;
 
         case 3:
@@ -5302,14 +5302,14 @@ void btlUnitDrawFrontModels(void)
                     clearColor.g = 0;
                     clearColor.b = 0;
                     clearColor.a = 0xff;
-                    func_00358460(&clearColor, 0);
+                    effMiscDrawScreenColor(&clearColor, 0);
                     mdlFileRestoreFrame1Packet();
                     first = 0;
                 }
                 wpnIdx = resource->mdl->runtimeData.cueState.mode;
-                func_00319230(resource->mdl, 3);
-                func_00317a20(resource->mdl);
-                func_00319230(resource->mdl, wpnIdx);
+                mdlSetEffectLayer(resource->mdl, 3);
+                mdlDraw(resource->mdl);
+                mdlSetEffectLayer(resource->mdl, wpnIdx);
                 RwCameraEndUpdate(kwlnGetMainCamera());
             }
         }

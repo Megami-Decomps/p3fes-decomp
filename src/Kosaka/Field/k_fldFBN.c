@@ -313,7 +313,7 @@ s32 K_FldFBN_PlaceNpcModels(HCdvd* request, void* file)
         mdlRotate(resource->baseMdl, &axis, rotation.y, rwCOMBINEPOSTCONCAT);
         mdlScale(resource->baseMdl, &scale, rwCOMBINEPOSTCONCAT);
         mdlTranslate(resource->baseMdl, &record->matrix.pos, rwCOMBINEPOSTCONCAT);
-        mdl00317730(resource->baseMdl);
+        mdlUpdate(resource->baseMdl);
         if (record->flags & 1)
         {
             resource->base.flags |= 0x80000000;

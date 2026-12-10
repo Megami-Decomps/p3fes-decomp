@@ -160,6 +160,9 @@ typedef struct
 } PrimMatrixData;
 
 
+/* 3D primitive (never ran in the profiled routes; probably a debug aid): projects a world point into the main camera
+ * and draws a screen-aligned square of `size` pixels around it at the depth of the point (skipped outside the near /
+ * far planes); optionally sets and restores the six render states. */
 // FUN_00358a30
 void primQuad3D(const RwV3d* pos, const RwRGBA* col, f32 size, u32 saveAndRestoreRenderState)
 {
@@ -264,6 +267,8 @@ void primQuad3D(const RwV3d* pos, const RwRGBA* col, f32 size, u32 saveAndRestor
     }
 }
 
+/* 3D primitive (never ran in the profiled routes; probably a debug aid): draws one 3D line between two points in one
+ * colour with the Im3D pipeline (identity transform); optionally sets and restores the render states. */
 // FUN_00359110
 void primLine3D(const RwV3d* startPos, const RwV3d* endPos, const RwRGBA* color, u32 saveAndRestoreRenderState)
 {
@@ -310,6 +315,8 @@ void primLine3D(const RwV3d* startPos, const RwV3d* endPos, const RwRGBA* color,
     }
 }
 
+/* 3D primitive (never ran in the profiled routes; probably a debug aid): draws the three axes of a matrix as lines of
+ * `length` from its position: X red, Y blue, Z green (sAxisColors); optionally sets and restores the render states. */
 // FUN_00359380
 void primAxisLine3D(const RwMatrix* mat, f32 length, u32 saveAndRestoreRenderState)
 {
@@ -358,6 +365,10 @@ void primAxisLine3D(const RwMatrix* mat, f32 length, u32 saveAndRestoreRenderSta
     }
 }
 
+/* 3D primitive (never ran in the profiled routes; probably a debug aid): draws a 3D circle of `radius` around
+ * `center` in the plane of `sourceMatrix` (identity when NULL): 20 points in 18 degree steps projected to screen
+ * space and drawn as a closed Im2D polyline in one colour; skipped when its bounding sphere is outside the camera
+ * frustum. */
 // FUN_00359560
 void primCircleLine3D(const RwV3d* center, f32 radius, const RwRGBA* colors, const RwMatrix* sourceMatrix, u32 preserveState)
 {
@@ -466,6 +477,9 @@ void primCircleLine3D(const RwV3d* center, f32 radius, const RwRGBA* colors, con
     }
 }
 
+/* 3D primitive (never ran in the profiled routes; probably a debug aid): draws a wireframe sphere as two sets of nine
+ * latitude rings (18 degree steps) built with primCircleLine3D, the second set rotated by 90 degrees; skipped when
+ * the sphere is outside the frustum. */
 // FUN_00359b40
 void primSphereLine3D(const RwV3d* center, f32 radius, const RwRGBA* color, u32 preserveState)
 {
@@ -729,6 +743,9 @@ void PrimInterpToMatrix(PrimRenderInstance* instance, const PrimInterpData* fram
 #pragma opt_propagation reset
 #pragma pop
 
+/* Spherical interpolation of two animation frames by `weight`: flips the second quaternion for the shorter arc,
+ * blends the quaternions with sine weights (linear when nearly parallel) and linearly blends the six translation /
+ * scale values. (RtAnim keyframe blend callback of PrimInterpRegister.) */
 // FUN_0035A3F0
 void PrimInterpSlerp(PrimInterpData* out, const PrimInterpData* first,
                      PrimInterpData* second, f32 weight)
@@ -901,6 +918,8 @@ void PrimInterpDelta(void* destination, void* source)
     out->values[4] -= in->values[4];
     out->values[5] -= in->values[5];
 }
+/* Composes two animation frames: the quaternion product of the two and the sum of the six translation / scale values.
+ * (Registered by PrimInterpRegister, address 0x35aa10 is stored as the descriptor's `funcC`.) */
 // FUN_0035AA10
 void PrimInterpCompose(void *destination, void *first, void *second)
 {
@@ -980,6 +999,8 @@ void FUN_0035ac80(u32 arg0)
 
 }
 
+/* Applies a compact relocation stream to a loaded data block: each control byte holds a 1-, 2- or 3-byte word offset
+ * (low bits select the form) or a run of consecutive words; every addressed word gets `base` added. */
 // FUN_0035AC90
 
 

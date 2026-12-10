@@ -51,7 +51,7 @@ typedef struct EffectVuVector {
         "vmulx.xyzw $vf10, $vf10, $vf2x\n" \
         : : "r"(&(word)), "m"(word), "f"((scale) = (source)) : "$2", "$vf2", "$vf10")
 
-/* fixed-register idiom: the first unpack of the model-tint callbacks (FUN_00326030): the ring-style unpack
+/* fixed-register idiom: the first unpack of the model-tint callbacks (mdlEffectApplyPackedColor): the ring-style unpack
  * (chain in $2, scale transfer in $3) with the scale read from SOURCE into SCALE as the asm's own operand,
  * for a scale the later unpacks keep in a saved FPR (see EFFECT_VU_UNPACK_SCALED_V0_LOADING). */
 #define EFFECT_VU_UNPACK_SCALED_V0_SCALE_V1_LOADING(word, scale, source) \
@@ -67,7 +67,7 @@ typedef struct EffectVuVector {
         "vmulx.xyzw $vf10, $vf10, $vf2x\n" \
         : : "r"(&(word)), "m"(word), "f"((scale) = (source)) : "$2", "$3", "$vf2", "$vf10")
 
-/* fixed-register idiom: the height lane of the child-placement callbacks (FUN_00325C10, FUN_00325E40):
+/* fixed-register idiom: the height lane of the child-placement callbacks (FUN_00325C10, mdlEffectSetChildScales):
  * `mfc1 $2,$f; nop; qmtc2.ni $2,$vf2; vaddx.y $vf10,$vf0,$vf2x` sets vf10.y. Retail takes $v0 for it and
  * $v1 for the neighbouring scale transfers; a compiler-allocated transfer takes $v1 (measured nd 2 on both). */
 #define EFFECT_VU_SET_Y10_V0(value) \
@@ -198,7 +198,7 @@ typedef struct EffectVuVector {
         "vmulx.xyzw $vf10, $vf10, $vf2x\n" \
         : : "r"(&(word)), "m"(word), "r"(bits) : "$2", "$vf2", "$vf10")
 
-/* fixed-register idiom: the blend of two packed colours in vf10 and vf11 (palette callback FUN_0034D3A0,
+/* fixed-register idiom: the blend of two packed colours in vf10 and vf11 (palette callback mdlEffectMultiplyPaletteColorVU,
  * 0034D4C0 branch): the first colour unpacks into vf11 with the V0 chain, scale transfer in $2 and the
  * scale float loaded after the word's address (retail `addiu $2,$sp,N; lwc1 $f0; lw $2,0($2)`).
  * Compiler-allocated operands floor at nd 60+ (chain in $v1). */
@@ -215,7 +215,7 @@ typedef struct EffectVuVector {
         "vmulx.xyzw $vf11, $vf11, $vf2x\n" \
         : : "r"(&(word)), "m"(word), "f"(scale) : "$2", "$vf2", "$vf11")
 
-/* fixed-register idiom: the single-colour branch of the palette callback (FUN_0034D3A0 at 0034D4C0): the
+/* fixed-register idiom: the single-colour branch of the palette callback (mdlEffectMultiplyPaletteColorVU at 0034D4C0): the
  * V0 chain into vf11 with the scale as a raw integer word, as EFFECT_VU_UNPACK_BITS_V0. */
 #define EFFECT_VU_UNPACK_BITS_V0_TO11(word, bits) \
     __asm__ volatile( \
@@ -229,7 +229,7 @@ typedef struct EffectVuVector {
         "vmulx.xyzw $vf11, $vf11, $vf2x\n" \
         : : "r"(&(word)), "m"(word), "r"(bits) : "$2", "$vf2", "$vf11")
 
-/* fixed-register idiom: the blend of the palette callback (FUN_0034D3A0): vf10 *= inverse, vf11 *=
+/* fixed-register idiom: the blend of the palette callback (mdlEffectMultiplyPaletteColorVU): vf10 *= inverse, vf11 *=
  * fraction, vf10 += vf11, then the live colour saved in vf12 multiplies in. Both scale transfers use $3. */
 #define EFFECT_VU_BLEND_TAIL_V1(inverse, fraction) \
     __asm__ volatile( \
@@ -266,7 +266,7 @@ static __inline u32 effectVuPackColorViaSlotV0(void)
     return packedSlot;
 }
 
-/* fixed-register idiom: the tail of the child-colour loops of the particle projection (FUN_003275D0, cases 5 and 6): the packed word
+/* fixed-register idiom: the tail of the child-colour loops of the particle projection (ParticleProjectVertices, cases 5 and 6): the packed word
  * goes into the loop's own stack local (`sw $2,<local>`) and comes back through a register output (`lw %0,<local>`), so the call
  * argument is loaded first and the object pointer second, as in retail (`sw $2,0x1B0($sp); lw $a1,0x1B0($sp); lw $a0,0($s3)`). The
  * assembler parser reads every adjacent literal as its own line, so the store and the reload are passed as literals naming the local

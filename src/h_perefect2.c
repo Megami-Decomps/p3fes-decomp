@@ -15,6 +15,7 @@
 #include "h_cutin.h"
 #include "Camp/h_camp.h"
 #include "h_sfd_async.h"
+#include "Main/Game/game_support.h"
 
 
 
@@ -45,9 +46,7 @@ typedef struct MaestroFrameRecord
 extern MaestroRenderNode* DAT_007cdf3c_sda __attribute__((section(".sdata")));
 extern const char* H_Cdvd_ArchiveEntryName(HCdvd* cdvd, s32 entryIndex);
 extern void H_Cdvd_CacheAddArchiveEntries(const char* pathPrefix, const void* archiveData);
-extern const char D_005D7AE0[];
-extern u32 func_0018b700(void* animation);
-extern void* func_0018b6d0(s32 size);
+extern const char gCampSystemMessageBmd[];
 extern void nmMesWindowUpdateCurrentAndRelease(void);
 typedef struct MaestroMarkSpriteWork
 {
@@ -63,7 +62,7 @@ typedef struct MaestroArchiveHeader
 {
     u8 unk_00[8];                    /* 0x00 */
     s16 resourceCount;               /* 0x08 */
-    s16 coordinate[3][4];            /* 0x0a three coordinate sets */
+    s16 colorOffset[3][4];            /* 0x0a colour offsets [red, green, blue][resource] */
     u8 unk_22[8];                    /* 0x22 */
 } MaestroArchiveHeader;
 typedef struct MaestroPerEffectWork
@@ -507,8 +506,8 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     } else {
                         index = 4;
                     }
-                    func_00110620(work->resourceTasks[i], index, work->recordData[i].coordinate[0][j],
-                                  work->recordData[i].coordinate[1][j], work->recordData[i].coordinate[2][j]);
+                    uttmxSetCutInColorOffset(work->resourceTasks[i], index, work->recordData[i].colorOffset[0][j],
+                                  work->recordData[i].colorOffset[1][j], work->recordData[i].colorOffset[2][j]);
                 }
             }
             work->blob = func_00112420(H_Cdvd_ArchiveGetFile(work->cdvd[0], 0, &effectSize));
@@ -666,7 +665,7 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
             }
         }
         for (i = 0; i < 3; i++) {
-            if (work->resourceTasks[i] != NULL && func_001104b0(work->resourceTasks[i]) == 0) {
+            if (work->resourceTasks[i] != NULL && uttmxIsCutInLoaded(work->resourceTasks[i]) == 0) {
                 ready = 0;
             }
         }
@@ -723,16 +722,16 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
     case 4:
         switch (work->effectCount) {
         case 0:
-            func_001104d0(work->resourceTasks[0]);
+            uttmxStartCutIn(work->resourceTasks[0]);
             break;
         case 1:
-            func_001104d0(work->resourceTasks[0]);
-            func_001104d0(work->resourceTasks[1]);
+            uttmxStartCutIn(work->resourceTasks[0]);
+            uttmxStartCutIn(work->resourceTasks[1]);
             break;
         case 2:
-            func_001104d0(work->resourceTasks[0]);
-            func_001104d0(work->resourceTasks[1]);
-            func_001104d0(work->resourceTasks[2]);
+            uttmxStartCutIn(work->resourceTasks[0]);
+            uttmxStartCutIn(work->resourceTasks[1]);
+            uttmxStartCutIn(work->resourceTasks[2]);
             break;
         }
         func_00111530(work->streamTask);
@@ -779,7 +778,7 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
         work->frame++;
         for (i = 0; i < 3; i++) {
             if (work->resourceTasks[i] != NULL) {
-                func_00110510(work->resourceTasks[i]);
+                uttmxAdvanceCutInFrame(work->resourceTasks[i]);
             }
         }
         if (work->frame >= work->completionCounts[0]) {
@@ -798,6 +797,8 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
 }
 #pragma pop
 
+/* Destroys the PerEfect2 cut-in: removes the cached effect archive, frees the blob and the nine file requests,
+ * destroys the six loaded textures and the work block. */
 // FUN_001191C0
 void h_perefect2DestroyPerEfect2DrawTask(KwlnTask* task)
 {
@@ -862,14 +863,18 @@ KwlnTask* h_perefect2CreatePerEfect2DrawTask(KwlnTask* parent, const u32* config
     return task;
 }
 // FUN_00119380
-u32 func_00119380(KwlnTask* task)
+u32 h_perefect2IsPerEfect2Ready(KwlnTask* perEfect2Task)
 {
-    return ((MaestroMarkSpriteWork*)task->workData)->state == 3;
+    return ((MaestroPerEffectWork*)perEfect2Task->workData)->state == 3;
 }
+/* Start the PerEfect2 cut-in: sets the task's state to 4, which h_perefect2UpdatePerEfect2DrawTask turns into the
+ * start of the Maestro resource tasks, the stream and the S-mark sprite (state 5). Called once by
+ * btlVoiceUpdatePerEfect2EndPacket, the battle packet btlVoice names 'End': it requests the start here, then waits
+ * for the cut-in's end frame. */
 // FUN_001193A0
-void func_001193a0(KwlnTask* task)
+void h_perefect2StartPerEfect2(KwlnTask* perEfect2Task)
 {
-    ((MaestroMarkSpriteWork*)task->workData)->state = 4;
+    ((MaestroPerEffectWork*)perEfect2Task->workData)->state = 4;
 }
 // FUN_001193C0
 u32 func_001193c0(KwlnTask* task)
@@ -878,6 +883,8 @@ u32 func_001193c0(KwlnTask* task)
 }
 
 
+/* Update task of the S-mark sprite of the PerEfect2 cut-in: a sprite that slides in (a 2 / 4 frame tween chosen by
+ * the effect type) while shrinking and turning, wobbles for a few frames, then fades out and stops after 18 frames. */
 // FUN_001193D0
 void* h_perefect2UpdateSMark2SprDrawTask(KwlnTask* task)
 {
@@ -897,28 +904,28 @@ void* h_perefect2UpdateSMark2SprDrawTask(KwlnTask* task)
             start.y = -76.0f;
             end.x = 264.0f;
             end.y = 141.0f;
-            func_0018bc10(&work->animation, 0, 2, 0, start, end, 0, 0, 100.0f, 4, 8);
+            h_permixefcStartTransition(&work->animation, 0, 2, 0, start, end, 0, 0, 100.0f, 4, 8);
             break;
         case 1:
             start.x = 84.0f;
             start.y = -158.0f;
             end.x = 227.0f;
             end.y = 76.0f;
-            func_0018bc10(&work->animation, 0, 2, 0, start, end, 0, 0, 100.0f, 8, 10);
+            h_permixefcStartTransition(&work->animation, 0, 2, 0, start, end, 0, 0, 100.0f, 8, 10);
             break;
         case 2:
             start.x = 168.0f;
             start.y = -76.0f;
             end.x = 264.0f;
             end.y = 141.0f;
-            func_0018bc10(&work->animation, 0, 2, 0, start, end, 0, 0, 100.0f, 13, 15);
+            h_permixefcStartTransition(&work->animation, 0, 2, 0, start, end, 0, 0, 100.0f, 13, 15);
             break;
         }
         work->state = 1;
         break;
 
     case 1:
-        if (func_0018b700(&work->animation) != 0)
+        if (h_permixefcStepTransition(&work->animation) != 0)
         {
             GsTransition* anim = &work->animation;
             MaestroRenderNode* node = campD8MakeSprite(NULL, work->blob, 0);
@@ -1053,7 +1060,7 @@ KwlnTask* h_perefect2CreateSMark2SprDrawTask(KwlnTask* parent, s32 effectType, v
 }
 
 // FUN_00119A20
-void func_00119a20(void)
+void h_perefect2ClearCampResources(void)
 {
     s32 i = 0;
     MaestroBlobNode** table = gCampResources;
@@ -1065,16 +1072,16 @@ void func_00119a20(void)
 }
 
 // FUN_00119A60
-void* func_00119a60(s32 index)
+void* h_perefect2GetCampResource(s32 resourceIndex)
 {
-    return gCampResources[index];
+    return gCampResources[resourceIndex];
 }
 
 /* W318 measured: opt_loop_invariants on changes e630 nd411->330; object524/window592. */
 // FUN_00119A80
-void func_00119a80(s32 index, void* resource)
+void h_perefect2SetCampResource(s32 resourceIndex, void* resource)
 {
-    gCampResources[index] = resource;
+    gCampResources[resourceIndex] = resource;
 }
 
 
@@ -1113,7 +1120,7 @@ void* h_perefect2UpdateCampSprSetupFileTask(KwlnTask* task)
             work->resources[11] = func_00112420(H_Cdvd_ArchiveGetFile(work->archive, 11, &size));
             work->resources[12] = func_00112420(H_Cdvd_ArchiveGetFile(work->archive, 12, &size));
             work->resources[13] = func_00112420(H_Cdvd_ArchiveGetFile(work->archive, 13, &size));
-            work->ownerPool = func_0018b6d0(0xc8);
+            work->ownerPool = h_permixefcAllocTransitions(0xc8);
             gCampTransitions = work->ownerPool;
             work->state = 1;
         }
@@ -1241,7 +1248,7 @@ KwlnTask* h_perefect2CreateCampSprSetupFileTask(KwlnTask* parent, u32 initialize
     work->initializeMessages = initializeMessages;
     if (initializeMessages != 0)
     {
-        nmMesWindowOpenCurrent((struct BmdHeader*)D_005D7AE0);
+        nmMesWindowOpenCurrent((struct BmdHeader*)gCampSystemMessageBmd);
     }
     return task;
 }

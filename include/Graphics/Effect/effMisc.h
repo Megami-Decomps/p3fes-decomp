@@ -24,7 +24,7 @@ void effMiscAxisAngleMatrix(f32 angle, const EffectVuVector* axis, RwMatrix* mat
 void effMiscAxisAngleVU(f32 angle, const EffectVuVector* axis);
 void effMiscRotateYVU(f32 angle);
 void effMiscCombineRotationVU(void);
-void func_00358460(const RwRGBA* color, u32 saveAndRestoreRenderState);
+void effMiscDrawScreenColor(const RwRGBA* color, u32 saveAndRestoreRenderState);
 u32 effMiscRand(EffRandState* state);
 f32 effMiscRandFloat(EffRandState* state);
 u32 effMiscRandRange(EffRandState* state, u32 max);

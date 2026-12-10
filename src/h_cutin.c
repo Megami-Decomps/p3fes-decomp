@@ -78,7 +78,7 @@ typedef struct MaestroStreamArchiveHeader
     u8 reserved[6];
     s16 stopFrame;
     s16 resourceCount;
-    s16 coordinate[3][4];
+    s16 colorOffset[3][4];
     u8 tail[8];
 } MaestroStreamArchiveHeader;
 
@@ -175,9 +175,8 @@ extern u32 func_004a5540(void* resource);
 extern void func_004a6200(void* resource, const f32* uv0, const f32* uv1, const f32* uv2, const f32* uv3);
 extern void func_004ac120(void* resource, f32* output);
 extern u32 func_004ac390(void* resource);
-extern void func_0010ec50(KwlnTask* task);
+extern void uttmxDrawCutInFrame(KwlnTask* task);
 extern void* D_00833a40[];
-extern void* func_0018b6d0(s32 size);
 /* 0x2a bytes. Per-effect header at the start of each effect archive file. */
 typedef struct MaestroSceneWork
 {
@@ -308,7 +307,7 @@ extern void func_00117470(KwlnTask* task);
 #pragma opt_loop_invariants on
 #pragma opt_loop_invariants off
 
-void* func_0010e880(const TmxHeader* tmx);
+void* uttmxCreateRasterFromTmx(const TmxHeader* tmx);
 
 typedef struct MaestroStreamCue
 {
@@ -618,8 +617,8 @@ void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task)
             } else {
                 slot = 4;
             }
-            func_00110620(work->resourceTask, slot, work->archiveHeader.coordinate[0][i],
-                                          work->archiveHeader.coordinate[1][i], work->archiveHeader.coordinate[2][i]);
+            uttmxSetCutInColorOffset(work->resourceTask, slot, work->archiveHeader.colorOffset[0][i],
+                                          work->archiveHeader.colorOffset[1][i], work->archiveHeader.colorOffset[2][i]);
         }
         work->state = 7;
         break;
@@ -660,7 +659,7 @@ void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task)
             work->complete = 1;
         } else {
             work->frameIndex++;
-            func_00110510(work->resourceTask);
+            uttmxAdvanceCutInFrame(work->resourceTask);
             if (work->frameIndex >= work->recordCount) {
                 return KWLNTASK_STOP;
             }
@@ -925,7 +924,7 @@ void func_001115e0(KwlnTask* task)
     work = (MaestroStreamWork*)task->workData;
     if (work->resourceTask != NULL)
     {
-        func_0010ec50(work->resourceTask);
+        uttmxDrawCutInFrame(work->resourceTask);
     }
 }
 
@@ -1343,7 +1342,7 @@ void func_00112110(void* blob)
 
                 memcpy(&entry, node->source + node->sourceOffset, sizeof(entry));
                 node->sourceOffset += sizeof(entry);
-                raster = func_0010e880((const TmxHeader*)(node->source + entry.offset));
+                raster = uttmxCreateRasterFromTmx((const TmxHeader*)(node->source + entry.offset));
                 /* The slot address is formed as a value here, which gives retail's base-first
                  * addu (docs/matching-levers.md E.5). */
                 slot = &node->resources[node->resourceIndex];
@@ -3419,11 +3418,11 @@ void* func_00116f80(KwlnTask* task)
         start.y = 120.0f;
         end.x = 187.0f;
         end.y = 120.0f;
-        func_0018bc10(&work->transition, 0, 2, 0, start, end, 0, 0, 100.0f, 4, 8);
+        h_permixefcStartTransition(&work->transition, 0, 2, 0, start, end, 0, 0, 100.0f, 4, 8);
         work->state = 1;
         break;
     case 1:
-        if (func_0018b700(&work->transition) != 0) {
+        if (h_permixefcStepTransition(&work->transition) != 0) {
             MaestroRenderNode* node;
             GsTransition* transition = &work->transition;
             printf(" endPos.x = %f : nowPos.x = %f \n", transition->endPos.x, transition->position.valueF[0]);
@@ -3444,7 +3443,7 @@ void* func_00116f80(KwlnTask* task)
         }
         break;
     case 2:
-        if (func_0018b700(&work->transition) != 0) {
+        if (h_permixefcStepTransition(&work->transition) != 0) {
             MaestroRenderNode* node;
             GsTransition* transition = &work->transition;
             node = campD8MakeSprite(NULL, work->blob, 0);
@@ -3471,7 +3470,7 @@ void* func_00116f80(KwlnTask* task)
         }
         break;
     case 3:
-        if (func_0018b700(&work->transition) != 0) {
+        if (h_permixefcStepTransition(&work->transition) != 0) {
             MaestroRenderNode* node;
             GsTransition* transition = &work->transition;
             node = campD8MakeSprite(NULL, work->blob, 0);
@@ -3487,12 +3486,12 @@ void* func_00116f80(KwlnTask* task)
         if (work->unk_0c != 0) {
             hold.x = 187.0f;
             hold.y = 120.0f;
-            func_0018bc10(&work->transition, 0, 2, 2, hold, hold, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->transition, 0, 2, 2, hold, hold, 0, 0, 100.0f, 0, 10);
             work->state = 4;
         }
         break;
     case 4:
-        if (func_0018b700(&work->transition) != 0) {
+        if (h_permixefcStepTransition(&work->transition) != 0) {
             MaestroRenderNode* node;
             GsTransition* transition = &work->transition;
             if (work->transition.end == work->transition.elapsed) {

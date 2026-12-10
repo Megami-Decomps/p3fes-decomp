@@ -743,7 +743,7 @@ m2c declarations instead of the real prototypes.
 `(s32 x, s32 y, f32 depth, ...)` are the same ABI. The definition's order is the truth; the 18 calls
 in fclBankManager.c/fclCombine.c/fclMisc.c/fclDrawSprite.c are reordered to `(x, y, depth, ...)` and
 their integer depth literals became `0.0f`, with every file's statuses unchanged - the same
-treatment an earlier batch and ds4 gave func_0018bc10 and FUN_00284200. `FUN_003dfeb0`'s twelve fclShopMisc
+treatment an earlier batch and ds4 gave h_permixefcStartTransition and FUN_00284200. `FUN_003dfeb0`'s twelve fclShopMisc
 calls cast their work pointers to the `FclList*` its definition takes.
 
 **Call-site typing started** (each a typed declaration rather than per-call casts, all
@@ -1140,11 +1140,11 @@ order `docs/tu_split.md` §7 asks for it:
   So the `mdlFile.c` TU starts at or before the weapon strings' first user, `0x31b4a0` - exactly
   the cluster's low end - and the repo boundary was 0xB60 bytes too low.
 - **Which side the ambiguous functions take.** `0x31b220` (the `MdlStream` state machine) calls
-  `func_00319970`/`func_0031aad0`, both `mdlManager`'s; `0x31b470` memsets `sMdlListTails`, a
+  `mdlStreamParseChunks`/`mdlStreamPollRequests`, both `mdlManager`'s; `0x31b470` memsets `sMdlListTails`, a
   file-scope static only `mdlManager.c` uses; `0x31be80` reads `DAT_0069b190`, which lives in the
   `mdlFile` pool block. So the cut is between `0x31b470` and `0x31b4a0`.
 
-Landed as a split: `func_0031b4a0`, `func_0031b680`, `func_0031b820` and `func_0031be80` moved to
+Landed as a split: `func_0031b4a0`, `mdlFileDecodePcModelId`, `mdlFileAttachPcNpcWeapons` and `func_0031be80` moved to
 `mdlFile.c` in address order, with the five rodata objects and the `DatUnit*` return of
 `datGetUnit` that the moved bodies need; `mdlFile.c`'s second `sMdlListTails` declaration (it
 claimed the same `0x009571f0` static as `mdlManager.c` and never used it) is gone. Result:
@@ -1155,7 +1155,7 @@ claimed the same `0x009571f0` static as `mdlManager.c` and never used it) is gon
 ### Fourteenth pass, addendum: `mdlFile.c` addresses `D_007CCA10` two ways (second boundary candidate at `0x31e4d0`)
 
 The `%s` path prefix `D_007CCA10` (an sdata string, `gp-0x62e0`) is reached through `$gp` at **89 sites between
-`0x0031b5c8` and `0x0031d678`** (`addiu $6,$28,-0x62e0`, the `func_0031c820` path switch and the functions before it),
+`0x0031b5c8` and `0x0031d678`** (`addiu $6,$28,-0x62e0`, the `mdlFileFormatModelPath` path switch and the functions before it),
 and **absolutely** (`lui $6,%hi(D_007CCA10); addiu $6,$6,%lo(...)`) at **six sites between `0x0031e650` and `0x0031e878`**,
 all inside `FUN_0031e4d0` (`0x0031e4d0..0x0031e8d0`). One translation unit declares a symbol once, so one `extern char X[1]`
 (small data, `gp`-relative) and one `extern char X[]` (absolute) cannot both be in the unit that compiled these bytes:
@@ -1746,7 +1746,7 @@ Why the remaining names cannot be merged:
 
 - **Float parameters.** A K&R declaration promotes `f32` to `double`, so a callee with `f32` parameters (`FUN_00113a30`, `FUN_00114450`, `FUN_001159f0`, `FUN_00115bc0`, `FUN_003b2cb0`) needs its typed prototype, while the other sections call it with integers or pointers where the typed prototype expects `f32` (`FUN_001159f0`: `illegal implicit conversion from 'void *' to 'float'`). The typed prototype fails to compile at those call sites and the K&R one changes the argument registers at the typed ones (`FUN_00114450`: `00133a80` goes `MATCH` -> `MISMATCH 186`).
 - **Struct versus packed integer.** `h_campStatusDrawPersonaStatPanel`, `h_campStatusDrawPersonaStatPanelNoValues` and `h_campComuDrawDetailEntrance` take a two-float position that one unit passes as `CampVec2` and another as `u64`; both travel in one 64-bit register, but a single parameter type cannot accept both at the call sites without a cast that changes the generated code.
-- **Defined in this file.** A callee defined inside the file (`h_campStatusDrawPersonaSteady`, `FUN_0013c240`, `h_campBuildEquipmentList`, `FUN_0013cf80`, `FUN_0013d1a0`, `FUN_00141590`, `h_campItemSwitchEquipmentToItems`, `func_0018bc10`, ...) is declared by its own definition for everything after it, so earlier retail units that call it implicitly (`int @()`) see a different prototype from the later ones; the split falls on the unit boundary.
+- **Defined in this file.** A callee defined inside the file (`h_campStatusDrawPersonaSteady`, `FUN_0013c240`, `h_campBuildEquipmentList`, `FUN_0013cf80`, `FUN_0013d1a0`, `FUN_00141590`, `h_campItemSwitchEquipmentToItems`, `h_permixefcStartTransition`, ...) is declared by its own definition for everything after it, so earlier retail units that call it implicitly (`int @()`) see a different prototype from the later ones; the split falls on the unit boundary.
 - **Return type read both ways.** The typed callers assign the result to a pointer or struct, other callers keep it in `s32`/`u32`; one return type changes the extension instructions around the call in one of the groups (`FUN_00177790`: `001236a0` goes nd 792 -> 850).
 
 Merged this round (declaration kept, statuses unchanged): `FUN_001158b0`, `FUN_0010c1a0`, `FUN_0010c3a0`, `FUN_00112420`, `FUN_00102100`, `FUN_00173220`, `FUN_00174a90` (K&R), `h_campDrawSpriteNumber` (typed; the skill unit's private `CampSkillVec2` was the same two-float struct as `CampVec2`).
@@ -1912,7 +1912,7 @@ Merged this round (declaration kept, statuses unchanged): `FUN_001158b0`, `FUN_0
 - `u32 @();` : no body call (declaration only)
 - call without declaration (implicit `int @()`): 00121ff0, 00129b30, 0012a560, 0012ac60, 0012b300, 0012b860, 0012bce0, 0012bfb0, 00156f80
 
-### func_0018bc10
+### h_permixefcStartTransition
 - call without declaration (implicit `int @()`): 0011c550, 0011cc80, 0011d3a0, 0011da80, 0012bfb0, 0012c430, 00141590, 00141660, 00141fb0, 00142930, 001432f0, 00143a00, 00143ee0, 00144910, 00145350, 00146710, 001474f0, 001482f0, 00148c10, 001496f0, 0014c5c0, 0014ef60, 0014f320, 0014f7d0
 - defined at: 0013be50
 
@@ -1923,7 +1923,7 @@ All of `00133780`, `00133a80`, `00141590`, `00141660`, `00145350` and `001548a0`
 | function | what cleared it |
 | --- | --- |
 | `00133a80` | `FUN_00114450` declared once with its full shape `(f32 depth, u32 mode, u32 color, f32 x, f32 y, u32 width, u32 height, void *resource)`; the call is made by that name (a variadic `...` prototype was tried and fails: mwcc passes every float of a variadic call as a double in integer registers). The 7-argument callers are NONMATCHING bodies that keep their own names |
-| `00141590`, `00141660`, `00145350` | one `func_0018bc10 (void *transition, f32 depth, ...)` prototype for the whole file, every call re-spelled to it (about 440 sites), the three `#define func_0018bc10(...)` blocks and the `_buffirst`/`_buffirst_subb` second names deleted, and the mid-file `#include "Main/Game/game_support.h"` dropped (it declared the callee depth-first, which mwcc reports as a redeclaration). The four root-menu functions that had preferred depth after `tile` went from 10 to 22 edits (residual noted in their bodies) |
+| `00141590`, `00141660`, `00145350` | one `h_permixefcStartTransition (void *transition, f32 depth, ...)` prototype for the whole file, every call re-spelled to it (about 440 sites), the three `#define h_permixefcStartTransition(...)` blocks and the `_buffirst`/`_buffirst_subb` second names deleted, and the mid-file `#include "Main/Game/game_support.h"` dropped (it declared the callee depth-first, which mwcc reports as a redeclaration). The four root-menu functions that had preferred depth after `tile` went from 10 to 22 edits (residual noted in their bodies) |
 | `00133780`, `001548a0` | already out of the list when the split phase began (cleared by other lanes' typed-draw and alias work) |
 
 Earlier text of this section, kept for the record: the gate scans from a function's marker to the next marker, and per-unit scaffolding that belonged to the *next* retail

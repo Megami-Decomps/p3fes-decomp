@@ -10,7 +10,7 @@
 # A line the gate no longer needs is stale and fails it.
 src/Battle/btlAction.c | 00308ed0 | retail passes 2 argument(s) where the definition in src/Main/Battle/Data/datCalc.c declares 1 (u16 datCalcGetWeaponId): the callee ignores the extra argument or the caller leaves it unset
 src/Battle/btlEffect.c | 001fe9b0 | retail passes 1 argument(s) where the definition in src/Main/Battle/Panel/bp_root.c declares 0 (void func_001fe9b0): the callee ignores the extra argument or the caller leaves it unset
-src/Battle/btlFormation.c | 00325e40 | retail passes 3 argument(s) where the definition in src/Graphics/Model/mdlEffect.c declares 2 (void func_00325e40): the callee ignores the extra argument or the caller leaves it unset
+src/Battle/btlFormation.c | 00325e40 | retail passes 3 argument(s) where the definition in src/Graphics/Model/mdlEffect.c declares 2 (void mdlEffectSetChildScales): the callee ignores the extra argument or the caller leaves it unset
 src/Battle/btlMain.c | 002bfc50 | retail passes 1 argument(s) where the definition in src/Battle/btlEffect.c declares 0 (void FUN_002bfc50): the callee ignores the extra argument or the caller leaves it unset
 src/Battle/btlVoice.c | 00116f10 | retail passes 1 argument(s) where the definition in src/h_cutin.c declares 0 (u32 FUN_00116f10): the callee ignores the extra argument or the caller leaves it unset
 src/Battle/btlVoice.c | 0018f0a0 | retail passes 1 argument(s) where the definition in src/h_permixefc.c declares 0 (u32 FUN_0018f0a0): the callee ignores the extra argument or the caller leaves it unset
@@ -18,7 +18,7 @@ src/Event/mt_evtMain.c | 003bcc80 | retail passes 1 argument(s) where the defini
 src/Event/mt_evtMessage.c | 0039f2a0 | retail passes 0 argument(s) where the definition in src/Event/mt_evtMessage.c declares 1 (void FUN_0039f2a0): the callee ignores the extra argument or the caller leaves it unset
 src/Event/mt_evtMessage.c | 0039f350 | retail passes 0 argument(s) where the definition in src/Event/mt_evtMessage.c declares 1 (void FUN_0039f350): the callee ignores the extra argument or the caller leaves it unset
 src/Event/mt_misc.c | 00109f60 | retail passes 3 argument(s) where the definition in src/h_snd.c declares 2 (u8 FUN_00109f60): the callee ignores the extra argument or the caller leaves it unset
-src/Graphics/Model/mdlManager.c | 0031e1e0 | retail passes 1 argument(s) where the definition in src/Graphics/Model/mdlFile.c declares 2 (void func_0031e1e0): the callee ignores the extra argument or the caller leaves it unset
+src/Graphics/Model/mdlManager.c | 0031e1e0 | retail passes 1 argument(s) where the definition in src/Graphics/Model/mdlFile.c declares 2 (void mdlAttachmentMarkDirty): the callee ignores the extra argument or the caller leaves it unset
 src/Graphics/Model/mdlManager.c | 0031e210 | retail passes 1 argument(s) where the definition in src/Graphics/Model/mdlFile.c declares 2 (void func_0031e210): the callee ignores the extra argument or the caller leaves it unset
 src/Graphics/Model/mdlManager.c | 003204a0 | retail passes 5 argument(s) where the definition in src/Graphics/Model/mdlFile.c declares 4 (void func_003204a0): the callee ignores the extra argument or the caller leaves it unset
 src/Graphics/Model/mdlManager.c | 00321fe0 | retail passes 1 argument(s) where the definition in src/Graphics/Model/mdlEffect.c declares 0 (void func_00321fe0): the callee ignores the extra argument or the caller leaves it unset

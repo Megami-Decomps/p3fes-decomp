@@ -48,7 +48,7 @@ typedef struct EffTrackPathParameters {
     s32 emissionDuration;
     s32 emissionRate;
     u8 pad28[0x2C];
-    u16 unk54;
+    u16 resourceId;
     u8 pad56[0x62];
     s32 lifetime;
     u8 positionMode;

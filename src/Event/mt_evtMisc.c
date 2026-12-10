@@ -54,7 +54,7 @@ extern MtEvtWeightEntry DAT_009589e0[];
 extern EvtChildNode gEvtEaseClipboard; // the child copied by FUN_0038a140
 extern EvtRecordTable gEvtChildTemplateTable[];
 extern void FUN_00359380(f32 param_1,void *param_2,int param_3);
-extern int func_0031b680(u16 param_1,u16 param_2,u32 *param_3,int *param_4);
+extern int mdlFileDecodePcModelId(u16 param_1,u16 param_2,u32 *param_3,int *param_4);
 extern u32 MT_Scene_SetResActive(int param_1,int param_2);
 extern u32 iGpffffb920;
 extern u32 gEvtEaseClipboardKind;
@@ -70,7 +70,7 @@ struct EvtMiscWork;
 struct Resrc;
 void evtApplyLightSlotToResource(struct EvtMiscWork *work, struct Resrc *resource, struct Resrc *sourceResource);
 int FUN_003952c0();
-s32 func_0031b680(u16 type, u16 id, u32 *visible, s32 *state);
+s32 mdlFileDecodePcModelId(u16 type, u16 id, u32 *visible, s32 *state);
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 extern SceneLightSlot gSceneLightSlots[];
 
@@ -2624,7 +2624,7 @@ void FUN_0038d910(ResrcModelNpc* res)
   visible = 0;
   state = 0;
   mdl = res->mdl;
-  if ((func_0031b680(mdl->type,mdl->id,&visible,&state) == 1) && (visible == 0)) {
+  if ((mdlFileDecodePcModelId(mdl->type,mdl->id,&visible,&state) == 1) && (visible == 0)) {
     MT_Scene_SetResActive((int)res,0);
   }
 }

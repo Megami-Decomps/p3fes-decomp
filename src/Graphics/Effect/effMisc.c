@@ -64,6 +64,9 @@ void effMiscNormalizeVU(void)
     );
 }
 
+/* Builds the 3x3 rotation matrix of the quaternion in VU0 register vf10 into vf28..vf30 (vf31 = 0,0,0,1): the
+ * registers the particle emitters then use to rotate their vectors (effMiscRotateXVU / effMiscRotateYVU /
+ * effMiscCombineRotationVU use the same register file). */
 // FUN_00357e30
 void effMiscBuildRotationVU(void)
 {
@@ -102,6 +105,8 @@ void effMiscBuildRotationVU(void)
     );
 }
 
+/* Converts the Euler angles (X, Y, Z, each negated and halved) into a quaternion and loads it into VU0 register vf10
+ * (the input register of effMiscBuildRotationVU). */
 // FUN_00357ea0
 void effMiscEulerToQuatVU(f32 angleX, f32 angleY, f32 angleZ)
 {
@@ -203,6 +208,7 @@ void effMiscRandInit(EffRandState* state, u32 seed)
     state->x[3] = (x << 0x18) | (x >> 0x08);
 }
 
+/* Builds a rotation matrix about the X axis for `angle` and loads its four rows into VU0 registers vf28..vf31. */
 // FUN_00358160
 void effMiscRotateXVU(f32 angle)
 {
@@ -344,6 +350,7 @@ void effMiscAxisAngleVU(f32 angle, const EffectVuVector* axis)
     );
 }
 
+/* Builds a rotation matrix about the Y axis for `angle` and loads its four rows into VU0 registers vf24..vf27. */
 // FUN_00358380
 void effMiscRotateYVU(f32 angle)
 {
@@ -378,6 +385,8 @@ void effMiscRotateYVU(f32 angle)
     );
 }
 
+/* Multiplies the matrix in vf24..vf27 (Y rotation) with the matrix in vf28..vf31 and leaves the product in vf28..vf31
+ * (combines the two axis rotations in VU0 macro mode). */
 // FUN_00358410
 void effMiscCombineRotationVU(void)
 {
@@ -407,8 +416,11 @@ void effMiscCombineRotationVU(void)
 }
 
 
+/* Draws one full-screen (640x448) triangle strip in a single colour at the near screen Z; with
+ * saveAndRestoreRenderState it sets fog off / vertex alpha / gouraud / no cull / z test on / z write off and
+ * alpha-test registers first and restores the six render states after. */
 // FUN_00358460
-void func_00358460(const RwRGBA* color, u32 saveAndRestoreRenderState)
+void effMiscDrawScreenColor(const RwRGBA* color, u32 saveAndRestoreRenderState)
 {
     u32 i;
     u32 j;

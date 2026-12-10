@@ -86,7 +86,7 @@ typedef struct FormationUpdateResult {
   u16 value3;
   u32 value4;
 } FormationUpdateResult;
-extern void FUN_00317a20(Model* param_1);
+extern void mdlDraw(Model* param_1);
 u32 func_00324bd0(u32 resource);
 /* Old-style on purpose: the callers below hold the effect root as a u32 item handle, which the MdlEffectRoot* prototype rejects. */
 extern void func_00325500();
@@ -2707,8 +2707,8 @@ extern BtlFormationPlaceFunc D_00696490[];
 void mdlEffectSetSelectedUnitsPair(BtlUnit* source, BtlUnit* target);
 void func_00325c10(u32 effect, const EffectVuVector* placement);
 void func_00325d60(u32 effect, const EffectVuVector* direction);
-void func_00325e40(u32 effect, u8 mode, f32 scale);
-void func_00326030(u32 effect, u32 color);
+void mdlEffectSetChildScales(u32 effect, u8 mode, f32 scale);
+void mdlEffectApplyPackedColor(u32 effect, u32 color);
 void func_003252a0(u32 effect);
 void func_002ba0f0(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffectParams* params, EffectVuVector* out);
 void func_002d1de0(RtQuat* rotation, const RwV3d* from, const RwV3d* to);
@@ -2818,7 +2818,7 @@ void func_002ba3a0(BtlFormationWork* work)
                             fadeScale = btlFormationEffectScale(work->target);
                             break;
                         }
-                        func_00325e40(*effect, fadeMode, fadeScale);
+                        mdlEffectSetChildScales(*effect, fadeMode, fadeScale);
                         break;
                     }
                 }
@@ -2831,7 +2831,7 @@ void func_002ba3a0(BtlFormationWork* work)
                 func_00325c10(*effect, &placement);
                 func_002ba0f0(work, source, &entry->params, &direction);
                 func_00325d60(*effect, &direction);
-                func_00326030(*effect, color);
+                mdlEffectApplyPackedColor(*effect, color);
                 func_003252a0(*effect);
             }
         }

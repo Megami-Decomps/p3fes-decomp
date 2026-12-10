@@ -52,7 +52,7 @@ typedef struct RuntimeRibbonConfig
 typedef char RuntimeRibbonConfig_size_must_be_0x18[sizeof(RuntimeRibbonConfig) == 0x18 ? 1 : -1];
 
 // 0x24 bytes. Relocated afterimage pack: header counts, then the section/parameter/material/timing/command tables
-typedef struct RuntimePack
+typedef struct AfPack
 {
     u32 flags;                     // 0x00
     s16 sectionCount;              // 0x04
@@ -65,15 +65,15 @@ typedef struct RuntimePack
     void* timing;                  // 0x18. A start/end pair per section
     u8** commands;                 // 0x1c. A command stream per section
     void* owner;                   // 0x20
-} RuntimePack;
+} AfPack;
 
-typedef char RuntimePack_size_must_be_0x24[sizeof(RuntimePack) == 0x24 ? 1 : -1];
+typedef char AfPack_size_must_be_0x24[sizeof(AfPack) == 0x24 ? 1 : -1];
 
 // 0x14 bytes. Alias of the runtime work used by the bind-and-run pass.
 typedef struct RuntimeRenderBinding
 {
     u32 flags;               // 0x00
-    RuntimePack* config;     // 0x04
+    AfPack* config;     // 0x04
     void* renderObjects;     // 0x08
     u32 reserved;            // 0x0c
     void* entries;           // 0x10. count reset records, 0x20 bytes each
@@ -122,7 +122,7 @@ typedef struct RuntimeResetEntry
 {
     u32 flags;            // 0x00
     u32 value;            // 0x04
-    u8* commands;         // 0x08. The command stream of the pack section this record runs (RuntimePack::commands)
+    u8* commands;         // 0x08. The command stream of the pack section this record runs (AfPack::commands)
     u32 reserved0c;       // 0x0c
     void* work;           // 0x10
     u8 reserved14[0x0c];  // 0x14

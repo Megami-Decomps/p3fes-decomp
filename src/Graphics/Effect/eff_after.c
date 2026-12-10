@@ -57,7 +57,7 @@ typedef struct RuntimeSurfaceQueue
     RwV3d* vectors[2];    // 0x10. Sampled positions and normals
     RwV3d* offsets[2][2]; // 0x18. Per vector set, the two offset rings
 } RuntimeSurfaceQueue;
-extern void func_001ebd80(RuntimeSurfaceQueue* queue, s32 param2);
+extern void effAfterQueueSectionOffsets(RuntimeSurfaceQueue* queue, s32 param2);
 extern void func_001ed0f0(const RuntimeWork* work, s32 channel, f32 amount,
                           RwRGBA* output);
 /* functions of the unit this one was cut from */
@@ -65,9 +65,12 @@ RuntimePathWork* func_001e7ce0(u32 columns, u32 rows);
 void func_001e7de0(RuntimePathWork* work);
 f32 Vpad_GetSegmentLength(const RuntimeDistanceWork* work, s32 index);
 
-// FUN_001E7F90. Resolve a normalized path distance to a segment and fraction.
-void func_001e7f90(const RuntimeDistanceWork* data, f32 distance, u32* section,
-                   f32* fraction)
+/* Maps a normalised distance along the after-image trail to a segment index and the fraction inside it: sums the
+ * segment lengths (both edges, scaled), walks the ring-buffer sections accumulating each share until the distance is
+ * passed, and asserts on a zero-length section. */
+// FUN_001E7F90
+void effAfterSectionFraction(const RuntimeDistanceWork* queue, f32 distance, u32* outSection,
+                   f32* outFraction)
 {
     RwV3d leadingDelta;
     RwV3d trailingDelta;
@@ -90,31 +93,31 @@ void func_001e7f90(const RuntimeDistanceWork* data, f32 distance, u32* section,
     f32 nextX;
     f32 targetDistance = distance;
     total = 0.0f;
-    for (totalIndex = 0; totalIndex < data->count - 1; totalIndex++)
+    for (totalIndex = 0; totalIndex < queue->count - 1; totalIndex++)
     {
-        total += Vpad_GetSegmentLength(data, totalIndex);
+        total += Vpad_GetSegmentLength(queue, totalIndex);
     }
 
     if (total <= 0.0f)
     {
-        *section = 0;
-        *fraction = 0.0f;
+        *outSection = 0;
+        *outFraction = 0.0f;
         return;
     }
 
     currentSection = 0;
-    while (currentSection < data->count - 1)
+    while (currentSection < queue->count - 1)
     {
 
         cumulative = 0.0f;
         for (leadingIndex = 0; leadingIndex < currentSection + 1;
              leadingIndex++)
         {
-            firstIndex = effAfterHistoryIndex((const RuntimeWork*)data, leadingIndex);
+            firstIndex = effAfterHistoryIndex((const RuntimeWork*)queue, leadingIndex);
             nextIndex =
-                effAfterHistoryIndex((const RuntimeWork*)data, leadingIndex + 1);
+                effAfterHistoryIndex((const RuntimeWork*)queue, leadingIndex + 1);
             sectionLength = 0.0f;
-            vectorBase = (u8*)data->firstVectors;
+            vectorBase = (u8*)queue->firstVectors;
             firstOffset = firstIndex * sizeof(RwV3d);
             nextOffset = nextIndex * sizeof(RwV3d);
             nextSample = (RwV3d*)(vectorBase + nextOffset);
@@ -125,7 +128,7 @@ void func_001e7f90(const RuntimeDistanceWork* data, f32 distance, u32* section,
             leadingDelta.z = nextSample->z - firstSample->z;
             sectionLength += RwV3dLength(&leadingDelta);
 
-            vectorBase = (u8*)data->secondVectors;
+            vectorBase = (u8*)queue->secondVectors;
             nextSample = (RwV3d*)(vectorBase + nextOffset);
             nextX = nextSample->x;
             firstSample = (RwV3d*)(vectorBase + firstOffset);
@@ -136,7 +139,7 @@ void func_001e7f90(const RuntimeDistanceWork* data, f32 distance, u32* section,
             scaledLength = 0.0f;
             scaledLength +=
                 sectionLength *
-                data->config[0]->scale;
+                queue->config[0]->scale;
             cumulative += scaledLength / total;
         }
         if (targetDistance < cumulative)
@@ -156,11 +159,11 @@ void func_001e7f90(const RuntimeDistanceWork* data, f32 distance, u32* section,
         for (trailingIndex = 0; trailingIndex < currentSection;
              trailingIndex++)
         {
-            firstIndex = effAfterHistoryIndex((const RuntimeWork*)data, trailingIndex);
+            firstIndex = effAfterHistoryIndex((const RuntimeWork*)queue, trailingIndex);
             nextIndex =
-                effAfterHistoryIndex((const RuntimeWork*)data, trailingIndex + 1);
+                effAfterHistoryIndex((const RuntimeWork*)queue, trailingIndex + 1);
             sectionLength = 0.0f;
-            vectorBase = (u8*)data->firstVectors;
+            vectorBase = (u8*)queue->firstVectors;
             firstOffset = firstIndex * sizeof(RwV3d);
             nextOffset = nextIndex * sizeof(RwV3d);
             nextSample = (RwV3d*)(vectorBase + nextOffset);
@@ -170,7 +173,7 @@ void func_001e7f90(const RuntimeDistanceWork* data, f32 distance, u32* section,
             trailingDelta.y = nextSample->y - firstSample->y;
             trailingDelta.z = nextSample->z - firstSample->z;
             sectionLength += RwV3dLength(&trailingDelta);
-            vectorBase = (u8*)data->secondVectors;
+            vectorBase = (u8*)queue->secondVectors;
 
             nextSample = (RwV3d*)(vectorBase + nextOffset);
             nextX = nextSample->x;
@@ -182,18 +185,18 @@ void func_001e7f90(const RuntimeDistanceWork* data, f32 distance, u32* section,
             scaledLength = 0.0f;
             scaledLength +=
                 sectionLength *
-                data->config[0]->scale;
+                queue->config[0]->scale;
             previous += scaledLength / total;
         }
     }
 
-    *section = currentSection;
+    *outSection = currentSection;
     sectionLength = cumulative - previous;
     if (sectionLength <= 0.0f)
     {
         K_Assert("eff_after.c", 0x81);
     }
-    *fraction = (targetDistance - previous) / sectionLength;
+    *outFraction = (targetDistance - previous) / sectionLength;
 }
 
 // FUN_001E8330. Translate a logical sample index into the ring buffer.
@@ -210,8 +213,13 @@ s32 effAfterHistoryIndex(const RuntimeWork* work, s32 index)
 }
 
 
-// FUN_001E8360. Build a path surface direction for one segment side.
-void func_001e8360(void* work, s32 section, s32 side, RwV3d* output)
+/* Builds the unit direction in which one ribbon edge (`side` 0 / 1) is offset sideways at a trail section: takes the
+ * edge samples of the section and the next one from the ring buffer, crosses the forward and side vectors (the order
+ * depends on the side) into an in-plane axis, scales it by its dot product with the section's frame vector (computed
+ * by the helper called first, so the axis follows that vector's orientation) and normalises it; asserts on fewer than
+ * two samples. */
+// FUN_001E8360
+void effAfterSideAxis(void* queue, s32 section, s32 side, RwV3d* outDirection)
 {
     typedef struct RuntimeSurfaceWork
     {
@@ -236,7 +244,7 @@ void func_001e8360(void* work, s32 section, s32 side, RwV3d* output)
     u32 other;
     f32 projection;
 
-    data = work;
+    data = queue;
     if (data->count < 2)
     {
         K_Assert("eff_after.c", 0xad);
@@ -256,7 +264,7 @@ void func_001e8360(void* work, s32 section, s32 side, RwV3d* output)
             firstIndex += data->count;
         }
 
-        func_001e88f0(work, section, &frameNormal);
+        func_001e88f0(queue, section, &frameNormal);
         points[0][0] = &data->vectors[(other = side & 1)][secondIndex];
         selected = (side + 1) & 1;
         points[0][1] = &data->vectors[selected][secondIndex];
@@ -302,7 +310,7 @@ void func_001e8360(void* work, s32 section, s32 side, RwV3d* output)
         axis.x *= projection;
         axis.y *= projection;
         axis.z *= projection;
-        RwV3dNormalize(output, &axis);
+        RwV3dNormalize(outDirection, &axis);
     }
     else
     {
@@ -319,7 +327,7 @@ void func_001e8360(void* work, s32 section, s32 side, RwV3d* output)
             firstIndex += data->count;
         }
 
-        func_001e88f0(work, section, &frameNormal);
+        func_001e88f0(queue, section, &frameNormal);
         points[0][0] = &data->vectors[(other = side & 1)][secondIndex];
         selected = (side + 1) & 1;
         points[0][1] = &data->vectors[selected][secondIndex];
@@ -365,11 +373,15 @@ void func_001e8360(void* work, s32 section, s32 side, RwV3d* output)
         axis.x *= projection;
         axis.y *= projection;
         axis.z *= projection;
-        RwV3dNormalize(output, &axis);
+        RwV3dNormalize(outDirection, &axis);
     }
 }
 
-// FUN_001E88F0. Build the path frame normal for a ring-buffer segment.
+/* Computes the frame vector of one trail section: N = normalised cross product of the across-ribbon edge vectors
+ * (second ring minus first ring) of the section's two newest samples, then the newest edge vector crossed with N, in
+ * one order or the other depending on which edge ring moved further (a direction in the ribbon surface, perpendicular
+ * to the edge); asserts on fewer than two samples. Used by the side-axis code as a sign reference. */
+// FUN_001E88F0
 void func_001e88f0(RuntimeWork* work, s32 section, RwV3d* output)
 {
     typedef struct RuntimeFrameWork
@@ -520,10 +532,10 @@ void func_001e88f0(RuntimeWork* work, s32 section, RwV3d* output)
 }
 
 #pragma push
-/* measured: func_001e8e80 nd 284 -> 219 -> 0 with opt_loop_invariants on (retail hoists the section-count loads out of the build loops). */
+/* measured: effAfterCreateRibbon nd 284 -> 219 -> 0 with opt_loop_invariants on (retail hoists the section-count loads out of the build loops). */
 #pragma opt_loop_invariants on
 // FUN_001E8E80. Build the ribbon geometry: index, color and texture coordinates for the queue layout.
-void* func_001e8e80(RuntimeWork* work, void* material)
+void* effAfterCreateRibbon(RuntimeWork* work, void* ribbonMaterial)
 {
     RuntimeInterpolation* queue;
     RuntimeRibbonConfig* cfg;
@@ -676,7 +688,7 @@ void* func_001e8e80(RuntimeWork* work, void* material)
         attributeTriangle = geometry->triangles;
         for (index = 0; index < triangleCount;)
         {
-            func_00493230(geometry, attributeTriangle, material);
+            func_00493230(geometry, attributeTriangle, ribbonMaterial);
             index++;
             attributeTriangle++;
         }
@@ -921,7 +933,7 @@ void* func_001e8e80(RuntimeWork* work, void* material)
 #pragma push
 #pragma opt_dead_assignments off
 // FUN_001E9920
-void func_001e9920(void* outputData, const void* configData)
+void effAfterInitTrail(void* queue, const void* sectionConfig)
 {
     typedef struct RuntimePathConfig
     {
@@ -951,8 +963,8 @@ void func_001e9920(void* outputData, const void* configData)
     u32 pathDataWords;
     u32 pathExtraWords;
 
-    output = outputData;
-    config = configData;
+    output = queue;
+    config = sectionConfig;
     size = 0;
     size += config->firstCount * 0x18;
     size += config->firstCount * 0x30;
@@ -980,24 +992,24 @@ void func_001e9920(void* outputData, const void* configData)
 #pragma opt_dead_assignments reset
 
 // FUN_001E9A90. Release a field runtime object's owned resources.
-void func_001e9a90(void* workData)
+void effAfterDestroyTrail(void* queue)
 {
     RuntimeWork* work;
 
-    work = (RuntimeWork*)workData;
+    work = (RuntimeWork*)queue;
     func_004c3880(work->next);
     func_001e7de0((RuntimePathWork*)work->renderData);
     func_001e7de0((RuntimePathWork*)work->childTask);
     RwFree(work->phase);
 }
 
-/* measured: func_001e9af0 (P4 sibling effAfterRebuildTrailMesh) needs these settings together. */
-/* measured: func_001e9af0 edits 890 -> 0 with opt_lifetimes on + opt_loop_invariants on (tools/pragma_search.py), the ring base loaded into a `ring` local before the scaled ring index, and the colour tail written as `colors[index - 1]` rather than through a cursor. */
+/* measured: effAfterRebuildTrailMesh (P4 sibling effAfterRebuildTrailMesh) needs these settings together. */
+/* measured: effAfterRebuildTrailMesh edits 890 -> 0 with opt_lifetimes on + opt_loop_invariants on (tools/pragma_search.py), the ring base loaded into a `ring` local before the scaled ring index, and the colour tail written as `colors[index - 1]` rather than through a cursor. */
 #pragma push
 #pragma opt_lifetimes on
 #pragma opt_loop_invariants on
 // FUN_001E9AF0
-void func_001e9af0(void* work, RpGeometry** geometry)
+void effAfterRebuildTrailMesh(void* work, RpGeometry** geometry)
 {
     RuntimeInterpolation* queue = work;
     RwV3d* cameraPosition;
@@ -1279,16 +1291,16 @@ void func_001e9af0(void* work, RpGeometry** geometry)
                     {
                         if (jj == 0)
                         {
-                            func_001e7f90(work, (f32)jj / (f32)(queue->config->sectionCount - 1), &section, &fraction);
+                            effAfterSectionFraction(work, (f32)jj / (f32)(queue->config->sectionCount - 1), &section, &fraction);
                         }
                         else
                         {
-                            func_001e7f90(work, ((f32)jj - 0.5f) / (f32)(queue->config->sectionCount - 1), &section, &fraction);
+                            effAfterSectionFraction(work, ((f32)jj - 0.5f) / (f32)(queue->config->sectionCount - 1), &section, &fraction);
                         }
                     }
                     else
                     {
-                        func_001e7f90(work, (f32)jj / (f32)(queue->config->sectionCount - 1), &section, &fraction);
+                        effAfterSectionFraction(work, (f32)jj / (f32)(queue->config->sectionCount - 1), &section, &fraction);
                     }
                     if (section != cache)
                     {
@@ -1411,7 +1423,7 @@ void func_001e9af0(void* work, RpGeometry** geometry)
                 cachedSection = 0xffffffff;
                 for (sampleIndex = 0; sampleIndex < queue->config->sectionCount;)
                 {
-                    func_001e7f90(work, sampleFraction, &section, &fraction);
+                    effAfterSectionFraction(work, sampleFraction, &section, &fraction);
                     if (section != cachedSection)
                     {
                         cachedSection = section;
@@ -1486,7 +1498,7 @@ void func_001e9af0(void* work, RpGeometry** geometry)
             prev = queue->vectors[0][index];
             for (index = 0; index < queue->config->sectionCount;)
             {
-                func_001e7f90(work, weight, &section, &fraction);
+                effAfterSectionFraction(work, weight, &section, &fraction);
                 if (section != cachedSection)
                 {
                     cachedSection = section;
@@ -1671,7 +1683,7 @@ void func_001e9af0(void* work, RpGeometry** geometry)
 #pragma pop
 
 // FUN_001EB920. Append a position-normal sample and refresh queue state.
-void func_001eb920(void* data, const RwV3d* position, const RwV3d* normal)
+void effAfterQueuePush(void* data, const RwV3d* pointA, const RwV3d* pointB)
 {
     typedef struct RuntimeSampleConfig
     {
@@ -1693,8 +1705,8 @@ void func_001eb920(void* data, const RwV3d* position, const RwV3d* normal)
 
     queue = data;
     index = queue->writeIndex;
-    queue->positions[index] = *position;
-    queue->normals[index] = *normal;
+    queue->positions[index] = *pointA;
+    queue->normals[index] = *pointB;
 
     if (queue->count < queue->config->capacity)
     {
@@ -1711,11 +1723,11 @@ void func_001eb920(void* data, const RwV3d* position, const RwV3d* normal)
     case 1:
         break;
     case 2:
-        func_001ebd80((RuntimeSurfaceQueue*)queue, 0);
+        effAfterQueueSectionOffsets((RuntimeSurfaceQueue*)queue, 0);
         break;
     default:
-        func_001ebd80((RuntimeSurfaceQueue*)queue, 1);
-        func_001ebd80((RuntimeSurfaceQueue*)queue, 0);
+        effAfterQueueSectionOffsets((RuntimeSurfaceQueue*)queue, 1);
+        effAfterQueueSectionOffsets((RuntimeSurfaceQueue*)queue, 0);
         break;
     }
 }
@@ -1848,7 +1860,7 @@ void effAfterRunCommands(RuntimeCommandWork* work, u32* unused)
 #pragma pop
 
 // FUN_001EBD80. Build the four offset rings (position/normal, this and the following section) of one ribbon section.
-void func_001ebd80(RuntimeSurfaceQueue* queue, s32 section)
+void effAfterQueueSectionOffsets(RuntimeSurfaceQueue* queue, s32 section)
 {
     RwV3d acc;
     RwV3d dir;
@@ -1875,7 +1887,7 @@ void func_001ebd80(RuntimeSurfaceQueue* queue, s32 section)
     alphas[0] = queue->config->param->alpha[0];
     widths[1] = queue->config->param->width[1];
     alphas[1] = queue->config->param->alpha[1];
-    sel = !(func_001ecd90(queue, section, 0) > func_001ecd90(queue, section, 1));
+    sel = !(effAfterSideSegmentLength(queue, section, 0) > effAfterSideSegmentLength(queue, section, 1));
     if (queue->count == 2) {
         mid0 = queue->config->param->headMid;
         next0 = queue->config->param->headNext;
@@ -1896,12 +1908,12 @@ void func_001ebd80(RuntimeSurfaceQueue* queue, s32 section)
     acc.z = 0.0f;
     pw = &widths[sel & 1];
     w0 = *pw;
-    scale = w0 * func_001ecd90(queue, section, 0);
+    scale = w0 * effAfterSideSegmentLength(queue, section, 0);
     pw = &alphas[sel & 1];
     a0 = *pw;
-    term = a0 * func_001ecec0(queue, section);
+    term = a0 * effAfterSectionTurnFactor(queue, section);
     scale = scale + term;
-    func_001e8360(queue, section, 0, &dir);
+    effAfterSideAxis(queue, section, 0, &dir);
     dir.x *= mid0;
     dir.y *= mid0;
     dir.z *= mid0;
@@ -1987,12 +1999,12 @@ void func_001ebd80(RuntimeSurfaceQueue* queue, s32 section)
     acc.z = 0.0f;
     pw = &widths[(sel + 1) & 1];
     w1 = *pw;
-    scale = w1 * func_001ecd90(queue, section, 1);
+    scale = w1 * effAfterSideSegmentLength(queue, section, 1);
     pw = &alphas[(sel + 1) & 1];
     a1 = *pw;
-    term = a1 * func_001ecec0(queue, section);
+    term = a1 * effAfterSectionTurnFactor(queue, section);
     scale = scale + term;
-    func_001e8360(queue, section, 1, &dir);
+    effAfterSideAxis(queue, section, 1, &dir);
     dir.x *= mid0;
     dir.y *= mid0;
     dir.z *= mid0;
@@ -2087,10 +2099,10 @@ void func_001ebd80(RuntimeSurfaceQueue* queue, s32 section)
     acc.y = 0.0f;
     acc.z = 0.0f;
     following = section + 1;
-    w0 *= func_001ecd90(queue, section, 0);
-    term = a0 * func_001ecec0(queue, section);
+    w0 *= effAfterSideSegmentLength(queue, section, 0);
+    term = a0 * effAfterSectionTurnFactor(queue, section);
     scale2 = w0 + term;
-    func_001e8360(queue, following, 0, &dir);
+    effAfterSideAxis(queue, following, 0, &dir);
     dir.x *= mid1;
     dir.y *= mid1;
     dir.z *= mid1;
@@ -2175,10 +2187,10 @@ void func_001ebd80(RuntimeSurfaceQueue* queue, s32 section)
     acc.y = 0.0f;
     acc.z = 0.0f;
     following = section + 1;
-    scale2 = w1 * func_001ecd90(queue, section, 1);
-    term = a1 * func_001ecec0(queue, section);
+    scale2 = w1 * effAfterSideSegmentLength(queue, section, 1);
+    term = a1 * effAfterSectionTurnFactor(queue, section);
     scale2 = scale2 + term;
-    func_001e8360(queue, following, 1, &dir);
+    effAfterSideAxis(queue, following, 1, &dir);
     dir.x *= mid1;
     dir.y *= mid1;
     dir.z *= mid1;
@@ -2259,8 +2271,11 @@ void func_001ebd80(RuntimeSurfaceQueue* queue, s32 section)
     }
 }
 
+/* Returns the length of the segment `section` steps back from the newest sample on one edge ring (`side` 0 / 1) of
+ * the trail (distance between ring samples index + 1 and index back, ring-buffer wrapped); asserts when `section` is
+ * the last section. */
 // FUN_001ECD90
-f32 func_001ecd90(void* data, s32 index, s32 vectorSet)
+f32 effAfterSideSegmentLength(void* queue, s32 section, s32 side)
 {
     typedef struct RuntimeVectorHistory
     {
@@ -2274,31 +2289,33 @@ f32 func_001ecd90(void* data, s32 index, s32 vectorSet)
     s32 sampleIndex;
     RwV3d delta;
 
-    history = data;
-    if (index == history->count - 1)
+    history = queue;
+    if (section == history->count - 1)
     {
         K_Assert("eff_after.c", 0x6fb);
     }
 
-    sampleIndex = (-2 - index) + history->current;
+    sampleIndex = (-2 - section) + history->current;
     if (sampleIndex < 0)
     {
         sampleIndex += history->count;
     }
-    delta = history->vectors[vectorSet][sampleIndex];
-    sampleIndex = (history->current - 1) - index;
+    delta = history->vectors[side][sampleIndex];
+    sampleIndex = (history->current - 1) - section;
     if (sampleIndex < 0)
     {
         sampleIndex += history->count;
     }
-    delta.x -= history->vectors[vectorSet][sampleIndex].x;
-    delta.y -= history->vectors[vectorSet][sampleIndex].y;
-    delta.z -= history->vectors[vectorSet][sampleIndex].z;
+    delta.x -= history->vectors[side][sampleIndex].x;
+    delta.y -= history->vectors[side][sampleIndex].y;
+    delta.z -= history->vectors[side][sampleIndex].z;
     return RwV3dLength(&delta);
 }
 
-// FUN_001ECEC0. Measure the bend between adjacent sampled directions.
-f32 func_001ecec0(void* data, s32 index)
+/* Returns (1 - dot) / 2 of the normalised blade directions (second point minus first point) of two adjacent samples:
+ * 0 for parallel, 1 for opposite directions. */
+// FUN_001ECEC0
+f32 effAfterSectionTurnFactor(void* queue, s32 section)
 {
     typedef struct RuntimeVectorHistory
     {
@@ -2314,13 +2331,13 @@ f32 func_001ecec0(void* data, s32 index)
     RwV3d first;
     RwV3d second;
 
-    history = data;
-    if (index == history->count - 1)
+    history = queue;
+    if (section == history->count - 1)
     {
         K_Assert("eff_after.c", 0x70c);
     }
 
-    sampleIndex = (history->current - 1) - index;
+    sampleIndex = (history->current - 1) - section;
     if (sampleIndex < 0)
     {
         sampleIndex += history->count;
@@ -2331,7 +2348,7 @@ f32 func_001ecec0(void* data, s32 index)
     first.z -= history->positions[sampleIndex].z;
     RwV3dNormalize(&first, &first);
 
-    sampleIndex = (-2 - index) + history->current;
+    sampleIndex = (-2 - section) + history->current;
     if (sampleIndex < 0)
     {
         sampleIndex += history->count;

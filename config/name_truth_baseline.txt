@@ -15,6 +15,5 @@ outlier btlAICommandAnySideUnitMatches 002c1080
 outlier effMiscMatrixToQuatVU 00329ed0
 p4-weak btlCond_MORE 002c25d0
 reason bcmDestroyOwnedResourceCallback 00201ad0
-reason mdlEffectSetUnitWeight 003293a0
 role K_Clump_CreateMetricsDrawTask 001a7020
 witness LSC_Create 0055d2a0

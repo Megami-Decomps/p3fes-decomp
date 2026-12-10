@@ -34,30 +34,140 @@ typedef struct FlashBlock {
     u8 padC[4];
 } FlashBlock;
 
+/* Motion block of flash kind 4 (Directional, parameter block 0x80 bytes): the words from +0x60. */
+typedef struct FlashDirectionalMotion {
+    f32 width; /* +0x60 */
+    f32 widthRandomness; /* +0x64 */
+    f32 length; /* +0x68 */
+    f32 lengthRandomness; /* +0x6C */
+    s32 lengthGrowthFrames; /* +0x70 */
+    f32 angularVelocity; /* +0x74 */
+    f32 angularRandomness; /* +0x78 */
+    f32 angularAcceleration; /* +0x7C */
+} FlashDirectionalMotion;
+
+/* Motion block of flash kind 5 (Textured, parameter block 0x88 bytes): the words from +0x60. */
+typedef struct FlashTexturedMotion {
+    f32 width; /* +0x60 */
+    f32 widthRandomness; /* +0x64 */
+    f32 length; /* +0x68 */
+    f32 lengthRandomness; /* +0x6C */
+    f32 angularOffset; /* +0x70 */
+    f32 angularOffsetRandomness; /* +0x74 */
+    f32 angularVelocity; /* +0x78 */
+    f32 angularRandomness; /* +0x7C */
+    f32 angularAcceleration; /* +0x80 */
+    u8  reverse; /* +0x84 */
+} FlashTexturedMotion;
+
+/* Motion block of flash kind 6 (CenteredStrip, parameter block 0xA4 bytes): the words from +0x60. */
+typedef struct FlashCenteredStripMotion {
+    f32 width; /* +0x60 */
+    f32 widthRandomness; /* +0x64 */
+    f32 startLength; /* +0x68 */
+    f32 startLengthRandomness; /* +0x6C */
+    f32 endLength; /* +0x70 */
+    f32 endLengthRandomness; /* +0x74 */
+    f32 startRadius; /* +0x78 */
+    f32 startRadiusRandomness; /* +0x7C */
+    f32 endRadius; /* +0x80 */
+    f32 endRadiusRandomness; /* +0x84 */
+    f32 startInclination; /* +0x88 */
+    f32 startInclinationRandomness; /* +0x8C */
+    f32 endInclination; /* +0x90 */
+    f32 endInclinationRandomness; /* +0x94 */
+    f32 angularVelocity; /* +0x98 */
+    f32 angularVelocityRandomness; /* +0x9C */
+    f32 angularAcceleration; /* +0xA0 */
+} FlashCenteredStripMotion;
+
+/* Motion block of flash kind 7 (Box, parameter block 0xA8 bytes): the words from +0x60. */
+typedef struct FlashBoxMotion {
+    f32 baseWidth; /* +0x60 */
+    f32 tipWidth; /* +0x64 */
+    f32 widthRandomness; /* +0x68 */
+    f32 startLength; /* +0x6C */
+    f32 startLengthRandomness; /* +0x70 */
+    f32 endLength; /* +0x74 */
+    f32 endLengthRandomness; /* +0x78 */
+    f32 startRadius; /* +0x7C */
+    f32 startRadiusRandomness; /* +0x80 */
+    f32 endRadius; /* +0x84 */
+    f32 endRadiusRandomness; /* +0x88 */
+    f32 startInclination; /* +0x8C */
+    f32 startInclinationRandomness; /* +0x90 */
+    f32 endInclination; /* +0x94 */
+    f32 endInclinationRandomness; /* +0x98 */
+    f32 angularVelocity; /* +0x9C */
+    f32 angularVelocityRandomness; /* +0xA0 */
+    f32 angularAcceleration; /* +0xA4 */
+} FlashBoxMotion;
+
+/* Motion block of flash kind 8 (AgedBox, parameter block 0x98 bytes): the words from +0x60. */
+typedef struct FlashAgedBoxMotion {
+    f32 width; /* +0x60 */
+    f32 widthRandomness; /* +0x64 */
+    f32 length; /* +0x68 */
+    f32 lengthRandomness; /* +0x6C */
+    f32 startRadius; /* +0x70 */
+    f32 startRadiusRandomness; /* +0x74 */
+    f32 endRadius; /* +0x78 */
+    f32 endRadiusRandomness; /* +0x7C */
+    f32 inclination; /* +0x80 */
+    f32 inclinationRandomness; /* +0x84 */
+    f32 angularVelocity; /* +0x88 */
+    f32 angularVelocityRandomness; /* +0x8C */
+    f32 angularAcceleration; /* +0x90 */
+    u8  reverse; /* +0x94 */
+} FlashAgedBoxMotion;
+
+/* Motion block of flash kind 9 (TexturedStrip, parameter block 0xA8 bytes): the words from +0x60. */
+typedef struct FlashTexturedStripMotion {
+    f32 width; /* +0x60 */
+    f32 widthRandomness; /* +0x64 */
+    f32 startLength; /* +0x68 */
+    f32 startLengthRandomness; /* +0x6C */
+    f32 endLength; /* +0x70 */
+    f32 endLengthRandomness; /* +0x74 */
+    f32 startRadius; /* +0x78 */
+    f32 startRadiusRandomness; /* +0x7C */
+    f32 endRadius; /* +0x80 */
+    f32 endRadiusRandomness; /* +0x84 */
+    f32 startInclination; /* +0x88 */
+    f32 startInclinationRandomness; /* +0x8C */
+    f32 endInclination; /* +0x90 */
+    f32 endInclinationRandomness; /* +0x94 */
+    f32 angularVelocity; /* +0x98 */
+    f32 angularVelocityRandomness; /* +0x9C */
+    f32 angularAcceleration; /* +0xA0 */
+    f32 topU; /* +0xA4 */
+} FlashTexturedStripMotion;
+
+typedef union FlashMotion {
+    FlashDirectionalMotion directional;
+    FlashTexturedMotion textured;
+    FlashCenteredStripMotion centeredStrip;
+    FlashBoxMotion box;
+    FlashAgedBoxMotion agedBox;
+    FlashTexturedStripMotion texturedStrip;
+} FlashMotion;
+
 /* Shared parameter prefix. Variant motion fields follow the two colors. */
 typedef struct FlashParameters {
     EffectTintKeys tint;
     u32 lastFrame;
-    s32 vertexCount;
+    s32 count;
     u8 pad3C[8];
     f32 fadeIn, fadeOut;
     s32 life, births;
     u8 recycle, burst, geometryFlag;
     u8 pad57;
     u32 innerColor, outerColor;
-    /* Motion payloads vary by flash kind. Preserve the observed scalar types;
-     * the period/reverse alternatives occupy the same slots in other kinds. */
-    f32 unk60, unk64, unk68, unk6C;
-    union {
-        f32 scalar;
-        s32 period; /* only the kind that repeats */
-    } unk70;
-    f32 unk74, unk78, unk7C, unk80;
-    union { f32 scalar; u8 reverse; } unk84;
-    f32 unk88, unk8C, unk90;
-    union { f32 scalar; u8 reverse; } unk94;
-    f32 unk98, unk9C, unkA0, unkA4;
+    /* Motion payloads vary by flash kind (parameter block sizes 0x80 .. 0xa8). */
+    FlashMotion motion; /* +0x60 */
 } FlashParameters;
+typedef char FlashMotionSizeCheck[(sizeof(FlashMotion) == 0x48) ? 1 : -1];
+typedef char FlashParametersSizeCheck[(sizeof(FlashParameters) == 0xa8) ? 1 : -1];
 
 /* Four texture-coordinate pairs are filled per 0x20-byte quad. */
 typedef struct FlashUvQuad {

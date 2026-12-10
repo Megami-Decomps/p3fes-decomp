@@ -134,8 +134,8 @@ typedef struct Field
     KwlnTask* transWallTask; // 0x1c. Dungeon transparent-wall control task (K_FldDungeon_CreateTransWallCtlTask); the task argument of K_FldDungeon_SetTransWallCollisionTask
     KwlnTask* supporterTask; // 0x20. Supporter process task (K_Support_CreateSupporterProcTask); the task argument of K_Support_SetPeriodicDisabled
     KwlnTask* reaperTask;   // 0x24. Task of the Reaper countdown (K_FldUnit_CreateEnemyPopSchedulerTask)
-    KwlnTask* partyPanelTask; // 0x28. Party panel draw process task (h_permixefcCreatePartyPanelDrawProcTask); shown/hidden per character by func_0018c0c0 / func_0018bee0, destroyed in K_FldEvent_UpdateFldEventTask
-    KwlnTask* areaPanelTask; // 0x2c. Area (location label) panel draw task (h_permixefcCreateAreaPanelDrawProcTask, created by the field root); shown / hidden with func_0018eb30, its label set with func_0018e5c0
+    KwlnTask* partyPanelTask; // 0x28. Party panel draw process task (h_permixefcCreatePartyPanelDrawProcTask); shown/hidden per character by h_permixefcSetPartyPanelVisible / h_permixefcSetPartyPanelMode, destroyed in K_FldEvent_UpdateFldEventTask
+    KwlnTask* areaPanelTask; // 0x2c. Area (location label) panel draw task (h_permixefcCreateAreaPanelDrawProcTask, created by the field root); shown / hidden with h_permixefcSetAreaPanelVisible, its label set with h_permixefcSetAreaPanelLabel
     u8 unk_30[0x04];
     s32 unk_34;             // 0x34
     u32 flags38;            // 0x38

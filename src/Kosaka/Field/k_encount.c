@@ -374,7 +374,7 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
             }
             if (K_Field_Get()->partyPanelTask != NULL)
             {
-                func_0018bee0(K_Field_Get()->partyPanelTask, work->pc[0]->charId, 1);
+                h_permixefcSetPartyPanelMode(K_Field_Get()->partyPanelTask, work->pc[0]->charId, 1);
             }
             work->state++;
             break;
@@ -414,7 +414,7 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
                                 unit->aiLevel = level;
                                 if (K_Field_Get()->partyPanelTask != NULL)
                                 {
-                                    func_0018bee0(K_Field_Get()->partyPanelTask, unit->charId, 3);
+                                    h_permixefcSetPartyPanelMode(K_Field_Get()->partyPanelTask, unit->charId, 3);
                                     scrCreateTaskFromScriptMemory(10, unit->scrMemory, unit->scrSize, 8);
                                 }
                             }
@@ -446,7 +446,7 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
                     {
                         if (K_Field_Get()->partyPanelTask != NULL)
                         {
-                            func_0018bee0(K_Field_Get()->partyPanelTask, (*pcSlot)->charId, 2);
+                            h_permixefcSetPartyPanelMode(K_Field_Get()->partyPanelTask, (*pcSlot)->charId, 2);
                         }
                         if (mdlAnimGetId((*pcSlot)->mdl, 0) != 0x15)
                         {
@@ -605,7 +605,7 @@ void K_Encount_DestroyBattleTask(KwlnTask* task)
             {
                 if (K_Field_Get()->partyPanelTask != NULL)
                 {
-                    func_0018bee0(K_Field_Get()->partyPanelTask, (*slot)->charId, 0);
+                    h_permixefcSetPartyPanelMode(K_Field_Get()->partyPanelTask, (*slot)->charId, 0);
                 }
             }
         }

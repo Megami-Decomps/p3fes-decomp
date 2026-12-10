@@ -433,7 +433,7 @@ u32 MT_Scene_ChangeResMotion(Resrc* res, u32 slot, u32 animId, u32 blendFrames, 
     if (loop == 1) {
         animFlags |= 1;
     }
-    if (func_003186e0(mdl, slot, animId) == 0) {
+    if (mdlAnimEntryIsPlaceholder(mdl, slot, animId) == 0) {
         mdlAnimSetSpeed(mdl, slot, speed);
         mdlAnimSet(mdl, slot, animId, blendFrames, animFlags);
         if (startFrame > 0) {
@@ -856,13 +856,13 @@ void MT_Scene_UpdateRes(Resrc* res)
             color.a = alpha;
             if (color.a < 0xFF) {
                 if (res->fadeFlag != 0) {
-                    mdl00319050(character->mdl);
+                    mdlSetSpecialTransparency(character->mdl);
                     printf("tokushu trans on\n");
                 } else {
-                    mdl00319070(character->mdl);
+                    mdlClearSpecialTransparency(character->mdl);
                 }
             } else {
-                mdl00319070(character->mdl);
+                mdlClearSpecialTransparency(character->mdl);
             }
             mdlSetColor(character->mdl, &color);
             break;
@@ -2104,7 +2104,7 @@ void MT_Scene_StopShake(void)
 
   sSceneShakeEnabled = 0;
 
-  FUN_003500e0();
+  mdlEffectSeqStop();
 
   return;
 

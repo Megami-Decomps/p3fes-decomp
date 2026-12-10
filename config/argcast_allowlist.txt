@@ -149,7 +149,7 @@ src/Graphics/Model/mdlEffect.c | 00327090 | (const MdlEffectRoot*)(*emitter->qua
 src/Graphics/Model/mdlEffect.c | 00327090 | (void*)emitter->quadHandles[index] | removing the cast: illegal implicit conversion from 'unsigned int' to 'void *'
 src/Graphics/Model/mdlEffect.c | 00327090 | (void*)source | removing the cast: illegal implicit conversion from 'int' to 'void *'
 src/Graphics/Model/mdlEffect.c | 003271c0 | (u32*)source | removing the cast: illegal implicit conversion from 'int *' to 'unsigned int *'
-src/Graphics/Model/mdlEffect.c | 00327220 | (s32)((EffParticleInstance*)particleAddress)->emitter | removing the cast: illegal implicit conversion from 'unsigned char *' to 'int'
+src/Graphics/Model/mdlEffect.c | 00327220 | (s32)((EffParticleInstance*)particle)->emitter | removing the cast: illegal implicit conversion from 'unsigned char *' to 'int'
 src/Graphics/Model/mdlEffect.c | 00327250 | (f32*)record | removing the cast: illegal implicit conversion from 'struct ParticleUpdateRecord *' to 'float *'
 src/Graphics/Model/mdlEffect.c | 003275d0 | (MdlEffectRoot*)*objects | removing the cast: illegal implicit conversion from 'unsigned char *' to 'struct MdlEffectRoot *'
 src/Graphics/Model/mdlEffect.c | 003275d0 | (s32)*objects | removing the cast: illegal implicit conversion from 'unsigned char *' to 'int'
@@ -198,8 +198,8 @@ src/Graphics/Model/mdlEffect.c | 00332b30 | (int)path | removing the cast: illeg
 src/Graphics/Model/mdlEffect.c | 00332f10 | (u8*)instance | removing the cast: illegal implicit conversion from 'int *' to 'unsigned char *'
 src/Graphics/Model/mdlEffect.c | 003330b0 | (u16*)((EffTrackInstance*)instance)->path | removing the cast: illegal implicit conversion from 'unsigned char *' to 'unsigned short *'
 src/Graphics/Model/mdlEffect.c | 00337a60 | (u8*)effect | removing the cast: illegal implicit conversion from 'struct EffThunderInstance *' to 'unsigned char *'
-src/Graphics/Model/mdlEffect.c | 00337c10 | return (u32)FUN_00337a60((u16)((EffThunderInstance*)source)->kind,((EffThunderInstance*)source)->parameters) | removing the cast: illegal implicit conversion from 'struct EffThunderInstance *' to 'unsigned int'
-src/Graphics/Model/mdlEffect.c | 003395a0 | return (u32)FUN_003393d0((u16)((MdlEffectVectorInstance*)source)->kind,((MdlEffectVectorInstance*)source)->parameters) | removing the cast: illegal implicit conversion from 'struct MdlEffectVectorInstance *' to 'unsigned int'
+src/Graphics/Model/mdlEffect.c | 00337c10 | return (u32)ThunderInstanceCreate((u16)((EffThunderInstance*)source)->kind,((EffThunderInstance*)source)->parameters) | removing the cast: illegal implicit conversion from 'struct EffThunderInstance *' to 'unsigned int'
+src/Graphics/Model/mdlEffect.c | 003395a0 | return (u32)RingCreateInstance((u16)((MdlEffectVectorInstance*)source)->kind,((MdlEffectVectorInstance*)source)->parameters) | removing the cast: illegal implicit conversion from 'struct MdlEffectVectorInstance *' to 'unsigned int'
 src/Graphics/Model/mdlEffect.c | 003397d0 | (u32)block->atomic->geometry->morphTarget->verts | (u32) pointer->integer conversion, the same spelling in all 9 sibling geometry updaters; the only form that reproduces retail's re-load of geometry->morphTarget->verts for the call (per-file integer view does not compile; pointer views and the uncast K&R call give nd 17)
 src/Graphics/Model/mdlEffect.c | 0033a3e0 | (u32)geometryBlock->atomic->geometry->morphTarget->verts | (u32) pointer->integer conversion, the same spelling in all 9 sibling geometry updaters; the only form that reproduces retail's re-load of geometry->morphTarget->verts for the call (per-file integer view does not compile; pointer views and the uncast K&R call give nd 17)
 src/Graphics/Model/mdlEffect.c | 0033b0d0 | (u32)geometryBlock->atomic->geometry->morphTarget->verts | (u32) pointer->integer conversion, the same spelling in all 9 sibling geometry updaters; the only form that reproduces retail's re-load of geometry->morphTarget->verts for the call (per-file integer view does not compile; pointer views and the uncast K&R call give nd 17)
@@ -210,7 +210,7 @@ src/Graphics/Model/mdlEffect.c | 0033e700 | (u32)geometryBlock->atomic->geometry
 src/Graphics/Model/mdlEffect.c | 0033f4a0 | (u32)geometryBlock->atomic->geometry->morphTarget->verts | (u32) pointer->integer conversion, the same spelling in all 9 sibling geometry updaters; the only form that reproduces retail's re-load of geometry->morphTarget->verts for the call (per-file integer view does not compile; pointer views and the uncast K&R call give nd 17)
 src/Graphics/Model/mdlEffect.c | 003402c0 | (u32)geometryBlock->atomic->geometry->morphTarget->verts | (u32) pointer->integer conversion, the same spelling in all 9 sibling geometry updaters; the only form that reproduces retail's re-load of geometry->morphTarget->verts for the call (per-file integer view does not compile; pointer views and the uncast K&R call give nd 17)
 src/Graphics/Model/mdlEffect.c | 00346530 | (RwV3d*)sprite->position | removing the cast: illegal implicit conversion from 'float[4]' to 'struct RwV3d *'
-src/Graphics/Model/mdlEffect.c | 00347350 | return (u8*)FUN_00347170(source->matrix) | removing the cast: illegal implicit conversion from 'unsigned int' to 'void *'
+src/Graphics/Model/mdlEffect.c | 00347350 | return (u8*)mdlEffectCreateGridForRecord(source->matrix) | removing the cast: illegal implicit conversion from 'unsigned int' to 'void *'
 src/Graphics/Model/mdlEffect.c | 00347cb0 | (MdlEffectFlareInstance*)instance | removing the cast: illegal implicit conversion from 'int' to 'struct MdlEffectFlareInstance *'
 src/Graphics/Model/mdlEffect.c | 00348da0 | (RwIm2DVertex*)(quadBuffer) | removing the cast: illegal implicit conversion from 'unsigned char[256]' to 'struct RwSky2DVertex *'
 src/Graphics/Model/mdlEffect.c | 00349090 | (float*)slot | removing the cast: illegal implicit conversion from 'struct BlurFilterParameters *' to 'int'
@@ -372,7 +372,7 @@ src/Kosaka/k_spipe.c | 0019a420 | return (void*)triangle | removing the cast: il
 src/Kosaka/k_vpad.c | 001e1850 | (s32)task | removing the cast: illegal implicit conversion from 'struct KwlnTask *' to 'int'
 src/Kosaka/k_vpad.c | 001e3f10 | (s32)task | removing the cast: illegal implicit conversion from 'struct KwlnTask *' to 'int'
 src/Kosaka/k_vpad.c | 001e7e30 | (const RuntimeWork*)work | removing the cast: illegal implicit conversion from 'const struct RuntimeDistanceWork *' to 'const struct RuntimeWork *'
-src/Graphics/Effect/eff_after.c | 001e7f90 | (const RuntimeWork*)data | removing the cast: illegal implicit conversion from 'const struct RuntimeDistanceWork *' to 'const struct RuntimeWork *'
+src/Graphics/Effect/eff_after.c | 001e7f90 | (const RuntimeWork*)queue | removing the cast: illegal implicit conversion from 'const struct RuntimeDistanceWork *' to 'const struct RuntimeWork *'
 src/Graphics/Effect/eff_after.c | 001eb920 | (RuntimeSurfaceQueue*)queue | removing the cast: illegal implicit conversion from 'struct RuntimeSampleQueue *' to 'struct RuntimeSurfaceQueue *'
 src/Kosaka/k_vpad.c | 001eda90 | (RuntimeListNode*)work | removing the cast: illegal implicit conversion from 'struct RuntimeWork *' to 'struct RuntimeListNode *'
 src/Kosaka/k_vpad.c | 001eded0 | (RuntimeListNode*)work | removing the cast: illegal implicit conversion from 'struct RuntimeWork *' to 'struct RuntimeListNode *'
@@ -478,7 +478,7 @@ src/h_cdvd.c | 00102720 | (u8*)archiveData | removing the cast: illegal operands
 src/h_cdvd.c | 00102720 | (void*)archiveData | removing the cast: illegal operands 'const void *' + 'int'
 src/h_cutin.c | 00112110 | (const TmxHeader*)(node->source+entry.offset) | removing the cast: illegal implicit conversion from 'unsigned char *' to 'const struct TmxHeader *'
 src/h_chkmem.c | 00104140 | (const char*)kwlnTaskGetUpdating() | removing the cast: illegal implicit conversion from 'struct KwlnTask *' to 'const char *'
-src/h_perefect2.c | 00119f10 | (struct BmdHeader*)D_005D7AE0 | removing the cast: illegal implicit conversion from 'const char[]' to 'struct BmdHeader *'
+src/h_perefect2.c | 00119f10 | (struct BmdHeader*)gCampSystemMessageBmd | removing the cast: illegal implicit conversion from 'const char[]' to 'struct BmdHeader *'
 src/h_sfdply.c | 0010c7d0 | (u32)queueSlot->entry->resultH | removing the cast: illegal implicit conversion from 'void *' to 'unsigned int'
 src/h_sfdply.c | 0010cac0 | (u32)sSfdCueTable | removing the cast: illegal implicit conversion from 'struct HSfdCueEntry[8]' to 'unsigned int'
 src/h_sndcom.c | 0010d950 | (void*)sSfdDecodeSlots[bankSlot].completion | removing the cast: illegal implicit conversion from 'int' to 'void *'

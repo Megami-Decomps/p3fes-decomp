@@ -149,7 +149,7 @@ fix the first row and recompile before probing the later row.
 
 ## Levers that worked in batch 8
 
-- **Order a real record argument first.** `func_0018bc10` takes `CampPair`
+- **Order a real record argument first.** `h_permixefcStartTransition` takes `CampPair`
   before the depth float. Both source orders place the pair in `a0` and depth
   in `f12`, but record-first reproduces the caller's setup order. Restore the
   frame bounds from the callers' stack writes; use one shared prototype, not a
@@ -467,7 +467,7 @@ the instruction that moves; the likely real fix is retyping the caller's variabl
     `extern void FUN_004c3880(u32 matrix);` stays. Fix: type the local `RwMatrix *` together with
     `FUN_004c31b0` (RwMatrixRotate) and `FUN_004c6be0` (RwV3dTransformPoint), which that body also
     calls through `u32`/`float *`.
-  - `src/Kosaka/k_vpad.c`, `func_001e9a90` (MATCH) destroys `work->next`, a `RuntimeListNode *`, while
+  - `src/Kosaka/k_vpad.c`, `effAfterDestroyTrail` (MATCH) destroys `work->next`, a `RuntimeListNode *`, while
     the init function stores the matrix from `func_004c38c0()` into the path object's `matrix`
     member and the lines after the call treat the same work as a path object
     (`(RuntimePathWork *)work->renderData`). The local `extern s32 func_004c3880(void *matrix);`
@@ -552,8 +552,8 @@ differing words of the first broken caller, from `tools/fndiff.py`).
 ### Not attempted
 
 - `001192b0` `func_001192b0` (1 TUs): no-header: no include/ header pairs with src/h_perefect2.c
-- `00119380` `func_00119380` (1 TUs): no-header: no include/ header pairs with src/h_perefect2.c
-- `001193a0` `func_001193a0` (1 TUs): no-header: no include/ header pairs with src/h_perefect2.c
+- `00119380` `h_perefect2IsPerEfect2Ready` (1 TUs): no-header: no include/ header pairs with src/h_perefect2.c
+- `001193a0` `h_perefect2StartPerEfect2` (1 TUs): no-header: no include/ header pairs with src/h_perefect2.c
 - `001193c0` `func_001193c0` (1 TUs): no-header: no include/ header pairs with src/h_perefect2.c
 - `003951a0` `FUN_003951a0` (112 TUs): no-header: no include/ header pairs with src/Event/mt_misc.c
 - `003b0170` `FUN_003b0170` (29 TUs): no-header: no include/ header pairs with src/_frFont.c

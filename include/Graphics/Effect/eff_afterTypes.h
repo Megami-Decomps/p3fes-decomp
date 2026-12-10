@@ -50,7 +50,10 @@ typedef struct RuntimeInterpolation
     s32 writeIndex;     // 0x0c
     RwV3d* vectors[2];  // 0x10. Sampled positions and normals
     RwV3d* offsets[2][2]; // 0x18. Per vector set, the two offset rings
-    u8 unk_28[0x10];
+    RuntimePathWork* firstPath;  // 0x28. Sampled path storage (effAfterInitTrail: firstCount - 1 columns, 0x40 rows)
+    RuntimePathWork* secondPath; // 0x2c. The second one, same shape
+    u8 unk_30[4];
+    RwMatrix* matrix;   // 0x34. Created by effAfterInitTrail (RwMatrixCreate)
     u32 phase;          // 0x38
     f32 time;           // 0x3c
     f32 from;           // 0x40

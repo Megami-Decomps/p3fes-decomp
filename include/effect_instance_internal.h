@@ -118,7 +118,7 @@ typedef struct DistortParticleHeader {
  * holds the copied settings, +0x5C is the emitter record list, +0x60 the texture object and +0x68 the record table. */
 typedef struct DistortParticleInstance {
     DistortParticleHeader header; /* +0x00 */
-    struct WaveSpawnEmitter *list; /* +0x5C: released by DistortParticleFree and DistortParticleReleaseSource */
+    struct WaveSpawnEmitter *list; /* +0x5C: released by DistortParticleFree and DistortParticleResetEmitterTicks */
     struct RwTexture *texture; /* +0x60: reference-counted RenderWare texture */
     u8 *field_0x64;
     u8 *table;               /* +0x68: record table released through the allocator table */

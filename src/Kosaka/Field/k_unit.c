@@ -115,7 +115,7 @@ typedef struct FldUnitNode
         model = mdlCreateAndResolvePath(wantType, wantId, 0); \
         if ((wantType) == 1) \
         { \
-            func_0031c1d0(model); \
+            mdlFileAttachBtlCharWeapons(model); \
         } \
         if (gFldUnitsPcMdl[entry].mdl != NULL) \
         { \
@@ -439,7 +439,7 @@ void K_FldUnit_ApplyPcWeaponAnims(void)
                 if (model->attachedWpns[j].wpnMdl != NULL)
                 {
                     animId = &unit->wpnAnimId[j];
-                    func_00319230(model->attachedWpns[j].wpnMdl, *animId);
+                    mdlSetEffectLayer(model->attachedWpns[j].wpnMdl, *animId);
                 }
             }
         }
@@ -503,7 +503,7 @@ s32 K_FldUnit_SetupPcUnits(void)
                     if (gFldUnitsPc[i].mdl->attachedWpns[j].wpnMdl != NULL)
                     {
                         gFldUnitsPc[i].wpnAnimId[j] = gFldUnitsPc[i].mdl->attachedWpns[j].wpnMdl->runtimeData.cueState.mode;
-                        func_00319230(gFldUnitsPc[i].mdl->attachedWpns[j].wpnMdl, 3);
+                        mdlSetEffectLayer(gFldUnitsPc[i].mdl->attachedWpns[j].wpnMdl, 3);
                     }
                 }
             }
@@ -538,7 +538,7 @@ s32 K_FldUnit_SetupPcUnits(void)
             scale.x = radius;
             mdlScale(gFldUnitsPc[i].resrc->baseMdl, &scale, rwCOMBINEPOSTCONCAT);
             func_004cb420(mdlGetClumpFrame(gFldUnitsPc[i].mdl), mdlGetClumpFrame(gFldUnitsPc[i].resrc->baseMdl));
-            mdl00317730(gFldUnitsPc[i].resrc->baseMdl);
+            mdlUpdate(gFldUnitsPc[i].resrc->baseMdl);
             if (K_Scene_IsRandomDungeonFloor() == 1)
             {
                 dungeonPos.x = 800.0f * K_Field_Get()->dungeonStartX;
@@ -924,7 +924,7 @@ u32 K_FldUnit_SetupEcUnit(u32 index)
     mdlScale(unit->resrc->baseMdl, &scale, rwCOMBINEPOSTCONCAT);
     frame = mdlGetClumpFrame(unit->mdl);
     func_004cb420(frame, mdlGetClumpFrame(unit->resrc->baseMdl));
-    mdl00317730(unit->resrc->baseMdl);
+    mdlUpdate(unit->resrc->baseMdl);
     unit->moverTask = (KwlnTask*)K_FldFrame_CreateCollisMoverTask(0, unit->resrc);
     unit->thinkTask = (KwlnTask*)Y_StParts_CreateEneThinkProcTask(0, (s32)(s8)index);
     if (unit->enemyKind == FLDENEMY_KIND_CRIMSON)
@@ -1444,7 +1444,7 @@ void K_FldUnit_RestorePcUnits(s32 isDungeon)
             light.x = light.z;
             mdlScale(gFldUnitsPc[i].resrc->baseMdl, &light, rwCOMBINEPOSTCONCAT);
             func_004cb420(mdlGetClumpFrame(gFldUnitsPc[i].mdl), mdlGetClumpFrame(gFldUnitsPc[i].resrc->baseMdl));
-            mdl00317730(gFldUnitsPc[i].resrc->baseMdl);
+            mdlUpdate(gFldUnitsPc[i].resrc->baseMdl);
             if (datUnitIsGenusDefeated(gFldUnitsPc[i].genusBase) == 0)
             {
                 mdlAnimSet(gFldUnitsPc[i].mdl, 0, (s16)K_Support_GetIdleAnimId(gFldUnitsPc[i].charId), 0, 1);
@@ -1565,7 +1565,7 @@ void K_FldUnit_RestoreEcUnits(void)
             mdlScale((*resource)->baseMdl, &light, rwCOMBINEPOSTCONCAT);
             func_004cb420(mdlGetClumpFrame(*model),
                           mdlGetClumpFrame((*resource)->baseMdl));
-            mdl00317730((*resource)->baseMdl);
+            mdlUpdate((*resource)->baseMdl);
             unit->moverTask = (KwlnTask*)K_FldFrame_CreateCollisMoverTask(0, *resource);
             unit->thinkTask = (KwlnTask*)Y_StParts_CreateEneThinkProcTask(0, (s32)(s8)i);
             if (unit->enemyKind == FLDENEMY_KIND_CRIMSON)
@@ -1832,7 +1832,7 @@ void K_FldObject_CreateModel(FldObject* object, const ResrcVecParam* source, u32
         object->resTypeId = MT_Scene_CreateResModelFld(
             resourceId, mdlClone(K_Field_Get()->dungeonModels[variant]));
         resource = (ResrcModelFld*)MT_Scene_GetRes(object->resTypeId);
-        func_00319230(resource->mdl, 3);
+        mdlSetEffectLayer(resource->mdl, 3);
         mdlRotate(resource->mdl, &axis, source->value10c, rwCOMBINEPOSTCONCAT);
         mdlTranslate(resource->mdl, &source->vec100, rwCOMBINEPOSTCONCAT);
         resource->shadowMdl = mdlClone(gFldBaseMdl);
@@ -1840,7 +1840,7 @@ void K_FldObject_CreateModel(FldObject* object, const ResrcVecParam* source, u32
         mdlScale(resource->shadowMdl, &shadowScale, rwCOMBINEPOSTCONCAT);
         mdlTranslate(resource->shadowMdl, &source->vec100, rwCOMBINEPOSTCONCAT);
         object->shadowMdl = resource->shadowMdl;
-        mdl00317730(object->shadowMdl);
+        mdlUpdate(object->shadowMdl);
         cellX = (s32)((400.0f + source->vec100.x) / 800.0f);
         cellZ = (s32)((400.0f + source->vec100.z) / 800.0f);
         resource->cellResource = MT_Scene_GetRes(K_Field_Get()->dungeonCells[cellZ][cellX].resourceId);
@@ -2150,7 +2150,7 @@ void K_FldDungeon_PlaceTeleportPad(void)
         mdlScale(resource->shadowMdl, &shadowScale, rwCOMBINEPOSTCONCAT);
         mdlTranslate(resource->shadowMdl, &gFldDungeonTeleport.spawn.vec100, rwCOMBINEPOSTCONCAT);
         gFldDungeonTeleport.shadowMdl = resource->shadowMdl;
-        mdl00317730(gFldDungeonTeleport.shadowMdl);
+        mdlUpdate(gFldDungeonTeleport.shadowMdl);
         cellX = (s32)((400.0f + gFldDungeonTeleport.spawn.vec100.x) / 800.0f);
         cellZ = (s32)((400.0f + gFldDungeonTeleport.spawn.vec100.z) / 800.0f);
         resource->cellResource = MT_Scene_GetRes(K_Field_Get()->dungeonCells[cellZ][cellX].resourceId);

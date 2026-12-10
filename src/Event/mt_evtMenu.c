@@ -685,7 +685,7 @@ static inline s32 evtMenuCountAnims(Model* model, u16 slot)
 
     for (i = 0; i < 0x40; i++)
     {
-        if (func_00318620(model, slot, i) == 1)
+        if (mdlAnimHasEntry(model, slot, i) == 1)
         {
             count++;
         }
@@ -1108,7 +1108,7 @@ s32 evtMenuMotionChangePage(s32 column, s32 row, EvtEventWork* menu)
     menu->value16c = edited.value;
     menu->fields.i[1] = type;
     if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) &&
-        func_00318620(model, edited.bytes[0], edited.bytes[1]) == 1) {
+        mdlAnimHasEntry(model, edited.bytes[0], edited.bytes[1]) == 1) {
         return 1;
     }
     if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {

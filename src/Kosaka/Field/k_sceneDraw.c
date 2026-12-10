@@ -89,7 +89,7 @@ void sdkLboxSetEntryFloat(KwlnTask* task, u32 id, s32 value, s32 minValue,
 
 
 
-extern void func_00317a20(Model* mdl);
+extern void mdlDraw(Model* mdl);
 extern void FldRc_ScaleMaterialColors(void* fieldData, const void* color);
 extern void* func_004d1110(void* manager, void* object);
 extern void* func_004d1170(void* manager, void* object);
@@ -247,11 +247,11 @@ void* K_SceneDraw_UpdateDrwOpcFldObjTask(KwlnTask* drwOpcFldObjTask)
             {
                 if (func_001a7660(modelFld->mdl->clumpState) == 0)
                 {
-                    func_00317a20(modelFld->mdl);
+                    mdlDraw(modelFld->mdl);
                     if (modelFld->shadowMdl != NULL &&
                         (modelFld->base.flags & SCENEDRAW_RESRC_FLAG_DRAW_BASE))
                     {
-                        func_00317a20(modelFld->shadowMdl);
+                        mdlDraw(modelFld->shadowMdl);
                     }
                 }
             }
@@ -349,11 +349,11 @@ s32 K_SceneDraw_DrawTransFldObjects(KwlnTask* task)
                 {
                     if (func_001a7660(modelFld->mdl->clumpState) == 1)
                     {
-                        func_00317a20(modelFld->mdl);
+                        mdlDraw(modelFld->mdl);
                         if (modelFld->shadowMdl != NULL &&
                             (modelFld->base.flags & SCENEDRAW_RESRC_FLAG_DRAW_BASE))
                         {
-                            func_00317a20(modelFld->shadowMdl);
+                            mdlDraw(modelFld->shadowMdl);
                         }
                     }
                 }
@@ -430,11 +430,11 @@ s32 K_SceneDraw_DrawTransFldObjPreChar(KwlnTask* task)
                 {
                     if (K_Clump_StateFlagIsSet(modelFld->mdl->clumpState) == 1)
                     {
-                        func_00317a20(modelFld->mdl);
+                        mdlDraw(modelFld->mdl);
                         if (modelFld->shadowMdl != NULL &&
                             (modelFld->base.flags & SCENEDRAW_RESRC_FLAG_DRAW_BASE))
                         {
-                            func_00317a20(modelFld->shadowMdl);
+                            mdlDraw(modelFld->shadowMdl);
                         }
                     }
                 }
@@ -594,11 +594,11 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
             {
                 s32 slot;
 
-                func_00317a20(charList[index]->mdl);
+                mdlDraw(charList[index]->mdl);
                 if (charList[index]->baseMdl != NULL &&
                     (charList[index]->base.flags & SCENEDRAW_RESRC_FLAG_DRAW_BASE))
                 {
-                    func_00317a20(charList[index]->baseMdl);
+                    mdlDraw(charList[index]->baseMdl);
                 }
 
                 for (slot = 0; slot < 3; slot++)
@@ -652,10 +652,10 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
                 {
                     s32 slot;
 
-                    func_00317a20(npcRes->mdl);
+                    mdlDraw(npcRes->mdl);
                     if (npcRes->baseMdl != NULL && (npcRes->base.flags & SCENEDRAW_RESRC_FLAG_DRAW_BASE))
                     {
-                        func_00317a20(npcRes->baseMdl);
+                        mdlDraw(npcRes->baseMdl);
                     }
 
                     for (slot = 0; slot < 3; slot++)
@@ -711,10 +711,10 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
             {
                 s32 slot;
 
-                func_00317a20(customNpcRes->mdl);
+                mdlDraw(customNpcRes->mdl);
                 if (customNpcRes->baseMdl != NULL && (customNpcRes->base.flags & SCENEDRAW_RESRC_FLAG_DRAW_BASE))
                 {
-                    func_00317a20(customNpcRes->baseMdl);
+                    mdlDraw(customNpcRes->baseMdl);
                 }
 
                 for (slot = 0; slot < 3; slot++)
@@ -760,8 +760,8 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
 
             if (RwCameraBeginUpdate(kwlnGetMainCamera()) != NULL)
             {
-                func_00319230(modelUnk->mdl, 3);
-                func_00317a20(modelUnk->mdl);
+                mdlSetEffectLayer(modelUnk->mdl, 3);
+                mdlDraw(modelUnk->mdl);
                 RwCameraEndUpdate(kwlnGetMainCamera());
             }
             else
@@ -895,7 +895,7 @@ void* K_SceneDraw_UpdateDrwTrnsNpcSrtTask(KwlnTask* drwTrnsNpcSrtTask)
 
             if (RwCameraBeginUpdate(kwlnGetMainCamera()) != NULL)
             {
-                func_00317a20(npcList[npcCount]->mdl);
+                mdlDraw(npcList[npcCount]->mdl);
                 for (slot = 0; slot < 3; slot++)
                 {
                     if (npcList[npcCount]->effects[slot] != NULL)
@@ -973,8 +973,8 @@ void* K_SceneDraw_UpdateDrwPrsnaMdlTask(KwlnTask* drwPrsnaMdlTask)
 
             if (RwCameraBeginUpdate(kwlnGetMainCamera()) != NULL)
             {
-                func_00319230(modelUnk->mdl, 3);
-                func_00317a20(modelUnk->mdl);
+                mdlSetEffectLayer(modelUnk->mdl, 3);
+                mdlDraw(modelUnk->mdl);
                 RwCameraEndUpdate(kwlnGetMainCamera());
             }
             else

@@ -1021,11 +1021,11 @@ u32 K_Support_FieldHasPartyPanel(void)
     }
     return result;
 }
-/* Sets a party member's entry of the field status panel. The id is a u16 here although func_0018bee0 takes an int:
+/* Sets a party member's entry of the field status panel. The id is a u16 here although h_permixefcSetPartyPanelMode takes an int:
  * retail narrows the one caller that passes a wider variable (`andi $a1,$s0,0xFFFF` at 0x001ddae0). */
 static inline void SupportSetPcPanel(u16 charId, s32 mode)
 {
-    func_0018bee0(K_Field_Get()->partyPanelTask, charId, mode);
+    h_permixefcSetPartyPanelMode(K_Field_Get()->partyPanelTask, charId, mode);
 }
 
 #pragma push
@@ -1147,7 +1147,7 @@ void K_Support_ShowAreaName(s32 areaIndex)
         areaName = gFldAreaNames[(u32)areaIndex];
     }
     field = K_Field_Get();
-    func_0018e5c0(field->areaPanelTask, areaName);
+    h_permixefcSetAreaPanelLabel(field->areaPanelTask, areaName);
 }
 
 // Reconstructed controller input, camera diagnostics, and frame transforms from retail.

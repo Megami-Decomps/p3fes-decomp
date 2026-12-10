@@ -56,7 +56,7 @@ KwlnTask* K_VPad_CreateTask(KwlnTask* parent, KwlnTask* collisCtlTask, Model* md
 
 KwlnTask* K_VPad_CreateRotateTask(KwlnTask* parent, KwlnTask* collisCtlTask, Model* mdl);
 u32 K_VPad_IsRotating(KwlnTask* rotatePcTask);
-void func_001e9920(void* outputData, const void* configData);
+void effAfterInitTrail(void* outputData, const void* configData);
 void func_001ed8a0(void* work, void* renderData);
 void AfPackRefreshEndpoints(RuntimeWork* work);
 void AfPackRelease(RuntimeWork* work);
@@ -89,10 +89,10 @@ void func_001e7a60(void* renderData);
 void func_001e7aa0(RuntimeWork* work, s32 index, void* data);
 s32 effAfterHistoryIndex(const RuntimeWork* work, s32 index);
 void func_001e88f0(RuntimeWork* work, s32 section, RwV3d* output);
-void* func_001e8e80(RuntimeWork* work, void* material);
-void func_001e9a90(void* workData);
-f32 func_001ecd90(void* data, s32 index, s32 vectorSet);
-f32 func_001ecec0(void* data, s32 index);
+void* effAfterCreateRibbon(RuntimeWork* work, void* material);
+void effAfterDestroyTrail(void* workData);
+f32 effAfterSideSegmentLength(void* data, s32 index, s32 vectorSet);
+f32 effAfterSectionTurnFactor(void* data, s32 index);
 void func_001ed080(f32 value, RuntimeWork* work);
 void func_001ed0b0(RuntimeWork* work);
 s32 AfPackHasEntries(void* workData);

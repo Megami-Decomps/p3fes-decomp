@@ -68,7 +68,7 @@ typedef struct MdlEffectDirectionEntry {
     s8 face; /* +0x14 */
 } MdlEffectDirectionEntry;
 
-/* Six-colour palette of the palette-blend callback (`FUN_0034D3A0`): the cycle length is split into six
+/* Six-colour palette of the palette-blend callback (`mdlEffectMultiplyPaletteColorVU`): the cycle length is split into six
  * segments and the live colour is the blend of two neighbouring entries. */
 typedef struct MdlEffectPaletteParameters {
     u8 pad0[0x38];

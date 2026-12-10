@@ -53,7 +53,7 @@ typedef struct FldShadowRenderTex
 #define FLDSHADOW_MODEL_FLAGS_SHADOWPASS 0x0004
 extern void FUN_004f1780(RwRaster* raster, u32 enabled);
 extern void* func_004d0be0(void* texture, RwRaster* raster);
-extern void func_00317a20(Model* model);
+extern void mdlDraw(Model* model);
 extern void* func_004ca030(void* camera);
 extern RwSphere* func_004912b0(void* atomic);
 extern void* func_00464120(void* atomic, void* geometry, void* callback, void* context);
@@ -1133,7 +1133,7 @@ void* K_SPipe_UpdateRenderTexForShadowTask(KwlnTask* renderTexTask)
                 shadow->model->flags |= 0x40;
                 func_003176c0(shadow->model);
                 func_00318b90(shadow->model);
-                func_00317a20(shadow->model);
+                mdlDraw(shadow->model);
                 shadow->model->flags &= ~0x40;
                 RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
                 *mdlGetMatrix(shadow->model) = savedMatrix;

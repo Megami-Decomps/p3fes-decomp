@@ -93,14 +93,14 @@ typedef struct FormationUpdateResult {
 } FormationUpdateResult;
 extern BtlPacket* btlPacketFindWaitingByUid(u64 uid, u64 mask);
 extern s32 FUN_002d1a70(void);
-extern void FUN_00317a20(Model* param_1);
+extern void mdlDraw(Model* param_1);
 /* Old-style on purpose (measured): retail calls these two without narrowing or, for func_0045a430, without an argument; the prototypes in
  * y_timeLimit.h (char / u8 parameters) add the andi (Y_TimeLimit_SetPaused: func_002bfc70 nd 19) and reject the no-argument call.
  * They stay under their address spelling: func_0045a430 is Y_TimeLimit_SetFrozen and func_0045af70 is Y_TimeLimit_SetPaused, and a
  * second declaration under the real name would redeclare the header's prototype (171 COMPILE_ERRORs). */
-/* FUN_00325500/FUN_00326030 are old-style too: btlEffect holds the effect root as the u8* BtlEffectNode::effect, which an MdlEffectRoot* parameter rejects. */
+/* FUN_00325500/mdlEffectApplyPackedColor are old-style too: btlEffect holds the effect root as the u8* BtlEffectNode::effect, which an MdlEffectRoot* parameter rejects. */
 extern void FUN_00325500();
-extern void FUN_00326030();
+extern void mdlEffectApplyPackedColor();
 extern void func_0045a430();
 extern void func_0045af70();
 extern FormationMenuState gBtlEffectListMenuRoot;
@@ -225,7 +225,7 @@ void btlEffectDrawAll(void)
             }
             if ((node->flags & 0x220) == 0x220) {
                 if (node->model != NULL) {
-                    mdl00317730(node->model);
+                    mdlUpdate(node->model);
                 }
                 if (node->effect != NULL) {
                     FUN_003252a0(node->effect);
@@ -239,10 +239,10 @@ void btlEffectDrawAll(void)
             if (node->model != NULL) {
                 u32 tint = color;
                 mdlSetColor(node->model, (const RwRGBA*)&tint);
-                FUN_00317a20(node->model);
+                mdlDraw(node->model);
             }
             if (node->effect != NULL) {
-                FUN_00326030(node->effect, color);
+                mdlEffectApplyPackedColor(node->effect, color);
                 FUN_00325500(node->effect);
             }
             if (node->formation != NULL) {

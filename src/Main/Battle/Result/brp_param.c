@@ -38,7 +38,7 @@ static BrpParamWork* sBrpParam; // gBrpParamWork
             K_Assert(__FILE__, (line));  \
         }                                \
     } while (0)
-extern void* func_00119a60(s32 index);
+extern void* h_perefect2GetCampResource(s32 index);
 extern void brLvpnlDisableDrawing(void);
 extern void brLvpnlEnableDrawing(void);
 
@@ -87,8 +87,8 @@ void func_00276d90(void)
 
     OP_MATCH_ASSERT(gBrpParamWork != NULL, 0x61);
     work = gBrpParamWork;
-    res8 = func_00119a60(8);
-    res10 = func_00119a60(10);
+    res8 = h_perefect2GetCampResource(8);
+    res10 = h_perefect2GetCampResource(10);
     res1 = brResGetIcon(1);
     OP_MATCH_ASSERT((~work->flags & 1) != 0, 0x84);
 
@@ -214,8 +214,8 @@ void func_002771f0(void)
 
     K_ASSERT(sBrpParam != NULL, 0x61);
     work = sBrpParam;
-    res8 = func_00119a60(8);
-    res10 = func_00119a60(10);
+    res8 = h_perefect2GetCampResource(8);
+    res10 = h_perefect2GetCampResource(10);
     res1 = brResGetIcon(1);
     rect[0] = (f32)411;
     rect[1] = 326.0f;
@@ -513,8 +513,8 @@ void brpParamDraw(void)
 
     K_ASSERT(sBrpParam != NULL, 0x61);
     work = sBrpParam;
-    res8 = func_00119a60(8);
-    res10 = func_00119a60(10);
+    res8 = h_perefect2GetCampResource(8);
+    res10 = h_perefect2GetCampResource(10);
     res1 = brResGetIcon(1);
     if ((~work->flags & 1) == 0 && (work->flags & 0x40) == 0) {
         RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);

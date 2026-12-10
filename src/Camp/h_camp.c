@@ -52,6 +52,7 @@
  * are both required for a byte-identical link, so a candidate trading one for
  * the other is wrong and must be fixed, not shipped. */
 #include "Camp/h_camp.h"
+#include "Main/Game/game_support.h"
 #include "Main/Battle/Data/datPersona.h"
 #include "uttmx.h"
 #include "frTagTable.h"
@@ -116,7 +117,6 @@ KwlnTask* h_campSkillCreateSkillDrawTask(KwlnTask* parent, u32 priority);
 extern KwlnTask* h_campComuCreateDrawTask(KwlnTask* parent, u32 priority, CampVec2 unusedOrigin);
 extern void func_001958a0(void* source, KwlnTask* destination);
 extern void func_001957b0(KwlnTask* source, KwlnTask* destination);
-extern u32 func_0018b700(void* animation);
 
 /* One name per level 1..6; the seventh slot repeats the sixth. Retail indexes these with `level - 1`. */
 static const char* sCourageLevels[7] = {
@@ -1083,7 +1083,7 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
     f32 rowY;
 
     for (i = 0; i < 7; i++) {
-        if (func_0018b700(&gCampTransitions[i]) != 0) {
+        if (h_permixefcStepTransition(&gCampTransitions[i]) != 0) {
             x = gCampTransitions[i].position.valueF[0];
             y = gCampTransitions[i].position.valueF[1];
             fade = gCampTransitions[i].alpha;
@@ -1101,20 +1101,20 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
             }
         }
     }
-    if (func_0018b700(&gCampTransitions[CAMP_MENU_CURSOR_TRANSITION]) != 0) {
+    if (h_permixefcStepTransition(&gCampTransitions[CAMP_MENU_CURSOR_TRANSITION]) != 0) {
         x = gCampTransitions[CAMP_MENU_CURSOR_TRANSITION].position.valueF[0];
         y = gCampTransitions[CAMP_MENU_CURSOR_TRANSITION].position.valueF[1];
         fade = gCampTransitions[CAMP_MENU_CURSOR_TRANSITION].alpha;
         func_00115ad0(inheritedParent, gCampResources[4], 0xe, x, y, 0, fade, alpha);
     }
-    if (func_0018b700(&gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION]) != 0) {
+    if (h_permixefcStepTransition(&gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION]) != 0) {
         x = gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION].position.valueF[0];
         y = gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION].position.valueF[1];
         fade = gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION].alpha;
         func_00115ad0(inheritedParent, gCampResources[4], 0x11, x - 27.0f, y, 0, fade, alpha);
         func_00115ad0(inheritedParent, gCampResources[4], work->selectedEntry + 7, x, y, 0, fade, alpha);
     }
-    if (func_0018b700(&gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION]) != 0) {
+    if (h_permixefcStepTransition(&gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION]) != 0) {
         x = gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION].position.valueF[0];
         y = gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION].position.valueF[1];
         fade = gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION].alpha;
@@ -1209,7 +1209,7 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
         }
         func_00115ad0(inheritedParent, gCampResources[5], i, x, rowY, 0x78, fade, alpha);
     }
-    if (func_0018b700(&gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION]) != 0) {
+    if (h_permixefcStepTransition(&gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION]) != 0) {
         x = gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION].position.valueF[0];
         y = gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION].position.valueF[1];
         fade = gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION].alpha;
@@ -1218,7 +1218,7 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
         func_001159f0(inheritedParent, gCampResources[12], 0, 450.0f + x, y, fade, alpha);
         func_001159f0(inheritedParent, gCampResources[12], 1, ((f32)561 + x) - 44.0f, y, fade, alpha);
     }
-    if (func_0018b700(&gCampTransitions[CAMP_MENU_MONEY_TRANSITION]) != 0) {
+    if (h_permixefcStepTransition(&gCampTransitions[CAMP_MENU_MONEY_TRANSITION]) != 0) {
         x = gCampTransitions[CAMP_MENU_MONEY_TRANSITION].position.valueF[0];
         y = gCampTransitions[CAMP_MENU_MONEY_TRANSITION].position.valueF[1];
         fade = gCampTransitions[CAMP_MENU_MONEY_TRANSITION].alpha;
@@ -1254,7 +1254,7 @@ void h_campDrawRootMenuEntries(CampRootDrawWork* work, f32 depth)
     start.x = end.x - 200.0f;
     for (i = 0; i < 7; i++) {
         start.y = end.y;
-        func_0018bc10(&gCampTransitions[i], 0, 2, 1,
+        h_permixefcStartTransition(&gCampTransitions[i], 0, 2, 1,
                       start, end, 0, 0, depth, i + 4, i + 0xa);
         end.y += 19.0f;
     }
@@ -1265,21 +1265,21 @@ void h_campDrawRootMenuEntries(CampRootDrawWork* work, f32 depth)
     start.y = 57.0f + selectionY;
     end.x = 181.0f;
     end.y = start.y;
-    func_0018bc10(&gCampTransitions[CAMP_MENU_CURSOR_TRANSITION], 0, 2, 1,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_CURSOR_TRANSITION], 0, 2, 1,
                       start, end, 0, 0, depth, 0xa, 0x10);
 
     end.x = 46.0f;
     end.y = 59.0f;
     start.x = end.x - 200.0f;
     start.y = 59.0f;
-    func_0018bc10(&gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION], 0, 2, 1,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION], 0, 2, 1,
                       start, end, 0, 0, depth, 0xa, 0x10);
 
     end.x = 41.0f;
     end.y = 11.0f;
     start.x = end.x - 40.0f;
     start.y = 11.0f;
-    func_0018bc10(&gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION], 0, 2, 1,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION], 0, 2, 1,
                       start, end, 0, 0, depth, 0xb, 0x10);
 
     end.x = 44.0f;
@@ -1287,7 +1287,7 @@ void h_campDrawRootMenuEntries(CampRootDrawWork* work, f32 depth)
     end.y = rowY;
     start.x = end.x - 200.0f;
     start.y = rowY;
-    func_0018bc10(&gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION], 0, 2, 1,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION], 0, 2, 1,
                       start, end, 0, 0, depth, 0xf, 0x15);
 
     end.x = 44.0f;
@@ -1295,7 +1295,7 @@ void h_campDrawRootMenuEntries(CampRootDrawWork* work, f32 depth)
     end.y = rowY;
     start.x = end.x - 200.0f;
     start.y = rowY;
-    func_0018bc10(&gCampTransitions[CAMP_MENU_MONEY_TRANSITION], 0, 2, 1,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_MONEY_TRANSITION], 0, 2, 1,
                       start, end, 0, 0, depth, 0xf, 0x15);
 }
 #pragma pop
@@ -1408,7 +1408,7 @@ void h_campDrawRootMenuEntriesAlternate(CampRootDrawWork* work, f32 depth)
     start.x = end.x - 200.0f;
     for (i = 0; i < 7; i++) {
         start.y = end.y;
-        func_0018bc10(&gCampTransitions[i], 0, 0, 1,
+        h_permixefcStartTransition(&gCampTransitions[i], 0, 0, 1,
                       start, end, 0, 0, depth, 0, 0xa);
         end.y += 19.0f;
     }
@@ -1419,7 +1419,7 @@ void h_campDrawRootMenuEntriesAlternate(CampRootDrawWork* work, f32 depth)
     start.y = 57.0f + selectionY;
     end.x = 181.0f;
     end.y = start.y;
-    func_0018bc10(&gCampTransitions[CAMP_MENU_CURSOR_TRANSITION], 0, 0, 1,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_CURSOR_TRANSITION], 0, 0, 1,
                       start, end, 0, 0, depth, 0, 0xa);
 
     end.x = 46.0f;
@@ -1429,14 +1429,14 @@ void h_campDrawRootMenuEntriesAlternate(CampRootDrawWork* work, f32 depth)
     end.y = rowY;
     start.x = end.x - 200.0f;
     start.y = rowY;
-    func_0018bc10(&gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION], 0, 0, 1,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION], 0, 0, 1,
                       start, end, 0, 0, depth, 0, 0xa);
 
     end.x = 41.0f;
     end.y = 11.0f;
     start.x = end.x - 40.0f;
     start.y = 11.0f;
-    func_0018bc10(&gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION], 0, 0, 1,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION], 0, 0, 1,
                       start, end, 0, 0, depth, 0, 0xa);
 
     end.x = 44.0f;
@@ -1444,7 +1444,7 @@ void h_campDrawRootMenuEntriesAlternate(CampRootDrawWork* work, f32 depth)
     end.y = rowY;
     start.x = end.x - 200.0f;
     start.y = rowY;
-    func_0018bc10(&gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION], 0, 0, 1,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION], 0, 0, 1,
                       start, end, 0, 0, depth, 0, 0xa);
 
     end.x = 44.0f;
@@ -1452,7 +1452,7 @@ void h_campDrawRootMenuEntriesAlternate(CampRootDrawWork* work, f32 depth)
     end.y = rowY;
     start.x = 44.0f;
     start.y = rowY;
-    func_0018bc10(&gCampTransitions[CAMP_MENU_MONEY_TRANSITION], 0, 2, 1,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_MONEY_TRANSITION], 0, 2, 1,
                       start, end, 0, 0, depth, 0, 0xa);
 }
 
@@ -1527,7 +1527,7 @@ void h_campUpdateRootMenuEntryTransition(CampRootDrawWork* work, f32 depth)
     h_campDrawRootUi(work, depth);
 }
 
-/* Starts the fade-out (func_0018bc10 alpha mode 2) of the seven root menu entry records and the cursor / selected /
+/* Starts the fade-out (h_permixefcStartTransition alpha mode 2) of the seven root menu entry records and the cursor / selected /
  * calendar / hint / money records; called when a page opens over the root menu. */
 // FUN_0011d3a0
 void h_campDrawRootMenuEntriesClosing(CampRootDrawWork* work, f32 depth)
@@ -1543,7 +1543,7 @@ void h_campDrawRootMenuEntriesClosing(CampRootDrawWork* work, f32 depth)
     start.x = end.x - 200.0f;
     for (i = 0; i < 7; i++) {
         start.y = end.y;
-        func_0018bc10(&gCampTransitions[i], 0, 0, 2,
+        h_permixefcStartTransition(&gCampTransitions[i], 0, 0, 2,
                       start, end, 0, 0, depth, 0, 0xa);
         end.y += 19.0f;
     }
@@ -1554,7 +1554,7 @@ void h_campDrawRootMenuEntriesClosing(CampRootDrawWork* work, f32 depth)
     start.y = 57.0f + selectionY;
     end.x = 181.0f;
     end.y = start.y;
-    func_0018bc10(&gCampTransitions[CAMP_MENU_CURSOR_TRANSITION], 0, 0, 2,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_CURSOR_TRANSITION], 0, 0, 2,
                       start, end, 0, 0, depth, 0, 0xa);
 
     end.x = 46.0f;
@@ -1564,14 +1564,14 @@ void h_campDrawRootMenuEntriesClosing(CampRootDrawWork* work, f32 depth)
     end.y = rowY;
     start.x = end.x - 200.0f;
     start.y = rowY;
-    func_0018bc10(&gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION], 0, 0, 2,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION], 0, 0, 2,
                       start, end, 0, 0, depth, 0, 0xa);
 
     end.x = 41.0f;
     end.y = 11.0f;
     start.x = end.x - 40.0f;
     start.y = 11.0f;
-    func_0018bc10(&gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION], 0, 0, 2,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION], 0, 0, 2,
                       start, end, 0, 0, depth, 0, 0xa);
 
     end.x = 44.0f;
@@ -1579,7 +1579,7 @@ void h_campDrawRootMenuEntriesClosing(CampRootDrawWork* work, f32 depth)
     end.y = rowY;
     start.x = end.x - 200.0f;
     start.y = rowY;
-    func_0018bc10(&gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION], 0, 0, 2,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION], 0, 0, 2,
                       start, end, 0, 0, depth, 0, 0xa);
 
     end.x = 44.0f;
@@ -1587,7 +1587,7 @@ void h_campDrawRootMenuEntriesClosing(CampRootDrawWork* work, f32 depth)
     end.y = rowY;
     start.x = 44.0f;
     start.y = rowY;
-    func_0018bc10(&gCampTransitions[CAMP_MENU_MONEY_TRANSITION], 0, 2, 2,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_MONEY_TRANSITION], 0, 2, 2,
                       start, end, 0, 0, depth, 0, 0xa);
 }
 
@@ -1661,7 +1661,7 @@ void h_campDrawRootMenuEntriesFadeOut(CampRootDrawWork* work, f32 depth)
     start.x = end.x - 200.0f;
     for (i = 0; i < 7; i++) {
         start.y = end.y;
-        func_0018bc10(&gCampTransitions[i], 0, 0, 2,
+        h_permixefcStartTransition(&gCampTransitions[i], 0, 0, 2,
                       start, end, 0, 0, depth, 0, 0xa);
         end.y += 19.0f;
     }
@@ -1672,7 +1672,7 @@ void h_campDrawRootMenuEntriesFadeOut(CampRootDrawWork* work, f32 depth)
     start.y = 57.0f + selectionY;
     end.x = 181.0f;
     end.y = start.y;
-    func_0018bc10(&gCampTransitions[CAMP_MENU_CURSOR_TRANSITION], 0, 0, 2,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_CURSOR_TRANSITION], 0, 0, 2,
                       start, end, 0, 0, depth, 0, 0xa);
 
     end.x = 46.0f;
@@ -1682,14 +1682,14 @@ void h_campDrawRootMenuEntriesFadeOut(CampRootDrawWork* work, f32 depth)
     end.y = rowY;
     start.x = end.x - 200.0f;
     start.y = rowY;
-    func_0018bc10(&gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION], 0, 0, 2,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION], 0, 0, 2,
                       start, end, 0, 0, depth, 0, 0xa);
 
     end.x = 41.0f;
     end.y = 11.0f;
     start.x = end.x - 40.0f;
     start.y = 11.0f;
-    func_0018bc10(&gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION], 0, 0, 2,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION], 0, 0, 2,
                       start, end, 0, 0, depth, 0, 0xa);
 
     end.x = 44.0f;
@@ -1697,7 +1697,7 @@ void h_campDrawRootMenuEntriesFadeOut(CampRootDrawWork* work, f32 depth)
     end.y = rowY;
     start.x = end.x - 200.0f;
     start.y = rowY;
-    func_0018bc10(&gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION], 0, 0, 2,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION], 0, 0, 2,
                       start, end, 0, 0, depth, 0, 0xa);
 
     end.x = 44.0f;
@@ -1705,7 +1705,7 @@ void h_campDrawRootMenuEntriesFadeOut(CampRootDrawWork* work, f32 depth)
     end.y = rowY;
     start.x = 44.0f;
     start.y = rowY;
-    func_0018bc10(&gCampTransitions[CAMP_MENU_MONEY_TRANSITION], 0, 2, 2,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_MONEY_TRANSITION], 0, 2, 2,
                       start, end, 0, 0, depth, 0, 0xa);
 }
 
@@ -4241,7 +4241,6 @@ void* h_campUpdatePanelTransition(KwlnTask* task)
     }
     return NULL;
 }
-extern void* func_0018b6d0(s32);
 void h_campStatusDrawRankValue(CampVec2 position, f32 scale, s32 row, s32 value, s32 extra, s32 alpha);
 void* h_campStatusUpdatePcStatusRootTask(KwlnTask*);
 void* h_campStatusUpdatePersonaDrawTask(KwlnTask*);

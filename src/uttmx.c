@@ -14,6 +14,7 @@
 #include "Graphics/Model/mdlEffect.h"
 #include "h_snd.h"
 #include "Camp/_h_camp_persona.h"
+#include "Main/Game/game_support.h"
 
 
 
@@ -62,9 +63,7 @@ extern u32 func_004a5540(void* resource);
 extern void func_004a6200(void* resource, const f32* uv0, const f32* uv1, const f32* uv2, const f32* uv3);
 extern void func_004ac120(void* resource, f32* output);
 extern u32 func_004ac390(void* resource);
-extern void func_0010ec50(KwlnTask* task);
-extern u32 func_0018b700(void* animation);
-extern void* func_0018b6d0(s32 size);
+extern void uttmxDrawCutInFrame(KwlnTask* task);
 /* 0x2a bytes. Per-effect header at the start of each effect archive file. */
 #include "Kernel/Kwln/kwln.h"
 #include "Script/scrTraceCode.h"
@@ -172,7 +171,7 @@ extern void func_00117470(KwlnTask* task);
  * eight-bit image depth. */
 /* Removing this worsens func_00111500 (nd2 -> nd4); loses func_00111580 (MATCH nd0 -> MISMATCH nd4) - measured W161. */
 // FUN_0010E880
-void* func_0010e880(const TmxHeader* tmx)
+void* uttmxCreateRasterFromTmx(const TmxHeader* tmx)
 {
     const u8* source;
     void* pixels;
@@ -294,11 +293,11 @@ void* func_0010e880(const TmxHeader* tmx)
     return raster;
 }
 
-/* measured: func_0010ec50 opt_loop_invariants on forms the per-effect base once per iteration; nd 315 -> 0 with it (the record fields are read as work->resources[i][recordIndex] at each use, which is what makes the recordIndex * 0x12 temporaries local to each branch). */
+/* measured: uttmxDrawCutInFrame opt_loop_invariants on forms the per-effect base once per iteration; nd 315 -> 0 with it (the record fields are read as work->resources[i][recordIndex] at each use, which is what makes the recordIndex * 0x12 temporaries local to each branch). */
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_0010EC50
-void func_0010ec50(KwlnTask* task)
+void uttmxDrawCutInFrame(KwlnTask* resourceTask)
 {
     s32 found;
     s16 red;
@@ -320,7 +319,7 @@ void func_0010ec50(KwlnTask* task)
     s32 anyDrawn;
     s16 alpha;
 
-    work = (MaestroResourceWork*)task->workData;
+    work = (MaestroResourceWork*)resourceTask->workData;
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, false);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, false);
     func_004aa390(0.5f);
@@ -384,9 +383,9 @@ void func_0010ec50(KwlnTask* task)
                             blue = work->resources[i][recordIndex].color[2] & 0xff;
                         }
                         alpha = (work->resources[i][recordIndex].color[3] > 0xff) ? 0xff : (work->resources[i][recordIndex].color[3] & 0xff);
-                        red += work->coordinates0[i];
-                        green += work->coordinates1[i];
-                        blue += work->coordinates2[i];
+                        red += work->colorOffsetRed[i];
+                        green += work->colorOffsetGreen[i];
+                        blue += work->colorOffsetBlue[i];
                         if (red < 0)
                         {
                             red = 0;
@@ -689,9 +688,9 @@ void* uttmxUpdateCutInDrawTask(KwlnTask* task)
                             blue = work->resources[i][recordIndex].color[2] & 0xff;
                         }
                         alpha = (work->resources[i][recordIndex].color[3] > 0xff) ? 0xff : (work->resources[i][recordIndex].color[3] & 0xff);
-                        red += work->coordinates0[i];
-                        green += work->coordinates1[i];
-                        blue += work->coordinates2[i];
+                        red += work->colorOffsetRed[i];
+                        green += work->colorOffsetGreen[i];
+                        blue += work->colorOffsetBlue[i];
                         if (red < 0)
                         {
                             red = 0;
@@ -863,6 +862,8 @@ void* uttmxUpdateCutInDrawTask(KwlnTask* task)
 }
 #pragma pop
 
+/* Destroys a Maestro cut-in task: destroys each parsed resource and each brush (printing ' destroy error ' on
+ * failure) and frees the work block. */
 // FUN_001102E0
 void uttmxDestroyCutInDrawTask(KwlnTask* task)
 {
@@ -930,17 +931,17 @@ KwlnTask* uttmxCreateCutInDrawTask(KwlnTask* parent, u32 priority, MaestroFrameR
 #pragma pop
 
 // FUN_001104B0
-u32 func_001104b0(KwlnTask* task)
+u32 uttmxIsCutInLoaded(KwlnTask* resourceTask)
 {
-    return ((MaestroResourceWork*)task->workData)->state >= 2;
+    return ((MaestroResourceWork*)resourceTask->workData)->state >= 2;
 }
 
 // FUN_001104D0
-u32 func_001104d0(KwlnTask* task)
+u32 uttmxStartCutIn(KwlnTask* resourceTask)
 {
     MaestroResourceWork* work;
 
-    work = (MaestroResourceWork*)task->workData;
+    work = (MaestroResourceWork*)resourceTask->workData;
     if (work->state == 2)
     {
         work->state = 3;
@@ -951,15 +952,17 @@ u32 func_001104d0(KwlnTask* task)
 }
 
 #pragma opt_loop_invariants on
+/* Advances every resource of a Maestro cut-in task by one animation frame: for each resource skips its records up to
+ * the next type -1 (end of frame) record and returns 0 when the table's type -2 end marker is reached. */
 // FUN_00110510
-u32 func_00110510(KwlnTask* task)
+u32 uttmxAdvanceCutInFrame(KwlnTask* resourceTask)
 {
     s32 i;
     MaestroResourceWork* work;
     MaestroFrameRecord* records;
     s8 recordType;
 
-    work = (MaestroResourceWork*)task->workData;
+    work = (MaestroResourceWork*)resourceTask->workData;
     if (work->state == 3)
     {
         for (i = 0; i < (s32)work->resourceCount; i++)
@@ -1013,14 +1016,14 @@ void func_001105d0(KwlnTask* task, s32 index, void* resource)
 /* Retail expands this call inside H_Maestro_UpdateCutInPlayerTask (no inlining there: nd 988). */
 #pragma auto_inline on
 // FUN_00110620
-void func_00110620(KwlnTask* task, s16 index, s16 coordinate0, s16 coordinate1, s16 coordinate2)
+void uttmxSetCutInColorOffset(KwlnTask* resourceTask, s16 slot, s16 redOffset, s16 greenOffset, s16 blueOffset)
 {
     MaestroResourceWork* work;
 
-    work = (MaestroResourceWork*)task->workData;
-    work->coordinates0[index] = coordinate0;
-    work->coordinates1[index] = coordinate1;
-    work->coordinates2[index] = coordinate2;
+    work = (MaestroResourceWork*)resourceTask->workData;
+    work->colorOffsetRed[slot] = redOffset;
+    work->colorOffsetGreen[slot] = greenOffset;
+    work->colorOffsetBlue[slot] = blueOffset;
 }
 #pragma pop
 

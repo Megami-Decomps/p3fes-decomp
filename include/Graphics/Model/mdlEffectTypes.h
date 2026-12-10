@@ -138,7 +138,7 @@ typedef struct MdlEffectRecordList {
     s32 count; /* +0x08 */
 } MdlEffectRecordList;
 
-/* 0x68-byte object particle built by FUN_0034d510. */
+/* 0x68-byte object particle built by ObjectParticleCreateFromSource. */
 typedef struct MdlEffectObjectParticle {
     u32 recordCount;   /* +0x00 */
     s32 packedColor;   /* +0x04 */
@@ -151,7 +151,7 @@ typedef struct MdlEffectObjectParticle {
     u8 pad5C[0xC];
 } MdlEffectObjectParticle;
 
-/* 0x70-byte distortion particle built by FUN_0034e4c0. */
+/* 0x70-byte distortion particle built by DistortParticleCreateFromSource. */
 typedef struct MdlEffectDistortParticle {
     u32 recordCount;   /* +0x00 */
     s32 packedColor;   /* +0x04 */

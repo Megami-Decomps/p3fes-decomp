@@ -102,12 +102,13 @@ typedef struct BrRootWork
 
 typedef char BrRootWork_size_must_be_0xa7a0[sizeof(BrRootWork) == 0xa7a0 ? 1 : -1];
 
-/* The battle result root work: brRootCreateBattleResultTask (eff_afpack.c) allocates and publishes it; br_root, br_friend and sfl_result read it */
+/* The battle result root work: brRootCreateBattleResultTask allocates and publishes it; br_root, br_friend and sfl_result read it */
 extern BrRootWork* gBrRoot; // 007ce2d8
 void brRootDestroyShuffleRootTask(KwlnTask *task);
 void* brRootUpdateShuffleRootTask(KwlnTask* task);
 /* The result root takes the battle result record itself (gBtl->result): brRootStartBattleResult creates the task, brRootInitFromBattleResult copies it into BrRootWork. */
 struct BtlResult;
+KwlnTask* brRootCreateBattleResultTask(const struct BtlResult* params);
 KwlnTask* brRootStartBattleResult(const struct BtlResult* params);
 void brRootInitFromBattleResult(KwlnTask* task, const struct BtlResult* params);
 void* brRootUpdateBattleResultTask(KwlnTask* task);

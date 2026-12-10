@@ -221,8 +221,8 @@ extern s32 func_00116f10(KwlnTask* task);
 extern u32 func_00116f30(KwlnTask* task);
 extern void func_00116f50(KwlnTask* task);
 extern s32 FUN_0018f0a0(KwlnTask* task);
-extern u32 func_0018f0c0(KwlnTask* task);
-extern void func_0018f0e0(KwlnTask* task);
+extern u32 h_permixefcIsBtlEscEfectHeld(KwlnTask* task);
+extern void h_permixefcReleaseBtlEscEfect(KwlnTask* task);
 /* Old-style on purpose: retail passes the position array (stack.floats3) to FUN_001FF410, which bp_root.c defines with no parameter. */
 extern void FUN_001FF410();
 extern u32 btlActionShouldMoveToTarget(BtlAction* action);
@@ -896,7 +896,7 @@ u32 btlVoiceUpdatePerEfect2Packet(void* workData)
 {
   s32 status;
   
-  status = func_00119380(gBtl->voiceMovie2);
+  status = h_perefect2IsPerEfect2Ready(gBtl->voiceMovie2);
   return status == 1;
 }
 
@@ -925,7 +925,7 @@ u32 btlVoiceUpdatePerEfect2EndPacket(void* workData)
   s32 endFrame;
 
   if (work->state == 0) {
-    func_001193a0(gBtl->voiceMovie2);
+    h_perefect2StartPerEfect2(gBtl->voiceMovie2);
     work->state = 1;
   }
   else {
@@ -998,7 +998,7 @@ u32 func_002e3db0(void* workData)
 {
   s32 status;
   
-  status = func_0018b360(gBtl->voiceMovie);
+  status = h_permixefcIsPerEfcMixraidReady(gBtl->voiceMovie);
   return status == 1;
 }
 // FUN_002e3de0
@@ -1023,7 +1023,7 @@ u32 func_002e3e60(void* workData)
     BtlVoicePacketC0AWork* work = workData;
     if (work->frame == 0)
     {
-        func_0018b380(gBtl->voiceMovie);
+        h_permixefcStartPerEfcMixraid(gBtl->voiceMovie);
     }
     else
     {
@@ -1033,7 +1033,7 @@ u32 func_002e3e60(void* workData)
             case KWLNTASK_STATE_STAGED:
                 break;
             case KWLNTASK_STATE_RUNNING:
-                if (func_0018b5f0(
+                if (h_permixefcGetPerEfcMixraidFrame(
                         gBtl->voiceMovie) >= 30)
                 {
                     gBtl->voiceMovie = 0;
@@ -1078,7 +1078,7 @@ u32 func_002e3fb0(void* workData)
 {
   s32 status;
   
-  status = func_0018f060(gBtl->voiceMovie);
+  status = h_permixefcIsBtlEscEfectReady(gBtl->voiceMovie);
   return status == 1;
 }
 
@@ -1102,11 +1102,11 @@ u32 func_002e4040(void* workData)
 {
     BtlVoicePacketWaitWork* work = workData;
   if (work->state == 0) {
-    func_0018f080(gBtl->voiceMovie);
+    h_permixefcStartBtlEscEfect(gBtl->voiceMovie);
     work->state = 1;
   }
   else {
-    if (func_0018f0c0(gBtl->voiceMovie) != 0) {
+    if (h_permixefcIsBtlEscEfectHeld(gBtl->voiceMovie) != 0) {
       return 1;
     }
   }
@@ -1136,9 +1136,9 @@ u32 func_002e4120(void* workData)
   s32 endFrame;
 
   if (work->state == 0) {
-    func_0018f0e0(gBtl->voiceMovie);
+    h_permixefcReleaseBtlEscEfect(gBtl->voiceMovie);
     work->state = 1;
-    work->frame = func_0018f0b0(gBtl->voiceMovie);
+    work->frame = h_permixefcGetBtlEscEfectFrame(gBtl->voiceMovie);
   }
   else {
     endFrame = FUN_0018f0a0(gBtl->voiceMovie);
@@ -5994,8 +5994,8 @@ void btlBossOnUnitLoad1A8(void)
         {
             case CHAR_HANGED_MAN:
                 btlTargetRemoveUnitObstacle(unit);
-                unit->mdl->unk_388 |= 0x20;
-                unit->mdl->unk_388 |= 0x80;
+                unit->mdl->shadowFlags |= 0x20;
+                unit->mdl->shadowFlags |= 0x80;
                 break;
             case CHAR_DEVIOUS_MAYA_119:
                 gBtl->bossFadeIn[0] = 0;
@@ -6235,7 +6235,7 @@ u32 func_002efd20(void* data)
   btlUnitUpdateIdleAnimFromStatus(unit,6);
   btlTargetRemoveUnitObstacle(unit);
   if ((unit->flags2 & 2) != 0) {
-    unit->mdl->unk_388 |= 0x20;
+    unit->mdl->shadowFlags |= 0x20;
   }
   return 1;
 }
@@ -6254,7 +6254,7 @@ u32 func_002efdb0(void* data)
   btlUnitUpdateIdleAnimFromStatus(unit,6);
   btlTargetAddUnitObstacle(unit,0);
   if ((unit->flags2 & 2) != 0) {
-    unit->mdl->unk_388 &= 0xdf;
+    unit->mdl->shadowFlags &= 0xdf;
   }
   return 1;
 }

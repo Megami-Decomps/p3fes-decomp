@@ -93,7 +93,7 @@ No unit other than the camp one claims them, and nothing moves yet.
 - The lower neighbour is the **tail of `src/h_maestro.c`**: `func_00119f10` (`campDataCreateTask`) uses
   `"H_CampSprSetupFile"`, `"camp/camp_all2.pak"` and `"camp/camp_all.pak"` at `0x5dac00`..`0x5dac40`, directly in front of the
   camp pool, while `func_00119960` (`0x5d6fe0`) is 15 KB of rodata earlier. The camp unit therefore starts somewhere in
-  `0x119a20`..`0x119f10`, and `func_00119a20/a60/a80/aa0/e00/f10`, now in `h_maestro.c`, probably belong to its first
+  `0x119a20`..`0x119f10`, and `h_perefect2ClearCampResources/a60/a80/aa0/e00/f10`, now in `h_maestro.c`, probably belong to its first
   part (`func_00119aa0/e00/f10` use the camp globals `0x7cdf48`/`0x7cdf4c`). Needs a second kind of evidence before moving.
 
 ## 3. Data ownership rules (what a unit owns)
@@ -122,15 +122,15 @@ No unit other than the camp one claims them, and nothing moves yet.
 - Floats take `$f12..` independently of the integer slots, so argument *order* in a prototype only moves where each load or
   `andi` is scheduled. The prototype that gives the retail order is the one to keep per unit: `FUN_001159f0
   (parent, resource, frame, x, y, u8 alpha, scale)`, `FUN_00115bc0 (..., x, y, u8 alpha, r, g, b, scale)`,
-  `FUN_003c7e20 (x, y, scale, color, font, alignment, style, value)`, `func_0018bc10 (transition, depth, ...)`,
+  `FUN_003c7e20 (x, y, scale, color, font, alignment, style, value)`, `h_permixefcStartTransition (transition, depth, ...)`,
   `FUN_00114450 (depth, mode, color, x, y, width, height, resource)` (eight parameters; the 7-argument callers are
   NONMATCHING bodies that keep their own names).
 - A block-scope `extern` with a different prototype in two functions compiles when no file-scope declaration exists; with
   one, mwcc reports `identifier 'f' redeclared`. A mid-file `#include` of a header that declares the same callee in
-  another order (`game_support.h` in `h_camp.c`, which declares `func_0018bc10` depth-first) is the same conflict: drop
+  another order (`game_support.h` in `h_camp.c`, which declares `h_permixefcStartTransition` depth-first) is the same conflict: drop
   the include and declare what the unit uses.
 - Another unit's call shape for the same callee proves nothing about this one (`datCalendar.c` defines
-  `func_0018bc10` depth-first, `game_support_late.c` calls it depth-last, `h_camp.c` calls it transition-first).
+  `h_permixefcStartTransition` depth-first, `game_support_late.c` calls it depth-last, `h_camp.c` calls it transition-first).
 
 ## 5. Unity builds: parts of a unit (implemented)
 
@@ -340,7 +340,7 @@ the slerp functions evaluate; they replace the placeholder `fGpffff....` names a
 (`link_report --explain src/Battle/btlCamera.c`: nothing to explain, 26 demotions).
 
 The same value (the x^13 sine coefficient `0x2F2EC9D3`, 1.589691e-10) recurs in `mdlManager.c`: `func_00311730` evaluates two from/to weight pairs and reads
-`0x007CAE3C` for the first and `0x007CAE48` for the second, `func_003151d0` reads `0x007CAF10`; the pooled literal made `link_report` demote both ("static section
+`0x007CAE3C` for the first and `0x007CAE48` for the second, `mdlDrawPlanarShadow` reads `0x007CAF10`; the pooled literal made `link_report` demote both ("static section
 `.lit4__10`: its references imply different retail addresses"). They are `sMdlManagerSinC13A/B/C` (registered like the btlCamera copies, declared once in
 `mdlManager.c`, each reader using its own); `link_report --explain src/Graphics/Model/mdlManager.c` is clean and the link is back to 4 demotions. The other coefficients of
 that polynomial are shared slots of the unit (`0x7CAD38`, `0x7CAD40`, `0x7CAD44`, `sBtlCameraSinC9B`, `gSinPolyC3A`) and stay as they were.

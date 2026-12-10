@@ -1532,10 +1532,10 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                     Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 0);
                 }
                 if (K_Field_Get()->partyPanelTask != NULL) {
-                    func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
+                    h_permixefcSetPartyPanelVisible(K_Field_Get()->partyPanelTask, 0);
                 }
                 if (K_Field_Get()->areaPanelTask != NULL) {
-                    func_0018eb30(K_Field_Get()->areaPanelTask, 0);
+                    h_permixefcSetAreaPanelVisible(K_Field_Get()->areaPanelTask, 0);
                 }
                 work->eventType = FLDEVENT_TYPE_OBJ_INTERACT;
             } else if (datGetFlag(FLG_CAMP_MENU_DISABLED) == 0 && (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_TRIANGLE)) {
@@ -1552,7 +1552,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                     K_Field_Get()->partyPanelTask = NULL;
                 }
                 if (K_Field_Get()->areaPanelTask != NULL) {
-                    func_0018eb30(K_Field_Get()->areaPanelTask, 0);
+                    h_permixefcSetAreaPanelVisible(K_Field_Get()->areaPanelTask, 0);
                 }
                 K_FldUnit_SetPcShadowsPaused(1);
                 K_FldUnit_HidePcModels();
@@ -1611,10 +1611,10 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                             Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 0);
                         }
                         if (K_Field_Get()->partyPanelTask != NULL) {
-                            func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
+                            h_permixefcSetPartyPanelVisible(K_Field_Get()->partyPanelTask, 0);
                         }
                         if (K_Field_Get()->areaPanelTask != NULL) {
-                            func_0018eb30(K_Field_Get()->areaPanelTask, 0);
+                            h_permixefcSetAreaPanelVisible(K_Field_Get()->areaPanelTask, 0);
                         }
                         work->promptShown = 0;
                         work->eventType = FLDEVENT_TYPE_OBJ_INTERACT;
@@ -1637,10 +1637,10 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                             Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 0);
                         }
                         if (K_Field_Get()->partyPanelTask != NULL) {
-                            func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
+                            h_permixefcSetPartyPanelVisible(K_Field_Get()->partyPanelTask, 0);
                         }
                         if (K_Field_Get()->areaPanelTask != NULL) {
-                            func_0018eb30(K_Field_Get()->areaPanelTask, 0);
+                            h_permixefcSetAreaPanelVisible(K_Field_Get()->areaPanelTask, 0);
                         }
                         work->promptShown = 0;
                         work->eventType = FLDEVENT_TYPE_OBJ_INTERACT;
@@ -1667,10 +1667,10 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                 Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 0);
                             }
                             if (K_Field_Get()->partyPanelTask != NULL) {
-                                func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
+                                h_permixefcSetPartyPanelVisible(K_Field_Get()->partyPanelTask, 0);
                             }
                             if (K_Field_Get()->areaPanelTask != NULL) {
-                                func_0018eb30(K_Field_Get()->areaPanelTask, 0);
+                                h_permixefcSetAreaPanelVisible(K_Field_Get()->areaPanelTask, 0);
                             }
                             work->promptShown = 0;
                             work->eventType = FLDEVENT_TYPE_OBJ_INTERACT;
@@ -1712,10 +1712,10 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                     Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 0);
                                 }
                                 if (K_Field_Get()->partyPanelTask != NULL) {
-                                    func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
+                                    h_permixefcSetPartyPanelVisible(K_Field_Get()->partyPanelTask, 0);
                                 }
                                 if (K_Field_Get()->areaPanelTask != NULL) {
-                                    func_0018eb30(K_Field_Get()->areaPanelTask, 0);
+                                    h_permixefcSetAreaPanelVisible(K_Field_Get()->areaPanelTask, 0);
                                 }
                                 work->eventType = FLDEVENT_TYPE_NPC_INTERACT;
                             } else {
@@ -1744,10 +1744,10 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                         Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 0);
                                     }
                                     if (K_Field_Get()->partyPanelTask != NULL) {
-                                        func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
+                                        h_permixefcSetPartyPanelVisible(K_Field_Get()->partyPanelTask, 0);
                                     }
                                     if (K_Field_Get()->areaPanelTask != NULL) {
-                                        func_0018eb30(K_Field_Get()->areaPanelTask, 0);
+                                        h_permixefcSetAreaPanelVisible(K_Field_Get()->areaPanelTask, 0);
                                     }
                                     work->eventType = 0x16;
                                 }
@@ -1778,10 +1778,10 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                     Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 0);
                                 }
                                 if (K_Field_Get()->partyPanelTask != NULL) {
-                                    func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
+                                    h_permixefcSetPartyPanelVisible(K_Field_Get()->partyPanelTask, 0);
                                 }
                                 if (K_Field_Get()->areaPanelTask != NULL) {
-                                    func_0018eb30(K_Field_Get()->areaPanelTask, 0);
+                                    h_permixefcSetAreaPanelVisible(K_Field_Get()->areaPanelTask, 0);
                                 }
                                 work->eventType = FLDEVENT_TYPE_NPC_INTERACT;
                             } else {
@@ -1808,10 +1808,10 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                         Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 0);
                                     }
                                     if (K_Field_Get()->partyPanelTask != NULL) {
-                                        func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
+                                        h_permixefcSetPartyPanelVisible(K_Field_Get()->partyPanelTask, 0);
                                     }
                                     if (K_Field_Get()->areaPanelTask != NULL) {
-                                        func_0018eb30(K_Field_Get()->areaPanelTask, 0);
+                                        h_permixefcSetAreaPanelVisible(K_Field_Get()->areaPanelTask, 0);
                                     }
                                     work->eventType = 0x16;
                                 }
@@ -1930,10 +1930,10 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                             Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 0);
                         }
                         if (K_Field_Get()->partyPanelTask != NULL) {
-                            func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
+                            h_permixefcSetPartyPanelVisible(K_Field_Get()->partyPanelTask, 0);
                         }
                         if (K_Field_Get()->areaPanelTask != NULL) {
-                            func_0018eb30(K_Field_Get()->areaPanelTask, 0);
+                            h_permixefcSetAreaPanelVisible(K_Field_Get()->areaPanelTask, 0);
                         }
                         Y_StParts_PauseKyotoNpcs();
                         work->promptShown = 0;
@@ -1962,10 +1962,10 @@ noFldHit:
                             Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 0);
                         }
                         if (K_Field_Get()->partyPanelTask != NULL) {
-                            func_0018c0c0(K_Field_Get()->partyPanelTask, 0);
+                            h_permixefcSetPartyPanelVisible(K_Field_Get()->partyPanelTask, 0);
                         }
                         if (K_Field_Get()->areaPanelTask != NULL) {
-                            func_0018eb30(K_Field_Get()->areaPanelTask, 0);
+                            h_permixefcSetAreaPanelVisible(K_Field_Get()->areaPanelTask, 0);
                         }
                         Y_StParts_PauseKyotoNpcs();
                         work->promptShown = 0;
@@ -2052,10 +2052,10 @@ swing:
                 Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 1);
             }
             if (K_Field_Get()->partyPanelTask != NULL) {
-                func_0018c0c0(K_Field_Get()->partyPanelTask, 1);
+                h_permixefcSetPartyPanelVisible(K_Field_Get()->partyPanelTask, 1);
             }
             if (K_Field_Get()->areaPanelTask != NULL) {
-                func_0018eb30(K_Field_Get()->areaPanelTask, 1);
+                h_permixefcSetAreaPanelVisible(K_Field_Get()->areaPanelTask, 1);
             }
             Y_StParts_ResumeKyotoNpcs();
             work->objScrTask = NULL;
@@ -2311,7 +2311,7 @@ swing:
             }
             K_VPad_ReleaseFieldBuffer();
             if (K_Field_Get()->areaPanelTask != NULL) {
-                func_0018eb30(K_Field_Get()->areaPanelTask, 0);
+                h_permixefcSetAreaPanelVisible(K_Field_Get()->areaPanelTask, 0);
             }
             K_FldUnit_DestroyPcBadstatTasks();
             Y_StParts_SaveThinkStates();
@@ -2461,7 +2461,7 @@ swing:
         }
         break;
     case FLDEVENT_TYPE_BATTLE_RESTORE:
-        if (K_Support_FieldHasPartyPanel() != 1 || func_0018c0a0(K_Field_Get()->partyPanelTask) != 0) {
+        if (K_Support_FieldHasPartyPanel() != 1 || h_permixefcIsPartyPanelReady(K_Field_Get()->partyPanelTask) != 0) {
             FUN_00453470(-1);
             K_FldEvent_PlaceExtraPartyInHeroCell(&work->startInfo);
             K_FldUnit_RestorePcUnits(1);
@@ -2487,7 +2487,7 @@ swing:
             K_FldObject_RecreateModels();
             K_FldUnit_RebuildEventGrid();
             if (K_Field_Get()->areaPanelTask != NULL) {
-                func_0018eb30(K_Field_Get()->areaPanelTask, 1);
+                h_permixefcSetAreaPanelVisible(K_Field_Get()->areaPanelTask, 1);
             }
             K_Field_Get()->cameraCtlTask = K_FldCamera_CreateFieldCameraControlerTask(K_Field_Get()->rootTask);
             K_FldCamera_RestoreCmr(K_Field_Get()->cameraCtlTask, &work->camera);
@@ -2568,10 +2568,10 @@ swing:
                 Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 1);
             }
             if (K_Field_Get()->partyPanelTask != NULL) {
-                func_0018c0c0(K_Field_Get()->partyPanelTask, 1);
+                h_permixefcSetPartyPanelVisible(K_Field_Get()->partyPanelTask, 1);
             }
             if (K_Field_Get()->areaPanelTask != NULL) {
-                func_0018eb30(K_Field_Get()->areaPanelTask, 1);
+                h_permixefcSetAreaPanelVisible(K_Field_Get()->areaPanelTask, 1);
             }
             work->talkCooldown = 0xa;
             work->eventType = FLDEVENT_TYPE_IDLE;
@@ -2606,10 +2606,10 @@ swing:
                 Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 1);
             }
             if (K_Field_Get()->partyPanelTask != NULL) {
-                func_0018c0c0(K_Field_Get()->partyPanelTask, 1);
+                h_permixefcSetPartyPanelVisible(K_Field_Get()->partyPanelTask, 1);
             }
             if (K_Field_Get()->areaPanelTask != NULL) {
-                func_0018eb30(K_Field_Get()->areaPanelTask, 1);
+                h_permixefcSetAreaPanelVisible(K_Field_Get()->areaPanelTask, 1);
             }
             work->talkCooldown = 0xa;
             work->eventType = FLDEVENT_TYPE_IDLE;
@@ -2653,7 +2653,7 @@ swing:
                         mdlDestroyAttachedWpn(gFldUnitsPc[0].mdl, k);
                     }
                     func_004c43b0();
-                    func_0031c1d0(gFldUnitsPc[0].mdl);
+                    mdlFileAttachBtlCharWeapons(gFldUnitsPc[0].mdl);
                 }
                 work->eventType = FLDEVENT_TYPE_CAMP_RELOAD_HERO;
             }
@@ -2673,7 +2673,7 @@ swing:
                     K_Field_Get()->partyPanelTask = h_permixefcCreatePartyPanelDrawProcTask(fldEventTask);
                 }
                 if (K_Field_Get()->areaPanelTask != NULL) {
-                    func_0018eb30(K_Field_Get()->areaPanelTask, 1);
+                    h_permixefcSetAreaPanelVisible(K_Field_Get()->areaPanelTask, 1);
                 }
                 if ((gMtScene->fldMajorId == FLD_MAJOR_DUNGEON && gMtScene->fldMinorId == FLD_MINOR_DUNGEON_FIRST_FLOOR) ||
                     (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 1) ||
@@ -2685,7 +2685,7 @@ swing:
         }
         break;
     case FLDEVENT_TYPE_CAMP_RESTORE_UNITS:
-        if (K_Support_FieldHasPartyPanel() != 1 || func_0018c0a0(K_Field_Get()->partyPanelTask) != 0) {
+        if (K_Support_FieldHasPartyPanel() != 1 || h_permixefcIsPartyPanelReady(K_Field_Get()->partyPanelTask) != 0) {
             K_FldUnit_RestorePcUnits(1);
             K_FldUnit_ShowPcModels();
             if (K_Support_FieldHasPartyPanel() == 1) {

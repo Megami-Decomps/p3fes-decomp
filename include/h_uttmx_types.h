@@ -38,9 +38,9 @@ typedef struct MaestroResourceWork
     u8 reserved2[8];
     s32 completedRecords;
     u8 reserved3[4];
-    s16 coordinates0[40];
-    s16 coordinates1[40];
-    s16 coordinates2[40];
+    s16 colorOffsetRed[40];
+    s16 colorOffsetGreen[40];
+    s16 colorOffsetBlue[40];
     u32 resourceCount;
     u32 renderFlags;
     u32 cancelRequested;

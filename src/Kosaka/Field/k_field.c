@@ -380,13 +380,13 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             if (K_Support_FieldHasPartyPanel() == 1)
             {
                 sField.partyPanelTask = h_permixefcCreatePartyPanelDrawProcTask(fldRootTask);
-                func_0018c0c0(sField.partyPanelTask, 0);
+                h_permixefcSetPartyPanelVisible(sField.partyPanelTask, 0);
             }
             if (work->majorId < 200)
             {
                 sField.areaPanelTask = h_permixefcCreateAreaPanelDrawProcTask(fldRootTask);
                 K_Support_ShowAreaName(-1);
-                func_0018eb30(sField.areaPanelTask, 0);
+                h_permixefcSetAreaPanelVisible(sField.areaPanelTask, 0);
             }
             if (work->majorId == FLD_MAJOR_GODAIGO && work->minorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
             {
@@ -413,7 +413,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             K_Support_SetPeriodicDisabled(sField.supporterTask, 1);
             if (K_Support_FieldHasPartyPanel() == 1)
             {
-                if (func_0018c0a0(sField.partyPanelTask) == 0)
+                if (h_permixefcIsPartyPanelReady(sField.partyPanelTask) == 0)
                 {
                     break;
                 }
@@ -511,11 +511,11 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             }
             if (sField.partyPanelTask != 0)
             {
-                func_0018c0c0(sField.partyPanelTask, 1);
+                h_permixefcSetPartyPanelVisible(sField.partyPanelTask, 1);
             }
             if (sField.areaPanelTask != 0)
             {
-                func_0018eb30(sField.areaPanelTask, 1);
+                h_permixefcSetAreaPanelVisible(sField.areaPanelTask, 1);
             }
             Y_TimeLimit_SetFrozen(0);
             Y_TimeLimit_SetPaused(0);

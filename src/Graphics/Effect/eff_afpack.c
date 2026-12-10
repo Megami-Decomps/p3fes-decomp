@@ -109,7 +109,7 @@ struct RuntimeControllerWork
 struct RuntimeListNode
 {
     u32 flags;
-    RuntimePack* work;
+    AfPack* work;
     RuntimeRenderEntry* vertices;          /* 0x08 */
     RuntimeRenderObjectSlot* renderObjects; /* 0x0c */
     RuntimeResetEntry* entries;            /* 0x10 */
@@ -191,8 +191,8 @@ extern void* func_004caf10(void);
 #define FIELD_RUNTIME_PRIMARY_ALLOCATOR RwMalloc
 extern RuntimeListNode* gAfPackNodeTail;
 extern RuntimeListNode* gAfPackNodeHead;
-extern void* D_007CE2D0;
-extern RwTexture* D_007CE2D4;
+extern void* gAfPackRenderTask;
+extern RwTexture* gAfPackTexture;
 extern void AfPackUpdate(RuntimeRenderCollection* work);
 extern void effAfterResetCommand(RuntimeResetWork* work);
 extern void effAfterRunCommands(RuntimeCommandWork* work, u32* result);
@@ -206,7 +206,6 @@ extern void func_00276d90(void);
 extern void brpSeqStartLevelUpMessage(void);
 extern void func_00277070(void);
 
-extern void func_00272330(void* work);
 
 
 
@@ -358,17 +357,17 @@ typedef struct AfPackTiming
  * occurrences of `recordIndex * 4` and forms its own temporary (retail's second `sll $v0,$s3,2` after the assert call); with the cached `record` the singleton
  * shared the first block's temporary, which stayed in $s3 across the call (16 edits; matching-levers F.16). */
 #pragma push
-/* measured: func_001ee2e0 needs opt_loop_invariants and opt_lifetimes (P4 twin AfPackBindResource). */
+/* measured: AfPackBindResource needs opt_loop_invariants and opt_lifetimes (P4 twin AfPackBindResource). */
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 // FUN_001EE2E0
-RuntimeWork* func_001ee2e0(const void* data)
+RuntimeWork* AfPackBindResource(const void* resourceData)
 {
     AfPackParameterRecord* parameterRecords[16];
     s32 n;
     u8* base;
     AfPackMaterialRecord* record;
-    RuntimePack* node;
+    AfPack* node;
     AfPackHeader* header;
     s32 size;
     s32 copyParameterIndex;
@@ -386,7 +385,7 @@ RuntimeWork* func_001ee2e0(const void* data)
     s32 sizeIndex;
     u8* commandStreams[16];
 
-    p = (u8*)data;
+    p = (u8*)resourceData;
     header = (AfPackHeader*)p;
     p += 0x10;
     for (parameterIndex = 0; parameterIndex < header->parameterCount; parameterIndex++)
@@ -465,7 +464,7 @@ RuntimeWork* func_001ee2e0(const void* data)
     }
     size += header->sectionCount * 8;
     base = RwMalloc(size, rwMEMHINTDUR_GLOBAL);
-    node = (RuntimePack*)base;
+    node = (AfPack*)base;
     base = base + 0x24;
     node->sections = (RuntimeRibbonConfig*)base;
     base += header->sectionCount * 0x18;
@@ -522,7 +521,7 @@ RuntimeWork* func_001ee2e0(const void* data)
         dst->flags = flags;
         if ((flags & 1) != 0)
         {
-            dst->texture = D_007CE2D4;
+            dst->texture = gAfPackTexture;
         }
         else
         {
@@ -652,12 +651,12 @@ RuntimeWork* func_001ee2e0(const void* data)
 #pragma pop
 
 #pragma push
-/* measured: func_001eeb90 nd 4 -> 0 with opt_loop_invariants on. */
+/* measured: AfPackCreateInstance nd 4 -> 0 with opt_loop_invariants on. */
 #pragma opt_loop_invariants on
 // FUN_001EEB90. Build the render node for a field pack: allocate the record arrays, then per entry create its vector buffers, material, ribbon geometry and atomic.
-RuntimeWork* func_001eeb90(RuntimeWork* input)
+RuntimeWork* AfPackCreateInstance(RuntimeWork* input)
 {
-    RuntimePack* pack;
+    AfPack* pack;
     RuntimeRenderNode* node;
     RuntimeRibbonMaterial* material;
     RpGeometry* geometry;
@@ -665,7 +664,7 @@ RuntimeWork* func_001eeb90(RuntimeWork* input)
     s32 size;
     s32 i;
 
-    pack = (RuntimePack*)input;
+    pack = (AfPack*)input;
     size = 0;
     size += sizeof(RuntimeRenderNode);
     size += pack->sectionCount * sizeof(RuntimeRenderEntry);
@@ -693,7 +692,7 @@ RuntimeWork* func_001eeb90(RuntimeWork* input)
         color.a = 0xFE;
         while (i < pack->sectionCount)
         {
-            func_001e9920(&node->entries[i], &pack->sections[i]);
+            effAfterInitTrail(&node->entries[i], &pack->sections[i]);
             node->renderObjects[i].material = func_00494be0();
             material = node->entries[i].config->material;
             if ((material->flags & 1) != 0)
@@ -701,7 +700,7 @@ RuntimeWork* func_001eeb90(RuntimeWork* input)
                 func_00494d50(node->renderObjects[i].material, material->texture);
             }
             node->renderObjects[i].material->color = color;
-            geometry = func_001e8e80((RuntimeWork*)&node->entries[i], node->renderObjects[i].material);
+            geometry = effAfterCreateRibbon((RuntimeWork*)&node->entries[i], node->renderObjects[i].material);
             node->renderObjects[i].atomic = func_00491880();
             func_004919b0(node->renderObjects[i].atomic, geometry, 0);
             func_00492d10(node->renderObjects[i].atomic, func_004caf10());
@@ -716,14 +715,14 @@ RuntimeWork* func_001eeb90(RuntimeWork* input)
 #pragma pop
 
 // FUN_001EEE40. Bind render entries and initialize their runtime state.
-void func_001eee40(RuntimeWork* rawWork)
+void AfPackStartSections(RuntimeWork* node)
 {
     RuntimeRenderBinding* work;
     RuntimeResetEntry* entry;
     s32 i;
     u32 status;
 
-    work = (RuntimeRenderBinding*)rawWork;
+    work = (RuntimeRenderBinding*)node;
     for (i = 0; i < work->config->sectionCount; i++)
     {
         entry = &((RuntimeResetEntry*)work->entries)[i];
@@ -746,11 +745,11 @@ void AfPackCreateAfterEffectRenderTask(void)
 
     resource = H_Cdvd_Request("effect/z0.tmx", 0);
     H_Cdvd_ReadSync(resource);
-    D_007CE2D4 = RwTextureRead("effect/z0.tmx", 0);
+    gAfPackTexture = RwTextureRead("effect/z0.tmx", 0);
     H_Cdvd_Destroy(resource);
     gAfPackNodeHead = NULL;
     gAfPackNodeTail = NULL;
-    D_007CE2D0 = kwlnTaskInitEx(
+    gAfPackRenderTask = kwlnTaskInitEx(
         "after effect render", 0x104a, 1, 2, AfPackUpdateAfterEffectRenderTask, NULL, 0);
 }
 
@@ -801,7 +800,7 @@ void* AfPackUpdateAfterEffectRenderTask(KwlnTask* task)
 {
     u32 active;
     RuntimeListNode* node;
-    RuntimePack* work;
+    AfPack* work;
     void* context;
     s32 index;
     RuntimeListNode* current;
@@ -861,7 +860,7 @@ void* AfPackUpdateAfterEffectRenderTask(KwlnTask* task)
             work = node->work;
             for (index = 0; index < node->work->sectionCount; index++)
             {
-                func_001e9a90(&node->vertices[index]);
+                effAfterDestroyTrail(&node->vertices[index]);
                 FUN_004caf80(node->renderObjects[index].atomic->parent);
                 func_00491a80(node->renderObjects[index].atomic);
                 {
@@ -894,11 +893,11 @@ void* AfPackUpdateAfterEffectRenderTask(KwlnTask* task)
 
 // Remove and destroy every field entry owned by an object.
 // FUN_001EF340
-void func_001ef340(void* owner)
+void AfPackReleaseByOwner(void* owner)
 {
     RuntimeListNode* current;
     RuntimeListNode* node;
-    RuntimePack* work;
+    AfPack* work;
     s32 index;
 
     current = gAfPackNodeHead;
@@ -937,7 +936,7 @@ void func_001ef340(void* owner)
             work = node->work;
             for (index = 0; index < node->work->sectionCount; index++)
             {
-                func_001e9a90(&node->vertices[index]);
+                effAfterDestroyTrail(&node->vertices[index]);
                 FUN_004caf80(node->renderObjects[index].atomic->parent);
                 func_00491a80(node->renderObjects[index].atomic);
                 {
@@ -951,86 +950,6 @@ void func_001ef340(void* owner)
     }
 }
 
-
-/* Retail request completion and all thirteen top-level runtime states are
- * reconstructed, including the nested result and persona resource flows. */
-
-
-// FUN_001EF500. Allocate and initialize the battle result root (BrRootWork) and its task hierarchy.
-KwlnTask* brRootCreateBattleResultTask(const struct BtlResult* params)
-{
-    KwlnTask* task;
-    BrRootWork* work;
-    KwlnTask* child;
-    struct
-    {
-        f32 rectangle[4];
-        u8 reserved[28];
-        u8 color[4];
-    } layout;
-
-    work = FIELD_RUNTIME_PRIMARY_ALLOCATOR(0xa7a0, 0x40000);
-    gBrRoot = work;
-    work->flags = 0;
-    work->requestFlags = 0;
-    work->completedFlags = 0;
-    work->subMode3c = 0;
-    work->resultCount = 0;
-    work->expRewardPercent = 100;
-    task = kwlnTaskCreateWithAutoPriority(NULL, 10, "battle result", brRootUpdateBattleResultTask,
-                        brRootDestroyBattleResultTask, work);
-    child = kwlnTaskInitEx("battle result draw", 0x106f, 1, 2,
-                          brRootUpdateBattleResultDraw0Task, NULL, work);
-    work->childTasks[0] = child;
-    kwlnTaskAddChild(task, child);
-    child = kwlnTaskInitEx("battle result draw", 0x1488, 1, 2,
-                          brRootUpdateBattleResultDraw1Task, NULL, work);
-    work->childTasks[1] = child;
-    kwlnTaskAddChild(task, child);
-    child = kwlnTaskInitEx("battle result draw", 0x18bf, 1, 2,
-                          brRootUpdateBattleResultDraw2Task, NULL, work);
-    work->childTasks[2] = child;
-    kwlnTaskAddChild(task, child);
-    child = kwlnTaskInitEx("battle result draw", 0x18ab, 1, 2,
-                          brRootUpdateBattleResultDraw3Task, NULL, work);
-    work->childTasks[3] = child;
-    kwlnTaskAddChild(task, child);
-    work->cardTask = NULL;
-    brRootInitFromBattleResult(task, params);
-    brResInit(&work->res);
-    brPanelInit(&work->panel);
-    brHeroInit(&work->hero);
-    brPersonaInit(&work->persona);
-    func_00272330(&work->seq);
-    brLvpnlInit(&work->lvpnl);
-    brpPersonaInit(&work->personaWindow);
-    func_00276d10(&work->param);
-    bpTexSetQuadDepth(work->drawQuad, 0.0f);
-    layout.rectangle[0] = 0.0f;
-    layout.rectangle[1] = 0.0f;
-    layout.rectangle[2] = 640.0f;
-    layout.rectangle[3] = 448.0f;
-    bpTexSetQuadRect(work->drawQuad, layout.rectangle);
-    layout.color[0] = 0;
-    layout.color[1] = 120;
-    layout.color[2] = 180;
-    layout.color[3] = 255;
-    bpTexSetQuadColor(work->drawQuad, layout.color);
-    if ((work->flags & 2) != 0)
-    {
-        work->cardTask = brRootCreateShuffleRootTask(&work->cardParams);
-        sflRootRequestGroundArchive(work->cardTask);
-        work->requestFlags |= 1;
-    }
-    else
-    {
-        brResRequestBaseArchive();
-        work->requestFlags |= 2;
-    }
-    work->state = 0;
-    gSndBgmVoiceDuck = 0;
-    return task;
-}
 
 /* Retail request completion and all thirteen top-level runtime states are
  * reconstructed, including the nested result and persona resource flows. */

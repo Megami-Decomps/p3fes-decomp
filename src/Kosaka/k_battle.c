@@ -258,7 +258,7 @@ u32 func_001d8e60(KwlnTask* owner, FldUnit* pc, FldUnit* ec)
         K_FldFrame_CtlUpdateMdlMat(pc->resrc->collisCtlTask, matrix);
         if (K_Field_Get()->partyPanelTask != NULL)
         {
-            func_0018bee0(
+            h_permixefcSetPartyPanelMode(
                 K_Field_Get()->partyPanelTask, pc->charId, 1);
         }
         changed = 1;

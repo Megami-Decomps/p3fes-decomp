@@ -66,7 +66,7 @@ void* btlFadeUpdate(KwlnTask* task)
             fadeColor.g = 255;
             fadeColor.b = 255;
             fadeColor.a = (u8)(255.0f * (1.0f - progress * progress * progress * progress * progress * progress));
-            func_00358460(&fadeColor, 0);
+            effMiscDrawScreenColor(&fadeColor, 0);
             centerColor.r = 255;
             centerColor.g = 255;
             centerColor.b = 255;

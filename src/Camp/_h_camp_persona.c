@@ -414,7 +414,7 @@ u32 h_campStatusUpdatePersonaListRecords(CampMainDrawItem* items, MaestroBlobNod
     for (i = 0; i < 100; i++) {
         item = campMainDrawItemAt(items, i);
         if (item->active != 0) {
-            if (func_0018b700(item) != 0) {
+            if (h_permixefcStepTransition(item) != 0) {
                 h_campStatusDrawPersonaListRecord(item, resources, i, personaIds, selected);
             }
             if (campMainDrawItemAt(items, i)->progress != campMainDrawItemAt(items, i)->endFrame) {
@@ -492,7 +492,7 @@ u32 h_campStatusUpdatePersonaDetailRecords(CampMainDrawItem* items, MaestroBlobN
     for (i = 0; i < 10; i++) {
         item = campMainDrawItemAt(items, i);
         if (item->active != 0) {
-            if (func_0018b700(item) != 0) {
+            if (h_permixefcStepTransition(item) != 0) {
                 h_campStatusDrawPersonaDetailRecord(item, resources, i, personaIds,
                                  selected, personaIndex);
             }

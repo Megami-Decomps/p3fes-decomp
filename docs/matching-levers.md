@@ -444,7 +444,7 @@ block with a second pad test 17 edits, a state value 648, a per-arm flag 22, an 
 re-test 1, a visibility flag for the third guard 34.
 
 **Extension: the back edge of an irreducible loop.** A backward direct jump is normally a loop statement (`00438010`). It is a `goto`
-only when the loop it closes has two entries, which no C loop can express: `func_0031b220` (mdlManager.c, nd 1 -> 0) is a state machine
+only when the loop it closes has two entries, which no C loop can express: `mdlStreamAdvance` (mdlManager.c, nd 1 -> 0) is a state machine
 whose decode retry jumps back to the wait inside the state-1 block (0x0031B3C0 -> 0x0031B378) while case 2's jump-table target (0x0031B394)
 lies inside that loop; `state = 1; continue;` re-enters the dispatch instead (b210 does not thread through a jump table either). The entry
 in `config/goto_allowlist.txt` names both loop entries. Show the two entries from the binary (a jump-table target, a label reached from
@@ -581,7 +581,7 @@ for the later ones; the later subscripts CSE onto the base-first `base + scaled`
 MdlAttachedWpn* wpn = &mdl->attachedWpns[i];      /* first access */
 if ((wpn->flags & 1) != 0 && mdl->attachedWpns[i].wpnMdl != NULL)
 ```
-Measured: `mdlDestroy` (`FUN_003174E0`), `mdlAnimSet` (`FUN_003182D0`), `func_00319230`, `evtEffectTableRelease` (`mt_misc.c`) MATCH; on `func_00319230` the
+Measured: `mdlDestroy` (`FUN_003174E0`), `mdlAnimSet` (`FUN_003182D0`), `mdlSetEffectLayer`, `evtEffectTableRelease` (`mt_misc.c`) MATCH; on `mdlSetEffectLayer` the
 pointer for every access scored nd 54 (one extra `addiu`), an accessor for every access nd 68. For a copy loop `dst[i] = src[i]` over two
 member arrays of one record the address is CSE'd from the *source* access: the element pointer must be on the load
 (`BtlAction** entry = &action->selection.entries[index]; action->target.targetedActions[index] = *entry;`), a pointer on the destination
@@ -784,7 +784,7 @@ for a reduced function it can be read directly instead of guessed. **Recipe**
   source (not its declaration) decides its number. This is why declaration permutations move nothing for such values.
 - `spill_score` is a loop-depth-weighted use count (a counter touched in the innermost loop scores 10, a value used once at depth 1 scores 2-3).
 
-**Refinement (`FUN_00321360`: replays the whole 278-node push order exactly).** The push order is not "ascending vreg once six remain": it
+**Refinement (`mdlEffectDrawLayer`: replays the whole 278-node push order exactly).** The push order is not "ascending vreg once six remain": it
 is repeated *passes* over the unsimplified nodes in ascending vreg order; within a pass a node is pushed when its **current** degree is below 25 and
 every push lowers its neighbours' degrees at once, so a node later in the pass can qualify where an earlier one did not. A pass that pushes nothing
 pushes the node with the lowest `spill_score / current degree` (ties: highest vreg). A low-numbered node with a high degree can therefore be
@@ -801,15 +801,15 @@ snapshot (GPR K=25, FPR K=32 read from the capture), says whether the model repr
 score and register of the persistent nodes or the vregs asked for. Read the PCode (`--pcode`) to see which vreg is which value; a late-numbered `la` of a local 
 is coloured before every frontend temporary (the aged-box flash `$v0`/`$v1` swap, closed by fixed-`$2` transfer macros).
 
-**Declaration order sets the numbering (`FUN_003407e0`).** A local variable's vreg is created when its declaration is processed, so vreg numbers follow the declaration order (constants with initialisers are created at their first use instead). Since the colours of the high-degree/saved nodes are handed out in descending vreg order, the retail registers of a function's long-lived floats and integers dictate the declaration order: `$f20` = highest vreg = declared last, and so on down; the stack frame is laid out the same way (first declared = highest address), so a retail frame reads as a declaration list. A hill-climb over the declaration lines (`build/batch_shuf.py HILL=1`, single moves, one `type name;` per line) is cheap and, on a function whose opcodes already agree, drove nd 3,591 to 13; a variable that retail colours differently in two live ranges has to be split into two locals. `python tools/decl_order.py FILE.c FUN_XXXXXXXX [--steps N] [--seed S] [--top K]` is that hill-climb as a tool: one compile at a time on the real unit path, the file restored afterwards, only the K best candidates written to `build/decl_order/`. Put aggregates in reverse stack order first (first declared = highest address), then let it move the scalars; measured on `nmCmdList` `FUN_003c5fa0` 16 -> 6, `btlEffect` `func_002c0070` 85 -> 46 (80 steps), `k_dungeon` `func_001bc630` 23 -> 14 (the rest closed by `while` increments in retail order), `mt_scene` `MT_Scene_MatrixToPlacement` 46 -> 27.
+**Declaration order sets the numbering (`FlashTexturedStripEmitQuads`).** A local variable's vreg is created when its declaration is processed, so vreg numbers follow the declaration order (constants with initialisers are created at their first use instead). Since the colours of the high-degree/saved nodes are handed out in descending vreg order, the retail registers of a function's long-lived floats and integers dictate the declaration order: `$f20` = highest vreg = declared last, and so on down; the stack frame is laid out the same way (first declared = highest address), so a retail frame reads as a declaration list. A hill-climb over the declaration lines (`build/batch_shuf.py HILL=1`, single moves, one `type name;` per line) is cheap and, on a function whose opcodes already agree, drove nd 3,591 to 13; a variable that retail colours differently in two live ranges has to be split into two locals. `python tools/decl_order.py FILE.c FUN_XXXXXXXX [--steps N] [--seed S] [--top K]` is that hill-climb as a tool: one compile at a time on the real unit path, the file restored afterwards, only the K best candidates written to `build/decl_order/`. Put aggregates in reverse stack order first (first declared = highest address), then let it move the scalars; measured on `nmCmdList` `FUN_003c5fa0` 16 -> 6, `btlEffect` `func_002c0070` 85 -> 46 (80 steps), `k_dungeon` `func_001bc630` 23 -> 14 (the rest closed by `while` increments in retail order), `mt_scene` `MT_Scene_MatrixToPlacement` 46 -> 27.
 
 **Levers this explains** (all closed by `tools/verify.py`, each with a measured `nd x -> 0`):
 - *A second row pointer created after the call* (`mdlMatAnimApplyScaled` 00320380, `mdlMatAnimApplyWithPivot` 00320640, nd 7 -> 0 each;
-  `FUN_00320080`, nd 13 -> 0, together with the next item). `dispatch = &table[i]` is used for the test and the `begin`/`create` call, and
+  `mdlMatAnimBlendNode`, nd 13 -> 0, together with the next item). `dispatch = &table[i]` is used for the test and the `begin`/`create` call, and
   `entry = &table[i]` is assigned right before the per-entry loop, as the Persona 4 twin `FUN_0047FBF0` writes it. CSE folds the second address
   into the first, but the surviving value now lives in the declared local `entry`, which is numbered *below* the later temporary of
   `collector`, so retail's `collector=$s0, dispatch=$s1` order appears. Without it the dispatch temporary is numbered last and takes `$s0`.
-- *One work local per branch* (`FUN_00320080`): a single `work` assigned in two disjoint branches is one node with two definitions (score 4) and
+- *One work local per branch* (`mdlMatAnimBlendNode`): a single `work` assigned in two disjoint branches is one node with two definitions (score 4) and
   becomes the second spill pick of an eight-node function; two locals (`blendWork`, `createWork`) are non-interfering, share `$s6`, and the
   picks become `other`, `blendWork`, `createWork` in retail's order.
 - *A dead first parameter reused as the result variable* (`func_00115de0`, nd 16 -> 0): the parameter copy is the lowest vreg, so the call
@@ -913,7 +913,7 @@ Check this when a Residual says "retail narrows again after the call" or "the co
 (E.1 helper rule); a `u16` parameter is a different conversion (`andi`, 4 edits there).
 
 ### F.16 A record pointer local shares one temporary across every arm; spelling the fields out gives per-node temporaries **[measured P3]**
-Symptom: a colouring residual in a big loop whose body reads one record in several arms (`func_0010ec50`, `func_0010f6c0`, `uttmx.c`, 155/159 edits): ours keeps
+Symptom: a colouring residual in a big loop whose body reads one record in several arms (`uttmxDrawCutInFrame`, `func_0010f6c0`, `uttmx.c`, 155/159 edits): ours keeps
 the scaled index `recordIndex * 0x12` in one saved register across the whole body (`$s6`, taking the colour of `tail`), retail spills it once (`sq`/`lq`) and
 recomputes it in other arms (`sll; addu; sll` inline, or into a register `anyDrawn` shares). `tools/irdump.py --after IRO_DoTransformations` shows why:
 IRO_CommonSubs makes a **local** temporary only for an expression that occurs **two or more times inside one flow-graph node** (its definition is inserted before the
@@ -937,7 +937,7 @@ An `s16` channel `red = (c > 0xff) ? 0xff : (c & 0xff); red = red + off;` conver
 After the structure is right (F.16) a colouring residual that `ra_whatif` models (F.10: a capture script + a replay of the first, failing, colouring round,
 checking the spill set as well as the colours) can be closed by moving declarations. `tools/decl_order.py FILE FUN_XXXXXXXX --steps 2000 --budget 560` is one compile
 per candidate (about 1.3 s); the search needs arrays and aggregates movable (`--fixed '^$x'`) because they set the spill-slot and frame order, and it stops at 0. Measured on
-`func_0010ec50` (155 -> 0 together with F.16/F.17, 400 steps) and `func_0010f6c0` (96 -> 29 in 690 steps, then 0 in 830 more from the first run's best). A model of the
+`uttmxDrawCutInFrame` (155 -> 0 together with F.16/F.17, 400 steps) and `func_0010f6c0` (96 -> 29 in 690 steps, then 0 in 830 more from the first run's best). A model of the
 colouring finds an order satisfying the register target but not the spill-slot order (slots follow declaration order among the spilled locals), so use it to explain
 a residual and the compile to close it.
 `decl_order.py` leaves an initialised declaration (`T x = expr;`, which executes at the declaration) where it is and still moves the plain scalars around it (`FUN_003abb10`: 34 -> 0 in 148 steps with `opt_lifetimes on`).
@@ -992,7 +992,7 @@ then the literal), which is how retail numbers them. Measured: `FUN_00412bc0` (`
 `wrap = gHalfPi`). Check `ra_want --class fpr --search` first: the symptom is a declared float numbered *before* the hoisted constants where retail has it after.
 
 ### F.24 Per-node temporaries (F.16) again, and four small shape levers from the Fcl/Kosaka/Battle batch **[measured P3]**
-- **A cached local that is used once keeps a shared address; write the expression at each use.** `func_001ee2e0` (`eff_afpack.c`): `switch (materialRecords[recordIndex]->colorKind)` instead of the `record` cached for the texture-kind switch gave the block a second occurrence of `recordIndex * 4`, so it formed its own temporary after the assert call (16 edits -> 0). `FldFrame_ResolveSphereMove` (`k_fldFrame.c`): the correction `radius - distances[i]` written at each of its three uses (not one cached `correction`) -> 10 edits -> 0. The same recipe moved `FldFrame_SphereSweepWorld` 80 -> 5.
+- **A cached local that is used once keeps a shared address; write the expression at each use.** `AfPackBindResource` (`eff_afpack.c`): `switch (materialRecords[recordIndex]->colorKind)` instead of the `record` cached for the texture-kind switch gave the block a second occurrence of `recordIndex * 4`, so it formed its own temporary after the assert call (16 edits -> 0). `FldFrame_ResolveSphereMove` (`k_fldFrame.c`): the correction `radius - distances[i]` written at each of its three uses (not one cached `correction`) -> 10 edits -> 0. The same recipe moved `FldFrame_SphereSweepWorld` 80 -> 5.
 - **A switch tests its labels in the reverse of the written order.** Retail compared 3, 4, 1; the source order that reproduces it is `case 1: ... case 4: case 3:` (`K_FldShadow_CreateRenderTexTask`).
 - **Statements after an if/else join are shared; put the same statements in each arm to keep retail's duplicated tail.** `btlActionInitStateMoveTarget`: `packet->actionUID = ...; btlPacketRegister(...)` inside both camera-state arms (retail has the pair twice).
 - **A fused chain (`a - b*c - d*e` -> adda/msuba/msub) loads each pair of operands right before its fused op only when it is written as separate statements:** `gap = distance - a; gap -= b;` (one expression hoisted the second pair's loads above the first's). For `+` chains `gap += a; gap += b;` / `scale = 300.0f; scale += a; scale += b;`. Measured per chain; one of the three chains was better as a single expression.
@@ -1059,7 +1059,7 @@ ours rematerialises it in the body, swaps the two compare operands and is two wo
 push/pop). Closed `func_00161bb0` (nd 45 -> 0), `func_0045b430` (8 -> 0), `func_0028fc40` (14 -> 5), `func_0047e0f0` (166 -> 10, the
 "rotation" was its shadow), and six more (`0012d410 0012dea0 00359400 002b7f20 0016f3b0 00473870`). Not everywhere: `func_001400f0` wants it
 for loop 2 but not loop 1. Pair with natural vertex assignment order and `opt_propagation off` (`func_001604a0`), or explicit `dst = table +
-i*84; src = defaults + i*20` inside the loop (`func_0034ba30`, 212/224 B). A named hoisted integer constant orders the preheader
+i*84; src = defaults + i*20` inside the loop (`effBlurFilterDirectAdvance`, 212/224 B). A named hoisted integer constant orders the preheader
 (`ThunderPairedUpdateStrip` `func_00497ce0`). CONDITIONAL (section J). Never hoist what retail reloads: if retail re-reads a base or count
 every iteration, re-read it in source (`func_00153d60`: hoisting the base cost 21 -> 257, the count 21 -> 535); the tell is an object shorter
 than retail inside the loop and longer in the preheader.
@@ -1365,7 +1365,7 @@ when a new source shape, hypothesis or unit configuration appears.
 | `slti $vN` + `beqz` | never observed | D.8 |
 
 ### M.1 Two names for one call result: model the enclosing allocation **[traced P3]**
-Retail (`FUN_0033C0A0` and 14 sibling constructors in `mdlEffect.c`): `jalr; move $s2,$v0; addiu $v1,$v0,0x10; sw $v1,0($v0); sw $v0,8($v0)`,
+Retail (`FlashDirectionalCloneBlock` and 14 sibling constructors in `mdlEffect.c`): `jalr; move $s2,$v0; addiu $v1,$v0,0x10; sw $v1,0($v0); sw $v0,8($v0)`,
 then every later use of the block through `$s2`. The original sequential spellings with flat header pointer aliases give `addiu $v1,$s2,0x10; sw $s2,8($v0)` (nd 2-3).
 Trace: `mwccps2-debugger` experiment `experiments/p3_alloc_chain_v0` (run `build/alloc-chain-v1`, direct and instrumented objects equal).
 The first PCode divergence is `codegen_entry`, one instruction. With the call result in the frontend temporary `r48` (`dmove r48,r2`, r2 = `$v0`)
@@ -1603,10 +1603,10 @@ object's disassembly, which is the fastest loop for a reduced test.
   the twin's expression order loaded or scaled in the other order (`probe_variants --subs` finds it in one run).
 - **`(u32)` on a pointer passed to a K&R `memset` is not a steer cast here.** `FUN_00521408(vertices, 0, n)` with `RpMorphTarget::vertices` typed `f32 *` scores
   nd 17; `FUN_00521408((u32)geometry->morphTarget->vertices, 0, n)` is exact (retail loads the vertex pointer as an integer before forming the byte count).
-  That replaces the old `volatile u32 *` read in the 9 wind/flash geometry-clear callbacks (`FUN_003397D0`, `FUN_0033A3E0` ... `FUN_003402C0`).
+  That replaces the old `volatile u32 *` read in the 9 wind/flash geometry-clear callbacks (`FlashRotatingResetGeometry`, `FlashRadialResetGeometry` ... `FlashTexturedStripResetGeometry`).
 - **A 4-byte aggregate assignment is the compiler-opaque copy that keeps the reload.** `material->color = *(EffMeshColor *)&colour` after
   `colour.c3 = 0xfe` reloads the four bytes like retail; four scalar `u8` reads get the `0xfe` forwarded. This removed the `volatile u8 *` globals from
-  `FUN_00337E10`, `FUN_00338CE0` and `RingWriteLineColour` (the colour global already exists as `iGpffffb854`, `LineNovaColor`; the duplicate `static u8 bGpffffb854..857`
+  `RingCircleResetTint`, `RingScaledCircleResetTint` and `RingWriteLineColour` (the colour global already exists as `iGpffffb854`, `LineNovaColor`; the duplicate `static u8 bGpffffb854..857`
   were deleted).
 - **Integer pointer math is banned even when it matches.** `00318b90` (`mdlManager`) matched only as `(T *)((u32)entries + (u32)(i * 0x50))`; the
   typed `entries[i].rtAnim` and `entry = entries + i; clip = entry->rtAnim;` score nd 213 (retail forms `(entries + 0x40) + i*0x50` and loads through the sum).
@@ -1668,7 +1668,7 @@ object's disassembly, which is the fastest loop for a reduced test.
   (`h_campStatusDestroyPersonaDrawTask`, `h_campItemDestroyNewItemTask`). `h_campSkillDestroySkillDrawTask` stays 1 instruction off with every spelling (nd 2) and is demoted. A `void*`
   persona read as `*((u8*)p + 4)` is `((DatPersonaWork*)p)->level`.
 - **Cleared from the `h_camp.c` grandfathered list (6):** `FUN_00133780`, `h_campPersonaDispCtlDraw`, `FUN_00141590`, `h_campItemOpenItemsTab`, `FUN_00145350`, `FUN_001548a0`
-  were cleaned without splitting the unit: one full-shape `FUN_00114450` declaration for the 7-argument callers, one `func_0018bc10` prototype for about 440
+  were cleaned without splitting the unit: one full-shape `FUN_00114450` declaration for the 7-argument callers, one `h_permixefcStartTransition` prototype for about 440
   call sites, and the per-unit `#define`/`_buffirst_subb` scaffolding removed. The record is in the
   [census appendix](tu_census.md#appendix-a-h_campc-unit-shape-and-per-callee-prototypes).
 
@@ -1702,7 +1702,7 @@ mwcc ignores `#pragma alias X Y`; `X` is only a second extern for the same retai
   `fpIm2DRenderLine` (0x18), `fpIm2DRenderTriangle` (0x1c) and `fpIm2DRenderIndexedPrimitive` (0x24) in place of unnamed bytes; its size is unchanged.
   Every MATCH kept its bytes; a loop-hoisted `lui/addiu $s0,0x96/0x90` comes out of a pointer to the member, the per-call `lui/lw 0x90($v0)` out of the member itself (E.4).
   `RwMalloc` returns `void *`: an integer receiver needs `(u32)`, a `u64` receiver `(u64)` (a `(u32)` there adds `dsll32/dsrl32`).
-  The no-argument `FUN_00349fa0() { free(); }` family were really `void f(void *instance) { RwFree(instance); }` tail calls (the argument was already in `$a0`).
+  The no-argument `effBlurFilterFreeSlots() { free(); }` family were really `void f(void *instance) { RwFree(instance); }` tail calls (the argument was already in `$a0`).
 - **Contiguous scalars at consecutive addresses are one object.** `0x00957bd0..0x00957be0` is `BtlEplUnit *table[5]` (anchors `[0]`,`[1]`, selectable `[2..4]`);
   `0x00957ba8` is `{raster, width, height}`; `0x00957270..0x00957320` is the light state (`matrix`, `colors[2]`, update flag, `frameMatrix` at +0x70); `0x0069c4d0` is the
   `EffectVuVector` every `sqc2` is read back from (its lanes were `DAT_0069c4d0/d4/d8`); `0x00957240..0x0095726f` are three `Code47Vec4` track results;
@@ -1789,7 +1789,7 @@ reads the register — that is a real bug in the game's code, so reproduce it ra
   `((FclShopBgLayerDef *)(layout->def + i))->extraSize`, a steering cast that is not used (nd 4, noted in the source).
 - **A call-cast macro scoped over one function can be dropped around it.** `fclMiscUpdateMsgAssistTask` (`fclMisc.c`) called `fclMiscUpdateSlotLoads` and `fclMiscPendingIsEmpty` through second names to avoid the unit's
   `((u64 (*)(...))f)(...)` call-cast macros; `#undef` before the function and calling the real definitions is byte-identical.
-- **Left grandfathered, with the reason.** `h_camp.c` `00133a80`, `00141660`, `00145350`, `001548a0`: `func_0018bc10` is called ~440 times in two argument orders (depth first, buffer first) by units that
+- **Left grandfathered, with the reason.** `h_camp.c` `00133a80`, `00141660`, `00145350`, `001548a0`: `h_permixefcStartTransition` is called ~440 times in two argument orders (depth first, buffer first) by units that
   differ in other ways (system menu prelude, `_persona` externs); one prototype means re-spelling every call and measuring each (the TU-boundary note). `bcm_main.c` `00201880/00206170/00207010`: with
   the real `FUN_003a5540` prototype the two argument loads (`lw $t1,0x7790($s0); lw $t2,0x24($s0)`) are scheduled ahead of the constant moves instead of after them (nd 25), with or without a local for the handle.
 
@@ -1799,7 +1799,7 @@ reads the register — that is a real bug in the game's code, so reproduce it ra
 
 - `FUN_00114450` takes eight parameters `(f32 depth, u32 mode, u32 color, f32 x, f32 y, u32 width, u32 height, void *resource)`. `u32 mode` matters: `s32` schedules `lw $a0` ahead of the first
   `lwc1`. The seven-argument callers leave `$t0` untouched in retail, which no single C prototype can say, so those NONMATCHING bodies keep their own names.
-- `func_0018bc10 (void *transition, f32 depth, ...)` is the order `h_campItemOpenItemsTab` and `FUN_00145350` need; another unit's order (`datCalendar.c` defines it depth-first) is not evidence for this one.
+- `h_permixefcStartTransition (void *transition, f32 depth, ...)` is the order `h_campItemOpenItemsTab` and `FUN_00145350` need; another unit's order (`datCalendar.c` defines it depth-first) is not evidence for this one.
 - mwcc passes floats of a K&R call as doubles (`fptodp`) and floats of a variadic call as doubles in integer registers, so neither shape can stand in for a typed prototype.
 - A mid-file `#include` of a header that declares a callee in another shape is a redeclaration error; drop the include and declare what the unit uses.
 
@@ -1947,9 +1947,9 @@ Two lessons:
 `push`/knob pair (e.g. `rt2d 004b2e20`'s `opt_rebuildconditionals off`) must get the new knob
 *inside* that bracket by hand; applying twice leaves an unbalanced pop.
 
-## VI. h_camp `func_0018bc10`: a `CampPair` migration needs one canonical type
+## VI. h_camp `h_permixefcStartTransition`: a `CampPair` migration needs one canonical type
 
-Attempted: turn `func_0018bc10`'s `u64 start, u64 end` into `CampPair start, CampPair end`
+Attempted: turn `h_permixefcStartTransition`'s `u64 start, u64 end` into `CampPair start, CampPair end`
 and re-spell the ~160 call sites (317 argument positions across `h_camp.c`,
 `_h_camp_comu.c`, `_h_camp_status.c`, `_h_camp_system.c`). Abandoned before landing; the
 working tree was restored and the unit is back at its 157/124 baseline.
@@ -2013,7 +2013,7 @@ the call: mwcc is in C89 mode for this unit, and a declaration is only legal at 
 a block (`expression syntax error` otherwise). Every site therefore has exactly two legal
 shapes, and the census matters because they are not interchangeable:
 
-- **Nested block**: `{ CampPair p = {x, y}; func_0018bc10(..., p, ...); }` - legal, but it
+- **Nested block**: `{ CampPair p = {x, y}; h_permixefcStartTransition(..., p, ...); }` - legal, but it
   opens a new scope per call, which can change the frame. Use for the single-statement sites.
 - **Hoisted declaration + field assignments**: declare `CampPair p;` in the function's
   declaration block (or at the top of the enclosing block) and write `p.x = ...; p.y = ...;`
@@ -2041,14 +2041,14 @@ blanket strip of `*(u64*)&` in the unit is wrong because the same idiom feeds ot
 Re-ran the full pipeline with the census fixes (ULL literals, whole-call spans, nested blocks,
 `CampBits` locals retyped, member accesses scoped per function). The unit went from 469 compile
 errors to 175 before the pass was stopped and reverted; stage 1 (the unified pair type) stays.
-The residue is small and fully characterised — **441 `func_0018bc10` calls in the unit, of which
+The residue is small and fully characterised — **441 `h_permixefcStartTransition` calls in the unit, of which
 only 9 are still un-migratable by machine**:
 
 | residue | count | what it needs |
 |---|---|---|
 | pair loaded through an address: `*(u64*)((u8*)work[0xb0] + 0x38)`, `*(u64 *)(work->drawBuffer + row + 0x830)` | 9 calls | the real type of the pointed-to record. `drawBuffer + 0x830` is buffer-relative with no named type in reach, so this needs the record type recovered first |
 | a call that takes `0` for both pair slots | 0 in the pristine tree | - |
-| depth-first argument order `FUN_0018bc10(100.0f, record, ...)` | 30 calls in `_h_camp_system.c` | these are the pre-macro callers; the canonical prototype puts the transition first, so they must be re-spelled as `(record, 100.0f, ...)` when the prototype changes |
+| depth-first argument order `h_permixefcStartTransition(100.0f, record, ...)` | 30 calls in `_h_camp_system.c` | these are the pre-macro callers; the canonical prototype puts the transition first, so they must be re-spelled as `(record, 100.0f, ...)` when the prototype changes |
 
 Everything else converted mechanically and compiled: literals (with and without `ULL`), the 16
 `CAMP_SUBB_PAIR_*` assignment sites, `CampBits`/multi-name `CampBits t0, t1, ...` locals, the
@@ -2136,7 +2136,7 @@ Measured with `tools/probe_subs.py` and landed on `tools/verify.py` MATCH, plaus
 - **`andi $v0,$s1,0xFFFF` on both operands plus `slt $at` is a compare of two `u16` locals.** Reading `unit->sp`/`unit->hp` straight (even with `(u16)` or `& 0xFFFF`) folds the
   mask away; assigning the field and the `u16` max-function result to `u16` locals keeps both `andi`, and writing the guard as `max <= current` gives the fused `slt $at`
   form (`current >= max` and early-return forms produce `slt $v0; bnez`). Measured: `datCalcWouldSkillHaveEffect` nd 124 -> 4 (locals) -> 0 (swapped compare).
-- **A `switch` for the `break` after `return`.** An unreachable `b END; nop` after a `return 1` is the `break` of a `case` (`FUN_0031ebe0`: case 1, case 2, `default: return 1`
+- **A `switch` for the `break` after `return`.** An unreachable `b END; nop` after a `return 1` is the `break` of a `case` (`mdlCueOwnerPoll`: case 1, case 2, `default: return 1`
   instead of an if chain); a one-line `case 0: break;` is what gives `beq 1; beqz; b` (`func_0010c7d0`). The compare-chain order and the `case 3:` that jumps
   straight to the tail are retail too (`btlUnitInitFromCharId`).
 - **Pool slots: model the slot, not a byte view.** `HSfdPoolEntry { s32 state; HSfdAsyncEntry entry; }` (the old `(HSfdPoolEntry*)sSfdEntries` cast hid that the

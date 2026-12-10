@@ -1094,7 +1094,7 @@ void btlBossOnUnitLoad(void)
             switch (unit->charId)
             {
             case CHAR_HERMIT:
-                unit->mdl->unk_388 |= 8;
+                unit->mdl->shadowFlags |= 8;
                 gBtl->bossSlots[2].value = 0;
                 unit->mdl->runtimeData.cueState.tint.a = 0;
                 break;
@@ -1114,7 +1114,7 @@ void btlBossOnUnitLoad(void)
             switch (unit->charId)
             {
             case CHAR_NYX_AVATAR:
-                unit->mdl->unk_388 |= 8;
+                unit->mdl->shadowFlags |= 8;
                 gBtl->bossSlots[3].value = 0;
                 unit->mdl->runtimeData.cueState.tint.a = 0;
                 break;

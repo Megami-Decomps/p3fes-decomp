@@ -87,8 +87,8 @@ static const KWindowEntryDescriptor sVpadMainMenuDescriptors[11] = // 00683e10
 // cannot serve both reading sites (lit_accept: the references imply two addresses); these two stay addresses.
 extern char D_007CC300;
 extern char D_007CC304;
-extern RuntimeWork* func_001ee2e0(const void* data);
-extern void func_001eee40(RuntimeWork* work);
+extern RuntimeWork* AfPackBindResource(const void* data);
+extern void AfPackStartSections(RuntimeWork* work);
 extern void AfPackListAppend(void* node);
 static const RwV3d sKVpadAxis = { 0.0f, 1.0f, 0.0f }; // 00684400
 extern void func_00492d10(void* manager, void* frame);
@@ -100,7 +100,7 @@ extern s32 D_007CE2C0;
 s32 AfPackIsActive(RuntimeListNode* node);
 #include "../src/Graphics/Effect/eff_after_geometry.inc"
 #include "Graphics/Effect/eff_after.h"
-void func_001ef340(void* owner);
+void AfPackReleaseByOwner(void* owner);
 FieldRuntimeResourceNode* K_VPad_AllocFieldResourceNode(void);
 FieldRuntimeTaskNode* K_VPad_AllocFieldTaskNode(void);
 extern HCdvd* K_Fldrc_GetFldPacCdvd(void);
@@ -2636,7 +2636,9 @@ f32 func_001e7c20(u32 depth)
             (value - 65535.0f) * (secondPlane - firstPlane));
 }
 
-// FUN_001E7CE0. Allocate and initialize sampled field path storage.
+/* Allocates the sampled path storage of one trail: three vector arrays and a matrix in one block, with columnCount /
+ * rowCount, colour 0xffffffff and flags 3. */
+// FUN_001E7CE0
 RuntimePathWork* func_001e7ce0(u32 columns, u32 rows)
 {
     RuntimePathWork* work;
@@ -2814,7 +2816,7 @@ typedef struct RuntimePathParams
     u32 secondCount; // 0x0c
     u32 value;       // 0x10
 } RuntimePathParams;
-// Field path object (see func_001e9920); only the part func_001ed8a0 reads
+// Field path object (see effAfterInitTrail); only the part func_001ed8a0 reads
 typedef struct RuntimePathHeader
 {
     const RuntimePathParams* params; // 0x00
@@ -2894,11 +2896,11 @@ void* AfPackCreate(void* resource, void* owner)
     {
         return NULL;
     }
-    initial = func_001ee2e0(resource);
+    initial = AfPackBindResource(resource);
     initial->owner = owner;
-    object = func_001eeb90(initial);
+    object = AfPackCreateInstance(initial);
     AfPackListAppend(object);
-    func_001eee40(object);
+    AfPackStartSections(object);
     return object;
 }
 
@@ -2938,7 +2940,7 @@ void AfPackRefreshEndpoints(RuntimeWork* work)
 }
 #pragma pop
 
-extern void func_001e9af0(void* work, RpGeometry** geometry);
+extern void effAfterRebuildTrailMesh(void* work, RpGeometry** geometry);
 
 /* Per-frame update of an after-effect pack: runs its commands and refreshes the trail meshes. */
 // FUN_001EDBE0. Advance a field runtime node: run each entry's commands, push its world-space sample and refresh the trail mesh.
@@ -2973,7 +2975,7 @@ void AfPackUpdate(RuntimeListNode* pack)
                     if ((pack->entries[i].flags & 8) != 0)
                     {
                         pair = &pack->pairs[i];
-                        func_001eb920(&pack->vertices[i], &pair->first, &pair->second);
+                        effAfterQueuePush(&pack->vertices[i], &pair->first, &pair->second);
                     }
                     else
                     {
@@ -2989,7 +2991,7 @@ void AfPackUpdate(RuntimeListNode* pack)
                         }
                         RwV3dTransformPoint(&world.first, &pack->pairs[i].first, matrix);
                         RwV3dTransformPoint(&world.second, &pack->pairs[i].second, matrix);
-                        func_001eb920(&pack->vertices[i], &world.first, &world.second);
+                        effAfterQueuePush(&pack->vertices[i], &world.first, &world.second);
                         RwMatrixDestroy(matrix);
                     }
                 }
@@ -3015,7 +3017,7 @@ void AfPackUpdate(RuntimeListNode* pack)
         }
         func_001ed0d0(&pack->vertices[i], &delta);
         geometry = pack->renderObjects[i].atomic->geometry;
-        func_001e9af0(&pack->vertices[i], &geometry);
+        effAfterRebuildTrailMesh(&pack->vertices[i], &geometry);
     }
 }
 
@@ -3101,7 +3103,7 @@ void AfPackRelease(RuntimeWork* work)
     {
         work->flags |= 8;
         linked = (RuntimeWork*)work->requestFlags;
-        func_001ef340(linked->owner);
+        AfPackReleaseByOwner(linked->owner);
     }
 }
 

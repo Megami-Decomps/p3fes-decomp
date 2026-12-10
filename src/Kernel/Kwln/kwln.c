@@ -264,7 +264,7 @@ void hsfdAsyncSuspendWorker(void);
 void hsfdAsyncInit(void);
 void func_0010cac0(void);
 void H_SndCom_UpdateBankSlots(void);
-void func_00119a20(void);
+void h_perefect2ClearCampResources(void);
 void H_Maestro_LoadCampFontSprites(void);
 void K_Data_LoadFukaScript(void);
 void func_001b7d00(void);
@@ -1001,7 +1001,7 @@ void kwlnInitSubsystems()
     H_Cdvd_Init();
     H_Cdvd_InitFileSystems();
     datAllocHeroEquipmentBag();
-    func_00119a20();
+    h_perefect2ClearCampResources();
     func_0010cac0();
     H_Snd_Init();
 

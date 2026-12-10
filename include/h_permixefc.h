@@ -3,8 +3,8 @@
 
 #include "Utils.h"
 #include "h_cursor.h"
-void func_0018bee0(KwlnTask* task, s32 pcId, s32 mode);
-void func_0018c0c0(KwlnTask* task, s32 visible);
-void func_0018eb30(KwlnTask* task, u32 visible);
+void h_permixefcSetPartyPanelMode(KwlnTask* task, s32 pcId, s32 mode);
+void h_permixefcSetPartyPanelVisible(KwlnTask* task, s32 visible);
+void h_permixefcSetAreaPanelVisible(KwlnTask* task, u32 visible);
 
 #endif

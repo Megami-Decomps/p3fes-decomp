@@ -39,7 +39,7 @@ typedef struct MdlRefWrapper {
     u32 handle; /* +0x4 */
 } MdlRefWrapper;
 
-/* Growable u32 list built by FUN_00320fb0: header, then `capacity` entries. */
+/* Growable u32 list built by mdlMatAnimCollectorCreate: header, then `capacity` entries. */
 typedef struct MdlU32List {
     u32 *entries; /* +0x0, points just past the header */
     u16 count; /* +0x4 */

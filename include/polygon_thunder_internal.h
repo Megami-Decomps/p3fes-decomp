@@ -5,7 +5,7 @@
 #include "effect_vu0_internal.h"
 #include "Graphics/Model/mdlEffectTypes.h"
 
-/* FUN_00337a60 allocates this 0x40-byte header and the selected parameter blob. */
+/* ThunderInstanceCreate allocates this 0x40-byte header and the selected parameter blob. */
 struct EffThunderParameters;
 
 typedef struct EffThunderInstance {

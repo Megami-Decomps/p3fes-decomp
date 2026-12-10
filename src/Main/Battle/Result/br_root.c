@@ -7,6 +7,7 @@
 #include "Kernel/Kwln/kwlnTask.h"
 #include "Kosaka/k_assert.h"
 #include "Main/Battle/Result/br_panel.h"
+#include "Main/Battle/Panel/bp_tex.h"
 #include "Main/Battle/Result/br_res.h"
 #include "Main/Social/sfl_res.h"
 #include "Main/Social/sfl_script.h"
@@ -14,6 +15,7 @@
 #include "Main/Battle/Data/datPersonaGetByPcId.h"
 #include "Main/g_data.h"
 #include "h_fade.h"
+#include "h_snd.h"
 #include "rw/rwcore.h"
 #include "rw/rprandom.h"
 
@@ -199,9 +201,6 @@ extern void sflCameraUpdate(void);
 extern void func_003c94e0(void* resource);
 extern void func_003c9790(s32 mode);
 extern void nmMesWindowSetCurrentValue(s32 slot, u32 value, u32 format);
-extern void sdkSndStartStream(s32 a0, s32 a1, s32 a2, s32 a3);
-extern void H_Snd_PlayBgm(s32 id, s32 restart);
-extern void H_Snd_PlayFile(s32 mode, const char* name);
 extern void brLvpnlUpdate(void);
 extern void brpPersonaUpdate(void);
 extern void brpParamUpdate(void);
@@ -273,6 +272,88 @@ void brRootApplyHeroExperience(KwlnTask *);
 
 
 
+
+
+extern void func_00272330(void* work);
+
+/* Creates the "battle result" task with its four "battle result draw" children: allocates the BrRootWork (0xa7a0 bytes, published
+ * in gBrRoot), copies the BtlResult in (brRootInitFromBattleResult), initialises the res, panel, hero, persona, seq, lvpnl, window and
+ * param subsystems and starts either the Shuffle Time card task (flags & 2) or the base archive request. */
+// FUN_001EF500
+KwlnTask* brRootCreateBattleResultTask(const struct BtlResult* params)
+{
+    KwlnTask* task;
+    BrRootWork* work;
+    KwlnTask* child;
+    struct
+    {
+        f32 rectangle[4];
+        u8 reserved[28];
+        u8 color[4];
+    } layout;
+
+    work = FIELD_RUNTIME_PRIMARY_ALLOCATOR(0xa7a0, 0x40000);
+    gBrRoot = work;
+    work->flags = 0;
+    work->requestFlags = 0;
+    work->completedFlags = 0;
+    work->subMode3c = 0;
+    work->resultCount = 0;
+    work->expRewardPercent = 100;
+    task = kwlnTaskCreateWithAutoPriority(NULL, 10, "battle result", brRootUpdateBattleResultTask,
+                        brRootDestroyBattleResultTask, work);
+    child = kwlnTaskInitEx("battle result draw", 0x106f, 1, 2,
+                          brRootUpdateBattleResultDraw0Task, NULL, work);
+    work->childTasks[0] = child;
+    kwlnTaskAddChild(task, child);
+    child = kwlnTaskInitEx("battle result draw", 0x1488, 1, 2,
+                          brRootUpdateBattleResultDraw1Task, NULL, work);
+    work->childTasks[1] = child;
+    kwlnTaskAddChild(task, child);
+    child = kwlnTaskInitEx("battle result draw", 0x18bf, 1, 2,
+                          brRootUpdateBattleResultDraw2Task, NULL, work);
+    work->childTasks[2] = child;
+    kwlnTaskAddChild(task, child);
+    child = kwlnTaskInitEx("battle result draw", 0x18ab, 1, 2,
+                          brRootUpdateBattleResultDraw3Task, NULL, work);
+    work->childTasks[3] = child;
+    kwlnTaskAddChild(task, child);
+    work->cardTask = NULL;
+    brRootInitFromBattleResult(task, params);
+    brResInit(&work->res);
+    brPanelInit(&work->panel);
+    brHeroInit(&work->hero);
+    brPersonaInit(&work->persona);
+    func_00272330(&work->seq);
+    brLvpnlInit(&work->lvpnl);
+    brpPersonaInit(&work->personaWindow);
+    func_00276d10(&work->param);
+    bpTexSetQuadDepth(work->drawQuad, 0.0f);
+    layout.rectangle[0] = 0.0f;
+    layout.rectangle[1] = 0.0f;
+    layout.rectangle[2] = 640.0f;
+    layout.rectangle[3] = 448.0f;
+    bpTexSetQuadRect(work->drawQuad, layout.rectangle);
+    layout.color[0] = 0;
+    layout.color[1] = 120;
+    layout.color[2] = 180;
+    layout.color[3] = 255;
+    bpTexSetQuadColor(work->drawQuad, layout.color);
+    if ((work->flags & 2) != 0)
+    {
+        work->cardTask = brRootCreateShuffleRootTask(&work->cardParams);
+        sflRootRequestGroundArchive(work->cardTask);
+        work->requestFlags |= 1;
+    }
+    else
+    {
+        brResRequestBaseArchive();
+        work->requestFlags |= 2;
+    }
+    work->state = 0;
+    gSndBgmVoiceDuck = 0;
+    return task;
+}
 
 
 // FUN_001EF7F0

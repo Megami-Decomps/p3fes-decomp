@@ -2200,8 +2200,8 @@ u32 btlMainUpdateColorWorkPacket(void* workData)
                 {
                     if ((unit->flags2 & 2) != 0)
                     {
-                        unit->mdl->unk_388 |= 6;
-                        unit->mdl->unk_388 |= 0x10;
+                        unit->mdl->shadowFlags |= 6;
+                        unit->mdl->shadowFlags |= 0x10;
                         if ((work->flags & 1) != 0)
                         {
                             unit->mdl->shadowAlphaTarget = 0;
@@ -2212,8 +2212,8 @@ u32 btlMainUpdateColorWorkPacket(void* workData)
                             unit->mdl->shadowAlphaTarget = 0x50;
                             unit->mdl->shadowAlphaStep = 4;
                         }
-                        unit->mdl->lookAtParamA = 0.025f;
-                        unit->mdl->lookAtParamB = 6.2831855f;
+                        unit->mdl->shadowLightBlend = 0.025f;
+                        unit->mdl->shadowLightMaxAngle = 6.2831855f;
                     }
                 }
             }
@@ -2380,8 +2380,8 @@ u32 btlMainUpdateFadePacket(void* workData)
                 unit->startLightColor = unit->lightColor;
                 if ((work->flags & 4) == 0 && (unit->flags2 & 2) != 0)
                 {
-                    unit->mdl->unk_388 |= 2;
-                    unit->mdl->unk_388 &= 0xeb;
+                    unit->mdl->shadowFlags |= 2;
+                    unit->mdl->shadowFlags &= 0xeb;
                     unit->mdl->shadowAlphaTarget = 0;
                     unit->mdl->shadowAlphaStep = unit->mdl->shadowAlpha;
                     if (work->totalFrames != 0)
@@ -2531,20 +2531,20 @@ u32 btlMainUpdateFadePacket(void* workData)
             {
                 for (unit = gBtl->unitLists[genus].head; unit != NULL; unit = unit->next)
                 {
-                    if ((unit->flags2 & 2) != 0 && (unit->mdl->unk_388 & 0x10) == 0)
+                    if ((unit->flags2 & 2) != 0 && (unit->mdl->shadowFlags & 0x10) == 0)
                     {
-                        unit->mdl->unk_388 &= 0xfa;
-                        unit->mdl->unk_388 |= 2;
-                        unit->mdl->unk_39c = 1.25f * unit->mdl->unk_3a0;
-                        unit->mdl->unk_3a4 = 0.1f;
+                        unit->mdl->shadowFlags &= 0xfa;
+                        unit->mdl->shadowFlags |= 2;
+                        unit->mdl->shadowMinDirY = 1.25f * unit->mdl->shadowMinDirYTarget;
+                        unit->mdl->shadowMinDirYBlend = 0.1f;
                         unit->mdl->shadowAlpha = 0;
                         unit->mdl->shadowAlphaTarget = 0xa0;
                         unit->mdl->shadowAlphaStep = 6;
-                        unit->mdl->lookAtParamA = 1.0f;
-                        unit->mdl->lookAtParamB = 6.2831855f;
-                        if (unit->mdl->unk_39c > 1.0f)
+                        unit->mdl->shadowLightBlend = 1.0f;
+                        unit->mdl->shadowLightMaxAngle = 6.2831855f;
+                        if (unit->mdl->shadowMinDirY > 1.0f)
                         {
-                            unit->mdl->unk_39c = 1.0f;
+                            unit->mdl->shadowMinDirY = 1.0f;
                         }
                     }
                 }

@@ -67,7 +67,7 @@ typedef struct MaestroRuntimeResource
     u32 flags; // 0x50
 } MaestroRuntimeResource;
 
-// 0x1c0 bytes. Loaded sprite/blob container (H_Maestro_001120a0 / func_00119a60).
+// 0x1c0 bytes. Loaded sprite/blob container (H_Maestro_001120a0 / h_perefect2GetCampResource).
 typedef struct MaestroBlobNode
 {
     s16 state;                    // 0x000
@@ -144,11 +144,11 @@ typedef struct HMaestro
 void uttmxDestroyCutInDrawTask(KwlnTask* task);
 struct MaestroFrameRecord;
 KwlnTask* uttmxCreateCutInDrawTask(KwlnTask* parent, u32 priority, struct MaestroFrameRecord* records, u32 resourceCount);
-u32 func_001104b0(KwlnTask* task);
-u32 func_001104d0(KwlnTask* task);
-u32 func_00110510(KwlnTask* task);
+u32 uttmxIsCutInLoaded(KwlnTask* task);
+u32 uttmxStartCutIn(KwlnTask* task);
+u32 uttmxAdvanceCutInFrame(KwlnTask* task);
 void func_001105d0(KwlnTask* task, s32 index, void* resource);
-void func_00110620(KwlnTask* task, s16 index, s16 param_3, s16 param_4, s16 param_5);
+void uttmxSetCutInColorOffset(KwlnTask* task, s16 index, s16 param_3, s16 param_4, s16 param_5);
 void func_00110650(void* work, s32 sourceIndex, s32 destinationIndex);
 void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task);
 void func_00110e70(KwlnTask* task);

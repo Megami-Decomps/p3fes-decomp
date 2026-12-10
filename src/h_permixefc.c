@@ -158,12 +158,7 @@ typedef struct GsCdvdWork
     u32 reserved00;
     HCdvd* cdvd;
 } GsCdvdWork;
-typedef struct GsLargeCdvdWork
-{
-    u8 reserved00[0x20];
-    HCdvd* cdvd;
-} GsLargeCdvdWork;
-struct GsResourceWork
+struct PartyPnlSubWork
 {
     s32 state;                 // 0x00
     s32 transitionState;       // 0x04
@@ -173,24 +168,26 @@ struct GsResourceWork
     s32 pcId;                  // 0x14. Panel character ID (draw reads its low half)
     s32 effectFrame;           // 0x18
     s32 partySize;             // 0x1c
-    s32 sleepFrame;            // 0x20. Staggered sleep-particle timer
+    s32 poisonParticleFrame;            // 0x20. Staggered poison-particle timer (100-frame loop)
     u32 visible;               // 0x24
     void* resources[0x12];     // 0x28. Panel assets, PC atlases start at slot 5
     GsTransition* allocation;  // 0x70
 };
-typedef char GsResourceWorkSizeCheck[(sizeof(GsResourceWork) == 0x74) ? 1 : -1];
-typedef struct GsAnimationWork
+typedef char PartyPnlSubWorkSizeCheck[(sizeof(PartyPnlSubWork) == 0x74) ? 1 : -1];
+// 0x218 bytes. Work of the "h_area_panel_draw_proc" task (the area-name banner).
+typedef struct AreaPanelWork
 {
-    u32 reserved00;
-    HCdvd* cdvd;
-    char currentLabel[0x100];
-    char previousLabel[0x100];
-    u32 transitionInitialized;
-    u32 visible;
-    GsTransition* transitions;
-    void* atlas;
-} GsAnimationWork;
-typedef struct GsB270Header
+    u32 state;                 // 0x00
+    HCdvd* cdvd;               // 0x04
+    char currentLabel[0x100];  // 0x08
+    char previousLabel[0x100]; // 0x108
+    u32 transitionInitialized; // 0x208
+    u32 visible;               // 0x20c
+    GsTransition* transitions; // 0x210. Three transition records (frame, current name, previous name)
+    void* atlas;               // 0x214
+} AreaPanelWork;
+typedef char AreaPanelWorkSizeCheck[(sizeof(AreaPanelWork) == 0x218) ? 1 : -1];
+typedef struct PerEfcMixraidHeader
 {
     u32 state;                 // 0x00
     u32 arg;                   // 0x04
@@ -200,60 +197,43 @@ typedef struct GsB270Header
     void* streams[4];          // 0x20
     void* resources[4];        // 0x30
     HCdvd* cdvd;               // 0x40
-} GsB270Header;
+} PerEfcMixraidHeader;
 
 // The work block is three 0x364-byte entries; the task header sits at the start of the first one.
-typedef struct GsB270Entry
+typedef struct PerEfcMixraidEntry
 {
-    GsB270Header header;       // 0x00 (meaningful in entries[0] only)
+    PerEfcMixraidHeader header;       // 0x00 (meaningful in entries[0] only)
     u8 archive[0x110];         // 0x44. Archive record handed to func_00111380 (entries[0..2])
     void* cache;               // 0x154
     u8 reserved158[4];
     u32 cacheSize;             // 0x15c
     u8 reserved160[0x204];
-} GsB270Entry;
+} PerEfcMixraidEntry;
 
-typedef struct GsB270Work
+// 0xa74 bytes. Work of the "H_PerEfcMixraidDraw" task (the fusion-spell cut-in): the task header is entries[0].header.
+typedef struct PerEfcMixraidWork
 {
-    GsB270Entry entries[3];
+    PerEfcMixraidEntry entries[3];
     u8 reservedA2C[0x44];
     s32 timer;                 // 0xa70
-} GsB270Work;
-typedef char GsB270WorkSizeCheck[(sizeof(GsB270Work) == 0xa74) ? 1 : -1];
-typedef struct GsArchiveTaskWork
+} PerEfcMixraidWork;
+typedef char PerEfcMixraidWorkSizeCheck[(sizeof(PerEfcMixraidWork) == 0xa74) ? 1 : -1];
+/* States of the "H_PerEfcMixraidDraw" task the start and frame helpers test (0..3 load the cut-in, the update task parks in 4 until it is started). */
+enum PerEfcMixraidState
+{
+    PER_EFC_MIXRAID_LOADED = 4,
+    PER_EFC_MIXRAID_PLAYING = 5
+};
+// 0x64 bytes. Work of the party panel task (h_permixefcCreatePartyPanelDrawProcTask); its four sub panel tasks (the hero and three party slots) use PartyPnlSubWork.
+typedef struct PartyPanelWork
 {
     u32 state;
     u32 reserved04;
     s32 argument;
     KwlnTask* tasks[4];
     void* resources[0x12];
-} GsArchiveTaskWork;
-
-typedef struct GsEb40WorkView
-{
-    u32 mode;
-    u32 arg;
-    KwlnTask* childTask;
-    u8 reserved0c[0x54];
-    s32 frame;
-    u32 reserved64;
-    u32 release;
-} GsEb40WorkView;
-
-// 0xa74 bytes. Calendar event task work block.
-typedef struct GsB380Work
-{
-    u32 state;                 // 0x00
-    u32 arg;                   // 0x04
-    u8 reserved08[0x0c];
-    KwlnTask* tasks[3];        // 0x14
-    u8 reserved20[0x18];
-    u32 payload38;            // 0x38
-    u32 payload3c;            // 0x3c
-    u8 reserved40[0xa30];
-    s32 status;                // 0xa70
-} GsB380Work;
-typedef char GsB380WorkSizeCheck[(sizeof(GsB380Work) == 0xa74) ? 1 : -1];
+} PartyPanelWork;
+typedef char PartyPanelWorkSizeCheck[(sizeof(PartyPanelWork) == 0x64) ? 1 : -1];
 
 typedef struct GsCommandWork
 {
@@ -262,30 +242,21 @@ typedef struct GsCommandWork
 } GsCommandWork;
 typedef char GsCommandWorkSizeCheck[(sizeof(GsCommandWork) == 0x10) ? 1 : -1];
 
-// 0x218 bytes. Calendar resource task work block.
-typedef struct GsE8Work
-{
-    u32 state;                 // 0x00
-    u8 reserved04[0x208];
-    u32 visible;               // 0x20c
-    KwlnTask* transitionTask;  // 0x210
-    void* resource;            // 0x214
-} GsE8Work;
-typedef char GsE8WorkSizeCheck[(sizeof(GsE8Work) == 0x218) ? 1 : -1];
-
-// 0x3d0 bytes. Party calendar task work block.
-typedef struct GsEb40Work
+// 0x3d0 bytes. Work of the "H_BtlEscEfectDraw" task (the escape-message cut-in movie).
+typedef struct BtlEscEfectWork
 {
     u32 mode;                  // 0x00
     u32 arg;                   // 0x04
     KwlnTask* childTask;       // 0x08
-    u8 reserved0c[0x54];
+    u8 reserved0c[0x14];
+    HCdvd* cdvd;               // 0x20. Only the destroy callback reads it (nothing in this unit sets it)
+    u8 reserved24[0x3c];
     s32 frame;                 // 0x60
     u32 reserved64;            // 0x64
     u32 release;               // 0x68
     u8 reserved6c[0x364];
-} GsEb40Work;
-typedef char GsEb40WorkSizeCheck[(sizeof(GsEb40Work) == 0x3d0) ? 1 : -1];
+} BtlEscEfectWork;
+typedef char BtlEscEfectWorkSizeCheck[(sizeof(BtlEscEfectWork) == 0x3d0) ? 1 : -1];
 
 
 
@@ -444,8 +415,8 @@ extern f32 cosf(f32 angle);
 // FUN_0018A9F0
 void* h_permixefcUpdatePerEfcMixraidDrawTask(KwlnTask* task)
 {
-    GsB270Work* work;
-    GsB270Header* header;
+    PerEfcMixraidWork* work;
+    PerEfcMixraidHeader* header;
     char path[256];
     MaestroStreamDimensions dimensions;
     s32 i;
@@ -454,7 +425,7 @@ void* h_permixefcUpdatePerEfcMixraidDrawTask(KwlnTask* task)
     u32 done;
     s32 alpha;
 
-    work = (GsB270Work*)task->workData;
+    work = (PerEfcMixraidWork*)task->workData;
     header = &work->entries[0].header;
     switch (header->state)
     {
@@ -683,7 +654,7 @@ void h_permixefcDestroyPerEfcMixraidDrawTask(KwlnTask* task)
 {
     s32 cacheIndex;
     s32 resourceIndex;
-    GsB270Work* work = (GsB270Work*)task->workData;
+    PerEfcMixraidWork* work = (PerEfcMixraidWork*)task->workData;
 
     for (cacheIndex = 0; cacheIndex < 3; cacheIndex++)
     {
@@ -711,24 +682,27 @@ void h_permixefcDestroyPerEfcMixraidDrawTask(KwlnTask* task)
 #pragma pop
 
 // FUN_0018B360
-s32 func_0018b360(KwlnTask* task)
+s32 h_permixefcIsPerEfcMixraidReady(KwlnTask* mixraidTask)
 {
-    return (s32)((GsArchiveTaskWork*)task->workData)->state > 3;
+    return (s32)((PerEfcMixraidWork*)mixraidTask->workData)->entries[0].header.state > 3;
 }
 
+/* Starts the fusion-spell cut-in once it is loaded (state 4): unpauses its three Maestro tasks, sets its timer to -2
+ * and creates the five 'h_mix_word<N>_draw' tasks (the first three get the m_word01 texture, the last two the m_word02 texture), then moves
+ * to state 5. */
 // FUN_0018B380
-void func_0018b380(KwlnTask* task)
+void h_permixefcStartPerEfcMixraid(KwlnTask* mixraidTask)
 {
-    GsB380Work* work = (GsB380Work*)task->workData;
+    PerEfcMixraidWork* work = (PerEfcMixraidWork*)mixraidTask->workData;
 
-    if (work->state == 4)
+    if (work->entries[0].header.state == PER_EFC_MIXRAID_LOADED)
     {
-        func_00111530(work->tasks[0]);
-        func_00111530(work->tasks[1]);
-        func_00111530(work->tasks[2]);
-        work->status = -2;
+        func_00111530(work->entries[0].header.tasks[0]);
+        func_00111530(work->entries[0].header.tasks[1]);
+        func_00111530(work->entries[0].header.tasks[2]);
+        work->timer = -2;
         {
-            u32 payload = work->payload38;
+            u32 payload = (u32)work->entries[0].header.resources[2];
             GsCommandWork* allocation;
 
             allocation = RwCalloc(1, sizeof(*allocation), 0x40000);
@@ -742,7 +716,7 @@ void func_0018b380(KwlnTask* task)
             }
         }
         {
-            u32 payload = work->payload38;
+            u32 payload = (u32)work->entries[0].header.resources[2];
             GsCommandWork* allocation;
 
             allocation = RwCalloc(1, sizeof(*allocation), 0x40000);
@@ -756,7 +730,7 @@ void func_0018b380(KwlnTask* task)
             }
         }
         {
-            u32 payload = work->payload38;
+            u32 payload = (u32)work->entries[0].header.resources[2];
             GsCommandWork* allocation;
 
             allocation = RwCalloc(1, sizeof(*allocation), 0x40000);
@@ -770,7 +744,7 @@ void func_0018b380(KwlnTask* task)
             }
         }
         {
-            u32 payload = work->payload3c;
+            u32 payload = (u32)work->entries[0].header.resources[3];
             GsCommandWork* allocation;
 
             allocation = RwCalloc(1, sizeof(*allocation), 0x40000);
@@ -784,7 +758,7 @@ void func_0018b380(KwlnTask* task)
             }
         }
         {
-            u32 payload = work->payload3c;
+            u32 payload = (u32)work->entries[0].header.resources[3];
             GsCommandWork* allocation;
 
             allocation = RwCalloc(1, sizeof(*allocation), 0x40000);
@@ -797,22 +771,22 @@ void func_0018b380(KwlnTask* task)
                 }
             }
         }
-        work->state = 5;
+        work->entries[0].header.state = PER_EFC_MIXRAID_PLAYING;
     }
 }
 
 // FUN_0018B5F0
-s32 func_0018b5f0(KwlnTask* task)
+s32 h_permixefcGetPerEfcMixraidFrame(KwlnTask* mixraidTask)
 {
-    GsB380Work* work = (GsB380Work*)task->workData;
-    return work->state == 5 ? work->status : 0;
+    PerEfcMixraidWork* work = (PerEfcMixraidWork*)mixraidTask->workData;
+    return work->entries[0].header.state == PER_EFC_MIXRAID_PLAYING ? work->timer : 0;
 }
 
 // The caller supplies the source Persona pair; this task uses only the fusion skill ID.
 // FUN_0018B620
 KwlnTask* h_permixefcCreatePerEfcMixraidDrawTask(KwlnTask* parent, s32 mode, const u32 personaIds[2])
 {
-    GsB380Work* work;
+    PerEfcMixraidWork* work;
     KwlnTask* task;
 
     work = RwCalloc(1, sizeof(*work), 0x40000);
@@ -826,18 +800,18 @@ KwlnTask* h_permixefcCreatePerEfcMixraidDrawTask(KwlnTask* parent, s32 mode, con
     {
         return NULL;
     }
-    work->arg = mode;
+    work->entries[0].header.arg = mode;
     return task;
 }
 
 // FUN_0018B6D0
-void* func_0018b6d0(s32 count)
+void* h_permixefcAllocTransitions(s32 recordCount)
 {
-    return RwCalloc((u32)count, 0x44, 0x40000);
+    return RwCalloc((u32)recordCount, 0x44, 0x40000);
 }
 
 // FUN_0018B700
-u32 func_0018b700(void* transition)
+u32 h_permixefcStepTransition(void* transition)
 {
     GsTransition* work = (GsTransition*)transition;
 
@@ -857,15 +831,17 @@ u32 func_0018b700(void* transition)
     switch (work->drawMode)
     {
     case 0:
-        return func_0018bb20(transition);
+        return h_permixefcUpdateTransition(transition);
     case 1:
-        return func_0018bb80(transition);
+        return h_permixefcUpdateTransitionAndDraw(transition);
     }
     return 0;
 }
 
+/* Computes the current (x, y) of a sprite transition record from its position mode: 0 = end point, 1 = linear from
+ * start to end, 2 = sine ease, 3 = cosine ease; the end point once elapsed == total. */
 // FUN_0018B7B0
-void func_0018b7b0(GsTransition* transition, f32* position)
+void h_permixefcEvalTransitionPosition(GsTransition* transition, f32* outPosition)
 {
     s32 total;
     s32 elapsed;
@@ -878,22 +854,22 @@ void func_0018b7b0(GsTransition* transition, f32* position)
     switch (mode)
     {
     case 0:
-        position[0] = transition->endPos.x;
-        position[1] = transition->endPos.y;
+        outPosition[0] = transition->endPos.x;
+        outPosition[1] = transition->endPos.y;
         break;
     case 1:
         if (elapsed == total)
         {
-            position[0] = transition->endPos.x;
-            position[1] = transition->endPos.y;
+            outPosition[0] = transition->endPos.x;
+            outPosition[1] = transition->endPos.y;
         }
         else
         {
             phase = transition->endPos.x - transition->startPos.x;
-            position[0] = transition->startPos.x +
+            outPosition[0] = transition->startPos.x +
                           (phase * (f32)elapsed) / (f32)total;
             phase = transition->endPos.y - transition->startPos.y;
-            position[1] = transition->startPos.y +
+            outPosition[1] = transition->startPos.y +
                           (phase * (f32)elapsed) / (f32)total;
         }
         break;
@@ -902,14 +878,14 @@ void func_0018b7b0(GsTransition* transition, f32* position)
         phase = sinf((3.1415927f * phase) / 180.0f);
         if (elapsed == total)
         {
-            position[0] = transition->endPos.x;
-            position[1] = transition->endPos.y;
+            outPosition[0] = transition->endPos.x;
+            outPosition[1] = transition->endPos.y;
         }
         else
         {
-            position[0] = (transition->endPos.x - transition->startPos.x) * phase +
+            outPosition[0] = (transition->endPos.x - transition->startPos.x) * phase +
                           transition->startPos.x;
-            position[1] = (transition->endPos.y - transition->startPos.y) * phase +
+            outPosition[1] = (transition->endPos.y - transition->startPos.y) * phase +
                           transition->startPos.y;
         }
         break;
@@ -918,14 +894,14 @@ void func_0018b7b0(GsTransition* transition, f32* position)
         phase = cosf((3.1415927f * phase) / 180.0f);
         if (elapsed == total)
         {
-            position[0] = transition->startPos.x;
-            position[1] = transition->startPos.y;
+            outPosition[0] = transition->startPos.x;
+            outPosition[1] = transition->startPos.y;
         }
         else
         {
-            position[0] = transition->endPos.x -
+            outPosition[0] = transition->endPos.x -
                           (transition->startPos.x - transition->endPos.x) * phase;
-            position[1] = transition->endPos.y -
+            outPosition[1] = transition->endPos.y -
                           (transition->startPos.y - transition->endPos.y) * phase;
         }
         break;
@@ -933,7 +909,7 @@ void func_0018b7b0(GsTransition* transition, f32* position)
 }
 
 // FUN_0018BA60
-void func_0018ba60(GsTransition* transition, u8* alpha)
+void h_permixefcEvalTransitionAlpha(GsTransition* transition, u8* outFade)
 {
     s32 total = transition->end - transition->start;
     s32 elapsed = transition->elapsed - transition->start;
@@ -942,42 +918,42 @@ void func_0018ba60(GsTransition* transition, u8* alpha)
     switch (transition->alphaMode)
     {
     case 0:
-        *alpha = 0;
+        *outFade = 0;
         break;
     case 1:
         value = total == 0 ? 0xff : (elapsed * 0xff) / total;
-        *alpha = (u8)(0xff - value);
+        *outFade = (u8)(0xff - value);
         break;
     case 2:
         value = total == 0 ? 0xff : (elapsed * 0xff) / total;
-        *alpha = (u8)value;
+        *outFade = (u8)value;
         break;
     }
 }
 
 // FUN_0018BB20
-u32 func_0018bb20(void* transition)
+u32 h_permixefcUpdateTransition(void* transition)
 {
     GsTransition* work = (GsTransition*)transition;
     GsPosition position;
     u8 alpha;
 
-    func_0018b7b0(work, position.valueF);
-    func_0018ba60(work, &alpha);
+    h_permixefcEvalTransitionPosition(work, position.valueF);
+    h_permixefcEvalTransitionAlpha(work, &alpha);
     work->position = position;
     work->alpha = alpha;
     return alpha != 0xff;
 }
 
 // FUN_0018BB80
-u32 func_0018bb80(void* transition)
+u32 h_permixefcUpdateTransitionAndDraw(void* transition)
 {
     GsTransition* work = (GsTransition*)transition;
     GsPosition position;
     u8 alpha;
 
-    func_0018b7b0(work, position.valueF);
-    func_0018ba60(work, &alpha);
+    h_permixefcEvalTransitionPosition(work, position.valueF);
+    h_permixefcEvalTransitionAlpha(work, &alpha);
     work->position = position;
     work->alpha = alpha;
     {
@@ -991,8 +967,8 @@ u32 func_0018bb80(void* transition)
 
 // The three 0018e5c0 calls evaluate depth after the eighth integer-register argument; positions 8-10 are equivalent.
 // FUN_0018BC10
-void func_0018bc10(void* transition, s32 drawMode, s32 positionMode,
-                   s32 alphaMode, CampPair start, CampPair end, s32 sprite,
+void h_permixefcStartTransition(void* transition, s32 drawMode, s32 positionMode,
+                   s32 alphaMode, CampPair startPos, CampPair endPos, s32 sprite,
                    s32 tile, f32 depth, s32 startFrame, s32 endFrame)
 {
     GsTransition* work = transition;
@@ -1000,8 +976,8 @@ void func_0018bc10(void* transition, s32 drawMode, s32 positionMode,
     work->drawMode = drawMode;
     work->positionMode = positionMode;
     work->alphaMode = alphaMode;
-    work->startPos = start;
-    work->endPos = end;
+    work->startPos = startPos;
+    work->endPos = endPos;
     work->sprite = (void*)sprite;
     work->tile = tile;
     work->depth = depth;
@@ -1010,6 +986,8 @@ void func_0018bc10(void* transition, s32 drawMode, s32 positionMode,
     work->elapsed = 0;
 }
 
+/* Loads camp/ptypnl.pak (the party panel sprite sheets, 0x12 archive entries) through the Maestro loader and spins
+ * until every sheet has finished loading. */
 // FUN_0018BC80
 void h_permixefcLoadPartyPanelResources(void)
 {
@@ -1050,7 +1028,7 @@ void h_permixefcLoadPartyPanelResources(void)
 #pragma opt_loop_invariants on
 void* h_permixefcUpdatePartyPanelDrawProcTask(KwlnTask* task)
 {
-    GsArchiveTaskWork* work = (GsArchiveTaskWork*)task->workData;
+    PartyPanelWork* work = (PartyPanelWork*)task->workData;
     s32 copyIndex;
     s32 taskIndex;
 
@@ -1078,7 +1056,7 @@ void* h_permixefcUpdatePartyPanelDrawProcTask(KwlnTask* task)
     {
         if (work->tasks[taskIndex] != NULL)
         {
-            func_0018e490(work->tasks[taskIndex], work->argument);
+            h_permixefcSetPartyPnlSubVisible(work->tasks[taskIndex], work->argument);
         }
     }
     return KWLNTASK_CONTINUE;
@@ -1087,15 +1065,15 @@ void* h_permixefcUpdatePartyPanelDrawProcTask(KwlnTask* task)
 /* W375 measured opt_loop_invariants off: without nd0/object192, with nd0/object192; window 192; retained. */
 #pragma opt_loop_invariants off
 // FUN_0018BEE0
-void func_0018bee0(KwlnTask* task, s32 pcId, s32 mode)
+void h_permixefcSetPartyPanelMode(KwlnTask* partyPanelTask, s32 pcId, s32 mode)
 {
-    GsArchiveTaskWork* work = (GsArchiveTaskWork*)task->workData;
+    PartyPanelWork* work = (PartyPanelWork*)partyPanelTask->workData;
     s16 partyId;
     s32 i;
 
     if (pcId == PC_HERO)
     {
-        func_0018dde0(work->tasks[0], mode);
+        h_permixefcSetPartyPnlSubMode(work->tasks[0], mode);
     }
     else
     {
@@ -1104,7 +1082,7 @@ void func_0018bee0(KwlnTask* task, s32 pcId, s32 mode)
             partyId = datGetPartyId(i);
             if (pcId == partyId)
             {
-                func_0018dde0(work->tasks[i + 1], mode);
+                h_permixefcSetPartyPnlSubMode(work->tasks[i + 1], mode);
                 return;
             }
         }
@@ -1127,7 +1105,7 @@ void h_permixefcDestroyPartyPanelDrawProcTask(KwlnTask* task)
 // FUN_0018BFF0
 KwlnTask* h_permixefcCreatePartyPanelDrawProcTask(KwlnTask* parent)
 {
-    GsArchiveTaskWork* work;
+    PartyPanelWork* work;
     KwlnTask* task;
 
     work = RwCalloc(1, 0x64, 0x40000);
@@ -1146,23 +1124,23 @@ KwlnTask* h_permixefcCreatePartyPanelDrawProcTask(KwlnTask* parent)
 }
 
 // FUN_0018C0A0
-u32 func_0018c0a0(KwlnTask* task)
+u32 h_permixefcIsPartyPanelReady(KwlnTask* task)
 {
-    return ((GsArchiveTaskWork*)task->workData)->state == 2;
+    return ((PartyPanelWork*)task->workData)->state == 2;
 }
 
 // FUN_0018C0C0
-void func_0018c0c0(KwlnTask* task, s32 visible)
+void h_permixefcSetPartyPanelVisible(KwlnTask* partyPanelTask, s32 visible)
 {
-    GsArchiveTaskWork* work = (GsArchiveTaskWork*)task->workData;
+    PartyPanelWork* work = (PartyPanelWork*)partyPanelTask->workData;
 
     work->argument = visible;
-    if (((GsArchiveTaskWork*)task->workData)->state == 2)
+    if (((PartyPanelWork*)partyPanelTask->workData)->state == 2)
     {
-        func_0018e490(work->tasks[0], visible);
-        func_0018e490(work->tasks[1], visible);
-        func_0018e490(work->tasks[2], visible);
-        func_0018e490(work->tasks[3], visible);
+        h_permixefcSetPartyPnlSubVisible(work->tasks[0], visible);
+        h_permixefcSetPartyPnlSubVisible(work->tasks[1], visible);
+        h_permixefcSetPartyPnlSubVisible(work->tasks[2], visible);
+        h_permixefcSetPartyPnlSubVisible(work->tasks[3], visible);
     }
 }
 
@@ -1170,7 +1148,7 @@ void func_0018c0c0(KwlnTask* task, s32 visible)
 #pragma push
 #pragma opt_lifetimes on
 // FUN_0018C150
-void func_0018c150(GsResourceWork* work)
+void h_permixefcDrawPartyPnlNormal(PartyPnlSubWork* subPanel)
 {
     GsTransition* transition;
     GsTransition* gauge;
@@ -1182,9 +1160,9 @@ void func_0018c150(GsResourceWork* work)
     s16 displayPcId;
     s32 filled;
 
-    transition = work->allocation;
-    pcId = work->pcId;
-    displayPcId = work->pcId;
+    transition = subPanel->allocation;
+    pcId = subPanel->pcId;
+    displayPcId = subPanel->pcId;
     if (datGetScenarioMode() != 0) {
         if (displayPcId == PC_HERO) {
             displayPcId = 11;
@@ -1196,7 +1174,7 @@ void func_0018c150(GsResourceWork* work)
             displayPcId = 11;
         }
     }
-    pcAtlases = &work->resources[5];
+    pcAtlases = &subPanel->resources[5];
     atlas = pcAtlases + displayPcId;
     func_001159f0(sprite, *atlas, 1,
                  20.0f + transition->position.valueF[0], 18.0f + transition->position.valueF[1],
@@ -1210,18 +1188,18 @@ void func_0018c150(GsResourceWork* work)
                      20.0f + transition->position.valueF[0], 18.0f + transition->position.valueF[1],
                      transition->alpha, transition->depth);
     }
-    func_001159f0(sprite, work->resources[1], 0,
+    func_001159f0(sprite, subPanel->resources[1], 0,
                  44.0f + transition->position.valueF[0], 39.0f + transition->position.valueF[1],
                  transition->alpha, transition->depth);
     if (datGetBadStatusNoDown(pcId) & UNIT_BADSTATUS_POISON) {
         const s32 riseFrames = 50;
         const s32 risePixels = 50;
         s32 i;
-        if (++work->sleepFrame >= 100) {
-            work->sleepFrame = 0;
+        if (++subPanel->poisonParticleFrame >= 100) {
+            subPanel->poisonParticleFrame = 0;
         }
         for (i = 0; i < 12; i++) {
-            s32 time = (work->sleepFrame + i * 15) % 100;
+            s32 time = (subPanel->poisonParticleFrame + i * 15) % 100;
             if (time > riseFrames) {
                 s32 elapsed;
                 s32 direction;
@@ -1248,7 +1226,7 @@ void func_0018c150(GsResourceWork* work)
                 } else {
                     fade = (time - 90) * 255 / 10;
                 }
-                sprite = campD8MakeSprite(NULL, work->resources[2], i % 3 + 1);
+                sprite = campD8MakeSprite(NULL, subPanel->resources[2], i % 3 + 1);
                 sprite->depth = transition->depth;
                 sprite->x = 44.0f + transition->position.valueF[0] + (f32)flyX;
                 sprite->y = (34.0f + transition->position.valueF[1]) - (f32)flyY;
@@ -1258,15 +1236,15 @@ void func_0018c150(GsResourceWork* work)
             }
         }
     }
-    gauge = work->allocation;
-    pcId = work->pcId;
+    gauge = subPanel->allocation;
+    pcId = subPanel->pcId;
     filled = datGetHp(pcId) * 32 / datGetMaxHp(pcId);
     if (filled != 32) {
         func_00113a30(gauge->depth - 1.0f, 0xffffff00,
                       50.0f + (gauge->position.valueF[0] + (f32)filled),
                       46.0f + gauge->position.valueF[1], 32 - filled, 20);
     }
-    func_001159f0(inheritedGauge, work->resources[1], 1,
+    func_001159f0(inheritedGauge, subPanel->resources[1], 1,
                  50.0f + gauge->position.valueF[0], 46.0f + gauge->position.valueF[1],
                  gauge->alpha, gauge->depth);
     filled = datGetSp(pcId) * 32 / datGetMaxSp(pcId);
@@ -1275,7 +1253,7 @@ void func_0018c150(GsResourceWork* work)
                       50.0f + (gauge->position.valueF[0] + (f32)filled),
                       51.0f + gauge->position.valueF[1], 32 - filled, 20);
     }
-    func_001159f0(inheritedGauge, work->resources[1], 2,
+    func_001159f0(inheritedGauge, subPanel->resources[1], 2,
                  50.0f + gauge->position.valueF[0], 51.0f + gauge->position.valueF[1],
                  gauge->alpha, gauge->depth - 2.0f);
 }
@@ -1285,7 +1263,7 @@ void func_0018c150(GsResourceWork* work)
 #pragma push
 #pragma opt_lifetimes on
 // FUN_0018C780
-void func_0018c780(GsResourceWork* work)
+void h_permixefcDrawPartyPnlFightStart(PartyPnlSubWork* subPanel)
 {
     MaestroRenderNode* sprite; /* the first three draws inherit s1; assigned at the effect sprite. */
     s16 pcId;
@@ -1300,8 +1278,8 @@ void func_0018c780(GsResourceWork* work)
     s32 scale;
     s32 fade;
 
-    transition = work->allocation;
-    pcId = work->pcId;
+    transition = subPanel->allocation;
+    pcId = subPanel->pcId;
     if (datGetScenarioMode() != 0) {
         if (pcId == PC_HERO) {
             pcId = 11;
@@ -1313,7 +1291,7 @@ void func_0018c780(GsResourceWork* work)
             pcId = 11;
         }
     }
-    pcAtlases = &work->resources[5];
+    pcAtlases = &subPanel->resources[5];
     atlas = pcAtlases + pcId;
     func_001159f0(sprite, *atlas, 8,
                  20.0f + transition->position.valueF[0], 18.0f + transition->position.valueF[1],
@@ -1321,18 +1299,18 @@ void func_0018c780(GsResourceWork* work)
     func_001159f0(sprite, *atlas, 7,
                  20.0f + transition->position.valueF[0], 18.0f + transition->position.valueF[1],
                  transition->alpha, transition->depth);
-    func_001159f0(sprite, work->resources[1], 6,
+    func_001159f0(sprite, subPanel->resources[1], 6,
                  44.0f + transition->position.valueF[0], 39.0f + transition->position.valueF[1],
                  transition->alpha, transition->depth);
-    gauge = work->allocation;
-    pcId = work->pcId;
+    gauge = subPanel->allocation;
+    pcId = subPanel->pcId;
     filled = datGetHp(pcId) * 32 / datGetMaxHp(pcId);
     if (filled != 32) {
         func_00113a30(gauge->depth - 1.0f, 0xffffff00,
                       50.0f + (gauge->position.valueF[0] + (f32)filled),
                       46.0f + gauge->position.valueF[1], 32 - filled, 20);
     }
-    func_001159f0(inheritedGauge, work->resources[1], 1,
+    func_001159f0(inheritedGauge, subPanel->resources[1], 1,
                  50.0f + gauge->position.valueF[0], 46.0f + gauge->position.valueF[1],
                  gauge->alpha, gauge->depth);
     filled = datGetSp(pcId) * 32 / datGetMaxSp(pcId);
@@ -1341,17 +1319,17 @@ void func_0018c780(GsResourceWork* work)
                       50.0f + (gauge->position.valueF[0] + (f32)filled),
                       51.0f + gauge->position.valueF[1], 32 - filled, 20);
     }
-    func_001159f0(inheritedGauge, work->resources[1], 2,
+    func_001159f0(inheritedGauge, subPanel->resources[1], 2,
                  50.0f + gauge->position.valueF[0], 51.0f + gauge->position.valueF[1],
                  gauge->alpha, gauge->depth - 2.0f);
 
-    frame = work->effectFrame;
+    frame = subPanel->effectFrame;
     if (frame > 5) {
         frame = 5;
     }
     scale = frame * 4096 / 5;
     fade = 255 - frame * 255 / 5;
-    sprite = campD8MakeSprite(NULL, work->resources[5], 1);
+    sprite = campD8MakeSprite(NULL, subPanel->resources[5], 1);
     sprite->depth = transition->depth - 4.0f;
     sprite->xScale = scale + 1;
     sprite->yScale = scale + 1;
@@ -1363,11 +1341,11 @@ void func_0018c780(GsResourceWork* work)
     sprite->alphaCutoff = fade;
     campD8SetSprite(sprite, 1);
     campD8SubmitSprite(sprite);
-    sparkFrame = work->effectFrame - 5;
+    sparkFrame = subPanel->effectFrame - 5;
     if (sparkFrame >= 0 && sparkFrame < 8) {
         scale = sparkFrame * 4096 / 8;
         fade = 255 - sparkFrame * 255 / 8;
-        sprite = campD8MakeSprite(NULL, work->resources[5], 0);
+        sprite = campD8MakeSprite(NULL, subPanel->resources[5], 0);
         sprite->depth = transition->depth - 4.0f;
         sprite->xScale = scale + 1;
         sprite->yScale = scale + 1;
@@ -1379,10 +1357,10 @@ void func_0018c780(GsResourceWork* work)
         campD8SetSprite(sprite, 1);
         campD8SubmitSprite(sprite);
     }
-    work->effectFrame++;
-    if (work->effectFrame >= 18) {
-        work->effectFrame = 0;
-        work->drawMode = 4;
+    subPanel->effectFrame++;
+    if (subPanel->effectFrame >= 18) {
+        subPanel->effectFrame = 0;
+        subPanel->drawMode = 4;
     }
 }
 #pragma pop
@@ -1391,7 +1369,7 @@ void func_0018c780(GsResourceWork* work)
 #pragma push
 #pragma opt_lifetimes on
 // FUN_0018CE50
-void func_0018ce50(GsResourceWork* work)
+void h_permixefcDrawPartyPnlFighting(PartyPnlSubWork* subPanel)
 {
     s16 pcId;
     GsTransition* transition;
@@ -1402,8 +1380,8 @@ void func_0018ce50(GsResourceWork* work)
     s32 filled;
     MaestroRenderNode* sprite; /* 0018cf24/0018cf68/0018cfac inherit s2; assigned at 0018d198. */
 
-    transition = work->allocation;
-    pcId = work->pcId;
+    transition = subPanel->allocation;
+    pcId = subPanel->pcId;
     if (datGetScenarioMode() != 0) {
         if (pcId == PC_HERO) {
             pcId = 11;
@@ -1415,7 +1393,7 @@ void func_0018ce50(GsResourceWork* work)
             pcId = 11;
         }
     }
-    pcAtlases = &work->resources[5];
+    pcAtlases = &subPanel->resources[5];
     atlas = pcAtlases + pcId;
     func_001159f0(sprite, *atlas, 8,
                  20.0f + transition->position.valueF[0], 18.0f + transition->position.valueF[1],
@@ -1423,18 +1401,18 @@ void func_0018ce50(GsResourceWork* work)
     func_001159f0(sprite, *atlas, 7,
                  20.0f + transition->position.valueF[0], 18.0f + transition->position.valueF[1],
                  transition->alpha, transition->depth);
-    func_001159f0(sprite, work->resources[1], 6,
+    func_001159f0(sprite, subPanel->resources[1], 6,
                  44.0f + transition->position.valueF[0], 39.0f + transition->position.valueF[1],
                  transition->alpha, transition->depth);
-    gauge = work->allocation;
-    pcId = work->pcId;
+    gauge = subPanel->allocation;
+    pcId = subPanel->pcId;
     filled = datGetHp(pcId) * 32 / datGetMaxHp(pcId);
     if (filled != 32) {
         func_00113a30(gauge->depth - 1.0f, 0xffffff00,
                       50.0f + (gauge->position.valueF[0] + (f32)filled),
                       46.0f + gauge->position.valueF[1], 32 - filled, 20);
     }
-    func_001159f0(inheritedGauge, work->resources[1], 1,
+    func_001159f0(inheritedGauge, subPanel->resources[1], 1,
                  50.0f + gauge->position.valueF[0], 46.0f + gauge->position.valueF[1],
                  gauge->alpha, gauge->depth);
     filled = datGetSp(pcId) * 32 / datGetMaxSp(pcId);
@@ -1443,11 +1421,11 @@ void func_0018ce50(GsResourceWork* work)
                       50.0f + (gauge->position.valueF[0] + (f32)filled),
                       51.0f + gauge->position.valueF[1], 32 - filled, 20);
     }
-    func_001159f0(inheritedGauge, work->resources[1], 2,
+    func_001159f0(inheritedGauge, subPanel->resources[1], 2,
                  50.0f + gauge->position.valueF[0], 51.0f + gauge->position.valueF[1],
                  gauge->alpha, gauge->depth - 2.0f);
 
-    sprite = campD8MakeSprite(NULL, work->resources[5], 1);
+    sprite = campD8MakeSprite(NULL, subPanel->resources[5], 1);
     sprite->depth = transition->depth - 4.0f;
     sprite->xScale = 4096;
     sprite->yScale = 4096;
@@ -1466,7 +1444,7 @@ void func_0018ce50(GsResourceWork* work)
 #pragma push
 #pragma opt_lifetimes on
 // FUN_0018D320
-void func_0018d320(GsResourceWork* work)
+void func_0018d320(PartyPnlSubWork* work)
 {
     MaestroRenderNode* sprite; /* 0018d3f4/0018d438/0018d47c inherit s1; assigned at 0018d6a4. */
     s16 pcId;
@@ -1609,18 +1587,18 @@ void func_0018d320(GsResourceWork* work)
  * integer-cast, and opt_common_subs-off variants stayed 696/704 nd2; an
  * add-helper variant was 704/704 nd351; retained direct expression. */
 /* W419 offset-first integer inline: nd2/object696 -> nd0/object696; window 704. */
-/* W389 pragma: opt_dead_assignments off preserves retail alpha load placement across draws in func_0018db20 (nd 187 -> 0 MATCH). */
+/* W389 pragma: opt_dead_assignments off preserves retail alpha load placement across draws in h_permixefcDrawPartyPnlSub (nd 187 -> 0 MATCH). */
 #pragma push
 #pragma opt_dead_assignments off
 // FUN_0018DB20
-void func_0018db20(GsResourceWork* work)
+void h_permixefcDrawPartyPnlSub(PartyPnlSubWork* subPanel)
 {
-    if (func_0018b700(work->allocation) != 0 && work->visible != 0)
+    if (h_permixefcStepTransition(subPanel->allocation) != 0 && subPanel->visible != 0)
     {
-        switch (work->drawMode)
+        switch (subPanel->drawMode)
         {
         case 0:
-            func_0018c150(work);
+            h_permixefcDrawPartyPnlNormal(subPanel);
             break;
         case 1:
         {
@@ -1630,8 +1608,8 @@ void func_0018db20(GsResourceWork* work)
             GsTransition* transition;
             s16 pcId;
 
-            transition = work->allocation;
-            pcId = work->pcId;
+            transition = subPanel->allocation;
+            pcId = subPanel->pcId;
 
             if (datGetScenarioMode() != 0)
             {
@@ -1648,7 +1626,7 @@ void func_0018db20(GsResourceWork* work)
                     pcId = 11;
                 }
             }
-            atlasBase = &work->resources[5];
+            atlasBase = &subPanel->resources[5];
             atlas = atlasBase + pcId;
             {
                 f32 x;
@@ -1678,7 +1656,7 @@ void func_0018db20(GsResourceWork* work)
                 x = transition->position.valueF[0] + 44.0f;
                 y = transition->position.valueF[1] + 39.0f;
                 alpha = (u8)transition->alpha;
-                func_001159f0(unused, work->resources[1], 0, x, y, alpha, transition->depth);
+                func_001159f0(unused, subPanel->resources[1], 0, x, y, alpha, transition->depth);
             }
             {
                 f32 x;
@@ -1688,7 +1666,7 @@ void func_0018db20(GsResourceWork* work)
                 x = transition->position.valueF[0] + 50.0f;
                 y = transition->position.valueF[1] + 51.0f;
                 alpha = (u8)transition->alpha;
-                func_001159f0(unused, work->resources[1], 3, x, y, alpha, transition->depth);
+                func_001159f0(unused, subPanel->resources[1], 3, x, y, alpha, transition->depth);
             }
             {
                 f32 x;
@@ -1698,18 +1676,18 @@ void func_0018db20(GsResourceWork* work)
                 x = transition->position.valueF[0] + 27.0f;
                 y = transition->position.valueF[1] + 22.0f;
                 alpha = (u8)transition->alpha;
-                func_001159f0(unused, work->resources[3], 0, x, y, alpha, transition->depth);
+                func_001159f0(unused, subPanel->resources[3], 0, x, y, alpha, transition->depth);
             }
             break;
         }
         case 2:
-            func_0018d320(work);
+            func_0018d320(subPanel);
             break;
         case 3:
-            func_0018c780(work);
+            h_permixefcDrawPartyPnlFightStart(subPanel);
             break;
         case 4:
-            func_0018ce50(work);
+            h_permixefcDrawPartyPnlFighting(subPanel);
             break;
         default:
             break;
@@ -1719,9 +1697,9 @@ void func_0018db20(GsResourceWork* work)
 #pragma pop
 
 // FUN_0018DDE0
-void func_0018dde0(KwlnTask* panelTask, s32 mode)
+void h_permixefcSetPartyPnlSubMode(KwlnTask* subPanelTask, s32 mode)
 {
-    GsResourceWork* work = panelTask->workData;
+    PartyPnlSubWork* work = subPanelTask->workData;
 
     switch (mode)
     {
@@ -1751,7 +1729,7 @@ static const char sPartyPanelPositionFormat[] = " ## %02d : YPOS = %f ##\n";
 // FUN_0018DE60
 void* h_permixefcUpdatePartyPnlSubDrawTask(KwlnTask* task)
 {
-    GsResourceWork* work = task->workData;
+    PartyPnlSubWork* work = task->workData;
     s32 i;
     s32 partySize;
     s32 index;
@@ -1761,7 +1739,7 @@ void* h_permixefcUpdatePartyPnlSubDrawTask(KwlnTask* task)
 
     switch (work->state) {
     case 0:
-        work->allocation = func_0018b6d0(1);
+        work->allocation = h_permixefcAllocTransitions(1);
         work->transitionState = 0;
         work->drawMode = 0;
         work->state = 1;
@@ -1809,7 +1787,7 @@ void* h_permixefcUpdatePartyPnlSubDrawTask(KwlnTask* task)
                 work->transitionState = 1;
                 slide = end;
                 slide.x += 300.0f;
-                func_0018bc10(work->allocation, 0, 2, 1, slide, end, 0, 0, 110.0f, 0, 10);
+                h_permixefcStartTransition(work->allocation, 0, 2, 1, slide, end, 0, 0, 110.0f, 0, 10);
             }
             break;
         case 1:
@@ -1846,12 +1824,12 @@ void* h_permixefcUpdatePartyPnlSubDrawTask(KwlnTask* task)
                     break;
                 }
                 printf(sPartyPanelPositionFormat, index, end.y);
-                func_0018bc10(work->allocation, 0, 2, 0, start, end, 0, 0, 110.0f, 0, 10);
+                h_permixefcStartTransition(work->allocation, 0, 2, 0, start, end, 0, 0, 110.0f, 0, 10);
             }
             break;
         }
         if (work->transitionState == 1 || work->transitionState == 3) {
-            func_0018db20(work);
+            h_permixefcDrawPartyPnlSub(work);
         }
         break;
     }
@@ -1862,7 +1840,7 @@ void* h_permixefcUpdatePartyPnlSubDrawTask(KwlnTask* task)
 // FUN_0018E330
 void h_permixefcDestroyPartyPnlSubDrawTask(KwlnTask* task)
 {
-    GsResourceWork* work = (GsResourceWork*)task->workData;
+    PartyPnlSubWork* work = (PartyPnlSubWork*)task->workData;
 
     if (work->allocation != NULL)
     {
@@ -1872,10 +1850,12 @@ void h_permixefcDestroyPartyPnlSubDrawTask(KwlnTask* task)
     RwFree(work);
 }
 
+/* Creates one 'h_party_pnl_sub_draw' task for party slot `index`: copies the 0x12 shared sprite sheets into its work
+ * block and sets it visible. */
 // FUN_0018E390
 KwlnTask* h_permixefcCreatePartyPnlSubDrawTask(KwlnTask* parent, s32 index, void* resources)
 {
-    GsResourceWork* work;
+    PartyPnlSubWork* work;
     KwlnTask* task;
     s32 i;
 
@@ -1901,9 +1881,9 @@ KwlnTask* h_permixefcCreatePartyPnlSubDrawTask(KwlnTask* parent, s32 index, void
 }
 
 // FUN_0018E490
-void func_0018e490(KwlnTask* task, s32 visible)
+void h_permixefcSetPartyPnlSubVisible(KwlnTask* subPanelTask, s32 visible)
 {
-    ((GsResourceWork*)task->workData)->visible = visible;
+    ((PartyPnlSubWork*)subPanelTask->workData)->visible = visible;
 }
 
 // FUN_0018E4A0
@@ -1927,7 +1907,7 @@ void h_permixefcLoadAreaPanelResource(void)
 // FUN_0018E540
 void* h_permixefcUpdateAreaPanelDrawProcTask(KwlnTask* task)
 {
-    GsE8Work* work = (GsE8Work*)task->workData;
+    AreaPanelWork* work = (AreaPanelWork*)task->workData;
 
     switch (work->state)
     {
@@ -1935,20 +1915,22 @@ void* h_permixefcUpdateAreaPanelDrawProcTask(KwlnTask* task)
         work->state = 1;
         break;
     case 1:
-        work->resource = sMixResource;
+        work->atlas = sMixResource;
         work->state = 2;
         break;
     case 2:
-        func_0018e8e0(work);
+        h_permixefcDrawAreaPanel(work);
         break;
     }
     return KWLNTASK_CONTINUE;
 }
 
+/* Changes the area-name banner text: slides the previous name out to the right (and fades it), slides the new name in
+ * from the left and copies the text into the label buffers; the first call also slides the frame in. */
 // FUN_0018E5C0
-void func_0018e5c0(KwlnTask* task, const char* text)
+void h_permixefcSetAreaPanelLabel(KwlnTask* areaPanelTask, const char* areaName)
 {
-    GsAnimationWork* work = task->workData;
+    AreaPanelWork* work = areaPanelTask->workData;
     CampPair departingStart;
     CampPair end;
     CampPair arrivingStart;
@@ -1964,7 +1946,7 @@ void func_0018e5c0(KwlnTask* task, const char* text)
         travel = 200.0f;
         end.x += travel;
         depth = 100.0f;
-        func_0018bc10(&work->transitions[2], 0, 2, 2, departingStart, end,
+        h_permixefcStartTransition(&work->transitions[2], 0, 2, 2, departingStart, end,
                       0, 0, depth, 0, 10);
     } else {
         end.x = 194.0f;
@@ -1973,23 +1955,23 @@ void func_0018e5c0(KwlnTask* task, const char* text)
         travel = 200.0f;
         titleStart.x -= travel;
         depth = 100.0f;
-        func_0018bc10(work->transitions, 0, 2, 1, titleStart, end,
+        h_permixefcStartTransition(work->transitions, 0, 2, 1, titleStart, end,
                       0, 0, depth, 0, 10);
         work->transitionInitialized = 1;
     }
-    strcpy(work->currentLabel, text);
+    strcpy(work->currentLabel, areaName);
     end.x = 40.0f;
     end.y = 407.0f;
     arrivingStart = end;
     arrivingStart.x -= travel;
-    func_0018bc10(&work->transitions[1], 0, 2, 1, arrivingStart, end,
+    h_permixefcStartTransition(&work->transitions[1], 0, 2, 1, arrivingStart, end,
                   0, 0, depth, 0, 10);
 }
 
 // FUN_0018E7A0
 void h_permixefcDestroyAreaPanelDrawProcTask(KwlnTask* task)
 {
-    GsAnimationWork* work = (GsAnimationWork*)task->workData;
+    AreaPanelWork* work = (AreaPanelWork*)task->workData;
 
     if (work->cdvd != NULL)
     {
@@ -2008,7 +1990,7 @@ void h_permixefcDestroyAreaPanelDrawProcTask(KwlnTask* task)
 KwlnTask* h_permixefcCreateAreaPanelDrawProcTask(KwlnTask* parent)
 {
     KwlnTask* task;
-    GsE8Work* work;
+    AreaPanelWork* work;
 
     work = RwCalloc(1, sizeof(*work), 0x40000);
     if (work == NULL)
@@ -2021,22 +2003,24 @@ KwlnTask* h_permixefcCreateAreaPanelDrawProcTask(KwlnTask* parent)
     {
         return NULL;
     }
-    work->transitionTask = func_0018b6d0(10);
+    work->transitions = h_permixefcAllocTransitions(10);
     work->visible = 1;
     return task;
 }
 
+/* Draws the area-name banner: steps its three transition records and draws the frame sprite (record 0) and the
+ * current / previous names with frFontDrawText (records 1 and 2) while the banner is visible. */
 // FUN_0018E8E0
-void func_0018e8e0(void* workData)
+void h_permixefcDrawAreaPanel(void* areaPanel)
 {
-    GsAnimationWork* work = (GsAnimationWork*)workData;
+    AreaPanelWork* work = (AreaPanelWork*)areaPanel;
     s32 i;
     void* unused;
     GsTransition* transition;
 
     for (i = 0; i < 3; i++)
     {
-        if (func_0018b700(&work->transitions[i]) != 0)
+        if (h_permixefcStepTransition(&work->transitions[i]) != 0)
         {
             transition = &work->transitions[i];
             if (work->visible != 0)
@@ -2087,15 +2071,19 @@ void func_0018e8e0(void* workData)
 }
 
 // FUN_0018EB30
-void func_0018eb30(KwlnTask* task, u32 visible)
+void h_permixefcSetAreaPanelVisible(KwlnTask* areaPanelTask, u32 visible)
 {
-    ((GsE8Work*)task->workData)->visible = visible;
+    ((AreaPanelWork*)areaPanelTask->workData)->visible = visible;
 }
 
+/* Update task of the escape-message cut-in movie: state 0 formats a battle/cutin/c41_4b0N.cpk path for argument 2-4
+ * (the string is not used afterwards), 1 maps the character id (argument) to a movie index 0-8 and creates the
+ * Maestro movie task, 2 waits for it and pauses it at frame 0x32, 3 waits for the start request, 4 unpauses it, 5
+ * plays it (holding at frame 0x32 until released) and stops when the movie task ends. */
 // FUN_0018EB40
 void* h_permixefcUpdateBtlEscEfectDrawTask(KwlnTask* task)
 {
-    GsEb40WorkView* work = (GsEb40WorkView*)task->workData;
+    BtlEscEfectWork* work = (BtlEscEfectWork*)task->workData;
     char path[264];
     MaestroStreamDimensions dimensions;
     u32 mode;
@@ -2241,7 +2229,7 @@ void* h_permixefcUpdateBtlEscEfectDrawTask(KwlnTask* task)
 // FUN_0018EF60
 void h_permixefcDestroyBtlEscEfectDrawTask(KwlnTask* task)
 {
-    GsLargeCdvdWork* work = (GsLargeCdvdWork*)task->workData;
+    BtlEscEfectWork* work = (BtlEscEfectWork*)task->workData;
 
     if (work->cdvd != NULL)
     {
@@ -2254,7 +2242,7 @@ void h_permixefcDestroyBtlEscEfectDrawTask(KwlnTask* task)
 // FUN_0018EFB0
 KwlnTask* h_permixefcCreateBtlEscEfectDrawTask(KwlnTask* parent, s32 mode)
 {
-    GsEb40Work* work;
+    BtlEscEfectWork* work;
     KwlnTask* task;
 
     work = RwCalloc(1, sizeof(*work), 0x40000);
@@ -2274,15 +2262,15 @@ KwlnTask* h_permixefcCreateBtlEscEfectDrawTask(KwlnTask* parent, s32 mode)
 }
 
 // FUN_0018F060
-u32 func_0018f060(KwlnTask* task)
+u32 h_permixefcIsBtlEscEfectReady(KwlnTask* voiceMovie)
 {
-    return ((GsEb40Work*)task->workData)->mode == 3;
+    return ((BtlEscEfectWork*)voiceMovie->workData)->mode == 3;
 }
 
 // FUN_0018F080
-void func_0018f080(KwlnTask* task)
+void h_permixefcStartBtlEscEfect(KwlnTask* voiceMovie)
 {
-    ((GsEb40Work*)task->workData)->mode = 4;
+    ((BtlEscEfectWork*)voiceMovie->workData)->mode = 4;
 }
 
 // FUN_0018F0A0
@@ -2292,21 +2280,21 @@ u32 func_0018f0a0(void)
 }
 
 // FUN_0018F0B0
-u32 func_0018f0b0(KwlnTask* task)
+u32 h_permixefcGetBtlEscEfectFrame(KwlnTask* voiceMovie)
 {
-    return ((GsEb40Work*)task->workData)->frame;
+    return ((BtlEscEfectWork*)voiceMovie->workData)->frame;
 }
 
 // FUN_0018F0C0
-u32 func_0018f0c0(KwlnTask* task)
+u32 h_permixefcIsBtlEscEfectHeld(KwlnTask* voiceMovie)
 {
-    return ((GsEb40Work*)task->workData)->frame > 0x31;
+    return ((BtlEscEfectWork*)voiceMovie->workData)->frame > 0x31;
 }
 
 // FUN_0018F0E0
-void func_0018f0e0(KwlnTask* task)
+void h_permixefcReleaseBtlEscEfect(KwlnTask* voiceMovie)
 {
-    ((GsEb40Work*)task->workData)->release = 1;
+    ((BtlEscEfectWork*)voiceMovie->workData)->release = 1;
 }
 
 

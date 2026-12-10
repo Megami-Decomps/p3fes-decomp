@@ -22,7 +22,7 @@ extern f32 sqrtf(f32 value);
 extern f32 fabsf(f32 value);
 #pragma intrinsic fabsf
 #define MODEL_PATH "model/"
-u32 func_0031c820(u16 type, u16 id, char* dst);
+u32 mdlFileFormatModelPath(u16 type, u16 id, char* dst);
 
 
 
@@ -115,17 +115,17 @@ void mdlClearWrapperHandle(MdlFileAttachment *wrapper);
 /* Dereferences the resource pointer then returns the first word of its payload. */ u32 mdlReadResourceHeaderWord(u32* resource);
 int mdlFileSelectCacheSlot(u16 type, u16 id);
 void FUN_0031e4d0(MdlCueOwner *owner, u16 type, u16 id);
-u32 func_0031ebe0(MdlCueOwner *owner);
+u32 mdlCueOwnerPoll(MdlCueOwner *owner);
 static s32 mdlFindTrackKeyIndex(MdlFileTrack *track, f32 sampleTime);
 u8 *mdlSampleTrackScalar(MdlFileTrack *track, f32 time);
 static u32 *mdlSampleVec4Track(int *table, float t);
-void FUN_00320080(MdlMatAnimNode *node, f32 scale1, MdlMatAnimNode *other, f32 scale2, f32 scale3);
+void mdlMatAnimBlendNode(MdlMatAnimNode *node, f32 scale1, MdlMatAnimNode *other, f32 scale2, f32 scale3);
 void *mdlMatAnimCollectMaterial(void *material, void *context);
 void *mdlMatAnimFlagMatchedAtomic(void *atomic, void *context);
 void *mdlMatAnimFlagClumpMatches(void *clump, void *context);
 void *mdlMatAnimCountAtomicMatch(void *atomic, void *context);
 u16 mdlMatAnimCountClumpMatches(void *clump, u32 nameAddress);
-u32 FUN_00320fb0(u16 param_1);
+u32 mdlMatAnimCollectorCreate(u16 param_1);
 void mdlReleaseU16Ref(int wrapper);
 u32 mdlRetainU16Ref(int wrapper);
 void mdlAppendU32Entry(MdlU32List *list, u32 value);
@@ -134,7 +134,7 @@ extern u64 func_0010a240();
 extern void func_0034fd70(void *object, s32 row);
 extern u32 FUN_001a6400(u32 wrapper,u8 *value);
 extern u32 AfPackCreate(u32 wrapper, u32 owner);
-extern void FUN_00317a20(Model* param_1);
+extern void mdlDraw(Model* param_1);
 extern s32 func_0048ef30(RpUserDataArray *array);
 extern char *func_0048ef80(RpUserDataArray *array, s32 index);
 extern void *RpClumpForAllAtomics(void *clump, void *callback, void *data);
@@ -176,12 +176,12 @@ extern MdlNpcModelRemap DAT_0069aee0[4];
 /* Ascending ids of the NPC models that have seasonal variants. */
 extern u16 DAT_0069af00[0xbe];
 void mdlFileFormatNpcModelPath(char* param_1,u16 param_2);
-u32 func_0031b680(int param_1,int param_2,int *param_3,int *param_4);
-void func_0031c000(char* param_1,u16 param_2);
-u32 func_0031c820(u16 param_1,u16 param_2,char* param_3);
+u32 mdlFileDecodePcModelId(int param_1,int param_2,int *param_3,int *param_4);
+void mdlFileResolveNpcModelPath(char* param_1,u16 param_2);
+u32 mdlFileFormatModelPath(u16 param_1,u16 param_2,char* param_3);
 
 /* ---- plausible declarations ---- */
-extern void *func_0010e880(const TmxHeader *image);
+extern void *uttmxCreateRasterFromTmx(const TmxHeader *image);
 extern void sdkSndStartStream(s16 bank, s16 cue, s16 variant, s16 pan);
 extern s32 H_Snd_IsChannelPlaying(s16 channel);
 extern void H_Snd_StopSeCue(s16 bankSlot, s16 cueSlot);
@@ -192,7 +192,7 @@ typedef struct MdlCacheSlot {
     u16 id; /* +0x6 */
 } MdlCacheSlot;
 extern MdlCacheSlot gMdlCueCacheSlots[3];
-u32 FUN_0031d900(MdlEffectListNode **list, MdlEffectListNode *source, u16 matrixIndex);
+u32 mdlEffectListAddSharedNode(MdlEffectListNode **list, MdlEffectListNode *source, u16 matrixIndex);
 void FUN_0031f6d0(MdlCueOwner *owner, u16 a, u16 b, u16 c);
 
 
@@ -213,6 +213,8 @@ static inline u16 mdlNpcRemapModel(u32 id)
     return id;
 }
 
+/* Write the path of an NPC model: apply the story-flag id remap, then for ids in the seasonal table pick the 'a' /
+ * 'b' season file by the days since 5 April (< 57 -> b, < 179 -> a, else b), otherwise n%05d.RMD under model/npc/. */
 // FUN_0031B4A0
 void mdlFileFormatNpcModelPath(char* dst, u16 id)
 {
@@ -250,12 +252,13 @@ void mdlFileFormatNpcModelPath(char* dst, u16 id)
 
 
 
+/* Decode the placeholder NPC model ids 60000-60399 into a party member (category) and a costume variant. */
 // FUN_0031B680
-u32 func_0031b680(int kind, int id, int* category, int* variant)
+u32 mdlFileDecodePcModelId(int type, int id, int* category, int* variant)
 {
     s16 partyId;
 
-    if (kind != 5) {
+    if (type != 5) {
         return 0;
     }
     if ((id >= 60000) && (id < 0xeac4)) {
@@ -287,16 +290,19 @@ u32 func_0031b680(int kind, int id, int* category, int* variant)
 
 
 
-/* Attaches the weapon models of a battle character (CATEGORY is the party member): the right-hand model, and for the categories that wield a
- * pair the left-hand model, whose id is the right one plus 1000. A missing model file is built from its path. */
-/* measured: func_0031b820 nd 34 -> 0 with opt_propagation off (the pair cases widen the weapon id once for the left-hand sum and again for the path
+/* Attach the equipped weapon models of party member `pcId` (a PcId) to a type-5 NPC-form party model (event scenes:
+ * the event viewer's scene load calls it): right hand wp%03X_R in attached slot 3 (helper 500), left hand wp%03X_L
+ * (id + 0x3e8) in slot 4 (helper 501) for the dual-wielding members (Aigis 3, Akihiko 7, the hero with fists or a
+ * gun). The party member models of type 1 (BTLCHAR: battle and field party) use mdlFileAttachBtlCharWeapons. A
+ * missing model file is built from its path. */
+/* measured: mdlFileAttachPcNpcWeapons nd 34 -> 0 with opt_propagation off (the pair cases widen the weapon id once for the left-hand sum and again for the path
  * argument, as retail does). Old-style definition on purpose: a prototype in scope here changes func_0031be80's argument setup (see mdlFile.h). */
 #pragma push
 #pragma opt_propagation off
 // FUN_0031B820
-void func_0031b820(mdl, category)
+void mdlFileAttachPcNpcWeapons(mdl, pcId)
 Model* mdl;
-u32 category;
+u32 pcId;
 {
     char path[0x100];
     s32 hasLeft;
@@ -307,8 +313,8 @@ u32 category;
     u32 weaponType;
 
     hasLeft = 0;
-    weaponModel = datGetEquipmentId(category, datGetEquipmentIdx(category, EQUIPMENT_TYPE_WEAPON));
-    switch (category)
+    weaponModel = datGetEquipmentId(pcId, datGetEquipmentIdx(pcId, EQUIPMENT_TYPE_WEAPON));
+    switch (pcId)
     {
     case 1:
         weaponType = (u8)datCalcGetHeldWeaponType(datGetUnit(PC_HERO));
@@ -504,18 +510,18 @@ u32 func_0031be80(Model* mdl)
 
     category = 0;
     variant = 0;
-    if (func_0031b680(mdl->type, mdl->id, &category, &variant) == 1)
+    if (mdlFileDecodePcModelId(mdl->type, mdl->id, &category, &variant) == 1)
     {
         if (category != 0 && variant != 0)
         {
-            func_0031b820(mdl, category);
+            mdlFileAttachPcNpcWeapons(mdl, category);
             return 1;
         }
         return 0;
     }
     if (mdlFileFindListedCategory(mdl, &category) == 1)
     {
-        func_0031b820(mdl, category);
+        mdlFileAttachPcNpcWeapons(mdl, category);
         return 1;
     }
     return 0;
@@ -524,8 +530,9 @@ u32 func_0031be80(Model* mdl)
 
 
 
+/* Resolve an NPC model id (placeholder ids 60000+ become the party member's current model) and format its path. */
 // FUN_0031C000
-void func_0031c000(char *dst, u16 id)
+void mdlFileResolveNpcModelPath(char *dst, u16 id)
 {
     s32 category;
     s32 variant;
@@ -536,7 +543,7 @@ void func_0031c000(char *dst, u16 id)
     modelId = id;
     category = 0;
     variant = 0;
-    if (func_0031b680(5, modelId, &category, &variant) == 1) {
+    if (mdlFileDecodePcModelId(5, modelId, &category, &variant) == 1) {
         if (category >= 0xb) {
             K_Assert("mdlFile.c", 0x1a7);
         }
@@ -565,12 +572,16 @@ void func_0031c000(char *dst, u16 id)
     }
     mdlFileFormatNpcModelPath(dst, modelId);
 }
-/* measured: func_0031c1d0 nd 34 -> 0 with opt_common_subs off (retail widens the weapon id for each use in the pair cases; the explicit `rightId`
+/* measured: mdlFileAttachBtlCharWeapons nd 34 -> 0 with opt_common_subs off (retail widens the weapon id for each use in the pair cases; the explicit `rightId`
  * is the one widened copy retail shares in category 1). */
 #pragma push
 #pragma opt_common_subs off
+/* Attach the equipped weapon models to a MODEL_TYPE_BTLCHAR model (slots 0 / 1, helpers 500 / 501; the hero's single
+ * weapon is a type 10 WP*_H model, the others type 7) with the same per-member rules as mdlFileAttachPcNpcWeapons;
+ * returns 0 for other model types. Called when the battle unit model loads and when the field party model is created
+ * or reloaded (k_unit, k_event camp reload, Kyoto NPC mode). */
 // FUN_0031C1D0
-u32 func_0031c1d0(Model* mdl)
+u32 mdlFileAttachBtlCharWeapons(Model* mdl)
 {
     char path[0x100];
     u32 leftModel;
@@ -770,7 +781,7 @@ extern MdlPathTable DAT_0069ae80[];
 /* Builds the model file path of a model type and id (the battle character files also select the outfit variant from the equipped weapon,
  * and the scenario mode picks the form without equipment). Types without a case read the name table. */
 // FUN_0031C820
-u32 func_0031c820(u16 type, u16 id, char* dst)
+u32 mdlFileFormatModelPath(u16 type, u16 id, char* dst)
 {
     s16 pcId;
     s16 equipment;
@@ -1066,7 +1077,7 @@ u32 func_0031c820(u16 type, u16 id, char* dst)
         sprintf(dst, "%sfield/fc_%02d_%02d.RMD", MODEL_PATH, (id >> 8) & 0xff, id & 0xff);
         break;
     case MODEL_TYPE_NPC:
-        func_0031c000(dst, id);
+        mdlFileResolveNpcModelPath(dst, id);
         break;
     case MODEL_TYPE_PERSONAFCL:
         sprintf(dst, "%sfacilityp/fp%03X.RMD", MODEL_PATH, id);
@@ -1098,6 +1109,9 @@ u8 mdlFileIsTypePac(u16 type, u16 id)
 
 
 
+/* Resolve the file path of a model: BTLCHAR and ENEMY models live in packs ('.pac', RMD + sound cue data), so the
+ * path from mdlFileFormatModelPath gets the pac extension (or the unlocked-variant file); other types return the
+ * plain RMD path. */
 // FUN_0031d530
 u32 mdlFileResolvePackPath(u16 type, u16 id, char* dst)
 {
@@ -1119,9 +1133,9 @@ u32 mdlFileResolvePackPath(u16 type, u16 id, char* dst)
 
     if (isPac == 0)
     {
-        return func_0031c820(type, id, dst);
+        return mdlFileFormatModelPath(type, id, dst);
     }
-    func_0031c820(type, id, path);
+    mdlFileFormatModelPath(type, id, path);
     len = strlen(path);
     if (!FUN_0031e420(type, id))
     {
@@ -1173,7 +1187,7 @@ u32 mdlEffectListCopy(MdlEffectListNode **source)
     copy = (u32)RwMalloc(4, 0x40000);
     mdlFileEffectListClear((u32 *)copy);
     for (node = *source; node != 0; node = node->next) {
-        FUN_0031d900((MdlEffectListNode **)copy, node, node->matrixIndex);
+        mdlEffectListAddSharedNode((MdlEffectListNode **)copy, node, node->matrixIndex);
     }
     return copy;
 }
@@ -1201,8 +1215,9 @@ void mdlFileEffectListClear(u32 *list)
 /* Preserve the payload length before allocating/copying the node (nd 7 -> 0). */
 #pragma push
 #pragma opt_propagation off
+/* Add an effect data block (copied from the file) to an effect list as a new node bound to a helper matrix index. */
 // FUN_0031D7E0
-MdlEffectListNode* FUN_0031d7e0(MdlEffectListNode** list, const void* source, s32 size,
+MdlEffectListNode* mdlEffectListAddData(MdlEffectListNode** list, const void* source, s32 size,
                                u16 matrixIndex, u32 flags)
 {
     MdlEffectListData* data;
@@ -1239,7 +1254,7 @@ MdlEffectListNode* FUN_0031d7e0(MdlEffectListNode** list, const void* source, s3
 
 
 // FUN_0031D900
-u32 FUN_0031d900(MdlEffectListNode **list, MdlEffectListNode *source, u16 matrixIndex)
+u32 mdlEffectListAddSharedNode(MdlEffectListNode **list, MdlEffectListNode *source, u16 matrixIndex)
 {
     MdlEffectListNode *node;
 
@@ -1259,8 +1274,9 @@ u32 FUN_0031d900(MdlEffectListNode **list, MdlEffectListNode *source, u16 matrix
     return (u32)node;
 }
 
+/* Move the effects of an effect list to the model's helper matrices (pose update each frame). */
 // FUN_0031D9C0
-void func_0031d9c0(MdlEffectListNode** list, Model* model)
+void mdlEffectListUpdatePoses(MdlEffectListNode** list, Model* model)
 {
     MdlEffectListNode* node;
     RwMatrix matrix;
@@ -1497,7 +1513,7 @@ void mdlRefreshSecondaryEffect(u8 *attachment, void *model)
 
 // FUN_0031E1E0
 /* All three retail callers pass the owning model, but this updater does not read it. */
-void func_0031e1e0(u8 *attachment, void *model)
+void mdlAttachmentMarkDirty(u8 *attachment, void *model)
 {
     u8 *effect;
 
@@ -1526,8 +1542,8 @@ void func_0031e210(u8 *attachment, void *model)
 
 
 // FUN_0031E240
-/* All three retail callers pass the owning model, but this updater does not read it. */
-void func_0031e240(u8 *attachment, void *model)
+/* All three retail callers pass the owning color, but this updater does not read it. */
+void mdlAttachmentSetColor(u8 *attachment, void *color)
 {
     u8 *effect;
 
@@ -1669,6 +1685,8 @@ static inline s32 mdlCueIsStreamedOnly(u16 type, u16 id)
 /* measured: FUN_0031e4d0 nd 29 -> 0 with opt_lifetimes on (callee-saved colouring of the owner/type/id copies) */
 #pragma push
 #pragma opt_lifetimes on
+/* Start loading the sound cue file of a model (character voice .acx or enemy .se bank). Allocates the 0x20-byte
+ * MdlCue (mode 1 for BTLCHAR voices, mode 2 for enemies) and starts the file request. */
 // FUN_0031E4D0
 void FUN_0031e4d0(MdlCueOwner *owner, u16 type, u16 id)
 {
@@ -1760,6 +1778,7 @@ typedef struct MdlCueBankHeader {
 /* measured: func_0031e8d0 nd 38 -> 0 (retail's saved-register colouring of the parameters and the chunk walk) */
 #pragma push
 #pragma opt_lifetimes on
+/* Set a model's sound cue data from a loaded file (copy for voices, bank upload for enemy SE). */
 // FUN_0031E8D0
 void func_0031e8d0(MdlCueOwner *owner, u16 type, u16 id, void *data, u32 size)
 {
@@ -1821,8 +1840,10 @@ void func_0031e8d0(MdlCueOwner *owner, u16 type, u16 id, void *data, u32 size)
 }
 #pragma pop
 
+/* Poll the loading of a model's sound cue; returns 1 once it is ready (or absent). Returns 1 when the owner has no
+ * cue, the cue is ready (flags & 1) or nothing is requested. */
 // FUN_0031EBE0
-u32 func_0031ebe0(MdlCueOwner *owner)
+u32 mdlCueOwnerPoll(MdlCueOwner *owner)
 {
     MdlCue *cue;
     MdlCue *loaded;
@@ -2136,10 +2157,11 @@ void func_0031ef80(MdlCueOwner* owner, s16 slot, u16 delay)
 /* Preserve the staged ramp arguments before reading rampFrom (nd 8 -> 0). */
 #pragma push
 #pragma opt_propagation off
+/* Per-frame update of a model's sound cue: finish loading, fire the delayed start and the ramp. */
 // FUN_0031F5C0
 void FUN_0031f5c0(MdlCueOwner *owner)
 {
-    func_0031ebe0(owner);
+    mdlCueOwnerPoll(owner);
     if ((owner->cue != 0) && ((owner->cue->flags & 1) != 0)) {
         if (owner->startDelay >= 0) {
             if (owner->startDelay == 0) {
@@ -2230,6 +2252,8 @@ static s32 mdlFindTrackKeyIndex(MdlFileTrack *track, f32 sampleTime)
 #pragma push
 #pragma auto_inline on
 #pragma inline_max_auto_size(16)
+/* Sample a scalar key track at a time by linear interpolation between the neighbouring keys (clamped at the last
+ * key); writes the value and returns the sample block that holds the time. P4 twin mdlSampleTrackScalar. */
 // FUN_0031F7A0
 u8 *mdlSampleTrackScalar(MdlFileTrack *track, f32 time)
 {
@@ -2401,6 +2425,8 @@ u8 * mdlBlendVec4Tracks(float firstTime, int *track1, float secondTime, int *tra
 
 
 
+/* Sample a Vec4 track and blend its first three components toward a byte colour (bytes / 255) by a weight; returns
+ * the sampled block. P4 twin mdlBlendTrackColorBytes. */
 // FUN_0031FDE0
 void *mdlBlendTrackColorBytes(u8 *track, f32 time, u8 *color, f32 weight)
 {
@@ -2467,8 +2493,9 @@ void FUN_00320070(void)
 
 
 
+/* Blend two material-animation nodes of the same material set and apply the result to the materials. */
 // FUN_00320080
-void FUN_00320080(MdlMatAnimNode *node, f32 scale1, MdlMatAnimNode *other, f32 scale2, f32 scale3)
+void mdlMatAnimBlendNode(MdlMatAnimNode *node, f32 scale1, MdlMatAnimNode *other, f32 scale2, f32 scale3)
 {
     MdlMatAnimCollector *collector;
     MdlMatAnimChannel *channel;
@@ -2513,7 +2540,7 @@ void FUN_00320080(MdlMatAnimNode *node, f32 scale1, MdlMatAnimNode *other, f32 s
 
 
 // FUN_00320230
-u32 func_00320230(void)
+u32 mdlMatAnimListCreate(void)
 {
     u32 *head;
 
@@ -2526,6 +2553,8 @@ u32 func_00320230(void)
 
 
 
+/* Free a material-animation track list: every node releases its four channel buffers and its material set reference,
+ * then the nodes and the list head. P4 twin mdlMatAnimFreeList. */
 // FUN_00320290
 void mdlMatAnimFreeList(MdlMatAnimNode **list)
 {
@@ -2610,6 +2639,7 @@ static inline MdlMatAnimNode *mdlMatAnimFindNodeByTable(MdlMatAnimNode **list, M
     return NULL;
 }
 
+/* Apply the blend of two material-animation track lists to the model's materials. */
 // FUN_003204A0
 void func_003204a0(MdlMatAnimNode **list, f32 scale1, f32 scale2, f32 scale3)
 {
@@ -2628,7 +2658,7 @@ void func_003204a0(MdlMatAnimNode **list, f32 scale1, f32 scale2, f32 scale3)
         collector = (MdlMatAnimCollector *)node->table;
         other = mdlMatAnimFindNodeByTable(list, collector);
         if (other != NULL) {
-            FUN_00320080(node, scale1, other, scale2, scale3);
+            mdlMatAnimBlendNode(node, scale1, other, scale2, scale3);
         } else {
             entryCount = collector->count;
             for (channelIndex = 0; channelIndex < 4; channelIndex++) {
@@ -2717,6 +2747,8 @@ void mdlMatAnimCopyNodeMaterial(MdlMatAnimNode **list)
 
 
 
+/* Longest channel duration over all nodes of a material-animation list (0 for an empty list). P4 twin
+ * mdlMatAnimMaxDuration. */
 // FUN_00320810
 f32 mdlMatAnimMaxDuration(u8 **list)
 {
@@ -2753,8 +2785,11 @@ f32 mdlMatAnimMaxDuration(u8 **list)
 
 
 
+/* Read a material colour animation chunk of the model file into a track list node. Reads one material animation chunk
+ * (RMD chunk 0xf0f00080..0xf0f00083 = colour channel 0..3): a 0x14-byte header (name length, count, stride,
+ * duration). */
 // FUN_00320880
-u32 func_00320880(RwStream *stream, MdlMatAnimNode **list, u32 chunkTag, void *clump)
+u32 mdlMatAnimReadChunk(RwStream *stream, MdlMatAnimNode **list, u32 chunkTag, void *clump)
 {
     MdlMatAnimChunkHeader header;
     MdlMatAnimSearch search;
@@ -2782,7 +2817,7 @@ u32 func_00320880(RwStream *stream, MdlMatAnimNode **list, u32 chunkTag, void *c
     RwStreamRead(stream, name, index);
     name[header.nameLength] = 0;
     matchCount = mdlMatAnimCountClumpMatches(clump, (u32)name);
-    search.collector = FUN_00320fb0(matchCount);
+    search.collector = mdlMatAnimCollectorCreate(matchCount);
     search.name = name;
     mdlMatAnimFlagClumpMatches(clump, &search);
     if (allocated != 0) {
@@ -2846,6 +2881,8 @@ u32 func_00320880(RwStream *stream, MdlMatAnimNode **list, u32 chunkTag, void *c
 
 
 
+/* Material callback of the clump walk: appends the material to the collector and continues unless one of its string
+ * user data equals the collector's name. P4 twin mdlMatAnimCollectMaterial. */
 // FUN_00320BA0
 void *mdlMatAnimCollectMaterial(void *material, void *context)
 {
@@ -2977,7 +3014,7 @@ u16 mdlMatAnimCountClumpMatches(void *clump, u32 nameAddress)
 
 
 // FUN_00320FB0
-u32 FUN_00320fb0(u16 capacity)
+u32 mdlMatAnimCollectorCreate(u16 capacity)
 {
     MdlU32List *list;
 
@@ -3033,7 +3070,7 @@ RwTexture *mdlFileCreateTmxTexture(const TmxHeader *image)
     RwTexture *texture;
     u32 status;
 
-    texture = RwTextureCreate(func_0010e880(image));
+    texture = RwTextureCreate(uttmxCreateRasterFromTmx(image));
     status = texture->filterAddressing;
     status = (status & 0xffffff00) | 2;
     texture->filterAddressing = status;

@@ -6664,7 +6664,7 @@ void h_permixefcDestroyMixWordDrawTask(KwlnTask* task)
  * integer-cast, and opt_common_subs-off variants stayed 696/704 nd2; an
  * add-helper variant was 704/704 nd351; retained direct expression. */
 /* W419 offset-first integer inline: nd2/object696 -> nd0/object696; window 704. */
-/* W389 pragma: opt_dead_assignments off preserves retail alpha load placement across draws in func_0018db20 (nd 187 -> 0 MATCH). */
+/* W389 pragma: opt_dead_assignments off preserves retail alpha load placement across draws in h_permixefcDrawPartyPnlSub (nd 187 -> 0 MATCH). */
 #pragma push
 #pragma opt_dead_assignments off
 #pragma pop

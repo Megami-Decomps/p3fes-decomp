@@ -3930,54 +3930,54 @@ void h_campItemOpenItemsTab(CampEquipmentPanelWork* work)
   pair.y = 12.0f;
   pairE8 = pair;
   pairE8.x += 50.0f;
-  func_0018bc10(work->drawBuffer, 0, 2, 1, pairE8, pair, 0, 0, 100.0f, 6, 13);
+  h_permixefcStartTransition(work->drawBuffer, 0, 2, 1, pairE8, pair, 0, 0, 100.0f, 6, 13);
 
   pair.x = 219.0f;
   pair.y = 27.0f;
   pair68 = pair;
   pair68.x += 50.0f;
-  func_0018bc10((work->drawBuffer + 0x44), 0, 2, 1, pair68, pair, 0, 0, 100.0f, 6, 13);
+  h_permixefcStartTransition((work->drawBuffer + 0x44), 0, 2, 1, pair68, pair, 0, 0, 100.0f, 6, 13);
   pair.x = 318.0f;
   pair.y = 27.0f;
   pair70 = pair;
   pair70.x += 50.0f;
-  func_0018bc10((work->drawBuffer + 0xcc), 0, 2, 1, pair70, pair, 0, 0, 100.0f, 6, 13);
+  h_permixefcStartTransition((work->drawBuffer + 0xcc), 0, 2, 1, pair70, pair, 0, 0, 100.0f, 6, 13);
 
   pair.x = 341.0f;
   pair.y = 27.0f;
   pair78 = pair;
   pair78.x += 50.0f;
-  func_0018bc10((work->drawBuffer + 0x110), 0, 2, 1, pair78, pair, 0, 0, 100.0f, 6, 13);
+  h_permixefcStartTransition((work->drawBuffer + 0x110), 0, 2, 1, pair78, pair, 0, 0, 100.0f, 6, 13);
 
   pair.x = 484.0f;
   pair.y = 27.0f;
   pair80 = pair;
   pair80.x += 50.0f;
-  func_0018bc10((work->drawBuffer + 0x154), 0, 2, 1, pair80, pair, 0, 0, 100.0f, 6, 13);
+  h_permixefcStartTransition((work->drawBuffer + 0x154), 0, 2, 1, pair80, pair, 0, 0, 100.0f, 6, 13);
 
   pair.x = 507.0f;
   pair.y = 27.0f;
   pair88 = pair;
   pair88.x += 50.0f;
-  func_0018bc10((work->drawBuffer + 0x198), 0, 2, 1, pair88, pair, 0, 0, 100.0f, 6, 13);
+  h_permixefcStartTransition((work->drawBuffer + 0x198), 0, 2, 1, pair88, pair, 0, 0, 100.0f, 6, 13);
 
   pair.x = 227.0f;
   pair.y = 61.0f;
   pair90 = pair;
   pair90.x -= 50.0f;
-  func_0018bc10((work->drawBuffer + 0x1dc), 0, 2, 1, pair90, pair, 0, 0, 100.0f, 8, 13);
+  h_permixefcStartTransition((work->drawBuffer + 0x1dc), 0, 2, 1, pair90, pair, 0, 0, 100.0f, 8, 13);
 
   pair.x = 247.0f;
   pair.y = 219.0f;
   pair98 = pair;
   pair98.x -= 50.0f;
-  func_0018bc10((work->drawBuffer + 0x220), 0, 2, 1, pair98, pair, 0, 0, 100.0f, 8, 13);
+  h_permixefcStartTransition((work->drawBuffer + 0x220), 0, 2, 1, pair98, pair, 0, 0, 100.0f, 8, 13);
 
   pair.x = 558.0f;
   pair.y = 67.0f;
   pairA0 = pair;
   pairA0.x -= 50.0f;
-  func_0018bc10((work->drawBuffer + 0x7f8), 0, 2, 1, pairA0, pair, 0, 0, 100.0f, 8, 13);
+  h_permixefcStartTransition((work->drawBuffer + 0x7f8), 0, 2, 1, pairA0, pair, 0, 0, 100.0f, 8, 13);
 
   for (row = 0; row < 4; row = row + 1) {
     if (row < work->visibleCount) {
@@ -3988,35 +3988,35 @@ void h_campItemOpenItemsTab(CampEquipmentPanelWork* work)
       pairA8 = pair;
       pairA8.x -= 50.0f;
       index = row * 10;
-      func_0018bc10((work->drawBuffer + (index + 0x1e) * 0x44), 0, 2, 1, pairA8,
+      h_permixefcStartTransition((work->drawBuffer + (index + 0x1e) * 0x44), 0, 2, 1, pairA8,
                     pair, 0, 0, 100.0f, 6, 13);
 
       pair.x = 65.0f;
       pair.y = slotX + 31.0f;
       pairB0 = pair;
       pairB0.x -= 50.0f;
-      func_0018bc10((work->drawBuffer + (index + 0x1f) * 0x44), 0, 2, 1, pairB0,
+      h_permixefcStartTransition((work->drawBuffer + (index + 0x1f) * 0x44), 0, 2, 1, pairB0,
                     pair, 0, 0, 100.0f, 6, 13);
 
       pair.x = 65.0f;
       pair.y = slotX + 45.0f;
       pairB8 = pair;
       pairB8.x -= 50.0f;
-      func_0018bc10((work->drawBuffer + (index + 0x20) * 0x44), 0, 2, 1, pairB8,
+      h_permixefcStartTransition((work->drawBuffer + (index + 0x20) * 0x44), 0, 2, 1, pairB8,
                     pair, 0, 0, 100.0f, 6, 13);
 
       pair.x = 65.0f;
       pair.y = slotX + 64.0f;
       pairC0 = pair;
       pairC0.x -= 50.0f;
-      func_0018bc10((work->drawBuffer + (index + 0x21) * 0x44), 0, 2, 1, pairC0,
+      h_permixefcStartTransition((work->drawBuffer + (index + 0x21) * 0x44), 0, 2, 1, pairC0,
                     pair, 0, 0, 100.0f, 6, 13);
 
       pair.x = 14.0f;
       pair.y = slotX + 2.0f;
       pairC8 = pair;
       pairC8.x -= 50.0f;
-      func_0018bc10((work->drawBuffer + (index + 0x22) * 0x44), 0, 2, 1, pairC8,
+      h_permixefcStartTransition((work->drawBuffer + (index + 0x22) * 0x44), 0, 2, 1, pairC8,
                     pair, 0, 0, 100.0f, 3, 10);
       campEquipmentDrawItems(work)[row * 10 + 0x23].active = 0;
       campEquipmentDrawItems(work)[row * 10 + 0x24].active = 0;
@@ -4036,14 +4036,14 @@ void h_campItemOpenItemsTab(CampEquipmentPanelWork* work)
   pair.y = (f32)0x19f;
   pairD0 = pair;
   pairD0.x -= 50.0f;
-  func_0018bc10((work->drawBuffer + 0x1298), 0, 2, 1, pairD0, pair, 0, 0, 100.0f, 8, 13);
+  h_permixefcStartTransition((work->drawBuffer + 0x1298), 0, 2, 1, pairD0, pair, 0, 0, 100.0f, 8, 13);
   ((CampMenuDrawItem*)work->drawBuffer)[71].active = 0;
 
   pair.x = 239.0f;
   pair.y = (f32)0x19f;
   pairD8 = pair;
   pairD8.x -= 50.0f;
-  func_0018bc10((work->drawBuffer + 0x1364), 0, 2, 1, pairD8, pair, 0, 0, 100.0f, 8, 13);
+  h_permixefcStartTransition((work->drawBuffer + 0x1364), 0, 2, 1, pairD8, pair, 0, 0, 100.0f, 8, 13);
 }
 
 
@@ -4075,42 +4075,42 @@ void h_campItemOpenTargetList(CampEquipmentPanelWork* work)
     position.y = 12.0f;
     tabStart = position;
     position.x = 110.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[0], 0, 2, 0, tabStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[0], 0, 2, 0, tabStart, position, 0, 0, 100.0f, 0, 10);
     position.x = 219.0f;
     position.y = 27.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[1], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[1], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
     position.x = 219.0f;
     position.y = 27.0f;
     menuStart = position;
     position.x = 531.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[2], 0, 2, 1, menuStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[2], 0, 2, 1, menuStart, position, 0, 0, 100.0f, 0, 10);
     position.x = 318.0f;
     position.y = 27.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[3], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[3], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
     position.x = 341.0f;
     position.y = 27.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[4], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[4], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
     position.x = 484.0f;
     position.y = 27.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[5], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[5], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
     position.x = 507.0f;
     position.y = 27.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[6], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[6], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
     position.x = 227.0f;
     position.y = 61.0f;
     panelStart = position;
     position.x = 297.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[7], 0, 2, 0, panelStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[7], 0, 2, 0, panelStart, position, 0, 0, 100.0f, 0, 10);
     position.x = 247.0f;
     position.y = 219.0f;
     detailsStart = position;
     position.x = 297.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[8], 0, 2, 0, detailsStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[8], 0, 2, 0, detailsStart, position, 0, 0, 100.0f, 0, 10);
     position.x = 558.0f;
     position.y = 67.0f;
     tooltipStart = position;
     position.x = 708.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[30], 0, 2, 0, tooltipStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[30], 0, 2, 0, tooltipStart, position, 0, 0, 100.0f, 0, 10);
     for (row = 0; row < 4; row++) {
         if (row < work->visibleCount) {
             rowY = 62.0f + (f32)(row * 85);
@@ -4120,7 +4120,7 @@ void h_campItemOpenTargetList(CampEquipmentPanelWork* work)
                 position.y = 2.0f + rowY;
                 selectionStart = position;
                 position.x += slide;
-                func_0018bc10(&campEquipmentDrawItems(work)[row * RECORDS_PER_ROW + 36], 0, 2, 1, selectionStart, position, 0, 0, 100.0f, 0, 10);
+                h_permixefcStartTransition(&campEquipmentDrawItems(work)[row * RECORDS_PER_ROW + 36], 0, 2, 1, selectionStart, position, 0, 0, 100.0f, 0, 10);
             } else {
                 slide = 27.0f;
                 rowItems = campEquipmentDrawItems(work) + row * RECORDS_PER_ROW;
@@ -4131,27 +4131,27 @@ void h_campItemOpenTargetList(CampEquipmentPanelWork* work)
             firstRowStart = position;
             position.x += slide;
             index = row * RECORDS_PER_ROW;
-            func_0018bc10(&campEquipmentDrawItems(work)[index + 30], 0, 2, 0, firstRowStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[index + 30], 0, 2, 0, firstRowStart, position, 0, 0, 100.0f, 0, 10);
             position.x = 65.0f;
             position.y = 31.0f + rowY;
             secondRowStart = position;
             position.x += slide;
-            func_0018bc10(&campEquipmentDrawItems(work)[index + 31], 0, 2, 0, secondRowStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[index + 31], 0, 2, 0, secondRowStart, position, 0, 0, 100.0f, 0, 10);
             position.x = 65.0f;
             position.y = 45.0f + rowY;
             thirdRowStart = position;
             position.x += slide;
-            func_0018bc10(&campEquipmentDrawItems(work)[index + 32], 0, 2, 0, thirdRowStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[index + 32], 0, 2, 0, thirdRowStart, position, 0, 0, 100.0f, 0, 10);
             position.x = 65.0f;
             position.y = 64.0f + rowY;
             fourthRowStart = position;
             position.x += slide;
-            func_0018bc10(&campEquipmentDrawItems(work)[index + 33], 0, 2, 0, fourthRowStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[index + 33], 0, 2, 0, fourthRowStart, position, 0, 0, 100.0f, 0, 10);
             position.x = 14.0f;
             position.y = 2.0f + rowY;
             titleRowStart = position;
             position.x += slide;
-            func_0018bc10(&campEquipmentDrawItems(work)[index + 34], 0, 2, 0, titleRowStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[index + 34], 0, 2, 0, titleRowStart, position, 0, 0, 100.0f, 0, 10);
             rowItems = campEquipmentDrawItems(work) + row * RECORDS_PER_ROW;
             rowItems[35].active = 0;
         } else {
@@ -4173,16 +4173,16 @@ void h_campItemOpenTargetList(CampEquipmentPanelWork* work)
     }
     position.x = 62.0f;
     position.y = 415.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[70], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[70], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
     position.x = 95.0f;
     position.y = 415.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[71], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[71], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 10);
     position.x = 239.0f;
     position.y = 415.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[73], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 0);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[73], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 0);
     position.x = 453.0f;
     position.y = 415.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[74], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 0);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[74], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 0);
 }
 
 
@@ -4214,42 +4214,42 @@ void h_campItemCloseTargetList(CampEquipmentPanelWork* work)
     position.y = 12.0f;
     tabStart = position;
     tabStart.x = 110.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[0], 0, 2, 0, tabStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[0], 0, 2, 0, tabStart, position, 0, 0, 100.0f, 0, 10);
     position.x = 219.0f;
     position.y = 27.0f;
     menuStart = position;
     menuStart.x = 531.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[1], 0, 2, 1, menuStart, position, 0, 0, 100.0f, 0, 5);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[1], 0, 2, 1, menuStart, position, 0, 0, 100.0f, 0, 5);
     position.x = 531.0f;
     position.y = 27.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[2], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[2], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
     position.x = 318.0f;
     position.y = 27.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[3], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 5);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[3], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 5);
     position.x = 341.0f;
     position.y = 27.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[4], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 5);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[4], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 5);
     position.x = 484.0f;
     position.y = 27.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[5], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 5);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[5], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 5);
     position.x = 507.0f;
     position.y = 27.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[6], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 5);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[6], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 5);
     position.x = 227.0f;
     position.y = 61.0f;
     panelStart = position;
     panelStart.x = 297.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[7], 0, 2, 0, panelStart, position, 0, 0, 100.0f, 0, 5);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[7], 0, 2, 0, panelStart, position, 0, 0, 100.0f, 0, 5);
     position.x = 247.0f;
     position.y = 219.0f;
     detailsStart = position;
     detailsStart.x = 297.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[8], 0, 2, 0, detailsStart, position, 0, 0, 100.0f, 0, 5);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[8], 0, 2, 0, detailsStart, position, 0, 0, 100.0f, 0, 5);
     position.x = 558.0f;
     position.y = 67.0f;
     tooltipStart = position;
     tooltipStart.x = 708.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[30], 0, 2, 0, tooltipStart, position, 0, 0, 100.0f, 0, 5);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[30], 0, 2, 0, tooltipStart, position, 0, 0, 100.0f, 0, 5);
     for (row = 0; row < 4; row++) {
         if (row < work->visibleCount) {
             rowY = 62.0f + (f32)(row * 85);
@@ -4259,7 +4259,7 @@ void h_campItemCloseTargetList(CampEquipmentPanelWork* work)
                 position.y = 2.0f + rowY;
                 selectionStart = position;
                 selectionStart.x += slide;
-                func_0018bc10(&campEquipmentDrawItems(work)[row * RECORDS_PER_ROW + 36], 0, 2, 2, selectionStart, position, 0, 0, 100.0f, 0, 5);
+                h_permixefcStartTransition(&campEquipmentDrawItems(work)[row * RECORDS_PER_ROW + 36], 0, 2, 2, selectionStart, position, 0, 0, 100.0f, 0, 5);
             } else {
                 slide = 27.0f;
                 rowItems = campEquipmentDrawItems(work) + row * RECORDS_PER_ROW;
@@ -4270,27 +4270,27 @@ void h_campItemCloseTargetList(CampEquipmentPanelWork* work)
             firstRowStart = position;
             firstRowStart.x += slide;
             index = row * RECORDS_PER_ROW;
-            func_0018bc10(&campEquipmentDrawItems(work)[index + 30], 0, 2, 0, firstRowStart, position, 0, 0, 100.0f, 0, 5);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[index + 30], 0, 2, 0, firstRowStart, position, 0, 0, 100.0f, 0, 5);
             position.x = 65.0f;
             position.y = 31.0f + rowY;
             secondRowStart = position;
             secondRowStart.x += slide;
-            func_0018bc10(&campEquipmentDrawItems(work)[index + 31], 0, 2, 0, secondRowStart, position, 0, 0, 100.0f, 0, 5);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[index + 31], 0, 2, 0, secondRowStart, position, 0, 0, 100.0f, 0, 5);
             position.x = 65.0f;
             position.y = 45.0f + rowY;
             thirdRowStart = position;
             thirdRowStart.x += slide;
-            func_0018bc10(&campEquipmentDrawItems(work)[index + 32], 0, 2, 0, thirdRowStart, position, 0, 0, 100.0f, 0, 5);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[index + 32], 0, 2, 0, thirdRowStart, position, 0, 0, 100.0f, 0, 5);
             position.x = 65.0f;
             position.y = 64.0f + rowY;
             fourthRowStart = position;
             fourthRowStart.x += slide;
-            func_0018bc10(&campEquipmentDrawItems(work)[index + 33], 0, 2, 0, fourthRowStart, position, 0, 0, 100.0f, 0, 5);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[index + 33], 0, 2, 0, fourthRowStart, position, 0, 0, 100.0f, 0, 5);
             position.x = 14.0f;
             position.y = 2.0f + rowY;
             titleRowStart = position;
             titleRowStart.x += slide;
-            func_0018bc10(&campEquipmentDrawItems(work)[index + 34], 0, 2, 0, titleRowStart, position, 0, 0, 100.0f, 0, 5);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[index + 34], 0, 2, 0, titleRowStart, position, 0, 0, 100.0f, 0, 5);
             rowItems = campEquipmentDrawItems(work) + row * RECORDS_PER_ROW;
             rowItems[35].active = 0;
         } else {
@@ -4312,16 +4312,16 @@ void h_campItemCloseTargetList(CampEquipmentPanelWork* work)
     }
     position.x = 62.0f;
     position.y = 415.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[70], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 5);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[70], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 5);
     position.x = 95.0f;
     position.y = 415.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[71], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[71], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
     position.x = 239.0f;
     position.y = 415.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[73], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 0);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[73], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 0);
     position.x = 453.0f;
     position.y = 415.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[74], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 0);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[74], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 0);
 }
 
 
@@ -4341,50 +4341,50 @@ void h_campItemCloseItemsTab(CampEquipmentPanelWork* work)
 
     position.x = 40.0f;
     position.y = 12.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[0], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[0], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
     position.x = 219.0f;
     position.y = 27.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[1], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[1], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
     position.x = 318.0f;
     position.y = 27.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[3], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[3], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
     position.x = 341.0f;
     position.y = 27.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[4], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[4], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
     position.x = 484.0f;
     position.y = 27.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[5], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[5], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
     position.x = 507.0f;
     position.y = 27.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[6], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[6], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
     position.x = 227.0f;
     position.y = 61.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[7], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[7], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
     position.x = 247.0f;
     position.y = 219.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[8], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[8], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
     position.x = 558.0f;
     position.y = 67.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[30], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[30], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
     for (row = 0; row < 4; row++) {
         if (row < work->visibleCount) {
             rowY = 62.0f + (f32)(row * 85);
             position.x = 65.0f;
             position.y = 8.0f + rowY;
             index = row * RECORDS_PER_ROW;
-            func_0018bc10(&campEquipmentDrawItems(work)[index + 30], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[index + 30], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
             position.x = 65.0f;
             position.y = 31.0f + rowY;
-            func_0018bc10(&campEquipmentDrawItems(work)[index + 31], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[index + 31], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
             position.x = 65.0f;
             position.y = 45.0f + rowY;
-            func_0018bc10(&campEquipmentDrawItems(work)[index + 32], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[index + 32], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
             position.x = 65.0f;
             position.y = 64.0f + rowY;
-            func_0018bc10(&campEquipmentDrawItems(work)[index + 33], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[index + 33], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
             position.x = 14.0f;
             position.y = 2.0f + rowY;
-            func_0018bc10(&campEquipmentDrawItems(work)[index + 34], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[index + 34], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
             rowItems = campEquipmentDrawItems(work) + row * RECORDS_PER_ROW;
             rowItems[35].active = 0;
             rowItems = campEquipmentDrawItems(work) + row * RECORDS_PER_ROW;
@@ -4408,11 +4408,11 @@ void h_campItemCloseItemsTab(CampEquipmentPanelWork* work)
     }
     position.x = 62.0f;
     position.y = 415.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[70], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[70], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
     campEquipmentDrawItems(work)[71].active = 0;
     position.x = 239.0f;
     position.y = 415.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[73], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[73], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 5);
 }
 #pragma pop
 
@@ -4452,7 +4452,7 @@ void h_campItemMoveTargetHighlight(CampEquipmentPanelWork* work, s32 targetSlot)
                 fromTitle = to;
                 fromTitle.x += 27.0f;
                 to.x += slideX;
-                func_0018bc10(&campEquipmentDrawItems(work)[row * 10 + 36], 0, 2, 1, fromTitle, to, 0, 0, 100.0f, 0, 2);
+                h_permixefcStartTransition(&campEquipmentDrawItems(work)[row * 10 + 36], 0, 2, 1, fromTitle, to, 0, 0, 100.0f, 0, 2);
             } else if (row == targetSlot) {
                 slideX = 27.0f;
                 drawItems = campEquipmentDrawItems(work);
@@ -4468,7 +4468,7 @@ void h_campItemMoveTargetHighlight(CampEquipmentPanelWork* work, s32 targetSlot)
                 titleY = 2.0f + rowY;
                 to.y = titleY;
                 to.x += slideX;
-                func_0018bc10(&drawItems[row * 10 + 36], 0, 2, 2, fromLabel, to, 0, 0, 100.0f, 0, 2);
+                h_permixefcStartTransition(&drawItems[row * 10 + 36], 0, 2, 2, fromLabel, to, 0, 0, 100.0f, 0, 2);
             } else {
                 continue;
             }
@@ -4485,7 +4485,7 @@ void h_campItemMoveTargetHighlight(CampEquipmentPanelWork* work, s32 targetSlot)
             to.x = 65.0f;
             to.y = 8.0f + rowY;
             to.x += slideX;
-            func_0018bc10(&drawItems[row * 10 + 30], 0, 2, 0, fromFirst, to, 0, 0, 100.0f, 0, 2);
+            h_permixefcStartTransition(&drawItems[row * 10 + 30], 0, 2, 0, fromFirst, to, 0, 0, 100.0f, 0, 2);
             drawItems = campEquipmentDrawItems(work);
             rowItems = &drawItems[row * 10];
             slot = &rowItems[31];
@@ -4498,7 +4498,7 @@ void h_campItemMoveTargetHighlight(CampEquipmentPanelWork* work, s32 targetSlot)
             to.x = 65.0f;
             to.y = 31.0f + rowY;
             to.x += slideX;
-            func_0018bc10(&drawItems[row * 10 + 31], 0, 2, 0, fromSecond, to, 0, 0, 100.0f, 0, 2);
+            h_permixefcStartTransition(&drawItems[row * 10 + 31], 0, 2, 0, fromSecond, to, 0, 0, 100.0f, 0, 2);
             drawItems = campEquipmentDrawItems(work);
             rowItems = &drawItems[row * 10];
             slot = &rowItems[32];
@@ -4511,7 +4511,7 @@ void h_campItemMoveTargetHighlight(CampEquipmentPanelWork* work, s32 targetSlot)
             to.x = 65.0f;
             to.y = 45.0f + rowY;
             to.x += slideX;
-            func_0018bc10(&drawItems[row * 10 + 32], 0, 2, 0, fromThird, to, 0, 0, 100.0f, 0, 2);
+            h_permixefcStartTransition(&drawItems[row * 10 + 32], 0, 2, 0, fromThird, to, 0, 0, 100.0f, 0, 2);
             drawItems = campEquipmentDrawItems(work);
             rowItems = &drawItems[row * 10];
             slot = &rowItems[33];
@@ -4524,7 +4524,7 @@ void h_campItemMoveTargetHighlight(CampEquipmentPanelWork* work, s32 targetSlot)
             to.x = 65.0f;
             to.y = 64.0f + rowY;
             to.x += slideX;
-            func_0018bc10(&drawItems[row * 10 + 33], 0, 2, 0, fromFourth, to, 0, 0, 100.0f, 0, 2);
+            h_permixefcStartTransition(&drawItems[row * 10 + 33], 0, 2, 0, fromFourth, to, 0, 0, 100.0f, 0, 2);
             drawItems = campEquipmentDrawItems(work);
             rowItems = &drawItems[row * 10];
             slot = &rowItems[34];
@@ -4537,7 +4537,7 @@ void h_campItemMoveTargetHighlight(CampEquipmentPanelWork* work, s32 targetSlot)
             to.x = 14.0f;
             to.y = titleY;
             to.x += slideX;
-            func_0018bc10(&drawItems[row * 10 + 34], 0, 2, 0, fromFifth, to, 0, 0, 100.0f, 0, 2);
+            h_permixefcStartTransition(&drawItems[row * 10 + 34], 0, 2, 0, fromFifth, to, 0, 0, 100.0f, 0, 2);
         }
     }
 }
@@ -4574,42 +4574,42 @@ void FUN_00143ee0(CampEquipmentPanelWork* work)
     position.y = 12.0f;
     tabStart = position;
     position.x = 110.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[0], 0, 2, 0, tabStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[0], 0, 2, 0, tabStart, position, 0, 0, 100.0f, 0, 10);
     position.x = 219.0f;
     position.y = 27.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[1], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[1], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
     position.x = 219.0f;
     position.y = 27.0f;
     menuStart = position;
     position.x = 531.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[2], 0, 2, 1, menuStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[2], 0, 2, 1, menuStart, position, 0, 0, 100.0f, 0, 10);
     position.x = 318.0f;
     position.y = 27.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[3], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[3], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
     position.x = 341.0f;
     position.y = 27.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[4], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[4], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
     position.x = 484.0f;
     position.y = 27.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[5], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[5], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
     position.x = 507.0f;
     position.y = 27.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[6], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[6], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
     position.x = 227.0f;
     position.y = 61.0f;
     panelStart = position;
     position.x = 297.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[7], 0, 2, 0, panelStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[7], 0, 2, 0, panelStart, position, 0, 0, 100.0f, 0, 10);
     position.x = 247.0f;
     position.y = 219.0f;
     detailsStart = position;
     position.x = 297.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[8], 0, 2, 0, detailsStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[8], 0, 2, 0, detailsStart, position, 0, 0, 100.0f, 0, 10);
     position.x = 558.0f;
     position.y = 67.0f;
     tooltipStart = position;
     position.x = 708.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[30], 0, 2, 0, tooltipStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[30], 0, 2, 0, tooltipStart, position, 0, 0, 100.0f, 0, 10);
     for (row = 0; row < 4; row++) {
         if (row < work->visibleCount) {
             rowY = 62.0f + (f32)(row * 85);
@@ -4618,27 +4618,27 @@ void FUN_00143ee0(CampEquipmentPanelWork* work)
             firstRowStart = position;
             position.x += -100.0f;
             index = row * RECORDS_PER_ROW;
-            func_0018bc10(&campEquipmentDrawItems(work)[index + 30], 0, 2, 2, firstRowStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[index + 30], 0, 2, 2, firstRowStart, position, 0, 0, 100.0f, 0, 10);
             position.x = 65.0f;
             position.y = 31.0f + rowY;
             secondRowStart = position;
             position.x += -100.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[index + 31], 0, 2, 2, secondRowStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[index + 31], 0, 2, 2, secondRowStart, position, 0, 0, 100.0f, 0, 10);
             position.x = 65.0f;
             position.y = 45.0f + rowY;
             thirdRowStart = position;
             position.x += -100.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[index + 32], 0, 2, 2, thirdRowStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[index + 32], 0, 2, 2, thirdRowStart, position, 0, 0, 100.0f, 0, 10);
             position.x = 65.0f;
             position.y = 64.0f + rowY;
             fourthRowStart = position;
             position.x += -100.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[index + 33], 0, 2, 2, fourthRowStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[index + 33], 0, 2, 2, fourthRowStart, position, 0, 0, 100.0f, 0, 10);
             position.x = 14.0f;
             position.y = 2.0f + rowY;
             titleRowStart = position;
             position.x += -100.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[index + 34], 0, 2, 2, titleRowStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[index + 34], 0, 2, 2, titleRowStart, position, 0, 0, 100.0f, 0, 10);
             rowItems = campEquipmentDrawItems(work) + row * RECORDS_PER_ROW;
             rowItems[35].active = 0;
         } else {
@@ -4660,16 +4660,16 @@ void FUN_00143ee0(CampEquipmentPanelWork* work)
     }
     position.x = 62.0f;
     position.y = 415.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[70], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[70], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
     position.x = 26.0f;
     position.y = 415.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[72], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[72], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 10);
     position.x = 239.0f;
     position.y = 415.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[73], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 0);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[73], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 0);
     position.x = 453.0f;
     position.y = 415.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[74], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 0);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[74], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 0);
     for (entry = 0; entry < 12; entry++) {
         if (entry < work->listCount) {
             if (entry == work->highlightedSlot) {
@@ -4681,7 +4681,7 @@ void FUN_00143ee0(CampEquipmentPanelWork* work)
             }
             listStart = position;
             listStart.x -= 100.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[entry + 10], 0, 2, 1, listStart, position, 0, 0, 103.0f, 0, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[entry + 10], 0, 2, 1, listStart, position, 0, 0, 103.0f, 0, 10);
         } else {
             campEquipmentDrawItems(work)[entry + 10].active = 0;
         }
@@ -4722,42 +4722,42 @@ void FUN_00144910(CampEquipmentPanelWork* work)
     position.y = 12.0f;
     tabStart = position;
     tabStart.x = 110.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[0], 0, 2, 0, tabStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[0], 0, 2, 0, tabStart, position, 0, 0, 100.0f, 0, 10);
     position.x = 219.0f;
     position.y = 27.0f;
     menuStart = position;
     menuStart.x = 531.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[1], 0, 2, 1, menuStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[1], 0, 2, 1, menuStart, position, 0, 0, 100.0f, 0, 10);
     position.x = 531.0f;
     position.y = 27.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[2], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[2], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
     position.x = 318.0f;
     position.y = 27.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[3], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[3], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 10);
     position.x = 341.0f;
     position.y = 27.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[4], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[4], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 10);
     position.x = 484.0f;
     position.y = 27.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[5], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[5], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 10);
     position.x = 507.0f;
     position.y = 27.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[6], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[6], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 10);
     drawItems = campEquipmentDrawItems(work);
     panelStart = drawItems[7].position;
     position.x = 227.0f;
     position.y = 61.0f;
-    func_0018bc10(&drawItems[7], 0, 2, 0, panelStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&drawItems[7], 0, 2, 0, panelStart, position, 0, 0, 100.0f, 0, 10);
     drawItems = campEquipmentDrawItems(work);
     detailsStart = drawItems[8].position;
     position.x = 247.0f;
     position.y = 219.0f;
-    func_0018bc10(&drawItems[8], 0, 2, 0, detailsStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&drawItems[8], 0, 2, 0, detailsStart, position, 0, 0, 100.0f, 0, 10);
     drawItems = campEquipmentDrawItems(work);
     tooltipStart = drawItems[30].position;
     position.x = 558.0f;
     position.y = 67.0f;
-    func_0018bc10(&drawItems[30], 0, 2, 0, tooltipStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&drawItems[30], 0, 2, 0, tooltipStart, position, 0, 0, 100.0f, 0, 10);
     for (row = 0; row < 4; row++) {
         if (row < work->visibleCount) {
             rowY = 62.0f + (f32)(row * 85);
@@ -4766,27 +4766,27 @@ void FUN_00144910(CampEquipmentPanelWork* work)
             firstRowStart = position;
             firstRowStart.x += -100.0f;
             index = row * RECORDS_PER_ROW;
-            func_0018bc10(&campEquipmentDrawItems(work)[index + 30], 0, 2, 1, firstRowStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[index + 30], 0, 2, 1, firstRowStart, position, 0, 0, 100.0f, 0, 10);
             position.x = 65.0f;
             position.y = 31.0f + rowY;
             secondRowStart = position;
             secondRowStart.x += -100.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[index + 31], 0, 2, 1, secondRowStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[index + 31], 0, 2, 1, secondRowStart, position, 0, 0, 100.0f, 0, 10);
             position.x = 65.0f;
             position.y = 45.0f + rowY;
             thirdRowStart = position;
             thirdRowStart.x += -100.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[index + 32], 0, 2, 1, thirdRowStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[index + 32], 0, 2, 1, thirdRowStart, position, 0, 0, 100.0f, 0, 10);
             position.x = 65.0f;
             position.y = 64.0f + rowY;
             fourthRowStart = position;
             fourthRowStart.x += -100.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[index + 33], 0, 2, 1, fourthRowStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[index + 33], 0, 2, 1, fourthRowStart, position, 0, 0, 100.0f, 0, 10);
             position.x = 14.0f;
             position.y = 2.0f + rowY;
             titleRowStart = position;
             titleRowStart.x += -100.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[index + 34], 0, 2, 1, titleRowStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[index + 34], 0, 2, 1, titleRowStart, position, 0, 0, 100.0f, 0, 10);
             rowItems = campEquipmentDrawItems(work) + row * RECORDS_PER_ROW;
             rowItems[35].active = 0;
         } else {
@@ -4808,16 +4808,16 @@ void FUN_00144910(CampEquipmentPanelWork* work)
     }
     position.x = 62.0f;
     position.y = 415.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[70], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[70], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 10);
     position.x = 26.0f;
     position.y = 415.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[72], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[72], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
     position.x = 239.0f;
     position.y = 415.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[73], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 0);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[73], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 0);
     position.x = 453.0f;
     position.y = 415.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[74], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 0);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[74], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 0);
     for (entry = 0; entry < 12; entry++) {
         if (entry < work->listCount) {
             if (entry == work->highlightedSlot) {
@@ -4829,7 +4829,7 @@ void FUN_00144910(CampEquipmentPanelWork* work)
             }
             listStart = position;
             position.x -= 100.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[entry + 10], 0, 2, 2, listStart, position, 0, 0, 103.0f, 0, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[entry + 10], 0, 2, 2, listStart, position, 0, 0, 103.0f, 0, 10);
         } else {
             campEquipmentDrawItems(work)[entry + 10].active = 0;
         }
@@ -4871,7 +4871,7 @@ void FUN_00145350(CampEquipmentPanelWork* work, s32 hoverSlot)
                 currentY = rowHead[10].y;
                 selectedStart.x = currentX;
                 selectedStart.y = currentY;
-                func_0018bc10(&drawBuffer[index + 10], 0, 2, 0, selectedStart,
+                h_permixefcStartTransition(&drawBuffer[index + 10], 0, 2, 0, selectedStart,
                               end, 0, 0, 103.0f, 0, 2);
             } else if (index == hoverSlot) {
                 CampMenuDrawItem* drawBuffer;
@@ -4887,7 +4887,7 @@ void FUN_00145350(CampEquipmentPanelWork* work, s32 hoverSlot)
                 currentY = rowHead[10].y;
                 hoverStart.x = currentX;
                 hoverStart.y = currentY;
-                func_0018bc10(&drawBuffer[index + 10], 0, 2, 0, hoverStart,
+                h_permixefcStartTransition(&drawBuffer[index + 10], 0, 2, 0, hoverStart,
                               end, 0, 0, 103.0f, 0, 2);
             }
         }
@@ -5224,47 +5224,47 @@ void h_campItemSwitchItemsToEquipment(CampEquipmentPanelWork* work)
     position.y = 12.0f;
     stripSlide0 = position;
     position.x += -100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[0], 0, 2, 2, stripSlide0, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[0], 0, 2, 2, stripSlide0, position, 0, 0, 100.0f, 0, 10);
     position.x = 219.0f;
     position.y = 27.0f;
     stripSlide1 = position;
     position.x += -100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[1], 0, 2, 2, stripSlide1, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[1], 0, 2, 2, stripSlide1, position, 0, 0, 100.0f, 0, 10);
     position.x = 318.0f;
     position.y = 27.0f;
     stripSlide2 = position;
     position.x += -100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[3], 0, 2, 2, stripSlide2, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[3], 0, 2, 2, stripSlide2, position, 0, 0, 100.0f, 0, 10);
     position.x = 341.0f;
     position.y = 27.0f;
     stripSlide3 = position;
     position.x += -100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[4], 0, 2, 2, stripSlide3, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[4], 0, 2, 2, stripSlide3, position, 0, 0, 100.0f, 0, 10);
     position.x = 484.0f;
     position.y = 27.0f;
     stripSlide4 = position;
     position.x += -100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[5], 0, 2, 2, stripSlide4, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[5], 0, 2, 2, stripSlide4, position, 0, 0, 100.0f, 0, 10);
     position.x = 507.0f;
     position.y = 27.0f;
     stripSlide5 = position;
     position.x += -100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[6], 0, 2, 2, stripSlide5, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[6], 0, 2, 2, stripSlide5, position, 0, 0, 100.0f, 0, 10);
     position.x = 227.0f;
     position.y = 61.0f;
     stripSlide6 = position;
     position.x += -100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[7], 0, 2, 2, stripSlide6, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[7], 0, 2, 2, stripSlide6, position, 0, 0, 100.0f, 0, 10);
     position.x = 247.0f;
     position.y = 219.0f;
     stripSlide7 = position;
     position.x += -100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[8], 0, 2, 2, stripSlide7, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[8], 0, 2, 2, stripSlide7, position, 0, 0, 100.0f, 0, 10);
     position.x = 558.0f;
     position.y = 67.0f;
     stripSlide8 = position;
     position.x += -100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[30], 0, 2, 2, stripSlide8, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[30], 0, 2, 2, stripSlide8, position, 0, 0, 100.0f, 0, 10);
     for (i = 0; i < 4; i++) {
         if (i < work->visibleCount) {
             rowY = 62.0f + (f32)(i * 85);
@@ -5272,27 +5272,27 @@ void h_campItemSwitchItemsToEquipment(CampEquipmentPanelWork* work)
             position.y = rowY + 8.0f;
             rowSlide9 = position;
             position.x += -100.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[i * 10 + 30], 0, 2, 2, rowSlide9, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[i * 10 + 30], 0, 2, 2, rowSlide9, position, 0, 0, 100.0f, 0, 10);
             position.x = 65.0f;
             position.y = rowY + 31.0f;
             rowSlide10 = position;
             position.x += -100.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[i * 10 + 31], 0, 2, 2, rowSlide10, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[i * 10 + 31], 0, 2, 2, rowSlide10, position, 0, 0, 100.0f, 0, 10);
             position.x = 65.0f;
             position.y = rowY + 45.0f;
             rowSlide11 = position;
             position.x += -100.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[i * 10 + 32], 0, 2, 2, rowSlide11, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[i * 10 + 32], 0, 2, 2, rowSlide11, position, 0, 0, 100.0f, 0, 10);
             position.x = 65.0f;
             position.y = rowY + 64.0f;
             rowSlide12 = position;
             position.x += -100.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[i * 10 + 33], 0, 2, 2, rowSlide12, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[i * 10 + 33], 0, 2, 2, rowSlide12, position, 0, 0, 100.0f, 0, 10);
             position.x = 14.0f;
             position.y = rowY + 2.0f;
             rowSlide13 = position;
             position.x += -100.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[i * 10 + 34], 0, 2, 2, rowSlide13, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[i * 10 + 34], 0, 2, 2, rowSlide13, position, 0, 0, 100.0f, 0, 10);
             campEquipmentDrawItems(work)[i * 10 + 35].active = 0;
             campEquipmentDrawItems(work)[i * 10 + 36].active = 0;
         } else {
@@ -5309,48 +5309,48 @@ void h_campItemSwitchItemsToEquipment(CampEquipmentPanelWork* work)
     position.y = 415.0f;
     stripSlide14 = position;
     position.x += -100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[70], 0, 2, 2, stripSlide14, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[70], 0, 2, 2, stripSlide14, position, 0, 0, 100.0f, 0, 10);
     campEquipmentDrawItems(work)[71].active = 0;
     position.x = 239.0f;
     position.y = 415.0f;
     stripSlide15 = position;
     position.x += -100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[73], 0, 2, 2, stripSlide15, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[73], 0, 2, 2, stripSlide15, position, 0, 0, 100.0f, 0, 10);
     position.x = 379.0f;
     position.y = 12.0f;
     listSlide16 = position;
     listSlide16.x += 100.0f;
-    func_0018bc10(&work->equipmentRecords[0], 0, 2, 1, listSlide16, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[0], 0, 2, 1, listSlide16, position, 0, 0, 100.0f, 0, 10);
     position.x = 13.0f;
     position.y = 27.0f;
     listSlide17 = position;
     listSlide17.x += 100.0f;
-    func_0018bc10(&work->equipmentRecords[1], 0, 2, 1, listSlide17, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[1], 0, 2, 1, listSlide17, position, 0, 0, 100.0f, 0, 10);
     position.x = 112.0f;
     position.y = 27.0f;
     listSlide18 = position;
     listSlide18.x += 100.0f;
-    func_0018bc10(&work->equipmentRecords[2], 0, 2, 1, listSlide18, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[2], 0, 2, 1, listSlide18, position, 0, 0, 100.0f, 0, 10);
     position.x = 135.0f;
     position.y = 27.0f;
     listSlide19 = position;
     listSlide19.x += 100.0f;
-    func_0018bc10(&work->equipmentRecords[3], 0, 2, 1, listSlide19, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[3], 0, 2, 1, listSlide19, position, 0, 0, 100.0f, 0, 10);
     position.x = 278.0f;
     position.y = 27.0f;
     listSlide20 = position;
     listSlide20.x += 100.0f;
-    func_0018bc10(&work->equipmentRecords[4], 0, 2, 1, listSlide20, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[4], 0, 2, 1, listSlide20, position, 0, 0, 100.0f, 0, 10);
     position.x = 301.0f;
     position.y = 27.0f;
     listSlide21 = position;
     listSlide21.x += 100.0f;
-    func_0018bc10(&work->equipmentRecords[5], 0, 2, 1, listSlide21, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[5], 0, 2, 1, listSlide21, position, 0, 0, 100.0f, 0, 10);
     for (i = 0; i < 4; i++) {
         if (i <= work->visibleCount - 1) {
             position.x = 30.0f;
             position.y = 64.0f + (f32)(i * 85);
-            func_0018bc10(&work->equipmentRecords[i + 10], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->equipmentRecords[i + 10], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 10);
         } else {
             work->equipmentRecords[i + 10].active = 0;
         }
@@ -5359,22 +5359,22 @@ void h_campItemSwitchItemsToEquipment(CampEquipmentPanelWork* work)
     position.y = 61.0f;
     listSlide22 = position;
     listSlide22.x += 100.0f;
-    func_0018bc10(&work->equipmentRecords[20], 0, 2, 1, listSlide22, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[20], 0, 2, 1, listSlide22, position, 0, 0, 100.0f, 0, 10);
     position.x = 124.0f;
     position.y = 219.0f;
     listSlide23 = position;
     listSlide23.x += 100.0f;
-    func_0018bc10(&work->equipmentRecords[21], 0, 2, 1, listSlide23, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[21], 0, 2, 1, listSlide23, position, 0, 0, 100.0f, 0, 10);
     position.x = 226.0f;
     position.y = 415.0f;
     listSlide24 = position;
     listSlide24.x += 100.0f;
-    func_0018bc10(&work->equipmentRecords[31], 0, 2, 1, listSlide24, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[31], 0, 2, 1, listSlide24, position, 0, 0, 100.0f, 0, 10);
     position.x = 439.0f;
     position.y = 415.0f;
     listSlide25 = position;
     listSlide25.x += 100.0f;
-    func_0018bc10(&work->equipmentRecords[32], 0, 2, 1, listSlide25, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[32], 0, 2, 1, listSlide25, position, 0, 0, 100.0f, 0, 10);
 }
 #pragma pop
 
@@ -5423,47 +5423,47 @@ void h_campItemSwitchEquipmentToItems(CampEquipmentPanelWork* work)
     position.y = 12.0f;
     stripSlide0 = position;
     stripSlide0.x += -100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[0], 0, 2, 1, stripSlide0, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[0], 0, 2, 1, stripSlide0, position, 0, 0, 100.0f, 0, 10);
     position.x = 219.0f;
     position.y = 27.0f;
     stripSlide1 = position;
     stripSlide1.x += -100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[1], 0, 2, 1, stripSlide1, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[1], 0, 2, 1, stripSlide1, position, 0, 0, 100.0f, 0, 10);
     position.x = 318.0f;
     position.y = 27.0f;
     stripSlide2 = position;
     stripSlide2.x += -100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[3], 0, 2, 1, stripSlide2, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[3], 0, 2, 1, stripSlide2, position, 0, 0, 100.0f, 0, 10);
     position.x = 341.0f;
     position.y = 27.0f;
     stripSlide3 = position;
     stripSlide3.x += -100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[4], 0, 2, 1, stripSlide3, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[4], 0, 2, 1, stripSlide3, position, 0, 0, 100.0f, 0, 10);
     position.x = 484.0f;
     position.y = 27.0f;
     stripSlide4 = position;
     stripSlide4.x += -100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[5], 0, 2, 1, stripSlide4, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[5], 0, 2, 1, stripSlide4, position, 0, 0, 100.0f, 0, 10);
     position.x = 507.0f;
     position.y = 27.0f;
     stripSlide5 = position;
     stripSlide5.x += -100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[6], 0, 2, 1, stripSlide5, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[6], 0, 2, 1, stripSlide5, position, 0, 0, 100.0f, 0, 10);
     position.x = 227.0f;
     position.y = 61.0f;
     stripSlide6 = position;
     stripSlide6.x += -100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[7], 0, 2, 1, stripSlide6, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[7], 0, 2, 1, stripSlide6, position, 0, 0, 100.0f, 0, 10);
     position.x = 247.0f;
     position.y = 219.0f;
     stripSlide7 = position;
     stripSlide7.x += -100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[8], 0, 2, 1, stripSlide7, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[8], 0, 2, 1, stripSlide7, position, 0, 0, 100.0f, 0, 10);
     position.x = 558.0f;
     position.y = 67.0f;
     stripSlide8 = position;
     stripSlide8.x += -100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[30], 0, 2, 1, stripSlide8, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[30], 0, 2, 1, stripSlide8, position, 0, 0, 100.0f, 0, 10);
     for (i = 0; i < 4; i++) {
         if (i < work->visibleCount) {
             rowY = 62.0f + (f32)(i * 85);
@@ -5471,27 +5471,27 @@ void h_campItemSwitchEquipmentToItems(CampEquipmentPanelWork* work)
             position.y = rowY + 8.0f;
             rowSlide9 = position;
             rowSlide9.x += -100.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[i * 10 + 30], 0, 2, 1, rowSlide9, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[i * 10 + 30], 0, 2, 1, rowSlide9, position, 0, 0, 100.0f, 0, 10);
             position.x = 65.0f;
             position.y = rowY + 31.0f;
             rowSlide10 = position;
             rowSlide10.x += -100.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[i * 10 + 31], 0, 2, 1, rowSlide10, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[i * 10 + 31], 0, 2, 1, rowSlide10, position, 0, 0, 100.0f, 0, 10);
             position.x = 65.0f;
             position.y = rowY + 45.0f;
             rowSlide11 = position;
             rowSlide11.x += -100.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[i * 10 + 32], 0, 2, 1, rowSlide11, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[i * 10 + 32], 0, 2, 1, rowSlide11, position, 0, 0, 100.0f, 0, 10);
             position.x = 65.0f;
             position.y = rowY + 64.0f;
             rowSlide12 = position;
             rowSlide12.x += -100.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[i * 10 + 33], 0, 2, 1, rowSlide12, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[i * 10 + 33], 0, 2, 1, rowSlide12, position, 0, 0, 100.0f, 0, 10);
             position.x = 14.0f;
             position.y = rowY + 2.0f;
             rowSlide13 = position;
             rowSlide13.x += -100.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[i * 10 + 34], 0, 2, 1, rowSlide13, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[i * 10 + 34], 0, 2, 1, rowSlide13, position, 0, 0, 100.0f, 0, 10);
             campEquipmentDrawItems(work)[i * 10 + 35].active = 0;
             campEquipmentDrawItems(work)[i * 10 + 36].active = 0;
         } else {
@@ -5508,48 +5508,48 @@ void h_campItemSwitchEquipmentToItems(CampEquipmentPanelWork* work)
     position.y = 415.0f;
     stripSlide14 = position;
     stripSlide14.x += -100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[70], 0, 2, 1, stripSlide14, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[70], 0, 2, 1, stripSlide14, position, 0, 0, 100.0f, 0, 10);
     campEquipmentDrawItems(work)[71].active = 0;
     position.x = 239.0f;
     position.y = 415.0f;
     stripSlide15 = position;
     stripSlide15.x += -100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[73], 0, 2, 1, stripSlide15, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[73], 0, 2, 1, stripSlide15, position, 0, 0, 100.0f, 0, 10);
     position.x = 379.0f;
     position.y = 12.0f;
     listSlide16 = position;
     position.x += 100.0f;
-    func_0018bc10(&work->equipmentRecords[0], 0, 2, 2, listSlide16, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[0], 0, 2, 2, listSlide16, position, 0, 0, 100.0f, 0, 10);
     position.x = 13.0f;
     position.y = 27.0f;
     listSlide17 = position;
     position.x += 100.0f;
-    func_0018bc10(&work->equipmentRecords[1], 0, 2, 2, listSlide17, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[1], 0, 2, 2, listSlide17, position, 0, 0, 100.0f, 0, 10);
     position.x = 112.0f;
     position.y = 27.0f;
     listSlide18 = position;
     position.x += 100.0f;
-    func_0018bc10(&work->equipmentRecords[2], 0, 2, 2, listSlide18, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[2], 0, 2, 2, listSlide18, position, 0, 0, 100.0f, 0, 10);
     position.x = 135.0f;
     position.y = 27.0f;
     listSlide19 = position;
     position.x += 100.0f;
-    func_0018bc10(&work->equipmentRecords[3], 0, 2, 2, listSlide19, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[3], 0, 2, 2, listSlide19, position, 0, 0, 100.0f, 0, 10);
     position.x = 278.0f;
     position.y = 27.0f;
     listSlide20 = position;
     position.x += 100.0f;
-    func_0018bc10(&work->equipmentRecords[4], 0, 2, 2, listSlide20, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[4], 0, 2, 2, listSlide20, position, 0, 0, 100.0f, 0, 10);
     position.x = 301.0f;
     position.y = 27.0f;
     listSlide21 = position;
     position.x += 100.0f;
-    func_0018bc10(&work->equipmentRecords[5], 0, 2, 2, listSlide21, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[5], 0, 2, 2, listSlide21, position, 0, 0, 100.0f, 0, 10);
     for (i = 0; i < 4; i++) {
         if (i <= work->visibleCount - 1) {
             position.x = 30.0f;
             position.y = 64.0f + (f32)(i * 85);
-            func_0018bc10(&work->equipmentRecords[i + 10], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->equipmentRecords[i + 10], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
         } else {
             work->equipmentRecords[i + 10].active = 0;
         }
@@ -5558,22 +5558,22 @@ void h_campItemSwitchEquipmentToItems(CampEquipmentPanelWork* work)
     position.y = 61.0f;
     listSlide22 = position;
     position.x += 100.0f;
-    func_0018bc10(&work->equipmentRecords[20], 0, 2, 2, listSlide22, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[20], 0, 2, 2, listSlide22, position, 0, 0, 100.0f, 0, 10);
     position.x = 124.0f;
     position.y = 219.0f;
     listSlide23 = position;
     position.x += 100.0f;
-    func_0018bc10(&work->equipmentRecords[21], 0, 2, 2, listSlide23, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[21], 0, 2, 2, listSlide23, position, 0, 0, 100.0f, 0, 10);
     position.x = 226.0f;
     position.y = 415.0f;
     listSlide24 = position;
     position.x += 100.0f;
-    func_0018bc10(&work->equipmentRecords[31], 0, 2, 2, listSlide24, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[31], 0, 2, 2, listSlide24, position, 0, 0, 100.0f, 0, 10);
     position.x = 439.0f;
     position.y = 415.0f;
     listSlide25 = position;
     position.x += 100.0f;
-    func_0018bc10(&work->equipmentRecords[32], 0, 2, 2, listSlide25, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[32], 0, 2, 2, listSlide25, position, 0, 0, 100.0f, 0, 10);
 }
 #pragma pop
 
@@ -5630,39 +5630,39 @@ void h_campItemCloseEquipmentTab(CampEquipmentPanelWork* work)
     position.y = 12.0f;
     overviewStart = position;
     overviewStart.x += startOffsetX;
-    func_0018bc10(&work->equipmentRecords[0], 0, 2, 2, overviewStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[0], 0, 2, 2, overviewStart, position, 0, 0, 100.0f, 0, 10);
     position.x = 13.0f;
     position.y = 27.0f;
     heroStart = position;
     heroStart.x += startOffsetX;
-    func_0018bc10(&work->equipmentRecords[1], 0, 2, 2, heroStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[1], 0, 2, 2, heroStart, position, 0, 0, 100.0f, 0, 10);
     position.x = 112.0f;
     position.y = 27.0f;
     arcanaStart = position;
     arcanaStart.x += startOffsetX;
-    func_0018bc10(&work->equipmentRecords[2], 0, 2, 2, arcanaStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[2], 0, 2, 2, arcanaStart, position, 0, 0, 100.0f, 0, 10);
     position.x = 135.0f;
     position.y = 27.0f;
     levelStart = position;
     levelStart.x += startOffsetX;
-    func_0018bc10(&work->equipmentRecords[3], 0, 2, 2, levelStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[3], 0, 2, 2, levelStart, position, 0, 0, 100.0f, 0, 10);
     position.x = 278.0f;
     position.y = 27.0f;
     equippedStart = position;
     equippedStart.x += startOffsetX;
-    func_0018bc10(&work->equipmentRecords[4], 0, 2, 2, equippedStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[4], 0, 2, 2, equippedStart, position, 0, 0, 100.0f, 0, 10);
     position.x = 301.0f;
     position.y = 27.0f;
     skillStart = position;
     skillStart.x += startOffsetX;
-    func_0018bc10(&work->equipmentRecords[5], 0, 2, 2, skillStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[5], 0, 2, 2, skillStart, position, 0, 0, 100.0f, 0, 10);
     for (row = 0; row < 4; row++) {
         if (row <= work->visibleCount - 1) {
             position.x = 30.0f;
             position.y = 64.0f + (f32)(row * 85);
             rowStart = position;
             rowStart.x += startOffsetX;
-            func_0018bc10(&work->equipmentRecords[row + 10], 0, 2, 2, rowStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->equipmentRecords[row + 10], 0, 2, 2, rowStart, position, 0, 0, 100.0f, 0, 10);
         } else {
             CampMenuDrawItem* item = &work->equipmentRecords[row];
             item[10].active = 0;
@@ -5672,22 +5672,22 @@ void h_campItemCloseEquipmentTab(CampEquipmentPanelWork* work)
     position.y = 61.0f;
     detailStart = position;
     detailStart.x += startOffsetX;
-    func_0018bc10(&work->equipmentRecords[20], 0, 2, 2, detailStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[20], 0, 2, 2, detailStart, position, 0, 0, 100.0f, 0, 10);
     position.x = 124.0f;
     position.y = 219.0f;
     compareStart = position;
     compareStart.x += startOffsetX;
-    func_0018bc10(&work->equipmentRecords[21], 0, 2, 2, compareStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[21], 0, 2, 2, compareStart, position, 0, 0, 100.0f, 0, 10);
     position.x = 226.0f;
     position.y = 415.0f;
     valueStart = position;
     valueStart.x += startOffsetX;
-    func_0018bc10(&work->equipmentRecords[31], 0, 2, 2, valueStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[31], 0, 2, 2, valueStart, position, 0, 0, 100.0f, 0, 10);
     position.x = 439.0f;
     position.y = 415.0f;
     confirmStart = position;
     confirmStart.x += startOffsetX;
-    func_0018bc10(&work->equipmentRecords[32], 0, 2, 2, confirmStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[32], 0, 2, 2, confirmStart, position, 0, 0, 100.0f, 0, 10);
 }
 // FUN_00148880
 void h_campItemDrawEquipmentRecord(const CampMenuDrawItem* item, s32 type, CampEquipmentPanelWork* work)
@@ -5793,39 +5793,39 @@ void h_campItemSwitchEquipmentToKeyItems(CampEquipmentPanelWork* work)
     position.y = 12.0f;
     statusSlide0 = position;
     position.x += -100.0f;
-    func_0018bc10(&work->equipmentRecords[0], 0, 2, 2, statusSlide0, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[0], 0, 2, 2, statusSlide0, position, 0, 0, 100.0f, 0, 10);
     position.x = 13.0f;
     position.y = 27.0f;
     statusSlide1 = position;
     position.x += -100.0f;
-    func_0018bc10(&work->equipmentRecords[1], 0, 2, 2, statusSlide1, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[1], 0, 2, 2, statusSlide1, position, 0, 0, 100.0f, 0, 10);
     position.x = 112.0f;
     position.y = 27.0f;
     statusSlide2 = position;
     position.x += -100.0f;
-    func_0018bc10(&work->equipmentRecords[2], 0, 2, 2, statusSlide2, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[2], 0, 2, 2, statusSlide2, position, 0, 0, 100.0f, 0, 10);
     position.x = 135.0f;
     position.y = 27.0f;
     statusSlide3 = position;
     position.x += -100.0f;
-    func_0018bc10(&work->equipmentRecords[3], 0, 2, 2, statusSlide3, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[3], 0, 2, 2, statusSlide3, position, 0, 0, 100.0f, 0, 10);
     position.x = 278.0f;
     position.y = 27.0f;
     statusSlide4 = position;
     position.x += -100.0f;
-    func_0018bc10(&work->equipmentRecords[4], 0, 2, 2, statusSlide4, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[4], 0, 2, 2, statusSlide4, position, 0, 0, 100.0f, 0, 10);
     position.x = 301.0f;
     position.y = 27.0f;
     statusSlide5 = position;
     position.x += -100.0f;
-    func_0018bc10(&work->equipmentRecords[5], 0, 2, 2, statusSlide5, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[5], 0, 2, 2, statusSlide5, position, 0, 0, 100.0f, 0, 10);
     for (i = 0; i < 4; i++) {
         if (i <= work->visibleCount - 1) {
             position.x = 30.0f;
             position.y = 64.0f + (f32)(i * 85);
             statusSlide6 = position;
             position.x += -100.0f;
-            func_0018bc10(&work->equipmentRecords[i + 10], 0, 2, 2, statusSlide6, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->equipmentRecords[i + 10], 0, 2, 2, statusSlide6, position, 0, 0, 100.0f, 0, 10);
         } else {
             work->equipmentRecords[i + 10].active = 0;
         }
@@ -5834,59 +5834,59 @@ void h_campItemSwitchEquipmentToKeyItems(CampEquipmentPanelWork* work)
     position.y = 61.0f;
     statusSlide7 = position;
     position.x += -100.0f;
-    func_0018bc10(&work->equipmentRecords[20], 0, 2, 2, statusSlide7, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[20], 0, 2, 2, statusSlide7, position, 0, 0, 100.0f, 0, 10);
     position.x = 124.0f;
     position.y = 219.0f;
     statusSlide8 = position;
     position.x += -100.0f;
-    func_0018bc10(&work->equipmentRecords[21], 0, 2, 2, statusSlide8, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[21], 0, 2, 2, statusSlide8, position, 0, 0, 100.0f, 0, 10);
     position.x = 226.0f;
     position.y = 415.0f;
     statusSlide9 = position;
     position.x += -100.0f;
-    func_0018bc10(&work->equipmentRecords[31], 0, 2, 2, statusSlide9, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[31], 0, 2, 2, statusSlide9, position, 0, 0, 100.0f, 0, 10);
     position.x = 439.0f;
     position.y = 415.0f;
     statusSlide10 = position;
     position.x += -100.0f;
-    func_0018bc10(&work->equipmentRecords[32], 0, 2, 2, statusSlide10, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[32], 0, 2, 2, statusSlide10, position, 0, 0, 100.0f, 0, 10);
     position.x = 381.0f;
     position.y = 12.0f;
     itemSlide11 = position;
     itemSlide11.x += 100.0f;
-    func_0018bc10(&work->keyItemRecords[0], 0, 2, 1, itemSlide11, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[0], 0, 2, 1, itemSlide11, position, 0, 0, 100.0f, 0, 10);
     position.x = 13.0f;
     position.y = 27.0f;
     itemSlide12 = position;
     itemSlide12.x += 100.0f;
-    func_0018bc10(&work->keyItemRecords[1], 0, 2, 1, itemSlide12, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[1], 0, 2, 1, itemSlide12, position, 0, 0, 100.0f, 0, 10);
     position.x = 112.0f;
     position.y = 27.0f;
     itemSlide13 = position;
     itemSlide13.x += 100.0f;
-    func_0018bc10(&work->keyItemRecords[2], 0, 2, 1, itemSlide13, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[2], 0, 2, 1, itemSlide13, position, 0, 0, 100.0f, 0, 10);
     position.x = 135.0f;
     position.y = 27.0f;
     itemSlide14 = position;
     itemSlide14.x += 100.0f;
-    func_0018bc10(&work->keyItemRecords[3], 0, 2, 1, itemSlide14, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[3], 0, 2, 1, itemSlide14, position, 0, 0, 100.0f, 0, 10);
     position.x = 273.0f;
     position.y = 27.0f;
     itemSlide15 = position;
     itemSlide15.x += 100.0f;
-    func_0018bc10(&work->keyItemRecords[4], 0, 2, 1, itemSlide15, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[4], 0, 2, 1, itemSlide15, position, 0, 0, 100.0f, 0, 10);
     position.x = 301.0f;
     position.y = 27.0f;
     itemSlide16 = position;
     itemSlide16.x += 100.0f;
-    func_0018bc10(&work->keyItemRecords[5], 0, 2, 1, itemSlide16, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[5], 0, 2, 1, itemSlide16, position, 0, 0, 100.0f, 0, 10);
     for (i = 0; i < 4; i++) {
         if (i <= work->visibleCount - 1) {
             position.x = 610.0f;
             position.y = 64.0f + (f32)(i * 85);
             itemSlide17 = position;
             itemSlide17.x += 100.0f;
-            func_0018bc10(&work->keyItemRecords[i + 10], 0, 2, 1, itemSlide17, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->keyItemRecords[i + 10], 0, 2, 1, itemSlide17, position, 0, 0, 100.0f, 0, 10);
         } else {
             work->keyItemRecords[i + 10].active = 0;
         }
@@ -5895,22 +5895,22 @@ void h_campItemSwitchEquipmentToKeyItems(CampEquipmentPanelWork* work)
     position.y = 61.0f;
     itemSlide18 = position;
     itemSlide18.x += 100.0f;
-    func_0018bc10(&work->keyItemRecords[20], 0, 2, 1, itemSlide18, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[20], 0, 2, 1, itemSlide18, position, 0, 0, 100.0f, 0, 10);
     position.x = 67.0f;
     position.y = 219.0f;
     itemSlide19 = position;
     itemSlide19.x += 100.0f;
-    func_0018bc10(&work->keyItemRecords[21], 0, 2, 1, itemSlide19, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[21], 0, 2, 1, itemSlide19, position, 0, 0, 100.0f, 0, 10);
     position.x = 226.0f;
     position.y = 415.0f;
     itemSlide20 = position;
     itemSlide20.x += 100.0f;
-    func_0018bc10(&work->keyItemRecords[30], 0, 2, 1, itemSlide20, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[30], 0, 2, 1, itemSlide20, position, 0, 0, 100.0f, 0, 10);
     position.x = 561.0f;
     position.y = 415.0f;
     itemSlide21 = position;
     itemSlide21.x += 100.0f;
-    func_0018bc10(&work->keyItemRecords[31], 0, 2, 1, itemSlide21, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[31], 0, 2, 1, itemSlide21, position, 0, 0, 100.0f, 0, 10);
 }
 #pragma pop
 #undef spe8
@@ -5977,66 +5977,66 @@ void h_campItemSwitchKeyItemsToItems(CampEquipmentPanelWork* work)
     position.y = 12.0f;
     stripSlide0 = position;
     stripSlide0.x += 100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[0], 0, 2, 1, stripSlide0, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[0], 0, 2, 1, stripSlide0, position, 0, 0, 100.0f, 0, 10);
     position.x = 219.0f;
     position.y = 27.0f;
     stripSlide1 = position;
     stripSlide1.x += 100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[1], 0, 2, 1, stripSlide1, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[1], 0, 2, 1, stripSlide1, position, 0, 0, 100.0f, 0, 10);
     position.x = 318.0f;
     position.y = 27.0f;
     stripSlide2 = position;
     stripSlide2.x += 100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[3], 0, 2, 1, stripSlide2, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[3], 0, 2, 1, stripSlide2, position, 0, 0, 100.0f, 0, 10);
     position.x = 341.0f;
     position.y = 27.0f;
     stripSlide3 = position;
     stripSlide3.x += 100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[4], 0, 2, 1, stripSlide3, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[4], 0, 2, 1, stripSlide3, position, 0, 0, 100.0f, 0, 10);
     position.x = 484.0f;
     position.y = 27.0f;
     stripSlide4 = position;
     stripSlide4.x += 100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[5], 0, 2, 1, stripSlide4, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[5], 0, 2, 1, stripSlide4, position, 0, 0, 100.0f, 0, 10);
     position.x = 507.0f;
     position.y = 27.0f;
     stripSlide5 = position;
     stripSlide5.x += 100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[6], 0, 2, 1, stripSlide5, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[6], 0, 2, 1, stripSlide5, position, 0, 0, 100.0f, 0, 10);
     position.x = 227.0f;
     position.y = 61.0f;
     stripSlide6 = position;
     stripSlide6.x += 100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[7], 0, 2, 1, stripSlide6, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[7], 0, 2, 1, stripSlide6, position, 0, 0, 100.0f, 0, 10);
     position.x = 247.0f;
     position.y = 219.0f;
     stripSlide7 = position;
     stripSlide7.x += 100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[8], 0, 2, 1, stripSlide7, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[8], 0, 2, 1, stripSlide7, position, 0, 0, 100.0f, 0, 10);
     position.x = 558.0f;
     position.y = 67.0f;
     stripSlide8 = position;
     stripSlide8.x += 100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[30], 0, 2, 1, stripSlide8, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[30], 0, 2, 1, stripSlide8, position, 0, 0, 100.0f, 0, 10);
     for (i = 0; i < 4; i++) {
         if (i < work->visibleCount) {
             rowY = 62.0f + (f32)(i * 85);
             position.x = 65.0f;
             position.y = rowY + 8.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[i * 10 + 30], 0, 2, 1, position, position, 0, 0, 100.0f, 7, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[i * 10 + 30], 0, 2, 1, position, position, 0, 0, 100.0f, 7, 10);
             position.x = 65.0f;
             position.y = rowY + 31.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[i * 10 + 31], 0, 2, 1, position, position, 0, 0, 100.0f, 7, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[i * 10 + 31], 0, 2, 1, position, position, 0, 0, 100.0f, 7, 10);
             position.x = 65.0f;
             position.y = rowY + 45.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[i * 10 + 32], 0, 2, 1, position, position, 0, 0, 100.0f, 7, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[i * 10 + 32], 0, 2, 1, position, position, 0, 0, 100.0f, 7, 10);
             position.x = 65.0f;
             position.y = rowY + 64.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[i * 10 + 33], 0, 2, 1, position, position, 0, 0, 100.0f, 7, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[i * 10 + 33], 0, 2, 1, position, position, 0, 0, 100.0f, 7, 10);
             position.x = 14.0f;
             position.y = rowY + 2.0f;
             campEquipmentDrawItems(work)[i * 10 + 34].alpha = 0;
-            func_0018bc10(&campEquipmentDrawItems(work)[i * 10 + 34], 0, 2, 0, position, position, 0, 0, 100.0f, 9, 10);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[i * 10 + 34], 0, 2, 0, position, position, 0, 0, 100.0f, 9, 10);
             campEquipmentDrawItems(work)[i * 10 + 35].active = 0;
             campEquipmentDrawItems(work)[i * 10 + 36].active = 0;
         } else {
@@ -6053,43 +6053,43 @@ void h_campItemSwitchKeyItemsToItems(CampEquipmentPanelWork* work)
     position.y = 415.0f;
     stripSlide9 = position;
     stripSlide9.x += 100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[70], 0, 2, 1, stripSlide9, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[70], 0, 2, 1, stripSlide9, position, 0, 0, 100.0f, 0, 10);
     campEquipmentDrawItems(work)[71].active = 0;
     position.x = 239.0f;
     position.y = 415.0f;
     stripSlide10 = position;
     stripSlide10.x += 100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[73], 0, 2, 1, stripSlide10, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[73], 0, 2, 1, stripSlide10, position, 0, 0, 100.0f, 0, 10);
     position.x = 381.0f;
     position.y = 12.0f;
     itemSlide11 = position;
     position.x += -100.0f;
-    func_0018bc10(&work->keyItemRecords[0], 0, 2, 2, itemSlide11, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[0], 0, 2, 2, itemSlide11, position, 0, 0, 100.0f, 0, 10);
     position.x = 13.0f;
     position.y = 27.0f;
     itemSlide12 = position;
     position.x += -100.0f;
-    func_0018bc10(&work->keyItemRecords[1], 0, 2, 2, itemSlide12, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[1], 0, 2, 2, itemSlide12, position, 0, 0, 100.0f, 0, 10);
     position.x = 112.0f;
     position.y = 27.0f;
     itemSlide13 = position;
     position.x += -100.0f;
-    func_0018bc10(&work->keyItemRecords[2], 0, 2, 2, itemSlide13, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[2], 0, 2, 2, itemSlide13, position, 0, 0, 100.0f, 0, 10);
     position.x = 135.0f;
     position.y = 27.0f;
     itemSlide14 = position;
     position.x += -100.0f;
-    func_0018bc10(&work->keyItemRecords[3], 0, 2, 2, itemSlide14, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[3], 0, 2, 2, itemSlide14, position, 0, 0, 100.0f, 0, 10);
     position.x = 273.0f;
     position.y = 27.0f;
     itemSlide15 = position;
     position.x += -100.0f;
-    func_0018bc10(&work->keyItemRecords[4], 0, 2, 2, itemSlide15, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[4], 0, 2, 2, itemSlide15, position, 0, 0, 100.0f, 0, 10);
     position.x = 301.0f;
     position.y = 27.0f;
     itemSlide16 = position;
     position.x += -100.0f;
-    func_0018bc10(&work->keyItemRecords[5], 0, 2, 2, itemSlide16, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[5], 0, 2, 2, itemSlide16, position, 0, 0, 100.0f, 0, 10);
     for (i = 0; i < 4; i++) {
         if (i <= work->visibleCount - 1) {
             position.x = 610.0f;
@@ -6097,7 +6097,7 @@ void h_campItemSwitchKeyItemsToItems(CampEquipmentPanelWork* work)
             itemSlide17 = position;
             position.x = -45.0f;
             work->keyItemRecords[i + 10].alpha = 0;
-            func_0018bc10(&work->keyItemRecords[i + 10], 0, 2, 0, itemSlide17, position, 0, 0, 100.0f, 0, 8);
+            h_permixefcStartTransition(&work->keyItemRecords[i + 10], 0, 2, 0, itemSlide17, position, 0, 0, 100.0f, 0, 8);
         } else {
             work->keyItemRecords[i + 10].active = 0;
         }
@@ -6106,22 +6106,22 @@ void h_campItemSwitchKeyItemsToItems(CampEquipmentPanelWork* work)
     position.y = 61.0f;
     itemSlide18 = position;
     position.x += -100.0f;
-    func_0018bc10(&work->keyItemRecords[20], 0, 2, 2, itemSlide18, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[20], 0, 2, 2, itemSlide18, position, 0, 0, 100.0f, 0, 10);
     position.x = 67.0f;
     position.y = 219.0f;
     itemSlide19 = position;
     position.x += -100.0f;
-    func_0018bc10(&work->keyItemRecords[21], 0, 2, 2, itemSlide19, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[21], 0, 2, 2, itemSlide19, position, 0, 0, 100.0f, 0, 10);
     position.x = 226.0f;
     position.y = 415.0f;
     itemSlide20 = position;
     position.x += -100.0f;
-    func_0018bc10(&work->keyItemRecords[30], 0, 2, 2, itemSlide20, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[30], 0, 2, 2, itemSlide20, position, 0, 0, 100.0f, 0, 10);
     position.x = 561.0f;
     position.y = 415.0f;
     itemSlide21 = position;
     position.x += -100.0f;
-    func_0018bc10(&work->keyItemRecords[31], 0, 2, 2, itemSlide21, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[31], 0, 2, 2, itemSlide21, position, 0, 0, 100.0f, 0, 10);
 }
 #pragma pop
 
@@ -6165,65 +6165,65 @@ void h_campItemSwitchItemsToKeyItems(CampEquipmentPanelWork* work)
     position.y = 12.0f;
     stripSlide0 = position;
     position.x += 100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[0], 0, 2, 2, stripSlide0, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[0], 0, 2, 2, stripSlide0, position, 0, 0, 100.0f, 0, 10);
     position.x = 219.0f;
     position.y = 27.0f;
     stripSlide1 = position;
     position.x += 100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[1], 0, 2, 2, stripSlide1, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[1], 0, 2, 2, stripSlide1, position, 0, 0, 100.0f, 0, 10);
     position.x = 318.0f;
     position.y = 27.0f;
     stripSlide2 = position;
     position.x += 100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[3], 0, 2, 2, stripSlide2, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[3], 0, 2, 2, stripSlide2, position, 0, 0, 100.0f, 0, 10);
     position.x = 341.0f;
     position.y = 27.0f;
     stripSlide3 = position;
     position.x += 100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[4], 0, 2, 2, stripSlide3, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[4], 0, 2, 2, stripSlide3, position, 0, 0, 100.0f, 0, 10);
     position.x = 484.0f;
     position.y = 27.0f;
     stripSlide4 = position;
     position.x += 100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[5], 0, 2, 2, stripSlide4, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[5], 0, 2, 2, stripSlide4, position, 0, 0, 100.0f, 0, 10);
     position.x = 507.0f;
     position.y = 27.0f;
     stripSlide5 = position;
     position.x += 100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[6], 0, 2, 2, stripSlide5, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[6], 0, 2, 2, stripSlide5, position, 0, 0, 100.0f, 0, 10);
     position.x = 227.0f;
     position.y = 61.0f;
     stripSlide6 = position;
     position.x += 100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[7], 0, 2, 2, stripSlide6, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[7], 0, 2, 2, stripSlide6, position, 0, 0, 100.0f, 0, 10);
     position.x = 247.0f;
     position.y = 219.0f;
     stripSlide7 = position;
     position.x += 100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[8], 0, 2, 2, stripSlide7, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[8], 0, 2, 2, stripSlide7, position, 0, 0, 100.0f, 0, 10);
     position.x = 558.0f;
     position.y = 67.0f;
     stripSlide8 = position;
     position.x += 100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[30], 0, 2, 2, stripSlide8, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[30], 0, 2, 2, stripSlide8, position, 0, 0, 100.0f, 0, 10);
     for (i = 0; i < 4; i++) {
         if (i < work->visibleCount) {
             rowY = 62.0f + (f32)(i * 85);
             position.x = 65.0f;
             position.y = rowY + 8.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[i * 10 + 30], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 4);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[i * 10 + 30], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 4);
             position.x = 65.0f;
             position.y = rowY + 31.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[i * 10 + 31], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 4);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[i * 10 + 31], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 4);
             position.x = 65.0f;
             position.y = rowY + 45.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[i * 10 + 32], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 4);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[i * 10 + 32], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 4);
             position.x = 65.0f;
             position.y = rowY + 64.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[i * 10 + 33], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 4);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[i * 10 + 33], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 4);
             position.x = 14.0f;
             position.y = rowY + 2.0f;
-            func_0018bc10(&campEquipmentDrawItems(work)[i * 10 + 34], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 2);
+            h_permixefcStartTransition(&campEquipmentDrawItems(work)[i * 10 + 34], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 2);
             campEquipmentDrawItems(work)[i * 10 + 35].active = 0;
             campEquipmentDrawItems(work)[i * 10 + 36].active = 0;
         } else {
@@ -6240,43 +6240,43 @@ void h_campItemSwitchItemsToKeyItems(CampEquipmentPanelWork* work)
     position.y = 415.0f;
     stripSlide9 = position;
     position.x += 100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[70], 0, 2, 2, stripSlide9, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[70], 0, 2, 2, stripSlide9, position, 0, 0, 100.0f, 0, 10);
     campEquipmentDrawItems(work)[71].active = 0;
     position.x = 239.0f;
     position.y = 415.0f;
     stripSlide10 = position;
     position.x += 100.0f;
-    func_0018bc10(&campEquipmentDrawItems(work)[73], 0, 2, 2, stripSlide10, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&campEquipmentDrawItems(work)[73], 0, 2, 2, stripSlide10, position, 0, 0, 100.0f, 0, 10);
     position.x = 381.0f;
     position.y = 12.0f;
     itemSlide11 = position;
     itemSlide11.x += -100.0f;
-    func_0018bc10(&work->keyItemRecords[0], 0, 2, 1, itemSlide11, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[0], 0, 2, 1, itemSlide11, position, 0, 0, 100.0f, 0, 10);
     position.x = 13.0f;
     position.y = 27.0f;
     itemSlide12 = position;
     itemSlide12.x += -100.0f;
-    func_0018bc10(&work->keyItemRecords[1], 0, 2, 1, itemSlide12, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[1], 0, 2, 1, itemSlide12, position, 0, 0, 100.0f, 0, 10);
     position.x = 112.0f;
     position.y = 27.0f;
     itemSlide13 = position;
     itemSlide13.x += -100.0f;
-    func_0018bc10(&work->keyItemRecords[2], 0, 2, 1, itemSlide13, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[2], 0, 2, 1, itemSlide13, position, 0, 0, 100.0f, 0, 10);
     position.x = 135.0f;
     position.y = 27.0f;
     itemSlide14 = position;
     itemSlide14.x += -100.0f;
-    func_0018bc10(&work->keyItemRecords[3], 0, 2, 1, itemSlide14, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[3], 0, 2, 1, itemSlide14, position, 0, 0, 100.0f, 0, 10);
     position.x = 273.0f;
     position.y = 27.0f;
     itemSlide15 = position;
     itemSlide15.x += -100.0f;
-    func_0018bc10(&work->keyItemRecords[4], 0, 2, 1, itemSlide15, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[4], 0, 2, 1, itemSlide15, position, 0, 0, 100.0f, 0, 10);
     position.x = 301.0f;
     position.y = 27.0f;
     itemSlide16 = position;
     itemSlide16.x += -100.0f;
-    func_0018bc10(&work->keyItemRecords[5], 0, 2, 1, itemSlide16, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[5], 0, 2, 1, itemSlide16, position, 0, 0, 100.0f, 0, 10);
     for (i = 0; i < 4; i++) {
         if (i <= work->visibleCount - 1) {
             position.x = 610.0f;
@@ -6284,7 +6284,7 @@ void h_campItemSwitchItemsToKeyItems(CampEquipmentPanelWork* work)
             itemSlide17 = position;
             itemSlide17.x -= 610.0f;
             work->keyItemRecords[i + 10].alpha = 0;
-            func_0018bc10(&work->keyItemRecords[i + 10], 0, 2, 0, itemSlide17, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->keyItemRecords[i + 10], 0, 2, 0, itemSlide17, position, 0, 0, 100.0f, 0, 10);
         } else {
             work->keyItemRecords[i + 10].active = 0;
         }
@@ -6293,22 +6293,22 @@ void h_campItemSwitchItemsToKeyItems(CampEquipmentPanelWork* work)
     position.y = 61.0f;
     itemSlide18 = position;
     itemSlide18.x += -100.0f;
-    func_0018bc10(&work->keyItemRecords[20], 0, 2, 1, itemSlide18, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[20], 0, 2, 1, itemSlide18, position, 0, 0, 100.0f, 0, 10);
     position.x = 67.0f;
     position.y = 219.0f;
     itemSlide19 = position;
     itemSlide19.x += -100.0f;
-    func_0018bc10(&work->keyItemRecords[21], 0, 2, 1, itemSlide19, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[21], 0, 2, 1, itemSlide19, position, 0, 0, 100.0f, 0, 10);
     position.x = 226.0f;
     position.y = 415.0f;
     itemSlide20 = position;
     itemSlide20.x += -100.0f;
-    func_0018bc10(&work->keyItemRecords[30], 0, 2, 1, itemSlide20, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[30], 0, 2, 1, itemSlide20, position, 0, 0, 100.0f, 0, 10);
     position.x = 561.0f;
     position.y = 415.0f;
     itemSlide21 = position;
     itemSlide21.x += -100.0f;
-    func_0018bc10(&work->keyItemRecords[31], 0, 2, 1, itemSlide21, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[31], 0, 2, 1, itemSlide21, position, 0, 0, 100.0f, 0, 10);
 }
 #pragma pop
 
@@ -6350,39 +6350,39 @@ void h_campItemSwitchKeyItemsToEquipment(CampEquipmentPanelWork* work)
     position.y = 12.0f;
     statusStart0 = position;
     statusStart0.x += -100.0f;
-    func_0018bc10(&work->equipmentRecords[0], 0, 2, 1, statusStart0, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[0], 0, 2, 1, statusStart0, position, 0, 0, 100.0f, 0, 10);
     position.x = 13.0f;
     position.y = 27.0f;
     statusStart1 = position;
     statusStart1.x += -100.0f;
-    func_0018bc10(&work->equipmentRecords[1], 0, 2, 1, statusStart1, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[1], 0, 2, 1, statusStart1, position, 0, 0, 100.0f, 0, 10);
     position.x = 112.0f;
     position.y = 27.0f;
     statusStart2 = position;
     statusStart2.x += -100.0f;
-    func_0018bc10(&work->equipmentRecords[2], 0, 2, 1, statusStart2, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[2], 0, 2, 1, statusStart2, position, 0, 0, 100.0f, 0, 10);
     position.x = 135.0f;
     position.y = 27.0f;
     statusStart3 = position;
     statusStart3.x += -100.0f;
-    func_0018bc10(&work->equipmentRecords[3], 0, 2, 1, statusStart3, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[3], 0, 2, 1, statusStart3, position, 0, 0, 100.0f, 0, 10);
     position.x = 278.0f;
     position.y = 27.0f;
     statusStart4 = position;
     statusStart4.x += -100.0f;
-    func_0018bc10(&work->equipmentRecords[4], 0, 2, 1, statusStart4, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[4], 0, 2, 1, statusStart4, position, 0, 0, 100.0f, 0, 10);
     position.x = 301.0f;
     position.y = 27.0f;
     statusStart5 = position;
     statusStart5.x += -100.0f;
-    func_0018bc10(&work->equipmentRecords[5], 0, 2, 1, statusStart5, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[5], 0, 2, 1, statusStart5, position, 0, 0, 100.0f, 0, 10);
     for (i = 0; i < 4; i++) {
         if (i <= work->visibleCount - 1) {
             position.x = 30.0f;
             position.y = 64.0f + (f32)(i * 85);
             statusRowStart = position;
             statusRowStart.x += -100.0f;
-            func_0018bc10(&work->equipmentRecords[i + 10], 0, 2, 1, statusRowStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->equipmentRecords[i + 10], 0, 2, 1, statusRowStart, position, 0, 0, 100.0f, 0, 10);
         } else {
             work->equipmentRecords[i + 10].active = 0;
         }
@@ -6391,59 +6391,59 @@ void h_campItemSwitchKeyItemsToEquipment(CampEquipmentPanelWork* work)
     position.y = 61.0f;
     statusStart20 = position;
     statusStart20.x += -100.0f;
-    func_0018bc10(&work->equipmentRecords[20], 0, 2, 1, statusStart20, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[20], 0, 2, 1, statusStart20, position, 0, 0, 100.0f, 0, 10);
     position.x = 124.0f;
     position.y = 219.0f;
     statusStart21 = position;
     statusStart21.x += -100.0f;
-    func_0018bc10(&work->equipmentRecords[21], 0, 2, 1, statusStart21, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[21], 0, 2, 1, statusStart21, position, 0, 0, 100.0f, 0, 10);
     position.x = 226.0f;
     position.y = 415.0f;
     statusStart31 = position;
     statusStart31.x += -100.0f;
-    func_0018bc10(&work->equipmentRecords[31], 0, 2, 1, statusStart31, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[31], 0, 2, 1, statusStart31, position, 0, 0, 100.0f, 0, 10);
     position.x = 439.0f;
     position.y = 415.0f;
     statusStart32 = position;
     statusStart32.x += -100.0f;
-    func_0018bc10(&work->equipmentRecords[32], 0, 2, 1, statusStart32, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->equipmentRecords[32], 0, 2, 1, statusStart32, position, 0, 0, 100.0f, 0, 10);
     position.x = 381.0f;
     position.y = 12.0f;
     itemStart0 = position;
     position.x += 100.0f;
-    func_0018bc10(&work->keyItemRecords[0], 0, 2, 2, itemStart0, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[0], 0, 2, 2, itemStart0, position, 0, 0, 100.0f, 0, 10);
     position.x = 13.0f;
     position.y = 27.0f;
     itemStart1 = position;
     position.x += 100.0f;
-    func_0018bc10(&work->keyItemRecords[1], 0, 2, 2, itemStart1, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[1], 0, 2, 2, itemStart1, position, 0, 0, 100.0f, 0, 10);
     position.x = 112.0f;
     position.y = 27.0f;
     itemStart2 = position;
     position.x += 100.0f;
-    func_0018bc10(&work->keyItemRecords[2], 0, 2, 2, itemStart2, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[2], 0, 2, 2, itemStart2, position, 0, 0, 100.0f, 0, 10);
     position.x = 135.0f;
     position.y = 27.0f;
     itemStart3 = position;
     position.x += 100.0f;
-    func_0018bc10(&work->keyItemRecords[3], 0, 2, 2, itemStart3, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[3], 0, 2, 2, itemStart3, position, 0, 0, 100.0f, 0, 10);
     position.x = 273.0f;
     position.y = 27.0f;
     itemStart4 = position;
     position.x += 100.0f;
-    func_0018bc10(&work->keyItemRecords[4], 0, 2, 2, itemStart4, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[4], 0, 2, 2, itemStart4, position, 0, 0, 100.0f, 0, 10);
     position.x = 301.0f;
     position.y = 27.0f;
     itemStart5 = position;
     position.x += 100.0f;
-    func_0018bc10(&work->keyItemRecords[5], 0, 2, 2, itemStart5, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[5], 0, 2, 2, itemStart5, position, 0, 0, 100.0f, 0, 10);
     for (i = 0; i < 4; i++) {
         if (i <= work->visibleCount - 1) {
             position.x = 610.0f;
             position.y = 64.0f + (f32)(i * 85);
             itemRowStart = position;
             position.x += 100.0f;
-            func_0018bc10(&work->keyItemRecords[i + 10], 0, 2, 2, itemRowStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->keyItemRecords[i + 10], 0, 2, 2, itemRowStart, position, 0, 0, 100.0f, 0, 10);
         } else {
             work->keyItemRecords[i + 10].active = 0;
         }
@@ -6452,22 +6452,22 @@ void h_campItemSwitchKeyItemsToEquipment(CampEquipmentPanelWork* work)
     position.y = 61.0f;
     itemStart20 = position;
     position.x += 100.0f;
-    func_0018bc10(&work->keyItemRecords[20], 0, 2, 2, itemStart20, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[20], 0, 2, 2, itemStart20, position, 0, 0, 100.0f, 0, 10);
     position.x = 67.0f;
     position.y = 219.0f;
     itemStart21 = position;
     position.x += 100.0f;
-    func_0018bc10(&work->keyItemRecords[21], 0, 2, 2, itemStart21, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[21], 0, 2, 2, itemStart21, position, 0, 0, 100.0f, 0, 10);
     position.x = 226.0f;
     position.y = 415.0f;
     itemStart30 = position;
     position.x += 100.0f;
-    func_0018bc10(&work->keyItemRecords[30], 0, 2, 2, itemStart30, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[30], 0, 2, 2, itemStart30, position, 0, 0, 100.0f, 0, 10);
     position.x = 561.0f;
     position.y = 415.0f;
     itemStart31 = position;
     position.x += 100.0f;
-    func_0018bc10(&work->keyItemRecords[31], 0, 2, 2, itemStart31, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[31], 0, 2, 2, itemStart31, position, 0, 0, 100.0f, 0, 10);
 }
 #pragma pop
 
@@ -6492,37 +6492,37 @@ void h_campItemCloseKeyItemsTab(CampEquipmentPanelWork* work)
     position.y = 12.0f;
     entry0Start = position;
     entry0Start.x = entry0Start.x + horizontalOffset;
-    func_0018bc10(work->keyItemRecords, 0, 2, 2, entry0Start, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(work->keyItemRecords, 0, 2, 2, entry0Start, position, 0, 0, 100.0f, 0, 10);
 
     position.x = 13.0f;
     position.y = 27.0f;
     entry1Start = position;
     entry1Start.x = entry1Start.x + horizontalOffset;
-    func_0018bc10(&work->keyItemRecords[1], 0, 2, 2, entry1Start, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[1], 0, 2, 2, entry1Start, position, 0, 0, 100.0f, 0, 10);
 
     position.x = 112.0f;
     position.y = 27.0f;
     entry2Start = position;
     entry2Start.x = entry2Start.x + horizontalOffset;
-    func_0018bc10(&work->keyItemRecords[2], 0, 2, 2, entry2Start, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[2], 0, 2, 2, entry2Start, position, 0, 0, 100.0f, 0, 10);
 
     position.x = 135.0f;
     position.y = 27.0f;
     entry3Start = position;
     entry3Start.x = entry3Start.x + horizontalOffset;
-    func_0018bc10(&work->keyItemRecords[3], 0, 2, 2, entry3Start, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[3], 0, 2, 2, entry3Start, position, 0, 0, 100.0f, 0, 10);
 
     position.x = 273.0f;
     position.y = 27.0f;
     entry4Start = position;
     entry4Start.x = entry4Start.x + horizontalOffset;
-    func_0018bc10(&work->keyItemRecords[4], 0, 2, 2, entry4Start, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[4], 0, 2, 2, entry4Start, position, 0, 0, 100.0f, 0, 10);
 
     position.x = 301.0f;
     position.y = 27.0f;
     entry5Start = position;
     entry5Start.x = entry5Start.x + horizontalOffset;
-    func_0018bc10(&work->keyItemRecords[5], 0, 2, 2, entry5Start, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[5], 0, 2, 2, entry5Start, position, 0, 0, 100.0f, 0, 10);
 
     for (i = 0; i < 4; i++) {
         if (i <= work->visibleCount - 1) {
@@ -6531,7 +6531,7 @@ void h_campItemCloseKeyItemsTab(CampEquipmentPanelWork* work)
             position.y = y;
             rowStart = position;
             rowStart.x = rowStart.x + horizontalOffset;
-            func_0018bc10(&work->keyItemRecords[i + 10], 0, 2, 2, rowStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->keyItemRecords[i + 10], 0, 2, 2, rowStart, position, 0, 0, 100.0f, 0, 10);
         } else {
             work->keyItemRecords[i + 10].active = 0;
         }
@@ -6541,25 +6541,25 @@ void h_campItemCloseKeyItemsTab(CampEquipmentPanelWork* work)
     position.y = 61.0f;
     entry20Start = position;
     entry20Start.x = entry20Start.x + horizontalOffset;
-    func_0018bc10(&work->keyItemRecords[20], 0, 2, 2, entry20Start, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[20], 0, 2, 2, entry20Start, position, 0, 0, 100.0f, 0, 10);
 
     position.x = 67.0f;
     position.y = 219.0f;
     entry21Start = position;
     entry21Start.x = entry21Start.x + horizontalOffset;
-    func_0018bc10(&work->keyItemRecords[21], 0, 2, 2, entry21Start, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[21], 0, 2, 2, entry21Start, position, 0, 0, 100.0f, 0, 10);
 
     position.x = 226.0f;
     position.y = 415.0f;
     entry30Start = position;
     entry30Start.x = entry30Start.x + horizontalOffset;
-    func_0018bc10(&work->keyItemRecords[30], 0, 2, 2, entry30Start, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[30], 0, 2, 2, entry30Start, position, 0, 0, 100.0f, 0, 10);
 
     position.x = 561.0f;
     position.y = 415.0f;
     entry31Start = position;
     entry31Start.x = entry31Start.x + horizontalOffset;
-    func_0018bc10(&work->keyItemRecords[31], 0, 2, 2, entry31Start, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->keyItemRecords[31], 0, 2, 2, entry31Start, position, 0, 0, 100.0f, 0, 10);
 }
 #pragma pop
 
@@ -6709,7 +6709,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
     DatPersonaWork* persona;
     const CampItemInfo* consumable;
 
-    if (work->title.enabled != 0 && func_0018b700(&work->title) != 0) {
+    if (work->title.enabled != 0 && h_permixefcStepTransition(&work->title) != 0) {
         h_campItemDrawBanner(work->title.alpha);
     }
     switch (work->state) {
@@ -6734,9 +6734,9 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
         if (H_Maestro_00111f30(&work->resources[0]->state) &&
             H_Maestro_00111f30(&work->resources[1]->state) &&
             H_Maestro_00111f30(&work->resources[2]->state)) {
-            work->drawBuffer = func_0018b6d0(80);
-            work->equipmentRecords = func_0018b6d0(40);
-            work->keyItemRecords = func_0018b6d0(40);
+            work->drawBuffer = h_permixefcAllocTransitions(80);
+            work->equipmentRecords = h_permixefcAllocTransitions(40);
+            work->keyItemRecords = h_permixefcAllocTransitions(40);
             itemList = RwCalloc(1, sizeof(CampEquipmentDetailWork), 0x40000);
             for (entryIndex = 0; entryIndex < 300; entryIndex++) {
                 itemList->entries[entryIndex].itemId = -1;
@@ -6895,7 +6895,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             h_campItemOpenItemsTab(work);
             titleOrigin.x = 0.0f;
             titleOrigin.y = 0.0f;
-            func_0018bc10(&work->title, 0, 2, 1, titleOrigin, titleOrigin, 0, 0,
+            h_permixefcStartTransition(&work->title, 0, 2, 1, titleOrigin, titleOrigin, 0, 0,
                           100.0f, 3, 13);
             work->state = CAMP_ITEM_ITEMS;
         }
@@ -6908,7 +6908,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 drawItems = campEquipmentDrawItems(work);
                 row = campMenuItemAt(drawItems, rowIndex);
                 if (row->active != 0) {
-                    if (func_0018b700(row) != 0) {
+                    if (h_permixefcStepTransition(row) != 0) {
                         h_campItemDrawRecord(campMenuItemAt(campEquipmentDrawItems(work), rowIndex), rowIndex, work);
                     }
                     if (campMenuItemAt(campEquipmentDrawItems(work), rowIndex)->current !=
@@ -6949,7 +6949,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 sdkSndStartStream(0, 0, 0, 2);
                 titleOrigin.x = 0.0f;
                 titleOrigin.y = 0.0f;
-                func_0018bc10(&work->title, 0, 2, 2, titleOrigin, titleOrigin,
+                h_permixefcStartTransition(&work->title, 0, 2, 2, titleOrigin, titleOrigin,
                               0, 0, 100.0f, 0, 10);
                 h_campItemCloseItemsTab(work);
                 work->state = CAMP_ITEM_CLOSE_ITEMS;
@@ -6985,7 +6985,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 drawItems = campEquipmentDrawItems(work);
                 row = campMenuItemAt(drawItems, closeRow);
                 if (row->active != 0) {
-                    if (func_0018b700(row) != 0) {
+                    if (h_permixefcStepTransition(row) != 0) {
                         h_campItemDrawRecord(campMenuItemAt(campEquipmentDrawItems(work), closeRow), closeRow, work);
                     }
                     if (campMenuItemAt(campEquipmentDrawItems(work), closeRow)->current !=
@@ -7004,7 +7004,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             drawItems = campEquipmentDrawItems(work);
             row = campMenuItemAt(drawItems, index);
             if (row->active != 0) {
-                if (func_0018b700(row) != 0) {
+                if (h_permixefcStepTransition(row) != 0) {
                     h_campItemDrawRecord(campMenuItemAt(campEquipmentDrawItems(work), index), index, work);
                 }
             }
@@ -7023,7 +7023,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 drawItems = campEquipmentDrawItems(work);
                 row = campMenuItemAt(drawItems, rowIndex);
                 if (row->active != 0) {
-                    if (func_0018b700(row) != 0) {
+                    if (h_permixefcStepTransition(row) != 0) {
                         h_campItemDrawRecord(campMenuItemAt(campEquipmentDrawItems(work), rowIndex), rowIndex, work);
                     }
                     if (campMenuItemAt(campEquipmentDrawItems(work), rowIndex)->current !=
@@ -7114,7 +7114,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             drawItems = campEquipmentDrawItems(work);
             row = campMenuItemAt(drawItems, index);
             if (row->active != 0) {
-                if (func_0018b700(row) != 0) {
+                if (h_permixefcStepTransition(row) != 0) {
                     h_campItemDrawRecord(campMenuItemAt(campEquipmentDrawItems(work), index), index, work);
                 }
             }
@@ -7130,7 +7130,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             drawItems = campEquipmentDrawItems(work);
             row = campMenuItemAt(drawItems, index);
             if (row->active != 0) {
-                if (func_0018b700(row) != 0) {
+                if (h_permixefcStepTransition(row) != 0) {
                     h_campItemDrawRecord(campMenuItemAt(campEquipmentDrawItems(work), index), index, work);
                 }
             }
@@ -7149,7 +7149,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 drawItems = campEquipmentDrawItems(work);
                 row = campMenuItemAt(drawItems, rowIndex);
                 if (row->active != 0) {
-                    if (func_0018b700(row) != 0) {
+                    if (h_permixefcStepTransition(row) != 0) {
                         h_campItemDrawRecord(campMenuItemAt(campEquipmentDrawItems(work), rowIndex), rowIndex, work);
                     }
                     if (campMenuItemAt(campEquipmentDrawItems(work), rowIndex)->current !=
@@ -7270,7 +7270,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             drawItems = campEquipmentDrawItems(work);
             row = campMenuItemAt(drawItems, index);
             if (row->active != 0) {
-                if (func_0018b700(row) != 0) {
+                if (h_permixefcStepTransition(row) != 0) {
                     h_campItemDrawRecord(campMenuItemAt(campEquipmentDrawItems(work), index), index, work);
                 }
             }
@@ -7286,7 +7286,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             drawItems = work->equipmentRecords;
             row = campMenuItemAt(drawItems, index);
             if (row->active != 0) {
-                if (func_0018b700(row) != 0) {
+                if (h_permixefcStepTransition(row) != 0) {
                     h_campItemDrawEquipmentRecord(campMenuItemAt(work->equipmentRecords, index), index, work);
                 }
             }
@@ -7305,7 +7305,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 drawItems = work->equipmentRecords;
                 row = campMenuItemAt(drawItems, rowIndex);
                 if (row->active != 0) {
-                    if (func_0018b700(row) != 0) {
+                    if (h_permixefcStepTransition(row) != 0) {
                         h_campItemDrawEquipmentRecord(campMenuItemAt(work->equipmentRecords, rowIndex), rowIndex, work);
                     }
                     if (campMenuItemAt(work->equipmentRecords, rowIndex)->current !=
@@ -7324,7 +7324,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 drawItems = campEquipmentDrawItems(work);
                 row = campMenuItemAt(drawItems, rowIndex);
                 if (row->active != 0) {
-                    if (func_0018b700(row) != 0) {
+                    if (h_permixefcStepTransition(row) != 0) {
                         h_campItemDrawRecord(campMenuItemAt(campEquipmentDrawItems(work), rowIndex), rowIndex, work);
                     }
                 }
@@ -7336,7 +7336,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             drawItems = work->keyItemRecords;
             row = campMenuItemAt(drawItems, index);
             if (row->active != 0) {
-                if (func_0018b700(row) != 0) {
+                if (h_permixefcStepTransition(row) != 0) {
                     h_campItemDrawKeyItemRecord(campMenuItemAt(work->keyItemRecords, index), index, work);
                 }
             }
@@ -7355,7 +7355,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 drawItems = work->keyItemRecords;
                 row = campMenuItemAt(drawItems, rowIndex);
                 if (row->active != 0) {
-                    if (func_0018b700(row) != 0) {
+                    if (h_permixefcStepTransition(row) != 0) {
                         h_campItemDrawKeyItemRecord(campMenuItemAt(work->keyItemRecords, rowIndex), rowIndex, work);
                     }
                     if (campMenuItemAt(work->keyItemRecords, rowIndex)->current !=
@@ -7374,7 +7374,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 drawItems = campEquipmentDrawItems(work);
                 row = campMenuItemAt(drawItems, rowIndex);
                 if (row->active != 0) {
-                    if (func_0018b700(row) != 0) {
+                    if (h_permixefcStepTransition(row) != 0) {
                         h_campItemDrawRecord(campMenuItemAt(campEquipmentDrawItems(work), rowIndex), rowIndex, work);
                     }
                 }
@@ -7386,7 +7386,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             drawItems = campEquipmentDrawItems(work);
             row = campMenuItemAt(drawItems, index);
             if (row->active != 0) {
-                if (func_0018b700(row) != 0) {
+                if (h_permixefcStepTransition(row) != 0) {
                     h_campItemDrawRecord(campMenuItemAt(campEquipmentDrawItems(work), index), index, work);
                 }
             }
@@ -7405,7 +7405,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 drawItems = campEquipmentDrawItems(work);
                 row = campMenuItemAt(drawItems, rowIndex);
                 if (row->active != 0) {
-                    if (func_0018b700(row) != 0) {
+                    if (h_permixefcStepTransition(row) != 0) {
                         h_campItemDrawRecord(campMenuItemAt(campEquipmentDrawItems(work), rowIndex), rowIndex, work);
                     }
                     if (campMenuItemAt(campEquipmentDrawItems(work), rowIndex)->current !=
@@ -7424,7 +7424,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 drawItems = work->equipmentRecords;
                 row = campMenuItemAt(drawItems, rowIndex);
                 if (row->active != 0) {
-                    if (func_0018b700(row) != 0) {
+                    if (h_permixefcStepTransition(row) != 0) {
                         h_campItemDrawEquipmentRecord(campMenuItemAt(work->equipmentRecords, rowIndex), rowIndex, work);
                     }
                 }
@@ -7439,7 +7439,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 drawItems = work->equipmentRecords;
                 row = campMenuItemAt(drawItems, rowIndex);
                 if (row->active != 0) {
-                    if (func_0018b700(row) != 0) {
+                    if (h_permixefcStepTransition(row) != 0) {
                         h_campItemDrawEquipmentRecord(campMenuItemAt(work->equipmentRecords, rowIndex), rowIndex, work);
                     }
                     if (campMenuItemAt(work->equipmentRecords, rowIndex)->current !=
@@ -7454,7 +7454,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 sdkSndStartStream(0, 0, 0, 2);
                 titleOrigin.x = 0.0f;
                 titleOrigin.y = 0.0f;
-                func_0018bc10(&work->title, 0, 2, 2, titleOrigin, titleOrigin, 0, 0,
+                h_permixefcStartTransition(&work->title, 0, 2, 2, titleOrigin, titleOrigin, 0, 0,
                               100.0f, 0, 10);
                 h_campItemCloseEquipmentTab(work);
                 work->state = CAMP_ITEM_CLOSE_EQUIPMENT;
@@ -7488,7 +7488,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             drawItems = work->equipmentRecords;
             row = campMenuItemAt(drawItems, index);
             if (row->active != 0) {
-                if (func_0018b700(row) != 0) {
+                if (h_permixefcStepTransition(row) != 0) {
                     h_campItemDrawEquipmentRecord(campMenuItemAt(work->equipmentRecords, index), index, work);
                 }
             }
@@ -7513,7 +7513,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             drawItems = work->equipmentRecords;
             row = campMenuItemAt(drawItems, index);
             if (row->active != 0) {
-                if (func_0018b700(row) != 0) {
+                if (h_permixefcStepTransition(row) != 0) {
                     h_campItemDrawEquipmentRecord(campMenuItemAt(work->equipmentRecords, index), index, work);
                 }
             }
@@ -7529,7 +7529,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             drawItems = work->equipmentRecords;
             row = campMenuItemAt(drawItems, index);
             if (row->active != 0) {
-                if (func_0018b700(row) != 0) {
+                if (h_permixefcStepTransition(row) != 0) {
                     h_campItemDrawEquipmentRecord(campMenuItemAt(work->equipmentRecords, index), index, work);
                 }
             }
@@ -7556,7 +7556,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 drawItems = work->equipmentRecords;
                 row = campMenuItemAt(drawItems, rowIndex);
                 if (row->active != 0) {
-                    if (func_0018b700(row) != 0) {
+                    if (h_permixefcStepTransition(row) != 0) {
                         h_campItemDrawEquipmentRecord(campMenuItemAt(work->equipmentRecords, rowIndex), rowIndex, work);
                     }
                     if (campMenuItemAt(work->equipmentRecords, rowIndex)->current !=
@@ -7575,7 +7575,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             drawItems = work->keyItemRecords;
             row = campMenuItemAt(drawItems, index);
             if (row->active != 0) {
-                if (func_0018b700(row) != 0) {
+                if (h_permixefcStepTransition(row) != 0) {
                     h_campItemDrawKeyItemRecord(campMenuItemAt(work->keyItemRecords, index), index, work);
                 }
             }
@@ -7594,7 +7594,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 drawItems = work->keyItemRecords;
                 row = campMenuItemAt(drawItems, rowIndex);
                 if (row->active != 0) {
-                    if (func_0018b700(row) != 0) {
+                    if (h_permixefcStepTransition(row) != 0) {
                         h_campItemDrawKeyItemRecord(campMenuItemAt(work->keyItemRecords, rowIndex), rowIndex, work);
                     }
                     if (campMenuItemAt(work->keyItemRecords, rowIndex)->current !=
@@ -7613,7 +7613,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 drawItems = work->equipmentRecords;
                 row = campMenuItemAt(drawItems, rowIndex);
                 if (row->active != 0) {
-                    if (func_0018b700(row) != 0) {
+                    if (h_permixefcStepTransition(row) != 0) {
                         h_campItemDrawEquipmentRecord(campMenuItemAt(work->equipmentRecords, rowIndex), rowIndex, work);
                     }
                 }
@@ -7625,7 +7625,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             drawItems = work->equipmentRecords;
             row = campMenuItemAt(drawItems, index);
             if (row->active != 0) {
-                if (func_0018b700(row) != 0) {
+                if (h_permixefcStepTransition(row) != 0) {
                     h_campItemDrawEquipmentRecord(campMenuItemAt(work->equipmentRecords, index), index, work);
                 }
             }
@@ -7644,7 +7644,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 drawItems = work->equipmentRecords;
                 row = campMenuItemAt(drawItems, rowIndex);
                 if (row->active != 0) {
-                    if (func_0018b700(row) != 0) {
+                    if (h_permixefcStepTransition(row) != 0) {
                         h_campItemDrawEquipmentRecord(campMenuItemAt(work->equipmentRecords, rowIndex), rowIndex, work);
                     }
                     if (campMenuItemAt(work->equipmentRecords, rowIndex)->current !=
@@ -7663,7 +7663,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 drawItems = work->keyItemRecords;
                 row = campMenuItemAt(drawItems, rowIndex);
                 if (row->active != 0) {
-                    if (func_0018b700(row) != 0) {
+                    if (h_permixefcStepTransition(row) != 0) {
                         h_campItemDrawKeyItemRecord(campMenuItemAt(work->keyItemRecords, rowIndex), rowIndex, work);
                     }
                 }
@@ -7678,7 +7678,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 drawItems = work->keyItemRecords;
                 row = campMenuItemAt(drawItems, rowIndex);
                 if (row->active != 0) {
-                    if (func_0018b700(row) != 0) {
+                    if (h_permixefcStepTransition(row) != 0) {
                         h_campItemDrawKeyItemRecord(campMenuItemAt(work->keyItemRecords, rowIndex), rowIndex, work);
                     }
                     if (campMenuItemAt(work->keyItemRecords, rowIndex)->current !=
@@ -7693,7 +7693,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 sdkSndStartStream(0, 0, 0, 2);
                 titleOrigin.x = 0.0f;
                 titleOrigin.y = 0.0f;
-                func_0018bc10(&work->title, 0, 2, 2, titleOrigin, titleOrigin, 0, 0,
+                h_permixefcStartTransition(&work->title, 0, 2, 2, titleOrigin, titleOrigin, 0, 0,
                               100.0f, 0, 10);
                 h_campItemCloseKeyItemsTab(work);
                 work->state = CAMP_ITEM_CLOSE_KEY_ITEMS;
@@ -7727,7 +7727,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 drawItems = work->keyItemRecords;
                 row = campMenuItemAt(drawItems, rowIndex);
                 if (row->active != 0) {
-                    if (func_0018b700(row) != 0) {
+                    if (h_permixefcStepTransition(row) != 0) {
                         h_campItemDrawKeyItemRecord(campMenuItemAt(work->keyItemRecords, rowIndex), rowIndex, work);
                     }
                     if (campMenuItemAt(work->keyItemRecords, rowIndex)->current !=
@@ -7746,7 +7746,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             drawItems = campEquipmentDrawItems(work);
             row = campMenuItemAt(drawItems, index);
             if (row->active != 0) {
-                if (func_0018b700(row) != 0) {
+                if (h_permixefcStepTransition(row) != 0) {
                     h_campItemDrawRecord(campMenuItemAt(campEquipmentDrawItems(work), index), index, work);
                 }
             }
@@ -7765,7 +7765,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 drawItems = campEquipmentDrawItems(work);
                 row = campMenuItemAt(drawItems, rowIndex);
                 if (row->active != 0) {
-                    if (func_0018b700(row) != 0) {
+                    if (h_permixefcStepTransition(row) != 0) {
                         h_campItemDrawRecord(campMenuItemAt(campEquipmentDrawItems(work), rowIndex), rowIndex, work);
                     }
                     if (campMenuItemAt(campEquipmentDrawItems(work), rowIndex)->current !=
@@ -7784,7 +7784,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 drawItems = work->keyItemRecords;
                 row = campMenuItemAt(drawItems, rowIndex);
                 if (row->active != 0) {
-                    if (func_0018b700(row) != 0) {
+                    if (h_permixefcStepTransition(row) != 0) {
                         h_campItemDrawKeyItemRecord(campMenuItemAt(work->keyItemRecords, rowIndex), rowIndex, work);
                     }
                 }
@@ -7873,49 +7873,49 @@ void h_campDrawItemFrame(CampSystemMenuWork* work)
 
     position.x = 47.0f;
     position.y = -14.0f;
-    func_0018bc10(&work->transitions[0], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->transitions[0], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 10);
 
     position.x = 590;
     position.y = 124.0f + (f32)(work->selectedRow * 33);
     start2 = position;
     start2.y -= 300.0f;
-    func_0018bc10(&work->transitions[2], 0, 2, 1, start2, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->transitions[2], 0, 2, 1, start2, position, 0, 0, 100.0f, 0, 10);
 
     position.x = 394.0f;
     position.y = 125.0f;
     start1 = position;
     start1.y -= 600.0f;
-    func_0018bc10(&work->transitions[1], 0, 2, 1, start1, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->transitions[1], 0, 2, 1, start1, position, 0, 0, 100.0f, 0, 10);
 
     position.x = 402.0f;
     position.y = 126.0f;
     start3 = position;
     start3.x += 300.0f;
-    func_0018bc10(&work->transitions[3], 0, 2, 1, start3, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->transitions[3], 0, 2, 1, start3, position, 0, 0, 100.0f, 0, 10);
 
     position.x = 321;
     position.y = 15.0f;
     start4 = position;
     start4.y -= 300.0f;
     work->transitions[4].alpha = 0;
-    func_0018bc10(&work->transitions[4], 0, 2, 0, start4, position, 0, 0, 100.0f, 4, 7);
+    h_permixefcStartTransition(&work->transitions[4], 0, 2, 0, start4, position, 0, 0, 100.0f, 4, 7);
 
     position.x = 355;
     position.y = 124.0f;
     start5 = position;
     start5.y -= 300.0f;
     work->transitions[5].alpha = 0;
-    func_0018bc10(&work->transitions[5], 0, 2, 1, start5, position, 0, 0, 100.0f, 0, 7);
+    h_permixefcStartTransition(&work->transitions[5], 0, 2, 1, start5, position, 0, 0, 100.0f, 0, 7);
 
     // Retail clears transition 5 alpha again at 0014f268.
     position.x = 47.0f;
     position.y = 385;
     work->transitions[5].alpha = 0;
-    func_0018bc10(&work->transitions[6], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->transitions[6], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 10);
 
     position.x = 392.0f;
     position.y = 385;
-    func_0018bc10(&work->transitions[7], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->transitions[7], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 10);
 }
 
 // FUN_0014F320
@@ -7926,44 +7926,44 @@ void h_campDrawItemFrameSelected(CampSystemMenuWork* work)
     CampPair secondStart;
 
     position = work->transitions[0].endPos;
-    func_0018bc10(&work->transitions[0], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->transitions[0], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
 
     position.x = 590;
     position.y = 124.0f + (f32)(work->selectedRow * 33);
-    func_0018bc10(&work->transitions[2], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->transitions[2], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
 
     position.x = 394.0f;
     position.y = 125.0f;
-    func_0018bc10(&work->transitions[1], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->transitions[1], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
 
     position.x = 402.0f;
     position.y = 126.0f;
-    func_0018bc10(&work->transitions[3], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->transitions[3], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
 
     position.x = 321;
     position.y = 15.0f;
     firstStart = position;
     position.y += 600.0f;
     work->transitions[4].alpha = 0;
-    func_0018bc10(&work->transitions[4], 0, 2, 2, firstStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->transitions[4], 0, 2, 2, firstStart, position, 0, 0, 100.0f, 0, 10);
 
     position.x = 355;
     position.y = 124.0f;
     secondStart = position;
     position.y += 600.0f;
     work->transitions[5].alpha = 0;
-    func_0018bc10(&work->transitions[5], 0, 2, 2, secondStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->transitions[5], 0, 2, 2, secondStart, position, 0, 0, 100.0f, 0, 10);
 
     // Retail clears the transition 5 alpha again at 0014f5bc and 0014f620.
     position.x = 47.0f;
     position.y = 385;
     work->transitions[5].alpha = 0;
-    func_0018bc10(&work->transitions[6], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->transitions[6], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
 
     position.x = 392.0f;
     position.y = 385;
     work->transitions[5].alpha = 0;
-    func_0018bc10(&work->transitions[7], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->transitions[7], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
 }
 #pragma schedule reset
 #pragma schedule reset
