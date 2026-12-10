@@ -4,8 +4,8 @@ FUN_0038a920 | FALL-OFF
 K_FldEnemy_RequestTable | FALL-OFF
 main | FALL-OFF
 fclCombineListItemExit | FALL-OFF-CB
-FUN_00405a90 | FALL-OFF-CB
-FUN_00409f20 | FALL-OFF-CB
+fclShopRequestListNodeExit | FALL-OFF-CB
+fclShopBookListNodeExit | FALL-OFF-CB
 scrCommand_SQRT | FALL-OFF-CB
 mdlEffectResolveChildOffset | FALL-OFF-PASSIVE
 mdlEffectResolveChildOrientation | FALL-OFF-PASSIVE

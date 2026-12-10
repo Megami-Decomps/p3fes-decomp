@@ -6,7 +6,7 @@
 // !! 'gGlobalFlags' array is in 'g_data.c' file !!
 
 #define FLG_EVENT_APR_21_STARTED                36   // idx 1 (1 << 4). set when the calendar starts the April 21 event (event 0x8d) after the morning timer
-#define FLG_SHINJIRO_DEAD                       168  // idx 5 (1 << 8). Shinjiro is gone: fclShopMisc FUN_003fd570 drops the pc 9 slot from the shop party list
+#define FLG_SHINJIRO_DEAD                       168  // idx 5 (1 << 8). Shinjiro is gone: fclShopMisc fclShopPartyListFill drops the pc 9 slot from the shop party list
 #define FLG_EVENT_APR_27_STARTED                266  // idx 8 (1 << 10). set when the calendar starts the April 27 event (event 0x6f) after the morning timer
 #define FLG_NAVI_FUUKA                          320  // idx 10 (1 << 0). Fuuka is the battle navigator (bpMiscGetSupportKind 1)
 #define FLG_NAVI_MITSURU                        321  // idx 10 (1 << 1). Mitsuru is the battle navigator (bpMiscGetSupportKind 0); exclusive with FLG_NAVI_FUUKA
@@ -135,7 +135,7 @@
 #define FLG_EVENT_GAMEOVER_CHOICE               5139 // idx 160 (1 << 19). medium: the player's answer on the Game Over screen: "CustomEvent GameOver" (evtCustomEventUpdateGameOverTask) clears it for the first choice and sets it for the second; gmRootUpdate (state 2) restarts the calendar when it is set and the opening when it is clear
 #define FLG_FIELD_ENEMY_SPAWN_OFF               5141 // idx 160 (1 << 21). no random field enemies and no Reaper while set
 #define FLG_CAMP_PORTAL_ITEM_USED               5143 // idx 160 (1 << 23). a portal item (consumable effect 0xe9) was used from the camp: the camp closes and the field runs a script
-#define FLG_EVENT_PLAYING                       5145 // idx 160 (1 << 25). an event scene is playing: set when the event viewer starts its session (FUN_0036f370, called by evtEventViewerUpdateStart), cleared by evtEventViewerDestroyTask; fclBankManager003cf440 ends the bust-up slots only while it is clear
+#define FLG_EVENT_PLAYING                       5145 // idx 160 (1 << 25). an event scene is playing: set when the event viewer starts its session (FUN_0036f370, called by evtEventViewerUpdateStart), cleared by evtEventViewerDestroyTask; fclBankManagerCloseAllAndFlush ends the bust-up slots only while it is clear
 #define FLG_SFD_ALLOC_MAY_FAIL                  5146 // idx 160 (1 << 26). set around the SFD movie's buffer allocations: H_ChkMem_RwAllocateRaw returns NULL instead of asserting
 #define FLG_BATTLE_MC                           5147 // idx 160 (1 << 27)
 #define FLG_CLND_CONDITION_UPDATED              5148 // idx 160 (1 << 28). clndUpdatePartyConditions finished the night's condition update (clndUpdateDayChgDrawTask consumes it)

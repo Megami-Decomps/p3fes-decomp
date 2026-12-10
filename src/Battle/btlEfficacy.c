@@ -40,8 +40,8 @@ void btlSupportClearBadStatusTurns(BtlAction* action, u32 flags);
 typedef s32 (*BtlTargetEffectFn)(BtlAction*, s32, s32, s32);
 extern BtlTargetEffectFn D_006978F0[];
 extern void fclMiscSetDoneFlag(void);
-extern void func_003c8f40(void);
-extern void FUN_003c8f70(void);
+extern void fclMiscPruneRequests(void);
+extern void fclMiscCancelActiveMessage(void);
 extern void fclMiscCloseActiveHandle(void);
 typedef u8 undefined1;
 typedef void (*code)();
@@ -3182,8 +3182,8 @@ u32 FUN_002dba60(void)
 // FUN_002dba80
 void btlSoundStopRecord(void)
 {
-    func_003c8f40();
-    FUN_003c8f70();
+    fclMiscPruneRequests();
+    fclMiscCancelActiveMessage();
     gBtl->preloadResult = 0;
     gBtl->preloadFlags &= (u16)~1;
 }
@@ -3191,7 +3191,7 @@ void btlSoundStopRecord(void)
 // FUN_002dbac0
 void FUN_002dbac0(void)
 {
-    func_003c8f40();
+    fclMiscPruneRequests();
     fclMiscCloseActiveHandle();
     gBtl->preloadResult = 0;
     gBtl->preloadFlags &= (u16)~1;

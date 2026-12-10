@@ -10,10 +10,10 @@
  * negative value when no window is selected. */
 
 /* Script-side helpers of the choice and cursor commands. */
-void FUN_003c9570(s32 handle);
-void FUN_0040d5b0(int x, int y, int width, int height, u32 color);
-void FUN_003c9000(int x, int y, f32 depth, u8 alpha, int slot, u32 frame, f32 scaleX, f32 scaleY);
-void fclBankManager003cf440(void);
+void fclMiscApplyMessageLayout(s32 handle);
+void fclDrawFilledRect(int x, int y, int width, int height, u32 color);
+void fclMiscDrawSlotSprite(int x, int y, f32 depth, u8 alpha, int slot, u32 frame, f32 scaleX, f32 scaleY);
+void fclBankManagerCloseAllAndFlush(void);
 
 /* Font list setters used on the lists built for window text. */
 void frFontSetListMode(FrFontLineLayout* list, u8 flags);

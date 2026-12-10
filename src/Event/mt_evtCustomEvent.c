@@ -85,8 +85,8 @@ typedef struct EvtCustomTaskContext
     EvtChildNode* command;
 } EvtCustomTaskContext;
 
-u32 func_003c94e0(struct BmdHeader* bmd);
-u8 func_003c9790(u32 resource);
+u32 fclMiscCreatePopupWindow(struct BmdHeader* bmd);
+u8 fclMiscShowMessage(u32 resource);
 u8* FUN_003c43f0(void);
 void func_00176fb0(u16 personaId, u16* skills, s32* skillCount);
 u16* FUN_003bee80(s32 socialLink, s32* count);
@@ -1086,7 +1086,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
     if (H_Cdvd_IsFileLoaded(work->cdvd) == 1) {
       work->messageData = H_Cdvd_CacheFindFile("event/sys/handen.bmd", &size);
       evtMessageWindowOpenType0(window, work->messageData);
-      func_003c94e0(H_Cdvd_CacheFindFile("event/sys/tuto.bmd", &size));
+      fclMiscCreatePopupWindow(H_Cdvd_CacheFindFile("event/sys/tuto.bmd", &size));
       work->pending = 1;
       work->phase = 2;
     }
@@ -1273,7 +1273,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
         nmMesWindowSetCurrentString(i + 2, datCalcGetSkillName(skills[i]));
       }
       printf("personaid = %d\n", persona);
-      func_003c9790(0);
+      fclMiscShowMessage(0);
       work->phase = 0x14;
     }
     break;
@@ -1368,7 +1368,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
         nmMesWindowSetCurrentString(i + 2, datCalcGetSkillName(skills[i]));
       }
       printf("personaid = %d\n", persona);
-      func_003c9790(0);
+      fclMiscShowMessage(0);
       work->phase = 0x1b;
     }
     break;
@@ -2501,7 +2501,7 @@ void* evtCustomEventUpdatePerukoeTask(KwlnTask* task)
     case 1:
         if (H_Cdvd_IsFileLoaded(work->cdvd) == 1) {
             evtMessageWindowOpenType0(window, H_Cdvd_CacheFindFile("event/sys/perukoe.bmd", &size));
-            func_003c94e0(H_Cdvd_CacheFindFile("event/sys/tuto.bmd", &size));
+            fclMiscCreatePopupWindow(H_Cdvd_CacheFindFile("event/sys/tuto.bmd", &size));
             work->pending = TRUE;
             work->phase = 2;
         }
@@ -2529,7 +2529,7 @@ void* evtCustomEventUpdatePerukoeTask(KwlnTask* task)
             nmMesWindowSetCurrentString(i + 2, datCalcGetSkillName(skills[i]));
         }
         printf("personaid = %d\n", persona);
-        func_003c9790(0);
+        fclMiscShowMessage(0);
         work->phase = 3;
         break;
     }

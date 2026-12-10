@@ -159,7 +159,7 @@ u32 FUN_003a2260(void)
         itfMesMngApplyWindowPreset(index, ITF_MES_WINDOW_POPUP);
         itfMesMngSetFlagBits(index, ITF_MES_OPEN_WITH_MESSAGE);
         result = itfMesMngRequestMessage(index, handle, 0);
-        FUN_003c9570(index);
+        fclMiscApplyMessageLayout(index);
         FUN_003a5210(index, 0, 0, 0x20, 0);
         if (result == 0) {
             return 1;
@@ -205,7 +205,7 @@ u32 FUN_003a2440(void)
         itfMesMngApplyWindowPreset(index, ITF_MES_WINDOW_FRAMELESS);
         itfMesMngSetFlagBits(index, ITF_MES_OPEN_WITH_MESSAGE);
         result = itfMesMngRequestMessage(index, handle, 0);
-        FUN_003c9570(index);
+        fclMiscApplyMessageLayout(index);
         FUN_003a5210(index, 1, 5, 0x20, 0);
         if (result == 0) {
             return 1;
@@ -345,7 +345,7 @@ void itfMesMngCloseWindow(s32 windowIndex)
     object = gItfMesManager.entries[windowIndex].object;
     K_ASSERT(object != NULL, 0x4f3);
     if (object->type == ITF_MES_WINDOW_DIALOG) {
-        fclBankManager003cf440();
+        fclBankManagerCloseAllAndFlush();
     }
     flags = object->flags;
     if ((flags & ITF_MES_FRAME_PHASE_MASK) != ITF_MES_FRAME_CLOSED) {

@@ -15,12 +15,13 @@ u32 fclPanelStreamUpdate(FclPanelStream *stream);
 void fclPanelStreamDestroy(FclPanelStream *stream);
 FclPanelNode *fclCombineListStartPanel(FclPanelStream *stream, s32 panel, s32 phase, s32 delay);
 
-FclCombineArc *fclCombineList003decd0(NmContext *owner);
-FclPanelNode *fclCombineList003dee80(FclCombineArc *context, s32 value, s32 preset,
+FclCombineArc *fclCombineArcCreate(NmContext *owner);
+FclPanelNode *fclCombineArcAddItem(FclCombineArc *context, s32 value, s32 preset,
                                        s32 sourceValue, s32 direction, s32 duration);
-void fclCombineList003ded40(FclCombineArc* context);
-void fclCombineList003ded70(FclCombineArc* context);
-s32 fclCombineList003df010(FclCombineArc *context);
+void fclCombineArcDestroy(FclCombineArc* context);
+void fclCombineArcUpdate(FclCombineArc* context);
+s32 fclCombineArcIsSettled(FclCombineArc *context);
 s32 fclCombineArcSwingToSelected(FclCombineArc *arc);
+s32 fclCombineListDraw(FclList *work);
 
 #endif

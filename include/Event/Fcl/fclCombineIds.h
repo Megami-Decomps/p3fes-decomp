@@ -28,7 +28,7 @@ typedef enum FclCombineMessage {
     FCL_COMBINE_MSG_WILD_CARD = 15,          /* "this is a Wild Card": session flag FCL_SESSION_WILD_CARD, which only a recipe picker forwards and no accident roll reaches */
     FCL_COMBINE_MSG_HEART_ITEM_FIRST = 16,   /* the one-time Heart Item explanation, guarded by FLG_FUSION_HEART_ITEM_EXPLAINED */
     FCL_COMBINE_MSG_TALK_HEADER = 17,        /* low: record label msg_COMBINE_TALK000; no unit refers to it */
-    FCL_COMBINE_MSG_GREETING = 18,           /* medium: greeting records 18..20 are picked by FUN_003f0830(7) from shop line data, not read in the units */
+    FCL_COMBINE_MSG_GREETING = 18,           /* medium: greeting records 18..20 are picked by fclShopPickGreetingMessage(7) from shop line data, not read in the units */
     FCL_COMBINE_MSG_GREETING_BEFORE_FULL_MOON = 19, /* medium: "the moon is almost full" */
     FCL_COMBINE_MSG_GREETING_FULL_MOON = 20, /* medium: "tonight we have a full moon" */
     FCL_COMBINE_MSG_ARRIVAL_FIRST = 21,      /* records 21..58 (msg_combine_MESSAGE000..037): the line a new Persona speaks, sFclCombineArrivalMessageIds (006a5630) */
@@ -193,7 +193,7 @@ typedef enum FclCombineState {
     FCL_COMBINE_STATE_LOAD_START = 3,            /* create the LOAD node, fall into 4 */
     FCL_COMBINE_STATE_LOAD_WAIT = 4,             /* fclCombineLoadNodeTakeResult != -1 -> 5 */
     FCL_COMBINE_STATE_OPEN_MESSAGES = 5,         /* nmMesWindowOpenCurrent(message) */
-    FCL_COMBINE_STATE_GREETING = 6,              /* message 12 (a special recipe is complete) or the greeting of FUN_003f0830(7) */
+    FCL_COMBINE_STATE_GREETING = 6,              /* message 12 (a special recipe is complete) or the greeting of fclShopPickGreetingMessage(7) */
     FCL_COMBINE_STATE_GREETING_WAIT = 7,         /* wait for the message window */
     FCL_COMBINE_STATE_ROOT_START = 8,            /* create the ROOT node */
     FCL_COMBINE_STATE_ROOT_WAIT = 9,             /* switch on the chosen menu entry */

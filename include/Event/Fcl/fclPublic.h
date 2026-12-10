@@ -6,22 +6,22 @@
 struct FclShopReward;
 
 /* Facility slot queries and text helpers also used by the Camp UI. */
-void FUN_00403130(s32 x, s32 y, s32 depth, s32 color, s32 unk0, s32 unk1, s32 slot);
-void FUN_00403220(s32 x, s32 y, s32 depth, s32 color, s32 unk0, s32 unk1, s32 slot);
+void fclShopDrawRequestTitle(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 effect, s32 slot);
+void fclShopDrawRequestDescription(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 effect, s32 slot);
 s32 fclShopGetRequestState(s16 requestId);
-s16 FUN_00403740(s16 slot);
+s16 fclShopGetRequestSortKey(s16 slot);
 s32 fclShopGetRequestEndMonth(s16 requestId);
 s32 fclShopGetRequestEndDay(s16 requestId);
 struct FclShopReward *fclShopGetRequestReward(s16 requestId);
-s32 FUN_00403900(s16 slot);
+s32 fclShopGetRequestStars(s16 slot);
 
 typedef struct BmdHeader BmdHeader;
 typedef struct KwlnTask KwlnTask;
 typedef struct RwRGBAReal RwRGBAReal;
 
-u32 func_003c94e0(BmdHeader* bmd);
+u32 fclMiscCreatePopupWindow(BmdHeader* bmd);
 
-u8 func_003c9790(u32 resource);
+u8 fclMiscShowMessage(u32 resource);
 
 void fclMiscCreateMsgAssistTask(void);
 
@@ -31,18 +31,18 @@ s32 fclBankManagerIsBusy(void);
 
 s32 fclBankManagerSetState(s32 id, s32 mask);
 
-s32 fclBankManager003cf3a0(s32 wantAlt);
+s32 fclBankManagerGetShownInfo(s32 wantAlt);
 
-void fclBankManager003cf5d0(void);
+void fclBankManagerEndHidden(void);
 
-void FUN_003cde70(KwlnTask* task, s32 flags);
+void psModelClearFlags(KwlnTask* task, s32 flags);
 
 void psModelFadeAmbientLight(KwlnTask* task, RwRGBAReal* value, s32 frames);
 
 void psModelFadeDirectionalLight(KwlnTask* task, RwRGBAReal* value, s32 frames);
 
-s16 fclBankManager003cf160(s32 id, s32 mask);
+s16 fclBankManagerRequestBust(s32 id, s32 mask);
 
-void fclBankManager003cf520(void);
+void fclBankManagerCloseAll(void);
 
 #endif

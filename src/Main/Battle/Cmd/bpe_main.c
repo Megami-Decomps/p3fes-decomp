@@ -101,8 +101,8 @@ extern void fclDestroyMessage(void);
 /* Old-style on purpose: retail narrows the persona id (andi 0xffff) before each call, as a u16 parameter does; the canonical
  * datPersonaGetRow(s32) would drop the narrowing. */
 extern const char* func_00173220(u16 value);
-extern void func_003c94e0(void* resource);
-extern void func_003c9790(s32 mode);
+extern void fclMiscCreatePopupWindow(void* resource);
+extern void fclMiscShowMessage(s32 mode);
 #include "Main/Social/sfl_res.h"
 #include "Kernel/Kwln/kwln.h"
 #include "libc.h"
@@ -243,9 +243,9 @@ void func_00249420(u16 result, u16 actor, u16 target)
     datSetFlag(*unit + 0x12c0, 1);
     datSetFlag(0x1301, 1);
     if (firstMessage) {
-        func_003c94e0(first);
+        fclMiscCreatePopupWindow(first);
         nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
-        func_003c9790(0);
+        fclMiscShowMessage(0);
         work->mode = 0;
     } else {
         nmMesWindowOpenCurrent(second);

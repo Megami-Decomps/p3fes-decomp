@@ -48,16 +48,16 @@
 #include "Event/Fcl/fclRound2Ids.h"
 extern f32 sinf(f32 value);
 extern f32 cosf(f32 value);
-extern u32 FUN_003cdcd0(KwlnTask* task, u32 phase, u32 duration, u32 flags);
-extern u8 FUN_003cdd80(KwlnTask* task);
-u32 FUN_00418340(FclCmbEffWork *work, FclCmbEffCmdNode *node);
-u32 FUN_00418880(FclCmbEffWork *work, FclCmbEffCmdNode *node);
-u32 FUN_00419050(FclCmbEffWork *work, FclCmbEffCmdNode *node);
-u32 FUN_00419f20(FclCmbEffWork *work, FclCmbEffCmdNode *node);
-u32 FUN_0041a3f0(FclCmbEffWork *work, FclCmbEffCmdNode *node);
-u32 FUN_0041a900(FclCmbEffWork *work, FclCmbEffCmdNode *node);
-u32 FUN_0041aff0(FclCmbEffWork *work, FclCmbEffCmdNode *node);
-u32 FUN_0041add0(FclCmbEffWork *work, FclCmbEffCmdNode *node);
+extern u32 psModelStartAnim(KwlnTask* task, u32 phase, u32 duration, u32 flags);
+extern u8 psModelIsAnimEnded(KwlnTask* task);
+u32 fclCmbEffCmdSetItemFlags(FclCmbEffWork *work, FclCmbEffCmdNode *node);
+u32 fclCmbEffCmdSetRotation(FclCmbEffWork *work, FclCmbEffCmdNode *node);
+u32 fclCmbEffCmdRotate(FclCmbEffWork *work, FclCmbEffCmdNode *node);
+u32 fclCmbEffCmdTiltPanelRing(FclCmbEffWork *work, FclCmbEffCmdNode *node);
+u32 fclCmbEffCmdRevealPanels(FclCmbEffWork *work, FclCmbEffCmdNode *node);
+u32 fclCmbEffCmdGatherPanels(FclCmbEffWork *work, FclCmbEffCmdNode *node);
+u32 fclCmbEffCmdDebugFreeCamera(FclCmbEffWork *work, FclCmbEffCmdNode *node);
+u32 fclCmbEffCmdHidePanels(FclCmbEffWork *work, FclCmbEffCmdNode *node);
 void K_View_SetFov(RwCamera *camera, f32 fov);
 f32 K_View_GetFov(RwCamera *camera);
 void *FUN_004f1ed0(FclCmbEffVertex *vertices, u32 count, RwMatrix *ltm, u32 flags);
@@ -81,43 +81,43 @@ void *Y_Misc_UpdateFclCmbEffDraw3DTask(KwlnTask *task);
 void *Y_Misc_UpdateFclCmbEffDraw2DLowTask(KwlnTask *task);
 void *Y_Misc_UpdateFclCmbEffDrawSpTask(KwlnTask *task);
 void Y_Misc_DestroyFclCmbEffCalcTask(KwlnTask *task);
-NmlistNode *FUN_004176f0(FclCmbEffWork *work, s16 id, const char *path);
-u32 FUN_004177e0(FclCmbEffWork *work);
-u32 FUN_004178c0(FclCmbEffWork *work);
-FclCmbEffPool *FUN_00418030(void);
-void FUN_004180a0(FclCmbEffPool *pool);
-FclCmbEffItem *FUN_004180e0(FclCmbEffPool *pool, s16 id);
-s32 FUN_00418130(NmlistManager *manager, NmlistNode *node);
-s32 FUN_00418230(NmlistManager *manager, NmlistNode *node);
-u32 FUN_00418390(FclCmbEffWork *work, FclCmbEffCmdNode *node);
-u32 FUN_00418c10(FclCmbEffWork *work, FclCmbEffCmdNode *node);
-u32 FUN_00418c70(FclCmbEffWork *work, FclCmbEffCmdNode *node);
-u32 FUN_004195f0(FclCmbEffWork *work, FclCmbEffCmdNode *node);
-u32 FUN_00419730(FclCmbEffWork *work, FclCmbEffCmdNode *node);
-u32 FUN_00419790(FclCmbEffWork *work, FclCmbEffCmdNode *node);
-u32 FUN_00419a30(FclCmbEffWork *work, FclCmbEffCmdNode *node);
-u32 FUN_00419a70(FclCmbEffWork *work, FclCmbEffCmdNode *node);
-u32 FUN_00419b00(FclCmbEffWork *work);
-u32 FUN_00419b20(FclCmbEffWork *work);
-u32 FUN_00419b40(FclCmbEffWork *work);
-u32 FUN_00419b80(FclCmbEffWork *work);
-u32 FUN_00419c10(FclCmbEffWork *work, FclCmbEffCmdNode *node);
-u32 FUN_0041a2c0(FclCmbEffWork *work, FclCmbEffCmdNode *node);
-u32 FUN_0041a310(FclCmbEffWork *work, FclCmbEffCmdNode *node);
-u32 FUN_0041ae20(FclCmbEffWork *work);
-u32 FUN_0041b530(FclCmbEffWork *work);
-void FUN_0041b550(FclCmbEffWork *work);
-u32 FUN_0041b5c0(FclCmbEffWork *work,const FclCmbEffScript *script);
-u32 FUN_0041b810(FclCmbEffWork *work);
-u32 FUN_0041b950(FclCmbEffWork *work);
-u32 FUN_0041ba60(FclCmbEffWork *work);
-u32 FUN_0041baf0(FclCmbEffWork *work);
-FclCmbEffMesh *FUN_0041bc90(const RwV3d *positions, const RwV2d *texCoords, const u8 *colors, s32 count, RwTexture *texture);
-RwTexture *FUN_0041be50(FclCmbEffMesh *mesh);
-void FUN_0041beb0(FclCmbEffMesh *mesh, const RwV3d *translation, RwOpCombineType combineOp);
-void FUN_0041bee0(FclCmbEffMesh *mesh, const RwMatrix *transform, RwOpCombineType combineOp);
-void FUN_0041bf10(FclCmbEffMesh *mesh, u32 rgba);
-void FUN_0041bf80(FclCmbEffMesh *mesh);
+NmlistNode *fclCmbEffAddLoadRequest(FclCmbEffWork *work, s16 id, const char *path);
+u32 fclCmbEffInitLoad(FclCmbEffWork *work);
+u32 fclCmbEffUpdateLoad(FclCmbEffWork *work);
+FclCmbEffPool *fclCmbEffPoolCreate(void);
+void fclCmbEffPoolDestroy(FclCmbEffPool *pool);
+FclCmbEffItem *fclCmbEffPoolAddItem(FclCmbEffPool *pool, s16 id);
+s32 fclCmbEffItemCreateCallback(NmlistManager *manager, NmlistNode *node);
+s32 fclCmbEffItemDestroyCallback(NmlistManager *manager, NmlistNode *node);
+u32 fclCmbEffCmdStartItem(FclCmbEffWork *work, FclCmbEffCmdNode *node);
+u32 fclCmbEffCmdSetFov(FclCmbEffWork *work, FclCmbEffCmdNode *node);
+u32 fclCmbEffCmdMove(FclCmbEffWork *work, FclCmbEffCmdNode *node);
+u32 fclCmbEffCmdPlayAnimation(FclCmbEffWork *work, FclCmbEffCmdNode *node);
+u32 fclCmbEffCmdSetModelIcon(FclCmbEffWork *work, FclCmbEffCmdNode *node);
+u32 fclCmbEffCmdPlaceResultModel(FclCmbEffWork *work, FclCmbEffCmdNode *node);
+u32 fclCmbEffCmdPlaySound(FclCmbEffWork *work, FclCmbEffCmdNode *node);
+u32 fclCmbEffCmdFade(FclCmbEffWork *work, FclCmbEffCmdNode *node);
+u32 fclCmbEffCmdAbort(FclCmbEffWork *work);
+u32 fclCmbEffCmdFinish(FclCmbEffWork *work);
+u32 fclCmbEffCmdFinishWhenIdle(FclCmbEffWork *work);
+u32 fclCmbEffCmdLoadSceneCamera(FclCmbEffWork *work);
+u32 fclCmbEffCmdFadePsModel(FclCmbEffWork *work, FclCmbEffCmdNode *node);
+u32 fclCmbEffCmdPlayAnimBySpread(FclCmbEffWork *work, FclCmbEffCmdNode *node);
+u32 fclCmbEffCmdTiltPanels(FclCmbEffWork *work, FclCmbEffCmdNode *node);
+u32 fclCmbEffCmdMusicAndSkip(FclCmbEffWork *work);
+u32 fclCmbEffHasQueuedScript(FclCmbEffWork *work);
+void fclCmbEffStartNextScript(FclCmbEffWork *work);
+u32 fclCmbEffRunScript(FclCmbEffWork *work,const FclCmbEffScript *script);
+u32 fclCmbEffDrawItems(FclCmbEffWork *work);
+u32 fclCmbEffDrawItems3D(FclCmbEffWork *work);
+u32 fclCmbEffDrawItems2DLow(FclCmbEffWork *work);
+u32 fclCmbEffDrawItemsSP(FclCmbEffWork *work);
+FclCmbEffMesh *fclCmbEffMeshCreate(const RwV3d *positions, const RwV2d *texCoords, const u8 *colors, s32 count, RwTexture *texture);
+RwTexture *fclCmbEffMeshDestroy(FclCmbEffMesh *mesh);
+void fclCmbEffMeshTranslate(FclCmbEffMesh *mesh, const RwV3d *translation, RwOpCombineType combineOp);
+void fclCmbEffMeshTransform(FclCmbEffMesh *mesh, const RwMatrix *transform, RwOpCombineType combineOp);
+void fclCmbEffMeshSetColor(FclCmbEffMesh *mesh, u32 rgba);
+void fclCmbEffMeshDraw(FclCmbEffMesh *mesh);
 typedef struct YCombineModes {
     RwOpCombineType mode[3];
 } YCombineModes;
@@ -130,12 +130,12 @@ static const RwV3d sFusionModelAxis = {0.0f, 1.0f, 0.0f};
 static const RwV3d sFusionPanelTiltAxis = {1.0f, 0.0f, 0.0f};
 static const RwV3d sFusionPanelYawAxis = {0.0f, 1.0f, 0.0f};
 extern const RwV3d sFusionPanelSpinAxis;
-f32 DAT_007cda6c;
-extern FclCmbEffScript DAT_006b2aa0[];
+RwRGBA sFclCmbEffPanelColor; // 007cda6c: retail word 0xffffffff, opaque white
+extern FclCmbEffScript sFclCmbEffScripts[];
 extern void sdkSndStartStream(int, int, int, int);
 
 // FUN_00417160
-KwlnTask *FUN_00417160(const FclCombineSummary *init)
+KwlnTask *fclCmbEffCreate(const FclCombineSummary *init)
 {
     KwlnTask *task;
     FclCmbEffWork *work;
@@ -146,7 +146,7 @@ KwlnTask *FUN_00417160(const FclCombineSummary *init)
     }
     memset(work, 0, sizeof(FclCmbEffWork));
     memcpy(&work->init, init, sizeof(FclCombineSummary));
-    work->pool = FUN_00418030();
+    work->pool = fclCmbEffPoolCreate();
     work->cameraFrame = (RwFrame *)kwlnGetMainCamera()->object.object.parent;
     work->queue = nmListAllocContext(0, NULL, NULL, NULL);
     task = kwlnTaskCreate(NULL, "fclCmbEffCalc", 10, Y_Misc_UpdateFclCmbEffCalcTask, Y_Misc_DestroyFclCmbEffCalcTask, work);
@@ -160,7 +160,7 @@ KwlnTask *FUN_00417160(const FclCombineSummary *init)
 }
 
 // FUN_00417330
-u32 FUN_00417330(KwlnTask *task, u32 scriptId)
+u32 fclCmbEffQueueScript(KwlnTask *task, u32 scriptId)
 {
     FclCmbEffWork *work;
     NmlistNode *node;
@@ -172,19 +172,19 @@ u32 FUN_00417330(KwlnTask *task, u32 scriptId)
 }
 
 // FUN_00417380
-u32 FUN_00417380(KwlnTask *task)
+u32 fclCmbEffIsBusy(KwlnTask *task)
 {
     FclCmbEffWork *work;
 
     work = kwlnTaskGetWorkData(task);
-    if ((work->flags & FCLCMBEFF_WORK_RUNNING) != 0 || (work->flags & FCLCMBEFF_WORK_LOADING) != 0 || FUN_0041b530(work) != 0) {
+    if ((work->flags & FCLCMBEFF_WORK_RUNNING) != 0 || (work->flags & FCLCMBEFF_WORK_LOADING) != 0 || fclCmbEffHasQueuedScript(work) != 0) {
         return 1;
     }
     return 0;
 }
 
 // FUN_004173E0
-u32 FUN_004173e0(KwlnTask *task)
+u32 fclCmbEffGetModelTask(KwlnTask *task)
 {
     FclCmbEffWork *work;
 
@@ -192,6 +192,10 @@ u32 FUN_004173e0(KwlnTask *task)
     return work->sceneHandle;
 }
 
+/* Calc task of the fusion effect player ('fclCmbEffCalc'): load, wait for a queued script, play it.
+ * States: 0 queue the load requests (fclCmbEffInitLoad), 1 step the loader until done, 2 wait for a queued script, 3
+ * start it (fclCmbEffStartNextScript, sets the playing bits), 4 run it each frame until it finishes
+ * (fclCmbEffRunScript) and go back to 2. */
 // FUN_00417410
 void *Y_Misc_UpdateFclCmbEffCalcTask(KwlnTask *task)
 {
@@ -201,25 +205,25 @@ void *Y_Misc_UpdateFclCmbEffCalcTask(KwlnTask *task)
     switch (work->state) {
     case 0:
         work->state = 1;
-        FUN_004177e0(work);
+        fclCmbEffInitLoad(work);
     case 1:
-        if (FUN_004178c0(work) == 0) {
+        if (fclCmbEffUpdateLoad(work) == 0) {
             break;
         }
         work->state = 2;
         work->flags &= ~FCLCMBEFF_WORK_LOADING;
     case 2:
-        if (FUN_0041b530(work) == 0) {
+        if (fclCmbEffHasQueuedScript(work) == 0) {
             break;
         }
         work->state = 3;
     case 3:
-        FUN_0041b550(work);
+        fclCmbEffStartNextScript(work);
         work->state = 4;
         work->flags |= FCLCMBEFF_WORK_RUNNING;
         work->flags |= FCLCMBEFF_WORK_PLAYING;
     case 4:
-        if (FUN_0041b5c0(work, work->script) != 0) {
+        if (fclCmbEffRunScript(work, work->script) != 0) {
             work->state = 2;
             work->flags &= ~FCLCMBEFF_WORK_RUNNING;
         }
@@ -239,7 +243,7 @@ void *Y_Misc_UpdateFclCmbEffDrawTask(KwlnTask *task)
     if ((work->flags & FCLCMBEFF_WORK_PLAYING) == 0) {
         return NULL;
     }
-    FUN_0041b810(work);
+    fclCmbEffDrawItems(work);
     return NULL;
 }
 
@@ -252,7 +256,7 @@ void *Y_Misc_UpdateFclCmbEffDraw3DTask(KwlnTask *task)
     if ((work->flags & FCLCMBEFF_WORK_PLAYING) == 0) {
         return NULL;
     }
-    FUN_0041b950(work);
+    fclCmbEffDrawItems3D(work);
     return NULL;
 }
 
@@ -265,7 +269,7 @@ void *Y_Misc_UpdateFclCmbEffDraw2DLowTask(KwlnTask *task)
     if ((work->flags & FCLCMBEFF_WORK_PLAYING) == 0) {
         return NULL;
     }
-    FUN_0041ba60(work);
+    fclCmbEffDrawItems2DLow(work);
     return NULL;
 }
 
@@ -278,7 +282,7 @@ void *Y_Misc_UpdateFclCmbEffDrawSpTask(KwlnTask *task)
     if ((work->flags & FCLCMBEFF_WORK_PLAYING) == 0) {
         return NULL;
     }
-    FUN_0041baf0(work);
+    fclCmbEffDrawItemsSP(work);
     return NULL;
 }
 
@@ -291,13 +295,16 @@ void Y_Misc_DestroyFclCmbEffCalcTask(KwlnTask *task)
     if (work->load != NULL) {
         nmListDestroyContext(work->load->requests);
     }
-    FUN_004180a0(work->pool);
+    fclCmbEffPoolDestroy(work->pool);
     nmListDestroyContext(work->queue);
     RwFree(work);
 }
 
+/* Adds one file / resource load request (item id, path) to the effect player's loader.
+ * Appends a load request (item id key, optional path copied inline) to the loader's request list, asserting the loader
+ * exists (line 0x2cd) */
 // FUN_004176F0
-NmlistNode *FUN_004176f0(FclCmbEffWork *work, s16 id, const char *path)
+NmlistNode *fclCmbEffAddLoadRequest(FclCmbEffWork *work, s16 id, const char *path)
 {
     NmlistManager *requests;
     NmlistNode *node;
@@ -325,7 +332,7 @@ NmlistNode *FUN_004176f0(FclCmbEffWork *work, s16 id, const char *path)
 }
 
 // FUN_004177E0
-u32 FUN_004177e0(FclCmbEffWork *work)
+u32 fclCmbEffInitLoad(FclCmbEffWork *work)
 {
     /* The files of the fusion effect, by effect id.  A local initialiser: retail copies the sixteen entries from
      * 0x006B2CF0 with a two-word loop (0x00417804); a struct-typed extern copied by assignment uses lq/sq. */
@@ -359,26 +366,31 @@ u32 FUN_004177e0(FclCmbEffWork *work)
     work->load = load;
     for (i = 0; i < 16; i++) {
         file = &files[i];
-        FUN_004176f0(work, file->id, file->path);
+        fclCmbEffAddLoadRequest(work, file->id, file->path);
     }
-    FUN_004180e0(work->pool, FCLCMBEFF_ITEM_SCENE);
+    fclCmbEffPoolAddItem(work->pool, FCLCMBEFF_ITEM_SCENE);
     return 0;
 }
 
 extern void func_00209f00(void *panel);
 extern void func_0020c590(void *panel, s32 id);
-extern void func_0020cc80(void *panel, const f32 *value);
+extern void func_0020cc80(void *panel, const RwRGBA *color);
 extern void pscModelSetSpriteScale(void *panel, const RwV3d *scale);
 extern void pscModelSetCameraFrame(void *panel, RwFrame *frame);
 extern u32 gcResHasPendingRequests(void);
 extern void gcResRequestPersonaCardTexture(u16 id);
 extern void psModelSetPersona(u32 object, u32 value);
-extern u32 func_003cdc80(u32 object);
-/* measured: FUN_004178C0 nd ~2 -> 0 with opt_loop_invariants on (the index-first addu of the panel id loops flips to base-first). */
+extern u32 psModelIsReady(u32 object);
+/* measured: fclCmbEffUpdateLoad nd ~2 -> 0 with opt_loop_invariants on (the index-first addu of the panel id loops flips to base-first). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Advances the fusion effect player's loader by one step: loads the next requested file / resource and builds its item.
+ * Phase machine over the request at the head of the list: by request kind caches the file (H_Cdvd_CacheFindFile for
+ * effects, meshes and models), builds the mesh / model / panel items, initialises the persona card resource (gcResInit
+ * + 'card/gc_basic.bin'), requests the ingredient card textures (gcResRequestPersonaCardTexture), waits for the file /
+ * texture requests to finish and removes the finished request from the list. */
 // FUN_004178C0
-u32 FUN_004178c0(FclCmbEffWork *work)
+u32 fclCmbEffUpdateLoad(FclCmbEffWork *work)
 {
     FclCmbEffLoad *load;
     FclCmbEffRequest *request;
@@ -416,7 +428,7 @@ u32 FUN_004178c0(FclCmbEffWork *work)
             }
             break;
         case FCLCMBEFF_ITEM_CARD_RESOURCE:
-            gcResInit(FUN_004180e0(work->pool, request->key.id)->object);
+            gcResInit(fclCmbEffPoolAddItem(work->pool, request->key.id)->object);
             load->fileData = H_Cdvd_CacheFindFile("card/gc_basic.bin", &fileSize);
             finished = 1;
             break;
@@ -436,7 +448,7 @@ u32 FUN_004178c0(FclCmbEffWork *work)
             if (load->file != NULL) {
                 load->fileData = load->file->fileMemory;
             }
-            item = FUN_004180e0(work->pool, request->key.id);
+            item = fclCmbEffPoolAddItem(work->pool, request->key.id);
             item->object = FUN_0034fcd0(load->fileData);
             item->flags |= FCLCMBEFF_PASS_MAIN;
             if (load->file != NULL) {
@@ -468,8 +480,8 @@ u32 FUN_004178c0(FclCmbEffWork *work)
 
                 texture = hsfdAsyncTakeResult(load->stream, &ready, NULL);
                 if (ready != 0) {
-                    item = FUN_004180e0(work->pool, request->key.id);
-                    item->object = FUN_0041bc90(positions, texCoords, colors, 4, texture);
+                    item = fclCmbEffPoolAddItem(work->pool, request->key.id);
+                    item->object = fclCmbEffMeshCreate(positions, texCoords, colors, 4, texture);
                     ((FclCmbEffMesh *)item->object)->flags |= 1;
                     item->flags |= FCLCMBEFF_PASS_SP;
                     load->stream = NULL;
@@ -484,7 +496,7 @@ u32 FUN_004178c0(FclCmbEffWork *work)
         case FCLCMBEFF_ITEM_MODEL:
             if ((load->model != NULL || (load->model = mdlCreateFromRmdMemory(MODEL_TYPE_PERSONAFCL, 0x101, load->fileData, load->fileSize, 0)) != NULL) &&
                 mdlStreamRead(load->model) != 0) {
-                item = FUN_004180e0(work->pool, request->key.id);
+                item = fclCmbEffPoolAddItem(work->pool, request->key.id);
                 item->object = load->model;
                 item->flags |= FCLCMBEFF_PASS_3D;
                 if (load->file != NULL) {
@@ -496,7 +508,7 @@ u32 FUN_004178c0(FclCmbEffWork *work)
             }
             break;
         case FCLCMBEFF_ITEM_SCENE:
-            if (request->key.sub == 3 && func_003cdc80(work->sceneHandle) != 0) {
+            if (request->key.sub == 3 && psModelIsReady(work->sceneHandle) != 0) {
                 finished = 1;
             }
             break;
@@ -517,19 +529,19 @@ u32 FUN_004178c0(FclCmbEffWork *work)
         case FCLCMBEFF_ITEM_PANEL:
             gcResUpdate();
             if (gcResHasPendingRequests() == 0) {
-                item = FUN_004180e0(work->pool, FCLCMBEFF_ITEM_PANEL_SET);
+                item = fclCmbEffPoolAddItem(work->pool, FCLCMBEFF_ITEM_PANEL_SET);
                 ((FclCmbEffPanelSet *)item->object)->count = work->init.spread + 2;
                 for (i = 0; i < work->init.spread + 2; i++) {
                     RwV3d scale = { 13.0f, 13.0f, 13.0f };
-                    f32 depth = DAT_007cda6c;
+                    RwRGBA color = sFclCmbEffPanelColor;
                     FclCmbEffItem *panel;
 
-                    panel = FUN_004180e0(work->pool, (s16)(((i & 0xff) << 8) | FCLCMBEFF_ITEM_PANEL));
+                    panel = fclCmbEffPoolAddItem(work->pool, (s16)(((i & 0xff) << 8) | FCLCMBEFF_ITEM_PANEL));
                     panel->flags |= FCLCMBEFF_PASS_SP;
                     ((FclCmbEffPanelSet *)item->object)->panel[i] = panel;
                     func_00209f00(panel->object);
                     func_0020c590(panel->object, work->init.ingredientIds[i]);
-                    func_0020cc80(panel->object, &depth);
+                    func_0020cc80(panel->object, &color);
                     pscModelSetSpriteScale(panel->object, &scale);
                     pscModelSetCameraFrame(panel->object, work->cameraFrame);
                 }
@@ -555,12 +567,12 @@ u32 FUN_004178c0(FclCmbEffWork *work)
 #pragma pop
 
 // FUN_00418030
-FclCmbEffPool *FUN_00418030(void)
+FclCmbEffPool *fclCmbEffPoolCreate(void)
 {
     NmlistManager *manager;
     FclCmbEffPool *pool;
 
-    manager = nmListAllocContext(sizeof(FclCmbEffPool), FUN_00418130, FUN_00418230, NULL);
+    manager = nmListAllocContext(sizeof(FclCmbEffPool), fclCmbEffItemCreateCallback, fclCmbEffItemDestroyCallback, NULL);
     pool = manager->data;
     pool->self = manager;
     pool->cmds = nmListAllocContext(0, NULL, NULL, NULL);
@@ -568,14 +580,14 @@ FclCmbEffPool *FUN_00418030(void)
 }
 
 // FUN_004180A0
-void FUN_004180a0(FclCmbEffPool *pool)
+void fclCmbEffPoolDestroy(FclCmbEffPool *pool)
 {
     nmListDestroyContext(pool->self);
     nmListDestroyContext(pool->cmds);
 }
 
 // FUN_004180E0
-FclCmbEffItem *FUN_004180e0(FclCmbEffPool *pool, s16 id)
+FclCmbEffItem *fclCmbEffPoolAddItem(FclCmbEffPool *pool, s16 id)
 {
     NmlistNode *node;
     FclCmbEffItem *item;
@@ -586,8 +598,11 @@ FclCmbEffItem *FUN_004180e0(FclCmbEffPool *pool, s16 id)
     return item;
 }
 
+/* Pool callback that allocates the payload of a new effect item by its kind.
+ * Node-create callback of the pool manager: allocates and clears the item payload by node kind (4: 0x20 bytes, the
+ * panel set; 5: 0x2730; 6: 0xfa8); installed by fclCmbEffPoolCreate (nmListAllocContext) */
 // FUN_00418130
-s32 FUN_00418130(NmlistManager *manager, NmlistNode *node)
+s32 fclCmbEffItemCreateCallback(NmlistManager *manager, NmlistNode *node)
 {
     FclCmbEffItem *item;
     void *object;
@@ -613,8 +628,11 @@ s32 FUN_00418130(NmlistManager *manager, NmlistNode *node)
     return 0;
 }
 
+/* Pool callback that releases the payload of an effect item by its kind.
+ * Node-free callback: releases the payload by kind (1 effect via FUN_0034fcf0, 2 mesh texture + mesh, 3 model, 4 free,
+ * 5 persona card resource, 6 panel data); installed by fclCmbEffPoolCreate */
 // FUN_00418230
-s32 FUN_00418230(NmlistManager *manager, NmlistNode *node)
+s32 fclCmbEffItemDestroyCallback(NmlistManager *manager, NmlistNode *node)
 {
     FclCmbEffItem *item;
     void *texture;
@@ -625,7 +643,7 @@ s32 FUN_00418230(NmlistManager *manager, NmlistNode *node)
         FUN_0034fcf0(item->object);
         break;
     case FCLCMBEFF_ITEM_MESH:
-        texture = FUN_0041be50(item->object);
+        texture = fclCmbEffMeshDestroy(item->object);
         if (texture != NULL) {
             RwTextureDestroy(texture);
         }
@@ -652,7 +670,7 @@ s32 FUN_00418230(NmlistManager *manager, NmlistNode *node)
 }
 
 // FUN_00418340
-u32 FUN_00418340(FclCmbEffWork *work, FclCmbEffCmdNode *node)
+u32 fclCmbEffCmdSetItemFlags(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
     FclCmbEffItem *item;
     FclCmbEffCmd *cmd;
@@ -664,8 +682,13 @@ u32 FUN_00418340(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     return 1;
 }
 
+/* Script command 2: shows / starts an item over a duration (effect start, mesh fade-in, psModel visibility).
+ * Per item kind starts the effect (kind 1), ramps the mesh colour alpha over the duration (kind 2 with arg0 & 0x200)
+ * or sets the psModel visible flag (kind 0x40 sub 3), applies the same flag set/clear as command 1 and runs for
+ * `duration` frames */
+// Provisional name: the verb Start covers three per-kind jobs (effect start, mesh colour fade-in, psModel visibility) plus the shared flag set / clear
 // FUN_00418390
-u32 FUN_00418390(FclCmbEffWork *work, FclCmbEffCmdNode *node)
+u32 fclCmbEffCmdStartItem(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
     FclCmbEffItem *item;
     FclCmbEffCmd *cmd;
@@ -681,15 +704,15 @@ u32 FUN_00418390(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     case FCLCMBEFF_ITEM_MESH:
         if ((cmd->arg0 & 0x200) != 0) {
             alpha = node->frame * 255 / cmd->duration;
-            FUN_0041bf10(item->object, alpha | 0xffffff00);
+            fclCmbEffMeshSetColor(item->object, alpha | 0xffffff00);
         }
         break;
     case FCLCMBEFF_ITEM_SCENE:
         if (cmd->key.sub == 3) {
             if ((cmd->arg0 & 1) != 0) {
-                FUN_003cde00(work->sceneHandle, 1);
+                psModelAddFlags(work->sceneHandle, 1);
             } else if ((cmd->arg1 & 1) != 0) {
-                FUN_003cde70(work->sceneHandle, 1);
+                psModelClearFlags(work->sceneHandle, 1);
             }
         }
         break;
@@ -701,8 +724,11 @@ u32 FUN_00418390(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     return cmd->duration <= frame;
 }
 
+/* Script command 3: places an item at a position (world, or screen position projected into the scene).
+ * Position = (arg0, arg1, arg2) / 0xffff (screen-to-world through the camera when flags & 4) applied per item kind
+ * (effect child position, mesh translate, model, panel sprite position, camera frame) */
 // FUN_00418510
-u32 func_00418510(FclCmbEffWork* work, FclCmbEffCmdNode* node)
+u32 fclCmbEffCmdSetPosition(FclCmbEffWork* work, FclCmbEffCmdNode* node)
 {
     FclCmbEffItem* item;
     FclCmbEffCmd* command;
@@ -745,7 +771,7 @@ u32 func_00418510(FclCmbEffWork* work, FclCmbEffCmdNode* node)
         mdlEffectSetChildPositionVec(item->object, &position.x);
         break;
     case FCLCMBEFF_ITEM_MESH:
-        FUN_0041beb0(item->object, &position, modes.mode[command->flags & 3]);
+        fclCmbEffMeshTranslate(item->object, &position, modes.mode[command->flags & 3]);
         break;
     case FCLCMBEFF_ITEM_MODEL:
         mdlTranslate(item->object, &position, modes.mode[command->flags & 3]);
@@ -776,7 +802,7 @@ u32 func_00418510(FclCmbEffWork* work, FclCmbEffCmdNode* node)
 }
 
 // FUN_00418880
-u32 FUN_00418880(FclCmbEffWork *work, FclCmbEffCmdNode *node)
+u32 fclCmbEffCmdSetRotation(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
     FclCmbEffItem *item = node->item;
     FclCmbEffCmd *cmd = node->cmd;
@@ -803,7 +829,7 @@ u32 FUN_00418880(FclCmbEffWork *work, FclCmbEffCmdNode *node)
         mdlEffectSetEulerRotation(item->object, (f32)(cmd->arg0 / 0xffff), (f32)(cmd->arg1 / 0xffff), (f32)(cmd->arg2 / 0xffff));
         break;
     case FCLCMBEFF_ITEM_MESH:
-        FUN_0041bee0(item->object, &matrix, modes[cmd->flags & 3]);
+        fclCmbEffMeshTransform(item->object, &matrix, modes[cmd->flags & 3]);
         break;
     case FCLCMBEFF_ITEM_MODEL:
         mdlTransform(item->object, &matrix, modes[cmd->flags & 3]);
@@ -828,14 +854,17 @@ u32 FUN_00418880(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 }
 
 // FUN_00418C10
-u32 FUN_00418c10(FclCmbEffWork *work, FclCmbEffCmdNode *node)
+u32 fclCmbEffCmdSetFov(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
     K_View_SetFov(kwlnGetMainCamera(), (f32)(node->cmd->arg0 / 0xffff));
     return 1;
 }
 
+/* Script command 6: moves an item (panel or camera) by an offset over a duration with an ease.
+ * Eases the item's position from its start value (captured at frame 0) by (arg0, arg1, arg2) / 0xffff over `duration`
+ * with a sine curve (panel sprite or camera frame) */
 // FUN_00418C70
-u32 FUN_00418c70(FclCmbEffWork *work, FclCmbEffCmdNode *node)
+u32 fclCmbEffCmdMove(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
     FclCmbEffCmd *cmd;
     FclCmbEffItem *item;
@@ -912,7 +941,7 @@ u32 FUN_00418c70(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 }
 
 // FUN_00419050
-u32 FUN_00419050(FclCmbEffWork *work, FclCmbEffCmdNode *node)
+u32 fclCmbEffCmdRotate(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
     FclCmbEffItem *item = node->item;
     FclCmbEffCmd *cmd = node->cmd;
@@ -995,8 +1024,11 @@ u32 FUN_00419050(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     return node->frame >= cmd->duration;
 }
 
+/* Script command 8: starts an animation on a model item, a scene model or the fusion persona model.
+ * MdlAnimSet on the item's model (kind 3), on a scene NPC model by id (kind 0x40 sub 2) or the psModel task's
+ * animation (sub 3: psModelStartAnim) */
 // FUN_004195F0
-u32 FUN_004195f0(FclCmbEffWork *work, FclCmbEffCmdNode *node)
+u32 fclCmbEffCmdPlayAnimation(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
     FclCmbEffItem *item;
     FclCmbEffCmd *cmd;
@@ -1019,7 +1051,7 @@ u32 FUN_004195f0(FclCmbEffWork *work, FclCmbEffCmdNode *node)
             s16 phase = cmd->arg0 >> 16;
             u16 duration = (u16)cmd->arg1;
             u16 flags = (u16)(cmd->arg1 >> 16);
-            FUN_003cdcd0((KwlnTask*)work->sceneHandle, phase, duration, flags);
+            psModelStartAnim((KwlnTask*)work->sceneHandle, phase, duration, flags);
             break;
         }
         }
@@ -1031,8 +1063,9 @@ u32 FUN_004195f0(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     return 1;
 }
 
+// Provisional name: never ran: only the accident script (script 2) queues handler 9, and no route had an accident fusion
 // FUN_00419730
-u32 FUN_00419730(FclCmbEffWork *work, FclCmbEffCmdNode *node)
+u32 fclCmbEffCmdSetModelIcon(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
     FclCmbEffCmd *cmd;
     u16 resTypeId;
@@ -1047,8 +1080,12 @@ u32 FUN_00419730(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     return 1;
 }
 
+/* Script command 10: places and scales the fusion result persona model in front of the camera.
+ * Places the fused persona's model in front of the camera at (0,0,500) plus its datPsModel offsets, rotated 180
+ * degrees and scaled by its datPsModel scale */
+// Provisional name: no retail script uses handler 10 (own decode of the six scripts), so the role is read from the code only
 // FUN_00419790
-u32 FUN_00419790(FclCmbEffWork *work, FclCmbEffCmdNode *node)
+u32 fclCmbEffCmdPlaceResultModel(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
     FclCmbEffItem *item;
     u32 fusionId;
@@ -1075,20 +1112,20 @@ u32 FUN_00419790(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     return 1;
 }
 
-// measured: FUN_004198f0 nd 11 -> 0 with loop invariants enabled.
+// measured: fclCmbEffCmdPlayResultAnim nd 11 -> 0 with loop invariants enabled.
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_004198F0
-u32 FUN_004198f0(FclCmbEffWork* work, FclCmbEffCmdNode* node)
+u32 fclCmbEffCmdPlayResultAnim(FclCmbEffWork* work, FclCmbEffCmdNode* node)
 {
     u32 fusionId = work->init.resultPersonaId;
 
     if (node->frame == 0) {
         f32 start = datPsModelGetStartAnimation(0, fusionId);
-        FUN_003cdcd0((KwlnTask*)work->sceneHandle, (s16)(s32)start, 0, 0);
+        psModelStartAnim((KwlnTask*)work->sceneHandle, (s16)(s32)start, 0, 0);
     }
 
-    if (FUN_003cdd80((KwlnTask*)work->sceneHandle)) {
+    if (psModelIsAnimEnded((KwlnTask*)work->sceneHandle)) {
         u16 skipReset[] = {1, 11, 21, 45, 52, 57, 97, 107, 113, 141, 143, 163, 169};
         u32 i;
         for (i = 0; i < 13; i++) {
@@ -1096,7 +1133,7 @@ u32 FUN_004198f0(FclCmbEffWork* work, FclCmbEffCmdNode* node)
                 return 1;
             }
         }
-        FUN_003cdcd0((KwlnTask*)work->sceneHandle, 0, 30, 1);
+        psModelStartAnim((KwlnTask*)work->sceneHandle, 0, 30, 1);
         return 1;
     }
     node->frame++;
@@ -1105,7 +1142,7 @@ u32 FUN_004198f0(FclCmbEffWork* work, FclCmbEffCmdNode* node)
 #pragma pop
 
 // FUN_00419A30
-u32 FUN_00419a30(FclCmbEffWork *work, FclCmbEffCmdNode *node)
+u32 fclCmbEffCmdPlaySound(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
     FclCmbEffCmd *cmd;
 
@@ -1115,7 +1152,7 @@ u32 FUN_00419a30(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 }
 
 // FUN_00419A70
-u32 FUN_00419a70(FclCmbEffWork *work, FclCmbEffCmdNode *node)
+u32 fclCmbEffCmdFade(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
     FclCmbEffCmd *cmd;
     u32 color;
@@ -1133,22 +1170,23 @@ u32 FUN_00419a70(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     return 1;
 }
 
+// Provisional name: pool flag bit 2 is called abort from this setter only; no retail script uses handler 14 (own decode of the six scripts: handlers 1-9, 11-13, 15-27 only), so it is a dead handler
 // FUN_00419B00
-u32 FUN_00419b00(FclCmbEffWork *work)
+u32 fclCmbEffCmdAbort(FclCmbEffWork *work)
 {
     work->pool->flags |= FCLCMBEFF_POOL_ABORT;
     return 1;
 }
 
 // FUN_00419B20
-u32 FUN_00419b20(FclCmbEffWork *work)
+u32 fclCmbEffCmdFinish(FclCmbEffWork *work)
 {
     work->pool->flags |= FCLCMBEFF_POOL_FINISHED;
     return 1;
 }
 
 // FUN_00419B40
-u32 FUN_00419b40(FclCmbEffWork *work)
+u32 fclCmbEffCmdFinishWhenIdle(FclCmbEffWork *work)
 {
     FclCmbEffPool *pool;
 
@@ -1161,7 +1199,7 @@ u32 FUN_00419b40(FclCmbEffWork *work)
 }
 
 // FUN_00419B80
-u32 FUN_00419b80(FclCmbEffWork *work)
+u32 fclCmbEffCmdLoadSceneCamera(FclCmbEffWork *work)
 {
     FclCmbEffCameraRes *res;
 
@@ -1176,8 +1214,11 @@ u32 FUN_00419b80(FclCmbEffWork *work)
     return 1;
 }
 
+/* Script command 18: fades the fusion persona model's colour or lighting to an RGBA value.
+ * For the psModel (kind 0x40 sub 3) fades its colour (mode 0), ambient light (1) or directional light (2, over arg2
+ * frames) to the RGBA in arg0 */
 // FUN_00419C10
-u32 FUN_00419c10(FclCmbEffWork *work, FclCmbEffCmdNode *node)
+u32 fclCmbEffCmdFadePsModel(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
     FclCmbEffCmd *cmd;
     u32 rgba;
@@ -1222,9 +1263,10 @@ u32 FUN_00419c10(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 
 #pragma push
 #pragma opt_loop_invariants on
-/* measured: FUN_00419f20 nd 642 -> 0 with loop invariants on (centre y/z stay in $f20/$f21 across the calls); RtQuat rotate takes (quat, axis, angle, op), retail loads the pooled angle after the pointers */
+/* measured: fclCmbEffCmdTiltPanelRing nd 642 -> 0 with loop invariants on (centre y/z stay in $f20/$f21 across the calls); RtQuat rotate takes (quat, axis, angle, op), retail loads the pooled angle after the pointers */
+// Provisional name: the body rotates the whole panel ring about X (the tilt axis of command 21) with an angle that ramps 35 -> 55 degrees (sCombineSpinAngle, the tree name says spin) and moves the magic-circle mesh with it; nothing spins; never ran (retail script 0 starts handler 19 at frame 200, which the routes skip with Cross)
 // FUN_00419F20
-u32 FUN_00419f20(FclCmbEffWork *work, FclCmbEffCmdNode *node)
+u32 fclCmbEffCmdTiltPanelRing(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
     RwV2d angles[5] = { { 0.0f, 3.14159265f }, { -1.57079633f, 2.09439510f }, { 0.0f, 1.57079633f },
                         { -1.57079633f, 1.25663706f }, { 1.57079633f, 1.04719755f } };
@@ -1269,8 +1311,8 @@ u32 FUN_00419f20(FclCmbEffWork *work, FclCmbEffCmdNode *node)
                 position.y = 23.0f;
                 position.z = 550;
                 RwMatrixRotate(&matrix, &spinAxis, sCombinePanelRingTilt, rwCOMBINEREPLACE);
-                FUN_0041bee0(item->object, &matrix, rwCOMBINEREPLACE);
-                FUN_0041beb0(item->object, &position, rwCOMBINEPOSTCONCAT);
+                fclCmbEffMeshTransform(item->object, &matrix, rwCOMBINEREPLACE);
+                fclCmbEffMeshTranslate(item->object, &position, rwCOMBINEPOSTCONCAT);
             }
         }
         break;
@@ -1280,15 +1322,16 @@ u32 FUN_00419f20(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 }
 #pragma pop
 
+// Provisional name: never ran: retail script 0 (queued by every fusion) starts handler 20 at frame 110, and the routes press Cross so the skip jumps the frame to 0x563 (frames 1..1378 never run)
 // FUN_0041A2C0
-u32 FUN_0041a2c0(FclCmbEffWork *work, FclCmbEffCmdNode *node)
+u32 fclCmbEffCmdPlayAnimBySpread(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
     mdlAnimSet(node->item->object, 0, work->init.spread, node->cmd->arg1, node->cmd->arg1 >> 16);
     return 1;
 }
 
 // FUN_0041A310
-u32 FUN_0041a310(FclCmbEffWork *work, FclCmbEffCmdNode *node)
+u32 fclCmbEffCmdTiltPanels(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
     FclCmbEffPanelSet *panels;
     FclCmbEffItem **panel;
@@ -1311,9 +1354,10 @@ u32 FUN_0041a310(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 
 #pragma push
 #pragma opt_loop_invariants on
-/* measured: FUN_0041a3f0 nd 578 -> 0 with loop invariants on (the two centre offsets stay in $f20/$f21 across the calls) */
+/* measured: fclCmbEffCmdRevealPanels nd 578 -> 0 with loop invariants on (the two centre offsets stay in $f20/$f21 across the calls) */
+// Provisional name: never ran: retail script 0 (queued by every fusion) starts handler 22 at frame 120, and the routes press Cross so the skip jumps the frame to 0x563 (frames 1..1378 never run)
 // FUN_0041A3F0
-u32 FUN_0041a3f0(FclCmbEffWork *work, FclCmbEffCmdNode *node)
+u32 fclCmbEffCmdRevealPanels(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
     FclCmbEffPanelSet *panels = node->item->object;
     FclCmbEffSprite *sprite;
@@ -1361,8 +1405,12 @@ u32 FUN_0041a3f0(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 }
 #pragma pop
 
+/* Script command 23: spins the ingredient panels out one after another.
+ * Each panel starts at frame 2*i with a sound (1,i,6,3), turns -30 degrees per frame for six frames then hides; ends
+ * after 6 + 2*count frames */
+// Provisional name: never ran: retail script 0 (queued by every fusion) starts handler 23 at frame 150, and the routes press Cross so the skip jumps the frame to 0x563 (frames 1..1378 never run)
 // FUN_0041A730
-u32 func_0041a730(FclCmbEffWork* work, FclCmbEffCmdNode* node)
+u32 fclCmbEffCmdSpinOutPanels(FclCmbEffWork* work, FclCmbEffCmdNode* node)
 {
     FclCmbEffPanelSet* panels;
     RwV3d axis;
@@ -1397,9 +1445,10 @@ u32 func_0041a730(FclCmbEffWork* work, FclCmbEffCmdNode* node)
 
 #pragma push
 #pragma opt_loop_invariants on
-/* measured: FUN_0041a900 nd 481 -> 0 with loop invariants on (centre y/z stay in $f20/$f21, the swing in $f23/$f22) */
+/* measured: fclCmbEffCmdGatherPanels nd 481 -> 0 with loop invariants on (centre y/z stay in $f20/$f21, the swing in $f23/$f22) */
+// Provisional name: never ran: retail script 0 (queued by every fusion) starts handler 24 at frame 382, and the routes press Cross so the skip jumps the frame to 0x563 (frames 1..1378 never run)
 // FUN_0041A900
-u32 FUN_0041a900(FclCmbEffWork *work, FclCmbEffCmdNode *node)
+u32 fclCmbEffCmdGatherPanels(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
     FclCmbEffPanelSet *panels = node->item->object;
     FclCmbEffSprite *sprite;
@@ -1432,13 +1481,17 @@ u32 FUN_0041a900(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 #pragma pop
 
 #pragma push
-/* measured: FUN_0041abc0 12 edit instructions (nd 8) -> 0 with opt_rebuildconditionals off.  With it on b210 turns the
+/* measured: fclCmbEffCmdPlaySpreadEffect 12 edit instructions (nd 8) -> 0 with opt_rebuildconditionals off.  With it on b210 turns the
    if/else that sets `item` into a conditional value whose join temporary is numbered after `cmd`'s initialiser, so the
    effect item takes $s0 and the node command $s1; retail has them the other way round (0x0041abe0, 0x0041ac54).
    Declaration order, scopes, the other opt_ knobs and ternary / preset / switch forms all leave 6 to 12. */
 #pragma opt_rebuildconditionals off
+/* Script command 26: plays the fusion-spread specific effect (GL02..GL06) at the screen centre.
+ * Looks up the effect item 0x801 / 0x901 / 0xa01 / 0xb01 / 0xc01 (the GL02..GL06 files) by the fusion spread,
+ * positions it at screen (320,214) depth 200 and starts it for `duration` frames */
+// Provisional name: never ran: retail script 0 (queued by every fusion) starts handler 26 at frame 150, and the routes press Cross so the skip jumps the frame to 0x563 (frames 1..1378 never run)
 // FUN_0041ABC0
-u32 FUN_0041abc0(FclCmbEffWork *work, FclCmbEffCmdNode *node)
+u32 fclCmbEffCmdPlaySpreadEffect(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
     FclCmbEffItem *item;
     FclCmbEffCmd *cmd = node->cmd;
@@ -1494,7 +1547,7 @@ u32 FUN_0041abc0(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 
 #pragma opt_loop_invariants on
 // FUN_0041ADD0
-u32 FUN_0041add0(FclCmbEffWork *work, FclCmbEffCmdNode *node)
+u32 fclCmbEffCmdHidePanels(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
     FclCmbEffPanelSet *panels;
     FclCmbEffItem *panel;
@@ -1521,10 +1574,13 @@ extern const char DAT_007bb760[];
 
 extern char DAT_007bb780[];
 
-
 #pragma opt_loop_invariants on
+/* Script command 27: runs the fusion music (EVE_177) and handles the skip button.
+ * At frame 0 plays SOUND2/EVENT/EVE_177.ADX on channel 3 and shows the field resources; Cross skips (stops the channel
+ * and jumps the frame to 0x563); at frame 0x582 pushes the running move / rotate commands (handlers 6 and 7) forward
+ * by 1000 frames; stops the sound at frame 400 or when the finished bit is set */
 // FUN_0041AE20
-u32 FUN_0041ae20(FclCmbEffWork *work)
+u32 fclCmbEffCmdMusicAndSkip(FclCmbEffWork *work)
 {
     FclCmbEffPool *pool;
     FclCmbEffCmdNode *cmdNode;
@@ -1563,8 +1619,11 @@ u32 FUN_0041ae20(FclCmbEffWork *work)
 #pragma opt_loop_invariants off
 #pragma pop
 
+/* Script command 28 (debug): free camera for the fusion effect, driven by the pad.
+ * Square toggles a free camera, then both sticks turn and move the camera frame, R1 jumps the frame counter to 0x1f3;
+ * no retail script uses command 28 */
 // FUN_0041AFF0
-u32 FUN_0041aff0(FclCmbEffWork *work, FclCmbEffCmdNode *node)
+u32 fclCmbEffCmdDebugFreeCamera(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
     RwFrame *frame = work->cameraFrame;
     f32 angle = 0.0f;
@@ -1642,25 +1701,28 @@ u32 FUN_0041aff0(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 }
 
 // FUN_0041B530
-u32 FUN_0041b530(FclCmbEffWork *work)
+u32 fclCmbEffHasQueuedScript(FclCmbEffWork *work)
 {
     return work->queue->list.head != NULL;
 }
 
 // FUN_0041B550
-void FUN_0041b550(FclCmbEffWork *work)
+void fclCmbEffStartNextScript(FclCmbEffWork *work)
 {
     NmlistNode *node;
 
     node = work->queue->list.head;
-    work->script = &DAT_006b2aa0[*(u32 *)node->data];
+    work->script = &sFclCmbEffScripts[*(u32 *)node->data];
     work->pool->frame = 0;
     work->pool->flags &= ~FCLCMBEFF_POOL_FINISHED;
     nmListRemoveAndFreeNode(work->queue, &work->queue->list, node);
 }
 
+/* One frame of the effect script: starts the commands that are due and steps the running ones.
+ * For every command of the script whose startFrame equals the pool frame creates a running command node with its
+ * updater from the 29-entry table (index = cmd->handler), then steps the running nodes and frees the finished ones */
 // FUN_0041B5C0
-u32 FUN_0041b5c0(FclCmbEffWork *work, const FclCmbEffScript *script)
+u32 fclCmbEffRunScript(FclCmbEffWork *work, const FclCmbEffScript *script)
 {
     FclCmbEffPool *pool;
     const FclCmbEffCmd *cmd;
@@ -1678,13 +1740,13 @@ u32 FUN_0041b5c0(FclCmbEffWork *work, const FclCmbEffScript *script)
     for (i = 0; i < script->cmdCount; i++) {
         if (cmd->startFrame == pool->frame) {
             u32 (*updaters[29])() = {
-                NULL, FUN_00418340, FUN_00418390, func_00418510, FUN_00418880, FUN_00418c10, FUN_00418c70,
-                FUN_00419050, FUN_004195f0, FUN_00419730, FUN_00419790, FUN_004198f0, FUN_00419a30, FUN_00419a70,
-                FUN_00419b00, FUN_00419b20, FUN_00419b40, FUN_00419b80, FUN_00419c10,
-                FUN_00419f20, /* FCLCMBEFF_CMD_TILT_PANEL_RING */
-                FUN_0041a2c0,
-                FUN_0041a310, FUN_0041a3f0, func_0041a730, FUN_0041a900, FUN_0041add0, FUN_0041abc0, FUN_0041ae20,
-                FUN_0041aff0
+                NULL, fclCmbEffCmdSetItemFlags, fclCmbEffCmdStartItem, fclCmbEffCmdSetPosition, fclCmbEffCmdSetRotation, fclCmbEffCmdSetFov, fclCmbEffCmdMove,
+                fclCmbEffCmdRotate, fclCmbEffCmdPlayAnimation, fclCmbEffCmdSetModelIcon, fclCmbEffCmdPlaceResultModel, fclCmbEffCmdPlayResultAnim, fclCmbEffCmdPlaySound, fclCmbEffCmdFade,
+                fclCmbEffCmdAbort, fclCmbEffCmdFinish, fclCmbEffCmdFinishWhenIdle, fclCmbEffCmdLoadSceneCamera, fclCmbEffCmdFadePsModel,
+                fclCmbEffCmdTiltPanelRing, /* FCLCMBEFF_CMD_TILT_PANEL_RING */
+                fclCmbEffCmdPlayAnimBySpread,
+                fclCmbEffCmdTiltPanels, fclCmbEffCmdRevealPanels, fclCmbEffCmdSpinOutPanels, fclCmbEffCmdGatherPanels, fclCmbEffCmdHidePanels, fclCmbEffCmdPlaySpreadEffect, fclCmbEffCmdMusicAndSkip,
+                fclCmbEffCmdDebugFreeCamera
             };
             s16 key;
 
@@ -1735,8 +1797,11 @@ u32 FUN_0041b5c0(FclCmbEffWork *work, const FclCmbEffScript *script)
     return 0;
 }
 
+/* Draw callback of the main pass of the effect player (items with draw bit 2).
+ * Draws every visible item whose pass bit 2 is set (effect layer 5 with its end frame, mesh, panel via pscModelDraw,
+ * model via mdlDraw); sole CALLER Y_Misc_UpdateFclCmbEffDrawTask ('fclCmbEffDraw') */
 // FUN_0041B810
-u32 FUN_0041b810(FclCmbEffWork *work)
+u32 fclCmbEffDrawItems(FclCmbEffWork *work)
 {
     NmlistNode *node;
     FclCmbEffItem *item;
@@ -1755,7 +1820,7 @@ u32 FUN_0041b810(FclCmbEffWork *work)
                 }
                 break;
             case FCLCMBEFF_ITEM_MESH:
-                FUN_0041bf80(item->object);
+                fclCmbEffMeshDraw(item->object);
                 break;
             case FCLCMBEFF_ITEM_PANEL:
                 func_0020ac90(item->object);
@@ -1772,8 +1837,11 @@ u32 FUN_0041b810(FclCmbEffWork *work)
     return 0;
 }
 
+/* Draw callback of the 3D pass of the effect player (items with draw bit 4).
+ * Draws every visible item whose pass bit 4 is set (effect layer 2, model, mesh); sole CALLER
+ * Y_Misc_UpdateFclCmbEffDraw3DTask ('fclCmbEffDraw3D') */
 // FUN_0041B950
-u32 FUN_0041b950(FclCmbEffWork *work)
+u32 fclCmbEffDrawItems3D(FclCmbEffWork *work)
 {
     NmlistNode *node;
     FclCmbEffItem *item;
@@ -1794,7 +1862,7 @@ u32 FUN_0041b950(FclCmbEffWork *work)
                 mdlDraw(item->object);
                 break;
             case FCLCMBEFF_ITEM_MESH:
-                FUN_0041bf80(item->object);
+                fclCmbEffMeshDraw(item->object);
                 break;
             }
         }
@@ -1803,7 +1871,7 @@ u32 FUN_0041b950(FclCmbEffWork *work)
 }
 
 // FUN_0041BA60
-u32 FUN_0041ba60(FclCmbEffWork *work)
+u32 fclCmbEffDrawItems2DLow(FclCmbEffWork *work)
 {
     NmlistNode *node;
     FclCmbEffItem *item;
@@ -1813,7 +1881,7 @@ u32 FUN_0041ba60(FclCmbEffWork *work)
         if ((item->flags & FCLCMBEFF_PASS_2D_LOW) != 0 && (item->flags & FCLCMBEFF_ITEM_VISIBLE) != 0) {
             switch (item->key.kind) {
             case FCLCMBEFF_ITEM_MESH:
-                FUN_0041bf80(item->object);
+                fclCmbEffMeshDraw(item->object);
                 break;
             default:
                 break;
@@ -1823,8 +1891,11 @@ u32 FUN_0041ba60(FclCmbEffWork *work)
     return 0;
 }
 
+/* Draw callback of the special pass of the effect player (items with draw bit 0x10, fixed fov 30).
+ * Sets the main camera fov to 30, begins a camera update, draws every visible item whose pass bit 0x10 is set (model,
+ * panel, mesh), restores the fov; sole CALLER Y_Misc_UpdateFclCmbEffDrawSpTask ('fclCmbEffDrawSP') */
 // FUN_0041BAF0
-u32 FUN_0041baf0(FclCmbEffWork *work)
+u32 fclCmbEffDrawItemsSP(FclCmbEffWork *work)
 {
     NmlistNode *node;
     FclCmbEffItem *item;
@@ -1853,7 +1924,7 @@ u32 FUN_0041baf0(FclCmbEffWork *work)
                 pscModelDraw(item->object);
                 break;
             case FCLCMBEFF_ITEM_MESH:
-                FUN_0041bf80(item->object);
+                fclCmbEffMeshDraw(item->object);
                 break;
             default:
                 break;
@@ -1870,8 +1941,11 @@ u32 FUN_0041baf0(FclCmbEffWork *work)
 /* Measured: loop-invariant optimization reproduces the two UV store address additions (nd 2 -> 0). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Creates a textured vertex mesh (the magic circle) for the effect player.
+ * Allocates a mesh with `count` vertices (positions, uv, rgba) bound to a texture plus an RwMatrix, asserting its
+ * inputs (line 0x8e7) */
 // FUN_0041BC90
-FclCmbEffMesh *FUN_0041bc90(const RwV3d *positions, const RwV2d *texCoords, const u8 *colors, s32 count, RwTexture *texture)
+FclCmbEffMesh *fclCmbEffMeshCreate(const RwV3d *positions, const RwV2d *texCoords, const u8 *colors, s32 count, RwTexture *texture)
 {
     FclCmbEffMesh *mesh;
     FclCmbEffVertex *vertex;
@@ -1909,7 +1983,7 @@ FclCmbEffMesh *FUN_0041bc90(const RwV3d *positions, const RwV2d *texCoords, cons
 #pragma pop
 
 // FUN_0041BE50
-RwTexture *FUN_0041be50(FclCmbEffMesh *mesh)
+RwTexture *fclCmbEffMeshDestroy(FclCmbEffMesh *mesh)
 {
     RwTexture *texture;
 
@@ -1922,20 +1996,23 @@ RwTexture *FUN_0041be50(FclCmbEffMesh *mesh)
     return texture;
 }
 
+// Provisional name: never ran: the magic-circle mesh item is shown by script 0 commands at frame 200 (own decode), which the routes skip with Cross
 // FUN_0041BEB0
-void FUN_0041beb0(FclCmbEffMesh *mesh, const RwV3d *translation, RwOpCombineType combineOp)
+void fclCmbEffMeshTranslate(FclCmbEffMesh *mesh, const RwV3d *translation, RwOpCombineType combineOp)
 {
     RwMatrixTranslate(mesh->matrix, translation, combineOp);
 }
 
+// Provisional name: never ran: the magic-circle mesh item is shown by script 0 commands at frame 200 (own decode), which the routes skip with Cross
 // FUN_0041BEE0
-void FUN_0041bee0(FclCmbEffMesh *mesh, const RwMatrix *transform, RwOpCombineType combineOp)
+void fclCmbEffMeshTransform(FclCmbEffMesh *mesh, const RwMatrix *transform, RwOpCombineType combineOp)
 {
     RwMatrixTransform(mesh->matrix, transform, combineOp);
 }
 
+// Provisional name: never ran: the magic-circle mesh item is shown by script 0 commands at frame 200 (own decode), which the routes skip with Cross
 // FUN_0041BF10
-void FUN_0041bf10(FclCmbEffMesh *mesh, u32 rgba)
+void fclCmbEffMeshSetColor(FclCmbEffMesh *mesh, u32 rgba)
 {
     s32 i = 0;
     u8 r = rgba >> 24;
@@ -1955,8 +2032,9 @@ void FUN_0041bf10(FclCmbEffMesh *mesh, u32 rgba)
 }
 
 /* W420 negative: post-match declaration/callback-order probes stayed nd7/object448/window448/rate0.015625; pointer declaration nd11/object448/window448/rate0.024554; third local placement nd8/object448/window448/rate0.017857; while spelling grew nd86/object456/window448/rate0.188596; reverted. */
+// Provisional name: never ran: the magic-circle mesh item is shown by script 0 commands at frame 200 (own decode), which the routes skip with Cross
 // FUN_0041BF80
-void FUN_0041bf80(FclCmbEffMesh *mesh)
+void fclCmbEffMeshDraw(FclCmbEffMesh *mesh)
 {
     RwMatrix matrix;
     RwMatrix *cameraMatrix;

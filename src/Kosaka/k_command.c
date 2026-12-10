@@ -45,7 +45,7 @@
 #include "Yajima/y_misc_internal.h"
 #include "Graphics/Model/mdlEffectIds.h"
 
-void FUN_003c8f70();
+void fclMiscCancelActiveMessage();
 void fclMiscSetDoneFlag();
 extern void* func_00177a40(u16 type, s32 slot);
 extern void func_00177b50(s32 value, s32 slot);
@@ -63,7 +63,7 @@ static s32 sCmdTimeLimitFrame; // 007ce270
  */
 extern void H_Pad_StartRumblePattern(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
 extern KwlnTask* K_FldCamera_CreateRotationToHeadingTask(KwlnTask* parentTask, s32 duration, s32 heading);
-extern void FUN_003c8f70(void);
+extern void fclMiscCancelActiveMessage(void);
 extern void fclMiscSetDoneFlag(void);
 extern u32 K_FldUnit_SetupAllEcUnits(void);
 extern u32 func_001d1a90(void);
@@ -993,7 +993,7 @@ u32 K_Cmd_REPORT_MESSAGE_DONE()
 // FUN_001c3dc0
 u32 K_Cmd_001c3dc0()
 {
-    FUN_003c8f70();
+    fclMiscCancelActiveMessage();
     fclMiscSetDoneFlag();
 
     return true;

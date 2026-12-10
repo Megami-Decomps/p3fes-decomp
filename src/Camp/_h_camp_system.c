@@ -2137,7 +2137,7 @@ void h_campSystemDrawQuestRecord(CampMenuDrawItem* item, MaestroBlobNode** resou
                                           item->scale);
                         }
                     }
-                    requiredLevel = FUN_00403740(*slot);
+                    requiredLevel = fclShopGetRequestSortKey(*slot);
                     if (requiredLevel >= 100) {
                         s32 levelRemainder;
                         func_00115bc0(inheritedParent, H_Maestro_001120a0(1), requiredLevel / 100 + 0xb,
@@ -2207,7 +2207,7 @@ void h_campSystemDrawQuestRecord(CampMenuDrawItem* item, MaestroBlobNode** resou
                                           item->scale);
                         }
                     }
-                    requiredLevel = FUN_00403740(*slot);
+                    requiredLevel = fclShopGetRequestSortKey(*slot);
                     if (requiredLevel >= 100) {
                         s32 levelRemainder;
                         func_001159f0(inheritedParent, H_Maestro_001120a0(2), requiredLevel / 100 + 0xb,
@@ -2392,7 +2392,7 @@ void h_campSystemDrawQuestRecord(CampMenuDrawItem* item, MaestroBlobNode** resou
                 break;
             }
             }
-            progress = FUN_00403900(*slot);
+            progress = fclShopGetRequestStars(*slot);
         }
         for (row = 0; row < 5; row++) {
             if (progress >= row + 1) {

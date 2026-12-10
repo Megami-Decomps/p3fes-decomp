@@ -218,9 +218,9 @@ void func_0024ac90(void)
 }
 
 extern void func_0024bb30(void);
-extern u32 func_003cdc80(KwlnTask* task);
-extern u32 FUN_003cdcd0(KwlnTask* task, u32 phase, u32 duration, u32 flags);
-extern void FUN_003cde00(KwlnTask* task, s32 flags);
+extern u32 psModelIsReady(KwlnTask* task);
+extern u32 psModelStartAnim(KwlnTask* task, u32 phase, u32 duration, u32 flags);
+extern void psModelAddFlags(KwlnTask* task, s32 flags);
 extern void func_0024bf80(void);
 
 // FUN_0024ADF0
@@ -247,9 +247,9 @@ void func_0024adf0(void)
         switch (work->mode) {
         case 0:
             if (~flags & 4) {
-                if (func_003cdc80(work->message) != 0)
+                if (psModelIsReady(work->message) != 0)
                     break;
-                FUN_003cdcd0(work->message, 0, 0, 1);
+                psModelStartAnim(work->message, 0, 0, 1);
                 work->flags |= 4;
             }
             if ((~work->flags & 8) && gcResHasPendingRequests() == 0)
@@ -343,7 +343,7 @@ void func_0024adf0(void)
             break;
         case 6:
             if (work->timer == 30) {
-                FUN_003cde00(work->message, 1);
+                psModelAddFlags(work->message, 1);
                 K_ASSERT(~work->flags & 0x100, 0x1d6);
                 work->objects[3] = FUN_0034fcd0(brpRes0024bf20(3));
                 work->flags |= 0x100;

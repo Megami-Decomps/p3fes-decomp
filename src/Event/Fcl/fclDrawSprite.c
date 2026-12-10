@@ -177,8 +177,9 @@ typedef struct FclTitleRibbonState {
 /* measured: 0040F030 nd 455 -> 0; preserve the per-mode placement indexing. */
 #pragma push
 #pragma opt_loop_invariants on
+// Provisional name: one strip implementation serves three shops (sFclShopBgDefsWeapon / Accessory / Drugstore rows) with different sprites (0x65 police, 0x62 Be Blue V, 0x56..0x59 pharmacy); "ribbon" (police tape) is picture-verified for the police box only and may be capsules / discs elsewhere
 // FUN_0040F030
-u32 FUN_0040f030(FclShopBgManager *work, FclShopBgLayer *row, const FclShopBgEvent *event)
+u32 fclShopBgAdvanceScrollStrip(FclShopBgManager *work, FclShopBgLayer *row, const FclShopBgEvent *event)
 {
     FclTitleRibbonState *ribbon = row->extra;
     /* The three mode presets at 006AF9C0. */
@@ -188,7 +189,7 @@ u32 FUN_0040f030(FclShopBgManager *work, FclShopBgLayer *row, const FclShopBgEve
         {325, 128, 126, 0}
     };
 
-    if (FUN_003e6d70() == 0) {
+    if (fclShopHasOfferFlag() == 0) {
         return 2;
     }
     if (event != NULL) {
@@ -287,14 +288,15 @@ u32 FUN_0040f030(FclShopBgManager *work, FclShopBgLayer *row, const FclShopBgEve
 
 /* Draw the shop's two ribbon sprites.
  * Draws sprites by mode ({0x65, 0x62, 0x56}, four sprites 0x56..0x59 for mode 2) at each part's position and alpha. */
+// Provisional name: draws the two strip parts with a per-shop sprite (0x65 / 0x62 / 0x56..0x59); the role word is unconfirmed outside the police box
 // FUN_0040F430
-u32 FUN_0040f430(FclShopBgManager* work, FclShopBgLayer* row)
+u32 fclShopBgDrawScrollStrip(FclShopBgManager* work, FclShopBgLayer* row)
 {
     FclDrawSpritePosition* positions = row->extra;
     s32 sprites[3] = { 0x65, 0x62, 0x56 };
     s32 i;
 
-    if (FUN_003e6d70() == 0) {
+    if (fclShopHasOfferFlag() == 0) {
         return 2;
     }
     switch (work->mode) {
@@ -329,8 +331,9 @@ typedef struct FclSpriteAnimatedState {
 #pragma push
 #pragma opt_loop_invariants on
 /* BG layer step of the accessory shop's five animated parts. */
+// Provisional name: what the layer shows on screen is not confirmed by a render of that layer
 // FUN_0040F5D0
-u32 FUN_0040f5d0(FclShopBgManager* unused, FclShopBgLayer* row, const FclShopBgEvent* event)
+u32 fclShopBgAdvanceAccessoryLogo(FclShopBgManager* unused, FclShopBgLayer* row, const FclShopBgEvent* event)
 {
     FclSpriteAnimatedState* anim = row->extra;
     FclDrawSpriteAnimation show[2][5] = {
@@ -456,8 +459,9 @@ u32 FUN_0040f5d0(FclShopBgManager* unused, FclShopBgLayer* row, const FclShopBgE
 #pragma pop
 #pragma opt_loop_invariants reset
 
+// Provisional name: the on-screen element of this BG layer (logo / discs) is read from sprite ids and one picture
 // FUN_0040FAB0
-u32 FUN_0040fab0(FclShopBgManager* unused, FclShopBgLayer* row)
+u32 fclShopBgDrawAccessoryLogo(FclShopBgManager* unused, FclShopBgLayer* row)
 {
     FclDrawSpriteAnimation* animation = row->extra;
     s32 order[8] = { 0, 2, 1, 3, 3, 2, 1, 4 };

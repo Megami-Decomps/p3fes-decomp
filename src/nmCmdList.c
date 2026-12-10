@@ -956,7 +956,7 @@ u32 fclDestroyMessage(void)
             win->openState = NMMESWIN_CLOSED;
             win->paused = 0;
         }
-        fclBankManager003cf440();
+        fclBankManagerCloseAllAndFlush();
         result = 1;
     }
     return result;

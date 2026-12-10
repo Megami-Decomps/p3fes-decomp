@@ -96,8 +96,6 @@ typedef struct FclHeartItemRule {
     s16 rate;
 } FclHeartItemRule;
 static FclHeartItemRule sFclHeartItemRules[1] = {{0, 1000}};
-extern void (*PTR_LAB_007bb7a0[])();
-extern void (*PTR_LAB_007bb820[])();
 extern u8 datGetLevel(s16 pcId);
 extern s8 datGetSocialLinkLevel(s16 socialLink);
 extern u32 datSocialLinkLevelIsNotZero(s16 socialLink);
@@ -832,7 +830,7 @@ s32 fclCombineGetSocialLinkPromptMessage(u32 personaId)
 typedef struct FclCombineArcanaPairs {
     u8 result[22][22];
 } FclCombineArcanaPairs;
-extern const FclCombineArcanaPairs DAT_006a56b9; /* Normal fusion arcana outcomes. */
+extern const FclCombineArcanaPairs sFclCombineArcanaNormal; /* Normal fusion arcana outcomes. */
 
 static inline u8 fclCombinePairArcana(const FclCombineArcanaPairs *table, s32 first, s32 second)
 {
@@ -845,8 +843,8 @@ static inline u8 fclCombinePairArcana(const FclCombineArcanaPairs *table, s32 fi
     return table->result[second][first];
 }
 
-extern const FclCombineArcanaPairs DAT_006a58e9; /* Three-way fusion, first stage. */
-extern const FclCombineArcanaPairs DAT_006a5ad9; /* Three-way fusion, second stage. */
+extern const FclCombineArcanaPairs sFclCombineArcanaThreeWayFirst; /* Three-way fusion, first stage. */
+extern const FclCombineArcanaPairs sFclCombineArcanaThreeWaySecond; /* Three-way fusion, second stage. */
 
 /* measured: 003D5E60 nd 27 -> 0; the persona table pointer is hoisted out of the sort loop. */
 #pragma push
@@ -881,11 +879,11 @@ u8 fclCombineGetTriangleArcana(DatPersonaWork *first, DatPersonaWork *second, Da
     if (topArcana == 0 || midArcana == 0 || lowArcana == 0) {
         K_Assert("fclCombineMisc.c", 0x142);
     }
-    stage = fclCombinePairArcana(&DAT_006a58e9, midArcana, lowArcana);
+    stage = fclCombinePairArcana(&sFclCombineArcanaThreeWayFirst, midArcana, lowArcana);
     if (stage == 0) {
         return 0;
     }
-    return fclCombinePairArcana(&DAT_006a5ad9, topArcana, stage);
+    return fclCombinePairArcana(&sFclCombineArcanaThreeWaySecond, topArcana, stage);
 }
 #pragma opt_loop_invariants reset
 #pragma pop
@@ -956,7 +954,7 @@ u32 fclCombineFuseNormal(DatPersonaWork *result, u16 firstId, u16 secondId)
     }
     secondArcana = gPersonaTable[secondId].arcana;
     firstArcana = gPersonaTable[firstId].arcana;
-    resultArcana = fclCombinePairArcana(&DAT_006a56b9, firstArcana, secondArcana);
+    resultArcana = fclCombinePairArcana(&sFclCombineArcanaNormal, firstArcana, secondArcana);
     if (resultArcana == 0) {
         memset(result, 0, sizeof(*result));
         return FCL_FUSE_NONE;
@@ -1089,7 +1087,7 @@ u8 fclCombineBuildResult(FclCombineResult* result, s32 kind, FclCombineEntry** i
     }
     memcpy(&before, &result->persona, sizeof(DatPersonaWork));
     /* The fusion entry is the common persona header. */
-    fclCombineMisc003d7a30(&result->persona, inputs, counts[kind]);
+    fclCombineApplySkillInheritance(&result->persona, inputs, counts[kind]);
     level = result->persona.level;
     if (datGetLevel(PC_HERO) < level) {
         result->flags |= FCL_RESULT_ABOVE_LEVEL;
@@ -1182,8 +1180,9 @@ u32 fclCombineRollAccident(s32 accidentMode)
 #pragma pop
 
 /* Copies the base fusion's inherited skills onto an accident/Wild Card result persona. */
+// Provisional name: never executed: only fusion accidents and Wild Cards call it
 // FUN_003D6E60
-s32 FUN_003d6e60(FclCombineResult* result, FclCombineResult* source)
+s32 fclCombineCarryInheritedSkills(FclCombineResult* result, FclCombineResult* source)
 {
     DatPersonaWork before;
     u32 skill;
@@ -1265,7 +1264,7 @@ u32 fclCombineMakeAccidentPersona(FclCombineResult *output, FclCombineResult *ba
     if (fclCombineLevelWithinWindow(personaLevel, level) == 0) {
         return 0;
     }
-    FUN_003d6e60(output, base);
+    fclCombineCarryInheritedSkills(output, base);
     FUN_00176c80(&output->persona, &base->persona);
     return 1;
 }
@@ -1296,7 +1295,7 @@ u32 fclCombineMakeWildCard(FclCombineResult* result, FclCombineResult* base, u16
         return 0;
     }
     datPersonaInit(&result->persona, personaId);
-    FUN_003d6e60(result, base);
+    fclCombineCarryInheritedSkills(result, base);
     FUN_00176c80(&result->persona, &base->persona);
     return 1;
 }
@@ -1530,7 +1529,7 @@ void fclCombineInheritSkills(DatPersonaWork *persona, DatPersonaWork **inputs, s
 #pragma pop
 /* Entry of the skill inheritance for a fusion result (wraps fclCombineInheritSkills). */
 // FUN_003d7a30
-s32 fclCombineMisc003d7a30(FclCombineEntry* persona, FclCombineEntry** record, s32 mode)
+s32 fclCombineApplySkillInheritance(FclCombineEntry* persona, FclCombineEntry** record, s32 mode)
 {
     DatPersonaTableEntry* table;
 
@@ -2267,45 +2266,45 @@ void fclRowMenuPlayPanel(FclRowMenu *menu,u32 panel,u32 phase)
 {
   int index;
   FclPanelNode *result;
-  Fcm982Ctx *context;
-  Fcm982Node *node;
-  Fcm982Node *node1;
-  Fcm982Node *node2;
-  Fcm982Node *node3;
+  NmContext *context;
+  NmNode *node;
+  NmNode *node1;
+  NmNode *node2;
+  NmNode *node3;
 
   index = 0;
-  context = (Fcm982Ctx *)menu->task;
-  node = context->unk4;
+  context = menu->task;
+  node = context->list.head;
   switch (panel) {
   case 0:
     if (phase == 0) {
-      node1 = context->unk24->unk2c;
+      node1 = nmContextManager(context)->topNode;
       while (node1 != 0) {
-        result = fclRowMenuStartPanel(node1->unk14->unk1c->unk8,0,0,
+        result = fclRowMenuStartPanel(((FclShopGatedNode *)((FclShopListMeta *)node1->obj)->data)->result,0,0,
           index - (index >> 2));
         result->startY =
-          (s16)(index * -((Fcm982Ctx *)menu->task)->unk24->unkc);
-        node1 = node1->unk10;
+          (s16)(index * -nmContextManager(menu->task)->itemSpacing);
+        node1 = node1->next;
         index += 1;
       }
     } else if (phase == 1) {
-      node2 = context->unk24->unk2c;
+      node2 = nmContextManager(context)->topNode;
       while (node2 != 0) {
-        result = fclRowMenuStartPanel(node2->unk14->unk1c->unk8,0,1,0);
+        result = fclRowMenuStartPanel(((FclShopGatedNode *)((FclShopListMeta *)node2->obj)->data)->result,0,1,0);
         result->endY =
-          (s16)(index * -((Fcm982Ctx *)menu->task)->unk24->unkc);
-        node2 = node2->unk10;
+          (s16)(index * -nmContextManager(menu->task)->itemSpacing);
+        node2 = node2->next;
         index += 1;
       }
     } else if (phase == 3) {
-      node3 = context->unk24->unk2c;
+      node3 = nmContextManager(context)->topNode;
       while (node3 != 0) {
-        result = fclRowMenuStartPanel(node3->unk14->unk1c->unk8,0,1,0);
-        result->endY = (s16)(index * -((Fcm982Ctx *)menu->task)->unk24->unkc);
-        if (node3 == ((Fcm982Ctx *)menu->task)->unkc) {
+        result = fclRowMenuStartPanel(((FclShopGatedNode *)((FclShopListMeta *)node3->obj)->data)->result,0,1,0);
+        result->endY = (s16)(index * -nmContextManager(menu->task)->itemSpacing);
+        if (node3 == menu->task->list.cursor) {
           result->endAlpha = 0xff;
         }
-        node3 = node3->unk10;
+        node3 = node3->next;
         index += 1;
       }
     }
@@ -2315,14 +2314,14 @@ void fclRowMenuPlayPanel(FclRowMenu *menu,u32 panel,u32 phase)
   case 1:
     if (phase == 0) {
       while (node != 0) {
-        fclRowMenuStartPanel(node->unk14->unk1c->unk8,1,0,0);
-        node = node->unk10;
+        fclRowMenuStartPanel(((FclShopGatedNode *)((FclShopListMeta *)node->obj)->data)->result,1,0,0);
+        node = node->next;
         index += 1;
       }
     } else if (phase == 1) {
-      fclRowMenuStartPanel(context->unkc->unk14->unk1c->unk8,1,1,0);
+      fclRowMenuStartPanel(((FclShopGatedNode *)((FclShopListMeta *)context->list.cursor->obj)->data)->result,1,1,0);
     } else if (phase == 3) {
-      fclRowMenuStartPanel(context->unkc->unk14->unk1c->unk8,1,1,0);
+      fclRowMenuStartPanel(((FclShopGatedNode *)((FclShopListMeta *)context->list.cursor->obj)->data)->result,1,1,0);
     }
     break;
   case 2:

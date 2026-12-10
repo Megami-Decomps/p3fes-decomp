@@ -71,7 +71,7 @@ f32 func_00171510(s16 row, s16 column);
 
 // Measured fclShopMenuDrawPanelDrugstore: direct call nd8; alias alone nd8; typed byte-pointer a1 nd0 (object 432).
 
-NmContext *FUN_003f39a0(s32 title, s32 alt, u32 options);
+NmContext *fclShopCreateStockSnapshotList(s32 title, s32 alt, u32 options);
 
 
 
@@ -220,41 +220,15 @@ DatPersonaWork *datGetPersonaByCompendium(s32 idx);
 
 
 /* FUSION_GLOBALS */
-u32 DAT_006aedc0[];
+u32 sFclShopWeightedMessageRows[];
 
 
 float gFclShopDimAlphaScale;
 float gFclShopPanelAlphaScale;
 float gDegToRad;
-u32 LAB_003eff84[];
-u32 LAB_003f0748[];
-u32 LAB_003f07f4[];
-u32 LAB_003f23a8[];
-u32 LAB_003fe35c[];
-u32 LAB_003fee10[];
-u32 LAB_00401910[];
-u32 LAB_004019d0[];
-u32 LAB_00401aa4[];
-u32 LAB_00401b60[];
-u32 LAB_00401bc4[];
-u32 LAB_00401c48[];
-u32 LAB_00401ea8[];
-u32 LAB_00401fa8[];
-u32 LAB_0040203c[];
-u32 LAB_00402100[];
-u32 LAB_0040370c[];
-u32 LAB_00403b38[];
-u32 LAB_00403d20[];
-u32 LAB_00403ec0[];
-u32 LAB_004046bc[];
-u32 LAB_004062e0[];
-u32 LAB_00406468[];
-u32 LAB_0040c3c4[];
 
 
 
-u32 _DAT_006af180;
-u32 _DAT_006af184;
 
 
 
@@ -484,11 +458,6 @@ typedef struct FclShopRow
 {
     u8 bytes[0x10];
 } FclShopRow;
-/* FUSION_GLOBALS */
-u32 LAB_003e7330[];
-u32 LAB_003e789c[];
-u32 LAB_003e8b7c[];
-u32 LAB_003ec618[];
 
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 static const char *const sFclShopSpriteNamesWeapon[5] = // 006a76e0
@@ -1559,10 +1528,11 @@ void* fclShopUpdateDraw2Task(KwlnTask *task)
     return 0;
 }
 
+// Provisional name: the name gives the callers role (script wait + admini); the body is only fclShopIsActive()
 // FUN_003E0920
 
 
-u32 FUN_003e0920(void)
+u32 fclShopScriptWaitCheck(void)
 
 
 
@@ -2088,16 +2058,11 @@ typedef unsigned int ShopU128 __attribute__((mode(TI)));
 
 
 
-/* FUSION_GLOBALS */
-u32 LAB_003e7330[];
-u32 LAB_003e789c[];
-u32 LAB_003e8b7c[];
-u32 LAB_003ec618[];
 
 
-/* Particle `index` of a set, written at every use: FUN_003e5b00 re-forms set + index * 16 at the start of each store group
+/* Particle `index` of a set, written at every use: fclShopSpawnParticles re-forms set + index * 16 at the start of each store group
  * (retail recomputes it after the RpRandom calls; a slot pointer local holds it once with the array offset folded in, 27 edit
- * instructions), FUN_003e6130 takes its loop pointer from it. */
+ * instructions), fclShopDrawParticles takes its loop pointer from it. */
 static inline FclParticle *fclParticleAt(FclParticleSet *set, s32 index)
 {
     return &set->particle[index];
@@ -2105,7 +2070,7 @@ static inline FclParticle *fclParticleAt(FclParticleSet *set, s32 index)
 
 /* Spawns drifting sprite particles into a particle set. */
 // FUN_003E5B00
-void FUN_003e5b00(FclParticleSet* set, u32 source, char direction, int count, int magnitude)
+void fclShopSpawnParticles(FclParticleSet* set, u32 source, char direction, int count, int magnitude)
 {
     u32 random;
     s32 index;
@@ -2158,7 +2123,7 @@ void FUN_003e5b00(FclParticleSet* set, u32 source, char direction, int count, in
 
 /* Steps and draws one drifting particle sprite of the shop backdrop. */
 // FUN_003E5E20
-void FUN_003e5e20(FclParticleSet* set, FclParticle* particle)
+void fclShopUpdateParticle(FclParticleSet* set, FclParticle* particle)
 {
     s16 step;
 
@@ -2197,7 +2162,7 @@ void FUN_003e5e20(FclParticleSet* set, FclParticle* particle)
 
 /* Per-frame spawn and update of the shop backdrop's particle layer. */
 // FUN_003E6130
-void FUN_003e6130(FclParticleDraw* draw)
+void fclShopDrawParticles(FclParticleDraw* draw)
 {
     FclParticleSet* set;
     FclShopMain* context;
@@ -2231,11 +2196,11 @@ void FUN_003e6130(FclParticleDraw* draw)
         if (set->spawnDirection >= 25) {
             scale = 30;
         }
-        FUN_003e5b00(set, 0, set->spawnDirection, (s32)(gUnk_007cadd0 * (f32)scale), 0x28);
+        fclShopSpawnParticles(set, 0, set->spawnDirection, (s32)(gUnk_007cadd0 * (f32)scale), 0x28);
         if (set->spawnDirection == 28) {
-            FUN_003e5b00(set, 1, (s8)((f32)set->spawnDirection * 0.5f), scale, 0x28);
+            fclShopSpawnParticles(set, 1, (s8)((f32)set->spawnDirection * 0.5f), scale, 0x28);
         } else {
-            FUN_003e5b00(set, 1, (s8)((f32)set->spawnDirection * 0.5f),
+            fclShopSpawnParticles(set, 1, (s8)((f32)set->spawnDirection * 0.5f),
                          (s32)(0.3f * (f32)scale), 0x28);
         }
     }
@@ -2245,7 +2210,7 @@ void FUN_003e6130(FclParticleDraw* draw)
     for (i = 0; i < 0x40; i++) {
         particle = fclParticleAt(set, i);
         if (particle->timer > 0 && particle->source == expected) {
-            FUN_003e5e20(set, particle);
+            fclShopUpdateParticle(set, particle);
         }
     }
 }
@@ -2314,7 +2279,7 @@ void fclShopDrawScreenPanel(FclPanelStream* unused, void* payload, void* context
             fclDrawPackSprite(x, y, 0.0f, (u8)opacity, 0x6f, 0);
             fclDrawPackSprite(x, y, 0.0f, (u8)opacity, 0x70, 0);
             fclDrawPackSprite(x, y, 0.0f, (u8)opacity, 0x71, 0);
-            sprintf(money, sFclShopBackdropNumber, FUN_003eed50());
+            sprintf(money, sFclShopBackdropNumber, fclShopMoneyNodeGetDisplayed());
             fclDrawNumber(x + 0x24f, y + 0x19, 0.0f, (u8)opacity, 3, money, 9);
         }
         break;
@@ -2327,7 +2292,7 @@ void fclShopDrawScreenPanel(FclPanelStream* unused, void* payload, void* context
             fclDrawPackSprite(x, y, 0.0f, (u8)opacity, 0x74, 0);
             fclDrawPackSprite(x, y - 1, 0.0f, (u8)opacity, 0x70, 0);
             fclDrawPackSprite(x, y - 1, 0.0f, (u8)opacity, 0x71, 0);
-            sprintf(money, sFclShopBackdropNumber, FUN_003eed50());
+            sprintf(money, sFclShopBackdropNumber, fclShopMoneyNodeGetDisplayed());
             fclDrawNumber(x + 0x24f, y + 0x18, 0.0f, (u8)opacity, 3, money, 9);
         }
         break;
@@ -2412,7 +2377,7 @@ void fclShopDrawScreenPanel(FclPanelStream* unused, void* payload, void* context
         }
         break;
     case 17:
-        FUN_003e6130(panel);
+        fclShopDrawParticles(panel);
         break;
     }
 }
@@ -2450,8 +2415,9 @@ u32 fclShopDrawContext(void)
 
 }
 
+// Provisional name: bit 4 of FclShopMain.flags is read as an offer flag only from its setter (fclShopHasStockToOffer in UpdateSequence state 6)
 // FUN_003E6D70
-u32 FUN_003e6d70(void)
+u32 fclShopHasOfferFlag(void)
 {
     FclShopMain* main;
 
@@ -2483,8 +2449,9 @@ u32 fclShopGetMode(void)
     return result;
 }
 
+// Provisional name: which FclShopMain.flags bits the callers masks test is unconfirmed
 // FUN_003E6E20
-u32 FUN_003e6e20(u32 mask)
+u32 fclShopTestFlags(u32 mask)
 {
     if (gFclShopContext != 0) {
         FclShopMain* shop = nmSeqGetExtra(gFclShopContext);
@@ -2576,7 +2543,7 @@ u32 fclShopUpdateSequence(void* contextArg)
         fclShopMoneyNodeStart(shop);
         fclShopSubtitleNodeStart(shop);
         nmMesWindowOpenCurrent(shop->messageFiles[0].data);
-        result = FUN_003f0240(shop->mode);
+        result = fclShopHasStockToOffer(shop->mode);
         if (result != 0) {
             shop->flags |= 4;
         }
@@ -2597,7 +2564,7 @@ u32 fclShopUpdateSequence(void* contextArg)
             if (result == 0) {
                 shop->state = 7;
                 FUN_003c82e0(2);
-                func_003c9790(introMessage);
+                fclMiscShowMessage(introMessage);
                 slotCode = fclShopGetFirstVisitFlagId(shop->mode);
                 datSetFlag(slotCode, 1);
             }
@@ -2619,7 +2586,7 @@ u32 fclShopUpdateSequence(void* contextArg)
         break;
     case 9:
         shop->state = 10;
-        result = FUN_003f0830(shop->mode);
+        result = fclShopPickGreetingMessage(shop->mode);
         if (result != -1) {
             nmMesWindowRequestCurrentMessage(result);
         } else {
@@ -2631,7 +2598,7 @@ u32 fclShopUpdateSequence(void* contextArg)
         result = nmMesWindowCurrentOpenState();
         if (result == 0) {
             nmMesWindowReleaseCurrent();
-            result = FUN_003f0240(shop->mode);
+            result = fclShopHasStockToOffer(shop->mode);
             if (result != 0) {
                 shop->state = 0xb;
             } else {
@@ -2654,7 +2621,7 @@ u32 fclShopUpdateSequence(void* contextArg)
     case 0xd:
         switch (shop->mode) {
         case FCL_SHOP_ANTIQUES:
-            result = FUN_00402480(&scratch.date);
+            result = fclShopGetPendingDeliveryState(&scratch.date);
             if (result == 1) {
                 shop->state = 0x21;
                 return 0;
@@ -2709,7 +2676,7 @@ u32 fclShopUpdateSequence(void* contextArg)
         break;
     case 0x10:
         shop->state = 0x11;
-        messageId = FUN_0040c170();
+        messageId = fclShopPickWeightedMessageId();
         nmMesWindowRequestCurrentMessage(messageId);
         FUN_0017d040();
         /* fall through */
@@ -2740,7 +2707,7 @@ u32 fclShopUpdateSequence(void* contextArg)
         break;
     case 0x14:
         shop->state = 0x15;
-        slotCode = FUN_004030f0(shop->selectedRequestId);
+        slotCode = fclShopPrepareRequestReportMessage(shop->selectedRequestId);
         nmMesWindowRequestCurrentMessage(slotCode);
         /* fall through */
     case 0x15:
@@ -2808,7 +2775,7 @@ u32 fclShopUpdateSequence(void* contextArg)
         activeShop = nmSeqGetExtra(gFclShopContext);
         fclShopPlayScreenPanel(activeShop, 1, 1);
         shop->state = 0x1b;
-        slotCode = FUN_004030b0(shop->selectedRequestId);
+        slotCode = fclShopPrepareRequestCompleteMessage(shop->selectedRequestId);
         nmMesWindowRequestCurrentMessage(slotCode);
         result = fclShopGetRequestRewardMoney(shop->selectedRequestId);
         if (result != 0) {
@@ -2837,7 +2804,7 @@ u32 fclShopUpdateSequence(void* contextArg)
         }
         fclShopRequestGiveReward(shop->selectedRequestId, 1);
         fclShopCompleteRequest(shop->selectedRequestId);
-        if (FUN_003f1470(shop->mode) != 0) {
+        if (fclShopHasLinkRankUp(shop->mode) != 0) {
             shop->state = 0x38;
         } else {
             shop->state = 0xd;
@@ -2917,16 +2884,16 @@ u32 fclShopUpdateSequence(void* contextArg)
         datGetShopDelivery(&scratch.delivery);
         datAddHeroEquipment(&scratch.delivery.equipment);
         datClearShopDelivery();
-        FUN_003f0d60(shop->mode, scratch.delivery.bonus);
+        fclShopAddSocialLinkPoints(shop->mode, scratch.delivery.bonus);
         nmMesWindowSetCurrentValue(0, scratch.delivery.equipment.rank, ITF_MES_VAR_RAW_VALUE);
         nmMesWindowSetCurrentValue(1, scratch.delivery.equipment.id, ITF_MES_VAR_RAW_VALUE);
-        result = FUN_00401890(scratch.delivery.equipment.id);
+        result = fclShopIsFusionEntryLocked(scratch.delivery.equipment.id);
         if (result != 0) {
             nmMesWindowRequestCurrentMessage(0x17);
         } else {
             nmMesWindowRequestCurrentMessage(0x18);
         }
-        FUN_00401950(scratch.delivery.equipment.id);
+        fclShopUnlockFusionEntry(scratch.delivery.equipment.id);
         /* fall through */
     case 0x26:
         result = nmMesWindowCurrentOpenState();
@@ -2948,7 +2915,7 @@ u32 fclShopUpdateSequence(void* contextArg)
             shop->state = 0x28;
         } else {
             shop->state = 0x2a;
-            FUN_003efde0(0, 0);
+            fclShopBgNodeSetTarget(0, 0);
         }
         break;
     case 0x28:
@@ -2965,27 +2932,27 @@ u32 fclShopUpdateSequence(void* contextArg)
     /* Dispatch and poll the active shop menu. */
     case 0x2a:
         if ((shop->flags & 1U) != 0) {
-            result = FUN_003efe60(0);
+            result = fclShopBgNodeIsSettled(0);
             if (result != 0) {
                 break;
             }
-            FUN_003efde0(0, 1);
+            fclShopBgNodeSetTarget(0, 1);
             shop->state = 0x38;
             break;
         }
         if ((shop->mode == FCL_SHOP_ELIZABETH) &&
-                FUN_00403e40(shop->links, 4) != 0) {
-            result = FUN_003efe60(0);
+                fclShopHasReportableRequest(shop->links, 4) != 0) {
+            result = fclShopBgNodeIsSettled(0);
             if (result != 0) {
                 break;
             }
-            FUN_003efde0(0, 1);
+            fclShopBgNodeSetTarget(0, 1);
             shop->state = 0xd;
             break;
         }
         result = FUN_0017d610(shop->mode);
         if (result != 0) {
-            result = FUN_003efe60(0);
+            result = fclShopBgNodeIsSettled(0);
             if (result != 0) {
                 break;
             }
@@ -3001,73 +2968,73 @@ u32 fclShopUpdateSequence(void* contextArg)
         switch (messageId) {
         case 1:
             shop->state = 0x2c;
-            FUN_003efde0(0, 2);
+            fclShopBgNodeSetTarget(0, 2);
             break;
         case 5:
             shop->state = 0x2d;
-            FUN_003efde0(0, 2);
+            fclShopBgNodeSetTarget(0, 2);
             break;
         case 6:
             shop->state = 0x2e;
-            FUN_003efde0(0, 2);
+            fclShopBgNodeSetTarget(0, 2);
             break;
         case 2:
             shop->state = 0x30;
-            FUN_003efde0(0, 3);
+            fclShopBgNodeSetTarget(0, 3);
             break;
             /* fall through */
     case 3:
             if (shop->mode == FCL_SHOP_ELIZABETH) {
                 shop->state = 0x32;
-                FUN_003efde0(0, 1);
+                fclShopBgNodeSetTarget(0, 1);
             } else {
                 shop->state = 0x34;
-                FUN_003efde0(0, 1);
+                fclShopBgNodeSetTarget(0, 1);
             }
             break;
         case 4:
             shop->state = 0x36;
-            FUN_003efde0(0, 1);
+            fclShopBgNodeSetTarget(0, 1);
             break;
         case 8:
             shop->state = 0x45;
-            FUN_003efde0(0, 6);
+            fclShopBgNodeSetTarget(0, 6);
             break;
         case 9:
             shop->state = 0x47;
-            FUN_003efde0(0, 7);
+            fclShopBgNodeSetTarget(0, 7);
             break;
         case 7:
-            if (FUN_00402480(NULL) == -1) {
+            if (fclShopGetPendingDeliveryState(NULL) == -1) {
                 shop->state = 0x41;
-                FUN_003efde0(0, 1);
+                fclShopBgNodeSetTarget(0, 1);
                 activeShop = nmSeqGetExtra(gFclShopContext);
                 fclShopPlayScreenPanel(activeShop, 0, 1);
-            } else if (FUN_003fe2b0() == 0) {
+            } else if (fclShopHasFusionMaterials() == 0) {
                 shop->state = 0x43;
-                FUN_003efde0(0, 1);
+                fclShopBgNodeSetTarget(0, 1);
                 activeShop = nmSeqGetExtra(gFclShopContext);
                 fclShopPlayScreenPanel(activeShop, 0, 1);
             } else {
                 shop->state = 0x3f;
-                FUN_003efde0(0, 0xa);
+                fclShopBgNodeSetTarget(0, 0xa);
             }
             break;
         case 10:
             shop->state = 0x49;
-            FUN_003efde0(0, 1);
+            fclShopBgNodeSetTarget(0, 1);
             break;
         case 0xb:
             shop->state = 0x4b;
-            FUN_003efde0(0, 1);
+            fclShopBgNodeSetTarget(0, 1);
             break;
         case 0xc:
             shop->state = 0x4d;
-            FUN_003efde0(0, 1);
+            fclShopBgNodeSetTarget(0, 1);
             break;
         case 0xd:
             shop->state = 0x4f;
-            FUN_003efde0(0, 1);
+            fclShopBgNodeSetTarget(0, 1);
         }
         break;
     case 0x2c:
@@ -3080,7 +3047,7 @@ u32 fclShopUpdateSequence(void* contextArg)
         result = fclShopBuyNodeTakeResult(shop);
         if (result != -1) {
             shop->state = 0x2a;
-            FUN_003efde0(0, 4);
+            fclShopBgNodeSetTarget(0, 4);
         }
         break;
     case 0x30:
@@ -3091,7 +3058,7 @@ u32 fclShopUpdateSequence(void* contextArg)
         result = fclShopSellNodeTakeResult(shop);
         if (result != -1) {
             shop->state = 0x2a;
-            FUN_003efde0(0, 5);
+            fclShopBgNodeSetTarget(0, 5);
         }
         break;
     case 0x32:
@@ -3102,11 +3069,11 @@ u32 fclShopUpdateSequence(void* contextArg)
         result = fclShopHelpNodeTakeResult(shop);
         if (result != -1) {
             shop->state = 0x2a;
-            FUN_003efde0(0, 0);
+            fclShopBgNodeSetTarget(0, 0);
         }
         break;
     case 0x34:
-        result = FUN_003efe60(0);
+        result = fclShopBgNodeIsSettled(0);
         if (result != 0) {
             break;
         }
@@ -3120,7 +3087,7 @@ u32 fclShopUpdateSequence(void* contextArg)
         }
         shop->state = 0x2a;
         if ((shop->flags & 1U) == 0) {
-            FUN_003efde0(0, 0);
+            fclShopBgNodeSetTarget(0, 0);
         }
         break;
     case 0x36:
@@ -3133,8 +3100,8 @@ u32 fclShopUpdateSequence(void* contextArg)
     case 0x38:
         shop->state = 0x39;
         shop->flags &= ~1U;
-        FUN_003f1520(shop->mode);
-        result = FUN_003f12a0(shop->mode, 1);
+        fclShopAdvanceSocialLink(shop->mode);
+        result = fclShopGetLinkRankMessageId(shop->mode, 1);
         if (result == -1) {
             shop->state = 0x3a;
             break;
@@ -3177,7 +3144,7 @@ u32 fclShopUpdateSequence(void* contextArg)
         break;
     case 0x3c:
         shop->state = 0x3d;
-        result = FUN_003f12a0(shop->mode, 2);
+        result = fclShopGetLinkRankMessageId(shop->mode, 2);
         if (result == -1) {
             shop->state = 0x3e;
             break;
@@ -3196,7 +3163,7 @@ u32 fclShopUpdateSequence(void* contextArg)
             shop->state = 0xd;
         } else {
             shop->state = 0x2a;
-            FUN_003efde0(0, 0);
+            fclShopBgNodeSetTarget(0, 0);
         }
         break;
     case 0x3f:
@@ -3213,17 +3180,17 @@ u32 fclShopUpdateSequence(void* contextArg)
             break;
         default:
             shop->state = 0x2a;
-            FUN_003efde0(0, 0xd);
+            fclShopBgNodeSetTarget(0, 0xd);
             break;
         }
         break;
     case 0x41:
-        result = FUN_003efe60(0);
+        result = fclShopBgNodeIsSettled(0);
         if (result != 0) {
             break;
         }
         shop->state = 0x42;
-        FUN_00402480(&scratch.eventDate);
+        fclShopGetPendingDeliveryState(&scratch.eventDate);
         sprintf(scratch.dateText, sFclShopDateNumber, scratch.eventDate.month);
         nmMesWindowSetCurrentString(0, scratch.dateText);
         sprintf(scratch.dateText, sFclShopDateNumber, scratch.eventDate.day);
@@ -3239,7 +3206,7 @@ u32 fclShopUpdateSequence(void* contextArg)
         if (result == 0) {
             nmMesWindowReleaseCurrent();
             shop->state = 0x2a;
-            FUN_003efde0(0, 0);
+            fclShopBgNodeSetTarget(0, 0);
             if (shop->mode == FCL_SHOP_ANTIQUES) {
                 activeShop = nmSeqGetExtra(gFclShopContext);
                 fclShopPlayScreenPanel(activeShop, 0x11, 0);
@@ -3247,7 +3214,7 @@ u32 fclShopUpdateSequence(void* contextArg)
         }
         break;
     case 0x43:
-        result = FUN_003efe60(0);
+        result = fclShopBgNodeIsSettled(0);
         if (result != 0) {
             break;
         }
@@ -3263,7 +3230,7 @@ u32 fclShopUpdateSequence(void* contextArg)
         if (result == 0) {
             nmMesWindowReleaseCurrent();
             shop->state = 0x2a;
-            FUN_003efde0(0, 0);
+            fclShopBgNodeSetTarget(0, 0);
             if (shop->mode == FCL_SHOP_ANTIQUES) {
                 activeShop = nmSeqGetExtra(gFclShopContext);
                 fclShopPlayScreenPanel(activeShop, 0x11, 0);
@@ -3278,7 +3245,7 @@ u32 fclShopUpdateSequence(void* contextArg)
         result = fclShopTradeNodeTakeResult(shop);
         if (result != -1) {
             shop->state = 0x2a;
-            FUN_003efde0(0, 8);
+            fclShopBgNodeSetTarget(0, 8);
         }
         break;
     case 0x47:
@@ -3289,7 +3256,7 @@ u32 fclShopUpdateSequence(void* contextArg)
         result = fclShopTradeNodeTakeResult(shop);
         if (result != -1) {
             shop->state = 0x2a;
-            FUN_003efde0(0, 9);
+            fclShopBgNodeSetTarget(0, 9);
         }
         break;
     case 0x49:
@@ -3300,7 +3267,7 @@ u32 fclShopUpdateSequence(void* contextArg)
         result = fclShopQuestNodeTakeResult(shop);
         if (result != -1) {
             shop->state = 0x2a;
-            FUN_003efde0(0, 0);
+            fclShopBgNodeSetTarget(0, 0);
         }
         break;
     case 0x4b:
@@ -3311,7 +3278,7 @@ u32 fclShopUpdateSequence(void* contextArg)
         result = fclShopQuestCancelNodeTakeResult(shop);
         if (result != -1) {
             shop->state = 0x2a;
-            FUN_003efde0(0, 0);
+            fclShopBgNodeSetTarget(0, 0);
         }
         break;
     case 0x4d:
@@ -3322,7 +3289,7 @@ u32 fclShopUpdateSequence(void* contextArg)
         result = fclShopBookNodeTakeResult(shop);
         if (result != -1) {
             shop->state = 0x2a;
-            FUN_003efde0(0, 0);
+            fclShopBgNodeSetTarget(0, 0);
         }
         break;
     case 0x4f:
@@ -3333,7 +3300,7 @@ u32 fclShopUpdateSequence(void* contextArg)
         result = fclShopBookRegistNodeTakeResult(shop);
         if (result != -1) {
             shop->state = 0x2a;
-            FUN_003efde0(0, 0);
+            fclShopBgNodeSetTarget(0, 0);
         }
     }
     return 0;
@@ -3445,7 +3412,7 @@ NmCallback fclShopLoadNodeUpdate(NmContext *context, NmNode *node)
                 }
                 break;
             case FCL_SHOP_LOAD_SPRITE_PACK: {
-                const FclShopSpritePackFile *pack = FUN_003efed0(loader->mode);
+                const FclShopSpritePackFile *pack = fclShopGetSpritePackFile(loader->mode);
                 fclSpritePackInit(pack, shop->cdvdHandle);
                 break;
             }
@@ -3479,7 +3446,7 @@ NmCallback fclShopLoadNodeUpdate(NmContext *context, NmNode *node)
                 MT_Scene_Load(step->major, step->minor);
                 break;
             case FCL_SHOP_LOAD_BG_LAYOUT:
-                FUN_003efce0(0);
+                fclShopBgNodeStartLayout(0);
                 break;
             case FCL_SHOP_LOAD_PACKAGE:
                 if (datGetScenarioMode() != 0) {
@@ -3500,7 +3467,7 @@ NmCallback fclShopLoadNodeUpdate(NmContext *context, NmNode *node)
                 }
                 break;
             case FCL_SHOP_LOAD_SPRITE_PACK:
-                if (FUN_0040e390() != 0) {
+                if (fclSpritePackLoadCurrent() != 0) {
                     loaded = 1;
                 }
                 break;
@@ -3534,7 +3501,7 @@ NmCallback fclShopLoadNodeUpdate(NmContext *context, NmNode *node)
                 }
                 break;
             case FCL_SHOP_LOAD_BG_LAYOUT:
-                if (FUN_003efd70(0) != 0) {
+                if (fclShopBgNodeIsLayoutReady(0) != 0) {
                     loaded = 1;
                 }
                 break;
@@ -3605,14 +3572,14 @@ NmNode* fclShopRootNodeStart(FclShopMain* shop)
         {
             nmCmdListUnlockInput(work->task->task);
             nmCmdListRequestOpen(work->task->task);
-            FUN_0040c310(work->task);
-            FUN_0040c490(work->task);
+            fclRowMenuUpdateRowStates(work->task);
+            fclRowMenuPlayEnterPanels(work->task);
             work->phase = 0;
         }
         else
         {
             nmCmdListUnlockInput(work->handles->owner);
-            FUN_003ffe00(work->handles);
+            fclShopMenuRefresh(work->handles);
             nmCmdListRequestOpen(work->handles->owner);
             work->flags |= 2;
             context = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
@@ -3703,8 +3670,9 @@ u32 fclShopRootNodeDestroy(NmContext* ctx, NmNode* node)
 }
 
 /* Input handling of the Elizabeth counter's top menu inside the ROOT node. */
+// Provisional name: what the returned ids (4 = cancel, a node id) mean for the sequence is read from the caller only
 // FUN_003E9200
-u32 FUN_003e9200(NmContext* ctx, NmNode* node)
+u32 fclShopRootNodeUpdateRequestMenu(NmContext* ctx, NmNode* node)
 {
     FclShopRootWork* work;
     NmContext* resource;
@@ -3752,7 +3720,7 @@ u32 FUN_003e9200(NmContext* ctx, NmNode* node)
             SceneDraw_SetResVisible(0xc01, 0);
             SceneDraw_SetResVisible(0xc02, 0);
             FUN_003c6f50(resource);
-            FUN_0040c520(item);
+            fclRowMenuPlayLeavePanels(item);
             context = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
             fclShopPlayScreenPanel(context, 1, 1);
             return event->id;
@@ -3767,7 +3735,7 @@ u32 FUN_003e9200(NmContext* ctx, NmNode* node)
         nmCmdListLockInput(resource);
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
         FUN_003c6f50(resource);
-        FUN_0040c520(item);
+        fclRowMenuPlayLeavePanels(item);
         context = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
         fclShopPlayScreenPanel(context, 1, 1);
         return 4;
@@ -3798,7 +3766,7 @@ u32 fclShopRootNodeUpdate(NmContext* ctx, NmNode* node)
     work = (FclShopRootWork*)nmSeqNodeGetWork(node);
     if (shop->mode == FCL_SHOP_ELIZABETH)
     {
-        next = FUN_003e9200(ctx, node);
+        next = fclShopRootNodeUpdateRequestMenu(ctx, node);
         switch (next)
         {
         case 0:
@@ -3877,13 +3845,13 @@ u32 fclShopRootNodeDraw(NmContext* ctx, NmNode* node)
         {
             return 0;
         }
-        FUN_00400690(work->handles);
+        fclShopMenuDraw(work->handles);
     }
     return 0;
 }
 
 // FUN_003E9790
-void FUN_003e9790(s32 enabled)
+void fclShopRootNodeResume(s32 enabled)
 {
     FclShopMain* shop;
     FclShopWork* work;
@@ -4024,11 +3992,11 @@ NmCallback fclShopBuyNodeUpdate(NmContext *ctx, NmNode *node)
     }
     list = work->list;
     party = work->party;
-    if (FUN_003f3f00(list) != 0) {
+    if (fclShopBuyListStep(list) != 0) {
         return nmStepDone;
     }
     if (party != NULL) {
-        previewDone = FUN_003fd990(party);
+        previewDone = fclShopPartyListUpdate(party);
     }
 
     switch (work->phase) {
@@ -4037,7 +4005,7 @@ NmCallback fclShopBuyNodeUpdate(NmContext *ctx, NmNode *node)
     case 1:
         if ((work->flags & 4) != 0) {
             work->flags &= ~4U;
-            FUN_003fbf10(&work->comparison);
+            fclShopComparisonClose(&work->comparison);
             nmCmdListRequestOpen(list);
         }
         work->phase = 2;
@@ -4072,10 +4040,10 @@ NmCallback fclShopBuyNodeUpdate(NmContext *ctx, NmNode *node)
                 } else {
                     work->phase = 3;
                     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
-                    FUN_003ef970(3);
+                    fclShopSubtitleNodeShow(3);
                     fclShopQuantitySetItem(&work->picker.quantity, &row->item);
                     fclShopQuantityOpen(&work->picker.quantity, 0);
-                    FUN_003fa190(list);
+                    fclShopListHideCursor(list);
                     nmCmdListLockInput(list);
                 }
                 if (full != 0) {
@@ -4117,14 +4085,14 @@ NmCallback fclShopBuyNodeUpdate(NmContext *ctx, NmNode *node)
             fclShopAddMoney(-work->picker.quantity.item.price, work->picker.quantity.value);
             fclShopAddItem(work->picker.quantity.item.id, work->picker.quantity.value);
             fclShopRefreshRowStates(list);
-            FUN_003fa1b0(list);
-            FUN_003ef970(2);
+            fclShopListShowCursor(list);
+            fclShopSubtitleNodeShow(2);
             break;
         case 2:
             work->phase = 1;
             nmCmdListUnlockInput(list);
-            FUN_003fa1b0(list);
-            FUN_003ef970(2);
+            fclShopListShowCursor(list);
+            fclShopSubtitleNodeShow(2);
             break;
         }
         break;
@@ -4132,7 +4100,7 @@ NmCallback fclShopBuyNodeUpdate(NmContext *ctx, NmNode *node)
         if ((nmCmdListGetStatus(list) & 5) != 0) {
             break;
         }
-        FUN_003fd8e0(party);
+        fclShopPartyListShow(party);
         work->phase = 12;
         fclShopPlayScreenPanel(nmSeqGetExtra(gFclShopContext), 5, 1);
         fclShopPlayScreenPanel(nmSeqGetExtra(gFclShopContext), 8, 0);
@@ -4220,7 +4188,7 @@ NmCallback fclShopBuyNodeUpdate(NmContext *ctx, NmNode *node)
                 equipmentId = work->purchaseId;
                 datSetEquipmentIdx(PC_HERO, slot, equipmentId);
                 member = work->party->owner->list.head->obj;
-                FUN_003fd730(PC_HERO, member);
+                fclShopPartyMemberLoadEquipment(PC_HERO, member);
                 work->phase = 15;
             } else {
                 work->phase = 17;
@@ -4242,7 +4210,7 @@ NmCallback fclShopBuyNodeUpdate(NmContext *ctx, NmNode *node)
         s16 itemId;
         work->phase = 18;
         itemId = work->picker.quantity.item.id;
-        message = FUN_003f10b0(shop->mode, itemId);
+        message = fclShopGetPurchaseMessageId(shop->mode, itemId);
         if (message == -1) {
             work->phase = 21;
             break;
@@ -4259,8 +4227,8 @@ NmCallback fclShopBuyNodeUpdate(NmContext *ctx, NmNode *node)
     case 21: {
         s32 mode = shop->mode;
         s16 itemId = work->picker.quantity.item.id;
-        FUN_003f0d60(mode, itemId);
-        if (FUN_003f1470(shop->mode) != 0) {
+        fclShopAddSocialLinkPoints(mode, itemId);
+        if (fclShopHasLinkRankUp(shop->mode) != 0) {
             work->phase = 19;
         } else {
             work->phase = 1;
@@ -4270,7 +4238,7 @@ NmCallback fclShopBuyNodeUpdate(NmContext *ctx, NmNode *node)
     case 19: {
         s32 message;
         work->phase = 20;
-        message = FUN_003f12a0(shop->mode, 0);
+        message = fclShopGetLinkRankMessageId(shop->mode, 0);
         if (message != -1) {
             nmMesWindowRequestCurrentMessage(message);
         }
@@ -4306,7 +4274,7 @@ u32 fclShopBuyNodeDraw(NmContext* ctx, NmNode* node)
     handle = work->party;
     if (handle != 0)
     {
-        FUN_003fdf80(handle);
+        fclShopPartyListDraw(handle);
     }
     fclShopQuantityPanelDraw(&work->picker);
     fclShopComparisonDraw(&work->comparison);
@@ -4430,7 +4398,7 @@ NmCallback fclShopSellNodeUpdate(NmContext* ctx, NmNode* node)
     }
 
     resource = work->resource;
-    if (FUN_003fa0d0(resource) != 0)
+    if (fclShopSellListStep(resource) != 0)
     {
         return nmStepDone;
     }
@@ -4471,10 +4439,10 @@ NmCallback fclShopSellNodeUpdate(NmContext* ctx, NmNode* node)
 
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
             work->phase = 5;
-            FUN_003ef970(5);
+            fclShopSubtitleNodeShow(5);
             fclShopQuantitySetItem(&work->picker.quantity, &item->item);
             fclShopQuantityOpen(&work->picker.quantity, 1);
-            FUN_003fa190(resource);
+            fclShopListHideCursor(resource);
             nmCmdListLockInput(resource);
             break;
         }
@@ -4510,14 +4478,14 @@ NmCallback fclShopSellNodeUpdate(NmContext* ctx, NmNode* node)
             fclShopAddMoney(work->picker.quantity.item.price, work->picker.quantity.value);
             fclShopRemoveItem(&work->picker.quantity.item, work->picker.quantity.value);
             fclShopRefreshSellRow(resource, work->selection);
-            FUN_003fa1b0(resource);
-            FUN_003ef970(4);
+            fclShopListShowCursor(resource);
+            fclShopSubtitleNodeShow(4);
             break;
         case 2:
             work->phase = 1;
             nmCmdListUnlockInput(resource);
-            FUN_003fa1b0(resource);
-            FUN_003ef970(4);
+            fclShopListShowCursor(resource);
+            fclShopSubtitleNodeShow(4);
             break;
         }
         break;
@@ -4566,7 +4534,7 @@ u32 fclShopSellNodeDraw(NmContext* ctx, NmNode* node)
 }
 
 // FUN_003EACB0
-void FUN_003eacb0(s32 enabled)
+void fclShopSellNodeResume(s32 enabled)
 {
     FclShopMain* shop;
     FclShopWork* work;
@@ -4649,7 +4617,7 @@ u32 fclShopArmsCombineNodeInit(NmContext* ctx, NmNode* node)
     shop = (FclShopMain*)nmSeqGetExtra(ctx);
     mode = shop->mode;
     work = (FclShopSeqWork*)nmSeqNodeGetWork(node);
-    work->seq = FUN_003fe3e0(mode);
+    work->seq = fclShopCreateFusionBaseList(mode);
     work->extra = 0;
     work->phase = 1;
     work->flags = work->flags | 2;
@@ -4681,11 +4649,11 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
     if ((work->flags & 2) != 0) {
         return NULL;
     }
-    if (FUN_003fe5d0(work->seq) != 0) {
+    if (fclShopArmsCombineBaseListStep(work->seq) != 0) {
         return nmStepDone;
     }
     personaList = work->extra;
-    if (personaList != NULL && FUN_003fe950(personaList) != 0) {
+    if (personaList != NULL && fclShopArmsCombinePersonaListStep(personaList) != 0) {
         nmCmdListDestroy(work->extra);
         work->extra = NULL;
     }
@@ -4706,7 +4674,7 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
             work->phase = 5;
             nmCmdListLockInput(list);
             nmCmdListRequestClose(list);
-            FUN_003efde0(0, 11);
+            fclShopBgNodeSetTarget(0, 11);
         } else if (nmCmdListIsCancelled(list) != 0) {
             work->phase = 0;
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
@@ -4738,16 +4706,16 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
                 nmCmdListLockInput(list);
                 nmCmdListRequestClose(list);
                 itemRow = (FclShopListNode *)nmNodeObject(work->seq->list.cursor)->params[1];
-                FUN_00401de0(&work->source, &itemRow->item, candidate->persona);
+                fclShopBuildFusionResult(&work->source, &itemRow->item, candidate->persona);
                 fclShopMakeItemFromSource(&work->source, &work->item);
-                FUN_003efde0(0, 12);
+                fclShopBgNodeSetTarget(0, 12);
             }
         } else if (nmCmdListIsCancelled(list) != 0) {
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             FUN_003c6f50(list);
             work->phase = 1;
             nmCmdListRequestOpen(work->seq);
-            FUN_003efde0(0, 14);
+            fclShopBgNodeSetTarget(0, 14);
             fclShopPlayScreenPanel(nmSeqGetExtra(gFclShopContext), 5, 0);
             fclShopPlayScreenPanel(nmSeqGetExtra(gFclShopContext), 9, 1);
         } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_TRIANGLE) != 0 ||
@@ -4756,7 +4724,7 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
             work->phase = 7;
             nmCmdListRequestClose(work->extra);
-            FUN_003efde0(0, 17);
+            fclShopBgNodeSetTarget(0, 17);
             candidate = (FclShopSkillNode *)nmNodeObject(work->extra->list.cursor)->params[1];
             psStatusSetStateON(shop->statusTask, 8);
             psStatusSetPreview(shop->statusTask, candidate->persona, NULL);
@@ -4796,12 +4764,12 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 4);
             work->phase = 5;
             nmCmdListRequestOpen(work->extra);
-            FUN_003efde0(0, 18);
+            fclShopBgNodeSetTarget(0, 18);
             psStatusSetStateON(shop->statusTask, 0x10);
         }
         break;
     case 11:
-        if (FUN_003efe60(0) != 0) {
+        if (fclShopBgNodeIsSettled(0) != 0) {
             break;
         }
         work->phase = 12;
@@ -4836,7 +4804,7 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
             work->phase = 5;
             nmCmdListRequestOpen(work->extra);
             work->flags &= ~4U;
-            FUN_003efde0(0, 15);
+            fclShopBgNodeSetTarget(0, 15);
             fclShopPlayScreenPanel(nmSeqGetExtra(gFclShopContext), 9, 0);
             fclShopPlayScreenPanel(nmSeqGetExtra(gFclShopContext), 11, 1);
         }
@@ -4845,7 +4813,7 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
         work->phase = 14;
         nmMesWindowSetCurrentValue(0, (s8)work->item.kind, ITF_MES_VAR_RAW_VALUE);
         nmMesWindowSetCurrentValue(1, work->item.id, ITF_MES_VAR_RAW_VALUE);
-        if (FUN_00401890(work->item.id) != 0) {
+        if (fclShopIsFusionEntryLocked(work->item.id) != 0) {
             nmMesWindowRequestCurrentMessage(17);
         } else {
             nmMesWindowRequestCurrentMessage(18);
@@ -4882,7 +4850,7 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
             work->flags &= ~4U;
             work->flags |= 8;
             datSetShopDelivery(&work->source);
-            FUN_003efde0(0, 16);
+            fclShopBgNodeSetTarget(0, 16);
             fclShopPlayScreenPanel(nmSeqGetExtra(gFclShopContext), 4, 0);
             fclShopPlayScreenPanel(nmSeqGetExtra(gFclShopContext), 11, 1);
         }
@@ -4923,7 +4891,7 @@ u32 fclShopArmsCombineNodeDraw(NmContext* ctx, NmNode* node)
 }
 
 // FUN_003EB9B0
-void FUN_003eb9b0(s32 enabled)
+void fclShopArmsCombineNodeResume(s32 enabled)
 {
     FclShopMain* shop;
     FclShopWork* work;
@@ -5051,7 +5019,7 @@ NmCallback fclShopTradeNodeUpdate(NmContext* ctx, NmNode* node)
     }
 
     resource = work->resource;
-    if (FUN_003ff570(resource) != 0)
+    if (fclShopTradeListStep(resource) != 0)
     {
         return nmStepDone;
     }
@@ -5158,7 +5126,7 @@ u32 fclShopTradeNodeDraw(NmContext* ctx, NmNode* node)
 }
 
 // FUN_003EC030
-void FUN_003ec030(s32 enabled)
+void fclShopTradeNodeResume(s32 enabled)
 {
     FclShopMain* shop;
     FclShopWork* work;
@@ -5270,7 +5238,7 @@ NmCallback fclShopQuestNodeUpdate(NmContext* ctx, NmNode* node)
     }
 
     resource = work->resource;
-    if (FUN_00405e30(resource) != 0)
+    if (fclShopRequestListUpdate(resource) != 0)
     {
         return nmStepDone;
     }
@@ -5335,7 +5303,7 @@ NmCallback fclShopQuestNodeUpdate(NmContext* ctx, NmNode* node)
                 if (fclShopAcceptRequest(
                     ((FclShopListRow*)nmNodeObject(work->selection)->params[1])->id) != 0)
                 {
-                    FUN_00405970(work->resource, work->selection);
+                    fclShopRefreshRequestRow(work->resource, work->selection);
                     work->phase = 5;
                 }
                 else
@@ -5359,7 +5327,7 @@ NmCallback fclShopQuestNodeUpdate(NmContext* ctx, NmNode* node)
         value = fclShopGetRequestEndDay(item->id);
         sprintf(text, sFclShopDateNumber, value);
         nmMesWindowSetCurrentString(1, text);
-        mode = FUN_00403410(item->id);
+        mode = fclShopGetRequestDeadlineState(item->id);
         switch (mode)
         {
         case 2:
@@ -5511,7 +5479,7 @@ NmCallback fclShopQuestCancelNodeUpdate(NmContext* ctx, NmNode* node)
     }
 
     resource = work->resource;
-    if (FUN_00405e30(resource) != 0)
+    if (fclShopRequestListUpdate(resource) != 0)
     {
         return nmStepDone;
     }
@@ -5549,7 +5517,7 @@ NmCallback fclShopQuestCancelNodeUpdate(NmContext* ctx, NmNode* node)
 
     case 3:
         work->phase = 4;
-        amount = FUN_004038e0(
+        amount = fclShopGetRequestFeeBase(
             ((FclShopListRow*)nmNodeObject(work->selection)->params[1])->id);
         sprintf(text, sFclShopDateNumber, amount / 2);
         nmMesWindowSetCurrentString(0, text);
@@ -5583,7 +5551,7 @@ NmCallback fclShopQuestCancelNodeUpdate(NmContext* ctx, NmNode* node)
         {
             nmMesWindowReleaseCurrent();
             item = (FclShopListRow*)nmNodeObject(work->selection)->params[1];
-            amount = -FUN_004038e0(item->id);
+            amount = -fclShopGetRequestFeeBase(item->id);
             datAddMoney(amount / 2);
             fclShopCancelRequest(item->id);
             nmCmdListRemoveItem(resource, work->selection);
@@ -5607,7 +5575,7 @@ NmCallback fclShopQuestCancelNodeUpdate(NmContext* ctx, NmNode* node)
 
     case 7:
         work->phase = 8;
-        nmMesWindowRequestCurrentMessage(FUN_0040c170());
+        nmMesWindowRequestCurrentMessage(fclShopPickWeightedMessageId());
         FUN_0017d040();
         /* fallthrough */
     case 8:
@@ -5706,7 +5674,7 @@ u32 fclShopBookNodeInit(NmContext* ctx, NmNode* node)
     effect->personaPanel = shop->statusTask;
     task = psModelCreateTask(shop->task, 0);
     effect->effect = task;
-    FUN_003cdee0(task, 1);
+    psModelSetPlacementGroup(task, 1);
     psStatusSetFadeInFrames(effect->personaPanel, 5);
     psStatusSetFadeOutFrames(effect->personaPanel, 5);
     work->unk_08 = 1;
@@ -5722,7 +5690,7 @@ u32 fclShopBookNodeDestroy(NmContext* ctx, NmNode* node)
     work = (FclShopEffectWork*)nmSeqNodeGetWork(node);
     effect = nmContextManager(work->sub)->work;
     kwlnTaskDestroyWithHierarchy(effect->effect);
-    FUN_0040a200(work->sub);
+    fclShopBookListDestroy(work->sub);
     return 0;
 }
 
@@ -5744,7 +5712,7 @@ NmCallback fclShopBookNodeUpdate(NmContext* ctx, NmNode* node)
     }
 
     resource = work->resource;
-    if (FUN_0040a2b0(resource) != 0)
+    if (fclShopBookListUpdate(resource) != 0)
     {
         return nmStepDone;
     }
@@ -5800,12 +5768,12 @@ NmCallback fclShopBookNodeUpdate(NmContext* ctx, NmNode* node)
 
     case 3:
         work->phase = 4;
-        FUN_0040b840(resource);
+        fclShopBookListOpenDetail(resource);
         context = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
         fclShopPlayScreenPanel(context, 2, 2);
         /* fallthrough */
     case 4:
-        if (FUN_0040b910(resource) != 0)
+        if (fclShopBookListUpdateDetail(resource) != 0)
         {
             work->phase = 1;
             nmCmdListRequestOpen(resource);
@@ -5835,7 +5803,7 @@ u32 fclShopBookNodeDraw(NmContext* ctx, NmNode* node)
     }
     handle = work->extra;
     nmCmdListDraw(handle);
-    FUN_0040c150(handle);
+    fclShopBookListDrawNop(handle);
     return 0;
 }
 
@@ -5906,8 +5874,8 @@ u32 fclShopBookRegistNodeInit(NmContext* ctx, NmNode* node)
     handle = shop->statusTask;
     effect->personaPanel = handle;
     psStatusSetLabelMode(handle, 4);
-    FUN_003c9e30(effect->personaPanel, 2, 0);
-    FUN_003c9fb0(effect->personaPanel, 8, 8);
+    psStatusSetTabs(effect->personaPanel, 2, 0);
+    psStatusSetSlideFrames(effect->personaPanel, 8, 8);
     work->unk_08 = 1;
     return 0;
 }
@@ -5918,7 +5886,7 @@ u32 fclShopBookRegistNodeDestroy(NmContext* ctx, NmNode* node)
     FclShopSeqWork* work;
 
     work = (FclShopSeqWork*)nmSeqNodeGetWork(node);
-    FUN_0040a200(work->seq);
+    fclShopBookListDestroy(work->seq);
     return 0;
 }
 
@@ -5948,7 +5916,7 @@ NmCallback fclShopBookRegistNodeUpdate(u32 contextHandle, NmNode* nodeHandle)
 
   ui = nmContextManager(owner)->work;
 
-  event = FUN_0040a490(owner);
+  event = fclShopBookRegistListUpdate(owner);
 
   if (event != 0) {
     return nmStepDone;
@@ -5994,7 +5962,7 @@ NmCallback fclShopBookRegistNodeUpdate(u32 contextHandle, NmNode* nodeHandle)
 
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
 
-        FUN_003c9e70(ui->personaPanel, 0);
+        psStatusSetTabIndex(ui->personaPanel, 0);
 
         work->event = selection;
 
@@ -6079,38 +6047,38 @@ NmCallback fclShopBookRegistNodeUpdate(u32 contextHandle, NmNode* nodeHandle)
         } else {
           if (((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_L1) != 0) ||
               ((gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_L1) != 0)) {
-            answer = FUN_003c9ee0(ui->personaPanel);
+            answer = psStatusGetTabIndex(ui->personaPanel);
 
             if (answer == 0) {
               node = ((NmItem*)owner->list.cursor->obj)->work;
               comparison = datGetPersonaByCompendium(node->persona->id);
-              event = fclMisc003c9c10(ui->personaPanel, node->persona, comparison);
+              event = psStatusSetComparePersonas(ui->personaPanel, node->persona, comparison);
 
               if (event != 0) {
                 sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
 
                 ui->cursorLocked = 1;
 
-                FUN_003c9e70(ui->personaPanel, 1);
+                psStatusSetTabIndex(ui->personaPanel, 1);
               }
             }
           } else {
             if (((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_R1) != 0) ||
                 ((gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_R1) != 0)) {
-              answer = FUN_003c9ee0(ui->personaPanel);
+              answer = psStatusGetTabIndex(ui->personaPanel);
               if (answer != 1) {
                 break;
               }
               node = ((NmItem*)owner->list.cursor->obj)->work;
               comparison = datGetPersonaByCompendium(node->persona->id);
-              event = fclMisc003c9c10(ui->personaPanel, node->persona, comparison);
+              event = psStatusSetComparePersonas(ui->personaPanel, node->persona, comparison);
 
               if (event != 0) {
                 sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
 
                 ui->cursorLocked = 0;
 
-                FUN_003c9e70(ui->personaPanel, 0);
+                psStatusSetTabIndex(ui->personaPanel, 0);
               }
             }
           }
@@ -6238,7 +6206,7 @@ NmCallback fclShopBookRegistNodeUpdate(u32 contextHandle, NmNode* nodeHandle)
         if (event == 0) {
           work->state = 0xd;
 
-          FUN_0040a260(owner);
+          fclShopBookRegistListCommit(owner);
         } else {
           work->state = 1;
         }
@@ -6391,12 +6359,12 @@ NmCallback fclShopHelpNodeUpdate(NmContext *unused, NmNode *node)
             work->flags = 5;
             fclShopPlayScreenPanel(nmSeqGetExtra(gFclShopContext), 1, 1);
             fclShopPlayScreenPanel(nmSeqGetExtra(gFclShopContext), 5, 1);
-            FUN_0040c650(work->task);
+            fclRowMenuPlayTopicSelectedPanels(work->task);
         } else if (nmCmdListIsCancelled(owner) != 0) {
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             FUN_003c6f50(owner);
             work->flags = 1;
-            FUN_0040c5b0(work->task);
+            fclRowMenuPlayHelpLeavePanels(work->task);
         }
         break;
     case 5: {
@@ -6414,7 +6382,7 @@ NmCallback fclShopHelpNodeUpdate(NmContext *unused, NmNode *node)
             nmMesWindowReleaseCurrent();
             work->flags = 3;
             fclShopPlayScreenPanel(nmSeqGetExtra(gFclShopContext), 5, 0);
-            FUN_0040c6a0(work->task);
+            fclRowMenuPlayTopicDonePanels(work->task);
         }
         break;
     }
@@ -6494,7 +6462,7 @@ u32 fclShopTalkNodeInit(NmContext* ctx, NmNode* node)
 
     shop = (FclShopMain*)nmSeqGetExtra(ctx);
     nmSeqNodeGetWork(node);
-    handle = FUN_003f0ac0(shop->mode);
+    handle = fclShopPickTalkMessage(shop->mode);
     nmMesWindowRequestCurrentMessage(handle);
     return 0;
 }
@@ -6724,7 +6692,7 @@ void fclShopMoneyNodeSetPrice(u32 price)
 }
 
 // FUN_003EED50
-u32 FUN_003eed50(void)
+u32 fclShopMoneyNodeGetDisplayed(void)
 {
     FclShopMain* shop;
     FclShopMoneyWork* work;
@@ -7018,8 +6986,9 @@ u32 fclShopSubtitleNodeDraw(NmContext *unused, NmNode *node)
  * Sets bit `type` (0..17) in the SUBTITLE node's (nodes[14]) work flags: one bit per guide plate group
  * (fclShopBgAdvanceSubtitleSync maps title animation messages 5..22 to bits 0..17); fclShopSubtitleNodeUpdate fades
  * the plates whose bit is set. */
+// Provisional name: what the 18 guide-plate groups show on screen is unconfirmed
 // FUN_003EF970
-u32 FUN_003ef970(u32 type)
+u32 fclShopSubtitleNodeShow(u32 type)
 {
     FclShopMain* shop;
     FclShopWork* work;
@@ -7140,12 +7109,13 @@ u32 fclShopBgNodeDraw(NmContext* ctx, NmNode* node)
     FclTitleNodeWork* work;
 
     work = (FclTitleNodeWork*)nmSeqNodeGetWork(node);
-    FUN_00401170(work->title);
+    fclShopMiscBgManagerDrawPhase3(work->title);
     return 0;
 }
 
+// Provisional name: whether the call starts the layout load or only selects it (fclShopMiscBgManagerSetLayout is the callee)
 // FUN_003EFCE0
-u32 FUN_003efce0(s32 unused)
+u32 fclShopBgNodeStartLayout(s32 unused)
 {
     FclShopMain* shop;
     FclTitleNodeWork* work;
@@ -7167,7 +7137,7 @@ u32 FUN_003efce0(s32 unused)
 }
 
 // FUN_003EFD70
-s32 FUN_003efd70(s32 unused)
+s32 fclShopBgNodeIsLayoutReady(s32 unused)
 {
     FclShopMain* shop;
     FclTitleNodeWork* work;
@@ -7184,11 +7154,12 @@ s32 FUN_003efd70(s32 unused)
         return 0;
     }
     work = (FclTitleNodeWork*)nmSeqNodeGetWork(node);
-    return FUN_004014e0(work->title) != 0;
+    return fclShopMiscBgManagerRunSetup(work->title) != 0;
 }
 
+// Provisional name: what the BG manager target track is (a timeline index) is read from SetTarget only
 // FUN_003EFDE0
-void FUN_003efde0(u32 unused, s32 value)
+void fclShopBgNodeSetTarget(u32 unused, s32 value)
 {
     FclShopMain* shop;
     FclTitleNodeWork* work;
@@ -7210,8 +7181,9 @@ void FUN_003efde0(u32 unused, s32 value)
     }
 }
 
+// Provisional name: flag 2 of the BG manager is read as "transition finished / settled" from fclShopMiscBgManagerUpdate and SetTarget
 // FUN_003EFE60
-u32 FUN_003efe60(s32 reserved)
+u32 fclShopBgNodeIsSettled(s32 reserved)
 {
     FclShopMain* shop;
     FclTitleNodeWork* work;
@@ -7231,24 +7203,27 @@ u32 FUN_003efe60(s32 reserved)
     else
     {
         work = (FclTitleNodeWork*)nmSeqNodeGetWork(node);
-        result = FUN_004015e0(work->title);
+        result = fclShopMiscBgManagerIsSettled(work->title);
     }
     return result;
 }
 
+// Provisional name: index 7 is the Velvet Room pack (fclCombineLoadNodeUpdate calls it with 7), so the Shop prefix is narrower than the table
 // FUN_003EFED0
-const FclShopSpritePackFile* FUN_003efed0(s32 curveKind) {
+const FclShopSpritePackFile* fclShopGetSpritePackFile(s32 curveKind) {
     return &sFclShopSpritePackFiles[curveKind];
 }
 
+// Provisional name: that the tenth descriptor is the memory-card pack is read from its file list only
 // FUN_003EFEF0
-const FclShopSpritePackFile* FUN_003efef0(void)
+const FclShopSpritePackFile* fclMcGetSpritePackFile(void)
 {
     return &gMcSpritePackFile;
 }
 /* Snapshot of what a shop stocks now (catalogue rows, link level, offer flags, stock row) for the history record. */
+// Provisional name: what the history / last-visit date stamp is for is inferred from the call flow
 // FUN_003EFF00
-void FUN_003eff00(s32 shopIndex, void* history)
+void fclShopFillStockSnapshot(s32 shopIndex, FclShopStockResult* history)
 {
     FclShopStockResult* result;
     FclShopEntry* shop;
@@ -7256,7 +7231,7 @@ void FUN_003eff00(s32 shopIndex, void* history)
     s32 index;
 
     result = history;
-    shop = FUN_003efff0(shopIndex);
+    shop = fclShopFindEntry(shopIndex);
     index = 0;
     while ((row = fclShopNextCatalogRow(shop, &index)) != NULL)
     {
@@ -7270,9 +7245,9 @@ void FUN_003eff00(s32 shopIndex, void* history)
     }
     result->count = (u8)index;
     result->kind = fclShopGetSocialLinkLevel(shopIndex);
-    result->value = FUN_003f2510();
+    result->value = fclShopReadOfferFlags();
     index = 0;
-    FUN_003f01d0(&shop->regularStock, 0, &index);
+    fclShopSelectStockRow(&shop->regularStock, 0, &index);
     result->result = index;
 }
 
@@ -7364,8 +7339,8 @@ void FUN_003eff00(s32 shopIndex, void* history)
 
 
 
-// Filled in from retail disassembly: sibling FUN_003f7fe0's pattern (3/3/1
-// true-branch, 2/2/0 false-branch constants to fclShopDrawListRow/FUN_003f5830)
+// Filled in from retail disassembly: sibling fclShopListDrawRowFadeOut's pattern (3/3/1
+// true-branch, 2/2/0 false-branch constants to fclShopDrawListRow/fclShopDrawFusionPersonaRow)
 // applies here too, except the "else" sub-case in each branch substitutes
 // iVar6 (a computed draw-x offset) and iVar5 (a computed fade alpha) for
 // param_1/param_3 - a background/unselected variant of the same draw call.
@@ -7374,12 +7349,12 @@ void FUN_003eff00(s32 shopIndex, void* history)
 
 // Filled in from retail disassembly, same dispatch family as the sibling
 // functions above (3/3/1 true-branch, 2/2/0 false-branch constants to
-// fclShopDrawListRow/func_003f5830). Residual: a register-bank floor (obj
+// fclShopDrawListRow/fclShopDrawFusionPersonaRow). Residual: a register-bank floor (obj
 // 1088B vs 1056B window); logic and constants verified against retail.
 
 
 
-// Retyped params to match retail's dispatch to func_003f7d50/7fe0/8180
+// Retyped params to match retail's dispatch to fclShopListDrawRowFadeIn/7fe0/8180
 // (int coords/index, not u64); case 0xc/1 now byte-identical to retail.
 // Residual: case 0x14's two adds route through a scratch reg instead of
 // landing directly in $a0/$a1 - compiler scheduling floor.
@@ -7391,7 +7366,7 @@ void FUN_003eff00(s32 shopIndex, void* history)
 
 
 
-// Window was wrongly 784B (should be 400B) - see FUN_003f9cb0 split below.
+// Window was wrongly 784B (should be 400B) - see fclShopCompareSellRows split below.
 // Full logic rewritten from retail disasm: if/else order, switch-based
 // dispatch, and int/long typing all fixed. Residual: register-bank
 // choice for param_1/param_2 (s2/s1 in retail vs s5/s4 here).
@@ -7818,8 +7793,8 @@ void FUN_003eff00(s32 shopIndex, void* history)
 
 
 
-
 /* FUSION_GLOBALS */
+
 
 
 

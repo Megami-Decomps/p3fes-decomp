@@ -968,9 +968,9 @@ void* mcUpdateProcTask(KwlnTask* task)
             break;
         case 3:
             work->state = 4;
-            fclSpritePackInit(FUN_003efef0(), 0);
+            fclSpritePackInit(fclMcGetSpritePackFile(), 0);
         case 4:
-            if (FUN_0040e390() != 0)
+            if (fclSpritePackLoadCurrent() != 0)
             {
                 work->state = 5;
                 work->flags |= MC_WIN_SHOWN;
@@ -1277,9 +1277,9 @@ void mcDrawSaveSlotRow(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node
     fclDrawPackSprite(x - 2, y, 0.0f, shade, selected + 0x1e, 0);
     sprintf(text, "%d", month);
     color = (shade & 0xff) | 0xffffff00;
-    FUN_0040ec20(x + 0x79, y + 0xe, 0.0f, color, selected, text, 2, 0x10, (FclShopFontCallback)FUN_0041c140);
+    fclDrawNumberWithGlyphCallback(x + 0x79, y + 0xe, 0.0f, color, selected, text, 2, 0x10, (FclShopFontCallback)FUN_0041c140);
     sprintf(text, "%d", day);
-    FUN_0040ec20(x + 0xa9, y + 0xe, 0.0f, color, selected, text, 2, 0x10, (FclShopFontCallback)FUN_0041c140);
+    fclDrawNumberWithGlyphCallback(x + 0xa9, y + 0xe, 0.0f, color, selected, text, 2, 0x10, (FclShopFontCallback)FUN_0041c140);
     fclDrawPackSprite(x - 0x25, y, 0.0f, shade, selected + 0x22, 0);
     fclDrawPackSprite(x - 0x25, y, 0.0f, shade, selected + 0x26, week);
     fclDrawPackSprite(x - 0x25, y, 0.0f, shade, selected + 0x24, 0);
@@ -1302,15 +1302,15 @@ located:
     fclDrawPackSprite(x, y, 0.0f, shade, 0x2b, 0);
     sprintf(text, "%d", slot->level);
     color = (shade & 0xff) | 0xffffff00;
-    FUN_0040ec20(x + 0x9b, y + 0x2d, 0.0f, color, 0, text, 2, 0x10, (FclShopFontCallback)FUN_0041c140);
+    fclDrawNumberWithGlyphCallback(x + 0x9b, y + 0x2d, 0.0f, color, 0, text, 2, 0x10, (FclShopFontCallback)FUN_0041c140);
     frFontDrawTextSpaced(x + 0xbc, y + 0x1f, 0.0f, nameColor, 5, 0, slot->name, 1, -1);
     fclDrawPackSprite(x, y, 0.0f, shade, 0x2c, 0);
     fclDrawPackSprite(x, y, 0.0f, shade, 0x2d, 0);
     sprintf(text, "%d", hours);
-    FUN_0040ec20(x + 0x119, y + 0x3f, 0.0f, color, 0, text, 1, 0x10, (FclShopFontCallback)FUN_0041c140);
+    fclDrawNumberWithGlyphCallback(x + 0x119, y + 0x3f, 0.0f, color, 0, text, 1, 0x10, (FclShopFontCallback)FUN_0041c140);
     fclDrawPackSprite(x - 0xc, y, 0.0f, shade, 0x2e, 0);
     sprintf(text, "%d", minutes);
-    FUN_0040ec20(x + 0x15a, y + 0x3f, 0.0f, color, 0, text, 1, 0x10, (FclShopFontCallback)FUN_0041c140);
+    fclDrawNumberWithGlyphCallback(x + 0x15a, y + 0x3f, 0.0f, color, 0, text, 1, 0x10, (FclShopFontCallback)FUN_0041c140);
     switch (slot->difficulty)
     {
         case 0:
@@ -1363,23 +1363,23 @@ void mcDrawSaveSlotRowCompact(s32 x, s32 y, s32 alpha, NmContext* context, NmNod
     fclDrawPackSprite(left - 2, y, 0.0f, shade, selected + 0x1e, 0);
     sprintf(text, "%d", month);
     color = (shade & 0xff) | 0xffffff00;
-    FUN_0040ec20(left + 0x79, y + 0xe, 0.0f, color, selected, text, 2, 0x10, (FclShopFontCallback)FUN_0041c140);
+    fclDrawNumberWithGlyphCallback(left + 0x79, y + 0xe, 0.0f, color, selected, text, 2, 0x10, (FclShopFontCallback)FUN_0041c140);
     fclDrawPackSprite(left, y, 0.0f, shade, selected + 0x20, 0);
     sprintf(text, "%d", day);
-    FUN_0040ec20(left + 0xa9, y + 0xe, 0.0f, color, selected, text, 2, 0x10, (FclShopFontCallback)FUN_0041c140);
+    fclDrawNumberWithGlyphCallback(left + 0xa9, y + 0xe, 0.0f, color, selected, text, 2, 0x10, (FclShopFontCallback)FUN_0041c140);
     fclDrawPackSprite(left - 0x25, y, 0.0f, shade, selected + 0x22, 0);
     fclDrawPackSprite(left - 0x25, y, 0.0f, shade, selected + 0x26, week);
     fclDrawPackSprite(left - 0x25, y, 0.0f, shade, selected + 0x24, 0);
     fclDrawPackSprite(x, y, 0.0f, shade, 0x2b, 0);
     sprintf(text, "%d", slot->level);
-    FUN_0040ec20(x + 0x9b, y + 0x2d, 0.0f, color, 0, text, 2, 0x10, (FclShopFontCallback)FUN_0041c140);
+    fclDrawNumberWithGlyphCallback(x + 0x9b, y + 0x2d, 0.0f, color, 0, text, 2, 0x10, (FclShopFontCallback)FUN_0041c140);
     fclDrawPackSprite(x, y, 0.0f, shade, 0x2c, 0);
     fclDrawPackSprite(x, y, 0.0f, shade, 0x2d, 0);
     sprintf(text, "%d", hours);
-    FUN_0040ec20(x + 0x119, y + 0x3f, 0.0f, color, 0, text, 1, 0x10, (FclShopFontCallback)FUN_0041c140);
+    fclDrawNumberWithGlyphCallback(x + 0x119, y + 0x3f, 0.0f, color, 0, text, 1, 0x10, (FclShopFontCallback)FUN_0041c140);
     fclDrawPackSprite(x - 0xc, y, 0.0f, shade, 0x2e, 0);
     sprintf(text, "%d", minutes);
-    FUN_0040ec20(x + 0x15a, y + 0x3f, 0.0f, color, 0, text, 1, 0x10, (FclShopFontCallback)FUN_0041c140);
+    fclDrawNumberWithGlyphCallback(x + 0x15a, y + 0x3f, 0.0f, color, 0, text, 1, 0x10, (FclShopFontCallback)FUN_0041c140);
 }
 
 /* Item callback of the slot list: draws an empty slot's frame, or a filled slot through mcDrawSaveSlotRow /

@@ -92,7 +92,7 @@ extern void mdlLookAtDisableTarget(Model* mdl);
 extern u32 mdlLookAtIsActive(Model* mdl);
 extern u32 MT_Scene_BeginResPathAnimById(u16 resId, ResrcPathBlock* path, f32 speed, u32 loop);
 extern u32 evtMessageChildGetValue(EvtEventWork* work, const EvtChildNode* child, u32* outValue, u32* outKind);
-extern u8 func_003c9790(u32 resource);
+extern u8 fclMiscShowMessage(u32 resource);
 /* Sort priority of each node kind (FUN_00361b60 keeps the node list in this order; the players walk it in order): every kind sorts as itself
  * except FIELDOBJ and FIELDEFF, which sort with ADX_SE, and SPU_SE, which sorts with FADE. */
 static const s8 sNodeKindOrder[EVT_NODE_KIND_COUNT] = {
@@ -3141,7 +3141,7 @@ void evtMainUpdateMessageNodes(u32 frame, EvtEventWork* work)
             }
             if (sawIndexOne == 1) {
                 if ((work->sceneInfo.options & 8) != 0) {
-                    func_003c9790(selected);
+                    fclMiscShowMessage(selected);
                 }
             } else {
                 evtMessageWindowRequest(&work->messageWindow, selected, alternate, selectedChoice);
@@ -7174,7 +7174,7 @@ u32 evtEventViewerUpdateNpcLoad(KwlnTask* task)
 extern s32 FUN_0039eee0(EvtMessageWindow* window);
 extern void FUN_0039f350(EvtMessageWindow* window);
 extern void mtMiscDestroyAllKomaSlots(void);
-extern void fclBankManager003cf440(void);
+extern void fclBankManagerCloseAllAndFlush(void);
 /* Per-frame play state of the event viewer task: evaluates the frame, handles pause / jump / end and advances the
  * frame counter. */
 // FUN_0036E690
@@ -7331,7 +7331,7 @@ void* evtEventViewerUpdatePlay(KwlnTask* task)
             FUN_0039f350(&work->messageWindow);
         }
         mtMiscDestroyAllKomaSlots();
-        fclBankManager003cf440();
+        fclBankManagerCloseAllAndFlush();
         H_Snd_StopBgm();
         if (work->fadeActive == 1) {
             H_Fade_Clear();
@@ -7430,7 +7430,7 @@ void evtMainReleaseEvent(EvtEventWork* work)
     EvtNode* node;
     Resrc* res;
 
-    fclBankManager003cf440();
+    fclBankManagerCloseAllAndFlush();
     FUN_00395420();
     H_Pad_StopRumble();
     MT_Scene_StopShake();
@@ -7525,7 +7525,7 @@ void evtEventViewerDestroyTask(KwlnTask* task)
     K_Scene_SetShouldSortNpcs(0);
     FUN_00385b90(work);
     datClearFlag(FLG_EVENT_PLAYING);
-    fclBankManager003cf440();
+    fclBankManagerCloseAllAndFlush();
     evtFreePooled((void*)work->type, EVT_POOL_WORK, 0x990);
     evtSlotTableIdle();
     FUN_005225a8("evt Shutdown\n");

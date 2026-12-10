@@ -16,8 +16,8 @@ typedef enum ItfMesWindowType
     ITF_MES_WINDOW_WIDE            = 2, /* low: the wider box (-0x610 .. 0x1cb0); never opened */
     ITF_MES_WINDOW_CHOICE_CENTERED = 3, /* low: itfMesMngOpenChoice builds a kind-9 frame and centres the rows only for type 3; never opened */
     ITF_MES_WINDOW_DIALOG          = 4, /* the type every script message (command 0 / 1 / 2 / 3), the event message windows (evtMessageWindowOpenType0..2 all call itfMesMngChangeWindowType(handle, 4, 0)) and the battle dialog use; frame kind 10 (eight sprites), label at (0x290, 0xa48), row at (0x360, 0xb18) | RUNTIME: itfMesMngChangeWindowType(type 4) 15,451 times in ... */
-    ITF_MES_WINDOW_ASSIST          = 5, /* frame kind 12 whose draw hook itfPnlDrawAssist draws through the assist manager (FUN_003c9000) and whose body carries the assist slot; fclMisc.c opens it with itfMesMngApplyWindowPreset(id, 5) for the message assist window (fclMiscUpdateMsgAssistTask) | RUNTIME: 512 type-5 changes in the 95 runs */
-    ITF_MES_WINDOW_POPUP           = 6, /* medium: frame kind 13 (a full-width box with two corner triangles), self-closing (script command 38), positioned by the layout tags (FUN_003c9570), opened by func_003c94e0 in fclMisc | RUNTIME: 982 type-6 changes in the 95 runs; 'popup' is our word */
+    ITF_MES_WINDOW_ASSIST          = 5, /* frame kind 12 whose draw hook itfPnlDrawAssist draws through the assist manager (fclMiscDrawSlotSprite) and whose body carries the assist slot; fclMisc.c opens it with itfMesMngApplyWindowPreset(id, 5) for the message assist window (fclMiscUpdateMsgAssistTask) | RUNTIME: 512 type-5 changes in the 95 runs */
+    ITF_MES_WINDOW_POPUP           = 6, /* medium: frame kind 13 (a full-width box with two corner triangles), self-closing (script command 38), positioned by the layout tags (fclMiscApplyMessageLayout), opened by fclMiscCreatePopupWindow in fclMisc | RUNTIME: 982 type-6 changes in the 95 runs; 'popup' is our word */
     ITF_MES_WINDOW_FRAMELESS       = 7 /* low: frame kind 14 whose draw hook itfPnlDrawNone is empty; no script calls command 39; never opened */
 } ItfMesWindowType;
 

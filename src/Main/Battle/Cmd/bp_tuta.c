@@ -142,8 +142,8 @@ void bpTutaUpdate(void)
                         bpTutaClose();
                         work->flags &= ~1;
                     } else {
-                        func_003c94e0(func_0021c8b0(2));
-                        func_003c9790(8);
+                        fclMiscCreatePopupWindow(func_0021c8b0(2));
+                        fclMiscShowMessage(8);
                         work->step = 3;
                     }
                 }

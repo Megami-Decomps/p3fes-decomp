@@ -15,6 +15,6 @@ typedef struct FclCombineSummary {
 
 typedef char FclCombineSummarySizeCheck[sizeof(FclCombineSummary) == 0x18 ? 1 : -1];
 
-KwlnTask *FUN_00417160(const FclCombineSummary *summary);
+KwlnTask *fclCmbEffCreate(const FclCombineSummary *summary);
 
 #endif

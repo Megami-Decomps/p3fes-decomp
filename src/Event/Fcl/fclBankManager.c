@@ -36,7 +36,6 @@ void H_Chrdsp_Release(s16 id);
 
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 
-extern void (*PTR_LAB_007bb510[])();
 extern const NmNodeDesc sFclCombineLoadNodeDesc;
 extern f32 cosf(f32);
 extern f32 sinf(f32);
@@ -78,7 +77,6 @@ void nmMesWindowUpdateCurrentAndRelease(void);
 
 
 
-void fclCombine003d3760(s32 param_1, s32 param_2, s32 param_3);
                                                   /* size = 0x2E70 */
 
 // FUN_003cf120
@@ -92,7 +90,7 @@ FclBankTable* fclBankManagerCreate(void)
 #pragma push
 #pragma peephole off
 // FUN_003CF160
-s16 fclBankManager003cf160(s32 id, s32 mask)
+s16 fclBankManagerRequestBust(s32 id, s32 mask)
 {
     u32 lo;
     u32 mid;
@@ -111,6 +109,9 @@ s16 fclBankManager003cf160(s32 id, s32 mask)
 
 #pragma push
 #pragma opt_propagation off
+/* Sets state bits (mask & 0xff00) on the bank slot that holds a packed bust id.
+ * Debug-prints the id split as owner / layer / variant, finds the slot with fclBankManagerFindBank and ORs the bits
+ * into its flags; returns 1 on a hit (prints 'Bank Hit[index]'), 0 when no slot holds the id. */
 // FUN_003cf240
 s32 fclBankManagerSetState(s32 id, s32 mask)
 {
@@ -127,7 +128,7 @@ s32 fclBankManagerSetState(s32 id, s32 mask)
     hi = ((u32)id & 0xffff0000) >> 0x10;
     printf((char*)"%d:%d:%d:%d\n", id, hi, mid, lo);
     H_Dbprt_FmtLog("%d:%d:%d:%d\n", id, hi, mid, lo);
-    index = fclBankManager003cf8f0(id);
+    index = fclBankManagerFindBank(id);
     if (index != -1) {
         table = fclBankTable(gFclBankManager);
         flagMask = mask & 0xff00;
@@ -142,7 +143,7 @@ s32 fclBankManagerSetState(s32 id, s32 mask)
 #pragma pop
 
 // FUN_003cf3a0
-s32 fclBankManager003cf3a0(s32 wantAlt)
+s32 fclBankManagerGetShownInfo(s32 wantAlt)
 {
     FclBankSlot* slot;
     s32 i;
@@ -169,8 +170,9 @@ s32 fclBankManager003cf3a0(s32 wantAlt)
 /* Ask all busts to close and drop the queued requests.
  * For every used slot sets 0x400 (CLOSE) if shown or opening, 0x800 (END) if story flag 0x1419 is clear, then
  * releases every queued request node (the update task acts on these bits: 'CLOSE' / 'END' debug strings). */
+// Provisional name: whether bit 0x800 (END) is conditional on FLG_EVENT_PLAYING as the name implies and what "hidden" covers (not shown vs still loading)
 // FUN_003cf440
-void fclBankManager003cf440(void)
+void fclBankManagerCloseAllAndFlush(void)
 {
     s16 flags;
     s32 i;
@@ -199,8 +201,9 @@ void fclBankManager003cf440(void)
     }
 }
 
+// Provisional name: whether bit 0x800 (END) is conditional on FLG_EVENT_PLAYING as the name implies and what "hidden" covers (not shown vs still loading)
 // FUN_003cf520
-void fclBankManager003cf520(void)
+void fclBankManagerCloseAll(void)
 {
     s32 i;
     FclBankSlot* slot;
@@ -221,8 +224,9 @@ void fclBankManager003cf520(void)
     }
 }
 
+// Provisional name: whether bit 0x800 (END) is conditional on FLG_EVENT_PLAYING as the name implies and what "hidden" covers (not shown vs still loading)
 // FUN_003cf5d0
-void fclBankManager003cf5d0(void)
+void fclBankManagerEndHidden(void)
 {
     s32 i;
     FclBankSlot* slot;
@@ -351,7 +355,7 @@ static inline s16 fclBankFindSlot(FclBankTable* table, s32 id)
 }
 
 // FUN_003cf8f0
-s16 fclBankManager003cf8f0(s32 id)
+s16 fclBankManagerFindBank(s32 id)
 {
     return fclBankFindSlot(fclBankTable(gFclBankManager), id);
 }
@@ -648,8 +652,9 @@ s32 fclCombineUpdateDraw2Task(void)
     return 0;
 }
 
+// Provisional name: which retail script command calls it is not isolated
 // FUN_003d04b0
-s32 fclCombine003d04b0(void)
+s32 fclCombineScriptWaitCheck(void)
 {
     return fclCombineIsActive();
 }
@@ -977,7 +982,7 @@ u32 fclCombineUpdateSequence(void* contextArg)
         if (notice != 0) {
             nmMesWindowRequestCurrentMessage(notice);
         } else {
-            option = FUN_003f0830(7);
+            option = fclShopPickGreetingMessage(7);
             if (option != -1) {
                 nmMesWindowRequestCurrentMessage(option);
             } else {
@@ -1042,7 +1047,7 @@ u32 fclCombineUpdateSequence(void* contextArg)
         break;
     case FCL_COMBINE_STATE_UNUSED_14:
         work->state = FCL_COMBINE_STATE_UNUSED_15;
-        option = FUN_003f0ac0(7);
+        option = fclShopPickTalkMessage(7);
         if (option != -1) {
             nmMesWindowRequestCurrentMessage(option);
         } else {

@@ -11,22 +11,22 @@ typedef struct HCdvd HCdvd;
 typedef struct Model Model;
 
 /* Sets/clears the screen flag bits of a menu task (fclMisc.c). */
-void psStatusSetPreview(KwlnTask* task, void* persona, void* preview);
-u32 fclMisc003c9c10(KwlnTask* task, void* paramA, void* paramB);
+void psStatusSetPreview(KwlnTask* task, struct DatPersonaWork* persona, struct FclCombineResult* preview);
+u32 psStatusSetComparePersonas(KwlnTask* task, const struct DatPersonaWork* current, const struct DatPersonaWork* alternate);
 void psStatusSetPersonaTint(KwlnTask* task, u32 tint);
 KwlnTask *psStatusStart(KwlnTask *parent, s32 facility, u16 width, u16 height);
 u32 psStatusIsLoaded(KwlnTask* task);
 void psStatusSetStateON(KwlnTask* task, u32 flags);
 void psStatusSetLabelMode(KwlnTask* task, u16 labelMode);
-void FUN_003c9e30(KwlnTask* task, s8 count, s8 index);
-void FUN_003c9e70(KwlnTask* task, s8 value);
-s8 FUN_003c9ee0(KwlnTask* task);
+void psStatusSetTabs(KwlnTask* task, s8 count, s8 index);
+void psStatusSetTabIndex(KwlnTask* task, s8 value);
+s8 psStatusGetTabIndex(KwlnTask* task);
 void psStatusSetFadeInFrames(KwlnTask* task, s16 frames);
 void psStatusSetFadeOutFrames(KwlnTask* task, s16 frames);
-void FUN_003c9fb0(KwlnTask* task, s32 unusedA, s32 unusedB);
+void psStatusSetSlideFrames(KwlnTask* task, s32 unusedA, s32 unusedB);
 KwlnTask* FUN_00194b20();
 KwlnTask* psModelCreateTask(KwlnTask* parent, s32 kind);
-void FUN_003cdee0(KwlnTask* task, u16 value);
+void psModelSetPlacementGroup(KwlnTask* task, u16 value);
 
 void psModelFadeColor(KwlnTask* task, RwRGBA* color, s32 frames);
 
@@ -46,15 +46,6 @@ typedef struct FclMiscLightFade
     s16 elapsed;               // 0x20
     s16 duration;              // 0x22
 } FclMiscLightFade;
-
-// Object a FclMiscEffectWork points at (only the state byte is known).
-typedef struct FclMiscEffect
-{
-    u8 unk_00[0xd8];           // 0x00
-    u16 flags;                 // 0xd8. Bit 8 cleared and bit 9 set around the first update
-    u8 unk_da[0x14];           // 0xda
-    u8 state;                  // 0xee
-} FclMiscEffect;
 
 // Work block of the fclMisc effect task (0x100 bytes).
 // 0x20-byte record of the effect table (datPsModelGetRecord).
@@ -79,7 +70,7 @@ typedef struct FclMiscEffectWork
     s16 personaId;             // 0x0c. Persona the effect shows (index of the model, lighting and placement tables)
     s16 pendingPersonaId;      // 0x0e. Requested while the previous model still streams
     u8 unk_10[8];              // 0x10
-    Model* handle;             // 0x18. FclMiscEffect object
+    Model* handle;             // 0x18. The persona model (MDL_FLAG_FOG is cleared and MDL_FLAG_UNK200 set around the first update; psModelIsAnimEnded reads animSlots[0].anim.isAnimEnd)
     s16 offset[3];             // 0x1c. Added to the record's offset
     u8 unk_22[2];              // 0x22
     f32 scale;                 // 0x24. Added to the record's scale
@@ -161,7 +152,7 @@ u32 psStatusIsLoaded(KwlnTask* task);
 
 KwlnTask *psStatusStart(KwlnTask *parent, s32 facility, u16 width, u16 height);
 
-void psStatusSetPreview(KwlnTask* task, void* persona, void* preview);
+void psStatusSetPreview(KwlnTask* task, struct DatPersonaWork* persona, struct FclCombineResult* preview);
 
 void psStatusSetStateON(KwlnTask* task, u32 flags);
 

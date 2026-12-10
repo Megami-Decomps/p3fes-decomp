@@ -21,7 +21,6 @@ u32 RpRandom(void);
 
 
 
-extern void (*PTR_LAB_007bb900[])();
 /* 006A6B20: two motion presets per shop result slot. */
 typedef FclPanelMotion FclShopResultPresets[18][2];
 
@@ -649,8 +648,9 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
 }
 
 #pragma pop
+// Provisional name: the name covers the draw only; the function also refreshes the detail panel and the confirm screen
 // FUN_003db580
-s32 fclCombineList003db580(FclList* work)
+s32 fclCombineListDraw(FclList* work)
 {
     if (work == 0) return 0;
     nmCmdListDraw(work->list);
@@ -1213,8 +1213,9 @@ void fclCombineListDrawResult(s32 x, s32 y, s32 alpha, NmContext *unused, FclTas
 #pragma push
 #pragma opt_propagation off
 /* Draws the decorative footer frame of the highlighted/other row. */
+// Provisional name: the sprite roles (frame vs footer) of frames 0x2f..0x53 are not identified; the name says frame because the sprites sit under the row
 // FUN_003DCFB0
-void fclCombineList003dcfb0(FclPanelStream *unused, FclDrawResult *result, FclDrawCallbackRecord *record, s32 selected)
+void fclCombineListDrawRowFrame(FclPanelStream *unused, FclDrawResult *result, FclDrawCallbackRecord *record, s32 selected)
 {
     s32 x = record->x + result->x_offset;
     s32 y = record->y + result->y_offset;
@@ -1296,7 +1297,7 @@ void fclCombineListDrawRowPanel(FclPanelStream* stream, void* payload, void* con
         switch (result->mode) {
         case 11:
             if ((record->work->flags & FCL_LIST_DRAW_FRONT) == 0) {
-                fclCombineList003dcfb0(stream, result, record, highlighted);
+                fclCombineListDrawRowFrame(stream, result, record, highlighted);
             }
             break;
 
@@ -1518,7 +1519,7 @@ void fclCombineConfirmInit(FclList* list, FclSelection* selection)
     psStatusSetStateON(selection->statusPanel, 4);
     psStatusSetStateON(selection->statusPanel, 8);
     psStatusSetLabelMode(selection->statusPanel, 2);
-    FUN_003c9e30(selection->statusPanel, (s8)(selection->result_choice_index + 1),
+    psStatusSetTabs(selection->statusPanel, (s8)(selection->result_choice_index + 1),
                   (s8)selection->current_choice_index);
     psStatusSetPreview(selection->statusPanel, &selection->result_detail, &selection->fusion);
     social_link_index = datFindSocialLinkByArcana(gPersonaTable[selection->result_detail.id].arcana);
@@ -1677,7 +1678,7 @@ s32 fclCombineConfirmRefresh(FclSelection* selection)
         fusion = 0;
         flags = 0;
     }
-    FUN_003c9e70(ui, (s8)selection->current_choice_index);
+    psStatusSetTabIndex(ui, (s8)selection->current_choice_index);
     psStatusSetPreview(ui, detail, fusion);
     if ((flags & 2) != 0 || (flags & 8) != 0)
         psStatusSetPersonaTint(ui, 0x202020ff);
@@ -1898,7 +1899,7 @@ void fclCombineListRecipeItemCallback(s32 x, s32 y, u32 alpha, void* context, vo
 }
 
 // FUN_003decd0
-FclCombineArc* fclCombineList003decd0(NmContext *owner)
+FclCombineArc* fclCombineArcCreate(NmContext *owner)
 {
     NmContext* created;
     FclCombineArc* proxy;
@@ -1912,13 +1913,13 @@ FclCombineArc* fclCombineList003decd0(NmContext *owner)
 }
 
 // FUN_003ded40
-void fclCombineList003ded40(FclCombineArc* proxy)
+void fclCombineArcDestroy(FclCombineArc* proxy)
 {
     if (proxy != 0) nmListDestroyContext(proxy->list);
 }
 
 // FUN_003ded70
-void fclCombineList003ded70(FclCombineArc* proxy)
+void fclCombineArcUpdate(FclCombineArc* proxy)
 {
     nmListRemoveCheckedNodes(proxy->list);
 }
@@ -1942,7 +1943,7 @@ void fclCombineArcDraw(FclCombineArc* arc)
 
     if (arc == 0) return;
     list = arc->list;
-    selected = FUN_003dfac0(arc);
+    selected = fclCombineArcGetSelected(arc);
     if (selected == 0) return;
 
     primary_node = list->list.head;
@@ -1968,18 +1969,18 @@ void fclCombineArcDraw(FclCombineArc* arc)
 }
 
 // FUN_003dee80
-FclPanelNode* fclCombineList003dee80(FclCombineArc* context, s32 value, s32 preset,
+FclPanelNode* fclCombineArcAddItem(FclCombineArc* context, s32 value, s32 preset,
                                           s32 source_value, s32 direction, s32 duration)
 {
     FclPanelNode* payload;
 
-    payload = fclCombineList003df090(context, 0);
+    payload = fclCombineArcAllocItem(context, 0);
     fclCombineArcStartItemMotion(payload, value, preset, source_value, direction, duration);
     return payload;
 }
 
 // FUN_003DEF10
-s32 fclCombineList003def10(u32 value)
+s32 fclCombineArcGetSpan(u32 value)
 {
     if (value > 1) {
         return (value + 1) * 9;
@@ -1988,7 +1989,7 @@ s32 fclCombineList003def10(u32 value)
 }
 
 // FUN_003def40
-s32 fclCombineList003def40(s32 width, s32 count, s32 index)
+s32 fclCombineArcGetItemAngle(s32 width, s32 count, s32 index)
 {
     s32 step;
 
@@ -2006,7 +2007,7 @@ s32 fclCombineArcSwingToSelected(FclCombineArc* arc)
     NmNode* node;
     FclPanelNode* selected;
     node = arc->list->list.head;
-    selected = FUN_003dfac0(arc);
+    selected = fclCombineArcGetSelected(arc);
     if (selected == 0)
         return 0;
     while (node != 0) {
@@ -2023,11 +2024,11 @@ s32 fclCombineArcSwingToSelected(FclCombineArc* arc)
 }
 
 // FUN_003df010
-s32 fclCombineList003df010(FclCombineArc* context)
+s32 fclCombineArcIsSettled(FclCombineArc* context)
 {
     NmNode* node = context->list->list.head;
 
-    if (FUN_003dfac0(context) == 0) return 1;
+    if (fclCombineArcGetSelected(context) == 0) return 1;
     while (node != 0) {
         if ((fclAnimationPayload(node)->flags & 4) == 0) return 0;
         node = node->next;
@@ -2036,7 +2037,7 @@ s32 fclCombineList003df010(FclCombineArc* context)
 }
 
 // FUN_003df090
-FclPanelNode* fclCombineList003df090(FclCombineArc* context,
+FclPanelNode* fclCombineArcAllocItem(FclCombineArc* context,
                                           s32 extraSize)
 {
     NmNode* link;
@@ -2255,7 +2256,7 @@ u32 fclPanelStreamStepNode(void* context, void* nodeArg)
 }
 
 // FUN_003DFAC0
-FclPanelNode *FUN_003dfac0(FclCombineArc *context)
+FclPanelNode *fclCombineArcGetSelected(FclCombineArc *context)
 {
     NmNode *entry = context->owner->list.cursor;
     FclShopListMeta *meta = entry->obj;

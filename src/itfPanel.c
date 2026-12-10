@@ -58,7 +58,7 @@ void itfPnlDrawTriangleStrip(int,int,float,ItfMesVec2 *,u32,u32,
                   s32);
 void itfPnlNoop003ac590(s32 mode);
 extern const s32 sItfMesBorderInsetY[3];
-extern s16 fclBankManager003cf160(s32 id, s32 mask);
+extern s16 fclBankManagerRequestBust(s32 id, s32 mask);
 extern u8 H_Snd_PlayFile(s16 channel, const char* name);
 
 /* Region call-cast macros */
@@ -1289,46 +1289,46 @@ void itfPnlDrawAssist(ItfMesFrameTask* frame)
         break;
     case 1:
         if (anim->tick > 10 && anim->tick < 16) {
-            FUN_003c9000(-0x4b, -0x39, 0.0f, 0.8f * (f32)alpha * (f32)(anim->tick - 10) / 5.0f, 0, 1, 5.5f,
+            fclMiscDrawSlotSprite(-0x4b, -0x39, 0.0f, 0.8f * (f32)alpha * (f32)(anim->tick - 10) / 5.0f, 0, 1, 5.5f,
                          6.90625f);
         }
         if (anim->tick < 6) {
-            FUN_003c9000(-0x4b, 0x23, 0.0f, (f32)(anim->tick * 255) / 5.0f, 0, 0, 5.5f * (f32)anim->tick / 5.0f, 1.2f);
+            fclMiscDrawSlotSprite(-0x4b, 0x23, 0.0f, (f32)(anim->tick * 255) / 5.0f, 0, 0, 5.5f * (f32)anim->tick / 5.0f, 1.2f);
         } else if (anim->tick < 13) {
-            FUN_003c9000(-0x4b, 0x23, 0.0f, 255, 0, 0, 5.5f, 1.2f);
+            fclMiscDrawSlotSprite(-0x4b, 0x23, 0.0f, 255, 0, 0, 5.5f, 1.2f);
         } else if (anim->tick < 16) {
-            FUN_003c9000(-0x4b, 0x23, 0.0f, (f32)((15 - anim->tick) * 255) / 3.0f, 0, 0, 5.5f, 1.2f);
+            fclMiscDrawSlotSprite(-0x4b, 0x23, 0.0f, (f32)((15 - anim->tick) * 255) / 3.0f, 0, 0, 5.5f, 1.2f);
         }
         if (anim->tick > 5) {
             if (anim->tick < 13) {
-                FUN_003c9000(-0x4b, (s32)(38.0f - (f32)((anim->tick - 5) * 95) / 7.0f), 0.0f,
+                fclMiscDrawSlotSprite(-0x4b, (s32)(38.0f - (f32)((anim->tick - 5) * 95) / 7.0f), 0.0f,
                              (f32)((anim->tick - 5) * 255) / 7.0f, 0, 0, 5.5f,
                              6.90625f * (f32)(anim->tick - 5) / 7.0f);
             } else {
-                FUN_003c9000(-0x4b, -0x39, 0.0f, 255, 0, 0, 4.845f, 6.90625f);
+                fclMiscDrawSlotSprite(-0x4b, -0x39, 0.0f, 255, 0, 0, 4.845f, 6.90625f);
             }
         }
         if (anim->tick > 10) {
             if (anim->tick < 15) {
                 x = (s32)(-31.0f - 64.0f * sinf(1.5707964f * (f32)(14 - anim->tick) / 4.0f));
-                FUN_003c9000(x, (s32)(-16.0f + 64.0f * sinf(1.5707964f * (f32)(14 - anim->tick) / 4.0f)), 0.0f, 255,
+                fclMiscDrawSlotSprite(x, (s32)(-16.0f + 64.0f * sinf(1.5707964f * (f32)(14 - anim->tick) / 4.0f)), 0.0f, 255,
                              anim->slide, 0, 1.328125f, 1.328125f);
             } else {
-                FUN_003c9000(-0x1f, -0x10, 0.0f, 255, anim->slide, 0, 1.328125f, 1.328125f);
+                fclMiscDrawSlotSprite(-0x1f, -0x10, 0.0f, 255, anim->slide, 0, 1.328125f, 1.328125f);
             }
         }
         break;
     case 2:
         fade = 0.8f * (f32)alpha;
-        FUN_003c9000(-0x4b, -0x39, 0.0f, fade, 0, 1, 5.5f, 6.90625f);
-        FUN_003c9000(-0x4b, -0x39, 0.0f, fade, 0, 0, 5.5f, 6.90625f);
-        FUN_003c9000(-0x4b, 0x23, 0.0f, 0.18f * (f32)alpha, 0, 0, 5.5f, 1.2f);
-        FUN_003c9000(-0x1f, -0x10, 0.0f, 255, anim->slide, 0, 1.328125f, 1.328125f);
+        fclMiscDrawSlotSprite(-0x4b, -0x39, 0.0f, fade, 0, 1, 5.5f, 6.90625f);
+        fclMiscDrawSlotSprite(-0x4b, -0x39, 0.0f, fade, 0, 0, 5.5f, 6.90625f);
+        fclMiscDrawSlotSprite(-0x4b, 0x23, 0.0f, 0.18f * (f32)alpha, 0, 0, 5.5f, 1.2f);
+        fclMiscDrawSlotSprite(-0x1f, -0x10, 0.0f, 255, anim->slide, 0, 1.328125f, 1.328125f);
         break;
     case 3:
         closeAlpha = (s32)((f32)((5 - anim->tick) * 255) / 5.0f);
-        FUN_003c9000(-0x4b, -0x39, 0.0f, closeAlpha, 0, 0, 5.5f * (1.0f + (f32)(anim->tick / 5)), 6.90625f);
-        FUN_003c9000(-0x1f, -0x10, 0.0f, closeAlpha, anim->slide, 0, 1.328125f, 1.328125f);
+        fclMiscDrawSlotSprite(-0x4b, -0x39, 0.0f, closeAlpha, 0, 0, 5.5f * (1.0f + (f32)(anim->tick / 5)), 6.90625f);
+        fclMiscDrawSlotSprite(-0x1f, -0x10, 0.0f, closeAlpha, anim->slide, 0, 1.328125f, 1.328125f);
         break;
     }
 }
@@ -1367,7 +1367,7 @@ void itfPnlDrawPopup(ItfMesFrameTask* frame)
         sprite->alphaLoss = transparency;
         campD8SetSprite(sprite, 1);
         campD8SubmitSprite(sprite);
-        FUN_0040d5b0(x0, y0, x1, y1, (((alpha * 0xe5) / 255) & 0xff) | 0xb8bfc900);
+        fclDrawFilledRect(x0, y0, x1, y1, (((alpha * 0xe5) / 255) & 0xff) | 0xb8bfc900);
         sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0x27);
         sprite->x = 0.0f;
         sprite->y = 125.0f;
@@ -1403,7 +1403,7 @@ void itfPnlDrawPopup(ItfMesFrameTask* frame)
         sprite->alphaLoss = transparency;
         campD8SetSprite(sprite, 1);
         campD8SubmitSprite(sprite);
-        FUN_0040d5b0(x0, y0, x1, y1, (((alpha * 0xe5) / 255) & 0xff) | 0xb8bfc900);
+        fclDrawFilledRect(x0, y0, x1, y1, (((alpha * 0xe5) / 255) & 0xff) | 0xb8bfc900);
         sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0x27);
         sprite->x = 0.0f;
         sprite->y = 125.0f;
@@ -1437,7 +1437,7 @@ void itfPnlDrawPopup(ItfMesFrameTask* frame)
         sprite->alphaLoss = transparency;
         campD8SetSprite(sprite, 1);
         campD8SubmitSprite(sprite);
-        FUN_0040d5b0(x0, y0, x1, y1, (((alpha * 0xe5) / 255) & 0xff) | 0xb8bfc900);
+        fclDrawFilledRect(x0, y0, x1, y1, (((alpha * 0xe5) / 255) & 0xff) | 0xb8bfc900);
         sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0x27);
         sprite->x = 0.0f;
         sprite->y = 125.0f;
@@ -2194,7 +2194,7 @@ u32 FUN_003adb80(u32 unused, ItfMesCmdCtx* ctx)
         if (mode == 0) {
             flags |= 0x100;
         }
-        fclBankManager003cf160(effectId, flags | 0x200);
+        fclBankManagerRequestBust(effectId, flags | 0x200);
     }
     return 0;
 }
@@ -2203,7 +2203,7 @@ u32 FUN_003adb80(u32 unused, ItfMesCmdCtx* ctx)
 // FUN_003ADD00
 u32 FUN_003add00(void)
 {
-  fclBankManager003cf520();
+  fclBankManagerCloseAll();
   return 0;
 }
 
@@ -2228,7 +2228,7 @@ u32 FUN_003add40(u32 unused, ItfMesCmdCtx* ctx)
     type = itfMesReadBiasedArg(itfMesCmdData(ctx), 0);
     entry = itfMesReadBiasedArg(ctx->cursor + ctx->text, 2);
     effectId = layer | ((type << 16) | (entry << 8));
-    fclBankManager003cf160(effectId, 0);
+    fclBankManagerRequestBust(effectId, 0);
     return 0;
 }
 #pragma pop

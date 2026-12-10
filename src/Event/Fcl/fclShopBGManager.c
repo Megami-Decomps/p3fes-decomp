@@ -115,7 +115,7 @@ u32 fclShopBgAdvanceMaestroRow(FclShopBgManager* work, FclShopBgLayer* row, cons
     FclMaestroTransition* group = row->extra;
 
     if (event != NULL) {
-        switch (FUN_00401600(work, group->task, event->operation)) {
+        switch (fclShopMiscBgManagerControlMaestro(work, group->task, event->operation)) {
         case 1:
             H_Maestro_SetAlphaMult(group->task, 1.0f);
             break;
@@ -192,7 +192,7 @@ u32 fclShopBgAdvanceMoneySync(u32 unused0, FclShopBgObject *object, FclShopBgMes
 }
 
 /* BG timeline row that shows and hides the guide plates (SUBTITLE node).
- * Maps the message types 5..22 to FUN_003ef970 bits 0..17 (SUBTITLE node guide plates). */
+ * Maps the message types 5..22 to fclShopSubtitleNodeShow bits 0..17 (SUBTITLE node guide plates). */
 // FUN_00411190
 u32 fclShopBgAdvanceSubtitleSync(u32 unused0, FclShopBgObject *object, FclShopBgMessage *message)
 {
@@ -205,58 +205,58 @@ u32 fclShopBgAdvanceSubtitleSync(u32 unused0, FclShopBgObject *object, FclShopBg
         case 4:
             break;
         case 5:
-            FUN_003ef970(0);
+            fclShopSubtitleNodeShow(0);
             break;
         case 10:
-            FUN_003ef970(1);
+            fclShopSubtitleNodeShow(1);
             break;
         case 6:
-            FUN_003ef970(2);
+            fclShopSubtitleNodeShow(2);
             break;
         case 11:
-            FUN_003ef970(3);
+            fclShopSubtitleNodeShow(3);
             break;
         case 7:
-            FUN_003ef970(4);
+            fclShopSubtitleNodeShow(4);
             break;
         case 12:
-            FUN_003ef970(5);
+            fclShopSubtitleNodeShow(5);
             break;
         case 8:
-            FUN_003ef970(6);
+            fclShopSubtitleNodeShow(6);
             break;
         case 13:
-            FUN_003ef970(7);
+            fclShopSubtitleNodeShow(7);
             break;
         case 9:
-            FUN_003ef970(8);
+            fclShopSubtitleNodeShow(8);
             break;
         case 14:
-            FUN_003ef970(9);
+            fclShopSubtitleNodeShow(9);
             break;
         case 15:
-            FUN_003ef970(10);
+            fclShopSubtitleNodeShow(10);
             break;
         case 16:
-            FUN_003ef970(11);
+            fclShopSubtitleNodeShow(11);
             break;
         case 17:
-            FUN_003ef970(12);
+            fclShopSubtitleNodeShow(12);
             break;
         case 18:
-            FUN_003ef970(13);
+            fclShopSubtitleNodeShow(13);
             break;
         case 19:
-            FUN_003ef970(14);
+            fclShopSubtitleNodeShow(14);
             break;
         case 20:
-            FUN_003ef970(15);
+            fclShopSubtitleNodeShow(15);
             break;
         case 21:
-            FUN_003ef970(16);
+            fclShopSubtitleNodeShow(16);
             break;
         case 22:
-            FUN_003ef970(17);
+            fclShopSubtitleNodeShow(17);
         }
     }
     return 1;
@@ -265,8 +265,9 @@ u32 fclShopBgAdvanceSubtitleSync(u32 unused0, FclShopBgObject *object, FclShopBg
 /* BG timeline row that releases the menu nodes when an animation phase ends.
  * Message types 5..9 call the Resume helpers of the ROOT, BUY, SELL, ARMSCOMBINE and TRADE nodes with 0 (clear their
  * waiting bit). */
+// Provisional name: the layout events that send BG message types 5..9 are unnamed
 // FUN_00411340
-u32 FUN_00411340(u32 unused0, FclShopBgObject *object, FclShopBgMessage *message)
+u32 fclShopBgAdvanceNodeRelease(u32 unused0, FclShopBgObject *object, FclShopBgMessage *message)
 {
     if (message != NULL) {
         switch (message->type) {
@@ -277,19 +278,19 @@ u32 FUN_00411340(u32 unused0, FclShopBgObject *object, FclShopBgMessage *message
         case 4:
             break;
         case 5:
-            FUN_003e9790(0);
+            fclShopRootNodeResume(0);
             break;
         case 6:
             FUN_003ea560(0);
             break;
         case 7:
-            FUN_003eacb0(0);
+            fclShopSellNodeResume(0);
             break;
         case 8:
-            FUN_003eb9b0(0);
+            fclShopArmsCombineNodeResume(0);
             break;
         case 9:
-            FUN_003ec030(0);
+            fclShopTradeNodeResume(0);
         }
     }
     return 1;
@@ -314,8 +315,9 @@ static inline void fclShopBgIconFadeOut(FclShopBgIcon *icon)
 /* BG layer step of the police box's four fading icons.
  * Row of the police-box layout (sFclShopBgDefsWeapon[0]): four icons with fade-in / fade-out flags
  * (FclShopBgIconWork). */
+// Provisional name: the on-screen element of this BG layer (name tiles / badges) is read from sprite ids and one picture
 // FUN_004113F0
-u32 FUN_004113f0(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message)
+u32 fclShopBgAdvanceWeaponNameTiles(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message)
 {
     FclShopBgIconWork *work = object->work;
 
@@ -398,8 +400,9 @@ u32 FUN_004113f0(u32 unused, FclShopBgObject *object, const FclShopBgMessage *me
 
 /* Draw the police box's four fading icons.
  * Draw callback of the same row: fclDrawPackSprite for sprites 0x61..0x64 at each icon's position and alpha. */
+// Provisional name: the on-screen element of this BG layer (name tiles / badges) is read from sprite ids and one picture
 // FUN_00411710
-u32 FUN_00411710(u32 unused0, FclShopBgObject *object)
+u32 fclShopBgDrawWeaponNameTiles(u32 unused0, FclShopBgObject *object)
 {
     FclShopBgIconWork *work = object->work;
     s32 i;
@@ -439,8 +442,9 @@ static inline void fclShopBgBadgeSet(FclShopBgIcon *icon, s16 x, s16 y, s16 dela
 /* BG layer step of the police box's five drifting badge sprites.
  * Row sFclShopBgDefsWeapon[1] (104 bytes): five badge sprites that begin at set positions, drift by a per-sprite
  * vector scaled by (255 - alpha) and fade out with a sine curve. */
+// Provisional name: the on-screen element of this BG layer (name tiles / badges) is read from sprite ids and one picture
 // FUN_00411790
-u32 FUN_00411790(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message)
+u32 fclShopBgAdvanceWeaponBadges(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message)
 {
     FclShopBgBadgeWork *work = object->work;
     RwV2d drift[5] = {{-5.932f, -2.8f}, {-6.132f, 2.732f}, {-6.132f, 2.732f}, {-7.04f, -2.0f}, {-7.04f, -2.0f}};
@@ -561,9 +565,10 @@ u32 FUN_00411790(u32 unused, FclShopBgObject *object, const FclShopBgMessage *me
 #pragma push
 #pragma opt_propagation off
 /* Draw the police box's drifting badge sprites.
- * Draw callback of that row: sprites {103, 102, 102, 104, 104} scaled 1.07 (FUN_0040e420). */
+ * Draw callback of that row: sprites {103, 102, 102, 104, 104} scaled 1.07 (fclDrawPackSpriteExKeepStates). */
+// Provisional name: the on-screen element of this BG layer (name tiles / badges) is read from sprite ids and one picture
 // FUN_00411EE0
-u32 FUN_00411ee0(u32 unused, FclShopBgObject *object)
+u32 fclShopBgDrawWeaponBadges(u32 unused, FclShopBgObject *object)
 {
     FclShopBgIcon *work = object->work;
     s32 spriteIds[5] = {103, 102, 102, 104, 104};
@@ -587,7 +592,7 @@ u32 FUN_00411ee0(u32 unused, FclShopBgObject *object)
                 RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
                 RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
                 RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)SCE_GS_SET_TEST(1, 6, 0, 2, 0, 0, 1, 1));
-                FUN_0040d610(0x102, 0x1d, 0.0f, 0x80, 2, 0, 1);
+                fclDrawTexturedRect(0x102, 0x1d, 0.0f, 0x80, 2, 0, 1);
                 RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
                 RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
                 RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)SCE_GS_SET_TEST(1, 6, 0, 0, 0, 0, 1, 3));
@@ -602,7 +607,7 @@ u32 FUN_00411ee0(u32 unused, FclShopBgObject *object)
             originX = 0;
             originY = 0;
             scale = 1.07f;
-            FUN_0040e420(x, y, depth, alpha, spriteId, flags, originX, originY, rotation, scale, scale);
+            fclDrawPackSpriteExKeepStates(x, y, depth, alpha, spriteId, flags, originX, originY, rotation, scale, scale);
         }
     }
     RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)SCE_GS_SET_ALPHA(0, 1, 0, 1, 0));
@@ -667,7 +672,7 @@ typedef struct {
 /* BG layer step of the pharmacy's five animated sprites.
  * Interpolates five sprite slots between key poses (appear / hide tables) over the track. */
 // FUN_004120A0
-u32 FUN_004120a0(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message)
+u32 fclShopBgAdvanceDrugstoreLayer(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message)
 {
     FclShopBgKeyWork5 *work = object->work;
     FclShopBgSprite appear[2][5] = {
@@ -758,7 +763,7 @@ u32 FUN_004120a0(u32 unused, FclShopBgObject *object, const FclShopBgMessage *me
 #pragma push
 #pragma opt_propagation off
 // FUN_00412580
-u32 FUN_00412580(u32 unused0, FclShopBgObject *object)
+u32 fclShopBgDrawDrugstoreLayer(u32 unused0, FclShopBgObject *object)
 {
     FclShopBgSprite *work = object->work;
     s32 i;
@@ -781,8 +786,9 @@ u32 FUN_00412580(u32 unused0, FclShopBgObject *object)
 #pragma push
 #pragma opt_loop_invariants on
 /* BG layer step of the company shop's four animated sprites. */
+// Provisional name: layout 3 is the school store in the Journey only; The Answer shop 3 was not visited
 // FUN_00412610
-u32 FUN_00412610(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message)
+u32 fclShopBgAdvanceSchoolStoreLayer1(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message)
 {
     FclShopBgKeyWork4 *work = object->work;
     FclShopBgSprite appear[2][4] = {
@@ -864,8 +870,9 @@ u32 FUN_00412610(u32 unused, FclShopBgObject *object, const FclShopBgMessage *me
 #pragma pop
 #pragma opt_loop_invariants reset
 
+// Provisional name: layout 3 is the school store in the Journey only; The Answer shop 3 was not visited
 // FUN_00412AF0
-u32 FUN_00412af0(u32 unused0, FclShopBgObject *object)
+u32 fclShopBgDrawSchoolStoreLayer1(u32 unused0, FclShopBgObject *object)
 {
     FclShopBgSprite *work = object->work;
     s32 ids[4] = {38, 37, 36, 35};
@@ -905,12 +912,13 @@ typedef struct FclTitleSpinSet {
     u32 size;                   /* Bytes of the first group, four per sprite */
 } FclTitleSpinSet;
 
-/* measured: FUN_00412bc0 edits 45 -> 38 with opt_loop_invariants on (the rotate loop's pi/2 and zero are hoisted as in retail); the pi/2 is the pooled literal in the loop (hoisted after the zero, as retail numbers them: 6 -> 0), not a copy of the global. */
+/* measured: fclShopBgAdvanceSchoolStoreKanji edits 45 -> 38 with opt_loop_invariants on (the rotate loop's pi/2 and zero are hoisted as in retail); the pi/2 is the pooled literal in the loop (hoisted after the zero, as retail numbers them: 6 -> 0), not a copy of the global. */
 #pragma push
 #pragma opt_loop_invariants on
 /* BG layer step of the company shop's spinning emblems. */
+// Provisional name: layout 3 is the school store in the Journey only; The Answer shop 3 was not visited
 // FUN_00412BC0
-u32 FUN_00412bc0(FclShopBgManager *unused, FclShopBgLayer *row, const FclShopBgEvent *event)
+u32 fclShopBgAdvanceSchoolStoreKanji(FclShopBgManager *unused, FclShopBgLayer *row, const FclShopBgEvent *event)
 {
     FclTitleSpinWork *work = row->extra;
     FclTitleSpinKey keysA[40] = {
@@ -1025,8 +1033,9 @@ u32 FUN_00412bc0(FclShopBgManager *unused, FclShopBgLayer *row, const FclShopBgE
 #pragma opt_propagation off
 /* W442: MATCH at 400/400 via the interleaved FUN_0040e3f0_i2f1i3f3 alias, the
  * gRadToDegFactor2 extern, and scalar staging of x/y/zero/color/z/one. */
+// Provisional name: layout 3 is the school store in the Journey only; The Answer shop 3 was not visited
 // FUN_00413010
-u32 FUN_00413010(u32 unused0, FclShopBgObject *object)
+u32 fclShopBgDrawSchoolStoreKanji(u32 unused0, FclShopBgObject *object)
 {
     FclShopBgInfoWork *work = object->work;
     FclShopBgRect large[10] = {
@@ -1211,8 +1220,9 @@ u32 FUN_00413680(u32 unused, FclShopBgObject *object)
 
 // W418 negative: declaring fGpffffad18 extern instead of defining it left nd356/obj532 unchanged (window 560); neutral and rejected.
 /* BG layer step of the antique shop's spinning emblem. */
+// Provisional name: the on-screen element of this BG layer (name tiles / badges) is read from sprite ids and one picture
 // FUN_004138E0
-u32 FUN_004138e0(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message)
+u32 fclShopBgAdvanceAntiqueSpin(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message)
 {
     FclShopBgSpinWork *work = object->work;
     FclShopBgSpinPose poses[1] = { { -0.7853982f, 0.0f } };
@@ -1271,8 +1281,9 @@ u32 FUN_004138e0(u32 unused, FclShopBgObject *object, const FclShopBgMessage *me
 
 #pragma push
 #pragma opt_propagation off
+// Provisional name: the on-screen element of this BG layer (name tiles / badges) is read from sprite ids and one picture
 // FUN_00413B10
-u32 FUN_00413b10(u32 unused0, FclShopBgObject *object)
+u32 fclShopBgDrawAntiqueSpin(u32 unused0, FclShopBgObject *object)
 {
     FclShopBgSpinWork *work = object->work;
     f32 depth = 0.0f;
@@ -1529,8 +1540,9 @@ void FUN_004146b0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s3
     fclDrawPackSprite(x + 0xf8, y - 1, depth, alpha, 0x98, 0);
 }
 
+// Provisional name: the picture role of each antique BG piece (layer / layout / part) is a position name
 // FUN_00414770
-void FUN_00414770(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawAntiqueLayer1ItemNameBox(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     FclShopBgLayerWork *work = row->extra;
     const char *name;
@@ -1628,7 +1640,7 @@ u32 FUN_00414e10(FclShopBgManager *title, FclShopBgLayer *row)
     FclShopBgSingleDraw layoutD;
     FclShopBgDrawCallback layoutA[3] = {FUN_00414100, FUN_004141e0, FUN_00414280};
     FclShopBgDrawCallback layoutB[6] = {FUN_00414320, FUN_00414500, FUN_004145f0,
-                                   FUN_004146b0, FUN_00414770, FUN_004148b0};
+                                   FUN_004146b0, fclShopBgDrawAntiqueLayer1ItemNameBox, FUN_004148b0};
     FclShopBgDrawCallback *draw;
     s32 count;
     s32 i;
@@ -1890,7 +1902,7 @@ u32 FUN_00415c30(FclShopBgManager *title, FclShopBgLayer *row)
     return 0;
 }
 
-// W419 negative: DAT_006b1710 array/absolute alias changed FUN_00415dc0 nd524/object1116 to nd724/object1120 (window1152; rate .469534 -> .646429); regressed and reverted.
+// W419 negative: DAT_006b1710 array/absolute alias changed fclShopBgAdvanceAntiqueComparison nd524/object1116 to nd724/object1120 (window1152; rate .469534 -> .646429); regressed and reverted.
 typedef struct FclShopLandmarkDate {
     u16 flags;
     s8 month;
@@ -1917,7 +1929,7 @@ typedef struct FclShopLandmarkMenuWork {
 
 /* BG layer step of the antique shop's weapon-fusion comparison plates. */
 // FUN_00415DC0
-u32 FUN_00415dc0(FclShopBgManager *title, FclShopBgLayer *row, const FclShopBgEvent *event)
+u32 fclShopBgAdvanceAntiqueComparison(FclShopBgManager *title, FclShopBgLayer *row, const FclShopBgEvent *event)
 {
     FclShopBgComparisonWork *work = row->extra;
     FclShopBgDrawRow poses[24] = {
@@ -2055,7 +2067,7 @@ u32 FUN_00415dc0(FclShopBgManager *title, FclShopBgLayer *row, const FclShopBgEv
 }
 
 // FUN_00416240
-void FUN_00416240(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawComparisonBoughtItem(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     FclShopBgComparisonWork *work = row->extra;
     FclShopItem *bought = &work->bought;
@@ -2079,8 +2091,10 @@ void FUN_00416240(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s3
 
 static char sFclShopBgNumberFormat[4] = "%d"; // 007CDA50
 
+/* Draws the persona box (arcana icon, level, name) of the comparison layer.
+ * Frame sprites 0xa9-0xae, the arcana icon of work->persona, its level number and name (gDatPersonaNames) */
 // FUN_004163F0
-void FUN_004163f0(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawComparisonPersona(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     FclShopBgComparisonWork *work = row->extra;
     DatPersonaWork *persona = &work->persona;
@@ -2114,7 +2128,7 @@ void FUN_004163f0(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s3
 }
 
 // FUN_004166D0
-void FUN_004166d0(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawComparisonEquippedItem(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     FclShopBgComparisonWork *work = row->extra;
     FclShopItem *equipped = &work->equipped;
@@ -2130,8 +2144,11 @@ void FUN_004166d0(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s3
 /* measured: 004167D0 nd 9 -> 0. */
 #pragma push
 #pragma opt_propagation off
+/* Draws the stat comparison (new vs. equipped) of the comparison layer.
+ * Stat numbers of the bought and equipped items side by side (bought->stat[0..], equipped->stat[0..]) with frame
+ * sprites 0xb1-0xb7 */
 // FUN_004167D0
-void FUN_004167d0(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawComparisonStats(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     FclShopBgComparisonWork *work = row->extra;
     FclShopPairRow offsets[2] = {{133, 13}, {203, 13}};
@@ -2180,7 +2197,7 @@ void FUN_004167d0(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s3
 #pragma opt_propagation reset
 
 // FUN_00416B90
-void FUN_00416b90(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawComparisonDescription(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     FclShopItem *equipped;
     float fade;
@@ -2195,8 +2212,10 @@ void FUN_00416b90(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s3
                  FCL_SHOP_PACK_WORD(equipped->id, equipped->effect));
 }
 
+/* Draws the date (month, day, weekday) in the comparison layer.
+ * Frame sprites 0xba-0xc0 and the month / day sprites (6 / 7 frames) and weekday of work->date (FclShopLandmarkDate) */
 // FUN_00416D20
-void FUN_00416d20(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawComparisonDate(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     FclShopBgComparisonWork *work = row->extra;
     FclShopLandmarkDate *date = &work->date;
@@ -2231,11 +2250,11 @@ void FUN_00416d20(FclShopBgManager* title, FclShopBgLayer* row, s32 x, s32 y, s3
 }
 
 // FUN_00417030
-u32 FUN_00417030(FclShopBgManager* title, FclShopBgLayer* row)
+u32 fclShopBgDrawAntiqueComparison(FclShopBgManager* title, FclShopBgLayer* row)
 {
     FclShopBgComparisonWork *work = row->extra;
     FclShopBgDrawCallback callbacks[] = {
-        FUN_00416240, FUN_004163f0, FUN_004166d0, FUN_004167d0, FUN_00416b90, FUN_00416d20,
+        fclShopBgDrawComparisonBoughtItem, fclShopBgDrawComparisonPersona, fclShopBgDrawComparisonEquippedItem, fclShopBgDrawComparisonStats, fclShopBgDrawComparisonDescription, fclShopBgDrawComparisonDate,
     };
     FclShopBgDrawCallbacks layers[] = {{NULL, 6}};
     FclShopBgDrawCallback* draw;

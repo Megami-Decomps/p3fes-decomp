@@ -85,8 +85,9 @@ datPersonaGetHeroPersonaById | 5
 datPersonaInit | 1
 datPsModelGetAmbientColor | 1
 datPsModelGetDirectionalColor | 1
-fclCombineList003db580 | 1
 fclDestroyMessage | 5
+fclMiscCreatePopupWindow | 2
+fclMiscShowMessage | 2
 frFontSetListSlot | 1
 func_0010a240 | 1
 func_00116f10 | 1
@@ -133,9 +134,6 @@ func_003bd8a0 | 1
 func_003bdbb0 | 1
 func_003beca0 | 2
 func_003bee80 | 2
-func_003c94e0 | 2
-func_003c9790 | 2
-func_003cdc80 | 1
 func_0041c180 | 1
 func_00464020 | 1
 func_00464120 | 1
@@ -207,6 +205,7 @@ nmMesWindowSetCurrentValue | 2
 primAxisLine3D | 2
 primQuad3D | 1
 printf | 2
+psModelIsReady | 1
 psModelSetPersona | 1
 pscModelBuildTileVertices | 1
 pscModelDraw | 3

@@ -110,10 +110,10 @@ typedef struct FclShopEntry {
 
 typedef char FclShopEntrySizeCheck[(sizeof(FclShopEntry) == 0x24) ? 1 : -1];
 
-FclShopEntry* FUN_003efff0(s32 shopIndex);
-void FUN_003f01d0(FclShopStockList* stock, s32 listIndex, s32* cursor);
+FclShopEntry* fclShopFindEntry(s32 shopIndex);
+void fclShopSelectStockRow(FclShopStockList* stock, s32 listIndex, s32* cursor);
 FclShopCatalogRow* fclShopNextCatalogRow(FclShopEntry* shop, s32* cursor);
 s32 fclShopGetSocialLinkLevel(s32 shopIndex);
-void FUN_003eff00(s32 shopIndex, void* history);
+void fclShopFillStockSnapshot(s32 shopIndex, struct FclShopStockResult* history);
 
 #endif

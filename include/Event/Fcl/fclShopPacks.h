@@ -34,10 +34,10 @@ typedef struct FclShopSpritePack
 struct HCdvd;
 void fclSpritePackInit(const FclShopSpritePackFile *file, struct HCdvd *request);
 void fclSpritePackDestroy(void);
-u32 FUN_0040e390(void);
+u32 fclSpritePackLoadCurrent(void);
 u32 fclSpritePackLoadSets(FclShopSpritePack *pack);
-const FclShopSpritePackFile* FUN_003efed0(s32 curveKind);
-const FclShopSpritePackFile* FUN_003efef0(void);
+const FclShopSpritePackFile* fclShopGetSpritePackFile(s32 curveKind);
+const FclShopSpritePackFile* fclMcGetSpritePackFile(void);
 extern const FclShopSpritePackFile gMcSpritePackFile; /* 006a99c0: the tenth pack file, after the nine shop packs */
 
 typedef void (*FclShopFontCallback)(s32 x, s32 y, f32 depth, u32 color, s32 palette, s32 glyph, s32 index, s32 length, void *userData);

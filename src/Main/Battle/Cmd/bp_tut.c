@@ -269,8 +269,8 @@ void bpTutUpdate(void)
             case 4:
                 result = kwlnTaskExists(work->task);
                 if (result == 0) {
-                    func_003c94e0(func_0021c8b0(1));
-                    func_003c9790(0);
+                    fclMiscCreatePopupWindow(func_0021c8b0(1));
+                    fclMiscShowMessage(0);
                     work->step = 5;
                 }
                 break;

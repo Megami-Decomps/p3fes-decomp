@@ -21,7 +21,7 @@ typedef struct FclShopPairRow {
 typedef struct FclShopItem {
     s16 id;             /* 0x00 */
     s16 slot;           /* 0x02. Equipment slot the item sits in */
-    u32 attrs;          /* 0x04. Sort key, category and availability bits, see FUN_003f1a10 */
+    u32 attrs;          /* 0x04. Sort key, category and availability bits, see fclShopPackItemAttrs */
     u8 kind;            /* 0x08 */
     u8 effect;          /* 0x09 */
     s16 count;          /* 0x0a. Quantity owned */
@@ -107,10 +107,10 @@ typedef struct FclShopPartyList {
 
 FclShopPartyList *fclShopPartyListCreate(s32 mode);
 void fclShopPartyListDestroy(FclShopPartyList *party);
-void FUN_003fd8e0(FclShopPartyList *party);
-u32 FUN_003fd990(FclShopPartyList *party);
-u32 FUN_003fdf80(FclShopPartyList *party);
-u32 FUN_003fd730(s32 pcId, FclShopListMeta *member);
+void fclShopPartyListShow(FclShopPartyList *party);
+u32 fclShopPartyListUpdate(FclShopPartyList *party);
+u32 fclShopPartyListDraw(FclShopPartyList *party);
+u32 fclShopPartyMemberLoadEquipment(s32 pcId, FclShopListMeta *member);
 
 typedef struct FclShopBgLayout FclShopBgLayout;
 typedef struct KwlnTask KwlnTask;
@@ -144,11 +144,11 @@ typedef struct FclRowMenu {
 } FclRowMenu;
 
 void fclRowMenuPlayPanel(FclRowMenu *task, u32 index, u32 mode);
-void FUN_0040c490(FclRowMenu *task);
-void FUN_0040c520(FclRowMenu *task);
-void FUN_0040c5b0(FclRowMenu *task);
-void FUN_0040c650(FclRowMenu *task);
-void FUN_0040c6a0(FclRowMenu *task);
+void fclRowMenuPlayEnterPanels(FclRowMenu *task);
+void fclRowMenuPlayLeavePanels(FclRowMenu *task);
+void fclRowMenuPlayHelpLeavePanels(FclRowMenu *task);
+void fclRowMenuPlayTopicSelectedPanels(FclRowMenu *task);
+void fclRowMenuPlayTopicDonePanels(FclRowMenu *task);
 
 typedef char FclRowMenuSizeCheck[(sizeof(FclRowMenu) == 0x10) ? 1 : -1];
 
@@ -161,47 +161,47 @@ typedef struct FclResultNodeWork {
 
 /* Constructors and consumers of the shop node's owned contexts. */
 NmContext *fclShopCreateBuyList(s32 shopMode, u32 flags);
-void FUN_003f3dc0(NmContext *owner, NmContext *nmlist);
-u32 FUN_003f3e60(NmContext *owner, NmContext *nmlist);
+void fclShopMarkNewRows(NmContext *owner, NmContext *nmlist);
+u32 fclShopHasNewRows(NmContext *owner, NmContext *nmlist);
 NmContext *fclShopCreateSellList(s32 mode);
-NmContext *FUN_003fe3e0(s32 menuId);
+NmContext *fclShopCreateFusionBaseList(s32 menuId);
 NmContext *fclShopCreateFusionPersonaList(u16 title, FclShopItem *item);
 NmContext *fclShopCreateTradeList(s32 title, s32 alt);
-void FUN_003ffe00(FclShopMenu *handles);
+void fclShopMenuRefresh(FclShopMenu *handles);
 FclShopMenu *fclShopMenuCreate(s32 mode);
 void fclShopMenuDestroy(FclShopMenu *handles);
 u32 fclShopMenuUpdate(FclShopMenu *handles);
-u32 FUN_00400690(FclShopMenu *handles);
+u32 fclShopMenuDraw(FclShopMenu *handles);
 FclShopBgManager *fclShopMiscBgManagerCreate(void);
 void fclShopMiscBgManagerDestroy(FclShopBgManager *work);
 void fclShopMiscBgManagerUpdate(FclShopBgManager *work);
-void FUN_00401170(FclShopBgManager *work);
+void fclShopMiscBgManagerDrawPhase3(FclShopBgManager *work);
 void fclShopMiscBgManagerSetLayout(FclShopBgManager *work, FclShopBgLayout *layout);
-u32 FUN_004014e0(FclShopBgManager *work);
+u32 fclShopMiscBgManagerRunSetup(FclShopBgManager *work);
 void fclShopMiscBgManagerSetTarget(FclShopBgManager *work, s32 target);
-u32 FUN_004015e0(FclShopBgManager *work);
+u32 fclShopMiscBgManagerIsSettled(FclShopBgManager *work);
 NmContext *fclShopCreateRequestList(s32 shopMode, s32 mode);
-void FUN_0040c310(FclRowMenu *work);
+void fclRowMenuUpdateRowStates(FclRowMenu *work);
 FclRowMenu *fclRowMenuCreate(s32 mode);
 void fclRowMenuDestroy(FclRowMenu *work);
 u32 fclRowMenuUpdate(FclRowMenu *work);
 void fclRowMenuDraw(FclRowMenu *work);
-void FUN_0040a200(NmContext *ctx);
-u32 FUN_0040a490(NmContext *ctx);
+void fclShopBookListDestroy(NmContext *ctx);
+u32 fclShopBookRegistListUpdate(NmContext *ctx);
 void fclShopRequestListDestroy(NmContext *ctx);
 s32 fclShopAcceptRequest(u32 requestId);
-u32 FUN_00405970(NmContext *ctx, NmNode *link);
-void FUN_0040b840(NmContext *ctx);
+u32 fclShopRefreshRequestRow(NmContext *ctx, NmNode *link);
+void fclShopBookListOpenDetail(NmContext *ctx);
 void fclShopBookListSetSortMode(NmContext *ctx, s32 mode);
-u32 FUN_0040a2b0(NmContext *ctx);
-u32 FUN_00405e30(NmContext *ctx);
+u32 fclShopBookListUpdate(NmContext *ctx);
+u32 fclShopRequestListUpdate(NmContext *ctx);
 u32 fclShopRefreshOfferRows(NmContext *ctx);
-u32 FUN_003ff570(NmContext *ctx);
-u32 FUN_003fa1b0(NmContext *ctx);
-u32 FUN_003fa190(NmContext *ctx);
-u32 FUN_003fa0d0(NmContext *ctx);
+u32 fclShopTradeListStep(NmContext *ctx);
+u32 fclShopListShowCursor(NmContext *ctx);
+u32 fclShopListHideCursor(NmContext *ctx);
+u32 fclShopSellListStep(NmContext *ctx);
 u32 fclShopRefreshRowStates(NmContext *ctx);
-u32 FUN_003f3f00(NmContext *ctx);
+u32 fclShopBuyListStep(NmContext *ctx);
 
 
 typedef union FclShopSlotValue { /* tagged: kind */
@@ -225,8 +225,8 @@ typedef struct FclShopReward {
     u8 kind;                /* 0x06. 0 items, 2 persona, 3 money */
     u8 count;               /* 0x07 */
     FclShopSlotValue value; /* 0x08 */
-    u32 unk_0c;             /* 0x0c */
-    s16 stat[8];            /* 0x10 */
+    u32 feeBase;            /* 0x0c. Fee base of the request: the Cancel list charges half of it (request 55: 18,000 -> 9,000 yen) */
+    s16 stat[8];            /* 0x10. Slots: [0] titleMessageId (one-line title in the Accept list), [1] descriptionMessageId (the long text under it), [6] stars (the 1..5 level stars); the other slots are not named */
 } FclShopReward;            /* 0x20 */
 
 /* What a slot needs before it can be bought (0x10 bytes). */
@@ -269,7 +269,7 @@ typedef struct FclShopComparison {
     s16 alpha;              /* 0x94 */
 } FclShopComparison;        /* 0x98 */
 
-void FUN_003fbf10(FclShopComparison *comparison);
+void fclShopComparisonClose(FclShopComparison *comparison);
 u32 fclShopComparisonUpdate(FclShopComparison *comparison);
 void fclShopComparisonStart(FclShopComparison *comparison, FclShopItem *bought);
 u32 fclShopComparisonDraw(FclShopComparison *comparison);
@@ -322,7 +322,7 @@ typedef struct FclShopItemKey {
 
 /* Skill a key teaches to a persona whose strongest stats overlap `affinity` (16 bytes). */
 typedef struct FclShopKeyRule {
-    u32 affinity;       /* 0x00. Bits of the stat mask FUN_004016d0 builds */
+    u32 affinity;       /* 0x00. Bits of the stat mask fclShopGetPersonaStatMask builds */
     u16 key;            /* 0x04 */
     u16 skill;          /* 0x06 */
     FclShopRangeTable ranges; /* 0x08 */
@@ -348,13 +348,13 @@ typedef struct FclShopCalendar {
     u16 unk_04[14];     /* 0x04 */
 } FclShopCalendar;
 
-int FUN_00401600(FclShopBgManager* work, KwlnTask* maestro, s32 phase);
+int fclShopMiscBgManagerControlMaestro(FclShopBgManager* work, KwlnTask* maestro, s32 phase);
 u32 H_Maestro_00111cb0(KwlnTask *task);
 
-u32 FUN_00402480(FclShopCalendar *calendar);
+u32 fclShopGetPendingDeliveryState(FclShopCalendar *calendar);
 u32 fclShopRequestRequirementMet(s16 personaId);
-s32 FUN_003f0ac0(s32 shopIndex);
-s32 FUN_00403410(s16 slot);
+s32 fclShopPickTalkMessage(s32 shopIndex);
+s32 fclShopGetRequestDeadlineState(s16 slot);
 void fclShopCancelRequest(s32 requestId);
 KwlnTask *evtCardEffectCreateTask(KwlnTask* parent, s32 eventNo, s32 kind, u16 actorId);
 
@@ -368,7 +368,7 @@ typedef struct FclShopItemSource {
 } FclShopItemSource;
 typedef char FclShopItemSourceSizeCheck[(sizeof(FclShopItemSource) == 0x1c) ? 1 : -1];
 
-u32 FUN_00401de0(FclShopItemSource *source, FclShopItem *item, DatPersonaWork *persona);
+u32 fclShopBuildFusionResult(FclShopItemSource *source, FclShopItem *item, DatPersonaWork *persona);
 
 /* Record of an accepted request (what datFindRequestSlot / datGetRequestSlotValue return; same 4 bytes and member names as DatRequestSlot of g_data.h). */
 typedef struct FclShopRequestRecord {
@@ -582,7 +582,7 @@ typedef struct FclShopSpriteNode {
     s16 alpha;          /* 0x26 */
 } FclShopSpriteNode;
 
-/* Parameters FUN_0040b630 hands to its sprite-list callbacks. */
+/* Parameters fclShopBookListDrawPanel hands to its sprite-list callbacks. */
 typedef struct FclShopDrawData {
     u32 x;                          /* 0x00 */
     u32 y;                          /* 0x04 */
@@ -607,7 +607,7 @@ typedef struct FclShopDrawWork {
 } FclShopDrawWork;
 
 NmContext *fclShopCreateBookList(s32 shopMode, s32 mode);
-u32 FUN_0040b910(NmContext *ctx);
+u32 fclShopBookListUpdateDetail(NmContext *ctx);
 
 /* Row of a list whose rows appear once both of their story flags are set (0x10 bytes). */
 typedef struct FclShopGatedRow {

@@ -1280,7 +1280,7 @@ extern s32 D_007CE238;
 static s32 sFldEventGameOverTimer; // 007ce27c. Frames since the battle was lost: cleared when FLG_HERO_DIED is set, counted to 90 (Y_TimeLimit_Stop every tick) before the died-in-Tartarus script
 static const RwV3d sFldEventSwingAxis = { 0.0f, 1.0f, 0.0f }; // 00683740
 extern void mtMiscEndKoma(s32 arg);
-extern void FUN_003c8f70(void);
+extern void fclMiscCancelActiveMessage(void);
 extern void func_003c8f20(void);
 extern void K_Field_RequestTransition(KwlnTask* rootTask, u16 majorId, u16 minorId, u16 entryId);
 extern s32 K_VPad_RequestFieldScript(u16 majorId);
@@ -1469,7 +1469,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
         H_Fade_SetType(6);
         H_Snd_StopBgmFade(0x5a);
         mtMiscEndKoma(0);
-        FUN_003c8f70();
+        fclMiscCancelActiveMessage();
         func_003c8f20();
         if (work->objScrTask != NULL) {
             kwlnTaskDestroyWithHierarchy(work->objScrTask);
@@ -1567,7 +1567,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                 if (K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_DAMEJI] != NULL) {
                     K_FldFrame_StopAllEplSlots(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_DAMEJI]);
                 }
-                FUN_003c8f70();
+                fclMiscCancelActiveMessage();
                 func_003c8f20();
                 if (K_Field_Get()->unk_10d4[0] != NULL) {
                     s32 taskIndex;
@@ -2078,7 +2078,7 @@ swing:
             sdkSndStartStream(HSND_BANK_COMMON_SE, 7, 3, 0);
             mdlAnimSet(gFldUnitsPc[FUN_00453480()].mdl, 0, 2, 0, 0);
             Y_TimeLimit_SetFrozen(1);
-            FUN_003c8f70();
+            fclMiscCancelActiveMessage();
             func_003c8f20();
             work->eventType = FLDEVENT_TYPE_ENEMY_STRIKE_EFFECT;
         }
@@ -2116,7 +2116,7 @@ swing:
         sdkSndStartStream(HSND_BANK_COMMON_SE, 7, 3, 0);
         mdlAnimSet(work->target->mdl, 0, 2, 0, 0);
         Y_TimeLimit_SetFrozen(1);
-        FUN_003c8f70();
+        fclMiscCancelActiveMessage();
         func_003c8f20();
         work->eventType = FLDEVENT_TYPE_HERO_STRIKE_EFFECT;
         break;

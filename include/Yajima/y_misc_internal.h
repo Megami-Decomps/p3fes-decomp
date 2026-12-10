@@ -331,7 +331,7 @@ typedef struct YLmapMoveWork {
 
 /* The packed 16-bit key of the fusion effect commands and items: the kind in the low byte, a sub index in the high byte. Retail
  * loads the whole key (lh) and each byte (lb) from memory, so the original had both views of the one halfword. */
-typedef union FclCmbEffKey /* packed: lh .id at 0x41b63c; lb .kind at 0x41b640 (FUN_0041b5c0) */ {
+typedef union FclCmbEffKey /* packed: lh .id at 0x41b63c; lb .kind at 0x41b640 (fclCmbEffRunScript) */ {
     s16 id;
     struct {
         s8 kind;
@@ -340,7 +340,7 @@ typedef union FclCmbEffKey /* packed: lh .id at 0x41b63c; lb .kind at 0x41b640 (
 } FclCmbEffKey;
 
 /* The load requests' key: the same halfword, its bytes read unsigned (lbu). */
-typedef union FclCmbEffRequestKey /* packed: lh .id at 0x417a14; lbu .kind at 0x417918 and .sub at 0x4179e8 (FUN_004178c0) */ {
+typedef union FclCmbEffRequestKey /* packed: lh .id at 0x417a14; lbu .kind at 0x417918 and .sub at 0x4179e8 (fclCmbEffUpdateLoad) */ {
     s16 id;
     struct {
         u8 kind;
@@ -351,7 +351,7 @@ typedef union FclCmbEffRequestKey /* packed: lh .id at 0x417a14; lbu .kind at 0x
 /* One timed command of a script; 7 words. */
 typedef struct FclCmbEffCmd {
     s32 startFrame;             /* 0x00 */
-    FclCmbEffKey key;           /* 0x04 key of the item the command acts on; retail reads it as lh and its kind as lb in FUN_0041b5c0 */
+    FclCmbEffKey key;           /* 0x04 key of the item the command acts on; retail reads it as lh and its kind as lb in fclCmbEffRunScript */
     s16 handler;                /* 0x06 index of the update function */
     s32 duration;               /* 0x08 frames */
     union {
@@ -439,7 +439,7 @@ typedef struct FclCmbEffCameraRes {
     RwMatrix *matrix;           /* 0x108 */
 } FclCmbEffCameraRes;
 
-/* Runtime state of one running command (0x70 bytes); FUN_0041b5c0 allocates
+/* Runtime state of one running command (0x70 bytes); fclCmbEffRunScript allocates
  * sizeof(FclCmbEffCmdNode) + sizeof(FclCmbEffCmd) (0x8c) and points `cmd` at the
  * trailing copy (`(FclCmbEffCmd *)(cmdNode + 1)`). */
 typedef struct FclCmbEffCmdNode {
@@ -454,7 +454,7 @@ typedef struct FclCmbEffCmdNode {
     /* 0x6c..0x6f: 4-byte trailing struct padding -> sizeof == 0x70 */
 } FclCmbEffCmdNode;
 
-/* One file of the fusion effect load list (FUN_004177e0). */
+/* One file of the fusion effect load list (fclCmbEffInitLoad). */
 typedef struct FclCmbEffLoadEntry {
     s16 id;                     /* 0x00 effect id, the key of nmListFindNodeById */
     const char *path;           /* 0x04 NULL for the ids that load nothing */

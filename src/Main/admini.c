@@ -25,7 +25,7 @@ void adminiSeqCallFacility(s32 isRestored, void* seqData);
 s32 adminiSeqExitFacility(void);
 s32 adminiSeqCheckFacility(void);
 extern void fclShopCreateTasks(u32 value);
-extern u32 FUN_003e0920(void);
+extern u32 fclShopScriptWaitCheck(void);
 int printf(const char* fmt, ...);
 
 // 0068f020
@@ -428,5 +428,5 @@ s32 adminiSeqExitFacility(void)
 // FUN_0027CB50
 s32 adminiSeqCheckFacility(void)
 {
-    return FUN_003e0920() == 0;
+    return fclShopScriptWaitCheck() == 0;
 }

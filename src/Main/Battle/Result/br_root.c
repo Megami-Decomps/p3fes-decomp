@@ -199,8 +199,8 @@ extern HCdvd* K_Fldrc_GetFldPacCdvd(void);
 #define FIELD_RUNTIME_PRIMARY_ALLOCATOR RwMalloc
 extern void nmMesWindowUpdateCurrent();
 extern void sflCameraUpdate(void);
-extern void func_003c94e0(void* resource);
-extern void func_003c9790(s32 mode);
+extern void fclMiscCreatePopupWindow(void* resource);
+extern void fclMiscShowMessage(s32 mode);
 extern void nmMesWindowSetCurrentValue(s32 slot, u32 value, u32 format);
 extern void brLvpnlUpdate(void);
 extern void brpPersonaUpdate(void);
@@ -2144,8 +2144,8 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             }
             nmMesWindowCloseCurrent(1);
             fclDestroyMessage();
-            func_003c94e0(sflResGetTutorialFile(1));
-            func_003c9790(0);
+            fclMiscCreatePopupWindow(sflResGetTutorialFile(1));
+            fclMiscShowMessage(0);
             work->state = 6;
             break;
 

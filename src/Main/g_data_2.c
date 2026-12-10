@@ -53,9 +53,9 @@ extern int memcmp(const void* left, const void* right, u32 size);
 extern void qsort(void* base, u32 count, u32 width, int (*compare)(const void*, const void*));
 extern int printf(const char* fmt, ...);
 extern int sprintf(char* dst, const char* fmt, ...);
-extern s16 FUN_00403740(s16 id);
+extern s16 fclShopGetRequestSortKey(s16 id);
 extern u32 fclShopRequestWantsEnemyDefeat(s16 id, s16 value);
-extern void FUN_003eff00(s32 index, void* out);
+extern void fclShopFillStockSnapshot(s32 index, FclShopStockResult* out);
 void datApplySaveChunk(u32 saveType, u32 id, u32 size, const void* data);
 void FUN_0017a430(u32 saveType, u32 id, u32 size, const void* data);
 u32 func_0017d7b0(void);
@@ -1553,7 +1553,7 @@ int FUN_0017c2f0(const void* leftArg, const void* rightArg)
     const u32* right = rightArg;
     const s16* leftValue = (const s16*)*left;
     const s16* rightValue = (const s16*)*right;
-    return FUN_00403740(*leftValue) - FUN_00403740(*rightValue);
+    return fclShopGetRequestSortKey(*leftValue) - fclShopGetRequestSortKey(*rightValue);
 }
 
 #pragma opt_loop_invariants on
@@ -1680,13 +1680,13 @@ s16* datGetRequestSlotValue(s32 index)
 // FUN_0017c6c0
 void dat0017c6c0(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 effect, s32 slot)
 {
-    FUN_00403130(x, y, depth, color, style, effect, slot);
+    fclShopDrawRequestTitle(x, y, depth, color, style, effect, slot);
 }
 
 // FUN_0017c6e0
 void dat0017c6e0(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 effect, s32 slot)
 {
-    FUN_00403220(x, y, depth, color, style, effect, slot);
+    fclShopDrawRequestDescription(x, y, depth, color, style, effect, slot);
 }
 
 #pragma opt_loop_invariants on
@@ -2128,7 +2128,7 @@ u32 FUN_0017d610(u32 index)
     }
     else
     {
-        FUN_003eff00(index, &date);
+        fclShopFillStockSnapshot(index, &date);
         if (FUN_0017d450(index, &date) != 0)
         {
             doubled = index * 2;

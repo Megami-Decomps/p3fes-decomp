@@ -132,10 +132,10 @@ extern char sBankNoFmt[]; /* BankNo:%d\n */
 extern RtQuat DAT_006a4240;
 static const RwV3d sFclMiscAssistAxis = { 0.0f, 1.0f, 0.0f }; // 006a4250
 static const RwV3d sFclMiscUnitScale = { 1.0f, 1.0f, 1.0f }; // 006a4260
-/* Two assist handles of the facility menu (the second is the one func_003c9790 drives). */
+/* Two assist handles of the facility menu (the second is the one fclMiscShowMessage drives). */
 extern KwlnTask* h_campPersonaCreateDispCtlDrawTask(KwlnTask* parent, u32 priority, f32 depth, u32 personaId, u32 tint);
 
-extern FclAssistManager* iGpffffb98c;
+extern FclAssistManager* gFclAssistManager;
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
 extern void FUN_004c31b0(f32, void *, void *, s32);
@@ -324,7 +324,7 @@ void fclMiscCreateMsgAssistTask(void)
   list = nmListAllocContext(0xc, 0, 0, 0);
   work->pending = list;
   work->flags |= 1;
-  iGpffffb98c = work;
+  gFclAssistManager = work;
   FclMiscHandleReset(handle);
   FUN_00194b20(0, "MsgAssist", 0x18bf, fclMiscUpdateMsgAssistTask, 0, 0);
 }
@@ -342,10 +342,10 @@ u32 fclMiscUpdateMsgAssistTask(void)
     u32 result;
     s32 i;
 
-    work = iGpffffb98c;
+    work = gFclAssistManager;
     if ((work->flags & 1U) != 0) {
         if ((work->flags & 2U) != 0) {
-            fclMiscPruneLists(iGpffffb98c);
+            fclMiscPruneLists(gFclAssistManager);
             result = fclMiscPendingIsEmpty();
             if (result != 0) {
                 work->flags &= ~2;
@@ -360,7 +360,7 @@ u32 fclMiscUpdateMsgAssistTask(void)
             request = node == 0 ? 0 : node->obj;
             if (request != 0) {
                 work->flags &= ~1;
-                FUN_003c91b0(&request->handle, request->resource);
+                fclMiscCreateAssistWindow(&request->handle, request->resource);
                 fclMiscRequestSlotLoad(work, 0);
                 fclMiscRequestSlotLoad(work, request->slotIndex);
                 request->flags |= 2;
@@ -415,7 +415,7 @@ u32 fclMiscUpdateRequest(FclAssistManager* work, FclMiscRequest* request)
         request->flags &= ~1;
         {
             NmMesWindow* handle = &request->handle;
-            FUN_003c9290(handle, request->slotIndex, request->messageIndex);
+            fclMiscOpenRequestMessage(handle, request->slotIndex, request->messageIndex);
         }
     }
     fclMiscUpdateHandle(&request->handle);
@@ -430,22 +430,22 @@ u32 fclMiscUpdateRequest(FclAssistManager* work, FclMiscRequest* request)
 // FUN_003C8D80
 s32 fclMiscPendingIsEmpty(void)
 {
-    return iGpffffb98c->pending->list.head == 0;
+    return gFclAssistManager->pending->list.head == 0;
 }
 // FUN_003C8DA0
 void fclMiscOrStateFlags(u32 flags)
 {
-  iGpffffb98c->stateFlags |= flags;
+  gFclAssistManager->stateFlags |= flags;
 }
 // FUN_003C8DC0
 void fclMiscSetStateFlags(u32 flags)
 {
-    iGpffffb98c->stateFlags = flags;
+    gFclAssistManager->stateFlags = flags;
 }
 // FUN_003C8DD0
 void fclMiscSetBmdSource(BmdHeader* source)
 {
-  iGpffffb98c->source = source;
+  gFclAssistManager->source = source;
 }
 // FUN_003C8DE0
 
@@ -457,7 +457,7 @@ u32 fclMiscQueueRequest(s32 slotIndex, s32 messageIndex, s32 argB, u16 mode)
   NmNode* node;
   BmdHeader* resource;
 
-  work = iGpffffb98c;
+  work = gFclAssistManager;
   K_ASSERT(work->source != 0, 0x4ae);
   resource = work->source;
   node = nmListAppendNewNode(work->entries, work->entries->list.count + 1, 0x30);
@@ -479,7 +479,7 @@ u16 fclMiscGetRecordCount(void)
 
 {
 
-  return iGpffffb98c->entries->list.count;
+  return gFclAssistManager->entries->list.count;
 
 }
 // FUN_003C8EC0
@@ -487,7 +487,7 @@ u32 fclMiscHasEntry(s32 slotIndex, s32 argA)
 {
   NmNode* node;
 
-  node = iGpffffb98c->entries->list.head;
+  node = gFclAssistManager->entries->list.head;
   while (node != NULL) {
     if (((FclMiscRequest*)node->obj)->slotIndex == slotIndex &&
         ((FclMiscRequest*)node->obj)->messageIndex == argA) {
@@ -500,27 +500,29 @@ u32 fclMiscHasEntry(s32 slotIndex, s32 argA)
 // FUN_003C8F20
 void fclMiscSetDoneFlag(void)
 {
-  iGpffffb98c->flags |= 2;
+  gFclAssistManager->flags |= 2;
 }
+// Provisional name: the name covers the request list only: fclMiscPruneLists also prunes the pending slot list (slots without a sprite)
 // FUN_003C8F40
 
 
-void FUN_003c8f40(void)
+void fclMiscPruneRequests(void)
 
 
 
 {
-  fclMiscPruneLists(iGpffffb98c);
+  fclMiscPruneLists(gFclAssistManager);
 
 
   return;
 
 }
 
+// Provisional name: what sound channel 2 carries (func_00109f60(2, 0) is only read as a stop call)
 // FUN_003C8F70
 
 
-void FUN_003c8f70(void)
+void fclMiscCancelActiveMessage(void)
 
 
 
@@ -538,8 +540,8 @@ void fclMiscCloseActiveHandle(void)
 {
   FclMiscRequest* request;
 
-  if (iGpffffb98c->entries->list.head != NULL) {
-    request = iGpffffb98c->entries->list.head->obj;
+  if (gFclAssistManager->entries->list.head != NULL) {
+    request = gFclAssistManager->entries->list.head->obj;
     if ((request->flags & 2) != 0) {
       fclMiscCloseHandle(&request->handle);
       request->flags |= 4;
@@ -547,12 +549,12 @@ void fclMiscCloseActiveHandle(void)
   }
 }
 // FUN_003C9000
-void FUN_003c9000(int x, int y, f32 depth, u8 alpha, int slot, u32 frame, f32 scaleX, f32 scaleY)
+void fclMiscDrawSlotSprite(int x, int y, f32 depth, u8 alpha, int slot, u32 frame, f32 scaleX, f32 scaleY)
 {
   FclAssistManager* work;
   MaestroRenderNode* sprite;
 
-  work = (FclAssistManager*)iGpffffb98c;
+  work = (FclAssistManager*)gFclAssistManager;
   if ((work->slots[slot].flags & 2) != 0) {
     sprite = campD8MakeSprite(NULL, work->slots[slot].sprite, frame);
     sprite->x = (float)x;
@@ -565,10 +567,11 @@ void FUN_003c9000(int x, int y, f32 depth, u8 alpha, int slot, u32 frame, f32 sc
     campD8SubmitSprite(sprite);
   }
 }
+// Provisional name: never executed: the role is read from the caller fclMiscUpdateMsgAssistTask only
 // FUN_003C91B0
 
 
-u8 FUN_003c91b0(NmMesWindow* handle, BmdHeader* resource)
+u8 fclMiscCreateAssistWindow(NmMesWindow* handle, BmdHeader* resource)
 {
   s32 id;
 
@@ -593,10 +596,11 @@ void fclMiscReleaseHandle(NmMesWindow *window)
         window->paused = 0;
     }
 }
+// Provisional name: never executed: the role is read from the caller fclMiscUpdateRequest only
 // FUN_003C9290
 
 
-u32 FUN_003c9290(NmMesWindow* handle, u32 position, u32 size)
+u32 fclMiscOpenRequestMessage(NmMesWindow* handle, u32 position, u32 size)
 {
   if (handle->handle < 0) {
     return 0;
@@ -625,6 +629,9 @@ s32 fclMiscHandleState(NmMesWindow *window)
     }
     return result;
 }
+/* Per-frame state step of one message window handle.
+ * OpenState 1 waits for the window's row state to turn negative (opened), 2 clears a pending choice and waits until
+ * the handle is not paused, 3 closes the handle. */
 // FUN_003C9390
 void fclMiscUpdateHandle(NmMesWindow* handle)
 {
@@ -675,8 +682,9 @@ u32 fclMiscCloseHandle(NmMesWindow *window)
     }
     return result;
 }
+// Provisional name: window preset 6 (ITF_MES_WINDOW_POPUP) is named by the enum author; "popup" may not be the game word
 // FUN_003C94E0
-u32 func_003c94e0(BmdHeader* bmd)
+u32 fclMiscCreatePopupWindow(BmdHeader* bmd)
 {
   NmMesWindow* handle;
   s32 id;
@@ -695,7 +703,7 @@ u32 func_003c94e0(BmdHeader* bmd)
  * Reads the four frTagTable arguments (x, y, width, lines): -1 for x or y centres the window on the 640x448 screen
  * (0x140 - w/2, 0xe0 - h/2), width -1 selects a preset size table {400,4},{200,2},{500,6}. */
 // FUN_003C9570
-void FUN_003c9570(s32 window)
+void fclMiscApplyMessageLayout(s32 window)
 {
   int x;
   int width;
@@ -735,10 +743,11 @@ void FUN_003c9570(s32 window)
     itfMesMngSetFramePosition(window,x << 4,y << 3,0,width << 4,height << 3);
   }
 }
+// Provisional name: whether the argument is a message index or a message id (callers pass ids)
 // FUN_003C9790
 
 
-u8 func_003c9790(u32 resource)
+u8 fclMiscShowMessage(u32 resource)
 {
   NmMesWindow* handle = &gFclMiscHandles[1];
 
@@ -747,7 +756,7 @@ u8 func_003c9790(u32 resource)
   }
   itfMesMngSetFlagBits(handle->handle, ITF_MES_OPEN_WITH_MESSAGE);
   itfMesMngRequestMessage(handle->handle, resource, 0);
-  FUN_003c9570(handle->handle);
+  fclMiscApplyMessageLayout(handle->handle);
   FUN_003a5210(handle->handle, 0, 0, 0x20, 0);
   handle->openState = 1;
   itfMesMngSetChoiceState(handle->handle, -1);
@@ -760,6 +769,10 @@ int psStatusUpdateNop(void)
   return 0;
 }
 
+/* Creates the psStatus screen task and its draw tasks for a facility (0 battle, 1 shuffle, 2 combine, 3 antique, 4 book).
+ * Allocates the 0xec-byte work with the facility's pss_<name>.pak path and its update / draw-low / draw-high callback
+ * triple, creates the tasks 'psStatus', 'psStatusDrawLow' and 'psStatusDrawHigh' plus the persona display-control draw
+ * task, and returns the task. */
 // FUN_003C9850
 
 
@@ -813,7 +826,7 @@ u32 psStatusIsLoaded(KwlnTask* task)
 }
 
 // FUN_003c9b00
-void psStatusSetPreview(KwlnTask* task, void* persona, void* preview)
+void psStatusSetPreview(KwlnTask* task, DatPersonaWork* persona, FclCombineResult* preview)
 {
     FclMiscScreenWork* work;
 
@@ -838,15 +851,16 @@ void psStatusSetPreviewPersona(KwlnTask* task, void* persona)
     memcpy(&work->preview.persona, persona, 0x34);
 }
 
+// Provisional name: the compendium path was not field-traced
 // FUN_003c9c10
-u32 fclMisc003c9c10(KwlnTask* task, void* paramA, void* paramB)
+u32 psStatusSetComparePersonas(KwlnTask* task, const DatPersonaWork* current, const DatPersonaWork* alternate)
 {
     FclMiscScreenWork* work;
 
     work = kwlnTaskGetWorkData(task);
-    K_ASSERT(paramA != NULL && paramB != NULL, 0x69e);
-    memcpy(&work->preview.persona, paramA, 0x34);
-    memcpy(&work->alternatePreview.persona, paramB, 0x34);
+    K_ASSERT(current != NULL && alternate != NULL, 0x69e);
+    memcpy(&work->preview.persona, current, 0x34);
+    memcpy(&work->alternatePreview.persona, alternate, 0x34);
     if ((work->flags & 0x40) == 0) {
         work->slideFrame = (s16)(work->index * work->slideFrames);
     }
@@ -900,7 +914,7 @@ void psStatusSetLabelMode(KwlnTask* task, u16 labelMode)
     work->labelMode = labelMode;
 }
 // FUN_003C9E30
-void FUN_003c9e30(KwlnTask* task, s8 count, s8 index)
+void psStatusSetTabs(KwlnTask* task, s8 count, s8 index)
 {
     FclMiscScreenWork* work;
 
@@ -909,7 +923,7 @@ void FUN_003c9e30(KwlnTask* task, s8 count, s8 index)
     work->index = index;
 }
 // FUN_003C9E70
-void FUN_003c9e70(KwlnTask* task, s8 value)
+void psStatusSetTabIndex(KwlnTask* task, s8 value)
 {
     s32 limit;
     s32 v;
@@ -930,7 +944,7 @@ void FUN_003c9e70(KwlnTask* task, s8 value)
     }
 }
 // FUN_003C9EE0
-s8 FUN_003c9ee0(KwlnTask* task)
+s8 psStatusGetTabIndex(KwlnTask* task)
 {
     FclMiscScreenWork* work;
 
@@ -960,13 +974,16 @@ void psStatusSetFadeOutFrames(KwlnTask* task, s16 frames)
     }
 }
 // FUN_003C9FB0
-void FUN_003c9fb0(KwlnTask* task, s32 unusedA, s32 unusedB)
+void psStatusSetSlideFrames(KwlnTask* task, s32 unusedA, s32 unusedB)
 {
     FclMiscScreenWork* work;
 
     work = kwlnTaskGetWorkData(task);
     work->slideFrames = 0xf;
 }
+/* Loads the sprite sets of the psStatus package.
+ * Clears the camp resources, registers archive files 0..2 as camp resources 6, 8 and 10, file 3 as spriteA and file 4
+ * as spriteB (battle, shuffle, antique) or spriteC (combine, book). */
 // FUN_003C9FE0
 
 
@@ -1184,9 +1201,9 @@ u32 psStatusDrawSprite(int x, int y, float depth, u32 color, u32 frame, s16 pivo
   campD8SubmitSprite(sprite);
   return 0;
 }
-static inline void fclMiscClearStatusOrigin(void *origin)
+static inline void fclMiscClearStatusOrigin(CampVec2 *origin)
 {
-    u8 *bytes = origin;
+    u8 *bytes = (u8 *)origin;
     s32 i = sizeof(CampVec2);
     if (bytes != NULL) {
         do {
@@ -1198,7 +1215,7 @@ static inline void fclMiscClearStatusOrigin(void *origin)
 
 /* Draw the persona preview of the comparison panel, sliding between the two previews. */
 // FUN_003CA960
-void FUN_003ca960(FclMiscScreenWork *work)
+void psStatusDrawComparePreview(FclMiscScreenWork *work)
 {
     CampVec2 position;
     CampStatPreview *selected;
@@ -1270,7 +1287,7 @@ void FUN_003ca960(FclMiscScreenWork *work)
  * For count-1 tabs draws two sprites each at x = base[n] + i*step[n] (n = count - 3, tables of 5) with frames
  * 0x17/0x18 (idle/selected) and a label frame i*2+0x19/0x1a, then the last tab with 0x25/0x26. */
 // FUN_003CACC0
-void FUN_003cacc0(FclMiscScreenWork *work)
+void psStatusDrawTabStrip(FclMiscScreenWork *work)
 {
     s16 base[5] = {195, 177, 159, 141, 123};
     s16 step[5] = {84, 74, 66, 60, 56};
@@ -1299,8 +1316,9 @@ void FUN_003cacc0(FclMiscScreenWork *work)
 }
 #pragma opt_loop_invariants reset
 #pragma pop
+// Provisional name: which sprite sheet spriteC is (number / text sheet of the pss pack) is unread
 // FUN_003CB050
-void FUN_003cb050(s32 x, s32 y, f32 depth, u32 unusedColor, s32 align, s32 index, s32 line, s32 lineCount, void *userData)
+void psStatusDrawTextGlyph(s32 x, s32 y, f32 depth, u32 unusedColor, s32 align, s32 index, s32 line, s32 lineCount, void *userData)
 {
     FclMiscScreenWork *work = userData;
     s32 offset;
@@ -1397,9 +1415,9 @@ static inline void fclMiscDrawSocialLinkBonus(FclMiscScreenWork *work)
         s16 rank = datGetSocialLinkLevel(datFindSocialLinkByArcana(gPersonaTable[personaId].arcana));
         psStatusDrawSprite(0x169, 0xc9, 0.0f, work->drawColor | -0x100, 0, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteC);
         sprintf(text, sFclStatusRankFormat, rank);
-        fclDrawSpriteDrawNumberText(0x20e, 0xc7, 0.0f, work->drawColor | -0x100, 0, text, 0, 0x17, FUN_003cb050, work);
+        fclDrawSpriteDrawNumberText(0x20e, 0xc7, 0.0f, work->drawColor | -0x100, 0, text, 0, 0x17, psStatusDrawTextGlyph, work);
         sprintf(text, sFclStatusBonusFormat, work->preview.bonusExperience);
-        fclDrawSpriteDrawNumberText(0x264, 0xfc, 0.0f, work->drawColor | -0x100, 1, text, 1, 0x1b, FUN_003cb050, work);
+        fclDrawSpriteDrawNumberText(0x264, 0xfc, 0.0f, work->drawColor | -0x100, 1, text, 1, 0x1b, psStatusDrawTextGlyph, work);
     }
 }
 
@@ -1418,7 +1436,7 @@ void psStatusDrawHighCombine(FclMiscScreenWork *work)
         break;
     case 2:
         fclMiscDrawStatusKindLabels(work);
-        FUN_003cacc0(work);
+        psStatusDrawTabStrip(work);
         fclMiscDrawSocialLinkBonus(work);
         break;
     }
@@ -1493,13 +1511,13 @@ void psStatusDrawHighBook(FclMiscScreenWork *work)
         /* Retail draws the comparison panel on both paths (003CC2F8–003CCBFC). */
         if (work->index == 1) {
             fclMiscDrawStatusBackdrop(work);
-            FUN_003ca960(work);
+            psStatusDrawComparePreview(work);
             fclMiscDrawStatusKindLabels(work);
             FCL_DRAW_STATUS_TABS(sFclStatusCompareTabX, 0x45, 0x34, 0x47,
                                  0x46, 0x35, 0x48);
         } else {
             fclMiscDrawStatusBackdrop(work);
-            FUN_003ca960(work);
+            psStatusDrawComparePreview(work);
             fclMiscDrawStatusKindLabels(work);
             FCL_DRAW_STATUS_TABS(sFclStatusCompareTabX, 0x45, 0x34, 0x47,
                                  0x46, 0x35, 0x48);
@@ -1650,7 +1668,7 @@ u32 psModelSetPersona(KwlnTask* task, u16 personaId)
 }
 
 // FUN_003CDC80
-u32 func_003cdc80(KwlnTask* task)
+u32 psModelIsReady(KwlnTask* task)
 {
     FclMiscEffectWork* work;
 
@@ -1661,7 +1679,7 @@ u32 func_003cdc80(KwlnTask* task)
     return work->flags & 1;
 }
 // FUN_003CDCD0
-u32 FUN_003cdcd0(KwlnTask* task, u32 arg1, u32 arg2, u32 arg3)
+u32 psModelStartAnim(KwlnTask* task, u32 animId, u32 blendFrames, u32 flags)
 {
     FclMiscEffectWork* work;
     u32 result;
@@ -1675,12 +1693,12 @@ u32 FUN_003cdcd0(KwlnTask* task, u32 arg1, u32 arg2, u32 arg3)
     if ((work->flags & 1) == 0) {
         result = 0;
     } else {
-        result = mdlAnimSet(work->handle, 0, arg1, arg2, arg3);
+        result = mdlAnimSet(work->handle, 0, animId, blendFrames, flags);
     }
     return result;
 }
 // FUN_003CDD80
-u8 FUN_003cdd80(KwlnTask* task)
+u8 psModelIsAnimEnded(KwlnTask* task)
 {
     u8 result;
     FclMiscEffectWork* work;
@@ -1692,12 +1710,12 @@ u8 FUN_003cdd80(KwlnTask* task)
     if ((work->flags & 1) == 0) {
         result = 1;
     } else {
-        result = ((FclMiscEffect*)work->handle)->state == 1;
+        result = work->handle->animSlots[0].anim.isAnimEnd == 1;
     }
     return result;
 }
 // FUN_003CDE00
-void FUN_003cde00(KwlnTask* task, s32 flags)
+void psModelAddFlags(KwlnTask* task, s32 flags)
 {
     FclMiscEffectWork* work;
 
@@ -1708,7 +1726,7 @@ void FUN_003cde00(KwlnTask* task, s32 flags)
     work->flags |= flags << 0x10;
 }
 // FUN_003CDE70
-void FUN_003cde70(KwlnTask* task, s32 flags)
+void psModelClearFlags(KwlnTask* task, s32 flags)
 {
     FclMiscEffectWork* work;
 
@@ -1719,7 +1737,7 @@ void FUN_003cde70(KwlnTask* task, s32 flags)
     work->flags &= ~(flags << 0x10);
 }
 // FUN_003CDEE0
-void FUN_003cdee0(KwlnTask* task, u16 value)
+void psModelSetPlacementGroup(KwlnTask* task, u16 value)
 {
     FclMiscEffectWork* work;
 
@@ -1835,11 +1853,11 @@ s32 psModelUpdateTask(KwlnTask *task)
                 if (work->pendingPersonaId != 0) {
                     psModelSetPersona(task, work->pendingPersonaId);
                 } else {
-                    ((FclMiscEffect *)work->handle)->flags &= 0xfeff;
+                    work->handle->flags &= ~MDL_FLAG_FOG;
                     mdlSetSpecialTransparency(work->handle);
                     switch ((u16)FUN_0017c0e0(work->personaId)) {
                     case 2:
-                        ((FclMiscEffect *)work->handle)->flags |= 0x200;
+                        work->handle->flags |= MDL_FLAG_UNK200;
                         break;
                     case 4:
                         mdlClearSpecialTransparency(work->handle);
@@ -1985,7 +2003,6 @@ void psModelDestroyTask(KwlnTask* task)
 
 
 
-extern void (*PTR_LAB_007bb510[])();
 extern f32 cosf(f32);
 
 
@@ -2026,7 +2043,6 @@ void FUN_003c6f50(NmContext* ctx);
 
 
 
-void fclCombine003d3760(s32 param_1, s32 param_2, s32 param_3);
 
 
 

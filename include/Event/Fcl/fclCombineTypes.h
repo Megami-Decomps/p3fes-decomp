@@ -40,19 +40,13 @@ typedef struct FclCombineRootListWork {
     FclPanelStream *resultStream; /* 0x14 */
 } FclCombineRootListWork;
 
-// Entry of the fusion list screen
-typedef struct FclListItem {
-    u8 unk_00[4];   /* 0x00 */
-    u32 flags;      /* 0x04 */
-    NmContext* task; /* 0x08. List context */
-    s32 unk_0c;     /* 0x0c */
-    FclCombineArc *arc; /* 0x10 */
-} FclListItem;
-
-// Reference to the current list entry
+// Reference to the current list entry: the work of the RootList node
 typedef struct FclListRef {
-    FclListItem* item; /* 0x00 */
+    FclCombineRootListWork* item; /* 0x00 */
 } FclListRef;
+
+/* Starts the fade-out of the large card of the highlighted menu entry (fclCombine.c). */
+void fclCombineRootListFadeOutCard(FclCombineRootListWork* item, s32 choiceIndex, s32 slotIndex);
 
 // Entry of the deck the fusion screen is working on
 typedef DatPersonaWork FclCombineEntry;

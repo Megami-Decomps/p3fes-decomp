@@ -462,12 +462,12 @@ EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSour
             if ((source->times->options & 2) != 0) {
                 evtMessageWindowOpenType2(messageWindow, source->message);
                 if ((source->times->options & 8) != 0) {
-                    func_003c94e0(source->message);
+                    fclMiscCreatePopupWindow(source->message);
                 }
             } else {
                 evtMessageWindowOpenType0(messageWindow, source->message);
                 if ((source->times->options & 8) != 0) {
-                    func_003c94e0(source->message);
+                    fclMiscCreatePopupWindow(source->message);
                 }
             }
         }
@@ -759,9 +759,9 @@ void FUN_00395430(EvtEventWork* work, s32 mode, s32 high, s32 mid, s32 low)
     }
     low = (high << 0x10 | mid << 8) | low;
     if (mode == 0) {
-        fclBankManager003cf160(low, 0x200);
+        fclBankManagerRequestBust(low, 0x200);
     } else {
-        fclBankManager003cf160(low, 0x300);
+        fclBankManagerRequestBust(low, 0x300);
     }
     work->flags |= EVT_FLAG_BUSTUP_BUSY;
 }
@@ -774,10 +774,10 @@ void FUN_003954e0(int channel)
     flags = 0;
     flags |= 0x400;
     if (channel == 0) {
-        object = fclBankManager003cf3a0(0);
+        object = fclBankManagerGetShownInfo(0);
     }
     else {
-        object = fclBankManager003cf3a0(1);
+        object = fclBankManagerGetShownInfo(1);
         flags |= 0x100;
     }
     if (object != 0) {
@@ -1496,7 +1496,7 @@ s32 mtMiscStartKoma(s32 slot, s32 x, s32 y, s32 packA, s32 packB, s32 packC, s32
     table->entries[slot].data = func_00110f80(komaTask, color);
     func_00111580(table->entries[slot].data, position);
     table->entries[slot].visible = 0;
-    fclBankManager003cf5d0();
+    fclBankManagerEndHidden();
     return 1;
 }
 // FUN_00396E30

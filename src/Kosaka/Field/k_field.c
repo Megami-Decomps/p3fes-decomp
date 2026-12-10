@@ -56,8 +56,8 @@ extern void H_Snd_StopBgmFade(s16 fadeDuration);
 extern u8 func_00109f60(s16 channelIndex, s16 mappedChannelIndex);
 extern void nowLoadingRequestFadeOut(KwlnTask* task);
 extern void K_FldDungeon_DestroyBattleEffectTasks(void);
-extern void FUN_003c8f70(void);
-extern void func_003c8f40(void);
+extern void fclMiscCancelActiveMessage(void);
+extern void fclMiscPruneRequests(void);
 
 extern u32 func_001b7d60(void);
 extern void* K_VPad_RequestFieldScript(u16 majorId);
@@ -615,8 +615,8 @@ void K_Field_DestroyRootTask(KwlnTask* fldRootTask)
     }
     Y_TimeLimit_SetFrozen(1);
     Y_TimeLimit_SetPaused(1);
-    FUN_003c8f70();
-    func_003c8f40();
+    fclMiscCancelActiveMessage();
+    fclMiscPruneRequests();
     func_00109170();
     func_00109e30(4, 0);
     if ((work->majorId == 4 && work->minorId == 10) ||
