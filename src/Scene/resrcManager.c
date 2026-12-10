@@ -323,7 +323,7 @@ u16 MT_Scene_CreateResModelFld(u16 resId, Model* mdl);
 void FUN_003b55d0(u32 index,RwV4d *color);
 u32 FUN_003b5620(int param_1,int param_2);
 void MT_Scene_SetResScale(u64 param_1,RwV3d *param_2);
-u32 MT_Scene_SetResEnabled(Resrc* param_1,int param_2);
+u32 MT_Scene_SetResPaused(Resrc* param_1,int param_2);
 u32 MT_Scene_GetSegmentHeading(float *param_1,float *param_2,float *param_3,float *param_4);
 u32 MT_Scene_GetSegmentHeadingAngle(float *param_1,float *param_2,float *param_3);
 
@@ -389,7 +389,7 @@ u32 FUN_003b5620(s32 majorId, s32 minorId)
     }
     return result;
 }
-#undef FUN_003b58c0
+#undef MT_Scene_SetFieldVariant
 #undef MT_Scene_SetAltMinorId
 #undef MT_Scene_GetResManager
 #undef FUN_003b5da0
@@ -419,9 +419,9 @@ u32 FUN_003b5620(s32 majorId, s32 minorId)
 #undef MT_Scene_SetResScale
 #undef MT_Scene_BuildResMatrix
 /* Measured W389: opt_dead_assignments off, with/without nd 942/940, object 1868/1868 (window 1872). */
-#undef MT_Scene_SetResEnabled
-#undef MT_Scene_SetResEnabledById
-#undef FUN_003b83d0
+#undef MT_Scene_SetResPaused
+#undef MT_Scene_SetResPausedById
+#undef MT_Scene_SkipAllResFrames
 #undef MT_Scene_ApplyResTransform
 #undef MT_Scene_CopyResPosition
 #undef MT_Scene_GetSegmentHeading

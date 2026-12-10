@@ -3141,7 +3141,7 @@ u32 btlUnitUpdateModelPacket(void* work)
         if (packet->flags & 4) {
             switch (unit->genus) {
             case UNIT_GENUS_PC:
-                unit->resTypeId = MT_Scene_003b6000(unit->charId, unit->mdl);
+                unit->resTypeId = MT_Scene_CreateResModelCharDefault(unit->charId, unit->mdl);
                 SceneDraw_SetDirectionalOnly(unit->resTypeId, 1);
                 if (btlTargetIsHighCutArmorWearer(unit)) {
                     unit->mdl->flags |= MDL_FLAG_UNK400;
@@ -3150,7 +3150,7 @@ u32 btlUnitUpdateModelPacket(void* work)
                 break;
             case UNIT_GENUS_EC: {
                 u16 setup;
-                unit->resTypeId = MT_Scene_003b6000(btlFindFreeCharResId(), unit->mdl);
+                unit->resTypeId = MT_Scene_CreateResModelCharDefault(btlFindFreeCharResId(), unit->mdl);
                 SceneDraw_SetDirectionalOnly(unit->resTypeId, 1);
                 mdlSetEffectLayer(unit->mdl, MDL_EFFECT_LAYER_ATTACH);
                 setup = gBtlEnemyActorRecordTable[unit->charId].modelFlags;

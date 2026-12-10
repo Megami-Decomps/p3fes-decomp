@@ -115,11 +115,11 @@ typedef enum EvtCustomEventKind {
 #define EVT_FLAG_KOMA0_BUSY       0x200    /* a KOMA node started slot 0; cleared when mtMiscGetKomaState(0) != 1 */
 #define EVT_FLAG_KOMA1_BUSY       0x400    /* the same for slot 1 */
 #define EVT_FLAG_KOMA2_BUSY       0x800    /* the same for slot 2 */
-#define EVT_FLAG_BUSTUP_BUSY      0x1000   /* set by the bust-up request of mt_misc.c (FUN_00395430), cleared when fclBankManagerIsBusy() == 0 */
+#define EVT_FLAG_BUSTUP_BUSY      0x1000   /* set by the bust-up request of mt_misc.c (mtMiscRequestBustUp), cleared when fclBankManagerIsBusy() == 0 */
 #define EVT_FLAG_WAIT_FADE        0x2000   /* set by the WAIT node (operation 1) while the fade-out is not done */
 #define EVT_FLAG_MOVIE_ACTIVE     0x4000   /* set when the MOVIE child starts the movie task, cleared when that task is gone */
 #define EVT_FLAG_NM_MESSAGE_OPEN  0x8000   /* medium: the nm message window of the scene info (message line with options & 8); cleared when nmMesWindowCurrentOpenState() == 0 */
-#define EVT_FLAG_LOAD_NPCS        0x10000  /* set by FUN_00393f30 (starts the NPC load), cleared by the NPC load state (evtEventViewerUpdateNpcLoad) */
+#define EVT_FLAG_LOAD_NPCS        0x10000  /* set by evtStartNpcLoad (starts the NPC load), cleared by the NPC load state (evtEventViewerUpdateNpcLoad) */
 #define EVT_FLAG_CUSTOM_EVENT     0x20000  /* set by evtCustomEventStart, cleared when the resume task is gone */
 #define EVT_FLAG_EXIT             0x40000  /* set at the end frame and by the exit combos; the main state then waits for the fade and ends the task */
 
@@ -184,7 +184,7 @@ typedef enum EvtPm3Section {
 } EvtPm3Section;
 
 /* The script memory int slot of cut flag 0: evtGetCutFlag / evtSetCutFlag use gScrMemory->i[EVT_CUT_FLAG_FIRST_SCR_INT + index] for the
- * EVT_CUT_FLAG_COUNT cut flags (ScrMemory.i[200] is at +0x320; retail prints 'initial cutflag[%d]' in FUN_0038c830). */
+ * EVT_CUT_FLAG_COUNT cut flags (ScrMemory.i[200] is at +0x320; retail prints 'initial cutflag[%d]' in evtResetCutFlags). */
 #define EVT_CUT_FLAG_FIRST_SCR_INT 200
 #define EVT_CUT_FLAG_COUNT 10
 

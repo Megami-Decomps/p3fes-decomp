@@ -14,8 +14,8 @@ void evtMenuPushPage(u32 menuId, u16 column, u16 row, EvtEventWork* menu);
 s32 evtMenuPopPage(EvtEventWork* menu);
 
 // Debug-menu helpers defined in mt_evtMisc.c.
-void FUN_00389b50(EvtNode* node);
-void FUN_00389d80(EvtEventWork* work, EvtNode* node);
+void evtChildTemplateCopy(EvtNode* node);
+void evtChildTemplatePaste(EvtEventWork* work, EvtNode* node);
 void evtChildEnsurePathBlock(EvtChildNode* child);
                 // resource mode of the event work
      // select resource mode 0/1
@@ -25,7 +25,7 @@ void evtMenuDrawText(s32 x, s32 y, f32 depth, s32 style, const char* format, ...
  // toggle the resource mode when the scene has a resource manager
 
 // Defined in mt_evtMain.c (node list, menu value-commit handlers).
-void FUN_003625e0(EvtEventWork* unused);
+void evtMenuFlyCameraStep(EvtEventWork* unused);
 EvtChildNode* evtNodeCreateChild(EvtNode* node, s32 start, EvtEventWork* work);
 s32 evtMenuRotChangeCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);
 s32 evtMenuConditionCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);
@@ -50,8 +50,8 @@ u32 evtMenuProjectPage(int column, int row, EvtEventWork *menu);
 u32 evtMenuPosChangeDrawTitle(s32 column, s32 row, EvtEventWork* menu);
 void evtMenuPosChangeDrawRow(s32 column, s32 row, s32 index, EvtEventWork* work);
 u32 evtMenuPosChangePage(s32 column, s32 row, EvtEventWork* menu);
-u32 FUN_0037b2e0(s32 column, s32 row, EvtEventWork* menu);
-void FUN_0037b350(s32 column, s32 row, s32 index, EvtEventWork* work);
+u32 evtMenuControlCameraDrawTitle(s32 column, s32 row, EvtEventWork* menu);
+void evtMenuControlCameraDrawRow(s32 column, s32 row, s32 index, EvtEventWork* work);
 u32 evtMenuRotChangeDrawTitle(s32 column, s32 row, EvtEventWork* menu);
 u32 evtMenuDirectMoveDrawTitle(s32 column, s32 row, EvtEventWork* menu);
 u32 evtMenuBezierEditDrawTitle(s32 column, s32 row, EvtEventWork* menu);
@@ -90,9 +90,9 @@ u32 evtMenuOpenFieldNoWindow(EvtEventWork* menu);
 u32 evtMenuOpenPcControlWindow(EvtEventWork* menu);
 u32 evtMenuOpenEffectCreateWindow(EvtEventWork* menu);
 u32 evtMenuOpenEffectMoveWindow(EvtEventWork* menu);
-u32 FUN_00386130(EvtEventWork* menu, const RwV3d* position, const RwV3d* target);
-u32 FUN_00386230(EvtEventWork* menu, const RwV3d* position, const RwV3d* target);
-u32 FUN_00386310(EvtEventWork* menu);
+u32 evtMenuOpenMovePosWindow(EvtEventWork* menu, const RwV3d* position, const RwV3d* target);
+u32 evtMenuOpenKubiRotWindow(EvtEventWork* menu, const RwV3d* position, const RwV3d* target);
+u32 evtMenuOpenCameraMoveWindow(EvtEventWork* menu);
 u32 evtMenuOpenUseCounterWindow(EvtEventWork* menu);
 u32 evtMenuOpenPadActWindow(EvtEventWork* menu, u32 value0, u32 value1, u32 value2, u32 value3);
 u32 evtMenuOpenUnitAlphaWindow(EvtEventWork* menu, u32 value0, u32 value1, u32 value2);
@@ -102,10 +102,10 @@ u32 evtMenuOpenSpuFileWindow(EvtEventWork* menu, u32 value0);
 
 // Defined in mt_evtMisc.c (event numbers, resource mode).
 // The resource picker's table of ids, its count, the selected index and the pointer to the edit window's value slot.
-void FUN_00386390(u16** outTable, s32** outFirst, u32** outSecond, s32** outValue);
+void evtMenuGetUnitPickState(u16** outTable, s32** outFirst, u32** outSecond, s32** outValue);
 u32 evtGetMajorNo(EvtEventWork* work);
 u32 evtGetMinorNo(EvtEventWork* work);
-void FUN_0038a590(EvtEventWork* work, s32 slot);
+void evtCameraSnapshotSave(EvtEventWork* work, s32 slot);
 void FUN_0038a620(EvtEventWork* work, s32 slot);
 
  // event free: RwFree plus per-pool accounting
@@ -116,7 +116,7 @@ void evtPoolBytesAdd(s32 pool, s32 size); // per-pool byte counter update
  // waits for the event window task, then starts the event
 void evtRequestLoad(EvtEventWork* work, u32 eventNo, u32 partNo, u32 sequenceIndex, u32 arg, void* (*update)(KwlnTask* task)); // starts an event with its update state
  // show/hide the scene resources of the event nodes
-void FUN_00362240(EvtEventWork* work);
+void evtMainRefreshResourcesPaused(EvtEventWork* work);
 void evtNodeBindResource(EvtNode* node, u16 resId, Resrc* resource); // bind a node to a resource
  // allocate an event node
 EvtNode* evtNodeCreateBound(u32 kind, EvtEventWork* work, u16 resId, Resrc* resource); // allocate and bind a scene resource
@@ -137,7 +137,7 @@ void evtApplySceneLightSlots(); // call sites pass the work pointer
 void evtMainUpdateFieldObjNodes(s32 frame, EvtEventWork* work);
 void evtMainUpdateWaitNodes(s32 frame, EvtEventWork* work);
 void evtNodeFindChildrenAround(EvtNode* node, s32 frame, EvtChildNode** outCurrent, EvtChildNode** outNext);
-void FUN_00388ff0(EvtEventWork* work);
+void evtResourceBackupFree(EvtEventWork* work);
 extern s32 gEvtAllocationPoolBytes[]; // bytes in use per event allocation pool
 
  // tick: placed scene resources
@@ -173,8 +173,8 @@ s32 evtMenuMessagePage(s32 column, s32 row, EvtEventWork *menu);
 void evtMenuConditionDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu);
 s32 evtMenuConditionPage(s32 column, s32 row, EvtEventWork* menu);
 s32 evtMenuEditSpriteChild(EvtEventWork* menu);
-u32 FUN_00373590(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu);
-s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu);
+u32 evtMenuSpritePage(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu);
+s32 evtMenuEditWindowPage(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu);
 void evtMenuResourcePickDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu);
 s32 evtMenuResourcePickPage(s32 column, s32 row, EvtEventWork* menu);
 u32 evtMenuEventSelectDrawTitle(s32 column, s32 row, EvtEventWork* menu);
@@ -184,7 +184,7 @@ void evtMenuChildListDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu)
 u32 evtMenuNameKeyboardDrawTitle(s32 column, s32 row, EvtEventWork* menu);
 void evtMenuNameKeyboardDrawRow(s32 column, s32 row, u32 item, EvtEventWork* menu);
 void evtMenuProjectDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu);
-s32 FUN_0037b5d0(s32 column, s32 row, EvtEventWork* work);
+s32 evtMenuControlCameraPage(s32 column, s32 row, EvtEventWork* work);
 void evtMenuRotChangeDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu);
 s32 evtMenuRotChangePage(s32 column, s32 row, EvtEventWork *work);
 s32 evtMenuDirectMovePage(s32 column, s32 row, EvtEventWork* menu);
@@ -203,11 +203,11 @@ void evtMenuHolidayJumpDrawRow(s32 column, s32 row, u32 index, EvtEventWork* men
 void evtMenuFunctionCurveDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu);
 s32 evtMenuFunctionCurvePage(s32 column, s32 row, EvtEventWork* menu);
 int evtMenuPresentReceivePage(s32 column, s32 row, EvtEventWork* menu);
-void FUN_00382f30(s32 column, s32 row, s32 page, EvtEventWork* work);
+void evtMenuAnimParamsDrawRow(s32 column, s32 row, s32 page, EvtEventWork* work);
 s32 evtMenuFieldObjAnimPage(s32 column, s32 row, EvtEventWork* menu);
 s32 evtMenuFootstepPage(s32 column, s32 row, EvtEventWork* menu);
 void evtMenuCreatePanels(EvtEventWork* work);
-void FUN_00385990(EvtEventWork* work, s32 x, s32 y, s32 width, u32 height, f32 z);
+void evtMenuPlacePanel(EvtEventWork* work, s32 x, s32 y, s32 width, u32 height, f32 z);
 void evtMenuWindowDebugCallback(void* value);
 s32 FUN_003863c0(void);
 void evtMenuLoadPathEditor(const EvtBezierPath* path, const RwV3d* startPosition, const RwV3d* startRotation); /* loads the path editor: path, then the stored target and origin */

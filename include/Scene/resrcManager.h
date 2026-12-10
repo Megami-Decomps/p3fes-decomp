@@ -92,7 +92,7 @@ typedef MtSceneCurve ResrcPathBlock;
 // Resrc::flags
 #define RESRC_FLAG_MOVING     0x0001 // position animation running (mt_sceneFunc.c)
 #define RESRC_FLAG_ROTATING   0x0004 // rotation animation running
-#define RESRC_FLAG_DIRTY      0x0008 // set by every MT_Scene_CreateRes*; while set, MT_Scene_UpdateRes advances 0 frames per update (the event player steps time by hand with skipFrames / RESRC_FLAG_SKIP); toggled by MT_Scene_SetResEnabledById
+#define RESRC_FLAG_DIRTY      0x0008 // set by every MT_Scene_CreateRes*; while set, MT_Scene_UpdateRes advances 0 frames per update (the event player steps time by hand with skipFrames / RESRC_FLAG_SKIP); toggled by MT_Scene_SetResPausedById
 #define RESRC_FLAG_PATH_LOOP  0x0040 // path movement restarts at the end
 #define RESRC_FLAG_SKIP       0x0020 // the next update advances skipFrames frames and clears the flag
 #define RESRC_FLAG_SCALAR     0x0400 // scalar animation running (type 7)
@@ -176,7 +176,7 @@ typedef struct ResrcType07
 } ResrcType07;
 
 // 496 bytes. Character resource. The records that hold RwMatrix members (this one, ModelNpc, LightNpc, Fld) are
-// 16-byte aligned: retail copies them with quadword moves (FUN_003897f0).
+// 16-byte aligned: retail copies them with quadword moves (evtResourceBackupRestore).
 typedef struct ResrcModelChar
 {
     Resrc base;                    // 0x00
@@ -297,7 +297,7 @@ typedef struct ResrcLightChar
     RwRGBAReal directionalColor; // 0x110
     RwMatrix directionalMat;     // 0x120
     RwRGBAReal secondDirColor;   // 0x160. Directional light colour for characters without their own lighting
-    RwMatrix unk_170;            // 0x170
+    RwMatrix secondDirMat;            // 0x170
 } ResrcLightChar;
 typedef char ResrcLightCharSizeCheck[(sizeof(ResrcLightChar) == 0x1b0) ? 1 : -1];
 
@@ -309,7 +309,7 @@ typedef struct ResrcLightNpc
     RwRGBAReal dirColor; // 0x110
     RwMatrix dirMat;     // 0x120
     RwRGBAReal secondDirColor; // 0x160
-    RwMatrix unk_170;    // 0x170
+    RwMatrix secondDirMat;    // 0x170
 } __attribute__((aligned(16))) ResrcLightNpc;
 typedef char ResrcLightNpcSizeCheck[(sizeof(ResrcLightNpc) == 0x1b0) ? 1 : -1];
 

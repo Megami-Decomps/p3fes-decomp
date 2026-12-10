@@ -240,7 +240,7 @@ typedef struct FldFrameMaterialIndex
 } FldFrameMaterialIndex;
 static const char sFldFrameMaterialName[] = "per3TrnsWall";
 extern u32 FldFrame_RaycastWorld(void* collisionWorld, const RwLine* line, RwV3d* hitPointDst);
-extern u32 func_001afd40(KwlnTask* task, const RwV3d* position, f32 duration);
+extern u32 K_FldFrame_AddPushPoint(KwlnTask* task, const RwV3d* position, f32 duration);
 #include "Kosaka/k_clump.h"
 #include "Kosaka/Field/k_dungeon.h"
 #include "Main/g_data.h"
@@ -1976,7 +1976,7 @@ s32 FldFrame_ResolveSphereMove(void* collisionWorld, const RwV3d* pos, RwV3d* tr
                             dir.x += unitPos.x;
                             dir.y += unitPos.y;
                             dir.z += unitPos.z;
-                            func_001afd40(gFldUnitsPc[i].moverTask, &dir, gFldPadDefaultMoveSpeed);
+                            K_FldFrame_AddPushPoint(gFldUnitsPc[i].moverTask, &dir, gFldPadDefaultMoveSpeed);
                         }
                     }
                 }
@@ -2418,7 +2418,7 @@ void* FldFrame_TransWallAtomicCallback(void* resource, FldFrameMaterialSet* set)
 }
 
 // FUN_001ad050
-void K_FldFrame_FindTransWallsInClump(void* collisionWorld, const RwSphere* sphere, const RwLine* line, FldFrameAtomicOutput* result)
+void K_FldFrame_FindTransWallsInClump(RpClump* collisionWorld, const RwSphere* sphere, const RwLine* line, FldFrameAtomicOutput* result)
 {
     struct
     {
@@ -3566,8 +3566,9 @@ u32 K_FldFrame_AddMovePoint(KwlnTask* task, const RwV3d* position, f32 duration)
 
 /* Appends a kind-3 point at the ground below `position` (raycast from 600 / 200 units above); kind 3 points survive
  * K_FldFrame_ClearMovePoints. */
+// Provisional name: 'Push': one caller's purpose; the kind-3 point is only known to survive K_FldFrame_ClearMovePoints
 // FUN_001AFD40
-u32 func_001afd40(KwlnTask* task, const RwV3d* position, f32 duration)
+u32 K_FldFrame_AddPushPoint(KwlnTask* task, const RwV3d* position, f32 duration)
 {
     FldFrameMoveWork* work;
     RwLine line;

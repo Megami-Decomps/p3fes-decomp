@@ -3,7 +3,7 @@
 
 #include "type.h"
 
-s32 FUN_00395200(s32 max);
+s32 mtMiscRandomRange(s32 max);
 u32 mtMiscRandomPercentBelow(s32 percent);
 
 #endif

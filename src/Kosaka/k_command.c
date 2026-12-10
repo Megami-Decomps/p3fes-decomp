@@ -66,8 +66,8 @@ extern KwlnTask* K_FldCamera_CreateRotationToHeadingTask(KwlnTask* parentTask, s
 extern void fclMiscCancelActiveMessage(void);
 extern void fclMiscSetDoneFlag(void);
 extern u32 K_FldUnit_SetupAllEcUnits(void);
-extern u32 func_001d1a90(void);
-extern u32 func_001d1ce0(void);
+extern u32 K_FldUnit_ArePcMarkerTasksDone(void);
+extern u32 K_FldUnit_AreEcMarkerTasksDone(void);
 extern void func_004c43b0(void);
 extern void func_0030c440(void);
 extern void btlRollPartyFatigue(void);
@@ -521,7 +521,7 @@ u32 K_Cmd_GET_MAX_HP()
 
 
 // FUN_001c30a0
-u32 K_Cmd_001c30a0()
+u32 K_Cmd_GET_SP()
 {
     scrSetIntReturnVal(datGetSp(scrGetIntPara(0)));
 
@@ -619,7 +619,7 @@ u32 K_Cmd_GET_SOCIAL_LEVEL()
 }
 
 // FUN_001c3370
-u32 K_Cmd_001c3370()
+u32 K_Cmd_GET_FATIGUE_COUNTER()
 {
     scrSetIntReturnVal(datGetFatigueCounter(scrGetIntPara(0)));
 
@@ -627,7 +627,7 @@ u32 K_Cmd_001c3370()
 }
 
 // FUN_001c33c0
-u32 K_Cmd_001c33c0()
+u32 K_Cmd_GET_OLD_FATIGUE_COUNTER()
 {
     scrSetIntReturnVal(datGetOldFatigueCounter(scrGetIntPara(0)));
 
@@ -635,7 +635,7 @@ u32 K_Cmd_001c33c0()
 }
 
 // FUN_001c3410
-u32 K_Cmd_001c3410()
+u32 K_Cmd_GET_EXP()
 {
     scrSetIntReturnVal(datGetExp(scrGetIntPara(0)));
 
@@ -664,7 +664,7 @@ u32 K_Cmd_SET_PHYSICAL_CONDITION()
 }
 
 // FUN_001c3540
-u32 K_Cmd_001c3540()
+u32 K_Cmd_GET_BAD_STATUS_NO_DOWN()
 {
     scrSetIntReturnVal(datGetBadStatusNoDown(scrGetIntPara(0)));
 
@@ -991,7 +991,7 @@ u32 K_Cmd_REPORT_MESSAGE_DONE()
 }
 
 // FUN_001c3dc0
-u32 K_Cmd_001c3dc0()
+u32 K_Cmd_CLOSE_REPORT_MESSAGE()
 {
     fclMiscCancelActiveMessage();
     fclMiscSetDoneFlag();
@@ -1000,7 +1000,7 @@ u32 K_Cmd_001c3dc0()
 }
 
 // FUN_001C3DF0
-u32 FUN_001C3DF0()
+u32 K_Cmd_SET_MINIMAP_VISIBLE()
 {
     if (scrGetIntPara(0) == 0)
     {
@@ -1046,7 +1046,7 @@ u32 K_Cmd_SET_PARTY_AVOID_COMBAT()
     s32 value;
 
     value = scrGetIntPara(0);
-    FUN_00435370((s8)value);
+    Y_Misc_SetFollowersCombatOrder((s8)value);
     scrSetIntReturnVal(value);
 
     return true;
@@ -1085,30 +1085,30 @@ u32 K_Cmd_GET_SUPPORT_MEMBER_ID()
 
 /* Script command: returns 1 when pc id `para0` is in the supporter task's member list. */
 // FUN_001C3FE0
-u32 FUN_001C3FE0()
+u32 K_Cmd_HAS_SUPPORT_MEMBER()
 {
-    s32 value;
+    s32 pcId;
     s32 count;
     s32 i;
-    u32 found;
+    u32 hit;
     KCmdValueList* list;
     u32* entry;
 
-    value = scrGetIntPara(0);
-    found = 0;
+    pcId = scrGetIntPara(0);
+    hit = 0;
     list = scrGetUserData();
     i = 0;
     count = list->count;
     for (; i < count; i++)
     {
         entry = &list->ids[i];
-        if (*entry == value)
+        if (*entry == pcId)
         {
-            found = 1;
+            hit = 1;
             break;
         }
     }
-    scrSetIntReturnVal((s32)found);
+    scrSetIntReturnVal((s32)hit);
     return true;
 }
 
@@ -1361,18 +1361,18 @@ u32 Cmd_CreateModelResource()
 }
 
 // FUN_001c4990
-u32 func_001c4990()
+u32 K_Cmd_SET_FLD_MDL_OVERLAY()
 {
-    s32 resourceId;
-    s32 value;
+    s32 resTypeId;
+    s32 overlay;
     ResrcModelFld* resource;
 
-    resourceId = scrGetIntPara(0);
-    value = scrGetIntPara(1);
-    resource = (ResrcModelFld*)MT_Scene_GetRes((u16)resourceId);
+    resTypeId = scrGetIntPara(0);
+    overlay = scrGetIntPara(1);
+    resource = (ResrcModelFld*)MT_Scene_GetRes((u16)resTypeId);
     if (resource != NULL)
     {
-        resource->overlay = (u32)value;
+        resource->overlay = (u32)overlay;
     }
 
     return true;
@@ -1525,22 +1525,22 @@ u32 K_Cmd_HAS_SAVED_EQUIPMENT()
 }
 
 // FUN_001c4d90
-u32 func_001c4d90()
+u32 K_Cmd_GET_SAVED_EQUIPMENT_RANK()
 {
-    DatEquipment* item;
+    DatEquipment* savedEquipment;
 
-    item = func_00177a90((u16)scrGetIntPara(0), scrGetIntPara(1));
-    scrSetIntReturnVal(item->rank);
+    savedEquipment = func_00177a90((u16)scrGetIntPara(0), scrGetIntPara(1));
+    scrSetIntReturnVal(savedEquipment->rank);
     return true;
 }
 
 // FUN_001c4df0
-u32 func_001c4df0()
+u32 K_Cmd_GET_SAVED_EQUIPMENT_ID()
 {
-    void* item;
+    void* savedEquipment;
 
-    item = func_00177a90((u16)scrGetIntPara(0), scrGetIntPara(1));
-    scrSetIntReturnVal(*(u16*)item);
+    savedEquipment = func_00177a90((u16)scrGetIntPara(0), scrGetIntPara(1));
+    scrSetIntReturnVal(*(u16*)savedEquipment);
     return true;
 }
 
@@ -1582,6 +1582,8 @@ u32 K_Cmd_MOVE_SAVED_EQUIPMENT_TO_STOCK()
     return true;
 }
 
+/* Script command: counts Aragaki's equipment (character PC_SHINJIRO_OR_METIS): the non-empty collected-equipment slots (up to 4) plus the
+ * equipped items whose record is found (up to 4 slots). */
 // FUN_001c4f70
 u32 K_Cmd_COUNT_ARAGAKI_EQUIPMENT()
 {
@@ -1743,13 +1745,13 @@ u32 K_Cmd_COPY_ARAGAKI_EQUIPMENT_TO_STOCK()
 
 /* Script command: plays a system sound effect (sound bank 0). */
 // FUN_001c5340
-u32 func_001c5340()
+u32 K_Cmd_PLAY_COMMON_SE()
 {
     s32 command;
-    s32 mode;
+    s32 pan;
     s32 mappedMode;
 
-    mode = scrGetIntPara(1);
+    pan = scrGetIntPara(1);
     command = scrGetIntPara(0);
     mappedMode = 0;
     switch (command)
@@ -1769,19 +1771,19 @@ u32 func_001c5340()
     default:
         break;
     }
-    sdkSndStartStream(HSND_BANK_COMMON_SE, (s16)mappedMode, (s16)command, (s16)mode);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, (s16)mappedMode, (s16)command, (s16)pan);
     return true;
 }
 
 // FUN_001c5400
-u32 func_001c5400()
+u32 K_Cmd_PLAY_BATTLE_BANK_SE_8()
 {
-    s32 command;
-    s32 mode;
+    s32 variant;
+    s32 pan;
 
-    mode = scrGetIntPara(1);
-    command = scrGetIntPara(0);
-    sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, (s16)command, (s16)mode);
+    pan = scrGetIntPara(1);
+    variant = scrGetIntPara(0);
+    sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, (s16)variant, (s16)pan);
     return true;
 }
 
@@ -1818,7 +1820,7 @@ u32 K_Cmd_STOP_BGM_FADE()
 }
 
 // FUN_001c5550
-u32 func_001c5550()
+u32 K_Cmd_QUEUE_SOUND()
 {
     s16 id;
     s16 unused;
@@ -1830,7 +1832,7 @@ u32 func_001c5550()
 }
 
 // FUN_001c55b0
-u32 func_001c55b0()
+u32 K_Cmd_PLAY_ENV_SOUND()
 {
     s32 index;
     const char* name;
@@ -1984,8 +1986,10 @@ u32 K_Cmd_BEGIN_STATUS_CHECK()
     return true;
 }
 
-/* Script command: swaps the field model of the party member `pcId` (state 0 destroys the old model and starts
- * the new one, state 1 waits for it and its weapons, state 2 waits for the party to settle).
+/* Script command (blocking, three states in sCmdPartySwapState; returns false until done) that finishes a status check: waits for the party /
+ * enemy fade tasks, saves the think states, releases the party and enemy scene resources and reloads the model of party member `para0`; then
+ * waits for its model and its five weapon models to stream, recreates the hero's bad-status task and restores and shows the party and enemy
+ * units; finally waits for the fades again and resumes encounters (and in the Tartarus entrance floor / Abyss of Time calls func_0030c440).
  * measured: K_Cmd_END_STATUS_CHECK edits 66 -> 0 with opt_lifetimes on (27 without: the two scans' `slot` is $s1 then $a1) and
  * opt_loop_invariants on (65 without: the constant 1 of the inlined K_FldUnit_IsPcActive, the table base and the
  * element address of the weapon loop are hoisted). */
@@ -2008,11 +2012,11 @@ u32 K_Cmd_END_STATUS_CHECK()
     {
     case 0:
     {
-        if (func_001d1a90() == false)
+        if (K_FldUnit_ArePcMarkerTasksDone() == false)
         {
             return false;
         }
-        if (func_001d1ce0() == false)
+        if (K_FldUnit_AreEcMarkerTasksDone() == false)
         {
             return false;
         }
@@ -2085,11 +2089,11 @@ u32 K_Cmd_END_STATUS_CHECK()
 
     case 2:
     {
-        if (func_001d1a90() == false)
+        if (K_FldUnit_ArePcMarkerTasksDone() == false)
         {
             return false;
         }
-        if (func_001d1ce0() == false)
+        if (K_FldUnit_AreEcMarkerTasksDone() == false)
         {
             return false;
         }
@@ -2111,7 +2115,7 @@ u32 K_Cmd_END_STATUS_CHECK()
 #pragma pop
 
 // FUN_001c5d30
-u32 func_001c5d30()
+u32 K_Cmd_START_TIME_LIMIT_CHECK()
 {
     sCmdTimeLimitStage = 0;
     sCmdTimeLimitFrame = 0;
@@ -2126,7 +2130,7 @@ u32 func_001c5d30()
 /* Script command (blocking): after the time limit ran out, shows the 90-frame time-up phase, flags the hero as dead
  * and starts the game-over script; returns 1 at once when the limit was not reached. */
 // FUN_001c5d80
-u32 func_001c5d80()
+u32 K_Cmd_WAIT_TIME_LIMIT_GAME_OVER()
 {
     if (sCmdTimeLimitStage == 1)
     {
@@ -2171,7 +2175,7 @@ u32 K_Cmd_CHK_SCENARIO_ANSWER()
 }
 
 // FUN_001c5eb0
-u32 func_001c5eb0()
+u32 K_Cmd_ROLL_PARTY_FATIGUE()
 {
     btlRollPartyFatigue();
     return true;

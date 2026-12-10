@@ -62,7 +62,8 @@ typedef struct FldFrameAtomicOutput
 typedef char FldFrameAtomicOutputSizeCheck[(sizeof(FldFrameAtomicOutput) == 0x208) ? 1 : -1];
 
 
-void K_FldFrame_FindTransWallsInClump(void* collisionWorld, const RwSphere* sphere, const RwLine* line, FldFrameAtomicOutput* result);
+typedef struct RpClump RpClump;
+void K_FldFrame_FindTransWallsInClump(RpClump* collisionWorld, const RwSphere* sphere, const RwLine* line, FldFrameAtomicOutput* result);
 /* Field BGM mute switch (gp-relative, `-0x4AEC($gp)`, 0x007ce204). 1 makes K_FldFrame_StartFieldBgm return before it starts a track; retail never writes it. */
 extern s32 gFldBgmDisabled;
 

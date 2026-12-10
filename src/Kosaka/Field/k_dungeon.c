@@ -2605,7 +2605,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                         swap3 = line.start;
                                         line.start = line.end;
                                         line.end = swap3;
-                                        if (func_001a01c0() == 0)
+                                        if (K_Scene_IsDarkHourField() == 0)
                                         {
                                             line.start = cameraFrame->pos;
                                             K_FldFrame_FindTransWallsInAtomic(node, &line, &query);
@@ -2972,12 +2972,13 @@ u32 K_Cmd_CHANGE_FIELD(void)
 }
 
 /* W377: opt_loop_invariants on improves K_FldDungeon_GenerateLayout (nd439 -> nd431; object 1132/1136). */
+// Provisional name: 'ClearVariant': sets MtScene.unk_14 (field variant) to -1 first then behaves like CHANGE_FIELD (cmd 33); one script user, never ran
 // FUN_001C20B0
-u32 FUN_001c20b0(void)
+u32 K_Cmd_CHANGE_FIELD_CLEAR_VARIANT(void)
 {
     FieldSequenceData data;
 
-    gMtScene->unk_14 = -1;
+    gMtScene->fieldVariant = -1;
     func_0017f8d0();
     memset(&data, 0, sizeof(data));
     data.majorId = (u16)scrGetIntPara(0);

@@ -1126,8 +1126,9 @@ static inline s32 K_Event_WorldToCell(f32 value)
     return (400.0f + value) / 800.0f;
 }
 
-/* Places the field unit of every extra party unit that a battle start leaves disabled on the first of five spots around the hero's cell that
- * no field unit, object or placed teleport marker is within 70 units of. */
+/* After a battle in a dungeon, moves each party member that took part (extra units flagged in unk_0a bit 0) to one of five spots around the
+ * hero's cell centre (the centre and the four diagonals at 250 units), skipping any spot within 70 units of another party unit, enemy, treasure
+ * object or the placed teleport pad. */
 /* measured: K_FldEvent_PlaceExtraPartyInHeroCell nd 753 -> 0 needs opt_loop_invariants on (retail hoists the unit table base and the spot address out of the scans). */
 #pragma push
 #pragma opt_loop_invariants on
@@ -1275,8 +1276,8 @@ void K_FldEvent_PlaceExtraPartyInHeroCell(BtlStartInfo* startInfo)
 
 extern u32 gFldEventInputLocked;
 extern s32 D_007CE210;
-extern void* D_007CE23C;
-extern s32 D_007CE238;
+extern void* gFldObjScrMemory;
+extern s32 gFldObjScrSize;
 static s32 sFldEventGameOverTimer; // 007ce27c. Frames since the battle was lost: cleared when FLG_HERO_DIED is set, counted to 90 (Y_TimeLimit_Stop every tick) before the died-in-Tartarus script
 static const RwV3d sFldEventSwingAxis = { 0.0f, 1.0f, 0.0f }; // 00683740
 extern void mtMiscEndKoma(s32 arg);
@@ -1301,12 +1302,12 @@ extern u32 K_FldUnit_SetupAllEcUnits(void);
 extern void func_0030c440(void);
 extern void K_FldFrame_SetEplSlotMatrix(KwlnTask* task, void* handle, const RwMatrix* matrix);
 extern u32 K_Fldrc_IsFpcLoaded(void);
-extern s32 func_001b8fd0(void* record, void* heap, s32 size);
+extern s32 K_Data_SelectNpcTalkMessage(void* record, void* heap, s32 size);
 extern void func_003c72d0(void* script);
 extern void func_003c7700(void);
 extern s32 func_003c7850(void);
 extern void nmMesWindowUpdateCurrentAndRelease(void);
-/* kept old-style: FUN_0042ba30 returns u8 (y_misc.h), but retail does not narrow the result here; the u8 prototype adds an andi at both calls
+/* kept old-style: Y_Misc_IsSmapDrawReady returns u8 (y_misc.h), but retail does not narrow the result here; the u8 prototype adds an andi at both calls
    and moves K_FldEvent_UpdateFldEventTask nd 7752 -> 7897 */
 extern void func_004c43b0(void);
 extern void Y_TimeLimit_Stop(void);
@@ -1478,11 +1479,11 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
         work->eventType = FLDEVENT_TYPE_HERO_DIED_FADE;
         work->unk_10 = 1;
     }
-    if (work->unk_f8 == 0) {
-        FUN_004533e0(0);
-        work->unk_f8 = -1;
-    } else if (work->unk_f8 > 0) {
-        work->unk_f8 = work->unk_f8 - 1;
+    if (work->resumeTimer == 0) {
+        Y_StParts_SetEnemiesDetectDisabled(0);
+        work->resumeTimer = -1;
+    } else if (work->resumeTimer > 0) {
+        work->resumeTimer = work->resumeTimer - 1;
     }
     if (work->talkCooldown > 0) {
         work->talkCooldown = work->talkCooldown - 1;
@@ -1496,8 +1497,8 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
         if (work->inputLocked != 1 && work->interactionLocked != 1) {
             K_FldEvent_SetDrawCmdText(work->drawCmdTask, NULL);
             work->promptShown = 0;
-            if (FUN_00453460() > -1) {
-                work->target = &gFldUnitsEc[FUN_00453460()];
+            if (Y_StParts_GetEngagingEnemyRow() > -1) {
+                work->target = &gFldUnitsEc[Y_StParts_GetEngagingEnemyRow()];
                 if (datUnitIsGenusDefeated(work->target->genusBase) != 1) {
                     K_FldEvent_FillBtlStartInfo(&work->startInfo, work->target);
                     work->startInfo.openingFlags |= 1;
@@ -1757,7 +1758,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                             if (talkB->msgId != -1) {
                                 func_003c72d0(work->interactableNpc->heap208);
                                 npc = work->interactableNpc;
-                                nmMesWindowRequestCurrentMessage(func_001b8fd0(npc->talkB, npc->heap200, npc->heap200Size));
+                                nmMesWindowRequestCurrentMessage(K_Data_SelectNpcTalkMessage(npc->talkB, npc->heap200, npc->heap200Size));
                                 K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                                 K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                                 anim = mdlAnimGetId(work->interactableNpc->mdl, 0);
@@ -1787,7 +1788,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                             } else {
                                 scriptIndex = talkB->scriptIndex;
                                 if (scriptIndex != -1) {
-                                    work->objScrTask = scrCreateTaskFromScriptMemory(0xa, D_007CE23C, D_007CE238, scriptIndex);
+                                    work->objScrTask = scrCreateTaskFromScriptMemory(0xa, gFldObjScrMemory, gFldObjScrSize, scriptIndex);
                                     K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                                     K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                                     anim = mdlAnimGetId(work->interactableNpc->mdl, 0);
@@ -1977,7 +1978,7 @@ noFldHit:
                     break;
                 }
 swing:
-                if (func_001a01c0() != 0 &&
+                if (K_Scene_IsDarkHourField() != 0 &&
                     (gMtScene->fldMajorId != FLD_MAJOR_DUNGEON || gMtScene->fldMinorId != 2) &&
                     (gMtScene->fldMajorId != 0x23 || gMtScene->fldMinorId != 1) &&
                     (gMtScene->fldMajorId != FLD_MAJOR_MOONLIGHT_BRIDGE || gMtScene->fldMinorId != 1) &&
@@ -2070,13 +2071,13 @@ swing:
         break;
     case FLDEVENT_TYPE_ENEMY_STRIKE:
         if (mdlAnimGetCurrentFrame(work->target->mdl, 0) >= 13.0f) {
-            hitEffectPos = mdlGetMatrix(gFldUnitsPc[FUN_00453480()].mdl)->pos;
+            hitEffectPos = mdlGetMatrix(gFldUnitsPc[Y_StParts_GetEngagingTargetPc()].mdl)->pos;
             hitEffectPos.y += 100.0f;
             effectHandle = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_ENCONT_N], &hitEffectPos);
             K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_ENCONT_N], effectHandle, 3);
             H_Pad_StartRumblePattern(3, 0xff, 3, 0);
             sdkSndStartStream(HSND_BANK_COMMON_SE, 7, 3, 0);
-            mdlAnimSet(gFldUnitsPc[FUN_00453480()].mdl, 0, 2, 0, 0);
+            mdlAnimSet(gFldUnitsPc[Y_StParts_GetEngagingTargetPc()].mdl, 0, 2, 0, 0);
             Y_TimeLimit_SetFrozen(1);
             fclMiscCancelActiveMessage();
             func_003c8f20();
@@ -2239,8 +2240,8 @@ swing:
                 break;
             }
         }
-        if (FUN_00453460() > -1) {
-            work->target = &gFldUnitsEc[FUN_00453460()];
+        if (Y_StParts_GetEngagingEnemyRow() > -1) {
+            work->target = &gFldUnitsEc[Y_StParts_GetEngagingEnemyRow()];
             if (datUnitIsGenusDefeated(work->target->genusBase) != 1) {
                 K_FldEvent_FillBtlStartInfo(&work->startInfo, work->target);
                 work->startInfo.openingFlags |= 1;
@@ -2441,7 +2442,7 @@ swing:
             work->scriptRequest = K_VPad_RequestFieldScript(K_Field_GetMajorId(K_Field_Get()->rootTask));
             K_Field_Get()->flags38 |= 0x80000000;
             MT_Scene_Load(K_Field_GetMajorId(K_Field_Get()->rootTask), K_Field_GetMinorId(K_Field_Get()->rootTask));
-            FUN_003b58c0(func_001bab40(K_Field_Get()->rootTask));
+            MT_Scene_SetFieldVariant(K_Field_GetFieldVariant(K_Field_Get()->rootTask));
             MT_Scene_SetAltMinorId(K_Field_GetAltMinorId(K_Field_Get()->rootTask));
             work->eventType = FLDEVENT_TYPE_BATTLE_RELOAD_WAIT;
         }
@@ -2462,7 +2463,7 @@ swing:
         break;
     case FLDEVENT_TYPE_BATTLE_RESTORE:
         if (K_Support_FieldHasPartyPanel() != 1 || h_permixefcIsPartyPanelReady(K_Field_Get()->partyPanelTask) != 0) {
-            FUN_00453470(-1);
+            Y_StParts_SetEngagingEnemyRow(-1);
             K_FldEvent_PlaceExtraPartyInHeroCell(&work->startInfo);
             K_FldUnit_RestorePcUnits(1);
             if (K_Support_FieldHasPartyPanel() == 1) {
@@ -2492,7 +2493,7 @@ swing:
             K_Field_Get()->cameraCtlTask = K_FldCamera_CreateFieldCameraControlerTask(K_Field_Get()->rootTask);
             K_FldCamera_RestoreCmr(K_Field_Get()->cameraCtlTask, &work->camera);
             K_FldCamera_SetPlayerResrcByTypeid(K_Field_Get()->cameraCtlTask, gFldUnitsPc[0].resrc->base.resTypeId);
-            if (func_001a01c0() == 1) {
+            if (K_Scene_IsDarkHourField() == 1) {
                 RwV2d mapPos = {32.0f, 251.0f};
 
                 K_Field_Get()->mapTask = Y_Misc_CreateSmapDrawProcTask(fldEventTask, mapPos);
@@ -2502,7 +2503,7 @@ swing:
         }
         break;
     case FLDEVENT_TYPE_BATTLE_RESTORE_2:
-        if (K_Field_Get()->mapTask == NULL || FUN_0042ba30() != 0) {
+        if (K_Field_Get()->mapTask == NULL || Y_Misc_IsSmapDrawReady() != 0) {
             if (K_Field_Get()->bgmStreamTask != NULL) {
                 if (H_Snd_StreamTaskIsFinished(K_Field_Get()->bgmStreamTask) == 0) {
                     break;
@@ -2510,7 +2511,7 @@ swing:
                 K_Field_Get()->bgmStreamTask = NULL;
             }
             K_FldCamera_SetPlayerResrcByTypeid(K_Field_Get()->cameraCtlTask, gFldUnitsPc[0].resrc->base.resTypeId);
-            if (func_001a01c0() == 1 && K_Field_Get()->mapObjectsEnabled == 0) {
+            if (K_Scene_IsDarkHourField() == 1 && K_Field_Get()->mapObjectsEnabled == 0) {
                 Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 1);
             }
             K_Field_Get()->playerPadTask = K_VPad_CreateTask(K_Field_Get()->rootTask, gFldUnitsPc[0].resrc->collisCtlTask, gFldUnitsPc[0].mdl);
@@ -2525,14 +2526,14 @@ swing:
                 }
             }
             K_FldDungeon_StartEffectEpl();
-            FUN_004533e0(1);
+            Y_StParts_SetEnemiesDetectDisabled(1);
             H_Fade_FadeIn();
             work->eventType = FLDEVENT_TYPE_BATTLE_FADE_IN;
         }
         break;
     case FLDEVENT_TYPE_BATTLE_FADE_IN:
         if (H_Fade_IsFadeOutDone() != 0) {
-            work->unk_f8 = 0x96;
+            work->resumeTimer = 0x96;
             work->eventType = FLDEVENT_TYPE_IDLE;
         }
         break;
@@ -2616,7 +2617,7 @@ swing:
         }
         break;
     case FLDEVENT_TYPE_CAMP_OPEN:
-        if (func_001d1a90() != 0 && func_001d1ce0() != 0 && K_FldUnit_SetupAllEcUnits() != 0) {
+        if (K_FldUnit_ArePcMarkerTasksDone() != 0 && K_FldUnit_AreEcMarkerTasksDone() != 0 && K_FldUnit_SetupAllEcUnits() != 0) {
             kwlnTaskEnableFlags(K_Field_Get()->transWallTask, 0x20, KWLNTASK_SCOPE_HIERARCHY);
             kwlnTaskEnableFlags(K_Field_Get()->cameraCtlTask, 0x20, KWLNTASK_SCOPE_HIERARCHY);
             Y_StParts_SaveThinkStates();
@@ -2694,7 +2695,7 @@ swing:
             K_FldUnit_RestoreEcUnits();
             K_FldUnit_ShowEcModels();
             K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 0);
-            if (func_001a01c0() == 1) {
+            if (K_Scene_IsDarkHourField() == 1) {
                 RwV2d mapPos = {32.0f, 251.0f};
 
                 K_Field_Get()->mapTask = Y_Misc_CreateSmapDrawProcTask(fldEventTask, mapPos);
@@ -2703,8 +2704,8 @@ swing:
         }
         break;
     case FLDEVENT_TYPE_CAMP_RESUME:
-        if (K_FldUnit_SetupPcUnits() != 0 && K_FldUnit_SetupAllEcUnits() != 0 && func_001d1a90() != 0 && func_001d1ce0() != 0 &&
-            (K_Field_Get()->mapTask == NULL || FUN_0042ba30() != 0)) {
+        if (K_FldUnit_SetupPcUnits() != 0 && K_FldUnit_SetupAllEcUnits() != 0 && K_FldUnit_ArePcMarkerTasksDone() != 0 && K_FldUnit_AreEcMarkerTasksDone() != 0 &&
+            (K_Field_Get()->mapTask == NULL || Y_Misc_IsSmapDrawReady() != 0)) {
             work->heroRes = (ResrcModelChar*)MT_Scene_GetRes(0x400);
             K_FldDungeon_SetTransWallCollisionTask(K_Field_Get()->transWallTask, gFldUnitsPc[0].resrc->collisCtlTask);
             func_00195710(K_Field_Get()->transWallTask, 0x20, 2);

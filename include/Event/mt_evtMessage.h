@@ -32,7 +32,7 @@ s32 evtMessageWindowOpenType2(EvtMessageWindow* window, BmdHeader* bmd);
 
 u32 evtMessageWindowIsOpen(EvtMessageWindow* window);
 s32 evtMessageWindowRecordCount(EvtMessageWindow* window);
-u32 FUN_0039f750(EvtMessageWindow* window, u32 arg);
+u32 evtMessageWindowGetRecordKind(EvtMessageWindow* window, u32 arg);
 void evtMessageWindowSetTextArg(EvtMessageWindow* window, s32 slot, const void* text);
 void evtMessageWindowSetNumberArg(EvtMessageWindow* window, s32 slot, s32 value);
 void evtMessageWindowUpdate(EvtMessageWindow* window);
@@ -62,7 +62,7 @@ typedef struct EvtMessageCard
     s32 unk_20;         // 0x20
     s32 shown;          // 0x24
     s32 splitAngle;     // 0x28
-    u32 dialogPhase;    // 0x2c: state of the acknowledgement windows (FUN_003a0b50)
+    u32 dialogPhase;    // 0x2c: state of the acknowledgement windows (evtMessageUpdateCardDialog)
     f32 flipAngle[1];   // 0x30. Angle of the card turn, advanced by evtMessageDrawCardFlip
     s32 flipFrame[1];   // 0x34. Frames into the card turn, 0 when idle
     u8 unk_38[4];       // 0x38

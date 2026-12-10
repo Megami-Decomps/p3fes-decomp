@@ -38,7 +38,7 @@ typedef u32 undefined3;
 typedef u32 int3;
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
 
-extern const char* DAT_006a1320[];
+extern const char* sParamUpDownStatNames[];
 static RwRGBA sMovieBaseColor = {255, 255, 255, 255};
 extern u32 DAT_007ce618;
  
@@ -48,8 +48,8 @@ extern u32 MT_Scene_ChangeResMotionById(u16 resId, u32 slotIdx, u32 animId, u32 
 /* Retail callers keep the int result, so the u16 parameters of the callee below mask it (the definition returns u16). */
 extern int comuDataGetLinkResourceId(int socialLink);
 /* Path helpers of the noon invitation walk-in; they take the scene curve that evtBezierPathToCurve fills. */
-extern f32 FUN_003bc730(MtSceneCurve* curve, s32 limit);
-extern s32 FUN_003bc8f0(MtSceneCurve* curve);
+extern f32 MT_Scene_GetCurveLengthLimited(MtSceneCurve* curve, s32 limit);
+extern s32 MT_Scene_GetPathLastSegmentIndex(MtSceneCurve* curve);
 /* Old-style on purpose (the one unit that cannot take MT_Scene_GetRes(u16)): evtCustomEventReleaseRes matches only when the
  * `(u16)resourceId` cast is evaluated once and shared by the lookup and by MT_Scene_DestroyRes; a u16 parameter narrows at each call (nd 4). */
 extern u32 FUN_003b5d10();
@@ -63,7 +63,7 @@ void FUN_0017af20(u16 id);
 u32 FUN_0017afd0(u16 id);
 void FUN_00172ae0(void);
 void evtWorkSetJumpFrame(EvtEventWork* work, u32 frame);
-s32 FUN_00395200(s32 max);
+s32 mtMiscRandomRange(s32 max);
 u8* comuGetLinkShortName(s32 socialLink);
 const u8* Comu_GetGiftThresholds(void);
 
@@ -104,8 +104,8 @@ static const char* const sPersonaVoiceFinished = "> No further power is availabl
 static const char* const sPersonaVoiceMore = "> It seems further power lies hidden...";
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
-int FUN_003983e0(int kind,int index);
-extern int FUN_003983e0(int param_1,int param_2);
+int evtCustomEventHiruSasoiMessageIndex(int kind,int index);
+extern int evtCustomEventHiruSasoiMessageIndex(int param_1,int param_2);
 void evtCustomEventDestroyHiruSasoiTask(KwlnTask* task);
 void* evtCustomEventUpdateBasho2SasoiTask(KwlnTask* task);
 void evtCustomEventDestroyBasho2SasoiTask(KwlnTask* task);
@@ -121,7 +121,7 @@ void* evtCustomEventUpdateHidukeMessageTask(KwlnTask* task);
 void evtCustomEventDestroyHidukeMessageTask(KwlnTask* task);
 void* evtCustomEventUpdateCardEffectTask(KwlnTask* task);
 void evtCustomEventDestroyCardEffectTask(KwlnTask* task);
-void FUN_0039d1c0(EvtCustomMovieTaskWork* work);
+void evtCustomEventDrawGameOverChoices(EvtCustomMovieTaskWork* work);
 void* evtCustomEventUpdateGameOverTask(KwlnTask* task);
 void evtCustomEventDestroyGameOverTask(KwlnTask* task);
 void* evtCustomEventUpdateHavePeruTask(KwlnTask* task);
@@ -137,33 +137,34 @@ void evtCustomEventDetachModel(Model* mdl, int slot);
 
 /* Message record index of a HiruSasoi (daytime invitation) line: 12 records per Social Link (4 message sets x 3
  * link-state variants), starting at record 5. */
+// Provisional name: 'HiruSasoiMessageIndex': the arithmetic 5 + index * 12 + kind * 3 + variant is exact but kind / variant meanings (message set; link rank state) are the earlier lane's reading
 // FUN_003983E0
-int FUN_003983e0(int kind,int index)
+int evtCustomEventHiruSasoiMessageIndex(int messageSet,int comuId)
 {
     int variant;
     int slot;
     variant = 0;
     slot = 0;
-    if (FUN_00172160(index) == 1) {
+    if (FUN_00172160(comuId) == 1) {
         variant = 2;
     }
     else {
-        if (FUN_001717c0(index) == 1) {
+        if (FUN_001717c0(comuId) == 1) {
             variant = 1;
         }
     }
-    switch (kind) {
+    switch (messageSet) {
     case 0:
-        slot = variant + index * 0xc;
+        slot = variant + comuId * 0xc;
         break;
     case 1:
-        slot = variant + ((index * 0xc) + 3);
+        slot = variant + ((comuId * 0xc) + 3);
         break;
     case 2:
-        slot = variant + ((index * 0xc) + 6);
+        slot = variant + ((comuId * 0xc) + 6);
         break;
     case 3:
-        slot = variant + ((index * 0xc) + 9);
+        slot = variant + ((comuId * 0xc) + 9);
         break;
     }
     if ((slot + 5 >= 0x16d) || (slot + 5 < 0)) {
@@ -206,8 +207,10 @@ static inline s32 evtCustomExtraLineChance(u32 comuId)
     }
     return 10;
 }
-/* Noon invitation task ("HiruSasoi"): shows each candidate link walking in along the event path with its invitation lines, takes the hero's answer
- * and registers the accepted link event (FUN_001728d0). measured: opt_loop_invariants on hoists the link-chance table base (124 -> 85 edit
+/* Update callback of "CustomEvent HiruSasoi" (a Social Link's daytime invitation): picks the day's candidate link, loads hirusas.pak /
+ * hiruSasoi.bmd, walks the link's model to the hero, shows the intro, accept and decline lines and the reply by the answer, and sets the link's
+ * flags when accepted.
+ * measured: opt_loop_invariants on hoists the link-chance table base (124 -> 85 edit
  * instructions); the chance chain is a static inline used by both timings (a `u8 id` chain per case measured 171); `value` is retail's one s1 temp
  * (the link rank in case 0, the message id in cases 11/15/31/35). The answer switches of cases 15 and 35 have no default, so an answer above 2
  * hands `value` on unset: retail passes the incoming $s1 as the message id at 0x39902c and 0x3996d4 (`daddu $a1,$s1,$zero` straight after the
@@ -318,8 +321,8 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
             work->resourceId = MT_Scene_CreateResModelNpc(0x389, 3, work->model);
             evtBezierPathToCurve(work->command->ownedPath, &curve, 0);
             speed = evtCommandParamF32(5);
-            count = FUN_003bc8f0(&curve);
-            work->pathLength = FUN_003bc730(&curve, count / 2 + 1);
+            count = MT_Scene_GetPathLastSegmentIndex(&curve);
+            work->pathLength = MT_Scene_GetCurveLengthLimited(&curve, count / 2 + 1);
             printf("fusime kyori = %f\n", work->pathLength);
             if (curve.segmentCount > 0) {
                 MT_Scene_SetResFootsteps(work->resourceId, 1, 1, 13, 6);
@@ -335,7 +338,7 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
     case 6:
         if (!(MT_Scene_GetRes(work->resourceId)->moveElapsed.distance < work->pathLength)) {
             printf("fusime over\n");
-            MT_Scene_SetResEnabledById(work->resourceId, 1);
+            MT_Scene_SetResPausedById(work->resourceId, 1);
             work->phase = 7;
             MT_Scene_ChangeResMotionById(work->resourceId, 0, 0, 5, 1, 0, 1.0f);
         }
@@ -364,7 +367,7 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
         }
         break;
     case 11:
-        value = FUN_003983e0(0, work->record.comuId);
+        value = evtCustomEventHiruSasoiMessageIndex(0, work->record.comuId);
         evtMessageWindowRequest(window, value, -1, -1);
         MT_Scene_ChangeResMotionById(work->resourceId, 0, 3, 0, 0, 0, 1.0f);
         MT_Scene_QueueResMotionById(work->resourceId, 0, 0, 0, 1, 0, 1.0f);
@@ -403,21 +406,21 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
         switch (work->answer) {
         case 0:
             work->accepted = 1;
-            value = FUN_003983e0(1, work->record.comuId);
+            value = evtCustomEventHiruSasoiMessageIndex(1, work->record.comuId);
             MT_Scene_ChangeResMotionById(work->heroResourceId, 0, 7, 0, 0, 0, 1.0f);
             MT_Scene_QueueResMotionById(work->heroResourceId, 0, 0, 0, 1, 0, 1.0f);
             MT_Scene_ChangeResMotionById(work->resourceId, 0, 7, 0, 0, 0, 1.0f);
             MT_Scene_QueueResMotionById(work->resourceId, 0, 0, 0, 1, 0, 1.0f);
             break;
         case 1:
-            value = FUN_003983e0(2, work->record.comuId);
+            value = evtCustomEventHiruSasoiMessageIndex(2, work->record.comuId);
             MT_Scene_ChangeResMotionById(work->heroResourceId, 0, 5, 0, 0, 0, 1.0f);
             MT_Scene_QueueResMotionById(work->heroResourceId, 0, 0, 0, 1, 0, 1.0f);
             MT_Scene_ChangeResMotionById(work->resourceId, 0, 6, 0, 0, 0, 1.0f);
             MT_Scene_QueueResMotionById(work->resourceId, 0, 0, 0, 1, 0, 1.0f);
             break;
         case 2:
-            value = FUN_003983e0(3, work->record.comuId);
+            value = evtCustomEventHiruSasoiMessageIndex(3, work->record.comuId);
             MT_Scene_ChangeResMotionById(work->heroResourceId, 0, 5, 0, 0, 0, 1.0f);
             MT_Scene_QueueResMotionById(work->heroResourceId, 0, 0, 0, 1, 0, 1.0f);
             MT_Scene_ChangeResMotionById(work->resourceId, 0, 6, 0, 0, 0, 1.0f);
@@ -446,7 +449,7 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
         }
         break;
     case 19:
-        MT_Scene_SetResEnabledById(work->resourceId, 0);
+        MT_Scene_SetResPausedById(work->resourceId, 0);
         MT_Scene_ChangeResMotionById(work->resourceId, 0, 1, 0, 1, 0, 1.0f);
         work->phase = 20;
         break;
@@ -511,7 +514,7 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
         }
         break;
     case 31:
-        evtMessageWindowRequest(window, FUN_003983e0(0, work->record.comuId), -1, -1);
+        evtMessageWindowRequest(window, evtCustomEventHiruSasoiMessageIndex(0, work->record.comuId), -1, -1);
         work->phase = 32;
         break;
     case 32:
@@ -547,17 +550,17 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
         switch (work->answer) {
         case 0:
             work->accepted = 1;
-            value = FUN_003983e0(1, work->record.comuId);
+            value = evtCustomEventHiruSasoiMessageIndex(1, work->record.comuId);
             MT_Scene_ChangeResMotionById(work->heroResourceId, 0, 7, 0, 0, 0, 1.0f);
             MT_Scene_QueueResMotionById(work->heroResourceId, 0, 13, 0, 1, 0, 1.0f);
             break;
         case 1:
-            value = FUN_003983e0(2, work->record.comuId);
+            value = evtCustomEventHiruSasoiMessageIndex(2, work->record.comuId);
             MT_Scene_ChangeResMotionById(work->heroResourceId, 0, 5, 0, 0, 0, 1.0f);
             MT_Scene_QueueResMotionById(work->heroResourceId, 0, 13, 0, 1, 0, 1.0f);
             break;
         case 2:
-            value = FUN_003983e0(3, work->record.comuId);
+            value = evtCustomEventHiruSasoiMessageIndex(3, work->record.comuId);
             MT_Scene_ChangeResMotionById(work->heroResourceId, 0, 5, 0, 0, 0, 1.0f);
             MT_Scene_QueueResMotionById(work->heroResourceId, 0, 13, 0, 1, 0, 1.0f);
             break;
@@ -741,7 +744,7 @@ void* evtCustomEventUpdateParamUdTask(KwlnTask* task)
     window = &work->window;
     switch (work->phase) {
     case 0:
-        roll = FUN_00395200(100);
+        roll = mtMiscRandomRange(100);
         if (roll < 40) {
             bucket = 0;
         } else if (roll < 70) {
@@ -757,7 +760,7 @@ void* evtCustomEventUpdateParamUdTask(KwlnTask* task)
         }
         work->mode = work->command->payload.h00399c40.mode;
         work->stat = work->command->payload.h00399c40.stat;
-        work->statName = DAT_006a1320[work->stat];
+        work->statName = sParamUpDownStatNames[work->stat];
         work->resourceId = work->command->payload.h00399c40.resourceId;
         if (work->mode == 1) {
             switch (work->stat) {
@@ -1057,8 +1060,10 @@ void evtCustomEventDestroyHolyHogoTask(KwlnTask* task)
     evtMessageWindowClose(&work->window);
     evtFreePooled(work, EVT_POOL_CUSTOM_EVENT, 0x38);
 }
-/* HanDenwa task: walks the social links the hero can be caught with (links[]), shows each link's invitation lines, the persona skills and the
- * follow-up choices, then ends. measured: evtCustomEventUpdateHanDenwaTask opt_lifetimes on (the per-case `i` loops and `skillCount`s) 36 -> 0 edit instructions. */
+/* Update callback of "CustomEvent HanDenwa": loads event/sys/handen.pak and handen.bmd (and tuto.bmd), then walks a phase machine: sets the
+ * social link's title / arcana / level / next meeting day / place as message variables, runs that link's message sequence with its choices
+ * (evtMessageWindowGetResult), shows the link's arcana and level, and ends with a Persona's level, name and skills (nmMesWindow variables).
+ * measured: evtCustomEventUpdateHanDenwaTask opt_lifetimes on (the per-case `i` loops and `skillCount`s) 36 -> 0 edit instructions. */
 #pragma push
 #pragma opt_lifetimes on
 // FUN_0039A8A0
@@ -1449,7 +1454,8 @@ KwlnTask* evtCustomEventCreateHanDenwaTask(KwlnTask* parent, u16 resourceId)
     work->resourceId = resourceId;
     return kwlnTaskCreate(parent, "HanDenwa", 0x10, evtCustomEventUpdateHanDenwaTask, evtCustomEventDestroyHanDenwaTask, work);
 }
-/* The two-timing event: walks the social links the hero can be caught with (from the global pick table or three fixed ones), shows each link's character walking in along the event path, plays the reaction lines and the follow-up message task, then walks them out again.
+/* Update callback of "CustomEvent UwakiHakkaku" (the infidelity discovery): picks the two links involved, loads uwakiha.pak / .bmd, walks the
+ * link's NPC in, shows lines picked at random by link, sets flag 0xa18 when a link reacts and starts a Card Effect task before the NPC leaves.
  * measured: opt_loop_invariants on puts the work pointer first in the `links[i]` address adds (2 edits without); the first copy loop and the later call loop use two index locals (one shared local sits in a saved register, retail copies in `$a3`); the message line is a named `line` (`level + roll + prod` as one expression swaps the `addu` operands); `command->payload` is read as an s16 view (`lh`), the work's `resourceId` is a u16 (`lhu` at the calls). */
 #pragma push
 #pragma opt_loop_invariants on
@@ -1549,7 +1555,7 @@ void* evtCustomEventUpdateUwakiHakkakuTask(KwlnTask* task)
         }
         break;
     case 5:
-        evtMessageWindowRequest(window, (work->link - 6) * 20 + FUN_00395200(3) + 3, -1, -1);
+        evtMessageWindowRequest(window, (work->link - 6) * 20 + mtMiscRandomRange(3) + 3, -1, -1);
         work->phase = 6;
         break;
     case 6:
@@ -1570,7 +1576,7 @@ void* evtCustomEventUpdateUwakiHakkakuTask(KwlnTask* task)
         break;
     case 9:
         level = evtMessageWindowGetResult(window) * 4 + 4;
-        line = level + FUN_00395200(4);
+        line = level + mtMiscRandomRange(4);
         evtMessageWindowRequest(window, line + (work->link - 6) * 20 + 3, -1, -1);
         work->phase = 10;
         break;
@@ -1684,7 +1690,7 @@ void* evtCustomEventUpdateMorauPresentTask(KwlnTask* task)
                 evtWorkSetJumpFrame(event, (s16)work->command->payload.custom.resourceId);
                 break;
             }
-            choice = FUN_00395200(candidateCount);
+            choice = mtMiscRandomRange(candidateCount);
             work->slot = candidateSlots[choice];
             work->itemId = candidateIds[choice];
         } else {
@@ -2096,8 +2102,9 @@ void evtCustomEventDestroyCardEffectTask(KwlnTask* task)
     evtFreePooled(task->workData, EVT_POOL_CUSTOM_EVENT, 0x10);
 }
 /* Draws the two-line Game Over choice (continue or not) with the selection bar. */
+// Provisional name: 'GameOverChoices': the gameover.tmx bar layout is read from texture coordinates
 // FUN_0039D1C0
-void FUN_0039d1c0(EvtCustomMovieTaskWork* work)
+void evtCustomEventDrawGameOverChoices(EvtCustomMovieTaskWork* work)
 {
     f32 position[2];
     f32 size[2];
@@ -2298,7 +2305,7 @@ void* evtCustomEventUpdateGameOverTask(KwlnTask* task)
   case 8:
     return KWLNTASK_STOP;
   }
-  FUN_0039d1c0(work);
+  evtCustomEventDrawGameOverChoices(work);
   evtMessageWindowUpdate(window);
   return KWLNTASK_CONTINUE;
 }
@@ -2718,10 +2725,11 @@ u32 evtCustomEventStart(EvtEventWork* event, EvtChildNode* child)
     event->flags |= EVT_FLAG_CUSTOM_EVENT;
     return 1;
 }
+// Provisional name: 'DebugKeys': nothing writes DAT_007ce618; the name rests on its uses gating pause / metrics / exit shortcuts in play mode
 // FUN_0039e6f0
 
 
-u32 FUN_0039e6f0(void)
+u32 evtIsDebugKeysEnabled(void)
 
 
 
@@ -2782,8 +2790,9 @@ void evtCustomEventLoadAttachModelList(EvtEventWork *work)
   return;
 }
 #pragma pop
+// Provisional name: 'DetachAllNpcModels': editor-only caller
 // FUN_0039E7C0
-void FUN_0039e7c0(void)
+void evtCustomEventDetachAllNpcModels(void)
 {
     Resrc* res;
 

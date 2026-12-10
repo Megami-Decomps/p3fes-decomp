@@ -137,7 +137,7 @@ typedef struct Field
     KwlnTask* partyPanelTask; // 0x28. Party panel draw process task (h_permixefcCreatePartyPanelDrawProcTask); shown/hidden per character by h_permixefcSetPartyPanelVisible / h_permixefcSetPartyPanelMode, destroyed in K_FldEvent_UpdateFldEventTask
     KwlnTask* areaPanelTask; // 0x2c. Area (location label) panel draw task (h_permixefcCreateAreaPanelDrawProcTask, created by the field root); shown / hidden with h_permixefcSetAreaPanelVisible, its label set with h_permixefcSetAreaPanelLabel
     u8 unk_30[0x04];
-    s32 unk_34;             // 0x34
+    s32 fldHidden;             // 0x34
     u32 flags38;            // 0x38
     u8 dungeonStartX;       // 0x3c
     u8 dungeonStartY;       // 0x3d
@@ -192,7 +192,7 @@ typedef struct FldRootWork
     u16 minorId;                  // 0x12
     u16 entryId;                  // 0x14. Entry marker the party arrives at: K_FldUnit_CreatePcUnits looks for the RESRC_TYPE_14 marker whose id matches
     u8 reserved16[2];
-    s16 unk_18;                   // 0x18
+    s16 fieldVariant;                   // 0x18
     s16 altMinorId;               // 0x1a. Alternate minor id of the field (MINORID, or MINORID + 100..700 for time of day and season): the event reader's out value, K_Field_CreateRootTask's last field parameter or K_Fldrc_GetAltMinorId; handed to MT_Scene_SetAltMinorId (MtScene.altMinorId), returned by K_Field_GetAltMinorId
     u8 unk_1c[8];
     u32 tableRequest;             // 0x24. "field/table/hXXX_XXX.bin" request (K_FldEvent_RequestTableData), 1 when it is not needed
@@ -220,7 +220,7 @@ void K_Field_SetShouldShutdown(KwlnTask* fldRootTask, u32 shouldShutdown);
 u16 K_Field_GetMajorId(KwlnTask* fldRootTask);
 u16 K_Field_GetMinorId(KwlnTask* fldRootTask);
 
-u16 func_001bab40(KwlnTask* task);
+u16 K_Field_GetFieldVariant(KwlnTask* task);
 u16 K_Field_GetAltMinorId(KwlnTask* task);
 
 u32 K_Field_GetScriptPhase(void);

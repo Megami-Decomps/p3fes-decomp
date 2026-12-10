@@ -190,13 +190,13 @@ void evtMessageWindowSetEventPlaceArg(EvtMessageWindow* window, u32 slot, u8 pla
     }
 }
 // FUN_0039F120
-void FUN_0039f120(EvtMessageWindow* window, s32 channel, s32 eventNo, s32 arcana)
+void evtMessageWindowSetLinkRankTitleArg(EvtMessageWindow* window, s32 slot, s32 socialLink, s32 rank)
 {
     u8* data;
 
-    data = h_campGetSocialLinkTitle(eventNo, arcana);
+    data = h_campGetSocialLinkTitle(socialLink, rank);
     if (evtMessageWindowOpenTest(window)) {
-        itfMesMngSetVariableText(window->handle, channel, data);
+        itfMesMngSetVariableText(window->handle, slot, data);
     }
 }
 // FUN_0039F190
@@ -379,12 +379,12 @@ s32 evtMessageWindowRecordCount(EvtMessageWindow* window)
   return itfMesMngGetRecordCount(window->handle);
 }
 // FUN_0039F750
-u32 FUN_0039f750(EvtMessageWindow* window, u32 arg)
+u32 evtMessageWindowGetRecordKind(EvtMessageWindow* window, u32 recordIndex)
 {
     if (!evtMessageWindowOpenTest(window)) {
         K_Assert("mt_evtMessage.c", 0x15f);
     }
-    return itfMesMngGetRecordKind(window->handle, arg);
+    return itfMesMngGetRecordKind(window->handle, recordIndex);
 }
 // FUN_0039F7C0
 void evtMessageWindowSetHiddenMask(EvtMessageWindow* window, u32 hiddenMask)
@@ -491,19 +491,20 @@ void evtMessageFreezeSceneModels(void)
   for (res = (ResrcModelChar *)MT_Scene_GetResListHead(1); res != NULL; res = (ResrcModelChar *)res->base.next) {
     speed = 0.0f;
     mdlAnimSetSpeed(res->mdl, 0, speed);
-    MT_Scene_SetResEnabledById(res->base.resTypeId,1);
+    MT_Scene_SetResPausedById(res->base.resTypeId,1);
   }
   for (res = (ResrcModelChar *)MT_Scene_GetResListHead(3); res != NULL; res = (ResrcModelChar *)res->base.next) {
     speed = 0.0f;
     mdlAnimSetSpeed(res->mdl, 0, speed);
-    MT_Scene_SetResEnabledById(res->base.resTypeId,1);
+    MT_Scene_SetResPausedById(res->base.resTypeId,1);
   }
   return;
 }
 
 /* Draws the card split in two halves moving apart. */
+// Provisional name: 'CardSplit': the two card halves moving apart, never ran (the card effect branch)
 // FUN_0039FBD0
-void FUN_0039fbd0(EvtMessageWork* work)
+void evtMessageDrawCardSplit(EvtMessageWork* work)
 {
     EvtMessageCard* card = &work->card;
     RwRGBA color = { 128, 128, 128, 255 };
@@ -611,7 +612,8 @@ void evtMessageDrawCardFlip(EvtMessageWork* work, f32* angle, s32 frame, u32* te
     evtDrawTexturedRect2D(position, size, uv0, uv1, texture, &color, 4.0f, card->depth, 0);
     *angle = 1.6363636f * frame;
 }
-/* The card effect's draw task: the screen fade, the card face (the front texture before 90 degrees, the back one after) and the per-card turn animation. */
+/* Draw task of the Social Link card effect: fades the screen, draws the two card textures (front before 90 degrees of turn, back after) with
+ * their turn animation and the split halves. */
 /* measured: evtMessageUpdateCardEffDrawProcTask opt_loop_invariants on: nd 2 -> 0 (the flipFrame address is formed turn + i * 4 once per iteration). */
 #pragma push
 #pragma opt_loop_invariants on
@@ -675,7 +677,7 @@ void* evtMessageUpdateCardEffDrawProcTask(KwlnTask* task)
                 }
             }
         } else {
-            FUN_0039fbd0(work);
+            evtMessageDrawCardSplit(work);
         }
     }
     return KWLNTASK_CONTINUE;
@@ -683,8 +685,9 @@ void* evtMessageUpdateCardEffDrawProcTask(KwlnTask* task)
 #pragma pop
 /* The card effect's scene effect: the camera's world matrix places it 800 units ahead and 240 (85 for kind 3) units below the view,
  * facing the camera's rotation; kind 6 clears the effect colour's alpha. */
+// Provisional name: 'CardSceneEffect': the EPL effect created in front of the camera is the card effect's; the debug print of camera / light vectors is incidental
 // FUN_003A05B0
-void FUN_003a05b0(EvtMessageWork* work, s32 kind)
+void evtMessageCreateCardSceneEffect(EvtMessageWork* work, s32 kind)
 {
     RwRGBA colorIn;
     RwRGBA colorOut;
@@ -790,95 +793,96 @@ void evtMessageAttachSceneEffect(EvtMessageWork *work, s32 slot, u16 actorId)
 #pragma pop
 
 /* Runs the card effect's acknowledgement text windows; true when the last one is done. */
+// Provisional name: 'CardDialog': the dialog / effect boundary of the card effect's text windows
 // FUN_003A0B50
-u32 FUN_003a0b50(EvtMessageWork* work)
+u32 evtMessageUpdateCardDialog(EvtMessageWork* work)
 {
   s32 messageIndex;
-  u32* phase = &work->card.dialogPhase;
+  u32* dialogPhase = &work->card.dialogPhase;
 
-  switch (*phase) {
+  switch (*dialogPhase) {
   case 0:
     switch (work->kind) {
     case 0:
-      *phase = 1;
+      *dialogPhase = 1;
       break;
     case 1:
       if (FUN_0016dba0(work->eventNo) == 0x0a) {
-        *phase = 7;
+        *dialogPhase = 7;
       }
       else {
-        *phase = 3;
+        *dialogPhase = 3;
       }
       break;
     case 2:
     case 3:
-      *phase = 0xf;
+      *dialogPhase = 0xf;
       break;
     }
     break;
   case 1:
     evtMessageWindowRequest(&work->windowB, 1, -1, -1);
-    *phase = 2;
+    *dialogPhase = 2;
     break;
   case 2:
     if (evtMessageWindowIsDone(&work->windowB) == 1) {
-      *phase = 0xf;
+      *dialogPhase = 0xf;
     }
     break;
   case 3:
     evtMessageWindowRequest(&work->windowB, 2, -1, -1);
-    *phase = 4;
+    *dialogPhase = 4;
     break;
   case 4:
     if (evtMessageWindowIsDone(&work->windowB) == 1) {
-      *phase = 5;
+      *dialogPhase = 5;
     }
     break;
   case 5:
     evtMessageWindowRequest(&work->windowB, 3, -1, -1);
-    *phase = 6;
+    *dialogPhase = 6;
     break;
   case 6:
     if (evtMessageWindowIsDone(&work->windowB) == 1) {
-      *phase = 0xf;
+      *dialogPhase = 0xf;
     }
     break;
   case 7:
     evtMessageWindowRequest(&work->windowB, 4, -1, -1);
-    *phase = 8;
+    *dialogPhase = 8;
     break;
   case 8:
     if (evtMessageWindowIsDone(&work->windowB) == 1) {
-      *phase = 9;
+      *dialogPhase = 9;
     }
     break;
   case 9:
     evtMessageWindowRequest(&work->windowB, 5, -1, -1);
-    *phase = 10;
+    *dialogPhase = 10;
     break;
   case 10:
     if (evtMessageWindowIsDone(&work->windowB) == 1) {
-      *phase = 0xb;
+      *dialogPhase = 0xb;
     }
     break;
   case 0xb:
     messageIndex = work->eventNo * 2 + 6;
     evtMessageWindowRequest(&work->windowB, messageIndex, -1, -1);
-    *phase = 0xc;
+    *dialogPhase = 0xc;
     break;
   case 0xc:
     if (evtMessageWindowIsDone(&work->windowB) == 1) {
-      *phase = 0xd;
+      *dialogPhase = 0xd;
     }
     break;
   case 0xd:
     messageIndex = work->eventNo * 2 + 7;
     evtMessageWindowRequest(&work->windowB, messageIndex, -1, -1);
-    *phase = 0xe;
+    *dialogPhase = 0xe;
     break;
   case 0xe:
     if (evtMessageWindowIsDone(&work->windowB) == 1) {
-      *phase = 0xf;
+      *dialogPhase = 0xf;
     }
     break;
   case 0xf:

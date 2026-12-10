@@ -3,7 +3,7 @@
 
 #include "Utils.h"
 #include "Event/mt_evtNode.h"
-u32 FUN_0036d320(EvtEventWork* work);
+u32 evtMenuDrawsStackedPages(EvtEventWork* work);
 
 /* A menu page handler: the page dispatcher in evtMenuUpdateState calls the one of the entry's page with the result of drawing the page, the
  * previous page id and the menu work, and acts on its result (-1 forces the menu closed, 1 leaves it). One slot type for the 48 slots of
@@ -18,7 +18,7 @@ void FUN_00362100(s32 value, EvtEventWork* work);
 void FUN_00362110(EvtChildNode* child);
 void evtMainUpdateP3EffNodes(u32 frame, EvtEventWork* work);
 void evtMainUpdateRanJumpNodes(u32 frame, EvtEventWork* work);
-s32 FUN_003674b0(s32 mode, s16 key, EvtEventWork* menu);
+s32 evtMenuEditWindowCommit(s32 mode, s16 key, EvtEventWork* menu);
 s32 evtMenuEventSelectCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);
 s32 evtMenuResourcePickCommit(s32 pageResult, s32 prevPageId, EvtEventWork* menu);
 s32 evtMenuValueCommit(s32 pageResult, s32 prevPageId, EvtEventWork* menu);
@@ -28,7 +28,7 @@ s32 evtMenuChoiceCommit(s32 pageResult, s32 prevPageId, EvtEventWork* menu);
 u32 evtMainLoadEventField(EvtEventWork* work);
 void* evtEventViewerProcessSceneRead(KwlnTask* task);
 u32 evtEventViewerUpdateNpcLoad(KwlnTask* task);
-void FUN_0036efb0(void);
+void evtMenuDestroyPcModelRes(void);
 void evtMainSetKeyfree(int enabled);
 void evtMainResetKeyfree(void);
 void evtMenuUpdateDebugCamera(EvtEventWork* unused);
@@ -42,7 +42,7 @@ void evtMainPlayInstantChild(EvtNode* node, EvtChildNode* child, s32 frame, EvtE
 void evtMainUpdateMessageNodes(u32 frame, EvtEventWork* work);
 void evtMainEvaluateFrame(u32 frame, EvtEventWork* work);
 void evtMainUpdateWaitFlags(EvtEventWork* work);
-void FUN_00362120(s32 mode, s32 frame, EvtEventWork* work);
+void evtMainSetResourcesRunning(s32 mode, s32 frame, EvtEventWork* work);
 EvtChildNode* evtWorkFindNextCameraChild(EvtEventWork* work);
 EvtChildNode* evtWorkFindPrevCameraChild(EvtEventWork* work);
 KwlnTask* evtEventViewerCreateTask(KwlnTask* parent, KwlnTask* readerTask);
@@ -50,11 +50,11 @@ void evtNodeDeleteChild(EvtNode* node, EvtChildNode* child);
 EvtNode* evtNodeCreate(s32 kind, EvtEventWork* work);
 s32 evtWorkCountNodesOfKind(s32 kind, EvtEventWork* work);
 s32 evtWorkCountNodes(EvtEventWork* work);
-s32 func_00361f60(s32 mode, EvtEventWork* work);
-void FUN_00362390(EvtEventWork* work);
-void FUN_00362f20(EvtEventWork* work);
-void FUN_00362fa0(EvtEventWork* work);
-void FUN_00362ff0(EvtEventWork* work);
+s32 evtWorkCountChildrenByGroup(s32 mode, EvtEventWork* work);
+void evtMainStepFrameByPad(EvtEventWork* work);
+void evtMainToggleCameraMode(EvtEventWork* work);
+void evtWorkResetOpenMessageWindow(EvtEventWork* work);
+void evtMainFormatMemoryTotalIfPaused(EvtEventWork* work);
 void evtMainPlayKeyedNode(EvtNode* node, EvtChildNode* next, EvtChildNode* active, s32 frame, EvtEventWork* work);
 EvtChildNode* evtUnitUpdateRotChange(u32 frame, EvtNode* node);
 EvtChildNode* evtUnitUpdateScaleChange(u32 frame, EvtNode* node);
@@ -68,8 +68,8 @@ void evtMainUpdateFieldEffNodes(u32 frame, EvtEventWork* work);
 void evtMainUpdateBustUpNodes(u32 frame, EvtEventWork* work);
 void evtMainUpdateJumpNodes(u32 frame, EvtEventWork* work);
 s32 evtMenuPosChangeCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);
-s32 FUN_00367190(s32 mode, s16 arg, EvtEventWork* menu);
-s32 FUN_00367440(s32 mode, s16 arg, EvtEventWork* menu);
+s32 evtMenuControlCameraCommit(s32 mode, s16 arg, EvtEventWork* menu);
+s32 evtMenuSpriteCommit(s32 mode, s16 arg, EvtEventWork* menu);
 s32 evtMenuDirectMoveCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);
 s32 evtMenuBezierEditCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);
 s32 evtMenuIconCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);
@@ -87,16 +87,16 @@ s32 evtMenuFunctionCurveCommit(s32 pageResult, s16 prevPageId, EvtEventWork* men
 s32 evtMenuPresentReceiveCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);
 s32 evtMenuFieldObjAnimCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);
 s32 evtMenuPresentGiveCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);
-s32 FUN_003689c0(s32 mode, s16 arg, EvtEventWork* menu);
+s32 evtMenuDebugCommit(s32 mode, s16 arg, EvtEventWork* menu);
 s32 evtMenuCardEffectCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);
 s32 evtMenuFootstepCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);
 s32 evtMenuSpuSeCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);
 s32 evtMenuMessageCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);
 s32 evtMenuNodeListCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);
 s32 evtMenuProjectCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);
-u32 FUN_0036d470(EvtEventWork* work);
-void* FUN_0036d500(KwlnTask* task);
-void* FUN_0036e140(KwlnTask* task);
+u32 evtMenuGetPageColumnShift(EvtEventWork* work);
+void* evtMenuUpdateFieldEditorWaitState(KwlnTask* task);
+void* evtEventViewerUpdateCustomEvent(KwlnTask* task);
 u32 evtEventViewerUpdateExit(KwlnTask* task);
 void* evtEventViewerUpdatePlay(KwlnTask* task);
 void* evtEventViewerUpdateSetup(KwlnTask* task);
@@ -104,7 +104,7 @@ void* evtEventViewerUpdateWaitLoad(KwlnTask* task);
 void* evtEventViewerUpdateStart(KwlnTask* task);
 void evtMainReleaseEvent(EvtEventWork* work);
 void evtEventViewerDestroyTask(KwlnTask* task);
-void FUN_0036f370(EvtEventWork* work);
+void evtEventViewerBeginSession(EvtEventWork* work);
 
 u32 evtMainIsKeyfreeSet(void);
 

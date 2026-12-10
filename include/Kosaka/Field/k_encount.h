@@ -120,7 +120,7 @@ extern EncounterMapData* gFldEncountMaps;       // 007ce4b4. 0xc8 bytes per map
 extern EncounterGroup* gFldEncountGroups;       // 007ce4b8. Indexed by an area record's unk_06
 
 u32 K_Encount_GetFloorEnemyCount(u16 mapId, u16 flag, u16 areaId);
-u32 K_Encount_001d76e0(u16 mapId, u16 flag, u16 areaId);
+u32 K_Encount_GetFloorEnemyMinCount(u16 mapId, u16 flag, u16 areaId);
 u8 K_Encount_GetFloorObjectCount(u32 mapId, u16 flag, u32 areaId);
 u32 K_Encount_PickEnemyEncounter(u32 mapId, u16 flag, u32 areaId);
 EncounterGroupEntry* K_Encount_PickWeightedObjectEntry(u32 mapId, u16 flag, u32 areaId);

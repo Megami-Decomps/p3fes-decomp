@@ -109,7 +109,7 @@ s32 mtMiscStartKoma(s32, s32, s32, s32, s32, s32, s32);
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
 void mtMiscEndKoma(int param_1);
-void FUN_00397030(s32 slot);
+void mtMiscDestroyKomaSlot(s32 slot);
 void mtMiscDestroyAllKomaSlots(void);
 
 
@@ -149,9 +149,9 @@ typedef struct {
   u32 words[21];
 
 } PolyMovieBlock;
-extern PolyMovieData DAT_006a0cd0;
-extern PolyMovieBlock DAT_006a0cf0;
-extern PolyMovieData DAT_006a0d50;
+extern PolyMovieData sDefaultPmd1Header;
+extern PolyMovieBlock sDefaultPmd2Header;
+extern PolyMovieData sDefaultPmd3Header;
 extern u8 DAT_006a0d70[0x20];
 extern u8 DAT_006a0da0[0x20];
 extern u8 DAT_006a0dd0[0x20];
@@ -260,46 +260,46 @@ EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSour
     source->primaryRecords = pm1->records;
     source->names = NULL;
     source->count1C = 0;
-    source->unk20 = NULL;
-    source->count24 = 0;
-    source->unk28 = NULL;
-    source->unk2C = NULL;
-    source->unk30 = NULL;
+    source->pm1Section02 = NULL;
+    source->pm1Section02Count = 0;
+    source->pm1Section10 = NULL;
+    source->pm1Section11 = NULL;
+    source->pm1Section12 = NULL;
     source->entries = NULL;
     source->entryCount = 0;
-    source->unk3C = NULL;
+    source->pm1Section09 = NULL;
     source->files = NULL;
     source->fileCount = 0;
-    source->unk48 = NULL;
+    source->pm1Section08 = NULL;
     source->count50 = 0;
     source->message = NULL;
     source->nameRefs = NULL;
     source->nameCount = 0;
-    source->unk5C = NULL;
+    source->pm1Section23 = NULL;
     source->cutinTable = NULL;
     for (index = 0; index < source->primary->recordCount; index++) {
         records = source->primaryRecords;
         section = &records[index];
         switch (section->code) {
         case 2:
-            source->unk20 = pm1->image + section->offset;
-            source->count24 = source->primaryRecords[index].count;
+            source->pm1Section02 = pm1->image + section->offset;
+            source->pm1Section02Count = source->primaryRecords[index].count;
             break;
         case 10:
-            source->unk28 = pm1->image + section->offset;
+            source->pm1Section10 = pm1->image + section->offset;
             break;
         case 11:
-            source->unk2C = pm1->image + section->offset;
+            source->pm1Section11 = pm1->image + section->offset;
             break;
         case 12:
-            source->unk30 = pm1->image + section->offset;
+            source->pm1Section12 = pm1->image + section->offset;
             break;
         case EVT_PM1_SECTION_CUSTOM_ENTRIES:
             source->entries = (MtEvtCustomEntry*)(pm1->image + section->offset);
             source->entryCount = source->primaryRecords[index].count;
             break;
         case 9:
-            source->unk3C = pm1->image + section->offset;
+            source->pm1Section09 = pm1->image + section->offset;
             break;
         case EVT_PM1_SECTION_NODE_NAMES:
             source->names = (char (*)[0x20])(pm1->image + section->offset);
@@ -314,14 +314,14 @@ EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSour
             source->fileCount = source->primaryRecords[index].count;
             break;
         case 8:
-            source->unk48 = pm1->image + section->offset;
+            source->pm1Section08 = pm1->image + section->offset;
             break;
         case EVT_PM1_SECTION_NAME_REFS:
             source->nameRefs = (EvtSceneNameRef*)(pm1->image + section->offset);
             source->nameCount = source->primaryRecords[index].count;
             break;
         case 23:
-            source->unk5C = pm1->image + section->offset;
+            source->pm1Section23 = pm1->image + section->offset;
             break;
         case EVT_PM1_SECTION_CUTIN_TABLE:
             if (section->count != 0) {
@@ -342,35 +342,35 @@ EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSour
     } else {
         source->headerRecords = NULL;
     }
-    source->unk8C = NULL;
-    source->count90 = 0;
+    source->pm2Section01 = NULL;
+    source->pm2Section01Count = 0;
     source->times = NULL;
     source->packedRecords = NULL;
     source->recordCount = 0;
-    source->unkB4 = NULL;
-    source->countB8 = 0;
+    source->pm2Section05 = NULL;
+    source->pm2Section05Count = 0;
     source->pathBlocks = NULL;
     source->countC0 = 0;
-    source->unkC4 = NULL;
-    source->countC8 = 0;
-    source->unkCC = NULL;
-    source->countD0 = 0;
-    source->unkD4 = NULL;
-    source->countD8 = 0;
-    source->unkDC = NULL;
-    source->countE0 = 0;
-    source->unkE4 = NULL;
-    source->countE8 = 0;
-    source->unkEC = NULL;
-    source->countF0 = 0;
-    source->unkF4 = NULL;
-    source->countF8 = 0;
+    source->pm2Section14 = NULL;
+    source->pm2Section14Count = 0;
+    source->pm2Section15 = NULL;
+    source->pm2Section15Count = 0;
+    source->pm2Section16 = NULL;
+    source->pm2Section16Count = 0;
+    source->pm2Section17 = NULL;
+    source->pm2Section17Count = 0;
+    source->pm2Section18 = NULL;
+    source->pm2Section18Count = 0;
+    source->pm2Section19 = NULL;
+    source->pm2Section19Count = 0;
+    source->pm2Section20 = NULL;
+    source->pm2Section20Count = 0;
     source->keys = NULL;
     source->keyCount = 0;
-    source->unkFC = NULL;
-    source->count100 = 0;
-    source->unk10C = NULL;
-    source->count110 = 0;
+    source->pm2Section24 = NULL;
+    source->pm2Section24Count = 0;
+    source->pm2Section25 = NULL;
+    source->pm2Section25Count = 0;
     source->blocks = NULL;
     source->count68 = 0;
     if (pm2 == NULL) {
@@ -395,48 +395,48 @@ EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSour
             source->recordCount = source->headerRecords[index].count;
             break;
         case 1:
-            source->unk8C = pm2->image + section->offset;
-            source->count90 = source->headerRecords[index].count;
+            source->pm2Section01 = pm2->image + section->offset;
+            source->pm2Section01Count = source->headerRecords[index].count;
             break;
         case 5:
-            source->unkB4 = pm2->image + section->offset;
-            source->countB8 = source->headerRecords[index].count;
+            source->pm2Section05 = pm2->image + section->offset;
+            source->pm2Section05Count = source->headerRecords[index].count;
             break;
         case EVT_PM2_SECTION_PATH_BLOCKS:
             source->pathBlocks = (EvtBlock30*)(pm2->image + section->offset);
             source->countC0 = source->headerRecords[index].count;
             break;
         case 14:
-            source->unkC4 = pm2->image + section->offset;
-            source->countC8 = source->headerRecords[index].count;
+            source->pm2Section14 = pm2->image + section->offset;
+            source->pm2Section14Count = source->headerRecords[index].count;
             break;
         case 15:
-            source->unkCC = pm2->image + section->offset;
-            source->countD0 = source->headerRecords[index].count;
+            source->pm2Section15 = pm2->image + section->offset;
+            source->pm2Section15Count = source->headerRecords[index].count;
             break;
         case 16:
-            source->unkD4 = pm2->image + section->offset;
-            source->countD8 = source->headerRecords[index].count;
+            source->pm2Section16 = pm2->image + section->offset;
+            source->pm2Section16Count = source->headerRecords[index].count;
             break;
         case 17:
-            source->unkDC = pm2->image + section->offset;
-            source->countE0 = source->headerRecords[index].count;
+            source->pm2Section17 = pm2->image + section->offset;
+            source->pm2Section17Count = source->headerRecords[index].count;
             break;
         case 18:
-            source->unkE4 = pm2->image + section->offset;
-            source->countE8 = source->headerRecords[index].count;
+            source->pm2Section18 = pm2->image + section->offset;
+            source->pm2Section18Count = source->headerRecords[index].count;
             break;
         case 19:
-            source->unkEC = pm2->image + section->offset;
-            source->countF0 = source->headerRecords[index].count;
+            source->pm2Section19 = pm2->image + section->offset;
+            source->pm2Section19Count = source->headerRecords[index].count;
             break;
         case 20:
-            source->unkF4 = pm2->image + section->offset;
-            source->countF8 = source->headerRecords[index].count;
+            source->pm2Section20 = pm2->image + section->offset;
+            source->pm2Section20Count = source->headerRecords[index].count;
             break;
         case 24:
-            source->unkFC = pm2->image + section->offset;
-            source->count100 = source->headerRecords[index].count;
+            source->pm2Section24 = pm2->image + section->offset;
+            source->pm2Section24Count = source->headerRecords[index].count;
             break;
         case EVT_PM2_SECTION_KEYS:
             source->keys = (EvtSceneKey*)(pm2->image + section->offset);
@@ -444,8 +444,8 @@ EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSour
             printf("object table set ok.\n");
             break;
         case 25:
-            source->unk10C = pm2->image + section->offset;
-            source->count110 = source->headerRecords[index].count;
+            source->pm2Section25 = pm2->image + section->offset;
+            source->pm2Section25Count = source->headerRecords[index].count;
             break;
         case EVT_PM2_SECTION_BEZIER_PATHS:
             source->blocks = (EvtBezierPath*)(pm2->image + section->offset);
@@ -521,39 +521,42 @@ void evtSceneSourceRelease(EvtSceneSource* source, EvtMessageWindow* messageWind
     }
     return;
 }
+// Provisional name: 'DefaultPm1': the stand-in PM1 table (copies the 0x20-byte default sDefaultPmd1Header into a pool block) used when an event has no PM1 file
 // FUN_00394CE0
-EvtMovieFile* FUN_00394ce0(EvtMovieFile** outBlock)
+EvtMovieFile* evtPMCreateDefaultPm1(EvtMovieFile** outTable)
 {
     EvtMovieFile* block;
     PolyMovieData defaults;
-    defaults = DAT_006a0cd0;
+    defaults = sDefaultPmd1Header;
     block = evtAllocPooled(0x20,EVT_POOL_PM1);
     FUN_00521250(block,&defaults,0x20);
-    *outBlock = block;
+    *outTable = block;
     return block;
 }
 
+// Provisional name: 'DefaultPm2': same for PM2
 // FUN_00394D60
-EvtMovieFile* FUN_00394d60(EvtMovieFile** outBlock)
+EvtMovieFile* evtPMCreateDefaultPm2(EvtMovieFile** outTable)
 {
     EvtMovieFile* block;
     PolyMovieBlock defaults;
-    defaults = DAT_006a0cf0;
+    defaults = sDefaultPmd2Header;
     block = evtAllocPooled(0x54,EVT_POOL_PM2);
     FUN_00521250(block,&defaults,0x54);
-    *outBlock = block;
+    *outTable = block;
     return block;
 }
 
+// Provisional name: 'DefaultPm3': same for PM3
 // FUN_00394DF0
-EvtMovieFile* FUN_00394df0(EvtMovieFile** outBlock)
+EvtMovieFile* evtPMCreateDefaultPm3(EvtMovieFile** outTable)
 {
     EvtMovieFile* block;
     PolyMovieData defaults;
-    defaults = DAT_006a0d50;
+    defaults = sDefaultPmd3Header;
     block = evtAllocPooled(0x20,EVT_POOL_PM3);
     FUN_00521250(block,&defaults,0x20);
-    *outBlock = block;
+    *outTable = block;
     return block;
 }
 
@@ -627,8 +630,9 @@ s32 datIsFlagSet(s32 bit)
     return (s32)(datGetFlag(bit) != 0);
 }
 
+// Provisional name: a thin forwarder: the name rests on the callee effMiscRandRange(NULL, max); the sibling evtPickWeightedIndex's comment quotes mtMiscRandomRange(100)
 // FUN_00395200
-s32 FUN_00395200(s32 max)
+s32 mtMiscRandomRange(s32 max)
 {
     return effMiscRandRange(NULL, max);
 }
@@ -745,8 +749,9 @@ void FUN_00395420(void)
 
 }
 
+// Provisional name: 'RequestBustUp': the packed id (group << 16
 // FUN_00395430
-void FUN_00395430(EvtEventWork* work, s32 mode, s32 high, s32 mid, s32 low)
+void mtMiscRequestBustUp(EvtEventWork* work, s32 mode, s32 high, s32 mid, s32 low)
 {
     if (high > 0xff || high < 0) {
         high = 0;
@@ -766,8 +771,9 @@ void FUN_00395430(EvtEventWork* work, s32 mode, s32 high, s32 mid, s32 low)
     work->flags |= EVT_FLAG_BUSTUP_BUSY;
 }
 
+// Provisional name: 'DismissBustUp': bank slot close by channel (0x400, +0x100 for channel 1); the bust-up meaning is the caller's node kind and the applied flag
 // FUN_003954E0
-void FUN_003954e0(int channel)
+void mtMiscDismissBustUp(int channel)
 {
     int object;
     u32 flags;
@@ -889,8 +895,9 @@ void mtMiscDrawDebugAxes(EvtEventWork* work)
   }
 }
 
+// Provisional name: 'RequestResourceAxes': debug axes request (pairs with evtDrawResourceAxes)
 // FUN_00395910
-void FUN_00395910(EvtEventWork* work)
+void mtMiscRequestResourceAxes(EvtEventWork* work)
 {
     if (work != NULL) {
         work->resAxisRequest = 1;
@@ -909,7 +916,9 @@ void mtMiscRequestDebugPath(EvtEventWork* work, const EvtBezierPath* path, s32 s
 
 #pragma push
 #pragma opt_loop_invariants on
-/* The debug view of the event camera path: the control points as spheres (end points) and axes (handles), then every segment sampled into 20 line pieces.
+/* Debug view of the event editor's Bezier path: when pathRequest is 1 draws a sphere on every anchor point (the selected point larger and blue)
+ * and axes on the control points, then draws each segment as 20 straight steps of MT_Scene_EvalCubicBezier with RwIm3D lines, and clears
+ * pathRequest.
  * measured: opt_loop_invariants on hoists `segment * 3` into the saved `$s5` (204 -> 59 edits, frame 0x700 -> 0x710); the two highlight colours are one `colors[2]` array (separate locals put the point below them); the segment end is `next = t; next += step` (a plain `t + 0.05f` argument puts the constant first in `add.s`). */
 #pragma push
 #pragma opt_loop_invariants on
@@ -1105,8 +1114,9 @@ void mtMiscRequestCurvePreview(EvtEventWork* work, const RwV4d* curve)
     work->activeFunctionCurve = curve;
 }
 
+// Provisional name: 'RequestEffectAtPosition': which effect (a polygon-movie marker raised by 1.2 x scale)
 // FUN_00396270
-void FUN_00396270(f32 scale, EvtEventWork* work, RwV3d* position)
+void mtMiscRequestEffectAtPosition(f32 scale, EvtEventWork* work, RwV3d* position)
 {
   RwV3d offset;
 
@@ -1137,7 +1147,7 @@ void* mtMiscUpdateEventDraw3DTask(KwlnTask* task)
     mtMiscDrawDebugQuad(work);
     mtMiscDrawDebugAxes(work);
     if (work->resAxisRequest == 1) {
-      FUN_00386e50();
+      evtDrawResourceAxes();
       work->resAxisRequest = 0;
     }
     if (work->effectPending == 1) {
@@ -1562,7 +1572,7 @@ void mtMiscEndKoma(s32 slot)
                 break;
             case 1:
             case 2:
-                FUN_00397030(slot);
+                mtMiscDestroyKomaSlot(slot);
                 break;
             default:
                 func_00111500(*taskSlot);
@@ -1573,8 +1583,9 @@ void mtMiscEndKoma(s32 slot)
         }
     }
 }
+// Provisional name: 'DestroyKomaSlot': what a koma is (retail string 'koma_Manager'; the slot is a cut-in task slot)
 // FUN_00397030
-void FUN_00397030(s32 slot)
+void mtMiscDestroyKomaSlot(s32 slot)
 {
     KwlnTask* manager;
     KwlnTask** base;

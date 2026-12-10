@@ -5,6 +5,9 @@
 #include "Utils.h"
 
 typedef struct RpMaterial RpMaterial;
+typedef struct RpClump RpClump;
+typedef struct RpWorld RpWorld;
+typedef struct RpHAnimHierarchy RpHAnimHierarchy;
 typedef struct HCdvd HCdvd;
 
 // 44 bytes. Render-list entry used by the field clump material callbacks.
@@ -75,9 +78,13 @@ typedef struct KClumpSoundWork
 } KClumpSoundWork;
 typedef char KClumpSoundWorkSizeCheck[(sizeof(KClumpSoundWork) == 0xd0) ? 1 : -1];
 
-void func_001a8140(void* object, u32 mode);
-void func_001a7b50(void* stateData, u32 mode);
-void K_Clump_RenderVisibleAtomics(void* object);
+void K_Clump_DrawBlendPass(KClumpFreeState* state, u32 mode);
+void K_Clump_DrawPrimaryPass(KClumpFreeState* state, u32 mode);
+void K_Clump_DrawSecondaryPass(KClumpFreeState* state, u32 mode);
+void K_Clump_RenderVisibleAtomics(RpClump* object);
+void* K_Clump_CreateBuckets(RpClump* sourceClump);
+void K_Clump_UpdateObjects(RpClump* clump, RpHAnimHierarchy* hierarchy);
+u32 K_Clump_GeometryHasMatUsrData(RpWorld* geometry, const char* name);
 void K_Clump_AddMaterialNode(KClumpNodeList* entries, const KClumpMaterialNode* source);
 void K_Clump_ClearNodeList(KClumpNodeList* list);   /* empties the list */
 void K_FldFrame_DrawSortedTransNodes(KClumpNodeList* list);
@@ -99,9 +106,9 @@ void K_Clump_GetIntUsrDataAt(KClumpIntPropertyResult* result, void* object, cons
 s32 K_Clump_MatUsrDataGetInt(const RpMaterial* material, const char* name);
 u32 K_Clump_MatUsrDataHasData(const RpMaterial* material, const char* name);
 
-void* K_Clump_FindIntUsrDataFrame(void* object, const char* name, s32 value);
+void* K_Clump_FindIntUsrDataFrame(RpClump* object, const char* name, s32 value);
 
-u32 func_001a7660(const KClumpFreeState* state);
+u32 K_Clump_HasBlendPassEntries(const KClumpFreeState* state);
 void K_Clump_FreeState(KClumpFreeState* state);
 u32 K_Clump_StateFlagIsSet(const KClumpFreeState* state);
 

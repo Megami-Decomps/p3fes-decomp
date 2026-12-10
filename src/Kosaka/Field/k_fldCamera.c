@@ -865,8 +865,9 @@ u32 K_Encount_GetFloorEnemyCount(u16 mapId, u16 flag, u16 areaId)
     return result;
 }
 
+// Provisional name: 'MinCount': EncounterAreaData.unk_02 is only seen as a refill threshold (value 2 in the three traced records)
 // FUN_001d76e0
-u32 K_Encount_001d76e0(u16 mapId, u16 flag, u16 areaId)
+u32 K_Encount_GetFloorEnemyMinCount(u16 mapId, u16 flag, u16 areaId)
 {
     u32 result;
     int map;

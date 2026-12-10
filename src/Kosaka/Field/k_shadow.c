@@ -464,7 +464,7 @@ void* K_FldShadow_UpdateShadowMapTask(KwlnTask* fldShadowMapTask)
                                 scale = 1.1f * projectionDistance;
                                 RwCameraSetFarClipPlane(camera, 10.0f * scale);
                                 RwCameraSetNearClipPlane(camera, 0.001f * scale);
-                                if (func_001a01c0() == 1)
+                                if (K_Scene_IsDarkHourField() == 1)
                                 {
                                     viewWindow.x = 2.0f * (1.1f * projectionDistance);
                                     viewWindow.y = 2.0f * (1.1f * projectionDistance);
@@ -610,7 +610,7 @@ void* K_FldShadow_UpdateShadowMapTask(KwlnTask* fldShadowMapTask)
                                 scale = 1.1f * projectionDistance;
                                 RwCameraSetFarClipPlane(camera, 10.0f * scale);
                                 RwCameraSetNearClipPlane(camera, 0.001f * scale);
-                                if (func_001a01c0() == 1)
+                                if (K_Scene_IsDarkHourField() == 1)
                                 {
                                     viewWindow.x = 2.0f * (1.1f * projectionDistance);
                                     viewWindow.y = 2.0f * (1.1f * projectionDistance);

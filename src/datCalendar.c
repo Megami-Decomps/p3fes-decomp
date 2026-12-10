@@ -172,7 +172,7 @@ extern s32 clndGetDayOfMonthFromDaysSinceApr5(s32 daysSinceApr5);
 extern void btlRollPartyFatigue(void);
 extern CalendarDateTable* func_003bd890(void);
 extern CalendarFlagTable* func_003bd8a0(void);
-extern void func_001a5cd0(void);
+extern void K_Misc_UpdateDayTypeFlags(void);
 extern KwlnTask* comuTimerCreateProcessTask(KwlnTask* parent, u8 time);
 extern KwlnTask* K_Field_CreateRootTask(KwlnTask* parent, ...);
 
@@ -1992,7 +1992,7 @@ KwlnTask* clndAsaSeq(KwlnTask* clndTask)
         {
             datSetFlag(FLG_CLND_CONDITION_UPDATE_DONE, true);
             clndUpdatePartyConditions();
-            func_001a5cd0();
+            K_Misc_UpdateDayTypeFlags();
         }
         if (datGetFlag(FLG_CLND_SCHEDULED_CONDITION_DONE) == 0)
         {
@@ -2389,7 +2389,7 @@ typedef struct
     u16 minorId; // 0x02. Field minor id (gGlobalWork.savedFldMinorId)
     u16 unk_04;
     u16 unk_06; // 0x06. Never written by either writer (clndEnterSavedLocation, the calendar task): K_Seq_CallField passes it on as params[3]
-                // (K_Field_CreateRootTask, then FUN_003b58c0 -> MtScene.unk_14). Measured on retail (5/11 lounge load): 0, and the lounge's NPC models load;
+                // (K_Field_CreateRootTask, then MT_Scene_SetFieldVariant -> MtScene.unk_14). Measured on retail (5/11 lounge load): 0, and the lounge's NPC models load;
                 // a nonzero value names a field pack that doesn't exist and they don't. A port must zero this local (stack garbage otherwise).
     u16 altMinorId; // 0x08. Alternate minor id, 0: the field root derives it with K_Fldrc_GetAltMinorId
     u8 reserved[0x12];

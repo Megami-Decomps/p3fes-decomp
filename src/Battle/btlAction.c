@@ -5122,7 +5122,7 @@ void btlActionUpdateStateReinforce(BtlAction* action)
     } else {
         unit->flags2 |= BTLUNIT_FLAG2_UPDATE;
         unit->flags2 |= 8;
-        unit->resTypeId = MT_Scene_003b6000(charId, unit->mdl);
+        unit->resTypeId = MT_Scene_CreateResModelCharDefault(charId, unit->mdl);
         SceneDraw_SetDirectionalOnly(unit->resTypeId, 1);
         FUN_00287b20(unit, BTLUNIT_MODEL_FULL_SHADOW);
         btlUnitUpdateIdleAnimFromStatus(unit, 0);

@@ -11,7 +11,7 @@ typedef struct EvtMovieSection EvtMovieSection;
 typedef struct EvtPMReaderWork
 {
     s32 state;                  // 0x00
-    s32 useAllocatedTables;     // 0x04: 1 = states 2 / 4 allocate default PM2 / PM3 tables (FUN_00394d60 / FUN_00394df0) instead of requesting the files
+    s32 useAllocatedTables;     // 0x04: 1 = states 2 / 4 allocate default PM2 / PM3 tables (evtPMCreateDefaultPm2 / evtPMCreateDefaultPm3) instead of requesting the files
     s32 loadDirectory;          // 0x08
     u32 eventId;                // 0x0c
     u32 variantId;              // 0x10
@@ -41,8 +41,8 @@ typedef struct EvtPMCounter
 typedef char EvtPMCounter_size_must_be_0x08[sizeof(EvtPMCounter) == 0x08 ? 1 : -1];
 
 // Frame counter helpers (mt_evtPMFileReader.c): restart with a limit; step it, returns 1 once the limit is reached.
-void FUN_00398390(EvtPMCounter* counter, u32 limit);
-u32 FUN_003983a0(EvtPMCounter* counter);
+void evtPMCounterStart(EvtPMCounter* counter, u32 limit);
+u32 evtPMCounterStep(EvtPMCounter* counter);
 
 typedef struct KwlnTask KwlnTask;
 KwlnTask* evtPMFileReaderCreateTask(u32 eventId, u32 variantId, u32 subVariantId, u32 useAllocatedTables);
@@ -52,8 +52,8 @@ EvtPMReaderWork* evtPMFileReaderGetWork(KwlnTask* task);
 
 u32 evtPMFileReaderIsReady(KwlnTask* task);
 
-u32 func_00398140(KwlnTask* task, s32* outFirst, s32* outSecond, s32* outByte, s32* outHalf);
+u32 evtPMFileReaderGetEventField(KwlnTask* task, s32* outFirst, s32* outSecond, s32* outByte, s32* outHalf);
 
-u32 func_003982d0(KwlnTask* task);
+u32 evtPMFileReaderIsKnownEventKey(KwlnTask* task);
 
 #endif

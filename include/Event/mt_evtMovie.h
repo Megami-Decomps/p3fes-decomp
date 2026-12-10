@@ -36,8 +36,8 @@ void evtPMBuildFilePaths(int eventNo, int partNo, char* pm1Path, char* pm2Path, 
 
 // Fresh copies of the default polygon-movie tables, used when a movie has no file of its own: the first and third table
 // are 0x20 bytes, the second 0x54 bytes. Each allocates the block, stores it through the argument and returns it.
-EvtMovieFile* FUN_00394ce0(EvtMovieFile** outBlock);
-EvtMovieFile* FUN_00394d60(EvtMovieFile** outBlock);
-EvtMovieFile* FUN_00394df0(EvtMovieFile** outBlock);
+EvtMovieFile* evtPMCreateDefaultPm1(EvtMovieFile** outBlock);
+EvtMovieFile* evtPMCreateDefaultPm2(EvtMovieFile** outBlock);
+EvtMovieFile* evtPMCreateDefaultPm3(EvtMovieFile** outBlock);
 
 #endif

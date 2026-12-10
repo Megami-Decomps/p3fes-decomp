@@ -135,7 +135,7 @@
 #define FLG_EVENT_GAMEOVER_CHOICE               5139 // idx 160 (1 << 19). medium: the player's answer on the Game Over screen: "CustomEvent GameOver" (evtCustomEventUpdateGameOverTask) clears it for the first choice and sets it for the second; gmRootUpdate (state 2) restarts the calendar when it is set and the opening when it is clear
 #define FLG_FIELD_ENEMY_SPAWN_OFF               5141 // idx 160 (1 << 21). no random field enemies and no Reaper while set
 #define FLG_CAMP_PORTAL_ITEM_USED               5143 // idx 160 (1 << 23). a portal item (consumable effect 0xe9) was used from the camp: the camp closes and the field runs a script
-#define FLG_EVENT_PLAYING                       5145 // idx 160 (1 << 25). an event scene is playing: set when the event viewer starts its session (FUN_0036f370, called by evtEventViewerUpdateStart), cleared by evtEventViewerDestroyTask; fclBankManagerCloseAllAndFlush ends the bust-up slots only while it is clear
+#define FLG_EVENT_PLAYING                       5145 // idx 160 (1 << 25). an event scene is playing: set when the event viewer starts its session (evtEventViewerBeginSession, called by evtEventViewerUpdateStart), cleared by evtEventViewerDestroyTask; fclBankManagerCloseAllAndFlush ends the bust-up slots only while it is clear
 #define FLG_SFD_ALLOC_MAY_FAIL                  5146 // idx 160 (1 << 26). set around the SFD movie's buffer allocations: H_ChkMem_RwAllocateRaw returns NULL instead of asserting
 #define FLG_BATTLE_MC                           5147 // idx 160 (1 << 27)
 #define FLG_CLND_CONDITION_UPDATED              5148 // idx 160 (1 << 28). clndUpdatePartyConditions finished the night's condition update (clndUpdateDayChgDrawTask consumes it)

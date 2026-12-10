@@ -18,7 +18,7 @@
 #include "Event/mt_evtIds.h"
 #include "Event/mt_evtMenuIds.h"
 /* The effect-preview start (mt_misc.c: work, two page values) stays unprototyped here: retail rereads both page values for the call, which a
- * prototyped call does not (measured: 20 edit instructions in FUN_00373700 with the prototype). */
+ * prototyped call does not (measured: 20 edit instructions in evtMenuEditWindowPage with the prototype). */
 void mtMiscRequestDebugQuad();
 /* Value slots of an edit window (the debug box): integer and float entries. */
 extern s32* func_001a41b0(u32 window, s32 index);
@@ -177,7 +177,7 @@ typedef struct EvtMenuClampWork {
 } EvtMenuClampWork;
 extern RwRGBA sEvtResPickModelFlashColor;
 extern RwRGBA sEvtResPickEffectFlashColor;
-extern u8 DAT_007cce78[5];
+extern u8 sNullText[5];
 extern s32 gEvtBezierPointCursor;
 /* The event menu's resource picker (evtMenuOpenUnitPickWindow): its list-box window, the value field of that window, the resource ids it lists
  * (up to 0x1e, from resource lists 3 and 1), how many there are and which one is selected. */
@@ -229,8 +229,8 @@ void FUN_00100710(u32 task,RwV2d pos);
 void FUN_00100740(u32 task,RwRect rect);
 void FUN_00100770(u32 task,f32 zOffset);
 void FUN_00100780(u32 task,RwRGBA color);
-void FUN_00386110(RwV3d** outPosition, RwV3d** outTarget);
-void FUN_00386210(RwV3d** outPosition, RwV3d** outTarget);
+void evtMenuGetMovePosWindowVectors(RwV3d** outPosition, RwV3d** outTarget);
+void evtMenuGetKubiWindowVectors(RwV3d** outPosition, RwV3d** outTarget);
 // Text of a float value slot (mdlEffect.c).
 extern u32 FUN_00530da0(f32 value);
 
@@ -414,7 +414,7 @@ code drawItem;
   u32 callbackValue;
 
   height = 0;
-  FUN_00385990(menu,column * 0xc,row * 0xc,widthColumns * 0xc,rowCount * 0xc,
+  evtMenuPlacePanel(menu,column * 0xc,row * 0xc,widthColumns * 0xc,rowCount * 0xc,
                evtMenuLayerDepth(menu->layer) + 1.0f);
   if (drawHeader != 0) {
     added = drawHeader(column,row,menu);
@@ -677,7 +677,7 @@ u32 evtMenuMotionChangeDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 }
 
 
-/* Counts the animations of one slot that a model has loaded (ids 0..0x3f); the motion pages of evtMenuMotionChangeDrawRow and FUN_00382f30 both expand it. */
+/* Counts the animations of one slot that a model has loaded (ids 0..0x3f); the motion pages of evtMenuMotionChangeDrawRow and evtMenuAnimParamsDrawRow both expand it. */
 static inline s32 evtMenuCountAnims(Model* model, u16 slot)
 {
     s32 i;
@@ -1265,7 +1265,7 @@ void evtMenuMessageDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu)
             y = row * 12;
             depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 12, y, depth, style, sMessageNumberFormat, number);
-            if (FUN_0039f750(&menu->messageWindow, number) == 0) {
+            if (evtMessageWindowGetRecordKind(&menu->messageWindow, number) == 0) {
                 depth = evtMenuLayerDepth(menu->layer);
                 evtMenuDrawText((column + 18) * 12, y, depth, style, "(NORMAL)");
             } else {
@@ -1294,7 +1294,7 @@ void evtMenuMessageDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu)
                     evtMenuDrawText((column + 9) * 12, y, depth, style, "(OFF -1)");
                 }
                 if (groupBase != 0xffff) {
-                    if (FUN_0039f750(&menu->messageWindow, number + groupBase) == 0) {
+                    if (evtMessageWindowGetRecordKind(&menu->messageWindow, number + groupBase) == 0) {
                         depth = evtMenuLayerDepth(menu->layer);
                         evtMenuDrawText((column + 18) * 12, y, depth, style, "(NORMAL)");
                     } else {
@@ -1487,10 +1487,10 @@ s32 evtMenuMessagePage(s32 column, s32 row, EvtEventWork *menu)
                 return 1;
             }
             if (group == 0) {
-                if (FUN_0039f750(&menu->messageWindow, number) == 0) {
+                if (evtMessageWindowGetRecordKind(&menu->messageWindow, number) == 0) {
                     return 1;
                 }
-            } else if (FUN_0039f750(&menu->messageWindow, number) == 1) {
+            } else if (evtMessageWindowGetRecordKind(&menu->messageWindow, number) == 1) {
                 return 1;
             }
         }
@@ -1965,8 +1965,9 @@ s32 evtMenuEditSpriteChild(EvtEventWork* menu)
  * kinds keep the page open, the default arm ends it on Start; ending kills the edit window and returns 1.
  * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
  * (Circle: the page is popped). */
+// Provisional name: 'SpritePage' = the TMX sprite editor page (a switch on node kind; for kind 24 the sprite editor FUN_00372c40)
 // FUN_00373590
-u32 FUN_00373590(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
+u32 evtMenuSpritePage(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
 {
   s32 kind;
   s8 result;
@@ -2020,14 +2021,18 @@ u32 FUN_00373590(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
 }
 
 
-/* Page update of the debug event menu's edit windows: copies the window's values into the menu fields (pages 0-18), and drives the
- * camera, position and resource previews of pages 4, 8, 9, 10 and 12. CIRCLE cancels (returns -1), CROSS commits.
- * measured: FUN_00373700 11 -> 0 nd with opt_dead_assignments off (retail keeps the cleared RwV3d of page 4, which nothing reads; the pragma
+/* Update of the debug list-box windows the editor opens for parameter sets (menu->editWindow, kind in menu->value16c: bust-up, field number, PC
+ * control, light, effect create / move / alpha, position / target, camera, unit select, use counter, kubi rotation, pad action, unit alpha /
+ * scale, spu file): copies the window values into menu->fields every frame and runs the live preview of the kinds that have one (light burst,
+ * position and rotation pads, camera, resource cycling); Cross commits, Circle cancels. Returns 0 (no input: the dispatcher goes on to the next
+ * stacked page), 1 (Cross: the commit handler runs) or -1 (Circle: the page is popped).
+ * measured: evtMenuEditWindowPage 11 -> 0 nd with opt_dead_assignments off (retail keeps the cleared RwV3d of page 4, which nothing reads; the pragma
  * also puts the page-4 camera offset's constant load ahead of the loads). */
 #pragma push
 #pragma opt_dead_assignments off
+// Provisional name: the window-kind list (bust-up, light, effect, camera, unit select...) of this page; 329 lines read by structure
 // FUN_00373700
-s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
+s32 evtMenuEditWindowPage(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
 {
     s32 result;
     f32 moveStep;
@@ -2105,12 +2110,12 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
         angles.y = menu->fields.f[6];
         angles.x = menu->fields.f[7];
         angles.z = 0.0f;
-        FUN_0038b550(menu->lightBurst, &ambient, &directional, &angles);
+        evtLightBurstApply(menu->lightBurst, &ambient, &directional, &angles);
         {
             RwV3d unused = {0.0f, 0.0f, 0.0f};
 
             camera = kwlnGetMainCamera();
-            FUN_0038b600(&matrix, &angles);
+            evtBuildLightDirMatrix(&matrix, &angles);
             if (camera != NULL) {
                 RwV3d shift;
                 RwMatrix* ltm = RwFrameGetLTM(camera->object.object.parent);
@@ -2122,7 +2127,7 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
             }
         }
         mtMiscRequestDebugAxes(10.0f, menu, &matrix);
-        FUN_003625e0(menu);
+        evtMenuFlyCameraStep(menu);
         break;
     case 5:
         menu->fields.i[0] = *func_001a41b0(menu->editWindow, 2);
@@ -2152,9 +2157,9 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
             moveStep *= 5.0f;
             turnStep *= 5.0f;
         }
-        FUN_003625e0(menu);
-        FUN_0038a7c0(&at, &right);
-        FUN_00386110(&position, &aim);
+        evtMenuFlyCameraStep(menu);
+        evtGetCameraFlatAxes(&at, &right);
+        evtMenuGetMovePosWindowVectors(&position, &aim);
         if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_UP) {
             position->x = position->x + at.x * moveStep;
             position->y = position->y + at.y * moveStep;
@@ -2194,7 +2199,7 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
             printf("pad l3 nyuuryoku\n");
             if ((kind == EVT_NODE_KIND_P3EFF && child->payload.kindP3eff.mode == 0 && child->payload.kindP3eff.byte03P3eff == 1) ||
                 kind == EVT_NODE_KIND_UNIT || kind == EVT_NODE_KIND_PACK_UNIT) {
-                FUN_00362f20(menu);
+                evtMainToggleCameraMode(menu);
             }
         }
         if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_SQUARE) {
@@ -2219,8 +2224,8 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
         RwV3d cameraPosition;
         RwV3d cameraAngles;
 
-        FUN_003625e0(menu);
-        FUN_00386210(&position, &aim);
+        evtMenuFlyCameraStep(menu);
+        evtMenuGetKubiWindowVectors(&position, &aim);
         if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_RIGHT) {
             aim->y = aim->y - 2.0f;
         } else if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_LEFT) {
@@ -2292,11 +2297,11 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
         break;
     case EVT_EDIT_WINDOW_UNIT_PICK:
         table = NULL;
-        FUN_003625e0(menu);
-        FUN_00386390(&table, &count, &index, &value);
+        evtMenuFlyCameraStep(menu);
+        evtMenuGetUnitPickState(&table, &count, &index, &value);
         res = MT_Scene_GetRes(table[*index]);
         if (res != NULL) {
-            FUN_00396270(45.0f, menu, &res->position);
+            mtMiscRequestEffectAtPosition(45.0f, menu, &res->position);
         }
         if (FUN_003863c0() == 1) {
             if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) {
@@ -2326,13 +2331,13 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
             menu->editWindow = 0;
             switch (page) {
             case EVT_EDIT_WINDOW_LIGHT:
-                FUN_0038b140(menu->lightBurst);
+                evtLightBurstRelease(menu->lightBurst);
                 break;
             case EVT_EDIT_WINDOW_CAMERA_DIRECT:
                 FUN_0038a620(menu, 2);
                 break;
             case EVT_EDIT_WINDOW_MOVE_POSITION:
-                FUN_0038a0c0(menu, EVT_CAMERA_MODE_SECONDARY);
+                evtSetCameraMode(menu, EVT_CAMERA_MODE_SECONDARY);
                 break;
             }
             return -1;
@@ -2340,7 +2345,7 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
     } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) && menu->editWindow != 0) {
         switch (page) {
         case EVT_EDIT_WINDOW_MOVE_POSITION:
-            FUN_0038a0c0(menu, EVT_CAMERA_MODE_SECONDARY);
+            evtSetCameraMode(menu, EVT_CAMERA_MODE_SECONDARY);
             break;
         }
         kwlnTaskDestroyWithHierarchy((KwlnTask*)menu->editWindow);
@@ -2450,7 +2455,7 @@ void evtMenuResourcePickDrawRow(s32 column, s32 row, u32 index, EvtEventWork* me
                 }
               }
               else {
-                FUN_00396270(50.0f,menu,&res->base.position);
+                mtMiscRequestEffectAtPosition(50.0f,menu,&res->base.position);
               }
             }
             if (count == index) {
@@ -2491,7 +2496,7 @@ s32 evtMenuResourcePickPage(s32 column, s32 row, EvtEventWork* menu)
     if (resourceCount + 1 < 13) {
         maxVisible = resourceCount + 1;
     }
-    FUN_003625e0(menu);
+    evtMenuFlyCameraStep(menu);
     itemCount = resourceCount + 1;
     evtMenuMoveListCursor(&menu->listTop, &menu->cursorRow, itemCount, maxVisible, 0, 0x4000, 0x1000);
     evtMenuMoveListCursor(NULL, NULL, 1, 1, 0, 0x2000, 0x8000);
@@ -2963,7 +2968,7 @@ void evtMenuFrameValueDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu
 
 /* Frame number page: shows menu->value16c between lowerBound and upperBound; L,R = +-1, U,D = +-10, L1,R1 = +-100,
  * Square = the current frame, Start toggles camera focus / unlock; applies the scene visibility for the chosen frame
- * (FUN_00362240); Cross confirms, Circle cancels.
+ * (evtMainRefreshResourcesPaused); Cross confirms, Circle cancels.
  * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
  * (Circle: the page is popped). */
 // FUN_00375D70
@@ -3009,7 +3014,7 @@ u32 evtMenuFrameValuePage(s32 column, s32 row, EvtEventWork* menu)
     }
     if ((gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_START) && menu->frame != menu->value16c) {
         menu->frame = menu->value16c;
-        FUN_00362240(menu);
+        evtMainRefreshResourcesPaused(menu);
     }
     return 0;
 }
@@ -3036,7 +3041,7 @@ u32 evtMenuChildListDrawTitle(s32 column, s32 row, EvtEventWork* menu)
         f32 depth;
 
         if (code == 0x15) {
-            menu->textCursor = DAT_007cce78;
+            menu->textCursor = sNullText;
             menu->textAdvance = 0;
             depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText(column * 12, y, depth, 0xe, "%s", menu->textCursor);
@@ -3123,7 +3128,7 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
       case EVT_NODE_KIND_MG1:
       case EVT_NODE_KIND_MG2:
       case EVT_NODE_KIND_EPL:
-        value = child->unk_02;
+        value = child->duration;
         break;
       }
       evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%4d", value);
@@ -3134,11 +3139,11 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
         if (menu->node->byte22 != 3) {
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " ---");
         } else {
-          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%4d", child->unk_02);
+          evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%4d", child->duration);
         }
         break;
       default:
-        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%4d", child->unk_02);
+        evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "%4d", child->duration);
         break;
       }
       break;
@@ -4029,11 +4034,11 @@ s32 evtMenuChildListPage(s32 column, s32 row, EvtEventWork* menu)
         if (HPAD_CHKBTN_PRESSED(HPAD_PORT_1, HPAD_BTN_TRIANGLE)) {
             if (buttons & HPAD_BTN_SELECT) {
                 printf("all copy\n");
-                FUN_00389b50(node);
+                evtChildTemplateCopy(node);
             }
             if (HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, HPAD_BTN_START)) {
                 printf("all paste\n");
-                FUN_00389d80(menu, node);
+                evtChildTemplatePaste(menu, node);
             }
         } else {
             if (buttons & HPAD_BTN_SQUARE) {
@@ -4042,13 +4047,13 @@ s32 evtMenuChildListPage(s32 column, s32 row, EvtEventWork* menu)
             if (buttons & HPAD_BTN_SELECT) {
                 child = evtMenuGetSelectedChild(menu);
                 if (child != NULL) {
-                    FUN_0038a140(node->kind, child);
+                    evtEaseClipboardCopy(node->kind, child);
                     printf("copy\n");
                 }
             } else if (buttons & HPAD_BTN_START) {
                 child = evtMenuGetSelectedChild(menu);
                 if (child != NULL) {
-                    FUN_0038a180(node->kind, child);
+                    evtEaseClipboardPaste(node->kind, child);
                     printf("paste\n");
                 }
             }
@@ -4143,7 +4148,7 @@ void evtMenuNodeListDrawRow(s32 column, s32 row, s32 index, EvtEventWork* work)
 
 /* Lists the event's nodes (menu->nodeList): the node kind label (gEvtNodeKindLabels), "(PC%d)" / "(%d)" with the
  * resource id, or "DEFNPC%d" for the three default NPC resources 900..902; the selected node becomes menu->node and
- * the scene resource of unit-like nodes gets a position marker (FUN_00396270); Cross opens the node (1), Circle
+ * the scene resource of unit-like nodes gets a position marker (mtMiscRequestEffectAtPosition); Cross opens the node (1), Circle
  * leaves.
  * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
  * (Circle: the page is popped). */
@@ -4165,17 +4170,17 @@ s32 evtMenuNodeListPage(s32 column, s32 row, EvtEventWork* menu)
         if (kind == 1) {
             resource = MT_Scene_GetRes(node->resTypeId);
             if (resource != NULL) {
-                FUN_00396270(50.0f, menu, &resource->position);
+                mtMiscRequestEffectAtPosition(50.0f, menu, &resource->position);
             }
         } else if (kind == 10 && node->byte22 == 3) {
             resource = MT_Scene_GetRes(node->targetResourceId);
             if (resource != NULL) {
-                FUN_00396270(50.0f, menu, &resource->position);
+                mtMiscRequestEffectAtPosition(50.0f, menu, &resource->position);
             }
         } else if (kind == 0x30) {
             resource = MT_Scene_GetRes(node->resTypeId);
             if (resource != NULL) {
-                FUN_00396270(50.0f, menu, &resource->position);
+                mtMiscRequestEffectAtPosition(50.0f, menu, &resource->position);
             }
         }
         menu->previousNode = node;
@@ -4201,7 +4206,7 @@ s32 evtMenuNodeListPage(s32 column, s32 row, EvtEventWork* menu)
     } else {
         result = 0;
     }
-    FUN_003625e0(menu);
+    evtMenuFlyCameraStep(menu);
     return result;
 }
 
@@ -4618,7 +4623,7 @@ u32 evtMenuPosChangePage(s32 column, s32 row, EvtEventWork* menu)
         }
     }
     selection.word = menu->positionSelection.word;
-    FUN_003625e0(menu);
+    evtMenuFlyCameraStep(menu);
     switch (menu->positionPageField) {
     case 0:
         if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) {
@@ -4681,7 +4686,7 @@ u32 evtMenuPosChangePage(s32 column, s32 row, EvtEventWork* menu)
             selection.fields.resourceId = 0;
         }
         if (resource != NULL) {
-            FUN_00396270(20.0f, menu, &resource->position);
+            mtMiscRequestEffectAtPosition(20.0f, menu, &resource->position);
         }
         break;
     }
@@ -4699,7 +4704,7 @@ u32 evtMenuPosChangePage(s32 column, s32 row, EvtEventWork* menu)
 
 
 // FUN_0037B2E0
-u32 FUN_0037b2e0(s32 column, s32 row, EvtEventWork* menu)
+u32 evtMenuControlCameraDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
     f32 depth;
     depth = evtMenuLayerDepth(menu->layer);
@@ -4710,7 +4715,7 @@ u32 FUN_0037b2e0(s32 column, s32 row, EvtEventWork* menu)
 
 /* Draws the rows of the control camera page (one row per call, index = third argument). */
 // FUN_0037B350
-void FUN_0037b350(s32 column, s32 row, s32 index, EvtEventWork* work)
+void evtMenuControlCameraDrawRow(s32 column, s32 row, s32 index, EvtEventWork* work)
 {
     s32 style = 0;
     const char* labels[3] = {"POS", "ACTIVE", "PATH"};
@@ -4763,8 +4768,9 @@ void FUN_0037b350(s32 column, s32 row, s32 index, EvtEventWork* work)
  * this page (id 24 is never pushed).
  * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
  * (Circle: the page is popped). */
+// Provisional name: the page identity (control camera; no code pushes its id)
 // FUN_0037B5D0
-s32 FUN_0037b5d0(s32 column, s32 row, EvtEventWork* work)
+s32 evtMenuControlCameraPage(s32 column, s32 row, EvtEventWork* work)
 {
     EvtCameraMenuSelection selection;
     s32 resType;
@@ -4775,7 +4781,7 @@ s32 FUN_0037b5d0(s32 column, s32 row, EvtEventWork* work)
     if (MT_Scene_GetResManager() == NULL) {
         return -1;
     }
-    evtMenuDrawList(column, row, 0x14, 7, 0, 1, work, FUN_0037b2e0, FUN_0037b350);
+    evtMenuDrawList(column, row, 0x14, 7, 0, 1, work, evtMenuControlCameraDrawTitle, evtMenuControlCameraDrawRow);
     if (work->state != EVT_MENU_PAGE_CONTROL_CAMERA) {
         return 0;
     }
@@ -4796,7 +4802,7 @@ s32 FUN_0037b5d0(s32 column, s32 row, EvtEventWork* work)
         }
     }
     selection.word = work->fields.camera.selection.word;
-    FUN_003625e0(work);
+    evtMenuFlyCameraStep(work);
     switch (work->cameraPageField) {
     case 0:
         if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) {
@@ -4888,7 +4894,7 @@ s32 FUN_0037b5d0(s32 column, s32 row, EvtEventWork* work)
             selection.fields.id = 0;
         }
         if (resource != NULL) {
-            FUN_00396270(20.0f, work, &resource->position);
+            mtMiscRequestEffectAtPosition(20.0f, work, &resource->position);
         }
         break;
     case 2:
@@ -5032,7 +5038,7 @@ s32 evtMenuRotChangePage(s32 column, s32 row, EvtEventWork *work)
             work->selectedField++;
         }
     }
-    FUN_003625e0(work);
+    evtMenuFlyCameraStep(work);
     switch (work->selectedField) {
     case 0:
         if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) {
@@ -5082,9 +5088,9 @@ s32 evtMenuRotChangePage(s32 column, s32 row, EvtEventWork *work)
     work->value16c = evtClampAdd(work->value16c, change, work->lowerBound, work->upperBound);
     MT_Scene_ApplyResTransform(resource, NULL, &resource->rotation, NULL);
     if (RESRC_GET_TYPE(resource->resTypeId) == RESRC_TYPE_07) {
-        FUN_00396270(20.0f, work, &resource->position);
+        mtMiscRequestEffectAtPosition(20.0f, work, &resource->position);
     } else {
-        FUN_00396270(50.0f, work, &resource->position);
+        mtMiscRequestEffectAtPosition(50.0f, work, &resource->position);
     }
     if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
         return 1;
@@ -5403,7 +5409,7 @@ void evtMenuLoadPathEditor(const EvtBezierPath* path, const RwV3d* startPosition
 }
 
 
-/* Appends one Bezier segment to the edited path (gEvtMenuPath): the first segment leaves the stored position along the matrix built from the stored angles, later ones continue the end tangent of the last segment (the end point sampled at 0.95 and 1.0), each with handles at a third and two thirds of 200 units.
+/* Adds a bezier segment to the path being edited: 200 units long in the direction the path was heading.
  * measured: opt_loop_invariants on hoists the table address + `base * 12` out of the control-point copy loop (265 -> 236 edits); the count-zero arm returns after its own increment, so the shared tail is the continuing arm's (retail lays the arm out after the copy loop); `points[0] = gEvtPathTarget` is a struct copy (all three loads before the stores). */
 #pragma push
 #pragma opt_loop_invariants on
@@ -5523,10 +5529,10 @@ void evtMenuBezierEditDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu
 }
 
 
-/* The Bezier path editor's page update. With TRIANGLE held the whole path moves (point loops over the camera's at/right vectors, L1/L2 raise
- * and lower, SELECT/START back it up to and restore it from gEvtMenuPathBackup, R1 appends a segment and R2 removes one, SQUARE flattens the
- * heights onto the selected point); otherwise R1/R2 step the selected point, the same keys move that point, SQUARE drops it to the
- * collision floor, and SELECT/START copy it to and from gEvtSavedPosition (SELECT also zeroes gEvtSavedTarget). CROSS commits (1), CIRCLE cancels (-1).
+/* Bezier path editor (BEZIER MAX segments): moves the selected control point or, with Triangle, the whole path with the pad in camera space; R1 /
+ * R2 select the point, Triangle+R1 appends a segment (evtMenuAppendBezierSegment), Triangle+R2 removes one, Square drops the point to the ground
+ * (raycast), Select / Start save / restore a position or the path (gEvtMenuPath). Returns 0 (no input: the dispatcher goes on to the next stacked
+ * page), 1 (Cross: the commit handler runs) or -1 (Circle: the page is popped).
  * measured: evtMenuBezierEditPage nd 316 -> 0 with opt_loop_invariants on (the 5.0f * at/right products leave the point loops) and opt_lifetimes on
  * together (120 with the first alone). */
 #pragma push
@@ -5552,8 +5558,8 @@ s32 evtMenuBezierEditPage(s32 column, s32 row, EvtEventWork* menu)
     if (menu->state != EVT_MENU_PAGE_BEZIER_EDIT) {
         return 0;
     }
-    FUN_003625e0(menu);
-    FUN_0038a7c0(&at, &right);
+    evtMenuFlyCameraStep(menu);
+    evtGetCameraFlatAxes(&at, &right);
     point = &gEvtMenuPath.points[gEvtBezierPointCursor];
     if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_TRIANGLE) {
         count = gEvtMenuPath.segments * 3 + 1;
@@ -7876,13 +7882,13 @@ u32 evtMenuFieldObjAnimDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 }
 
 
-/* measured: FUN_00382f30 nd 9 -> 0 with opt_propagation off (the count page scales row in place, as retail does; the other pages keep it in y) */
+/* measured: evtMenuAnimParamsDrawRow nd 9 -> 0 with opt_propagation off (the count page scales row in place, as retail does; the other pages keep it in y) */
 #pragma push
 #pragma opt_propagation off
 /* Row drawer of the animation parameters (motion number with the count of loaded animations, loop mode,
  * interpolation, offset, speed) shared by the FIELD OBJ ANIM page. */
 // FUN_00382F30
-void FUN_00382f30(s32 column, s32 row, s32 page, EvtEventWork* work)
+void evtMenuAnimParamsDrawRow(s32 column, s32 row, s32 page, EvtEventWork* work)
 {
     s32 style = 0;
     EvtChildNode* child;
@@ -7969,7 +7975,7 @@ s32 evtMenuFieldObjAnimPage(s32 column, s32 row, EvtEventWork* menu)
     u16 buttons;
 
     child = evtMenuGetSelectedChild(menu);
-    evtMenuDrawList(column, row, 30, 9, 0, 1, menu, evtMenuFieldObjAnimDrawTitle, FUN_00382f30);
+    evtMenuDrawList(column, row, 30, 9, 0, 1, menu, evtMenuFieldObjAnimDrawTitle, evtMenuAnimParamsDrawRow);
     if (menu->state != EVT_MENU_PAGE_FIELDOBJ_ANIM) {
         return 0;
     }
@@ -8977,8 +8983,9 @@ void evtMenuCreatePanels(EvtEventWork* work)
 
 /* Positions one translucent background panel of the editor behind a page, highlighted when the page is the current
  * one. */
+// Provisional name: 'PlacePanel': what the panel is (a translucent background behind a page)
 // FUN_00385990
-void FUN_00385990(EvtEventWork* work, s32 x, s32 y, s32 width, u32 height, f32 z)
+void evtMenuPlacePanel(EvtEventWork* work, s32 x, s32 y, s32 width, u32 height, f32 depth)
 {
   RwV2d pos;
   RwRect rect;
@@ -9003,7 +9010,7 @@ void FUN_00385990(EvtEventWork* work, s32 x, s32 y, s32 width, u32 height, f32 z
       pos.x = (f32)x;
       pos.y = (f32)y;
       FUN_00100710(handle,pos);
-      FUN_00100770(handle,z);
+      FUN_00100770(handle,depth);
       rect.x = 0;
       rect.y = 0;
       rect.w = width;
@@ -9268,8 +9275,9 @@ u32 evtMenuOpenEffectMoveWindow(EvtEventWork* menu)
 }
 
 
+// Provisional name: 'MovePosWindowVectors': which two vectors (position and aim) the window edits
 // FUN_00386110
-void FUN_00386110(RwV3d** outPosition, RwV3d** outTarget)
+void evtMenuGetMovePosWindowVectors(RwV3d** outPosition, RwV3d** outTarget)
 {
     *outPosition = &DAT_009588a0;
     *outTarget = &DAT_00958890;
@@ -9277,8 +9285,9 @@ void FUN_00386110(RwV3d** outPosition, RwV3d** outTarget)
 }
 
 
+// Provisional name: 'OpenMovePosWindow': window kind 8
 // FUN_00386130
-u32 FUN_00386130(EvtEventWork* menu, const RwV3d* position, const RwV3d* target)
+u32 evtMenuOpenMovePosWindow(EvtEventWork* menu, const RwV3d* position, const RwV3d* target)
 {
     u32 window;
     window = FUN_001a3ae0(menu->slots.parentWindow, 0xaa, 300);
@@ -9291,8 +9300,9 @@ u32 FUN_00386130(EvtEventWork* menu, const RwV3d* position, const RwV3d* target)
 }
 
 
+// Provisional name: 'KubiWindowVectors': position and rotation vectors of window kind 12
 // FUN_00386210
-void FUN_00386210(RwV3d** outPosition, RwV3d** outTarget)
+void evtMenuGetKubiWindowVectors(RwV3d** outPosition, RwV3d** outTarget)
 {
     *outPosition = &DAT_009588a0;
     *outTarget = &DAT_00958890;
@@ -9300,8 +9310,9 @@ void FUN_00386210(RwV3d** outPosition, RwV3d** outTarget)
 }
 
 
+// Provisional name: 'OpenKubiRotWindow': window kind 12 on a UNIT KUBI child
 // FUN_00386230
-u32 FUN_00386230(EvtEventWork* menu, const RwV3d* position, const RwV3d* target)
+u32 evtMenuOpenKubiRotWindow(EvtEventWork* menu, const RwV3d* position, const RwV3d* target)
 {
     u32 window;
 
@@ -9315,8 +9326,9 @@ u32 FUN_00386230(EvtEventWork* menu, const RwV3d* position, const RwV3d* target)
 }
 
 
+// Provisional name: 'OpenCameraMoveWindow': window kind 9 of a CTL CAM MOVE DIRECT child
 // FUN_00386310
-u32 FUN_00386310(EvtEventWork* menu)
+u32 evtMenuOpenCameraMoveWindow(EvtEventWork* menu)
 {
     u32 window;
     window = FUN_001a3ae0(menu->slots.parentWindow, 0x10, 0x60);
@@ -9327,12 +9339,13 @@ u32 FUN_00386310(EvtEventWork* menu)
 }
 
 
+// Provisional name: 'UnitPickState': id table, count, selected index and value slot of window kind 10
 // FUN_00386390
-void FUN_00386390(u16** outTable, s32** outFirst, u32** outSecond, s32** outValue)
+void evtMenuGetUnitPickState(u16** outTable, s32** outCount, u32** outSelected, s32** outValue)
 {
     *outTable = sResPickIds;
-    *outFirst = &sResPickCount;
-    *outSecond = &sResPickSelected;
+    *outCount = &sResPickCount;
+    *outSelected = &sResPickSelected;
     *outValue = sResPickValueField;
     return;
 }

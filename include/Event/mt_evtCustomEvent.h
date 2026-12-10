@@ -287,7 +287,7 @@ typedef struct EvtCustomMovieTaskWork
     u8 unk_08[4];            // 0x08
     HCdvd* archive;          // 0x0c: archive request (H_Cdvd_Request)
     struct HSfdAsyncEntry* stream; // 0x10: async message stream request from hsfdAsyncRequest
-    void* texture;           // 0x14: texture returned by hsfdAsyncTakeResult, drawn by FUN_0039d1c0
+    void* texture;           // 0x14: texture returned by hsfdAsyncTakeResult, drawn by evtCustomEventDrawGameOverChoices
     s32 fade;                // 0x18: 0..0xff, 8 per frame
     u32 toggle;              // 0x1c: flipped by confirm, selects the sound
     EvtMessageWindow window; // 0x20
@@ -333,7 +333,7 @@ typedef struct EvtCustomDialogTaskWork
 } EvtCustomDialogTaskWork;
 
 // Closes the message window (mt_evtMessage.c).
-u32 FUN_0039e6f0(void);
+u32 evtIsDebugKeysEnabled(void);
 void evtCustomEventReleaseRes(void);
 s32 evtCustomEventResId(s32 object);
 

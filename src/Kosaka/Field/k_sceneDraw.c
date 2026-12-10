@@ -51,7 +51,7 @@ extern char gFalseText; /* "FALSE", read through a sized object so the access is
 static RwRGBA sKskWindowTint = { 0, 84, 0, 168 }; // 007cc1b4
 extern void func_00494cc0(void* colorData);
 extern void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task);
-extern void* func_001e78c0(s32 count, u32 flags);
+extern void* K_SceneDraw_CreateScreenQuads(s32 count, u32 flags);
 extern void* func_00494be0(void);
 extern u32 func_00195790(void);
 extern RwRGBA gp0xffff945c;
@@ -120,7 +120,7 @@ void* K_SceneDraw_UpdateDrwOpcFldTask(KwlnTask* drwOpcFldTask)
 
     fld = (ResrcFld*)MT_Scene_GetResListHead(RESRC_TYPE_FLD);
     field = K_Field_Get();
-    if (field->unk_34 == 0)
+    if (field->fldHidden == 0)
     {
         K_FldDungeon_UpdateCellVisibility();
     }
@@ -246,7 +246,7 @@ void* K_SceneDraw_UpdateDrwOpcFldObjTask(KwlnTask* drwOpcFldObjTask)
         {
             if (modelFld->base.flags & SCENEDRAW_RESRC_FLAG_VISIBLE)
             {
-                if (func_001a7660(modelFld->mdl->clumpState) == 0)
+                if (K_Clump_HasBlendPassEntries(modelFld->mdl->clumpState) == 0)
                 {
                     mdlDraw(modelFld->mdl);
                     if (modelFld->shadowMdl != NULL &&
@@ -348,7 +348,7 @@ s32 K_SceneDraw_DrawTransFldObjects(KwlnTask* task)
             {
                 if (modelFld->base.flags & SCENEDRAW_RESRC_FLAG_VISIBLE)
                 {
-                    if (func_001a7660(modelFld->mdl->clumpState) == 1)
+                    if (K_Clump_HasBlendPassEntries(modelFld->mdl->clumpState) == 1)
                     {
                         mdlDraw(modelFld->mdl);
                         if (modelFld->shadowMdl != NULL &&
@@ -585,7 +585,7 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
         {
             RpLightSetColor(kwlnGetDirectionalLight(), &charLight->secondDirColor);
             RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent,
-                             &charLight->unk_170,
+                             &charLight->secondDirMat,
                              rwCOMBINEREPLACE);
         }
 
@@ -635,7 +635,7 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
                          &npcLight->dirMat,
                          rwCOMBINEREPLACE);
         RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent,
-                         &npcLight->unk_170,
+                         &npcLight->secondDirMat,
                          rwCOMBINEREPLACE);
 
         if (RwCameraBeginUpdate(kwlnGetMainCamera()) != NULL)
@@ -890,7 +890,7 @@ void* K_SceneDraw_UpdateDrwTrnsNpcSrtTask(KwlnTask* drwTrnsNpcSrtTask)
                                  &npcLight->dirMat,
                                  rwCOMBINEREPLACE);
                 RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent,
-                                 &npcLight->unk_170,
+                                 &npcLight->secondDirMat,
                                  rwCOMBINEREPLACE);
             }
 
@@ -1199,12 +1199,12 @@ void K_Scene_SetFieldResVisible(u32 visible, u32 updateField)
         if (visible == 1)
         {
             fld->base.flags |= SCENEDRAW_RESRC_FLAG_VISIBLE;
-            K_Field_Get()->unk_34 = 0;
+            K_Field_Get()->fldHidden = 0;
         }
         else
         {
             fld->base.flags &= ~SCENEDRAW_RESRC_FLAG_VISIBLE;
-            K_Field_Get()->unk_34 = 1;
+            K_Field_Get()->fldHidden = 1;
         }
     }
 
@@ -1244,8 +1244,9 @@ void SceneDraw_SetResVisible(u16 resTypeId, u32 visible)
     }
 }
 
+// Provisional name: 'DarkHour': the set (random floors, boss floors, majors 30..38) is exact but the group name is a gloss; no retail name for the group
 // FUN_001a01c0
-u32 func_001a01c0()
+u32 K_Scene_IsDarkHourField()
 {
     if (K_Scene_IsRandomDungeonFloor() == 1)
     {
@@ -1292,8 +1293,9 @@ u32 K_Scene_IsBossFloor(void)
     return false;
 }
 
+// Provisional name: 'HeroAlone': the set (Velvet Room, Tartarus first floor, Adamah minors 51..) is exact but the group is the earlier lane's gloss
 // FUN_001a0310
-u32 func_001a0310()
+u32 K_Scene_IsHeroAloneField()
 {
     if ((gMtScene->fldMajorId == FLD_MAJOR_PAULOWNIA_MALL && gMtScene->fldMinorId == FLD_MINOR_PAULOWNIA_MALL_VELVET_ROOM) ||
         (gMtScene->fldMajorId == FLD_MAJOR_DUNGEON && gMtScene->fldMinorId == FLD_MINOR_DUNGEON_FIRST_FLOOR) ||
@@ -1587,7 +1589,7 @@ void K_Scene_InitCharLight()
     res = (ResrcLightChar*)MT_Scene_GetResListHead(RESRC_TYPE_LIGHTCHAR);
     if (res != NULL)
     {
-        unk170 = &res->unk_170;
+        unk170 = &res->secondDirMat;
     }
     else
     {
@@ -1769,7 +1771,7 @@ void K_Scene_InitNpcLight()
     res = (ResrcLightNpc*)MT_Scene_GetResListHead(RESRC_TYPE_LIGHTNPC);
     if (res != NULL)
     {
-        unk170 = &res->unk_170;
+        unk170 = &res->secondDirMat;
     }
     else
     {
@@ -1976,7 +1978,7 @@ void* K_SceneDraw_ShowDebugText(s32 value, s32 unused, s32 line, const char* fil
 // Retail state 5 converts alphaStep to a clamped byte, increments alpha by alphaStep/8 until the target, then advances the state; the final test in state 7 reads colorB twice.
 #pragma push
 #pragma opt_lifetimes on /* measured: K_SceneDraw_UpdateKskWindowTask 217 -> 16 edit instructions (task, work and counter are coloured in retail's order) */
-/* States: 0 builds the five screen quads (func_001e78c0), 1-4 grow the four border strips (top, right, bottom, left),
+/* States: 0 builds the five screen quads (K_SceneDraw_CreateScreenQuads), 1-4 grow the four border strips (top, right, bottom, left),
  * 5 fades the fill in, 6 idle (K_SceneDraw_LayoutKskWindow redraws it when the rect or the fov changes), 7 fades out,
  * 8 stops; the quads are rendered in the 3D pass while the request flag is 1. */
 // FUN_001a1550
@@ -1996,7 +1998,7 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
     switch (work->state)
     {
     case 0:
-        work->renderData = func_001e78c0(5, 0x48);
+        work->renderData = K_SceneDraw_CreateScreenQuads(5, 0x48);
         work->colorDataA = func_00494be0();
         work->colorDataA->color = work->colorA;
         work->colorDataB = func_00494be0();
@@ -2005,7 +2007,7 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
         work->colorDataB->color = work->colorB;
         for (i = 0; i < 4; i++)
         {
-            func_001e7aa0(work->renderData, i, work->colorDataA);
+            K_SceneDraw_SetScreenQuadMaterial(work->renderData, i, work->colorDataA);
             quadIndex = i * 4;
             colors = (RwRGBA*)((KWindowRenderData*)work->renderData)->layout->preLitLum + quadIndex;
             color = gp0xffff945c;
@@ -2022,9 +2024,9 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
             vertex[2].y = 0.0f;
             vertex[3].x = 0.0f;
             vertex[3].y = 0.0f;
-            func_001e7b10(vertex, func_001e7c20(0xffd0));
+            K_SceneDraw_ProjectScreenQuad(vertex, K_SceneDraw_DepthToViewZ(0xffd0));
         }
-        func_001e7aa0(work->renderData, 4, work->colorDataB);
+        K_SceneDraw_SetScreenQuadMaterial(work->renderData, 4, work->colorDataB);
         colors = (RwRGBA*)((KWindowRenderData*)work->renderData)->layout->preLitLum + 16;
         lastColor = gp0xffff945c;
         colors[0] = lastColor;
@@ -2040,7 +2042,7 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
         quad->vertex[2].y = (f32)(work->rect.y + work->rect.h);
         quad->vertex[3].x = (f32)(work->rect.x + work->rect.w);
         quad->vertex[3].y = (f32)(work->rect.y + work->rect.h);
-        func_001e7b10(quad->vertex, func_001e7c20(0xffc0));
+        K_SceneDraw_ProjectScreenQuad(quad->vertex, K_SceneDraw_DepthToViewZ(0xffc0));
         RpGeometryUnlock(((KWindowRenderData*)work->renderData)->layout);
         work->state++;
         /* fall through */
@@ -2062,7 +2064,7 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
         quad->vertex[2].y = (f32)(work->rect.y + 2);
         quad->vertex[3].x = (f32)work->rect.x + work->horizontalOffset;
         quad->vertex[3].y = (f32)(work->rect.y + 2);
-        func_001e7b10(quad->vertex, func_001e7c20(0xffd0));
+        K_SceneDraw_ProjectScreenQuad(quad->vertex, K_SceneDraw_DepthToViewZ(0xffd0));
         work->horizontalOffset = work->horizontalOffset + (f32)work->rect.w / 2.0f;
         RpGeometryUnlock(((KWindowRenderData*)work->renderData)->layout);
         break;
@@ -2082,7 +2084,7 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
         quad->vertex[2].y = (f32)work->rect.y + work->verticalOffset;
         quad->vertex[3].x = (f32)(work->rect.x + work->rect.w);
         quad->vertex[3].y = (f32)work->rect.y + work->verticalOffset;
-        func_001e7b10(quad->vertex, func_001e7c20(0xffd0));
+        K_SceneDraw_ProjectScreenQuad(quad->vertex, K_SceneDraw_DepthToViewZ(0xffd0));
         work->verticalOffset = work->verticalOffset + (f32)work->rect.h / 2.0f;
         RpGeometryUnlock(((KWindowRenderData*)work->renderData)->layout);
         break;
@@ -2102,7 +2104,7 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
         quad->vertex[2].y = (f32)(work->rect.y + work->rect.h);
         quad->vertex[3].x = (f32)(work->rect.x + work->rect.w);
         quad->vertex[3].y = (f32)(work->rect.y + work->rect.h);
-        func_001e7b10(quad->vertex, func_001e7c20(0xffd0));
+        K_SceneDraw_ProjectScreenQuad(quad->vertex, K_SceneDraw_DepthToViewZ(0xffd0));
         work->horizontalInset = work->horizontalInset + (f32)work->rect.w / 2.0f;
         RpGeometryUnlock(((KWindowRenderData*)work->renderData)->layout);
         break;
@@ -2122,7 +2124,7 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
         quad->vertex[2].y = (f32)(work->rect.y + work->rect.h);
         quad->vertex[3].x = (f32)(work->rect.x + 2);
         quad->vertex[3].y = (f32)(work->rect.y + work->rect.h);
-        func_001e7b10(quad->vertex, func_001e7c20(0xffd0));
+        K_SceneDraw_ProjectScreenQuad(quad->vertex, K_SceneDraw_DepthToViewZ(0xffd0));
         work->verticalInset = work->verticalInset + (f32)work->rect.h / 2.0f;
         RpGeometryUnlock(((KWindowRenderData*)work->renderData)->layout);
         break;
@@ -2189,7 +2191,7 @@ void K_SceneDraw_DestroyKskWindowTask(KwlnTask* task)
     work = (KWindowTaskWork*)task->workData;
     func_00494cc0(work->colorDataA);
     func_00494cc0(work->colorDataB);
-    func_001e7a60(work->renderData);
+    K_SceneDraw_DestroyScreenQuads(work->renderData);
     RwFree(work->buffer);
     RwFree(task->workData);
 }
@@ -2230,8 +2232,9 @@ KwlnTask* K_SceneDraw_CreateKskWindowTask(KwlnTask* parent, const RwRect* rect, 
     return task;
 }
 
+// Provisional name: 'Animating': states other than 6 and 8 of the ksk window (state meanings unnamed); never ran
 // FUN_001A2390
-u32 func_001a2390(const KwlnTask* task)
+u32 K_SceneDraw_IsKskWindowAnimating(const KwlnTask* task)
 {
     const KWindowTaskWork* work;
 
@@ -2297,7 +2300,7 @@ void K_SceneDraw_LayoutKskWindow(KwlnTask* task, const RwRect* rect)
         quad[0].vertex[2].y = bottomY;
         quad[0].vertex[3].x = rightX;
         quad[0].vertex[3].y = bottomY;
-        func_001e7b10(quad[0].vertex, func_001e7c20(0xfff0));
+        K_SceneDraw_ProjectScreenQuad(quad[0].vertex, K_SceneDraw_DepthToViewZ(0xfff0));
     }
 
     /* Right border. */
@@ -2325,7 +2328,7 @@ void K_SceneDraw_LayoutKskWindow(KwlnTask* task, const RwRect* rect)
         quad[1].vertex[2].y = bottomY;
         quad[1].vertex[3].x = rightX;
         quad[1].vertex[3].y = bottomY;
-        func_001e7b10(border->vertex, func_001e7c20(0xfff0));
+        K_SceneDraw_ProjectScreenQuad(border->vertex, K_SceneDraw_DepthToViewZ(0xfff0));
     }
 
     /* Bottom border. */
@@ -2352,7 +2355,7 @@ void K_SceneDraw_LayoutKskWindow(KwlnTask* task, const RwRect* rect)
         quad[2].vertex[2].y = bottomY;
         quad[2].vertex[3].x = rightX;
         quad[2].vertex[3].y = bottomY;
-        func_001e7b10(border->vertex, func_001e7c20(0xfff0));
+        K_SceneDraw_ProjectScreenQuad(border->vertex, K_SceneDraw_DepthToViewZ(0xfff0));
     }
 
     /* Left border. */
@@ -2379,7 +2382,7 @@ void K_SceneDraw_LayoutKskWindow(KwlnTask* task, const RwRect* rect)
         quad[3].vertex[2].y = bottomY;
         quad[3].vertex[3].x = rightX;
         quad[3].vertex[3].y = bottomY;
-        func_001e7b10(border->vertex, func_001e7c20(0xfff0));
+        K_SceneDraw_ProjectScreenQuad(border->vertex, K_SceneDraw_DepthToViewZ(0xfff0));
     }
 
     /* Window fill. */
@@ -2406,7 +2409,7 @@ void K_SceneDraw_LayoutKskWindow(KwlnTask* task, const RwRect* rect)
         quad[4].vertex[2].y = bottomY;
         quad[4].vertex[3].x = rightX;
         quad[4].vertex[3].y = bottomY;
-        func_001e7b10(border->vertex, func_001e7c20(0xffe0));
+        K_SceneDraw_ProjectScreenQuad(border->vertex, K_SceneDraw_DepthToViewZ(0xffe0));
     }
 
     RpGeometryUnlock(((KWindowRenderData*)work->renderData)->layout);
@@ -2590,10 +2593,10 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
             break;
         }
         }
-        manager->renderData = func_001e78c0(1, 0x48);
+        manager->renderData = K_SceneDraw_CreateScreenQuads(1, 0x48);
         manager->colorData = func_00494be0();
         ((KWindowColorData*)manager->colorData)->color = gp0xffff94c0;
-        func_001e7aa0(manager->renderData, 0, manager->colorData);
+        K_SceneDraw_SetScreenQuadMaterial(manager->renderData, 0, manager->colorData);
         layout = ((KWindowRenderData*)manager->renderData)->layout;
         tile = layout->preLitLum;
         tint = sKskWindowTint;
@@ -2610,12 +2613,12 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
         quad->vertex[2].y = 0.0f;
         quad->vertex[3].x = 0.0f;
         quad->vertex[3].y = 0.0f;
-        func_001e7b10(quad->vertex, func_001e7c20(0xfff0));
+        K_SceneDraw_ProjectScreenQuad(quad->vertex, K_SceneDraw_DepthToViewZ(0xfff0));
         RpGeometryUnlock(((KWindowRenderData*)manager->renderData)->layout);
         manager->state++;
         break;
     case 2:
-        if (func_001a2390(manager->windowTask) != 1)
+        if (K_SceneDraw_IsKskWindowAnimating(manager->windowTask) != 1)
         {
             K_SceneDraw_LayoutKskWindow(manager->windowTask, (RwRect*)&manager->x);
             manager->state++;
@@ -2653,7 +2656,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
                 quad->vertex[2].y = (f32)(manager->y + 0xe + manager->cursor * 12);
                 quad->vertex[3].x = (f32)(manager->x + 2 + (manager->width - 4));
                 quad->vertex[3].y = (f32)(manager->y + 0xe + manager->cursor * 12);
-                func_001e7b10(quad->vertex, func_001e7c20(0xfff0));
+                K_SceneDraw_ProjectScreenQuad(quad->vertex, K_SceneDraw_DepthToViewZ(0xfff0));
                 RpGeometryUnlock(((KWindowRenderData*)manager->renderData)->layout);
                 RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
                 RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
@@ -2966,7 +2969,7 @@ void K_SceneDraw_DestroyKskListBoxTask(KwlnTask* task)
     }
     if (manager->renderData != NULL)
     {
-        func_001e7a60(manager->renderData);
+        K_SceneDraw_DestroyScreenQuads(manager->renderData);
     }
     RwFree(task->workData);
 }
@@ -2977,6 +2980,8 @@ KwlnTask* sdkLboxCreate(KwlnTask* parent, u32 x, u32 y)
     return K_SceneDraw_CreateKskListBoxTask(parent, x, y, 0);
 }
 
+/* Creates the "ksk list box" task at (x, y): allocates a KWindowManagerWork of 0x80 x 0x80 with 10 visible rows and the given mode, updated by
+ * K_SceneDraw_UpdateKskListBoxTask and freed by K_SceneDraw_DestroyKskListBoxTask. */
 // FUN_001A3B10
 KwlnTask* K_SceneDraw_CreateKskListBoxTask(KwlnTask* parent, u32 x, u32 y, u32 mode)
 {
@@ -3005,8 +3010,9 @@ KwlnTask* K_SceneDraw_CreateKskListBoxTask(KwlnTask* parent, u32 x, u32 y, u32 m
     return task;
 }
 
+// Provisional name: the 'list box' role of bit 0 (no cursor highlight); never ran
 // FUN_001A3BE0
-void func_001a3be0(KwlnTask* task, u32 flags)
+void K_SceneDraw_SetKskListBoxFlags(KwlnTask* task, u32 flags)
 {
     ((KWindowManagerWork*)task->workData)->flags = flags;
 }

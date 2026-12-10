@@ -418,7 +418,7 @@ u32 FUN_003bffa0(u32* eventId, u32* argument1, u32* argument2)
         }
     }
     if (matchCount > 0) {
-        s32 choice = eligible[FUN_00395200(matchCount)];
+        s32 choice = eligible[mtMiscRandomRange(matchCount)];
         u32 argument = randomA[choice].argument;
         if (mtMiscRandomPercentBelow(20) == 1) {
             *eventId = COMU_EVENT_NO_MORNING_SCENE_A;
@@ -446,7 +446,7 @@ u32 FUN_003bffa0(u32* eventId, u32* argument1, u32* argument2)
             }
         }
         if (secondaryCount > 0) {
-            s32 choice = eligible[FUN_00395200(secondaryCount)];
+            s32 choice = eligible[mtMiscRandomRange(secondaryCount)];
             u32 argument = randomB[choice].argument;
             if (mtMiscRandomPercentBelow(20) == 1) {
                 *eventId = COMU_EVENT_NO_MORNING_SCENE_B;

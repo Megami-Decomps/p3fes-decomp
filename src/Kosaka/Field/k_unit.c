@@ -219,7 +219,7 @@ void* K_FldUnit_LoadPcModel(s32 charId)
             type = 9;
             id = 0x1400;
         }
-        else if (func_001a0310() == true)
+        else if (K_Scene_IsHeroAloneField() == true)
         {
             type = 9;
             id = 0x104;
@@ -242,7 +242,7 @@ void* K_FldUnit_LoadPcModel(s32 charId)
             type = 9;
             id = 0x106;
         }
-        else if (func_001a01c0() == true ||
+        else if (K_Scene_IsDarkHourField() == true ||
                  (gMtScene->fldMajorId == FLD_MAJOR_THEBEL && gMtScene->fldMinorId == 50) ||
                  (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 50) ||
                  (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 51) ||
@@ -705,7 +705,7 @@ s32 K_FldUnit_SetupPcUnits(void)
                         break;
                     }
                 }
-                func_001a01c0();
+                K_Scene_IsDarkHourField();
             }
             if (i != 0)
             {
@@ -720,11 +720,11 @@ s32 K_FldUnit_SetupPcUnits(void)
     }
     if ((gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING) || K_Scene_IsRandomDungeonFloor() == 1)
     {
-        func_00434f60(Y_FOLLOWER_FORMATION_GATHER);
+        Y_Misc_SetFollowerFormation(Y_FOLLOWER_FORMATION_GATHER);
     }
     else
     {
-        func_00434f60(Y_FOLLOWER_FORMATION_SINGLE_FILE);
+        Y_Misc_SetFollowerFormation(Y_FOLLOWER_FORMATION_SINGLE_FILE);
     }
     if (K_FldDungeon_GetFloorEffect() == FLDDUNGEON_FLOOR_EFFECT_PARTY_SPLIT)
     {
@@ -1111,12 +1111,12 @@ void K_FldUnit_CreatePcUnits(u16 entryId)
         unit->charId = 1;
         unit->unk_44 = 0;
         unit->aiLevel = datPersonaGetLevelByPcId(PC_HERO);
-        unit->unk_188 = datGetLevel(PC_HERO);
+        unit->lastLevel = datGetLevel(PC_HERO);
         unit->iconTask = (KwlnTask*)K_Support_CreateFieldIconDrawTask(0, 0, 0x106F);
         unit->placement = marker;
     }
 
-    if (func_001a0310() == 1 || (gMtScene->fldMajorId == FLD_MAJOR_PAULOWNIA_MALL && gMtScene->fldMinorId == FLD_MINOR_PAULOWNIA_MALL_VELVET_ROOM))
+    if (K_Scene_IsHeroAloneField() == 1 || (gMtScene->fldMajorId == FLD_MAJOR_PAULOWNIA_MALL && gMtScene->fldMinorId == FLD_MINOR_PAULOWNIA_MALL_VELVET_ROOM))
     {
         for (i = 0; i < 3; i++)
         {
@@ -1152,7 +1152,7 @@ void K_FldUnit_CreatePcUnits(u16 entryId)
                 unit->aiLevel = datPersonaGetLevelByPcId(id);
                 if (id == 1)
                 {
-                    unit->unk_188 = datGetLevel(id);
+                    unit->lastLevel = datGetLevel(id);
                     unit->iconTask = (KwlnTask*)K_Support_CreateFieldIconDrawTask(0, 0, 0x106F);
                 }
                 else
@@ -1464,11 +1464,11 @@ void K_FldUnit_RestorePcUnits(s32 isDungeon)
     }
     if (K_Scene_IsRandomDungeonFloor() == 1)
     {
-        func_00434f60(Y_FOLLOWER_FORMATION_GATHER);
+        Y_Misc_SetFollowerFormation(Y_FOLLOWER_FORMATION_GATHER);
     }
     else
     {
-        func_00434f60(Y_FOLLOWER_FORMATION_SINGLE_FILE);
+        Y_Misc_SetFollowerFormation(Y_FOLLOWER_FORMATION_SINGLE_FILE);
     }
 }
 #pragma opt_loop_invariants off
@@ -1702,11 +1702,12 @@ void K_FldUnit_ShowPcModels(void)
 #pragma pop
 
 #pragma push
-/* measured: func_001d1a90 0 edit instructions with opt_loop_invariants on, 21 without (the unit base is formed once per scan) */
+/* measured: K_FldUnit_ArePcMarkerTasksDone 0 edit instructions with opt_loop_invariants on, 21 without (the unit base is formed once per scan) */
 #pragma opt_loop_invariants on
 /* 1 unless an active party unit still has a live task in unk_17c; finished markers are cleared. */
+// Provisional name: the field unk_17c is a 'Sprite/effect task marker' and nothing in the recovered code stores a task there: 'Fades' is a guess
 // FUN_001d1a90
-u32 func_001d1a90(void)
+u32 K_FldUnit_ArePcMarkerTasksDone(void)
 {
     s32 i;
     KwlnTask* markerValue;
@@ -1779,11 +1780,12 @@ void K_FldUnit_ShowEcModels(void)
 #pragma pop
 
 #pragma push
-/* measured: func_001d1ce0 0 edit instructions with opt_loop_invariants on, 21 without (the unit base is formed once per scan) */
+/* measured: K_FldUnit_AreEcMarkerTasksDone 0 edit instructions with opt_loop_invariants on, 21 without (the unit base is formed once per scan) */
 #pragma opt_loop_invariants on
 /* The same for the enemy units. */
+// Provisional name: the enemy-unit twin: same remark
 // FUN_001d1ce0
-u32 func_001d1ce0(void)
+u32 K_FldUnit_AreEcMarkerTasksDone(void)
 {
     s32 i;
     KwlnTask* markerValue;
@@ -2474,7 +2476,7 @@ void* K_FldUnit_UpdateEnemyPopSchedulerTask(KwlnTask* task)
         }
         break;
     case 2:
-        available = K_Encount_001d76e0(gMtScene->fldMajorId, gMtScene->fldMinorId, K_FldDungeon_GetCurrentFloor());
+        available = K_Encount_GetFloorEnemyMinCount(gMtScene->fldMajorId, gMtScene->fldMinorId, K_FldDungeon_GetCurrentFloor());
         switch (K_FldDungeon_GetFloorEffect())
         {
         case FLDDUNGEON_FLOOR_EFFECT_NONE:
@@ -2564,8 +2566,9 @@ void K_FldUnit_SetEnemyPopPaused(KwlnTask* task, u32 value)
     }
 }
 
+// Provisional name: 'Halted': the word is not a pure flag (trace: the reaper work word 8 holds 0x15 / 0x2e ... in Tartarus); every caller passes 0 or 1 and K_FldUnit_UpdateEnemyPopSchedulerTask returns early while it is 1
 // FUN_001d3810
-void func_001d3810(KwlnTask* task, u32 value)
+void K_FldUnit_SetEnemyPopHalted(KwlnTask* task, u32 value)
 {
     if (task != NULL)
     {

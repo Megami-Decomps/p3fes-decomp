@@ -274,7 +274,7 @@ void K_Support_DestroySupporterProcTask(KwlnTask* task)
 KwlnTask* K_Support_CreateSupporterProcTask(KwlnTask* parent)
 {
     PeriodicWork* work;
-    if (func_001a01c0() == 0)
+    if (K_Scene_IsDarkHourField() == 0)
     {
         return NULL;
     }
@@ -290,14 +290,15 @@ KwlnTask* K_Support_CreateSupporterProcTask(KwlnTask* parent)
     return kwlnTaskCreateWithAutoPriority(parent, 10, "supporter proc",
                                           K_Support_UpdateSupporterProcTask, K_Support_DestroySupporterProcTask, work);
 }
+// Provisional name: 'Supporter' / 'Ready': PeriodicWork.state > 0 = the task has run its first update; true when the task is NULL
 // FUN_001d9fd0
-u32 func_001d9fd0(KwlnTask* task)
+u32 K_Support_IsSupporterReady(KwlnTask* supporterTask)
 {
-    if (task == NULL)
+    if (supporterTask == NULL)
     {
         return true;
     }
-    return (s32)((PeriodicWork*)task->workData)->state > 0;
+    return (s32)((PeriodicWork*)supporterTask->workData)->state > 0;
 }
 
 // FUN_001da000
@@ -314,6 +315,9 @@ void K_Support_SetPeriodicDisabled(KwlnTask* task, u32 disabled)
     work->timestamp = gFrameCount;
 }
 
+/* Plays the footstep sound of a field model: finds the floor material under it (the field's per-area material table, overridden by the floor hit
+ * triangle of resource list 0x15 the model stands in) and, by character id, model type / id and scenario mode, calls K_Footstep_Play when the
+ * walk or run animation is within the frame window of a foot touching the ground (the windows differ per character and animation). */
 // FUN_001da020
 void K_Footstep_Update(Model* mdl, u16 charId, u16 resTypeId)
 {
@@ -969,6 +973,9 @@ void K_Support_SetFieldIconModel(KwlnTask* task, Model* model)
 }
 
 
+/* Tells whether the field shows the party status panel: true in the dark-hour / dungeon-like fields (K_Scene_IsDarkHourField) except the Forest,
+ * when story flag 0xc27 is set, and on a fixed list of Tartarus and Answer block special floors (minor 50 to 53), field 4 minor 10 and the Abyss
+ * of Time minors 1 and 3. */
 // FUN_001dd600
 u32 K_Support_FieldHasPartyPanel(void)
 {
@@ -976,7 +983,7 @@ u32 K_Support_FieldHasPartyPanel(void)
     u32 result;
 
     result = 0;
-    if (func_001a01c0() == 1)
+    if (K_Scene_IsDarkHourField() == 1)
     {
         result = 1;
     }
@@ -1060,9 +1067,9 @@ void K_Support_RefreshPartyPanel(void)
                     if (id == 1)
                     {
                         gFldUnitsPc[i].aiLevel = personaLevel;
-                        if (gFldUnitsPc[i].unk_188 < (u32)newLevel)
+                        if (gFldUnitsPc[i].lastLevel < (u32)newLevel)
                         {
-                            gFldUnitsPc[i].unk_188 = newLevel;
+                            gFldUnitsPc[i].lastLevel = newLevel;
                             SupportSetPcPanel(gFldUnitsPc[i].charId, PARTY_PANEL_LEVEL_UP);
                         }
                         else
@@ -1153,22 +1160,23 @@ void K_Support_ShowAreaName(s32 areaIndex)
 
 // Reconstructed controller input, camera diagnostics, and frame transforms from retail.
 // Remaining differences are compiler scheduling/register allocation in the large state-1 path.
+// Provisional name: 'Minimap': the field set is the dark-hour test (K_Scene_IsDarkHourField) minus five fields; the one caller allocates the mini map after it
 // FUN_001ddd30
-u32 func_001ddd30(void)
+u32 K_Support_FieldHasMinimap(void)
 {
     u32 result = 0;
     MtScene* scene;
-    s32 major;
+    s32 majorId;
 
-    if (func_001a01c0() == 1)
+    if (K_Scene_IsDarkHourField() == 1)
         result = 1;
     scene = gMtScene;
-    major = scene->fldMajorId;
-    if ((major == 0x20 && scene->fldMinorId == 2) ||
-        (major == 0x1f && scene->fldMinorId == 1) ||
-        (major == 0x23 && scene->fldMinorId == 1) ||
-        (major == 0x25 && scene->fldMinorId == 1) ||
-        major == 0x21)
+    majorId = scene->fldMajorId;
+    if ((majorId == 0x20 && scene->fldMinorId == 2) ||
+        (majorId == 0x1f && scene->fldMinorId == 1) ||
+        (majorId == 0x23 && scene->fldMinorId == 1) ||
+        (majorId == 0x25 && scene->fldMinorId == 1) ||
+        majorId == 0x21)
         result = 0;
     return result;
 }
@@ -1198,7 +1206,7 @@ u32 K_Support_GetIdleAnimId(s32 charId)
             }
             break;
         }
-        if (func_001a0310() == 1)
+        if (K_Scene_IsHeroAloneField() == 1)
         {
             if (datGetFlag(FLG_HERO_HANDS_IN_POCKET))
             {
@@ -1258,7 +1266,7 @@ u32 K_Support_GetIdleAnimId(s32 charId)
             }
             break;
         }
-        if (func_001a01c0() == 1 ||
+        if (K_Scene_IsDarkHourField() == 1 ||
             (gMtScene->fldMajorId == FLD_MAJOR_THEBEL && gMtScene->fldMinorId == 50) ||
             (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 50) ||
             (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 51) ||
@@ -1407,6 +1415,9 @@ u32 K_Support_GetIdleAnimId(s32 charId)
     }
     return result;
 }
+/* Returns the walk animation id of character `charId` for the current field: per character (hero, party members) the id depends on the scenario
+ * mode, the field / time (dorm meeting room, malls, hot spring, Forest, hero-alone fields) and on whether the hero keeps his hands in his pockets
+ * (FLG_HERO_HANDS_IN_POCKET lowers the id by 1). */
 // FUN_001de630
 s32 K_Support_GetWalkAnimId(s32 charId)
 {
@@ -1429,7 +1440,7 @@ s32 K_Support_GetWalkAnimId(s32 charId)
                 break;
             }
         }
-        if (func_001a0310() == 1)
+        if (K_Scene_IsHeroAloneField() == 1)
         {
             result = 3;
             if (datGetFlag(FLG_HERO_HANDS_IN_POCKET) != 0)
@@ -1477,7 +1488,7 @@ s32 K_Support_GetWalkAnimId(s32 charId)
             }
             break;
         }
-        if (func_001a01c0() == 1 ||
+        if (K_Scene_IsDarkHourField() == 1 ||
             (gMtScene->fldMajorId == FLD_MAJOR_THEBEL && gMtScene->fldMinorId == 0x32) ||
             (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 0x32) ||
             (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 0x33) ||
@@ -1658,7 +1669,7 @@ s32 K_Support_GetRunAnimId(s32 charId)
                 break;
             }
         }
-        if (func_001a0310() == 1)
+        if (K_Scene_IsHeroAloneField() == 1)
         {
             result = 5;
             if (datGetFlag(FLG_HERO_HANDS_IN_POCKET))
@@ -1706,7 +1717,7 @@ s32 K_Support_GetRunAnimId(s32 charId)
             }
             break;
         }
-        if (func_001a01c0() == 1 ||
+        if (K_Scene_IsDarkHourField() == 1 ||
             (gMtScene->fldMajorId == FLD_MAJOR_THEBEL && gMtScene->fldMinorId == 0x32) ||
             (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 0x32) ||
             (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 0x33) ||
@@ -1845,7 +1856,7 @@ s32 K_Support_GetFidgetAnimId(s32 charId)
             result = RpRandom() % 3 + 6;
             break;
         }
-        if (func_001a0310() == 1)
+        if (K_Scene_IsHeroAloneField() == 1)
         {
             result = RpRandom() % 3 + 6;
             break;
@@ -1881,7 +1892,7 @@ s32 K_Support_GetFidgetAnimId(s32 charId)
             result = RpRandom() % 3 + 6;
             break;
         }
-        if (func_001a01c0() == 1 ||
+        if (K_Scene_IsDarkHourField() == 1 ||
             (gMtScene->fldMajorId == FLD_MAJOR_THEBEL && gMtScene->fldMinorId == 50) ||
             (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 50) ||
             (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 51) ||

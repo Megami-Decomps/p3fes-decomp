@@ -54,11 +54,14 @@ u16 MT_Scene_CreateResLightChar(u16 resId);
 u16 MT_Scene_CreateResLightNpc(u16 resId);
 u16 MT_Scene_CreateResModelFld(u16 resId, Model* mdl);
 void MT_Scene_DestroyRes(u16 resTypeId);
-u32 MT_Scene_SetResEnabled(Resrc* param_1,int param_2);
+u32 MT_Scene_SetResPaused(Resrc* param_1,int param_2);
 u32 MT_Scene_GetSegmentHeading(float *param_1,float *param_2,float *param_3,float *param_4);
 
 /* Region call-cast macros */
 
+/* Starts loading the scene of a field: clears the scene flags and, when the same field (not a Journey block, majors 20 to 28) is already loaded,
+ * only sets MTSCENE_FLAG_CACHE ("Scene data cashe hit"); otherwise destroys the old scene, requests the field pack and its resources, creates the
+ * filter task and a new resource manager with the character and NPC light resources. */
 // FUN_003b5760
 void MT_Scene_Load(s32 fldMajorId, s32 fldMinorId)
 {
@@ -82,7 +85,7 @@ void MT_Scene_Load(s32 fldMajorId, s32 fldMinorId)
     gMtScene->fldFilterTask = K_Fldrc_CreateFilterTask(NULL);
     gMtScene->fldMajorId = fldMajorId;
     gMtScene->fldMinorId = fldMinorId;
-    gMtScene->unk_14 = 0;
+    gMtScene->fieldVariant = 0;
     gMtScene->altMinorId = gMtScene->fldMinorId;
     gMtScene->resManager = resrcMngCreate();
 
@@ -96,15 +99,15 @@ void MT_Scene_Load(s32 fldMajorId, s32 fldMinorId)
 }
 /* W389 floor: baseline nd15 obj308/320; s0/s1 parameter colouring inversion (retail s0=a0,s1=a1; ours reversed) propagates into branches. First-use probes `first=(u32)manager` and `second=resTypeId` hoisted/reused both measured nd15 obj308/320; reverted. */
 // FUN_003B58C0
-void FUN_003b58c0(s16 value)
+void MT_Scene_SetFieldVariant(s16 variant)
 {
     Resrc* res;
     s32 wait;
 
     if ((gMtScene->flags & 1) != 0) {
-        if (gMtScene->unk_14 != value) {
+        if (gMtScene->fieldVariant != variant) {
             gMtScene->flags |= 2;
-            gMtScene->unk_14 = value;
+            gMtScene->fieldVariant = variant;
             wait = 0x1e;
             K_Field_Get()->rcLoadState = wait;
             return;
@@ -114,7 +117,7 @@ void FUN_003b58c0(s16 value)
         }
         return;
     }
-    gMtScene->unk_14 = value;
+    gMtScene->fieldVariant = variant;
 }
 // FUN_003B5980
 
@@ -243,7 +246,7 @@ void MT_Scene_Destroy(void)
     K_FldEvent_ReleaseTableData();
     gMtScene->fldMajorId = -1;
     gMtScene->fldMinorId = -1;
-    gMtScene->unk_14 = 0;
+    gMtScene->fieldVariant = 0;
     gMtScene->altMinorId = 0;
     gMtScene->shouldSortChars = false;
 
@@ -366,8 +369,9 @@ u16 MT_Scene_CreateResType07(u16 resId)
     ((ResrcType07*)res)->fov = 35.0f;
     return resTypeId;
 }
+// Provisional name: 'Default': shadowParam 0 is one of the values callers pass (adult / 1 / 0 in k_unit.c); the wrapper is what the battle uses
 // FUN_003b6000
-u16 MT_Scene_003b6000(u16 resId, Model* mdl)
+u16 MT_Scene_CreateResModelCharDefault(u16 resId, Model* mdl)
 {
     return MT_Scene_CreateResModelChar(resId, 0, mdl);
 }
@@ -516,7 +520,7 @@ u16 MT_Scene_CreateResLightNpc(u16 resId)
 
     return resTypeId;
 }
-extern const char D_006A2C00_abs[];
+extern const char sInvalidEffectDataMessage[];
 
 /* Creates an effect (type 6) resource from an effect source: instantiates it (FUN_0034fcd0), sets its mode, a child
  * position of (100, 0, 0) and a 1.5 factor (FUN_0034ff70); logs and returns 0 without a source. */
@@ -535,7 +539,7 @@ u16 MT_Scene_CreateResType06(u32 resId, const void* effectSrc, u8 mode)
     }
     else if (effectSrc == NULL)
     {
-        printf(D_006A2C00_abs);
+        printf(sInvalidEffectDataMessage);
         return 0;
     }
     else
@@ -631,7 +635,7 @@ u16 MT_Scene_CreateResType11(u16 resId, void* handle)
 }
 /* Creates the FLD resource that owns the field's resource data (type 12); returns the type id. */
 // FUN_003B6790
-u16 MT_Scene_CreateResFld(u16 resId, void* data)
+u16 MT_Scene_CreateResFld(u16 resId, FldrcRes* data)
 {
     u16 resTypeId;
     ResrcFld* res;
@@ -854,6 +858,8 @@ u16 MT_Scene_CreateResType19(u32 resId, RwV3d* vec, f32 value)
     res->flags |= 8;
     return resTypeId;
 }
+/* Creates a type-20 resource with the given id: stores the state, a scalar, a copy of the field matrix, a vector and two further values, and sets
+ * flag 8; returns the resource's type id, or 0 without a resource manager. */
 // FUN_003B6F50
 u16 MT_Scene_CreateResType20(u32 resId, u32 state, f32 value, RwMatrix* matrix, RwV3d* vec, f32 value118, f32 value11c)
 {
@@ -1046,8 +1052,8 @@ void MT_Scene_DestroyRes(u16 resTypeId)
 }
 #pragma pop
 #pragma opt_loop_invariants reset
-extern const char DAT_006a2d60_str[];
-extern const char DAT_006a2d80_str[];
+extern const char sMdlHandleNotFoundMessage[];
+extern const char sEffectHandleNotFoundMessage[];
 /* Stores and applies a resource's position, rotation and scale to its model. */
 // FUN_003B7460
 void MT_Scene_ApplyResTransform(Resrc *res, RwV3d *position, RwV3d *rotation, RwV3d *scaleIn)
@@ -1076,7 +1082,7 @@ void MT_Scene_ApplyResTransform(Resrc *res, RwV3d *position, RwV3d *rotation, Rw
         case 1:
             model = ((ResrcModelChar *)res)->mdl;
             if (model == NULL) {
-                printf(DAT_006a2d60_str);
+                printf(sMdlHandleNotFoundMessage);
                 return;
             }
             mdlRotate(model, &axisY, res->rotation.y, rwCOMBINEREPLACE);
@@ -1088,7 +1094,7 @@ void MT_Scene_ApplyResTransform(Resrc *res, RwV3d *position, RwV3d *rotation, Rw
         case 2:
             model = ((ResrcModelUnk *)res)->mdl;
             if (model == NULL) {
-                printf(DAT_006a2d60_str);
+                printf(sMdlHandleNotFoundMessage);
                 return;
             }
             mdlRotate(model, &axisY, res->rotation.y, rwCOMBINEREPLACE);
@@ -1100,7 +1106,7 @@ void MT_Scene_ApplyResTransform(Resrc *res, RwV3d *position, RwV3d *rotation, Rw
         case 3:
             model = ((ResrcModelNpc *)res)->mdl;
             if (model == NULL) {
-                printf(DAT_006a2d60_str);
+                printf(sMdlHandleNotFoundMessage);
                 return;
             }
             mdlRotate(model, &axisY, res->rotation.y, rwCOMBINEREPLACE);
@@ -1112,7 +1118,7 @@ void MT_Scene_ApplyResTransform(Resrc *res, RwV3d *position, RwV3d *rotation, Rw
         case 6:
             effect = (ResrcEffect *)res;
             if (effect->handle == 0) {
-                printf(DAT_006a2d80_str);
+                printf(sEffectHandleNotFoundMessage);
                 return;
             }
             {
@@ -1123,7 +1129,7 @@ void MT_Scene_ApplyResTransform(Resrc *res, RwV3d *position, RwV3d *rotation, Rw
         case 10:
             model = ((ResrcModelFld *)res)->mdl;
             if (model == NULL) {
-                printf(DAT_006a2d60_str);
+                printf(sMdlHandleNotFoundMessage);
                 return;
             }
             mdlRotate(model, &axisY, res->rotation.y, rwCOMBINEREPLACE);
@@ -1135,7 +1141,7 @@ void MT_Scene_ApplyResTransform(Resrc *res, RwV3d *position, RwV3d *rotation, Rw
         }
     }
 }
-/* Looks a resource up by type id and applies the given position and rotation to it (MT_Scene_ApplyResTransform). */
+/* Looks a resource up by type id and applies the given position and rotation to it. */
 // FUN_003B78B0
 
 
@@ -1157,7 +1163,7 @@ void MT_Scene_SetResPlacement(u16 resId, RwV3d* position, RwV3d* rotation)
     }
 }
 
-/* Looks a resource up by type id and applies the given scale to it (MT_Scene_ApplyResTransform). */
+/* Looks a resource up by type id and applies the given scale to it. */
 // FUN_003B7930
 
 
@@ -1349,7 +1355,7 @@ void MT_Scene_DestroyIconEplDestroyDellTask(KwlnTask* task)
     RwFree(timer);
 }
 // FUN_003B82C0
-u32 MT_Scene_SetResEnabled(Resrc* res, int enabled)
+u32 MT_Scene_SetResPaused(Resrc* res, int enabled)
 {
     if (res == NULL)
     {
@@ -1369,7 +1375,7 @@ u32 MT_Scene_SetResEnabled(Resrc* res, int enabled)
 }
 /* Sets (1) or clears flag 8 of the resource with the given type id; returns 0 when it does not exist. */
 // FUN_003B8310
-u32 MT_Scene_SetResEnabledById(u16 resTypeId, int enabled)
+u32 MT_Scene_SetResPausedById(u16 resTypeId, int enabled)
 {
     Resrc* res;
 
@@ -1407,7 +1413,7 @@ s32 MT_Scene_IsResEnabled(Resrc* res)
     return (res->flags & 8) != 0;
 }
 // FUN_003B83D0
-void FUN_003b83d0(u32 value)
+void MT_Scene_SkipAllResFrames(u32 frames)
 {
     s32 i;
     Resrc* currRes;
@@ -1418,11 +1424,13 @@ void FUN_003b83d0(u32 value)
             res = MT_Scene_GetRes(currRes->resTypeId);
             if ((res != NULL) && (res != NULL)) {
                 res->flags |= 0x20;
-                res->skipFrames = value;
+                res->skipFrames = frames;
             }
         }
     }
 }
+/* Copies the position of resource `srcResId` to resource `dstResId` and applies the transform to the destination; returns 1, or 0 when either
+ * resource does not exist. */
 // FUN_003B8470
 u32 MT_Scene_CopyResPosition(u16 dstResId,u16 srcResId)
 {

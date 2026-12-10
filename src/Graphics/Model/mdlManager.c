@@ -25,8 +25,6 @@
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 void* mdl00311610(void* atomic, void* hierarchy);
 RpClump* FUN_00491cc0(RpClump* clump);
-void* K_Clump_CreateBuckets(void* sourceClump);
-void K_Clump_UpdateObjects(void* clump, void* hierarchy);
 RpHAnimHierarchy* func_00466480(RpHAnimHierarchy* parent, s32 startNode, u32 flags, s32 maxKeyFrameSize);
 void mdlSetupUvAnims(MdlTrackAnim* uvControl, RpClump* clump);
 void mdlCueRetain(void* dst, const void* src);
@@ -49,7 +47,6 @@ void mdl003196d0(Model* mdl, u16 wpnIdx, s32 value);
 void mdl00319900(Model* mdl, u32 value);
 void mdl003164c0(void* clump);
 extern RwSphere* func_004912b0(void* object);
-extern void func_001a7fc0(void* stateData, u32 mode);
 extern void mdlAttachmentMarkDirty(void* attachment);
 extern void func_00320640(u32 track, f32 start, f32 end);
 extern void func_00321fe0(s32 mode);
@@ -2289,9 +2286,9 @@ void mdlDrawSpecialTransparent(Model* mdl)
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
         state = mdl->clumpState;
-        func_001a7b50(state, 0);
-        func_001a7fc0(state, 0);
-        func_001a8140(state, 0);
+        K_Clump_DrawPrimaryPass(state, 0);
+        K_Clump_DrawSecondaryPass(state, 0);
+        K_Clump_DrawBlendPass(state, 0);
     }
 }
 
@@ -3253,13 +3250,13 @@ void mdlDraw(Model* mdl)
                     RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)mdl->gsTest1Reg);
                     K_Clump_RenderVisibleAtomics(mdl->clump);
                 } else if ((mdl->flags & (MDL_FLAG_ZTEST | MDL_FLAG_ZWRITE)) == 0x18) {
-                    func_001a7b50(state, 1);
-                    func_001a7fc0(state, 1);
-                    func_001a8140(state, 1);
+                    K_Clump_DrawPrimaryPass(state, 1);
+                    K_Clump_DrawSecondaryPass(state, 1);
+                    K_Clump_DrawBlendPass(state, 1);
                 } else {
-                    func_001a7b50(state, 0);
-                    func_001a7fc0(state, 0);
-                    func_001a8140(state, 0);
+                    K_Clump_DrawPrimaryPass(state, 0);
+                    K_Clump_DrawSecondaryPass(state, 0);
+                    K_Clump_DrawBlendPass(state, 0);
                 }
             } else {
                 mdlDrawSpecialTransparent(mdl);

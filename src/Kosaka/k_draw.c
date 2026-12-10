@@ -182,6 +182,8 @@ void K_Draw_SetCylinderHeight(KwlnTask* cylinderTask, f32 height)
     ((CylinderDrawWork*)cylinderTask->workData)->height = height;
 }
 
+/* Colour box task: state 0 opens a RED / GREEN / BLUE / ALPHA list box (0..255) filled from the four colour bytes, state 1 copies the box values
+ * back into the colour every frame and ends on the 0x20 press, state 2 stops. */
 // FUN_001A4940
 void* K_Draw_UpdateColorBoxTask(KwlnTask* task)
 {
@@ -232,7 +234,7 @@ void* K_Draw_UpdateColorBoxTask(KwlnTask* task)
 }
 
 // FUN_001A4B40
-void K_Draw_001a4b40(KwlnTask* task)
+void K_Draw_DestroyColorBoxTask(KwlnTask* task)
 {
     RwFree(task->workData);
 }
@@ -253,7 +255,7 @@ KwlnTask* K_Draw_CreateColorBoxTask(KwlnTask* parent, u8* color)
                                           10,
                                           sColorBoxTaskName,
                                           K_Draw_UpdateColorBoxTask,
-                                          K_Draw_001a4b40,
+                                          K_Draw_DestroyColorBoxTask,
                                           work);
     work->color = color;
     return task;
@@ -387,8 +389,10 @@ void K_Draw_RotatePosition(KwlnTask* positionTask, const RwV3d* axis, f32 angle)
     RwMatrixRotate(&work->mat, axis, angle, rwCOMBINEPOSTCONCAT);
     RwMatrixTranslate(&work->mat, &originalPos, rwCOMBINEPOSTCONCAT);
 }
+/* Drops a position marker onto the floor below it (debug position editor). */
+// Provisional name: 'SnapPositionToGround': the editor purpose; the body raycasts 800 units straight down from the marker's matrix origin and moves the marker
 // FUN_001A5000
-void func_001a5000(KwlnTask* task)
+void K_Draw_SnapPositionToGround(KwlnTask* task)
 {
     RwLine line;
     RwV3d hitPoint;
@@ -414,8 +418,9 @@ void func_001a5000(KwlnTask* task)
     return;
 }
 
+/* Per-frame draw of a circle / arc (sight cone) task: draws its translucent disc over the ground at the followed model. */
 // FUN_001A50F0
-void* func_001a50f0(KwlnTask* task)
+void* K_Draw_UpdateCircleTask(KwlnTask* task)
 {
     KDrawArcTaskWork* work;
     u8 unused[0x10];
@@ -456,7 +461,7 @@ void* func_001a50f0(KwlnTask* task)
 }
 
 // FUN_001A5280
-void func_001a5280(KwlnTask* task)
+void K_Draw_DestroyCircleTask(KwlnTask* task)
 {
     KDrawArcTaskWork* work;
 
@@ -468,11 +473,11 @@ void func_001a5280(KwlnTask* task)
     RwFree(task->workData);
 }
 
-/* measured: func_001a5320 nd 173 -> 0 with scoped opt_loop_invariants, the colour table typed as RwRGBA and the geometry held in a local across the bounds call. */
+/* measured: K_Draw_CreateCircleTask nd 173 -> 0 with scoped opt_loop_invariants, the colour table typed as RwRGBA and the geometry held in a local across the bounds call. */
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_001A5320
-KwlnTask* func_001a5320(KwlnTask* parent)
+KwlnTask* K_Draw_CreateCircleTask(KwlnTask* parent)
 {
     KDrawArcTaskWork* work;
     RpGeometry* renderObject;
@@ -500,8 +505,8 @@ KwlnTask* func_001a5320(KwlnTask* parent)
     task = kwlnTaskCreate(parent,
                           sColorBoxTaskName + 0x20,
                           0x104e,
-                          func_001a50f0,
-                          func_001a5280,
+                          K_Draw_UpdateCircleTask,
+                          K_Draw_DestroyCircleTask,
                           work);
 
     work->render = (KDrawArcData*)RwCalloc(1, sizeof(KDrawArcData),
@@ -573,19 +578,19 @@ KwlnTask* func_001a5320(KwlnTask* parent)
 #pragma pop
 
 // FUN_001A56B0
-void func_001a56b0(KwlnTask* task, u32 state)
+void K_Draw_SetCircleDrawEnabled(KwlnTask* task, u32 state)
 {
     ((KDrawArcTaskWork*)task->workData)->state = state;
 }
 
 // FUN_001A56C0
-void func_001a56c0(KwlnTask* task, Model* model)
+void K_Draw_SetCircleModel(KwlnTask* task, Model* model)
 {
     ((KDrawArcTaskWork*)task->workData)->model = model;
 }
 
 // FUN_001A56D0
-void func_001a56d0(KwlnTask* task, const RwV3d* center)
+void K_Draw_SetCircleCenter(KwlnTask* task, const RwV3d* center)
 {
     KDrawArcData* render;
 
@@ -594,7 +599,7 @@ void func_001a56d0(KwlnTask* task, const RwV3d* center)
 }
 
 // FUN_001A5700
-void func_001a5700(KwlnTask* task, const RwRGBA* color)
+void K_Draw_SetCircleColor(KwlnTask* task, const RwRGBA* color)
 {
     KDrawArcTaskWork* work;
     RpGeometry* renderObject;
@@ -612,10 +617,11 @@ void func_001a5700(KwlnTask* task, const RwRGBA* color)
     RpGeometryUnlock(renderObject);
 }
 
-/* Removing this worsens func_001a57a0 (nd395 -> nd409) - measured W161. */
+/* Rebuilds the arc of a circle draw task for a given angle in degrees and radius (the sight cone). */
+/* Removing this worsens K_Draw_SetCircleArc (nd395 -> nd409) - measured W161. */
 #pragma opt_loop_invariants on
 // FUN_001A57A0
-void func_001a57a0(KwlnTask* task, f32 angle, f32 radius)
+void K_Draw_SetCircleArc(KwlnTask* task, f32 angle, f32 radius)
 {
     KDrawArcTaskWork* work;
     RpGeometry* renderObject;

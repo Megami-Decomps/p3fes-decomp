@@ -62,8 +62,8 @@ void AfPackRefreshEndpoints(RuntimeWork* work);
 void AfPackRelease(RuntimeWork* work);
 
 /* Project a screen-space quad into the camera and convert a depth-buffer value. */
-void func_001e7b10(RwV3d* vertices, f32 scale);
-f32 func_001e7c20(u32 depth);
+void K_SceneDraw_ProjectScreenQuad(RwV3d* vertices, f32 scale);
+f32 K_SceneDraw_DepthToViewZ(u32 depth);
 f32 K_VPad_GetMoveSpeed(void);
 
 /* Field camera/environment (CMR/ENV) archive requests: request, poll, consume, release. */
@@ -79,14 +79,15 @@ void K_VPad_DestroyRequest(void* request);
 void Vpad_BuildRotatedQuad(RwV3d* vertices, const RwV3d* translation, f32 width, f32 depth, f32 angle);
 void K_VPad_ReleaseFieldBuffer(void);
 void K_VPad_BuildFieldEditorNodes(void);
-void func_001e2930(s32 enabled);
-void func_001e2b10(s32 enabled);
+void K_VPad_FreeAllFieldResourceNodes(s32 enabled);
+void K_VPad_FreeAllFieldTaskNodes(s32 enabled);
 void* K_VPad_CreateCreateNpcTask(void* parent);
 void* K_VPad_CreateCreateNpcListTask(void* parent);
 void* K_FldPosEdit_CreateCreatePosTask(void* parent);
 void* K_FldPosEdit_CreateCreateNpcListTask(void* parent);
-void func_001e7a60(void* renderData);
-void func_001e7aa0(RuntimeWork* work, s32 index, void* data);
+void K_SceneDraw_DestroyScreenQuads(void* renderData);
+typedef struct KWindowColorData KWindowColorData;
+void K_SceneDraw_SetScreenQuadMaterial(RuntimeWork* work, s32 index, KWindowColorData* data);
 s32 effAfterHistoryIndex(const RuntimeWork* work, s32 index);
 void func_001e88f0(RuntimeWork* work, s32 section, RwV3d* output);
 void* effAfterCreateRibbon(RuntimeWork* work, void* material);

@@ -85,8 +85,8 @@ static const KWindowEntryDescriptor sVpadMainMenuDescriptors[11] = // 00683e10
 };
 // "NO"/"YES" (007cc300/304): retail holds a second pair at 007cc324/28 for K_VPad_UpdateCreateNpcListTask, so one pooled literal
 // cannot serve both reading sites (lit_accept: the references imply two addresses); these two stay addresses.
-extern char D_007CC300;
-extern char D_007CC304;
+extern char sChoiceNoText;
+extern char sChoiceYesText;
 extern RuntimeWork* AfPackBindResource(const void* data);
 extern void AfPackStartSections(RuntimeWork* work);
 extern void AfPackListAppend(void* node);
@@ -104,8 +104,8 @@ void AfPackReleaseByOwner(void* owner);
 FieldRuntimeResourceNode* K_VPad_AllocFieldResourceNode(void);
 FieldRuntimeTaskNode* K_VPad_AllocFieldTaskNode(void);
 extern HCdvd* K_Fldrc_GetFldPacCdvd(void);
-extern char D_007CC348;
-extern char D_007CC350;
+extern char sHexFormatString;
+extern char sIntPairFormatString;
 static u32 sImageDumpIndex; // 007ce2c4
 extern u32 D_007CDF38;
 extern void* func_004bad50(void* file, const char* path);
@@ -123,7 +123,7 @@ static const u16 sQuadTriangleIndices[6] = // 006844e8
 extern u16 K_FldShadow_GetRenderTexMode(KwlnTask* renderTexTask);
 extern f32 K_FldShadow_GetRingRadius(KwlnTask* renderTexTask);
 extern void MT_Scene_DestroyRes(u16 resourceId);
-extern s32 func_001e2bd0();
+extern s32 K_VPad_SaveFieldEditorNodes();
 
 extern void effAfterRunCommands(RuntimeCommandWork* work, u32* result);
 extern void brLvpnlUpdate(void);
@@ -710,7 +710,7 @@ FieldRuntimeLists* K_VPad_GetFieldEditorNodes(void)
 /* State machine of the field editor (never ran in the 28 w4 routes): state 0 opens the 11-row ksk list box menu
  * (CAMERA, CREATE NPC, LIST NPC, CREATE POS, LIST POS, ALL CLEAR, SAVE, EXIT), state 2 starts the tool task of the
  * chosen row and state 3 waits for it. ALL CLEAR (4) and EXIT (5) ask NO / YES first; SAVE (6, 7) picks a file slot
- * 0..255 ("SAVEFILE = f%03d_%03d_%03d.FBN") and calls func_001e2bd0. */
+ * 0..255 ("SAVEFILE = f%03d_%03d_%03d.FBN") and calls K_VPad_SaveFieldEditorNodes. */
 // FUN_001E1850
 void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
 {
@@ -726,7 +726,7 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
             work->menuTask = K_SceneDraw_CreateKskListBoxTask(task, 0x20, 0x20, 2);
             sdkLboxAddDescriptors(work->menuTask, sVpadMainMenuDescriptors, 11);
             sdkLboxSetRequest(work->menuTask, 1);
-            work->selection = gMtScene->unk_14;
+            work->selection = gMtScene->fieldVariant;
             work->state++;
             break;
 
@@ -744,7 +744,7 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
                     case 0:
                         work->controllerTask = K_Support_CreateSetFreeCameraProcTask(task, kwlnGetMainCamera());
                         work->noticeTask = K_SceneDraw_CreateKskListBoxTask(task, 0x1ba, 0x38, 2);
-                        func_001a3be0(work->noticeTask, 1);
+                        K_SceneDraw_SetKskListBoxFlags(work->noticeTask, 1);
                         sdkLboxAddEntry(work->noticeTask, "FREE CAMERA MODE");
                         sdkLboxSetRequest(work->noticeTask, 1);
                         sdkLboxSetRequest(work->menuTask, 0);
@@ -757,7 +757,7 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
                     case 2:
                         work->controllerTask = K_VPad_CreateCreateNpcTask(task);
                         work->noticeTask = K_SceneDraw_CreateKskListBoxTask(task, 0x256, 0x38, 2);
-                        func_001a3be0(work->noticeTask, 1);
+                        K_SceneDraw_SetKskListBoxFlags(work->noticeTask, 1);
                         sdkLboxAddEntry(work->noticeTask, "NPC");
                         sdkLboxSetRequest(work->noticeTask, 1);
                         sdkLboxSetRequest(work->menuTask, 0);
@@ -767,7 +767,7 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
                     case 3:
                         work->controllerTask = K_VPad_CreateCreateNpcListTask(task);
                         work->noticeTask = K_SceneDraw_CreateKskListBoxTask(task, 0x21a, 0x38, 2);
-                        func_001a3be0(work->noticeTask, 1);
+                        K_SceneDraw_SetKskListBoxFlags(work->noticeTask, 1);
                         sdkLboxAddEntry(work->noticeTask, "NPC LIST");
                         sdkLboxSetRequest(work->noticeTask, 1);
                         sdkLboxSetRequest(work->menuTask, 0);
@@ -777,7 +777,7 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
                     case 4:
                         work->controllerTask = K_FldPosEdit_CreateCreatePosTask(task);
                         work->noticeTask = K_SceneDraw_CreateKskListBoxTask(task, 0x256, 0x38, 2);
-                        func_001a3be0(work->noticeTask, 1);
+                        K_SceneDraw_SetKskListBoxFlags(work->noticeTask, 1);
                         sdkLboxAddEntry(work->noticeTask, "POS");
                         sdkLboxSetRequest(work->noticeTask, 1);
                         sdkLboxSetRequest(work->menuTask, 0);
@@ -787,7 +787,7 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
                     case 5:
                         work->controllerTask = K_FldPosEdit_CreateCreateNpcListTask(task);
                         work->noticeTask = K_SceneDraw_CreateKskListBoxTask(task, 0x21a, 0x38, 2);
-                        func_001a3be0(work->noticeTask, 1);
+                        K_SceneDraw_SetKskListBoxFlags(work->noticeTask, 1);
                         sdkLboxAddEntry(work->noticeTask, "POS LIST");
                         sdkLboxSetRequest(work->noticeTask, 1);
                         sdkLboxSetRequest(work->menuTask, 0);
@@ -799,8 +799,8 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
 
                     case 7:
                         work->choiceTask = K_SceneDraw_CreateKskListBoxTask(task, 0x12c, 0xdc, 2);
-                        sdkLboxAddEntry(work->choiceTask, &D_007CC300);
-                        sdkLboxAddEntry(work->choiceTask, &D_007CC304);
+                        sdkLboxAddEntry(work->choiceTask, &sChoiceNoText);
+                        sdkLboxAddEntry(work->choiceTask, &sChoiceYesText);
                         sdkLboxSetRequest(work->choiceTask, 1);
                         sdkLboxSetRequest(work->menuTask, 0);
                         work->state = 4;
@@ -821,8 +821,8 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
 
                     case 10:
                         work->choiceTask = K_SceneDraw_CreateKskListBoxTask(task, 0x12c, 0xdc, 2);
-                        sdkLboxAddEntry(work->choiceTask, &D_007CC300);
-                        sdkLboxAddEntry(work->choiceTask, &D_007CC304);
+                        sdkLboxAddEntry(work->choiceTask, &sChoiceNoText);
+                        sdkLboxAddEntry(work->choiceTask, &sChoiceYesText);
                         sdkLboxSetRequest(work->choiceTask, 1);
                         sdkLboxSetRequest(work->menuTask, 0);
                         work->state = 5;
@@ -835,8 +835,8 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
             else if ((input & 0x20) != 0)
             {
                 work->choiceTask = K_SceneDraw_CreateKskListBoxTask(task, 0x12c, 0xdc, 2);
-                sdkLboxAddEntry(work->choiceTask, &D_007CC300);
-                sdkLboxAddEntry(work->choiceTask, &D_007CC304);
+                sdkLboxAddEntry(work->choiceTask, &sChoiceNoText);
+                sdkLboxAddEntry(work->choiceTask, &sChoiceYesText);
                 sdkLboxSetRequest(work->choiceTask, 1);
                 sdkLboxSetRequest(work->menuTask, 0);
                 work->state = 5;
@@ -866,8 +866,8 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
                     case 0:
                         break;
                     case 1:
-                        func_001e2930(1);
-                        func_001e2b10(1);
+                        K_VPad_FreeAllFieldResourceNodes(1);
+                        K_VPad_FreeAllFieldTaskNodes(1);
                         memset(&sFieldRuntimeNodes, 0, sizeof(sFieldRuntimeNodes));
                         break;
                     default:
@@ -964,8 +964,8 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
             {
                 kwlnTaskDestroyWithHierarchy(work->choiceTask);
                 work->choiceTask = K_SceneDraw_CreateKskListBoxTask(task, 0x12c, 0xdc, 2);
-                sdkLboxAddEntry(work->choiceTask, &D_007CC300);
-                sdkLboxAddEntry(work->choiceTask, &D_007CC304);
+                sdkLboxAddEntry(work->choiceTask, &sChoiceNoText);
+                sdkLboxAddEntry(work->choiceTask, &sChoiceYesText);
                 sdkLboxSetRequest(work->choiceTask, 1);
                 work->state = 7;
             }
@@ -987,7 +987,7 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
                     case 0:
                         break;
                     case 1:
-                        if (func_001e2bd0((s16)work->selection) == 1)
+                        if (K_VPad_SaveFieldEditorNodes((s16)work->selection) == 1)
                         {
                             K_SceneDraw_ShowDebugText((s32)task, 0, 0x190, "saved..");
                         }
@@ -1023,8 +1023,8 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
 // FUN_001E2300. Tear down global field-transition state.
 void K_VPad_DestroyFieldEditorTask(KwlnTask* task)
 {
-    func_001e2930(0);
-    func_001e2b10(0);
+    K_VPad_FreeAllFieldResourceNodes(0);
+    K_VPad_FreeAllFieldTaskNodes(0);
     memset(&sFieldRuntimeNodes, 0, sizeof(sFieldRuntimeNodes));
     RwFree(task->workData);
 }
@@ -1188,15 +1188,16 @@ void K_VPad_FreeFieldResourceNode(FieldRuntimeResourceNode* node, s32 releaseRes
 }
 
 /* Clears the list of placed NPC nodes (with or without releasing their resources). */
+// Provisional name: debug editor block: 'FreeAllFieldResourceNodes' role of the list; never ran
 // FUN_001E2930
-void func_001e2930(s32 enabled)
+void K_VPad_FreeAllFieldResourceNodes(s32 releaseResources)
 {
     FieldRuntimeResourceNode* node;
 
     node = sFieldRuntimeNodes.resources;
     while (node != NULL)
     {
-        if (enabled == 1)
+        if (releaseResources == 1)
         {
             MT_Scene_DestroyRes(node->resourceId);
         }
@@ -1274,15 +1275,16 @@ void K_VPad_FreeFieldTaskNode(FieldRuntimeTaskNode* node, s32 releaseResource)
 }
 
 /* Clears the list of placed position nodes. */
+// Provisional name: debug editor block: the task node list role; never ran
 // FUN_001E2B10
-void func_001e2b10(s32 enabled)
+void K_VPad_FreeAllFieldTaskNodes(s32 releaseResources)
 {
     FieldRuntimeTaskNode* node;
 
     node = sFieldRuntimeNodes.tasks;
     while (node != NULL)
     {
-        if (enabled == 1)
+        if (releaseResources == 1)
         {
             MT_Scene_DestroyRes(node->resourceId);
         }
@@ -1306,8 +1308,9 @@ void func_001e2b10(s32 enabled)
 
 /* SAVE entry of the field editor: serialises the placed NPC and position nodes (FBN record layout) and reports
  * success. */
+// Provisional name: 'SaveFieldEditorNodes': the tail that writes the buffer out was not re-read; refuses when D_007CE2C0 == 1 or no field is loaded
 // FUN_001E2BD0. Serialize and release the active field-transition lists.
-s32 func_001e2bd0(void)
+s32 K_VPad_SaveFieldEditorNodes(void)
 {
     typedef struct RuntimeSerializedHeader
     {
@@ -2369,7 +2372,7 @@ void K_VPad_DestroyRequest(void* request)
 }
 
 // FUN_001E7540. Load a formatted field resource and register it.
-void* func_001e7540(void* file, const char* name, void* callback)
+void* K_VPad_DumpImageToHost(void* file, const char* name, void* callback)
 {
     char path[64];
     void* result;
@@ -2377,12 +2380,15 @@ void* func_001e7540(void* file, const char* name, void* callback)
     sprintf(path, "hst:image%d_%d_%d.bmp", sImageDumpIndex, name, callback);
     D_007CDF38 = 0;
     result = func_004bad50(file, path);
-    printf(&D_007CC348, result);
+    printf(&sHexFormatString, result);
     return file;
 }
 
+/* Capture frame callback: prints "%d %d", copies six blocks of the saved camera state back into the main camera and runs one frame of the task
+ * system (kwlnTaskMain), returning the backup pointer; handed to the screenshot capture routine by K_VPad_CaptureScreenshotToHost. */
+// Provisional name: role as the capture's frame callback: the vendor-side caller func_004bf540 is unnamed
 // FUN_001E75B0. Restore the main camera from a saved runtime snapshot.
-void* func_001e75b0(void* cameraBackup)
+void* K_VPad_RenderCaptureFrame(void* cameraBackup)
 {
     typedef struct RuntimeBlock8
     {
@@ -2422,7 +2428,7 @@ void* func_001e75b0(void* cameraBackup)
     RuntimeCameraState* camera;
 
     source = cameraBackup;
-    printf(&D_007CC350);
+    printf(&sIntPairFormatString);
     camera = (RuntimeCameraState*)kwlnGetMainCamera();
     camera->block20 = source->block20;
     camera = (RuntimeCameraState*)kwlnGetMainCamera();
@@ -2441,8 +2447,11 @@ void* func_001e75b0(void* cameraBackup)
     return cameraBackup;
 }
 
+/* Debug screenshot: snapshots the main camera, calls the capture routine func_004bf540 for a 1280 x 896 image in 640 x 448 tiles with the frame
+ * callback K_VPad_RenderCaptureFrame and the image writer K_VPad_DumpImageToHost ("hst:image%d_%d_%d.bmp" on the development host), restores the
+ * camera blocks and increments the dump index. */
 // FUN_001E7720. Reconfigure the main camera while preserving runtime state.
-void func_001e7720(void)
+void K_VPad_CaptureScreenshotToHost(void)
 {
     typedef struct RuntimeBlock8
     {
@@ -2492,7 +2501,7 @@ void func_001e7720(void)
     snapshot = *(RuntimeCameraSnapshot*)camera;
     func_004bf540(
         kwlnGetMainCamera(), 0x500, 0x380, 0x280, 0x1c0,
-        func_001e75b0, func_001e7540, 0);
+        K_VPad_RenderCaptureFrame, K_VPad_DumpImageToHost, 0);
     camera = (RuntimeCameraState*)kwlnGetMainCamera();
     camera->block20 = snapshot.state.block20;
     camera = (RuntimeCameraState*)kwlnGetMainCamera();
@@ -2510,8 +2519,9 @@ void func_001e7720(void)
 
 /* Creates the screen-space quad set (and its render manager) a ksk window / list box draws its borders, fill and
  * cursor bar with. */
+// Provisional name: 'ScreenQuads': purpose (ksk window borders, fill and cursor bar) is the callers' reading
 // FUN_001E78C0. Build the field quad geometry and attach its render manager.
-void* func_001e78c0(s32 count, u32 flags)
+void* K_SceneDraw_CreateScreenQuads(s32 quadCount, u32 flags)
 {
     RpGeometry* geometry;
     RpTriangle* triangle;
@@ -2523,10 +2533,10 @@ void* func_001e78c0(s32 count, u32 flags)
     s32 i;
     s32 j;
 
-    geometry = func_00493710(count * 4, count * 2, flags);
+    geometry = func_00493710(quadCount * 4, quadCount * 2, flags);
     triangle = geometry->triangles;
     base = 0;
-    for (i = 0; i < count; i++)
+    for (i = 0; i < quadCount; i++)
     {
         for (j = 0; j < 6; j += 3)
         {
@@ -2559,8 +2569,9 @@ void* func_001e78c0(s32 count, u32 flags)
     return manager;
 }
 
+// Provisional name: 'DestroyScreenQuads' pairs with CreateScreenQuads (purpose unproven)
 // FUN_001E7A60. Detach and destroy a field render manager.
-void func_001e7a60(void* renderData)
+void K_SceneDraw_DestroyScreenQuads(void* renderData)
 {
     func_00492d10(renderData, NULL);
     func_00491a80(renderData);
@@ -2568,27 +2579,29 @@ void func_001e7a60(void* renderData)
 
 #pragma push
 #pragma opt_propagation off
+// Provisional name: 'SetScreenQuadMaterial': which triangle halves the 0x10-byte entry holds
 // FUN_001E7AA0. Submit both halves of a field render sample.
-void func_001e7aa0(RuntimeWork* work, s32 index, void* data)
+void K_SceneDraw_SetScreenQuadMaterial(RuntimeWork* work, s32 quadIndex, KWindowColorData* data)
 {
     // measured: opt_propagation off nd 9 -> 0.
 
     u8* entry;
     u8* secondEntry;
 
-    entry = work->currentObject->entries + index * 0x10;
+    entry = work->currentObject->entries + quadIndex * 0x10;
     secondEntry = entry + 8;
     func_00493230(work->currentObject, entry);
     func_00493230(work->currentObject, secondEntry, data);
 }
 #pragma pop
 
-/* measured: func_001e7b10 nd 120 -> 0 with opt_loop_invariants on. */
+/* measured: K_SceneDraw_ProjectScreenQuad nd 120 -> 0 with opt_loop_invariants on. */
 #pragma push
 #pragma opt_loop_invariants on
 /* Converts the four pixel-space corners of a quad to camera-space coordinates at a given depth. */
+// Provisional name: 'ProjectScreenQuad': pixel-space corners to camera-space points at depth `scale`; purpose unproven
 // FUN_001E7B10
-void func_001e7b10(RwV3d* vertices, f32 scale)
+void K_SceneDraw_ProjectScreenQuad(RwV3d* vertices, f32 depth)
 {
     u32 i;
     RwCamera* camera;
@@ -2602,8 +2615,8 @@ void func_001e7b10(RwV3d* vertices, f32 scale)
     camera = (RwCamera*)kwlnGetMainCamera();
     viewWindow = &camera->viewWindow;
     kwlnGetMainCamera();
-    scaledWidth = viewWindow->x * scale * 2.0f;
-    scaledHeight = viewWindow->y * scale * 2.0f;
+    scaledWidth = viewWindow->x * depth * 2.0f;
+    scaledHeight = viewWindow->y * depth * 2.0f;
     mode = func_004ca5b0();
     func_004ca560(&dimensions, mode);
 
@@ -2612,13 +2625,14 @@ void func_001e7b10(RwV3d* vertices, f32 scale)
     {
         vertices[i].x = scaledWidth * (-vertices[i].x / (f32)dimensions.width + half);
         vertices[i].y = scaledHeight * (-vertices[i].y / (f32)dimensions.height + half);
-        vertices[i].z = scale;
+        vertices[i].z = depth;
     }
 }
 #pragma pop
 #pragma opt_loop_invariants reset
+// Provisional name: 'DepthToViewZ': the exact formula (z = -65535 * near * far / (...)) and the role
 // FUN_001E7C20. Convert a depth-buffer value through the camera projection.
-f32 func_001e7c20(u32 depth)
+f32 K_SceneDraw_DepthToViewZ(u32 depth)
 {
     f32 firstPlane;
     f32 secondPlane;

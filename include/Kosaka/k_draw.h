@@ -53,16 +53,16 @@ void K_Draw_MovePositionInDir(f32 dist, KwlnTask* positionTask, const RwV3d* dir
 void K_Draw_RotatePosition(KwlnTask* positionTask, const RwV3d* axis, f32 angle);
 
 /* Arc drawing task used by the field party effects. */
-KwlnTask* func_001a5320(KwlnTask* parent);
-void func_001a56b0(KwlnTask* task, u32 state);
-void func_001a56c0(KwlnTask* task, Model* model);
-void func_001a56d0(KwlnTask* task, const RwV3d* center);
-void func_001a5700(KwlnTask* task, const RwRGBA* color);
-void func_001a57a0(KwlnTask* task, f32 angle, f32 radius);
+KwlnTask* K_Draw_CreateCircleTask(KwlnTask* parent);
+void K_Draw_SetCircleDrawEnabled(KwlnTask* task, u32 state);
+void K_Draw_SetCircleModel(KwlnTask* task, Model* model);
+void K_Draw_SetCircleCenter(KwlnTask* task, const RwV3d* center);
+void K_Draw_SetCircleColor(KwlnTask* task, const RwRGBA* color);
+void K_Draw_SetCircleArc(KwlnTask* task, f32 angle, f32 radius);
 f32 KDraw_MatrixPitchDeg(const RwMatrix* matrix);
 f32 KDraw_MatrixRollDeg(const RwMatrix* matrix);
 
-void func_001a5000(KwlnTask* task);
+void K_Draw_SnapPositionToGround(KwlnTask* task);
 f32 KDraw_MatrixYawDeg(const RwMatrix* matrix);
 
 #endif

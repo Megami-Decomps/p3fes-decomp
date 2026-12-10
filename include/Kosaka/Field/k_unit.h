@@ -80,7 +80,7 @@ typedef struct FldUnit
     struct KwlnTask* unk_17c;    // 0x17c. Sprite/effect task marker
     KwlnTask* badstatTask;        // 0x180. Bad status control task of a party unit (K_FldUnit_CreateBadstatCtlTask); its workData is a FldUnitStatusWork
     s32 aiLevel;                  // 0x184. Level the field AI compares: a party unit's Persona level (datPersonaGetLevelByPcId, raised when it levels up), an enemy unit's mean member level (1000 for enemyKind 3 and the Reaper); K_FldEvent_WillEnemyEngage compares them
-    s32 unk_188;                  // 0x188
+    s32 lastLevel;                  // 0x188
     s32 enemyKind;                // 0x18c. A FldEnemyKind: 0 for party units, 1/2/3/5 written by the enemy creator from the encounter mode, 4 by K_FldUnit_CreateReaper; the row of gUnitRadiusTable that the enemy think code reads
     u32 scaleIdx;                // 0x190. Index for an array of different scale (RwV3d)
     s16 xGrid;                   // 0x194
@@ -201,10 +201,10 @@ void K_FldUnit_ReleaseEcSceneRes(s32 destroyModel);
 void K_FldUnit_SetPcShadowsPaused(u32 value);
 void K_FldUnit_HidePcModels(void);
 void K_FldUnit_ShowPcModels(void);
-u32 func_001d1a90(void);
+u32 K_FldUnit_ArePcMarkerTasksDone(void);
 void K_FldUnit_HideEcModels(void);
 void K_FldUnit_ShowEcModels(void);
-u32 func_001d1ce0(void);
+u32 K_FldUnit_AreEcMarkerTasksDone(void);
 void K_FldObject_CreateModel(FldObject* object, const ResrcVecParam* source, u32 resourceId);
 void K_FldObject_PlaceFloorObjects(void);
 void K_FldObject_RecreateModels(void);
@@ -217,7 +217,7 @@ void K_FldUnit_DestroyEnemyPopSchedulerTask(KwlnTask* task);
 KwlnTask* K_FldUnit_CreateEnemyPopSchedulerTask(KwlnTask* parent);
 u32 K_FldUnit_IsEnemyPopReady(KwlnTask* task);
 void K_FldUnit_SetEnemyPopPaused(KwlnTask* task, u32 value);
-void func_001d3810(KwlnTask* task, u32 value);
+void K_FldUnit_SetEnemyPopHalted(KwlnTask* task, u32 value);
 s32 K_FldUnit_GetReaperCountdownStage(KwlnTask* task);
 s32 K_FldUnit_GetReaperSecondsRemaining(KwlnTask* task);
 void K_FldUnit_ShortenReaperLimit(KwlnTask* task, s32 multiplier);
@@ -240,10 +240,10 @@ void K_FldUnit_LoadEnemyTable(void);
 #define K_FldUnit_SetPcShadowsPaused K_FldUnit_SetPcShadowsPaused
 #define K_FldUnit_HidePcModels K_FldUnit_HidePcModels
 #define K_FldUnit_ShowPcModels K_FldUnit_ShowPcModels
-#define func_001d1a90 func_001d1a90
+#define K_FldUnit_ArePcMarkerTasksDone K_FldUnit_ArePcMarkerTasksDone
 #define K_FldUnit_HideEcModels K_FldUnit_HideEcModels
 #define K_FldUnit_ShowEcModels K_FldUnit_ShowEcModels
-#define func_001d1ce0 func_001d1ce0
+#define K_FldUnit_AreEcMarkerTasksDone K_FldUnit_AreEcMarkerTasksDone
 #define K_FldObject_CreateModel K_FldObject_CreateModel
 #define K_FldObject_PlaceFloorObjects K_FldObject_PlaceFloorObjects
 #define K_FldObject_RecreateModels K_FldObject_RecreateModels
@@ -255,7 +255,7 @@ void K_FldUnit_LoadEnemyTable(void);
 #define func_001d36c0 func_001d36c0
 #define func_001d36f0 func_001d36f0
 #define K_FldUnit_IsEnemyPopReady K_FldUnit_IsEnemyPopReady
-#define func_001d3810 func_001d3810
+#define K_FldUnit_SetEnemyPopHalted K_FldUnit_SetEnemyPopHalted
 #define K_FldUnit_GetReaperSecondsRemaining K_FldUnit_GetReaperSecondsRemaining
 #define K_FldUnit_ShortenReaperLimit K_FldUnit_ShortenReaperLimit
 #define K_FldUnit_SummonReaperNow K_FldUnit_SummonReaperNow

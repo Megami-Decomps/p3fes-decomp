@@ -92,7 +92,6 @@ void FldRc_ScaleWorldSurfaceProps(u32 value, const void* scale);
 
 
 
-void* K_Clump_CreateBuckets(void* sourceClump);
 void FldRc_ScaleSurfaceProps(FldrcRes* resource, const f32* color);
 void *FldRc_ScaleAtomicSurfaceProps(void *object, void *data);
 /* Applies a field's .ENV record (FILE is its loaded bytes): the light parameters, the fog and clear colours, the camera planes, the field and model light
@@ -172,7 +171,7 @@ static inline void fldrc_apply_field_config(void* file)
         listB->dirColor = config->directional90;
         listB->dirMat = config->lightMatrixA0;
         listB->secondDirColor = config->secondDirColor;
-        listB->unk_170 = config->lightMatrix2F0;
+        listB->secondDirMat = config->lightMatrix2F0;
     }
 
     if (config->version > 0x10000)
@@ -191,7 +190,7 @@ static inline void fldrc_apply_field_config(void* file)
         listA->directionalColor = config->modelDirectional;
         listA->directionalMat = config->modelMatrix;
         listA->secondDirColor = config->modelSecondDirColor;
-        listA->unk_170 = config->modelMatrix2;
+        listA->secondDirMat = config->modelMatrix2;
     }
 
     if (config->version > 0x10002)
@@ -586,12 +585,12 @@ u32 K_Fldrc_Init(void)
         sFldrcLoadRequests[2] = NULL;
         if (K_Scene_IsBossFloor() == 1) {
             K_Field_Get()->rcRes[0]->fbnRequest =
-                K_FldFBN_RequestFbn(gMtScene->fldMajorId, gMtScene->fldMinorId, gMtScene->unk_14);
+                K_FldFBN_RequestFbn(gMtScene->fldMajorId, gMtScene->fldMinorId, gMtScene->fieldVariant);
         } else {
             s32 i;
             for (i = 0; i < K_Field_Get()->rcResCount; i++) {
                 K_Field_Get()->rcRes[i]->fbnRequest = K_FldFBN_RequestFbn(
-                    K_Field_Get()->rcRes[i]->majorId, K_Field_Get()->rcRes[i]->minorId, gMtScene->unk_14);
+                    K_Field_Get()->rcRes[i]->majorId, K_Field_Get()->rcRes[i]->minorId, gMtScene->fieldVariant);
             }
         }
         K_Field_Get()->rcLoadState = 6;
@@ -602,14 +601,14 @@ u32 K_Fldrc_Init(void)
         if (K_Scene_IsBossFloor() == 1) {
             MtScene* scene = gMtScene;
             if (!K_FldFBN_StartNpcModels(K_Field_Get()->rcRes[0]->fbnRequest, &K_Field_Get()->rcRes[0]->fbnBuffer,
-                              scene->fldMajorId, scene->fldMinorId, scene->unk_14)) {
+                              scene->fldMajorId, scene->fldMinorId, scene->fieldVariant)) {
                 errors++;
             }
         } else {
             for (i = 0; i < K_Field_Get()->rcResCount; i++) {
                 if (!K_FldFBN_StartNpcModels(K_Field_Get()->rcRes[i]->fbnRequest, &K_Field_Get()->rcRes[i]->fbnBuffer,
                                   K_Field_Get()->rcRes[i]->majorId, K_Field_Get()->rcRes[i]->minorId,
-                                  gMtScene->unk_14)) {
+                                  gMtScene->fieldVariant)) {
                     errors++;
                 }
             }
@@ -807,12 +806,12 @@ u32 K_Fldrc_Init(void)
         }
         if (K_Scene_IsBossFloor() == 1) {
             K_Field_Get()->rcRes[0]->fbnRequest =
-                K_FldFBN_RequestFbn(gMtScene->fldMajorId, gMtScene->fldMinorId, gMtScene->unk_14);
+                K_FldFBN_RequestFbn(gMtScene->fldMajorId, gMtScene->fldMinorId, gMtScene->fieldVariant);
         } else {
             s32 i;
             for (i = 0; i < K_Field_Get()->rcResCount; i++) {
                 K_Field_Get()->rcRes[i]->fbnRequest = K_FldFBN_RequestFbn(
-                    K_Field_Get()->rcRes[i]->majorId, K_Field_Get()->rcRes[i]->minorId, gMtScene->unk_14);
+                    K_Field_Get()->rcRes[i]->majorId, K_Field_Get()->rcRes[i]->minorId, gMtScene->fieldVariant);
             }
         }
         K_Field_Get()->rcLoadState = 31;
@@ -824,14 +823,14 @@ u32 K_Fldrc_Init(void)
         if (K_Scene_IsBossFloor() == 1) {
             MtScene* scene = gMtScene;
             if (!K_FldFBN_StartNpcModels(K_Field_Get()->rcRes[0]->fbnRequest, &K_Field_Get()->rcRes[0]->fbnBuffer,
-                              scene->fldMajorId, scene->fldMinorId, scene->unk_14)) {
+                              scene->fldMajorId, scene->fldMinorId, scene->fieldVariant)) {
                 errors++;
             }
         } else {
             for (i = 0; i < K_Field_Get()->rcResCount; i++) {
                 if (!K_FldFBN_StartNpcModels(K_Field_Get()->rcRes[i]->fbnRequest, &K_Field_Get()->rcRes[i]->fbnBuffer,
                                   K_Field_Get()->rcRes[i]->majorId, K_Field_Get()->rcRes[i]->minorId,
-                                  gMtScene->unk_14)) {
+                                  gMtScene->fieldVariant)) {
                     errors++;
                 }
             }
@@ -1117,7 +1116,6 @@ void FldRc_QueuePackChunks(FldrcRes* resource)
 }
 #pragma pop
 
-extern u32 K_Clump_GeometryHasMatUsrData(void* geometry, const char* name);
 extern u32 K_Clump_ClumpHasMatUsrData(void* clump, const char* name);
 extern void func_004bcbf0(RpWorld* world, RwCamera* camera);
 static const char sFldShadowCollisionKey[] = "per3ShadowCollis";
@@ -1633,7 +1631,7 @@ void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource)
         {
             if (resource->staticCollision != NULL)
             {
-                func_001a7b50(resource->staticCollision, 1);
+                K_Clump_DrawPrimaryPass(resource->staticCollision, 1);
             }
             else
             {
@@ -1657,7 +1655,7 @@ void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource)
 
             if (*render != NULL)
             {
-                func_001a7b50(*render, 1);
+                K_Clump_DrawPrimaryPass(*render, 1);
             }
             else
             {
@@ -1782,7 +1780,7 @@ void K_Fldrc_DrawTransparent(RwCamera* camera, FldrcRes* field)
         if (field->flags & 0x80000000) {
             void* fieldRender = field->staticCollision;
             if (fieldRender != NULL) {
-                func_001a8140(fieldRender, 1);
+                K_Clump_DrawBlendPass(fieldRender, 1);
             }
         } else if (field->flags & 0x40000000) {
             void* fieldRender = field->shadowCollision;
@@ -1798,7 +1796,7 @@ void K_Fldrc_DrawTransparent(RwCamera* camera, FldrcRes* field)
         for (index = 0; index < field->entryCount; index++) {
             void* entryRender = field->entryRender[index];
             if (entryRender != NULL) {
-                func_001a8140(entryRender, 1);
+                K_Clump_DrawBlendPass(entryRender, 1);
             }
         }
     }
@@ -2435,7 +2433,7 @@ s32 K_Fldrc_GetAltMinorId(u16 majorId, u16 minorId)
     {
         return 0xC9;
     }
-    if (func_001a01c0() == 1)
+    if (K_Scene_IsDarkHourField() == 1)
     {
         return minorId;
     }

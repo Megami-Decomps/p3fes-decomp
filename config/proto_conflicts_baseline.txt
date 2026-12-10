@@ -13,6 +13,7 @@ H_Dbprt_FmtZOff3D | 1
 H_Snd_CreateStreamTask | 2
 H_Snd_StreamTaskIsFinished | 1
 K_Clump_MatUsrDataGetInt | 1
+K_Data_SelectNpcTalkMessage | 1
 K_Draw_CreateColorBoxTask | 1
 K_Field_CreateRootTask | 1
 K_FldDungeon_GetCellMarkerPos | 2
@@ -28,6 +29,8 @@ K_Misc_FindMaterialUserDataByName | 1
 K_VPad_InstallFieldScript | 2
 K_VPad_RequestFieldScript | 1
 MT_Scene_CreateResType06 | 1
+MT_Scene_GetCurveLengthLimited | 1
+MT_Scene_GetPathLastSegmentIndex | 1
 MT_Scene_GetRes | 2
 MT_Scene_GetScene | 1
 MT_Scene_GetSegmentHeadingAngle | 1
@@ -85,6 +88,7 @@ datPersonaGetHeroPersonaById | 5
 datPersonaInit | 1
 datPsModelGetAmbientColor | 1
 datPsModelGetDirectionalColor | 1
+evtStartNpcLoad | 1
 fclDestroyMessage | 5
 fclMiscCreatePopupWindow | 2
 fclMiscShowMessage | 2
@@ -98,7 +102,6 @@ func_00172750 | 1
 func_00177a40 | 1
 func_0018f0a0 | 1
 func_001a5aa0 | 2
-func_001b8fd0 | 1
 func_001fb4b0 | 1
 func_001fc720 | 1
 func_0020ac90 | 2
@@ -122,13 +125,10 @@ func_00325920 | 1
 func_00325c10 | 1
 func_00325d60 | 1
 func_0034fd70 | 7
-func_00393f30 | 1
 func_003952c0 | 1
 func_0039f350 | 1
 func_003af770 | 1
 func_003b0c20 | 1
-func_003bc730 | 1
-func_003bc8f0 | 1
 func_003bd890 | 1
 func_003bd8a0 | 1
 func_003bdbb0 | 1

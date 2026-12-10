@@ -122,7 +122,7 @@ typedef struct FldEvent
     u32 weaponType;                 // 0xec
     s32 equipmentId;                // 0xf0
     u32 cameraType;                 // 0xf4
-    s32 unk_f8;                     // 0xf8
+    s32 resumeTimer;                     // 0xf8
     s32 talkCooldown;               // 0xfc. Talk cooldown in ticks: set to 10 when the event state returns to eventType 1, counted down every tick; the 0x40 button press only talks to an interactable NPC when it is 0
     const FldEventWeaponTiming* weaponTiming; // 0x100
     s32 retreatFrames;              // 0x104

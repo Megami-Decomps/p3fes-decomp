@@ -464,7 +464,7 @@ u32 FUN_003c3190(s32* outComuId)
     if (candidateCount == 0) {
         return 0;
     }
-    comuId = candidateIds[FUN_00395200(candidateCount)];
+    comuId = candidateIds[mtMiscRandomRange(candidateCount)];
     *outComuId = comuId;
     K_ASSERT(FUN_003be2a0(0, NULL, comuId, COMU_EVENT_INVITATION, &gComuSasoiRequest.entry) != 0, 0x5d6);
     gComuSasoiRequest.active = 1;

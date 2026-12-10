@@ -59,7 +59,7 @@ extern void K_FldDungeon_DestroyBattleEffectTasks(void);
 extern void fclMiscCancelActiveMessage(void);
 extern void fclMiscPruneRequests(void);
 
-extern u32 func_001b7d60(void);
+extern u32 K_Data_IsSoundStreamLoaded(void);
 extern void* K_VPad_RequestFieldScript(u16 majorId);
 extern s32 K_VPad_InstallFieldScript(void* request, u16 majorId);
 extern u32 K_FldEvent_RequestTableData(u16 majorId, u16 minorId);
@@ -70,7 +70,7 @@ extern s32 K_FldUnit_SetupPcUnits(void);
 extern void K_FldFrame_StartFieldAmbience(void);
 extern KwlnTask* K_FldDungeon_CreateTransWallCtlTask(KwlnTask* parent, KwlnTask* collisCtlTask);
 extern KwlnTask* K_Support_CreateSupporterProcTask(KwlnTask* parent);
-extern u32 func_001d9fd0(KwlnTask* task);
+extern u32 K_Support_IsSupporterReady(KwlnTask* task);
 extern RwV2d vGpffff95b0;
 
 static Field sField; // 00869f60
@@ -179,7 +179,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
         case 0:
             if (evtPMFileReaderIsReady(work->sceneResource) != 0)
             {
-                if (func_00398140(work->sceneResource, &eventMajorId, &eventMinorId, &eventSetupId,
+                if (evtPMFileReaderGetEventField(work->sceneResource, &eventMajorId, &eventMinorId, &eventSetupId,
                                   &eventAltMinorId) == 1)
                 {
                     if (eventMajorId == 0)
@@ -188,7 +188,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                     }
                     work->majorId = eventMajorId;
                     work->minorId = eventMinorId;
-                    work->unk_18 = eventSetupId;
+                    work->fieldVariant = eventSetupId;
                     work->altMinorId = eventAltMinorId;
                     K_Fldrc_RequestFldPac(work->majorId, work->minorId);
                     for (i = 0; i < 4; i++)
@@ -205,7 +205,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             break;
 
         case 1:
-            if (func_001b7d60() == 0 || K_Data_ChkFldBaseMdlStream() == 0 || K_FldDungeon_CreateBattleEffectTasks() == 0 ||
+            if (K_Data_IsSoundStreamLoaded() == 0 || K_Data_ChkFldBaseMdlStream() == 0 || K_FldDungeon_CreateBattleEffectTasks() == 0 ||
                 K_FldDungeon_AreBattleEffectTasksLoaded() == 0)
             {
                 break;
@@ -251,7 +251,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             }
             work->tableRequest = K_FldEvent_RequestTableData(work->majorId, work->minorId);
             MT_Scene_Load(work->majorId, work->minorId);
-            FUN_003b58c0(work->unk_18);
+            MT_Scene_SetFieldVariant(work->fieldVariant);
             if (work->altMinorId != 0)
             {
                 MT_Scene_SetAltMinorId(work->altMinorId);
@@ -321,7 +321,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                 {
                     break;
                 }
-                if (func_003982d0(work->sceneResource) == 0)
+                if (evtPMFileReaderIsKnownEventKey(work->sceneResource) == 0)
                 {
                     K_FldFrame_StartFieldBgm();
                 }
@@ -406,7 +406,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             {
                 break;
             }
-            if (func_001d9fd0(sField.supporterTask) == 0)
+            if (K_Support_IsSupporterReady(sField.supporterTask) == 0)
             {
                 break;
             }
@@ -423,7 +423,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             {
                 break;
             }
-            if (sField.mapTask != 0 && FUN_0042ba30() == 0)
+            if (sField.mapTask != 0 && Y_Misc_IsSmapDrawReady() == 0)
             {
                 break;
             }
@@ -704,7 +704,7 @@ KwlnTask* K_Field_CreateRootTask(KwlnTask* parentTask, u16 majorId, u16 minorId,
         scrAllReleaseScript();
         workData->majorId = majorId;
         workData->minorId = minorId;
-        workData->unk_18 = param5;
+        workData->fieldVariant = param5;
         workData->altMinorId = altMinorId;
         workData->entryId = entryId;
         sField.flags38 = flags;
@@ -850,9 +850,9 @@ u16 K_Field_GetMinorId(KwlnTask* fldRootTask)
 
 
 // FUN_001bab40
-u16 func_001bab40(KwlnTask* task)
+u16 K_Field_GetFieldVariant(KwlnTask* task)
 {
-    return ((FldRootWork*)task->workData)->unk_18;
+    return ((FldRootWork*)task->workData)->fieldVariant;
 }
 
 // FUN_001bab50

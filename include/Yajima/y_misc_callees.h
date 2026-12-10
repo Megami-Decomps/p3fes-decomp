@@ -26,7 +26,7 @@ u32 nmMesWindowLatchChoice(void);
 void nmMesWindowUpdateCurrentAndRelease(void);
 
 /* Engine routines called by y_misc.c, y_timeLimit.c (prototypes recovered from call sites). */
-RwV3d FUN_0042fd80(KwlnTask *task);
+RwV3d Y_Misc_FindSmapStairsEntrance(KwlnTask *task);
 f32 func_001a5aa0(const void *matrix);
 void K_FldFrame_SetEplSlotStatus(void *task, s32 index, u16 value);
 KwlnTask* K_FldFrame_CreateCollisMoverTask(KwlnTask* parent, ResrcModelChar* resource);
@@ -47,15 +47,15 @@ f32 FUN_0052ea18(f32 x, f32 y);
 void Y_Misc_EaseVec2(YajimaVec2 *position, char mode, s16 fromX, s16 toX, s16 fromY, s16 toY, s16 frame, s16 duration);
 /* The lmap model task (y_misc.c): the model index it shows, its state and the move task slot. */
 KwlnTask* Y_Misc_CreateLmapModelProcTask(KwlnTask* parent, s8 modelIdx);
-void FUN_00425d10(KwlnTask* task, s8 modelIdx);
-void FUN_00425d30(KwlnTask* task, s8 modelIdx, s8 unk);
-void FUN_00426040(KwlnTask* task, s8 value);
-void FUN_00426050(KwlnTask* task);
-s8 FUN_00426070(KwlnTask* task);
+void Y_Misc_SetLmapModelProcLocation(KwlnTask* task, s8 modelIdx);
+void Y_Misc_SetLmapModelProcRoute(KwlnTask* task, s8 modelIdx, s8 unk);
+void Y_Misc_SetLmapModelProcHighlight(KwlnTask* task, s8 value);
+void Y_Misc_ConfirmLmapModelProc(KwlnTask* task);
+s8 Y_Misc_IsLmapModelProcBusy(KwlnTask* task);
 KwlnTask** Y_Misc_GetLmapMoveTaskSlot(void);
 
 /* Screen mapping offset of a pair of halfword extents (mode 0 half of the first pair, 1 centre between the pairs, 2 difference of the halves). */
-YajimaVec2 func_00423fe0(s8 mode, s16 a, s16 b, s16 c, s16 d);
+YajimaVec2 Y_Misc_GetCenteredOffset(s8 mode, s16 a, s16 b, s16 c, s16 d);
 
 /* Eases `from` towards `to` after `time` of `duration` frames (mode 0 linear, 1 sine, 2 cosine); the callee narrows the
  * mode. Retail's callers evaluate the mode before the position operands, i.e. it is the first parameter. */
@@ -63,16 +63,16 @@ f32 fclEaseInterpolate(char mode, f32 from, f32 to, f32 time, f32 duration);
 
 /* Distance test of two positions against a radius (retail evaluates the radius last), and the effect cue task of a party unit. */
 s16 Y_Misc_ChooseFollowerReviveSkill(char slotA, char slotB);
-void FUN_004501b0(char slot);
-void FUN_00450b30(char slot);
-u32 FUN_00452a70(char slot, char pcSlot);
-void FUN_00454f50(char slot, char target);
+void Y_StParts_UpdateEneChaseStates(char slot);
+void Y_StParts_UpdateEneChaseStatesAlt(char slot);
+u32 Y_StParts_ReplanRouteChase(char slot, char pcSlot);
+void Y_StParts_StepEneAroundTarget(char slot, char target);
 
 /* Field controls and character helpers shared by the party and enemy unit tasks. */
 void K_VPad_SetControlFlags(KwlnTask *task, s32 controlFlags);
 
 /* Chase trigger helpers of the field unit control tasks (y_misc.c, y_stparts.c). */
-u32 FUN_0043c910(char slot);
+u32 Y_Misc_GetFieldUnitHp(char slot);
 
 /* Map cell helpers (y_misc.c): the dungeon cell anchor index of a cell, and the tile sprite of a party slot. */
 void Y_Misc_RevealSmapCells(KwlnTask *task, s32 slot, s8 column, s8 row);
@@ -82,9 +82,9 @@ KwlnTask *func_001d8b00(KwlnTask *parent, struct FldUnit *pc, struct FldUnit *ec
 u32 func_001d8e60(KwlnTask *owner, struct FldUnit *pc, struct FldUnit *ec);
 
 /* Field unit work (defined in y_misc.c and y_stparts.c). The slot is a K&R `char` parameter in the definitions, so
- * callers pass it as an int; FUN_0044e530 stores its value byte signed. */
-u32 FUN_00435260(int slot);
-s32 FUN_0043c730(int slot);
+ * callers pass it as an int; Y_StParts_RequestEneEngageFollower stores its value byte signed. */
+u32 Y_Misc_IsFollowerPaused(int slot);
+s32 Y_Misc_IsFollowerFree(int slot);
 void Y_StParts_RequestReportFindStair(int slot);
 void Y_StParts_RequestReportFindEscape(int slot);
 void Y_StParts_RequestReportTired(int slot);
@@ -104,8 +104,8 @@ void Y_Misc_SetTmxDispPosition(KwlnTask *task, YajimaVec2 position);
 void Y_Misc_SetTmxDispColor(KwlnTask *task, u8 r, u8 g, u8 b, u8 a);
 void Y_Misc_SetTmxDispSize(f32 width, f32 height, KwlnTask *task);
 void Y_Misc_SetTmxDispHidden(KwlnTask *task, u8 value);
-void FUN_00427e60(KwlnTask *task, u8 value);
-void FUN_00427e70(f32 depth, u32 color, f32 x, f32 y, s32 width, s32 height, RwTexture *texture);
+void Y_Misc_SetTmxDispRenderMode(KwlnTask *task, u8 value);
+void Y_Misc_DrawTmxQuad(f32 depth, u32 color, f32 x, f32 y, s32 width, s32 height, RwTexture *texture);
 
 /* Sets the enable byte of every active field unit row. */
 

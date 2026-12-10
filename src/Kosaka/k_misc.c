@@ -52,7 +52,7 @@ u16 K_Misc_FindNextFreeResId(u16 resType)
 /* Morning sequence: sets the exclusive day-type flags 0xa88 / 0xa89 (0xa88 on a weekday or in three holiday date
  * ranges, 0xa89 on the other days off). */
 // FUN_001A5CD0
-void func_001a5cd0(void)
+void K_Misc_UpdateDayTypeFlags(void)
 {
     s32 usePrimaryFlag;
 

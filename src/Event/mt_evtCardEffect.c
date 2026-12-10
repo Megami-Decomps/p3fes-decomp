@@ -28,14 +28,14 @@ extern void MT_Scene_DestroyRes(u16 param_1);
 void evtMessageWindowSetNumberArg(EvtMessageWindow* window, s32 slot, s32 value);
 void evtMessageWindowSetLinkTitleArg(EvtMessageWindow* window, u32 slot, s32 socialLink);
 void evtMessageWindowSetLinkArcanaNameArg(EvtMessageWindow* window, s32 slot, s32 socialLink);
-void FUN_0039f120(EvtMessageWindow* window, s32 channel, s32 eventNo, s32 arcana);
+void evtMessageWindowSetLinkRankTitleArg(EvtMessageWindow* window, s32 channel, s32 eventNo, s32 arcana);
 void evtMessageWindowSetUltimatePersonaNameArg(EvtMessageWindow* window, s32 slot, s32 socialLink);
 s32 evtMessageWindowGetResult(EvtMessageWindow* window);
 void* evtCardEffectCreateEffTask(KwlnTask* task);
 void* evtCardEffectUpdateEffTask(KwlnTask* task);
 void* evtMessageUpdateCardEffDrawProcTask(KwlnTask* task);
-void FUN_003a05b0(EvtMessageWork* work, s32 kind);
-u32 FUN_003a0b50(EvtMessageWork* work);
+void evtMessageCreateCardSceneEffect(EvtMessageWork* work, s32 kind);
+u32 evtMessageUpdateCardDialog(EvtMessageWork* work);
 u32 evtMessageCardTexturesReady(EvtMessageWork* work);
 void evtMessageFreezeSceneModels(void);
 extern u32 mtMiscPlayCue(s16 cueId);
@@ -142,7 +142,7 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
     card->phase = 10;
     break;
   case 10:
-    FUN_003a05b0(work, 5);
+    evtMessageCreateCardSceneEffect(work, 5);
     sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 2, 4);
     card->slide = 0;
     card->phase = 11;
@@ -154,7 +154,7 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
       evtMessageFreezeSceneModels();
       if (evtMessageWindowIsDone(window) == 1) {
         card->phase = 13;
-        FUN_00398390(&card->timer, 0);
+        evtPMCounterStart(&card->timer, 0);
       }
     }
     break;
@@ -172,16 +172,16 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
     card->phase = 12;
     break;
   case 12:
-    if (FUN_003983a0(&card->timer) != 0) {
+    if (evtPMCounterStep(&card->timer) != 0) {
       mtMiscPlayEventAdx(0, 0x1f5, 4);
-      FUN_003a05b0(work, 0);
-      FUN_003a05b0(work, 6);
-      FUN_00398390(&card->timer, 0x1e);
+      evtMessageCreateCardSceneEffect(work, 0);
+      evtMessageCreateCardSceneEffect(work, 6);
+      evtPMCounterStart(&card->timer, 0x1e);
       card->phase = 14;
     }
     break;
   case 14:
-    if (FUN_003983a0(&card->timer) != 0) {
+    if (evtPMCounterStep(&card->timer) != 0) {
       card->alpha += 3;
       if (card->alpha > 0xff) {
         card->alpha = 0xff;
@@ -213,19 +213,19 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
     card->angle += 4.0f;
     if (!(card->angle < 180.0f)) {
       card->angle = 180.0f;
-      FUN_003a05b0(work, 1);
+      evtMessageCreateCardSceneEffect(work, 1);
       card->flipFrame[0] = 1;
-      FUN_00398390(&card->timer, 20);
+      evtPMCounterStart(&card->timer, 20);
       card->phase = 17;
     }
     break;
   case 17:
-    if (FUN_003983a0(&card->timer) != 0) {
+    if (evtPMCounterStep(&card->timer) != 0) {
       card->phase = 19;
     }
     break;
   case 19:
-    if (FUN_003a0b50(work) == 1) {
+    if (evtMessageUpdateCardDialog(work) == 1) {
       card->phase = 20;
     }
     break;
@@ -261,24 +261,24 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
       }
     }
     if (card->tint.g == 14 && !(card->depth < 180.0f)) {
-      FUN_00398390(&card->timer, 30);
+      evtPMCounterStart(&card->timer, 30);
       card->phase = 26;
     }
     break;
   case 22:
-    if (FUN_003983a0(&card->timer) != 0) {
+    if (evtPMCounterStep(&card->timer) != 0) {
       card->depth += 12.0f;
       if (!(card->depth < 180.0f)) {
         card->depth = 180.0f;
-        FUN_00398390(&card->timer, 10);
+        evtPMCounterStart(&card->timer, 10);
         card->phase = 26;
       }
     }
     break;
   case 23:
-    if (FUN_003983a0(&card->timer) != 0) {
+    if (evtPMCounterStep(&card->timer) != 0) {
       mtMiscPlayEventAdx(0, 0x1f8, 3);
-      FUN_003a05b0(work, 3);
+      evtMessageCreateCardSceneEffect(work, 3);
       card->phase = 24;
     }
     break;
@@ -293,17 +293,17 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
     card->alpha -= 4;
     if (card->alpha < 0) {
       card->alpha = 0;
-      FUN_00398390(&card->timer, 20);
+      evtPMCounterStart(&card->timer, 20);
       card->phase = 32;
     }
     break;
   case 26:
-    if (FUN_003983a0(&card->timer) != 0) {
+    if (evtPMCounterStep(&card->timer) != 0) {
       switch (work->kind) {
       case 0:
       case 1:
         mtMiscPlayEventAdx(0, 0x1f5, 4);
-        FUN_003a05b0(work, 2);
+        evtMessageCreateCardSceneEffect(work, 2);
         break;
       case 2:
       case 3:
@@ -332,11 +332,11 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
   case 28:
     evtMessageAttachSceneEffect(work, 4, work->actorId);
     mtMiscPlayEventAdx(0, 3, 3);
-    FUN_00398390(&card->timer, 60);
+    evtPMCounterStart(&card->timer, 60);
     card->phase = 29;
     break;
   case 29:
-    if (FUN_003983a0(&card->timer) != 0) {
+    if (evtPMCounterStep(&card->timer) != 0) {
       card->phase = 32;
     }
     break;
@@ -353,13 +353,13 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
           entry += i;
           speed = entry->animSpeed;
           if (entry->enabled == 0) {
-            MT_Scene_SetResEnabled(&entry->res->base, 0);
+            MT_Scene_SetResPaused(&entry->res->base, 0);
           }
           entry = &work->resStates[i];
           mdlAnimSetSpeed(entry->mdl, 0, speed);
         }
       }
-      FUN_00398390(&card->timer, 20);
+      evtPMCounterStart(&card->timer, 20);
     } else {
       card->slide -= 2;
     }
@@ -391,11 +391,11 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
     }
     break;
   case 34:
-    FUN_00398390(&card->timer, 5);
+    evtPMCounterStart(&card->timer, 5);
     card->phase = 35;
     break;
   case 35:
-    if (FUN_003983a0(&card->timer) != 0) {
+    if (evtPMCounterStep(&card->timer) != 0) {
       if (work->cueId != -1) {
         mtMiscPlayCue(work->cueId);
       } else {
@@ -454,10 +454,10 @@ void* evtCardEffectCreateEffTask(KwlnTask* task)
       evtMessageWindowSetLinkTitleArg(window,2,(s16)work->eventNo);
       arcana = datGetSocialLinkLevel((s16)work->eventNo);
       if (arcana > 1) {
-        FUN_0039f120(window,3,(s16)work->eventNo,arcana - 1);
+        evtMessageWindowSetLinkRankTitleArg(window,3,(s16)work->eventNo,arcana - 1);
       }
       if (arcana > 0) {
-        FUN_0039f120(window,4,(s16)work->eventNo,arcana);
+        evtMessageWindowSetLinkRankTitleArg(window,4,(s16)work->eventNo,arcana);
       }
       evtMessageWindowSetNumberArg(window,5,arcana);
       data = H_Cdvd_CacheFindFile("event/sys/arcana.bmd", &fileSize);

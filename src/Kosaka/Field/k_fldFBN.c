@@ -29,7 +29,7 @@ extern void K_FldShadow_SetRingRadius(KwlnTask* renderTexTask, f32 radius);
 /* Cross-unit split: the owner (src/Scene/mt_scene.c) defines the second parameter as u8, the caller here sees an int:
  * K_FldFBN_PlaceNpcModels narrows its byte local itself (`andi $a1,$s0,0xFF` at 0x001e3ac8), which it does not do for a u8
  * parameter. Only that call uses it. */
-/* Set while the talk tables supplied a model (func_001e2bd0 in k_vpad.c reads it). */
+/* Set while the talk tables supplied a model (K_VPad_SaveFieldEditorNodes in k_vpad.c reads it). */
 extern s32 D_007CE2C0;
 extern KwlnTask* K_Support_CreateFieldIconDrawTask(KwlnTask* parent, u32 kind, u32 priority);
 extern void K_Support_SetFieldIconModel(KwlnTask* task, Model* model);
@@ -359,7 +359,7 @@ s32 K_FldFBN_PlaceNpcModels(HCdvd* request, void* file)
                 K_Support_SetFieldIconModel(resource->unkTask, resource->mdl);
                 K_Support_SetFieldIconVisible(resource->unkTask, 1);
             }
-            func_001b8cf0(&K_Field_Get()->modelMeta[j]);
+            K_Data_ReleaseModelDescriptor(&K_Field_Get()->modelMeta[j]);
         }
     }
     RwFree(K_Field_Get()->models);

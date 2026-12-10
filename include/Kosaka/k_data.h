@@ -85,7 +85,7 @@ void K_Data_LoadComuTable(void);
 void K_Data_LoadNpcComuScript(void);
 void K_Data_ReleasePackData(void);
 /* Releases what a model descriptor owns. */
-void func_001b8cf0(FldModelDescriptor* descriptor);
+void K_Data_ReleaseModelDescriptor(FldModelDescriptor* descriptor);
 /* The first record of a group of the NPC community table, and the record of a group that applies today. */
 ResrcNpcTalkB* K_Data_GetEmptyComuRecord(u32 index);
 ResrcNpcTalkB* K_Data_FindActiveComuRecord(ResrcNpcTalkB* group);

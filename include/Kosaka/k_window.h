@@ -37,7 +37,7 @@ typedef struct KWindowTaskWork
 } KWindowTaskWork;
 
 KwlnTask* K_SceneDraw_CreateKskWindowTask(KwlnTask* parent, const RwRect* rect, const RwRGBA* colorA, const RwRGBA* colorB);
-u32 func_001a2390(const KwlnTask* task);
+u32 K_SceneDraw_IsKskWindowAnimating(const KwlnTask* task);
 void K_SceneDraw_SetKskWindowRequest(KwlnTask* task, u32 request);
 void K_SceneDraw_LayoutKskWindow(KwlnTask* task, const RwRect* rect);
 

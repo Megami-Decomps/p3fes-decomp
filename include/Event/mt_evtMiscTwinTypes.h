@@ -22,11 +22,11 @@ struct SceneLightSlot {
 typedef struct SceneLightSlot SceneLightSlot;
 
 // 0x70-byte block of one light burst: the entry list plus the colours and the table
-// the renderer copies out before releasing the block (FUN_0038b140).
+// the renderer copies out before releasing the block (evtLightBurstRelease).
 typedef struct EvtLightBurst
 {
     s32 count;        // 0x00
-    s32 value;        // 0x04: passed to every entry by FUN_0038b550
+    s32 value;        // 0x04: passed to every entry by evtLightBurstApply
     struct EvtMenuRow* entries; // 0x08: count entries of 0x70 bytes
     f32 color0[4];    // 0x0c
     f32 color1[4];    // 0x1c
@@ -35,8 +35,8 @@ typedef struct EvtLightBurst
 } EvtLightBurst;
 typedef char EvtLightBurstSizeCheck[(sizeof(EvtLightBurst) == 0x70) ? 1 : -1];
 
-void FUN_0038b140(EvtLightBurst* burst);
-void FUN_0038b550(EvtLightBurst* list, const RwRGBAReal* ambient,
+void evtLightBurstRelease(EvtLightBurst* burst);
+void evtLightBurstApply(EvtLightBurst* list, const RwRGBAReal* ambient,
                   const RwRGBAReal* directional, const RwV3d* angles);
 
 // Render frame object returned by FUN_00198590: the projection scale the menu drawing
@@ -51,8 +51,8 @@ typedef struct EvtRenderFrame
 typedef struct EvtRecordTable
 {
     s32 count;      // 0x00
-    void* entries;  // 0x04: count entries of 0x54 bytes
-    s32 kind;       // 0x08: node kind the snapshot was taken from (FUN_00389b50)
+    struct EvtChildNode* entries;  // 0x04: count entries of 0x54 bytes
+    s32 kind;       // 0x08: node kind the snapshot was taken from (evtChildTemplateCopy)
 } EvtRecordTable;
 
 // Custom-event record fields the resource lookup (evtMessageChildGetValue) reads.

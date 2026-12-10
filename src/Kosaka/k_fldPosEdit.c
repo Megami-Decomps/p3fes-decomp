@@ -175,7 +175,7 @@ void* K_FldPosEdit_UpdateCreatePosTask(KwlnTask* task)
         }
         else if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_SQUARE)
         {
-            func_001a5000(work->positionTask);
+            K_Draw_SnapPositionToGround(work->positionTask);
         }
         else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE)
         {
@@ -408,7 +408,7 @@ void* K_FldPosEdit_UpdateCreateNpcListTask(KwlnTask* task)
         }
         else if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_SQUARE)
         {
-            func_001a5000(work->positionTask);
+            K_Draw_SnapPositionToGround(work->positionTask);
         }
         else if (gPads[HPAD_PORT_1].btn.justPressed & (HPAD_BTN_CROSS | HPAD_BTN_CIRCLE))
         {

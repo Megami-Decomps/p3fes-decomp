@@ -267,11 +267,11 @@ void H_SndCom_UpdateBankSlots(void);
 void h_perefect2ClearCampResources(void);
 void H_Maestro_LoadCampFontSprites(void);
 void K_Data_LoadFukaScript(void);
-void func_001b7d00(void);
+void K_Data_StartSoundStreamLoad(void);
 void K_FldUnit_LoadEnemyTable(void);
 void K_FldCamera_LoadOpmap(void);
 void K_Support_LoadFieldIconTextures(void);
-void func_001e7720(void);
+void K_VPad_CaptureScreenshotToHost(void);
 void h_permixefcLoadPartyPanelResources(void);
 void h_permixefcLoadAreaPanelResource(void);
 void AfPackCreateAfterEffectRenderTask(void);
@@ -1063,7 +1063,7 @@ void kwlnInitSubsystems()
     func_003bd280();
     K_FldFilter_Init();
     K_Support_LoadFieldIconTextures();
-    func_001b7d00();
+    K_Data_StartSoundStreamLoad();
     K_Data_LoadFldMainScript();
     K_Data_LoadDngFloorsData(0);
     K_FldCamera_LoadOpmap();
@@ -1089,7 +1089,7 @@ extern u32 DAT_007cc134;
 
 /* Runs one frame of the game: when DAT_007cc134 is set it only clears it and reprograms the T0 timer registers;
  * otherwise it reads the T0 counter, steps cdvd reads, the sound update and the pad, clears the draw-error flag and
- * runs the task scheduler (Pad 2 L1 + Select + Start runs func_001e7720 instead of it), then suspends the async
+ * runs the task scheduler (Pad 2 L1 + Select + Start runs K_VPad_CaptureScreenshotToHost instead of it), then suspends the async
  * worker and calls func_004c7cf0(1); returns false when the scheduler asks to stop. */
 // FUN_001983a0
 u8 kwlnUpdate()
@@ -1114,7 +1114,7 @@ u8 kwlnUpdate()
              (gWorkPads[HPAD_PORT_2].btn.pressed & HPAD_BTN_SELECT) != 0) &&
             (gWorkPads[HPAD_PORT_2].btn.justPressed & HPAD_BTN_START) != 0)
         {
-            func_001e7720();
+            K_VPad_CaptureScreenshotToHost();
         }
         else
         {

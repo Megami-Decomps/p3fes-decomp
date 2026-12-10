@@ -29,8 +29,8 @@ void SceneDraw_SetResPersona(u16 resTypeId, u32 persona);
 void SceneDraw_SetResVisibleChecked(u16 resTypeId, u32 visible);
 void SceneDraw_SetDirectionalOnly(u16 resTypeId, u32 directionalOnly);
 void K_Scene_SetFieldResVisible(u32 visible, u32 updateField);
-u32 func_001a01c0();
-u32 func_001a0310();
+u32 K_Scene_IsDarkHourField();
+u32 K_Scene_IsHeroAloneField();
 RwMatrix* K_Scene_GetCharDirLightMat();
 RwMatrix* K_Scene_GetCameraResMatrix(void);
 f32 K_Scene_GetCameraResFov(void);
@@ -40,7 +40,7 @@ void* K_SceneDraw_ShowDebugText(s32 value, s32 unused, s32 line, const char* fil
 void K_Scene_SetDefaultFieldLight(void);
 void sdkLboxSetRequest(KwlnTask* task, u32 request);
 RwMatrix* K_Scene_GetNpcDirLightMat(void);
-void func_001a3be0(KwlnTask* task, u32 flags);
+void K_SceneDraw_SetKskListBoxFlags(KwlnTask* task, u32 flags);
 extern u8 gFldFogBaseAlpha; // 007ce0f4
 extern u8 gFldFogBaseRed; // 007ce0e8
 extern u8 gFldFogBaseGreen; // 007ce0ec

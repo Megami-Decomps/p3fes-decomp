@@ -40,8 +40,8 @@ FldDungeonFloorData gFldDngFloorsData[500]; // 00867f60
 
 /* These symbols are consumed by the field encounter/script modules. */
 ScrHeader* gFldFukaScript;
-void* D_007CE218;
-s32 D_007CE214;
+void* sSoundStreamWork;
+s32 sSoundStreamTask;
 
 typedef char ResrcNpcTalkBSizeCheck[(sizeof(ResrcNpcTalkB) == 0x80) ? 1 : -1];
 
@@ -133,25 +133,25 @@ void K_Data_LoadDngFloorsData(u32 scenarioMode)
 }
 
 // FUN_001b7d00
-void func_001b7d00(void)
+void K_Data_StartSoundStreamLoad(void)
 {
-    D_007CE218 = RwCalloc(1, 0x34c, rwMEMHINTDUR_GLOBAL);
-    D_007CE214 = (s32)FUN_0010a770(0, 6, D_007CE218, 2, 0x1ea, 1);
+    sSoundStreamWork = RwCalloc(1, 0x34c, rwMEMHINTDUR_GLOBAL);
+    sSoundStreamTask = (s32)FUN_0010a770(0, 6, sSoundStreamWork, 2, 0x1ea, 1);
 }
 
 
 // FUN_001b7d60
-u32 func_001b7d60(void)
+u32 K_Data_IsSoundStreamLoaded(void)
 {
-    if (D_007CE214 == 0)
+    if (sSoundStreamTask == 0)
     {
         return true;
     }
-    if (H_Snd_StreamTaskIsFinished(D_007CE214) == 0)
+    if (H_Snd_StreamTaskIsFinished(sSoundStreamTask) == 0)
     {
         return false;
     }
-    D_007CE214 = 0;
+    sSoundStreamTask = 0;
     return true;
 }
 
@@ -367,6 +367,9 @@ u32 K_Data_InstallPackData(HCdvd* request)
     return false;
 }
 
+/* Returns the field pack record that applies today: walks the records from the last to the first, each dated (month, day, time of day) and valid
+ * until the next record's date (the last one until 3/31 08:00), takes the first whose date range holds today (clndIsDateInRange, with the time of
+ * day deciding on the boundary days) and whose flag is -1 or set; NULL when the field has no pack records or none applies. */
 // FUN_001b83f0
 FldPackRecord* K_Data_FindCurrentPackRecord(void)
 {
@@ -689,7 +692,7 @@ void K_Data_LoadNpcComuScript(void)
 }
 
 // FUN_001b8cf0
-void func_001b8cf0(FldModelDescriptor* descriptor)
+void K_Data_ReleaseModelDescriptor(FldModelDescriptor* descriptor)
 {
     if (descriptor->unk_14 != NULL)
     {
@@ -703,6 +706,8 @@ void func_001b8cf0(FldModelDescriptor* descriptor)
     }
 }
 
+/* Returns the index-th empty record (id 0xffff) of the social link talk table sComuTable, scanning from the start (the record where the scan
+ * stops). */
 #pragma push
 /* Removing this loses K_Data_GetEmptyComuRecord (MATCH nd0 -> MISMATCH nd20) - measured W161. */
 #pragma opt_loop_invariants on
@@ -809,8 +814,11 @@ ResrcNpcTalkB* K_Data_FindActiveComuRecord(ResrcNpcTalkB* group)
 }
 #pragma pop
 
+/* Picks the NPC's talk message: scans the condition list from its last entry and returns the value of the first entry that holds (type 1 always,
+ * type 2 when story flag `param` is set, type 3 when `param` equals the NPC's social link level); 0 when none holds. */
+// Provisional name: 'Talk': the returned value feeds the talk window request while k_data.h names the table as a spawn condition list
 // FUN_001b8fd0
-u32 func_001b8fd0(const FldNpcDef* npc, const FldNpcCondition* conditions, u32 byteSize)
+u32 K_Data_SelectNpcTalkMessage(const FldNpcDef* npc, const FldNpcCondition* conditions, u32 byteSize)
 {
     const FldNpcCondition* cond;
     u32 count;

@@ -48,12 +48,12 @@ void evtSetMajorNo(EvtEventWork* work, u32 majorNo);
 void evtSetMinorNo(EvtEventWork* work, u32 minorNo);
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
-void FUN_0038dad0(void* file, s32 mode, EvtEventWork* work);
-void FUN_0038e660(void* file, s32 mode, EvtEventWork* work);
+void evtSaveWriteSectionTable(void* file, s32 mode, EvtEventWork* work);
+void evtSaveWriteRecords(void* file, s32 mode, EvtEventWork* work);
 /* RwFopen and RwFclose of the RenderWare file system (named RwFclose at 0x004c0370; the open call is the unnamed function at 0x004c0240). */
 extern void* func_004c0240(const u8* path, const char* mode);
 extern void RwFclose(void* file);
-void FUN_0038fa10(EvtSceneSource* source, EvtEventWork* work);
+void evtLoadCtlCamNode(EvtSceneSource* source, EvtEventWork* work);
 void evtLoadKomaNodes(EvtSceneSource* source, EvtEventWork* work);
 void evtLoadPackUnitModel(EvtEventWork* work, EvtNode* node);
 void* evtCustomEventGetPackModel(EvtEventWork* work, s32 index, u32* size, u32* outId);
@@ -68,8 +68,8 @@ u8* comuGetLinkShortName(s32 socialLink);
 
 /* Region call-cast macros */
 
-#undef FUN_0038dad0
-/* File header and section table entry of a saved scene event file (written by FUN_0038dad0 ahead of the section data). */
+#undef evtSaveWriteSectionTable
+/* File header and section table entry of a saved scene event file (written by evtSaveWriteSectionTable ahead of the section data). */
 typedef struct EvtScenePmHeader
 {
     u8 byte00;             /* 0x00 */
@@ -93,10 +93,9 @@ typedef struct EvtScenePmSection
 } EvtScenePmSection;
 extern s32 evtWorkCountNodesOfKind(s32 kind, EvtEventWork* work);
 extern s32 evtWorkCountNodes(EvtEventWork* work);
-extern s32 func_00361f60(s32 mode, EvtEventWork* work);
+extern s32 evtWorkCountChildrenByGroup(s32 mode, EvtEventWork* work);
 
-/* Scene event file section tables (pm2: all sections, pm3: the special records). Numbers each kind's children, then writes the 0x20-byte file
- * header and one 0x10-byte table entry per non-empty section.
+/* Editor save: computes and writes the section table of a PM2-format file from the event's nodes.
  * measured: opt_lifetimes on splits the node/child cursors of the thirteen numbering loops into short ranges ($a0/$v1 instead of saved registers,
  * 638 -> 191 edits) and opt_loop_invariants on keeps each loop's kind constant in a register (191 -> 79). The remaining differences were three
  * spellings: the running size starts as `totalSize = 0; totalSize += 0x20;` (an `= 0x20` folds to one instruction), the file's path-block size is
@@ -105,8 +104,9 @@ extern s32 func_00361f60(s32 mode, EvtEventWork* work);
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+// Provisional name: the full 479-line section-table writer was only partly string-backed (retail string "path data no=%d\n")
 // FUN_0038DAD0
-void FUN_0038dad0(void* file, s32 mode, EvtEventWork* work)
+void evtSaveWriteSectionTable(void* file, s32 mode, EvtEventWork* work)
 {
     EvtScenePmHeader header;
     EvtScenePmSection section;
@@ -158,7 +158,7 @@ void FUN_0038dad0(void* file, s32 mode, EvtEventWork* work)
     }
     kind0Count = evtWorkCountNodesOfKind(EVT_NODE_KIND_STAGE, work);
     kind1Count = evtWorkCountNodesOfKind(EVT_NODE_KIND_UNIT, work);
-    childCount = func_00361f60(mode, work);
+    childCount = evtWorkCountChildrenByGroup(mode, work);
     recordSize = childCount * 0x3c;
     nameCount = work->shortNameCount;
     nameSize = nameCount << 5;
@@ -186,7 +186,7 @@ void FUN_0038dad0(void* file, s32 mode, EvtEventWork* work)
         {
             for (child = node->childHead; child != NULL; child = child->next)
             {
-                child->unk_02 = sfogCount;
+                child->duration = sfogCount;
                 sfogCount++;
             }
         }
@@ -313,7 +313,7 @@ void FUN_0038dad0(void* file, s32 mode, EvtEventWork* work)
     {
         for (child = node->childHead; child != NULL; child = child->next)
         {
-            if (FUN_0038da10(child) != 0)
+            if (evtChildHasPathBlock(child) != 0)
             {
                 child->pathIndex = pathCount;
                 pathCount++;
@@ -589,12 +589,13 @@ void FUN_0038dad0(void* file, s32 mode, EvtEventWork* work)
 
 
 
-/* measured: FUN_0038e660 nd 178 -> 0 with propagation disabled (typed payload copy). */
+/* measured: evtSaveWriteRecords nd 178 -> 0 with propagation disabled (typed payload copy). */
 #pragma push
 #pragma opt_propagation off
 /* Editor save: writes every child of the event's nodes as 0x3c-byte scene records. */
+// Provisional name: 'WriteRecords': the retail string only says 'save obj->resid'
 // FUN_0038E660
-void FUN_0038e660(void* file, s32 mode, EvtEventWork* work)
+void evtSaveWriteRecords(void* file, s32 mode, EvtEventWork* work)
 {
     EvtNode* node;
     EvtChildNode* child;
@@ -618,7 +619,7 @@ void FUN_0038e660(void* file, s32 mode, EvtEventWork* work)
 
             record.type = node->kind;
             record.id = child->start;
-            record.duration = child->unk_02;
+            record.duration = child->duration;
             record.value = child->value;
             record.key = node->resTypeId;
             record.blockIndex = child->pathIndex;
@@ -647,7 +648,7 @@ void FUN_0038e660(void* file, s32 mode, EvtEventWork* work)
 #pragma pop
 
 
-#undef FUN_0038e860
+#undef evtSaveScene
 /* Writes every child block of the nodes of one kind: the 0x20-0x40 byte records the scene loader reads back. */
 static inline void evtWriteChildBlocks(void* file, EvtEventWork* work, s32 kind, u32 size)
 {
@@ -671,11 +672,11 @@ static inline void evtAssertFilesOpen(void* pm2File, void* pm3File)
     }
 }
 
-/* Scene event file writer: opens the pm2 and pm3 files of the current event, writes the section tables (FUN_0038dad0), the
+/* Scene event file writer: opens the pm2 and pm3 files of the current event, writes the section tables (evtSaveWriteSectionTable), the
  * node-kind sections (header, short names, records, node table, rain and path blocks) and the special-record stream
- * (FUN_0038e660), and closes both. */
+ * (evtSaveWriteRecords), and closes both. */
 // FUN_0038E860
-u32 FUN_0038e860(s32 enable, EvtEventWork* work)
+u32 evtSaveScene(s32 enable, EvtEventWork* work)
 {
     u8 pm2Path[0x40];
     u8 pm3Path[0x40];
@@ -702,7 +703,7 @@ u32 FUN_0038e860(s32 enable, EvtEventWork* work)
      * 0x0038e90c, after the copy into $s1), where a separate assignment tests the saved copy (1 edit; so do an
      * assignment inside the condition and every `!` / `== 0` spelling). */
     evtAssertFilesOpen(pm2File, pm3File = func_004c0240(pm3Path, "wb"));
-    FUN_0038dad0(pm2File, 2, work);
+    evtSaveWriteSectionTable(pm2File, 2, work);
     for (section = 0; section < 0x1c; section++) {
         switch (section) {
         case 0: {
@@ -723,7 +724,7 @@ u32 FUN_0038e860(s32 enable, EvtEventWork* work)
             }
             break;
         case 4:
-            FUN_0038e660(pm2File, 2, work);
+            evtSaveWriteRecords(pm2File, 2, work);
             break;
         case 5:
             for (node = work->nodeList; node != NULL; node = node->next) {
@@ -788,7 +789,7 @@ u32 FUN_0038e860(s32 enable, EvtEventWork* work)
         case 26:
             for (owner = work->nodeList; owner != NULL; owner = owner->next) {
                 for (child = owner->childHead; child != NULL; child = child->next) {
-                    if (FUN_0038da10(child) != 0) {
+                    if (evtChildHasPathBlock(child) != 0) {
                         RwFwrite(child->ownedPath, 0x130, 1, pm2File);
                     }
                 }
@@ -800,11 +801,11 @@ u32 FUN_0038e860(s32 enable, EvtEventWork* work)
     if (pm2File != NULL) {
         RwFclose(pm2File);
     }
-    FUN_0038dad0(pm3File, 3, work);
+    evtSaveWriteSectionTable(pm3File, 3, work);
     for (section = 0; section < 0x1c; section++) {
         switch (section) {
         case 4:
-            FUN_0038e660(pm3File, 3, work);
+            evtSaveWriteRecords(pm3File, 3, work);
             break;
         }
     }
@@ -819,7 +820,7 @@ u32 FUN_0038e860(s32 enable, EvtEventWork* work)
 /* Creates the UNIT nodes of the already loaded scene resources (hero and NPCs) and takes over the scene light
  * colours. */
 // FUN_0038F0F0
-void FUN_0038f0f0(EvtEventWork* work)
+void evtLoadSceneResourceNodes(EvtEventWork* work)
 {
     ResrcModelChar* hero;
     s32 count;
@@ -855,7 +856,7 @@ void FUN_0038f0f0(EvtEventWork* work)
         printf("npc unit no=%d \n", count);
         i = 0;
         while (i < count) {
-            FUN_0038d910(npc);
+            evtNpcDeactivateIfHidden(npc);
             node = evtNodeCreateBound(EVT_NODE_KIND_UNIT, work, npc->base.resTypeId, &npc->base);
             node->nameIndex = -1;
             node->word14 = 0;
@@ -1040,18 +1041,18 @@ void evtLoadUnitChildren(EvtSceneSource* source, EvtEventWork* work, EvtNode* no
         }
     }
 }
-#undef FUN_0038fa10
+#undef evtLoadCtlCamNode
 /* Initial light rotation, retail 006a0bf8. */
 static const RwV3d sInitialEventLightRotation = {45.0f, 0.0f, 0.0f};
 
-/* measured: FUN_0038fa10 nd 603 -> 0; retain the staged area copy and
+/* measured: evtLoadCtlCamNode nd 603 -> 0; retain the staged area copy and
  * the separate file-format checks for each payload word. */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_propagation off
 /* Creates the event's two camera-type resources (initial and working) and the CTL CAM node with its children. */
 // FUN_0038FA10
-void FUN_0038fa10(EvtSceneSource* source, EvtEventWork* work)
+void evtLoadCtlCamNode(EvtSceneSource* source, EvtEventWork* work)
 {
     RwV3d position;
     RwV3d origin = {0};
@@ -1088,7 +1089,7 @@ void FUN_0038fa10(EvtSceneSource* source, EvtEventWork* work)
         MT_Scene_SetResPlacement(id, &position, &rotation);
         secondary = (ResrcType07*)MT_Scene_GetRes(id);
         secondary->value104 = 0.0f;
-        FUN_0038a0c0(work, EVT_CAMERA_MODE_PRIMARY);
+        evtSetCameraMode(work, EVT_CAMERA_MODE_PRIMARY);
         if (work->initialResource != NULL) {
             node = evtNodeCreateBound(EVT_NODE_KIND_CTL_CAM, work, work->initialResource->base.resTypeId, 0);
             node->nameIndex = -1;
@@ -1103,7 +1104,7 @@ void FUN_0038fa10(EvtSceneSource* source, EvtEventWork* work)
                         format == EVT_MOVIE_FORMAT_PACKED ? source->packedRecords[i].id : source->records[i].id, work);
                     area = source->records[i].area;
                     child->area = area;
-                    child->unk_02 = source->header->format == EVT_MOVIE_FORMAT_PACKED
+                    child->duration = source->header->format == EVT_MOVIE_FORMAT_PACKED
                         ? source->packedRecords[i].duration : source->records[i].duration;
                     /* Read the payload from the selected on-disk record for each word. */
                     child->payload.init.word00 = (source->header->format == EVT_MOVIE_FORMAT_PACKED
@@ -1663,13 +1664,13 @@ void evtLoadPackUnitNodes(EvtSceneSource* source, EvtEventWork* work)
 #pragma pop
 #pragma opt_loop_invariants reset
 #undef evtLoadSceneNodes
-#undef FUN_0038dad0
-#undef FUN_0038e660
-#undef FUN_0038e860
-#undef FUN_0038f0f0
+#undef evtSaveWriteSectionTable
+#undef evtSaveWriteRecords
+#undef evtSaveScene
+#undef evtLoadSceneResourceNodes
 #undef evtLoadChildFromRecord
 #undef evtLoadUnitChildren
-#undef FUN_0038fa10
+#undef evtLoadCtlCamNode
 #undef evtLoadBustUpNodes
 #undef evtLoadKomaNodes
 #undef evtLoadP3EffNodes
@@ -1724,7 +1725,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
 
     printf("start SetGameData\n");
     work->physicalCondition = datGetPhysicalCondition(PC_HERO);
-    FUN_0038f0f0(work);
+    evtLoadSceneResourceNodes(work);
     evtCustomEventLoadAttachModelList(work);
     evtCustomEventLoadPackModelList(work);
     for (i = 0; i < source->nameCount; i++) {
@@ -1787,7 +1788,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             child->payload.init.word04 = payload->init.word04;
         }
     }
-    FUN_0038fa10(source, work);
+    evtLoadCtlCamNode(source, work);
     node = evtNodeCreate(EVT_NODE_KIND_WAIT, work);
     node->nameIndex = -1;
     node->word14 = 0;
@@ -2181,14 +2182,14 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
                         } else {
                             payload = &source->records[i].payload;
                         }
-                        child->unk_02 = payload->kindSlight.half0a;
+                        child->duration = payload->kindSlight.half0a;
                     } else {
                         if (format == EVT_MOVIE_FORMAT_PACKED) {
                             duration = source->packedRecords[i].duration;
                         } else {
                             duration = source->records[i].duration;
                         }
-                        child->unk_02 = duration;
+                        child->duration = duration;
                     }
                     if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                         value = source->packedRecords[i].value;
@@ -2316,7 +2317,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
                 } else {
                     duration = source->records[i].duration;
                 }
-                child->unk_02 = duration;
+                child->duration = duration;
                 if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                     payload = (EvtChildPayload*)source->packedRecords[i].payload;
                 } else {
@@ -2444,7 +2445,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             } else {
                 duration = source->records[i].duration;
             }
-            child->unk_02 = duration;
+            child->duration = duration;
             format = source->header->format;
             if (format < 0xb) {
                 if (format == EVT_MOVIE_FORMAT_PACKED) {
@@ -2500,7 +2501,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             } else {
                 duration = source->records[i].duration;
             }
-            child->unk_02 = duration;
+            child->duration = duration;
             if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
@@ -2532,7 +2533,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             } else {
                 duration = source->records[i].duration;
             }
-            child->unk_02 = duration;
+            child->duration = duration;
             if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
@@ -2582,7 +2583,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
     for (i = 0; i < 10; i++) {
         evtSetCutFlag(i, -1);
     }
-    FUN_00362240(work);
+    evtMainRefreshResourcesPaused(work);
     return 1;
 }
 #pragma pop
@@ -2626,7 +2627,7 @@ typedef struct {
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
 void evtRequestLoad(EvtEventWork* work, u32 eventNo, u32 partNo, u32 sequenceIndex, u32 arg, void* (*update)(KwlnTask* task));
-void FUN_00393f30(EvtEventWork* work, u32 pending);
+void evtStartNpcLoad(EvtEventWork* work, u32 pending);
 
 
 
@@ -2658,14 +2659,14 @@ void evtRequestLoad(EvtEventWork* work, u32 eventNo, u32 partNo, u32 sequenceInd
     evtCutinSetSequenceIndex(work, sequenceIndex);
     work->slots.load.nextState = nextState;
 }
-#undef FUN_00393f30
+#undef evtStartNpcLoad
 #pragma push
-/* Removing this loses FUN_00393f30 (MATCH nd0 -> MISMATCH nd25) - measured W161. */
+/* Removing this loses evtStartNpcLoad (MATCH nd0 -> MISMATCH nd25) - measured W161. */
 #pragma opt_loop_invariants on
  
 /* Starts loading the cut-in sequence's extra NPC models (three ids) and sets the state to continue with. */
 // FUN_00393F30
-void FUN_00393f30(EvtEventWork* work, u32 pending)
+void evtStartNpcLoad(EvtEventWork* work, u32 nextState)
 {
     u32 values[3];
     EvtPollState* poll;
@@ -2692,7 +2693,7 @@ void FUN_00393f30(EvtEventWork* work, u32 pending)
         }
     }
     work->flags |= EVT_FLAG_LOAD_NPCS;
-    poll->nextState = pending;
+    poll->nextState = nextState;
 }
 #pragma opt_loop_invariants off
 #pragma pop
@@ -2713,9 +2714,9 @@ f32 evtLerpFloatIfEnabled(s32 enabled, f32 blend, f32 current, f32 target)
 #undef evtSceneSourceBind
 // Dispatch handlers are reconstructed; the final animation-state path still needs byte-level tuning.
 #undef evtSceneSourceRelease
-#undef FUN_00394ce0
-#undef FUN_00394d60
-#undef FUN_00394df0
+#undef evtPMCreateDefaultPm1
+#undef evtPMCreateDefaultPm2
+#undef evtPMCreateDefaultPm3
 #undef evtPMBuildHddFilePaths
 #undef evtPMBuildFilePaths
 

@@ -8,7 +8,7 @@ f32 evtLerpFloatIfEnabled(s32 enabled, f32 blend, f32 current, f32 target);
 void mtMiscLerpMotionMatrix(s32 enabled, f32 blend, EvtMotionMatrix* from, EvtMotionMatrix* to,
                   EvtMotionMatrix* out);
 
-void FUN_0038c540(EvtEventWork* work, EvtNode* node, s32 frame, EvtMotionMatrix* out,
+void evtSlightSampleAtFrame(EvtEventWork* work, EvtNode* node, s32 frame, EvtMotionMatrix* out,
                   f32* outPrimary, f32* outSecondary);
 
 #endif

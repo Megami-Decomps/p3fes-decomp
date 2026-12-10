@@ -91,7 +91,7 @@ typedef struct YLmapMenuWork
     s16 unk_8c;                 /* 0x8c */
     s8 count;                   /* 0x8e */
     s8 slotId[6];               /* 0x8f */
-    s8 confirmed;               /* 0x95 */
+    s8 slideInStarted;          /* 0x95 */
     s8 selected;                /* 0x96 */
     u8 reserved97[0x2d];        /* 0x97 */
     s8 unk_c4;                  /* 0xc4 */
@@ -118,10 +118,10 @@ void Y_Misc_InitScrCmdState(void);
 KwlnTask* Y_Misc_CreateLMapMenuProcTask(KwlnTask* parent, s8 slot0, s8 slot1, s8 slot2, s8 slot3, s8 slot4, s8 slot5, s8 location);
 s8 Y_Misc_GetLMapMenuSelectedPlace(KwlnTask* task);
 s8 Y_Misc_IsLMapMenuPlaceChosen(KwlnTask* task);
-void FUN_00423ba0(KwlnTask* task);
-s32 FUN_00423bf0(KwlnTask* task);
+void Y_Misc_ReleaseLMapMenuSelection(KwlnTask* task);
+s32 Y_Misc_IsLMapMenuReady(KwlnTask* task);
 void Y_Misc_SelectLMapMenuPlace(KwlnTask* task, s8 slotId);
-void FUN_00423fc0(KwlnTask* task);
+void Y_Misc_StartLMapMenuSlideIn(KwlnTask* task);
 void Y_Misc_PlaceLMapMenuSprites(KwlnTask* task);
 void* Y_Misc_UpdateBoxfillProcTask(KwlnTask* task);
 void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task);
@@ -213,8 +213,8 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
             work->state = 8;
             break;
         case 8:
-            FUN_00426040(work->mapTask, Y_Misc_GetLMapMenuSelectedPlace(work->menuTask));
-            if (FUN_00426070(work->mapTask) != 1 && FUN_00423bf0(work->menuTask) != 0)
+            Y_Misc_SetLmapModelProcHighlight(work->mapTask, Y_Misc_GetLMapMenuSelectedPlace(work->menuTask));
+            if (Y_Misc_IsLmapModelProcBusy(work->mapTask) != 1 && Y_Misc_IsLMapMenuReady(work->menuTask) != 0)
             {
                 if (work->dataRequest != NULL)
                 {
@@ -228,7 +228,7 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
         case 9:
             if (H_Fade_IsFadeOutDone() != 0)
             {
-                FUN_00423fc0(work->menuTask);
+                Y_Misc_StartLMapMenuSlideIn(work->menuTask);
                 if (gYScrCmdState->flag_09 == 1)
                 {
                     Y_Misc_SelectLMapMenuPlace(work->menuTask, gYScrCmdState->unk_0a);
@@ -237,12 +237,12 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
             }
             break;
         case 10:
-            FUN_00426040(work->mapTask, Y_Misc_GetLMapMenuSelectedPlace(work->menuTask));
+            Y_Misc_SetLmapModelProcHighlight(work->mapTask, Y_Misc_GetLMapMenuSelectedPlace(work->menuTask));
             if (Y_Misc_IsLMapMenuPlaceChosen(work->menuTask) == 1)
             {
-                FUN_00426050(work->mapTask);
+                Y_Misc_ConfirmLmapModelProc(work->mapTask);
                 work->scriptTask = scrCreateTaskFromScriptMemory(10, work->scriptBuffer, work->scriptSize, Y_Misc_GetLMapMenuSelectedPlace(work->menuTask) + 1);
-                FUN_00425d30(work->mapTask, work->location, Y_Misc_GetLMapMenuSelectedPlace(work->menuTask));
+                Y_Misc_SetLmapModelProcRoute(work->mapTask, work->location, Y_Misc_GetLMapMenuSelectedPlace(work->menuTask));
                 work->state = 11;
             }
             break;
@@ -252,7 +252,7 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
             if (kwlnTaskExists(work->scriptTask) == 0)
             {
                 work->location = Y_Misc_GetLMapMenuSelectedPlace(work->menuTask);
-                FUN_00425d10(work->mapTask, work->location);
+                Y_Misc_SetLmapModelProcLocation(work->mapTask, work->location);
                 work->state = 10;
                 if (gYLmapQuitRequest == 1)
                 {
@@ -272,7 +272,7 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
                 }
                 else
                 {
-                    FUN_00423ba0(work->menuTask);
+                    Y_Misc_ReleaseLMapMenuSelection(work->menuTask);
                 }
             }
             break;
@@ -670,7 +670,7 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
             break;
         case 3:
             Y_LMAP_MENU_DRAW_BACKDROP(work, backdrop);
-            if (work->confirmed == 0)
+            if (work->slideInStarted == 0)
             {
                 return NULL;
             }
@@ -907,7 +907,7 @@ KwlnTask* Y_Misc_CreateLMapMenuProcTask(KwlnTask* parent, s8 slot0, s8 slot1, s8
     }
     work->unk_8c = 0;
     work->unk_c4 = 0;
-    work->confirmed = 0;
+    work->slideInStarted = 0;
     work->count = 0;
     if (slot0 == 1)
     {
@@ -973,8 +973,9 @@ s8 Y_Misc_IsLMapMenuPlaceChosen(KwlnTask* task)
     return state == 0xc;
 }
 
+// Provisional name: 'Release': resets the entries (value = 0) and parks the menu in state 10 after a place's script ended; never ran standalone
 // FUN_00423BA0
-void FUN_00423ba0(KwlnTask* task)
+void Y_Misc_ReleaseLMapMenuSelection(KwlnTask* task)
 {
     YLmapMenuWork* work;
     YLmapMenuEntry* entry;
@@ -990,7 +991,7 @@ void FUN_00423ba0(KwlnTask* task)
 }
 
 // FUN_00423BF0
-s32 FUN_00423bf0(KwlnTask* task)
+s32 Y_Misc_IsLMapMenuReady(KwlnTask* task)
 {
     return ((YLmapMenuWork*)task->workData)->state > 1;
 }
@@ -1108,30 +1109,31 @@ void Y_Misc_PlaceLMapMenuSprites(KwlnTask* task)
 #pragma pop
 
 // FUN_00423FC0
-void FUN_00423fc0(KwlnTask* task)
+void Y_Misc_StartLMapMenuSlideIn(KwlnTask* task)
 {
-    ((YLmapMenuWork*)task->workData)->confirmed = 1;
+    ((YLmapMenuWork*)task->workData)->slideInStarted = 1;
 }
 
+// Provisional name: 'GetCenteredOffset' fits mode 2 only: the function holds three centring conventions selected by `mode`
 // FUN_00423FE0
-YajimaVec2 func_00423fe0(s8 mode, s16 a, s16 b, s16 c, s16 d)
+YajimaVec2 Y_Misc_GetCenteredOffset(s8 mode, s16 areaWidth, s16 areaHeight, s16 boxWidth, s16 boxHeight)
 {
     YajimaVec2 result;
 
     if (mode == 0)
     {
-        result.x = (f32)(a / 2);
-        result.y = (f32)(b / 2);
+        result.x = (f32)(areaWidth / 2);
+        result.y = (f32)(areaHeight / 2);
     }
     else if (mode == 1)
     {
-        result.x = (f32)(c / 2 + (a - c) / 2);
-        result.y = (f32)(d / 2 + (b - d) / 2);
+        result.x = (f32)(boxWidth / 2 + (areaWidth - boxWidth) / 2);
+        result.y = (f32)(boxHeight / 2 + (areaHeight - boxHeight) / 2);
     }
     else if (mode == 2)
     {
-        result.x = (f32)(a / 2 - c / 2);
-        result.y = (f32)(b / 2 - d / 2);
+        result.x = (f32)(areaWidth / 2 - boxWidth / 2);
+        result.y = (f32)(areaHeight / 2 - boxHeight / 2);
     }
     return result;
 }

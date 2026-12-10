@@ -16,8 +16,8 @@ typedef struct KwlnTask KwlnTask;
 #include "Scene/mt_sceneFunc.h"
 #include "Event/mt_evtIds.h"
 
-void FUN_00398390(EvtPMCounter* counter, u32 limit);
-u32 FUN_003983a0(EvtPMCounter* counter);
+void evtPMCounterStart(EvtPMCounter* counter, u32 limit);
+u32 evtPMCounterStep(EvtPMCounter* counter);
 
 extern u16 FUN_003bd9a0(u32 a, u32 b);
 extern void evtPoolBytesAdd(u32 slot, u32 size);
@@ -32,7 +32,7 @@ void* evtPMFileReaderUpdateTask(KwlnTask* task)
     EvtPMReaderWork* reader;
     s32 handle;
     s32 loaded;
-    void* file;
+    EvtMovieFile* file;
     char pathA[64];
     char pathB[64];
     char pathC[64];
@@ -63,21 +63,21 @@ void* evtPMFileReaderUpdateTask(KwlnTask* task)
                 reader->tableA = file;
                 if (file == NULL)
                 {
-                    reader->ownedTableA = FUN_00394ce0(&reader->tableA);
+                    reader->ownedTableA = evtPMCreateDefaultPm1(&reader->tableA);
                 }
                 evtPoolBytesAdd(EVT_POOL_PM1, fileSize);
                 file = H_Cdvd_CacheFindFile(pathB, &fileSize);
                 reader->tableB = file;
                 if (file == NULL)
                 {
-                    reader->ownedTableB = FUN_00394d60(&reader->tableB);
+                    reader->ownedTableB = evtPMCreateDefaultPm2(&reader->tableB);
                 }
                 evtPoolBytesAdd(EVT_POOL_PM2, fileSize);
                 file = H_Cdvd_CacheFindFile(pathC, &fileSize);
                 reader->tableC = file;
                 if (file == NULL)
                 {
-                    reader->ownedTableC = FUN_00394df0(&reader->tableC);
+                    reader->ownedTableC = evtPMCreateDefaultPm3(&reader->tableC);
                 }
                 evtPoolBytesAdd(EVT_POOL_PM3, fileSize);
                 reader->state = 7;
@@ -109,7 +109,7 @@ void* evtPMFileReaderUpdateTask(KwlnTask* task)
         case 2:
             if (reader->useAllocatedTables == 1)
             {
-                reader->ownedTableB = FUN_00394d60(&reader->tableB);
+                reader->ownedTableB = evtPMCreateDefaultPm2(&reader->tableB);
                 if (reader->tableB == NULL)
                 {
                     K_Assert("mt_evtPMFileReader.c", 0x76);
@@ -135,7 +135,7 @@ void* evtPMFileReaderUpdateTask(KwlnTask* task)
         case 4:
             if (reader->useAllocatedTables == 1)
             {
-                reader->ownedTableC = FUN_00394df0(&reader->tableC);
+                reader->ownedTableC = evtPMCreateDefaultPm3(&reader->tableC);
                 if (reader->tableC == NULL)
                 {
                     K_Assert("mt_evtPMFileReader.c", 0x91);
@@ -241,8 +241,9 @@ KwlnTask* evtPMFileReaderCreateTask(u32 eventId, u32 variantId, u32 subVariantId
     return kwlnTaskInitEx("evtPMFileReader", 0xf, 1, 1, evtPMFileReaderUpdateTask, evtPMFileReaderDestroyTask, reader);
 }
 
+// Provisional name: the only difference from evtPMFileReaderCreateTask is a second re-zeroing of loadDirectory through the task's work data; its sole caller is the event viewer's evtEventViewerProcessSceneRead (the field root uses the other)
 // FUN_00397F80
-KwlnTask* FUN_00397f80(u32 eventId, u32 variantId, u32 subVariantId, u32 useAllocatedTables)
+KwlnTask* evtPMFileReaderCreateTaskForViewer(u32 eventId, u32 variantId, u32 subVariantId, u32 useAllocatedTables)
 {
     EvtPMReaderWork* reader;
     KwlnTask* task;
@@ -298,7 +299,7 @@ EvtPMReaderWork* evtPMFileReaderGetWork(KwlnTask* task)
 /* Reads the field (major, minor and two extra arguments) the event is staged in from the PM2 info block of the
  * reader's tables; the field root loads that field before the event starts. */
 // FUN_00398140
-u32 func_00398140(KwlnTask* task, s32* outFirst, s32* outSecond, s32* outByte, s32* outHalf)
+u32 evtPMFileReaderGetEventField(KwlnTask* task, s32* outFieldMajor, s32* outFieldMinor, s32* outFieldArg2, s32* outFieldArg3)
 {
     EvtPMReaderWork* reader;
     s32 exists;
@@ -344,10 +345,10 @@ u32 func_00398140(KwlnTask* task, s32* outFirst, s32* outSecond, s32* outByte, s
         case 0: {
             record = (EvtSceneInfo*)(reader->tableB->image + entry->offset);
             ctx->times = record;
-            *outFirst = ctx->times->fieldMajor;
-            *outSecond = ctx->times->fieldMinor;
-            *outByte = ctx->times->fieldArg2;
-            *outHalf = ctx->times->fieldArg3;
+            *outFieldMajor = ctx->times->fieldMajor;
+            *outFieldMinor = ctx->times->fieldMinor;
+            *outFieldArg2 = ctx->times->fieldArg2;
+            *outFieldArg3 = ctx->times->fieldArg3;
             return 1;
         }
         default:
@@ -357,8 +358,11 @@ u32 func_00398140(KwlnTask* task, s32* outFirst, s32* outSecond, s32* outByte, s
     return 0;
 }
 
+/* Whether the event key the reader was started with (eventId, variantId, subVariantId) is known: asserts the task exists and its state is 7
+ * (ready), then returns 1 unless FUN_003bd8b0 reports -1. */
+// Provisional name: 'KnownEventKey': FUN_003bd8b0 (unnamed lookup) returning != -1 is read as 'known'; the caller K_Field_UpdateRootTask uses == 0 as unknown
 // FUN_003982D0
-u32 func_003982d0(KwlnTask* task)
+u32 evtPMFileReaderIsKnownEventKey(KwlnTask* task)
 {
     EvtPMReaderWork* reader;
     s32 exists;
@@ -386,14 +390,14 @@ u32 func_003982d0(KwlnTask* task)
 }
 
 // FUN_00398390
-void FUN_00398390(EvtPMCounter* counter, u32 limit)
+void evtPMCounterStart(EvtPMCounter* counter, u32 limit)
 {
     counter->count = 0;
     counter->limit = limit;
 }
 
 // FUN_003983A0
-u32 FUN_003983a0(EvtPMCounter* counter)
+u32 evtPMCounterStep(EvtPMCounter* counter)
 {
     s32 count;
 
