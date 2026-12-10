@@ -278,7 +278,7 @@ void mcStartOperation(McWindowWork* work, s32 operation)
     switch (work->operation)
     {
         case MC_OP_CHECK_CARD:
-            func_00190cb0(work->entries.used);
+            H_Memcard_BeginSlotScan(work->entries.used);
             mcShowMessage(work->listTask, MC_MSG_CHECKING_CARD);
             MC_LOG(0x29e, "MEMCARD_CHECK\n");
             break;
@@ -298,7 +298,7 @@ void mcStartOperation(McWindowWork* work, s32 operation)
                 buffer->size = imageSize;
             }
             RwFree(image);
-            func_0018f170(slot, buffer->data, buffer->size);
+            H_Memcard_BeginSave(slot, buffer->data, buffer->size);
             work->saveBuffer = buffer;
             mcShowMessage(work->listTask, MC_MSG_CHECKING_CARD);
             MC_LOG(0x2a9, "MEMCARD_SAVE START\n");
@@ -324,7 +324,7 @@ s32 mcStepCheckOperation(McWindowWork* work)
     switch (work->step)
     {
         case 0:
-            switch (result = func_00190cd0())
+            switch (result = H_Memcard_StepSlotScan())
             {
                 case 100:
                     mcCloseMessage(work->listTask);
@@ -390,7 +390,7 @@ s32 mcStepPrepareSlotOperation(McWindowWork* work)
     switch (work->step)
     {
         case 0:
-            result = func_00191660();
+            result = H_Memcard_StepSlotAreaCheck();
             switch (result)
             {
                 case 100:
@@ -445,7 +445,7 @@ s32 mcStepSaveOperation(McWindowWork* work)
     {
         case 0:
             buffer = work->saveBuffer;
-            switch (status = func_0018f2c0())
+            switch (status = H_Memcard_StepSave())
             {
                 case 100:
                     RwFree(buffer);
@@ -660,10 +660,10 @@ s32 mcStepLoadOperation(McWindowWork* work)
             slot = work->list->list.cursor->id - 1;
             buffer = RwCalloc(1, sizeof(McSaveBuffer), rwMEMHINTDUR_GLOBAL);
             buffer->data = buffer->storage;
-            func_00190700(slot, buffer->data, &buffer->size);
+            H_Memcard_BeginLoad(slot, buffer->data, &buffer->size);
             work->saveBuffer = buffer;
         case 17:
-            switch (func_00190720())
+            switch (H_Memcard_StepLoad())
             {
                 case 100:
                     buffer = work->saveBuffer;
@@ -1770,24 +1770,24 @@ s32 mcStepMessageNode(McListWork* work, McNodeWork* node)
                 case MC_MSGKIND_AUTO:
                     break;
                 case MC_MSGKIND_OK:
-                    if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) != 0 || (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_CROSS) != 0)
+                    if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS) != 0)
                     {
                         node->flags |= 4;
                         sdkSndStartStream(0, 0, 0, 1);
                     }
                     break;
                 case MC_MSGKIND_YES_NO:
-                    if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_LEFT) != 0 || (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_LEFT) != 0)
+                    if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_LEFT) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_LEFT) != 0)
                     {
                         node->choice = 0;
                         sdkSndStartStream(0, 0, 0, 0);
                     }
-                    else if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_RIGHT) != 0 || (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_RIGHT) != 0)
+                    else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_RIGHT) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_RIGHT) != 0)
                     {
                         node->choice = 1;
                         sdkSndStartStream(0, 0, 0, 0);
                     }
-                    else if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) != 0 || (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_CROSS) != 0)
+                    else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS) != 0)
                     {
                         node->flags |= 4;
                         sdkSndStartStream(0, 0, 0, 1);

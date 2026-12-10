@@ -44,7 +44,7 @@ typedef struct MaestroFrameRecord
 
 extern MaestroRenderNode* DAT_007cdf3c_sda __attribute__((section(".sdata")));
 extern const char* H_Cdvd_ArchiveEntryName(HCdvd* cdvd, s32 entryIndex);
-extern void func_00102720(const char* path, const void* archive);
+extern void H_Cdvd_CacheAddArchiveEntries(const char* pathPrefix, const void* archiveData);
 extern const char D_005D7AE0[];
 extern u32 func_0018b700(void* animation);
 extern void* func_0018b6d0(s32 size);
@@ -130,15 +130,15 @@ typedef struct HSfdDecodeSlot
     s32 outputHandle;      // 0x10
     s32 decodeHandle;      // 0x14
     s32 status;            // 0x18
-    void* input;           // 0x1C
+    void* hdAddress;       // 0x1C
     u32 inputSize;         // 0x20
-    void* intermediate;    // 0x24
+    void* bdAddress;       // 0x24
     u32 intermediateSize;  // 0x28
-    void* output;          // 0x2C
+    void* sqAddress;       // 0x2C
     u32 outputSize;        // 0x30
-    void* resource;        // 0x34
-    void* aux;             // 0x38
-    void* sourceData;      // 0x3C
+    void* hdSource;        // 0x34
+    void* bdSource;        // 0x38
+    void* sqSource;        // 0x3C
     void* completion;      // 0x40
 } HSfdDecodeSlot;
 struct HSfdQueueSlot
@@ -151,8 +151,8 @@ struct HSfdAsyncEntry
 {
     HSfdAsyncEntry* next;
     HSfdQueueSlot* queue;
-    void* source;
-    void* resultC;
+    RwStream* source;
+    void* clump;
     void* resultD;
     void* resultE;
     void* resultF;
@@ -165,13 +165,13 @@ struct HSfdAsyncEntry
     s32 requestFlags;
     s32 kind;
     HCdvd* request;
-    void* result0;
+    void* texture;
     void* result1;
     s32 byteCount;
     void* buffer;
     void* result2;
     void* result3;
-    void* result4;
+    void* textureDictionary;
     s16 age;
     u16 padding1D2;
     void* result5;
@@ -520,11 +520,11 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     } else {
                         sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[0]);
                     }
-                    work->streams[0] = func_0010c1a0(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0xf6);
-                    work->streams[1] = func_0010c1a0(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0xf7);
+                    work->streams[0] = hsfdAsyncRequest(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0xf6);
+                    work->streams[1] = hsfdAsyncRequest(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0xf7);
                     for (i = 0; i <= 0; i++) {
                         work->archive[i].fileMemory = H_Cdvd_ArchiveGetFile(work->cdvd[0], i + 3, &work->archive[i].fileSize);
-                        func_00102720("battle/cutin/", work->archive[i].fileMemory);
+                        H_Cdvd_CacheAddArchiveEntries("battle/cutin/", work->archive[i].fileMemory);
                     }
                     dimensions.values[0] = 0x28;
                     dimensions.values[1] = 1;
@@ -538,18 +538,18 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     } else {
                         sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[0]);
                     }
-                    work->streams[0] = func_0010c1a0(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x10c);
-                    work->streams[1] = func_0010c1a0(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x10d);
+                    work->streams[0] = hsfdAsyncRequest(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x10c);
+                    work->streams[1] = hsfdAsyncRequest(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x10d);
                     if (work->effectIds[1] == 9) {
                         sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->effectIds[1]);
                     } else {
                         sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[1]);
                     }
-                    work->streams[2] = func_0010c1a0(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x113);
-                    work->streams[3] = func_0010c1a0(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x115);
+                    work->streams[2] = hsfdAsyncRequest(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x113);
+                    work->streams[3] = hsfdAsyncRequest(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x115);
                     for (i = 0; i <= 0; i++) {
                         work->archive[i].fileMemory = H_Cdvd_ArchiveGetFile(work->cdvd[0], i + 4, &work->archive[i].fileSize);
-                        func_00102720("battle/cutin/", work->archive[i].fileMemory);
+                        H_Cdvd_CacheAddArchiveEntries("battle/cutin/", work->archive[i].fileMemory);
                     }
                     dimensions.values[0] = 0x28;
                     dimensions.values[1] = 1;
@@ -563,25 +563,25 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     } else {
                         sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[0]);
                     }
-                    work->streams[0] = func_0010c1a0(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x12b);
-                    work->streams[1] = func_0010c1a0(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x12c);
+                    work->streams[0] = hsfdAsyncRequest(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x12b);
+                    work->streams[1] = hsfdAsyncRequest(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x12c);
                     if (work->effectIds[1] == 9) {
                         sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->effectIds[1]);
                     } else {
                         sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[1]);
                     }
-                    work->streams[2] = func_0010c1a0(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x132);
-                    work->streams[3] = func_0010c1a0(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x133);
+                    work->streams[2] = hsfdAsyncRequest(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x132);
+                    work->streams[3] = hsfdAsyncRequest(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x133);
                     if (work->effectIds[2] == 9) {
                         sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->effectIds[2]);
                     } else {
                         sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[2]);
                     }
-                    work->streams[4] = func_0010c1a0(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x139);
-                    work->streams[5] = func_0010c1a0(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x13a);
+                    work->streams[4] = hsfdAsyncRequest(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x139);
+                    work->streams[5] = hsfdAsyncRequest(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x13a);
                     for (i = 0; i <= 0; i++) {
                         work->archive[i].fileMemory = H_Cdvd_ArchiveGetFile(work->cdvd[0], i + 5, &work->archive[i].fileSize);
-                        func_00102720("battle/cutin/", work->archive[i].fileMemory);
+                        H_Cdvd_CacheAddArchiveEntries("battle/cutin/", work->archive[i].fileMemory);
                     }
                     dimensions.values[0] = 0x28;
                     dimensions.values[1] = 2;
@@ -594,11 +594,11 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                 switch (work->effectCount) {
                 case 0:
                     sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[0]);
-                    work->streams[0] = func_0010c1a0(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x14d);
-                    work->streams[1] = func_0010c1a0(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x14e);
+                    work->streams[0] = hsfdAsyncRequest(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x14d);
+                    work->streams[1] = hsfdAsyncRequest(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x14e);
                     for (i = 0; i <= 0; i++) {
                         work->archive[i].fileMemory = H_Cdvd_ArchiveGetFile(work->cdvd[0], i + 3, &work->archive[i].fileSize);
-                        func_00102720("battle/cutin/", work->archive[i].fileMemory);
+                        H_Cdvd_CacheAddArchiveEntries("battle/cutin/", work->archive[i].fileMemory);
                     }
                     dimensions.values[0] = 0x28;
                     dimensions.values[1] = 1;
@@ -608,14 +608,14 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     break;
                 case 1:
                     sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[0]);
-                    work->streams[0] = func_0010c1a0(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x15e);
-                    work->streams[1] = func_0010c1a0(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x15f);
+                    work->streams[0] = hsfdAsyncRequest(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x15e);
+                    work->streams[1] = hsfdAsyncRequest(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x15f);
                     sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[1]);
-                    work->streams[2] = func_0010c1a0(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x161);
-                    work->streams[3] = func_0010c1a0(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x162);
+                    work->streams[2] = hsfdAsyncRequest(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x161);
+                    work->streams[3] = hsfdAsyncRequest(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x162);
                     for (i = 0; i <= 0; i++) {
                         work->archive[i].fileMemory = H_Cdvd_ArchiveGetFile(work->cdvd[0], i + 4, &work->archive[i].fileSize);
-                        func_00102720("battle/cutin/", work->archive[i].fileMemory);
+                        H_Cdvd_CacheAddArchiveEntries("battle/cutin/", work->archive[i].fileMemory);
                     }
                     dimensions.values[0] = 0x28;
                     dimensions.values[1] = 1;
@@ -625,17 +625,17 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     break;
                 case 2:
                     sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[0]);
-                    work->streams[0] = func_0010c1a0(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x172);
-                    work->streams[1] = func_0010c1a0(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x174);
+                    work->streams[0] = hsfdAsyncRequest(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x172);
+                    work->streams[1] = hsfdAsyncRequest(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x174);
                     sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[1]);
-                    work->streams[2] = func_0010c1a0(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x176);
-                    work->streams[3] = func_0010c1a0(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x178);
+                    work->streams[2] = hsfdAsyncRequest(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x176);
+                    work->streams[3] = hsfdAsyncRequest(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x178);
                     sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[2]);
-                    work->streams[4] = func_0010c1a0(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x17a);
-                    work->streams[5] = func_0010c1a0(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x17c);
+                    work->streams[4] = hsfdAsyncRequest(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x17a);
+                    work->streams[5] = hsfdAsyncRequest(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x17c);
                     for (i = 0; i <= 0; i++) {
                         work->archive[i].fileMemory = H_Cdvd_ArchiveGetFile(work->cdvd[0], i + 5, &work->archive[i].fileSize);
-                        func_00102720("battle/cutin/", work->archive[i].fileMemory);
+                        H_Cdvd_CacheAddArchiveEntries("battle/cutin/", work->archive[i].fileMemory);
                     }
                     dimensions.values[0] = 0x28;
                     dimensions.values[1] = 2;
@@ -656,7 +656,7 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
         for (i = 0; i < 6; i++) {
             if (work->loadedResources[i] == NULL) {
                 if (work->streams[i] != NULL) {
-                    work->loadedResources[i] = func_0010c3a0(work->streams[i], &wasReady, NULL);
+                    work->loadedResources[i] = hsfdAsyncTakeResult(work->streams[i], &wasReady, NULL);
                     if (wasReady == 0) {
                         ready = 0;
                     } else {

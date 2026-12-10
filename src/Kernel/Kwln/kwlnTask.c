@@ -225,6 +225,9 @@ void kwlnTaskAddToList(KwlnTask* task)
 #pragma push
 /* Removing this loses FUN_00193ec0 (MATCH nd0 -> MISMATCH nd248) - measured W161. */
 #pragma opt_loop_invariants on
+/* Runs one task: skips it while the hold flags (kwln flags 0xC0000000) or an active priority gate cover its priority
+ * range or while it is suspended, presents the real or a neutral pad state to it, calls its update function and
+ * destroys it when it returns KWLNTASK_STOP; counts its timer. */
 // FUN_00193ec0
 u8 kwlnTaskUpdate(KwlnTask* task)
 {
@@ -266,7 +269,7 @@ u8 kwlnTaskUpdate(KwlnTask* task)
 
             for (i = 0; i < HPAD_PORT_MAX; i++)
             {
-                gPads[i].virtualPreviousPressed = gPads[i].btn[1].released = gPads[i].btn[1].justPressed = 0x80;
+                gPads[i].virtualPreviousPressed = gPads[i].virtualBtn.justPressed = gPads[i].virtualBtn.pressed = 0x80;
                 *((u8*)&gPads[i].rstickY) = *((u8*)&gPads[i].rstickX) =
                     *((u8*)&gPads[i].lstickY) = *((u8*)&gPads[i].lstickX) = 0x80;
             }
@@ -315,6 +318,8 @@ void kwlnTaskUpdateAll();
 /* measured: kwlnTaskUpdateAll loop invariants on hoists the destroy-state constant 3 out of the walk (edit instructions 20 -> 13 with the plain loop test);
  * retail materialises the walk's pointer test (`sltu; xori; bnez`), which `!!prev` reproduces (edit instructions 13 -> 0). */
 #pragma opt_loop_invariants on
+/* Runs every task of the running list in order; after a task destroyed itself the walk resumes from its recorded
+ * predecessor. */
 // FUN_00194100
 void kwlnTaskUpdateAll()
 {
@@ -576,6 +581,8 @@ void kwlnTaskSetFlags(u32 enabled, KwlnTask* task, u32 flags, u32 scope)
 }
 #pragma pop
 
+/* Prints one task line of the process tree ('+-name [priority]' with <S> for suspended and <!P> for pad disabled)
+ * with the current indent, then its children and siblings. */
 // FUN_00194750
 void kwlnTaskPrintRecursive(const KwlnTask* task, s32 indentDepth)
 {
@@ -1035,6 +1042,8 @@ u32 kwlnTaskGetState(KwlnTask* task)
 #pragma push
 /* Removing this worsens FUN_00195340 (nd68 -> nd106) - measured W161. */
 #pragma opt_loop_invariants on
+/* Finds a task by name: sums the name's characters, then searches the staged, running and destroy lists for a task
+ * with the same sum and the same name; returns NULL when none. */
 // FUN_00195340
 KwlnTask* kwlnTaskGetTaskByName(const char* name)
 {
@@ -1162,6 +1171,7 @@ void* kwlnTaskGetWorkData(KwlnTask* task)
     return task->workData;
 }
 
+/* Appends a task as the last child of a parent (detaching it from its previous parent first). */
 // FUN_00195550
 void kwlnTaskAddChild(KwlnTask* parentTask, KwlnTask* childTask)
 {
@@ -1194,6 +1204,7 @@ void kwlnTaskAddChild(KwlnTask* parentTask, KwlnTask* childTask)
     }
 }
 
+/* Removes a task from its parent's child chain and clears its parent and sibling links. */
 // FUN_001955f0
 void kwlnTaskDetachParent(KwlnTask* childTask)
 {

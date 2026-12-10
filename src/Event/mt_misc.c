@@ -697,7 +697,7 @@ u32 mtMiscPlayEventAdx(u32 handle,int id,s16 slot)
     }
     else {
         FUN_00523ac8(name,"SOUND2/EVENT/EVE_%03d.ADX",id);
-        func_0010a370(slot,name);
+        H_Snd_PlayFile(slot,name);
     }
     return 0;
 }
@@ -709,7 +709,7 @@ u32 mtMiscStopSoundChannel(s16 channel, int fadeFrames)
 
     duration = fadeFrames;
     if (duration != 0) {
-        func_0010a100(channel, 0, fadeFrames);
+        H_Snd_StopChannelFade(channel, 0, fadeFrames);
     }
     else {
         func_00109f60(channel, 0, fadeFrames);

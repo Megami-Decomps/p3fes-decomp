@@ -190,31 +190,31 @@ void* K_VPad_UpdateTask(KwlnTask* task)
         if (work->controlMode != 1 && work->controlFlags != 1)
         {
             move.z = (f32)gPads[HPAD_PORT_1].lstickY - 128.0f;
-            if (gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_UP)
+            if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_UP)
             {
                 move.z = -128.0f;
             }
-            else if (gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_DOWN)
+            else if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_DOWN)
             {
                 move.z = 128.0f;
             }
             move.x = (f32)gPads[HPAD_PORT_1].lstickX - 128.0f;
-            if (gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_LEFT)
+            if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_LEFT)
             {
                 move.x = -128.0f;
             }
-            else if (gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_RIGHT)
+            else if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_RIGHT)
             {
                 move.x = 128.0f;
             }
             look.z = (f32)gPads[HPAD_PORT_1].rstickY - 128.0f;
             look.x = (f32)gPads[HPAD_PORT_1].rstickX - 128.0f;
-            if ((gPads[HPAD_PORT_1].btn[0].pressed & (HPAD_BTN_R2 | HPAD_BTN_R1)) || !(look.x <= 48.0f))
+            if ((gPads[HPAD_PORT_1].btn.pressed & (HPAD_BTN_R2 | HPAD_BTN_R1)) || !(look.x <= 48.0f))
             {
                 if (K_FldCamera_GetType(K_Field_Get()->cameraCtlTask) == 0)
                 {
-                    if ((gPads[HPAD_PORT_1].btn[0].pressed & (HPAD_BTN_R2 | HPAD_BTN_R1)) &&
-                        (gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_CIRCLE))
+                    if ((gPads[HPAD_PORT_1].btn.pressed & (HPAD_BTN_R2 | HPAD_BTN_R1)) &&
+                        (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_CIRCLE))
                     {
                         if (work->cameraTask == NULL)
                         {
@@ -238,12 +238,12 @@ void* K_VPad_UpdateTask(KwlnTask* task)
                     }
                 }
             }
-            else if ((gPads[HPAD_PORT_1].btn[0].pressed & (HPAD_BTN_L2 | HPAD_BTN_L1)) || look.x < -48.0f)
+            else if ((gPads[HPAD_PORT_1].btn.pressed & (HPAD_BTN_L2 | HPAD_BTN_L1)) || look.x < -48.0f)
             {
                 if (K_FldCamera_GetType(K_Field_Get()->cameraCtlTask) == 0)
                 {
-                    if ((gPads[HPAD_PORT_1].btn[0].pressed & (HPAD_BTN_L2 | HPAD_BTN_L1)) &&
-                        (gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_CIRCLE))
+                    if ((gPads[HPAD_PORT_1].btn.pressed & (HPAD_BTN_L2 | HPAD_BTN_L1)) &&
+                        (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_CIRCLE))
                     {
                         if (work->cameraTask == NULL)
                         {
@@ -267,8 +267,8 @@ void* K_VPad_UpdateTask(KwlnTask* task)
                     }
                 }
             }
-            else if (!(gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_CROSS) &&
-                     (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) &&
+            else if (!(gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_CROSS) &&
+                     (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) &&
                      K_FldCamera_GetType(K_Field_Get()->cameraCtlTask) == 0)
             {
                 work->cameraTask = K_FldCamera_CreateRotationToPlayerHeadingTask(task, 10, -1);
@@ -735,7 +735,7 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
             break;
 
         case 2:
-            input = gPads[HPAD_PORT_1].btn[0].justPressed;
+            input = gPads[HPAD_PORT_1].btn.justPressed;
             if ((input & 0x40) != 0)
             {
                 result = sdkLboxGetSelectedId(work->menuTask);
@@ -857,7 +857,7 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
             break;
 
         case 4:
-            input = gPads[HPAD_PORT_1].btn[0].justPressed;
+            input = gPads[HPAD_PORT_1].btn.justPressed;
             if ((input & 0x40) != 0)
             {
                 result = sdkLboxGetSelectedId(work->choiceTask);
@@ -886,7 +886,7 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
             break;
 
         case 5:
-            input = gPads[HPAD_PORT_1].btn[0].justPressed;
+            input = gPads[HPAD_PORT_1].btn.justPressed;
             if ((input & 0x40) != 0)
             {
                 result = sdkLboxGetSelectedId(work->choiceTask);
@@ -913,7 +913,7 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
             break;
 
         case 6:
-            input = gPads[HPAD_PORT_1].btn[0].justReleased;
+            input = gPads[HPAD_PORT_1].btn.justPressedRepeat;
             if ((input & 0x9000) != 0)
             {
                 work->selection++;
@@ -959,7 +959,7 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
                 strcpy(sdkLboxGetEntryName(work->choiceTask, 0), path);
             }
 
-            input = gPads[HPAD_PORT_1].btn[0].justPressed;
+            input = gPads[HPAD_PORT_1].btn.justPressed;
             if ((input & 0x40) != 0)
             {
                 kwlnTaskDestroyWithHierarchy(work->choiceTask);
@@ -978,7 +978,7 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
             break;
 
         case 7:
-            input = gPads[HPAD_PORT_1].btn[0].justPressed;
+            input = gPads[HPAD_PORT_1].btn.justPressed;
             if ((input & 0x40) != 0)
             {
                 result = sdkLboxGetSelectedId(work->choiceTask);
@@ -1460,7 +1460,7 @@ void* K_VPad_UpdateCreateNpcTask(KwlnTask* task)
         work->state++;
         break;
     case 1:
-        if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS)
+        if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS)
         {
             switch (sdkLboxGetSelectedId(work->windowTask))
             {
@@ -1480,13 +1480,13 @@ void* K_VPad_UpdateCreateNpcTask(KwlnTask* task)
                 break;
             }
         }
-        else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE)
+        else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE)
         {
             work->state = 6;
         }
         break;
     case 2:
-        if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS)
+        if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS)
         {
             switch (sdkLboxGetSelectedId(work->windowTask))
             {
@@ -1519,13 +1519,13 @@ void* K_VPad_UpdateCreateNpcTask(KwlnTask* task)
                 break;
             }
         }
-        else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE)
+        else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE)
         {
             work->state = 6;
         }
         break;
     case 3:
-        if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS)
+        if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS)
         {
             switch (sdkLboxGetSelectedId(work->windowTask))
             {
@@ -1550,7 +1550,7 @@ void* K_VPad_UpdateCreateNpcTask(KwlnTask* task)
                 break;
             }
         }
-        else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE)
+        else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE)
         {
             work->state = 6;
         }
@@ -1590,20 +1590,20 @@ void* K_VPad_UpdateCreateNpcTask(KwlnTask* task)
 
         yaw = KDraw_MatrixYawDeg(RwFrameGetLTM(((RwObject*)kwlnGetMainCamera())->parent));
         stick.z = (f32)(u32)gPads[HPAD_PORT_1].lstickY - 128.0f;
-        if (gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_UP)
+        if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_UP)
         {
             stick.z = -128.0f;
         }
-        if (gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_DOWN)
+        if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_DOWN)
         {
             stick.z = 128.0f;
         }
         stick.x = (f32)(u32)gPads[HPAD_PORT_1].lstickX - 128.0f;
-        if (gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_LEFT)
+        if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_LEFT)
         {
             stick.x = -128.0f;
         }
-        if (gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_RIGHT)
+        if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_RIGHT)
         {
             stick.x = 128.0f;
         }
@@ -1645,30 +1645,30 @@ void* K_VPad_UpdateCreateNpcTask(KwlnTask* task)
         {
             K_FldFrame_CtlRotate(work->collisCtlTask, &axis, -0.025f * stick.x);
         }
-        if (gPads[HPAD_PORT_1].btn[0].pressed & (HPAD_BTN_R2 | HPAD_BTN_L1))
+        if (gPads[HPAD_PORT_1].btn.pressed & (HPAD_BTN_R2 | HPAD_BTN_L1))
         {
             RwV3d lowered = K_FldFrame_CtlGetPos(work->collisCtlTask);
 
             lowered.y -= 10.0f;
             K_FldFrame_CtlSetPosition(work->collisCtlTask, &lowered);
         }
-        else if (gPads[HPAD_PORT_1].btn[0].pressed & (HPAD_BTN_L2 | HPAD_BTN_R1))
+        else if (gPads[HPAD_PORT_1].btn.pressed & (HPAD_BTN_L2 | HPAD_BTN_R1))
         {
             RwV3d raised = K_FldFrame_CtlGetPos(work->collisCtlTask);
 
             raised.y += 10.0f;
             K_FldFrame_CtlSetPosition(work->collisCtlTask, &raised);
         }
-        else if (gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_SQUARE)
+        else if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_SQUARE)
         {
             K_FldFrame_SnapToGround(work->collisCtlTask);
         }
-        else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE)
+        else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE)
         {
             MT_Scene_DestroyRes(work->resourceId);
             work->state = 0;
         }
-        else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS)
+        else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS)
         {
             FieldRuntimeResourceNode* placed;
             ResrcModelNpc* resource;
@@ -1785,7 +1785,7 @@ void* K_VPad_UpdateCreateNpcListTask(KwlnTask* task)
         }
         node = *(FieldRuntimeResourceNode**)sdkLboxGetValuePtr(work->windowTask, sdkLboxGetSelectedId(work->windowTask));
         K_FldFrame_CtlSetFlags(((ResrcModelNpc*)MT_Scene_GetRes(node->resourceId))->collisCtlTask, 0x80000000);
-        if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS)
+        if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS)
         {
             kwlnTaskDestroyWithHierarchy(work->windowTask);
             work->model = node->resource;
@@ -1831,7 +1831,7 @@ void* K_VPad_UpdateCreateNpcListTask(KwlnTask* task)
             sdkLboxSetRequest(work->windowTask, 1);
             work->state++;
         }
-        else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE)
+        else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE)
         {
             kwlnTaskDestroyWithHierarchy(work->windowTask);
             work->state = 6;
@@ -1854,7 +1854,7 @@ void* K_VPad_UpdateCreateNpcListTask(KwlnTask* task)
         {
             work->flags &= ~1;
         }
-        if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS)
+        if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS)
         {
             switch (sdkLboxGetSelectedId(work->windowTask))
             {
@@ -1872,7 +1872,7 @@ void* K_VPad_UpdateCreateNpcListTask(KwlnTask* task)
                 break;
             }
         }
-        if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE)
+        if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE)
         {
             RwV3d rotation;
 
@@ -1914,20 +1914,20 @@ void* K_VPad_UpdateCreateNpcListTask(KwlnTask* task)
 
         yaw = KDraw_MatrixYawDeg(RwFrameGetLTM(((RwObject*)kwlnGetMainCamera())->parent));
         stick.z = (f32)(u32)gPads[HPAD_PORT_1].lstickY - 128.0f;
-        if (gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_UP)
+        if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_UP)
         {
             stick.z = -128.0f;
         }
-        if (gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_DOWN)
+        if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_DOWN)
         {
             stick.z = 128.0f;
         }
         stick.x = (f32)(u32)gPads[HPAD_PORT_1].lstickX - 128.0f;
-        if (gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_LEFT)
+        if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_LEFT)
         {
             stick.x = -128.0f;
         }
-        if (gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_RIGHT)
+        if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_RIGHT)
         {
             stick.x = 128.0f;
         }
@@ -1969,25 +1969,25 @@ void* K_VPad_UpdateCreateNpcListTask(KwlnTask* task)
         {
             K_FldFrame_CtlRotate(work->collisCtlTask, &axis, -0.025f * stick.x);
         }
-        if (gPads[HPAD_PORT_1].btn[0].pressed & (HPAD_BTN_R2 | HPAD_BTN_L1))
+        if (gPads[HPAD_PORT_1].btn.pressed & (HPAD_BTN_R2 | HPAD_BTN_L1))
         {
             RwV3d lowered = K_FldFrame_CtlGetPos(work->collisCtlTask);
 
             lowered.y -= 10.0f;
             K_FldFrame_CtlSetPosition(work->collisCtlTask, &lowered);
         }
-        else if (gPads[HPAD_PORT_1].btn[0].pressed & (HPAD_BTN_L2 | HPAD_BTN_R1))
+        else if (gPads[HPAD_PORT_1].btn.pressed & (HPAD_BTN_L2 | HPAD_BTN_R1))
         {
             RwV3d raised = K_FldFrame_CtlGetPos(work->collisCtlTask);
 
             raised.y += 10.0f;
             K_FldFrame_CtlSetPosition(work->collisCtlTask, &raised);
         }
-        else if (gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_SQUARE)
+        else if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_SQUARE)
         {
             K_FldFrame_SnapToGround(work->collisCtlTask);
         }
-        else if (gPads[HPAD_PORT_1].btn[0].justPressed & (HPAD_BTN_CROSS | HPAD_BTN_CIRCLE))
+        else if (gPads[HPAD_PORT_1].btn.justPressed & (HPAD_BTN_CROSS | HPAD_BTN_CIRCLE))
         {
             sdkLboxSetRequest(work->windowTask, 1);
             work->state = 3;
@@ -1995,7 +1995,7 @@ void* K_VPad_UpdateCreateNpcListTask(KwlnTask* task)
         break;
     }
     case 5:
-        if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS)
+        if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS)
         {
             switch (sdkLboxGetSelectedId(work->confirmTask))
             {

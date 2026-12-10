@@ -791,7 +791,7 @@ void* clndUpdateTask(KwlnTask* clndTask)
 
         case CLNDTASK_STATE_DEBUG_UPDATE:
         {
-            padState = gPads[HPAD_PORT_1].btn[0].justReleased;
+            padState = gPads[HPAD_PORT_1].btn.justPressedRepeat;
             if (padState & HPAD_BTN_LEFT)
             {
                 daysSinceApr5 = datGetDaysSinceApr5() - 1;
@@ -883,7 +883,7 @@ void* clndUpdateTask(KwlnTask* clndTask)
                     }
                 }
             }
-            else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS)
+            else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS)
             {
                 datSetFlag(FLG_HERO_DIED, false);
                 work->state = CLNDTASK_STATE_DEBUG_WAIT_OPEN;
@@ -2652,13 +2652,13 @@ void* clndUpdateAigesCalendarTask(KwlnTask* task)
             break;
 
         case CLND_AIGES_STATE_DEBUG_BROWSER:
-            if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) != 0)
+            if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0)
             {
                 work->state = CLND_AIGES_STATE_START_ROW;
             }
             else
             {
-                u16 debugPad = gPads[HPAD_PORT_1].btn[0].justReleased;
+                u16 debugPad = gPads[HPAD_PORT_1].btn.justPressedRepeat;
                 if ((debugPad & HPAD_BTN_UP) != 0)
                 {
                     func_0017d820(FUN_0017d810() + 1);
@@ -4879,7 +4879,7 @@ void* clndUpdateTime25ChgDrawTask(KwlnTask* task)
             work->transitionTimer++;
             if (work->transitionTimer == 0x19)
             {
-                func_0010a370(3, "SOUND2/EVENT/EVE_138.ADX");
+                H_Snd_PlayFile(3, "SOUND2/EVENT/EVE_138.ADX");
             }
             if (work->transitionTimer == 0x14 && H_Fade_IsHolding() == 0)
             {
@@ -5486,8 +5486,8 @@ KwlnTask* clndCreateGojituDayPartsDrawTask(KwlnTask* parent, s32 month, s32 day,
  */
 extern KwlnTask* mcCreateProcTask(KwlnTask* parentTask, u32 mode);
 extern void H_Memcard_Reset(void);
-extern s32 func_00191260(void);
-extern void func_001967d0(void);
+extern s32 H_Memcard_StepBootAreaCheck(void);
+extern void kwlnResetGameDataForNewCycle(void);
 
 /* Retail small-data globals used by the two game-support state machines. */
 extern KwlnTask* DAT_007ce000;
@@ -5621,7 +5621,7 @@ void* bootupCheckMemcardUpdateTask(KwlnTask* task)
             break;
 
         case 3:
-            status = (u32)func_00191260();
+            status = (u32)H_Memcard_StepBootAreaCheck();
             work->result = (s32)status;
             if (status != 0)
             {
@@ -5707,7 +5707,7 @@ void* func_00188900(KwlnTask* task)
     switch (work->state)
     {
         case 0:
-            func_001967d0();
+            kwlnResetGameDataForNewCycle();
             work->task = mcCreateWndProcTask(task, 1);
             work->state = 1;
             break;

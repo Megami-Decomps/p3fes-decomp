@@ -1778,7 +1778,7 @@ reads the register — that is a real bug in the game's code, so reproduce it ra
   byte alias (`char DAT_007cb66c[]` is the absolute `lui/addiu` form and breaks both equipment detail lists).
 - **A 48-byte lookup table copied to the stack is a local array with a constant initializer.** `s16 table[24] = {0x13, 0x14, ...}` gives the `lh/sh` x12 copy loop; an `extern struct { s16 id[24]; }` gives `lq/sq`.
   The same table appears in the `static inline` search helper and in `FUN_00401800`, which is now `return fclShopFindSkillFlag((u16)id);`.
-- **Pad state is `gPads`.** `DAT_007e094e/0952/0958/095a` in `fclShopMisc.c` are `gPads[HPAD_PORT_1].btn[0].justPressed`, `.btn[0].justReleased`, `.btn[1].released`, `.btn[1].justReleased`.
+- **Pad state is `gPads`.** `DAT_007e094e/0952/0958/095a` in `fclShopMisc.c` are `gPads[HPAD_PORT_1].btn.justPressed`, `.btn.justPressedRepeat`, `.virtualBtn.justPressed`, `.virtualBtn.justPressedRepeat`.
 - **Struct-by-value helpers.** The `CampStatusPackedPosition` union (a `u64` and two floats) existed to call `h_campStatusDrawPersonaStatPanel`, `h_campStatusDrawPersonaStatPanelNoValues` and `FUN_0012bfb0`, and `h_campStatusDrawPersonaLevel` and `h_campStatusDrawPersonaNameAndRing` under second prototypes; the three status task
   functions take `CampVec2 position` and call the real functions. The header prototypes say `u8 alpha` but the definitions pass `s32`; making the header `s32` moved `h_campStatusDrawPersonaStatPanel` and `FUN_0012bfb0` from 57 to 49 edits.
 - **`alias_prune2.py`-style pruning.** After every rewrite, drop any `#pragma alias A B` whose name `A` has no remaining use outside its own pragma/extern lines (40 in `h_camp.c`, 92 in `btlSound.c`).

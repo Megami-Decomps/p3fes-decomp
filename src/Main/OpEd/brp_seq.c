@@ -336,7 +336,7 @@ void brpSeqUpdate(void)
                 }
                 break;
             case 3:
-                if ((gPads[HPAD_PORT_1].btn[0].justPressed & 0x40) != 0) {
+                if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
                     if (work->cursorRow == 2) {
                         index = 8;
                     } else {
@@ -348,7 +348,7 @@ void brpSeqUpdate(void)
                     sdkSndStartStream(0, 0, 0, 1);
                     work->skillStep = 4;
                 } else {
-                    if (work->cursorRow < 2 && (gPads[HPAD_PORT_1].btn[0].justReleased & 0x4000) != 0) {
+                    if (work->cursorRow < 2 && (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) != 0) {
                         if (work->cursorColumn < 3) {
                             work->cursorColumn++;
                         } else {
@@ -360,7 +360,7 @@ void brpSeqUpdate(void)
                             func_00279890(work->cursorRow, work->cursorColumn);
                         }
                         sdkSndStartStream(0, 0, 0, 0);
-                    } else if (work->cursorRow < 2 && (gPads[HPAD_PORT_1].btn[0].justReleased & 0x1000) != 0) {
+                    } else if (work->cursorRow < 2 && (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) != 0) {
                         if (work->cursorColumn > 0) {
                             work->cursorColumn--;
                         } else {
@@ -372,7 +372,7 @@ void brpSeqUpdate(void)
                             func_00279890(work->cursorRow, work->cursorColumn);
                         }
                         sdkSndStartStream(0, 0, 0, 0);
-                    } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & 0x2000) != 0) {
+                    } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) != 0) {
                         if (work->cursorRow < 2) {
                             work->cursorRow++;
                         } else {
@@ -384,7 +384,7 @@ void brpSeqUpdate(void)
                             func_00279890(work->cursorRow, work->cursorColumn);
                         }
                         sdkSndStartStream(0, 0, 0, 0);
-                    } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & 0x8000) != 0) {
+                    } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT) != 0) {
                         if (work->cursorRow > 0) {
                             work->cursorRow--;
                         } else {

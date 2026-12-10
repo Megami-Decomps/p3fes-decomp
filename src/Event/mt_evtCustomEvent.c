@@ -2236,12 +2236,12 @@ void* evtCustomEventUpdateGameOverTask(KwlnTask* task)
     if (H_Cdvd_IsFileLoaded(work->archive) == 1) {
       bmd = H_Cdvd_CacheFindFile("event/sys/gameover.bmd", &fileSize);
       evtMessageWindowOpenType0(window, bmd);
-      work->stream = func_0010c1a0(0, "event/sys/gameover.tmx", 0, 0, 0, 0, 0, 0, 0, 0, "mt_evtCustomEvent.c", 0xe90);
+      work->stream = hsfdAsyncRequest(0, "event/sys/gameover.tmx", 0, 0, 0, 0, 0, 0, 0, 0, "mt_evtCustomEvent.c", 0xe90);
       work->phase = 2;
     }
     break;
   case 2:
-    texture = func_0010c3a0(work->stream, &loadState, 0);
+    texture = hsfdAsyncTakeResult(work->stream, &loadState, 0);
     if (loadState == 1) {
       work->texture = texture;
       work->stream = NULL;
@@ -2258,10 +2258,10 @@ void* evtCustomEventUpdateGameOverTask(KwlnTask* task)
     }
     break;
   case 4:
-    if (((gPads[HPAD_PORT_1].btn[0].justReleased & 0x1000) != 0) || ((gPads[HPAD_PORT_1].btn[0].justReleased & 0x4000) != 0)) {
+    if (((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) != 0) || ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) != 0)) {
       work->toggle = (u32)(work->toggle == 0);
     }
-    else if ((gPads[HPAD_PORT_1].btn[0].justReleased & 0x40) != 0) {
+    else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CROSS) != 0) {
       work->phase = 5;
     }
     break;

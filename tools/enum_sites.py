@@ -684,7 +684,7 @@ rule("hpad-debug", "mask", "hpad",
      "the calendar's debug date browser and the Answer's sequence browser read the pad's edge words: masks are the SCE pad bits of h_pad.h "
      "(0x8000 left, 0x2000 right, 0x1000 up, 0x4000 down, 0x4 L1, 0x8 R1, 0x1 L2, 0x2 R2, 0x40 cross); day -/+ 1 on left / right, week on up / down, time "
      "slot on L1 / R1, month on L2 / R2, cross confirms",
-     ands=["padState", "debugPad", "justPressed", "justReleased"], files=CAL_FILE)
+     ands=["padState", "debugPad", "justPressed", "justPressedRepeat"], files=CAL_FILE)
 rule("caltime-draw", "cmp", "caltime",
      "`time` of the date HUD draw functions and `selection` of func_00186a40 / func_00186bd0 are the CalendarTime slot (their callers pass the HUD's time, "
      "work->selectedValue, a CalendarTime); the switch cases 0..8 pick one sprite per slot, slots 0 and 7 share the Late Night sprite",

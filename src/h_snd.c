@@ -143,12 +143,15 @@ static const char* const sBgmAdxStrings[116][3] =
 };
 
 /* ACSSND entry points used by the retail sound state machine. */
+/* The CRI Sofdec init record handed to mwPlyInitSfdFx (MWSFD_INIT_PRM, 0x20 bytes, src/cri/re4/mwsfd.h; kwln.c's KwlnVideoMode is the other view).
+ * H_Snd_Init fills the first four words; the callee reads all eight, and the retail object is the full 0x20 bytes (the words after 0x10 are bss zero). */
 typedef struct HsndInitParams
 {
-    f32 outputLevel;
+    f32 vfreq;        // 0x00. MWSFD_INIT_PRM.vfreq: 29.97f
     u32 enabled;
     u32 initialized;
     u32 reserved;
+    u8 pad10[0x10];   // 0x10. x10..x1c of the record, zero (bss) in retail
 } HsndInitParams;
 
 static HsndInitParams sSndInitParams;
@@ -168,7 +171,7 @@ extern void func_0054d220(void* handle, s32 frames);
 #define HSND_BACKEND_ALLOC(context, flags) \
     RwMalloc((context), (flags))
 
-// opt_loop_invariants on: func_00108740 normalized_diff 472 -> 451, object 1080/1152; off restores 472.
+// opt_loop_invariants on: H_Snd_Init normalized_diff 472 -> 451, object 1080/1152; off restores 472.
 
 extern void func_00540ec0(void);
 extern void func_0054d060(void* handle);
@@ -192,7 +195,7 @@ extern void H_Cdvd_StreamOpenByPath(void* handle, const char* name);
 extern void H_Cdvd_StreamOpenHandle(void* handle, const char* name);
 extern void func_001024a0(void* source, const char* name, s32 flags, void* callback);
 extern s32 func_0053c268(void* source);
-extern void func_0010db60(s32 bank, s32 cue, s32 variant, s32 pan);
+extern void H_SndCom_PlayCue(s32 bankSlot, s32 cueSlot, s32 variant, s32 pan);
 extern char D_007E39F0[];
 #define HSND_ALLOC(count, size, flags) RwCalloc(count, size, flags)
 
@@ -200,10 +203,12 @@ extern char D_007E39F0[];
 
 
 
-/* measured: func_00108740 MATCH only with opt_loop_invariants on (MISMATCH nd 186 without). */
+/* measured: H_Snd_Init MATCH only with opt_loop_invariants on (MISMATCH nd 186 without). */
 #pragma opt_loop_invariants on
+/* Initialises the sound module: the CRI init record, the backend controls and handle of the BGM channel, the work
+ * buffers of channels 2-4, the six bank slots and the channel records. */
 // FUN_00108740
-void func_00108740(void)
+void H_Snd_Init(void)
 {
     u32 context;
     void* backendData;
@@ -211,7 +216,7 @@ void func_00108740(void)
     s16 j;
     HsndSlotWork* slotWork;
 
-    sSndInitParams.outputLevel = 29.97f;
+    sSndInitParams.vfreq = 29.97f;
     sSndInitParams.enabled = true;
     sSndInitParams.initialized = true;
     sSndInitParams.reserved = 0;
@@ -323,11 +328,11 @@ extern void H_Cdvd_StreamOpenByPath(void* handle, const char* name);
 extern void H_Cdvd_StreamOpenHandle(void* handle, const char* name);
 extern void func_001024a0(void* source, const char* name, s32 flags, void* callback);
 extern s32 func_0053c268(void* source);
-extern void func_0010db60(s32 bank, s32 cue, s32 variant, s32 pan);
+extern void H_SndCom_PlayCue(s32 bankSlot, s32 cueSlot, s32 variant, s32 pan);
 #define HSND_ALLOC(count, size, flags) RwCalloc(count, size, flags)
 
 // FUN_00108BC0
-void func_00108bc0(void)
+void H_Snd_Update(void)
 {
     /* Residual: scalar countdown access changes the rendered fade-state registers. */
     func_00540ec0();
@@ -362,8 +367,8 @@ void func_00108bc0(void)
             }
             else if (status == 4)
             {
-                func_00109070(0);
-                H_Snd_00109180(0);
+                H_Snd_StopChannel(0);
+                H_Snd_StartChannel(0);
                 func_0054d208(sChannels[0].handle, true);
             }
         }
@@ -391,8 +396,8 @@ void func_00108bc0(void)
                 }
                 else if (status == 4)
                 {
-                    func_00109070((s16)i);
-                    H_Snd_00109180((s16)i);
+                    H_Snd_StopChannel((s16)i);
+                    H_Snd_StartChannel((s16)i);
                     func_0054d208(*handle, true);
                 }
                 else
@@ -406,7 +411,7 @@ void func_00108bc0(void)
                             break;
 
                         case HSND_CHANNEL_RELEASING:
-                            H_Snd_00109180((s16)i);
+                            H_Snd_StartChannel((s16)i);
                             *state = HSND_CHANNEL_STARTING;
                             break;
                     }
@@ -432,6 +437,8 @@ int H_Snd_GetCurrentBgmId(void)
     return sChannels[0].id;
 }
 
+/* Per-frame step of one bank slot request: state 0 becomes idle (1); state 2 starts the file load or the memory load
+ * of the bank; state 3 marks the request completed once the bank is ready. */
 // FUN_00108E80
 void hsndSlotUpdate(HsndSlotWork* slot)
 {
@@ -445,20 +452,20 @@ void hsndSlotUpdate(HsndSlotWork* slot)
             break;
 
         case 2:
-            if (slot->callbackMode == 0)
+            if (slot->fromMemory == 0)
             {
-                func_0010d6f0(slot->param1, slot->param2);
+                H_SndCom_RequestBankFile(slot->bankSlot, slot->fileIndex);
             }
             else
             {
-                func_0010d7b0(slot->param1, slot->param2, slot->data0, slot->data3,
-                               slot->data1, slot->data4, slot->data2, slot->data5);
+                H_SndCom_RequestBankMemory(slot->bankSlot, slot->fileIndex, slot->hdData, slot->hdSize,
+                               slot->bdData, slot->bdSize, slot->sqData, slot->sqSize);
             }
             slot->state = 3;
             break;
 
         case 3:
-            if (func_0010d910(slot->param1) != 0)
+            if (H_SndCom_IsBankSlotReady(slot->bankSlot) != 0)
             {
                 slot->completed = true;
                 slot->state = 1;
@@ -502,27 +509,28 @@ u8 hsndQueueSound(s16 id, s16 unused)
     return true;
 }
 
+/* Stops the stream of a channel and marks it inactive. */
 // FUN_00109070
-u8 func_00109070(s32 channelIndex)
+u8 H_Snd_StopChannel(s32 channel)
 {
-    if (channelIndex < 2)
+    if (channel < 2)
     {
-        if (sChannels[channelIndex].active != false)
+        if (sChannels[channel].active != false)
         {
-            func_0054d100(sChannels[channelIndex].handle);
-            sChannels[channelIndex].state = HSND_CHANNEL_INACTIVE;
-            sChannels[channelIndex].active = false;
-            sChannels[channelIndex].id = HSND_BGM_NONE;
+            func_0054d100(sChannels[channel].handle);
+            sChannels[channel].state = HSND_CHANNEL_INACTIVE;
+            sChannels[channel].active = false;
+            sChannels[channel].id = HSND_BGM_NONE;
         }
     }
     else
     {
-        if (sChannels[channelIndex].active != false)
+        if (sChannels[channel].active != false)
         {
-            func_0054d100(sChannels[channelIndex].handle);
-            sChannels[channelIndex].state = HSND_CHANNEL_INACTIVE;
-            sChannels[channelIndex].active = false;
-            sChannels[channelIndex].id = HSND_BGM_NONE;
+            func_0054d100(sChannels[channel].handle);
+            sChannels[channel].state = HSND_CHANNEL_INACTIVE;
+            sChannels[channel].active = false;
+            sChannels[channel].id = HSND_BGM_NONE;
         }
     }
 
@@ -538,11 +546,11 @@ u8 func_00109170(void)
 
 /* Starts the pending BGM or sound stream request on channelIndex. */
 // FUN_00109180
-u8 H_Snd_00109180(s32 channelIndex)
+u8 H_Snd_StartChannel(s32 channel)
 {
     char name[256];
 
-    if (channelIndex == 0)
+    if (channel == 0)
     {
         if (gSndBgmVoiceDuck == 1)
         {
@@ -552,7 +560,7 @@ u8 H_Snd_00109180(s32 channelIndex)
         {
             func_0054d1a8(sChannels[0].handle, -0x1E);
         }
-        sprintf(name, "BGM:%s", sBgmAdxStrings[sChannels[channelIndex].id][0]);
+        sprintf(name, "BGM:%s", sBgmAdxStrings[sChannels[channel].id][0]);
         if (func_0054d130(sChannels[0].handle) != 0)
         {
             func_0054d118(sChannels[0].handle, 0);
@@ -571,159 +579,159 @@ u8 H_Snd_00109180(s32 channelIndex)
         }
         func_0054d0a0(sChannels[0].handle, name);
         func_0054d208(sChannels[0].handle, 1);
-        sChannels[channelIndex].active = 1;
-        sChannels[channelIndex].state = HSND_CHANNEL_STARTING;
+        sChannels[channel].active = 1;
+        sChannels[channel].state = HSND_CHANNEL_STARTING;
         return true;
     }
 
-    if (sChannels[channelIndex].handle != NULL)
+    if (sChannels[channel].handle != NULL)
     {
-        func_0054d060(sChannels[channelIndex].handle);
-        sChannels[channelIndex].handle = NULL;
+        func_0054d060(sChannels[channel].handle);
+        sChannels[channel].handle = NULL;
     }
-    if (channelIndex == 2)
+    if (channel == 2)
     {
-        sBackendControls[channelIndex].class = 2;
+        sBackendControls[channel].class = 2;
     }
     else
     {
-        sBackendControls[channelIndex].class = 3;
+        sBackendControls[channel].class = 3;
     }
-    sBackendControls[channelIndex].data18 = 0;
-    sBackendControls[channelIndex].data20 = 0;
-    sBackendControls[channelIndex].data1C = 0;
-    sBackendControls[channelIndex].flags = 2;
-    sBackendControls[channelIndex].voiceCount = 2;
-    sBackendControls[channelIndex].timeout = 0x5DC0;
-    if (channelIndex == 2)
+    sBackendControls[channel].data18 = 0;
+    sBackendControls[channel].data20 = 0;
+    sBackendControls[channel].data1C = 0;
+    sBackendControls[channel].flags = 2;
+    sBackendControls[channel].voiceCount = 2;
+    sBackendControls[channel].timeout = 0x5DC0;
+    if (channel == 2)
     {
-        sBackendControls[channelIndex].flags = 3;
-        sBackendControls[channelIndex].voiceCount = 1;
+        sBackendControls[channel].flags = 3;
+        sBackendControls[channel].voiceCount = 1;
     }
 
-    switch (sChannels[channelIndex].requestType)
+    switch (sChannels[channel].requestType)
     {
         case HSND_START_NAMED_STREAM:
-            sBackendControls[channelIndex].data20 = 0;
-            sBackendControls[channelIndex].pending = 1;
-            sChannels[channelIndex].handle = func_0054d030(&sBackendControls[channelIndex], sChannelData0[channelIndex], sChannelData1[channelIndex]);
-            func_0054d238(sChannels[channelIndex].handle, 0);
-            if (channelIndex == 4)
+            sBackendControls[channel].data20 = 0;
+            sBackendControls[channel].pending = 1;
+            sChannels[channel].handle = func_0054d030(&sBackendControls[channel], sChannelData0[channel], sChannelData1[channel]);
+            func_0054d238(sChannels[channel].handle, 0);
+            if (channel == 4)
             {
-                func_0054d220(sChannels[channelIndex].handle, 0x5A);
+                func_0054d220(sChannels[channel].handle, 0x5A);
             }
             else
             {
-                func_0054d220(sChannels[channelIndex].handle, 0);
+                func_0054d220(sChannels[channel].handle, 0);
             }
-            func_0054d0a0(sChannels[channelIndex].handle, sChannels[channelIndex].name);
-            func_0054d208(sChannels[channelIndex].handle, 1);
+            func_0054d0a0(sChannels[channel].handle, sChannels[channel].name);
+            func_0054d208(sChannels[channel].handle, 1);
             break;
 
         case HSND_START_BGM:
         case HSND_START_SE:
         case HSND_START_CDVD:
-            if (channelIndex >= 2)
+            if (channel >= 2)
             {
-                if (sChannels[channelIndex].requestType == HSND_START_BGM || sChannels[channelIndex].requestType == HSND_START_CDVD)
+                if (sChannels[channel].requestType == HSND_START_BGM || sChannels[channel].requestType == HSND_START_CDVD)
                 {
-                    sBackendControls[channelIndex].data20 = 0;
+                    sBackendControls[channel].data20 = 0;
                 }
-                sBackendControls[channelIndex].pending = 1;
-                sChannels[channelIndex].handle = func_0054d030(&sBackendControls[channelIndex], sChannelData0[channelIndex], sChannelData1[channelIndex]);
-                if (sBackendControls[channelIndex].data20 != 0)
+                sBackendControls[channel].pending = 1;
+                sChannels[channel].handle = func_0054d030(&sBackendControls[channel], sChannelData0[channel], sChannelData1[channel]);
+                if (sBackendControls[channel].data20 != 0)
                 {
-                    func_0054d328(sChannels[channelIndex].handle);
+                    func_0054d328(sChannels[channel].handle);
                 }
-                func_0054d238(sChannels[channelIndex].handle, 0);
-                if (channelIndex == 4)
+                func_0054d238(sChannels[channel].handle, 0);
+                if (channel == 4)
                 {
-                    func_0054d220(sChannels[channelIndex].handle, 0x5A);
+                    func_0054d220(sChannels[channel].handle, 0x5A);
                 }
                 else
                 {
-                    func_0054d220(sChannels[channelIndex].handle, 0);
+                    func_0054d220(sChannels[channel].handle, 0);
                 }
             }
-            if (sChannels[channelIndex].requestType == HSND_START_CDVD)
+            if (sChannels[channel].requestType == HSND_START_CDVD)
             {
-                func_0054d0b8(sChannels[channelIndex].handle, sChannels[channelIndex].modeArg, sChannels[channelIndex].id);
+                func_0054d0b8(sChannels[channel].handle, sChannels[channel].modeArg, sChannels[channel].id);
             }
-            else if (channelIndex != 0)
+            else if (channel != 0)
             {
-                H_Cdvd_StreamOpenHandle(sChannels[channelIndex].handle, sChannels[channelIndex].name);
+                H_Cdvd_StreamOpenHandle(sChannels[channel].handle, sChannels[channel].name);
             }
             else
             {
-                H_Cdvd_StreamOpenByPath(sChannels[channelIndex].handle, sChannels[channelIndex].name);
+                H_Cdvd_StreamOpenByPath(sChannels[channel].handle, sChannels[channel].name);
             }
-            func_0054d208(sChannels[channelIndex].handle, 1);
+            func_0054d208(sChannels[channel].handle, 1);
             break;
 
         case HSND_START_SE_WITH_PARAM:
         case HSND_START_STREAM_FADE:
-            if (channelIndex >= 2)
+            if (channel >= 2)
             {
-                if (channelIndex == 2)
+                if (channel == 2)
                 {
-                    sBackendControls[channelIndex].class = 2;
+                    sBackendControls[channel].class = 2;
                 }
                 else
                 {
-                    sBackendControls[channelIndex].class = 3;
+                    sBackendControls[channel].class = 3;
                 }
-                sBackendControls[channelIndex].voiceCount = 1;
-                if (sChannels[channelIndex].requestType == HSND_START_STREAM_FADE)
+                sBackendControls[channel].voiceCount = 1;
+                if (sChannels[channel].requestType == HSND_START_STREAM_FADE)
                 {
-                    sBackendControls[channelIndex].data20 = 0;
-                    sBackendControls[channelIndex].voiceCount = 2;
+                    sBackendControls[channel].data20 = 0;
+                    sBackendControls[channel].voiceCount = 2;
                 }
-                sBackendControls[channelIndex].pending = 0;
-                sChannels[channelIndex].handle = func_0054d030(&sBackendControls[channelIndex], sChannelData0[channelIndex], sChannelData1[channelIndex]);
-                if (sBackendControls[channelIndex].data20 != 0)
+                sBackendControls[channel].pending = 0;
+                sChannels[channel].handle = func_0054d030(&sBackendControls[channel], sChannelData0[channel], sChannelData1[channel]);
+                if (sBackendControls[channel].data20 != 0)
                 {
-                    func_0054d328(sChannels[channelIndex].handle);
+                    func_0054d328(sChannels[channel].handle);
                 }
-                func_0054d238(sChannels[channelIndex].handle, 0);
-                if (channelIndex == 4)
+                func_0054d238(sChannels[channel].handle, 0);
+                if (channel == 4)
                 {
-                    func_0054d220(sChannels[channelIndex].handle, 0x5A);
+                    func_0054d220(sChannels[channel].handle, 0x5A);
                 }
                 else
                 {
-                    func_0054d220(sChannels[channelIndex].handle, 0);
+                    func_0054d220(sChannels[channel].handle, 0);
                 }
             }
-            func_0054d0d0(sChannels[channelIndex].handle, sChannels[channelIndex].modeData, sChannels[channelIndex].modeData2);
+            func_0054d0d0(sChannels[channel].handle, sChannels[channel].modeData, sChannels[channel].modeData2);
             break;
 
         case HSND_START_STREAM:
-            if (channelIndex >= 2)
+            if (channel >= 2)
             {
-                sBackendControls[channelIndex].class = 3;
-                sBackendControls[channelIndex].voiceCount = 2;
-                sBackendControls[channelIndex].pending = 0;
-                sChannels[channelIndex].handle = func_0054d030(&sBackendControls[channelIndex], sChannelData0[channelIndex], sChannelData1[channelIndex]);
-                if (sBackendControls[channelIndex].data20 != 0)
+                sBackendControls[channel].class = 3;
+                sBackendControls[channel].voiceCount = 2;
+                sBackendControls[channel].pending = 0;
+                sChannels[channel].handle = func_0054d030(&sBackendControls[channel], sChannelData0[channel], sChannelData1[channel]);
+                if (sBackendControls[channel].data20 != 0)
                 {
-                    func_0054d328(sChannels[channelIndex].handle);
+                    func_0054d328(sChannels[channel].handle);
                 }
-                func_0054d238(sChannels[channelIndex].handle, 0);
-                if (channelIndex == 4)
+                func_0054d238(sChannels[channel].handle, 0);
+                if (channel == 4)
                 {
-                    func_0054d220(sChannels[channelIndex].handle, 0x5A);
+                    func_0054d220(sChannels[channel].handle, 0x5A);
                 }
                 else
                 {
-                    func_0054d220(sChannels[channelIndex].handle, 0);
+                    func_0054d220(sChannels[channel].handle, 0);
                 }
             }
-            func_0054d0e8(sChannels[channelIndex].handle, sChannels[channelIndex].modeData, sChannels[channelIndex].modeArg);
+            func_0054d0e8(sChannels[channel].handle, sChannels[channel].modeData, sChannels[channel].modeArg);
             break;
     }
 
-    sChannels[channelIndex].active = 1;
-    sChannels[channelIndex].state = HSND_CHANNEL_STARTING;
+    sChannels[channel].active = 1;
+    sChannels[channel].state = HSND_CHANNEL_STARTING;
     return true;
 }
 
@@ -738,6 +746,8 @@ s16 func_001099a0(void)
     return sChannels[0].id;
 }
 
+/* Starts BGM `id` on channel 0 unless it is already playing: records the previous id and the request, formats the
+ * name from the BGM table and starts the stream unless flag 0x141E is set. */
 // FUN_001099D0
 u8 H_Snd_PlayBgm(s16 id, s32 unused)
 {
@@ -768,80 +778,82 @@ u8 H_Snd_PlayBgm(s16 id, s32 unused)
         {
             return true;
         }
-        H_Snd_00109180(0);
+        H_Snd_StartChannel(0);
     }
 
 done:
     return true;
 }
 
+/* Requests loading a sound bank into a bank slot from three in-memory chunks; asserts if the slot is still loading. */
 // FUN_00109AE0
-u8 H_Snd_FUN_00109ae0(s32 slotIndex, void* data0, u32 data0Size, void* data1,
-                      u32 data1Size, void* data2, u32 data2Size)
+u8 H_Snd_LoadBankFromMemory(s32 bankSlot, void* hdData, u32 data0Size, void* bdData,
+                      u32 data1Size, void* sqData, u32 data2Size)
 {
     u8 callbackMode;
 
-    if (H_Snd_FUN_00109df0(slotIndex) != 0)
+    if (H_Snd_IsBankSlotReady(bankSlot) != 0)
     {
-        sSlotWork[(s16)slotIndex].param2 = 0x3E7;
+        sSlotWork[(s16)bankSlot].fileIndex = 0x3E7;
     }
     else
     {
-        if (sSlotWork[(s16)slotIndex].state == HSND_CHANNEL_RELEASING)
+        if (sSlotWork[(s16)bankSlot].state == HSND_CHANNEL_RELEASING)
         {
             K_Assert(__FILE__, 0x32C);
         }
     }
 
     callbackMode = true;
-    sSlotWork[(s16)slotIndex].callbackMode = callbackMode;
-    sSlotWork[(s16)slotIndex].completed = false;
-    sSlotWork[(s16)slotIndex].param1 = slotIndex;
-    sSlotWork[(s16)slotIndex].param2 = 0x3E7;
-    sSlotWork[(s16)slotIndex].state = 2;
-    sSlotWork[(s16)slotIndex].data0 = data0;
-    sSlotWork[(s16)slotIndex].data1 = data1;
-    sSlotWork[(s16)slotIndex].data2 = data2;
-    sSlotWork[(s16)slotIndex].data3 = data0Size;
-    sSlotWork[(s16)slotIndex].data4 = data1Size;
-    sSlotWork[(s16)slotIndex].data5 = data2Size;
+    sSlotWork[(s16)bankSlot].fromMemory = callbackMode;
+    sSlotWork[(s16)bankSlot].completed = false;
+    sSlotWork[(s16)bankSlot].bankSlot = bankSlot;
+    sSlotWork[(s16)bankSlot].fileIndex = 0x3E7;
+    sSlotWork[(s16)bankSlot].state = 2;
+    sSlotWork[(s16)bankSlot].hdData = hdData;
+    sSlotWork[(s16)bankSlot].bdData = bdData;
+    sSlotWork[(s16)bankSlot].sqData = sqData;
+    sSlotWork[(s16)bankSlot].hdSize = data0Size;
+    sSlotWork[(s16)bankSlot].bdSize = data1Size;
+    sSlotWork[(s16)bankSlot].sqSize = data2Size;
     return callbackMode;
 }
 // FUN_00109CA0
-u8 H_Snd_FUN_00109ca0(s32 slotIndex, s16 parameter)
+u8 H_Snd_LoadBankFile(s32 bankSlot, s16 fileIndex)
 {
-    if (H_Snd_FUN_00109df0(slotIndex) != 0)
+    if (H_Snd_IsBankSlotReady(bankSlot) != 0)
     {
-        if (parameter == sSlotWork[(s16)slotIndex].param2)
+        if (fileIndex == sSlotWork[(s16)bankSlot].fileIndex)
         {
             return true;
         }
     }
     else
     {
-        if (sSlotWork[(s16)slotIndex].state == HSND_CHANNEL_RELEASING && parameter != sSlotWork[(s16)slotIndex].param2)
+        if (sSlotWork[(s16)bankSlot].state == HSND_CHANNEL_RELEASING && fileIndex != sSlotWork[(s16)bankSlot].fileIndex)
         {
             K_Assert(__FILE__, 0x34B);
         }
     }
 
-    sSlotWork[(s16)slotIndex].callbackMode = false;
-    sSlotWork[(s16)slotIndex].completed = false;
-    sSlotWork[(s16)slotIndex].param1 = slotIndex;
-    sSlotWork[(s16)slotIndex].param2 = parameter;
-    sSlotWork[(s16)slotIndex].state = 2;
+    sSlotWork[(s16)bankSlot].fromMemory = false;
+    sSlotWork[(s16)bankSlot].completed = false;
+    sSlotWork[(s16)bankSlot].bankSlot = bankSlot;
+    sSlotWork[(s16)bankSlot].fileIndex = fileIndex;
+    sSlotWork[(s16)bankSlot].state = 2;
     return true;
 }
 
 // FUN_00109DF0
-u32 H_Snd_FUN_00109df0(s32 slotIndex)
+u32 H_Snd_IsBankSlotReady(s32 bankSlot)
 {
     s16 index;
 
-    index = slotIndex;
+    index = bankSlot;
     return sSlotWork[index].state == HSND_CHANNEL_STARTING;
 }
 
+/* Stops an active channel with a 10-frame fade-out. */
 // FUN_00109E30
 void func_00109e30(s16 channelIndex)
 {
@@ -876,6 +888,7 @@ void func_00109e30(s16 channelIndex)
     }
 }
 
+/* Stops an active channel and then clears the active flag and state of the channel its map entry names. */
 // FUN_00109F60
 u8 func_00109f60(s16 channelIndex, s16 mappedChannelIndex)
 {
@@ -918,39 +931,40 @@ u8 func_00109f60(s16 channelIndex, s16 mappedChannelIndex)
 }
 
 // FUN_0010A0E0
-void H_Snd_FUN_0010a0e0(s16 bank, s16 cue)
+void H_Snd_StopSeCue(s16 bankSlot, s16 cueSlot)
 {
-    func_0010da70(bank, cue);
+    H_SndCom_StopCue(bankSlot, cueSlot);
 }
 
+/* Stops an active channel with the given fade-out length. */
 // FUN_0010A100
-void func_0010a100(s16 channelIndex, s32 unused, s32 fadeFrames)
+void H_Snd_StopChannelFade(s16 channel, s32 unused, s32 fadeFrames)
 {
     (void)unused;
-    if (channelIndex < HSND_CHANNEL_COUNT)
+    if (channel < HSND_CHANNEL_COUNT)
     {
-        if (sChannels[channelIndex].active != false)
+        if (sChannels[channel].active != false)
         {
-            func_0054d220(sChannels[channelIndex].handle, fadeFrames);
+            func_0054d220(sChannels[channel].handle, fadeFrames);
 
-            if (channelIndex < 2)
+            if (channel < 2)
             {
-                if (sChannels[channelIndex].active != false)
+                if (sChannels[channel].active != false)
                 {
-                    func_0054d100(sChannels[channelIndex].handle);
-                    sChannels[channelIndex].state = HSND_CHANNEL_INACTIVE;
-                    sChannels[channelIndex].active = false;
-                    sChannels[channelIndex].id = HSND_BGM_NONE;
+                    func_0054d100(sChannels[channel].handle);
+                    sChannels[channel].state = HSND_CHANNEL_INACTIVE;
+                    sChannels[channel].active = false;
+                    sChannels[channel].id = HSND_BGM_NONE;
                 }
             }
             else
             {
-                if (sChannels[channelIndex].active != false)
+                if (sChannels[channel].active != false)
                 {
-                    func_0054d100(sChannels[channelIndex].handle);
-                    sChannels[channelIndex].state = HSND_CHANNEL_INACTIVE;
-                    sChannels[channelIndex].active = false;
-                    sChannels[channelIndex].id = HSND_BGM_NONE;
+                    func_0054d100(sChannels[channel].handle);
+                    sChannels[channel].state = HSND_CHANNEL_INACTIVE;
+                    sChannels[channel].active = false;
+                    sChannels[channel].id = HSND_BGM_NONE;
                 }
             }
         }
@@ -967,7 +981,7 @@ u8 func_0010a240(s16 channelIndex, void* streamData, s16 parameter)
         sChannels[channelIndex].state = HSND_CHANNEL_INACTIVE;
         sChannels[channelIndex].requestType = HSND_START_STREAM;
         sChannels[channelIndex].modeData = streamData;
-        H_Snd_00109180(channelIndex);
+        H_Snd_StartChannel(channelIndex);
     }
 
     return true;
@@ -981,22 +995,22 @@ u8 func_0010a2e0(u32 bank, u32 channelIndex, u32 id)
     sChannels[channelIndex].modeArg = bank;
     sChannels[channelIndex].state = HSND_CHANNEL_INACTIVE;
     sChannels[channelIndex].requestType = HSND_START_CDVD;
-    H_Snd_00109180(channelIndex);
+    H_Snd_StartChannel(channelIndex);
 
     return true;
 }
 
 // FUN_0010A370
-u8 func_0010a370(s16 channelIndex, const char* name)
+u8 H_Snd_PlayFile(s16 channel, const char* name)
 {
-    if (channelIndex < HSND_CHANNEL_COUNT)
+    if (channel < HSND_CHANNEL_COUNT)
     {
-        sChannels[channelIndex].active = true;
-        sChannels[channelIndex].id = 0;
-        sChannels[channelIndex].state = HSND_CHANNEL_INACTIVE;
-        sChannels[channelIndex].requestType = HSND_START_BGM;
-        strcpy(sChannels[channelIndex].name, name);
-        H_Snd_00109180(channelIndex);
+        sChannels[channel].active = true;
+        sChannels[channel].id = 0;
+        sChannels[channel].state = HSND_CHANNEL_INACTIVE;
+        sChannels[channel].requestType = HSND_START_BGM;
+        strcpy(sChannels[channel].name, name);
+        H_Snd_StartChannel(channel);
     }
 
     return true;
@@ -1015,7 +1029,7 @@ u8 func_0010a410(s16 channelIndex, const char* name)
         sChannels[channelIndex].state = HSND_CHANNEL_INACTIVE;
         sChannels[channelIndex].requestType = HSND_START_NAMED_STREAM;
         strcpy(sChannels[channelIndex].name, path);
-        H_Snd_00109180(channelIndex);
+        H_Snd_StartChannel(channelIndex);
     }
 
     return true;
@@ -1024,16 +1038,17 @@ u8 func_0010a410(s16 channelIndex, const char* name)
 // FUN_0010A4E0
 void sdkSndStartStream(s32 bank, s32 stream, s32 variant, s32 pan)
 {
-    func_0010db60(bank, stream, variant, pan);
+    H_SndCom_PlayCue(bank, stream, variant, pan);
 }
 
+/* True while channels 2-4 have an active stream whose status is not 3 (finished); false for the other channels. */
 // FUN_0010A500
-s32 func_0010a500(s16 channelIndex)
+s32 H_Snd_IsChannelPlaying(s16 channel)
 {
     s16 index;
     s32 result;
 
-    index = channelIndex;
+    index = channel;
     if (index == 5)
     {
         return false;
@@ -1057,6 +1072,8 @@ s32 func_0010a500(s16 channelIndex)
     }
 }
 
+/* Update of the 'H_AfsSetProc' task: formats 'sound/vNNNMMM.afs', starts the AFS load into the task's slot and polls
+ * it until finished (restarting while the status is 4), printing the elapsed frames. */
 // FUN_0010A5A0
 void* H_Snd_StreamTaskUpdate(KwlnTask* task)
 {
@@ -1136,6 +1153,7 @@ u32 H_Snd_StreamTaskIsFinished(KwlnTask* task)
     return false;
 }
 
+/* Creates the 'H_AfsSetProc' task that loads the voice AFS file named by the two numbers into a slot. */
 // FUN_0010A770
 KwlnTask* H_Snd_CreateStreamTask(KwlnTask* parent, void* source, void* callback, void* arg0,
                                  s32 namePart0, s32 namePart1)

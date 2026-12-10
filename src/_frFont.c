@@ -133,9 +133,9 @@ void frFontInitManager(s32 cacheWidth, s32 poolCount)
     for (k = 0; k < 2; k++) {
         gFrFontManager.lineHeads[k] = NULL;
     }
-    FUN_003b41a0(gFrFontManager.cacheBlock, 0x10, columns, 0x20, 0x20, 0x10);
-    gFrFontManager.glyphPool = FUN_003b45f0(0x2c, poolCount * 4);
-    gFrFontManager.linePool = FUN_003b45f0(0x44, poolCount);
+    fmGslContCacheInit(gFrFontManager.cacheBlock, 0x10, columns, 0x20, 0x20, 0x10);
+    gFrFontManager.glyphPool = fmGslContAllocNodes(0x2c, poolCount * 4);
+    gFrFontManager.linePool = fmGslContAllocNodes(0x44, poolCount);
     frFontLoadDefaultFont();
     FUN_003aff50();
     for (l = 0; l < 0x20; l++) {
@@ -157,7 +157,7 @@ void frFontTaskDestroy(KwlnTask* task)
   frFontListRelease(gFrFontManager.lineHeads[1]);
   fmGslContFreeNode(gFrFontManager.glyphPool);
   fmGslContFreeNode(gFrFontManager.linePool);
-  FUN_003b44a0();
+  fmGslContCacheDestroy();
   FUN_0035ac80(gFrFontManager.workMemory[0]);
   FUN_0035ac80(gFrFontManager.workMemory[1]);
   frFontRasterDestroyCache();
@@ -340,7 +340,7 @@ FrFontLineLayout* frFontListRelease(FrFontLineLayout* line)
             raster->flags &= ~1u;
             raster->references = 0;
           }
-          FUN_003b4580(ref->cacheNode);
+          fmGslContCacheFreeCell(ref->cacheNode);
           gFrFontManager.rasterCount--;
         }
       }
@@ -431,7 +431,7 @@ FrFontRasterRef *FUN_003b03a0(u32 width, u32 height, void *data, u32 mode)
   FrFontRasterRef *ref;
   GslListNode *node;
 
-  node = FUN_003b4520();
+  node = fmGslContCacheAllocCell();
   if (node == NULL) {
     FUN_0019d400("FONT SYS : GS buffer over flow.\n", "frFont.c", 0x63f);
   }
@@ -930,7 +930,7 @@ int frFontStepNodeIntensity(FrFontLineLayout* line, FrFontGlyphData* glyph, u8 s
                     canFade = 0;
                     previousLine->commandValue = remaining - 1;
                 }
-            } else if (func_0010a500(2) != 0) {
+            } else if (H_Snd_IsChannelPlaying(2) != 0) {
                 canFade = 0;
             }
             break;
@@ -941,7 +941,7 @@ int frFontStepNodeIntensity(FrFontLineLayout* line, FrFontGlyphData* glyph, u8 s
                     canFade = 0;
                     previousLine->commandValue = remaining - 1;
                 }
-            } else if (func_0010a500(2) != 0) {
+            } else if (H_Snd_IsChannelPlaying(2) != 0) {
                 canFade = 0;
             }
             break;
@@ -1091,7 +1091,7 @@ int frFontDrawListEx(FrFontLineLayout* line, u32 mode, u32 unused)
                 }
                 break;
             case FRFONT_WAIT_VOICE_THEN_FRAMES:
-                if (func_0010a500(2) != 0) {
+                if (H_Snd_IsChannelPlaying(2) != 0) {
                     ready = 0;
                 } else {
                     delay = line->commandValue;
@@ -1109,7 +1109,7 @@ int frFontDrawListEx(FrFontLineLayout* line, u32 mode, u32 unused)
                 }
                 break;
             case FRFONT_WAIT_AUTO_VOICE:
-                if (func_0010a500(2) != 0) {
+                if (H_Snd_IsChannelPlaying(2) != 0) {
                     ready = 0;
                 } else {
                     delay = line->commandValue;
@@ -1156,7 +1156,7 @@ s32 FUN_003b1710(FrFontLineLayout* line)
                 }
                 break;
             case FRFONT_WAIT_VOICE_THEN_FRAMES:
-                if (func_0010a500(2) != 0) {
+                if (H_Snd_IsChannelPlaying(2) != 0) {
                     complete = 0;
                 } else {
                     s32 value = line->commandValue;
@@ -1177,7 +1177,7 @@ s32 FUN_003b1710(FrFontLineLayout* line)
                 break;
             }
             case FRFONT_WAIT_AUTO_VOICE:
-                if (func_0010a500(2) != 0) {
+                if (H_Snd_IsChannelPlaying(2) != 0) {
                     complete = 0;
                 } else {
                     s32 value = line->commandValue;

@@ -72,6 +72,9 @@ extern s32 strcmp(const char* path, const char* name);
 
 
 
+/* Steps the Journey's (Honpen) file setup: creates its three child tasks one after another (the item table read,
+ * btlCreateTableReloadTask, K_Data_CreateReadStartupDataTask) and waits for each to finish (state 3) before starting
+ * the next; stops when the list reaches its NULL entry. */
 // FUN_001927B0
 static void* hmallocUpdateHonpenFileSetupTask(KwlnTask* task)
 {
@@ -125,6 +128,8 @@ static void* hmallocCreateHonpenFileSetupTask(void)
     return task;
 }
 
+/* Steps the Answer's (Gojitudan) file setup: the same sequence as the Honpen one with the Answer's item table read
+ * task, func_0027e2c0 and K_Data_CreateReadStartupDataAnswerTask. */
 // FUN_00192980
 static void* hmallocUpdateGojitudanFileSetupTask(KwlnTask* task)
 {
@@ -178,6 +183,9 @@ static void* hmallocCreateGojitudanFileSetupTask(void)
     return task;
 }
 
+/* Debug scenario chooser: draws 'HONPEN' or 'GOJITUDAN' at (4, 4), toggles the choice with the repeating Up / Down of
+ * pad 1 and, on Cross, creates the matching file setup task (which sets the scenario mode to 0 or 1) and waits until
+ * it has finished. */
 // FUN_00192B50
 static void* hmallocUpdateChoiceDataFileSetupTask(KwlnTask* task)
 {
@@ -196,7 +204,7 @@ static void* hmallocUpdateChoiceDataFileSetupTask(KwlnTask* task)
             break;
         case 1: {
             const char* labels[2] = {"HONPEN", "GOJITUDAN"};
-            if ((gPads[HPAD_PORT_1].btn[0].justPressed & 0x40) != 0)
+            if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0)
             {
                 switch (work->step)
                 {
@@ -251,7 +259,7 @@ static void* hmallocUpdateChoiceDataFileSetupTask(KwlnTask* task)
             }
             else
             {
-                u32 flags = gPads[HPAD_PORT_1].btn[0].justReleased;
+                u32 flags = gPads[HPAD_PORT_1].btn.justPressedRepeat;
                 if ((flags & 0x1000) != 0)
                 {
                     work->step = work->step + 1;
@@ -303,11 +311,11 @@ void* hmallocCreateChoiceDataFileSetupTask(void)
     return task;
 }
 
-/* measured: hmallocApplyInputTable nd 205 -> 0 with opt_propagation off (local flag table and indexed word loads). */
+/* measured: hmallocApplyCarryOverImport nd 205 -> 0 with opt_propagation off (local flag table and indexed word loads). */
 #pragma push
 #pragma opt_propagation off
 // FUN_00192E70
-static void hmallocApplyInputTable(void)
+static void hmallocApplyCarryOverImport(void)
 {
     // The retail table terminates with zero, before the import loop reaches its cap.
     s32 flagIds[40] = {
@@ -318,15 +326,15 @@ static void hmallocApplyInputTable(void)
         0x13db, 0x13dc, 0x13dd, 0x13de, 0x13df, 0x13e0, 0x13e1, 0x0
     };
     DatPersonaWork persona;
-    const HmallocImportedSocialStats* stats;
-    const DatPersonaWork* personas;
+    const HmallocImportedSocialStats* importedSocialStats;
+    const DatPersonaWork* importedPersonas;
     s32 i;
     s32 j;
 
-    stats = sHmallocResourceA;
-    datSetAcademicPoint(PC_HERO, stats->academics);
-    datSetCharmPoint(PC_HERO, stats->charm);
-    datSetCouragePoint(PC_HERO, stats->courage);
+    importedSocialStats = sHmallocResourceA;
+    datSetAcademicPoint(PC_HERO, importedSocialStats->academics);
+    datSetCharmPoint(PC_HERO, importedSocialStats->charm);
+    datSetCouragePoint(PC_HERO, importedSocialStats->courage);
 
     for (i = 0; i < 0x100; i++) {
         const s32* entry = &flagIds[i];
@@ -342,9 +350,9 @@ static void hmallocApplyInputTable(void)
         datSetFlag(flagId, (mask & *word) != 0);
     }
 
-    personas = sHmallocResourceB;
+    importedPersonas = sHmallocResourceB;
     for (j = 0; j < 0x100; j++) {
-        const DatPersonaWork* source = &personas[j];
+        const DatPersonaWork* source = &importedPersonas[j];
         if (source->flags & 1) {
             memset(&persona, 0, sizeof(persona));
             datPersonaInit(&persona, source->id);
@@ -378,6 +386,9 @@ static inline void hmallocReleaseImportResources(void)
     sHmallocResourceD = NULL;
 }
 
+/* Carry-over import ('Hikitugi'): allocates the import buffers, opens the memory-card load window for the other
+ * game's save (gMcOtherGameSaveMode = 1), and when a save was loaded applies it with hmallocApplyCarryOverImport;
+ * reports success (state 1) or nothing loaded (state -1) and stops. */
 // FUN_00193020
 static void* hmallocUpdateHikitugiDataProcTask(KwlnTask* task)
 {
@@ -402,7 +413,7 @@ static void* hmallocUpdateHikitugiDataProcTask(KwlnTask* task)
             gMcOtherGameSaveMode = 0;
             if (gMcSaveLoaded) {
                 work->state = 1;
-                hmallocApplyInputTable();
+                hmallocApplyCarryOverImport();
                 gMcSaveLoaded = 0;
                 hmallocReleaseImportResources();
                 work->phase = 3;
@@ -445,7 +456,7 @@ static void hmallocDestroyHikitugiDataProcTask(KwlnTask* task)
 }
 
 // FUN_001933D0
-static s32 hmallocStartController(void)
+static s32 hmallocCmdStartCarryOverImport(void)
 {
     void* work;
     void* task;
@@ -471,7 +482,7 @@ static s32 hmallocStartController(void)
 }
 
 // FUN_00193460
-static s32 hmallocPollController(void)
+static s32 hmallocCmdPollCarryOverImport(void)
 {
     HFileSetupControllerWork* work;
     s32 state;
@@ -494,6 +505,9 @@ static s32 hmallocPollController(void)
     return 0;
 }
 
+/* Disc check: shows the card-window messages 0x16 / 0x18 / 0x1a / 0x1b while it polls the drive and reads the root
+ * directory 'cdrom0:\' for the boot file 'SLPM_664.45;1', then asks for the other disc and looks for 'SLPM_666.89;1';
+ * closes the message and stops when the second is found. */
 // FUN_001934F0
 static void* hmallocUpdateTstDvdChkDrawTask(KwlnTask* task)
 {

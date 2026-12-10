@@ -6254,16 +6254,16 @@ int fclShopQuantityReadBuyInput(FclShopQuantity *quantity)
 
   step = 0;
   datGetMoney();
-  if (((gPads[HPAD_PORT_1].btn[0].justReleased & 0x1000) != 0) || ((gPads[HPAD_PORT_1].btn[1].justReleased & 0x1000) != 0)) {
+  if (((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) != 0) || ((gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_UP) != 0)) {
     step = 1;
   }
-  else if (((gPads[HPAD_PORT_1].btn[0].justReleased & 0x4000) != 0) || ((gPads[HPAD_PORT_1].btn[1].justReleased & 0x4000) != 0)) {
+  else if (((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) != 0) || ((gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN) != 0)) {
     step = -1;
   }
-  else if (((gPads[HPAD_PORT_1].btn[0].justReleased & 0x2000) != 0) || ((gPads[HPAD_PORT_1].btn[1].justReleased & 0x2000) != 0)) {
+  else if (((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) != 0) || ((gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_RIGHT) != 0)) {
     step = 10;
   }
-  else if (((gPads[HPAD_PORT_1].btn[0].justReleased & 0x8000) != 0) || ((gPads[HPAD_PORT_1].btn[1].justReleased & 0x8000) != 0)) {
+  else if (((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT) != 0) || ((gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_LEFT) != 0)) {
     step = -10;
   }
   if (step != 0) {
@@ -6326,20 +6326,20 @@ int fclShopQuantityReadSellInput(FclShopQuantity *quantity)
 
   step = 0;
   max = quantity->item.count;
-  if (((gPads[HPAD_PORT_1].btn[0].justReleased & 0x1000) != 0) ||
-      ((gPads[HPAD_PORT_1].btn[1].justReleased & 0x1000) != 0)) {
+  if (((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) != 0) ||
+      ((gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_UP) != 0)) {
     step = 1;
   }
-  else if (((gPads[HPAD_PORT_1].btn[0].justReleased & 0x4000) != 0) ||
-           ((gPads[HPAD_PORT_1].btn[1].justReleased & 0x4000) != 0)) {
+  else if (((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) != 0) ||
+           ((gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN) != 0)) {
     step = -1;
   }
-  else if (((gPads[HPAD_PORT_1].btn[0].justReleased & 0x2000) != 0) ||
-           ((gPads[HPAD_PORT_1].btn[1].justReleased & 0x2000) != 0)) {
+  else if (((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) != 0) ||
+           ((gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_RIGHT) != 0)) {
     step = 10;
   }
-  else if (((gPads[HPAD_PORT_1].btn[0].justReleased & 0x8000) != 0) ||
-           ((gPads[HPAD_PORT_1].btn[1].justReleased & 0x8000) != 0)) {
+  else if (((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT) != 0) ||
+           ((gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_LEFT) != 0)) {
     step = -10;
   }
   if (step != 0) {
@@ -6483,8 +6483,8 @@ int fclShopQuantityPanelUpdate(FclShopQuantityPanel *panel)
 
     if (result != 0) {
         result = 0;
-        if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) ||
-            (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_CROSS)) {
+        if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) ||
+            (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS)) {
             sdkSndStartStream(0, 0, 0, 1);
             quantity->state = FCL_QUANTITY_CONFIRM;
             sprintf(priceText, sFclStockCountFormat, quantity->item.price * quantity->value);
@@ -6496,8 +6496,8 @@ int fclShopQuantityPanelUpdate(FclShopQuantityPanel *panel)
             }
             nmMesWindowQueueCurrentChoice(0);
             nmMesWindowSetCurrentDefaultChoice(0);
-        } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) ||
-                   (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_CIRCLE)) {
+        } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) ||
+                   (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CIRCLE)) {
             sdkSndStartStream(0, 0, 0, 2);
             quantity->state = FCL_QUANTITY_START_FADE;
             quantity->flags |= FCL_QUANTITY_CANCELLED;
@@ -7146,7 +7146,7 @@ u32 FUN_003fd990(FclShopPartyList *party)
     selected = owner->list.cursor;
     meta = selected->obj;
     if ((nmCmdListGetStatus(meta->task) & 0x40000000) != 0) {
-        if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_L1) || (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_L1)) {
+        if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_L1) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_L1)) {
             if (selected != nmListStepCursorBackward(owner, &owner->list)) {
                 s32 index;
                 FclShopListMeta *next;
@@ -7161,7 +7161,7 @@ u32 FUN_003fd990(FclShopPartyList *party)
                 list = next->task;
                 FUN_003c4df0(list, &list->list, index);
             }
-        } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_R1) || (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_R1)) {
+        } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_R1) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_R1)) {
             if (selected != nmListStepCursorForward(owner, &owner->list)) {
                 s32 index;
                 FclShopListMeta *next;
@@ -7176,7 +7176,7 @@ u32 FUN_003fd990(FclShopPartyList *party)
                 list = next->task;
                 FUN_003c4df0(list, &list->list, index);
             }
-        } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) || (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_CIRCLE)) {
+        } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CIRCLE)) {
             sdkSndStartStream(0, 0, 0, 4);
             for (row = party->owner->list.head; row != NULL; row = row->next) {
                 FclShopListMeta *member = row->obj;
@@ -11535,8 +11535,8 @@ u32 FUN_0040b910(NmContext *ctx)
         return 0;
     }
     /* Save each pad bank on first use; later tests reuse the same sample. */
-    if (((repeat = gPads[HPAD_PORT_1].btn[0].justReleased) & HPAD_BTN_UP) != 0 ||
-        ((virtualRepeat = gPads[HPAD_PORT_1].btn[1].justReleased) & HPAD_BTN_UP) != 0) {
+    if (((repeat = gPads[HPAD_PORT_1].btn.justPressedRepeat) & HPAD_BTN_UP) != 0 ||
+        ((virtualRepeat = gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat) & HPAD_BTN_UP) != 0) {
         if (owner->list.count > 1U) {
             if (nmCmdListCursorUp(owner) != NULL) {
                 sdkSndStartStream(0, 0, 0, 0);
@@ -11553,8 +11553,8 @@ u32 FUN_0040b910(NmContext *ctx)
             }
         }
         nmListResetCursorWalk(owner, &owner->list);
-    } else if (((pressed = gPads[HPAD_PORT_1].btn[0].justPressed) & HPAD_BTN_CROSS) != 0 ||
-               ((virtualPressed = gPads[HPAD_PORT_1].btn[1].released) & HPAD_BTN_CROSS) != 0) {
+    } else if (((pressed = gPads[HPAD_PORT_1].btn.justPressed) & HPAD_BTN_CROSS) != 0 ||
+               ((virtualPressed = gPads[HPAD_PORT_1].virtualBtn.justPressed) & HPAD_BTN_CROSS) != 0) {
         if (work->cursorLocked == 0) {
             work->panelState = 5;
             sdkSndStartStream(0, 0, 0, 1);

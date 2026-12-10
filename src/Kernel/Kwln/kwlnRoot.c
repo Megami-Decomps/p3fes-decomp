@@ -44,11 +44,15 @@ void* func_004c9ed0(RwCamera* camera, u32 param_2, u32 param_3);
 int func_004c4d20(void);
 void* func_004cdc70(void* image, RwRaster* raster);
 void func_004c7cf0(s32 value);
-void func_0010bff0(void);
-void func_0010c5f0(void);
+void hsfdAsyncResumeWorker(void);
+void hsfdAsyncStepQueue(void);
 void func_005810f0(void);
 
 
+/* Update of the 'rootProc' task: state 0 waits for sound bank slot 0 and creates the frame's draw tasks (scene draw,
+ * 3D draw, 2D / 3D-on-2D / etc draw begin and end, bust-up, show raster) as children; states 1-3 clear the hold flag
+ * and create the game root (gmRootCreateTask); states 5-6 run the choice-data file setup and re-initialise the game
+ * data. */
 // FUN_00198650
 void* kwlnRootUpdateTask(KwlnTask* rootTask)
 {
@@ -60,7 +64,7 @@ void* kwlnRootUpdateTask(KwlnTask* rootTask)
     {
         case 0:
             H_Pad_Update();
-            if (H_Snd_FUN_00109df0(0) != 0)
+            if (H_Snd_IsBankSlotReady(0) != 0)
             {
                 K_SceneDraw_CreateTasks(rootTask);
                 K_SPipe_Create3DDrwTask(rootTask);
@@ -154,8 +158,8 @@ KwlnTask* kwlnRootCreateTask()
     }
 
     rootTask = kwlnTaskInit("rootProc", 0, kwlnRootUpdateTask, kwlnRootDestroyTask, work);
-    H_Snd_FUN_00109ca0(0, 1);
-    H_Snd_FUN_00109ca0(1, 2);
+    H_Snd_LoadBankFile(0, 1);
+    H_Snd_LoadBankFile(1, 2);
 
     return rootTask;
 }
@@ -348,6 +352,9 @@ KwlnTask* kwlnRootCreateEtcDrawEndTask()
     return kwlnTaskInit("etc Draw End", 7379, kwlnRootUpdateEtcDrawEndTask, NULL, NULL);
 }
 
+/* Update of the '<<< show raster >>>' task, the last of the frame's draw list: runs the raster-display call,
+ * optionally grabs the frame buffer into the show-raster image, shows the main camera's raster, measures the T0 count
+ * against the frame start (percent of 520), resets T0 and runs the async loader step and worker resume. */
 // FUN_00199140
 void* kwlnRootUpdateShowRasterTask(KwlnTask* showRasterTask)
 {
@@ -397,8 +404,8 @@ void* kwlnRootUpdateShowRasterTask(KwlnTask* showRasterTask)
     DPUT_T0_COUNT(0);
     gShowRasterEnabled = 1;
     func_004c7cf0(0);
-    func_0010bff0();
-    func_0010c5f0();
+    hsfdAsyncResumeWorker();
+    hsfdAsyncStepQueue();
     func_005810f0();
     RpRandom();
 

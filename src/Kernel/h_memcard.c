@@ -19,8 +19,8 @@ static u_long128 sAddr[SCE_MC2_DMA_BUFFER_MAX] __attribute__((aligned(64))); // 
 static s32 sMemcardAbort;        // 007ce01c
 static s32 sMemcardSeqMode;      // 007ce03c
 static s32 sSocketNo;            // 007ce024
-static s32 sMemcardMode;         // 007ce038
-static s32 sMemcardFile;         // 007ce034
+static s32 sMemcardFileKind;     // 007ce038
+static s32 sMemcardSlot;         // 007ce034
 static void* sMemcardBuffer;     // 007ce028
 static s32 sMemcardBufferSize;   // 007ce030
 static s32* sMemcardResult;      // 007ce02c
@@ -121,7 +121,8 @@ extern s32 FUN_005140f8();
  * fields used by the retail routines. */
 static s32 sSlotScanMode;    // 007ce010
 static s32 sSlotScanResult;  // 007ce014
-static u32* sSlotScanTable;  // 007ce020
+typedef struct MemcardSlotTable MemcardSlotTable;
+static MemcardSlotTable* sSlotScanTable;  // 007ce020
 
 /* Save-slot scan table: one valid flag per slot, then the 0x34-byte slot records. */
 typedef struct MemcardSlotRecord
@@ -130,11 +131,11 @@ typedef struct MemcardSlotRecord
     u16 checksum;           /* 0x32 */
 } MemcardSlotRecord;
 
-typedef struct MemcardSlotTable
+struct MemcardSlotTable
 {
     u32 valid[16];          /* 0x00 */
     MemcardSlotRecord record[16];   /* 0x40 */
-} MemcardSlotTable;
+};
 
 // FUN_0018f100
 void H_Memcard_Init()
@@ -150,18 +151,18 @@ void H_Memcard_Init()
 }
 
 // FUN_0018f170
-void func_0018f170(s32 file, void* buffer, s32 size)
+void H_Memcard_BeginSave(s32 slot, void* image, s32 size)
 {
     sMemcardSeqMode = 0;
-    sMemcardMode = 0;
-    sMemcardFile = file;
-    sMemcardBuffer = buffer;
+    sMemcardFileKind = 0;
+    sMemcardSlot = slot;
+    sMemcardBuffer = image;
     sMemcardBufferSize = size;
     gMcOtherGameSaveMode = 0;
 }
 
 // FUN_0018F190 Poll the memory-card socket and normalize errors.
-s32 func_0018f190(s32* mode, u32* result, s32* error)
+s32 H_Memcard_PollCommand(s32* mode, u32* result, s32* succeeded)
 {
     s32 status;
 
@@ -179,7 +180,7 @@ s32 func_0018f190(s32* mode, u32* result, s32* error)
                 case 6:
                     if ((s32)*result < 0)
                     {
-                        *error = 0;
+                        *succeeded = 0;
                         if ((s32)*result < 0)
                         {
                             *result &= 0xffff;
@@ -187,14 +188,14 @@ s32 func_0018f190(s32* mode, u32* result, s32* error)
                     }
                     else
                     {
-                        *error = 1;
+                        *succeeded = 1;
                     }
                     break;
 
                 default:
                     if (*result == 0)
                     {
-                        *error = 1;
+                        *succeeded = 1;
                     }
                     if ((s32)*result < 0)
                     {
@@ -221,11 +222,11 @@ void H_Memcard_SetSeqMode4(void)
 }
 
 // FUN_0018F2C0
-s32 func_0018f2c0(void)
+s32 H_Memcard_StepSave(void)
 {
-    s32 cardMode;
-    u32 cardCode;
-    s32 cardError;
+    s32 command;
+    u32 result;
+    s32 succeeded;
     u32 fileSize;
     s32 size;
     u32 status;
@@ -235,20 +236,20 @@ s32 func_0018f2c0(void)
     switch (sMemcardSeqMode)
     {
         case 0:
-            cardMode = 0;
-            cardCode = 0;
-            if (func_0018f190(&cardMode, &cardCode, &cardError) == -1)
+            command = 0;
+            result = 0;
+            if (H_Memcard_PollCommand(&command, &result, &succeeded) == -1)
             {
                 FUN_005136f8(sSocketNo, (u32)sMemcardInfo);
                 sMemcardSeqMode = 1;
             }
             break;
         case 1:
-            if (func_0018f190(&cardMode, &cardCode, &cardError) == 1)
+            if (H_Memcard_PollCommand(&command, &result, &succeeded) == 1)
             {
-                if (cardError == 0)
+                if (succeeded == 0)
                 {
-                    switch (cardCode)
+                    switch (result)
                     {
                         case 0x9003:
                             return -3;
@@ -262,7 +263,7 @@ s32 func_0018f2c0(void)
                             sMemcardSeqMode = 3;
                             return 2;
                         default:
-                            printf(" ERROR = %d \n", cardCode);
+                            printf(" ERROR = %d \n", result);
                             break;
                     }
                 }
@@ -277,15 +278,15 @@ s32 func_0018f2c0(void)
                 }
                 if (gMcOtherGameSaveMode != 0)
                 {
-                    sprintf(sMemcardPath, "/BASLUS-21569Save%d/BASLUS-21569Save%d", sMemcardFile, sMemcardFile);
+                    sprintf(sMemcardPath, "/BASLUS-21569Save%d/BASLUS-21569Save%d", sMemcardSlot, sMemcardSlot);
                 }
                 else if (datGetScenarioMode() != 0)
                 {
-                    sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/BASLUS-21621SaveG%d", sMemcardFile, sMemcardFile);
+                    sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/BASLUS-21621SaveG%d", sMemcardSlot, sMemcardSlot);
                 }
                 else
                 {
-                    sprintf(sMemcardPath, "/BASLUS-21621Save%d/BASLUS-21621Save%d", sMemcardFile, sMemcardFile);
+                    sprintf(sMemcardPath, "/BASLUS-21621Save%d/BASLUS-21621Save%d", sMemcardSlot, sMemcardSlot);
                 }
                 status = FUN_005137b8(sSocketNo, sMemcardPath, sMemcardFileInfo);
                 if (status != 0)
@@ -296,12 +297,12 @@ s32 func_0018f2c0(void)
             }
             break;
         case 3:
-            switch (func_0018f190(&cardMode, &cardCode, &cardError))
+            switch (H_Memcard_PollCommand(&command, &result, &succeeded))
             {
                 case 1:
-                    if (cardError == 0 && cardCode != 0x2f)
+                    if (succeeded == 0 && result != 0x2f)
                     {
-                        switch (cardCode)
+                        switch (result)
                         {
                             case 0x9003:
                                 return -3;
@@ -320,12 +321,12 @@ s32 func_0018f2c0(void)
             }
             return 2;
         case 4:
-            switch (func_0018f190(&cardMode, &cardCode, &cardError))
+            switch (H_Memcard_PollCommand(&command, &result, &succeeded))
             {
                 case 1:
-                    if (cardCode == 0 && cardCode != 0x2f)
+                    if (result == 0 && result != 0x2f)
                     {
-                        switch (cardCode)
+                        switch (result)
                         {
                             case 0x9003:
                             case 0x6f:
@@ -342,10 +343,10 @@ s32 func_0018f2c0(void)
             }
             break;
         case 5:
-            switch (func_0018f190(&cardMode, &cardCode, &cardError))
+            switch (H_Memcard_PollCommand(&command, &result, &succeeded))
             {
                 case 1:
-                    if (cardError != 0)
+                    if (succeeded != 0)
                     {
                         sMemcardSeqMode = 6;
                         return 4;
@@ -357,11 +358,11 @@ s32 func_0018f2c0(void)
             }
             break;
         case 2:
-            if (func_0018f190(&cardMode, &cardCode, &cardError) == 1)
+            if (H_Memcard_PollCommand(&command, &result, &succeeded) == 1)
             {
-                if (cardError == 0)
+                if (succeeded == 0)
                 {
-                    switch (cardCode)
+                    switch (result)
                     {
                         case 0x9003:
                             return -5;
@@ -375,7 +376,7 @@ s32 func_0018f2c0(void)
                             sMemcardSeqMode = 6;
                             break;
                         default:
-                            printf("error = %d\n", cardCode);
+                            printf("error = %d\n", result);
                             sMemcardSeqMode = 6;
                             return -7;
                     }
@@ -388,12 +389,12 @@ s32 func_0018f2c0(void)
             }
             break;
         case 8:
-            switch (func_0018f190(&cardMode, &cardCode, &cardError))
+            switch (H_Memcard_PollCommand(&command, &result, &succeeded))
             {
                 case 1:
-                    if (cardError == 0)
+                    if (succeeded == 0)
                     {
-                        switch (cardCode)
+                        switch (result)
                         {
                             case 0x9003:
                                 return -3;
@@ -414,15 +415,15 @@ s32 func_0018f2c0(void)
             }
             return 1;
         case 9:
-            switch (func_0018f190(&cardMode, &cardCode, &cardError))
+            switch (H_Memcard_PollCommand(&command, &result, &succeeded))
             {
                 case 1:
-                    if (cardError != 0)
+                    if (succeeded != 0)
                     {
                         sMemcardSeqMode = 6;
                         break;
                     }
-                    switch (cardCode)
+                    switch (result)
                     {
                         case 0x9003:
                             return -3;
@@ -444,39 +445,39 @@ s32 func_0018f2c0(void)
         case 6:
             if (gMcOtherGameSaveMode != 0)
             {
-                sprintf(sMemcardPath, "/BASLUS-21569Save%d", sMemcardFile);
+                sprintf(sMemcardPath, "/BASLUS-21569Save%d", sMemcardSlot);
             }
             else if (datGetScenarioMode() != 0)
             {
                 if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                 {
-                    sprintf(sMemcardPath, "/BASLUS-21621SaveG%d", sMemcardFile);
+                    sprintf(sMemcardPath, "/BASLUS-21621SaveG%d", sMemcardSlot);
                 }
                 else
                 {
-                    sprintf(sMemcardPath, "/BASLUS-99999Save%d", sMemcardFile);
+                    sprintf(sMemcardPath, "/BASLUS-99999Save%d", sMemcardSlot);
                 }
             }
             else if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
             {
-                sprintf(sMemcardPath, "/BASLUS-21621Save%d", sMemcardFile);
+                sprintf(sMemcardPath, "/BASLUS-21621Save%d", sMemcardSlot);
             }
             else
             {
-                sprintf(sMemcardPath, "/BASLUS-99998Save%d", sMemcardFile);
+                sprintf(sMemcardPath, "/BASLUS-99998Save%d", sMemcardSlot);
             }
             printf("### MKDIR = %d ###\n", FUN_005140f8(sSocketNo, sMemcardPath));
             sMemcardSeqMode = 7;
             return 5;
         case 7:
-            if (func_0018f190(&cardMode, &cardCode, &cardError) == 1)
+            if (H_Memcard_PollCommand(&command, &result, &succeeded) == 1)
             {
-                if (cardError != 0)
+                if (succeeded != 0)
                 {
                     sMemcardSeqMode = 10;
                     break;
                 }
-                switch (cardCode)
+                switch (result)
                 {
                     case 17:
                         sMemcardSeqMode = 10;
@@ -489,81 +490,81 @@ s32 func_0018f2c0(void)
             }
             break;
         case 10:
-            switch (sMemcardMode)
+            switch (sMemcardFileKind)
             {
                 case 0:
                     if (gMcOtherGameSaveMode != 0)
                     {
-                        sprintf(sMemcardPath, "/BASLUS-21569Save%d/BASLUS-21569Save%d", sMemcardFile, sMemcardFile);
+                        sprintf(sMemcardPath, "/BASLUS-21569Save%d/BASLUS-21569Save%d", sMemcardSlot, sMemcardSlot);
                     }
                     else if (datGetScenarioMode() != 0)
                     {
                         if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                         {
-                            sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/BASLUS-21621SaveG%d", sMemcardFile, sMemcardFile);
+                            sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/BASLUS-21621SaveG%d", sMemcardSlot, sMemcardSlot);
                         }
                         else
                         {
-                            sprintf(sMemcardPath, "/BASLUS-99999Save%d/BASLUS-99999Save%d", sMemcardFile, sMemcardFile);
+                            sprintf(sMemcardPath, "/BASLUS-99999Save%d/BASLUS-99999Save%d", sMemcardSlot, sMemcardSlot);
                         }
                     }
                     else if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                     {
-                        sprintf(sMemcardPath, "/BASLUS-21621Save%d/BASLUS-21621Save%d", sMemcardFile, sMemcardFile);
+                        sprintf(sMemcardPath, "/BASLUS-21621Save%d/BASLUS-21621Save%d", sMemcardSlot, sMemcardSlot);
                     }
                     else
                     {
-                        sprintf(sMemcardPath, "/BASLUS-99998Save%d/BASLUS-99998Save%d", sMemcardFile, sMemcardFile);
+                        sprintf(sMemcardPath, "/BASLUS-99998Save%d/BASLUS-99998Save%d", sMemcardSlot, sMemcardSlot);
                     }
                     break;
                 case 1:
                     if (gMcOtherGameSaveMode != 0)
                     {
-                        sprintf(sMemcardPath, "/BASLUS-21569Save%d/icon.ico", sMemcardFile);
+                        sprintf(sMemcardPath, "/BASLUS-21569Save%d/icon.ico", sMemcardSlot);
                     }
                     else if (datGetScenarioMode() != 0)
                     {
                         if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                         {
-                            sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/icon.ico", sMemcardFile);
+                            sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/icon.ico", sMemcardSlot);
                         }
                         else
                         {
-                            sprintf(sMemcardPath, "/BASLUS-99999Save%d/icon.ico", sMemcardFile);
+                            sprintf(sMemcardPath, "/BASLUS-99999Save%d/icon.ico", sMemcardSlot);
                         }
                     }
                     else if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                     {
-                        sprintf(sMemcardPath, "/BASLUS-21621Save%d/icon.ico", sMemcardFile);
+                        sprintf(sMemcardPath, "/BASLUS-21621Save%d/icon.ico", sMemcardSlot);
                     }
                     else
                     {
-                        sprintf(sMemcardPath, "/BASLUS-99998Save%d/icon.ico", sMemcardFile);
+                        sprintf(sMemcardPath, "/BASLUS-99998Save%d/icon.ico", sMemcardSlot);
                     }
                     break;
                 case 2:
                     if (gMcOtherGameSaveMode != 0)
                     {
-                        sprintf(sMemcardPath, "/BASLUS-21569Save%d/icon.sys", sMemcardFile);
+                        sprintf(sMemcardPath, "/BASLUS-21569Save%d/icon.sys", sMemcardSlot);
                     }
                     else if (datGetScenarioMode() != 0)
                     {
                         if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                         {
-                            sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/icon.sys", sMemcardFile);
+                            sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/icon.sys", sMemcardSlot);
                         }
                         else
                         {
-                            sprintf(sMemcardPath, "/BASLUS-99999Save%d/icon.sys", sMemcardFile);
+                            sprintf(sMemcardPath, "/BASLUS-99999Save%d/icon.sys", sMemcardSlot);
                         }
                     }
                     else if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                     {
-                        sprintf(sMemcardPath, "/BASLUS-21621Save%d/icon.sys", sMemcardFile);
+                        sprintf(sMemcardPath, "/BASLUS-21621Save%d/icon.sys", sMemcardSlot);
                     }
                     else
                     {
-                        sprintf(sMemcardPath, "/BASLUS-99998Save%d/icon.sys", sMemcardFile);
+                        sprintf(sMemcardPath, "/BASLUS-99998Save%d/icon.sys", sMemcardSlot);
                     }
                     break;
             }
@@ -571,14 +572,14 @@ s32 func_0018f2c0(void)
             sMemcardSeqMode = 11;
             break;
         case 11:
-            if (func_0018f190(&cardMode, &cardCode, &cardError) == 1)
+            if (H_Memcard_PollCommand(&command, &result, &succeeded) == 1)
             {
-                if (cardError != 0)
+                if (succeeded != 0)
                 {
                     sMemcardSeqMode = 12;
                     break;
                 }
-                switch (cardCode)
+                switch (result)
                 {
                     case 17:
                         sMemcardSeqMode = 12;
@@ -591,102 +592,102 @@ s32 func_0018f2c0(void)
             }
             break;
         case 12:
-            switch (sMemcardMode)
+            switch (sMemcardFileKind)
             {
                 case 0:
                     if (gMcOtherGameSaveMode != 0)
                     {
-                        sprintf(sMemcardPath, "/BASLUS-21569Save%d/BASLUS-21569Save%d", sMemcardFile, sMemcardFile);
+                        sprintf(sMemcardPath, "/BASLUS-21569Save%d/BASLUS-21569Save%d", sMemcardSlot, sMemcardSlot);
                     }
                     else if (datGetScenarioMode() != 0)
                     {
                         if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                         {
-                            sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/BASLUS-21621SaveG%d", sMemcardFile, sMemcardFile);
+                            sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/BASLUS-21621SaveG%d", sMemcardSlot, sMemcardSlot);
                         }
                         else
                         {
-                            sprintf(sMemcardPath, "/BASLUS-99999Save%d/BASLUS-99999Save%d", sMemcardFile, sMemcardFile);
+                            sprintf(sMemcardPath, "/BASLUS-99999Save%d/BASLUS-99999Save%d", sMemcardSlot, sMemcardSlot);
                         }
                     }
                     else if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                     {
-                        sprintf(sMemcardPath, "/BASLUS-21621Save%d/BASLUS-21621Save%d", sMemcardFile, sMemcardFile);
+                        sprintf(sMemcardPath, "/BASLUS-21621Save%d/BASLUS-21621Save%d", sMemcardSlot, sMemcardSlot);
                     }
                     else
                     {
-                        sprintf(sMemcardPath, "/BASLUS-99998Save%d/BASLUS-99998Save%d", sMemcardFile, sMemcardFile);
+                        sprintf(sMemcardPath, "/BASLUS-99998Save%d/BASLUS-99998Save%d", sMemcardSlot, sMemcardSlot);
                     }
                     FUN_00513cc8(sSocketNo, sMemcardPath, sMemcardBuffer, 0, sMemcardBufferSize);
                     break;
                 case 1:
                     if (gMcOtherGameSaveMode != 0)
                     {
-                        sprintf(sMemcardPath, "/BASLUS-21569Save%d/icon.ico", sMemcardFile);
+                        sprintf(sMemcardPath, "/BASLUS-21569Save%d/icon.ico", sMemcardSlot);
                     }
                     else if (datGetScenarioMode() != 0)
                     {
                         if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                         {
-                            sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/icon.ico", sMemcardFile);
+                            sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/icon.ico", sMemcardSlot);
                         }
                         else
                         {
-                            sprintf(sMemcardPath, "/BASLUS-99999Save%d/icon.ico", sMemcardFile);
+                            sprintf(sMemcardPath, "/BASLUS-99999Save%d/icon.ico", sMemcardSlot);
                         }
                     }
                     else if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                     {
-                        sprintf(sMemcardPath, "/BASLUS-21621Save%d/icon.ico", sMemcardFile);
+                        sprintf(sMemcardPath, "/BASLUS-21621Save%d/icon.ico", sMemcardSlot);
                     }
                     else
                     {
-                        sprintf(sMemcardPath, "/BASLUS-99998Save%d/icon.ico", sMemcardFile);
+                        sprintf(sMemcardPath, "/BASLUS-99998Save%d/icon.ico", sMemcardSlot);
                     }
                     data = H_Cdvd_CacheFindFile("camp/icon.ico", &fileSize);
-                    size = fileSize; /* measured: func_0018f2c0 nd 5 -> 0; retail loads the size into $t0 straight after the cache lookup */
+                    size = fileSize; /* measured: H_Memcard_StepSave nd 5 -> 0; retail loads the size into $t0 straight after the cache lookup */
                     FUN_00513cc8(sSocketNo, sMemcardPath, data, 0, size);
                     break;
                 case 2:
                     if (gMcOtherGameSaveMode != 0)
                     {
-                        sprintf(sMemcardPath, "/BASLUS-21569Save%d/icon.sys", sMemcardFile);
+                        sprintf(sMemcardPath, "/BASLUS-21569Save%d/icon.sys", sMemcardSlot);
                     }
                     else if (datGetScenarioMode() != 0)
                     {
                         if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                         {
-                            sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/icon.sys", sMemcardFile);
+                            sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/icon.sys", sMemcardSlot);
                         }
                         else
                         {
-                            sprintf(sMemcardPath, "/BASLUS-99999Save%d/icon.sys", sMemcardFile);
+                            sprintf(sMemcardPath, "/BASLUS-99999Save%d/icon.sys", sMemcardSlot);
                         }
                     }
                     else if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                     {
-                        sprintf(sMemcardPath, "/BASLUS-21621Save%d/icon.sys", sMemcardFile);
+                        sprintf(sMemcardPath, "/BASLUS-21621Save%d/icon.sys", sMemcardSlot);
                     }
                     else
                     {
-                        sprintf(sMemcardPath, "/BASLUS-99998Save%d/icon.sys", sMemcardFile);
+                        sprintf(sMemcardPath, "/BASLUS-99998Save%d/icon.sys", sMemcardSlot);
                     }
                     memset(&gMemcardIconSys, 0, sizeof(gMemcardIconSys));
                     strcpy(gMemcardIconSys.head, "PS2D");
                     if (datGetScenarioMode() == 0)
                     {
-                        if (sMemcardFile >= 0 && sMemcardFile < 0x10)
+                        if (sMemcardSlot >= 0 && sMemcardSlot < 0x10)
                         {
                             strcpy(gMemcardIconSys.title, "\201@\201@\202o\202R\202e\202d\202r\201|\201@\202i\202n\202t\202q\202m\202d\202x\201i");
-                            strcat(gMemcardIconSys.title, sMemcardSlotLabels[sMemcardFile]);
+                            strcat(gMemcardIconSys.title, sMemcardSlotLabels[sMemcardSlot]);
                         }
                     }
                     else
                     {
-                        if (sMemcardFile >= 0 && sMemcardFile < 0x10)
+                        if (sMemcardSlot >= 0 && sMemcardSlot < 0x10)
                         {
                             strcpy(gMemcardIconSys.title, "\201@\201@\202o\202R\202e\202d\202r\201|\201@\202`\202m\202r\202v\202d\202q\201i");
-                            strcat(gMemcardIconSys.title, sMemcardSlotLabels[sMemcardFile]);
+                            strcat(gMemcardIconSys.title, sMemcardSlotLabels[sMemcardSlot]);
                         }
                     }
                     gMemcardIconSys.lineBreak = 0x12;
@@ -704,19 +705,19 @@ s32 func_0018f2c0(void)
             sMemcardSeqMode = 13;
             break;
         case 13:
-            if (func_0018f190(&cardMode, &cardCode, &cardError) == 1)
+            if (H_Memcard_PollCommand(&command, &result, &succeeded) == 1)
             {
-                if (cardError != 0)
+                if (succeeded != 0)
                 {
-                    if (sMemcardMode == 2)
+                    if (sMemcardFileKind == 2)
                     {
                         return 100;
                     }
-                    sMemcardMode = sMemcardMode + 1;
+                    sMemcardFileKind = sMemcardFileKind + 1;
                     sMemcardSeqMode = 10;
                     break;
                 }
-                switch (cardCode)
+                switch (result)
                 {
                     case 17:
                         sMemcardSeqMode = 12;
@@ -749,7 +750,7 @@ s32 H_Memcard_CheckCard(void)
 
     if (sMemcardAbort != 0)
     {
-        status = func_0018f190(&cardMode, &cardCode, &cardError);
+        status = H_Memcard_PollCommand(&cardMode, &cardCode, &cardError);
         if (status == -1)
         {
             sMemcardAbort = 0;
@@ -758,7 +759,7 @@ s32 H_Memcard_CheckCard(void)
     }
     else
     {
-        status = func_0018f190(&cardMode, &cardCode, &cardError);
+        status = H_Memcard_PollCommand(&cardMode, &cardCode, &cardError);
         if (status == 1)
         {
             FUN_005136f8(sSocketNo, (u32)sMemcardInfo);
@@ -791,40 +792,40 @@ s32 H_Memcard_CheckCard(void)
     return 0;
 }
 // FUN_00190700
-void func_00190700(s32 file, void* buffer, s32* result)
+void H_Memcard_BeginLoad(s32 slot, void* image, s32* sizeOut)
 {
     sMemcardSeqMode = 0;
-    sMemcardMode = 0;
-    sMemcardFile = file;
-    sMemcardBuffer = buffer;
-    sMemcardResult = result;
+    sMemcardFileKind = 0;
+    sMemcardSlot = slot;
+    sMemcardBuffer = image;
+    sMemcardResult = sizeOut;
 }
 
 // FUN_00190720 Advance the load transaction state machine.
-s32 func_00190720(void)
+s32 H_Memcard_StepLoad(void)
 {
-    s32 cardMode;
-    u32 cardCode;
-    s32 cardError;
+    s32 command;
+    u32 result;
+    s32 succeeded;
 
     printf(" ### MemcardSeqMode = %d ###\n", sMemcardSeqMode);
     switch (sMemcardSeqMode)
     {
         case 0:
-            cardMode = 0;
-            cardCode = 0;
-            if (func_0018f190(&cardMode, &cardCode, &cardError) == -1)
+            command = 0;
+            result = 0;
+            if (H_Memcard_PollCommand(&command, &result, &succeeded) == -1)
             {
                 FUN_005136f8(sSocketNo, (u32)sMemcardInfo);
                 sMemcardSeqMode = 1;
             }
             break;
         case 1:
-            if (func_0018f190(&cardMode, &cardCode, &cardError) == 1)
+            if (H_Memcard_PollCommand(&command, &result, &succeeded) == 1)
             {
-                if (cardError == 0)
+                if (succeeded == 0)
                 {
-                    switch (cardCode)
+                    switch (result)
                     {
                         case 0x9003:
                             return -3;
@@ -848,7 +849,7 @@ s32 func_00190720(void)
                 }
                 if (gMcOtherGameSaveMode != 0)
                 {
-                    sprintf(sMemcardPath, "/BASLUS-21569Save%d/BASLUS-21569Save%d", sMemcardFile, sMemcardFile);
+                    sprintf(sMemcardPath, "/BASLUS-21569Save%d/BASLUS-21569Save%d", sMemcardSlot, sMemcardSlot);
                 }
                 else
                 {
@@ -856,22 +857,22 @@ s32 func_00190720(void)
                     {
                         if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                         {
-                            sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/BASLUS-21621SaveG%d", sMemcardFile, sMemcardFile);
+                            sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/BASLUS-21621SaveG%d", sMemcardSlot, sMemcardSlot);
                         }
                         else
                         {
-                            sprintf(sMemcardPath, "/BASLUS-99999Save%d/BASLUS-99999Save%d", sMemcardFile, sMemcardFile);
+                            sprintf(sMemcardPath, "/BASLUS-99999Save%d/BASLUS-99999Save%d", sMemcardSlot, sMemcardSlot);
                         }
                     }
                     else
                     {
                         if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                         {
-                            sprintf(sMemcardPath, "/BASLUS-21621Save%d/BASLUS-21621Save%d", sMemcardFile, sMemcardFile);
+                            sprintf(sMemcardPath, "/BASLUS-21621Save%d/BASLUS-21621Save%d", sMemcardSlot, sMemcardSlot);
                         }
                         else
                         {
-                            sprintf(sMemcardPath, "/BASLUS-99998Save%d/BASLUS-99998Save%d", sMemcardFile, sMemcardFile);
+                            sprintf(sMemcardPath, "/BASLUS-99998Save%d/BASLUS-99998Save%d", sMemcardSlot, sMemcardSlot);
                         }
                     }
                 }
@@ -880,11 +881,11 @@ s32 func_00190720(void)
             }
             break;
         case 2:
-            if (func_0018f190(&cardMode, &cardCode, &cardError) == 1)
+            if (H_Memcard_PollCommand(&command, &result, &succeeded) == 1)
             {
-                if (cardError == 0)
+                if (succeeded == 0)
                 {
-                    switch (cardCode)
+                    switch (result)
                     {
                         case 0x6f:
                             return -5;
@@ -898,7 +899,7 @@ s32 func_00190720(void)
                 }
                 if (gMcOtherGameSaveMode != 0)
                 {
-                    sprintf(sMemcardPath, "/BASLUS-21569Save%d/BASLUS-21569Save%d", sMemcardFile, sMemcardFile);
+                    sprintf(sMemcardPath, "/BASLUS-21569Save%d/BASLUS-21569Save%d", sMemcardSlot, sMemcardSlot);
                 }
                 else
                 {
@@ -906,22 +907,22 @@ s32 func_00190720(void)
                     {
                         if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                         {
-                            sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/BASLUS-21621SaveG%d", sMemcardFile, sMemcardFile);
+                            sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/BASLUS-21621SaveG%d", sMemcardSlot, sMemcardSlot);
                         }
                         else
                         {
-                            sprintf(sMemcardPath, "/BASLUS-99999Save%d/BASLUS-99999Save%d", sMemcardFile, sMemcardFile);
+                            sprintf(sMemcardPath, "/BASLUS-99999Save%d/BASLUS-99999Save%d", sMemcardSlot, sMemcardSlot);
                         }
                     }
                     else
                     {
                         if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                         {
-                            sprintf(sMemcardPath, "/BASLUS-21621Save%d/BASLUS-21621Save%d", sMemcardFile, sMemcardFile);
+                            sprintf(sMemcardPath, "/BASLUS-21621Save%d/BASLUS-21621Save%d", sMemcardSlot, sMemcardSlot);
                         }
                         else
                         {
-                            sprintf(sMemcardPath, "/BASLUS-99998Save%d/BASLUS-99998Save%d", sMemcardFile, sMemcardFile);
+                            sprintf(sMemcardPath, "/BASLUS-99998Save%d/BASLUS-99998Save%d", sMemcardSlot, sMemcardSlot);
                         }
                     }
                 }
@@ -930,15 +931,15 @@ s32 func_00190720(void)
             }
             break;
         case 3:
-            if (func_0018f190(&cardMode, &cardCode, &cardError) == 1)
+            if (H_Memcard_PollCommand(&command, &result, &succeeded) == 1)
             {
-                if (cardError != 0)
+                if (succeeded != 0)
                 {
-                    *sMemcardResult = cardCode;
+                    *sMemcardResult = result;
                 }
                 else
                 {
-                    switch (cardCode)
+                    switch (result)
                     {
                         case 0x6f:
                             return -3;
@@ -952,7 +953,7 @@ s32 func_00190720(void)
                             return -3;
                     }
                 }
-                printf("MEMCARD READ SIZE = %d\n", cardCode);
+                printf("MEMCARD READ SIZE = %d\n", result);
                 return 100;
             }
             break;
@@ -961,20 +962,22 @@ s32 func_00190720(void)
 }
 
 // FUN_00190cb0
-void func_00190cb0(u32* table)
+void H_Memcard_BeginSlotScan(u32* slotTable)
 {
     sMemcardSeqMode = 0;
-    sSlotScanTable = table;
-    sMemcardMode = 0;
-    sMemcardFile = 0;
+    sSlotScanTable = (MemcardSlotTable*)slotTable;
+    sMemcardFileKind = 0;
+    sMemcardSlot = 0;
 }
 
+/* Steps the slot scan: for each of the 16 slots reads the first 0x38 bytes of its save file, keeps the 0x34-byte slot
+ * record, clears it when its byte-sum checksum is wrong and marks the slot valid; returns 100 after the last slot. */
 // FUN_00190cd0
-s32 func_00190cd0(void)
+s32 H_Memcard_StepSlotScan(void)
 {
-    s32 cardMode;
-    s32 cardCode;
-    s32 cardError;
+    s32 command;
+    s32 result;
+    s32 succeeded;
     u32 checksum;
     u32 i;
     MemcardSlotRecord* record;
@@ -982,20 +985,20 @@ s32 func_00190cd0(void)
     switch (sMemcardSeqMode)
     {
         case 0:
-            if (func_0018f190(&cardMode, (u32*)&cardCode, &cardError) == -1)
+            if (H_Memcard_PollCommand(&command, (u32*)&result, &succeeded) == -1)
             {
                 printf(" i = %d\n", FUN_005136f8(sSocketNo, (u32)sMemcardInfo));
                 sMemcardSeqMode = 1;
             }
             break;
         case 1:
-            if (func_0018f190(&cardMode, (u32*)&cardCode, &cardError) != 1)
+            if (H_Memcard_PollCommand(&command, (u32*)&result, &succeeded) != 1)
             {
                 break;
             }
-            if (cardError == 0)
+            if (succeeded == 0)
             {
-                switch (cardCode)
+                switch (result)
                 {
                     case 0x9003:
                         break;
@@ -1023,7 +1026,7 @@ s32 func_00190cd0(void)
             sMemcardBuffer = MEMCARD_ALLOC(0x38, 0x40000);
             if (gMcOtherGameSaveMode != 0)
             {
-                sprintf(sMemcardPath, "/BASLUS-21569Save%d/BASLUS-21569Save%d", sMemcardFile, sMemcardFile);
+                sprintf(sMemcardPath, "/BASLUS-21569Save%d/BASLUS-21569Save%d", sMemcardSlot, sMemcardSlot);
             }
             else
             {
@@ -1031,22 +1034,22 @@ s32 func_00190cd0(void)
                 {
                     if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                     {
-                        sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/BASLUS-21621SaveG%d", sMemcardFile, sMemcardFile);
+                        sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/BASLUS-21621SaveG%d", sMemcardSlot, sMemcardSlot);
                     }
                     else
                     {
-                        sprintf(sMemcardPath, "/BASLUS-99999Save%d/BASLUS-99999Save%d", sMemcardFile, sMemcardFile);
+                        sprintf(sMemcardPath, "/BASLUS-99999Save%d/BASLUS-99999Save%d", sMemcardSlot, sMemcardSlot);
                     }
                 }
                 else
                 {
                     if (datGetFlag(FLG_MC_ALT_SAVE_ID) == 0)
                     {
-                        sprintf(sMemcardPath, "/BASLUS-21621Save%d/BASLUS-21621Save%d", sMemcardFile, sMemcardFile);
+                        sprintf(sMemcardPath, "/BASLUS-21621Save%d/BASLUS-21621Save%d", sMemcardSlot, sMemcardSlot);
                     }
                     else
                     {
-                        sprintf(sMemcardPath, "/BASLUS-99998Save%d/BASLUS-99998Save%d", sMemcardFile, sMemcardFile);
+                        sprintf(sMemcardPath, "/BASLUS-99998Save%d/BASLUS-99998Save%d", sMemcardSlot, sMemcardSlot);
                     }
                 }
             }
@@ -1055,14 +1058,14 @@ s32 func_00190cd0(void)
             sMemcardSeqMode = 3;
             break;
         case 3:
-            if (func_0018f190(&cardMode, (u32*)&cardCode, &cardError) != 1)
+            if (H_Memcard_PollCommand(&command, (u32*)&result, &succeeded) != 1)
             {
                 break;
             }
-            printf("rslt = %d \n", cardCode);
-            if (cardError == 0)
+            printf("rslt = %d \n", result);
+            if (succeeded == 0)
             {
-                switch (cardCode)
+                switch (result)
                 {
                     case 0x6f:
                         MEMCARD_FREE(sMemcardBuffer);
@@ -1075,7 +1078,7 @@ s32 func_00190cd0(void)
                         return -3;
                     case 2:
                         MEMCARD_FREE(sMemcardBuffer);
-                        ((MemcardSlotTable*)sSlotScanTable)->valid[sMemcardFile] = 0;
+                        sSlotScanTable->valid[sMemcardSlot] = 0;
                         break;
                     case 0x13:
                         MEMCARD_FREE(sMemcardBuffer);
@@ -1084,12 +1087,12 @@ s32 func_00190cd0(void)
             }
             else
             {
-                memcpy(&((MemcardSlotTable*)sSlotScanTable)->record[sMemcardFile],
+                memcpy(&sSlotScanTable->record[sMemcardSlot],
                              (u8*)sMemcardBuffer + 4, 0x34);
                 MEMCARD_FREE(sMemcardBuffer);
-                if (cardCode >= 0)
+                if (result >= 0)
                 {
-                    record = &((MemcardSlotTable*)sSlotScanTable)->record[sMemcardFile];
+                    record = &sSlotScanTable->record[sMemcardSlot];
                     checksum = 0;
                     for (i = 0; i < 0x32; i++)
                     {
@@ -1099,15 +1102,15 @@ s32 func_00190cd0(void)
                     {
                         memset(record, 0, 0x34);
                     }
-                    ((MemcardSlotTable*)sSlotScanTable)->valid[sMemcardFile] = 1;
+                    sSlotScanTable->valid[sMemcardSlot] = 1;
                 }
                 else
                 {
-                    ((MemcardSlotTable*)sSlotScanTable)->valid[sMemcardFile] = 0;
+                    sSlotScanTable->valid[sMemcardSlot] = 0;
                 }
             }
-            sMemcardFile++;
-            if (sMemcardFile == 0x10)
+            sMemcardSlot++;
+            if (sMemcardSlot == 0x10)
             {
                 return 100;
             }
@@ -1121,16 +1124,16 @@ s32 func_00190cd0(void)
 void H_Memcard_Reset(void)
 {
     sMemcardSeqMode = 0;
-    sMemcardMode = 0;
-    sMemcardFile = 0;
+    sMemcardFileKind = 0;
+    sMemcardSlot = 0;
 }
 
 // FUN_00191260. Scan slot records until a valid card is found.
-s32 func_00191260(void)
+s32 H_Memcard_StepBootAreaCheck(void)
 {
-    s32 cardMode;
-    u32 cardCode;
-    s32 cardError;
+    s32 command;
+    u32 result;
+    s32 succeeded;
 
     printf(" ### ChkMemcardAreaSeq = %d ###\n", sMemcardSeqMode);
     switch (sMemcardSeqMode)
@@ -1138,21 +1141,21 @@ s32 func_00191260(void)
         case 0:
             sSlotScanResult = -1;
             gMcSlotScanDone = 1;
-            cardMode = 0;
-            cardCode = 0;
+            command = 0;
+            result = 0;
             sSlotScanMode = 0;
-            if (func_0018f190(&cardMode, &cardCode, &cardError) == -1)
+            if (H_Memcard_PollCommand(&command, &result, &succeeded) == -1)
             {
                 FUN_005136f8(sSocketNo, (u32)sMemcardInfo);
                 sMemcardSeqMode = 1;
             }
             break;
         case 1:
-            if (func_0018f190(&cardMode, &cardCode, &cardError) == 1)
+            if (H_Memcard_PollCommand(&command, &result, &succeeded) == 1)
             {
-                if (cardError == 0)
+                if (succeeded == 0)
                 {
-                    switch (cardCode)
+                    switch (result)
                     {
                         case 0x6f:
                             return -5;
@@ -1195,21 +1198,21 @@ s32 func_00191260(void)
             }
             break;
         case 2:
-            if (func_0018f190(&cardMode, &cardCode, &cardError) == -1)
+            if (H_Memcard_PollCommand(&command, &result, &succeeded) == -1)
             {
                 if (gMcOtherGameSaveMode != 0)
                 {
-                    sprintf(sMemcardPath, "/BASLUS-21569Save%d/BASLUS-21569Save%d", sMemcardFile, sMemcardFile);
+                    sprintf(sMemcardPath, "/BASLUS-21569Save%d/BASLUS-21569Save%d", sMemcardSlot, sMemcardSlot);
                 }
                 else
                 {
                     if (sSlotScanMode == 0)
                     {
-                        sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/BASLUS-21621SaveG%d", sMemcardFile, sMemcardFile);
+                        sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/BASLUS-21621SaveG%d", sMemcardSlot, sMemcardSlot);
                     }
                     else
                     {
-                        sprintf(sMemcardPath, "/BASLUS-21621Save%d/BASLUS-21621Save%d", sMemcardFile, sMemcardFile);
+                        sprintf(sMemcardPath, "/BASLUS-21621Save%d/BASLUS-21621Save%d", sMemcardSlot, sMemcardSlot);
                     }
                 }
                 FUN_005137b8(sSocketNo, sMemcardPath, sMemcardFileInfo);
@@ -1217,11 +1220,11 @@ s32 func_00191260(void)
             }
             break;
         case 3:
-            if (func_0018f190(&cardMode, &cardCode, &cardError) == 1)
+            if (H_Memcard_PollCommand(&command, &result, &succeeded) == 1)
             {
-                if (cardError == 0)
+                if (succeeded == 0)
                 {
-                    switch (cardCode)
+                    switch (result)
                     {
                         case 0x9003:
                             return -5;
@@ -1232,8 +1235,8 @@ s32 func_00191260(void)
                         case 0x13:
                             return -5;
                         case 2:
-                            sMemcardFile++;
-                            if (sMemcardFile == 0x10)
+                            sMemcardSlot++;
+                            if (sMemcardSlot == 0x10)
                             {
                                 if (sSlotScanMode == 1)
                                 {
@@ -1243,7 +1246,7 @@ s32 func_00191260(void)
                                     }
                                     return 100;
                                 }
-                                sMemcardFile = 0;
+                                sMemcardSlot = 0;
                                 sSlotScanMode = 1;
                             }
                             sMemcardSeqMode = 2;
@@ -1265,35 +1268,35 @@ s32 func_00191260(void)
 void H_Memcard_SetSlot(s32 slot)
 {
     sMemcardSeqMode = 0;
-    sMemcardMode = 0;
-    sMemcardFile = slot;
+    sMemcardFileKind = 0;
+    sMemcardSlot = slot;
 }
 
 // FUN_00191660. Scan one slot and report card status.
-s32 func_00191660(void)
+s32 H_Memcard_StepSlotAreaCheck(void)
 {
-    s32 cardMode;
-    u32 cardCode;
-    s32 cardError;
+    s32 command;
+    u32 result;
+    s32 succeeded;
 
     printf(" ### ChkMemcardAreaSeq = %d ###\n", sMemcardSeqMode);
     switch (sMemcardSeqMode)
     {
         case 0:
-            cardMode = 0;
-            cardCode = 0;
-            if (func_0018f190(&cardMode, &cardCode, &cardError) == -1)
+            command = 0;
+            result = 0;
+            if (H_Memcard_PollCommand(&command, &result, &succeeded) == -1)
             {
                 FUN_005136f8(sSocketNo, (u32)sMemcardInfo);
                 sMemcardSeqMode = 1;
             }
             break;
         case 1:
-            if (func_0018f190(&cardMode, &cardCode, &cardError) == 1)
+            if (H_Memcard_PollCommand(&command, &result, &succeeded) == 1)
             {
-                if (cardError == 0)
+                if (succeeded == 0)
                 {
-                    switch (cardCode)
+                    switch (result)
                     {
                         case 0x6f:
                             return -5;
@@ -1328,21 +1331,21 @@ s32 func_00191660(void)
             }
             break;
         case 2:
-            if (func_0018f190(&cardMode, &cardCode, &cardError) == -1)
+            if (H_Memcard_PollCommand(&command, &result, &succeeded) == -1)
             {
                 if (gMcOtherGameSaveMode != 0)
                 {
-                    sprintf(sMemcardPath, "/BASLUS-21569Save%d/BASLUS-21569Save%d", sMemcardFile, sMemcardFile);
+                    sprintf(sMemcardPath, "/BASLUS-21569Save%d/BASLUS-21569Save%d", sMemcardSlot, sMemcardSlot);
                 }
                 else
                 {
                     if (datGetScenarioMode() != 0)
                     {
-                        sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/BASLUS-21621SaveG%d", sMemcardFile, sMemcardFile);
+                        sprintf(sMemcardPath, "/BASLUS-21621SaveG%d/BASLUS-21621SaveG%d", sMemcardSlot, sMemcardSlot);
                     }
                     else
                     {
-                        sprintf(sMemcardPath, "/BASLUS-21621Save%d/BASLUS-21621Save%d", sMemcardFile, sMemcardFile);
+                        sprintf(sMemcardPath, "/BASLUS-21621Save%d/BASLUS-21621Save%d", sMemcardSlot, sMemcardSlot);
                     }
                 }
                 FUN_005137b8(sSocketNo, sMemcardPath, sMemcardFileInfo);
@@ -1350,11 +1353,11 @@ s32 func_00191660(void)
             }
             break;
         case 3:
-            if (func_0018f190(&cardMode, &cardCode, &cardError) == 1)
+            if (H_Memcard_PollCommand(&command, &result, &succeeded) == 1)
             {
-                if (cardError == 0)
+                if (succeeded == 0)
                 {
-                    switch (cardCode)
+                    switch (result)
                     {
                         case 0x9003:
                             return -5;

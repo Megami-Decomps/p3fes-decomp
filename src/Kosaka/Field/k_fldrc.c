@@ -134,7 +134,7 @@ static inline void fldrc_apply_field_config(void* file)
     gFldFogBaseBlue = config->field08[6];
     gFldFogBaseAlpha = 0;
     kwlnSetClearColor(config->field08[4], config->field08[5], config->field08[6], 0);
-    func_001985e0(config->field08[4], config->field08[5], config->field08[6], 0);
+    kwlnSetFieldBaseClearColor(config->field08[4], config->field08[5], config->field08[6], 0);
     RwCameraSetFarClipPlane(kwlnGetMainCamera(), config->nearPlane);
     f = config->fogPlane;
     ((RwCamera*)kwlnGetMainCamera())->fogPlane = f;
@@ -154,7 +154,7 @@ static inline void fldrc_apply_field_config(void* file)
         if (config->tintFlag == 0xFF)
         {
             kwlnSetClearColor(config->tint[0], config->tint[1], config->tint[2], 0);
-            func_001985e0(config->tint[0], config->tint[1], config->tint[2], 0);
+            kwlnSetFieldBaseClearColor(config->tint[0], config->tint[1], config->tint[2], 0);
         }
     }
 
@@ -1066,7 +1066,7 @@ void FldRc_QueuePackChunks(FldrcRes* resource)
                     section.length = memory.length;
                     sectionStream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &section);
                     payload = resource->payload;
-                    payload->worldReaders[payload->worldCount] = func_0010c1a0(1, NULL, NULL, 0,
+                    payload->worldReaders[payload->worldCount] = hsfdAsyncRequest(1, NULL, NULL, 0,
                         sectionStream, NULL, 0, NULL, NULL, NULL, "k_fldrc.c", 0x4c8);
                     RwStreamSkip(stream, chunk.length);
                     resource->payload->worldCount++;
@@ -1076,7 +1076,7 @@ void FldRc_QueuePackChunks(FldrcRes* resource)
                     section.length = memory.length;
                     sectionStream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &section);
                     payload = resource->payload;
-                    payload->clumpReaders[payload->clumpCount] = func_0010c1a0(2, NULL, NULL, 0,
+                    payload->clumpReaders[payload->clumpCount] = hsfdAsyncRequest(2, NULL, NULL, 0,
                         sectionStream, NULL, 0, NULL, NULL, NULL, "k_fldrc.c", 0x4d6);
                     RwStreamSkip(stream, chunk.length);
                     resource->payload->clumpCount++;
@@ -1143,7 +1143,7 @@ u32 FldRc_PollPayloadReaders(FldrcRes* res)
         if (payload->sceneList != NULL) {
             K_Assert("k_fldrc.c", 0x534);
         }
-        dictionary = func_0010c3a0((HSfdAsyncEntry*)res->payload, &ready, &sourceStream); /* retail bug: passes the payload itself, not payload->textureReader (+0x84), at 001B2F68; P4 passes the reader; no P3 chunk ever enqueues a texture reader */
+        dictionary = hsfdAsyncTakeResult((HSfdAsyncEntry*)res->payload, &ready, &sourceStream); /* retail bug: passes the payload itself, not payload->textureReader (+0x84), at 001B2F68; P4 passes the reader; no P3 chunk ever enqueues a texture reader */
         if (ready == 1) {
             RwTexDictionaryForAllTextures(dictionary, K_Scene_AppendTextureToList, &res->payload->sceneList);
             RwTexDictionaryDestroy(dictionary);
@@ -1158,7 +1158,7 @@ u32 FldRc_PollPayloadReaders(FldrcRes* res)
     for (worldIndex = 0; worldIndex < (payload = res->payload)->worldCount; worldIndex++) {
         HSfdAsyncEntry* entry = payload->worldReaders[worldIndex];
         if (entry != NULL) {
-            RpWorld* world = func_0010c3a0(entry, &ready, &sourceStream);
+            RpWorld* world = hsfdAsyncTakeResult(entry, &ready, &sourceStream);
             if (ready == 1) {
                 if (world == NULL) {
                     K_Assert("k_fldrc.c", 0x550);
@@ -1184,7 +1184,7 @@ u32 FldRc_PollPayloadReaders(FldrcRes* res)
     for (clumpIndex = 0; clumpIndex < (payload = res->payload)->clumpCount; clumpIndex++) {
         HSfdAsyncEntry* entry = payload->clumpReaders[clumpIndex];
         if (entry != NULL) {
-            clump = func_0010c3a0(entry, &ready, &sourceStream);
+            clump = hsfdAsyncTakeResult(entry, &ready, &sourceStream);
             if (ready == 1) {
                 if (clump == NULL) {
                     K_Assert("k_fldrc.c", 0x571);
@@ -1579,7 +1579,7 @@ void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource)
     }
     else
     {
-        RpWorldRemoveLight(kwlnGetWorld(gCurrWorldIdx), func_00198580());
+        RpWorldRemoveLight(kwlnGetWorld(gCurrWorldIdx), kwlnGetSecondaryLight());
     }
     if (resource->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD)
     {
@@ -1700,7 +1700,7 @@ void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource)
     }
     else
     {
-        RpWorldAddLight(kwlnGetWorld(gCurrWorldIdx), func_00198580());
+        RpWorldAddLight(kwlnGetWorld(gCurrWorldIdx), kwlnGetSecondaryLight());
     }
     RpLightSetColor(kwlnGetAmbientLight(), &ambientColor);
     RpLightSetColor(kwlnGetDirectionalLight(), &directionalColor);
@@ -1767,7 +1767,7 @@ void K_Fldrc_DrawTransparent(RwCamera* camera, FldrcRes* field)
         }
     } else {
         world = kwlnGetWorld(gCurrWorldIdx);
-        RpWorldRemoveLight(world, func_00198580());
+        RpWorldRemoveLight(world, kwlnGetSecondaryLight());
     }
     if (field->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD) {
         if (RwCameraBeginUpdate(camera) == NULL) {
@@ -1827,7 +1827,7 @@ void K_Fldrc_DrawTransparent(RwCamera* camera, FldrcRes* field)
         RpWorldAddCamera(kwlnGetWorld(gCurrWorldIdx), camera);
     } else {
         world = kwlnGetWorld(gCurrWorldIdx);
-        RpWorldAddLight(world, func_00198580());
+        RpWorldAddLight(world, kwlnGetSecondaryLight());
     }
     RpLightSetColor(kwlnGetAmbientLight(), &backup.ambient);
     RpLightSetColor(kwlnGetDirectionalLight(), &backup.directional);

@@ -49,7 +49,7 @@ void fclMiscSetDoneFlag();
 extern void* func_00177a40(u16 type, s32 slot);
 extern void func_00177b50(s32 value, s32 slot);
 extern DatEquipment* func_0016fdb0(s16 pcId, s32 equipmentIdx);
-extern u8 func_0010a370(s16 channelIndex, const char* name);
+extern u8 H_Snd_PlayFile(s16 channel, const char* name);
 extern void Y_TimeLimit_Stop(void);
 static u32 sCmdPartySwapState; // 007ce278
 static u32 sCmdTimeLimitStage; // 007ce274
@@ -1836,7 +1836,7 @@ u32 func_001c55b0()
 
     index = scrGetIntPara(0);
     name = sFldEnvSoundFiles[index];
-    func_0010a370(4, name);
+    H_Snd_PlayFile(4, name);
     return true;
 }
 

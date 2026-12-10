@@ -855,7 +855,7 @@ void *Y_Misc_UpdateLmapModelProcTask(KwlnTask *task)
     ambientColor = kwlnGetAmbientLight()->color;
     directionalColor = kwlnGetDirectionalLight()->color;
     directionalMatrix = ((RwFrame *)kwlnGetDirectionalLight()->object.object.parent)->modelling;
-    RpWorldRemoveLight(kwlnGetWorld(gCurrWorldIdx), func_00198580());
+    RpWorldRemoveLight(kwlnGetWorld(gCurrWorldIdx), kwlnGetSecondaryLight());
     RpLightSetColor(kwlnGetAmbientLight(), K_Scene_GetFldAmbLightColor());
     RpLightSetColor(kwlnGetDirectionalLight(), &lighting->directionalColor);
     RwFrameTransform((RwFrame *)kwlnGetDirectionalLight()->object.object.parent, &lighting->directionalMat,
@@ -894,7 +894,7 @@ void *Y_Misc_UpdateLmapModelProcTask(KwlnTask *task)
         }
     }
     RwCameraEndUpdate(kwlnGetMainCamera());
-    RpWorldAddLight(kwlnGetWorld(gCurrWorldIdx), func_00198580());
+    RpWorldAddLight(kwlnGetWorld(gCurrWorldIdx), kwlnGetSecondaryLight());
     RpLightSetColor(kwlnGetAmbientLight(), &ambientColor);
     RpLightSetColor(kwlnGetDirectionalLight(), &directionalColor);
     RwFrameTransform((RwFrame *)kwlnGetDirectionalLight()->object.object.parent, &directionalMatrix, rwCOMBINEREPLACE);
@@ -1157,7 +1157,7 @@ void *Y_Misc_UpdateLmapModelMoveTask(KwlnTask *task)
     ambientColor = kwlnGetAmbientLight()->color;
     directionalColor = kwlnGetDirectionalLight()->color;
     directionalMatrix = ((RwFrame *)kwlnGetDirectionalLight()->object.object.parent)->modelling;
-    RpWorldRemoveLight(kwlnGetWorld(gCurrWorldIdx), func_00198580());
+    RpWorldRemoveLight(kwlnGetWorld(gCurrWorldIdx), kwlnGetSecondaryLight());
     RpLightSetColor(kwlnGetAmbientLight(), K_Scene_GetFldAmbLightColor());
     RpLightSetColor(kwlnGetDirectionalLight(), &lighting->directionalColor);
     RwFrameTransform((RwFrame *)kwlnGetDirectionalLight()->object.object.parent, &lighting->directionalMat,
@@ -1175,7 +1175,7 @@ void *Y_Misc_UpdateLmapModelMoveTask(KwlnTask *task)
             break;
         case 1:
             FUN_00317a20(gLmapModelsB[sLmapModelIdx]);
-            if (gPads[HPAD_PORT_1].btn[0].pressed & 0x20) {
+            if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_CIRCLE) {
                 mdlAnimSetSpeed(gLmapModelsB[sLmapModelIdx], 0, 2.0f);
             } else {
                 mdlAnimSetSpeed(gLmapModelsB[sLmapModelIdx], 0, 1.0f);
@@ -1193,7 +1193,7 @@ void *Y_Misc_UpdateLmapModelMoveTask(KwlnTask *task)
         }
     }
     RwCameraEndUpdate(kwlnGetMainCamera());
-    RpWorldAddLight(kwlnGetWorld(gCurrWorldIdx), func_00198580());
+    RpWorldAddLight(kwlnGetWorld(gCurrWorldIdx), kwlnGetSecondaryLight());
     RpLightSetColor(kwlnGetAmbientLight(), &ambientColor);
     RpLightSetColor(kwlnGetDirectionalLight(), &directionalColor);
     RwFrameTransform((RwFrame *)kwlnGetDirectionalLight()->object.object.parent, &directionalMatrix, rwCOMBINEREPLACE);
@@ -1896,7 +1896,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
     case 3: {
         u32 ready;
 
-        work->texture[0] = func_0010c3a0(work->fileData[0], &ready, 0);
+        work->texture[0] = hsfdAsyncTakeResult(work->fileData[0], &ready, 0);
         if (ready != 0) {
             H_Cdvd_Destroy(work->cdvd[0]);
             work->state = 4;
@@ -1906,7 +1906,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
     case 4: {
         u32 ready;
 
-        work->texture[1] = func_0010c3a0(work->fileData[1], &ready, 0);
+        work->texture[1] = hsfdAsyncTakeResult(work->fileData[1], &ready, 0);
         if (ready != 0) {
             H_Cdvd_Destroy(work->cdvd[1]);
             work->state = 5;
@@ -1916,7 +1916,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
     case 5: {
         u32 ready;
 
-        work->texture[2] = func_0010c3a0(work->fileData[2], &ready, 0);
+        work->texture[2] = hsfdAsyncTakeResult(work->fileData[2], &ready, 0);
         if (ready != 0) {
             H_Cdvd_Destroy(work->cdvd[2]);
             work->state = 6;
@@ -1926,7 +1926,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
     case 6: {
         u32 ready;
 
-        work->texture[3] = func_0010c3a0(work->fileData[3], &ready, 0);
+        work->texture[3] = hsfdAsyncTakeResult(work->fileData[3], &ready, 0);
         if (ready != 0) {
             H_Cdvd_Destroy(work->cdvd[3]);
             work->state = 7;
@@ -1936,7 +1936,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
     case 7: {
         u32 ready;
 
-        work->texture[4] = func_0010c3a0(work->fileData[4], &ready, 0);
+        work->texture[4] = hsfdAsyncTakeResult(work->fileData[4], &ready, 0);
         if (ready != 0) {
             H_Cdvd_Destroy(work->cdvd[4]);
             work->state = 8;
@@ -1946,7 +1946,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
     case 8: {
         u32 ready;
 
-        work->texture[5] = func_0010c3a0(work->fileData[5], &ready, 0);
+        work->texture[5] = hsfdAsyncTakeResult(work->fileData[5], &ready, 0);
         if (ready != 0) {
             H_Cdvd_Destroy(work->cdvd[5]);
             work->state = 9;
@@ -1956,7 +1956,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
     case 9: {
         u32 ready;
 
-        work->texture[6] = func_0010c3a0(work->fileData[6], &ready, 0);
+        work->texture[6] = hsfdAsyncTakeResult(work->fileData[6], &ready, 0);
         if (ready != 0) {
             H_Cdvd_Destroy(work->cdvd[6]);
             work->state = 10;
@@ -1966,7 +1966,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
     case 10: {
         u32 ready;
 
-        work->texture[7] = func_0010c3a0(work->fileData[7], &ready, 0);
+        work->texture[7] = hsfdAsyncTakeResult(work->fileData[7], &ready, 0);
         if (ready != 0) {
             H_Cdvd_Destroy(work->cdvd[7]);
             work->state = 11;
@@ -1976,7 +1976,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
     case 11: {
         u32 ready;
 
-        work->texture[8] = func_0010c3a0(work->fileData[8], &ready, 0);
+        work->texture[8] = hsfdAsyncTakeResult(work->fileData[8], &ready, 0);
         if (ready != 0) {
             H_Cdvd_Destroy(work->cdvd[8]);
             work->state = 12;
@@ -2230,7 +2230,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
     case 19:
         return KWLNTASK_STOP;
     }
-    if (gPads[HPAD_PORT_2].btn[0].justReleased & 0x10) {
+    if (gPads[HPAD_PORT_2].btn.justPressedRepeat & HPAD_BTN_TRIANGLE) {
         RwV3d probe;
 
         probe.x = 0.0f;

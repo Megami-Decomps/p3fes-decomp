@@ -79,7 +79,7 @@ void opLogoUpdate(void)
                     break;
                 case OPLOGO_PHASE_HOLD:
                     work->holdFrames++;
-                    input = !gPads[HPAD_PORT_1].btn[0].justPressed;
+                    input = !gPads[HPAD_PORT_1].btn.justPressed;
                     if (input != 0 && (s32)work->holdFrames < 0x4b)
                     {
                         break;
@@ -112,7 +112,7 @@ void opLogoUpdate(void)
                     break;
                 case OPLOGO_PHASE_HOLD:
                     work->holdFrames++;
-                    input = !gPads[HPAD_PORT_1].btn[0].justPressed;
+                    input = !gPads[HPAD_PORT_1].btn.justPressed;
                     if (input != 0 && (s32)work->holdFrames < 0x4b)
                     {
                         break;

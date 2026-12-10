@@ -21,10 +21,11 @@
 #define HPAD_BTN_RIGHT    SCE_PADLright // 0x2000
 #define HPAD_BTN_DOWN     SCE_PADLdown  // 0x4000
 #define HPAD_BTN_LEFT     SCE_PADLleft  // 0x8000
+#define HPAD_BTN_DIRECTIONS (HPAD_BTN_UP | HPAD_BTN_RIGHT | HPAD_BTN_DOWN | HPAD_BTN_LEFT) // 0xf000
 
-#define HPAD_CHKBTN_PRESSED(port, btns)     ((gPads[(port)].btn[0].pressed & (btns)) != 0)
-#define HPAD_CHKBTN_JUSTPRESSED(port, btns) ((gPads[(port)].btn[0].justPressed & (btns)) != 0)
-#define HPAD_CHKBTN_RELEASED(port, btns)    ((gPads[(port)].btn[0].released & (btns)) != 0)
+#define HPAD_CHKBTN_PRESSED(port, btns)     ((gPads[(port)].btn.pressed & (btns)) != 0)
+#define HPAD_CHKBTN_JUSTPRESSED(port, btns) ((gPads[(port)].btn.justPressed & (btns)) != 0)
+#define HPAD_CHKBTN_PREVPRESSED(port, btns) ((gPads[(port)].btn.previousPressed & (btns)) != 0)
 
 typedef enum
 {
@@ -43,14 +44,24 @@ typedef enum
     HPAD_STATE_READY
 } HPadState;
 
-// 8 bytes
+// 8 bytes: the button sets of one pad (HPad.btn)
 typedef struct HPadButtons
 {
-    u16 pressed;      // 0x00: current state for btn[0]
-    u16 justPressed;  // 0x02: rising-edge state for btn[0]
-    u16 released;     // 0x04: previous state for btn[0]
-    u16 justReleased; // 0x06: repeat event state for btn[0]
+    u16 pressed;           // 0x00: buttons held this frame
+    u16 justPressed;       // 0x02: buttons that became held this frame: pressed & (pressed ^ previousPressed)
+    u16 previousPressed;   // 0x04: held set of the previous frame (H_Pad_Poll copies pressed here before it reads the report)
+    u16 justPressedRepeat; // 0x06: justPressed plus the auto-repeat of the directions and the face / shoulder buttons (7 frames, then every 3)
 } HPadButtons;
+
+// 8 bytes: the virtual button sets of one pad (HPad.virtualBtn): the face buttons plus the left stick as directions.
+// Same shape as HPadButtons shifted by one word: HPad.virtualPreviousPressed stands in for HPadButtons.previousPressed.
+typedef struct HPadVirtualButtons
+{
+    u16 unused;            // 0x00: never read
+    u16 pressed;           // 0x02: virtual buttons held this frame (face buttons and the stick as directions)
+    u16 justPressed;       // 0x04: virtual buttons that became held: pressed & (pressed ^ HPad.virtualPreviousPressed)
+    u16 justPressedRepeat; // 0x06: justPressed plus auto-repeat
+} HPadVirtualButtons;
 
 // 54 bytes
 typedef struct HPad
@@ -61,7 +72,8 @@ typedef struct HPad
     u16 unknown06;                   // 0x06
     u16 port;                        // 0x08
     u16 slot;                        // 0x0a
-    HPadButtons btn[2];              // 0x0c: raw and virtual button state
+    HPadButtons btn;                 // 0x0c: raw button state
+    HPadVirtualButtons virtualBtn;   // 0x14: virtual button state
     u16 virtualPreviousPressed;      // 0x1c
     u8 lstickX;                      // 0x1e. 0..255, 128 centred
     u8 lstickY;                      // 0x1f
@@ -73,6 +85,10 @@ typedef struct HPad
     u16 appliedActuator0;            // 0x32
     u16 appliedActuator1;            // 0x34
 } HPad;
+
+typedef char HPadButtons_size_must_be_8[sizeof(HPadButtons) == 8 ? 1 : -1];
+typedef char HPadVirtualButtons_size_must_be_8[sizeof(HPadVirtualButtons) == 8 ? 1 : -1];
+typedef char HPad_size_must_be_0x36[sizeof(HPad) == 0x36 ? 1 : -1];
 
 extern HPad gWorkPads[HPAD_PORT_MAX];
 extern HPad gPads[HPAD_PORT_MAX];

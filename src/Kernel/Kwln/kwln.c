@@ -57,7 +57,7 @@ void kwln00197fb0(void* unused, char* value);
     } while (sceSifLoadModule((fileName), (args), (argp)) < 0);
 
 static RwRGBA sClearColor;         // 007ce128
-static RwRGBA sClearColorAlt;      // 007ce124
+static RwRGBA sFieldBaseClearColor; // 007ce124
 static u32 sFlags;                 // 007ce120
 u32 gT0CountVal;                   // 007ce0fc. Current value of T0_COUNT reg
 u8 gFogAlpha;                      // 007ce0e4
@@ -127,7 +127,7 @@ extern u32 DAT_0095f580 __attribute__((section(".bss")));
 /* Video-mode block the movie subsystem is initialised with (0x00847f30, 0x20 bytes). */
 typedef struct KwlnVideoMode
 {
-    f32 aspect;   // 0x00
+    f32 vfreq;   // 0x00. MWSFD_INIT_PRM.vfreq, the video refresh rate (59.94 from the ELF table next to gAspectRatio)
     u32 unk_04;   // 0x04. Set to 1 before the subsystem starts
     u32 unk_08;   // 0x08. Set to 1 before the subsystem starts
     u32 unk_0c;   // 0x0c
@@ -191,9 +191,9 @@ extern const void D_006787B8[];
 extern const void D_005E5150[];
 extern const void D_006418E0[];
 extern const void D_00644330[];
-extern u32 D_005E4F60[];
+extern u32 sNewCycleCarryOverFlagIds[]; // 005e4f60
 extern const u16 D_005E4F40[];
-extern const u16 D_005E4F20[];
+extern const u16 sInitialPersonaIdsJourney[]; // 005e4f20
 
 u32 func_0017d7b0(void);
 u32 func_001755c0(void);
@@ -257,13 +257,13 @@ void func_0054cfe8(void);
 void func_00567820(void* data);
 void func_00569f60(u32 a0, u32 a1, u32 a2);
 void func_0057f768(void* data);
-void func_00101c70(void);
-void func_00108740(void);
-void func_00108bc0(void);
-void func_0010bf70(void);
-void func_0010c050(void);
+void H_Cdvd_InitFileSystems(void);
+void H_Snd_Init(void);
+void H_Snd_Update(void);
+void hsfdAsyncSuspendWorker(void);
+void hsfdAsyncInit(void);
 void func_0010cac0(void);
-void func_0010cdd0(void);
+void H_SndCom_UpdateBankSlots(void);
 void func_00119a20(void);
 void H_Maestro_LoadCampFontSprites(void);
 void K_Data_LoadFukaScript(void);
@@ -287,8 +287,12 @@ void func_004bad50(void);
 void kwlnPrintStreamError(void* unused, char* value);
 void datAllocHeroEquipmentBag(void);
 void func_004fa4b8(void* callback);
-s32 func_00197fe0(void);
+s32 kwlnVblankHandler(void);
 
+/* Initialises a new game: resets every party unit, persona, equipment and item, clears flags, aux data and the
+ * calendar to the start of the selected scenario (Journey: day 2 / Souchou time, The Answer: day 0x168 / early
+ * morning, level 20), gives the starting equipment and re-initialises the field, shop and social-link state; keeps
+ * the option flags when gCampKeepOptionFlags is set. */
 // FUN_00195de0
 void kwlnInitGameData()
 {
@@ -363,7 +367,7 @@ void kwlnInitGameData()
         else
         {
             unitId = (u16)i;
-            personaTable = D_005E4F20 + i;
+            personaTable = sInitialPersonaIdsJourney + i;
             datPersonaSetPcPersona(unitId, personaTable[-1]);
         }
         datSetHp(i, datGetMaxHp(i));
@@ -514,8 +518,11 @@ void kwlnPushCommonRenderStates()
     }
 }
 
+/* New Game+ reset after the ending: saves the option flags and the carry-over flag list, re-initialises the party,
+ * calendar, items and shop / social-link state as for a new game, restores the saved flags; the clear counter is
+ * incremented first. */
 // FUN_001967d0
-void func_001967d0(void)
+void kwlnResetGameDataForNewCycle(void)
 {
     struct
     {
@@ -527,8 +534,8 @@ void func_001967d0(void)
 #define preservedFlagIds resetStorage.preservedFlagIds
 #define preservedFlagValues resetStorage.preservedFlagValues
 #define preservedFlags resetStorage.preservedFlags
-    u32 initialPersona;
-    u32 initialAuxValue;
+    u32 savedHeroPersona;
+    u32 savedAuxValue;
     s32 i;
 
     u32* source;
@@ -537,7 +544,7 @@ void func_001967d0(void)
     u32 temp0;
     u32 temp1;
 
-    source = D_005E4F60;
+    source = sNewCycleCarryOverFlagIds;
     destination = preservedFlagIds;
     copyCount = 0x3d;
     do
@@ -551,7 +558,7 @@ void func_001967d0(void)
         destination += 2;
     } while (copyCount > 0);
 
-    initialAuxValue = datGetAuxData(0x2f);
+    savedAuxValue = datGetAuxData(0x2f);
     func_0017d7c0(func_0017d7b0() + 1);
 
     for (i = 0; i < FLG_OPT_COUNT; i++)
@@ -571,9 +578,9 @@ void func_001967d0(void)
     datClearRequestSlots();
     datClearSocialLinkDates();
 
-    initialPersona = func_001755c0() & 0xffff;
+    savedHeroPersona = func_001755c0() & 0xffff;
     datInitPersona(PC_HERO);
-    datPersonaSetPcPersona(1, D_005E4F20[0]);
+    datPersonaSetPcPersona(1, sInitialPersonaIdsJourney[0]);
     datSetPhysicalCondition(PC_HERO, 0);
     datSetBadStatus(PC_HERO, 0);
     datSetHp(PC_HERO, datGetMaxHp(PC_HERO));
@@ -604,7 +611,7 @@ void func_001967d0(void)
         datSetEquipmentIdx(i, EQUIPMENT_TYPE_BOOTS, (u16)-1);
         datSetEquipmentIdx(i, EQUIPMENT_TYPE_ACCESSORY, (u16)-1);
         datInitPersona(i);
-        datPersonaSetPcPersona(i, ((const u16*)D_005E4F20 + i)[-1]);
+        datPersonaSetPcPersona(i, ((const u16*)sInitialPersonaIdsJourney + i)[-1]);
         datSetHp(i, datGetMaxHp(i));
         datSetSp(i, datGetMaxSp(i));
         datSetFatigueCounter(i, 0x20);
@@ -691,10 +698,10 @@ void func_001967d0(void)
         datSetFlag(preservedFlagIds[i], preservedFlagValues[i]);
     }
 
-    func_001754a0(initialPersona);
+    func_001754a0(savedHeroPersona);
     datSetFlag(0x1310, 1);
     datSetFlag(FLG_HERO_DIED, 1);
-    datSetAuxData(0x2f, initialAuxValue);
+    datSetAuxData(0x2f, savedAuxValue);
 }
 
 // FUN_00196fe0
@@ -951,7 +958,7 @@ void kwlnInitRenderer(void)
     {
         callbackSuccess = 0;
     }
-    else if (func_004ccd50(&DAT_007cc110, func_0010e500, tmxImageWriteCallback) == 0)
+    else if (func_004ccd50(&DAT_007cc110, tmxImageReadCallback, tmxImageWriteCallback) == 0)
     {
         callbackSuccess = 0;
     }
@@ -980,7 +987,7 @@ void kwln00197fb0(void* unused, char* value)
     printf(value);
 }
 // FUN_00197fe0
-s32 func_00197fe0(void)
+s32 kwlnVblankHandler(void)
 {
     func_00540ea8();
     __asm__ volatile("sync");
@@ -989,14 +996,14 @@ s32 func_00197fe0(void)
 }
 
 // FUN_00198010. Runtime, asynchronous I/O, task, field, and battle bootstrap
-void kwln00198010()
+void kwlnInitSubsystems()
 {
     H_Cdvd_Init();
-    func_00101c70();
+    H_Cdvd_InitFileSystems();
     datAllocHeroEquipmentBag();
     func_00119a20();
     func_0010cac0();
-    func_00108740();
+    H_Snd_Init();
 
     memset(D_00847F10, 0, 0x14);
     (*(u32*)D_00847F10) = (u32)(&"/");
@@ -1007,7 +1014,7 @@ void kwln00198010()
     ADXT_Init();
     func_0054cfe8();
     func_00540570(kwln00197fb0, NULL);
-    func_004fa4b8(func_00197fe0);
+    func_004fa4b8(kwlnVblankHandler);
 
     (*(u32*)D_00847F00) = 6;
     (*(u32*)D_00847F04) = 3;
@@ -1032,7 +1039,7 @@ void kwln00198010()
     func_0053b4f8(&"VOL");
 
     memset(&gKwlnVideoMode, 0, 0x20);
-    gKwlnVideoMode.aspect = *((f32*)&gAspectRatio + 4);
+    gKwlnVideoMode.vfreq = *((f32*)&gAspectRatio + 4);
     gKwlnVideoMode.unk_04 = 1;
     gKwlnVideoMode.unk_08 = 1;
     gKwlnVideoMode.unk_0c = 0;
@@ -1047,7 +1054,7 @@ void kwln00198010()
     kwlnPushCommonRenderStates();
     func_004d8300(1);
     func_004d8310(1);
-    func_0010c050();
+    hsfdAsyncInit();
     mdlEffectInit();
     btlBootInit();
     MT_SceneFunc_LoadIconEffects();
@@ -1080,6 +1087,10 @@ void kwln00198010()
 
 extern u32 DAT_007cc134;
 
+/* Runs one frame of the game: when DAT_007cc134 is set it only clears it and reprograms the T0 timer registers;
+ * otherwise it reads the T0 counter, steps cdvd reads, the sound update and the pad, clears the draw-error flag and
+ * runs the task scheduler (Pad 2 L1 + Select + Start runs func_001e7720 instead of it), then suspends the async
+ * worker and calls func_004c7cf0(1); returns false when the scheduler asks to stop. */
 // FUN_001983a0
 u8 kwlnUpdate()
 {
@@ -1094,14 +1105,14 @@ u8 kwlnUpdate()
     {
         gT0CountVal = Y_Misc_GetT0Count();
         H_Cdvd_Read();
-        func_0010cdd0();
-        func_00108bc0();
+        H_SndCom_UpdateBankSlots();
+        H_Snd_Update();
         H_Pad_Update();
         sFlags &= ~KWLN_FLAG_ERR;
 
-        if (((gWorkPads[HPAD_PORT_2].btn[0].pressed & HPAD_BTN_L1) != 0 &&
-             (gWorkPads[HPAD_PORT_2].btn[0].pressed & HPAD_BTN_SELECT) != 0) &&
-            (gWorkPads[HPAD_PORT_2].btn[0].justPressed & HPAD_BTN_START) != 0)
+        if (((gWorkPads[HPAD_PORT_2].btn.pressed & HPAD_BTN_L1) != 0 &&
+             (gWorkPads[HPAD_PORT_2].btn.pressed & HPAD_BTN_SELECT) != 0) &&
+            (gWorkPads[HPAD_PORT_2].btn.justPressed & HPAD_BTN_START) != 0)
         {
             func_001e7720();
         }
@@ -1114,7 +1125,7 @@ u8 kwlnUpdate()
         }
 
 frame_end:
-        func_0010bf70();
+        hsfdAsyncSuspendWorker();
         func_004c7cf0(1);
     }
 
@@ -1129,7 +1140,7 @@ void kwlnMain()
 {
     kwlnInitPS2Systems();
     kwlnInitRenderer();
-    kwln00198010();
+    kwlnInitSubsystems();
 
     while (true)
     {
@@ -1168,7 +1179,7 @@ RpLight* kwlnGetDirectionalLight(void)
     return sDirectionalLight;
 }
 // FUN_00198580
-RpLight* func_00198580(void)
+RpLight* kwlnGetSecondaryLight(void)
 {
     return sSecondaryLight;
 }
@@ -1195,18 +1206,18 @@ void kwlnSetClearColor(u8 r, u8 g, u8 b, u8 a)
 }
 
 // FUN_001985d0
-RwRGBA* func_001985d0(void)
+RwRGBA* kwlnGetFieldBaseClearColor(void)
 {
-    return &sClearColorAlt;
+    return &sFieldBaseClearColor;
 }
 
 // FUN_001985e0
-void func_001985e0(u8 r, u8 g, u8 b, u8 a)
+void kwlnSetFieldBaseClearColor(u8 r, u8 g, u8 b, u8 a)
 {
-    sClearColorAlt.r = r;
-    sClearColorAlt.g = g;
-    sClearColorAlt.b = b;
-    sClearColorAlt.a = a;
+    sFieldBaseClearColor.r = r;
+    sFieldBaseClearColor.g = g;
+    sFieldBaseClearColor.b = b;
+    sFieldBaseClearColor.a = a;
 }
 
 // FUN_00198600

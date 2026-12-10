@@ -1177,16 +1177,16 @@ void* h_campStatusUpdatePartsTask(KwlnTask* task)
     case 0:
         work->scrollY = -20.0f;
         if (datGetScenarioMode() != 0) {
-            work->archive = func_0010c1a0(0, "camp/status/AGS_i_camp_hum_blue_03.tmx", 0, 0, 0, 0, 0, 0, 0, 0, "_h_camp_status.c",
+            work->archive = hsfdAsyncRequest(0, "camp/status/AGS_i_camp_hum_blue_03.tmx", 0, 0, 0, 0, 0, 0, 0, 0, "_h_camp_status.c",
                                           0x6ef);
         } else {
-            work->archive = func_0010c1a0(0, "camp/status/i_camp_hum_blue.tmx", 0, 0, 0, 0, 0, 0, 0, 0, "_h_camp_status.c",
+            work->archive = hsfdAsyncRequest(0, "camp/status/i_camp_hum_blue.tmx", 0, 0, 0, 0, 0, 0, 0, 0, "_h_camp_status.c",
                                           0x6f1);
         }
         work->state = 1;
         break;
     case 1:
-        work->parsedResource = func_0010c3a0(work->archive, &ready, 0);
+        work->parsedResource = hsfdAsyncTakeResult(work->archive, &ready, 0);
         if (ready != 0) {
             work->state = 2;
         }
@@ -1238,12 +1238,12 @@ void* h_campStatusUpdatePartsTask(KwlnTask* task)
                 position.x = 0.0f;
                 position.y = 0.0f;
                 fade = 0;
-                if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) {
+                if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
                     sdkSndStartStream(0, 0, 0, 2);
                     work->result = -1;
                 } else {
-                    s32 goRight = (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_RIGHT) ||
-                                  (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_RIGHT);
+                    s32 goRight = (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_RIGHT) ||
+                                  (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_RIGHT);
                     if (goRight) {
                         sdkSndStartStream(0, 0, 0, 0);
                         work->result = 1;
@@ -1278,12 +1278,12 @@ void* h_campStatusUpdatePartsTask(KwlnTask* task)
             position.x = 0.0f;
             position.y = 0.0f;
             h_campStatusDrawPanelFrame(PC_HERO, position, (s16)(255 - work->alpha));
-            if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) {
+            if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
                 sdkSndStartStream(0, 0, 0, 2);
                 work->result = -1;
             } else {
-                s32 goRight = (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_RIGHT) ||
-                              (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_RIGHT);
+                s32 goRight = (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_RIGHT) ||
+                              (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_RIGHT);
                 if (goRight) {
                     sdkSndStartStream(0, 0, 0, 0);
                     work->result = 1;
@@ -1571,12 +1571,12 @@ void* h_campStatusUpdatePanelTask(KwlnTask* task)
                                    255 - work->alpha);
         }
         if (acceptsInput) {
-            if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) {
+            if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
                 sdkSndStartStream(0, 0, 0, 2);
                 work->result = -1;
             } else {
-                s32 goLeft = (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_LEFT) ||
-                             (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_LEFT);
+                s32 goLeft = (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_LEFT) ||
+                             (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_LEFT);
                 if (goLeft) {
                     sdkSndStartStream(0, 0, 0, 0);
                     work->result = 1;
@@ -3060,7 +3060,7 @@ void* h_campStatusUpdateSoubi1DrawTask(KwlnTask* task)
         break;
     case CAMP_EQUIP_SELECT_CATEGORY:
         if (work->ready != 0) {
-            u16 released = gPads[HPAD_PORT_1].btn[0].justReleased;
+            u16 released = gPads[HPAD_PORT_1].btn.justPressedRepeat;
             if ((released & HPAD_BTN_CROSS) != 0) {
                 sdkSndStartStream(0, 0, 0, 1);
                 work->state = CAMP_EQUIP_PREPARE_ITEMS;
@@ -3070,7 +3070,7 @@ void* h_campStatusUpdateSoubi1DrawTask(KwlnTask* task)
             } else {
                 s32 up = (released & HPAD_BTN_UP) != 0;
                 if (!up) {
-                    up = (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_UP) != 0;
+                    up = (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_UP) != 0;
                 }
                 if (up != 0) {
                     if (work->selectedCategory != 0) {
@@ -3080,7 +3080,7 @@ void* h_campStatusUpdateSoubi1DrawTask(KwlnTask* task)
                 } else {
                     s32 down = (released & HPAD_BTN_DOWN) != 0;
                     if (!down) {
-                        down = (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_DOWN) != 0;
+                        down = (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN) != 0;
                     }
                     if (down != 0) {
                         if (work->selectedCategory != 3) {
@@ -3262,7 +3262,7 @@ void* h_campStatusUpdateSoubi1DrawTask(KwlnTask* task)
         break;
     case CAMP_EQUIP_SELECT_ITEM:
         /* Preserve current HP and SP as fractions of the new maxima. */
-        if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) != 0) {
+        if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
             s32 oldMaxHp;
             s32 oldHp;
             s32 oldMaxSp;
@@ -3281,7 +3281,7 @@ void* h_campStatusUpdateSoubi1DrawTask(KwlnTask* task)
             if (oldMaxSp != datGetMaxSp(work->pcId)) {
                 datSetSp(work->pcId, (s16)((oldSp * datGetMaxSp(work->pcId)) / oldMaxSp));
             }
-        } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
+        } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
             sdkSndStartStream(0, 0, 0, 2);
             work->state = CAMP_EQUIP_RETURN_TO_CATEGORIES;
         } else {
@@ -4380,7 +4380,7 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
     case CAMP_PERSONA_LIST_SELECT:
         if (work->ready) {
             s32 previous = work->selected;
-            u16 pressed = gPads[HPAD_PORT_1].btn[0].justPressed;
+            u16 pressed = gPads[HPAD_PORT_1].btn.justPressed;
 
             if (pressed & HPAD_BTN_CROSS) {
                 sdkSndStartStream(0, 0, 0, 1);
@@ -4393,8 +4393,8 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
                 work->state = CAMP_PERSONA_LIST_CLOSE;
             } else {
                 u32 up = true;
-                u16 repeat = gPads[HPAD_PORT_1].btn[0].justReleased;
-                if (!(repeat & HPAD_BTN_UP) && !(gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_UP)) {
+                u16 repeat = gPads[HPAD_PORT_1].btn.justPressedRepeat;
+                if (!(repeat & HPAD_BTN_UP) && !(gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_UP)) {
                     up = false;
                 }
                 if (up) {
@@ -4404,7 +4404,7 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
                     } else {
                         u32 wrap = (pressed & HPAD_BTN_UP) != 0;
                         if (!wrap) {
-                            wrap = (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_UP) != 0;
+                            wrap = (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_UP) != 0;
                         }
                         if (wrap && work->personaCount != 1) {
                             sdkSndStartStream(0, 0, 0, 0);
@@ -4414,7 +4414,7 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
                 } else {
                     u32 down = (repeat & HPAD_BTN_DOWN) != 0;
                     if (!down) {
-                        down = (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_DOWN) != 0;
+                        down = (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN) != 0;
                     }
                     if (down) {
                         s16 count = work->personaCount;
@@ -4424,7 +4424,7 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
                         } else {
                             u32 wrap = (pressed & HPAD_BTN_DOWN) != 0;
                             if (!wrap) {
-                                wrap = (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_DOWN) != 0;
+                                wrap = (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_DOWN) != 0;
                             }
                             if (wrap && count != 1) {
                                 sdkSndStartStream(0, 0, 0, 0);
@@ -4574,7 +4574,7 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
         if (work->ready) {
             u16 pressed;
             work->previous = work->selected;
-            pressed = gPads[HPAD_PORT_1].btn[0].justPressed;
+            pressed = gPads[HPAD_PORT_1].btn.justPressed;
             if (pressed & HPAD_BTN_CROSS) {
                 sdkSndStartStream(0, 0, 0, 1);
                 work->state = CAMP_PERSONA_EQUIP_PROMPT;

@@ -457,7 +457,7 @@ u32 FUN_004178c0(FclCmbEffWork *work)
                 load->fileData = load->file->fileMemory;
             }
             if (load->stream == NULL) {
-                load->stream = func_0010c1a0(0, request->path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "fclCombineEffect.c", 0x361);
+                load->stream = hsfdAsyncRequest(0, request->path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "fclCombineEffect.c", 0x361);
             }
             {
                 RwV3d positions[4] = { { -212.0f, 212.0f, 0.0f }, { 212.0f, 212.0f, 0.0f }, { -212.0f, -212.0f, 0.0f }, { 212.0f, -212.0f, 0.0f } };
@@ -465,7 +465,7 @@ u32 FUN_004178c0(FclCmbEffWork *work)
                 u8 colors[16] = { 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255 };
                 RwTexture *texture;
 
-                texture = func_0010c3a0(load->stream, &ready, NULL);
+                texture = hsfdAsyncTakeResult(load->stream, &ready, NULL);
                 if (ready != 0) {
                     item = FUN_004180e0(work->pool, request->key.id);
                     item->object = FUN_0041bc90(positions, texCoords, colors, 4, texture);
@@ -1530,7 +1530,7 @@ u32 FUN_0041ae20(FclCmbEffWork *work)
     NmlistNode *node;
 
     if (work->pool->frame == 0) {
-        func_0010a370(3, "SOUND2/EVENT/EVE_177.ADX");
+        H_Snd_PlayFile(3, "SOUND2/EVENT/EVE_177.ADX");
         K_Scene_SetFieldResVisible(1, 1);
         SceneDraw_SetResVisible(0xc00, 1);
         SceneDraw_SetResVisible(0xc01, 1);
@@ -1539,7 +1539,7 @@ u32 FUN_0041ae20(FclCmbEffWork *work)
         printf(DAT_007bb760);
         H_Dbprt_FmtLog(DAT_007bb740);
     }
-    if (((gPads[HPAD_PORT_1].btn[0].justPressed & 0x40) != 0 || (gPads[HPAD_PORT_1].btn[1].released & 0x40) != 0) && work->pool->frame < 0x15e) {
+    if (((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS) != 0) && work->pool->frame < 0x15e) {
         func_00109f60(3, 0);
         work->pool->frame = 0x563;
     }
@@ -1577,16 +1577,16 @@ u32 FUN_0041aff0(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     f32 moveZ;
     f32 moveX;
 
-    if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_SQUARE) != 0 ||
-        (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_SQUARE) != 0) {
+    if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_SQUARE) != 0 ||
+        (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_SQUARE) != 0) {
         node->freeCamera ^= 1;
     }
     if (node->freeCamera == 0) {
         return (work->pool->flags & 1) != 0;
     }
     work->pool->frame--;
-    if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_R1) != 0 ||
-        (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_R1) != 0) {
+    if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_R1) != 0 ||
+        (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_R1) != 0) {
         work->pool->frame = 0x1f3;
     }
     turnX = (f32)gPads[HPAD_PORT_1].lstickX - 128.0f;
@@ -1618,12 +1618,12 @@ u32 FUN_0041aff0(FclCmbEffWork *work, FclCmbEffCmdNode *node)
         move.z *= -0.025f * moveX;
         moved = 1;
     }
-    if ((gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_L1) != 0 ||
-        (gPads[HPAD_PORT_1].btn[1].justPressed & HPAD_BTN_L1) != 0) {
+    if ((gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_L1) != 0 ||
+        (gPads[HPAD_PORT_1].virtualBtn.pressed & HPAD_BTN_L1) != 0) {
         move.y -= 10.0f;
         moved = 1;
-    } else if ((gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_R1) != 0 ||
-               (gPads[HPAD_PORT_1].btn[1].justPressed & HPAD_BTN_R1) != 0) {
+    } else if ((gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_R1) != 0 ||
+               (gPads[HPAD_PORT_1].virtualBtn.pressed & HPAD_BTN_R1) != 0) {
         move.y += 10.0f;
         moved = 1;
     }

@@ -302,15 +302,15 @@ void sflCardUpdate(void)
     if ((~work->flags & 1) == 0)
     {
         work->frameCounter++;
-        if ((work->flags & 0x20) && !(gPads[HPAD_PORT_1].btn[0].pressed & 0x8000) &&
-            !(gPads[HPAD_PORT_1].btn[1].justPressed & 0x8000) && !(gPads[HPAD_PORT_1].btn[0].pressed & 0x2000) &&
-            !(gPads[HPAD_PORT_1].btn[1].justPressed & 0x2000))
+        if ((work->flags & 0x20) && !(gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_LEFT) &&
+            !(gPads[HPAD_PORT_1].virtualBtn.pressed & HPAD_BTN_LEFT) && !(gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_RIGHT) &&
+            !(gPads[HPAD_PORT_1].virtualBtn.pressed & HPAD_BTN_RIGHT))
         {
             work->flags &= ~0x20;
         }
         if ((work->flags & 4) && (~work->flags & 8) && (~work->flags & 0x20))
         {
-            if ((gPads[HPAD_PORT_1].btn[0].justReleased & 0x8000) || (gPads[HPAD_PORT_1].btn[1].justReleased & 0x8000))
+            if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_LEFT))
             {
                 if ((s32)work->selectedIndex > 0)
                 {
@@ -328,7 +328,7 @@ void sflCardUpdate(void)
                 }
                 sdkSndStartStream(0, 0, 0, 0);
             }
-            else if ((gPads[HPAD_PORT_1].btn[0].justReleased & 0x2000) || (gPads[HPAD_PORT_1].btn[1].justReleased & 0x2000))
+            else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_RIGHT))
             {
                 if ((s32)work->selectedIndex < (s32)work->nodeCount - 1)
                 {

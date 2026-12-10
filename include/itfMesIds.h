@@ -23,7 +23,7 @@ typedef enum ItfMesWindowType
 
 /* ItfMesFrameTask::kind, the first argument of itfPnlRegist2: the frame kind that picks the geometry setter, the colour setter and the draw hook (the retail tables
  * 0x6a1c10 / 0x6a1c50 / 0x6a1c90 and the body size table). The names describe the body shape. Nothing registers kinds 0-5 and 8 (the callers use 6, 7, 9 .. 14); kinds 0, 3, 4, 6, 8
- * and 9 draw (FUN_003b4b40 is a real quad draw), only 1, 2, 5, 7 and 14 draw nothing (w5rev-itf). */
+ * and 9 draw (fmGslContDrawGouraudQuad is a real quad draw), only 1, 2, 5, 7 and 14 draw nothing (w5rev-itf). */
 typedef enum ItfPnlKind
 {
     ITF_PNL_STRIPS        = 0, /* itfPnlSetGeomStrips / itfPnlSetColorStrips / itfPnlDrawStrips (table entry 0); bodySize 0x60 = ItfMesFrameStrips */

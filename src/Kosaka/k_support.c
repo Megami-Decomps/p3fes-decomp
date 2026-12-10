@@ -1988,17 +1988,17 @@ void* K_Support_UpdateSetFreeCameraProcTask(KwlnTask* task)
             RwV3dScale(&move, &move, -0.1f * strafe);
             moved = 1;
         }
-        else if (gPads[HPAD_PORT_1].btn[0].pressed & (HPAD_BTN_R2 | HPAD_BTN_L1))
+        else if (gPads[HPAD_PORT_1].btn.pressed & (HPAD_BTN_R2 | HPAD_BTN_L1))
         {
             move.y -= 10.0f;
             moved = 1;
         }
-        else if (gPads[HPAD_PORT_1].btn[0].pressed & (HPAD_BTN_L2 | HPAD_BTN_R1))
+        else if (gPads[HPAD_PORT_1].btn.pressed & (HPAD_BTN_L2 | HPAD_BTN_R1))
         {
             move.y += 10.0f;
             moved = 1;
         }
-        else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_UP)
+        else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_UP)
         {
             axis->x = 0.0f;
             axis->y = 1.0f;
@@ -2009,7 +2009,7 @@ void* K_Support_UpdateSetFreeCameraProcTask(KwlnTask* task)
             RwFrameRotate(frame, axis, 0.0f, rwCOMBINEREPLACE);
             RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
         }
-        else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_DOWN)
+        else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_DOWN)
         {
             axis->x = 0.0f;
             axis->y = 1.0f;
@@ -2020,7 +2020,7 @@ void* K_Support_UpdateSetFreeCameraProcTask(KwlnTask* task)
             RwFrameRotate(frame, axis, 180.0f, rwCOMBINEREPLACE);
             RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
         }
-        else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_LEFT)
+        else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_LEFT)
         {
             axis->x = 0.0f;
             axis->y = 1.0f;
@@ -2031,7 +2031,7 @@ void* K_Support_UpdateSetFreeCameraProcTask(KwlnTask* task)
             RwFrameRotate(frame, axis, 90.0f, rwCOMBINEREPLACE);
             RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
         }
-        else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_RIGHT)
+        else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_RIGHT)
         {
             axis->x = 0.0f;
             axis->y = 1.0f;
@@ -2042,11 +2042,11 @@ void* K_Support_UpdateSetFreeCameraProcTask(KwlnTask* task)
             RwFrameRotate(frame, axis, 270.0f, rwCOMBINEREPLACE);
             RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
         }
-        else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE)
+        else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE)
         {
             work->state++;
         }
-        if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS)
+        if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS)
         {
             RwFrame* cameraFrame;
             RwMatrix normalized;

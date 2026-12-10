@@ -520,8 +520,8 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
                 fclCombineListPlayPanelGroup(work, 0x16, FCL_PANEL_EXIT);
                 fclCombineListPlayPanelGroup(work, 0xd, FCL_PANEL_EXIT);
             }
-        } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_TRIANGLE) != 0 ||
-                   (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_TRIANGLE) != 0) {
+        } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_TRIANGLE) != 0 ||
+                   (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_TRIANGLE) != 0) {
             FclTaskLink *row;
             FclNodeData *data;
             sdkSndStartStream(0, 0, 0, 3);
@@ -1453,8 +1453,8 @@ s32 fclCombineListPollDetailClose(FclList* work)
 {
     s32 enabled = 0;
 
-    if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0 ||
-        (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_CIRCLE) != 0) {
+    if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0 ||
+        (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CIRCLE) != 0) {
         enabled = 1;
         work->flags &= ~FCL_LIST_DETAIL_OPEN;
         psStatusSetStateON(work->statusPanel, 0x10);
@@ -1606,12 +1606,12 @@ s32 fclCombineConfirmUpdate(FclSelection *selection)
         return 0;
     }
     {
-        u32 pressed = gPads[HPAD_PORT_1].btn[0].justPressed;
+        u32 pressed = gPads[HPAD_PORT_1].btn.justPressed;
         u32 repeated;
 
         /* Read the repeat mask only if the fresh press has not already selected L1. */
         if ((pressed & HPAD_BTN_L1) != 0 ||
-            ((repeated = gPads[HPAD_PORT_1].btn[1].released) & HPAD_BTN_L1) != 0) {
+            ((repeated = gPads[HPAD_PORT_1].virtualBtn.justPressed) & HPAD_BTN_L1) != 0) {
             sdkSndStartStream(0, 0, 0, 5);
             selection->current_choice_index--;
             if (selection->current_choice_index < 0) {

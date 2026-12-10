@@ -325,8 +325,8 @@ s16 fclBankManagerAllocBank(NmNode *node)
         s16 portraitIndex = slot->id;
         H_Chrdsp_RequestBust(portraitIndex, owner, layer, variant);
     }
-    func_00106ec0(slot->id, 1);
-    func_00106f30(slot->id, 0);
+    H_Chrdsp_SetDrawMiddleLayer(slot->id, 1);
+    H_Chrdsp_SetDrawTopLayer(slot->id, 0);
     slot->flags |= 1;
     slot->flags |= 2;
     nmListRemoveAndFreeNode(gFclBankManager, &gFclBankManager->list, node);

@@ -537,7 +537,7 @@ static void H_Fade_Day()
                 sFadeDayTmx = NULL;
             }
 
-            sFadeDayTmxRequest = func_0010c1a0(0, "camp/camp/i_time25_01.tmx",
+            sFadeDayTmxRequest = hsfdAsyncRequest(0, "camp/camp/i_time25_01.tmx",
                                                  NULL, 0, NULL, NULL, 0, NULL,
                                                  NULL, NULL, "h_fade.c", 0x223);
             sFadeState = HFADE_STATE_MAESTROIN;
@@ -578,7 +578,7 @@ static void H_Fade_Day()
             FUN_0034fd30(sFadeDayEpl);
             func_0034fd70(sFadeDayEpl, 7);
 
-            sFadeDayTmx = func_0010c3a0(sFadeDayTmxRequest, &resourceReady, 0);
+            sFadeDayTmx = hsfdAsyncTakeResult(sFadeDayTmxRequest, &resourceReady, 0);
             if (resourceReady == 0)
             {
                 sFadeDayTmx = NULL;

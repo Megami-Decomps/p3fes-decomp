@@ -745,7 +745,7 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
         case 5:
             if (gYScrCmdState->flag_09 != 1)
             {
-                if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_UP) != 0 || (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_UP) != 0)
+                if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_UP) != 0)
                 {
                     if (work->selected > 0)
                     {
@@ -757,7 +757,7 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
                     }
                     sdkSndStartStream(0, 0, 0, 0);
                 }
-                else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_DOWN) != 0 || (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_DOWN) != 0)
+                else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN) != 0)
                 {
                     if (work->selected < work->count - 1)
                     {
@@ -769,7 +769,7 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
                     }
                     sdkSndStartStream(0, 0, 0, 0);
                 }
-                else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_CROSS) != 0)
+                else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CROSS) != 0)
                 {
                     for (i = 0; i < work->count; i++)
                     {

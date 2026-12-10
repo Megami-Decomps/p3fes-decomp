@@ -412,8 +412,8 @@ void* K_FldShadow_UpdateShadowMapTask(KwlnTask* fldShadowMapTask)
         case FLDSHADOWMAP_STATE_DRAW:
             directionalLightFlags = RpLightGetFlags(kwlnGetDirectionalLight());
             RpLightSetFlags(kwlnGetDirectionalLight(), 0);
-            secondaryLightFlags = RpLightGetFlags(func_00198580());
-            RpLightSetFlags(func_00198580(), 0);
+            secondaryLightFlags = RpLightGetFlags(kwlnGetSecondaryLight());
+            RpLightSetFlags(kwlnGetSecondaryLight(), 0);
             ambientLightFlags = RpLightGetFlags(kwlnGetAmbientLight());
             RpLightSetFlags(kwlnGetAmbientLight(), 0);
 
@@ -695,7 +695,7 @@ void* K_FldShadow_UpdateShadowMapTask(KwlnTask* fldShadowMapTask)
             }
 
             RpLightSetFlags(kwlnGetDirectionalLight(), directionalLightFlags);
-            RpLightSetFlags(func_00198580(), secondaryLightFlags);
+            RpLightSetFlags(kwlnGetSecondaryLight(), secondaryLightFlags);
             RpLightSetFlags(kwlnGetAmbientLight(), ambientLightFlags);
             break;
 

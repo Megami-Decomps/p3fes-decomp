@@ -24,6 +24,8 @@ static u32 sRwReallocCount __attribute__((section(".sdata")));
 static u32 sRwAllocationHint;
 static RwMemoryFunctions sRwMemoryFunctions;
 
+/* Frees a RenderWare allocation: reads its size from the header before the block, lowers the live byte count, clears
+ * the memory when the allocation hint is set and releases it with interrupts disabled. */
 // FUN_00103D00
 void H_ChkMem_RwFreeRaw(void* memory)
 {
@@ -64,6 +66,9 @@ void H_ChkMem_RwFreeRaw(void* memory)
 // reads it) since the caller passes it in $a1 per retail. obj 88B->312B/
 // 320B; residual is a small OR-condition register-choice floor.
 
+/* Allocates a RenderWare block with a 16-byte header (size, serial, hint): counts the bytes, allocates with
+ * interrupts disabled and prints a banner and asserts when it fails (returns NULL instead when FLG_SFD_ALLOC_MAY_FAIL
+ * is set). */
 // FUN_00103DA0
 void* H_ChkMem_RwAllocateRaw(size_t size, RwUInt32 hint)
 {

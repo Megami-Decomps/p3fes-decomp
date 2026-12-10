@@ -200,7 +200,7 @@ u32 frFontRasterDrawGlyph(int x, int y, float depth, FrFontGlyphData *glyph, int
                             previousRaster->flags &= ~1;
                             previousRaster->references = 0;
                         }
-                        FUN_003b4580(previous->cacheNode);
+                        fmGslContCacheFreeCell(previous->cacheNode);
                         gFrFontManager.rasterCount -= 1;
                     }
                 }

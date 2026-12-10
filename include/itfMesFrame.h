@@ -111,11 +111,11 @@ typedef struct ItfMesFrameTextured
 } ItfMesFrameTextured;
 
 /* Draw primitives of the frame bodies: vertex and colour blocks plus index tables. */
-void FUN_003b4b40(const void* vertices, const ItfMesRgba* colors, const u8* vertexIndex, const u8* colorIndex, u32 frameColor, s32 mode);
+void fmGslContDrawGouraudQuad(const void* vertices, const ItfMesRgba* colors, const u8* vertexIndex, const u8* colorIndex, u32 frameColor, s32 mode);
 void FUN_003b4d10(s32* rect, ItfMesRgba* color, u32 frameColor, s32 edge, s32 mode);
 
 /* Gradient table builder: fills count colours after `out` from the base colour and a step table. */
-void FUN_003b4a90(ItfMesRgba* out, s32 r, s32 g, s32 b, s32 a, ItfMesRgba* table, s32 count);
+void fmGslContScaleColors(ItfMesRgba* dst, s32 r, s32 g, s32 b, s32 a, ItfMesRgba* table, s32 count);
 extern ItfMesRgba sItfPnlGradient1Steps[];
 extern ItfMesRgba sItfPnlGradient2Steps[];
 extern ItfMesRgba FUN_006a1ea0[];

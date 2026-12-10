@@ -4,7 +4,7 @@
 #include "Utils.h"
 
 /* Doubly linked node of the texture-cell cache (0x20 bytes: the cell's rectangle in 1/16 pixels, then the owner's data). The list head keeps the
- * sentinel (slot zero). FUN_003b4520 takes the first free cell, FUN_003b4580 gives one back. `storage` is the cell's pixel storage when the
+ * sentinel (slot zero). fmGslContCacheAllocCell takes the first free cell, fmGslContCacheFreeCell gives one back. `storage` is the cell's pixel storage when the
  * cache was built with a stride; the font manager keeps its FrFontRasterRef there instead. */
 typedef struct GslListNode
 {
@@ -18,11 +18,11 @@ typedef struct GslListNode
     struct GslListNode* next;   // 0x1c
 } GslListNode;
 
-GslListNode* FUN_003b4520(void);
-s32 FUN_003b4580(GslListNode* node);
+GslListNode* fmGslContCacheAllocCell(void);
+s32 fmGslContCacheFreeCell(GslListNode* cell);
 
 /* The font manager's pool of free glyph/line records: a ring of nodes whose payloads (runtime-sized) follow each (index, next) header.
- * FUN_003b45f0 allocates it and returns the head node, which is the pool handle; the free stack hangs off the head's `next`. */
+ * fmGslContAllocNodes allocates it and returns the head node, which is the pool handle; the free stack hangs off the head's `next`. */
 typedef struct GslPoolNode GslPoolNode;
 
 typedef struct GslPoolNodeHeader
@@ -54,11 +54,11 @@ void fmGslContPoolInit(FmGslContPool* pool, void* nodes, s32 count, s32 stride);
 void* fmGslContPoolAlloc(FmGslContPool* pool);
 void fmGslContPoolUnlink(void* entry, FmGslContPool* pool);
 
-GslPoolNode* FUN_003b45f0(s32 payloadSize, s32 count);
+GslPoolNode* fmGslContAllocNodes(s32 payloadSize, s32 count);
 u32 fmGslContPushNode(void* payload, GslPoolNode* pool);
 void* fmGslContPopNode(GslPoolNode* pool);
 
-u8 FUN_003b44a0(void);
+u8 fmGslContCacheDestroy(void);
 u32 fmGslContFreeNode(GslPoolNode* pool);
 
 /* 6-byte node of the run-length code tree: two child indices, the second

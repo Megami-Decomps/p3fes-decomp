@@ -90,14 +90,14 @@ void kwlnMain();
 void kwlnInitGameData();
 void kwlnInitPS2Systems();
 void kwlnInitRenderer(void);
-void kwln00198010();
+void kwlnInitSubsystems();
 u8 kwlnUpdate();
 
 void kwlnPushCommonRenderStates();
 RpWorld* kwlnGetWorld(u32 worldIdx);
 RpLight* kwlnGetAmbientLight(void);
 RpLight* kwlnGetDirectionalLight(void);
-RpLight* func_00198580(void);
+RpLight* kwlnGetSecondaryLight(void);
 RwCamera* kwlnGetMainCamera(void);
 RwRGBA* kwlnGetClearColor();
 void kwlnSetClearColor(u8 r, u8 g, u8 b, u8 a);
@@ -113,6 +113,6 @@ inline RwCamera* kwlnCameraEndUpdate()
 {
     return RwCameraEndUpdate(kwlnGetMainCamera());
 }
-void func_001985e0(u8 r, u8 g, u8 b, u8 a);
+void kwlnSetFieldBaseClearColor(u8 r, u8 g, u8 b, u8 a);
 
 #endif

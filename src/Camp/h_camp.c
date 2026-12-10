@@ -578,9 +578,9 @@ u32 h_campUpdatePagedCursor(u32 entryCount, u32 pageSize, s32* firstEntry, s32* 
     selected = *selectedEntry;
     changed = 0;
     up = 1;
-    repeated = gPads[HPAD_PORT_1].btn[0].justReleased;
+    repeated = gPads[HPAD_PORT_1].btn.justPressedRepeat;
 
-    if (!(repeated & HPAD_BTN_UP) && !(gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_UP)) {
+    if (!(repeated & HPAD_BTN_UP) && !(gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_UP)) {
         up = 0;
     }
     if (up != 0) {
@@ -593,9 +593,9 @@ u32 h_campUpdatePagedCursor(u32 entryCount, u32 pageSize, s32* firstEntry, s32* 
                 selected--;
             }
         } else if (selected == 0) {
-            u32 wrap = (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_UP) != 0;
+            u32 wrap = (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_UP) != 0;
             if (!wrap) {
-                wrap = (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_UP) != 0;
+                wrap = (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_UP) != 0;
             }
             if (wrap != 0) {
                 if ((s32)pageSize < (s32)entryCount) {
@@ -618,7 +618,7 @@ u32 h_campUpdatePagedCursor(u32 entryCount, u32 pageSize, s32* firstEntry, s32* 
     } else {
         u32 down = (repeated & HPAD_BTN_DOWN) != 0;
         if (!down) {
-            down = (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_DOWN) != 0;
+            down = (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN) != 0;
         }
         if (down != 0) {
             if (selected == (s32)pageSize - 2) {
@@ -631,9 +631,9 @@ u32 h_campUpdatePagedCursor(u32 entryCount, u32 pageSize, s32* firstEntry, s32* 
                     changed = 1;
                     selected++;
                 } else if ((s32)entryCount - 1 == first + selected) {
-                    u32 wrap = (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_DOWN) != 0;
+                    u32 wrap = (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_DOWN) != 0;
                     if (!wrap) {
-                        wrap = (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_DOWN) != 0;
+                        wrap = (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_DOWN) != 0;
                     }
                     if (wrap && entryCount != 0 && entryCount != 1) {
                         sdkSndStartStream(0, 0, 0, 0);
@@ -643,9 +643,9 @@ u32 h_campUpdatePagedCursor(u32 entryCount, u32 pageSize, s32* firstEntry, s32* 
                     }
                 }
             } else if ((s32)entryCount - 1 == first + selected) {
-                u32 wrap = (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_DOWN) != 0;
+                u32 wrap = (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_DOWN) != 0;
                 if (!wrap) {
-                    wrap = (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_DOWN) != 0;
+                    wrap = (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_DOWN) != 0;
                 }
                 if (wrap && entryCount != 0 && entryCount != 1) {
                     sdkSndStartStream(0, 0, 0, 0);
@@ -721,11 +721,11 @@ void* h_campUpdatePersonaTextureControlTask(KwlnTask* task)
         if (!H_Cdvd_IsFileLoaded(work->cdvd)) {
             break;
         }
-        work->parsedTexture = func_0010c1a0(0, work->path, 0, 0, 0, 0, 0, 0, 0, 0, "h_camp.c", 0x441);
+        work->parsedTexture = hsfdAsyncRequest(0, work->path, 0, 0, 0, 0, 0, 0, 0, 0, "h_camp.c", 0x441);
         work->state = 2;
         break;
     case 2:
-        work->archive = func_0010c3a0(work->parsedTexture, &complete, 0);
+        work->archive = hsfdAsyncTakeResult(work->parsedTexture, &complete, 0);
         if (complete != 0) {
             work->parsedTexture = NULL;
             H_Cdvd_Destroy(work->cdvd);
@@ -895,7 +895,7 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
         }
         break;
     case 6:
-        buttons = gPads[HPAD_PORT_1].btn[0].pressed;
+        buttons = gPads[HPAD_PORT_1].btn.pressed;
         if ((buttons & HPAD_BTN_CIRCLE) != 0) {
             sdkSndStartStream(0, 0, 0, 2);
             work->selectedCommand = -2;
@@ -906,9 +906,9 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
             work->state = 10;
         } else if (work->selectionReady != 0) {
             moveDown = 1;
-            repeated = gPads[HPAD_PORT_1].btn[0].justReleased;
+            repeated = gPads[HPAD_PORT_1].btn.justPressedRepeat;
             if ((repeated & HPAD_BTN_DOWN) == 0 &&
-                (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_DOWN) == 0) {
+                (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN) == 0) {
                 moveDown = 0;
             }
             if (moveDown) {
@@ -923,7 +923,7 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
                     work->selectionReady = 0;
                 } else {
                     wrap = HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, HPAD_BTN_DOWN) ||
-                           (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_DOWN) != 0;
+                           (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_DOWN) != 0;
                     if (wrap) {
                         sdkSndStartStream(0, 0, 0, 0);
                         // The retail wrap writes entry zero at both 0011b7f8 and 0011b804.
@@ -936,7 +936,7 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
                 }
             } else {
                 moveUp = ((repeated & HPAD_BTN_UP) != 0 ||
-                          (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_UP) != 0);
+                          (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_UP) != 0);
                 if (moveUp) {
                     if (work->selectedEntry != 0) {
                         sdkSndStartStream(0, 0, 0, 0);
@@ -949,7 +949,7 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
                         }
                     } else {
                         wrap = HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, HPAD_BTN_UP) ||
-                               (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_UP) != 0;
+                               (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_UP) != 0;
                         if (wrap) {
                             sdkSndStartStream(0, 0, 0, 0);
                             work->transitionKind = 5;

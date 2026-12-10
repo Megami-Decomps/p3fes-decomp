@@ -2026,7 +2026,7 @@ void func_003151d0(Model* mdl)
     if ((flags & 1) && !(flags & 0x20)) {
         lightFrame = kwlnGetDirectionalLight()->object.object.parent;
     } else {
-        lightFrame = func_00198580()->object.object.parent;
+        lightFrame = kwlnGetSecondaryLight()->object.object.parent;
     }
     flags = mdl->unk_388;
     if ((flags & 2) && !(flags & 0x20)) {
@@ -4354,7 +4354,7 @@ u32 func_00319970(Model* mdl)
                 position = stream->rws->source.memory.position;
                 section.start = stream->rmd.memory + position;
                 section.length = stream->rmd.size - position;
-                stream->textureRequest = func_0010c1a0(8, NULL, NULL, 0, RwStreamOpen(3, 1, &section), NULL, 0, NULL, NULL, NULL, __FILE__, 0x13d9);
+                stream->textureRequest = hsfdAsyncRequest(8, NULL, NULL, 0, RwStreamOpen(3, 1, &section), NULL, 0, NULL, NULL, NULL, __FILE__, 0x13d9);
                 RwStreamSkip(stream->rws, chunk.length);
             }
             break;
@@ -4386,7 +4386,7 @@ u32 func_00319970(Model* mdl)
                     position = stream->rws->source.memory.position;
                     section.start = stream->rmd.memory + position;
                     section.length = stream->rmd.size - position;
-                    stream->blendRequest = func_0010c1a0(7, NULL, NULL, 0, RwStreamOpen(3, 1, &section), NULL, 0, NULL, DAT_0077e4e0, NULL, __FILE__, 0x1421);
+                    stream->blendRequest = hsfdAsyncRequest(7, NULL, NULL, 0, RwStreamOpen(3, 1, &section), NULL, 0, NULL, DAT_0077e4e0, NULL, __FILE__, 0x1421);
                 } else {
                     if (stream->trackRequests == NULL) {
                         stream->trackRequests = RwMalloc(capacity * sizeof(void*), rwMEMHINTDUR_GLOBAL);
@@ -4395,7 +4395,7 @@ u32 func_00319970(Model* mdl)
                     position = stream->rws->source.memory.position;
                     section.start = stream->rmd.memory + position;
                     section.length = stream->rmd.size - position;
-                    stream->trackRequests[stream->index] = func_0010c1a0(7, NULL, NULL, 0, RwStreamOpen(3, 1, &section), NULL, 0, NULL, DAT_0077e4e0, NULL, __FILE__, 0x142e);
+                    stream->trackRequests[stream->index] = hsfdAsyncRequest(7, NULL, NULL, 0, RwStreamOpen(3, 1, &section), NULL, 0, NULL, DAT_0077e4e0, NULL, __FILE__, 0x142e);
                 }
                 RwStreamSkip(stream->rws, chunk.length);
             }
@@ -4627,7 +4627,7 @@ u32 func_0031aad0(Model* mdl)
     textureReady = 1;
     blendReady = 1;
     if (stream->textureRequest != NULL) {
-        dictionary = func_0010c3a0(stream->textureRequest, &ready, &handle);
+        dictionary = hsfdAsyncTakeResult(stream->textureRequest, &ready, &handle);
         if (ready == 1) {
             RwTexDictionaryForAllTextures(dictionary, K_Scene_AppendTextureToList, &stream->sceneList);
             RwTexDictionaryDestroy(dictionary);
@@ -4639,7 +4639,7 @@ u32 func_0031aad0(Model* mdl)
         }
     }
     if (stream->blendRequest != NULL) {
-        blendDictionary = func_0010c3a0(stream->blendRequest, &ready, &handle);
+        blendDictionary = hsfdAsyncTakeResult(stream->blendRequest, &ready, &handle);
         if (ready == 1) {
             if (mdl->trackAnim.blendTrack == NULL) {
                 mdl->trackAnim.blendTrack = mdlAllocBlendTrack(stream->capacities[0]);
@@ -4656,7 +4656,7 @@ u32 func_0031aad0(Model* mdl)
     if (stream->trackRequests != NULL) {
         for (i = 0; i < stream->capacities[0]; i++) {
             if (stream->trackRequests[i] != NULL) {
-                data = func_0010c3a0(stream->trackRequests[i], &ready, &handle);
+                data = hsfdAsyncTakeResult(stream->trackRequests[i], &ready, &handle);
                 if (ready == 1) {
                     if (mdl->trackAnim.blendTrack == NULL) {
                         mdl->trackAnim.blendTrack = mdlAllocBlendTrack(stream->capacities[0]);
@@ -4674,11 +4674,11 @@ u32 func_0031aad0(Model* mdl)
     if (source != NULL || stream->clumpRequest != NULL) {
         if (textureReady == 1 && blendReady == 1) {
             if (source != NULL) {
-                stream->clumpRequest = func_0010c1a0(2, NULL, NULL, 0, source, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1589);
+                stream->clumpRequest = hsfdAsyncRequest(2, NULL, NULL, 0, source, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1589);
                 stream->clumpSource = NULL;
                 allReady = 0;
             } else {
-                data = func_0010c3a0(stream->clumpRequest, &ready, &handle);
+                data = hsfdAsyncTakeResult(stream->clumpRequest, &ready, &handle);
                 if (ready == 1) {
                     mdl->clump = data;
                     RwStreamClose(handle, NULL);

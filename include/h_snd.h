@@ -131,22 +131,23 @@ typedef struct HsndChannel
     s16 restartCountdown;    /* 0x132. Frames until the BGM channel is restarted */
 } HsndChannel;
 
-/* Retail D_007E5770: deferred sound request consumed by func_00108e80. */
+/* Retail D_007E5770: deferred sound-bank load request of one bank slot, consumed by hsndSlotUpdate: the bank file by index (fromMemory 0)
+ * or the three in-memory chunks of the Sony bank triple, .hd / .bd / .sq (fromMemory 1). */
 typedef struct HsndSlotWork
 {
     s16 state;               /* 0x00 */
-    s16 param2;              /* 0x02 */
-    s16 param1;              /* 0x04 */
+    s16 fileIndex;           /* 0x02 */
+    s16 bankSlot;            /* 0x04 */
     s16 pad6;                /* 0x06 */
     u32 completed;           /* 0x08 */
-    s16 callbackMode;        /* 0x0C */
+    s16 fromMemory;          /* 0x0C */
     s16 padE;                /* 0x0E */
-    void* data0;             /* 0x10 */
-    void* data1;             /* 0x14 */
-    void* data2;             /* 0x18 */
-    u32 data3;               /* 0x1C */
-    u32 data4;               /* 0x20 */
-    u32 data5;               /* 0x24 */
+    void* hdData;            /* 0x10 */
+    void* bdData;            /* 0x14 */
+    void* sqData;            /* 0x18 */
+    u32 hdSize;              /* 0x1C */
+    u32 bdSize;              /* 0x20 */
+    u32 sqSize;              /* 0x24 */
 } HsndSlotWork;
 
 /* Work data for the task created at 0x0010A770. */
@@ -163,31 +164,31 @@ typedef struct HsndStreamTaskWork
     HCdvd* cdvd;             /* 0x20 */
 } HsndStreamTaskWork;
 
-void func_00108740(void);
-void func_00108bc0(void);
+void H_Snd_Init(void);
+void H_Snd_Update(void);
 void hsndSlotUpdate(HsndSlotWork* slot);
 int H_Snd_GetCurrentBgmId(void);
 void H_Snd_StopBgm(void);
 void H_Snd_StopBgmFade(s16 fadeDuration);
 u8 hsndQueueSound(s16 id, s16 unused);
-u8 func_00109070(s32 channelIndex);
+u8 H_Snd_StopChannel(s32 channel);
 u8 func_00109170(void);
-u8 H_Snd_00109180(s32 channelIndex);
+u8 H_Snd_StartChannel(s32 channel);
 s16 func_001099a0(void);
 u8 H_Snd_PlayBgm(s16 id, s32 unused);
-u8 H_Snd_FUN_00109ae0(s32 slotIndex, void* data0, u32 data0Size, void* data1, u32 data1Size, void* data2, u32 data2Size);
-u8 H_Snd_FUN_00109ca0(s32 slotIndex, s16 parameter);
-u32 H_Snd_FUN_00109df0(s32 slotIndex);
+u8 H_Snd_LoadBankFromMemory(s32 bankSlot, void* hdData, u32 data0Size, void* bdData, u32 data1Size, void* sqData, u32 data2Size);
+u8 H_Snd_LoadBankFile(s32 bankSlot, s16 fileIndex);
+u32 H_Snd_IsBankSlotReady(s32 bankSlot);
 void func_00109e30(s16 channelIndex);
 u8 func_00109f60(s16 channelIndex, s16 mappedChannelIndex);
-void H_Snd_FUN_0010a0e0(s16 bank, s16 cue);
-void func_0010a100(s16 channelIndex, s32 unused, s32 fadeFrames);
+void H_Snd_StopSeCue(s16 bankSlot, s16 cueSlot);
+void H_Snd_StopChannelFade(s16 channel, s32 unused, s32 fadeFrames);
 u8 func_0010a240(s16 channelIndex, void* streamData, s16 parameter);
 u8 func_0010a2e0(u32 bank, u32 channelIndex, u32 id);
-u8 func_0010a370(s16 channelIndex, const char* name);
+u8 H_Snd_PlayFile(s16 channel, const char* name);
 u8 func_0010a410(s16 channelIndex, const char* name);
 void sdkSndStartStream(s32 bank, s32 stream, s32 variant, s32 pan);
-s32 func_0010a500(s16 channelIndex);
+s32 H_Snd_IsChannelPlaying(s16 channel);
 void* H_Snd_StreamTaskUpdate(KwlnTask* task);
 void H_Snd_StreamTaskDestroy(KwlnTask* task);
 u32 H_Snd_StreamTaskIsFinished(KwlnTask* task);

@@ -166,7 +166,7 @@ u32 scrCommand_SWITCH()
 // FUN_0035B1B0
 u32 scrCommand_GET_TRIGGERED_BUTTONS(void)
 {
-    scrSetIntReturnVal(gPads[HPAD_PORT_1].btn[0].justPressed & scrGetIntPara(0));
+    scrSetIntReturnVal(gPads[HPAD_PORT_1].btn.justPressed & scrGetIntPara(0));
 
     return true;
 }
@@ -174,7 +174,7 @@ u32 scrCommand_GET_TRIGGERED_BUTTONS(void)
 // FUN_0035B1F0
 u32 scrCommand_GET_HELD_BUTTONS(void)
 {
-    scrSetIntReturnVal(gPads[HPAD_PORT_1].btn[0].pressed & scrGetIntPara(0));
+    scrSetIntReturnVal(gPads[HPAD_PORT_1].btn.pressed & scrGetIntPara(0));
 
     return true;
 }

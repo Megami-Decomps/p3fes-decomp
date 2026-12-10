@@ -232,8 +232,8 @@ u32 nmCmdListDraw(NmContext* ctx)
 /* Check the emulated stick direction only if the d-pad is not holding it. */
 static inline s32 nmCursorInputHeld(u16 directionMask)
 {
-    return (gPads[HPAD_PORT_1].btn[0].pressed & directionMask) != 0 ||
-           (gPads[HPAD_PORT_1].btn[1].justPressed & directionMask) != 0;
+    return (gPads[HPAD_PORT_1].btn.pressed & directionMask) != 0 ||
+           (gPads[HPAD_PORT_1].virtualBtn.pressed & directionMask) != 0;
 }
 
 /* As in nmCmdListCursorDown, keep the advanced selection visible. This caller uses
@@ -279,26 +279,26 @@ u32 nmCmdListUpdateInput(NmContext* ctx)
     flags = mgr->flags;
     if ((flags & NMCMD_FLAG_ACCEPTS_INPUT) != 0 && (flags & NMCMD_FLAG_INPUT_LOCKED) == 0) {
         if ((flags & NMCMD_FLAG_HORIZONTAL) != 0) {
-            if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_LEFT) ||
-                (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_LEFT)) {
+            if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT) ||
+                (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_LEFT)) {
                 if (nmCmdListCursorUp(ctx) != NULL) {
                     mgr->flags |= NMCMD_FLAG_MOVED_UP;
                 }
-            } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_RIGHT) ||
-                       (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_RIGHT)) {
+            } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) ||
+                       (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_RIGHT)) {
                 node = nmAdvanceCursorAndScroll(ctx);
                 if (node != NULL) {
                     mgr->flags |= NMCMD_FLAG_MOVED_DOWN;
                 }
             }
         } else {
-            if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_UP) ||
-                (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_UP)) {
+            if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) ||
+                (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_UP)) {
                 if (nmCmdListCursorUp(ctx) != NULL) {
                     mgr->flags |= NMCMD_FLAG_MOVED_UP;
                 }
-            } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_DOWN) ||
-                       (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_DOWN)) {
+            } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) ||
+                       (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN)) {
                 node = nmAdvanceCursorAndScroll(ctx);
                 if (node != NULL) {
                     mgr->flags |= NMCMD_FLAG_MOVED_DOWN;
@@ -308,8 +308,8 @@ u32 nmCmdListUpdateInput(NmContext* ctx)
 
         flags = mgr->flags;
         if ((flags & NMCMD_FLAG_MOVED_UP) == 0 && (flags & NMCMD_FLAG_MOVED_DOWN) == 0) {
-            if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_L2) ||
-                (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_L2)) {
+            if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_L2) ||
+                (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_L2)) {
                 NmManager* pageMgr;
 
                 node = NULL;
@@ -326,21 +326,21 @@ u32 nmCmdListUpdateInput(NmContext* ctx)
                 if (node != NULL) {
                     mgr->flags |= NMCMD_FLAG_PAGED_UP;
                 }
-            } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_R2) ||
-                       (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_R2)) {
+            } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_R2) ||
+                       (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_R2)) {
                 if (FUN_003c5c50(ctx) != NULL) {
                     mgr->flags |= NMCMD_FLAG_PAGED_DOWN;
                 }
-            } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) ||
-                       (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_CROSS)) {
+            } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) ||
+                       (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS)) {
                 mgr->flags |= NMCMD_FLAG_CONFIRMED;
-            } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) ||
-                       (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_CIRCLE)) {
+            } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) ||
+                       (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CIRCLE)) {
                 mgr->flags |= NMCMD_FLAG_CANCELLED;
             } else if (flags & NMCMD_FLAG_HORIZONTAL) {
                 held = 1;
-                if (!(gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_LEFT) &&
-                    !(gPads[HPAD_PORT_1].btn[1].justPressed & HPAD_BTN_LEFT)) {
+                if (!(gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_LEFT) &&
+                    !(gPads[HPAD_PORT_1].virtualBtn.pressed & HPAD_BTN_LEFT)) {
                     held = 0;
                 }
                 if (!held && !nmCursorInputHeld(HPAD_BTN_RIGHT)) {
@@ -348,8 +348,8 @@ u32 nmCmdListUpdateInput(NmContext* ctx)
                 }
             } else {
                 held = 1;
-                if (!(gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_UP) &&
-                    !(gPads[HPAD_PORT_1].btn[1].justPressed & HPAD_BTN_UP)) {
+                if (!(gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_UP) &&
+                    !(gPads[HPAD_PORT_1].virtualBtn.pressed & HPAD_BTN_UP)) {
                     held = 0;
                 }
                 if (!held && !nmCursorInputHeld(HPAD_BTN_DOWN)) {

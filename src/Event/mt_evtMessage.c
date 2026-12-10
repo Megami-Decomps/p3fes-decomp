@@ -417,7 +417,7 @@ u32 evtMessageCardTexturesReady(EvtMessageWork* work)
     load = &work->textures[i];
     if (*load == NULL) {
       source = &work->textureRequests[i];
-      texture = func_0010c3a0(*source, &state, NULL);
+      texture = hsfdAsyncTakeResult(*source, &state, NULL);
       if (state == 1) {
         *load = texture;
         *source = NULL;

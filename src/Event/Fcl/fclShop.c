@@ -4088,10 +4088,10 @@ NmCallback fclShopBuyNodeUpdate(NmContext *ctx, NmNode *node)
             work->flags |= 1;
             sdkSndStartStream(0, 0, 0, 2);
         } else if ((nmCmdListGetStatus(list) & 1) != 0 &&
-                   ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_L1) != 0 ||
-                    (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_L1) != 0 ||
-                    (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_R1) != 0 ||
-                    (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_R1) != 0)) {
+                   ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_L1) != 0 ||
+                    (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_L1) != 0 ||
+                    (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_R1) != 0 ||
+                    (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_R1) != 0)) {
             s32 mode = shop->mode;
             if (mode != 0 && mode != 1) {
                 break;
@@ -4748,8 +4748,8 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
             FUN_003efde0(0, 14);
             fclShopPlayScreenPanel(nmSeqGetExtra(gFclShopContext), 5, 0);
             fclShopPlayScreenPanel(nmSeqGetExtra(gFclShopContext), 9, 1);
-        } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_TRIANGLE) != 0 ||
-                   (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_TRIANGLE) != 0) {
+        } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_TRIANGLE) != 0 ||
+                   (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_TRIANGLE) != 0) {
             FclShopSkillNode *candidate;
             sdkSndStartStream(0, 0, 0, 3);
             work->phase = 7;
@@ -4787,8 +4787,8 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
         fclShopPlayScreenPanel(nmSeqGetExtra(gFclShopContext), 10, 0);
         /* fall through */
     case 8:
-        if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0 ||
-            (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_CIRCLE) != 0) {
+        if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0 ||
+            (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CIRCLE) != 0) {
             fclShopPlayScreenPanel(nmSeqGetExtra(gFclShopContext), 9, 0);
             fclShopPlayScreenPanel(nmSeqGetExtra(gFclShopContext), 10, 1);
             sdkSndStartStream(0, 0, 0, 4);
@@ -4807,8 +4807,8 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
         fclShopPlayScreenPanel(nmSeqGetExtra(gFclShopContext), 11, 0);
         /* fall through */
     case 12:
-        if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) != 0 ||
-            (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_CROSS) != 0) {
+        if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0 ||
+            (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS) != 0) {
             FclShopListNode *itemRow;
             s16 slot;
             sdkSndStartStream(0, 0, 0, 1);
@@ -4828,8 +4828,8 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
                     work->phase = 13;
                 }
             }
-        } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0 ||
-                   (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_CIRCLE) != 0) {
+        } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0 ||
+                   (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CIRCLE) != 0) {
             sdkSndStartStream(0, 0, 0, 2);
             work->phase = 5;
             nmCmdListRequestOpen(work->extra);
@@ -5775,7 +5775,7 @@ NmCallback fclShopBookNodeUpdate(NmContext* ctx, NmNode* node)
             work->flags |= 1;
             break;
         }
-        if ((gPads[HPAD_PORT_1].btn[0].justPressed & 4) != 0 || (gPads[HPAD_PORT_1].btn[1].released & 4) != 0)
+        if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_L1) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_L1) != 0)
         {
             if (work->cursor == 1)
             {
@@ -5785,7 +5785,7 @@ NmCallback fclShopBookNodeUpdate(NmContext* ctx, NmNode* node)
             work->cursor = 0;
             break;
         }
-        if ((gPads[HPAD_PORT_1].btn[0].justPressed & 8) != 0 || (gPads[HPAD_PORT_1].btn[1].released & 8) != 0)
+        if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_R1) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_R1) != 0)
         {
             if (work->cursor == 0)
             {
@@ -6023,8 +6023,8 @@ NmCallback fclShopBookRegistNodeUpdate(u32 contextHandle, NmNode* nodeHandle)
 
           nmMesWindowReleaseCurrent();
         } else {
-          if (((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_SQUARE) != 0) ||
-              ((gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_SQUARE) != 0)) {
+          if (((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_SQUARE) != 0) ||
+              ((gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_SQUARE) != 0)) {
             sdkSndStartStream(0, 0, 0, 1);
 
             nmCmdListLockInput(owner);
@@ -6057,14 +6057,14 @@ NmCallback fclShopBookRegistNodeUpdate(u32 contextHandle, NmNode* nodeHandle)
     /* Fall through. */
     case 4:
 
-      if (((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) != 0) ||
-          ((gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_CROSS) != 0)) {
+      if (((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) ||
+          ((gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS) != 0)) {
         sdkSndStartStream(0, 0, 0, 1);
 
         work->state = 5;
       } else {
-        if (((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) ||
-            ((gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_CIRCLE) != 0)) {
+        if (((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) ||
+            ((gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CIRCLE) != 0)) {
           sdkSndStartStream(0, 0, 0, 2);
 
           work->state = 1;
@@ -6075,8 +6075,8 @@ NmCallback fclShopBookRegistNodeUpdate(u32 contextHandle, NmNode* nodeHandle)
 
           fclShopPlayScreenPanel(context, 0x10, 1);
         } else {
-          if (((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_L1) != 0) ||
-              ((gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_L1) != 0)) {
+          if (((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_L1) != 0) ||
+              ((gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_L1) != 0)) {
             answer = FUN_003c9ee0(ui->personaPanel);
 
             if (answer == 0) {
@@ -6093,8 +6093,8 @@ NmCallback fclShopBookRegistNodeUpdate(u32 contextHandle, NmNode* nodeHandle)
               }
             }
           } else {
-            if (((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_R1) != 0) ||
-                ((gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_R1) != 0)) {
+            if (((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_R1) != 0) ||
+                ((gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_R1) != 0)) {
               answer = FUN_003c9ee0(ui->personaPanel);
               if (answer != 1) {
                 break;

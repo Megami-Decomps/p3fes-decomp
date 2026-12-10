@@ -201,7 +201,7 @@ extern void func_003c9790(s32 mode);
 extern void nmMesWindowSetCurrentValue(s32 slot, u32 value, u32 format);
 extern void sdkSndStartStream(s32 a0, s32 a1, s32 a2, s32 a3);
 extern void H_Snd_PlayBgm(s32 id, s32 restart);
-extern void func_0010a370(s32 mode, const char* name);
+extern void H_Snd_PlayFile(s32 mode, const char* name);
 extern void brLvpnlUpdate(void);
 extern void brpPersonaUpdate(void);
 extern void brpParamUpdate(void);
@@ -421,9 +421,9 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
             switch (work->subState28)
             {
                 case 0:
-                    input = gPads[HPAD_PORT_1].btn[0].justPressed;
+                    input = gPads[HPAD_PORT_1].btn.justPressed;
                     if ((input & 0x40) != 0 ||
-                        (gPads[HPAD_PORT_1].btn[0].pressed & 0x10) != 0 ||
+                        (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_TRIANGLE) != 0 ||
                         (input & 0x20) != 0)
                     {
                         if (work->nextMode == 0)
@@ -814,7 +814,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                         H_Fade_SetType(2);
                         H_Fade_FadeIn();
                     }
-                    func_0010a370(3, "SOUND2\\EVENT\\EVE_530.ADX");
+                    H_Snd_PlayFile(3, "SOUND2\\EVENT\\EVE_530.ADX");
                     work->selection = 5;
                     break;
 
@@ -1163,7 +1163,7 @@ void brRootStartHeroLevelUp(void)
     brHero00262790();
     func_00275a90();
     work->flags |= 0x100000;
-    func_0010a370(3, "SOUND2\\EVENT\\EVE_530.ADX");
+    H_Snd_PlayFile(3, "SOUND2\\EVENT\\EVE_530.ADX");
     work->phase = 1;
 }
 
@@ -1706,7 +1706,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             {
                 break;
             }
-            if (HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, 0x9ff) || (gPads[HPAD_PORT_1].btn[0].pressed & 0x10) != 0)
+            if (HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, 0x9ff) || (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_TRIANGLE) != 0)
             {
                 sflRootCreateShuffleCommand();
             }
@@ -1729,7 +1729,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             }
             if (work->retryCount == 0xf)
             {
-                if (HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, 0x40) || (gPads[HPAD_PORT_1].btn[0].pressed & 0x10) != 0)
+                if (HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, 0x40) || (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_TRIANGLE) != 0)
                 {
                     sflCard00258a50();
                     work->state = 9;
@@ -1766,7 +1766,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
 
         case 11:
             if (sflCountIsActive() != 0 && !HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, 0x40) &&
-                (gPads[HPAD_PORT_1].btn[0].pressed & 0x10) == 0)
+                (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_TRIANGLE) == 0)
             {
                 break;
             }

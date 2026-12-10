@@ -79,11 +79,13 @@ typedef struct GslPoolAllocation
 
 extern s8 sFmGslCacheInitialized;
 
-/* Measured: FUN_003b41a0 nd 182 -> 0 with loop invariants. */
+/* Measured: fmGslContCacheInit nd 182 -> 0 with loop invariants. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Builds the glyph-cell cache: allocates columns x rows cells (and optional storage per cell), links them into a free
+ * list and records the cell size and counts; does nothing when the cache already exists. */
 // FUN_003B41A0
-u32 FUN_003b41a0(u32 unused, s32 columns, s32 rows, s32 width, s32 height, s32 stride)
+u32 fmGslContCacheInit(u32 unused, s32 columns, s32 rows, s32 cellWidth, s32 cellHeight, s32 storageStride)
 {
     GslListNode* nodes;
     u8* storage = NULL;
@@ -96,15 +98,15 @@ u32 FUN_003b41a0(u32 unused, s32 columns, s32 rows, s32 width, s32 height, s32 s
     if (sFmGslCache.head != NULL && sFmGslCacheInitialized != 0) {
         return 0;
     }
-    sFmGslCache.width = width;
-    sFmGslCache.height = height;
-    sFmGslCache.halfArea = width * height / 2;
+    sFmGslCache.width = cellWidth;
+    sFmGslCache.height = cellHeight;
+    sFmGslCache.halfArea = cellWidth * cellHeight / 2;
     sFmGslCache.available = columns * rows;
     sFmGslCache.capacity = sFmGslCache.available;
     sFmGslCache.head = sFmGslCache.nodes = nodes = RwMalloc(sFmGslCache.capacity * sizeof(*nodes), 0x40000);
     K_ASSERT(nodes != NULL, 0x51);
-    if (stride != 0) {
-        sFmGslCache.storage = RwMalloc(stride * sFmGslCache.available, 0x40000);
+    if (storageStride != 0) {
+        sFmGslCache.storage = RwMalloc(storageStride * sFmGslCache.available, 0x40000);
         storage = sFmGslCache.storage;
         K_ASSERT(storage != NULL, 0x57);
     }
@@ -123,16 +125,16 @@ u32 FUN_003b41a0(u32 unused, s32 columns, s32 rows, s32 width, s32 height, s32 s
         for (x = 0; x < columns; x++) {
             GslListNode* node = &sFmGslCache.head[index];
             if (node == NULL) {
-                FUN_003b44a0();
+                fmGslContCacheDestroy();
                 return 0;
             }
             node->index = index;
-            node->left = x * width * 16;
-            node->top = y * height * 16;
-            node->right = node->left + width * 16;
-            node->bottom = node->top + height * 16;
+            node->left = x * cellWidth * 16;
+            node->top = y * cellHeight * 16;
+            node->right = node->left + cellWidth * 16;
+            node->bottom = node->top + cellHeight * 16;
             if (storage != NULL) {
-                node->storage = storage + index * stride;
+                node->storage = storage + index * storageStride;
             } else {
                 node->storage = NULL;
             }
@@ -145,7 +147,7 @@ u32 FUN_003b41a0(u32 unused, s32 columns, s32 rows, s32 width, s32 height, s32 s
 #pragma pop
 
 // FUN_003B44A0
-u8 FUN_003b44a0(void)
+u8 fmGslContCacheDestroy(void)
 {
   if (sFmGslCache.head == NULL) {
     return 0;
@@ -156,7 +158,7 @@ u8 FUN_003b44a0(void)
   return 1;
 }
 // FUN_003B4520
-GslListNode* FUN_003b4520(void)
+GslListNode* fmGslContCacheAllocCell(void)
 {
   GslListNode* node;
   node = sFmGslCache.head->next;
@@ -174,20 +176,20 @@ GslListNode* FUN_003b4520(void)
 /* Returns the incremented node count. Retail leaves it live in $v0 at the jr,
  * which is why every void form colours the whole global-load chain $v1/$a0
  * instead of retail's $v0/$v1 (nd11 floor). Callers discard the result. */
-s32 FUN_003b4580(GslListNode* node)
+s32 fmGslContCacheFreeCell(GslListNode* cell)
 {
   GslListNode *head;
   GslListNode *next;
   s32 count;
-  if (node == 0) {
+  if (cell == 0) {
     K_Assert("fmGslCont.c",0xc2);
   }
   head = sFmGslCache.head;
   next = head->next;
-  node->prev = head;
-  node->next = next;
-  head->next = node;
-  next->prev = node;
+  cell->prev = head;
+  cell->next = next;
+  head->next = cell;
+  next->prev = cell;
   count = sFmGslCache.available + 1;
   sFmGslCache.available = count;
   return count;
@@ -196,7 +198,7 @@ s32 FUN_003b4580(GslListNode* node)
 // measured: opt_propagation off preserves the allocation and size registers, nd 11 -> 0.
 #pragma opt_propagation off
 // FUN_003B45F0
-GslPoolNode* FUN_003b45f0(int payloadSize, int count)
+GslPoolNode* fmGslContAllocNodes(int payloadSize, int count)
 {
   GslPoolAllocation* base;
   GslPoolNode* next;
@@ -356,6 +358,7 @@ void fmGslContPoolInit(FmGslContPool* pool, void* nodes, s32 count, s32 stride)
     pool->unusedHead = nodes;
     pool->unusedTail = current;
 }
+/* Takes the first unused record of a pool, appends it to the used list and returns it (NULL when none is free). */
 // FUN_003B49A0
 void* fmGslContPoolAlloc(FmGslContPool* pool)
 {
@@ -395,6 +398,7 @@ void* fmGslContPoolAlloc(FmGslContPool* pool)
     return node;
 }
 
+/* Moves a record from the used list back to the end of the pool's unused list. */
 // FUN_003B4A20
 void fmGslContPoolUnlink(void* entry, FmGslContPool* pool)
 {
@@ -434,10 +438,11 @@ void fmGslContPoolUnlink(void* entry, FmGslContPool* pool)
     }
 }
 
-/* W377 six-knob/pair probe: opt_loop_invariants on improved FUN_003b4a90 from nd139/object160 to nd8/object164; window=176. */
+/* W377 six-knob/pair probe: opt_loop_invariants on improved fmGslContScaleColors from nd139/object160 to nd8/object164; window=176. */
 #pragma opt_loop_invariants on
+/* Scales `count` RGBA colours by per-channel 16.16 factors (clamped to 255) and sets the same alpha on all. */
 // FUN_003B4A90
-void FUN_003b4a90(ItfMesRgba* out, int scaleR, int scaleG, int scaleB, int alpha, ItfMesRgba* in, int count)
+void fmGslContScaleColors(ItfMesRgba* dst, int scaleR, int scaleG, int scaleB, int alpha, ItfMesRgba* src, int count)
 {
   int red;
   int green;
@@ -445,9 +450,9 @@ void FUN_003b4a90(ItfMesRgba* out, int scaleR, int scaleG, int scaleB, int alpha
   int limit;
   limit = 0xff0000;
   while (0 < count) {
-    red = scaleR * in->r;
-    green = scaleG * in->g;
-    blue = scaleB * in->b;
+    red = scaleR * src->r;
+    green = scaleG * src->g;
+    blue = scaleB * src->b;
     if (limit < red) {
       red = limit;
     }
@@ -457,20 +462,22 @@ void FUN_003b4a90(ItfMesRgba* out, int scaleR, int scaleG, int scaleB, int alpha
     if (limit < blue) {
       blue = limit;
     }
-    out->r = red >> 0x10;
-    out->g = green >> 0x10;
-    out->b = blue >> 0x10;
-    out->a = alpha;
+    dst->r = red >> 0x10;
+    dst->g = green >> 0x10;
+    dst->b = blue >> 0x10;
+    dst->a = alpha;
     count = count + -1;
-    in = in + 1;
-    out = out + 1;
+    src = src + 1;
+    dst = dst + 1;
   }
 }
 #pragma opt_loop_invariants reset
 /* measured: retail hoists the vertex table base and the Z constant out of the 4-vertex loop. */
 #pragma opt_loop_invariants on
+/* Draws one Gouraud-shaded quad (triangle fan) from index lists into a position and a colour table, with untextured
+ * alpha blending. */
 // FUN_003B4B40
-void FUN_003b4b40(const void* vertices, const ItfMesRgba* colors, const u8* positionIndices, const u8* colorIndices, u32 frameColor, s32 mode)
+void fmGslContDrawGouraudQuad(const void* vertices, const ItfMesRgba* colors, const u8* positionIndices, const u8* colorIndices, u32 frameColor, s32 mode)
 {
   const s32* positions = vertices;
   const s32* position;
@@ -510,6 +517,7 @@ void FUN_003b4b40(const void* vertices, const ItfMesRgba* colors, const u8* posi
   RwIm2DRenderPrimitive(rwPRIMTYPETRIFAN, DAT_0095aec0, 4);
 }
 #pragma opt_loop_invariants reset
+/* Draws a bar of three quads whose left and right end strips fade from transparent to the colour's alpha. */
 // FUN_003B4D10
 void FUN_003b4d10(s32* rect, ItfMesRgba* color, u32 frameColor, s32 edge, s32 mode)
 {
@@ -533,17 +541,17 @@ void FUN_003b4d10(s32* rect, ItfMesRgba* color, u32 frameColor, s32 edge, s32 mo
   positions[5] = rect[3];
   positions[6] = positions[0];
   positions[7] = positions[5];
-  FUN_003b4b40(positions, colors, &DAT_007cd52c, DAT_006a2a28, frameColor, mode);
+  fmGslContDrawGouraudQuad(positions, colors, &DAT_007cd52c, DAT_006a2a28, frameColor, mode);
   positions[0] = positions[0] + edge;
   positions[2] = positions[2] + inner;
   positions[4] = positions[4] + inner;
   positions[6] = positions[6] + edge;
-  FUN_003b4b40(positions, colors, &DAT_007cd52c, DAT_006a2a2c, frameColor, mode);
+  fmGslContDrawGouraudQuad(positions, colors, &DAT_007cd52c, DAT_006a2a2c, frameColor, mode);
   positions[0] = positions[0] + inner;
   positions[2] = positions[2] + edge;
   positions[4] = positions[4] + edge;
   positions[6] = positions[6] + inner;
-  FUN_003b4b40(positions, colors, &DAT_007cd52c, DAT_006a2a30, frameColor, mode);
+  fmGslContDrawGouraudQuad(positions, colors, &DAT_007cd52c, DAT_006a2a30, frameColor, mode);
 }
 // FUN_003B4E90
 

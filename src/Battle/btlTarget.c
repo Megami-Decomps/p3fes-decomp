@@ -724,15 +724,15 @@ void btlTargetUpdateRushToggle(void)
         return;
     mode = flagsValue & 0x2000;
     if (mode != 0) {
-        if (((gPads[HPAD_PORT_1].btn[0].justPressed & 0x10) != 0) ||
-            ((gPads[HPAD_PORT_1].btn[1].released & 0x10) != 0) ||
-            ((gPads[HPAD_PORT_1].btn[0].justPressed & 0x20) != 0) ||
-            ((gPads[HPAD_PORT_1].btn[1].released & 0x20) != 0)) {
+        if (((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_TRIANGLE) != 0) ||
+            ((gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_TRIANGLE) != 0) ||
+            ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) ||
+            ((gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CIRCLE) != 0)) {
             btlTargetSetRushMode(flags, mode, 0);
         }
     } else {
-        if (((gPads[HPAD_PORT_1].btn[0].justPressed & 0x10) != 0) ||
-            ((gPads[HPAD_PORT_1].btn[1].released & 0x10) != 0)) {
+        if (((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_TRIANGLE) != 0) ||
+            ((gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_TRIANGLE) != 0)) {
             btlTargetSetRushMode(flags, mode, 1);
         }
     }

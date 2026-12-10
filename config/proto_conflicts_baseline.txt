@@ -12,6 +12,7 @@ H_Cursor_SetZOffset | 1
 H_Dbprt_FmtZOff3D | 1
 H_Snd_CreateStreamTask | 2
 H_Snd_PlayBgm | 1
+H_Snd_PlayFile | 1
 H_Snd_StreamTaskIsFinished | 1
 K_Clump_MatUsrDataGetInt | 1
 K_Draw_CreateColorBoxTask | 1
@@ -90,7 +91,6 @@ fclCombineList003db580 | 1
 fclDestroyMessage | 5
 frFontSetListSlot | 1
 func_0010a240 | 1
-func_0010a370 | 1
 func_00116f10 | 1
 func_001712d0 | 1
 func_001720c0 | 1

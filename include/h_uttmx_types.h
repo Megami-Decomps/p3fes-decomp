@@ -66,15 +66,15 @@ typedef struct HSfdDecodeSlot
     s32 outputHandle;      // 0x10
     s32 decodeHandle;      // 0x14
     s32 status;            // 0x18
-    void* input;           // 0x1C
+    void* hdAddress;       // 0x1C
     u32 inputSize;         // 0x20
-    void* intermediate;    // 0x24
+    void* bdAddress;       // 0x24
     u32 intermediateSize;  // 0x28
-    void* output;          // 0x2C
+    void* sqAddress;       // 0x2C
     u32 outputSize;        // 0x30
-    void* resource;        // 0x34
-    void* aux;             // 0x38
-    void* sourceData;      // 0x3C
+    void* hdSource;        // 0x34
+    void* bdSource;        // 0x38
+    void* sqSource;        // 0x3C
     void* completion;      // 0x40
 } HSfdDecodeSlot;
 typedef struct HSfdQueueEntry

@@ -397,7 +397,7 @@ void func_002e2d00(u16 voiceId)
 void func_002e2d40(void)
 
 {
-  func_0010a100(2,0,8);
+  H_Snd_StopChannelFade(2,0,8);
   return;
 }
 
@@ -516,7 +516,7 @@ u32 func_002e3010(void* workData)
     work->state = 1;
   }
   if ((work->flags & 1) != 0) {
-    status = func_0010a500((s16)work->channel);
+    status = H_Snd_IsChannelPlaying((s16)work->channel);
     if (status == 1) {
       return 0;
     }
@@ -5087,7 +5087,7 @@ u32 func_002ecf80(void* data)
     }
     break;
   case 2:
-    if (((gPads[HPAD_PORT_1].btn[0].justPressed & 0x40) != 0) || ((gPads[HPAD_PORT_1].btn[1].released & 0x40) != 0)) {
+    if (((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) || ((gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS) != 0)) {
       gBtl->voiceFadeDuration = 3;
       FUN_001FF3F0();
       packet = btlSoundCreateCueQueuePacket(1);

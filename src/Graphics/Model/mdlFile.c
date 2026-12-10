@@ -183,8 +183,8 @@ u32 func_0031c820(u16 param_1,u16 param_2,char* param_3);
 /* ---- plausible declarations ---- */
 extern void *func_0010e880(const TmxHeader *image);
 extern void sdkSndStartStream(s16 bank, s16 cue, s16 variant, s16 pan);
-extern s32 func_0010a500(s16 channelIndex);
-extern void H_Snd_FUN_0010a0e0(s16 bank, s16 cue);
+extern s32 H_Snd_IsChannelPlaying(s16 channel);
+extern void H_Snd_StopSeCue(s16 bankSlot, s16 cueSlot);
 extern const u16 DAT_0069b0d0[];
 typedef struct MdlCacheSlot {
     u32 lastUse; /* +0x0 */
@@ -1811,7 +1811,7 @@ void func_0031e8d0(MdlCueOwner *owner, u16 type, u16 id, void *data, u32 size)
                 chunkSize[chunkIndex] = header.size;
                 source = payload + ((header.size + 0x3f) / 64) * 0x40;
             }
-            H_Snd_FUN_00109ae0((s16)owner->cue->channel, chunkData[0], chunkSize[0], chunkData[1], chunkSize[1],
+            H_Snd_LoadBankFromMemory((s16)owner->cue->channel, chunkData[0], chunkSize[0], chunkData[1], chunkSize[1],
                                chunkData[2], chunkSize[2]);
             owner->cue->flags |= 8;
             owner->cue->flags |= 2;
@@ -1873,10 +1873,10 @@ u32 func_0031ebe0(MdlCueOwner *owner)
                 data0 = H_Cdvd_ArchiveGetFile(owner->cue->request, 0, &size0);
                 data1 = H_Cdvd_ArchiveGetFile(owner->cue->request, 1, &size1);
                 data2 = H_Cdvd_ArchiveGetFile(owner->cue->request, 2, &size2);
-                H_Snd_FUN_00109ae0((s16)owner->cue->channel, data0, size0, data1, size1, data2, size2);
+                H_Snd_LoadBankFromMemory((s16)owner->cue->channel, data0, size0, data1, size1, data2, size2);
                 owner->cue->flags |= 8;
             } else {
-                if (H_Snd_FUN_00109df0((s16)cue->channel) == 0) {
+                if (H_Snd_IsBankSlotReady((s16)cue->channel) == 0) {
                     return 0;
                 }
                 if (owner->cue->request != 0) {
@@ -2019,7 +2019,7 @@ void func_0031ef80(MdlCueOwner* owner, s16 slot, u16 delay)
                         count++;
                     }
                 }
-                if (count > 0 && (slot != 2 || owner->slot != slot || func_0010a500(3) == 0))
+                if (count > 0 && (slot != 2 || owner->slot != slot || H_Snd_IsChannelPlaying(3) == 0))
                 {
                     owner->startType = 3;
                     owner->startDelay = row->delay + delay;
@@ -2058,7 +2058,7 @@ void func_0031ef80(MdlCueOwner* owner, s16 slot, u16 delay)
                                 count++;
                             }
                         }
-                        if (count > 0 && (slot != 2 || owner->slot != slot || func_0010a500(4) == 0))
+                        if (count > 0 && (slot != 2 || owner->slot != slot || H_Snd_IsChannelPlaying(4) == 0))
                         {
                             owner->startType = 4;
                             owner->startDelay = row->delay + delay;
@@ -2106,7 +2106,7 @@ void func_0031ef80(MdlCueOwner* owner, s16 slot, u16 delay)
             }
             if (slot == 4 || slot == 5)
             {
-                if (H_Snd_FUN_00109df0((s16)owner->cue->channel) != 0)
+                if (H_Snd_IsBankSlotReady((s16)owner->cue->channel) != 0)
                 {
                     owner->rampFrom = owner->cue->channel;
                     owner->rampDelay = delay;
@@ -2162,7 +2162,7 @@ void FUN_0031f5c0(MdlCueOwner *owner)
             }
         } else if (owner->rampDelay == -2) {
             if (owner->rampActive >= 0) {
-                H_Snd_FUN_0010a0e0(owner->rampActive, owner->rampTo);
+                H_Snd_StopSeCue(owner->rampActive, owner->rampTo);
                 owner->rampActive = -1;
             }
             owner->rampDelay = -1;

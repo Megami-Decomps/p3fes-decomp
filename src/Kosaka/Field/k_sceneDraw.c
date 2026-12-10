@@ -12,7 +12,7 @@
 #include "Kosaka/Field/k_dungeon.h"
 #include "Kosaka/Field/k_majorIds.h"
 #include "Kosaka/Field/k_minorIds.h"
-extern RwRGBA* func_001985d0(void);
+extern RwRGBA* kwlnGetFieldBaseClearColor(void);
 #include "Graphics/Model/mdlManager.h"
 #include "Scene/mt_scene.h"
 #include "Scene/resrcManager.h"
@@ -186,14 +186,14 @@ void* K_SceneDraw_UpdateDrwTrnsFldSrtTask(KwlnTask* drwTrnsFldSrtTask)
     kwlnGetDirectionalLight()->object.object.flags = 3;
     kwlnGetDirectionalLight();
 
-    RpWorldRemoveLight(kwlnGetWorld(gCurrWorldIdx), func_00198580());
+    RpWorldRemoveLight(kwlnGetWorld(gCurrWorldIdx), kwlnGetSecondaryLight());
     if (RwCameraBeginUpdate(kwlnGetMainCamera()) != NULL)
     {
         K_FldFrame_DrawSortedTransNodes(&gKClumpBlendList);
         RwCameraEndUpdate(kwlnGetMainCamera());
     }
 
-    RpWorldAddLight(kwlnGetWorld(gCurrWorldIdx), func_00198580());
+    RpWorldAddLight(kwlnGetWorld(gCurrWorldIdx), kwlnGetSecondaryLight());
     RpLightSetColor(kwlnGetAmbientLight(), &ambientColor);
     RpLightSetColor(kwlnGetDirectionalLight(), &directionalColor);
     RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent,
@@ -232,7 +232,7 @@ void* K_SceneDraw_UpdateDrwOpcFldObjTask(KwlnTask* drwOpcFldObjTask)
         return KWLNTASK_CONTINUE;
     }
 
-    RpWorldRemoveLight(kwlnGetWorld(gCurrWorldIdx), func_00198580());
+    RpWorldRemoveLight(kwlnGetWorld(gCurrWorldIdx), kwlnGetSecondaryLight());
     RpLightSetColor(kwlnGetAmbientLight(), K_Scene_GetFldAmbLightColor());
     RpLightSetColor(kwlnGetDirectionalLight(), K_Scene_GetFldDirLightColor());
     RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent,
@@ -266,7 +266,7 @@ void* K_SceneDraw_UpdateDrwOpcFldObjTask(KwlnTask* drwOpcFldObjTask)
         K_Assert("k_sceneDraw.c", 0x100);
     }
 
-    RpWorldAddLight(kwlnGetWorld(gCurrWorldIdx), func_00198580());
+    RpWorldAddLight(kwlnGetWorld(gCurrWorldIdx), kwlnGetSecondaryLight());
     RpLightSetColor(kwlnGetAmbientLight(), &ambientColor);
     RpLightSetColor(kwlnGetDirectionalLight(), &directionalColor);
     RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent,
@@ -326,7 +326,7 @@ s32 K_SceneDraw_DrawTransFldObjects(KwlnTask* task)
         return 0;
     }
     
-        RpWorldRemoveLight(kwlnGetWorld(gCurrWorldIdx), func_00198580());
+        RpWorldRemoveLight(kwlnGetWorld(gCurrWorldIdx), kwlnGetSecondaryLight());
         RpLightSetColor(kwlnGetAmbientLight(), K_Scene_GetFldAmbLightColor());
         RpLightSetColor(kwlnGetDirectionalLight(), K_Scene_GetFldDirLightColor());
         RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent,
@@ -368,7 +368,7 @@ s32 K_SceneDraw_DrawTransFldObjects(KwlnTask* task)
             K_Assert("k_sceneDraw.c", 0x151);
         }
 
-        RpWorldAddLight(kwlnGetWorld(gCurrWorldIdx), func_00198580());
+        RpWorldAddLight(kwlnGetWorld(gCurrWorldIdx), kwlnGetSecondaryLight());
         RpLightSetColor(kwlnGetAmbientLight(), &ambientColor);
         RpLightSetColor(kwlnGetDirectionalLight(), &directionalColor);
         RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent,
@@ -407,7 +407,7 @@ s32 K_SceneDraw_DrawTransFldObjPreChar(KwlnTask* task)
     {
         return 0;
     }
-        RpWorldRemoveLight(kwlnGetWorld(gCurrWorldIdx), func_00198580());
+        RpWorldRemoveLight(kwlnGetWorld(gCurrWorldIdx), kwlnGetSecondaryLight());
         RpLightSetColor(kwlnGetAmbientLight(), K_Scene_GetFldAmbLightColor());
         RpLightSetColor(kwlnGetDirectionalLight(), K_Scene_GetFldDirLightColor());
         RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent,
@@ -449,7 +449,7 @@ s32 K_SceneDraw_DrawTransFldObjPreChar(KwlnTask* task)
             K_Assert("k_sceneDraw.c", 0x198);
         }
 
-        RpWorldAddLight(kwlnGetWorld(gCurrWorldIdx), func_00198580());
+        RpWorldAddLight(kwlnGetWorld(gCurrWorldIdx), kwlnGetSecondaryLight());
         RpLightSetColor(kwlnGetAmbientLight(), &ambientColor);
         RpLightSetColor(kwlnGetDirectionalLight(), &directionalColor);
         RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent,
@@ -531,8 +531,8 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
     ambientColor = kwlnGetAmbientLight()->color;
     directionalColor = kwlnGetDirectionalLight()->color;
     directionalMatrix = ((RwFrame*)kwlnGetDirectionalLight()->object.object.parent)->modelling;
-    secondaryDirectionalColor = func_00198580()->color;
-    secondaryDirectionalMatrix = ((RwFrame*)func_00198580()->object.object.parent)->modelling;
+    secondaryDirectionalColor = kwlnGetSecondaryLight()->color;
+    secondaryDirectionalMatrix = ((RwFrame*)kwlnGetSecondaryLight()->object.object.parent)->modelling;
     memset(charList, 0, sizeof(charList));
 
     charCount = 0;
@@ -556,17 +556,17 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
     for (index = charCount - 1; index >= 0; index--)
     {
         RpLightSetColor(kwlnGetAmbientLight(), &charLight->ambientColor);
-        RpLightSetColor(func_00198580(), &charLight->directionalColor);
-        RwFrameTransform((RwFrame*)func_00198580()->object.object.parent,
+        RpLightSetColor(kwlnGetSecondaryLight(), &charLight->directionalColor);
+        RwFrameTransform((RwFrame*)kwlnGetSecondaryLight()->object.object.parent,
                          &charLight->directionalMat,
                          rwCOMBINEREPLACE);
         flags = charList[index]->base.flags;
         if (flags & SCENEDRAW_RESRC_FLAG_CUSTOM_LIGHT)
         {
             RpLightSetColor(kwlnGetAmbientLight(), &charList[index]->ambientColor);
-            RpLightSetColor(func_00198580(), &charList[index]->customDirColor);
+            RpLightSetColor(kwlnGetSecondaryLight(), &charList[index]->customDirColor);
             RpLightSetColor(kwlnGetDirectionalLight(), &charList[index]->lightColor);
-            RwFrameTransform((RwFrame*)func_00198580()->object.object.parent,
+            RwFrameTransform((RwFrame*)kwlnGetSecondaryLight()->object.object.parent,
                              &charList[index]->customDirMat,
                              rwCOMBINEREPLACE);
             RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent,
@@ -628,9 +628,9 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
     if (npcRes != NULL)
     {
         RpLightSetColor(kwlnGetAmbientLight(), &npcLight->ambColor);
-        RpLightSetColor(func_00198580(), &npcLight->dirColor);
+        RpLightSetColor(kwlnGetSecondaryLight(), &npcLight->dirColor);
         RpLightSetColor(kwlnGetDirectionalLight(), &npcLight->secondDirColor);
-        RwFrameTransform((RwFrame*)func_00198580()->object.object.parent,
+        RwFrameTransform((RwFrame*)kwlnGetSecondaryLight()->object.object.parent,
                          &npcLight->dirMat,
                          rwCOMBINEREPLACE);
         RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent,
@@ -698,9 +698,9 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
         if ((flags & SCENEDRAW_RESRC_FLAG_CUSTOM_LIGHT) && (flags & SCENEDRAW_RESRC_FLAG_VISIBLE))
         {
             RpLightSetColor(kwlnGetAmbientLight(), &customNpcRes->ambientColor);
-            RpLightSetColor(func_00198580(), &customNpcRes->customDirColor);
+            RpLightSetColor(kwlnGetSecondaryLight(), &customNpcRes->customDirColor);
             RpLightSetColor(kwlnGetDirectionalLight(), &customNpcRes->lightColor);
-            RwFrameTransform((RwFrame*)func_00198580()->object.object.parent,
+            RwFrameTransform((RwFrame*)kwlnGetSecondaryLight()->object.object.parent,
                              &customNpcRes->customDirMat,
                              rwCOMBINEREPLACE);
             RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent,
@@ -749,9 +749,9 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
         if ((flags & SCENEDRAW_RESRC_FLAG_VISIBLE) && (flags & SCENEDRAW_RESRC_FLAG_PERSONA))
         {
             RpLightSetColor(kwlnGetAmbientLight(), &modelUnk->ambientColor);
-            RpLightSetColor(func_00198580(), &modelUnk->secondaryColor);
+            RpLightSetColor(kwlnGetSecondaryLight(), &modelUnk->secondaryColor);
             RpLightSetColor(kwlnGetDirectionalLight(), &modelUnk->directionalColor);
-            RwFrameTransform((RwFrame*)func_00198580()->object.object.parent,
+            RwFrameTransform((RwFrame*)kwlnGetSecondaryLight()->object.object.parent,
                              &modelUnk->secondaryMat,
                              rwCOMBINEREPLACE);
             RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent,
@@ -774,9 +774,9 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
     }
 
     RpLightSetColor(kwlnGetAmbientLight(), &ambientColor);
-    RpLightSetColor(func_00198580(), &secondaryDirectionalColor);
+    RpLightSetColor(kwlnGetSecondaryLight(), &secondaryDirectionalColor);
     RpLightSetColor(kwlnGetDirectionalLight(), &directionalColor);
-    RwFrameTransform((RwFrame*)func_00198580()->object.object.parent,
+    RwFrameTransform((RwFrame*)kwlnGetSecondaryLight()->object.object.parent,
                      &secondaryDirectionalMatrix,
                      rwCOMBINEREPLACE);
     RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent,
@@ -842,8 +842,8 @@ void* K_SceneDraw_UpdateDrwTrnsNpcSrtTask(KwlnTask* drwTrnsNpcSrtTask)
     ambientColor = kwlnGetAmbientLight()->color;
     directionalColor = kwlnGetDirectionalLight()->color;
     directionalMatrix = ((RwFrame*)kwlnGetDirectionalLight()->object.object.parent)->modelling;
-    secondaryDirectionalColor = func_00198580()->color;
-    secondaryDirectionalMatrix = ((RwFrame*)func_00198580()->object.object.parent)->modelling;
+    secondaryDirectionalColor = kwlnGetSecondaryLight()->color;
+    secondaryDirectionalMatrix = ((RwFrame*)kwlnGetSecondaryLight()->object.object.parent)->modelling;
     memset(npcList, 0, sizeof(npcList));
 
     npcCount = 0;
@@ -871,9 +871,9 @@ void* K_SceneDraw_UpdateDrwTrnsNpcSrtTask(KwlnTask* drwTrnsNpcSrtTask)
             if (flags & SCENEDRAW_RESRC_FLAG_CUSTOM_LIGHT)
             {
                 RpLightSetColor(kwlnGetAmbientLight(), &npcList[npcCount]->ambientColor);
-                RpLightSetColor(func_00198580(), &npcList[npcCount]->customDirColor);
+                RpLightSetColor(kwlnGetSecondaryLight(), &npcList[npcCount]->customDirColor);
                 RpLightSetColor(kwlnGetDirectionalLight(), &npcList[npcCount]->lightColor);
-                RwFrameTransform((RwFrame*)func_00198580()->object.object.parent,
+                RwFrameTransform((RwFrame*)kwlnGetSecondaryLight()->object.object.parent,
                                  &npcList[npcCount]->customDirMat,
                                  rwCOMBINEREPLACE);
                 RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent,
@@ -883,9 +883,9 @@ void* K_SceneDraw_UpdateDrwTrnsNpcSrtTask(KwlnTask* drwTrnsNpcSrtTask)
             else
             {
                 RpLightSetColor(kwlnGetAmbientLight(), &npcLight->ambColor);
-                RpLightSetColor(func_00198580(), &npcLight->dirColor);
+                RpLightSetColor(kwlnGetSecondaryLight(), &npcLight->dirColor);
                 RpLightSetColor(kwlnGetDirectionalLight(), &npcLight->secondDirColor);
-                RwFrameTransform((RwFrame*)func_00198580()->object.object.parent,
+                RwFrameTransform((RwFrame*)kwlnGetSecondaryLight()->object.object.parent,
                                  &npcLight->dirMat,
                                  rwCOMBINEREPLACE);
                 RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent,
@@ -921,9 +921,9 @@ void* K_SceneDraw_UpdateDrwTrnsNpcSrtTask(KwlnTask* drwTrnsNpcSrtTask)
     }
 
     RpLightSetColor(kwlnGetAmbientLight(), &ambientColor);
-    RpLightSetColor(func_00198580(), &secondaryDirectionalColor);
+    RpLightSetColor(kwlnGetSecondaryLight(), &secondaryDirectionalColor);
     RpLightSetColor(kwlnGetDirectionalLight(), &directionalColor);
-    RwFrameTransform((RwFrame*)func_00198580()->object.object.parent,
+    RwFrameTransform((RwFrame*)kwlnGetSecondaryLight()->object.object.parent,
                      &secondaryDirectionalMatrix,
                      rwCOMBINEREPLACE);
     RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent,
@@ -952,8 +952,8 @@ void* K_SceneDraw_UpdateDrwPrsnaMdlTask(KwlnTask* drwPrsnaMdlTask)
     ambientColor = kwlnGetAmbientLight()->color;
     directionalColor = kwlnGetDirectionalLight()->color;
     directionalMatrix = ((RwFrame*)kwlnGetDirectionalLight()->object.object.parent)->modelling;
-    secondaryDirectionalColor = func_00198580()->color;
-    secondaryDirectionalMatrix = ((RwFrame*)func_00198580()->object.object.parent)->modelling;
+    secondaryDirectionalColor = kwlnGetSecondaryLight()->color;
+    secondaryDirectionalMatrix = ((RwFrame*)kwlnGetSecondaryLight()->object.object.parent)->modelling;
 
     while (modelUnk != NULL)
     {
@@ -962,9 +962,9 @@ void* K_SceneDraw_UpdateDrwPrsnaMdlTask(KwlnTask* drwPrsnaMdlTask)
             !(flags & SCENEDRAW_RESRC_FLAG_PERSONA))
         {
             RpLightSetColor(kwlnGetAmbientLight(), &modelUnk->ambientColor);
-            RpLightSetColor(func_00198580(), &modelUnk->secondaryColor);
+            RpLightSetColor(kwlnGetSecondaryLight(), &modelUnk->secondaryColor);
             RpLightSetColor(kwlnGetDirectionalLight(), &modelUnk->directionalColor);
-            RwFrameTransform((RwFrame*)func_00198580()->object.object.parent,
+            RwFrameTransform((RwFrame*)kwlnGetSecondaryLight()->object.object.parent,
                              &modelUnk->secondaryMat,
                              rwCOMBINEREPLACE);
             RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent,
@@ -987,9 +987,9 @@ void* K_SceneDraw_UpdateDrwPrsnaMdlTask(KwlnTask* drwPrsnaMdlTask)
     }
 
     RpLightSetColor(kwlnGetAmbientLight(), &ambientColor);
-    RpLightSetColor(func_00198580(), &secondaryDirectionalColor);
+    RpLightSetColor(kwlnGetSecondaryLight(), &secondaryDirectionalColor);
     RpLightSetColor(kwlnGetDirectionalLight(), &directionalColor);
-    RwFrameTransform((RwFrame*)func_00198580()->object.object.parent,
+    RwFrameTransform((RwFrame*)kwlnGetSecondaryLight()->object.object.parent,
                      &secondaryDirectionalMatrix,
                      rwCOMBINEREPLACE);
     RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent,
@@ -1053,7 +1053,7 @@ void K_Scene_SetFieldColorScale(const RwRGBAReal* color)
         K_Scene_SetFieldResVisible(1, 1);
     }
 
-    clearColor = *func_001985d0();
+    clearColor = *kwlnGetFieldBaseClearColor();
     fogColor = ((u32)gFldFogBaseAlpha << 24) |
                ((u32)gFldFogBaseRed << 16) |
                ((u32)gFldFogBaseGreen << 8) |
@@ -2621,7 +2621,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
         }
         break;
     case 3:
-        if (gPads[HPAD_PORT_1].btn[0].pressed & 1)
+        if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_L2)
         {
             uGpffffb450++;
         }
@@ -2629,7 +2629,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
         {
             uGpffffb450 = 0;
         }
-        if (gPads[HPAD_PORT_1].btn[0].pressed & 2)
+        if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_R2)
         {
             uGpffffb454++;
         }
@@ -2661,7 +2661,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
                 ((KWindowRenderData*)manager->renderData)->renderHook((KWindowRenderData*)manager->renderData);
             }
             K_SceneDraw_DrawKskListBoxEntries(task);
-            if (gPads[HPAD_PORT_1].btn[0].justReleased & 0x1000)
+            if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP)
             {
                 visible = (manager->visibleRows > manager->entryCount) ? manager->entryCount : manager->visibleRows;
                 manager->cursor--;
@@ -2676,7 +2676,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
                     }
                 }
             }
-            else if (gPads[HPAD_PORT_1].btn[0].justReleased & 0x4000)
+            else if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN)
             {
                 visible = (manager->visibleRows > manager->entryCount) ? manager->entryCount : manager->visibleRows;
                 manager->cursor++;
@@ -2691,7 +2691,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
                     }
                 }
             }
-            else if (gPads[HPAD_PORT_1].btn[0].justReleased & 0x2000)
+            else if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT)
             {
                 entry = sdkLboxFindEntry(task, sdkLboxGetSelectedId(task));
                 if (entry != NULL)
@@ -2721,7 +2721,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
                     }
                 }
             }
-            else if (gPads[HPAD_PORT_1].btn[0].justReleased & 0x8000)
+            else if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT)
             {
                 entry = sdkLboxFindEntry(task, sdkLboxGetSelectedId(task));
                 if (entry != NULL)
@@ -2751,7 +2751,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
                     }
                 }
             }
-            else if (gPads[HPAD_PORT_1].btn[0].justReleased & 8)
+            else if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_R1)
             {
                 entry = sdkLboxFindEntry(task, sdkLboxGetSelectedId(task));
                 if (entry != NULL)
@@ -2781,7 +2781,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
                     }
                 }
             }
-            else if (gPads[HPAD_PORT_1].btn[0].justReleased & 4)
+            else if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_L1)
             {
                 entry = sdkLboxFindEntry(task, sdkLboxGetSelectedId(task));
                 if (entry != NULL)
@@ -2811,7 +2811,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
                     }
                 }
             }
-            else if (gPads[HPAD_PORT_1].btn[0].justReleased & 2)
+            else if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_R2)
             {
                 entry = sdkLboxFindEntry(task, sdkLboxGetSelectedId(task));
                 step = 1;
@@ -2846,7 +2846,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
                     }
                 }
             }
-            else if (gPads[HPAD_PORT_1].btn[0].justReleased & 1)
+            else if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_L2)
             {
                 entry = sdkLboxFindEntry(task, sdkLboxGetSelectedId(task));
                 step = 1;
@@ -2881,7 +2881,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
                     }
                 }
             }
-            else if (gPads[HPAD_PORT_1].btn[0].justPressed & 0x40)
+            else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS)
             {
                 entry = sdkLboxFindEntry(task, sdkLboxGetSelectedId(task));
                 if (entry != NULL && entry->callback != NULL)

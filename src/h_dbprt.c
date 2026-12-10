@@ -122,7 +122,7 @@ void H_Dbprt_Init()
     RwImageDestroy(sFontImage);
     sFontImage = NULL;
 
-    H_Cdvd_001007f0();
+    H_Cdvd_Noop();
 
     memset(sGrid, ' ', sizeof(sGrid));
     sText3DList = NULL;

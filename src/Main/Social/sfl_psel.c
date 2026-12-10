@@ -247,11 +247,11 @@ void sflPselUpdate(void)
                 break;
             case 0:
                 if ((work->flags & 0x10) == 0) {
-                    if ((gPads[HPAD_PORT_1].btn[0].justReleased & 0x40) != 0) {
+                    if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CROSS) != 0) {
                         func_00219b90();
                         break;
                     }
-                    if ((gPads[HPAD_PORT_1].btn[0].justReleased & 0x80) != 0) {
+                    if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_SQUARE) != 0) {
                         sdkSndStartStream(0, 0, 0, 1);
                         entry = &work->entries[work->orderIndices[work->cursor.selected]];
                         sflPersonaLoad(entry->id);
@@ -267,16 +267,16 @@ void sflPselUpdate(void)
                 break;
             case 1:
                 if (sflPersonaIsLoading() == 0 && sflPersonaIsTransitioning() == 0) {
-                    if ((gPads[HPAD_PORT_1].btn[0].justReleased & 0x40) != 0) {
+                    if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CROSS) != 0) {
                         work->confirmChoice = 0;
                         sflPersonaStartExitTransition();
                         work->subState = 2;
-                    } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & 0x20) != 0) {
+                    } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CIRCLE) != 0) {
                         sdkSndStartStream(0, 0, 0, 2);
                         work->confirmChoice = 1;
                         sflPersonaStartExitTransition();
                         work->subState = 2;
-                    } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & 8) != 0) {
+                    } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_R1) != 0) {
                         if (work->cursor.selected < work->cursor.total - 1) {
                             work->cursor.selected++;
                             if (work->cursor.selected >= work->cursor.scroll + work->cursor.shown - 1 &&
@@ -291,7 +291,7 @@ void sflPselUpdate(void)
                         sdkSndStartStream(0, 0, 0, 0);
                         entry = &work->entries[work->orderIndices[work->cursor.selected]];
                         sflPersonaSetPersona(entry->id);
-                    } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & 4) != 0) {
+                    } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_L1) != 0) {
                         if (work->cursor.selected > 0) {
                             previous = work->cursor.selected - 1;
                             work->cursor.selected = previous;

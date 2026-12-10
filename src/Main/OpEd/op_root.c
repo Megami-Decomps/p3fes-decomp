@@ -222,12 +222,12 @@ void opRootUpdateMode(void)
             opRes00266dc0();
             if (sMovieToggle == 0)
             {
-                work->movieTask = func_0010bc20(work->task, 0x23);
+                work->movieTask = H_SfdPlay_CreateTask(work->task, 0x23);
                 sMovieToggle = 1;
             }
             else
             {
-                work->movieTask = func_0010bc20(work->task, 1);
+                work->movieTask = H_SfdPlay_CreateTask(work->task, 1);
                 sMovieToggle = 0;
             }
             work->mode = OPROOT_MODE_MOVIE_WAIT;
@@ -345,18 +345,18 @@ void opRootUpdateMode(void)
                 }
                 handled = 1;
             }
-            if ((gPads[HPAD_PORT_1].btn[0].pressed & OPROOT_ANY_BUTTON) || (gPads[HPAD_PORT_1].btn[1].justPressed & OPROOT_ANY_BUTTON))
+            if ((gPads[HPAD_PORT_1].btn.pressed & OPROOT_ANY_BUTTON) || (gPads[HPAD_PORT_1].virtualBtn.pressed & OPROOT_ANY_BUTTON))
             {
                 work->idleFrames = 0;
             }
             if (!(work->flags & 8) ||
-                (!(gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_UP) && !(gPads[HPAD_PORT_1].btn[1].justPressed & HPAD_BTN_UP) &&
-                 !(gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_DOWN) && !(gPads[HPAD_PORT_1].btn[1].justPressed & HPAD_BTN_DOWN)))
+                (!(gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_UP) && !(gPads[HPAD_PORT_1].virtualBtn.pressed & HPAD_BTN_UP) &&
+                 !(gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_DOWN) && !(gPads[HPAD_PORT_1].virtualBtn.pressed & HPAD_BTN_DOWN)))
             {
                 work->flags &= ~8;
                 if (handled == 0)
                 {
-                    if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_UP) || (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_UP))
+                    if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_UP))
                     {
                         if (work->selectedItem > 0)
                         {
@@ -373,7 +373,7 @@ void opRootUpdateMode(void)
                         sdkSndStartStream(0, 0, 0, 0);
                         func_0026da90(work->selectedItem);
                     }
-                    else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_DOWN))
+                    else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN))
                     {
                         if (work->selectedItem < 3)
                         {
@@ -487,18 +487,18 @@ void opRootUpdateMode(void)
                 }
                 work->mode = OPROOT_MODE_GAME_SELECT_WAIT;
             }
-            if ((gPads[HPAD_PORT_1].btn[0].pressed & OPROOT_ANY_BUTTON) || (gPads[HPAD_PORT_1].btn[1].justPressed & OPROOT_ANY_BUTTON))
+            if ((gPads[HPAD_PORT_1].btn.pressed & OPROOT_ANY_BUTTON) || (gPads[HPAD_PORT_1].virtualBtn.pressed & OPROOT_ANY_BUTTON))
             {
                 work->idleFrames = 0;
             }
             if (!(work->flags & 8) ||
-                (!(gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_UP) && !(gPads[HPAD_PORT_1].btn[1].justPressed & HPAD_BTN_UP) &&
-                 !(gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_DOWN) && !(gPads[HPAD_PORT_1].btn[1].justPressed & HPAD_BTN_DOWN)))
+                (!(gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_UP) && !(gPads[HPAD_PORT_1].virtualBtn.pressed & HPAD_BTN_UP) &&
+                 !(gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_DOWN) && !(gPads[HPAD_PORT_1].virtualBtn.pressed & HPAD_BTN_DOWN)))
             {
                 work->flags &= ~8;
                 if (handled == 0)
                 {
-                    if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_UP) || (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_UP))
+                    if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_UP))
                     {
                         if (work->selectedItem > 0)
                         {
@@ -515,7 +515,7 @@ void opRootUpdateMode(void)
                         sdkSndStartStream(0, 0, 0, 0);
                         func_0026db30(work->selectedItem);
                     }
-                    else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_DOWN))
+                    else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN))
                     {
                         if (work->selectedItem <= 0)
                         {

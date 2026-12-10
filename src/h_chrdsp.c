@@ -324,7 +324,7 @@ void H_Chrdsp_UpdateWork(HChrdspWork* work)
         {
             archiveEntry = H_Cdvd_ArchiveEntryName(work->archive, work->resourceIndex);
             sprintf(work->texturePath, "bustup/%s", archiveEntry);
-            work->asyncRequest = func_0010c1a0(0, work->texturePath, NULL, 0, NULL,
+            work->asyncRequest = hsfdAsyncRequest(0, work->texturePath, NULL, 0, NULL,
                                                NULL, 0, NULL, NULL, NULL,
                                                "h_chrdsp.c", 0x9F);
             work->state = HCHRDP_STATE_PARSE_LAYER;
@@ -339,7 +339,7 @@ void H_Chrdsp_UpdateWork(HChrdspWork* work)
 
     case HCHRDP_STATE_PARSE_LAYER:
         work->resources[work->resourceIndex] =
-            (HChrdspTexture*)func_0010c3a0(work->asyncRequest, &isReady, NULL);
+            (HChrdspTexture*)hsfdAsyncTakeResult(work->asyncRequest, &isReady, NULL);
         if (isReady == false)
         {
             break;
@@ -654,6 +654,8 @@ void H_Chrdsp_UpdateWork(HChrdspWork* work)
 #pragma opt_dead_assignments reset
 #pragma opt_loop_invariants reset
 
+/* Releases a bust-up slot: frees its pending async request / archive, destroys the layer textures and sets the slot
+ * idle. */
 // FUN_00106730
 void H_Chrdsp_Release(s16 index)
 {
@@ -693,6 +695,9 @@ void H_Chrdsp_Release(s16 index)
     work->state = HCHRDP_STATE_IDLE;
 }
 
+/* Requests a bust-up: builds the texture name from character, layer and variant (the 'a' set between June 1 and Sept
+ * 30, else 'b'), looks it up in the bust-up name table and requests the matching 'bustup/i_b_...bin' archive
+ * ('bustup/bust_dummy.bin' when it is not listed); resets the slot to opaque white at scale 1 in state LOAD_ARCHIVE. */
 // FUN_00106860
 void H_Chrdsp_RequestBust(s16 index, s16 characterId, s16 layer, s16 variant)
 {
@@ -854,20 +859,20 @@ void H_Chrdsp_SetAlpha(s16 index, u8 alpha)
 }
 
 // FUN_00106ec0
-void func_00106ec0(s16 index, u32 drawMiddleLayer)
+void H_Chrdsp_SetDrawMiddleLayer(s16 slot, u32 enable)
 {
-    gHChrdspWorkTable[index].drawMiddleLayer = drawMiddleLayer;
-    if (drawMiddleLayer != 0)
+    gHChrdspWorkTable[slot].drawMiddleLayer = enable;
+    if (enable != 0)
     {
-        gHChrdspWorkTable[index].alphaPhase = 1;
-        gHChrdspWorkTable[index].alphaIndex = 0;
-        gHChrdspWorkTable[index].alphaTimer = 2;
+        gHChrdspWorkTable[slot].alphaPhase = 1;
+        gHChrdspWorkTable[slot].alphaIndex = 0;
+        gHChrdspWorkTable[slot].alphaTimer = 2;
     }
 }
 // FUN_00106f30
-void func_00106f30(s16 index, u32 drawTopLayer)
+void H_Chrdsp_SetDrawTopLayer(s16 slot, u32 enable)
 {
-    gHChrdspWorkTable[index].drawTopLayer = drawTopLayer;
+    gHChrdspWorkTable[slot].drawTopLayer = enable;
 }
 
 // FUN_00106f60

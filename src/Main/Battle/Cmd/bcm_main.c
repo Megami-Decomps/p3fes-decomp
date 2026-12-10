@@ -419,7 +419,7 @@ void bcmUpdate(void)
             flags = work->flags;
             if (!(flags & 0x40) && (work->pendingDestroy == 0)) {
                 K_ASSERT((~flags & 2) != 0, 0x2b5);
-                if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_L1) {
+                if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_L1) {
                     if ((work->availableCommands & 4) && (bpMiscGetSupportKind() != 2)) {
                         bseRequestSelection(1);
                         work->state = 6U;
@@ -429,15 +429,15 @@ void bcmUpdate(void)
                     } else {
                         sdkSndStartStream(0, 0, 0, 8);
                     }
-                } else if ((FUN_002d1a70() != 0) && (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_TRIANGLE)) {
+                } else if ((FUN_002d1a70() != 0) && (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_TRIANGLE)) {
                     work->flags |= 0x02000000u;
                     work->flags |= 0x20;
                 } else {
                     commands = work->availableCommands;
-                    if ((commands & 0x40) && (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_SQUARE)) {
+                    if ((commands & 0x40) && (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_SQUARE)) {
                         work->flags |= 0x04000000u;
                         work->flags |= 0x20;
-                    } else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) {
+                    } else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
                         switch (work->commandMessageIndex) {
                         case 0:
                             if (~commands & 0x20) {
@@ -523,7 +523,7 @@ void bcmUpdate(void)
                             break;
                         }
                         datSetAuxData(0x30, work->commandMessageIndex);
-                    } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_CIRCLE) && (work->commandMessageIndex != 0)) {
+                    } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CIRCLE) && (work->commandMessageIndex != 0)) {
                         work->commandMessageIndex = 0U;
                         bcmPanel00222870();
                         refresh |= 1;
@@ -531,17 +531,17 @@ void bcmUpdate(void)
                         forward = 0;
                         backward = 0;
                         if (datGetFlag(0x188) == 0) {
-                            if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_LEFT) || (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_LEFT)) {
+                            if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_LEFT)) {
                                 forward = 1;
                             }
-                            if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_UP) || (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_UP) || (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_RIGHT) || (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_RIGHT)) {
+                            if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_UP) || (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_RIGHT)) {
                                 backward = 1;
                             }
                         } else {
-                            if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_RIGHT) || (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_RIGHT)) {
+                            if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_RIGHT)) {
                                 forward = 1;
                             }
-                            if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_UP) || (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_UP) || (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_LEFT) || (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_LEFT)) {
+                            if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_UP) || (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_LEFT)) {
                                 backward = 1;
                             }
                         }
@@ -573,10 +573,10 @@ void bcmUpdate(void)
         break;
     case 1:
         if ((FUN_00201AF0() == 0) && !(work->flags & 0x40)) {
-            if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) {
+            if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
                 bcmFinishPanelTransition();
                 refresh |= 1;
-            } else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) {
+            } else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
                 if (!(work->rows[work->rowList.selected].flags & 1)) {
                     bcmConfirmSkill();
                 }
@@ -591,10 +591,10 @@ void bcmUpdate(void)
         break;
     case 2:
         if ((FUN_00201AF0() == 0) && !(work->flags & 0x40)) {
-            if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) {
+            if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
                 bcmFinishPanelTransition();
                 refresh |= 1;
-            } else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) {
+            } else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
                 bcmConfirmItem();
             } else {
                 work->itemList.flags &= ~1u;
@@ -609,17 +609,17 @@ void bcmUpdate(void)
         switch (work->unk_0014) {
         case 0:
             if (!(work->flags & 0x40)) {
-                if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) {
+                if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
                     FUN_00203B70();
                     bcmFinishPanelTransition();
                     refresh |= 1;
-                } else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_SQUARE) {
+                } else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_SQUARE) {
                     bpPersonaLoad(work->personaRows[work->personaList.selected].id);
                     func_002085e0();
                     bppMain0020fc40();
                     work->unk_0014 = 1;
                     sdkSndStartStream(0, 0, 0, 1);
-                } else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) {
+                } else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
                     DatPersonaWork* current = datPersonaGetByPcId(PC_HERO);
                     if (work->personaRows[work->personaList.selected].id != current->id) {
                         func_00208630();
@@ -639,7 +639,7 @@ void bcmUpdate(void)
             break;
         case 1:
             if ((FUN_00201AF0() == 0) && (bpPersonaIsLoading() == 0)) {
-                if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) {
+                if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
                     bpPersonaDestroy();
                     func_00208630();
                     bppMain0020fc90();
@@ -654,7 +654,7 @@ void bcmUpdate(void)
                     }
                     refresh |= 8;
                     work->unk_0014 = 0;
-                } else if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) {
+                } else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
                     DatPersonaWork* current = datPersonaGetByPcId(PC_HERO);
                     if (work->personaRows[work->personaList.selected].id != current->id) {
                         bpPersonaDestroy();
@@ -666,7 +666,7 @@ void bcmUpdate(void)
                     }
                 } else {
                     personaCount = work->personaCount;
-                    if ((personaCount > 1) && (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_R1)) {
+                    if ((personaCount > 1) && (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_R1)) {
                         selected = work->personaList.selected;
                         if (selected < (personaCount - 1)) {
                             work->personaList.selected = selected + 1;
@@ -675,7 +675,7 @@ void bcmUpdate(void)
                         }
                         bpPersonaSetPersona(work->personaRows[work->personaList.selected].id);
                         sdkSndStartStream(0, 0, 0, 0);
-                    } else if ((personaCount > 1) && (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_L1)) {
+                    } else if ((personaCount > 1) && (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_L1)) {
                         selected = work->personaList.selected;
                         if (selected > 0) {
                             work->personaList.selected = selected - 1;
@@ -692,7 +692,7 @@ void bcmUpdate(void)
         break;
     case 4:
         if ((FUN_00201AF0() == 0) && !(work->flags & 0x40) && (work->pendingDestroy == 0)) {
-            if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) {
+            if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
                 selected = work->actionList.selected;
                 action = &work->actions[selected];
                 if (!(action->flags & 2)) {
@@ -721,7 +721,7 @@ void bcmUpdate(void)
                     datSetAuxData(0x33, actionId);
                 }
             } else {
-                if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) {
+                if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
                     FUN_00204AF0();
                     bcmFinishPanelTransition();
                     refresh |= 1;
@@ -737,9 +737,9 @@ void bcmUpdate(void)
     case 5:
         switch (work->unk_001C) {
         case 0:
-            if (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_CIRCLE) {
+            if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CIRCLE) {
                 FUN_00205D60();
-            } else if (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_CROSS) {
+            } else if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CROSS) {
                 FUN_002063F0();
                 refresh |= 0x10;
             } else {
@@ -774,9 +774,9 @@ void bcmUpdate(void)
     case 6:
         switch (work->unk_0018) {
         case 0:
-            if (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_CIRCLE) {
+            if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CIRCLE) {
                 FUN_00206E40();
-            } else if (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_CROSS) {
+            } else if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CROSS) {
                 FUN_00207340();
             } else {
                 work->targetList.flags &= ~1u;

@@ -1064,45 +1064,45 @@ void FUN_00362390(EvtEventWork* work)
     s32 limit;
 
     step = 0;
-    if ((gPads[HPAD_PORT_1].btn[0].justReleased & 2) != 0) {
+    if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_R2) != 0) {
         child = evtWorkFindNextCameraChild(work);
         if (child != NULL) {
             step = child->start - work->frame;
         }
     }
     else {
-        if ((gPads[HPAD_PORT_1].btn[0].justReleased & 1) != 0) {
+        if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_L2) != 0) {
             child = evtWorkFindPrevCameraChild(work);
             if (child != NULL) {
                 step = child->start - work->frame;
             }
         }
         else {
-            if (((gPads[HPAD_PORT_1].btn[0].pressed & 0x2000) != 0) &&
-                ((gPads[HPAD_PORT_1].btn[0].justReleased & 8) != 0) &&
+            if (((gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_RIGHT) != 0) &&
+                ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_R1) != 0) &&
                 (work->frame > 0)) {
                 step = 100;
             }
-            else if (((gPads[HPAD_PORT_1].btn[0].pressed & 0x8000) != 0) &&
-                     ((gPads[HPAD_PORT_1].btn[0].justReleased & 4) != 0) &&
+            else if (((gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_LEFT) != 0) &&
+                     ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_L1) != 0) &&
                      (work->frame > 0)) {
                 step = -100;
             }
-            else if (((gPads[HPAD_PORT_1].btn[0].justReleased & 0x8000) != 0) &&
+            else if (((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT) != 0) &&
                      (work->frame > 0)) {
                 step = -1;
             }
-            else if (((gPads[HPAD_PORT_1].btn[0].justReleased & 0x2000) != 0) &&
+            else if (((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) != 0) &&
                      (work->frame < (s32)work->limit - 1)) {
                 step = 1;
             }
-            else if ((gPads[HPAD_PORT_1].btn[0].justReleased & 4) != 0) {
+            else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_L1) != 0) {
                 step = -10;
             }
-            else if ((gPads[HPAD_PORT_1].btn[0].justReleased & 8) != 0) {
+            else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_R1) != 0) {
                 step = 10;
             }
-            else if ((gPads[HPAD_PORT_1].btn[0].justPressed & 0x100) != 0) {
+            else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_SELECT) != 0) {
                 if (work->frame != work->startFrame) {
                     step = work->startFrame - work->frame;
                     work->flags &= ~EVT_FLAG_WAIT_MESSAGE;
@@ -1228,8 +1228,8 @@ void evtMenuUpdateDebugCamera(EvtEventWork* unused)
             RwMatrixTranslate(&cameraMatrix, &res->base.position, rwCOMBINEPOSTCONCAT);
             RwV3dTransformVector(&forward, &lookAxis, &cameraMatrix);
             RwV3dTransformVector(&side, &sideAxis, &cameraMatrix);
-            if (gPads[HPAD_PORT_1].btn[0].pressed & 0x10) {
-                if (gPads[HPAD_PORT_1].btn[0].justReleased & 8) {
+            if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_TRIANGLE) {
+                if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_R1) {
                     switch (gEvtDebugCameraViewStep) {
                     case 1:
                         res->base.position.y = 755.0f;
@@ -1304,20 +1304,20 @@ void evtMenuUpdateDebugCamera(EvtEventWork* unused)
                 } else if (gPads[HPAD_PORT_1].rstickX > 0xbb) {
                     res->base.rotation.y -= 1.0f;
                 }
-                if (gPads[HPAD_PORT_1].btn[0].justReleased & 4) {
+                if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_L1) {
                     res->base.position.y += 10.0f;
-                } else if (gPads[HPAD_PORT_1].btn[0].justReleased & 1) {
+                } else if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_L2) {
                     res->base.position.y -= 10.0f;
                 } else if (gPads[HPAD_PORT_1].rstickY < 0x3c) {
                     res->base.rotation.x += 1.0f;
                 } else if (gPads[HPAD_PORT_1].rstickY > 0xbb) {
                     res->base.rotation.x -= 1.0f;
                 }
-                if (gPads[HPAD_PORT_1].btn[0].justReleased & 8) {
+                if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_R1) {
                     res->fov = res->fov + 1.0f;
                     return;
                 }
-                if (gPads[HPAD_PORT_1].btn[0].justReleased & 2) {
+                if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_R2) {
                     res->fov = res->fov - 1.0f;
                 }
             }
@@ -1519,7 +1519,7 @@ void evtMainPlayInstantChild(EvtNode* node, EvtChildNode* child, s32 frame, EvtE
             }
             work->movieTask = NULL;
         }
-        work->movieTask = func_0010bc20(work->slots.parentWindow, child->payload.kindMovie.half00);
+        work->movieTask = H_SfdPlay_CreateTask(work->slots.parentWindow, child->payload.kindMovie.half00);
         work->flags |= EVT_FLAG_MOVIE_ACTIVE;
         return;
     case EVT_NODE_KIND_BISTA:
@@ -6771,7 +6771,7 @@ void* evtMenuUpdateState(KwlnTask* task)
         }
         break;
     }
-    if (gPads[HPAD_PORT_1].btn[0].justPressed & 0x10) {
+    if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_TRIANGLE) {
         switch (menu->editMode) {
         case 0:
             window = (KwlnTask*)menu->editWindow;
@@ -7018,7 +7018,7 @@ void* FUN_0036e140(KwlnTask* task)
     work = task->workData;
     if ((work->flags & EVT_FLAG_PLAY_MODE) != 0) {
         alive = FUN_0039e6f0();
-        if ((alive == 1) && ((gPads[HPAD_PORT_1].btn[0].justPressed & 0x200) != 0)) {
+        if ((alive == 1) && ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_L3) != 0)) {
             if (work->paused != 0) {
                 work->paused = 0;
             }
@@ -7028,7 +7028,7 @@ void* FUN_0036e140(KwlnTask* task)
         }
     }
     else {
-        if ((gPads[HPAD_PORT_1].btn[0].justPressed & 0x200) != 0) {
+        if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_L3) != 0) {
             if (work->paused != 0) {
                 work->paused = 0;
             }
@@ -7208,7 +7208,7 @@ void* evtEventViewerUpdatePlay(KwlnTask* task)
         evtMainEvaluateFrame(work->frame, work);
     }
     work->prevFrame = work->frame;
-    if (work->editMode == 0 && (gPads[HPAD_PORT_1].btn[0].justPressed & 0x200)) {
+    if (work->editMode == 0 && (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_L3)) {
         if (work->flags & EVT_FLAG_PLAY_MODE) {
             if (FUN_0039e6f0() == 1) {
                 if (work->paused != 0) {
@@ -7228,7 +7228,7 @@ void* evtEventViewerUpdatePlay(KwlnTask* task)
     } else {
         gEvtPausedFlag = 0;
     }
-    if (gPads[HPAD_PORT_1].btn[0].justPressed & 1) {
+    if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_L2) {
         if (work->flags & EVT_FLAG_PLAY_MODE) {
             if (FUN_0039e6f0() == 1) {
                 if (kwlnTaskGetTaskByName("metrics draw") == NULL) {
@@ -7245,15 +7245,15 @@ void* evtEventViewerUpdatePlay(KwlnTask* task)
     }
     flags = work->flags;
     if (!(flags & EVT_FLAG_PLAY_MODE)) {
-        if (gPads[HPAD_PORT_1].btn[0].justPressed & 2) {
+        if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_R2) {
             work->flags = flags | EVT_FLAG_STOPPED;
             next = (void*)evtMenuUpdateState;
         } else {
             FUN_003625e0(work);
-            if (MT_Scene_GetResManager() != NULL && (gPads[HPAD_PORT_1].btn[0].justPressed & 0x80)) {
+            if (MT_Scene_GetResManager() != NULL && (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_SQUARE)) {
                 FUN_00362f20(work);
             }
-            if (gPads[HPAD_PORT_1].btn[0].justPressed & 0x800) {
+            if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_START) {
                 flagsNow = work->flags;
                 value = flagsNow & EVT_FLAG_STOPPED;
                 if (value != 0 || (flagsNow & EVT_FLAG_WAIT_MESSAGE) || (flagsNow & EVT_FLAG_KOMA0_BUSY) || (flagsNow & EVT_FLAG_KOMA1_BUSY) || (flagsNow & EVT_FLAG_KOMA2_BUSY) ||
@@ -7281,8 +7281,8 @@ void* evtEventViewerUpdatePlay(KwlnTask* task)
         evtMessageWindowUpdate(&work->messageWindow);
     }
     evtMainUpdateWaitFlags(work);
-    if ((work->flags & EVT_FLAG_PLAY_MODE) && FUN_0039e6f0() == 1 && (gPads[HPAD_PORT_1].btn[0].pressed & 4) &&
-        (gPads[HPAD_PORT_1].btn[0].pressed & 8)) {
+    if ((work->flags & EVT_FLAG_PLAY_MODE) && FUN_0039e6f0() == 1 && (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_L1) &&
+        (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_R1)) {
         if (work->sceneInfo.options & 4) {
             btlFadeCreateTask(1);
         }
@@ -7290,7 +7290,7 @@ void* evtEventViewerUpdatePlay(KwlnTask* task)
         return NULL;
     }
     if (((evtGetMajorNo(work) == 0x50 && evtGetMinorNo(work) == 1) || (evtGetMajorNo(work) == 0x50 && evtGetMinorNo(work) == 5)) &&
-        work->frame > 0x1e && (gPads[HPAD_PORT_1].btn[0].justPressed & 0x800)) {
+        work->frame > 0x1e && (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_START)) {
         H_Snd_StopBgm();
         if (work->sceneInfo.options & 4) {
             btlFadeCreateTask(1);

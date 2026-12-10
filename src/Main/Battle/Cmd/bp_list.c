@@ -29,13 +29,13 @@ void bpListUpdate(BpListWork* state)
     K_ASSERT(~state->flags & 1, 0x15);
 
     if ((state->flags & 2) &&
-        ((gPads[HPAD_PORT_1].btn[0].pressed & 0xf000) || (gPads[HPAD_PORT_1].btn[1].justPressed & 0xf000)))
+        ((gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_DIRECTIONS) || (gPads[HPAD_PORT_1].virtualBtn.pressed & HPAD_BTN_DIRECTIONS)))
     {
         return;
     }
 
     state_p->flags &= ~2;
-    if ((gPads[HPAD_PORT_1].btn[0].justReleased & 0x4000) || (gPads[HPAD_PORT_1].btn[1].justReleased & 0x4000))
+    if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN))
     {
         count = state->total;
         if (count <= 1)
@@ -68,7 +68,7 @@ void bpListUpdate(BpListWork* state)
             }
             state_p->flags = state_p->flags | (1);
     }
-    else if ((gPads[HPAD_PORT_1].btn[0].justReleased & 0x1000) || (gPads[HPAD_PORT_1].btn[1].justReleased & 0x1000))
+    else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_UP))
     {
         count = state->total;
         if (!(count <= 1))
@@ -98,7 +98,7 @@ void bpListUpdate(BpListWork* state)
             state_p->flags |= 1;
         }
     }
-    else if (gPads[HPAD_PORT_1].btn[0].justReleased & 2)
+    else if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_R2)
     {
         count = state->total;
         if (!(count <= 1))
@@ -128,7 +128,7 @@ void bpListUpdate(BpListWork* state)
             }
         }
     }
-    else if ((gPads[HPAD_PORT_1].btn[0].justReleased & 1) && !(state->total <= 1))
+    else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_L2) && !(state->total <= 1))
     {
         selection = state->selected;
         if (selection != 0)

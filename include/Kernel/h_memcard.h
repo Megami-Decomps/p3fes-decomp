@@ -13,17 +13,17 @@ extern s32 gMcSlotScanDone;                 // 007ce018
 
 void H_Memcard_Init();
 /* The save/load transaction calls the memory-card window drives (h_memcard.c). */
-void func_0018f170(s32 file, void* buffer, s32 size);
-void func_00190cb0(u32* table);
-s32 func_00190cd0(void);
+void H_Memcard_BeginSave(s32 slot, void* image, s32 size);
+void H_Memcard_BeginSlotScan(u32* slotTable);
+s32 H_Memcard_StepSlotScan(void);
 void H_Memcard_SetAbort(void);
 s32 H_Memcard_CheckCard(void);
 void H_Memcard_SetSlot(s32 slot);
-void func_00190700(s32 file, void* buffer, s32* result);
-s32 func_00190720(void);
-s32 func_00191660(void);
+void H_Memcard_BeginLoad(s32 slot, void* image, s32* sizeOut);
+s32 H_Memcard_StepLoad(void);
+s32 H_Memcard_StepSlotAreaCheck(void);
 void func_0018f2a0(void);
 void func_0018f2b0(void);
-s32 func_0018f2c0(void);
+s32 H_Memcard_StepSave(void);
 
 #endif

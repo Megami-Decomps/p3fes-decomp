@@ -57,7 +57,7 @@ typedef struct MaestroFrameRecord
 static s8 sMaestroVertexColor[4] = {-1, -1, -1, -1}; // 0x007cb568: opaque white, the four vertex colours of a fresh image
 extern void* uttmxUpdateCutInDrawTask(KwlnTask* task);
 extern const char* H_Cdvd_ArchiveEntryName(HCdvd* cdvd, s32 entryIndex);
-extern void func_00102720(const char* path, const void* archive);
+extern void H_Cdvd_CacheAddArchiveEntries(const char* pathPrefix, const void* archiveData);
 extern u32 func_004a5540(void* resource);
 extern void func_004a6200(void* resource, const f32* uv0, const f32* uv1, const f32* uv2, const f32* uv3);
 extern void func_004ac120(void* resource, f32* output);
@@ -110,8 +110,8 @@ struct HSfdAsyncEntry
 {
     HSfdAsyncEntry* next;
     HSfdQueueSlot* queue;
-    void* source;
-    void* resultC;
+    RwStream* source;
+    void* clump;
     void* resultD;
     void* resultE;
     void* resultF;
@@ -124,13 +124,13 @@ struct HSfdAsyncEntry
     s32 requestFlags;
     s32 kind;
     HCdvd* request;
-    void* result0;
+    void* texture;
     void* result1;
     s32 byteCount;
     void* buffer;
     void* result2;
     void* result3;
-    void* result4;
+    void* textureDictionary;
     s16 age;
     u16 padding1D2;
     void* result5;

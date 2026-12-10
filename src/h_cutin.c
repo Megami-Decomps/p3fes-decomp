@@ -170,7 +170,7 @@ static const char* const sCutinPackNames[225] = {
 extern const char D_005D6B50[];
 extern void* uttmxUpdateCutInDrawTask(KwlnTask* task);
 extern const char* H_Cdvd_ArchiveEntryName(HCdvd* cdvd, s32 entryIndex);
-extern void func_00102720(const char* path, const void* archive);
+extern void H_Cdvd_CacheAddArchiveEntries(const char* pathPrefix, const void* archiveData);
 extern u32 func_004a5540(void* resource);
 extern void func_004a6200(void* resource, const f32* uv0, const f32* uv1, const f32* uv2, const f32* uv3);
 extern void func_004ac120(void* resource, f32* output);
@@ -553,7 +553,7 @@ void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task)
             strcpy(path, work->basePath);
             strcat(path, entry);
             printf(sMaestroStreamDebug, path);
-            work->stream = func_0010c1a0(0, path, NULL, 0, NULL, NULL, 0, NULL,
+            work->stream = hsfdAsyncRequest(0, path, NULL, 0, NULL, NULL, 0, NULL,
                                          NULL, NULL, sMaestroStreamSource, 0x506);
             work->state = 4;
         } else {
@@ -581,7 +581,7 @@ void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task)
     }
     case 4: {
         u32 finished;
-        work->resources[work->resourceIndex] = func_0010c3a0(work->stream, &finished, 0);
+        work->resources[work->resourceIndex] = hsfdAsyncTakeResult(work->stream, &finished, 0);
         if (finished) {
             MaestroRuntimeResource* resource;
             work->stream = NULL;
@@ -2890,7 +2890,7 @@ void* func_00115f00(KwlnTask* task)
                 file = &work->archive[i].fileMemory;
                 data = H_Cdvd_ArchiveGetFile(work->file, i, &work->archive[i].fileSize);
                 *file = data;
-                func_00102720(sMaestroScenePathPrefix, data);
+                H_Cdvd_CacheAddArchiveEntries(sMaestroScenePathPrefix, data);
             }
             dimensions.values[0] = 0x28;
             dimensions.values[1] = 3;
@@ -3175,7 +3175,7 @@ void* func_001167f0(KwlnTask* task)
                 file = &work->archive[i].fileMemory;
                 data = H_Cdvd_ArchiveGetFile(work->files[0], i, &work->archive[i].fileSize);
                 *file = data;
-                func_00102720("battle/cutin/", data);
+                H_Cdvd_CacheAddArchiveEntries("battle/cutin/", data);
             }
             dimensions.values[0] = 0x29;
             dimensions.values[1] = 4;

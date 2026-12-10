@@ -5270,14 +5270,14 @@ void btlUnitDrawFrontModels(void)
         savedAmbientColor = kwlnGetAmbientLight()->color;
         savedDirectionalColor = kwlnGetDirectionalLight()->color;
         savedDirectionalMat = ((RwFrame*)kwlnGetDirectionalLight()->object.object.parent)->modelling;
-        savedExtraColor = func_00198580()->color;
-        savedExtraMat = ((RwFrame*)func_00198580()->object.object.parent)->modelling;
+        savedExtraColor = kwlnGetSecondaryLight()->color;
+        savedExtraMat = ((RwFrame*)kwlnGetSecondaryLight()->object.object.parent)->modelling;
 
         qsort(resources, count, 4, btlUnitCompareCameraDistance);
         lightRes = (ResrcLightChar*)MT_Scene_GetResListHead(RESRC_TYPE_LIGHTCHAR);
         RpLightSetColor(kwlnGetAmbientLight(), &lightRes->ambientColor);
-        RpLightSetColor(func_00198580(), &lightRes->directionalColor);
-        RwFrameTransform((RwFrame*)func_00198580()->object.object.parent, &lightRes->directionalMat, rwCOMBINEREPLACE);
+        RpLightSetColor(kwlnGetSecondaryLight(), &lightRes->directionalColor);
+        RwFrameTransform((RwFrame*)kwlnGetSecondaryLight()->object.object.parent, &lightRes->directionalMat, rwCOMBINEREPLACE);
         for (i = count - 1; i >= 0; i--)
         {
             ResrcModelChar* resource = resources[i];
@@ -5314,9 +5314,9 @@ void btlUnitDrawFrontModels(void)
             }
         }
         RpLightSetColor(kwlnGetAmbientLight(), &savedAmbientColor);
-        RpLightSetColor(func_00198580(), &savedExtraColor);
+        RpLightSetColor(kwlnGetSecondaryLight(), &savedExtraColor);
         RpLightSetColor(kwlnGetDirectionalLight(), &savedDirectionalColor);
-        RwFrameTransform((RwFrame*)func_00198580()->object.object.parent, &savedExtraMat, rwCOMBINEREPLACE);
+        RwFrameTransform((RwFrame*)kwlnGetSecondaryLight()->object.object.parent, &savedExtraMat, rwCOMBINEREPLACE);
         RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent, &savedDirectionalMat, rwCOMBINEREPLACE);
     }
 }

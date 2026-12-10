@@ -59,7 +59,7 @@ void itfPnlDrawTriangleStrip(int,int,float,ItfMesVec2 *,u32,u32,
 void itfPnlNoop003ac590(s32 mode);
 extern const s32 sItfMesBorderInsetY[3];
 extern s16 fclBankManager003cf160(s32 id, s32 mask);
-extern u8 func_0010a370(s16 channelIndex, const char* name);
+extern u8 H_Snd_PlayFile(s16 channel, const char* name);
 
 /* Region call-cast macros */
 
@@ -730,7 +730,7 @@ void itfPnlSetColorGradient1(ItfMesFrameGradient1* body, s32 r, s32 g, s32 b, s3
     color[1].g = g;
     color[1].b = b;
     color[1].a = a;
-    FUN_003b4a90(&color[2], r, g, b, a, sItfPnlGradient1Steps, 6);
+    fmGslContScaleColors(&color[2], r, g, b, a, sItfPnlGradient1Steps, 6);
 }
 
 
@@ -748,7 +748,7 @@ void itfPnlSetColorGradient2(ItfMesFrameGradient2* body, s32 r, s32 g, s32 b, s3
     color[1].g = g;
     color[1].b = b;
     color[1].a = a;
-    FUN_003b4a90(&color[2], r, g, b, a, sItfPnlGradient2Steps, 4);
+    fmGslContScaleColors(&color[2], r, g, b, a, sItfPnlGradient2Steps, 4);
 }
 
 
@@ -762,8 +762,8 @@ void itfPnlSetColorQuadEdges(ItfMesFrameQuadEdges* body, s32 r, s32 g, s32 b, s3
     color[0].g = g;
     color[0].b = b;
     color[0].a = a;
-    FUN_003b4a90(&color[1], r, g, b, a, FUN_006a1ea0, 1);
-    FUN_003b4a90(&color[2], r, g, b, 0x80, FUN_006a1eb0, 2);
+    fmGslContScaleColors(&color[1], r, g, b, a, FUN_006a1ea0, 1);
+    fmGslContScaleColors(&color[2], r, g, b, 0x80, FUN_006a1eb0, 2);
 }
 
 // FUN_003A9D90
@@ -817,7 +817,7 @@ void itfPnlDrawStrips(ItfMesFrameTask* frame, s32 mode)
     color = &body->top;
     body->bottom.a = frame->rgba[3];
     for (i = 0; i < 3; i++) {
-        FUN_003b4b40(body, color, vertexIndex[i], vertexUv[i], frame->color, mode);
+        fmGslContDrawGouraudQuad(body, color, vertexIndex[i], vertexUv[i], frame->color, mode);
     }
 }
 
@@ -910,7 +910,7 @@ void itfPnlDrawQuadEdges(ItfMesFrameTask* frame, s32 mode)
         inset[i][3].x = body->corner[3].x + i * 0x10;
         inset[i][3].y = body->corner[3].y - i * 8;
     }
-    FUN_003b4b40(body, color, gp0xffffa7d8, gp0xffffa7dc, frame->color, mode);
+    fmGslContDrawGouraudQuad(body, color, gp0xffffa7d8, gp0xffffa7dc, frame->color, mode);
     for (k = 0; k < 3; k++) {
         FUN_003b4ec0(inset, color, insetIndex[k], insetUv[k], 5, frame->color, mode);
     }
@@ -926,7 +926,7 @@ void itfPnlDrawQuad(ItfMesFrameTask* frame, s32 mode)
     body = frame->body;
     color = &body->color;
     color->a = frame->rgba[3];
-    FUN_003b4b40(body, color, gp0xffffa7e0, gp0xffffb934, frame->color, mode);
+    fmGslContDrawGouraudQuad(body, color, gp0xffffa7e0, gp0xffffb934, frame->color, mode);
 }
 
 // FUN_003AA2D0
@@ -1510,7 +1510,7 @@ void FUN_003ac240(ItfMesFrameTask *frame, s32 mode)
                frame->color, 0, mode);
 }
 
-/* Draw hook of frame kind 8: three fan quads (FUN_003b4b40) then the textured panel in one piece or in three
+/* Draw hook of frame kind 8: three fan quads (fmGslContDrawGouraudQuad) then the textured panel in one piece or in three
  * pieces for tall frames; the panel calls FUN_003b4e90, which is empty in retail. */
 // FUN_003AC350
 void FUN_003ac350(ItfMesFrameTask* frame, s32 mode)
@@ -1534,7 +1534,7 @@ void FUN_003ac350(ItfMesFrameTask* frame, s32 mode)
     color = body->color;
     body->color[1].a = (frame->rgba[3] << 5) >> 7;
     for (i = 0; i < 3; i++) {
-        FUN_003b4b40(strip, color, vertexIndex[i], vertexUv[i], frame->color, mode);
+        fmGslContDrawGouraudQuad(strip, color, vertexIndex[i], vertexUv[i], frame->color, mode);
     }
     if (frame->rect[3] - frame->rect[1] > 0x568) {
         upper = frame->rect[1] + 0x2b4;
@@ -1834,7 +1834,7 @@ s32 itfMesCmdPlayEventVoice(u32 unused, ItfMesCmdCtx *ctx)
     } else if (eventId >= 401 && eventId <= 500) {
         sprintf(path, "sound/voice_e%03d_%03d/%03d_%03d_%04d.adx", eventId, sceneId / 20, eventId, sceneId, lineId);
     }
-    func_0010a370(2, path);
+    H_Snd_PlayFile(2, path);
     return 0;
 }
 

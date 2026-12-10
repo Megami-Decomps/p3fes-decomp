@@ -1119,10 +1119,10 @@ u32 btlMainUpdateStateWin(BtlStateWork* work)
     if (work->stateTimer > work->winPacketFrame + work->winWaitFrames &&
         work->winInputSeen == 0)
     {
-        if ((gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_TRIANGLE) != 0 ||
-            (gPads[HPAD_PORT_1].btn[1].justPressed & HPAD_BTN_TRIANGLE) != 0 ||
-            (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) != 0 ||
-            (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_CROSS) != 0)
+        if ((gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_TRIANGLE) != 0 ||
+            (gPads[HPAD_PORT_1].virtualBtn.pressed & HPAD_BTN_TRIANGLE) != 0 ||
+            (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0 ||
+            (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS) != 0)
         {
             packet = btlTargetCreateEmptyPacket();
             packet->postUpdateDelay = 0xc;

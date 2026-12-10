@@ -26,18 +26,18 @@ typedef struct HSfdResourceList
     s32 count;              // 0x14
 } HSfdResourceList;
 extern HSfdResourceList DAT_0077e4e0;
-extern u8 D_00803640[];
+extern u8 sAsyncWorkerStack[]; // 00803640, 0x20000 bytes
 extern u32 _mips_gp0_value;
 extern int printf(const char* format, ...);
 extern void* func_004cc5c0(const char* path);
-extern void* func_00490050(const char* path);
+extern void* func_00490050(RwStream* stream);
 extern u8* func_004b7760(void* object, void* value);
-extern void* RpClumpStreamRead(const char* path);
+extern void* RpClumpStreamRead(RwStream* stream);
 extern void* func_004b69b0(const char* path);
-extern void* func_00464540(const char* path);
+extern void* func_00464540(RwStream* stream);
 extern void* func_0048d960(const char* path);
 extern void* func_004b79d0(u32 size, const void* source);
-extern void* RwTexDictionaryStreamRead(const char* path);
+extern void* RwTexDictionaryStreamRead(RwStream* stream);
 extern void PS2RNA_Init(void);
 
 #define HSFD_ENTRY_COUNT 256
@@ -77,15 +77,15 @@ typedef struct HSfdDecodeSlot
     s32 outputHandle;      // 0x10
     s32 decodeHandle;      // 0x14
     s32 status;            // 0x18
-    void* input;           // 0x1C
+    void* hdAddress;       // 0x1C
     u32 inputSize;         // 0x20
-    void* intermediate;    // 0x24
+    void* bdAddress;       // 0x24
     u32 intermediateSize;  // 0x28
-    void* output;          // 0x2C
+    void* sqAddress;       // 0x2C
     u32 outputSize;        // 0x30
-    void* resource;        // 0x34
-    void* aux;             // 0x38
-    void* sourceData;      // 0x3C
+    void* hdSource;        // 0x34
+    void* bdSource;        // 0x38
+    void* sqSource;        // 0x3C
     void* completion;      // 0x40
 } HSfdDecodeSlot;
 
@@ -100,13 +100,13 @@ struct HSfdAsyncEntry
 {
     HSfdAsyncEntry* next;
     HSfdAsyncEntry** queue; // 0x04. The link that points at this entry
-    void* source;
-    RpClump* resultC;
+    RwStream* source;
+    RpClump* clump;
     void* resultD;
     void* resultE;
     void* resultF;
     void* resultG;
-    void* resultH;                  // 0x20. Written by func_0010c1a0's ninth parameter
+    void* resultH;                  // 0x20. Written by hsfdAsyncRequest's ninth parameter
     char name[128];
     char path[128];
     char cacheName[128];
@@ -114,13 +114,13 @@ struct HSfdAsyncEntry
     u32 requestFlags;
     s32 kind;
     HCdvd* request;
-    void* result0;
+    void* texture;
     void* result1;
     u32 byteCount;
     void* buffer;
     void* result2;
     void* result3;
-    void* result4;
+    void* textureDictionary;
     s16 age;
     u16 padding1D2;
     void* result5;
@@ -260,11 +260,11 @@ extern s32 func_004c2120(void* value);
 extern void func_004b7690(void* value);
 extern void K_FldUnit_ResetPcModelSlots(void);
 extern void func_003b5ab0(void);
-extern void func_00191d70(void* raster, void* pixels, s32 columns, s32 rows);
+extern void gsUploadRasterTiles(RwRaster* raster, void* pixels, s32 columns, s32 rows);
 extern void* func_004fa8f0(s32 channel);
 extern void func_004faec0(void* channel, s32 mode, s32 timeout);
 extern s32 RwStreamRead(void* stream, void* dst, u32 bytes);
-extern void func_0010c7d0(HSfdQueueSlot* slot);
+extern void hsfdAsyncWorkerMain(HSfdQueueSlot* queueSlot);
 
 // Release the player and buffers and put the movie task back to idle; inlined at each exit of the update.
 static inline void H_SfdPlay_Release(HSfd* work)
@@ -543,14 +543,14 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
     case HSFD_STATE_FADE_OUT:
         if (work->id == 1 || work->id == 35)
         {
-            if (gPads[HPAD_PORT_1].btn[0].justPressed & 0x9FF)
+            if (gPads[HPAD_PORT_1].btn.justPressed & 0x9FF)
             {
                 work->state = HSFD_STATE_CLEANUP;
             }
         }
         else if (work->id != 32 && work->id != 33 && work->id != 42)
         {
-            if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_START)
+            if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_START)
             {
                 work->state = HSFD_STATE_CLEANUP;
             }
@@ -643,7 +643,7 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
             FUN_004f1780(work->renderTarget, 1);
             if (sSfdFrameImage != NULL)
             {
-                func_00191d70(work->renderTarget, sSfdFrameImage, sSfdFrameColumns, sSfdFrameRows);
+                gsUploadRasterTiles(work->renderTarget, sSfdFrameImage, sSfdFrameColumns, sSfdFrameRows);
                 RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
                 work->playerStatus = status;
                 RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
@@ -707,7 +707,7 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
         position.x = 2.0f;
         position.y = 11.0f;
         H_Dbprt_FmtAt(position, "PUSH UP");
-        if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_TRIANGLE)
+        if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_TRIANGLE)
         {
             if (work->isStart != 0)
             {
@@ -722,6 +722,8 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
 }
 #pragma pop
 
+/* Destroy of the movie task: releases the decoder (and loop player), its work and display buffers and the render
+ * target, clears the date-HUD hide flag and, when the task owned the camera, restores the camera state. */
 // FUN_0010BB00
 void H_SfdPlay_DestroyTask(KwlnTask* sfdPlayTask)
 {
@@ -777,7 +779,7 @@ void H_SfdPlay_DestroyTask(KwlnTask* sfdPlayTask)
 }
 
 // FUN_0010BC20
-KwlnTask* func_0010bc20(KwlnTask* parent, s16 id)
+KwlnTask* H_SfdPlay_CreateTask(KwlnTask* parent, s16 movieId)
 {
     HSfd* work;
     KwlnTask* task;
@@ -796,7 +798,7 @@ KwlnTask* func_0010bc20(KwlnTask* parent, s16 id)
     }
 
     work->isStart = true;
-    work->id = id;
+    work->id = movieId;
     return task;
 }
 
@@ -851,6 +853,8 @@ KwlnTask* H_SfdPlay_CreateTaskIdle(KwlnTask* parent)
     return task;
 }
 
+/* Script command CALL_MOVIE: creates the idle movie task when none exists, then sets the movie id from the script
+ * parameter and puts the task in the state that waits for the fade. */
 // FUN_0010BE60
 u32 H_SfdPlayCmd_CALL_MOVIE(void)
 {
@@ -899,7 +903,7 @@ u32 H_SfdPlayCmd_MOVIE_SYNC(void)
 }
 
 // FUN_0010BF70
-void func_0010bf70(void)
+void hsfdAsyncSuspendWorker(void)
 {
     s32 wasEnabled;
     EeThreadStatus threadStatus;
@@ -920,7 +924,7 @@ void func_0010bf70(void)
 }
 
 // FUN_0010BFF0
-void func_0010bff0(void)
+void hsfdAsyncResumeWorker(void)
 {
     s32 wasEnabled;
 
@@ -937,8 +941,10 @@ void func_0010bff0(void)
 
 extern s32 uGpffffb234;
 
+/* Initialises the async resource loader: clears the 256 request entries and creates and starts the worker thread of
+ * the queue. */
 // FUN_0010C050
-void func_0010c050(void)
+void hsfdAsyncInit(void)
 {
     typedef struct HSfdThreadParam
     {
@@ -973,8 +979,8 @@ void func_0010c050(void)
         queueEntry->next = NULL;
         queueEntry->queue = NULL;
         sSfdQueue[queueIndex].state = 0;
-        thread.function = func_0010c7d0;
-        thread.stack = D_00803640;
+        thread.function = hsfdAsyncWorkerMain;
+        thread.stack = sAsyncWorkerStack;
         thread.stackSize = 0x20000;
         thread.gpReg = &_mips_gp0_value;
         thread.initialPriority = 0x1C;
@@ -1003,14 +1009,16 @@ static inline HSfdAsyncEntry* hsfdAllocEntry(void)
     return NULL;
 }
 
-/* measured: func_0010c1a0 nd 25 -> 0 with opt_loop_invariants on (the queue-tail walk keeps its link in a register). */
+/* measured: hsfdAsyncRequest nd 25 -> 0 with opt_loop_invariants on (the queue-tail walk keeps its link in a register). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Queues an async load (kind, resource name, path, flags, source stream, buffer, cache name, extra results) at the
+ * tail of the request list and returns the entry. */
 // FUN_0010C1A0
-HSfdAsyncEntry* func_0010c1a0(s32 kind, const char* name, const char* path,
-                               s32 requestFlags, void* source, void* buffer,
+HSfdAsyncEntry* hsfdAsyncRequest(s32 kind, const char* resourceName, const char* path,
+                               s32 requestFlags, RwStream* sourceStream, void* buffer,
                                s32 byteCount, const char* cacheName,
-                               void* result2, void* result3, const char* file, s32 line)
+                               void* animationParam, void* result3, const char* file, s32 line)
 {
     HSfdAsyncEntry** link;
     HSfdAsyncEntry* entry;
@@ -1025,23 +1033,23 @@ HSfdAsyncEntry* func_0010c1a0(s32 kind, const char* name, const char* path,
             entry = hsfdAllocEntry();
             entry->next = NULL;
             entry->name[0] = '\0';
-            if (name != NULL)
+            if (resourceName != NULL)
             {
-                strcpy(entry->name, name);
+                strcpy(entry->name, resourceName);
             }
             entry->path[0] = '\0';
             if (path != NULL)
             {
                 strcpy(entry->path, path);
             }
-            entry->source = source;
+            entry->source = sourceStream;
             entry->state = 0;
             entry->requestFlags = requestFlags;
             entry->kind = kind;
             entry->buffer = buffer;
             entry->byteCount = byteCount;
             entry->cacheName[0] = '\0';
-            entry->resultH = result2;
+            entry->resultH = animationParam;
             entry->result3 = result3;
             entry->age = 0;
             if (cacheName != NULL)
@@ -1061,11 +1069,13 @@ HSfdAsyncEntry* func_0010c1a0(s32 kind, const char* name, const char* path,
 }
 #pragma pop
 
-/* measured: func_0010c3a0 nd 104 -> 0 with opt_loop_invariants on (the pool base is hoisted out of the release loop). */
+/* measured: hsfdAsyncTakeResult nd 104 -> 0 with opt_loop_invariants on (the pool base is hoisted out of the release loop). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Returns the result of a finished async request (by its kind), unlinks and releases the entry and sets *wasReady;
+ * returns NULL with wasReady 0 while it is not finished. */
 // FUN_0010C3A0
-void* func_0010c3a0(HSfdAsyncEntry* entry, u32* wasReady, RwStream** sourceStream)
+void* hsfdAsyncTakeResult(HSfdAsyncEntry* entry, u32* wasReady, RwStream** sourceStream)
 {
     HSfdAsyncEntry** queue;
     void* result;
@@ -1088,15 +1098,15 @@ void* func_0010c3a0(HSfdAsyncEntry* entry, u32* wasReady, RwStream** sourceStrea
         switch (entry->kind)
         {
             case 0:
-                result = entry->result0;
+                result = entry->texture;
                 break;
             case 1:
                 result = entry->resultD;
                 *sourceStream = entry->source;
                 break;
             case 2:
-                RwFrameUpdateObjects(entry->resultC->object.parent);
-                result = entry->resultC;
+                RwFrameUpdateObjects(entry->clump->object.parent);
+                result = entry->clump;
                 if (sourceStream != NULL)
                     *sourceStream = entry->source;
                 break;
@@ -1122,7 +1132,7 @@ void* func_0010c3a0(HSfdAsyncEntry* entry, u32* wasReady, RwStream** sourceStrea
                     *sourceStream = entry->source;
                 break;
             case 8:
-                result = entry->result4;
+                result = entry->textureDictionary;
                 if (sourceStream != NULL)
                     *sourceStream = entry->source;
                 break;
@@ -1153,7 +1163,7 @@ void* func_0010c3a0(HSfdAsyncEntry* entry, u32* wasReady, RwStream** sourceStrea
 }
 #pragma pop
 
-/* measured: func_0010c5f0 edit instructions 26 -> 15 with opt_loop_invariants on (retail hoists the constant 3 of the state switch out of the entry walk). */
+/* measured: hsfdAsyncStepQueue edit instructions 26 -> 15 with opt_loop_invariants on (retail hoists the constant 3 of the state switch out of the entry walk). */
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_0010C5F0 NONMATCHING
@@ -1161,7 +1171,7 @@ void* func_0010c3a0(HSfdAsyncEntry* entry, u32* wasReady, RwStream** sourceStrea
 // test into `bnez`, and `while (entry != NULL)` adds the rotated entry jump) leaves retail's state 3 tail `beqz $s1, +4; nop; b top` where ours has `bnez $s1, top`.
 // HSfdAsyncEntry.requestFlags is u32, H_Cdvd_Request's parameter type: that moved the flags load behind the path address (15 -> 13). The shared dispatch block is entered
 // from case 0 by one forward goto, as in retail.
-void func_0010c5f0(void)
+void hsfdAsyncStepQueue(void)
 {
     s16 queueIndex;
     HSfdAsyncEntry* entry;
@@ -1237,7 +1247,7 @@ void func_0010c5f0(void)
 #pragma pop
 
 // FUN_0010C7D0
-void func_0010c7d0(HSfdQueueSlot* slot)
+void hsfdAsyncWorkerMain(HSfdQueueSlot* queueSlot)
 {
     HSfdAsyncEntry* next;
     s32 enabled;
@@ -1245,82 +1255,82 @@ void func_0010c7d0(HSfdQueueSlot* slot)
     for (;;)
     {
         PS2RNA_Init();
-        switch (slot->state)
+        switch (queueSlot->state)
         {
             case 0:
                 break;
             case 1:
                 for (;;)
                 {
-                switch (slot->entry->kind)
+                switch (queueSlot->entry->kind)
                 {
                     case 0:
-                        if (slot->entry->cacheName[0] != '\0')
-                            func_004cc5c0(slot->entry->cacheName);
-                        slot->entry->result0 = RwTextureRead(slot->entry->name, 0);
+                        if (queueSlot->entry->cacheName[0] != '\0')
+                            func_004cc5c0(queueSlot->entry->cacheName);
+                        queueSlot->entry->texture = RwTextureRead(queueSlot->entry->name, 0);
                         func_004cc5c0("");
                         break;
                     case 1:
-                        if (slot->entry->cacheName[0] != '\0')
-                            func_004cc5c0(slot->entry->cacheName);
-                        slot->entry->resultD = func_00490050(slot->entry->source);
+                        if (queueSlot->entry->cacheName[0] != '\0')
+                            func_004cc5c0(queueSlot->entry->cacheName);
+                        queueSlot->entry->resultD = func_00490050(queueSlot->entry->source);
                         func_004cc5c0("");
                         break;
                     case 2:
-                        if (slot->entry->cacheName[0] != '\0')
-                            func_004cc5c0(slot->entry->cacheName);
-                        if (slot->entry->result3 != NULL)
-                            func_004b7760(&DAT_0077e4e0, slot->entry->result3);
-                        slot->entry->resultC = RpClumpStreamRead(slot->entry->source);
+                        if (queueSlot->entry->cacheName[0] != '\0')
+                            func_004cc5c0(queueSlot->entry->cacheName);
+                        if (queueSlot->entry->result3 != NULL)
+                            func_004b7760(&DAT_0077e4e0, queueSlot->entry->result3);
+                        queueSlot->entry->clump = RpClumpStreamRead(queueSlot->entry->source);
                         func_004cc5c0("");
                         break;
                     case 3:
-                        slot->entry->resultE = func_004b69b0(slot->entry->name);
+                        queueSlot->entry->resultE = func_004b69b0(queueSlot->entry->name);
                         break;
                     case 4:
-                        slot->entry->result1 = (void*)RwStreamRead(slot->entry->source,
-                                                             slot->entry->buffer,
-                                                             slot->entry->byteCount);
+                        queueSlot->entry->result1 = (void*)RwStreamRead(queueSlot->entry->source,
+                                                             queueSlot->entry->buffer,
+                                                             queueSlot->entry->byteCount);
                         /* retail falls through into case 5 */
                     case 5:
-                        slot->entry->resultF = func_00464540(slot->entry->source);
+                        queueSlot->entry->resultF = func_00464540(queueSlot->entry->source);
                         break;
                     case 6:
-                        slot->entry->resultG = func_0048d960(slot->entry->name);
+                        queueSlot->entry->resultG = func_0048d960(queueSlot->entry->name);
                         break;
                     case 7:
-                        slot->entry->result2 = func_004b79d0((u32)slot->entry->resultH,
-                                                       slot->entry->source);
+                        queueSlot->entry->result2 = func_004b79d0((u32)queueSlot->entry->resultH,
+                                                       queueSlot->entry->source);
                         break;
                     case 8:
-                        slot->entry->result4 = RwTexDictionaryStreamRead(slot->entry->source);
+                        queueSlot->entry->textureDictionary = RwTexDictionaryStreamRead(queueSlot->entry->source);
                         break;
                     case 9:
-                        slot->entry->result5 = func_004b45b0(0, slot->entry->source);
+                        queueSlot->entry->result5 = func_004b45b0(0, queueSlot->entry->source);
                         break;
                 }
 
-                if (slot->entry->request != NULL)
+                if (queueSlot->entry->request != NULL)
                 {
                     enabled = FUN_0050d3a0();
-                    H_Cdvd_Destroy(slot->entry->request);
-                    slot->entry->request = NULL;
+                    H_Cdvd_Destroy(queueSlot->entry->request);
+                    queueSlot->entry->request = NULL;
                     if (enabled != 0)
                         func_0050d3f0();
                 }
 
                     enabled = FUN_0050d3a0();
-                    slot->entry->state = 3;
-                    next = slot->entry->next;
+                    queueSlot->entry->state = 3;
+                    next = queueSlot->entry->next;
                     if ((next != NULL) && (next->state == 0) && (next->path[0] == '\0'))
                     {
                         next->state = 2;
-                        slot->entry = next;
+                        queueSlot->entry = next;
                         if (enabled != 0)
                             func_0050d3f0();
                         continue;
                     }
-                    slot->state = 0;
+                    queueSlot->state = 0;
                     if (enabled != 0)
                         func_0050d3f0();
                     break;
@@ -1333,6 +1343,8 @@ void func_0010c7d0(HSfdQueueSlot* slot)
 #pragma opt_common_subs reset
 /* measured: retail hoists the slot base out of the six-slot loop. */
 #pragma opt_loop_invariants on
+/* Initialises the sound-bank system: the IOP commands, the cue table and the six bank slots with their upload
+ * buffers. */
 // FUN_0010CAC0
 void func_0010cac0(void)
 {
@@ -1363,12 +1375,12 @@ void func_0010cac0(void)
     for (; j < 16; j++)
         ;
 
-    sSfdDecodeSlots[0].intermediate = (u8*)FUN_0051d6f8(0x96000);
-    sSfdDecodeSlots[1].intermediate = (u8*)FUN_0051d6f8(0xAF000);
-    sSfdDecodeSlots[2].intermediate = (u8*)FUN_0051d6f8(0x19000);
-    sSfdDecodeSlots[3].intermediate = (u8*)FUN_0051d6f8(0x19000);
-    sSfdDecodeSlots[4].intermediate = (u8*)FUN_0051d6f8(0x19000);
-    sSfdDecodeSlots[5].intermediate = (u8*)FUN_0051d6f8(0x19000);
+    sSfdDecodeSlots[0].bdAddress = (u8*)FUN_0051d6f8(0x96000);
+    sSfdDecodeSlots[1].bdAddress = (u8*)FUN_0051d6f8(0xAF000);
+    sSfdDecodeSlots[2].bdAddress = (u8*)FUN_0051d6f8(0x19000);
+    sSfdDecodeSlots[3].bdAddress = (u8*)FUN_0051d6f8(0x19000);
+    sSfdDecodeSlots[4].bdAddress = (u8*)FUN_0051d6f8(0x19000);
+    sSfdDecodeSlots[5].bdAddress = (u8*)FUN_0051d6f8(0x19000);
 }
 #pragma opt_loop_invariants reset
 

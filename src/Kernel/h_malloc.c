@@ -33,6 +33,8 @@ void H_Malloc_Init(void* table, u32 size)
     gHeapCursor = 0;
 }
 
+/* Frees a pointer: addresses outside the heap's table-to-end range go to RwFree; inside it, the matching entry of the
+ * allocation table is cleared (memory NULL, size 0) with interrupts disabled around the search. */
 // FUN_00191a10
 void H_Free(void* memory)
 {
@@ -150,6 +152,9 @@ static inline void hHeapClaim(u32 address, u32 size)
     K_Assert(sClaimFile, 157);
 }
 
+/* First-fit heap allocation: rounds the size up to 16 bytes and, with interrupts disabled, scans the allocation table
+ * from the end of the table for the first gap that overlaps no entry, records it and returns it; prints 'malloc
+ * error' and asserts when the heap end or the table is exhausted. */
 // FUN_00191af0
 void* H_Malloc(size_t size)
 {
@@ -211,46 +216,48 @@ extern u8 D_00846F00[];
 #define HMALLOC_GLOBAL_FLOAT_VALUES ((const f32*)0x007cc0d8)
 #define HMALLOC_GLOBAL_IMAGE_VALUES ((const f32*)0x007cc0e0)
 
-extern void RpSkyTexGetTex0(u32 source, void* bytes, u16* header);
+extern void RpSkyTexGetTex0(RwRaster* raster, void* bytes, u16* header);
 extern void func_004d5000(void* packet, u32 size);
 
 extern s32 strcmp(const char* path, const char* name);
 
-static void hmallocInitTilePacket(u32 texture, void* packet, u32 source, s32 a3,
+static void gsBuildTextureUploadFixedStride(u32 texture, void* packet, void* source, s32 a3,
                                   s32 a4, s32 a5, s32 a6, s32 a7, s32 a8,
                                   s32 a9);
-static void hmallocEmitCommands(u32 texture, u8* packetOut, u32 sourceBase, s32 sourceStride,
+static void gsBuildTextureUploadPacket(u32 destBase, u8* chain, void* pixels, s32 sourceStride,
                                 s32 destinationX, s32 destinationY, s32 textureWidth,
                                 s32 textureHeight, s32 sourceColumn, s32 sourceRow, s32 skipRows);
-static void hmallocPackHeader(u64* out, u32 a1, s32 a2, u32 a3, u32 a4,
-                              u32 a5, u32 a6);
-static void hmallocPackDescriptor(u32* out, u64 address, s32 a2, s32 a3,
-                                  s32 a4, s32 a5, s32 a6, u32 a7);
-static void hmallocWriteImage(u32* out, u32 image, u32 a2, u32 a3);
-static void hmallocWriteTile(u32* out, u32 a1, u32 image, u32 a3);
-static void hmallocWriteScale(u32* out, u32 x, u32 y);
-static void hmallocWriteSolid(u32* out, u32 value);
+static void gsPackDmaTag(u64* out, u32 spr, s32 address, u32 irq, u32 id,
+                              u32 pce, u32 qwc);
+static void gsPackGifTag(u32* out, u64 regs, s32 nreg, s32 flg,
+                                  s32 prim, s32 pre, s32 eop, u32 nloop);
+static void gsPackBitbltBuf(u32* out, u32 destBase, u32 destWidth, u32 destFormat);
+static void gsPackTrxPos(u32* out, u32 direction, u32 destX, u32 destY);
+static void gsPackTrxReg(u32* out, u32 width, u32 height);
+static void gsPackTrxDir(u32* out, u32 direction);
 
+/* Uploads the decoded movie frame to the render target's GS texture: reads the raster's TEX0 base, builds the DMA
+ * chain for columns x rows blocks of 16 pixels (at most 448 lines) in D_00846F00 and sends it. */
 // FUN_00191D70
-void hmallocPrepareTilePacket(u32 source, u32 owner, s32 tileIndex, s32 tileCount)
+void gsUploadRasterTiles(RwRaster* raster, void* pixels, s32 columns, s32 rows)
 {
     u8 headerBytes[4];
     u16 header[2];
-    u32 texture;
+    u32 textureBase;
     u32 tileBytes;
 
-    RpSkyTexGetTex0(source, headerBytes, header);
-    texture = header[0] & 0x3fff;
-    tileBytes = tileCount * 0x10;
+    RpSkyTexGetTex0(raster, headerBytes, header);
+    textureBase = header[0] & 0x3fff;
+    tileBytes = rows * 0x10;
     if (tileBytes < 0x1c1)
     {
-        hmallocInitTilePacket(texture, &D_00846F00, owner, 0, 0,
-                                tileIndex << 4, tileBytes, 0, 0, 0);
+        gsBuildTextureUploadFixedStride(textureBase, &D_00846F00, pixels, 0, 0,
+                                columns << 4, tileBytes, 0, 0, 0);
     }
     else
     {
-        hmallocInitTilePacket(texture, &D_00846F00, owner, 0, 0,
-                                tileIndex << 4, 0x1c0, 0, 0,
+        gsBuildTextureUploadFixedStride(textureBase, &D_00846F00, pixels, 0, 0,
+                                columns << 4, 0x1c0, 0, 0,
                                 tileBytes - 0x1c0);
     }
     if (&D_00846F00 != NULL)
@@ -260,16 +267,19 @@ void hmallocPrepareTilePacket(u32 source, u32 owner, s32 tileIndex, s32 tileCoun
 }
 
 // FUN_00191E60
-static void hmallocInitTilePacket(u32 texture, void* packet, u32 source, s32 a3,
+static void gsBuildTextureUploadFixedStride(u32 texture, void* packet, void* source, s32 a3,
                                   s32 a4, s32 a5, s32 a6, s32 a7, s32 a8,
                                   s32 a9)
 {
-    hmallocEmitCommands(texture, packet, source, 0x400, a3, a4, a5, a6,
+    gsBuildTextureUploadPacket(texture, packet, source, 0x400, a3, a4, a5, a6,
                         a7, a8, a9);
 }
 
+/* Writes the DMA chain of a GS host-to-local image transfer: a head with the destination buffer and transfer size,
+ * then one block per 16-pixel column (position, direction, IMAGE tag and a reference to the pixel data), and an end
+ * tag. */
 // FUN_00191EC0
-static void hmallocEmitCommands(u32 texture, u8* packetOut, u32 sourceBase, s32 sourceStride,
+static void gsBuildTextureUploadPacket(u32 destBase, u8* chain, void* pixels, s32 sourceStride,
                                 s32 destinationX, s32 destinationY, s32 textureWidth,
                                 s32 textureHeight, s32 sourceColumn, s32 sourceRow, s32 skipRows)
 {
@@ -285,13 +295,13 @@ static void hmallocEmitCommands(u32 texture, u8* packetOut, u32 sourceBase, s32 
     s32 stride;
     s32 gapStride;
     savedY = destinationY;
-    hmallocPackHeader((u64*)packetOut, 0, 0, 0, 1, 0, 3);
-    hmallocPackDescriptor((u32*)(packetOut + 0x10), 0xe, 1, 0, 0, 0, 0, 2);
+    gsPackDmaTag((u64*)chain, 0, 0, 0, 1, 0, 3);
+    gsPackGifTag((u32*)(chain + 0x10), 0xe, 1, 0, 0, 0, 0, 2);
     width = ((textureWidth + 63) / 64) * 64;
-    hmallocWriteImage((u32*)(packetOut + 0x20), texture, width / 64, 0);
-    hmallocWriteScale((u32*)(packetOut + 0x30), 16, rows * 16);
-    packet = packetOut + 0x40;
-    source = sourceBase + (sourceColumn >> 4) * (sourceStride * (rows + (skipRows >> 4)));
+    gsPackBitbltBuf((u32*)(chain + 0x20), destBase, width / 64, 0);
+    gsPackTrxReg((u32*)(chain + 0x30), 16, rows * 16);
+    packet = chain + 0x40;
+    source = (u32)pixels + (sourceColumn >> 4) * (sourceStride * (rows + (skipRows >> 4)));
     source += sourceStride * (sourceRow >> 4);
     i = 0;
     count = (rows * 1024) / 16;
@@ -300,53 +310,53 @@ static void hmallocEmitCommands(u32 texture, u8* packetOut, u32 sourceBase, s32 
     while (i < columns)
     {
         last = (i == columns - 1) ? 1 : 0;
-        hmallocPackHeader((u64*)packet, 0, 0, 0, 1, 0, 4);
-        hmallocPackDescriptor((u32*)(packet + 0x10), 0xe, 1, 0, 0, 0, 0, 2);
-        hmallocWriteTile((u32*)(packet + 0x20), 0, destinationX + i * 16, savedY);
-        hmallocWriteSolid((u32*)(packet + 0x30), 0);
-        hmallocPackDescriptor((u32*)(packet + 0x40), 0, 0, 2, 0, 0, last, count);
-        hmallocPackHeader((u64*)(packet + 0x50), 0, source & 0x0fffffff, 0, 3, 0, count);
+        gsPackDmaTag((u64*)packet, 0, 0, 0, 1, 0, 4);
+        gsPackGifTag((u32*)(packet + 0x10), 0xe, 1, 0, 0, 0, 0, 2);
+        gsPackTrxPos((u32*)(packet + 0x20), 0, destinationX + i * 16, savedY);
+        gsPackTrxDir((u32*)(packet + 0x30), 0);
+        gsPackGifTag((u32*)(packet + 0x40), 0, 0, 2, 0, 0, last, count);
+        gsPackDmaTag((u64*)(packet + 0x50), 0, source & 0x0fffffff, 0, 3, 0, count);
         packet += 0x60;
         source += stride;
         source += gapStride;
         i++;
     }
-    hmallocPackHeader((u64*)packet, 0, 0, 0, 7, 0, 0);
+    gsPackDmaTag((u64*)packet, 0, 0, 0, 7, 0, 0);
 }
 
 // FUN_00192160
-static void hmallocPackHeader(u64* out, u32 a1, s32 a2, u32 a3, u32 a4,
-                              u32 a5, u32 a6)
+static void gsPackDmaTag(u64* out, u32 spr, s32 address, u32 irq, u32 id,
+                              u32 pce, u32 qwc)
 {
     u64 packet;
 
-    packet = ((u64)a1 << 0x3f) |
-             ((u64)(u32)(a2 & ~0xf) << 0x20) |
-             ((u64)a3 << 0x1f) |
-             ((u64)a4 << 0x1c) |
-             ((u64)a5 << 0x1a) |
-             (u64)a6;
+    packet = ((u64)spr << 0x3f) |
+             ((u64)(u32)(address & ~0xf) << 0x20) |
+             ((u64)irq << 0x1f) |
+             ((u64)id << 0x1c) |
+             ((u64)pce << 0x1a) |
+             (u64)qwc;
     *out = packet;
 }
 
 // FUN_001921D0
-static void hmallocPackDescriptor(u32* out, u64 address, s32 a2, s32 a3,
-                                   s32 a4, s32 a5, s32 a6, u32 a7)
+static void gsPackGifTag(u32* out, u64 regs, s32 nreg, s32 flg,
+                                   s32 prim, s32 pre, s32 eop, u32 nloop)
 {
-    out[0] = ((u32)a6 << 0xf) | a7;
-    out[1] = ((u32)a5 << 0xe) | ((u32)a4 << 0xf) |
-             ((u32)a3 << 0x1a) | ((u32)a2 << 0x1c);
-    out[2] = (u32)(address & 0xffffffffULL);
-    out[3] = (u32)(address >> 0x20);
+    out[0] = ((u32)eop << 0xf) | nloop;
+    out[1] = ((u32)pre << 0xe) | ((u32)prim << 0xf) |
+             ((u32)flg << 0x1a) | ((u32)nreg << 0x1c);
+    out[2] = (u32)(regs & 0xffffffffULL);
+    out[3] = (u32)(regs >> 0x20);
 }
 
 // FUN_00192230
-static void hmallocWriteImage(u32* out, u32 image, u32 a2, u32 a3)
+static void gsPackBitbltBuf(u32* out, u32 destBase, u32 destWidth, u32 destFormat)
 {
     u64 value;
 
-    value = ((u64)a3 << 0x38) | ((u64)a2 << 0x30) |
-            ((u64)image << 0x20);
+    value = ((u64)destFormat << 0x38) | ((u64)destWidth << 0x30) |
+            ((u64)destBase << 0x20);
     out[0] = (u32)(value & 0xffffffffULL);
     out[1] = (u32)(value >> 0x20);
     out[2] = 0x50;
@@ -354,12 +364,12 @@ static void hmallocWriteImage(u32* out, u32 image, u32 a2, u32 a3)
 }
 
 // FUN_001922A0
-static void hmallocWriteTile(u32* out, u32 a1, u32 image, u32 a3)
+static void gsPackTrxPos(u32* out, u32 direction, u32 destX, u32 destY)
 {
     u64 value;
 
-    value = ((u64)a1 << 0x3b) | ((u64)a3 << 0x30) |
-            ((u64)image << 0x20);
+    value = ((u64)direction << 0x3b) | ((u64)destY << 0x30) |
+            ((u64)destX << 0x20);
     out[0] = (u32)(value & 0xffffffffULL);
     out[1] = (u32)(value >> 0x20);
     out[2] = 0x51;
@@ -367,10 +377,10 @@ static void hmallocWriteTile(u32* out, u32 a1, u32 image, u32 a3)
 }
 
 // FUN_00192310
-static void hmallocWriteScale(u32* out, u32 x, u32 y)
+static void gsPackTrxReg(u32* out, u32 width, u32 height)
 {
     u64 value;
-    value = ((u64)y << 0x20) | x;
+    value = ((u64)height << 0x20) | width;
     out[0] = (u32)(value & 0xffffffffULL);
     out[1] = (u32)(value >> 0x20);
     out[2] = 0x52;
@@ -378,10 +388,10 @@ static void hmallocWriteScale(u32* out, u32 x, u32 y)
 }
 
 // FUN_00192370
-static void hmallocWriteSolid(u32* out, u32 value)
+static void gsPackTrxDir(u32* out, u32 direction)
 {
     u64 packet;
-    packet = value;
+    packet = direction;
     out[0] = (u32)(packet & 0xffffffffULL);
     out[1] = 0;
     out[2] = 0x53;
@@ -408,7 +418,7 @@ static void* hmallocUpdateHonpenItemTblDataReadTask(KwlnTask* task)
                 HCdvd* resource = work->resourceA;
                 u32 fileSize = resource->fileSize;
                 memcpy(gItemTblFile, resource->fileMemory, fileSize);
-                H_Cdvd_Destroy((HCdvd*)work->resourceA);
+                H_Cdvd_Destroy(work->resourceA);
                 work->resourceA = NULL;
                 datParseItemTblFile();
                 return KWLNTASK_STOP;
@@ -427,7 +437,7 @@ static void hmallocDestroyHonpenItemTblDataReadTask(KwlnTask* task)
     work = (HmallocLoadWork*)task->workData;
     if (work->resourceA != NULL)
     {
-        H_Cdvd_Destroy((HCdvd*)work->resourceA);
+        H_Cdvd_Destroy(work->resourceA);
         work->resourceA = NULL;
     }
     HMALLOC_ENGINE_FREE(work);
@@ -475,17 +485,17 @@ static void* hmallocUpdateGojitudanItemTblDataReadTask(KwlnTask* task)
             if (H_Cdvd_IsFileLoaded(work->resourceA) == 1 &&
                 H_Cdvd_IsFileLoaded(work->resourceB) == 1)
             {
-                resource = (HCdvd*)work->resourceA;
+                resource = work->resourceA;
                 fileSize = resource->fileSize;
                 destination = gItemTblFile;
                 memcpy(destination, resource->fileMemory, fileSize);
-                resource = (HCdvd*)work->resourceB;
+                resource = work->resourceB;
                 fileSize = resource->fileSize;
                 destination = &gCalendarScenarioTable;
                 memcpy(destination, resource->fileMemory, fileSize);
-                H_Cdvd_Destroy((HCdvd*)work->resourceA);
+                H_Cdvd_Destroy(work->resourceA);
                 work->resourceA = NULL;
-                H_Cdvd_Destroy((HCdvd*)work->resourceB);
+                H_Cdvd_Destroy(work->resourceB);
                 work->resourceB = NULL;
                 datParseItemTblFile();
                 return KWLNTASK_STOP;
@@ -504,12 +514,12 @@ static void hmallocDestroyGojitudanItemTblDataReadTask(KwlnTask* task)
     work = (HmallocLoadWork*)task->workData;
     if (work->resourceA != NULL)
     {
-        H_Cdvd_Destroy((HCdvd*)work->resourceA);
+        H_Cdvd_Destroy(work->resourceA);
         work->resourceA = NULL;
     }
     if (work->resourceB != NULL)
     {
-        H_Cdvd_Destroy((HCdvd*)work->resourceB);
+        H_Cdvd_Destroy(work->resourceB);
         work->resourceB = NULL;
     }
     HMALLOC_ENGINE_FREE(work);

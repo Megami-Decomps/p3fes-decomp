@@ -47,7 +47,7 @@ void* h_campPersonaUpdateDispCtlDrawTask(KwlnTask* task)
     case 1:
         cdvd = work->cdvd;
         if (H_Cdvd_IsFileLoaded(cdvd) != 0) {
-            work->parseRequest = func_0010c1a0(
+            work->parseRequest = hsfdAsyncRequest(
                 0, work->path, 0, 0, 0, 0, 0, 0, 0, 0,
                 "_h_camp_persona.c", 0x3c0);
             work->state = 2;
@@ -55,7 +55,7 @@ void* h_campPersonaUpdateDispCtlDrawTask(KwlnTask* task)
         break;
     case 2:
         work->resource =
-            func_0010c3a0(work->parseRequest, &wasReady, NULL);
+            hsfdAsyncTakeResult(work->parseRequest, &wasReady, NULL);
         if (wasReady != 0) {
             work->parseRequest = NULL;
             cdvd = work->cdvd;
@@ -236,7 +236,7 @@ void* h_campPersonaUpdateDispCtlFreeTask(KwlnTask* task)
     void* resource;
 
     work = (CampTextureParserWork*)task->workData;
-    resource = func_0010c3a0(work->stream, &wasReady, NULL);
+    resource = hsfdAsyncTakeResult(work->stream, &wasReady, NULL);
     if (wasReady != 0) {
         if (work->cdvd != NULL) {
             printf("*** RELEASE KEY = %s \n", work->cdvd->path);

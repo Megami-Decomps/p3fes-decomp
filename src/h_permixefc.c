@@ -526,7 +526,7 @@ void* h_permixefcUpdatePerEfcMixraidDrawTask(KwlnTask* task)
             for (i = 0; i < 3; i++)
             {
                 work->entries[i].cache = H_Cdvd_ArchiveGetFile(header->cdvd, i + 4, &work->entries[i].cacheSize);
-                func_00102720("battle/cutin/", work->entries[i].cache);
+                H_Cdvd_CacheAddArchiveEntries("battle/cutin/", work->entries[i].cache);
             }
             dimensions.values[0] = 0x29;
             dimensions.values[1] = 1;
@@ -562,10 +562,10 @@ void* h_permixefcUpdatePerEfcMixraidDrawTask(KwlnTask* task)
         }
         if (ready != 0)
         {
-            header->streams[0] = func_0010c1a0(0, "battle/cutin/mixraid/m_flash.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_permixefc.c", 0x426);
-            header->streams[1] = func_0010c1a0(0, "battle/cutin/mixraid/m_glow.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_permixefc.c", 0x427);
-            header->streams[2] = func_0010c1a0(0, "battle/cutin/mixraid/m_word01.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_permixefc.c", 0x428);
-            header->streams[3] = func_0010c1a0(0, "battle/cutin/mixraid/m_word02.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_permixefc.c", 0x429);
+            header->streams[0] = hsfdAsyncRequest(0, "battle/cutin/mixraid/m_flash.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_permixefc.c", 0x426);
+            header->streams[1] = hsfdAsyncRequest(0, "battle/cutin/mixraid/m_glow.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_permixefc.c", 0x427);
+            header->streams[2] = hsfdAsyncRequest(0, "battle/cutin/mixraid/m_word01.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_permixefc.c", 0x428);
+            header->streams[3] = hsfdAsyncRequest(0, "battle/cutin/mixraid/m_word02.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_permixefc.c", 0x429);
             header->state = 3;
         }
         break;
@@ -575,7 +575,7 @@ void* h_permixefcUpdatePerEfcMixraidDrawTask(KwlnTask* task)
         {
             if (header->streams[i] != NULL)
             {
-                header->resources[i] = func_0010c3a0(header->streams[i], &done, NULL);
+                header->resources[i] = hsfdAsyncTakeResult(header->streams[i], &done, NULL);
                 if (done != 0)
                 {
                     header->streams[i] = NULL;

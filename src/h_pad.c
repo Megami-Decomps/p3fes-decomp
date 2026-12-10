@@ -70,6 +70,9 @@ typedef union HPadButtonPair /* packed: sb .bytes[1] at 0x1034d4 and .bytes[0] a
     u8 bytes[2];
 } HPadButtonPair;
 
+/* Polls one pad: runs the connection state machine (find controller, request main mode, configure actuators, ready)
+ * and, once ready, reads the report, applies changed rumble values, stores the held buttons (keeping the previous
+ * set) and the stick bytes or neutral values. */
 // FUN_00103110
 void H_Pad_Poll(HPad* pad)
 {
@@ -232,8 +235,8 @@ void H_Pad_Poll(HPad* pad)
             break;
         }
     }
-    pad->btn[0].released = pad->btn[0].pressed;
-    pad->virtualPreviousPressed = pad->btn[1].justPressed;
+    pad->btn.previousPressed = pad->btn.pressed;
+    pad->virtualPreviousPressed = pad->virtualBtn.pressed;
 
     if (hasDigitalInput != 0)
     {
@@ -241,12 +244,12 @@ void H_Pad_Poll(HPad* pad)
 
         buttons.bytes[1] = ~sRDataPort1[2];
         buttons.bytes[0] = ~sRDataPort1[3];
-        pad->btn[0].pressed = buttons.word;
+        pad->btn.pressed = buttons.word;
     }
     else
     {
-        pad->btn[0].pressed = 0;
-        pad->btn[0].released = 0;
+        pad->btn.pressed = 0;
+        pad->btn.previousPressed = 0;
     }
 
     if (hasAnalogSticks != 0)
@@ -262,7 +265,7 @@ void H_Pad_Poll(HPad* pad)
         pad->rstickY = 128;
         pad->lstickX = 128;
         pad->lstickY = 128;
-        pad->btn[1].justPressed = 0;
+        pad->virtualBtn.pressed = 0;
         pad->virtualPreviousPressed = 0;
     }
 }
@@ -278,11 +281,11 @@ void H_Pad_Update(void)
         H_Pad_UpdateButtonStates(port);
     }
 
-    gWorkPads[HPAD_PORT_2].btn[0].pressed = 0;
-    gWorkPads[HPAD_PORT_2].btn[0].justPressed = 0;
-    gWorkPads[HPAD_PORT_2].btn[1].justPressed = 0;
-    gWorkPads[HPAD_PORT_2].btn[1].released = 0;
-    gWorkPads[HPAD_PORT_2].btn[0].justReleased = 0;
+    gWorkPads[HPAD_PORT_2].btn.pressed = 0;
+    gWorkPads[HPAD_PORT_2].btn.justPressed = 0;
+    gWorkPads[HPAD_PORT_2].virtualBtn.pressed = 0;
+    gWorkPads[HPAD_PORT_2].virtualBtn.justPressed = 0;
+    gWorkPads[HPAD_PORT_2].btn.justPressedRepeat = 0;
     gWorkPads[HPAD_PORT_2].lstickX = 0x80;
     gWorkPads[HPAD_PORT_2].lstickY = 0x80;
     gWorkPads[HPAD_PORT_2].rstickX = 0x80;
@@ -290,36 +293,39 @@ void H_Pad_Update(void)
     H_Pad_UpdateRumble();
 }
 
+/* Builds the frame's button events of one port: the virtual set (face buttons plus the sticks as directions), the new
+ * presses of the held set and of the virtual set, then the auto-repeat for the four directions and eight face /
+ * shoulder buttons. */
 // FUN_00103650
 void H_Pad_UpdateButtonStates(HPadPort port)
 {
 
-    gWorkPads[port].btn[1].justPressed = gWorkPads[port].btn[0].pressed & 0xF0;
+    gWorkPads[port].virtualBtn.pressed = gWorkPads[port].btn.pressed & 0xF0;
     if ((u8)gWorkPads[port].lstickX > 0xC0)
     {
-        gWorkPads[port].btn[1].justPressed |= HPAD_BTN_RIGHT;
+        gWorkPads[port].virtualBtn.pressed |= HPAD_BTN_RIGHT;
     }
     if ((u8)gWorkPads[port].lstickX < 0x40)
     {
-        gWorkPads[port].btn[1].justPressed |= HPAD_BTN_LEFT;
+        gWorkPads[port].virtualBtn.pressed |= HPAD_BTN_LEFT;
     }
     if ((u8)gWorkPads[port].lstickY > 0xC0)
     {
-        gWorkPads[port].btn[1].justPressed |= HPAD_BTN_DOWN;
+        gWorkPads[port].virtualBtn.pressed |= HPAD_BTN_DOWN;
     }
     if ((u8)gWorkPads[port].lstickY < 0x40)
     {
-        gWorkPads[port].btn[1].justPressed |= HPAD_BTN_UP;
+        gWorkPads[port].virtualBtn.pressed |= HPAD_BTN_UP;
     }
 
-    gWorkPads[port].btn[0].justPressed =
-        gWorkPads[port].btn[0].pressed &
-        (gWorkPads[port].btn[0].pressed ^ gWorkPads[port].btn[0].released);
-    gWorkPads[port].btn[1].released =
-        gWorkPads[port].btn[1].justPressed &
-        (gWorkPads[port].btn[1].justPressed ^ gWorkPads[port].virtualPreviousPressed);
-    gWorkPads[port].btn[0].justReleased = gWorkPads[port].btn[0].justPressed;
-    gWorkPads[port].btn[1].justReleased = gWorkPads[port].btn[1].released;
+    gWorkPads[port].btn.justPressed =
+        gWorkPads[port].btn.pressed &
+        (gWorkPads[port].btn.pressed ^ gWorkPads[port].btn.previousPressed);
+    gWorkPads[port].virtualBtn.justPressed =
+        gWorkPads[port].virtualBtn.pressed &
+        (gWorkPads[port].virtualBtn.pressed ^ gWorkPads[port].virtualPreviousPressed);
+    gWorkPads[port].btn.justPressedRepeat = gWorkPads[port].btn.justPressed;
+    gWorkPads[port].virtualBtn.justPressedRepeat = gWorkPads[port].virtualBtn.justPressed;
 
     H_Pad_UpdateDirectionalButtonRepeat(port, HPAD_BTN_UP, 0);
     H_Pad_UpdateDirectionalButtonRepeat(port, HPAD_BTN_DOWN, 1);
@@ -338,48 +344,50 @@ void H_Pad_UpdateButtonStates(HPadPort port)
 // FUN_001038D0
 void H_Pad_UpdateFaceButtonRepeat(HPadPort port, u16 buttons, s32 repeatIndex)
 {
-    if ((gWorkPads[port].btn[0].justPressed & buttons) != 0)
+    if ((gWorkPads[port].btn.justPressed & buttons) != 0)
     {
         gWorkPads[port].repeatTimer[repeatIndex] = 7;
     }
-    else if ((gWorkPads[port].btn[0].pressed & buttons) != 0)
+    else if ((gWorkPads[port].btn.pressed & buttons) != 0)
     {
         gWorkPads[port].repeatTimer[repeatIndex]--;
         if (gWorkPads[port].repeatTimer[repeatIndex] == 0)
         {
-            gWorkPads[port].btn[0].justReleased |= buttons;
+            gWorkPads[port].btn.justPressedRepeat |= buttons;
             gWorkPads[port].repeatTimer[repeatIndex] = 3;
         }
     }
 }
 
+/* Auto-repeat of one direction for both the real and the virtual button set: 7 frames after the first press, then
+ * every 3 frames the repeat bit is set. */
 // FUN_00103990
 void H_Pad_UpdateDirectionalButtonRepeat(HPadPort port, u16 buttons, s32 repeatIndex)
 {
-    if ((gWorkPads[port].btn[0].justPressed & buttons) != 0)
+    if ((gWorkPads[port].btn.justPressed & buttons) != 0)
     {
         gWorkPads[port].repeatTimer[repeatIndex] = 7;
     }
-    else if ((gWorkPads[port].btn[0].pressed & buttons) != 0)
+    else if ((gWorkPads[port].btn.pressed & buttons) != 0)
     {
         gWorkPads[port].repeatTimer[repeatIndex]--;
         if (gWorkPads[port].repeatTimer[repeatIndex] == 0)
         {
-            gWorkPads[port].btn[0].justReleased |= buttons;
+            gWorkPads[port].btn.justPressedRepeat |= buttons;
             gWorkPads[port].repeatTimer[repeatIndex] = 3;
         }
     }
 
-    if ((gWorkPads[port].btn[1].released & buttons) != 0)
+    if ((gWorkPads[port].virtualBtn.justPressed & buttons) != 0)
     {
         gWorkPads[port].repeatTimer[repeatIndex] = 7;
     }
-    else if ((gWorkPads[port].btn[1].justPressed & buttons) != 0)
+    else if ((gWorkPads[port].virtualBtn.pressed & buttons) != 0)
     {
         gWorkPads[port].repeatTimer[repeatIndex]--;
         if (gWorkPads[port].repeatTimer[repeatIndex] == 0)
         {
-            gWorkPads[port].btn[1].justReleased |= buttons;
+            gWorkPads[port].virtualBtn.justPressedRepeat |= buttons;
             gWorkPads[port].repeatTimer[repeatIndex] = 3;
         }
     }

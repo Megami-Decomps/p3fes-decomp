@@ -65,7 +65,7 @@ typedef struct HCdvdCache
     u32 fileOffset;   // 0x90
 } HCdvdCache;
 
-void H_Cdvd_001007f0();
+void H_Cdvd_Noop();
 void H_Cdvd_Init();
 void H_Cdvd_Read(void);
 
@@ -88,9 +88,9 @@ u32 H_Cdvd_StreamReadChunk(void* slot, void* dst, u32 size);
 void H_Cdvd_StreamSeek(void* result, void* slot, u32 amount, s32 mode);
 void H_Cdvd_StreamContextFree(void* context);
 s32 H_Cdvd_IsCached(void* unused, const char* path);
-void* func_00101ad0(s32 count, void* source, s32 stride,
-                     void* callbackData, void* key);
-void func_00101c70(void);
+void* H_Cdvd_CreateArchiveFileSystem(s32 count, void* slotSource, s32 slotStride,
+                     void* prefix, void* name);
+void H_Cdvd_InitFileSystems(void);
 void H_Cdvd_ParseArchive(void* requestData);
 void func_00102030(void* requestData, void* fileMemory, u32 fileSize,
                    const char* path);
@@ -99,17 +99,17 @@ void H_Cdvd_StartPlayback(void* handle, const char* path, s32 synchronous);
 void func_001024a0(void* source, const char* path, s32 flags, void* callback);
 void H_Cdvd_StreamOpenByPath(void* handle, const char* path);
 void H_Cdvd_StreamOpenHandle(void* handle, const char* path);
-void func_00102720(const char* path, const void* archive);
+void H_Cdvd_CacheAddArchiveEntries(const char* pathPrefix, const void* archiveData);
 void func_001028d0(void);
-s32 func_00102900(void* unused, void* slot, const char* path, u32 flags);
-void func_00102a70(void* slot);
+s32 H_Cdvd_HddFileOpen(void* unused, void* slot, const char* path, u32 flags);
+void H_Cdvd_HddFileClose(void* slot);
 s32 H_Cdvd_SlotRead(void* slot, void* dst, u32 size);
 s32 H_Cdvd_SlotWrite(void* slot, void* dst, u32 size);
 void H_Cdvd_SlotSeek(void* result, void* slot, s32 amount, s32 mode);
-s32 func_00102d10(void* unused, const char* path);
+s32 H_Cdvd_HddFileExists(void* unused, const char* path);
 void* H_Cdvd_FileContextSlot(void* context, u32 index);
 void H_Cdvd_FileContextFree(void* context);
-void* func_00102e50(s32 count, void* source, s32 stride,
-                    void* callbackData, void* key);
+void* H_Cdvd_CreateHddFileSystem(s32 count, void* slotSource, s32 slotStride,
+                    void* prefix, void* name);
 
 #endif

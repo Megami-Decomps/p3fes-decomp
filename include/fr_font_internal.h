@@ -38,7 +38,7 @@ typedef struct FrFontRasterRef {
   u8 unk02[2];               /* 0x02 */
   u16 refCount;              /* 0x04 */
   u8 unk06[2];               /* 0x06 */
-  GslListNode *cacheNode;    /* 0x08 the texture-cell cache node of the raster; FUN_003b4580 takes it back when released */
+  GslListNode *cacheNode;    /* 0x08 the texture-cell cache node of the raster; fmGslContCacheFreeCell takes it back when released */
   FrFontRasterEntry *entry;  /* 0x0c */
 } FrFontRasterRef;
 
@@ -147,7 +147,7 @@ typedef struct FrFontManagerData {
   u32 cacheShift;       /* 0x140. log2 of cacheSize */
   u32 cacheStride;      /* 0x144 */
   u32 cacheStrideShift; /* 0x148. log2 of cacheStride */
-  u32 cacheBlock;       /* 0x14c. First argument of the raster cache set-up FUN_003b41a0 */
+  u32 cacheBlock;       /* 0x14c. First argument of the raster cache set-up fmGslContCacheInit */
   u32 cacheRows;        /* 0x150. cacheSize / 64 */
   u8 unknown_154[0x1c]; /* 0x154 */
   FrFontLineLayout *lineHeads[2]; /* 0x170 */

@@ -34,7 +34,7 @@ extern s32 DAT_007ce648;
 extern u32 frFontRasterLookup(u32 key, int palette);
 extern void frFontRasterCreateCache(int entryCount);
 extern u32 frFontFindOrLoadEntry(u32 key, u32 glyphData, u32 palette);
-extern u32 FUN_003b41a0(u32 unused, s32 columns, s32 rows, s32 width, s32 height, s32 stride);
+extern u32 fmGslContCacheInit(u32 unused, s32 columns, s32 rows, s32 cellWidth, s32 cellHeight, s32 storageStride);
 extern const char* sItfMesClubNames[];
 
 #ifndef CONCAT44

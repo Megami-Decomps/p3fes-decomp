@@ -962,9 +962,9 @@ void yTimeLimitStartRowTransition(int task, s32 mode)
 /* Held-direction test of the name grid: the repeat events of the raw and virtual pad, as a 0/1 value. */
 static inline s32 nameEntryRepeat(u16 buttons)
 {
-    s32 pressed = (gPads[HPAD_PORT_1].btn[0].justReleased & buttons) != 0;
+    s32 pressed = (gPads[HPAD_PORT_1].btn.justPressedRepeat & buttons) != 0;
     if (pressed == 0) {
-        pressed = (gPads[HPAD_PORT_1].btn[1].justReleased & buttons) != 0;
+        pressed = (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & buttons) != 0;
     }
     return pressed;
 }
@@ -972,9 +972,9 @@ static inline s32 nameEntryRepeat(u16 buttons)
 /* First-press test: the just-pressed edge of the raw pad or the released edge of the virtual pad. */
 static inline s32 nameEntryFirstPress(u16 buttons)
 {
-    s32 pressed = (gPads[HPAD_PORT_1].btn[0].justPressed & buttons) != 0;
+    s32 pressed = (gPads[HPAD_PORT_1].btn.justPressed & buttons) != 0;
     if (pressed == 0) {
-        pressed = (gPads[HPAD_PORT_1].btn[1].released & buttons) != 0;
+        pressed = (gPads[HPAD_PORT_1].virtualBtn.justPressed & buttons) != 0;
     }
     return pressed;
 }
@@ -1138,7 +1138,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
             }
         }
     }
-    if (((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_START) || (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_START)) &&
+    if (((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_START) || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_START)) &&
         operation > 0) {
         work->state = 3;
         work->selectionFlash[5] = 1;
@@ -1193,7 +1193,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
     if (operation > 0) {
         slot->status = 1;
     }
-    if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) || (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_CIRCLE)) {
+    if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CIRCLE)) {
         switch (operation) {
         case 10:
             position = sNameEntryCursor;

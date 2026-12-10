@@ -168,13 +168,13 @@ void bpDialogUpdate(void)
         {
             if (((inverseFlags & 2) != 0) && ((dialog->flags & 0x10) != 0))
             {
-                if ((gPads[HPAD_PORT_1].btn[0].justPressed & 0x40) != 0)
+                if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0)
                 {
                     dialog->selection = 0;
                     dialog->flags |= 2;
                     sdkSndStartStream(0, 0, 0, 1);
                 }
-                else if ((gPads[HPAD_PORT_1].btn[0].justPressed & 0x20) != 0)
+                else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0)
                 {
                     dialog->selection = 1;
                     dialog->flags |= 2;

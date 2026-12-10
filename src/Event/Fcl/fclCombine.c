@@ -1141,8 +1141,8 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
         s32 gain, step;
         s32 remaining;
         work->expFrame++;
-        if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) ||
-            (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_CROSS)) {
+        if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) ||
+            (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS)) {
             work->expFrame = 0x2D;
         }
         bank->flags |= FCL_COMBINE_MAIN_LEVELUP_ACTIVE;
@@ -1161,7 +1161,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
         preview.bonusExperience = 0;
         psStatusSetPreview(bank->personaPanel, persona, &preview);
         if (datPersonaCanLevelUp(persona) != 0) {
-            H_Snd_FUN_0010a0e0(0, 0);
+            H_Snd_StopSeCue(0, 0);
             levelUpScene.param.unitId = 1;
             levelUpScene.param.personaId = work->resultPersona.id;
             levelUpScene.personaPanel = bank->personaPanel;
@@ -1172,7 +1172,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
             func_002755d0(&levelUpScene.param);
             work->state = FCL_SPREAD_STATE_LEVEL_UP_SCENE;
         } else if (work->bonusExp == 0) {
-            H_Snd_FUN_0010a0e0(0, 0);
+            H_Snd_StopSeCue(0, 0);
             psStatusSetFadeInFrames(bank->personaPanel, 5);
             psStatusSetFadeOutFrames(bank->personaPanel, 5);
             func_00275520();

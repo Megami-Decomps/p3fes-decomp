@@ -2,6 +2,7 @@
 #define H_MALLOC_H
 
 #include "Utils.h"
+#include "h_cdvd.h"
 typedef struct HHeapAlloc
 {
     void* memory;
@@ -18,8 +19,8 @@ typedef void (*HFreeCallback)(void* memory);
 typedef struct HmallocLoadWork
 {
     u32 state;          // 0x00
-    void* resourceA;    // 0x04. HCdvd request, passed through as an opaque handle
-    void* resourceB;    // 0x08. Second request for the paired load task
+    HCdvd* resourceA;   // 0x04. CDVD request of the item table (the Answer's item table in the paired task)
+    HCdvd* resourceB;   // 0x08. Second request for the paired load task
 } HmallocLoadWork;
 
 typedef char HmallocLoadWork_size_must_be_0x0c[sizeof(HmallocLoadWork) == 0x0c ? 1 : -1];

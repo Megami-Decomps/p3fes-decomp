@@ -8,30 +8,31 @@
 #include "rw/std/stddef.h"
 
 typedef struct HCdvdFileContext HCdvdFileContext;
+/* The 'hdd:' RtFileSystem record (0x5c bytes, vendor rtfsyst.h): the callback slots carry the vendor names. HCdvdStreamContext is the same record seen by the 'pak:' file system. */
 struct HCdvdFileContext
 {
     u32 reserved00;
     u32 count;
     u8 reserved08[0x0c];
-    void* callback14;
-    void* callback18;
+    void* fsGetObject;
+    void* fsClose;
     u8 reserved1c[0x0c];
-    void* callback28;
-    void* callback2c;
-    void* callback30;
-    void* callback34;
-    void* callback38;
+    void* open;
+    void* close;
+    void* read;
+    void* write;
+    void* setPosition;
     u8 reserved3c[8];
-    void* callback44;
+    void* isEOF;
     u8 reserved48[4];
-    void* callback4c;
+    void* fExists;
     u8 reserved50[8];
     u8* slots;
 };
 typedef struct
 {
     u8 reserved00[0x38];
-    u32 closeRequested;    // 0x38. Set to 1 by the close callback (func_00102a70)
+    u32 closeRequested;    // 0x38. Set to 1 by the close callback (H_Cdvd_HddFileClose)
     u8 reserved3c[0x14];
     HCdvdFileContext* context;
     u8 reserved54[0x14];
@@ -63,24 +64,25 @@ typedef struct HCdvdStreamPosition HCdvdStreamPosition;
  * records are intentionally described by their retail offsets: the backend
  * hands us opaque records, but the callbacks below operate on the fields
  * shown here (rather than relying on untyped address arithmetic).
+ * The callback slots are the vendor RtFileSystem ones (same layout as HCdvdFileContext).
  */
 struct HCdvdStreamContext
 {
     u32 reserved00;
     u32 count; // 0x04
     u8 reserved08[0x0c];
-    void* callback14;
-    void* callback18;
+    void* fsGetObject;
+    void* fsClose;
     u8 reserved1c[0x0c];
-    void* callback28;
-    void* callback2c;
-    void* callback30;
-    void* callback34;
-    void* callback38;
+    void* open;
+    void* close;
+    void* read;
+    void* write;
+    void* setPosition;
     u8 reserved3c[8];
-    void* callback44;
+    void* isEOF;
     u8 reserved48[4];
-    void* callback4c;
+    void* fExists;
     u8 reserved50[8];
     HCdvdStreamSlot* slots; // 0x58
 };
@@ -266,7 +268,7 @@ static const char* sCdvdBtlDirectories[] = {
 
 
 // FUN_001007f0
-void H_Cdvd_001007f0()
+void H_Cdvd_Noop()
 {
 }
 
@@ -296,6 +298,8 @@ void H_Cdvd_Init()
     sCdvdListHead.adxf = NULL;
 }
 
+/* Tests whether a file exists on the disc: builds the upper-case volume path, selects its directory, tries to open it
+ * and closes it again; prints ' TRUE ' / ' FALSE '. */
 // FUN_001008b0
 u32 H_Cdvd_FileExists(const char* path)
 {
@@ -509,6 +513,8 @@ void H_Cdvd_Read(void)
 }
             #pragma pop
 
+/* Queues a file read: returns the existing request for the same path with its reference count raised, or allocates a
+ * new request, fills its volume file name and directory and appends it to the request list in state QUEUED. */
 // FUN_00100d80
 HCdvd* H_Cdvd_Request(const char* path, u32 fileMode)
 {
@@ -562,6 +568,8 @@ HCdvd* H_Cdvd_Request(const char* path, u32 fileMode)
 #pragma push
 /* Removing this loses H_Cdvd_Destroy (MATCH nd0 -> MISMATCH nd121) - measured W161. */
 #pragma opt_loop_invariants on
+/* Releases a request: while the read is still in flight it only counts a pending destroy; otherwise lowers the
+ * reference count and, at 0, unlinks it, frees its buffer and cache entries and closes the ADXF file. */
 // FUN_00100ec0
 u32 H_Cdvd_Destroy(HCdvd* cdvd)
 {
@@ -616,6 +624,7 @@ u32 H_Cdvd_Destroy(HCdvd* cdvd)
 }
 
 
+/* Builds the volume path 'VOL:\' + path with letters upper-cased and '/' turned into '\' (at most 255 characters). */
 // FUN_00101010
 void H_Cdvd_BuildPathUppercase(const char* src, char* dst)
 {
@@ -661,6 +670,7 @@ void H_Cdvd_BuildPathUppercase(const char* src, char* dst)
     }
 }
 
+/* Splits a path into the directory (up to the last '\') and the file name prefixed with the volume prefix. */
 // FUN_00101100
 void H_Cdvd_SplitPath(const char* path, char* fileNameDst, char* dirDst)
 {
@@ -695,6 +705,8 @@ void H_Cdvd_SplitPath(const char* path, char* fileNameDst, char* dirDst)
     fileNameDst[strlen(sCdvdVolumePrefix) + nameLength] = '\0';
 }
 
+/* Splits a request path into directory and file name; the file name gets the 'BTL:' prefix when the normalised
+ * directory is one of the battle directories, else 'VOL:'. */
 // FUN_00101240
 s32 H_Cdvd_BuildVolumePaths(const char* path, char* fileNameDst, char* dirDst)
 {
@@ -745,6 +757,7 @@ s32 H_Cdvd_BuildVolumePaths(const char* path, char* fileNameDst, char* dirDst)
     return 0;
 }
 
+/* Copies a path removing the './' and '../' components (a '../' drops the previous directory). */
 // FUN_001013F0
 void H_Cdvd_NormalizePath(const char* src, char* dst)
 {
@@ -800,6 +813,9 @@ extern u32 D_007CB238;
 
 extern u32 D_007CB23C;
 
+/* Selects the working directory of the CRI volume for a normalised directory: looks it up in the battle directory
+ * table, then in the game directory table, and runs the matching directory command; prints ' SetDir Error' when
+ * unknown. */
 // FUN_00101520
 void H_Cdvd_SelectDirectory(const char* dir)
 {
@@ -860,6 +876,8 @@ u32 H_Cdvd_IsFileLoaded(HCdvd* cdvd)
     return cdvd->readState == 4;
 }
 
+/* Stream-open callback of the 'pak:' file system: finds the normalised path in the file cache and copies that entry
+ * into the stream slot (operation 2); returns 1 on a hit, 2 otherwise. */
 // FUN_001016d0
 s32 H_Cdvd_StreamAttachCacheEntry(void* unused, void* slotData, uintptr_t pathOrMode)
 {
@@ -937,6 +955,10 @@ static u32 H_Cdvd_StreamComplete(HCdvdStreamSlot* slot)
 }
 
 
+/* Seek callback (RtFile setPosition) of the 'pak:' file system for the modes 1 / 2 / 3 (RTFILE_POS_BEGIN / CURRENT /
+ * END): moves the cached file's offset (mode 1: offset + amount, mode 2: offset + amount limited to the file size,
+ * mode 3: file size + amount, or size - 1 past the end), clamps to the file size and returns the new position; other
+ * modes report 1. */
 // FUN_001018C0
 void H_Cdvd_StreamSeek(void* resultData, void* slotData, u32 amount, s32 mode)
 {
@@ -1031,39 +1053,41 @@ s32 H_Cdvd_IsCached(void* unused, const char* path)
     return 0;
 }
 
+/* Builds and registers the 'pak:' RenderWare file system: a context with the cache-based stream callbacks and an
+ * array of slots. */
 // FUN_00101ad0
-void* func_00101ad0(s32 count, void* source, s32 stride,
-                                   void* callbackData, void* key)
+void* H_Cdvd_CreateArchiveFileSystem(s32 count, void* slotSource, s32 slotStride,
+                                   void* prefix, void* name)
 {
     s32 i;
     HCdvdStreamSlot* slot;
     HCdvdStreamSlot* slots;
     HCdvdStreamContext* context;
 
-    if (func_004bfd50(key) != NULL)
+    if (func_004bfd50(name) != NULL)
     {
         return NULL;
     }
 
     context = (HCdvdStreamContext*)RwCalloc(1, 0x5c, 0x40000);
-    context->callback14 = (void*)H_Cdvd_StreamGetSlot;
-    context->callback18 = (void*)H_Cdvd_StreamContextFree;
-    context->callback28 = (void*)H_Cdvd_StreamAttachCacheEntry;
-    context->callback2c = (void*)H_Cdvd_StreamNoop;
-    context->callback30 = (void*)H_Cdvd_StreamReadChunk;
-    context->callback44 = (void*)H_Cdvd_StreamComplete;
-    context->callback38 = (void*)H_Cdvd_StreamSeek;
-    context->callback4c = (void*)H_Cdvd_IsCached;
+    context->fsGetObject = (void*)H_Cdvd_StreamGetSlot;
+    context->fsClose = (void*)H_Cdvd_StreamContextFree;
+    context->open = (void*)H_Cdvd_StreamAttachCacheEntry;
+    context->close = (void*)H_Cdvd_StreamNoop;
+    context->read = (void*)H_Cdvd_StreamReadChunk;
+    context->isEOF = (void*)H_Cdvd_StreamComplete;
+    context->setPosition = (void*)H_Cdvd_StreamSeek;
+    context->fExists = (void*)H_Cdvd_IsCached;
     slots = (HCdvdStreamSlot*)RwCalloc(count, 0x110, 0x40000);
     context->slots = slots;
     for (i = 0; i < count; i++)
     {
         slot = &slots[i];
         slot->context = context;
-        slot->source = (u8*)source + i * stride;
-        slot->sourceStride = stride;
+        slot->source = (u8*)slotSource + i * slotStride;
+        slot->sourceStride = slotStride;
     }
-    if (func_004bf6e0(context, count, key, callbackData) != 1)
+    if (func_004bf6e0(context, count, name, prefix) != 1)
     {
         printf("#### rtFSInitError = %d\n", i);
     }
@@ -1076,8 +1100,9 @@ extern u8 D_007D1F80[fileSystemSlots][fileSystemBufferSize]; // Archive file buf
 extern u8 D_007CF780[fileSystemSlots][fileSystemBufferSize]; // HDD file buffers
 extern u32 D_007CDF38; // Set after archive file system setup
 
+/* Registers the host ('hst:'), archive ('pak:') and hard-disk ('hdd:') file systems with RenderWare. */
 // FUN_00101C70
-void func_00101c70(void)
+void H_Cdvd_InitFileSystems(void)
 {
     static char prefix[8];
     static char name[8];
@@ -1103,7 +1128,7 @@ void func_00101c70(void)
 
     (*copy)(prefix, "pak:");
     (*copy)(name, "pak");
-    archive = func_00101ad0(fileSystemSlots, D_007D1F80, fileSystemBufferSize, prefix, name);
+    archive = H_Cdvd_CreateArchiveFileSystem(fileSystemSlots, D_007D1F80, fileSystemBufferSize, prefix, name);
     if (!FUN_004bfc80(archive)) {
         printf(" (pak)error file system\n");
     } else {
@@ -1114,7 +1139,7 @@ void func_00101c70(void)
     copyHdd = &rwGlobals.stringCopy;
     (*copyHdd)(prefix, "hdd:");
     (*copyHdd)(name, "hdd");
-    hardDrive = func_00102e50(fileSystemSlots, D_007CF780, fileSystemBufferSize, prefix, name);
+    hardDrive = H_Cdvd_CreateHddFileSystem(fileSystemSlots, D_007CF780, fileSystemBufferSize, prefix, name);
     if (!FUN_004bfc80(hardDrive)) {
         printf(" (hdd)file system\n");
     }
@@ -1278,6 +1303,8 @@ void* H_Cdvd_ArchiveGetFile(HCdvd* cdvd, s32 fileIdx, u32* fileSize)
 }
 
 
+/* Looks a path up in the file cache (compared after normalising both) and returns the cached file's memory and size,
+ * or NULL. */
 // FUN_001021c0
 void* H_Cdvd_CacheFindFile(const char* path, u32* fileSize)
 {
@@ -1443,10 +1470,11 @@ void H_Cdvd_CacheAdd(void* requestData, void* fileMemory, u32 fileSize, const ch
 #pragma pop
 
 #pragma push
-/* Removing this loses FUN_00102720 (MATCH nd0 -> MISMATCH nd67) - measured W161. */
+/* Removing this loses H_Cdvd_CacheAddArchiveEntries (MATCH nd0 -> MISMATCH nd67) - measured W161. */
 #pragma opt_loop_invariants on
+/* Adds every entry of a loaded archive to the file cache under 'path + entry name' until an entry with an empty name. */
 // FUN_00102720
-void func_00102720(const char* path, const void* archive)
+void H_Cdvd_CacheAddArchiveEntries(const char* pathPrefix, const void* archiveData)
 {
     char c;
     char uppercasePath[256];
@@ -1459,17 +1487,17 @@ void func_00102720(const char* path, const void* archive)
     s32 slash;
     s32 i;
 
-    H_Cdvd_BuildPathUppercase(path, uppercasePath);
+    H_Cdvd_BuildPathUppercase(pathPrefix, uppercasePath);
     offset = 0;
     while (true)
     {
         memcpy(entryPath, uppercasePath, 0xfc);
-        memcpy(fileName, (const u8*)archive + offset, 0xfc);
+        memcpy(fileName, (const u8*)archiveData + offset, 0xfc);
         if (fileName[0] == '\0')
         {
             return;
         }
-        memcpy(&fileSize, (const u8*)archive + (offset + 0xfc), 4);
+        memcpy(&fileSize, (const u8*)archiveData + (offset + 0xfc), 4);
         offset += 0x100;
         strcat(entryPath, fileName);
         i = 0;
@@ -1493,7 +1521,7 @@ void func_00102720(const char* path, const void* archive)
             }
             i++;
         }
-        H_Cdvd_CacheAdd((void*)archive, (u8*)archive + offset, fileSize,
+        H_Cdvd_CacheAdd((void*)archiveData, (u8*)archiveData + offset, fileSize,
                         entryPath);
         alignedSize = ((s32)(fileSize + 0x3f) / 0x40) * 0x40;
         fileSize = alignedSize;
@@ -1531,8 +1559,10 @@ void func_001028d0(void)
 
 
 
+/* Open callback of the 'hdd:' file system: maps the open flags to PS2 flags, opens 'pfs0:' + the path and stores the
+ * descriptor and file size; returns 1, 2 (no path) or 3 (open failed). */
 // FUN_00102900
-s32 func_00102900(void* unused, void* slot, const char* path, u32 flags)
+s32 H_Cdvd_HddFileOpen(void* unused, void* slot, const char* path, u32 flags)
 {
     char uppercasePath[256];
     u32 openFlags = 0;
@@ -1587,7 +1617,7 @@ s32 func_00102900(void* unused, void* slot, const char* path, u32 flags)
 }
 
 // FUN_00102a70
-void func_00102a70(void* slot)
+void H_Cdvd_HddFileClose(void* slot)
 {
     void* unused;
 
@@ -1630,6 +1660,8 @@ s32 H_Cdvd_SlotWrite(void* slot, void* dst, u32 size)
     return amount;
 }
 
+/* Seek callback of the 'hdd:' file system: sets, advances or rewinds the slot position by mode (1, 2, 3), clamps it
+ * at 0, seeks the file and returns the position. */
 // FUN_00102bf0
 void H_Cdvd_SlotSeek(void* resultData, void* slot, s32 amount, s32 mode)
 {
@@ -1663,7 +1695,7 @@ void H_Cdvd_SlotSeek(void* resultData, void* slot, s32 amount, s32 mode)
 }
 
 // FUN_00102d10
-s32 func_00102d10(void* unused, const char* path)
+s32 H_Cdvd_HddFileExists(void* unused, const char* path)
 {
     char uppercasePath[256];
     s32 fd;
@@ -1706,38 +1738,38 @@ void H_Cdvd_FileContextFree(void* contextData)
  * one the stream variant prints: mwcc pools equal literals unless told not to. */
 #pragma dont_reuse_strings on
 // FUN_00102e50
-void* func_00102e50(s32 count, void* source, s32 stride,
-                                 void* callbackData, void* key)
+void* H_Cdvd_CreateHddFileSystem(s32 count, void* slotSource, s32 slotStride,
+                                 void* prefix, void* name)
 {
     s32 i;
     HCdvdFileSlot* slot;
     HCdvdFileSlot* slots;
     HCdvdFileContext* context;
 
-    if (func_004bfd50(key) != NULL)
+    if (func_004bfd50(name) != NULL)
     {
         return NULL;
     }
     context = (HCdvdFileContext*)RwCalloc(1, 0x5c, 0x40000);
-    context->callback14 = (void*)H_Cdvd_FileContextSlot;
-    context->callback18 = (void*)H_Cdvd_FileContextFree;
-    context->callback28 = (void*)func_00102900;
-    context->callback2c = (void*)func_00102a70;
-    context->callback30 = (void*)H_Cdvd_SlotRead;
-    context->callback34 = (void*)H_Cdvd_SlotWrite;
-    context->callback44 = (void*)func_001028d0;
-    context->callback38 = (void*)H_Cdvd_SlotSeek;
-    context->callback4c = (void*)func_00102d10;
+    context->fsGetObject = (void*)H_Cdvd_FileContextSlot;
+    context->fsClose = (void*)H_Cdvd_FileContextFree;
+    context->open = (void*)H_Cdvd_HddFileOpen;
+    context->close = (void*)H_Cdvd_HddFileClose;
+    context->read = (void*)H_Cdvd_SlotRead;
+    context->write = (void*)H_Cdvd_SlotWrite;
+    context->isEOF = (void*)func_001028d0;
+    context->setPosition = (void*)H_Cdvd_SlotSeek;
+    context->fExists = (void*)H_Cdvd_HddFileExists;
     slots = (HCdvdFileSlot*)RwCalloc(count, 0x90, 0x40000);
     context->slots = (u8*)slots;
     for (i = 0; i < count; i++)
     {
         slot = &slots[i];
         slot->context = context;
-        slot->source = (u8*)source + i * stride;
-        slot->sourceStride = stride;
+        slot->source = (u8*)slotSource + i * slotStride;
+        slot->sourceStride = slotStride;
     }
-    if (func_004bf6e0(context, count, key, callbackData) != 1)
+    if (func_004bf6e0(context, count, name, prefix) != 1)
     {
         printf("#### rtFSInitError = %d\n", i);
     }

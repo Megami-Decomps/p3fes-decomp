@@ -125,8 +125,8 @@ extern u32 gp0xffffaa08;
 #endif
 extern char DAT_006a3e18[];
 extern void H_Chrdsp_RequestBust(s16 index, s16 characterId, s16 layer, s16 variant);
-extern void func_00106ec0(s16 index, u32 drawMiddleLayer);
-extern void func_00106f30(s16 index, u32 drawTopLayer);
+extern void H_Chrdsp_SetDrawMiddleLayer(s16 slot, u32 enable);
+extern void H_Chrdsp_SetDrawTopLayer(s16 slot, u32 enable);
 extern char sBankNoFmt[]; /* BankNo:%d\n */
 
 extern RtQuat DAT_006a4240;
@@ -1927,7 +1927,7 @@ s32 psModelRender(FclMiscEffectWork *work)
         RwFrameTransform((RwFrame *)kwlnGetDirectionalLight()->object.object.parent, &lightMatrix, rwCOMBINEREPLACE);
         kwlnGetDirectionalLight()->object.object.flags = 3;
         kwlnGetDirectionalLight();
-        RpWorldRemoveLight(kwlnGetWorld(gCurrWorldIdx), func_00198580());
+        RpWorldRemoveLight(kwlnGetWorld(gCurrWorldIdx), kwlnGetSecondaryLight());
         datPsModelGetRecord(work->group, work->personaId, &record);
         viewOffset.x = (f32)record.viewWidth / 640.0f;
         viewOffset.y = (f32)record.viewHeight / 448.0f;

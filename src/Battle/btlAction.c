@@ -1542,7 +1542,7 @@ void btlActionUpdateStateCommand(BtlAction* action)
         }
         return;
     }
-    if ((gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_R1) != 0 || (gPads[HPAD_PORT_1].btn[1].justPressed & HPAD_BTN_R1) != 0)
+    if ((gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_R1) != 0 || (gPads[HPAD_PORT_1].virtualBtn.pressed & HPAD_BTN_R1) != 0)
     {
         if (FUN_001FE220())
         {
@@ -1706,7 +1706,7 @@ void btlActionUpdateStateTarget(BtlAction* action)
     BtlAction* iter;
 
     FUN_00289b50(action);
-    if ((gPads[HPAD_PORT_1].btn[0].pressed & HPAD_BTN_R1) != 0 || (gPads[HPAD_PORT_1].btn[1].justPressed & HPAD_BTN_R1) != 0) {
+    if ((gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_R1) != 0 || (gPads[HPAD_PORT_1].virtualBtn.pressed & HPAD_BTN_R1) != 0) {
         if (FUN_001FE220()) {
             if ((gBtl->flags & 0x20000) == 0) {
                 bpRoot001fe120();
@@ -1748,9 +1748,9 @@ void btlActionUpdateStateTarget(BtlAction* action)
         }
         break;
     }
-    buttons = gPads[HPAD_PORT_1].btn[0].justPressed;
+    buttons = gPads[HPAD_PORT_1].btn.justPressed;
     if ((buttons & HPAD_BTN_CIRCLE) != 0 ||
-        ((emulatedButtons = gPads[HPAD_PORT_1].btn[1].released) & HPAD_BTN_CIRCLE) != 0) {
+        ((emulatedButtons = gPads[HPAD_PORT_1].virtualBtn.justPressed) & HPAD_BTN_CIRCLE) != 0) {
         btlPacketRegister(btlUnitCreateLookAtDeactivatePacket(NULL, BTLUNIT_LOOKAT_FLAG_ALLPLAYER), BTLPACKET_TYPE_1);
         bpRoot001fe920();
         func_002bed10();
@@ -1881,11 +1881,11 @@ void btlActionUpdateStateAnalyze(BtlAction* action)
             break;
         case 3:
         {
-            u16 justPressed = gPads[HPAD_PORT_1].btn[0].justPressed;
+            u16 justPressed = gPads[HPAD_PORT_1].btn.justPressed;
             if ((justPressed & HPAD_BTN_CROSS) ||
-                (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_CROSS) ||
+                (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS) ||
                 (justPressed & HPAD_BTN_CIRCLE) ||
-                (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_CIRCLE))
+                (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CIRCLE))
             {
                 bpRoot001fe350();
                 if (FUN_002d1a70() == 1)

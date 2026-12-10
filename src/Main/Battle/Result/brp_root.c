@@ -76,7 +76,7 @@ void func_002755d0(const BrpSeqParam *param)
     func_00277070();
     brpSeqStart(param);
     func_00276d90();
-    func_0010a370(3, "SOUND2\\EVENT\\EVE_530.ADX");
+    H_Snd_PlayFile(3, "SOUND2\\EVENT\\EVE_530.ADX");
     work->flags |= 2;
     work->flags |= 1;
 }

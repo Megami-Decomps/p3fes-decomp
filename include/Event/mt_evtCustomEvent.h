@@ -286,8 +286,8 @@ typedef struct EvtCustomMovieTaskWork
     u32* config;             // 0x04: config[1] bit 3 = the event has no intro lines
     u8 unk_08[4];            // 0x08
     HCdvd* archive;          // 0x0c: archive request (H_Cdvd_Request)
-    struct HSfdAsyncEntry* stream; // 0x10: async message stream request from func_0010c1a0
-    void* texture;           // 0x14: texture returned by func_0010c3a0, drawn by FUN_0039d1c0
+    struct HSfdAsyncEntry* stream; // 0x10: async message stream request from hsfdAsyncRequest
+    void* texture;           // 0x14: texture returned by hsfdAsyncTakeResult, drawn by FUN_0039d1c0
     s32 fade;                // 0x18: 0..0xff, 8 per frame
     u32 toggle;              // 0x1c: flipped by confirm, selects the sound
     EvtMessageWindow window; // 0x20

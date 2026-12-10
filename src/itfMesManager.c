@@ -2502,21 +2502,21 @@ u32 itfMesUpdateChoiceInput(ItfMes* object)
 
     selection = &object->selection;
     step = 0;
-    repeat = gPads[HPAD_PORT_1].btn[0].justReleased;
+    repeat = gPads[HPAD_PORT_1].btn.justPressedRepeat;
     if ((repeat & HPAD_BTN_UP) ||
-        (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_UP)) {
+        (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_UP)) {
         if (selection->cursor == 0) {
-            if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_UP) ||
-                (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_UP)) {
+            if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_UP) ||
+                (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_UP)) {
                 step = -1;
             }
         } else {
             step = -1;
         }
-    } else if ((repeat & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_DOWN)) {
+    } else if ((repeat & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN)) {
         if (selection->cursor == (s16)selection->count - 1) {
-            if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_DOWN) ||
-                (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_DOWN)) {
+            if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_DOWN) ||
+                (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_DOWN)) {
                 step = 1;
             }
         } else {
@@ -2533,7 +2533,7 @@ u32 itfMesUpdateChoiceInput(ItfMes* object)
         object->placement.y = 0x18b;
         return 0;
     }
-    if (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) {
+    if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
         s32 visibleIndex;
         u32 hidden;
         s32 i;
@@ -2610,7 +2610,7 @@ s32 itfMesFindBoundChoice(ItfMesSelection* selection)
   ItfMesChoiceEntry* entry;
 
   index = 0;
-  flags = gPads[HPAD_PORT_1].btn[0].justPressed;
+  flags = gPads[HPAD_PORT_1].btn.justPressed;
   count = selection->bindingCount;
 
   while (index < count) {

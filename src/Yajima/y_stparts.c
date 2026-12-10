@@ -577,26 +577,26 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
     }
     case 11:
     {
-            work->request[0] = func_0010c1a0(0, "stratum/tile1.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1cd);
-            work->request[1] = func_0010c1a0(0, "stratum/tile2.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1ce);
-            work->request[2] = func_0010c1a0(0, "stratum/tile3.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1cf);
-            work->request[3] = func_0010c1a0(0, "stratum/tile4.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d0);
-            work->request[4] = func_0010c1a0(0, "stratum/tile5.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d1);
-            work->request[5] = func_0010c1a0(0, "stratum/tile6.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d2);
-            work->request[6] = func_0010c1a0(0, "stratum/tile1u.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d4);
-            work->request[7] = func_0010c1a0(0, "stratum/tile2u.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d5);
-            work->request[8] = func_0010c1a0(0, "stratum/tile3u.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d6);
-            work->request[9] = func_0010c1a0(0, "stratum/tile4u.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d7);
-            work->request[10] = func_0010c1a0(0, "stratum/tile5u.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d8);
-            work->request[11] = func_0010c1a0(0, "stratum/bg1.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1da);
-            work->request[12] = func_0010c1a0(0, "stratum/f_tar1.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1db);
+            work->request[0] = hsfdAsyncRequest(0, "stratum/tile1.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1cd);
+            work->request[1] = hsfdAsyncRequest(0, "stratum/tile2.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1ce);
+            work->request[2] = hsfdAsyncRequest(0, "stratum/tile3.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1cf);
+            work->request[3] = hsfdAsyncRequest(0, "stratum/tile4.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d0);
+            work->request[4] = hsfdAsyncRequest(0, "stratum/tile5.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d1);
+            work->request[5] = hsfdAsyncRequest(0, "stratum/tile6.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d2);
+            work->request[6] = hsfdAsyncRequest(0, "stratum/tile1u.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d4);
+            work->request[7] = hsfdAsyncRequest(0, "stratum/tile2u.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d5);
+            work->request[8] = hsfdAsyncRequest(0, "stratum/tile3u.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d6);
+            work->request[9] = hsfdAsyncRequest(0, "stratum/tile4u.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d7);
+            work->request[10] = hsfdAsyncRequest(0, "stratum/tile5u.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d8);
+            work->request[11] = hsfdAsyncRequest(0, "stratum/bg1.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1da);
+            work->request[12] = hsfdAsyncRequest(0, "stratum/f_tar1.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1db);
             work->state = 0xc;
             /* fallthrough */
     }
     case 12:
     {
         u32 ready;
-        work->textureA[0] = func_0010c3a0(work->request[0], &ready, 0);
+        work->textureA[0] = hsfdAsyncTakeResult(work->request[0], &ready, 0);
         if (ready != 0)
         {
             work->state = 0xd;
@@ -606,7 +606,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
     case 13:
     {
         u32 ready;
-        work->textureA[1] = func_0010c3a0(work->request[1], &ready, 0);
+        work->textureA[1] = hsfdAsyncTakeResult(work->request[1], &ready, 0);
         if (ready != 0)
         {
             work->state = 0xe;
@@ -616,7 +616,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
     case 14:
     {
         u32 ready;
-        work->textureA[2] = func_0010c3a0(work->request[2], &ready, 0);
+        work->textureA[2] = hsfdAsyncTakeResult(work->request[2], &ready, 0);
         if (ready != 0)
         {
             work->state = 0xf;
@@ -626,7 +626,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
     case 15:
     {
         u32 ready;
-        work->textureA[3] = func_0010c3a0(work->request[3], &ready, 0);
+        work->textureA[3] = hsfdAsyncTakeResult(work->request[3], &ready, 0);
         if (ready != 0)
         {
             work->state = 0x10;
@@ -636,7 +636,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
     case 16:
     {
         u32 ready;
-        work->textureA[4] = func_0010c3a0(work->request[4], &ready, 0);
+        work->textureA[4] = hsfdAsyncTakeResult(work->request[4], &ready, 0);
         if (ready != 0)
         {
             work->state = 0x11;
@@ -646,7 +646,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
     case 17:
     {
         u32 ready;
-        work->textureA[5] = func_0010c3a0(work->request[5], &ready, 0);
+        work->textureA[5] = hsfdAsyncTakeResult(work->request[5], &ready, 0);
         if (ready != 0)
         {
             work->state = 0x12;
@@ -656,7 +656,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
     case 18:
     {
         u32 ready;
-        work->textureB[0] = func_0010c3a0(work->request[6], &ready, 0);
+        work->textureB[0] = hsfdAsyncTakeResult(work->request[6], &ready, 0);
         if (ready != 0)
         {
             work->state = 0x13;
@@ -666,7 +666,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
     case 19:
     {
         u32 ready;
-        work->textureB[1] = func_0010c3a0(work->request[7], &ready, 0);
+        work->textureB[1] = hsfdAsyncTakeResult(work->request[7], &ready, 0);
         if (ready != 0)
         {
             work->state = 0x14;
@@ -676,7 +676,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
     case 20:
     {
         u32 ready;
-        work->textureB[2] = func_0010c3a0(work->request[8], &ready, 0);
+        work->textureB[2] = hsfdAsyncTakeResult(work->request[8], &ready, 0);
         if (ready != 0)
         {
             work->state = 0x15;
@@ -686,7 +686,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
     case 21:
     {
         u32 ready;
-        work->textureB[3] = func_0010c3a0(work->request[9], &ready, 0);
+        work->textureB[3] = hsfdAsyncTakeResult(work->request[9], &ready, 0);
         if (ready != 0)
         {
             work->state = 0x16;
@@ -696,7 +696,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
     case 22:
     {
         u32 ready;
-        work->textureB[4] = func_0010c3a0(work->request[10], &ready, 0);
+        work->textureB[4] = hsfdAsyncTakeResult(work->request[10], &ready, 0);
         if (ready != 0)
         {
             work->state = 0x17;
@@ -706,7 +706,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
     case 23:
     {
         u32 ready;
-        work->textureC[0] = func_0010c3a0(work->request[11], &ready, 0);
+        work->textureC[0] = hsfdAsyncTakeResult(work->request[11], &ready, 0);
         if (ready != 0)
         {
             work->state = 0x18;
@@ -716,7 +716,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
     case 24:
     {
         u32 ready;
-        work->textureC[1] = func_0010c3a0(work->request[12], &ready, 0);
+        work->textureC[1] = hsfdAsyncTakeResult(work->request[12], &ready, 0);
         if (ready != 0)
         {
             H_Cdvd_Destroy(work->archive);
@@ -1777,8 +1777,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                 H_Fade_FadeIn();
                 work->state = 0x2f;
             }
-        } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_UP) != 0 ||
-                   (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_UP) != 0) {
+        } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) != 0 ||
+                   (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_UP) != 0) {
             prevId = gYStratumCfg->entry[work->cursor + work->scroll].block - 1;
             if (work->listCount < 7) {
                 if (work->cursor < work->iconCount - 1) {
@@ -1807,8 +1807,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                 work->grow[nextId].delay = 0;
             }
             sdkSndStartStream(0, 0, 0, 0);
-        } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_DOWN) != 0 ||
-                   (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_DOWN) != 0) {
+        } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) != 0 ||
+                   (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN) != 0) {
             prevId = gYStratumCfg->entry[work->cursor + work->scroll].block - 1;
             if (work->listCount < 7) {
                 if (work->cursor > 0) {
@@ -1835,7 +1835,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                 work->grow[nextId].delay = 0;
             }
             sdkSndStartStream(0, 0, 0, 0);
-        } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_CROSS) != 0) {
+        } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CROSS) != 0) {
             work->unk_49b = gYStratumCfg->selectedBlock;
             work->unk_49c = gYStratumCfg->selectedFloor;
             work->unk_499 = gYStratumCfg->selectedBlock;
@@ -1847,7 +1847,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                 K_Scene_SetFieldResVisible(1, 0);
             }
             sdkSndStartStream(0, 0, 0, 1);
-        } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_CIRCLE) != 0) {
+        } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CIRCLE) != 0) {
             H_Fade_FadeOut(1);
             H_Fade_SetType(5);
             work->unk_258 = 1;
@@ -1855,7 +1855,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             if (work->unk_251 == 0) {
                 K_Scene_SetFieldResVisible(1, 0);
             }
-        } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_L1) != 0) {
+        } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_L1) != 0) {
             s8 oldScroll;
             oldScroll = work->scroll;
             prevId = gYStratumCfg->entry[work->cursor + oldScroll].block - 1;
@@ -1875,7 +1875,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                 work->grow[nextId].delay = 0;
             }
             sdkSndStartStream(0, 0, 0, 0);
-        } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_R1) != 0) {
+        } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_R1) != 0) {
             s8 oldScroll;
             oldScroll = work->scroll;
             prevId = gYStratumCfg->entry[work->cursor + oldScroll].block - 1;

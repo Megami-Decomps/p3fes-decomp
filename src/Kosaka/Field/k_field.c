@@ -785,7 +785,7 @@ void K_Field_RequestShutdown(void)
     }
     K_Scene_SetFilterAlpha(0);
     kwlnSetClearColor(0, 0, 0, 0);
-    func_001985e0(0, 0, 0, 0);
+    kwlnSetFieldBaseClearColor(0, 0, 0, 0);
     if (gDungeonTask != NULL)
     {
         K_FldDungeon_RequestShutdown();

@@ -1625,19 +1625,19 @@ static u32 func_002bdfb0(FormationMenuState* menu)
         }
     }
 
-    if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) != 0 ||
-        (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_CROSS) != 0) {
+    if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0 ||
+        (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS) != 0) {
         return 2;
-    } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0 ||
-               (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_CIRCLE) != 0) {
+    } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0 ||
+               (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CIRCLE) != 0) {
         return 1;
-    } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_UP) != 0 ||
-               (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_UP) != 0 ||
-               (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_LEFT) != 0 ||
-               (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_LEFT) != 0) {
+    } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) != 0 ||
+               (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_UP) != 0 ||
+               (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT) != 0 ||
+               (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_LEFT) != 0) {
         /* Up steps one row, left a page. */
-        steps = ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_UP) != 0 ||
-                 (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_UP) != 0)
+        steps = ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) != 0 ||
+                 (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_UP) != 0)
                     ? 1
                     : menu->visibleEntries;
         for (index = 0; index < steps; index++) {
@@ -1661,13 +1661,13 @@ static u32 func_002bdfb0(FormationMenuState* menu)
             }
         }
         return 3;
-    } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_DOWN) != 0 ||
-               (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_DOWN) != 0 ||
-               (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_RIGHT) != 0 ||
-               (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_RIGHT) != 0) {
+    } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) != 0 ||
+               (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN) != 0 ||
+               (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) != 0 ||
+               (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_RIGHT) != 0) {
         /* Down steps one row, right a page. */
-        steps = ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_DOWN) != 0 ||
-                 (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_DOWN) != 0)
+        steps = ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) != 0 ||
+                 (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN) != 0)
                     ? 1
                     : menu->visibleEntries;
         for (index = 0; index < steps; index++) {
@@ -2708,18 +2708,18 @@ void func_002c0070(BtlAction* action, BtlTargetSelection* selection)
     if (selection->count <= 1) {
         return;
     }
-    if ((gPads[HPAD_PORT_1].btn[0].justReleased & 0x2000) != 0 || (gPads[HPAD_PORT_1].btn[1].justReleased & 0x2000) != 0) {
+    if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_RIGHT) != 0) {
         dir = 1;
-        pressed = (gPads[HPAD_PORT_1].btn[0].justPressed & 0x2000) != 0 || (gPads[HPAD_PORT_1].btn[1].released & 0x2000) != 0;
-    } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & 0x8000) != 0 || (gPads[HPAD_PORT_1].btn[1].justReleased & 0x8000) != 0) {
+        pressed = (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_RIGHT) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_RIGHT) != 0;
+    } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_LEFT) != 0) {
         dir = 0;
-        pressed = (gPads[HPAD_PORT_1].btn[0].justPressed & 0x8000) != 0 || (gPads[HPAD_PORT_1].btn[1].released & 0x8000) != 0;
-    } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & 0x1000) != 0 || (gPads[HPAD_PORT_1].btn[1].justReleased & 0x1000) != 0) {
+        pressed = (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_LEFT) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_LEFT) != 0;
+    } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_UP) != 0) {
         dir = 2;
-        pressed = (gPads[HPAD_PORT_1].btn[0].justPressed & 0x1000) != 0 || (gPads[HPAD_PORT_1].btn[1].released & 0x1000) != 0;
-    } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & 0x4000) != 0 || (gPads[HPAD_PORT_1].btn[1].justReleased & 0x4000) != 0) {
+        pressed = (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_UP) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_UP) != 0;
+    } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN) != 0) {
         dir = 3;
-        pressed = (gPads[HPAD_PORT_1].btn[0].justPressed & 0x4000) != 0 || (gPads[HPAD_PORT_1].btn[1].released & 0x4000) != 0;
+        pressed = (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_DOWN) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_DOWN) != 0;
     } else {
         return;
     }

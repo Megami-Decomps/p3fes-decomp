@@ -24,7 +24,7 @@ f32 K_FldStick_GetHeading(s32 padIndex, s32 stickIndex)
     {
         port = padIndex;
         input.z = (f32)gPads[port].lstickY - 128.0f;
-        buttons = gPads[port].btn[0].pressed;
+        buttons = gPads[port].btn.pressed;
         if (buttons & HPAD_BTN_UP)
         {
             input.z = -128.0f;

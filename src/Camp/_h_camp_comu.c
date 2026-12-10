@@ -177,7 +177,7 @@ void* h_campComuUpdateFileSetupTask(KwlnTask* task)
             {
                 s32 index;
                 for (index = 0; index < 0x17; index++) {
-                    work->requests[index] = func_0010c1a0(
+                    work->requests[index] = hsfdAsyncRequest(
                         0, gCampSmallCardPaths[index], 0, 0, 0, 0, 0, 0,
                         0, 0, "_h_camp_comu.c", 0xcb);
                 }
@@ -192,7 +192,7 @@ void* h_campComuUpdateFileSetupTask(KwlnTask* task)
             ready = 1;
             for (index = 0; index < 0x17; index++) {
                 if (work->textures[index] == NULL) {
-                    resource = func_0010c3a0(work->requests[index],
+                    resource = hsfdAsyncTakeResult(work->requests[index],
                                             &resourceSize, 0);
                     work->textures[index] = resource;
                     if (resourceSize == 0) {
@@ -396,7 +396,7 @@ void h_campComuRequestArcanaCardTexture(KwlnTask* task)
 
 void* h_campComuUpdateDrawTask(KwlnTask* task);
 /* A direction is held or repeating on the digital pad or on the stick-mapped set. */
-#define CAMP_PAD_REPEAT(buttons)     ((gPads[HPAD_PORT_1].btn[0].justReleased & (buttons)) != 0 || (gPads[HPAD_PORT_1].btn[1].justReleased & (buttons)) != 0)
+#define CAMP_PAD_REPEAT(buttons)     ((gPads[HPAD_PORT_1].btn.justPressedRepeat & (buttons)) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & (buttons)) != 0)
 
 /* Creates the portrait loader child (expanded in h_campComuUpdateDrawTask at 00135854; the early returns are retail's two
  * `move v0,zero` arms). The record is four bytes short of CampCommuPortraitWork, as allocated by retail. */
@@ -430,7 +430,7 @@ static inline KwlnTask* campCommuCreateFileSetupTask(KwlnTask* parent)
 void* h_campComuUpdateDrawTask(KwlnTask* task)
 {
     // Residual: nd 113, 1020 of 1020 instructions, 8 edits in the L1 handler of case 11. Retail's `== 1` test is the one read of `selected` not served by the global CSE temp @47 (loaded at 001360c0 for `current`): a fresh lw $a0,4($s1) at 001361e0, reused by the final decrement at 00136270 through backend local load forwarding, while the `== 0` test at 00136224 still tests @47 ($v0). Disassembly of mwccps2.exe IRO_CommonSubs (0x5a5060), IRO_BuildExpr (0x58bc70), IRO_CanDoCSE (0x4d06a0), IRO_ExprsEqual (0x567770) and IRO_TypesEqual (0x56f5f0) confirms that with no intervening store/call in this tree CFG, an EINDIRECT at +4 leaves @47 only via: (1) volatile (banned), (2) Q_CONST in node->qual (breaks CSE via const pointer/cast/inline but also blocks backend local load forwarding at selected--, leaving an extra lw), (3) IRO_TypesEqual mismatch (*(u32*)&work->selected == 1, 0 edits, banned pun), or (4) an ETYPCON wrapper on the base pointer (((CampCommuRootWork*)work)->selected, ((s32*)work)[1], void* copy/inline, (&work->state)[1], all 0 edits and banned). All plain spellings (field, snapshot local, *&, [0], +0, nested/sub-struct, array cursor, local s32*/Cursor* pointer, typed/pointer inline getters, unsigned/signed/range/switch comparisons) and pragma_sweep --levels --extra stay >= 8 edits (matching-levers E.3a). Compiler-proven floor.
-    /* The ready flag of func_0010c3a0; the L1 handler also stores 1 to it (sw v1,0x17C(sp) at 001361f0), a write nothing reads. */
+    /* The ready flag of hsfdAsyncTakeResult; the L1 handler also stores 1 to it (sw v1,0x17C(sp) at 001361f0), a write nothing reads. */
     u32 flag;
     CampPair origin;
     char path[256];
@@ -547,11 +547,11 @@ void* h_campComuUpdateDrawTask(KwlnTask* task)
     case 5: {
         CampPair listOrigin;
 
-        if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
+        if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
             sdkSndStartStream(0, 0, 0, 2);
             return KWLNTASK_STOP;
         }
-        if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_CROSS) != 0) {
+        if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CROSS) != 0) {
             if (work->linkIds[work->firstVisible + work->selected] != -1) {
                 sdkSndStartStream(0, 0, 0, 1);
                 sCampDetailScrollFrame = -200;
@@ -621,10 +621,10 @@ void* h_campComuUpdateDrawTask(KwlnTask* task)
                 if (H_Cdvd_IsFileLoaded(work->cardArchives[1])) {
                     cardType = datGetSocialLinkArcana(work->linkIds[work->selected + work->firstVisible]);
                     work->streamRequests[1] =
-                        func_0010c1a0(0, gCampBigCardPaths[cardType], 0, 0, 0, 0, 0, 0, 0, 0, "_h_camp_comu.c", 0x2ea);
+                        hsfdAsyncRequest(0, gCampBigCardPaths[cardType], 0, 0, 0, 0, 0, 0, 0, 0, "_h_camp_comu.c", 0x2ea);
                 }
             } else {
-                work->cardTextures[1] = func_0010c3a0(work->streamRequests[1], &flag, 0);
+                work->cardTextures[1] = hsfdAsyncTakeResult(work->streamRequests[1], &flag, 0);
                 if (flag != 0) {
                     work->portraitFrames[1] = 0;
                     work->streamRequests[1] = NULL;
@@ -655,10 +655,10 @@ void* h_campComuUpdateDrawTask(KwlnTask* task)
                             sprintf(path, "camp/commu/tim2_bustup/i_bust%02X_a.tmx", sCampSpecialBustupIds[work->portrait]);
                         }
                     }
-                    work->streamRequests[0] = func_0010c1a0(0, path, 0, 0, 0, 0, 0, 0, 0, 0, "_h_camp_comu.c", 0x313);
+                    work->streamRequests[0] = hsfdAsyncRequest(0, path, 0, 0, 0, 0, 0, 0, 0, 0, "_h_camp_comu.c", 0x313);
                 }
             } else {
-                work->cardTextures[0] = func_0010c3a0(work->streamRequests[0], &flag, 0);
+                work->cardTextures[0] = hsfdAsyncTakeResult(work->streamRequests[0], &flag, 0);
                 if (flag != 0) {
                     work->portraitFrames[0] = 0;
                     work->streamRequests[0] = NULL;
@@ -697,7 +697,7 @@ void* h_campComuUpdateDrawTask(KwlnTask* task)
                 }
             }
         }
-        if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_L1) != 0) {
+        if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_L1) != 0) {
             if (work->selected == 1) {
                 flag = 1;
                 if (work->firstVisible != 0) {
@@ -723,7 +723,7 @@ void* h_campComuUpdateDrawTask(KwlnTask* task)
                 h_campComuRequestPortraitTexture(task);
                 work->frame = 0;
             }
-        } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_R1) != 0) {
+        } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_R1) != 0) {
             if (work->linkCount < 6) {
                 work->selected++;
                 if (work->selected == work->linkCount) {
@@ -767,7 +767,7 @@ void* h_campComuUpdateDrawTask(KwlnTask* task)
                 work->portrait++;
                 h_campComuRequestPortraitTexture(task);
             }
-        } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
+        } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
             sdkSndStartStream(0, 0, 0, 2);
             work->state = 2;
         }
@@ -6919,7 +6919,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             }
         }
         if (settled) {
-            if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) != 0) {
+            if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
                 itemList = work->itemList;
                 if (itemList->selectedEntry < itemList->entryCount) {
                     s16 selected = itemList->entries[itemList->selectedEntry + itemList->firstVisibleEntry].itemId;
@@ -6945,7 +6945,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                         sdkSndStartStream(0, 0, 0, 8);
                     }
                 }
-            } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
+            } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
                 sdkSndStartStream(0, 0, 0, 2);
                 titleOrigin.x = 0.0f;
                 titleOrigin.y = 0.0f;
@@ -6955,16 +6955,16 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 work->state = CAMP_ITEM_CLOSE_ITEMS;
             } else {
                 u32 directionPressed = true;
-                if (((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_RIGHT) == 0) &&
-                    ((gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_RIGHT) == 0)) {
+                if (((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) == 0) &&
+                    ((gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_RIGHT) == 0)) {
                     directionPressed = false;
                 }
                 if (directionPressed) {
                     work->state = CAMP_ITEM_OPEN_EQUIPMENT;
                 } else {
-                    u32 left = (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_LEFT) != 0;
+                    u32 left = (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT) != 0;
                     if (!left) {
-                        left = (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_LEFT) != 0;
+                        left = (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_LEFT) != 0;
                     }
                     if (left) {
                         work->state = CAMP_ITEM_OPEN_KEY_ITEMS_FROM_ITEMS;
@@ -7035,7 +7035,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
         }
         if (complete) {
             index = work->selectedSlot;
-            if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) != 0) {
+            if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
                 itemList = work->itemList;
                 consumable = datGetSkillCardRecord(
                     itemList->entries[itemList->selectedEntry + itemList->firstVisibleEntry].itemId);
@@ -7068,13 +7068,13 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                         sdkSndStartStream(0, 0, 0, 8);
                     }
                 }
-            } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
+            } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
                 sdkSndStartStream(0, 0, 0, 2);
                 work->state = CAMP_ITEM_CLOSE_TARGETS;
             } else {
                 u32 directionPressed = true;
-                if (((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_UP) == 0) &&
-                    ((gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_UP) == 0)) {
+                if (((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) == 0) &&
+                    ((gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_UP) == 0)) {
                     directionPressed = false;
                 }
                 if (directionPressed) {
@@ -7082,21 +7082,21 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                         if (index != 0) {
                             work->selectedSlot--;
                         } else {
-                            if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_UP) != 0 ||
-                                (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_UP) != 0) {
+                            if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_UP) != 0 ||
+                                (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_UP) != 0) {
                                 work->selectedSlot = work->visibleCount - 1;
                             }
                         }
                     }
                 } else {
-                    u32 down = (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_DOWN) != 0 ||
-                                   (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_DOWN) != 0;
+                    u32 down = (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) != 0 ||
+                                   (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN) != 0;
                     if (down && index != -2) {
                         if (index != work->visibleCount - 1) {
                             work->selectedSlot++;
                         } else {
-                            if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_DOWN) != 0 ||
-                                (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_DOWN) != 0) {
+                            if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_DOWN) != 0 ||
+                                (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_DOWN) != 0) {
                                 work->selectedSlot = 0;
                             }
                         }
@@ -7161,7 +7161,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
         }
         if (complete) {
             s32 previousSlot = work->highlightedSlot;
-            if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) != 0) {
+            if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
                 consumable = datGetSkillCardRecord(sCampSelectedConsumable);
                 persona = datPersonaGetHeroPersona(work->highlightedSlot);
                 appliedAny = false;
@@ -7224,34 +7224,34 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 } else {
                     sdkSndStartStream(0, 0, 0, 8);
                 }
-            } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
+            } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
                 sdkSndStartStream(0, 0, 0, 2);
                 work->state = CAMP_ITEM_CLOSE_PERSONA_TARGETS;
             } else {
                 u32 directionPressed = true;
-                if (((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_UP) == 0) &&
-                    ((gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_UP) == 0)) {
+                if (((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) == 0) &&
+                    ((gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_UP) == 0)) {
                     directionPressed = false;
                 }
                 if (directionPressed) {
                     if (previousSlot != 0) {
                         work->highlightedSlot = work->highlightedSlot - 1;
                     } else {
-                        u32 wrap = (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_UP) != 0 ||
-                                   (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_UP) != 0;
+                        u32 wrap = (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_UP) != 0 ||
+                                   (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_UP) != 0;
                         if (wrap) {
                             work->highlightedSlot = work->listCount - 1;
                         }
                     }
                 } else {
-                    u32 down = (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_DOWN) != 0 ||
-                               (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_DOWN) != 0;
+                    u32 down = (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) != 0 ||
+                               (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN) != 0;
                     if (down) {
                         if (previousSlot != work->listCount - 1) {
                             work->highlightedSlot = work->highlightedSlot + 1;
                         } else {
-                            u32 wrap = (gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_DOWN) != 0 ||
-                                       (gPads[HPAD_PORT_1].btn[1].released & HPAD_BTN_DOWN) != 0;
+                            u32 wrap = (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_DOWN) != 0 ||
+                                       (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_DOWN) != 0;
                             if (wrap) {
                                 work->highlightedSlot = 0;
                             }
@@ -7450,7 +7450,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             }
         }
         if (complete) {
-            if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
+            if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
                 sdkSndStartStream(0, 0, 0, 2);
                 titleOrigin.x = 0.0f;
                 titleOrigin.y = 0.0f;
@@ -7458,19 +7458,19 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                               100.0f, 0, 10);
                 h_campItemCloseEquipmentTab(work);
                 work->state = CAMP_ITEM_CLOSE_EQUIPMENT;
-            } else if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_SQUARE) != 0) {
+            } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_SQUARE) != 0) {
                 sdkSndStartStream(0, 0, 0, 1);
                 work->state = CAMP_ITEM_OPEN_EQUIP_PROMPT;
             } else {
-                u32 left = (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_LEFT) != 0;
+                u32 left = (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT) != 0;
                 if (!left) {
-                    left = (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_LEFT) != 0;
+                    left = (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_LEFT) != 0;
                 }
                 if (left) {
                     work->state = CAMP_ITEM_OPEN_ITEMS_FROM_EQUIPMENT;
                 } else {
-                    u32 right = (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_RIGHT) != 0 ||
-                                (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_RIGHT) != 0;
+                    u32 right = (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) != 0 ||
+                                (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_RIGHT) != 0;
                     if (right) {
                         work->state = CAMP_ITEM_OPEN_KEY_ITEMS_FROM_EQUIPMENT;
                     } else {
@@ -7689,7 +7689,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             }
         }
         if (complete) {
-            if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
+            if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
                 sdkSndStartStream(0, 0, 0, 2);
                 titleOrigin.x = 0.0f;
                 titleOrigin.y = 0.0f;
@@ -7699,15 +7699,15 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 work->state = CAMP_ITEM_CLOSE_KEY_ITEMS;
             } else {
                 u32 directionPressed = true;
-                if (((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_LEFT) == 0) &&
-                    ((gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_LEFT) == 0)) {
+                if (((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT) == 0) &&
+                    ((gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_LEFT) == 0)) {
                     directionPressed = false;
                 }
                 if (directionPressed) {
                     work->state = CAMP_ITEM_OPEN_EQUIPMENT_FROM_KEY_ITEMS;
                 } else {
-                    u32 right = (gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_RIGHT) != 0 ||
-                                 (gPads[HPAD_PORT_1].btn[1].justReleased & HPAD_BTN_RIGHT) != 0;
+                    u32 right = (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) != 0 ||
+                                 (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_RIGHT) != 0;
                     if (right) {
                         work->state = CAMP_ITEM_OPEN_ITEMS_FROM_KEY_ITEMS;
                     } else {

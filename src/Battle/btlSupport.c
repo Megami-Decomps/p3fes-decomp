@@ -868,7 +868,7 @@ void btlSoundStopBattleBgm(void)
 // FUN_002dcf80
 void btlSound002dcf80(s16 channel, s32 fadeFrames)
 {
-    func_0010a100(channel, 0, (u16)fadeFrames);
+    H_Snd_StopChannelFade(channel, 0, (u16)fadeFrames);
 }
 
 // FUN_002dcfb0
@@ -878,7 +878,7 @@ void btlSoundInitChannelCuePacket(void* workData)
     if (gBtl->sound.slot[work->slot].soundId != work->soundId ||
         gBtl->sound.slot[work->slot].param != work->param)
     {
-        H_Snd_FUN_0010a0e0(1, (s16)work->slot);
+        H_Snd_StopSeCue(1, (s16)work->slot);
     }
 }
 
@@ -921,7 +921,7 @@ BtlPacket* btlSoundCreateChannelCuePacket(u16 channel, u16 cue, u16 variant)
 void btlSoundStopChannel(void* workData)
 {
     BtlSoundCueWork* work = workData;
-    H_Snd_FUN_0010a0e0(0, (s16)work->channel);
+    H_Snd_StopSeCue(0, (s16)work->channel);
 }
 // FUN_002dd1b0
 u32 btlSoundPlayCue(void* workData)
@@ -996,20 +996,20 @@ u32 btlSoundUpdateSkillSEPacket(void* work)
             return 0;
         }
 
-        H_Snd_FUN_0010a0e0(2, 4);
+        H_Snd_StopSeCue(2, 4);
         for (i = 5; i <= 9; i++)
         {
-            H_Snd_FUN_0010a0e0(2, (s16)i);
+            H_Snd_StopSeCue(2, (s16)i);
         }
 
         file1 = H_Cdvd_ArchiveGetFile(packet->cdvd, 0, &file1Size);
         file2 = H_Cdvd_ArchiveGetFile(packet->cdvd, 1, &file2Size);
         file3 = H_Cdvd_ArchiveGetFile(packet->cdvd, 2, &file3Size);
-        H_Snd_FUN_00109ae0(2, file1, file1Size, file2, file2Size, file3, file3Size);
+        H_Snd_LoadBankFromMemory(2, file1, file1Size, file2, file2Size, file3, file3Size);
         packet->state = 2;
         break;
     case 2:
-        if (!H_Snd_FUN_00109df0(2))
+        if (!H_Snd_IsBankSlotReady(2))
         {
             return 0;
         }
@@ -1085,7 +1085,7 @@ u32 btlSoundLoadStream(void* workData)
     char path[512];
 
     sprintf(path, "%s%s", "SOUND2\\BATTLE\\", work->name);
-    func_0010a370((s16)work->channel, path);
+    H_Snd_PlayFile((s16)work->channel, path);
     return 1;
 }
 
@@ -1261,7 +1261,7 @@ void func_002ddba0(u32 id)
 // FUN_002ddbe0
 void btlVoiceFadeOutStream(void)
 {
-    func_0010a100(4, 0, 8);
+    H_Snd_StopChannelFade(4, 0, 8);
 }
 
 // FUN_002ddc10
@@ -2059,7 +2059,7 @@ u32 FUN_002defe0(BtlAction* action)
     BtlUnit* partner;
     u16 count;
 
-    if (func_0010a500(4) == 1)
+    if (H_Snd_IsChannelPlaying(4) == 1)
     {
         return 0xffffffff;
     }
@@ -3777,7 +3777,7 @@ u32 btlVoiceSelectAttackMiss(BtlAction* action)
   u32 result;
   BtlUnit* unit;
 
-  if (func_0010a500(4) == 1) {
+  if (H_Snd_IsChannelPlaying(4) == 1) {
     result = 0xffffffff;
   } else {
     unit = action->unit;
@@ -3955,7 +3955,7 @@ u32 btlVoiceUpdateRequestPacket(void* workData)
     request->state = 1;
   }
   else {
-    status = func_0010a500(4);
+    status = H_Snd_IsChannelPlaying(4);
     if (status != 1) {
       if ((action != 0) && ((action->unit->flags2 & 2) != 0)) {
         action->unit->mdl->runtimeData.cueState.owner.flags |= 0x20;

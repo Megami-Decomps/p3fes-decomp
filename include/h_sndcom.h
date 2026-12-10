@@ -2,14 +2,14 @@
 #define H_SNDCOM_H
 
 #include "Utils.h"
-void func_0010d950(s16 index);
-void func_0010d6f0(s16 index, s16 fileIndex);
-void func_0010d7b0(s16 index, s16 fileIndex, void* data0, u32 data0Size, void* data1, u32 data1Size, void* data2, u32 data2Size);
-u32 func_0010d910(s16 index);
-void func_0010da70(s16 bank, s16 cue);
+void H_SndCom_ReleaseBankSlot(s16 bankSlot);
+void H_SndCom_RequestBankFile(s16 bankSlot, s16 fileIndex);
+void H_SndCom_RequestBankMemory(s16 bankSlot, s16 fileIndex, void* hdData, u32 data0Size, void* bdData, u32 data1Size, void* sqData, u32 data2Size);
+u32 H_SndCom_IsBankSlotReady(s16 bankSlot);
+void H_SndCom_StopCue(s16 bankSlot, s16 cueSlot);
 
 typedef struct HSfdImage HSfdImage;
-HSfdImage* func_0010e500(void* stream);
+HSfdImage* tmxImageReadCallback(void* stream);
 
 void* tmxImageWriteCallback(void* stream, void* output);
 

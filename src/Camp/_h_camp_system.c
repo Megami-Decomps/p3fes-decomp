@@ -133,15 +133,15 @@ enum CampSystemMenuState
 /* D-pad repeat events can come from either the raw or the virtual pad. */
 static inline s32 campDirectionRepeat(u16 buttons)
 {
-    return (gPads[HPAD_PORT_1].btn[0].justReleased & buttons) != 0 ||
-           (gPads[HPAD_PORT_1].btn[1].justReleased & buttons) != 0;
+    return (gPads[HPAD_PORT_1].btn.justPressedRepeat & buttons) != 0 ||
+           (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & buttons) != 0;
 }
 
 /* First-press checks use the matching edge for each input source. */
 static inline s32 campDirectionFirstPress(u16 buttons)
 {
-    return (gPads[HPAD_PORT_1].btn[0].justPressed & buttons) != 0 ||
-           (gPads[HPAD_PORT_1].btn[1].released & buttons) != 0;
+    return (gPads[HPAD_PORT_1].btn.justPressed & buttons) != 0 ||
+           (gPads[HPAD_PORT_1].virtualBtn.justPressed & buttons) != 0;
 }
 
 /* Measured: 0014f7d0 nd 27 -> 0 with loop hoisting for the calendar and options. */
@@ -174,10 +174,10 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         }
         status = datGetScenarioMode();
         if (status != 0) {
-            work->textureRequest = func_0010c1a0(0, "camp/status/AGS_i_camp_hum_blue_03.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL,
+            work->textureRequest = hsfdAsyncRequest(0, "camp/status/AGS_i_camp_hum_blue_03.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL,
                                                  "_h_camp_system.c", 0x1b3);
         } else {
-            work->textureRequest = func_0010c1a0(0, "camp/status/i_camp_hum_blue.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL,
+            work->textureRequest = hsfdAsyncRequest(0, "camp/status/i_camp_hum_blue.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL,
                                                  "_h_camp_system.c", 0x1b5);
         }
         work->transitions = func_0018b6d0(10);
@@ -189,7 +189,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         break;
     case CAMP_SYSTEM_WAIT_DISC:
         if (work->texture == NULL) {
-            work->texture = func_0010c3a0(work->textureRequest, &ready, NULL);
+            work->texture = hsfdAsyncTakeResult(work->textureRequest, &ready, NULL);
             if (ready == 0) {
                 work->texture = NULL;
                 return NULL;
@@ -219,7 +219,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         break;
     case CAMP_SYSTEM_ROOT:
         if (work->entriesReady != 0) {
-            if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) != 0) {
+            if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
                 sdkSndStartStream(0, 0, 0, 1);
                 switch (work->selectedRow) {
                 case CAMP_SYSTEM_ROW_CALENDAR:
@@ -244,7 +244,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                     work->state = CAMP_SYSTEM_WAIT_CONFIRM;
                 }
             } else {
-                if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
+                if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
                     sdkSndStartStream(0, 0, 0, 2);
                     work->state = CAMP_SYSTEM_CLOSE_ROOT;
                 } else {
@@ -432,7 +432,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         break;
     case CAMP_SYSTEM_CONFIG:
         if (work->entriesReady != 0) {
-            if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) != 0) {
+            if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
                 if (work->configRow == CAMP_CONFIG_ROW_CONFIRM) {
                     sdkSndStartStream(0, 0, 0, 1);
                     for (index = 0; index < FLG_OPT_COUNT; index = index + 1) {
@@ -453,7 +453,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                     work->state = CAMP_SYSTEM_LEAVE_CONFIG;
                 }
             } else {
-                if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
+                if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
                     sdkSndStartStream(0, 0, 0, 2);
                     work->state = CAMP_SYSTEM_LEAVE_CONFIG;
                 } else {
@@ -610,7 +610,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         break;
     case CAMP_SYSTEM_OLD_DOCUMENTS:
         if (work->entriesReady != 0) {
-            if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
+            if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
                 sdkSndStartStream(0, 0, 0, 2);
                 work->state = CAMP_SYSTEM_LEAVE_OLD_DOCUMENTS;
             } else {
@@ -759,7 +759,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         break;
     case CAMP_SYSTEM_FUSION_SPELLS:
         if (work->entriesReady != 0) {
-            if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
+            if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
                 sdkSndStartStream(0, 0, 0, 2);
                 work->state = CAMP_SYSTEM_LEAVE_FUSION_SPELLS;
             } else {
@@ -932,7 +932,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         break;
     case CAMP_SYSTEM_QUEST:
         if (work->entriesReady != 0) {
-            if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
+            if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
                 sdkSndStartStream(0, 0, 0, 2);
                 work->state = CAMP_SYSTEM_LEAVE_QUEST;
             } else {
@@ -1143,11 +1143,11 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         if (work->entriesReady != 0) {
             row = clndGetDaysSinceStartFromDate(work->calendarMonth, work->calendarDay);
             index = work->calendarMonth;
-            if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
+            if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
                 sdkSndStartStream(0, 0, 0, 2);
                 work->state = CAMP_SYSTEM_LEAVE_CALENDAR;
             } else {
-                if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_R1) != 0) {
+                if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_R1) != 0) {
                     if (index != CALENDAR_MONTH_MARCH) {
                         sdkSndStartStream(0, 0, 0, 0);
                         row = work->calendarMonth;
@@ -1163,7 +1163,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                         }
                     }
                 } else {
-                    if ((gPads[HPAD_PORT_1].btn[0].justReleased & HPAD_BTN_L1) != 0) {
+                    if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_L1) != 0) {
                         if (index != CALENDAR_DAY_THURSDAY) {
                             sdkSndStartStream(0, 0, 0, 0);
                             row = work->calendarMonth;
@@ -2964,10 +2964,10 @@ void* h_campSystemUpdateConfigMenuDrawTask(KwlnTask* task)
         }
         status = datGetScenarioMode();
         if (status != 0) {
-            work->textureRequest = func_0010c1a0(0, "camp/status/AGS_i_camp_hum_blue_03.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL,
+            work->textureRequest = hsfdAsyncRequest(0, "camp/status/AGS_i_camp_hum_blue_03.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL,
                                                  "_h_camp_system.c", 0xef9);
         } else {
-            work->textureRequest = func_0010c1a0(0, "camp/status/i_camp_hum_blue.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL,
+            work->textureRequest = hsfdAsyncRequest(0, "camp/status/i_camp_hum_blue.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL,
                                                  "_h_camp_system.c", 0xefb);
         }
         work->transitions = func_0018b6d0(10);
@@ -2979,7 +2979,7 @@ void* h_campSystemUpdateConfigMenuDrawTask(KwlnTask* task)
         break;
     case CAMP_SYSTEM_WAIT_DISC:
         if (work->texture == NULL) {
-            work->texture = func_0010c3a0(work->textureRequest, &ready, NULL);
+            work->texture = hsfdAsyncTakeResult(work->textureRequest, &ready, NULL);
             if (ready == 0) {
                 work->texture = NULL;
                 return KWLNTASK_CONTINUE;
@@ -3066,7 +3066,7 @@ void* h_campSystemUpdateConfigMenuDrawTask(KwlnTask* task)
             work->optionsFadeStep = 10;
         }
         if (work->entriesReady != 0) {
-            if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) != 0) {
+            if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
                 if (work->configRow == CAMP_CONFIG_ROW_CONFIRM) {
                     sdkSndStartStream(0, 0, 0, 1);
                     for (index = 0; index < FLG_OPT_COUNT; index = index + 1) {
@@ -3087,7 +3087,7 @@ void* h_campSystemUpdateConfigMenuDrawTask(KwlnTask* task)
                     work->state = CAMP_SYSTEM_LEAVE_CONFIG;
                 }
             } else {
-                if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
+                if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
                     sdkSndStartStream(0, 0, 0, 2);
                     work->state = CAMP_SYSTEM_LEAVE_CONFIG;
                 } else {
@@ -4512,11 +4512,11 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
             }
         }
         if (settled != 0) {
-            if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
+            if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
                 sdkSndStartStream(0, 0, 0, 2);
                 h_campSkillCloseListRecords(work);
                 work->state = 7;
-            } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) != 0) {
+            } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
                 CampSkillEntryPool* pool = work->entryPool;
                 s32 selected = pool->selectedItem;
                 if (selected < pool->itemCount) {
@@ -4603,10 +4603,10 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
         if (settled != 0) {
             s32 available;
             s32 oldCursor = work->cursor;
-            if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CIRCLE) != 0) {
+            if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
                 sdkSndStartStream(0, 0, 0, 2);
                 work->state = 10;
-            } else if ((gPads[HPAD_PORT_1].btn[0].justPressed & HPAD_BTN_CROSS) != 0) {
+            } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
                 CampSkillEntryPool* pool = work->entryPool;
                 u32 skillId = pool->items[pool->selectedItem + pool->firstVisibleItem].skillId;
                 if (work->selectedKind == 0) {

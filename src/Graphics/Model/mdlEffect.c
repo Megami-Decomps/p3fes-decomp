@@ -1576,8 +1576,8 @@ void *mdlEffectUpdateProgramTask(KwlnTask *task) {
     mdlEffectUpdateShakeFrame();
     if (gEffectLightState.updated != 0) {
         RpLightSetColor(kwlnGetAmbientLight(), &gEffectLightState.colors[0]);
-        RpLightSetColor(func_00198580(), &gEffectLightState.colors[1]);
-        RwFrameTransform(func_00198580()->object.object.parent, &gEffectLightState.matrix, rwCOMBINEREPLACE);
+        RpLightSetColor(kwlnGetSecondaryLight(), &gEffectLightState.colors[1]);
+        RwFrameTransform(kwlnGetSecondaryLight()->object.object.parent, &gEffectLightState.matrix, rwCOMBINEREPLACE);
         gEffectLightState.updated = 0;
     }
     return NULL;
@@ -17852,7 +17852,7 @@ void FUN_003407e0(FlashEffect *effect)
         RpGeometryUnlock(geometry);
         if (geometryBlock->kind & 4) geometry->lockedSinceLastInst |= 1;
     }
-    if (gPads[HPAD_PORT_2].btn[0].pressed & HPAD_BTN_CIRCLE) {
+    if (gPads[HPAD_PORT_2].btn.pressed & HPAD_BTN_CIRCLE) {
         RwV3d *debugVertices = geometryBlock->atomic->geometry->morphTarget->verts;
         s32 debugIndex;
         for (debugIndex = 0; debugIndex < 4; debugIndex++) {
@@ -17860,26 +17860,26 @@ void FUN_003407e0(FlashEffect *effect)
             printf("%d: %f , %f , %f\n", debugIndex, debugVertex->x, debugVertex->y, debugVertex->z);
         }
     }
-    if (gPads[HPAD_PORT_2].btn[0].pressed & HPAD_BTN_CROSS) {
+    if (gPads[HPAD_PORT_2].btn.pressed & HPAD_BTN_CROSS) {
         iGpffff9d4c = 0;
-    } else if (gPads[HPAD_PORT_2].btn[0].pressed & HPAD_BTN_SQUARE) {
+    } else if (gPads[HPAD_PORT_2].btn.pressed & HPAD_BTN_SQUARE) {
         config->flip = 0;
         FUN_003403b0(state, config);
         DAT_00957b64[0] = config->flip;
-    } else if (gPads[HPAD_PORT_2].btn[0].pressed & HPAD_BTN_TRIANGLE) {
+    } else if (gPads[HPAD_PORT_2].btn.pressed & HPAD_BTN_TRIANGLE) {
         config->flip = 1;
         FUN_003403b0(state, config);
         DAT_00957b64[0] = config->flip;
-    } else if (gPads[HPAD_PORT_2].btn[0].pressed & HPAD_BTN_CIRCLE) {
+    } else if (gPads[HPAD_PORT_2].btn.pressed & HPAD_BTN_CIRCLE) {
         iGpffff9d4c = 1;
-    } else if (gPads[HPAD_PORT_2].btn[0].pressed & HPAD_BTN_UP) {
+    } else if (gPads[HPAD_PORT_2].btn.pressed & HPAD_BTN_UP) {
         f32 bound = config->flash.unkA4;
         if (bound > 0.01f) {
             config->flash.unkA4 = bound - 0.01f;
         }
         FUN_003403b0(state, config);
         DAT_00957b44[0] = config->flash.unkA4;
-    } else if (gPads[HPAD_PORT_2].btn[0].pressed & HPAD_BTN_DOWN) {
+    } else if (gPads[HPAD_PORT_2].btn.pressed & HPAD_BTN_DOWN) {
         f32 step;
         config->flash.unkA4 = config->flash.unkA4 + (step = 0.01f);
         if (config->flash.unkA4 >= config->unkA8) {
@@ -17887,7 +17887,7 @@ void FUN_003407e0(FlashEffect *effect)
         }
         FUN_003403b0(state, config);
         DAT_00957b44[0] = config->flash.unkA4;
-    } else if (gPads[HPAD_PORT_2].btn[0].pressed & HPAD_BTN_LEFT) {
+    } else if (gPads[HPAD_PORT_2].btn.pressed & HPAD_BTN_LEFT) {
         f32 step;
         config->unkA8 = config->unkA8 - (step = 0.01f);
         if (config->flash.unkA4 >= config->unkA8) {
@@ -17895,25 +17895,25 @@ void FUN_003407e0(FlashEffect *effect)
         }
         FUN_003403b0(state, config);
         DAT_00957b48[0] = config->unkA8;
-    } else if (gPads[HPAD_PORT_2].btn[0].pressed & HPAD_BTN_RIGHT) {
+    } else if (gPads[HPAD_PORT_2].btn.pressed & HPAD_BTN_RIGHT) {
         if (config->unkA8 < 0.99f) {
             config->unkA8 = config->unkA8 + 0.01f;
         }
         FUN_003403b0(state, config);
         DAT_00957b48[0] = config->unkA8;
-    } else if (gPads[HPAD_PORT_2].btn[0].pressed & HPAD_BTN_R1) {
+    } else if (gPads[HPAD_PORT_2].btn.pressed & HPAD_BTN_R1) {
         gEffectColorBoxTask = K_Draw_CreateColorBoxTask(NULL, &config->palette[0]);
         kwlnTaskEnableFlags(gEffectColorBoxTask, 0x10, 3);
         func_00195710(gEffectColorBoxTask, 0x10, 2);
-    } else if (gPads[HPAD_PORT_2].btn[0].pressed & HPAD_BTN_L1) {
+    } else if (gPads[HPAD_PORT_2].btn.pressed & HPAD_BTN_L1) {
         gEffectColorBoxTask = K_Draw_CreateColorBoxTask(NULL, &config->palette[1]);
         kwlnTaskEnableFlags(gEffectColorBoxTask, 0x10, 3);
         func_00195710(gEffectColorBoxTask, 0x10, 2);
-    } else if (gPads[HPAD_PORT_2].btn[0].pressed & HPAD_BTN_R2) {
+    } else if (gPads[HPAD_PORT_2].btn.pressed & HPAD_BTN_R2) {
         gEffectColorBoxTask = K_Draw_CreateColorBoxTask(NULL, &config->palette[2]);
         kwlnTaskEnableFlags(gEffectColorBoxTask, 0x10, 3);
         func_00195710(gEffectColorBoxTask, 0x10, 2);
-    } else if (gPads[HPAD_PORT_2].btn[0].pressed & HPAD_BTN_L2) {
+    } else if (gPads[HPAD_PORT_2].btn.pressed & HPAD_BTN_L2) {
         gEffectColorBoxTask = K_Draw_CreateColorBoxTask(NULL, &config->palette[3]);
         kwlnTaskEnableFlags(gEffectColorBoxTask, 0x10, 3);
         func_00195710(gEffectColorBoxTask, 0x10, 2);
