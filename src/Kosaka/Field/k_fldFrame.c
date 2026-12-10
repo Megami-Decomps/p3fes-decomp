@@ -723,7 +723,7 @@ void* K_FldFrame_UpdateEplDelayTask(KwlnTask* task)
             K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[work->values[0]], &work->positions[0]);
             if ((s32)work->sounds[0] > -1)
             {
-                sdkSndStartStream(1, 8, (s16)work->sounds[0], (s16)work->flags[0]);
+                sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, (s16)work->sounds[0], (s16)work->flags[0]);
             }
             work->count--;
             for (i = 1; i < 8; i++)
@@ -1194,7 +1194,7 @@ void* K_FldFrame_UpdateDeathSeTask(KwlnTask* task)
     {
         if (work->timer > 0x96)
         {
-            sdkSndStartStream(0, 5, 1, 0x22);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 5, 1, 0x22);
             work->timer = 0;
         }
     }
@@ -1202,13 +1202,13 @@ void* K_FldFrame_UpdateDeathSeTask(KwlnTask* task)
     {
         if (work->timer > 0x96)
         {
-            sdkSndStartStream(0, 5, 1, 0x21);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 5, 1, 0x21);
             work->timer = 0;
         }
     }
     else if (work->timer > 0xb4)
     {
-        sdkSndStartStream(0, 5, 1, 0x20);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 5, 1, 0x20);
         work->timer = 0;
     }
     work->timer++;

@@ -235,23 +235,23 @@ u8 kwlnTaskUpdate(KwlnTask* task)
     KwlnTaskUpdateFunc updateFunc;
     void* updateResult;
 
-    if ((kwlnGetFlags() & 0xC0000000) != 0 &&
-        task->priority >= 0x816 &&
-        task->priority < 0x1CE6)
+    if ((kwlnGetFlags() & (KWLN_FLAG_HOLD_DRAW_TASKS | KWLN_FLAG_ERR)) != 0 &&
+        task->priority >= KWLN_PRIO_DRAW_FIRST &&
+        task->priority < KWLN_PRIO_DRAW_END)
     {
         return true;
     }
 
     if (sTaskPriorityGateA != 0 &&
-        task->priority >= 0x833 &&
-        task->priority < 0x103E)
+        task->priority >= KWLN_PRIO_GATE_A_BEGIN &&
+        task->priority < KWLN_PRIO_GATE_A_END)
     {
         return true;
     }
 
     if (sTaskPriorityGateB != 0 &&
-        task->priority >= 0x1064 &&
-        task->priority < 0x1CDA)
+        task->priority >= KWLN_PRIO_GATE_B_BEGIN &&
+        task->priority < KWLN_PRIO_GATE_B_END)
     {
         return true;
     }
@@ -490,7 +490,7 @@ void kwlnTaskSetFlags(u32 enabled, KwlnTask* task, u32 flags, u32 scope)
     currentTask = NULL;
     switch (scope)
     {
-        case 0:
+        case KWLNTASK_SCOPE_SELF:
             if (task == NULL)
             {
                 K_ASSERT(false, 669);
@@ -505,14 +505,14 @@ void kwlnTaskSetFlags(u32 enabled, KwlnTask* task, u32 flags, u32 scope)
             task->stateAndFlags &= ~(flags & 0x0ffffff0);
             return;
 
-        case 1:
+        case KWLNTASK_SCOPE_ALL_OTHERS:
             if (task == NULL)
             {
                 K_ASSERT(false, 677);
             }
             /* fallthrough */
 
-        case 3:
+        case KWLNTASK_SCOPE_ALL:
             listIndex = 0;
             maskedFlags = flags & 0x0ffffff0;
             clearFlags = ~maskedFlags;
@@ -535,7 +535,7 @@ void kwlnTaskSetFlags(u32 enabled, KwlnTask* task, u32 flags, u32 scope)
 
                 while (currentTask != NULL)
                 {
-                    if ((currentTask != task && scope == 1) || scope == 3)
+                    if ((currentTask != task && scope == KWLNTASK_SCOPE_ALL_OTHERS) || scope == KWLNTASK_SCOPE_ALL)
                     {
                         if (enabled != 0)
                         {
@@ -551,7 +551,7 @@ void kwlnTaskSetFlags(u32 enabled, KwlnTask* task, u32 flags, u32 scope)
             }
             return;
 
-        case 2:
+        case KWLNTASK_SCOPE_HIERARCHY:
             if (task == NULL)
             {
                 K_ASSERT(false, 703);

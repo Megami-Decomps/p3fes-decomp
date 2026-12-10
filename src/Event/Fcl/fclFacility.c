@@ -11,6 +11,7 @@ s32 datGetEquipmentId();
 #include "include_asm.h"
 #include "Event/Fcl/fclMiscTypes.h"
 #include "Graphics/Model/mdlManager.h"
+#include "Graphics/Model/mdlEffectIds.h"
 #include "nmSequence.h"
 #include "Kosaka/k_assert.h"
 #include "Event/Fcl/fclCombineTypes.h"

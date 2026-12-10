@@ -252,7 +252,7 @@ void sflPselUpdate(void)
                         break;
                     }
                     if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_SQUARE) != 0) {
-                        sdkSndStartStream(0, 0, 0, 1);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                         entry = &work->entries[work->orderIndices[work->cursor.selected]];
                         sflPersonaLoad(entry->id);
                         work->subState = 1;
@@ -272,7 +272,7 @@ void sflPselUpdate(void)
                         sflPersonaStartExitTransition();
                         work->subState = 2;
                     } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CIRCLE) != 0) {
-                        sdkSndStartStream(0, 0, 0, 2);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
                         work->confirmChoice = 1;
                         sflPersonaStartExitTransition();
                         work->subState = 2;
@@ -288,7 +288,7 @@ void sflPselUpdate(void)
                             work->cursor.scroll = 0;
                         }
                         refreshMask |= 3;
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                         entry = &work->entries[work->orderIndices[work->cursor.selected]];
                         sflPersonaSetPersona(entry->id);
                     } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_L1) != 0) {
@@ -303,7 +303,7 @@ void sflPselUpdate(void)
                             work->cursor.scroll = work->cursor.total - work->cursor.shown;
                         }
                         refreshMask |= 3;
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                         entry = &work->entries[work->orderIndices[work->cursor.selected]];
                         sflPersonaSetPersona(entry->id);
                     }
@@ -1396,5 +1396,5 @@ void func_00219b90(void)
         func_00219970();
         work->state = 1;
     }
-    sdkSndStartStream(0, 0, 0, 1);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
 }

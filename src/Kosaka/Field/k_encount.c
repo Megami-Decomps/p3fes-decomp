@@ -27,6 +27,7 @@
 #include "rw/rprandom.h"
 #include "h_permixefc.h"
 #include "Kosaka/Field/k_dungeon.h"
+#include "hsndIds.h"
 extern f32 acosf(f32 value);
 #include "Kosaka/Field/k_fldFilter.h"
 #include "rw/rwcore.h"
@@ -374,7 +375,7 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
             }
             if (K_Field_Get()->partyPanelTask != NULL)
             {
-                h_permixefcSetPartyPanelMode(K_Field_Get()->partyPanelTask, work->pc[0]->charId, 1);
+                h_permixefcSetPartyPanelMode(K_Field_Get()->partyPanelTask, work->pc[0]->charId, PARTY_PANEL_FIGHT_START);
             }
             work->state++;
             break;
@@ -392,14 +393,14 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
                             K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_KAIFKU], &position);
                             if (K_FldEvent_IsUnitWithinDistOfHero(work->pc[work->selectedFlatIndex], 2400.0f) == 1)
                             {
-                                sdkSndStartStream(1, 8, 3, 1);
+                                sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, 1);
                             }
                         }
                         else
                         {
                             if (K_FldEvent_IsUnitWithinDistOfHero(work->pc[work->selectedFlatIndex], 2400.0f) == 1)
                             {
-                                sdkSndStartStream(1, 8, 3, 0);
+                                sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, 0);
                             }
                             encounter = (EncounterWork*)task->workData;
                             do
@@ -414,7 +415,7 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
                                 unit->aiLevel = level;
                                 if (K_Field_Get()->partyPanelTask != NULL)
                                 {
-                                    h_permixefcSetPartyPanelMode(K_Field_Get()->partyPanelTask, unit->charId, 3);
+                                    h_permixefcSetPartyPanelMode(K_Field_Get()->partyPanelTask, unit->charId, PARTY_PANEL_LEVEL_UP);
                                     scrCreateTaskFromScriptMemory(10, unit->scrMemory, unit->scrSize, 8);
                                 }
                             }
@@ -425,7 +426,7 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
                 {
                     if (K_FldEvent_IsUnitWithinDistOfHero(work->ec[0], 2400.0f) == 1)
                     {
-                        sdkSndStartStream(1, 8, 3, 0);
+                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, 0);
                     }
                     encounter = (EncounterWork*)task->workData;
                     do
@@ -446,7 +447,7 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
                     {
                         if (K_Field_Get()->partyPanelTask != NULL)
                         {
-                            h_permixefcSetPartyPanelMode(K_Field_Get()->partyPanelTask, (*pcSlot)->charId, 2);
+                            h_permixefcSetPartyPanelMode(K_Field_Get()->partyPanelTask, (*pcSlot)->charId, PARTY_PANEL_KNOCKED_OUT);
                         }
                         if (mdlAnimGetId((*pcSlot)->mdl, 0) != 0x15)
                         {
@@ -486,7 +487,7 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
                                 selectedSlot = &work->pc[work->selectedFlatIndex];
                                 if (K_FldEvent_IsUnitWithinDistOfHero(*selectedSlot, 2400.0f) == 1)
                                 {
-                                    sdkSndStartStream(1, 8, 2, 8);
+                                    sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 2, 8);
                                 }
                                 K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_SIBOU], &ecPosition);
                                 K_FldUnit_Destroy(*encounterEnemySlot(work, ecIndex));
@@ -605,7 +606,7 @@ void K_Encount_DestroyBattleTask(KwlnTask* task)
             {
                 if (K_Field_Get()->partyPanelTask != NULL)
                 {
-                    h_permixefcSetPartyPanelMode(K_Field_Get()->partyPanelTask, (*slot)->charId, 0);
+                    h_permixefcSetPartyPanelMode(K_Field_Get()->partyPanelTask, (*slot)->charId, PARTY_PANEL_NORMAL);
                 }
             }
         }

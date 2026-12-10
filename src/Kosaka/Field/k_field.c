@@ -773,7 +773,7 @@ void K_Field_RequestShutdown(void)
         resource->base.flags &= ~2u;
         if (resource->unkTask != NULL)
         {
-            kwlnTaskEnableFlags(resource->unkTask, 0x20, 0);
+            kwlnTaskEnableFlags(resource->unkTask, 0x20, KWLNTASK_SCOPE_SELF);
         }
         resource = (ResrcModelNpc*)resource->base.next;
     }

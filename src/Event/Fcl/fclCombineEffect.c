@@ -457,7 +457,7 @@ u32 FUN_004178c0(FclCmbEffWork *work)
                 load->fileData = load->file->fileMemory;
             }
             if (load->stream == NULL) {
-                load->stream = hsfdAsyncRequest(0, request->path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "fclCombineEffect.c", 0x361);
+                load->stream = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, request->path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "fclCombineEffect.c", 0x361);
             }
             {
                 RwV3d positions[4] = { { -212.0f, 212.0f, 0.0f }, { 212.0f, 212.0f, 0.0f }, { -212.0f, -212.0f, 0.0f }, { 212.0f, -212.0f, 0.0f } };
@@ -481,7 +481,7 @@ u32 FUN_004178c0(FclCmbEffWork *work)
             }
             break;
         case 3:
-            if ((load->model != NULL || (load->model = mdlCreateFromRmdMemory(0xb, 0x101, load->fileData, load->fileSize, 0)) != NULL) &&
+            if ((load->model != NULL || (load->model = mdlCreateFromRmdMemory(MODEL_TYPE_PERSONAFCL, 0x101, load->fileData, load->fileSize, 0)) != NULL) &&
                 mdlStreamRead(load->model) != 0) {
                 item = FUN_004180e0(work->pool, request->key.id);
                 item->object = load->model;
@@ -1109,7 +1109,7 @@ u32 FUN_00419a30(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     FclCmbEffCmd *cmd;
 
     cmd = node->cmd;
-    sdkSndStartStream(1, cmd->arg0Lo, cmd->arg1Lo, cmd->arg2Lo);
+    sdkSndStartStream(HSND_BANK_BATTLE_SE, cmd->arg0Lo, cmd->arg1Lo, cmd->arg2Lo);
     return 1;
 }
 
@@ -1329,8 +1329,8 @@ u32 FUN_0041a3f0(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     s32 i;
 
     if (node->frame == 0) {
-        sdkSndStartStream(1, 10, 7, 0);
-        sdkSndStartStream(1, 0, 6, 1);
+        sdkSndStartStream(HSND_BANK_BATTLE_SE, 10, 7, 0);
+        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 6, 1);
     }
     for (i = 0; i < panels->count; i++) {
         panel = &panels->panel[i];
@@ -1370,7 +1370,7 @@ u32 func_0041a730(FclCmbEffWork* work, FclCmbEffCmdNode* node)
     panels = node->item->object;
     axis = sFusionPanelSpinAxis;
     if (node->frame == 0) {
-        sdkSndStartStream(1, 10, 7, 0);
+        sdkSndStartStream(HSND_BANK_BATTLE_SE, 10, 7, 0);
     }
     for (i = 0; i < panels->count; i++) {
         FclCmbEffItem** panel = &panels->panel[i];
@@ -1380,7 +1380,7 @@ u32 func_0041a730(FclCmbEffWork* work, FclCmbEffCmdNode* node)
 
         if (node->frame == startFrame) {
             panels->visibleMask |= 1U << i;
-            sdkSndStartStream(1, (s16)i, 6, 3);
+            sdkSndStartStream(HSND_BANK_BATTLE_SE, (s16)i, 6, 3);
         }
         mask = 1U << i;
         if ((panels->visibleMask & mask) != 0) {
@@ -1836,8 +1836,8 @@ u32 FUN_0041baf0(FclCmbEffWork *work)
     if (RwCameraBeginUpdate(camera) == NULL) {
         return 0;
     }
-    kwlnSetFlags(0x40000002, 0);
-    kwlnSetFlags(2, 1);
+    kwlnSetFlags(KWLN_FLAG_3DDRAW | KWLN_FLAG_ERR, 0);
+    kwlnSetFlags(KWLN_FLAG_3DDRAW, 1);
     for (node = work->pool->self->list.cursor; node != NULL; node = node->next) {
         item = node->data;
         if ((item->flags & 0x10) != 0 && (item->flags & 1) != 0) {

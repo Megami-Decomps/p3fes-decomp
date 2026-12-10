@@ -18,6 +18,7 @@
 #include "Main/Battle/Result/sfl_root.h"
 #include "Graphics/Model/mdlManager.h"
 #include "rwEngineCalls.h"
+#include "Graphics/Effect/effAfterIds.h"
 typedef struct Model Model;
 #define MDL_READASYNC 0
 #define MODEL_TYPE_FLD 4
@@ -423,10 +424,10 @@ RuntimeWork* AfPackBindResource(const void* resourceData)
         sectionRecords[recordIndex] = (AfPackSectionRecord*)p;
         switch (header->kind)
         {
-        case 0x64:
+        case AFPACK_KIND_BASIC:
             p += 0x18;
             break;
-        case 0x65:
+        case AFPACK_KIND_EXTENDED:
             p += 0x20;
             break;
         default:
@@ -436,10 +437,10 @@ RuntimeWork* AfPackBindResource(const void* resourceData)
         commandStreams[recordIndex] = p;
         switch (header->kind)
         {
-        case 0x64:
+        case AFPACK_KIND_BASIC:
             p += ((AfPackSectionRecord64*)sectionRecords[recordIndex])->commandBytes;
             break;
-        case 0x65:
+        case AFPACK_KIND_EXTENDED:
             p += ((AfPackSectionRecord65*)sectionRecords[recordIndex])->commandBytes;
             break;
         }
@@ -454,10 +455,10 @@ RuntimeWork* AfPackBindResource(const void* resourceData)
     {
         switch (header->kind)
         {
-        case 0x64:
+        case AFPACK_KIND_BASIC:
             size += ((AfPackSectionRecord64*)sectionRecords[sizeIndex])->commandBytes;
             break;
-        case 0x65:
+        case AFPACK_KIND_EXTENDED:
             size += ((AfPackSectionRecord65*)sectionRecords[sizeIndex])->commandBytes;
             break;
         }
@@ -479,10 +480,10 @@ RuntimeWork* AfPackBindResource(const void* resourceData)
         node->commands[commandIndex] = base;
         switch (header->kind)
         {
-        case 0x64:
+        case AFPACK_KIND_BASIC:
             base += ((AfPackSectionRecord64*)sectionRecords[commandIndex])->commandBytes;
             break;
-        case 0x65:
+        case AFPACK_KIND_EXTENDED:
             base += ((AfPackSectionRecord65*)sectionRecords[commandIndex])->commandBytes;
             break;
         }
@@ -553,10 +554,10 @@ RuntimeWork* AfPackBindResource(const void* resourceData)
 
         switch (header->kind)
         {
-        case 0x64:
+        case AFPACK_KIND_BASIC:
             id = src->parameter;
             break;
-        case 0x65:
+        case AFPACK_KIND_EXTENDED:
             id = src->parameter;
             break;
         }
@@ -572,10 +573,10 @@ RuntimeWork* AfPackBindResource(const void* resourceData)
         dst->param = &node->parameters[j];
         switch (header->kind)
         {
-        case 0x64:
+        case AFPACK_KIND_BASIC:
             id = src->material;
             break;
-        case 0x65:
+        case AFPACK_KIND_EXTENDED:
             id = src->material;
             break;
         }
@@ -591,57 +592,57 @@ RuntimeWork* AfPackBindResource(const void* resourceData)
         dst->material = &node->materials[j];
         switch (header->kind)
         {
-        case 0x64:
+        case AFPACK_KIND_BASIC:
             dst->capacity = src->capacity;
             break;
-        case 0x65:
+        case AFPACK_KIND_EXTENDED:
             dst->capacity = src->capacity;
             break;
         }
         switch (header->kind)
         {
-        case 0x64:
+        case AFPACK_KIND_BASIC:
             dst->sectionCount = src->sectionCount;
             break;
-        case 0x65:
+        case AFPACK_KIND_EXTENDED:
             dst->sectionCount = src->sectionCount;
             break;
         }
         switch (header->kind)
         {
-        case 0x64:
-            dst->mode = 0;
+        case AFPACK_KIND_BASIC:
+            dst->mode = AFTER_RIBBON_STRIP;
             break;
-        case 0x65:
+        case AFPACK_KIND_EXTENDED:
             dst->mode = ((AfPackSectionRecord65*)src)->mode;
             break;
         }
         switch (header->kind)
         {
-        case 0x64:
+        case AFPACK_KIND_BASIC:
             dst->width = 10.0f;
             break;
-        case 0x65:
+        case AFPACK_KIND_EXTENDED:
             dst->width = ((AfPackSectionRecord65*)src)->width;
             break;
         }
         switch (header->kind)
         {
-        case 0x64:
+        case AFPACK_KIND_BASIC:
             ((AfPackTiming*)node->timing)[sectionIndex].start = src->start;
             ((AfPackTiming*)node->timing)[sectionIndex].end = src->end;
             break;
-        case 0x65:
+        case AFPACK_KIND_EXTENDED:
             ((AfPackTiming*)node->timing)[sectionIndex].start = src->start;
             ((AfPackTiming*)node->timing)[sectionIndex].end = src->end;
             break;
         }
         switch (header->kind)
         {
-        case 0x64:
+        case AFPACK_KIND_BASIC:
             memcpy(node->commands[sectionIndex], commandStreams[sectionIndex], ((AfPackSectionRecord64*)src)->commandBytes);
             break;
-        case 0x65:
+        case AFPACK_KIND_EXTENDED:
             memcpy(node->commands[sectionIndex], commandStreams[sectionIndex], ((AfPackSectionRecord65*)src)->commandBytes);
             break;
         }

@@ -10,6 +10,42 @@
 #include "Main/Battle/Data/datUnit.h"
 #include "pcId.h"
 #include "frFontIds.h"
+#include "Camp/DrawTransition.h"
+
+/* Names and evidence of the unit-local enums below: the w6-eff enum proposals and their review (docs/notes/recovery-inventory-64.md). */
+
+/* PartyPnlSubWork::drawMode / resumeDrawMode: what h_permixefcDrawPartyPnlSub draws for one party member's entry. */
+typedef enum PartyPnlDrawMode
+{
+    PARTY_PNL_DRAW_NORMAL = 0,      /* h_permixefcDrawPartyPnlNormal */
+    PARTY_PNL_DRAW_KNOCKED_OUT = 1, /* Provisional name: draw mode 1 is inline tiles; "knocked out" is inferred from SetPartyPnlSubMode mapping PartyPanelMode 2 to it. the inline knocked-out tiles */
+    PARTY_PNL_DRAW_LEVEL_UP = 2,    /* Provisional name: inferred from SetPartyPnlSubMode mapping PartyPanelMode 3 to it (see PARTY_PANEL_LEVEL_UP). h_permixefcDrawPartyPnlLevelUp */
+    PARTY_PNL_DRAW_FIGHT_START = 3, /* h_permixefcDrawPartyPnlFightStart (sets FIGHTING when its 18 frames are over) */
+    PARTY_PNL_DRAW_FIGHTING = 4     /* h_permixefcDrawPartyPnlFighting */
+} PartyPnlDrawMode;
+
+/* The state of the "H_PerEfcMixraidDraw" task's header (GsB270Header::state, h_permixefcUpdatePerEfcMixraidDrawTask; the start and frame helpers test READY and PLAYING): 0 .. 3 load the
+ * cut-in, the update task parks in 4 until it is started. Names are provisional where tagged. */
+typedef enum PerEfcMixraidState
+{
+    MIXRAID_PICK_FILE = 0,         /* Provisional name: state 0 builds a file name whose sprintf result is never read (w6rev-eff): "pick file" may be wrong. maps the skill id 0x110 .. 0x121 to the file index and requests battle/cutin/per_mix%02d.bin (the sprintf result is never read, w6rev-eff) */
+    MIXRAID_LOADING_FILE = 1,      /* Provisional name: named by what it waits for (the file) and creates (three Maestro tasks). waits for the file and creates the three Maestro tasks */
+    MIXRAID_STARTING_MOVIES = 2,   /* Provisional name: named by what it waits for (the three tasks) and requests (four m_*.tmx textures); "movies" is read from the tasks. waits for them and requests the four m_*.tmx textures */
+    MIXRAID_LOADING_TEXTURES = 3,  /* Provisional name: named by what it waits for (the textures). waits for the textures */
+    MIXRAID_READY = 4,             /* parked */
+    MIXRAID_PLAYING = 5            /* plays the cut-in */
+} PerEfcMixraidState;
+
+/* The mode of the battle escape message movie (BtlEscEfectWork::mode, h_permixefcUpdateBtlEscEfectDrawTask). */
+typedef enum BtlEscEfectMode
+{
+    BTLESC_PICK_FILE = 0,    /* Provisional name: state 0 builds the c41_4b0N.cpk path whose sprintf result is never read: "pick file" may be wrong. builds the c41_4b0N.cpk path from the character id (the sprintf result is never read) */
+    BTLESC_CREATE_MOVIE = 1, /* creates the Maestro movie */
+    BTLESC_WAIT_LOADED = 2,  /* waits and pauses it at frame 0x32 */
+    BTLESC_READY = 3,        /* parked: h_permixefcIsBtlEscEfectReady */
+    BTLESC_GO = 4,           /* set by h_permixefcStartBtlEscEfect */
+    BTLESC_PLAYING = 5       /* plays; holds at frame 0x32 until the go state */
+} BtlEscEfectMode;
 
 KwlnTask* func_00188640(void);
 #include "Event/Comu/comuFunction.h"
@@ -218,12 +254,6 @@ typedef struct PerEfcMixraidWork
     s32 timer;                 // 0xa70
 } PerEfcMixraidWork;
 typedef char PerEfcMixraidWorkSizeCheck[(sizeof(PerEfcMixraidWork) == 0xa74) ? 1 : -1];
-/* States of the "H_PerEfcMixraidDraw" task the start and frame helpers test (0..3 load the cut-in, the update task parks in 4 until it is started). */
-enum PerEfcMixraidState
-{
-    PER_EFC_MIXRAID_LOADED = 4,
-    PER_EFC_MIXRAID_PLAYING = 5
-};
 // 0x64 bytes. Work of the party panel task (h_permixefcCreatePartyPanelDrawProcTask); its four sub panel tasks (the hero and three party slots) use PartyPnlSubWork.
 typedef struct PartyPanelWork
 {
@@ -429,7 +459,7 @@ void* h_permixefcUpdatePerEfcMixraidDrawTask(KwlnTask* task)
     header = &work->entries[0].header;
     switch (header->state)
     {
-    case 0:
+    case MIXRAID_PICK_FILE:
         switch (header->arg)
         {
         case 0x110:
@@ -489,9 +519,9 @@ void* h_permixefcUpdatePerEfcMixraidDrawTask(KwlnTask* task)
         }
         sprintf(path, "battle/cutin/per_mix%02d.bin", header->index);
         header->cdvd = H_Cdvd_Request(path, HCDVD_FILEARCHIVE);
-        header->state = 1;
+        header->state = MIXRAID_LOADING_FILE;
         break;
-    case 1:
+    case MIXRAID_LOADING_FILE:
         if (H_Cdvd_IsFileLoaded(header->cdvd) != 0)
         {
             for (i = 0; i < 3; i++)
@@ -519,10 +549,10 @@ void* h_permixefcUpdatePerEfcMixraidDrawTask(KwlnTask* task)
             dimensions.values[2] = 10;
             dimensions.values[3] = 0;
             header->tasks[2] = func_00111380(task, 0x18bf, dimensions, work->entries[0].archive);
-            header->state = 2;
+            header->state = MIXRAID_STARTING_MOVIES;
         }
         break;
-    case 2:
+    case MIXRAID_STARTING_MOVIES:
         ready = 1;
         for (taskIndex = 0; taskIndex < 3; taskIndex++)
         {
@@ -533,14 +563,14 @@ void* h_permixefcUpdatePerEfcMixraidDrawTask(KwlnTask* task)
         }
         if (ready != 0)
         {
-            header->streams[0] = hsfdAsyncRequest(0, "battle/cutin/mixraid/m_flash.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_permixefc.c", 0x426);
-            header->streams[1] = hsfdAsyncRequest(0, "battle/cutin/mixraid/m_glow.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_permixefc.c", 0x427);
-            header->streams[2] = hsfdAsyncRequest(0, "battle/cutin/mixraid/m_word01.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_permixefc.c", 0x428);
-            header->streams[3] = hsfdAsyncRequest(0, "battle/cutin/mixraid/m_word02.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_permixefc.c", 0x429);
-            header->state = 3;
+            header->streams[0] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/mixraid/m_flash.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_permixefc.c", 0x426);
+            header->streams[1] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/mixraid/m_glow.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_permixefc.c", 0x427);
+            header->streams[2] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/mixraid/m_word01.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_permixefc.c", 0x428);
+            header->streams[3] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/mixraid/m_word02.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_permixefc.c", 0x429);
+            header->state = MIXRAID_LOADING_TEXTURES;
         }
         break;
-    case 3:
+    case MIXRAID_LOADING_TEXTURES:
         ready = 1;
         for (i = 0; i < 4; i++)
         {
@@ -559,10 +589,10 @@ void* h_permixefcUpdatePerEfcMixraidDrawTask(KwlnTask* task)
         }
         if (ready != 0)
         {
-            header->state = 4;
+            header->state = MIXRAID_READY;
         }
         break;
-    case 5:
+    case MIXRAID_PLAYING:
         work->timer++;
         if (work->timer == 0x46)
         {
@@ -638,7 +668,7 @@ void* h_permixefcUpdatePerEfcMixraidDrawTask(KwlnTask* task)
             return KWLNTASK_STOP;
         }
         break;
-    case 4:
+    case MIXRAID_READY:
     default:
         break;
     }
@@ -695,7 +725,7 @@ void h_permixefcStartPerEfcMixraid(KwlnTask* mixraidTask)
 {
     PerEfcMixraidWork* work = (PerEfcMixraidWork*)mixraidTask->workData;
 
-    if (work->entries[0].header.state == PER_EFC_MIXRAID_LOADED)
+    if (work->entries[0].header.state == MIXRAID_READY)
     {
         func_00111530(work->entries[0].header.tasks[0]);
         func_00111530(work->entries[0].header.tasks[1]);
@@ -771,7 +801,7 @@ void h_permixefcStartPerEfcMixraid(KwlnTask* mixraidTask)
                 }
             }
         }
-        work->entries[0].header.state = PER_EFC_MIXRAID_PLAYING;
+        work->entries[0].header.state = MIXRAID_PLAYING;
     }
 }
 
@@ -779,7 +809,7 @@ void h_permixefcStartPerEfcMixraid(KwlnTask* mixraidTask)
 s32 h_permixefcGetPerEfcMixraidFrame(KwlnTask* mixraidTask)
 {
     PerEfcMixraidWork* work = (PerEfcMixraidWork*)mixraidTask->workData;
-    return work->entries[0].header.state == PER_EFC_MIXRAID_PLAYING ? work->timer : 0;
+    return work->entries[0].header.state == MIXRAID_PLAYING ? work->timer : 0;
 }
 
 // The caller supplies the source Persona pair; this task uses only the fusion skill ID.
@@ -830,9 +860,9 @@ u32 h_permixefcStepTransition(void* transition)
 
     switch (work->drawMode)
     {
-    case 0:
+    case GS_TRANSITION_DRAW_NONE:
         return h_permixefcUpdateTransition(transition);
-    case 1:
+    case GS_TRANSITION_DRAW_SPRITE:
         return h_permixefcUpdateTransitionAndDraw(transition);
     }
     return 0;
@@ -853,11 +883,11 @@ void h_permixefcEvalTransitionPosition(GsTransition* transition, f32* outPositio
     mode = transition->positionMode;
     switch (mode)
     {
-    case 0:
+    case GS_TRANSITION_POS_HOLD:
         outPosition[0] = transition->endPos.x;
         outPosition[1] = transition->endPos.y;
         break;
-    case 1:
+    case GS_TRANSITION_POS_LINEAR:
         if (elapsed == total)
         {
             outPosition[0] = transition->endPos.x;
@@ -873,7 +903,7 @@ void h_permixefcEvalTransitionPosition(GsTransition* transition, f32* outPositio
                           (phase * (f32)elapsed) / (f32)total;
         }
         break;
-    case 2:
+    case GS_TRANSITION_POS_EASE_OUT:
         phase = total != 0 ? (f32)((elapsed * 0x5a) / total) : 90.0f;
         phase = sinf((3.1415927f * phase) / 180.0f);
         if (elapsed == total)
@@ -889,7 +919,7 @@ void h_permixefcEvalTransitionPosition(GsTransition* transition, f32* outPositio
                           transition->startPos.y;
         }
         break;
-    case 3:
+    case GS_TRANSITION_POS_EASE_COSINE:
         phase = total != 0 ? (f32)((elapsed * 0x5a) / total) : 90.0f;
         phase = cosf((3.1415927f * phase) / 180.0f);
         if (elapsed == total)
@@ -917,14 +947,14 @@ void h_permixefcEvalTransitionAlpha(GsTransition* transition, u8* outFade)
 
     switch (transition->alphaMode)
     {
-    case 0:
+    case GS_TRANSITION_FADE_NONE:
         *outFade = 0;
         break;
-    case 1:
+    case GS_TRANSITION_FADE_IN:
         value = total == 0 ? 0xff : (elapsed * 0xff) / total;
         *outFade = (u8)(0xff - value);
         break;
-    case 2:
+    case GS_TRANSITION_FADE_OUT:
         value = total == 0 ? 0xff : (elapsed * 0xff) / total;
         *outFade = (u8)value;
         break;
@@ -1360,7 +1390,7 @@ void h_permixefcDrawPartyPnlFightStart(PartyPnlSubWork* subPanel)
     subPanel->effectFrame++;
     if (subPanel->effectFrame >= 18) {
         subPanel->effectFrame = 0;
-        subPanel->drawMode = 4;
+        subPanel->drawMode = PARTY_PNL_DRAW_FIGHTING;
     }
 }
 #pragma pop
@@ -1597,10 +1627,10 @@ void h_permixefcDrawPartyPnlSub(PartyPnlSubWork* subPanel)
     {
         switch (subPanel->drawMode)
         {
-        case 0:
+        case PARTY_PNL_DRAW_NORMAL:
             h_permixefcDrawPartyPnlNormal(subPanel);
             break;
-        case 1:
+        case PARTY_PNL_DRAW_KNOCKED_OUT:
         {
             void* unused;
             void** atlasBase;
@@ -1680,13 +1710,13 @@ void h_permixefcDrawPartyPnlSub(PartyPnlSubWork* subPanel)
             }
             break;
         }
-        case 2:
+        case PARTY_PNL_DRAW_LEVEL_UP:
             func_0018d320(subPanel);
             break;
-        case 3:
+        case PARTY_PNL_DRAW_FIGHT_START:
             h_permixefcDrawPartyPnlFightStart(subPanel);
             break;
-        case 4:
+        case PARTY_PNL_DRAW_FIGHTING:
             h_permixefcDrawPartyPnlFighting(subPanel);
             break;
         default:
@@ -1703,18 +1733,18 @@ void h_permixefcSetPartyPnlSubMode(KwlnTask* subPanelTask, s32 mode)
 
     switch (mode)
     {
-    case 0:
-        work->drawMode = 0;
+    case PARTY_PANEL_NORMAL:
+        work->drawMode = PARTY_PNL_DRAW_NORMAL;
         break;
-    case 1:
-        work->drawMode = 3;
+    case PARTY_PANEL_FIGHT_START:
+        work->drawMode = PARTY_PNL_DRAW_FIGHT_START;
         break;
-    case 2:
-        work->drawMode = 1;
+    case PARTY_PANEL_KNOCKED_OUT:
+        work->drawMode = PARTY_PNL_DRAW_KNOCKED_OUT;
         break;
-    case 3:
+    case PARTY_PANEL_LEVEL_UP:
         work->resumeDrawMode = work->drawMode;
-        work->drawMode = 2;
+        work->drawMode = PARTY_PNL_DRAW_LEVEL_UP;
         break;
     }
     work->effectFrame = 0;
@@ -1741,7 +1771,7 @@ void* h_permixefcUpdatePartyPnlSubDrawTask(KwlnTask* task)
     case 0:
         work->allocation = h_permixefcAllocTransitions(1);
         work->transitionState = 0;
-        work->drawMode = 0;
+        work->drawMode = PARTY_PNL_DRAW_NORMAL;
         work->state = 1;
         break;
     case 1:
@@ -1787,7 +1817,7 @@ void* h_permixefcUpdatePartyPnlSubDrawTask(KwlnTask* task)
                 work->transitionState = 1;
                 slide = end;
                 slide.x += 300.0f;
-                h_permixefcStartTransition(work->allocation, 0, 2, 1, slide, end, 0, 0, 110.0f, 0, 10);
+                h_permixefcStartTransition(work->allocation, GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, slide, end, 0, 0, 110.0f, 0, 10);
             }
             break;
         case 1:
@@ -1824,7 +1854,7 @@ void* h_permixefcUpdatePartyPnlSubDrawTask(KwlnTask* task)
                     break;
                 }
                 printf(sPartyPanelPositionFormat, index, end.y);
-                h_permixefcStartTransition(work->allocation, 0, 2, 0, start, end, 0, 0, 110.0f, 0, 10);
+                h_permixefcStartTransition(work->allocation, GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, start, end, 0, 0, 110.0f, 0, 10);
             }
             break;
         }
@@ -1946,7 +1976,7 @@ void h_permixefcSetAreaPanelLabel(KwlnTask* areaPanelTask, const char* areaName)
         travel = 200.0f;
         end.x += travel;
         depth = 100.0f;
-        h_permixefcStartTransition(&work->transitions[2], 0, 2, 2, departingStart, end,
+        h_permixefcStartTransition(&work->transitions[2], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, departingStart, end,
                       0, 0, depth, 0, 10);
     } else {
         end.x = 194.0f;
@@ -1955,7 +1985,7 @@ void h_permixefcSetAreaPanelLabel(KwlnTask* areaPanelTask, const char* areaName)
         travel = 200.0f;
         titleStart.x -= travel;
         depth = 100.0f;
-        h_permixefcStartTransition(work->transitions, 0, 2, 1, titleStart, end,
+        h_permixefcStartTransition(work->transitions, GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, titleStart, end,
                       0, 0, depth, 0, 10);
         work->transitionInitialized = 1;
     }
@@ -1964,7 +1994,7 @@ void h_permixefcSetAreaPanelLabel(KwlnTask* areaPanelTask, const char* areaName)
     end.y = 407.0f;
     arrivingStart = end;
     arrivingStart.x -= travel;
-    h_permixefcStartTransition(&work->transitions[1], 0, 2, 1, arrivingStart, end,
+    h_permixefcStartTransition(&work->transitions[1], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, arrivingStart, end,
                   0, 0, depth, 0, 10);
 }
 
@@ -2099,28 +2129,28 @@ void* h_permixefcUpdateBtlEscEfectDrawTask(KwlnTask* task)
     mode = work->mode;
     switch (mode)
     {
-    case 0:
+    case BTLESC_PICK_FILE:
         switch (work->arg)
         {
-        case 2:
+        case PC_YUKARI:
             sprintf(path, (const char*)"battle/cutin/c41_4b00.cpk");
             break;
-        case 3:
+        case PC_AIGIS:
             sprintf(path, (const char*)"battle/cutin/c41_4b01.cpk");
             break;
-        case 4:
+        case PC_MITSURU:
             sprintf(path, (const char*)"battle/cutin/c41_4b02.cpk");
             break;
-        case 5:
+        case PC_JUNPEI:
             sprintf(path, (const char*)"battle/cutin/c41_4b03.cpk");
             break;
-        case 7:
+        case PC_AKIHIKO:
             sprintf(path, (const char*)"battle/cutin/c41_4b04.cpk");
             break;
-        case 8:
+        case PC_KEN:
             sprintf(path, (const char*)"battle/cutin/c41_4b05.cpk");
             break;
-        case 9:
+        case PC_SHINJIRO_OR_METIS:
             if (datGetScenarioMode() != 0)
             {
                 sprintf(path, (const char*)"battle/cutin/c41_4b08.cpk");
@@ -2130,43 +2160,43 @@ void* h_permixefcUpdateBtlEscEfectDrawTask(KwlnTask* task)
                 sprintf(path, (const char*)"battle/cutin/c41_4b06.cpk");
             }
             break;
-        case 10:
+        case PC_KOROMARU:
             sprintf(path, (const char*)"battle/cutin/c41_4b07.cpk");
             break;
         case 0:
-        case 1:
-        case 6:
+        case PC_HERO:
+        case PC_FUUKA:
         default:
             sprintf(path, (const char*)"battle/cutin/c41_4b00.cpk");
             break;
         }
-        work->mode = 1;
+        work->mode = BTLESC_CREATE_MOVIE;
         break;
-    case 1:
+    case BTLESC_CREATE_MOVIE:
         dimensions.values[0] = 0x29;
         dimensions.values[1] = 4;
         dimensions.values[2] = 0xb;
         switch (work->arg)
         {
-        case 2:
+        case PC_YUKARI:
             dimensions.values[3] = 0;
             break;
-        case 3:
+        case PC_AIGIS:
             dimensions.values[3] = 1;
             break;
-        case 4:
+        case PC_MITSURU:
             dimensions.values[3] = 2;
             break;
-        case 5:
+        case PC_JUNPEI:
             dimensions.values[3] = 3;
             break;
-        case 7:
+        case PC_AKIHIKO:
             dimensions.values[3] = 4;
             break;
-        case 8:
+        case PC_KEN:
             dimensions.values[3] = 5;
             break;
-        case 9:
+        case PC_SHINJIRO_OR_METIS:
             if (datGetScenarioMode() != 0)
             {
                 dimensions.values[3] = 8;
@@ -2176,33 +2206,33 @@ void* h_permixefcUpdateBtlEscEfectDrawTask(KwlnTask* task)
                 dimensions.values[3] = 6;
             }
             break;
-        case 10:
+        case PC_KOROMARU:
             dimensions.values[3] = 7;
             break;
         case 0:
-        case 1:
-        case 6:
+        case PC_HERO:
+        case PC_FUUKA:
         default:
             dimensions.values[3] = 0;
             break;
         }
         work->childTask = func_00111150(task, dimensions);
-        work->mode = 2;
+        work->mode = BTLESC_WAIT_LOADED;
         break;
-    case 2:
+    case BTLESC_WAIT_LOADED:
         if (func_001114b0(work->childTask) != 0)
         {
             func_00111520(work->childTask, 0x32);
-            work->mode = 3;
+            work->mode = BTLESC_READY;
         }
         break;
-    case 3:
+    case BTLESC_READY:
         break;
-    case 4:
+    case BTLESC_GO:
         func_00111530(work->childTask);
-        work->mode = 5;
+        work->mode = BTLESC_PLAYING;
         break;
-    case 5:
+    case BTLESC_PLAYING:
         if (work->frame >= 0x32)
         {
             if (work->release != 0)
@@ -2264,13 +2294,13 @@ KwlnTask* h_permixefcCreateBtlEscEfectDrawTask(KwlnTask* parent, s32 mode)
 // FUN_0018F060
 u32 h_permixefcIsBtlEscEfectReady(KwlnTask* voiceMovie)
 {
-    return ((BtlEscEfectWork*)voiceMovie->workData)->mode == 3;
+    return ((BtlEscEfectWork*)voiceMovie->workData)->mode == BTLESC_READY;
 }
 
 // FUN_0018F080
 void h_permixefcStartBtlEscEfect(KwlnTask* voiceMovie)
 {
-    ((BtlEscEfectWork*)voiceMovie->workData)->mode = 4;
+    ((BtlEscEfectWork*)voiceMovie->workData)->mode = BTLESC_GO;
 }
 
 // FUN_0018F0A0

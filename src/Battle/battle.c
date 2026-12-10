@@ -29,6 +29,7 @@
 #include "Battle/btlBossElizabeth.h"
 #include "Main/Battle/Result/br_root.h"
 #include "GameIds/skillIds.h"
+#include "Graphics/Model/mdlEffectIds.h"
 #undef datGetLevel
 #undef datSetFatigueCounter
 #undef datSetOldFatigueCounter
@@ -127,7 +128,7 @@ void* btlUpdateTask(KwlnTask* btlTask)
 {
     if (gBtl->flags & BTL_FLAG_ACTIVE)
     {
-        kwlnSetDrawLayer(2);
+        kwlnSetDrawLayer(MDL_EFFECT_LAYER_3D);
         btlTargetUpdateRushToggle();
         btlPacketUpdateList(BTLPACKET_TYPE_0);
         btlMainUpdateState();
@@ -155,7 +156,7 @@ void* btlUpdateDraw3DTask(KwlnTask* btlDraw3DTask)
 {
     if (kwlnCameraBeginUpdate() != NULL)
     {
-        kwlnSetDrawLayer(2);
+        kwlnSetDrawLayer(MDL_EFFECT_LAYER_3D);
         btlPacketUpdateList(BTLPACKET_TYPE_3D);
         btlUnitDrawAll();
         btlEffectDrawAll();
@@ -169,7 +170,7 @@ void* btlUpdateDraw3DTask(KwlnTask* btlDraw3DTask)
 // FUN_0027cd70
 void* btlUpdateDraw3DFrontTask(KwlnTask* btlDraw3DFrontTask)
 {
-    kwlnSetDrawLayer(3);
+    kwlnSetDrawLayer(MDL_EFFECT_LAYER_FRONT);
     btlUnitDrawFrontModels();
 
     return KWLNTASK_CONTINUE;
@@ -178,7 +179,7 @@ void* btlUpdateDraw3DFrontTask(KwlnTask* btlDraw3DFrontTask)
 // FUN_0027cda0
 void* btlUpdateDraw2DTask(KwlnTask* btlDraw2DTask)
 {
-    kwlnSetDrawLayer(5);
+    kwlnSetDrawLayer(MDL_EFFECT_LAYER_2D);
     btlPacketUpdateList(BTLPACKET_TYPE_2D);
     btlMainDrawColorOverlay();
     btlFormation002bf9a0();

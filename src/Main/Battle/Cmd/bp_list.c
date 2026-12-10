@@ -170,10 +170,10 @@ void func_0024a630(BpListWork* state, s32 mode)
     switch (sound->bank)
     {
     case 0:
-        sdkSndStartStream(0, sound->cue, sound->variant, sound->pan);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, sound->cue, sound->variant, sound->pan);
         return;
     case 1:
-        sdkSndStartStream(1, sound->cue, sound->variant, sound->pan);
+        sdkSndStartStream(HSND_BANK_BATTLE_SE, sound->cue, sound->variant, sound->pan);
         break;
     }
 }

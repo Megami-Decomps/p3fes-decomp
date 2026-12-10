@@ -5,6 +5,8 @@
 #include "GameIds/equipTypes.h"
 #include "g_flags.h"
 #include "frFontIds.h"
+#include "h_sfd_async.h"
+#include "Camp/DrawTransition.h"
 /*
  * _h_camp_system.c: part of the h_camp.c translation unit, included by it (docs/tu_split.md).
  * One compile unit with one pooled-literal set: retail's pool holds one `__FILE__` literal per part,
@@ -174,10 +176,10 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         }
         status = datGetScenarioMode();
         if (status != 0) {
-            work->textureRequest = hsfdAsyncRequest(0, "camp/status/AGS_i_camp_hum_blue_03.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL,
+            work->textureRequest = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "camp/status/AGS_i_camp_hum_blue_03.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL,
                                                  "_h_camp_system.c", 0x1b3);
         } else {
-            work->textureRequest = hsfdAsyncRequest(0, "camp/status/i_camp_hum_blue.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL,
+            work->textureRequest = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "camp/status/i_camp_hum_blue.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL,
                                                  "_h_camp_system.c", 0x1b5);
         }
         work->transitions = h_permixefcAllocTransitions(10);
@@ -213,14 +215,14 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
             h_campDrawItemFrame(work);
             target.x = 47.0f;
             target.y = -14.0f;
-            h_permixefcStartTransition(&work->transitions[0], 0, 2, 1, target, target, 0, 0, 100.0f, 5, 5);
+            h_permixefcStartTransition(&work->transitions[0], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target, 0, 0, 100.0f, 5, 5);
             work->state = CAMP_SYSTEM_ROOT;
         }
         break;
     case CAMP_SYSTEM_ROOT:
         if (work->entriesReady != 0) {
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
-                sdkSndStartStream(0, 0, 0, 1);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                 switch (work->selectedRow) {
                 case CAMP_SYSTEM_ROW_CALENDAR:
                     work->state = CAMP_SYSTEM_ENTER_CALENDAR;
@@ -245,42 +247,42 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                 }
             } else {
                 if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                    sdkSndStartStream(0, 0, 0, 2);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
                     work->state = CAMP_SYSTEM_CLOSE_ROOT;
                 } else {
                     if (campDirectionRepeat(HPAD_BTN_UP)) {
                         if (datGetScenarioMode() != 0) {
                             if (work->selectedRow != CAMP_SYSTEM_ROW_CONFIG) {
-                                sdkSndStartStream(0, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                                 work->selectedRow--;
                             } else if (campDirectionFirstPress(HPAD_BTN_UP)) {
-                                sdkSndStartStream(0, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                                 work->selectedRow = CAMP_SYSTEM_ROW_BACK_TO_TITLE;
                             }
                         } else {
                             if (work->selectedRow != CAMP_SYSTEM_ROW_CALENDAR) {
-                                sdkSndStartStream(0, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                                 work->selectedRow--;
                             } else if (campDirectionFirstPress(HPAD_BTN_UP)) {
-                                sdkSndStartStream(0, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                                 work->selectedRow = CAMP_SYSTEM_ROW_BACK_TO_TITLE;
                             }
                         }
                     } else if (campDirectionRepeat(HPAD_BTN_DOWN)) {
                         if (datGetScenarioMode() != 0) {
                             if (work->selectedRow != CAMP_SYSTEM_ROW_BACK_TO_TITLE) {
-                                sdkSndStartStream(0, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                                 work->selectedRow++;
                             } else if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
-                                sdkSndStartStream(0, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                                 work->selectedRow = CAMP_SYSTEM_ROW_CONFIG;
                             }
                         } else {
                             if (work->selectedRow != CAMP_SYSTEM_ROW_BACK_TO_TITLE) {
-                                sdkSndStartStream(0, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                                 work->selectedRow++;
                             } else if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
-                                sdkSndStartStream(0, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                                 work->selectedRow = CAMP_SYSTEM_ROW_CALENDAR;
                             }
                         }
@@ -292,7 +294,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
             target.y = 124.0f + (f32)(work->selectedRow * 0x21);
             startPosition = target;
             startPosition.y -= 300.0f;
-            h_permixefcStartTransition(&work->transitions[2], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 0, 0);
+            h_permixefcStartTransition(&work->transitions[2], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 0, 0);
         }
         complete =
             h_campSystemUpdateMenuRecords(work->transitions, work->drawResources, work->texture, work->selectedRow);
@@ -335,38 +337,38 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         break;
     case CAMP_SYSTEM_CLOSE_ROOT:
         target = work->transitions[0].endPos;
-        h_permixefcStartTransition(&work->transitions[0], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->transitions[0], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 590.0f;
         target.y = (f32)(work->selectedRow * 0x21) + 124.0f;
-        h_permixefcStartTransition(&work->transitions[2], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->transitions[2], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 394.0f;
         target.y = 125.0f;
         startPosition = target;
-        h_permixefcStartTransition(&work->transitions[1], 0, 2, 2, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->transitions[1], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 402.0f;
         target.y = 126.0f;
         startPosition = target;
-        h_permixefcStartTransition(&work->transitions[3], 0, 2, 2, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->transitions[3], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 321.0f;
         target.y = 15.0f;
         startPosition = target;
         work->transitions[4].alpha = 0;
-        h_permixefcStartTransition(&work->transitions[4], 0, 2, 2, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->transitions[4], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 355.0f;
         target.y = 124.0f;
         startPosition = target;
         work->transitions[5].alpha = 0;
-        h_permixefcStartTransition(&work->transitions[5], 0, 2, 2, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->transitions[5], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 47.0f;
         target.y = 385.0f;
         startPosition = target;
         work->transitions[5].alpha = 0;
-        h_permixefcStartTransition(&work->transitions[6], 0, 2, 2, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->transitions[6], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 392.0f;
         target.y = 385.0f;
         startPosition = target;
         work->transitions[5].alpha = 0;
-        h_permixefcStartTransition(&work->transitions[7], 0, 2, 2, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->transitions[7], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, startPosition, target, 0, 0, 100.0f, 0, 10);
         h_campSystemUpdateMenuRecords(work->transitions, work->drawResources, work->texture, work->selectedRow);
         work->state = CAMP_SYSTEM_WAIT_CLOSE_ROOT;
         break;
@@ -385,41 +387,41 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         target.y = 215.0f;
         startPosition = target;
         startPosition.y -= 600.0f;
-        h_permixefcStartTransition(&work->entries[0], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[0], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 51.0f;
         target.y = 262.0f;
         startPosition = target;
         startPosition.y -= 600.0f;
-        h_permixefcStartTransition(&work->entries[1], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[1], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 87.0f;
         target.y = 92.0f;
         startPosition = target;
-        h_permixefcStartTransition(&work->entries[2], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[2], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 87.0f;
         target.y = 92.0f;
         startPosition = target;
         startPosition.y -= 600.0f;
-        h_permixefcStartTransition(&work->entries[3], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[3], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 388.0f;
         target.y = 92.0f;
-        h_permixefcStartTransition(&work->entries[4], 0, 2, 1, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[4], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 388.0f;
         target.y = 92.0f;
         startPosition = target;
         startPosition.y -= 600.0f;
-        h_permixefcStartTransition(&work->entries[5], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[5], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 95.0f;
         target.y = 93.0f;
         startPosition = target;
         startPosition.x += 200.0f;
-        h_permixefcStartTransition(&work->entries[6], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[6], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 0, 10);
         for (index = 0; index < FLG_OPT_COUNT; index = index + 1) {
             complete = datGetFlag(index + FLG_OPT_FIRST);
             work->optionValues[index] = complete;
         }
         target.x = 392.0f;
         target.y = 385.0f;
-        h_permixefcStartTransition(&work->entries[99], 0, 2, 1, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[99], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target, 0, 0, 100.0f, 0, 10);
         work->entriesReady = 0;
         work->state = CAMP_SYSTEM_WAIT_CONFIG;
         break;
@@ -434,7 +436,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         if (work->entriesReady != 0) {
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
                 if (work->configRow == CAMP_CONFIG_ROW_CONFIRM) {
-                    sdkSndStartStream(0, 0, 0, 1);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                     for (index = 0; index < FLG_OPT_COUNT; index = index + 1) {
                         if (index == 2) { /* the option that only works with voice on (panel 1): off when voice is off */
                             if (work->optionValues[1] == 0) {
@@ -454,36 +456,36 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                 }
             } else {
                 if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                    sdkSndStartStream(0, 0, 0, 2);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
                     work->state = CAMP_SYSTEM_LEAVE_CONFIG;
                 } else {
                     if (campDirectionRepeat(HPAD_BTN_UP)) {
                         if (work->configRow != 0) {
-                            sdkSndStartStream(0, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                             work->configRow = work->configRow - 1;
                         } else {
                             if (campDirectionFirstPress(HPAD_BTN_UP)) {
-                                sdkSndStartStream(0, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                                 work->configRow = CAMP_CONFIG_ROW_CONFIRM;
                             }
                         }
                     } else if (campDirectionRepeat(HPAD_BTN_DOWN)) {
                         if (work->configRow != CAMP_CONFIG_ROW_CONFIRM) {
-                            sdkSndStartStream(0, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                             work->configRow++;
                         } else if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
-                            sdkSndStartStream(0, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                             work->configRow = 0;
                         }
                     } else if (campDirectionFirstPress(HPAD_BTN_RIGHT)) {
                         if (work->configRow != CAMP_CONFIG_ROW_CONFIRM && work->optionValues[work->configRow] != 0) {
-                            sdkSndStartStream(0, 0, 0, 5);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
                             work->optionValues[work->configRow] = 0;
                         }
                     } else if (campDirectionFirstPress(HPAD_BTN_LEFT)) {
                         if (work->configRow != CAMP_CONFIG_ROW_CONFIRM) {
                             if (work->optionValues[work->configRow] == 0) {
-                                sdkSndStartStream(0, 0, 0, 5);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
                             }
                             if (work->configRow == 0 && work->optionValues[0] == 0) {
                                 H_Pad_StartRumblePattern(10, 0x96, 10, 0);
@@ -505,38 +507,38 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         target.y = 215.0f;
         startPosition = target;
         target.y += 600.0f;
-        h_permixefcStartTransition(&work->entries[0], 0, 2, 2, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[0], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 51.0f;
         target.y = 262.0f;
         startPosition = target;
         target.y += 600.0f;
-        h_permixefcStartTransition(&work->entries[1], 0, 2, 2, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[1], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 87.0f;
         target.y = 92.0f;
-        h_permixefcStartTransition(&work->entries[2], 0, 2, 2, target, target, 0,
+        h_permixefcStartTransition(&work->entries[2], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0,
                       0, 100.0f, 0, 10);
         target.x = 87.0f;
         target.y = 92.0f;
         startPosition = target;
         target.y += 600.0f;
-        h_permixefcStartTransition(&work->entries[3], 0, 2, 2, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[3], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 388.0f;
         target.y = 92.0f;
-        h_permixefcStartTransition(&work->entries[4], 0, 2, 2, target, target,
+        h_permixefcStartTransition(&work->entries[4], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target,
                       0, 0, 100.0f, 0, 10);
         target.x = 388.0f;
         target.y = 92.0f;
         startPosition = target;
         target.y += 600.0f;
-        h_permixefcStartTransition(&work->entries[5], 0, 2, 2, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[5], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 95.0f;
         target.y = 93.0f;
-        h_permixefcStartTransition(&work->entries[6], 0, 2, 2, target, target, 0,
+        h_permixefcStartTransition(&work->entries[6], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0,
                       0, 100.0f, 0, 10);
         work->state = CAMP_SYSTEM_WAIT_LEAVE_CONFIG;
         target.x = 392.0f;
         target.y = 385.0f;
-        h_permixefcStartTransition(&work->entries[99], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[99], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 0, 10);
         break;
     case CAMP_SYSTEM_WAIT_LEAVE_CONFIG:
         status = h_campSystemUpdateConfigRecords(work->entries, work->drawResources, work->configRow, work->optionValues);
@@ -564,38 +566,38 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         target.y = 66.0f;
         startPosition = target;
         startPosition.x += 100.0f;
-        h_permixefcStartTransition(&work->entries[0], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[0], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 36.0f;
         target.y = 96.0f;
-        h_permixefcStartTransition(&work->entries[1], 0, 2, 1, target, target, 0,
+        h_permixefcStartTransition(&work->entries[1], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target, 0,
                       0, 100.0f, 0, 10);
         target.x = 33.0f;
         target.y = 134.0f;
-        h_permixefcStartTransition(&work->entries[2], 0, 2, 1, target, target,
+        h_permixefcStartTransition(&work->entries[2], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target,
                       0, 0, 100.0f, 0, 10);
         target.x = 305.0f;
         target.y = 341.0f;
         startPosition = target;
         startPosition.y -= 600.0f;
-        h_permixefcStartTransition(&work->entries[3], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[3], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 0, 10);
         cursorX = (f32)(work->unlockedCursor * 0x23) + 599.0f;
         target.x = cursorX;
         target.y = 87.0f;
         startPosition = target;
         startPosition.y -= 600.0f;
-        h_permixefcStartTransition(&work->entries[4], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[4], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 355.0f;
         target.y = 95.0f;
         startPosition = target;
         startPosition.x += 600.0f;
-        h_permixefcStartTransition(&work->entries[5], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[5], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 612.0f;
         target.y = 262.0f;
-        h_permixefcStartTransition(&work->entries[6], 0, 2, 1, target, target,
+        h_permixefcStartTransition(&work->entries[6], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target,
                       0, 0, 100.0f, 0, 10);
         target.x = 31.0f;
         target.y = 385.0f;
-        h_permixefcStartTransition(&work->entries[99], 0, 2, 1, target, target,
+        h_permixefcStartTransition(&work->entries[99], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target,
                       0, 0, 100.0f, 0, 10);
         work->state = CAMP_SYSTEM_WAIT_OLD_DOCUMENTS;
         break;
@@ -611,7 +613,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
     case CAMP_SYSTEM_OLD_DOCUMENTS:
         if (work->entriesReady != 0) {
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                sdkSndStartStream(0, 0, 0, 2);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
                 work->state = CAMP_SYSTEM_LEAVE_OLD_DOCUMENTS;
             } else {
                 if (campDirectionRepeat(HPAD_BTN_UP)) {
@@ -620,20 +622,20 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                         if ((campDirectionFirstPress(HPAD_BTN_UP)) &&
                             (work->unlockedCount != 0)) {
                             if (work->unlockedCount < 8) {
-                                sdkSndStartStream(0, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                                 work->unlockedCursor = work->unlockedCount - 1;
                                 work->unlockedScroll = 0;
                             } else {
-                                sdkSndStartStream(0, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                                 work->unlockedCursor = 7;
                                 work->unlockedScroll = work->unlockedCount - 8;
                             }
                         }
                     } else if ((index == 1) && (work->unlockedScroll != 0)) {
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                         work->unlockedScroll = work->unlockedScroll - 1;
                     } else if (index != 0) {
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                         work->unlockedCursor = work->unlockedCursor - 1;
                     }
                 } else if (campDirectionRepeat(HPAD_BTN_DOWN)) {
@@ -642,15 +644,15 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                     row = work->unlockedCount;
                     if (firstVisible + cursor + 1 == row) {
                         if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
-                            sdkSndStartStream(0, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                             work->unlockedCursor = 0;
                             work->unlockedScroll = 0;
                         }
                     } else if ((cursor == 6) && (row - 1 > firstVisible + 7)) {
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                         work->unlockedScroll = work->unlockedScroll + 1;
                     } else if ((cursor != 7) && (cursor < row - 1)) {
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                         work->unlockedCursor = work->unlockedCursor + 1;
                     }
                 }
@@ -666,35 +668,35 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         h_campDrawItemFrame(work);
         target.x = 21.0f;
         target.y = 66.0f;
-        h_permixefcStartTransition(&work->entries[0], 0, 2, 2, target, target, 0,
+        h_permixefcStartTransition(&work->entries[0], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0,
                       0, 100.0f, 0, 10);
         target.x = 36.0f;
         target.y = 96.0f;
-        h_permixefcStartTransition(&work->entries[1], 0, 2, 2, target, target, 0,
+        h_permixefcStartTransition(&work->entries[1], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0,
                       0, 100.0f, 0, 10);
         target.x = 33.0f;
         target.y = 134.0f;
-        h_permixefcStartTransition(&work->entries[2], 0, 2, 2, target, target,
+        h_permixefcStartTransition(&work->entries[2], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target,
                       0, 0, 100.0f, 0, 10);
         target.x = 305.0f;
         target.y = 341.0f;
         startPosition = target;
         target.y += 600.0f;
-        h_permixefcStartTransition(&work->entries[3], 0, 2, 2, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[3], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = (f32)(work->unlockedCursor * 0x23) + 599.0f;
         target.y = 87.0f;
-        h_permixefcStartTransition(&work->entries[4], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[4], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 355.0f;
         target.y = 95.0f;
-        h_permixefcStartTransition(&work->entries[5], 0, 2, 2, target, target,
+        h_permixefcStartTransition(&work->entries[5], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target,
                       0, 0, 100.0f, 0, 10);
         target.x = 612.0f;
         target.y = 262.0f;
-        h_permixefcStartTransition(&work->entries[6], 0, 2, 2, target, target,
+        h_permixefcStartTransition(&work->entries[6], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target,
                       0, 0, 100.0f, 0, 10);
         target.x = 31.0f;
         target.y = 385.0f;
-        h_permixefcStartTransition(&work->entries[99], 0, 2, 2, target, target,
+        h_permixefcStartTransition(&work->entries[99], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target,
                       0, 0, 100.0f, 0, 10);
         work->state = CAMP_SYSTEM_WAIT_LEAVE_OLD_DOCUMENTS;
         break;
@@ -714,37 +716,37 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         target.y = 66.0f;
         startPosition = target;
         startPosition.x += 200.0f;
-        h_permixefcStartTransition(&work->entries[0], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[0], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 33.0f;
         target.y = 90.0f;
-        h_permixefcStartTransition(&work->entries[1], 0, 2, 1, target, target, 0,
+        h_permixefcStartTransition(&work->entries[1], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target, 0,
                       0, 100.0f, 0, 10);
         target.x = 33.0f;
         target.y = 187.0f;
-        h_permixefcStartTransition(&work->entries[2], 0, 2, 1, target, target,
+        h_permixefcStartTransition(&work->entries[2], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target,
                       0, 0, 100.0f, 0, 10);
         target.x = 308.0f;
         target.y = 368.0f;
         startPosition = target;
         startPosition.y -= 600.0f;
-        h_permixefcStartTransition(&work->entries[3], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[3], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 341.0f;
         target.y = 87.0f;
-        h_permixefcStartTransition(&work->entries[4], 0, 2, 1, target, target,
+        h_permixefcStartTransition(&work->entries[4], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target,
                       0, 0, 100.0f, 0, 10);
         target.x = 599.0f;
         target.y = 87.0f;
         startPosition = target;
         startPosition.y -= 600.0f;
-        h_permixefcStartTransition(&work->entries[5], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[5], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 352.0f;
         target.y = 86.0f;
         startPosition = target;
         startPosition.x += 200.0f;
-        h_permixefcStartTransition(&work->entries[6], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[6], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 31.0f;
         target.y = 385.0f;
-        h_permixefcStartTransition(&work->entries[99], 0, 2, 1, target, target,
+        h_permixefcStartTransition(&work->entries[99], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target,
                       0, 0, 100.0f, 0, 10);
         work->state = CAMP_SYSTEM_WAIT_FUSION_SPELLS;
         break;
@@ -760,20 +762,20 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
     case CAMP_SYSTEM_FUSION_SPELLS:
         if (work->entriesReady != 0) {
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                sdkSndStartStream(0, 0, 0, 2);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
                 work->state = CAMP_SYSTEM_LEAVE_FUSION_SPELLS;
             } else {
                 if (campDirectionRepeat(HPAD_BTN_UP)) {
                     if (work->fusionSpellScroll != 0 && work->fusionSpellCursor == 1) {
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                         work->fusionSpellScroll = work->fusionSpellScroll - 1;
                     } else {
                         if (work->fusionSpellCursor != 0) {
-                            sdkSndStartStream(0, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                             work->fusionSpellCursor = work->fusionSpellCursor - 1;
                         } else {
                             if (campDirectionFirstPress(HPAD_BTN_UP)) {
-                                sdkSndStartStream(0, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                                 work->fusionSpellCursor = 7;
                                 work->fusionSpellScroll = 10;
                             }
@@ -781,15 +783,15 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                     }
                 } else if (campDirectionRepeat(HPAD_BTN_DOWN)) {
                     if (work->fusionSpellScroll != 10 && work->fusionSpellCursor == 6) {
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                         work->fusionSpellScroll = work->fusionSpellScroll + 1;
                     } else {
                         if (work->fusionSpellCursor != 7) {
-                            sdkSndStartStream(0, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                             work->fusionSpellCursor = work->fusionSpellCursor + 1;
                         } else {
                             if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
-                                sdkSndStartStream(0, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                                 work->fusionSpellScroll = 0;
                                 work->fusionSpellCursor = 0;
                             }
@@ -809,36 +811,36 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         h_campDrawItemFrame(work);
         target.x = 21.0f;
         target.y = 66.0f;
-        h_permixefcStartTransition(&work->entries[0], 0, 2, 2, target, target, 0,
+        h_permixefcStartTransition(&work->entries[0], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0,
                       0, 100.0f, 0, 10);
         target.x = 33.0f;
         target.y = 90.0f;
-        h_permixefcStartTransition(&work->entries[1], 0, 2, 2, target, target, 0,
+        h_permixefcStartTransition(&work->entries[1], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0,
                       0, 100.0f, 0, 10);
         target.x = 33.0f;
         target.y = 187.0f;
-        h_permixefcStartTransition(&work->entries[2], 0, 2, 2, target, target,
+        h_permixefcStartTransition(&work->entries[2], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target,
                       0, 0, 100.0f, 0, 10);
         target.x = 308.0f;
         target.y = 368.0f;
         startPosition = target;
         target.y += 600.0f;
-        h_permixefcStartTransition(&work->entries[3], 0, 2, 2, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[3], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 341.0f;
         target.y = 87.0f;
-        h_permixefcStartTransition(&work->entries[4], 0, 2, 2, target, target,
+        h_permixefcStartTransition(&work->entries[4], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target,
                       0, 0, 100.0f, 0, 10);
         target.x = 599.0f;
         target.y = 87.0f;
-        h_permixefcStartTransition(&work->entries[5], 0, 2, 2, target, target,
+        h_permixefcStartTransition(&work->entries[5], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target,
                       0, 0, 100.0f, 0, 10);
         target.x = 352.0f;
         target.y = 86.0f;
-        h_permixefcStartTransition(&work->entries[6], 0, 2, 2, target, target,
+        h_permixefcStartTransition(&work->entries[6], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target,
                       0, 0, 100.0f, 0, 10);
         target.x = 31.0f;
         target.y = 385.0f;
-        h_permixefcStartTransition(&work->entries[99], 0, 2, 2, target, target,
+        h_permixefcStartTransition(&work->entries[99], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target,
                       0, 0, 100.0f, 0, 10);
         work->state = CAMP_SYSTEM_WAIT_LEAVE_FUSION_SPELLS;
         break;
@@ -859,67 +861,67 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         target.y = 198.0f;
         startPosition = target;
         startPosition.y -= 300.0f;
-        h_permixefcStartTransition(&work->entries[0], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[0], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 25.0f;
         cell = 0x171;
         target.y = (f32)cell;
         startPosition = target;
         startPosition.y -= 300.0f;
-        h_permixefcStartTransition(&work->entries[1], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[1], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 0.0f;
         target.y = 49.0f;
-        h_permixefcStartTransition(&work->entries[2], 0, 2, 1, target, target, 0, 0, 100.0f, 0, 3);
+        h_permixefcStartTransition(&work->entries[2], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target, 0, 0, 100.0f, 0, 3);
         target.x = 61.0f;
         target.y = 41.0f;
         startPosition = target;
         startPosition.x += 300.0f;
-        h_permixefcStartTransition(&work->entries[3], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[3], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 272.0f;
         target.y = 41.0f;
         startPosition = target;
         startPosition.x += 300.0f;
-        h_permixefcStartTransition(&work->entries[4], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 2, 12);
+        h_permixefcStartTransition(&work->entries[4], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 2, 12);
         cell = 0x229;
         target.x = (f32)cell;
         target.y = 41.0f;
         startPosition = target;
         startPosition.x += 300.0f;
-        h_permixefcStartTransition(&work->entries[5], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 4, 14);
+        h_permixefcStartTransition(&work->entries[5], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 4, 14);
         target.x = 50.0f;
         target.y = 93.0f;
-        h_permixefcStartTransition(&work->entries[6], 0, 2, 1, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[6], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 51.0f;
         target.y = 93.0f;
         startPosition = target;
         startPosition.y -= 300.0f;
-        h_permixefcStartTransition(&work->entries[7], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[7], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 60.0f;
         target.y = 108.0f;
         startPosition = target;
         startPosition.x += 200.0f;
-        h_permixefcStartTransition(&work->entries[8], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 5, 10);
+        h_permixefcStartTransition(&work->entries[8], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 5, 10);
         target.x = 50.0f;
         target.y = 249.0f;
-        h_permixefcStartTransition(&work->entries[9], 0, 2, 1, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[9], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 65.0f;
         target.y = 256.0f;
-        h_permixefcStartTransition(&work->entries[10], 0, 2, 1, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[10], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 619.0f;
         cell = 329;
         target.y = (f32)cell;
         startPosition = target;
         startPosition.y -= 300.0f;
-        h_permixefcStartTransition(&work->entries[11], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[11], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 59.0f;
         target.y = 340.0f;
-        h_permixefcStartTransition(&work->entries[12], 0, 2, 1, target, target, 0, 0, 100.0f, 10, 15);
+        h_permixefcStartTransition(&work->entries[12], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target, 0, 0, 100.0f, 10, 15);
         target.x = 119.0f;
         target.y = 333.0f;
-        h_permixefcStartTransition(&work->entries[13], 0, 2, 1, target, target, 0, 0, 100.0f, 13, 17);
+        h_permixefcStartTransition(&work->entries[13], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target, 0, 0, 100.0f, 13, 17);
         target.x = 31.0f;
         cell = 0x181;
         target.y = (f32)cell;
-        h_permixefcStartTransition(&work->entries[99], 0, 2, 1, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[99], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target, 0, 0, 100.0f, 0, 10);
         work->state = CAMP_SYSTEM_WAIT_QUEST;
         break;
     case CAMP_SYSTEM_WAIT_QUEST:
@@ -933,27 +935,27 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
     case CAMP_SYSTEM_QUEST:
         if (work->entriesReady != 0) {
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                sdkSndStartStream(0, 0, 0, 2);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
                 work->state = CAMP_SYSTEM_LEAVE_QUEST;
             } else {
                 if (campDirectionRepeat(HPAD_BTN_UP)) {
                     if (work->selectedQuest == 0) {
                         if (campDirectionFirstPress(HPAD_BTN_UP)) {
-                            sdkSndStartStream(0, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                             work->selectedQuest = 2;
                         }
                     } else {
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                         work->selectedQuest--;
                     }
                 } else if (campDirectionRepeat(HPAD_BTN_DOWN)) {
                     if (work->selectedQuest == 2) {
                         if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
-                            sdkSndStartStream(0, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                             work->selectedQuest = 0;
                         }
                     } else {
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                         work->selectedQuest++;
                     }
                 }
@@ -969,66 +971,66 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         target.y = 198.0f;
         startPosition = target;
         target.y += 300.0f;
-        h_permixefcStartTransition(&work->entries[0], 0, 2, 2, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[0], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 25.0f;
         cell = 0x171;
         target.y = (f32)cell;
         startPosition = target;
         target.y += 300.0f;
-        h_permixefcStartTransition(&work->entries[1], 0, 2, 2, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[1], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 0.0f;
         target.y = 49.0f;
-        h_permixefcStartTransition(&work->entries[2], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 3);
+        h_permixefcStartTransition(&work->entries[2], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 0, 3);
         target.x = 61.0f;
         target.y = 41.0f;
-        h_permixefcStartTransition(&work->entries[3], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[3], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 272.0f;
         target.y = 41.0f;
-        h_permixefcStartTransition(&work->entries[4], 0, 2, 2, target, target, 0, 0, 100.0f, 2, 12);
+        h_permixefcStartTransition(&work->entries[4], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 2, 12);
         cell = 0x229;
         target.x = (f32)cell;
         target.y = 41.0f;
-        h_permixefcStartTransition(&work->entries[5], 0, 2, 2, target, target, 0, 0, 100.0f, 4, 14);
+        h_permixefcStartTransition(&work->entries[5], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 4, 14);
         target.x = 50.0f;
         target.y = 93.0f;
-        h_permixefcStartTransition(&work->entries[6], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[6], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 51.0f;
         target.y = 93.0f;
         startPosition = target;
         target.y += 300.0f;
-        h_permixefcStartTransition(&work->entries[7], 0, 2, 2, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[7], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 60.0f;
         target.y = 108.0f;
-        h_permixefcStartTransition(&work->entries[8], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[8], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 50.0f;
         target.y = 249.0f;
-        h_permixefcStartTransition(&work->entries[9], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[9], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 65.0f;
         target.y = 256.0f;
-        h_permixefcStartTransition(&work->entries[10], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[10], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 0, 10);
         cell = 0x26b;
         target.x = (f32)cell;
         cell = 0x149;
         target.y = (f32)cell;
         startPosition = target;
         target.y += 300.0f;
-        h_permixefcStartTransition(&work->entries[11], 0, 2, 2, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[11], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 59.0f;
         cell = 340;
         target.y = (f32)cell;
         startPosition = target;
         target.y += 300.0f;
-        h_permixefcStartTransition(&work->entries[12], 0, 2, 2, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[12], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 119.0f;
         cell = 333;
         target.y = (f32)cell;
         startPosition = target;
         target.y += 300.0f;
-        h_permixefcStartTransition(&work->entries[13], 0, 2, 2, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[13], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 31.0f;
         cell = 0x181;
         target.y = (f32)cell;
-        h_permixefcStartTransition(&work->entries[99], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[99], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 0, 10);
         work->state = CAMP_SYSTEM_WAIT_LEAVE_QUEST;
         break;
     case CAMP_SYSTEM_WAIT_LEAVE_QUEST:
@@ -1050,68 +1052,68 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         target.y = 324.0f;
         startPosition = target;
         startPosition.y -= 300.0f;
-        h_permixefcStartTransition(&work->entries[0], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[0], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 19.0f;
         target.y = 65.0f;
         startPosition = target;
         startPosition.x += 200.0f;
-        h_permixefcStartTransition(&work->entries[1], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[1], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 19.0f;
         target.y = 120.0f;
-        h_permixefcStartTransition(&work->entries[2], 0, 2, 1, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[2], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 36.0f;
         target.y = 98.0f;
         startPosition = target;
         startPosition.x += 100.0f;
-        h_permixefcStartTransition(&work->entries[3], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[3], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 42.0f;
         target.y = 125.0f;
         startPosition = target;
         startPosition.x += 100.0f;
-        h_permixefcStartTransition(&work->entries[4], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[4], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 325.0f;
         target.y = 50.0f;
-        h_permixefcStartTransition(&work->entries[5], 0, 2, 1, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[5], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 394.0f;
         target.y = 51.0f;
         startPosition = target;
         startPosition.x += 100.0f;
-        h_permixefcStartTransition(&work->entries[6], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[6], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 326.0f;
         target.y = 85.0f;
-        h_permixefcStartTransition(&work->entries[7], 0, 2, 1, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[7], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target, 0, 0, 100.0f, 0, 10);
         for (index = 0; index < 7; index = index + 1) {
             cursorX = (f32)(index * 0x29) + 335.0f;
             target.x = cursorX;
             target.y = 80.0f;
             startPosition = target;
             startPosition.x += 100.0f;
-            h_permixefcStartTransition(&work->entries[index + 8], 0, 2, 1, startPosition, target, 0, 0, 100.0f, index * 2 + 10,
+            h_permixefcStartTransition(&work->entries[index + 8], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, index * 2 + 10,
                           index * 2 + 15);
         }
         target.x = 326.0f;
         target.y = 102.0f;
-        h_permixefcStartTransition(&work->entries[15], 0, 2, 1, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[15], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 327.0f;
         target.y = 103.0f;
-        h_permixefcStartTransition(&work->entries[16], 0, 2, 1, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[16], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 327.0f;
         target.y = 103.0f;
-        h_permixefcStartTransition(&work->entries[17], 0, 2, 1, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[17], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 327.0f;
         target.y = 103.0f;
         startPosition = target;
         startPosition.y -= 300.0f;
-        h_permixefcStartTransition(&work->entries[18], 0, 2, 1, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[18], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 336.0f;
         target.y = 106.0f;
-        h_permixefcStartTransition(&work->entries[19], 0, 2, 1, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[19], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 336.0f;
         target.y = 116.0f;
-        h_permixefcStartTransition(&work->entries[20], 0, 2, 1, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[20], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 31.0f;
         target.y = 385.0f;
-        h_permixefcStartTransition(&work->entries[99], 0, 2, 1, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[99], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target, 0, 0, 100.0f, 0, 10);
         daysSinceApr5 = clndGetDaysSinceStartFromDate(work->calendarMonth, 1);
         index = clndGetWeekDay(daysSinceApr5);
         slot = 0;
@@ -1121,7 +1123,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                 cell = index + row - 1;
                 shifted.x = (f32)((cell % 7) * 0x29 + 0x147);
                 shifted.y = (f32)((cell / 7) * 0x2c + 0x67);
-                h_permixefcStartTransition(&work->entries[slot + 0x15], 0, 2, 1, shifted, shifted, 0, 0, 100.0f, slot + 10,
+                h_permixefcStartTransition(&work->entries[slot + 0x15], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, shifted, shifted, 0, 0, 100.0f, slot + 10,
                               slot + 15);
                 slot = slot + 1;
             }
@@ -1144,12 +1146,12 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
             row = clndGetDaysSinceStartFromDate(work->calendarMonth, work->calendarDay);
             index = work->calendarMonth;
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                sdkSndStartStream(0, 0, 0, 2);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
                 work->state = CAMP_SYSTEM_LEAVE_CALENDAR;
             } else {
                 if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_R1) != 0) {
                     if (index != CALENDAR_MONTH_MARCH) {
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                         row = work->calendarMonth;
                         work->calendarMonth = row + 1;
                         if (row + 1 == 0xd) {
@@ -1165,7 +1167,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                 } else {
                     if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_L1) != 0) {
                         if (index != CALENDAR_DAY_THURSDAY) {
-                            sdkSndStartStream(0, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                             row = work->calendarMonth;
                             work->calendarMonth = row - 1;
                             if (row - 1 == 0) {
@@ -1182,11 +1184,11 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                         if (campDirectionRepeat(HPAD_BTN_UP)) {
                             if (row < 7) {
                                 if (row != 2) {
-                                    sdkSndStartStream(0, 0, 0, 0);
+                                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                                     row = 2;
                                 }
                             } else {
-                                sdkSndStartStream(0, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                                 row = row - 7;
                                 if (row < 2) {
                                     row = 2;
@@ -1203,11 +1205,11 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                                     3, gNumOfDaysInMonths[CALENDAR_MONTH_MARCH - 1]);
                                 if (slot < row + 7) {
                                     if (slot != row) {
-                                        sdkSndStartStream(0, 0, 0, 0);
+                                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                                         row = slot;
                                     }
                                 } else {
-                                    sdkSndStartStream(0, 0, 0, 0);
+                                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                                     row += 7;
                                 }
                                 complete = clndGetMonthFromDaysSinceApr5(row);
@@ -1217,7 +1219,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                             } else {
                                 if (campDirectionRepeat(HPAD_BTN_LEFT)) {
                                     if (row != 2) {
-                                        sdkSndStartStream(0, 0, 0, 0);
+                                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                                         row = row - 1;
                                     }
                                     complete = clndGetMonthFromDaysSinceApr5(row);
@@ -1230,7 +1232,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                                         slot = clndGetDaysSinceStartFromDate(
                                             3, gNumOfDaysInMonths[CALENDAR_MONTH_MARCH - 1]);
                                         if (row != slot) {
-                                            sdkSndStartStream(0, 0, 0, 0);
+                                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                                             row = row + 1;
                                         }
                                         complete = clndGetMonthFromDaysSinceApr5(row);
@@ -1257,7 +1259,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                         cell = index + slot - 1;
                         shifted.x = (f32)((cell % 7) * 0x29 + 0x147);
                         shifted.y = (f32)((cell / 7) * 0x2c + 0x67);
-                        h_permixefcStartTransition(&work->entries[row + 0x15], 0, 2, 1, shifted, shifted, 0, 0,
+                        h_permixefcStartTransition(&work->entries[row + 0x15], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, shifted, shifted, 0, 0,
                             100.0f, 1, 1);
                         row = row + 1;
                     }
@@ -1280,56 +1282,56 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         target.y = 324.0f;
         startPosition = target;
         target.y += 300.0f;
-        h_permixefcStartTransition(&work->entries[0], 0, 2, 2, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[0], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 19.0f;
         target.y = 65.0f;
-        h_permixefcStartTransition(&work->entries[1], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[1], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 19.0f;
         target.y = 120.0f;
-        h_permixefcStartTransition(&work->entries[2], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[2], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 36.0f;
         target.y = 98.0f;
-        h_permixefcStartTransition(&work->entries[3], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[3], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 42.0f;
         target.y = 125.0f;
-        h_permixefcStartTransition(&work->entries[4], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[4], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 325.0f;
         target.y = 50.0f;
-        h_permixefcStartTransition(&work->entries[5], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[5], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 394.0f;
         target.y = 51.0f;
-        h_permixefcStartTransition(&work->entries[6], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[6], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 326.0f;
         target.y = 85.0f;
-        h_permixefcStartTransition(&work->entries[7], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[7], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 0, 10);
         for (index = 0; index < 7; index = index + 1) {
             target.x = (f32)(index * 0x29) + 335.0f;
             target.y = 80.0f;
-            h_permixefcStartTransition(&work->entries[index + 8], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->entries[index + 8], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 0, 10);
         }
         target.x = 326.0f;
         target.y = 102.0f;
-        h_permixefcStartTransition(&work->entries[15], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[15], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 327.0f;
         target.y = 103.0f;
-        h_permixefcStartTransition(&work->entries[16], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[16], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 327.0f;
         target.y = 103.0f;
-        h_permixefcStartTransition(&work->entries[17], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[17], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 327.0f;
         target.y = 103.0f;
         startPosition = target;
         target.y += 300.0f;
-        h_permixefcStartTransition(&work->entries[18], 0, 2, 2, startPosition, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[18], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 336.0f;
         target.y = 106.0f;
-        h_permixefcStartTransition(&work->entries[19], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[19], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 336.0f;
         target.y = 116.0f;
-        h_permixefcStartTransition(&work->entries[20], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[20], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 31.0f;
         target.y = 385.0f;
-        h_permixefcStartTransition(&work->entries[99], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[99], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 0, 10);
         daysSinceApr5 = clndGetDaysSinceStartFromDate(work->calendarMonth, 1);
         index = clndGetWeekDay(daysSinceApr5);
         row = 0;
@@ -1339,7 +1341,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                 cell = index + slot - 1;
                 shifted.x = (f32)((cell % 7) * 0x29 + 0x147);
                 shifted.y = (f32)((cell / 7) * 0x2c + 0x67);
-                h_permixefcStartTransition(&work->entries[row + 0x15], 0, 2, 2, shifted, shifted, 0, 0, 100.0f, 0,
+                h_permixefcStartTransition(&work->entries[row + 0x15], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, shifted, shifted, 0, 0, 100.0f, 0,
                     10);
                 row = row + 1;
             }
@@ -2964,10 +2966,10 @@ void* h_campSystemUpdateConfigMenuDrawTask(KwlnTask* task)
         }
         status = datGetScenarioMode();
         if (status != 0) {
-            work->textureRequest = hsfdAsyncRequest(0, "camp/status/AGS_i_camp_hum_blue_03.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL,
+            work->textureRequest = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "camp/status/AGS_i_camp_hum_blue_03.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL,
                                                  "_h_camp_system.c", 0xef9);
         } else {
-            work->textureRequest = hsfdAsyncRequest(0, "camp/status/i_camp_hum_blue.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL,
+            work->textureRequest = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "camp/status/i_camp_hum_blue.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL,
                                                  "_h_camp_system.c", 0xefb);
         }
         work->transitions = h_permixefcAllocTransitions(10);
@@ -3009,39 +3011,39 @@ void* h_campSystemUpdateConfigMenuDrawTask(KwlnTask* task)
         target.y = 215.0f;
         headingIn = target;
         headingIn.y -= 600.0f;
-        h_permixefcStartTransition(&work->entries[0], 0, 2, 1, headingIn, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[0], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, headingIn, target, 0, 0, 100.0f, 0, 10);
         target.x = 51.0f;
         target.y = 262.0f;
         introIn = target;
         introIn.y -= 600.0f;
-        h_permixefcStartTransition(&work->entries[1], 0, 2, 1, introIn, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[1], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, introIn, target, 0, 0, 100.0f, 0, 10);
         target.x = 87.0f;
         target.y = 92.0f;
-        h_permixefcStartTransition(&work->entries[2], 0, 2, 1, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[2], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 87.0f;
         target.y = 92.0f;
         leftPanelIn = target;
         leftPanelIn.y -= 600.0f;
-        h_permixefcStartTransition(&work->entries[3], 0, 2, 1, leftPanelIn, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[3], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, leftPanelIn, target, 0, 0, 100.0f, 0, 10);
         target.x = 388.0f;
         target.y = 92.0f;
-        h_permixefcStartTransition(&work->entries[4], 0, 2, 1, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[4], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target, 0, 0, 100.0f, 0, 10);
         target.x = 388.0f;
         target.y = 92.0f;
         rightPanelIn = target;
         rightPanelIn.y -= 600.0f;
-        h_permixefcStartTransition(&work->entries[5], 0, 2, 1, rightPanelIn, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[5], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, rightPanelIn, target, 0, 0, 100.0f, 0, 10);
         target.x = 95.0f;
         target.y = 93.0f;
         hintIn = target;
         hintIn.x += 200.0f;
-        h_permixefcStartTransition(&work->entries[6], 0, 2, 1, hintIn, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[6], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, hintIn, target, 0, 0, 100.0f, 0, 10);
         for (index = 0; index < FLG_OPT_COUNT; index = index + 1) {
             work->optionValues[index] = datGetFlag(index + FLG_OPT_FIRST);
         }
         target.x = 392.0f;
         target.y = 385.0f;
-        h_permixefcStartTransition(&work->entries[99], 0, 2, 1, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[99], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target, 0, 0, 100.0f, 0, 10);
         work->entriesReady = 0;
         work->state = CAMP_SYSTEM_WAIT_CONFIG;
         break;
@@ -3068,7 +3070,7 @@ void* h_campSystemUpdateConfigMenuDrawTask(KwlnTask* task)
         if (work->entriesReady != 0) {
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
                 if (work->configRow == CAMP_CONFIG_ROW_CONFIRM) {
-                    sdkSndStartStream(0, 0, 0, 1);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                     for (index = 0; index < FLG_OPT_COUNT; index = index + 1) {
                         if (index == 2) {
                             if (work->optionValues[1] == 0) {
@@ -3088,36 +3090,36 @@ void* h_campSystemUpdateConfigMenuDrawTask(KwlnTask* task)
                 }
             } else {
                 if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                    sdkSndStartStream(0, 0, 0, 2);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
                     work->state = CAMP_SYSTEM_LEAVE_CONFIG;
                 } else {
                     if (campDirectionRepeat(HPAD_BTN_UP)) {
                         if (work->configRow != 0) {
-                            sdkSndStartStream(0, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                             work->configRow = work->configRow - 1;
                         } else {
                             if (campDirectionFirstPress(HPAD_BTN_UP)) {
-                                sdkSndStartStream(0, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                                 work->configRow = CAMP_CONFIG_ROW_CONFIRM;
                             }
                         }
                     } else if (campDirectionRepeat(HPAD_BTN_DOWN)) {
                         if (work->configRow != CAMP_CONFIG_ROW_CONFIRM) {
-                            sdkSndStartStream(0, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                             work->configRow++;
                         } else if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
-                            sdkSndStartStream(0, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                             work->configRow = 0;
                         }
                     } else if (campDirectionFirstPress(HPAD_BTN_RIGHT)) {
                         if (work->configRow != CAMP_CONFIG_ROW_CONFIRM && work->optionValues[work->configRow] != 0) {
-                            sdkSndStartStream(0, 0, 0, 5);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
                             work->optionValues[work->configRow] = 0;
                         }
                     } else if (campDirectionFirstPress(HPAD_BTN_LEFT)) {
                         if (work->configRow != CAMP_CONFIG_ROW_CONFIRM) {
                             if (work->optionValues[work->configRow] == 0) {
-                                sdkSndStartStream(0, 0, 0, 5);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
                             }
                             if (work->configRow == 0 && work->optionValues[0] == 0) {
                                 H_Pad_StartRumblePattern(10, 0x96, 10, 0);
@@ -3165,38 +3167,38 @@ void* h_campSystemUpdateConfigMenuDrawTask(KwlnTask* task)
         target.y = 215.0f;
         headingOut = target;
         target.y += 600.0f;
-        h_permixefcStartTransition(&work->entries[0], 0, 2, 2, headingOut, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[0], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, headingOut, target, 0, 0, 100.0f, 0, 10);
         target.x = 51.0f;
         target.y = 262.0f;
         introOut = target;
         target.y += 600.0f;
-        h_permixefcStartTransition(&work->entries[1], 0, 2, 2, introOut, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[1], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, introOut, target, 0, 0, 100.0f, 0, 10);
         target.x = 87.0f;
         target.y = 92.0f;
-        h_permixefcStartTransition(&work->entries[2], 0, 2, 2, target, target, 0,
+        h_permixefcStartTransition(&work->entries[2], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0,
                       0, 100.0f, 0, 10);
         target.x = 87.0f;
         target.y = 92.0f;
         leftPanelOut = target;
         target.y += 600.0f;
-        h_permixefcStartTransition(&work->entries[3], 0, 2, 2, leftPanelOut, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[3], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, leftPanelOut, target, 0, 0, 100.0f, 0, 10);
         target.x = 388.0f;
         target.y = 92.0f;
-        h_permixefcStartTransition(&work->entries[4], 0, 2, 2, target, target,
+        h_permixefcStartTransition(&work->entries[4], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target,
                       0, 0, 100.0f, 0, 10);
         target.x = 388.0f;
         target.y = 92.0f;
         rightPanelOut = target;
         target.y += 600.0f;
-        h_permixefcStartTransition(&work->entries[5], 0, 2, 2, rightPanelOut, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[5], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, rightPanelOut, target, 0, 0, 100.0f, 0, 10);
         target.x = 95.0f;
         target.y = 93.0f;
-        h_permixefcStartTransition(&work->entries[6], 0, 2, 2, target, target, 0,
+        h_permixefcStartTransition(&work->entries[6], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0,
                       0, 100.0f, 0, 10);
         work->state = CAMP_SYSTEM_WAIT_LEAVE_CONFIG;
         target.x = 392.0f;
         target.y = 385.0f;
-        h_permixefcStartTransition(&work->entries[99], 0, 2, 2, target, target, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->entries[99], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0, 0, 100.0f, 0, 10);
         break;
     case CAMP_SYSTEM_WAIT_LEAVE_CONFIG:
         if (--work->optionsFadeStep < 0) {
@@ -3599,21 +3601,21 @@ void h_campSkillOpenListRecords(CampSystemDrawWork* work)
     position.y = 22.0f;
     titleStart = position;
     titleStart.x += 50.0f;
-    h_permixefcStartTransition(&work->records[1], 0, 2, 1, titleStart, position, 0, 0, 100.0f, 6, 13);
+    h_permixefcStartTransition(&work->records[1], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, titleStart, position, 0, 0, 100.0f, 6, 13);
     position.x = 0.0f;
     position.y = 0.0f;
-    h_permixefcStartTransition(&work->records[0], 0, 2, 1, position, position, 0, 0, 100.0f, 6, 13);
+    h_permixefcStartTransition(&work->records[0], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, position, position, 0, 0, 100.0f, 6, 13);
     work->records[2].active = 0;
     position.x = (f32)0x1bf;
     position.y = (f32)0x19b;
     keyHelpStart = position;
     keyHelpStart.x += 50.0f;
-    h_permixefcStartTransition(&work->records[3], 0, 2, 1, keyHelpStart, position, 0, 0, 100.0f, 6, 13);
+    h_permixefcStartTransition(&work->records[3], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, keyHelpStart, position, 0, 0, 100.0f, 6, 13);
     position.x = 247.0f;
     position.y = 24.0f;
     captionStart = position;
     captionStart.x -= 50.0f;
-    h_permixefcStartTransition(&work->records[4], 0, 2, 1, captionStart, position, 0, 0, 100.0f, 8, 13);
+    h_permixefcStartTransition(&work->records[4], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, captionStart, position, 0, 0, 100.0f, 8, 13);
     for (row = 0; row < 4; row++) {
         if (row < work->partyCount) {
             rowY = 42.0f + (f32)(row * 85);
@@ -3621,28 +3623,28 @@ void h_campSkillOpenListRecords(CampSystemDrawWork* work)
             position.y = 8.0f + rowY;
             firstDetailStart = position;
             firstDetailStart.x -= 50.0f;
-            h_permixefcStartTransition(&work->records[(row + 1) * RECORDS_PER_ROW], 0, 2, 1, firstDetailStart, position, 0, 0, 100.0f, 6, 13);
+            h_permixefcStartTransition(&work->records[(row + 1) * RECORDS_PER_ROW], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, firstDetailStart, position, 0, 0, 100.0f, 6, 13);
             position.x = 65.0f;
             position.y = 31.0f + rowY;
             secondDetailStart = position;
             secondDetailStart.x -= 50.0f;
             index = row * RECORDS_PER_ROW;
-            h_permixefcStartTransition(&work->records[index + 11], 0, 2, 1, secondDetailStart, position, 0, 0, 100.0f, 6, 13);
+            h_permixefcStartTransition(&work->records[index + 11], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, secondDetailStart, position, 0, 0, 100.0f, 6, 13);
             position.x = 65.0f;
             position.y = 45.0f + rowY;
             thirdDetailStart = position;
             thirdDetailStart.x -= 50.0f;
-            h_permixefcStartTransition(&work->records[index + 12], 0, 2, 1, thirdDetailStart, position, 0, 0, 100.0f, 6, 13);
+            h_permixefcStartTransition(&work->records[index + 12], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, thirdDetailStart, position, 0, 0, 100.0f, 6, 13);
             position.x = 65.0f;
             position.y = 64.0f + rowY;
             fourthDetailStart = position;
             fourthDetailStart.x -= 50.0f;
-            h_permixefcStartTransition(&work->records[index + 13], 0, 2, 1, fourthDetailStart, position, 0, 0, 100.0f, 6, 13);
+            h_permixefcStartTransition(&work->records[index + 13], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, fourthDetailStart, position, 0, 0, 100.0f, 6, 13);
             position.x = 14.0f;
             position.y = 2.0f + rowY;
             rowLabelStart = position;
             rowLabelStart.x -= 50.0f;
-            h_permixefcStartTransition(&work->records[index + 14], 0, 2, 1, rowLabelStart, position, 0, 0, 100.0f, 3, 10);
+            h_permixefcStartTransition(&work->records[index + 14], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, rowLabelStart, position, 0, 0, 100.0f, 3, 10);
             rowItems = work->records + row * RECORDS_PER_ROW;
             rowItems[15].active = 0;
             rowItems = work->records + row * RECORDS_PER_ROW;
@@ -3668,13 +3670,13 @@ void h_campSkillOpenListRecords(CampSystemDrawWork* work)
     position.y = (f32)0x19f;
     leftArrowStart = position;
     leftArrowStart.x -= 50.0f;
-    h_permixefcStartTransition(&work->records[50], 0, 2, 1, leftArrowStart, position, 0, 0, 100.0f, 8, 13);
+    h_permixefcStartTransition(&work->records[50], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, leftArrowStart, position, 0, 0, 100.0f, 8, 13);
     work->records[51].active = 0;
     position.x = 488.0f;
     position.y = (f32)0x19f;
     rightArrowStart = position;
     rightArrowStart.x -= 50.0f;
-    h_permixefcStartTransition(&work->records[52], 0, 2, 1, rightArrowStart, position, 0, 0, 100.0f, 8, 13);
+    h_permixefcStartTransition(&work->records[52], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, rightArrowStart, position, 0, 0, 100.0f, 8, 13);
 }
 
 // FUN_0015E150
@@ -3690,36 +3692,36 @@ void h_campSkillCloseListRecords(CampSystemDrawWork* work)
 
     position.x = 29.0f;
     position.y = 22.0f;
-    h_permixefcStartTransition(&work->records[1], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->records[1], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, position, position, 0, 0, 100.0f, 0, 10);
     position.x = 0.0f;
     position.y = 0.0f;
-    h_permixefcStartTransition(&work->records[0], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->records[0], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, position, position, 0, 0, 100.0f, 0, 10);
     work->records[2].active = 0;
     position.x = 447.0f;
     position.y = 411.0f;
-    h_permixefcStartTransition(&work->records[3], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->records[3], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, position, position, 0, 0, 100.0f, 0, 10);
     position.x = 247.0f;
     position.y = 24.0f;
-    h_permixefcStartTransition(&work->records[4], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->records[4], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, position, position, 0, 0, 100.0f, 0, 10);
     for (row = 0; row < 4; row++) {
         if (row < work->partyCount) {
             rowY = 42.0f + (f32)(row * 85);
             position.x = 65.0f;
             position.y = 8.0f + rowY;
-            h_permixefcStartTransition(&work->records[(row + 1) * RECORDS_PER_ROW], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->records[(row + 1) * RECORDS_PER_ROW], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, position, position, 0, 0, 100.0f, 0, 10);
             position.x = 65.0f;
             position.y = 31.0f + rowY;
             index = row * RECORDS_PER_ROW;
-            h_permixefcStartTransition(&work->records[index + 11], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->records[index + 11], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, position, position, 0, 0, 100.0f, 0, 10);
             position.x = 65.0f;
             position.y = 45.0f + rowY;
-            h_permixefcStartTransition(&work->records[index + 12], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->records[index + 12], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, position, position, 0, 0, 100.0f, 0, 10);
             position.x = 65.0f;
             position.y = 64.0f + rowY;
-            h_permixefcStartTransition(&work->records[index + 13], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->records[index + 13], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, position, position, 0, 0, 100.0f, 0, 10);
             position.x = 14.0f;
             position.y = 2.0f + rowY;
-            h_permixefcStartTransition(&work->records[index + 14], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->records[index + 14], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, position, position, 0, 0, 100.0f, 0, 10);
             /* Re-form the row address for each active flag, as at 0015e550. */
             rowItems = work->records + row * RECORDS_PER_ROW;
             rowItems[15].active = 0;
@@ -3744,13 +3746,13 @@ void h_campSkillCloseListRecords(CampSystemDrawWork* work)
     }
     position.x = 17.0f;
     position.y = 415.0f;
-    h_permixefcStartTransition(&work->records[50], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->records[50], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, position, position, 0, 0, 100.0f, 0, 10);
     work->records[51].active = 0;
     position.x = 488.0f;
     position.y = 415.0f;
     start = position;
     position.x += 50.0f;
-    h_permixefcStartTransition(&work->records[52], 0, 2, 2, start, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->records[52], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, start, position, 0, 0, 100.0f, 0, 10);
 }
 
 /* Open the target list of the Skill page (party members to cast on). */
@@ -3777,22 +3779,22 @@ void h_campSkillOpenTargetList(CampSystemDrawWork* work)
     position.y = 22.0f;
     titleStart = position;
     position.x += 50.0f;
-    h_permixefcStartTransition(&work->records[1], 0, 2, 2, titleStart, position, 0, 0, 100.0f, 3, 10);
+    h_permixefcStartTransition(&work->records[1], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, titleStart, position, 0, 0, 100.0f, 3, 10);
     position.x = 77.0f;
     position.y = 22.0f;
     start = position;
     start.x -= 50.0f;
-    h_permixefcStartTransition(&work->records[2], 0, 2, 1, start, position, 0, 0, 100.0f, 3, 10);
+    h_permixefcStartTransition(&work->records[2], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, start, position, 0, 0, 100.0f, 3, 10);
     start.x = 447.0f;
     start.y = 411.0f;
     position.x = 504.0f;
     position.y = 402.0f;
-    h_permixefcStartTransition(&work->records[3], 0, 2, 0, start, position, 0, 0, 100.0f, 3, 7);
+    h_permixefcStartTransition(&work->records[3], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, start, position, 0, 0, 100.0f, 3, 7);
     start.x = 247.0f;
     start.y = 24.0f;
     position = start;
     position.x += 33.0f;
-    h_permixefcStartTransition(&work->records[4], 0, 2, 0, start, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->records[4], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, start, position, 0, 0, 100.0f, 0, 10);
     for (row = 0; row < 4; row++) {
         if (row < work->partyCount) {
             rowY = 42.0f + (f32)(row * 85);
@@ -3802,7 +3804,7 @@ void h_campSkillOpenTargetList(CampSystemDrawWork* work)
                 position.y = 2.0f + rowY;
                 selectionStart = position;
                 position.x += slide;
-                h_permixefcStartTransition(&work->records[row * RECORDS_PER_ROW + 16], 0, 2, 1, selectionStart, position, 0, 0, 100.0f, 0, 10);
+                h_permixefcStartTransition(&work->records[row * RECORDS_PER_ROW + 16], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, selectionStart, position, 0, 0, 100.0f, 0, 10);
             } else {
                 slide = 27.0f;
                 rowItems = work->records + row * RECORDS_PER_ROW;
@@ -3812,28 +3814,28 @@ void h_campSkillOpenTargetList(CampSystemDrawWork* work)
             position.y = 8.0f + rowY;
             firstDetailStart = position;
             position.x += slide;
-            h_permixefcStartTransition(&work->records[(row + 1) * RECORDS_PER_ROW], 0, 2, 0, firstDetailStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->records[(row + 1) * RECORDS_PER_ROW], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, firstDetailStart, position, 0, 0, 100.0f, 0, 10);
             position.x = 65.0f;
             position.y = 31.0f + rowY;
             secondDetailStart = position;
             position.x += slide;
             index = row * RECORDS_PER_ROW;
-            h_permixefcStartTransition(&work->records[index + 11], 0, 2, 0, secondDetailStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->records[index + 11], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, secondDetailStart, position, 0, 0, 100.0f, 0, 10);
             position.x = 65.0f;
             position.y = 45.0f + rowY;
             thirdDetailStart = position;
             position.x += slide;
-            h_permixefcStartTransition(&work->records[index + 12], 0, 2, 0, thirdDetailStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->records[index + 12], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, thirdDetailStart, position, 0, 0, 100.0f, 0, 10);
             position.x = 65.0f;
             position.y = 64.0f + rowY;
             fourthDetailStart = position;
             position.x += slide;
-            h_permixefcStartTransition(&work->records[index + 13], 0, 2, 0, fourthDetailStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->records[index + 13], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, fourthDetailStart, position, 0, 0, 100.0f, 0, 10);
             position.x = 14.0f;
             position.y = 2.0f + rowY;
             rowLabelStart = position;
             position.x += slide;
-            h_permixefcStartTransition(&work->records[index + 14], 0, 2, 0, rowLabelStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->records[index + 14], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, rowLabelStart, position, 0, 0, 100.0f, 0, 10);
             rowItems = work->records + row * RECORDS_PER_ROW;
             rowItems[15].active = 0;
         } else {
@@ -3855,13 +3857,13 @@ void h_campSkillOpenTargetList(CampSystemDrawWork* work)
     }
     position.x = 17.0f;
     position.y = 415.0f;
-    h_permixefcStartTransition(&work->records[50], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->records[50], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, position, position, 0, 0, 100.0f, 0, 10);
     position.x = 17.0f;
     position.y = 415.0f;
-    h_permixefcStartTransition(&work->records[51], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->records[51], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, position, position, 0, 0, 100.0f, 0, 10);
     position.x = 488.0f;
     position.y = 415.0f;
-    h_permixefcStartTransition(&work->records[52], 0, 2, 0, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->records[52], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, position, position, 0, 0, 100.0f, 0, 10);
 }
 
 /* Snapshot the current title and detail positions and retain draw depth at each call. */
@@ -3899,7 +3901,7 @@ void h_campSkillMoveTargetHighlight(CampSystemDrawWork* work, s32 targetSlot)
                 fromTitle = to;
                 fromTitle.x += 27.0f;
                 to.x += slideX;
-                h_permixefcStartTransition(&work->records[row * ROW_STRIDE + TITLE_SLOT], 0, 2, 1, fromTitle, to, 0, 0, 100.0f, 0, 2);
+                h_permixefcStartTransition(&work->records[row * ROW_STRIDE + TITLE_SLOT], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, fromTitle, to, 0, 0, 100.0f, 0, 2);
             } else if (row == targetSlot) {
                 slideX = 27.0f;
                 drawItems = work->records;
@@ -3915,7 +3917,7 @@ void h_campSkillMoveTargetHighlight(CampSystemDrawWork* work, s32 targetSlot)
                 titleY = 2.0f + rowY;
                 to.y = titleY;
                 to.x += slideX;
-                h_permixefcStartTransition(&drawItems[row * ROW_STRIDE + TITLE_SLOT], 0, 2, 2, fromLabel, to, 0, 0, 100.0f, 0, 2);
+                h_permixefcStartTransition(&drawItems[row * ROW_STRIDE + TITLE_SLOT], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, fromLabel, to, 0, 0, 100.0f, 0, 2);
             } else {
                 continue;
             }
@@ -3932,7 +3934,7 @@ void h_campSkillMoveTargetHighlight(CampSystemDrawWork* work, s32 targetSlot)
             to.x = 65.0f;
             to.y = 8.0f + rowY;
             to.x += slideX;
-            h_permixefcStartTransition(&drawItems[row * ROW_STRIDE + FIRST_DETAIL_SLOT], 0, 2, 0, fromFirst, to, 0, 0, 100.0f, 0, 2);
+            h_permixefcStartTransition(&drawItems[row * ROW_STRIDE + FIRST_DETAIL_SLOT], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, fromFirst, to, 0, 0, 100.0f, 0, 2);
             drawItems = work->records;
             rowItems = &drawItems[row * ROW_STRIDE];
             slot = &rowItems[11];
@@ -3945,7 +3947,7 @@ void h_campSkillMoveTargetHighlight(CampSystemDrawWork* work, s32 targetSlot)
             to.x = 65.0f;
             to.y = 31.0f + rowY;
             to.x += slideX;
-            h_permixefcStartTransition(&drawItems[row * ROW_STRIDE + 11], 0, 2, 0, fromSecond, to, 0, 0, 100.0f, 0, 2);
+            h_permixefcStartTransition(&drawItems[row * ROW_STRIDE + 11], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, fromSecond, to, 0, 0, 100.0f, 0, 2);
             drawItems = work->records;
             rowItems = &drawItems[row * ROW_STRIDE];
             slot = &rowItems[12];
@@ -3958,7 +3960,7 @@ void h_campSkillMoveTargetHighlight(CampSystemDrawWork* work, s32 targetSlot)
             to.x = 65.0f;
             to.y = 45.0f + rowY;
             to.x += slideX;
-            h_permixefcStartTransition(&drawItems[row * ROW_STRIDE + 12], 0, 2, 0, fromThird, to, 0, 0, 100.0f, 0, 2);
+            h_permixefcStartTransition(&drawItems[row * ROW_STRIDE + 12], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, fromThird, to, 0, 0, 100.0f, 0, 2);
             drawItems = work->records;
             rowItems = &drawItems[row * ROW_STRIDE];
             slot = &rowItems[13];
@@ -3971,7 +3973,7 @@ void h_campSkillMoveTargetHighlight(CampSystemDrawWork* work, s32 targetSlot)
             to.x = 65.0f;
             to.y = 64.0f + rowY;
             to.x += slideX;
-            h_permixefcStartTransition(&drawItems[row * ROW_STRIDE + 13], 0, 2, 0, fromFourth, to, 0, 0, 100.0f, 0, 2);
+            h_permixefcStartTransition(&drawItems[row * ROW_STRIDE + 13], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, fromFourth, to, 0, 0, 100.0f, 0, 2);
             drawItems = work->records;
             rowItems = &drawItems[row * ROW_STRIDE];
             slot = &rowItems[14];
@@ -3984,7 +3986,7 @@ void h_campSkillMoveTargetHighlight(CampSystemDrawWork* work, s32 targetSlot)
             to.x = 14.0f;
             to.y = titleY;
             to.x += slideX;
-            h_permixefcStartTransition(&drawItems[row * ROW_STRIDE + 14], 0, 2, 0, fromFifth, to, 0, 0, 100.0f, 0, 2);
+            h_permixefcStartTransition(&drawItems[row * ROW_STRIDE + 14], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, fromFifth, to, 0, 0, 100.0f, 0, 2);
         }
     }
 }
@@ -4014,22 +4016,22 @@ void h_campSkillCloseTargetList(CampSystemDrawWork* work)
     position.y = 22.0f;
     titleStart = position;
     titleStart.x += 50.0f;
-    h_permixefcStartTransition(&work->records[1], 0, 2, 1, titleStart, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->records[1], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, titleStart, position, 0, 0, 100.0f, 0, 10);
     position.x = 77.0f;
     position.y = 22.0f;
     start = position;
     position.x -= 50.0f;
-    h_permixefcStartTransition(&work->records[2], 0, 2, 2, start, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->records[2], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, start, position, 0, 0, 100.0f, 0, 10);
     position.x = 447.0f;
     position.y = 411.0f;
     start.x = 504.0f;
     start.y = 402.0f;
-    h_permixefcStartTransition(&work->records[3], 0, 2, 0, start, position, 0, 0, 100.0f, 3, 7);
+    h_permixefcStartTransition(&work->records[3], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, start, position, 0, 0, 100.0f, 3, 7);
     start.x = 280.0f;
     start.y = 24.0f;
     position = start;
     position.x -= 33.0f;
-    h_permixefcStartTransition(&work->records[4], 0, 2, 0, start, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->records[4], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, start, position, 0, 0, 100.0f, 0, 10);
     for (row = 0; row < 4; row++) {
         if (row < work->partyCount) {
             rowY = 42.0f + (f32)(row * 85);
@@ -4039,7 +4041,7 @@ void h_campSkillCloseTargetList(CampSystemDrawWork* work)
                 position.y = 2.0f + rowY;
                 selectionStart = position;
                 selectionStart.x += slide;
-                h_permixefcStartTransition(&work->records[row * RECORDS_PER_ROW + 16], 0, 2, 2, selectionStart, position, 0, 0, 100.0f, 0, 10);
+                h_permixefcStartTransition(&work->records[row * RECORDS_PER_ROW + 16], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, selectionStart, position, 0, 0, 100.0f, 0, 10);
             } else {
                 slide = 27.0f;
                 rowItems = work->records + row * RECORDS_PER_ROW;
@@ -4049,28 +4051,28 @@ void h_campSkillCloseTargetList(CampSystemDrawWork* work)
             position.y = 8.0f + rowY;
             firstDetailStart = position;
             firstDetailStart.x += slide;
-            h_permixefcStartTransition(&work->records[(row + 1) * RECORDS_PER_ROW], 0, 2, 0, firstDetailStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->records[(row + 1) * RECORDS_PER_ROW], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, firstDetailStart, position, 0, 0, 100.0f, 0, 10);
             position.x = 65.0f;
             position.y = 31.0f + rowY;
             secondDetailStart = position;
             secondDetailStart.x += slide;
             index = row * RECORDS_PER_ROW;
-            h_permixefcStartTransition(&work->records[index + 11], 0, 2, 0, secondDetailStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->records[index + 11], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, secondDetailStart, position, 0, 0, 100.0f, 0, 10);
             position.x = 65.0f;
             position.y = 45.0f + rowY;
             thirdDetailStart = position;
             thirdDetailStart.x += slide;
-            h_permixefcStartTransition(&work->records[index + 12], 0, 2, 0, thirdDetailStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->records[index + 12], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, thirdDetailStart, position, 0, 0, 100.0f, 0, 10);
             position.x = 65.0f;
             position.y = 64.0f + rowY;
             fourthDetailStart = position;
             fourthDetailStart.x += slide;
-            h_permixefcStartTransition(&work->records[index + 13], 0, 2, 0, fourthDetailStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->records[index + 13], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, fourthDetailStart, position, 0, 0, 100.0f, 0, 10);
             position.x = 14.0f;
             position.y = 2.0f + rowY;
             rowLabelStart = position;
             rowLabelStart.x += slide;
-            h_permixefcStartTransition(&work->records[index + 14], 0, 2, 0, rowLabelStart, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->records[index + 14], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, rowLabelStart, position, 0, 0, 100.0f, 0, 10);
             rowItems = work->records + row * RECORDS_PER_ROW;
             rowItems[15].active = 0;
         } else {
@@ -4092,13 +4094,13 @@ void h_campSkillCloseTargetList(CampSystemDrawWork* work)
     }
     position.x = 17.0f;
     position.y = 415.0f;
-    h_permixefcStartTransition(&work->records[50], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->records[50], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, position, position, 0, 0, 100.0f, 0, 10);
     position.x = 17.0f;
     position.y = 415.0f;
-    h_permixefcStartTransition(&work->records[51], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->records[51], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, position, position, 0, 0, 100.0f, 0, 10);
     position.x = 488.0f;
     position.y = 415.0f;
-    h_permixefcStartTransition(&work->records[52], 0, 2, 0, position, position, 0, 0, 100.0f, 0, 10);
+    h_permixefcStartTransition(&work->records[52], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, position, position, 0, 0, 100.0f, 0, 10);
 }
 
 /* Party status draw callback: records 0-4 frame the skill list, records 10..46 are four columns of member name, HP, SP,
@@ -4513,7 +4515,7 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
         }
         if (settled != 0) {
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                sdkSndStartStream(0, 0, 0, 2);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
                 h_campSkillCloseListRecords(work);
                 work->state = 7;
             } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
@@ -4526,7 +4528,7 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
                     datPersonaSetEquippedHeroPersona((s16)pool->items[index].personaIndex);
                     if (FUN_0017b480(skillId) != 2 && datGetPcSkillUsability(1, skillId) == 0 &&
                         datIsSkillUsableInCamp(skillId) == 1) {
-                        sdkSndStartStream(0, 0, 0, 1);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                         work->selectedKind = datGetSkillKind(skillId);
                         if (work->selectedKind != 3) {
                             if (work->selectedKind == 0) {
@@ -4537,7 +4539,7 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
                             work->state = 8;
                         }
                     } else {
-                        sdkSndStartStream(0, 0, 0, 8);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
                     }
                     datPersonaSetEquippedHeroPersona(priorPersona);
                 }
@@ -4604,7 +4606,7 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
             s32 available;
             s32 oldCursor = work->cursor;
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                sdkSndStartStream(0, 0, 0, 2);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
                 work->state = 10;
             } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
                 CampSkillEntryPool* pool = work->entryPool;
@@ -4613,11 +4615,11 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
                     s32 member = work->partyIds[oldCursor];
                     if (K_FldEvent_IsCharNearHeroBeforeBtl(member) != 0 &&
                         datCanPcSkillTakeEffect(1, member, skillId, 0) == 0) {
-                        sdkSndStartStream(1, 0, 3, 1);
+                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 3, 1);
                         h_campSkillUseSelectedOnTarget(work->entryPool, work->cursor);
                         work->state = 10;
                     } else {
-                        sdkSndStartStream(0, 0, 0, 8);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
                     }
                 } else {
                     s32 memberIndex;
@@ -4632,29 +4634,29 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
                         }
                     }
                     if (available != 0) {
-                        sdkSndStartStream(1, 0, 3, 1);
+                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 3, 1);
                         h_campSkillUseSelectedOnTarget(work->entryPool, -2);
                         work->state = 10;
                     } else {
-                        sdkSndStartStream(0, 0, 0, 8);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
                     }
                 }
             } else if (campDirectionRepeat(HPAD_BTN_UP)) {
                 if (oldCursor != -2) {
                     if (oldCursor != 0) {
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                         work->cursor--;
                     } else if (campDirectionFirstPress(HPAD_BTN_UP)) {
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                         work->cursor = work->partyCount - 1;
                     }
                 }
             } else if (campDirectionRepeat(HPAD_BTN_DOWN) && oldCursor != -2) {
                 if (oldCursor != work->partyCount - 1) {
-                    sdkSndStartStream(0, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                     work->cursor++;
                 } else if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
-                    sdkSndStartStream(0, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                     work->cursor = 0;
                 }
             }

@@ -259,7 +259,7 @@ u32 func_001d8e60(KwlnTask* owner, FldUnit* pc, FldUnit* ec)
         if (K_Field_Get()->partyPanelTask != NULL)
         {
             h_permixefcSetPartyPanelMode(
-                K_Field_Get()->partyPanelTask, pc->charId, 1);
+                K_Field_Get()->partyPanelTask, pc->charId, PARTY_PANEL_FIGHT_START);
         }
         changed = 1;
     }

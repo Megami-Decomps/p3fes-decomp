@@ -1446,10 +1446,10 @@ void evtMainPlayInstantChild(EvtNode* node, EvtChildNode* child, s32 frame, EvtE
         if (frame == child->start) {
             switch (child->payload.kindSpuSe.byte00) {
             case 0:
-                sdkSndStartStream(1, child->payload.kindSpuSe.byte01, child->payload.kindSpuSe.byte02, child->payload.kindSpuSe.byte03);
+                sdkSndStartStream(HSND_BANK_BATTLE_SE, child->payload.kindSpuSe.byte01, child->payload.kindSpuSe.byte02, child->payload.kindSpuSe.byte03);
                 return;
             case 1:
-                sdkSndStartStream(0, child->payload.kindSpuSe.byte01, child->payload.kindSpuSe.byte02, child->payload.kindSpuSe.byte03);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, child->payload.kindSpuSe.byte01, child->payload.kindSpuSe.byte02, child->payload.kindSpuSe.byte03);
                 return;
             }
         }

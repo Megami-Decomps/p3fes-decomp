@@ -969,7 +969,7 @@ void hsfdAsyncInit(void)
     entries = sSfdEntries;
     while (entryIndex < HSFD_ENTRY_COUNT)
     {
-        entries[entryIndex].state = 0;
+        entries[entryIndex].state = HSFD_ASYNC_STATE_NEW;
         entryIndex++;
     }
 
@@ -998,9 +998,9 @@ static inline HSfdAsyncEntry* hsfdAllocEntry(void)
 
     for (index = 0; index < HSFD_ENTRY_COUNT; index++)
     {
-        if (sSfdEntries[index].state == 0)
+        if (sSfdEntries[index].state == HSFD_ASYNC_STATE_NEW)
         {
-            sSfdEntries[index].state = 1;
+            sSfdEntries[index].state = HSFD_ASYNC_STATE_WAIT_FILE;
             memset(&sSfdEntries[index].entry, 0, sizeof(HSfdAsyncEntry));
             return &sSfdEntries[index].entry;
         }
@@ -1043,7 +1043,7 @@ HSfdAsyncEntry* hsfdAsyncRequest(s32 kind, const char* resourceName, const char*
                 strcpy(entry->path, path);
             }
             entry->source = sourceStream;
-            entry->state = 0;
+            entry->state = HSFD_ASYNC_STATE_NEW;
             entry->requestFlags = requestFlags;
             entry->kind = kind;
             entry->buffer = buffer;
@@ -1088,7 +1088,7 @@ void* hsfdAsyncTakeResult(HSfdAsyncEntry* entry, u32* wasReady, RwStream** sourc
     }
 
     wasEnabled = FUN_0050d3a0();
-    if ((entry->state == 3) && (entry->queue != NULL))
+    if ((entry->state == HSFD_ASYNC_STATE_DONE) && (entry->queue != NULL))
     {
         queue = entry->queue;
         *queue = entry->next;
@@ -1097,56 +1097,56 @@ void* hsfdAsyncTakeResult(HSfdAsyncEntry* entry, u32* wasReady, RwStream** sourc
 
         switch (entry->kind)
         {
-            case 0:
+            case HSFD_ASYNC_TEXTURE:
                 result = entry->texture;
                 break;
-            case 1:
+            case HSFD_ASYNC_WORLD:
                 result = entry->resultD;
                 *sourceStream = entry->source;
                 break;
-            case 2:
+            case HSFD_ASYNC_CLUMP:
                 RwFrameUpdateObjects(entry->clump->object.parent);
                 result = entry->clump;
                 if (sourceStream != NULL)
                     *sourceStream = entry->source;
                 break;
-            case 3:
+            case HSFD_ASYNC_KIND_3:
                 result = entry->resultE;
                 break;
-            case 4:
+            case HSFD_ASYNC_KIND_4:
                 result = entry->result1;
                 if (sourceStream != NULL)
                     *sourceStream = entry->source;
                 break;
-            case 5:
+            case HSFD_ASYNC_KIND_5:
                 result = entry->resultF;
                 if (sourceStream != NULL)
                     *sourceStream = entry->source;
                 break;
-            case 6:
+            case HSFD_ASYNC_KIND_6:
                 result = entry->resultG;
                 break;
-            case 7:
+            case HSFD_ASYNC_ANIMATION:
                 result = entry->result2;
                 if (sourceStream != NULL)
                     *sourceStream = entry->source;
                 break;
-            case 8:
+            case HSFD_ASYNC_TEXTURE_DICTIONARY:
                 result = entry->textureDictionary;
                 if (sourceStream != NULL)
                     *sourceStream = entry->source;
                 break;
-            case 9:
+            case HSFD_ASYNC_KIND_9:
                 result = entry->result5;
                 break;
         }
 
         for (i = 0; i < HSFD_ENTRY_COUNT; i++)
         {
-            if (sSfdEntries[i].state != 0 &&
+            if (sSfdEntries[i].state != HSFD_ASYNC_STATE_NEW &&
                 entry == &sSfdEntries[i].entry)
             {
-                sSfdEntries[i].state = 0;
+                sSfdEntries[i].state = HSFD_ASYNC_STATE_NEW;
                 break;
             }
         }
@@ -1186,7 +1186,7 @@ void hsfdAsyncStepQueue(void)
             {
                 switch (entry->state)
                 {
-                    case 0:
+                    case HSFD_ASYNC_STATE_NEW:
                         if (entry->path[0] != '\0')
                         {
                             enabled = FUN_0050d3a0();
@@ -1195,7 +1195,7 @@ void hsfdAsyncStepQueue(void)
                             {
                                 func_0050d3f0();
                             }
-                            entry->state = 1;
+                            entry->state = HSFD_ASYNC_STATE_WAIT_FILE;
                         }
                         else
                         {
@@ -1204,7 +1204,7 @@ void hsfdAsyncStepQueue(void)
                             goto dispatch;
                         }
                         break;
-                    case 1:
+                    case HSFD_ASYNC_STATE_WAIT_FILE:
                         enabled = FUN_0050d3a0();
                         if (H_Cdvd_IsFileLoaded(entry->request) != 0)
                         {
@@ -1216,7 +1216,7 @@ void hsfdAsyncStepQueue(void)
     dispatch:
                             sSfdQueue[queueIndex].state = 1;
                             sSfdQueue[queueIndex].entry = entry;
-                            entry->state = 2;
+                            entry->state = HSFD_ASYNC_STATE_WORKER;
                             WakeupThread(sSfdThreadIds[queueIndex]);
                         }
                         if (enabled != 0)
@@ -1224,10 +1224,10 @@ void hsfdAsyncStepQueue(void)
                             func_0050d3f0();
                         }
                         break;
-                    case 2:
+                    case HSFD_ASYNC_STATE_WORKER:
                         entry->age++;
                         break;
-                    case 3:
+                    case HSFD_ASYNC_STATE_DONE:
                         entry = entry->next;
                         if (entry == NULL)
                         {
@@ -1264,19 +1264,19 @@ void hsfdAsyncWorkerMain(HSfdQueueSlot* queueSlot)
                 {
                 switch (queueSlot->entry->kind)
                 {
-                    case 0:
+                    case HSFD_ASYNC_TEXTURE:
                         if (queueSlot->entry->cacheName[0] != '\0')
                             func_004cc5c0(queueSlot->entry->cacheName);
                         queueSlot->entry->texture = RwTextureRead(queueSlot->entry->name, 0);
                         func_004cc5c0("");
                         break;
-                    case 1:
+                    case HSFD_ASYNC_WORLD:
                         if (queueSlot->entry->cacheName[0] != '\0')
                             func_004cc5c0(queueSlot->entry->cacheName);
                         queueSlot->entry->resultD = func_00490050(queueSlot->entry->source);
                         func_004cc5c0("");
                         break;
-                    case 2:
+                    case HSFD_ASYNC_CLUMP:
                         if (queueSlot->entry->cacheName[0] != '\0')
                             func_004cc5c0(queueSlot->entry->cacheName);
                         if (queueSlot->entry->result3 != NULL)
@@ -1284,28 +1284,28 @@ void hsfdAsyncWorkerMain(HSfdQueueSlot* queueSlot)
                         queueSlot->entry->clump = RpClumpStreamRead(queueSlot->entry->source);
                         func_004cc5c0("");
                         break;
-                    case 3:
+                    case HSFD_ASYNC_KIND_3:
                         queueSlot->entry->resultE = func_004b69b0(queueSlot->entry->name);
                         break;
-                    case 4:
+                    case HSFD_ASYNC_KIND_4:
                         queueSlot->entry->result1 = (void*)RwStreamRead(queueSlot->entry->source,
                                                              queueSlot->entry->buffer,
                                                              queueSlot->entry->byteCount);
                         /* retail falls through into case 5 */
-                    case 5:
+                    case HSFD_ASYNC_KIND_5:
                         queueSlot->entry->resultF = func_00464540(queueSlot->entry->source);
                         break;
-                    case 6:
+                    case HSFD_ASYNC_KIND_6:
                         queueSlot->entry->resultG = func_0048d960(queueSlot->entry->name);
                         break;
-                    case 7:
+                    case HSFD_ASYNC_ANIMATION:
                         queueSlot->entry->result2 = func_004b79d0((u32)queueSlot->entry->resultH,
                                                        queueSlot->entry->source);
                         break;
-                    case 8:
+                    case HSFD_ASYNC_TEXTURE_DICTIONARY:
                         queueSlot->entry->textureDictionary = RwTexDictionaryStreamRead(queueSlot->entry->source);
                         break;
-                    case 9:
+                    case HSFD_ASYNC_KIND_9:
                         queueSlot->entry->result5 = func_004b45b0(0, queueSlot->entry->source);
                         break;
                 }
@@ -1320,11 +1320,11 @@ void hsfdAsyncWorkerMain(HSfdQueueSlot* queueSlot)
                 }
 
                     enabled = FUN_0050d3a0();
-                    queueSlot->entry->state = 3;
+                    queueSlot->entry->state = HSFD_ASYNC_STATE_DONE;
                     next = queueSlot->entry->next;
-                    if ((next != NULL) && (next->state == 0) && (next->path[0] == '\0'))
+                    if ((next != NULL) && (next->state == HSFD_ASYNC_STATE_NEW) && (next->path[0] == '\0'))
                     {
-                        next->state = 2;
+                        next->state = HSFD_ASYNC_STATE_WORKER;
                         queueSlot->entry = next;
                         if (enabled != 0)
                             func_0050d3f0();

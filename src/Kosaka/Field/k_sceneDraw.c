@@ -12,6 +12,7 @@
 #include "Kosaka/Field/k_dungeon.h"
 #include "Kosaka/Field/k_majorIds.h"
 #include "Kosaka/Field/k_minorIds.h"
+#include "Graphics/Model/mdlEffectIds.h"
 extern RwRGBA* kwlnGetFieldBaseClearColor(void);
 #include "Graphics/Model/mdlManager.h"
 #include "Scene/mt_scene.h"
@@ -760,7 +761,7 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
 
             if (RwCameraBeginUpdate(kwlnGetMainCamera()) != NULL)
             {
-                mdlSetEffectLayer(modelUnk->mdl, 3);
+                mdlSetEffectLayer(modelUnk->mdl, MDL_EFFECT_LAYER_FRONT);
                 mdlDraw(modelUnk->mdl);
                 RwCameraEndUpdate(kwlnGetMainCamera());
             }
@@ -973,7 +974,7 @@ void* K_SceneDraw_UpdateDrwPrsnaMdlTask(KwlnTask* drwPrsnaMdlTask)
 
             if (RwCameraBeginUpdate(kwlnGetMainCamera()) != NULL)
             {
-                mdlSetEffectLayer(modelUnk->mdl, 3);
+                mdlSetEffectLayer(modelUnk->mdl, MDL_EFFECT_LAYER_FRONT);
                 mdlDraw(modelUnk->mdl);
                 RwCameraEndUpdate(kwlnGetMainCamera());
             }

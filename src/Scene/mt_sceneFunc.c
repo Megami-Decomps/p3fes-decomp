@@ -644,7 +644,7 @@ static inline void sceneUpdateFootstep(Resrc* res)
     s16 stream = foot->stream;
     s16 sound = foot->sequence + terrain * 4;
 
-    sdkSndStartStream(0, stream, 1, sound);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, stream, 1, sound);
     foot->sequence++;
     if (foot->sequence >= 4) {
         foot->sequence = 0;

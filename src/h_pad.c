@@ -58,8 +58,8 @@ void H_Pad_Init(void)
         ((HPad*)gWorkPads)[i].port = i;
         ((HPad*)gWorkPads)[i].slot = 0;
         ((HPad*)gWorkPads)[i].state = HPAD_STATE_INITIALIZING;
-        ((HPad*)gWorkPads)[i].mainMode = 0;
-        ((HPad*)gWorkPads)[i].requestedMainMode = 3;
+        ((HPad*)gWorkPads)[i].mainMode = HPAD_MODE_AS_IS;
+        ((HPad*)gWorkPads)[i].requestedMainMode = HPAD_MODE_ANALOG_LOCKED;
     }
 }
 #pragma opt_loop_invariants reset
@@ -102,11 +102,11 @@ void H_Pad_Poll(HPad* pad)
             pad->mainMode = mainMode;
             switch (mainMode)
             {
-            case 0:
+            case HPAD_MODE_AS_IS:
                 pad->state = HPAD_STATE_CONFIGURING_ACTUATORS;
                 break;
 
-            case 1:
+            case HPAD_MODE_DIGITAL:
                 if (padState == HPAD_PAD_STATE_STABLE)
                 {
                     if (scePadSetMainMode(port, slot, 0, 0) == 1)
@@ -120,7 +120,7 @@ void H_Pad_Poll(HPad* pad)
                 }
                 break;
 
-            case 2:
+            case HPAD_MODE_DIGITAL_LOCKED:
                 if (padState == HPAD_PAD_STATE_STABLE)
                 {
                     if (scePadSetMainMode(port, slot, 0, 3) == 1)
@@ -134,7 +134,7 @@ void H_Pad_Poll(HPad* pad)
                 }
                 break;
 
-            case 3:
+            case HPAD_MODE_ANALOG_LOCKED:
                 if (padState == HPAD_PAD_STATE_STABLE)
                 {
                     if (scePadSetMainMode(port, slot, 1, 3) == 1)

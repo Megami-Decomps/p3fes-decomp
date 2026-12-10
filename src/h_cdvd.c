@@ -1576,26 +1576,26 @@ s32 H_Cdvd_HddFileOpen(void* unused, void* slot, const char* path, u32 flags)
     {
         return 2;
     }
-    if ((flags & 1) != 0 && (flags & 2) != 0)
+    if ((flags & RTFS_OPEN_READ) != 0 && (flags & RTFS_OPEN_WRITE) != 0)
     {
         openFlags |= 3;
     }
     else
     {
-        if ((flags & 1) != 0)
+        if ((flags & RTFS_OPEN_READ) != 0)
         {
             openFlags |= 1;
         }
-        if ((flags & 2) != 0)
+        if ((flags & RTFS_OPEN_WRITE) != 0)
         {
             openFlags |= 2;
         }
     }
-    if ((flags & 4) != 0)
+    if ((flags & RTFS_OPEN_CREATE) != 0)
     {
         openFlags |= 0x200;
     }
-    if ((flags & 2) != 0 && (flags & 8) == 0)
+    if ((flags & RTFS_OPEN_WRITE) != 0 && (flags & RTFS_OPEN_NO_TRUNCATE) == 0)
     {
         openFlags |= 0x400;
     }

@@ -39,6 +39,7 @@
 #include "rw/rpworld.h"
 #include "rw/rpptank.h"
 #include "rw/rwplugin.h"
+#include "Graphics/Model/mdlEffectIds.h"
 
 extern f32 sqrtf(f32 value);
 extern f32 fabsf(f32 value);
@@ -72,7 +73,7 @@ typedef struct MdlExtendedDispatch {
 } MdlExtendedDispatch;
 typedef void (*MdlScalarScaleCallback)(u32 object, f32 scale);
 typedef struct MdlDispatch13 {
-    code callbacks[10];
+    code callbacks[MDL_EFFECT_SLOT_SET_SCALE];
     MdlScalarScaleCallback setScalarScale;
     code setVectorScale;
     code setColor;
@@ -514,7 +515,7 @@ typedef struct MdlEffectRecord {
 /* Per-kind effect pools (kind k at 0x957320 + 0x100 * k): list heads indexed [row][column], where the
  * row is the current draw row (gEffectDrawLayer) and the column the draw slot. */
 typedef struct MdlEffectPool {
-    void *heads[9][7];
+    void *heads[MDL_EFFECT_LAYER_COUNT][MDL_EFFECT_BUCKET_COUNT];
     u8 pad00FC[4];
 } MdlEffectPool;
 extern MdlEffectPool gEffectPoolModels;
@@ -1271,8 +1272,8 @@ void FUN_00321180(int instance, u32 slot)
 
     node = (MdlPoolSprite *)instance;
     row = gEffectDrawLayer;
-    if (row < 5) {
-        row = 5;
+    if (row < MDL_EFFECT_LAYER_2D) {
+        row = MDL_EFFECT_LAYER_2D;
     }
     rowIndex = row;
     column = slot & 0xffff;
@@ -1290,8 +1291,8 @@ void FUN_003211d0(int instance, u32 slot)
 
     node = (MdlPoolSprite *)instance;
     row = gEffectDrawLayer;
-    if (row < 5) {
-        row = 5;
+    if (row < MDL_EFFECT_LAYER_2D) {
+        row = MDL_EFFECT_LAYER_2D;
     }
     rowIndex = row;
     column = slot & 0xffff;
@@ -1421,7 +1422,7 @@ void mdlEffectDrawLayer(u32 layer)
     distortRow = gEffectPoolDistortParticles.heads[row];
     filterRow = gEffectPoolFilters.heads[row];
     secondaryFilterRow = gEffectPoolSecondaryFilters.heads[row];
-    for (; index < 7; index++) {
+    for (; index < MDL_EFFECT_BUCKET_COUNT; index++) {
         bucket = cGpffff9d40[index];
         sky = &gEffectSkySettings[bucket];
         alpha = sky->alpha;
@@ -1536,7 +1537,7 @@ void mdlEffectDrawLayer(u32 layer)
             }
         }
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
-        if (row >= 5) {
+        if (row >= MDL_EFFECT_LAYER_2D) {
             void **head = &filterRow[bucket];
             filterItem = *head;
             if (filterItem != NULL) {
@@ -1596,7 +1597,7 @@ void *mdlEffectUpdateBackTask(KwlnTask *task)
 
   camera = kwlnGetMainCamera();
   if (RwCameraBeginUpdate(camera) != 0) {
-    mdlEffectDrawLayer(0);
+    mdlEffectDrawLayer(MDL_EFFECT_LAYER_BACK);
     if (gMtScene->fldMajorId >= 0xc8) {
       RpSkyRenderStateSet(2, (void*)0x44);
       RpSkyRenderStateSet(3, (void*)0x717fb);
@@ -1628,7 +1629,7 @@ void *mdlEffectUpdateAttachTask(KwlnTask *task)
 
   camera = kwlnGetMainCamera();
   if (RwCameraBeginUpdate(camera) != 0) {
-    mdlEffectDrawLayer(1);
+    mdlEffectDrawLayer(MDL_EFFECT_LAYER_ATTACH);
     camera = kwlnGetMainCamera();
     RwCameraEndUpdate(camera);
   }
@@ -1644,7 +1645,7 @@ void *mdlEffectUpdate3dTask(KwlnTask *task)
 
 {
 
-  mdlEffectDrawLayer(2);
+  mdlEffectDrawLayer(MDL_EFFECT_LAYER_3D);
 
   return NULL;
 
@@ -1658,7 +1659,7 @@ void *mdlEffectUpdateFrontTask(KwlnTask *task)
 
   camera = kwlnGetMainCamera();
   if (RwCameraBeginUpdate(camera) != 0) {
-    mdlEffectDrawLayer(3);
+    mdlEffectDrawLayer(MDL_EFFECT_LAYER_FRONT);
     camera = kwlnGetMainCamera();
     RwCameraEndUpdate(camera);
   }
@@ -1682,7 +1683,7 @@ void *mdlEffectUpdateCustomTask(KwlnTask *task)
         FUN_004cb7f0(device->frame, &gEffectLightState.frameMatrix, 0);
         camera = kwlnGetMainCamera();
         if (RwCameraBeginUpdate(camera) != 0) {
-            mdlEffectDrawLayer(4);
+            mdlEffectDrawLayer(MDL_EFFECT_LAYER_CUSTOM);
             camera = kwlnGetMainCamera();
             RwCameraEndUpdate(camera);
         }
@@ -1700,7 +1701,7 @@ void *mdlEffectUpdate2dTask(KwlnTask *task)
 
 {
 
-  mdlEffectDrawLayer(5);
+  mdlEffectDrawLayer(MDL_EFFECT_LAYER_2D);
 
   return NULL;
 
@@ -1714,7 +1715,7 @@ void *mdlEffectUpdateBustupTask(KwlnTask *task)
 
   camera = kwlnGetMainCamera();
   if (RwCameraBeginUpdate(camera) != 0) {
-    mdlEffectDrawLayer(6);
+    mdlEffectDrawLayer(MDL_EFFECT_LAYER_BUSTUP);
     camera = kwlnGetMainCamera();
     RwCameraEndUpdate(camera);
   }
@@ -1731,7 +1732,7 @@ void *mdlEffectUpdateFadeTask(KwlnTask *task)
 
   camera = kwlnGetMainCamera();
   if (RwCameraBeginUpdate(camera) != 0) {
-    mdlEffectDrawLayer(7);
+    mdlEffectDrawLayer(MDL_EFFECT_LAYER_FADE);
     camera = kwlnGetMainCamera();
     RwCameraEndUpdate(camera);
   }
@@ -1762,7 +1763,7 @@ void FUN_00321f10(u32 row)
     row1 = gEffectPoolDistortParticles.heads[row & 0xffff];
     row5 = gEffectPoolFilters.heads[row & 0xffff];
     row4 = gEffectPoolSecondaryFilters.heads[row & 0xffff];
-    while (index < 7) {
+    while (index < MDL_EFFECT_BUCKET_COUNT) {
         row6[index] = 0;
         row0[index] = 0;
         row3[index] = 0;
@@ -1783,7 +1784,7 @@ void func_00321fe0(void)
 
 {
 
-  mdlEffectDrawLayer(8);
+  mdlEffectDrawLayer(MDL_EFFECT_LAYER_IMMEDIATE);
 
   return;
 
@@ -2278,7 +2279,7 @@ void FUN_00322fd0(MdlEffectFrameAnim *anim, u32 frame, MdlEffectFrameResult *out
     if (count == 1) {
         index = 0;
     } else {
-        if ((anim->flags & 1) != 0) {
+        if ((anim->flags & TLP_FLAG_LOOP) != 0) {
             time = frame % anim->total;
         } else if (frame >= anim->total) {
             index = count - 1;
@@ -2299,7 +2300,7 @@ void FUN_00322fd0(MdlEffectFrameAnim *anim, u32 frame, MdlEffectFrameResult *out
         }
     }
     result->alpha = 1.0f;
-    result->scale = ((anim->flags & 4) != 0) ? 2.0f : 1.0f;
+    result->scale = ((anim->flags & TLP_FLAG_DOUBLE_SIZE) != 0) ? 2.0f : 1.0f;
     entry = anim->frames[index];
     result->frame = entry;
     raster = entry->raster;
@@ -3052,7 +3053,7 @@ u32 FUN_00324680(u32 record)
     entry->type = type;
     entry->field0C = source->field0C;
     entry->field1C = source->field1C;
-    payload = gEffectRecordCallbacks[entry->type].callbacks[0](record);
+    payload = gEffectRecordCallbacks[entry->type].callbacks[MDL_EFFECT_SLOT_CREATE](record);
     entry->payload = payload;
     return block;
 }
@@ -3065,7 +3066,7 @@ void FUN_00324740(void *record)
 
     entry = (MdlEffectRecord *)record;
     if (entry->payload != 0) {
-        gEffectRecordCallbacks[entry->type].callbacks[4](entry->payload);
+        gEffectRecordCallbacks[entry->type].callbacks[MDL_EFFECT_SLOT_DESTROY](entry->payload);
     }
     mdlEffectReleasePrimarySource(record);
     mdlEffectReleaseSecondarySource(record);
@@ -3121,7 +3122,7 @@ u32 FUN_00324870(void *record)
     entry->type = type;
     entry->field0C = source->field0C;
     entry->field1C = source->field1C;
-    payload = gEffectRecordCallbacks[entry->type].callbacks[5](source->payload);
+    payload = gEffectRecordCallbacks[entry->type].callbacks[MDL_EFFECT_SLOT_CLONE](source->payload);
     entry->payload = payload;
     return block;
 }
@@ -3134,7 +3135,7 @@ void FUN_00324930(u8 *record)
     code callback;
 
     entry = (MdlEffectRecord *)record;
-    callback = gEffectRecordCallbacks[entry->type].callbacks[7];
+    callback = gEffectRecordCallbacks[entry->type].callbacks[MDL_EFFECT_SLOT_RESET];
     if (callback != NULL) {
         callback(entry->payload);
     }
@@ -3147,7 +3148,7 @@ void FUN_00324990(u8 *record)
     MdlEffectRecord *entry;
 
     entry = (MdlEffectRecord *)record;
-    gEffectRecordCallbacks[entry->type].callbacks[2](entry->payload);
+    gEffectRecordCallbacks[entry->type].callbacks[MDL_EFFECT_SLOT_ADVANCE](entry->payload);
 }
 
 
@@ -3157,7 +3158,7 @@ void FUN_003249e0(int record)
     MdlEffectRecord *entry;
 
     entry = (MdlEffectRecord *)record;
-    gEffectRecordCallbacks[entry->type].callbacks[3](entry->payload);
+    gEffectRecordCallbacks[entry->type].callbacks[MDL_EFFECT_SLOT_UPDATE](entry->payload);
 }
 
 
@@ -3168,7 +3169,7 @@ void FUN_00324a30(u8 *record, void *data)
     code callback;
 
     entry = (MdlEffectRecord *)record;
-    callback = gEffectRecordCallbacks[entry->type].callbacks[8];
+    callback = gEffectRecordCallbacks[entry->type].callbacks[MDL_EFFECT_SLOT_SET_POSITION];
     if (callback != NULL) {
         callback(entry->payload, data);
     }
@@ -3322,7 +3323,7 @@ MdlEffectRoot *FUN_00324bd0(void *resource)
                 record->type = type;
                 record->field0C = oldRecord->field0C;
                 record->field1C = oldRecord->field1C;
-                record->payload = gEffectRecordCallbacks[record->type].callbacks[0](oldRecord);
+                record->payload = gEffectRecordCallbacks[record->type].callbacks[MDL_EFFECT_SLOT_CREATE](oldRecord);
                 node->primitive = (u8 *)record;
             } else {
                 const MdlEffectNode *target;
@@ -3342,7 +3343,7 @@ MdlEffectRoot *FUN_00324bd0(void *resource)
                 payload = oldRecord->payload;
                 {
                     MdlDispatch13 *cloner = &gEffectRecordCallbacks[record->type];
-                    record->payload = cloner->callbacks[5](payload);
+                    record->payload = cloner->callbacks[MDL_EFFECT_SLOT_CLONE](payload);
                 }
                 node->primitive = (u8 *)record;
             }
@@ -3417,7 +3418,7 @@ MdlEffectRoot *FUN_00324bd0(void *resource)
                     record->type = type;
                     record->field0C = oldRecord->field0C;
                     record->field1C = oldRecord->field1C;
-                    record->payload = gEffectRecordCallbacks[record->type].callbacks[0](primitive);
+                    record->payload = gEffectRecordCallbacks[record->type].callbacks[MDL_EFFECT_SLOT_CREATE](primitive);
                     node->primitive = (u8 *)record;
                     *secondaryCount = 0;
                     *secondaryReference = 0;
@@ -3430,7 +3431,7 @@ MdlEffectRoot *FUN_00324bd0(void *resource)
                     record->type = type;
                     record->field0C = oldRecord->field0C;
                     record->field1C = oldRecord->field1C;
-                    record->payload = gEffectRecordCallbacks[record->type].callbacks[0](primitive);
+                    record->payload = gEffectRecordCallbacks[record->type].callbacks[MDL_EFFECT_SLOT_CREATE](primitive);
                     node->primitive = (u8 *)record;
                 }
             } else {
@@ -3448,7 +3449,7 @@ MdlEffectRoot *FUN_00324bd0(void *resource)
                 payload = oldRecord->payload;
                 {
                     MdlDispatch13 *cloner = &gEffectRecordCallbacks[record->type];
-                    record->payload = cloner->callbacks[5](payload);
+                    record->payload = cloner->callbacks[MDL_EFFECT_SLOT_CLONE](payload);
                 }
                 node->primitive = (u8 *)record;
             }
@@ -3534,7 +3535,7 @@ void FUN_003252a0(u8 *effect)
                 effectVuStore10(&work.childOffset);
                 record = (const MdlEffectRecord *)child->primitive;
                 dispatch = &gEffectRecordCallbacks[record->type];
-                function = dispatch->callbacks[8];
+                function = dispatch->callbacks[MDL_EFFECT_SLOT_SET_POSITION];
                 if (function != NULL) {
                     function(record->payload, &work.childOffset);
                 }
@@ -3543,7 +3544,7 @@ void FUN_003252a0(u8 *effect)
                 mdlEffectResolveChildOrientation(&child->state, &work.origin, &work.facing);
                 record = (const MdlEffectRecord *)child->primitive;
                 dispatch = &gEffectRecordCallbacks[record->type];
-                function = dispatch->callbacks[9];
+                function = dispatch->callbacks[MDL_EFFECT_SLOT_SET_ORIENTATION];
                 if (function != NULL) {
                     function(record->payload, &work.facing);
                 }
@@ -3551,7 +3552,7 @@ void FUN_003252a0(u8 *effect)
             record = (const MdlEffectRecord *)child->primitive;
             payload = record->payload;
             dispatch = &gEffectRecordCallbacks[record->type];
-            dispatch->callbacks[2](payload);
+            dispatch->callbacks[MDL_EFFECT_SLOT_ADVANCE](payload);
         }
     }
     root->state.flags |= 0x80000000U;
@@ -3628,7 +3629,7 @@ void FUN_00325500(MdlEffectRoot *root)
                     effectVuStore10(&work.childOffset);
                     record = (const MdlEffectRecord *)child->primitive;
                     dispatch = &gEffectRecordCallbacks[record->type];
-                    function = dispatch->callbacks[8];
+                    function = dispatch->callbacks[MDL_EFFECT_SLOT_SET_POSITION];
                     if (function != NULL) {
                         function(record->payload, &work.childOffset);
                     }
@@ -3637,7 +3638,7 @@ void FUN_00325500(MdlEffectRoot *root)
                     mdlEffectResolveChildOrientation(&child->state, &work.origin, &work.facing);
                     record = (const MdlEffectRecord *)child->primitive;
                     dispatch = &gEffectRecordCallbacks[record->type];
-                    function = dispatch->callbacks[9];
+                    function = dispatch->callbacks[MDL_EFFECT_SLOT_SET_ORIENTATION];
                     if (function != NULL) {
                         function(record->payload, &work.facing);
                     }
@@ -3646,7 +3647,7 @@ void FUN_00325500(MdlEffectRoot *root)
             record = (const MdlEffectRecord *)child->primitive;
             payload = record->payload;
             dispatch = &gEffectRecordCallbacks[record->type];
-            dispatch->callbacks[3](payload);
+            dispatch->callbacks[MDL_EFFECT_SLOT_UPDATE](payload);
         }
     }
     root->state.flags &= 0x7FFFFFFFU;
@@ -3687,7 +3688,7 @@ void FUN_003257e0(void *effect)
         if ((node->sourceFlags & 1) == 0) {
             record = (MdlEffectRecordBuffers *)node->primitive;
             if (record->payload != 0) {
-                gEffectRecordCallbacks[record->type].callbacks[4](record->payload);
+                gEffectRecordCallbacks[record->type].callbacks[MDL_EFFECT_SLOT_DESTROY](record->payload);
             }
             if (record->allocation != 0) {
                 RwFree(record->allocation);
@@ -3760,7 +3761,7 @@ MdlEffectRoot *FUN_00325920(const MdlEffectRoot *source)
         record->field1C = oldRecord->field1C;
         payload = oldRecord->payload;
         dispatch = &gEffectRecordCallbacks[record->type];
-        record->payload = dispatch->callbacks[5](payload);
+        record->payload = dispatch->callbacks[MDL_EFFECT_SLOT_CLONE](payload);
         node->primitive = (u8 *)record;
         mdlEffectCopyRecord(node, child);
         node->next = NULL;
@@ -3794,8 +3795,8 @@ void FUN_00325b80(u8 *effect)
     for (node = (MdlEffectNode *)((MdlEffectNode *)effect)->children; node != 0; node = (MdlEffectNode *)node->next) {
         record = (MdlEffectRecord *)node->primitive;
         dispatch = &gEffectRecordCallbacks[record->type];
-        if (dispatch->callbacks[7] != NULL) {
-            dispatch->callbacks[7](record->payload);
+        if (dispatch->callbacks[MDL_EFFECT_SLOT_RESET] != NULL) {
+            dispatch->callbacks[MDL_EFFECT_SLOT_RESET](record->payload);
         }
     }
     ((MdlEffectNode *)effect)->flags = 0;
@@ -3860,7 +3861,7 @@ void FUN_00325c10(void *effect, f32 *position)
         effectVuStore10(&placement);
         record = (const MdlEffectRecord *)node->primitive;
         dispatch = &gEffectRecordCallbacks[record->type];
-        callback = dispatch->callbacks[8];
+        callback = dispatch->callbacks[MDL_EFFECT_SLOT_SET_POSITION];
         if (callback != NULL) {
             callback(record->payload, &placement, record);
         }
@@ -3901,8 +3902,8 @@ void FUN_00325d60(void *effectData, const EffectVuVector* rotation)
         effectVuStore10(&transformed);
         record = (MdlEffectRecord*)node->primitive;
         dispatch = &gEffectRecordCallbacks[record->type];
-        if (dispatch->callbacks[9] != NULL) {
-            dispatch->callbacks[9](record->payload, &transformed);
+        if (dispatch->callbacks[MDL_EFFECT_SLOT_SET_ORIENTATION] != NULL) {
+            dispatch->callbacks[MDL_EFFECT_SLOT_SET_ORIENTATION](record->payload, &transformed);
         }
     }
     FUN_00325c10(root, root->state.offset.lane);
@@ -3978,7 +3979,7 @@ void mdlEffectSetChildScales(void *object, f32 scale)
             effectVuStore10(&transform);
             record = (const MdlEffectRecord *)node->primitive;
             dispatch = &gEffectRecordCallbacks[record->type];
-            callback = dispatch->callbacks[8];
+            callback = dispatch->callbacks[MDL_EFFECT_SLOT_SET_POSITION];
             if (callback != NULL) {
                 callback(record->payload, &transform, record);
             }
@@ -4248,8 +4249,8 @@ EffParticleInstance* ParticleCreateFromSource(EffSourceDescriptor* source)
     } else {
         count = parameters->emissionDuration * parameters->emissionRate;
     }
-    if (count > 300) {
-        count = 300;
+    if (count > MDL_EFFECT_PARTICLE_MAX) {
+        count = MDL_EFFECT_PARTICLE_MAX;
     }
     particle = RwMalloc(sizeof(*particle), 0x40000);
     memset(particle, 0, sizeof(*particle));
@@ -4357,8 +4358,8 @@ u32 ParticleCreateFromParent(u32 parent)
     } else {
         value = info->rate * info->life;
     }
-    if (300 < value) {
-        value = 300;
+    if (MDL_EFFECT_PARTICLE_MAX < value) {
+        value = MDL_EFFECT_PARTICLE_MAX;
     }
     raw = (u32)RwMalloc(sizeof(MdlEffectParticleBlock), 0x40000);
     memset((void *)raw, 0, sizeof(MdlEffectParticleBlock));
@@ -18016,19 +18017,19 @@ void FlashTexturedStripEmitQuads(FlashEffect *effect)
         DAT_00957b48[0] = config->bottomU;
     } else if (gPads[HPAD_PORT_2].btn.pressed & HPAD_BTN_R1) {
         gEffectColorBoxTask = K_Draw_CreateColorBoxTask(NULL, &config->palette[0]);
-        kwlnTaskEnableFlags(gEffectColorBoxTask, 0x10, 3);
+        kwlnTaskEnableFlags(gEffectColorBoxTask, 0x10, KWLNTASK_SCOPE_ALL);
         func_00195710(gEffectColorBoxTask, 0x10, 2);
     } else if (gPads[HPAD_PORT_2].btn.pressed & HPAD_BTN_L1) {
         gEffectColorBoxTask = K_Draw_CreateColorBoxTask(NULL, &config->palette[1]);
-        kwlnTaskEnableFlags(gEffectColorBoxTask, 0x10, 3);
+        kwlnTaskEnableFlags(gEffectColorBoxTask, 0x10, KWLNTASK_SCOPE_ALL);
         func_00195710(gEffectColorBoxTask, 0x10, 2);
     } else if (gPads[HPAD_PORT_2].btn.pressed & HPAD_BTN_R2) {
         gEffectColorBoxTask = K_Draw_CreateColorBoxTask(NULL, &config->palette[2]);
-        kwlnTaskEnableFlags(gEffectColorBoxTask, 0x10, 3);
+        kwlnTaskEnableFlags(gEffectColorBoxTask, 0x10, KWLNTASK_SCOPE_ALL);
         func_00195710(gEffectColorBoxTask, 0x10, 2);
     } else if (gPads[HPAD_PORT_2].btn.pressed & HPAD_BTN_L2) {
         gEffectColorBoxTask = K_Draw_CreateColorBoxTask(NULL, &config->palette[3]);
-        kwlnTaskEnableFlags(gEffectColorBoxTask, 0x10, 3);
+        kwlnTaskEnableFlags(gEffectColorBoxTask, 0x10, KWLNTASK_SCOPE_ALL);
         func_00195710(gEffectColorBoxTask, 0x10, 2);
     }
     if (kwlnTaskExists(gEffectColorBoxTask) == 0) {
@@ -18447,7 +18448,7 @@ u32 FunnelWindAllocBlock(u32 *object, const void *texture)
     }
     block->geometry = mdlEffectCreateMultipartStripGeometry(((u16 *)object)[0x1c], ((u16 *)object)[0x46], kEffectGridIndices4x2, 4, 0x4c);
     if (texture == 0) {
-        defaultTexture = mdlEffectGetTexture(0x14);
+        defaultTexture = mdlEffectGetTexture(MDL_EFFECT_TEX_WIND_DEFAULT);
         mdlEffectSetGeometryTexture(block->geometry, defaultTexture);
     } else {
         mdlEffectUploadGeometryTexture(block->geometry, texture);
@@ -18955,7 +18956,7 @@ u32 FallingFunnelWindAllocBlock(u32 *object, const void *texture)
     }
     block->geometry = mdlEffectCreateMultipartStripGeometry(((u16 *)object)[0x1c], ((u16 *)object)[0x46], kEffectGridIndices4x2, 4, 0x4c);
     if (texture == 0) {
-        defaultTexture = mdlEffectGetTexture(0x14);
+        defaultTexture = mdlEffectGetTexture(MDL_EFFECT_TEX_WIND_DEFAULT);
         mdlEffectSetGeometryTexture(block->geometry, defaultTexture);
     } else {
         mdlEffectUploadGeometryTexture(block->geometry, texture);
@@ -19459,7 +19460,7 @@ u32 SpiralWindAllocBlock(u32 *object, const void *texture)
     }
     block->geometry = mdlEffectCreateMultipartStripGeometry(((u16 *)object)[0x1c], ((u16 *)object)[0x46], kEffectGridIndices4x2, 4, 0x4c);
     if (texture == 0) {
-        defaultTexture = mdlEffectGetTexture(0x14);
+        defaultTexture = mdlEffectGetTexture(MDL_EFFECT_TEX_WIND_DEFAULT);
         mdlEffectSetGeometryTexture(block->geometry, defaultTexture);
     } else {
         mdlEffectUploadGeometryTexture(block->geometry, texture);
@@ -20634,7 +20635,7 @@ void mdlEffectRenderFlares(MdlEffectFlareInstance *instance)
             u16 layer;
 
             layer = kwlnGetDrawLayer();
-            kwlnSetDrawLayer(5);
+            kwlnSetDrawLayer(MDL_EFFECT_LAYER_2D);
             FUN_003243d0(geometry, instance->tint.opacity.resourceId.half[0]);
             kwlnSetDrawLayer(layer);
         }
@@ -22571,10 +22572,10 @@ Model *mdlEffectCreateUniqueModel(void *memory, u32 size)
 {
     Model *model;
 
-    while (mdlSearch(6, sGpffffb880, 0) != 0) {
+    while (mdlSearch(MODEL_TYPE_EFFECT, sGpffffb880, 0) != 0) {
         sGpffffb880 = sGpffffb880 + 1;
     }
-    model = mdlCreateFromRmdMemory(6, sGpffffb880, memory, size, 1);
+    model = mdlCreateFromRmdMemory(MODEL_TYPE_EFFECT, sGpffffb880, memory, size, 1);
     FUN_00318b10(model);
     if (mdlAnim003185b0(model, 0) != 0) {
         mdlAnimSet(model, 0, 0, 0, 0);
@@ -22647,10 +22648,10 @@ u32 EffModelCreate(MdlEffectSpawnSource *object)
         shared = mdlEffectResolveRelPtrB(object);
         if (shared != 0) {
             memory = object->extra;
-            while (mdlSearch(6, sGpffffb880, 0) != 0) {
+            while (mdlSearch(MODEL_TYPE_EFFECT, sGpffffb880, 0) != 0) {
                 sGpffffb880 = sGpffffb880 + 1;
             }
-            created = mdlCreateFromRmdMemory(6, sGpffffb880, shared, memory, 1);
+            created = mdlCreateFromRmdMemory(MODEL_TYPE_EFFECT, sGpffffb880, shared, memory, 1);
             FUN_00318b10(created);
             if (mdlAnim003185b0(created, 0) != 0) {
                 mdlAnimSet(created, 0, 0, 0, 0);
@@ -23310,8 +23311,8 @@ u32 ObjectParticleCreateFromSource(EffSourceDescriptor *descriptor)
   } else {
     count = source->recordCount * source->recordMultiplier;
   }
-  if (100 < count) {
-    count = 100;
+  if (MDL_EFFECT_OBJECT_PARTICLE_MAX < count) {
+    count = MDL_EFFECT_OBJECT_PARTICLE_MAX;
   }
   instance = (u32)RwMalloc(0x68,0x40000);
   FUN_00521408(instance,0,0x68);
@@ -23378,8 +23379,8 @@ u32 ObjectParticleCreateFromParent(int parent)
     } else {
         value = info->rate * info->life;
     }
-    if (100 < value) {
-        value = 100;
+    if (MDL_EFFECT_OBJECT_PARTICLE_MAX < value) {
+        value = MDL_EFFECT_OBJECT_PARTICLE_MAX;
     }
     raw = (u32)RwMalloc(sizeof(MdlEffectChainBlock), 0x40000);
     memset((void *)raw, 0, sizeof(MdlEffectChainBlock));
@@ -23836,8 +23837,8 @@ u32 DistortParticleCreateFromSource(EffSourceDescriptor *descriptor)
   } else {
     count = source->recordCount * source->recordMultiplier;
   }
-  if (100 < count) {
-    count = 100;
+  if (MDL_EFFECT_OBJECT_PARTICLE_MAX < count) {
+    count = MDL_EFFECT_OBJECT_PARTICLE_MAX;
   }
   instance = (u32)RwMalloc(0x70,0x40000);
   FUN_00521408(instance,0,0x70);
@@ -23901,8 +23902,8 @@ u32 DistortParticleCreateFromParent(int parent)
     } else {
         value = info->rate * info->life;
     }
-    if (100 < value) {
-        value = 100;
+    if (MDL_EFFECT_OBJECT_PARTICLE_MAX < value) {
+        value = MDL_EFFECT_OBJECT_PARTICLE_MAX;
     }
     raw = (u32)RwMalloc(sizeof(MdlEffectDistortCopyBlock), 0x40000);
     memset((void *)raw, 0, sizeof(MdlEffectDistortCopyBlock));
@@ -24175,7 +24176,7 @@ void DistortParticleDrawSky(DistortParticleInstance *instance, DistortParticleRe
         f32 scrollX;
         f32 scrollY;
 
-        texture = mdlEffectGetTexture(0x15);
+        texture = mdlEffectGetTexture(MDL_EFFECT_TEX_DISTORT);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texture->raster);
         mdlFileEmitMaskedFrame1Packet();
         RpSkyRenderStateSet(2, (void *)0x44);
@@ -24287,7 +24288,7 @@ void FUN_0034f910(DistortParticleInstance *data, u32 mode)
     if ((count != 0) && (data->list->ticks != 0)) {
         vertices = data->list->particles;
         record = (DistortParticleRecord *)data->field_0x64;
-        texture = mdlEffectGetTexture(0x15);
+        texture = mdlEffectGetTexture(MDL_EFFECT_TEX_DISTORT);
         state = texture->raster;
         if ((mode & 0xff) == 1) {
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, state);
@@ -25037,7 +25038,7 @@ void mdlEffectUpdateScreenSprite(u8 *instance)
         RwFrameTransform(model->frame, cameraMatrix, rwCOMBINEREPLACE);
         model->kind &= ~1;
         layer = kwlnGetDrawLayer();
-        kwlnSetDrawLayer(5);
+        kwlnSetDrawLayer(MDL_EFFECT_LAYER_2D);
         mdlEffectQueueGeometryBlock(model, glow->params.tint.opacity.resourceId.half[0]);
         kwlnSetDrawLayer(layer);
     }
@@ -25744,10 +25745,10 @@ void FlashRandomQueueDraw(FlashRandomState *state)
             layer = kwlnGetDrawLayer();
             switch (params->layerFlag) {
             case 0:
-                kwlnSetDrawLayer(0);
+                kwlnSetDrawLayer(MDL_EFFECT_LAYER_BACK);
                 break;
             default:
-                kwlnSetDrawLayer(2);
+                kwlnSetDrawLayer(MDL_EFFECT_LAYER_3D);
                 break;
             }
             mdlEffectQueueGeometryBlock(geometryBlock, params->tint.opacity.resourceId.half[0]);
@@ -26123,7 +26124,7 @@ void btlEplStepUnitFadeInOut(BtlEplEffect *effect)
     if (total < count && total != 0) {
         return;
     }
-    mode = 0;
+    mode = BTL_EPL_FADE_HOLD;
     if (total != 0) {
         if (count <= param->fade.fadeIn) {
             if (param->fade.fadeIn > 0) {
@@ -26131,14 +26132,14 @@ void btlEplStepUnitFadeInOut(BtlEplEffect *effect)
             } else {
                 scale = 1.0f;
             }
-            mode = 1;
+            mode = BTL_EPL_FADE_IN;
         } else if (count >= total - param->fade.fadeOut) {
             if (param->fade.fadeOut > 0) {
                 scale = (f32)(total - count) / (f32)param->fade.fadeOut;
             } else {
                 scale = 0.0f;
             }
-            mode = 2;
+            mode = BTL_EPL_FADE_OUT;
         }
     }
     hasPos = 0;
@@ -26165,7 +26166,7 @@ void btlEplStepUnitFadeInOut(BtlEplEffect *effect)
                 continue;
             }
             if (count == 0 && (node->flags2 & BTLUNIT_FLAG2_UPDATE)) {
-                node->mdl->shadowFlags |= 3;
+                node->mdl->shadowFlags |= (MDL_SHADOW_FLAG_DIRECTIONAL_LIGHT | MDL_SHADOW_FLAG_SMOOTH_LIGHT);
                 node->mdl->shadowFlags &= 0xFB;
                 node->mdl->shadowLightBlend = 0.15f;
                 node->mdl->shadowLightMaxAngle = gFullTurnRadians;
@@ -26196,13 +26197,13 @@ void btlEplStepUnitFadeInOut(BtlEplEffect *effect)
                 RtQuatConvertFromMatrix(&node->mdl->shadowLightRotation, &matrix);
             }
             switch (mode) {
-            case 0:
+            case BTL_EPL_FADE_HOLD:
                 if (count == 0) {
                     packed.word = param->fade.color.word;
                     btlEplColorToVector(&node->lightColor, &packed.rgba);
                 }
                 break;
-            case 1:
+            case BTL_EPL_FADE_IN:
                 inv = 1.0f - scale;
                 if (count == 0) {
                     node->startLightColor = node->lightColor;
@@ -26228,7 +26229,7 @@ void btlEplStepUnitFadeInOut(BtlEplEffect *effect)
                     node->lightColor.a = invScaledA + scaledA * scale;
                 }
                 break;
-            case 2:
+            case BTL_EPL_FADE_OUT:
                 inv = 1.0f - scale;
                 if (count == total - param->fade.fadeOut) {
                     node->startLightColor = node->lightColor;
@@ -26352,7 +26353,7 @@ void btlEplStepColorPairFade(u8 *effect)
     }
     dst = btlMainGetCharLightSet();
     src = btlMainGetCharLightSetBackup();
-    mode = 0;
+    mode = BTL_EPL_FADE_HOLD;
     if (total != 0) {
         if (count <= param->fadeIn) {
             if (param->fadeIn > 0) {
@@ -26360,18 +26361,18 @@ void btlEplStepColorPairFade(u8 *effect)
             } else {
                 scale = 1.0f;
             }
-            mode = 1;
+            mode = BTL_EPL_FADE_IN;
         } else if (count >= total - param->fadeOut) {
             if (param->fadeOut > 0) {
                 scale = (f32)(total - count) / (f32)param->fadeOut;
             } else {
                 scale = 0.0f;
             }
-            mode = 2;
+            mode = BTL_EPL_FADE_OUT;
         }
     }
     switch (mode) {
-    case 0:
+    case BTL_EPL_FADE_HOLD:
         if (count != 0) {
             return;
         }
@@ -26380,7 +26381,7 @@ void btlEplStepColorPairFade(u8 *effect)
         packed.word = param->color[1].word;
         btlEplColorToVector(&dst->directional, &packed.rgba);
         break;
-    case 1:
+    case BTL_EPL_FADE_IN:
         if (count == 0) {
             target[0] = dst->ambient;
             target[1] = dst->directional;
@@ -26426,7 +26427,7 @@ void btlEplStepColorPairFade(u8 *effect)
             dst->directional.a = a3;
         }
         break;
-    case 2:
+    case BTL_EPL_FADE_OUT:
         if (count == total - param->fadeOut) {
             target[0] = dst->ambient;
             target[1] = dst->directional;
@@ -26506,7 +26507,7 @@ void btlEplStepUnitRgbaFade(u8 *effect)
     if (total < count && total != 0) {
         return;
     }
-    mode = 0;
+    mode = BTL_EPL_FADE_HOLD;
     if (total != 0) {
         if (count <= param->fade.fadeIn) {
             if (param->fade.fadeIn > 0) {
@@ -26514,14 +26515,14 @@ void btlEplStepUnitRgbaFade(u8 *effect)
             } else {
                 scale = 1.0f;
             }
-            mode = 1;
+            mode = BTL_EPL_FADE_IN;
         } else if (count >= total - param->fade.fadeOut) {
             if (param->fade.fadeOut > 0) {
                 scale = (f32)(total - count) / (f32)param->fade.fadeOut;
             } else {
                 scale = 0.0f;
             }
-            mode = 2;
+            mode = BTL_EPL_FADE_OUT;
         }
     }
     for (i = 0; i < 4; i++) {
@@ -26531,13 +26532,13 @@ void btlEplStepUnitRgbaFade(u8 *effect)
             }
             node->flags2 |= BTLUNIT_FLAG2_DIRTY;
             switch (mode) {
-            case 0:
+            case BTL_EPL_FADE_HOLD:
                 if (count == 0) {
                     packed.word = param->fade.color.word;
                     node->cols[3] = packed.rgba;
                 }
                 break;
-            case 1:
+            case BTL_EPL_FADE_IN:
                 if (count == 0) {
                     node->cols[2] = node->cols[3];
                 }
@@ -26569,7 +26570,7 @@ void btlEplStepUnitRgbaFade(u8 *effect)
                     node->cols[3].a = (s32)(0.5f + 255.0f * color.a);
                 }
                 break;
-            case 2:
+            case BTL_EPL_FADE_OUT:
                 if (count == total - param->fade.fadeOut) {
                     node->cols[2] = node->cols[3];
                 }
@@ -26672,7 +26673,7 @@ void btlEplStepColorValueTargetFade(u8 *effect)
         return;
     }
     mul = btlMainGetFieldLightSet();
-    mode = 0;
+    mode = BTL_EPL_FADE_HOLD;
     if (total != 0) {
         if (count <= param->fadeIn) {
             if (param->fadeIn > 0) {
@@ -26680,18 +26681,18 @@ void btlEplStepColorValueTargetFade(u8 *effect)
             } else {
                 scale = 1.0f;
             }
-            mode = 1;
+            mode = BTL_EPL_FADE_IN;
         } else if (count >= total - param->fadeOut) {
             if (param->fadeOut > 0) {
                 scale = (f32)(total - count) / (f32)param->fadeOut;
             } else {
                 scale = 0.0f;
             }
-            mode = 2;
+            mode = BTL_EPL_FADE_OUT;
         }
     }
     switch (mode) {
-    case 0:
+    case BTL_EPL_FADE_HOLD:
         if (count != 0) {
             return;
         }
@@ -26710,7 +26711,7 @@ void btlEplStepColorValueTargetFade(u8 *effect)
         color.a = color.a * mul->directional.a;
         *K_Scene_GetFldDirLightColor() = color;
         break;
-    case 1:
+    case BTL_EPL_FADE_IN:
         if (count == 0) {
             target[0] = *K_Scene_GetFldAmbLightColor();
             target[1] = *K_Scene_GetFldDirLightColor();
@@ -26762,7 +26763,7 @@ void btlEplStepColorValueTargetFade(u8 *effect)
             *K_Scene_GetFldDirLightColor() = color;
         }
         break;
-    case 2:
+    case BTL_EPL_FADE_OUT:
         if (count == total - param->fadeOut) {
             target[0] = *K_Scene_GetFldAmbLightColor();
             target[1] = *K_Scene_GetFldDirLightColor();
@@ -26868,7 +26869,7 @@ void btlEplStepColorFade(u8 *effect)
     if (total < count && total != 0) {
         return;
     }
-    mode = 0;
+    mode = BTL_EPL_FADE_HOLD;
     if (total != 0) {
         if (count <= param->fadeIn) {
             if (param->fadeIn > 0) {
@@ -26876,19 +26877,19 @@ void btlEplStepColorFade(u8 *effect)
             } else {
                 scale = 1.0f;
             }
-            mode = 1;
+            mode = BTL_EPL_FADE_IN;
         } else if (count >= total - param->fadeOut) {
             if (param->fadeOut > 0) {
                 scale = (f32)(total - count) / (f32)param->fadeOut;
             } else {
                 scale = 0.0f;
             }
-            mode = 2;
+            mode = BTL_EPL_FADE_OUT;
         }
     }
     heap = btlMainGetFieldTint();
     switch (mode) {
-    case 0:
+    case BTL_EPL_FADE_HOLD:
         if (count != 0) {
             return;
         }
@@ -26898,7 +26899,7 @@ void btlEplStepColorFade(u8 *effect)
         *heap = color;
         K_Scene_SetFieldColorScale(&color);
         break;
-    case 1:
+    case BTL_EPL_FADE_IN:
         if (count == 0) {
             *target = *heap;
         }
@@ -26918,7 +26919,7 @@ void btlEplStepColorFade(u8 *effect)
         *heap = blend;
         K_Scene_SetFieldColorScale(&blend);
         break;
-    case 2:
+    case BTL_EPL_FADE_OUT:
         if (count == total - param->fadeOut) {
             *target = *heap;
         }
@@ -27027,7 +27028,7 @@ void btlEplStepLightFadeInOut(u8 *effect)
         return;
     }
     src = btlMainGetFieldLightSet();
-    mode = 0;
+    mode = BTL_EPL_FADE_HOLD;
     if (total != 0) {
         if (count <= param->fadeIn) {
             if (param->fadeIn > 0) {
@@ -27035,14 +27036,14 @@ void btlEplStepLightFadeInOut(u8 *effect)
             } else {
                 scale = 1.0f;
             }
-            mode = 1;
+            mode = BTL_EPL_FADE_IN;
         } else if (count >= total - param->fadeOut) {
             if (param->fadeOut > 0) {
                 scale = (f32)(total - count) / (f32)param->fadeOut;
             } else {
                 scale = 0.0f;
             }
-            mode = 2;
+            mode = BTL_EPL_FADE_OUT;
         }
     }
     hasMatrix = 0;
@@ -27062,7 +27063,7 @@ void btlEplStepLightFadeInOut(u8 *effect)
         }
     }
     switch (mode) {
-    case 0:
+    case BTL_EPL_FADE_HOLD:
         if (count != 0) {
             break;
         }
@@ -27072,7 +27073,7 @@ void btlEplStepLightFadeInOut(u8 *effect)
         btlEplColorToVector(&gEffectLightState.colors[1], &packed.rgba);
         gEffectLightState.updated = 1;
         break;
-    case 1:
+    case BTL_EPL_FADE_IN:
         if (count == 0) {
             target->start[0] = gEffectLightState.colors[0];
             target->start[1] = gEffectLightState.colors[1];
@@ -27119,7 +27120,7 @@ void btlEplStepLightFadeInOut(u8 *effect)
         }
         gEffectLightState.updated = 1;
         break;
-    case 2:
+    case BTL_EPL_FADE_OUT:
         if (count == total - param->fadeOut) {
             target->start[0] = gEffectLightState.colors[0];
             target->start[1] = gEffectLightState.colors[1];

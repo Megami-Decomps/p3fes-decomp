@@ -7,6 +7,9 @@
 #include "pcId.h"
 #include "g_flags.h"
 #include "frFontIds.h"
+#include "h_sfd_async.h"
+#include "hsndIds.h"
+#include "Camp/DrawTransition.h"
 /*
  * _h_camp_fr_status.c: part of the h_camp.c translation unit, included by it (docs/tu_split.md).
  * One compile unit with one pooled-literal set: retail's pool holds one `__FILE__` literal per part,
@@ -81,7 +84,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
                 sprintf(path, "camp/chara/i_camp_hum_blue_%02d.tmx", work->pcId);
             }
             work->parserState = hsfdAsyncRequest(
-                0, path, 0, 0, 0, 0, 0, 0, 0, 0,
+                HSFD_ASYNC_TEXTURE, path, 0, 0, 0, 0, 0, 0, 0, 0,
                 "_h_camp_fr_status.c", 0x40c);
             work->resource0 = func_00112420(
                 H_Cdvd_ArchiveGetFile(work->archive, 0, &fileSize));
@@ -128,11 +131,11 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
                 } else {
                     rowStart.x -= 300.0f;
                 }
-                h_permixefcStartTransition(&work->listRecords[i + 2], 0, 2, 1, rowStart, position, 0, 0, 100.0f, i * 2, i * 2 + 10);
+                h_permixefcStartTransition(&work->listRecords[i + 2], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, rowStart, position, 0, 0, 100.0f, i * 2, i * 2 + 10);
             }
             position.x = 400.0f;
             position.y = 0.0f;
-            h_permixefcStartTransition(&work->listRecords[6], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->listRecords[6], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, position, position, 0, 0, 100.0f, 0, 10);
             position.x = 188.0f;
             position.y = 0.0f;
             statusIn = position;
@@ -141,7 +144,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
             } else {
                 statusIn.x -= 300.0f;
             }
-            h_permixefcStartTransition(&work->listRecords[0], 0, 2, 1, statusIn, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->listRecords[0], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, statusIn, position, 0, 0, 100.0f, 0, 10);
             position.x = 358.0f;
             position.y = 36.0f;
             hintIn = position;
@@ -150,7 +153,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
             } else {
                 hintIn.x -= 300.0f;
             }
-            h_permixefcStartTransition(&work->listRecords[7], 0, 2, 1, hintIn, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->listRecords[7], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, hintIn, position, 0, 0, 100.0f, 0, 10);
             position.x = 0.0f;
             position.y = 415.0f;
             helpIn = position;
@@ -159,7 +162,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
             } else {
                 helpIn.x -= 300.0f;
             }
-            h_permixefcStartTransition(&work->listRecords[8], 0, 2, 1, helpIn, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->listRecords[8], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, helpIn, position, 0, 0, 100.0f, 0, 10);
         }
         work->state = 3;
         break;
@@ -184,11 +187,11 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
         if (complete != 0) {
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
                 if (work->commandFlags == 0) {
-                    sdkSndStartStream(0, 0, 0, 1);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                     work->state = 9;
                 }
             } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                sdkSndStartStream(0, 0, 0, 2);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
                 work->command = (u32)CAMP_FRSTATUS_CMD_CLOSE;
                 work->state = 8;
             } else {
@@ -198,7 +201,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
                     leave = 0;
                 }
                 if (leave != 0) {
-                    sdkSndStartStream(0, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                     work->command = CAMP_FRSTATUS_CMD_SWITCH_PAGE;
                     work->state = 8;
                 } else {
@@ -209,11 +212,11 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
                             u32 wrap = (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_UP) != 0 ||
                                 (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_UP) != 0;
                             if (wrap != 0) {
-                                sdkSndStartStream(0, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                                 work->category = 3;
                             }
                         } else {
-                            sdkSndStartStream(0, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                             work->category--;
                         }
                     } else {
@@ -224,20 +227,20 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
                                 u32 wrap = (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_DOWN) != 0 ||
                                     (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_DOWN) != 0;
                                 if (wrap != 0) {
-                                    sdkSndStartStream(0, 0, 0, 0);
+                                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                                     work->category = 0;
                                 }
                             } else {
-                                sdkSndStartStream(0, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                                 work->category++;
                             }
                         } else if (work->commandFlags != 0) {
                             if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_L1) != 0) {
-                                sdkSndStartStream(0, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                                 work->command = CAMP_FRSTATUS_CMD_PREVIOUS_MEMBER;
                                 work->state = 8;
                             } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_R1) != 0) {
-                                sdkSndStartStream(0, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                                 work->command = CAMP_FRSTATUS_CMD_NEXT_MEMBER;
                                 work->state = 8;
                             }
@@ -264,20 +267,20 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
         for (row = 0; row < 4; row++) {
             position.x = 15.0f;
             position.y = 47.0f + (f32)(row * 0x24);
-            h_permixefcStartTransition(&work->listRecords[row + 2], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->listRecords[row + 2], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, position, position, 0, 0, 100.0f, 0, 10);
         }
         position.x = 400.0f;
         position.y = 0.0f;
-        h_permixefcStartTransition(&work->listRecords[6], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->listRecords[6], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, position, position, 0, 0, 100.0f, 0, 10);
         listAtRest = work->listRecords[0].endPos;
         position = listAtRest;
-        h_permixefcStartTransition(&work->listRecords[0], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->listRecords[0], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, position, position, 0, 0, 100.0f, 0, 10);
         position.x = 358.0f;
         position.y = 36.0f;
-        h_permixefcStartTransition(&work->listRecords[7], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->listRecords[7], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, position, position, 0, 0, 100.0f, 0, 10);
         position.x = 0.0f;
         position.y = 415.0f;
-        h_permixefcStartTransition(&work->listRecords[8], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->listRecords[8], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, position, position, 0, 0, 100.0f, 0, 10);
         h_campRequestMenuTransition(sCampPanelTransitionTask, CAMP_PAGE_CLOSE);
         work->state = 5;
         break;
@@ -322,25 +325,25 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
             position.y = 47.0f + (f32)(row * 0x24);
             rowBeforeSlide = position;
             position.x -= 300.0f;
-            h_permixefcStartTransition(&work->listRecords[row + 2], 0, 2, 2, rowBeforeSlide, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->listRecords[row + 2], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, rowBeforeSlide, position, 0, 0, 100.0f, 0, 10);
         }
         position.x = 400.0f;
         position.y = 0.0f;
-        h_permixefcStartTransition(&work->listRecords[6], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->listRecords[6], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, position, position, 0, 0, 100.0f, 0, 10);
         listBeforeSlide = work->listRecords[0].endPos;
         slidePosition = listBeforeSlide;
         slidePosition.x -= 300.0f;
-        h_permixefcStartTransition(&work->listRecords[0], 0, 2, 2, listBeforeSlide, slidePosition, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->listRecords[0], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, listBeforeSlide, slidePosition, 0, 0, 100.0f, 0, 10);
         slidePosition.x = 358.0f;
         slidePosition.y = 36.0f;
         hintBeforeSlide = slidePosition;
         slidePosition.x -= 300.0f;
-        h_permixefcStartTransition(&work->listRecords[7], 0, 2, 2, hintBeforeSlide, slidePosition, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->listRecords[7], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, hintBeforeSlide, slidePosition, 0, 0, 100.0f, 0, 10);
         slidePosition.x = 0.0f;
         slidePosition.y = 415.0f;
         helpBeforeSlide = slidePosition;
         slidePosition.x -= 300.0f;
-        h_permixefcStartTransition(&work->listRecords[8], 0, 2, 2, helpBeforeSlide, slidePosition, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->listRecords[8], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, helpBeforeSlide, slidePosition, 0, 0, 100.0f, 0, 10);
         h_campRequestMenuTransition(sCampPanelTransitionTask, CAMP_PAGE_CLOSE);
         work->state = 7;
         break;
@@ -414,41 +417,41 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
         for (row = 0; row < 4; row++) {
             position.x = 15.0f;
             position.y = 47.0f + (f32)(row * 0x24);
-            h_permixefcStartTransition(&work->listRecords[row + 2], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->listRecords[row + 2], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, position, position, 0, 0, 100.0f, 0, 10);
         }
         position.x = 400.0f;
         position.y = 0.0f;
-        h_permixefcStartTransition(&work->listRecords[6], 0, 2, 2, position, position, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->listRecords[6], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, position, position, 0, 0, 100.0f, 0, 10);
         listBeforeDetail = work->listRecords[0].endPos;
         openDetailAt = listBeforeDetail;
-        h_permixefcStartTransition(&work->listRecords[0], 0, 2, 2, openDetailAt, openDetailAt, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->listRecords[0], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, openDetailAt, openDetailAt, 0, 0, 100.0f, 0, 10);
         openDetailAt.x = 358.0f;
         openDetailAt.y = 36.0f;
-        h_permixefcStartTransition(&work->listRecords[7], 0, 2, 2, openDetailAt, openDetailAt, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->listRecords[7], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, openDetailAt, openDetailAt, 0, 0, 100.0f, 0, 10);
         openDetailAt.x = 0.0f;
         openDetailAt.y = 415.0f;
-        h_permixefcStartTransition(&work->listRecords[8], 0, 2, 2, openDetailAt, openDetailAt, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->listRecords[8], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, openDetailAt, openDetailAt, 0, 0, 100.0f, 0, 10);
         openDetailAt.x = 19.0f;
         openDetailAt.y = 36.0f;
-        h_permixefcStartTransition(&work->detailRecords[0], 0, 2, 1, openDetailAt, openDetailAt, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->detailRecords[0], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, openDetailAt, openDetailAt, 0, 0, 100.0f, 0, 10);
         openDetailAt.x = 419.0f;
         openDetailAt.y = 37.0f;
-        h_permixefcStartTransition(&work->detailRecords[1], 0, 2, 1, openDetailAt, openDetailAt, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->detailRecords[1], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, openDetailAt, openDetailAt, 0, 0, 100.0f, 0, 10);
         openDetailAt.x = 0.0f;
         openDetailAt.y = 60.0f;
-        h_permixefcStartTransition(&work->detailRecords[2], 0, 2, 1, openDetailAt, openDetailAt, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->detailRecords[2], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, openDetailAt, openDetailAt, 0, 0, 100.0f, 0, 10);
         openDetailAt.x = 117.0f;
         openDetailAt.y = 108.0f;
-        h_permixefcStartTransition(&work->detailRecords[3], 0, 2, 1, openDetailAt, openDetailAt, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->detailRecords[3], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, openDetailAt, openDetailAt, 0, 0, 100.0f, 0, 10);
         openDetailAt.x = 484.0f;
         openDetailAt.y = 364.0f;
-        h_permixefcStartTransition(&work->detailRecords[4], 0, 2, 1, openDetailAt, openDetailAt, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->detailRecords[4], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, openDetailAt, openDetailAt, 0, 0, 100.0f, 0, 10);
         openDetailAt.x = 182.0f;
         openDetailAt.y = 242.0f;
-        h_permixefcStartTransition(&work->detailRecords[6], 0, 2, 1, openDetailAt, openDetailAt, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->detailRecords[6], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, openDetailAt, openDetailAt, 0, 0, 100.0f, 0, 10);
         openDetailAt.x = 28.0f;
         openDetailAt.y = 421.0f;
-        h_permixefcStartTransition(&work->detailRecords[7], 0, 2, 1, openDetailAt, openDetailAt, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->detailRecords[7], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, openDetailAt, openDetailAt, 0, 0, 100.0f, 0, 10);
         work->state = 10;
         break;
     }
@@ -508,10 +511,10 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
         if (complete != 0) {
             u16 buttons = gPads[HPAD_PORT_1].btn.justPressed;
             if ((buttons & HPAD_BTN_CIRCLE) != 0) {
-                sdkSndStartStream(0, 0, 0, 2);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
                 work->state = 12;
             } else if ((buttons & HPAD_BTN_CROSS) != 0) {
-                sdkSndStartStream(0, 0, 0, 7);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 7);
                 {
                     CampEquipmentWork* list;
                     s32 oldEquipment;
@@ -596,41 +599,41 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
         for (row = 0; row < 4; row++) {
             position.x = 15.0f;
             position.y = 47.0f + (f32)(row * 0x24);
-            h_permixefcStartTransition(&work->listRecords[row + 2], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->listRecords[row + 2], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, position, position, 0, 0, 100.0f, 0, 10);
         }
         position.x = 400.0f;
         position.y = 0.0f;
-        h_permixefcStartTransition(&work->listRecords[6], 0, 2, 1, position, position, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->listRecords[6], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, position, position, 0, 0, 100.0f, 0, 10);
         listAfterDetail = work->listRecords[0].endPos;
         closeDetailAt = listAfterDetail;
-        h_permixefcStartTransition(&work->listRecords[0], 0, 2, 1, closeDetailAt, closeDetailAt, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->listRecords[0], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, closeDetailAt, closeDetailAt, 0, 0, 100.0f, 0, 10);
         closeDetailAt.x = 358.0f;
         closeDetailAt.y = 36.0f;
-        h_permixefcStartTransition(&work->listRecords[7], 0, 2, 1, closeDetailAt, closeDetailAt, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->listRecords[7], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, closeDetailAt, closeDetailAt, 0, 0, 100.0f, 0, 10);
         closeDetailAt.x = 0.0f;
         closeDetailAt.y = 415.0f;
-        h_permixefcStartTransition(&work->listRecords[8], 0, 2, 1, closeDetailAt, closeDetailAt, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->listRecords[8], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, closeDetailAt, closeDetailAt, 0, 0, 100.0f, 0, 10);
         closeDetailAt.x = 19.0f;
         closeDetailAt.y = 36.0f;
-        h_permixefcStartTransition(&work->detailRecords[0], 0, 2, 2, closeDetailAt, closeDetailAt, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->detailRecords[0], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, closeDetailAt, closeDetailAt, 0, 0, 100.0f, 0, 10);
         closeDetailAt.x = 419.0f;
         closeDetailAt.y = 37.0f;
-        h_permixefcStartTransition(&work->detailRecords[1], 0, 2, 2, closeDetailAt, closeDetailAt, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->detailRecords[1], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, closeDetailAt, closeDetailAt, 0, 0, 100.0f, 0, 10);
         closeDetailAt.x = 0.0f;
         closeDetailAt.y = 60.0f;
-        h_permixefcStartTransition(&work->detailRecords[2], 0, 2, 2, closeDetailAt, closeDetailAt, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->detailRecords[2], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, closeDetailAt, closeDetailAt, 0, 0, 100.0f, 0, 10);
         closeDetailAt.x = 117.0f;
         closeDetailAt.y = 108.0f;
-        h_permixefcStartTransition(&work->detailRecords[3], 0, 2, 2, closeDetailAt, closeDetailAt, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->detailRecords[3], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, closeDetailAt, closeDetailAt, 0, 0, 100.0f, 0, 10);
         closeDetailAt.x = 484.0f;
         closeDetailAt.y = 364.0f;
-        h_permixefcStartTransition(&work->detailRecords[4], 0, 2, 2, closeDetailAt, closeDetailAt, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->detailRecords[4], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, closeDetailAt, closeDetailAt, 0, 0, 100.0f, 0, 10);
         closeDetailAt.x = 182.0f;
         closeDetailAt.y = 242.0f;
-        h_permixefcStartTransition(&work->detailRecords[6], 0, 2, 2, closeDetailAt, closeDetailAt, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->detailRecords[6], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, closeDetailAt, closeDetailAt, 0, 0, 100.0f, 0, 10);
         closeDetailAt.x = 28.0f;
         closeDetailAt.y = 421.0f;
-        h_permixefcStartTransition(&work->detailRecords[7], 0, 2, 2, closeDetailAt, closeDetailAt, 0, 0, 100.0f, 0, 10);
+        h_permixefcStartTransition(&work->detailRecords[7], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, closeDetailAt, closeDetailAt, 0, 0, 100.0f, 0, 10);
         work->state = 13;
         break;
     case 13: {
@@ -1150,30 +1153,30 @@ void* h_campFrStatusUpdatePersonaDrawTask(KwlnTask* task)
         if (done != 0) {
             if (work->transitionKind == 0) {
                 if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                    sdkSndStartStream(0, 0, 0, 2);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
                     work->command = CAMP_FRSTATUS_CMD_CLOSE;
                 } else {
                     u32 left = (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_LEFT) != 0 ||
                         (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_LEFT) != 0;
                     if (left != 0) {
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                         work->command = CAMP_FRSTATUS_CMD_SWITCH_PAGE;
                     }
                 }
             } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                sdkSndStartStream(0, 0, 0, 2);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
                 work->command = CAMP_FRSTATUS_CMD_CLOSE;
             } else {
                 u32 left = (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_LEFT) != 0 ||
                     (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_LEFT) != 0;
                 if (left != 0) {
-                    sdkSndStartStream(0, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                     work->command = CAMP_FRSTATUS_CMD_SWITCH_PAGE;
                 } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_R1) != 0) {
-                    sdkSndStartStream(0, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                     work->command = CAMP_FRSTATUS_CMD_NEXT_MEMBER;
                 } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_L1) != 0) {
-                    sdkSndStartStream(0, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                     work->command = CAMP_FRSTATUS_CMD_PREVIOUS_MEMBER;
                 }
             }
@@ -1390,7 +1393,7 @@ void* h_campFrStatusUpdateFrStatusFlashDrawTask(KwlnTask* task)
         break;
     case 4:
         if (H_Maestro_FinishedInit(work->targetTask) == 1) {
-            sdkSndStartStream(0, 0, 0, 5);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
             H_Maestro_RequestDraw(work->targetTask);
             H_Maestro_00111f20(work->targetTask, 1);
             work->state = 5;
@@ -1640,10 +1643,10 @@ void* h_campTradeUpdateEquipmentSwapDrawTask(KwlnTask* task)
         break;
     case 3:
         if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-            sdkSndStartStream(0, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
             work->state = 6;
         } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
-            sdkSndStartStream(0, 0, 0, 1);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
             FUN_0013c240(work->listB, work->drawIdWord, work->listA->selectedEntry);
             if (work->listB->entryCount != 0) {
                 work->state = 4;
@@ -1660,7 +1663,7 @@ void* h_campTradeUpdateEquipmentSwapDrawTask(KwlnTask* task)
         break;
     case 4:
         if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-            sdkSndStartStream(0, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
             work->state = 3;
         } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
             s32 memberIdx;
@@ -1674,7 +1677,7 @@ void* h_campTradeUpdateEquipmentSwapDrawTask(KwlnTask* task)
             u16 valuebd0;
             u16 valuecc0;
 
-            sdkSndStartStream(0, 0, 0, 1);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
             memberIdx = work->listA->entries[work->listA->selectedEntry].sourceIndex;
             heroIdx = work->listB->entries[work->listB->firstVisibleEntry + work->listB->selectedEntry].sourceIndex;
             itemId = datGetEquipmentId(work->drawIdWord, memberIdx);
@@ -1919,7 +1922,7 @@ void* h_campTradeUpdateItemDiscardDrawTask(KwlnTask* task)
         break;
     case 3:
         if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
-            sdkSndStartStream(0, 0, 0, 1);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
             if (work->list->entries[work->list->firstVisibleEntry + work->list->selectedEntry].availableFlag != 0) {
                 nmMesWindowRequestCurrentMessage(5);
                 nmMesWindowQueueCurrentChoice(0);

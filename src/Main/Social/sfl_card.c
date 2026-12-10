@@ -326,7 +326,7 @@ void sflCardUpdate(void)
                     work->selectedIndex = work->nodeCount - 1;
                     sflCursor0025b3b0(work->selectedIndex);
                 }
-                sdkSndStartStream(0, 0, 0, 0);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
             }
             else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_RIGHT))
             {
@@ -344,7 +344,7 @@ void sflCardUpdate(void)
                     work->selectedIndex = 0;
                     sflCursor0025b3b0(0);
                 }
-                sdkSndStartStream(0, 0, 0, 0);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
             }
         }
         else if (work->flags & 0x10)
@@ -367,7 +367,7 @@ void sflCardUpdate(void)
                             gcPoseStartEaseInTranslation(&node->posTarget, &position, work->shuffleDuration);
                             node->flags |= 0x20;
                             node->flags |= 0x40;
-                            sdkSndStartStream(1, 0, 6, 2);
+                            sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 6, 2);
                         }
                     }
                 }
@@ -419,7 +419,7 @@ void sflCardUpdate(void)
                 {
                     if ((s32)work->shuffleStep == i * 3 + 6)
                     {
-                        sdkSndStartStream(1, 0, 6, 2);
+                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 6, 2);
                     }
                 }
                 for (i = 0; i < (s32)work->nodeCount; i++)
@@ -615,7 +615,7 @@ void sflCardUpdate(void)
                         gcPose00250500(&node->posTarget, &position, 0xa);
                         if (~work->flags & 0x2000)
                         {
-                            sdkSndStartStream(1, 0, 6, 0xf);
+                            sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 6, 0xf);
                         }
                         work->timer = 0;
                         work->subState = 2;
@@ -1128,7 +1128,7 @@ void sflCardShuffleNodes(void)
     sflCardBuildPosition(&position.x, i, panels[0], nodeCount);
     position.y += 200.0f;
     gcPoseStartEaseInTranslation(&node->posTarget, &position, work->shuffleDuration);
-    sdkSndStartStream(1, 0, 6, 2);
+    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 6, 2);
     node->flags |= 0x20;
     node->flags |= 0x40;
     work->shuffleStep = 0;
@@ -1824,15 +1824,15 @@ static inline void sflCardPlayMoveSound(s32 duration)
 {
     if (duration >= 10)
     {
-        sdkSndStartStream(1, 0, 6, 2);
+        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 6, 2);
     }
     else if (duration >= 5)
     {
-        sdkSndStartStream(1, 0, 6, 3);
+        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 6, 3);
     }
     else
     {
-        sdkSndStartStream(1, 0, 6, 4);
+        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 6, 4);
     }
 }
 
@@ -2417,7 +2417,7 @@ void sflCard00258a50(void)
 
     K_ASSERT(gSflCard != NULL, 0xbc);
     work = gSflCard;
-    sdkSndStartStream(0, 0, 0, 2);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
     work->timer = 0;
     work->cursorIndex = 0;
     work->state = SFL_CARD_STATE_SKIP;
@@ -2724,7 +2724,7 @@ void sflCardStartShuffleSpin(void)
         rng = RpRandom();
         work->shuffleTargetIndex = rng % work->nodeCount;
         func_00250cf0(&work->globalRotPose, &target, 3.1415927f, 9.424778f, 0x5a);
-        sdkSndStartStream(1, 2, 6, 2);
+        sdkSndStartStream(HSND_BANK_BATTLE_SE, 2, 6, 2);
         work->timer = 0;
         work->flags |= 0x40;
         work->state = SFL_CARD_STATE_SPIN;

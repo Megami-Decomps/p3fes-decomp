@@ -25,6 +25,41 @@ typedef enum
     KWLNTASK_STATE_DESTROY
 } KwlnTaskState;
 
+/* The `scope` argument of kwlnTaskSetFlags / kwlnTaskEnableFlags / kwlnTaskDisableFlags: which tasks the flags are applied to (kwlnTaskSetFlags' `switch (scope)`).
+ * Names and evidence: the w6-sys enum proposals and their review (docs/notes/recovery-inventory-64.md). */
+typedef enum KwlnTaskScope
+{
+    KWLNTASK_SCOPE_SELF = 0,       /* only `task` (asserts on NULL) */
+    KWLNTASK_SCOPE_ALL_OTHERS = 1, /* every task of the staged, running and destroy lists except `task` */
+    KWLNTASK_SCOPE_HIERARCHY = 2,  /* the task and all its descendants (kwlnTaskSetFlagsRecursive) */
+    KWLNTASK_SCOPE_ALL = 3         /* every task of the three lists */
+} KwlnTaskScope;
+
+/* The priorities of the draw skeleton tasks kwlnRootCreate* register (kwlnRoot.c; tasks run in ascending priority order). Each name is the retail task-name string passed
+ * with the priority to kwlnTaskInit. Other units' tasks use the numbers between them as literals and keep them. */
+#define KWLN_PRIO_2D_DRAW_BEGIN       4196 /* '2D Draw Begin' */
+#define KWLN_PRIO_2D_DRAW_PRE_END     5231 /* '2D Draw Pre End' */
+#define KWLN_PRIO_2D_DRAW_END         5241 /* '2D Draw End' */
+#define KWLN_PRIO_3D_ON_2D_ZCLEAR     5243 /* '3D on 2D Zclear' */
+#define KWLN_PRIO_3D_ON_2D_DRAW_BEGIN 5245 /* '3D on 2D Draw Begin' */
+#define KWLN_PRIO_DRAW_BUSTUP         5276 /* 'drawBustupProc' */
+#define KWLN_PRIO_3D_ON_2D_DRAW_END   6320 /* '3D on 2D Draw End' */
+#define KWLN_PRIO_ETC_DRAW_BEGIN      6323 /* 'etc Draw Begin' */
+#define KWLN_PRIO_ETC_DRAW           6335 /* 'etc Draw' */
+#define KWLN_PRIO_ETC_DRAW_END        7379 /* 'etc Draw End' */
+#define KWLN_PRIO_SHOW_RASTER         7396 /* '<<< show raster >>>' */
+
+/* kwlnTaskUpdate's skip ranges (half open). The band kwlnTaskUpdate skips while KWLN_FLAG_HOLD_DRAW_TASKS or KWLN_FLAG_ERR is set: from k_sceneDraw.c's first task
+ * ('draw opac field', 0x816 = 2070) to just past '<<< show raster >>>' (7396), with the UI and loader tasks scheduled between them. */
+#define KWLN_PRIO_DRAW_FIRST 0x816 // Provisional name: the band ends are read from two task priorities (k_sceneDraw.c's first task, just past "<<< show raster >>>"); "draw / UI band" is the description.
+#define KWLN_PRIO_DRAW_END   0x1CE6 // Provisional name: see DRAW_FIRST: the exclusive end is 2 past the last named task.
+/* The ranges sTaskPriorityGateA / sTaskPriorityGateB suspend while the gate is set (the names are those two statics; what is unmapped is which tasks the ranges cover). No code ever sets either gate (kwlnTaskSetPriorityGateB has no caller, only a getter whose result k_spipe.c
+ * discards); the tasks in range A were not mapped, range B covers the draw tasks of kwlnRoot.c from '2D Draw Begin' (4196) up to 'etc Draw End' (7379). */
+#define KWLN_PRIO_GATE_A_BEGIN 0x833
+#define KWLN_PRIO_GATE_A_END   0x103E
+#define KWLN_PRIO_GATE_B_BEGIN 0x1064
+#define KWLN_PRIO_GATE_B_END   0x1CDA
+
 typedef struct KwlnTask KwlnTask;
 
 typedef void* (*KwlnTaskUpdateFunc)(KwlnTask* task);

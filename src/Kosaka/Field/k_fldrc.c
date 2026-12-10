@@ -32,6 +32,7 @@
 #include "Kosaka/k_draw.h"
 #include "Kosaka/Field/k_majorIds.h"
 #include "Kosaka/Field/k_minorIds.h"
+#include "Graphics/Model/mdlEffectIds.h"
 
 typedef struct HSfdAsyncEntry HSfdAsyncEntry;
 
@@ -1066,7 +1067,7 @@ void FldRc_QueuePackChunks(FldrcRes* resource)
                     section.length = memory.length;
                     sectionStream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &section);
                     payload = resource->payload;
-                    payload->worldReaders[payload->worldCount] = hsfdAsyncRequest(1, NULL, NULL, 0,
+                    payload->worldReaders[payload->worldCount] = hsfdAsyncRequest(HSFD_ASYNC_WORLD, NULL, NULL, 0,
                         sectionStream, NULL, 0, NULL, NULL, NULL, "k_fldrc.c", 0x4c8);
                     RwStreamSkip(stream, chunk.length);
                     resource->payload->worldCount++;
@@ -1076,7 +1077,7 @@ void FldRc_QueuePackChunks(FldrcRes* resource)
                     section.length = memory.length;
                     sectionStream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &section);
                     payload = resource->payload;
-                    payload->clumpReaders[payload->clumpCount] = hsfdAsyncRequest(2, NULL, NULL, 0,
+                    payload->clumpReaders[payload->clumpCount] = hsfdAsyncRequest(HSFD_ASYNC_CLUMP, NULL, NULL, 0,
                         sectionStream, NULL, 0, NULL, NULL, NULL, "k_fldrc.c", 0x4d6);
                     RwStreamSkip(stream, chunk.length);
                     resource->payload->clumpCount++;
@@ -1412,7 +1413,7 @@ u32 FldRc_FinishModelLoad(FldrcRes* resource)
             Model** object = &resource->models[j].mdl;
             RwMatrix* matrix = RwFrameGetLTM(resource->models[j].frame);
             mdlTransform(*object, matrix, 0);
-            mdlSetEffectLayer(*object, 3);
+            mdlSetEffectLayer(*object, MDL_EFFECT_LAYER_FRONT);
             if (resource->models[j].flags & 1) {
                 mdlAnimSetSpeed(*object, 0, 0.0f);
             } else {
@@ -1587,8 +1588,8 @@ void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource)
         {
             if (RwCameraBeginUpdate(camera) != NULL)
             {
-                kwlnSetFlags(0x40000002, 0);
-                kwlnSetFlags(2, 1);
+                kwlnSetFlags(KWLN_FLAG_3DDRAW | KWLN_FLAG_ERR, 0);
+                kwlnSetFlags(KWLN_FLAG_3DDRAW, 1);
                 RwRenderStateSet(rwRENDERSTATEZTESTENABLE, true);
                 RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, true);
                 if (gFogEnabled == 1)
@@ -1618,8 +1619,8 @@ void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource)
     }
     else if (RwCameraBeginUpdate(camera) != NULL)
     {
-        kwlnSetFlags(0x40000002, 0);
-        kwlnSetFlags(2, 1);
+        kwlnSetFlags(KWLN_FLAG_3DDRAW | KWLN_FLAG_ERR, 0);
+        kwlnSetFlags(KWLN_FLAG_3DDRAW, 1);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, true);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, true);
         if (gFogEnabled == 1)
@@ -1706,7 +1707,7 @@ void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource)
     RpLightSetColor(kwlnGetDirectionalLight(), &directionalColor);
     RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent, &directionalMatrix, rwCOMBINEREPLACE);
     RpLightSetFlags(kwlnGetDirectionalLight(), 3);
-    kwlnSetFlags(3, 0);
+    kwlnSetFlags(KWLN_FLAG_2DDRAW | KWLN_FLAG_3DDRAW, 0);
 }
 
 #pragma push
@@ -1774,8 +1775,8 @@ void K_Fldrc_DrawTransparent(RwCamera* camera, FldrcRes* field)
             K_Assert("k_fldrc.c", 0x82d);
         }
     } else if (RwCameraBeginUpdate(camera) != NULL) {
-        kwlnSetFlags(0x40000002, 0);
-        kwlnSetFlags(2, 1);
+        kwlnSetFlags(KWLN_FLAG_3DDRAW | KWLN_FLAG_ERR, 0);
+        kwlnSetFlags(KWLN_FLAG_3DDRAW, 1);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
         if (field->flags & 0x80000000) {
@@ -1834,7 +1835,7 @@ void K_Fldrc_DrawTransparent(RwCamera* camera, FldrcRes* field)
     RwFrameTransform(kwlnGetDirectionalLight()->object.object.parent, &backup.orientation, rwCOMBINEREPLACE);
     kwlnGetDirectionalLight()->object.object.flags = 3;
     kwlnGetDirectionalLight();
-    kwlnSetFlags(3, 0);
+    kwlnSetFlags(KWLN_FLAG_2DDRAW | KWLN_FLAG_3DDRAW, 0);
 }
 #pragma pop
 #pragma opt_lifetimes reset

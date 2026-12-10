@@ -577,19 +577,19 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
     }
     case 11:
     {
-            work->request[0] = hsfdAsyncRequest(0, "stratum/tile1.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1cd);
-            work->request[1] = hsfdAsyncRequest(0, "stratum/tile2.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1ce);
-            work->request[2] = hsfdAsyncRequest(0, "stratum/tile3.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1cf);
-            work->request[3] = hsfdAsyncRequest(0, "stratum/tile4.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d0);
-            work->request[4] = hsfdAsyncRequest(0, "stratum/tile5.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d1);
-            work->request[5] = hsfdAsyncRequest(0, "stratum/tile6.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d2);
-            work->request[6] = hsfdAsyncRequest(0, "stratum/tile1u.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d4);
-            work->request[7] = hsfdAsyncRequest(0, "stratum/tile2u.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d5);
-            work->request[8] = hsfdAsyncRequest(0, "stratum/tile3u.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d6);
-            work->request[9] = hsfdAsyncRequest(0, "stratum/tile4u.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d7);
-            work->request[10] = hsfdAsyncRequest(0, "stratum/tile5u.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d8);
-            work->request[11] = hsfdAsyncRequest(0, "stratum/bg1.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1da);
-            work->request[12] = hsfdAsyncRequest(0, "stratum/f_tar1.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1db);
+            work->request[0] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "stratum/tile1.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1cd);
+            work->request[1] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "stratum/tile2.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1ce);
+            work->request[2] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "stratum/tile3.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1cf);
+            work->request[3] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "stratum/tile4.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d0);
+            work->request[4] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "stratum/tile5.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d1);
+            work->request[5] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "stratum/tile6.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d2);
+            work->request[6] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "stratum/tile1u.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d4);
+            work->request[7] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "stratum/tile2u.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d5);
+            work->request[8] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "stratum/tile3u.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d6);
+            work->request[9] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "stratum/tile4u.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d7);
+            work->request[10] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "stratum/tile5u.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1d8);
+            work->request[11] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "stratum/bg1.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1da);
+            work->request[12] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "stratum/f_tar1.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1db);
             work->state = 0xc;
             /* fallthrough */
     }
@@ -1806,7 +1806,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                 work->grow[prevId].delay = 0;
                 work->grow[nextId].delay = 0;
             }
-            sdkSndStartStream(0, 0, 0, 0);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
         } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) != 0 ||
                    (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN) != 0) {
             prevId = gYStratumCfg->entry[work->cursor + work->scroll].block - 1;
@@ -1834,7 +1834,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                 work->grow[prevId].delay = 0;
                 work->grow[nextId].delay = 0;
             }
-            sdkSndStartStream(0, 0, 0, 0);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
         } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CROSS) != 0) {
             work->unk_49b = gYStratumCfg->selectedBlock;
             work->unk_49c = gYStratumCfg->selectedFloor;
@@ -1846,12 +1846,12 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             if (work->unk_251 == 0) {
                 K_Scene_SetFieldResVisible(1, 0);
             }
-            sdkSndStartStream(0, 0, 0, 1);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
         } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CIRCLE) != 0) {
             H_Fade_FadeOut(1);
             H_Fade_SetType(5);
             work->unk_258 = 1;
-            sdkSndStartStream(0, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
             if (work->unk_251 == 0) {
                 K_Scene_SetFieldResVisible(1, 0);
             }
@@ -1874,7 +1874,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                 work->grow[prevId].delay = 0;
                 work->grow[nextId].delay = 0;
             }
-            sdkSndStartStream(0, 0, 0, 0);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
         } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_R1) != 0) {
             s8 oldScroll;
             oldScroll = work->scroll;
@@ -1893,7 +1893,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                 work->grow[prevId].delay = 0;
                 work->grow[nextId].delay = 0;
             }
-            sdkSndStartStream(0, 0, 0, 0);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
         }
         break;
     }
@@ -4117,7 +4117,7 @@ void Y_StParts_UpdateEnePursuitMode(KwlnTask *task)
         effect = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_HAKEN], &spawn);
         K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_HAKEN], effect, 3);
         if (K_FldEvent_IsUnitWithinDistOfHero(&gFldUnitsEc[work->unitIndex], 2400.0f) == 1) {
-            sdkSndStartStream(1, 8, 3, 4);
+            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, 4);
         }
         work->unk_07 = radius->unk_24;
         K_FldFrame_SetMoveTurnMode(gFldUnitsEc[work->unitIndex].moverTask, 0);
@@ -4398,7 +4398,7 @@ void Y_StParts_UpdateEnePursuitModeOpenField(KwlnTask *task)
         effect = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_HAKEN], &spawn);
         K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_HAKEN], effect, 3);
         if (K_FldEvent_IsUnitWithinDistOfHero(&gFldUnitsEc[work->unitIndex], 2400.0f) == 1) {
-            sdkSndStartStream(1, 8, 3, 4);
+            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, 4);
         }
         work->unk_07 = radius->unk_24;
         K_FldFrame_SetMoveTurnMode(gFldUnitsEc[work->unitIndex].moverTask, 0);
@@ -6460,14 +6460,14 @@ void FUN_00454f50(char slot, char targetSlot)
     if (Y_StParts_IsWithinSpawnRadius(probe, work->unitIndex) == 0) {
         if (FUN_00454a70(work->unitIndex, probe) == 1) {
             work->chaseState = 0x19;
-            sdkSndStartStream(1, 8, 3, 6);
+            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, 6);
         }
     } else {
         standable = FUN_00454400(probe, work->unitIndex);
         if (standable == 1) {
             K_FldFrame_AddMovePoint(gFldUnitsEc[work->unitIndex].moverTask, &probe, radius->unk_0c);
             work->chaseState = 0x19;
-            sdkSndStartStream(1, 8, 3, 6);
+            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, 6);
         }
     }
 }
@@ -6850,7 +6850,7 @@ void Y_StParts_FollowerCureSelf(void *unused, char slot)
         flags = -1;
         sound = -1;
         if (K_FldEvent_IsUnitWithinDistOfHero(&gFldUnitsPc[slot], 2400.0f) == 1) {
-            sdkSndStartStream(1, 8, 3, 1);
+            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, 1);
         } else {
             sound = 3;
             flags = 1;
@@ -6909,7 +6909,7 @@ void Y_StParts_FollowerCureMember(void *unused, char slot, char target)
         flags = -1;
         sound = -1;
         if (K_FldEvent_IsUnitWithinDistOfHero(&gFldUnitsPc[target], 2400.0f) == 1) {
-            sdkSndStartStream(1, 8, 3, 1);
+            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, 1);
         } else {
             sound = 3;
             flags = 1;
@@ -6968,7 +6968,7 @@ void Y_StParts_FollowerReviveMember(void *unused, char slot, char target)
         centre.y = centre.y / 2.0f;
         centre.z = centre.z / 2.0f;
         if (K_FldEvent_IsUnitWithinDistOfHero(&gFldUnitsPc[target], 2400.0f) == 1) {
-            sdkSndStartStream(1, 8, 3, 2);
+            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, 2);
         } else {
             sound = 3;
             flags = 2;
@@ -6976,7 +6976,7 @@ void Y_StParts_FollowerReviveMember(void *unused, char slot, char target)
         centre.y -= 80.0f;
         K_FldFrame_QueueEplSound(K_Field_Get()->effectSoundTask, FLDBATTLEEFFECT_F_SAISEI, &centre, sound, flags);
         if (K_Field_Get()->partyPanelTask != NULL) {
-            h_permixefcSetPartyPanelMode(K_Field_Get()->partyPanelTask, gFldUnitsPc[target].charId, 0);
+            h_permixefcSetPartyPanelMode(K_Field_Get()->partyPanelTask, gFldUnitsPc[target].charId, PARTY_PANEL_NORMAL);
         }
         skill = Y_Misc_ChooseFollowerReviveSkill(slot, work->unk_1226);
         datApplyPcSkill(gFldUnitsPc[slot].charId, gFldUnitsPc[target].charId, skill, 0);

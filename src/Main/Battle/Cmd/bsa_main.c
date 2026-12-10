@@ -339,7 +339,7 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
         bpTexSetQuadDepth(&work->darkSkillRows[shadeIndex].top, 0.0f);
         bpTexSetQuadDepth(&work->darkSkillRows[shadeIndex].bottom, 0.0f);
     }
-    sdkSndStartStream(1, 0, 2, 0x15);
+    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 2, 0x15);
 }
 #pragma pop
 

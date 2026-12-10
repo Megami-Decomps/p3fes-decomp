@@ -69,7 +69,7 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
     break;
   case 2:
     if (H_Cdvd_IsFileLoaded(work->textureArchives[0]) == 1) {
-      work->textureRequests[0] = hsfdAsyncRequest(0, "event/sys/arc_back.tmx", 0, 0, 0, 0, 0, 0, 0, 0, __FILE__, 0x340);
+      work->textureRequests[0] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "event/sys/arc_back.tmx", 0, 0, 0, 0, 0, 0, 0, 0, __FILE__, 0x340);
       work->loadCount = 1;
       card->phase = 3;
     }
@@ -87,7 +87,7 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
 
     if (H_Cdvd_IsFileLoaded(work->textureArchives[1]) == 1) {
       sprintf(path, "event/sys/arc_c%03d.tmx", datGetSocialLinkArcana(work->eventNo));
-      work->textureRequests[1] = hsfdAsyncRequest(0, path, 0, 0, 0, 0, 0, 0, 0, 0, __FILE__, 0x353);
+      work->textureRequests[1] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, 0, 0, 0, 0, 0, 0, 0, 0, __FILE__, 0x353);
       work->loadCount = 2;
       card->phase = 5;
     }
@@ -143,7 +143,7 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
     break;
   case 10:
     FUN_003a05b0(work, 5);
-    sdkSndStartStream(1, 0, 2, 4);
+    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 2, 4);
     card->slide = 0;
     card->phase = 11;
     break;

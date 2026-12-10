@@ -657,7 +657,7 @@ void btlTargetStartRush(void)
 {
     if ((gBtl->flags & 0x2000) == 0) {
         gBtl->flags |= 0x2000;
-        sdkSndStartStream(0, 0x0F, 0, 3);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0x0F, 0, 3);
         bpRoot001ff310();
     }
 }
@@ -667,7 +667,7 @@ void btlTargetStopRush(void)
 {
     if ((gBtl->flags & 0x2000) != 0) {
         gBtl->flags &= ~0x2000u;
-        sdkSndStartStream(0, 0x0F, 0, 4);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0x0F, 0, 4);
         bpRoot001ff330();
     }
 }
@@ -687,13 +687,13 @@ static inline void btlTargetSetRushMode(u32* flags, u32 currentMode, u32 enabled
     if (enabled) {
         if (currentMode == 0) {
             *flags |= 0x2000;
-            sdkSndStartStream(0, 0x0f, 0, 3);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0x0f, 0, 3);
             bpRoot001ff310();
         }
     } else {
         if (currentMode != 0) {
             *flags &= ~0x2000u;
-            sdkSndStartStream(0, 0x0f, 0, 4);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0x0f, 0, 4);
             bpRoot001ff330();
         }
     }

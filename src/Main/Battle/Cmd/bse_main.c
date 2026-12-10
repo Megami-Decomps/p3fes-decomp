@@ -75,7 +75,7 @@ void bseCancelSelection(void)
 
     K_ASSERT(gBseMainWork != NULL, 0x1e);
     work = gBseMainWork;
-    sdkSndStartStream(0, 0, 0, 2);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
     work->flags |= 2;
     work->flags &= ~1u;
 }

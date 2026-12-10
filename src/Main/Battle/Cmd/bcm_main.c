@@ -425,9 +425,9 @@ void bcmUpdate(void)
                         work->state = 6U;
                         work->unk_0018 = 1U;
                         work->flags |= 0x80000000u;
-                        sdkSndStartStream(0, 0, 0, 3);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
                     } else {
-                        sdkSndStartStream(0, 0, 0, 8);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
                     }
                 } else if ((FUN_002d1a70() != 0) && (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_TRIANGLE)) {
                     work->flags |= 0x02000000u;
@@ -552,7 +552,7 @@ void bcmUpdate(void)
                             } else {
                                 work->commandMessageIndex = 0U;
                             }
-                            sdkSndStartStream(0, 0, 0, 5);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
                             bcmPanelMoveCursorDown(work->commandMessageIndex);
                             refresh |= 1;
                         } else if (backward != 0) {
@@ -562,7 +562,7 @@ void bcmUpdate(void)
                             } else {
                                 work->commandMessageIndex = 6U;
                             }
-                            sdkSndStartStream(0, 0, 0, 5);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
                             bcmPanelMoveCursorUp(work->commandMessageIndex);
                             refresh |= 1;
                         }
@@ -618,7 +618,7 @@ void bcmUpdate(void)
                     func_002085e0();
                     bppMain0020fc40();
                     work->unk_0014 = 1;
-                    sdkSndStartStream(0, 0, 0, 1);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                 } else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
                     DatPersonaWork* current = datPersonaGetByPcId(PC_HERO);
                     if (work->personaRows[work->personaList.selected].id != current->id) {
@@ -626,7 +626,7 @@ void bcmUpdate(void)
                         bppMain0020fc90();
                         work->flags |= 0x20;
                     } else {
-                        sdkSndStartStream(0, 0, 0, 8);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
                     }
                 } else {
                     work->personaList.flags &= ~1u;
@@ -643,7 +643,7 @@ void bcmUpdate(void)
                     bpPersonaDestroy();
                     func_00208630();
                     bppMain0020fc90();
-                    sdkSndStartStream(0, 0, 0, 2);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
                     personaCount = work->personaCount;
                     if (personaCount <= 4 || work->personaList.selected <= 1) {
                         work->personaList.scroll = 0;
@@ -662,7 +662,7 @@ void bcmUpdate(void)
                         bppMain0020fc90();
                         work->flags |= 0x20;
                     } else {
-                        sdkSndStartStream(0, 0, 0, 8);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
                     }
                 } else {
                     personaCount = work->personaCount;
@@ -674,7 +674,7 @@ void bcmUpdate(void)
                             work->personaList.selected = 0;
                         }
                         bpPersonaSetPersona(work->personaRows[work->personaList.selected].id);
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                     } else if ((personaCount > 1) && (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_L1)) {
                         selected = work->personaList.selected;
                         if (selected > 0) {
@@ -683,7 +683,7 @@ void bcmUpdate(void)
                             work->personaList.selected = personaCount - 1;
                         }
                         bpPersonaSetPersona(work->personaRows[work->personaList.selected].id);
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                     }
                 }
             }
@@ -1145,7 +1145,7 @@ void FUN_00201A50(void)
     FUN_00201880();
     work->flags |= 0x40;
     func_0021f150(work->commandMessageIndex);
-    sdkSndStartStream(1, 0xf, 2, 0x11);
+    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0xf, 2, 0x11);
     work->state = 0;
 }
 
@@ -1570,7 +1570,7 @@ void bcmCreateSkillList(void)
     p->panel.unk_68f4 = 0;
     p->panel.unk_68f8 = 1;
     bcmPanelOpenSkillList();
-    sdkSndStartStream(0, 0, 0, 3);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
     p->state = 1;
 }
 #pragma pop
@@ -1929,7 +1929,7 @@ void bcmCreateItemList(void)
     work->panel.listTotal = work->itemTotal;
     work->panel.unk_68f8 = 0;
     bcmPanelOpenItemList();
-    sdkSndStartStream(0, 0, 0, 3);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
     work->state = 2;
 }
 #pragma pop
@@ -2205,7 +2205,7 @@ void bcmCreatePersonaList(void)
     work->panel.listScroll = work->personaList.scroll;
     work->panel.listTotal = work->personaCount;
     bcmPanelOpenPersonaList();
-    sdkSndStartStream(0, 0, 0, 3);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
     work->unk_0014 = 0;
     work->state = 3;
 }
@@ -2650,7 +2650,7 @@ void FUN_00204480(void)
     work->panel.listScroll = work->actionList.scroll;
     work->panel.listTotal = work->actionCount;
     bcmPanel00222fa0();
-    sdkSndStartStream(0, 0, 0, 3);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
     work->state = 4;
 }
 
@@ -3297,7 +3297,7 @@ void bcmCreateTacticsList(void)
     work->panel.overlay.detailDescription = work->detailDescription;
     work->panel.unk_68f8 = 0;
     FUN_002254A0();
-    sdkSndStartStream(0, 0, 0, 3);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
     printf("start command operation ----------+\n");
     work->flags |= 0x1000;
     work->unk_001C = 0;
@@ -3395,7 +3395,7 @@ void FUN_00205D60(void)
     work->panel.listTotal = work->actionCount;
     bcmPanelRefreshOperationRows();
     FUN_002255F0();
-    sdkSndStartStream(0, 0, 0, 4);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 4);
     work->unk_001C = 2;
 }
 #pragma pop
@@ -3806,7 +3806,7 @@ void bcmCreateSupportList(void)
     work->panel.overlay.detailLabel = work->detailLabel;
     work->panel.overlay.detailDescription = NULL;
     FUN_002254A0();
-    sdkSndStartStream(0, 0, 0, 3);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
     work->unk_0018 = 0;
     work->state = 6;
 }
@@ -3820,7 +3820,7 @@ void FUN_00206E40(void)
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
     FUN_002255F0();
-    sdkSndStartStream(0, 0, 0, 4);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 4);
     work->unk_0018 = 9;
 }
 
@@ -4478,7 +4478,7 @@ void bcmFinishPanelTransition(void)
         K_ASSERT(0, 0x1414);
         break;
     }
-    sdkSndStartStream(0, 0, 0, 4);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 4);
     work->state = 0;
 }
 

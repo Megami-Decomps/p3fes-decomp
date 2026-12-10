@@ -63,6 +63,16 @@ typedef struct HPadVirtualButtons
     u16 justPressedRepeat; // 0x06: justPressed plus auto-repeat
 } HPadVirtualButtons;
 
+/* HPad::mainMode / requestedMainMode (H_Pad_Poll's INITIALIZING state switches on the requested one). Names and evidence: the w6-sys enum proposals and their review
+ * (docs/notes/recovery-inventory-64.md); the scePadSetMainMode arguments are the libpad ones (mode 0 digital / 1 analog, lock 3 = SCE_PAD_MMODE_LOCK). */
+typedef enum HPadMainMode
+{
+    HPAD_MODE_AS_IS = 0,          /* straight on to CONFIGURING_ACTUATORS without any scePadSetMainMode call */
+    HPAD_MODE_DIGITAL = 1,        /* scePadSetMainMode(port, slot, 0, 0): digital, not locked */
+    HPAD_MODE_DIGITAL_LOCKED = 2, /* scePadSetMainMode(port, slot, 0, 3): digital with the lock */
+    HPAD_MODE_ANALOG_LOCKED = 3   /* scePadSetMainMode(port, slot, 1, 3): analog (DUALSHOCK) with the lock; H_Pad_Init requests it for both ports */
+} HPadMainMode;
+
 // 54 bytes
 typedef struct HPad
 {

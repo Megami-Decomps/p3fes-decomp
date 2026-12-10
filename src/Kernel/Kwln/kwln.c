@@ -1046,7 +1046,7 @@ void kwlnInitSubsystems()
     func_0057f768(&gKwlnVideoMode);
     func_00540570(kwlnPrintStreamError, NULL);
 
-    kwlnSetFlags(0x80000000, true);
+    kwlnSetFlags(KWLN_FLAG_HOLD_DRAW_TASKS, true);
     adminiCreateTask();
     mdlClearListTails();
     H_Dbprt_Init(sMainCamera);

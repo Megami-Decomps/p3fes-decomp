@@ -758,7 +758,7 @@ void bpcConfirmSelection(void)
 void FUN_00244a00(void)
 
 {
-  sdkSndStartStream(0,0,0,2);
+  sdkSndStartStream(HSND_BANK_COMMON_SE,0,0,2);
   bpcApplySelection();
   return;
 }
@@ -882,7 +882,7 @@ void bpcSelectUnit(u32 unitId)
     work->descriptionLine = frFontCreateTextList(resource, 2, 6, 0, NULL);
     frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
     frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
-    sdkSndStartStream(0, 0, 0, 0);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
 }
 
 // FUN_00244E10

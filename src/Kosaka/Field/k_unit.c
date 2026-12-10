@@ -54,6 +54,7 @@ static const char sFldPartyScriptPaths[11][0x20] = // 006837b0
 #include "Kosaka/Field/k_majorIds.h"
 #include "Kosaka/Field/k_minorIds.h"
 #include "g_flags.h"
+#include "Graphics/Model/mdlEffectIds.h"
  
 
 extern const char sFldPartyScriptPaths[][0x20]; /* the party members' field script paths, by pcId */
@@ -503,7 +504,7 @@ s32 K_FldUnit_SetupPcUnits(void)
                     if (gFldUnitsPc[i].mdl->attachedWpns[j].wpnMdl != NULL)
                     {
                         gFldUnitsPc[i].wpnAnimId[j] = gFldUnitsPc[i].mdl->attachedWpns[j].wpnMdl->runtimeData.cueState.mode;
-                        mdlSetEffectLayer(gFldUnitsPc[i].mdl->attachedWpns[j].wpnMdl, 3);
+                        mdlSetEffectLayer(gFldUnitsPc[i].mdl->attachedWpns[j].wpnMdl, MDL_EFFECT_LAYER_FRONT);
                     }
                 }
             }
@@ -1035,7 +1036,7 @@ void K_FldUnit_SuspendThinkTasks(void)
 
         if (unit->thinkTask != NULL)
         {
-            kwlnTaskEnableFlags(unit->thinkTask, 0x20, 0);
+            kwlnTaskEnableFlags(unit->thinkTask, 0x20, KWLNTASK_SCOPE_SELF);
         }
     }
     for (i = 0; i < FLDUNIT_EC_MAX; i++)
@@ -1044,7 +1045,7 @@ void K_FldUnit_SuspendThinkTasks(void)
 
         if (unit->thinkTask != NULL)
         {
-            kwlnTaskEnableFlags(unit->thinkTask, 0x20, 0);
+            kwlnTaskEnableFlags(unit->thinkTask, 0x20, KWLNTASK_SCOPE_SELF);
         }
     }
 }
@@ -1832,7 +1833,7 @@ void K_FldObject_CreateModel(FldObject* object, const ResrcVecParam* source, u32
         object->resTypeId = MT_Scene_CreateResModelFld(
             resourceId, mdlClone(K_Field_Get()->dungeonModels[variant]));
         resource = (ResrcModelFld*)MT_Scene_GetRes(object->resTypeId);
-        mdlSetEffectLayer(resource->mdl, 3);
+        mdlSetEffectLayer(resource->mdl, MDL_EFFECT_LAYER_FRONT);
         mdlRotate(resource->mdl, &axis, source->value10c, rwCOMBINEPOSTCONCAT);
         mdlTranslate(resource->mdl, &source->vec100, rwCOMBINEPOSTCONCAT);
         resource->shadowMdl = mdlClone(gFldBaseMdl);

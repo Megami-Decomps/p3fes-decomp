@@ -172,13 +172,13 @@ void bpDialogUpdate(void)
                 {
                     dialog->selection = 0;
                     dialog->flags |= 2;
-                    sdkSndStartStream(0, 0, 0, 1);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                 }
                 else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0)
                 {
                     dialog->selection = 1;
                     dialog->flags |= 2;
-                    sdkSndStartStream(0, 0, 0, 2);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
                 }
             }
         }

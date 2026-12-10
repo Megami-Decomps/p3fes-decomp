@@ -64,7 +64,7 @@ void* kwlnRootUpdateTask(KwlnTask* rootTask)
     {
         case 0:
             H_Pad_Update();
-            if (H_Snd_IsBankSlotReady(0) != 0)
+            if (H_Snd_IsBankSlotReady(HSND_BANK_COMMON_SE) != 0)
             {
                 K_SceneDraw_CreateTasks(rootTask);
                 K_SPipe_Create3DDrwTask(rootTask);
@@ -101,7 +101,7 @@ void* kwlnRootUpdateTask(KwlnTask* rootTask)
         case 2:
             if (work->hmallocTask == NULL)
             {
-                kwlnSetFlags(0x80000000, 0);
+                kwlnSetFlags(KWLN_FLAG_HOLD_DRAW_TASKS, 0);
                 DAT_007ce114 = 1;
                 gmRootCreateTask(rootTask);
             }
@@ -117,7 +117,7 @@ void* kwlnRootUpdateTask(KwlnTask* rootTask)
         case 4:
             return KWLNTASK_STOP;
         case 5:
-            kwlnSetFlags(0x80000000, 0);
+            kwlnSetFlags(KWLN_FLAG_HOLD_DRAW_TASKS, 0);
             work->hmallocTask = hmallocCreateChoiceDataFileSetupTask();
             work->state = 6;
             break;
@@ -158,8 +158,8 @@ KwlnTask* kwlnRootCreateTask()
     }
 
     rootTask = kwlnTaskInit("rootProc", 0, kwlnRootUpdateTask, kwlnRootDestroyTask, work);
-    H_Snd_LoadBankFile(0, 1);
-    H_Snd_LoadBankFile(1, 2);
+    H_Snd_LoadBankFile(HSND_BANK_COMMON_SE, 1);
+    H_Snd_LoadBankFile(HSND_BANK_BATTLE_SE, 2);
 
     return rootTask;
 }
@@ -206,19 +206,19 @@ void* kwlnRootUpdate2DDrawEndTask(KwlnTask* drawEnd2dTask)
 // FUN_00198b50
 KwlnTask* kwlnRootCreate2DDrawBeginTask()
 {
-    return kwlnTaskInit("2D Draw Begin", 4196, kwlnRootUpdate2DDrawBeginTask, NULL, NULL);
+    return kwlnTaskInit("2D Draw Begin", KWLN_PRIO_2D_DRAW_BEGIN, kwlnRootUpdate2DDrawBeginTask, NULL, NULL);
 }
 
 // FUN_00198b90
 KwlnTask* kwlnRootCreate2DDrawBeginPreEndTask()
 {
-    return kwlnTaskInit("2D Draw Pre End", 5231, kwlnRootUpdate2DDrawPreEndTask, NULL, NULL);
+    return kwlnTaskInit("2D Draw Pre End", KWLN_PRIO_2D_DRAW_PRE_END, kwlnRootUpdate2DDrawPreEndTask, NULL, NULL);
 }
 
 // FUN_00198bd0
 KwlnTask* kwlnRootCreate2DDrawEndTask()
 {
-    return kwlnTaskInit("2D Draw End", 5241, kwlnRootUpdate2DDrawEndTask, NULL, NULL);
+    return kwlnTaskInit("2D Draw End", KWLN_PRIO_2D_DRAW_END, kwlnRootUpdate2DDrawEndTask, NULL, NULL);
 }
 
 // FUN_00198c10
@@ -267,19 +267,19 @@ void* kwlnRootUpdate3DOn2DDrawEndTask(KwlnTask* drawEnd3d2dTask)
 // FUN_00198dd0
 KwlnTask* kwlnRootCreate3DOn2DZClearTask()
 {
-    return kwlnTaskInit("3D on 2D Zclear", 5243, kwlnRootUpdate3DOn2DZClearTask, NULL, NULL);
+    return kwlnTaskInit("3D on 2D Zclear", KWLN_PRIO_3D_ON_2D_ZCLEAR, kwlnRootUpdate3DOn2DZClearTask, NULL, NULL);
 }
 
 // FUN_00198e10
 KwlnTask* kwlnRootCreate3DOn2DDrawBeginTask()
 {
-    return kwlnTaskInit("3D on 2D Draw Begin", 5245, kwlnRootUpdate3DOn2DDrawBeginTask, NULL, NULL);
+    return kwlnTaskInit("3D on 2D Draw Begin", KWLN_PRIO_3D_ON_2D_DRAW_BEGIN, kwlnRootUpdate3DOn2DDrawBeginTask, NULL, NULL);
 }
 
 // FUN_00198e50
 KwlnTask* kwlnRootCreate3DOn2DDrawEndTask()
 {
-    return kwlnTaskInit("3D on 2D Draw End", 6320, kwlnRootUpdate3DOn2DDrawEndTask, NULL, NULL);
+    return kwlnTaskInit("3D on 2D Draw End", KWLN_PRIO_3D_ON_2D_DRAW_END, kwlnRootUpdate3DOn2DDrawEndTask, NULL, NULL);
 }
 
 // FUN_00198e90
@@ -337,19 +337,19 @@ void* kwlnRootUpdateEtcDrawEndTask(KwlnTask* etcDrawEndTask)
 // FUN_00199080
 KwlnTask* kwlnRootCreateEtcDrawBeginTask()
 {
-    return kwlnTaskInit("etc Draw Begin", 6323, kwlnRootUpdateEtcDrawBeginTask, NULL, NULL);
+    return kwlnTaskInit("etc Draw Begin", KWLN_PRIO_ETC_DRAW_BEGIN, kwlnRootUpdateEtcDrawBeginTask, NULL, NULL);
 }
 
 // FUN_001990c0
 KwlnTask* kwlnRootCreateEtcDrawTask()
 {
-    return kwlnTaskInit("etc Draw", 6335, kwlnRootUpdateEtcDrawTask, NULL, NULL);
+    return kwlnTaskInit("etc Draw", KWLN_PRIO_ETC_DRAW, kwlnRootUpdateEtcDrawTask, NULL, NULL);
 }
 
 // FUN_00199100
 KwlnTask* kwlnRootCreateEtcDrawEndTask()
 {
-    return kwlnTaskInit("etc Draw End", 7379, kwlnRootUpdateEtcDrawEndTask, NULL, NULL);
+    return kwlnTaskInit("etc Draw End", KWLN_PRIO_ETC_DRAW_END, kwlnRootUpdateEtcDrawEndTask, NULL, NULL);
 }
 
 /* Update of the '<<< show raster >>>' task, the last of the frame's draw list: runs the raster-display call,
@@ -415,7 +415,7 @@ void* kwlnRootUpdateShowRasterTask(KwlnTask* showRasterTask)
 // FUN_00199360
 KwlnTask* kwlnRootCreateShowRasterTask()
 {
-    return kwlnTaskInit("<<< show raster >>>", 7396, kwlnRootUpdateShowRasterTask, NULL, NULL);
+    return kwlnTaskInit("<<< show raster >>>", KWLN_PRIO_SHOW_RASTER, kwlnRootUpdateShowRasterTask, NULL, NULL);
 }
 
 // FUN_001993a0
@@ -429,7 +429,7 @@ void* kwlnRootUpdateDrawBustupTask(KwlnTask* drawBustupTask)
 // FUN_001993d0
 KwlnTask* kwlnRootCreateDrawBustupTask()
 {
-    return kwlnTaskInit("drawBustupProc", 5276, kwlnRootUpdateDrawBustupTask, NULL, NULL);
+    return kwlnTaskInit("drawBustupProc", KWLN_PRIO_DRAW_BUSTUP, kwlnRootUpdateDrawBustupTask, NULL, NULL);
 }
 
 

@@ -13,6 +13,7 @@
 #include "Main/Battle/Result/br_item.h"
 #include "pcId.h"
 #include "Main/Battle/Data/datPersonaTypes.h"
+#include "hsndIds.h"
 
 
 
@@ -285,7 +286,7 @@ void brpSeqUpdate(void)
                         nmMesWindowSetCurrentString(0, PTR_s_Strength_0068ed70[work->firstStatIndex]);
                         nmMesWindowSetCurrentString(1, text);
                         nmMesWindowRequestCurrentMessage(1);
-                        sdkSndStartStream(1, 0, 8, 1);
+                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 8, 1);
                     } else {
                         func_002796b0();
                         work->statStep = 1;
@@ -345,7 +346,7 @@ void brpSeqUpdate(void)
                     nmMesWindowSetCurrentString(0, gSkillNameTable[work->initialSkills[index]]);
                     nmMesWindowRequestCurrentMessage(4);
                     nmMesWindowQueueCurrentChoice(5);
-                    sdkSndStartStream(0, 0, 0, 1);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                     work->skillStep = 4;
                 } else {
                     if (work->cursorRow < 2 && (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) != 0) {
@@ -359,7 +360,7 @@ void brpSeqUpdate(void)
                         } else {
                             func_00279890(work->cursorRow, work->cursorColumn);
                         }
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                     } else if (work->cursorRow < 2 && (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) != 0) {
                         if (work->cursorColumn > 0) {
                             work->cursorColumn--;
@@ -371,7 +372,7 @@ void brpSeqUpdate(void)
                         } else {
                             func_00279890(work->cursorRow, work->cursorColumn);
                         }
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                     } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) != 0) {
                         if (work->cursorRow < 2) {
                             work->cursorRow++;
@@ -383,7 +384,7 @@ void brpSeqUpdate(void)
                         } else {
                             func_00279890(work->cursorRow, work->cursorColumn);
                         }
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                     } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT) != 0) {
                         if (work->cursorRow > 0) {
                             work->cursorRow--;
@@ -395,7 +396,7 @@ void brpSeqUpdate(void)
                         } else {
                             func_00279890(work->cursorRow, work->cursorColumn);
                         }
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                     }
                     if (work->cursorRow == 2) {
                         index = 8;
@@ -583,13 +584,13 @@ void brpSeqUpdate(void)
                             nmMesWindowSetCurrentString(0, gSkillNameTable[work->oldSkillId]);
                             nmMesWindowSetCurrentString(1, gSkillNameTable[work->newSkillId]);
                             nmMesWindowRequestCurrentMessage(0xf);
-                            sdkSndStartStream(1, 0, 8, 3);
+                            sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 8, 3);
                             break;
                         case 1:
                             nmMesWindowSetCurrentString(0, gSkillNameTable[work->oldSkillId]);
                             nmMesWindowSetCurrentString(1, gSkillNameTable[work->newSkillId]);
                             nmMesWindowRequestCurrentMessage(0x10);
-                            sdkSndStartStream(1, 0, 8, 3);
+                            sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 8, 3);
                             break;
                         }
                         datPersonaResetSkill(work->persona, work->oldSkillId);
@@ -755,7 +756,7 @@ void brpSeqStartStatGains(void)
     nmMesWindowSetCurrentString(0, PTR_s_Strength_0068ed70[work->firstStatIndex]);
     nmMesWindowSetCurrentString(1, text);
     nmMesWindowRequestCurrentMessage(1);
-    sdkSndStartStream(1, 0, 8, 1);
+    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 8, 1);
     work->statStep = 0;
     work->state = BRPSEQ_STATE_STAT_GAINS;
 }
@@ -768,7 +769,7 @@ void brpSeqStartSkillLearn(void)
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
     func_00279750();
-    sdkSndStartStream(1, 0, 8, 2);
+    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 8, 2);
     work->skillStep = 0;
     work->state = BRPSEQ_STATE_SKILL_LEARN;
 }
@@ -788,7 +789,7 @@ void brpSeq00273c70(void)
     nmMesWindowRequestCurrentMessage(8);
     nmMesWindowQueueCurrentChoice(9);
     nmMesWindowSetCurrentDefaultChoice(0);
-    sdkSndStartStream(1, 0, 8, 4);
+    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 8, 4);
     work->birthStep = 0;
     work->state = BRPSEQ_STATE_BIRTH;
 }
@@ -914,7 +915,7 @@ void brpSeqFinishSkillLearn(void)
         K_ASSERT(gBrpSeqWork != NULL, 0xb0);
         work = gBrpSeqWork;
         func_00279750();
-        sdkSndStartStream(1, 0, 8, 2);
+        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 8, 2);
         work->skillStep = 0;
         work->state = BRPSEQ_STATE_SKILL_LEARN;
     }

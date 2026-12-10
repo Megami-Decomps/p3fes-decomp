@@ -222,12 +222,12 @@ void opRootUpdateMode(void)
             opRes00266dc0();
             if (sMovieToggle == 0)
             {
-                work->movieTask = H_SfdPlay_CreateTask(work->task, 0x23);
+                work->movieTask = H_SfdPlay_CreateTask(work->task, HSFD_P3CTOP2);
                 sMovieToggle = 1;
             }
             else
             {
-                work->movieTask = H_SfdPlay_CreateTask(work->task, 1);
+                work->movieTask = H_SfdPlay_CreateTask(work->task, HSFD_P3CTOP);
                 sMovieToggle = 0;
             }
             work->mode = OPROOT_MODE_MOVIE_WAIT;
@@ -284,7 +284,7 @@ void opRootUpdateMode(void)
                     opWaitBeginOutro();
                     opTitle00269550();
                     work->selectedItem = 0;
-                    sdkSndStartStream(0, 0, 0, 1);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                     opRootEnterGameSelectMenu();
                 }
             }
@@ -316,7 +316,7 @@ void opRootUpdateMode(void)
             handled = 0;
             if (HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, HPAD_BTN_CROSS))
             {
-                sdkSndStartStream(0, 0, 0, 1);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                 switch (work->selectedItem)
                 {
                 case OPROOT_ITEM_NEW_GAME:
@@ -370,7 +370,7 @@ void opRootUpdateMode(void)
                         {
                             work->selectedItem = 3;
                         }
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                         func_0026da90(work->selectedItem);
                     }
                     else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN))
@@ -387,7 +387,7 @@ void opRootUpdateMode(void)
                         {
                             work->selectedItem = 0;
                         }
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                         func_0026da90(work->selectedItem);
                     }
                 }
@@ -474,7 +474,7 @@ void opRootUpdateMode(void)
             handled = 0;
             if (HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, HPAD_BTN_CROSS))
             {
-                sdkSndStartStream(0, 0, 0, 1);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                 handled = 1;
                 switch (work->selectedItem)
                 {
@@ -512,7 +512,7 @@ void opRootUpdateMode(void)
                         {
                             work->selectedItem = 1;
                         }
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                         func_0026db30(work->selectedItem);
                     }
                     else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN))
@@ -529,7 +529,7 @@ void opRootUpdateMode(void)
                         {
                             work->selectedItem = 0;
                         }
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                         func_0026db30(work->selectedItem);
                     }
                 }

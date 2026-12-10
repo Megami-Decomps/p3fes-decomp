@@ -16,6 +16,7 @@
 #include "Camp/h_camp.h"
 #include "h_sfd_async.h"
 #include "Main/Game/game_support.h"
+#include "Camp/DrawTransition.h"
 
 
 
@@ -100,6 +101,15 @@ typedef struct MaestroCampSpriteSetupWork
 #include "h_fade.h"
 #include "h_sfdply.h"
 #include "rw/rwplcore.h"
+
+/* MaestroPerEffectWork::state of the PerEfect2 cut-in (h_perefect2UpdatePerEfect2DrawTask); states 0 .. 2 are the setup and have no proposal. Names and evidence: the w6-eff enum proposals
+ * and their review (docs/notes/recovery-inventory-64.md). */
+typedef enum PerEfect2State
+{
+    PEREFECT2_READY = 3,   /* parked: the case does nothing, h_perefect2IsPerEfect2Ready tests it */
+    PEREFECT2_START = 4,   /* set by h_perefect2StartPerEfect2: starts the resource tasks and the movie, creates the S-mark sprite task and moves to PLAYING */
+    PEREFECT2_PLAYING = 5  /* draws the closing burst (frames 10 .. 80) and stops */
+} PerEfect2State;
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 #define HSFD_TABLE(base, index) ((u8*)(base) + ((index) * 0x28))
 extern void func_00110650(void* view, s32 from, s32 to);
@@ -519,8 +529,8 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     } else {
                         sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[0]);
                     }
-                    work->streams[0] = hsfdAsyncRequest(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0xf6);
-                    work->streams[1] = hsfdAsyncRequest(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0xf7);
+                    work->streams[0] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0xf6);
+                    work->streams[1] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0xf7);
                     for (i = 0; i <= 0; i++) {
                         work->archive[i].fileMemory = H_Cdvd_ArchiveGetFile(work->cdvd[0], i + 3, &work->archive[i].fileSize);
                         H_Cdvd_CacheAddArchiveEntries("battle/cutin/", work->archive[i].fileMemory);
@@ -537,15 +547,15 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     } else {
                         sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[0]);
                     }
-                    work->streams[0] = hsfdAsyncRequest(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x10c);
-                    work->streams[1] = hsfdAsyncRequest(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x10d);
+                    work->streams[0] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x10c);
+                    work->streams[1] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x10d);
                     if (work->effectIds[1] == 9) {
                         sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->effectIds[1]);
                     } else {
                         sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[1]);
                     }
-                    work->streams[2] = hsfdAsyncRequest(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x113);
-                    work->streams[3] = hsfdAsyncRequest(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x115);
+                    work->streams[2] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x113);
+                    work->streams[3] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x115);
                     for (i = 0; i <= 0; i++) {
                         work->archive[i].fileMemory = H_Cdvd_ArchiveGetFile(work->cdvd[0], i + 4, &work->archive[i].fileSize);
                         H_Cdvd_CacheAddArchiveEntries("battle/cutin/", work->archive[i].fileMemory);
@@ -562,22 +572,22 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     } else {
                         sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[0]);
                     }
-                    work->streams[0] = hsfdAsyncRequest(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x12b);
-                    work->streams[1] = hsfdAsyncRequest(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x12c);
+                    work->streams[0] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x12b);
+                    work->streams[1] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x12c);
                     if (work->effectIds[1] == 9) {
                         sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->effectIds[1]);
                     } else {
                         sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[1]);
                     }
-                    work->streams[2] = hsfdAsyncRequest(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x132);
-                    work->streams[3] = hsfdAsyncRequest(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x133);
+                    work->streams[2] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x132);
+                    work->streams[3] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x133);
                     if (work->effectIds[2] == 9) {
                         sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->effectIds[2]);
                     } else {
                         sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[2]);
                     }
-                    work->streams[4] = hsfdAsyncRequest(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x139);
-                    work->streams[5] = hsfdAsyncRequest(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x13a);
+                    work->streams[4] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x139);
+                    work->streams[5] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x13a);
                     for (i = 0; i <= 0; i++) {
                         work->archive[i].fileMemory = H_Cdvd_ArchiveGetFile(work->cdvd[0], i + 5, &work->archive[i].fileSize);
                         H_Cdvd_CacheAddArchiveEntries("battle/cutin/", work->archive[i].fileMemory);
@@ -593,8 +603,8 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                 switch (work->effectCount) {
                 case 0:
                     sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[0]);
-                    work->streams[0] = hsfdAsyncRequest(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x14d);
-                    work->streams[1] = hsfdAsyncRequest(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x14e);
+                    work->streams[0] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x14d);
+                    work->streams[1] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x14e);
                     for (i = 0; i <= 0; i++) {
                         work->archive[i].fileMemory = H_Cdvd_ArchiveGetFile(work->cdvd[0], i + 3, &work->archive[i].fileSize);
                         H_Cdvd_CacheAddArchiveEntries("battle/cutin/", work->archive[i].fileMemory);
@@ -607,11 +617,11 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     break;
                 case 1:
                     sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[0]);
-                    work->streams[0] = hsfdAsyncRequest(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x15e);
-                    work->streams[1] = hsfdAsyncRequest(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x15f);
+                    work->streams[0] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x15e);
+                    work->streams[1] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x15f);
                     sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[1]);
-                    work->streams[2] = hsfdAsyncRequest(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x161);
-                    work->streams[3] = hsfdAsyncRequest(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x162);
+                    work->streams[2] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x161);
+                    work->streams[3] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x162);
                     for (i = 0; i <= 0; i++) {
                         work->archive[i].fileMemory = H_Cdvd_ArchiveGetFile(work->cdvd[0], i + 4, &work->archive[i].fileSize);
                         H_Cdvd_CacheAddArchiveEntries("battle/cutin/", work->archive[i].fileMemory);
@@ -624,14 +634,14 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     break;
                 case 2:
                     sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[0]);
-                    work->streams[0] = hsfdAsyncRequest(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x172);
-                    work->streams[1] = hsfdAsyncRequest(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x174);
+                    work->streams[0] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x172);
+                    work->streams[1] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x174);
                     sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[1]);
-                    work->streams[2] = hsfdAsyncRequest(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x176);
-                    work->streams[3] = hsfdAsyncRequest(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x178);
+                    work->streams[2] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x176);
+                    work->streams[3] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x178);
                     sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[2]);
-                    work->streams[4] = hsfdAsyncRequest(0, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x17a);
-                    work->streams[5] = hsfdAsyncRequest(0, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x17c);
+                    work->streams[4] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x17a);
+                    work->streams[5] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x17c);
                     for (i = 0; i <= 0; i++) {
                         work->archive[i].fileMemory = H_Cdvd_ArchiveGetFile(work->cdvd[0], i + 5, &work->archive[i].fileSize);
                         H_Cdvd_CacheAddArchiveEntries("battle/cutin/", work->archive[i].fileMemory);
@@ -714,12 +724,12 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                 func_001105d0(work->resourceTasks[2], 1, work->loadedResources[4]);
                 break;
             }
-            work->state = 3;
+            work->state = PEREFECT2_READY;
         }
         break;
-    case 3:
+    case PEREFECT2_READY:
         break;
-    case 4:
+    case PEREFECT2_START:
         switch (work->effectCount) {
         case 0:
             uttmxStartCutIn(work->resourceTasks[0]);
@@ -736,9 +746,9 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
         }
         func_00111530(work->streamTask);
         h_perefect2CreateSMark2SprDrawTask(task, work->effectCount, work->blob);
-        work->state = 5;
+        work->state = PEREFECT2_PLAYING;
         break;
-    case 5:
+    case PEREFECT2_PLAYING:
         if (work->frame >= 10) {
             age = work->frame - 10;
             if (age < 30) {
@@ -865,7 +875,7 @@ KwlnTask* h_perefect2CreatePerEfect2DrawTask(KwlnTask* parent, const u32* config
 // FUN_00119380
 u32 h_perefect2IsPerEfect2Ready(KwlnTask* perEfect2Task)
 {
-    return ((MaestroPerEffectWork*)perEfect2Task->workData)->state == 3;
+    return ((MaestroPerEffectWork*)perEfect2Task->workData)->state == PEREFECT2_READY;
 }
 /* Start the PerEfect2 cut-in: sets the task's state to 4, which h_perefect2UpdatePerEfect2DrawTask turns into the
  * start of the Maestro resource tasks, the stream and the S-mark sprite (state 5). Called once by
@@ -874,7 +884,7 @@ u32 h_perefect2IsPerEfect2Ready(KwlnTask* perEfect2Task)
 // FUN_001193A0
 void h_perefect2StartPerEfect2(KwlnTask* perEfect2Task)
 {
-    ((MaestroPerEffectWork*)perEfect2Task->workData)->state = 4;
+    ((MaestroPerEffectWork*)perEfect2Task->workData)->state = PEREFECT2_START;
 }
 // FUN_001193C0
 u32 func_001193c0(KwlnTask* task)
@@ -904,21 +914,21 @@ void* h_perefect2UpdateSMark2SprDrawTask(KwlnTask* task)
             start.y = -76.0f;
             end.x = 264.0f;
             end.y = 141.0f;
-            h_permixefcStartTransition(&work->animation, 0, 2, 0, start, end, 0, 0, 100.0f, 4, 8);
+            h_permixefcStartTransition(&work->animation, GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, start, end, 0, 0, 100.0f, 4, 8);
             break;
         case 1:
             start.x = 84.0f;
             start.y = -158.0f;
             end.x = 227.0f;
             end.y = 76.0f;
-            h_permixefcStartTransition(&work->animation, 0, 2, 0, start, end, 0, 0, 100.0f, 8, 10);
+            h_permixefcStartTransition(&work->animation, GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, start, end, 0, 0, 100.0f, 8, 10);
             break;
         case 2:
             start.x = 168.0f;
             start.y = -76.0f;
             end.x = 264.0f;
             end.y = 141.0f;
-            h_permixefcStartTransition(&work->animation, 0, 2, 0, start, end, 0, 0, 100.0f, 13, 15);
+            h_permixefcStartTransition(&work->animation, GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, start, end, 0, 0, 100.0f, 13, 15);
             break;
         }
         work->state = 1;

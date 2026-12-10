@@ -95,6 +95,9 @@ typedef enum HsndStartMode
     HSND_START_NAMED_STREAM,
 } HsndStartMode;
 
+/* The bank / channel / slot / stream ids of the sound code live in hsndIds.h (included by units that declare the H_Snd_* functions themselves). */
+#include "hsndIds.h"
+
 /* Retail D_007E42E0: ACSSND backend control, one 0x28-byte record per channel. */
 typedef struct HsndBackendControl
 {

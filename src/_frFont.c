@@ -930,7 +930,7 @@ int frFontStepNodeIntensity(FrFontLineLayout* line, FrFontGlyphData* glyph, u8 s
                     canFade = 0;
                     previousLine->commandValue = remaining - 1;
                 }
-            } else if (H_Snd_IsChannelPlaying(2) != 0) {
+            } else if (H_Snd_IsChannelPlaying(HSND_CHANNEL_VOICE) != 0) {
                 canFade = 0;
             }
             break;
@@ -941,7 +941,7 @@ int frFontStepNodeIntensity(FrFontLineLayout* line, FrFontGlyphData* glyph, u8 s
                     canFade = 0;
                     previousLine->commandValue = remaining - 1;
                 }
-            } else if (H_Snd_IsChannelPlaying(2) != 0) {
+            } else if (H_Snd_IsChannelPlaying(HSND_CHANNEL_VOICE) != 0) {
                 canFade = 0;
             }
             break;
@@ -1091,7 +1091,7 @@ int frFontDrawListEx(FrFontLineLayout* line, u32 mode, u32 unused)
                 }
                 break;
             case FRFONT_WAIT_VOICE_THEN_FRAMES:
-                if (H_Snd_IsChannelPlaying(2) != 0) {
+                if (H_Snd_IsChannelPlaying(HSND_CHANNEL_VOICE) != 0) {
                     ready = 0;
                 } else {
                     delay = line->commandValue;
@@ -1109,7 +1109,7 @@ int frFontDrawListEx(FrFontLineLayout* line, u32 mode, u32 unused)
                 }
                 break;
             case FRFONT_WAIT_AUTO_VOICE:
-                if (H_Snd_IsChannelPlaying(2) != 0) {
+                if (H_Snd_IsChannelPlaying(HSND_CHANNEL_VOICE) != 0) {
                     ready = 0;
                 } else {
                     delay = line->commandValue;
@@ -1156,7 +1156,7 @@ s32 FUN_003b1710(FrFontLineLayout* line)
                 }
                 break;
             case FRFONT_WAIT_VOICE_THEN_FRAMES:
-                if (H_Snd_IsChannelPlaying(2) != 0) {
+                if (H_Snd_IsChannelPlaying(HSND_CHANNEL_VOICE) != 0) {
                     complete = 0;
                 } else {
                     s32 value = line->commandValue;
@@ -1177,7 +1177,7 @@ s32 FUN_003b1710(FrFontLineLayout* line)
                 break;
             }
             case FRFONT_WAIT_AUTO_VOICE:
-                if (H_Snd_IsChannelPlaying(2) != 0) {
+                if (H_Snd_IsChannelPlaying(HSND_CHANNEL_VOICE) != 0) {
                     complete = 0;
                 } else {
                     s32 value = line->commandValue;

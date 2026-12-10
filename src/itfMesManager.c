@@ -2538,7 +2538,7 @@ u32 itfMesUpdateChoiceInput(ItfMes* object)
         u32 hidden;
         s32 i;
 
-        sdkSndStartStream(0, 0, 0, 1);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
         printf("ok button push\n");
         hidden = selection->hiddenMask;
         visibleIndex = selection->cursor;
@@ -2556,7 +2556,7 @@ u32 itfMesUpdateChoiceInput(ItfMes* object)
     if (selection->bindingCount > 0) {
         s32 index = itfMesFindBoundChoice(selection);
         if (index >= 0) {
-            sdkSndStartStream(0, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
             if (index != selection->cursor) {
                 itfMesPaintChoiceRow(selection->list, selection->cursor, (s16)selection->count, 0);
                 itfMesPaintChoiceRow(selection->list, index, (s16)selection->count, 6);
@@ -2596,7 +2596,7 @@ void itfMesMoveChoiceCursor(ItfMesSelection* selection, int delta)
   }
   selection->cursor = next;
   selection->selected = next;
-  sdkSndStartStream(0, 0, 0, 0);
+  sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
 }
 #pragma push
 /* Removing this loses itfMesFindBoundChoice (MATCH nd0 -> MISMATCH nd21) - measured W161. */

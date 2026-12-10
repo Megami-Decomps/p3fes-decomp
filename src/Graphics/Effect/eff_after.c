@@ -29,6 +29,7 @@
 #include "Main/Battle/Data/datUnit.h"
 #include "pcId.h"
 #include "g_flags.h"
+#include "Graphics/Effect/effAfterIds.h"
 
 #pragma pack(push)
 #pragma pack(2)
@@ -567,17 +568,17 @@ void* effAfterCreateRibbon(RuntimeWork* work, void* ribbonMaterial)
     vertexCount = 0;
     switch (queue->mode)
     {
-    case 0:
+    case AFTER_RIBBON_STRIP:
         sections = queue->config->sectionCount;
         triangleCount = (sections - 1) * 2 + 1;
         vertexCount = sections * 2 + 1;
         break;
-    case 1:
+    case AFTER_RIBBON_TRIPLE:
         sections = queue->config->sectionCount;
         triangleCount = sections * 4 + 4;
         vertexCount = sections * 3 + 6;
         break;
-    case 2:
+    case AFTER_RIBBON_LAYOUT_2:
         sections = queue->config->sectionCount;
         triangleCount = sections * 4 + 4;
         vertexCount = sections * 3 + 6;
@@ -587,7 +588,7 @@ void* effAfterCreateRibbon(RuntimeWork* work, void* ribbonMaterial)
     triangle = geometry->triangles;
     switch (queue->mode)
     {
-    case 0:
+    case AFTER_RIBBON_STRIP:
         for (i = 0; i < queue->config->sectionCount - 1; i++)
         {
             s32 next;
@@ -603,7 +604,7 @@ void* effAfterCreateRibbon(RuntimeWork* work, void* ribbonMaterial)
         v = i * 2;
         func_00493210(geometry, &triangle[0], v, v + 1, v + 2);
         break;
-    case 1:
+    case AFTER_RIBBON_TRIPLE:
     {
         s32 section;
         u16 stripVertex;
@@ -642,7 +643,7 @@ void* effAfterCreateRibbon(RuntimeWork* work, void* ribbonMaterial)
         }
     }
     break;
-    case 2:
+    case AFTER_RIBBON_LAYOUT_2:
     {
         s32 section;
         u16 stripVertex;
@@ -694,7 +695,7 @@ void* effAfterCreateRibbon(RuntimeWork* work, void* ribbonMaterial)
         }
         switch (queue->mode)
         {
-        case 0:
+        case AFTER_RIBBON_STRIP:
             color = geometry->preLitLum;
             for (index = 0; index < queue->config->sectionCount;)
             {
@@ -725,7 +726,7 @@ void* effAfterCreateRibbon(RuntimeWork* work, void* ribbonMaterial)
                 }
             }
             break;
-        case 1:
+        case AFTER_RIBBON_TRIPLE:
         {
             s32 k;
             RwRGBA* c;
@@ -742,7 +743,7 @@ void* effAfterCreateRibbon(RuntimeWork* work, void* ribbonMaterial)
             }
         }
         break;
-        case 2:
+        case AFTER_RIBBON_LAYOUT_2:
         {
             s32 k;
             RwRGBA* c;
@@ -765,7 +766,7 @@ void* effAfterCreateRibbon(RuntimeWork* work, void* ribbonMaterial)
         {
             switch (queue->mode)
             {
-            case 0:
+            case AFTER_RIBBON_STRIP:
                 uv = geometry->texCoords[0];
                 for (index = 0; index < queue->config->sectionCount;)
                 {
@@ -805,7 +806,7 @@ void* effAfterCreateRibbon(RuntimeWork* work, void* ribbonMaterial)
                     }
                 }
                 break;
-            case 1:
+            case AFTER_RIBBON_TRIPLE:
                 uv = geometry->texCoords[0];
                 sections = cfg->sectionCount;
                 lastIndex = sections * 3 + 6;
@@ -861,7 +862,7 @@ void* effAfterCreateRibbon(RuntimeWork* work, void* ribbonMaterial)
                     }
                 }
                 break;
-            case 2:
+            case AFTER_RIBBON_LAYOUT_2:
                 uv = geometry->texCoords[0];
                 sections = cfg->sectionCount;
                 lastIndex = sections * 3 + 6;
@@ -1050,7 +1051,7 @@ void effAfterRebuildTrailMesh(void* work, RpGeometry** geometry)
     {
         switch (queue->mode)
         {
-        case 0:
+        case AFTER_RIBBON_STRIP:
         {
             s32 i;
             RwRGBA* col;
@@ -1089,7 +1090,7 @@ void effAfterRebuildTrailMesh(void* work, RpGeometry** geometry)
             }
         }
         break;
-        case 1:
+        case AFTER_RIBBON_TRIPLE:
         {
             colors = (*geometry)->preLitLum;
             func_001ed0f0(work, 0, 0.0f, colors);
@@ -1135,7 +1136,7 @@ void effAfterRebuildTrailMesh(void* work, RpGeometry** geometry)
         }
         break;
 
-        case 2:
+        case AFTER_RIBBON_LAYOUT_2:
         {
             s32 i;
             s32 k;
@@ -1184,7 +1185,7 @@ void effAfterRebuildTrailMesh(void* work, RpGeometry** geometry)
     {
         switch (queue->mode)
         {
-        case 0:
+        case AFTER_RIBBON_STRIP:
         {
             RwV3d* end;
 
@@ -1217,7 +1218,7 @@ void effAfterRebuildTrailMesh(void* work, RpGeometry** geometry)
             }
         }
         break;
-        case 1:
+        case AFTER_RIBBON_TRIPLE:
         {
             countOrAddress = queue->config->sectionCount * 3 + 6;
             vertexCursor = (*geometry)->morphTarget->verts;
@@ -1231,7 +1232,7 @@ void effAfterRebuildTrailMesh(void* work, RpGeometry** geometry)
             }
         }
         break;
-        case 2:
+        case AFTER_RIBBON_LAYOUT_2:
         {
             countOrAddress = queue->config->sectionCount * 3 + 6;
             vertexCursor = (*geometry)->morphTarget->verts;
@@ -1250,7 +1251,7 @@ void effAfterRebuildTrailMesh(void* work, RpGeometry** geometry)
     {
         switch (queue->mode)
         {
-        case 0:
+        case AFTER_RIBBON_STRIP:
         {
             RwV3d* out;
             u32 cache;
@@ -1363,7 +1364,7 @@ void effAfterRebuildTrailMesh(void* work, RpGeometry** geometry)
             }
         }
         break;
-        case 1:
+        case AFTER_RIBBON_TRIPLE:
         {
             countOrAddress = queue->config->sectionCount * 3 + 6;
             vertexCursor = (*geometry)->morphTarget->verts;
@@ -1480,7 +1481,7 @@ void effAfterRebuildTrailMesh(void* work, RpGeometry** geometry)
             }
         }
         break;
-        case 2:
+        case AFTER_RIBBON_LAYOUT_2:
         {
             halfWidth = queue->config->width / 2.0f;
             cameraPosition = &((RwFrame*)((RwObject*)kwlnGetMainCamera())->parent)->modelling.pos;
@@ -1764,10 +1765,10 @@ void effAfterRunCommands(RuntimeCommandWork* work, u32* unused)
     {
         switch (*cursor)
         {
-        case 0:
+        case AFTER_CMD_END:
             stop = 1;
             break;
-        case 1:
+        case AFTER_CMD_WAIT:
             if ((~work->flags & 1) != 0)
             {
                 if ((((u32)(cursor + 1) >> 1) & 1) != 0)
@@ -1805,21 +1806,21 @@ void effAfterRunCommands(RuntimeCommandWork* work, u32* unused)
                 stop = 0;
             }
             break;
-        case 0x100:
+        case AFTER_CMD_TRAIL_ON:
             work->flags |= 2;
             cursor++;
             break;
-        case 0x101:
+        case AFTER_CMD_TRAIL_OFF:
             work->flags &= ~2;
             cursor++;
             break;
-        case 0x102:
+        case AFTER_CMD_CLEAR_TRAIL:
             target = work->target;
             target->completedFlags = 0;
             target->state = 0;
             cursor++;
             break;
-        case 0x200:
+        case AFTER_CMD_FADE_START:
             switch (work->delay)
             {
             case 0:
@@ -1831,11 +1832,11 @@ void effAfterRunCommands(RuntimeCommandWork* work, u32* unused)
             }
             cursor++;
             break;
-        case 0x201:
+        case AFTER_CMD_SET_FADE_DELAY:
             work->delay = (s16)cursor[1];
             cursor += 2;
             break;
-        case 0x202:
+        case AFTER_CMD_SET_FADE_DURATION:
             if ((((u32)(cursor + 1) >> 1) & 1) != 0)
             {
                 durationParts = duration.halves;
@@ -1849,7 +1850,7 @@ void effAfterRunCommands(RuntimeCommandWork* work, u32* unused)
             work->duration = duration.value;
             cursor += 3;
             break;
-        case 0x400:
+        case AFTER_CMD_MODEL_SPACE:
             work->flags |= 8;
             cursor++;
             break;

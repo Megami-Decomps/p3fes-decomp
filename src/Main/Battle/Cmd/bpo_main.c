@@ -69,7 +69,7 @@ void FUN_00251f40(s32 mode)
     bpTexSetQuadFrame(work->quads[0], frame);
     bpTexSetQuadFrame(work->quads[1], frame);
     bpTexSetQuadFrame(work->quads[2], frame);
-    sdkSndStartStream(1, 0xf, 2, 0xf);
+    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0xf, 2, 0xf);
     work->timer = 0;
     flags = work->flags | 1;
     work->flags = flags;

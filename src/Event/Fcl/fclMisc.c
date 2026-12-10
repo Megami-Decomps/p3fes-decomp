@@ -1829,7 +1829,7 @@ s32 psModelUpdateTask(KwlnTask *task)
             work->state = 3;
     case 3:
             if (mdlStreamRead(work->handle) != 0) {
-                mdlSetEffectLayer(work->handle, 8);
+                mdlSetEffectLayer(work->handle, MDL_EFFECT_LAYER_IMMEDIATE);
                 work->state = 4;
                 work->flags |= 1;
                 if (work->pendingPersonaId != 0) {

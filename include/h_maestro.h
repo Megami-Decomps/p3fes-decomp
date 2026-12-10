@@ -112,6 +112,15 @@ typedef struct MaestroRenderNode
 
 extern MaestroBlobNode* gCampResources[14];
 
+/* MaestroResourceWork::state of a cut-in resource task (uttmxUpdateCutInDrawTask). Names and evidence: the w6-eff enum proposals and their review (docs/notes/recovery-inventory-64.md). */
+typedef enum MaestroCutInState
+{
+    MAESTRO_CUTIN_INIT = 0,    /* Provisional name: a one-shot setup state: the name describes the body, no retail name. state 0 of uttmxUpdateCutInDrawTask builds the parsed resources and brushes from the frame records */
+    MAESTRO_CUTIN_PARSED = 1,  /* Provisional name: the state only moves to LOADED: "parsed" is the body of state 0, not of this state. only moves to LOADED */
+    MAESTRO_CUTIN_LOADED = 2,  /* uttmxIsCutInLoaded tests state >= 2; uttmxStartCutIn turns it into PLAYING */
+    MAESTRO_CUTIN_PLAYING = 3  /* uttmxDrawCutInFrame and uttmxAdvanceCutInFrame only act in it */
+} MaestroCutInState;
+
 typedef enum
 {
     HMAESTRO_STATE_INITCDVD,

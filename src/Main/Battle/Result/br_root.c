@@ -416,7 +416,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
 
             if ((work->flags & 2) != 0)
             {
-                sdkSndStartStream(1, 0, 6, 14);
+                sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 6, 14);
                 func_001f4930(work->cardTask);
             }
             else
@@ -755,7 +755,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     nmMesWindowCloseCurrent(0);
                     nmMesWindowSetCurrentValue(0, datPersonaGetHeroStockCapacity() & 0xffff, ITF_MES_VAR_NUMBER);
                     nmMesWindowRequestCurrentMessage(4);
-                    sdkSndStartStream(1, 0, 8, 0);
+                    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 8, 0);
                     work->phase = 3;
                     break;
 
@@ -1909,7 +1909,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
                         break;
                 }
             }
-            sdkSndStartStream(1, 0, 6, 1);
+            sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 6, 1);
             if (doubled != 0)
             {
                 work->state = 0xd;
@@ -1927,7 +1927,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             {
                 break;
             }
-            sdkSndStartStream(1, 0xf, 6, 0xd);
+            sdkSndStartStream(HSND_BANK_BATTLE_SE, 0xf, 6, 0xd);
             func_0023f1d0();
             func_0023cda0();
             nmMesWindowRequestCurrentMessage(5);
@@ -2008,7 +2008,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
                 break;
             }
             func_0023f010();
-            sdkSndStartStream(1, 2, 6, 0xd);
+            sdkSndStartStream(HSND_BANK_BATTLE_SE, 2, 6, 0xd);
             if (work->unk_e4 == 0)
             {
                 func_0023ca10();

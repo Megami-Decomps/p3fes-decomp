@@ -3095,7 +3095,7 @@ u32 K_Cmd_CHANGE_DUNGEON_FLOOR_AT_ENTRY(void)
         task = unit->thinkTask;
         if (task != NULL)
         {
-            kwlnTaskEnableFlags(task, KWLNTASK_FLAG_SUSPENDED, 0);
+            kwlnTaskEnableFlags(task, KWLNTASK_FLAG_SUSPENDED, KWLNTASK_SCOPE_SELF);
         }
     }
 

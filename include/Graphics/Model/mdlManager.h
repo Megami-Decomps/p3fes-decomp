@@ -16,26 +16,50 @@ typedef struct HCdvd HCdvd;
 #define MDL_READASYNC 0x00
 #define MDL_READSYNC  0x01
 
+/* Model::flags. Names and evidence of the additions: the w6-mdl enum proposals and their review (docs/notes/recovery-inventory-64.md); the low rows (one code path each) keep neutral `UNK` names: the proposed names are in their comments. */
 #define MDL_FLAG_FULLSHADOW  (1 << 0)  // 0x01
 #define MDL_FLAG_NODRAW      (1 << 1)  // 0x02.   Don't draw the model
+#define MDL_FLAG_ATTACHED    (1 << 2)  // 0x04.   Set on every attached weapon model by the attached-weapon creators; mdlDraw skips the model's own mdlUpdate because the owner's mdlUpdate updates the weapons recursively
 #define MDL_FLAG_ZTEST       (1 << 3)  // 0x08.   Depth testing
 #define MDL_FLAG_ZWRITE      (1 << 4)  // 0x10
-#define MDL_FLAG_UNK20       (1 << 5)  // 0x20
+#define MDL_FLAG_SPECIAL_TRANS (1 << 5) // 0x20.  mdlSetSpecialTransparency / mdlClearSpecialTransparency (retail string 'tokushu trans on' in mt_sceneFunc.c): mdlDraw takes the mdlDrawSpecialTransparent path while it is set and the alpha is not 255; attached weapons mirror it. Was MDL_FLAG_UNK20
 #define MDL_FLAG_CULLFRONT   (1 << 6)  // 0x40.   Use 'rwCULLMODEFRONT', otherwise 'rwCULLMODEBACK'
+#define MDL_FLAG_KEEP_EFFECT_COLOR (1 << 7) // Provisional name: the bit is one branch in mdlDraw (colour not pushed into the effect lists): "keep" may be the inverse of the retail intent. 0x80. mdlDraw does not push the model colour into the effect lists / slot resources and does not multiply the cue tint in while it is set
 #define MDL_FLAG_FOG         (1 << 8)  // 0x100.  Enable fog for the model
+#define MDL_FLAG_UNK200 (1 << 9) // Neutral name, the proposed MDL_FLAG_ALPHA_TEST_BLEND is low and not applied: it would be medium with a second reader or the btlUnit setters mapped to a drawing mode (mdlDrawSpecialTransparent is the only reader). 0x200. mdlDrawSpecialTransparent, with 0x400 clear, picks the alpha-blended test (ref 79 / 8 by alpha > 200) instead of the opaque one; nothing more is established
+#define MDL_FLAG_UNK400 (1 << 10) // Neutral name, the proposed MDL_FLAG_ENVMAP_PREPARE is low and not applied: it would be medium with the btlUnit setters mapped to a drawing mode (mdlDrawSpecialTransparent is the only reader). 0x400. mdlDrawSpecialTransparent runs mdlClumpEnableEnvMapState when it is set
 #define MDL_FLAG_STREAMDONE  (1 << 12) // 0x1000
 #define MDL_FLAG_STREAMUNK1  (1 << 13) // 0x2000
 #define MDL_FLAG_STREAMSYNC  (1 << 14) // 0x4000. Synchronous stream read
+#define MDL_FLAG_UNK8000 (1 << 15) // Neutral name, the proposed MDL_FLAG_WEAPON_CHILD is low and not applied: it would be medium with a second reader (the only one skips the weapons' track update loop). 0x8000. set with MDL_FLAG_ATTACHED on the weapons the attached-weapon creators make; mdlDraw tests it to skip the weapons' track update loop
 
+/* MdlAnim::flags. */
 #define MDLANIM_FLAG_LOOP (1 << 0) // 0x01
+#define MDLANIM_FLAG_LAYERED (1 << 1) // Provisional name: "layered" is read from slots 1..3 blending their pose with the previous slot's. 0x02. slots 1 .. 3 are created with it (a hierarchy cloned from slot 0): mdlAnimSlotUpdate blends their pose with the previous slot's, mdlAnimSlotRelease destroys the hierarchy when it is set
 #define MDLANIM_FLAG_FRAMESET (1 << 2) // 0x04. A caller set an explicit frame
+#define MDLANIM_FLAG_SCALE_KEY (1 << 4) // 0x10. Set on all four slots by mdlApplyScaleChunk; mdlAnimSlotUpdate then uses the scale-key hierarchy update
+#define MDLANIM_FLAG_NO_ATTACHMENT (1 << 5) // Provisional name: read once (mdlAnimSlotSet); no setter found. 0x20. mdlAnimSlotSet leaves the slot's pending attachment NULL instead of taking resources->secondary[id]
+#define MDLANIM_FLAG_NO_CUE (1 << 6) // 0x40. mdlAnimSet starts the animation's sound cue only while it is clear
 
+/* MdlLookAt::flags. The bits are read from one controller (mdlHierarchyUpdateWithLookAt); the low rows keep neutral `UNK` names. */
 #define MDLLOOKAT_FLAG_XYZCS    (1 << 5)  // 0x20. Cutscenes
 #define MDLLOOKAT_FLAG_XYZ      (1 << 6)  // 0x40
 #define MDLLOOKAT_FLAG_XY       (1 << 7)  // 0x80
 #define MDLLOOKAT_FLAG_NOTARGET (1 << 8)  // 0x100
-#define MDLLOOKAT_FLAG_UNK200   (1 << 9)  // 0x200
-#define MDLLOOKAT_FLAG_UNK1000  (1 << 12) // 0x1000
+#define MDLLOOKAT_FLAG_MODE_MASK (MDLLOOKAT_FLAG_XYZCS | MDLLOOKAT_FLAG_XYZ | MDLLOOKAT_FLAG_XY | MDLLOOKAT_FLAG_NOTARGET) // Provisional name: derived by this lane: the four named bits XYZCS | XYZ | XY | NOTARGET tested and cleared as a group; "mode" is the proposal's word and NOTARGET is not obviously a mode. 0x1e0. The four mode bits together: the controller tests them as a group and clears them when the look-at ends
+#define MDLLOOKAT_FLAG_SNAP     (1 << 9)  // Provisional name: one controller reads and clears it; the setter mdlLookAtRequestSnap supports "snap" but the retail intent is not shown. 0x200. the controller copies the animated pose rotation straight into lookAt->rot, clears the bit and, with NOTARGET set, clears the mode bits. Was MDLLOOKAT_FLAG_UNK200
+#define MDLLOOKAT_FLAG_UNK400  (1 << 10) // Neutral name, the proposed MDLLOOKAT_FLAG_STARTED is low and not applied: it would be medium with a setter other than the first run without a parent matrix. 0x400. set together with SNAP the first time the controller runs without a parent matrix; cleared when the look-at ends
+#define MDLLOOKAT_FLAG_UNK800 (1 << 11) // Neutral name, the proposed MDLLOOKAT_FLAG_HOLDING_LIMIT is low and not applied: it would be medium with a second reader of the held-at-limit state. 0x800. set while the target is outside the angle limits and the rotation is held at targetRot (MDLLOOKAT_FLAG_UNK1000 enables holding)
+#define MDLLOOKAT_FLAG_UNK1000 (1 << 12) // Neutral name, the proposed MDLLOOKAT_FLAG_HOLD_AT_LIMIT is low and not applied: it would be medium with a setter outside k_event.c (npc look-at) that shows the holding behaviour is the intent. 0x1000. with the target out of range the controller keeps the last in-range rotation instead of clamping. Was MDLLOOKAT_FLAG_UNK1000
+#define MDLLOOKAT_FLAG_POSE_BUILT_WITH_LOOKAT (1 << 14) // Provisional name: the name describes the data flow (set / cleared by mdlAnimSlotUpdate, read by mdlDrawPlanarShadow), not a retail word. 0x4000. mdlAnimSlotUpdate sets it when the pose was built by the look-at variant and clears it otherwise; mdlDrawPlanarShadow reads it to build the shadow pose the same way
+
+/* Model::shadowFlags (mdlDrawPlanarShadow). Bit 0x10 is not used. */
+#define MDL_SHADOW_FLAG_DIRECTIONAL_LIGHT (1 << 0) // Provisional name: "directional" is read from the light frame mdlDrawPlanarShadow picks (one function). 0x01. with it (and 0x20 clear) the light frame is the directional light, else the ambient light frame
+#define MDL_SHADOW_FLAG_SMOOTH_LIGHT      (1 << 1) // Provisional name: "smooth" is the slerp with shadowLightBlend vs snapping (one function). 0x02. the shadow light rotation follows the light with shadowLightBlend / shadowLightMaxAngle instead of snapping to it
+#define MDL_SHADOW_FLAG_STRAIGHT_DOWN     (1 << 2) // Provisional name: the fixed quaternion (0.707, 0, 0, 0.707) is read as "light straight down"; the axis convention is not checked. 0x04. with 0x02 the target light rotation is the fixed quaternion (0.707, 0, 0, 0.707): light straight down
+#define MDL_SHADOW_FLAG_COLOR_SCALE       (1 << 3) // Provisional name: "colour scale" is the word of the callee mdlClumpApplyMatColorScale that receives the bit. 0x08. the colour-scale flag passed to mdlClumpApplyMatColorScale for the shadow draw
+#define MDL_SHADOW_FLAG_UNK20     (1 << 5) // Neutral name, the proposed MDL_SHADOW_FLAG_AMBIENT_FRAME is low and not applied: it would be medium with why btlVoice sets it together with 0x80 (the pair's purpose). 0x20. forces the ambient light frame instead of the directional one; btlVoice sets it together with 0x80
+#define MDL_SHADOW_FLAG_UNK80  (1 << 7) // Neutral name, the proposed MDL_SHADOW_FLAG_FORCE_ALPHA_TEST is low and not applied: it would be medium with why btlVoice sets it together with 0x20 (the pair's purpose). 0x80. mdlDrawPlanarShadow skips the alpha-test variant chosen by the clump state's list 2 / 5
 
 typedef enum
 {
@@ -44,6 +68,7 @@ typedef enum
     MODEL_TYPE_PERSONA,     // PS*.RMD    - "MODEL/PERSONA/"
     MODEL_TYPE_FLD,         // Every field models
     MODEL_TYPE_NPC,         // N*.RMD     - "MODEL/NPC/"
+    MODEL_TYPE_EFFECT = 6,  // The effect's private model: mdlEffectCreateUniqueModel searches mdlSearch(6, id) for a free id and creates it with mdlCreateFromRmdMemory(6, id, ...)
     MODEL_TYPE_WEAPON = 7,  // WP*.RMD    - "MODEL/WEAPON/"
     MODEL_TYPE_ENEMYSYMBOL, // ES*.RMD    - "MODEL/SYMBOL/"
     MODEL_TYPE_FLDCHAR,     // FC_*_*.RMD - "MODEL/FIELD/"
@@ -52,6 +77,51 @@ typedef enum
 
     MODEL_TYPE_MAX = 12
 } ModelType;
+
+#define MDL_ANIM_SLOT_COUNT     4 // Model::animSlots[4]: the loop bound of mdlInit, mdlUpdate, mdlCopy and mdlDraw
+#define MDL_ATTACHED_WPN_COUNT  5 // Model::attachedWpns[5]: the loop bound of mdlUpdate, mdlDraw, mdlAnimSet, mdlDrawPlanarShadow, mdlSetEffectLayer and mdlSetAttachedWpnParentMatrix
+
+/* The attached weapon slot (the index of Model::attachedWpns) the weapon attachers fill: a battle character carries its right / left hand weapons in slots 0 / 1 (mdlFileAttachBtlCharWeapons),
+ * the field party and event models carry them in slots 3 / 4 (mdlFileAttachPcNpcWeapons). Slot 2 has no proposal. */
+typedef enum MdlWpnSlot
+{
+    MDL_WPN_SLOT_BTL_RIGHT = 0,
+    MDL_WPN_SLOT_BTL_LEFT = 1,
+    MDL_WPN_SLOT_FLD_RIGHT = 3,
+    MDL_WPN_SLOT_FLD_LEFT = 4
+} MdlWpnSlot;
+
+/* The helper id (the key of mdlGetHelperMatrix / MdlAttachedWpn::helperId) of the weapon attach points: the 'per3HelperId' user data of the model's frames provides the helper table. */
+typedef enum MdlHelperId
+{
+    MDL_HELPER_RIGHT_HAND = 500, /* the right hand weapon's attach point of the owner (slot 3 / slot 0) */
+    MDL_HELPER_LEFT_HAND = 501   /* the left hand weapon's attach point (slot 4 / slot 1) */
+} MdlHelperId;
+
+/* The chunk ids of an RMD stream: the case labels of mdlStreamParseChunks (and, for the four material animation channels, of mdlMatAnimReadChunk's switch). 0x10 .. 0x2b are
+ * RenderWare stream ids, the 0xf0f000xx ids are the game's own. */
+typedef enum MdlRmdChunk
+{
+    MDL_RMD_CHUNK_CLUMP = 0x10,                   /* RpClumpStreamRead */
+    MDL_RMD_CHUNK_TEXTURE_DICTIONARY = 0x16,      /* RwTexDictionaryStreamRead / the async texture request (rwID_TEXDICTIONARY) */
+    MDL_RMD_CHUNK_ANIMATION = 0x1b,               /* a hierarchical animation clip -> anim table entry (RtAnimAnimationStreamRead) */
+    MDL_RMD_CHUNK_PI_TEXTURE_DICTIONARY = 0x23,   /* Provisional name: "PI" (platform independent) is read from the vendor callee RtPITexDictionaryStreamRead. RtPITexDictionaryStreamRead (platform-independent texture dictionary) */
+    MDL_RMD_CHUNK_UV_ANIM_DICTIONARY = 0x2b,      /* the 'UVAnim' dictionary (the descriptor DAT_0077e4e0 holds that string and 0x2b) */
+    MDL_RMD_CHUNK_EMPTY_CLIP = 0xf0f00001,        /* installs the DAT_009571d0 placeholder clip in the current entry */
+    MDL_RMD_CHUNK_NEXT_SLOT = 0xf0f00002,         /* stream->layer++, index = 0 */
+    MDL_RMD_CHUNK_CLONE_CLIP = 0xf0f00003,        /* the entry copies clip / material track / UV track / effect list of the entry named by a u16 */
+    MDL_RMD_CHUNK_NEXT_ENTRY = 0xf0f00004,        /* stream->index++ */
+    MDL_RMD_CHUNK_CLIP_ENTRY = 0xf0f00005,        /* a raw MdlAnimEntry record read into the table */
+    MDL_RMD_CHUNK_MATRIX_TABLE = 0xf0f00006,      /* Provisional name: "matrix table" is read from one use (mdlGetHelperMatrix); the 0x50-byte entries mix rtAnim, flags and matrix. a reference-counted table of 0x50-byte entries (rtAnim, flags, matrix): runtimeData.refCountedData; used by mdlGetHelperMatrix */
+    MDL_RMD_CHUNK_SCALE = 0xf0f00070,             /* MdlScaleChunk (0x2b8 bytes) applied by mdlApplyScaleChunk */
+    MDL_RMD_CHUNK_MATANIM_CHANNEL0 = 0xf0f00080,  /* Provisional name: "channel" is the proposal's word for the four material colour track variants of mdlMatAnimReadChunk; what distinguishes them is not read. material colour track channel 0 (mdlMatAnimReadChunk's switch) */
+    MDL_RMD_CHUNK_MATANIM_CHANNEL1 = 0xf0f00081,  /* Provisional name: see CHANNEL0. channel 1 */
+    MDL_RMD_CHUNK_MATANIM_CHANNEL2 = 0xf0f00082,  /* Provisional name: see CHANNEL0. channel 2 */
+    MDL_RMD_CHUNK_MATANIM_CHANNEL3 = 0xf0f00083,  /* Provisional name: see CHANNEL0 (this channel has no apply function in the dispatch table). channel 3 */
+    MDL_RMD_CHUNK_EFFECT_DATA = 0xf0f000e0,       /* the effect (EPL) data block for a matrix index range, added to an effect list (mdlEffectListAddData / AddSharedNode) */
+    MDL_RMD_CHUNK_ATTACHMENT_DATA = 0xf0f000e1,   /* the attachment (AfPack) data: mdlCreateSharedWrapper in the slot's secondary[index] */
+    MDL_RMD_CHUNK_CAPACITY = 0xf0f000f0           /* the u16 clip count of the current slot (stream->capacities[layer]) */
+} MdlRmdChunk;
 
 typedef struct Model Model;
 
@@ -280,7 +350,7 @@ struct Model
     struct KClumpFreeState* clumpState; // 0xe0. Clump render state (K_Clump_CreateBuckets(clump), NULL when the clump has nothing to track; freed in mdlDestroy): mdlDrawPlanarShadow (planar shadow) and mdlDrawSpecialTransparent pick the alpha test from its material lists, k_sceneDraw tests it with func_001a7660 / K_Clump_StateFlagIsSet
     u32 gsAlpha1Reg;                // 0xe4. ALPHA_1 GS register value to set
     u32 gsTest1Reg;                 // 0xe8. TEST_1 GS register value to set
-    MdlAnimSlot animSlots[4];       // 0xec
+    MdlAnimSlot animSlots[MDL_ANIM_SLOT_COUNT]; // 0xec
     union
     {
         void* unk_35c;              // 0x35c
@@ -300,7 +370,7 @@ struct Model
     u8 pad3ab;                      // 0x3ab
     f32 shadowLightBlend;           // 0x3ac. Per-frame slerp weight toward the light rotation (1.0 takes it at once); set by the battle code
     f32 shadowLightMaxAngle;        // 0x3b0. Largest turn per frame (radians) toward the light rotation
-    MdlAttachedWpn attachedWpns[5]; // 0x3b4. Only for 'MODEL_TYPE_BTLCHAR'
+    MdlAttachedWpn attachedWpns[MDL_ATTACHED_WPN_COUNT]; // 0x3b4. Only for 'MODEL_TYPE_BTLCHAR'
     MdlRuntimeData runtimeData;      // 0x3f0
     Model* next;                    // 0x420
     Model* prev;                    // 0x424

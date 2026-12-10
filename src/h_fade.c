@@ -537,7 +537,7 @@ static void H_Fade_Day()
                 sFadeDayTmx = NULL;
             }
 
-            sFadeDayTmxRequest = hsfdAsyncRequest(0, "camp/camp/i_time25_01.tmx",
+            sFadeDayTmxRequest = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "camp/camp/i_time25_01.tmx",
                                                  NULL, 0, NULL, NULL, 0, NULL,
                                                  NULL, NULL, "h_fade.c", 0x223);
             sFadeState = HFADE_STATE_MAESTROIN;

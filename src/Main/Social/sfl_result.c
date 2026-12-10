@@ -700,7 +700,7 @@ void brRewardAnimateCurrentEntry(void)
     if (work->personaCursor == work->personaCount - 1) {
         work->flags |= 0x40;
     }
-    sdkSndStartStream(1, 0, 6, 10);
+    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 6, 10);
 }
 
 // FUN_001f7030
@@ -898,7 +898,7 @@ void brRewardApplySuitCard(void)
         s32 option;
 
         printf("sword\n");
-        sdkSndStartStream(1, 0, 6, 6);
+        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 6, 6);
         table = func_00209c40();
         printf("rank %d\n", card->minorId);
         options = table[card->minorId].options;
@@ -933,7 +933,7 @@ void brRewardApplySuitCard(void)
         u32 draw;
 
         printf("coin\n");
-        sdkSndStartStream(1, 0, 6, 7);
+        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 6, 7);
         table = func_00209c80();
         printf("rank %d\n", card->minorId);
         options = table[card->minorId].options;
@@ -975,7 +975,7 @@ void brRewardApplySuitCard(void)
         s32 draw;
 
         printf("wand\n");
-        sdkSndStartStream(1, 0, 6, 8);
+        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 6, 8);
         table = func_00209cc0();
         printf("rank %d\n", card->minorId);
         options = table[card->minorId].options;
@@ -1044,7 +1044,7 @@ void brRewardApplySuitCard(void)
         table = func_00209d00();
         printf("rank %d\n", card->minorId);
         options = table[card->minorId].options;
-        sdkSndStartStream(1, 0, 6, 9);
+        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 6, 9);
         work->activeEffect = FUN_0034fcd0(sflResGetBaseDataFile(1));
         work->flags |= 0x800;
         total = 0;

@@ -15,6 +15,8 @@ typedef void (*MdlVoidFnU32)(unsigned int);
 #include "temporary.h"
 #include "rw/rtquat.h"
 #include "pcId.h"
+#include "hsndIds.h"
+#include "GameIds/itemIds.h"
 
 
 
@@ -316,15 +318,15 @@ u32 pcId;
     weaponModel = datGetEquipmentId(pcId, datGetEquipmentIdx(pcId, EQUIPMENT_TYPE_WEAPON));
     switch (pcId)
     {
-    case 1:
+    case PC_HERO:
         weaponType = (u8)datCalcGetHeldWeaponType(datGetUnit(PC_HERO));
         if (weaponType != WEAPON_TYPE_FIST && weaponType != WEAPON_TYPE_GUN)
         {
-            func_00319490(mdl, 3, 10, weaponModel, 0);
+            func_00319490(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPONH, weaponModel, 0);
         }
         else
         {
-            if (mdlSearch(7, weaponModel, 0) == 0)
+            if (mdlSearch(MODEL_TYPE_WEAPON, weaponModel, 0) == 0)
             {
                 if (weaponType != WEAPON_TYPE_GUN)
                 {
@@ -334,14 +336,14 @@ u32 pcId;
                 {
                     sprintf(path, "%sweapon/wp%03X_R.RMD", MODEL_PATH, weaponModel);
                 }
-                func_003192a0(mdl, 3, 7, weaponModel, path, 0);
+                func_003192a0(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, path, 0);
             }
             else
             {
-                func_00319490(mdl, 3, 7, weaponModel, 0);
+                func_00319490(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
             }
             leftModel = weaponModel + 0x3e8;
-            if (mdlSearch(7, leftModel, 0) == 0)
+            if (mdlSearch(MODEL_TYPE_WEAPON, leftModel, 0) == 0)
             {
                 if (weaponType != WEAPON_TYPE_GUN)
                 {
@@ -351,104 +353,104 @@ u32 pcId;
                 {
                     sprintf(path, "%sweapon/wp%03X_L.RMD", MODEL_PATH, weaponModel);
                 }
-                func_003192a0(mdl, 4, 7, leftModel, path, 0);
+                func_003192a0(mdl, MDL_WPN_SLOT_FLD_LEFT, MODEL_TYPE_WEAPON, leftModel, path, 0);
                 hasLeft = 1;
             }
             else
             {
-                func_00319490(mdl, 4, 7, leftModel, 0);
+                func_00319490(mdl, MDL_WPN_SLOT_FLD_LEFT, MODEL_TYPE_WEAPON, leftModel, 0);
                 hasLeft = 1;
             }
         }
         hasMain = 1;
         break;
-    case 2:
-        func_00319490(mdl, 3, 7, weaponModel, 0);
+    case PC_YUKARI:
+        func_00319490(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         hasMain = 1;
         break;
-    case 3:
-        if (mdlSearch(7, weaponModel, 0) == 0)
+    case PC_AIGIS:
+        if (mdlSearch(MODEL_TYPE_WEAPON, weaponModel, 0) == 0)
         {
             sprintf(path, "%sweapon/wp%03X_R.RMD", MODEL_PATH, weaponModel);
-            func_003192a0(mdl, 3, 7, weaponModel, path, 0);
+            func_003192a0(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, path, 0);
         }
         else
         {
-            func_00319490(mdl, 3, 7, weaponModel, 0);
+            func_00319490(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         }
         rightModel = weaponModel;
         leftModel = rightModel + 0x3e8;
-        if (mdlSearch(7, leftModel, 0) == 0)
+        if (mdlSearch(MODEL_TYPE_WEAPON, leftModel, 0) == 0)
         {
             sprintf(path, "%sweapon/wp%03X_L.RMD", MODEL_PATH, weaponModel);
-            func_003192a0(mdl, 4, 7, leftModel, path, 0);
+            func_003192a0(mdl, MDL_WPN_SLOT_FLD_LEFT, MODEL_TYPE_WEAPON, leftModel, path, 0);
             hasLeft = 1;
         }
         else
         {
-            func_00319490(mdl, 4, 7, leftModel, 0);
+            func_00319490(mdl, MDL_WPN_SLOT_FLD_LEFT, MODEL_TYPE_WEAPON, leftModel, 0);
             hasLeft = 1;
         }
         hasMain = 1;
         break;
-    case 4:
-        func_00319490(mdl, 3, 7, weaponModel, 0);
+    case PC_MITSURU:
+        func_00319490(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         hasMain = 1;
         break;
-    case 5:
-        func_00319490(mdl, 3, 7, weaponModel, 0);
+    case PC_JUNPEI:
+        func_00319490(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         hasMain = 1;
         break;
-    case 7:
-        if (mdlSearch(7, weaponModel, 0) == 0)
+    case PC_AKIHIKO:
+        if (mdlSearch(MODEL_TYPE_WEAPON, weaponModel, 0) == 0)
         {
             sprintf(path, "%sweapon/wp%03X_R.RMD", MODEL_PATH, weaponModel);
-            func_003192a0(mdl, 3, 7, weaponModel, path, 0);
+            func_003192a0(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, path, 0);
         }
         else
         {
-            func_00319490(mdl, 3, 7, weaponModel, 0);
+            func_00319490(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         }
         rightModel = weaponModel;
         leftModel = rightModel + 0x3e8;
-        if (mdlSearch(7, leftModel, 0) == 0)
+        if (mdlSearch(MODEL_TYPE_WEAPON, leftModel, 0) == 0)
         {
             sprintf(path, "%sweapon/wp%03X_L.RMD", MODEL_PATH, weaponModel);
-            func_003192a0(mdl, 4, 7, leftModel, path, 0);
+            func_003192a0(mdl, MDL_WPN_SLOT_FLD_LEFT, MODEL_TYPE_WEAPON, leftModel, path, 0);
             hasLeft = 1;
         }
         else
         {
-            func_00319490(mdl, 4, 7, leftModel, 0);
+            func_00319490(mdl, MDL_WPN_SLOT_FLD_LEFT, MODEL_TYPE_WEAPON, leftModel, 0);
             hasLeft = 1;
         }
         hasMain = 1;
         break;
-    case 8:
-        func_00319490(mdl, 3, 7, weaponModel, 0);
+    case PC_KEN:
+        func_00319490(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         hasMain = 1;
         break;
-    case 9:
+    case PC_SHINJIRO_OR_METIS:
         if (datGetScenarioMode() != 0)
         {
-            if (mdlSearch(7, weaponModel, 0) == 0)
+            if (mdlSearch(MODEL_TYPE_WEAPON, weaponModel, 0) == 0)
             {
                 sprintf(path, "%sweapon/wp%03X_f.RMD", MODEL_PATH, weaponModel);
-                func_003192a0(mdl, 3, 7, weaponModel, path, 0);
+                func_003192a0(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, path, 0);
             }
             else
             {
-                func_00319490(mdl, 3, 7, weaponModel, 0);
+                func_00319490(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
             }
         }
         else
         {
-            func_00319490(mdl, 3, 7, weaponModel, 0);
+            func_00319490(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         }
         hasMain = 1;
         break;
-    case 10:
-        func_00319490(mdl, 3, 7, weaponModel, 0);
+    case PC_KOROMARU:
+        func_00319490(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         hasMain = 1;
         break;
     default:
@@ -456,11 +458,11 @@ u32 pcId;
     }
     if (hasMain == 1)
     {
-        mdl003196d0(mdl, 3, 500);
+        mdl003196d0(mdl, MDL_WPN_SLOT_FLD_RIGHT, MDL_HELPER_RIGHT_HAND);
     }
     if (hasLeft == 1)
     {
-        mdl003196d0(mdl, 4, 501);
+        mdl003196d0(mdl, MDL_WPN_SLOT_FLD_LEFT, MDL_HELPER_LEFT_HAND);
     }
 }
 #pragma pop
@@ -600,11 +602,11 @@ u32 mdlFileAttachBtlCharWeapons(Model* mdl)
         weaponType = (u8)datCalcGetHeldWeaponType(datGetUnit(PC_HERO));
         if (weaponType != WEAPON_TYPE_FIST && weaponType != WEAPON_TYPE_GUN)
         {
-            func_00319490(mdl, 0, 10, weaponModel, 0);
+            func_00319490(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPONH, weaponModel, 0);
         }
         else
         {
-            if (mdlSearch(10, weaponModel, 0) == 0)
+            if (mdlSearch(MODEL_TYPE_WEAPONH, weaponModel, 0) == 0)
             {
                 if (weaponType != WEAPON_TYPE_GUN)
                 {
@@ -614,15 +616,15 @@ u32 mdlFileAttachBtlCharWeapons(Model* mdl)
                 {
                     sprintf(path, "%sweapon/wp%03X_R.RMD", MODEL_PATH, weaponModel);
                 }
-                func_003192a0(mdl, 0, 10, weaponModel, path, 0);
+                func_003192a0(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPONH, weaponModel, path, 0);
             }
             else
             {
-                func_00319490(mdl, 0, 10, weaponModel, 0);
+                func_00319490(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPONH, weaponModel, 0);
             }
             rightId = weaponModel;
             leftModel = rightId + 0x3e8;
-            if (mdlSearch(10, leftModel, 0) == 0)
+            if (mdlSearch(MODEL_TYPE_WEAPONH, leftModel, 0) == 0)
             {
                 if (weaponType != WEAPON_TYPE_GUN)
                 {
@@ -632,92 +634,92 @@ u32 mdlFileAttachBtlCharWeapons(Model* mdl)
                 {
                     sprintf(path, "%sweapon/wp%03X_L.RMD", MODEL_PATH, rightId);
                 }
-                func_003192a0(mdl, 1, 10, leftModel, path, 0);
+                func_003192a0(mdl, MDL_WPN_SLOT_BTL_LEFT, MODEL_TYPE_WEAPONH, leftModel, path, 0);
             }
             else
             {
-                func_00319490(mdl, 1, 10, leftModel, 0);
+                func_00319490(mdl, MDL_WPN_SLOT_BTL_LEFT, MODEL_TYPE_WEAPONH, leftModel, 0);
             }
         }
         break;
     case 2:
-        func_00319490(mdl, 0, 7, weaponModel, 0);
+        func_00319490(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         break;
     case 3:
-        if (mdlSearch(7, weaponModel, 0) == 0)
+        if (mdlSearch(MODEL_TYPE_WEAPON, weaponModel, 0) == 0)
         {
             sprintf(path, "%sweapon/wp%03X_R.RMD", MODEL_PATH, weaponModel);
-            func_003192a0(mdl, 0, 7, weaponModel, path, 0);
+            func_003192a0(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, path, 0);
         }
         else
         {
-            func_00319490(mdl, 0, 7, weaponModel, 0);
+            func_00319490(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         }
         leftModel = weaponModel + 0x3e8;
-        if (mdlSearch(7, leftModel, 0) == 0)
+        if (mdlSearch(MODEL_TYPE_WEAPON, leftModel, 0) == 0)
         {
             sprintf(path, "%sweapon/wp%03X_L.RMD", MODEL_PATH, weaponModel);
-            func_003192a0(mdl, 1, 7, leftModel, path, 0);
+            func_003192a0(mdl, MDL_WPN_SLOT_BTL_LEFT, MODEL_TYPE_WEAPON, leftModel, path, 0);
         }
         else
         {
-            func_00319490(mdl, 1, 7, leftModel, 0);
+            func_00319490(mdl, MDL_WPN_SLOT_BTL_LEFT, MODEL_TYPE_WEAPON, leftModel, 0);
         }
         break;
     case 4:
-        func_00319490(mdl, 0, 7, weaponModel, 0);
+        func_00319490(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         break;
     case 5:
-        func_00319490(mdl, 0, 7, weaponModel, 0);
+        func_00319490(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         break;
     case 7:
-        if (mdlSearch(7, weaponModel, 0) == 0)
+        if (mdlSearch(MODEL_TYPE_WEAPON, weaponModel, 0) == 0)
         {
             sprintf(path, "%sweapon/wp%03X_R.RMD", MODEL_PATH, weaponModel);
-            func_003192a0(mdl, 0, 7, weaponModel, path, 0);
+            func_003192a0(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, path, 0);
         }
         else
         {
-            func_00319490(mdl, 0, 7, weaponModel, 0);
+            func_00319490(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         }
         leftModel = weaponModel + 0x3e8;
-        if (mdlSearch(7, leftModel, 0) == 0)
+        if (mdlSearch(MODEL_TYPE_WEAPON, leftModel, 0) == 0)
         {
             sprintf(path, "%sweapon/wp%03X_L.RMD", MODEL_PATH, weaponModel);
-            func_003192a0(mdl, 1, 7, leftModel, path, 0);
+            func_003192a0(mdl, MDL_WPN_SLOT_BTL_LEFT, MODEL_TYPE_WEAPON, leftModel, path, 0);
         }
         else
         {
-            func_00319490(mdl, 1, 7, leftModel, 0);
+            func_00319490(mdl, MDL_WPN_SLOT_BTL_LEFT, MODEL_TYPE_WEAPON, leftModel, 0);
         }
         break;
     case 8:
-        func_00319490(mdl, 0, 7, weaponModel, 0);
+        func_00319490(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         break;
     case 9:
         if (datGetScenarioMode() != 0)
         {
-            if (mdlSearch(7, weaponModel, 0) == 0)
+            if (mdlSearch(MODEL_TYPE_WEAPON, weaponModel, 0) == 0)
             {
                 sprintf(path, "%sweapon/wp%03X_f.RMD", MODEL_PATH, weaponModel);
-                func_003192a0(mdl, 0, 7, weaponModel, path, 0);
+                func_003192a0(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, path, 0);
             }
             else
             {
-                func_00319490(mdl, 0, 7, weaponModel, 0);
+                func_00319490(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
             }
         }
         else
         {
-            func_00319490(mdl, 0, 7, weaponModel, 0);
+            func_00319490(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         }
         break;
     case 10:
-        func_00319490(mdl, 0, 7, weaponModel, 0);
+        func_00319490(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         break;
     }
-    mdl003196d0(mdl, 0, 500);
-    mdl003196d0(mdl, 1, 501);
+    mdl003196d0(mdl, MDL_WPN_SLOT_BTL_RIGHT, MDL_HELPER_RIGHT_HAND);
+    mdl003196d0(mdl, MDL_WPN_SLOT_BTL_LEFT, MDL_HELPER_LEFT_HAND);
     return 1;
 }
 #pragma pop
@@ -798,13 +800,13 @@ u32 mdlFileFormatModelPath(u16 type, u16 id, char* dst)
             {
                 switch (equipment)
                 {
-                case 0x43d:
+                case ARMOR_SKY_SUNDRESS:
                     sprintf(dst, "%splayer/bc003_c0a.RMD", MODEL_PATH);
                     break;
-                case 0x466:
+                case ARMOR_MAID_OUTFIT_A:
                     sprintf(dst, "%splayer/bc003_c3a.RMD", MODEL_PATH);
                     break;
-                case 0x464:
+                case ARMOR_W_UNIFORM_AIGIS:
                     sprintf(dst, "%splayer/bc003_c4a.RMD", MODEL_PATH);
                     break;
                 default:
@@ -830,19 +832,19 @@ u32 mdlFileFormatModelPath(u16 type, u16 id, char* dst)
                 {
                     switch (equipment)
                     {
-                    case 0x439:
+                    case ARMOR_BLUE_SHORTS:
                         sprintf(dst, "%splayer/bc%03X_wp%X_c0.RMD", MODEL_PATH, 1, weaponType);
                         break;
-                    case 0x452:
+                    case ARMOR_S_OUTFIT_MAIN:
                         sprintf(dst, "%splayer/bc%03X_wp%X_c1.RMD", MODEL_PATH, 1, weaponType);
                         break;
-                    case 0x453:
+                    case ARMOR_W_OUTFIT_MAIN:
                         sprintf(dst, "%splayer/bc%03X_wp%X_c2.RMD", MODEL_PATH, 1, weaponType);
                         break;
-                    case 0x45f:
+                    case ARMOR_S_UNIFORM_MAIN:
                         sprintf(dst, "%splayer/bc%03X_wp%X_c4.RMD", MODEL_PATH, 1, weaponType);
                         break;
-                    case 0x40e:
+                    case ARMOR_SHIRT_OF_CHIVALRY:
                         sprintf(dst, "%splayer/bc%03X_wp%X_c5.RMD", MODEL_PATH, 1, weaponType);
                         break;
                     default:
@@ -859,22 +861,22 @@ u32 mdlFileFormatModelPath(u16 type, u16 id, char* dst)
             case 2:
                 switch (equipment)
                 {
-                case 0x43a:
+                case ARMOR_PINK_BIKINI:
                     sprintf(dst, "%splayer/bc002_c0.RMD", MODEL_PATH, id);
                     break;
-                case 0x458:
+                case ARMOR_S_OUTFIT_YUKARI:
                     sprintf(dst, "%splayer/bc002_c1.RMD", MODEL_PATH, id);
                     break;
-                case 0x459:
+                case ARMOR_W_OUTFIT_YUKARI:
                     sprintf(dst, "%splayer/bc002_c2.RMD", MODEL_PATH, id);
                     break;
-                case 0x45d:
+                case ARMOR_MAID_OUTFIT_Y:
                     sprintf(dst, "%splayer/bc002_c3.RMD", MODEL_PATH, id);
                     break;
-                case 0x462:
+                case ARMOR_S_UNIFORM_YUKARI:
                     sprintf(dst, "%splayer/bc002_c4.RMD", MODEL_PATH, id);
                     break;
-                case 0x41e:
+                case ARMOR_HIGH_CUT_ARMOR:
                     sprintf(dst, "%splayer/bc002_c5.RMD", MODEL_PATH, id);
                     break;
                 default:
@@ -892,13 +894,13 @@ u32 mdlFileFormatModelPath(u16 type, u16 id, char* dst)
             case 3:
                 switch (equipment)
                 {
-                case 0x43d:
+                case ARMOR_SKY_SUNDRESS:
                     sprintf(dst, "%splayer/bc003_c0.RMD", MODEL_PATH, id);
                     break;
-                case 0x466:
+                case ARMOR_MAID_OUTFIT_A:
                     sprintf(dst, "%splayer/bc003_c3.RMD", MODEL_PATH, id);
                     break;
-                case 0x464:
+                case ARMOR_W_UNIFORM_AIGIS:
                     sprintf(dst, "%splayer/bc003_c4.RMD", MODEL_PATH, id);
                     break;
                 default:
@@ -916,22 +918,22 @@ u32 mdlFileFormatModelPath(u16 type, u16 id, char* dst)
             case 4:
                 switch (equipment)
                 {
-                case 0x43c:
+                case ARMOR_ELEGANT_BIKINI:
                     sprintf(dst, "%splayer/bc004_c0.RMD", MODEL_PATH, id);
                     break;
-                case 0x45a:
+                case ARMOR_S_OUTFIT_MITSURU:
                     sprintf(dst, "%splayer/bc004_c1.RMD", MODEL_PATH, id);
                     break;
-                case 0x45b:
+                case ARMOR_W_OUTFIT_MITSURU:
                     sprintf(dst, "%splayer/bc004_c2.RMD", MODEL_PATH, id);
                     break;
-                case 0x45e:
+                case ARMOR_MAID_OUTFIT_M:
                     sprintf(dst, "%splayer/bc004_c3.RMD", MODEL_PATH, id);
                     break;
-                case 0x463:
+                case ARMOR_S_UNIFORM_MITSURU:
                     sprintf(dst, "%splayer/bc004_c4.RMD", MODEL_PATH, id);
                     break;
-                case 0x41e:
+                case ARMOR_HIGH_CUT_ARMOR:
                     sprintf(dst, "%splayer/bc004_c5.RMD", MODEL_PATH, id);
                     break;
                 default:
@@ -949,19 +951,19 @@ u32 mdlFileFormatModelPath(u16 type, u16 id, char* dst)
             case 5:
                 switch (equipment)
                 {
-                case 0x440:
+                case ARMOR_RED_SHORTS:
                     sprintf(dst, "%splayer/bc005_c0.RMD", MODEL_PATH, id);
                     break;
-                case 0x454:
+                case ARMOR_S_OUTFIT_JUNPEI:
                     sprintf(dst, "%splayer/bc005_c1.RMD", MODEL_PATH, id);
                     break;
-                case 0x455:
+                case ARMOR_W_OUTFIT_JUNPEI:
                     sprintf(dst, "%splayer/bc005_c2.RMD", MODEL_PATH, id);
                     break;
-                case 0x460:
+                case ARMOR_S_UNIFORM_JUNPEI:
                     sprintf(dst, "%splayer/bc005_c4.RMD", MODEL_PATH, id);
                     break;
-                case 0x40e:
+                case ARMOR_SHIRT_OF_CHIVALRY:
                     sprintf(dst, "%splayer/bc005_c5.RMD", MODEL_PATH, id);
                     break;
                 default:
@@ -979,19 +981,19 @@ u32 mdlFileFormatModelPath(u16 type, u16 id, char* dst)
             case 7:
                 switch (equipment)
                 {
-                case 0x43b:
+                case ARMOR_BLUE_SWIMWEAR:
                     sprintf(dst, "%splayer/bc007_c0.RMD", MODEL_PATH, id);
                     break;
-                case 0x456:
+                case ARMOR_S_OUTFIT_AKIHIKO:
                     sprintf(dst, "%splayer/bc007_c1.RMD", MODEL_PATH, id);
                     break;
-                case 0x457:
+                case ARMOR_W_OUTFIT_AKIHIKO:
                     sprintf(dst, "%splayer/bc007_c2.RMD", MODEL_PATH, id);
                     break;
-                case 0x461:
+                case ARMOR_S_UNIFORM_AKIHIKO:
                     sprintf(dst, "%splayer/bc007_c4.RMD", MODEL_PATH, id);
                     break;
-                case 0x40e:
+                case ARMOR_SHIRT_OF_CHIVALRY:
                     sprintf(dst, "%splayer/bc007_c5.RMD", MODEL_PATH, id);
                     break;
                 default:
@@ -1009,16 +1011,16 @@ u32 mdlFileFormatModelPath(u16 type, u16 id, char* dst)
             case 8:
                 switch (equipment)
                 {
-                case 0x43e:
+                case ARMOR_BASEBALL_JERSEY:
                     sprintf(dst, "%splayer/bc008_c1.RMD", MODEL_PATH, id);
                     break;
-                case 0x45c:
+                case ARMOR_W_OUTFIT_KEN:
                     sprintf(dst, "%splayer/bc008_c2.RMD", MODEL_PATH, id);
                     break;
-                case 0x465:
+                case ARMOR_S_UNIFORM_KEN:
                     sprintf(dst, "%splayer/bc008_c4.RMD", MODEL_PATH, id);
                     break;
-                case 0x40e:
+                case ARMOR_SHIRT_OF_CHIVALRY:
                     sprintf(dst, "%splayer/bc008_c5.RMD", MODEL_PATH, id);
                     break;
                 default:
@@ -1042,7 +1044,7 @@ u32 mdlFileFormatModelPath(u16 type, u16 id, char* dst)
                 {
                     switch (equipment)
                     {
-                    case 0x40e:
+                    case ARMOR_SHIRT_OF_CHIVALRY:
                         sprintf(dst, "%splayer/bc009_c5.RMD", MODEL_PATH);
                         break;
                     default:
@@ -2850,16 +2852,16 @@ u32 mdlMatAnimReadChunk(RwStream *stream, MdlMatAnimNode **list, u32 chunkTag, v
     }
     mdlReleaseU16Ref(search.collector);
     switch (chunkTag) {
-    case 0xF0F00080:
+    case MDL_RMD_CHUNK_MATANIM_CHANNEL0:
         channel = &node->channels[0];
         break;
-    case 0xF0F00081:
+    case MDL_RMD_CHUNK_MATANIM_CHANNEL1:
         channel = &node->channels[1];
         break;
-    case 0xF0F00082:
+    case MDL_RMD_CHUNK_MATANIM_CHANNEL2:
         channel = &node->channels[2];
         break;
-    case 0xF0F00083:
+    case MDL_RMD_CHUNK_MATANIM_CHANNEL3:
         channel = &node->channels[3];
         break;
     }

@@ -30,6 +30,7 @@
 #include "Kosaka/Field/k_majorIds.h"
 #include "g_flags.h"
 #include "Kosaka/Field/k_minorIds.h"
+#include "hsndIds.h"
 
 typedef struct
 {
@@ -100,7 +101,7 @@ static inline void K_Footstep_Play(u16 resTypeId, s32 material, s32 variant)
     u32* counter = &sFootstepCounters[index];
     s32 count;
 
-    sdkSndStartStream(0, index + 1, variant, (material << 2) + *counter);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, index + 1, variant, (material << 2) + *counter);
     count = *counter + 1;
     *counter = count;
     if (count >= 4) {
@@ -1049,7 +1050,7 @@ void K_Support_RefreshPartyPanel(void)
             {
                 if (datUnitIsGenusDefeated(gFldUnitsPc[i].genusBase) == 1)
                 {
-                    SupportSetPcPanel(gFldUnitsPc[i].charId, 2);
+                    SupportSetPcPanel(gFldUnitsPc[i].charId, PARTY_PANEL_KNOCKED_OUT);
                 }
                 else
                 {
@@ -1062,11 +1063,11 @@ void K_Support_RefreshPartyPanel(void)
                         if (gFldUnitsPc[i].unk_188 < (u32)newLevel)
                         {
                             gFldUnitsPc[i].unk_188 = newLevel;
-                            SupportSetPcPanel(gFldUnitsPc[i].charId, 3);
+                            SupportSetPcPanel(gFldUnitsPc[i].charId, PARTY_PANEL_LEVEL_UP);
                         }
                         else
                         {
-                            SupportSetPcPanel(gFldUnitsPc[i].charId, 0);
+                            SupportSetPcPanel(gFldUnitsPc[i].charId, PARTY_PANEL_NORMAL);
                         }
                     }
                     else
@@ -1074,12 +1075,12 @@ void K_Support_RefreshPartyPanel(void)
                         if (gFldUnitsPc[i].aiLevel < (u32)personaLevel)
                         {
                             gFldUnitsPc[i].aiLevel = personaLevel;
-                            SupportSetPcPanel(gFldUnitsPc[i].charId, 3);
+                            SupportSetPcPanel(gFldUnitsPc[i].charId, PARTY_PANEL_LEVEL_UP);
                             scrCreateTaskFromScriptMemory(10, gFldUnitsPc[i].scrMemory, gFldUnitsPc[i].scrSize, 8);
                         }
                         else
                         {
-                            SupportSetPcPanel(id, 0);
+                            SupportSetPcPanel(id, PARTY_PANEL_NORMAL);
                         }
                     }
                 }

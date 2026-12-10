@@ -40,6 +40,7 @@
 #include "GameIds/skillIds.h"
 #include "GameIds/equipEffectIds.h"
 #include "g_flags.h"
+#include "Graphics/Model/mdlManager.h"
 
 
 /* Result of the quaternion pair preparation FUN_004be310: the two endpoints, the angle between them
@@ -1531,7 +1532,7 @@ void btlMainInitStateTest(BtlStateWork* work)
 // FUN_0029ddc0
 u32 btlMainUpdateStateTest(BtlStateWork* work)
 {
-    sdkSndStartStream(0, 0, 3, 0);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 3, 0);
     btlFadeCreateTask(0);
 
     return BTL_STATE_INIT;
@@ -2200,7 +2201,7 @@ u32 btlMainUpdateColorWorkPacket(void* workData)
                 {
                     if ((unit->flags2 & 2) != 0)
                     {
-                        unit->mdl->shadowFlags |= 6;
+                        unit->mdl->shadowFlags |= (MDL_SHADOW_FLAG_SMOOTH_LIGHT | MDL_SHADOW_FLAG_STRAIGHT_DOWN);
                         unit->mdl->shadowFlags |= 0x10;
                         if ((work->flags & 1) != 0)
                         {
@@ -2380,7 +2381,7 @@ u32 btlMainUpdateFadePacket(void* workData)
                 unit->startLightColor = unit->lightColor;
                 if ((work->flags & 4) == 0 && (unit->flags2 & 2) != 0)
                 {
-                    unit->mdl->shadowFlags |= 2;
+                    unit->mdl->shadowFlags |= MDL_SHADOW_FLAG_SMOOTH_LIGHT;
                     unit->mdl->shadowFlags &= 0xeb;
                     unit->mdl->shadowAlphaTarget = 0;
                     unit->mdl->shadowAlphaStep = unit->mdl->shadowAlpha;
@@ -2534,7 +2535,7 @@ u32 btlMainUpdateFadePacket(void* workData)
                     if ((unit->flags2 & 2) != 0 && (unit->mdl->shadowFlags & 0x10) == 0)
                     {
                         unit->mdl->shadowFlags &= 0xfa;
-                        unit->mdl->shadowFlags |= 2;
+                        unit->mdl->shadowFlags |= MDL_SHADOW_FLAG_SMOOTH_LIGHT;
                         unit->mdl->shadowMinDirY = 1.25f * unit->mdl->shadowMinDirYTarget;
                         unit->mdl->shadowMinDirYBlend = 0.1f;
                         unit->mdl->shadowAlpha = 0;

@@ -17,6 +17,8 @@
 #include "rw/rwcore.h"
 #include "rwEngineCalls.h"
 #include "temporary.h"
+#include "h_sfd_async.h"
+#include "hsndIds.h"
 
 
 
@@ -552,7 +554,7 @@ void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task)
             strcpy(path, work->basePath);
             strcat(path, entry);
             printf(sMaestroStreamDebug, path);
-            work->stream = hsfdAsyncRequest(0, path, NULL, 0, NULL, NULL, 0, NULL,
+            work->stream = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL,
                                          NULL, NULL, sMaestroStreamSource, 0x506);
             work->state = 4;
         } else {
@@ -638,7 +640,7 @@ void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task)
                     work->dimensions[3] == cue->dimensions[3]) {
                     const s32 bank = cue->bank;
                     const s32 cueNumber = cue->cue;
-                    sdkSndStartStream(0, 1, bank, cueNumber);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 1, bank, cueNumber);
                 }
             }
             child = work->resourceTask->workData;
@@ -3418,7 +3420,7 @@ void* func_00116f80(KwlnTask* task)
         start.y = 120.0f;
         end.x = 187.0f;
         end.y = 120.0f;
-        h_permixefcStartTransition(&work->transition, 0, 2, 0, start, end, 0, 0, 100.0f, 4, 8);
+        h_permixefcStartTransition(&work->transition, GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, start, end, 0, 0, 100.0f, 4, 8);
         work->state = 1;
         break;
     case 1:
@@ -3486,7 +3488,7 @@ void* func_00116f80(KwlnTask* task)
         if (work->unk_0c != 0) {
             hold.x = 187.0f;
             hold.y = 120.0f;
-            h_permixefcStartTransition(&work->transition, 0, 2, 2, hold, hold, 0, 0, 100.0f, 0, 10);
+            h_permixefcStartTransition(&work->transition, GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, hold, hold, 0, 0, 100.0f, 0, 10);
             work->state = 4;
         }
         break;

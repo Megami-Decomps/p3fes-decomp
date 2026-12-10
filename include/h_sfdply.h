@@ -6,8 +6,55 @@
 
 typedef struct KwlnTask KwlnTask;
 
+/* The movie id: the index of gSfdMovieTable (0x5d4b70, 0x28-byte rows: file name, raster kind, maximum size, fade frames), the `movieId` of H_SfdPlay_CreateTask and the id
+ * HSfd::id keeps. Every name is the stem of the row's retail file name (w6rev-sys re-derived all 44 from the table: 44 of 44 equal the .sfd stem; row 0 is 'test\\tohyam\\staff000.sfd').
+ * HSFD_ORPHEUSAWAKENING is the older alias of id 7. Names and evidence: the w6-sys enum proposals and their review (docs/notes/recovery-inventory-64.md). */
 typedef enum
 {
+    HSFD_STAFF000_TEST = 0, /* test\tohyam\staff000.sfd */
+    HSFD_P3CTOP = 1, /* sfd/P3CTOP.sfd */
+    HSFD_ED = 2, /* sfd/ED.sfd */
+    HSFD_P3CT001 = 3, /* sfd/P3CT001.sfd */
+    HSFD_P3CT002 = 4, /* sfd/P3CT002.sfd */
+    HSFD_P3CT003 = 5, /* sfd/P3CT003.sfd */
+    HSFD_P3CT004 = 6, /* sfd/P3CT004.sfd */
+    HSFD_P3CT005 = 7, /* sfd/P3CT005.sfd */
+    HSFD_P3CT006 = 8, /* sfd/P3CT006.sfd */
+    HSFD_P3CT007 = 9, /* sfd/P3CT007.sfd */
+    HSFD_P3CT008 = 10, /* sfd/P3CT008.sfd */
+    HSFD_P3CT009 = 11, /* sfd/P3CT009.sfd */
+    HSFD_P3CT010 = 12, /* sfd/P3CT010.sfd */
+    HSFD_P3CT013 = 13, /* sfd/P3CT013.sfd */
+    HSFD_P3CT015 = 14, /* sfd/P3CT015.sfd */
+    HSFD_P3CT019_01 = 15, /* sfd/P3CT019_01.sfd */
+    HSFD_P3CT019_02 = 16, /* sfd/P3CT019_02.sfd */
+    HSFD_P3CT021 = 17, /* sfd/P3CT021.sfd */
+    HSFD_P3CT023 = 18, /* sfd/P3CT023.sfd */
+    HSFD_P3CT026 = 19, /* sfd/P3CT026.sfd */
+    HSFD_P3CT027_01 = 20, /* sfd/P3CT027_01.sfd */
+    HSFD_P3CT027_02 = 21, /* sfd/P3CT027_02.sfd */
+    HSFD_P3CT028 = 22, /* sfd/P3CT028.sfd */
+    HSFD_P3CT029 = 23, /* sfd/P3CT029.sfd */
+    HSFD_P3CT030_01 = 24, /* sfd/P3CT030_01.sfd */
+    HSFD_P3CT030_02 = 25, /* sfd/P3CT030_02.sfd */
+    HSFD_P3CT001_01 = 26, /* sfd/P3CT001_01.sfd */
+    HSFD_P3CT001_02 = 27, /* sfd/P3CT001_02.sfd */
+    HSFD_P3CT002_00 = 28, /* sfd/P3CT002_00.sfd */
+    HSFD_P3CT017 = 29, /* sfd/P3CT017.sfd */
+    HSFD_P3CT022_01 = 30, /* sfd/P3CT022_01.sfd */
+    HSFD_P3CT022_02 = 31, /* sfd/P3CT022_02.sfd */
+    HSFD_STAFF_ROLL_A = 32, /* sfd/STAFF_ROLL_A.sfd */
+    HSFD_STAFF_ROLL_B = 33, /* sfd/STAFF_ROLL_B.sfd */
+    HSFD_GAME_START = 34, /* sfd/GAME_START.sfd */
+    HSFD_P3CTOP2 = 35, /* sfd/P3CTOP2.sfd */
+    HSFD_P3FCT001 = 36, /* sfd/P3FCT001.sfd */
+    HSFD_P3FCT002 = 37, /* sfd/P3FCT002.sfd */
+    HSFD_P3FCT003 = 38, /* sfd/P3FCT003.sfd */
+    HSFD_P3FCT004 = 39, /* sfd/P3FCT004.sfd */
+    HSFD_P3FCT005 = 40, /* sfd/P3FCT005.sfd */
+    HSFD_P3FCT006 = 41, /* sfd/P3FCT006.sfd */
+    HSFD_STAFF_ROLL_F = 42, /* sfd/STAFF_ROLL_F.sfd */
+    HSFD_P3FCT007 = 43, /* sfd/P3FCT007.sfd */
     HSFD_ORPHEUSAWAKENING = 7
 } HSfdId;
 

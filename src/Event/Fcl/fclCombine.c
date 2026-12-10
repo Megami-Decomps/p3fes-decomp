@@ -8,6 +8,7 @@
 #include "g_flags.h"
 #include "Event/Fcl/fclCombineIds.h"
 #include "nmCmdListIds.h"
+#include "hsndIds.h"
 
 
 
@@ -487,7 +488,7 @@ s32 fclCombineRootListPollConfirm(FclListRef* list)
         value = nmNodeObject(result)->key[2];
         bank = nmSeqGetExtra(gFclCombineContext);
         bank->selectedSpreadEntry = value;
-        sdkSndStartStream(0, 0, 0, 1);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
         return result->id;
     }
     return -1;
@@ -514,7 +515,7 @@ s32 fclCombineRootListPollCancel(FclListRef* list)
         fclCombineArcSwingToSelected(item->arc);
         nmListSetCursor(ctx, &ctx->list, value);
         fclCombine003d3760(item, 0, 1);
-        sdkSndStartStream(0, 0, 0, 2);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
         FUN_003c6f50(ctx);
         return 1;
     }
@@ -640,10 +641,10 @@ NmCallback fclCombineRootListNodeUpdate(NmContext* ctx, NmNode* node)
         break;
     }
     if (nmCmdListGetMovedDown(item) != 0 || nmCmdListGetMovedUp(item) != 0) {
-        sdkSndStartStream(0, 0, 0, 0);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
     }
     if (nmCmdListWasPagedDown(item) != 0 || nmCmdListWasPagedUp(item) != 0) {
-        sdkSndStartStream(0, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
     }
     return 0;
 }
@@ -1133,7 +1134,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
             work->expStep = 0x2D;
         }
         work->expFrame = 0;
-        sdkSndStartStream(0, 0, 0, 0xA);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0xA);
         /* fall through */
     }
     case FCL_SPREAD_STATE_EXP_ANIM: {
@@ -1161,7 +1162,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
         preview.bonusExperience = 0;
         psStatusSetPreview(bank->personaPanel, persona, &preview);
         if (datPersonaCanLevelUp(persona) != 0) {
-            H_Snd_StopSeCue(0, 0);
+            H_Snd_StopSeCue(HSND_BANK_COMMON_SE, 0);
             levelUpScene.param.unitId = 1;
             levelUpScene.param.personaId = work->resultPersona.id;
             levelUpScene.personaPanel = bank->personaPanel;
@@ -1172,7 +1173,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
             func_002755d0(&levelUpScene.param);
             work->state = FCL_SPREAD_STATE_LEVEL_UP_SCENE;
         } else if (work->bonusExp == 0) {
-            H_Snd_StopSeCue(0, 0);
+            H_Snd_StopSeCue(HSND_BANK_COMMON_SE, 0);
             psStatusSetFadeInFrames(bank->personaPanel, 5);
             psStatusSetFadeOutFrames(bank->personaPanel, 5);
             func_00275520();
@@ -1346,10 +1347,10 @@ NmCallback fclCombineHelpNodeUpdate(NmContext *context, NmNode *node)
         return nmStepDone;
     }
     if (nmCmdListGetMovedDown(owner) != 0 || nmCmdListGetMovedUp(owner) != 0) {
-        sdkSndStartStream(0, 0, 0, 0);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
     }
     if (nmCmdListWasPagedDown(owner) != 0 || nmCmdListWasPagedUp(owner) != 0) {
-        sdkSndStartStream(0, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
     }
     switch (work->flags) {
     case 0:
@@ -1379,14 +1380,14 @@ NmCallback fclCombineHelpNodeUpdate(NmContext *context, NmNode *node)
         /* fall through */
     case 4:
         if (nmCmdListGetConfirmed(owner) != 0) {
-            sdkSndStartStream(0, 0, 0, 1);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
             nmCmdListLockInput(owner);
             work->flags = 5;
             fclCombinePlayScreenPanel(bank, 1, FCL_PANEL_EXIT);
             fclCombinePlayScreenPanel(nmSeqGetExtra(gFclCombineContext), 7, FCL_PANEL_EXIT);
             FUN_0040c650(work->task);
         } else if (nmCmdListIsCancelled(owner) != 0) {
-            sdkSndStartStream(0, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
             FUN_003c6f50(owner);
             work->flags = 2;
             FUN_0040c5b0(work->task);

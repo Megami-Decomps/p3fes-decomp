@@ -29,6 +29,7 @@
 #include "Main/Social/sfl_suit.h"
 #include "g_flags.h"
 #include "Main/Social/sfl_ids.h"
+#include "hsndIds.h"
 
 
 /* Result-resource and data helpers not yet described by public headers. */
@@ -705,7 +706,7 @@ void func_001f4750(KwlnTask *task)
     case SFL_CARD_PERSONA:
         if (sflCard002561c0(card) != 0) {
             nmMesWindowRequestCurrentMessage(2);
-            sdkSndStartStream(1, 15, 6, 11);
+            sdkSndStartStream(HSND_BANK_BATTLE_SE, 15, 6, 11);
         } else {
             nmMesWindowSetCurrentString(0, datPersonaGetRow(card->header.data.card.id));
             if (func_001f5760(card->header.data.card.id) != 0) {
@@ -722,7 +723,7 @@ void func_001f4750(KwlnTask *task)
         break;
     case SFL_CARD_BLANK:
         nmMesWindowRequestCurrentMessage(4);
-        sdkSndStartStream(1, 15, 6, 11);
+        sdkSndStartStream(HSND_BANK_BATTLE_SE, 15, 6, 11);
         break;
     }
     work->flags |= 0x40;
@@ -966,7 +967,7 @@ void sflRootCreateShuffleCommand(void)
     }
     sflScriptQueueEndCommand();
     sflCardPrepareNodes();
-    sdkSndStartStream(1, 0, 6, 1);
+    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 6, 1);
     work->state = 7;
 }
 #pragma pop
@@ -1010,7 +1011,7 @@ void func_001f54a0(void)
     K_ASSERT(gBrCard != NULL, 0xfe);
     work = gBrCard;
     nmMesWindowRequestCurrentMessage(0x32);
-    sdkSndStartStream(1, 15, 6, 12);
+    sdkSndStartStream(HSND_BANK_BATTLE_SE, 15, 6, 12);
     work->state = 24;
 }
 

@@ -201,7 +201,7 @@ void sflCountUpdate(void)
             } else {
                 elapsed = work->lifeFrames - startFrame;
                 if (elapsed == 0) {
-                    sdkSndStartStream(1, 1, 6, 5);
+                    sdkSndStartStream(HSND_BANK_BATTLE_SE, 1, 6, 5);
                 }
                 if (elapsed < 0xa) {
                     alpha = (f32)elapsed / 10.0f;

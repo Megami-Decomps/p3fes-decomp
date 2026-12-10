@@ -1834,7 +1834,7 @@ s32 itfMesCmdPlayEventVoice(u32 unused, ItfMesCmdCtx *ctx)
     } else if (eventId >= 401 && eventId <= 500) {
         sprintf(path, "sound/voice_e%03d_%03d/%03d_%03d_%04d.adx", eventId, sceneId / 20, eventId, sceneId, lineId);
     }
-    H_Snd_PlayFile(2, path);
+    H_Snd_PlayFile(HSND_CHANNEL_VOICE, path);
     return 0;
 }
 
@@ -2315,7 +2315,7 @@ u32 itfMesCmdAddSocialLinkExpWithSound(u32 unused, ItfMesCmdCtx *ctx)
     index = index + 1;
   }
 
-  sdkSndStartStream(0, 0, 4, (s16)soundVariants[index]);
+  sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 4, (s16)soundVariants[index]);
 
   return 0;
 }

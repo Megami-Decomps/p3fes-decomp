@@ -878,7 +878,7 @@ void btlSoundInitChannelCuePacket(void* workData)
     if (gBtl->sound.slot[work->slot].soundId != work->soundId ||
         gBtl->sound.slot[work->slot].param != work->param)
     {
-        H_Snd_StopSeCue(1, (s16)work->slot);
+        H_Snd_StopSeCue(HSND_BANK_BATTLE_SE, (s16)work->slot);
     }
 }
 
@@ -894,7 +894,7 @@ u32 btlSoundUpdateChannelCuePacket(void* workData)
     if (gBtl->sound.slot[channel].soundId != expectedCue ||
         gBtl->sound.slot[channel].param != work->param)
     {
-        sdkSndStartStream(1, (s16)channel, (s16)expectedCue, (s16)work->param);
+        sdkSndStartStream(HSND_BANK_BATTLE_SE, (s16)channel, (s16)expectedCue, (s16)work->param);
         gBtl->sound.slot[work->slot].soundId = work->soundId;
         gBtl->sound.slot[work->slot].param = work->param;
         gBtl->sound.slot[work->slot].age = 0;
@@ -921,13 +921,13 @@ BtlPacket* btlSoundCreateChannelCuePacket(u16 channel, u16 cue, u16 variant)
 void btlSoundStopChannel(void* workData)
 {
     BtlSoundCueWork* work = workData;
-    H_Snd_StopSeCue(0, (s16)work->channel);
+    H_Snd_StopSeCue(HSND_BANK_COMMON_SE, (s16)work->channel);
 }
 // FUN_002dd1b0
 u32 btlSoundPlayCue(void* workData)
 {
     BtlSoundCueWork* work = workData;
-    sdkSndStartStream(0, (s16)work->channel, (s16)work->cue, (s16)work->variant);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, (s16)work->channel, (s16)work->cue, (s16)work->variant);
     return 1;
 }
 
@@ -996,20 +996,20 @@ u32 btlSoundUpdateSkillSEPacket(void* work)
             return 0;
         }
 
-        H_Snd_StopSeCue(2, 4);
+        H_Snd_StopSeCue(HSND_BANK_DYNAMIC, 4);
         for (i = 5; i <= 9; i++)
         {
-            H_Snd_StopSeCue(2, (s16)i);
+            H_Snd_StopSeCue(HSND_BANK_DYNAMIC, (s16)i);
         }
 
         file1 = H_Cdvd_ArchiveGetFile(packet->cdvd, 0, &file1Size);
         file2 = H_Cdvd_ArchiveGetFile(packet->cdvd, 1, &file2Size);
         file3 = H_Cdvd_ArchiveGetFile(packet->cdvd, 2, &file3Size);
-        H_Snd_LoadBankFromMemory(2, file1, file1Size, file2, file2Size, file3, file3Size);
+        H_Snd_LoadBankFromMemory(HSND_BANK_DYNAMIC, file1, file1Size, file2, file2Size, file3, file3Size);
         packet->state = 2;
         break;
     case 2:
-        if (!H_Snd_IsBankSlotReady(2))
+        if (!H_Snd_IsBankSlotReady(HSND_BANK_DYNAMIC))
         {
             return 0;
         }
@@ -1048,13 +1048,13 @@ u32 func_002dd510(void* workData)
     switch (state)
     {
     case 0:
-        sdkSndStartStream(2, 4, 0, (s16)state);
+        sdkSndStartStream(HSND_BANK_DYNAMIC, 4, 0, (s16)state);
         break;
     case 1:
         if (gBtl->sound.age == -1)
         {
             u16 nextState;
-            sdkSndStartStream(2, (s16)gBtl->sound.bank, 0, (s16)state);
+            sdkSndStartStream(HSND_BANK_DYNAMIC, (s16)gBtl->sound.bank, 0, (s16)state);
             gBtl->sound.age = 0;
             nextState = ++(gBtl->sound.bank);
             if (nextState >= 9)

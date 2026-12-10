@@ -326,19 +326,19 @@ s32 mcStepCheckOperation(McWindowWork* work)
         case 0:
             switch (result = H_Memcard_StepSlotScan())
             {
-                case 100:
+                case H_MEMCARD_RESULT_DONE:
                     mcCloseMessage(work->listTask);
                     MC_LOG(0x2c8, "MEMCARD_CHECK OK\n");
                     return 1;
-                case -2:
+                case H_MEMCARD_RESULT_UNFORMATTED:
                     work->step = 1;
                     MC_LOG(0x2ce, "MEMCARD_CHECK FORMAT\n");
                     memset(&work->entries, 0, sizeof(work->entries));
                     break;
-                case -1:
-                case -3:
-                case -4:
-                case -5:
+                case H_MEMCARD_RESULT_NOT_PS2_CARD:
+                case H_MEMCARD_RESULT_IO_ERROR:
+                case H_MEMCARD_RESULT_ERROR_NEG4:
+                case H_MEMCARD_RESULT_CARD_ERROR:
                     mcShowMessage(work->listTask, MC_MSG_NO_CARD);
                     MC_LOG_VALUE(0x2d9, "MEMCARD_ERROR %d\n", result);
                     work->step = 10;
@@ -356,7 +356,7 @@ s32 mcStepCheckOperation(McWindowWork* work)
             result = H_Memcard_CheckCard();
             switch (result)
             {
-                case -2:
+                case H_MEMCARD_RESULT_UNFORMATTED:
                 case 3:
                     return 3;
             }
@@ -393,18 +393,18 @@ s32 mcStepPrepareSlotOperation(McWindowWork* work)
             result = H_Memcard_StepSlotAreaCheck();
             switch (result)
             {
-                case 100:
+                case H_MEMCARD_RESULT_DONE:
                     MC_LOG(0x30a, "MEMCARD AREA OK\n");
                     return 1;
-                case -6:
+                case H_MEMCARD_RESULT_NO_SPACE:
                     mcShowMessage(work->listTask, MC_MSG_NO_SPACE);
                     MC_LOG(0x30f, "MEMCARD CAPACITY_SHORTAGE\n");
                     work->step = 10;
                     break;
-                case -1:
-                case -4:
-                case -5:
-                case -9:
+                case H_MEMCARD_RESULT_NOT_PS2_CARD:
+                case H_MEMCARD_RESULT_ERROR_NEG4:
+                case H_MEMCARD_RESULT_CARD_ERROR:
+                case H_MEMCARD_RESULT_ERROR_NEG9:
                     mcShowMessage(work->listTask, MC_MSG_NO_CARD);
                     MC_LOG_VALUE(0x318, "MEMCARD_ERROR %d\n", 0);
                     work->step = 10;
@@ -447,68 +447,68 @@ s32 mcStepSaveOperation(McWindowWork* work)
             buffer = work->saveBuffer;
             switch (status = H_Memcard_StepSave())
             {
-                case 100:
+                case H_MEMCARD_RESULT_DONE:
                     RwFree(buffer);
                     break;
-                case 1:
+                case H_MEMCARD_RESULT_ASK_OVERWRITE:
                     MC_LOG(0x274, "MEMCARD_OVERWRITE\n");
-                    status = 1;
+                    status = H_MEMCARD_RESULT_ASK_OVERWRITE;
                     break;
-                case 2:
+                case H_MEMCARD_RESULT_ASK_FORMAT:
                     MC_LOG(0x279, "MEMCARD_FORMAT\n");
-                    status = 2;
+                    status = H_MEMCARD_RESULT_ASK_FORMAT;
                     break;
-                case -1:
-                case -3:
-                case -4:
-                case -5:
-                case -6:
-                case -7:
+                case H_MEMCARD_RESULT_NOT_PS2_CARD:
+                case H_MEMCARD_RESULT_IO_ERROR:
+                case H_MEMCARD_RESULT_ERROR_NEG4:
+                case H_MEMCARD_RESULT_CARD_ERROR:
+                case H_MEMCARD_RESULT_NO_SPACE:
+                case H_MEMCARD_RESULT_ERROR_NEG7:
                     break;
             }
             switch (status)
             {
-                case 100:
+                case H_MEMCARD_RESULT_DONE:
                     mcShowMessage(work->listTask, MC_MSG_SAVE_OK);
                     MC_LOG(0x33e, "MEMCARD_SAVE OK\n");
                     work->step = 9;
                     break;
-                case 1:
+                case H_MEMCARD_RESULT_ASK_OVERWRITE:
                     work->step = 3;
                     break;
-                case 2:
+                case H_MEMCARD_RESULT_ASK_FORMAT:
                     MC_LOG(0x345, "MEMCARD_CHECK FORMAT\n");
                     work->step = 5;
                     break;
-                case 4:
+                case H_MEMCARD_RESULT_FORMAT_DONE:
                     MC_LOG(0x349, "MEMCARD_CHECK FORMAT OK\n");
                     work->saveFlags &= ~1;
                     mcShowMessage(work->listTask, MC_MSG_SAVING);
                     break;
-                case 5:
+                case H_MEMCARD_RESULT_CREATING_FOLDER:
                     mcShowMessage(work->listTask, MC_MSG_SAVING);
                     break;
-                case -5:
+                case H_MEMCARD_RESULT_CARD_ERROR:
                     MC_LOG_VALUE(0x353, "MEMCARD_ERROR %d\n", status);
                     mcShowMessage(work->listTask, MC_MSG_NO_CARD);
                     work->step = 10;
                     break;
-                case -3:
+                case H_MEMCARD_RESULT_IO_ERROR:
                     MC_LOG_VALUE(0x358, "MEMCARD_ERROR %d\n", status);
                     mcShowMessage(work->listTask, MC_MSG_NO_CARD);
                     work->step = 10;
                     break;
-                case -6:
+                case H_MEMCARD_RESULT_NO_SPACE:
                     MC_LOG_VALUE(0x35d, "MEMCARD_ERROR %d\n", status);
                     mcShowMessage(work->listTask, MC_MSG_NO_SPACE);
                     work->step = 10;
                     break;
-                case -7:
+                case H_MEMCARD_RESULT_ERROR_NEG7:
                     MC_LOG_VALUE(0x362, "MEMCARD_ERROR %d\n", status);
                     mcShowMessage(work->listTask, MC_MSG_SAVE_VERIFY_FAILED);
                     work->step = 10;
                     break;
-                case 0:
+                case H_MEMCARD_RESULT_BUSY:
                     break;
             }
             break;
@@ -530,7 +530,7 @@ s32 mcStepSaveOperation(McWindowWork* work)
             }
             switch (error = H_Memcard_CheckCard())
             {
-                case -5:
+                case H_MEMCARD_RESULT_CARD_ERROR:
                 case 3:
                     MC_LOG_VALUE(0x380, "MEMCARD_ERROR %d\n", error);
                     mcShowMessage(work->listTask, MC_MSG_NO_CARD);
@@ -556,7 +556,7 @@ s32 mcStepSaveOperation(McWindowWork* work)
             }
             switch (error = H_Memcard_CheckCard())
             {
-                case -5:
+                case H_MEMCARD_RESULT_CARD_ERROR:
                 case 3:
                     MC_LOG_VALUE(0x39b, "MEMCARD_ERROR %d\n", error);
                     mcShowMessage(work->listTask, MC_MSG_NO_CARD);
@@ -580,7 +580,7 @@ s32 mcStepSaveOperation(McWindowWork* work)
             }
             switch (H_Memcard_CheckCard())
             {
-                case -2:
+                case H_MEMCARD_RESULT_UNFORMATTED:
                 case 3:
                     work->step = 12;
                     break;
@@ -606,7 +606,7 @@ s32 mcStepSaveOperation(McWindowWork* work)
             }
             switch (H_Memcard_CheckCard())
             {
-                case -2:
+                case H_MEMCARD_RESULT_UNFORMATTED:
                 case 3:
                     return 4;
             }
@@ -647,9 +647,9 @@ s32 mcStepLoadOperation(McWindowWork* work)
             }
             switch (status = H_Memcard_CheckCard())
             {
-                case 0:
+                case H_MEMCARD_RESULT_BUSY:
                     break;
-                case -5:
+                case H_MEMCARD_RESULT_CARD_ERROR:
                 case 3:
                     MC_LOG_VALUE(0x3eb, "MEMCARD_ERROR %d\n", status);
                     return 4;
@@ -665,7 +665,7 @@ s32 mcStepLoadOperation(McWindowWork* work)
         case 17:
             switch (H_Memcard_StepLoad())
             {
-                case 100:
+                case H_MEMCARD_RESULT_DONE:
                     buffer = work->saveBuffer;
                     type = 3;
                     image = datBuildSaveImage(3, &unused);
@@ -693,14 +693,14 @@ s32 mcStepLoadOperation(McWindowWork* work)
                         work->step = 20;
                     }
                     break;
-                case -5:
-                case -3:
+                case H_MEMCARD_RESULT_CARD_ERROR:
+                case H_MEMCARD_RESULT_IO_ERROR:
                 default:
                     MC_LOG(0x407, "MEMCARD_LOAD ERROR\n");
                     work->step = 12;
                     RwFree(work->saveBuffer);
                     break;
-                case 0:
+                case H_MEMCARD_RESULT_BUSY:
                     break;
             }
             break;
@@ -724,7 +724,7 @@ s32 mcStepLoadOperation(McWindowWork* work)
             }
             switch (H_Memcard_CheckCard())
             {
-                case -2:
+                case H_MEMCARD_RESULT_UNFORMATTED:
                 case 3:
                     work->step = 12;
                     break;
@@ -741,7 +741,7 @@ s32 mcStepLoadOperation(McWindowWork* work)
             }
             switch (status = H_Memcard_CheckCard())
             {
-                case -2:
+                case H_MEMCARD_RESULT_UNFORMATTED:
                 case 3:
                     MC_LOG_VALUE(0x446, "MEMCARD_ERROR %d\n", status);
                     return 4;
@@ -786,11 +786,11 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
     nmCmdListUpdate(work->list);
     if (nmCmdListGetMovedDown(work->list) != 0 || nmCmdListGetMovedUp(work->list) != 0)
     {
-        sdkSndStartStream(0, 0, 0, 0);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
     }
     if (nmCmdListWasPagedDown(work->list) != 0 || nmCmdListWasPagedUp(work->list) != 0)
     {
-        sdkSndStartStream(0, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
     }
     switch (work->phase)
     {
@@ -840,17 +840,17 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
                 {
                     work->phase = 7;
                     nmCmdListLockInput(work->list);
-                    sdkSndStartStream(0, 0, 0, 1);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                 }
                 else if (mcIsCurrentSlotUsed(work) != 0)
                 {
                     work->phase = 12;
                     nmCmdListLockInput(work->list);
-                    sdkSndStartStream(0, 0, 0, 1);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                 }
                 else
                 {
-                    sdkSndStartStream(0, 0, 0, 8);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
                 }
             }
             else if (nmCmdListIsCancelled(work->list) != 0)
@@ -858,19 +858,19 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
                 FUN_0041c180(work, 6, 1);
                 FUN_0041c180(work, 4, 1);
                 work->phase = 1;
-                sdkSndStartStream(0, 0, 0, 2);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
                 break;
             }
             status = H_Memcard_CheckCard();
             switch (status)
             {
-                case 100:
-                case -1:
-                case -2:
+                case H_MEMCARD_RESULT_DONE:
+                case H_MEMCARD_RESULT_NOT_PS2_CARD:
+                case H_MEMCARD_RESULT_UNFORMATTED:
                     break;
                 case 3:
-                case -4:
-                case -5:
+                case H_MEMCARD_RESULT_ERROR_NEG4:
+                case H_MEMCARD_RESULT_CARD_ERROR:
                     work->phase = 2;
                     nmCmdListLockInput(work->list);
                     FUN_0041c180(work, 4, 1);
@@ -1773,24 +1773,24 @@ s32 mcStepMessageNode(McListWork* work, McNodeWork* node)
                     if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS) != 0)
                     {
                         node->flags |= 4;
-                        sdkSndStartStream(0, 0, 0, 1);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                     }
                     break;
                 case MC_MSGKIND_YES_NO:
                     if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_LEFT) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_LEFT) != 0)
                     {
                         node->choice = 0;
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                     }
                     else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_RIGHT) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_RIGHT) != 0)
                     {
                         node->choice = 1;
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                     }
                     else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS) != 0)
                     {
                         node->flags |= 4;
-                        sdkSndStartStream(0, 0, 0, 1);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                     }
                     break;
             }

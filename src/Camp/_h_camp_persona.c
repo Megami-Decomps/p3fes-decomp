@@ -48,7 +48,7 @@ void* h_campPersonaUpdateDispCtlDrawTask(KwlnTask* task)
         cdvd = work->cdvd;
         if (H_Cdvd_IsFileLoaded(cdvd) != 0) {
             work->parseRequest = hsfdAsyncRequest(
-                0, work->path, 0, 0, 0, 0, 0, 0, 0, 0,
+                HSFD_ASYNC_TEXTURE, work->path, 0, 0, 0, 0, 0, 0, 0, 0,
                 "_h_camp_persona.c", 0x3c0);
             work->state = 2;
         }
@@ -292,6 +292,7 @@ KwlnTask* h_campPersonaCreateDispCtlFreeTask(void* stream, HCdvd* cdvd)
 #include "pcId.h"
 #include "GameIds/socialLinkIds.h"
 #include "frFontIds.h"
+#include "h_sfd_async.h"
 
 /* The draw and settle passes both form the element address base first (E.5). */
 static inline CampMainDrawItem* campMainDrawItemAt(CampMainDrawItem* items, s32 index)

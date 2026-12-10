@@ -277,6 +277,7 @@ typedef struct {
 #include "pcId.h"
 #include "GameIds/equipTypes.h"
 #include "g_flags.h"
+#include "hsndIds.h"
 
 typedef struct FclShopDelivery {
     u32 unk_00;
@@ -2831,7 +2832,7 @@ u32 fclShopUpdateSequence(void* contextArg)
             activeShop = nmSeqGetExtra(gFclShopContext);
             fclShopPlayScreenPanel(activeShop, 2, 1);
         } else {
-            sdkSndStartStream(0, 0, 0, 6);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 6);
         }
         fclShopRequestGiveReward(shop->selectedRequestId, 1);
         fclShopCompleteRequest(shop->selectedRequestId);
@@ -3744,7 +3745,7 @@ u32 FUN_003e9200(NmContext* ctx, NmNode* node)
         if (flag == 0)
         {
             nmCmdListLockInput(resource);
-            sdkSndStartStream(0, 0, 0, 1);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
             K_Scene_SetFieldResVisible(0, 1);
             SceneDraw_SetResVisible(0xc00, 0);
             SceneDraw_SetResVisible(0xc01, 0);
@@ -3757,13 +3758,13 @@ u32 FUN_003e9200(NmContext* ctx, NmNode* node)
         }
         if (flag != 0)
         {
-            sdkSndStartStream(0, 0, 0, 8);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
         }
     }
     else if (nmCmdListIsCancelled(resource) != 0)
     {
         nmCmdListLockInput(resource);
-        sdkSndStartStream(0, 0, 0, 2);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
         FUN_003c6f50(resource);
         FUN_0040c520(item);
         context = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
@@ -3772,11 +3773,11 @@ u32 FUN_003e9200(NmContext* ctx, NmNode* node)
     }
     else if (nmCmdListGetMovedDown(resource) != 0 || nmCmdListGetMovedUp(resource) != 0)
     {
-        sdkSndStartStream(0, 0, 0, 0);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
     }
     else if (nmCmdListWasPagedDown(resource) != 0 || nmCmdListWasPagedUp(resource) != 0)
     {
-        sdkSndStartStream(0, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
     }
     return 0;
 }
@@ -4050,26 +4051,26 @@ NmCallback fclShopBuyNodeUpdate(NmContext *ctx, NmNode *node)
             if ((row->flags & 0x20) != 0) {
                 work->phase = 7;
                 nmCmdListLockInput(list);
-                sdkSndStartStream(0, 0, 0, 8);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
             } else if ((row->flags & 0x10) != 0) {
-                sdkSndStartStream(0, 0, 0, 8);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
             } else {
                 s32 full = 0;
                 if ((row->item.attrs & 0x1000) != 0) {
                     if (datCountEquipments(PC_HERO) == 300) {
                         work->phase = 5;
                         full = 1;
-                        sdkSndStartStream(0, 0, 0, 8);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
                     } else {
                         work->phase = 9;
-                        sdkSndStartStream(0, 0, 0, 1);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                     }
                     fclShopQuantitySetItem(&work->picker.quantity, &row->item);
                     work->picker.quantity.value = 1;
                     nmCmdListLockInput(list);
                 } else {
                     work->phase = 3;
-                    sdkSndStartStream(0, 0, 0, 1);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                     FUN_003ef970(3);
                     fclShopQuantitySetItem(&work->picker.quantity, &row->item);
                     fclShopQuantityOpen(&work->picker.quantity, 0);
@@ -4086,7 +4087,7 @@ NmCallback fclShopBuyNodeUpdate(NmContext *ctx, NmNode *node)
             work->phase = 0;
             FUN_003c6f50(list);
             work->flags |= 1;
-            sdkSndStartStream(0, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
         } else if ((nmCmdListGetStatus(list) & 1) != 0 &&
                    ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_L1) != 0 ||
                     (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_L1) != 0 ||
@@ -4213,7 +4214,7 @@ NmCallback fclShopBuyNodeUpdate(NmContext *ctx, NmNode *node)
                 s16 slot;
                 s16 equipmentId;
                 FclShopListMeta *member;
-                sdkSndStartStream(0, 0, 0, 7);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 7);
                 slot = (s32)(work->picker.quantity.item.attrs & 0xf00) >> 8;
                 equipmentId = work->purchaseId;
                 datSetEquipmentIdx(PC_HERO, slot, equipmentId);
@@ -4448,7 +4449,7 @@ NmCallback fclShopSellNodeUpdate(NmContext* ctx, NmNode* node)
             work->selection = object;
             if ((item->flags & 0x40) != 0)
             {
-                sdkSndStartStream(0, 0, 0, 8);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
                 work->phase = 3;
                 nmCmdListLockInput(resource);
                 break;
@@ -4459,7 +4460,7 @@ NmCallback fclShopSellNodeUpdate(NmContext* ctx, NmNode* node)
             }
             if ((item->item.attrs & 0x1000) != 0)
             {
-                sdkSndStartStream(0, 0, 0, 1);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                 work->phase = 7;
                 fclShopQuantitySetItem(&work->picker.quantity, &item->item);
                 work->picker.quantity.value = 1;
@@ -4467,7 +4468,7 @@ NmCallback fclShopSellNodeUpdate(NmContext* ctx, NmNode* node)
                 break;
             }
 
-            sdkSndStartStream(0, 0, 0, 1);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
             work->phase = 5;
             FUN_003ef970(5);
             fclShopQuantitySetItem(&work->picker.quantity, &item->item);
@@ -4482,7 +4483,7 @@ NmCallback fclShopSellNodeUpdate(NmContext* ctx, NmNode* node)
             work->phase = 0;
             FUN_003c6f50(resource);
             work->flags |= 1;
-            sdkSndStartStream(0, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
         }
         break;
     case 3:
@@ -4699,7 +4700,7 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
         NmContext *list = work->seq;
         NmNode *row = nmCmdListGetConfirmed(list);
         if (row != NULL) {
-            sdkSndStartStream(0, 0, 0, 1);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
             work->selection = row;
             work->phase = 5;
             nmCmdListLockInput(list);
@@ -4707,7 +4708,7 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
             FUN_003efde0(0, 11);
         } else if (nmCmdListIsCancelled(list) != 0) {
             work->phase = 0;
-            sdkSndStartStream(0, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
             FUN_003c6f50(list);
             work->flags |= 1;
         }
@@ -4731,7 +4732,7 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
             work->selection = row;
             if ((candidate->flags & 0x10) == 0) {
                 FclShopListNode *itemRow;
-                sdkSndStartStream(0, 0, 0, 1);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                 work->phase = 11;
                 nmCmdListLockInput(list);
                 nmCmdListRequestClose(list);
@@ -4741,7 +4742,7 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
                 FUN_003efde0(0, 12);
             }
         } else if (nmCmdListIsCancelled(list) != 0) {
-            sdkSndStartStream(0, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
             FUN_003c6f50(list);
             work->phase = 1;
             nmCmdListRequestOpen(work->seq);
@@ -4751,7 +4752,7 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
         } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_TRIANGLE) != 0 ||
                    (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_TRIANGLE) != 0) {
             FclShopSkillNode *candidate;
-            sdkSndStartStream(0, 0, 0, 3);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
             work->phase = 7;
             nmCmdListRequestClose(work->extra);
             FUN_003efde0(0, 17);
@@ -4791,7 +4792,7 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
             (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CIRCLE) != 0) {
             fclShopPlayScreenPanel(nmSeqGetExtra(gFclShopContext), 9, 0);
             fclShopPlayScreenPanel(nmSeqGetExtra(gFclShopContext), 10, 1);
-            sdkSndStartStream(0, 0, 0, 4);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 4);
             work->phase = 5;
             nmCmdListRequestOpen(work->extra);
             FUN_003efde0(0, 18);
@@ -4811,7 +4812,7 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
             (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS) != 0) {
             FclShopListNode *itemRow;
             s16 slot;
-            sdkSndStartStream(0, 0, 0, 1);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
             itemRow = (FclShopListNode *)nmNodeObject(work->seq->list.cursor)->params[1];
             if ((itemRow->flags & 0x40) != 0) {
                 slot = itemRow->item.slot;
@@ -4830,7 +4831,7 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
             }
         } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0 ||
                    (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-            sdkSndStartStream(0, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
             work->phase = 5;
             nmCmdListRequestOpen(work->extra);
             work->flags &= ~4U;
@@ -5071,17 +5072,17 @@ NmCallback fclShopTradeNodeUpdate(NmContext* ctx, NmNode* node)
             nmCmdListLockInput(resource);
             if ((item->flags & 0x10) == 0)
             {
-                sdkSndStartStream(0, 0, 0, 1);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                 work->phase = 5;
             }
             else if (item->count >= 99)
             {
-                sdkSndStartStream(0, 0, 0, 8);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
                 work->phase = 3;
             }
             else
             {
-                sdkSndStartStream(0, 0, 0, 8);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
                 work->phase = 1;
             }
             break;
@@ -5089,7 +5090,7 @@ NmCallback fclShopTradeNodeUpdate(NmContext* ctx, NmNode* node)
         if (nmCmdListIsCancelled(resource) != 0)
         {
             work->phase = 0;
-            sdkSndStartStream(0, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
             FUN_003c6f50(resource);
             work->flags |= 1;
         }
@@ -5130,7 +5131,7 @@ NmCallback fclShopTradeNodeUpdate(NmContext* ctx, NmNode* node)
                 amount = -item->costAmount2;
                 fclShopAddItem(item->costItem2, amount);
                 fclShopRefreshOfferRows(resource);
-                sdkSndStartStream(0, 0, 0, 6);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 6);
             }
             work->phase = 1;
         }
@@ -5292,7 +5293,7 @@ NmCallback fclShopQuestNodeUpdate(NmContext* ctx, NmNode* node)
                 available = datCountRequests() < 3;
                 if (available == 0)
                 {
-                    sdkSndStartStream(0, 0, 0, 1);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                     nmCmdListLockInput(resource);
                     work->phase = 7;
                 }
@@ -5300,19 +5301,19 @@ NmCallback fclShopQuestNodeUpdate(NmContext* ctx, NmNode* node)
                 {
                     work->phase = 3;
                     nmCmdListLockInput(resource);
-                    sdkSndStartStream(0, 0, 0, 1);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                 }
             }
             else
             {
-                sdkSndStartStream(0, 0, 0, 8);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
             }
             break;
         }
         if (nmCmdListIsCancelled(resource) != 0)
         {
             work->phase = 0;
-            sdkSndStartStream(0, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
             FUN_003c6f50(resource);
             work->flags |= 1;
         }
@@ -5530,7 +5531,7 @@ NmCallback fclShopQuestCancelNodeUpdate(NmContext* ctx, NmNode* node)
             work->selection = object;
             if ((*itemFlags & 2) == 0)
             {
-                sdkSndStartStream(0, 0, 0, 1);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                 work->phase = 3;
                 nmCmdListLockInput(resource);
             }
@@ -5539,7 +5540,7 @@ NmCallback fclShopQuestCancelNodeUpdate(NmContext* ctx, NmNode* node)
         if (nmCmdListIsCancelled(resource) != 0)
         {
             work->phase = 0;
-            sdkSndStartStream(0, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
             FUN_003c6f50(resource);
             work->flags |= 1;
         }
@@ -5759,7 +5760,7 @@ NmCallback fclShopBookNodeUpdate(NmContext* ctx, NmNode* node)
         selection = (u8*)nmCmdListGetConfirmed(resource);
         if (selection != NULL)
         {
-            sdkSndStartStream(0, 0, 0, 1);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
             work->selection = (u32)selection;
             work->phase = 3;
             nmCmdListRequestClose(resource);
@@ -5770,7 +5771,7 @@ NmCallback fclShopBookNodeUpdate(NmContext* ctx, NmNode* node)
         if (nmCmdListIsCancelled(resource) != 0)
         {
             work->phase = 0;
-            sdkSndStartStream(0, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
             FUN_003c6f50(resource);
             work->flags |= 1;
             break;
@@ -5779,7 +5780,7 @@ NmCallback fclShopBookNodeUpdate(NmContext* ctx, NmNode* node)
         {
             if (work->cursor == 1)
             {
-                sdkSndStartStream(0, 0, 0, 5);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
                 fclShopBookListSetSortMode(resource, 1);
             }
             work->cursor = 0;
@@ -5789,7 +5790,7 @@ NmCallback fclShopBookNodeUpdate(NmContext* ctx, NmNode* node)
         {
             if (work->cursor == 0)
             {
-                sdkSndStartStream(0, 0, 0, 5);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
                 fclShopBookListSetSortMode(resource, 0);
             }
             work->cursor = 1;
@@ -5990,7 +5991,7 @@ NmCallback fclShopBookRegistNodeUpdate(u32 contextHandle, NmNode* nodeHandle)
 
         fclShopPlayScreenPanel(context, 0x10, 0);
 
-        sdkSndStartStream(0, 0, 0, 1);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
 
         FUN_003c9e70(ui->personaPanel, 0);
 
@@ -6011,7 +6012,7 @@ NmCallback fclShopBookRegistNodeUpdate(u32 contextHandle, NmNode* nodeHandle)
         if (event != 0) {
           work->state = 0;
 
-          sdkSndStartStream(0, 0, 0, 2);
+          sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
 
           FUN_003c6f50(owner);
 
@@ -6025,7 +6026,7 @@ NmCallback fclShopBookRegistNodeUpdate(u32 contextHandle, NmNode* nodeHandle)
         } else {
           if (((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_SQUARE) != 0) ||
               ((gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_SQUARE) != 0)) {
-            sdkSndStartStream(0, 0, 0, 1);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
 
             nmCmdListLockInput(owner);
 
@@ -6059,13 +6060,13 @@ NmCallback fclShopBookRegistNodeUpdate(u32 contextHandle, NmNode* nodeHandle)
 
       if (((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) ||
           ((gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS) != 0)) {
-        sdkSndStartStream(0, 0, 0, 1);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
 
         work->state = 5;
       } else {
         if (((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) ||
             ((gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CIRCLE) != 0)) {
-          sdkSndStartStream(0, 0, 0, 2);
+          sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
 
           work->state = 1;
 
@@ -6085,7 +6086,7 @@ NmCallback fclShopBookRegistNodeUpdate(u32 contextHandle, NmNode* nodeHandle)
               event = fclMisc003c9c10(ui->personaPanel, node->persona, comparison);
 
               if (event != 0) {
-                sdkSndStartStream(0, 0, 0, 5);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
 
                 ui->cursorLocked = 1;
 
@@ -6104,7 +6105,7 @@ NmCallback fclShopBookRegistNodeUpdate(u32 contextHandle, NmNode* nodeHandle)
               event = fclMisc003c9c10(ui->personaPanel, node->persona, comparison);
 
               if (event != 0) {
-                sdkSndStartStream(0, 0, 0, 5);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
 
                 ui->cursorLocked = 0;
 
@@ -6361,10 +6362,10 @@ NmCallback fclShopHelpNodeUpdate(NmContext *unused, NmNode *node)
         return nmStepDone;
     }
     if (nmCmdListGetMovedDown(owner) != 0 || nmCmdListGetMovedUp(owner) != 0) {
-        sdkSndStartStream(0, 0, 0, 0);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
     }
     if (nmCmdListWasPagedDown(owner) != 0 || nmCmdListWasPagedUp(owner) != 0) {
-        sdkSndStartStream(0, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
     }
     switch (work->flags) {
     case 1:
@@ -6384,14 +6385,14 @@ NmCallback fclShopHelpNodeUpdate(NmContext *unused, NmNode *node)
         /* fall through */
     case 4:
         if (nmCmdListGetConfirmed(owner) != 0) {
-            sdkSndStartStream(0, 0, 0, 1);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
             nmCmdListLockInput(owner);
             work->flags = 5;
             fclShopPlayScreenPanel(nmSeqGetExtra(gFclShopContext), 1, 1);
             fclShopPlayScreenPanel(nmSeqGetExtra(gFclShopContext), 5, 1);
             FUN_0040c650(work->task);
         } else if (nmCmdListIsCancelled(owner) != 0) {
-            sdkSndStartStream(0, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
             FUN_003c6f50(owner);
             work->flags = 1;
             FUN_0040c5b0(work->task);
@@ -6570,7 +6571,7 @@ u32 fclShopMoneyNodeUpdate(u32 unused, NmNode* handle)
     {
         if (work->moneyTimer == 0)
         {
-            sdkSndStartStream(0, 0, 0, 6);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 6);
             work->moneyTimer = 5;
         }
         timer = work->moneyTimer - 1;

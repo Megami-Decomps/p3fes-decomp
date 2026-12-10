@@ -203,24 +203,24 @@ void* uttmxCreateRasterFromTmx(const TmxHeader* tmx)
 
     switch (tmx->pixelFormat)
     {
-        case 0:
+        case TMX_PSMCT32:
             bits = 0x20;
             break;
-        case 1:
+        case TMX_PSMCT24:
             bits = 0x18;
             break;
-        case 0x0A:
-        case 2:
+        case TMX_PSMCT16S:
+        case TMX_PSMCT16:
             bits = 0x10;
             break;
-        case 0x1B:
-        case 0x13:
+        case TMX_PSMT8H:
+        case TMX_PSMT8:
             bits = 8;
             flags = 0x2000;
             break;
-        case 0x24:
-        case 0x2C:
-        case 0x14:
+        case TMX_PSMT4HL:
+        case TMX_PSMT4HH:
+        case TMX_PSMT4:
             bits = 4;
             flags = 0x4000;
             break;
@@ -233,11 +233,11 @@ void* uttmxCreateRasterFromTmx(const TmxHeader* tmx)
     {
         switch (tmx->paletteFormat)
         {
-            case 0:
+            case TMX_PSMCT32:
                 paletteFormat = 0x20;
                 break;
-            case 2:
-            case 0x0A:
+            case TMX_PSMCT16:
+            case TMX_PSMCT16S:
                 paletteFormat = 0x10;
                 break;
             default:
@@ -337,7 +337,7 @@ void uttmxDrawCutInFrame(KwlnTask* resourceTask)
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
     }
 
-    if (work->state == 3)
+    if (work->state == MAESTRO_CUTIN_PLAYING)
     {
         func_004aaa60();
         func_004a9bf0();
@@ -601,7 +601,7 @@ void* uttmxUpdateCutInDrawTask(KwlnTask* task)
 
     switch (work->state)
     {
-    case 0:
+    case MAESTRO_CUTIN_INIT:
         for (i = 0; i < (s32)work->resourceCount; i++)
         {
             work->effectResources[i] = func_004a5470();
@@ -632,14 +632,14 @@ void* uttmxUpdateCutInDrawTask(KwlnTask* task)
                 cursor++;
             }
         }
-        work->state = 1;
+        work->state = MAESTRO_CUTIN_PARSED;
         break;
-    case 1:
-        work->state = 2;
+    case MAESTRO_CUTIN_PARSED:
+        work->state = MAESTRO_CUTIN_LOADED;
         break;
-    case 2:
+    case MAESTRO_CUTIN_LOADED:
         break;
-    case 3:
+    case MAESTRO_CUTIN_PLAYING:
         if (work->cancelRequested != 0)
         {
             return NULL;
@@ -933,7 +933,7 @@ KwlnTask* uttmxCreateCutInDrawTask(KwlnTask* parent, u32 priority, MaestroFrameR
 // FUN_001104B0
 u32 uttmxIsCutInLoaded(KwlnTask* resourceTask)
 {
-    return ((MaestroResourceWork*)resourceTask->workData)->state >= 2;
+    return ((MaestroResourceWork*)resourceTask->workData)->state >= MAESTRO_CUTIN_LOADED;
 }
 
 // FUN_001104D0
@@ -942,9 +942,9 @@ u32 uttmxStartCutIn(KwlnTask* resourceTask)
     MaestroResourceWork* work;
 
     work = (MaestroResourceWork*)resourceTask->workData;
-    if (work->state == 2)
+    if (work->state == MAESTRO_CUTIN_LOADED)
     {
-        work->state = 3;
+        work->state = MAESTRO_CUTIN_PLAYING;
         return true;
     }
 
@@ -963,7 +963,7 @@ u32 uttmxAdvanceCutInFrame(KwlnTask* resourceTask)
     s8 recordType;
 
     work = (MaestroResourceWork*)resourceTask->workData;
-    if (work->state == 3)
+    if (work->state == MAESTRO_CUTIN_PLAYING)
     {
         for (i = 0; i < (s32)work->resourceCount; i++)
         {

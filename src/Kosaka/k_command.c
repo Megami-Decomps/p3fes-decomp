@@ -43,6 +43,7 @@
 #include "g_flags.h"
 #include "Kosaka/Field/k_minorIds.h"
 #include "Yajima/y_misc_internal.h"
+#include "Graphics/Model/mdlEffectIds.h"
 
 void FUN_003c8f70();
 void fclMiscSetDoneFlag();
@@ -1324,7 +1325,7 @@ u32 K_Cmd_CREATE_FLD_MDL_SYNC()
             angles.z = KDraw_MatrixRollDeg(matrix);
             func_003b78b0((u16)resTypeId, &matrix->pos, &angles);
             mdlTransform(fldModel, matrix, 0);
-            mdlSetEffectLayer(fldModel, 3);
+            mdlSetEffectLayer(fldModel, MDL_EFFECT_LAYER_FRONT);
             mdlAnimSet(fldModel, 0, 0, 8, MDLANIM_FLAG_LOOP);
         }
         if (hasOverlay == 1)
@@ -1768,7 +1769,7 @@ u32 func_001c5340()
     default:
         break;
     }
-    sdkSndStartStream(0, (s16)mappedMode, (s16)command, (s16)mode);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, (s16)mappedMode, (s16)command, (s16)mode);
     return true;
 }
 
@@ -1780,7 +1781,7 @@ u32 func_001c5400()
 
     mode = scrGetIntPara(1);
     command = scrGetIntPara(0);
-    sdkSndStartStream(1, 8, (s16)command, (s16)mode);
+    sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, (s16)command, (s16)mode);
     return true;
 }
 
@@ -1836,7 +1837,7 @@ u32 func_001c55b0()
 
     index = scrGetIntPara(0);
     name = sFldEnvSoundFiles[index];
-    H_Snd_PlayFile(4, name);
+    H_Snd_PlayFile(HSND_CHANNEL_AMBIENCE, name);
     return true;
 }
 

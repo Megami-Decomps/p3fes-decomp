@@ -553,3 +553,15 @@ the 29 rows of `gMcMenuRows`, `McOperation` / `McMessageKind` / `MC_WIN_*` in `m
 glyph / align flags, `FrFontEffect`, `FRFONT_TAG_TOKEN`, the wait tokens and the 74 message tag commands, named after the handlers the tree has or proposes for them: no list of
 tag names from outside the tree was used). A flag word that is the OR of a few named bits is spelled as the OR (`FRFONT_STATE_END | FRFONT_STATE_NO_LABEL`); `&= ~0xff` over every bit
 stays a mask.
+
+The sixth enums lane (`enums-6`, `notes/recovery-inventory-64.md`) covers the engine units of readability wave 6: the memory card (`H_MemcardResult`, `H_MemcardIoResult`, `HMemcardSaveStep`,
+`HMemcardFileKind` in `Kernel/h_memcard.h`; the step results are negative for errors, so `enum_sites.py` reads signed literals: a rule's `signed` option), the sound code
+(`hsndIds.h`: `HsndBank` = the bank slot of the SE calls, `HsndChannelIndex`, `HsndBankSlotState`, `HsndStreamTaskState`), the async loader (`HSfdAsyncKind` / `HSfdAsyncState` in
+`h_sfd_async.h`), the 44 movie ids (`HSfdId` in `h_sfdply.h`: the stem of each row's retail file name), the kernel task scheduler (`KwlnTaskScope`, `KWLN_PRIO_*`, the hold / gate
+ranges in `kwlnTask.h`, `KWLN_FLAG_HOLD_DRAW_TASKS` in `kwln.h`), `HPadMainMode`, the unit-local GS / DMA ids of `h_malloc.c`, `RTFS_OPEN_*`, the model effect system
+(`Graphics/Model/mdlEffectIds.h`: draw layers, the kinds and dispatch slots of `gEffectRecordCallbacks`, the battle EPL kinds, fade phases; `mdlManager.h`: the `MDL_FLAG_*` /
+`MDLANIM_FLAG_*` / `MDLLOOKAT_FLAG_*` / `MDL_SHADOW_FLAG_*` bits, `MdlRmdChunk` = the chunk ids of `mdlStreamParseChunks`, `MdlWpnSlot`, `MdlHelperId`; `rw/rpmatfx.h`: the
+RenderWare material effects) and the effect units (`GsTransition*` modes of the 664 `h_permixefcStartTransition` calls in `Camp/DrawTransition.h`, the party panel, Maestro cut-in and
+PerEfect2 states, `Graphics/Effect/effAfterIds.h`: the after-image opcodes, pack kinds and ribbon layouts; `TmxPixelFormat` in `tmx.h`). The two effect lanes of wave 6 named the dispatch
+slots of `gEffectRecordCallbacks` differently: the enum uses what the dispatchers do with each column (`SET_POSITION` / `SET_ORIENTATION`, `ADVANCE` / `UPDATE`, `RESET` for slot 7), and
+the per-kind store functions keep their `...SetFirstQuad` / `...SetSecondQuad` names (they say where the value is stored, the slot says what the dispatcher hands over).

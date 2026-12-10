@@ -32,6 +32,7 @@
 #include "Graphics/Effect/effMisc.h"
 #include "libc.h"
 #include "GameIds/charIds.h"
+#include "Graphics/Model/mdlEffectIds.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 
 typedef struct BtlUnitPacket002843e0
@@ -3143,21 +3144,21 @@ u32 btlUnitUpdateModelPacket(void* work)
                 unit->resTypeId = MT_Scene_003b6000(unit->charId, unit->mdl);
                 SceneDraw_SetDirectionalOnly(unit->resTypeId, 1);
                 if (btlTargetIsHighCutArmorWearer(unit)) {
-                    unit->mdl->flags |= 0x400;
+                    unit->mdl->flags |= MDL_FLAG_UNK400;
                 }
-                mdlSetEffectLayer(unit->mdl, 1);
+                mdlSetEffectLayer(unit->mdl, MDL_EFFECT_LAYER_ATTACH);
                 break;
             case UNIT_GENUS_EC: {
                 u16 setup;
                 unit->resTypeId = MT_Scene_003b6000(btlFindFreeCharResId(), unit->mdl);
                 SceneDraw_SetDirectionalOnly(unit->resTypeId, 1);
-                mdlSetEffectLayer(unit->mdl, 1);
+                mdlSetEffectLayer(unit->mdl, MDL_EFFECT_LAYER_ATTACH);
                 setup = gBtlEnemyActorRecordTable[unit->charId].modelFlags;
                 if (setup & 2) {
-                    unit->mdl->flags |= 0x200;
+                    unit->mdl->flags |= MDL_FLAG_UNK200;
                 }
                 if (setup & 8) {
-                    unit->mdl->flags |= 0x400;
+                    unit->mdl->flags |= MDL_FLAG_UNK400;
                 }
                 if (setup & 0x10) {
                     unit->mdl->flags |= 0x800;
@@ -3169,16 +3170,16 @@ u32 btlUnitUpdateModelPacket(void* work)
                 unit->mdl->flags &= ~MDL_FLAG_FOG;
                 setup = FUN_0017c0e0(unit->charId);
                 if (setup & 2) {
-                    unit->mdl->flags |= 0x200;
+                    unit->mdl->flags |= MDL_FLAG_UNK200;
                 } else if (setup & 4) {
                     FUN_00287cf0(unit, 2);
                     packet->flags &= ~1;
                 }
                 if (setup & 8) {
-                    unit->mdl->flags |= 0x400;
+                    unit->mdl->flags |= MDL_FLAG_UNK400;
                 }
                 unit->resTypeId = MT_Scene_CreateResModelUnk(unit->charId, unit->mdl);
-                mdlSetEffectLayer(unit->mdl, 8);
+                mdlSetEffectLayer(unit->mdl, MDL_EFFECT_LAYER_IMMEDIATE);
                 break;
             }
             }
@@ -4027,7 +4028,7 @@ void btlUnitUpdateAll(void)
                     unit->flags2 &= ~BTLUNIT_FLAG2_DIRTY;
                 }
                 mdl = unit->mdl;
-                if (mdl->flags & 4)
+                if (mdl->flags & MDL_FLAG_ATTACHED)
                 {
                     mdlUpdate(mdl);
                 }
@@ -4471,7 +4472,7 @@ void btlUnitUpdateLookAt(BtlUnit* unit)
     }
     if (unit->lookAtMode != 0 &&
         unit->mdl->animSlots[0].anim.blendFactor >= 1.0f &&
-        !(mdlLookAtGetFlags(unit->mdl) & MDLLOOKAT_FLAG_UNK200))
+        !(mdlLookAtGetFlags(unit->mdl) & MDLLOOKAT_FLAG_SNAP))
     {
         switch (unit->lookAtMode)
         {
@@ -5307,7 +5308,7 @@ void btlUnitDrawFrontModels(void)
                     first = 0;
                 }
                 wpnIdx = resource->mdl->runtimeData.cueState.mode;
-                mdlSetEffectLayer(resource->mdl, 3);
+                mdlSetEffectLayer(resource->mdl, MDL_EFFECT_LAYER_FRONT);
                 mdlDraw(resource->mdl);
                 mdlSetEffectLayer(resource->mdl, wpnIdx);
                 RwCameraEndUpdate(kwlnGetMainCamera());

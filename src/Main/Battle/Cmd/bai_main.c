@@ -80,7 +80,7 @@ void baiMainUpdate(void)
         return;
     }
     if (work->timer == 0xE) {
-        sdkSndStartStream(1, 0, 7, 5);
+        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 7, 5);
     }
 
     switch (work->mode) {

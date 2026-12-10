@@ -889,7 +889,7 @@ void* evtCustomEventUpdateParamUdTask(KwlnTask* task)
         } else {
             evtMessageWindowRequest(window, 1, -1, -1);
         }
-        sdkSndStartStream(0, 0, 4, 3);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 4, 3);
         MT_Scene_SetModelIconById(work->resourceId, 7);
         work->phase = 3;
         break;
@@ -2236,7 +2236,7 @@ void* evtCustomEventUpdateGameOverTask(KwlnTask* task)
     if (H_Cdvd_IsFileLoaded(work->archive) == 1) {
       bmd = H_Cdvd_CacheFindFile("event/sys/gameover.bmd", &fileSize);
       evtMessageWindowOpenType0(window, bmd);
-      work->stream = hsfdAsyncRequest(0, "event/sys/gameover.tmx", 0, 0, 0, 0, 0, 0, 0, 0, "mt_evtCustomEvent.c", 0xe90);
+      work->stream = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "event/sys/gameover.tmx", 0, 0, 0, 0, 0, 0, 0, 0, "mt_evtCustomEvent.c", 0xe90);
       work->phase = 2;
     }
     break;
@@ -2824,12 +2824,12 @@ u32 evtCustomEventAttachModel(EvtEventWork* work, Model* mdl, s32 slot, s32 list
   if (mdlGetHelperMatrix(mdl, helperName, &matrix) == 0) {
     return 0;
   }
-  if (mdlSearch(5, work->list1.ids[listIndex], 0) == NULL) {
+  if (mdlSearch(MODEL_TYPE_NPC, work->list1.ids[listIndex], 0) == NULL) {
     func_00319390(mdl, slot, 5, work->list1.ids[listIndex], work->list1.resources[listIndex],
                   work->list1.values[listIndex], 1);
   }
   else {
-    func_00319490(mdl, slot, 5, work->list1.ids[listIndex], 0);
+    func_00319490(mdl, slot, MODEL_TYPE_NPC, work->list1.ids[listIndex], 0);
   }
   mdl003196d0(mdl, slot, helperName);
   return 1;

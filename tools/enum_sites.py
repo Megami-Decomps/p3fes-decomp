@@ -349,6 +349,62 @@ def load_families():
     f["campfrcmd"] = Family("campfrcmd", parse_enum("src/Camp/_h_camp_fr_status.c", "CampFrStatusCommand"), None)
     f["dungeoncellopen"] = Family("dungeoncellopen", parse_defines("include/" + KF + "k_field.h", "DUNGEON_CELL_OPEN_"), KF + "k_field.h")
     f["dungeoncellpattern"] = Family("dungeoncellpattern", parse_defines("include/" + KF + "k_field.h", "DUNGEON_CELL_PATTERN_"), KF + "k_field.h")
+    MCH = "Kernel/h_memcard.h"
+    f["memres"] = Family("memres", parse_enum("include/" + MCH, "H_MemcardResult"), MCH, zero_ok=True)
+    f["memio"] = Family("memio", parse_enum("include/" + MCH, "H_MemcardIoResult"), MCH)
+    f["memsave"] = Family("memsave", parse_enum("include/" + MCH, "HMemcardSaveStep"), MCH, zero_ok=True)
+    f["memfile"] = Family("memfile", parse_enum("include/" + MCH, "HMemcardFileKind"), MCH, zero_ok=True)
+    f["memfree"] = Family("memfree", {}, MCH, bounds={78: "H_MEMCARD_REQUIRED_FREE_KB"})
+    f["hsndbank"] = Family("hsndbank", parse_enum("include/hsndIds.h", "HsndBank"), "hsndIds.h", zero_ok=True)
+    f["hsndchannel"] = Family("hsndchannel", parse_enum("include/hsndIds.h", "HsndChannelIndex"), "hsndIds.h", zero_ok=True)
+    f["hsndslot"] = Family("hsndslot", parse_enum("include/hsndIds.h", "HsndBankSlotState"), "hsndIds.h", zero_ok=True)
+    f["hsndstream"] = Family("hsndstream", parse_enum("include/hsndIds.h", "HsndStreamTaskState"), "hsndIds.h", zero_ok=True)
+    f["hsndfile"] = Family("hsndfile", {"HSND_BANK_FROM_MEMORY_FILE_INDEX": 0x3e7}, "hsndIds.h")
+    f["hsfdkind"] = Family("hsfdkind", parse_enum("include/h_sfd_async.h", "HSfdAsyncKind"), "h_sfd_async.h", zero_ok=True)
+    f["hsfdstate"] = Family("hsfdstate", parse_enum("include/h_sfd_async.h", "HSfdAsyncState"), "h_sfd_async.h", zero_ok=True)
+    f["hsfdid"] = Family("hsfdid", parse_enum("include/h_sfdply.h", "HSfdId"), "h_sfdply.h", zero_ok=True)
+    KT = "Kernel/Kwln/kwlnTask.h"
+    f["kwlnscope"] = Family("kwlnscope", parse_enum("include/" + KT, "KwlnTaskScope"), KT, zero_ok=True)
+    f["kwlnprio"] = Family("kwlnprio", parse_defines("include/" + KT, "KWLN_PRIO_(?!GATE|DRAW_FIRST|DRAW_END)"), KT)
+    f["kwlnprioband"] = Family("kwlnprioband", {}, KT, bounds={0x816: "KWLN_PRIO_DRAW_FIRST", 0x1ce6: "KWLN_PRIO_DRAW_END", 0x833: "KWLN_PRIO_GATE_A_BEGIN",
+                                                              0x103e: "KWLN_PRIO_GATE_A_END", 0x1064: "KWLN_PRIO_GATE_B_BEGIN", 0x1cda: "KWLN_PRIO_GATE_B_END"})
+    f["kwlnflag"] = Family("kwlnflag", parse_defines("include/Kernel/Kwln/kwln.h", "KWLN_FLAG_"), "Kernel/Kwln/kwln.h", compose=True)
+    f["hpadmode"] = Family("hpadmode", parse_enum("include/h_pad.h", "HPadMainMode"), "h_pad.h", zero_ok=True)
+    f["gsreg"] = Family("gsreg", parse_enum("src/Kernel/h_malloc.c", "GsRegisterAddress"), None)
+    f["dmatag"] = Family("dmatag", parse_enum("src/Kernel/h_malloc.c", "DmaTagId"), None)
+    f["rtfs"] = Family("rtfs", parse_defines("include/h_cdvd.h", "RTFS_OPEN_"), "h_cdvd.h")
+    MEI, MMH = "Graphics/Model/mdlEffectIds.h", "Graphics/Model/mdlManager.h"
+    f["mdlefflayer"] = Family("mdlefflayer", parse_enum("include/" + MEI, "MdlEffectLayer"), MEI, zero_ok=True)
+    f["mdleffkind"] = Family("mdleffkind", parse_enum("include/" + MEI, "MdlEffectPrimitiveKind"), MEI, zero_ok=True)
+    f["mdleffslot"] = Family("mdleffslot", parse_enum("include/" + MEI, "MdlEffectPrimitiveSlot"), MEI, zero_ok=True)
+    f["btleplkind"] = Family("btleplkind", parse_enum("include/" + MEI, "BtlEplKind"), MEI, zero_ok=True)
+    f["btleplfade"] = Family("btleplfade", parse_enum("include/" + MEI, "BtlEplFadePhase"), MEI, zero_ok=True)
+    f["tlpflag"] = Family("tlpflag", parse_defines("include/" + MEI, "TLP_FLAG_"), MEI)
+    f["mdlefftex"] = Family("mdlefftex", parse_defines("include/" + MEI, "MDL_EFFECT_TEX_"), MEI)
+    f["mdlflag"] = Family("mdlflag", parse_defines("include/" + MMH, "MDL_FLAG_"), MMH, compose=True)
+    f["mdlanimflag"] = Family("mdlanimflag", parse_defines("include/" + MMH, "MDLANIM_FLAG_"), MMH, compose=True)
+    f["mdllookflag"] = Family("mdllookflag", parse_defines("include/" + MMH, "MDLLOOKAT_FLAG_"), MMH, compose=True)
+    f["mdlshadowflag"] = Family("mdlshadowflag", parse_defines("include/" + MMH, "MDL_SHADOW_FLAG_"), MMH, compose=True)
+    DT = "Camp/DrawTransition.h"
+    f["gstdraw"] = Family("gstdraw", parse_enum("include/" + DT, "GsTransitionDrawMode"), DT, zero_ok=True)
+    f["gstpos"] = Family("gstpos", parse_enum("include/" + DT, "GsTransitionPositionMode"), DT, zero_ok=True)
+    f["gstfade"] = Family("gstfade", parse_enum("include/" + DT, "GsTransitionFadeMode"), DT, zero_ok=True)
+    f["partypanel"] = Family("partypanel", parse_enum("include/h_permixefc.h", "PartyPanelMode"), "h_permixefc.h", zero_ok=True)
+    f["partypnldraw"] = Family("partypnldraw", parse_enum("src/h_permixefc.c", "PartyPnlDrawMode"), None, zero_ok=True)
+    f["mixraid"] = Family("mixraid", parse_enum("src/h_permixefc.c", "PerEfcMixraidState"), None, zero_ok=True)
+    f["btlesc"] = Family("btlesc", parse_enum("src/h_permixefc.c", "BtlEscEfectMode"), None, zero_ok=True)
+    f["maestrocutin"] = Family("maestrocutin", parse_enum("include/h_maestro.h", "MaestroCutInState"), "h_maestro.h", zero_ok=True)
+    f["perefect2"] = Family("perefect2", parse_enum("src/h_perefect2.c", "PerEfect2State"), None)
+    EFA = "Graphics/Effect/effAfterIds.h"
+    f["aftercmd"] = Family("aftercmd", parse_enum("include/" + EFA, "AfterImageCommand"), EFA, zero_ok=True)
+    f["afpackkind"] = Family("afpackkind", parse_enum("include/" + EFA, "AfPackKind"), EFA)
+    f["afterribbon"] = Family("afterribbon", parse_enum("include/" + EFA, "AfterRibbonLayout"), EFA, zero_ok=True)
+    f["tmxformat"] = Family("tmxformat", parse_enum("include/tmx.h", "TmxPixelFormat"), "tmx.h", zero_ok=True)
+    f["rpmatfx"] = Family("rpmatfx", parse_enum("include/rw/rpmatfx.h", "RpMatFXMaterialFlags"), "rw/rpmatfx.h")
+    f["mdlchunk"] = Family("mdlchunk", parse_enum("include/" + MMH, "MdlRmdChunk"), MMH)
+    f["mdlwpnslot"] = Family("mdlwpnslot", parse_enum("include/" + MMH, "MdlWpnSlot"), MMH, zero_ok=True)
+    f["mdlhelper"] = Family("mdlhelper", parse_enum("include/" + MMH, "MdlHelperId"), MMH)
+    f["mdltype"] = Family("mdltype", {k: v for k, v in parse_enum("include/" + MMH, "ModelType").items() if k != "MODEL_TYPE_MAX"}, MMH)
     return f
 
 
@@ -1188,6 +1244,173 @@ rule("freffect-type", "assign", "freffect", "frFontFadeNodes fades the glyphs wh
 rule("frwait-cmp", "cmp", "frwait", "the line command tokens (FrFontLineLayout::commandOwner / commandPending) the font loops switch on: tags 0x14 / 0x15 / 0x46 / 0x47 with two units, 0x17 with one",
      names=["commandOwner", "commandPending"], recv=r"(line|previousLine)->$", files=r"^src/_frFont\.c$")
 
+# ------------------------------------------------------------------------------------------------ enums-6 (w6-sys, w6-mdl, w6-eff)
+MC_STEPS = "H_Memcard_StepSave|H_Memcard_StepLoad|H_Memcard_StepSlotScan|H_Memcard_StepBootAreaCheck|H_Memcard_StepSlotAreaCheck|H_Memcard_CheckCard"
+MC_FILE = r"^src/Kernel/h_memcard\.c$"
+rule("memres-ret", "ret", "memres",
+     "the return values of the six step functions (every one ends with `return 0` while its command runs, `return 100` when it finished; the negative values are the error classes mc.c / "
+     "datCalendar.c switch on)", files=MC_FILE, func=MC_STEPS, signed=True)
+rule("memio-cmp", "cmp", "memio",
+     "`result` is the raw libmc2 result (u32, low 16 bits) of the finished command: the step functions switch on it (0x2 no file, 0x11 exists, 0x1c no space, 0x2f unformatted, 0x9001 / 0x9003 card states)",
+     names=["result", "cardCode"], files=MC_FILE, func=MC_STEPS)
+rule("memsave-cmp", "cmp", "memsave", "H_Memcard_StepSave's `switch (sMemcardSeqMode)` over its 14 states (the other steps reuse the word with their own numbering)",
+     names=["sMemcardSeqMode"], files=MC_FILE, func="H_Memcard_StepSave")
+rule("memsave-assign", "assign", "memsave",
+     "the stores of H_Memcard_StepSave (each state names its successor), H_Memcard_BeginSave (state 0) and the two answer setters (9 after the overwrite answer, 4 after the format answer)",
+     names=["sMemcardSeqMode"], files=MC_FILE, func="H_Memcard_StepSave|H_Memcard_BeginSave|H_Memcard_SetSeqMode9|H_Memcard_SetSeqMode4")
+rule("memfile-cmp", "cmp", "memfile", "H_Memcard_StepSave's `switch (sMemcardFileKind)` / `== 2` test: the three files of a save folder (data, icon.ico, icon.sys)",
+     names=["sMemcardFileKind"], files=MC_FILE, func="H_Memcard_StepSave")
+rule("memfile-assign", "assign", "memfile", "H_Memcard_BeginSave starts with the save data file", names=["sMemcardFileKind"], files=MC_FILE, func="H_Memcard_BeginSave")
+rule("memfree-bound", "bound", "memfree", "`sMemcardInfo[2] >= 0x4e` in the boot and slot area checks: 78 KB free are needed (the retail text of the capacity message says 78KB)",
+     names=["sMemcardInfo[2]"], files=MC_FILE)
+MC_CALLERS = "mcStepCheckOperation|mcStepPrepareSlotOperation|mcStepSaveOperation|mcStepLoadOperation"
+rule("memres-switch", "switchexpr", "memres",
+     "mc.c's four operation steppers switch on the result of the step function they poll (`switch (status = H_Memcard_StepSave())`, `switch (H_Memcard_CheckCard())`)",
+     switchexprs=[r"(?:\w+\s*=\s*)?H_Memcard_(?:Step\w+|CheckCard)\(\)"], files=r"^src/mc\.c$", signed=True)
+rule("memres-cmp", "cmp", "memres", "the local that holds the step result in the same functions (`result` / `status` / `error`)",
+     names=["result", "status", "error"], files=r"^src/mc\.c$", func=MC_CALLERS, signed=True)
+rule("memres-cmp-seq", "cmp", "memres", "mcUpdateWindowSequence's `status = H_Memcard_CheckCard()` switch (`result` there is mcStepOperation's own result)",
+     names=["status"], files=r"^src/mc\.c$", func="mcUpdateWindowSequence", signed=True)
+rule("memres-assign", "assign", "memres", "mcStepSaveOperation forwards the question results to its second switch (`status = 1` / `= 2`)",
+     names=["status"], files=r"^src/mc\.c$", func="mcStepSaveOperation")
+
+HSND_SRC = r"^src/h_snd\.c$"
+rule("hsndbank-call", "call", "hsndbank",
+     "the bank slot argument of the SE API: sdkSndStartStream(bank, cue, variant, pan), H_Snd_LoadBankFile / H_Snd_LoadBankFromMemory / H_Snd_IsBankSlotReady(bankSlot), H_Snd_StopSeCue(bankSlot, cue): "
+     "slot 0 holds the common SE bank (kwlnRootCreateTask loads file 1, comse), slot 1 the battle SE bank (file 2, bse), slot 2 the in-memory skill SE banks of btlSoundUpdateSkillSEPacket",
+     calls=[("sdkSndStartStream", 0), ("H_Snd_LoadBankFile", 0), ("H_Snd_LoadBankFromMemory", 0), ("H_Snd_IsBankSlotReady", 0), ("H_Snd_StopSeCue", 0)])
+rule("hsndchannel-call", "call", "hsndchannel",
+     "the channel argument of H_Snd_PlayFile / H_Snd_IsChannelPlaying / H_Snd_StopChannelFade / H_Snd_StopChannel: 0 the BGM channel, 2 the event voice (itfPanel), 3 the event ADX (datCalendar, results), 4 the field ambience",
+     calls=[("H_Snd_PlayFile", 0), ("H_Snd_IsChannelPlaying", 0), ("H_Snd_StopChannelFade", 0), ("H_Snd_StopChannel", 0)],
+     files=r"^src/(?!Battle/btlSupport\.c|Graphics/Model/mdlFile\.c)")  # battle voice streams and model cues use channels 3 / 4 for other things
+rule("hsndslot-cmp", "cmp", "hsndslot", "HsndSlotWork::state in h_snd.c: hsndSlotUpdate's `switch (slot->state)` and the tests / stores of the two load requests, H_Snd_Init's reset",
+     names=["state"], recv=r"(slot->|sSlotWork\[[^\]]*\]\.)$", files=HSND_SRC)
+rule("hsndslot-assign", "assign", "hsndslot", "the stores to the same field (init 0, the first update 1, a request 2, the update that starts the load 3, the finished load 1)",
+     names=["state"], recv=r"(slot->|sSlotWork\[[^\]]*\]\.)$", files=HSND_SRC)
+rule("hsndslot-sndcom", "cmp", "hsndslot", "H_SndCom_IsBankSlotReady and the request / release functions of h_sndcom.c test the decode slot's state against the idle state 1 (the state machine behind it has more states, "
+     "only the idle one is named)", names=["state"], recv=r"(slot->|sSfdDecodeSlots\[bankSlot\]\.)$", files=r"^src/h_sndcom\.c$",
+     func="H_SndCom_RequestBankFile|H_SndCom_RequestBankMemory|H_SndCom_IsBankSlotReady|H_SndCom_ReleaseBankSlot")
+rule("hsndstream-cmp", "cmp", "hsndstream", "HsndStreamTaskWork::state: H_Snd_StreamTaskUpdate's `switch (work->state)` and H_Snd_StreamTaskIsFinished's test",
+     names=["state"], recv=r"work->$", files=HSND_SRC, func="H_Snd_StreamTaskUpdate|H_Snd_StreamTaskIsFinished")
+rule("hsndstream-assign", "assign", "hsndstream", "the stores of H_Snd_StreamTaskUpdate (start -> wait -> done, restart on status 4)",
+     names=["state"], recv=r"work->$", files=HSND_SRC, func="H_Snd_StreamTaskUpdate")
+rule("hsndfile-assign", "assign", "hsndfile", "H_Snd_LoadBankFromMemory stores 0x3E7 as the slot's file index (no file of the 3-row table)",
+     names=["fileIndex"], recv=r"sSlotWork\[[^\]]*\]\.$", files=HSND_SRC, func="H_Snd_LoadBankFromMemory")
+rule("hsfdkind-call", "call", "hsfdkind", "the `kind` argument of hsfdAsyncRequest: the reader hsfdAsyncWorkerMain runs (0 RwTextureRead, 1 world stream, 2 clump stream, 7 animation, 8 texture dictionary)",
+     calls=[("hsfdAsyncRequest", 0)])
+SFD_ENTRY = r"(entry->|sSfdEntries\[[^\]]*\]\.|entries\[[^\]]*\]\.|queueSlot->entry->|next->)$"
+rule("hsfdstate-cmp", "cmp", "hsfdstate", "HSfdAsyncEntry::state in h_sfdply.c: hsfdAsyncStepQueue's `switch (entry->state)`, hsfdAsyncTakeResult's `state == 3`, the free-entry tests",
+     names=["state"], recv=SFD_ENTRY, files=r"^src/h_sfdply\.c$")
+rule("hsfdstate-assign", "assign", "hsfdstate", "the stores to the same field (request 0, queue start 1 / 2, the worker's 3)",
+     names=["state"], recv=SFD_ENTRY, files=r"^src/h_sfdply\.c$")
+rule("hsfdkind-cmp", "cmp", "hsfdkind", "the `switch (entry->kind)` of hsfdAsyncTakeResult and hsfdAsyncWorkerMain's reader switch",
+     names=["kind"], recv=r"(entry|queueSlot->entry)->$", files=r"^src/h_sfdply\.c$")
+rule("hsfdid-call", "call", "hsfdid", "the `movieId` argument of H_SfdPlay_CreateTask (op_root.c alternates ids 0x23 and 1: the two title movies P3CTOP2 and P3CTOP)",
+     calls=[("H_SfdPlay_CreateTask", 1)])
+rule("kwlnscope-call", "call", "kwlnscope", "the `scope` argument of kwlnTaskEnableFlags / kwlnTaskDisableFlags (kwlnTaskSetFlags' switch: 0 the task, 1 all others, 2 its hierarchy, 3 all tasks)",
+     calls=[("kwlnTaskEnableFlags", 2), ("kwlnTaskDisableFlags", 2)])
+rule("kwlnscope-cmp", "cmp", "kwlnscope", "kwlnTaskSetFlags' `switch (scope)` and the `scope == N` tests of its task-list loops", names=["scope"],
+     files=r"^src/Kernel/Kwln/kwlnTask\.c$", func="kwlnTaskSetFlags")
+rule("kwlnprio-call", "call", "kwlnprio", "the priority argument of kwlnTaskInit in kwlnRoot.c: each draw skeleton task passes the priority next to its retail name string ('2D Draw Begin', ...)",
+     calls=[("kwlnTaskInit", 1)], files=r"^src/Kernel/Kwln/kwlnRoot\.c$")
+rule("kwlnprio-band", "bound", "kwlnprioband", "kwlnTaskUpdate's three skip ranges: the draw / UI band while the hold flags are set, the two priority gates",
+     names=["priority"], recv=r"task->$", files=r"^src/Kernel/Kwln/kwlnTask\.c$", func="kwlnTaskUpdate")
+rule("kwlnflag-call", "call", "kwlnflag", "the `flag` argument of kwlnSetFlags: the hold bit set at boot (kwln.c) and cleared by kwlnRootUpdateTask, the error + 3D draw pair fclCombineEffect.c clears",
+     calls=[("kwlnSetFlags", 0)])
+HPAD_SRC = r"^src/h_pad\.c$"
+rule("hpadmode-cmp", "cmp", "hpadmode", "H_Pad_Poll's `switch (mainMode)` over the requested main mode: the four scePadSetMainMode configurations", names=["mainMode", "requestedMainMode"], files=HPAD_SRC)
+rule("hpadmode-assign", "assign", "hpadmode", "the stores to the same words (H_Pad_Init: current 0, requested 3 = analog locked)", names=["mainMode", "requestedMainMode"], files=HPAD_SRC)
+GS_PACK = "gsPackBitbltBuf|gsPackTrxPos|gsPackTrxReg|gsPackTrxDir"
+rule("gsreg-assign", "assign", "gsreg", "each gsPack* function stores its register's address in the A+D word (out[2]): BITBLTBUF 0x50, TRXPOS 0x51, TRXREG 0x52, TRXDIR 0x53",
+     names=["out[2]"], files=r"^src/Kernel/h_malloc\.c$", func=GS_PACK)
+rule("dmatag-call", "call", "dmatag", "the `id` argument (index 4) of gsPackDmaTag: 1 CNT (heads and register blocks), 3 REF (the pixel columns), 7 END",
+     calls=[("gsPackDmaTag", 4)], files=r"^src/Kernel/h_malloc\.c$")
+rule("rtfs-bits", "flagbits", "rtfs", "H_Cdvd_HddFileOpen's `flags` argument: the bits it maps to the PS2 open flags (1 read, 2 write, 4 create, 8 keep the file)",
+     member="flags", recv=r"^$", files=r"^src/h_cdvd\.c$", func="H_Cdvd_HddFileOpen")
+
+MDL_EFF = r"^src/Graphics/Model/mdlEffect\.c$"
+MDL_MAN = r"^src/Graphics/Model/mdlManager\.c$"
+rule("mdlefflayer-call", "call", "mdlefflayer",
+     "the effect draw layer: kwlnSetDrawLayer(layer) selects the pool row new effects are queued in, mdlEffectDrawLayer(layer) is called with each task's layer (the retail task names 'effect_back' .. 'effect_fade' "
+     "map the first eight), mdlSetEffectLayer(mdl, layer) sets the layer a model's effects use",
+     calls=[("kwlnSetDrawLayer", 0), ("mdlEffectDrawLayer", 0), ("mdlSetEffectLayer", 1)])
+rule("mdlefflayer-cmp", "cmp", "mdlefflayer", "Model::runtimeData.cueState.mode holds the effect layer (mdlSetEffectLayer stores it): mdlDraw flushes the immediate layer 8 right after drawing the model",
+     names=["mode"], recv=r"cueState\.$", files=MDL_MAN)
+rule("mdlefflayer-assign", "assign", "mdlefflayer", "mdlInit's default layer of a new model (the 3D layer)", names=["mode"], recv=r"cueState\.$", files=MDL_MAN)
+rule("mdleffslot-index", "index", "mdleffslot", "the callbacks[N] hook of a gEffectRecordCallbacks row (MdlDispatch13): each dispatcher calls one column, see the slot enum in mdlEffectIds.h for the vocabulary choice",
+     names=["callbacks"], files=MDL_EFF)
+BTL_EPL_FADES = "btlEplStepUnitFadeInOut|btlEplStepColorPairFade|btlEplStepUnitRgbaFade|btlEplStepColorValueTargetFade|btlEplStepColorFade|btlEplStepLightFadeInOut"
+rule("btleplfade-cmp", "cmp", "btleplfade", "the local `mode` of the six btlEplStep*Fade steps: 0 hold, 1 fading in (count <= fadeIn), 2 fading out (count >= total - fadeOut); the steps switch on it",
+     names=["mode"], files=MDL_EFF, func=BTL_EPL_FADES)
+rule("btleplfade-assign", "assign", "btleplfade", "the stores to the same local in the same steps", names=["mode"], files=MDL_EFF, func=BTL_EPL_FADES)
+rule("tlpflag-bits", "flagbits", "tlpflag", "MdlEffectFrameAnim::flags in TlpSelectFrame: bit 1 loops the frame time (frame % total, else clamps), bit 4 doubles the scale",
+     member="flags", recv=r"anim->$", files=MDL_EFF, func="FUN_00322fd0")  # TlpSelectFrame (the w6-mdl name, 0x322fd0)
+rule("mdlefftex-call", "call", "mdlefftex", "mdlEffectGetTexture(index): the strip texture the wind creators fall back to (0x14) and the distortion quad texture (0x15) of the 22 loaded be_%04d.tmx textures",
+     calls=[("mdlEffectGetTexture", 0)])
+rule("mdlfile-armor", "cmp", "item", "`switch (equipment)` of mdlFileFormatModelPath: equipment is datGetEquipmentId(pcId, datGetEquipmentIdx(pcId, EQUIPMENT_TYPE_ARMOR)), the equipped armor id; "
+     "each case picks the costume file (player/bcNNN_cK.RMD)", names=["equipment"], files=r"^src/Graphics/Model/mdlFile\.c$", func="mdlFileFormatModelPath")
+MDL_RECV = r"(?:(?<![\w])(?:mdl|model|wpnMdl|weapon)|\.wpnMdl)->$"
+rule("mdlflag-bits", "flagbits", "mdlflag", "Model::flags in mdlManager.c (every `mdl` / `wpnMdl` / `weapon` there is a Model*), btlUnit.c (`mdl` is a Model*, unit->mdl) and k_spipe.c's shadow model",
+     member="flags", recv=MDL_RECV, files=r"^src/(Graphics/Model/mdlManager|Battle/btlUnit|Kosaka/k_spipe)\.c$")
+rule("mdlanimflag-bits", "flagbits", "mdlanimflag", "MdlAnim::flags in mdlManager.c (`slot->anim.flags`, `anim->flags` of mdlAnimSlotUpdate / mdlAnimSlotSet)", member="flags", recv=r"(?:anim)(?:->|\.)$", files=MDL_MAN)
+rule("mdllookflag-bits", "flagbits", "mdllookflag", "MdlLookAt::flags in mdlManager.c (the look-at controller and mdlAnimSlotUpdate)", member="flags", recv=r"lookAt(?:->|\.)$", files=MDL_MAN)
+rule("mdlshadowflag-bits", "flagbits", "mdlshadowflag", "Model::shadowFlags: the shadow-light bits mdlDrawPlanarShadow reads and the battle code sets", member="shadowFlags", recv=r"(?:mdl|model|wpnMdl)->$")
+rule("rpmatfx-switch", "switchexpr", "rpmatfx", "the `switch (func_00469030(material))` forms of the UV animation code: RpMatFXMaterialGetEffects 5 / 6 are the UV transform materials",
+     switchexprs=[r"func_00469030\([^()]*\)"], files=MDL_MAN)
+rule("rpmatfx-cmp", "cmp", "rpmatfx", "mdlSetupMatFXMaterial's `switch (effects)` and func_00314730's `switch (kind)`: both hold RpMatFXMaterialGetEffects' result", names=["effects", "kind"], files=MDL_MAN,
+     func="mdlSetupMatFXMaterial|func_00314730")
+rule("rpmatfx-mask", "mask", "rpmatfx", "mdlAtomicEnableEnvMapState tests `RpMatFXMaterialGetEffects(material) & 2`: the environment map bit (ENVMAP and BUMPENVMAP)", andcalls=["func_00469030"], files=MDL_MAN)
+rule("mdlchunk-switch", "switchexpr", "mdlchunk", "mdlStreamParseChunks' `switch (chunk.type)` over the RMD chunk ids", switchexprs=[r"chunk\.type"], files=MDL_MAN)
+rule("mdlchunk-matanim", "switchexpr", "mdlchunk", "mdlMatAnimReadChunk's `switch (chunkTag)` over the four material animation channels", switchexprs=[r"chunkTag"],
+     files=r"^src/Graphics/Model/mdlFile\.c$")
+rule("mdlwpnslot-call", "call", "mdlwpnslot", "the attached weapon slot of the weapon attachers in mdlFile.c: func_00319490 / func_003192a0 (create the weapon in slot N) and mdl003196d0 (set its helper)",
+     calls=[("func_00319490", 1), ("func_003192a0", 1), ("mdl003196d0", 1)], files=r"^src/Graphics/Model/mdlFile\.c$")
+rule("mdlhelper-call", "call", "mdlhelper", "the helper id argument of mdl003196d0(mdl, slot, helper): 500 right hand, 501 left hand", calls=[("mdl003196d0", 2)], files=r"^src/Graphics/Model/mdlFile\.c$")
+rule("mdltype-call", "call", "mdltype", "the `type` argument of mdlSearch / mdlCreateFromRmdMemory and of the weapon creators (u16 type, ModelType): mdlEffectCreateUniqueModel's effect model is type 6",
+     calls=[("mdlSearch", 0), ("mdlCreateFromRmdMemory", 0), ("func_00319490", 2), ("func_003192a0", 2)])
+
+PERMIX = r"^src/h_permixefc\.c$"
+rule("gstdraw-call", "call", "gstdraw", "the `drawMode` argument of h_permixefcStartTransition (GsTransition::drawMode): 0 only moves / fades the record (the caller draws), 1 also draws its sprite tile",
+     calls=[("h_permixefcStartTransition", 1)])
+rule("gstpos-call", "call", "gstpos", "the `positionMode` argument (GsTransition::positionMode): h_permixefcEvalTransitionPosition's four curves", calls=[("h_permixefcStartTransition", 2)])
+rule("gstfade-call", "call", "gstfade", "the `alphaMode` argument (GsTransition::alphaMode): h_permixefcEvalTransitionAlpha's fades", calls=[("h_permixefcStartTransition", 3)])
+rule("gstdraw-cmp", "cmp", "gstdraw", "h_permixefcStepTransition's `switch (work->drawMode)`", names=["drawMode"], recv=r"work->$", files=PERMIX, func="h_permixefcStepTransition")
+rule("gstpos-cmp", "cmp", "gstpos", "h_permixefcEvalTransitionPosition's `switch (mode)` over transition->positionMode", names=["mode"], files=PERMIX, func="h_permixefcEvalTransitionPosition")
+rule("gstfade-cmp", "cmp", "gstfade", "h_permixefcEvalTransitionAlpha's `switch (transition->alphaMode)`", names=["alphaMode"], recv=r"transition->$", files=PERMIX, func="h_permixefcEvalTransitionAlpha")
+rule("partypanel-call", "call", "partypanel", "the `mode` argument of h_permixefcSetPartyPanelMode(task, pcId, mode): K_Encount / y_stparts pass 0 normal, 1 fight start, 2 knocked out, 3 level up",
+     calls=[("h_permixefcSetPartyPanelMode", 2), ("SupportSetPcPanel", 1)])  # SupportSetPcPanel: k_support.c's narrowing wrapper
+rule("partypanel-cmp", "cmp", "partypanel", "h_permixefcSetPartyPnlSubMode's `switch (mode)`: the PartyPanelMode it maps to a draw mode", names=["mode"], files=PERMIX, func="h_permixefcSetPartyPnlSubMode")
+PPD = "h_permixefcDrawPartyPnlSub|h_permixefcSetPartyPnlSubMode|h_permixefcUpdatePartyPnlSubDrawTask|h_permixefcDrawPartyPnlFightStart|func_0018d320"
+rule("partypnldraw-cmp", "cmp", "partypnldraw", "PartyPnlSubWork::drawMode / resumeDrawMode: h_permixefcDrawPartyPnlSub's `switch (subPanel->drawMode)` over the five looks",
+     names=["drawMode", "resumeDrawMode"], recv=r"(work|subPanel)->$", files=PERMIX, func=PPD)
+rule("partypnldraw-assign", "assign", "partypnldraw", "the stores to the same fields (the sub mode setter, the burst's end, the reset)",
+     names=["drawMode", "resumeDrawMode"], recv=r"(work|subPanel)->$", files=PERMIX, func=PPD)
+rule("mixraid-cmp", "cmp", "mixraid", "GsB270Header::state in h_permixefcUpdatePerEfcMixraidDrawTask: six states, one per loading step", names=["state"], recv=r"header->$", files=PERMIX,
+     func="h_permixefcUpdatePerEfcMixraidDrawTask")
+rule("mixraid-assign", "assign", "mixraid", "the stores to the same field (each state names its successor)", names=["state"], recv=r"header->$", files=PERMIX, func="h_permixefcUpdatePerEfcMixraidDrawTask")
+rule("btlesc-cmp", "cmp", "btlesc", "BtlEscEfectWork::mode in h_permixefcUpdateBtlEscEfectDrawTask (and its local copy `mode`)", names=["mode"], files=PERMIX, func="h_permixefcUpdateBtlEscEfectDrawTask")
+rule("btlesc-assign", "assign", "btlesc", "the stores to the same field", names=["mode"], recv=r"work->$", files=PERMIX, func="h_permixefcUpdateBtlEscEfectDrawTask")
+rule("btlescarg-cmp", "cmp", "pc", "BtlEscEfectWork::arg is a PcId: the two `switch (work->arg)` pick the c41_4b0N movie file by character (2 Yukari .. 10 Koromaru; the hero and 0 / 6 fall back to 4b00)",
+     names=["arg"], recv=r"work->$", files=PERMIX, func="h_permixefcUpdateBtlEscEfectDrawTask")
+UTT = r"^src/uttmx\.c$"
+rule("maestrocutin-cmp", "cmp", "maestrocutin", "MaestroResourceWork::state of a cut-in resource task: uttmxUpdateCutInDrawTask's switch, uttmxStartCutIn's test (2), uttmxDrawCutInFrame / AdvanceCutInFrame act only in 3",
+     names=["state"], recv=r"work->$", files=UTT, func="uttmxUpdateCutInDrawTask|uttmxStartCutIn|uttmxDrawCutInFrame|uttmxAdvanceCutInFrame")
+rule("maestrocutin-assign", "assign", "maestrocutin", "the stores to the same field (the update task steps 0 -> 1 -> 2, uttmxStartCutIn 2 -> 3)", names=["state"], recv=r"work->$", files=UTT,
+     func="uttmxUpdateCutInDrawTask|uttmxStartCutIn")
+rule("perefect2-cmp", "cmp", "perefect2", "MaestroPerEffectWork::state in h_perefect2UpdatePerEfect2DrawTask: 3 parked, 4 set by h_perefect2StartPerEfect2, 5 the playing state", names=["state"], recv=r"work->$",
+     files=r"^src/h_perefect2\.c$", func="h_perefect2UpdatePerEfect2DrawTask")
+rule("perefect2-assign", "assign", "perefect2", "the stores to the same field (the update task's 3 and 5)", names=["state"], recv=r"work->$", files=r"^src/h_perefect2\.c$", func="h_perefect2UpdatePerEfect2DrawTask")
+rule("aftercmd-switch", "switchexpr", "aftercmd", "effAfterRunCommands' `switch (*cursor)` over the u16 opcodes of an AfPack command stream", switchexprs=[r"\*cursor"],
+     files=r"^src/Graphics/Effect/eff_after\.c$")
+rule("afpackkind-cmp", "cmp", "afpackkind", "AfPackBindResource's `switch (header->kind)`: 0x64 = 0x18-byte section records, 0x65 = 0x20-byte records with a layout mode and a width", names=["kind"], recv=r"header->$",
+     files=r"^src/Graphics/Effect/eff_afpack\.c$")
+rule("afterribbon-cmp", "cmp", "afterribbon", "effAfterCreateRibbon / effAfterRebuildTrailMesh switch on the queue's layout: 0 a two-edge strip (sections * 2 + 1 vertices), 1 and 2 three edges (sections * 3 + 6)",
+     names=["mode"], recv=r"queue->$", files=r"^src/Graphics/Effect/eff_after\.c$", func="effAfterCreateRibbon|effAfterRebuildTrailMesh")
+rule("afterribbon-assign", "assign", "afterribbon", "AfPackBindResource: the 0x64 section records have no mode word, the layout is forced to 0", names=["mode"], recv=r"dst->$",
+     files=r"^src/Graphics/Effect/eff_afpack\.c$", func="AfPackBindResource")
+rule("tmxformat-cmp", "cmp", "tmxformat", "uttmxCreateRasterFromTmx's `switch (tmx->pixelFormat)` / `switch (tmx->paletteFormat)`: the GS pixel storage mode numbers of the TMX header", names=["pixelFormat", "paletteFormat"],
+     recv=r"tmx->$", files=UTT)
+
 # ------------------------------------------------------------------------------------------------ site finders
 class Edit:
     def __init__(self, rule, path, start, end, old, new, line, family):
@@ -1300,7 +1523,7 @@ def find_cmp(path, t, m, rules):
         names = r.get("names")
         if not names:
             continue
-        L = r"((?:0[xX][0-9a-fA-F]+|\d+)%s)" % ("[uU]?" if r.get("usuffix") else "")  # usuffix: `x = 4U` names the 4U
+        L = r"(%s(?:0[xX][0-9a-fA-F]+|\d+)%s)" % ("-?" if r.get("signed") else "", "[uU]?" if r.get("usuffix") else "")  # usuffix: `x = 4U` names the 4U; signed: `x == -1`
         ident = "|".join(map(re.escape, names))
         kind = r["kind"]
         if kind in ("cmp", "assign", "orassign"):
@@ -1363,7 +1586,7 @@ def find_switchexpr(path, t, m, rules):
             continue
         for rx in r["switchexprs"]:
             for sw in re.finditer(r"\bswitch\s*\(\s*(?:%s)\s*\)\s*\{" % rx, m):
-                for s_, e_, txt in case_labels(m, sw.end()):
+                for s_, e_, txt in case_labels(m, sw.end(), r.get("signed", False)):
                     yield r, s_, e_, txt
 
 
@@ -1372,7 +1595,8 @@ def find_returns(path, t, m, rules):
     for r in rules:
         if r["kind"] != "ret":
             continue
-        for mm in re.finditer(r"\breturn\s+((?:0[xX][0-9a-fA-F]+|\d+)[uU]?)\s*;", m):
+        sg = r"-?" if r.get("signed") else r""
+        for mm in re.finditer(r"\breturn\s+(" + sg + r"(?:0[xX][0-9a-fA-F]+|\d+)[uU]?)\s*;", m):
             yield r, mm.start(1), mm.end(1), mm.group(1)
 
 
@@ -1425,8 +1649,11 @@ def find_selector(path, t, m, rules):
                     yield r, a + mm.start(1), a + mm.end(1), mm.group(1)
 
 
-def case_labels(m, i):
-    """Depth-1 `case N:` labels of the switch whose `{` was just consumed (m[i] is the first character of its body)."""
+def case_labels(m, i, signed=False):
+    """Depth-1 `case N:` labels of the switch whose `{` was just consumed (m[i] is the first character of its body);
+    signed: `case -1:` too (the label then includes its minus sign)."""
+    sg = r"-?" if signed else r""
+    cre = re.compile(r"\bcase\s+(" + sg + r"(?:0[xX][0-9a-fA-F]+|\d+))\s*:")
     depth, n = 1, len(m)
     while i < n and depth:
         c = m[i]
@@ -1435,7 +1662,7 @@ def case_labels(m, i):
         elif c == "}":
             depth -= 1
         elif depth == 1:
-            cm = re.compile(r"\bcase\s+(0[xX][0-9a-fA-F]+|\d+)\s*:").match(m, i)
+            cm = cre.match(m, i)
             if cm:
                 yield cm.start(1), cm.end(1), cm.group(1)
                 i = cm.end()
@@ -1449,20 +1676,8 @@ def find_switch(path, t, m, r, ident):
             continue
         if r.get("guard") and not re.search(r.get("switch_guard", r["guard"]), m[max(0, sw.start() - 500):sw.start()]):
             continue
-        depth, i, n = 1, sw.end(), len(m)
-        while i < n and depth:
-            c = m[i]
-            if c == "{":
-                depth += 1
-            elif c == "}":
-                depth -= 1
-            elif depth == 1:
-                cm = re.compile(r"\bcase\s+(0[xX][0-9a-fA-F]+|\d+)\s*:").match(m, i)
-                if cm:
-                    yield r, cm.start(1), cm.end(1), cm.group(1)
-                    i = cm.end()
-                    continue
-            i += 1
+        for s_, e_, txt in case_labels(m, sw.end(), r.get("signed", False)):
+            yield r, s_, e_, txt
 
 
 MINOR_OF_MAJOR = {"FLD_MAJOR_SCHOOL": "minor_school", "FLD_MAJOR_DORM": "minor_dorm", "FLD_MAJOR_PAULOWNIA_MALL": "minor_mall",
@@ -1810,7 +2025,20 @@ FAMILY_INCLUDE = {"evtnode": EVT_IDS, "evtunitmode": EVT_IDS, "evtcevent": EVT_I
                   "dungeoncellpattern": "Kosaka/Field/k_field.h",
                   "fldpartyspread": "Yajima/y_misc_internal.h", "fldpartycombat": "Yajima/y_misc_internal.h", "yfollowermode": "Yajima/y_misc_internal.h",
                   "yreportproc": "Yajima/y_misc_internal.h", "yaidkind": "Yajima/y_misc_internal.h", "ydirection": "Yajima/y_misc_internal.h",
-                  "adminiseq": "Main/admini.h", "campmenupage": None, "campsystemrow": None, "campconfigrow": None, "campfrcmd": None,
+                  "adminiseq": "Main/admini.h", "memres": "Kernel/h_memcard.h", "memio": "Kernel/h_memcard.h", "memsave": "Kernel/h_memcard.h",
+                  "memfile": "Kernel/h_memcard.h", "memfree": "Kernel/h_memcard.h",
+                  "hsndbank": "hsndIds.h", "hsndchannel": "hsndIds.h", "hsndslot": "hsndIds.h", "hsndstream": "hsndIds.h", "hsndfile": "hsndIds.h",
+                  "hsfdkind": "h_sfd_async.h", "hsfdstate": "h_sfd_async.h", "hsfdid": "h_sfdply.h", "kwlnscope": "Kernel/Kwln/kwlnTask.h",
+                  "kwlnprio": "Kernel/Kwln/kwlnTask.h", "kwlnprioband": "Kernel/Kwln/kwlnTask.h", "kwlnflag": "Kernel/Kwln/kwln.h", "hpadmode": "h_pad.h",
+                  "gsreg": None, "dmatag": None, "rtfs": "h_cdvd.h",
+                  "mdlefflayer": "Graphics/Model/mdlEffectIds.h", "mdleffkind": "Graphics/Model/mdlEffectIds.h", "mdleffslot": "Graphics/Model/mdlEffectIds.h",
+                  "btleplkind": "Graphics/Model/mdlEffectIds.h", "btleplfade": "Graphics/Model/mdlEffectIds.h", "tlpflag": "Graphics/Model/mdlEffectIds.h",
+                  "mdlefftex": "Graphics/Model/mdlEffectIds.h", "mdlflag": "Graphics/Model/mdlManager.h", "mdlanimflag": "Graphics/Model/mdlManager.h",
+                  "mdllookflag": "Graphics/Model/mdlManager.h", "mdlshadowflag": "Graphics/Model/mdlManager.h", "mdlchunk": "Graphics/Model/mdlManager.h",
+                  "rpmatfx": "rw/rpmatfx.h", "gstdraw": "Camp/DrawTransition.h", "gstpos": "Camp/DrawTransition.h", "gstfade": "Camp/DrawTransition.h",
+                  "partypanel": "h_permixefc.h", "partypnldraw": None, "mixraid": None, "btlesc": None, "maestrocutin": "h_maestro.h", "perefect2": None,
+                  "aftercmd": "Graphics/Effect/effAfterIds.h", "afpackkind": "Graphics/Effect/effAfterIds.h", "afterribbon": "Graphics/Effect/effAfterIds.h",
+                  "tmxformat": "tmx.h", "mdlwpnslot": "Graphics/Model/mdlManager.h", "mdlhelper": "Graphics/Model/mdlManager.h", "mdltype": "Graphics/Model/mdlManager.h", "campmenupage": None, "campsystemrow": None, "campconfigrow": None, "campfrcmd": None,
                   "itfwindow": "itfMesIds.h", "itfpnl": "itfMesIds.h", "itfmesflag": "itfMesIds.h", "itfvar": "itfMesIds.h", "itfclub": "itfMesIds.h", "itfrowstate": "itfMesIds.h", "itfchoicestate": "itfMesIds.h",
                   "frstate": "frFontIds.h", "frglyph": "frFontIds.h", "freffect": "frFontIds.h", "fralign": "frFontIds.h", "frwait": "frFontIds.h",
                   "nmcmdflag": "nmCmdListIds.h", "nmcmdstate": "nmCmdListIds.h", "nmcmdupdate": "nmCmdListIds.h", "nmmeswin": "nmMesWindow.h", "mcmsg": "mc.h",

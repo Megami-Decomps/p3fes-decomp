@@ -5,6 +5,7 @@
 #include "Event/Fcl/fclCombineIds.h"
 #include "nmCmdListIds.h"
 #include "frFontIds.h"
+#include "hsndIds.h"
 
 
 
@@ -403,10 +404,10 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
         return 2;
     }
     if (nmCmdListGetMovedDown(list) != 0 || nmCmdListGetMovedUp(list) != 0) {
-        sdkSndStartStream(0, 0, 0, 0);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
     }
     if (nmCmdListWasPagedDown(list) != 0 || nmCmdListWasPagedUp(list) != 0) {
-        sdkSndStartStream(0, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
     }
     switch (work->state) {
     case 0:
@@ -434,11 +435,11 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
                 allowed = 1;
             }
             if (allowed == 0) {
-                sdkSndStartStream(0, 0, 0, 8);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
             } else {
                 s32 used;
                 s32 capacity;
-                sdkSndStartStream(0, 0, 0, 1);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                 nmListCursorToHead(list, &list->list);
                 persona = data->persona;
                 K_ASSERT(work != NULL, 0x3ff);
@@ -477,7 +478,7 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
                 }
             }
         } else if (nmCmdListIsCancelled(list) != 0) {
-            sdkSndStartStream(0, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
             if (work->pickedCount != 0 || work->pickedCount == work->ingredientCount - 1) {
                 FUN_003c4df0(work->list, &work->list->list,
                              fclCombineListFindLastMaterialRow(work));
@@ -524,7 +525,7 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
                    (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_TRIANGLE) != 0) {
             FclTaskLink *row;
             FclNodeData *data;
-            sdkSndStartStream(0, 0, 0, 3);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
             row = (FclTaskLink *)list->list.cursor;
             data = row->payload->data.node_data;
             if (data != NULL && data->persona != NULL) {
@@ -621,7 +622,7 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
         /* fall through */
     case 7:
         if (fclCombineListPollDetailClose(work) != 0) {
-            sdkSndStartStream(0, 0, 0, 4);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 4);
             work->state = 3;
             nmCmdListRequestOpen(list);
             fclCombineListPlayPanelGroup(work, 4, FCL_PANEL_ENTER);
@@ -1612,26 +1613,26 @@ s32 fclCombineConfirmUpdate(FclSelection *selection)
         /* Read the repeat mask only if the fresh press has not already selected L1. */
         if ((pressed & HPAD_BTN_L1) != 0 ||
             ((repeated = gPads[HPAD_PORT_1].virtualBtn.justPressed) & HPAD_BTN_L1) != 0) {
-            sdkSndStartStream(0, 0, 0, 5);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
             selection->current_choice_index--;
             if (selection->current_choice_index < 0) {
                 selection->current_choice_index = selection->result_choice_index;
             }
         } else if ((pressed & HPAD_BTN_R1) != 0 || (repeated & HPAD_BTN_R1) != 0) {
-            sdkSndStartStream(0, 0, 0, 5);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
             selection->current_choice_index++;
             if (selection->current_choice_index > selection->result_choice_index) {
                 selection->current_choice_index = 0;
             }
         } else if ((pressed & HPAD_BTN_CROSS) != 0 || (repeated & HPAD_BTN_CROSS) != 0) {
-            sdkSndStartStream(0, 0, 0, 1);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
             if (selection->current_choice_index != selection->result_choice_index) {
                 selection->current_choice_index = selection->result_choice_index;
             } else {
                 selection->state = 5;
             }
         } else if ((pressed & HPAD_BTN_CIRCLE) != 0 || (repeated & HPAD_BTN_CIRCLE) != 0) {
-            sdkSndStartStream(0, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
             if (selection->current_choice_index != selection->result_choice_index) {
                 selection->current_choice_index = selection->result_choice_index;
             } else {
@@ -1746,9 +1747,9 @@ s32 fclCombineListUpdateRecipeList(FclList* work)
         return 2;
     }
     if (nmCmdListGetMovedDown(task) != 0 || nmCmdListGetMovedUp(task) != 0)
-        sdkSndStartStream(0, 0, 0, 0);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
     if (nmCmdListWasPagedDown(task) != 0 || nmCmdListWasPagedUp(task) != 0)
-        sdkSndStartStream(0, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
 
     switch (work->state) {
     case 2:
@@ -1760,10 +1761,10 @@ s32 fclCombineListUpdateRecipeList(FclList* work)
         if (selection != 0) {
             resource_data = selection->meta->data;
             if ((resource_data->mode_flags & 1) != 0) {
-                sdkSndStartStream(0, 0, 0, 8);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
                 break;
             }
-            sdkSndStartStream(0, 0, 0, 1);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
             work->state = 4;
             nmCmdListRequestClose(task);
             memcpy(&work->fusion, resource_data->input, sizeof(work->fusion));
@@ -1778,7 +1779,7 @@ s32 fclCombineListUpdateRecipeList(FclList* work)
             fclCombineListPlayPanelGroup(work, 0xf, FCL_PANEL_EXIT);
             fclCombineListPlayPanelGroup(work, 0x16, FCL_PANEL_EXIT);
         } else if (nmCmdListIsCancelled(task) != 0) {
-            sdkSndStartStream(0, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
             FUN_003c6f50(task);
             work->state = 2;
             fclCombineListPlayPanelGroup(work, 7, FCL_PANEL_EXIT);

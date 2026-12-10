@@ -11,6 +11,7 @@
 #include "sce/eeregs.h"
 #include "uttmx.h"
 #include "h_sndcom.h"
+#include "hsndIds.h"
 
 
 
@@ -427,7 +428,7 @@ void H_SndCom_UpdateBankSlots(void)
 // FUN_0010D6F0
 void H_SndCom_RequestBankFile(s16 bankSlot, s16 fileIndex)
 {
-    if (sSfdDecodeSlots[bankSlot].state == 1)
+    if (sSfdDecodeSlots[bankSlot].state == HSND_BANK_SLOT_READY)
     {
         if (sSfdDecodeSlots[bankSlot].status != 0)
         {
@@ -446,7 +447,7 @@ void H_SndCom_RequestBankMemory(s16 bankSlot, s16 fileIndex, void* hdData, u32 d
     HSfdDecodeSlot* slot;
 
     slot = &sSfdDecodeSlots[bankSlot];
-    if (slot->state != 1)
+    if (slot->state != HSND_BANK_SLOT_READY)
     {
         return;
     }
@@ -469,12 +470,12 @@ void H_SndCom_RequestBankMemory(s16 bankSlot, s16 fileIndex, void* hdData, u32 d
 // FUN_0010D910
 u32 H_SndCom_IsBankSlotReady(s16 bankSlot)
 {
-    return sSfdDecodeSlots[bankSlot].state == 1;
+    return sSfdDecodeSlots[bankSlot].state == HSND_BANK_SLOT_READY;
 }
 // FUN_0010D950
 void H_SndCom_ReleaseBankSlot(s16 bankSlot)
 {
-    if (sSfdDecodeSlots[bankSlot].state != 1)
+    if (sSfdDecodeSlots[bankSlot].state != HSND_BANK_SLOT_READY)
     {
         return;
     }

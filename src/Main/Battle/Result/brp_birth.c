@@ -287,7 +287,7 @@ void func_0024adf0(void)
             if (work->timer < 40) {
                 work->timer++;
             } else {
-                sdkSndStartStream(1, 0, 8, 5);
+                sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 8, 5);
                 work->timer = 0;
                 work->state = 4;
             }
@@ -313,7 +313,7 @@ void func_0024adf0(void)
                     origin.y = 100.0f;
                     origin.z = 0.0f;
                     mdlEffectSetChildPositionVec(work->objects[1], &origin.x);
-                    sdkSndStartStream(1, 0, 8, 6);
+                    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 8, 6);
                     work->flags &= ~1u;
                     work->state = 7;
                     break;
@@ -336,7 +336,7 @@ void func_0024adf0(void)
                 origin.y = 100.0f;
                 origin.z = -500.0f;
                 mdlEffectSetChildPositionVec(work->objects[0], &origin.x);
-                sdkSndStartStream(1, 0, 8, 6);
+                sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 8, 6);
                 work->timer = 0;
                 work->state = 6;
             }

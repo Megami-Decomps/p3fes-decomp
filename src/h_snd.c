@@ -292,7 +292,7 @@ void H_Snd_Init(void)
     sChannels[4].handle = NULL;
     for (i = 0; i < HSND_SLOT_COUNT; i++)
     {
-        sSlotWork[i].state = 0;
+        sSlotWork[i].state = HSND_BANK_SLOT_NEW;
         sSlotWork[i].completed = false;
     }
     for (j = 0; j < 16; j++)
@@ -367,7 +367,7 @@ void H_Snd_Update(void)
             }
             else if (status == 4)
             {
-                H_Snd_StopChannel(0);
+                H_Snd_StopChannel(HSND_CHANNEL_BGM);
                 H_Snd_StartChannel(0);
                 func_0054d208(sChannels[0].handle, true);
             }
@@ -444,14 +444,14 @@ void hsndSlotUpdate(HsndSlotWork* slot)
 {
     switch (slot->state)
     {
-        case 0:
-            slot->state = 1;
+        case HSND_BANK_SLOT_NEW:
+            slot->state = HSND_BANK_SLOT_READY;
             break;
 
-        case 1:
+        case HSND_BANK_SLOT_READY:
             break;
 
-        case 2:
+        case HSND_BANK_SLOT_REQUESTED:
             if (slot->fromMemory == 0)
             {
                 H_SndCom_RequestBankFile(slot->bankSlot, slot->fileIndex);
@@ -461,14 +461,14 @@ void hsndSlotUpdate(HsndSlotWork* slot)
                 H_SndCom_RequestBankMemory(slot->bankSlot, slot->fileIndex, slot->hdData, slot->hdSize,
                                slot->bdData, slot->bdSize, slot->sqData, slot->sqSize);
             }
-            slot->state = 3;
+            slot->state = HSND_BANK_SLOT_LOADING;
             break;
 
-        case 3:
+        case HSND_BANK_SLOT_LOADING:
             if (H_SndCom_IsBankSlotReady(slot->bankSlot) != 0)
             {
                 slot->completed = true;
-                slot->state = 1;
+                slot->state = HSND_BANK_SLOT_READY;
             }
             break;
 
@@ -747,7 +747,7 @@ s16 func_001099a0(void)
 }
 
 /* Starts BGM `id` on channel 0 unless it is already playing: records the previous id and the request, formats the
- * name from the BGM table and starts the stream unless flag 0x141E is set. */
+ * name from the BGM table and starts the stream unless flag 0x141E is set (FLG_BGM_START_HOLD was proposed at low confidence: no C code sets it, so the meaning is not witnessed). */
 // FUN_001099D0
 u8 H_Snd_PlayBgm(s16 id, s32 unused)
 {
@@ -794,11 +794,11 @@ u8 H_Snd_LoadBankFromMemory(s32 bankSlot, void* hdData, u32 data0Size, void* bdD
 
     if (H_Snd_IsBankSlotReady(bankSlot) != 0)
     {
-        sSlotWork[(s16)bankSlot].fileIndex = 0x3E7;
+        sSlotWork[(s16)bankSlot].fileIndex = HSND_BANK_FROM_MEMORY_FILE_INDEX;
     }
     else
     {
-        if (sSlotWork[(s16)bankSlot].state == HSND_CHANNEL_RELEASING)
+        if (sSlotWork[(s16)bankSlot].state == HSND_BANK_SLOT_LOADING)
         {
             K_Assert(__FILE__, 0x32C);
         }
@@ -808,8 +808,8 @@ u8 H_Snd_LoadBankFromMemory(s32 bankSlot, void* hdData, u32 data0Size, void* bdD
     sSlotWork[(s16)bankSlot].fromMemory = callbackMode;
     sSlotWork[(s16)bankSlot].completed = false;
     sSlotWork[(s16)bankSlot].bankSlot = bankSlot;
-    sSlotWork[(s16)bankSlot].fileIndex = 0x3E7;
-    sSlotWork[(s16)bankSlot].state = 2;
+    sSlotWork[(s16)bankSlot].fileIndex = HSND_BANK_FROM_MEMORY_FILE_INDEX;
+    sSlotWork[(s16)bankSlot].state = HSND_BANK_SLOT_REQUESTED;
     sSlotWork[(s16)bankSlot].hdData = hdData;
     sSlotWork[(s16)bankSlot].bdData = bdData;
     sSlotWork[(s16)bankSlot].sqData = sqData;
@@ -830,7 +830,7 @@ u8 H_Snd_LoadBankFile(s32 bankSlot, s16 fileIndex)
     }
     else
     {
-        if (sSlotWork[(s16)bankSlot].state == HSND_CHANNEL_RELEASING && fileIndex != sSlotWork[(s16)bankSlot].fileIndex)
+        if (sSlotWork[(s16)bankSlot].state == HSND_BANK_SLOT_LOADING && fileIndex != sSlotWork[(s16)bankSlot].fileIndex)
         {
             K_Assert(__FILE__, 0x34B);
         }
@@ -840,7 +840,7 @@ u8 H_Snd_LoadBankFile(s32 bankSlot, s16 fileIndex)
     sSlotWork[(s16)bankSlot].completed = false;
     sSlotWork[(s16)bankSlot].bankSlot = bankSlot;
     sSlotWork[(s16)bankSlot].fileIndex = fileIndex;
-    sSlotWork[(s16)bankSlot].state = 2;
+    sSlotWork[(s16)bankSlot].state = HSND_BANK_SLOT_REQUESTED;
     return true;
 }
 
@@ -850,7 +850,7 @@ u32 H_Snd_IsBankSlotReady(s32 bankSlot)
     s16 index;
 
     index = bankSlot;
-    return sSlotWork[index].state == HSND_CHANNEL_STARTING;
+    return sSlotWork[index].state == HSND_BANK_SLOT_READY;
 }
 
 /* Stops an active channel with a 10-frame fade-out. */
@@ -1084,7 +1084,7 @@ void* H_Snd_StreamTaskUpdate(KwlnTask* task)
     work = task->workData;
     switch (work->state)
     {
-        case 0:
+        case HSND_STREAM_TASK_START:
             work->completedFrames = 0;
             sprintf(filename, "sound/v%03d%03d.afs", work->namePart0, work->namePart1);
             if (work->callback == NULL)
@@ -1095,25 +1095,25 @@ void* H_Snd_StreamTaskUpdate(KwlnTask* task)
             {
                 func_001024a0(work->source, filename, false, work->callback);
             }
-            work->state = 1;
+            work->state = HSND_STREAM_TASK_WAIT;
             break;
 
-        case 1:
+        case HSND_STREAM_TASK_WAIT:
             work->completedFrames++;
             status = func_0053c268(work->source);
             if (status == 4)
             {
-                work->state = 0;
+                work->state = HSND_STREAM_TASK_START;
             }
             else if (status == 3)
             {
                 printf("##### AFS =[%03d:%03d]  : TIME[%d] \n", work->namePart0,
                        work->namePart1, work->completedFrames);
-                work->state = 2;
+                work->state = HSND_STREAM_TASK_DONE;
             }
             break;
 
-        case 2:
+        case HSND_STREAM_TASK_DONE:
             break;
 
         default:
@@ -1144,7 +1144,7 @@ u32 H_Snd_StreamTaskIsFinished(KwlnTask* task)
     HsndStreamTaskWork* work;
 
     work = task->workData;
-    if (work->state == 2)
+    if (work->state == HSND_STREAM_TASK_DONE)
     {
         kwlnTaskDestroyWithHierarchy(task);
         return true;

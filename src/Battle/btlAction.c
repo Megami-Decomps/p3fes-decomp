@@ -1585,7 +1585,7 @@ void btlActionUpdateStateCommand(BtlAction* action)
         messageId = (s16)btlSkillGetUnusableMessageId(voiceId);
         if (messageId != 0)
         {
-            sdkSndStartStream(0, 0xf, 0, 8);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0xf, 0, 8);
             btlEffectShowSkillCastMessage(action->unit, messageId);
             action->commandTimer = 0x18;
             action->unk_488 = 1;
@@ -1775,7 +1775,7 @@ void btlActionUpdateStateTarget(BtlAction* action)
     }
     messageId = (s16)btlSkillGetUnusableMessageId(voiceId);
     if (messageId != 0) {
-        sdkSndStartStream(0, 0xf, 0, 8);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0xf, 0, 8);
         btlEffectShowSkillCastMessage(action->unit, messageId);
         return;
     }

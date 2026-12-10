@@ -5623,9 +5623,9 @@ void* bootupCheckMemcardUpdateTask(KwlnTask* task)
         case 3:
             status = (u32)H_Memcard_StepBootAreaCheck();
             work->result = (s32)status;
-            if (status != 0)
+            if (status != H_MEMCARD_RESULT_BUSY)
             {
-                if (status == 100)
+                if (status == H_MEMCARD_RESULT_DONE)
                 {
                     mcCloseMessage(work->task);
                     return KWLNTASK_STOP;
@@ -5635,7 +5635,7 @@ void* bootupCheckMemcardUpdateTask(KwlnTask* task)
             break;
 
         case 4:
-            if (work->result == -6)
+            if (work->result == H_MEMCARD_RESULT_NO_SPACE)
             {
                 mcShowMessage(work->task, MC_MSG_NO_SPACE_START_ANYWAY);
             }

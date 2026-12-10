@@ -153,8 +153,8 @@ void H_Memcard_Init()
 // FUN_0018f170
 void H_Memcard_BeginSave(s32 slot, void* image, s32 size)
 {
-    sMemcardSeqMode = 0;
-    sMemcardFileKind = 0;
+    sMemcardSeqMode = H_MEMCARD_SAVE_PROBE;
+    sMemcardFileKind = H_MEMCARD_FILE_SAVE_DATA;
     sMemcardSlot = slot;
     sMemcardBuffer = image;
     sMemcardBufferSize = size;
@@ -212,13 +212,13 @@ s32 H_Memcard_PollCommand(s32* mode, u32* result, s32* succeeded)
 // FUN_0018f2a0
 void H_Memcard_SetSeqMode9(void)
 {
-    sMemcardSeqMode = 9;
+    sMemcardSeqMode = H_MEMCARD_SAVE_AFTER_OVERWRITE_ANSWER;
 }
 
 // FUN_0018f2b0
 void H_Memcard_SetSeqMode4(void)
 {
-    sMemcardSeqMode = 4;
+    sMemcardSeqMode = H_MEMCARD_SAVE_FORMAT;
 }
 
 // FUN_0018F2C0
@@ -235,33 +235,33 @@ s32 H_Memcard_StepSave(void)
     printf(" ### MemcardSeqMode = %d ###\n", sMemcardSeqMode);
     switch (sMemcardSeqMode)
     {
-        case 0:
+        case H_MEMCARD_SAVE_PROBE:
             command = 0;
             result = 0;
             if (H_Memcard_PollCommand(&command, &result, &succeeded) == -1)
             {
                 FUN_005136f8(sSocketNo, (u32)sMemcardInfo);
-                sMemcardSeqMode = 1;
+                sMemcardSeqMode = H_MEMCARD_SAVE_CHECK_CARD;
             }
             break;
-        case 1:
+        case H_MEMCARD_SAVE_CHECK_CARD:
             if (H_Memcard_PollCommand(&command, &result, &succeeded) == 1)
             {
                 if (succeeded == 0)
                 {
                     switch (result)
                     {
-                        case 0x9003:
-                            return -3;
+                        case H_MEMCARD_IO_UNK_9003:
+                            return H_MEMCARD_RESULT_IO_ERROR;
                         case 0x6f:
-                            return -5;
-                        case 0x13:
-                            return -5;
-                        case 0x9001:
-                            return -7;
-                        case 0x2f:
-                            sMemcardSeqMode = 3;
-                            return 2;
+                            return H_MEMCARD_RESULT_CARD_ERROR;
+                        case H_MEMCARD_IO_UNK_13:
+                            return H_MEMCARD_RESULT_CARD_ERROR;
+                        case H_MEMCARD_IO_UNK_9001:
+                            return H_MEMCARD_RESULT_ERROR_NEG7;
+                        case H_MEMCARD_IO_NOT_FORMATTED:
+                            sMemcardSeqMode = H_MEMCARD_SAVE_AWAIT_FORMAT_ANSWER;
+                            return H_MEMCARD_RESULT_ASK_FORMAT;
                         default:
                             printf(" ERROR = %d \n", result);
                             break;
@@ -269,12 +269,12 @@ s32 H_Memcard_StepSave(void)
                 }
                 if (*sMemcardInfo != 2)
                 {
-                    return -1;
+                    return H_MEMCARD_RESULT_NOT_PS2_CARD;
                 }
                 if (sMemcardInfo[1] == 0)
                 {
-                    sMemcardSeqMode = 3;
-                    return 2;
+                    sMemcardSeqMode = H_MEMCARD_SAVE_AWAIT_FORMAT_ANSWER;
+                    return H_MEMCARD_RESULT_ASK_FORMAT;
                 }
                 if (gMcOtherGameSaveMode != 0)
                 {
@@ -293,25 +293,25 @@ s32 H_Memcard_StepSave(void)
                 {
                     printf(" ERROR = %d \n", status);
                 }
-                sMemcardSeqMode = 2;
+                sMemcardSeqMode = H_MEMCARD_SAVE_AWAIT_SEARCH;
             }
             break;
-        case 3:
+        case H_MEMCARD_SAVE_AWAIT_FORMAT_ANSWER:
             switch (H_Memcard_PollCommand(&command, &result, &succeeded))
             {
                 case 1:
-                    if (succeeded == 0 && result != 0x2f)
+                    if (succeeded == 0 && result != H_MEMCARD_IO_NOT_FORMATTED)
                     {
                         switch (result)
                         {
-                            case 0x9003:
-                                return -3;
+                            case H_MEMCARD_IO_UNK_9003:
+                                return H_MEMCARD_RESULT_IO_ERROR;
                             case 0x6f:
-                                return -3;
-                            case 0x13:
-                                return -3;
-                            case 0x9001:
-                                return -3;
+                                return H_MEMCARD_RESULT_IO_ERROR;
+                            case H_MEMCARD_IO_UNK_13:
+                                return H_MEMCARD_RESULT_IO_ERROR;
+                            case H_MEMCARD_IO_UNK_9001:
+                                return H_MEMCARD_RESULT_IO_ERROR;
                         }
                     }
                     break;
@@ -319,76 +319,76 @@ s32 H_Memcard_StepSave(void)
                     FUN_005136f8(sSocketNo, (u32)sMemcardInfo);
                     break;
             }
-            return 2;
-        case 4:
+            return H_MEMCARD_RESULT_ASK_FORMAT;
+        case H_MEMCARD_SAVE_FORMAT:
             switch (H_Memcard_PollCommand(&command, &result, &succeeded))
             {
                 case 1:
-                    if (result == 0 && result != 0x2f)
+                    if (result == 0 && result != H_MEMCARD_IO_NOT_FORMATTED)
                     {
                         switch (result)
                         {
-                            case 0x9003:
+                            case H_MEMCARD_IO_UNK_9003:
                             case 0x6f:
-                            case 0x13:
-                            case 0x9001:
-                                return -3;
+                            case H_MEMCARD_IO_UNK_13:
+                            case H_MEMCARD_IO_UNK_9001:
+                                return H_MEMCARD_RESULT_IO_ERROR;
                         }
                     }
                     break;
                 case -1:
                     FUN_00513598(sSocketNo);
-                    sMemcardSeqMode = 5;
+                    sMemcardSeqMode = H_MEMCARD_SAVE_AWAIT_FORMAT;
                     break;
             }
             break;
-        case 5:
+        case H_MEMCARD_SAVE_AWAIT_FORMAT:
             switch (H_Memcard_PollCommand(&command, &result, &succeeded))
             {
                 case 1:
                     if (succeeded != 0)
                     {
-                        sMemcardSeqMode = 6;
-                        return 4;
+                        sMemcardSeqMode = H_MEMCARD_SAVE_MAKE_FOLDER;
+                        return H_MEMCARD_RESULT_FORMAT_DONE;
                     }
-                    return -3;
+                    return H_MEMCARD_RESULT_IO_ERROR;
                 case -1:
-                    sMemcardSeqMode = 6;
+                    sMemcardSeqMode = H_MEMCARD_SAVE_MAKE_FOLDER;
                     break;
             }
             break;
-        case 2:
+        case H_MEMCARD_SAVE_AWAIT_SEARCH:
             if (H_Memcard_PollCommand(&command, &result, &succeeded) == 1)
             {
                 if (succeeded == 0)
                 {
                     switch (result)
                     {
-                        case 0x9003:
-                            return -5;
+                        case H_MEMCARD_IO_UNK_9003:
+                            return H_MEMCARD_RESULT_CARD_ERROR;
                         case 0x6f:
-                            return -5;
-                        case 0x16:
-                            return -5;
-                        case 0x13:
-                            return -5;
-                        case 2:
-                            sMemcardSeqMode = 6;
+                            return H_MEMCARD_RESULT_CARD_ERROR;
+                        case H_MEMCARD_IO_UNK_16:
+                            return H_MEMCARD_RESULT_CARD_ERROR;
+                        case H_MEMCARD_IO_UNK_13:
+                            return H_MEMCARD_RESULT_CARD_ERROR;
+                        case H_MEMCARD_IO_NOT_FOUND:
+                            sMemcardSeqMode = H_MEMCARD_SAVE_MAKE_FOLDER;
                             break;
                         default:
                             printf("error = %d\n", result);
-                            sMemcardSeqMode = 6;
-                            return -7;
+                            sMemcardSeqMode = H_MEMCARD_SAVE_MAKE_FOLDER;
+                            return H_MEMCARD_RESULT_ERROR_NEG7;
                     }
                 }
                 else
                 {
-                    sMemcardSeqMode = 8;
-                    return 1;
+                    sMemcardSeqMode = H_MEMCARD_SAVE_AWAIT_OVERWRITE_ANSWER;
+                    return H_MEMCARD_RESULT_ASK_OVERWRITE;
                 }
             }
             break;
-        case 8:
+        case H_MEMCARD_SAVE_AWAIT_OVERWRITE_ANSWER:
             switch (H_Memcard_PollCommand(&command, &result, &succeeded))
             {
                 case 1:
@@ -396,16 +396,16 @@ s32 H_Memcard_StepSave(void)
                     {
                         switch (result)
                         {
-                            case 0x9003:
-                                return -3;
+                            case H_MEMCARD_IO_UNK_9003:
+                                return H_MEMCARD_RESULT_IO_ERROR;
                             case 0x6f:
-                                return -3;
-                            case 0x13:
-                                return -3;
-                            case 0x9001:
-                                return -3;
-                            case 0x2f:
-                                return -3;
+                                return H_MEMCARD_RESULT_IO_ERROR;
+                            case H_MEMCARD_IO_UNK_13:
+                                return H_MEMCARD_RESULT_IO_ERROR;
+                            case H_MEMCARD_IO_UNK_9001:
+                                return H_MEMCARD_RESULT_IO_ERROR;
+                            case H_MEMCARD_IO_NOT_FORMATTED:
+                                return H_MEMCARD_RESULT_IO_ERROR;
                         }
                     }
                     break;
@@ -413,36 +413,36 @@ s32 H_Memcard_StepSave(void)
                     FUN_005136f8(sSocketNo, (u32)sMemcardInfo);
                     break;
             }
-            return 1;
-        case 9:
+            return H_MEMCARD_RESULT_ASK_OVERWRITE;
+        case H_MEMCARD_SAVE_AFTER_OVERWRITE_ANSWER:
             switch (H_Memcard_PollCommand(&command, &result, &succeeded))
             {
                 case 1:
                     if (succeeded != 0)
                     {
-                        sMemcardSeqMode = 6;
+                        sMemcardSeqMode = H_MEMCARD_SAVE_MAKE_FOLDER;
                         break;
                     }
                     switch (result)
                     {
-                        case 0x9003:
-                            return -3;
+                        case H_MEMCARD_IO_UNK_9003:
+                            return H_MEMCARD_RESULT_IO_ERROR;
                         case 0x6f:
-                            return -3;
-                        case 0x13:
-                            return -3;
-                        case 0x9001:
-                            return -3;
-                        case 0x2f:
-                            return -3;
+                            return H_MEMCARD_RESULT_IO_ERROR;
+                        case H_MEMCARD_IO_UNK_13:
+                            return H_MEMCARD_RESULT_IO_ERROR;
+                        case H_MEMCARD_IO_UNK_9001:
+                            return H_MEMCARD_RESULT_IO_ERROR;
+                        case H_MEMCARD_IO_NOT_FORMATTED:
+                            return H_MEMCARD_RESULT_IO_ERROR;
                     }
                     break;
                 case -1:
-                    sMemcardSeqMode = 6;
+                    sMemcardSeqMode = H_MEMCARD_SAVE_MAKE_FOLDER;
                     break;
             }
             break;
-        case 6:
+        case H_MEMCARD_SAVE_MAKE_FOLDER:
             if (gMcOtherGameSaveMode != 0)
             {
                 sprintf(sMemcardPath, "/BASLUS-21569Save%d", sMemcardSlot);
@@ -467,32 +467,32 @@ s32 H_Memcard_StepSave(void)
                 sprintf(sMemcardPath, "/BASLUS-99998Save%d", sMemcardSlot);
             }
             printf("### MKDIR = %d ###\n", FUN_005140f8(sSocketNo, sMemcardPath));
-            sMemcardSeqMode = 7;
-            return 5;
-        case 7:
+            sMemcardSeqMode = H_MEMCARD_SAVE_AWAIT_MAKE_FOLDER;
+            return H_MEMCARD_RESULT_CREATING_FOLDER;
+        case H_MEMCARD_SAVE_AWAIT_MAKE_FOLDER:
             if (H_Memcard_PollCommand(&command, &result, &succeeded) == 1)
             {
                 if (succeeded != 0)
                 {
-                    sMemcardSeqMode = 10;
+                    sMemcardSeqMode = H_MEMCARD_SAVE_CREATE_FILE;
                     break;
                 }
                 switch (result)
                 {
-                    case 17:
-                        sMemcardSeqMode = 10;
+                    case H_MEMCARD_IO_ALREADY_EXISTS:
+                        sMemcardSeqMode = H_MEMCARD_SAVE_CREATE_FILE;
                         break;
-                    case 28:
-                        return -6;
+                    case H_MEMCARD_IO_NO_SPACE:
+                        return H_MEMCARD_RESULT_NO_SPACE;
                     default:
-                        return -3;
+                        return H_MEMCARD_RESULT_IO_ERROR;
                 }
             }
             break;
-        case 10:
+        case H_MEMCARD_SAVE_CREATE_FILE:
             switch (sMemcardFileKind)
             {
-                case 0:
+                case H_MEMCARD_FILE_SAVE_DATA:
                     if (gMcOtherGameSaveMode != 0)
                     {
                         sprintf(sMemcardPath, "/BASLUS-21569Save%d/BASLUS-21569Save%d", sMemcardSlot, sMemcardSlot);
@@ -517,7 +517,7 @@ s32 H_Memcard_StepSave(void)
                         sprintf(sMemcardPath, "/BASLUS-99998Save%d/BASLUS-99998Save%d", sMemcardSlot, sMemcardSlot);
                     }
                     break;
-                case 1:
+                case H_MEMCARD_FILE_ICON:
                     if (gMcOtherGameSaveMode != 0)
                     {
                         sprintf(sMemcardPath, "/BASLUS-21569Save%d/icon.ico", sMemcardSlot);
@@ -542,7 +542,7 @@ s32 H_Memcard_StepSave(void)
                         sprintf(sMemcardPath, "/BASLUS-99998Save%d/icon.ico", sMemcardSlot);
                     }
                     break;
-                case 2:
+                case H_MEMCARD_FILE_ICON_SYS:
                     if (gMcOtherGameSaveMode != 0)
                     {
                         sprintf(sMemcardPath, "/BASLUS-21569Save%d/icon.sys", sMemcardSlot);
@@ -569,32 +569,32 @@ s32 H_Memcard_StepSave(void)
                     break;
             }
             FUN_00513de8(sSocketNo, sMemcardPath);
-            sMemcardSeqMode = 11;
+            sMemcardSeqMode = H_MEMCARD_SAVE_AWAIT_CREATE;
             break;
-        case 11:
+        case H_MEMCARD_SAVE_AWAIT_CREATE:
             if (H_Memcard_PollCommand(&command, &result, &succeeded) == 1)
             {
                 if (succeeded != 0)
                 {
-                    sMemcardSeqMode = 12;
+                    sMemcardSeqMode = H_MEMCARD_SAVE_WRITE_FILE;
                     break;
                 }
                 switch (result)
                 {
-                    case 17:
-                        sMemcardSeqMode = 12;
+                    case H_MEMCARD_IO_ALREADY_EXISTS:
+                        sMemcardSeqMode = H_MEMCARD_SAVE_WRITE_FILE;
                         break;
-                    case 28:
-                        return -6;
+                    case H_MEMCARD_IO_NO_SPACE:
+                        return H_MEMCARD_RESULT_NO_SPACE;
                     default:
-                        return -3;
+                        return H_MEMCARD_RESULT_IO_ERROR;
                 }
             }
             break;
-        case 12:
+        case H_MEMCARD_SAVE_WRITE_FILE:
             switch (sMemcardFileKind)
             {
-                case 0:
+                case H_MEMCARD_FILE_SAVE_DATA:
                     if (gMcOtherGameSaveMode != 0)
                     {
                         sprintf(sMemcardPath, "/BASLUS-21569Save%d/BASLUS-21569Save%d", sMemcardSlot, sMemcardSlot);
@@ -620,7 +620,7 @@ s32 H_Memcard_StepSave(void)
                     }
                     FUN_00513cc8(sSocketNo, sMemcardPath, sMemcardBuffer, 0, sMemcardBufferSize);
                     break;
-                case 1:
+                case H_MEMCARD_FILE_ICON:
                     if (gMcOtherGameSaveMode != 0)
                     {
                         sprintf(sMemcardPath, "/BASLUS-21569Save%d/icon.ico", sMemcardSlot);
@@ -648,7 +648,7 @@ s32 H_Memcard_StepSave(void)
                     size = fileSize; /* measured: H_Memcard_StepSave nd 5 -> 0; retail loads the size into $t0 straight after the cache lookup */
                     FUN_00513cc8(sSocketNo, sMemcardPath, data, 0, size);
                     break;
-                case 2:
+                case H_MEMCARD_FILE_ICON_SYS:
                     if (gMcOtherGameSaveMode != 0)
                     {
                         sprintf(sMemcardPath, "/BASLUS-21569Save%d/icon.sys", sMemcardSlot);
@@ -702,35 +702,35 @@ s32 H_Memcard_StepSave(void)
                     FUN_00513cc8(sSocketNo, sMemcardPath, &gMemcardIconSys, 0, sizeof(gMemcardIconSys));
                     break;
             }
-            sMemcardSeqMode = 13;
+            sMemcardSeqMode = H_MEMCARD_SAVE_AWAIT_WRITE;
             break;
-        case 13:
+        case H_MEMCARD_SAVE_AWAIT_WRITE:
             if (H_Memcard_PollCommand(&command, &result, &succeeded) == 1)
             {
                 if (succeeded != 0)
                 {
-                    if (sMemcardFileKind == 2)
+                    if (sMemcardFileKind == H_MEMCARD_FILE_ICON_SYS)
                     {
-                        return 100;
+                        return H_MEMCARD_RESULT_DONE;
                     }
                     sMemcardFileKind = sMemcardFileKind + 1;
-                    sMemcardSeqMode = 10;
+                    sMemcardSeqMode = H_MEMCARD_SAVE_CREATE_FILE;
                     break;
                 }
                 switch (result)
                 {
-                    case 17:
-                        sMemcardSeqMode = 12;
+                    case H_MEMCARD_IO_ALREADY_EXISTS:
+                        sMemcardSeqMode = H_MEMCARD_SAVE_WRITE_FILE;
                         break;
-                    case 28:
-                        return -6;
+                    case H_MEMCARD_IO_NO_SPACE:
+                        return H_MEMCARD_RESULT_NO_SPACE;
                     default:
-                        return -3;
+                        return H_MEMCARD_RESULT_IO_ERROR;
                 }
             }
             break;
     }
-    return 0;
+    return H_MEMCARD_RESULT_BUSY;
 }
 
 // FUN_00190580
@@ -767,29 +767,29 @@ s32 H_Memcard_CheckCard(void)
             {
                 switch (cardCode)
                 {
-                    case 0x9003:
+                    case H_MEMCARD_IO_UNK_9003:
                         return 3;
                     case 0x6f:
-                        return -5;
-                    case 0x13:
-                        return -5;
-                    case 0x9001:
-                        return -4;
-                    case 0x2f:
-                        return -2;
+                        return H_MEMCARD_RESULT_CARD_ERROR;
+                    case H_MEMCARD_IO_UNK_13:
+                        return H_MEMCARD_RESULT_CARD_ERROR;
+                    case H_MEMCARD_IO_UNK_9001:
+                        return H_MEMCARD_RESULT_ERROR_NEG4;
+                    case H_MEMCARD_IO_NOT_FORMATTED:
+                        return H_MEMCARD_RESULT_UNFORMATTED;
                 }
             }
             if (*sMemcardInfo != 2)
             {
-                return -1;
+                return H_MEMCARD_RESULT_NOT_PS2_CARD;
             }
             if (sMemcardInfo[1] == 0)
             {
-                return -2;
+                return H_MEMCARD_RESULT_UNFORMATTED;
             }
         }
     }
-    return 0;
+    return H_MEMCARD_RESULT_BUSY;
 }
 // FUN_00190700
 void H_Memcard_BeginLoad(s32 slot, void* image, s32* sizeOut)
@@ -827,25 +827,25 @@ s32 H_Memcard_StepLoad(void)
                 {
                     switch (result)
                     {
-                        case 0x9003:
-                            return -3;
+                        case H_MEMCARD_IO_UNK_9003:
+                            return H_MEMCARD_RESULT_IO_ERROR;
                         case 0x6f:
-                            return -5;
-                        case 0x13:
-                            return -5;
-                        case 0x9001:
-                            return -4;
-                        case 0x2f:
-                            return -2;
+                            return H_MEMCARD_RESULT_CARD_ERROR;
+                        case H_MEMCARD_IO_UNK_13:
+                            return H_MEMCARD_RESULT_CARD_ERROR;
+                        case H_MEMCARD_IO_UNK_9001:
+                            return H_MEMCARD_RESULT_ERROR_NEG4;
+                        case H_MEMCARD_IO_NOT_FORMATTED:
+                            return H_MEMCARD_RESULT_UNFORMATTED;
                     }
                 }
                 if (*sMemcardInfo != 2)
                 {
-                    return -1;
+                    return H_MEMCARD_RESULT_NOT_PS2_CARD;
                 }
                 if (sMemcardInfo[1] == 0)
                 {
-                    return -2;
+                    return H_MEMCARD_RESULT_UNFORMATTED;
                 }
                 if (gMcOtherGameSaveMode != 0)
                 {
@@ -888,13 +888,13 @@ s32 H_Memcard_StepLoad(void)
                     switch (result)
                     {
                         case 0x6f:
-                            return -5;
-                        case 0x16:
-                            return -5;
-                        case 2:
-                            return -8;
-                        case 0x13:
-                            return -5;
+                            return H_MEMCARD_RESULT_CARD_ERROR;
+                        case H_MEMCARD_IO_UNK_16:
+                            return H_MEMCARD_RESULT_CARD_ERROR;
+                        case H_MEMCARD_IO_NOT_FOUND:
+                            return H_MEMCARD_RESULT_FILE_NOT_FOUND;
+                        case H_MEMCARD_IO_UNK_13:
+                            return H_MEMCARD_RESULT_CARD_ERROR;
                     }
                 }
                 if (gMcOtherGameSaveMode != 0)
@@ -942,23 +942,23 @@ s32 H_Memcard_StepLoad(void)
                     switch (result)
                     {
                         case 0x6f:
-                            return -3;
-                        case 0x16:
-                            return -3;
+                            return H_MEMCARD_RESULT_IO_ERROR;
+                        case H_MEMCARD_IO_UNK_16:
+                            return H_MEMCARD_RESULT_IO_ERROR;
                         case 0xd:
-                            return -3;
-                        case 2:
-                            return -3;
-                        case 0x13:
-                            return -3;
+                            return H_MEMCARD_RESULT_IO_ERROR;
+                        case H_MEMCARD_IO_NOT_FOUND:
+                            return H_MEMCARD_RESULT_IO_ERROR;
+                        case H_MEMCARD_IO_UNK_13:
+                            return H_MEMCARD_RESULT_IO_ERROR;
                     }
                 }
                 printf("MEMCARD READ SIZE = %d\n", result);
-                return 100;
+                return H_MEMCARD_RESULT_DONE;
             }
             break;
     }
-    return 0;
+    return H_MEMCARD_RESULT_BUSY;
 }
 
 // FUN_00190cb0
@@ -1000,25 +1000,25 @@ s32 H_Memcard_StepSlotScan(void)
             {
                 switch (result)
                 {
-                    case 0x9003:
+                    case H_MEMCARD_IO_UNK_9003:
                         break;
                     case 0x6f:
-                        return -5;
-                    case 0x13:
-                        return -5;
-                    case 0x9001:
-                        return -4;
-                    case 0x2f:
-                        return -2;
+                        return H_MEMCARD_RESULT_CARD_ERROR;
+                    case H_MEMCARD_IO_UNK_13:
+                        return H_MEMCARD_RESULT_CARD_ERROR;
+                    case H_MEMCARD_IO_UNK_9001:
+                        return H_MEMCARD_RESULT_ERROR_NEG4;
+                    case H_MEMCARD_IO_NOT_FORMATTED:
+                        return H_MEMCARD_RESULT_UNFORMATTED;
                 }
             }
             if (*sMemcardInfo != 2)
             {
-                return -1;
+                return H_MEMCARD_RESULT_NOT_PS2_CARD;
             }
             if (sMemcardInfo[1] == 0)
             {
-                return -2;
+                return H_MEMCARD_RESULT_UNFORMATTED;
             }
             sMemcardSeqMode = 2;
             break;
@@ -1069,20 +1069,20 @@ s32 H_Memcard_StepSlotScan(void)
                 {
                     case 0x6f:
                         MEMCARD_FREE(sMemcardBuffer);
-                        return -3;
-                    case 0x16:
+                        return H_MEMCARD_RESULT_IO_ERROR;
+                    case H_MEMCARD_IO_UNK_16:
                         MEMCARD_FREE(sMemcardBuffer);
-                        return -3;
+                        return H_MEMCARD_RESULT_IO_ERROR;
                     case 0xd:
                         MEMCARD_FREE(sMemcardBuffer);
-                        return -3;
-                    case 2:
+                        return H_MEMCARD_RESULT_IO_ERROR;
+                    case H_MEMCARD_IO_NOT_FOUND:
                         MEMCARD_FREE(sMemcardBuffer);
                         sSlotScanTable->valid[sMemcardSlot] = 0;
                         break;
-                    case 0x13:
+                    case H_MEMCARD_IO_UNK_13:
                         MEMCARD_FREE(sMemcardBuffer);
-                        return -3;
+                        return H_MEMCARD_RESULT_IO_ERROR;
                 }
             }
             else
@@ -1112,12 +1112,12 @@ s32 H_Memcard_StepSlotScan(void)
             sMemcardSlot++;
             if (sMemcardSlot == 0x10)
             {
-                return 100;
+                return H_MEMCARD_RESULT_DONE;
             }
             sMemcardSeqMode = 2;
             break;
     }
-    return 0;
+    return H_MEMCARD_RESULT_BUSY;
 }
 
 // FUN_00191240
@@ -1158,29 +1158,29 @@ s32 H_Memcard_StepBootAreaCheck(void)
                     switch (result)
                     {
                         case 0x6f:
-                            return -5;
-                        case 0x13:
-                            return -5;
-                        case 0x9003:
+                            return H_MEMCARD_RESULT_CARD_ERROR;
+                        case H_MEMCARD_IO_UNK_13:
+                            return H_MEMCARD_RESULT_CARD_ERROR;
+                        case H_MEMCARD_IO_UNK_9003:
                             FUN_005136f8(sSocketNo, (u32)sMemcardInfo);
                             break;
-                        case 0x9001:
-                            return -4;
-                        case 0x2f:
-                            return 100;
+                        case H_MEMCARD_IO_UNK_9001:
+                            return H_MEMCARD_RESULT_ERROR_NEG4;
+                        case H_MEMCARD_IO_NOT_FORMATTED:
+                            return H_MEMCARD_RESULT_DONE;
                         default:
-                            return -9;
+                            return H_MEMCARD_RESULT_ERROR_NEG9;
                     }
                 }
                 else
                 {
                     if (*sMemcardInfo == 2)
                     {
-                        if (sMemcardInfo[2] >= 0x4e)
+                        if (sMemcardInfo[2] >= H_MEMCARD_REQUIRED_FREE_KB)
                         {
                             if (gMcSlotScanDone != 0)
                             {
-                                return 100;
+                                return H_MEMCARD_RESULT_DONE;
                             }
                             sSlotScanResult = 100;
                             sMemcardSeqMode = 2;
@@ -1192,7 +1192,7 @@ s32 H_Memcard_StepBootAreaCheck(void)
                     }
                     else
                     {
-                        return -1;
+                        return H_MEMCARD_RESULT_NOT_PS2_CARD;
                     }
                 }
             }
@@ -1226,15 +1226,15 @@ s32 H_Memcard_StepBootAreaCheck(void)
                 {
                     switch (result)
                     {
-                        case 0x9003:
-                            return -5;
+                        case H_MEMCARD_IO_UNK_9003:
+                            return H_MEMCARD_RESULT_CARD_ERROR;
                         case 0x6f:
-                            return -5;
-                        case 0x16:
-                            return -5;
-                        case 0x13:
-                            return -5;
-                        case 2:
+                            return H_MEMCARD_RESULT_CARD_ERROR;
+                        case H_MEMCARD_IO_UNK_16:
+                            return H_MEMCARD_RESULT_CARD_ERROR;
+                        case H_MEMCARD_IO_UNK_13:
+                            return H_MEMCARD_RESULT_CARD_ERROR;
+                        case H_MEMCARD_IO_NOT_FOUND:
                             sMemcardSlot++;
                             if (sMemcardSlot == 0x10)
                             {
@@ -1242,9 +1242,9 @@ s32 H_Memcard_StepBootAreaCheck(void)
                                 {
                                     if (sSlotScanResult != 100)
                                     {
-                                        return -6;
+                                        return H_MEMCARD_RESULT_NO_SPACE;
                                     }
-                                    return 100;
+                                    return H_MEMCARD_RESULT_DONE;
                                 }
                                 sMemcardSlot = 0;
                                 sSlotScanMode = 1;
@@ -1256,12 +1256,12 @@ s32 H_Memcard_StepBootAreaCheck(void)
                 else
                 {
                     gMcSlotScanDone = 1;
-                    return 100;
+                    return H_MEMCARD_RESULT_DONE;
                 }
             }
             break;
     }
-    return 0;
+    return H_MEMCARD_RESULT_BUSY;
 }
 
 // FUN_00191640
@@ -1299,33 +1299,33 @@ s32 H_Memcard_StepSlotAreaCheck(void)
                     switch (result)
                     {
                         case 0x6f:
-                            return -5;
-                        case 0x13:
-                            return -5;
-                        case 0x9003:
+                            return H_MEMCARD_RESULT_CARD_ERROR;
+                        case H_MEMCARD_IO_UNK_13:
+                            return H_MEMCARD_RESULT_CARD_ERROR;
+                        case H_MEMCARD_IO_UNK_9003:
                             FUN_005136f8(sSocketNo, (u32)sMemcardInfo);
                             break;
-                        case 0x9001:
-                            return -4;
-                        case 0x2f:
-                            return 100;
+                        case H_MEMCARD_IO_UNK_9001:
+                            return H_MEMCARD_RESULT_ERROR_NEG4;
+                        case H_MEMCARD_IO_NOT_FORMATTED:
+                            return H_MEMCARD_RESULT_DONE;
                         default:
-                            return -9;
+                            return H_MEMCARD_RESULT_ERROR_NEG9;
                     }
                 }
                 else
                 {
                     if (*sMemcardInfo == 2)
                     {
-                        if (sMemcardInfo[2] >= 0x4e)
+                        if (sMemcardInfo[2] >= H_MEMCARD_REQUIRED_FREE_KB)
                         {
-                            return 100;
+                            return H_MEMCARD_RESULT_DONE;
                         }
                         sMemcardSeqMode = 2;
                     }
                     else
                     {
-                        return -1;
+                        return H_MEMCARD_RESULT_NOT_PS2_CARD;
                     }
                 }
             }
@@ -1359,26 +1359,26 @@ s32 H_Memcard_StepSlotAreaCheck(void)
                 {
                     switch (result)
                     {
-                        case 0x9003:
-                            return -5;
+                        case H_MEMCARD_IO_UNK_9003:
+                            return H_MEMCARD_RESULT_CARD_ERROR;
                         case 0x6f:
-                            return -5;
-                        case 0x16:
-                            return -5;
-                        case 0x13:
-                            return -5;
-                        case 0x2:
-                            return -6;
+                            return H_MEMCARD_RESULT_CARD_ERROR;
+                        case H_MEMCARD_IO_UNK_16:
+                            return H_MEMCARD_RESULT_CARD_ERROR;
+                        case H_MEMCARD_IO_UNK_13:
+                            return H_MEMCARD_RESULT_CARD_ERROR;
+                        case H_MEMCARD_IO_NOT_FOUND:
+                            return H_MEMCARD_RESULT_NO_SPACE;
                     }
                 }
                 else
                 {
-                    return 100;
+                    return H_MEMCARD_RESULT_DONE;
                 }
             }
             break;
     }
-    return 0;
+    return H_MEMCARD_RESULT_BUSY;
 }
 
 

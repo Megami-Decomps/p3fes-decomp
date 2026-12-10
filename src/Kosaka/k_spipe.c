@@ -1130,11 +1130,11 @@ void* K_SPipe_UpdateRenderTexForShadowTask(KwlnTask* renderTexTask)
                 RwEngineGetMatrixTolerances(&tolerance);
                 RwMatrixOptimize(mdlGetMatrix(shadow->model), &tolerance);
                 RwMatrixUpdate(mdlGetMatrix(shadow->model));
-                shadow->model->flags |= 0x40;
+                shadow->model->flags |= MDL_FLAG_CULLFRONT;
                 func_003176c0(shadow->model);
                 func_00318b90(shadow->model);
                 mdlDraw(shadow->model);
-                shadow->model->flags &= ~0x40;
+                shadow->model->flags &= ~MDL_FLAG_CULLFRONT;
                 RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
                 *mdlGetMatrix(shadow->model) = savedMatrix;
                 shadow->model->flags &= ~FLDSHADOW_MODEL_FLAGS_SHADOWPASS;

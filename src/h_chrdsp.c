@@ -324,7 +324,7 @@ void H_Chrdsp_UpdateWork(HChrdspWork* work)
         {
             archiveEntry = H_Cdvd_ArchiveEntryName(work->archive, work->resourceIndex);
             sprintf(work->texturePath, "bustup/%s", archiveEntry);
-            work->asyncRequest = hsfdAsyncRequest(0, work->texturePath, NULL, 0, NULL,
+            work->asyncRequest = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, work->texturePath, NULL, 0, NULL,
                                                NULL, 0, NULL, NULL, NULL,
                                                "h_chrdsp.c", 0x9F);
             work->state = HCHRDP_STATE_PARSE_LAYER;
@@ -333,7 +333,7 @@ void H_Chrdsp_UpdateWork(HChrdspWork* work)
         {
             H_Cdvd_Destroy(work->archive);
             work->archive = NULL;
-            work->state = HCHRDP_STATE_UNAVAILABLE;
+            work->state = HCHRDP_STATE_LOADED;
         }
         break;
 
@@ -352,7 +352,7 @@ void H_Chrdsp_UpdateWork(HChrdspWork* work)
         work->state = HCHRDP_STATE_LOAD_ARCHIVE;
         break;
 
-    case HCHRDP_STATE_UNAVAILABLE:
+    case HCHRDP_STATE_LOADED:
         break;
     case HCHRDP_STATE_DRAW:
     {
@@ -878,7 +878,7 @@ void H_Chrdsp_SetDrawTopLayer(s16 slot, u32 enable)
 // FUN_00106f60
 void func_00106f60(s16 index, s16 value)
 {
-    if (gHChrdspWorkTable[index].state == HCHRDP_STATE_UNAVAILABLE)
+    if (gHChrdspWorkTable[index].state == HCHRDP_STATE_LOADED)
     {
         gHChrdspWorkTable[index].state = HCHRDP_STATE_DRAW;
     }
@@ -900,5 +900,5 @@ void H_Chrdsp_SetPosition(s16 index, RwV2d position)
 // FUN_00106ff0
 u32 func_00106ff0(s16 index)
 {
-    return gHChrdspWorkTable[index].state == HCHRDP_STATE_UNAVAILABLE;
+    return gHChrdspWorkTable[index].state == HCHRDP_STATE_LOADED;
 }

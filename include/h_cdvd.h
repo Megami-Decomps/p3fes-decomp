@@ -101,6 +101,12 @@ void H_Cdvd_StreamOpenByPath(void* handle, const char* path);
 void H_Cdvd_StreamOpenHandle(void* handle, const char* path);
 void H_Cdvd_CacheAddArchiveEntries(const char* pathPrefix, const void* archiveData);
 void func_001028d0(void);
+/* The `flags` of H_Cdvd_HddFileOpen (the 'hdd:' file system's open callback maps them to the PS2 open flags). The mapping onto the PS2 fio flags (O_RDONLY 1, O_WRONLY 2, O_CREAT 0x200, O_TRUNC 0x400) is read in the function; no caller names the bits.
+ * Names and evidence: the w6-sys enum proposals and their review (docs/notes/recovery-inventory-64.md). */
+#define RTFS_OPEN_READ        0x1 /* PS2 open flag 1; both read and write bits give 3 */
+#define RTFS_OPEN_WRITE       0x2 /* PS2 open flag 2 */
+#define RTFS_OPEN_CREATE      0x4 /* adds 0x200 (create) */
+#define RTFS_OPEN_NO_TRUNCATE 0x8 /* a write open without it adds 0x400 (truncate) */
 s32 H_Cdvd_HddFileOpen(void* unused, void* slot, const char* path, u32 flags);
 void H_Cdvd_HddFileClose(void* slot);
 s32 H_Cdvd_SlotRead(void* slot, void* dst, u32 size);

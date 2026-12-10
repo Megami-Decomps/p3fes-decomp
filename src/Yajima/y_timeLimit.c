@@ -1048,7 +1048,7 @@ void yTimeLimitMoveGridCursor(KwlnTask *task)
         work->changedColumn = work->previousColumn;
         work->changedRow = work->previousRow;
         work->changedCellIndex = work->previousCellIndex;
-        sdkSndStartStream(0, 0, 0, 0);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
     }
 }
 #pragma pop
@@ -1142,7 +1142,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
         operation > 0) {
         work->state = 3;
         work->selectionFlash[5] = 1;
-        sdkSndStartStream(0, 0, 0, 1);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
         return;
     }
     work->slot[3].status = 0;
@@ -1237,7 +1237,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
         }
         if (operation > 0) {
             work->selectionFlash[0] = 1;
-            sdkSndStartStream(0, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
             return;
         }
     }
@@ -1251,7 +1251,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
     if (nameEntryFirstPress(HPAD_BTN_CROSS) && canInsert > 0) {
         memcpy(character, gNameEntryRowText[work->cursorRow] + work->cursorColumn * 2, 2);
         yTimeLimitInsertGlyph(task, character);
-        sdkSndStartStream(0, 0, 0, 1);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
         return;
     }
     slot = &work->slot[2];
@@ -1269,7 +1269,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
             yTimeLimitStartRowTransition((s32)task, 2);
         }
         work->selectionFlash[2] = 1;
-        sdkSndStartStream(0, 0, 0, 0);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
     }
     slot = &work->slot[4];
     slot->status = 0;
@@ -1286,7 +1286,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
             yTimeLimitStartRowTransition((s32)task, 1);
         }
         work->selectionFlash[4] = 1;
-        sdkSndStartStream(0, 0, 0, 0);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
     }
     yTimeLimitMoveGridCursor(task);
 }

@@ -24,6 +24,7 @@
 #include "Script/scrScriptProcess.h"
 #include "Main/Battle/Panel/bp_root.h"
 #include "Battle/btlPacket.h"
+#include "Graphics/Model/mdlEffectIds.h"
 
 /* The genus gatherer and the VU placement transform share this work area. */
 
@@ -2862,7 +2863,7 @@ void func_002ba900(BtlFormationWork* work)
       u16 index;
       savedState = kwlnGetDrawLayer();
       FUN_00321320(&gBtlFormationDrawMatrix);
-      kwlnSetDrawLayer(4);
+      kwlnSetDrawLayer(MDL_EFFECT_LAYER_CUSTOM);
       index = 0;
       limit = count;
       while (index < limit) {

@@ -397,7 +397,7 @@ void func_002e2d00(u16 voiceId)
 void func_002e2d40(void)
 
 {
-  H_Snd_StopChannelFade(2,0,8);
+  H_Snd_StopChannelFade(HSND_CHANNEL_VOICE,0,8);
   return;
 }
 
@@ -5994,8 +5994,8 @@ void btlBossOnUnitLoad1A8(void)
         {
             case CHAR_HANGED_MAN:
                 btlTargetRemoveUnitObstacle(unit);
-                unit->mdl->shadowFlags |= 0x20;
-                unit->mdl->shadowFlags |= 0x80;
+                unit->mdl->shadowFlags |= MDL_SHADOW_FLAG_UNK20;
+                unit->mdl->shadowFlags |= MDL_SHADOW_FLAG_UNK80;
                 break;
             case CHAR_DEVIOUS_MAYA_119:
                 gBtl->bossFadeIn[0] = 0;
@@ -6235,7 +6235,7 @@ u32 func_002efd20(void* data)
   btlUnitUpdateIdleAnimFromStatus(unit,6);
   btlTargetRemoveUnitObstacle(unit);
   if ((unit->flags2 & 2) != 0) {
-    unit->mdl->shadowFlags |= 0x20;
+    unit->mdl->shadowFlags |= MDL_SHADOW_FLAG_UNK20;
   }
   return 1;
 }

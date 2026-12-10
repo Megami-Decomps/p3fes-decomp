@@ -503,6 +503,103 @@ class Replacer(unittest.TestCase):
             self.assertIsNotNone(m, n)
             self.assertEqual(int(m.group(1), 16), v, n)
 
+    def test_wave6_header_shapes(self):
+        # w6-sys: memory card, sound, async loader, kernel task and movie ids
+        MC = "include/Kernel/h_memcard.h"
+        res = E.parse_enum(MC, "H_MemcardResult")
+        self.assertEqual(sorted(res.values()), [-9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 4, 5, 100])
+        self.assertEqual(res["H_MEMCARD_RESULT_ERROR_NEG7"], -7)  # low: neutral name; w6rev-sys: no verification step exists in StepSave
+        for proposed in ("H_MEMCARD_RESULT_SAVE_VERIFY_FAILED", "H_MEMCARD_RESULT_SAVE_ERROR", "H_MEMCARD_RESULT_CARD_CHANGED"):  # low rows are not applied under their proposed names
+            self.assertNotIn(proposed, res)
+        self.assertEqual(sorted(E.parse_enum(MC, "HMemcardSaveStep").values()), list(range(14)))
+        self.assertEqual(sorted(E.parse_enum(MC, "HMemcardFileKind").values()), [0, 1, 2])
+        self.assertEqual(sorted(E.parse_enum(MC, "H_MemcardIoResult").values()), [0x02, 0x11, 0x13, 0x16, 0x1c, 0x2f, 0x9001, 0x9003])
+        snd = "include/hsndIds.h"
+        self.assertEqual(sorted(E.parse_enum(snd, "HsndBank").values()), [0, 1, 2])
+        self.assertEqual(sorted(E.parse_enum(snd, "HsndBankSlotState").values()), [0, 1, 2, 3])
+        self.assertEqual(sorted(E.parse_enum(snd, "HsndChannelIndex").values()), [0, 2, 4])  # channel 3 (low) has no name
+        self.assertEqual(sorted(E.parse_enum("include/h_sfd_async.h", "HSfdAsyncKind").values()), list(range(10)))
+        movies = E.parse_enum("include/h_sfdply.h", "HSfdId")
+        self.assertEqual(sorted(v for k, v in movies.items() if k != "HSFD_ORPHEUSAWAKENING"), list(range(44)))
+        self.assertEqual(movies["HSFD_ORPHEUSAWAKENING"], movies["HSFD_P3CT005"])  # the older alias of id 7
+        self.assertEqual(E.FAMILIES["hsfdid"].name_of(7), "HSFD_P3CT005")
+        self.assertEqual(sorted(E.parse_enum("include/Kernel/Kwln/kwlnTask.h", "KwlnTaskScope").values()), [0, 1, 2, 3])
+        prio = E.parse_defines("include/Kernel/Kwln/kwlnTask.h", "KWLN_PRIO_(?!GATE|DRAW_FIRST|DRAW_END)")
+        self.assertEqual(sorted(prio.values()), [4196, 5231, 5241, 5243, 5245, 5276, 6320, 6323, 6335, 7379, 7396])
+        self.assertEqual(E.parse_defines("include/Kernel/Kwln/kwln.h", "KWLN_FLAG_")["KWLN_FLAG_HOLD_DRAW_TASKS"], 0x80000000)
+        self.assertEqual(E.FAMILIES["kwlnflag"].name_of(0x80000000), "KWLN_FLAG_HOLD_DRAW_TASKS")
+        self.assertEqual(sorted(E.parse_enum("include/h_pad.h", "HPadMainMode").values()), [0, 1, 2, 3])
+        gs = E.parse_enum("src/Kernel/h_malloc.c", "GsRegisterAddress")
+        self.assertEqual(sorted(gs.values()), [0x50, 0x51, 0x52, 0x53])
+        self.assertEqual(sorted(E.parse_enum("src/Kernel/h_malloc.c", "DmaTagId").values()), [1, 3, 7])
+        self.assertEqual(sorted(E.parse_defines("include/h_cdvd.h", "RTFS_OPEN_").values()), [1, 2, 4, 8])
+
+    def test_wave6_model_effect_headers(self):
+        MEI, MMH = "include/Graphics/Model/mdlEffectIds.h", "include/Graphics/Model/mdlManager.h"
+        self.assertEqual(sorted(E.parse_enum(MEI, "MdlEffectLayer").values()), list(range(9)))
+        slots = E.parse_enum(MEI, "MdlEffectPrimitiveSlot")
+        self.assertEqual(sorted(slots.values()), list(range(13)))
+        # the vocabulary choice: slot 7 re-arms the instance (RESET, not STOP), slots 8 / 9 take the child's position / orientation
+        self.assertEqual((slots["MDL_EFFECT_SLOT_RESET"], slots["MDL_EFFECT_SLOT_SET_POSITION"], slots["MDL_EFFECT_SLOT_SET_ORIENTATION"]), (7, 8, 9))
+        self.assertNotIn("MDL_EFFECT_SLOT_STOP", slots)
+        kinds = E.parse_enum(MEI, "MdlEffectPrimitiveKind")
+        self.assertEqual(len(kinds), 20)
+        self.assertTrue(all(0 <= v < 32 for v in kinds.values()))
+        epl = E.parse_enum(MEI, "BtlEplKind")
+        self.assertEqual(sorted(epl.values()), list(range(13)))
+        for wrong in ("BTL_EPL_KIND_SCALE_EFFECT", "BTL_EPL_KIND_MODEL_CURVE", "BTL_EPL_KIND_OVERLAY_SCALE"):  # w6rev-mdl: P4 module prefixes the P3 bodies contradict
+            self.assertNotIn(wrong, epl)
+        self.assertEqual((epl["BTL_EPL_KIND_UNIT_PLACEMENT"], epl["BTL_EPL_KIND_CAMERA_MODEL"], epl["BTL_EPL_KIND_CAMERA_FOV"]), (8, 9, 10))
+        self.assertEqual(sorted(E.parse_enum(MEI, "BtlEplFadePhase").values()), [0, 1, 2])
+        chunks = E.parse_enum(MMH, "MdlRmdChunk")
+        self.assertEqual(len(chunks), 19)
+        self.assertEqual(sorted(v for v in chunks.values() if v < 0xf0f00000), [0x10, 0x16, 0x1b, 0x23, 0x2b])
+        for prefix in ("MDL_FLAG_", "MDLANIM_FLAG_", "MDLLOOKAT_FLAG_", "MDL_SHADOW_FLAG_"):
+            for name, v in E.parse_defines(MMH, prefix).items():
+                if not name.endswith("_MASK"):
+                    self.assertEqual(bin(v).count("1"), 1, name)
+        self.assertEqual(E.parse_defines(MMH, "MDLLOOKAT_FLAG_")["MDLLOOKAT_FLAG_MODE_MASK"], 0x1e0)
+        flags = E.parse_defines(MMH, "MDL_FLAG_")
+        self.assertEqual((flags["MDL_FLAG_SPECIAL_TRANS"], flags["MDL_FLAG_ATTACHED"], flags["MDL_FLAG_UNK8000"]), (0x20, 4, 0x8000))
+        self.assertNotIn("MDL_FLAG_UNK20", flags)
+        self.assertEqual(sorted(E.parse_enum(MMH, "MdlWpnSlot").values()), [0, 1, 3, 4])
+        self.assertEqual(sorted(E.parse_enum(MMH, "MdlHelperId").values()), [500, 501])
+        self.assertEqual(E.parse_enum(MMH, "ModelType")["MODEL_TYPE_EFFECT"], 6)
+        matfx = E.parse_enum("include/rw/rpmatfx.h", "RpMatFXMaterialFlags")
+        self.assertEqual(sorted(matfx.values()), list(range(7)))
+
+    def test_wave6_effect_headers(self):
+        DT = "include/Camp/DrawTransition.h"
+        self.assertEqual(sorted(E.parse_enum(DT, "GsTransitionDrawMode").values()), [0, 1])
+        self.assertEqual(sorted(E.parse_enum(DT, "GsTransitionPositionMode").values()), [0, 1, 2, 3])
+        self.assertEqual(sorted(E.parse_enum(DT, "GsTransitionFadeMode").values()), [0, 1, 2])
+        self.assertEqual(sorted(E.parse_enum("include/h_permixefc.h", "PartyPanelMode").values()), [0, 1, 2, 3])
+        self.assertEqual(sorted(E.parse_enum("src/h_permixefc.c", "PartyPnlDrawMode").values()), [0, 1, 2, 3, 4])
+        self.assertEqual(sorted(E.parse_enum("src/h_permixefc.c", "PerEfcMixraidState").values()), list(range(6)))
+        self.assertEqual(sorted(E.parse_enum("src/h_permixefc.c", "BtlEscEfectMode").values()), list(range(6)))
+        self.assertEqual(sorted(E.parse_enum("include/h_maestro.h", "MaestroCutInState").values()), [0, 1, 2, 3])
+        self.assertEqual(sorted(E.parse_enum("src/h_perefect2.c", "PerEfect2State").values()), [3, 4, 5])
+        EFA = "include/Graphics/Effect/effAfterIds.h"
+        self.assertEqual(sorted(E.parse_enum(EFA, "AfterImageCommand").values()), [0, 1, 0x100, 0x101, 0x102, 0x200, 0x201, 0x202, 0x400])
+        self.assertEqual(sorted(E.parse_enum(EFA, "AfPackKind").values()), [0x64, 0x65])
+        self.assertEqual(sorted(E.parse_enum(EFA, "AfterRibbonLayout").values()), [0, 1, 2])
+        # the TMX pixel formats are the PS2 GS pixel storage mode numbers
+        self.assertEqual(sorted(E.parse_enum("include/tmx.h", "TmxPixelFormat").values()), [0x00, 0x01, 0x02, 0x0a, 0x13, 0x14, 0x1b, 0x24, 0x2c])
+
+    def test_signed_literals_in_returns_and_case_labels(self):
+        # w6-sys: the memory card results are negative: `return -3;`, `case -1:` and a `switch (result = H_Memcard_StepSave())`
+        src = ("s32 H_Memcard_StepSave(void) {\n  if (a) return -3;\n  return 0;\n}\n"
+               "s32 mcStepSaveOperation(McWindowWork* work) {\n  switch (status = H_Memcard_StepSave()) { case 100: break; case -1: break; case -7: break; case -12: break; }\n}\n")
+        m = E.mask_text(src)
+        by = {r["name"]: r for r in E.RULES}
+        got = []
+        for rr, a, b, s in E.find_returns("src/Kernel/h_memcard.c", src, m, [by["memres-ret"]]):
+            got.append((src[a:b], E.replacement(rr, rr["family"], rr["kind"], src[a:b])))
+        for rr, a, b, s in E.find_switchexpr("src/mc.c", src, m, [by["memres-switch"]]):
+            got.append((src[a:b], E.replacement(rr, rr["family"], rr["kind"], src[a:b])))
+        self.assertEqual(sorted(got, key=lambda x: x[0]), [("-1", "H_MEMCARD_RESULT_NOT_PS2_CARD"), ("-12", None), ("-3", "H_MEMCARD_RESULT_IO_ERROR"),
+                                                           ("-7", "H_MEMCARD_RESULT_ERROR_NEG7"), ("0", "H_MEMCARD_RESULT_BUSY"), ("100", "H_MEMCARD_RESULT_DONE")])
+
     def test_header_enumerators_match_literal_values(self):
         # every replacement is by value: the enumerator of a literal has exactly that value
         for fam in E.FAMILIES.values():

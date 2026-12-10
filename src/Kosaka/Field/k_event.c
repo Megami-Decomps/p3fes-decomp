@@ -1519,7 +1519,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                     work->eventType = FLDEVENT_TYPE_ENEMY_STRIKE;
                 }
             } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_SQUARE) && K_FldEvent_AreOrdersAllowed() == 1) {
-                sdkSndStartStream(0, 0, 0, 0);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                 work->objScrTask = scrCreateTaskFromHeader(0xa, gFldScrMemory, 2);
                 scrSetUserData(work->objScrTask, 0);
                 K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
@@ -1911,7 +1911,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                 work->fldHitModel = NULL;
                             }
                             if (K_Field_Get()->tableData[hitIndex].soundId != -1) {
-                                sdkSndStartStream(0, 6, 2, (s16)K_Field_Get()->tableData[hitIndex].soundId);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 6, 2, (s16)K_Field_Get()->tableData[hitIndex].soundId);
                             }
                             work->promptShown = 0;
                             work->fldHitId = hitId;
@@ -1993,26 +1993,26 @@ swing:
                     mdlAnim00318770(gFldUnitsPc[0].mdl, 0, work->weaponTiming->startFrame);
                     switch (work->weaponType) {
                     case WEAPON_TYPE_1H_SWORD:
-                        sdkSndStartStream(1, 8, 1, 0x44);
+                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 1, 0x44);
                         break;
                     case WEAPON_TYPE_2H_SWORD:
-                        sdkSndStartStream(1, 8, 1, 0x45);
+                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 1, 0x45);
                         break;
                     case WEAPON_TYPE_AXE:
-                        sdkSndStartStream(1, 8, 1, 0x46);
+                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 1, 0x46);
                         break;
                     case WEAPON_TYPE_FIST:
-                        sdkSndStartStream(1, 8, 1, 0x47);
+                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 1, 0x47);
                         break;
                     case WEAPON_TYPE_SPEAR:
-                        sdkSndStartStream(1, 8, 1, 0x48);
+                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 1, 0x48);
                         break;
                     case WEAPON_TYPE_KNIFE:
                     case WEAPON_TYPE_BOW:
-                        sdkSndStartStream(1, 8, 1, 0x49);
+                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 1, 0x49);
                         break;
                     case WEAPON_TYPE_GUN:
-                        sdkSndStartStream(1, 8, 4, 0xa);
+                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 4, 0xa);
                         break;
                     }
                     work->retreatFrames = work->weaponTiming->retreatEnd - work->weaponTiming->startFrame;
@@ -2075,7 +2075,7 @@ swing:
             effectHandle = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_ENCONT_N], &hitEffectPos);
             K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_ENCONT_N], effectHandle, 3);
             H_Pad_StartRumblePattern(3, 0xff, 3, 0);
-            sdkSndStartStream(0, 7, 3, 0);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 7, 3, 0);
             mdlAnimSet(gFldUnitsPc[FUN_00453480()].mdl, 0, 2, 0, 0);
             Y_TimeLimit_SetFrozen(1);
             FUN_003c8f70();
@@ -2113,7 +2113,7 @@ swing:
             effectHandle = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_ENCONT_N], &battleEffectPos);
             K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_ENCONT_N], effectHandle, 3);
         }
-        sdkSndStartStream(0, 7, 3, 0);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 7, 3, 0);
         mdlAnimSet(work->target->mdl, 0, 2, 0, 0);
         Y_TimeLimit_SetFrozen(1);
         FUN_003c8f70();
@@ -2156,7 +2156,7 @@ swing:
         }
         if (datGetScenarioMode() == 1 && work->unk_e8 == 0) {
             if ((f32)frame > 20.0f) {
-                sdkSndStartStream(1, 9, 2, 0xc);
+                sdkSndStartStream(HSND_BANK_BATTLE_SE, 9, 2, 0xc);
                 work->unk_e8 = 1;
                 if (mdlGetHelperMatrix(gFldUnitsPc[0].mdl->attachedWpns[0].wpnMdl, 0x12c, &weaponMatrix) != 0) {
                     hitHandle = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_AEGIS_MAZ], &weaponMatrix.pos);
@@ -2218,7 +2218,7 @@ swing:
                 } else {
                     killEffectPos = mdlGetMatrix(unit->mdl)->pos;
                     killEffectPos.y += 50.0f;
-                    sdkSndStartStream(1, 8, 2, 8);
+                    sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 2, 8);
                     K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_SIBOU], &killEffectPos);
                     K_FldUnit_Destroy(work->target);
                     if (work->weaponType == WEAPON_TYPE_BOW) {
@@ -2617,8 +2617,8 @@ swing:
         break;
     case FLDEVENT_TYPE_CAMP_OPEN:
         if (func_001d1a90() != 0 && func_001d1ce0() != 0 && K_FldUnit_SetupAllEcUnits() != 0) {
-            kwlnTaskEnableFlags(K_Field_Get()->transWallTask, 0x20, 2);
-            kwlnTaskEnableFlags(K_Field_Get()->cameraCtlTask, 0x20, 2);
+            kwlnTaskEnableFlags(K_Field_Get()->transWallTask, 0x20, KWLNTASK_SCOPE_HIERARCHY);
+            kwlnTaskEnableFlags(K_Field_Get()->cameraCtlTask, 0x20, KWLNTASK_SCOPE_HIERARCHY);
             Y_StParts_SaveThinkStates();
             K_FldUnit_ReleasePcSceneRes(1);
             K_FldUnit_ReleaseEcSceneRes(0);

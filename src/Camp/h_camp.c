@@ -63,6 +63,7 @@
 #include "pcId.h"
 #include "g_flags.h"
 #include "datCalendar.h"
+#include "Camp/DrawTransition.h"
 extern int sprintf(char* buffer, const char* format, ...);
 #include "Camp/_h_camp_status.h"
 #include "Camp/_h_camp_imports.h"
@@ -585,7 +586,7 @@ u32 h_campUpdatePagedCursor(u32 entryCount, u32 pageSize, s32* firstEntry, s32* 
     }
     if (up != 0) {
         if (selected == 1) {
-            sdkSndStartStream(0, 0, 0, 0);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
             changed = 1;
             if (first != 0) {
                 first--;
@@ -599,19 +600,19 @@ u32 h_campUpdatePagedCursor(u32 entryCount, u32 pageSize, s32* firstEntry, s32* 
             }
             if (wrap != 0) {
                 if ((s32)pageSize < (s32)entryCount) {
-                    sdkSndStartStream(0, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                     changed = 1;
                     selected = pageSize - 1;
                     first = entryCount - pageSize;
                 } else if (entryCount != 0 && entryCount != 1) {
-                    sdkSndStartStream(0, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                     changed = 1;
                     selected = entryCount - 1;
                     first = 0;
                 }
             }
         } else if (entryCount != 0 && entryCount != 1) {
-            sdkSndStartStream(0, 0, 0, 0);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
             changed = 1;
             selected--;
         }
@@ -623,11 +624,11 @@ u32 h_campUpdatePagedCursor(u32 entryCount, u32 pageSize, s32* firstEntry, s32* 
         if (down != 0) {
             if (selected == (s32)pageSize - 2) {
                 if (first + (s32)pageSize < (s32)entryCount) {
-                    sdkSndStartStream(0, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                     changed = 1;
                     first++;
                 } else if (first + ((s32)pageSize - 1) < (s32)entryCount) {
-                    sdkSndStartStream(0, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                     changed = 1;
                     selected++;
                 } else if ((s32)entryCount - 1 == first + selected) {
@@ -636,7 +637,7 @@ u32 h_campUpdatePagedCursor(u32 entryCount, u32 pageSize, s32* firstEntry, s32* 
                         wrap = (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_DOWN) != 0;
                     }
                     if (wrap && entryCount != 0 && entryCount != 1) {
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                         changed = 1;
                         first = 0;
                         selected = 0;
@@ -648,24 +649,24 @@ u32 h_campUpdatePagedCursor(u32 entryCount, u32 pageSize, s32* firstEntry, s32* 
                     wrap = (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_DOWN) != 0;
                 }
                 if (wrap && entryCount != 0 && entryCount != 1) {
-                    sdkSndStartStream(0, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                     changed = 1;
                     first = 0;
                     selected = 0;
                 }
             } else if (entryCount != 0 && entryCount != 1) {
-                sdkSndStartStream(0, 0, 0, 0);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                 changed = 1;
                 selected++;
             }
         } else if ((repeated & HPAD_BTN_L2) != 0) {
             if ((s32)pageSize < (s32)entryCount) {
                 if (first >= (s32)pageSize) {
-                    sdkSndStartStream(0, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                     changed = 1;
                     first -= pageSize;
                 } else if (first != 0) {
-                    sdkSndStartStream(0, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                     changed = 1;
                     first = 0;
                 }
@@ -675,13 +676,13 @@ u32 h_campUpdatePagedCursor(u32 entryCount, u32 pageSize, s32* firstEntry, s32* 
             }
         } else if ((repeated & HPAD_BTN_R2) != 0 && (s32)pageSize < (s32)entryCount) {
             if (first + (s32)pageSize + (s32)pageSize < (s32)entryCount) {
-                sdkSndStartStream(0, 0, 0, 0);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                 changed = 1;
                 first += pageSize;
             } else {
                 s32 newFirst = entryCount - pageSize;
                 if (first != newFirst) {
-                    sdkSndStartStream(0, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                     changed = 1;
                     first = newFirst;
                 }
@@ -721,7 +722,7 @@ void* h_campUpdatePersonaTextureControlTask(KwlnTask* task)
         if (!H_Cdvd_IsFileLoaded(work->cdvd)) {
             break;
         }
-        work->parsedTexture = hsfdAsyncRequest(0, work->path, 0, 0, 0, 0, 0, 0, 0, 0, "h_camp.c", 0x441);
+        work->parsedTexture = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, work->path, 0, 0, 0, 0, 0, 0, 0, 0, "h_camp.c", 0x441);
         work->state = 2;
         break;
     case 2:
@@ -897,11 +898,11 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
     case 6:
         buttons = gPads[HPAD_PORT_1].btn.pressed;
         if ((buttons & HPAD_BTN_CIRCLE) != 0) {
-            sdkSndStartStream(0, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
             work->selectedCommand = -2;
             work->state = 10;
         } else if ((buttons & HPAD_BTN_CROSS) != 0) {
-            sdkSndStartStream(0, 0, 0, 1);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
             work->selectedCommand = work->selectedEntry;
             work->state = 10;
         } else if (work->selectionReady != 0) {
@@ -913,7 +914,7 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
             }
             if (moveDown) {
                 if (work->selectedEntry != 6) {
-                    sdkSndStartStream(0, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                     work->transitionKind = 5;
                     work->selectedEntry++;
                     if (datGetScenarioMode() != 0 && work->selectedEntry == 5) {
@@ -925,7 +926,7 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
                     wrap = HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, HPAD_BTN_DOWN) ||
                            (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_DOWN) != 0;
                     if (wrap) {
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                         // The retail wrap writes entry zero at both 0011b7f8 and 0011b804.
                         work->selectedEntry = 0;
                         work->transitionKind = 5;
@@ -939,7 +940,7 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
                           (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_UP) != 0);
                 if (moveUp) {
                     if (work->selectedEntry != 0) {
-                        sdkSndStartStream(0, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                         work->transitionKind = 5;
                         work->timer = 1;
                         work->selectionReady = 0;
@@ -951,7 +952,7 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
                         wrap = HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, HPAD_BTN_UP) ||
                                (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_UP) != 0;
                         if (wrap) {
-                            sdkSndStartStream(0, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                             work->transitionKind = 5;
                             work->selectedEntry = 6;
                             work->timer = 1;
@@ -1254,7 +1255,7 @@ void h_campDrawRootMenuEntries(CampRootDrawWork* work, f32 depth)
     start.x = end.x - 200.0f;
     for (i = 0; i < 7; i++) {
         start.y = end.y;
-        h_permixefcStartTransition(&gCampTransitions[i], 0, 2, 1,
+        h_permixefcStartTransition(&gCampTransitions[i], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN,
                       start, end, 0, 0, depth, i + 4, i + 0xa);
         end.y += 19.0f;
     }
@@ -1265,21 +1266,21 @@ void h_campDrawRootMenuEntries(CampRootDrawWork* work, f32 depth)
     start.y = 57.0f + selectionY;
     end.x = 181.0f;
     end.y = start.y;
-    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_CURSOR_TRANSITION], 0, 2, 1,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_CURSOR_TRANSITION], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN,
                       start, end, 0, 0, depth, 0xa, 0x10);
 
     end.x = 46.0f;
     end.y = 59.0f;
     start.x = end.x - 200.0f;
     start.y = 59.0f;
-    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION], 0, 2, 1,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN,
                       start, end, 0, 0, depth, 0xa, 0x10);
 
     end.x = 41.0f;
     end.y = 11.0f;
     start.x = end.x - 40.0f;
     start.y = 11.0f;
-    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION], 0, 2, 1,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN,
                       start, end, 0, 0, depth, 0xb, 0x10);
 
     end.x = 44.0f;
@@ -1287,7 +1288,7 @@ void h_campDrawRootMenuEntries(CampRootDrawWork* work, f32 depth)
     end.y = rowY;
     start.x = end.x - 200.0f;
     start.y = rowY;
-    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION], 0, 2, 1,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN,
                       start, end, 0, 0, depth, 0xf, 0x15);
 
     end.x = 44.0f;
@@ -1295,7 +1296,7 @@ void h_campDrawRootMenuEntries(CampRootDrawWork* work, f32 depth)
     end.y = rowY;
     start.x = end.x - 200.0f;
     start.y = rowY;
-    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_MONEY_TRANSITION], 0, 2, 1,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_MONEY_TRANSITION], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN,
                       start, end, 0, 0, depth, 0xf, 0x15);
 }
 #pragma pop
@@ -1408,7 +1409,7 @@ void h_campDrawRootMenuEntriesAlternate(CampRootDrawWork* work, f32 depth)
     start.x = end.x - 200.0f;
     for (i = 0; i < 7; i++) {
         start.y = end.y;
-        h_permixefcStartTransition(&gCampTransitions[i], 0, 0, 1,
+        h_permixefcStartTransition(&gCampTransitions[i], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_HOLD, GS_TRANSITION_FADE_IN,
                       start, end, 0, 0, depth, 0, 0xa);
         end.y += 19.0f;
     }
@@ -1419,7 +1420,7 @@ void h_campDrawRootMenuEntriesAlternate(CampRootDrawWork* work, f32 depth)
     start.y = 57.0f + selectionY;
     end.x = 181.0f;
     end.y = start.y;
-    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_CURSOR_TRANSITION], 0, 0, 1,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_CURSOR_TRANSITION], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_HOLD, GS_TRANSITION_FADE_IN,
                       start, end, 0, 0, depth, 0, 0xa);
 
     end.x = 46.0f;
@@ -1429,14 +1430,14 @@ void h_campDrawRootMenuEntriesAlternate(CampRootDrawWork* work, f32 depth)
     end.y = rowY;
     start.x = end.x - 200.0f;
     start.y = rowY;
-    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION], 0, 0, 1,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_HOLD, GS_TRANSITION_FADE_IN,
                       start, end, 0, 0, depth, 0, 0xa);
 
     end.x = 41.0f;
     end.y = 11.0f;
     start.x = end.x - 40.0f;
     start.y = 11.0f;
-    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION], 0, 0, 1,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_HOLD, GS_TRANSITION_FADE_IN,
                       start, end, 0, 0, depth, 0, 0xa);
 
     end.x = 44.0f;
@@ -1444,7 +1445,7 @@ void h_campDrawRootMenuEntriesAlternate(CampRootDrawWork* work, f32 depth)
     end.y = rowY;
     start.x = end.x - 200.0f;
     start.y = rowY;
-    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION], 0, 0, 1,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_HOLD, GS_TRANSITION_FADE_IN,
                       start, end, 0, 0, depth, 0, 0xa);
 
     end.x = 44.0f;
@@ -1452,7 +1453,7 @@ void h_campDrawRootMenuEntriesAlternate(CampRootDrawWork* work, f32 depth)
     end.y = rowY;
     start.x = 44.0f;
     start.y = rowY;
-    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_MONEY_TRANSITION], 0, 2, 1,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_MONEY_TRANSITION], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN,
                       start, end, 0, 0, depth, 0, 0xa);
 }
 
@@ -1543,7 +1544,7 @@ void h_campDrawRootMenuEntriesClosing(CampRootDrawWork* work, f32 depth)
     start.x = end.x - 200.0f;
     for (i = 0; i < 7; i++) {
         start.y = end.y;
-        h_permixefcStartTransition(&gCampTransitions[i], 0, 0, 2,
+        h_permixefcStartTransition(&gCampTransitions[i], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_HOLD, GS_TRANSITION_FADE_OUT,
                       start, end, 0, 0, depth, 0, 0xa);
         end.y += 19.0f;
     }
@@ -1554,7 +1555,7 @@ void h_campDrawRootMenuEntriesClosing(CampRootDrawWork* work, f32 depth)
     start.y = 57.0f + selectionY;
     end.x = 181.0f;
     end.y = start.y;
-    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_CURSOR_TRANSITION], 0, 0, 2,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_CURSOR_TRANSITION], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_HOLD, GS_TRANSITION_FADE_OUT,
                       start, end, 0, 0, depth, 0, 0xa);
 
     end.x = 46.0f;
@@ -1564,14 +1565,14 @@ void h_campDrawRootMenuEntriesClosing(CampRootDrawWork* work, f32 depth)
     end.y = rowY;
     start.x = end.x - 200.0f;
     start.y = rowY;
-    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION], 0, 0, 2,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_HOLD, GS_TRANSITION_FADE_OUT,
                       start, end, 0, 0, depth, 0, 0xa);
 
     end.x = 41.0f;
     end.y = 11.0f;
     start.x = end.x - 40.0f;
     start.y = 11.0f;
-    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION], 0, 0, 2,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_HOLD, GS_TRANSITION_FADE_OUT,
                       start, end, 0, 0, depth, 0, 0xa);
 
     end.x = 44.0f;
@@ -1579,7 +1580,7 @@ void h_campDrawRootMenuEntriesClosing(CampRootDrawWork* work, f32 depth)
     end.y = rowY;
     start.x = end.x - 200.0f;
     start.y = rowY;
-    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION], 0, 0, 2,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_HOLD, GS_TRANSITION_FADE_OUT,
                       start, end, 0, 0, depth, 0, 0xa);
 
     end.x = 44.0f;
@@ -1587,7 +1588,7 @@ void h_campDrawRootMenuEntriesClosing(CampRootDrawWork* work, f32 depth)
     end.y = rowY;
     start.x = 44.0f;
     start.y = rowY;
-    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_MONEY_TRANSITION], 0, 2, 2,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_MONEY_TRANSITION], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT,
                       start, end, 0, 0, depth, 0, 0xa);
 }
 
@@ -1661,7 +1662,7 @@ void h_campDrawRootMenuEntriesFadeOut(CampRootDrawWork* work, f32 depth)
     start.x = end.x - 200.0f;
     for (i = 0; i < 7; i++) {
         start.y = end.y;
-        h_permixefcStartTransition(&gCampTransitions[i], 0, 0, 2,
+        h_permixefcStartTransition(&gCampTransitions[i], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_HOLD, GS_TRANSITION_FADE_OUT,
                       start, end, 0, 0, depth, 0, 0xa);
         end.y += 19.0f;
     }
@@ -1672,7 +1673,7 @@ void h_campDrawRootMenuEntriesFadeOut(CampRootDrawWork* work, f32 depth)
     start.y = 57.0f + selectionY;
     end.x = 181.0f;
     end.y = start.y;
-    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_CURSOR_TRANSITION], 0, 0, 2,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_CURSOR_TRANSITION], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_HOLD, GS_TRANSITION_FADE_OUT,
                       start, end, 0, 0, depth, 0, 0xa);
 
     end.x = 46.0f;
@@ -1682,14 +1683,14 @@ void h_campDrawRootMenuEntriesFadeOut(CampRootDrawWork* work, f32 depth)
     end.y = rowY;
     start.x = end.x - 200.0f;
     start.y = rowY;
-    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION], 0, 0, 2,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_HOLD, GS_TRANSITION_FADE_OUT,
                       start, end, 0, 0, depth, 0, 0xa);
 
     end.x = 41.0f;
     end.y = 11.0f;
     start.x = end.x - 40.0f;
     start.y = 11.0f;
-    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION], 0, 0, 2,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_HOLD, GS_TRANSITION_FADE_OUT,
                       start, end, 0, 0, depth, 0, 0xa);
 
     end.x = 44.0f;
@@ -1697,7 +1698,7 @@ void h_campDrawRootMenuEntriesFadeOut(CampRootDrawWork* work, f32 depth)
     end.y = rowY;
     start.x = end.x - 200.0f;
     start.y = rowY;
-    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION], 0, 0, 2,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_HOLD, GS_TRANSITION_FADE_OUT,
                       start, end, 0, 0, depth, 0, 0xa);
 
     end.x = 44.0f;
@@ -1705,7 +1706,7 @@ void h_campDrawRootMenuEntriesFadeOut(CampRootDrawWork* work, f32 depth)
     end.y = rowY;
     start.x = 44.0f;
     start.y = rowY;
-    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_MONEY_TRANSITION], 0, 2, 2,
+    h_permixefcStartTransition(&gCampTransitions[CAMP_MENU_MONEY_TRANSITION], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT,
                       start, end, 0, 0, depth, 0, 0xa);
 }
 
@@ -2539,7 +2540,7 @@ void h_campUpdateMainMenuAnimation(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0x18;
         work->animationState = 2;
-        sdkSndStartStream(0, 0, 0, 3);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
         return;
     case 2:
         count = work->timer - 1;
@@ -2596,7 +2597,7 @@ void h_campUpdateStatusMainAnimation(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0x18;
         work->animationState = 4;
-        sdkSndStartStream(0, 0, 0, 3);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
         return;
     case 4:
         count = work->timer - 1;
@@ -2654,7 +2655,7 @@ void h_campUpdateStatusDetailAnimation(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0x18;
         work->animationState = 2;
-        sdkSndStartStream(0, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
         return;
     case 2:
         count = work->timer - 1;
@@ -2711,7 +2712,7 @@ void h_campUpdateStatusPersonaAnimation(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0x18;
         work->animationState = 2;
-        sdkSndStartStream(0, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
         return;
     case 2:
         count = work->timer - 1;
@@ -2761,7 +2762,7 @@ void h_campUpdateStatusExitTransition(KwlnTask* task)
         work->timer = 10;
         work->animationState = 2;
         func_001958a0(sCampMenuTask, work->childTasks[0]);
-        sdkSndStartStream(0, 0, 0, 4);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 4);
         return;
     case 2:
         found = 0;
@@ -2824,7 +2825,7 @@ void h_campUpdateStatusFadeTransition(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0;
         work->animationState = 2;
-        sdkSndStartStream(0, 0, 0, 4);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 4);
         return;
     case 2:
         count = work->timer + 1;
@@ -2892,7 +2893,7 @@ void h_campUpdateItemMainAnimation(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0x18;
         work->animationState = 4;
-        sdkSndStartStream(0, 0, 0, 3);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
         return;
     case 4:
         if (H_Maestro_00111cb0(work->activeAnimation) != 0) {
@@ -2941,7 +2942,7 @@ void h_campUpdateItemDetailAnimation(KwlnTask* task)
         H_Maestro_RequestDraw(work->activeAnimation);
         H_Maestro_00111f20(work->activeAnimation, 1);
         work->animationState = 2;
-        sdkSndStartStream(0, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
         return;
     case 2:
         if (H_Maestro_00111cb0(work->activeAnimation) != 0) {
@@ -3032,7 +3033,7 @@ void h_campUpdateItemsToEquipmentAnimation(KwlnTask* task)
         H_Maestro_RequestDraw(work->activeAnimation);
         H_Maestro_00111f20(work->activeAnimation, 1);
         work->animationState = 2;
-        sdkSndStartStream(0, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
         return;
     case 2:
         if (H_Maestro_00111cb0(work->activeAnimation) != 0) {
@@ -3078,7 +3079,7 @@ void h_campUpdateEquipmentToItemsAnimation(KwlnTask* task)
         H_Maestro_00111f20(work->activeAnimation, 1);
         work->transitionComplete = 1;
         work->animationState = 2;
-        sdkSndStartStream(0, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
         return;
     case 2:
         if (H_Maestro_00111cb0(work->activeAnimation) != 0) {
@@ -3123,7 +3124,7 @@ void h_campUpdateItemsToKeyItemsAnimation(KwlnTask* task)
         H_Maestro_RequestDraw(work->activeAnimation);
         H_Maestro_00111f20(work->activeAnimation, 1);
         work->animationState = 2;
-        sdkSndStartStream(0, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
         return;
     case 2:
         if (H_Maestro_00111cb0(work->activeAnimation) != 0) {
@@ -3168,7 +3169,7 @@ void h_campUpdateKeyItemsToItemsAnimation(KwlnTask* task)
         H_Maestro_RequestDraw(work->activeAnimation);
         H_Maestro_00111f20(work->activeAnimation, 1);
         work->animationState = 2;
-        sdkSndStartStream(0, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
         return;
     case 2:
         if (H_Maestro_00111cb0(work->activeAnimation) != 0) {
@@ -3213,7 +3214,7 @@ void h_campUpdateEquipmentToKeyItemsAnimation(KwlnTask* task)
         H_Maestro_RequestDraw(work->activeAnimation);
         H_Maestro_00111f20(work->activeAnimation, 1);
         work->animationState = 2;
-        sdkSndStartStream(0, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
         return;
     case 2:
         if (H_Maestro_00111cb0(work->activeAnimation) != 0) {
@@ -3258,7 +3259,7 @@ void h_campUpdateKeyItemsToEquipmentAnimation(KwlnTask* task)
         H_Maestro_RequestDraw(work->activeAnimation);
         H_Maestro_00111f20(work->activeAnimation, 1);
         work->animationState = 2;
-        sdkSndStartStream(0, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
         return;
     case 2:
         if (H_Maestro_00111cb0(work->activeAnimation) != 0) {
@@ -3304,7 +3305,7 @@ void h_campUpdateSocialMainAnimation(KwlnTask* task)
         H_Maestro_00111f20(work->activeAnimation, 1);
         work->transitionComplete = 1;
         work->animationState = 2;
-        sdkSndStartStream(0, 0, 0, 3);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
         return;
     case 2:
         if (H_Maestro_00111cb0(work->activeAnimation) != 0) {
@@ -3355,7 +3356,7 @@ void h_campUpdateSocialDetailAnimation(KwlnTask* task)
         H_Maestro_00111f20(work->activeAnimation, 1);
         work->transitionComplete = 1;
         work->animationState = 2;
-        sdkSndStartStream(0, 0, 0, 3);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
         return;
     case 2:
         if (H_Maestro_00111cb0(work->activeAnimation) != 0) {
@@ -3401,7 +3402,7 @@ void h_campUpdateSocialTransition(KwlnTask* task)
         work->timer = 0;
         work->animationState = 2;
         func_001958a0(sCampMenuTask, work->childTasks[1]);
-        sdkSndStartStream(0, 0, 0, 4);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 4);
         return;
     case 2:
         count = work->timer + 1;
@@ -3458,7 +3459,7 @@ void h_campUpdateSkillMainAnimation(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0x18;
         work->animationState = 4;
-        sdkSndStartStream(0, 0, 0, 3);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
         return;
     case 4:
         if (H_Maestro_00111cb0(work->activeAnimation) != 0) {
@@ -3516,7 +3517,7 @@ void h_campUpdateEquipMainAnimation(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0x18;
         work->animationState = 4;
-        sdkSndStartStream(0, 0, 0, 3);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
         return;
     case 4:
         if (H_Maestro_00111cb0(work->activeAnimation) != 0) {
@@ -3565,7 +3566,7 @@ void h_campUpdateSkillDetailAnimation(KwlnTask* task)
         H_Maestro_RequestDraw(work->activeAnimation);
         H_Maestro_00111f20(work->activeAnimation, 1);
         work->animationState = 2;
-        sdkSndStartStream(0, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
         return;
     case 2:
         if (H_Maestro_00111cb0(work->activeAnimation) != 0) {
@@ -3615,7 +3616,7 @@ void h_campUpdateEquipDetailAnimation(KwlnTask* task)
         H_Maestro_RequestDraw(work->activeAnimation);
         H_Maestro_00111f20(work->activeAnimation, 1);
         work->animationState = 2;
-        sdkSndStartStream(0, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
         return;
     case 2:
         if (H_Maestro_00111cb0(work->activeAnimation) != 0) {
@@ -3753,7 +3754,7 @@ void h_campUpdatePersonaMainAnimation(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0x18;
         work->animationState = 4;
-        sdkSndStartStream(0, 0, 0, 3);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
         return;
     case 4:
         if (H_Maestro_00111cb0(work->activeAnimation) != 0) {
@@ -3803,7 +3804,7 @@ void h_campUpdatePersonaDetailAnimation(KwlnTask* task)
         H_Maestro_RequestDraw(work->activeAnimation);
         H_Maestro_00111f20(work->activeAnimation, 1);
         work->animationState = 2;
-        sdkSndStartStream(0, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
         return;
     case 2:
         if (H_Maestro_00111cb0(work->activeAnimation) != 0) {
@@ -3901,7 +3902,7 @@ void h_campUpdateSystemMainAnimation(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0x18;
         work->animationState = 4;
-        sdkSndStartStream(0, 0, 0, 3);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
         return;
     case 4:
         if (H_Maestro_00111cb0(work->activeAnimation) != 0) {

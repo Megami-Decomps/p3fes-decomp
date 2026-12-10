@@ -224,6 +224,23 @@ extern s32 strcmp(const char* path, const char* name);
 static void gsBuildTextureUploadFixedStride(u32 texture, void* packet, void* source, s32 a3,
                                   s32 a4, s32 a5, s32 a6, s32 a7, s32 a8,
                                   s32 a9);
+/* The A+D register addresses the image upload chain writes (the address half of each packed register word). Names and evidence: the w6-sys enum proposals. */
+typedef enum GsRegisterAddress
+{
+    GS_REG_BITBLTBUF = 0x50, /* gsPackBitbltBuf: destination base / width / format at bits 32 / 48 / 56, as in the GS BITBLTBUF layout */
+    GS_REG_TRXPOS = 0x51,    /* gsPackTrxPos: destination x at bit 32, y at bit 48, direction at bit 59 */
+    GS_REG_TRXREG = 0x52,    /* gsPackTrxReg: width and height */
+    GS_REG_TRXDIR = 0x53     /* gsPackTrxDir: 0 = host to local */
+} GsRegisterAddress;
+
+/* The `id` of gsPackDmaTag (the DMAtag ID field): the chain heads and the per-column register blocks are CNT (the data follows the tag), the pixel data is REF, the chain ends with END. */
+typedef enum DmaTagId
+{
+    DMATAG_ID_CNT = 1,
+    DMATAG_ID_REF = 3,
+    DMATAG_ID_END = 7
+} DmaTagId;
+
 static void gsBuildTextureUploadPacket(u32 destBase, u8* chain, void* pixels, s32 sourceStride,
                                 s32 destinationX, s32 destinationY, s32 textureWidth,
                                 s32 textureHeight, s32 sourceColumn, s32 sourceRow, s32 skipRows);
@@ -295,7 +312,7 @@ static void gsBuildTextureUploadPacket(u32 destBase, u8* chain, void* pixels, s3
     s32 stride;
     s32 gapStride;
     savedY = destinationY;
-    gsPackDmaTag((u64*)chain, 0, 0, 0, 1, 0, 3);
+    gsPackDmaTag((u64*)chain, 0, 0, 0, DMATAG_ID_CNT, 0, 3);
     gsPackGifTag((u32*)(chain + 0x10), 0xe, 1, 0, 0, 0, 0, 2);
     width = ((textureWidth + 63) / 64) * 64;
     gsPackBitbltBuf((u32*)(chain + 0x20), destBase, width / 64, 0);
@@ -310,18 +327,18 @@ static void gsBuildTextureUploadPacket(u32 destBase, u8* chain, void* pixels, s3
     while (i < columns)
     {
         last = (i == columns - 1) ? 1 : 0;
-        gsPackDmaTag((u64*)packet, 0, 0, 0, 1, 0, 4);
+        gsPackDmaTag((u64*)packet, 0, 0, 0, DMATAG_ID_CNT, 0, 4);
         gsPackGifTag((u32*)(packet + 0x10), 0xe, 1, 0, 0, 0, 0, 2);
         gsPackTrxPos((u32*)(packet + 0x20), 0, destinationX + i * 16, savedY);
         gsPackTrxDir((u32*)(packet + 0x30), 0);
         gsPackGifTag((u32*)(packet + 0x40), 0, 0, 2, 0, 0, last, count);
-        gsPackDmaTag((u64*)(packet + 0x50), 0, source & 0x0fffffff, 0, 3, 0, count);
+        gsPackDmaTag((u64*)(packet + 0x50), 0, source & 0x0fffffff, 0, DMATAG_ID_REF, 0, count);
         packet += 0x60;
         source += stride;
         source += gapStride;
         i++;
     }
-    gsPackDmaTag((u64*)packet, 0, 0, 0, 7, 0, 0);
+    gsPackDmaTag((u64*)packet, 0, 0, 0, DMATAG_ID_END, 0, 0);
 }
 
 // FUN_00192160
@@ -359,7 +376,7 @@ static void gsPackBitbltBuf(u32* out, u32 destBase, u32 destWidth, u32 destForma
             ((u64)destBase << 0x20);
     out[0] = (u32)(value & 0xffffffffULL);
     out[1] = (u32)(value >> 0x20);
-    out[2] = 0x50;
+    out[2] = GS_REG_BITBLTBUF;
     out[3] = 0;
 }
 
@@ -372,7 +389,7 @@ static void gsPackTrxPos(u32* out, u32 direction, u32 destX, u32 destY)
             ((u64)destX << 0x20);
     out[0] = (u32)(value & 0xffffffffULL);
     out[1] = (u32)(value >> 0x20);
-    out[2] = 0x51;
+    out[2] = GS_REG_TRXPOS;
     out[3] = 0;
 }
 
@@ -383,7 +400,7 @@ static void gsPackTrxReg(u32* out, u32 width, u32 height)
     value = ((u64)height << 0x20) | width;
     out[0] = (u32)(value & 0xffffffffULL);
     out[1] = (u32)(value >> 0x20);
-    out[2] = 0x52;
+    out[2] = GS_REG_TRXREG;
     out[3] = 0;
 }
 
@@ -394,7 +411,7 @@ static void gsPackTrxDir(u32* out, u32 direction)
     packet = direction;
     out[0] = (u32)(packet & 0xffffffffULL);
     out[1] = 0;
-    out[2] = 0x53;
+    out[2] = GS_REG_TRXDIR;
     out[3] = 0;
 }
 

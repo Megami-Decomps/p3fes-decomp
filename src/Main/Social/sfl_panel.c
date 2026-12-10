@@ -508,7 +508,7 @@ void func_0023ee50(void)
     work->flags |= 2;
     work->slot = selection;
     func_0023dac0();
-    sdkSndStartStream(1, 0, 6, 0);
+    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 6, 0);
 }
 
 /* Starts the panel's glow animation, variant A (mode 1). */
