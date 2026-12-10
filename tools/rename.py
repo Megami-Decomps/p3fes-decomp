@@ -15,7 +15,12 @@ PLAN.json is a list; every entry names one function by its marker address:
      "source": "inferred", "reason": "inferred: creates the \\"RevMailSeq\\" task with kwlnTaskCreate"}
 
 `file` is the file that defines the function; one run handles the entries of one file (`FILE.c`), so a commit is
-one file. An entry may carry `"old": "<identifier>"`: the name the function, object or type has NOW (a real name, not a
+one file. A PROVISIONAL entry (a reviewed MEDIUM name, docs/naming.md "Provisional names") carries `"source": "provisional"`,
+`"lane": "<review lane>"` and the three parts of the doubt, either as `"reason"` in the registry form
+(`provisional: <why>; unsure: <what is unsure>; missing: <evidence that would settle it>`) or as separate `"why"`, `"unsure"` and
+`"missing"` strings; the run writes the registry line, appends `name addr provisional medium <lane>` to config/name_reviewed.txt
+and inserts the `// Provisional name: <unsure>` tag on the line directly above the function's `// FUN_` marker (functions only: a provisional data
+entry is a bad plan). Renaming a provisional name away (`old`) to a normal class removes its tag. An entry may carry `"old": "<identifier>"`: the name the function, object or type has NOW (a real name, not a
 placeholder). Every spelling of it (code, `#define` bodies, comments of src/ and include/) becomes `new` together with the
 placeholder spellings of the address, its registration in config/symbols_recovered.txt and config/symbol_addrs.txt
 moves to the new name, its config/name_sources.txt line is replaced by the new one, and a swap or a chain is fine
@@ -63,10 +68,12 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import provisional as PV  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 EXCLUDE_FILE = REPO / "config" / "rename_exclude.txt"
 SOURCES = REPO / "config" / "name_sources.txt"
+LEDGER = REPO / "config" / "name_reviewed.txt"
 SKIP_REPORT = REPO / "build" / "rename_skipped.json"
 BASELINE = REPO / "build" / "verify.json"
 IDENT = re.compile(r"^[A-Za-z_]\w*$")
@@ -84,12 +91,14 @@ class PlanError(ValueError):
     """The plan is malformed: a bad identifier, a repeated name or a repeated address."""
 
 
-def load_plan(path):
+def load_plan(path, allow_provisional=True):
     plan = json.loads(Path(path).read_text(encoding="utf-8"))
     news, addrs, olds = {}, {}, set()
     for entry in plan:
         entry["addr"] = entry["addr"].lower().removeprefix("0x").zfill(8)
         entry.setdefault("source", "inferred")
+        if entry["source"] == PV.CLASS:
+            check_provisional_entry(entry, allow_provisional)
         if not IDENT.match(entry["new"]) or entry["new"] in C_KEYWORDS:
             raise PlanError(f"bad identifier {entry['new']!r}")
         if entry["new"] in news:
@@ -106,6 +115,31 @@ def load_plan(path):
         news[entry["new"]] = entry["addr"]
         addrs[entry["addr"]] = entry["new"]
     return plan
+
+
+def check_provisional_entry(entry, allowed=True):
+    """A provisional plan entry carries its parts (`reason` in the registry form, or `why` + `unsure` + `missing`) and a `lane`;
+    its `reason` becomes the registry evidence and `unsure` the tag text. Raises PlanError."""
+    if not allowed:
+        raise PlanError(f"{entry.get('new')}: provisional names are functions only (a data name is applied at HIGH)")
+    if entry.get("reason") and not all(entry.get(k) for k in ("why", "unsure", "missing")):
+        parts = PV.parse_evidence(entry["reason"])
+    else:
+        parts = {k: PV.norm(entry.get(k, "")) for k in ("why", "unsure", "missing")}
+    if parts is None:
+        raise PlanError(f"{entry.get('new')}: a provisional reason is `provisional: <why>; unsure: <..>; missing: <..>`")
+    problems = PV.part_problems(parts)
+    if problems:
+        raise PlanError(f"{entry.get('new')}: " + "; ".join(problems))
+    lane = str(entry.get("lane", "")).strip()
+    if not lane or len(lane.split()) != 1:
+        raise PlanError(f"{entry.get('new')}: a provisional entry needs a one-word \"lane\" (the review lane: ledger row `provisional medium <lane>`)")
+    try:
+        entry["reason"] = PV.format_evidence(parts["why"], parts["unsure"], parts["missing"])
+    except ValueError as exc:
+        raise PlanError(f"{entry.get('new')}: {exc}")
+    entry["unsure"] = PV.norm(parts["unsure"])
+    entry["lane"] = lane
 
 
 def read_exclude(path=EXCLUDE_FILE):
@@ -244,6 +278,39 @@ def register(applied):
     lines = [f"{p['new']} {p['addr']} {p['source']} {p['reason']}" for p in applied if p["new"] not in have]
     SOURCES.write_bytes((raw + "".join(line + eol for line in lines)).encode("latin-1"))
     return lines
+
+
+def register_ledger(applied):
+    """Append the config/name_reviewed.txt rows of the provisional entries (`name addr provisional medium <lane>`). -> the rows."""
+    rows = [PV.ledger_line(p["new"], p["addr"], p["lane"]) for p in applied if p["source"] == PV.CLASS]
+    if rows:
+        PV.append_ledger(rows, LEDGER)
+    return rows
+
+
+def provisional_olds(applied, path=None):
+    """{old name} of the entries that rename a name whose registry class is provisional now."""
+    olds = {p["old"] for p in applied if p.get("old")}
+    out = set()
+    path = path or SOURCES
+    if olds and Path(path).is_file():
+        for line in Path(path).read_bytes().decode("latin-1").splitlines():
+            parts = line.split(None, 3)
+            if len(parts) >= 3 and parts[0] in olds and parts[2] == PV.CLASS:
+                out.add(parts[0])
+    return out
+
+
+def apply_tags(text, applied, olds_provisional):
+    """The defining file's TEXT with the provisional tags of this run: set for a provisional entry, removed for an entry that renames a
+    provisional name to a normal class. -> new text."""
+    for p in applied:
+        addr = int(p["addr"], 16)
+        if p["source"] == PV.CLASS:
+            text, _ = PV.set_tag(text, addr, p["unsure"])
+        elif p.get("old") in olds_provisional:
+            text, _ = PV.set_tag(text, addr, None)
+    return text
 
 
 # config files that spell identifiers, with their own rules
@@ -402,6 +469,15 @@ def main(argv=None):
         print("everything skipped")
         return 0
     changed, counts = rewrite(texts, mapping)
+    olds_prov = provisional_olds(kept)
+    if any(p["source"] == PV.CLASS for p in kept) or olds_prov:
+        try:
+            tagged = apply_tags(changed.get(rel, texts.get(rel, "")), kept, olds_prov)
+        except ValueError as exc:
+            print(f"rename: cannot place a provisional tag in {rel}: {exc}", file=sys.stderr)
+            return 2
+        if tagged != texts.get(rel):
+            changed[rel] = tagged
     print(f"{len(mapping)} spellings -> {len({*mapping.values()})} names; {sum(counts.values())} occurrences in {len(changed)} files")
     for path in changed:
         print("  ", path)
@@ -431,6 +507,9 @@ def main(argv=None):
         print("  config", rel_cfg)
     lines = register(kept)
     print(f"name_sources: +{len(lines)}")
+    ledger_rows = register_ledger(kept)
+    if ledger_rows:
+        print(f"name_reviewed: +{len(ledger_rows)} provisional row(s)")
     for gate in GATES:
         result = run([sys.executable, *gate])
         print(gate[0], "rc", result.returncode)
@@ -440,7 +519,7 @@ def main(argv=None):
             return 1
     if args.commit:
         message = args.commit.replace("{n}", str(len(kept))).replace("{stem}", Path(rel).stem)
-        run(["git", "add", "-A", *touched, "config/name_sources.txt", *config_changed])
+        run(["git", "add", "-A", *touched, "config/name_sources.txt", *config_changed, *(["config/name_reviewed.txt"] if ledger_rows else [])])
         body = "\n".join(f"{p['addr']} {p['new']}" for p in kept[:80])
         result = run(["git", "commit", "-q", "-m", message, "-m", body])
         print(result.stdout.strip(), result.stderr.strip())

@@ -24,8 +24,8 @@ holds the working rules that only matter when an agent is driving the repository
   prototype change.
 - `ninja readability` (`python tools/readability.py --gate`) is part of the gates: no readability count may rise (placeholder `FUN_`/`func_`/`D_`
   names, `unk_` fields, untyped pointers, magic numbers, raw offsets, long functions with no comment, weak name provenance; baseline
-  `config/readability_baseline.json`, may only shrink). New code is named, typed and commented as it is written (docs/CONTRIBUTING.md,
-  "The readability ratchet").
+  `config/readability_baseline.json`, may only shrink; the one exception is `fn_provisional`, the provisional names, which may rise only by
+  converting placeholders). New code is named, typed and commented as it is written (docs/CONTRIBUTING.md, "The readability ratchet").
 
 ## Source edits
 
@@ -43,6 +43,24 @@ holds the working rules that only matter when an agent is driving the repository
   Add `NONMATCHING` on that same line only for a useful implementation whose bytes still
   differ, and remove it only when `tools/verify.py` reports `MATCH`. A `NONMATCHING` function links
   from retail's bytes whatever its body is; no guard is needed (`docs/linking.md`).
+- A **provisional** function name (class `provisional` in `config/name_sources.txt`: a reviewed MEDIUM name applied for readability,
+  `docs/naming.md` "Provisional names") is an ordinary identifier with its doubt written in three places that must agree
+  (`python tools/name_audit.py --gate` fails otherwise): the registry line `name addr provisional provisional: <why>; unsure: <what is unsure>;
+  missing: <evidence that would settle it>`, the ledger row `name addr provisional medium <lane>` in `config/name_reviewed.txt`, and a one-line
+  comment on the line directly above the `// FUN_XXXXXXXX` marker (the marker stays immediately above the definition), whose text is the
+  registry's `unsure:` part:
+
+  ```c
+  // Provisional name: <what is unsure>
+  // FUN_XXXXXXXX
+  ReturnType functionName(...)
+  ```
+
+  Do not write the three by hand: a `tools/rename.py` plan entry with `"source": "provisional"` writes them, and
+  `python tools/provisional.py promote NAME --to inferred --evidence "inferred: <reason>" --lane <lane>` removes them once new, reviewed
+  evidence makes the name HIGH. Never put a marker (`Maybe`, `Prov`) in the name, never give a doubtful function back its `FUN_` name, and
+  never use the class for data or field names. A MEDIUM enumerator or `#define` constant carries the same words in its own trailing comment
+  (`Provisional name: <what is unsure>`, no registry line); the gate does not check those.
 
 ## Banned constructs
 
@@ -143,6 +161,7 @@ cleaned or demoted, never add one.
 | `tools/gen_game_ids.py` | generate `include/GameIds/*.h` (skill, persona, character, arcana, item, AI-condition, command, AI-pick, boss-encounter, equipment-effect and script-command ids) from the retail name tables on the disc; identifiers only, `--check` compares with the committed headers |
 | `tools/enum_sites.py` | replace game-id literals by the `GameIds` enumerators / `UNIT_BADSTATUS_*` / `AFFINITY_*` names, rule by rule (each rule is a site class with its evidence); inventory, `--list RULE`, `--apply`, `--report BASE`; the replacement is by value, `tools/verify.py` stays the authority; site kinds also cover flag-word bits (`flagbits`), negative literals (a rule's `signed` option: `return -3;`, `case -1:`), `return N` of a named function (`ret`), `switch (EXPR)` over an expression the name finder cannot spell (`switchexpr`: `*part`, `gEvtFieldKinds[kind][col]`) and the first `count` entries of the editor's label-row tables; `flagbits` also reads receivers spelled through an accessor (`callchain`: `nmContextManager(ctx)->flags`), `x = x | BIT`, and a word that is the OR of two or three named bits (`compose` families) |
 | `tools/fn_splice.py` | `put` / `score`: replace or score a whole function definition (signature and body) in place, line endings kept |
+| `tools/provisional.py` | the provisional name class: `list`, `check`, `promote NAME --to CLASS --evidence .. --lane ..` (registry class change + tag removal + ledger row), `line` (print the three lines of one name); `rename.py` writes them for a plan entry with `"source": "provisional"` |
 | `tools/port_p4.py` | port a Persona 4 twin into its per-toolchain unit |
 | `tools/tu_pools.py` | translation-unit boundary evidence |
 | `tools/proto_unify.py` | apply one-prototype-per-function unifications (owner-header prototype, local declarations gone), each kept only when every touched unit stays object-identical; `base` records the pristine objects of a committed tree (`base --stale` re-takes the units a merge changed), `apply NAME... --owner PREFIX`, `apply --proto "RET NAME(...);" --header H` for functions with no C definition, `check` (compiles every edited unit and every includer of an edited header); `--variants` retypes a definition to a caller's view. It never says identical on no evidence (no/stale/modified-tree baseline, compile errors); `tools/verify.py` stays the authority |

@@ -2,7 +2,10 @@
 # tools/readability.py counts an `upstream-map` name as unreviewed (prov_upstream_unreviewed) until a line here says `right`;
 # a name judged `partly`/`wrong`/`unverifiable` stays counted (it is a known problem or still unproven). A review lane appends
 # its verdicts here (the honesty-1 audit seeded it: <worktree>, random sample of each class, seed 20261206).
-# Verdict scale: right | partly | wrong | unverifiable. Confidence: high | medium | low.
+# Verdict scale: right | partly | wrong | unverifiable | provisional. Confidence: high | medium | low.
+# `name addr provisional medium <lane>`: a reviewed MEDIUM function name applied for readability (registry class `provisional`, a
+# `// Provisional name:` tag in the source; tools/provisional.py, docs/naming.md). The LAST row of a name is its verdict now: a
+# promotion appends `name addr right high <lane>` (tools/provisional.py promote), `name_audit.py --gate` checks the two files agree.
 # namerev1 (wrong-existing-names.tsv, 09:30 on 12/7): names still in the tree that the review found contradicted by retail evidence; the line ends with the proposed name.
 H_Cursor_CreateTask 001005b0 right high honesty-1
 H_Cursor_SetZOffset 00100770 right high honesty-1

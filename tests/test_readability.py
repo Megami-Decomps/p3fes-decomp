@@ -258,6 +258,11 @@ class DocumentedTests(unittest.TestCase):
         self.assertEqual(self.doc("/* Draws the cursor. */\n// FUN_00100000\nvoid f(void)\n{\n}\n", 3, 5), 1)
         self.assertEqual(self.doc("int x;\n\n// FUN_00100000\nvoid f(void)\n{\n}\n", 4, 6), 0)
 
+    def test_a_provisional_tag_is_not_documentation(self):
+        # the tag says the NAME is doubtful, it does not describe the function
+        self.assertEqual(self.doc("// Provisional name: the second callback may be a destroy hook\n// FUN_00100000\nvoid f(void)\n{\n}\n", 3, 5), 0)
+        self.assertEqual(self.doc("/* Draws the cursor. */\n// Provisional name: the second callback may be a destroy hook\n// FUN_00100000\nvoid f(void)\n{\n}\n", 4, 6), 1)
+
     def test_comment_inside_and_strings_do_not_count(self):
         self.assertEqual(self.doc('// FUN_00100000\nvoid f(void)\n{\n    s = "a // b";\n}\n', 2, 5), 0)
         self.assertEqual(self.doc("// FUN_00100000\nvoid f(void)\n{\n    x = 1; // why\n}\n", 2, 5), 1)
@@ -317,6 +322,85 @@ class RatchetTests(unittest.TestCase):
         self.assertNotIn("Kernel", low["areas"])
         self.assertNotIn("src/Kernel/k.c", low["units"])
 
+    # ---- fn_provisional: may rise only by converting placeholders, falls on promotion
+    def test_provisional_may_rise_by_the_placeholders_it_replaced(self):
+        base = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 5}}))
+        # 3 placeholders became provisional names: placeholder 5 -> 2, provisional 0 -> 3
+        cur = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 2, "fn_provisional": 3}}))
+        fails, warns, _better = R.compare(cur, base)
+        self.assertEqual((fails, warns), ([], []))
+        # 4 would exceed it
+        cur = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 2, "fn_provisional": 4}}))
+        fails, warns, _better = R.compare(cur, base)
+        self.assertTrue(any("total fn_provisional" in f and "3 fn_placeholder converted" in f for f in fails), fails)
+        self.assertTrue(any("area Battle fn_provisional" in f for f in fails), fails)
+        self.assertTrue(any("unit src/Battle/a.c fn_provisional" in w for w in warns), warns)
+
+    def test_a_name_that_was_not_a_placeholder_cannot_become_provisional(self):
+        base = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 5}}))
+        cur = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 5, "fn_provisional": 1}}))
+        fails, _w, _b = R.compare(cur, base)
+        self.assertTrue(any("total fn_provisional" in f for f in fails), fails)
+
+    def test_provisional_conversion_is_judged_per_area(self):
+        # the placeholders left in Camp; the provisional names appeared in Battle: the Battle area fails
+        base = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 5}, "src/Camp/c.c": {"fn_placeholder": 5}}))
+        cur = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 5, "fn_provisional": 2}, "src/Camp/c.c": {"fn_placeholder": 3}}))
+        fails, _w, _b = R.compare(cur, base)
+        self.assertEqual([f for f in fails if "total" in f], [])
+        self.assertTrue(any("area Battle fn_provisional" in f for f in fails), fails)
+
+    def test_promotion_lowers_provisional_and_placeholders_may_only_fall(self):
+        base = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 2, "fn_provisional": 3}}))
+        cur = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 2, "fn_provisional": 1}}))
+        fails, _w, better = R.compare(cur, base)
+        self.assertEqual(fails, [])
+        self.assertTrue(any("total fn_provisional: 1 < baseline 3" in b for b in better), better)
+        rose = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 3, "fn_provisional": 3}}))
+        self.assertTrue(any("total fn_placeholder" in f for f in R.compare(rose, base)[0]))
+
+    def test_update_carries_the_converted_names_into_the_baseline(self):
+        base = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 5, "fn_ph_refs": 9}}))
+        cur = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 2, "fn_provisional": 3, "fn_ph_refs": 9},
+                                   "src/Kernel/k.c": {"fn_provisional": 7}}))
+        low = R.lowered(cur, base)
+        self.assertEqual(low["totals"]["fn_placeholder"], 2)
+        self.assertEqual(low["totals"]["fn_provisional"], 3 + 0)          # 10 asked, only the 3 converted placeholders count
+        self.assertEqual(low["areas"]["Battle"], {"fn_placeholder": 2, "fn_provisional": 3, "fn_ph_refs": 9})
+        self.assertNotIn("Kernel", low["areas"])
+        self.assertEqual(low["units"]["src/Battle/a.c"]["fn_provisional"], 3)
+        # and the lowered baseline passes the gate it was written for
+        self.assertEqual(R.compare(R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 2, "fn_provisional": 3, "fn_ph_refs": 9}})),
+                                   low)[0], [])
+        # a later promotion lowers it again
+        later = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 2, "fn_provisional": 1, "fn_ph_refs": 9}}))
+        self.assertEqual(R.lowered(later, low)["totals"]["fn_provisional"], 1)
+
+    def test_after_a_baseline_conflict_either_side_still_updates_correctly(self):
+        # two lanes from one base each converted placeholders; the merged tree has both; the baseline of EITHER side, --update on the merge
+        lane_a = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 7, "fn_provisional": 3}, "src/Camp/c.c": {"fn_placeholder": 10}}))
+        lane_b = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 10}, "src/Camp/c.c": {"fn_placeholder": 8, "fn_provisional": 2}}))
+        merged = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 7, "fn_provisional": 3},
+                                      "src/Camp/c.c": {"fn_placeholder": 8, "fn_provisional": 2}}))
+        for side in (lane_a, lane_b):
+            self.assertEqual(R.compare(merged, side)[0], [])
+            low = R.lowered(merged, side)
+            self.assertEqual(low["totals"]["fn_provisional"], 5)
+            self.assertEqual(low["totals"]["fn_placeholder"], 15)
+            self.assertEqual(R.compare(merged, low)[0], [])
+
+    def test_update_without_any_provisional_changes_nothing(self):
+        base = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 3, "magic_site": 2}, "src/Camp/c.c": {"magic_site": 5}}))
+        self.assertEqual(R.lowered(base, base), {"totals": base["totals"], "areas": base["areas"], "units": base["units"]})
+
+    def test_fn_provisional_is_a_ratcheted_category_with_a_baseline_entry(self):
+        self.assertIn("fn_provisional", {k for k, _g, _l, ratch in R.CATEGORIES if ratch})
+        self.assertIn("fn_provisional", R.WEIGHT_MIN)
+        self.assertEqual(R.CONVERTS, {"fn_provisional": "fn_placeholder"})
+        base = R.read_baseline()
+        if base is not None:
+            self.assertEqual(base["totals"]["fn_provisional"], sum(c.get("fn_provisional", 0) for c in base["areas"].values()))
+
     def test_baseline_round_trip(self):
         snap = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 3}, "src/uttmx.c": {"magic_site": 2}}))
         old = R.BASELINE
@@ -349,6 +433,85 @@ class RatchetTests(unittest.TestCase):
         for k in keys:
             # the totals count the sites no unit owns (the unattributed registry names) as well
             self.assertGreaterEqual(base["totals"][k], total[k], k)
+
+
+PROV_SRC = r'''
+typedef int s32;
+// FUN_00100000
+void func_00100000(s32 a)
+{
+    a += 1;
+}
+
+// Provisional name: the second callback may be a destroy hook
+// FUN_00100010
+void fooUpdate(s32 a)
+{
+    a += 2;
+}
+
+// FUN_00100020
+void barInit(s32 a)
+{
+    a += 3;
+}
+'''
+
+
+@unittest.skipUnless(HAVE_CLANG, "python clang bindings (libclang 18) not installed")
+class ProvisionalCountTests(unittest.TestCase):
+    """A provisional name is a real name (fn_named) counted apart (fn_provisional); it is not a placeholder."""
+
+    def test_fn_provisional_counts_registry_class_provisional_functions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "src").mkdir()
+            (root / "include").mkdir()
+            (root / "src" / "unit.c").write_text(PROV_SRC, encoding="latin-1")
+            old_repo, old_read = R.REPO, R.read_sources
+            R.REPO = root
+            R._TEXT.clear()
+            R.read_sources = lambda: [
+                ("fooUpdate", "00100010", "provisional", "provisional: reads the task name string; unsure: the second callback; missing: a trace"),
+                ("barInit", "00100020", "inferred", "inferred: clears the work area before the first frame")]
+            try:
+                rec = R.Walker(str(root / "src" / "unit.c"), False, {}).run(set())
+                agg = R.aggregate({k: {tuple(x) for x in rec.get(k, [])} for k in R.CATS_SITE}, 1)
+            finally:
+                R.REPO, R.read_sources = old_repo, old_read
+                R._TEXT.clear()
+        totals = agg["totals"]
+        self.assertEqual(totals["fn_total"], 3)
+        self.assertEqual(totals["fn_placeholder"], 1)             # func_00100000
+        self.assertEqual(totals["fn_provisional"], 1)             # fooUpdate
+        self.assertEqual(totals["fn_named"], 2)                   # fooUpdate and barInit: provisional names are real names
+        self.assertEqual(totals.get("fn_documented", 0), 0)       # the tag is not a comment about the function
+        self.assertEqual(agg["tree"]["provisional_decl_tags"], 0)  # the function's own tag is not an enumerator tag
+        self.assertEqual([t for _r, t in agg["sites"]["fn_provisional"]], ["11 fooUpdate"])         # line 11: the source starts with a blank line
+
+
+class RenderTests(unittest.TestCase):
+    def test_every_table_row_has_as_many_cells_as_its_header(self):
+        rows = {"src/Battle/a.c": {"fn_total": 9, "fn_named": 5, "fn_placeholder": 3, "fn_provisional": 2, "lines": 120, "fn_nocomment": 1},
+                "src/Camp/c.c": {"fn_total": 4, "fn_named": 4, "lines": 40},
+                "include/Battle/battle.h": {"lines": 10}}
+        totals = {}
+        for c in rows.values():
+            for k, v in c.items():
+                totals[k] = totals.get(k, 0) + v
+        res = {"rows": rows, "totals": totals, "tree": {"name_classes": {"inferred": 5, "provisional": 2}}, "sites": {}, "units": 2}
+        text = R.render(res, None)
+        self.assertIn("`fn_provisional`", text)
+        self.assertIn("a provisional name", text)
+        block = []
+        for line in text.splitlines() + [""]:
+            if line.startswith("|"):
+                block.append(line)
+                continue
+            if block:
+                cells = {len(row.strip().strip("|").split(" | ")) for row in block}
+                self.assertEqual(len(cells), 1, "uneven table: %s" % block[0][:80])
+            block = []
 
 
 if __name__ == "__main__":

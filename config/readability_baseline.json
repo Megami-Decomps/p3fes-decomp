@@ -2,7 +2,7 @@
   "version": 1,
   "clang": "18.1.1",
   "min_fn_lines": 25,
-  "note": "Readability ratchet (tools/readability.py --gate): a count may only fall. `--update` lowers it, never raises it.",
+  "note": "Readability ratchet (tools/readability.py --gate): a count may only fall; fn_provisional may rise only by converting placeholders (docs/naming.md). `--update` lowers it, never raises it (fn_provisional follows the placeholders it replaced).",
   "totals": {
     "data_addr_named": 79,
     "data_ph_refs": 650,
@@ -14,6 +14,7 @@
     "fn_nocomment": 564,
     "fn_ph_refs": 7515,
     "fn_placeholder": 1919,
+    "fn_provisional": 0,
     "grandfathered": 0,
     "local_ph_def": 68,
     "magic_key": 1516,

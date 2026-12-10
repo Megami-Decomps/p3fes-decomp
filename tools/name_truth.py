@@ -18,8 +18,14 @@ Persona 4 checkout when present), and reports; it never renames. Findings are li
            (instruction-skeleton similarity below SIM_MIN): the name was copied, the function was not the same.
   p4-weak  a `p4-twin` line whose twin evidence is too small to carry a name (<= TINY_BYTES of code).
   reason   an `inferred` line whose reason is not evidence: empty, only `forwards to X` / `calls X`, or the
-           explicit "no function-level reason recorded" a demoted file-literal line carries.
+           explicit "no function-level reason recorded" a demoted file-literal line carries. A `provisional`
+           line is read the same way: its `why` part is the reason, and a line that is not
+           `provisional: <why>; unsure: ..; missing: ..` is a finding.
   witness  a `debug-string` / `file-literal` function line whose cited text the function does not reference.
+
+A `provisional` name (docs/naming.md) is checked like an `inferred` one by every check: `unit`, `outlier`, `role` and
+the P4 comparison look at the name and the code, not at the recorded class, and only the vendor and retail-text
+classes (sdk, debug-string, file-literal) are exempt from `outlier` / `p4-*`.
 
     python tools/name_truth.py                    # counts per check and per recorded class
     python tools/name_truth.py --list unit        # one check's findings
@@ -43,6 +49,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import name_audit as NA  # noqa: E402
+import provisional as PV  # noqa: E402
 import retail_evidence as RE  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
@@ -312,7 +319,14 @@ def reason_text(evidence):
 def check_reason(ctx):
     out = []
     for name, (addr, src, evidence) in sorted(ctx.existing.items(), key=lambda kv: kv[1][0]):
-        if src != "inferred" or name not in ctx.found:
+        if src not in ("inferred", PV.CLASS) or name not in ctx.found:
+            continue
+        if src == PV.CLASS:
+            parts = PV.parse_evidence(evidence)
+            if parts is None:
+                out.append(("reason", name, int(addr, 16), "provisional line is not `provisional: <why>; unsure: <..>; missing: <..>`"))
+            elif PV.weak_text(parts["why"]):
+                out.append(("reason", name, int(addr, 16), "provisional reason is not evidence: %r" % parts["why"][:80]))
             continue
         text = reason_text(evidence)
         if not text:
@@ -408,6 +422,9 @@ def report(ctx, res, args):
         return 0
     cls = Counter((f[0], ctx.existing.get(f[1], ("", "?", ""))[1]) for f in res)
     print("name truth: %d finding(s) over %d function names" % (len(res), len(ctx.funcs)))
+    nprov = sum(1 for n, v in ctx.existing.items() if v[1] == PV.CLASS and n in ctx.funcs)
+    if nprov:
+        print("  (%d provisional name(s) are checked like inferred ones)" % nprov)
     for c in CHECKS:
         parts = ", ".join("%s %d" % (k[1], v) for k, v in sorted(cls.items()) if k[0] == c)
         print("  %-8s %4d   %s" % (c, by.get(c, 0), parts))

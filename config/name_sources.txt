@@ -1,9 +1,13 @@
 # Name provenance: name addr source evidence
 # One line per non-placeholder first-party function or global.
-# source is one of: debug-string, file-literal, retail-symbol, sdk, p4-twin, inferred.
+# source is one of: debug-string, file-literal, upstream-map, sdk, p4-twin, inferred, provisional.
 # Strongest first; docs/naming.md defines each class and the rule that an
 # `inferred` name must say why in `evidence`. tools/name_audit.py maintains
 # this file (--write adds missing names, never rewrites a reviewer's reason).
+# `provisional` (weakest, written by a lane, never seeded) is a reviewed MEDIUM function name:
+# `provisional: <why>; unsure: <what is unsure>; missing: <evidence that would settle it>`, with a
+# `// Provisional name: <unsure>` tag in the source and a `provisional medium <lane>` row in
+# config/name_reviewed.txt (tools/provisional.py; docs/naming.md, "Provisional names").
 
 H_Cursor_UpdateTask 00100230 inferred inferred: draws the cursor quad: sets the render states, builds the vertex from the cursor work and submits it
 H_Cursor_GetShouldDraw 00100570 upstream-map upstream:config/symbol_addrs.txt:0x00100570

@@ -117,7 +117,7 @@ def main(argv=None):
     ap.add_argument("--only", help="comma-separated addresses: run just these entries")
     args = ap.parse_args(argv)
     try:
-        plan = RN.load_plan(args.plan)
+        plan = RN.load_plan(args.plan, allow_provisional=False)
     except RN.PlanError as exc:
         print(f"rename_data: bad plan: {exc}", file=sys.stderr)
         return 2

@@ -136,5 +136,78 @@ class OldNameTests(unittest.TestCase):
         self.assertIn("calls zetaSorted", out["config/name_sources.txt"])
 
 
+class ProvisionalPlanTests(unittest.TestCase):
+    """A plan entry whose source is `provisional` (docs/naming.md): validated, tagged, registered and put in the ledger."""
+
+    WHY = "reads the task name string and registers the update callback"
+    UNSURE = "the second callback may be a destroy hook, not an update"
+    MISSING = "a retail trace of the task running this callback"
+
+    def entry(self, **kw):
+        e = {"addr": "00100000", "new": "fooUpdate", "source": "provisional", "lane": "names-apply5",
+             "why": self.WHY, "unsure": self.UNSURE, "missing": self.MISSING}
+        e.update(kw)
+        return e
+
+    def load(self, entries, **kw):
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as handle:
+            json.dump(entries, handle)
+        return rename.load_plan(handle.name, **kw)
+
+    def test_parts_become_the_registry_reason_and_the_tag_text(self):
+        e = self.load([self.entry()])[0]
+        self.assertEqual(e["reason"], "provisional: %s; unsure: %s; missing: %s" % (self.WHY, self.UNSURE, self.MISSING))
+        self.assertEqual(e["unsure"], self.UNSURE)
+
+    def test_the_registry_form_of_reason_is_accepted_too(self):
+        reason = "provisional: %s; unsure: %s; missing: %s" % (self.WHY, self.UNSURE, self.MISSING)
+        e = self.load([{"addr": "00100000", "new": "fooUpdate", "source": "provisional", "lane": "l1", "reason": reason}])[0]
+        self.assertEqual((e["reason"], e["unsure"]), (reason, self.UNSURE))
+
+    def test_bad_provisional_entries_are_plan_errors(self):
+        for bad in (self.entry(lane=""), self.entry(lane="two words"), self.entry(unsure="?"), self.entry(missing=""),
+                    self.entry(why="forwards to FUN_00100000"), self.entry(unsure="a; missing: b"),
+                    {"addr": "00100000", "new": "fooUpdate", "source": "provisional", "lane": "l", "reason": "provisional: only a why"}):
+            with self.assertRaises(rename.PlanError, msg=bad):
+                self.load([bad])
+
+    def test_data_renames_refuse_provisional(self):
+        with self.assertRaises(rename.PlanError):
+            self.load([self.entry()], allow_provisional=False)
+        self.load([{"addr": "00100000", "new": "fooUpdate", "source": "inferred", "reason": "inferred: x"}], allow_provisional=False)
+
+    def test_tags_are_set_and_a_renamed_away_provisional_loses_its_tag(self):
+        plan = self.load([self.entry(), {"addr": "00100100", "new": "barBetter", "old": "barOld", "source": "inferred",
+                                         "reason": "inferred: a better reading with retail evidence"}])
+        text = ("// FUN_00100000\r\nvoid fooUpdate(void)\r\n{\r\n}\r\n"
+                "// Provisional name: the old doubt about barOld\r\n// FUN_00100100\r\nvoid barBetter(void)\r\n{\r\n}\r\n")
+        out = rename.apply_tags(text, plan, {"barOld"})
+        self.assertIn("// Provisional name: " + self.UNSURE + "\r\n// FUN_00100000\r\nvoid fooUpdate", out)
+        self.assertIn("// FUN_00100100\r\nvoid barBetter", out)
+        self.assertEqual(out.count("Provisional name"), 1)
+        # no marker for a provisional entry: an error the run reports instead of writing a name without its tag
+        with self.assertRaises(ValueError):
+            rename.apply_tags("void fooUpdate(void)\n{\n}\n", plan[:1], set())
+
+    def test_register_writes_the_registry_line_and_the_ledger_row(self):
+        plan = self.load([self.entry()])
+        with tempfile.TemporaryDirectory() as tmp:
+            sources, ledger = Path(tmp) / "name_sources.txt", Path(tmp) / "name_reviewed.txt"
+            sources.write_bytes(b"other 00100100 inferred inferred: x\r\n")
+            ledger.write_bytes(b"# h\r\n")
+            old = rename.SOURCES, rename.LEDGER
+            rename.SOURCES, rename.LEDGER = sources, ledger
+            try:
+                lines = rename.register(plan)
+                rows = rename.register_ledger(plan)
+                olds = rename.provisional_olds([{"old": "fooUpdate"}, {"old": "other"}])
+            finally:
+                rename.SOURCES, rename.LEDGER = old
+            self.assertEqual(lines, ["fooUpdate 00100000 provisional " + plan[0]["reason"]])
+            self.assertEqual(rows, ["fooUpdate 00100000 provisional medium names-apply5"])
+            self.assertEqual(ledger.read_bytes(), b"# h\r\nfooUpdate 00100000 provisional medium names-apply5\r\n")
+            self.assertEqual(olds, {"fooUpdate"})
+
+
 if __name__ == "__main__":
     unittest.main()

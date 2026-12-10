@@ -272,6 +272,63 @@ class RenderTests(unittest.TestCase):
         self.assertIn("x 00000010 p4-twin P4 0x20 name", text)
 
 
+class ProvisionalClassTests(unittest.TestCase):
+    """The hand-written `provisional` class (docs/naming.md): weakest, never computed, never moved by --refresh-class."""
+
+    EVIDENCE = ("provisional: reads the task name string and registers the update callback; unsure: the second callback may be a "
+                "destroy hook; missing: a retail trace of the task running it")
+
+    def test_provisional_is_the_weakest_class_and_is_never_computed(self):
+        self.assertEqual(N.CLASSES[-1], "provisional")
+        self.assertEqual(N.PROVISIONAL, "provisional")
+        for name, body in (("fooUpdate", ""), ("H_Malloc", 'K_Assert("h_malloc.c", 1);'), ("RpFoo", "")):
+            self.assertNotEqual(N.classify(name, body, 0x100, ctx())[0], "provisional")
+
+    def test_refresh_class_leaves_a_provisional_line_alone(self):
+        import tempfile
+        text = "fooUpdate 00100000 provisional %s\nbarInit 00100100 inferred inferred: clears the work area\n" % self.EVIDENCE
+        found = {"fooUpdate": (0x100000, "sdk", "vendor symbol (family prefix)", "func"),
+                 "barInit": (0x100100, "inferred", "", "func")}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "name_sources.txt"
+            path.write_text(text)
+            existing = {"fooUpdate": ("00100000", "provisional", self.EVIDENCE), "barInit": ("00100100", "inferred", "x")}
+            original = N.SOURCES
+            N.SOURCES = path
+            try:
+                moved = N.refresh_classes(found, existing)
+                out = path.read_text()
+            finally:
+                N.SOURCES = original
+        self.assertEqual(moved, [])
+        self.assertEqual(out, text)
+
+    def test_render_keeps_a_provisional_line_verbatim(self):
+        found = {"fooUpdate": (0x100000, "inferred", "", "func")}
+        existing = {"fooUpdate": ("00100000", "provisional", self.EVIDENCE)}
+        text = N.render(found, existing, ["fooUpdate"])
+        self.assertIn("fooUpdate 00100000 provisional " + self.EVIDENCE, text.splitlines())
+        self.assertIn("provisional", text.splitlines()[2])      # the header lists the class
+
+    def test_the_committed_registry_header_lists_every_class(self):
+        header = N.SOURCES.read_text(encoding="utf-8").splitlines()[2]
+        for cls in N.CLASSES:
+            self.assertIn(cls, header)
+
+    def test_provisional_lines_read_back_through_read_sources(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "name_sources.txt"
+            path.write_text("fooUpdate 00100000 provisional %s\n" % self.EVIDENCE)
+            original = N.SOURCES
+            N.SOURCES = path
+            try:
+                entries, order = N.read_sources()
+            finally:
+                N.SOURCES = original
+        self.assertEqual(entries["fooUpdate"], ("00100000", "provisional", self.EVIDENCE))
+
+
 if __name__ == "__main__":
     unittest.main()
 

@@ -21,6 +21,12 @@ Categories (the key is what `--gate` ratchets; every one is a count of sites unl
 
   names
    fn_placeholder    function DEFINITIONS named FUN_xxxxxxxx / func_xxxxxxxx (or a derived spelling of one: `_typed`, `_abs`)
+   fn_provisional    function definitions whose registry class is `provisional` (docs/naming.md): a reviewed MEDIUM name, applied for
+                     readability, with its doubt in the registry, in a `// Provisional name:` tag and in the ledger. They are real names
+                     (counted in `fn_named`, no longer in `fn_placeholder`) but not settled ones. RATCHET: unlike every other category the
+                     count may RISE, only by converting placeholders (it may not exceed the baseline plus the placeholders that left
+                     `fn_placeholder` in the same total / area / unit), and it falls when a later lane promotes a name to HIGH
+                     (tools/provisional.py promote: registry class change + tag removal). `fn_placeholder` itself may only fall.
    fn_addr_named     function definitions named <module words><own 8 hex digit address> (`bpRoot001ff350`): a module claim, no meaning
    fn_ph_refs        references (calls, address-of) to a placeholder function
    data_placeholder  data objects named D_/DAT_/gp-based (`iGpffffb668`)/PTR_, per declaration site
@@ -68,7 +74,8 @@ Categories (the key is what `--gate` ratchets; every one is a count of sites unl
    prov_upstream_unreviewed `upstream-map` names (somebody else's naming) with no `right` verdict in config/name_reviewed.txt
    prov_known_wrong     names that ledger judges `wrong` or `partly` and that are still in the tree
 
-Informational, not ratcheted: the tables the C defines for a retail address (`data_table`: `static T x[] = {..}; // 006a99d0`), the bytes
+Informational, not ratcheted: the enumerators and `#define` constants the enums lanes marked provisional (a comment that starts with
+`Provisional name: <what is unsure>`: `provisional_decl_tags`; they have no registry line), the tables the C defines for a retail address (`data_table`: `static T x[] = {..}; // 006a99d0`), the bytes
 of `unk_`/`pad` fields, the inferred names by evidence kind, the retail source files no file of ours carries (needs P3_RETAIL_ELF).
 
 Usage:
@@ -98,6 +105,7 @@ TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 import srcunits as SU  # noqa: E402
+import provisional as PV  # noqa: E402
 
 BASELINE = REPO / "config" / "readability_baseline.json"
 REVIEWED = REPO / "config" / "name_reviewed.txt"
@@ -883,7 +891,7 @@ def _documented(_cache, rel, a, b):
     lines = _file_lines(rel)
     for n in range(a, min(b, len(lines)) + 1):
         ln = lines[n - 1]
-        if MARKER.match(ln):
+        if MARKER.match(ln) or PV.TAG_LOOSE.match(ln):
             continue
         if _has_comment(ln):
             return 1
@@ -892,7 +900,7 @@ def _documented(_cache, rel, a, b):
         ln = lines[n - 1].strip()
         if not ln:
             break
-        if MARKER.match(ln):
+        if MARKER.match(ln) or PV.TAG_LOOSE.match(ln):       # the marker and a `// Provisional name:` tag say nothing about the function
             n -= 1
             continue
         if ln.startswith(("//", "/*", "*", "*/")) or ln.endswith("*/"):
@@ -981,6 +989,7 @@ def extract(jobs_n=4, only="", progress=True, vendor=False):
 CATEGORIES = [
     # key, group, label, ratcheted?, effort weight class (see PLAN)
     ("fn_placeholder", "names", "function definitions named FUN_/func_", True),
+    ("fn_provisional", "names", "function definitions with a provisional name (registry class `provisional`; may rise only by converting placeholders)", True),
     ("fn_addr_named", "names", "functions named <module><address>", True),
     ("fn_ph_refs", "names", "references to placeholder functions", True),
     ("data_placeholder", "names", "placeholder data objects (declaration sites)", True),
@@ -1104,6 +1113,7 @@ def aggregate(raw, units_n):
 
     # functions
     fn_names = {}
+    prov_names = {n for n, _a, source, _e in read_sources() if source == PV.CLASS}
     for rel, line, col, name, a, b, doc in sorted(raw["fn_def"]):
         fn_names.setdefault(name, (rel, line))
         rows[ent(rel)]["fn_total"] += 1
@@ -1113,6 +1123,9 @@ def aggregate(raw, units_n):
             add("fn_addr_named", rel, 1, "%d %s" % (line, name))
         else:
             rows[ent(rel)]["fn_named"] += 1
+            if name in prov_names:
+                # a real name the project is not sure of: counted apart (a subset of fn_named), never as a placeholder
+                add("fn_provisional", rel, 1, "%d %s" % (line, name))
         if doc:
             rows[ent(rel)]["fn_documented"] += 1
         if b - a + 1 >= MIN_FN_LINES and not doc:
@@ -1292,6 +1305,7 @@ def aggregate(raw, units_n):
             else:
                 rows["(unattributed)"]["prov_upstream_unreviewed"] += 1
     tree["name_classes"] = dict(classes)
+    tree["provisional_decl_tags"] = len(PV.collect_decl_tags(REPO))
     rec_file = REPO / "config" / "symbols_recovered.txt"
     if rec_file.is_file():
         tree["recovered_data_symbols"] = sum(1 for ln in rec_file.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -1342,7 +1356,7 @@ def aggregate(raw, units_n):
 #: the lanes measured, docs/notes/recovery-inventory-40.md). Debt hours = sum(count * minutes) / 60; it is a ranking and planning
 #: figure, not a gate.
 WEIGHT_MIN = {
-    "fn_placeholder": 5.0, "fn_addr_named": 3.5, "fn_ph_refs": 0.05,
+    "fn_placeholder": 5.0, "fn_provisional": 2.2, "fn_addr_named": 3.5, "fn_ph_refs": 0.05,
     "data_placeholder": 4.0, "data_ph_refs": 0.05, "data_addr_named": 2.5, "type_addr_named": 4.0,
     "field_unk_touched": 4.0, "field_unk_untouched": 1.5, "field_pad_touched": 2.0, "field_pad_untouched": 0.0,
     "param_ph_def": 0.5, "local_ph_def": 0.5, "param_ph_proto": 0.3, "param_unnamed_proto": 0.3,
@@ -1377,7 +1391,7 @@ def snapshot(res):
 
 def write_baseline(snap):
     meta = {"version": 1, "clang": CLANG_PIN, "min_fn_lines": MIN_FN_LINES,
-            "note": "Readability ratchet (tools/readability.py --gate): a count may only fall. `--update` lowers it, never raises it."}
+            "note": "Readability ratchet (tools/readability.py --gate): a count may only fall; fn_provisional may rise only by converting placeholders (docs/naming.md). `--update` lowers it, never raises it (fn_provisional follows the placeholders it replaced)."}
     lines = ["{"]
     lines.append('  "version": %d,' % meta["version"])
     lines.append('  "clang": "%s",' % meta["clang"])
@@ -1408,49 +1422,85 @@ def read_baseline():
     return json.loads(BASELINE.read_text(encoding="utf-8"))
 
 
+#: Ratcheted categories that may RISE, and only by converting another category: {category: the category it converts}.
+#: A provisional name replaces a placeholder (docs/naming.md): `fn_provisional` may not exceed its baseline plus the number of
+#: placeholders that left `fn_placeholder` (in the same total, area or unit), and it falls when a name is promoted to HIGH.
+CONVERTS = {"fn_provisional": "fn_placeholder"}
+
+
+def _cap(key, base_row, snap_row):
+    """The highest count `key` may have in a row (total / area / unit): its baseline, plus, for a converting category, the placeholders
+    this row lost since the baseline."""
+    cap = base_row.get(key, 0)
+    src = CONVERTS.get(key)
+    if src:
+        cap += max(0, base_row.get(src, 0) - snap_row.get(src, 0))
+    return cap
+
+
+def _rise_text(key, v, base_row, snap_row):
+    src = CONVERTS.get(key)
+    if not src:
+        return "%d > baseline %d" % (v, base_row.get(key, 0))
+    return "%d > baseline %d + %d %s converted (a provisional name may only replace a placeholder)" % (
+        v, base_row.get(key, 0), max(0, base_row.get(src, 0) - snap_row.get(src, 0)), src)
+
+
 def compare(snap, base):
-    """-> (failures, warnings, improvements): lists of text lines."""
+    """-> (failures, warnings, improvements): lists of text lines.
+
+    A count may only fall, except a CONVERTS category (`fn_provisional`), which may rise by as many as its source category fell."""
     fails, warns, better = [], [], []
     for k, v in sorted(snap["totals"].items()):
         b = base["totals"].get(k, 0)
-        if v > b:
-            fails.append("total %s: %d > baseline %d" % (k, v, b))
+        if v > _cap(k, base["totals"], snap["totals"]):
+            fails.append("total %s: %s" % (k, _rise_text(k, v, base["totals"], snap["totals"])))
         elif v < b:
             better.append("total %s: %d < baseline %d (run --update)" % (k, v, b))
     for a, c in sorted(snap["areas"].items()):
         ba = base["areas"].get(a, {})
         for k, v in sorted(c.items()):
-            if v > ba.get(k, 0):
-                fails.append("area %s %s: %d > baseline %d" % (a, k, v, ba.get(k, 0)))
+            if v > _cap(k, ba, c):
+                fails.append("area %s %s: %s" % (a, k, _rise_text(k, v, ba, c)))
     for u, c in sorted(snap["units"].items()):
         bu = base["units"].get(u, {})
         for k, v in sorted(c.items()):
-            if v > bu.get(k, 0):
-                warns.append("unit %s %s: %d > baseline %d" % (u, k, v, bu.get(k, 0)))
+            if v > _cap(k, bu, c):
+                warns.append("unit %s %s: %s" % (u, k, _rise_text(k, v, bu, c)))
     return fails, warns, better
 
 
+def _lower_rows(base_rows, snap_rows):
+    """Every row of the baseline lowered to the snapshot's counts (never raised, never extended), except a CONVERTS category, which
+    follows the snapshot up to its cap (so the placeholders a lane converted carry their provisional names into the baseline)."""
+    out = {}
+    for name in sorted(set(base_rows) | set(snap_rows)):
+        b, s = base_rows.get(name, {}), snap_rows.get(name, {})
+        row = {}
+        for k in sorted(set(b) | set(s)):
+            if k in CONVERTS:
+                v = min(s.get(k, 0), _cap(k, b, s))
+            elif k in b:
+                v = min(b[k], s.get(k, 0))
+            else:
+                continue
+            if v:
+                row[k] = v
+        if row:
+            out[name] = row
+    return out
+
+
 def lowered(snap, base):
-    """The baseline with every entry lowered to the current count (never raised, never extended)."""
-    out = {"totals": dict(base["totals"]), "areas": {a: dict(c) for a, c in base["areas"].items()},
-           "units": {u: dict(c) for u, c in base["units"].items()}}
+    """The baseline with every entry lowered to the current count (never raised, never extended; `fn_provisional` may follow the
+    placeholders it replaced)."""
+    out = {"totals": dict(base["totals"]), "areas": _lower_rows(base["areas"], snap["areas"]),
+           "units": _lower_rows(base["units"], snap["units"])}
     for k, v in snap["totals"].items():
-        if k in out["totals"]:
+        if k in CONVERTS:
+            out["totals"][k] = min(v, _cap(k, base["totals"], snap["totals"]))
+        elif k in out["totals"]:
             out["totals"][k] = min(out["totals"][k], v)
-    for a, c in list(out["areas"].items()):
-        for k in list(c):
-            c[k] = min(c[k], snap["areas"].get(a, {}).get(k, 0))
-            if c[k] == 0:
-                del c[k]
-        if not c:
-            del out["areas"][a]
-    for u, c in list(out["units"].items()):
-        for k in list(c):
-            c[k] = min(c[k], snap["units"].get(u, {}).get(k, 0))
-            if c[k] == 0:
-                del c[k]
-        if not c:
-            del out["units"][u]
     return out
 
 
@@ -1464,7 +1514,7 @@ def fmt(n):
 
 
 SHORT = [  # compact columns for the per-unit tables
-    ("fn_placeholder", "FUN_"), ("fn_addr_named", "fn+addr"), ("data_placeholder", "D_"), ("field_unk_touched", "unk(t)"),
+    ("fn_placeholder", "FUN_"), ("fn_provisional", "prov"), ("fn_addr_named", "fn+addr"), ("data_placeholder", "D_"), ("field_unk_touched", "unk(t)"),
     ("field_unk_untouched", "unk(u)"), ("param_ph_def", "param"), ("local_ph_def", "local"), ("untyped_decl", "void*"),
     ("magic_site", "magic"), ("raw_byte_offset", "raw+"), ("fn_nocomment", "nocmt"), ("prov_inferred_weak", "weak"),
     ("prov_upstream_unreviewed", "upmap"),
@@ -1484,7 +1534,7 @@ def render(res, base, vendor=None, retail=None):
     w("# Readability census")
     w("")
     w("*Generated by `python tools/readability.py --write-docs`: do not edit by hand. The counts are the ones `python tools/readability.py --gate`")
-    w("ratchets (`config/readability_baseline.json`, `ninja readability`): a count may only fall.*")
+    w("ratchets (`config/readability_baseline.json`, `ninja readability`): a count may only fall, except `fn_provisional`, which rises only as placeholders are converted into provisional names (docs/naming.md).*")
     w("")
     w("The decomp must be completely readable before a mod API is built on it: matching bytes is half of the goal, and this is the other half,")
     w("measured. Scope: %d first-party source units (%s non-blank lines of C in `src/` plus %d first-party headers); the vendor trees (RenderWare, CRI, SCE, libc) are not part of the goal and are reported apart (last section)." % (
@@ -1540,6 +1590,8 @@ def render(res, base, vendor=None, retail=None):
     w("| --- | ---: |")
     w("| first-party function definitions | %s |" % fmt(ft))
     w("| ... with a real name (not FUN_/func_, no address suffix) | %s (%s) |" % (fmt(fn_), pct(fn_, ft)))
+    w("| ... of those, a provisional name (`fn_provisional`: a reviewed MEDIUM name applied for readability, its doubt in a `// Provisional name:` tag; not yet settled) | %s (%s of the real names) |" % (
+        fmt(tot.get("fn_provisional", 0)), pct(tot.get("fn_provisional", 0), fn_)))
     w("| ... with a comment (inside, or in the block above the marker) | %s (%s) |" % (fmt(tot.get("fn_documented", 0)), pct(tot.get("fn_documented", 0), ft)))
     w("| ... of >= %d lines | %s, of which %s carry no comment |" % (MIN_FN_LINES, fmt(tot.get("fn_long", 0)), fmt(tot.get("fn_nocomment", 0))))
     w("| functions with no comment, by length (>= 10 / 25 / 50 / 100 lines) | %s of %s / %s of %s / %s of %s / %s of %s |" % tuple(
@@ -1549,6 +1601,7 @@ def render(res, base, vendor=None, retail=None):
     w("| integer sites that already use an enumerator or a macro (`named_sites`) | %s |" % fmt(tot.get("named_sites", 0)))
     lit_all = tot.get("magic_site", 0)
     w("| magic-number sites whose key already has named constants (`magic_with_name_peer`: renaming is mechanical) | %s of %s |" % (fmt(tot.get("magic_with_name_peer", 0)), fmt(lit_all)))
+    w("| enumerators and `#define` constants marked provisional (a comment starting `Provisional name:`; enums lanes, no registry line; not ratcheted) | %s |" % fmt(tree.get("provisional_decl_tags", 0)))
     tiers = tree.get("inferred_tiers", {})
     w("| `inferred` names by evidence | %s |" % ", ".join("%s %s" % (k, fmt(v)) for k, v in sorted(tiers.items(), key=lambda kv: -kv[1])))
     wit = tree.get("name_classes", {})
@@ -1565,8 +1618,8 @@ def render(res, base, vendor=None, retail=None):
     w("## By domain (the order a modder needs them)")
     w("")
     order = [d for d, _rx in DOMAINS]
-    w("| domain | units | lines | functions | FUN_/func_ + fn+addr | unk_ touched | untyped | magic keys | raw offsets | no comment | weak/unreviewed names | est. hours: names | fields | constants | types | docs | provenance+units | **total** |")
-    w("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
+    w("| domain | units | lines | functions | FUN_/func_ + fn+addr | provisional | unk_ touched | untyped | magic keys | raw offsets | no comment | weak/unreviewed names | est. hours: names | fields | constants | types | docs | provenance+units | **total** |")
+    w("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
     nunits = collections.Counter(domain_of(e) for e in rows if e.startswith("src/"))
 
     def hrs_of(c, keys):
@@ -1574,9 +1627,9 @@ def render(res, base, vendor=None, retail=None):
 
     for d in order:
         c = dom[d]
-        w("| %s | %d | %s | %s | %s | %s | %s | %s | %s | %s | %s | %.0f | %.0f | %.0f | %.0f | %.0f | %.0f | **%.0f** |" % (
+        w("| %s | %d | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %.0f | %.0f | %.0f | %.0f | %.0f | %.0f | **%.0f** |" % (
             d, nunits[d], fmt(c.get("lines", 0)), fmt(c.get("fn_total", 0)), fmt(c.get("fn_placeholder", 0) + c.get("fn_addr_named", 0)),
-            fmt(c.get("field_unk_touched", 0)), fmt(c.get("untyped_decl", 0)), fmt(c.get("magic_key", 0)), fmt(raw_total(c)),
+            fmt(c.get("fn_provisional", 0)), fmt(c.get("field_unk_touched", 0)), fmt(c.get("untyped_decl", 0)), fmt(c.get("magic_key", 0)), fmt(raw_total(c)),
             fmt(c.get("fn_nocomment", 0)), fmt(c.get("prov_inferred_weak", 0) + c.get("prov_upstream_unreviewed", 0) + c.get("prov_known_wrong", 0)),
             hrs_of(c, ("fn_placeholder", "fn_addr_named", "fn_ph_refs", "data_placeholder", "data_ph_refs", "data_addr_named", "type_addr_named")),
             hrs_of(c, ("field_unk_touched", "field_unk_untouched", "field_pad_touched")),
@@ -1584,7 +1637,7 @@ def render(res, base, vendor=None, retail=None):
             hrs_of(c, ("untyped_decl", "raw_byte_offset", "raw_cast_offset", "raw_int_sum_cast", "raw_byte_index", "raw_literal_ptr",
                        "param_ph_def", "local_ph_def", "param_ph_proto", "param_unnamed_proto")),
             hrs_of(c, ("fn_nocomment",)),
-            hrs_of(c, ("prov_inferred_weak", "prov_upstream_unreviewed", "prov_known_wrong", "unit_findings", "grandfathered")),
+            hrs_of(c, ("prov_inferred_weak", "prov_upstream_unreviewed", "prov_known_wrong", "unit_findings", "grandfathered", "fn_provisional")),
             hours(c)))
     w("")
     # areas
@@ -1594,11 +1647,11 @@ def render(res, base, vendor=None, retail=None):
             ar[area_of(e)][k] += v
     w("## By module directory")
     w("")
-    w("| module | lines | functions | FUN_/func_ | fn+addr | D_ | unk_ touched / untouched | param+local | untyped | magic | raw | no comment | weak names | upstream unreviewed | est. hours |")
-    w("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
+    w("| module | lines | functions | FUN_/func_ | provisional | fn+addr | D_ | unk_ touched / untouched | param+local | untyped | magic | raw | no comment | weak names | upstream unreviewed | est. hours |")
+    w("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
     for a, c in sorted(ar.items(), key=lambda kv: -hours(kv[1])):
-        w("| `%s` | %s | %s | %s | %s | %s | %s / %s | %s | %s | %s | %s | %s | %s | %s | %.0f |" % (
-            a, fmt(c.get("lines", 0)), fmt(c.get("fn_total", 0)), fmt(c.get("fn_placeholder", 0)), fmt(c.get("fn_addr_named", 0)),
+        w("| `%s` | %s | %s | %s | %s | %s | %s | %s / %s | %s | %s | %s | %s | %s | %s | %s | %.0f |" % (
+            a, fmt(c.get("lines", 0)), fmt(c.get("fn_total", 0)), fmt(c.get("fn_placeholder", 0)), fmt(c.get("fn_provisional", 0)), fmt(c.get("fn_addr_named", 0)),
             fmt(c.get("data_placeholder", 0)), fmt(c.get("field_unk_touched", 0)), fmt(c.get("field_unk_untouched", 0)),
             fmt(c.get("param_ph_def", 0) + c.get("local_ph_def", 0)), fmt(c.get("untyped_decl", 0)), fmt(c.get("magic_site", 0)),
             fmt(raw_total(c)), fmt(c.get("fn_nocomment", 0)), fmt(c.get("prov_inferred_weak", 0)),
@@ -1626,7 +1679,7 @@ def render(res, base, vendor=None, retail=None):
     for i, (e, c) in enumerate(allrows, 1):
         w("| %d | `%s` | %s | %s | %.0f | %s |" % (i, e, domain_of(e), fmt(c.get("lines", 0)), hours(c), " | ".join(fmt(c.get(k, 0)) for k, _s in SHORT)))
     w("")
-    w("`FUN_` = placeholder function definitions; `fn+addr` = module+address names; `D_` = placeholder data declarations; `unk(t)`/`unk(u)` = `unk_` fields touched/untouched; `void*` = untyped declarations; `raw+` = byte-pointer literal offsets (all five raw kinds are in the totals); `nocmt` = long functions with no comment; `weak` = inferred names with a non-evidence reason; `upmap` = unreviewed upstream-map names.")
+    w("`FUN_` = placeholder function definitions; `prov` = provisional names (a subset of the real names: check the `// Provisional name:` tag before relying on one); `fn+addr` = module+address names; `D_` = placeholder data declarations; `unk(t)`/`unk(u)` = `unk_` fields touched/untouched; `void*` = untyped declarations; `raw+` = byte-pointer literal offsets (all five raw kinds are in the totals); `nocmt` = long functions with no comment; `weak` = inferred names with a non-evidence reason; `upmap` = unreviewed upstream-map names.")
     w("")
     w("## Reading the numbers")
     w("")

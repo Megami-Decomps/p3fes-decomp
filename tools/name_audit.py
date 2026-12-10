@@ -19,11 +19,17 @@ line in `config/name_sources.txt`:
     sdk            a RenderWare / CRI / Sony / libc symbol
     p4-twin        the Persona 4 twin carries the name (build/grandfathered_twins.json)
     inferred       our own description; `evidence` must say why (docs/naming.md)
+    provisional    a REVIEWED, MEDIUM-confidence function name applied for readability while one fact is missing
+                   (weaker than `inferred`; never computed, only written by a lane): the line says why the name
+                   fits, what is unsure and what evidence would settle it, a `// Provisional name:` comment tag
+                   above the function repeats the doubt and config/name_reviewed.txt carries `provisional medium
+                   <lane>`. `--gate` checks that the three agree (tools/provisional.py; docs/naming.md)
 
 Usage:
     python tools/name_audit.py                  # report; lists unsourced names
     python tools/name_audit.py --write          # seed/refresh config/name_sources.txt
-    python tools/name_audit.py --gate           # exit 1 on a name with no line, a duplicate, a new truth finding
+    python tools/name_audit.py --gate           # exit 1 on a name with no line, a duplicate, a new truth finding,
+                                                # a provisional name whose registry line, ledger row and tag disagree
     python tools/name_audit.py --report build/names.json
 
 `--write` is additive: existing lines are kept verbatim (so a reviewer's reason
@@ -55,7 +61,10 @@ P4_ROOT = Path(os.environ.get("P3_P4_ROOT") or REPO.parent / "Persona4-Decompila
 
 #: Strongest first; the first class that matches is the one recorded. `upstream-map` was called
 #: `retail-symbol` until docs/naming.md's honesty pass: the upstream map is not a retail witness.
-CLASSES = ("debug-string", "file-literal", "upstream-map", "sdk", "p4-twin", "inferred")
+CLASSES = ("debug-string", "file-literal", "upstream-map", "sdk", "p4-twin", "inferred", "provisional")
+#: The class a reviewer writes by hand for a MEDIUM name (docs/naming.md); `classify` never returns it, `--write` never seeds it,
+#: `--refresh-class` never moves a line into or out of it (a promotion is tools/provisional.py promote).
+PROVISIONAL = "provisional"
 #: Labels that old lines (and lane branches written before the relabel) may still carry.
 LEGACY_CLASSES = {"retail-symbol": "upstream-map"}
 #: The classes whose evidence is the retail binary naming the WHOLE identifier, not a map and not a prefix.
@@ -395,6 +404,10 @@ def render(found, existing, order):
         "# Strongest first; docs/naming.md defines each class and the rule that an",
         "# `inferred` name must say why in `evidence`. tools/name_audit.py maintains",
         "# this file (--write adds missing names, never rewrites a reviewer's reason).",
+        "# `provisional` (weakest, written by a lane, never seeded) is a reviewed MEDIUM function name:",
+        "# `provisional: <why>; unsure: <what is unsure>; missing: <evidence that would settle it>`, with a",
+        "# `// Provisional name: <unsure>` tag in the source and a `provisional medium <lane>` row in",
+        "# config/name_reviewed.txt (tools/provisional.py; docs/naming.md, \"Provisional names\").",
         "",
     ]
     seen = set()
@@ -534,8 +547,11 @@ def main(argv=None):
     recorded = {n: (existing[n][1] if n in existing else found[n][1]) for n in found}
     counts = Counter(recorded.values())
     rank = {c: i for i, c in enumerate(CLASSES)}
-    stronger = [n for n in found if n in existing
+    stronger = [n for n in found if n in existing and existing[n][1] != PROVISIONAL
                 and rank.get(found[n][1], 99) < rank.get(existing[n][1], 99)]
+    # a provisional line whose name classifies as something stronger than `inferred` now (a P4 twin, a retail string, the map): a promotion candidate
+    promotable = [n for n in found if n in existing and existing[n][1] == PROVISIONAL
+                  and rank.get(found[n][1], 99) < rank["inferred"]]
 
     if args.refresh_class:
         only = set(args.only.split(",")) if args.only else None
@@ -561,6 +577,11 @@ def main(argv=None):
         if args.list == "unsourced":
             for name in missing:
                 print("%08x %s" % (found[name][0], name))
+        elif args.list == PROVISIONAL:
+            # a hand-written class: listed from the registry (the computed class is never provisional)
+            for name in sorted(found, key=lambda n: found[n][0]):
+                if existing.get(name, ("", "", ""))[1] == PROVISIONAL:
+                    print("%08x %s %s" % (found[name][0], name, existing[name][2]))
         else:
             for name in sorted(found, key=lambda n: found[n][0]):
                 if found[name][1] == args.list:
@@ -575,8 +596,13 @@ def main(argv=None):
               f"(python tools/name_audit.py --refresh-class [--from CLASS])")
     blank = [n for n in found
              if found[n][1] == "inferred"
+             and existing.get(n, ("", "", ""))[1] != PROVISIONAL
              and not (existing.get(n, ("", "", ""))[2] or found[n][2])]
     print(f"  inferred with no reason yet: {len(blank)}")
+    if promotable:
+        print(f"  {len(promotable)} provisional name(s) now classify stronger than `inferred` "
+              f"(new evidence: review, then python tools/provisional.py promote): "
+              + ", ".join(promotable[:5]) + (" ..." if len(promotable) > 5 else ""))
     print(f"unsourced (no line in {SOURCES.name}): {len(missing)}")
     for name in missing[:20]:
         print(f"  {found[name][0]:08x} {name}")
@@ -595,6 +621,17 @@ def main(argv=None):
             status = 1
         else:
             print("\nname gate: every first-party name has a provenance line")
+        # provisional names: registry line, ledger row and `// Provisional name:` tag must agree (tools/provisional.py)
+        import provisional
+        owned, stray = provisional.collect_tags()
+        problems = provisional.check(existing, found, provisional.read_ledger(), owned, stray)
+        if problems:
+            print(f"\nprovisional gate: {len(problems)} problem(s) (docs/naming.md, \"Provisional names\")")
+            for name, msg in problems[:30]:
+                print(f"  {name}: {msg}")
+            status = 1
+        else:
+            print(f"provisional gate: {counts.get(PROVISIONAL, 0)} provisional name(s), registry line, ledger row and tag agree")
         # one name per address: the registry and the legacy spellings (tools/name_dupes.py)
         import name_dupes
         print()

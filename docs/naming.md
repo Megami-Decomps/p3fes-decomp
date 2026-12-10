@@ -7,8 +7,9 @@ came from. One line per name:
 name addr source evidence
 ```
 
-`source` is one of six classes, strongest first. The evidence note is short and
-mechanical: an address, a string, a file name or a vendor table. Read the class as a
+`source` is one of seven classes, strongest first (the seventh, `provisional`, is the weakest and is
+written by a review lane, never computed: see [Provisional names](#provisional-names)). The evidence
+note is short and mechanical: an address, a string, a file name or a vendor table. Read the class as a
 statement about the *witness*, not about the name: only `debug-string` and `file-literal`
 are text the retail binary itself contains, and they must name the whole identifier.
 
@@ -35,6 +36,7 @@ anything.
 | `sdk` | a RenderWare, CRI, Sony or C-runtime symbol (vendor libraries linked beside the game) | `vendor symbol (P4 vendor tables)` / `family prefix` |
 | `p4-twin` | the Persona 4 twin at the paired address carries the name; P3 and P4 share the engine and the build flags, so the twin's name is the original one (identical bytes prove the *code* is shared, not that P4's name is right) | `P4 0x0015F720 vpadBuildRotatedQuad` |
 | `inferred` | our own description, chosen from the body, callers and callees | **must say why**: `inferred: <behaviour>` |
+| `provisional` | a **reviewed MEDIUM** function name applied for readability while one fact is still missing; weaker than `inferred`, written by a lane, never computed | **must say why, what is unsure and what would settle it**: `provisional: <why>; unsure: <..>; missing: <..>` (below) |
 
 Strength order matters because only one class is recorded per name: a function whose
 own string contains its name is `debug-string` even if a P4 twin exists. The order in
@@ -85,6 +87,98 @@ it is the class the truth check (below) and the error-rate audit are most about.
 
 The two checkout paths can be overridden with `P3_UPSTREAM_ROOT` and `P3_P4_ROOT`;
 when a checkout is missing the corresponding class simply finds nothing.
+
+## Provisional names
+
+*Provisional names are the project's best reading; check the tag before relying on one.*
+
+The source has to read like source before every name is settled, so a reviewer's confidence decides what is done with a proposed name
+(owner decision, 12/10):
+
+| review confidence | what the project does |
+| --- | --- |
+| HIGH | applied as a normal name: `inferred` with its reason, or the stronger class the evidence gives it |
+| MEDIUM | applied as a **provisional** name: a reviewed reading with one named fact still missing |
+| LOW | not applied: the function keeps its placeholder |
+
+The name is an ordinary identifier. It carries no `Maybe`/`Prov`/`Guess` marker, because a marker would have to be edited out of every caller when
+the name is promoted and would make the identifier something a reader skips. The doubt lives in three places, and `python tools/name_audit.py --gate`
+(`ninja names`, so every gate) fails when they disagree ([tools/provisional.py](../tools/provisional.py) is the shared module):
+
+1. **the registry line** in `config/name_sources.txt`, class `provisional`:
+
+   ```
+   hSndComCopyChunks 0010e630 provisional provisional: <why the name fits>; unsure: <what is unsure about the NAME>; missing: <the evidence that would settle it>
+   ```
+
+   The three parts are one line, each a statement of at least eight characters (not `forwards to X`, not "no function-level reason recorded"), and
+   `why` holds no `; unsure:` / `; missing:`, `unsure` no `; missing:`. `why` is read like an `inferred` reason (behaviour of the body, callers,
+   strings); `unsure` is what a reader should doubt (another module, the other of two readings, a callback role); `missing` is concrete enough that
+   the next reviewer knows what to look for (a retail trace of the call, a string, a P4 twin, a caller in another unit).
+2. **the ledger row** in `config/name_reviewed.txt`: `name addr provisional medium <lane>` (verdict `provisional`, confidence `medium`, the
+   review lane that judged it, the registry's address). The last row of a name is its verdict now.
+3. **the tag**, a one-line comment on the line directly above the `// FUN_xxxxxxxx` marker, so the marker stays immediately above the
+   definition (AGENTS.md); the text is exactly the registry's `unsure:` part (whitespace aside), which keeps the two from drifting:
+
+   ```c
+   // Provisional name: it may be the memcpy the sound code inlines elsewhere, not a sound-specific helper
+   // FUN_0010E630
+   void hSndComCopyChunks(void* destination, const void* source, u32 size)
+   ```
+
+What the gate checks, both directions: the line parses and its parts are statements; the name is a function defined in `src/` with exactly one
+well-formed tag directly above its marker whose text equals `unsure:`; the ledger row exists with `provisional medium <lane>` and the registry's
+address. Conversely: a tag on a function whose registry class is not `provisional`, a tag that is not directly above a marker (inside a body, under
+the marker, in a header), and a `provisional` ledger row for a name the registry calls something else all fail. The registry class is for
+**functions**. The enums lanes mark a MEDIUM enumerator or `#define` constant with the same words: a comment that STARTS with
+`Provisional name: <what is unsure>` on the member's own line (trailing `/* .. */` or `// ..`, the rest of the comment may describe it), e.g.
+`MDL_SHADOW_FLAG_SMOOTH_LIGHT (1 << 1) // Provisional name: "smooth" is the slerp with shadowLightBlend vs snapping (one function). 0x02. ..`.
+Constants are not registry names, so they have no registry line or ledger row and the gate does not check them (it never mistakes them for a
+function tag: a function's tag is a line of its own directly above a `// FUN_` marker); the census counts them (`provisional_decl_tags`), and the lane
+that promotes one deletes the `Provisional name:` sentence from its comment. A MEDIUM data object or struct field is applied in neither form (it stays
+a placeholder or an `unk_` until it is HIGH): a data object has no single definition to carry a tag.
+
+How the other tools read it:
+
+* `tools/name_truth.py` treats a provisional name like an `inferred` one: the `unit`, `outlier`, `role` and P4 checks look at the name and the code, not
+  the class, and the `reason` check reads the `why` part as the reason. Its report counts them.
+* `tools/readability.py` counts the enumerator and constant tags apart (`provisional_decl_tags`, informational) and a provisional function in `fn_provisional` (a subset of `fn_named`: it is a real name, no longer a placeholder, not yet
+  a settled one; `docs/readability.md` shows the column) and never as `fn_placeholder`; the tag is not a comment about the function (it does not make a
+  function "documented"). The ratchet: **`fn_placeholder` may only fall; `fn_provisional` may rise only by converting placeholders** (it may not exceed
+  its baseline plus the placeholders that left `fn_placeholder` in the same total, directory or unit) **and falls when a later lane promotes a name**.
+  `python tools/readability.py --update` lowers `fn_placeholder` and lets `fn_provisional` follow the placeholders it replaced. An `inferred` name cannot
+  be turned into a provisional one through the ratchet; a reviewer who doubts one records `partly`/`wrong` in the ledger as before.
+* `tools/name_audit.py --list provisional` lists them; `python tools/provisional.py list` prints why / unsure / missing; `name_audit.py` also reports a
+  provisional name that now classifies stronger than `inferred` (a P4 twin pair, a retail string or the map has appeared): a hint for review, never
+  an automatic promotion. `--write` and `--refresh-class` never touch a provisional line, and `name_dupes` ranks the class last.
+
+### Applying provisional names (what an apply lane writes)
+
+`tools/rename.py` writes all three from one plan entry, and `rename_data.py` refuses the class:
+
+```json
+{"addr": "0010e630", "new": "hSndComCopyChunks", "file": "src/h_sndcom.c", "source": "provisional", "lane": "names-apply5",
+ "why": "<why the name fits>", "unsure": "<what is unsure>", "missing": "<evidence that would settle it>"}
+```
+
+(`"reason": "provisional: <why>; unsure: <..>; missing: <..>"` may replace the three parts.) The run renames the placeholder as usual, inserts the tag above
+the marker (keeping the file's line ending), appends the registry line and the ledger row, verifies the touched units (status-identical) and runs the
+gates. A MEDIUM row of a review file gives the parts directly: its note names the fact that is missing. Never edit the three places by hand.
+
+### Promoting a provisional name
+
+New evidence turns a provisional name into a normal one; nobody promotes a name on a hunch:
+
+1. **New evidence**: what `missing:` asked for appears (a retail trace, a string or a caller found, a P4 twin pair, a runtime log).
+2. **Review**: a reviewer re-judges the name against the recorded `unsure:` and `missing:`. HIGH promotes; still MEDIUM leaves it provisional; contradicted
+   means the better name replaces it (below). The review is a ledger verdict, not an edit of the tag.
+3. **Apply**: `python tools/provisional.py promote NAME --to inferred --evidence "inferred: <reason that cites the new evidence>" --lane <review lane>`
+   (`--to p4-twin|debug-string|file-literal|upstream-map|sdk` with that class's evidence when the new evidence is of that kind). It replaces the
+   registry line, removes the tag and appends `name addr right high <lane>` to the ledger. Then `python tools/name_audit.py --gate`,
+   `python tools/readability.py --update` (`fn_provisional` falls) and a commit; no code byte changes.
+4. **A better name** instead: a `rename.py` plan entry with `"old": "<the provisional name>"` and the new class (or `provisional` again, with the new
+   parts) replaces the registry line and the tag; the lane appends the ledger row as for any rename. A wrong name is never put back to `FUN_`: the
+   placeholder count may only fall.
 
 ## One name per address
 
@@ -365,7 +459,7 @@ the function addresses it passes as arguments (a task's update/destroy callback 
 The findings that existed when the check was added are in `config/name_truth_baseline.txt` (`check name addr`). It is
 a debt list, not an approval: a finding that is not on it fails the gate (so a new bad name, or a rename that keeps the
 contradiction, cannot land), and a line whose finding is gone is reported and removed with `name_truth.py --prune-stale`.
-The Persona 4 checks (`p4-*`) need the P4 checkout and are skipped, with a note, when it is absent. Measured against
+A `provisional` name (above) is read like an `inferred` one by every check. The Persona 4 checks (`p4-*`) need the P4 checkout and are skipped, with a note, when it is absent. Measured against
 the 62 names of namerev1's wrong-name list that still exist, the checks flag 31 (30 of them the one `bpTex` cluster):
 they find prefix-versus-unit contradictions, not wrong verbs or inverted flags (`Vpad_*`, `H_Pad_Rw*`, the camera
 state names, `btlFormationGetIndex` are not caught).
@@ -388,6 +482,9 @@ state names, `btlFormationGetIndex` are not caught).
   derived spellings (`_abs`, `_f32`, `_y3`, `_reordered`, `_typed`) are placeholders;
   they are not listed, and renaming one to a placeholder is not a name.
 * A module-plus-address name (`brRes00233970`) claims a module and nothing else.
+* A `provisional` name is not a finding of anything: it is a reviewer's best reading with its doubt written down. Its `why` is a reason like an
+  `inferred` one; what is doubtful and what is missing are the other two parts, and nothing else (a count of callers, a look-alike) turns it into a
+  normal name: only a promotion does.
 * `inferred` does not mean "unknown": the name is real C, it just has no external
   witness. Each one needs a one-line reason (`inferred: <behaviour>`) before it is
   treated as settled; a blank reason is a review item, not a claim. "Forwards to X" and
@@ -397,7 +494,8 @@ state names, `btlFormationGetIndex` are not caught).
 
 `config/name_reviewed.txt` (`name addr verdict confidence lane`) is the ledger of names a reviewer judged against the code, the callers and
 the retail evidence (verdict `right` / `partly` / `wrong` / `unverifiable`). `tools/readability.py` counts an `upstream-map` name as
-unreviewed until the ledger says `right`, and counts a name the ledger calls `wrong` or `partly` until it is renamed (`prov_known_wrong`);
+unreviewed until the ledger says `right`, and counts a name the ledger calls `wrong` or `partly` until it is renamed (`prov_known_wrong`); the verdict
+`provisional` (confidence `medium`) marks a reviewed MEDIUM name applied as a provisional one (above), and a promotion appends `right high`;
 [readability.md](readability.md) has the totals. The honesty-1 audit seeded it (140 sampled names) with namerev1's contradicted names
 that are still in the tree (39); a review lane appends its verdicts.
 
@@ -449,6 +547,7 @@ had 3,453 names, 1,844 externally sourced):
 | class | names | what the witness is |
 | --- | ---: | --- |
 | `inferred` | 2908 | our description; 45 reasons are not evidence (truth check `reason`) |
+| `provisional` | 0 at gate 569 (the class is new) | a reviewed MEDIUM function name applied for readability: why / unsure / missing, a `// Provisional name:` tag, a ledger row |
 | `upstream-map` | 1536 | the upstream decomp's map; 361 carry `unit witnessed: assert <file>`, 74 `SDK-named, binding from the map` |
 | `sdk` | 729 | vendor symbol (family prefix, vendor tables, the vendor source tree) |
 | `p4-twin` | 93 | the P4 twin with identical masked bytes carries the name |

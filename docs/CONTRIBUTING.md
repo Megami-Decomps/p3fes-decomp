@@ -473,6 +473,12 @@ a unit that gets worse while its directory does not is only a warning). The rule
 - Provenance counts (`prov_*`) come from `config/name_sources.txt` and `config/name_reviewed.txt` (`name addr verdict confidence lane`): a
   review lane appends its verdicts, and an `upstream-map` name leaves the unreviewed count when the ledger says `right`; a name judged
   `wrong` or `partly` is counted until it is renamed.
+- A **provisional** name (a reviewed MEDIUM function name applied for readability: class `provisional`, a `// Provisional name:` tag above the
+  function's marker, `provisional medium <lane>` in the ledger; [naming.md](naming.md#provisional-names)) is a real name and no longer a
+  placeholder: it counts in `fn_provisional`, not in `fn_placeholder`. `fn_placeholder` may only fall; **`fn_provisional` may rise only by converting
+  placeholders** (never above its baseline plus the placeholders that left `fn_placeholder` in the same total, directory or unit) and falls when a
+  later lane promotes a name to HIGH (`python tools/provisional.py promote`). After a baseline conflict, `--update` on the merged tree still gives
+  the right `fn_provisional`.
 - The libclang version is pinned (`libclang==18.1.1`): the counts are identical on Windows and on the Linux CI container (measured).
 - The baseline has one line per category, directory and unit so that lanes lowering different counts merge cleanly; after a conflict in it take
   either side and run `python tools/readability.py --update` on the merged tree (the baseline is only ever lowered to what the source says).

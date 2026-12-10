@@ -109,6 +109,51 @@ class ReasonTests(unittest.TestCase):
         ]), ["a", "b", "c", "d"])
 
 
+class ProvisionalTests(unittest.TestCase):
+    """A provisional name is checked like an inferred one (docs/naming.md): same unit / reason checks, a different evidence shape."""
+
+    GOOD = ("provisional: reads the task name string and registers the update callback; unsure: the second callback may be a "
+            "destroy hook; missing: a retail trace of the task running it")
+
+    def reasons(self, lines):
+        existing = {n: ("%08x" % (0x100 + i), "provisional", ev) for i, (n, ev) in enumerate(lines)}
+        ctx = SimpleNamespace(existing=existing, found={n: 1 for n, _ in lines})
+        return [f[1] for f in T.check_reason(ctx)]
+
+    def test_the_why_part_is_the_reason(self):
+        self.assertEqual(self.reasons([
+            ("a", self.GOOD),
+            ("b", "provisional: forwards to FUN_00322ab0; unsure: whether it also clears the flag; missing: a trace of the caller"),
+            ("c", "provisional: x; unsure: whether it also clears the flag; missing: a trace of the caller"),
+            ("d", "inferred: stores the packed colour into the instance's tint word"),          # not the provisional shape
+            ("e", "provisional: stores the packed colour"),                                    # parts missing
+        ]), ["b", "c", "d", "e"])
+
+    def test_the_unit_check_reads_a_provisional_name_like_any_other(self):
+        stems = {"bptex": "bp_tex.c", "sflcard": "sfl_card.c"}
+        ctx = fake({"bpTexIsReady": 0x254F20}, stems, {0x254F20: (["sfl_card.c"], "own")},
+                   existing={"bpTexIsReady": ("00254f20", "provisional", self.GOOD)})
+        self.assertEqual([f[1] for f in T.check_unit(ctx)], ["bpTexIsReady"])
+
+    def test_only_retail_text_and_vendor_classes_are_exempt_from_outlier_and_p4(self):
+        import inspect
+        for fn in (T.check_outlier, T.check_p4):
+            exempt = [line for line in inspect.getsource(fn).splitlines() if "debug-string" in line]
+            self.assertTrue(exempt, fn.__name__)
+            self.assertFalse(any("provisional" in line for line in exempt), fn.__name__)
+
+    def test_the_report_counts_provisional_names(self):
+        import contextlib
+        import io
+        ctx = SimpleNamespace(existing={"x": ("00000100", "provisional", self.GOOD)}, funcs={"x": 0x100}, p4=None)
+        args = SimpleNamespace(list=None, gate=False, update=False, prune_stale=False, no_p4=False)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            T.report(ctx, [("unit", "x", 0x100, "detail")], args)
+        self.assertIn("1 provisional name(s) are checked like inferred ones", out.getvalue())
+        self.assertIn("provisional 1", out.getvalue())          # the unit finding is listed under its recorded class
+
+
 class CitedTests(unittest.TestCase):
     def test_what_an_evidence_column_cites(self):
         m = T.CITED.match('file:datCalc.c; K_Assert("datCalc.c", 0x162a) unless sk')
