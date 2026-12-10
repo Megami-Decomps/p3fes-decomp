@@ -92,7 +92,7 @@ static void* hmallocUpdateHonpenFileSetupTask(KwlnTask* task)
             work->state += 1;
             break;
         case 1:
-            if (kwlnTaskGetState(work->childTask) == 3)
+            if (kwlnTaskGetState(work->childTask) == KWLNTASK_STATE_DESTROY)
             {
                 work->step += 1;
                 work->state = 0;
@@ -147,7 +147,7 @@ static void* hmallocUpdateGojitudanFileSetupTask(KwlnTask* task)
             work->state += 1;
             break;
         case 1:
-            if (kwlnTaskGetState(work->childTask) == 3)
+            if (kwlnTaskGetState(work->childTask) == KWLNTASK_STATE_DESTROY)
             {
                 work->step += 1;
                 work->state = 0;
@@ -277,7 +277,7 @@ static void* hmallocUpdateChoiceDataFileSetupTask(KwlnTask* task)
             break;
         }
         case 2:
-            if (kwlnTaskGetState(work->childTask) == 3)
+            if (kwlnTaskGetState(work->childTask) == KWLNTASK_STATE_DESTROY)
             {
                 return KWLNTASK_STOP;
             }
@@ -409,7 +409,7 @@ static void* hmallocUpdateHikitugiDataProcTask(KwlnTask* task)
         }
         break;
     case 1:
-        if (kwlnTaskGetState(work->transitionTask) == 3) {
+        if (kwlnTaskGetState(work->transitionTask) == KWLNTASK_STATE_DESTROY) {
             gMcOtherGameSaveMode = 0;
             if (gMcSaveLoaded) {
                 work->state = 1;
@@ -487,7 +487,7 @@ static s32 hmallocCmdPollCarryOverImport(void)
     HFileSetupControllerWork* work;
     s32 state;
 
-    if (kwlnTaskGetState(sHmallocControllerTask) == 3)
+    if (kwlnTaskGetState(sHmallocControllerTask) == KWLNTASK_STATE_DESTROY)
     {
         sHmallocControllerTask = NULL;
         return 1;

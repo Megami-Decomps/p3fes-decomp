@@ -859,7 +859,7 @@ u32 btlFormationUpdateStepPacket(void* workData)
                 unitCenter.y = unit->pos.y;
                 if (work->rotateTargets == 1 && targetUnit != unit && btlBossFlagPairOk(unit, targetUnit) != 0)
                 {
-                    if ((gBtl->flags & 0x200000) == 0)
+                    if ((gBtl->flags & BTL_FLAG_BOSS_BATTLE) == 0)
                     {
                         btlUnitGetSphereWorldCenter(targetUnit, &targetCenter);
                         btlTargetBlendVectors(&rotation, &targetCenter, &unitCenter);
@@ -985,7 +985,7 @@ u32 btlFormationUpdateStepPacket(void* workData)
                     }
                 }
             }
-            else if ((gBtl->flags & 0x200000) == 0)
+            else if ((gBtl->flags & BTL_FLAG_BOSS_BATTLE) == 0)
             {
                 unit = action->unit;
                 if (work->rotateTargets == 1)
@@ -1071,7 +1071,7 @@ u32 btlFormationUpdateStepPacket(void* workData)
             break;
 
         case UNIT_GENUS_EC:
-            if (action->target.targetedCount != 1 && (gBtl->flags & 0x200000) == 0)
+            if (action->target.targetedCount != 1 && (gBtl->flags & BTL_FLAG_BOSS_BATTLE) == 0)
             {
                 unitIndex = btlTargetGetGenusMask(&action->target);
                 if (unitIndex == 1)
@@ -1973,7 +1973,7 @@ void func_002ba0f0(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffe
     EffectVuVector rows[4];
     RwMatrix matrix;
     switch (params->type) {
-    case 0:
+    case BTLFORMATION_PLACE_AROUND_UNIT:
         RtQuatTransformVectors(&forward, &gBtlAxisZ, 1, &work->rotation);
         if (forward.x != 0.0f || forward.z != 0.0f) {
             effMiscEulerToQuatVU(0.0f, atan2f(forward.x, forward.z), 0.0f);
@@ -1982,13 +1982,13 @@ void func_002ba0f0(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffe
             effectVuStore0(out);
         }
         break;
-    case 2:
-    case 3:
-    case 4:
+    case BTLFORMATION_PLACE_AROUND_OWN_SIDE:
+    case BTLFORMATION_PLACE_AROUND_OPPOSING_SIDE:
+    case BTLFORMATION_PLACE_AROUND_ALL_UNITS:
     case 12:
         effectVuStore0(out);
         break;
-    case 1:
+    case BTLFORMATION_PLACE_HELPER_SLOT_1:
         if (unit->flags2 & 2) {
             if (mdlGetHelperMatrix(unit->mdl, params->jointIndex, &matrix) != 0) {
                 rows[0].lane[0] = matrix.right.x;
@@ -2016,11 +2016,11 @@ void func_002ba0f0(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffe
             effectVuStore0(out);
         }
         break;
-    case 8:
-    case 9:
+    case BTLFORMATION_PLACE_WEAPON_HELPER_1_SLOT_8:
+    case BTLFORMATION_PLACE_WEAPON_HELPER_0_SLOT_9:
         if (unit->flags2 & 2) {
-            if (unit->mdl->attachedWpns[params->type == 8].wpnMdl != NULL) {
-                if (mdlGetHelperMatrix(unit->mdl->attachedWpns[params->type == 8].wpnMdl,
+            if (unit->mdl->attachedWpns[params->type == BTLFORMATION_PLACE_WEAPON_HELPER_1_SLOT_8].wpnMdl != NULL) {
+                if (mdlGetHelperMatrix(unit->mdl->attachedWpns[params->type == BTLFORMATION_PLACE_WEAPON_HELPER_1_SLOT_8].wpnMdl,
                                   params->jointIndex, &matrix) != 0) {
                     rows[0].lane[0] = matrix.right.x;
                     rows[0].lane[1] = matrix.right.y;
@@ -2048,9 +2048,9 @@ void func_002ba0f0(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffe
             effectVuStore0(out);
         }
         break;
-    case 7:
-    case 10:
-    case 11:
+    case BTLFORMATION_PLACE_HELPER_SLOT_7:
+    case BTLFORMATION_PLACE_WEAPON_HELPER_1_SLOT_10:
+    case BTLFORMATION_PLACE_WEAPON_HELPER_0_SLOT_11:
         effectVuStore0(out);
         break;
     }
@@ -2807,10 +2807,10 @@ void func_002ba3a0(BtlFormationWork* work)
                 fadeMode = work->list->fadeMode;
                 if (fadeMode != 0 && source != NULL) {
                     switch (entry->params.type) {
-                    case 0:
-                    case 1:
+                    case BTLFORMATION_PLACE_AROUND_UNIT:
+                    case BTLFORMATION_PLACE_HELPER_SLOT_1:
                     case 6:
-                    case 7:
+                    case BTLFORMATION_PLACE_HELPER_SLOT_7:
                         switch (fadeMode) {
                         case 1:
                             fadeScale = btlFormationEffectScale(source);

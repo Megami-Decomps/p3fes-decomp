@@ -110,11 +110,8 @@ u32 FUN_0030fdc0(void)
 }
 
 
-/* Evaluate one formula term (a stat, level, HP/SP, skill power or rate of the source or target) for the formula being
- * run.
- * Switch over a term id (1/2 source/target level, 3/4 HP, 5/6 max HP, 7/8 SP, 9/10 max SP, 11.. stats through
- * datCalcGetTotalStat, affinity percent through datCalcGetUnitAffinity, skill power/hit rate/critical rate through
- * the skill table, weapon stats ... */
+/* Evaluate a DatScriptTerm against the active formula context. The term selects the
+ * interpretation of parameter; the EVASION and DEFENSE terms read boots and armor, respectively. */
 // FUN_0030FDF0
 f32 datScriptEvalTerm(u32 term, s32 parameter)
 {
@@ -125,60 +122,60 @@ f32 datScriptEvalTerm(u32 term, s32 parameter)
     BtlSkillData* skill;
 
     switch (term) {
-    case 1:
+    case DATSCRIPT_TERM_SOURCE_LEVEL:
         K_ASSERT(gDatScriptCtx.source != NULL, 0xBE);
         result = (f32)(u32)datCalcGetLevel(gDatScriptCtx.source);
         break;
-    case 2:
+    case DATSCRIPT_TERM_TARGET_LEVEL:
         K_ASSERT(gDatScriptCtx.target != NULL, 0xC2);
         result = (f32)(u32)datCalcGetLevel(gDatScriptCtx.target);
         break;
-    case 3:
+    case DATSCRIPT_TERM_SOURCE_HP:
         K_ASSERT(gDatScriptCtx.source != NULL, 0xC6);
         result = (f32)(u32)datCalcGetHp(gDatScriptCtx.source);
         break;
-    case 4:
+    case DATSCRIPT_TERM_TARGET_HP:
         K_ASSERT(gDatScriptCtx.target != NULL, 0xCA);
         result = (f32)(u32)datCalcGetHp(gDatScriptCtx.target);
         break;
-    case 5:
+    case DATSCRIPT_TERM_SOURCE_MAX_HP:
         K_ASSERT(gDatScriptCtx.source != NULL, 0xCE);
         result = (f32)(u32)datCalcGetMaxHp(gDatScriptCtx.source);
         break;
-    case 6:
+    case DATSCRIPT_TERM_TARGET_MAX_HP:
         K_ASSERT(gDatScriptCtx.target != NULL, 0xD2);
         result = (f32)(u32)datCalcGetMaxHp(gDatScriptCtx.target);
         break;
-    case 7:
+    case DATSCRIPT_TERM_SOURCE_SP:
         K_ASSERT(gDatScriptCtx.source != NULL, 0xD6);
         result = (f32)(u32)gDatScriptCtx.source->sp;
         break;
-    case 8:
+    case DATSCRIPT_TERM_TARGET_SP:
         K_ASSERT(gDatScriptCtx.target != NULL, 0xDA);
         result = (f32)(u32)gDatScriptCtx.target->sp;
         break;
-    case 9:
+    case DATSCRIPT_TERM_SOURCE_MAX_SP:
         K_ASSERT(gDatScriptCtx.source != NULL, 0xDE);
         result = (f32)(u32)datCalcGetMaxSp(gDatScriptCtx.source);
         break;
-    case 10:
+    case DATSCRIPT_TERM_TARGET_MAX_SP:
         K_ASSERT(gDatScriptCtx.target != NULL, 0xE2);
         result = (f32)(u32)datCalcGetMaxSp(gDatScriptCtx.target);
         break;
-    case 11:
+    case DATSCRIPT_TERM_SOURCE_SKILL_ELEMENT_AFFINITY:
         K_ASSERT(gDatScriptCtx.source != NULL, 0xE6);
         result = (f32)(u32)(datCalcGetUnitAffinity(gDatScriptCtx.source, (s16)datCalcGetSkillAttribute(gDatScriptCtx.source, gDatScriptCtx.skillId)) & 0xFFFF) /
                  100.0f;
         break;
-    case 12:
+    case DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY:
         K_ASSERT(gDatScriptCtx.source != NULL, 0xEC);
         K_ASSERT(gDatScriptCtx.target != NULL, 0xED);
         result = (f32)(u32)(datCalcGetUnitAffinity(gDatScriptCtx.target, (s16)datCalcGetSkillAttribute(gDatScriptCtx.source, gDatScriptCtx.skillId)) & 0xFFFF) /
                  100.0f;
         break;
-    case 15:
-    case 16:
-        if (term == 0xF) {
+    case DATSCRIPT_TERM_SOURCE_ELEMENT_RATE:
+    case DATSCRIPT_TERM_TARGET_ELEMENT_RATE:
+        if (term == DATSCRIPT_TERM_SOURCE_ELEMENT_RATE) {
             unit = gDatScriptCtx.source;
         } else {
             unit = gDatScriptCtx.target;
@@ -197,17 +194,17 @@ f32 datScriptEvalTerm(u32 term, s32 parameter)
         }
         result = (f32)(u32)(affinityPercent & 0xFFFF) / 100.0f;
         break;
-    case 13:
+    case DATSCRIPT_TERM_SOURCE_STAT:
         K_ASSERT(parameter < 5, 0x110);
         K_ASSERT(gDatScriptCtx.source != NULL, 0x111);
         result = (f32)(u32)datCalcGetTotalStat(gDatScriptCtx.source, parameter & 0xFFFF);
         break;
-    case 14:
+    case DATSCRIPT_TERM_TARGET_STAT:
         K_ASSERT(parameter < 5, 0x11A);
         K_ASSERT(gDatScriptCtx.target != NULL, 0x11B);
         result = (f32)(u32)datCalcGetTotalStat(gDatScriptCtx.target, parameter & 0xFFFF);
         break;
-    case 17:
+    case DATSCRIPT_TERM_SKILL_HIT_RATE:
         K_ASSERT(gDatScriptCtx.skillId < SKILL_ACTIVE_COUNT, 0x11F);
         skill = &gBtlSkillTable[gDatScriptCtx.skillId];
         if (skill->flags & 2) {
@@ -217,11 +214,11 @@ f32 datScriptEvalTerm(u32 term, s32 parameter)
             result = (f32)(u32)skill->hitRate;
         }
         break;
-    case 18:
+    case DATSCRIPT_TERM_SKILL_STATUS_RATE:
         K_ASSERT(gDatScriptCtx.skillId < SKILL_ACTIVE_COUNT, 0x129);
         result = (f32)(u32)gBtlSkillTable[gDatScriptCtx.skillId].statusRate;
         break;
-    case 19:
+    case DATSCRIPT_TERM_SKILL_POWER:
         K_ASSERT(gDatScriptCtx.skillId < SKILL_ACTIVE_COUNT, 0x12D);
         skill = &gBtlSkillTable[gDatScriptCtx.skillId];
         if ((skill->flags & 2) || (skill->effectKind == BTL_SKILL_EFFECT_ALL_OUT)) {
@@ -235,18 +232,18 @@ f32 datScriptEvalTerm(u32 term, s32 parameter)
             K_ASSERT(0, 0x13C);
         }
         break;
-    case 20:
+    case DATSCRIPT_TERM_SKILL_CRIT_RATE:
         K_ASSERT(gDatScriptCtx.skillId < SKILL_ACTIVE_COUNT, 0x141);
         result = (f32)(u32)gBtlSkillTable[gDatScriptCtx.skillId].critRate;
         break;
-    case 21:
+    case DATSCRIPT_TERM_SKILL_RAW_COLUMN:
         K_ASSERT(gDatScriptCtx.skillId < SKILL_ACTIVE_COUNT, 0x145);
         result = (f32)(u32)gBtlSkillTable[gDatScriptCtx.skillId].unk_26[0];
         break;
-    case 22:
+    case DATSCRIPT_TERM_CONSTANT_31000:
         result = 31000.0f;
         break;
-    case 23: {
+    case DATSCRIPT_TERM_LEVEL_DIFF_SCALE: {
         s16 sourceLevel;
         s16 targetLevel;
         s16 diff;
@@ -267,7 +264,7 @@ f32 datScriptEvalTerm(u32 term, s32 parameter)
         }
         break;
     }
-    case 24: {
+    case DATSCRIPT_TERM_LEVEL_STEP_SCALE: {
         s16 sourceLevel;
         s16 targetLevel;
         s16 step;
@@ -289,7 +286,7 @@ f32 datScriptEvalTerm(u32 term, s32 parameter)
         result = gDatScriptDamageStepScale[step + 6];
         break;
     }
-    case 25: {
+    case DATSCRIPT_TERM_SOURCE_STAT1_TIER10_POWER: {
         s16 tier;
         K_ASSERT(gDatScriptCtx.source != NULL, 0x185);
         tier = (s16)(datCalcGetTotalStat(gDatScriptCtx.source, 1) & 0xFF) / 10;
@@ -299,7 +296,7 @@ f32 datScriptEvalTerm(u32 term, s32 parameter)
         result = (f32)gDatScriptTierPower10[tier];
         break;
     }
-    case 26: {
+    case DATSCRIPT_TERM_SOURCE_STAT1_TIER5_POWER: {
         s16 tier;
         K_ASSERT(gDatScriptCtx.source != NULL, 0x18D);
         tier = (s16)(datCalcGetTotalStat(gDatScriptCtx.source, 1) & 0xFF) / 5;
@@ -309,29 +306,29 @@ f32 datScriptEvalTerm(u32 term, s32 parameter)
         result = (f32)gDatScriptTierPower21[tier];
         break;
     }
-    case 27:
+    case DATSCRIPT_TERM_ROUND_UP_COUNT_PLUS_1:
         result = (f32)(gBtl->roundUpCount + 1);
         break;
-    case 28:
+    case DATSCRIPT_TERM_PREVIOUS_RESULT:
         result = (f32)gDatScriptCtx.result;
         break;
-    case 29:
+    case DATSCRIPT_TERM_SOURCE_EVASION:
         K_ASSERT(gDatScriptCtx.source != NULL, 0x19B);
         result = (f32)(u32)FUN_00309250(gDatScriptCtx.source, 0);
         break;
-    case 30:
+    case DATSCRIPT_TERM_SOURCE_DEFENSE:
         K_ASSERT(gDatScriptCtx.source != NULL, 0x19F);
         result = (f32)(u32)FUN_00309250(gDatScriptCtx.source, 1);
         break;
-    case 31:
+    case DATSCRIPT_TERM_TARGET_EVASION:
         K_ASSERT(gDatScriptCtx.target != NULL, 0x1A3);
         result = (f32)(u32)FUN_00309250(gDatScriptCtx.target, 0);
         break;
-    case 32:
+    case DATSCRIPT_TERM_TARGET_DEFENSE:
         K_ASSERT(gDatScriptCtx.target != NULL, 0x1A7);
         result = (f32)(u32)FUN_00309250(gDatScriptCtx.target, 1);
         break;
-    case 33: {
+    case DATSCRIPT_TERM_LEVEL_DIFF_SCALE_BATTLE: {
         s16 sourceLevel;
         s16 targetLevel;
         s16 diff;
@@ -348,7 +345,7 @@ f32 datScriptEvalTerm(u32 term, s32 parameter)
         result = gDatScriptLevelDiffScale[diff + 0x1F];
         break;
     }
-    case 34:
+    case DATSCRIPT_TERM_ESCAPE_ATTEMPTS:
         result = (f32)(u32)gBtl->escapeAttempts;
         break;
     default:

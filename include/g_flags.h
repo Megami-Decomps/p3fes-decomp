@@ -146,7 +146,19 @@
 #define FLG_REAPER_SPAWNED                      5155 // idx 161 (1 << 3). the Reaper has been created on this floor (cleared when the enemy pop scheduler starts)
 #define FLG_MES_RW_ALLOC                        5156 // idx 161 (1 << 4). itfMes message objects allocate with RwMalloc instead of H_Malloc
 
+#define FLG_COMU_ANY_LINK_REVERSED             2439 // Provisional name: the reversal setter raises this bit; there is no reader in C to establish the global lifetime.
+#define FLG_COMU_ANY_LINK_BROKEN               2440 // Provisional name: the break setter raises this bit; there is no reader in C to establish the global lifetime.
+#define FLG_COMU_UNK_0989                      2441 // comuEventExecStep sets it on hangout step 1; a script reader is needed to know what it signals.
+#define FLG_CLND_SCHOOL_ACTIVITY_DAY           2696 // Provisional name: K_Misc_UpdateDayTypeFlags includes three holiday ranges whose activities are not all verified.
+#define FLG_CLND_DAY_OFF                       2697 // Provisional name: the complement of the morning setter's school-activity test; not the general holiday predicate.
+
 /* Flag banks addressed as base + index (or base - pcId): the aliases below are not looked up by value. */
+#define FLG_COMU_RANK_READY_BASE               1024 // Provisional name: rank flag A; set and not DONE is datHasPendingSocialLinkRankUp's predicate, but the script-side lifecycle is unknown.
+#define FLG_COMU_RANK_DONE_BASE                1040 // Provisional name: rank flag B; it excludes the rank from the pending test, but not all of its writers are identified.
+#define FLG_COMU_REVERSED_BASE                 2304 // Bank of 30, indexed by link; written by datSetSocialLinkReversedFlag.
+#define FLG_COMU_PENDING_BASE                  2336 // Provisional name: the setter stamps the date; whether the bank solely queues a reversal needs a route or script reader.
+#define FLG_COMU_BROKEN_BASE                   2368 // Bank of 30, indexed by link; written by datSetSocialLinkBrokenFlag.
+#define FLG_COMU_CALLED_BASE                   2512 // Provisional name: Comu_MarkLinkCalled runs from the phone task; the precise set of call outcomes that mark it is unverified.
 #define FLG_OPT_FIRST                           387  // idx 12 (1 << 3). First of the 7 option flags (FLG_OPT_VIBRATION ..): kwln.c and the options screen address them as FLG_OPT_FIRST + panel
 #define FLG_OPT_COUNT                           7    // Number of option flags starting at FLG_OPT_FIRST
 #define FLG_COMU_INVITED_BASE                   2400 // idx 75 (1 << 0). link 0..29: FLG_COMU_INVITED_BASE + link. The link already made its invitation at its current rank: comuEventExecStep sets it at the end of an invitation record and clears it when the link ranks up, comuSasoiCanInvite requires it clear (a bank of 30 flags)

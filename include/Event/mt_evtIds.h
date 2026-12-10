@@ -142,6 +142,25 @@ typedef enum EvtPool {
     EVT_POOL_COUNT        = 13
 } EvtPool;
 
+/* EvtMovieFile.format: evtSceneSourceBind and the scene node loaders select
+ * EvtScenePackedRecord instead of EvtSceneRecord at format 4. */
+typedef enum EvtMovieFormat {
+    EVT_MOVIE_FORMAT_PACKED = 4
+} EvtMovieFormat;
+
+/* Full type-7 resource keys, not the local ids 600 and 601 passed to
+ * MT_Scene_CreateResType07 by evtLoadCtlCamNode. */
+typedef enum EvtCameraRes {
+    EVT_CAMERA_RES_PRIMARY = 0x1e58,
+    EVT_CAMERA_RES_SECONDARY = 0x1e59
+} EvtCameraRes;
+
+/* evtSetCameraMode selects the active camera from the pair above. */
+typedef enum EvtCameraMode {
+    EVT_CAMERA_MODE_PRIMARY = 0,
+    EVT_CAMERA_MODE_SECONDARY = 1
+} EvtCameraMode;
+
 /* Section codes of the PM1 / PM2 / PM3 files (EvtMovieSection::code) that evtSceneSourceBind stores. Only the codes the binder reads are named. */
 typedef enum EvtPm1Section {
     EVT_PM1_SECTION_NODE_NAMES     = 1,    /* medium: work->names (0x20-byte rows) + count1C; the loader reads source->names[nameRefs[i].index] */

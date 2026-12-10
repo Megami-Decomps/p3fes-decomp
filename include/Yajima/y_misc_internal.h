@@ -836,12 +836,21 @@ typedef struct YUnitRadius {
 } YUnitRadius;
 extern YUnitRadius* gUnitRadiusTable; // 007ce290
 
+/* Enemy modes dispatched by Y_StParts_UpdateEneThinkProcTask and
+ * Y_StParts_UpdateEneThinkOpenField. These are distinct from YFollowerMode. */
+typedef enum YEneMode {
+    Y_ENE_MODE_PURSUIT = 3,
+    Y_ENE_MODE_WANDER = 4,
+    Y_ENE_MODE_ENGAGE = 5,
+    Y_ENE_MODE_NONE = 6
+} YEneMode;
+
 /* Collision entry returned by K_FldEvent_FindObjectWithinDist for a unit body. */
 /* Work of the unit control task "ene think proc" (0x1098 bytes, partial). */
 typedef struct YUnitCtlWork {
     char state;             /* 0x00 */
     char unitIndex;         /* 0x01 */
-    char mode;              /* 0x02 Mode of the enemy think task: 3 pursuit (Y_StParts_UpdateEnePursuitMode), 4 wander (Y_StParts_UpdateEneWanderMode), 5 Y_StParts_UpdateEneEngageMode, 6 none; Y_StParts_UpdateEneThinkProcTask switches on it, Y_StParts_SetEneMode writes it, saved as FldUnitSavedState.mode (the enemy kind is FldUnit.enemyKind) */
+    char mode;              /* 0x02 YEneMode; Y_StParts_SetEneMode writes it, saved as FldUnitSavedState.mode (the enemy kind is FldUnit.enemyKind). */
     char chaseState;            /* 0x03 Sub-state of the pursuit mode 3 (0 to 0x18; Y_StParts_UpdateEnePursuitMode): 2 to 6 and 7 to 11 are the two copies of the chase steps (func_004501b0 / func_00450b30), 0x13 to 0x16 the route chase; Y_StParts_SetEneMode clears it (YUnitWork.unk_03 is the same byte) */
     char wanderState;           /* 0x04 Sub-state of the wander mode 4 (Y_StParts_UpdateEneWanderMode and its open field twin); Y_StParts_SetEneMode clears it (YUnitWork.unk_04 is the same byte) */
     char engageState;           /* 0x05 Sub-state of the engage mode 5 (Y_StParts_UpdateEneEngageMode); Y_StParts_SetEneMode clears it, FUN_0044e530 sets it to 2 (YUnitWork.unk_05 is the same byte) */

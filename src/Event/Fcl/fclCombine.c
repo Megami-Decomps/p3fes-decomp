@@ -9,6 +9,7 @@
 #include "Event/Fcl/fclCombineIds.h"
 #include "nmCmdListIds.h"
 #include "hsndIds.h"
+#include "Event/Fcl/fclRound2Ids.h"
 
 
 
@@ -140,12 +141,12 @@ typedef struct FclCombineLoadWork {
 
 /* Retail load schedule of the fusion screen at 006A4380. */
 static const FclCombineLoadStep sFclCombineLoadSteps[6] = {
-    {7, 0, 0, "fcl_combine.pak"},
-    {2, 0, 0, NULL},
-    {1, 0, 0, NULL},
-    {3, 0, 0, "facility/msg/msg_combine.bmd"},
-    {5, 0, 0, NULL},
-    {6, 0, 0, "battle/result/brp_base.bin"}
+    {FCL_LOAD_PACKAGE, 0, 0, "fcl_combine.pak"},
+    {FCL_LOAD_SPRITE_PACK, 0, 0, NULL},
+    {FCL_LOAD_PSSTATUS, 0, 0, NULL},
+    {FCL_LOAD_MESSAGE_FILE, 0, 0, "facility/msg/msg_combine.bmd"},
+    {FCL_LOAD_TITLE_BG, 0, 0, NULL},
+    {FCL_LOAD_BRP_BASE, 0, 0, "battle/result/brp_base.bin"}
 };
 static char sFclCombineLoadPathFormat[4] = "%s";
 static const char sFclCombineEpisodeMessage[] = "facility/msg/AGS_msg_combine.bmd";
@@ -185,15 +186,15 @@ NmCallback fclCombineLoadNodeUpdate(NmContext *context, NmNode *node)
         switch (loader->phase) {
         case 0:
             switch (step->asset) {
-            case 1:
+            case FCL_LOAD_PSSTATUS:
                 bank->personaPanel = psStatusStart(bank->mainTask, 2, 5, 5);
                 break;
-            case 2: {
-                const FclShopSpritePackFile *pack = FUN_003efed0(7);
+            case FCL_LOAD_SPRITE_PACK: {
+                const FclShopSpritePackFile *pack = FUN_003efed0(FCL_SHOP_VELVET_ROOM);
                 fclSpritePackInit(pack, bank->packageRequest);
                 break;
             }
-            case 3:
+            case FCL_LOAD_MESSAGE_FILE:
                 if (bank->messageRequest != NULL) {
                     K_Assert("fclCombine.c", 0x387);
                 }
@@ -208,13 +209,13 @@ NmCallback fclCombineLoadNodeUpdate(NmContext *context, NmNode *node)
                     K_Assert("fclCombine.c", 0x393);
                 }
                 break;
-            case 4:
+            case FCL_LOAD_SCENE:
                 MT_Scene_Load(step->fieldMajor, step->fieldMinor);
                 break;
-            case 5:
+            case FCL_LOAD_TITLE_BG:
                 fclCombine003d5420(0);
                 break;
-            case 6:
+            case FCL_LOAD_BRP_BASE:
                 if (bank->brpBaseRequest != NULL) {
                     K_Assert("fclCombine.c", 0x39f);
                 }
@@ -225,7 +226,7 @@ NmCallback fclCombineLoadNodeUpdate(NmContext *context, NmNode *node)
                     K_Assert("fclCombine.c", 0x3a5);
                 }
                 break;
-            case 7:
+            case FCL_LOAD_PACKAGE:
                 if (datGetScenarioMode() != 0) {
                     sprintf(path, sFclCombineEpisodePackage, step->path);
                 } else {
@@ -238,17 +239,17 @@ NmCallback fclCombineLoadNodeUpdate(NmContext *context, NmNode *node)
             /* fallthrough */
         case 1:
             switch (step->asset) {
-            case 1:
+            case FCL_LOAD_PSSTATUS:
                 if (psStatusIsLoaded(bank->personaPanel) != 0) {
                     loaded = 1;
                 }
                 break;
-            case 2:
+            case FCL_LOAD_SPRITE_PACK:
                 if (FUN_0040e390() != 0) {
                     loaded = 1;
                 }
                 break;
-            case 3:
+            case FCL_LOAD_MESSAGE_FILE:
                 if (loaded != 0 || H_Cdvd_IsFileLoaded(bank->messageRequest) != 0) {
                     if (bank->messageRequest != NULL) {
                         bank->message = bank->messageRequest->fileMemory;
@@ -256,18 +257,18 @@ NmCallback fclCombineLoadNodeUpdate(NmContext *context, NmNode *node)
                     loaded = 1;
                 }
                 break;
-            case 4:
+            case FCL_LOAD_SCENE:
                 if (MT_Scene_TryLoadFinish() != 0) {
                     fclApplyLoadedSceneCamera(&transform);
                     loaded = 1;
                 }
                 break;
-            case 5:
+            case FCL_LOAD_TITLE_BG:
                 if (fclCombine003d54a0(0) != 0) {
                     loaded = 1;
                 }
                 break;
-            case 6:
+            case FCL_LOAD_BRP_BASE:
                 if (loaded != 0 || H_Cdvd_IsFileLoaded(bank->brpBaseRequest) != 0) {
                     if (bank->brpBaseRequest != NULL) {
                         bank->brpBaseData = bank->brpBaseRequest->fileMemory;
@@ -275,7 +276,7 @@ NmCallback fclCombineLoadNodeUpdate(NmContext *context, NmNode *node)
                     loaded = 1;
                 }
                 break;
-            case 7:
+            case FCL_LOAD_PACKAGE:
                 if (loaded != 0 || H_Cdvd_IsFileLoaded(bank->packageRequest) != 0) {
                     if (bank->packageRequest != NULL) {
                         bank->package = bank->packageRequest->fileMemory;
@@ -488,7 +489,7 @@ s32 fclCombineRootListPollConfirm(FclListRef* list)
         value = nmNodeObject(result)->key[2];
         bank = nmSeqGetExtra(gFclCombineContext);
         bank->selectedSpreadEntry = value;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
         return result->id;
     }
     return -1;
@@ -515,7 +516,7 @@ s32 fclCombineRootListPollCancel(FclListRef* list)
         fclCombineArcSwingToSelected(item->arc);
         nmListSetCursor(ctx, &ctx->list, value);
         fclCombine003d3760(item, 0, 1);
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
         FUN_003c6f50(ctx);
         return 1;
     }
@@ -641,10 +642,10 @@ NmCallback fclCombineRootListNodeUpdate(NmContext* ctx, NmNode* node)
         break;
     }
     if (nmCmdListGetMovedDown(item) != 0 || nmCmdListGetMovedUp(item) != 0) {
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
     }
     if (nmCmdListWasPagedDown(item) != 0 || nmCmdListWasPagedUp(item) != 0) {
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
     }
     return 0;
 }
@@ -1317,7 +1318,7 @@ s32 fclCombineHelpNodeInit(NmContext* ctx, NmNode* node)
 
     nmSeqGetExtra(ctx);
     work = (FclResultNodeWork*)nmSeqNodeGetWork(node);
-    work->task = fclRowMenuCreate(0);
+    work->task = fclRowMenuCreate(FCL_ROW_MENU_VELVET_TOPICS);
     work->flags = 1;
     return 0;
 }
@@ -1347,10 +1348,10 @@ NmCallback fclCombineHelpNodeUpdate(NmContext *context, NmNode *node)
         return nmStepDone;
     }
     if (nmCmdListGetMovedDown(owner) != 0 || nmCmdListGetMovedUp(owner) != 0) {
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
     }
     if (nmCmdListWasPagedDown(owner) != 0 || nmCmdListWasPagedUp(owner) != 0) {
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
     }
     switch (work->flags) {
     case 0:
@@ -1380,14 +1381,14 @@ NmCallback fclCombineHelpNodeUpdate(NmContext *context, NmNode *node)
         /* fall through */
     case 4:
         if (nmCmdListGetConfirmed(owner) != 0) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
             nmCmdListLockInput(owner);
             work->flags = 5;
             fclCombinePlayScreenPanel(bank, 1, FCL_PANEL_EXIT);
             fclCombinePlayScreenPanel(nmSeqGetExtra(gFclCombineContext), 7, FCL_PANEL_EXIT);
             FUN_0040c650(work->task);
         } else if (nmCmdListIsCancelled(owner) != 0) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             FUN_003c6f50(owner);
             work->flags = 2;
             FUN_0040c5b0(work->task);

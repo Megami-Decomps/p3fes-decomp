@@ -31,7 +31,8 @@ PLACEHOLDER = re.compile(r"^[A-Z]+_(?:[0-9A-F]{2,3}|[0-9]{4})$")
 
 # ------------------------------------------------------------------------------------------------ C text helpers
 def read(p):
-    return open(p, "rb").read().decode("latin-1")
+    with open(p, "rb") as f:
+        return f.read().decode("latin-1")
 
 
 def mask_text(t):
@@ -365,7 +366,7 @@ def load_families():
     f["hsfdid"] = Family("hsfdid", parse_enum("include/h_sfdply.h", "HSfdId"), "h_sfdply.h", zero_ok=True)
     KT = "Kernel/Kwln/kwlnTask.h"
     f["kwlnscope"] = Family("kwlnscope", parse_enum("include/" + KT, "KwlnTaskScope"), KT, zero_ok=True)
-    f["kwlnprio"] = Family("kwlnprio", parse_defines("include/" + KT, "KWLN_PRIO_(?!GATE|DRAW_FIRST|DRAW_END)"), KT)
+    f["kwlnprio"] = Family("kwlnprio", parse_defines("include/" + KT, "KWLN_PRIO_(?!GATE|DRAW_FIRST|DRAW_END|MAESTRO)"), KT)
     f["kwlnprioband"] = Family("kwlnprioband", {}, KT, bounds={0x816: "KWLN_PRIO_DRAW_FIRST", 0x1ce6: "KWLN_PRIO_DRAW_END", 0x833: "KWLN_PRIO_GATE_A_BEGIN",
                                                               0x103e: "KWLN_PRIO_GATE_A_END", 0x1064: "KWLN_PRIO_GATE_B_BEGIN", 0x1cda: "KWLN_PRIO_GATE_B_END"})
     f["kwlnflag"] = Family("kwlnflag", parse_defines("include/Kernel/Kwln/kwln.h", "KWLN_FLAG_"), "Kernel/Kwln/kwln.h", compose=True)
@@ -405,6 +406,75 @@ def load_families():
     f["mdlwpnslot"] = Family("mdlwpnslot", parse_enum("include/" + MMH, "MdlWpnSlot"), MMH, zero_ok=True)
     f["mdlhelper"] = Family("mdlhelper", parse_enum("include/" + MMH, "MdlHelperId"), MMH)
     f["mdltype"] = Family("mdltype", {k: v for k, v in parse_enum("include/" + MMH, "ModelType").items() if k != "MODEL_TYPE_MAX"}, MMH)
+    DS, CTS = "Main/Battle/Data/datScript.h", "comuTimerSequence.h"
+    f["datscriptterm"] = Family("datscriptterm", parse_enum("include/" + DS, "DatScriptTerm"), DS)
+    f["comueventno"] = Family("comueventno", parse_enum("include/" + CTS, "ComuEventNo"), CTS)
+    f["comuflagbank"] = Family("comuflagbank", {k: v for k, v in flags.items() if k.endswith("_BASE") and k.startswith("FLG_COMU_")}, "g_flags.h")
+    for fname, tag, hdr, zero_ok in (
+        ("evtmovieformat", "EvtMovieFormat", "Event/mt_evtIds.h", False),
+        ("evtcamerares", "EvtCameraRes", "Event/mt_evtIds.h", False),
+        ("evtcameramode", "EvtCameraMode", "Event/mt_evtIds.h", True),
+        ("yenemode", "YEneMode", "Yajima/y_misc_internal.h", False),
+        ("yformation", "FldFollowerFormation", "Yajima/y_misc.h", True),
+    ):
+        f[fname] = Family(fname, parse_enum("include/" + hdr, tag), hdr, zero_ok=zero_ok)
+    for fname, tag, header in (
+        ("btlactionflag", "BtlActionFlag", "Battle/btlAction.h"),
+        ("btlencountflag", "BtlEncountFlag", "Battle/battle.h"),
+        ("btlflag", "BtlFlag", "Battle/battle.h"),
+        ("btlformationplace", "BtlFormationPlaceType", "Battle/btlFormationState.h"),
+        ("btlorderflag", "BtlOrderFlag", "Battle/btlOrder.h"),
+        ("btlsoundevent", "BtlSoundEvent", "Battle/btlEfficacy.h"),
+        ("btlunitmodelmode", "BtlUnitModelMode", "Battle/btlUnit.h"),
+        ("btlvoiceselector", "BtlVoiceSelector", "Battle/btlVoice.h"),
+    ):
+        f[fname] = Family(fname, parse_enum("include/" + header, tag), header,
+                          zero_ok=fname in ("btlformationplace", "btlsoundevent"))
+    for fname, hdr, tag in (
+        ("bcmmenu", "Main/Battle/Cmd/bcm_ids.h", "BcmMenuState"),
+        ("bcmwheel", "Main/Battle/Cmd/bcm_ids.h", "BcmWheelEntry"),
+        ("bcmrow", "Main/Battle/Cmd/bcm_ids.h", "BcmActionRowType"),
+        ("bcmsupport", "Main/Battle/Cmd/bcm_ids.h", "BcmSupportRow"),
+        ("brcardstate", "Main/Battle/Result/br_cardIds.h", "BrCardState"),
+        ("brrootstate", "Main/Battle/Result/br_cardIds.h", "BrRootState"),
+    ):
+        f[fname] = Family(fname, parse_enum("include/" + hdr, tag), hdr, zero_ok=True)
+    for fname, hdr, prefix in (
+        ("bcmflag", "Main/Battle/Cmd/bcm_ids.h", "BCM_FLAG_"),
+        ("bprootflag", "Main/Battle/Panel/bp_rootIds.h", "BP_ROOT_FLAG_"),
+        ("bcmpanellist", "Main/Battle/Panel/bp_rootIds.h", "BCM_PANEL_LIST_"),
+        ("bppmainflag", "Main/Battle/Panel/bp_rootIds.h", "BPP_MAIN_FLAG_"),
+        ("brcardflag", "Main/Battle/Result/br_cardIds.h", "BR_CARD_FLAG_"),
+    ):
+        f[fname] = Family(fname, parse_defines("include/" + hdr, prefix), hdr)
+    FCL2 = "Event/Fcl/fclRound2Ids.h"
+    for fname, tag, zero in (
+        ("fc2item", "FclCmbEffItemKind", False), ("fc2cmd", "FclCmbEffCmdId", False),
+        ("fc2rowmenu", "FclRowMenuMode", True), ("fc2shopmode", "FclShopMode", True),
+        ("fc2shopnode", "FclShopNodeKind", False), ("fc2category", "FclShopItemCategory", True),
+        ("fc2ui", "NmUiSound", True), ("fc2casset", "FclCombineLoadAsset", False),
+        ("fc2sasset", "FclShopLoadAsset", False),
+    ):
+        f[fname] = Family(fname, parse_enum("include/" + FCL2, tag), FCL2, zero_ok=zero)
+    for fname, prefix in (
+        ("fc2itemflag", r"FCLCMBEFF_(?:ITEM_VISIBLE|PASS_)"), ("fc2poolflag", "FCLCMBEFF_POOL_"),
+        ("fc2workflag", "FCLCMBEFF_WORK_"), ("fc2attrs", "FCL_SHOP_ATTR_"),
+        ("fc2rowflag", "FCL_SHOP_ROW_"), ("fc2bankflag", "FCL_BANK_"),
+    ):
+        f[fname] = Family(fname, parse_defines("include/" + FCL2, prefix), FCL2)
+    f["fc2display"] = Family("fc2display", parse_enum("include/nmCmdListIds.h", "NmCmdListDisplayState"), "nmCmdListIds.h")
+    f["fc2status"] = Family("fc2status", parse_defines("include/nmCmdListIds.h", "NMCMD_STATUS_"), "nmCmdListIds.h")
+    f["r2skystate"] = Family("r2skystate", {n: v for n, v in parse_enum("include/rw/rwcore.h", "RpSkyRenderState").items() if v in (2, 3)}, "rw/rwcore.h")
+    f["r2kwlndestroy"] = Family("r2kwlndestroy", {n: v for n, v in parse_enum("include/Kernel/Kwln/kwlnTask.h", "KwlnTaskState").items() if n == "KWLNTASK_STATE_DESTROY"}, "Kernel/Kwln/kwlnTask.h")
+    f["r2maestroprio"] = Family("r2maestroprio", parse_defines("include/Kernel/Kwln/kwlnTask.h", "KWLN_PRIO_MAESTRO_"), "Kernel/Kwln/kwlnTask.h")
+    f["r2scenestate"] = Family("r2scenestate", parse_enum("src/h_cutin.c", "MaestroSceneState"), None, zero_ok=True)
+    f["r2streamstate"] = Family("r2streamstate", parse_enum("src/h_cutin.c", "MaestroStreamState"), None, zero_ok=True)
+    f["r2packstate"] = Family("r2packstate", parse_enum("include/h_maestro.h", "CampD8SpritePackState"), "h_maestro.h", zero_ok=True)
+    f["r2choicecond"] = Family("r2choicecond", parse_enum("include/frFontIds.h", "ItfMesChoiceCondition"), "frFontIds.h", zero_ok=True,
+                              bounds={3: "ITF_MES_COND_PERSONA_STRENGTH_BELOW", 12: "ITF_MES_COND_FLAG_SET_0", 17: "ITF_MES_COND_FLAG_CLEAR_0"})
+    f["r2campcategory"] = Family("r2campcategory", parse_enum("include/Camp/h_camp.h", "CampEquipmentCategory"), "Camp/h_camp.h", zero_ok=True,
+                                bounds={21: "CAMP_EQUIP_CATEGORY_COUNT"})
+    f["r2geomkind"] = Family("r2geomkind", parse_defines("include/eff_geometry_block_internal.h", "EFF_GEOMETRY_KIND_"), "eff_geometry_block_internal.h", compose=True)
     return f
 
 
@@ -1067,6 +1137,22 @@ rule("mtscene-ease-call", "call", "mtsceneease", "the ease argument of MT_Scene_
      calls=[("MT_Scene_BeginResRotate", 3), ("MT_Scene_BeginResRotateById", 3), ("MT_Scene_BeginResTimedMoveById", 3)])
 rule("adminiseq-call", "call", "adminiseq", "first argument of adminiChangeSeq: the AdminiSeqId (Y_Misc_ScrCmd_CALL_LMAP's 4 is the map sequence whose call / exit / check slots are Y_Misc_SeqCallMap / SeqExitMap / SeqCheckMap)",
      calls=[("adminiChangeSeq", 0)], files=Y_MISC)
+rule("adminiseq-comu-call", "call", "adminiseq", "adminiChangeSeq argument 0 selects the field map request (ComuFieldSeqReq) or field event request (ComuTimerSeqReq)",
+     calls=[("adminiChangeSeq", 0)], files=r"^src/(comuTimerSequence|comuFunction|datCalendar)\.c$")
+
+# Calendar, social links and battle formulas (enums-7: r2-calgd).
+rule("datscriptterm-call", "call", "datscriptterm", "datScriptEvalTerm dispatches its first argument as the formula term; argument 1 is specific to the term",
+     calls=[("datScriptEvalTerm", 0)], files=r"^src/Main/Battle/Data/dat(Calc|Script)\.c$")
+rule("datscriptterm-cmp", "cmp", "datscriptterm", "datScriptEvalTerm's switch and its shared source/target element-rate branch use the same term selector",
+     names=["term"], files=r"^src/Main/Battle/Data/datScript\.c$", func="datScriptEvalTerm")
+rule("comueventno-assign", "assign", "comueventno", "the named calendar steps write the event number of ComuTimerSeqReq or return it through comuTimerFindSchoolSceneEvent; the disc events and date/class tables establish the roles",
+     names=["eventId"], files=r"^src/comuTimerSequence\.c$", recv=r"^(?:req\.)?$",
+     func=("comuTimerStep(StartInvitation|AsaHolidayHidukeMessage|AsaHolidayMeeting|AppointmentCancelEvent|AsaStoryEvent|AsaSchoolHidukeMessage|HiruSasoi)"
+           "|comuTimerFindSchoolSceneEvent|FUN_003(bf950|bffa0|c03f0|c09a0)"))
+rule("comuflagbank-link-call", "call", "comuflagbank", "the link index plus the named flag bank is argument 0 at the social link and talk-icon flag APIs",
+     calls=[(f, 0) for f in ("datGetFlag", "datIsFlagSet", "datSetFlag", "datSetFlagOn", "datClearFlag")],
+     files=r"^src/(Main/g_data|comuFunction|Kosaka/Field/k_fldFBN)\.c$",
+     arglit=r"\s*(?:socialLink|linkId|resource->talkB->iconFlag)\s*\+\s*(?P<literal>0[xX][0-9a-fA-F]+|[0-9]+)\s*")
 
 # ------------------------------------------------------------------------------------------------ camp menu (enums-5: w5-camp)
 CAMP_REQ_FUNCS = "h_campRequestRootMenuTransition|h_campRequestMenuTransition|FUN_00122710"
@@ -1411,6 +1497,295 @@ rule("afterribbon-assign", "assign", "afterribbon", "AfPackBindResource: the 0x6
 rule("tmxformat-cmp", "cmp", "tmxformat", "uttmxCreateRasterFromTmx's `switch (tmx->pixelFormat)` / `switch (tmx->paletteFormat)`: the GS pixel storage mode numbers of the TMX header", names=["pixelFormat", "paletteFormat"],
      recv=r"tmx->$", files=UTT)
 
+# Reviewed field/event ids (enums-7).
+rule("evtmovie-format-member", "cmp", "evtmovieformat",
+     "EvtMovieFile.format from EvtSceneSource.header: 4 selects EvtScenePackedRecord in evtSceneSourceBind and the scene loaders",
+     names=["format"], recv=r"^source->header->$", files=r"^src/Event/mt_(misc|evtLoadSave)\.c$")
+rule("evtmovie-format-local", "cmp", "evtmovieformat",
+     "Local copies of EvtSceneSource.header->format in the scene node/child loaders; 4 selects packed records",
+     names=["format"], recv=r"^$", files=r"^src/Event/mt_evtLoadSave\.c$",
+     func=r"evtLoad(ChildFromRecord|UnitChildren|CtlCamNode|BustUpNodes|KomaNodes|P3EffNodes|CEventNodes|FieldObjNodes|PackUnitNodes|SceneNodes)|FUN_0038fa10")
+rule("evtcamera-res-call", "call", "evtcamerares",
+     "The two type-7 resource keys assigned by evtLoadCtlCamNode; event player and editor pass the full keys to the resource API, not local ids 600/601",
+     calls=[("MT_Scene_GetRes", 0), ("MT_Scene_SetActiveCameraRes", 0), ("MT_Scene_LinkCameraRes", 0),
+            ("FUN_003bb390", 0), ("MT_Scene_UnlinkCameraRes", 0), ("FUN_003bb400", 0)],
+     files=r"^src/Event/mt_evt(Main|Misc|Menu|LoadSave)\.c$")
+rule("evtcamera-mode-call", "call", "evtcameramode",
+     "evtSetCameraMode's second argument selects the primary or secondary event camera",
+     calls=[("evtSetCameraMode", 1), ("FUN_0038a0c0", 1)], files=r"^src/Event/mt_evt(Main|Misc|Menu|LoadSave)\.c$")
+rule("evtcamera-mode-get", "getcmp", "evtcameramode",
+     "evtGetCameraMode returns the same stored selection; evtMainToggleCameraMode switches on its result",
+     getters=["evtGetCameraMode", "FUN_0038a0b0"], files=r"^src/Event/mt_evtMain\.c$")
+rule("evtcamera-mode-select", "switchexpr", "evtcameramode",
+     "evtSetCameraMode and evtCameraApplySelection dispatch on camera mode to set the active event camera",
+     switchexprs=[r"mode"], files=r"^src/Event/mt_evtMisc\.c$",
+     func=r"evtSetCameraMode|FUN_0038a0c0|evtCameraApplySelection|FUN_0038a730")
+rule("yene-mode-call", "call", "yenemode",
+     "Y_StParts_SetEneMode(slot, mode) writes YUnitCtlWork.mode and resets the sub-states for the new mode",
+     calls=[("Y_StParts_SetEneMode", 1)], files=r"^src/Yajima/y_stparts\.c$")
+rule("yene-mode-store", "assign", "yenemode",
+     "Direct stores to the YUnitCtlWork.mode byte of a typed enemy think work pointer",
+     names=["mode"], recv=r"^(work|reset)->$", files=r"^src/Yajima/y_stparts\.c$")
+rule("yene-mode-compare", "cmp", "yenemode",
+     "YUnitCtlWork.mode dispatch in Y_StParts_UpdateEneThinkProcTask and restored pursuit mode check in its creator",
+     names=["mode"], recv=r"^work->$", files=r"^src/Yajima/y_stparts\.c$",
+     func=r"Y_StParts_(Update|Create)EneThinkProcTask")
+rule("yene-mode-open-dispatch", "switchexpr", "yenemode",
+     "Y_StParts_UpdateEneThinkOpenField dispatches on the same enemy mode byte with a signed cast",
+     switchexprs=[r"\(s8\)\s*work->mode"], files=r"^src/Yajima/y_stparts\.c$",
+     func=r"Y_StParts_UpdateEneThinkOpenField|FUN_00454110")
+rule("yformation-call", "call", "yformation",
+     "Y_Misc_SetFollowerFormation sets the formation byte, which selects gather or single-file in Y_Misc_UpdateFollowerFollowMode",
+     calls=[("Y_Misc_SetFollowerFormation", 0), ("func_00434f60", 0)], files=r"^src/(Yajima/y_misc|Kosaka/Field/k_unit)\.c$")
+rule("yformation-switch", "cmp", "yformation",
+     "Formation byte in Y_Misc_UpdateFollowerFollowMode: 0 enters the gathering steps and 1 the single-file steps",
+     names=["gYFollowerFormation", "DAT_007ce6c0"], recv=r"^$", files=r"^src/Yajima/y_misc\.c$",
+     func=r"Y_Misc_UpdateFollowerFollowMode")
+rule("yformation-store", "assign", "yformation",
+     "The follower reset stores the initial gather formation in the byte used by the follow update",
+     names=["gYFollowerFormation", "DAT_007ce6c0"], recv=r"^$", files=r"^src/Yajima/y_misc\.c$")
+
+
+rule("btlactionflag-bits", "flagbits", "btlactionflag",
+     "BtlAction.flags bit set when btlOrderUpdate takes the queued action and cleared by btlOrderFinishAction",
+     files=r"^src/Battle/btl(?:Order|Action|Support)\.c$", recv=r"^(?:action|actions\[BTLORDER_CURRENT\])->$")
+rule("btlencountflag-bits", "flagbits", "btlencountflag",
+     "BtlEncountTable.flags in btlScrCmdGetEncounterFlag20 and btlMainInitStateUnitCreate; btlSoundRequestRecord aliases the same row",
+     files=r"^src/Battle/btl(?:Efficacy|Target|Main)\.c$", recv=r"^(?:gEncountTbl\[[^\]]+\]\.|(?:effectInfo|encounter)->)$")
+rule("btlflag-global", "flagbits", "btlflag",
+     "gBtl->flags (Battle.flags, not flags2); light gate, ending state, auto-action and boss setup bits",
+     recv=r"^gBtl->$")
+rule("btlflag-local", "flagbits", "btlflag",
+     "The Battle* in btlMainUpdateSceneLights aliases gBtl; it gates updates on the light bit",
+     files=r"^src/Battle/btlMain\.c$", func=r"btlMainUpdateSceneLights", recv=r"^battle->$")
+rule("btlflag-light-snapshot", "flagbits", "btlflag",
+     "The light packet updates snapshot Battle.flags into their local flags before testing the light override bit",
+     files=r"^src/Battle/btlMain\.c$", recv=r"^$",
+     func=r"btlMainFieldColorFadePacketUpdate|FUN_0029f760|btlMainUpdateFieldLightBlendPacket|btlMainUpdateColorWorkPacket|btlMainUpdateFadePacket")
+rule("btlflag-rush-pointer", "flagbits", "btlflag",
+     "btlTargetUpdateRushToggle passes &gBtl->flags to btlTargetSetRushMode",
+     files=r"^src/Battle/btlTarget\.c$", func=r"btlTargetSetRushMode", recv=r"^$")
+rule("btlflag-rush-snapshot", "flagbits", "btlflag",
+     "The flagsValue local in btlTargetUpdateRushToggle is a copy of Battle.flags",
+     files=r"^src/Battle/btlTarget\.c$", func=r"btlTargetUpdateRushToggle", member="flagsValue", recv=r"^$")
+rule("btlflag-packet", "call", "btlflag",
+     "btlCreateSetFlagsPacket and btlCreateRemoveFlagsPacket update the Battle.flags word",
+     calls=[("btlCreateSetFlagsPacket", 0), ("btlCreateRemoveFlagsPacket", 0)])
+rule("btlformationplace-kind", "cmp", "btlformationplace",
+     "BtlFormationEffectParams.type indexes placement handlers at 0x00696490; rotation and follow-scale switches use the same value",
+     files=r"^src/Battle/btlFormation\.c$", names=["type"], recv=r"^(?:params->|entry->params\.)$")
+rule("btlorderflag-bits", "flagbits", "btlorderflag",
+     "BtlOrder.flags is set by btlOrderStart/FinishAction, and btlOrderUpdate reads enable, ready and turn-order rebuild bits",
+     recv=r"^gBtl->order\.$")
+rule("btlorderflag-snapshot", "flagbits", "btlorderflag",
+     "btlOrderUpdate reads its local flags from gBtl->order.flags",
+     files=r"^src/Battle/btlOrder\.c$", func=r"btlOrder(?:0029ae40|Update)", recv=r"^$")
+rule("btlsoundevent-call", "call", "btlsoundevent",
+     "Second argument of both APIs indexes 0x006978f0; btlTargetCreateTargetPacket forwards it to btlSoundRequestRecord",
+     calls=[("btlSoundRequestRecord", 1), ("btlTargetCreateTargetPacket", 1)])
+rule("btlsoundevent-oracle", "assign", "btlsoundevent",
+     "The result of FUN_002d5b50 is stored in the action's sound event slot and consumed by btlTargetCreateTargetPacket",
+     files=r"^src/Battle/btlTarget\.c$", func=r"FUN_002d5b50|btlSkillGetOracleEffectKind", names=["result"], recv=r"^$")
+rule("btlunitmodelmode-call", "call", "btlunitmodelmode",
+     "Second argument of btlUnitApplyModelMode / btlUnitRestoreModelMode selects inverse model changes",
+     calls=[(fn, 1) for fn in ("FUN_00287b20", "FUN_00287cf0", "btlUnitApplyModelMode", "btlUnitRestoreModelMode")])
+rule("btlunitmodelmode-switch", "cmp", "btlunitmodelmode",
+     "The btlUnitApplyModelMode / btlUnitRestoreModelMode switches on their second argument select inverse model changes",
+     files=r"^src/Battle/btlUnit\.c$", func=r"FUN_00287b20|FUN_00287cf0|btlUnitApplyModelMode|btlUnitRestoreModelMode",
+     names=["event", "mode"], recv=r"^$")
+rule("btlvoiceselector-call", "call", "btlvoiceselector",
+     "btlVoiceCreateRequestPacket takes an index into the voice selector table at 0x00697c10 in argument 2",
+     calls=[("btlVoiceCreateRequestPacket", 1)])
+rule("btlvoiceselector-condition", "assign", "btlvoiceselector",
+     "btlMainInitStateCondition passes its local integer cue (not message) to btlVoiceCreateRequestPacket",
+     files=r"^src/Battle/btlMain\.c$", func=r"btlMainInitStateCondition", names=["cue"], recv=r"^$")
+
+
+BTLB_BCM = r"^src/Main/Battle/Cmd/bcm_main\.c$"
+BTLB_BP = r"^src/Main/Battle/Panel/bp_root\.c$"
+BTLB_BR = r"^src/Main/Battle/Result/br_root\.c$"
+BTLB_SFL = r"^src/Main/Battle/Result/sfl_root\.c$"
+for kind in ("assign", "cmp"):
+    rule("bcm-menu-" + kind, kind, "bcmmenu", "BcmWork.state dispatcher and list open paths; r2 wheel/list traces",
+         files=BTLB_BCM, names=["state"], recv=r"^(?:p|work|gBcmWork)->$", usuffix=True)
+    rule("bcm-wheel-" + kind, kind, "bcmwheel", "BcmWork.commandMessageIndex follows cursor moves in the r2 wheel trace",
+         files=BTLB_BCM, names=["commandMessageIndex"], recv=r"^work->$", usuffix=True)
+    rule("br-result-state-" + kind, kind, "brrootstate", "BrRootWork.state in the result dispatcher and visit trace",
+         files=BTLB_BR, names=["state"], recv=r"^work->$", usuffix=True,
+         func=r"brRootCreateBattleResultTask|brRootUpdateBattleResultTask|brRootStartRewardPhase|func_001f0ab0|brRootAddRewardItems|brRootBeginResult")
+    rule("br-shuffle-state-" + kind, kind, "brcardstate", "BrCardWork.state in the shuffle dispatcher and r2 shuffle traces",
+         files=BTLB_BR, names=["state"], recv=r"^work->$", usuffix=True,
+         func=r"brRoot(?:Create|Update)ShuffleRootTask")
+    rule("sfl-root-state-" + kind, kind, "brcardstate", "State writes and tests of BrCardWork in sfl_root.c",
+         files=BTLB_SFL, names=["state"], recv=r"^(?:work|card)->$", usuffix=True)
+rule("bcm-menu-local", "cmp", "bcmmenu", "bcmDraw tests, and close/cancel routines switch on, a direct copy of BcmWork.state",
+     files=BTLB_BCM, names=["state"], recv=r"^$", usuffix=True,
+     func=r"bcmDraw|bcmCancelConfirmedCommand|FUN_00205410|bcmFinishPanelTransition")
+rule("bcm-wheel-refresh-switch", "switchexpr", "bcmwheel", "bcmRefreshCommandWheel loops through the wheel entries in retail row order",
+     files=BTLB_BCM, switchexprs=[r"selector"], func=r"bcmRefreshCommandWheel|FUN_00201880")
+rule("bcm-wheel-to-command", "cmp", "bcmwheel", "mode is the return of bcmGetSelectedCommand, i.e. the wheel index, in this switch only",
+     files=BTLB_BP, names=["mode"], recv=r"^$", func=r"bpRootGetCommandResult",
+     guard=r"mode\s*=\s*bcmGetSelectedCommand\(\)\s*;\s*$")
+rule("bp-command-result-state", "assign", "btlcommand", "btlEffect stores BpRootCommandResult.state into BtlTarget.commandId; Triangle shortcut is RUSH (13)",
+     files=BTLB_BP, func=r"bpRootGetCommandResult", names=["state"], recv=r"^result->$", usuffix=True)
+rule("bcm-operation-row", "switchexpr", "bcmrow", "The operation list dispatcher switches on BcmActionEntry.type, not BcmPanelRecordC.type",
+     files=BTLB_BCM, switchexprs=[r"(?:action|entry)->type", r"work->actions\[work->actionList\.selected\]\.type"])
+rule("bcm-build-operation-row", "assign", "bcmrow", "bcmBuildOperationRows writes the member and special row tags in BcmActionEntry",
+     files=BTLB_BCM, func=r"bcmBuildOperationRows", names=["type"], recv=r"^(?:row->|work->actions\[\w+\]\.)$", usuffix=True)
+rule("bcm-tactics-action-row", "switchexpr", "bcmrow", "Tactic confirmation dispatches on dispatchRow->type and the iterated BcmActionEntry row->type",
+     files=BTLB_BCM, func=r"bcmConfirmTactic(?:Target)?|FUN_002063F0|FUN_002065A0", switchexprs=[r"type", r"row->type"])
+rule("bcm-support-row", "switchexpr", "bcmsupport", "bcmCreateSupportList and the row-text/confirm routines switch on the chosen supportTypes entry",
+     files=BTLB_BCM, func=r"bcmCreateSupportList|bcmRefreshSupportRowTexts|FUN_00207010|bcmConfirmSupportCommand|FUN_00207340",
+     switchexprs=[r"\*typeEntry", r"work->supportTypes\[entryIndex\]", r"type", r"mode"])
+rule("bcm-support-row-store", "assign", "bcmsupport", "bcmCreateSupportList fills supportTypes through typeEntry",
+     files=BTLB_BCM, func=r"bcmCreateSupportList", names=["typeEntry"], recv=r"^$", usuffix=True)
+rule("bcm-tactics-id-switch", "switchexpr", "aitactic", "bcmCreateTacticsList and bcmConfirmTactic switch on the AiTactic id ordered by sBcmTacticNames",
+     files=BTLB_BCM, func=r"bcmCreateTacticsList|bcmConfirmTactic|FUN_002063F0", switchexprs=[r"id"])
+rule("bcm-assign-target-cmp", "cmp", "aitactic", "bcmCommitTactics tests the member row's tactic for Assign Target",
+     files=BTLB_BCM, func=r"bcmEndCommandInput|bcmCommitTactics|FUN_00204AF0", names=["value"], recv=r"^(?:action|entry)->$")
+rule("br-result-state-local", "switchexpr", "brrootstate", "Direct copy of BrRootWork.state in the reward dispatcher",
+     files=BTLB_BR, func=r"func_001f0d70", switchexprs=[r"state"])
+rule("sfl-root-reward-state-local", "switchexpr", "brcardstate", "sflRootBeginReward dispatches on the sampled BrCardWork.state",
+     files=BTLB_SFL, func=r"sflRootBeginReward|func_001f53a0", switchexprs=[r"state"])
+rule("bcm-work-flag", "flagbits", "bcmflag", "BcmWork.flags bits in r2 wheel, tactics, support and shortcut traces",
+     files=BTLB_BCM, recv=r"^(?:p|work|gBcmWork)->$")
+rule("bcm-flags-copy", "flagbits", "bcmflag", "flags is a direct copy of BcmWork.flags in the update input loop/lock predicate",
+     files=BTLB_BCM, func=r"bcmUpdate|bcmIsInputLocked|FUN_00201AF0", recv=r"^$")
+rule("bp-root-work-flag", "flagbits", "bprootflag", "BpRootWork.flags; command and selection lifecycle stores, plus two unidentified bits from the reviewed trace",
+     files=BTLB_BP, recv=r"^work->$")
+rule("bp-root-flags-alias", "flagbits", "bprootflag", "The unqualified flags aliases in bp_root.c are copies or first-word pointers to BpRootWork.flags",
+     files=BTLB_BP, recv=r"^$")
+rule("bcm-panel-list-bit", "flagbits", "bcmpanellist", "BcmPanel.flags2 selects the overlay union layout; each list open sets the corresponding bit",
+     files=r"^src/Main/Battle/Panel/bcm_panel\.c$", member="flags2", recv=r"^(?:base|panel|work)->$")
+rule("bpp-party-hide-bit", "flagbits", "bppmainflag", "BppMainWork.flags bits drive the party-panel slide in bppMainUpdate",
+     files=r"^src/Main/Battle/Cmd/bpp_main\.c$", recv=r"^(?:gBppMainWork|work)->$")
+rule("bpp-party-hide-copy-bit", "flagbits", "bppmainflag", "initialFlags is a direct copy of BppMainWork.flags",
+     files=r"^src/Main/Battle/Cmd/bpp_main\.c$", func=r"bppMainUpdate", member="initialFlags", recv=r"^$")
+rule("br-card-work-flag", "flagbits", "brcardflag", "BrCardWork.flags during creation, loading, the pick and reward of Shuffle Time",
+     files=BTLB_BR, recv=r"^work->$", func=r"brRoot(?:Create|Update|Shutdown)ShuffleRootTask|brRootShutdownShuffleSubsystems")
+rule("sfl-root-card-flag", "flagbits", "brcardflag", "work->flags in sfl_root.c is BrCardWork.flags, not SflCardNode.flags",
+     files=BTLB_SFL, recv=r"^work->$")
+
+
+FC2_EFFECT = r"^src/Event/Fcl/fclCombineEffect\.c$"
+FC2_FUSION = r"^src/Event/Fcl/fclCombine\.c$"
+FC2_SHOP = r"^src/Event/Fcl/fclShop\.c$"
+FC2_MISC = r"^src/Event/Fcl/fclShopMisc\.c$"
+FC2_SHOP_PAIR = r"^src/Event/Fcl/fclShop(?:Misc)?\.c$"
+FC2_BANK = r"^src/Event/Fcl/fclBankManager\.c$"
+rule("fc2item-key", "cmp", "fc2item", "The low byte of FclCmbEffItem, script command and load-request keys selects the payload family.",
+     files=FC2_EFFECT, names=["kind"], recv=r"^(?:request|item|cmd|command)->key\.$")
+rule("fc2item-node", "cmp", "fc2item", "The fusion item pool's create and destroy callbacks receive the kind via NmlistNode.kind.",
+     files=FC2_EFFECT, names=["kind"], recv=r"^node->$", func=r"FUN_00418(?:130|230)|fclCmbEffItem(?:Create|Destroy)Callback")
+rule("fc2item-scene", "bound", "fc2item", "When unpacking a scene command, fclCmbEffRunScript drops the key's high byte before pool lookup.",
+     files=FC2_EFFECT, names=["kind"], recv=r"^cmd->key\.$", func=r"FUN_0041b5c0|fclCmbEffRunScript", bounds={0x40: "FCLCMBEFF_ITEM_SCENE"})
+rule("fc2cmd-skip", "cmp", "fc2cmd", "fclCmbEffCmdMusicAndSkip updates in-progress move and rotate commands before skipping frames.",
+     files=FC2_EFFECT, names=["handler"], recv=r"^cmdNode->cmd->$")
+rule("fc2item-flags", "flagbits", "fc2itemflag", "FclCmbEffItem.flags gates visibility and the four draw passes; not the mesh or command flags.",
+     files=FC2_EFFECT, recv=r"^(?:item|panel)->$")
+rule("fc2pool-flags", "flagbits", "fc2poolflag", "fclCmbEffCmdFinish and fclCmbEffCmdAbort set the bits consumed by fclCmbEffRunScript.",
+     files=FC2_EFFECT, recv=r"^(?:work->)?pool->$")
+rule("fc2work-flags", "flagbits", "fc2workflag", "The fusion effect calc and draw tasks read and write FclCmbEffWork.flags.",
+     files=FC2_EFFECT, recv=r"^work->$")
+rule("fc2rowmenu-call", "call", "fc2rowmenu", "fclCombineHelpNodeUpdate and the shop root/help nodes select the label list for fclRowMenuCreate.",
+     files=r"^src/Event/Fcl/(?:fclCombine|fclShop)\.c$", calls=[("fclRowMenuCreate", 0)])
+rule("fc2rowmenu-mode", "cmp", "fc2rowmenu", "fclRowMenuCreate uses the mode as a label-list index; fclRowMenuDrawRows also branches on it.",
+     files=FC2_MISC, names=["mode"], recv=r"^(?:(?:work|current)->)?$", func=r"fclRowMenuCreate|FUN_0040cc30|fclRowMenuDrawRows")
+rule("fc2rowmenu-range", "bound", "fc2rowmenu", "The row menu labels are an inclusive range from Velvet topics to the Elizabeth menu.",
+     files=FC2_MISC, names=["mode"], recv=r"^$", func=r"fclRowMenuCreate",
+     bounds={0: "FCL_ROW_MENU_VELVET_TOPICS", 2: "FCL_ROW_MENU_ELIZABETH_MENU"})
+rule("fc2shop-mode", "cmp", "fc2shopmode", "FclShopMain.mode drives shop tasks and indexes the load schedule (mode 3 is the school store).",
+     files=FC2_SHOP, names=["mode"], recv=r"^(?:shop|owner|main)->$")
+rule("fc2shop-buy-node-mode", "cmp", "fc2shopmode", "The BUY update copies shop->mode to choose the shop-specific quote path.",
+     files=FC2_SHOP, names=["mode"], recv=r"^$", func=r"fclShopBuyNodeUpdate")
+rule("fc2shop-open-mode", "cmp", "fc2shopmode", "The public shop start mode selects the retail shop task and its schedule.",
+     files=FC2_SHOP, names=["mode"], recv=r"^$", func=r"fclShopStart")
+rule("fc2shop-script-mode", "cmp", "fc2shopmode", "Script mode 7 waits for or closes the separate fusion sequence; 0..6 and 8 route to shop tasks.",
+     files=FC2_MISC, names=["gFclScriptShopMode"])
+rule("fc2shop-script-open-mode", "cmp", "fc2shopmode", "The facility open command switches on the input just stored in gFclScriptShopMode.",
+     files=FC2_MISC, names=["mode"], recv=r"^$", func=r"fclShopScriptOpen")
+rule("fc2shop-buy-mode", "cmp", "fc2shopmode", "The buy list's shopMode argument or saved work field selects the shop stock and retail callback set.",
+     files=FC2_MISC, names=["shopMode"], recv=r"^(?:work->)?$")
+rule("fc2shop-pack-mode", "call", "fc2shopmode", "The fusion loader requests the same mode-7 sprite pack slot reserved for the Velvet Room.",
+     files=FC2_FUSION, func=r"fclCombineLoadNodeUpdate", calls=[("FUN_003efed0", 0), ("fclShopGetSpritePackFile", 0)])
+rule("fc2shop-node", "call", "fc2shopnode", "The node descriptor key strings establish the ids on gFclShopContext, not other Nm sequences.",
+     files=FC2_SHOP, calls=[("nmSeqCreateNode", 1)], argpat={0: r"^gFclShopContext$"})
+rule("fc2display-case", "switchexpr", "fc2display", "nmCmdListGetDisplayState masks the four display codes out of the packed status; not NmManager.state or nmCmdListUpdate results.",
+     files=FC2_SHOP_PAIR, switchexprs=[r"nmCmdListGetDisplayState\(\w+\)"])
+rule("fc2display-local", "getcmp", "fc2display", "Some shop list update callbacks hold the display result in a local before testing it.",
+     files=FC2_MISC, getters=["nmCmdListGetDisplayState"])
+rule("fc2status-mask", "mask", "fc2status", "The high part of nmCmdListGetStatus reports input state; the low part is the display state.",
+     files=r"^(?:src/nmCmdList\.c|src/Event/Fcl/fcl(?:CombineList|Shop|ShopMisc)\.c)$", andcalls=["nmCmdListGetStatus"])
+rule("fc2item-categories", "cmp", "fc2category", "Only category locals sourced from datGetItemRecord or the category bits of FclShopItem.attrs.",
+     files=FC2_MISC, names=["category"], recv=r"^$",
+     guard=r"datGetItemRecord\([^\n]+&category\)|category\s*=\s*\(s32\)\(node->item\.attrs")
+rule("fc2item-category-equip", "switchexpr", "fc2category", "The equipment draw helper switches directly on the category nibble.",
+     files=FC2_MISC, func=r"fclShopDrawEquipmentStats", switchexprs=[r"\(s32\)\(entry->item\.attrs & (?:0xf00|FCL_SHOP_ATTR_CATEGORY_MASK)\) >> 8"])
+rule("fc2item-category-sort", "switchexpr", "fc2category", "The comparison callbacks take the same category nibble from each FclShopItem.attrs.",
+     files=FC2_MISC, switchexprs=[r"\(attrs[AB] & (?:0xf00|FCL_SHOP_ATTR_CATEGORY_MASK)\) >> 8"])
+rule("fc2attrs", "flagbits", "fc2attrs", "FclShopItem.attrs is a separate word from stock and entry flags.",
+     files=FC2_SHOP_PAIR, member="attrs", recv=r"^(?:\w+(?:->|\.))*\w+(?:->|\.)$")
+rule("fc2attrs-sort", "mask", "fc2attrs", "The shop-row comparators load each row's packed attrs before masking the subtype and category.",
+     files=FC2_MISC, ands=["attrsA", "attrsB"])
+rule("fc2attrs-pack", "flagbits", "fc2attrs", "The flags accumulator in fclShopPackItemAttrs is the output item attribute word, not its input mask.",
+     files=FC2_MISC, recv=r"^$", func=r"FUN_003f1a10|fclShopPackItemAttrs")
+rule("fc2bank-flags", "flagbits", "fc2bankflag", "These receivers are FclBankSlot; ready, shown and channel are separate bits in the same S16 word.",
+     files=FC2_BANK, recv=r"^(?:slot|target|other|entry)->$")
+rule("fc2bank-copy", "flagbits", "fc2bankflag", "The s16 flags local is loaded from FclBankSlot.flags in these bank routines.",
+     files=FC2_BANK, recv=r"^$", func=r"fclBankManager(?:003cf(?:3a0|440|520|5d0)|GetShownInfo|CloseAll(?:AndFlush)?|EndHidden|IsBusy|CloseSameSide|UpdateSlots)|fclBankFindEvictableSlot")
+rule("fc2rowfl-stock", "flagbits", "fc2rowflag", "The list row carries sale, highlight and limit bits, distinct from stock-entry flags in the same functions.",
+     files=FC2_MISC, recv=r"^row->$", func=r"FUN_003f(?:2320|8180|f460)|fclShop(?:ApplyStockDiscount|AddStockRowItems|AddEntryListItems|ListDrawRowShown|ListDrawRowWeapon|DrawSlidingStock|MarkChangedOfferRows)")
+rule("fc2rowfl-entry", "flagbits", "fc2rowflag", "Refresh and drawing work with the flags of a FclShopListNode, not a skill or request node.",
+     files=FC2_MISC, recv=r"^entry->$", func=r"fclShopRefreshRowState|fclShopDrawListRow")
+rule("fc2rowfl-local", "flagbits", "fc2rowflag", "The flags local is copied from the entry in fclShopRefreshRowState.",
+     files=FC2_MISC, recv=r"^$", func=r"fclShopRefreshRowState")
+rule("fc2rowfl-node", "flagbits", "fc2rowflag", "The node local has type FclShopListNode in the new-row marker and equipment row builder.",
+     files=FC2_MISC, recv=r"^node->$", func=r"FUN_003f3dc0|fclShopMarkNewRows|fclShopAddOwnedEquipRows")
+rule("fc2rowfl-update", "flagbits", "fc2rowflag", "These shop sequence updates read the flags of the typed selection from the item list.",
+     files=FC2_SHOP, recv=r"^(?:row|item|itemRow)->$", func=r"fclShop(?:Buy|Sell|ArmsCombine)NodeUpdate")
+rule("fc2ui-cue", "call", "fc2ui", "The fourth argument chooses the facility UI cue for the common SE bank with both other selectors zero.",
+     files=r"^src/Event/Fcl/fcl(?:Shop|ShopMisc|Combine|CombineList)\.c$", calls=[("sdkSndStartStream", 3)],
+     argpat={0: r"^\s*(?:HSND_BANK_COMMON_SE|0)\s*$", 1: r"^\s*0\s*$", 2: r"^\s*0\s*$"})
+rule("fc2combine-asset", "cmp", "fc2casset", "fclCombineLoadNodeUpdate uses combine assets 4 scene, 5 title and 6 battle-result base.",
+     files=FC2_FUSION, names=["asset"], recv=r"^step->$", func=r"fclCombineLoadNodeUpdate")
+rule("fc2shop-asset", "cmp", "fc2sasset", "fclShopLoadNodeUpdate uses shop assets 4 message window, 5 scene and 6 BG layout.",
+     files=FC2_SHOP, names=["asset"], recv=r"^step->$", func=r"fclShopLoadNodeUpdate")
+
+# The explicit C table and shop nodes[kind - 1] edits need no generic rule. The former changes only the first
+# member of each Fcl{Shop,Combine}LoadStep, and the latter folds the proven node id minus one, not a node count.
+
+
+R2_CUTIN = r"^src/h_cutin\.c$"
+R2_MAESTRO_SCENES = "func_00115f00|H_Maestro_UpdatePerEfect0DrawTask|func_001167f0|H_Maestro_UpdatePerEfect1DrawTask"
+R2_MAESTRO_STREAM = "H_Maestro_UpdateCutInPlayerTask|func_001114b0|H_Maestro_IsCutInLoaded|func_00111530|H_Maestro_StartCutIn"
+R2_CAMP_PACK_UPDATE = "func_00112110|campD8UpdateSpritePack"
+R2_CAMP_LIST = r"^src/Camp/_(?:h_camp_comu|h_camp_fr_status)\.c$"
+rule("r2-sky-state", "call", "r2skystate", "RpSkyRenderStateSet dispatches 2 to GS ALPHA_1 and 3 to GS TEST_1 in rwcore.c", calls=[("RpSkyRenderStateSet", 0)],
+     files=r"^src/(?:h_cutin|h_permixefc|h_perefect2|itfPanel|fmGslCont|Graphics/Model/mdlEffect|Main/OpEd/op_menu)\.c$")
+rule("r2-task-destroy", "getcmp", "r2kwlndestroy", "kwlnTaskGetState returns KwlnTaskState; 3 means DESTROY (H_Maestro_UpdatePerEfect0DrawTask already uses the name)", getters=["kwlnTaskGetState"],
+     files=r"^src/(?:Camp/[^/]+|h_cutin|h_fade|h_permixefc|h_perefect2|itfPanel|Main/OpEd/[^/]+|Kernel/h_fileSetup)\.c$")
+rule("r2-maestro-prio", "call", "r2maestroprio", "The recurring 0x18bd Camp priority slot used by H_Maestro_CreateTask, without inferring names for the neighboring slots", calls=[("H_Maestro_CreateTask", 1)], files=r"^src/Camp/")
+rule("r2-maestro-scene-cmp", "cmp", "r2scenestate", "PerEfect0 and PerEfect1 wait for their cut-in players at WAIT_LOAD and park at READY", names=["state"], recv=r"^work->$", files=R2_CUTIN, func=R2_MAESTRO_SCENES)
+rule("r2-maestro-scene-assign", "assign", "r2scenestate", "Stores to MaestroSceneWork and MaestroPartWork state in the update callbacks", names=["state"], recv=r"^work->$", files=R2_CUTIN, func=R2_MAESTRO_SCENES)
+rule("r2-maestro-stream-cmp", "cmp", "r2streamstate", "The cut-in player parent task reads archive entries before making a draw child; this is not the draw child's state", names=["state"], recv=r"^work->$", files=R2_CUTIN, func=R2_MAESTRO_STREAM)
+rule("r2-maestro-stream-assign", "assign", "r2streamstate", "Stores to MaestroStreamWork.state in the update callback and the start API", names=["state"], recv=r"^work->$", files=R2_CUTIN, func=R2_MAESTRO_STREAM)
+rule("r2-sprite-pack-cmp", "cmp", "r2packstate", "campD8UpdateSpritePack switches on MaestroBlobNode.state, from request to loaded", names=["state"], recv=r"^node->$", files=R2_CUTIN, func=R2_CAMP_PACK_UPDATE)
+rule("r2-sprite-pack-assign", "assign", "r2packstate", "Stores to MaestroBlobNode.state in campD8UpdateSpritePack", names=["state"], recv=r"^node->$", files=R2_CUTIN, func=R2_CAMP_PACK_UPDATE)
+rule("r2-choice-cond-switch", "cmp", "r2choicecond", "First command operand of FRFONT_TAG_HIDE_CHOICE_IF; each arm consumes a different condition selector", names=["operation"], files=r"^src/frTagTable\.c$", func="itfMesCmdHideChoiceIf")
+rule("r2-choice-cond-base", "sub", "r2choicecond", "The first selector of each consecutive stat or flag-bank range gives the base for its zero-based index", names=["operation"], files=r"^src/frTagTable\.c$", func="itfMesCmdHideChoiceIf")
+rule("r2-camp-category-switch", "switchexpr", "r2campcategory", "These item-list switches consume the lowest set equipment type bit index, not the raw equipment mask in target lists",
+     switchexprs=[r"campEquipmentEntry\(work, entry\)->categoryMask", r"(?:list->entries\[item\]|work->entries\[work->firstVisibleEntry \+ cursor\])\.categoryMask"], files=R2_CAMP_LIST)
+rule("r2-camp-category-count", "bound", "r2campcategory", "The scans of the equipment type masks and counts have 21 entries (not the 32-bit width in h_campGetEquipmentCategoryIndex)", names=["category"], files=r"^src/Camp/_h_camp_comu\.c$")
+rule("r2-geom-kind-create", "assign", "r2geomkind", "PTank and multipart geometry creators set different combinations of flags in the shared prefix", names=["kind"], recv=r"^(?:block|clone)->$", files=MDL_EFF,
+     func="FUN_003234f0|GeometryCreatePTankBlock|GeometryCreateMultiPart")
+rule("r2-geom-kind-source", "flagbits", "r2geomkind", "GeometryCloneBlock and GeometryBlockDestroy test the PTank clone-from-source flag", member="kind", recv=r"^(?:self|block)->$", files=MDL_EFF, func="GeometryCloneBlock|GeometryBlockDestroy")
+# Also applied manually: casted GS ALPHA_1/TEST_1 payloads, casted scene/pack fields,
+# direct dereference in campD8IsSpritePackLoaded, typed geometry consumers, and
+# the 16-bit geometry clear masks. Existing mdltype / gstpos / gstfade rules
+# cover the stale proposals; mdltype-call should accept mdlCreateAttachedWpn
+# and mdlCreateAttachedWpnFromPath too after the reviewed function rename.
+
+
 # ------------------------------------------------------------------------------------------------ site finders
 class Edit:
     def __init__(self, rule, path, start, end, old, new, line, family):
@@ -1501,13 +1876,21 @@ def find_calls(path, t, m, rules):
                 continue
             a, b = spans[idx]
             text = t[a:b]
-            s = text.strip()
+            if r.get("arglit"):
+                matched = re.fullmatch(r["arglit"], m[a:b])
+                if not matched:
+                    continue
+                start, end = matched.span("literal")
+                s = text[start:end]
+            else:
+                s = text.strip()
+                start = text.find(s)
+                end = start + len(s)
             if not is_lit(s):
                 continue
             if any(not re.search(pat_, t[spans[k][0]:spans[k][1]]) for k, pat_ in r.get("argpat", {}).items() if k < len(spans)):
                 continue
-            off = a + text.index(s)
-            yield r, off, off + len(s), s
+            yield r, a + start, a + end, s
 
 
 def chain_ok(r, chain):
@@ -2047,6 +2430,7 @@ FAMILY_INCLUDE = {"evtnode": EVT_IDS, "evtunitmode": EVT_IDS, "evtcevent": EVT_I
                   "brpreward": "Main/OpEd/op_fade_mid.h", "personalearn": "Main/Battle/Data/datPersonaTypes.h",
                   "mtsceneease": "Scene/mt_scene.h",
                   "fldmajorrange": "Kosaka/Field/k_majorIds.h",
+                  "datscriptterm": "Main/Battle/Data/datScript.h", "comueventno": "comuTimerSequence.h", "comuflagbank": "g_flags.h",
                   "sflcardtype": "Main/Social/sfl_ids.h", "sflcardstate": "Main/Social/sfl_ids.h", "sflpanelmode": "Main/Social/sfl_ids.h",
                   "sflgroundmode": "Main/Social/sfl_ids.h", "comukind": "comuSasoiData.h", "comustate": "comuSasoiData.h",
                   "aigesstate": "datCalendar.h", "calcond": "datCalendarCondition.h", "moonphase": "datCalendar.h", "hpad": "h_pad.h",
@@ -2061,6 +2445,28 @@ FAMILY_INCLUDE = {"evtnode": EVT_IDS, "evtunitmode": EVT_IDS, "evtcevent": EVT_I
                   "calday": "datCalendar.h", "pc": "pcId.h", "actionstate": "Battle/btlAction.h", "btlstate": "Battle/btlMain.h", "camstate": "Battle/btlCamera.h",
                   "pc": "pcId.h", "skill": "GameIds/skillIds.h", "persona": "GameIds/personaIds.h", "char": "GameIds/charIds.h",
                   "item": "GameIds/itemIds.h", "arcana": "GameIds/arcanaIds.h", "element": "GameIds/elementIds.h",
+    "evtmovieformat": EVT_IDS, "evtcamerares": EVT_IDS, "evtcameramode": EVT_IDS,
+    "yenemode": "Yajima/y_misc_internal.h", "yformation": "Yajima/y_misc.h",
+    "btlactionflag": "Battle/btlAction.h",
+    "btlencountflag": "Battle/battle.h",
+    "btlflag": "Battle/battle.h",
+    "btlformationplace": "Battle/btlFormationState.h",
+    "btlorderflag": "Battle/btlOrder.h",
+    "btlsoundevent": "Battle/btlEfficacy.h",
+    "btlunitmodelmode": "Battle/btlUnit.h",
+    "btlvoiceselector": "Battle/btlVoice.h",
+    "bcmmenu": "Main/Battle/Cmd/bcm_ids.h", "bcmwheel": "Main/Battle/Cmd/bcm_ids.h",
+    "bcmrow": "Main/Battle/Cmd/bcm_ids.h", "bcmsupport": "Main/Battle/Cmd/bcm_ids.h",
+    "bcmflag": "Main/Battle/Cmd/bcm_ids.h", "bprootflag": "Main/Battle/Panel/bp_rootIds.h",
+    "bcmpanellist": "Main/Battle/Panel/bp_rootIds.h", "bppmainflag": "Main/Battle/Panel/bp_rootIds.h",
+    "brcardflag": "Main/Battle/Result/br_cardIds.h", "brcardstate": "Main/Battle/Result/br_cardIds.h",
+    "brrootstate": "Main/Battle/Result/br_cardIds.h",
+    **dict.fromkeys(("fc2item", "fc2cmd", "fc2rowmenu", "fc2shopmode", "fc2shopnode", "fc2category", "fc2ui", "fc2casset", "fc2sasset",
+                     "fc2itemflag", "fc2poolflag", "fc2workflag", "fc2attrs", "fc2rowflag", "fc2bankflag"), "Event/Fcl/fclRound2Ids.h"),
+    "fc2display": "nmCmdListIds.h", "fc2status": "nmCmdListIds.h",
+    "r2skystate": "rw/rwcore.h", "r2kwlndestroy": "Kernel/Kwln/kwlnTask.h", "r2maestroprio": "Kernel/Kwln/kwlnTask.h",
+    "r2scenestate": None, "r2streamstate": None, "r2packstate": "h_maestro.h", "r2choicecond": "frFontIds.h",
+    "r2campcategory": "Camp/h_camp.h", "r2geomkind": "eff_geometry_block_internal.h",
                   "badstatus": "Main/Battle/Data/datUnit.h", "affinity": "GameIds/elementIds.h"}
 
 

@@ -331,7 +331,7 @@ void* h_campUpdateTask(KwlnTask* task)
         work->state = 6;
         break;
     case 6:
-        if (kwlnTaskGetState(work->screenTask) == 3) {
+        if (kwlnTaskGetState(work->screenTask) == KWLNTASK_STATE_DESTROY) {
             work->screenTask = NULL;
             work->state = 2;
         }
@@ -341,7 +341,7 @@ void* h_campUpdateTask(KwlnTask* task)
         work->state = 10;
         break;
     case 10:
-        if (kwlnTaskGetState(work->screenTask) == 3) {
+        if (kwlnTaskGetState(work->screenTask) == KWLNTASK_STATE_DESTROY) {
             work->screenTask = NULL;
             work->state = 2;
         }
@@ -353,7 +353,7 @@ void* h_campUpdateTask(KwlnTask* task)
         work->state = 12;
         break;
     case 12:
-        if (kwlnTaskGetState(work->activeScreenTask) == 3) {
+        if (kwlnTaskGetState(work->activeScreenTask) == KWLNTASK_STATE_DESTROY) {
             work->activeScreenTask = NULL;
             work->needsRootRedraw = 1;
             work->state = 2;
@@ -368,7 +368,7 @@ void* h_campUpdateTask(KwlnTask* task)
         work->state = 14;
         break;
     case 14:
-        if (kwlnTaskGetState(work->activeScreenTask) == 3) {
+        if (kwlnTaskGetState(work->activeScreenTask) == KWLNTASK_STATE_DESTROY) {
             work->activeScreenTask = NULL;
             work->needsRootRedraw = 1;
             work->state = 2;
@@ -381,7 +381,7 @@ void* h_campUpdateTask(KwlnTask* task)
         work->state = 16;
         break;
     case 16:
-        if (kwlnTaskGetState(work->activeScreenTask) == 3) {
+        if (kwlnTaskGetState(work->activeScreenTask) == KWLNTASK_STATE_DESTROY) {
             work->activeScreenTask = NULL;
             work->needsRootRedraw = 1;
             work->state = 2;
@@ -392,7 +392,7 @@ void* h_campUpdateTask(KwlnTask* task)
         work->state = 18;
         break;
     case 18:
-        if (kwlnTaskGetState(work->activeScreenTask) == 3) {
+        if (kwlnTaskGetState(work->activeScreenTask) == KWLNTASK_STATE_DESTROY) {
             if (datGetFlag(FLG_CAMP_PORTAL_ITEM_USED) != 0) {
                 return KWLNTASK_STOP;
             }
@@ -406,7 +406,7 @@ void* h_campUpdateTask(KwlnTask* task)
         work->state = 20;
         break;
     case 20:
-        if (kwlnTaskGetState(work->activeScreenTask) == 3) {
+        if (kwlnTaskGetState(work->activeScreenTask) == KWLNTASK_STATE_DESTROY) {
             work->activeScreenTask = NULL;
             work->needsRootRedraw = 1;
             work->state = 2;
@@ -2523,7 +2523,7 @@ void h_campUpdateMainMenuAnimation(KwlnTask* task)
         child = work->childTasks[0];
         if (child == NULL) {
             work->activeAnimation = H_Maestro_CreateTask(
-                task, 0x18BD, "camp/main_all/if_c_mai01.anm");
+                task, KWLN_PRIO_MAESTRO_18BD, "camp/main_all/if_c_mai01.anm");
             work->animationState = 1;
             return;
         }
@@ -2585,7 +2585,7 @@ void h_campUpdateStatusMainAnimation(KwlnTask* task)
         return;
     case 2:
         work->activeAnimation = H_Maestro_CreateTask(
-            task, 0x18BD, "camp/status/anm/if_c_sta01.anm");
+            task, KWLN_PRIO_MAESTRO_18BD, "camp/status/anm/if_c_sta01.anm");
         work->animationState = 3;
         return;
     case 3:
@@ -2642,7 +2642,7 @@ void h_campUpdateStatusDetailAnimation(KwlnTask* task)
     switch (work->animationState) {
     case 0:
         work->activeAnimation = H_Maestro_CreateTask(
-            task, 0x18BD, "camp/status/anm/if_c_sta07.anm");
+            task, KWLN_PRIO_MAESTRO_18BD, "camp/status/anm/if_c_sta07.anm");
         work->animationState = 1;
         return;
     case 1:
@@ -2699,7 +2699,7 @@ void h_campUpdateStatusPersonaAnimation(KwlnTask* task)
     switch (work->animationState) {
     case 0:
         work->activeAnimation = H_Maestro_CreateTask(
-            task, 0x18BD, "camp/status/anm/if_c_sta09.anm");
+            task, KWLN_PRIO_MAESTRO_18BD, "camp/status/anm/if_c_sta09.anm");
         work->animationState = 1;
         return;
     case 1:
@@ -2881,7 +2881,7 @@ void h_campUpdateItemMainAnimation(KwlnTask* task)
         return;
     case 2:
         work->activeAnimation = H_Maestro_CreateTask(
-            task, 0x18BD, "camp/item/anm/i_c_ite01.anm");
+            task, KWLN_PRIO_MAESTRO_18BD, "camp/item/anm/i_c_ite01.anm");
         work->animationState = 3;
         return;
     case 3:
@@ -2932,7 +2932,7 @@ void h_campUpdateItemDetailAnimation(KwlnTask* task)
     switch (work->animationState) {
     case 0:
         work->activeAnimation = H_Maestro_CreateTask(
-            task, 0x18BD, "camp/item/anm/i_c_ite02.anm");
+            task, KWLN_PRIO_MAESTRO_18BD, "camp/item/anm/i_c_ite02.anm");
         work->animationState = 1;
         return;
     case 1:
@@ -3022,7 +3022,7 @@ void h_campUpdateItemsToEquipmentAnimation(KwlnTask* task)
     switch (work->animationState) {
     case 0:
         work->activeAnimation = H_Maestro_CreateTask(
-            task, 0x18BD, "camp/item/anm/i_c_ite03.anm");
+            task, KWLN_PRIO_MAESTRO_18BD, "camp/item/anm/i_c_ite03.anm");
         work->animationState = 1;
         return;
     case 1:
@@ -3068,7 +3068,7 @@ void h_campUpdateEquipmentToItemsAnimation(KwlnTask* task)
     switch (work->animationState) {
     case 0:
         work->activeAnimation = H_Maestro_CreateTask(
-            task, 0x18BD, "camp/item/anm/i_c_ite08.anm");
+            task, KWLN_PRIO_MAESTRO_18BD, "camp/item/anm/i_c_ite08.anm");
         work->animationState = 1;
         return;
     case 1:
@@ -3113,7 +3113,7 @@ void h_campUpdateItemsToKeyItemsAnimation(KwlnTask* task)
     switch (work->animationState) {
     case 0:
         work->activeAnimation = H_Maestro_CreateTask(
-            task, 0x18BD, "camp/item/anm/i_c_ite06.anm");
+            task, KWLN_PRIO_MAESTRO_18BD, "camp/item/anm/i_c_ite06.anm");
         work->animationState = 1;
         return;
     case 1:
@@ -3158,7 +3158,7 @@ void h_campUpdateKeyItemsToItemsAnimation(KwlnTask* task)
     switch (work->animationState) {
     case 0:
         work->activeAnimation = H_Maestro_CreateTask(
-            task, 0x18BD, "camp/item/anm/i_c_ite05.anm");
+            task, KWLN_PRIO_MAESTRO_18BD, "camp/item/anm/i_c_ite05.anm");
         work->animationState = 1;
         return;
     case 1:
@@ -3203,7 +3203,7 @@ void h_campUpdateEquipmentToKeyItemsAnimation(KwlnTask* task)
     switch (work->animationState) {
     case 0:
         work->activeAnimation = H_Maestro_CreateTask(
-            task, 0x18BD, "camp/item/anm/i_c_ite04.anm");
+            task, KWLN_PRIO_MAESTRO_18BD, "camp/item/anm/i_c_ite04.anm");
         work->animationState = 1;
         return;
     case 1:
@@ -3248,7 +3248,7 @@ void h_campUpdateKeyItemsToEquipmentAnimation(KwlnTask* task)
     switch (work->animationState) {
     case 0:
         work->activeAnimation = H_Maestro_CreateTask(
-            task, 0x18BD, "camp/item/anm/i_c_ite07.anm");
+            task, KWLN_PRIO_MAESTRO_18BD, "camp/item/anm/i_c_ite07.anm");
         work->animationState = 1;
         return;
     case 1:
@@ -3294,7 +3294,7 @@ void h_campUpdateSocialMainAnimation(KwlnTask* task)
     switch (work->animationState) {
     case 0:
         work->activeAnimation = H_Maestro_CreateTask(
-            task, 0x18BD, "camp/commu/anm/i_c_com01.anm");
+            task, KWLN_PRIO_MAESTRO_18BD, "camp/commu/anm/i_c_com01.anm");
         work->animationState = 1;
         return;
     case 1:
@@ -3345,7 +3345,7 @@ void h_campUpdateSocialDetailAnimation(KwlnTask* task)
     switch (work->animationState) {
     case 0:
         work->activeAnimation = H_Maestro_CreateTask(
-            task, 0x18BD, "camp/commu/anm/i_c_com02.anm");
+            task, KWLN_PRIO_MAESTRO_18BD, "camp/commu/anm/i_c_com02.anm");
         work->animationState = 1;
         return;
     case 1:
@@ -3447,7 +3447,7 @@ void h_campUpdateSkillMainAnimation(KwlnTask* task)
         return;
     case 2:
         work->activeAnimation = H_Maestro_CreateTask(
-            task, 0x18BD, "camp/skill/anm/if_c_skl01.anm");
+            task, KWLN_PRIO_MAESTRO_18BD, "camp/skill/anm/if_c_skl01.anm");
         work->animationState = 3;
         return;
     case 3:
@@ -3505,7 +3505,7 @@ void h_campUpdateEquipMainAnimation(KwlnTask* task)
         return;
     case 2:
         work->activeAnimation = H_Maestro_CreateTask(
-            task, 0x18BD, "camp/EQUIP/anm/if_c_equ01.anm");
+            task, KWLN_PRIO_MAESTRO_18BD, "camp/EQUIP/anm/if_c_equ01.anm");
         work->animationState = 3;
         return;
     case 3:
@@ -3556,7 +3556,7 @@ void h_campUpdateSkillDetailAnimation(KwlnTask* task)
     switch (work->animationState) {
     case 0:
         work->activeAnimation = H_Maestro_CreateTask(
-            task, 0x18BD, "camp/skill/anm/if_c_skl02.anm");
+            task, KWLN_PRIO_MAESTRO_18BD, "camp/skill/anm/if_c_skl02.anm");
         work->animationState = 1;
         return;
     case 1:
@@ -3606,7 +3606,7 @@ void h_campUpdateEquipDetailAnimation(KwlnTask* task)
     switch (work->animationState) {
     case 0:
         work->activeAnimation = H_Maestro_CreateTask(
-            task, 0x18BD, "camp/EQUIP/anm/if_c_equ02.anm");
+            task, KWLN_PRIO_MAESTRO_18BD, "camp/EQUIP/anm/if_c_equ02.anm");
         work->animationState = 1;
         return;
     case 1:
@@ -3742,7 +3742,7 @@ void h_campUpdatePersonaMainAnimation(KwlnTask* task)
         return;
     case 2:
         work->activeAnimation = H_Maestro_CreateTask(
-            task, 0x18BD, "camp/persona/anm/if_c_per01.anm");
+            task, KWLN_PRIO_MAESTRO_18BD, "camp/persona/anm/if_c_per01.anm");
         work->animationState = 3;
         return;
     case 3:
@@ -3794,7 +3794,7 @@ void h_campUpdatePersonaDetailAnimation(KwlnTask* task)
     switch (work->animationState) {
     case 0:
         work->activeAnimation = H_Maestro_CreateTask(
-            task, 0x18BD, "camp/persona/anm/if_c_per02.anm");
+            task, KWLN_PRIO_MAESTRO_18BD, "camp/persona/anm/if_c_per02.anm");
         work->animationState = 1;
         return;
     case 1:
@@ -3890,7 +3890,7 @@ void h_campUpdateSystemMainAnimation(KwlnTask* task)
         return;
     case 2:
         work->activeAnimation = H_Maestro_CreateTask(
-            task, 0x18BD, "camp/system/anm/if_c_sys01.anm");
+            task, KWLN_PRIO_MAESTRO_18BD, "camp/system/anm/if_c_sys01.anm");
         work->animationState = 3;
         return;
     case 3:

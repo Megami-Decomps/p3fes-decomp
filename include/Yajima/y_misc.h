@@ -80,6 +80,13 @@ s16 FUN_0043a9d0(char user, char target, char mode);
 void FUN_0043bf50(KwlnTask *task);
 KwlnTask* Y_Misc_CreateTreasureFreeProcTask(void *arg);
 
+/* Y_Misc_SetFollowerFormation selects the formation dispatch in
+ * Y_Misc_UpdateFollowerFollowMode: gather enters steps 7..9, single file 10..12. */
+typedef enum FldFollowerFormation {
+    Y_FOLLOWER_FORMATION_GATHER = 0,
+    Y_FOLLOWER_FORMATION_SINGLE_FILE = 1
+} FldFollowerFormation;
+
 void func_00434f60(u8 value);
 
 #endif

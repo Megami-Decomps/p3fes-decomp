@@ -135,10 +135,10 @@ void* comuTimerStepStartInvitation(KwlnTask* task)
             datSetActiveSocialLink(gComuTimerInvitingLinkId);
             invitingLink = gComuTimerInvitingLinkId;
             memset(&req, 0, sizeof(req));
-            req.eventId = 0x329;
+            req.eventId = COMU_EVENT_NO_INVITATION;
             req.variantId = 1;
             req.subVariantId = invitingLink;
-            adminiChangeSeq(3, &req, sizeof(req), 0);
+            adminiChangeSeq(ADMINI_SEQ_FIELD2, &req, sizeof(req), 0);
             work->state = 2;
         }
         break;
@@ -190,10 +190,10 @@ void* FUN_003bf950(KwlnTask* task)
     case 1:
         if (ComuTimerWork_Tick(work) == 1) {
             memset(&req, 0, sizeof(req));
-            req.eventId = 0x32b;
+            req.eventId = COMU_EVENT_NO_HOLIDAY_HIDUKE_MESSAGE;
             req.variantId = 1;
             req.subVariantId = 0;
-            adminiChangeSeq(3, &req, 0x1c, 0);
+            adminiChangeSeq(ADMINI_SEQ_FIELD2, &req, 0x1c, 0);
             work->state = 2;
         }
         break;
@@ -227,10 +227,10 @@ void* comuTimerStepAsaHolidayMeeting(KwlnTask* task)
     case 1:
         if (ComuTimerWork_Tick(work)) {
             memset(&req, 0, sizeof(req));
-            req.eventId = 0x328;
+            req.eventId = COMU_EVENT_NO_HOLIDAY_WAKEUP;
             req.variantId = 1;
             req.subVariantId = 0;
-            adminiChangeSeq(3, &req, 0x1c, 0);
+            adminiChangeSeq(ADMINI_SEQ_FIELD2, &req, 0x1c, 0);
             work->state = 2;
         }
         break;
@@ -263,10 +263,10 @@ void* comuTimerStepAppointmentCancelEvent(KwlnTask* task)
     case 1:
         linkId = DAT_007ce674;
         memset(&req, 0, sizeof(req));
-        req.eventId = 0x32a;
+        req.eventId = COMU_EVENT_NO_APPOINTMENT_CANCEL_TEXT;
         req.variantId = 1;
         req.subVariantId = linkId;
-        adminiChangeSeq(3, &req, 0x1c, 0);
+        adminiChangeSeq(ADMINI_SEQ_FIELD2, &req, 0x1c, 0);
         work->state = 2;
         break;
     case 2:
@@ -383,7 +383,7 @@ u32 FUN_003bffa0(u32* eventId, u32* argument1, u32* argument2)
         }
     }
     if (found == 1) {
-        *eventId = 0x322;
+        *eventId = COMU_EVENT_NO_MORNING_SCENE_A;
         *argument1 = 1;
         *argument2 = eventArgument;
         return 1;
@@ -398,7 +398,7 @@ u32 FUN_003bffa0(u32* eventId, u32* argument1, u32* argument2)
         }
     }
     if (found == 1) {
-        *eventId = 0x323;
+        *eventId = COMU_EVENT_NO_MORNING_SCENE_B;
         *argument1 = 1;
         *argument2 = eventArgument;
         return 1;
@@ -421,7 +421,7 @@ u32 FUN_003bffa0(u32* eventId, u32* argument1, u32* argument2)
         s32 choice = eligible[FUN_00395200(matchCount)];
         u32 argument = randomA[choice].argument;
         if (mtMiscRandomPercentBelow(20) == 1) {
-            *eventId = 0x322;
+            *eventId = COMU_EVENT_NO_MORNING_SCENE_A;
             *argument1 = 1;
             *argument2 = argument;
             return 1;
@@ -449,7 +449,7 @@ u32 FUN_003bffa0(u32* eventId, u32* argument1, u32* argument2)
             s32 choice = eligible[FUN_00395200(secondaryCount)];
             u32 argument = randomB[choice].argument;
             if (mtMiscRandomPercentBelow(20) == 1) {
-                *eventId = 0x323;
+                *eventId = COMU_EVENT_NO_MORNING_SCENE_B;
                 *argument1 = 1;
                 *argument2 = argument;
                 return 1;
@@ -481,10 +481,10 @@ void* FUN_003c03f0(KwlnTask* task)
     case 1:
         if (ComuTimerWork_Tick(work)) {
             memset(&req, 0, sizeof(req));
-            req.eventId = 0x8c;
+            req.eventId = COMU_EVENT_NO_STORY_BRIEFING;
             req.variantId = 4;
             req.subVariantId = 0;
-            adminiChangeSeq(3, &req, 0x1c, 0);
+            adminiChangeSeq(ADMINI_SEQ_FIELD2, &req, 0x1c, 0);
             work->state = 2;
         }
         break;
@@ -527,7 +527,7 @@ void* comuTimerStepAsaAprilAssemblies(KwlnTask* task)
                 reqApr21.eventId = 0x8d;
                 reqApr21.variantId = 1;
                 reqApr21.subVariantId = 0;
-                adminiChangeSeq(3, &reqApr21, 0x1c, 0);
+                adminiChangeSeq(ADMINI_SEQ_FIELD2, &reqApr21, 0x1c, 0);
                 work->state = 2;
             } else if (month == CALENDAR_MONTH_APRIL && day == 0x1b) {
                 datSetFlagOn(FLG_EVENT_APR_27_STARTED);
@@ -536,7 +536,7 @@ void* comuTimerStepAsaAprilAssemblies(KwlnTask* task)
                 reqApr27.eventId = 0x6f;
                 reqApr27.variantId = 2;
                 reqApr27.subVariantId = 0;
-                adminiChangeSeq(3, &reqApr27, 0x1c, 0);
+                adminiChangeSeq(ADMINI_SEQ_FIELD2, &reqApr27, 0x1c, 0);
                 work->state = 2;
             } else {
                 work->state = 3;
@@ -590,7 +590,7 @@ void* FUN_003c07c0(KwlnTask* task)
                 req.eventId = reqEventId;
                 req.variantId = reqParam1;
                 req.subVariantId = reqParam2;
-                adminiChangeSeq(3, &req, 0x1c, 0);
+                adminiChangeSeq(ADMINI_SEQ_FIELD2, &req, 0x1c, 0);
                 work->state = 2;
             }
         }
@@ -625,10 +625,10 @@ void* FUN_003c09a0(KwlnTask* task)
         if (ComuTimerWork_Tick(work)) {
             uGpffffb980 = 0;
             memset(&req, 0, sizeof(req));
-            req.eventId = 0x321;
+            req.eventId = COMU_EVENT_NO_SCHOOL_HIDUKE_MESSAGE;
             req.variantId = 1;
             req.subVariantId = 0;
-            adminiChangeSeq(3, &req, 0x1c, 0);
+            adminiChangeSeq(ADMINI_SEQ_FIELD2, &req, 0x1c, 0);
             work->state = 2;
         }
         break;
@@ -686,7 +686,7 @@ void* comuTimerStepEnterYourRoom(KwlnTask* task)
         req.minorId = 1;
         req.unk_04 = 0;
         req.altMinorId = 0;
-        adminiChangeSeq(2, &req, 0x1c, 0);
+        adminiChangeSeq(ADMINI_SEQ_FIELD, &req, 0x1c, 0);
         work->state = 1;
         break;
     case 1:
@@ -803,7 +803,7 @@ void* comuTimerStepClass(KwlnTask* task)
                 req.eventId = reqEventId;
                 req.variantId = reqParam1;
                 req.subVariantId = reqParam2;
-                adminiChangeSeq(3, &req, 0x1c, 0);
+                adminiChangeSeq(ADMINI_SEQ_FIELD2, &req, 0x1c, 0);
                 work->state = 2;
             } else {
                 return KWLNTASK_STOP;
@@ -849,10 +849,10 @@ void* comuTimerStepHiruSasoi(KwlnTask* task)
         break;
     case 2:
         memset(&req, 0, sizeof(req));
-        req.eventId = 0x32c;
+        req.eventId = COMU_EVENT_NO_LUNCH_INVITATION;
         req.variantId = 2;
         req.subVariantId = 0;
-        adminiChangeSeq(3, &req, 0x1c, 0);
+        adminiChangeSeq(ADMINI_SEQ_FIELD2, &req, 0x1c, 0);
         work->state = 3;
         break;
     case 3:
@@ -888,7 +888,7 @@ void* comuTimerStepEnterClassroom2F(KwlnTask* task)
         req.minorId = 3;
         req.unk_04 = 2;
         req.altMinorId = 0;
-        adminiChangeSeq(2, &req, 0x1c, 0);
+        adminiChangeSeq(ADMINI_SEQ_FIELD, &req, 0x1c, 0);
         work->state = 1;
         break;
     case 1:
@@ -975,14 +975,14 @@ void* FUN_003c15d0(KwlnTask* task)
                 reqA.eventId = 0x334;
                 reqA.variantId = 1;
                 reqA.subVariantId = linkId;
-                adminiChangeSeq(3, &reqA, 0x1c, 0);
+                adminiChangeSeq(ADMINI_SEQ_FIELD2, &reqA, 0x1c, 0);
                 break;
             case 1:
                 memset(&reqB, 0, sizeof(reqB));
                 reqB.eventId = 0x335;
                 reqB.variantId = 1;
                 reqB.subVariantId = linkId;
-                adminiChangeSeq(3, &reqB, 0x1c, 0);
+                adminiChangeSeq(ADMINI_SEQ_FIELD2, &reqB, 0x1c, 0);
                 break;
             }
             work->state = 2;
@@ -1045,14 +1045,14 @@ void* comuTimerStepYoruEnterDorm(KwlnTask* task)
                 reqA.minorId = 1;
                 reqA.unk_04 = 5;
                 reqA.altMinorId = 0;
-                adminiChangeSeq(2, &reqA, 0x1c, 0);
+                adminiChangeSeq(ADMINI_SEQ_FIELD, &reqA, 0x1c, 0);
             } else {
                 memset(&reqB, 0, sizeof(reqB));
                 reqB.majorId = 7;
                 reqB.minorId = 2;
                 reqB.unk_04 = 0;
                 reqB.altMinorId = 0;
-                adminiChangeSeq(2, &reqB, 0x1c, 0);
+                adminiChangeSeq(ADMINI_SEQ_FIELD, &reqB, 0x1c, 0);
             }
             work->state = 2;
         }

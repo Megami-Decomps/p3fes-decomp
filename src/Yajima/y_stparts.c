@@ -3732,7 +3732,7 @@ void* Y_StParts_UpdateEneThinkProcTask(KwlnTask* task)
 
     work = task->workData;
     if (!Y_UnitCtl_IsUnitActive(work)) {
-        work->mode = 6;
+        work->mode = Y_ENE_MODE_NONE;
     }
     if (work->paused == 1) {
         return KWLNTASK_CONTINUE;
@@ -3747,17 +3747,17 @@ void* Y_StParts_UpdateEneThinkProcTask(KwlnTask* task)
         return KWLNTASK_CONTINUE;
     }
     switch (work->mode) {
-    case 3:
+    case Y_ENE_MODE_PURSUIT:
         Y_StParts_UpdateEnePursuitMode(task);
         gUnitCtlState[work->unitIndex] = 1;
         break;
-    case 4:
+    case Y_ENE_MODE_WANDER:
         Y_StParts_UpdateEneWanderMode(task);
         break;
-    case 5:
+    case Y_ENE_MODE_ENGAGE:
         Y_StParts_UpdateEneEngageMode(task);
         break;
-    case 6:
+    case Y_ENE_MODE_NONE:
         break;
     }
     return KWLNTASK_CONTINUE;
@@ -3785,9 +3785,9 @@ KwlnTask *Y_StParts_CreateEneThinkProcTask(KwlnTask *parent, char slot)
     task = kwlnTaskCreateWithAutoPriority(parent, 10, "ene think proc", Y_StParts_UpdateEneThinkProcTask,
                                           Y_StParts_DestroyEneThinkProcTask, work);
     work->state = 0;
-    work->mode = 4;
+    work->mode = Y_ENE_MODE_WANDER;
     if (gFldUnitsEc[slot].enemyKind == FLDENEMY_KIND_REAPER) {
-        work->mode = 3;
+        work->mode = Y_ENE_MODE_PURSUIT;
         work->ctlTask = K_FldFrame_CreateDeathSeTask(task, &gFldUnitsEc[slot]);
     }
     work->chaseState = 0;
@@ -3801,10 +3801,10 @@ KwlnTask *Y_StParts_CreateEneThinkProcTask(KwlnTask *parent, char slot)
         work->startX = gFldUnitsEc[slot].savedState.packedSpawnParams % 0x10;
         work->mode = gFldUnitsEc[slot].savedState.mode;
         if (gFldUnitsEc[slot].enemyKind == FLDENEMY_KIND_GOLD) {
-            if (work->mode == 3) {
+            if (work->mode == Y_ENE_MODE_PURSUIT) {
                 work->chaseState = 0x11;
             }
-        } else if (work->mode == 3) {
+        } else if (work->mode == Y_ENE_MODE_PURSUIT) {
             work->unk_07 = 0;
             work->chaseState = 1;
         }
@@ -3940,7 +3940,7 @@ void Y_StParts_UpdateEneWanderMode(KwlnTask *task)
         break;
     case 8:
         if (K_FldFrame_GetMovePointCount(gFldUnitsEc[work->unitIndex].moverTask) == 0) {
-            Y_StParts_SetEneMode(work->unitIndex, 4);
+            Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_WANDER);
             gUnitCtlState[work->unitIndex] = 0;
         }
         break;
@@ -4051,7 +4051,7 @@ void Y_StParts_UpdateEneWanderModeOpenField(KwlnTask *task)
                 row = smapWorldToRow(((YUnitData *)gFldUnitsEc[work->unitIndex].placement)->position);
                 cellB = K_FldFrame_CtlGetPos(gFldUnitsEc[work->unitIndex].resrc->collisCtlTask);
                 if (row == smapWorldToRow(cellB)) {
-                    Y_StParts_SetEneMode(work->unitIndex, 4);
+                    Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_WANDER);
                     gUnitCtlState[work->unitIndex] = 0;
                     return;
                 }
@@ -4060,7 +4060,7 @@ void Y_StParts_UpdateEneWanderModeOpenField(KwlnTask *task)
         break;
     case 9:
         if (work->unk_07 <= 0) {
-            Y_StParts_SetEneMode(work->unitIndex, 3);
+            Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_PURSUIT);
             return;
         }
         work->unk_07 = work->unk_07 - 1;
@@ -4287,7 +4287,7 @@ void Y_StParts_UpdateEnePursuitMode(KwlnTask *task)
                 if (FldEvent_HasLineOfSight(mdlGetMatrix(gFldUnitsEc[work->unitIndex].resrc->mdl),
                                                 K_FldFrame_CtlGetPos(gFldUnitsPc[work->targetPc].resrc->collisCtlTask), radius->sightFov,
                                                 radius->sightDist) == 1) {
-                    Y_StParts_SetEneMode(work->unitIndex, 5);
+                    Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_ENGAGE);
                     gUnitCtlState[work->unitIndex] = 1;
                     K_FldFrame_ClearMovePoints(gFldUnitsEc[work->unitIndex].moverTask);
                     K_FldFrame_SetDeathSeRunning(work->ctlTask, 1);
@@ -4322,7 +4322,7 @@ void Y_StParts_UpdateEnePursuitMode(KwlnTask *task)
                 if (FldEvent_HasLineOfSight(mdlGetMatrix(gFldUnitsEc[work->unitIndex].resrc->mdl),
                                                 K_FldFrame_CtlGetPos(gFldUnitsPc[work->targetPc].resrc->collisCtlTask), radius->sightFov,
                                                 radius->sightDist) == 1) {
-                    Y_StParts_SetEneMode(work->unitIndex, 5);
+                    Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_ENGAGE);
                     gUnitCtlState[work->unitIndex] = 1;
                     K_FldFrame_ClearMovePoints(gFldUnitsEc[work->unitIndex].moverTask);
                     K_FldFrame_SetDeathSeRunning(work->ctlTask, 1);
@@ -4368,7 +4368,7 @@ void Y_StParts_UpdateEnePursuitMode(KwlnTask *task)
         return;
     case 25:
         if (K_FldFrame_GetMovePointCount(gFldUnitsEc[work->unitIndex].moverTask) == 0) {
-            Y_StParts_SetEneMode(work->unitIndex, 4);
+            Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_WANDER);
             gUnitCtlState[work->unitIndex] = 0;
         }
         break;
@@ -4438,7 +4438,7 @@ void Y_StParts_UpdateEnePursuitModeOpenField(KwlnTask *task)
                 }
                 work->unk_08 = radius->unk_28;
             } else {
-                Y_StParts_SetEneMode(work->unitIndex, 4);
+                Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_WANDER);
                 gUnitCtlState[work->unitIndex] = 0;
                 return;
             }
@@ -4450,7 +4450,7 @@ void Y_StParts_UpdateEnePursuitModeOpenField(KwlnTask *task)
             if (FldEvent_HasLineOfSight(mdlGetMatrix(gFldUnitsEc[work->unitIndex].resrc->mdl),
                                         K_FldFrame_CtlGetPos(gFldUnitsPc[0].resrc->collisCtlTask), radius->sightFov,
                                         radius->unk_04) == 1) {
-                Y_StParts_SetEneMode(work->unitIndex, 5);
+                Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_ENGAGE);
                 return;
             }
             if (K_FldFrame_GetMovePointCount(gFldUnitsEc[work->unitIndex].moverTask) == 0) {
@@ -4467,13 +4467,13 @@ void Y_StParts_UpdateEnePursuitModeOpenField(KwlnTask *task)
         break;
     case 4:
         if (FUN_00454400(K_FldFrame_CtlGetPos(gFldUnitsPc[0].resrc->collisCtlTask), work->unitIndex) == 0) {
-            Y_StParts_SetEneMode(work->unitIndex, 4);
+            Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_WANDER);
             gUnitCtlState[work->unitIndex] = 0;
             return;
         }
         if (Y_StParts_IsWithinDistance(K_FldFrame_CtlGetPos(gFldUnitsEc[work->unitIndex].resrc->collisCtlTask),
                          K_FldFrame_CtlGetPos(gFldUnitsPc[0].resrc->collisCtlTask), 3.0f * radius->sightDist) == 0) {
-            Y_StParts_SetEneMode(work->unitIndex, 4);
+            Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_WANDER);
             gUnitCtlState[work->unitIndex] = 0;
             return;
         }
@@ -4485,7 +4485,7 @@ void Y_StParts_UpdateEnePursuitModeOpenField(KwlnTask *task)
         if (FldEvent_HasLineOfSight(mdlGetMatrix(gFldUnitsEc[work->unitIndex].resrc->mdl),
                                     K_FldFrame_CtlGetPos(gFldUnitsPc[0].resrc->collisCtlTask), radius->sightFov,
                                     radius->unk_04) == 1) {
-            Y_StParts_SetEneMode(work->unitIndex, 5);
+            Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_ENGAGE);
             return;
         }
         if (K_FldFrame_GetMovePointCount(gFldUnitsEc[work->unitIndex].moverTask) == 0) {
@@ -4503,7 +4503,7 @@ void Y_StParts_UpdateEnePursuitModeOpenField(KwlnTask *task)
         if (FldEvent_HasLineOfSight(mdlGetMatrix(gFldUnitsEc[work->unitIndex].resrc->mdl),
                                     K_FldFrame_CtlGetPos(gFldUnitsPc[0].resrc->collisCtlTask), radius->sightFov,
                                     radius->unk_04) == 1) {
-            Y_StParts_SetEneMode(work->unitIndex, 5);
+            Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_ENGAGE);
             return;
         }
         if (K_FldFrame_GetMovePointCount(gFldUnitsEc[work->unitIndex].moverTask) == 0) {
@@ -4520,7 +4520,7 @@ void Y_StParts_UpdateEnePursuitModeOpenField(KwlnTask *task)
         return;
     case 25:
         if (K_FldFrame_GetMovePointCount(gFldUnitsEc[work->unitIndex].moverTask) == 0) {
-            Y_StParts_SetEneMode(work->unitIndex, 4);
+            Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_WANDER);
             gUnitCtlState[work->unitIndex] = 0;
         }
         break;
@@ -4552,7 +4552,7 @@ void Y_StParts_UpdateEneEngageMode(KwlnTask *task)
             }
         } else if (func_001d8d80(&gFldUnitsPc[work->targetPc]) == 0) {
             if (datUnitIsGenusDefeated(gFldUnitsPc[work->targetPc].genusBase) == 1) {
-                Y_StParts_SetEneMode(work->unitIndex, 4);
+                Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_WANDER);
                 gUnitCtlState[work->unitIndex] = 0;
             } else {
                 work->battleTask = func_001d8b00(task, &gFldUnitsPc[work->targetPc], &gFldUnitsEc[work->unitIndex]);
@@ -4568,15 +4568,15 @@ void Y_StParts_UpdateEneEngageMode(KwlnTask *task)
     case 1:
         if (kwlnTaskExists(work->battleTask) == 0) {
             if (Y_UnitCtl_IsUnitActive(work) == 0) {
-                work->mode = 6;
+                work->mode = Y_ENE_MODE_NONE;
                 return;
             }
             if (gFldUnitsEc[work->unitIndex].enemyKind == FLDENEMY_KIND_REAPER) {
                 K_FldFrame_SetDeathSeRunning(work->ctlTask, 0);
-                Y_StParts_SetEneMode(work->unitIndex, 3);
+                Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_PURSUIT);
                 return;
             }
-            Y_StParts_SetEneMode(work->unitIndex, 4);
+            Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_WANDER);
             gUnitCtlState[work->unitIndex] = 0;
             return;
         }
@@ -4591,25 +4591,25 @@ void Y_StParts_UpdateEneEngageMode(KwlnTask *task)
             work->engageState = 3;
             return;
         }
-        Y_StParts_SetEneMode(work->unitIndex, 4);
+        Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_WANDER);
         gUnitCtlState[work->unitIndex] = 0;
         if (gFldUnitsEc[work->unitIndex].enemyKind == FLDENEMY_KIND_REAPER) {
             K_FldFrame_SetDeathSeRunning(work->ctlTask, 0);
-            Y_StParts_SetEneMode(work->unitIndex, 3);
+            Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_PURSUIT);
             return;
         }
         break;
     case 3:
         if (kwlnTaskExists(work->battleTask) == 0) {
             if (Y_UnitCtl_IsUnitActive(work) == 0) {
-                work->mode = 6;
+                work->mode = Y_ENE_MODE_NONE;
                 return;
             }
-            Y_StParts_SetEneMode(work->unitIndex, 4);
+            Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_WANDER);
             gUnitCtlState[work->unitIndex] = 0;
             if (gFldUnitsEc[work->unitIndex].enemyKind == FLDENEMY_KIND_REAPER) {
                 K_FldFrame_SetDeathSeRunning(work->ctlTask, 0);
-                Y_StParts_SetEneMode(work->unitIndex, 3);
+                Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_PURSUIT);
             }
         }
         break;
@@ -4622,7 +4622,7 @@ void FUN_0044e530(FldUnit *row, s8 value)
     YUnitCtlWork *work;
 
     work = row->thinkTask->workData;
-    work->mode = 5;
+    work->mode = Y_ENE_MODE_ENGAGE;
     work->engageState = 2;
     work->targetPc = value;
 }
@@ -4802,7 +4802,7 @@ s8 Y_StParts_PickEneWanderDirection(KwlnTask *task)
             attempts = 0;
             found = 1;
             reset = task->workData;
-            reset->mode = 4;
+            reset->mode = Y_ENE_MODE_WANDER;
             reset->wanderState = 5;
         }
     } while (found == 0);
@@ -4922,13 +4922,13 @@ u32 FUN_0044f300(char slot)
                     if (K_FldEvent_WillEnemyEngage(&gFldUnitsEc[work->unitIndex]) == 1) {
                         if (id != 0) {
                             if ((s8)FUN_00437e20(id) == 1) {
-                                Y_StParts_SetEneMode(work->unitIndex, 3);
+                                Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_PURSUIT);
                                 work->targetPc = id;
                                 result = 1;
                                 gUnitCtlState[work->unitIndex] = 1;
                             }
                         } else {
-                            Y_StParts_SetEneMode(work->unitIndex, 3);
+                            Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_PURSUIT);
                             work->targetPc = id;
                             result = 1;
                             gUnitCtlState[work->unitIndex] = 1;
@@ -4937,7 +4937,7 @@ u32 FUN_0044f300(char slot)
                         work->targetPc = id;
                         result = 1;
                         gUnitCtlState[work->unitIndex] = 1;
-                        Y_StParts_SetEneMode(work->unitIndex, 3);
+                        Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_PURSUIT);
                         work->chaseState = 0x18;
                     }
                 }
@@ -4953,13 +4953,13 @@ u32 FUN_0044f300(char slot)
                         if (gFldUnitsEc[work->unitIndex].enemyKind == FLDENEMY_KIND_GOLD) {
                             if (id != 0) {
                                 if ((s8)FUN_00437e20(id) == 1) {
-                                    Y_StParts_SetEneMode(work->unitIndex, 3);
+                                    Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_PURSUIT);
                                     work->targetPc = id;
                                     result = 1;
                                     gUnitCtlState[work->unitIndex] = 1;
                                 }
                             } else {
-                                Y_StParts_SetEneMode(work->unitIndex, 3);
+                                Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_PURSUIT);
                                 work->targetPc = id;
                                 result = 1;
                                 gUnitCtlState[work->unitIndex] = 1;
@@ -4967,13 +4967,13 @@ u32 FUN_0044f300(char slot)
                         } else if (K_FldEvent_WillEnemyEngage(&gFldUnitsEc[work->unitIndex]) == 1) {
                             if (id != 0) {
                                 if ((s8)FUN_00437e20(id) == 1) {
-                                    Y_StParts_SetEneMode(work->unitIndex, 3);
+                                    Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_PURSUIT);
                                     work->targetPc = id;
                                     result = 1;
                                     gUnitCtlState[work->unitIndex] = 1;
                                 }
                             } else {
-                                Y_StParts_SetEneMode(work->unitIndex, 3);
+                                Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_PURSUIT);
                                 work->targetPc = id;
                                 result = 1;
                                 gUnitCtlState[work->unitIndex] = 1;
@@ -4982,7 +4982,7 @@ u32 FUN_0044f300(char slot)
                             work->targetPc = id;
                             result = 1;
                             gUnitCtlState[work->unitIndex] = 1;
-                            Y_StParts_SetEneMode(work->unitIndex, 3);
+                            Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_PURSUIT);
                             work->chaseState = 0x18;
                         }
                     }
@@ -5037,13 +5037,13 @@ s8 Y_StParts_DetectParty(KwlnTask *task)
                             direction = K_FldEvent_FindNearestPcIndex(&gFldUnitsEc[work->unitIndex], radius->sightDist);
                             if (gFldUnitsEc[work->unitIndex].enemyKind == FLDENEMY_KIND_GOLD) {
                                 if (i != 0 && (s8)FUN_00437e20(i) == 1) {
-                                    Y_StParts_SetEneMode(work->unitIndex, 3);
+                                    Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_PURSUIT);
                                     work->targetPc = direction;
                                     result = 1;
                                     gUnitCtlState[work->unitIndex] = 1;
                                     break;
                                 } else if (K_FldEvent_IsUnitWithinDistOfHero(&gFldUnitsEc[work->unitIndex], radius->sightDist) == 1) {
-                                    Y_StParts_SetEneMode(work->unitIndex, 3);
+                                    Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_PURSUIT);
                                     work->targetPc = 0;
                                     result = 1;
                                     gUnitCtlState[work->unitIndex] = 1;
@@ -5052,14 +5052,14 @@ s8 Y_StParts_DetectParty(KwlnTask *task)
                             } else if (K_FldEvent_WillEnemyEngage(&gFldUnitsEc[work->unitIndex]) == 1) {
                                 if (i != 0) {
                                     if ((s8)FUN_00437e20(i) == 1) {
-                                        Y_StParts_SetEneMode(work->unitIndex, 3);
+                                        Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_PURSUIT);
                                         work->targetPc = direction;
                                         result = 1;
                                         gUnitCtlState[work->unitIndex] = 1;
                                         break;
                                     }
                                 } else if (K_FldEvent_IsUnitWithinDistOfHero(&gFldUnitsEc[work->unitIndex], radius->sightDist) == 1) {
-                                    Y_StParts_SetEneMode(work->unitIndex, 3);
+                                    Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_PURSUIT);
                                     work->targetPc = 0;
                                     result = 1;
                                     gUnitCtlState[work->unitIndex] = 1;
@@ -5071,7 +5071,7 @@ s8 Y_StParts_DetectParty(KwlnTask *task)
                                         work->targetPc = i;
                                         gUnitCtlState[work->unitIndex] = 1;
                                         result = 1;
-                                        Y_StParts_SetEneMode(work->unitIndex, 3);
+                                        Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_PURSUIT);
                                         work->chaseState = 0x18;
                                         break;
                                     }
@@ -5079,7 +5079,7 @@ s8 Y_StParts_DetectParty(KwlnTask *task)
                                     work->targetPc = 0;
                                     gUnitCtlState[work->unitIndex] = 1;
                                     result = 1;
-                                    Y_StParts_SetEneMode(work->unitIndex, 3);
+                                    Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_PURSUIT);
                                     work->chaseState = 0x18;
                                     break;
                                 }
@@ -5118,7 +5118,7 @@ s32 Y_StParts_DetectHeroOpenField(KwlnTask *task)
         position = K_FldFrame_CtlGetPos(gFldUnitsPc[0].resrc->collisCtlTask);
         if (FldEvent_HasLineOfSight(matrix, &position, radius->sightFov, radius->sightDist) == 1) {
             if (K_FldEvent_WillEnemyEngage(&gFldUnitsEc[work->unitIndex]) == 1) {
-                Y_StParts_SetEneMode(work->unitIndex, 3);
+                Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_PURSUIT);
                 work->targetPc = 0;
                 result = 1;
                 gUnitCtlState[work->unitIndex] = 1;
@@ -5126,7 +5126,7 @@ s32 Y_StParts_DetectHeroOpenField(KwlnTask *task)
                 work->targetPc = 0;
                 result = 1;
                 gUnitCtlState[work->unitIndex] = 1;
-                Y_StParts_SetEneMode(work->unitIndex, 3);
+                Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_PURSUIT);
                 work->chaseState = 0x18;
             }
         }
@@ -5174,7 +5174,7 @@ void FUN_004501b0(char slot)
                 }
                 work->unk_08 = radius->unk_28;
             } else {
-                Y_StParts_SetEneMode(work->unitIndex, 4);
+                Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_WANDER);
                 gUnitCtlState[work->unitIndex] = 0;
                 return;
             }
@@ -5186,7 +5186,7 @@ void FUN_004501b0(char slot)
             if (FldEvent_HasLineOfSight(mdlGetMatrix(gFldUnitsEc[work->unitIndex].resrc->mdl),
                                             K_FldFrame_CtlGetPos(gFldUnitsPc[work->targetPc].resrc->collisCtlTask), radius->sightFov,
                                             radius->unk_04) == 1) {
-                Y_StParts_SetEneMode(work->unitIndex, 5);
+                Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_ENGAGE);
                 return;
             }
             if (K_FldFrame_GetMovePointCount(gFldUnitsEc[work->unitIndex].moverTask) == 0) {
@@ -5203,13 +5203,13 @@ void FUN_004501b0(char slot)
         break;
     case 4:
         if (FUN_00454400(K_FldFrame_CtlGetPos(gFldUnitsPc[work->targetPc].resrc->collisCtlTask), work->unitIndex) == 0) {
-            Y_StParts_SetEneMode(work->unitIndex, 4);
+            Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_WANDER);
             gUnitCtlState[work->unitIndex] = 0;
             return;
         }
         if (Y_StParts_IsWithinDistance(K_FldFrame_CtlGetPos(gFldUnitsEc[work->unitIndex].resrc->collisCtlTask),
                          K_FldFrame_CtlGetPos(gFldUnitsPc[work->targetPc].resrc->collisCtlTask), 3.0f * radius->sightDist) == 0) {
-            Y_StParts_SetEneMode(work->unitIndex, 4);
+            Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_WANDER);
             gUnitCtlState[work->unitIndex] = 0;
             return;
         }
@@ -5221,7 +5221,7 @@ void FUN_004501b0(char slot)
         if (FldEvent_HasLineOfSight(mdlGetMatrix(gFldUnitsEc[work->unitIndex].resrc->mdl),
                                         K_FldFrame_CtlGetPos(gFldUnitsPc[work->targetPc].resrc->collisCtlTask), radius->sightFov,
                                         radius->unk_04) == 1) {
-            Y_StParts_SetEneMode(work->unitIndex, 5);
+            Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_ENGAGE);
             return;
         }
         if (K_FldFrame_GetMovePointCount(gFldUnitsEc[work->unitIndex].moverTask) == 0) {
@@ -5239,7 +5239,7 @@ void FUN_004501b0(char slot)
         if (FldEvent_HasLineOfSight(mdlGetMatrix(gFldUnitsEc[work->unitIndex].resrc->mdl),
                                         K_FldFrame_CtlGetPos(gFldUnitsPc[work->targetPc].resrc->collisCtlTask), radius->sightFov,
                                         radius->unk_04) == 1) {
-            Y_StParts_SetEneMode(work->unitIndex, 5);
+            Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_ENGAGE);
             return;
         }
         if (K_FldFrame_GetMovePointCount(gFldUnitsEc[work->unitIndex].moverTask) == 0) {
@@ -5302,7 +5302,7 @@ void FUN_00450b30(char slot)
             if (FldEvent_HasLineOfSight(mdlGetMatrix(gFldUnitsEc[work->unitIndex].resrc->mdl),
                                             K_FldFrame_CtlGetPos(gFldUnitsPc[work->targetPc].resrc->collisCtlTask), radius->sightFov,
                                             radius->unk_04) == 1) {
-                Y_StParts_SetEneMode(work->unitIndex, 5);
+                Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_ENGAGE);
                 return;
             }
             if (K_FldFrame_GetMovePointCount(gFldUnitsEc[work->unitIndex].moverTask) == 0) {
@@ -5319,13 +5319,13 @@ void FUN_00450b30(char slot)
         break;
     case 9:
         if (FUN_00454400(K_FldFrame_CtlGetPos(gFldUnitsPc[work->targetPc].resrc->collisCtlTask), work->unitIndex) == 0) {
-            Y_StParts_SetEneMode(work->unitIndex, 4);
+            Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_WANDER);
             gUnitCtlState[work->unitIndex] = 0;
             return;
         }
         if (Y_StParts_IsWithinDistance(K_FldFrame_CtlGetPos(gFldUnitsEc[work->unitIndex].resrc->collisCtlTask),
                          K_FldFrame_CtlGetPos(gFldUnitsPc[work->targetPc].resrc->collisCtlTask), 3.0f * radius->sightDist) == 0) {
-            Y_StParts_SetEneMode(work->unitIndex, 4);
+            Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_WANDER);
             gUnitCtlState[work->unitIndex] = 0;
             return;
         }
@@ -5337,7 +5337,7 @@ void FUN_00450b30(char slot)
         if (FldEvent_HasLineOfSight(mdlGetMatrix(gFldUnitsEc[work->unitIndex].resrc->mdl),
                                         K_FldFrame_CtlGetPos(gFldUnitsPc[work->targetPc].resrc->collisCtlTask), radius->sightFov,
                                         radius->unk_04) == 1) {
-            Y_StParts_SetEneMode(work->unitIndex, 5);
+            Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_ENGAGE);
             return;
         }
         if (K_FldFrame_GetMovePointCount(gFldUnitsEc[work->unitIndex].moverTask) == 0) {
@@ -5355,7 +5355,7 @@ void FUN_00450b30(char slot)
         if (FldEvent_HasLineOfSight(mdlGetMatrix(gFldUnitsEc[work->unitIndex].resrc->mdl),
                                         K_FldFrame_CtlGetPos(gFldUnitsPc[work->targetPc].resrc->collisCtlTask), radius->sightFov,
                                         radius->unk_04) == 1) {
-            Y_StParts_SetEneMode(work->unitIndex, 5);
+            Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_ENGAGE);
             return;
         }
         if (K_FldFrame_GetMovePointCount(gFldUnitsEc[work->unitIndex].moverTask) == 0) {
@@ -6103,19 +6103,19 @@ void FUN_00454110(KwlnTask *task)
 
     work = task->workData;
     switch ((s8)work->mode) {
-    case 3:
+    case Y_ENE_MODE_PURSUIT:
         Y_StParts_UpdateEnePursuitModeOpenField(task);
         break;
-    case 4:
+    case Y_ENE_MODE_WANDER:
         Y_StParts_UpdateEneWanderModeOpenField(task);
         break;
-    case 5:
+    case Y_ENE_MODE_ENGAGE:
         K_FldFrame_ClearMovePoints(gFldUnitsEc[(s8)work->unitIndex].moverTask);
         K_FldFrame_SetMovePathMode(gFldUnitsEc[(s8)work->unitIndex].moverTask, 0);
         DAT_007ce6f4 = (s8)work->unitIndex;
         DAT_007ce6f0 = 0;
         break;
-    case 6:
+    case Y_ENE_MODE_NONE:
         break;
     default:
         break;

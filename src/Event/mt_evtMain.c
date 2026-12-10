@@ -1142,7 +1142,7 @@ void FUN_003625e0(EvtEventWork* unused)
     RwMatrix matrix;
     Resrc* res;
 
-    if (FUN_0038a0b0(unused) == 1 && (res = MT_Scene_GetRes(0x1e59)) != NULL) {
+    if (FUN_0038a0b0(unused) == EVT_CAMERA_MODE_SECONDARY && (res = MT_Scene_GetRes(EVT_CAMERA_RES_SECONDARY)) != NULL) {
         matrix.at.z = 1.0f;
         matrix.up.y = 1.0f;
         matrix.right.x = 1.0f;
@@ -1219,8 +1219,8 @@ void evtMenuUpdateDebugCamera(EvtEventWork* unused)
     sideAxis = sCameraSideAxis;
     spinAxis = sCameraSpinAxis;
     tiltAxis = sCameraTiltAxis;
-    if (FUN_0038a0b0(unused) == 1) {
-        res = (ResrcType07*)MT_Scene_GetRes(0x1e59);
+    if (FUN_0038a0b0(unused) == EVT_CAMERA_MODE_SECONDARY) {
+        res = (ResrcType07*)MT_Scene_GetRes(EVT_CAMERA_RES_SECONDARY);
         if (res != NULL) {
             RwMatrixSetIdentity(&cameraMatrix);
             RwMatrixRotate(&cameraMatrix, &tiltAxis, 0.0f, rwCOMBINEPOSTCONCAT);
@@ -1337,11 +1337,11 @@ void FUN_00362f20(EvtEventWork* work)
     mode = FUN_0038a0b0(work);
 
     switch (mode) {
-    case 0:
-        FUN_0038a0c0(work, 1);
+    case EVT_CAMERA_MODE_PRIMARY:
+        FUN_0038a0c0(work, EVT_CAMERA_MODE_SECONDARY);
         break;
-    case 1:
-        FUN_0038a0c0(work, 0);
+    case EVT_CAMERA_MODE_SECONDARY:
+        FUN_0038a0c0(work, EVT_CAMERA_MODE_PRIMARY);
         break;
     default:
         break;
@@ -2763,7 +2763,7 @@ EvtChildNode* evtCtlCamUpdate(u32 frame, EvtNode* node, EvtEventWork* work)
 
     switch (matched->payload.h003655f0.operation) {
     case 0:
-        FUN_003bb400(0x1e58);
+        FUN_003bb400(EVT_CAMERA_RES_PRIMARY);
         position.x = matched->payload.h003655f0.position.x;
         position.y = matched->payload.h003655f0.position.y;
         position.z = matched->payload.h003655f0.position.z;
@@ -2777,7 +2777,7 @@ EvtChildNode* evtCtlCamUpdate(u32 frame, EvtNode* node, EvtEventWork* work)
         break;
     case 1:
         if (RESRC_GET_TYPE(matched->payload.h003655f0.effectBits) != 0) {
-            FUN_003bb390(0x1e58, matched->payload.h003655f0.effectBits, (f32)matched->payload.h003655f0.effectParam);
+            FUN_003bb390(EVT_CAMERA_RES_PRIMARY, matched->payload.h003655f0.effectBits, (f32)matched->payload.h003655f0.effectParam);
             FUN_005225a8("link camera resrc\n");
         }
         break;
@@ -2798,10 +2798,10 @@ void evtMainUpdateCtlCamNodes(s32 frame, EvtEventWork* work)
     for (node = work->nodeList; node != NULL; node = node->next) {
         if (node->kind == EVT_NODE_KIND_CTL_CAM) {
             if (frame == work->startFrame) {
-                FUN_003bb400(0x1e58);
+                FUN_003bb400(EVT_CAMERA_RES_PRIMARY);
                 MT_Scene_SetResPlacement(node->resTypeId, &node->position, &node->rotation);
                 MT_Scene_StopResAnimsById(node->resTypeId);
-                res = (ResrcType07*)MT_Scene_GetRes(0x1e58);
+                res = (ResrcType07*)MT_Scene_GetRes(EVT_CAMERA_RES_PRIMARY);
                 if (res != NULL) {
                     res->fov = work->savedFov;
                 }
@@ -5466,7 +5466,7 @@ s32 evtMenuChildListCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
                 break;
             case EVT_FIELD_CAM:
                 if (child->payload.kindCtlCam.byte02 == 0) {
-                    if (MT_Scene_GetRes(0x1e59) != NULL) {
+                    if (MT_Scene_GetRes(EVT_CAMERA_RES_SECONDARY) != NULL) {
                         FUN_0038a590(menu, 2);
                         menu->fields.f[0] = child->payload.kindCtlCam.float08CtlCam;
                         menu->fields.f[1] = child->payload.kindCtlCam.float0c;
@@ -7337,7 +7337,7 @@ void* evtEventViewerUpdatePlay(KwlnTask* task)
             H_Fade_Clear();
             work->fadeActive = 0;
         }
-        FUN_0038a0c0(work, 1);
+        FUN_0038a0c0(work, EVT_CAMERA_MODE_SECONDARY);
     }
     return next;
 }
@@ -7357,7 +7357,7 @@ void* evtEventViewerUpdateSetup(KwlnTask* task)
     camera = kwlnGetMainCamera();
     K_View_SetFov(camera, 35.0f);
     K_Scene_SetShouldSortNpcs(1);
-    FUN_0038a0c0(work, 0);
+    FUN_0038a0c0(work, EVT_CAMERA_MODE_PRIMARY);
     return evtEventViewerUpdatePlay;
 }
 

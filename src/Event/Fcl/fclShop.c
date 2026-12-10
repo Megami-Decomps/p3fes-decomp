@@ -278,6 +278,7 @@ typedef struct {
 #include "GameIds/equipTypes.h"
 #include "g_flags.h"
 #include "hsndIds.h"
+#include "Event/Fcl/fclRound2Ids.h"
 
 typedef struct FclShopDelivery {
     u32 unk_00;
@@ -297,64 +298,64 @@ typedef struct FclShopManagerStack {
 } FclShopManagerStack;
 static const FclShopLoadStep sFclShopStepsWeapon[5] = // 006a67d0
 {
-    { 5, 8, 5, 0 },
-    { 7, 0, 0, "fcl_weapon.pak" },
-    { 2, 0, 0, 0 },
-    { 3, 0, 0, "msg_weapon.bmd" },
-    { 6, 0, 0, 0 },
+    { FCL_SHOP_LOAD_SCENE, 8, 5, 0 },
+    { FCL_SHOP_LOAD_PACKAGE, 0, 0, "fcl_weapon.pak" },
+    { FCL_SHOP_LOAD_SPRITE_PACK, 0, 0, 0 },
+    { FCL_SHOP_LOAD_MESSAGE_FILE, 0, 0, "msg_weapon.bmd" },
+    { FCL_SHOP_LOAD_BG_LAYOUT, 0, 0, 0 },
 };
 static const FclShopLoadStep sFclShopStepsAccessory[5] = // 006a6840
 {
-    { 5, 8, 6, 0 },
-    { 7, 0, 0, "fcl_accessory.pak" },
-    { 2, 0, 0, 0 },
-    { 3, 0, 0, "msg_accessory.bmd" },
-    { 6, 0, 0, 0 },
+    { FCL_SHOP_LOAD_SCENE, 8, 6, 0 },
+    { FCL_SHOP_LOAD_PACKAGE, 0, 0, "fcl_accessory.pak" },
+    { FCL_SHOP_LOAD_SPRITE_PACK, 0, 0, 0 },
+    { FCL_SHOP_LOAD_MESSAGE_FILE, 0, 0, "msg_accessory.bmd" },
+    { FCL_SHOP_LOAD_BG_LAYOUT, 0, 0, 0 },
 };
 static const FclShopLoadStep sFclShopStepsDrugstore[5] = // 006a68b0
 {
-    { 5, 8, 4, 0 },
-    { 7, 0, 0, "fcl_drugstore.pak" },
-    { 2, 0, 0, 0 },
-    { 3, 0, 0, "msg_drugstore.bmd" },
-    { 6, 0, 0, 0 },
+    { FCL_SHOP_LOAD_SCENE, 8, 4, 0 },
+    { FCL_SHOP_LOAD_PACKAGE, 0, 0, "fcl_drugstore.pak" },
+    { FCL_SHOP_LOAD_SPRITE_PACK, 0, 0, 0 },
+    { FCL_SHOP_LOAD_MESSAGE_FILE, 0, 0, "msg_drugstore.bmd" },
+    { FCL_SHOP_LOAD_BG_LAYOUT, 0, 0, 0 },
 };
 static const FclShopLoadStep sFclShopStepsCompany[4] = // 006a6900
 {
-    { 7, 0, 0, "fcl_company.pak" },
-    { 2, 0, 0, 0 },
-    { 3, 0, 0, "msg_company.bmd" },
-    { 6, 0, 0, 0 },
+    { FCL_SHOP_LOAD_PACKAGE, 0, 0, "fcl_company.pak" },
+    { FCL_SHOP_LOAD_SPRITE_PACK, 0, 0, 0 },
+    { FCL_SHOP_LOAD_MESSAGE_FILE, 0, 0, "msg_company.bmd" },
+    { FCL_SHOP_LOAD_BG_LAYOUT, 0, 0, 0 },
 };
 static const FclShopLoadStep sFclShopStepsAntique[6] = // 006a6940
 {
-    { 5, 8, 7, 0 },
-    { 7, 0, 0, "fcl_antique.pak" },
-    { 2, 0, 0, 0 },
-    { 3, 0, 0, "msg_antique.bmd" },
-    { 1, 0, 0, 0 },
-    { 6, 0, 0, 0 },
+    { FCL_SHOP_LOAD_SCENE, 8, 7, 0 },
+    { FCL_SHOP_LOAD_PACKAGE, 0, 0, "fcl_antique.pak" },
+    { FCL_SHOP_LOAD_SPRITE_PACK, 0, 0, 0 },
+    { FCL_SHOP_LOAD_MESSAGE_FILE, 0, 0, "msg_antique.bmd" },
+    { FCL_SHOP_LOAD_PSSTATUS, 0, 0, 0 },
+    { FCL_SHOP_LOAD_BG_LAYOUT, 0, 0, 0 },
 };
 static const FclShopLoadStep sFclShopStepsSouvenir[3] = // 006a6990
 {
-    { 2, 0, 0, 0 },
-    { 3, 0, 0, "msg_souvenir.bmd" },
-    { 6, 0, 0, 0 },
+    { FCL_SHOP_LOAD_SPRITE_PACK, 0, 0, 0 },
+    { FCL_SHOP_LOAD_MESSAGE_FILE, 0, 0, "msg_souvenir.bmd" },
+    { FCL_SHOP_LOAD_BG_LAYOUT, 0, 0, 0 },
 };
 static const FclShopLoadStep sFclShopStepsLot[3] = // 006a69c0
 {
-    { 2, 0, 0, 0 },
-    { 3, 0, 0, "msg_lot.bmd" },
-    { 6, 0, 0, 0 },
+    { FCL_SHOP_LOAD_SPRITE_PACK, 0, 0, 0 },
+    { FCL_SHOP_LOAD_MESSAGE_FILE, 0, 0, "msg_lot.bmd" },
+    { FCL_SHOP_LOAD_BG_LAYOUT, 0, 0, 0 },
 };
 static const FclShopLoadStep sFclShopStepsElevatorGirl[6] = // 006a6a60
 {
-    { 7, 0, 0, "fcl_elevatorgirl.pak" },
-    { 2, 0, 0, 0 },
-    { 3, 0, 0, "msg_elevator_girl.bmd" },
-    { 4, 8, 1, "facility/msg/msg_quest.bmd" },
-    { 4, 9, 2, "help/datMyth.bmd" },
-    { 1, 0, 0, 0 },
+    { FCL_SHOP_LOAD_PACKAGE, 0, 0, "fcl_elevatorgirl.pak" },
+    { FCL_SHOP_LOAD_SPRITE_PACK, 0, 0, 0 },
+    { FCL_SHOP_LOAD_MESSAGE_FILE, 0, 0, "msg_elevator_girl.bmd" },
+    { FCL_SHOP_LOAD_MESSAGE_WINDOW, 8, 1, "facility/msg/msg_quest.bmd" },
+    { FCL_SHOP_LOAD_MESSAGE_WINDOW, 9, 2, "help/datMyth.bmd" },
+    { FCL_SHOP_LOAD_PSSTATUS, 0, 0, 0 },
 };
 static const FclShopLoadSchedule sFclShopLoadSchedules[9] = // 006a6a90
 {
@@ -1502,10 +1503,10 @@ void fclShopStart(s32 mode)
     u32 arg = (u32)mode;
 
     switch (mode) {
-    case 0:
-    case 1:
-    case 2:
-    case 4:
+    case FCL_SHOP_POLICE_BOX:
+    case FCL_SHOP_BE_BLUE_V:
+    case FCL_SHOP_PHARMACY:
+    case FCL_SHOP_ANTIQUES:
         adminiChangeSeq(7, &arg, 4, 0);
         break;
     default:
@@ -1616,13 +1617,13 @@ void fclShopReleaseResources(NmContext* ctx)
     }
     fclSpritePackDestroy();
     switch (main->mode) {
-    case 0:
-    case 1:
-    case 2:
-    case 4:
+    case FCL_SHOP_POLICE_BOX:
+    case FCL_SHOP_BE_BLUE_V:
+    case FCL_SHOP_PHARMACY:
+    case FCL_SHOP_ANTIQUES:
         MT_Scene_Destroy();
         break;
-    case 8:
+    case FCL_SHOP_ELIZABETH:
         nmMesWindowReleaseHandle(8);
         nmMesWindowReleaseHandle(9);
         break;
@@ -1757,7 +1758,7 @@ void fclShopPlayScreenPanel(FclShopMain *shop, u32 panel, u32 phase)
 
     switch (panel) {
     case 0:
-        if (shop->mode == 3) {
+        if (shop->mode == FCL_SHOP_SCHOOL_STORE) {
             return;
         }
         if (phase == 0) {
@@ -2293,7 +2294,7 @@ void fclShopDrawScreenPanel(FclPanelStream* unused, void* payload, void* context
     case 0:
         if ((shop->flags & 0x20) == 0) {
             FclShopMain *owner = nmSeqGetExtra(gFclShopContext);
-            if (owner->mode != 8) {
+            if (owner->mode != FCL_SHOP_ELIZABETH) {
                 fclDrawPackSpriteEx(x, y, 100.0f, (u8)(s16)alpha, 2, 0, 0, 0, 0.0f, 5.0f, 3.5f);
             } else {
                 f32 zoom = 2.5f;
@@ -2541,10 +2542,10 @@ u32 fclShopUpdateSequence(void* contextArg)
         break;
     case 2:
         switch (shop->mode) {
-        case 0:
-        case 1:
-        case 2:
-        case 4:
+        case FCL_SHOP_POLICE_BOX:
+        case FCL_SHOP_BE_BLUE_V:
+        case FCL_SHOP_PHARMACY:
+        case FCL_SHOP_ANTIQUES:
             H_Fade_FadeOut();
             H_Fade_SetType(2);
             break;
@@ -2580,10 +2581,10 @@ u32 fclShopUpdateSequence(void* contextArg)
             shop->flags |= 4;
         }
         switch (shop->mode) {
-        case 0:
-        case 1:
-        case 2:
-        case 4:
+        case FCL_SHOP_POLICE_BOX:
+        case FCL_SHOP_BE_BLUE_V:
+        case FCL_SHOP_PHARMACY:
+        case FCL_SHOP_ANTIQUES:
             H_Snd_PlayBgm(0x38, 1);
             H_Fade_FadeIn();
             H_Fade_SetType(2);
@@ -2652,7 +2653,7 @@ u32 fclShopUpdateSequence(void* contextArg)
     /* Check calendar offers and pending Persona requests. */
     case 0xd:
         switch (shop->mode) {
-        case 4:
+        case FCL_SHOP_ANTIQUES:
             result = FUN_00402480(&scratch.date);
             if (result == 1) {
                 shop->state = 0x21;
@@ -2660,7 +2661,7 @@ u32 fclShopUpdateSequence(void* contextArg)
             }
             shop->state = 0x27;
             break;
-        case 8:
+        case FCL_SHOP_ELIZABETH:
             if ((shop->flags & 8U) == 0 && fclShopHasExpiredRequest() != 0) {
                 fclShopRemoveExpiredRequests();
                 shop->flags |= 8;
@@ -2972,7 +2973,7 @@ u32 fclShopUpdateSequence(void* contextArg)
             shop->state = 0x38;
             break;
         }
-        if ((shop->mode == 8) &&
+        if ((shop->mode == FCL_SHOP_ELIZABETH) &&
                 FUN_00403e40(shop->links, 4) != 0) {
             result = FUN_003efe60(0);
             if (result != 0) {
@@ -3016,7 +3017,7 @@ u32 fclShopUpdateSequence(void* contextArg)
             break;
             /* fall through */
     case 3:
-            if (shop->mode == 8) {
+            if (shop->mode == FCL_SHOP_ELIZABETH) {
                 shop->state = 0x32;
                 FUN_003efde0(0, 1);
             } else {
@@ -3228,7 +3229,7 @@ u32 fclShopUpdateSequence(void* contextArg)
         sprintf(scratch.dateText, sFclShopDateNumber, scratch.eventDate.day);
         nmMesWindowSetCurrentString(1, scratch.dateText);
         nmMesWindowRequestCurrentMessage(0x15);
-        if (shop->mode == 4) {
+        if (shop->mode == FCL_SHOP_ANTIQUES) {
             activeShop = nmSeqGetExtra(gFclShopContext);
             fclShopPlayScreenPanel(activeShop, 0x11, 1);
         }
@@ -3239,7 +3240,7 @@ u32 fclShopUpdateSequence(void* contextArg)
             nmMesWindowReleaseCurrent();
             shop->state = 0x2a;
             FUN_003efde0(0, 0);
-            if (shop->mode == 4) {
+            if (shop->mode == FCL_SHOP_ANTIQUES) {
                 activeShop = nmSeqGetExtra(gFclShopContext);
                 fclShopPlayScreenPanel(activeShop, 0x11, 0);
             }
@@ -3252,7 +3253,7 @@ u32 fclShopUpdateSequence(void* contextArg)
         }
         shop->state = 0x44;
         nmMesWindowRequestCurrentMessage(0x19);
-        if (shop->mode == 4) {
+        if (shop->mode == FCL_SHOP_ANTIQUES) {
             activeShop = nmSeqGetExtra(gFclShopContext);
             fclShopPlayScreenPanel(activeShop, 0x11, 1);
         }
@@ -3263,7 +3264,7 @@ u32 fclShopUpdateSequence(void* contextArg)
             nmMesWindowReleaseCurrent();
             shop->state = 0x2a;
             FUN_003efde0(0, 0);
-            if (shop->mode == 4) {
+            if (shop->mode == FCL_SHOP_ANTIQUES) {
                 activeShop = nmSeqGetExtra(gFclShopContext);
                 fclShopPlayScreenPanel(activeShop, 0x11, 0);
             }
@@ -3348,10 +3349,10 @@ void fclShopLoadNodeStart(FclShopMain* shop)
     NmNode* node;
 
     desc = sFclShopLoadNodeDesc;
-    node = nmSeqCreateNode(gFclShopContext, 16, &desc, 0, 2);
+    node = nmSeqCreateNode(gFclShopContext, FCL_SHOP_NODE_LOAD, &desc, 0, 2);
     if (shop != NULL)
     {
-        shop->nodes[15] = node;
+        shop->nodes[FCL_SHOP_NODE_LOAD - 1] = node;
     }
 }
 
@@ -3363,7 +3364,7 @@ u32 fclShopLoadNodeTakeResult(FclShopMain* shop)
     FclShopWork* work;
     u32 result;
 
-    node = shop->nodes[15];
+    node = shop->nodes[FCL_SHOP_NODE_LOAD - 1];
     if (node == NULL || (obj = node->obj) == NULL)
     {
         result = 0xffffffff;
@@ -3371,7 +3372,7 @@ u32 fclShopLoadNodeTakeResult(FclShopMain* shop)
     else if ((obj->flags & 8) != 0)
     {
         work = (FclShopWork*)nmSeqNodeGetWork(node);
-        shop->nodes[15] = NULL;
+        shop->nodes[FCL_SHOP_NODE_LOAD - 1] = NULL;
         result = work->result;
     }
     else
@@ -3432,23 +3433,23 @@ NmCallback fclShopLoadNodeUpdate(NmContext *context, NmNode *node)
         switch (loader->phase) {
         case 0:
             switch (step->asset) {
-            case 1:
+            case FCL_SHOP_LOAD_PSSTATUS:
                 switch (shop->mode) {
-                case 8:
+                case FCL_SHOP_ELIZABETH:
                     shop->statusTask = psStatusStart(shop->task, 4, 5, 5);
                     break;
                 default:
-                case 4:
+                case FCL_SHOP_ANTIQUES:
                     shop->statusTask = psStatusStart(shop->task, 3, 5, 5);
                     break;
                 }
                 break;
-            case 2: {
+            case FCL_SHOP_LOAD_SPRITE_PACK: {
                 const FclShopSpritePackFile *pack = FUN_003efed0(loader->mode);
                 fclSpritePackInit(pack, shop->cdvdHandle);
                 break;
             }
-            case 3:
+            case FCL_SHOP_LOAD_MESSAGE_FILE:
                 if (shop->messageFiles[step->minor].handle != NULL) {
                     K_Assert("fclShop.c", 0x8a2);
                 }
@@ -3463,7 +3464,7 @@ NmCallback fclShopLoadNodeUpdate(NmContext *context, NmNode *node)
                     K_Assert("fclShop.c", 0x8ad);
                 }
                 break;
-            case 4:
+            case FCL_SHOP_LOAD_MESSAGE_WINDOW:
                 if (shop->messageFiles[step->minor].handle != NULL) {
                     K_Assert("fclShop.c", 0x8b3);
                 }
@@ -3474,13 +3475,13 @@ NmCallback fclShopLoadNodeUpdate(NmContext *context, NmNode *node)
                     K_Assert("fclShop.c", 0x8b9);
                 }
                 break;
-            case 5:
+            case FCL_SHOP_LOAD_SCENE:
                 MT_Scene_Load(step->major, step->minor);
                 break;
-            case 6:
+            case FCL_SHOP_LOAD_BG_LAYOUT:
                 FUN_003efce0(0);
                 break;
-            case 7:
+            case FCL_SHOP_LOAD_PACKAGE:
                 if (datGetScenarioMode() != 0) {
                     sprintf(path, sShopEpisodePackageFormat, step->path);
                 } else {
@@ -3493,17 +3494,17 @@ NmCallback fclShopLoadNodeUpdate(NmContext *context, NmNode *node)
             /* fallthrough */
         case 1:
             switch (step->asset) {
-            case 1:
+            case FCL_SHOP_LOAD_PSSTATUS:
                 if (psStatusIsLoaded(shop->statusTask) != 0) {
                     loaded = 1;
                 }
                 break;
-            case 2:
+            case FCL_SHOP_LOAD_SPRITE_PACK:
                 if (FUN_0040e390() != 0) {
                     loaded = 1;
                 }
                 break;
-            case 3:
+            case FCL_SHOP_LOAD_MESSAGE_FILE:
                 if (loaded != 0 || H_Cdvd_IsFileLoaded(shop->messageFiles[step->minor].handle) != 0) {
                     s32 slot = step->minor;
                     HCdvd *request = shop->messageFiles[slot].handle;
@@ -3514,7 +3515,7 @@ NmCallback fclShopLoadNodeUpdate(NmContext *context, NmNode *node)
                     loaded = 1;
                 }
                 break;
-            case 4:
+            case FCL_SHOP_LOAD_MESSAGE_WINDOW:
                 if (loaded != 0 || H_Cdvd_IsFileLoaded(shop->messageFiles[step->minor].handle) != 0) {
                     s32 slot = step->minor;
                     HCdvd *request = shop->messageFiles[slot].handle;
@@ -3526,18 +3527,18 @@ NmCallback fclShopLoadNodeUpdate(NmContext *context, NmNode *node)
                     nmMesWindowInstallHandle(step->major, shop->messageFiles[step->minor].data);
                 }
                 break;
-            case 5:
+            case FCL_SHOP_LOAD_SCENE:
                 if (MT_Scene_TryLoadFinish() != 0) {
                     fclApplyLoadedSceneCamera(&transform);
                     loaded = 1;
                 }
                 break;
-            case 6:
+            case FCL_SHOP_LOAD_BG_LAYOUT:
                 if (FUN_003efd70(0) != 0) {
                     loaded = 1;
                 }
                 break;
-            case 7:
+            case FCL_SHOP_LOAD_PACKAGE:
                 if (loaded != 0 || H_Cdvd_IsFileLoaded(shop->cdvdHandle) != 0) {
                     if (shop->cdvdHandle != NULL) {
                         shop->package = shop->cdvdHandle->fileMemory;
@@ -3585,13 +3586,13 @@ NmNode* fclShopRootNodeStart(FclShopMain* shop)
     K_ASSERT(shop != NULL, 0x922);
     context = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
     fclShopPlayScreenPanel(context, 4, 0);
-    node = shop->nodes[0];
+    node = shop->nodes[FCL_SHOP_NODE_ROOT - 1];
     if (node == NULL)
     {
         desc = sFclShopRootNodeDesc;
-        node = nmSeqCreateNode(gFclShopContext, 1, &desc, 0, 2);
-        shop->nodes[0] = node;
-        if (shop->mode == 4)
+        node = nmSeqCreateNode(gFclShopContext, FCL_SHOP_NODE_ROOT, &desc, 0, 2);
+        shop->nodes[FCL_SHOP_NODE_ROOT - 1] = node;
+        if (shop->mode == FCL_SHOP_ANTIQUES)
         {
             context = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
             fclShopPlayScreenPanel(context, 0x11, 0);
@@ -3600,7 +3601,7 @@ NmNode* fclShopRootNodeStart(FclShopMain* shop)
     else
     {
         work = (FclShopRootWork*)nmSeqNodeGetWork(node);
-        if (shop->mode == 8)
+        if (shop->mode == FCL_SHOP_ELIZABETH)
         {
             nmCmdListUnlockInput(work->task->task);
             nmCmdListRequestOpen(work->task->task);
@@ -3632,7 +3633,7 @@ u32 fclShopRootNodeTakeResult(FclShopMain* owner)
     FclShopWork* work;
     FclShopMain* shop;
     u32 result;
-    node = owner->nodes[0];
+    node = owner->nodes[FCL_SHOP_NODE_ROOT - 1];
     if (node == NULL || (obj = node->obj) == NULL)
     {
         result = -1;
@@ -3664,9 +3665,9 @@ u32 fclShopRootNodeInit(NmContext* ctx, NmNode* node)
 
     shop = (FclShopMain*)nmSeqGetExtra(ctx);
     work = (FclShopRootWork*)nmSeqNodeGetWork(node);
-    if (shop->mode == 8)
+    if (shop->mode == FCL_SHOP_ELIZABETH)
     {
-        work->task = fclRowMenuCreate(2);
+        work->task = fclRowMenuCreate(FCL_ROW_MENU_ELIZABETH_MENU);
         context = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
         fclShopPlayScreenPanel(context, 0, 0);
         work->phase = 0;
@@ -3688,7 +3689,7 @@ u32 fclShopRootNodeDestroy(NmContext* ctx, NmNode* node)
 
     shop = (FclShopMain*)nmSeqGetExtra(ctx);
     work = (FclShopRootWork*)nmSeqNodeGetWork(node);
-    if (shop->mode == 8)
+    if (shop->mode == FCL_SHOP_ELIZABETH)
     {
         fclRowMenuDestroy(work->task);
         context = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
@@ -3745,7 +3746,7 @@ u32 FUN_003e9200(NmContext* ctx, NmNode* node)
         if (flag == 0)
         {
             nmCmdListLockInput(resource);
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
             K_Scene_SetFieldResVisible(0, 1);
             SceneDraw_SetResVisible(0xc00, 0);
             SceneDraw_SetResVisible(0xc01, 0);
@@ -3758,13 +3759,13 @@ u32 FUN_003e9200(NmContext* ctx, NmNode* node)
         }
         if (flag != 0)
         {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
         }
     }
     else if (nmCmdListIsCancelled(resource) != 0)
     {
         nmCmdListLockInput(resource);
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
         FUN_003c6f50(resource);
         FUN_0040c520(item);
         context = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
@@ -3773,11 +3774,11 @@ u32 FUN_003e9200(NmContext* ctx, NmNode* node)
     }
     else if (nmCmdListGetMovedDown(resource) != 0 || nmCmdListGetMovedUp(resource) != 0)
     {
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
     }
     else if (nmCmdListWasPagedDown(resource) != 0 || nmCmdListWasPagedUp(resource) != 0)
     {
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
     }
     return 0;
 }
@@ -3795,7 +3796,7 @@ u32 fclShopRootNodeUpdate(NmContext* ctx, NmNode* node)
 
     shop = (FclShopMain*)nmSeqGetExtra(ctx);
     work = (FclShopRootWork*)nmSeqNodeGetWork(node);
-    if (shop->mode == 8)
+    if (shop->mode == FCL_SHOP_ELIZABETH)
     {
         next = FUN_003e9200(ctx, node);
         switch (next)
@@ -3866,7 +3867,7 @@ u32 fclShopRootNodeDraw(NmContext* ctx, NmNode* node)
 
     shop = (FclShopMain*)nmSeqGetExtra(ctx);
     work = (FclShopRootWork*)nmSeqNodeGetWork(node);
-    if (shop->mode == 8)
+    if (shop->mode == FCL_SHOP_ELIZABETH)
     {
         fclRowMenuDraw(work->task);
     }
@@ -3888,7 +3889,7 @@ void FUN_003e9790(s32 enabled)
     FclShopWork* work;
 
     shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
-    work = (FclShopWork*)nmSeqNodeGetWork(shop->nodes[0]);
+    work = (FclShopWork*)nmSeqNodeGetWork(shop->nodes[FCL_SHOP_NODE_ROOT - 1]);
     if (enabled == 0)
     {
         work->flags &= ~2;
@@ -3903,10 +3904,10 @@ NmNode* fclShopBuyNodeStart(FclShopMain* owner)
     FclShopMain* shop;
 
     desc = sFclShopBuyNodeDesc;
-    node = nmSeqCreateNode(gFclShopContext, 2, &desc, 0, 2);
+    node = nmSeqCreateNode(gFclShopContext, FCL_SHOP_NODE_BUY, &desc, 0, 2);
     if (owner != NULL)
     {
-        owner->nodes[1] = node;
+        owner->nodes[FCL_SHOP_NODE_BUY - 1] = node;
     }
     nmSeqNodeGetWork(node);
     shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
@@ -3925,7 +3926,7 @@ u32 fclShopBuyNodeTakeResult(FclShopMain* owner)
     FclShopWork* work;
     FclShopMain* shop;
     u32 result;
-    node = owner->nodes[1];
+    node = owner->nodes[FCL_SHOP_NODE_BUY - 1];
     if (node == NULL || (obj = node->obj) == NULL)
     {
         result = -1;
@@ -3935,7 +3936,7 @@ u32 fclShopBuyNodeTakeResult(FclShopMain* owner)
         work = (FclShopWork*)nmSeqNodeGetWork(node);
         if ((obj->flags & 8) != 0 || (work->flags & 1) != 0)
         {
-            owner->nodes[1] = NULL;
+            owner->nodes[FCL_SHOP_NODE_BUY - 1] = NULL;
             shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
             fclShopPlayScreenPanel(shop, 5, 1);
             result = work->result;
@@ -3974,7 +3975,7 @@ u32 fclShopBuyNodeInit(NmContext* ctx, NmNode* node)
     {
         work->list = fclShopCreateBuyList(mode, 2);
     }
-    if ((shop->mode == 0) || (shop->mode == 1))
+    if ((shop->mode == FCL_SHOP_POLICE_BOX) || (shop->mode == FCL_SHOP_BE_BLUE_V))
     {
         handle = fclShopPartyListCreate(mode);
         work->party = handle;
@@ -4048,29 +4049,29 @@ NmCallback fclShopBuyNodeUpdate(NmContext *ctx, NmNode *node)
         if (selected != NULL) {
             FclShopListNode *row = (FclShopListNode *)nmNodeObject(selected)->params[1];
             work->selection = selected;
-            if ((row->flags & 0x20) != 0) {
+            if ((row->flags & FCL_SHOP_ROW_LIMIT_REACHED) != 0) {
                 work->phase = 7;
                 nmCmdListLockInput(list);
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
-            } else if ((row->flags & 0x10) != 0) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
+            } else if ((row->flags & FCL_SHOP_ROW_DIM) != 0) {
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
             } else {
                 s32 full = 0;
-                if ((row->item.attrs & 0x1000) != 0) {
+                if ((row->item.attrs & FCL_SHOP_ATTR_EQUIPMENT) != 0) {
                     if (datCountEquipments(PC_HERO) == 300) {
                         work->phase = 5;
                         full = 1;
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
                     } else {
                         work->phase = 9;
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                     }
                     fclShopQuantitySetItem(&work->picker.quantity, &row->item);
                     work->picker.quantity.value = 1;
                     nmCmdListLockInput(list);
                 } else {
                     work->phase = 3;
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                     FUN_003ef970(3);
                     fclShopQuantitySetItem(&work->picker.quantity, &row->item);
                     fclShopQuantityOpen(&work->picker.quantity, 0);
@@ -4087,14 +4088,14 @@ NmCallback fclShopBuyNodeUpdate(NmContext *ctx, NmNode *node)
             work->phase = 0;
             FUN_003c6f50(list);
             work->flags |= 1;
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
         } else if ((nmCmdListGetStatus(list) & 1) != 0 &&
                    ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_L1) != 0 ||
                     (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_L1) != 0 ||
                     (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_R1) != 0 ||
                     (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_R1) != 0)) {
             s32 mode = shop->mode;
-            if (mode != 0 && mode != 1) {
+            if (mode != FCL_SHOP_POLICE_BOX && mode != FCL_SHOP_BE_BLUE_V) {
                 break;
             }
             {
@@ -4163,7 +4164,7 @@ NmCallback fclShopBuyNodeUpdate(NmContext *ctx, NmNode *node)
                 work->purchaseId = fclShopAddItem(work->picker.quantity.item.id, work->picker.quantity.value);
                 fclShopRefreshRowStates(list);
                 mode = shop->mode;
-                if (!((mode != 0 && mode != 1) ||
+                if (!((mode != FCL_SHOP_POLICE_BOX && mode != FCL_SHOP_BE_BLUE_V) ||
                       (func_001712d0(work->picker.quantity.item.id) & 0x20) == 0)) {
                     work->phase = 13;
                     fclShopComparisonStart(&work->comparison, &work->picker.quantity.item);
@@ -4201,7 +4202,7 @@ NmCallback fclShopBuyNodeUpdate(NmContext *ctx, NmNode *node)
         work->phase = 14;
         {
             s32 equipPrompts[4] = { 12, 13, 13, 14 }; /* 006A70A0 */
-            nmMesWindowRequestCurrentMessage(equipPrompts[(s32)(work->picker.quantity.item.attrs & 0xf00) >> 8]);
+            nmMesWindowRequestCurrentMessage(equipPrompts[(s32)(work->picker.quantity.item.attrs & FCL_SHOP_ATTR_CATEGORY_MASK) >> 8]);
         }
         nmMesWindowQueueCurrentChoice(0);
         nmMesWindowSetCurrentDefaultChoice(0);
@@ -4215,7 +4216,7 @@ NmCallback fclShopBuyNodeUpdate(NmContext *ctx, NmNode *node)
                 s16 equipmentId;
                 FclShopListMeta *member;
                 sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 7);
-                slot = (s32)(work->picker.quantity.item.attrs & 0xf00) >> 8;
+                slot = (s32)(work->picker.quantity.item.attrs & FCL_SHOP_ATTR_CATEGORY_MASK) >> 8;
                 equipmentId = work->purchaseId;
                 datSetEquipmentIdx(PC_HERO, slot, equipmentId);
                 member = work->party->owner->list.head->obj;
@@ -4319,7 +4320,7 @@ u32 FUN_003ea560(int command)
     FclShopListNodeWork* work;
 
     shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
-    work = (FclShopListNodeWork*)nmSeqNodeGetWork(shop->nodes[1]);
+    work = (FclShopListNodeWork*)nmSeqNodeGetWork(shop->nodes[FCL_SHOP_NODE_BUY - 1]);
     switch (command)
     {
     case 0:
@@ -4343,10 +4344,10 @@ NmNode* fclShopSellNodeStart(FclShopMain* owner)
     FclShopMain* shop;
 
     desc = sFclShopSellNodeDesc;
-    node = nmSeqCreateNode(gFclShopContext, 3, &desc, 0, 2);
+    node = nmSeqCreateNode(gFclShopContext, FCL_SHOP_NODE_SELL, &desc, 0, 2);
     if (owner != NULL)
     {
-        owner->nodes[2] = node;
+        owner->nodes[FCL_SHOP_NODE_SELL - 1] = node;
     }
     shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
     fclShopPlayScreenPanel(shop, 6, 0);
@@ -4364,7 +4365,7 @@ u32 fclShopSellNodeTakeResult(FclShopMain* owner)
     FclShopWork* work;
     FclShopMain* shop;
     u32 result;
-    node = owner->nodes[2];
+    node = owner->nodes[FCL_SHOP_NODE_SELL - 1];
     if (node == NULL || (obj = node->obj) == NULL)
     {
         result = -1;
@@ -4376,7 +4377,7 @@ u32 fclShopSellNodeTakeResult(FclShopMain* owner)
         {
             shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
             fclShopPlayScreenPanel(shop, 6, 1);
-            owner->nodes[2] = NULL;
+            owner->nodes[FCL_SHOP_NODE_SELL - 1] = NULL;
             result = work->result;
         }
         else
@@ -4447,20 +4448,20 @@ NmCallback fclShopSellNodeUpdate(NmContext* ctx, NmNode* node)
         {
             item = (FclShopListNode*)nmNodeObject(object)->params[1];
             work->selection = object;
-            if ((item->flags & 0x40) != 0)
+            if ((item->flags & FCL_SHOP_ROW_CURRENT) != 0)
             {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
                 work->phase = 3;
                 nmCmdListLockInput(resource);
                 break;
             }
-            if ((item->flags & 0x10) != 0)
+            if ((item->flags & FCL_SHOP_ROW_DIM) != 0)
             {
                 break;
             }
-            if ((item->item.attrs & 0x1000) != 0)
+            if ((item->item.attrs & FCL_SHOP_ATTR_EQUIPMENT) != 0)
             {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 work->phase = 7;
                 fclShopQuantitySetItem(&work->picker.quantity, &item->item);
                 work->picker.quantity.value = 1;
@@ -4468,7 +4469,7 @@ NmCallback fclShopSellNodeUpdate(NmContext* ctx, NmNode* node)
                 break;
             }
 
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
             work->phase = 5;
             FUN_003ef970(5);
             fclShopQuantitySetItem(&work->picker.quantity, &item->item);
@@ -4483,7 +4484,7 @@ NmCallback fclShopSellNodeUpdate(NmContext* ctx, NmNode* node)
             work->phase = 0;
             FUN_003c6f50(resource);
             work->flags |= 1;
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
         }
         break;
     case 3:
@@ -4571,7 +4572,7 @@ void FUN_003eacb0(s32 enabled)
     FclShopWork* work;
 
     shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
-    work = (FclShopWork*)nmSeqNodeGetWork(shop->nodes[2]);
+    work = (FclShopWork*)nmSeqNodeGetWork(shop->nodes[FCL_SHOP_NODE_SELL - 1]);
     if (enabled == 0)
     {
         work->flags &= ~2;
@@ -4586,10 +4587,10 @@ NmNode* fclShopArmsCombineNodeStart(FclShopMain* owner)
     FclShopMain* shop;
 
     desc = sFclShopArmsCombineNodeDesc;
-    node = nmSeqCreateNode(gFclShopContext, 7, &desc, 0, 2);
+    node = nmSeqCreateNode(gFclShopContext, FCL_SHOP_NODE_ARMSCOMBINE, &desc, 0, 2);
     if (owner != NULL)
     {
-        owner->nodes[6] = node;
+        owner->nodes[FCL_SHOP_NODE_ARMSCOMBINE - 1] = node;
     }
     shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
     fclShopPlayScreenPanel(shop, 5, 0);
@@ -4608,7 +4609,7 @@ u32 fclShopArmsCombineNodeTakeResult(FclShopMain* owner)
     FclShopWork* work;
     FclShopMain* shop;
     u32 result;
-    node = owner->nodes[6];
+    node = owner->nodes[FCL_SHOP_NODE_ARMSCOMBINE - 1];
     if (node == NULL || (obj = node->obj) == NULL)
     {
         result = -1;
@@ -4618,7 +4619,7 @@ u32 fclShopArmsCombineNodeTakeResult(FclShopMain* owner)
         work = (FclShopWork*)nmSeqNodeGetWork(node);
         if ((obj->flags & 8) != 0 || (work->flags & 1) != 0)
         {
-            owner->nodes[6] = NULL;
+            owner->nodes[FCL_SHOP_NODE_ARMSCOMBINE - 1] = NULL;
             shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
             fclShopPlayScreenPanel(shop, 5, 1);
             if ((work->flags & 8) != 0)
@@ -4700,7 +4701,7 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
         NmContext *list = work->seq;
         NmNode *row = nmCmdListGetConfirmed(list);
         if (row != NULL) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
             work->selection = row;
             work->phase = 5;
             nmCmdListLockInput(list);
@@ -4708,7 +4709,7 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
             FUN_003efde0(0, 11);
         } else if (nmCmdListIsCancelled(list) != 0) {
             work->phase = 0;
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             FUN_003c6f50(list);
             work->flags |= 1;
         }
@@ -4732,7 +4733,7 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
             work->selection = row;
             if ((candidate->flags & 0x10) == 0) {
                 FclShopListNode *itemRow;
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 work->phase = 11;
                 nmCmdListLockInput(list);
                 nmCmdListRequestClose(list);
@@ -4742,7 +4743,7 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
                 FUN_003efde0(0, 12);
             }
         } else if (nmCmdListIsCancelled(list) != 0) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             FUN_003c6f50(list);
             work->phase = 1;
             nmCmdListRequestOpen(work->seq);
@@ -4752,7 +4753,7 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
         } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_TRIANGLE) != 0 ||
                    (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_TRIANGLE) != 0) {
             FclShopSkillNode *candidate;
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
             work->phase = 7;
             nmCmdListRequestClose(work->extra);
             FUN_003efde0(0, 17);
@@ -4812,9 +4813,9 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
             (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS) != 0) {
             FclShopListNode *itemRow;
             s16 slot;
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
             itemRow = (FclShopListNode *)nmNodeObject(work->seq->list.cursor)->params[1];
-            if ((itemRow->flags & 0x40) != 0) {
+            if ((itemRow->flags & FCL_SHOP_ROW_CURRENT) != 0) {
                 slot = itemRow->item.slot;
                 if (slot == (s16)datGetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_WEAPON)) {
                     work->phase = 3;
@@ -4831,7 +4832,7 @@ NmCallback fclShopArmsCombineNodeUpdate(NmContext *ctx, NmNode *node)
             }
         } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0 ||
                    (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             work->phase = 5;
             nmCmdListRequestOpen(work->extra);
             work->flags &= ~4U;
@@ -4928,7 +4929,7 @@ void FUN_003eb9b0(s32 enabled)
     FclShopWork* work;
 
     shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
-    work = (FclShopWork*)nmSeqNodeGetWork(shop->nodes[6]);
+    work = (FclShopWork*)nmSeqNodeGetWork(shop->nodes[FCL_SHOP_NODE_ARMSCOMBINE - 1]);
     if (enabled == 0)
     {
         work->flags &= ~2;
@@ -4943,10 +4944,10 @@ NmNode* fclShopTradeNodeStart(FclShopMain* owner)
     FclShopMain* shop;
 
     desc = sFclShopTradeNodeDesc;
-    node = nmSeqCreateNode(gFclShopContext, 6, &desc, 0, 2);
+    node = nmSeqCreateNode(gFclShopContext, FCL_SHOP_NODE_TRADE, &desc, 0, 2);
     if (owner != NULL)
     {
-        owner->nodes[5] = node;
+        owner->nodes[FCL_SHOP_NODE_TRADE - 1] = node;
     }
     nmSeqNodeGetWork(node);
     shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
@@ -4965,7 +4966,7 @@ u32 fclShopTradeNodeTakeResult(FclShopMain* owner)
     FclShopWork* work;
     FclShopMain* shop;
     u32 result;
-    node = owner->nodes[5];
+    node = owner->nodes[FCL_SHOP_NODE_TRADE - 1];
     if (node == NULL || (obj = node->obj) == NULL)
     {
         result = -1;
@@ -4977,7 +4978,7 @@ u32 fclShopTradeNodeTakeResult(FclShopMain* owner)
         {
             shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
             fclShopPlayScreenPanel(shop, 7, 1);
-            owner->nodes[5] = NULL;
+            owner->nodes[FCL_SHOP_NODE_TRADE - 1] = NULL;
             result = work->result;
         }
         else
@@ -5072,17 +5073,17 @@ NmCallback fclShopTradeNodeUpdate(NmContext* ctx, NmNode* node)
             nmCmdListLockInput(resource);
             if ((item->flags & 0x10) == 0)
             {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 work->phase = 5;
             }
             else if (item->count >= 99)
             {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
                 work->phase = 3;
             }
             else
             {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
                 work->phase = 1;
             }
             break;
@@ -5090,7 +5091,7 @@ NmCallback fclShopTradeNodeUpdate(NmContext* ctx, NmNode* node)
         if (nmCmdListIsCancelled(resource) != 0)
         {
             work->phase = 0;
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             FUN_003c6f50(resource);
             work->flags |= 1;
         }
@@ -5163,7 +5164,7 @@ void FUN_003ec030(s32 enabled)
     FclShopWork* work;
 
     shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
-    work = (FclShopWork*)nmSeqNodeGetWork(shop->nodes[5]);
+    work = (FclShopWork*)nmSeqNodeGetWork(shop->nodes[FCL_SHOP_NODE_TRADE - 1]);
     if (enabled == 0)
     {
         work->flags &= ~2;
@@ -5178,10 +5179,10 @@ NmNode* fclShopQuestNodeStart(FclShopMain* owner)
     FclShopMain* shop;
 
     desc = sFclShopQuestNodeDesc;
-    node = nmSeqCreateNode(gFclShopContext, 8, &desc, 0, 2);
+    node = nmSeqCreateNode(gFclShopContext, FCL_SHOP_NODE_QUEST, &desc, 0, 2);
     if (owner != NULL)
     {
-        owner->nodes[7] = node;
+        owner->nodes[FCL_SHOP_NODE_QUEST - 1] = node;
     }
     nmSeqNodeGetWork(node);
     shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
@@ -5200,7 +5201,7 @@ u32 fclShopQuestNodeTakeResult(FclShopMain* owner)
     FclShopWork* work;
     FclShopMain* shop;
     u32 result;
-    node = owner->nodes[7];
+    node = owner->nodes[FCL_SHOP_NODE_QUEST - 1];
     if (node == NULL || (obj = node->obj) == NULL)
     {
         result = -1;
@@ -5212,7 +5213,7 @@ u32 fclShopQuestNodeTakeResult(FclShopMain* owner)
         {
             shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
             fclShopPlayScreenPanel(shop, 5, 1);
-            owner->nodes[7] = NULL;
+            owner->nodes[FCL_SHOP_NODE_QUEST - 1] = NULL;
             result = work->result;
         }
         else
@@ -5293,7 +5294,7 @@ NmCallback fclShopQuestNodeUpdate(NmContext* ctx, NmNode* node)
                 available = datCountRequests() < 3;
                 if (available == 0)
                 {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                     nmCmdListLockInput(resource);
                     work->phase = 7;
                 }
@@ -5301,19 +5302,19 @@ NmCallback fclShopQuestNodeUpdate(NmContext* ctx, NmNode* node)
                 {
                     work->phase = 3;
                     nmCmdListLockInput(resource);
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 }
             }
             else
             {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
             }
             break;
         }
         if (nmCmdListIsCancelled(resource) != 0)
         {
             work->phase = 0;
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             FUN_003c6f50(resource);
             work->flags |= 1;
         }
@@ -5419,10 +5420,10 @@ NmNode* fclShopQuestCancelNodeStart(FclShopMain* owner)
     FclShopMain* shop;
 
     desc = sFclShopQuestCancelNodeDesc;
-    node = nmSeqCreateNode(gFclShopContext, 9, &desc, 0, 2);
+    node = nmSeqCreateNode(gFclShopContext, FCL_SHOP_NODE_QUESTCANCEL, &desc, 0, 2);
     if (owner != NULL)
     {
-        owner->nodes[8] = node;
+        owner->nodes[FCL_SHOP_NODE_QUESTCANCEL - 1] = node;
     }
     nmSeqNodeGetWork(node);
     shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
@@ -5441,7 +5442,7 @@ u32 fclShopQuestCancelNodeTakeResult(FclShopMain* owner)
     FclShopWork* work;
     FclShopMain* shop;
     u32 result;
-    node = owner->nodes[8];
+    node = owner->nodes[FCL_SHOP_NODE_QUESTCANCEL - 1];
     if (node == NULL || (obj = node->obj) == NULL)
     {
         result = -1;
@@ -5451,7 +5452,7 @@ u32 fclShopQuestCancelNodeTakeResult(FclShopMain* owner)
         work = (FclShopWork*)nmSeqNodeGetWork(node);
         if ((obj->flags & 8) != 0 || (work->flags & 1) != 0)
         {
-            owner->nodes[8] = NULL;
+            owner->nodes[FCL_SHOP_NODE_QUESTCANCEL - 1] = NULL;
             shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
             fclShopPlayScreenPanel(shop, 5, 1);
             result = work->result;
@@ -5531,7 +5532,7 @@ NmCallback fclShopQuestCancelNodeUpdate(NmContext* ctx, NmNode* node)
             work->selection = object;
             if ((*itemFlags & 2) == 0)
             {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 work->phase = 3;
                 nmCmdListLockInput(resource);
             }
@@ -5540,7 +5541,7 @@ NmCallback fclShopQuestCancelNodeUpdate(NmContext* ctx, NmNode* node)
         if (nmCmdListIsCancelled(resource) != 0)
         {
             work->phase = 0;
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             FUN_003c6f50(resource);
             work->flags |= 1;
         }
@@ -5643,10 +5644,10 @@ NmNode* fclShopBookNodeStart(FclShopMain* owner)
     FclShopMain* shop;
 
     desc = sFclShopBookNodeDesc;
-    node = nmSeqCreateNode(gFclShopContext, 10, &desc, 0, 2);
+    node = nmSeqCreateNode(gFclShopContext, FCL_SHOP_NODE_BOOK, &desc, 0, 2);
     if (owner != NULL)
     {
-        owner->nodes[9] = node;
+        owner->nodes[FCL_SHOP_NODE_BOOK - 1] = node;
     }
     nmSeqNodeGetWork(node);
     shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
@@ -5665,7 +5666,7 @@ u32 fclShopBookNodeTakeResult(FclShopMain* owner)
     FclShopWork* work;
     FclShopMain* shop;
     u32 result;
-    node = owner->nodes[9];
+    node = owner->nodes[FCL_SHOP_NODE_BOOK - 1];
     if (node == NULL || (obj = node->obj) == NULL)
     {
         result = -1;
@@ -5677,7 +5678,7 @@ u32 fclShopBookNodeTakeResult(FclShopMain* owner)
         {
             shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
             fclShopPlayScreenPanel(shop, 0xc, 1);
-            owner->nodes[9] = NULL;
+            owner->nodes[FCL_SHOP_NODE_BOOK - 1] = NULL;
             result = work->result;
         }
         else
@@ -5760,7 +5761,7 @@ NmCallback fclShopBookNodeUpdate(NmContext* ctx, NmNode* node)
         selection = (u8*)nmCmdListGetConfirmed(resource);
         if (selection != NULL)
         {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
             work->selection = (u32)selection;
             work->phase = 3;
             nmCmdListRequestClose(resource);
@@ -5771,7 +5772,7 @@ NmCallback fclShopBookNodeUpdate(NmContext* ctx, NmNode* node)
         if (nmCmdListIsCancelled(resource) != 0)
         {
             work->phase = 0;
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             FUN_003c6f50(resource);
             work->flags |= 1;
             break;
@@ -5780,7 +5781,7 @@ NmCallback fclShopBookNodeUpdate(NmContext* ctx, NmNode* node)
         {
             if (work->cursor == 1)
             {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
                 fclShopBookListSetSortMode(resource, 1);
             }
             work->cursor = 0;
@@ -5790,7 +5791,7 @@ NmCallback fclShopBookNodeUpdate(NmContext* ctx, NmNode* node)
         {
             if (work->cursor == 0)
             {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
                 fclShopBookListSetSortMode(resource, 0);
             }
             work->cursor = 1;
@@ -5845,10 +5846,10 @@ NmNode* fclShopBookRegistNodeStart(FclShopMain* shop)
     NmNode* node;
 
     desc = sFclShopBookRegistNodeDesc;
-    node = nmSeqCreateNode(gFclShopContext, 11, &desc, 0, 2);
+    node = nmSeqCreateNode(gFclShopContext, FCL_SHOP_NODE_BOOKREGIST, &desc, 0, 2);
     if (shop != NULL)
     {
-        shop->nodes[10] = node;
+        shop->nodes[FCL_SHOP_NODE_BOOKREGIST - 1] = node;
     }
     nmSeqNodeGetWork(node);
     return node;
@@ -5865,7 +5866,7 @@ u32 fclShopBookRegistNodeTakeResult(FclShopMain* owner)
     FclShopWork* work;
     FclShopMain* shop;
     u32 result;
-    node = owner->nodes[10];
+    node = owner->nodes[FCL_SHOP_NODE_BOOKREGIST - 1];
     if (node == NULL || (obj = node->obj) == NULL)
     {
         result = -1;
@@ -5877,7 +5878,7 @@ u32 fclShopBookRegistNodeTakeResult(FclShopMain* owner)
         {
             shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
             fclShopPlayScreenPanel(shop, 0xf, 1);
-            owner->nodes[10] = NULL;
+            owner->nodes[FCL_SHOP_NODE_BOOKREGIST - 1] = NULL;
             result = work->result;
         }
         else
@@ -5991,7 +5992,7 @@ NmCallback fclShopBookRegistNodeUpdate(u32 contextHandle, NmNode* nodeHandle)
 
         fclShopPlayScreenPanel(context, 0x10, 0);
 
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
 
         FUN_003c9e70(ui->personaPanel, 0);
 
@@ -6012,7 +6013,7 @@ NmCallback fclShopBookRegistNodeUpdate(u32 contextHandle, NmNode* nodeHandle)
         if (event != 0) {
           work->state = 0;
 
-          sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+          sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
 
           FUN_003c6f50(owner);
 
@@ -6026,7 +6027,7 @@ NmCallback fclShopBookRegistNodeUpdate(u32 contextHandle, NmNode* nodeHandle)
         } else {
           if (((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_SQUARE) != 0) ||
               ((gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_SQUARE) != 0)) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
 
             nmCmdListLockInput(owner);
 
@@ -6060,13 +6061,13 @@ NmCallback fclShopBookRegistNodeUpdate(u32 contextHandle, NmNode* nodeHandle)
 
       if (((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) ||
           ((gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS) != 0)) {
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
 
         work->state = 5;
       } else {
         if (((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) ||
             ((gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CIRCLE) != 0)) {
-          sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+          sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
 
           work->state = 1;
 
@@ -6086,7 +6087,7 @@ NmCallback fclShopBookRegistNodeUpdate(u32 contextHandle, NmNode* nodeHandle)
               event = fclMisc003c9c10(ui->personaPanel, node->persona, comparison);
 
               if (event != 0) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
 
                 ui->cursorLocked = 1;
 
@@ -6105,7 +6106,7 @@ NmCallback fclShopBookRegistNodeUpdate(u32 contextHandle, NmNode* nodeHandle)
               event = fclMisc003c9c10(ui->personaPanel, node->persona, comparison);
 
               if (event != 0) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
 
                 ui->cursorLocked = 0;
 
@@ -6288,10 +6289,10 @@ NmNode* fclShopHelpNodeStart(FclShopMain* owner)
     FclShopMain* shop;
 
     desc = sFclShopHelpNodeDesc;
-    node = nmSeqCreateNode(gFclShopContext, 12, &desc, 0, 2);
+    node = nmSeqCreateNode(gFclShopContext, FCL_SHOP_NODE_HELP, &desc, 0, 2);
     if (owner != NULL)
     {
-        owner->nodes[11] = node;
+        owner->nodes[FCL_SHOP_NODE_HELP - 1] = node;
     }
     shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
     fclShopPlayScreenPanel(shop, 5, 0);
@@ -6309,7 +6310,7 @@ u32 fclShopHelpNodeTakeResult(FclShopMain* owner)
     FclShopWork* work;
     FclShopMain* shop;
     u32 result;
-    node = owner->nodes[11];
+    node = owner->nodes[FCL_SHOP_NODE_HELP - 1];
     if (node == NULL || (obj = node->obj) == NULL)
     {
         result = -1;
@@ -6319,7 +6320,7 @@ u32 fclShopHelpNodeTakeResult(FclShopMain* owner)
         shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
         fclShopPlayScreenPanel(shop, 5, 1);
         work = (FclShopWork*)nmSeqNodeGetWork(node);
-        owner->nodes[11] = NULL;
+        owner->nodes[FCL_SHOP_NODE_HELP - 1] = NULL;
         result = work->result;
     }
     else
@@ -6336,7 +6337,7 @@ u32 fclShopHelpNodeInit(NmContext* ctx, NmNode* node)
 
     nmSeqGetExtra(ctx);
     work = (FclResultNodeWork*)nmSeqNodeGetWork(node);
-    work->task = fclRowMenuCreate(1);
+    work->task = fclRowMenuCreate(FCL_ROW_MENU_ELIZABETH_TOPICS);
     work->flags = 2;
     return 0;
 }
@@ -6362,10 +6363,10 @@ NmCallback fclShopHelpNodeUpdate(NmContext *unused, NmNode *node)
         return nmStepDone;
     }
     if (nmCmdListGetMovedDown(owner) != 0 || nmCmdListGetMovedUp(owner) != 0) {
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
     }
     if (nmCmdListWasPagedDown(owner) != 0 || nmCmdListWasPagedUp(owner) != 0) {
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
     }
     switch (work->flags) {
     case 1:
@@ -6385,14 +6386,14 @@ NmCallback fclShopHelpNodeUpdate(NmContext *unused, NmNode *node)
         /* fall through */
     case 4:
         if (nmCmdListGetConfirmed(owner) != 0) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
             nmCmdListLockInput(owner);
             work->flags = 5;
             fclShopPlayScreenPanel(nmSeqGetExtra(gFclShopContext), 1, 1);
             fclShopPlayScreenPanel(nmSeqGetExtra(gFclShopContext), 5, 1);
             FUN_0040c650(work->task);
         } else if (nmCmdListIsCancelled(owner) != 0) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             FUN_003c6f50(owner);
             work->flags = 1;
             FUN_0040c5b0(work->task);
@@ -6438,12 +6439,12 @@ NmNode* fclShopTalkNodeStart(FclShopMain* owner)
     FclShopMain* shop;
 
     desc = sFclShopTalkNodeDesc;
-    node = nmSeqCreateNode(gFclShopContext, 4, &desc, 0, 2);
+    node = nmSeqCreateNode(gFclShopContext, FCL_SHOP_NODE_TALK, &desc, 0, 2);
     if (owner != NULL)
     {
-        owner->nodes[3] = node;
+        owner->nodes[FCL_SHOP_NODE_TALK - 1] = node;
     }
-    if (owner->mode == 4)
+    if (owner->mode == FCL_SHOP_ANTIQUES)
     {
         shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
         fclShopPlayScreenPanel(shop, 0x11, 1);
@@ -6462,7 +6463,7 @@ u32 fclShopTalkNodeTakeResult(FclShopMain* owner)
     FclShopWork* work;
     FclShopMain* shop;
     u32 result;
-    node = owner->nodes[3];
+    node = owner->nodes[FCL_SHOP_NODE_TALK - 1];
     if (node == NULL || (obj = node->obj) == NULL)
     {
         result = -1;
@@ -6470,8 +6471,8 @@ u32 fclShopTalkNodeTakeResult(FclShopMain* owner)
     else if ((obj->flags & 8) != 0)
     {
         work = (FclShopWork*)nmSeqNodeGetWork(node);
-        owner->nodes[3] = NULL;
-        if (owner->mode == 4)
+        owner->nodes[FCL_SHOP_NODE_TALK - 1] = NULL;
+        if (owner->mode == FCL_SHOP_ANTIQUES)
         {
             shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
             fclShopPlayScreenPanel(shop, 0x11, 0);
@@ -6528,10 +6529,10 @@ void fclShopMoneyNodeStart(FclShopMain* shop)
     NmNode* node;
 
     desc = sFclShopMoneyNodeDesc;
-    node = nmSeqCreateNode(gFclShopContext, 14, &desc, 0, 2);
+    node = nmSeqCreateNode(gFclShopContext, FCL_SHOP_NODE_MONEY, &desc, 0, 2);
     if (shop != NULL)
     {
-        shop->nodes[13] = node;
+        shop->nodes[FCL_SHOP_NODE_MONEY - 1] = node;
     }
 }
 
@@ -6654,7 +6655,7 @@ u32 fclShopMoneyNodeDraw(NmContext* ctx, NmNode* node)
     s32 descriptors[18] = { 29, 30, 29, 30, 33, 34, 18, 19, 85, 86, 29, 30, 29, 30, 29, 30, 29, 30 };
 
 
-    if (shop->mode == 8)
+    if (shop->mode == FCL_SHOP_ELIZABETH)
     {
         return 0;
     }
@@ -6692,7 +6693,7 @@ void fclShopMoneyNodeFade(int fadeType)
     FclShopMoneyWork* work;
 
     shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
-    work = (FclShopMoneyWork*)nmSeqNodeGetWork(shop->nodes[13]);
+    work = (FclShopMoneyWork*)nmSeqNodeGetWork(shop->nodes[FCL_SHOP_NODE_MONEY - 1]);
     if (fadeType == 0)
     {
         work->flags = work->flags | 1;
@@ -6718,7 +6719,7 @@ void fclShopMoneyNodeSetPrice(u32 price)
     FclShopMoneyWork* work;
 
     shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
-    work = (FclShopMoneyWork*)nmSeqNodeGetWork(shop->nodes[13]);
+    work = (FclShopMoneyWork*)nmSeqNodeGetWork(shop->nodes[FCL_SHOP_NODE_MONEY - 1]);
     work->price = price;
 }
 
@@ -6729,7 +6730,7 @@ u32 FUN_003eed50(void)
     FclShopMoneyWork* work;
 
     shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
-    work = (FclShopMoneyWork*)nmSeqNodeGetWork(shop->nodes[13]);
+    work = (FclShopMoneyWork*)nmSeqNodeGetWork(shop->nodes[FCL_SHOP_NODE_MONEY - 1]);
     return work->displayedMoney;
 }
 
@@ -6740,10 +6741,10 @@ void fclShopSubtitleNodeStart(FclShopMain* shop)
     NmNode* node;
 
     desc = sFclShopSubtitleNodeDesc;
-    node = nmSeqCreateNode(gFclShopContext, 15, &desc, 0, 2);
+    node = nmSeqCreateNode(gFclShopContext, FCL_SHOP_NODE_SUBTITLE, &desc, 0, 2);
     if (shop != NULL)
     {
-        shop->nodes[14] = node;
+        shop->nodes[FCL_SHOP_NODE_SUBTITLE - 1] = node;
     }
 }
 
@@ -7024,7 +7025,7 @@ u32 FUN_003ef970(u32 type)
     FclShopWork* work;
 
     shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
-    work = (FclShopWork*)nmSeqNodeGetWork(shop->nodes[14]);
+    work = (FclShopWork*)nmSeqNodeGetWork(shop->nodes[FCL_SHOP_NODE_SUBTITLE - 1]);
     switch (type)
     {
     case 0:
@@ -7091,10 +7092,10 @@ void fclShopBgNodeStart(FclShopMain* shop)
     NmNode* node;
 
     desc = sFclShopBgNodeDesc;
-    node = nmSeqCreateNode(gFclShopContext, 13, &desc, 0, 2);
+    node = nmSeqCreateNode(gFclShopContext, FCL_SHOP_NODE_BG, &desc, 0, 2);
     if (shop != NULL)
     {
-        shop->nodes[12] = node;
+        shop->nodes[FCL_SHOP_NODE_BG - 1] = node;
     }
 }
 
@@ -7154,7 +7155,7 @@ u32 FUN_003efce0(s32 unused)
     shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
     if (shop != NULL)
     {
-        node = shop->nodes[12];
+        node = shop->nodes[FCL_SHOP_NODE_BG - 1];
     }
     if (node == NULL)
     {
@@ -7176,7 +7177,7 @@ s32 FUN_003efd70(s32 unused)
     shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
     if (shop != NULL)
     {
-        node = shop->nodes[12];
+        node = shop->nodes[FCL_SHOP_NODE_BG - 1];
     }
     if (node == NULL)
     {
@@ -7195,11 +7196,11 @@ void FUN_003efde0(u32 unused, s32 value)
 
     node = NULL;
     shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
-    if (shop->mode != 8)
+    if (shop->mode != FCL_SHOP_ELIZABETH)
     {
         if (shop != NULL)
         {
-            node = shop->nodes[12];
+            node = shop->nodes[FCL_SHOP_NODE_BG - 1];
         }
         if (node != NULL)
         {
@@ -7221,7 +7222,7 @@ u32 FUN_003efe60(s32 reserved)
     shop = (FclShopMain*)nmSeqGetExtra(gFclShopContext);
     if (shop != NULL)
     {
-        node = shop->nodes[12];
+        node = shop->nodes[FCL_SHOP_NODE_BG - 1];
     }
     if (node == NULL)
     {

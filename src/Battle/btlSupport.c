@@ -354,7 +354,7 @@ u32 FUN_002dc070(BtlAction* action)
 u32 btlActionIsPoisoned(BtlAction* action)
 {
     DatUnit* datUnit = action->unit->datUnit;
-    if ((action->flags & 4) != 0)
+    if ((action->flags & BTLACTION_FLAG_INTERRUPT) != 0)
     {
         return 0;
     }
@@ -2869,7 +2869,7 @@ u32 FUN_002e12d0(BtlAction* action)
   u32 flagSet;
   u32 roll;
 
-  if ((gBtl->flags & 0x200000) != 0) {
+  if ((gBtl->flags & BTL_FLAG_BOSS_BATTLE) != 0) {
     return 0xffffffff;
   }
 

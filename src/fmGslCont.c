@@ -512,8 +512,8 @@ void fmGslContDrawGouraudQuad(const void* vertices, const ItfMesRgba* colors, co
   RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
   RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCCOLOR);
   RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
-  RpSkyRenderStateSet(2, (void*)0x44);
-  RpSkyRenderStateSet(3, (void*)0x717FB);
+  RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)GS_ALPHA_BLEND_NORMAL);
+  RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)GS_TEST_ALPHA_GEQUAL_DEPTH_GREATER);
   RwIm2DRenderPrimitive(rwPRIMTYPETRIFAN, DAT_0095aec0, 4);
 }
 #pragma opt_loop_invariants reset

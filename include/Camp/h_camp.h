@@ -71,6 +71,36 @@ typedef struct CampTargetItemRecord
     u16 value10;               // 0x10
 } CampTargetItemRecord;
 
+/* Indices of the lowest set bit of the equipment type mask in the item list
+ * (h_campGetEquipmentCategoryIndex). datCalcGetHeldWeaponType maps both bits
+ * of each weapon pair to the same weapon class. The item records behind each
+ * mask would establish what distinguishes the pairs and categories 16..20. */
+typedef enum CampEquipmentCategory
+{
+    CAMP_EQUIP_CATEGORY_2H_SWORD = 0,
+    CAMP_EQUIP_CATEGORY_1H_SWORD = 1,
+    CAMP_EQUIP_CATEGORY_BOW = 2,
+    CAMP_EQUIP_CATEGORY_SPEAR = 3,
+    CAMP_EQUIP_CATEGORY_AXE = 4,
+    CAMP_EQUIP_CATEGORY_FIST = 5,
+    CAMP_EQUIP_CATEGORY_GUN = 6,
+    CAMP_EQUIP_CATEGORY_KNIFE = 7,
+    CAMP_EQUIP_CATEGORY_2H_SWORD_ALT = 8, // Provisional name: this is the second bit mapped to 2H sword; the item subtype is unknown.
+    CAMP_EQUIP_CATEGORY_1H_SWORD_ALT = 9, // Provisional name: the second 1H sword bit; the item subtype is unknown.
+    CAMP_EQUIP_CATEGORY_BOW_ALT = 10, // Provisional name: the second bow bit; the item subtype is unknown.
+    CAMP_EQUIP_CATEGORY_SPEAR_ALT = 11, // Provisional name: the second spear bit; the item subtype is unknown.
+    CAMP_EQUIP_CATEGORY_AXE_ALT = 12, // Provisional name: the second axe bit; the item subtype is unknown.
+    CAMP_EQUIP_CATEGORY_FIST_ALT = 13, // Provisional name: the second fist bit; the item subtype is unknown.
+    CAMP_EQUIP_CATEGORY_GUN_ALT = 14, // Provisional name: the second gun bit; the item subtype is unknown.
+    CAMP_EQUIP_CATEGORY_KNIFE_ALT = 15, // Provisional name: the second knife bit; the item subtype is unknown.
+    CAMP_EQUIP_CATEGORY_16 = 16,
+    CAMP_EQUIP_CATEGORY_17 = 17,
+    CAMP_EQUIP_CATEGORY_18 = 18,
+    CAMP_EQUIP_CATEGORY_19 = 19,
+    CAMP_EQUIP_CATEGORY_20 = 20,
+    CAMP_EQUIP_CATEGORY_COUNT = 21
+} CampEquipmentCategory;
+
 typedef struct CampEquipmentEntry
 {
     u32 itemId;                 /* +0x00 */
@@ -78,7 +108,7 @@ typedef struct CampEquipmentEntry
     u32 unknown08;              /* +0x08; zeroed when the item panel is opened */
     u32 ownedFlag;              /* +0x0c */
     u32 availableFlag;          /* +0x10 */
-    u32 categoryMask;           /* +0x14 */
+    u32 categoryMask;           /* +0x14. Raw type mask in target lists, CampEquipmentCategory index in item lists. */
     u8 effect;                  /* +0x18 */
     u8 slotType;                /* +0x19 */
     u8 equipmentClass;          /* +0x1a */
@@ -93,7 +123,7 @@ typedef char CampEquipmentEntrySize[(sizeof(CampEquipmentEntry) == 0x24) ? 1 : -
 typedef struct CampEquipmentWork
 {
     u8 reserved00[0x0c];
-    u32 categoryCounts[0x15];   /* +0x0c */
+    u32 categoryCounts[CAMP_EQUIP_CATEGORY_COUNT]; /* +0x0c */
     u32 reserved60;             /* +0x60 */
     CampEquipmentEntry entries[320];   /* +0x64, through +0x2d64 */
     s32 entryCount;             /* +0x2d64 */

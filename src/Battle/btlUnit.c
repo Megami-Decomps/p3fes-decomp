@@ -3000,7 +3000,7 @@ u32 btlUnitUpdate00284f50Packet(void* work)
 
     if (unit->flags2 & BTLUNIT_FLAG2_UPDATE)
     {
-        FUN_00287cf0(unit, 4);
+        FUN_00287cf0(unit, BTLUNIT_MODEL_CUE_HOLD);
 
         if (unit->flags2 & BTLUNIT_FLAG2_UPDATE)
         {
@@ -3017,7 +3017,7 @@ u32 btlUnitUpdate00284f50Packet(void* work)
         {
             mdlAnim00318770(unit->mdl, 0, frame);
         }
-        FUN_00287b20(unit, 4);
+        FUN_00287b20(unit, BTLUNIT_MODEL_CUE_HOLD);
 
     }
 
@@ -3172,7 +3172,7 @@ u32 btlUnitUpdateModelPacket(void* work)
                 if (setup & 2) {
                     unit->mdl->flags |= MDL_FLAG_UNK200;
                 } else if (setup & 4) {
-                    FUN_00287cf0(unit, 2);
+                    FUN_00287cf0(unit, BTLUNIT_MODEL_SPECIAL_TRANSPARENCY);
                     packet->flags &= ~1;
                 }
                 if (setup & 8) {
@@ -3191,15 +3191,15 @@ u32 btlUnitUpdateModelPacket(void* work)
             unit->flags2 = flags;
             unit->flags2 = flags | BTLUNIT_FLAG2_UPDATE;
         }
-        FUN_00287b20(unit, 4);
+        FUN_00287b20(unit, BTLUNIT_MODEL_CUE_HOLD);
         if (packet->flags & 8) {
             unit->cols[0].a = 0;
         }
         if (packet->flags & 1) {
-            FUN_00287b20(unit, 2);
+            FUN_00287b20(unit, BTLUNIT_MODEL_SPECIAL_TRANSPARENCY);
         }
         if (packet->flags & 2) {
-            FUN_00287b20(unit, 1);
+            FUN_00287b20(unit, BTLUNIT_MODEL_FULL_SHADOW);
         }
         if (packet->flags & 0x100) {
             unit->mdl->shadowAlpha = 0;
@@ -3995,14 +3995,14 @@ void btlUnitUpdateAll(void)
                     {
                         color.a = 0xff;
                         gsTest = 0x737fb;
-                        FUN_00287cf0(unit, 2);
-                        FUN_00287cf0(unit, 5);
+                        FUN_00287cf0(unit, BTLUNIT_MODEL_SPECIAL_TRANSPARENCY);
+                        FUN_00287cf0(unit, BTLUNIT_MODEL_HIDE);
                     }
                     else if (genus != UNIT_GENUS_PS)
                     {
                         gsTest = 0x737fb;
-                        FUN_00287b20(unit, 2);
-                        FUN_00287b20(unit, 5);
+                        FUN_00287b20(unit, BTLUNIT_MODEL_SPECIAL_TRANSPARENCY);
+                        FUN_00287b20(unit, BTLUNIT_MODEL_HIDE);
                     }
                     if (unit->mdl->gsTest1Reg != gsTest)
                     {
@@ -4080,7 +4080,7 @@ void btlUnitDrawAll(void)
 void btlUnitShowModel(BtlUnit* unit)
 {
     unit->flags3 &= ~BTLUNIT_FLAG3_UNK1000;
-    FUN_00287cf0(unit, 5);
+    FUN_00287cf0(unit, BTLUNIT_MODEL_HIDE);
     if (unit->resTypeId != 0)
     {
         SceneDraw_SetResVisibleChecked(unit->resTypeId, 1);
@@ -4096,7 +4096,7 @@ void btlUnitShowModel(BtlUnit* unit)
 void btlUnitHideModel(BtlUnit* unit)
 {
     unit->flags3 |= BTLUNIT_FLAG3_UNK1000;
-    FUN_00287cf0(unit, 5);
+    FUN_00287cf0(unit, BTLUNIT_MODEL_HIDE);
     if (unit->resTypeId != 0)
     {
         SceneDraw_SetResVisibleChecked(unit->resTypeId, 0);
@@ -4185,10 +4185,10 @@ void btlUnitReleaseModel(BtlUnit* unit)
         MT_Scene_DestroyRes(unit->resTypeId);
         if (unit->mdl != NULL)
         {
-            FUN_00287cf0(unit, 4);
-            FUN_00287cf0(unit, 1);
-            FUN_00287cf0(unit, 2);
-            FUN_00287cf0(unit, 3);
+            FUN_00287cf0(unit, BTLUNIT_MODEL_CUE_HOLD);
+            FUN_00287cf0(unit, BTLUNIT_MODEL_FULL_SHADOW);
+            FUN_00287cf0(unit, BTLUNIT_MODEL_SPECIAL_TRANSPARENCY);
+            FUN_00287cf0(unit, BTLUNIT_MODEL_LOOK_AT);
             mdlSetColor(unit->mdl, &gBtlWhite);
             mdlAnimSetSpeed(unit->mdl, 0, 1.0f);
             if (category == 1 && !(unit->flags2 & (1 << 3)))
@@ -4339,7 +4339,7 @@ void FUN_00287b20(BtlUnit* unit, u16 event)
     {
         switch (event)
         {
-            case 5:
+            case BTLUNIT_MODEL_HIDE:
                 if ((unit->flags3 & 0x800) == 0 &&
                     unit->resTypeId != 0 &&
                     (unit->flags3 & 8) != 0)
@@ -4355,16 +4355,16 @@ void FUN_00287b20(BtlUnit* unit, u16 event)
                     }
                 }
                 break;
-            case 1:
+            case BTLUNIT_MODEL_FULL_SHADOW:
                 mdlEnableFullShadow(unit->mdl);
                 unit->mdl->shadowMinDirY = gSflPanelGlowPulse;
                 unit->mdl->shadowMinDirYTarget = unit->mdl->shadowMinDirY;
                 unit->mdl->shadowMinDirYBlend = 1.0f;
                 break;
-            case 2:
+            case BTLUNIT_MODEL_SPECIAL_TRANSPARENCY:
                 mdlSetSpecialTransparency(unit->mdl);
                 break;
-            case 3:
+            case BTLUNIT_MODEL_LOOK_AT:
                 lookAtFlags = mdlLookAtGetFlags(unit->mdl);
                 mdlLookAtSetFlags(unit->mdl, (u16)(lookAtFlags | 0x1000));
                 lookAtFlags = mdlLookAtGetFlags(unit->mdl);
@@ -4373,7 +4373,7 @@ void FUN_00287b20(BtlUnit* unit, u16 event)
                 flagsWide &= -0x801;
                 mdlLookAtSetFlags(unit->mdl, (u16)flagsWide);
                 break;
-            case 4:
+            case BTLUNIT_MODEL_CUE_HOLD:
                 unit->mdl->runtimeData.cueState.owner.flags |= 0x10;
                 break;
         }
@@ -4395,7 +4395,7 @@ void FUN_00287cf0(BtlUnit* unit, u16 mode)
 
     switch (mode)
     {
-        case 5:
+        case BTLUNIT_MODEL_HIDE:
             if ((unit->flags3 & BTLUNIT_FLAG3_UNK800) && unit->resTypeId != 0)
             {
                 SceneDraw_SetResVisibleChecked(unit->resTypeId, !(unit->flags3 & BTLUNIT_FLAG3_UNK1000));
@@ -4403,16 +4403,16 @@ void FUN_00287cf0(BtlUnit* unit, u16 mode)
             }
             break;
 
-        case 1:
+        case BTLUNIT_MODEL_FULL_SHADOW:
             mdlDisableFullShadow(unit->mdl);
             unit->mdl->shadowFlags &= 0xe2;
             break;
 
-        case 2:
+        case BTLUNIT_MODEL_SPECIAL_TRANSPARENCY:
             mdlClearSpecialTransparency(unit->mdl);
             break;
 
-        case 3:
+        case BTLUNIT_MODEL_LOOK_AT:
             mdlLookAtSetBlendRotFactor(unit->mdl, 0.2f);
             mdlLookAtSetMaxAngles(unit->mdl, 70.0f, 80.0f);
             mdl003191b0(unit->mdl);
@@ -4424,7 +4424,7 @@ void FUN_00287cf0(BtlUnit* unit, u16 mode)
             unit->lookAtMode = 0;
             break;
 
-        case 4:
+        case BTLUNIT_MODEL_CUE_HOLD:
             unit->mdl->runtimeData.cueState.owner.flags &= ~0x10;
             break;
     }
@@ -4598,7 +4598,7 @@ u32 btlUnitUpdateLookAtPacket(void* work)
 
                 curr->lookAtMode = BTLUNIT_LOOKAT_MODE_TARGETPOS;
                 curr->lookAtTargetPos = packet->targetPos;
-                FUN_00287b20(curr, 3);
+                FUN_00287b20(curr, BTLUNIT_MODEL_LOOK_AT);
             }
 
             curr = curr->prev;
@@ -4633,7 +4633,7 @@ u32 btlUnitUpdateLookAtPacket(void* work)
 
         unit->lookAtMode = BTLUNIT_LOOKAT_MODE_TARGETPOS;
         unit->lookAtTargetPos = packet->targetPos;
-        FUN_00287b20(unit, 3);
+        FUN_00287b20(unit, BTLUNIT_MODEL_LOOK_AT);
     }
 
     return 1;
@@ -4752,7 +4752,7 @@ u32 btlUnitUpdateLookAtUnitPacket(void* work)
 
                     curr->lookAtMode = BTLUNIT_LOOKAT_MODE_TARGETUNIT;
                     curr->lookAtTargetId = targetUnit->id;
-                    FUN_00287b20(curr, 3);
+                    FUN_00287b20(curr, BTLUNIT_MODEL_LOOK_AT);
                 }
 
                 curr = curr->prev;
@@ -4796,7 +4796,7 @@ u32 btlUnitUpdateLookAtUnitPacket(void* work)
 
                     curr->lookAtMode = BTLUNIT_LOOKAT_MODE_TARGETUNIT;
                     curr->lookAtTargetId = targetUnit->id;
-                    FUN_00287b20(curr, 3);
+                    FUN_00287b20(curr, BTLUNIT_MODEL_LOOK_AT);
                 }
 
                 curr = curr->prev;
@@ -4834,7 +4834,7 @@ u32 btlUnitUpdateLookAtUnitPacket(void* work)
 
         unit->lookAtMode = BTLUNIT_LOOKAT_MODE_TARGETUNIT;
         unit->lookAtTargetId = targetUnit->id;
-        FUN_00287b20(unit, 3);
+        FUN_00287b20(unit, BTLUNIT_MODEL_LOOK_AT);
     }
 
     return 1;

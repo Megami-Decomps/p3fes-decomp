@@ -34,6 +34,8 @@
 #include "GameIds/encountIds.h"
 #include "g_flags.h"
 #include "frFontIds.h"
+#include "Main/Battle/Cmd/bcm_ids.h"
+#include "GameIds/aiTactic.h"
 
 void basRequestAnalyze(u32 unitId);
 u32 basIsAnalyzePending(void);
@@ -194,15 +196,15 @@ void bcmBeginCommandInput(void)
         printf("OPERATION : OFF\n");
     else
         printf("OPERATION : ON\n");
-    work->flags &= ~0x20u;
-    work->flags &= ~1u;
-    work->flags &= ~0x20000000u;
-    work->flags &= ~0x02000000u;
-    work->flags &= ~0x04000000u;
-    work->flags &= ~0x80u;
-    work->flags &= ~0x100u;
-    work->flags &= ~0x200u;
-    work->flags &= ~0x400u;
+    work->flags &= ~BCM_FLAG_COMMAND_DECIDED;
+    work->flags &= ~BCM_FLAG_INPUT_LOCKED;
+    work->flags &= ~BCM_FLAG_SUSPENDED;
+    work->flags &= ~BCM_FLAG_ALL_OUT_REQUESTED;
+    work->flags &= ~BCM_FLAG_WAIT_REQUESTED;
+    work->flags &= ~BCM_FLAG_NO_SKILL_USABLE;
+    work->flags &= ~BCM_FLAG_NO_ITEM_USABLE;
+    work->flags &= ~BCM_FLAG_NO_OPERATION_ROWS;
+    work->flags &= ~BCM_FLAG_NO_PERSONA_SWITCH;
     work->pendingDestroy = 0;
     work->availableCommands = 0;
     if (datGetFlag(FLG_OPT_BATTLE_COMMAND_MEMORY))
@@ -211,7 +213,7 @@ void bcmBeginCommandInput(void)
     }
     else
     {
-        work->commandMessageIndex = 0;
+        work->commandMessageIndex = BCM_WHEEL_ATTACK;
     }
     message = bpResGetTacticsMessage();
     work->tacticsArchive = itfMesMngInitialize(message);
@@ -268,9 +270,9 @@ void bcmEndCommandInput(void)
              * values in FUN_00204760, FUN_00204CC0 and FUN_00205000 */
             switch (action->type)
             {
-                case 1:
+                case BCM_ROW_MEMBER:
                     datSetAiTactic(action->id, action->value);
-                    if (action->value == 7)
+                    if (action->value == AI_TACTIC_ASSIGN_TARGET)
                     {
                         BtlUnit* target;
                         target = bpMiscFindUnitById(action->icon);
@@ -282,12 +284,12 @@ void bcmEndCommandInput(void)
     }
     if (work->flags & 0x20000)
     {
-        if (~work->flags & 0x4000)
+        if (~work->flags & BCM_FLAG_ANALYZE_MESSAGE)
         {
             btlActionDisarmTurnTimer(2);
         }
     }
-    else if (work->flags & 0x4000)
+    else if (work->flags & BCM_FLAG_ANALYZE_MESSAGE)
     {
         FUN_002db650(work->unk_7654);
         btlActionArmTurnTimer(2);
@@ -302,13 +304,13 @@ void bcmEndCommandInput(void)
         if (~work->flags & 0x10000) btlActionDisarmTurnTimer(0);
     }
     else if (work->flags & 0x10000) btlActionArmTurnTimer(0);
-    if (work->flags & 0x800000) bcmDestroyOwnedResourceImpl();
-    if (work->flags & 0x2000) FUN_00206EB0();
-    if (work->flags & 0x1000) FUN_00206310();
-    if (work->flags & 2) bcmDestroySkillList();
-    if (work->flags & 4) bcmDestroyCommandResources();
-    if (work->flags & 8) FUN_00203B70();
-    if (work->flags & 0x10) FUN_00204BE0();
+    if (work->flags & BCM_FLAG_OWNED_RESOURCE) bcmDestroyOwnedResourceImpl();
+    if (work->flags & BCM_FLAG_SUPPORT_LIST) FUN_00206EB0();
+    if (work->flags & BCM_FLAG_TACTICS_LIST) FUN_00206310();
+    if (work->flags & BCM_FLAG_SKILL_LIST) bcmDestroySkillList();
+    if (work->flags & BCM_FLAG_ITEM_LIST) bcmDestroyCommandResources();
+    if (work->flags & BCM_FLAG_PERSONA_LIST) FUN_00203B70();
+    if (work->flags & BCM_FLAG_OPERATION_LIST) FUN_00204BE0();
     itfMesMngDestroyHandle(work->commandArchive);
     itfMesMngDestroyHandle(work->tacticsArchive);
     itfMesMngDestroyHandle(work->actionArchive);
@@ -360,7 +362,7 @@ void bcmUpdate(void)
     work = gBcmWork;
     battle = gBtl;
     flags = work->flags;
-    if ((flags & 0x08000000) || (flags & 0x10000000)) {
+    if ((flags & BCM_FLAG_PANEL_FADE_OUT_REQUEST) || (flags & BCM_FLAG_PANEL_FADE_OUT_HOLD)) {
         fade = work->panelFadeFrame;
         if (fade > 0) {
             work->panelFadeFrame = fade - 1;
@@ -386,7 +388,7 @@ void bcmUpdate(void)
         work->pendingDestroy &= ~4;
     }
     switch (work->state) {
-    case 10:
+    case BCM_STATE_TACTICS_TUTORIAL:
         if (FUN_002519d0() == 0) {
             bppMain0020fc90();
             tutorialFlags = work->tutorialFlags;
@@ -399,7 +401,7 @@ void bcmUpdate(void)
             }
         }
         break;
-    case 11:
+    case BCM_STATE_BASIC_TUTORIAL:
         if (bpTutaIsActive() == 0) {
             bppMain0020fc90();
             if (work->tutorialFlags & 1) {
@@ -409,48 +411,48 @@ void bcmUpdate(void)
             }
         }
         break;
-    case 9:
+    case BCM_STATE_FUSION_SPELL_MESSAGE:
         if (bpeIsActive() == 0) {
             FUN_00201A50();
         }
         break;
-    case 0:
+    case BCM_STATE_WHEEL:
         if (FUN_00201AF0() == 0) {
             flags = work->flags;
-            if (!(flags & 0x40) && (work->pendingDestroy == 0)) {
-                K_ASSERT((~flags & 2) != 0, 0x2b5);
+            if (!(flags & BCM_FLAG_REFRESHED) && (work->pendingDestroy == 0)) {
+                K_ASSERT((~flags & BCM_FLAG_SKILL_LIST) != 0, 0x2b5);
                 if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_L1) {
                     if ((work->availableCommands & 4) && (bpMiscGetSupportKind() != 2)) {
                         bseRequestSelection(1);
-                        work->state = 6U;
+                        work->state = BCM_STATE_SUPPORT_LIST;
                         work->unk_0018 = 1U;
-                        work->flags |= 0x80000000u;
+                        work->flags |= BCM_FLAG_SUPPORT_SHORTCUT;
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
                     } else {
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
                     }
                 } else if ((FUN_002d1a70() != 0) && (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_TRIANGLE)) {
-                    work->flags |= 0x02000000u;
-                    work->flags |= 0x20;
+                    work->flags |= BCM_FLAG_ALL_OUT_REQUESTED;
+                    work->flags |= BCM_FLAG_COMMAND_DECIDED;
                 } else {
                     commands = work->availableCommands;
                     if ((commands & 0x40) && (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_SQUARE)) {
-                        work->flags |= 0x04000000u;
-                        work->flags |= 0x20;
+                        work->flags |= BCM_FLAG_WAIT_REQUESTED;
+                        work->flags |= BCM_FLAG_COMMAND_DECIDED;
                     } else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
                         switch (work->commandMessageIndex) {
-                        case 0:
+                        case BCM_WHEEL_ATTACK:
                             if (~commands & 0x20) {
                                 func_002bf850();
                             } else {
                                 bcmDestroyOwnedResourceCallback();
                                 printf("");
-                                work->flags |= 0x20;
+                                work->flags |= BCM_FLAG_COMMAND_DECIDED;
                             }
                             break;
-                        case 1:
+                        case BCM_WHEEL_SKILL:
                             if (~commands & 1) {
-                                if (work->flags & 0x80) {
+                                if (work->flags & BCM_FLAG_NO_SKILL_USABLE) {
                                     bpRoot001fea10(battle->mesHandleIdx, 0xCF);
                                 } else {
                                     func_002bf8b0();
@@ -461,9 +463,9 @@ void bcmUpdate(void)
                                 refresh |= 3;
                             }
                             break;
-                        case 2:
+                        case BCM_WHEEL_ITEM:
                             if (~commands & 2) {
-                                if (work->flags & 0x100) {
+                                if (work->flags & BCM_FLAG_NO_ITEM_USABLE) {
                                     bpRoot001fea10(battle->mesHandleIdx, 0xD2);
                                 } else {
                                     func_002bf8e0();
@@ -474,9 +476,9 @@ void bcmUpdate(void)
                                 refresh |= 5;
                             }
                             break;
-                        case 3:
+                        case BCM_WHEEL_OPERATION:
                             if (~commands & 4) {
-                                if (work->flags & 0x200) {
+                                if (work->flags & BCM_FLAG_NO_OPERATION_ROWS) {
                                     if (datGetFlag(FLG_NAVI_DISABLED) != 0) {
                                         line = 0xD4;
                                     } else {
@@ -490,9 +492,9 @@ void bcmUpdate(void)
                                 refresh |= 0x11;
                             }
                             break;
-                        case 4:
+                        case BCM_WHEEL_PERSONA:
                             if (~commands & 8) {
-                                if (work->flags & 0x400) {
+                                if (work->flags & BCM_FLAG_NO_PERSONA_SWITCH) {
                                     bpRoot001fea10(battle->mesHandleIdx, 0xD5);
                                 } else {
                                     func_002bf910();
@@ -503,28 +505,28 @@ void bcmUpdate(void)
                                 refresh |= 9;
                             }
                             break;
-                        case 5:
+                        case BCM_WHEEL_ESCAPE:
                             if (~commands & 0x10) {
                                 func_002bf880();
                             } else {
                                 bcmDestroyOwnedResourceCallback();
                                 printf("");
-                                work->flags |= 0x20;
+                                work->flags |= BCM_FLAG_COMMAND_DECIDED;
                             }
                             break;
-                        case 6:
+                        case BCM_WHEEL_WAIT:
                             if (~commands & 0x40) {
                                 func_002bf940();
                             } else {
                                 bcmDestroyOwnedResourceCallback();
                                 printf("");
-                                work->flags |= 0x20;
+                                work->flags |= BCM_FLAG_COMMAND_DECIDED;
                             }
                             break;
                         }
                         datSetAuxData(0x30, work->commandMessageIndex);
-                    } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CIRCLE) && (work->commandMessageIndex != 0)) {
-                        work->commandMessageIndex = 0U;
+                    } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CIRCLE) && (work->commandMessageIndex != BCM_WHEEL_ATTACK)) {
+                        work->commandMessageIndex = BCM_WHEEL_ATTACK;
                         bcmPanel00222870();
                         refresh |= 1;
                     } else {
@@ -547,20 +549,20 @@ void bcmUpdate(void)
                         }
                         if (forward != 0) {
                             command = work->commandMessageIndex;
-                            if (command < 6) {
+                            if (command < BCM_WHEEL_WAIT) {
                                 work->commandMessageIndex = command + 1;
                             } else {
-                                work->commandMessageIndex = 0U;
+                                work->commandMessageIndex = BCM_WHEEL_ATTACK;
                             }
                             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
                             bcmPanelMoveCursorDown(work->commandMessageIndex);
                             refresh |= 1;
                         } else if (backward != 0) {
                             command = work->commandMessageIndex;
-                            if (command > 0) {
+                            if (command > BCM_WHEEL_ATTACK) {
                                 work->commandMessageIndex = command - 1;
                             } else {
-                                work->commandMessageIndex = 6U;
+                                work->commandMessageIndex = BCM_WHEEL_WAIT;
                             }
                             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
                             bcmPanelMoveCursorUp(work->commandMessageIndex);
@@ -571,8 +573,8 @@ void bcmUpdate(void)
             }
         }
         break;
-    case 1:
-        if ((FUN_00201AF0() == 0) && !(work->flags & 0x40)) {
+    case BCM_STATE_SKILL_LIST:
+        if ((FUN_00201AF0() == 0) && !(work->flags & BCM_FLAG_REFRESHED)) {
             if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
                 bcmFinishPanelTransition();
                 refresh |= 1;
@@ -589,8 +591,8 @@ void bcmUpdate(void)
             }
         }
         break;
-    case 2:
-        if ((FUN_00201AF0() == 0) && !(work->flags & 0x40)) {
+    case BCM_STATE_ITEM_LIST:
+        if ((FUN_00201AF0() == 0) && !(work->flags & BCM_FLAG_REFRESHED)) {
             if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
                 bcmFinishPanelTransition();
                 refresh |= 1;
@@ -605,10 +607,10 @@ void bcmUpdate(void)
             }
         }
         break;
-    case 3:
+    case BCM_STATE_PERSONA_LIST:
         switch (work->unk_0014) {
         case 0:
-            if (!(work->flags & 0x40)) {
+            if (!(work->flags & BCM_FLAG_REFRESHED)) {
                 if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
                     FUN_00203B70();
                     bcmFinishPanelTransition();
@@ -624,7 +626,7 @@ void bcmUpdate(void)
                     if (work->personaRows[work->personaList.selected].id != current->id) {
                         func_00208630();
                         bppMain0020fc90();
-                        work->flags |= 0x20;
+                        work->flags |= BCM_FLAG_COMMAND_DECIDED;
                     } else {
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
                     }
@@ -660,7 +662,7 @@ void bcmUpdate(void)
                         bpPersonaDestroy();
                         func_00208630();
                         bppMain0020fc90();
-                        work->flags |= 0x20;
+                        work->flags |= BCM_FLAG_COMMAND_DECIDED;
                     } else {
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
                     }
@@ -690,31 +692,31 @@ void bcmUpdate(void)
             break;
         }
         break;
-    case 4:
-        if ((FUN_00201AF0() == 0) && !(work->flags & 0x40) && (work->pendingDestroy == 0)) {
+    case BCM_STATE_OPERATION_LIST:
+        if ((FUN_00201AF0() == 0) && !(work->flags & BCM_FLAG_REFRESHED) && (work->pendingDestroy == 0)) {
             if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
                 selected = work->actionList.selected;
                 action = &work->actions[selected];
                 if (!(action->flags & 2)) {
                     switch (action->type) {
-                    case 0:
-                    case 1:
+                    case BCM_ROW_ALL_MEMBERS:
+                    case BCM_ROW_MEMBER:
                         bcmCreateTacticsList();
                         refresh |= 0x20;
                         break;
-                    case 2:
+                    case BCM_ROW_SUPPORT:
                         bcmCreateSupportList();
                         refresh |= 0x40;
                         break;
                     }
                     switch (action->type) {
-                    case 0:
+                    case BCM_ROW_ALL_MEMBERS:
                         actionId = 0xC;
                         break;
-                    case 1:
+                    case BCM_ROW_MEMBER:
                         actionId = action->id;
                         break;
-                    case 2:
+                    case BCM_ROW_SUPPORT:
                         actionId = 0xB;
                         break;
                     }
@@ -734,7 +736,7 @@ void bcmUpdate(void)
             }
         }
         break;
-    case 5:
+    case BCM_STATE_TACTICS_LIST:
         switch (work->unk_001C) {
         case 0:
             if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CIRCLE) {
@@ -753,7 +755,7 @@ void bcmUpdate(void)
         case 2:
             if (bcmPanel0022b530() == 0) {
                 FUN_00206310();
-                work->state = 4U;
+                work->state = BCM_STATE_OPERATION_LIST;
             }
             break;
         case 1:
@@ -771,7 +773,7 @@ void bcmUpdate(void)
             break;
         }
         break;
-    case 6:
+    case BCM_STATE_SUPPORT_LIST:
         switch (work->unk_0018) {
         case 0:
             if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CIRCLE) {
@@ -789,17 +791,17 @@ void bcmUpdate(void)
         case 9:
             if (bcmPanel0022b530() == 0) {
                 FUN_00206EB0();
-                work->state = 4U;
+                work->state = BCM_STATE_OPERATION_LIST;
             }
             break;
         case 1:
             if (bseIsSelectionPending() == 0) {
                 if (bseWasSelectionCancelled() != 0) {
-                    if (!(work->flags & 0x80000000)) {
+                    if (!(work->flags & BCM_FLAG_SUPPORT_SHORTCUT)) {
                         work->unk_0018 = 0U;
                     } else {
-                        work->state = 0U;
-                        work->flags &= 0x7fffffffu;
+                        work->state = BCM_STATE_WHEEL;
+                        work->flags &= ~BCM_FLAG_SUPPORT_SHORTCUT;
                     }
                 } else {
                     targetIndex = bseGetSelectionResult();
@@ -809,12 +811,12 @@ void bcmUpdate(void)
                         printf("enemy   : %d\n", target->datUnit->id);
                         printf("analyze : ON\n");
                         basRequestAnalyze(work->unk_7654);
-                        work->flags &= ~0x4000;
+                        work->flags &= ~BCM_FLAG_ANALYZE_MESSAGE;
                         work->unk_0018 = 2U;
                     } else {
                         printf("enemy   : %d\n", target->datUnit->id);
                         printf("analyze : OFF\n");
-                        work->flags |= 0x4000u;
+                        work->flags |= BCM_FLAG_ANALYZE_MESSAGE;
                         work->flags &= ~0x20000u;
                         FUN_002dbac0();
                         switch (btlGetEncountId()) {
@@ -826,11 +828,11 @@ void bcmUpdate(void)
                             break;
                         }
                         flags = work->flags;
-                        if (!(flags & 0x80000000)) {
+                        if (!(flags & BCM_FLAG_SUPPORT_SHORTCUT)) {
                             FUN_00206E40();
                         } else {
-                            work->state = 0U;
-                            work->flags &= 0x7fffffffu;
+                            work->state = BCM_STATE_WHEEL;
+                            work->flags &= ~BCM_FLAG_SUPPORT_SHORTCUT;
                         }
                     }
                 }
@@ -839,11 +841,11 @@ void bcmUpdate(void)
         case 2:
             if (basIsAnalyzePending() == 0) {
                 flags = work->flags;
-                if (!(flags & 0x80000000)) {
+                if (!(flags & BCM_FLAG_SUPPORT_SHORTCUT)) {
                     FUN_00206E40();
                 } else {
-                    work->state = 0U;
-                    work->flags &= 0x7fffffffu;
+                    work->state = BCM_STATE_WHEEL;
+                    work->flags &= ~BCM_FLAG_SUPPORT_SHORTCUT;
                 }
             }
             break;
@@ -853,7 +855,7 @@ void bcmUpdate(void)
                 nmMesWindowCloseCurrent(0);
                 switch (nmMesWindowGetCurrentChoice()) {
                 case 0:
-                    work->flags &= ~0x4000;
+                    work->flags &= ~BCM_FLAG_ANALYZE_MESSAGE;
                     switch (bpMiscGetSupportKind()) {
                     case 0:
                         nmMesWindowRequestCurrentMessage(2);
@@ -983,8 +985,8 @@ void bcmUpdate(void)
         FUN_00206F70();
     }
     flags = work->flags;
-    if (flags & 0x40) {
-        work->flags = (s32) (flags & ~0x40);
+    if (flags & BCM_FLAG_REFRESHED) {
+        work->flags = (s32) (flags & ~BCM_FLAG_REFRESHED);
     }
 }
 #pragma opt_loop_invariants reset
@@ -997,15 +999,15 @@ void bcmDraw(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     state = gBcmWork->state;
-    if (state == 11)
+    if (state == BCM_STATE_BASIC_TUTORIAL)
     {
         return;
     }
-    if (state == 10)
+    if (state == BCM_STATE_TACTICS_TUTORIAL)
     {
         return;
     }
-    if (state == 9)
+    if (state == BCM_STATE_FUSION_SPELL_MESSAGE)
     {
         return;
     }
@@ -1037,31 +1039,31 @@ void bcmDestroy(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    if (work->flags & 0x800000)
+    if (work->flags & BCM_FLAG_OWNED_RESOURCE)
     {
         bcmDestroyOwnedResourceImpl();
     }
-    if (work->flags & 0x2000)
+    if (work->flags & BCM_FLAG_SUPPORT_LIST)
     {
         FUN_00206EB0();
     }
-    if (work->flags & 0x1000)
+    if (work->flags & BCM_FLAG_TACTICS_LIST)
     {
         FUN_00206310();
     }
-    if (work->flags & 2)
+    if (work->flags & BCM_FLAG_SKILL_LIST)
     {
         bcmDestroySkillList();
     }
-    if (work->flags & 4)
+    if (work->flags & BCM_FLAG_ITEM_LIST)
     {
         bcmDestroyCommandResources();
     }
-    if (work->flags & 8)
+    if (work->flags & BCM_FLAG_PERSONA_LIST)
     {
         FUN_00203B70();
     }
-    if (work->flags & 0x10)
+    if (work->flags & BCM_FLAG_OPERATION_LIST)
     {
         FUN_00204BE0();
     }
@@ -1095,25 +1097,25 @@ void FUN_00201880(void)
         selector = i;
         switch (selector)
         {
-        case 0:
+        case BCM_WHEEL_ATTACK:
             if (work->availableCommands & 0x20) loopRequest = 1;
             break;
-        case 1:
+        case BCM_WHEEL_SKILL:
             if (work->availableCommands & 1) loopRequest = 1;
             break;
-        case 2:
+        case BCM_WHEEL_ITEM:
             if (work->availableCommands & 2) loopRequest = 1;
             break;
-        case 3:
+        case BCM_WHEEL_OPERATION:
             if (work->availableCommands & 4) loopRequest = 1;
             break;
-        case 4:
+        case BCM_WHEEL_PERSONA:
             if (work->availableCommands & 8) loopRequest = 1;
             break;
-        case 5:
+        case BCM_WHEEL_ESCAPE:
             if (work->availableCommands & 0x10) loopRequest = 1;
             break;
-        case 6:
+        case BCM_WHEEL_WAIT:
             if (work->availableCommands & 0x40) loopRequest = 1;
             break;
         }
@@ -1122,7 +1124,7 @@ void FUN_00201880(void)
             *flags |= 1;
         }
     }
-    if (work->flags & 0x800000)
+    if (work->flags & BCM_FLAG_OWNED_RESOURCE)
     {
         bcmDestroyOwnedResource();
     }
@@ -1143,10 +1145,10 @@ void FUN_00201A50(void)
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
     FUN_00201880();
-    work->flags |= 0x40;
+    work->flags |= BCM_FLAG_REFRESHED;
     func_0021f150(work->commandMessageIndex);
     sdkSndStartStream(HSND_BANK_BATTLE_SE, 0xf, 2, 0x11);
-    work->state = 0;
+    work->state = BCM_STATE_WHEEL;
 }
 
 
@@ -1164,7 +1166,7 @@ u32 FUN_00201AF0(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     flags = gBcmWork->flags;
-    return ((flags & 1) != 0 || (flags & 0x20000000) != 0);
+    return ((flags & BCM_FLAG_INPUT_LOCKED) != 0 || (flags & BCM_FLAG_SUSPENDED) != 0);
 }
 
 
@@ -1174,14 +1176,14 @@ void bcmLockCommandInput(void)
     BcmWork* work;
 
     K_ASSERT(gBcmWork != NULL, 0x164);
-    gBcmWork->flags |= 1;
+    gBcmWork->flags |= BCM_FLAG_INPUT_LOCKED;
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
     FUN_00201880();
-    if (work->flags & 2) FUN_002025E0();
-    if (work->flags & 4) FUN_002031C0();
-    if (work->flags & 8) FUN_00203C30();
-    if (work->flags & 0x10) FUN_00204CC0();
+    if (work->flags & BCM_FLAG_SKILL_LIST) FUN_002025E0();
+    if (work->flags & BCM_FLAG_ITEM_LIST) FUN_002031C0();
+    if (work->flags & BCM_FLAG_PERSONA_LIST) FUN_00203C30();
+    if (work->flags & BCM_FLAG_OPERATION_LIST) FUN_00204CC0();
 }
 
 
@@ -1193,14 +1195,14 @@ void FUN_00201C30(void)
     BcmWork* work;
 
     K_ASSERT(gBcmWork != NULL, 0x164);
-    gBcmWork->flags |= 0x20000000;
+    gBcmWork->flags |= BCM_FLAG_SUSPENDED;
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
     FUN_00201880();
-    if (work->flags & 2) FUN_002025E0();
-    if (work->flags & 4) FUN_002031C0();
-    if (work->flags & 8) FUN_00203C30();
-    if (work->flags & 0x10) FUN_00204CC0();
+    if (work->flags & BCM_FLAG_SKILL_LIST) FUN_002025E0();
+    if (work->flags & BCM_FLAG_ITEM_LIST) FUN_002031C0();
+    if (work->flags & BCM_FLAG_PERSONA_LIST) FUN_00203C30();
+    if (work->flags & BCM_FLAG_OPERATION_LIST) FUN_00204CC0();
 }
 
 
@@ -1340,15 +1342,15 @@ void FUN_00201D10(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    work->flags &= ~1u;
-    work->flags |= 0x40;
+    work->flags &= ~BCM_FLAG_INPUT_LOCKED;
+    work->flags |= BCM_FLAG_REFRESHED;
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
     FUN_00201880();
-    if (work->flags & 2) FUN_002025E0();
-    if (work->flags & 4) FUN_002031C0();
-    if (work->flags & 8) FUN_00203C30();
-    if (work->flags & 0x10) FUN_00204CC0();
+    if (work->flags & BCM_FLAG_SKILL_LIST) FUN_002025E0();
+    if (work->flags & BCM_FLAG_ITEM_LIST) FUN_002031C0();
+    if (work->flags & BCM_FLAG_PERSONA_LIST) FUN_00203C30();
+    if (work->flags & BCM_FLAG_OPERATION_LIST) FUN_00204CC0();
 }
 
 /* Removing this loses FUN_00201880 (MATCH nd0 -> MISMATCH nd307) - measured W161. */
@@ -1359,15 +1361,15 @@ void FUN_00201E00(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    work->flags &= ~0x20000000u;
-    work->flags |= 0x40;
+    work->flags &= ~BCM_FLAG_SUSPENDED;
+    work->flags |= BCM_FLAG_REFRESHED;
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
     FUN_00201880();
-    if (work->flags & 2) FUN_002025E0();
-    if (work->flags & 4) FUN_002031C0();
-    if (work->flags & 8) FUN_00203C30();
-    if (work->flags & 0x10) FUN_00204CC0();
+    if (work->flags & BCM_FLAG_SKILL_LIST) FUN_002025E0();
+    if (work->flags & BCM_FLAG_ITEM_LIST) FUN_002031C0();
+    if (work->flags & BCM_FLAG_PERSONA_LIST) FUN_00203C30();
+    if (work->flags & BCM_FLAG_OPERATION_LIST) FUN_00204CC0();
 }
 /* Decide whether the Skill command is selectable this turn (any usable skill).
  * Counts the hero persona's skills (datPersonaCountValidSkills/datPersonaGetSkills) and looks for one FUN_002055F0
@@ -1398,7 +1400,7 @@ void bcmCheckSkillCommandUsable(void)
     }
     if (special == NULL && i == count)
     {
-        work->flags |= 0x80;
+        work->flags |= BCM_FLAG_NO_SKILL_USABLE;
     }
     else if ((work->panelFlags & 2) == 0)
     {
@@ -1432,7 +1434,7 @@ void bcmCreateSkillList(void)
     p = gBcmWork;
     rowBase = p->panel.records.a;
     misc = bpMiscFindPartyUnitByCharId(1);
-    K_ASSERT((~p->flags & 2) != 0, 0x7c0);
+    K_ASSERT((~p->flags & BCM_FLAG_SKILL_LIST) != 0, 0x7c0);
     persona = datPersonaGetByPcId(PC_HERO);
     count = datPersonaCountValidSkills(persona);
     skills = datPersonaGetSkills(persona);
@@ -1571,7 +1573,7 @@ void bcmCreateSkillList(void)
     p->panel.unk_68f8 = 1;
     bcmPanelOpenSkillList();
     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
-    p->state = 1;
+    p->state = BCM_STATE_SKILL_LIST;
 }
 #pragma pop
 #pragma opt_loop_invariants off
@@ -1616,7 +1618,7 @@ void bcmCreateSkillRowTexts(void)
     }
     frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
     frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
-    p->flags |= 2;
+    p->flags |= BCM_FLAG_SKILL_LIST;
 }
 
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
@@ -1634,7 +1636,7 @@ void FUN_002025E0(void)
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
     rowBase = work->panel.records.a;
-    K_ASSERT((work->flags & 2) != 0, 0x87c);
+    K_ASSERT((work->flags & BCM_FLAG_SKILL_LIST) != 0, 0x87c);
     unit = (BtlUnit*)bpMiscFindPartyUnitByCharId(1);
     FUN_00202A10();
     for (i = 0; i < work->rowShown; i++)
@@ -1689,7 +1691,7 @@ void bcmConfirmSkill(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    work->flags |= 0x20;
+    work->flags |= BCM_FLAG_COMMAND_DECIDED;
     frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
     frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     handle = frFontCreateTextList(
@@ -1742,7 +1744,7 @@ void FUN_00202A10(void)
 
         frFontListReleaseWhenFaded(*slot);
     }
-    if (work->flags & 0x800000)
+    if (work->flags & BCM_FLAG_OWNED_RESOURCE)
     {
         bcmDestroyOwnedResource();
     }
@@ -1780,18 +1782,18 @@ void bcmDestroySkillList(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    K_ASSERT((work->flags & 2) != 0, 0x910);
+    K_ASSERT((work->flags & BCM_FLAG_SKILL_LIST) != 0, 0x910);
     for (i = 0; i < work->rowShown; i++)
     {
         FrFontLineLayout** handle = &work->rowHandles[i];
 
         frFontListReleaseWhenFaded(*handle);
     }
-    if (work->flags & 0x20)
+    if (work->flags & BCM_FLAG_COMMAND_DECIDED)
     {
         frFontListReleaseWhenFaded(work->rowHandles[4]);
     }
-    work->flags &= ~2u;
+    work->flags &= ~BCM_FLAG_SKILL_LIST;
 }
 
 
@@ -1817,7 +1819,7 @@ void FUN_00202C90(void)
     }
     if (i == 0xdf)
     {
-        p->flags |= 0x100;
+        p->flags |= BCM_FLAG_NO_ITEM_USABLE;
     }
     else if ((p->panelFlags & 4) == 0)
     {
@@ -1930,7 +1932,7 @@ void bcmCreateItemList(void)
     work->panel.unk_68f8 = 0;
     bcmPanelOpenItemList();
     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
-    work->state = 2;
+    work->state = BCM_STATE_ITEM_LIST;
 }
 #pragma pop
 
@@ -1976,7 +1978,7 @@ void bcmCreateItemRowTexts(void)
     work->itemShown = i;
     frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
     frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
-    work->flags |= 4;
+    work->flags |= BCM_FLAG_ITEM_LIST;
 }
 
 /* Refresh the on-screen Item list panel from the item rows.
@@ -1998,7 +2000,7 @@ void FUN_002031C0(void)
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
     rows = work->panel.records.b;
-    K_ASSERT((work->flags & 4) != 0, 0x9e0);
+    K_ASSERT((work->flags & BCM_FLAG_ITEM_LIST) != 0, 0x9e0);
     FUN_00203410();
     visible = work->itemTotal;
     if (visible > 4)
@@ -2043,10 +2045,10 @@ void bcmDestroyCommandResources(void)
 
         frFontListReleaseWhenFaded(*handle);
     }
-    if ((work->flags & 0x20) != 0) {
+    if ((work->flags & BCM_FLAG_COMMAND_DECIDED) != 0) {
         frFontListReleaseWhenFaded(work->handle264);
     }
-    work->flags &= 0xfffffffb;
+    work->flags &= ~BCM_FLAG_ITEM_LIST;
 }
 
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
@@ -2069,7 +2071,7 @@ void FUN_00203410(void)
         slot = &work->listHandles[destroyIndex];
         frFontListReleaseWhenFaded(*slot);
     }
-    if (work->flags & 0x800000)
+    if (work->flags & BCM_FLAG_OWNED_RESOURCE)
     {
         bcmDestroyOwnedResource();
     }
@@ -2118,7 +2120,7 @@ void bcmConfirmItem(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    work->flags |= 0x20;
+    work->flags |= BCM_FLAG_COMMAND_DECIDED;
     frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
     frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     work->handle264 = frFontCreateTextList(
@@ -2159,7 +2161,7 @@ void bcmCheckPersonaCommandUsable(void)
     }
     if (i == count)
     {
-        work->flags |= 0x400;
+        work->flags |= BCM_FLAG_NO_PERSONA_SWITCH;
         return;
     }
     if ((work->panelFlags & 8) == 0)
@@ -2207,7 +2209,7 @@ void bcmCreatePersonaList(void)
     bcmPanelOpenPersonaList();
     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
     work->unk_0014 = 0;
-    work->state = 3;
+    work->state = BCM_STATE_PERSONA_LIST;
 }
 
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
@@ -2265,7 +2267,7 @@ void bcmCreatePersonaRowTexts(void)
     }
     frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
     frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
-    work->flags |= 8;
+    work->flags |= BCM_FLAG_PERSONA_LIST;
 }
 
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
@@ -2277,14 +2279,14 @@ void FUN_00203B70(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     p = gBcmWork;
-    K_ASSERT((p->flags & 8) != 0, 0xaf6);
+    K_ASSERT((p->flags & BCM_FLAG_PERSONA_LIST) != 0, 0xaf6);
     for (i = 0; i < p->personaShown; i++)
     {
         FrFontLineLayout** handle = &p->personaHandles[i];
 
         frFontListReleaseWhenFaded(*handle);
     }
-    p->flags &= ~8u;
+    p->flags &= ~BCM_FLAG_PERSONA_LIST;
 }
 
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
@@ -2302,7 +2304,7 @@ void FUN_00203C30(void)
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
     rows = work->panel.records.d;
-    K_ASSERT((work->flags & 8) != 0, 0xb07);
+    K_ASSERT((work->flags & BCM_FLAG_PERSONA_LIST) != 0, 0xb07);
     FUN_00203DE0();
     for (i = 0; i < work->personaShown; i++)
     {
@@ -2421,7 +2423,7 @@ void bcmBuildOperationRows(void)
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
     battle = gBtl;
-    K_ASSERT((~work->flags & 0x10) != 0, 0xb85);
+    K_ASSERT((~work->flags & BCM_FLAG_OPERATION_LIST) != 0, 0xb85);
     partyCount = 0;
     for (unit = battle->unitLists[UNIT_GENUS_PC].head; unit != NULL; unit = unit->next)
     {
@@ -2466,14 +2468,14 @@ void bcmBuildOperationRows(void)
     if (count >= 2)
     {
         work->actions[0].flags = 0;
-        work->actions[0].type = 0;
+        work->actions[0].type = BCM_ROW_ALL_MEMBERS;
         rowCount++;
     }
     for (j = 0; j < partyCount; j++)
     {
         row = &work->actions[rowCount];
         row->flags = 0;
-        row->type = 1;
+        row->type = BCM_ROW_MEMBER;
         row->icon = unitIds[j];
         row->id = partyIds[j];
         row->value = tactics[j];
@@ -2481,7 +2483,7 @@ void bcmBuildOperationRows(void)
             row->flags |= 2;
         rowCount++;
     }
-    work->flags &= ~0x4000;
+    work->flags &= ~BCM_FLAG_ANALYZE_MESSAGE;
     work->flags &= ~0x8000;
     work->flags &= ~0x10000;
     work->flags &= ~0x20000;
@@ -2493,7 +2495,7 @@ void bcmBuildOperationRows(void)
     case 1:
         if (btlActionIsTurnTimerRunning(2) != 0)
         {
-            work->flags |= 0x4000;
+            work->flags |= BCM_FLAG_ANALYZE_MESSAGE;
             work->flags |= 0x20000;
         }
         if (btlActionIsTurnTimerRunning(1) != 0)
@@ -2514,7 +2516,7 @@ void bcmBuildOperationRows(void)
             work->flags |= 0x200000;
         work->unk_77B0 = (u16)FUN_002db480();
         work->actions[rowCount].flags = 0;
-        work->actions[rowCount].type = 2;
+        work->actions[rowCount].type = BCM_ROW_SUPPORT;
         rowCount++;
         break;
     case 2:
@@ -2529,7 +2531,7 @@ void bcmBuildOperationRows(void)
         if (rowCount != 0)
             work->availableCommands |= 4;
         else
-            work->flags |= 0x200;
+            work->flags |= BCM_FLAG_NO_OPERATION_ROWS;
     }
 }
 #pragma pop
@@ -2577,15 +2579,15 @@ void FUN_00204480(void)
                 action = &work->actions[i];
                 switch (action->type)
                 {
-                    case 1:
+                    case BCM_ROW_MEMBER:
                         if (selected == (u16)action->id)
                             found = 1;
                         break;
-                    case 0:
+                    case BCM_ROW_ALL_MEMBERS:
                         if (selected == 0xc)
                             found = 1;
                         break;
-                    case 2:
+                    case BCM_ROW_SUPPORT:
                         if (selected == 0xb)
                             found = 1;
                         break;
@@ -2620,16 +2622,16 @@ void FUN_00204480(void)
         row->selected = 0;
         switch (action->type)
         {
-            case 1:
+            case BCM_ROW_MEMBER:
                 row->type = 0;
                 row->label = work->handlePairs[j].first;
                 row->description = work->handlePairs[j].second;
                 break;
-            case 0:
+            case BCM_ROW_ALL_MEMBERS:
                 row->type = 1;
                 row->label = work->handlePairs[j].first;
                 break;
-            case 2:
+            case BCM_ROW_SUPPORT:
                 row->type = 2;
                 row->label = work->handlePairs[j].first;
                 row->description = work->handlePairs[j].second;
@@ -2651,7 +2653,7 @@ void FUN_00204480(void)
     work->panel.listTotal = work->actionCount;
     bcmPanel00222fa0();
     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
-    work->state = 4;
+    work->state = BCM_STATE_OPERATION_LIST;
 }
 
 #pragma opt_loop_invariants off
@@ -2677,7 +2679,7 @@ void FUN_00204760(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    K_ASSERT((~work->flags & 0x10) != 0, 0xca2);
+    K_ASSERT((~work->flags & BCM_FLAG_OPERATION_LIST) != 0, 0xca2);
     frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
     frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     for (i = 0; i < work->handlePairCount; i++)
@@ -2693,7 +2695,7 @@ void FUN_00204760(void)
         }
         switch (action->type)
         {
-        case 0:
+        case BCM_ROW_ALL_MEMBERS:
             fontPalette = palette;
             handle = frFontCreateTextList(sBcmLabelAllMembers, 2, fontPalette, 0, NULL);
             {
@@ -2704,7 +2706,7 @@ void FUN_00204760(void)
             work->handlePairs[i].first = handle;
             work->handlePairs[i].second = NULL;
             break;
-        case 1:
+        case BCM_ROW_MEMBER:
             name = datPersonaGetGivenName(action->id);
             fontPalette = palette;
             handle = frFontCreateTextList(name, 2, fontPalette, 0, NULL);
@@ -2725,7 +2727,7 @@ void FUN_00204760(void)
             }
             work->handlePairs[i].second = handle;
             break;
-        case 2:
+        case BCM_ROW_SUPPORT:
             if (work->supportKind == 2)
                 K_ASSERT(0, 0xcd6);
             switch (work->supportKind)
@@ -2760,7 +2762,7 @@ void FUN_00204760(void)
     }
     frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
     frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
-    work->flags |= 0x10;
+    work->flags |= BCM_FLAG_OPERATION_LIST;
 }
 #pragma pop
 
@@ -2781,9 +2783,9 @@ void FUN_00204AF0(void)
         entry = &work->actions[i];
         switch (entry->type)
         {
-        case 1:
+        case BCM_ROW_MEMBER:
             datSetAiTactic(entry->id, entry->value);
-            if (entry->value == 7)
+            if (entry->value == AI_TACTIC_ASSIGN_TARGET)
             {
                 func_002c0a50(
                     bpMiscFindUnitById(entry->icon),
@@ -2809,7 +2811,7 @@ void FUN_00204BE0(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    K_ASSERT((work->flags & 0x10) != 0, 0xd30);
+    K_ASSERT((work->flags & BCM_FLAG_OPERATION_LIST) != 0, 0xd30);
     for (i = 0; i < work->handlePairCount; i++)
     {
         if (work->handlePairs[i].first != NULL)
@@ -2817,7 +2819,7 @@ void FUN_00204BE0(void)
         if (work->handlePairs[i].second != NULL)
             frFontListReleaseWhenFaded(work->handlePairs[i].second);
     }
-    work->flags &= ~0x10u;
+    work->flags &= ~BCM_FLAG_OPERATION_LIST;
 }
 #pragma pop
 /* measured: FUN_00204CC0 nd 12 with opt_loop_invariants on (case constants 1/2 held in $a2/$a3), -> 0 with opt_lifetimes on as well */
@@ -2842,7 +2844,7 @@ void FUN_00204CC0(void)
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
     rows = work->panel.records.c;
-    K_ASSERT((work->flags & 0x10) != 0, 0xd47);
+    K_ASSERT((work->flags & BCM_FLAG_OPERATION_LIST) != 0, 0xd47);
     FUN_00205000();
     for (i = 0; i < work->handlePairCount; i++)
     {
@@ -2860,13 +2862,13 @@ void FUN_00204CC0(void)
         }
         switch (action->type)
         {
-            case 0:
+            case BCM_ROW_ALL_MEMBERS:
                 handle = work->handlePairs[i].first;
                 frFontSetLinePosition(handle, 0x730, (i * 0x12 + 0x118) * 8);
                 frFontSetListColor(handle, color);
                 break;
-            case 1:
-            case 2:
+            case BCM_ROW_MEMBER:
+            case BCM_ROW_SUPPORT:
                 handle = work->handlePairs[i].first;
                 frFontSetLinePosition(handle, 0x730, (i * 0x12 + 0x118) * 8);
                 frFontSetListColor(handle, color);
@@ -2883,16 +2885,16 @@ void FUN_00204CC0(void)
         row->selected = 0;
         switch (action->type)
         {
-            case 0:
+            case BCM_ROW_ALL_MEMBERS:
                 row->type = 1;
                 row->label = work->handlePairs[j].first;
                 break;
-            case 1:
+            case BCM_ROW_MEMBER:
                 row->type = 0;
                 row->label = work->handlePairs[j].first;
                 row->description = work->handlePairs[j].second;
                 break;
-            case 2:
+            case BCM_ROW_SUPPORT:
                 row->type = 2;
                 row->label = work->handlePairs[j].first;
                 row->description = work->handlePairs[j].second;
@@ -2960,7 +2962,7 @@ void FUN_00205000(void)
         }
         switch (action->type)
         {
-            case 0:
+            case BCM_ROW_ALL_MEMBERS:
                 fontPalette = palette;
                 handle = frFontCreateTextList(sBcmLabelAllMembers, 2, fontPalette, 0, NULL);
                 {
@@ -2970,7 +2972,7 @@ void FUN_00205000(void)
                 }
                 work->handlePairs[j].first = handle;
                 break;
-            case 1:
+            case BCM_ROW_MEMBER:
                 name = datPersonaGetGivenName(action->id);
                 fontPalette = palette;
                 handle = frFontCreateTextList(name, 2, fontPalette, 0, NULL);
@@ -2991,7 +2993,7 @@ void FUN_00205000(void)
                 }
                 work->handlePairs[j].second = handle;
                 break;
-            case 2:
+            case BCM_ROW_SUPPORT:
                 if (work->supportKind == 2)
                     K_ASSERT(0, 0xde2);
                 switch (work->supportKind)
@@ -3032,7 +3034,7 @@ void FUN_00205000(void)
 u32 bcmIsCommandDecided(void)
 {
     K_ASSERT(gBcmWork != NULL, 0x164);
-    return gBcmWork->flags & 0x20;
+    return gBcmWork->flags & BCM_FLAG_COMMAND_DECIDED;
 }
 
 // FUN_00205410
@@ -3045,18 +3047,18 @@ void FUN_00205410(void)
     state = work->state;
     switch (state)
     {
-    case 1:
+    case BCM_STATE_SKILL_LIST:
         frFontListReleaseWhenFaded(work->rowHandles[4]);
         FUN_0022C0A0();
         break;
-    case 2:
+    case BCM_STATE_ITEM_LIST:
         frFontListReleaseWhenFaded(work->handle264);
         FUN_0022C1D0();
         break;
     default:
         break;
     }
-    work->flags &= ~0x20u;
+    work->flags &= ~BCM_FLAG_COMMAND_DECIDED;
 }
 
 // FUN_002054C0
@@ -3175,48 +3177,48 @@ void bcmCreateTacticsList(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    K_ASSERT((~work->flags & 0x1000) != 0, 0xe89);
+    K_ASSERT((~work->flags & BCM_FLAG_TACTICS_LIST) != 0, 0xe89);
     count = 0;
-    for (id = 1; id < 11; id++)
+    for (id = AI_TACTIC_ACT_FREELY; id < AI_TACTIC_MAX; id++)
     {
         switch (id)
         {
-        case 1:
-        case 5:
-        case 7:
-        case 9:
+        case AI_TACTIC_ACT_FREELY:
+        case AI_TACTIC_HEAL_SUPPORT:
+        case AI_TACTIC_ASSIGN_TARGET:
+        case AI_TACTIC_STAND_BY:
             break;
-        case 6:
+        case AI_TACTIC_CONSERVE_SP:
             if (datGetFlag(FLG_TACTIC_CONSERVE_SP) == 0)
                 continue;
             break;
-        case 2:
+        case AI_TACTIC_KNOCK_DOWN:
             if (datGetFlag(FLG_TACTIC_KNOCK_DOWN) == 0)
                 continue;
             break;
-        case 3:
+        case AI_TACTIC_ATTACK_FALLEN:
             if (datGetFlag(FLG_TACTIC_ATTACK_FALLEN) == 0)
                 continue;
             break;
-        case 4:
+        case AI_TACTIC_FULL_ASSAULT:
             if (datGetFlag(FLG_TACTIC_FULL_ASSAULT) == 0)
                 continue;
             break;
-        case 8:
+        case AI_TACTIC_SAME_TARGET:
             if (datGetFlag(FLG_TACTIC_SAME_TARGET) == 0)
                 continue;
             break;
-        case 10:
+        case AI_TACTIC_ORGIA_MODE:
             action = &work->actions[work->actionList.selected];
             switch (action->type)
             {
-            case 0:
+            case BCM_ROW_ALL_MEMBERS:
                 continue;
-            case 1:
+            case BCM_ROW_MEMBER:
                 if ((u16)action->id == 3 || (datGetScenarioMode() != 0 && (u16)action->id == 9))
                     break;
                 continue;
-            case 2:
+            case BCM_ROW_SUPPORT:
                 K_ASSERT(0, 0xec8);
                 break;
             }
@@ -3242,11 +3244,11 @@ void bcmCreateTacticsList(void)
     work->detailDescription = 0;
     switch (work->actions[work->actionList.selected].type)
     {
-    case 1:
+    case BCM_ROW_MEMBER:
         work->detailLabel = frFontCreateTextList(datPersonaGetFullName(work->actions[work->actionList.selected].id), 2, 6, 0, NULL);
         work->detailDescription = frFontCreateTextList(sBcmTacticNames[work->actions[work->actionList.selected].value - 1], 2, 6, 0, NULL);
         break;
-    case 0:
+    case BCM_ROW_ALL_MEMBERS:
         work->detailLabel = frFontCreateTextList(sBcmLabelAllMembers, 2, 6, 0, NULL);
         break;
     }
@@ -3260,7 +3262,7 @@ void bcmCreateTacticsList(void)
     func_00208570(&work->tacticsList);
     switch (work->actions[work->actionList.selected].type)
     {
-    case 1:
+    case BCM_ROW_MEMBER:
         tactic = work->actions[work->actionList.selected].value;
         for (j = 0; j < work->tacticsTotal; j++)
         {
@@ -3270,7 +3272,7 @@ void bcmCreateTacticsList(void)
         K_ASSERT(j < work->tacticsTotal, 0xf21);
         work->tacticsList.selected = j;
         break;
-    case 0:
+    case BCM_ROW_ALL_MEMBERS:
         work->tacticsList.selected = 0;
         break;
     default:
@@ -3299,9 +3301,9 @@ void bcmCreateTacticsList(void)
     FUN_002254A0();
     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
     printf("start command operation ----------+\n");
-    work->flags |= 0x1000;
+    work->flags |= BCM_FLAG_TACTICS_LIST;
     work->unk_001C = 0;
-    work->state = 5;
+    work->state = BCM_STATE_TACTICS_LIST;
 }
 #pragma pop
 
@@ -3345,13 +3347,13 @@ void FUN_00205D60(void)
         }
         switch (action->type)
         {
-            case 0:
+            case BCM_ROW_ALL_MEMBERS:
                 handle = work->handlePairs[i].first;
                 frFontSetLinePosition(handle, 0x730, (i * 0x12 + 0x118) * 8);
                 frFontSetListColor(handle, color);
                 break;
-            case 1:
-            case 2:
+            case BCM_ROW_MEMBER:
+            case BCM_ROW_SUPPORT:
                 handle = work->handlePairs[i].first;
                 frFontSetLinePosition(handle, 0x730, (i * 0x12 + 0x118) * 8);
                 frFontSetListColor(handle, color);
@@ -3369,18 +3371,18 @@ void FUN_00205D60(void)
         row->selected = 0;
         switch (action->type)
         {
-            case 0:
+            case BCM_ROW_ALL_MEMBERS:
                 row->type = 1;
                 row->label = work->handlePairs[j].first;
                 break;
-            case 1:
+            case BCM_ROW_MEMBER:
                 row->type = 0;
                 row->label = work->handlePairs[j].first;
                 row->description = work->handlePairs[j].second;
                 if (index == 0)
                     records->tail.description = work->handlePairs[j].second;
                 break;
-            case 2:
+            case BCM_ROW_SUPPORT:
                 row->type = 2;
                 row->label = work->handlePairs[j].first;
                 row->description = work->handlePairs[j].second;
@@ -3445,7 +3447,7 @@ void FUN_00206170(void)
         slot = &work->overlayItemLabels[destroyIndex];
         frFontListReleaseWhenFaded(*slot);
     }
-    if (work->flags & 0x800000)
+    if (work->flags & BCM_FLAG_OWNED_RESOURCE)
     {
         bcmDestroyOwnedResource();
     }
@@ -3482,7 +3484,7 @@ void FUN_00206310(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    K_ASSERT((work->flags & 0x1000) != 0, 0x1000);
+    K_ASSERT((work->flags & BCM_FLAG_TACTICS_LIST) != 0, 0x1000);
     frFontListReleaseWhenFaded(work->detailLabel);
     if (work->detailDescription != 0)
         frFontListReleaseWhenFaded(work->detailDescription);
@@ -3492,7 +3494,7 @@ void FUN_00206310(void)
 
         frFontListReleaseWhenFaded(*label);
     }
-    work->flags &= ~0x1000u;
+    work->flags &= ~BCM_FLAG_TACTICS_LIST;
 }
 #pragma opt_loop_invariants on
 /* Apply the tactic highlighted in the tactics list (asks for a target first for 'Assign Target').
@@ -3514,7 +3516,7 @@ void FUN_002063F0(void)
     id = work->tacticIds[work->tacticsList.selected];
     switch (id)
     {
-    case 7:
+    case AI_TACTIC_ASSIGN_TARGET:
         printf("");
         bseRequestSelection(0);
         func_002085e0();
@@ -3525,7 +3527,7 @@ void FUN_002063F0(void)
         type = dispatchRow->type;
         switch (type)
         {
-        case 0:
+        case BCM_ROW_ALL_MEMBERS:
             for (i = 0; i < work->actionCount; i++)
             {
                 row = &work->actions[i];
@@ -3533,7 +3535,7 @@ void FUN_002063F0(void)
                 {
                     switch (row->type)
                     {
-                    case 1:
+                    case BCM_ROW_MEMBER:
                         id = work->tacticIds[work->tacticsList.selected];
                         row->value = id;
                         row->flags |= 1;
@@ -3543,12 +3545,12 @@ void FUN_002063F0(void)
             }
             bcmPlayRandomPartyVoice();
             break;
-        case 1:
+        case BCM_ROW_MEMBER:
             dispatchRow->value = id;
             dispatchRow->flags |= 1;
             func_00208860(dispatchRow->id);
             break;
-        case 2:
+        case BCM_ROW_SUPPORT:
             K_ASSERT(0, 0x104e);
             break;
         default:
@@ -3577,13 +3579,13 @@ void FUN_002065A0(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    K_ASSERT(work->tacticIds[work->tacticsList.selected] == 7,
+    K_ASSERT(work->tacticIds[work->tacticsList.selected] == AI_TACTIC_ASSIGN_TARGET,
              0x105f);
     dispatchRow = &work->actions[work->actionList.selected];
     type = dispatchRow->type;
     switch (type)
     {
-    case 0:
+    case BCM_ROW_ALL_MEMBERS:
         for (i = 0; i < work->actionCount; i++)
         {
             row = &work->actions[i];
@@ -3591,7 +3593,7 @@ void FUN_002065A0(void)
             {
                 switch (row->type)
                 {
-                case 1:
+                case BCM_ROW_MEMBER:
                     row->value = work->tacticIds[work->tacticsList.selected];
                     row->selection = work->selectionResult;
                     row->flags |= 1;
@@ -3601,13 +3603,13 @@ void FUN_002065A0(void)
         }
         bcmPlayRandomPartyVoice();
         break;
-    case 1:
+    case BCM_ROW_MEMBER:
         dispatchRow->value = work->tacticIds[work->tacticsList.selected];
         dispatchRow->selection = work->selectionResult;
         dispatchRow->flags |= 1;
         func_00208860(dispatchRow->id);
         break;
-    case 2:
+    case BCM_ROW_SUPPORT:
         K_ASSERT(0, 0x108b);
         break;
     default:
@@ -3644,7 +3646,7 @@ void bcmCreateSupportList(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    K_ASSERT((~work->flags & 0x2000) != 0, 0x109f);
+    K_ASSERT((~work->flags & BCM_FLAG_SUPPORT_LIST) != 0, 0x109f);
     K_ASSERT(work->supportKind != 2, 0x10a0);
     count = 0;
     for (mode = 0; mode < 3; mode++)
@@ -3652,15 +3654,15 @@ void bcmCreateSupportList(void)
         typeEntry = &work->supportTypes[count];
         switch (mode)
         {
-        case 0:
-            *typeEntry = 0;
+        case BCM_SUPPORT_ANALYZE:
+            *typeEntry = BCM_SUPPORT_ANALYZE;
             count++;
             break;
-        case 1:
-            *typeEntry = 1;
+        case BCM_SUPPORT_REQUEST_HELP:
+            *typeEntry = BCM_SUPPORT_REQUEST_HELP;
             count++;
             break;
-        case 2:
+        case BCM_SUPPORT_ROW_2:
             switch (work->supportKind)
             {
             case 0:
@@ -3676,7 +3678,7 @@ void bcmCreateSupportList(void)
                 }
                 if (skillIndex != skillCount)
                 {
-                    *typeEntry = 2;
+                    *typeEntry = BCM_SUPPORT_ROW_2;
                     count++;
                 }
                 break;
@@ -3733,7 +3735,7 @@ void bcmCreateSupportList(void)
         alpha = labelIndex == work->targetList.selected - work->targetList.scroll ? 6 : 0;
         switch (*typeEntry)
         {
-        case 0:
+        case BCM_SUPPORT_ANALYZE:
             switch (work->supportKind)
             {
             case 0:
@@ -3744,10 +3746,10 @@ void bcmCreateSupportList(void)
                 break;
             }
             break;
-        case 1:
+        case BCM_SUPPORT_REQUEST_HELP:
             label = frFontCreateTextList(sBcmLabelRequestHelp, 2, (s8)alpha, 0, NULL);
             break;
-        case 2:
+        case BCM_SUPPORT_ROW_2:
             K_ASSERT(work->supportKind == 1, 0x1124);
             label = frFontCreateTextList(bcmSkillText(SKILL_ORACLE), 2, (s8)alpha, 0, NULL);
             break;
@@ -3769,20 +3771,20 @@ void bcmCreateSupportList(void)
     work->detailLabel = label;
     frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
     frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
-    work->flags |= 0x2000;
+    work->flags |= BCM_FLAG_SUPPORT_LIST;
     work->panel.overlay.progress = work->targetTotal;
     work->panel.overlay.count = work->targetShown;
     for (entryIndex = 0; entryIndex < work->panel.overlay.count; entryIndex++)
     {
         switch (work->supportTypes[entryIndex])
         {
-        case 0:
-            if (work->flags & 0x4000)
+        case BCM_SUPPORT_ANALYZE:
+            if (work->flags & BCM_FLAG_ANALYZE_MESSAGE)
                 work->panel.overlay.entries[entryIndex].kind = 2;
             else
                 work->panel.overlay.entries[entryIndex].kind = 0;
             break;
-        case 1:
+        case BCM_SUPPORT_REQUEST_HELP:
             if (work->flags & 0x200000)
                 work->panel.overlay.entries[entryIndex].kind = 1;
             else if (work->flags & 0x10000)
@@ -3790,7 +3792,7 @@ void bcmCreateSupportList(void)
             else
                 work->panel.overlay.entries[entryIndex].kind = 0;
             break;
-        case 2:
+        case BCM_SUPPORT_ROW_2:
             if (work->flags & 0x100000)
                 work->panel.overlay.entries[entryIndex].kind = 1;
             else if (work->flags & 0x8000)
@@ -3808,7 +3810,7 @@ void bcmCreateSupportList(void)
     FUN_002254A0();
     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
     work->unk_0018 = 0;
-    work->state = 6;
+    work->state = BCM_STATE_SUPPORT_LIST;
 }
 #pragma pop
 
@@ -3833,7 +3835,7 @@ void FUN_00206EB0(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    K_ASSERT((work->flags & 0x2000) != 0, 0x1192);
+    K_ASSERT((work->flags & BCM_FLAG_SUPPORT_LIST) != 0, 0x1192);
     frFontListReleaseWhenFaded(work->detailLabel);
     for (i = 0; i < work->targetShown; i++)
     {
@@ -3841,7 +3843,7 @@ void FUN_00206EB0(void)
 
         frFontListReleaseWhenFaded(*label);
     }
-    work->flags &= ~0x2000u;
+    work->flags &= ~BCM_FLAG_SUPPORT_LIST;
 }
 
 /* Removing this loses FUN_002063F0 (MATCH nd0 -> MISMATCH nd128) - measured W308. */
@@ -3886,7 +3888,7 @@ void FUN_00207010(void)
         slot = &work->overlayActionLabels[rowIndex];
         frFontListReleaseWhenFaded(*slot);
     }
-    if (work->flags & 0x800000)
+    if (work->flags & BCM_FLAG_OWNED_RESOURCE)
     {
         bcmDestroyOwnedResource();
     }
@@ -3894,7 +3896,7 @@ void FUN_00207010(void)
     type = *typeEntry;
     switch (type)
     {
-    case 0:
+    case BCM_SUPPORT_ANALYZE:
         switch (work->supportKind)
         {
         case 0:
@@ -3905,10 +3907,10 @@ void FUN_00207010(void)
             break;
         }
         break;
-    case 1:
+    case BCM_SUPPORT_REQUEST_HELP:
         alpha = 2;
         break;
-    case 2:
+    case BCM_SUPPORT_ROW_2:
         alpha = 3;
         break;
     }
@@ -3925,7 +3927,7 @@ void FUN_00207010(void)
                               (s32)work->targetList.scroll ? 6 : 0;
         switch (*typeEntry)
         {
-        case 0:
+        case BCM_SUPPORT_ANALYZE:
             switch (work->supportKind)
             {
             case 0:
@@ -3938,11 +3940,11 @@ void FUN_00207010(void)
                 break;
             }
             break;
-        case 1:
+        case BCM_SUPPORT_REQUEST_HELP:
             label = frFontCreateTextList(sBcmLabelRequestHelp,
                                     2, (s8)alpha, 0, NULL);
             break;
-        case 2:
+        case BCM_SUPPORT_ROW_2:
             K_ASSERT(work->supportKind == 1, 0x1209);
             label = frFontCreateTextList(bcmSkillText(SKILL_ORACLE),
                                     2, (s8)alpha, 0, NULL);
@@ -3969,8 +3971,8 @@ void FUN_00207340(void)
     typeEntry = &work->supportTypes[work->targetList.selected];
     switch (*typeEntry)
     {
-    case 0:
-        if (work->flags & 0x4000)
+    case BCM_SUPPORT_ANALYZE:
+        if (work->flags & BCM_FLAG_ANALYZE_MESSAGE)
         {
             btlSoundStopRecord();
             nmMesWindowOpenCurrent(func_0021c720());
@@ -4005,7 +4007,7 @@ void FUN_00207340(void)
             work->unk_0018 = 1;
         }
         break;
-    case 1:
+    case BCM_SUPPORT_REQUEST_HELP:
         if (work->flags & 0x200000)
         {
             switch (work->unk_77B0)
@@ -4056,7 +4058,7 @@ void FUN_00207340(void)
             FUN_00206E40();
         }
         break;
-    case 2:
+    case BCM_SUPPORT_ROW_2:
         if (work->flags & 0x100000)
         {
             btlSoundStopRecord();
@@ -4103,7 +4105,7 @@ void FUN_002078A0(void)
     values = (u16*)datCalcGetAvailableFusionSpell();
     K_ASSERT(values != NULL, 0x12d0);
     func_00249420(values[0], values[1], values[2]);
-    work->state = 9;
+    work->state = BCM_STATE_FUSION_SPELL_MESSAGE;
 }
 
 // FUN_00207930
@@ -4300,7 +4302,7 @@ void bcmStartTacticsTutorial(void)
     }
     func_002518b0(mode);
     bppMain0020fc40();
-    work->state = 0xa;
+    work->state = BCM_STATE_TACTICS_TUTORIAL;
 }
 
 // FUN_00207f10
@@ -4312,7 +4314,7 @@ void bcmStartBasicTutorial(void)
     work = gBcmWork;
     bpTutaStart();
     bppMain0020fc40();
-    work->state = 0xb;
+    work->state = BCM_STATE_BASIC_TUTORIAL;
 }
 
 // FUN_00207F70
@@ -4322,7 +4324,7 @@ u32 func_00207f70(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    return work->flags & 0x02000000;
+    return work->flags & BCM_FLAG_ALL_OUT_REQUESTED;
 }
 
 // FUN_00207FC0
@@ -4332,7 +4334,7 @@ u32 func_00207fc0(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    return work->flags & 0x04000000;
+    return work->flags & BCM_FLAG_WAIT_REQUESTED;
 }
 
 // FUN_00208010
@@ -4398,7 +4400,7 @@ u32 bcmCanStartBasicTutorial(void)
     if (datGetFlag(FLG_BATTLE_TUTORIAL_BASIC_SEEN) != 0) {
         return 0;
     }
-    if ((gBtl->flags & 0x200000) != 0) {
+    if ((gBtl->flags & BTL_FLAG_BOSS_BATTLE) != 0) {
         return 0;
     }
     if (datGetScenarioMode() != 0) {
@@ -4421,10 +4423,10 @@ void bcmStoreOwnedResource(FrFontLineLayout* value)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    K_ASSERT((~work->flags & 0x00800000) != 0, 0x13e6);
+    K_ASSERT((~work->flags & BCM_FLAG_OWNED_RESOURCE) != 0, 0x13e6);
     work->ownedLayout = value;
     work->panel.ownedLayout = value;
-    work->flags |= 0x00800000;
+    work->flags |= BCM_FLAG_OWNED_RESOURCE;
 }
 
 // FUN_00208360
@@ -4434,7 +4436,7 @@ void bcmDestroyOwnedResource(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    K_ASSERT((work->flags & 0x00800000) != 0, 0x13f1);
+    K_ASSERT((work->flags & BCM_FLAG_OWNED_RESOURCE) != 0, 0x13f1);
     bcmDestroyOwnedResourceImpl();
 }
 
@@ -4445,9 +4447,9 @@ void bcmDestroyOwnedResourceImpl(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    K_ASSERT((work->flags & 0x00800000) != 0, 0x13f9);
+    K_ASSERT((work->flags & BCM_FLAG_OWNED_RESOURCE) != 0, 0x13f9);
     frFontListReleaseWhenFaded(work->ownedLayout);
-    work->flags &= ~0x00800000u;
+    work->flags &= ~BCM_FLAG_OWNED_RESOURCE;
 }
 
 // FUN_00208460
@@ -4460,18 +4462,18 @@ void bcmFinishPanelTransition(void)
     work = gBcmWork;
     state = work->state;
     switch (state) {
-    case 1:
+    case BCM_STATE_SKILL_LIST:
         work->pendingDestroy |= 1;
         bcmPanelCloseList();
         break;
-    case 2:
+    case BCM_STATE_ITEM_LIST:
         work->pendingDestroy |= 2;
         bcmPanelCloseList();
         break;
-    case 3:
+    case BCM_STATE_PERSONA_LIST:
         bcmPanelCloseList();
         break;
-    case 4:
+    case BCM_STATE_OPERATION_LIST:
         bcmPanelCloseList();
         break;
     default:
@@ -4479,7 +4481,7 @@ void bcmFinishPanelTransition(void)
         break;
     }
     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 4);
-    work->state = 0;
+    work->state = BCM_STATE_WHEEL;
 }
 
 // 0x34 bytes. The command panel's entry flags: eight 4-byte entries after a flag word
@@ -4526,7 +4528,7 @@ void func_002085e0(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    work->flags |= 0x08000000;
+    work->flags |= BCM_FLAG_PANEL_FADE_OUT_REQUEST;
 }
 
 // FUN_00208630
@@ -4536,7 +4538,7 @@ void func_00208630(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    work->flags &= ~0x08000000u;
+    work->flags &= ~BCM_FLAG_PANEL_FADE_OUT_REQUEST;
 }
 
 // FUN_00208680
@@ -4546,7 +4548,7 @@ void func_00208680(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    work->flags |= 0x10000000;
+    work->flags |= BCM_FLAG_PANEL_FADE_OUT_HOLD;
 }
 
 // FUN_002086D0
@@ -4556,7 +4558,7 @@ void func_002086d0(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    work->flags &= ~0x10000000u;
+    work->flags &= ~BCM_FLAG_PANEL_FADE_OUT_HOLD;
 }
 
 // FUN_00208720
@@ -4566,7 +4568,7 @@ u32 bcmIsCommandInputReady(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    if (work->state == 0 && (~work->flags & 0x20) != 0) {
+    if (work->state == BCM_STATE_WHEEL && (~work->flags & BCM_FLAG_COMMAND_DECIDED) != 0) {
         return 1;
     }
     return 0;
@@ -4594,7 +4596,7 @@ void bcmPlayRandomPartyVoice(void)
     while (i < total) {
         entry = &work->actions[i];
         switch (entry->type) {
-        case 1:
+        case BCM_ROW_MEMBER:
             ids[count++] = (u16)entry->id;
             break;
         }

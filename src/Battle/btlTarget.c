@@ -212,7 +212,7 @@ u32 func_002d0c80(void)
 // FUN_002d0cb0
 u32 func_002d0cb0(void)
 {
-  scrSetIntReturnVal((gEncountTbl[gBtl->startInfo.enmUnits->encountId].flags & 0x20) != 0);
+  scrSetIntReturnVal((gEncountTbl[gBtl->startInfo.enmUnits->encountId].flags & BTLENCOUNT_FLAG_20) != 0);
   return 1;
 }
 
@@ -655,8 +655,8 @@ void btlTargetPickBadStatusCommand(BtlAction* action, BtlTarget* target, u32 sta
 // FUN_002d19b0
 void btlTargetStartRush(void)
 {
-    if ((gBtl->flags & 0x2000) == 0) {
-        gBtl->flags |= 0x2000;
+    if ((gBtl->flags & BTL_FLAG_AUTO_BATTLE) == 0) {
+        gBtl->flags |= BTL_FLAG_AUTO_BATTLE;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0x0F, 0, 3);
         bpRoot001ff310();
     }
@@ -665,8 +665,8 @@ void btlTargetStartRush(void)
 // FUN_002d1a10
 void btlTargetStopRush(void)
 {
-    if ((gBtl->flags & 0x2000) != 0) {
-        gBtl->flags &= ~0x2000u;
+    if ((gBtl->flags & BTL_FLAG_AUTO_BATTLE) != 0) {
+        gBtl->flags &= ~(u32)BTL_FLAG_AUTO_BATTLE;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0x0F, 0, 4);
         bpRoot001ff330();
     }
@@ -675,7 +675,7 @@ void btlTargetStopRush(void)
 // FUN_002d1a70
 s32 FUN_002d1a70(void)
 {
-    if ((gBtl->flags & 0x80) != 0) {
+    if ((gBtl->flags & BTL_FLAG_ENDING) != 0) {
         return 0;
     }
     return FUN_002fd7c0() != 0;
@@ -686,13 +686,13 @@ static inline void btlTargetSetRushMode(u32* flags, u32 currentMode, u32 enabled
 {
     if (enabled) {
         if (currentMode == 0) {
-            *flags |= 0x2000;
+            *flags |= BTL_FLAG_AUTO_BATTLE;
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0x0f, 0, 3);
             bpRoot001ff310();
         }
     } else {
         if (currentMode != 0) {
-            *flags &= ~0x2000u;
+            *flags &= ~(u32)BTL_FLAG_AUTO_BATTLE;
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0x0f, 0, 4);
             bpRoot001ff330();
         }
@@ -709,7 +709,7 @@ void btlTargetUpdateRushToggle(void)
     u32 mode;
     u32* flags;
 
-    if ((gBtl->flags & 0x80) != 0) {
+    if ((gBtl->flags & BTL_FLAG_ENDING) != 0) {
         canToggle = 0;
     } else if (FUN_002fd7c0() == 0) {
         canToggle = 0;
@@ -722,7 +722,7 @@ void btlTargetUpdateRushToggle(void)
     flagsValue = *flags;
     if ((flagsValue & 0x4000) == 0)
         return;
-    mode = flagsValue & 0x2000;
+    mode = flagsValue & BTL_FLAG_AUTO_BATTLE;
     if (mode != 0) {
         if (((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_TRIANGLE) != 0) ||
             ((gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_TRIANGLE) != 0) ||
@@ -2559,10 +2559,10 @@ s32 FUN_002d5b50(s32 command)
     case 0x148:
     case 0x149:
     case 0x14a:
-        result = 0xc;
+        result = BTLSOUND_EVENT_ORACLE_A;
         break;
     case 0x14b:
-        result = 0xd;
+        result = BTLSOUND_EVENT_ORACLE_B;
         break;
     default:
         result = -1;

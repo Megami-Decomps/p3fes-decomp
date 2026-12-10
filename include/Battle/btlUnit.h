@@ -39,6 +39,16 @@ typedef struct BtlPacket BtlPacket;
 struct BtlAction;
 
 // TODO
+// The paired modes of btlUnitApplyModelMode and btlUnitRestoreModelMode.
+typedef enum
+{
+    BTLUNIT_MODEL_FULL_SHADOW = 1,
+    BTLUNIT_MODEL_SPECIAL_TRANSPARENCY = 2,
+    BTLUNIT_MODEL_LOOK_AT = 3,
+    BTLUNIT_MODEL_CUE_HOLD = 4,
+    BTLUNIT_MODEL_HIDE = 5,
+} BtlUnitModelMode;
+
 typedef enum
 {
     BTLUNIT_COL_MAIN,

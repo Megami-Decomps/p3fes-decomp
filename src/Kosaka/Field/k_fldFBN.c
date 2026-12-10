@@ -21,6 +21,7 @@
 #include "Kosaka/Field/k_fieldRuntime.h"
 #include "Kosaka/k_data.h"
 #include "libc.h"
+#include "g_flags.h"
 
 extern f32 KDraw_MatrixYawDeg(const RwMatrix* matrix);
 extern void func_001a0dc0(u16 resourceId, s32 value);
@@ -346,11 +347,11 @@ s32 K_FldFBN_PlaceNpcModels(HCdvd* request, void* file)
             {
                 s32 icon = 3;
 
-                if (datGetFlag(resource->talkB->iconFlag + 0x900) != 0)
+                if (datGetFlag(resource->talkB->iconFlag + FLG_COMU_REVERSED_BASE) != 0)
                 {
                     icon = 2;
                 }
-                else if (datGetFlag(resource->talkB->iconFlag + 0x940) != 0)
+                else if (datGetFlag(resource->talkB->iconFlag + FLG_COMU_BROKEN_BASE) != 0)
                 {
                     icon = 1;
                 }

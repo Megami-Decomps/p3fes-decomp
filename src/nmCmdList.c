@@ -552,26 +552,26 @@ u32 nmCmdListGetStatus(NmContext* ctx)
     result = 0;
     flags = nmContextManager(ctx)->flags;
     if ((flags & NMCMD_FLAG_INPUT_LOCKED) != 0) {
-        result |= 0x80000000;
+        result |= NMCMD_STATUS_INPUT_LOCKED;
     }
     if ((flags & NMCMD_FLAG_ACCEPTS_INPUT) != 0) {
-        result |= 0x40000000;
+        result |= NMCMD_STATUS_ACCEPTS_INPUT;
     }
     if ((flags & NMCMD_FLAG_SHOWN) != 0) {
         if ((flags & NMCMD_FLAG_FADING_OUT) != 0) {
-            return result | 0x14;
+            return result | NMCMD_DISPLAY_FADING_OUT;
         }
         if ((flags & NMCMD_FLAG_FADING_IN) != 0) {
-            return result | 0xc;
+            return result | NMCMD_DISPLAY_FADING_IN;
         }
-        return result | 1;
+        return result | NMCMD_DISPLAY_SHOWN;
     }
-    return result | 2;
+    return result | NMCMD_DISPLAY_HIDDEN;
 }
 // FUN_003C6E10
 u32 nmCmdListGetDisplayState(NmContext* ctx)
 {
-    return nmCmdListGetStatus(ctx) & 0xfffffff;
+    return nmCmdListGetStatus(ctx) & NMCMD_STATUS_DISPLAY_MASK;
 }
 // FUN_003C6EA0
 void nmCmdListLockInput(NmContext* ctx)

@@ -19,8 +19,27 @@
 #define BTL_FLAG_MULTIENEMY (1 << 16) // 0x10000. More than one enemy in the battle
 #define BTL_FLAG_EXIT       (1 << 27) // 0x8000000
 
+// Battle.flags (not flags2); used by the battle state, light and boss-scene updates.
+typedef enum
+{
+    BTL_FLAG_LIGHT_OVERRIDE = 0x2,
+    BTL_FLAG_ENDING = 0x80,
+    BTL_FLAG_AUTO_BATTLE = 0x2000, // Provisional name: Rush toggles this bit; whether other auto-battle modes use it is unclear.
+    BTL_FLAG_80000 = 0x80000, // Trace set/clear across btlMain and boss scenes to distinguish a shared pause from scene-specific gating.
+    BTL_FLAG_BOSS_BATTLE = 0x200000,
+} BtlFlag;
+
 #define BTL_FLAG2_UNK04 (1 << 2) // 0x04
 #define BTL_FLAG2_UNK08 (1 << 3) // 0x08
+
+// BtlEncountTable.flags; btlSoundRequestRecord tests the voice suppression bits.
+typedef enum
+{
+    BTLENCOUNT_FLAG_20 = 0x20, // Trace a BF branch consuming btlScrCmdGetEncounterFlag20 to identify the bit.
+    BTLENCOUNT_FLAG_200 = 0x200, // Compare opening-panel behavior for otherwise equivalent encounter rows.
+    BTLENCOUNT_FLAG_NO_SUPPORT_VOICE = 0x400,
+    BTLENCOUNT_FLAG_1000 = 0x1000, // Identify the record-header field tested by btlSoundRequestRecord to decode this filter.
+} BtlEncountFlag;
 
 #define BTL_UIDMAX  0x3FFFFFFFFFFFFFFF
 
@@ -192,7 +211,7 @@ typedef struct BtlVoicePlayback
 typedef struct Battle
 {
     u8 unkData1[0x0c];
-    u32 flags;                                     // 0x0c
+    u32 flags;                                     // 0x0c. See BtlFlag and BTL_FLAG_*
     u32 scriptFlags;                               // 0x10. Voice/boss script state bits
     u32 flags2;                                    // 0x14
     u16 pendingResetFlags;                         // 0x18. Resets still to be queued at the start of the next action state (btlActionFlushPendingResets turns each bit into one packet, then clears the word): 1 unit idle pose, 2 formation, 4 camera reset, 8 and 0x10 screen colour, 0x20 look-at off
@@ -356,7 +375,7 @@ typedef enum
 // 28 bytes
 typedef struct BtlEncountTable
 {
-    u32 flags;         // 0x00. Bit 0: see btlEffect.c btlCond_ESCAPE. 2 skips the reward chance roll, 4 forces it
+    u32 flags;         // 0x00. See BtlEncountFlag. Bit 0: see btlCond_ESCAPE. 2 skips the reward chance roll, 4 forces it
     u16 rewardId;      // 0x04. Fixed first reward of the encounter (0029bd7c), 0 when none
     u16 rewardCount;   // 0x06
     u16 enmIds[5];     // 0x08

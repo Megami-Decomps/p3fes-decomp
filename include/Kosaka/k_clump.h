@@ -24,6 +24,13 @@ typedef struct KClumpFreeState
 {
     s32 nodeCount;                // 0x00. Nodes pushed on any list (K_Clump_AddAtomicCategory)
     s32 fogDisabledCount;         // 0x04. Nodes pushed with fogDisabled set
+    /* K_Clump_AddAtomicCategory maps the material category to a list index:
+     * category:  0 1 2 3 4 5 6 7 8 9
+     * list:      0 0 3 7 8 1 2 4 5 6
+     * K_Clump_DrawPrimaryPass visits 0, 3, 4, 5; K_Clump_DrawSecondaryPass 6;
+     * K_Clump_DrawBlendPass visits 1, 2, 3, 8, 7 (list 3 is shared).
+     * The category roles need named exporter settings or sample materials with
+     * known render settings and matching per3MatAlpha values. */
     KClumpMaterialNode* lists[9]; // 0x08
 } KClumpFreeState;
 

@@ -48,4 +48,17 @@ typedef enum NmCmdListUpdateResult
     NMCMD_UPDATE_CLOSED_FINISHED = 3 /* medium: hidden after FUN_003c6f50 asked for NMCMD_REQUEST_FINISH: the shop screens test `== 3` as 'the list is gone' */
 } NmCmdListUpdateResult;
 
+/* Low part of nmCmdListGetStatus, also returned by nmCmdListGetDisplayState.
+ * These encodings are distinct from the internal flags and fade states above. */
+typedef enum NmCmdListDisplayState
+{
+    NMCMD_DISPLAY_SHOWN      = 1,
+    NMCMD_DISPLAY_HIDDEN     = 2,
+    NMCMD_DISPLAY_FADING_IN  = 0x0c,
+    NMCMD_DISPLAY_FADING_OUT = 0x14
+} NmCmdListDisplayState;
+#define NMCMD_STATUS_DISPLAY_MASK  0x0fffffff
+#define NMCMD_STATUS_ACCEPTS_INPUT 0x40000000
+#define NMCMD_STATUS_INPUT_LOCKED  0x80000000
+
 #endif

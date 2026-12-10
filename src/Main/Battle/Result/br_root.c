@@ -52,6 +52,7 @@
 #include "Main/Social/sfl_ids.h"
 #include "Main/Battle/Data/datPersonaTypes.h"
 #include "itfMesIds.h"
+#include "Main/Battle/Result/br_cardIds.h"
 typedef struct Model Model;
 #define MDL_READASYNC 0
 #define MODEL_TYPE_FLD 4
@@ -350,7 +351,7 @@ KwlnTask* brRootCreateBattleResultTask(const struct BtlResult* params)
         brResRequestBaseArchive();
         work->requestFlags |= 2;
     }
-    work->state = 0;
+    work->state = BR_ROOT_STATE_WAIT_FADE_OUT;
     gSndBgmVoiceDuck = 0;
     return task;
 }
@@ -397,7 +398,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
 
     switch (work->state)
     {
-        case 0:
+        case BR_ROOT_STATE_WAIT_FADE_OUT:
             if ((work->flags & 2) != 0)
             {
                 if ((~work->completedFlags & 1) != 0)
@@ -431,10 +432,10 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
             {
                 H_Snd_PlayBgm(60, 1);
             }
-            work->state = 1;
+            work->state = BR_ROOT_STATE_PANEL_SLIDE;
             break;
 
-        case 1:
+        case BR_ROOT_STATE_PANEL_SLIDE:
             if ((work->flags & 2) != 0)
             {
                 if (func_001f4970(work->cardTask) != 0)
@@ -453,7 +454,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
         case 2:
             break;
 
-        case 3:
+        case BR_ROOT_STATE_ARCHIVES:
             if (func_001f30b0(work->cardTask) != 0)
             {
                 break;
@@ -470,7 +471,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
             }
             else
             {
-                work->state = 6;
+                work->state = BR_ROOT_STATE_REWARD_SHOWN;
             }
             break;
 
@@ -487,10 +488,10 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
             {
                 brResRequestLvhArchive();
             }
-            work->state = 6;
+            work->state = BR_ROOT_STATE_REWARD_SHOWN;
             break;
 
-        case 6:
+        case BR_ROOT_STATE_REWARD_SHOWN:
             if (brPanel00236340() == 0)
             {
                 func_001f0a60(task);
@@ -498,7 +499,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
             }
             break;
 
-        case 7:
+        case BR_ROOT_STATE_REWARD_PHASE:
             switch (work->subState28)
             {
                 case 0:
@@ -1062,7 +1063,7 @@ void func_001f0ab0(KwlnTask *task)
 {
     BrRootWork *work = (BrRootWork *)task->workData;
     work->subState28 = 0;
-    work->state = 7;
+    work->state = BR_ROOT_STATE_REWARD_PHASE;
 }
 
 
@@ -1148,7 +1149,7 @@ void brRootAddRewardItems(KwlnTask *task)
         datPersonaAddHeroPersona(work->resultIds[j]);
     }
     work->flags &= ~1u;
-    work->state = 13;
+    work->state = BR_ROOT_STATE_FINISHED;
 }
 #pragma pop
 
@@ -1165,7 +1166,7 @@ void func_001f0d70(KwlnTask *task)
     state = work->state;
     for (;;) {
         switch (state) {
-        case 7:
+        case BR_ROOT_STATE_REWARD_PHASE:
             if ((work->flags & 4) != 0) {
                 brRoot001f1e90(task);
                 return;
@@ -1520,11 +1521,11 @@ void brRootBeginResult(KwlnTask* task)
         func_001f30f0(work->cardTask);
         brResRequestBaseArchive();
         work->flags |= 0x8000;
-        work->state = 3;
+        work->state = BR_ROOT_STATE_ARCHIVES;
     } else {
         work = (BrRootWork*)task->workData;
         work->subState28 = 0;
-        work->state = 7;
+        work->state = BR_ROOT_STATE_REWARD_PHASE;
     }
     root->flags |= 0x40;
     root->flags |= 1;
@@ -1687,7 +1688,7 @@ KwlnTask* brRootCreateShuffleRootTask(const BrCardSetupParams* params)
     viewWindow.x = 0.6666667f;
     viewWindow.y = 0.5f;
     RwCameraSetViewWindow(kwlnGetMainCamera(), &viewWindow);
-    work->flags |= 1;
+    work->flags |= BR_CARD_FLAG_ACTIVE;
     work->flags |= 2;
     gcResInit(work->unk_95c0);
     sflResInit(&work->resources);
@@ -1706,7 +1707,7 @@ KwlnTask* brRootCreateShuffleRootTask(const BrCardSetupParams* params)
     sflPersonaInit(&work->personaWork);
     work->unk_e4 = 0;
     func_001f4650(task, params);
-    work->state = 0;
+    work->state = BR_CARD_STATE_NONE;
     func_001f3270(task);
     work->groundReady = 0;
     return task;
@@ -1722,13 +1723,13 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
     SflCardNode* shownNode;
 
     work = (BrCardWork*)task->workData;
-    if ((work->flags & 0x80) != 0 && sflResIsGroundArchivePending() == 0)
+    if ((work->flags & BR_CARD_FLAG_LOADING) != 0 && sflResIsGroundArchivePending() == 0)
     {
-        work->flags &= ~0x80;
+        work->flags &= ~BR_CARD_FLAG_LOADING;
     }
-    if ((work->flags & 0x100) != 0 && sflGround0023c350() == 0)
+    if ((work->flags & BR_CARD_FLAG_FADING_OUT) != 0 && sflGround0023c350() == 0)
     {
-        work->flags &= ~0x100;
+        work->flags &= ~BR_CARD_FLAG_FADING_OUT;
     }
     gcResUpdate();
     sflResUpdate();
@@ -1736,7 +1737,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
     brRewardUpdate();
     switch (work->state)
     {
-        case 1:
+        case BR_CARD_STATE_CREATED:
             if (sflResIsBaseArchivePending() != 0)
             {
                 break;
@@ -1759,10 +1760,10 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             }
             func_0023ee50();
             sflCard00259250();
-            work->state = 2;
+            work->state = BR_CARD_STATE_LOADED;
             break;
 
-        case 2:
+        case BR_CARD_STATE_LOADED:
             if (sflGround0023d1f0() != 0)
             {
                 break;
@@ -1774,15 +1775,15 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             if (func_001f4990() != 0)
             {
                 sflResRequestTutorialArchive();
-                work->state = 4;
+                work->state = BR_CARD_STATE_TUTORIAL;
             }
             else
             {
-                work->state = 3;
+                work->state = BR_CARD_STATE_NO_TUTORIAL;
             }
             break;
 
-        case 3:
+        case BR_CARD_STATE_NO_TUTORIAL:
             if ((work->flags & 2) != 0)
             {
                 break;
@@ -1858,7 +1859,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             node = sflCardGetCurrentNode();
             sflPanel0023f430();
             nmMesWindowCloseCurrent(0);
-            work->flags &= ~0x20;
+            work->flags &= ~BR_CARD_FLAG_SHUFFLING;
             work->flags &= ~0x200;
             if (work->unk_e4 < 7 && datGetFlag(FLG_SHUFFLE_DOUBLE_DRAW) != 0)
             {
@@ -1935,7 +1936,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             work->state = 0xe;
             break;
 
-        case 17:
+        case BR_CARD_STATE_CARD_PICKED:
             if (sflPanelIsAnimating() != 0)
             {
                 break;
@@ -1962,9 +1963,9 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
                 }
                 nmMesWindowCloseCurrent(0);
             }
-            if ((work->flags & 0x40) != 0)
+            if ((work->flags & BR_CARD_FLAG_PICKED_MESSAGE) != 0)
             {
-                work->flags &= ~0x40;
+                work->flags &= ~BR_CARD_FLAG_PICKED_MESSAGE;
                 break;
             }
             shownNode = sflCardGetCurrentNode();
@@ -1991,7 +1992,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             }
             if (sflCard002561d0(shownNode) != 0)
             {
-                work->flags |= 0x1000;
+                work->flags |= BR_CARD_FLAG_SHORTEN_REAPER;
             }
             if ((work->flags & 0x200) != 0)
             {
@@ -2108,15 +2109,15 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             func_001f4750(task);
             break;
 
-        case 22:
+        case BR_CARD_STATE_REWARD:
             if (brRewardIsActive() != 0)
             {
                 break;
             }
-            work->state = 0x17;
+            work->state = BR_CARD_STATE_REWARD_DONE;
             break;
 
-        case 23:
+        case BR_CARD_STATE_REWARD_DONE:
             if (sflResIsEffectArchivePending() != 0)
             {
                 break;
@@ -2124,7 +2125,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             func_001f5510();
             break;
 
-        case 4:
+        case BR_CARD_STATE_TUTORIAL:
             if (sflResIsTutorialArchivePending() != 0)
             {
                 break;
@@ -2158,7 +2159,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             fclDestroyMessage();
             sflResDestroyTutorialFiles();
             nmMesWindowOpenCurrent(sflResGetBaseSpriteData());
-            work->state = 3;
+            work->state = BR_CARD_STATE_NO_TUTORIAL;
             break;
 
         case 24:
@@ -2238,7 +2239,7 @@ void brRootShutdownShuffleSubsystems(KwlnTask *task)
 // FUN_001f30b0
 u32 func_001f30b0(KwlnTask* task)
 {
-    return ((BrCardWork*)task->workData)->flags & 1;
+    return ((BrCardWork*)task->workData)->flags & BR_CARD_FLAG_ACTIVE;
 }
 
 /* Retail 0x1f3270-0x1f4648: reconstructed result-card selection and reward dispatch. */

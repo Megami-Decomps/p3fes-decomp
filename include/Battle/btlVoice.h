@@ -15,11 +15,42 @@ typedef enum
     BTLVOICE_PACKET_UNK01 = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_VOICE, 1)
 } BtlVoicePacket;
 
+// Action-voice selector indices at 0x00697c10, used by btlVoiceCreateRequestPacket.
+typedef enum
+{
+    BTLVOICE_SELECT_ESCAPE_PROMPT = 1, // Provisional name: The request site identifies the situation, but the selected voice lines are not decoded.
+    BTLVOICE_SELECT_ESCAPE = 2, // Provisional name: The request site identifies the situation, but the selected voice lines are not decoded.
+    BTLVOICE_SELECT_ESCAPE_CANCEL = 3,
+    BTLVOICE_SELECT_ROUNDUP_PROMPT = 4, // Provisional name: The request site identifies the situation, but the selected voice lines are not decoded.
+    BTLVOICE_SELECT_ROUNDUP_GO = 5, // Provisional name: The request site identifies the situation, but the selected voice lines are not decoded.
+    BTLVOICE_SELECT_ROUNDUP_CANCEL = 6,
+    BTLVOICE_SELECT_WIN = 7,
+    BTLVOICE_SELECT_BAD_STATUS = 8,
+    BTLVOICE_SELECT_ONE_MORE = 9, // Provisional name: The request site identifies the situation, but the selected voice lines are not decoded.
+    BTLVOICE_SELECT_ATTACK_START = 10,
+    BTLVOICE_SELECT_TACTIC_LOST = 11, // Provisional name: The request site identifies the situation, but the selected voice lines are not decoded.
+    BTLVOICE_SELECT_PERSONA_SUMMON = 12,
+    BTLVOICE_SELECT_ENEMIES_LEFT = 13, // Provisional name: The request site identifies the situation, but the selected voice lines are not decoded.
+    BTLVOICE_SELECT_HIT_LANDED = 14, // Provisional name: The request site identifies the situation, but the selected voice lines are not decoded.
+    BTLVOICE_SELECT_HIT_BLOCKED = 15, // Provisional name: The request site identifies the situation, but the selected voice lines are not decoded.
+    BTLVOICE_SELECT_HEAL_OTHER = 16,
+    BTLVOICE_SELECT_HEALED = 17,
+    BTLVOICE_SELECT_CONDITION_SICK = 18, // Provisional name: Also selected for PHYSICAL_CONDITION_UNK2; the shared line is not decoded.
+    BTLVOICE_SELECT_CONDITION_TIRED = 19, // Provisional name: The tired condition requests it; the selected voice lines are not decoded.
+    BTLVOICE_SELECT_REINFORCE = 20,
+    BTLVOICE_SELECT_START_CAST = 21, // Provisional name: The request site identifies the situation, but the selected voice lines are not decoded.
+    BTLVOICE_SELECT_BAD_OVERHEAT = 22, // Provisional name: The request site identifies the situation, but the selected voice lines are not decoded.
+    BTLVOICE_SELECT_CHANGE_FORMATION = 23,
+    BTLVOICE_SELECT_ATTACK_MISS = 24, // Provisional name: The request site identifies the situation, but the selected voice lines are not decoded.
+    BTLVOICE_SELECT_PERSONA_CHANGE = 25,
+    BTLVOICE_SELECT_WAIT = 26,
+} BtlVoiceSelector;
+
 // 24 bytes. Queued action-voice request: btlVoiceCreateRequestPacket fills it, btlVoiceUpdateRequestPacket (btlSupport.c) plays it
 typedef struct BtlVoiceRequest
 {
     BtlAction* action; // 0x00
-    u16 index;         // 0x04. Selector: btlVoiceUpdateRequestPacket calls DAT_00697c10[index](action, arg0, arg1)
+    u16 index;         // 0x04. BtlVoiceSelector; btlVoiceUpdateRequestPacket calls the selected handler.
     u8 unkData1[2];
     s32 arg0;          // 0x08. Second argument of the selector
     s32 arg1;          // 0x0c. Third argument of the selector

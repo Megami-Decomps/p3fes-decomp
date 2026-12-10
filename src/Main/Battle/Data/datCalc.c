@@ -5415,42 +5415,42 @@ void datCalcFormulaPhysicalDamage(void)
 
   if (datScript00311250() != 0) {
     if (datScriptIsSourcePc() != 0) {
-      value = (float)datScriptEvalTerm(0xe, 2) + (float)datScriptEvalTerm(0xe, 2);
-      value = (((float)datScriptEvalTerm(0x13, 0) - 30.0f) * 30.0f) / (value * 5.0f);
-      value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
+      value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) + (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+      value = (((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) - 30.0f) * 30.0f) / (value * 5.0f);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
       value = sqrtf(value) * 10.0f;
-      value *= (float)datScriptEvalTerm(0xc, 0);
-      value *= (float)datScriptEvalTerm(0x17, 0);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
     } else {
-      value = (float)datScriptEvalTerm(0x20, 0) / 2.0f;
+      value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_DEFENSE, 0) / 2.0f;
       value = gFloat0p8 *
-              ((float)datScriptEvalTerm(0xe, 2) * 2.0f + value / 2.0f);
-      value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
-      value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
+              ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) * 2.0f + value / 2.0f);
+      value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
       value = sqrtf(value) * 10.0f;
-      value *= (float)datScriptEvalTerm(0xc, 0);
-      product = value * (float)datScriptEvalTerm(0x17, 0);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
+      product = value * (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
       value = 0.9f * product;
     }
   } else {
     if (datScriptIsSourcePc() != 0) {
-      value = (float)datScriptEvalTerm(0xe, 2) + (float)datScriptEvalTerm(0xe, 2);
-      value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
-      value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
+      value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) + (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+      value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
       value = sqrtf(value) * 10.0f;
-      value *= (float)datScriptEvalTerm(0xc, 0);
-      value *= (float)datScriptEvalTerm(0x17, 0);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
     } else {
-      value = (float)datScriptEvalTerm(0x20, 0) / 2.0f;
+      value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_DEFENSE, 0) / 2.0f;
       value = gFloat0p8 *
-              ((float)datScriptEvalTerm(0xe, 2) * 2.0f + value / 2.0f);
-      value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
-      value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
+              ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) * 2.0f + value / 2.0f);
+      value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
       value = sqrtf(value) * 10.0f;
-      value *= (float)datScriptEvalTerm(0x17, 0);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
       value *= 0.9f;
       value -= 10.0f;
-      value *= (float)datScriptEvalTerm(0xc, 0);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
     }
   }
   datScriptSetCalculationResult((int)value);
@@ -5470,26 +5470,26 @@ void datCalcFormulaMagicDamage(void)
   float factor;
 
   if (datScriptIsSourcePc() != 0) {
-    value = (float)datScriptEvalTerm(0xe, 2);
-    value += (float)datScriptEvalTerm(0xe, 2);
-    value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
-    value *= (float)datScriptEvalTerm(0xd, 1) / 5.0f;
+    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+    value += (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+    value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
+    value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 1) / 5.0f;
     result = sqrtf(value) * 10.0f;
-    result *= (float)datScriptEvalTerm(0xc, 0);
-    factor = (float)datScriptEvalTerm(0x17, 0);
-    factor = result * factor + (float)datScriptEvalTerm(0x19, 0);
+    result *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
+    factor = (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
+    factor = result * factor + (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT1_TIER10_POWER, 0);
   } else {
-    value = (float)datScriptEvalTerm(0x20, 0) / 2.0f;
+    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_DEFENSE, 0) / 2.0f;
     value = gFloat0p8 *
-            ((float)datScriptEvalTerm(0xe, 2) * 2.0f + value / 2.0f);
-    value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
-    value *= (float)datScriptEvalTerm(0xd, 1) / 5.0f;
+            ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) * 2.0f + value / 2.0f);
+    value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
+    value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 1) / 5.0f;
     result = sqrtf(value) * 10.0f;
-    factor = (float)datScriptEvalTerm(0x17, 0);
-    factor = result * factor + (float)datScriptEvalTerm(0x19, 0);
+    factor = (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
+    factor = result * factor + (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT1_TIER10_POWER, 0);
     factor *= 0.9f;
     factor -= 10.0f;
-    factor *= (float)datScriptEvalTerm(0xc, 0);
+    factor *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
   }
   datScriptSetCalculationResult((int)factor);
 }
@@ -5510,13 +5510,13 @@ void datCalcFormulaHealing(void)
 
   hasBonus = datScriptIsSourcePc();
   if (hasBonus != 0) {
-    total = (float)datScriptEvalTerm(0x13,0);
-    extra = (float)datScriptEvalTerm(0x1a,0);
+    total = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER,0);
+    extra = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT1_TIER5_POWER,0);
     total = total + extra;
   }
   else {
-    scaled = (float)datScriptEvalTerm(0x1a,0);
-    total = 0.6f * scaled + (float)datScriptEvalTerm(0x13,0);
+    scaled = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT1_TIER5_POWER,0);
+    total = 0.6f * scaled + (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER,0);
   }
   datScriptSetCalculationResult((int)total);
   return;
@@ -5536,15 +5536,15 @@ void datCalcFormulaHitRate(void)
   float output;
 
   if (datScriptIsSourcePc() != 0) {
-    value = (float)datScriptEvalTerm(0xd, 3) + 200.0f;
-    value /= (float)datScriptEvalTerm(0xe, 3) + 200.0f;
-    output = value * (float)datScriptEvalTerm(0x11, 0);
+    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 3) + 200.0f;
+    value /= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 3) + 200.0f;
+    output = value * (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_HIT_RATE, 0);
   } else {
-    value = (float)datScriptEvalTerm(0xd, 3) + 200.0f;
-    ratio = value / ((float)datScriptEvalTerm(0xe, 3) + 200.0f);
-    value = (float)datScriptEvalTerm(0xd, 3) + 200.0f;
-    value /= (float)datScriptEvalTerm(0x1f, 0) / 2.0f + 200.0f;
-    output = ratio * value * (float)datScriptEvalTerm(0x11, 0);
+    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 3) + 200.0f;
+    ratio = value / ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 3) + 200.0f);
+    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 3) + 200.0f;
+    value /= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_EVASION, 0) / 2.0f + 200.0f;
+    output = ratio * value * (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_HIT_RATE, 0);
   }
   datScriptSetCalculationResult((int)output);
 }
@@ -5566,18 +5566,18 @@ void datCalcFormulaCriticalRate(void)
 
   hasBonus = datScriptIsSourcePc();
   if (hasBonus != 0) {
-    ratio = (float)datScriptEvalTerm(0xd,4) + 50.0f;
-    divisor = (float)datScriptEvalTerm(0xe,4) + 50.0f;
+    ratio = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,4) + 50.0f;
+    divisor = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,4) + 50.0f;
     ratio = ratio / divisor;
-    product = (float)datScriptEvalTerm(0x14,0);
+    product = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_CRIT_RATE,0);
     product = product * ratio;
     result = product;
   }
   else {
-    ratio = (float)datScriptEvalTerm(0xd,4) + 50.0f;
-    divisor = (float)datScriptEvalTerm(0xe,4) + 50.0f;
+    ratio = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,4) + 50.0f;
+    divisor = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,4) + 50.0f;
     ratio = ratio / divisor;
-    product = (float)datScriptEvalTerm(0x14,0);
+    product = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_CRIT_RATE,0);
     product = product * ratio;
     result = gFloat0p8 * product;
   }
@@ -5593,7 +5593,7 @@ void datCalcFormulaCriticalRate(void)
 void FUN_0030cec0(void)
 {
     datScriptIsSourcePc();
-    datScriptSetCalculationResult(datScriptEvalTerm(0x15, 0));
+    datScriptSetCalculationResult(datScriptEvalTerm(DATSCRIPT_TERM_SKILL_RAW_COLUMN, 0));
 }
 
 
@@ -5606,11 +5606,11 @@ void datCalcFormulaEscapeChance(void)
     f32 firstRatio;
     f32 result;
 
-    result = 100.0f + datScriptEvalTerm(0xD, 3);
-    firstRatio = result / (100.0f + datScriptEvalTerm(0xE, 3));
-    result = 100.0f + datScriptEvalTerm(0xD, 4);
-    result = 75.0f * (firstRatio * (result / (100.0f + datScriptEvalTerm(0xE, 4))));
-    result += 5.0f * datScriptEvalTerm(0x22, 0);
+    result = 100.0f + datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 3);
+    firstRatio = result / (100.0f + datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 3));
+    result = 100.0f + datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4);
+    result = 75.0f * (firstRatio * (result / (100.0f + datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 4))));
+    result += 5.0f * datScriptEvalTerm(DATSCRIPT_TERM_ESCAPE_ATTEMPTS, 0);
     datScriptSetCalculationResult(result);
 }
 
@@ -5623,10 +5623,10 @@ void datCalcFormulaCharmRecovery(void)
 {
     f32 result;
 
-    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
-    result *= datScriptEvalTerm(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 50.0f * (datScriptEvalTerm(0xD, 4) / result);
+        result = 50.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -5641,10 +5641,10 @@ void datCalcFormulaDistressRecovery(void)
 {
     f32 result;
 
-    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
-    result *= datScriptEvalTerm(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 50.0f * (datScriptEvalTerm(0xD, 4) / result);
+        result = 50.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -5660,10 +5660,10 @@ void datCalcFormulaDizzyRecovery(void)
 {
     f32 result;
 
-    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
-    result *= datScriptEvalTerm(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 50.0f * (datScriptEvalTerm(0xD, 4) / result);
+        result = 50.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -5679,10 +5679,10 @@ void datCalcFormulaFearRecovery(void)
 {
     f32 result;
 
-    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
-    result *= datScriptEvalTerm(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 40.0f * (datScriptEvalTerm(0xD, 4) / result);
+        result = 40.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -5698,10 +5698,10 @@ void datCalcFormulaRageRecovery(void)
 {
     f32 result;
 
-    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
-    result *= datScriptEvalTerm(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 30.0f * (datScriptEvalTerm(0xD, 4) / result);
+        result = 30.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -5735,16 +5735,16 @@ void datCalcFormulaAllOutDamage(void)
 {
   float value;
 
-  value = (float)datScriptEvalTerm(0xe, 2);
-  value += (float)datScriptEvalTerm(0xe, 2);
-  value = ((float)datScriptEvalTerm(0x13, 0) - 30.0f) * 30.0f /
+  value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+  value += (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+  value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) - 30.0f) * 30.0f /
           (value * 5.0f);
-  value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
+  value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
   value = sqrtf(value) * 10.0f;
-  value *= (float)datScriptEvalTerm(0xc, 0);
-  value *= (float)datScriptEvalTerm(0x17, 0);
-  value *= (float)datScriptEvalTerm(0x1b, 0);
-  value *= (float)datScriptEvalTerm(0x21, 0);
+  value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
+  value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
+  value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_ROUND_UP_COUNT_PLUS_1, 0);
+  value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE_BATTLE, 0);
   datScriptSetCalculationResult((int)(value * gFloat0p8));
 }
 
@@ -5764,17 +5764,17 @@ void datCalcFormulaAilmentRate(void)
 
   hasBonus = datScriptIsSourcePc();
   if (hasBonus != 0) {
-    product = (float)datScriptEvalTerm(0x12,0);
-    product *= (float)datScriptEvalTerm(0x10,0);
-    product *= (float)datScriptEvalTerm(0xd,4) + 100.0f;
-    ratio = product / ((float)datScriptEvalTerm(0xe,4) + 100.0f);
+    product = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_STATUS_RATE,0);
+    product *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE,0);
+    product *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,4) + 100.0f;
+    ratio = product / ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,4) + 100.0f);
     result = ratio;
   }
   else {
-    product = (float)datScriptEvalTerm(0x12,0);
-    product *= (float)datScriptEvalTerm(0x10,0);
-    product *= (float)datScriptEvalTerm(0xd,4) + 100.0f;
-    ratio = product / ((float)datScriptEvalTerm(0xe,4) + 100.0f);
+    product = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_STATUS_RATE,0);
+    product *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE,0);
+    product *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,4) + 100.0f;
+    ratio = product / ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,4) + 100.0f);
     result = gFloat0p8 * ratio;
   }
   datScriptSetCalculationResult((int)result);
@@ -5800,44 +5800,44 @@ void datCalcFormulaPhysicalDamageFlag1311(void)
 
   if (datScript00311250() != 0) {
     if (datScriptIsSourcePc() != 0) {
-      value = (float)datScriptEvalTerm(0xe, 2) + (float)datScriptEvalTerm(0xe, 2);
-      value = (((float)datScriptEvalTerm(0x13, 0) - 30.0f) * 30.0f) / (value * 5.0f);
-      value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
+      value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) + (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+      value = (((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) - 30.0f) * 30.0f) / (value * 5.0f);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
       value = sqrtf(value) * 10.0f;
-      value *= (float)datScriptEvalTerm(0xc, 0);
-      product = value * (float)datScriptEvalTerm(0x17, 0);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
+      product = value * (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
       value = 1.3f * product;
     } else {
-      value = (float)datScriptEvalTerm(0x20, 0) / 2.0f;
+      value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_DEFENSE, 0) / 2.0f;
       value = gFloat0p8 *
-              ((float)datScriptEvalTerm(0xe, 2) * 2.0f + value / 2.0f);
-      value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
-      value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
+              ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) * 2.0f + value / 2.0f);
+      value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
       value = sqrtf(value) * 10.0f;
-      value *= (float)datScriptEvalTerm(0xc, 0);
-      product = value * (float)datScriptEvalTerm(0x17, 0);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
+      product = value * (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
       value = 0.6f * product;
     }
   } else {
     if (datScriptIsSourcePc() != 0) {
-      value = (float)datScriptEvalTerm(0xe, 2) + (float)datScriptEvalTerm(0xe, 2);
-      value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
-      value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
+      value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) + (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+      value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
       value = sqrtf(value) * 10.0f;
-      value *= (float)datScriptEvalTerm(0xc, 0);
-      product = value * (float)datScriptEvalTerm(0x17, 0);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
+      product = value * (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
       value = 1.3f * product;
     } else {
-      value = (float)datScriptEvalTerm(0x20, 0) / 2.0f;
+      value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_DEFENSE, 0) / 2.0f;
       value = gFloat0p8 *
-              ((float)datScriptEvalTerm(0xe, 2) * 2.0f + value / 2.0f);
-      value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
-      value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
+              ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) * 2.0f + value / 2.0f);
+      value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
       value = sqrtf(value) * 10.0f;
-      value *= (float)datScriptEvalTerm(0x17, 0);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
       value *= 0.6f;
       value -= 10.0f;
-      value *= (float)datScriptEvalTerm(0xc, 0);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
     }
   }
   datScriptSetCalculationResult((int)value);
@@ -5857,27 +5857,27 @@ void datCalcFormulaMagicDamageFlag1311(void)
   float factor;
 
   if (datScriptIsSourcePc() != 0) {
-    value = (float)datScriptEvalTerm(0xe, 2);
-    value += (float)datScriptEvalTerm(0xe, 2);
-    value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
-    value *= (float)datScriptEvalTerm(0xd, 1) / 5.0f;
+    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+    value += (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+    value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
+    value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 1) / 5.0f;
     result = sqrtf(value) * 10.0f;
-    result *= (float)datScriptEvalTerm(0xc, 0);
-    factor = (float)datScriptEvalTerm(0x17, 0);
-    factor = result * factor + (float)datScriptEvalTerm(0x19, 0);
+    result *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
+    factor = (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
+    factor = result * factor + (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT1_TIER10_POWER, 0);
     factor *= 1.3f;
   } else {
-    value = (float)datScriptEvalTerm(0x20, 0) / 2.0f;
+    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_DEFENSE, 0) / 2.0f;
     value = gFloat0p8 *
-            ((float)datScriptEvalTerm(0xe, 2) * 2.0f + value / 2.0f);
-    value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
-    value *= (float)datScriptEvalTerm(0xd, 1) / 5.0f;
+            ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) * 2.0f + value / 2.0f);
+    value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
+    value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 1) / 5.0f;
     result = sqrtf(value) * 10.0f;
-    factor = (float)datScriptEvalTerm(0x17, 0);
-    factor = result * factor + (float)datScriptEvalTerm(0x19, 0);
+    factor = (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
+    factor = result * factor + (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT1_TIER10_POWER, 0);
     factor *= 0.6f;
     factor -= 10.0f;
-    factor *= (float)datScriptEvalTerm(0xc, 0);
+    factor *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
   }
   datScriptSetCalculationResult((int)factor);
 }
@@ -5889,13 +5889,13 @@ void datCalcFormulaHealingFlag1311(void)
   float factor;
 
   if (datScriptIsSourcePc() != 0) {
-    value = (float)datScriptEvalTerm(0x13, 0);
-    factor = value + (float)datScriptEvalTerm(0x1a, 0);
+    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0);
+    factor = value + (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT1_TIER5_POWER, 0);
     value = 1.5f * factor;
   } else {
-    value = (float)datScriptEvalTerm(0x1a, 0);
+    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT1_TIER5_POWER, 0);
     factor = 0.5f;
-    value = factor * value + (float)datScriptEvalTerm(0x13, 0);
+    value = factor * value + (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0);
   }
   datScriptSetCalculationResult((int)value);
 }
@@ -5914,15 +5914,15 @@ void datCalcFormulaHitRateFlag1311(void)
   float output;
 
   if (datScriptIsSourcePc() != 0) {
-    value = (float)datScriptEvalTerm(0xd, 3) + 200.0f;
-    value /= (float)datScriptEvalTerm(0xe, 3) + 200.0f;
-    output = value * (float)datScriptEvalTerm(0x11, 0);
+    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 3) + 200.0f;
+    value /= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 3) + 200.0f;
+    output = value * (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_HIT_RATE, 0);
   } else {
-    value = (float)datScriptEvalTerm(0xd, 3) + 200.0f;
-    ratio = value / ((float)datScriptEvalTerm(0xe, 3) + 200.0f);
-    value = (float)datScriptEvalTerm(0xd, 3) + 200.0f;
-    value /= (float)datScriptEvalTerm(0x1f, 0) / 2.0f + 200.0f;
-    output = ratio * value * (float)datScriptEvalTerm(0x11, 0);
+    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 3) + 200.0f;
+    ratio = value / ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 3) + 200.0f);
+    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 3) + 200.0f;
+    value /= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_EVASION, 0) / 2.0f + 200.0f;
+    output = ratio * value * (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_HIT_RATE, 0);
   }
   datScriptSetCalculationResult((int)output);
 }
@@ -5943,24 +5943,24 @@ void datCalcFormulaCriticalRateFlag1311(void)
 
   active = datScriptIsSourcePc();
   if (active != 0) {
-    term = (float)datScriptEvalTerm(0xd, 4);
+    term = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4);
     base = 50.0f;
     ratio = base + term;
-    term = (float)datScriptEvalTerm(0xe, 4);
+    term = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 4);
     base = 50.0f;
     base = base + term;
     ratio = ratio / base;
-    base = (float)datScriptEvalTerm(0x14, 0);
+    base = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_CRIT_RATE, 0);
     base = base * ratio;
   } else {
-    term = (float)datScriptEvalTerm(0xd, 4);
+    term = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4);
     base = 50.0f;
     ratio = base + term;
-    term = (float)datScriptEvalTerm(0xe, 4);
+    term = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 4);
     base = 50.0f;
     base = base + term;
     ratio = ratio / base;
-    base = (float)datScriptEvalTerm(0x14, 0);
+    base = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_CRIT_RATE, 0);
     base = base * ratio * 0.5f;
   }
   datScriptSetCalculationResult((int)base);
@@ -5974,7 +5974,7 @@ void datCalcFormulaCriticalRateFlag1311(void)
 void FUN_0030e140(void)
 {
     datScriptIsSourcePc();
-    datScriptSetCalculationResult(datScriptEvalTerm(0x15, 0));
+    datScriptSetCalculationResult(datScriptEvalTerm(DATSCRIPT_TERM_SKILL_RAW_COLUMN, 0));
 }
 
 
@@ -5991,23 +5991,23 @@ void datCalcFormulaEscapeChanceFlag1311(void)
   float value;
   float denominator;
   
-  value = (float)datScriptEvalTerm(0xd,3);
+  value = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,3);
   denominator = 60.0f;
   numerator = denominator + value;
-  value = (float)datScriptEvalTerm(0xe,3);
+  value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,3);
   denominator = 60.0f;
   denominator = denominator + value;
   ratio = numerator / denominator;
-  value = (float)datScriptEvalTerm(0xd,4);
+  value = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,4);
   denominator = 30.0f;
   numerator = denominator + value;
-  value = (float)datScriptEvalTerm(0xe,4);
+  value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,4);
   denominator = 30.0f;
   denominator = denominator + value;
   denominator = numerator / denominator;
   value = ratio * denominator;
   numerator = value * 85.0f;
-  denominator = (float)datScriptEvalTerm(0x22,0);
+  denominator = (float)datScriptEvalTerm(DATSCRIPT_TERM_ESCAPE_ATTEMPTS,0);
   denominator = denominator * 5.0f + numerator;
   datScriptSetCalculationResult((int)(denominator));
   return;
@@ -6022,10 +6022,10 @@ void datCalcFormulaCharmRecoveryFlag1311(void)
 {
     f32 result;
 
-    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
-    result *= datScriptEvalTerm(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 50.0f * (datScriptEvalTerm(0xD, 4) / result);
+        result = 50.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -6041,10 +6041,10 @@ void datCalcFormulaDistressRecoveryFlag1311(void)
 {
     f32 result;
 
-    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
-    result *= datScriptEvalTerm(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 50.0f * (datScriptEvalTerm(0xD, 4) / result);
+        result = 50.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -6060,10 +6060,10 @@ void datCalcFormulaDizzyRecoveryFlag1311(void)
 {
     f32 result;
 
-    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
-    result *= datScriptEvalTerm(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 50.0f * (datScriptEvalTerm(0xD, 4) / result);
+        result = 50.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -6079,10 +6079,10 @@ void datCalcFormulaFearRecoveryFlag1311(void)
 {
     f32 result;
 
-    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
-    result *= datScriptEvalTerm(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 40.0f * (datScriptEvalTerm(0xD, 4) / result);
+        result = 40.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -6098,10 +6098,10 @@ void datCalcFormulaRageRecoveryFlag1311(void)
 {
     f32 result;
 
-    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
-    result *= datScriptEvalTerm(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 30.0f * (datScriptEvalTerm(0xD, 4) / result);
+        result = 30.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -6136,17 +6136,17 @@ void datCalcFormulaAllOutDamageFlag1311(void)
   float value;
   float product;
 
-  value = (float)datScriptEvalTerm(0xe, 2);
-  value += (float)datScriptEvalTerm(0xe, 2);
-  value = (((float)datScriptEvalTerm(0x13, 0) - 30.0f) * 30.0f) /
+  value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+  value += (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+  value = (((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) - 30.0f) * 30.0f) /
           (value * 5.0f);
-  value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
+  value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
   value = sqrtf(value) * 10.0f;
-  value *= (float)datScriptEvalTerm(0xc, 0);
-  product = value * (float)datScriptEvalTerm(0x17, 0);
+  value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
+  product = value * (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
   value = 2.0f * product;
-  value *= (float)datScriptEvalTerm(0x1b, 0);
-  value *= (float)datScriptEvalTerm(0x21, 0);
+  value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_ROUND_UP_COUNT_PLUS_1, 0);
+  value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE_BATTLE, 0);
   datScriptSetCalculationResult((int)(value * gFloat0p8));
 }
 
@@ -6167,20 +6167,20 @@ void datCalcFormulaAilmentRateFlag1311(void)
 
   active = datScriptIsSourcePc();
   if (active != 0) {
-    termA = (float)datScriptEvalTerm(0x12, 0);
-    termB = (float)datScriptEvalTerm(0x10, 0);
+    termA = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_STATUS_RATE, 0);
+    termB = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     termA = termA * termB;
-    numer = (float)datScriptEvalTerm(0xd, 4);
+    numer = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4);
     termA = termA * (numer + 100.0f);
-    numer = (float)datScriptEvalTerm(0xe, 4);
+    numer = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 4);
     numer = termA / (numer + 100.0f);
   } else {
-    termA = (float)datScriptEvalTerm(0x12, 0);
-    termB = (float)datScriptEvalTerm(0x10, 0);
+    termA = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_STATUS_RATE, 0);
+    termB = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     termA = termA * termB;
-    numer = (float)datScriptEvalTerm(0xd, 4);
+    numer = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4);
     termA = termA * (numer + 100.0f);
-    numer = (float)datScriptEvalTerm(0xe, 4);
+    numer = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 4);
     numer = termA / (numer + 100.0f);
     halfScale = 0.5f;
     termB = halfScale * numer;
@@ -6208,42 +6208,42 @@ void datCalcFormulaPhysicalDamageFlag1319(void)
 
   if (datScript00311250() != 0) {
     if (datScriptIsSourcePc() != 0) {
-      value = (float)datScriptEvalTerm(0xe, 2) + (float)datScriptEvalTerm(0xe, 2);
-      value = (((float)datScriptEvalTerm(0x13, 0) - 30.0f) * 30.0f) / (value * 5.0f);
-      value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
+      value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) + (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+      value = (((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) - 30.0f) * 30.0f) / (value * 5.0f);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
       value = sqrtf(value) * 10.0f;
-      value *= (float)datScriptEvalTerm(0xc, 0);
-      value *= (float)datScriptEvalTerm(0x17, 0);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
     } else {
-      value = (float)datScriptEvalTerm(0x20, 0) / 2.0f;
+      value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_DEFENSE, 0) / 2.0f;
       value = gFloat0p8 *
-              ((float)datScriptEvalTerm(0xe, 2) * 2.0f + value / 2.0f);
-      value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
-      value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
+              ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) * 2.0f + value / 2.0f);
+      value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
       value = sqrtf(value) * 10.0f;
-      value *= (float)datScriptEvalTerm(0xc, 0);
-      product = value * (float)datScriptEvalTerm(0x17, 0);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
+      product = value * (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
       value = 1.35f * product;
     }
   } else {
     if (datScriptIsSourcePc() != 0) {
-      value = (float)datScriptEvalTerm(0xe, 2) + (float)datScriptEvalTerm(0xe, 2);
-      value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
-      value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
+      value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) + (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+      value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
       value = sqrtf(value) * 10.0f;
-      value *= (float)datScriptEvalTerm(0xc, 0);
-      value *= (float)datScriptEvalTerm(0x17, 0);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
     } else {
-      value = (float)datScriptEvalTerm(0x20, 0) / 2.0f;
+      value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_DEFENSE, 0) / 2.0f;
       value = gFloat0p8 *
-              ((float)datScriptEvalTerm(0xe, 2) * 2.0f + value / 2.0f);
-      value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
-      value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
+              ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) * 2.0f + value / 2.0f);
+      value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
       value = sqrtf(value) * 10.0f;
-      value *= (float)datScriptEvalTerm(0x17, 0);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
       value *= 1.35f;
       value -= 10.0f;
-      value *= (float)datScriptEvalTerm(0xc, 0);
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
     }
   }
   datScriptSetCalculationResult((int)value);
@@ -6263,26 +6263,26 @@ void datCalcFormulaMagicDamageFlag1319(void)
   float factor;
 
   if (datScriptIsSourcePc() != 0) {
-    value = (float)datScriptEvalTerm(0xe, 2);
-    value += (float)datScriptEvalTerm(0xe, 2);
-    value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
-    value *= (float)datScriptEvalTerm(0xd, 1) / 5.0f;
+    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+    value += (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+    value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
+    value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 1) / 5.0f;
     result = sqrtf(value) * 10.0f;
-    result *= (float)datScriptEvalTerm(0xc, 0);
-    factor = (float)datScriptEvalTerm(0x17, 0);
-    factor = result * factor + (float)datScriptEvalTerm(0x19, 0);
+    result *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
+    factor = (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
+    factor = result * factor + (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT1_TIER10_POWER, 0);
   } else {
-    value = (float)datScriptEvalTerm(0x20, 0) / 2.0f;
+    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_DEFENSE, 0) / 2.0f;
     value = gFloat0p8 *
-            ((float)datScriptEvalTerm(0xe, 2) * 2.0f + value / 2.0f);
-    value = ((float)datScriptEvalTerm(0x13, 0) * 30.0f) / (value * 5.0f);
-    value *= (float)datScriptEvalTerm(0xd, 1) / 5.0f;
+            ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) * 2.0f + value / 2.0f);
+    value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
+    value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 1) / 5.0f;
     result = sqrtf(value) * 10.0f;
-    factor = (float)datScriptEvalTerm(0x17, 0);
-    factor = result * factor + (float)datScriptEvalTerm(0x19, 0);
+    factor = (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
+    factor = result * factor + (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT1_TIER10_POWER, 0);
     factor *= 1.35f;
     factor -= 10.0f;
-    factor *= (float)datScriptEvalTerm(0xc, 0);
+    factor *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
   }
   datScriptSetCalculationResult((int)factor);
 }
@@ -6304,13 +6304,13 @@ void datCalcFormulaHealingFlag1319(void)
   
   hasBonus = datScriptIsSourcePc();
   if (hasBonus != 0) {
-    total = (float)datScriptEvalTerm(0x13,0);
-    extra = (float)datScriptEvalTerm(0x1a,0);
+    total = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER,0);
+    extra = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT1_TIER5_POWER,0);
     total = total + extra;
   }
   else {
-    scaled = (float)datScriptEvalTerm(0x1a,0);
-    total = 0.6f * scaled + (float)datScriptEvalTerm(0x13,0);
+    scaled = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT1_TIER5_POWER,0);
+    total = 0.6f * scaled + (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER,0);
   }
   datScriptSetCalculationResult((int)total);
   return;
@@ -6335,35 +6335,35 @@ void datCalcFormulaHitRateFlag1319(void)
 
   active = datScriptIsSourcePc();
   if (active != 0) {
-    termA = (float)datScriptEvalTerm(0xd, 3);
+    termA = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 3);
     base = 200.0f;
     ratioA = base + termA;
-    termA = (float)datScriptEvalTerm(0xe, 3);
+    termA = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 3);
     base = 200.0f;
     base = base + termA;
     ratioA = ratioA / base;
-    statVal = (float)datScriptEvalTerm(0x11, 0);
+    statVal = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_HIT_RATE, 0);
     base = ratioA * statVal;
     statVal = base;
     result = statVal;
   } else {
-    termA = (float)datScriptEvalTerm(0xd, 3);
+    termA = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 3);
     base = 200.0f;
     ratioA = base + termA;
-    termA = (float)datScriptEvalTerm(0xe, 3);
+    termA = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 3);
     base = 200.0f;
     base = base + termA;
     termA = ratioA / base;
-    statVal = (float)datScriptEvalTerm(0xd, 3);
+    statVal = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 3);
     base = 200.0f;
     ratioA = base + statVal;
-    base = (float)datScriptEvalTerm(0x1f, 0);
+    base = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_EVASION, 0);
     base = base / 2.0f;
     statVal = 200.0f;
     denom = statVal + base;
     base = denom;
     ratioA = ratioA / base;
-    statVal = (float)datScriptEvalTerm(0x11, 0);
+    statVal = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_HIT_RATE, 0);
     base = termA * ratioA;
     result = base * statVal;
   }
@@ -6387,18 +6387,18 @@ void datCalcFormulaCriticalRateFlag1319(void)
   
   hasBonus = datScriptIsSourcePc();
   if (hasBonus != 0) {
-    ratio = (float)datScriptEvalTerm(0xd,4) + 50.0f;
-    divisor = (float)datScriptEvalTerm(0xe,4) + 50.0f;
+    ratio = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,4) + 50.0f;
+    divisor = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,4) + 50.0f;
     ratio = ratio / divisor;
-    product = (float)datScriptEvalTerm(0x14,0);
+    product = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_CRIT_RATE,0);
     product = product * ratio;
     result = product;
   }
   else {
-    ratio = (float)datScriptEvalTerm(0xd,4) + 50.0f;
-    divisor = (float)datScriptEvalTerm(0xe,4) + 50.0f;
+    ratio = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,4) + 50.0f;
+    divisor = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,4) + 50.0f;
     ratio = ratio / divisor;
-    product = (float)datScriptEvalTerm(0x14,0);
+    product = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_CRIT_RATE,0);
     product = product * ratio;
     result = gFloat0p8 * product;
   }
@@ -6414,7 +6414,7 @@ void datCalcFormulaCriticalRateFlag1319(void)
 void FUN_0030f3a0(void)
 {
     datScriptIsSourcePc();
-    datScriptSetCalculationResult(datScriptEvalTerm(0x15, 0));
+    datScriptSetCalculationResult(datScriptEvalTerm(DATSCRIPT_TERM_SKILL_RAW_COLUMN, 0));
 }
 
 
@@ -6429,14 +6429,14 @@ void datCalcFormulaEscapeChanceFlag1319(void)
   float denominator;
   float numerator;
   
-  numerator = (float)datScriptEvalTerm(0xd,3) + 150.0f;
-  denominator = (float)datScriptEvalTerm(0xe,3) + 150.0f;
+  numerator = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,3) + 150.0f;
+  denominator = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,3) + 150.0f;
   ratio = numerator / denominator;
-  numerator = (float)datScriptEvalTerm(0xd,4) + 150.0f;
-  denominator = (float)datScriptEvalTerm(0xe,4) + 150.0f;
+  numerator = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,4) + 150.0f;
+  denominator = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,4) + 150.0f;
   numerator = numerator / denominator;
   denominator = ratio * numerator * 30.0f;
-  numerator = (float)datScriptEvalTerm(0x22,0);
+  numerator = (float)datScriptEvalTerm(DATSCRIPT_TERM_ESCAPE_ATTEMPTS,0);
   datScriptSetCalculationResult((int)(numerator * 5.0f + denominator));
   return;
 }
@@ -6450,10 +6450,10 @@ void datCalcFormulaCharmRecoveryFlag1319(void)
 {
     f32 result;
 
-    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
-    result *= datScriptEvalTerm(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 50.0f * (datScriptEvalTerm(0xD, 4) / result);
+        result = 50.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -6469,10 +6469,10 @@ void datCalcFormulaDistressRecoveryFlag1319(void)
 {
     f32 result;
 
-    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
-    result *= datScriptEvalTerm(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 50.0f * (datScriptEvalTerm(0xD, 4) / result);
+        result = 50.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -6488,10 +6488,10 @@ void datCalcFormulaDizzyRecoveryFlag1319(void)
 {
     f32 result;
 
-    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
-    result *= datScriptEvalTerm(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 50.0f * (datScriptEvalTerm(0xD, 4) / result);
+        result = 50.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -6507,10 +6507,10 @@ void datCalcFormulaFearRecoveryFlag1319(void)
 {
     f32 result;
 
-    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
-    result *= datScriptEvalTerm(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 40.0f * (datScriptEvalTerm(0xD, 4) / result);
+        result = 40.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -6526,10 +6526,10 @@ void datCalcFormulaRageRecoveryFlag1319(void)
 {
     f32 result;
 
-    result = 3.0f * (datScriptEvalTerm(1, 0) - 1.0f) + 2.0f;
-    result *= datScriptEvalTerm(0x10, 0);
+    result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
+    result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 30.0f * (datScriptEvalTerm(0xD, 4) / result);
+        result = 30.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
     } else {
         result = 1.0f;
     }
@@ -6563,16 +6563,16 @@ void datCalcFormulaAllOutDamageFlag1319(void)
 {
   float value;
 
-  value = (float)datScriptEvalTerm(0xe, 2);
-  value += (float)datScriptEvalTerm(0xe, 2);
-  value = ((float)datScriptEvalTerm(0x13, 0) - 30.0f) * 30.0f /
+  value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+  value += (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+  value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) - 30.0f) * 30.0f /
           (value * 5.0f);
-  value *= (float)datScriptEvalTerm(0xd, 0) / 5.0f;
+  value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
   value = sqrtf(value) * 10.0f;
-  value *= (float)datScriptEvalTerm(0xc, 0);
-  value *= (float)datScriptEvalTerm(0x17, 0);
-  value *= (float)datScriptEvalTerm(0x1b, 0);
-  value *= (float)datScriptEvalTerm(0x21, 0);
+  value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
+  value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
+  value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_ROUND_UP_COUNT_PLUS_1, 0);
+  value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE_BATTLE, 0);
   datScriptSetCalculationResult((int)(value * gFloat0p8));
 }
 
@@ -6593,20 +6593,20 @@ void datCalcFormulaAilmentRateFlag1319(void)
 
   active = datScriptIsSourcePc();
   if (active != 0) {
-    termA = (float)datScriptEvalTerm(0x12, 0);
-    termB = (float)datScriptEvalTerm(0x10, 0);
+    termA = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_STATUS_RATE, 0);
+    termB = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     termA = termA * termB;
-    numer = (float)datScriptEvalTerm(0xd, 4);
+    numer = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4);
     termA = termA * (numer + 100.0f);
-    numer = (float)datScriptEvalTerm(0xe, 4);
+    numer = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 4);
     numer = termA / (numer + 100.0f);
   } else {
-    termA = (float)datScriptEvalTerm(0x12, 0);
-    termB = (float)datScriptEvalTerm(0x10, 0);
+    termA = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_STATUS_RATE, 0);
+    termB = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     termA = termA * termB;
-    numer = (float)datScriptEvalTerm(0xd, 4);
+    numer = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4);
     termA = termA * (numer + 100.0f);
-    numer = (float)datScriptEvalTerm(0xe, 4);
+    numer = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 4);
     numer = termA / (numer + 100.0f);
     bonusScale = 1.5f;
     termB = bonusScale * numer;

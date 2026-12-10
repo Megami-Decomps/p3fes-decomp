@@ -137,4 +137,37 @@ typedef enum FrFontTag
     FRFONT_TAG_PLAY_VOICE_BANK_UNCONDITIONAL   = 0x4b /* medium: handler FUN_003ad030 */
 } FrFontTag;
 
+/* First argument of FRFONT_TAG_HIDE_CHOICE_IF (itfMesCmdHideChoiceIf).
+ * Persona stat order is from datPersonaGetStatWithEquipmentByPcId;
+ * flag bank suffixes index the five-entry base table in the handler. */
+typedef enum ItfMesChoiceCondition
+{
+    ITF_MES_COND_ACADEMICS_BELOW = 0,
+    ITF_MES_COND_CHARM_BELOW = 1,
+    ITF_MES_COND_COURAGE_BELOW = 2,
+    ITF_MES_COND_PERSONA_STRENGTH_BELOW = 3,
+    ITF_MES_COND_PERSONA_MAGIC_BELOW = 4,
+    ITF_MES_COND_PERSONA_ENDURANCE_BELOW = 5,
+    ITF_MES_COND_PERSONA_AGILITY_BELOW = 6,
+    ITF_MES_COND_PERSONA_LUCK_BELOW = 7,
+    ITF_MES_COND_PHYSICAL_CONDITION_IS = 8,
+    ITF_MES_COND_PHYSICAL_CONDITION_IS_NOT = 9,
+    ITF_MES_COND_SECOND_COMU_EVENT_ABSENT = 10, /* datGetSecondComuEvent returns NULL. */
+    ITF_MES_COND_SECOND_COMU_EVENT_PRESENT = 11,
+    ITF_MES_COND_FLAG_SET_0 = 12,
+    ITF_MES_COND_FLAG_SET_1 = 13,
+    ITF_MES_COND_FLAG_SET_2 = 14,
+    ITF_MES_COND_FLAG_SET_3 = 15,
+    ITF_MES_COND_FLAG_SET_4 = 16,
+    ITF_MES_COND_FLAG_CLEAR_0 = 17,
+    ITF_MES_COND_FLAG_CLEAR_1 = 18,
+    ITF_MES_COND_FLAG_CLEAR_2 = 19,
+    ITF_MES_COND_FLAG_CLEAR_3 = 20,
+    ITF_MES_COND_FLAG_CLEAR_4 = 21,
+    ITF_MES_COND_NOOP_22 = 22,
+    ITF_MES_COND_NOOP_23 = 23,
+    ITF_MES_COND_NOOP_24 = 24,
+    ITF_MES_COND_NOOP_25 = 25
+} ItfMesChoiceCondition;
+
 #endif

@@ -4190,7 +4190,7 @@ static inline bool datSocialLinkHasPendingFlag(s32 socialLink)
         valid = false;
     }
     K_ASSERT(valid, 0xAC3);
-    return datIsFlagSet(socialLink + 0x920) == 1;
+    return datIsFlagSet(socialLink + FLG_COMU_PENDING_BASE) == 1;
 }
 
 // FUN_001717C0
@@ -4207,7 +4207,7 @@ s32 FUN_001717c0(s32 socialLink)
         valid = true;
     }
     K_ASSERT(valid, 0xAD0);
-    if (datIsFlagSet(socialLink + 0x900) == 1 || datSocialLinkHasPendingFlag(socialLink) == true)
+    if (datIsFlagSet(socialLink + FLG_COMU_REVERSED_BASE) == 1 || datSocialLinkHasPendingFlag(socialLink) == true)
     {
         return true;
     }
@@ -4380,7 +4380,7 @@ void datSetSocialLinkReversedFlag(s32 socialLink, s32 enabled)
     K_ASSERT(valid, 0xB3C);
     if (enabled == 1)
     {
-        if (datIsFlagSet(socialLink + 0x900) == 0)
+        if (datIsFlagSet(socialLink + FLG_COMU_REVERSED_BASE) == 0)
         {
             block = SOCIAL_LINK_BLOCK;
             if ((s16)socialLink < 0 || (s16)socialLink >= SOCIAL_LINK_COUNT)
@@ -4414,13 +4414,13 @@ void datSetSocialLinkReversedFlag(s32 socialLink, s32 enabled)
             }
             K_ASSERT(valid, 0xAF0);
             block->daysToReverse[socialLink] = 0;
-            datSetFlagOn(socialLink + 0x900);
+            datSetFlagOn(socialLink + FLG_COMU_REVERSED_BASE);
         }
-        datSetFlagOn(0x987);
+        datSetFlagOn(FLG_COMU_ANY_LINK_REVERSED);
     }
     else
     {
-        datClearFlag(socialLink + 0x900);
+        datClearFlag(socialLink + FLG_COMU_REVERSED_BASE);
         if ((s16)socialLink < 0 || (s16)socialLink >= SOCIAL_LINK_COUNT)
         {
             valid = false;
@@ -4491,7 +4491,7 @@ void FUN_00171f50(s32 socialLink, s32 enabled)
     K_ASSERT(valid, 0xB9B);
     if (enabled == 1)
     {
-        if (datIsFlagSet(socialLink + 0x920) == 0)
+        if (datIsFlagSet(socialLink + FLG_COMU_PENDING_BASE) == 0)
         {
             DatSocialLinkBlock* block;
 
@@ -4516,12 +4516,12 @@ void FUN_00171f50(s32 socialLink, s32 enabled)
             }
             K_ASSERT(thirdValid, 0xB8B);
             block->dates[socialLink] = gGlobalWork.calendarWork.daysSinceApr5;
-            datSetFlagOn(socialLink + 0x920);
+            datSetFlagOn(socialLink + FLG_COMU_PENDING_BASE);
         }
     }
     else
     {
-        datClearFlag(socialLink + 0x920);
+        datClearFlag(socialLink + FLG_COMU_PENDING_BASE);
     }
 }
 
@@ -4558,7 +4558,7 @@ s32 FUN_00172160(s32 socialLink)
         valid = true;
     }
     K_ASSERT(valid, 0xBDC);
-    if (datIsFlagSet(socialLink + 0x940) == 1)
+    if (datIsFlagSet(socialLink + FLG_COMU_BROKEN_BASE) == 1)
     {
         return true;
     }
@@ -4588,11 +4588,11 @@ void FUN_00172200(s32 socialLink, s32 enabled)
     K_ASSERT(valid, 0xBEB);
     if (enabled == 1)
     {
-        datSetFlagOn(socialLink + 0x940);
-        datSetFlagOn(0x988);
+        datSetFlagOn(socialLink + FLG_COMU_BROKEN_BASE);
+        datSetFlagOn(FLG_COMU_ANY_LINK_BROKEN);
         return;
     }
-    datClearFlag(socialLink + 0x940);
+    datClearFlag(socialLink + FLG_COMU_BROKEN_BASE);
     if ((s16)socialLink < 0 || (s16)socialLink >= SOCIAL_LINK_COUNT)
     {
         secondValid = false;
@@ -4602,7 +4602,7 @@ void FUN_00172200(s32 socialLink, s32 enabled)
         secondValid = true;
     }
     K_ASSERT(secondValid, 0xB3C);
-    datClearFlag(socialLink + 0x900);
+    datClearFlag(socialLink + FLG_COMU_REVERSED_BASE);
     if ((s16)socialLink < 0 || (s16)socialLink >= SOCIAL_LINK_COUNT)
     {
         thirdValid = false;
@@ -4623,7 +4623,7 @@ void FUN_00172200(s32 socialLink, s32 enabled)
 // FUN_001723A0
 void FUN_001723a0(s32 socialLink, s32 rank, s32 enabled)
 {
-    s32 resourceId = rank - 1 + (socialLink * 0x20 + 0x400);
+    s32 resourceId = rank - 1 + (socialLink * 0x20 + FLG_COMU_RANK_READY_BASE);
     s32 valid;
 
     if (rank <= 0)
@@ -4655,7 +4655,7 @@ void FUN_001723a0(s32 socialLink, s32 rank, s32 enabled)
 // FUN_001724A0
 void FUN_001724a0(s32 socialLink, s32 rank, s32 enabled)
 {
-    s32 resourceId = rank - 1 + (socialLink * 0x20 + 0x410);
+    s32 resourceId = rank - 1 + (socialLink * 0x20 + FLG_COMU_RANK_DONE_BASE);
     s32 valid;
 
     if (rank <= 0)
@@ -4727,8 +4727,8 @@ s32 FUN_00172660(s32 socialLink)
     }
     K_ASSERT(valid, 0xC3F);
     rank = 1;
-    secondResourceBase = (socialLink << 5) + 0x410;
-    firstResourceBase = (socialLink << 5) + 0x400;
+    secondResourceBase = (socialLink << 5) + FLG_COMU_RANK_DONE_BASE;
+    firstResourceBase = (socialLink << 5) + FLG_COMU_RANK_READY_BASE;
     while (rank <= 10)
     {
         rankOffset = rank - 1;

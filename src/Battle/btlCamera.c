@@ -270,7 +270,7 @@ u32 FUN_002a3420(BtlCamera* camera)
   BtlUnit* persona;
   u16 id;
   u32 flag;
-  if ((gBtl->flags & 0x200000) != 0) {
+  if ((gBtl->flags & BTL_FLAG_BOSS_BATTLE) != 0) {
     return 1;
   }
   action = camera->action;
@@ -3661,7 +3661,7 @@ void func_002ab330(BtlCamera* camera, int notify, int distinctPoses)
         resourceTop = 135.0f;
         resourceCenter.y = 67.5f;
     }
-    if ((gBtl->flags & 0x200000) != 0) {
+    if ((gBtl->flags & BTL_FLAG_BOSS_BATTLE) != 0) {
         sideView = 1;
     } else {
         sideView = FUN_002a3420(camera);
@@ -3760,7 +3760,7 @@ void func_002ab330(BtlCamera* camera, int notify, int distinctPoses)
                 eye.y = snapshotCenter.y;
             }
         } else {
-            if (((gBtl->flags & 0x200000) != 0) && !(targetTop < 500.0f)) {
+            if (((gBtl->flags & BTL_FLAG_BOSS_BATTLE) != 0) && !(targetTop < 500.0f)) {
                 focus.y = 0.0f + focus.y + 0.1f * (targetUnit->height * targetUnit->scale);
                 eye.y = 0.0f + snapshotCenter.y + 0.25f * resourceTop;
             } else {
@@ -6226,7 +6226,7 @@ void btlCameraUpdateStateAttackComb(BtlCamera* camera)
       (camera->attackCombTarget == action->target.targetedActions[0])) {
     flags = action->unk_1a;
     if (((flags & 1) != 0) && (action->unit->genus == UNIT_GENUS_PC)) {
-      if (((gBtl->flags & 0x200000) == 0) ||
+      if (((gBtl->flags & BTL_FLAG_BOSS_BATTLE) == 0) ||
           (gBtl->startInfo.enmUnits->encountId != BTLENCOUNT_EREBUS)) {
         switch (gBtl->camera.sameStateCount) {
         case 0:
@@ -6418,7 +6418,7 @@ void FUN_002b21f0(BtlCamera *camera, f32 duration, int initialize)
     geometry.perpendicular[1] = direction.z;
     firstDot = geometry.perpendicular[0] * geometry.horizontal.x + geometry.perpendicular[1] * geometry.horizontal.y;
     if (initialize != 0) {
-        if ((gBtl->flags & 0x200000) != 0) {
+        if ((gBtl->flags & BTL_FLAG_BOSS_BATTLE) != 0) {
             camera->orbit.firstSide = 0;
         } else {
             camera->orbit.firstSide = firstDot >= 0.0f;
@@ -7586,7 +7586,7 @@ void FUN_002b4db0(BtlCamera* camera, f32 scaleFactor)
     scratch.pose.pos.y = 25.0f;
   }
   camera->focus.position.x = camera->focus.position.x + 0.25f;
-  if ((gBtl->flags & 0x200000) == 0) {
+  if ((gBtl->flags & BTL_FLAG_BOSS_BATTLE) == 0) {
     btlCameraClampOffsetToLimit(&scratch.pose, &scratch.pose.pos);
   }
   btlMainCurveReset(&camera->curve, &scratch.pose);
@@ -7652,7 +7652,7 @@ void btlCameraInitStateEscape(int cameraAddress)
   pkt.end[0] = diff.x + mat.x;
   pkt.end[1] = diff.y + mat.y;
   pkt.end[2] = diff.z + mat.z;
-  if ((gBtl->flags & 0x200000) == 0) {
+  if ((gBtl->flags & BTL_FLAG_BOSS_BATTLE) == 0) {
     btlCameraClampOffsetToLimit((BtlCameraKeyFrame *)pkt.end, (RwV3d *)pkt.end);
   }
   btlMainCurveSetPoses(&camera->curve,&pkt.out,(BtlCameraKeyFrame *)pkt.end,1);

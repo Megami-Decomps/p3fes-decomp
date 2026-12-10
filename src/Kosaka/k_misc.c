@@ -14,6 +14,7 @@
 #include "rw/rpusrdat.h"
 #include "temporary.h"
 #include "Kernel/Kwln/kwln.h"
+#include "g_flags.h"
 extern u32 clndIsDateInRange(u32 startMonth, u32 startDay, u32 endMonth, u32 endDay);
 typedef struct RmdFadeWork
 {
@@ -78,13 +79,13 @@ void func_001a5cd0(void)
 
     if (usePrimaryFlag == true)
     {
-        datSetFlag(0xa88, true);
-        datSetFlag(0xa89, false);
+        datSetFlag(FLG_CLND_SCHOOL_ACTIVITY_DAY, true);
+        datSetFlag(FLG_CLND_DAY_OFF, false);
     }
     else
     {
-        datSetFlag(0xa88, false);
-        datSetFlag(0xa89, true);
+        datSetFlag(FLG_CLND_SCHOOL_ACTIVITY_DAY, false);
+        datSetFlag(FLG_CLND_DAY_OFF, true);
     }
 }
 

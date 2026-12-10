@@ -126,7 +126,7 @@ u32 FUN_0029a3e0(BtlAction* action)
         return 1;
     }
 
-    if ((action->flags & 4) == 0 &&
+    if ((action->flags & BTLACTION_FLAG_INTERRUPT) == 0 &&
         gBtl->order.actions2[BTLORDER_CURRENT] != NULL &&
         gBtl->order.actions2[BTLORDER_CURRENT] == action)
     {
@@ -498,10 +498,10 @@ void FUN_0029a750(void)
 #pragma pop
 static inline void btlOrderFinishAction(BtlAction* action)
 {
-    if ((action->flags & 4) != 0)
+    if ((action->flags & BTLACTION_FLAG_INTERRUPT) != 0)
     {
         btlOrderRemoveAction(gBtl->order.actions2, BTL_MAXACTIONS, action);
-        action->flags &= ~4;
+        action->flags &= ~BTLACTION_FLAG_INTERRUPT;
     }
     else if ((gBtl->flags & BTL_FLAG2_UNK08) != 0)
     {
@@ -509,7 +509,7 @@ static inline void btlOrderFinishAction(BtlAction* action)
         FUN_0029a4f0(action);
     }
 
-    gBtl->order.flags |= 8;
+    gBtl->order.flags |= BTLORDER_FLAG_READY;
 }
 
 // FUN_0029abe0
@@ -521,13 +521,13 @@ void FUN_0029abe0(BtlAction* action)
 // FUN_0029ac70
 void FUN_0029ac70(BtlAction* action)
 {
-    if ((action->flags & 4) != 0)
+    if ((action->flags & BTLACTION_FLAG_INTERRUPT) != 0)
     {
         btlOrderFinishAction(action);
     }
     else
     {
-        gBtl->order.flags |= 8;
+        gBtl->order.flags |= BTLORDER_FLAG_READY;
     }
 }
 // FUN_0029ad20
@@ -609,15 +609,15 @@ void btlOrder0029ae40(void)
     BtlAction** actions;
 
     flags = gBtl->order.flags;
-    if ((flags & 1) == 0)
+    if ((flags & BTLORDER_FLAG_ENABLED) == 0)
     {
         return;
     }
-    if ((gBtl->flags & 0x80000) != 0)
+    if ((gBtl->flags & BTL_FLAG_80000) != 0)
     {
         return;
     }
-    if ((flags & 8) == 0)
+    if ((flags & BTLORDER_FLAG_READY) == 0)
     {
         return;
     }
@@ -627,11 +627,11 @@ void btlOrder0029ae40(void)
     {
         if (actions[BTLORDER_CURRENT]->currState == BTLACTION_STATE_STANDBY)
         {
-            actions[BTLORDER_CURRENT]->flags |= 4;
+            actions[BTLORDER_CURRENT]->flags |= BTLACTION_FLAG_INTERRUPT;
             btlActionSetState(actions[BTLORDER_CURRENT],
                               actions[BTLORDER_CURRENT]->queuedState);
             gBtl->order.turnNo++;
-            gBtl->order.flags &= ~8;
+            gBtl->order.flags &= ~BTLORDER_FLAG_READY;
         }
     }
     else
@@ -639,20 +639,20 @@ void btlOrder0029ae40(void)
         actions = gBtl->order.actions;
         if (gBtl->order.turnNo != 0)
         {
-            if ((flags & 2) != 0 &&
+            if ((flags & BTLORDER_FLAG_REROLL_AT_ENEMY_TURN) != 0 &&
                 actions[0]->unit->genus == UNIT_GENUS_EC)
             {
                 FUN_0029a750();
                 actions = gBtl->order.actions;
-                gBtl->order.flags &= ~2;
+                gBtl->order.flags &= ~BTLORDER_FLAG_REROLL_AT_ENEMY_TURN;
             }
 
-            if ((gBtl->order.flags & 4) != 0 &&
+            if ((gBtl->order.flags & BTLORDER_FLAG_REROLL_AT_PARTY_TURN) != 0 &&
                 actions[0]->unit->genus == UNIT_GENUS_PC)
             {
                 FUN_0029a750();
                 actions = gBtl->order.actions;
-                gBtl->order.flags &= ~4;
+                gBtl->order.flags &= ~BTLORDER_FLAG_REROLL_AT_PARTY_TURN;
             }
         }
 
@@ -667,7 +667,7 @@ void btlOrder0029ae40(void)
         {
             if (actions[0]->unit->genus == UNIT_GENUS_PC)
             {
-                if ((gBtl->flags & 0x2000) != 0)
+                if ((gBtl->flags & BTL_FLAG_AUTO_BATTLE) != 0)
                 {
                     actions[0]->state = 9;
                 }
@@ -686,7 +686,7 @@ void btlOrder0029ae40(void)
             }
 
             btlActionSetState(actions[0], BTLACTION_STATE_START);
-            gBtl->order.flags &= ~8;
+            gBtl->order.flags &= ~BTLORDER_FLAG_READY;
             gBtl->order.turnNo++;
         }
     }
@@ -695,14 +695,14 @@ void btlOrder0029ae40(void)
 // FUN_0029b040
 void FUN_0029b040(void)
 {
-    gBtl->order.flags |= 8;
-    gBtl->order.flags |= 1;
+    gBtl->order.flags |= BTLORDER_FLAG_READY;
+    gBtl->order.flags |= BTLORDER_FLAG_ENABLED;
 }
 
 // FUN_0029b070
 void FUN_0029b070(void)
 {
-    gBtl->order.flags &= ~1;
+    gBtl->order.flags &= ~BTLORDER_FLAG_ENABLED;
 }
 
 // FUN_0029b090
@@ -713,5 +713,5 @@ void btlOrderInit()
 // FUN_0029b0c0
 u32 func_0029b0c0(BtlAction* action)
 {
-    return !((action->flags & 4) != 0);
+    return !((action->flags & BTLACTION_FLAG_INTERRUPT) != 0);
 }

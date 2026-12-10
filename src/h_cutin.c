@@ -84,9 +84,24 @@ typedef struct MaestroStreamArchiveHeader
     u8 tail[8];
 } MaestroStreamArchiveHeader;
 
+/* H_Maestro_UpdateCutInPlayerTask streams the archive and then runs a draw child.
+ * These states are separate from MaestroCutInState, which belongs to the child. */
+typedef enum MaestroStreamState
+{
+    MAESTRO_STREAM_REQUEST = 0,
+    MAESTRO_STREAM_WAIT_ARCHIVE = 1,
+    MAESTRO_STREAM_NEXT_RESOURCE = 2,
+    MAESTRO_STREAM_UNUSED_3 = 3,
+    MAESTRO_STREAM_LOADING = 4,
+    MAESTRO_STREAM_LOADED = 5,
+    MAESTRO_STREAM_START = 6,
+    MAESTRO_STREAM_WAIT_DRAW = 7,
+    MAESTRO_STREAM_PLAYING = 8
+} MaestroStreamState;
+
 typedef struct MaestroStreamWork
 {
-    s32 state;
+    s32 state; // MaestroStreamState
     s32 resourceIndex;
     void* resources[40];
     s16 dimensions[4];
@@ -180,9 +195,21 @@ extern u32 func_004ac390(void* resource);
 extern void uttmxDrawCutInFrame(KwlnTask* task);
 extern void* D_00833a40[];
 /* 0x2a bytes. Per-effect header at the start of each effect archive file. */
+/* H_Maestro_UpdatePerEfect0DrawTask and H_Maestro_UpdatePerEfect1DrawTask
+ * park at READY when their cut-in players are loaded; their start APIs set START. */
+typedef enum MaestroSceneState
+{
+    MAESTRO_SCENE_REQUEST = 0,
+    MAESTRO_SCENE_WAIT_FILE = 1,
+    MAESTRO_SCENE_WAIT_LOAD = 2,
+    MAESTRO_SCENE_READY = 3,
+    MAESTRO_SCENE_START = 4,
+    MAESTRO_SCENE_PLAY = 5
+} MaestroSceneState;
+
 typedef struct MaestroSceneWork
 {
-    s32 state;                      // 0x00
+    s32 state;                      // 0x00. See MaestroSceneState.
     s32 param;                      // 0x04
     s32 param2;                     // 0x08
     KwlnTask* streams[3];           // 0x0c
@@ -197,7 +224,7 @@ typedef struct MaestroSceneWork
 } MaestroSceneWork;
 typedef struct MaestroPartWork
 {
-    s32 state;                      // 0x00
+    s32 state;                      // 0x00. See MaestroSceneState.
     s32 param;                      // 0x04
     KwlnTask* streamTask;            // 0x08
     u8 reserved0C[4];
@@ -530,24 +557,24 @@ void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task)
     MaestroStreamWork* work = task->workData;
 
     switch (work->state) {
-    case 0:
+    case MAESTRO_STREAM_REQUEST:
         if (work->useCdvd != 0) {
             work->cdvd = H_Cdvd_Request(work->path, 1);
         }
-        work->state = 1;
+        work->state = MAESTRO_STREAM_WAIT_ARCHIVE;
         break;
-    case 1:
+    case MAESTRO_STREAM_WAIT_ARCHIVE:
         if (work->useCdvd != 0) {
             if (H_Cdvd_IsFileLoaded(work->cdvd)) {
                 work->resourceIndex = 0;
-                work->state = 2;
+                work->state = MAESTRO_STREAM_NEXT_RESOURCE;
             }
         } else {
             work->resourceIndex = 0;
-            work->state = 2;
+            work->state = MAESTRO_STREAM_NEXT_RESOURCE;
         }
         break;
-    case 2: {
+    case MAESTRO_STREAM_NEXT_RESOURCE: {
         char path[256];
         const char* entry = H_Cdvd_ArchiveEntryName(work->cdvd, work->resourceIndex + 1);
         if (entry != NULL) {
@@ -556,7 +583,7 @@ void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task)
             printf(sMaestroStreamDebug, path);
             work->stream = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL,
                                          NULL, NULL, sMaestroStreamSource, 0x506);
-            work->state = 4;
+            work->state = MAESTRO_STREAM_LOADING;
         } else {
             u32 size;
             MaestroStreamArchiveHeader* header;
@@ -576,11 +603,11 @@ void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task)
                     work->recordCount++;
                 }
             }
-            work->state = 5;
+            work->state = MAESTRO_STREAM_LOADED;
         }
         break;
     }
-    case 4: {
+    case MAESTRO_STREAM_LOADING: {
         u32 finished;
         work->resources[work->resourceIndex] = hsfdAsyncTakeResult(work->stream, &finished, 0);
         if (finished) {
@@ -589,11 +616,11 @@ void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task)
             resource = work->resources[work->resourceIndex];
             resource->flags = (resource->flags & ~0xff00) | 0x3300;
             work->resourceIndex++;
-            work->state = 2;
+            work->state = MAESTRO_STREAM_NEXT_RESOURCE;
         }
         break;
     }
-    case 6: {
+    case MAESTRO_STREAM_START: {
         MaestroResourceWork* child;
         s32 i;
         work->frameIndex = 0;
@@ -622,13 +649,13 @@ void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task)
             uttmxSetCutInColorOffset(work->resourceTask, slot, work->archiveHeader.colorOffset[0][i],
                                           work->archiveHeader.colorOffset[1][i], work->archiveHeader.colorOffset[2][i]);
         }
-        work->state = 7;
+        work->state = MAESTRO_STREAM_WAIT_DRAW;
         break;
     }
-    case 7: {
+    case MAESTRO_STREAM_WAIT_DRAW: {
         MaestroResourceWork* child = work->resourceTask->workData;
         s32 i;
-        if (child->state >= 2) {
+        if (child->state >= MAESTRO_CUTIN_LOADED) {
             for (i = 0; i < 256; i++) {
                 const MaestroStreamCue* cue = &sMaestroStreamCues[i];
                 if (cue->dimensions[0] == 0) {
@@ -644,16 +671,16 @@ void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task)
                 }
             }
             child = work->resourceTask->workData;
-            if (child->state == 2) {
-                child->state = 3;
+            if (child->state == MAESTRO_CUTIN_LOADED) {
+                child->state = MAESTRO_CUTIN_PLAYING;
             }
             child = work->resourceTask->workData;
             child->position = work->position;
-            work->state = 8;
+            work->state = MAESTRO_STREAM_PLAYING;
         }
         break;
     }
-    case 8: {
+    case MAESTRO_STREAM_PLAYING: {
         MaestroResourceWork* child = work->resourceTask->workData;
         child->position = work->position;
         if (work->stopAtFrame == 0 && work->archiveHeader.stopFrame != 0 &&
@@ -668,8 +695,8 @@ void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task)
         }
         break;
     }
-    case 3:
-    case 5:
+    case MAESTRO_STREAM_UNUSED_3:
+    case MAESTRO_STREAM_LOADED:
         break;
     }
     return NULL;
@@ -847,7 +874,7 @@ u32 func_001114b0(KwlnTask* task)
     MaestroStreamWork* work;
 
     work = (MaestroStreamWork*)task->workData;
-    if (work->state == 5)
+    if (work->state == MAESTRO_STREAM_LOADED)
     {
         printf("*** CUTIN READ END %s\n", work->path);
         return true;
@@ -882,9 +909,9 @@ u32 func_00111530(KwlnTask* task)
     MaestroStreamWork* work;
 
     work = (MaestroStreamWork*)task->workData;
-    if (work->state == 5)
+    if (work->state == MAESTRO_STREAM_LOADED)
     {
-        work->state = 6;
+        work->state = MAESTRO_STREAM_START;
         return true;
     }
 
@@ -1247,7 +1274,7 @@ void H_Maestro_00111f20(KwlnTask* hmaestroTask, u32 value)
 // FUN_00111F30
 u32 H_Maestro_00111f30(s16* state)
 {
-    return *state == 5;
+    return *state == CAMPD8_PACK_LOADED;
 }
 // FUN_00111F50
 void H_Maestro_LoadCampFontSprites(void)
@@ -1267,9 +1294,9 @@ void H_Maestro_LoadCampFontSprites(void)
     for (;;)
     {
         func_001120c0();
-        if (((MaestroBlobNode*)D_00833a40[0])->state == 5 &&
-            ((MaestroBlobNode*)D_00833a40[1])->state == 5 &&
-            ((MaestroBlobNode*)D_00833a40[2])->state == 5)
+        if (((MaestroBlobNode*)D_00833a40[0])->state == CAMPD8_PACK_LOADED &&
+            ((MaestroBlobNode*)D_00833a40[1])->state == CAMPD8_PACK_LOADED &&
+            ((MaestroBlobNode*)D_00833a40[2])->state == CAMPD8_PACK_LOADED)
         {
             break;
         }
@@ -1312,12 +1339,12 @@ void func_00112110(void* blob)
     node = (MaestroBlobNode*)blob;
     switch (node->state)
     {
-        case 0:
+        case CAMPD8_PACK_REQUEST:
             node->cdvd = H_Cdvd_Request(node->path, HCDVD_FILENORMAL);
-            node->state = 1;
+            node->state = CAMPD8_PACK_READ_HEADER;
             break;
 
-        case 1:
+        case CAMPD8_PACK_READ_HEADER:
             if (node->cdvd != NULL)
             {
                 if (H_Cdvd_IsFileLoaded(node->cdvd) != 1)
@@ -1328,15 +1355,15 @@ void func_00112110(void* blob)
             }
             memcpy(&node->header, node->source, sizeof(node->header));
             node->sourceOffset += sizeof(node->header);
-            node->state = 2;
+            node->state = CAMPD8_PACK_CREATE_RASTER;
             node->resourceIndex = 0;
             if (node->header.resourceCount == 0)
             {
-                node->state = 4;
+                node->state = CAMPD8_PACK_LOAD_OUTPUTS;
                 break;
             }
 
-        case 2:
+        case CAMPD8_PACK_CREATE_RASTER:
         {
             do
             {
@@ -1351,23 +1378,23 @@ void func_00112110(void* blob)
                 *slot = raster;
                 node->resourceIndex++;
             } while (node->header.resourceCount != node->resourceIndex);
-            node->state = 4;
+            node->state = CAMPD8_PACK_LOAD_OUTPUTS;
             goto loadOutputs; /* shared exit: case 2 fallthrough reorders case 3 (nd 214). */
         }
 
-        case 3:
+        case CAMPD8_PACK_NEXT_RASTER:
             node->resourceIndex++;
             if (node->header.resourceCount == node->resourceIndex)
             {
-                node->state = 4;
+                node->state = CAMPD8_PACK_LOAD_OUTPUTS;
             }
             else
             {
-                node->state = 2;
+                node->state = CAMPD8_PACK_CREATE_RASTER;
             }
             break;
 
-        case 4:
+        case CAMPD8_PACK_LOAD_OUTPUTS:
         loadOutputs:
         {
             s32 i;
@@ -1388,11 +1415,11 @@ void func_00112110(void* blob)
             }
             node->cdvd = NULL;
             node->outputCount = (s16)node->header.outputCount;
-            node->state = 5;
+            node->state = CAMPD8_PACK_LOADED;
             break;
         }
 
-        case 5:
+        case CAMPD8_PACK_LOADED:
             break;
     }
 }
@@ -1405,7 +1432,7 @@ void* func_00112370(const char* path)
     MaestroBlobNode* next;
 
     node = (MaestroBlobNode*)RwCalloc(1, sizeof(MaestroBlobNode), 0x40000);
-    node->state = 0;
+    node->state = CAMPD8_PACK_REQUEST;
     strcpy(node->path, path);
     tail = DAT_007cdf40;
     if (tail == NULL)
@@ -1436,7 +1463,7 @@ void* func_00112420(void* source)
     MaestroBlobNode* next;
 
     node = (MaestroBlobNode*)RwCalloc(1, sizeof(MaestroBlobNode), 0x40000);
-    node->state = 1;
+    node->state = CAMPD8_PACK_READ_HEADER;
     node->source = (u8*)source;
     tail = DAT_007cdf40;
     if (tail == NULL)
@@ -1640,17 +1667,17 @@ void campD8SetSprite(MaestroRenderNode* node, u32 setStates)
     }
     if (setStates != 0)
     {
-        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
-        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)GS_ALPHA_BLEND_NORMAL);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)GS_TEST_ALPHA_GEQUAL_DEPTH_GREATER);
                 if (node->blob->output[node->outputIndex].renderStateFlags & 1)
         {
-            RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
-            RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)GS_ALPHA_BLEND_ADD);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)GS_TEST_ALPHA_NEVER_FB_ONLY);
         }
                 if (node->blob->output[node->outputIndex].renderStateFlags & 2)
         {
             RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x42);
-            RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)GS_TEST_ALPHA_NEVER_FB_ONLY);
         }
     }
         if (node->blob->output[node->outputIndex].flags & 2)
@@ -2053,8 +2080,8 @@ void func_00113a30(f32 depth, u32 color, f32 x, f32 y, s32 width, s32 height)
     RwRenderStateSet(0xb, 6);
     RwRenderStateSet(0xa, 5);
     RwRenderStateSet(2, 4);
-    RpSkyRenderStateSet(2, (void*)0x44);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)GS_ALPHA_BLEND_NORMAL);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)GS_TEST_ALPHA_GEQUAL_DEPTH_GREATER);
 
     corners[0][0] = x;
     corners[0][1] = y;
@@ -2123,8 +2150,8 @@ void func_00113d80(f32 depth, u32 color, f32 x, f32 y, s32 width, s32 height)
     RwRenderStateSet(0xb, 6);
     RwRenderStateSet(0xa, 5);
     RwRenderStateSet(2, 4);
-    RpSkyRenderStateSet(2, (void*)0x48);
-    RpSkyRenderStateSet(3, (void*)0x71801);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)GS_ALPHA_BLEND_ADD);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)GS_TEST_ALPHA_NEVER_FB_ONLY);
 
     corners[0][0] = x;
     corners[0][1] = y;
@@ -2211,8 +2238,8 @@ void func_001140d0(f32 depth,
     RwRenderStateSet(0xb, 6);
     RwRenderStateSet(0xa, 5);
     RwRenderStateSet(2, 4);
-    RpSkyRenderStateSet(2, (void*)0x44);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)GS_ALPHA_BLEND_NORMAL);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)GS_TEST_ALPHA_GEQUAL_DEPTH_GREATER);
 
     corners[0][0] = x;
     corners[0][1] = y;
@@ -2302,8 +2329,8 @@ void func_00114450(f32 depth,
     RwRenderStateSet(0xb, 6);
     RwRenderStateSet(0xa, 5);
     RwRenderStateSet(2, 4);
-    RpSkyRenderStateSet(2, (void*)0x44);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)GS_ALPHA_BLEND_NORMAL);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)GS_TEST_ALPHA_GEQUAL_DEPTH_GREATER);
 
     corners[0].x = x;
     corners[0].y = y;
@@ -2439,8 +2466,8 @@ void func_00114af0(f32 depth,
     RwRenderStateSet(0xb, 6);
     RwRenderStateSet(0xa, 5);
     RwRenderStateSet(2, 4);
-    RpSkyRenderStateSet(2, (void*)0x48);
-    RpSkyRenderStateSet(3, (void*)0x71801);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)GS_ALPHA_BLEND_ADD);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)GS_TEST_ALPHA_NEVER_FB_ONLY);
 
     corners[0][0] = x;
     corners[0][1] = y;
@@ -2537,8 +2564,8 @@ void func_00114e70(s32 orientation,
     RwRenderStateSet(0xb, 6);
     RwRenderStateSet(0xa, 5);
     RwRenderStateSet(2, 4);
-    RpSkyRenderStateSet(2, (void*)0x44);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)GS_ALPHA_BLEND_NORMAL);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)GS_TEST_ALPHA_GEQUAL_DEPTH_GREATER);
 
     corners[0].x = x;
     corners[0].y = y;
@@ -2647,8 +2674,8 @@ void func_00115350(f32 depth,
     RwRenderStateSet(0xb, 6);
     RwRenderStateSet(0xa, 5);
     RwRenderStateSet(2, 4);
-    RpSkyRenderStateSet(2, (void*)0x44);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)GS_ALPHA_BLEND_NORMAL);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)GS_TEST_ALPHA_GEQUAL_DEPTH_GREATER);
 
     points[0].x = point0.x;
     points[0].y = point0.y;
@@ -2874,7 +2901,7 @@ void* func_00115f00(KwlnTask* task)
     RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
 
     switch (work->state) {
-    case 0:
+    case MAESTRO_SCENE_REQUEST:
         if (datGetScenarioMode() != 0 && work->param == 9) {
             sprintf(path, "battle/cutin/AGS_per_efc0_%02X_00.bin", work->param);
         } else if (datGetScenarioMode() != 0 && work->param == 1) {
@@ -2883,9 +2910,9 @@ void* func_00115f00(KwlnTask* task)
             sprintf(path, "battle/cutin/per_efc0_%02X_00.bin", work->param);
         }
         work->file = H_Cdvd_Request(path, 1);
-        work->state = 1;
+        work->state = MAESTRO_SCENE_WAIT_FILE;
         break;
-    case 1:
+    case MAESTRO_SCENE_WAIT_FILE:
         if (H_Cdvd_IsFileLoaded(work->file) != 0) {
             for (i = 0; i < 3; i++) {
                 file = &work->archive[i].fileMemory;
@@ -2988,25 +3015,25 @@ void* func_00115f00(KwlnTask* task)
             func_00111570(work->streams[0], 1);
             work->tail[0] = FUN_0034fcd0(H_Cdvd_ArchiveGetFile(work->file, 3, &effectSize));
             work->tail[1] = FUN_0034fcd0(H_Cdvd_ArchiveGetFile(work->file, 4, &effectSize));
-            work->state = 2;
+            work->state = MAESTRO_SCENE_WAIT_LOAD;
         }
         break;
-    case 2:
+    case MAESTRO_SCENE_WAIT_LOAD:
         if (func_001114b0(work->streams[0]) != 0 &&
             func_001114b0(work->streams[1]) != 0 &&
             func_001114b0(work->streams[2]) != 0) {
-            work->state = 3;
+            work->state = MAESTRO_SCENE_READY;
         }
         break;
-    case 3:
+    case MAESTRO_SCENE_READY:
         break;
-    case 4:
+    case MAESTRO_SCENE_START:
         func_00111530(work->streams[0]);
         func_00111530(work->streams[1]);
         func_00111530(work->streams[2]);
-        work->state = 5;
+        work->state = MAESTRO_SCENE_PLAY;
         break;
-    case 5:
+    case MAESTRO_SCENE_PLAY:
         if (work->streams[2] != NULL) {
             work->slot[MAESTRO_SCENE_PLAY_FRAMES]++;
             if (kwlnTaskGetState(work->streams[2]) == KWLNTASK_STATE_DESTROY) {
@@ -3092,13 +3119,13 @@ void* func_001166a0(KwlnTask* parent, u32 param, u32 param2)
 // FUN_00116760
 u32 func_00116760(KwlnTask* task)
 {
-    return ((MaestroSceneWork*)task->workData)->state == 3;
+    return ((MaestroSceneWork*)task->workData)->state == MAESTRO_SCENE_READY;
 }
 
 // FUN_00116780
 void func_00116780(KwlnTask* task)
 {
-    ((MaestroSceneWork*)task->workData)->state = 4;
+    ((MaestroSceneWork*)task->workData)->state = MAESTRO_SCENE_START;
 }
 
 // FUN_001167A0
@@ -3148,7 +3175,7 @@ void* func_001167f0(KwlnTask* task)
 
     switch (work->state)
     {
-    case 0:
+    case MAESTRO_SCENE_REQUEST:
         switch (work->param)
         {
         case 2: sprintf(path, "battle/cutin/per_efc1_00.bin"); break;
@@ -3168,9 +3195,9 @@ void* func_001167f0(KwlnTask* task)
         default: sprintf(path, "battle/cutin/per_efc1_00.bin"); break;
         }
         work->files[0] = H_Cdvd_Request(path, 1);
-        work->state = 1;
+        work->state = MAESTRO_SCENE_WAIT_FILE;
         break;
-    case 1:
+    case MAESTRO_SCENE_WAIT_FILE:
         if (H_Cdvd_IsFileLoaded(work->files[0]) != 0) {
             for (i = 0; i < 2; i++) {
                 file = &work->archive[i].fileMemory;
@@ -3200,23 +3227,23 @@ void* func_001167f0(KwlnTask* task)
             }
             work->streamTask = func_00111260(task, dimensions, work->archive);
             work->overlay = func_00112420(H_Cdvd_ArchiveGetFile(work->files[0], 1, &blobSize));
-            work->state = 2;
+            work->state = MAESTRO_SCENE_WAIT_LOAD;
         }
         break;
-    case 2:
+    case MAESTRO_SCENE_WAIT_LOAD:
         if (func_001114b0(work->streamTask) != 0 && H_Maestro_00111f30(&work->overlay->state) != 0) {
             func_00111520(work->streamTask, 50);
-            work->state = 3;
+            work->state = MAESTRO_SCENE_READY;
         }
         break;
-    case 3:
+    case MAESTRO_SCENE_READY:
         break;
-    case 4:
+    case MAESTRO_SCENE_START:
         func_00111530(work->streamTask);
         work->subTask = func_00117490(task, work->overlay);
-        work->state = 5;
+        work->state = MAESTRO_SCENE_PLAY;
         break;
-    case 5:
+    case MAESTRO_SCENE_PLAY:
         if (work->frame >= 50) {
             if (work->unk_6c != 0) {
                 work->frame++;
@@ -3309,7 +3336,7 @@ void* func_00116e20(KwlnTask* parent, u32 param)
 // FUN_00116ED0
 u32 func_00116ed0(KwlnTask* task)
 {
-    return ((MaestroPartWork*)task->workData)->state == 3;
+    return ((MaestroPartWork*)task->workData)->state == MAESTRO_SCENE_READY;
 }
 
 
@@ -3320,7 +3347,7 @@ u32 func_00116ed0(KwlnTask* task)
 // FUN_00116EF0
 void func_00116ef0(KwlnTask* task)
 {
-    ((MaestroPartWork*)task->workData)->state = 4;
+    ((MaestroPartWork*)task->workData)->state = MAESTRO_SCENE_START;
 }
 // FUN_00116F10
 

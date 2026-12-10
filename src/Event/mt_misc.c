@@ -385,7 +385,7 @@ EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSour
             source->times = (EvtSceneInfo*)(pm2->image + section->offset);
             break;
         case EVT_PM2_SECTION_RECORDS:
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 source->packedRecords = (EvtScenePackedRecord*)(pm2->image + section->offset);
                 source->records = NULL;
             } else {

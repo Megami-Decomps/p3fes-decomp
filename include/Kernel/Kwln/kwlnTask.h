@@ -45,6 +45,9 @@ typedef enum KwlnTaskScope
 #define KWLN_PRIO_DRAW_BUSTUP         5276 /* 'drawBustupProc' */
 #define KWLN_PRIO_3D_ON_2D_DRAW_END   6320 /* '3D on 2D Draw End' */
 #define KWLN_PRIO_ETC_DRAW_BEGIN      6323 /* 'etc Draw Begin' */
+/* Common H_Maestro_CreateTask slot in Camp. The task tree's full draw order is
+ * needed to distinguish this slot from its neighbours (0x18be..0x18c1, 0x1cd7). */
+#define KWLN_PRIO_MAESTRO_18BD       0x18bd
 #define KWLN_PRIO_ETC_DRAW           6335 /* 'etc Draw' */
 #define KWLN_PRIO_ETC_DRAW_END        7379 /* 'etc Draw End' */
 #define KWLN_PRIO_SHOW_RASTER         7396 /* '<<< show raster >>>' */

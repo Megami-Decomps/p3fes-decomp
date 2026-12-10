@@ -1,3 +1,4 @@
+#include "Event/Fcl/fclRound2Ids.h"
 
 
 
@@ -1377,7 +1378,7 @@ u32 FUN_00413b70(FclShopBgManager *title, FclShopBgLayer *row, const FclShopBgEv
         work->mode = mode;
         if (event->operation == 25 || event->operation == 26) {
             FclShopMain *main = nmSeqGetExtra(fclShopGetContext());
-            FclShopSeqWork *itemWindow = nmSeqNodeGetWork(main->nodes[6]);
+            FclShopSeqWork *itemWindow = nmSeqNodeGetWork(main->nodes[FCL_SHOP_NODE_ARMSCOMBINE - 1]);
             FclShopListNode *entry = ((FclShopListMeta *)itemWindow->seq->list.cursor->obj)->data;
             memcpy(&work->item, &entry->item, sizeof(work->item));
         }
@@ -1966,7 +1967,7 @@ u32 FUN_00415dc0(FclShopBgManager *title, FclShopBgLayer *row, const FclShopBgEv
             work->phase = 0;
             work->frame = 0;
             main = nmSeqGetExtra(fclShopGetContext());
-            menu = nmSeqNodeGetWork(main->nodes[6]);
+            menu = nmSeqNodeGetWork(main->nodes[FCL_SHOP_NODE_ARMSCOMBINE - 1]);
             memcpy(&work->equipped, &menu->equipped, sizeof(work->equipped));
             memcpy(&work->date, &menu->date, sizeof(work->date));
             personaEntry = ((FclShopListMeta *)menu->sequence.extra->list.cursor->obj)->data;

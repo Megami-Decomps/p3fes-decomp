@@ -1037,11 +1037,11 @@ void FUN_0038a0c0(EvtEventWork* work, s32 mode)
 {
     if (mode < 2) {
         switch (mode) {
-        case 0:
-            MT_Scene_SetActiveCameraRes(0x1e58);
+        case EVT_CAMERA_MODE_PRIMARY:
+            MT_Scene_SetActiveCameraRes(EVT_CAMERA_RES_PRIMARY);
             break;
-        case 1:
-            MT_Scene_SetActiveCameraRes(0x1e59);
+        case EVT_CAMERA_MODE_SECONDARY:
+            MT_Scene_SetActiveCameraRes(EVT_CAMERA_RES_SECONDARY);
             break;
         }
         work->unk_65c = mode;
@@ -1220,7 +1220,7 @@ u32 evtMessageChildGetValue(EvtEventWork* work, const EvtChildNode* child, u32* 
 // FUN_0038A590
 void FUN_0038a590(EvtEventWork* work, s32 slot)
 {
-    ResrcType07* source = (ResrcType07*)MT_Scene_GetRes(0x1e59);
+    ResrcType07* source = (ResrcType07*)MT_Scene_GetRes(EVT_CAMERA_RES_SECONDARY);
     if (slot < 3 && source != NULL) {
         work->sceneSnapshots[slot] = *source;
     }
@@ -1230,7 +1230,7 @@ void FUN_0038a590(EvtEventWork* work, s32 slot)
 // FUN_0038A620
 void FUN_0038a620(EvtEventWork* work, s32 slot)
 {
-    ResrcType07* destination = (ResrcType07*)MT_Scene_GetRes(0x1e59);
+    ResrcType07* destination = (ResrcType07*)MT_Scene_GetRes(EVT_CAMERA_RES_SECONDARY);
     if (slot < 3 && destination != NULL && slot == 2) {
         *destination = work->sceneSnapshots[slot];
     }
@@ -1242,7 +1242,7 @@ void FUN_0038a6c0(EvtEventWork* work)
 {
     ResrcType07* res;
 
-    res = (ResrcType07*)MT_Scene_GetRes(0x1e59);
+    res = (ResrcType07*)MT_Scene_GetRes(EVT_CAMERA_RES_SECONDARY);
     if (res != NULL) {
         work->sceneSnapshot = *res;
     }
@@ -1255,15 +1255,15 @@ void FUN_0038a730(EvtEventWork* work)
 {
     s32 mode;
 
-    MT_Scene_GetRes(0x1e59);
+    MT_Scene_GetRes(EVT_CAMERA_RES_SECONDARY);
     mode = work->resourceSel;
     if (mode < 2) {
         switch (mode) {
-        case 0:
-            MT_Scene_SetActiveCameraRes(0x1e58);
+        case EVT_CAMERA_MODE_PRIMARY:
+            MT_Scene_SetActiveCameraRes(EVT_CAMERA_RES_PRIMARY);
             break;
-        case 1:
-            MT_Scene_SetActiveCameraRes(0x1e59);
+        case EVT_CAMERA_MODE_SECONDARY:
+            MT_Scene_SetActiveCameraRes(EVT_CAMERA_RES_SECONDARY);
             break;
         }
         work->unk_65c = mode;

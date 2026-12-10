@@ -30,6 +30,9 @@
 #include "Main/Battle/Cmd/bpo_main.h"
 #include "Main/Battle/Cmd/bp_res.h"
 #include "Battle/btlUnit.h"
+#include "Main/Battle/Cmd/bcm_ids.h"
+#include "Main/Battle/Panel/bp_rootIds.h"
+#include "GameIds/btlCommandIds.h"
 
 void FUN_00215770();
 void bpResShutdown();
@@ -179,11 +182,11 @@ void* bpRootUpdateBattlePanelTask(KwlnTask* task)
     bsaMainUpdate(&work->analyze);
     bpTutUpdate();
     bpTutaUpdate();
-    if (work->flags & 4) {
+    if (work->flags & BP_ROOT_FLAG_COMMAND_INPUT) {
         bcmUpdate();
-        if ((bcmIsCommandDecided() != 0) && (~work->flags & 8)) {
+        if ((bcmIsCommandDecided() != 0) && (~work->flags & BP_ROOT_FLAG_COMMAND_DECIDED)) {
             bcmLockCommandInput();
-            work->flags |= 8;
+            work->flags |= BP_ROOT_FLAG_COMMAND_DECIDED;
         }
     }
     bppMainUpdate();
@@ -201,9 +204,9 @@ void* bpRootUpdateBattlePanelTask(KwlnTask* task)
     bpDialogUpdate();
     bpPersonaUpdate();
     bpSelectUpdate();
-    if ((work->flags & 0x10000) && (bpmIsActive() == 0) && (work->flags & 0x20000)) {
+    if ((work->flags & BP_ROOT_FLAG_TARGET_SELECTION) && (bpmIsActive() == 0) && (work->flags & BP_ROOT_FLAG_BIT_17)) {
         bpcClearFlag80();
-        work->flags &= ~0x20000;
+        work->flags &= ~BP_ROOT_FLAG_BIT_17;
     }
     return NULL;
 }
@@ -234,7 +237,7 @@ void* bpRootUpdateBattlePanelDrawTask(KwlnTask* task)
     func_002095a0();
     bpdDraw();
     flags = work->flags;
-    if ((flags & 4) && ((~flags & 0x20) != 0))
+    if ((flags & BP_ROOT_FLAG_COMMAND_INPUT) && ((~flags & 0x20) != 0))
     {
         bcmDraw();
     }
@@ -312,7 +315,7 @@ void bpRootBeginCommandInput(void)
 
     flags = sBtlPanelTask->workData;
     bcmBeginCommandInput();
-    *flags |= 4;
+    *flags |= BP_ROOT_FLAG_COMMAND_INPUT;
 }
 
 
@@ -323,8 +326,8 @@ void bpRootEndCommandInput(void)
 
     work = (BpRootWork*)sBtlPanelTask->workData;
     bcmEndCommandInput();
-    work->flags &= ~4u;
-    work->flags &= ~8u;
+    work->flags &= ~BP_ROOT_FLAG_COMMAND_INPUT;
+    work->flags &= ~BP_ROOT_FLAG_COMMAND_DECIDED;
 }
 
 
@@ -337,19 +340,19 @@ u32 bpRootHasCommandResult(void)
     u32 flags;
 
     flags = ((BpRootWork*)sBtlPanelTask->workData)->flags;
-    if (flags & 4)
+    if (flags & BP_ROOT_FLAG_COMMAND_INPUT)
     {
-        if (flags & 0x200)
+        if (flags & BP_ROOT_FLAG_SELECTION_REQUESTED)
         {
-            K_ASSERT(~flags & 8, 0x1c4);
+            K_ASSERT(~flags & BP_ROOT_FLAG_COMMAND_DECIDED, 0x1c4);
             return 1;
         }
         if (flags & 0x2000)
         {
-            K_ASSERT(~flags & 8, 0x1c9);
+            K_ASSERT(~flags & BP_ROOT_FLAG_COMMAND_DECIDED, 0x1c9);
             return 1;
         }
-        return flags & 8;
+        return flags & BP_ROOT_FLAG_COMMAND_DECIDED;
     }
     K_ASSERT(0, 0x1d3);
     return 0;
@@ -364,7 +367,7 @@ void bpRoot001fdec0(void)
     flags = sBtlPanelTask->workData;
     FUN_00201D10();
     FUN_00205410();
-    *flags &= ~8;
+    *flags &= ~BP_ROOT_FLAG_COMMAND_DECIDED;
 }
 
 // FUN_001FDF10
@@ -377,17 +380,17 @@ void bpRootGetCommandResult(void* out)
 
     result = (BpRootCommandResult*)out;
     work = (BpRootWork*)sBtlPanelTask->workData;
-    K_ASSERT((work->flags & 4) != 0, 0x1e9);
+    K_ASSERT((work->flags & BP_ROOT_FLAG_COMMAND_INPUT) != 0, 0x1e9);
     result->flags = 0;
     if (work->flags & 0x2000)
     {
-        result->state = 10;
+        result->state = BTL_COMMAND_ANALYZE;
         result->unitId = work->analyzeUnitId;
         return;
     }
-    if (work->flags & 0x200)
+    if (work->flags & BP_ROOT_FLAG_SELECTION_REQUESTED)
     {
-        result->state = 4;
+        result->state = BTL_COMMAND_TACTICS;
         mode = work->mode;
         switch (mode)
         {
@@ -407,40 +410,40 @@ void bpRootGetCommandResult(void* out)
     }
     if (func_00207f70())
     {
-        result->state = 13;
+        result->state = BTL_COMMAND_RUSH;
         return;
     }
     if (func_00207fc0())
     {
-        result->state = 7;
+        result->state = BTL_COMMAND_WAIT;
         return;
     }
     mode = bcmGetSelectedCommand();
     switch (mode)
     {
-    case 0:
-        result->state = 1;
+    case BCM_WHEEL_ATTACK:
+        result->state = BTL_COMMAND_ATTACK;
         break;
-    case 1:
-        result->state = 2;
+    case BCM_WHEEL_SKILL:
+        result->state = BTL_COMMAND_SKILL;
         value = bcmGetSelectedSkillId();
         result->value1 = value;
         break;
-    case 2:
-        result->state = 3;
+    case BCM_WHEEL_ITEM:
+        result->state = BTL_COMMAND_ITEM;
         value = bcmGetSelectedItemId();
         result->value0 = value;
         break;
-    case 4:
-        result->state = 5;
+    case BCM_WHEEL_PERSONA:
+        result->state = BTL_COMMAND_PERSONA_CHANGED;
         value = bcmGetSelectedPersonaId();
         result->value2 = value;
         break;
-    case 5:
-        result->state = 6;
+    case BCM_WHEEL_ESCAPE:
+        result->state = BTL_COMMAND_ESCAPE;
         break;
-    case 6:
-        result->state = 7;
+    case BCM_WHEEL_WAIT:
+        result->state = BTL_COMMAND_WAIT;
         break;
     default:
         K_ASSERT(0, 0x229);
@@ -455,7 +458,7 @@ void bpRoot001fe120(void)
     u32* flags;
 
     flags = sBtlPanelTask->workData;
-    if (*flags & 4)
+    if (*flags & BP_ROOT_FLAG_COMMAND_INPUT)
     {
         FUN_00201C30();
         *flags |= 0x40000;
@@ -463,7 +466,7 @@ void bpRoot001fe120(void)
         func_002085e0();
     }
     func_00208b30();
-    *flags |= 0x10;
+    *flags |= BP_ROOT_FLAG_BIT_04;
 }
 
 
@@ -473,7 +476,7 @@ void bpRoot001fe1a0(void)
     u32* flags;
 
     flags = sBtlPanelTask->workData;
-    if (*flags & 4)
+    if (*flags & BP_ROOT_FLAG_COMMAND_INPUT)
     {
         FUN_00201E00();
         *flags &= ~0x40000;
@@ -481,7 +484,7 @@ void bpRoot001fe1a0(void)
         func_00208630();
     }
     func_002094f0();
-    *flags &= ~0x10;
+    *flags &= ~BP_ROOT_FLAG_BIT_04;
 }
 
 
@@ -495,7 +498,7 @@ u32 FUN_001FE220(void)
     result = bcmIsCommandInputReady() != 0;
     if (!result)
     {
-        result = (work->flags & 0x10000) != 0;
+        result = (work->flags & BP_ROOT_FLAG_TARGET_SELECTION) != 0;
     }
     return result;
 }
@@ -546,8 +549,8 @@ void bpRoot001fe3b0(u32 arg)
     BpRootWork* work;
 
     work = (BpRootWork*)sBtlPanelTask->workData;
-    K_ASSERT(work->flags & 0x200, 0x28c);
-    work->flags &= ~0x200;
+    K_ASSERT(work->flags & BP_ROOT_FLAG_SELECTION_REQUESTED, 0x28c);
+    work->flags &= ~BP_ROOT_FLAG_SELECTION_REQUESTED;
     bseCompleteSelection(arg);
 }
 
@@ -558,8 +561,8 @@ void bpRoot001fe430(void)
     u32* flags;
 
     flags = sBtlPanelTask->workData;
-    K_ASSERT(*flags & 0x200, 0x29a);
-    *flags &= ~0x200;
+    K_ASSERT(*flags & BP_ROOT_FLAG_SELECTION_REQUESTED, 0x29a);
+    *flags &= ~BP_ROOT_FLAG_SELECTION_REQUESTED;
     bseCancelSelection();
 }
 
@@ -581,8 +584,8 @@ void bpRoot001fe510(u32 mode)
     BpRootWork* work;
 
     work = (BpRootWork*)sBtlPanelTask->workData;
-    K_ASSERT(work->flags & 4, 0x2b1);
-    work->flags |= 0x200;
+    K_ASSERT(work->flags & BP_ROOT_FLAG_COMMAND_INPUT, 0x2b1);
+    work->flags |= BP_ROOT_FLAG_SELECTION_REQUESTED;
     work->mode = mode;
 }
 
@@ -592,7 +595,7 @@ void bpRootRequestAnalyze(u32 unitId)
     u32* flags;
 
     flags = sBtlPanelTask->workData;
-    K_ASSERT(*flags & 4, 0x2ba);
+    K_ASSERT(*flags & BP_ROOT_FLAG_COMMAND_INPUT, 0x2ba);
     *flags |= 0x2000;
     flags[4] = unitId;
 }
@@ -671,13 +674,13 @@ void bpRootBeginTargetSelection(s32 id)
     {
         func_002453d0(0);
         func_002441b0(1);
-        work->flags |= 0x10000;
+        work->flags |= BP_ROOT_FLAG_TARGET_SELECTION;
     }
     else
     {
         func_002453d0((u16)id);
         func_002441b0(0);
-        work->flags |= 0x10000;
+        work->flags |= BP_ROOT_FLAG_TARGET_SELECTION;
     }
     if (id == 0x14f || id == 0x144)
     {
@@ -694,7 +697,7 @@ void bpRootConfirmTargetSelection(void)
     flags = sBtlPanelTask->workData;
     bpcConfirmSelection();
     func_002086d0();
-    *flags &= ~0x10000;
+    *flags &= ~BP_ROOT_FLAG_TARGET_SELECTION;
 }
 
 
@@ -706,7 +709,7 @@ void bpRoot001fe920(void)
     flags = sBtlPanelTask->workData;
     FUN_00244a00();
     func_002086d0();
-    *flags &= ~0x10000;
+    *flags &= ~BP_ROOT_FLAG_TARGET_SELECTION;
 }
 
 
@@ -731,10 +734,10 @@ void bpRoot001fe9b0(void)
 
     flags = sBtlPanelTask->workData;
     FUN_00248500();
-    if (*flags & 0x10000)
+    if (*flags & BP_ROOT_FLAG_TARGET_SELECTION)
     {
         FUN_00245e00();
-        *flags |= 0x20000;
+        *flags |= BP_ROOT_FLAG_BIT_17;
     }
 }
 
@@ -746,10 +749,10 @@ void bpRoot001fea10(s32 handle, s32 recordIndex)
 
     flags = sBtlPanelTask->workData;
     func_00248580(handle, recordIndex);
-    if (*flags & 0x10000)
+    if (*flags & BP_ROOT_FLAG_TARGET_SELECTION)
     {
         FUN_00245e00();
-        *flags |= 0x20000;
+        *flags |= BP_ROOT_FLAG_BIT_17;
     }
 }
 

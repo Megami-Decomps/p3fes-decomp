@@ -268,7 +268,7 @@ u16 FUN_003bd9a0(u32 linkId,u32 level)
     if (level != row->level) {
       continue;
     }
-    if (datIsFlagSet(0xa88) == 1) {
+    if (datIsFlagSet(FLG_CLND_SCHOOL_ACTIVITY_DAY) == 1) {
       const ComuLinkRow* found = gComuTable.linkRows;
       return found[i].first;
     } else {
@@ -923,7 +923,7 @@ void FUN_003beb70(int linkId)
 
   }
 
-  datSetFlag(linkId + 0x9d0,1);
+  datSetFlag(linkId + FLG_COMU_CALLED_BASE,1);
 
   return;
 
@@ -941,7 +941,7 @@ u8 FUN_003bebd0(int socialLink)
     if (flag == 0) {
         K_Assert("comuFunction.c", 0x42b);
     }
-    flag = datGetFlag(socialLink + 0x9d0);
+    flag = datGetFlag(socialLink + FLG_COMU_CALLED_BASE);
     if (flag == 1) {
         return 1;
     }
@@ -964,7 +964,7 @@ void FUN_003bec50(void)
 
   for (linkId = 0; linkId < SOCIAL_LINK_COUNT; linkId = linkId + 1) {
 
-    datSetFlag(linkId + 0x9d0,0);
+    datSetFlag(linkId + FLG_COMU_CALLED_BASE,0);
 
   }
 
@@ -1141,7 +1141,7 @@ void FUN_003bf180(u32 value0,u32 value1,u32 value2)
   packet.value1 = value1;
   packet.value2 = value2;
 
-  adminiChangeSeq(3,packet.data,0x1c,0);
+  adminiChangeSeq(ADMINI_SEQ_FIELD2,packet.data,0x1c,0);
   return;
 }
 
@@ -1280,7 +1280,7 @@ void* FUN_003bf370(KwlnTask* task)
     request.id = 0x35d;
     request.arg = 1;
     request.flag = 0;
-    adminiChangeSeq(3, &request, 0x1c, 0);
+    adminiChangeSeq(ADMINI_SEQ_FIELD2, &request, 0x1c, 0);
     state->phase = 4;
     break;
   case 4:
@@ -1358,7 +1358,7 @@ void* FUN_003bf610(KwlnTask* task)
         packet[1] = 1;
         packet[2] = 0;
         packet[4] = 0;
-        adminiChangeSeq(2, packet, 0x1c, 0);
+        adminiChangeSeq(ADMINI_SEQ_FIELD, packet, 0x1c, 0);
         work->state = 2;
         break;
     case 2:

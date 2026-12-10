@@ -5091,7 +5091,7 @@ void* h_campSystemUpdateFrStatusRootTask(KwlnTask* task)
         work->state = 2;
         break;
     case 5:
-        if (kwlnTaskGetState(work->child) == 3) {
+        if (kwlnTaskGetState(work->child) == KWLNTASK_STATE_DESTROY) {
             return KWLNTASK_STOP;
         }
         break;

@@ -14,6 +14,7 @@
 #include "libm.h"
 #include "Battle/btlTarget.h"
 #include "libc.h"
+#include "Main/Battle/Panel/bp_rootIds.h"
 
 static BcmPanel* sBcmPanel;
 
@@ -1314,7 +1315,7 @@ void bcmPanelOpenItemList(void)
     table = bpResGetTexture(0);
     panel->flags |= 2;
     panel->flags2 = 0;
-    panel->flags2 |= 1;
+    panel->flags2 |= BCM_PANEL_LIST_ITEM;
     panel->mode = 3;
     panel->prevTab = panel->curTab;
     panel->curTab = 1;
@@ -1345,7 +1346,7 @@ void bcmPanelOpenSkillList(void)
     table = bpResGetTexture(0);
     panel->flags |= 2;
     panel->flags2 = 0;
-    panel->flags2 |= 2;
+    panel->flags2 |= BCM_PANEL_LIST_SKILL;
     panel->mode = 3;
     panel->prevTab = panel->curTab;
     panel->curTab = 2;
@@ -1395,7 +1396,7 @@ void bcmPanelRefreshSkillRows(void)
     table0 = bpResGetTexture(0);
     records = work->records.a;
     table6 = bpResGetTexture(6);
-    K_ASSERT((work->flags2 & 2) != 0, 0x60d);
+    K_ASSERT((work->flags2 & BCM_PANEL_LIST_SKILL) != 0, 0x60d);
     i = 0;
     while (i < work->recordCount) {
         record = records + i;
@@ -1446,7 +1447,7 @@ void bcmPanelRefreshItemRows(void)
     table0 = bpResGetTexture(0);
     table6 = bpResGetTexture(6);
     records = work->records.b;
-    K_ASSERT((work->flags2 & 1) != 0, 0x63c);
+    K_ASSERT((work->flags2 & BCM_PANEL_LIST_ITEM) != 0, 0x63c);
     i = 0;
     while (i < work->recordCount) {
         record = records + i;
@@ -1500,7 +1501,7 @@ void bcmPanel00222fa0(void)
     table = bpResGetTexture(0);
     panel->flags |= 2;
     panel->flags2 = 0;
-    panel->flags2 |= 4;
+    panel->flags2 |= BCM_PANEL_LIST_OPERATION;
     panel->mode = 3;
     panel->prevTab = panel->curTab;
     panel->curTab = 3;
@@ -1549,7 +1550,7 @@ void bcmPanelRefreshOperationRows(void)
     work = sBcmPanel;
     table0 = bpResGetTexture(0);
     records = work->records.c;
-    K_ASSERT((work->flags2 & 4) != 0, 0x699);
+    K_ASSERT((work->flags2 & BCM_PANEL_LIST_OPERATION) != 0, 0x699);
     i = 0;
     while (i < work->recordCount) {
         record = records + i;
@@ -1666,7 +1667,7 @@ void func_00223290(void)
         switch (work->unk_4644) {
         case 0:
             if ((work->unk_4648 == 1 || work->unk_4648 == 2) && (s32)work->unk_4658 < 6) {
-                K_ASSERT((work->flags2 & 4) != 0, 0x711);
+                K_ASSERT((work->flags2 & BCM_PANEL_LIST_OPERATION) != 0, 0x711);
                 {
                     BcmPanelRecordC* selected;
                     records->tail.labelColor = 0xffffff00u | alpha;
@@ -2003,7 +2004,7 @@ void bcmPanelOpenPersonaList(void)
     records = work->records.d;
     work->flags |= 2;
     work->flags2 = 0;
-    work->flags2 |= 8;
+    work->flags2 |= BCM_PANEL_LIST_PERSONA;
     work->mode = 3;
     work->prevTab = work->curTab;
     work->curTab = 4;
@@ -2048,7 +2049,7 @@ void bcmPanelRefreshPersonaRows(void)
     base = sBcmPanel;
     bpResGetTexture(0);
     records = base->records.d;
-    K_ASSERT((base->flags2 & 8) != 0, 0x88e);
+    K_ASSERT((base->flags2 & BCM_PANEL_LIST_PERSONA) != 0, 0x88e);
     for (i = 0; i < base->recordCount; ++i) {
         BcmPanelRecordD* record = records + i;
         bpIFontSetNumber(&record->text, 2, record->level, 1);
@@ -2308,7 +2309,7 @@ void FUN_002254A0(void)
     work = sBcmPanel;
     records = &work->records;
     table0 = bpResGetTexture(0);
-    K_ASSERT((work->flags2 & 4) != 0, 0x973);
+    K_ASSERT((work->flags2 & BCM_PANEL_LIST_OPERATION) != 0, 0x973);
     current = work->listSelected - work->listScroll;
     records->tail.current = current;
     row = records->c + current;
@@ -2534,7 +2535,7 @@ void FUN_002257F0(void)
         case 0:
             if (work->unk_4648 == 1 || work->unk_4648 == 2) {
                 if ((s32)work->unk_4658 < 6) {
-                    K_ASSERT((work->flags2 & 4) != 0, 0xa38);
+                    K_ASSERT((work->flags2 & BCM_PANEL_LIST_OPERATION) != 0, 0xa38);
 
                     detailLabel = overlay->detailLabel;
                     textColor = (u32)panelAlpha | 0xff9d9d00u;

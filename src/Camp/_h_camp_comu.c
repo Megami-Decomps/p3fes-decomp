@@ -2330,7 +2330,7 @@ void FUN_0013c240(CampEquipmentWork* work, s16 pcId, s16 equipmentType)
         index++;
     }
     category = 0;
-    while (category < 0x15) {
+    while (category < CAMP_EQUIP_CATEGORY_COUNT) {
         work->categoryCounts[category] = 0;
         category++;
     }
@@ -2430,7 +2430,7 @@ void FUN_0013c780(CampEquipmentWork* work)
     for (sortedIndex = 0; sortedIndex < ownedCount; sortedIndex++) {
         if (datGetEquipmentId(PC_HERO, ownedIndices[sortedIndex]) != 0) {
             work->entries[recordCount].itemId = datGetEquipmentId(PC_HERO, ownedIndices[sortedIndex]);
-            for (category = 0; category < 21; category++) {
+            for (category = 0; category < CAMP_EQUIP_CATEGORY_COUNT; category++) {
                 if ((datGetEquipmentType(PC_HERO, ownedIndices[sortedIndex]) & (1u << category)) != 0) {
                     work->entries[recordCount].categoryMask = category;
                     break;
@@ -2466,7 +2466,7 @@ void FUN_0013c780(CampEquipmentWork* work)
             recordCount++;
         }
     }
-    for (category = 0; category < 21; category++) {
+    for (category = 0; category < CAMP_EQUIP_CATEGORY_COUNT; category++) {
         work->categoryCounts[category] = 0;
     }
     work->entryCount = recordCount;
@@ -2500,7 +2500,7 @@ void h_campBuildEquipmentList(CampEquipmentWork* work)
     for (sortedIndex = 0; sortedIndex < ownedCount; sortedIndex++) {
         if (datGetEquipmentId(PC_HERO, ownedIndices[sortedIndex]) != 0) {
             work->entries[recordCount].itemId = datGetEquipmentId(PC_HERO, ownedIndices[sortedIndex]);
-            for (category = 0; category < 21; category++) {
+            for (category = 0; category < CAMP_EQUIP_CATEGORY_COUNT; category++) {
                 if ((datGetEquipmentType(PC_HERO, ownedIndices[sortedIndex]) & (1u << category)) != 0) {
                     work->entries[recordCount].categoryMask = category;
                     break;
@@ -2527,7 +2527,7 @@ void h_campBuildEquipmentList(CampEquipmentWork* work)
             recordCount++;
         }
     }
-    for (category = 0; category < 21; category++) {
+    for (category = 0; category < CAMP_EQUIP_CATEGORY_COUNT; category++) {
         work->categoryCounts[category] = 0;
     }
     work->entryCount = recordCount;
@@ -2545,7 +2545,7 @@ void FUN_0013cf80(u32 pcId, CampEquipmentWork* work)
     s32 category;
     u32 categoryBit;
 
-    for (category = 0; category < 0x15; category++) {
+    for (category = 0; category < CAMP_EQUIP_CATEGORY_COUNT; category++) {
         work->categoryCounts[category] = recordCount;
         categoryBit = 1u << category;
         for (equipmentType = 0; equipmentType < 4; equipmentType++) {
@@ -2661,67 +2661,67 @@ void FUN_0013d1a0(CampPair position, f32 depth, CampEquipmentWork* work, s32 alp
             u16 itemId;
             frame = 9;
             switch (campEquipmentEntry(work, entry)->categoryMask) {
-            case 0:
+            case CAMP_EQUIP_CATEGORY_2H_SWORD:
                 frame = 0;
                 break;
-            case 1:
+            case CAMP_EQUIP_CATEGORY_1H_SWORD:
                 frame = 2;
                 break;
-            case 2:
+            case CAMP_EQUIP_CATEGORY_BOW:
                 frame = 4;
                 break;
-            case 3:
+            case CAMP_EQUIP_CATEGORY_SPEAR:
                 frame = 6;
                 break;
-            case 4:
+            case CAMP_EQUIP_CATEGORY_AXE:
                 frame = 8;
                 break;
-            case 5:
+            case CAMP_EQUIP_CATEGORY_FIST:
                 frame = 10;
                 break;
-            case 6:
+            case CAMP_EQUIP_CATEGORY_GUN:
                 frame = 12;
                 break;
-            case 7:
+            case CAMP_EQUIP_CATEGORY_KNIFE:
                 frame = 14;
                 break;
-            case 8:
+            case CAMP_EQUIP_CATEGORY_2H_SWORD_ALT:
                 frame = 0;
                 break;
-            case 9:
+            case CAMP_EQUIP_CATEGORY_1H_SWORD_ALT:
                 frame = 2;
                 break;
-            case 10:
+            case CAMP_EQUIP_CATEGORY_BOW_ALT:
                 frame = 4;
                 break;
-            case 11:
+            case CAMP_EQUIP_CATEGORY_SPEAR_ALT:
                 frame = 6;
                 break;
-            case 12:
+            case CAMP_EQUIP_CATEGORY_AXE_ALT:
                 frame = 8;
                 break;
-            case 13:
+            case CAMP_EQUIP_CATEGORY_FIST_ALT:
                 frame = 10;
                 break;
-            case 14:
+            case CAMP_EQUIP_CATEGORY_GUN_ALT:
                 frame = 12;
                 break;
-            case 15:
+            case CAMP_EQUIP_CATEGORY_KNIFE_ALT:
                 frame = 14;
                 break;
-            case 16:
+            case CAMP_EQUIP_CATEGORY_16:
                 frame = 18;
                 break;
-            case 17:
+            case CAMP_EQUIP_CATEGORY_17:
                 frame = 20;
                 break;
-            case 18:
+            case CAMP_EQUIP_CATEGORY_18:
                 frame = 22;
                 break;
-            case 19:
+            case CAMP_EQUIP_CATEGORY_19:
                 frame = 26;
                 break;
-            case 20:
+            case CAMP_EQUIP_CATEGORY_20:
                 frame = 28;
                 break;
             }
@@ -2833,67 +2833,67 @@ void FUN_0013d1a0(CampPair position, f32 depth, CampEquipmentWork* work, s32 alp
             u16 itemId;
             frame = 9;
             switch (campEquipmentEntry(work, entry)->categoryMask) {
-            case 0:
+            case CAMP_EQUIP_CATEGORY_2H_SWORD:
                 frame = 1;
                 break;
-            case 1:
+            case CAMP_EQUIP_CATEGORY_1H_SWORD:
                 frame = 3;
                 break;
-            case 2:
+            case CAMP_EQUIP_CATEGORY_BOW:
                 frame = 5;
                 break;
-            case 3:
+            case CAMP_EQUIP_CATEGORY_SPEAR:
                 frame = 7;
                 break;
-            case 4:
+            case CAMP_EQUIP_CATEGORY_AXE:
                 frame = 9;
                 break;
-            case 5:
+            case CAMP_EQUIP_CATEGORY_FIST:
                 frame = 11;
                 break;
-            case 6:
+            case CAMP_EQUIP_CATEGORY_GUN:
                 frame = 13;
                 break;
-            case 7:
+            case CAMP_EQUIP_CATEGORY_KNIFE:
                 frame = 15;
                 break;
-            case 8:
+            case CAMP_EQUIP_CATEGORY_2H_SWORD_ALT:
                 frame = 1;
                 break;
-            case 9:
+            case CAMP_EQUIP_CATEGORY_1H_SWORD_ALT:
                 frame = 3;
                 break;
-            case 10:
+            case CAMP_EQUIP_CATEGORY_BOW_ALT:
                 frame = 5;
                 break;
-            case 11:
+            case CAMP_EQUIP_CATEGORY_SPEAR_ALT:
                 frame = 7;
                 break;
-            case 12:
+            case CAMP_EQUIP_CATEGORY_AXE_ALT:
                 frame = 9;
                 break;
-            case 13:
+            case CAMP_EQUIP_CATEGORY_FIST_ALT:
                 frame = 11;
                 break;
-            case 14:
+            case CAMP_EQUIP_CATEGORY_GUN_ALT:
                 frame = 13;
                 break;
-            case 15:
+            case CAMP_EQUIP_CATEGORY_KNIFE_ALT:
                 frame = 15;
                 break;
-            case 16:
+            case CAMP_EQUIP_CATEGORY_16:
                 frame = 19;
                 break;
-            case 17:
+            case CAMP_EQUIP_CATEGORY_17:
                 frame = 21;
                 break;
-            case 18:
+            case CAMP_EQUIP_CATEGORY_18:
                 frame = 23;
                 break;
-            case 19:
+            case CAMP_EQUIP_CATEGORY_19:
                 frame = 27;
                 break;
-            case 20:
+            case CAMP_EQUIP_CATEGORY_20:
                 frame = 27;
                 break;
             }
@@ -3073,67 +3073,67 @@ void h_campItemDrawEquipmentList(CampPair position, f32 depth, CampEquipmentWork
             u16 itemId;
             frame = 9;
             switch (campEquipmentEntry(work, entry)->categoryMask) {
-            case 0:
+            case CAMP_EQUIP_CATEGORY_2H_SWORD:
                 frame = 0;
                 break;
-            case 1:
+            case CAMP_EQUIP_CATEGORY_1H_SWORD:
                 frame = 2;
                 break;
-            case 2:
+            case CAMP_EQUIP_CATEGORY_BOW:
                 frame = 4;
                 break;
-            case 3:
+            case CAMP_EQUIP_CATEGORY_SPEAR:
                 frame = 6;
                 break;
-            case 4:
+            case CAMP_EQUIP_CATEGORY_AXE:
                 frame = 8;
                 break;
-            case 5:
+            case CAMP_EQUIP_CATEGORY_FIST:
                 frame = 10;
                 break;
-            case 6:
+            case CAMP_EQUIP_CATEGORY_GUN:
                 frame = 12;
                 break;
-            case 7:
+            case CAMP_EQUIP_CATEGORY_KNIFE:
                 frame = 14;
                 break;
-            case 8:
+            case CAMP_EQUIP_CATEGORY_2H_SWORD_ALT:
                 frame = 0;
                 break;
-            case 9:
+            case CAMP_EQUIP_CATEGORY_1H_SWORD_ALT:
                 frame = 2;
                 break;
-            case 10:
+            case CAMP_EQUIP_CATEGORY_BOW_ALT:
                 frame = 4;
                 break;
-            case 11:
+            case CAMP_EQUIP_CATEGORY_SPEAR_ALT:
                 frame = 6;
                 break;
-            case 12:
+            case CAMP_EQUIP_CATEGORY_AXE_ALT:
                 frame = 8;
                 break;
-            case 13:
+            case CAMP_EQUIP_CATEGORY_FIST_ALT:
                 frame = 10;
                 break;
-            case 14:
+            case CAMP_EQUIP_CATEGORY_GUN_ALT:
                 frame = 12;
                 break;
-            case 15:
+            case CAMP_EQUIP_CATEGORY_KNIFE_ALT:
                 frame = 14;
                 break;
-            case 16:
+            case CAMP_EQUIP_CATEGORY_16:
                 frame = 18;
                 break;
-            case 17:
+            case CAMP_EQUIP_CATEGORY_17:
                 frame = 20;
                 break;
-            case 18:
+            case CAMP_EQUIP_CATEGORY_18:
                 frame = 22;
                 break;
-            case 19:
+            case CAMP_EQUIP_CATEGORY_19:
                 frame = 26;
                 break;
-            case 20:
+            case CAMP_EQUIP_CATEGORY_20:
                 frame = 28;
                 break;
             }
@@ -3245,67 +3245,67 @@ void h_campItemDrawEquipmentList(CampPair position, f32 depth, CampEquipmentWork
             u16 itemId;
             frame = 9;
             switch (campEquipmentEntry(work, entry)->categoryMask) {
-            case 0:
+            case CAMP_EQUIP_CATEGORY_2H_SWORD:
                 frame = 1;
                 break;
-            case 1:
+            case CAMP_EQUIP_CATEGORY_1H_SWORD:
                 frame = 3;
                 break;
-            case 2:
+            case CAMP_EQUIP_CATEGORY_BOW:
                 frame = 5;
                 break;
-            case 3:
+            case CAMP_EQUIP_CATEGORY_SPEAR:
                 frame = 7;
                 break;
-            case 4:
+            case CAMP_EQUIP_CATEGORY_AXE:
                 frame = 9;
                 break;
-            case 5:
+            case CAMP_EQUIP_CATEGORY_FIST:
                 frame = 11;
                 break;
-            case 6:
+            case CAMP_EQUIP_CATEGORY_GUN:
                 frame = 13;
                 break;
-            case 7:
+            case CAMP_EQUIP_CATEGORY_KNIFE:
                 frame = 15;
                 break;
-            case 8:
+            case CAMP_EQUIP_CATEGORY_2H_SWORD_ALT:
                 frame = 1;
                 break;
-            case 9:
+            case CAMP_EQUIP_CATEGORY_1H_SWORD_ALT:
                 frame = 3;
                 break;
-            case 10:
+            case CAMP_EQUIP_CATEGORY_BOW_ALT:
                 frame = 5;
                 break;
-            case 11:
+            case CAMP_EQUIP_CATEGORY_SPEAR_ALT:
                 frame = 7;
                 break;
-            case 12:
+            case CAMP_EQUIP_CATEGORY_AXE_ALT:
                 frame = 9;
                 break;
-            case 13:
+            case CAMP_EQUIP_CATEGORY_FIST_ALT:
                 frame = 11;
                 break;
-            case 14:
+            case CAMP_EQUIP_CATEGORY_GUN_ALT:
                 frame = 13;
                 break;
-            case 15:
+            case CAMP_EQUIP_CATEGORY_KNIFE_ALT:
                 frame = 15;
                 break;
-            case 16:
+            case CAMP_EQUIP_CATEGORY_16:
                 frame = 19;
                 break;
-            case 17:
+            case CAMP_EQUIP_CATEGORY_17:
                 frame = 21;
                 break;
-            case 18:
+            case CAMP_EQUIP_CATEGORY_18:
                 frame = 23;
                 break;
-            case 19:
+            case CAMP_EQUIP_CATEGORY_19:
                 frame = 27;
                 break;
-            case 20:
+            case CAMP_EQUIP_CATEGORY_20:
                 frame = 27;
                 break;
             }
@@ -3428,67 +3428,67 @@ void FUN_0013fca0(CampPair position, f32 depth, CampEquipmentWork* work, s32 alp
     cursor = work->selectedEntry;
     frame = 9;
     switch (work->entries[work->firstVisibleEntry + cursor].categoryMask) {
-    case 0:
+    case CAMP_EQUIP_CATEGORY_2H_SWORD:
         frame = 0;
         break;
-    case 1:
+    case CAMP_EQUIP_CATEGORY_1H_SWORD:
         frame = 2;
         break;
-    case 2:
+    case CAMP_EQUIP_CATEGORY_BOW:
         frame = 4;
         break;
-    case 3:
+    case CAMP_EQUIP_CATEGORY_SPEAR:
         frame = 6;
         break;
-    case 4:
+    case CAMP_EQUIP_CATEGORY_AXE:
         frame = 8;
         break;
-    case 5:
+    case CAMP_EQUIP_CATEGORY_FIST:
         frame = 10;
         break;
-    case 6:
+    case CAMP_EQUIP_CATEGORY_GUN:
         frame = 12;
         break;
-    case 7:
+    case CAMP_EQUIP_CATEGORY_KNIFE:
         frame = 14;
         break;
-    case 8:
+    case CAMP_EQUIP_CATEGORY_2H_SWORD_ALT:
         frame = 0;
         break;
-    case 9:
+    case CAMP_EQUIP_CATEGORY_1H_SWORD_ALT:
         frame = 2;
         break;
-    case 10:
+    case CAMP_EQUIP_CATEGORY_BOW_ALT:
         frame = 4;
         break;
-    case 11:
+    case CAMP_EQUIP_CATEGORY_SPEAR_ALT:
         frame = 6;
         break;
-    case 12:
+    case CAMP_EQUIP_CATEGORY_AXE_ALT:
         frame = 8;
         break;
-    case 13:
+    case CAMP_EQUIP_CATEGORY_FIST_ALT:
         frame = 10;
         break;
-    case 14:
+    case CAMP_EQUIP_CATEGORY_GUN_ALT:
         frame = 12;
         break;
-    case 15:
+    case CAMP_EQUIP_CATEGORY_KNIFE_ALT:
         frame = 14;
         break;
-    case 16:
+    case CAMP_EQUIP_CATEGORY_16:
         frame = 18;
         break;
-    case 17:
+    case CAMP_EQUIP_CATEGORY_17:
         frame = 20;
         break;
-    case 18:
+    case CAMP_EQUIP_CATEGORY_18:
         frame = 22;
         break;
-    case 19:
+    case CAMP_EQUIP_CATEGORY_19:
         frame = 26;
         break;
-    case 20:
+    case CAMP_EQUIP_CATEGORY_20:
         frame = 26;
         break;
     }

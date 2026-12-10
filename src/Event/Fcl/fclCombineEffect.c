@@ -45,6 +45,7 @@
 #include "GameIds/skillIds.h"
 #include "GameIds/itemIds.h"
 #include "pcId.h"
+#include "Event/Fcl/fclRound2Ids.h"
 extern f32 sinf(f32 value);
 extern f32 cosf(f32 value);
 extern u32 FUN_003cdcd0(KwlnTask* task, u32 phase, u32 duration, u32 flags);
@@ -72,7 +73,7 @@ void fclDrawPackSprite();
  * the position (a by-value view of the position, which this unit once carried, compiles to the same bytes: no block-scope
  * declarations are needed). */
 
-static float sCombineSpinAngle; // 007cda68. Spin of the panel sprites of the fusion effect (kind 0x40), in degrees
+static float sCombinePanelRingTilt; // 007cda68. Fusion ingredient panel ring tilt, in degrees
 extern f32 pscModelPanelScale(const f32 *value,f32 scale);
 void *Y_Misc_UpdateFclCmbEffCalcTask(KwlnTask *task);
 void *Y_Misc_UpdateFclCmbEffDrawTask(KwlnTask *task);
@@ -154,7 +155,7 @@ KwlnTask *FUN_00417160(const FclCombineSummary *init)
     work->draw2DLowTask = kwlnTaskCreate(task, "fclCmbEffDraw2DLow", 0x106f, Y_Misc_UpdateFclCmbEffDraw2DLowTask, NULL, work);
     work->drawSPTask = kwlnTaskCreate(task, "fclCmbEffDrawSP", 0x147a, Y_Misc_UpdateFclCmbEffDrawSpTask, NULL, work);
     work->sceneHandle = psModelCreateTask(task, 0);
-    work->flags |= 2;
+    work->flags |= FCLCMBEFF_WORK_LOADING;
     return task;
 }
 
@@ -176,7 +177,7 @@ u32 FUN_00417380(KwlnTask *task)
     FclCmbEffWork *work;
 
     work = kwlnTaskGetWorkData(task);
-    if ((work->flags & 4) != 0 || (work->flags & 2) != 0 || FUN_0041b530(work) != 0) {
+    if ((work->flags & FCLCMBEFF_WORK_RUNNING) != 0 || (work->flags & FCLCMBEFF_WORK_LOADING) != 0 || FUN_0041b530(work) != 0) {
         return 1;
     }
     return 0;
@@ -206,7 +207,7 @@ void *Y_Misc_UpdateFclCmbEffCalcTask(KwlnTask *task)
             break;
         }
         work->state = 2;
-        work->flags &= ~2;
+        work->flags &= ~FCLCMBEFF_WORK_LOADING;
     case 2:
         if (FUN_0041b530(work) == 0) {
             break;
@@ -215,12 +216,12 @@ void *Y_Misc_UpdateFclCmbEffCalcTask(KwlnTask *task)
     case 3:
         FUN_0041b550(work);
         work->state = 4;
-        work->flags |= 4;
-        work->flags |= 1;
+        work->flags |= FCLCMBEFF_WORK_RUNNING;
+        work->flags |= FCLCMBEFF_WORK_PLAYING;
     case 4:
         if (FUN_0041b5c0(work, work->script) != 0) {
             work->state = 2;
-            work->flags &= ~4;
+            work->flags &= ~FCLCMBEFF_WORK_RUNNING;
         }
         break;
     default:
@@ -235,7 +236,7 @@ void *Y_Misc_UpdateFclCmbEffDrawTask(KwlnTask *task)
     FclCmbEffWork *work;
 
     work = kwlnTaskGetWorkData(task);
-    if ((work->flags & 1) == 0) {
+    if ((work->flags & FCLCMBEFF_WORK_PLAYING) == 0) {
         return NULL;
     }
     FUN_0041b810(work);
@@ -248,7 +249,7 @@ void *Y_Misc_UpdateFclCmbEffDraw3DTask(KwlnTask *task)
     FclCmbEffWork *work;
 
     work = kwlnTaskGetWorkData(task);
-    if ((work->flags & 1) == 0) {
+    if ((work->flags & FCLCMBEFF_WORK_PLAYING) == 0) {
         return NULL;
     }
     FUN_0041b950(work);
@@ -261,7 +262,7 @@ void *Y_Misc_UpdateFclCmbEffDraw2DLowTask(KwlnTask *task)
     FclCmbEffWork *work;
 
     work = kwlnTaskGetWorkData(task);
-    if ((work->flags & 1) == 0) {
+    if ((work->flags & FCLCMBEFF_WORK_PLAYING) == 0) {
         return NULL;
     }
     FUN_0041ba60(work);
@@ -274,7 +275,7 @@ void *Y_Misc_UpdateFclCmbEffDrawSpTask(KwlnTask *task)
     FclCmbEffWork *work;
 
     work = kwlnTaskGetWorkData(task);
-    if ((work->flags & 1) == 0) {
+    if ((work->flags & FCLCMBEFF_WORK_PLAYING) == 0) {
         return NULL;
     }
     FUN_0041baf0(work);
@@ -329,22 +330,22 @@ u32 FUN_004177e0(FclCmbEffWork *work)
     /* The files of the fusion effect, by effect id.  A local initialiser: retail copies the sixteen entries from
      * 0x006B2CF0 with a two-word loop (0x00417804); a struct-typed extern copied by assignment uses lq/sq. */
     FclCmbEffLoadEntry files[16] = {
-        { 3, "facility/effect/card_b.RMD" },
-        { 2, "facility/effect/mahoujin.tmx" },
-        { 0x340, NULL },
-        { 5, NULL },
-        { 0x106, NULL },
-        { 1, "facility/effect/GAT01_01.EPL" },
-        { 0x101, "facility/effect/GAT02_01.EPL" },
-        { 0x201, "facility/effect/GAT03_01.EPL" },
-        { 0x701, "facility/effect/GAT_PER.EPL" },
-        { 0x501, "facility/effect/GAT07_01.EPL" },
-        { 0x601, "facility/effect/GAT09_01.EPL" },
-        { 0x801, "facility/effect/GL02.EPL" },
-        { 0x901, "facility/effect/GL03.EPL" },
-        { 0xa01, "facility/effect/GL04.EPL" },
-        { 0xb01, "facility/effect/GL05.EPL" },
-        { 0xc01, "facility/effect/GL06.EPL" },
+        { FCLCMBEFF_ITEM_MODEL, "facility/effect/card_b.RMD" },
+        { FCLCMBEFF_ITEM_MESH, "facility/effect/mahoujin.tmx" },
+        { (0x300 | FCLCMBEFF_ITEM_SCENE), NULL },
+        { FCLCMBEFF_ITEM_CARD_RESOURCE, NULL },
+        { (0x100 | FCLCMBEFF_ITEM_PANEL), NULL },
+        { FCLCMBEFF_ITEM_EFFECT, "facility/effect/GAT01_01.EPL" },
+        { (0x100 | FCLCMBEFF_ITEM_EFFECT), "facility/effect/GAT02_01.EPL" },
+        { (0x200 | FCLCMBEFF_ITEM_EFFECT), "facility/effect/GAT03_01.EPL" },
+        { (0x700 | FCLCMBEFF_ITEM_EFFECT), "facility/effect/GAT_PER.EPL" },
+        { (0x500 | FCLCMBEFF_ITEM_EFFECT), "facility/effect/GAT07_01.EPL" },
+        { (0x600 | FCLCMBEFF_ITEM_EFFECT), "facility/effect/GAT09_01.EPL" },
+        { (0x800 | FCLCMBEFF_ITEM_EFFECT), "facility/effect/GL02.EPL" },
+        { (0x900 | FCLCMBEFF_ITEM_EFFECT), "facility/effect/GL03.EPL" },
+        { (0xa00 | FCLCMBEFF_ITEM_EFFECT), "facility/effect/GL04.EPL" },
+        { (0xb00 | FCLCMBEFF_ITEM_EFFECT), "facility/effect/GL05.EPL" },
+        { (0xc00 | FCLCMBEFF_ITEM_EFFECT), "facility/effect/GL06.EPL" },
     };
     FclCmbEffLoadEntry *file;
     NmlistManager *requests;
@@ -360,7 +361,7 @@ u32 FUN_004177e0(FclCmbEffWork *work)
         file = &files[i];
         FUN_004176f0(work, file->id, file->path);
     }
-    FUN_004180e0(work->pool, 0x40);
+    FUN_004180e0(work->pool, FCLCMBEFF_ITEM_SCENE);
     return 0;
 }
 
@@ -395,31 +396,31 @@ u32 FUN_004178c0(FclCmbEffWork *work)
     switch (load->phase) {
     case 0:
         switch (request->key.kind) {
-        case 1:
+        case FCLCMBEFF_ITEM_EFFECT:
             load->fileData = H_Cdvd_CacheFindFile(request->path, &fileSize);
             finished = 1;
             break;
-        case 2:
+        case FCLCMBEFF_ITEM_MESH:
             load->fileData = H_Cdvd_CacheFindFile(request->path, &fileSize);
             break;
-        case 3:
+        case FCLCMBEFF_ITEM_MODEL:
             if (request->path == NULL) {
                 K_Assert("fclCombineEffect.c", 0x324);
             }
             load->fileData = H_Cdvd_CacheFindFile(request->path, &fileSize);
             load->fileSize = fileSize;
             break;
-        case 0x40:
+        case FCLCMBEFF_ITEM_SCENE:
             if (request->key.sub == 3) {
                 psModelSetPersona(work->sceneHandle, work->init.resultPersonaId);
             }
             break;
-        case 5:
+        case FCLCMBEFF_ITEM_CARD_RESOURCE:
             gcResInit(FUN_004180e0(work->pool, request->key.id)->object);
             load->fileData = H_Cdvd_CacheFindFile("card/gc_basic.bin", &fileSize);
             finished = 1;
             break;
-        case 6:
+        case FCLCMBEFF_ITEM_PANEL:
             for (i = 0; i < work->init.spread + 2; i++) {
                 gcResRequestPersonaCardTexture(work->init.ingredientIds[i]);
             }
@@ -428,7 +429,7 @@ u32 FUN_004178c0(FclCmbEffWork *work)
         load->phase = 1;
     case 1:
         switch (request->key.kind) {
-        case 1:
+        case FCLCMBEFF_ITEM_EFFECT:
             if (finished == 0 && H_Cdvd_IsFileLoaded(load->file) == 0) {
                 break;
             }
@@ -437,7 +438,7 @@ u32 FUN_004178c0(FclCmbEffWork *work)
             }
             item = FUN_004180e0(work->pool, request->key.id);
             item->object = FUN_0034fcd0(load->fileData);
-            item->flags |= 2;
+            item->flags |= FCLCMBEFF_PASS_MAIN;
             if (load->file != NULL) {
                 H_Cdvd_Destroy(load->file);
             }
@@ -449,7 +450,7 @@ u32 FUN_004178c0(FclCmbEffWork *work)
                 item->endFrame = endFrames[request->key.sub];
             }
             break;
-        case 2:
+        case FCLCMBEFF_ITEM_MESH:
             if (load->fileData == NULL && finished == 0 && H_Cdvd_IsFileLoaded(load->file) == 0) {
                 break;
             }
@@ -470,7 +471,7 @@ u32 FUN_004178c0(FclCmbEffWork *work)
                     item = FUN_004180e0(work->pool, request->key.id);
                     item->object = FUN_0041bc90(positions, texCoords, colors, 4, texture);
                     ((FclCmbEffMesh *)item->object)->flags |= 1;
-                    item->flags |= 0x10;
+                    item->flags |= FCLCMBEFF_PASS_SP;
                     load->stream = NULL;
                     if (load->file != NULL) {
                         H_Cdvd_Destroy(load->file);
@@ -480,12 +481,12 @@ u32 FUN_004178c0(FclCmbEffWork *work)
                 }
             }
             break;
-        case 3:
+        case FCLCMBEFF_ITEM_MODEL:
             if ((load->model != NULL || (load->model = mdlCreateFromRmdMemory(MODEL_TYPE_PERSONAFCL, 0x101, load->fileData, load->fileSize, 0)) != NULL) &&
                 mdlStreamRead(load->model) != 0) {
                 item = FUN_004180e0(work->pool, request->key.id);
                 item->object = load->model;
-                item->flags |= 4;
+                item->flags |= FCLCMBEFF_PASS_3D;
                 if (load->file != NULL) {
                     H_Cdvd_Destroy(load->file);
                 }
@@ -494,12 +495,12 @@ u32 FUN_004178c0(FclCmbEffWork *work)
                 load->model = NULL;
             }
             break;
-        case 0x40:
+        case FCLCMBEFF_ITEM_SCENE:
             if (request->key.sub == 3 && func_003cdc80(work->sceneHandle) != 0) {
                 finished = 1;
             }
             break;
-        case 5:
+        case FCLCMBEFF_ITEM_CARD_RESOURCE:
             gcResUpdate();
             if (finished != 0 || H_Cdvd_IsFileLoaded(load->file) != 0) {
                 if (load->file != NULL) {
@@ -513,18 +514,18 @@ u32 FUN_004178c0(FclCmbEffWork *work)
                 finished = 1;
             }
             break;
-        case 6:
+        case FCLCMBEFF_ITEM_PANEL:
             gcResUpdate();
             if (gcResHasPendingRequests() == 0) {
-                item = FUN_004180e0(work->pool, 4);
+                item = FUN_004180e0(work->pool, FCLCMBEFF_ITEM_PANEL_SET);
                 ((FclCmbEffPanelSet *)item->object)->count = work->init.spread + 2;
                 for (i = 0; i < work->init.spread + 2; i++) {
                     RwV3d scale = { 13.0f, 13.0f, 13.0f };
                     f32 depth = DAT_007cda6c;
                     FclCmbEffItem *panel;
 
-                    panel = FUN_004180e0(work->pool, (s16)(((i & 0xff) << 8) | 6));
-                    panel->flags |= 0x10;
+                    panel = FUN_004180e0(work->pool, (s16)(((i & 0xff) << 8) | FCLCMBEFF_ITEM_PANEL));
+                    panel->flags |= FCLCMBEFF_PASS_SP;
                     ((FclCmbEffPanelSet *)item->object)->panel[i] = panel;
                     func_00209f00(panel->object);
                     func_0020c590(panel->object, work->init.ingredientIds[i]);
@@ -593,17 +594,17 @@ s32 FUN_00418130(NmlistManager *manager, NmlistNode *node)
 
     item = node->data;
     switch (node->kind) {
-    case 4:
+    case FCLCMBEFF_ITEM_PANEL_SET:
         object = RwMalloc(0x20, rwMEMHINTDUR_GLOBAL);
         item->object = object;
         memset(object, 0, 0x20);
         break;
-    case 5:
+    case FCLCMBEFF_ITEM_CARD_RESOURCE:
         object = RwMalloc(0x2730, rwMEMHINTDUR_GLOBAL);
         item->object = object;
         memset(object, 0, 0x2730);
         break;
-    case 6:
+    case FCLCMBEFF_ITEM_PANEL:
         object = RwMalloc(0xfa8, rwMEMHINTDUR_GLOBAL);
         item->object = object;
         memset(object, 0, 0xfa8);
@@ -620,26 +621,26 @@ s32 FUN_00418230(NmlistManager *manager, NmlistNode *node)
 
     item = node->data;
     switch (node->kind) {
-    case 1:
+    case FCLCMBEFF_ITEM_EFFECT:
         FUN_0034fcf0(item->object);
         break;
-    case 2:
+    case FCLCMBEFF_ITEM_MESH:
         texture = FUN_0041be50(item->object);
         if (texture != NULL) {
             RwTextureDestroy(texture);
         }
         break;
-    case 3:
+    case FCLCMBEFF_ITEM_MODEL:
         mdlDestroy(item->object);
         break;
-    case 4:
+    case FCLCMBEFF_ITEM_PANEL_SET:
         RwFree(item->object);
         break;
-    case 5:
+    case FCLCMBEFF_ITEM_CARD_RESOURCE:
         func_0021a1b0();
         RwFree(item->object);
         break;
-    case 6:
+    case FCLCMBEFF_ITEM_PANEL:
         func_0020ac80(item->object);
         RwFree(item->object);
         break;
@@ -674,16 +675,16 @@ u32 FUN_00418390(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     item = node->item;
     cmd = node->cmd;
     switch (cmd->key.kind) {
-    case 1:
+    case FCLCMBEFF_ITEM_EFFECT:
         FUN_0034fd10(item->object);
         break;
-    case 2:
+    case FCLCMBEFF_ITEM_MESH:
         if ((cmd->arg0 & 0x200) != 0) {
             alpha = node->frame * 255 / cmd->duration;
             FUN_0041bf10(item->object, alpha | 0xffffff00);
         }
         break;
-    case 0x40:
+    case FCLCMBEFF_ITEM_SCENE:
         if (cmd->key.sub == 3) {
             if ((cmd->arg0 & 1) != 0) {
                 FUN_003cde00(work->sceneHandle, 1);
@@ -740,16 +741,16 @@ u32 func_00418510(FclCmbEffWork* work, FclCmbEffCmdNode* node)
         position.z = cameraMatrix->pos.z + direction.z;
     }
     switch (command->key.kind) {
-    case 1:
+    case FCLCMBEFF_ITEM_EFFECT:
         mdlEffectSetChildPositionVec(item->object, &position.x);
         break;
-    case 2:
+    case FCLCMBEFF_ITEM_MESH:
         FUN_0041beb0(item->object, &position, modes.mode[command->flags & 3]);
         break;
-    case 3:
+    case FCLCMBEFF_ITEM_MODEL:
         mdlTranslate(item->object, &position, modes.mode[command->flags & 3]);
         break;
-    case 6:
+    case FCLCMBEFF_ITEM_PANEL:
         {
             f32 scale;
             screen[0] = (f32)(command->arg0 / 0xffff);
@@ -760,7 +761,7 @@ u32 func_00418510(FclCmbEffWork* work, FclCmbEffCmdNode* node)
             pscModelSetSpritePosition(item->object, &position.x);
         }
         break;
-    case 0x40:
+    case FCLCMBEFF_ITEM_SCENE:
         switch (command->key.sub) {
         case 1:
             RwFrameTranslate(frame, &position, modes.mode[command->flags & 3]);
@@ -798,22 +799,22 @@ u32 FUN_00418880(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     axis.z = 1.0f;
     RwMatrixRotate(&matrix, &axis, (f32)(cmd->arg2 / 0xffff), rwCOMBINEPOSTCONCAT);
     switch (cmd->key.kind) {
-    case 1:
+    case FCLCMBEFF_ITEM_EFFECT:
         mdlEffectSetEulerRotation(item->object, (f32)(cmd->arg0 / 0xffff), (f32)(cmd->arg1 / 0xffff), (f32)(cmd->arg2 / 0xffff));
         break;
-    case 2:
+    case FCLCMBEFF_ITEM_MESH:
         FUN_0041bee0(item->object, &matrix, modes[cmd->flags & 3]);
         break;
-    case 3:
+    case FCLCMBEFF_ITEM_MODEL:
         mdlTransform(item->object, &matrix, modes[cmd->flags & 3]);
         break;
-    case 6:
+    case FCLCMBEFF_ITEM_PANEL:
         /* retail reloads the panel's object around the call: no cached sprite pointer */
         RtQuatConvertToMatrix(&((FclCmbEffSprite *)item->object)->rotation, &quatMatrix);
         RwMatrixTransform(&quatMatrix, &matrix, modes[cmd->flags & 3]);
         RtQuatConvertFromMatrix(&((FclCmbEffSprite *)item->object)->rotation, &quatMatrix);
         break;
-    case 0x40:
+    case FCLCMBEFF_ITEM_SCENE:
         switch (cmd->key.sub) {
         case 1:
             RwFrameTransform(frame, &matrix, modes[cmd->flags & 3]);
@@ -852,14 +853,14 @@ u32 FUN_00418c70(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     frame = work->cameraFrame;
     if (node->frame == 0) {
         switch (cmd->key.kind) {
-        case 1:
-        case 2:
-        case 3:
+        case FCLCMBEFF_ITEM_EFFECT:
+        case FCLCMBEFF_ITEM_MESH:
+        case FCLCMBEFF_ITEM_MODEL:
             break;
-        case 6:
+        case FCLCMBEFF_ITEM_PANEL:
             pscModelGetSpritePosition(item->object, (f32 *)&node->base);
             break;
-        case 0x40:
+        case FCLCMBEFF_ITEM_SCENE:
             switch (cmd->key.sub) {
             case 1:
                 node->base = frame->modelling.pos;
@@ -883,11 +884,11 @@ u32 FUN_00418c70(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     delta = (base + (f32)(cmd->arg2 / 0xffff)) - base;
     position[2] = base + (delta * wave) / 2.0f;
     switch (cmd->key.kind) {
-    case 1:
-    case 2:
-    case 3:
+    case FCLCMBEFF_ITEM_EFFECT:
+    case FCLCMBEFF_ITEM_MESH:
+    case FCLCMBEFF_ITEM_MODEL:
         break;
-    case 6:
+    case FCLCMBEFF_ITEM_PANEL:
         screen[0] = (f32)(cmd->arg0 / 0xffff);
         screen[1] = (f32)(cmd->arg1 / 0xffff);
         scale = (f32)(cmd->arg2 / 0xffff);
@@ -895,7 +896,7 @@ u32 FUN_00418c70(FclCmbEffWork *work, FclCmbEffCmdNode *node)
         pscModelScreenPos((s32)item->object, screen, scale, position);
         pscModelSetSpritePosition(item->object, position);
         break;
-    case 0x40:
+    case FCLCMBEFF_ITEM_SCENE:
         switch (cmd->key.sub) {
         case 1:
             matrix = frame->modelling;
@@ -929,15 +930,15 @@ u32 FUN_00419050(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 
     if (node->frame == 0) {
         switch (cmd->key.kind) {
-        case 1:
-        case 2:
-        case 3:
+        case FCLCMBEFF_ITEM_EFFECT:
+        case FCLCMBEFF_ITEM_MESH:
+        case FCLCMBEFF_ITEM_MODEL:
             break;
-        case 6:
+        case FCLCMBEFF_ITEM_PANEL:
             RtQuatConvertToMatrix(&((FclCmbEffSprite *)item->object)->rotation, &matrix);
             node->matrix = matrix;
             break;
-        case 0x40:
+        case FCLCMBEFF_ITEM_SCENE:
             switch (cmd->key.sub) {
             case 1:
                 node->matrix = frame->modelling;
@@ -971,14 +972,14 @@ u32 FUN_00419050(FclCmbEffWork *work, FclCmbEffCmdNode *node)
                  (1.0f + sinf(-1.57079633f + (3.14159265f * (f32)node->frame) / (f32)cmd->duration)) / 2.0f);
     memcpy(&blended, &slerped, sizeof(RtQuat));
     switch (cmd->key.kind) {
-    case 1:
-    case 2:
-    case 3:
+    case FCLCMBEFF_ITEM_EFFECT:
+    case FCLCMBEFF_ITEM_MESH:
+    case FCLCMBEFF_ITEM_MODEL:
         break;
-    case 6:
+    case FCLCMBEFF_ITEM_PANEL:
         ((FclCmbEffSprite *)item->object)->rotation = blended;
         break;
-    case 0x40:
+    case FCLCMBEFF_ITEM_SCENE:
         switch (cmd->key.sub) {
         case 1:
             RtQuatConvertToMatrix(&blended, &matrix);
@@ -1004,7 +1005,7 @@ u32 FUN_004195f0(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     item = node->item;
     cmd = node->cmd;
     switch (cmd->key.kind) {
-    case 0x40:
+    case FCLCMBEFF_ITEM_SCENE:
         switch (cmd->key.sub) {
         case 1:
             break;
@@ -1023,7 +1024,7 @@ u32 FUN_004195f0(FclCmbEffWork *work, FclCmbEffCmdNode *node)
         }
         }
         break;
-    case 3:
+    case FCLCMBEFF_ITEM_MODEL:
         mdlAnimSet(item->object, 0, (s16)(cmd->arg0 >> 16), cmd->arg1 & 0xffff, cmd->arg1 >> 16 & 0xffff);
         break;
     }
@@ -1135,14 +1136,14 @@ u32 FUN_00419a70(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 // FUN_00419B00
 u32 FUN_00419b00(FclCmbEffWork *work)
 {
-    work->pool->flags |= 2;
+    work->pool->flags |= FCLCMBEFF_POOL_ABORT;
     return 1;
 }
 
 // FUN_00419B20
 u32 FUN_00419b20(FclCmbEffWork *work)
 {
-    work->pool->flags |= 1;
+    work->pool->flags |= FCLCMBEFF_POOL_FINISHED;
     return 1;
 }
 
@@ -1153,7 +1154,7 @@ u32 FUN_00419b40(FclCmbEffWork *work)
 
     pool = work->pool;
     if ((u32)pool->cmds->list.count < 2) {
-        pool->flags |= 1;
+        pool->flags |= FCLCMBEFF_POOL_FINISHED;
         return 1;
     }
     return 0;
@@ -1194,7 +1195,7 @@ u32 FUN_00419c10(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     color[2] = (f32)((rgba >> 8) & 0xff);
     color[3] = (f32)(rgba & 0xff);
     switch (cmd->key.kind) {
-    case 0x40:
+    case FCLCMBEFF_ITEM_SCENE:
         switch (cmd->key.sub) {
         case 3:
             switch (mode) {
@@ -1240,9 +1241,9 @@ u32 FUN_00419f20(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     s32 i;
 
     switch (cmd->key.kind) {
-    case 0x40:
+    case FCLCMBEFF_ITEM_SCENE:
         if (cmd->key.sub == 0) {
-            sCombineSpinAngle = 35.0f + 20.0f * sinf(gHalfPi * (f32)node->frame / (f32)cmd->duration);
+            sCombinePanelRingTilt = 35.0f + 20.0f * sinf(gHalfPi * (f32)node->frame / (f32)cmd->duration);
             effect = nmListFindNodeById(work->pool->self, &work->pool->self->list, 4);
             if (effect != NULL) {
                 item = effect->data;
@@ -1252,12 +1253,12 @@ u32 FUN_00419f20(FclCmbEffWork *work, FclCmbEffCmdNode *node)
                     position.x = radius[panels->count - 2] * cosf(angles[panels->count - 2].x + (f32)i * angles[panels->count - 2].y);
                     position.y = -radius[panels->count - 2] * sinf(angles[panels->count - 2].x + (f32)i * angles[panels->count - 2].y);
                     position.z = 0.0f;
-                    RwMatrixRotate(&matrix, &spinAxis, sCombineSpinAngle, rwCOMBINEREPLACE);
+                    RwMatrixRotate(&matrix, &spinAxis, sCombinePanelRingTilt, rwCOMBINEREPLACE);
                     RwV3dTransformVector(&position, &position, &matrix);
                     position.x += center.x;
                     position.y += center.y;
                     position.z += center.z;
-                    RtQuatRotate(&sprite->rotation, &spinAxis, sCombineSpinAngle, rwCOMBINEREPLACE);
+                    RtQuatRotate(&sprite->rotation, &spinAxis, sCombinePanelRingTilt, rwCOMBINEREPLACE);
                     pscModelSetSpritePosition(sprite, &position.x);
                 }
             }
@@ -1267,7 +1268,7 @@ u32 FUN_00419f20(FclCmbEffWork *work, FclCmbEffCmdNode *node)
                 position.x = 0.0f;
                 position.y = 23.0f;
                 position.z = 550;
-                RwMatrixRotate(&matrix, &spinAxis, sCombineSpinAngle, rwCOMBINEREPLACE);
+                RwMatrixRotate(&matrix, &spinAxis, sCombinePanelRingTilt, rwCOMBINEREPLACE);
                 FUN_0041bee0(item->object, &matrix, rwCOMBINEREPLACE);
                 FUN_0041beb0(item->object, &position, rwCOMBINEPOSTCONCAT);
             }
@@ -1337,7 +1338,7 @@ u32 FUN_0041a3f0(FclCmbEffWork *work, FclCmbEffCmdNode *node)
         sprite = (*panel)->object;
         if (node->frame == i * 2) {
             panels->visibleMask |= 1U << i;
-            (*panel)->flags |= 1;
+            (*panel)->flags |= FCLCMBEFF_ITEM_VISIBLE;
         }
         mask = 1U << i;
         if ((panels->visibleMask & mask) != 0) {
@@ -1418,7 +1419,7 @@ u32 FUN_0041a900(FclCmbEffWork *work, FclCmbEffCmdNode *node)
         position.x = reach * cosf(angles[panels->count - 2].x + (f32)i * angles[panels->count - 2].y);
         position.y = -reach * sinf(angles[panels->count - 2].x + (f32)i * angles[panels->count - 2].y);
         position.z = 0.0f;
-        RwMatrixRotate(&matrix, &spinAxis, sCombineSpinAngle, rwCOMBINEREPLACE);
+        RwMatrixRotate(&matrix, &spinAxis, sCombinePanelRingTilt, rwCOMBINEREPLACE);
         RwV3dTransformVector(&position, &position, &matrix);
         position.x += center.x;
         position.y += center.y;
@@ -1477,7 +1478,7 @@ u32 FUN_0041abc0(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     mdlEffectSetChildPositionVec(item->object, &position.x);
     if (node->frame == 0) {
         FUN_0034fd10(item->object);
-        item->flags |= 1;
+        item->flags |= FCLCMBEFF_ITEM_VISIBLE;
     }
     frame = ++node->frame;
     if (frame >= cmd->duration) {
@@ -1502,7 +1503,7 @@ u32 FUN_0041add0(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     panels = node->item->object;
     for (i = 0; i < panels->count; i++) {
         panel = panels->panel[i];
-        panel->flags &= ~1;
+        panel->flags &= ~FCLCMBEFF_ITEM_VISIBLE;
     }
     return 1;
 }
@@ -1547,13 +1548,13 @@ u32 FUN_0041ae20(FclCmbEffWork *work)
     if (pool->frame == 0x582) {
         for (node = pool->cmds->list.cursor; node != NULL; node = node->next) {
             cmdNode = node->data;
-            if (cmdNode->cmd->handler == 6 || cmdNode->cmd->handler == 7) {
+            if (cmdNode->cmd->handler == FCLCMBEFF_CMD_MOVE || cmdNode->cmd->handler == FCLCMBEFF_CMD_ROTATE) {
                 cmdNode->frame += 1000;
             }
         }
         return 1;
     }
-    if (pool->frame == 400 || (pool->flags & 1) != 0) {
+    if (pool->frame == 400 || (pool->flags & FCLCMBEFF_POOL_FINISHED) != 0) {
         func_00109f60(3, 0);
         return 1;
     }
@@ -1582,7 +1583,7 @@ u32 FUN_0041aff0(FclCmbEffWork *work, FclCmbEffCmdNode *node)
         node->freeCamera ^= 1;
     }
     if (node->freeCamera == 0) {
-        return (work->pool->flags & 1) != 0;
+        return (work->pool->flags & FCLCMBEFF_POOL_FINISHED) != 0;
     }
     work->pool->frame--;
     if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_R1) != 0 ||
@@ -1654,7 +1655,7 @@ void FUN_0041b550(FclCmbEffWork *work)
     node = work->queue->list.head;
     work->script = &DAT_006b2aa0[*(u32 *)node->data];
     work->pool->frame = 0;
-    work->pool->flags &= ~1;
+    work->pool->flags &= ~FCLCMBEFF_POOL_FINISHED;
     nmListRemoveAndFreeNode(work->queue, &work->queue->list, node);
 }
 
@@ -1679,14 +1680,16 @@ u32 FUN_0041b5c0(FclCmbEffWork *work, const FclCmbEffScript *script)
             u32 (*updaters[29])() = {
                 NULL, FUN_00418340, FUN_00418390, func_00418510, FUN_00418880, FUN_00418c10, FUN_00418c70,
                 FUN_00419050, FUN_004195f0, FUN_00419730, FUN_00419790, FUN_004198f0, FUN_00419a30, FUN_00419a70,
-                FUN_00419b00, FUN_00419b20, FUN_00419b40, FUN_00419b80, FUN_00419c10, FUN_00419f20, FUN_0041a2c0,
+                FUN_00419b00, FUN_00419b20, FUN_00419b40, FUN_00419b80, FUN_00419c10,
+                FUN_00419f20, /* FCLCMBEFF_CMD_TILT_PANEL_RING */
+                FUN_0041a2c0,
                 FUN_0041a310, FUN_0041a3f0, func_0041a730, FUN_0041a900, FUN_0041add0, FUN_0041abc0, FUN_0041ae20,
                 FUN_0041aff0
             };
             s16 key;
 
             key = cmd->key.id;
-            if (cmd->key.kind >= 0x40) {
+            if (cmd->key.kind >= FCLCMBEFF_ITEM_SCENE) {
                 key = (u8)cmd->key.kind;
             }
             effect = nmListFindNodeById(pool->self, &pool->self->list, key);
@@ -1713,8 +1716,8 @@ u32 FUN_0041b5c0(FclCmbEffWork *work, const FclCmbEffScript *script)
             K_Assert("fclCombineEffect.c", 0x833);
         }
         if (cmdNode->update(work, cmdNode) != 0) {
-            if ((pool->flags & 2) != 0) {
-                pool->flags &= ~2;
+            if ((pool->flags & FCLCMBEFF_POOL_ABORT) != 0) {
+                pool->flags &= ~FCLCMBEFF_POOL_ABORT;
                 nmListClear(cmds, &cmds->list);
                 break;
             }
@@ -1725,7 +1728,7 @@ u32 FUN_0041b5c0(FclCmbEffWork *work, const FclCmbEffScript *script)
     if (pool->frame >= 0x1fffffff) {
         pool->frame = 0x1fffffff;
     }
-    if ((pool->flags & 1) != 0) {
+    if ((pool->flags & FCLCMBEFF_POOL_FINISHED) != 0) {
         work->script = NULL;
         return 1;
     }
@@ -1740,25 +1743,25 @@ u32 FUN_0041b810(FclCmbEffWork *work)
 
     for (node = work->pool->self->list.cursor; node != NULL; node = node->next) {
         item = node->data;
-        if ((item->flags & 2) != 0 && (item->flags & 1) != 0) {
+        if ((item->flags & FCLCMBEFF_PASS_MAIN) != 0 && (item->flags & FCLCMBEFF_ITEM_VISIBLE) != 0) {
             switch (item->key.kind) {
-            case 1:
+            case FCLCMBEFF_ITEM_EFFECT:
                 FUN_0034fdb0(item->object, 5);
                 if (item->endFrame != 0) {
                     if (mdlEffectGetFrameCount(item->object) < item->endFrame) {
                         continue;
                     }
-                    item->flags &= -2;
+                    item->flags &= ~FCLCMBEFF_ITEM_VISIBLE;
                 }
                 break;
-            case 2:
+            case FCLCMBEFF_ITEM_MESH:
                 FUN_0041bf80(item->object);
                 break;
-            case 6:
+            case FCLCMBEFF_ITEM_PANEL:
                 func_0020ac90(item->object);
                 pscModelDraw(item->object);
                 break;
-            case 3:
+            case FCLCMBEFF_ITEM_MODEL:
                 mdlDraw(item->object);
                 break;
             default:
@@ -1777,20 +1780,20 @@ u32 FUN_0041b950(FclCmbEffWork *work)
 
     for (node = work->pool->self->list.cursor; node != NULL; node = node->next) {
         item = node->data;
-        if ((item->flags & 4) != 0 && (item->flags & 1) != 0) {
+        if ((item->flags & FCLCMBEFF_PASS_3D) != 0 && (item->flags & FCLCMBEFF_ITEM_VISIBLE) != 0) {
             switch (item->key.kind) {
-            case 1:
+            case FCLCMBEFF_ITEM_EFFECT:
                 FUN_0034fdb0(item->object, 2);
                 if (item->endFrame != 0) {
                     if (!(mdlEffectGetFrameCount(item->object) < item->endFrame)) {
-                        item->flags &= ~1;
+                        item->flags &= ~FCLCMBEFF_ITEM_VISIBLE;
                     }
                 }
                 break;
-            case 3:
+            case FCLCMBEFF_ITEM_MODEL:
                 mdlDraw(item->object);
                 break;
-            case 2:
+            case FCLCMBEFF_ITEM_MESH:
                 FUN_0041bf80(item->object);
                 break;
             }
@@ -1807,9 +1810,9 @@ u32 FUN_0041ba60(FclCmbEffWork *work)
 
     for (node = work->pool->self->list.cursor; node != NULL; node = node->next) {
         item = node->data;
-        if ((item->flags & 8) != 0 && (item->flags & 1) != 0) {
+        if ((item->flags & FCLCMBEFF_PASS_2D_LOW) != 0 && (item->flags & FCLCMBEFF_ITEM_VISIBLE) != 0) {
             switch (item->key.kind) {
-            case 2:
+            case FCLCMBEFF_ITEM_MESH:
                 FUN_0041bf80(item->object);
                 break;
             default:
@@ -1840,16 +1843,16 @@ u32 FUN_0041baf0(FclCmbEffWork *work)
     kwlnSetFlags(KWLN_FLAG_3DDRAW, 1);
     for (node = work->pool->self->list.cursor; node != NULL; node = node->next) {
         item = node->data;
-        if ((item->flags & 0x10) != 0 && (item->flags & 1) != 0) {
+        if ((item->flags & FCLCMBEFF_PASS_SP) != 0 && (item->flags & FCLCMBEFF_ITEM_VISIBLE) != 0) {
             switch (item->key.kind) {
-            case 3:
+            case FCLCMBEFF_ITEM_MODEL:
                 mdlDraw(item->object);
                 break;
-            case 6:
+            case FCLCMBEFF_ITEM_PANEL:
                 func_0020ac90(item->object);
                 pscModelDraw(item->object);
                 break;
-            case 2:
+            case FCLCMBEFF_ITEM_MESH:
                 FUN_0041bf80(item->object);
                 break;
             default:

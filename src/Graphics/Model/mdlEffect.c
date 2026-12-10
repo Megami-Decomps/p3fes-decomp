@@ -592,7 +592,7 @@ typedef struct MdlEffectSharedOwner {
  * Its first 0x1C bytes share the layout of EffGeometryBlock; the single-part block owns its material at
  * +0x14 and an owner pointer at +0x28 where this one has the per-part material array. */
 struct EffMultipartBlock {
-    u16 kind; /* +0x00: 5 */
+    u16 kind; /* +0x00: EFF_GEOMETRY_KIND_* bits */
     u8 pad02[2];
     s32 flags; /* +0x04 */
     u16 vertexCount; /* +0x08: vertices per part */
@@ -1430,8 +1430,8 @@ void mdlEffectDrawLayer(u32 layer)
         modelHead = &modelRow[bucket];
         model = *modelHead;
         if (model != NULL) {
-            RpSkyRenderStateSet(2, (void *)test);
-            RpSkyRenderStateSet(3, (void *)alpha);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)test);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)alpha);
             do {
                 FUN_0034c390(model);
                 model = model->next;
@@ -1446,8 +1446,8 @@ void mdlEffectDrawLayer(u32 layer)
             void **head = &callbackRow[bucket];
             callbackItem = *head;
             if (callbackItem != NULL) {
-                RpSkyRenderStateSet(2, (void *)test);
-                RpSkyRenderStateSet(3, (void *)alpha);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)test);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)alpha);
                 do {
                     if (callbackItem->flags & 2) {
                         FUN_00474820(callbackItem->callback, 1, test);
@@ -1470,11 +1470,11 @@ void mdlEffectDrawLayer(u32 layer)
             if (objectItem != NULL) {
                 if (bucket == 0) {
                     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
-                    RpSkyRenderStateSet(3, (void *)0x70003);
+                    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)0x70003);
                 } else {
-                    RpSkyRenderStateSet(3, (void *)alpha);
+                    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)alpha);
                 }
-                RpSkyRenderStateSet(2, (void *)test);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)test);
                 RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
                 do {
                     if (objectItem->drawFlags & 1) {
@@ -1496,8 +1496,8 @@ void mdlEffectDrawLayer(u32 layer)
             void **head = &particleRow[bucket];
             particleItem = *head;
             if (particleItem != NULL) {
-                RpSkyRenderStateSet(2, (void *)test);
-                RpSkyRenderStateSet(3, (void *)alpha);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)test);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)alpha);
                 RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
                 do {
                     ParticleDrawBillboards(particleItem);
@@ -1511,8 +1511,8 @@ void mdlEffectDrawLayer(u32 layer)
             void **head = &distortRow[bucket];
             distortItem = *head;
             if (distortItem != NULL) {
-                RpSkyRenderStateSet(2, (void *)test);
-                RpSkyRenderStateSet(3, (void *)alpha);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)test);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)alpha);
                 do {
                     if (distortItem->drawFlags & 1) {
                         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
@@ -1541,8 +1541,8 @@ void mdlEffectDrawLayer(u32 layer)
             void **head = &filterRow[bucket];
             filterItem = *head;
             if (filterItem != NULL) {
-                RpSkyRenderStateSet(2, (void *)test);
-                RpSkyRenderStateSet(3, (void *)alpha);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)test);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)alpha);
                 RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
                 do {
                     effBlurFilterCopiedDispatch(filterItem);
@@ -1553,8 +1553,8 @@ void mdlEffectDrawLayer(u32 layer)
             head = &secondaryFilterRow[bucket];
             secondaryItem = *head;
             if (secondaryItem != NULL) {
-                RpSkyRenderStateSet(2, (void *)test);
-                RpSkyRenderStateSet(3, (void *)alpha);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)test);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)alpha);
                 RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
                 do {
                     effBlurFilterDirectDispatch(secondaryItem);
@@ -1568,8 +1568,8 @@ void mdlEffectDrawLayer(u32 layer)
         const MdlEffectRenderSetting *setting = &gEffectRenderSettings[restore];
         RwRenderStateSet(setting->state, savedStates[restore]);
     }
-    RpSkyRenderStateSet(2, (void *)0x44);
-    RpSkyRenderStateSet(3, (void *)0x717FB);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)0x717FB);
 }
 
 
@@ -1599,8 +1599,8 @@ void *mdlEffectUpdateBackTask(KwlnTask *task)
   if (RwCameraBeginUpdate(camera) != 0) {
     mdlEffectDrawLayer(MDL_EFFECT_LAYER_BACK);
     if (gMtScene->fldMajorId >= 0xc8) {
-      RpSkyRenderStateSet(2, (void*)0x44);
-      RpSkyRenderStateSet(3, (void*)0x717fb);
+      RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
+      RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
       RwRenderStateSet(rwRENDERSTATEFOGENABLE, (0));
       RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (0));
       RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (0));
@@ -2454,7 +2454,7 @@ EffGeometryBlock *FUN_003234f0(u16 capacity, s32 flags)
     RwFrame *frame;
 
     block = RwMalloc(EFF_PTANK_BLOCK_SIZE, 0x40000);
-    block->kind = 3;
+    block->kind = EFF_GEOMETRY_KIND_VISIBLE | EFF_GEOMETRY_KIND_FROM_SOURCE;
     block->flags = flags;
     block->source.unk08 = 0;
     block->source.sourceId = capacity;
@@ -2493,7 +2493,7 @@ EffGeometryBlock *GeometryCloneBlock(EffGeometryBlock *source)
     RpTriangle *copyTriangle;
     self = source;
 
-    if (self->kind & 2) {
+    if (self->kind & EFF_GEOMETRY_KIND_FROM_SOURCE) {
         copy = FUN_003234f0(self->source.sourceId, self->flags);
         sourceTexture = self->atomic->geometry->matList.materials[0]->texture;
         if (sourceTexture != 0) {
@@ -2533,7 +2533,7 @@ void GeometryBlockDestroy(EffGeometryBlock *block)
 {
     s32 resource = (s32)block->atomic;
     if (resource != 0) {
-        if (block->kind & 2) {
+        if (block->kind & EFF_GEOMETRY_KIND_FROM_SOURCE) {
             thunk_FUN_00491a80(resource);
         } else {
             func_00491a80(resource);
@@ -2721,7 +2721,7 @@ EffMultipartBlock *GeometryCreateMultiPart(s32 partCount, s32 verticesPerPart, s
     light->ambient = lighting.color;
     func_004919b0(atomic, geometry, 0);
     func_00493b60(geometry);
-    clone->kind = 5;
+    clone->kind = EFF_GEOMETRY_KIND_VISIBLE | EFF_GEOMETRY_KIND_DYNAMIC;
     clone->flags = flags;
     clone->vertexCount = verticesPerPart;
     clone->trianglesPerPart = trianglesPerPart;
@@ -10824,10 +10824,10 @@ EffTrackRibbons *FUN_003330e0(u32 count, u32 texture)
     ribbons->slots = ribbons->slotTable;
     model = mdlEffectCreateMultipartStripGeometry(count, texture, kEffectGridIndices3x2, 3, 0x48);
     ribbons->ribbon = model;
-    model->kind = model->kind & 0xfffb;
+    model->kind = model->kind & (u16)~EFF_GEOMETRY_KIND_DYNAMIC;
     model = FUN_00323e10(count, 1, 6, 8, kEffectFanIndices6, 0x48);
     ribbons->cap = model;
-    model->kind = model->kind & 0xfffb;
+    model->kind = model->kind & (u16)~EFF_GEOMETRY_KIND_DYNAMIC;
     for (index = 0; index < (count & 0xffff); index = index + 1) {
         first = ribbons->ribbon;
         if (gEffectTint.a != 0xff) {
@@ -10977,7 +10977,7 @@ void mdlEffectInterpolateRibbonColors(EffTrackRibbons *ribbons, int *colors)
     }
     geometry = work->atomic->geometry;
     RpGeometryUnlock(geometry);
-    if (work->kind & 4) {
+    if (work->kind & EFF_GEOMETRY_KIND_DYNAMIC) {
         geometry->lockedSinceLastInst |= 1;
     }
     cap = ribbons->cap;
@@ -11000,7 +11000,7 @@ void mdlEffectInterpolateRibbonColors(EffTrackRibbons *ribbons, int *colors)
     }
     geometry = cap->atomic->geometry;
     RpGeometryUnlock(geometry);
-    if (cap->kind & 4) {
+    if (cap->kind & EFF_GEOMETRY_KIND_DYNAMIC) {
         geometry->lockedSinceLastInst |= 1;
     }
 }
@@ -11389,13 +11389,13 @@ void mdlEffectUnlockGeometryPair(EffTrackRibbons *ribbons) {
     secondBlock = ribbons->cap;
     secondGeometry = secondBlock->atomic->geometry;
     RpGeometryUnlock(secondGeometry);
-    if (secondBlock->kind & 4) {
+    if (secondBlock->kind & EFF_GEOMETRY_KIND_DYNAMIC) {
         secondGeometry->lockedSinceLastInst = secondGeometry->lockedSinceLastInst | 1;
     }
     firstBlock = ribbons->ribbon;
     firstGeometry = firstBlock->atomic->geometry;
     RpGeometryUnlock(firstGeometry);
-    if (firstBlock->kind & 4) {
+    if (firstBlock->kind & EFF_GEOMETRY_KIND_DYNAMIC) {
         firstGeometry->lockedSinceLastInst = firstGeometry->lockedSinceLastInst | 1;
     }
 }
@@ -11803,7 +11803,7 @@ void ThunderBoltUpdateStrip(u8 *effect)
                 RpGeometry *geometry = geometryBlock->atomic->geometry;
 
                 RpGeometryUnlock(geometry);
-                if ((geometryBlock->kind & 4) != 0) {
+                if ((geometryBlock->kind & EFF_GEOMETRY_KIND_DYNAMIC) != 0) {
                     geometry->lockedSinceLastInst |= 1;
                 }
             }
@@ -11869,9 +11869,9 @@ void ThunderBoltWriteRows(EffThunderInstance *effect)
                     tint.a = 255;
                 }
                 if (params->visible != 0) {
-                    geometry->kind |= 1;
+                    geometry->kind |= EFF_GEOMETRY_KIND_VISIBLE;
                 } else {
-                    geometry->kind &= ~1;
+                    geometry->kind &= ~EFF_GEOMETRY_KIND_VISIBLE;
                 }
                 mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
             }
@@ -12374,7 +12374,7 @@ void ThunderOrbitBoltUpdateStrip(u8 *effect)
                 RpGeometry *geometry = geometryBlock->atomic->geometry;
 
                 RpGeometryUnlock(geometry);
-                if ((geometryBlock->kind & 4) != 0) {
+                if ((geometryBlock->kind & EFF_GEOMETRY_KIND_DYNAMIC) != 0) {
                     geometry->lockedSinceLastInst |= 1;
                 }
             }
@@ -12440,9 +12440,9 @@ void ThunderOrbitBoltWriteRows(EffThunderInstance *effect)
                     tint.a = 255;
                 }
                 if (params->visible != 0) {
-                    geometry->kind |= 1;
+                    geometry->kind |= EFF_GEOMETRY_KIND_VISIBLE;
                 } else {
-                    geometry->kind &= ~1;
+                    geometry->kind &= ~EFF_GEOMETRY_KIND_VISIBLE;
                 }
                 mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
             }
@@ -12942,7 +12942,7 @@ void ThunderPairedUpdateStrip(u8 *effect)
                 RpGeometry *geometry = geometryBlock->atomic->geometry;
 
                 RpGeometryUnlock(geometry);
-                if ((geometryBlock->kind & 4) != 0) {
+                if ((geometryBlock->kind & EFF_GEOMETRY_KIND_DYNAMIC) != 0) {
                     geometry->lockedSinceLastInst |= 1;
                 }
             }
@@ -13003,9 +13003,9 @@ void ThunderPairedWriteRows(EffThunderInstance *effect)
                     tint.a = 255;
                 }
                 if (params->visible != 0) {
-                    geometry->kind |= 1;
+                    geometry->kind |= EFF_GEOMETRY_KIND_VISIBLE;
                 } else {
-                    geometry->kind &= ~1;
+                    geometry->kind &= ~EFF_GEOMETRY_KIND_VISIBLE;
                 }
                 mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
             }
@@ -13314,7 +13314,7 @@ void RingRebuildCircle(EffRingInstance *ring)
         }
         geometry = block->atomic->geometry;
         RpGeometryUnlock(geometry);
-        if (block->kind & 4) {
+        if (block->kind & EFF_GEOMETRY_KIND_DYNAMIC) {
             geometry->lockedSinceLastInst |= 1;
         }
     }
@@ -13354,9 +13354,9 @@ void RingCircleUpdateColor(MdlEffectVectorInstance *ring)
         if (((RpMaterial *)geometry->material)->color.a != 0) {
             FUN_003238d0(geometry, ring, ring->rotation.lane, &ring->scale);
             if (params->geometryFlag) {
-                geometry->kind |= 1;
+                geometry->kind |= EFF_GEOMETRY_KIND_VISIBLE;
             } else {
-                geometry->kind &= ~1;
+                geometry->kind &= ~EFF_GEOMETRY_KIND_VISIBLE;
             }
             mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
         }
@@ -13585,14 +13585,14 @@ void FUN_003387c0(MdlEffectVectorInstance *ring)
         {
             RpGeometry *rwGeometry = sourceBlock->atomic->geometry;
             RpGeometryUnlock(rwGeometry);
-            if (sourceBlock->kind & 4) {
+            if (sourceBlock->kind & EFF_GEOMETRY_KIND_DYNAMIC) {
                 rwGeometry->lockedSinceLastInst |= 1;
             }
         }
         {
             RpGeometry *rwGeometry = geometry->atomic->geometry;
             RpGeometryUnlock(rwGeometry);
-            if (geometry->kind & 4) {
+            if (geometry->kind & EFF_GEOMETRY_KIND_DYNAMIC) {
                 rwGeometry->lockedSinceLastInst |= 1;
             }
         }
@@ -13638,9 +13638,9 @@ void RingUpdateLineSegment(MdlEffectVectorInstance *ring)
             RingInstanceUpdateIfActive(block->sourceInstance);
             FUN_003238d0(geometry, ring, ring->rotation.lane, &ring->scale);
             if (params->geometryFlag) {
-                geometry->kind |= 1;
+                geometry->kind |= EFF_GEOMETRY_KIND_VISIBLE;
             } else {
-                geometry->kind &= ~1;
+                geometry->kind &= ~EFF_GEOMETRY_KIND_VISIBLE;
             }
             mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
         }
@@ -13822,7 +13822,7 @@ void RingRebuildCircleScaled(EffRingInstance *ring)
         }
         geometry = block->atomic->geometry;
         RpGeometryUnlock(geometry);
-        if (block->kind & 4) {
+        if (block->kind & EFF_GEOMETRY_KIND_DYNAMIC) {
             geometry->lockedSinceLastInst |= 1;
         }
     }
@@ -13864,9 +13864,9 @@ void RingScaledCircleUpdateColor(MdlEffectVectorInstance *ring)
         if (((RpMaterial *)geometry->material)->color.a != 0) {
             FUN_003238d0(geometry, ring, ring->rotation.lane, &ring->scale);
             if (params->geometryFlag) {
-                geometry->kind |= 1;
+                geometry->kind |= EFF_GEOMETRY_KIND_VISIBLE;
             } else {
-                geometry->kind &= ~1;
+                geometry->kind &= ~EFF_GEOMETRY_KIND_VISIBLE;
             }
             mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
         }
@@ -14014,7 +14014,7 @@ void FlashRotatingResetGeometry(int instance)
     FUN_00521408((u32)block->atomic->geometry->morphTarget->verts, 0, block->vertexCount * 0xC);
     geometry = block->atomic->geometry;
     RpGeometryUnlock(geometry);
-    if ((block->kind & 4) != 0) {
+    if ((block->kind & EFF_GEOMETRY_KIND_DYNAMIC) != 0) {
         geometry->lockedSinceLastInst = geometry->lockedSinceLastInst | 1;
     }
     for (i = 0; i < count; i++) {
@@ -14312,7 +14312,7 @@ void FlashRotatingEmitQuads(u8 *effect)
     {
         RpGeometry *geometry = geometryBlock->atomic->geometry;
         RpGeometryUnlock(geometry);
-        if (owner->kind & 4) {
+        if (owner->kind & EFF_GEOMETRY_KIND_DYNAMIC) {
             ((RpGeometry *)geometry)->lockedSinceLastInst |= 1;
         }
     }
@@ -14354,9 +14354,9 @@ void FlashRotatingQueueDraw(FlashEffect *effect)
         }
         FUN_003238d0(geometry, effect->position, effect->rotation, effect->scale);
         if (params->geometryFlag) {
-            geometry->kind |= 1;
+            geometry->kind |= EFF_GEOMETRY_KIND_VISIBLE;
         } else {
-            geometry->kind &= ~1;
+            geometry->kind &= ~EFF_GEOMETRY_KIND_VISIBLE;
         }
         mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
     }
@@ -14380,7 +14380,7 @@ void FlashRadialResetGeometry(int input)
     FUN_00521408((u32)geometryBlock->atomic->geometry->morphTarget->verts, 0, geometryBlock->vertexCount * 0xC);
     geometry = geometryBlock->atomic->geometry;
     RpGeometryUnlock(geometry);
-    if ((geometryBlock->kind & 4) != 0) {
+    if ((geometryBlock->kind & EFF_GEOMETRY_KIND_DYNAMIC) != 0) {
         geometry->lockedSinceLastInst = geometry->lockedSinceLastInst | 1;
     }
     for (i = 0; i < count; i++) {
@@ -14710,7 +14710,7 @@ void FlashRadialEmitQuads(FlashEffect *effect)
     {
         RpGeometry *geometry = geometryBlock->atomic->geometry;
         RpGeometryUnlock(geometry);
-        if (geometryBlock->kind & 4) {
+        if (geometryBlock->kind & EFF_GEOMETRY_KIND_DYNAMIC) {
             geometry->lockedSinceLastInst |= 1;
         }
     }
@@ -14752,9 +14752,9 @@ void FlashRadialQueueDraw(FlashEffect *effect)
         }
         FUN_003238d0(geometry, effect->position, effect->rotation, effect->scale);
         if (params->geometryFlag) {
-            geometry->kind |= 1;
+            geometry->kind |= EFF_GEOMETRY_KIND_VISIBLE;
         } else {
-            geometry->kind &= ~1;
+            geometry->kind &= ~EFF_GEOMETRY_KIND_VISIBLE;
         }
         mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
     }
@@ -14778,7 +14778,7 @@ void FlashEvolvingRadialResetGeometry(int input)
     FUN_00521408((u32)geometryBlock->atomic->geometry->morphTarget->verts, 0, geometryBlock->vertexCount * 0xC);
     geometry = geometryBlock->atomic->geometry;
     RpGeometryUnlock(geometry);
-    if ((geometryBlock->kind & 4) != 0) {
+    if ((geometryBlock->kind & EFF_GEOMETRY_KIND_DYNAMIC) != 0) {
         geometry->lockedSinceLastInst = geometry->lockedSinceLastInst | 1;
     }
     for (i = 0; i < count; i++) {
@@ -15104,7 +15104,7 @@ void FlashEvolvingRadialEmitQuads(FlashEffect *effect)
     {
         RpGeometry *geometry = geometryBlock->atomic->geometry;
         RpGeometryUnlock(geometry);
-        if (geometryBlock->kind & 4) {
+        if (geometryBlock->kind & EFF_GEOMETRY_KIND_DYNAMIC) {
             geometry->lockedSinceLastInst |= 1;
         }
     }
@@ -15146,9 +15146,9 @@ void FlashEvolvingRadialQueueDraw(FlashEffect *effect)
         }
         FUN_003238d0(geometry, effect->position, effect->rotation, effect->scale);
         if (params->geometryFlag) {
-            geometry->kind |= 1;
+            geometry->kind |= EFF_GEOMETRY_KIND_VISIBLE;
         } else {
-            geometry->kind &= ~1;
+            geometry->kind &= ~EFF_GEOMETRY_KIND_VISIBLE;
         }
         mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
     }
@@ -15172,7 +15172,7 @@ void FlashDirectionalResetGeometry(int input)
     FUN_00521408((u32)geometryBlock->atomic->geometry->morphTarget->verts, 0, geometryBlock->vertexCount * 0xC);
     geometry = geometryBlock->atomic->geometry;
     RpGeometryUnlock(geometry);
-    if ((geometryBlock->kind & 4) != 0) {
+    if ((geometryBlock->kind & EFF_GEOMETRY_KIND_DYNAMIC) != 0) {
         geometry->lockedSinceLastInst = geometry->lockedSinceLastInst | 1;
     }
     for (i = 0; i < count; i++) {
@@ -15226,7 +15226,7 @@ void FlashDirectionalInitQuadUvs(void *owner, const void *params)
         model = effect->model;
         geometry = model->atomic->geometry;
         RpGeometryUnlock(geometry);
-        if ((model->kind & 4) != 0) {
+        if ((model->kind & EFF_GEOMETRY_KIND_DYNAMIC) != 0) {
             geometry->lockedSinceLastInst = geometry->lockedSinceLastInst | 1;
         }
     }
@@ -15554,7 +15554,7 @@ vertices[1].z = gEffectVuResult.lane[2];
     {
         RpGeometry *geometry = geometryBlock->atomic->geometry;
         RpGeometryUnlock(geometry);
-        if (geometryBlock->kind & 4) ((RpGeometry *)geometry)->lockedSinceLastInst |= 1;
+        if (geometryBlock->kind & EFF_GEOMETRY_KIND_DYNAMIC) ((RpGeometry *)geometry)->lockedSinceLastInst |= 1;
     }
 }
 
@@ -15593,9 +15593,9 @@ void FlashDirectionalQueueDraw(FlashEffect *effect)
         }
         FUN_003238d0(geometry, effect->position, effect->rotation, effect->scale);
         if (params->geometryFlag) {
-            geometry->kind |= 1;
+            geometry->kind |= EFF_GEOMETRY_KIND_VISIBLE;
         } else {
-            geometry->kind &= ~1;
+            geometry->kind &= ~EFF_GEOMETRY_KIND_VISIBLE;
         }
         mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
     }
@@ -15620,7 +15620,7 @@ void FlashTexturedResetGeometry(int input)
     FUN_00521408((u32)geometryBlock->atomic->geometry->morphTarget->verts, 0, geometryBlock->vertexCount * 0xC);
     geometry = geometryBlock->atomic->geometry;
     RpGeometryUnlock(geometry);
-    if ((geometryBlock->kind & 4) != 0) {
+    if ((geometryBlock->kind & EFF_GEOMETRY_KIND_DYNAMIC) != 0) {
         geometry->lockedSinceLastInst = geometry->lockedSinceLastInst | 1;
     }
     for (i = 0; i < count; i++) {
@@ -15674,7 +15674,7 @@ void FlashTexturedInitQuadUvs(void *owner, const void *params)
         model = effect->model;
         geometry = model->atomic->geometry;
         RpGeometryUnlock(geometry);
-        if ((model->kind & 4) != 0) {
+        if ((model->kind & EFF_GEOMETRY_KIND_DYNAMIC) != 0) {
             geometry->lockedSinceLastInst = geometry->lockedSinceLastInst | 1;
         }
     }
@@ -15974,7 +15974,7 @@ vertices[3].z = gEffectVuResult.lane[2];
     {
         RpGeometry *geometry = geometryBlock->atomic->geometry;
         RpGeometryUnlock(geometry);
-        if (geometryBlock->kind & 4) ((RpGeometry *)geometry)->lockedSinceLastInst |= 1;
+        if (geometryBlock->kind & EFF_GEOMETRY_KIND_DYNAMIC) ((RpGeometry *)geometry)->lockedSinceLastInst |= 1;
     }
 }
 
@@ -16013,9 +16013,9 @@ void FlashTexturedQueueDraw(FlashEffect *effect)
         }
         FUN_003238d0(geometry, effect->position, effect->rotation, effect->scale);
         if (params->geometryFlag) {
-            geometry->kind |= 1;
+            geometry->kind |= EFF_GEOMETRY_KIND_VISIBLE;
         } else {
-            geometry->kind &= ~1;
+            geometry->kind &= ~EFF_GEOMETRY_KIND_VISIBLE;
         }
         mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
     }
@@ -16039,7 +16039,7 @@ void FlashCenteredStripResetGeometry(int input)
     FUN_00521408((u32)geometryBlock->atomic->geometry->morphTarget->verts, 0, geometryBlock->vertexCount * 0xC);
     geometry = geometryBlock->atomic->geometry;
     RpGeometryUnlock(geometry);
-    if ((geometryBlock->kind & 4) != 0) {
+    if ((geometryBlock->kind & EFF_GEOMETRY_KIND_DYNAMIC) != 0) {
         geometry->lockedSinceLastInst = geometry->lockedSinceLastInst | 1;
     }
     for (i = 0; i < count; i++) {
@@ -16093,7 +16093,7 @@ void FlashCenteredStripInitQuadUvs(void *owner, const void *params)
         model = effect->model;
         geometry = model->atomic->geometry;
         RpGeometryUnlock(geometry);
-        if ((model->kind & 4) != 0) {
+        if ((model->kind & EFF_GEOMETRY_KIND_DYNAMIC) != 0) {
             geometry->lockedSinceLastInst = geometry->lockedSinceLastInst | 1;
         }
     }
@@ -16411,7 +16411,7 @@ particleData[5] = particleData[5] + particleData[6];
     {
         RpGeometry *geometry = geometryBlock->atomic->geometry;
         RpGeometryUnlock(geometry);
-        if (geometryBlock->kind & 4) ((RpGeometry *)geometry)->lockedSinceLastInst |= 1;
+        if (geometryBlock->kind & EFF_GEOMETRY_KIND_DYNAMIC) ((RpGeometry *)geometry)->lockedSinceLastInst |= 1;
     }
 }
 
@@ -16450,9 +16450,9 @@ void FlashCenteredStripQueueDraw(FlashEffect *effect)
         }
         FUN_003238d0(geometry, effect->position, effect->rotation, effect->scale);
         if (params->geometryFlag) {
-            geometry->kind |= 1;
+            geometry->kind |= EFF_GEOMETRY_KIND_VISIBLE;
         } else {
-            geometry->kind &= ~1;
+            geometry->kind &= ~EFF_GEOMETRY_KIND_VISIBLE;
         }
         mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
     }
@@ -16476,7 +16476,7 @@ void FlashBoxResetGeometry(int input)
     FUN_00521408((u32)geometryBlock->atomic->geometry->morphTarget->verts, 0, geometryBlock->vertexCount * 0xC);
     geometry = geometryBlock->atomic->geometry;
     RpGeometryUnlock(geometry);
-    if ((geometryBlock->kind & 4) != 0) {
+    if ((geometryBlock->kind & EFF_GEOMETRY_KIND_DYNAMIC) != 0) {
         geometry->lockedSinceLastInst = geometry->lockedSinceLastInst | 1;
     }
     for (i = 0; i < count; i++) {
@@ -16788,7 +16788,7 @@ particleData[5] = particleData[5] + particleData[6];
     {
         RpGeometry *geometry = geometryBlock->atomic->geometry;
         RpGeometryUnlock(geometry);
-        if (geometryBlock->kind & 4) ((RpGeometry *)geometry)->lockedSinceLastInst |= 1;
+        if (geometryBlock->kind & EFF_GEOMETRY_KIND_DYNAMIC) ((RpGeometry *)geometry)->lockedSinceLastInst |= 1;
     }
 }
 #pragma pop
@@ -16828,9 +16828,9 @@ void FlashBoxQueueDraw(FlashEffect *effect)
         }
         FUN_003238d0(geometry, effect->position, effect->rotation, effect->scale);
         if (params->geometryFlag) {
-            geometry->kind |= 1;
+            geometry->kind |= EFF_GEOMETRY_KIND_VISIBLE;
         } else {
-            geometry->kind &= ~1;
+            geometry->kind &= ~EFF_GEOMETRY_KIND_VISIBLE;
         }
         mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
     }
@@ -16854,7 +16854,7 @@ void FlashAgedBoxResetGeometry(int input)
     FUN_00521408((u32)geometryBlock->atomic->geometry->morphTarget->verts, 0, geometryBlock->vertexCount * 0xC);
     geometry = geometryBlock->atomic->geometry;
     RpGeometryUnlock(geometry);
-    if ((geometryBlock->kind & 4) != 0) {
+    if ((geometryBlock->kind & EFF_GEOMETRY_KIND_DYNAMIC) != 0) {
         geometry->lockedSinceLastInst = geometry->lockedSinceLastInst | 1;
     }
     for (i = 0; i < count; i++) {
@@ -16908,7 +16908,7 @@ void FlashAgedBoxInitQuadUvs(void *owner, const void *params)
         model = effect->model;
         geometry = model->atomic->geometry;
         RpGeometryUnlock(geometry);
-        if ((model->kind & 4) != 0) {
+        if ((model->kind & EFF_GEOMETRY_KIND_DYNAMIC) != 0) {
             geometry->lockedSinceLastInst = geometry->lockedSinceLastInst | 1;
         }
     }
@@ -17247,7 +17247,7 @@ void FlashAgedBoxEmitQuads(u8 *effect)
     {
         RpGeometry *geometry = geometryBlock->atomic->geometry;
         RpGeometryUnlock(geometry);
-        if (geometryBlock->kind & 4) geometry->lockedSinceLastInst |= 1;
+        if (geometryBlock->kind & EFF_GEOMETRY_KIND_DYNAMIC) geometry->lockedSinceLastInst |= 1;
     }
 }
 
@@ -17286,9 +17286,9 @@ void FlashAgedBoxQueueDraw(FlashEffect *effect)
         }
         FUN_003238d0(geometry, effect->position, effect->rotation, effect->scale);
         if (params->geometryFlag) {
-            geometry->kind |= 1;
+            geometry->kind |= EFF_GEOMETRY_KIND_VISIBLE;
         } else {
-            geometry->kind &= ~1;
+            geometry->kind &= ~EFF_GEOMETRY_KIND_VISIBLE;
         }
         mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
     }
@@ -17312,7 +17312,7 @@ void FlashTexturedStripResetGeometry(int input)
     FUN_00521408((u32)geometryBlock->atomic->geometry->morphTarget->verts, 0, geometryBlock->vertexCount * 0xC);
     geometry = geometryBlock->atomic->geometry;
     RpGeometryUnlock(geometry);
-    if ((geometryBlock->kind & 4) != 0) {
+    if ((geometryBlock->kind & EFF_GEOMETRY_KIND_DYNAMIC) != 0) {
         geometry->lockedSinceLastInst = geometry->lockedSinceLastInst | 1;
     }
     for (i = 0; i < count; i++) {
@@ -17420,7 +17420,7 @@ void FlashTexturedStripInitQuadUvs(void *owner, const void *params)
         model = effect->model;
         geometry = model->atomic->geometry;
         RpGeometryUnlock(geometry);
-        if ((model->kind & 4) != 0) {
+        if ((model->kind & EFF_GEOMETRY_KIND_DYNAMIC) != 0) {
             geometry->lockedSinceLastInst = geometry->lockedSinceLastInst | 1;
         }
     }
@@ -17964,7 +17964,7 @@ void FlashTexturedStripEmitQuads(FlashEffect *effect)
     {
         RpGeometry *geometry = geometryBlock->atomic->geometry;
         RpGeometryUnlock(geometry);
-        if (geometryBlock->kind & 4) geometry->lockedSinceLastInst |= 1;
+        if (geometryBlock->kind & EFF_GEOMETRY_KIND_DYNAMIC) geometry->lockedSinceLastInst |= 1;
     }
     if (gPads[HPAD_PORT_2].btn.pressed & HPAD_BTN_CIRCLE) {
         RwV3d *debugVertices = geometryBlock->atomic->geometry->morphTarget->verts;
@@ -18125,9 +18125,9 @@ void FlashTexturedStripQueueDraw(FlashEffect *effect)
         }
         FUN_003238d0(geometry, effect->position, effect->rotation, effect->scale);
         if (params->geometryFlag) {
-            geometry->kind |= 1;
+            geometry->kind |= EFF_GEOMETRY_KIND_VISIBLE;
         } else {
-            geometry->kind &= ~1;
+            geometry->kind &= ~EFF_GEOMETRY_KIND_VISIBLE;
         }
         mdlEffectQueueGeometryBlock(geometry, params->tint.opacity.resourceId.half[0]);
         if (iGpffff9d4c == 0) {
@@ -18422,7 +18422,7 @@ void FunnelWindInitEntries(MdlEffectMultipartBlock *instance, const MdlRuntimeSt
     model = instance->geometry;
     geometry = model->atomic->geometry;
     RpGeometryUnlock(geometry);
-    if ((model->kind & 4) != 0) {
+    if ((model->kind & EFF_GEOMETRY_KIND_DYNAMIC) != 0) {
       geometry->lockedSinceLastInst |= 1;
     }
   }
@@ -18722,7 +18722,7 @@ void FunnelWindUpdateStrip(WindEffect *effect)
     }
     geometry = geometryBlock->atomic->geometry;
     RpGeometryUnlock(geometry);
-    if ((geometryBlock->kind & 4) != 0) {
+    if ((geometryBlock->kind & EFF_GEOMETRY_KIND_DYNAMIC) != 0) {
         geometry->lockedSinceLastInst |= 1;
     }
 }
@@ -18801,9 +18801,9 @@ void FunnelWindPackColors(MdlEffectVectorInstance *effect)
         }
         FUN_003244c0(geometry, effect, effect->rotation.lane, &effect->scale);
         if (params->drawFlag != 0) {
-            geometry->kind |= 1;
+            geometry->kind |= EFF_GEOMETRY_KIND_VISIBLE;
         } else {
-            geometry->kind &= ~1;
+            geometry->kind &= ~EFF_GEOMETRY_KIND_VISIBLE;
         }
         FUN_003243d0(geometry, params->tint.opacity.resourceId.half[0]);
     }
@@ -19250,7 +19250,7 @@ void FallingFunnelWindUpdateStrip(WindEffect *effect)
     }
     geometry = geometryBlock->atomic->geometry;
     RpGeometryUnlock(geometry);
-    if ((geometryBlock->kind & 4) != 0) {
+    if ((geometryBlock->kind & EFF_GEOMETRY_KIND_DYNAMIC) != 0) {
         geometry->lockedSinceLastInst |= 1;
     }
 }
@@ -19314,9 +19314,9 @@ void FallingFunnelWindPackColors(MdlEffectVectorInstance *effect)
         }
         FUN_003244c0(geometry, effect, effect->rotation.lane, &effect->scale);
         if (params->drawFlag != 0) {
-            geometry->kind |= 1;
+            geometry->kind |= EFF_GEOMETRY_KIND_VISIBLE;
         } else {
-            geometry->kind &= ~1;
+            geometry->kind &= ~EFF_GEOMETRY_KIND_VISIBLE;
         }
         FUN_003243d0(geometry, params->tint.opacity.resourceId.half[0]);
     }
@@ -19434,7 +19434,7 @@ void SpiralWindInitEntries(MdlEffectMultipartBlock *instance, const MdlRuntimeSt
     model = instance->geometry;
     geometry = model->atomic->geometry;
     RpGeometryUnlock(geometry);
-    if ((model->kind & 4) != 0) {
+    if ((model->kind & EFF_GEOMETRY_KIND_DYNAMIC) != 0) {
       geometry->lockedSinceLastInst |= 1;
     }
   }
@@ -19729,7 +19729,7 @@ void SpiralWindUpdateStrip(WindEffect *effect)
     }
     geometry = geometryBlock->atomic->geometry;
     RpGeometryUnlock(geometry);
-    if ((geometryBlock->kind & 4) != 0) {
+    if ((geometryBlock->kind & EFF_GEOMETRY_KIND_DYNAMIC) != 0) {
         geometry->lockedSinceLastInst |= 1;
     }
 }
@@ -19793,9 +19793,9 @@ void SpiralWindPackColors(MdlEffectVectorInstance *effect)
         }
         FUN_003244c0(geometry, effect, effect->rotation.lane, &effect->scale);
         if (params->drawFlag != 0) {
-            geometry->kind |= 1;
+            geometry->kind |= EFF_GEOMETRY_KIND_VISIBLE;
         } else {
-            geometry->kind &= ~1;
+            geometry->kind &= ~EFF_GEOMETRY_KIND_VISIBLE;
         }
         FUN_003243d0(geometry, params->tint.opacity.resourceId.half[0]);
     }
@@ -20273,14 +20273,14 @@ void EffSpriteUpdate(u8 *instance)
         RpGeometry *geometry = owner->atomic->geometry;
 
         RpGeometryUnlock(geometry);
-        if (owner->kind & 4) {
+        if (owner->kind & EFF_GEOMETRY_KIND_DYNAMIC) {
             geometry->lockedSinceLastInst |= 1;
         }
     }
     if (sprite->params.geometryFlag != 0) {
-        model->kind |= 1;
+        model->kind |= EFF_GEOMETRY_KIND_VISIBLE;
     } else {
-        model->kind &= ~1;
+        model->kind &= ~EFF_GEOMETRY_KIND_VISIBLE;
     }
     mdlEffectQueueGeometryBlock(model, sprite->params.tint.opacity.resourceId.half[0]);
 }
@@ -20336,8 +20336,8 @@ u32 mdlEffectCreateGridForRecord(const f32 (*matrix)[4])
     memcpy(&work->matrix, matrix, sizeof(work->matrix));
     model = FUN_00323e10(0xd, 4, 2, 4, kEffectQuadIndicesZOrder, 0x4c);
     work->model = model;
-    model->kind = model->kind & 0xfffe;
-    work->model->kind = work->model->kind & 0xfffb;
+    model->kind = model->kind & (u16)~EFF_GEOMETRY_KIND_VISIBLE;
+    work->model->kind = work->model->kind & (u16)~EFF_GEOMETRY_KIND_DYNAMIC;
     RpGeometryLock(work->model->atomic->geometry, 8);
     colors = (u32*)work->model->atomic->geometry->preLitLum;
     for (index = 0; index < 0x34; index = index + 1) {
@@ -20350,7 +20350,7 @@ u32 mdlEffectCreateGridForRecord(const f32 (*matrix)[4])
     model = work->model;
     geometry = model->atomic->geometry;
     RpGeometryUnlock(geometry);
-    if ((model->kind & 4) != 0) {
+    if ((model->kind & EFF_GEOMETRY_KIND_DYNAMIC) != 0) {
         geometry->lockedSinceLastInst = geometry->lockedSinceLastInst | 1;
     }
     return raw;
@@ -20627,7 +20627,7 @@ void mdlEffectRenderFlares(MdlEffectFlareInstance *instance)
         }
         lockedGeometry = geometry->atomic->geometry;
         RpGeometryUnlock(lockedGeometry);
-        if (geometry->kind & 4) {
+        if (geometry->kind & EFF_GEOMETRY_KIND_DYNAMIC) {
             lockedGeometry->lockedSinceLastInst |= 1;
         }
         RwFrameTransform(geometry->frame, RwFrameGetLTM(kwlnGetMainCamera()->object.object.parent), rwCOMBINEREPLACE);
@@ -21185,21 +21185,21 @@ void mdlEffectDrawProjectedBillboard(MdlEffectChainBody *body,u32 *handle)
   FUN_004d81b0(2,&savedState);
   RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (*handle));
   mdlFileEmitMaskedFrame1Packet();
-  RpSkyRenderStateSet(2, (void*)0x44);
-  RpSkyRenderStateSet(3, (void*)0x31001);
+  RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
+  RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x31001);
   mdlEffectBuildRectQuad(&body->params, &quadBuffer);
   RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, (RwIm2DVertex *)(quadBuffer), 4, gEffectQuadIndices, 6);
   mdlFileRestoreFrame1Packet();
-  RpSkyRenderStateSet(2, (void*)(savedState | 0x10));
+  RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)(savedState | 0x10));
   projected = mdlEffectProjectBillboardQuad(&body->params, projectedBuffer);
   if (projected != 0) {
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (gEffectScreenCapture.raster));
-    RpSkyRenderStateSet(3, (void*)0x31001);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x31001);
     FUN_003295c0(0x6fc009fc00a);
     RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, projectedBuffer, 4, gEffectQuadIndices, 6);
     FUN_00329630();
   }
-  RpSkyRenderStateSet(2, (void*)savedState);
+  RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)savedState);
 }
 
 
@@ -21459,7 +21459,7 @@ void FUN_00349a30(int object)
     if ((color->a > 0) &&
         ((projected = mdlEffectProjectBillboardQuad(color, buffer)) != 0)) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gEffectScreenCapture.raster);
-        RpSkyRenderStateSet(3, (void*)0x31001);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x31001);
         FUN_003295c0(0x6fc009fc00a);
         RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, buffer, 4, gEffectQuadIndices, 6);
         FUN_00329630();
@@ -21549,21 +21549,21 @@ void effBlurFilterDrawRefPass(int object)
         FUN_004d81b0(2, &savedState);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (*handle));
         mdlFileEmitMaskedFrame1Packet();
-        RpSkyRenderStateSet(2, (void*)0x44);
-        RpSkyRenderStateSet(3, (void*)0x31001);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x31001);
         mdlEffectBuildRectQuad(&state->color, quadBuffer);
         RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, (RwIm2DVertex *)(quadBuffer), 4, gEffectQuadIndices, 6);
         mdlFileRestoreFrame1Packet();
-        RpSkyRenderStateSet(2, (void*)(savedState | 0x10));
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)(savedState | 0x10));
         projected = mdlEffectProjectBillboardQuad(&state->color, projectedBuffer);
         if (projected != 0) {
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (gEffectScreenCapture.raster));
-            RpSkyRenderStateSet(3, (void*)0x31001);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x31001);
             FUN_003295c0(0x6fc009fc00a);
             RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, projectedBuffer, 4, gEffectQuadIndices, 6);
             FUN_00329630();
         }
-        RpSkyRenderStateSet(2, (void*)savedState);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)savedState);
     }
 }
 
@@ -21864,7 +21864,7 @@ void effBlurFilterDrawOverlay(int object)
     if (color->a > 0) {
         mdlEffectBuildOffsetQuad(color, buffer);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gEffectScreenCapture.raster);
-        RpSkyRenderStateSet(3, (void*)0x31001);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x31001);
         FUN_003295c0(0x6fc009fc00a);
         RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, buffer, 4, gEffectQuadIndices, 6);
         FUN_00329630();
@@ -22047,7 +22047,7 @@ void effBlurFilterDrawAux(int object)
     if (color->a > 0) {
         mdlEffectBuildDirectRectQuad(color, buffer);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
-        RpSkyRenderStateSet(3, (void*)0x31001);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x31001);
         RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, buffer, 4, gEffectQuadIndices, 6);
     }
 }
@@ -22131,8 +22131,8 @@ void effBlurFilterDrawPassB(int object)
         FUN_004d81b0(2, &savedState);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (*handle));
         mdlFileEmitMaskedFrame1Packet();
-        RpSkyRenderStateSet(2, (void*)0x44);
-        RpSkyRenderStateSet(3, (void*)0x31001);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x31001);
         mdlEffectBuildDirectRectQuad((u8 *)&state->color, quadBuffer[0]);
         quadBuffer[0][4] = 0.0f;
         quadBuffer[0][5] = 0.0f;
@@ -22144,12 +22144,12 @@ void effBlurFilterDrawPassB(int object)
         quadBuffer[3][5] = 0.0f;
         RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, (RwIm2DVertex *)(quadBuffer), 4, gEffectQuadIndices, 6);
         mdlFileRestoreFrame1Packet();
-        RpSkyRenderStateSet(2, (void*)(savedState | 0x10));
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)(savedState | 0x10));
         mdlEffectBuildDirectRectQuad(&state->color, projectedBuffer);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (0));
-        RpSkyRenderStateSet(3, (void*)0x31001);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x31001);
         RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, projectedBuffer, 4, gEffectQuadIndices, 6);
-        RpSkyRenderStateSet(2, (void*)savedState);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)savedState);
     }
 }
 
@@ -24179,13 +24179,13 @@ void DistortParticleDrawSky(DistortParticleInstance *instance, DistortParticleRe
         texture = mdlEffectGetTexture(MDL_EFFECT_TEX_DISTORT);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texture->raster);
         mdlFileEmitMaskedFrame1Packet();
-        RpSkyRenderStateSet(2, (void *)0x44);
-        RpSkyRenderStateSet(3, (void *)0x31001);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)0x31001);
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)quad, 4);
         mdlFileRestoreFrame1Packet();
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, instance->texture->raster);
         mdlFileEmitClamp1Packet(0);
-        RpSkyRenderStateSet(2, (void *)(savedState | 0x10));
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)(savedState | 0x10));
         scrollX = instance->header.xScroll.scalar;
         scrollY = instance->header.yScroll.scalar;
         quad[0].u = scrollX;
@@ -24201,11 +24201,11 @@ void DistortParticleDrawSky(DistortParticleInstance *instance, DistortParticleRe
         break;
     }
     case 1:
-        RpSkyRenderStateSet(2, (void *)0x42);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)0x42);
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)quad, 4);
         break;
     }
-    RpSkyRenderStateSet(2, (void *)savedState);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)savedState);
 }
 
 
@@ -24699,7 +24699,7 @@ MdlEffectGlowWork *mdlEffectCreateScreenSprite(MdlEffectSpawnSource *object)
     memcpy(&work->params, mdlEffectResolveRelPtrA(object), sizeof(work->params));
     model = FUN_003233a0(1, 2, 4, kEffectQuadIndicesZOrder, 0x4c);
     work->geometry = model;
-    model->kind &= 0xfffb;
+    model->kind &= (u16)~EFF_GEOMETRY_KIND_DYNAMIC;
     colors = (u32*)work->geometry->atomic->geometry->preLitLum;
     colors[0] = 0xffffffff;
     colors[1] = 0xffffffff;
@@ -25030,13 +25030,13 @@ void mdlEffectUpdateScreenSprite(u8 *instance)
             RpGeometry *geometry = owner->atomic->geometry;
 
             RpGeometryUnlock(geometry);
-            if (owner->kind & 4) {
+            if (owner->kind & EFF_GEOMETRY_KIND_DYNAMIC) {
                 geometry->lockedSinceLastInst |= 1;
             }
         }
         cameraMatrix = &((RwFrame *)kwlnGetMainCamera()->object.object.parent)->modelling;
         RwFrameTransform(model->frame, cameraMatrix, rwCOMBINEREPLACE);
-        model->kind &= ~1;
+        model->kind &= ~EFF_GEOMETRY_KIND_VISIBLE;
         layer = kwlnGetDrawLayer();
         kwlnSetDrawLayer(MDL_EFFECT_LAYER_2D);
         mdlEffectQueueGeometryBlock(model, glow->params.tint.opacity.resourceId.half[0]);
@@ -25090,8 +25090,8 @@ s32 mdlEffectCaptureCrossfadeDisplay(MdlEffectCameraTexture *texture)
     raster = (RwRaster *)FUN_004e3630();
     textureWidth = 640.0f / (f32)raster->width;
     textureHeight = 448.0f / (f32)raster->height;
-    RpSkyRenderStateSet(2, (void*)0x2024);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x2024);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (0));
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (0));
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (0));
@@ -25181,8 +25181,8 @@ void mdlEffectDrawCameraFade(MdlEffectCameraTexture *overlay)
 
     textureHandle = (u32)overlay->camera->frameBuffer;
 
-    RpSkyRenderStateSet(2, (void*)0x44);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
 
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
@@ -25445,7 +25445,7 @@ FlashRandomStateBlock *FlashRandomCreateBlock(const MdlEffectGradientParams *par
     header->allocation = allocation;
     geometry = FUN_003233a0((u16)count, 4, 6, kEffectGridIndices3x2, 0x48);
     state->geometry = geometry;
-    geometry->kind &= ~1;
+    geometry->kind &= ~EFF_GEOMETRY_KIND_VISIBLE;
     count = params->count;
     row = (FlashGradientPrelight *)state->geometry->atomic->geometry->preLitLum;
     colorA = params->colorA;
@@ -25737,7 +25737,7 @@ void FlashRandomQueueDraw(FlashRandomState *state)
                 RpGeometry *geometry = geometryBlock->atomic->geometry;
 
                 RpGeometryUnlock(geometry);
-                if ((geometryBlock->kind & 4) != 0) {
+                if ((geometryBlock->kind & EFF_GEOMETRY_KIND_DYNAMIC) != 0) {
                     geometry->lockedSinceLastInst |= 1;
                 }
             }
@@ -27201,10 +27201,10 @@ void FUN_003569e0(const MdlEffectMotionRequest* request)
                 unit->animFlags |= 8;
                 if (!suppress) {
                     if (!command->skipReset)
-                        FUN_00287cf0(unit, 4);
+                        FUN_00287cf0(unit, BTLUNIT_MODEL_CUE_HOLD);
                     btlUnitAnimate(unit, command->animation, command->blendFrames,
                                    command->speed, command->mode);
-                    FUN_00287b20(unit, 4);
+                    FUN_00287b20(unit, BTLUNIT_MODEL_CUE_HOLD);
                 }
             }
         }

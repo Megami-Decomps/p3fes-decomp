@@ -290,7 +290,7 @@ void* K_FldUnit_LoadPcModel(s32 charId)
             type = 9;
             id = 0x108;
         }
-        else if (datGetFlag(0xa89) == true)
+        else if (datGetFlag(FLG_CLND_DAY_OFF) == true)
         {
             if (FUN_0017e480(6, 1, 9, 0x1e) == true)
             {
@@ -720,11 +720,11 @@ s32 K_FldUnit_SetupPcUnits(void)
     }
     if ((gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING) || K_Scene_IsRandomDungeonFloor() == 1)
     {
-        func_00434f60(0);
+        func_00434f60(Y_FOLLOWER_FORMATION_GATHER);
     }
     else
     {
-        func_00434f60(1);
+        func_00434f60(Y_FOLLOWER_FORMATION_SINGLE_FILE);
     }
     if (K_FldDungeon_GetFloorEffect() == FLDDUNGEON_FLOOR_EFFECT_PARTY_SPLIT)
     {
@@ -1464,11 +1464,11 @@ void K_FldUnit_RestorePcUnits(s32 isDungeon)
     }
     if (K_Scene_IsRandomDungeonFloor() == 1)
     {
-        func_00434f60(0);
+        func_00434f60(Y_FOLLOWER_FORMATION_GATHER);
     }
     else
     {
-        func_00434f60(1);
+        func_00434f60(Y_FOLLOWER_FORMATION_SINGLE_FILE);
     }
 }
 #pragma opt_loop_invariants off

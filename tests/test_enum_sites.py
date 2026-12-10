@@ -524,8 +524,7 @@ class Replacer(unittest.TestCase):
         self.assertEqual(movies["HSFD_ORPHEUSAWAKENING"], movies["HSFD_P3CT005"])  # the older alias of id 7
         self.assertEqual(E.FAMILIES["hsfdid"].name_of(7), "HSFD_P3CT005")
         self.assertEqual(sorted(E.parse_enum("include/Kernel/Kwln/kwlnTask.h", "KwlnTaskScope").values()), [0, 1, 2, 3])
-        prio = E.parse_defines("include/Kernel/Kwln/kwlnTask.h", "KWLN_PRIO_(?!GATE|DRAW_FIRST|DRAW_END)")
-        self.assertEqual(sorted(prio.values()), [4196, 5231, 5241, 5243, 5245, 5276, 6320, 6323, 6335, 7379, 7396])
+        self.assertEqual(sorted(E.FAMILIES["kwlnprio"].by_value), [4196, 5231, 5241, 5243, 5245, 5276, 6320, 6323, 6335, 7379, 7396])
         self.assertEqual(E.parse_defines("include/Kernel/Kwln/kwln.h", "KWLN_FLAG_")["KWLN_FLAG_HOLD_DRAW_TASKS"], 0x80000000)
         self.assertEqual(E.FAMILIES["kwlnflag"].name_of(0x80000000), "KWLN_FLAG_HOLD_DRAW_TASKS")
         self.assertEqual(sorted(E.parse_enum("include/h_pad.h", "HPadMainMode").values()), [0, 1, 2, 3])
@@ -599,6 +598,50 @@ class Replacer(unittest.TestCase):
             got.append((src[a:b], E.replacement(rr, rr["family"], rr["kind"], src[a:b])))
         self.assertEqual(sorted(got, key=lambda x: x[0]), [("-1", "H_MEMCARD_RESULT_NOT_PS2_CARD"), ("-12", None), ("-3", "H_MEMCARD_RESULT_IO_ERROR"),
                                                            ("-7", "H_MEMCARD_RESULT_ERROR_NEG7"), ("0", "H_MEMCARD_RESULT_BUSY"), ("100", "H_MEMCARD_RESULT_DONE")])
+
+    def test_r2_review_corrections_are_encoded_in_the_headers(self):
+        terms = E.parse_enum("include/Main/Battle/Data/datScript.h", "DatScriptTerm")
+        self.assertEqual(list(terms.values()), list(range(1, 35)))
+        self.assertEqual([terms["DATSCRIPT_TERM_" + side + "_" + stat]
+                          for side in ("SOURCE", "TARGET") for stat in ("EVASION", "DEFENSE")], [29, 30, 31, 32])
+        bcm = "include/Main/Battle/Cmd/bcm_ids.h"
+        states = E.parse_enum(bcm, "BcmMenuState")
+        self.assertEqual([states["BCM_STATE_" + suffix] for suffix in
+                          ("FUSION_SPELL_MESSAGE", "TACTICS_TUTORIAL", "BASIC_TUTORIAL")], [9, 10, 11])
+        self.assertEqual(E.parse_enum(bcm, "BcmWheelEntry")["BCM_WHEEL_OPERATION"], 3)
+        self.assertEqual(E.FAMILIES["btlcommand"].name_of(13), "BTL_COMMAND_RUSH")
+        self.assertEqual(E.FAMILIES["r2maestroprio"].name_of(0x18bd), "KWLN_PRIO_MAESTRO_18BD")
+        fcl = "include/Event/Fcl/fclRound2Ids.h"
+        self.assertEqual(E.parse_enum(fcl, "FclCmbEffCmdId")["FCLCMBEFF_CMD_TILT_PANEL_RING"], 19)
+        self.assertEqual(E.parse_enum(fcl, "FclCombineLoadAsset")["FCL_LOAD_SCENE"], 4)
+        self.assertEqual(E.parse_enum(fcl, "FclShopLoadAsset")["FCL_SHOP_LOAD_MESSAGE_WINDOW"], 4)
+        self.assertEqual(E.parse_enum(fcl, "FclShopLoadAsset")["FCL_SHOP_LOAD_SCENE"], 5)
+
+    def test_flag_bank_matches_only_the_indexed_flag_argument(self):
+        src = ("datGetFlag(socialLink + /* bank */ 0x900); datSetFlag(linkId + 0x9d0, 1);\n"
+               "datGetFlag(resource->talkB->iconFlag + 0x940);\n"
+               "datGetFlag(otherIdx + 0x900); datGetFlag(0x900);\n"
+               "datSetFlag(offset, socialLink + 0x900); evaluate(socialLink + 0x900);\n")
+        m = E.mask_text(src)
+        rules = [r for r in E.RULES if r["name"] == "comuflagbank-link-call"]
+        got = [(src[a:b], E.replacement(r, r["family"], r["kind"], s))
+               for r, a, b, s in E.find_calls("src/comuFunction.c", src, m, rules)]
+        self.assertEqual(got, [("0x900", "FLG_COMU_REVERSED_BASE"), ("0x9d0", "FLG_COMU_CALLED_BASE"),
+                               ("0x940", "FLG_COMU_BROKEN_BASE")])
+
+    def test_formula_switch_does_not_harvest_nested_element_cases(self):
+        src = ("float datScriptEvalTerm(int term, int element) {\n"
+               "  switch (term) {\n"
+               "    case 15: if (term == 15) {} switch (element) { case 16: break; } break;\n"
+               "    case 16: break;\n"
+               "  }\n"
+               "}\n")
+        m = E.mask_text(src)
+        rules = [r for r in E.RULES if r["name"] == "datscriptterm-cmp"]
+        self.assertCountEqual([E.replacement(r, r["family"], r["kind"], s)
+                               for r, a, b, s in E.find_cmp("src/Main/Battle/Data/datScript.c", src, m, rules)],
+                              ["DATSCRIPT_TERM_SOURCE_ELEMENT_RATE", "DATSCRIPT_TERM_SOURCE_ELEMENT_RATE",
+                               "DATSCRIPT_TERM_TARGET_ELEMENT_RATE"])
 
     def test_header_enumerators_match_literal_values(self):
         # every replacement is by value: the enumerator of a literal has exactly that value

@@ -7,12 +7,18 @@ struct RpAtomic;
 struct RpMaterial;
 struct RwFrame;
 
+/* Bits in the shared geometry prefix. GeometryCreatePTankBlock sets 1 | 2;
+ * GeometryCreateMultiPart sets 1 | 4. Bit 4 gates setting lockedSinceLastInst. */
+#define EFF_GEOMETRY_KIND_VISIBLE     1 // Provisional name: writers set it from visibility, but its precise draw-side effect is not established.
+#define EFF_GEOMETRY_KIND_FROM_SOURCE 2 // Provisional name: distinguishes the +0x0A sourceId overlay and the PTank clone path; the original flag name is unknown.
+#define EFF_GEOMETRY_KIND_DYNAMIC     4 // Provisional name: controls geometry re-instancing; the precise scope of the dynamic update flag is unconfirmed.
+
 /* GeometryBlockCreate allocates 0x48 bytes; multipart blocks extend this prefix
  * to 0x58. Effect consumers use the low halfwords and pointer forms, while the
  * geometry constructors also write packed counts and signed address words.
  * The instance owner at +0x28 is distinct from the draw-node owner at +0x34. */
 typedef struct EffGeometryBlock {
-    u16 kind; /* +0x00: bit 1 marks the clone-from-source flavour (see the +0x08 overlay) */
+    u16 kind; /* +0x00: EFF_GEOMETRY_KIND_* bits (see the +0x08 overlay) */
     u16 unk02;
     s32 flags; /* +0x04 */
     union { /* tagged: kind */

@@ -480,41 +480,41 @@ u32 itfMesCmdHideChoiceIf(u32 arg, void* context)
 
     passed = 0;
     switch (operation) {
-    case 0:
+    case ITF_MES_COND_ACADEMICS_BELOW:
         if (datGetAcademicPoint(PC_HERO) < value) {
             passed = 1;
         }
         break;
-    case 1:
+    case ITF_MES_COND_CHARM_BELOW:
         if (datGetCharmPoint(PC_HERO) < value) {
             passed = 1;
         }
         break;
-    case 2:
+    case ITF_MES_COND_COURAGE_BELOW:
         if (datGetCouragePoint(PC_HERO) < value) {
             passed = 1;
         }
         break;
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-        if (datPersonaGetStatWithEquipmentByPcId(PC_HERO, operation - 3) < value) {
+    case ITF_MES_COND_PERSONA_STRENGTH_BELOW:
+    case ITF_MES_COND_PERSONA_MAGIC_BELOW:
+    case ITF_MES_COND_PERSONA_ENDURANCE_BELOW:
+    case ITF_MES_COND_PERSONA_AGILITY_BELOW:
+    case ITF_MES_COND_PERSONA_LUCK_BELOW:
+        if (datPersonaGetStatWithEquipmentByPcId(PC_HERO, operation - ITF_MES_COND_PERSONA_STRENGTH_BELOW) < value) {
             passed = 1;
         }
         break;
-    case 8:
+    case ITF_MES_COND_PHYSICAL_CONDITION_IS:
         if (value == datGetPhysicalCondition(PC_HERO)) {
             passed = 1;
         }
         break;
-    case 9:
+    case ITF_MES_COND_PHYSICAL_CONDITION_IS_NOT:
         if (value != datGetPhysicalCondition(PC_HERO)) {
             passed = 1;
         }
         break;
-    case 10: {
+    case ITF_MES_COND_SECOND_COMU_EVENT_ABSENT: {
         s16 outId;
 
         if (FUN_00172c50(&outId) == 0) {
@@ -522,7 +522,7 @@ u32 itfMesCmdHideChoiceIf(u32 arg, void* context)
         }
         break;
     }
-    case 11: {
+    case ITF_MES_COND_SECOND_COMU_EVENT_PRESENT: {
         s16 outId;
 
         if (FUN_00172c50(&outId) != 0) {
@@ -530,34 +530,34 @@ u32 itfMesCmdHideChoiceIf(u32 arg, void* context)
         }
         break;
     }
-    case 12:
-    case 13:
-    case 14:
-    case 15:
-    case 16: {
+    case ITF_MES_COND_FLAG_SET_0:
+    case ITF_MES_COND_FLAG_SET_1:
+    case ITF_MES_COND_FLAG_SET_2:
+    case ITF_MES_COND_FLAG_SET_3:
+    case ITF_MES_COND_FLAG_SET_4: {
         u32 flagIds[5] = {0, 0x400, 0xc00, 0x1000, 0x1400};
 
-        if (datGetFlag(value + flagIds[operation - 12]) == 1) {
+        if (datGetFlag(value + flagIds[operation - ITF_MES_COND_FLAG_SET_0]) == 1) {
             passed = 1;
         }
         break;
     }
-    case 17:
-    case 18:
-    case 19:
-    case 20:
-    case 21: {
+    case ITF_MES_COND_FLAG_CLEAR_0:
+    case ITF_MES_COND_FLAG_CLEAR_1:
+    case ITF_MES_COND_FLAG_CLEAR_2:
+    case ITF_MES_COND_FLAG_CLEAR_3:
+    case ITF_MES_COND_FLAG_CLEAR_4: {
         u32 flagIds[5] = {0, 0x400, 0xc00, 0x1000, 0x1400};
 
-        if (datGetFlag(value + flagIds[operation - 17]) == 0) {
+        if (datGetFlag(value + flagIds[operation - ITF_MES_COND_FLAG_CLEAR_0]) == 0) {
             passed = 1;
         }
         break;
     }
-    case 22:
-    case 23:
-    case 24:
-    case 25:
+    case ITF_MES_COND_NOOP_22:
+    case ITF_MES_COND_NOOP_23:
+    case ITF_MES_COND_NOOP_24:
+    case ITF_MES_COND_NOOP_25:
         break;
     }
     if (passed != 0) {

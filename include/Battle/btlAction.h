@@ -32,6 +32,12 @@ extern BtlAttackTiming (*gBtlPartyAttackTimings)[2];
 u32 btlCommandGetPlacementCategory(BtlUnit* persona, BtlUnit* unit, s16 commandId, s32 paired);
 u32 btlCommandIsMovement(BtlUnit* unit, s16 commandId, s32 allowMove);
 
+// BtlAction.flags: btlOrderUpdate starts queued actions and btlOrderFinishAction clears the bit.
+typedef enum
+{
+    BTLACTION_FLAG_INTERRUPT = 0x4, // Provisional name: This bit marks the queued action list; not all of its users are confirmed interrupts.
+} BtlActionFlag;
+
 typedef enum
 {
     BTLACTION_STATE_NON,
@@ -103,7 +109,7 @@ struct BtlAction
     u16 pendingStateTimer;   // 0x12
     u16 state;              // 0x14
     s16 queuedState;         // 0x16. State the action is switched to when the order reaches it in STANDBY (btlOrder0029ae40): REINFORCE, ASSIST or ANALYZE queued by the battle timers (btlActionUpdateTurnTimers), ROUNDUP queued by btlActionUpdateStateRoundUpMes
-    u16 flags;              // 0x18
+    u16 flags;              // 0x18. See BtlActionFlag
     u16 unk_1a;              // 0x1a
     u32 stateTimer;          // 0x1c
     u32 turnCount;           // 0x20. Turns the unit has finished (btlActionUpdateStateEnd increments it); the AI conditions TURN and TURN_O compare it, SENSEI needs 0
@@ -126,7 +132,7 @@ struct BtlAction
     s32 repelled;            // 0xd4. 1 on the TARGET's action when it repelled the hit (outcome 0x200): btlTargetCalcActionResults then rerolls the hit against the attacker
     u32 unk_d8;              // 0xd8
     s16 messageId;           // 0xdc. Cast message id; low 12 bits of a 0x2000-class action command
-    s16 unk_de;              // 0xde
+    s16 unk_de;              // 0xde. BtlSoundEvent for the action, or -1
     BtlTargetResult results[32]; // 0xe0
     u16 skillId;             // 0x460
     u8 badStatusTurns[0x18]; // 0x462. Turns each bad status has lasted, saturating at 0xff

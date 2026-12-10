@@ -218,7 +218,7 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
                     }
                     break;
                 case 1:
-                    datSetFlagOn(0x989);
+                    datSetFlagOn(FLG_COMU_UNK_0989);
                     if (FUN_003be1a0(record) == 1)
                     {
                         socialLink = record->socialLink;

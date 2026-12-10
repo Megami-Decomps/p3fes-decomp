@@ -10,6 +10,7 @@
 #include "Main/Battle/Data/datUnit.h"
 #include "Main/g_data.h"
 #include "Main/Battle/Panel/bp_tex.h"
+#include "Main/Battle/Panel/bp_rootIds.h"
 
 
 
@@ -90,8 +91,8 @@ void bppMainUpdate(void)
         return;
     }
 
-    if ((initialFlags & 0x10) != 0 || (initialFlags & 0x20) != 0 ||
-        (initialFlags & 0x40) != 0) {
+    if ((initialFlags & BPP_MAIN_FLAG_HIDE_FOR_COMMAND) != 0 || (initialFlags & BPP_MAIN_FLAG_HIDE_FOR_ANALYZE) != 0 ||
+        (initialFlags & BPP_MAIN_FLAG_HIDE_FOR_ACTION) != 0) {
         s32 decrement;
 
         decrement = work->transition;
@@ -402,41 +403,41 @@ void bppMainDisableActionOverlay(u16 pcId)
 void bppMain0020fc40(void)
 {
     K_ASSERT(gBppMainWork != NULL, 0x43);
-    gBppMainWork->flags |= 0x10;
+    gBppMainWork->flags |= BPP_MAIN_FLAG_HIDE_FOR_COMMAND;
 }
 
 // FUN_0020fc90
 void bppMain0020fc90(void)
 {
     K_ASSERT(gBppMainWork != NULL, 0x43);
-    gBppMainWork->flags &= 0xffffffef;
+    gBppMainWork->flags &= ~BPP_MAIN_FLAG_HIDE_FOR_COMMAND;
 }
 // FUN_0020fce0
 void bppMain0020fce0(void)
 {
     K_ASSERT(gBppMainWork != NULL, 0x43);
-    gBppMainWork->flags |= 0x20;
+    gBppMainWork->flags |= BPP_MAIN_FLAG_HIDE_FOR_ANALYZE;
 }
 
 // FUN_0020fd30
 void bppMain0020fd30(void)
 {
     K_ASSERT(gBppMainWork != NULL, 0x43);
-    gBppMainWork->flags &= 0xffffffdf;
+    gBppMainWork->flags &= ~BPP_MAIN_FLAG_HIDE_FOR_ANALYZE;
 }
 
 // FUN_0020fd80
 void bppMain0020fd80(void)
 {
     K_ASSERT(gBppMainWork != NULL, 0x43);
-    gBppMainWork->flags |= 0x40;
+    gBppMainWork->flags |= BPP_MAIN_FLAG_HIDE_FOR_ACTION;
 }
 
 // FUN_0020fdd0
 void bppMain0020fdd0(void)
 {
     K_ASSERT(gBppMainWork != NULL, 0x43);
-    gBppMainWork->flags &= 0xffffffbf;
+    gBppMainWork->flags &= ~BPP_MAIN_FLAG_HIDE_FOR_ACTION;
 }
 
 

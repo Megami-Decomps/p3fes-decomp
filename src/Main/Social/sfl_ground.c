@@ -270,7 +270,7 @@ void sflGroundUpdate(void)
                 work->flags &= ~4;
         }
         break;
-    case SFL_GROUND_MODE_RIBBONS_A:
+    case SFL_GROUND_MODE_DOUBLE_UP_RIBBONS:
         if ((work->flags & 2) != 0) {
             if (work->timer < 30)
                 work->timer++;
@@ -284,7 +284,7 @@ void sflGroundUpdate(void)
             work->flags &= ~0x10;
         work->stripTimer = work->stripTimer % 240;
         break;
-    case SFL_GROUND_MODE_RIBBONS_B:
+    case SFL_GROUND_MODE_LAST_CHANCE_RIBBONS:
         if ((work->flags & 0x20) != 0) {
             if (work->timer < 30)
                 work->timer++;
@@ -309,8 +309,8 @@ void sflGroundUpdate(void)
     switch (work->mode) {
     case SFL_GROUND_MODE_BANNERS:
     case SFL_GROUND_MODE_FLASH:
-    case SFL_GROUND_MODE_RIBBONS_A:
-    case SFL_GROUND_MODE_RIBBONS_B:
+    case SFL_GROUND_MODE_DOUBLE_UP_RIBBONS:
+    case SFL_GROUND_MODE_LAST_CHANCE_RIBBONS:
         switch (work->mode) {
         case SFL_GROUND_MODE_BANNERS:
             if ((work->flags & 1) != 0) {
@@ -324,8 +324,8 @@ void sflGroundUpdate(void)
             }
             break;
         case SFL_GROUND_MODE_FLASH:
-        case SFL_GROUND_MODE_RIBBONS_A:
-        case SFL_GROUND_MODE_RIBBONS_B:
+        case SFL_GROUND_MODE_DOUBLE_UP_RIBBONS:
+        case SFL_GROUND_MODE_LAST_CHANCE_RIBBONS:
             fade = 1.0f;
             break;
         }
@@ -387,8 +387,8 @@ void sflGroundUpdate(void)
 
     switch (work->mode) {
     case SFL_GROUND_MODE_FLASH:
-    case SFL_GROUND_MODE_RIBBONS_A:
-    case SFL_GROUND_MODE_RIBBONS_B: {
+    case SFL_GROUND_MODE_DOUBLE_UP_RIBBONS:
+    case SFL_GROUND_MODE_LAST_CHANCE_RIBBONS: {
         rect[0] = 0.0f;
         rect[1] = 220.0f;
         rect[2] = 640.0f;
@@ -402,8 +402,8 @@ void sflGroundUpdate(void)
                 fade = 1.0f;
             }
             break;
-        case SFL_GROUND_MODE_RIBBONS_A:
-        case SFL_GROUND_MODE_RIBBONS_B:
+        case SFL_GROUND_MODE_DOUBLE_UP_RIBBONS:
+        case SFL_GROUND_MODE_LAST_CHANCE_RIBBONS:
             fade = 1.0f;
             break;
         }
@@ -416,12 +416,12 @@ void sflGroundUpdate(void)
     }
     }
     switch (work->mode) {
-    case SFL_GROUND_MODE_RIBBONS_A:
-    case SFL_GROUND_MODE_RIBBONS_B: {
+    case SFL_GROUND_MODE_DOUBLE_UP_RIBBONS:
+    case SFL_GROUND_MODE_LAST_CHANCE_RIBBONS: {
         f32 slide;
         switch (work->mode) {
-        case SFL_GROUND_MODE_RIBBONS_A:
-        case SFL_GROUND_MODE_RIBBONS_B: {
+        case SFL_GROUND_MODE_DOUBLE_UP_RIBBONS:
+        case SFL_GROUND_MODE_LAST_CHANCE_RIBBONS: {
             s32 flashFrame = work->timer;
             if (flashFrame < 30) {
                 /* slide is the entrance progress first, then the remaining offset (computed in place) */
@@ -596,8 +596,8 @@ void sflGroundUpdate(void)
     case SFL_GROUND_MODE_FLASH:
         particleFade = 1.0f;
         break;
-    case SFL_GROUND_MODE_RIBBONS_A:
-    case SFL_GROUND_MODE_RIBBONS_B:
+    case SFL_GROUND_MODE_DOUBLE_UP_RIBBONS:
+    case SFL_GROUND_MODE_LAST_CHANCE_RIBBONS:
         if (work->timer < 30) {
             particleFade = 1.0f - (f32)work->timer / 30.0f;
         } else {
@@ -696,8 +696,8 @@ void sflGroundUpdate(void)
     }
 
     switch (work->mode) {
-    case SFL_GROUND_MODE_RIBBONS_A:
-    case SFL_GROUND_MODE_RIBBONS_B: {
+    case SFL_GROUND_MODE_DOUBLE_UP_RIBBONS:
+    case SFL_GROUND_MODE_LAST_CHANCE_RIBBONS: {
         if (work->timer < 30) {
             ribbonOpacity = 1.0f - (f32)work->timer / 30.0f;
         } else {
@@ -707,8 +707,8 @@ void sflGroundUpdate(void)
     }
     }
     switch (work->mode) {
-    case SFL_GROUND_MODE_RIBBONS_A:
-    case SFL_GROUND_MODE_RIBBONS_B: {
+    case SFL_GROUND_MODE_DOUBLE_UP_RIBBONS:
+    case SFL_GROUND_MODE_LAST_CHANCE_RIBBONS: {
         for (i = 0; i < 7; i++) {
             f32 waveFade;
             ribbon = &work->ribbon[i];
@@ -746,8 +746,8 @@ void sflGroundUpdate(void)
     }
 
     switch (work->mode) {
-    case SFL_GROUND_MODE_RIBBONS_A:
-    case SFL_GROUND_MODE_RIBBONS_B: {
+    case SFL_GROUND_MODE_DOUBLE_UP_RIBBONS:
+    case SFL_GROUND_MODE_LAST_CHANCE_RIBBONS: {
         f32 stripFade;
         f32 shift;
 
@@ -887,8 +887,8 @@ void sflGroundDraw(void)
     switch (work->mode) {
     case SFL_GROUND_MODE_BANNERS:
     case SFL_GROUND_MODE_FLASH:
-    case SFL_GROUND_MODE_RIBBONS_A:
-    case SFL_GROUND_MODE_RIBBONS_B:
+    case SFL_GROUND_MODE_DOUBLE_UP_RIBBONS:
+    case SFL_GROUND_MODE_LAST_CHANCE_RIBBONS:
     case SFL_GROUND_MODE_BACKDROP:
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
@@ -914,8 +914,8 @@ void sflGroundDraw(void)
     switch (work->mode) {
     case SFL_GROUND_MODE_BANNERS:
     case SFL_GROUND_MODE_FLASH:
-    case SFL_GROUND_MODE_RIBBONS_A:
-    case SFL_GROUND_MODE_RIBBONS_B:
+    case SFL_GROUND_MODE_DOUBLE_UP_RIBBONS:
+    case SFL_GROUND_MODE_LAST_CHANCE_RIBBONS:
     case SFL_GROUND_MODE_BACKDROP:
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflResGetGroundRaster(2));
         for (i = 0; i < 48; i++) {
@@ -939,8 +939,8 @@ void sflGroundDraw(void)
         break;
     }
     switch (work->mode) {
-    case SFL_GROUND_MODE_RIBBONS_A:
-    case SFL_GROUND_MODE_RIBBONS_B:
+    case SFL_GROUND_MODE_DOUBLE_UP_RIBBONS:
+    case SFL_GROUND_MODE_LAST_CHANCE_RIBBONS:
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflResGetEffectRaster(4));
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
@@ -957,8 +957,8 @@ void sflGroundDraw(void)
     func_0024a180(work + 1);
     switch (work->mode) {
     case SFL_GROUND_MODE_FLASH:
-    case SFL_GROUND_MODE_RIBBONS_A:
-    case SFL_GROUND_MODE_RIBBONS_B:
+    case SFL_GROUND_MODE_DOUBLE_UP_RIBBONS:
+    case SFL_GROUND_MODE_LAST_CHANCE_RIBBONS:
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflResGetBaseRaster(3));
@@ -967,8 +967,8 @@ void sflGroundDraw(void)
         break;
     }
     switch (work->mode) {
-    case SFL_GROUND_MODE_RIBBONS_A:
-    case SFL_GROUND_MODE_RIBBONS_B:
+    case SFL_GROUND_MODE_DOUBLE_UP_RIBBONS:
+    case SFL_GROUND_MODE_LAST_CHANCE_RIBBONS:
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflResGetEffectRaster(5));
@@ -977,8 +977,8 @@ void sflGroundDraw(void)
         break;
     }
     switch (work->mode) {
-    case SFL_GROUND_MODE_RIBBONS_A:
-    case SFL_GROUND_MODE_RIBBONS_B:
+    case SFL_GROUND_MODE_DOUBLE_UP_RIBBONS:
+    case SFL_GROUND_MODE_LAST_CHANCE_RIBBONS:
         RpSkyRenderStateSet(3, (void*)0x71801);
         RpSkyRenderStateSet(2, (void*)0x48);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflResGetEffectRaster(3));
@@ -1251,7 +1251,7 @@ void func_0023ca10(void)
     work->flags |= 8;
     work->flags |= 0x10;
     work->flags |= 2;
-    work->mode = SFL_GROUND_MODE_RIBBONS_A;
+    work->mode = SFL_GROUND_MODE_DOUBLE_UP_RIBBONS;
 }
 #pragma pop
 
@@ -1327,7 +1327,7 @@ void func_0023cda0(void)
     work->flags |= 8;
     work->flags |= 0x10;
     work->flags |= 0x20;
-    work->mode = SFL_GROUND_MODE_RIBBONS_B;
+    work->mode = SFL_GROUND_MODE_LAST_CHANCE_RIBBONS;
 }
 #pragma pop
 

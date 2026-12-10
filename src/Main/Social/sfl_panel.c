@@ -74,14 +74,14 @@ void sflPanelUpdate(void)
             work->flags &= 0xfffffffd;
         }
         break;
-    case SFL_PANEL_MODE_GLOW_A:
+    case SFL_PANEL_MODE_DOUBLE_UP_GLOW:
         if (work->frame < 0x1e) {
             work->frame++;
         } else {
             work->flags &= 0xfffffffd;
         }
         break;
-    case SFL_PANEL_MODE_GLOW_B:
+    case SFL_PANEL_MODE_LAST_CHANCE_GLOW:
         if (work->frame < 0x1e) {
             work->frame++;
         } else {
@@ -420,8 +420,8 @@ void sflPanelDraw(void)
         RwIm2DRenderTriangle(work->secondary.vertices, 4, 0, 2, 3);
         break;
     }
-    case SFL_PANEL_MODE_GLOW_A:
-    case SFL_PANEL_MODE_GLOW_B:
+    case SFL_PANEL_MODE_DOUBLE_UP_GLOW:
+    case SFL_PANEL_MODE_LAST_CHANCE_GLOW:
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
@@ -435,10 +435,10 @@ void sflPanelDraw(void)
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
 
         switch (work->mode) {
-        case SFL_PANEL_MODE_GLOW_A:
+        case SFL_PANEL_MODE_DOUBLE_UP_GLOW:
             texture = sflResGetEffectRaster(1);
             break;
-        case SFL_PANEL_MODE_GLOW_B:
+        case SFL_PANEL_MODE_LAST_CHANCE_GLOW:
             texture = sflResGetEffectRaster(2);
             break;
         }
@@ -574,7 +574,7 @@ void func_0023f010(void)
     }
 
     work->frame = 0;
-    work->mode = SFL_PANEL_MODE_GLOW_A;
+    work->mode = SFL_PANEL_MODE_DOUBLE_UP_GLOW;
     work->flags |= 2;
     func_0023dac0();
 }
@@ -632,7 +632,7 @@ void func_0023f1d0(void)
     }
 
     work->frame = 0;
-    work->mode = SFL_PANEL_MODE_GLOW_B;
+    work->mode = SFL_PANEL_MODE_LAST_CHANCE_GLOW;
     work->flags |= 2;
     func_0023dac0();
 }

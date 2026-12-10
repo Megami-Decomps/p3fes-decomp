@@ -893,49 +893,49 @@ void evtLoadChildFromRecord(EvtSceneSource* source, EvtChildNode* child, s32 ind
 
     quad = source->records[index].area;
     child->area = quad;
-    if (source->header->format == 4) {
+    if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
         payload = (EvtChildPayload*)source->packedRecords[index].payload;
     } else {
         payload = &source->records[index].payload;
     }
     child->payload.choices.operation = payload->choices.operation;
-    if (source->header->format == 4) {
+    if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
         payload = (EvtChildPayload*)source->packedRecords[index].payload;
     } else {
         payload = &source->records[index].payload;
     }
     child->payload.init.word04 = payload->init.word04;
-    if (source->header->format == 4) {
+    if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
         payload = (EvtChildPayload*)source->packedRecords[index].payload;
     } else {
         payload = &source->records[index].payload;
     }
     child->payload.init.word08 = payload->init.word08;
-    if (source->header->format == 4) {
+    if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
         payload = (EvtChildPayload*)source->packedRecords[index].payload;
     } else {
         payload = &source->records[index].payload;
     }
     child->payload.init.word0c = payload->init.word0c;
-    if (source->header->format == 4) {
+    if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
         payload = (EvtChildPayload*)source->packedRecords[index].payload;
     } else {
         payload = &source->records[index].payload;
     }
     child->payload.init.word10 = payload->init.word10;
-    if (source->header->format == 4) {
+    if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
         payload = (EvtChildPayload*)source->packedRecords[index].payload;
     } else {
         payload = &source->records[index].payload;
     }
     child->payload.init.word14 = payload->init.word14;
-    if (source->header->format == 4) {
+    if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
         payload = (EvtChildPayload*)source->packedRecords[index].payload;
     } else {
         payload = &source->records[index].payload;
     }
     child->payload.init.word18 = payload->init.word18;
-    if (source->header->format == 4) {
+    if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
         payload = (EvtChildPayload*)source->packedRecords[index].payload;
     } else {
         payload = &source->records[index].payload;
@@ -944,7 +944,7 @@ void evtLoadChildFromRecord(EvtSceneSource* source, EvtChildNode* child, s32 ind
     if (child->kind == EVT_NODE_KIND_UNIT) {
         child->payload.init.word20 = 0;
     } else if (child->kind == EVT_NODE_KIND_PACK_UNIT) {
-        if (source->header->format == 4) {
+        if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
             payload = (EvtChildPayload*)source->packedRecords[index].payload;
         } else {
             payload = &source->records[index].payload;
@@ -954,7 +954,7 @@ void evtLoadChildFromRecord(EvtSceneSource* source, EvtChildNode* child, s32 ind
     format = source->header->format;
     if (format < 0xc) {
         if (child->kind == EVT_NODE_KIND_UNIT) {
-            if (format == 4) {
+            if (format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[index].payload;
             } else {
                 payload = &source->records[index].payload;
@@ -962,7 +962,7 @@ void evtLoadChildFromRecord(EvtSceneSource* source, EvtChildNode* child, s32 ind
             child->payload.init.word24 = payload->init.word20;
         }
     } else {
-        if (format == 4) {
+        if (format == EVT_MOVIE_FORMAT_PACKED) {
             payload = (EvtChildPayload*)source->packedRecords[index].payload;
         } else {
             payload = &source->records[index].payload;
@@ -1019,7 +1019,7 @@ void evtLoadUnitChildren(EvtSceneSource* source, EvtEventWork* work, EvtNode* no
     }
     for (i = 0; i < source->recordCount; i++) {
         format = source->header->format;
-        if (format == 4) {
+        if (format == EVT_MOVIE_FORMAT_PACKED) {
             type = source->packedRecords[i].type;
         } else {
             type = source->records[i].type;
@@ -1028,7 +1028,7 @@ void evtLoadUnitChildren(EvtSceneSource* source, EvtEventWork* work, EvtNode* no
             record = source->records;
             record += i;
             if (resKey == record->key) {
-                if (format == 4) {
+                if (format == EVT_MOVIE_FORMAT_PACKED) {
                     packed = &source->packedRecords[i];
                     id = packed->id;
                 } else {
@@ -1066,7 +1066,7 @@ void FUN_0038fa10(EvtSceneSource* source, EvtEventWork* work)
 
     rotation = sInitialEventLightRotation;
     if (MT_Scene_GetResManager() != NULL) {
-        primary = (ResrcType07*)MT_Scene_GetRes(0x1e58);
+        primary = (ResrcType07*)MT_Scene_GetRes(EVT_CAMERA_RES_PRIMARY);
         if (primary == NULL) {
             id = MT_Scene_CreateResType07(600);
             primary = (ResrcType07*)MT_Scene_GetRes(id);
@@ -1078,7 +1078,7 @@ void FUN_0038fa10(EvtSceneSource* source, EvtEventWork* work)
         work->initialResource = (ResrcType07*)MT_Scene_GetRes(id);
         MT_Scene_OffsetPointByRotation(&origin.x, 900.0f, 45.0f, 0.0f, 0.0f, &position.x);
         MT_Scene_SetResPlacement(id, &position, &rotation);
-        secondary = (ResrcType07*)MT_Scene_GetRes(0x1e59);
+        secondary = (ResrcType07*)MT_Scene_GetRes(EVT_CAMERA_RES_SECONDARY);
         if (secondary == NULL) {
             id = MT_Scene_CreateResType07(601);
             MT_Scene_GetRes(id);
@@ -1088,7 +1088,7 @@ void FUN_0038fa10(EvtSceneSource* source, EvtEventWork* work)
         MT_Scene_SetResPlacement(id, &position, &rotation);
         secondary = (ResrcType07*)MT_Scene_GetRes(id);
         secondary->value104 = 0.0f;
-        FUN_0038a0c0(work, 0);
+        FUN_0038a0c0(work, EVT_CAMERA_MODE_PRIMARY);
         if (work->initialResource != NULL) {
             node = evtNodeCreateBound(EVT_NODE_KIND_CTL_CAM, work, work->initialResource->base.resTypeId, 0);
             node->nameIndex = -1;
@@ -1097,40 +1097,40 @@ void FUN_0038fa10(EvtSceneSource* source, EvtEventWork* work)
             node->rotation = rotation;
             for (i = 0; i < source->recordCount; i++) {
                 s32 format = source->header->format;
-                u16 kind = format == 4 ? source->packedRecords[i].type : source->records[i].type;
+                u16 kind = format == EVT_MOVIE_FORMAT_PACKED ? source->packedRecords[i].type : source->records[i].type;
                 if (kind == EVT_NODE_KIND_CTL_CAM) {
                     child = evtNodeCreateChild(node,
-                        format == 4 ? source->packedRecords[i].id : source->records[i].id, work);
+                        format == EVT_MOVIE_FORMAT_PACKED ? source->packedRecords[i].id : source->records[i].id, work);
                     area = source->records[i].area;
                     child->area = area;
-                    child->unk_02 = source->header->format == 4
+                    child->unk_02 = source->header->format == EVT_MOVIE_FORMAT_PACKED
                         ? source->packedRecords[i].duration : source->records[i].duration;
                     /* Read the payload from the selected on-disk record for each word. */
-                    child->payload.init.word00 = (source->header->format == 4
+                    child->payload.init.word00 = (source->header->format == EVT_MOVIE_FORMAT_PACKED
                         ? (const EvtChildPayload*)source->packedRecords[i].payload
                         : &source->records[i].payload)->init.word00;
-                    child->payload.init.word04 = (source->header->format == 4
+                    child->payload.init.word04 = (source->header->format == EVT_MOVIE_FORMAT_PACKED
                         ? (const EvtChildPayload*)source->packedRecords[i].payload
                         : &source->records[i].payload)->init.word04;
-                    child->payload.init.word08 = (source->header->format == 4
+                    child->payload.init.word08 = (source->header->format == EVT_MOVIE_FORMAT_PACKED
                         ? (const EvtChildPayload*)source->packedRecords[i].payload
                         : &source->records[i].payload)->init.word08;
-                    child->payload.init.word0c = (source->header->format == 4
+                    child->payload.init.word0c = (source->header->format == EVT_MOVIE_FORMAT_PACKED
                         ? (const EvtChildPayload*)source->packedRecords[i].payload
                         : &source->records[i].payload)->init.word0c;
-                    child->payload.init.word10 = (source->header->format == 4
+                    child->payload.init.word10 = (source->header->format == EVT_MOVIE_FORMAT_PACKED
                         ? (const EvtChildPayload*)source->packedRecords[i].payload
                         : &source->records[i].payload)->init.word10;
-                    child->payload.init.word14 = (source->header->format == 4
+                    child->payload.init.word14 = (source->header->format == EVT_MOVIE_FORMAT_PACKED
                         ? (const EvtChildPayload*)source->packedRecords[i].payload
                         : &source->records[i].payload)->init.word14;
-                    child->payload.init.word18 = (source->header->format == 4
+                    child->payload.init.word18 = (source->header->format == EVT_MOVIE_FORMAT_PACKED
                         ? (const EvtChildPayload*)source->packedRecords[i].payload
                         : &source->records[i].payload)->init.word18;
-                    child->payload.init.word1c = (source->header->format == 4
+                    child->payload.init.word1c = (source->header->format == EVT_MOVIE_FORMAT_PACKED
                         ? (const EvtChildPayload*)source->packedRecords[i].payload
                         : &source->records[i].payload)->init.word1c;
-                    child->payload.init.word20 = (source->header->format == 4
+                    child->payload.init.word20 = (source->header->format == EVT_MOVIE_FORMAT_PACKED
                         ? (const EvtChildPayload*)source->packedRecords[i].payload
                         : &source->records[i].payload)->init.word20;
                 }
@@ -1171,42 +1171,42 @@ void evtLoadBustUpNodes(EvtSceneSource* source, EvtEventWork* work)
     }
     for (i = 0; i < source->recordCount; i++) {
         format = source->header->format;
-        if (format == 4) {
+        if (format == EVT_MOVIE_FORMAT_PACKED) {
             type = source->packedRecords[i].type;
         } else {
             type = source->records[i].type;
         }
         if (type == EVT_NODE_KIND_B_UP) {
-            if (format == 4) {
+            if (format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
             }
             slot = payload->choices.arg01;
             child = evtNodeCreateChild(nodes[slot],
-                format == 4 ? source->packedRecords[i].id : source->records[i].id, work);
+                format == EVT_MOVIE_FORMAT_PACKED ? source->packedRecords[i].id : source->records[i].id, work);
             record = &source->records[i];
             quad = record->area;
             child->area = quad;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
             }
             child->payload.init.word00 = payload->init.word00;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
             }
             child->payload.init.word04 = payload->init.word04;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
             }
             child->payload.init.word08 = payload->init.word08;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
@@ -1247,7 +1247,7 @@ void evtLoadKomaNodes(EvtSceneSource* source, EvtEventWork* work)
         s32 format = source->header->format;
         u16 type;
 
-        if (format == 4) {
+        if (format == EVT_MOVIE_FORMAT_PACKED) {
             EvtScenePackedRecord* record = &source->packedRecords[index];
             type = record->type;
         } else {
@@ -1261,7 +1261,7 @@ void evtLoadKomaNodes(EvtSceneSource* source, EvtEventWork* work)
             s32 slot;
             EvtSceneRecord* record;
 
-            if (format == 4) {
+            if (format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[index].payload;
             } else {
                 payload = &source->records[index].payload;
@@ -1269,36 +1269,36 @@ void evtLoadKomaNodes(EvtSceneSource* source, EvtEventWork* work)
             slot = payload->h00368020.probability1;
             /* Select the start frame from the appropriate file representation. */
             child = evtNodeCreateChild(nodes[slot],
-                format == 4 ? source->packedRecords[index].id : source->records[index].id, work);
+                format == EVT_MOVIE_FORMAT_PACKED ? source->packedRecords[index].id : source->records[index].id, work);
             record = &source->records[index];
             quad = record->area;
             child->area = quad;
 
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[index].payload;
             } else {
                 payload = &source->records[index].payload;
             }
             child->payload.init.word00 = payload->init.word00;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[index].payload;
             } else {
                 payload = &source->records[index].payload;
             }
             child->payload.init.word04 = payload->init.word04;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[index].payload;
             } else {
                 payload = &source->records[index].payload;
             }
             child->payload.init.word08 = payload->init.word08;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[index].payload;
             } else {
                 payload = &source->records[index].payload;
             }
             child->payload.init.word0c = payload->init.word0c;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[index].payload;
             } else {
                 payload = &source->records[index].payload;
@@ -1334,13 +1334,13 @@ void evtLoadP3EffNodes(EvtSceneSource* source, EvtEventWork* work)
     node = (EvtNode*)evtNodeCreate(EVT_NODE_KIND_P3EFF, work);
     for (i = 0; i < source->recordCount; i++) {
         format = source->header->format;
-        if (format == 4) {
+        if (format == EVT_MOVIE_FORMAT_PACKED) {
             type = source->packedRecords[i].type;
         } else {
             type = source->records[i].type;
         }
         if (type == EVT_NODE_KIND_P3EFF) {
-            if (format == 4) {
+            if (format == EVT_MOVIE_FORMAT_PACKED) {
                 packed = &source->packedRecords[i];
                 id = packed->id;
             } else {
@@ -1351,43 +1351,43 @@ void evtLoadP3EffNodes(EvtSceneSource* source, EvtEventWork* work)
             record = &source->records[i];
             quad = record->area;
             child->area = quad;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
             }
             child->payload.init.word00 = payload->init.word00;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
             }
             child->payload.placement.position.x = payload->placement.position.x;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
             }
             child->payload.placement.position.y = payload->placement.position.y;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
             }
             child->payload.placement.position.z = payload->placement.position.z;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
             }
             child->payload.placement.target.x = payload->placement.target.x;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
             }
             child->payload.placement.target.y = payload->placement.target.y;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
@@ -1420,13 +1420,13 @@ void evtLoadCEventNodes(EvtSceneSource* source, EvtEventWork* work)
     node = (EvtNode*)evtNodeCreate(EVT_NODE_KIND_C_EVENT, work);
     for (i = 0; i < source->recordCount; i++) {
         format = source->header->format;
-        if (format == 4) {
+        if (format == EVT_MOVIE_FORMAT_PACKED) {
             type = source->packedRecords[i].type;
         } else {
             type = source->records[i].type;
         }
         if (type == EVT_NODE_KIND_C_EVENT) {
-            if (format == 4) {
+            if (format == EVT_MOVIE_FORMAT_PACKED) {
                 packed = &source->packedRecords[i];
                 id = packed->id;
             } else {
@@ -1437,37 +1437,37 @@ void evtLoadCEventNodes(EvtSceneSource* source, EvtEventWork* work)
             record = &source->records[i];
             quad = record->area;
             child->area = quad;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
             }
             child->payload.init.word00 = payload->init.word00;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
             }
             child->payload.init.word04 = payload->init.word04;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
             }
             child->payload.init.word08 = payload->init.word08;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
             }
             child->payload.init.word0c = payload->init.word0c;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
             }
             child->payload.init.word10 = payload->init.word10;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
@@ -1510,13 +1510,13 @@ void evtLoadFieldObjNodes(EvtSceneSource* source, EvtEventWork* work)
     node = (EvtNode*)evtNodeCreate(EVT_NODE_KIND_FIELDOBJ, work);
     for (i = 0; i < source->recordCount; i++) {
         format = source->header->format;
-        if (format == 4) {
+        if (format == EVT_MOVIE_FORMAT_PACKED) {
             type = source->packedRecords[i].type;
         } else {
             type = source->records[i].type;
         }
         if (type == EVT_NODE_KIND_FIELDOBJ) {
-            if (format == 4) {
+            if (format == EVT_MOVIE_FORMAT_PACKED) {
                 packed = &source->packedRecords[i];
                 id = packed->id;
             } else {
@@ -1527,19 +1527,19 @@ void evtLoadFieldObjNodes(EvtSceneSource* source, EvtEventWork* work)
             record = &source->records[i];
             quad = record->area;
             child->area = quad;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
             }
             child->payload.init.word00 = payload->init.word00;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
             }
             child->payload.init.word04 = payload->init.word04;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
@@ -1618,19 +1618,19 @@ void evtLoadPackUnitNodes(EvtSceneSource* source, EvtEventWork* work)
     node->slot = slot;
     for (i = 0; i < source->recordCount; i++) {
       format = source->header->format;
-      if (format == 4) {
+      if (format == EVT_MOVIE_FORMAT_PACKED) {
         type = source->packedRecords[i].type;
       } else {
         type = source->records[i].type;
       }
       if (type == EVT_NODE_KIND_PACK_UNIT) {
-        if (format == 4) {
+        if (format == EVT_MOVIE_FORMAT_PACKED) {
           payload = (EvtChildPayload*)source->packedRecords[i].payload;
         } else {
           payload = &source->records[i].payload;
         }
         if (node->slot == payload->h00368710.curveType) {
-          if (format == 4) {
+          if (format == EVT_MOVIE_FORMAT_PACKED) {
             id = source->packedRecords[i].id;
           } else {
             id = source->records[i].id;
@@ -1756,7 +1756,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
     parent = evtNodeCreate(EVT_NODE_KIND_FIELDEFF, work);
     for (i = 0; i < source->recordCount; i++) {
         format = source->header->format;
-        if (format == 4) {
+        if (format == EVT_MOVIE_FORMAT_PACKED) {
             type = source->packedRecords[i].type;
         } else {
             type = source->records[i].type;
@@ -1764,7 +1764,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         if (type == EVT_NODE_KIND_FIELDEFF) {
             EvtShortQuad quad;
 
-            if (format == 4) {
+            if (format == EVT_MOVIE_FORMAT_PACKED) {
                 id = source->packedRecords[i].id;
             } else {
                 id = source->records[i].id;
@@ -1773,13 +1773,13 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             record = &source->records[i];
             quad = record->area;
             child->area = quad;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
             }
             child->payload.init.word00 = payload->init.word00;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
@@ -1794,7 +1794,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
     node->boundResource = NULL;
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
-        if (format == 4) {
+        if (format == EVT_MOVIE_FORMAT_PACKED) {
             type = source->packedRecords[j].type;
         } else {
             type = source->records[j].type;
@@ -1802,7 +1802,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         if (type == EVT_NODE_KIND_WAIT) {
             EvtShortQuad quad;
 
-            if (format == 4) {
+            if (format == EVT_MOVIE_FORMAT_PACKED) {
                 id = source->packedRecords[j].id;
             } else {
                 id = source->records[j].id;
@@ -1819,7 +1819,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
     node = evtNodeCreate(EVT_NODE_KIND_JUMP, work);
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
-        if (format == 4) {
+        if (format == EVT_MOVIE_FORMAT_PACKED) {
             type = source->packedRecords[j].type;
         } else {
             type = source->records[j].type;
@@ -1827,7 +1827,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         if (type == EVT_NODE_KIND_JUMP) {
             EvtShortQuad quad;
 
-            if (format == 4) {
+            if (format == EVT_MOVIE_FORMAT_PACKED) {
                 id = source->packedRecords[j].id;
             } else {
                 id = source->records[j].id;
@@ -1836,13 +1836,13 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             record = &source->records[j];
             quad = record->area;
             child->area = quad;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[j].payload;
             } else {
                 payload = &source->records[j].payload;
             }
             child->payload.init.word00 = payload->init.word00;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[j].payload;
             } else {
                 payload = &source->records[j].payload;
@@ -1853,7 +1853,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
     node = evtNodeCreate(EVT_NODE_KIND_KEYFREE, work);
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
-        if (format == 4) {
+        if (format == EVT_MOVIE_FORMAT_PACKED) {
             type = source->packedRecords[j].type;
         } else {
             type = source->records[j].type;
@@ -1861,7 +1861,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         if (type == EVT_NODE_KIND_KEYFREE) {
             EvtShortQuad quad;
 
-            if (format == 4) {
+            if (format == EVT_MOVIE_FORMAT_PACKED) {
                 id = source->packedRecords[j].id;
             } else {
                 id = source->records[j].id;
@@ -1870,13 +1870,13 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             record = &source->records[j];
             quad = record->area;
             child->area = quad;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[j].payload;
             } else {
                 payload = &source->records[j].payload;
             }
             child->payload.init.word00 = payload->init.word00;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[j].payload;
             } else {
                 payload = &source->records[j].payload;
@@ -1887,7 +1887,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
     node = evtNodeCreate(EVT_NODE_KIND_RAN_JUMP, work);
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
-        if (format == 4) {
+        if (format == EVT_MOVIE_FORMAT_PACKED) {
             type = source->packedRecords[j].type;
         } else {
             type = source->records[j].type;
@@ -1895,7 +1895,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         if (type == EVT_NODE_KIND_RAN_JUMP) {
             EvtShortQuad quad;
 
-            if (format == 4) {
+            if (format == EVT_MOVIE_FORMAT_PACKED) {
                 id = source->packedRecords[j].id;
             } else {
                 id = source->records[j].id;
@@ -1904,25 +1904,25 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             record = &source->records[j];
             quad = record->area;
             child->area = quad;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[j].payload;
             } else {
                 payload = &source->records[j].payload;
             }
             child->payload.init.word00 = payload->init.word00;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[j].payload;
             } else {
                 payload = &source->records[j].payload;
             }
             child->payload.init.word04 = payload->init.word04;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[j].payload;
             } else {
                 payload = &source->records[j].payload;
             }
             child->payload.init.word08 = payload->init.word08;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[j].payload;
             } else {
                 payload = &source->records[j].payload;
@@ -1934,7 +1934,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
     node = evtNodeCreate(EVT_NODE_KIND_COND_JUMP, work);
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
-        if (format == 4) {
+        if (format == EVT_MOVIE_FORMAT_PACKED) {
             type = source->packedRecords[j].type;
         } else {
             type = source->records[j].type;
@@ -1942,7 +1942,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         if (type == EVT_NODE_KIND_COND_JUMP) {
             EvtShortQuad quad;
 
-            if (format == 4) {
+            if (format == EVT_MOVIE_FORMAT_PACKED) {
                 id = source->packedRecords[j].id;
             } else {
                 id = source->records[j].id;
@@ -1951,19 +1951,19 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             record = &source->records[j];
             quad = record->area;
             child->area = quad;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[j].payload;
             } else {
                 payload = &source->records[j].payload;
             }
             child->payload.init.word00 = payload->init.word00;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[j].payload;
             } else {
                 payload = &source->records[j].payload;
             }
             child->payload.init.word04 = payload->init.word04;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[j].payload;
             } else {
                 payload = &source->records[j].payload;
@@ -1974,7 +1974,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
     node = evtNodeCreate(EVT_NODE_KIND_COND_ON, work);
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
-        if (format == 4) {
+        if (format == EVT_MOVIE_FORMAT_PACKED) {
             type = source->packedRecords[j].type;
         } else {
             type = source->records[j].type;
@@ -1982,7 +1982,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         if (type == EVT_NODE_KIND_COND_ON) {
             EvtShortQuad quad;
 
-            if (format == 4) {
+            if (format == EVT_MOVIE_FORMAT_PACKED) {
                 id = source->packedRecords[j].id;
             } else {
                 id = source->records[j].id;
@@ -1991,7 +1991,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             record = &source->records[j];
             quad = record->area;
             child->area = quad;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[j].payload;
             } else {
                 payload = &source->records[j].payload;
@@ -2002,7 +2002,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
     node = evtNodeCreate(EVT_NODE_KIND_COMULVJUMP, work);
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
-        if (format == 4) {
+        if (format == EVT_MOVIE_FORMAT_PACKED) {
             type = source->packedRecords[j].type;
         } else {
             type = source->records[j].type;
@@ -2010,7 +2010,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         if (type == EVT_NODE_KIND_COMULVJUMP) {
             EvtShortQuad quad;
 
-            if (format == 4) {
+            if (format == EVT_MOVIE_FORMAT_PACKED) {
                 id = source->packedRecords[j].id;
             } else {
                 id = source->records[j].id;
@@ -2019,7 +2019,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             record = &source->records[j];
             quad = record->area;
             child->area = quad;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[j].payload;
             } else {
                 payload = &source->records[j].payload;
@@ -2030,7 +2030,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
     node = evtNodeCreate(EVT_NODE_KIND_CNT_JUMP, work);
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
-        if (format == 4) {
+        if (format == EVT_MOVIE_FORMAT_PACKED) {
             type = source->packedRecords[j].type;
         } else {
             type = source->records[j].type;
@@ -2038,7 +2038,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         if (type == EVT_NODE_KIND_CNT_JUMP) {
             EvtShortQuad quad;
 
-            if (format == 4) {
+            if (format == EVT_MOVIE_FORMAT_PACKED) {
                 id = source->packedRecords[j].id;
             } else {
                 id = source->records[j].id;
@@ -2047,25 +2047,25 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             record = &source->records[j];
             quad = record->area;
             child->area = quad;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[j].payload;
             } else {
                 payload = &source->records[j].payload;
             }
             child->payload.init.word00 = payload->init.word00;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[j].payload;
             } else {
                 payload = &source->records[j].payload;
             }
             child->payload.init.word04 = payload->init.word04;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[j].payload;
             } else {
                 payload = &source->records[j].payload;
             }
             child->payload.init.word08 = payload->init.word08;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[j].payload;
             } else {
                 payload = &source->records[j].payload;
@@ -2076,7 +2076,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
     node = evtNodeCreate(EVT_NODE_KIND_HOLY_JUMP, work);
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
-        if (format == 4) {
+        if (format == EVT_MOVIE_FORMAT_PACKED) {
             type = source->packedRecords[j].type;
         } else {
             type = source->records[j].type;
@@ -2084,7 +2084,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         if (type == EVT_NODE_KIND_HOLY_JUMP) {
             EvtShortQuad quad;
 
-            if (format == 4) {
+            if (format == EVT_MOVIE_FORMAT_PACKED) {
                 id = source->packedRecords[j].id;
             } else {
                 id = source->records[j].id;
@@ -2093,7 +2093,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             record = &source->records[j];
             quad = record->area;
             child->area = quad;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[j].payload;
             } else {
                 payload = &source->records[j].payload;
@@ -2105,7 +2105,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
     node = evtNodeCreate(EVT_NODE_KIND_SPU_SE, work);
     for (j = 0; j < source->recordCount; j++) {
         format = source->header->format;
-        if (format == 4) {
+        if (format == EVT_MOVIE_FORMAT_PACKED) {
             type = source->packedRecords[j].type;
         } else {
             type = source->records[j].type;
@@ -2113,7 +2113,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         if (type == EVT_NODE_KIND_SPU_SE) {
             EvtShortQuad quad;
 
-            if (format == 4) {
+            if (format == EVT_MOVIE_FORMAT_PACKED) {
                 id = source->packedRecords[j].id;
             } else {
                 id = source->records[j].id;
@@ -2122,7 +2122,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             record = &source->records[j];
             quad = record->area;
             child->area = quad;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[j].payload;
             } else {
                 payload = &source->records[j].payload;
@@ -2135,19 +2135,19 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         node->slot = slot;
         for (i = 0; i < source->recordCount; i++) {
             format = source->header->format;
-            if (format == 4) {
+            if (format == EVT_MOVIE_FORMAT_PACKED) {
                 type = source->packedRecords[i].type;
             } else {
                 type = source->records[i].type;
             }
             if (type == EVT_NODE_KIND_SLIGHT) {
-                if (format == 4) {
+                if (format == EVT_MOVIE_FORMAT_PACKED) {
                     payload = (EvtChildPayload*)source->packedRecords[i].payload;
                 } else {
                     payload = &source->records[i].payload;
                 }
                 if (slot == payload->kindSlight.half08) {
-                    if (format == 4) {
+                    if (format == EVT_MOVIE_FORMAT_PACKED) {
                         id = source->packedRecords[i].id;
                     } else {
                         id = source->records[i].id;
@@ -2156,19 +2156,19 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
                     record = &source->records[i];
                     quadKind0a = record->area;
                     child->area = quadKind0a;
-                    if (source->header->format == 4) {
+                    if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                         payload = (EvtChildPayload*)source->packedRecords[i].payload;
                     } else {
                         payload = &source->records[i].payload;
                     }
                     child->payload.kindSlight.float00 = payload->kindSlight.float00;
-                    if (source->header->format == 4) {
+                    if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                         payload = (EvtChildPayload*)source->packedRecords[i].payload;
                     } else {
                         payload = &source->records[i].payload;
                     }
                     child->payload.kindSlight.float04 = payload->kindSlight.float04;
-                    if (source->header->format == 4) {
+                    if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                         payload = (EvtChildPayload*)source->packedRecords[i].payload;
                     } else {
                         payload = &source->records[i].payload;
@@ -2176,21 +2176,21 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
                     child->payload.kindSlight.half08 = payload->kindSlight.half08;
                     format = source->header->format;
                     if (format < 7) {
-                        if (format == 4) {
+                        if (format == EVT_MOVIE_FORMAT_PACKED) {
                             payload = (EvtChildPayload*)source->packedRecords[i].payload;
                         } else {
                             payload = &source->records[i].payload;
                         }
                         child->unk_02 = payload->kindSlight.half0a;
                     } else {
-                        if (format == 4) {
+                        if (format == EVT_MOVIE_FORMAT_PACKED) {
                             duration = source->packedRecords[i].duration;
                         } else {
                             duration = source->records[i].duration;
                         }
                         child->unk_02 = duration;
                     }
-                    if (source->header->format == 4) {
+                    if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                         value = source->packedRecords[i].value;
                     } else {
                         value = source->records[i].value;
@@ -2198,14 +2198,14 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
                     child->value = value;
                     format = source->header->format;
                     if (format < 7) {
-                        if (format == 4) {
+                        if (format == EVT_MOVIE_FORMAT_PACKED) {
                             duration = source->packedRecords[i].duration;
                         } else {
                             duration = source->records[i].duration;
                         }
                         memcpy(child->ownedBlock48, &source->pathBlocks[duration], sizeof(EvtBlock30));
                     } else {
-                        if (format == 4) {
+                        if (format == EVT_MOVIE_FORMAT_PACKED) {
                             payload = (EvtChildPayload*)source->packedRecords[i].payload;
                         } else {
                             payload = &source->records[i].payload;
@@ -2213,7 +2213,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
                         memcpy(child->ownedBlock48, &source->pathBlocks[payload->kindSlight.half0a],
                                sizeof(EvtBlock30));
                     }
-                    if (source->header->format == 4) {
+                    if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                         payload = (EvtChildPayload*)source->packedRecords[i].payload;
                     } else {
                         payload = &source->records[i].payload;
@@ -2296,13 +2296,13 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         node = evtNodeCreate(EVT_NODE_KIND_MESSAGE, work);
         for (i = 0; i < source->recordCount; i++) {
             format = source->header->format;
-            if (format == 4) {
+            if (format == EVT_MOVIE_FORMAT_PACKED) {
                 type = source->packedRecords[i].type;
             } else {
                 type = source->records[i].type;
             }
             if (type == EVT_NODE_KIND_MESSAGE) {
-                if (format == 4) {
+                if (format == EVT_MOVIE_FORMAT_PACKED) {
                     id = source->packedRecords[i].id;
                 } else {
                     id = source->records[i].id;
@@ -2311,37 +2311,37 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
                 record = &source->records[i];
                 quadKind04 = record->area;
                 child->area = quadKind04;
-                if (source->header->format == 4) {
+                if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                     duration = source->packedRecords[i].duration;
                 } else {
                     duration = source->records[i].duration;
                 }
                 child->unk_02 = duration;
-                if (source->header->format == 4) {
+                if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                     payload = (EvtChildPayload*)source->packedRecords[i].payload;
                 } else {
                     payload = &source->records[i].payload;
                 }
                 child->payload.kindMessage.half00 = payload->kindMessage.half00;
-                if (source->header->format == 4) {
+                if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                     payload = (EvtChildPayload*)source->packedRecords[i].payload;
                 } else {
                     payload = &source->records[i].payload;
                 }
                 child->payload.kindMessage.half02 = payload->kindMessage.half02;
-                if (source->header->format == 4) {
+                if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                     payload = (EvtChildPayload*)source->packedRecords[i].payload;
                 } else {
                     payload = &source->records[i].payload;
                 }
                 child->payload.kindMessage.byte04 = payload->kindMessage.byte04;
-                if (source->header->format == 4) {
+                if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                     payload = (EvtChildPayload*)source->packedRecords[i].payload;
                 } else {
                     payload = &source->records[i].payload;
                 }
                 child->payload.kindMessage.byte05 = payload->kindMessage.byte05;
-                if (source->header->format == 4) {
+                if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                     payload = (EvtChildPayload*)source->packedRecords[i].payload;
                 } else {
                     payload = &source->records[i].payload;
@@ -2350,6 +2350,9 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             }
         }
     }
+    /* Format 6 is a cutoff for the ADX record count and layout below, not a
+     * named format. PM2/PM3 pairs on both sides of the cutoff or a format
+     * specification would establish which file revision introduced it. */
     parent = evtNodeCreate(EVT_NODE_KIND_ADX_SE, work);
     if (source->header->format < 6) {
         count = source->recordCount;
@@ -2373,14 +2376,14 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
     for (i = 0; i < count; i++) {
         format = source->header->format;
         if (format < 6) {
-            if (format == 4) {
+            if (format == EVT_MOVIE_FORMAT_PACKED) {
                 type = source->packedRecords[i].type;
             } else {
                 type = source->records[i].type;
             }
             if (type == EVT_NODE_KIND_ADX_BGM) {
                 K_Assert("mt_evtLoadSave.c", 0xd8f);
-                if (source->header->format == 4) {
+                if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                     id = source->packedRecords[i].id;
                 } else {
                     id = source->records[i].id;
@@ -2389,19 +2392,19 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
                 record = &source->records[i];
                 quadKind13 = record->area;
                 child->area = quadKind13;
-                if (source->header->format == 4) {
+                if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                     payload = (EvtChildPayload*)source->packedRecords[i].payload;
                 } else {
                     payload = &source->records[i].payload;
                 }
                 child->payload.kindAdxBgm.half00 = payload->kindAdxBgm.half00;
-                if (source->header->format == 4) {
+                if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                     payload = (EvtChildPayload*)source->packedRecords[i].payload;
                 } else {
                     payload = &source->records[i].payload;
                 }
                 child->payload.kindAdxBgm.half02 = payload->kindAdxBgm.half02;
-                if (source->header->format == 4) {
+                if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                     payload = (EvtChildPayload*)source->packedRecords[i].payload;
                 } else {
                     payload = &source->records[i].payload;
@@ -2421,13 +2424,13 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
     node = evtNodeCreate(EVT_NODE_KIND_FADE, work);
     for (i = 0; i < source->recordCount; i++) {
         format = source->header->format;
-        if (format == 4) {
+        if (format == EVT_MOVIE_FORMAT_PACKED) {
             type = source->packedRecords[i].type;
         } else {
             type = source->records[i].type;
         }
         if (type == EVT_NODE_KIND_FADE) {
-            if (format == 4) {
+            if (format == EVT_MOVIE_FORMAT_PACKED) {
                 id = source->packedRecords[i].id;
             } else {
                 id = source->records[i].id;
@@ -2436,7 +2439,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             record = &source->records[i];
             quadKind06 = record->area;
             child->area = quadKind06;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 duration = source->packedRecords[i].duration;
             } else {
                 duration = source->records[i].duration;
@@ -2444,7 +2447,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             child->unk_02 = duration;
             format = source->header->format;
             if (format < 0xb) {
-                if (format == 4) {
+                if (format == EVT_MOVIE_FORMAT_PACKED) {
                     payload = (EvtChildPayload*)source->packedRecords[i].payload;
                 } else {
                     payload = &source->records[i].payload;
@@ -2459,13 +2462,13 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
                     child->payload.kindFade.half02 = -1;
                 }
             } else {
-                if (format == 4) {
+                if (format == EVT_MOVIE_FORMAT_PACKED) {
                     payload = (EvtChildPayload*)source->packedRecords[i].payload;
                 } else {
                     payload = &source->records[i].payload;
                 }
                 child->payload.kindFade.half00 = payload->kindFade.half00;
-                if (source->header->format == 4) {
+                if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                     payload = (EvtChildPayload*)source->packedRecords[i].payload;
                 } else {
                     payload = &source->records[i].payload;
@@ -2477,13 +2480,13 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
     node = evtNodeCreate(EVT_NODE_KIND_QUAKE, work);
     for (i = 0; i < source->recordCount; i++) {
         format = source->header->format;
-        if (format == 4) {
+        if (format == EVT_MOVIE_FORMAT_PACKED) {
             type = source->packedRecords[i].type;
         } else {
             type = source->records[i].type;
         }
         if (type == EVT_NODE_KIND_QUAKE) {
-            if (format == 4) {
+            if (format == EVT_MOVIE_FORMAT_PACKED) {
                 id = source->packedRecords[i].id;
             } else {
                 id = source->records[i].id;
@@ -2492,13 +2495,13 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             record = &source->records[i];
             quadKind07 = record->area;
             child->area = quadKind07;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 duration = source->packedRecords[i].duration;
             } else {
                 duration = source->records[i].duration;
             }
             child->unk_02 = duration;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
@@ -2509,13 +2512,13 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
     node = evtNodeCreate(EVT_NODE_KIND_PADACT, work);
     for (i = 0; i < source->recordCount; i++) {
         format = source->header->format;
-        if (format == 4) {
+        if (format == EVT_MOVIE_FORMAT_PACKED) {
             type = source->packedRecords[i].type;
         } else {
             type = source->records[i].type;
         }
         if (type == EVT_NODE_KIND_PADACT) {
-            if (format == 4) {
+            if (format == EVT_MOVIE_FORMAT_PACKED) {
                 id = source->packedRecords[i].id;
             } else {
                 id = source->records[i].id;
@@ -2524,25 +2527,25 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             record = &source->records[i];
             quadKind1c = record->area;
             child->area = quadKind1c;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 duration = source->packedRecords[i].duration;
             } else {
                 duration = source->records[i].duration;
             }
             child->unk_02 = duration;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
             }
             child->payload.init.word00 = payload->init.word00;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
             }
             child->payload.init.word04 = payload->init.word04;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
@@ -2553,13 +2556,13 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
     node = evtNodeCreate(EVT_NODE_KIND_MOVIE, work);
     for (i = 0; i < source->recordCount; i++) {
         format = source->header->format;
-        if (format == 4) {
+        if (format == EVT_MOVIE_FORMAT_PACKED) {
             type = source->packedRecords[i].type;
         } else {
             type = source->records[i].type;
         }
         if (type == EVT_NODE_KIND_MOVIE) {
-            if (format == 4) {
+            if (format == EVT_MOVIE_FORMAT_PACKED) {
                 id = source->packedRecords[i].id;
             } else {
                 id = source->records[i].id;
@@ -2568,7 +2571,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             record = &source->records[i];
             quadKind1d = record->area;
             child->area = quadKind1d;
-            if (source->header->format == 4) {
+            if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;

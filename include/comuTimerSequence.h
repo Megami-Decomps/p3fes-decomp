@@ -42,11 +42,28 @@ typedef struct RevMailSeqWork
 } RevMailSeqWork;
 typedef char RevMailSeqWorkSizeCheck[(sizeof(RevMailSeqWork) == 0xb8) ? 1 : -1];
 
+/* Event numbers dispatched by the calendar timer. The school and holiday date-message
+ * IDs key the date rows of comuTable resource 0x70; the class variants come from 0x7d. */
+typedef enum ComuEventNo {
+    COMU_EVENT_NO_STORY_BRIEFING = 0x8c,          // E140_004: Tartarus briefing.
+    COMU_EVENT_NO_SCHOOL_HIDUKE_MESSAGE = 0x321,  // E801_001: school date announcements.
+    COMU_EVENT_NO_MORNING_SCENE_A = 0x322,        // E802_001: school morning conversation A.
+    COMU_EVENT_NO_MORNING_SCENE_B = 0x323,        // E803_001: school morning conversation B.
+    COMU_EVENT_NO_CLASS_DOZE = 0x325,             // E805: stay awake or doze off.
+    COMU_EVENT_NO_CLASS_QUIZ = 0x326,             // E806: classroom question and answer.
+    COMU_EVENT_NO_CLASS_LECTURE = 0x327,          // E807: the teacher's lecture.
+    COMU_EVENT_NO_HOLIDAY_WAKEUP = 0x328,         // E808_001: no school today, wake up for a meeting.
+    COMU_EVENT_NO_INVITATION = 0x329,             // E809_001: a link invites the hero somewhere.
+    COMU_EVENT_NO_APPOINTMENT_CANCEL_TEXT = 0x32a, // Provisional name: the cancellation path is known, but E810's presentation as a text was not independently verified.
+    COMU_EVENT_NO_HOLIDAY_HIDUKE_MESSAGE = 0x32b, // E811_001: holiday date announcements.
+    COMU_EVENT_NO_LUNCH_INVITATION = 0x32c,       // Provisional name: comuTimerStepHiruSasoi requests variant 2; E812_001 is only a wrapper.
+} ComuEventNo;
+
 // 28 bytes. Payload of adminiChangeSeq(ADMINI_SEQ_FIELD2): starts a social link event (K_Seq_CallField2 reads 0x0c/0x10/0x14 as the event reader's arguments)
 typedef struct ComuTimerSeqReq
 {
     u8 unk_00[0x0c]; // 0x00
-    u32 eventId;     // 0x0c
+    u32 eventId;     // 0x0c. Event number (ComuEventNo for the built-in calendar events)
     u32 variantId;   // 0x10. Variant id: the event reader's variantId (writers store 1, 2, 4 or a prompt argument)
     u32 subVariantId; // 0x14. The event reader's sub-variant (ComuLookupRow.subVariant): a social link id or a scene argument
     u32 unk_18;      // 0x18

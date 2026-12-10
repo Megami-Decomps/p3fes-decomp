@@ -649,49 +649,49 @@ void opMenuDrawTitleRasters(void)
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, opResGetTitleRaster(1));
     RwIm2DRenderTriangle(work->sprites[0].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->sprites[0].vertices, 4, 0, 2, 3);
-    RpSkyRenderStateSet(3, (void*)0x71801);
-    RpSkyRenderStateSet(2, (void*)0x48);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, opResGetTitleRaster(0));
     RwIm2DRenderTriangle(work->sprites[1].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->sprites[1].vertices, 4, 0, 2, 3);
     RwIm2DRenderTriangle(work->sprites[2].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->sprites[2].vertices, 4, 0, 2, 3);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x6a);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x6a);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, opResGetTitleRaster(3));
     RwIm2DRenderTriangle(work->sprites[5].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->sprites[5].vertices, 4, 0, 2, 3);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x58);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x58);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, opResGetTitleRaster(4));
     RwIm2DRenderTriangle(work->sprites[3].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->sprites[3].vertices, 4, 0, 2, 3);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x6a);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x6a);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, opResGetTitleRaster(3));
     RwIm2DRenderTriangle(work->sprites[6].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->sprites[6].vertices, 4, 0, 2, 3);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x58);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x58);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, opResGetTitleRaster(4));
     RwIm2DRenderTriangle(work->sprites[4].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->sprites[4].vertices, 4, 0, 2, 3);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, opResGetTitleRaster(2));
     RwIm2DRenderTriangle(work->sprites[7].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->sprites[7].vertices, 4, 0, 2, 3);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
     RwIm2DRenderTriangle(work->triangle, 3, 0, 1, 2);
-    RpSkyRenderStateSet(3, (void*)0x71801);
-    RpSkyRenderStateSet(2, (void*)0x48);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, opResGetTitleRaster(5));
     RwIm2DRenderTriangle(work->sprites[8].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->sprites[8].vertices, 4, 0, 2, 3);
@@ -717,14 +717,14 @@ void opMenuDrawTitleSprite(void)
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
     frame = bpTexGetFrameRaster(bpTexGetFrame(atlas, 0x15));
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, frame);
     RwIm2DRenderTriangle(work->titleSprite.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->titleSprite.vertices, 4, 0, 2, 3);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
 
     if ((work->flags & OPMENU_SHOW_MAIN_LIST) != 0)
     {
@@ -754,8 +754,8 @@ void opMenuDrawTitleSprite(void)
             RwIm2DRenderTriangle(item->sprites[2].vertices, 4, 0, 1, 2);
             RwIm2DRenderTriangle(item->sprites[2].vertices, 4, 0, 2, 3);
         }
-        RpSkyRenderStateSet(3, (void*)0x71801);
-        RpSkyRenderStateSet(2, (void*)0x48);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
         for (i = 0; i < 4; i++)
         {
             OpMenuItem* item = &work->items[i];
@@ -771,8 +771,8 @@ void opMenuDrawTitleSprite(void)
             RwIm2DRenderTriangle(item->sprites[1].vertices, 4, 0, 1, 2);
             RwIm2DRenderTriangle(item->sprites[1].vertices, 4, 0, 2, 3);
         }
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         {
             OpMenuCursorRecord* cursor = &work->cursor;
             id = work->selected2 + 0x22;
@@ -805,8 +805,8 @@ void opMenuDrawTitleSprite(void)
             RwIm2DRenderTriangle(item->sprites[0].vertices, 4, 0, 1, 2);
             RwIm2DRenderTriangle(item->sprites[0].vertices, 4, 0, 2, 3);
         }
-        RpSkyRenderStateSet(3, (void*)0x71801);
-        RpSkyRenderStateSet(2, (void*)0x48);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
         for (i = 0; i < 2; i++)
         {
             OpMenuItem* item = &work->items2[i];

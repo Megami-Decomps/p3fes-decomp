@@ -29,20 +29,20 @@ typedef enum SflCardState
 /* SflPanelWork::mode: the starters of sfl_panel.c. */
 typedef enum SflPanelMode
 {
-    SFL_PANEL_MODE_OPENING = 0, /* medium: 50 frames, camera dolly, the label with the card count */
-    SFL_PANEL_MODE_GLOW_A = 1,  /* low: 30 frames, glow quads from effect raster 0 (the draw switch uses raster 1 for it) */
-    SFL_PANEL_MODE_GLOW_B = 2,  /* low: 30 frames, the same quads with raster 2: what A and B stand for is not known */
+    SFL_PANEL_MODE_OPENING = 0,        /* The card-count label over the opening camera dolly. */
+    SFL_PANEL_MODE_DOUBLE_UP_GLOW = 1, /* The first Double Up flash, seen with the Double Up ribbons. */
+    SFL_PANEL_MODE_LAST_CHANCE_GLOW = 2, /* The flash when the retry prompt and Last Chance ribbons appear. */
     SFL_PANEL_MODE_IDLE = 3,    /* low: set on activation; the update has no case for it */
 } SflPanelMode;
 
-/* SflGroundWork::mode: the starters of sfl_ground.c (A / B names are low, as the function names are). */
+/* SflGroundWork::mode: assigned by the ground animation starters and read by its update/draw code. */
 typedef enum SflGroundMode
 {
     SFL_GROUND_MODE_NONE = 0,     /* sflGroundInit */
-    SFL_GROUND_MODE_BANNERS = 1,  /* medium: six banners, particles and the grid */
-    SFL_GROUND_MODE_FLASH = 2,    /* medium: a flash from the base raster 3 */
-    SFL_GROUND_MODE_RIBBONS_A = 3, /* low */
-    SFL_GROUND_MODE_RIBBONS_B = 4, /* low */
+    SFL_GROUND_MODE_BANNERS = 1,            /* The opening "SHUFFLE TIME!!" banners. */
+    SFL_GROUND_MODE_FLASH = 2,              /* The flash as the first cards fade in. */
+    SFL_GROUND_MODE_DOUBLE_UP_RIBBONS = 3,  /* "DOUBLE UP!!" banner and scrolling strips on the first double. */
+    SFL_GROUND_MODE_LAST_CHANCE_RIBBONS = 4, /* "LAST CHANCE!!" banner for retrying a failed doubled pick. */
     SFL_GROUND_MODE_BACKDROP = 5,  /* low: the brp_birth backdrop: grid and particles only */
 } SflGroundMode;
 

@@ -68,9 +68,28 @@ typedef struct MaestroRuntimeResource
 } MaestroRuntimeResource;
 
 // 0x1c0 bytes. Loaded sprite/blob container (H_Maestro_001120a0 / h_perefect2GetCampResource).
+/* GS ALPHA_1 words used by the immediate-mode 2D draws in h_cutin.c. */
+#define GS_ALPHA_BLEND_NORMAL 0x44 /* (Cs - Cd) * As + Cd */
+#define GS_ALPHA_BLEND_ADD    0x48 /* Cs * As + Cd */
+
+/* GS TEST_1 words: ATE and ZTE enabled; ZTST = GREATER, AFAIL = FB_ONLY. */
+#define GS_TEST_ALPHA_GEQUAL_DEPTH_GREATER 0x717fb // Provisional name: describes the decoded tests (AREF=0x7f), not a confirmed engine preset name.
+#define GS_TEST_ALPHA_NEVER_FB_ONLY        0x71801 // Provisional name: describes the decoded alpha test (AREF=0x80 is ignored by NEVER), not a confirmed engine preset name.
+
+/* campD8UpdateSpritePack requests the file, builds the rasters, and then loads the output records. */
+typedef enum CampD8SpritePackState
+{
+    CAMPD8_PACK_REQUEST = 0,
+    CAMPD8_PACK_READ_HEADER = 1,
+    CAMPD8_PACK_CREATE_RASTER = 2,
+    CAMPD8_PACK_NEXT_RASTER = 3,
+    CAMPD8_PACK_LOAD_OUTPUTS = 4,
+    CAMPD8_PACK_LOADED = 5
+} CampD8SpritePackState;
+
 typedef struct MaestroBlobNode
 {
-    s16 state;                    // 0x000
+    s16 state;                    // 0x000. See CampD8SpritePackState.
     char path[0x102];             // 0x002
     RwRaster* resources[32];      // 0x104
     MaestroOutputRecord* output;  // 0x184

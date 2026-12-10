@@ -9,6 +9,15 @@ typedef struct BtlUnit BtlUnit;
 #define BTLORDER_CURRENT 0
 #define BTLORDER_NEXT    1
 
+// BtlOrder.flags: btlOrderStart, btlOrderStop and btlOrderUpdate control the turn queue.
+typedef enum
+{
+    BTLORDER_FLAG_ENABLED = 0x1,
+    BTLORDER_FLAG_REROLL_AT_ENEMY_TURN = 0x2,
+    BTLORDER_FLAG_REROLL_AT_PARTY_TURN = 0x4,
+    BTLORDER_FLAG_READY = 0x8,
+} BtlOrderFlag;
+
 // 108 bytes
 typedef struct BtlOrder
 {

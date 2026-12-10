@@ -85,8 +85,8 @@ void itfPnlDrawTriangleStrip(int x, int y, float depth, ItfMesVec2 *points, u32 
   }
 
   if (keepRenderState == 0) {
-    RpSkyRenderStateSet(2, (void*)0x44);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)GS_ALPHA_BLEND_NORMAL);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)GS_TEST_ALPHA_GEQUAL_DEPTH_GREATER);
     RwRenderStateSet(6, 1);
     RwRenderStateSet(8, 1);
     RwRenderStateSet(7, 2);

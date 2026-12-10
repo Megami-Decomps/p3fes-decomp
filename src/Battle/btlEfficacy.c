@@ -463,22 +463,22 @@ u32 btlTargetUpdateResultPacket(void *packetWork)
                 if (gBtl->actionList.head == action)
                 {
                     H_Pad_StartRumblePattern(0x19, 0x96, 0x19, 0);
-                    btlSoundRequestRecord(action, 0x13, ((work->result.statusFlags & UNIT_BADSTATUS_DEAD) != 0), 0, 2);
+                    btlSoundRequestRecord(action, BTLSOUND_EVENT_LEADER_DOWN, ((work->result.statusFlags & UNIT_BADSTATUS_DEAD) != 0), 0, 2);
                 }
                 else
-                    btlSoundRequestRecord(action, 0x1b, 0, 0, 0);
+                    btlSoundRequestRecord(action, BTLSOUND_EVENT_PARTY_DEATH, 0, 0, 0);
             }
         }
         else
         {
             u32 currentLowHp = datCalcIsLowHp(unit->datUnit);
             if ((currentLowHp != 0) && (oldLowHp == 0))
-                btlSoundRequestRecord(action, 0x1a, 0, 0, 0);
+                btlSoundRequestRecord(action, BTLSOUND_EVENT_LOW_HP, 0, 0, 0);
             else
             {
                 u32 currentDown = datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_OVERHEAT);
                 if ((currentDown != 0) && (oldDown == 0))
-                    btlSoundRequestRecord(action, 0x1c, 0, 0, 0);
+                    btlSoundRequestRecord(action, BTLSOUND_EVENT_OVERHEAT, 0, 0, 0);
             }
         }
     }
@@ -2627,7 +2627,7 @@ s32 btlSoundRequestRecord(BtlAction* action, u16 eventId, s32 eventArgument, s32
     }
 
     effectInfo = &((BtlEncountEffectInfo*)gEncountTbl)[gBtl->startInfo.enmUnits->encountId];
-    if (eventId != 0x1f && (effectInfo->flags & 0x400) != 0)
+    if (eventId != 0x1f && (effectInfo->flags & BTLENCOUNT_FLAG_NO_SUPPORT_VOICE) != 0)
     {
         return 1;
     }
@@ -2654,7 +2654,7 @@ s32 btlSoundRequestRecord(BtlAction* action, u16 eventId, s32 eventArgument, s32
         return 1;
     }
 
-    if ((effectInfo->flags & 0x1000) != 0 &&
+    if ((effectInfo->flags & BTLENCOUNT_FLAG_1000) != 0 &&
         ((BtlEffectResultRecord*)gBtl->soundBankCdvd->fileMemory)[(u16)result].unk_00 != 0)
     {
         return 1;
@@ -2792,7 +2792,7 @@ void btlActionUpdateTurnTimers(u32 advance)
                         u16 id;
                         gBtl->reinforceUnit = candidates[datCalcRand(candidateCount)];
                         id = gBtl->reinforceUnit->base.unit->id;
-                        btlSoundRequestRecord(NULL, 7, id, 0, 4);
+                        btlSoundRequestRecord(NULL, BTLSOUND_EVENT_REINFORCE_PICK, id, 0, 4);
                     }
                 }
                 break;

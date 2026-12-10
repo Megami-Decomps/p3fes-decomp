@@ -211,7 +211,7 @@ void opRootUpdateMode(void)
             work->mode = OPROOT_MODE_CHECK_WAIT;
             break;
         case OPROOT_MODE_CHECK_WAIT:
-            if (kwlnTaskGetState(work->dvdCheckTask) == 3)
+            if (kwlnTaskGetState(work->dvdCheckTask) == KWLNTASK_STATE_DESTROY)
             {
                 work->dvdCheckTask = NULL;
                 gMcSlotScanDone = 1;
@@ -537,7 +537,7 @@ void opRootUpdateMode(void)
             break;
         }
         case OPROOT_MODE_GAME_SELECT_WAIT:
-            if (kwlnTaskGetState(work->fileSetupTask) == 3)
+            if (kwlnTaskGetState(work->fileSetupTask) == KWLNTASK_STATE_DESTROY)
             {
                 kwlnInitGameData();
                 work->selectedItem = 0;

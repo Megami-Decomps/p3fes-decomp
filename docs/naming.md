@@ -664,3 +664,12 @@ RenderWare material effects) and the effect units (`GsTransition*` modes of the 
 PerEfect2 states, `Graphics/Effect/effAfterIds.h`: the after-image opcodes, pack kinds and ribbon layouts; `TmxPixelFormat` in `tmx.h`). The two effect lanes of wave 6 named the dispatch
 slots of `gEffectRecordCallbacks` differently: the enum uses what the dispatchers do with each column (`SET_POSITION` / `SET_ORIENTATION`, `ADVANCE` / `UPDATE`, `RESET` for slot 7), and
 the per-kind store functions keep their `...SetFirstQuad` / `...SetSecondQuad` names (they say where the value is stored, the slot says what the dispatcher hands over).
+
+The seventh lane applies the reviewed round 2 selectors and flag words (see
+[lane notes](notes/recovery-inventory-66.md)). Battle script command IDs in
+`Script/scrCommonCommand.h` identify a reviewed subset independently from the
+retail dispatch slots and their C wrappers, not from the uncommitted community
+mnemonic table. A scanner rule for an indexed flag bank certifies both the flag
+API argument and its bank-index expression (`arglit`), not the literal elsewhere
+in the function. Fusion and shop loader phases deliberately use separate enums:
+the values 4–6 are different assets in their respective schedules.

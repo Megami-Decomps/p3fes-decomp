@@ -30,6 +30,7 @@
 #include "g_flags.h"
 #include "Main/Social/sfl_ids.h"
 #include "hsndIds.h"
+#include "Main/Battle/Result/br_cardIds.h"
 
 
 /* Result-resource and data helpers not yet described by public headers. */
@@ -653,7 +654,7 @@ void func_001f3270(KwlnTask* task)
         }
     }
     sflCardFinishNodeStreams();
-    work->state = 1;
+    work->state = BR_CARD_STATE_CREATED;
 }
 #pragma pop
 
@@ -726,8 +727,8 @@ void func_001f4750(KwlnTask *task)
         sdkSndStartStream(HSND_BANK_BATTLE_SE, 15, 6, 11);
         break;
     }
-    work->flags |= 0x40;
-    work->state = 0x11;
+    work->flags |= BR_CARD_FLAG_PICKED_MESSAGE;
+    work->state = BR_CARD_STATE_CARD_PICKED;
 }
 
 // FUN_001f48d0
@@ -735,13 +736,13 @@ void sflRootRequestGroundArchive(KwlnTask *task)
 {
     BrCardWork *work = task->workData;
     sflResRequestGroundArchive();
-    work->flags |= 0x80;
+    work->flags |= BR_CARD_FLAG_LOADING;
 }
 
 // FUN_001f4910
 u32 func_001f4910(KwlnTask *task)
 {
-    return ((BrCardWork *)task->workData)->flags & 0x80;
+    return ((BrCardWork *)task->workData)->flags & BR_CARD_FLAG_LOADING;
 }
 
 // FUN_001f4930
@@ -749,13 +750,13 @@ void func_001f4930(KwlnTask *task)
 {
     BrCardWork *work = task->workData;
     func_0023c280();
-    work->flags |= 0x100;
+    work->flags |= BR_CARD_FLAG_FADING_OUT;
 }
 
 // FUN_001f4970
 u32 func_001f4970(KwlnTask *task)
 {
-    return ((BrCardWork *)task->workData)->flags & 0x100;
+    return ((BrCardWork *)task->workData)->flags & BR_CARD_FLAG_FADING_OUT;
 }
 
 // FUN_001f4990
@@ -815,7 +816,7 @@ void sflRootCreateShuffleCommand(void)
     func_00209e10();
     rates = func_00209e80();
     speed = func_00209e90();
-    work->flags |= 0x20;
+    work->flags |= BR_CARD_FLAG_SHUFFLING;
     persona = datPersonaGetByPcId(PC_HERO);
     datPersonaGetStatWithEquipment(persona, 4);
     datPersonaGetLevel(persona);
@@ -984,8 +985,8 @@ void func_001f53a0(void)
     for (;;) {
         switch (state) {
         case 21:
-        case 17:
-            if ((work->flags & 0x1000) != 0) {
+        case BR_CARD_STATE_CARD_PICKED:
+            if ((work->flags & BR_CARD_FLAG_SHORTEN_REAPER) != 0) {
                 func_001f54a0();
                 return;
             }
@@ -995,7 +996,7 @@ void func_001f53a0(void)
             K_ASSERT(gBrCard != NULL, 0xfe);
             work = gBrCard;
             brRewardStart();
-            work->state = 22;
+            work->state = BR_CARD_STATE_REWARD;
             return;
         default:
             K_ASSERT(false, 0x943);
@@ -1025,15 +1026,15 @@ void func_001f5510(void)
 
     K_ASSERT(gBrCard != NULL, 0xfe);
     work = gBrCard;
-    if ((work->flags & 0x1000) != 0) {
+    if ((work->flags & BR_CARD_FLAG_SHORTEN_REAPER) != 0) {
         datSetFlag(FLG_FIELD_SHORTEN_REAPER_LIMIT, 1);
     }
     sflResult001f9770(ids, &count);
     for (i = 0; i < count; i++) {
         datPersonaRemoveHeroPersonaById(ids[i]);
     }
-    work->state = 0;
-    work->flags &= ~1u;
+    work->state = BR_CARD_STATE_NONE;
+    work->flags &= ~BR_CARD_FLAG_ACTIVE;
 }
 
 // FUN_001f55e0
@@ -1100,9 +1101,9 @@ u32 func_001f5810(KwlnTask* task)
 
     K_ASSERT(gBrCard != NULL, 0xfe);
     card = gBrCard;
-    if ((((BrCardWork *)task->workData)->flags & 0x80) != 0) {
+    if ((((BrCardWork *)task->workData)->flags & BR_CARD_FLAG_LOADING) != 0) {
         result = 0;
-    } else if (card->state == 1) {
+    } else if (card->state == BR_CARD_STATE_CREATED) {
         result = 0;
     } else if (sflResIsBaseArchivePending() != 0 ||
                sflCardIsReady() != 0 ||

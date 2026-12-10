@@ -85,18 +85,18 @@ typedef struct ComuSasoiState
     s32 pairCount;           // 0x0c
 } ComuSasoiState;
 
-/* Kind of a candidate record (ComuSasoiCandidate::kind): which of the link's event bodies FUN_003be2a0 builds and comuEventExecStep runs. The ladder
- * of FUN_003bded0 / FUN_003be8e0 picks it from the link's state. High for RANKUP and INVITATION (the field logs of the six rank-up routes and the day-loop
- * routes, and their producers); the others are medium or low as marked. */
+/* Kind of a candidate record (ComuSasoiCandidate::kind): which of the link's event bodies
+ * Comu_BuildEventCandidate builds and comuEventExecStep runs. Comu_GetLinkEventKind and
+ * Comu_BuildLinkEventCandidate choose from the link's state. */
 typedef enum ComuEventKind {
-    COMU_EVENT_HANGOUT = 0,        /* medium: the ladder's result when nothing is ready; comuEventExecStep runs the normal hang-out (progress + 1, days-to-reverse reset) */
-    COMU_EVENT_RANKUP = 1,         /* high: applies the pending rank-up at step 0 (FUN_001725a0) and clears the invitation flags at its end; FUN_003be2a0 raises the link's level with `advance` */
+    COMU_EVENT_HANGOUT = 0,        /* The rank-table hangout prompts use event 840; the executor advances hangout progress. */
+    COMU_EVENT_RANKUP = 1,         /* The level prompts use the link's own event with variant (rank + 1) * 10. */
     COMU_EVENT_RANKUP_RECORD = 2,  /* low: the ladder returns it when a rank-up is ready and the record's flags (FUN_003be1c0) hold; the prompt comes from the record table (comuFindRecordPrompt) */
     COMU_EVENT_REVERSED = 3,       /* medium: the link is reversed or pending (FUN_001717c0); promptsKind3[link]; no route reaches it */
     COMU_EVENT_BROKEN = 4,         /* medium: the link is broken (FUN_00172160); promptsKind4[link] */
     COMU_EVENT_MAX_RANK = 5,       /* medium: rank 10; the closing prompt of copy0; only the countdown is reset */
-    COMU_EVENT_ROMANCE_STATUS = 6, /* low: FUN_003be2a0 asserts a romance link (6..11) and picks promptsKind6[(link - 6) * 4 + status tier]; the ladder never produces it */
-    COMU_EVENT_INVITATION = 7,     /* high: comuSasoiMakeInvitation and the other invitation builders pass it to FUN_003be2a0; the step sets the link's FLG_COMU_INVITED_BASE flag at its end */
+    COMU_EVENT_ROMANCE_STATUS = 6, /* Event 823: relationship prompts indexed by link and status tier in Comu_BuildEventCandidate. */
+    COMU_EVENT_INVITATION = 7,     /* Invitation rows use events 840 or 850; the closing step sets FLG_COMU_INVITED_BASE + link. */
 } ComuEventKind;
 
 /* ComuSasoiCandidate::state, the state machine of comuEventExecStep (the field log of a rank-up walks 0 -> 1 -> 2 -> 1 -> 3). */

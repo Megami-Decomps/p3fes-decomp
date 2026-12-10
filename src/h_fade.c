@@ -177,7 +177,7 @@ void H_Fade_Anim()
             goto draw; /* shared exit: per-case returns + draw after the switch nd 5, draw flag nd 642 */
 
         case HFADE_STATE_IN:
-            if (kwlnTaskGetState(sMaestroInTask) == 3)
+            if (kwlnTaskGetState(sMaestroInTask) == KWLNTASK_STATE_DESTROY)
             {
                 sMaestroInTask = NULL;
                 sFadeActive = false;

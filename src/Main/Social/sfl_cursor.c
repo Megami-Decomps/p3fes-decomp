@@ -50,7 +50,7 @@ enum SflCursorFlags {
 
 enum SflCursorTransition {
     SFL_CURSOR_MOVE = 0,
-    SFL_CURSOR_CHANGE_SELECTION = 1,
+    SFL_CURSOR_CHANGE_SELECTION = 1, /* sflCursorChangeSelection jumps without the slide used by sflCursorMoveTo. */
     SFL_CURSOR_SHOW = 2,
     SFL_CURSOR_HIDE = 3
 };

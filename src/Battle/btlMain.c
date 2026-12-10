@@ -360,14 +360,14 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
             unit->flags2 = flags | 8;
             unit->resTypeId = MT_Scene_003b6000(id, unit->mdl);
             SceneDraw_SetDirectionalOnly(unit->resTypeId, 1);
-            FUN_00287b20(unit, 1);
+            FUN_00287b20(unit, BTLUNIT_MODEL_FULL_SHADOW);
             btlUnitUpdateIdleAnimFromStatus(unit, 0);
             btlUnitAnimate(unit, unit->idleAnimId, 0, unit->idleAnimSpeed, unit->idleAnimMode);
             btlUnitSetRandomAnimFrame(unit);
             if (unit->mdl->runtimeData.cueState.owner.cue == NULL) {
                 func_0031c7e0(unit->mdl);
             }
-            FUN_00287b20(unit, 4);
+            FUN_00287b20(unit, BTLUNIT_MODEL_CUE_HOLD);
             btlUnitShowModel(unit);
         }
     }
@@ -409,8 +409,8 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
             case 1:
                 btlOrderMoveGenusFirst(UNIT_GENUS_PC);
                 btlOrderMoveActionToFront(gBtl->actionList.head);
-                gBtl->order.flags |= 2;
-                if (!(encounter->flags & 0x200)) {
+                gBtl->order.flags |= BTLORDER_FLAG_REROLL_AT_ENEMY_TURN;
+                if (!(encounter->flags & BTLENCOUNT_FLAG_200)) {
                     bpRoot001febf0(0);
                     gBtl->flags |= 0x100000;
                 }
@@ -418,8 +418,8 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
                 break;
             case 2:
                 btlOrderMoveGenusFirst(UNIT_GENUS_EC);
-                gBtl->order.flags |= 4;
-                if (!(encounter->flags & 0x200)) {
+                gBtl->order.flags |= BTLORDER_FLAG_REROLL_AT_PARTY_TURN;
+                if (!(encounter->flags & BTLENCOUNT_FLAG_200)) {
                     bpRoot001febf0(1);
                     gBtl->flags |= 0x100000;
                 }
@@ -695,7 +695,7 @@ u32 btlMainUpdateStateUnitLoad(BtlStateWork* work)
     {
         if (bpRootIsAnyTutorialPending() == 0)
         {
-            btlPacketRegister(btlTargetCreateTargetPacket(gBtl->actionList.head, 0, 0, 0, 0), BTLPACKET_TYPE_1);
+            btlPacketRegister(btlTargetCreateTargetPacket(gBtl->actionList.head, BTLSOUND_EVENT_BATTLE_START, 0, 0, 0), BTLPACKET_TYPE_1);
         }
         for (unit = gBtl->unitLists[UNIT_GENUS_EC].head; unit != ((void*)0); unit = unit->next)
         {
@@ -766,7 +766,7 @@ u32 btlMainUpdateStateAction(BtlStateWork* work)
     u16 unitCount;
     BtlUnit* unit2;
     u16 battleMode;
-    if ((gBtl->flags & 0x80) != 0)
+    if ((gBtl->flags & BTL_FLAG_ENDING) != 0)
     {
         FUN_0029b070();
         FUN_001FF390();
@@ -1031,7 +1031,7 @@ u32 btlMainUpdateStateRevival(BtlStateWork* work)
         {
             bpRootClearRushSecondaryHideRequest();
         }
-        gBtl->flags &= ~0x80;
+        gBtl->flags &= ~BTL_FLAG_ENDING;
         btlPacketRegister(btlCameraCreateSetStatePacket(action, BTLCAMERA_STATE_RESET), BTLPACKET_TYPE_0);
         return BTL_STATE_ACTION;
     }
@@ -1041,7 +1041,7 @@ u32 btlMainUpdateStateRevival(BtlStateWork* work)
 void btlMainInitStateEnemyDead(BtlStateWork* work)
 {
     btlBossRunEnemyDeadHook();
-    gBtl->flags |= 0x80000;
+    gBtl->flags |= BTL_FLAG_80000;
 }
 // FUN_0029ce20
 u32 btlMainUpdateStateEnemyDead(BtlStateWork* work)
@@ -1050,8 +1050,8 @@ u32 btlMainUpdateStateEnemyDead(BtlStateWork* work)
 
     if (btlPacketCount() == 0)
     {
-        gBtl->flags &= ~0x80000;
-        state = (gBtl->flags & 0x80) != 0 ? BTL_STATE_FADEOUT : BTL_STATE_ACTION;
+        gBtl->flags &= ~BTL_FLAG_80000;
+        state = (gBtl->flags & BTL_FLAG_ENDING) != 0 ? BTL_STATE_FADEOUT : BTL_STATE_ACTION;
     }
     else
     {
@@ -1096,11 +1096,11 @@ void btlMainInitStateWin(BtlStateWork* work)
         }
     }
 
-    packet = btlTargetCreateTargetPacket(winner, 0xf, 0, 0, 3);
+    packet = btlTargetCreateTargetPacket(winner, BTLSOUND_EVENT_WIN, 0, 0, 3);
     packet->preUpdateDelay = work->winPacketFrame;
     packet->actionUID = winner->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
-    packet = btlVoiceCreateRequestPacket(winner, 7, 0, 0, 0);
+    packet = btlVoiceCreateRequestPacket(winner, BTLVOICE_SELECT_WIN, 0, 0, 0);
     packet->preUpdateDelay = work->winPacketFrame;
     packet->actionUID = winner->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -1275,15 +1275,15 @@ void btlMainInitStateCondition(BtlStateWork* work)
                 break;
             case PHYSICAL_CONDITION_TIRED:
                 message = 0x12;
-                cue = 0x13;
+                cue = BTLVOICE_SELECT_CONDITION_TIRED;
                 break;
             case PHYSICAL_CONDITION_UNK2:
                 message = 0x10;
-                cue = 0x12;
+                cue = BTLVOICE_SELECT_CONDITION_SICK;
                 break;
             case PHYSICAL_CONDITION_SICK:
                 message = 0x10;
-                cue = 0x12;
+                cue = BTLVOICE_SELECT_CONDITION_SICK;
                 break;
             }
             voice = btlVoiceCreateRequestPacket(action, (u16)cue, 0, 0, 0);
@@ -1627,7 +1627,7 @@ void btlMainInitLightSetsFromScene(void)
     gBtl->tints[1].b = 0.003921569f * (f32)gBtlCharTint.b;
     gBtl->tints[1].a = 0.003921569f * (f32)gBtlCharTint.a;
     RwCameraSetNearClipPlane(kwlnGetMainCamera(), 35.0f);
-    gBtl->flags |= 0x2000002;
+    gBtl->flags |= 0x2000000 | BTL_FLAG_LIGHT_OVERRIDE;
 }
 
 
@@ -1645,7 +1645,7 @@ void btlMainLoadScene()
 // FUN_0029e3c0
 void FUN_0029e3c0(void)
 {
-    gBtl->flags &= ~2;
+    gBtl->flags &= ~BTL_FLAG_LIGHT_OVERRIDE;
     MT_Scene_Destroy();
 }
 
@@ -1660,7 +1660,7 @@ void btlMainUpdateSceneLights(void)
     Battle* battle;
     RwRGBAReal* color;
     battle = gBtl;
-    if ((battle->flags & 2) != 0)
+    if ((battle->flags & BTL_FLAG_LIGHT_OVERRIDE) != 0)
     {
         color = K_Scene_GetCharAmbLightColor();
         *color = battle->lightSets[1].ambient;
@@ -1853,7 +1853,7 @@ void func_0029ee20(BtlUnit* unit)
     f32 adjusted;
     u8 mode;
 
-    if (((gBtl->flags & 2) != 0) && (unit->resTypeId != 0))
+    if (((gBtl->flags & BTL_FLAG_LIGHT_OVERRIDE) != 0) && (unit->resTypeId != 0))
     {
         mode = unit->genus;
         switch (mode)
@@ -1962,7 +1962,7 @@ u32 btlMainFieldColorFadePacketUpdate(void* workData)
 
   work = (BtlMainColorFadeWork*)workData;
   flags = gBtl->flags;
-  if ((flags & 2) == 0) {
+  if ((flags & BTL_FLAG_LIGHT_OVERRIDE) == 0) {
     return 1;
   }
   if ((flags & 0x2000000) == 0) {
@@ -2077,7 +2077,7 @@ u32 FUN_0029f760(void* work)
 
     lerpWork = (BtlMainLerpWork*)work;
     flags = gBtl->flags;
-    if ((flags & 2) == 0)
+    if ((flags & BTL_FLAG_LIGHT_OVERRIDE) == 0)
     {
         return 1;
     }
@@ -2173,7 +2173,7 @@ u32 btlMainUpdateColorWorkPacket(void* workData)
     f32 secondA;
 
     flags = gBtl->flags;
-    if ((flags & 2) == 0)
+    if ((flags & BTL_FLAG_LIGHT_OVERRIDE) == 0)
     {
         return 1;
     }
@@ -2357,7 +2357,7 @@ u32 btlMainUpdateFadePacket(void* workData)
     f32 secondA;
 
     flags = gBtl->flags;
-    if ((flags & 2) == 0)
+    if ((flags & BTL_FLAG_LIGHT_OVERRIDE) == 0)
     {
         return 1;
     }

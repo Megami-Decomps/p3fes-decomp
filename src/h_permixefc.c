@@ -598,7 +598,7 @@ void* h_permixefcUpdatePerEfcMixraidDrawTask(KwlnTask* task)
         {
             for (i = 0; i < 3; i++)
             {
-                if (header->tasks[i] != NULL && kwlnTaskGetState(header->tasks[i]) == 3)
+                if (header->tasks[i] != NULL && kwlnTaskGetState(header->tasks[i]) == KWLNTASK_STATE_DESTROY)
                 {
                     header->tasks[i] = NULL;
                 }
@@ -619,7 +619,7 @@ void* h_permixefcUpdatePerEfcMixraidDrawTask(KwlnTask* task)
         }
         for (i = 0; i < 2; i++)
         {
-            if (header->tasks[i] != NULL && kwlnTaskGetState(header->tasks[i]) == 3)
+            if (header->tasks[i] != NULL && kwlnTaskGetState(header->tasks[i]) == KWLNTASK_STATE_DESTROY)
             {
                 header->tasks[i] = NULL;
             }
@@ -633,7 +633,7 @@ void* h_permixefcUpdatePerEfcMixraidDrawTask(KwlnTask* task)
         {
             func_00114af0(99.0f, 0xffffffff, 0.0f, 0.0f, 0x280, 0x1c0, header->resources[1]);
         }
-        if (header->tasks[2] != NULL && kwlnTaskGetState(header->tasks[2]) == 3)
+        if (header->tasks[2] != NULL && kwlnTaskGetState(header->tasks[2]) == KWLNTASK_STATE_DESTROY)
         {
             header->tasks[2] = NULL;
         }
@@ -2245,7 +2245,7 @@ void* h_permixefcUpdateBtlEscEfectDrawTask(KwlnTask* task)
         {
             work->frame = work->frame + 1;
         }
-        if (kwlnTaskGetState(work->childTask) == 3)
+        if (kwlnTaskGetState(work->childTask) == KWLNTASK_STATE_DESTROY)
         {
             return KWLNTASK_STOP;
         }

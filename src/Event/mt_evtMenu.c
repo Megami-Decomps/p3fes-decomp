@@ -2273,7 +2273,7 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
         menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
         break;
     case EVT_EDIT_WINDOW_CAMERA_DIRECT:
-        snapshot = (ResrcType07*)MT_Scene_GetRes(0x1E59);
+        snapshot = (ResrcType07*)MT_Scene_GetRes(EVT_CAMERA_RES_SECONDARY);
         if (snapshot != NULL) {
             snapshot->base.position.x = menu->fields.f[0];
             snapshot->base.position.y = menu->fields.f[1];
@@ -2332,7 +2332,7 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
                 FUN_0038a620(menu, 2);
                 break;
             case EVT_EDIT_WINDOW_MOVE_POSITION:
-                FUN_0038a0c0(menu, 1);
+                FUN_0038a0c0(menu, EVT_CAMERA_MODE_SECONDARY);
                 break;
             }
             return -1;
@@ -2340,7 +2340,7 @@ s32 FUN_00373700(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
     } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) && menu->editWindow != 0) {
         switch (page) {
         case EVT_EDIT_WINDOW_MOVE_POSITION:
-            FUN_0038a0c0(menu, 1);
+            FUN_0038a0c0(menu, EVT_CAMERA_MODE_SECONDARY);
             break;
         }
         kwlnTaskDestroyWithHierarchy((KwlnTask*)menu->editWindow);

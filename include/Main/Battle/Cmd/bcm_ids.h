@@ -1,0 +1,70 @@
+#ifndef BCM_IDS_H
+#define BCM_IDS_H
+
+/* r2 wheel, skill, tactics and support traces of BcmWork.state. */
+typedef enum BcmMenuState
+{
+    BCM_STATE_WHEEL = 0,
+    BCM_STATE_SKILL_LIST = 1,
+    BCM_STATE_ITEM_LIST = 2,
+    BCM_STATE_PERSONA_LIST = 3,
+    BCM_STATE_OPERATION_LIST = 4,
+    BCM_STATE_TACTICS_LIST = 5,
+    BCM_STATE_SUPPORT_LIST = 6,
+    BCM_STATE_FUSION_SPELL_MESSAGE = 9, // Provisional name: bcmStartFusionSpellMessage sets this state, but the window lifetime was not traced on BcmWork.
+    BCM_STATE_TACTICS_TUTORIAL = 10, // Provisional name: bcmStartTacticsTutorial and bpTutIsActive identify the window; no trace of this tutorial phase.
+    BCM_STATE_BASIC_TUTORIAL = 11, // Provisional name: bcmStartBasicTutorial and bpTutaIsActive identify the window; no trace of this tutorial phase.
+} BcmMenuState;
+
+/* Wheel position, not a BtlCommandId or an availableCommands bit. */
+typedef enum BcmWheelEntry
+{
+    BCM_WHEEL_ATTACK = 0,
+    BCM_WHEEL_SKILL = 1,
+    BCM_WHEEL_ITEM = 2,
+    BCM_WHEEL_OPERATION = 3, // Provisional name: the retail debug string says OPERATION, but the menu label says Tactics.
+    BCM_WHEEL_PERSONA = 4,
+    BCM_WHEEL_ESCAPE = 5,
+    BCM_WHEEL_WAIT = 6,
+} BcmWheelEntry;
+
+/* bcmBuildOperationRows creates the header, member and support rows. */
+typedef enum BcmActionRowType
+{
+    BCM_ROW_ALL_MEMBERS = 0,
+    BCM_ROW_MEMBER = 1,
+    BCM_ROW_SUPPORT = 2,
+} BcmActionRowType;
+
+/* bcmCreateSupportList stores these kinds before building the overlay. */
+typedef enum BcmSupportRow
+{
+    BCM_SUPPORT_ANALYZE = 0,
+    BCM_SUPPORT_REQUEST_HELP = 1, // Provisional name: the Request Help confirm path was not exercised in the support trace.
+    BCM_SUPPORT_ROW_2 = 2, // Need a supportKind 1 fixture with SKILL_ORACLE and a trace of selecting this row.
+} BcmSupportRow;
+
+/* BcmWork.flags: r2 command-wheel, list, support and shortcut traces. */
+#define BCM_FLAG_INPUT_LOCKED 0x00000001u
+#define BCM_FLAG_SKILL_LIST 0x00000002u
+#define BCM_FLAG_ITEM_LIST 0x00000004u
+#define BCM_FLAG_PERSONA_LIST 0x00000008u
+#define BCM_FLAG_OPERATION_LIST 0x00000010u
+#define BCM_FLAG_COMMAND_DECIDED 0x00000020u
+#define BCM_FLAG_REFRESHED 0x00000040u // Provisional name: the refresh lifetime is inferred from the update clear and route timing.
+#define BCM_FLAG_NO_SKILL_USABLE 0x00000080u // Provisional name: the unavailable-skill path was not traced with the flag set.
+#define BCM_FLAG_NO_ITEM_USABLE 0x00000100u // Provisional name: the unavailable-item path was not traced with the flag set.
+#define BCM_FLAG_NO_OPERATION_ROWS 0x00000200u // Provisional name: the empty operation list was not traced with the flag set.
+#define BCM_FLAG_NO_PERSONA_SWITCH 0x00000400u // Provisional name: the no-switch path was not traced with the flag set.
+#define BCM_FLAG_TACTICS_LIST 0x00001000u
+#define BCM_FLAG_SUPPORT_LIST 0x00002000u
+#define BCM_FLAG_ANALYZE_MESSAGE 0x00004000u // Provisional name: may encode Analyze unavailability rather than the lifetime of its message.
+#define BCM_FLAG_OWNED_RESOURCE 0x00800000u
+#define BCM_FLAG_ALL_OUT_REQUESTED 0x02000000u
+#define BCM_FLAG_WAIT_REQUESTED 0x04000000u
+#define BCM_FLAG_SUPPORT_SHORTCUT 0x80000000u
+#define BCM_FLAG_PANEL_FADE_OUT_REQUEST 0x08000000u // Provisional name: the request/hold distinction comes from the setters; bcmUpdate treats the bits alike.
+#define BCM_FLAG_PANEL_FADE_OUT_HOLD 0x10000000u // Provisional name: the request/hold distinction comes from the setters; bcmUpdate treats the bits alike.
+#define BCM_FLAG_SUSPENDED 0x20000000u
+
+#endif

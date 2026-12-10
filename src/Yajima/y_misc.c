@@ -5120,7 +5120,7 @@ void Y_Misc_ResetFollowerAndSmapState(void)
     YSmapMarker *markers;
 
     gYFollowersDispersed = 0;
-    DAT_007ce6c0 = 0;
+    DAT_007ce6c0 = Y_FOLLOWER_FORMATION_GATHER;
     i = 0;
     slots = DAT_007ce6e8;
     for (; i < 3; i++) {
@@ -5529,7 +5529,7 @@ void Y_Misc_UpdateFollowerFollowMode(KwlnTask *task)
         } else {
             if (FldEvent_HasLineOfSight(mdlGetMatrix(gFldUnitsPc[work->unitIndex].mdl), &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, radius->sightFov, radius->sightDist) == 1) {
                 switch (DAT_007ce6c0) {
-                case 0:
+                case Y_FOLLOWER_FORMATION_GATHER:
                     if (work->followState != 7) {
                         work->followState = 7;
                         switch (work->unitIndex) {
@@ -5551,7 +5551,7 @@ void Y_Misc_UpdateFollowerFollowMode(KwlnTask *task)
                         }
                     }
                     break;
-                case 1:
+                case Y_FOLLOWER_FORMATION_SINGLE_FILE:
                     if (work->followState < 0xA || work->followState > 0xC) {
                         work->followState = 0xA;
                     }

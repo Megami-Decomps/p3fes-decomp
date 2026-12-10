@@ -3,9 +3,25 @@
 
 #include "Utils.h"
 
+// Placement dispatch at 0x00696490. Trace slots 5 and 6 to learn their placement roles;
+// the entry update groups 6 with the unit-following modes.
+typedef enum
+{
+    BTLFORMATION_PLACE_AROUND_UNIT = 0,
+    BTLFORMATION_PLACE_HELPER_SLOT_1 = 1,
+    BTLFORMATION_PLACE_AROUND_OWN_SIDE = 2,
+    BTLFORMATION_PLACE_AROUND_OPPOSING_SIDE = 3,
+    BTLFORMATION_PLACE_AROUND_ALL_UNITS = 4,
+    BTLFORMATION_PLACE_HELPER_SLOT_7 = 7,
+    BTLFORMATION_PLACE_WEAPON_HELPER_1_SLOT_8 = 8,
+    BTLFORMATION_PLACE_WEAPON_HELPER_0_SLOT_9 = 9,
+    BTLFORMATION_PLACE_WEAPON_HELPER_1_SLOT_10 = 10,
+    BTLFORMATION_PLACE_WEAPON_HELPER_0_SLOT_11 = 11,
+} BtlFormationPlaceType;
+
 /* 0x10 bytes. Timing and kind of one effect entry, handed to the per-kind placement routines. */
 struct BtlFormationEffectParams {
-    u8 type;                   /* 0x00. Selects the placement routine (0, 1, 6 and 7 follow a unit) */
+    u8 type;                   /* 0x00. BtlFormationPlaceType */
     u8 pad01[3];
     u16 jointIndex;            /* 0x04. Joint of the unit's model (or weapon) the effect follows */
     u16 unk_06;                /* 0x06. Nonzero: placed every frame */

@@ -1761,7 +1761,7 @@ BtlActorGeometry* func_002fc520(BtlUnit* unit)
 // FUN_002FC5D0
 f32 func_002fc5d0(const BtlUnit* actor, const BtlUnit* target, u16 mode)
 {
-    if ((gBtl->flags & 0x200000) == 0) {
+    if ((gBtl->flags & BTL_FLAG_BOSS_BATTLE) == 0) {
         return -1.0f;
     }
     if (target->genus != UNIT_GENUS_EC) {
@@ -2631,7 +2631,7 @@ u32 FUN_002fdb70(void)
 
 {
 
-  return ((gBtl->flags & 0x200000) != 0) ^ 1;
+  return ((gBtl->flags & BTL_FLAG_BOSS_BATTLE) != 0) ^ 1;
 
 }
 
@@ -2644,14 +2644,14 @@ u32 FUN_002fdb90(void)
 
 {
 
-  return ((gBtl->flags & 0x200000) != 0) ^ 1;
+  return ((gBtl->flags & BTL_FLAG_BOSS_BATTLE) != 0) ^ 1;
 
 }
 
 // FUN_002FDBB0
 s32 FUN_002fdbb0(BtlAction* action, BtlUnit* unit)
 {
-    if ((gBtl->flags & 0x200000) != 0)
+    if ((gBtl->flags & BTL_FLAG_BOSS_BATTLE) != 0)
     {
         if ((gBtlCharRecords[unit->charId].flags & 1) != 0)
         {
@@ -2672,7 +2672,7 @@ s32 FUN_002fdbb0(BtlAction* action, BtlUnit* unit)
 u32 FUN_002fdcb0(BtlUnit* unit)
 {
   u32 result;
-  if ((gBtl->flags & 0x200000) == 0) {
+  if ((gBtl->flags & BTL_FLAG_BOSS_BATTLE) == 0) {
     result = 0;
   }
   else {
@@ -2703,7 +2703,7 @@ u32 btlBossFlagPairOk(BtlUnit* first, BtlUnit* second)
 
 u32 btlBossUnitsSameGenus(BtlUnit* first, BtlUnit* second)
 {
-    if ((gBtl->flags & 0x200000) == 0)
+    if ((gBtl->flags & BTL_FLAG_BOSS_BATTLE) == 0)
     {
         return 0;
     }
@@ -2734,7 +2734,7 @@ u32 FUN_002fde40(BtlAction* action, f32* position)
 {
     u16 encounterId;
 
-    if ((gBtl->flags & 0x200000) == 0)
+    if ((gBtl->flags & BTL_FLAG_BOSS_BATTLE) == 0)
     {
         return 0;
     }

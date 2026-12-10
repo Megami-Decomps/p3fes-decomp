@@ -913,12 +913,12 @@ void* h_campFrStatusUpdatePartyStatusRootTask(KwlnTask* task)
         work->state = 2;
         break;
     case 5:
-        if (kwlnTaskGetState(work->child) == 3) {
+        if (kwlnTaskGetState(work->child) == KWLNTASK_STATE_DESTROY) {
             return KWLNTASK_STOP;
         }
         break;
     case 6:
-        if (kwlnTaskGetState(work->child) == 3) {
+        if (kwlnTaskGetState(work->child) == KWLNTASK_STATE_DESTROY) {
             kwlnTaskDestroyWithHierarchy(sCampPanelTransitionTask);
             kwlnTaskDestroyWithHierarchy(sCampKaniControlTask);
             sCampPanelTransitionTask = campCreatePanelTransitionFor(task, work->members[work->memberIndex]);
@@ -1077,7 +1077,7 @@ void* h_campFrStatusUpdateFrStatusDispTask(KwlnTask* task)
         break;
     }
     case 2:
-        if (kwlnTaskGetState(work->activeTask) == 3) {
+        if (kwlnTaskGetState(work->activeTask) == KWLNTASK_STATE_DESTROY) {
             return KWLNTASK_STOP;
         }
         break;
@@ -1337,7 +1337,7 @@ bool h_campFrStatusScrCmd_WAIT_STATUS_CLOSED(void)
     u32 state;
 
     state = kwlnTaskGetState(sCampScriptTask);
-    if (state == 3) {
+    if (state == KWLNTASK_STATE_DESTROY) {
         sCampScriptTask = 0;
         return 1;
     }
@@ -1368,22 +1368,22 @@ void* h_campFrStatusUpdateFrStatusFlashDrawTask(KwlnTask* task)
     case 3:
         switch (work->mode) {
         case 0:
-            child = H_Maestro_CreateTask(task, 0x18bd,
+            child = H_Maestro_CreateTask(task, KWLN_PRIO_MAESTRO_18BD,
                                               "camp/status/anm/if_c_sta_nakama01.anm");
             work->targetTask = child;
             break;
         case 1:
-            child = H_Maestro_CreateTask(task, 0x18bd,
+            child = H_Maestro_CreateTask(task, KWLN_PRIO_MAESTRO_18BD,
                                               "camp/status/anm/if_c_sta_nakama07.anm");
             work->targetTask = child;
             break;
         case 2:
-            child = H_Maestro_CreateTask(task, 0x18bd,
+            child = H_Maestro_CreateTask(task, KWLN_PRIO_MAESTRO_18BD,
                                               "camp/status/anm/if_c_sta_nakama09.anm");
             work->targetTask = child;
             break;
         case 3:
-            child = H_Maestro_CreateTask(task, 0x18bd,
+            child = H_Maestro_CreateTask(task, KWLN_PRIO_MAESTRO_18BD,
                                               "camp/status/anm/if_c_equ_trade01.anm");
             work->targetTask = child;
             break;
@@ -1848,7 +1848,7 @@ u32 h_campTradeScrCmd_START_EQUIPMENT_SWAP(void)
 // FUN_00169420
 bool h_campTradeScrCmd_WAIT_EQUIPMENT_SWAP(void)
 {
-    if (kwlnTaskGetState(sCampTargetLoadTask) == 3) {
+    if (kwlnTaskGetState(sCampTargetLoadTask) == KWLNTASK_STATE_DESTROY) {
         sCampTargetLoadTask = NULL;
         return 1;
     }
@@ -2221,7 +2221,7 @@ u32 h_campScrCmd_WAIT_ITEM_TRANSFER(void)
     if (sCampItemDiscardTask == NULL) {
         return 1;
     }
-    if (kwlnTaskGetState(sCampItemDiscardTask) == 3) {
+    if (kwlnTaskGetState(sCampItemDiscardTask) == KWLNTASK_STATE_DESTROY) {
         sCampItemDiscardTask = NULL;
         return 1;
     }
@@ -2292,67 +2292,67 @@ void FUN_0016a700(MaestroBlobNode** resources, CampPair position, f32 depth, Cam
         if (row == list->selectedEntry) {
             frame = 9;
             switch (list->entries[item].categoryMask) {
-            case 0:
+            case CAMP_EQUIP_CATEGORY_2H_SWORD:
                 frame = 0;
                 break;
-            case 1:
+            case CAMP_EQUIP_CATEGORY_1H_SWORD:
                 frame = 2;
                 break;
-            case 2:
+            case CAMP_EQUIP_CATEGORY_BOW:
                 frame = 4;
                 break;
-            case 3:
+            case CAMP_EQUIP_CATEGORY_SPEAR:
                 frame = 6;
                 break;
-            case 4:
+            case CAMP_EQUIP_CATEGORY_AXE:
                 frame = 8;
                 break;
-            case 5:
+            case CAMP_EQUIP_CATEGORY_FIST:
                 frame = 10;
                 break;
-            case 6:
+            case CAMP_EQUIP_CATEGORY_GUN:
                 frame = 12;
                 break;
-            case 7:
+            case CAMP_EQUIP_CATEGORY_KNIFE:
                 frame = 14;
                 break;
-            case 8:
+            case CAMP_EQUIP_CATEGORY_2H_SWORD_ALT:
                 frame = 0;
                 break;
-            case 9:
+            case CAMP_EQUIP_CATEGORY_1H_SWORD_ALT:
                 frame = 2;
                 break;
-            case 10:
+            case CAMP_EQUIP_CATEGORY_BOW_ALT:
                 frame = 4;
                 break;
-            case 11:
+            case CAMP_EQUIP_CATEGORY_SPEAR_ALT:
                 frame = 6;
                 break;
-            case 12:
+            case CAMP_EQUIP_CATEGORY_AXE_ALT:
                 frame = 8;
                 break;
-            case 13:
+            case CAMP_EQUIP_CATEGORY_FIST_ALT:
                 frame = 10;
                 break;
-            case 14:
+            case CAMP_EQUIP_CATEGORY_GUN_ALT:
                 frame = 12;
                 break;
-            case 15:
+            case CAMP_EQUIP_CATEGORY_KNIFE_ALT:
                 frame = 14;
                 break;
-            case 16:
+            case CAMP_EQUIP_CATEGORY_16:
                 frame = 18;
                 break;
-            case 17:
+            case CAMP_EQUIP_CATEGORY_17:
                 frame = 20;
                 break;
-            case 18:
+            case CAMP_EQUIP_CATEGORY_18:
                 frame = 22;
                 break;
-            case 19:
+            case CAMP_EQUIP_CATEGORY_19:
                 frame = 26;
                 break;
-            case 20:
+            case CAMP_EQUIP_CATEGORY_20:
                 frame = 26;
                 break;
             }
@@ -2366,67 +2366,67 @@ void FUN_0016a700(MaestroBlobNode** resources, CampPair position, f32 depth, Cam
         } else {
             frame = 9;
             switch (list->entries[item].categoryMask) {
-            case 0:
+            case CAMP_EQUIP_CATEGORY_2H_SWORD:
                 frame = 1;
                 break;
-            case 1:
+            case CAMP_EQUIP_CATEGORY_1H_SWORD:
                 frame = 3;
                 break;
-            case 2:
+            case CAMP_EQUIP_CATEGORY_BOW:
                 frame = 5;
                 break;
-            case 3:
+            case CAMP_EQUIP_CATEGORY_SPEAR:
                 frame = 7;
                 break;
-            case 4:
+            case CAMP_EQUIP_CATEGORY_AXE:
                 frame = 9;
                 break;
-            case 5:
+            case CAMP_EQUIP_CATEGORY_FIST:
                 frame = 11;
                 break;
-            case 6:
+            case CAMP_EQUIP_CATEGORY_GUN:
                 frame = 13;
                 break;
-            case 7:
+            case CAMP_EQUIP_CATEGORY_KNIFE:
                 frame = 15;
                 break;
-            case 8:
+            case CAMP_EQUIP_CATEGORY_2H_SWORD_ALT:
                 frame = 1;
                 break;
-            case 9:
+            case CAMP_EQUIP_CATEGORY_1H_SWORD_ALT:
                 frame = 3;
                 break;
-            case 10:
+            case CAMP_EQUIP_CATEGORY_BOW_ALT:
                 frame = 5;
                 break;
-            case 11:
+            case CAMP_EQUIP_CATEGORY_SPEAR_ALT:
                 frame = 7;
                 break;
-            case 12:
+            case CAMP_EQUIP_CATEGORY_AXE_ALT:
                 frame = 9;
                 break;
-            case 13:
+            case CAMP_EQUIP_CATEGORY_FIST_ALT:
                 frame = 11;
                 break;
-            case 14:
+            case CAMP_EQUIP_CATEGORY_GUN_ALT:
                 frame = 13;
                 break;
-            case 15:
+            case CAMP_EQUIP_CATEGORY_KNIFE_ALT:
                 frame = 15;
                 break;
-            case 16:
+            case CAMP_EQUIP_CATEGORY_16:
                 frame = 19;
                 break;
-            case 17:
+            case CAMP_EQUIP_CATEGORY_17:
                 frame = 21;
                 break;
-            case 18:
+            case CAMP_EQUIP_CATEGORY_18:
                 frame = 23;
                 break;
-            case 19:
+            case CAMP_EQUIP_CATEGORY_19:
                 frame = 27;
                 break;
-            case 20:
+            case CAMP_EQUIP_CATEGORY_20:
                 frame = 27;
                 break;
             }
@@ -2473,67 +2473,67 @@ void FUN_0016af90(MaestroBlobNode** resources, CampPair position, f32 depth, Cam
     if (list->entryCount != 0) {
         item = list->firstVisibleEntry + list->selectedEntry;
         switch (list->entries[item].categoryMask) {
-        case 0:
+        case CAMP_EQUIP_CATEGORY_2H_SWORD:
             frame = 0x51;
             break;
-        case 1:
+        case CAMP_EQUIP_CATEGORY_1H_SWORD:
             frame = 0x52;
             break;
-        case 2:
+        case CAMP_EQUIP_CATEGORY_BOW:
             frame = 0x53;
             break;
-        case 3:
+        case CAMP_EQUIP_CATEGORY_SPEAR:
             frame = 0x54;
             break;
-        case 4:
+        case CAMP_EQUIP_CATEGORY_AXE:
             frame = 0x55;
             break;
-        case 5:
+        case CAMP_EQUIP_CATEGORY_FIST:
             frame = 0x56;
             break;
-        case 6:
+        case CAMP_EQUIP_CATEGORY_GUN:
             frame = 0x5b;
             break;
-        case 7:
+        case CAMP_EQUIP_CATEGORY_KNIFE:
             frame = 0x57;
             break;
-        case 8:
+        case CAMP_EQUIP_CATEGORY_2H_SWORD_ALT:
             frame = 0x51;
             break;
-        case 9:
+        case CAMP_EQUIP_CATEGORY_1H_SWORD_ALT:
             frame = 0x52;
             break;
-        case 10:
+        case CAMP_EQUIP_CATEGORY_BOW_ALT:
             frame = 0x53;
             break;
-        case 11:
+        case CAMP_EQUIP_CATEGORY_SPEAR_ALT:
             frame = 0x54;
             break;
-        case 12:
+        case CAMP_EQUIP_CATEGORY_AXE_ALT:
             frame = 0x55;
             break;
-        case 13:
+        case CAMP_EQUIP_CATEGORY_FIST_ALT:
             frame = 0x56;
             break;
-        case 14:
+        case CAMP_EQUIP_CATEGORY_GUN_ALT:
             frame = 0x5b;
             break;
-        case 15:
+        case CAMP_EQUIP_CATEGORY_KNIFE_ALT:
             frame = 0x57;
             break;
-        case 16:
+        case CAMP_EQUIP_CATEGORY_16:
             frame = 0x58;
             break;
-        case 17:
+        case CAMP_EQUIP_CATEGORY_17:
             frame = 0x59;
             break;
-        case 18:
+        case CAMP_EQUIP_CATEGORY_18:
             frame = 0x5a;
             break;
-        case 19:
+        case CAMP_EQUIP_CATEGORY_19:
             frame = 0x5a;
             break;
-        case 20:
+        case CAMP_EQUIP_CATEGORY_20:
             frame = 0x5a;
             break;
         }

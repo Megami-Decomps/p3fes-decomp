@@ -2,6 +2,7 @@
 #include "h_dbprt.h"
 #include "g_flags.h"
 #include "Event/Fcl/fclCombineIds.h"
+#include "Event/Fcl/fclRound2Ids.h"
 
 
 
@@ -151,11 +152,11 @@ s32 fclBankManager003cf3a0(s32 wantAlt)
     i = 0;
     while (i < 3) {
         flags = slot->flags;
-        if ((flags & 1) != 0 && (flags & 8) != 0) {
-            if (wantAlt != 0 && (flags & 0x100) != 0) {
+        if ((flags & FCL_BANK_USED) != 0 && (flags & FCL_BANK_SHOWN) != 0) {
+            if (wantAlt != 0 && (flags & FCL_BANK_CHANNEL1) != 0) {
                 return slot->info;
             }
-            if (wantAlt == 0 && (flags & 0x100) == 0) {
+            if (wantAlt == 0 && (flags & FCL_BANK_CHANNEL1) == 0) {
                 return slot->info;
             }
         }
@@ -180,12 +181,12 @@ void fclBankManager003cf440(void)
     slot = fclBankTable(gFclBankManager)->slots;
     for (i = 0; i < 3; i++) {
         flags = slot->flags;
-        if ((flags & 1) != 0) {
-            if ((flags & 8) != 0 || (flags & 2) != 0) {
-                slot->flags |= 0x400;
+        if ((flags & FCL_BANK_USED) != 0) {
+            if ((flags & FCL_BANK_SHOWN) != 0 || (flags & FCL_BANK_PENDING) != 0) {
+                slot->flags |= FCL_BANK_CLOSE;
             }
             if (datGetFlag(FLG_EVENT_PLAYING) == 0) {
-                slot->flags |= 0x800;
+                slot->flags |= FCL_BANK_END;
             }
         }
         slot++;
@@ -208,12 +209,12 @@ void fclBankManager003cf520(void)
     slot = fclBankTable(gFclBankManager)->slots;
     for (i = 0; i < 3; i++) {
         flags = slot->flags;
-        if ((flags & 1) != 0) {
-            if ((flags & 8) != 0 || (flags & 2) != 0) {
-                slot->flags |= 0x400;
+        if ((flags & FCL_BANK_USED) != 0) {
+            if ((flags & FCL_BANK_SHOWN) != 0 || (flags & FCL_BANK_PENDING) != 0) {
+                slot->flags |= FCL_BANK_CLOSE;
             }
             if (datGetFlag(FLG_EVENT_PLAYING) == 0) {
-                slot->flags |= 0x800;
+                slot->flags |= FCL_BANK_END;
             }
         }
         slot++;
@@ -230,8 +231,8 @@ void fclBankManager003cf5d0(void)
     slot = fclBankTable(gFclBankManager)->slots;
     for (i = 0; i < 3; i++) {
         flags = slot->flags;
-        if ((flags & 1) != 0 && (flags & 8) == 0) {
-            slot->flags = flags | 0x800;
+        if ((flags & FCL_BANK_USED) != 0 && (flags & FCL_BANK_SHOWN) == 0) {
+            slot->flags = flags | FCL_BANK_END;
         }
         slot++;
     }
@@ -252,7 +253,7 @@ s32 fclBankManagerIsBusy(void)
     }
     for (i = 0; i < 3; i++) {
         flags = slot->flags;
-        if ((flags & 1) != 0 && ((flags & 2) != 0 || (flags & 0x10) != 0)) {
+        if ((flags & FCL_BANK_USED) != 0 && ((flags & FCL_BANK_PENDING) != 0 || (flags & 0x10) != 0)) {
             return 1;
         }
         slot++;
@@ -264,7 +265,7 @@ static inline s16 fclBankFindUnusedSlot(FclBankTable *table)
     s32 i;
     FclBankSlot *slot = table->slots;
     for (i = 0; i < 3; i++) {
-        if ((slot->flags & 1) == 0) {
+        if ((slot->flags & FCL_BANK_USED) == 0) {
             return i;
         }
         slot++;
@@ -278,7 +279,7 @@ static inline s16 fclBankFindEvictableSlot(FclBankTable *table)
     FclBankSlot *slot = table->slots;
     for (i = 0; i < 3; i++) {
         s16 flags = slot->flags;
-        if ((flags & 1) != 0 && (flags & 2) == 0 && (flags & 8) == 0) {
+        if ((flags & FCL_BANK_USED) != 0 && (flags & FCL_BANK_PENDING) == 0 && (flags & FCL_BANK_SHOWN) == 0) {
             return i;
         }
         slot++;
@@ -327,8 +328,8 @@ s16 fclBankManagerAllocBank(NmNode *node)
     }
     H_Chrdsp_SetDrawMiddleLayer(slot->id, 1);
     H_Chrdsp_SetDrawTopLayer(slot->id, 0);
-    slot->flags |= 1;
-    slot->flags |= 2;
+    slot->flags |= FCL_BANK_USED;
+    slot->flags |= FCL_BANK_PENDING;
     nmListRemoveAndFreeNode(gFclBankManager, &gFclBankManager->list, node);
     return index;
 }
@@ -341,7 +342,7 @@ static inline s16 fclBankFindSlot(FclBankTable* table, s32 id)
     FclBankSlot* entry = table->slots;
 
     for (i = 0; i < 3; i++) {
-        if ((entry->flags & 1) != 0 && entry->info == id) {
+        if ((entry->flags & FCL_BANK_USED) != 0 && entry->info == id) {
             return (s16)i;
         }
         entry++;
@@ -374,7 +375,7 @@ NmNode* fclBankManagerRequest(s32 id, s32 mask)
         FclBankSlot* slot = node->obj;
         s16 incoming = mask;
         slot->info = id;
-        slot->flags = (incoming & 0xff00) | 3;
+        slot->flags = (incoming & 0xff00) | FCL_BANK_USED | FCL_BANK_PENDING;
         return node;
     }
 }
@@ -391,9 +392,9 @@ s32 fclBankManagerCloseSameSide(FclBankSlot* target)
     for (i = 0; i < 3; i++) {
         if (slot != target) {
             flags = slot->flags;
-            if ((flags & 1) != 0 && (flags & 8) != 0 && (flags & 0x100) == (target->flags & 0x100)) {
-                slot->flags = flags | 0x400;
-                if ((slot->flags & 4) == 0) {
+            if ((flags & FCL_BANK_USED) != 0 && (flags & FCL_BANK_SHOWN) != 0 && (flags & FCL_BANK_CHANNEL1) == (target->flags & FCL_BANK_CHANNEL1)) {
+                slot->flags = flags | FCL_BANK_CLOSE;
+                if ((slot->flags & FCL_BANK_READY) == 0) {
                     result = 0;
                 }
             }
@@ -409,16 +410,16 @@ void fclBankManagerUpdateSlots(void)
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        if ((slot->flags & 1) != 0) {
+        if ((slot->flags & FCL_BANK_USED) != 0) {
             u16 state = slot->state;
             switch (state) {
             case 0:
                 break;
             case 1:
                 slot->state = 2;
-                slot->flags |= 8;
+                slot->flags |= FCL_BANK_SHOWN;
                 slot->flags |= 0x10;
-                slot->flags &= ~4;
+                slot->flags &= ~FCL_BANK_READY;
                 slot->fadeFrame = 0;
                 /* fall through */
             case 2: {
@@ -427,13 +428,13 @@ void fclBankManagerUpdateSlots(void)
 
                 ++slot->fadeFrame;
                 flags = slot->flags;
-                if ((flags & 0x20) != 0) {
-                    if ((flags & 0x100) != 0) {
+                if ((flags & FCL_BANK_SHARED_OWNER) != 0) {
+                    if ((flags & FCL_BANK_CHANNEL1) != 0) {
                         x = -126;
                     } else {
                         x = 256;
                     }
-                } else if ((flags & 0x100) != 0) {
+                } else if ((flags & FCL_BANK_CHANNEL1) != 0) {
                     x = slot->fadeFrame * 32 / 5 - 158;
                 } else {
                     x = 288 - slot->fadeFrame * 32 / 5;
@@ -446,7 +447,7 @@ void fclBankManagerUpdateSlots(void)
                 func_00106f60(slot->id, 0);
                 if (slot->fadeFrame >= 5) {
                     slot->fadeFrame = 0;
-                    slot->flags |= 4;
+                    slot->flags |= FCL_BANK_READY;
                     slot->flags &= ~0x10;
                     slot->state = 3;
                 }
@@ -458,7 +459,7 @@ void fclBankManagerUpdateSlots(void)
             case 4:
                 slot->state = 5;
                 slot->flags |= 0x10;
-                slot->flags &= ~4;
+                slot->flags &= ~FCL_BANK_READY;
                 slot->fadeFrame = 0;
                 /* fall through */
             case 5: {
@@ -467,8 +468,8 @@ void fclBankManagerUpdateSlots(void)
                 func_00106f60(slot->id, 0);
                 if (slot->fadeFrame >= 5) {
                     slot->fadeFrame = 0;
-                    slot->flags &= ~8;
-                    slot->flags |= 4;
+                    slot->flags &= ~FCL_BANK_SHOWN;
+                    slot->flags |= FCL_BANK_READY;
                     slot->flags &= ~0x10;
                     slot->state = 0;
                 }
@@ -488,8 +489,8 @@ static inline s32 FclBankSlotSharesOwner(FclBankSlot* slot)
 
     other = fclBankTable(gFclBankManager)->slots;
     for (j = 0; j < 3; j++) {
-        if (other != slot && (other->flags & 1) != 0 && (other->flags & 8) != 0
-            && (other->flags & 0x100) == (slot->flags & 0x100)
+        if (other != slot && (other->flags & FCL_BANK_USED) != 0 && (other->flags & FCL_BANK_SHOWN) != 0
+            && (other->flags & FCL_BANK_CHANNEL1) == (slot->flags & FCL_BANK_CHANNEL1)
             && (other->info & 0xffff0000) >> 16 == (slot->info & 0xffff0000) >> 16) {
             return 1;
         }
@@ -524,49 +525,49 @@ void* fclBankManagerUpdateTask(KwlnTask* task)
     }
     slot = table->slots;
     for (i = 0; i < 3; i++) {
-        if ((slot->flags & 1) != 0) {
-            if ((slot->flags & 2) != 0 && func_00106ff0(i) != 0) {
-                slot->flags &= ~2;
-                slot->flags |= 4;
-                if ((slot->flags & 0x400) != 0) {
+        if ((slot->flags & FCL_BANK_USED) != 0) {
+            if ((slot->flags & FCL_BANK_PENDING) != 0 && func_00106ff0(i) != 0) {
+                slot->flags &= ~FCL_BANK_PENDING;
+                slot->flags |= FCL_BANK_READY;
+                if ((slot->flags & FCL_BANK_CLOSE) != 0) {
                     slot->flags &= ~0x200;
-                    slot->flags &= ~0x400;
+                    slot->flags &= ~FCL_BANK_CLOSE;
                 }
             }
-            if ((slot->flags & 2) == 0 && (slot->flags & 4) != 0) {
+            if ((slot->flags & FCL_BANK_PENDING) == 0 && (slot->flags & FCL_BANK_READY) != 0) {
                 if ((slot->flags & 0x200) != 0) {
-                    if ((slot->flags & 8) != 0) {
+                    if ((slot->flags & FCL_BANK_SHOWN) != 0) {
                         slot->flags &= ~0x200;
                     } else if (fclBankManagerCloseSameSide(slot) != 0) {
                         printf(gFclBankAssertFormat, "fclBankManager.c", 0x298);
                         printf("OPEN\n");
                         H_Dbprt_FmtLog("OPEN\n");
                         slot->flags &= ~0x200;
-                        slot->flags &= ~4;
+                        slot->flags &= ~FCL_BANK_READY;
                         slot->state = 1;
                         if (FclBankSlotSharesOwner(slot)) {
-                            slot->flags |= 0x20;
+                            slot->flags |= FCL_BANK_SHARED_OWNER;
                         }
                     }
-                } else if ((slot->flags & 0x400) != 0) {
+                } else if ((slot->flags & FCL_BANK_CLOSE) != 0) {
                     printf(gFclBankAssertFormat, "fclBankManager.c", 0x2a3);
                     printf("CLOSE\n");
                     H_Dbprt_FmtLog("CLOSE\n");
-                    slot->flags &= ~0x400;
-                    if ((slot->flags & 8) != 0) {
-                        slot->flags &= ~4;
+                    slot->flags &= ~FCL_BANK_CLOSE;
+                    if ((slot->flags & FCL_BANK_SHOWN) != 0) {
+                        slot->flags &= ~FCL_BANK_READY;
                         slot->state = 4;
                     }
-                } else if ((slot->flags & 0x800) != 0) {
-                    if ((slot->flags & 8) != 0) {
-                        slot->flags |= 0x400;
+                } else if ((slot->flags & FCL_BANK_END) != 0) {
+                    if ((slot->flags & FCL_BANK_SHOWN) != 0) {
+                        slot->flags |= FCL_BANK_CLOSE;
                     } else {
                         printf(gFclBankAssertFormat, "fclBankManager.c", 0x2b2);
                         printf("END\n");
                         H_Dbprt_FmtLog("END\n");
-                        slot->flags &= ~0x800;
-                        slot->flags &= ~4;
-                        slot->flags &= ~1;
+                        slot->flags &= ~FCL_BANK_END;
+                        slot->flags &= ~FCL_BANK_READY;
+                        slot->flags &= ~FCL_BANK_USED;
                         H_Chrdsp_Release(slot->id);
                     }
                 } else if ((slot->flags & 0x1000) != 0) {
@@ -574,8 +575,8 @@ void* fclBankManagerUpdateTask(KwlnTask* task)
                     printf("KILL\n");
                     H_Dbprt_FmtLog("KILL\n");
                     slot->flags &= ~0x1000;
-                    slot->flags &= ~4;
-                    slot->flags &= ~1;
+                    slot->flags &= ~FCL_BANK_READY;
+                    slot->flags &= ~FCL_BANK_USED;
                     H_Chrdsp_Release(slot->id);
                 }
             }
