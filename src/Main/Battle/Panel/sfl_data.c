@@ -487,7 +487,7 @@ static const SflBlankRanges sSflBlankRangesJourney[32] = // 0068dd20
     { { { 1, 4 }, { 1, 4 }, { 1, 4 }, { 1, 4 } } },
     { { { 1, 4 }, { 1, 4 }, { 1, 4 }, { 1, 4 } } },
 };
-extern void func_0020c7b0(u8* dst);
+extern void pscModelInitQuadVertices(u8* dst);
 
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 
@@ -636,7 +636,7 @@ void sflDataSetupLayoutPanel(void* work)
 
     sflDataInitPanel((PscModel*)panel);
     ((PscModel *)panel)->mode = 0;
-    func_0020c7b0(panel + 0xe0);
+    pscModelInitQuadVertices(panel + 0xe0);
     ((PscModel *)panel)->u.m01.unk170 = 0;
     firstUpperRight.x = halfWidth = 2.3203125f;
     firstUpperRight.y = halfHeight = 3.1499999f;
@@ -1023,7 +1023,7 @@ void sflDataSetupFramePanel(void* work)
     panel = (u8*)work;
     sflDataInitPanel((PscModel*)panel);
     ((PscModel *)panel)->mode = 1;
-    func_0020c7b0(panel + 0xe0);
+    pscModelInitQuadVertices(panel + 0xe0);
     ((PscModel *)panel)->u.m01.b3[0].dir.x = 0.0f;
 
     outerUpperRight.x = 3.0f;
@@ -1168,7 +1168,7 @@ void sflDataSetupQuadPanel(void* work)
     panel = (u8*)work;
     sflDataInitPanel((PscModel*)panel);
     ((PscModel *)panel)->mode = 2;
-    func_0020c7b0(panel + 0xe0);
+    pscModelInitQuadVertices(panel + 0xe0);
 
     upperRight.x = 3.0f;
     upperRight.y = 3.84f;
@@ -1406,4 +1406,4 @@ void func_0020ac90(PscModel* model)
 
 
 
-/* Removing this worsens FUN_0020cda0 (nd12 -> nd259) and 1 more - measured W161. */
+/* Removing this worsens pscModelInitTileMesh (nd12 -> nd259) and 1 more - measured W161. */

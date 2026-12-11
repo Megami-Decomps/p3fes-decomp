@@ -20,9 +20,9 @@ typedef enum SflCardState
 {
     SFL_CARD_STATE_IDLE = 0,   /* bpTexPrepareNodes sets 0 */
     SFL_CARD_STATE_REVEAL = 1, /* medium: sflCardStartReturnAnim: a 12-frame half turn of the selected card */
-    SFL_CARD_STATE_SKIP = 2,   /* medium: sflCard00258a50 */
-    SFL_CARD_STATE_INTRO = 3,  /* medium: sflCard00259250 */
-    SFL_CARD_STATE_EXIT = 4,   /* low: sflCard00259310 resets the timer and sets list flag 0x800 */
+    SFL_CARD_STATE_SKIP = 2,   /* medium: sflCardSkipShuffle */
+    SFL_CARD_STATE_INTRO = 3,  /* medium: sflCardStartIntro */
+    SFL_CARD_STATE_EXIT = 4,   /* low: sflCardStartExit resets the timer and sets list flag 0x800 */
     SFL_CARD_STATE_SPIN = 5,   /* medium: sflCardStartShuffleSpin: a 90-frame spin of the whole layout towards a random shuffle target */
 } SflCardState;
 

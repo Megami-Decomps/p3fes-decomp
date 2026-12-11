@@ -5,17 +5,17 @@
 void bseShutdown(void);
 void gcResRequestSuitCardTexture(s32 majorId, s32 minorId);
 void gcResInit(void* work);
-void func_0021b4a0(void* resourceData);
+void gcResLoadResourcePack(void* resourceData);
 void gcResUpdate(void);
-void func_0021a1b0(void);
+void gcResShutdown(void);
 void gcResReleaseSuitCardTexture(s32 suit, s32 rank);
 void gcResRequestMiscCardTexture(void);
-void* func_0021a3a0(void);
-void* func_0021a410(void);
-void* func_0021a480(s32 majorId, s32 minorId);
-void* func_0021b3a0(s32 index);
-void* func_0021b420(s32 index);
+void* gcResGetCardRaster(void);
+void* gcResGetMiscRaster(void);
+void* gcResGetSuitCardRaster(s32 majorId, s32 minorId);
+void* gcResGetCardResourceRaster(s32 index);
+void* gcResGetMiscResourceRaster(s32 index);
 
-void* func_0021a590(u16 id);
+void* gcResGetPersonaCardRaster(u16 id);
 
 #endif

@@ -121,24 +121,24 @@ KwlnTask* clndHoukagoSeq(KwlnTask* clndTask);
 KwlnTask* clndYoruSeq(KwlnTask* clndTask);
 KwlnTask* clnd25Seq(KwlnTask* clndTask, u32* specialAction);
 void clndEnterSavedLocation(void);
-void func_001848f0(KwlnTask* task, u32 confirmed);
-void func_00184c80(KwlnTask* task, u32 confirmed);
+void clndDayPartsStartTransition(KwlnTask* task, u32 confirmed);
+void clndDayPartsSetCurrent(KwlnTask* task, u32 confirmed);
 KwlnTask* clndCreateDayPartsDrawTask(KwlnTask* parent);
 KwlnTask* clndCreateConditionHelpDrawTask(KwlnTask* parent);
 void* clndUpdateDayChgDrawTask(KwlnTask* task);
 void clndDestroyDayChgDrawTask(KwlnTask* task);
 KwlnTask* clndCreateDayChgDrawTask(KwlnTask* parent, s16 sourceMonth, s16 sourceDay, s16 targetMonth, s16 targetDay);
 void clndDrawDayChgYearAndMonth(void* resource, CalendarPackedPosition position, s16 alpha, s16 month);
-void func_00185ae0(void* resource, CalendarPackedPosition position, s16 alpha, s16 day);
+void clndDrawDayChgTodayMarker(void* resource, CalendarPackedPosition position, s16 alpha, s16 day);
 void clndDrawDayChgDayStrip(void* resource, CalendarPackedPosition position, s16 alpha, s16 month, s16 day);
-void func_00186050(void* resource, CalendarPackedPosition position, s16 alpha);
-void func_00186100(void* resource, CalendarPackedPosition position, s16 alpha);
-void func_00186140(void* resource, CalendarPackedPosition position, s16 alpha);
+void clndDrawDayChgStripFrame(void* resource, CalendarPackedPosition position, s16 alpha);
+void clndDrawDayChgTopBar(void* resource, CalendarPackedPosition position, s16 alpha);
+void clndDrawDayChgBottomBar(void* resource, CalendarPackedPosition position, s16 alpha);
 void* clndUpdateTimeChgDrawTask(KwlnTask* task);
 void clndDestroyTimeChgDrawTask(KwlnTask* task);
 KwlnTask* clndCreateTimeChgDrawTask(KwlnTask* parent, s32 currentValue, s32 targetValue);
-void func_00186a40(void* resource, CalendarPackedPosition position, u32 alpha, s16 selection);
-void func_00186bd0(void* resource, CalendarPackedPosition position, u32 alpha, s16 selection);
+void clndDrawTimeChgLabelUpper(MaestroBlobNode* resource, CalendarPackedPosition position, u32 alpha, s16 selection);
+void clndDrawTimeChgLabelLower(MaestroBlobNode* resource, CalendarPackedPosition position, u32 alpha, s16 selection);
 void* clndUpdateTime25ChgDrawTask(KwlnTask* task);
 void clndDestroyTime25ChgDrawTask(KwlnTask* task);
 KwlnTask* clndCreateTime25ChgDrawTask(KwlnTask* parent);
@@ -152,7 +152,7 @@ void clndSetGojituDayPartsDate(KwlnTask* task, s32 month, s32 day, s32 time);
 KwlnTask* clndCreateGojituDayPartsDrawTask(KwlnTask* parent, s32 month, s32 day, s32 time);
 u32 clndDayPartsIsIdle(KwlnTask* task);
 KwlnTask* clndExecSiteibiEvent(KwlnTask* clndTask, s32 eventIndex);
-// Table behind func_003bd8a0: flag changes that apply on a calendar date
+// Table behind Comu_GetFlagChangeTable: flag changes that apply on a calendar date
 typedef struct CalendarFlagRecord
 {
     u8 month;      // 0x00
@@ -170,8 +170,8 @@ typedef struct CalendarFlagTable
 extern s32 clndGetMonthFromDaysSinceApr5(s32 daysSinceApr5);
 extern s32 clndGetDayOfMonthFromDaysSinceApr5(s32 daysSinceApr5);
 extern void btlRollPartyFatigue(void);
-extern CalendarDateTable* func_003bd890(void);
-extern CalendarFlagTable* func_003bd8a0(void);
+extern CalendarDateTable* Comu_GetPhysicalConditionTable(void);
+extern CalendarFlagTable* Comu_GetFlagChangeTable(void);
 extern void K_Misc_UpdateDayTypeFlags(void);
 extern KwlnTask* comuTimerCreateProcessTask(KwlnTask* parent, u8 time);
 extern KwlnTask* K_Field_CreateRootTask(KwlnTask* parent, ...);
@@ -985,7 +985,7 @@ void* clndUpdateTask(KwlnTask* clndTask)
             }
             if (datGetSkipToTarget() == 0)
             {
-                func_00184c80(work->dayPartsTask, true);
+                clndDayPartsSetCurrent(work->dayPartsTask, true);
             }
             else
             {
@@ -1077,11 +1077,11 @@ void* clndUpdateTask(KwlnTask* clndTask)
             {
                 if (datGetTime() == CALENDAR_TIME_SOUCHOU)
                 {
-                    func_00184c80(work->dayPartsTask, true);
+                    clndDayPartsSetCurrent(work->dayPartsTask, true);
                 }
                 else
                 {
-                    func_001848f0(work->dayPartsTask, true);
+                    clndDayPartsStartTransition(work->dayPartsTask, true);
                 }
                 work->state = CLNDTASK_STATE_WAIT_ACTION_FINISH;
             }
@@ -1103,11 +1103,11 @@ void* clndUpdateTask(KwlnTask* clndTask)
         case CLNDTASK_STATE_CONFIRM_DAY_CHANGE:
             if (datGetTime() == CALENDAR_TIME_SOUCHOU)
             {
-                func_00184c80(work->dayPartsTask, true);
+                clndDayPartsSetCurrent(work->dayPartsTask, true);
             }
             else
             {
-                func_001848f0(work->dayPartsTask, true);
+                clndDayPartsStartTransition(work->dayPartsTask, true);
             }
             work->state = CLNDTASK_STATE_WAIT_SKIP_CONFIRM;
             break;
@@ -1206,7 +1206,7 @@ void* clndUpdateTask(KwlnTask* clndTask)
             break;
 
         case CLNDTASK_STATE_CREATE_SKIP_MESSAGE:
-            work->debugCursor = func_00188640();
+            work->debugCursor = clndCreateSkipMessageTaskStub();
             work->state = CLNDTASK_STATE_WAIT_SKIP_MESSAGE;
             break;
 
@@ -1229,7 +1229,7 @@ void* clndUpdateTask(KwlnTask* clndTask)
                 {
                     return KWLNTASK_CONTINUE;
                 }
-                func_00184c80(work->dayPartsTask, true);
+                clndDayPartsSetCurrent(work->dayPartsTask, true);
                 clndEnterSavedLocation();
                 work->state = CLNDTASK_STATE_CONFIRM_DAY_CHANGE;
                 gMcSaveLoaded = 0;
@@ -1248,7 +1248,7 @@ void* clndUpdateTask(KwlnTask* clndTask)
             {
                 return KWLNTASK_CONTINUE;
             }
-            func_00184c80(work->dayPartsTask, true);
+            clndDayPartsSetCurrent(work->dayPartsTask, true);
             clndEnterSavedLocation();
             work->advanceTime = true;
             work->state = CLNDTASK_STATE_CONFIRM_DAY_CHANGE;
@@ -1271,8 +1271,9 @@ void* clndUpdateTask(KwlnTask* clndTask)
  * CONFIRM_DAY_CHANGE unless it waits in WAIT_SKIP_CONFIRM; The Answer: writes CLND_AIGES_STATE_PARK, which in the Aiges
  * task steps to state 4).
  * Called whenever a script or the field root changes the scene. */
+// Provisional name: which actions it aborts: it destroys the running time action task, but ran only at load / day change, never during a visible abort
 // FUN_0017F8D0
-void func_0017f8d0(void)
+void clndAbortAction(void)
 {
     CalendarTaskWork* work;
 
@@ -1512,7 +1513,7 @@ KwlnTask* clndStartDay(KwlnTask* clndTask)
     datSetFlag(FLG_CLND_SKIP_EVENING_SEQ, false);
     datSetFlag(FLG_CLND_SKIP_LATE_NIGHT_SEQ, false);
     datSetFlag(0xa04, false);
-    table = func_003bd8a0();
+    table = Comu_GetFlagChangeTable();
     for (month = 2; month < 0xb; month++)
     {
         for (day = 0; day < 0xc; day++)
@@ -1575,7 +1576,7 @@ void clndApplyScheduledConditions(void)
     s32 eventMonth;
     s32 eventDay;
 
-    table = func_003bd890();
+    table = Comu_GetPhysicalConditionTable();
     for (i = 0; i < table->total; i++)
     {
         currentDate = clndGetMonthFromDaysSinceApr5(datGetDaysSinceApr5());
@@ -1631,7 +1632,7 @@ static inline s32 clndPcHasEventToday(s16 pcId)
     s32 eventMonth;
     s32 eventDay;
 
-    table = func_003bd890();
+    table = Comu_GetPhysicalConditionTable();
     for (i = 0; i < table->total; i++)
     {
         currentDate = clndGetMonthFromDaysSinceApr5(datGetDaysSinceApr5());
@@ -1941,11 +1942,11 @@ KwlnTask* clndSouchouSeq(KwlnTask* clndTask)
                 {
                     if ((datGetTime() & 0xff) == 0)
                     {
-                        func_00184c80(work->dayPartsTask, true);
+                        clndDayPartsSetCurrent(work->dayPartsTask, true);
                     }
                     else
                     {
-                        func_001848f0(work->dayPartsTask, true);
+                        clndDayPartsStartTransition(work->dayPartsTask, true);
                     }
                     return K_Field_CreateRootTask(task, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x320, 1, 0, 0);
                 }
@@ -2302,7 +2303,7 @@ s32 clndFindAndExecSiteibiEvents()
 #pragma pop
 
 /* Starts the Siteibi event row: a row with a second selector byte runs its scene through K_Field_CreateRootTask and confirms
- * the HUD, otherwise its script procedure through func_003bdd60; then sets the skip target to the row's end date and
+ * the HUD, otherwise its script procedure through Comu_StartSiteibiEventProcedure; then sets the skip target to the row's end date and
  * time. */
 // FUN_00181950
 KwlnTask* clndExecSiteibiEvent(KwlnTask* clndTask, s32 eventIndex)
@@ -2313,29 +2314,29 @@ KwlnTask* clndExecSiteibiEvent(KwlnTask* clndTask, s32 eventIndex)
 
     work = clndTask->workData;
     eventTable = Comu_GetSiteibiEvtTable();
-    if (eventTable->events[eventIndex].unk_07 != 0xff)
+    if (eventTable->events[eventIndex].eventSubVariantId != 0xff)
     {
         H_Dbprt_FmtLog("Exe Event = %d",
                        eventTable->events[eventIndex].scrPrcdIdx);
         actionTask = K_Field_CreateRootTask(
             clndTask, 0, 0, 0, 0, 0, 0, 0, 0, 0,
             eventTable->events[eventIndex].scrPrcdIdx,
-            eventTable->events[eventIndex].unk_06,
-            eventTable->events[eventIndex].unk_07, 0);
+            eventTable->events[eventIndex].eventVariantId,
+            eventTable->events[eventIndex].eventSubVariantId, 0);
         if (datGetTime() == CALENDAR_TIME_SOUCHOU)
         {
-            func_00184c80(work->dayPartsTask, true);
+            clndDayPartsSetCurrent(work->dayPartsTask, true);
         }
         else
         {
-            func_001848f0(work->dayPartsTask, true);
+            clndDayPartsStartTransition(work->dayPartsTask, true);
         }
     }
     else
     {
         H_Dbprt_FmtLog("Exe script = %d",
                        eventTable->events[eventIndex].scrPrcdIdx);
-        actionTask = func_003bdd60(0xf, eventTable->events[eventIndex].scrPrcdIdx);
+        actionTask = Comu_StartSiteibiEventProcedure(0xf, eventTable->events[eventIndex].scrPrcdIdx);
     }
 
     datSetDaysSkipTarget(clndGetDaysSinceStartFromDate(
@@ -2387,7 +2388,7 @@ typedef struct
 {
     u16 majorId; // 0x00. Field major id (gGlobalWork.savedFldMajorId)
     u16 minorId; // 0x02. Field minor id (gGlobalWork.savedFldMinorId)
-    u16 unk_04;
+    u16 entryId; // 0x04. Entry marker id (0xff in both calendar writers)
     u16 unk_06; // 0x06. Never written by either writer (clndEnterSavedLocation, the calendar task): K_Seq_CallField passes it on as params[3]
                 // (K_Field_CreateRootTask, then MT_Scene_SetFieldVariant -> MtScene.unk_14). Measured on retail (5/11 lounge load): 0, and the lounge's NPC models load;
                 // a nonzero value names a field pack that doesn't exist and they don't. A port must zero this local (stack garbage otherwise).
@@ -2418,10 +2419,10 @@ void clndEnterSavedLocation(void)
 
     if (gGlobalWork.savedDungeonFloor == 0)
     {
-        func_0017f8d0();
+        clndAbortAction();
         fieldData.majorId = (u16)gGlobalWork.savedFldMajorId;
         fieldData.minorId = (u16)gGlobalWork.savedFldMinorId;
-        fieldData.unk_04 = 0xff;
+        fieldData.entryId = 0xff;
         fieldData.altMinorId = 0;
         adminiChangeSeq(ADMINI_SEQ_FIELD, &fieldData, 0x1c, false);
     }
@@ -2507,10 +2508,10 @@ void* clndUpdateAigesCalendarTask(KwlnTask* task)
 
                 if (gGlobalWork.savedDungeonFloor == 0)
                 {
-                    func_0017f8d0();
+                    clndAbortAction();
                     fieldData.majorId = (u16)gGlobalWork.savedFldMajorId;
                     fieldData.minorId = (u16)gGlobalWork.savedFldMinorId;
-                    fieldData.unk_04 = 0xff;
+                    fieldData.entryId = 0xff;
                     fieldData.altMinorId = 0;
                     adminiChangeSeq(ADMINI_SEQ_FIELD, &fieldData, 0x1c, false);
                 }
@@ -2529,44 +2530,44 @@ void* clndUpdateAigesCalendarTask(KwlnTask* task)
                 s32 scenarioMonth;
                 s32 scenarioDay;
                 s32 scenarioTime;
-                scenarioMonth = scenarioTable[FUN_0017d810()].month;
-                scenarioDay = scenarioTable[FUN_0017d810()].day;
-                scenarioTime = scenarioTable[FUN_0017d810()].time;
+                scenarioMonth = scenarioTable[datGetScenarioIndex()].month;
+                scenarioDay = scenarioTable[datGetScenarioIndex()].day;
+                scenarioTime = scenarioTable[datGetScenarioIndex()].time;
                 datSetDaysSinceApr5(clndGetDaysSinceStartFromDate(scenarioMonth, scenarioDay));
                 datSetTime((u8)scenarioTime);
 
-            if (scenarioTable[FUN_0017d810()].flagsOn[0] != -1)
-                datSetFlag(scenarioTable[FUN_0017d810()].flagsOn[0], true);
-            if (scenarioTable[FUN_0017d810()].flagsOn[1] != -1)
-                datSetFlag(scenarioTable[FUN_0017d810()].flagsOn[1], true);
-            if (scenarioTable[FUN_0017d810()].flagsOn[2] != -1)
-                datSetFlag(scenarioTable[FUN_0017d810()].flagsOn[2], true);
-            if (scenarioTable[FUN_0017d810()].flagsOn[3] != -1)
-                datSetFlag(scenarioTable[FUN_0017d810()].flagsOn[3], true);
-            if (scenarioTable[FUN_0017d810()].flagsOn[4] != -1)
-                datSetFlag(scenarioTable[FUN_0017d810()].flagsOn[4], true);
-            if (scenarioTable[FUN_0017d810()].flagsOn[5] != -1)
-                datSetFlag(scenarioTable[FUN_0017d810()].flagsOn[5], true);
-            if (scenarioTable[FUN_0017d810()].flagsOn[6] != -1)
-                datSetFlag(scenarioTable[FUN_0017d810()].flagsOn[6], true);
-            if (scenarioTable[FUN_0017d810()].flagsOn[7] != -1)
-                datSetFlag(scenarioTable[FUN_0017d810()].flagsOn[7], true);
-            if (scenarioTable[FUN_0017d810()].flagsOn[8] != -1)
-                datSetFlag(scenarioTable[FUN_0017d810()].flagsOn[8], true);
-            if (scenarioTable[FUN_0017d810()].flagsOn[9] != -1)
-                datSetFlag(scenarioTable[FUN_0017d810()].flagsOn[9], true);
-            if (scenarioTable[FUN_0017d810()].flagsOff[0] != -1)
-                datSetFlag(scenarioTable[FUN_0017d810()].flagsOff[0], false);
-            if (scenarioTable[FUN_0017d810()].flagsOff[1] != -1)
-                datSetFlag(scenarioTable[FUN_0017d810()].flagsOff[1], false);
-            if (scenarioTable[FUN_0017d810()].flagsOff[2] != -1)
-                datSetFlag(scenarioTable[FUN_0017d810()].flagsOff[2], false);
-            if (scenarioTable[FUN_0017d810()].flagsOff[3] != -1)
-                datSetFlag(scenarioTable[FUN_0017d810()].flagsOff[3], false);
-            if (scenarioTable[FUN_0017d810()].flagsOff[4] != -1)
-                datSetFlag(scenarioTable[FUN_0017d810()].flagsOff[4], false);
-            if (scenarioTable[FUN_0017d810()].flagsOff[5] != -1)
-                datSetFlag(scenarioTable[FUN_0017d810()].flagsOff[5], false);
+            if (scenarioTable[datGetScenarioIndex()].flagsOn[0] != -1)
+                datSetFlag(scenarioTable[datGetScenarioIndex()].flagsOn[0], true);
+            if (scenarioTable[datGetScenarioIndex()].flagsOn[1] != -1)
+                datSetFlag(scenarioTable[datGetScenarioIndex()].flagsOn[1], true);
+            if (scenarioTable[datGetScenarioIndex()].flagsOn[2] != -1)
+                datSetFlag(scenarioTable[datGetScenarioIndex()].flagsOn[2], true);
+            if (scenarioTable[datGetScenarioIndex()].flagsOn[3] != -1)
+                datSetFlag(scenarioTable[datGetScenarioIndex()].flagsOn[3], true);
+            if (scenarioTable[datGetScenarioIndex()].flagsOn[4] != -1)
+                datSetFlag(scenarioTable[datGetScenarioIndex()].flagsOn[4], true);
+            if (scenarioTable[datGetScenarioIndex()].flagsOn[5] != -1)
+                datSetFlag(scenarioTable[datGetScenarioIndex()].flagsOn[5], true);
+            if (scenarioTable[datGetScenarioIndex()].flagsOn[6] != -1)
+                datSetFlag(scenarioTable[datGetScenarioIndex()].flagsOn[6], true);
+            if (scenarioTable[datGetScenarioIndex()].flagsOn[7] != -1)
+                datSetFlag(scenarioTable[datGetScenarioIndex()].flagsOn[7], true);
+            if (scenarioTable[datGetScenarioIndex()].flagsOn[8] != -1)
+                datSetFlag(scenarioTable[datGetScenarioIndex()].flagsOn[8], true);
+            if (scenarioTable[datGetScenarioIndex()].flagsOn[9] != -1)
+                datSetFlag(scenarioTable[datGetScenarioIndex()].flagsOn[9], true);
+            if (scenarioTable[datGetScenarioIndex()].flagsOff[0] != -1)
+                datSetFlag(scenarioTable[datGetScenarioIndex()].flagsOff[0], false);
+            if (scenarioTable[datGetScenarioIndex()].flagsOff[1] != -1)
+                datSetFlag(scenarioTable[datGetScenarioIndex()].flagsOff[1], false);
+            if (scenarioTable[datGetScenarioIndex()].flagsOff[2] != -1)
+                datSetFlag(scenarioTable[datGetScenarioIndex()].flagsOff[2], false);
+            if (scenarioTable[datGetScenarioIndex()].flagsOff[3] != -1)
+                datSetFlag(scenarioTable[datGetScenarioIndex()].flagsOff[3], false);
+            if (scenarioTable[datGetScenarioIndex()].flagsOff[4] != -1)
+                datSetFlag(scenarioTable[datGetScenarioIndex()].flagsOff[4], false);
+            if (scenarioTable[datGetScenarioIndex()].flagsOff[5] != -1)
+                datSetFlag(scenarioTable[datGetScenarioIndex()].flagsOff[5], false);
 
             displayTask = work->calendarDisplayTask;
             if (displayTask == NULL)
@@ -2578,19 +2579,19 @@ void* clndUpdateAigesCalendarTask(KwlnTask* task)
                 clndSetGojituDayPartsDate(displayTask, scenarioMonth, scenarioDay, scenarioTime);
             }
 
-            if (scenarioTable[FUN_0017d810()].mode != 0xff)
+            if (scenarioTable[datGetScenarioIndex()].mode != 0xff)
             {
                 displayTask = K_Field_CreateRootTask(parent,
                                             0, 0, 0, 0, 0, 0, 0, 0, 0,
-                                            scenarioTable[FUN_0017d810()].procedure,
-                                            scenarioTable[FUN_0017d810()].argument,
-                                            scenarioTable[FUN_0017d810()].mode,
+                                            scenarioTable[datGetScenarioIndex()].procedure,
+                                            scenarioTable[datGetScenarioIndex()].argument,
+                                            scenarioTable[datGetScenarioIndex()].mode,
                                             0);
             }
             else
             {
-                procedure = scenarioTable[FUN_0017d810()].procedure;
-                displayTask = func_003bdd60(0xf, procedure);
+                procedure = scenarioTable[datGetScenarioIndex()].procedure;
+                displayTask = Comu_StartSiteibiEventProcedure(0xf, procedure);
             }
             work->actionTask = displayTask;
             work->state = CLND_AIGES_STATE_WAIT_ACTION;
@@ -2611,7 +2612,7 @@ void* clndUpdateAigesCalendarTask(KwlnTask* task)
                 }
                 else
                 {
-                    func_0017d820(FUN_0017d810() + 1);
+                    datSetScenarioIndex(datGetScenarioIndex() + 1);
                     work->state = CLND_AIGES_STATE_START_ROW;
                 }
             }
@@ -2635,7 +2636,7 @@ void* clndUpdateAigesCalendarTask(KwlnTask* task)
                 }
                 else
                 {
-                    func_0017d820(FUN_0017d810() + 1);
+                    datSetScenarioIndex(datGetScenarioIndex() + 1);
                     work->state = CLND_AIGES_STATE_START_ROW;
                 }
             }
@@ -2661,17 +2662,17 @@ void* clndUpdateAigesCalendarTask(KwlnTask* task)
                 u16 debugPad = gPads[HPAD_PORT_1].btn.justPressedRepeat;
                 if ((debugPad & HPAD_BTN_UP) != 0)
                 {
-                    func_0017d820(FUN_0017d810() + 1);
+                    datSetScenarioIndex(datGetScenarioIndex() + 1);
                 }
-                else if ((debugPad & HPAD_BTN_DOWN) != 0 && FUN_0017d810() != 0)
+                else if ((debugPad & HPAD_BTN_DOWN) != 0 && datGetScenarioIndex() != 0)
                 {
-                    func_0017d820(FUN_0017d810() - 1);
+                    datSetScenarioIndex(datGetScenarioIndex() - 1);
                 }
             }
             position.x = 2.0f;
             position.y = 2.0f;
             {
-                u32 debugIndex = FUN_0017d810();
+                u32 debugIndex = datGetScenarioIndex();
                 H_Dbprt_FmtAt(position,
                               "SEQUENCE NUM = %3d",
                               debugIndex);
@@ -3567,7 +3568,7 @@ void clndDestroyDayPartsDrawTask(KwlnTask* task)
  * otherwise starts the day-change (state 4) or time-change (state 6) animation; unconfirmed it only marks the
  * transition pending. */
 // FUN_001848F0
-void func_001848f0(KwlnTask* task, u32 confirmed)
+void clndDayPartsStartTransition(KwlnTask* task, u32 confirmed)
 {
     CalendarDayPartsWork* work;
     s16 currentMonth;
@@ -3592,7 +3593,7 @@ void func_001848f0(KwlnTask* task, u32 confirmed)
         currentDays = clndGetDaysSinceStartFromDate(currentMonth, currentDay);
         oldDays = clndGetDaysSinceStartFromDate(work->month, work->day);
         if (currentDays - oldDays >= 6) {
-            func_00184c80(task, confirmed);
+            clndDayPartsSetCurrent(task, confirmed);
         }
         if (clndIsHolidayOrSundayAt(currentDays) == 1 &&
             clndIsHolidayOrSundayAt(oldDays) == 1 &&
@@ -3648,8 +3649,9 @@ void func_001848f0(KwlnTask* task, u32 confirmed)
 
 /* Sets the date HUD to the current date and time without animation: state 2, FLG_CLND_ACTION_RUNNING cleared,
  * drawable when confirmed. */
+// Provisional name: what the 'day parts' strip is (the time-of-day transition state) and that 'SetCurrent' snaps it, ran at load only
 // FUN_00184C80
-void func_00184c80(KwlnTask* task, u32 confirmed)
+void clndDayPartsSetCurrent(KwlnTask* task, u32 confirmed)
 {
     CalendarDayPartsWork* work;
     s16 currentMonth;
@@ -4020,10 +4022,10 @@ void* clndUpdateDayChgDrawTask(KwlnTask* task)
         case 3:
             position.x = 0.0f;
             position.y = (-80.0f * (f32)(30 - work->frame)) / 30.0f;
-            func_00186100(work->resource, position, 0);
+            clndDrawDayChgTopBar(work->resource, position, 0);
             position.x = 0.0f;
             position.y = (80.0f * (f32)(30 - work->frame)) / 30.0f;
-            func_00186140(work->resource, position, 0);
+            clndDrawDayChgBottomBar(work->resource, position, 0);
             work->frame++;
             if (work->frame == 30)
             {
@@ -4049,18 +4051,18 @@ void* clndUpdateDayChgDrawTask(KwlnTask* task)
                 alpha = 0;
             }
             clndDrawDayChgYearAndMonth(work->resource, position, alpha, work->currentMonth);
-            func_00185ae0(work->resource, position, alpha, work->currentMonth);
+            clndDrawDayChgTodayMarker(work->resource, position, alpha, work->currentMonth);
             alpha = ((60 - work->frame) * 0xff) / 60;
             position.y = 0.0f;
             position.x = 0.0f;
             clndDrawDayChgDayStrip(work->resource, position, alpha, work->currentMonth, work->sourceDay);
             position.y = 0.0f;
             position.x = 0.0f;
-            func_00186050(work->resource, position, alpha);
+            clndDrawDayChgStripFrame(work->resource, position, alpha);
             position.y = 0.0f;
             position.x = 0.0f;
-            func_00186100(work->resource, position, 0);
-            func_00186140(work->resource, position, 0);
+            clndDrawDayChgTopBar(work->resource, position, 0);
+            clndDrawDayChgBottomBar(work->resource, position, 0);
             if (work->frame == 60)
             {
                 work->frame = 0;
@@ -4075,7 +4077,7 @@ void* clndUpdateDayChgDrawTask(KwlnTask* task)
             frame = work->frame;
             if (frame < 10)
             {
-                func_00185ae0(work->resource, position, 0, work->currentMonth);
+                clndDrawDayChgTodayMarker(work->resource, position, 0, work->currentMonth);
             }
             else
             {
@@ -4088,7 +4090,7 @@ void* clndUpdateDayChgDrawTask(KwlnTask* task)
                     case 15: position.y = 2.0f; break;
                     default: position.y = 0.0f; break;
                 }
-                func_00185ae0(work->resource, position, 0, work->currentMonth);
+                clndDrawDayChgTodayMarker(work->resource, position, 0, work->currentMonth);
             }
             work->frame++;
             wave = sinf((3.1415927f * (f32)((work->frame * 0x5a) / 15)) / 180.0f);
@@ -4098,9 +4100,9 @@ void* clndUpdateDayChgDrawTask(KwlnTask* task)
             clndDrawDayChgDayStrip(work->resource, position, 0, work->currentMonth, work->currentDay);
             position.y = 0.0f;
             position.x = 0.0f;
-            func_00186050(work->resource, position, 0);
-            func_00186100(work->resource, position, 0);
-            func_00186140(work->resource, position, 0);
+            clndDrawDayChgStripFrame(work->resource, position, 0);
+            clndDrawDayChgTopBar(work->resource, position, 0);
+            clndDrawDayChgBottomBar(work->resource, position, 0);
             if (work->frame == 15)
             {
                 days = clndGetDaysSinceStartFromDate(work->currentMonth, work->currentDay);
@@ -4122,13 +4124,13 @@ void* clndUpdateDayChgDrawTask(KwlnTask* task)
             position.y = 0.0f;
             position.x = 0.0f;
             clndDrawDayChgYearAndMonth(work->resource, position, 0, work->targetMonth);
-            func_00185ae0(work->resource, position, 0, work->targetMonth);
+            clndDrawDayChgTodayMarker(work->resource, position, 0, work->targetMonth);
             clndDrawDayChgDayStrip(work->resource, position, 0, work->targetMonth, work->targetDay);
             position.y = 0.0f;
             position.x = 0.0f;
-            func_00186050(work->resource, position, 0);
-            func_00186100(work->resource, position, 0);
-            func_00186140(work->resource, position, 0);
+            clndDrawDayChgStripFrame(work->resource, position, 0);
+            clndDrawDayChgTopBar(work->resource, position, 0);
+            clndDrawDayChgBottomBar(work->resource, position, 0);
             work->frame++;
             if (work->frame == 20)
             {
@@ -4151,15 +4153,15 @@ void* clndUpdateDayChgDrawTask(KwlnTask* task)
             position.y = 0.0f;
             position.x = 0.0f;
             clndDrawDayChgYearAndMonth(work->resource, position, 0, work->targetMonth);
-            func_00185ae0(work->resource, position, 0, work->targetMonth);
+            clndDrawDayChgTodayMarker(work->resource, position, 0, work->targetMonth);
             position.y = 0.0f;
             position.x = 0.0f;
             clndDrawDayChgDayStrip(work->resource, position, 0, work->targetMonth, work->targetDay);
             position.y = 0.0f;
             position.x = 0.0f;
-            func_00186050(work->resource, position, 0);
-            func_00186100(work->resource, position, 0);
-            func_00186140(work->resource, position, 0);
+            clndDrawDayChgStripFrame(work->resource, position, 0);
+            clndDrawDayChgTopBar(work->resource, position, 0);
+            clndDrawDayChgBottomBar(work->resource, position, 0);
             break;
 
         case 9:
@@ -4170,15 +4172,15 @@ void* clndUpdateDayChgDrawTask(KwlnTask* task)
             position.y = 0.0f;
             position.x = 0.0f;
             clndDrawDayChgYearAndMonth(work->resource, position, 0, work->targetMonth);
-            func_00185ae0(work->resource, position, 0, work->targetMonth);
+            clndDrawDayChgTodayMarker(work->resource, position, 0, work->targetMonth);
             position.y = 0.0f;
             position.x = 0.0f;
             clndDrawDayChgDayStrip(work->resource, position, 0, work->targetMonth, work->targetDay);
             position.y = 0.0f;
             position.x = 0.0f;
-            func_00186050(work->resource, position, 0);
-            func_00186100(work->resource, position, 0);
-            func_00186140(work->resource, position, 0);
+            clndDrawDayChgStripFrame(work->resource, position, 0);
+            clndDrawDayChgTopBar(work->resource, position, 0);
+            clndDrawDayChgBottomBar(work->resource, position, 0);
             break;
 
         case 7:
@@ -4187,15 +4189,15 @@ void* clndUpdateDayChgDrawTask(KwlnTask* task)
             position.y = 0.0f;
             position.x = 0.0f;
             clndDrawDayChgYearAndMonth(work->resource, position, alpha, work->targetMonth);
-            func_00185ae0(work->resource, position, alpha, work->targetMonth);
+            clndDrawDayChgTodayMarker(work->resource, position, alpha, work->targetMonth);
             position.y = 0.0f;
             position.x = 0.0f;
             clndDrawDayChgDayStrip(work->resource, position, alpha, work->targetMonth, work->targetDay);
             position.y = 0.0f;
             position.x = 0.0f;
-            func_00186050(work->resource, position, alpha);
-            func_00186100(work->resource, position, alpha);
-            func_00186140(work->resource, position, alpha);
+            clndDrawDayChgStripFrame(work->resource, position, alpha);
+            clndDrawDayChgTopBar(work->resource, position, alpha);
+            clndDrawDayChgBottomBar(work->resource, position, alpha);
             if (work->frame == 15)
             {
                 return KWLNTASK_STOP;
@@ -4299,7 +4301,7 @@ void clndDrawDayChgYearAndMonth(void* resource, CalendarPackedPosition position,
 #pragma pop
 
 // FUN_00185AE0
-void func_00185ae0(void* resource, CalendarPackedPosition position, s16 alpha, s16 day)
+void clndDrawDayChgTodayMarker(void* resource, CalendarPackedPosition position, s16 alpha, s16 day)
 {
     CalendarPackedPosition tile;
 
@@ -4439,12 +4441,13 @@ void clndDrawDayChgDayStrip(void* resource, CalendarPackedPosition position, s16
 #pragma pop
 
 #pragma push
-/* Removing this worsens func_00186050 (nd29 -> nd37) - measured W161. */
+/* Removing this worsens clndDrawDayChgStripFrame (nd29 -> nd37) - measured W161. */
 #pragma opt_common_subs off
 /* W357 measured opt_propagation off: without nd24/object172, with nd0/object172; window 176; retained. */
 #pragma opt_propagation off
+// Provisional name: what the two pieces are (frames 0x2b at x and 0x2c at x + 449: the end caps or the edge fades of the week strip, the captured frames show only the strip itself)
 // FUN_00186050
-void func_00186050(void* resource, CalendarPackedPosition position, s16 alpha)
+void clndDrawDayChgStripFrame(void* resource, CalendarPackedPosition position, s16 alpha)
 {
     f32 y;
     f32 x;
@@ -4459,7 +4462,7 @@ void func_00186050(void* resource, CalendarPackedPosition position, s16 alpha)
 
 #pragma opt_propagation reset
 // FUN_00186100
-void func_00186100(void* resource, CalendarPackedPosition position, s16 alpha)
+void clndDrawDayChgTopBar(void* resource, CalendarPackedPosition position, s16 alpha)
 {
     f32 x;
     f32 y;
@@ -4470,7 +4473,7 @@ void func_00186100(void* resource, CalendarPackedPosition position, s16 alpha)
 }
 
 // FUN_00186140
-void func_00186140(void* resource, CalendarPackedPosition position, s16 alpha)
+void clndDrawDayChgBottomBar(void* resource, CalendarPackedPosition position, s16 alpha)
 {
     f32 x;
     f32 y;
@@ -4516,9 +4519,9 @@ void* clndUpdateTimeChgDrawTask(KwlnTask* task)
             position.y = 0.0f;
             position.x = 0.0f;
             alpha = ((5 - work->timer) * 0xff) / 5;
-            func_00186a40(work->resource, position,
+            clndDrawTimeChgLabelUpper(work->resource, position,
                           alpha, (s16)work->selectedValue);
-            func_00186bd0(work->resource, position,
+            clndDrawTimeChgLabelLower(work->resource, position,
                           alpha, (s16)work->selectedValue);
             if (work->timer == 5)
             {
@@ -4531,9 +4534,9 @@ void* clndUpdateTimeChgDrawTask(KwlnTask* task)
             ++work->timer;
             position.y = 0.0f;
             position.x = 0.0f;
-            func_00186a40(work->resource, position,
+            clndDrawTimeChgLabelUpper(work->resource, position,
                           0, (s16)work->selectedValue);
-            func_00186bd0(work->resource, position,
+            clndDrawTimeChgLabelLower(work->resource, position,
                           0, (s16)work->selectedValue);
             if (work->timer == 5)
             {
@@ -4548,9 +4551,9 @@ void* clndUpdateTimeChgDrawTask(KwlnTask* task)
         case 0xb:
             position.y = 0.0f;
             position.x = 0.0f;
-            func_00186a40(work->resource, position,
+            clndDrawTimeChgLabelUpper(work->resource, position,
                           0, (s16)work->selectedValue);
-            func_00186bd0(work->resource, position,
+            clndDrawTimeChgLabelLower(work->resource, position,
                           0, (s16)work->selectedValue);
             if (kwlnTaskGetState(work->conditionHelpTask) == KWLNTASK_STATE_DESTROY)
             {
@@ -4574,11 +4577,11 @@ void* clndUpdateTimeChgDrawTask(KwlnTask* task)
             motion *= 300.0f;
             clndPackPosition(&position, motion, 0.0f);
             alpha = (work->timer * 0xff) / 10;
-            func_00186a40(work->resource,
+            clndDrawTimeChgLabelUpper(work->resource,
                           position,
                           alpha,
                           (s16)work->selectedValue);
-            func_00186bd0(work->resource,
+            clndDrawTimeChgLabelLower(work->resource,
                           position,
                           alpha,
                           (s16)work->selectedValue);
@@ -4604,7 +4607,7 @@ void* clndUpdateTimeChgDrawTask(KwlnTask* task)
             motion = sinf((3.1415927f * (f32)((timer * 0x5a) / 10)) / 180.0f);
             motion *= -300.0f;
             clndPackPosition(&position, motion, 0.0f);
-            func_00186a40(work->resource,
+            clndDrawTimeChgLabelUpper(work->resource,
                           position,
                           alpha,
                           (s16)work->selectedValue);
@@ -4620,19 +4623,19 @@ void* clndUpdateTimeChgDrawTask(KwlnTask* task)
             ++work->timer;
             position.y = 0.0f;
             position.x = 0.0f;
-            func_00186a40(work->resource, position,
+            clndDrawTimeChgLabelUpper(work->resource, position,
                           0, (s16)work->selectedValue);
             if (work->timer < 10)
             {
                 alpha = 0xff - (s16)((work->timer * 0xff) / 10);
-                func_00186bd0(work->resource,
+                clndDrawTimeChgLabelLower(work->resource,
                               position,
                               alpha,
                               (s16)work->selectedValue);
             }
             else
             {
-                func_00186bd0(work->resource,
+                clndDrawTimeChgLabelLower(work->resource,
                               position,
                               0,
                               (s16)work->selectedValue);
@@ -4667,11 +4670,11 @@ void* clndUpdateTimeChgDrawTask(KwlnTask* task)
             motion *= -63.333332f;
             position.y = motion;
             alpha = (work->timer * 0xff) / 5;
-            func_00186a40(work->resource,
+            clndDrawTimeChgLabelUpper(work->resource,
                           position,
                           alpha,
                           (s16)work->selectedValue);
-            func_00186bd0(work->resource,
+            clndDrawTimeChgLabelLower(work->resource,
                           position,
                           alpha,
                           (s16)work->selectedValue);
@@ -4687,9 +4690,9 @@ void* clndUpdateTimeChgDrawTask(KwlnTask* task)
             position.y = 0.0f;
             position.x = 0.0f;
             alpha = (work->timer * 0xff) / 10;
-            func_00186a40(work->resource, position,
+            clndDrawTimeChgLabelUpper(work->resource, position,
                           alpha, (s16)work->selectedValue);
-            func_00186bd0(work->resource, position,
+            clndDrawTimeChgLabelLower(work->resource, position,
                           alpha, (s16)work->selectedValue);
             if (work->timer == 10)
             {
@@ -4764,7 +4767,7 @@ KwlnTask* clndCreateTimeChgDrawTask(KwlnTask* parent, s32 currentValue, s32 targ
 /* Draws the upper label row of the time-change animation for a slot: one tile per slot, a shared tile on holidays for
  * slots 2..5. */
 // FUN_00186A40
-void func_00186a40(void* resource, CalendarPackedPosition position, u32 alpha, s16 selection)
+void clndDrawTimeChgLabelUpper(MaestroBlobNode* resource, CalendarPackedPosition position, u32 alpha, s16 selection)
 {
     void* unused;
     s32 tile;
@@ -4800,7 +4803,7 @@ void func_00186a40(void* resource, CalendarPackedPosition position, u32 alpha, s
 
 /* W422 MATCH: declaration order `void* unused; s32 tile;` fixed every s0/s1 role row; func_001159f0((u32)unused, resource, tile, x, y, alpha, depth) forced retail coordinate-before-alpha evaluation. fndiff was zero-row at nd9 while verify's owned_relocation_diffs exposed the switch's own jump table. Case map [1,2,3,4,5,6,0,7,8], with case 0/case 7 falling through at tile 0x10 and case 8 at tile 0x12, matched that table; naive [6,0..5,7,8] changed the body (first diffs 196-268, nd16), while the working map did not. Final nd0/object384/window384. */
 // FUN_00186BD0
-void func_00186bd0(void* resource, CalendarPackedPosition position, u32 alpha, s16 selection)
+void clndDrawTimeChgLabelLower(MaestroBlobNode* resource, CalendarPackedPosition position, u32 alpha, s16 selection)
 {
     void* unused;
     s32 tile;
@@ -5490,7 +5493,7 @@ extern s32 H_Memcard_StepBootAreaCheck(void);
 extern void kwlnResetGameDataForNewCycle(void);
 
 /* Retail small-data globals used by the two game-support state machines. */
-extern KwlnTask* DAT_007ce000;
+extern KwlnTask* sClndSaveWindowTask;
 extern KwlnTask* sGameClearDrawTask;
 
 /* Runtime allocator/free-function tables. */
@@ -5532,34 +5535,35 @@ u32 clndScrCmd_SET_DATE()
     return true;
 }
 // FUN_001885A0
-u32 func_001885a0(void)
+u32 clndScrCmdStartSaveWindow(void)
 {
     u32 floor;
 
     floor = K_FldDungeon_GetCurrentFloor();
     datSetAuxData(0x35, floor);
     gMcOtherGameSaveMode = 0;
-    DAT_007ce000 = mcCreateProcTask(NULL, 1);
+    sClndSaveWindowTask = mcCreateProcTask(NULL, 1);
     return 1;
 }
 
 // FUN_001885F0
-u32 func_001885f0(void)
+u32 clndScrCmdPollSaveWindow(void)
 {
     u32 state;
 
-    state = kwlnTaskGetState(DAT_007ce000);
+    state = kwlnTaskGetState(sClndSaveWindowTask);
     if (state == 3)
     {
-        DAT_007ce000 = NULL;
+        sClndSaveWindowTask = NULL;
         return 1;
     }
 
     return 0;
 }
 
+// Provisional name: never ran, 'skip message' is the name of a debug task of the release build's empty stub
 // FUN_00188640
-KwlnTask* func_00188640(void)
+KwlnTask* clndCreateSkipMessageTaskStub(void)
 {
     return 0;
 }
@@ -5576,8 +5580,9 @@ u32 func_00188660(void)
     return 0;
 }
 
+// Provisional name: what the hook did in the debug build (the body is empty, only its call site and the once-per-New-Game timing are known)
 // FUN_00188670
-void func_00188670(s32 arg)
+void clndNewGameStartStub(s32 arg)
 {
     return;
 }
@@ -5697,7 +5702,7 @@ KwlnTask* bootupCheckMemcardCreateTask(KwlnTask* parentTask)
 /* Update of the 'GameClearDraw' task: asks through a message window whether to save, and on the yes answer opens the
  * memory-card save window and waits for it; offers a retry when it failed. */
 // FUN_00188900
-void* func_00188900(KwlnTask* task)
+void* clndUpdateGameClearDrawTask(KwlnTask* task)
 {
     GameSupportLoadWork* work;
     u32 status;
@@ -5779,14 +5784,14 @@ void* func_00188900(KwlnTask* task)
 }
 
 // FUN_00188B20
-void func_00188b20(KwlnTask* task)
+void clndDestroyGameClearDrawTask(KwlnTask* task)
 {
     RwFree(task->workData);
 }
 
 /* Script command (index 480): creates the 'GameClearDraw' save task and keeps it in sGameClearDrawTask for the poll command. */
 // FUN_00188B50
-u32 func_00188b50(void)
+u32 clndCreateGameClearDrawTask(void)
 {
     void* work;
     KwlnTask* created;
@@ -5801,8 +5806,8 @@ u32 func_00188b50(void)
         created = kwlnTaskCreateWithAutoPriority(NULL,
                                                  0x106f,
                                                  "GameClearDraw",
-                                                 func_00188900,
-                                                 func_00188b20,
+                                                 clndUpdateGameClearDrawTask,
+                                                 clndDestroyGameClearDrawTask,
                                                  work);
         if (created == NULL)
         {
@@ -5815,7 +5820,7 @@ u32 func_00188b50(void)
 }
 
 // FUN_00188BE0
-u32 func_00188be0(void)
+u32 clndIsGameClearDrawTaskDone(void)
 {
     u32 state;
 

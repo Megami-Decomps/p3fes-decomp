@@ -13,7 +13,7 @@
 
 float sinf(float);
 float cosf(float);
-void func_0023dac0(void);
+void sflPanelUpdateQuads(void);
 
 
 // FUN_0023D7A0
@@ -33,7 +33,7 @@ void sflPanelShutdown(void)
 }
 
 // FUN_0023D7F0
-void func_0023d7f0(void)
+void sflPanelActivate(void)
 {
     SflPanelWork* work;
     K_ASSERT(gSflPanelWork != NULL, 0x7f);
@@ -44,7 +44,7 @@ void func_0023d7f0(void)
 }
 
 // FUN_0023D870
-void sflPanel0023d870(void)
+void sflPanelDeactivate(void)
 {
     SflPanelWork* work;
 
@@ -89,7 +89,7 @@ void sflPanelUpdate(void)
         }
         break;
     }
-    func_0023dac0();
+    sflPanelUpdateQuads();
     scale = 200.0f;
 
     switch (work->mode) {
@@ -122,14 +122,14 @@ extern f32 gSflPanelGlowAngle;
  * is gSflPanelSecondaryScale. */
 #define SFL_PANEL_BASE_SCALE 1.0f
 
-/* measured: func_0023dac0 fnalign edit instructions 297 -> 157 with opt_loop_invariants (hoists the constants out of the quad
+/* measured: sflPanelUpdateQuads fnalign edit instructions 297 -> 157 with opt_loop_invariants (hoists the constants out of the quad
  * loops); the declaration order and the shared `ramp` (the case-1 scale, the glow-0 scale and the glow-1/2 alpha) fix
  * retail's f20-f24 assignment: 157 -> 0 together with the `t` locals, which fix the operand evaluation order. */
 #pragma push
 #pragma opt_loop_invariants on
 /* Rebuilds the panel's quads (base, secondary, effect, glow) for the current mode and frame. */
 // FUN_0023DAC0
-void func_0023dac0(void)
+void sflPanelUpdateQuads(void)
 {
     f32 alpha;
     s32 idx;
@@ -465,7 +465,7 @@ void sflPanelDraw(void)
 
 /* Starts the panel's opening animation (mode 0), labelled with the number of cards. */
 // FUN_0023ee50
-void func_0023ee50(void)
+void sflPanelStartOpening(void)
 {
     SflPanelWork* work;
     s32 selection;
@@ -507,13 +507,13 @@ void func_0023ee50(void)
     work->mode = SFL_PANEL_MODE_OPENING;
     work->flags |= 2;
     work->slot = selection;
-    func_0023dac0();
+    sflPanelUpdateQuads();
     sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 6, 0);
 }
 
 /* Starts the panel's glow animation, variant A (mode 1). */
 // FUN_0023f010
-void func_0023f010(void)
+void sflPanelStartDoubleUpGlow(void)
 {
     SflPanelWork* work;
     int* image;
@@ -576,12 +576,12 @@ void func_0023f010(void)
     work->frame = 0;
     work->mode = SFL_PANEL_MODE_DOUBLE_UP_GLOW;
     work->flags |= 2;
-    func_0023dac0();
+    sflPanelUpdateQuads();
 }
 
 /* Starts the panel's glow animation, variant B (mode 2). */
 // FUN_0023f1d0
-void func_0023f1d0(void)
+void sflPanelStartLastChanceGlow(void)
 {
     SflPanelWork* work;
     int* image;
@@ -634,7 +634,7 @@ void func_0023f1d0(void)
     work->frame = 0;
     work->mode = SFL_PANEL_MODE_LAST_CHANCE_GLOW;
     work->flags |= 2;
-    func_0023dac0();
+    sflPanelUpdateQuads();
 }
 
 // FUN_0023F390
@@ -644,15 +644,17 @@ u32 sflPanelIsAnimating(void)
     return gSflPanelWork->flags & 2;
 }
 
+// Provisional name: the role of panel flag 8: read by no function of the decomp, only the 'pick phase begins' bracket is known
 // FUN_0023F3E0
-void sflPanel0023f3e0(void)
+void sflPanelSetFlag8(void)
 {
     K_ASSERT(gSflPanelWork != NULL, 0x7f);
     gSflPanelWork->flags |= 8;
 }
 
+// Provisional name: the role of panel flag 8: read by no function of the decomp, only the 'pick confirmed' clear is known
 // FUN_0023F430
-void sflPanel0023f430(void)
+void sflPanelClearFlag8(void)
 {
     K_ASSERT(gSflPanelWork != NULL, 0x7f);
     gSflPanelWork->flags &= 0xfffffff7;

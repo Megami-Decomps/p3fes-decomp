@@ -28,8 +28,8 @@
 #define SOCIAL_LINK_BLOCK (&gGlobalWork.heroStatus.socialLink)
 #define SOCIAL_DATA_POINTS_OFFSET 0xD2
 #define SOCIAL_DATA_COUNTER_OFFSET 0xD6
-extern s16* func_003bddd0(void);
-extern void func_0017ac60(DatSocialLinkDate date);
+extern s16* Comu_GetDaysToReverseDefaults(void);
+extern void datAddSocialLinkDate(DatSocialLinkDate date);
 extern u32 datCreateEquipmentRolled(s16 itemId, DatEquipment* itemData);
 
 
@@ -334,11 +334,11 @@ static const DatNameRow sDatWeaponNames[257] = // 005dddc0
 };
 
 void datSetSocialLinkReversedFlag(s32 socialLink, s32 enabled);
-void FUN_00171e90(s32 socialLink, u16 value);
-void FUN_00172200(s32 socialLink, s32 enabled);
-void FUN_001723a0(s32 socialLink, s32 rank, s32 enabled);
-void FUN_001724a0(s32 socialLink, s32 rank, s32 enabled);
-extern f32 FUN_003bdb80(void);
+void datSetSocialLinkCounter(s32 socialLink, u16 value);
+void datSetSocialLinkBrokenFlag(s32 socialLink, s32 enabled);
+void datSetSocialLinkRankReadyFlag(s32 socialLink, s32 rank, s32 enabled);
+void datSetSocialLinkRankDoneFlag(s32 socialLink, s32 rank, s32 enabled);
+extern f32 Comu_GetArcanaBonusScale(void);
 
 
 
@@ -549,6 +549,8 @@ static inline void* datGetResource4_impl(s16 id)
     }
     return NULL;
 }
+/* Returns the table record of an item id and its category (0 weapon, 1 armor, 2 footwear, 3 accessory, 4 consumable
+ * item) by walking the id ranges ARMOR_FIRST / BOOTS_FIRST / ACCESSORY_FIRST / ITEM_FIRST. */
 static inline void* datGetResource_impl(s16 id, s32* category)
 {
     if (id < ARMOR_FIRST)
@@ -1560,7 +1562,7 @@ u32 datIsSocialLinkIdValid(s16 socialLink)
 }
 
 // FUN_0016dd20
-s8 func_0016dd20(s16 socialLink)
+s8 datGetSocialLinkProgress(s16 socialLink)
 {
     return gGlobalWork.heroStatus.socialLink.progress[socialLink];
 }
@@ -1595,7 +1597,7 @@ s32 datGetAiTactic(s16 pcId)
 }
 
 // FUN_0016ddd0
-void func_0016ddd0(s32 index)
+void datIncrementEventCounter(s32 index)
 {
     u8* counters;
 
@@ -1612,7 +1614,7 @@ void func_0016ddd0(s32 index)
 }
 
 // FUN_0016de50
-u8 func_0016de50(s32 index)
+u8 datGetEventCounter(s32 index)
 {
     K_ASSERT(index < 8 && index >= 0, 1290);
 
@@ -1668,7 +1670,7 @@ s8 datGetSocialLinkArcana(s16 socialLink)
 /* Resets a social link that has not started: its level, its flags and the ten rank resources. The link id is the s16
  * parameter; the setters below take a full word, so each call converts it (one dsll32/dsra32 shared by the calls ahead
  * of the loop, 0x0016E034, and one after it, 0x0016E0B0).
- * measured: func_0016dfb0 edits 23 -> 0 with opt_loop_invariants on: the conversion of the rank loop's two calls is
+ * measured: datStartSocialLink edits 23 -> 0 with opt_loop_invariants on: the conversion of the rank loop's two calls is
  * hoisted and shared with the three calls before the loop. */
 #pragma push
 #pragma opt_loop_invariants on
@@ -1676,7 +1678,7 @@ s8 datGetSocialLinkArcana(s16 socialLink)
  * then marks rank 1 ready and done.
  * Does nothing when the link already has a rank. */
 // FUN_0016dfb0
-void func_0016dfb0(s16 socialLink)
+void datStartSocialLink(s16 socialLink)
 {
     s32 rank;
     u32 valid;
@@ -1694,15 +1696,15 @@ void func_0016dfb0(s16 socialLink)
     {
         datSetSocialLinkLevel(socialLink, 1);
         datSetSocialLinkReversedFlag(socialLink, 0);
-        FUN_00172200(socialLink, 0);
-        FUN_00171e90(socialLink, 0);
+        datSetSocialLinkBrokenFlag(socialLink, 0);
+        datSetSocialLinkCounter(socialLink, 0);
         for (rank = 1; rank <= 10; rank++)
         {
-            FUN_001723a0(socialLink, rank, false);
-            FUN_001724a0(socialLink, rank, false);
+            datSetSocialLinkRankReadyFlag(socialLink, rank, false);
+            datSetSocialLinkRankDoneFlag(socialLink, rank, false);
         }
-        FUN_001723a0(socialLink, 1, true);
-        FUN_001724a0(socialLink, 1, true);
+        datSetSocialLinkRankReadyFlag(socialLink, 1, true);
+        datSetSocialLinkRankDoneFlag(socialLink, 1, true);
     }
 }
 #pragma opt_loop_invariants reset
@@ -1736,7 +1738,7 @@ u32 datSocialLinkLevelIsNotZero(s16 socialLink)
 /* Two groups of three {social link, value} pairs (the Kazushi and the Keisuke club links): returns the value of the
  * first link of the selected group whose rank is above 0, else 0. */
 // FUN_0016e190
-s16 func_0016e190(s32 socialLink)
+s16 datGetJoinedClubIndex(s32 socialLink)
 {
     struct LinkedSocialLink
     {
@@ -1809,17 +1811,17 @@ void datAddSocialLinkExp(s16 socialLink, s32 amount)
         if (datFindHeroPersonaForSocialLink(socialLink, &personaId) == 1)
         {
             scaled = amount;
-            amount = scaled * FUN_003bdb80();
+            amount = scaled * Comu_GetArcanaBonusScale();
         }
         gGlobalWork.heroStatus.socialLink.socialLinkExp[socialLink] += amount;
-        table = FUN_003bdd90(socialLink);
+        table = Comu_GetRankExpThresholds(socialLink);
         K_ASSERT(table != NULL, 1495);
         limit = table[level - 1];
         if (limit <= gGlobalWork.heroStatus.socialLink.socialLinkExp[socialLink])
         {
             socialLinkValue = socialLink;
             gGlobalWork.heroStatus.socialLink.socialLinkExp[socialLink] = limit;
-            FUN_001723a0(socialLinkValue, level + 1, true);
+            datSetSocialLinkRankReadyFlag(socialLinkValue, level + 1, true);
         }
     }
 }
@@ -1860,7 +1862,7 @@ void datSetSocialLinkLevel(s16 socialLink, s8 level)
     }
     if (levelValue > 1 && levelValue <= 10)
     {
-        table = FUN_003bdd90(socialLinkValue);
+        table = Comu_GetRankExpThresholds(socialLinkValue);
         K_ASSERT(table != NULL, 1528);
         tableValue = table[levelValue - 2];
         if (socialLinkValue < 0 || socialLinkValue >= SOCIAL_LINK_COUNT)
@@ -1885,20 +1887,20 @@ void datSetSocialLinkLevel(s16 socialLink, s8 level)
         {
             enabled = true;
         }
-        FUN_001723a0(socialLinkValue, rank, enabled);
-        FUN_001724a0(socialLinkValue, rank, enabled);
+        datSetSocialLinkRankReadyFlag(socialLinkValue, rank, enabled);
+        datSetSocialLinkRankDoneFlag(socialLinkValue, rank, enabled);
     }
-    func_0016e5f0(socialLink, 0);
+    datSetSocialLinkProgress(socialLink, 0);
 }
 #pragma opt_propagation reset
 
 /* Measured: opt_common_subs off retains the retail index loads for the signed-short API. */
 #pragma push
-/* Removing this loses FUN_0016E5F0 (MATCH nd0 -> MISMATCH nd56) - measured. */
+/* Removing this loses datSetSocialLinkProgress (MATCH nd0 -> MISMATCH nd56) - measured. */
 #pragma opt_common_subs off
 /* Stores a social link's progress clamped to 0..9; ignores an invalid link id. */
 // FUN_0016e5f0
-void func_0016e5f0(s16 socialLink, s8 progress)
+void datSetSocialLinkProgress(s16 socialLink, s8 progress)
 {
     u32 isValidSocialLink;
     s32 index;
@@ -1938,7 +1940,7 @@ void func_0016e5f0(s16 socialLink, s8 progress)
 /* Advances a social link's progress by one (clamped 0..9); prints 'no exist comu %s %d' and returns when the link has
  * no rank. */
 // FUN_0016e670
-void func_0016e670(s16 socialLink)
+void datAddSocialLinkProgress(s16 socialLink)
 {
     u32 isValidSocialLink;
     s16 index;
@@ -1990,7 +1992,7 @@ void func_0016e670(s16 socialLink)
 
 /* Stores the day (days since Apr 5) a social link was last met, clamped to 0..360. */
 // FUN_0016E7A0
-void func_0016e7a0(s16 socialLink, s16 day)
+void datSetSocialLinkLastMetDay(s16 socialLink, s16 day)
 {
     u32 isValidSocialLink;
 
@@ -2024,8 +2026,9 @@ void func_0016e7a0(s16 socialLink, s16 day)
 
 /* Days since a social link was last met: 0 when never, else the current day count minus the stored day (asserts it is
  * not negative). */
+// Provisional name: the day base: whether the value is days since Apr 5 minus lastMetDay exactly (no run printed or compared a value)
 // FUN_0016e850
-s32 func_0016e850(s16 socialLink)
+s32 datGetDaysSinceSocialLinkMet(s16 socialLink)
 {
     u32 isValidSocialLink;
     s16* dayPtr;
@@ -2096,8 +2099,9 @@ u32 datAddMoney(s32 amount)
     return finalMoney;
 }
 
+// Provisional name: never ran, the sign convention (1 = overflow, -1 = underflow) is read from the body only
 // FUN_0016ea40
-s32 func_0016ea40(s32 amount)
+s32 datCheckMoneyAfterAdd(s32 amount)
 {
     s32 total = amount + gGlobalWork.heroMoney;
 
@@ -2108,12 +2112,12 @@ s32 func_0016ea40(s32 amount)
     return -(total < 0);
 }
 
-/* measured: func_0016ea80 MATCH only with opt_loop_invariants on (MISMATCH nd 18 without); datScrCmd_SAVE_PARTY MATCH only with opt_loop_invariants on (MISMATCH nd 39 without); datScrCmd_RESTORE_PARTY MATCH only with opt_loop_invariants on (MISMATCH nd 42 without). */
+/* measured: datScrCmdAddPartyMember MATCH only with opt_loop_invariants on (MISMATCH nd 18 without); datScrCmd_SAVE_PARTY MATCH only with opt_loop_invariants on (MISMATCH nd 39 without); datScrCmd_RESTORE_PARTY MATCH only with opt_loop_invariants on (MISMATCH nd 42 without). */
 #pragma opt_loop_invariants on
 /* Script command (gScrCmdTable row 133, 2 parameters): when the pc id of the second parameter is not already one of the
  * first three party slots, puts it into the first free of them; replaces slot 2 when all three are used. */
 // FUN_0016ea80
-u32 func_0016ea80(void)
+u32 datScrCmdAddPartyMember(void)
 {
     s32 i;
     s32 j;
@@ -2194,13 +2198,13 @@ u32 datScrCmd_GET_PARTY_ID()
 }
 
 
-/* Removing this loses FUN_0016ecd0 (MATCH nd0 -> MISMATCH nd105) - measured W161. */
-/* measured: func_0016ecd0 MATCH only with opt_loop_invariants on (MISMATCH nd 105 without). */
+/* Removing this loses datScrCmdRemovePartyMember (MATCH nd0 -> MISMATCH nd105) - measured W161. */
+/* measured: datScrCmdRemovePartyMember MATCH only with opt_loop_invariants on (MISMATCH nd 105 without). */
 #pragma opt_loop_invariants on
 /* Script command (gScrCmdTable row 213): removes the pc id of parameter 0 from the four party slots and shifts the
  * later ones down. */
 // FUN_0016ecd0
-u32 func_0016ecd0(void)
+u32 datScrCmdRemovePartyMember(void)
 {
     s32 i;
     s32 j;
@@ -2333,8 +2337,8 @@ void datSetDaysSinceApr5(s16 daysSinceApr5)
 
     if (daysSinceApr5 != gGlobalWork.calendarWork.daysSinceApr5)
     {
-        FUN_00172890(); 
-        FUN_00172e10();
+        datClearPendingComuEvent(); 
+        datClearLinkPicks();
         datSetFlag(FLG_COMU_MORNING_CLASS_DONE, false);
     }
 
@@ -2445,7 +2449,7 @@ void datInitDefaultOptions(void)
     gGlobalWork.flags[12] &= ~0x100;
     gGlobalWork.flags[12] &= ~0x200;
 
-    func_001754a0(1);
+    datPersonaSetStockCapacityTier(1);
 }
 // FUN_0016f380
 s32 datGetAuxData(s32 idx)
@@ -2649,7 +2653,7 @@ u8 datGetEquipmentEffect(s16 pcId, s32 equipmentIdx)
     return gPcs[pcId].equipments[equipmentIdx].effect;
 }
 
-/* Removing this loses FUN_0016ea80 (MATCH nd0 -> MISMATCH nd18) - measured W161. */
+/* Removing this loses datScrCmdAddPartyMember (MATCH nd0 -> MISMATCH nd18) - measured W161. */
 // FUN_0016f9f0
 u16 datGetEquipmentAttack(s16 pcId, s32 equipmentIdx)
 {
@@ -2737,8 +2741,10 @@ u16 datGetEquipmentEvasion(s16 pcId, s32 equipmentIdx)
     return gPcs[pcId].equipments[equipmentIdx].evasion;
 }
 
+/* Returns the equipment record of a pc id and slot: -1 the shared stock, the hero's equipments, ids 0x100 and up the
+ * alternate equipment of that party member, else the party member's equipments. */
 // FUN_0016FDB0
-DatEquipment* func_0016fdb0(s16 pcId, s32 equipmentIdx)
+DatEquipment* datGetEquipmentPtr(s16 pcId, s32 equipmentIdx)
 {
     s32 pcIndex;
     DatPc* pcs;
@@ -3047,8 +3053,9 @@ void datSetItemCount(s16 pcId, s16 itemId, u16 count)
 #pragma opt_loop_invariants reset
 #pragma pop
 
+// Provisional name: what equipPairs holds (the items a member collected while exploring), ran in two long runs but its returned id was never compared with anything
 // FUN_00170a40
-u16 func_00170a40(s16 pcId, s16 index)
+u16 datGetEquipPairId(s16 pcId, s16 index)
 {
     if (pcId >= 0x100)
     {
@@ -3998,7 +4005,7 @@ u32 datGetItemCategory(s16 itemId)
 }
 
 // FUN_001712D0
-u16 func_001712d0(s16 id)
+u16 datGetItemEquipMask(s16 id)
 {
     s32 category;
     void* resource = datGetItemRecord(id, &category);
@@ -4006,13 +4013,13 @@ u16 func_001712d0(s16 id)
     switch (category)
     {
     case 0:
-        return ((DatWeaponRecord*)resource)->value;
+        return ((DatWeaponRecord*)resource)->equipMask;
     case 1:
-        return ((DatArmorRecord*)resource)->value;
+        return ((DatArmorRecord*)resource)->equipMask;
     case 2:
-        return ((DatFootwearRecord*)resource)->value;
+        return ((DatFootwearRecord*)resource)->equipMask;
     case 3:
-        return ((DatAccessoryRecord*)resource)->value;
+        return ((DatAccessoryRecord*)resource)->equipMask;
     default:
         return 0;
     }
@@ -4082,13 +4089,13 @@ DatStatRangeRow* datGetStatRangeRow(s32 index)
 }
 
 // FUN_001714f0
-DatEffectPricingRow* func_001714f0(s32 index)
+DatEffectPricingRow* datGetEffectPricingRow(s32 index)
 {
     return &gDatEffectPricingRows[index];
 }
 
 // FUN_00171510
-f32 func_00171510(s16 row, s16 column)
+f32 datGetRankScale(s16 row, s16 column)
 {
     return gDatRankScaleTable[row][column];
 }
@@ -4118,7 +4125,7 @@ u8 datRollEquipmentEffect(u8 unused1, u32 unused2, u16 rollTableIndex)
 /* For weapons, armor and footwear: reads the row's effect roll table index and returns that table's single effect when its
  * first entry is a certain (100%) roll, else 0xff; consumables and accessories give 0. */
 // FUN_001715f0
-u32 func_001715f0(s16 id)
+u32 datGetFixedEffect(s16 id)
 {
     s32 category;
     u8* resource;
@@ -4175,7 +4182,7 @@ u32 func_001715f0(s16 id)
 }
 
 // FUN_001717b0
-DatSocialLinkBlock* datGetActiveSocialLinkPtr(void)
+DatSocialLinkBlock* datGetSocialLinkBlock(void)
 {
     return SOCIAL_LINK_BLOCK;
 }
@@ -4193,8 +4200,9 @@ static inline bool datSocialLinkHasPendingFlag(s32 socialLink)
     return datIsFlagSet(socialLink + FLG_COMU_PENDING_BASE) == 1;
 }
 
+// Provisional name: the word 'Pending': that flag bank 0x920 means 'about to reverse' is inferred from its callers, not seen set
 // FUN_001717C0
-s32 FUN_001717c0(s32 socialLink)
+s32 datIsSocialLinkReversedOrPending(s32 socialLink)
 {
     s32 valid;
 
@@ -4215,8 +4223,9 @@ s32 FUN_001717c0(s32 socialLink)
 }
 
 /* Counts one more into a social link's counter (DatSocialLinkBlock.counters), capped at 0x20. */
+// Provisional name: never ran, what the counter counts (reversals vs 'pending' stamps)
 // FUN_001718B0
-void FUN_001718b0(s32 socialLink)
+void datIncrementSocialLinkCounter(s32 socialLink)
 {
     DatSocialLinkBlock* block = SOCIAL_LINK_BLOCK;
     s32 valid;
@@ -4245,7 +4254,7 @@ void FUN_001718b0(s32 socialLink)
 }
 
 /* Lowers a social link's days-to-reverse countdown by `amount` unless it is >= 1000 (that link never reverses): only
- * for ranks 1..9, forced to 1 when the link is the one selected by FUN_00172c50, clamped at 0.
+ * for ranks 1..9, forced to 1 when the link is the one selected by datGetSecondComuEvent, clamped at 0.
  * The morning loop calls it with 1 per day; the romance links also lose 15 when another romance link is advanced. */
 // FUN_00171960
 void datSubtractSocialLinkDaysToReverse(s32 socialLink, s32 amount)
@@ -4288,7 +4297,7 @@ void datSubtractSocialLinkDaysToReverse(s32 socialLink, s32 amount)
     if (socialLevel > 0 && socialLevel != 10)
     {
         *point = *point - amount;
-        if (FUN_00172c50(&selectedSocialLink) != NULL && selectedSocialLink == socialLink)
+        if (datGetSecondComuEvent(&selectedSocialLink) != NULL && selectedSocialLink == socialLink)
         {
             *point = 1;
         }
@@ -4337,7 +4346,7 @@ void datResetSocialLinkDaysToReverse(s32 socialLink)
         valid = true;
     }
     K_ASSERT(valid, 0xB2C);
-    defaults = func_003bddd0();
+    defaults = Comu_GetDaysToReverseDefaults();
     defaultPoints = defaults[socialLink];
     block = SOCIAL_LINK_BLOCK;
     if ((s16)socialLink < 0 || (s16)socialLink >= SOCIAL_LINK_COUNT)
@@ -4430,7 +4439,7 @@ void datSetSocialLinkReversedFlag(s32 socialLink, s32 enabled)
             valid = true;
         }
         K_ASSERT(valid, 0xB2C);
-        defaults = func_003bddd0();
+        defaults = Comu_GetDaysToReverseDefaults();
         defaultPoints = defaults[socialLink];
         block = SOCIAL_LINK_BLOCK;
         if ((s16)socialLink < 0 || (s16)socialLink >= SOCIAL_LINK_COUNT)
@@ -4447,7 +4456,7 @@ void datSetSocialLinkReversedFlag(s32 socialLink, s32 enabled)
 }
 
 // FUN_00171E90
-void FUN_00171e90(s32 socialLink, u16 value)
+void datSetSocialLinkCounter(s32 socialLink, u16 value)
 {
     DatSocialLinkBlock* block = SOCIAL_LINK_BLOCK;
     s32 valid;
@@ -4473,8 +4482,9 @@ void FUN_00171e90(s32 socialLink, u16 value)
 
 /* Sets or clears the link's flag in bank 0x920: setting adds one to the link's counter, stamps today's day into
  * dates[link] and sets the flag. */
+// Provisional name: never ran, the word 'Pending' (meaning of flag bank 0x920) and that the counter it bumps is the one datIncrementSocialLinkCounter bumps
 // FUN_00171F50
-void FUN_00171f50(s32 socialLink, s32 enabled)
+void datSetSocialLinkPendingFlag(s32 socialLink, s32 enabled)
 {
     s32 valid;
     s32 secondValid;
@@ -4504,7 +4514,7 @@ void FUN_00171f50(s32 socialLink, s32 enabled)
                 secondValid = true;
             }
             K_ASSERT(secondValid, 0xB76);
-            FUN_001718b0(socialLink);
+            datIncrementSocialLinkCounter(socialLink);
             block = SOCIAL_LINK_BLOCK;
             if ((s16)socialLink < 0 || (s16)socialLink >= SOCIAL_LINK_COUNT)
             {
@@ -4544,8 +4554,9 @@ u16 FUN_001720c0(s32 socialLink, s32* outDate)
     return block->status[socialLink];
 }
 
+// Provisional name: that flag bank 0x940 is the game's 'broken' state (named from FLG_COMU_REQ_BREAK_LINK and one forum report), not another state
 // FUN_00172160
-s32 FUN_00172160(s32 socialLink)
+s32 datIsSocialLinkBroken(s32 socialLink)
 {
     s32 valid;
 
@@ -4568,7 +4579,7 @@ s32 FUN_00172160(s32 socialLink)
 /* Sets or clears the link's flag in bank 0x940 (and 0x988); clearing also drops the reversed flag (0x900) and restores
  * the default days-to-reverse countdown. */
 // FUN_00172200
-void FUN_00172200(s32 socialLink, s32 enabled)
+void datSetSocialLinkBrokenFlag(s32 socialLink, s32 enabled)
 {
     s32 valid;
     s32 secondValid;
@@ -4612,7 +4623,7 @@ void FUN_00172200(s32 socialLink, s32 enabled)
         thirdValid = true;
     }
     K_ASSERT(thirdValid, 0xB2C);
-    defaults = func_003bddd0();
+    defaults = Comu_GetDaysToReverseDefaults();
     defaultPoints = defaults[socialLink];
     block = SOCIAL_LINK_BLOCK;
     K_ASSERT(datIsSocialLinkIdValid((s16)socialLink) != 0, 0xAF0);
@@ -4621,7 +4632,7 @@ void FUN_00172200(s32 socialLink, s32 enabled)
 
 /* Sets or clears flag A of rank 1..10 of a social link (flag 0x400 + link * 0x20 + rank - 1). */
 // FUN_001723A0
-void FUN_001723a0(s32 socialLink, s32 rank, s32 enabled)
+void datSetSocialLinkRankReadyFlag(s32 socialLink, s32 rank, s32 enabled)
 {
     s32 resourceId = rank - 1 + (socialLink * 0x20 + FLG_COMU_RANK_READY_BASE);
     s32 valid;
@@ -4653,7 +4664,7 @@ void FUN_001723a0(s32 socialLink, s32 rank, s32 enabled)
 
 /* Sets or clears flag B of rank 1..10 of a social link (flag 0x410 + link * 0x20 + rank - 1). */
 // FUN_001724A0
-void FUN_001724a0(s32 socialLink, s32 rank, s32 enabled)
+void datSetSocialLinkRankDoneFlag(s32 socialLink, s32 rank, s32 enabled)
 {
     s32 resourceId = rank - 1 + (socialLink * 0x20 + FLG_COMU_RANK_DONE_BASE);
     s32 valid;
@@ -4684,7 +4695,7 @@ void FUN_001724a0(s32 socialLink, s32 rank, s32 enabled)
 }
 
 // FUN_001725A0
-void FUN_001725a0(s32 socialLink)
+void datApplyPendingSocialLinkRankUp(s32 socialLink)
 {
     s16 shortSocialLink = socialLink;
     s8* levels = SOCIAL_LINK_BLOCK->socialLinkStat;
@@ -4700,7 +4711,7 @@ void FUN_001725a0(s32 socialLink)
         valid = true;
     }
     K_ASSERT(valid, 0xC2E);
-    if (FUN_00172660(socialLink) == 1)
+    if (datHasPendingSocialLinkRankUp(socialLink) == 1)
     {
         datSetSocialLinkLevel((s16)socialLink, socialLevel + 1);
     }
@@ -4708,7 +4719,7 @@ void FUN_001725a0(s32 socialLink)
 
 /* True when a rank of the link has flag A set and flag B clear (ranks 1..10). */
 // FUN_00172660
-s32 FUN_00172660(s32 socialLink)
+s32 datHasPendingSocialLinkRankUp(s32 socialLink)
 {
     s32 valid;
     s32 rank;
@@ -4745,8 +4756,9 @@ s32 FUN_00172660(s32 socialLink)
     return false;
 }
 
+// Provisional name: whether 'valid' means 'in use', the all-0 / all-0xff placeholder test is read from the body and the caller names the parameter a prompt
 // FUN_00172750
-s32 FUN_00172750(const DatSocialEventRecord* record)
+s32 datIsComuEventRecordValid(const DatSocialEventRecord* record)
 {
     if (record->kind == 0xFF && record->id == 0 && record->flagA == 0 && record->flagB == 0)
     {
@@ -4760,7 +4772,7 @@ s32 FUN_00172750(const DatSocialEventRecord* record)
 }
 
 // FUN_001727E0
-void FUN_001727e0(void)
+void datClearComuEventBits(void)
 {
     gGlobalWork.flags[0x4c] &= ~0x80;
     gGlobalWork.flags[0x4c] &= ~0x100;
@@ -4769,8 +4781,9 @@ void FUN_001727e0(void)
     gGlobalWork.flags[0x4c] &= ~0x800;
 }
 
+// Provisional name: what flag bit 0x400 of word 0x4c stands for (comuEventExecStep tests it through datIsComuConditionFlagSet and discards the result), the parameter is the CONDITION value (0..3), not a pc id
 // FUN_00172820
-void FUN_00172820(s32 pcId)
+void datSetHeroConditionAndFlag(s32 pcId)
 {
     gGlobalWork.flags[0x4c] |= 0x400;
     datSetPhysicalCondition(PC_HERO, pcId);
@@ -4810,7 +4823,7 @@ u8 FUN_00172860(void)
 
 
 // FUN_00172890
-void FUN_00172890(void)
+void datClearPendingComuEvent(void)
 {
     datClearFlag(FLG_COMU_EVENT_SET);
     memset(&SOCIAL_LINK_BLOCK->event_1e4, 0, 0x38);
@@ -4819,7 +4832,7 @@ void FUN_00172890(void)
 /* Stores a social link event record (0x38 bytes) as the pending event: clears the old one, copies it, sets
  * FLG_COMU_EVENT_SET and the mode 0; asserts at most 4 prompts. */
 // FUN_001728D0
-void FUN_001728d0(const ComuSasoiCandidate* values)
+void datSetPendingComuEvent(const ComuSasoiCandidate* values)
 {
     DatSocialLinkBlock* block = SOCIAL_LINK_BLOCK;
     const u32* source;
@@ -4844,7 +4857,7 @@ void FUN_001728d0(const ComuSasoiCandidate* values)
         destination[1] = secondValue;
         destination += 2;
     } while (remaining > 0);
-    FUN_00172a20(0);
+    datSetPendingComuEventMode(0);
     if (block->event_1e4.promptCount <= 4)
     {
         return;
@@ -4852,8 +4865,9 @@ void FUN_001728d0(const ComuSasoiCandidate* values)
     K_Assert(__FILE__, 0xC9C);
 }
 
+// Provisional name: that event_1e4 is the 'pending' event record (named from FLG_COMU_EVENT_SET and the timer sequence), the body only returns its address
 // FUN_00172990
-ComuSasoiCandidate* FUN_00172990(void)
+ComuSasoiCandidate* datGetPendingComuEvent(void)
 {
     return &SOCIAL_LINK_BLOCK->event_1e4;
 }
@@ -4883,11 +4897,12 @@ s32 datHasPendingComuEvent(void)
  * With propagation on the record offset folds into the load (4 edit instructions). */
 #pragma push
 #pragma opt_propagation off
+// Provisional name: that the second prompt is the alternative place the Basho2Sasoi dialog offers (the body only returns prompts[1].placeId, which is the place id)
 // FUN_001729D0
-u8 FUN_001729d0(u32* outValue)
+u8 datGetPendingComuEventSecondPlaceId(u32* outValue)
 {
     ComuSasoiCandidate* record = &SOCIAL_LINK_BLOCK->event_1e4;
-    u8 value = record->prompts[1].messageId;
+    u8 value = record->prompts[1].placeId;
 
     if (value != 0xFF)
     {
@@ -4899,20 +4914,23 @@ u8 FUN_001729d0(u32* outValue)
 
 #pragma pop
 
+// Provisional name: never ran, 'step' is the name of the field comuEventExecStep advances, no run read it
 // FUN_00172A10
-u8 FUN_00172a10(void)
+u8 datGetPendingComuEventStep(void)
 {
     return SOCIAL_LINK_BLOCK->event_1e4.step;
 }
 
+// Provisional name: what 'mode' selects: only the value 0 was ever stored (by datSetPendingComuEvent), mode 1 never occurred in a run
 // FUN_00172A20
-void FUN_00172a20(u32 value)
+void datSetPendingComuEventMode(u32 value)
 {
     SOCIAL_LINK_BLOCK->event_1e4.mode = value;
 }
 
+// Provisional name: never ran, what mode 1 of the pending event means
 // FUN_00172A30
-s32 FUN_00172a30(void)
+s32 datIsPendingComuEventMode1(void)
 {
     return SOCIAL_LINK_BLOCK->event_1e4.mode == 1;
 }
@@ -4924,7 +4942,7 @@ s32 FUN_00172a30(void)
 
 
 // FUN_00172A50
-s32 FUN_00172a50(s16 value)
+s32 datIsRomanceSocialLink(s16 value)
 {
     s16 i;
     s32 checkedValue;
@@ -5049,34 +5067,35 @@ s32 FUN_00172a50(s16 value)
 
 
 // FUN_00172AB0
-void FUN_00172ab0(s16 personaId)
+void datSetLastRomanceLink(s16 socialLink)
 {
-    SOCIAL_LINK_BLOCK->eventFlag = 1;
-    SOCIAL_LINK_BLOCK->eventPersonaId = personaId;
-    SOCIAL_LINK_BLOCK->eventDays = gGlobalWork.calendarWork.daysSinceApr5;
+    SOCIAL_LINK_BLOCK->lastRomanceValid = 1;
+    SOCIAL_LINK_BLOCK->lastRomanceLink = socialLink;
+    SOCIAL_LINK_BLOCK->lastRomanceDay = gGlobalWork.calendarWork.daysSinceApr5;
 }
 
 // FUN_00172AE0
-void FUN_00172ae0(void)
+void datClearSecondComuEvent(void)
 {
     datClearFlag(FLG_COMU_EVENT_248_SET);
     memset(&SOCIAL_LINK_BLOCK->event_248, 0, 0x38);
 }
 
+// Provisional name: never ran, whether it removes the right calendar date (datRemoveLastSocialLinkDate only removes the LAST one)
 // FUN_00172B20
-void FUN_00172b20(void)
+void datCancelScheduledComuEvent(void)
 {
     s16 value;
-    if (FUN_00172c50(&value) != 0)
+    if (datGetSecondComuEvent(&value) != 0)
     {
-        FUN_0017ad90();
+        datRemoveLastSocialLinkDate();
         datClearFlag(FLG_COMU_EVENT_248_SET);
         memset(&SOCIAL_LINK_BLOCK->event_248, 0, 0x38);
     }
 }
 
 // FUN_00172B80
-void FUN_00172b80(s32 month, s32 day, const ComuSasoiCandidate* values, s32 flag)
+void datScheduleComuEvent(s32 month, s32 day, const ComuSasoiCandidate* values, s32 flag)
 {
     u32* destination = (u32*)&SOCIAL_LINK_BLOCK->event_248;
     const u32* source;
@@ -5103,13 +5122,14 @@ void FUN_00172b80(s32 month, s32 day, const ComuSasoiCandidate* values, s32 flag
     packed.month = month;
     packed.day = day;
     packed.linkId = values->comuId;
-    /* retail reads the low byte of the first prompt directly (lbu 0x1e($s1) at 0x00172c1c); ComuSasoiCandidate has no byte member there, prompts[0].messageId is an s16 and (u8)messageId measures lh */
+    /* retail reads the low byte of the first prompt directly (lbu 0x1e($s1) at 0x00172c1c); ComuSasoiCandidate has no byte member there, prompts[0].placeId is an s16 and (u8)placeId measures lh */
     packed.reserved03 = ((const u8*)values)[0x1E];
-    func_0017ac60(packed);
+    datAddSocialLinkDate(packed);
 }
 
+// Provisional name: the word 'Second': that event_248 is the 'second' pending event (named from its two writers, not from a displayed result)
 // FUN_00172C50
-u8* FUN_00172c50(s16* outValue)
+u8* datGetSecondComuEvent(s16* outValue)
 {
     u8* data = &SOCIAL_LINK_BLOCK->event_248.comuId;
 
@@ -5121,8 +5141,9 @@ u8* FUN_00172c50(s16* outValue)
     return NULL;
 }
 
+// Provisional name: never ran, whether meetMonth / meetDay are the 'met' date or the last contact date
 // FUN_00172CC0
-void FUN_00172cc0(s32 socialLink)
+void datStampSocialLinkMeetDate(s32 socialLink)
 {
     s32 valid;
     u32 month;
@@ -5143,8 +5164,9 @@ void FUN_00172cc0(s32 socialLink)
     SOCIAL_LINK_BLOCK->meetDay[(s16)socialLink] = (u8)day;
 }
 
+// Provisional name: ran in a few runs without a displayed list, that meetMonth / meetDay equal to today means 'met today' is read from the body
 // FUN_00172D70
-s32 FUN_00172d70(s32* outSocialLinks)
+s32 datCollectLinksMetToday(s32* outSocialLinks)
 {
     s32 count = 0;
     u32 month = clndGetCurrentMonth();
@@ -5169,20 +5191,22 @@ s32 FUN_00172d70(s32* outSocialLinks)
     return count;
 }
 
+// Provisional name: what linkPicks stores (the day's link choices), only seen zeroing it at boot and at the first save-load
 // FUN_00172e10
-void FUN_00172e10(void)
+void datClearLinkPicks(void)
 {
     memset(&SOCIAL_LINK_BLOCK->linkPicks, 0, sizeof(DatLinkPicks));
 }
 
+// Provisional name: never ran, what linkPicks holds
 // FUN_00172E40
-DatLinkPicks* FUN_00172e40(void)
+DatLinkPicks* datGetLinkPicks(void)
 {
     return &SOCIAL_LINK_BLOCK->linkPicks;
 }
 
 // FUN_00172E50
-void FUN_00172e50(s32 slot, s32 owner, s32 amount)
+void datRegisterDayEvent(s32 slot, s32 owner, s32 amount)
 {
     s32 remaining = (s32)gGlobalWork.heroMoney - amount;
 
@@ -5217,7 +5241,7 @@ s32 datFindDueDayEvent(s32* outSlot)
         s32* recordState = &records[slot];
         if (recordState[0] == 1 && recordState[0x40] == 0)
         {
-            const ComuDayEvent* record = FUN_003beb10(slot);
+            const ComuDayEvent* record = Comu_GetDayEvent(slot);
             if (currentDay >= clndGetDaysSinceStartFromDate(record->dueMonth, record->dueDay))
             {
                 *outSlot = slot;
@@ -5234,8 +5258,9 @@ s32 datFindDueDayEvent(s32* outSlot)
 /* Hands out the rewards of a registered day event slot: marks it claimed and gives entryIds[0 .. progress + 1] of its
  * ComuDayEvent record.
  * Consumables go to the shared stock (pc id -1), equipment into free gEquipmentStock slots. */
+// Provisional name: never ran, the reward grant is read from the body and the day-event resource only, no event paid out in a run
 // FUN_00173040
-void FUN_00173040(s32 slot)
+void datClaimDayEventRewards(s32 slot)
 {
     const ComuDayEvent* record;
     s16 itemId;
@@ -5249,7 +5274,7 @@ void FUN_00173040(s32 slot)
     s32 normalizedCount;
     DatEquipment itemData;
 
-    record = FUN_003beb10(slot);
+    record = Comu_GetDayEvent(slot);
     K_ASSERT(SOCIAL_LINK_BLOCK->eventFlags[slot] != 0, 0xDBC);
     state = &SOCIAL_LINK_BLOCK->eventFlags[0x40];
     state += slot;

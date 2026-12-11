@@ -157,14 +157,14 @@ typedef enum
 } CalendarTaskState;
 
 /* State of the Answer's calendar task (clndUpdateAigesCalendarTask, work CalendarAigesWork): it walks the rows of event/AEGIS_seq.bin. Names are
- * medium (read from the code of the switch); states 6 and 7 only do nothing and stay numbers. func_0017f8d0 and clndReqStop write
+ * medium (read from the code of the switch); states 6 and 7 only do nothing and stay numbers. clndAbortAction and clndReqStop write
  * states 3, 4 and 8 into this word through CalendarTaskWork when the Answer is running (the two tasks share the layout of state / actionTask). */
 typedef enum
 {
     CLND_AIGES_STATE_START_ROW = 0,   // load the current AEGIS_seq row (date, time, flags, HUD task, event script) or, after a load, re-enter the saved location and go to 4
     CLND_AIGES_STATE_WAIT_ACTION = 1, // wait for the row's script task; a FIELD / FIELD2 sequence in progress -> 2; when the task is destroyed advance gGlobalWork.scenarioIndex (or state 9 for a special action) and return to 0
     CLND_AIGES_STATE_WAIT_FIELD = 2,  // low: empty case, idle while a field sequence runs
-    CLND_AIGES_STATE_PARK = 3,        // written by func_0017f8d0 when a script or the field root changes the scene; steps to 4
+    CLND_AIGES_STATE_PARK = 3,        // written by clndAbortAction when a script or the field root changes the scene; steps to 4
     CLND_AIGES_STATE_IDLE_AFTER_LOAD = 4, // low: empty case reached from state 0 after a load
     CLND_AIGES_STATE_WAIT_SEQ_END = 5, // when adminiGetNowSeqId() == 0 advance the scenario index (or state 9) and return to 0
     CLND_AIGES_STATE_STOP_DELAY = 8,  // timer-- and KWLNTASK_STOP at 0 (clndReqStop's 60-frame count-down)
@@ -224,7 +224,7 @@ typedef struct CalendarScenarioEntry
 extern CalendarScenarioEntry gCalendarScenarioTable[]; // 0083ab30
 
 u32 clndScrCmd_SET_DATE();
-void func_0017f8d0(void);
+void clndAbortAction(void);
 u32 datCreateEquipmentWithRank(s16 id, u8 rank, u8 effect, DatEquipment* out);
 s32 clndFindNextHolidayOrSunday(s16 *month, s16 *day);
 

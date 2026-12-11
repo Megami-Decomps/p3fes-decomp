@@ -338,7 +338,7 @@ void h_campComuRequestPortraitTexture(KwlnTask* task)
     if (selected != 0 && selected != 0x1d) {
         const u16* portraits = sCampLinkBustupIds[selected];
         if (portraits[work->portrait] != 0) {
-            if (FUN_00172160(selected) != 0 || FUN_001717c0(selected) != 0) {
+            if (datIsSocialLinkBroken(selected) != 0 || datIsSocialLinkReversedOrPending(selected) != 0) {
                 const u16* currentPortraits = sCampLinkBustupIds[work->linkIds[work->selected + work->firstVisible]];
                 sprintf(path, "camp/commu/tim2_bustup/i_bust%02X_b.tmx", currentPortraits[work->portrait]);
             } else {
@@ -351,7 +351,7 @@ void h_campComuRequestPortraitTexture(KwlnTask* task)
         }
     } else {
         if (sCampSpecialBustupIds[work->portrait] != 0) {
-            if (FUN_00172160(selected) != 0 || FUN_001717c0(selected) != 0) {
+            if (datIsSocialLinkBroken(selected) != 0 || datIsSocialLinkReversedOrPending(selected) != 0) {
                 sprintf(path, "camp/commu/tim2_bustup/i_bust%02X_b.tmx", sCampSpecialBustupIds[work->portrait]);
             } else {
                 sprintf(path, "camp/commu/tim2_bustup/i_bust%02X_a.tmx", sCampSpecialBustupIds[work->portrait]);
@@ -644,7 +644,7 @@ void* h_campComuUpdateDrawTask(KwlnTask* task)
                 if (H_Cdvd_IsFileLoaded(work->cardArchives[0])) {
                     link = work->linkIds[work->selected + work->firstVisible];
                     if (work->linkIds[work->selected + work->firstVisible] != 0 && work->linkIds[work->selected + work->firstVisible] != 0x1d) {
-                        if (FUN_00172160(link) != 0 || FUN_001717c0(link) != 0) {
+                        if (datIsSocialLinkBroken(link) != 0 || datIsSocialLinkReversedOrPending(link) != 0) {
                             sprintf(path, "camp/commu/tim2_bustup/i_bust%02X_b.tmx",
                                     sCampLinkBustupIds[work->linkIds[work->selected + work->firstVisible]][work->portrait]);
                         } else {
@@ -652,7 +652,7 @@ void* h_campComuUpdateDrawTask(KwlnTask* task)
                                     sCampLinkBustupIds[work->linkIds[work->selected + work->firstVisible]][work->portrait]);
                         }
                     } else {
-                        if (FUN_00172160(link) != 0 || FUN_001717c0(link) != 0) {
+                        if (datIsSocialLinkBroken(link) != 0 || datIsSocialLinkReversedOrPending(link) != 0) {
                             sprintf(path, "camp/commu/tim2_bustup/i_bust%02X_b.tmx", sCampSpecialBustupIds[work->portrait]);
                         } else {
                             sprintf(path, "camp/commu/tim2_bustup/i_bust%02X_a.tmx", sCampSpecialBustupIds[work->portrait]);
@@ -1008,13 +1008,13 @@ void h_campComuDrawLinkRow(CampPair position, f32 depth, s32 id, s32 selected, s
         frFontDrawTextSpaced((s32)position.x + 173, 2.0f + (f32)((s32)position.y + 53), 100.0f, inverseFade | 0xffffff00U, 10, 1,
                      (u8*)text, FRFONT_ALIGN_MIDDLE, -1);
     }
-    if (FUN_00172160(id) != 0) {
+    if (datIsSocialLinkBroken(id) != 0) {
         if (selected != 0) {
             func_001159f0(sprite, gCampComuSprites[2], 0x10, 165.0f + position.x, 34.0f + position.y, fade, depth);
         } else {
             func_001159f0(sprite, gCampComuSprites[2], 6, 165.0f + position.x, 34.0f + position.y, fade, depth);
         }
-    } else if (FUN_001717c0(id) != 0) {
+    } else if (datIsSocialLinkReversedOrPending(id) != 0) {
         if (selected != 0) {
             func_001159f0(sprite, gCampComuSprites[2], 0xf, 165.0f + position.x, 34.0f + position.y, fade, depth);
         } else {
@@ -1049,12 +1049,12 @@ void h_campComuDrawLinkRowPortrait(CampPair position, f32 depth, s32 socialLink,
     MaestroRenderNode* inheritedParent;
 
     // Retail checks this flag before looking up the arcana portrait, even when the portrait is missing.
-    FUN_00172160(socialLink);
+    datIsSocialLinkBroken(socialLink);
     portrait = &gCampCardTextures[gDatSocialLinkArcana[socialLink] - 1];
     if (*portrait != NULL) {
         s32 portraitSize = 64;
         opacity = 255 - fade;
-        if (FUN_001717c0(socialLink) != 0) {
+        if (datIsSocialLinkReversedOrPending(socialLink) != 0) {
             f32 textureScale = 1.0f;
             func_00114e70(2, depth, opacity | 0xffffff00U, 24.0f + position.x,
                            23.0f + position.y, textureScale, textureScale, portraitSize, portraitSize, *portrait);
@@ -1063,10 +1063,10 @@ void h_campComuDrawLinkRowPortrait(CampPair position, f32 depth, s32 socialLink,
                           23.0f + position.y, portraitSize, portraitSize, *portrait);
         }
         // Retail uses inherited s2 at 00137464, 001374c0 and 0013752c. The sprite API ignores it.
-        if (FUN_00172160(socialLink) != 0) {
+        if (datIsSocialLinkBroken(socialLink) != 0) {
             func_001159f0(inheritedParent, gCampComuSprites[5], 0, 10.0f + position.x,
                          5.0f + position.y, (u8)fade, depth);
-        } else if (FUN_001717c0(socialLink) != 0) {
+        } else if (datIsSocialLinkReversedOrPending(socialLink) != 0) {
             func_001159f0(inheritedParent, gCampComuSprites[4], 0, 17.0f + position.x,
                          10.0f + position.y, (u8)fade, depth);
         } else if (datGetSocialLinkLevel((s16)socialLink) == 10) {
@@ -1496,7 +1496,7 @@ void h_campComuDrawCardFrame(CampPair position, f32 depth, s32 socialLink, s32 f
     MaestroRenderNode* inheritedParent;
     s8 rank;
 
-    if (FUN_00172160(socialLink) != 0 || FUN_001717c0(socialLink) != 0) {
+    if (datIsSocialLinkBroken(socialLink) != 0 || datIsSocialLinkReversedOrPending(socialLink) != 0) {
         func_00115bc0(inheritedParent, gCampComuSprites[6], 0x16, 24.0f + position.x, 37.0f + position.y,
                       (u8)fade, 0x55, 3, 0, depth);
         func_00115bc0(inheritedParent, gCampComuSprites[6], 0x17, 24.0f + position.x, 169.0f + position.y,
@@ -1546,14 +1546,14 @@ void h_campComuDrawArcanaCard(CampPair position, f32 depth, s32 unusedArcana, s3
     glowAlpha = glowAlpha * 128 / 10;
     if (sCampCardTextureB != NULL) {
         opacity = 255 - fade;
-        if (FUN_00172160(socialLink) != 0) {
+        if (datIsSocialLinkBroken(socialLink) != 0) {
             func_00114e70(0, depth, opacity | 0xffffff00U, 28.0f + position.x,
                           43.0f + position.y, 1.0f, 1.0f, 98, 126, sCampCardTextureB);
             func_001159f0(inheritedParent, gCampComuSprites[9], 0, 15.0f + position.x,
                          33.0f + position.y, (u8)fade, depth);
             func_001159f0(inheritedParent, gCampComuSprites[6], 40, 26.0f + position.x,
                          148.0f + position.y, (u8)fade, depth);
-        } else if (FUN_001717c0(socialLink) != 0) {
+        } else if (datIsSocialLinkReversedOrPending(socialLink) != 0) {
             func_00114e70(2, depth, opacity | 0xffffff00U, 28.0f + position.x,
                           43.0f + position.y, 1.0f, 1.0f, 98, 126, sCampCardTextureB);
             func_00115ad0(inheritedParent, gCampComuSprites[6], 41, 24.0f + position.x,
@@ -1771,9 +1771,9 @@ static inline void campDetailBadge(f32 alpha, CampPair position, s32 id, s32 fad
         color |= 0xffffff00U;
         func_001140d0(alpha, color, 6.0f + (354.0f + position.x), 114.0f + position.y, 300, 300,
                       sCampCardTextureA);
-        if (FUN_00172160(id) != 0) {
+        if (datIsSocialLinkBroken(id) != 0) {
             func_001159f0(sprite, gCampComuSprites[9], 2, 519.0f + position.x, 135.0f + position.y, fade, alpha);
-        } else if (FUN_001717c0(id) != 0) {
+        } else if (datIsSocialLinkReversedOrPending(id) != 0) {
             func_001159f0(sprite, gCampComuSprites[9], 3, 519.0f + position.x, 135.0f + position.y, fade, alpha);
         }
     }
@@ -1808,10 +1808,10 @@ static inline void campDetailLevel(f32 alpha, CampPair position, s32 id, s32 lev
     u32 opacity = 255 - fade;
 
     if (level != 0) {
-        if (FUN_001717c0(id) != 0) {
+        if (datIsSocialLinkReversedOrPending(id) != 0) {
             nmHelpMessageDraw((143.0f + position.x) - 14.0f, (73.0f + position.y) - 8.0f, alpha - 2.0f,
                          opacity | 0xffffff00U, 1, 10, 7, gCampComuRankMessageIds[id][10]);
-        } else if (FUN_00172160(id) != 0) {
+        } else if (datIsSocialLinkBroken(id) != 0) {
             nmHelpMessageDraw((143.0f + position.x) - 14.0f, (73.0f + position.y) - 8.0f, alpha - 2.0f,
                          opacity | 0xffffff00U, 1, 10, 7, gCampComuRankMessageIds[id][11]);
         } else {
@@ -2300,7 +2300,7 @@ void FUN_0013c240(CampEquipmentWork* work, s16 pcId, s16 equipmentType)
         u32 categoryMask;
 
         if (datGetEquipmentId(PC_HERO, indices[index]) != 0) {
-            categoryMask = func_001712d0((s16)datGetEquipmentId(PC_HERO, indices[index]));
+            categoryMask = datGetItemEquipMask((s16)datGetEquipmentId(PC_HERO, indices[index]));
             if ((categoryBit & categoryMask) != 0 &&
                 datGetItemCategory((s16)datGetEquipmentId(PC_HERO, indices[index])) == expectedType &&
                 indices[index] != datGetEquipmentIdx(PC_HERO, equipmentType)) {
@@ -5120,10 +5120,10 @@ void h_campItemDrawRecord(CampMenuDrawItem* record, s32 recordIndex, CampEquipme
         }
         upgradable = 0;
         consumable = datGetSkillCardRecord(sCampSelectedConsumable);
-        if (dat0017bf70((u16)consumable->effectId) != 0) {
+        if (datIsStatBoostSkill((u16)consumable->effectId) != 0) {
             for (stat = 0; stat < 5; stat++) {
                 consumable = datGetSkillCardRecord(sCampSelectedConsumable);
-                if (FUN_0017bfa0((u16)consumable->effectId, (u8)stat) != 0 &&
+                if (datGetStatBoostAmount((u16)consumable->effectId, (u8)stat) != 0 &&
                     (u8)datPersonaGetTotalStat(persona, (u16)stat) != 99) {
                     upgradable = 1;
                 }
@@ -7168,11 +7168,11 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 consumable = datGetSkillCardRecord(sCampSelectedConsumable);
                 persona = datPersonaGetHeroPersona(work->highlightedSlot);
                 appliedAny = false;
-                result = dat0017bf70((u16)consumable->effectId);
+                result = datIsStatBoostSkill((u16)consumable->effectId);
                 if (result != 0) {
                     s32 statIndex;
                     for (statIndex = 0; statIndex < 5; statIndex = statIndex + 1) {
-                        bonus = FUN_0017bfa0((u16)consumable->effectId, (u8)statIndex);
+                        bonus = datGetStatBoostAmount((u16)consumable->effectId, (u8)statIndex);
 
                         if (bonus != 0) {
                             currentStat = datPersonaGetTotalStat(persona, (u16)statIndex);

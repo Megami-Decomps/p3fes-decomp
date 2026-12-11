@@ -25,8 +25,8 @@ typedef struct DatPairCounter
     u16 remaining;  // 0x06
 } DatPairCounter;
 
-DatPairCounter *FUN_0017d060(DatPairStoredKey key, u16 id, s16 value);
-u32 FUN_0017d250(DatPairKey key, u16 id);
-u32 FUN_0017d1a0(DatPairKey key, u16 id, s16 amount);
+DatPairCounter *datSetPairCounter(DatPairStoredKey key, u16 id, s16 value);
+u32 datGetPairCounter(DatPairKey key, u16 id);
+u32 datSubPairCounter(DatPairKey key, u16 id, s16 amount);
 
 #endif

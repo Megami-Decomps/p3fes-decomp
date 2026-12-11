@@ -47,9 +47,9 @@
 
 void fclMiscCancelActiveMessage();
 void fclMiscSetDoneFlag();
-extern void* func_00177a40(u16 type, s32 slot);
-extern void func_00177b50(s32 value, s32 slot);
-extern DatEquipment* func_0016fdb0(s16 pcId, s32 equipmentIdx);
+extern void* datHasSavedEquipment(u16 type, s32 slot);
+extern void datClearSavedEquipment(s32 value, s32 slot);
+extern DatEquipment* datGetEquipmentPtr(s16 pcId, s32 equipmentIdx);
 extern u8 H_Snd_PlayFile(s16 channel, const char* name);
 extern void Y_TimeLimit_Stop(void);
 static u32 sCmdPartySwapState; // 007ce278
@@ -1516,7 +1516,7 @@ u32 K_Cmd_HAS_SAVED_EQUIPMENT()
     result = false;
     pcId = (u16)scrGetIntPara(0);
     slot = scrGetIntPara(1);
-    if (func_00177a40(pcId, slot) != NULL)
+    if (datHasSavedEquipment(pcId, slot) != NULL)
     {
         result = true;
     }
@@ -1529,7 +1529,7 @@ u32 K_Cmd_GET_SAVED_EQUIPMENT_RANK()
 {
     DatEquipment* savedEquipment;
 
-    savedEquipment = func_00177a90((u16)scrGetIntPara(0), scrGetIntPara(1));
+    savedEquipment = datGetSavedEquipmentPtr((u16)scrGetIntPara(0), scrGetIntPara(1));
     scrSetIntReturnVal(savedEquipment->rank);
     return true;
 }
@@ -1539,7 +1539,7 @@ u32 K_Cmd_GET_SAVED_EQUIPMENT_ID()
 {
     void* savedEquipment;
 
-    savedEquipment = func_00177a90((u16)scrGetIntPara(0), scrGetIntPara(1));
+    savedEquipment = datGetSavedEquipmentPtr((u16)scrGetIntPara(0), scrGetIntPara(1));
     scrSetIntReturnVal(*(u16*)savedEquipment);
     return true;
 }
@@ -1555,12 +1555,12 @@ u32 K_Cmd_MOVE_SAVED_EQUIPMENT_TO_STOCK()
 
     for (itemIndex = 0; itemIndex < 4; itemIndex++)
     {
-        if (func_00177a40((u16)scrGetIntPara(0), itemIndex) == NULL)
+        if (datHasSavedEquipment((u16)scrGetIntPara(0), itemIndex) == NULL)
         {
             continue;
         }
 
-        savedEquipment = func_00177a90((u16)scrGetIntPara(0), itemIndex);
+        savedEquipment = datGetSavedEquipmentPtr((u16)scrGetIntPara(0), itemIndex);
         stockSlot = 0;
         while (stockSlot < 20)
         {
@@ -1576,7 +1576,7 @@ u32 K_Cmd_MOVE_SAVED_EQUIPMENT_TO_STOCK()
         }
         datSetEquipmentRecord(-1, (s16)stockSlot, savedEquipment);
         value = scrGetIntPara(0);
-        func_00177b50(value, itemIndex);
+        datClearSavedEquipment(value, itemIndex);
     }
 
     return true;
@@ -1594,7 +1594,7 @@ u32 K_Cmd_COUNT_ARAGAKI_EQUIPMENT()
     count = 0;
     for (slot = 0; slot < 4; slot++)
     {
-        if (func_00177a40(PC_SHINJIRO_OR_METIS, slot) != NULL)
+        if (datHasSavedEquipment(PC_SHINJIRO_OR_METIS, slot) != NULL)
         {
             count++;
         }
@@ -1635,11 +1635,11 @@ u32 K_Cmd_GET_ARAGAKI_EQUIPMENT_ID()
         slot = 0;
         while (slot < 4)
         {
-            if (func_00177a40(PC_SHINJIRO_OR_METIS, slot) != NULL)
+            if (datHasSavedEquipment(PC_SHINJIRO_OR_METIS, slot) != NULL)
             {
                 if (count == index)
                 {
-                    savedItem = (u16*)func_00177a90(PC_SHINJIRO_OR_METIS, slot);
+                    savedItem = (u16*)datGetSavedEquipmentPtr(PC_SHINJIRO_OR_METIS, slot);
                 }
                 count++;
             }
@@ -1686,11 +1686,11 @@ u32 K_Cmd_COPY_ARAGAKI_EQUIPMENT_TO_STOCK()
 
         for (slot = 0; slot < 4; slot++)
         {
-            if (func_00177a40(PC_SHINJIRO_OR_METIS, slot) == NULL)
+            if (datHasSavedEquipment(PC_SHINJIRO_OR_METIS, slot) == NULL)
             {
                 continue;
             }
-            item = func_00177a90(PC_SHINJIRO_OR_METIS, slot);
+            item = datGetSavedEquipmentPtr(PC_SHINJIRO_OR_METIS, slot);
             freeSlot = 0;
             while (freeSlot < 20)
             {
@@ -1719,7 +1719,7 @@ u32 K_Cmd_COPY_ARAGAKI_EQUIPMENT_TO_STOCK()
             {
                 continue;
             }
-            item = func_0016fdb0(PC_SHINJIRO_OR_METIS, equipmentIndex);
+            item = datGetEquipmentPtr(PC_SHINJIRO_OR_METIS, equipmentIndex);
             {
                 s32 freeSlot;
 

@@ -90,7 +90,7 @@ typedef char SflPselWork_size_must_be_0x60a0[
     sizeof(SflPselWork) == 0x60a0 ? 1 : -1];
 
 // 0x8d0 bytes. Overlay panel work area of the persona-change screen (gSflPsel2Work), initialized by sflPselOverlayInit.
-// quad34..quad3a are named after the frame of the persona-change sprite each one shows (sflPsel00260a50).
+// quad34..quad3a are named after the frame of the persona-change sprite each one shows (sflPselOverlayOpen).
 typedef struct SflPselOverlayWork
 {
     u32 flags;                  // 0x000
@@ -115,28 +115,28 @@ void sflPselShutdown(void);
 void sflPselOpen(void);
 void sflPselUpdate(void);
 void sflPselClose(void);
-u32 func_002168a0(void);
+u32 sflPselIsRunning(void);
 void sflPselDraw(void);
-void func_002170c0(void);
-void func_002172c0(void);
-void func_00217350(void);
-void func_00217410(u16* ids, s32* count);
-void func_002174d0(u16* ids, s32* count);
+void sflPselCreateRowTexts(void);
+void sflPselReleaseRowTexts(void);
+void sflPselRebuildRowTexts(void);
+void sflPselGetKeptNewPersonas(u16* ids, s32* count);
+void sflPselGetDismissedPersonas(u16* ids, s32* count);
 void sflPselAddIncomingPersona(u16 personaId);
-void func_00217610(void);
-void func_00217780(void);
+void sflPselRefreshRows(void);
+void sflPselLayoutScreen(void);
 void* sflPselGetArcanaFrame(u32 arcana);
-void func_00218250(void* glyphs, s32 capacity, u32 value);
-void func_00218310(void* glyph, s32 digit);
-void func_00218370(void* glyphs, s32 capacity, u32 value, const f32* origin);
-void func_00218570(void* glyphs, s32 capacity, u32 value, const f32* origin);
-void func_002187b0(void);
-void func_00218810(void* panel, const SflPselEntry* entry, s32 selected);
-void func_00218b20(void* panel, const SflPselEntry* entry, s32 selected, const f32* origin, f32 alpha);
-void func_00219370(SflPselPanel* panel, const SflPselEntry* entry, s32 selected);
-void func_00219970(void);
-void func_00219ab0(void);
-void func_00219b00(void);
-void func_00219b90(void);
+void sflPselSetDigitFrames(SflPselSprite* glyphs, s32 capacity, u32 value);
+void sflPselSetDigitFrame(void* glyph, s32 digit);
+void sflPselLayoutActiveCount(SflPselSprite* glyphs, s32 capacity, u32 value, const f32* origin);
+void sflPselLayoutTotalCount(SflPselSprite* glyphs, s32 capacity, u32 value, const f32* origin);
+void sflPselStartListFadeIn(void);
+void sflPselBuildPanel(SflPselPanel* panel, const SflPselEntry* entry, s32 selected);
+void sflPselPlacePanel(SflPselPanel* panel, const SflPselEntry* entry, s32 selected, const f32* origin, f32 alpha);
+void sflPselDrawPanel(SflPselPanel* panel, const SflPselEntry* entry, s32 selected);
+void sflPselOpenPreview(void);
+void sflPselStartPreviewFadeOut(void);
+void sflPselReleasePreview(void);
+void sflPselConfirmEntry(void);
 
 #endif

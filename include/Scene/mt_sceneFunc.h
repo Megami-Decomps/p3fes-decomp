@@ -30,29 +30,29 @@ u32 MT_Scene_QueueResMotion(Resrc* res, u32 slotIdx, u32 animId, u32 blendFrames
 void MT_Scene_LinkCameraRes(u16 resId, u16 value, f32 scalar);
 u32 MT_Scene_SetResActiveById(u16 resTypeId, int enabled);
 u32 MT_Scene_QueueResMotionById(u16 resId, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed);
-const u32* FUN_003bdd90(int index);
-u8 FUN_003bdfc0(int linkId);
-u32 FUN_003bf130(void);
+const u32* Comu_GetRankExpThresholds(int index);
+u8 Comu_GetLinkRevMailFlag(int linkId);
+u32 Comu_IsSequenceIdle(void);
 u32 MT_Scene_BeginResScaleById(u16 resId, RwV3d* target, u32 duration);
 u32 MT_Scene_StopResAnimsById(u16 resId);
 u32 MT_Scene_SetResRenderTexShadowModeById(u16 resTypeId, int enabled);
 void MT_Scene_UnlinkCameraRes(u16 resId);
 void MT_Scene_StopShake(void);
-void FUN_003bdde0(void);
-void FUN_003bec50(void);
-void FUN_003bf180(u32 value0, u32 value1, u32 value2);
+void Comu_AdvanceReverseCountdowns(void);
+void Comu_ClearLinkCalledFlags(void);
+void Comu_StartFieldEventSeq(u32 value0, u32 value1, u32 value2);
 
 u32 MT_Scene_SetModelIconById(u16 resTypeId,u32 iconIndex);
 
 u32 MT_Scene_SetActiveCameraRes(u16 resId);
 
-u32 FUN_003bd8b0(u32 id, u32 variant, s32 subVariant);
+u32 Comu_FindEventCue(u32 id, u32 variant, s32 subVariant);
 
-KwlnTask* func_003bdd60(u32 handle,u32 value);
+KwlnTask* Comu_StartSiteibiEventProcedure(u32 handle,u32 value);
 
-u32 FUN_003bded0(s32 socialLink);
+u32 Comu_GetLinkEventKind(s32 socialLink);
 
-u32 FUN_003beab0(u32 first, u32 second, s32* outIndex);
+u32 Comu_FindDayEventByDate(u32 first, u32 second, s32* outIndex);
 
 void MT_Scene_GetAngleDelta(float *from,float *to,float *deltaOut);
 

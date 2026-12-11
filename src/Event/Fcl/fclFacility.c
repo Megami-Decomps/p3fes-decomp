@@ -486,7 +486,7 @@ void fclShopDrawAntiqueItemStats(s32 x, s32 y, s32 alpha, NmContext *unused, NmN
 void fclShopDrawMaterialRows(s32 x, s32 y, u32 alpha, NmContext *owner, NmNode *selected);
 void fclShopDrawOwnedCount(int x,int y,u32 alpha,FclShopListOwner *owner,FclShopListLink *link);
 void fclShopDrawOwnedCountAntique(s32 x, s32 y, u32 alpha, s32 mode, NmContext *owner, NmNode *node);
-u32 func_001715f0(s16 id);
+u32 datGetFixedEffect(s16 id);
 void fclShopDrawItemDescription(s32 x, s32 y, u32 alpha, NmContext *owner, NmNode *node);
 void fclShopDrawItemDescriptionAntique(s32 x, s32 y, u32 alpha, NmContext *owner, NmNode *node);
 void fclShopListDrawRowFadeIn(s32 x, s32 y, u32 alpha, FclShopListOwner *owner, FclShopListLink *link);
@@ -598,10 +598,10 @@ u32 fclShopGetRequestFeeBase(s16 slot);
 
 u32 fclShopHasReportableRequest(s16 *ids, s32 count);
 u32 fclShopRequestGiveReward(s16 requestId, s32 claim);
-DatPersonaWork *FUN_00174e70(u16 personaId);
+DatPersonaWork *datPersonaTryAddHeroPersona(u16 personaId);
 u32 datIsKeyItemId(u16 itemId);
 void datAddKeyItem(u32 itemId);
-s32 func_0016ea40(s32 amount);
+s32 datCheckMoneyAfterAdd(s32 amount);
 u32 fclShopRequestConsumeRequirement(s16 requestId, s32 consume);
 void fclShopSetRequestActiveFlag(s16 slot, u32 enabled);
 void fclShopCompleteRequest(s32 requestId);

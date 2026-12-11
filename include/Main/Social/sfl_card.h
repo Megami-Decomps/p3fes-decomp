@@ -65,7 +65,7 @@ typedef struct SflCardWork
     SflCardAction actions[8];           // 0x12688
     u32 actionCount;                    // 0x127a8
     u32 selectedIndex;                  // 0x127ac
-    u32 scriptDuration;                 // 0x127b0
+    u32 speed;                          // 0x127b0. Shuffle speed set by the shuffle script (frames per move; a smaller value is faster): sflCardShuffleNodes prints it as 'speed:%d'
     u32 shuffleStep;                    // 0x127b4
     u32 shuffleTimer;                   // 0x127b8
     u32 shuffleOrder[6];                // 0x127bc. Visiting order picked by sflCardShuffleNodes
@@ -97,32 +97,32 @@ u32 sflCardIsReady(void);
 void sflCardBeginRender(void);
 SflCardNode *sflCardGetCurrentNode(void);
 void sflCardEndRender(void);
-void sflCardSetNodePos(u32 index, void *outPos);
+void sflCardSetNodePos(u32 index, RwV3d *outPos);
 void sflCardShutdown(void);
-u32 sflCard002561c0(const SflCardNode *node);
-u32 sflCard002561d0(const SflCardNode *node);
-void sflCard00259310(void);
-u32 sflCard002595c0(void);
+u32 sflCardIsLevelLocked(const SflCardNode *node);
+u32 sflCardIsCursed(const SflCardNode *node);
+void sflCardStartExit(void);
+u32 sflCardIsShuffleSpinning(void);
 SflCardNode *sflCardAddSuitNode(u32 suit, u32 rank);
 SflCardNode *sflCardAddPersonaNode(u16 personaId);
 void sflCardAddBlankNode(void);
 void sflCardUpdate(void);
-void sflCard00255170(SflCardNode *node);
-void sflCard00255190(SflCardNode *node);
-void sflCard00258090(void);
-void sflCard002580e0(void);
+void sflCardSetLevelLocked(SflCardNode *node);
+void sflCardSetCursed(SflCardNode *node);
+void sflCardRevealSelectedSilent(void);
+void sflCardRevealSelected(void);
 u32 sflCardIsBusy(void);
-void sflCard00258490(void);
-u32 sflCard00258af0(void);
-void sflCard00258a50(void);
-void sflCard00259250(void);
-u32 sflCard002592c0(void);
+void sflCardConfirmSelection(void);
+u32 sflCardIsSkipping(void);
+void sflCardSkipShuffle(void);
+void sflCardStartIntro(void);
+u32 sflCardIsIntroPlaying(void);
 void sflCardInitNodePose(SflCardNode *node);
 void sflCardExpandRootNode(SflCardNode *node);
-void sflCard00259190(SflCardNode *owner, SflCardNode **outNodes, s32 *outCount);
+void sflCardCollectChildNodes(SflCardNode *owner, SflCardNode **outNodes, s32 *outCount);
 void sflCardShuffleNodes(void);
 void sflCardApplyActions(void);
 void sflCardDumpNodes(void);
-void sflCard002584e0(u32 duration);
+void sflCardSetSpeed(u32 speed);
 
 #endif /* SFL_CARD_H */

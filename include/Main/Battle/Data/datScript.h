@@ -46,9 +46,15 @@ typedef enum DatScriptTerm {
 } DatScriptTerm;
 
 u8 datScriptIsCurrent(ScrData* scr); 
-u32 datScript00311250(void);
+u32 datScriptIsWeaponSkill(void);
 /* Runs calculation script `handler` for a command of `source` on `target` and returns its published result. */
 s32 datScriptRunFormula(u32 handler, DatUnit* source, DatUnit* target, u16 skillId, u32 parameter);
+
+/* The three tables of 17 formula handlers datScriptRunFormula picks from (slot 0 = the no-op formula, slots 1..16 the formulas):
+ * Normal (0x69aa90), Easy (0x69aae0, FLG_DIFFICULTY_EASY) and Hard (0x69ab30, FLG_DIFFICULTY_HARD). */
+extern void (*gDatFormulaTableNormal[])(void);
+extern void (*gDatFormulaTableEasy[])(void);
+extern void (*gDatFormulaTableHard[])(void);
 
 u32 datScriptIsSourcePc(void);
 

@@ -33,14 +33,14 @@ typedef char PanelTileMesh_size_must_be_0x9a8[
 
 void pscModelDrawIndexedMesh(PanelTileMesh* mesh, RwMatrix* transform);
 
-f32 func_0020c660(s32 value, s32 mode);
+f32 pscCardSlotX(s32 value, s32 mode);
 void pscModelScreenPos(s32 unused, const f32* source, f32 scale, void* viewport);
 void pscPanelWriteVertexColors(void* work, const u8* color);
-void func_0020cd50(void* work, void* resource);
+void pscModelSetSpriteMesh(void* work, void* resource);
 void pscModelSetSpritePosition(void* work, const f32* value);
 void pscModelGetSpritePosition(const void* work, f32* value);
 
-void func_0020c400(void* unused, const f32* source, f32 scale, void* viewport);
+void pscModelScreenPosHalfPixel(void* unused, const f32* source, f32 scale, void* viewport);
 void pscPanelSetColor(void* work, const RwRGBA* color);
 
 #endif

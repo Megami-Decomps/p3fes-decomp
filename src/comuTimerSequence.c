@@ -24,9 +24,9 @@ typedef u32 undefined3;
 typedef u32 int3;
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
 
-extern u32 DAT_007ce674;
+extern u32 gComuTimerCancelLinkId;
 extern s32 gComuTimerInvitingLinkId;
-extern ComuSasoiCandidate DAT_0095b750;
+extern ComuSasoiCandidate gComuTimerPendingEvent;
 extern u32 uGpffffb980;
 
 #ifndef CONCAT44
@@ -35,33 +35,33 @@ extern u32 uGpffffb980;
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
 void* comuTimerStepStartInvitation(KwlnTask* task);
-void* FUN_003bf8e0(KwlnTask* task);
-void* FUN_003bf950(KwlnTask* task);
+void* comuTimerStepRollInvitation(KwlnTask* task);
+void* comuTimerStepAsaHolidayHidukeMessage(KwlnTask* task);
 void* comuTimerStepAsaHolidayMeeting(KwlnTask* task);
-void* FUN_003bfdb0(KwlnTask* task);
+void* comuTimerStepCheckAppointment(KwlnTask* task);
 void* comuTimerStepAsaHoliday(KwlnTask* task);
-void* FUN_003c03f0(KwlnTask* task);
+void* comuTimerStepAsaStoryEvent(KwlnTask* task);
 void* comuTimerStepAsaAprilAssemblies(KwlnTask* task);
-void* FUN_003c07c0(KwlnTask* task);
-void* FUN_003c09a0(KwlnTask* task);
-void* FUN_003c0b30(KwlnTask* task);
+void* comuTimerStepAsaSchoolScene(KwlnTask* task);
+void* comuTimerStepAsaSchoolHidukeMessage(KwlnTask* task);
+void* comuTimerStepAsaCheckHidukeDue(KwlnTask* task);
 void* comuTimerStepAsaSchoolDay(KwlnTask* task);
 void* comuTimerStepEnterYourRoom(KwlnTask* task);
 void* comuTimerStepGogoHoliday(KwlnTask* task);
 u32 comuTimerFindClassEvent(u32 *,u32 *,u32 *);
 void* comuTimerStepClass(KwlnTask* task);
 void* comuTimerStepHiruSasoi(KwlnTask* task);
-void* FUN_003c1300(KwlnTask* task);
+void* comuTimerStepHiruyasumiEntry(KwlnTask* task);
 void* comuTimerStepEnterClassroom2F(KwlnTask* task);
-void* FUN_003c1440(KwlnTask* task);
-void* FUN_003c15d0(KwlnTask* task);
-void* FUN_003c1810(KwlnTask* task);
+void* comuTimerStepHoukagoNoEvent(KwlnTask* task);
+void* comuTimerStepHoukagoLinkEvent(KwlnTask* task);
+void* comuTimerStepHoukago(KwlnTask* task);
 void* comuTimerStepYoruEnterDorm(KwlnTask* task);
 void comuTimerDestroyProcessTask(KwlnTask* task);
 void* comuTimerUpdateRevMailSeqTask(KwlnTask* task);
 void comuTimerDestroyRevMailSeqTask(KwlnTask* task);
 
-s32 FUN_00172d70(s32* outSocialLinks);
+s32 datCollectLinksMetToday(s32* outSocialLinks);
 u32 MT_Scene_ChangeResMotionById(u16 resId, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed);
 u8* comuGetLinkShortName(s32 socialLink);
 s16 datGetSocialLinkDaysToReverse(s32 socialLink);
@@ -149,7 +149,7 @@ void* comuTimerStepStartInvitation(KwlnTask* task)
         break;
     case 3:
         if (evtGetCutFlag(0) == 0) {
-            K_ASSERT(FUN_003c30b0() != 0, 0x1a9);
+            K_ASSERT(comuSasoiCommitInvitation() != 0, 0x1a9);
             return KWLNTASK_STOP;
         }
         return KWLNTASK_STOP;
@@ -157,13 +157,13 @@ void* comuTimerStepStartInvitation(KwlnTask* task)
     return KWLNTASK_CONTINUE;
 }
 // FUN_003BF8E0
-void* FUN_003bf8e0(KwlnTask* task)
+void* comuTimerStepRollInvitation(KwlnTask* task)
 {
     ComuTimerWork* work;
     void* next;
 
     work = kwlnTaskGetWorkData(task);
-    if (FUN_003c3190(&gComuTimerInvitingLinkId) == 1) {
+    if (comuSasoiPickRandomInviter(&gComuTimerInvitingLinkId) == 1) {
         ComuTimerWork_Reset(work);
         next = (void*)comuTimerStepStartInvitation;
     } else {
@@ -174,13 +174,13 @@ void* FUN_003bf8e0(KwlnTask* task)
 /* Step: on the holiday early morning plays event 0x32b (the day's plans / notices, in the hero's room), then
  * continues with the invitation roll. */
 // FUN_003BF950
-void* FUN_003bf950(KwlnTask* task)
+void* comuTimerStepAsaHolidayHidukeMessage(KwlnTask* task)
 {
     ComuTimerWork* work;
     ComuTimerSeqReq req;
 
     work = kwlnTaskGetWorkData(task);
-    datGetActiveSocialLinkPtr();
+    datGetSocialLinkBlock();
     switch (work->state) {
     case 0:
         work->timer = 0;
@@ -204,7 +204,7 @@ void* FUN_003bf950(KwlnTask* task)
         break;
     case 3:
         ComuTimerWork_Reset(work);
-        return FUN_003bf8e0;
+        return comuTimerStepRollInvitation;
     }
     return KWLNTASK_CONTINUE;
 }
@@ -217,7 +217,7 @@ void* comuTimerStepAsaHolidayMeeting(KwlnTask* task)
     ComuTimerSeqReq req;
 
     work = kwlnTaskGetWorkData(task);
-    datGetActiveSocialLinkPtr();
+    datGetSocialLinkBlock();
     switch (work->state) {
     case 0:
         work->timer = 0;
@@ -245,7 +245,7 @@ void* comuTimerStepAsaHolidayMeeting(KwlnTask* task)
     return KWLNTASK_CONTINUE;
 }
 /* Step: plays event 0x32a, the text message with which a link cancels the day's plans, and clears the pending
- * appointment record; then continues with FUN_003bf950. */
+ * appointment record; then continues with comuTimerStepAsaHolidayHidukeMessage. */
 // FUN_003BFC50
 void* comuTimerStepAppointmentCancelEvent(KwlnTask* task)
 {
@@ -261,7 +261,7 @@ void* comuTimerStepAppointmentCancelEvent(KwlnTask* task)
         work->state = 1;
         break;
     case 1:
-        linkId = DAT_007ce674;
+        linkId = gComuTimerCancelLinkId;
         memset(&req, 0, sizeof(req));
         req.eventId = COMU_EVENT_NO_APPOINTMENT_CANCEL_TEXT;
         req.variantId = 1;
@@ -271,20 +271,20 @@ void* comuTimerStepAppointmentCancelEvent(KwlnTask* task)
         break;
     case 2:
         if (ComuAdminiSeqDone() == 1) {
-            FUN_00172b20();
+            datCancelScheduledComuEvent();
             work->state = 3;
         }
         break;
     case 3:
         ComuTimerWork_Reset(work);
-        return FUN_003bf950;
+        return comuTimerStepAsaHolidayHidukeMessage;
     }
     return KWLNTASK_CONTINUE;
 }
 /* Step: inspects the pending appointment record: maxed / reversed / broken link -> cancel step, otherwise commits its
  * request and plays the appointment event; no record -> the holiday morning event. */
 // FUN_003BFDB0
-void* FUN_003bfdb0(KwlnTask* task)
+void* comuTimerStepCheckAppointment(KwlnTask* task)
 {
     ComuTimerWork* work;
     void* next;
@@ -292,25 +292,25 @@ void* FUN_003bfdb0(KwlnTask* task)
     char kind;
 
     work = kwlnTaskGetWorkData(task);
-    if (FUN_00172c50(&linkId) != 0) {
+    if (datGetSecondComuEvent(&linkId) != 0) {
         kind = FUN_0016dba0(linkId);
         if (kind == 10) {
-            DAT_007ce674 = linkId + 0x1e;
+            gComuTimerCancelLinkId = linkId + 0x1e;
             ComuTimerWork_Reset(work);
             next = (void*)comuTimerStepAppointmentCancelEvent;
-        } else if (FUN_001717c0(linkId) == 1 || FUN_00172160(linkId) == 1) {
-            DAT_007ce674 = (int)linkId;
+        } else if (datIsSocialLinkReversedOrPending(linkId) == 1 || datIsSocialLinkBroken(linkId) == 1) {
+            gComuTimerCancelLinkId = (int)linkId;
             ComuTimerWork_Reset(work);
             next = (void*)comuTimerStepAppointmentCancelEvent;
         } else {
-            K_ASSERT(FUN_003c3050(linkId) != 0, 0x249);
-            K_ASSERT(FUN_003c3120() != 0, 0x24b);
+            K_ASSERT(comuSasoiMakeInvitationNoDate(linkId) != 0, 0x249);
+            K_ASSERT(comuSasoiCommitInvitationAlt() != 0, 0x24b);
             ComuTimerWork_Reset(work);
             next = (void*)comuTimerStepAsaHolidayMeeting;
         }
     } else {
         ComuTimerWork_Reset(work);
-        next = (void*)FUN_003bf950;
+        next = (void*)comuTimerStepAsaHolidayHidukeMessage;
     }
     return next;
 }
@@ -320,9 +320,9 @@ void* comuTimerStepAsaHoliday(KwlnTask* task)
     ComuTimerWork* work;
 
     work = kwlnTaskGetWorkData(task);
-    FUN_003bdde0();
+    Comu_AdvanceReverseCountdowns();
     ComuTimerWork_Reset(work);
-    return FUN_003bfdb0;
+    return comuTimerStepCheckAppointment;
 }
 static inline u32 comuOutingDateMatches(const ComuFixedOuting* outing, s32 month, s32 day)
 {
@@ -340,7 +340,7 @@ static inline u32 comuOutingDateMatches(const ComuFixedOuting* outing, s32 month
     return 0;
 }
 
-/* measured: FUN_003bffa0 nd 729 -> 0; keep the agenda table bases and the
+/* measured: comuTimerFindSchoolSceneEvent nd 729 -> 0; keep the agenda table bases and the
  * independent counts/cursors live across the calendar and random calls. */
 #pragma push
 #pragma opt_loop_invariants on
@@ -349,7 +349,7 @@ static inline u32 comuOutingDateMatches(const ComuFixedOuting* outing, s32 month
  * the random lists pick one of up to 10 matching rows with a 20 % chance; returns the event id, variant 1 and the
  * row's scene argument. */
 // FUN_003bffa0
-u32 FUN_003bffa0(u32* eventId, u32* argument1, u32* argument2)
+u32 comuTimerFindSchoolSceneEvent(u32* eventId, u32* argument1, u32* argument2)
 {
     const ComuOutingAgenda* agenda;
     s32 i;
@@ -368,7 +368,7 @@ u32 FUN_003bffa0(u32* eventId, u32* argument1, u32* argument2)
     const ComuRandomOuting* randomB;
     s32 randomBCount;
 
-    agenda = FUN_003bdd40();
+    agenda = Comu_GetOutingAgenda();
     found = 0;
     month = clndGetCurrentMonth();
     day = clndGetCurrentDay();
@@ -408,7 +408,7 @@ u32 FUN_003bffa0(u32* eventId, u32* argument1, u32* argument2)
     matchCount = 0;
     for (i = 0; i < randomACount; i++) {
         const ComuRandomOuting* outing = &randomA[i];
-        if (FUN_003bf270(month, day, outing->firstMonth, outing->firstDay,
+        if (Comu_IsDateInRange(month, day, outing->firstMonth, outing->firstDay,
                          outing->lastMonth, outing->lastDay) == 1) {
             eligible[matchCount] = i;
             matchCount++;
@@ -436,7 +436,7 @@ u32 FUN_003bffa0(u32* eventId, u32* argument1, u32* argument2)
         secondaryCount = 0;
         for (secondaryIndex = 0; secondaryIndex < randomBCount; secondaryIndex++) {
             const ComuRandomOuting* outing = &randomB[secondaryIndex];
-            if (FUN_003bf270(month, day, outing->firstMonth, outing->firstDay,
+            if (Comu_IsDateInRange(month, day, outing->firstMonth, outing->firstDay,
                              outing->lastMonth, outing->lastDay) == 1) {
                 eligible[secondaryCount] = secondaryIndex;
                 secondaryCount++;
@@ -463,7 +463,7 @@ u32 FUN_003bffa0(u32* eventId, u32* argument1, u32* argument2)
 /* Step: last step of the school-day early morning, starts event 0x8c (variant 4, a story briefing; its script decides
  * whether it plays) and stops. */
 // FUN_003C03F0
-void* FUN_003c03f0(KwlnTask* task)
+void* comuTimerStepAsaStoryEvent(KwlnTask* task)
 {
     ComuTimerWork* work;
     ComuTimerSeqReq req;
@@ -499,7 +499,7 @@ void* FUN_003c03f0(KwlnTask* task)
     return KWLNTASK_CONTINUE;
 }
 /* Step: on April 21 / April 27 raises the started flag and plays the morning assembly event 0x8d / 0x6f, any other
- * day does nothing; continues with FUN_003c03f0. */
+ * day does nothing; continues with comuTimerStepAsaStoryEvent. */
 // FUN_003C0570
 void* comuTimerStepAsaAprilAssemblies(KwlnTask* task)
 {
@@ -550,13 +550,13 @@ void* comuTimerStepAsaAprilAssemblies(KwlnTask* task)
         break;
     case 3:
         ComuTimerWork_Reset(work);
-        return FUN_003c03f0;
+        return comuTimerStepAsaStoryEvent;
     }
     return KWLNTASK_CONTINUE;
 }
-/* Step: plays today's school-morning scene from FUN_003bffa0 when there is one, then continues with the April assemblies. */
+/* Step: plays today's school-morning scene from comuTimerFindSchoolSceneEvent when there is one, then continues with the April assemblies. */
 // FUN_003C07C0
-void* FUN_003c07c0(KwlnTask* task)
+void* comuTimerStepAsaSchoolScene(KwlnTask* task)
 {
     ComuTimerWork* work;
     ComuTimerSeqReq req;
@@ -579,7 +579,7 @@ void* FUN_003c07c0(KwlnTask* task)
         break;
     case 1:
         if (ComuTimerWork_Tick(work)) {
-            if (FUN_003bffa0(&eventId, &param1, &param2) == 0) {
+            if (comuTimerFindSchoolSceneEvent(&eventId, &param1, &param2) == 0) {
                 work->state = 3;
             } else {
                 uGpffffb980 = 0;
@@ -607,9 +607,9 @@ void* FUN_003c07c0(KwlnTask* task)
     return KWLNTASK_CONTINUE;
 }
 /* Step: plays event 0x321 (taken when FLG_CLND_MORNING_EVENT_321_DUE is set), then continues with the school-morning scene step
- * FUN_003c07c0. */
+ * comuTimerStepAsaSchoolScene. */
 // FUN_003C09A0
-void* FUN_003c09a0(KwlnTask* task)
+void* comuTimerStepAsaSchoolHidukeMessage(KwlnTask* task)
 {
     ComuTimerWork* work;
     ComuTimerSeqReq req;
@@ -638,14 +638,15 @@ void* FUN_003c09a0(KwlnTask* task)
                 return KWLNTASK_STOP;
             }
             ComuTimerWork_Reset(work);
-            return FUN_003c07c0;
+            return comuTimerStepAsaSchoolScene;
         }
         break;
     }
     return KWLNTASK_CONTINUE;
 }
+// Provisional name: what the flag FLG_CLND_MORNING_EVENT_321_DUE means (the name follows the two next steps, 'Hiduke' = date message)
 // FUN_003C0B30
-void* FUN_003c0b30(KwlnTask* task)
+void* comuTimerStepAsaCheckHidukeDue(KwlnTask* task)
 {
     ComuTimerWork* work;
     void* next;
@@ -654,10 +655,10 @@ void* FUN_003c0b30(KwlnTask* task)
     datGetPhysicalCondition(PC_HERO);
     if (datIsFlagSet(FLG_CLND_MORNING_EVENT_321_DUE) == 1) {
         ComuTimerWork_Reset(work);
-        next = (void*)FUN_003c09a0;
+        next = (void*)comuTimerStepAsaSchoolHidukeMessage;
     } else {
         ComuTimerWork_Reset(work);
-        next = (void*)FUN_003c07c0;
+        next = (void*)comuTimerStepAsaSchoolScene;
     }
     return next;
 }
@@ -667,10 +668,10 @@ void* comuTimerStepAsaSchoolDay(KwlnTask* task)
     ComuTimerWork* work;
 
     work = kwlnTaskGetWorkData(task);
-    FUN_003bdde0();
+    Comu_AdvanceReverseCountdowns();
     uGpffffb980 = 1;
     ComuTimerWork_Reset(work);
-    return FUN_003c0b30;
+    return comuTimerStepAsaCheckHidukeDue;
 }
 // FUN_003C0C30
 void* comuTimerStepEnterYourRoom(KwlnTask* task)
@@ -684,7 +685,7 @@ void* comuTimerStepEnterYourRoom(KwlnTask* task)
         memset(&req, 0, sizeof(req));
         req.majorId = 7;
         req.minorId = 1;
-        req.unk_04 = 0;
+        req.entryId = 0;
         req.altMinorId = 0;
         adminiChangeSeq(ADMINI_SEQ_FIELD, &req, 0x1c, 0);
         work->state = 1;
@@ -705,9 +706,9 @@ void* comuTimerStepGogoHoliday(KwlnTask* task)
     s16 linkId;
 
     work = kwlnTaskGetWorkData(task);
-    if (FUN_00172c50(&linkId) != 0) {
+    if (datGetSecondComuEvent(&linkId) != 0) {
         ComuTimerWork_Reset(work);
-        next = (void*)FUN_003bf510;
+        next = (void*)comuTimerStepRunSecondEvent;
     } else {
         ComuTimerWork_Reset(work);
         next = (void*)comuTimerStepEnterYourRoom;
@@ -728,7 +729,7 @@ u32 comuTimerFindClassEvent(u32* eventId, u32* eventArg1, u32* eventArg2)
     u32 day;
     u32 phase;
 
-    data = FUN_003bd870();
+    data = Comu_GetTable();
     count = data->classEventCount;
     month = clndGetCurrentMonth();
     day = clndGetCurrentDay();
@@ -780,7 +781,7 @@ void* comuTimerStepClass(KwlnTask* task)
     u8 timeSlot;
 
     work = kwlnTaskGetWorkData(task);
-    datGetActiveSocialLinkPtr();
+    datGetSocialLinkBlock();
     clndGetCurrentMonth();
     clndGetCurrentDay();
     switch (work->state) {
@@ -840,7 +841,7 @@ void* comuTimerStepHiruSasoi(KwlnTask* task)
         break;
     case 1:
         if (ComuTimerWork_Tick(work)) {
-            if (FUN_003c2630(0, 0, 0) == 1) {
+            if (comuSasoiBuildCandidates(0, 0, 0) == 1) {
                 work->state = 2;
             } else {
                 return KWLNTASK_STOP;
@@ -866,7 +867,7 @@ void* comuTimerStepHiruSasoi(KwlnTask* task)
     return KWLNTASK_CONTINUE;
 }
 // FUN_003C1300
-void* FUN_003c1300(KwlnTask* task)
+void* comuTimerStepHiruyasumiEntry(KwlnTask* task)
 {
     ComuTimerWork* work;
 
@@ -886,7 +887,7 @@ void* comuTimerStepEnterClassroom2F(KwlnTask* task)
         memset(&req, 0, sizeof(req));
         req.majorId = 6;
         req.minorId = 3;
-        req.unk_04 = 2;
+        req.entryId = 2;
         req.altMinorId = 0;
         adminiChangeSeq(ADMINI_SEQ_FIELD, &req, 0x1c, 0);
         work->state = 1;
@@ -899,21 +900,22 @@ void* comuTimerStepEnterClassroom2F(KwlnTask* task)
     }
     return KWLNTASK_CONTINUE;
 }
+// Provisional name: that the record it returns is owned by the 'comu timer sequence' (named from its only caller mt_evtLoadSave)
 // FUN_003C1430
 
 
-ComuSasoiCandidate* FUN_003c1430(void)
+ComuSasoiCandidate* comuTimerGetPendingEvent(void)
 
 
 
 {
 
-  return &DAT_0095b750;
+  return &gComuTimerPendingEvent;
 
 }
 /* Step: After School with no pending social event; waits two frames and continues with the Classroom 2-F entry. */
 // FUN_003C1440
-void* FUN_003c1440(KwlnTask* task)
+void* comuTimerStepHoukagoNoEvent(KwlnTask* task)
 {
     ComuTimerWork* work;
 
@@ -933,9 +935,9 @@ void* FUN_003c1440(KwlnTask* task)
     case 2:
         if (ComuAdminiSeqDone() == 1) {
             if (evtGetCutFlag(0) == 0) {
-                FUN_001728d0(&DAT_0095b750);
+                datSetPendingComuEvent(&gComuTimerPendingEvent);
                 ComuTimerWork_Reset(work);
-                return FUN_003bf370;
+                return comuTimerStepRunPendingEventThenField2;
             }
             ComuTimerWork_Reset(work);
             return comuTimerStepEnterClassroom2F;
@@ -946,8 +948,9 @@ void* FUN_003c1440(KwlnTask* task)
 }
 /* Step: After School with a pending social event: plays the lead-in event 0x334 (link types 0 / 2) or 0x335 (type 1)
  * for its link, then runs the pending event. */
+// Provisional name: never ran in a social-link After School: the lead-in events 0x334 / 0x335 are read from the body and E820_001
 // FUN_003C15D0
-void* FUN_003c15d0(KwlnTask* task)
+void* comuTimerStepHoukagoLinkEvent(KwlnTask* task)
 {
     ComuTimerWork* work;
     ComuTimerSeqReq reqA;
@@ -957,7 +960,7 @@ void* FUN_003c15d0(KwlnTask* task)
 
     work = kwlnTaskGetWorkData(task);
     work->snapshot
- = datGetActiveSocialLinkPtr()->event_1e4;
+ = datGetSocialLinkBlock()->event_1e4;
     linkId = work->snapshot.comuId;
     switch (work->state) {
     case 0:
@@ -995,12 +998,12 @@ void* FUN_003c15d0(KwlnTask* task)
         break;
     case 3:
         ComuTimerWork_Reset(work);
-        return FUN_003bf370;
+        return comuTimerStepRunPendingEventThenField2;
     }
     return KWLNTASK_CONTINUE;
 }
 // FUN_003C1810
-void* FUN_003c1810(KwlnTask* task)
+void* comuTimerStepHoukago(KwlnTask* task)
 {
     ComuTimerWork* work;
     void* next;
@@ -1010,10 +1013,10 @@ void* FUN_003c1810(KwlnTask* task)
     case 0:
         if (datHasPendingComuEvent() == 1) {
             ComuTimerWork_Reset(work);
-            next = (void*)FUN_003c15d0;
+            next = (void*)comuTimerStepHoukagoLinkEvent;
         } else {
             ComuTimerWork_Reset(work);
-            next = (void*)FUN_003c1440;
+            next = (void*)comuTimerStepHoukagoNoEvent;
         }
         break;
     default:
@@ -1043,14 +1046,14 @@ void* comuTimerStepYoruEnterDorm(KwlnTask* task)
                 memset(&reqA, 0, sizeof(reqA));
                 reqA.majorId = 7;
                 reqA.minorId = 1;
-                reqA.unk_04 = 5;
+                reqA.entryId = 5;
                 reqA.altMinorId = 0;
                 adminiChangeSeq(ADMINI_SEQ_FIELD, &reqA, 0x1c, 0);
             } else {
                 memset(&reqB, 0, sizeof(reqB));
                 reqB.majorId = 7;
                 reqB.minorId = 2;
-                reqB.unk_04 = 0;
+                reqB.entryId = 0;
                 reqB.altMinorId = 0;
                 adminiChangeSeq(ADMINI_SEQ_FIELD, &reqB, 0x1c, 0);
             }
@@ -1081,8 +1084,8 @@ void comuTimerDestroyProcessTask(KwlnTask* task)
 /* Creates the 'comuTimerProcess' task for a time slot: picks the first step by slot and holiday test (1 early
  * morning: comuTimerStepAsaHoliday on a Sunday / holiday, comuTimerStepAsaSchoolDay otherwise; 2 morning and 4
  * afternoon: comuTimerStepClass on school days, on a holiday afternoon comuTimerStepGogoHoliday; 3 lunch:
- * FUN_003c1300, not on a holiday; 5 After School: FUN_003c1810, not on a holiday; 6 evening:
- * comuTimerStepYoruEnterDorm; 7 late night: FUN_003bf610), allocates a ComuTimerWork and returns the task, or 0 when
+ * comuTimerStepHiruyasumiEntry, not on a holiday; 5 After School: comuTimerStepHoukago, not on a holiday; 6 evening:
+ * comuTimerStepYoruEnterDorm; 7 late night: comuTimerStepLateNightEnterYourRoom), allocates a ComuTimerWork and returns the task, or 0 when
  * the slot has no step. */
 // FUN_003C1AB0
 u32 comuTimerCreateProcessTask(KwlnTask* parent, u32 timeSlot)
@@ -1110,12 +1113,12 @@ u32 comuTimerCreateProcessTask(KwlnTask* parent, u32 timeSlot)
         break;
     case CALENDAR_TIME_LUNCH:
         if (clndIsDateConditionMet(CALENDAR_COND_HOLIDAY_OR_SUNDAY, month, day) == 0) {
-            step = FUN_003c1300;
+            step = comuTimerStepHiruyasumiEntry;
         }
         break;
     case CALENDAR_TIME_AFTERNOON:
         if (clndIsDateConditionMet(CALENDAR_COND_HOLIDAY_OR_SUNDAY, month, day) == 1) {
-            FUN_003bec50();
+            Comu_ClearLinkCalledFlags();
             step = comuTimerStepGogoHoliday;
         } else if (clndGetCurrentWeekDay() != CALENDAR_DAY_SATURDAY && clndIsDateConditionMet(CALENDAR_COND_HOLIDAY_OR_SUNDAY, month, day) == 0) {
             step = comuTimerStepClass;
@@ -1123,14 +1126,14 @@ u32 comuTimerCreateProcessTask(KwlnTask* parent, u32 timeSlot)
         break;
     case CALENDAR_TIME_AFTER_SCHOOL:
         if (clndIsDateConditionMet(CALENDAR_COND_HOLIDAY_OR_SUNDAY, month, day) == 0) {
-            step = FUN_003c1810;
+            step = comuTimerStepHoukago;
         }
         break;
     case CALENDAR_TIME_EVENING:
         step = comuTimerStepYoruEnterDorm;
         break;
     case CALENDAR_TIME_LATE_NIGHT:
-        step = FUN_003bf610;
+        step = comuTimerStepLateNightEnterYourRoom;
     case CALENDAR_TIME_DARK_HOUR:
         break;
     }
@@ -1156,7 +1159,7 @@ static inline s32 RevMailSeqWait(RevMailSeqWork* work)
     return 0;
 }
 
-/* Update of the 'RevMailSeq' task: loads event/sys/revmail.pak / .bmd, then for every link in the list FUN_00172d70
+/* Update of the 'RevMailSeq' task: loads event/sys/revmail.pak / .bmd, then for every link in the list datCollectLinksMetToday
  * returned shows the mail window with the link and arcana names; a link whose days-to-reverse countdown has run out
  * and that is neither reversed nor broken gets the reversal flag after the follow-up task, then the task closes.
  * 21 numbered states; 19 / 20 are the 30 frame pause between mails. */
@@ -1170,7 +1173,7 @@ void* comuTimerUpdateRevMailSeqTask(KwlnTask* task)
     window = &work->msgWindow;
     switch (work->state) {
     case 0: {
-        s32 count = FUN_00172d70(work->socialLinks);
+        s32 count = datCollectLinksMetToday(work->socialLinks);
         work->mailCount = count;
         if (count == 0) {
             work->state = 21;
@@ -1208,7 +1211,7 @@ void* comuTimerUpdateRevMailSeqTask(KwlnTask* task)
         if (work->mailIdx >= work->mailCount) {
             work->state = 21;
         } else {
-            FUN_003bdfc0(work->socialLinks[work->mailIdx]);
+            Comu_GetLinkRevMailFlag(work->socialLinks[work->mailIdx]);
             work->state = 7;
         }
         break;
@@ -1256,7 +1259,7 @@ void* comuTimerUpdateRevMailSeqTask(KwlnTask* task)
             s32 socialLink = work->socialLinks[work->mailIdx];
             if (datGetSocialLinkDaysToReverse(socialLink) > 0) {
                 work->state = 19;
-            } else if (FUN_001717c0(socialLink) == 1 || FUN_00172160(socialLink) == 1) {
+            } else if (datIsSocialLinkReversedOrPending(socialLink) == 1 || datIsSocialLinkBroken(socialLink) == 1) {
                 work->state = 19;
             } else {
                 work->state = 13;

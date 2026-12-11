@@ -84,7 +84,7 @@
 #define FLG_SHUFFLE_MONEY_DOUBLE                3025 // idx 94 (1 << 17). shuffle time: the money card pays double
 #define FLG_FATIGUE_DOUBLE                      3026 // idx 94 (1 << 18). party fatigue rolls are doubled (cleared every morning)
 #define FLG_CLND_EVENING_IN_ROOM                3028 // idx 94 (1 << 20). the evening starts in the hero's room (field 7 / 1, marker 5) instead of the dorm lounge: comuTimerStepYoruEnterDorm; in the daily block 0xbd0..0xbff that clndStartDay clears every morning
-#define FLG_CLND_MORNING_EVENT_321_DUE          3038 // idx 94 (1 << 30). the school-morning step plays event 0x321 first when it is set (FUN_003c0b30); in the daily block 0xbd0..0xbff; the comuTable flag changes set it on 25 dates (exam weeks and story days)
+#define FLG_CLND_MORNING_EVENT_321_DUE          3038 // idx 94 (1 << 30). the school-morning step plays event 0x321 first when it is set (comuTimerStepAsaCheckHidukeDue); in the daily block 0xbd0..0xbff; the comuTable flag changes set it on 25 dates (exam weeks and story days)
 #define FLG_ROOM_HELP_SEEN                      3086 // idx 96  (1 << 14). "If you go back into your room, it will become midnight"
 #define FLG_FIELD_REVIVE_DEAD_PC                3105 // idx 97 (1 << 1). party members that are dead come back with 1 HP when the field is entered / after a field battle
 #define FLG_HERO_HANDS_IN_POCKET                3125 // idx 97  (1 << 21)

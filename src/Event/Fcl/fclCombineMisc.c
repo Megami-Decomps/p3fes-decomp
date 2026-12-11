@@ -100,9 +100,9 @@ extern u8 datGetLevel(s16 pcId);
 extern s8 datGetSocialLinkLevel(s16 socialLink);
 extern u32 datSocialLinkLevelIsNotZero(s16 socialLink);
 /* FUSION_PROTOS */
-extern s32 FUN_00176ac0(DatPersonaWork* persona, DatPersonaWork* const* personas, s32 personaCount);
+extern s32 datPersonaInheritStats(DatPersonaWork* persona, DatPersonaWork* const* personas, s32 personaCount);
 extern void datPersonaInit(DatPersonaWork *persona, u16 personaId);
-extern s32 FUN_00176c80(DatPersonaWork* persona, DatPersonaWork* source);
+extern s32 datPersonaCopyBonusStats(DatPersonaWork* persona, DatPersonaWork* source);
 extern u32 datPersonaCountValidSkills(DatPersonaWork* persona);
 extern s32 datPersonaFindSkillIdx(DatPersonaWork* persona, u16 skillId);
 extern u8 datPersonaSetSkill(DatPersonaWork* persona, u16 skillId);
@@ -1066,7 +1066,7 @@ u8 fclCombineFuse(DatPersonaWork* persona, s32 kind, FclCombineEntry** inputs)
         result = FCL_FUSE_SPECIAL;
         break;
     }
-    FUN_00176ac0(persona, inputs, count);
+    datPersonaInheritStats(persona, inputs, count);
     return result;
 }
 /* Builds the full fusion result (persona, stat gain, inherited skills, 'special' and 'above your level' flags). */
@@ -1265,7 +1265,7 @@ u32 fclCombineMakeAccidentPersona(FclCombineResult *output, FclCombineResult *ba
         return 0;
     }
     fclCombineCarryInheritedSkills(output, base);
-    FUN_00176c80(&output->persona, &base->persona);
+    datPersonaCopyBonusStats(&output->persona, &base->persona);
     return 1;
 }
 
@@ -1296,7 +1296,7 @@ u32 fclCombineMakeWildCard(FclCombineResult* result, FclCombineResult* base, u16
     }
     datPersonaInit(&result->persona, personaId);
     fclCombineCarryInheritedSkills(result, base);
-    FUN_00176c80(&result->persona, &base->persona);
+    datPersonaCopyBonusStats(&result->persona, &base->persona);
     return 1;
 }
 

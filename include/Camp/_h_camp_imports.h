@@ -42,7 +42,7 @@ void* FUN_001120a0(s32 font);
 // Persona skill-slot lookup.
 s32 datPersonaGetAffinity(DatPersonaWork* persona, s32 elementIdx);
 
-u32 func_001712d0(s16 id);
+u32 datGetItemEquipMask(s16 id);
 
 // Bridge screen task controls (work: CampBridgeScreenWork).
 void FUN_00167ef0(KwlnTask* task);

@@ -2242,8 +2242,8 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
     if (evtMessageWindowIsOpen(&work->messageWindow) == 1 &&
         evtMessageWindowRecordCount(&work->messageWindow) > 0) {
         if (datHasPendingComuEvent() == 1) {
-            comuState = FUN_00172990();
-            eventIndex = (u8)comuState->prompts[0].messageId;
+            comuState = datGetPendingComuEvent();
+            eventIndex = (u8)comuState->prompts[0].placeId;
             name = comuGetLinkShortName(comuState->comuId);
             if (name != NULL) {
                 evtMessageWindowSetTextArg(&work->messageWindow, 5, name);
@@ -2254,12 +2254,12 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             }
         }
         if (evtGetMajorNo(work) == 0x328 && evtGetMinorNo(work) == 1) {
-            comuId = FUN_00172c50(&comuIdOut);
+            comuId = datGetSecondComuEvent(&comuIdOut);
             if (comuId != NULL) {
                 evtMessageWindowSetTextArg(&work->messageWindow, 0, comuGetLinkShortName(*comuId));
             }
         } else if (evtGetMajorNo(work) == 0x329 && evtGetMinorNo(work) == 1) {
-            request = FUN_003c3390();
+            request = comuSasoiGetPreparedInvitation();
             if (request != NULL) {
                 socialLink = datGetActiveSocialLink();
                 if (datIsSocialLinkIdValid(socialLink) == 0) {
@@ -2269,10 +2269,10 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
                 arcana = datGetSocialLinkArcana(socialLink);
                 evtMessageWindowSetTextArg(&work->messageWindow, 1, datCalcGetArcanaName(arcana));
                 evtMessageWindowSetNumberArg(&work->messageWindow, 2, datGetSocialLinkLevel(socialLink));
-                evtMessageWindowSetTextArg(&work->messageWindow, 3, comuGetEventPlaceName(request->entry.prompts[0].messageId));
+                evtMessageWindowSetTextArg(&work->messageWindow, 3, comuGetEventPlaceName(request->entry.prompts[0].placeId));
             }
         } else if (evtGetMajorNo(work) == 0x336 && evtGetMinorNo(work) == 1) {
-            timerState = FUN_003c1430();
+            timerState = comuTimerGetPendingEvent();
             if (timerState != NULL) {
                 socialLink = datGetActiveSocialLink();
                 if (datIsSocialLinkIdValid(socialLink) == 0) {
@@ -2282,7 +2282,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
                 arcana = datGetSocialLinkArcana(socialLink);
                 evtMessageWindowSetTextArg(&work->messageWindow, 1, datCalcGetArcanaName(arcana));
                 evtMessageWindowSetNumberArg(&work->messageWindow, 2, datGetSocialLinkLevel(socialLink));
-                evtMessageWindowSetTextArg(&work->messageWindow, 3, comuGetEventPlaceName(timerState->prompts[0].messageId));
+                evtMessageWindowSetTextArg(&work->messageWindow, 3, comuGetEventPlaceName(timerState->prompts[0].placeId));
             }
         } else if (evtGetMajorNo(work) == 0x38e && evtGetMinorNo(work) == 1) {
             socialLink = datGetActiveSocialLink();

@@ -486,7 +486,7 @@ void sflCursorMoveTo(u32 cardIndex)
 }
 
 // FUN_0025B3B0
-void sflCursor0025b3b0(u32 cursorId)
+void sflCursorChangeSelection(u32 cursorId)
 {
     SflCursorWork* work;
 

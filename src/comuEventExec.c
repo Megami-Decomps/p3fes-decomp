@@ -15,43 +15,43 @@ typedef u32 int3;
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
 
 
-extern u8 *PTR_DAT_006a3590[]; // per-entry command table (retail uses lui)
+extern u8 *gComuEventPlaceNames[42]; // 42 event place names, indexed by placeId (retail uses lui)
 
 
-extern u8 *PTR_DAT_006a36a0[]; // per-entry command table (retail uses lui)
-extern u8 *PTR_DAT_006a38e0[]; // per-entry command table (retail uses lui)
+extern u8 *gComuLinkShortNames[30]; // short name of each social link (retail uses lui)
+extern u8 *gComuLinkTitles[30]; // title of each social link (retail uses lui)
 
 #ifndef CONCAT44
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
 #endif
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
-/* This unit does not include Main/g_data.h: retail reads func_0016e850's result (days since the link was met) without re-extending it, so it is
+/* This unit does not include Main/g_data.h: retail reads datGetDaysSinceSocialLinkMet's result (days since the link was met) without re-extending it, so it is
  * declared s32 here instead of g_data.h's s16, and the other results below are read as full words with no mask after the call. */
 extern s16 datGetActiveSocialLink(void);
 extern s16 datGetDaysSinceApr5(void);
 extern u16 datGetPhysicalCondition(s16 pcId);
-extern void func_0016e670(s16 socialLink);
-extern void func_0016e7a0(s16 socialLink, s16 day);
-extern void FUN_00172890(void);
-extern void FUN_00172b20(void);
-extern s32 FUN_00172750(const ComuSasoiPrompt* prompt);
+extern void datAddSocialLinkProgress(s16 socialLink);
+extern void datSetSocialLinkLastMetDay(s16 socialLink, s16 day);
+extern void datClearPendingComuEvent(void);
+extern void datCancelScheduledComuEvent(void);
+extern s32 datIsComuEventRecordValid(const ComuSasoiPrompt* prompt);
 extern u32 evtGetCutFlag(s32 index);
-extern void FUN_001727e0(void);
-extern void FUN_001725a0(s32 socialLink);
+extern void datClearComuEventBits(void);
+extern void datApplyPendingSocialLinkRankUp(s32 socialLink);
 extern void datSetSocialLinkReversedFlag(s32 socialLink, s32 enabled);
-extern void FUN_00172200(s32 socialLink, s32 enabled);
-extern void FUN_00172ab0(s16 personaId);
-extern void FUN_00172ae0(void);
+extern void datSetSocialLinkBrokenFlag(s32 socialLink, s32 enabled);
+extern void datSetLastRomanceLink(s16 socialLink);
+extern void datClearSecondComuEvent(void);
 extern u8 FUN_00172860(void);
-extern void FUN_003bdbd0(s32 socialLink);
+extern void Comu_ApplyRomanceJealousy(s32 socialLink);
 extern const s8 gComuNeglectDays[];
 extern u32 datIsSocialLinkIdValid(s16 socialLink);
 
 /* Region call-cast macros */
 
 /* One step of a community event record's state machine (state 0 start, 1 pick the next step, 2 run it, 3 finish); the record is the
- * ComuSasoiCandidate built by FUN_003be8e0 and kept at gGlobalWork.heroStatus.socialLink.event_1e4. Returns 0 once the record is finished. In state 2 the step asks the
+ * ComuSasoiCandidate built by Comu_BuildLinkEventCandidate and kept at gGlobalWork.heroStatus.socialLink.event_1e4. Returns 0 once the record is finished. In state 2 the step asks the
  * player to choose between `*answerCount` prompts when `allowAnswers` is set.
  * Retail's state-1 dispatch has eight distinct jump-table targets (the kinds' bodies are identical but for kind 1), so the bodies stay separate. */
 // FUN_003C33C0
@@ -69,9 +69,9 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
     {
     case COMU_EVENT_STATE_START:
         datSetActiveSocialLink(record->comuId);
-        FUN_001727e0();
+        datClearComuEventBits();
         socialLink = record->comuId;
-        if (func_0016e850(socialLink) > gComuNeglectDays[socialLink])
+        if (datGetDaysSinceSocialLinkMet(socialLink) > gComuNeglectDays[socialLink])
         {
             datSetFlag(FLG_COMU_NEGLECTED, 1);
         }
@@ -100,7 +100,7 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
             {
                 if (step == 0)
                 {
-                    FUN_001725a0(record->comuId);
+                    datApplyPendingSocialLinkRankUp(record->comuId);
                 }
                 record->state = COMU_EVENT_STATE_RUN_STEP;
             }
@@ -191,13 +191,13 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
                 switch (step)
                 {
                 case 0:
-                    if (FUN_00172750(&record->prompts[1]) == 1)
+                    if (datIsComuEventRecordValid(&record->prompts[1]) == 1)
                     {
-                        if (FUN_00172a30() == 1)
+                        if (datIsPendingComuEventMode1() == 1)
                         {
                             record->step = 1;
                         }
-                        else if (FUN_003be1a0(record) == 1)
+                        else if (Comu_HasSpotLink(record) == 1)
                         {
                             datSetActiveSocialLink(record->socialLink);
                             record->step = 2;
@@ -207,7 +207,7 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
                             record->step = 4;
                         }
                     }
-                    else if (FUN_003be1a0(record) == 1)
+                    else if (Comu_HasSpotLink(record) == 1)
                     {
                         datSetActiveSocialLink(record->socialLink);
                         record->step = 2;
@@ -219,11 +219,11 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
                     break;
                 case 1:
                     datSetFlagOn(FLG_COMU_UNK_0989);
-                    if (FUN_003be1a0(record) == 1)
+                    if (Comu_HasSpotLink(record) == 1)
                     {
                         socialLink = record->socialLink;
                         datSetActiveSocialLink(socialLink);
-                        if (func_0016e850(socialLink) > gComuNeglectDays[socialLink])
+                        if (datGetDaysSinceSocialLinkMet(socialLink) > gComuNeglectDays[socialLink])
                         {
                             datSetFlag(FLG_COMU_NEGLECTED, 1);
                         }
@@ -241,7 +241,7 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
                 case 2:
                     if (datSocialLinkLevelIsNotZero(record->socialLink) == 1)
                     {
-                        func_0016e7a0(record->socialLink, datGetDaysSinceApr5());
+                        datSetSocialLinkLastMetDay(record->socialLink, datGetDaysSinceApr5());
                     }
                     record->step = 4;
                     break;
@@ -254,7 +254,7 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
                 switch (step)
                 {
                 case 0:
-                    if (FUN_00172750(&record->prompts[1]) == 1)
+                    if (datIsComuEventRecordValid(&record->prompts[1]) == 1)
                     {
                         s32 mode = evtGetCutFlag(9);
 
@@ -264,7 +264,7 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
                         }
                         else if (mode == 1)
                         {
-                            if (FUN_00172750(&record->prompts[2]) == 1)
+                            if (datIsComuEventRecordValid(&record->prompts[2]) == 1)
                             {
                                 record->step = 2;
                             }
@@ -284,7 +284,7 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
                     }
                     break;
                 case 1:
-                    if (FUN_00172750(&record->prompts[2]) == 1)
+                    if (datIsComuEventRecordValid(&record->prompts[2]) == 1)
                     {
                         record->step = 2;
                     }
@@ -294,7 +294,7 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
                     }
                     break;
                 case 2:
-                    if (FUN_00172750(&record->prompts[3]) == 1)
+                    if (datIsComuEventRecordValid(&record->prompts[3]) == 1)
                     {
                         record->step = 3;
                     }
@@ -330,7 +330,7 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
                 switch (step)
                 {
                 case 0:
-                    if (FUN_00172750(&record->prompts[1]) == 0)
+                    if (datIsComuEventRecordValid(&record->prompts[1]) == 0)
                     {
                         K_Assert(__FILE__, 0x199);
                     }
@@ -363,24 +363,24 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
             }
             if (datIsFlagSet(FLG_COMU_REQ_BREAK_LINK) == 1)
             {
-                FUN_00172200(datGetActiveSocialLink(), 1);
+                datSetSocialLinkBrokenFlag(datGetActiveSocialLink(), 1);
             }
             if (datIsFlagSet(FLG_COMU_REQ_MEND_LINK) == 1)
             {
-                FUN_00172200(datGetActiveSocialLink(), 0);
+                datSetSocialLinkBrokenFlag(datGetActiveSocialLink(), 0);
             }
             if (evtGetCutFlag(7) == 0 || evtGetCutFlag(7) == 2)
             {
                 if (evtGetCutFlag(7) == 2)
                 {
-                    if (FUN_00172c50(&activeLink) == 0)
+                    if (datGetSecondComuEvent(&activeLink) == 0)
                     {
                         K_Assert(__FILE__, 0x1ca);
                     }
-                    FUN_00172cc0(activeLink);
-                    FUN_00172b20();
+                    datStampSocialLinkMeetDate(activeLink);
+                    datCancelScheduledComuEvent();
                 }
-                if (FUN_003c30b0() == 0)
+                if (comuSasoiCommitInvitation() == 0)
                 {
                     K_Assert(__FILE__, 0x1d0);
                 }
@@ -391,7 +391,7 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
         switch (record->kind)
         {
         case COMU_EVENT_HANGOUT:
-            func_0016e670(record->comuId);
+            datAddSocialLinkProgress(record->comuId);
             datResetSocialLinkDaysToReverse(record->comuId);
             break;
         case COMU_EVENT_RANKUP:
@@ -422,14 +422,14 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
         case COMU_EVENT_HANGOUT:
         case COMU_EVENT_RANKUP:
         case COMU_EVENT_INVITATION:
-            if (FUN_00172a50(record->comuId) == 1)
+            if (datIsRomanceSocialLink(record->comuId) == 1)
             {
-                FUN_00172ab0(record->comuId);
-                FUN_003bdbd0(record->comuId);
+                datSetLastRomanceLink(record->comuId);
+                Comu_ApplyRomanceJealousy(record->comuId);
             }
             break;
         }
-        func_0016e7a0(record->comuId, datGetDaysSinceApr5());
+        datSetSocialLinkLastMetDay(record->comuId, datGetDaysSinceApr5());
         datGetPhysicalCondition(PC_HERO);
         FUN_00172860();
         switch (record->kind)
@@ -441,10 +441,10 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
         case COMU_EVENT_BROKEN:
         case COMU_EVENT_MAX_RANK:
         case COMU_EVENT_ROMANCE_STATUS:
-            FUN_00172890();
+            datClearPendingComuEvent();
             break;
         case COMU_EVENT_INVITATION:
-            FUN_00172ae0();
+            datClearSecondComuEvent();
             break;
         default:
             K_Assert(__FILE__, 0x218);
@@ -458,17 +458,17 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
     return state != 3;
 }
 // FUN_003C3E80
-u32 func_003c3e80(ComuSasoiCandidate *event)
+u32 comuEventExecUpdate(ComuSasoiCandidate *event)
 {
   s32 answerCount;
   ComuSasoiPrompt *answer;
 
   answerCount = 0;
   if (comuEventExecStep(event, &answerCount,
-                   event->state == 2 && FUN_003bf130() == 1) == 1) {
+                   event->state == 2 && Comu_IsSequenceIdle() == 1) == 1) {
     if (answerCount != 0) {
       answer = &event->prompts[answerCount - 1];
-      FUN_003bf180(answer->eventId, answer->arg, answer->flag);
+      Comu_StartFieldEventSeq(answer->eventId, answer->variantId, answer->flag);
     }
   } else {
     return 0;
@@ -488,7 +488,7 @@ u8 *comuGetEventPlaceName(u32 placeId)
     return 0;
   }
 
-  return PTR_DAT_006a3590[index];
+  return gComuEventPlaceNames[index];
 }
 
 // FUN_003C3F80
@@ -504,7 +504,7 @@ u8* comuGetLinkTitle(s32 socialLink)
   }
   else
   {
-    result = PTR_DAT_006a38e0[socialLink];
+    result = gComuLinkTitles[socialLink];
   }
 
   return result;
@@ -523,7 +523,7 @@ u8* comuGetLinkShortName(s32 socialLink)
   }
   else
   {
-    result = PTR_DAT_006a36a0[socialLink];
+    result = gComuLinkShortNames[socialLink];
   }
 
   return result;

@@ -105,7 +105,7 @@ typedef enum EvtCustomEventKind {
 } EvtCustomEventKind;
 
 /* Bits of EvtEventWork::flags. Meaning read from the code that sets and clears each bit (w4-evtcore, reviewed). */
-#define EVT_FLAG_STOPPED          0x1      /* medium: toggled by Start in evtEventViewerUpdatePlay, which runs the pad frame stepper while it is set; the work reset (FUN_00361070) and load state 0 set it; a blocking wait in evtMainUpdateWaitFlags */
+#define EVT_FLAG_STOPPED          0x1      /* medium: toggled by Start in evtEventViewerUpdatePlay, which runs the pad frame stepper while it is set; the work reset (evtWorkReset) and load state 0 set it; a blocking wait in evtMainUpdateWaitFlags */
 #define EVT_FLAG_QUAKE_ACTIVE     0x2      /* set by the QUAKE start (evtMainPlayInstantChild), cleared every frame by evtMainEvaluateFrame and when the quake child ends */
 #define EVT_FLAG_BLUR_ACTIVE      0x4      /* medium: set by the BLUR case of evtMainPlayKeyedNode when its offsets are not both 0, cleared otherwise and every frame */
 #define EVT_FLAG_PLAY_MODE        0x8      /* set by the first update of "(ZikkiPlayMode)EventViewer" (evtEventViewerUpdateStart: flags = 8); the editor and debug paths test it clear */

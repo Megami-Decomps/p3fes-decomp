@@ -342,7 +342,7 @@ u32 sflScriptHandleStartActionsCommand(void)
 // FUN_00259EA0
 u32 sflScriptHandleSetCardValueCommand(u16 *mode)
 {
-    sflCard002584e0(*mode);
+    sflCardSetSpeed(*mode);
     return 1;
 }
 // FUN_00259ED0

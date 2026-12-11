@@ -928,16 +928,16 @@ void bpcUpdateAffinitySprites(void)
     {
         K_Assert(sBpcMainSourceFile, 0x3f1);
     }
-    match = FUN_00301ca0(unit->datUnit, 5);
+    match = datCalcHasBuffStates(unit->datUnit, 5);
     if (match != 0)
     {
-        if (FUN_00301ca0(unit->datUnit, 10) != 0)
+        if (datCalcHasBuffStates(unit->datUnit, 10) != 0)
         {
             K_Assert(sBpcMainSourceFile, 0x3f6);
         }
         work->affinityStates[0] = 1;
     }
-    else if (FUN_00301ca0(unit->datUnit, 10) != 0)
+    else if (datCalcHasBuffStates(unit->datUnit, 10) != 0)
     {
         work->affinityStates[0] = 2;
     }
@@ -946,16 +946,16 @@ void bpcUpdateAffinitySprites(void)
         work->affinityStates[0] = 0;
     }
 
-    match = FUN_00301ca0(unit->datUnit, 0x40);
+    match = datCalcHasBuffStates(unit->datUnit, 0x40);
     if (match != 0)
     {
-        if (FUN_00301ca0(unit->datUnit, 0x80) != 0)
+        if (datCalcHasBuffStates(unit->datUnit, 0x80) != 0)
         {
             K_Assert(sBpcMainSourceFile, 0x405);
         }
         work->affinityStates[1] = 1;
     }
-    else if (FUN_00301ca0(unit->datUnit, 0x80) != 0)
+    else if (datCalcHasBuffStates(unit->datUnit, 0x80) != 0)
     {
         work->affinityStates[1] = 2;
     }
@@ -964,16 +964,16 @@ void bpcUpdateAffinitySprites(void)
         work->affinityStates[1] = 0;
     }
 
-    match = FUN_00301ca0(unit->datUnit, 0x210);
+    match = datCalcHasBuffStates(unit->datUnit, 0x210);
     if (match != 0)
     {
-        if (FUN_00301ca0(unit->datUnit, 0x120) != 0)
+        if (datCalcHasBuffStates(unit->datUnit, 0x120) != 0)
         {
             K_Assert(sBpcMainSourceFile, 0x414);
         }
         work->affinityStates[2] = 1;
     }
-    else if (FUN_00301ca0(unit->datUnit, 0x120) != 0)
+    else if (datCalcHasBuffStates(unit->datUnit, 0x120) != 0)
     {
         work->affinityStates[2] = 2;
     }
@@ -1088,7 +1088,7 @@ void bpcInitEntry(BpcUnitEntry* entry, u32 unitId)
     switch (work->mode) {
     case 0:
         datUnit = unit->datUnit;
-        if (FUN_00300e90(datUnit, work->skillId) != 0) {
+        if (datCalcHasBarrierAgainstSkill(datUnit, work->skillId) != 0) {
             entry->flags |= 1;
         }
         if ((work->flags & 8) && (!(unit->datUnit->flags & UNIT_FLAG_ENEMY) ||

@@ -3257,8 +3257,8 @@ void btlTargetCalcActionResults(BtlAction* action)
             knockedDown = 0;
             stumbles = 0;
         }
-        statusFlags = FUN_00306020(skillId, user, recipient, outcome, hitKind, flags);
-        otherStatusFlags = FUN_00306510(skillId, user, recipient, outcome, hitKind, flags);
+        statusFlags = datCalcRollInflictedBadStatus(skillId, user, recipient, outcome, hitKind, flags);
+        otherStatusFlags = datCalcRollCureBadStatus(skillId, user, recipient, outcome, hitKind, flags);
         if (gBtlSkillTable[skillId].type == BTL_SKILL_TYPE_INFLICT && (gBtlSkillTable[skillId].badStatusMask & 0x80000) != 0 &&
             (statusFlags & UNIT_BADSTATUS_DEAD) == 0)
         {
@@ -3377,7 +3377,7 @@ void btlTargetCalcActionResults(BtlAction* action)
             }
             if (dead)
             {
-                text = FUN_0030b640(recipientAction->unit->datUnit, skillId);
+                text = datCalcRollInstantKillGuard(recipientAction->unit->datUnit, skillId);
                 if (text >= 0)
                 {
                     target->skillId = text;

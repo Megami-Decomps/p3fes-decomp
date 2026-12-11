@@ -542,7 +542,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             {
                 K_FldFrame_StartFieldBgm();
                 K_FldFrame_StartFieldAmbience();
-                func_0017f8d0();
+                clndAbortAction();
                 scrAllReleaseScript();
                 work->entryId = evtMainGetKeyfreeStartPos();
                 K_FldUnit_CreatePcUnits(work->entryId);
@@ -700,7 +700,7 @@ KwlnTask* K_Field_CreateRootTask(KwlnTask* parentTask, u16 majorId, u16 minorId,
     }
     else
     {
-        func_0017f8d0();
+        clndAbortAction();
         scrAllReleaseScript();
         workData->majorId = majorId;
         workData->minorId = minorId;

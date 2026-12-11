@@ -23,7 +23,7 @@ typedef struct ComuTimerWork
 } ComuTimerWork;
 
 // The pending social event record at 0095b750 (the timer sequence copies it into the social link block)
-ComuSasoiCandidate* FUN_003c1430(void);
+ComuSasoiCandidate* comuTimerGetPendingEvent(void);
 
 // 184 bytes. Work area of the RevMailSeq task
 typedef struct RevMailSeqWork
@@ -69,18 +69,18 @@ typedef struct ComuTimerSeqReq
     u32 unk_18;      // 0x18
 } ComuTimerSeqReq;
 
-// 28 bytes. Payload of adminiChangeSeq(ADMINI_SEQ_FIELD): changes the field map (K_Seq_CallField reads the five u16 as K_Field_CreateRootTask's majorId, minorId, slot 0x04, slot 0x06, altMinorId)
+// 28 bytes. Payload of adminiChangeSeq(ADMINI_SEQ_FIELD): changes the field map (K_Seq_CallField reads the five u16 as K_Field_CreateRootTask's majorId, minorId, entryId, the word at 0x06, altMinorId)
 typedef struct ComuFieldSeqReq
 {
     u16 majorId;     // 0x00
     u16 minorId;     // 0x02
-    u16 unk_04;      // 0x04
+    u16 entryId;     // 0x04. Entry marker id of the field the sequence changes to (FldRootWork.entryId: the marker the party arrives at)
     u16 unk_06;      // 0x06
     u16 altMinorId;  // 0x08. Alternate minor id, always 0 here (the field root then derives it with K_Fldrc_GetAltMinorId)
     u8 unk_0a[0x12]; // 0x0a
 } ComuFieldSeqReq;
 
-u32 FUN_003bffa0(u32* eventId, u32* argument1, u32* argument2);
+u32 comuTimerFindSchoolSceneEvent(u32* eventId, u32* argument1, u32* argument2);
 
 KwlnTask* comuTimerCreateRevMailSeqTask(KwlnTask* parent, u16 sceneResourceId);
 

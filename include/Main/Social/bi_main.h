@@ -4,10 +4,10 @@
 #include "Utils.h"
 void biMainShutdown(void);
 void biMainDraw(void);
-void func_00242320(void* work, s32 mode);
+void biSlotSetMode(void* work, s32 mode);
 void func_00242540(void* work);
-s32 func_00242a60(void);
-s32 func_00242ae0(u32 unitId);
+s32 biMainHasFreeSlot(void);
+s32 biMainHasSlotForUnit(u32 unitId);
 void func_00242c20(void* work, u32 leftValue, u32 rightValue);
 
 typedef struct BiSlot BiSlot;

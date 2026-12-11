@@ -41,7 +41,7 @@ void FUN_00248500();
 void basClearAnalyzePending(void); // bas_main.c
 void FUN_0024cf00(s32 mode);
 u32 baiMainIsActive(void);
-u32 func_00242b80();
+u32 biGetUnitScreenPos();
 void FUN_00251f40(s32 mode);
 void bppMainUpdate(void);
 u32 baiMainIsActive(void);
@@ -49,8 +49,8 @@ void func_00209540(void);
 void biMainUpdate(void);
 void func_002095a0(void);
 void func_00243150(void);
-void func_00242600(void*, u32);
-void func_00242720(void*, u32);
+void biSlotSetFirstValue(void*, u32);
+void biSlotSetSecondValue(void*, u32);
 void func_002453d0(s32);
 u32 func_00207f70(void);
 u32 func_00207fc0(void);
@@ -632,18 +632,18 @@ void FUN_001FE650(void* descriptor)
 
     desc = (BpRootEffectDesc*)descriptor;
     K_ASSERT(btlUnitFindFromId(desc->unitId) != NULL, 0x2d5);
-    if (func_00242a60() == 0)
+    if (biMainHasFreeSlot() == 0)
     {
         return;
     }
     resource = biMainAllocSlot();
-    if (desc->flags & 1) func_00242320(resource, 0);
-    else if (desc->flags & 2) func_00242320(resource, 1);
-    else if (desc->flags & 4) func_00242320(resource, 3);
-    else if (desc->flags & 8) func_00242320(resource, 2);
+    if (desc->flags & 1) biSlotSetMode(resource, 0);
+    else if (desc->flags & 2) biSlotSetMode(resource, 1);
+    else if (desc->flags & 4) biSlotSetMode(resource, 3);
+    else if (desc->flags & 8) biSlotSetMode(resource, 2);
     biSlotSetUnit(resource, desc->unitId);
-    if (desc->flags & 0x10) func_00242600(resource, desc->value0);
-    if (desc->flags & 0x20) func_00242720(resource, desc->value1);
+    if (desc->flags & 0x10) biSlotSetFirstValue(resource, desc->value0);
+    if (desc->flags & 0x20) biSlotSetSecondValue(resource, desc->value1);
     if (desc->flags & 0x40) func_00242a30(resource);
     level = desc->level;
     if (level > 1)
@@ -795,7 +795,7 @@ u32 bpRoot001feb30(void)
 // FUN_001feb50
 s32 bpRoot001feb50(u32 unitId)
 {
-    return func_00242ae0(unitId);
+    return biMainHasSlotForUnit(unitId);
 }
 
 
@@ -976,7 +976,7 @@ u32 bpRootIsAnyTutorialPending(void)
 // FUN_001fef10
 u32 bpRoot001fef10(u32 unitId, RwV2d* screenPosition)
 {
-    return func_00242b80(unitId, screenPosition);
+    return biGetUnitScreenPos(unitId, screenPosition);
 }
 
 

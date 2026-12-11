@@ -17,7 +17,7 @@ typedef struct ComuSasoiRule
     u8 comuId;       // 0x00
     u8 minLevel;     // 0x01
     u8 maxLevel;     // 0x02
-    u8 unk_03;       // 0x03
+    u8 pad_03;       // 0x03. Padding (0 in all 105 rows)
     u16 introLine;   // 0x04: first message of the invitation
     u16 introSecond; // 0x06: second argument of the opening evtMessageWindowRequest
     u16 acceptLine;  // 0x08: reply when the hero accepts
@@ -41,20 +41,20 @@ typedef struct ComuClassEvent
 {
     u8 month;
     u8 day;
-    u8 unk02[2];
+    u8 pad_02[2];   // 0x02. Padding (0 in all 69 rows)
     s32 afternoon;  // 0 = the morning period (time 2), nonzero = the afternoon (time 4)
     u16 eventId;
     u8 arg1;
     u8 arg2;
 } ComuClassEvent;
 
-// Three halfwords copied together by the invitation builder (003BE410, 003BE4B8, FUN_003be2a0). Retail copies them as halfwords
+// Three halfwords copied together by the invitation builder (003BE410, 003BE4B8, Comu_BuildEventCandidate). Retail copies them as halfwords
 // and, for one source table, clears the byte at 0x05 afterwards.
 typedef struct ComuSasoiPrompt
 {
-    s16 messageId; // 0x00. The event number comuGetEventPlaceName maps to a name is its low byte (callers narrow it to u8; DatSocialEventRecord calls that byte kind)
-    u16 eventId;   // 0x02. Event started when this prompt is chosen (FUN_003bf180's first argument; retail reads it with lhu)
-    u8 arg;        // 0x04
+    s16 placeId;   // 0x00. Place id of the prompt: its low byte indexes the 42 event place names (comuGetEventPlaceName; callers narrow it to u8; DatSocialEventRecord calls that byte kind), 255 = no prompt
+    u16 eventId;   // 0x02. Event started when this prompt is chosen (Comu_StartFieldEventSeq's first argument; retail reads it with lhu)
+    u8 variantId;  // 0x04. Event variant the prompt starts (rank * 10 + 10 for the rank-up prompts, 1..20 for the romance status prompts)
     u8 flag;       // 0x05
 } ComuSasoiPrompt;
 typedef char ComuSasoiPrompt_sizeof[(sizeof(ComuSasoiPrompt) == 6) ? 1 : -1];
@@ -70,13 +70,13 @@ typedef struct ComuSasoiPair
 typedef struct ComuSasoiEntry
 {
     u8 comuId;                  // 0x00
-    u8 unk_01;                  // 0x01
+    u8 pad_01;                  // 0x01. Padding (0 in all 104 entries)
     ComuSasoiPrompt prompts[2]; // 0x02. Copied into the candidate's first two prompts
     u16 values[5];              // 0x0e. Copied into ComuSasoiCandidate.values
 } ComuSasoiEntry;
 typedef char ComuSasoiEntry_sizeof[(sizeof(ComuSasoiEntry) == 0x18) ? 1 : -1];
 
-// Invitation tables of the comu table (ComuTable.sasoi, returned by FUN_003bdd50)
+// Invitation tables of the comu table (ComuTable.sasoi, returned by Comu_GetSasoiState)
 typedef struct ComuSasoiState
 {
     ComuSasoiEntry* entries; // 0x00
@@ -91,9 +91,9 @@ typedef struct ComuSasoiState
 typedef enum ComuEventKind {
     COMU_EVENT_HANGOUT = 0,        /* The rank-table hangout prompts use event 840; the executor advances hangout progress. */
     COMU_EVENT_RANKUP = 1,         /* The level prompts use the link's own event with variant (rank + 1) * 10. */
-    COMU_EVENT_RANKUP_RECORD = 2,  /* low: the ladder returns it when a rank-up is ready and the record's flags (FUN_003be1c0) hold; the prompt comes from the record table (comuFindRecordPrompt) */
-    COMU_EVENT_REVERSED = 3,       /* medium: the link is reversed or pending (FUN_001717c0); promptsKind3[link]; no route reaches it */
-    COMU_EVENT_BROKEN = 4,         /* medium: the link is broken (FUN_00172160); promptsKind4[link] */
+    COMU_EVENT_RANKUP_RECORD = 2,  /* low: the ladder returns it when a rank-up is ready and the record's flags (Comu_RankRecordPending) hold; the prompt comes from the record table (comuFindRecordPrompt) */
+    COMU_EVENT_REVERSED = 3,       /* medium: the link is reversed or pending (datIsSocialLinkReversedOrPending); promptsKind3[link]; no route reaches it */
+    COMU_EVENT_BROKEN = 4,         /* medium: the link is broken (datIsSocialLinkBroken); promptsKind4[link] */
     COMU_EVENT_MAX_RANK = 5,       /* medium: rank 10; the closing prompt of copy0; only the countdown is reset */
     COMU_EVENT_ROMANCE_STATUS = 6, /* Event 823: relationship prompts indexed by link and status tier in Comu_BuildEventCandidate. */
     COMU_EVENT_INVITATION = 7,     /* Invitation rows use events 840 or 850; the closing step sets FLG_COMU_INVITED_BASE + link. */
@@ -107,18 +107,18 @@ typedef enum ComuEventState {
     COMU_EVENT_STATE_DONE = 3,      /* finish: the kind's closing flags, days-to-reverse reset, the link's rank-up handling */
 } ComuEventState;
 
-// Invitation record of one candidate link (0x38 bytes, filled by FUN_003be8e0 through FUN_003be2a0).
+// Invitation record of one candidate link (0x38 bytes, filled by Comu_BuildLinkEventCandidate through Comu_BuildEventCandidate).
 typedef struct ComuSasoiCandidate
 {
     u8 comuId;                  // 0x00
-    u8 socialLink;              // 0x01. Social link of the spot FUN_003be020 picked (kind 0): comuEventExecStep passes it to datSetActiveSocialLink / datSocialLinkLevelIsNotZero
+    u8 socialLink;              // 0x01. Social link of the spot Comu_FillSpotLink picked (kind 0): comuEventExecStep passes it to datSetActiveSocialLink / datSocialLinkLevelIsNotZero
     u8 kind;                    // 0x02. ComuEventKind
     u8 unk_03;
     s32 promptCount;            // 0x04: valid entries of prompts
     u8 step;                    // 0x08. Progress through the kind's steps (comuEventExecStep), 4 when finished
     u8 unk_09[3];               // 0x09
     s32 state;                  // 0x0c. ComuEventState (comuEventExecStep)
-    u32 mode;                   // 0x10. FUN_00172a20 sets it on the pending record, FUN_00172a30 tests it for 1
+    u32 mode;                   // 0x10. datSetPendingComuEventMode sets it on the pending record, datIsPendingComuEventMode1 tests it for 1
     u16 values[5];              // 0x14
     ComuSasoiPrompt prompts[4]; // 0x1e
     u8 unk_36[2];               // 0x36
@@ -129,8 +129,8 @@ typedef char ComuSasoiCandidate_sizeof[(sizeof(ComuSasoiCandidate) == 0x38) ? 1 
 typedef struct ComuSasoiRankRow
 {
     ComuSasoiPrompt prompts[2]; // 0x00
-    u8 spotLink;                // 0x0c. 0 when the row has no spot
-    u8 unk_0d;                  // 0x0d
+    u8 spotLink;                // 0x0c. Link whose spot the rank also unlocks: 0 in all 2,160 shipped rows (the spot path is dead in the shipped data)
+    u8 pad_0d;                  // 0x0d. Padding (0 in all 2,160 rows)
 } ComuSasoiRankRow;
 typedef char ComuSasoiRankRow_sizeof[(sizeof(ComuSasoiRankRow) == 14) ? 1 : -1];
 
@@ -183,9 +183,9 @@ typedef char ComuFixedOuting_sizeof[(sizeof(ComuFixedOuting) == 3) ? 1 : -1];
 typedef char ComuRandomOuting_sizeof[(sizeof(ComuRandomOuting) == 5) ? 1 : -1];
 typedef char ComuOutingAgenda_sizeof[(sizeof(ComuOutingAgenda) == 0x20) ? 1 : -1];
 
-const ComuOutingAgenda* FUN_003bdd40(void);
-u32 FUN_003bf200(s32 month, s32 day, s32 targetMonth, s32 targetDay);
-u32 FUN_003bf270(s32 month, s32 day, s32 startMonth, s32 startDay, s32 endMonth, s32 endDay);
-u32 FUN_003bea20(s32 promptIndex, const ComuSasoiCandidate* entry);
+const ComuOutingAgenda* Comu_GetOutingAgenda(void);
+u32 Comu_DateMatchesOrCondition(s32 month, s32 day, s32 targetMonth, s32 targetDay);
+u32 Comu_IsDateInRange(s32 month, s32 day, s32 startMonth, s32 startDay, s32 endMonth, s32 endDay);
+u32 Comu_GetPromptPlaceId(s32 promptIndex, const ComuSasoiCandidate* entry);
 
 #endif

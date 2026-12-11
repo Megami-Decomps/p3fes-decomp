@@ -3,6 +3,11 @@
 # function that is not listed, a count above its line, and a stale line (the function agrees now, or fewer sites remain).
 AfPackCreate | 1
 AfPackUpdate | 1
+Comu_CollectCallLinks | 2
+Comu_GetCancelledPlanPenaltyDays | 1
+Comu_GetFlagChangeTable | 1
+Comu_GetPhysicalConditionTable | 1
+Comu_ListArcanaPersonas | 2
 FldRc_ScaleMaterialColors | 1
 H_Cursor_CreateTask | 1
 H_Cursor_SetColor | 1
@@ -78,12 +83,16 @@ comuDataGetLinkType | 1
 comuGetEventPlaceName | 3
 comuGetLinkTitle | 1
 comuTimerCreateProcessTask | 1
+datApplyPendingSocialLinkRankUp | 2
 datCalcGetBuffLevel | 1
 datCalcGetTotalStat | 2
 datCalcGetWeaponId | 1
 datFindRequestSlot | 1
+datGetItemEquipMask | 1
 datGetItemName | 1
 datGetScenarioMode | 1
+datHasSavedEquipment | 1
+datIsComuEventRecordValid | 1
 datPersonaGetHeroPersonaById | 5
 datPersonaInit | 1
 datPsModelGetAmbientColor | 1
@@ -95,17 +104,11 @@ fclMiscShowMessage | 2
 frFontSetListSlot | 1
 func_0010a240 | 1
 func_00116f10 | 1
-func_001712d0 | 1
 func_001720c0 | 1
-func_001725a0 | 2
-func_00172750 | 1
-func_00177a40 | 1
 func_0018f0a0 | 1
 func_001a5aa0 | 2
 func_001fb4b0 | 1
-func_001fc720 | 1
 func_0020ac90 | 2
-func_0020c7b0 | 1
 func_0020cc80 | 1
 func_0021e170 | 1
 func_00283fe0 | 1
@@ -129,11 +132,6 @@ func_003952c0 | 1
 func_0039f350 | 1
 func_003af770 | 1
 func_003b0c20 | 1
-func_003bd890 | 1
-func_003bd8a0 | 1
-func_003bdbb0 | 1
-func_003beca0 | 2
-func_003bee80 | 2
 func_0041c180 | 1
 func_00464020 | 1
 func_00464120 | 1
@@ -202,6 +200,7 @@ nmMesWindowOpenCurrent | 2
 nmMesWindowQueueCurrentChoice | 2
 nmMesWindowRequestCurrentMessage | 1
 nmMesWindowSetCurrentValue | 2
+pbTryAutoHeal | 1
 primAxisLine3D | 2
 primQuad3D | 1
 printf | 2
@@ -209,6 +208,7 @@ psModelIsReady | 1
 psModelSetPersona | 1
 pscModelBuildTileVertices | 1
 pscModelDraw | 3
+pscModelInitQuadVertices | 1
 pscModelPanelScale | 2
 pscModelSetSpriteScale | 1
 resrcMngCreateRes | 1

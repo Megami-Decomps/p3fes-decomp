@@ -71,6 +71,8 @@ DatUnitEc* datUnitCreateEc(u16 encountId)
 }
 #pragma pop
 
+/* Adds an enemy to an enemy-encounter unit group: initialises the first of the six slots whose id is 0 as
+ * UNIT_GENUS_EC unit of the id and counts it; asserts the group is an EC group, has room, and that a slot was found. */
 // FUN_002ff540
 DatUnit* datUnitEcAddEnemy(DatUnitEc* ec, u16 id)
 {
@@ -222,7 +224,7 @@ u32 datUnitInit(DatUnit* unit, u8 genus, u16 id)
  * For the PC genus changes the party member's fatigue counter and physical condition (datGetFatigueCounter,
  * datSetPhysicalCondition). */
 // FUN_002ffb00
-u16 func_002ffb00(DatUnitGenusBase* genusBase)
+u16 datUnitUpdatePcFatigue(DatUnitGenusBase* genusBase)
 {
     u16 pcId;
     s32 condition;

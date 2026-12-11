@@ -25,9 +25,9 @@ typedef enum McMessageId
     MC_MSG_LOAD_FAILED            = 14, /* 'Load failed.' */
     MC_MSG_CHECKING_CARD          = 15, /* 'Checking memory card (8MB)' */
     MC_MSG_NO_CARD_START_ANYWAY   = 16, /* 'No memory card ... Start the game anyway?' (yes / no) */
-    MC_MSG_SAVE_NEW_CYCLE_PROMPT  = 17, /* 'Save new cycle data?' (datCalendar.c func_00188900 shows 0x11) */
+    MC_MSG_SAVE_NEW_CYCLE_PROMPT  = 17, /* 'Save new cycle data?' (datCalendar.c clndUpdateGameClearDrawTask shows 0x11) */
     MC_MSG_CYCLE_NOTICE           = 18, /* 'Some data from the previous cycle will be carried over to the new game ...' */
-    MC_MSG_RETURN_TO_TITLE_PROMPT = 19, /* 'Return to the title screen without saving the new cycle data?' (datCalendar.c func_00188900 shows 0x13) */
+    MC_MSG_RETURN_TO_TITLE_PROMPT = 19, /* 'Return to the title screen without saving the new cycle data?' (datCalendar.c clndUpdateGameClearDrawTask shows 0x13) */
     MC_MSG_DATA_CORRUPT           = 20, /* 'Data is corrupt and cannot be loaded.' (the load CRC check error) */
     MC_MSG_NO_SPACE_START_ANYWAY  = 21, /* 'Insufficient free space ... Start the game anyway?' */
     MC_MSG_NOTICE_22              = 22, /* low: a row of Japanese notice text, kind 0 (no input), 5 lines, mentioning "PlayStation 2" (the retail table; the texts are in the game's own encoding and were not decoded); h_fileSetup.c's save task shows it with mcShowMessage. w6-sys proposes (low, not applied: its "blank text" reading is wrong, the retail row is not empty) MC_MSG_DISC_CHECK_START: the disc check shows it first, then polls the drive for the first disc's boot file (hmallocUpdateTstDvdChkDrawTask state 1): the start of the disc check */

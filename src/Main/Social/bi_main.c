@@ -81,8 +81,8 @@ f32 cosf(f32 angle);
 f32 sinf(f32 angle);
 int sprintf(char*, const char*, ...);
 u32 strlen(const char*);
-void func_00242840(void* glyphs, s32 capacity, s32 value);
-f32 func_00242950(s32 value);
+void biSetDigitFrames(BiGlyph* glyphs, s32 capacity, s32 value);
+f32 biGetNumberWidth(s32 value);
 
 
 
@@ -90,7 +90,7 @@ f32 func_00242950(s32 value);
 
 
 
-void func_002428f0(void* glyph, s32 digit);
+void biSetDigitFrame(BiGlyph* glyph, s32 digit);
 
 
 
@@ -725,7 +725,7 @@ void biMainUpdate(void)
             }
             if (slot->flags & BI_SLOT_NUMERIC_0) {
                 frame = bpTexGetFrame(atlas, 0x2E);
-                x = screen.x - (func_00242950((s32) slot->firstValue) / 2.0f);
+                x = screen.x - (biGetNumberWidth((s32) slot->firstValue) / 2.0f);
                 y = screen.y - (f32) (frame->height / 2);
                 if ((slot->flags & BI_SLOT_RANGE) && (slot->leftValue < (slot->rightValue - 1))) {
                     holdEnd = 0xE;
@@ -806,7 +806,7 @@ void biMainUpdate(void)
             }
             if (slot->flags & BI_SLOT_NUMERIC_1) {
                 frame = bpTexGetFrame(atlas, 0x2E);
-                x = screen.x - (func_00242950((s32) slot->secondValue) / 2.0f);
+                x = screen.x - (biGetNumberWidth((s32) slot->secondValue) / 2.0f);
                 y = screen.y - (f32) (frame->height / 2);
                 for (digit = 0; digit < (s32) slot->secondLength; digit++) {
                     if (slot->age < digit) {
@@ -1055,7 +1055,7 @@ BiSlot* biMainAllocSlot(void)
 
 /* Chooses the sprite layout (mode 0..3) of a battle info slot. */
 // FUN_00242320
-void func_00242320(void* work, s32 mode)
+void biSlotSetMode(void* work, s32 mode)
 {
     BiSlot* slot;
     void* renderContext;
@@ -1139,11 +1139,11 @@ void func_00242540(void* work)
 }
 #pragma optimization_level 2
 
-/* Removing this loses func_00242600 (MATCH nd0 -> MISMATCH nd208), newly over-window 284/288 -> 300/288; loses func_00242720 (MATCH nd0 -> MISMATCH nd208), newly over-window 284/288 -> 300/288 - measured W161. */
+/* Removing this loses biSlotSetFirstValue (MATCH nd0 -> MISMATCH nd208), newly over-window 284/288 -> 300/288; loses biSlotSetSecondValue (MATCH nd0 -> MISMATCH nd208), newly over-window 284/288 -> 300/288 - measured W161. */
 #pragma optimization_level 1
 /* Sets the first number shown by a battle info slot (sign, up to 99999). */
 // FUN_00242600
-void func_00242600(void* work, s32 value)
+void biSlotSetFirstValue(void* work, s32 value)
 {
     BiSlot* slot;
     char digits[256];
@@ -1175,12 +1175,13 @@ void func_00242600(void* work, s32 value)
     glyphs = slot->firstDigits;
     capacity = 5;
     displayValue = slot->firstValue;
-    func_00242840(glyphs, capacity, displayValue);
+    biSetDigitFrames(glyphs, capacity, displayValue);
 }
 
 /* Sets the second number shown by a battle info slot. */
+// Provisional name: ran once (r2-engui sf-a2, flip 1472) but no picture shows what second number it displays (the body is the twin of the first-value setter)
 // FUN_00242720
-void func_00242720(void* work, s32 value)
+void biSlotSetSecondValue(void* work, s32 value)
 {
     BiSlot* slot;
     char digits[256];
@@ -1212,12 +1213,12 @@ void func_00242720(void* work, s32 value)
     glyphs = slot->secondDigits;
     capacity = 5;
     displayValue = slot->secondValue;
-    func_00242840(glyphs, capacity, displayValue);
+    biSetDigitFrames(glyphs, capacity, displayValue);
 }
 #pragma optimization_level 2
 
 // FUN_00242840
-void func_00242840(void* glyphs, s32 capacity, s32 value)
+void biSetDigitFrames(BiGlyph* glyphs, s32 capacity, s32 value)
 {
     char digits[256];
     s32 i;
@@ -1227,18 +1228,18 @@ void func_00242840(void* glyphs, s32 capacity, s32 value)
     length = strlen(digits);
     K_ASSERT(capacity >= length, 0x645);
     for (i = 0; i < length; i++) {
-        func_002428f0(&((BiGlyph*)glyphs)[i], digits[i] - '0');
+        biSetDigitFrame(&glyphs[i], digits[i] - '0');
     }
 }
 
 // FUN_002428F0
-void func_002428f0(void* glyph, s32 digit)
+void biSetDigitFrame(BiGlyph* glyph, s32 digit)
 {
     bpTexSetQuadFrame(glyph, bpTexGetFrame(bpResGetTexture(1), digit + 0x2e));
 }
 
 // FUN_00242950
-f32 func_00242950(s32 value)
+f32 biGetNumberWidth(s32 value)
 {
     char digits[256];
     s32 length;
@@ -1266,14 +1267,14 @@ void biSlotSetUnit(BiSlot* slot, u32 unitId)
     slot->unitId = unitId;
 }
 
-/* Removing this loses func_00242a60 (MATCH nd0 -> MISMATCH nd18) - measured W161. */
+/* Removing this loses biMainHasFreeSlot (MATCH nd0 -> MISMATCH nd18) - measured W161. */
 #pragma optimization_level 1
-/* measured: func_00242a60 nd 53 -> 0; hoist the typed slot size and test the inactive bit. */
+/* measured: biMainHasFreeSlot nd 53 -> 0; hoist the typed slot size and test the inactive bit. */
 #pragma push
 #pragma optimization_level 2
 #pragma opt_loop_invariants on
 // FUN_00242A60
-s32 func_00242a60(void)
+s32 biMainHasFreeSlot(void)
 {
     s32 i;
     BiMainWork* work;
@@ -1291,12 +1292,12 @@ s32 func_00242a60(void)
 #pragma optimization_level 2
 
 #pragma optimization_level 1
-/* measured: func_00242ae0 nd 66 -> 0; hoist the typed slot size and test the inactive bit. */
+/* measured: biMainHasSlotForUnit nd 66 -> 0; hoist the typed slot size and test the inactive bit. */
 #pragma push
 #pragma optimization_level 2
 #pragma opt_loop_invariants on
 // FUN_00242AE0
-s32 func_00242ae0(u32 unitId)
+s32 biMainHasSlotForUnit(u32 unitId)
 {
     s32 i;
     BiMainWork* work;
@@ -1317,7 +1318,7 @@ s32 func_00242ae0(u32 unitId)
 #pragma optimization_level 2
 
 // FUN_00242B80
-u32 func_00242b80(u16 unitId, RwV2d* screenPosition)
+u32 biGetUnitScreenPos(u16 unitId, RwV2d* screenPosition)
 {
     void* unit;
     RwV3d projected;

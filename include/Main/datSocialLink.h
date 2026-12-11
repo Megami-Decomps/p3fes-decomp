@@ -30,7 +30,7 @@ typedef struct DatLinkPicks
 } DatLinkPicks;
 
 // The social link block of DatHeroStatus (DatHeroStatus.socialLink, 0x508 bytes starting at 0x14): save chunk 3 stores it whole,
-// datInitSocialLink clears it. datGetActiveSocialLinkPtr() returns its address.
+// datInitSocialLink clears it. datGetSocialLinkBlock() returns its address.
 typedef struct DatSocialLinkBlock
 {
     s16 activeSocialLink;          // 0x000
@@ -44,10 +44,10 @@ typedef struct DatSocialLinkBlock
     u16 status[SOCIAL_LINK_COUNT];                // 0x1a6
     u8 unk_1e2[2];                 // 0x1e2
     ComuSasoiCandidate event_1e4;  // 0x1e4. The pending event record: the comu timer sequence copies it as a whole, the scene boot decoder runs it
-    u8 eventFlag;                  // 0x21c. Set with eventPersonaId and eventDays when the event is armed
+    u8 lastRomanceValid;           // 0x21c. 1 once a romance link has been remembered (set by datSetLastRomanceLink with lastRomanceLink and lastRomanceDay)
     u8 unk_21d;                    // 0x21d
-    s16 eventPersonaId;            // 0x21e
-    s16 eventDays;                 // 0x220. Day count since Apr 5 the event was armed
+    s16 lastRomanceLink;           // 0x21e. Id of the romance link (6..11) the hero last spent time with
+    s16 lastRomanceDay;            // 0x220. Day count since Apr 5 of that meeting
     u8 unk_222[2];                 // 0x222
     DatLinkPicks linkPicks;        // 0x224
     ComuSasoiCandidate event_248;  // 0x248. Second scene boot record
@@ -76,31 +76,31 @@ typedef struct DatSocialLinkGlobalView
     s16 lastMetDay[SOCIAL_LINK_COUNT];        // 0x12a. Day count since Apr 5, 0 if never met
 } DatSocialLinkGlobalView;
 
-s32 FUN_00172160(s32 socialLink);
+s32 datIsSocialLinkBroken(s32 socialLink);
 
 // g_data.c: the block of the active social link, and the pending event record kept at 00836458
-DatSocialLinkBlock* datGetActiveSocialLinkPtr(void);
-ComuSasoiCandidate* FUN_00172990(void);
+DatSocialLinkBlock* datGetSocialLinkBlock(void);
+ComuSasoiCandidate* datGetPendingComuEvent(void);
 s8 datGetSocialLinkLevel(s16 socialLink);
 s8 datGetSocialLinkArcana(s16 socialLink);
 s32 datFindHeroPersonaForSocialLink(s16 socialLink, u32* personaId);
 u32 datIsSocialLinkIdValid(s16 socialLink);
 void datSetSocialLinkLevel(s16 socialLink, s8 level);
 s32 datFindDueDayEvent(s32* outSlot);
-void FUN_00172e50(s32 slot, s32 owner, s32 amount);
-void func_0016dfb0(s16 socialLink);
-s32 func_0016e850(s16 socialLink);
-s32 FUN_001717c0(s32 socialLink);
-void FUN_00173040(s32 slot);
+void datRegisterDayEvent(s32 slot, s32 owner, s32 amount);
+void datStartSocialLink(s16 socialLink);
+s32 datGetDaysSinceSocialLinkMet(s16 socialLink);
+s32 datIsSocialLinkReversedOrPending(s32 socialLink);
+void datClaimDayEventRewards(s32 slot);
 void datSetActiveSocialLink(s16 activeSocialLink);
 s16 datGetActiveSocialLink(void);
 u32 datSocialLinkLevelIsNotZero(s16 socialLink);
-void FUN_001728d0(const ComuSasoiCandidate* values);
-s32 FUN_00172a30(void);
+void datSetPendingComuEvent(const ComuSasoiCandidate* values);
+s32 datIsPendingComuEventMode1(void);
 s32 datHasPendingComuEvent(void);
-s32 FUN_00172660(s32 socialLink);
-void FUN_00172cc0(s32 socialLink);
-s32 FUN_00172a50(s16 value);
-void FUN_00172b80(s32 month, s32 day, const ComuSasoiCandidate* record, s32 flag);
+s32 datHasPendingSocialLinkRankUp(s32 socialLink);
+void datStampSocialLinkMeetDate(s32 socialLink);
+s32 datIsRomanceSocialLink(s16 value);
+void datScheduleComuEvent(s32 month, s32 day, const ComuSasoiCandidate* record, s32 flag);
 
 #endif

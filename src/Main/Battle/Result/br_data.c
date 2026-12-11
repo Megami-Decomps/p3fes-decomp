@@ -799,7 +799,7 @@ u32 func_001fc590(DatUnit* unit, DatUnit* target)
     if (datCalcIsDead(target, 0) != 0)
     {
         if ((unit->flags & UNIT_FLAG_ENEMY) == 0)
-            result = func_001fc870((u8*)unit, target);
+            result = pbAddFriendExpFromEnemy((u8*)unit, target);
         datCalcClearBadStatus(target, UNIT_BADSTATUS_POISON);
         datCalcSetBadStatus(target, UNIT_BADSTATUS_DEAD);
     }

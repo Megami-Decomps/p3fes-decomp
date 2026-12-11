@@ -5,7 +5,7 @@
 
 /* Set to 1 by the memory-card process (mcProc) once a save file it read passes its check and is applied; cleared before a new mcProc. */
 extern u32 gMcSaveLoaded;                   // 007cdffc
-/* While set, the memory-card paths name the other game's save folder (BASLUS-21569) and g_data_2 extracts through FUN_0017a430. */
+/* While set, the memory-card paths name the other game's save folder (BASLUS-21569) and g_data_2 extracts through datApplySaveChunkToExternal. */
 extern s32 gMcOtherGameSaveMode;            // 007ce00c
 
 /* The slot scan has already run (h_memcard's scan sets it; op_root sets it after its save step) and is skipped afterwards. */

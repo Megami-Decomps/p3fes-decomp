@@ -188,8 +188,8 @@ u32 RpRandom(void);
 } while (0)
 u32 datSocialLinkLevelIsNotZero(s16 socialLink);
 void datAddSocialLinkExp(s16 socialLink, s32 amount);
-void func_0016dfb0(s16 socialLink);
-s32 FUN_00172660(s32 socialLink);
+void datStartSocialLink(s16 socialLink);
+s32 datHasPendingSocialLinkRankUp(s32 socialLink);
 
 float gFloat0p8;
 float gFclShopDimAlphaScale;
@@ -211,7 +211,7 @@ extern float cosf(float);
 void nmListDestroyContext(NmContext* ctx);
 u32 datGetScenarioMode(void);
 u16 datPersonaGetEquippedHeroPersonaId(void);
-f32 func_00171510(s16 row, s16 column);
+f32 datGetRankScale(s16 row, s16 column);
 u8 datGetEquipmentRank(s16 pcId, s32 equipmentIdx);
 
 
@@ -344,7 +344,7 @@ NmContext *fclShopCreateStockSnapshotList(s32 title, s32 alt, u32 options);
 
 
 /* The calendar insert receives the raw slot word and returns a success flag. */
-s32 FUN_0017c4e0();
+s32 datAddRequest();
 
 
 
@@ -407,7 +407,7 @@ s32 FUN_0017c4e0();
 
 
 
-void FUN_001725a0(u64 socialLink);
+void datApplyPendingSocialLinkRankUp(u64 socialLink);
 extern const char* datGetItemName(s16 id, s16 rank);
 void itfMesMngSetVariableText(s32 windowIndex, s32 slot, const void *text);
 void itfMesMngSetVariable(s32 windowIndex, s32 slot, s32 value, u32 format);
@@ -1940,10 +1940,10 @@ float gFclShopDimAlphaScale;
 float gFclShopPanelAlphaScale;
 float gDegToRad;
 extern s32 gFclShopSlotCount;
-extern u32 func_0017d7b0(void);
+extern u32 datGetNewGameCycle(void);
 u32 gFclScriptShopMode;
-extern u32 FUN_0017d610(u32 index);
-extern void dat0017d6d0(s32 index, void *date);
+extern u32 datRefreshShopStock(u32 index);
+extern void datGetShopStockPrevious(s32 index, void *date);
 
 
 
@@ -2657,7 +2657,7 @@ s32 fclShopGetLinkRankMessageId(s32 shopIndex, s32 index)
     return result;
 }
 
-// Provisional name: the meaning of FUN_00172660 (exp reached the next rank) is read from a local named `reached` in comuFunction.c and from the caller flow; the whole shop rank-up flow is unreachable in FES
+// Provisional name: the meaning of datHasPendingSocialLinkRankUp (exp reached the next rank) is read from a local named `reached` in comuFunction.c and from the caller flow; the whole shop rank-up flow is unreachable in FES
 // FUN_003F1470
 u32 fclShopHasLinkRankUp(s32 shopIndex)
 {
@@ -2679,7 +2679,7 @@ u32 fclShopHasLinkRankUp(s32 shopIndex)
     if (datSocialLinkLevelIsNotZero(socialLink) == 0) {
         return 0;
     }
-    return FUN_00172660(socialLink);
+    return datHasPendingSocialLinkRankUp(socialLink);
 }
 
 // Provisional name: the shop social-link flow is unreachable in FES (links 15 / 3 / 2 never start), so the role is read from the code only
@@ -2702,9 +2702,9 @@ void fclShopAdvanceSocialLink(s32 shopIndex)
         return;
     }
     if (datSocialLinkLevelIsNotZero(socialLink) != 0) {
-        FUN_001725a0(socialLink);
+        datApplyPendingSocialLinkRankUp(socialLink);
     } else {
-        func_0016dfb0(socialLink);
+        datStartSocialLink(socialLink);
     }
 }
 
@@ -2777,7 +2777,7 @@ u32 fclShopAddItem(u32 itemId, s32 amount)
     key.high = 0;
     {
         s16 count = amount;
-        FUN_0017d1a0(key, itemId & 0xffff, count);
+        datSubPairCounter(key, itemId & 0xffff, count);
     }
     return result;
 }
@@ -2957,7 +2957,7 @@ void fclShopMakeItemFromId(FclShopItem *item,u32 itemId)
       item->effect = 0x82;
       break;
     case FCL_SHOP_CAT_FOOTWEAR:
-      func_001714f0(record->half[6]);
+      datGetEffectPricingRow(record->half[6]);
       item->attrs = fclShopPackItemAttrs(record->word[1]);
       item->price = record->word[4];
       item->stat[3] = record->half[4];
@@ -3053,12 +3053,12 @@ u32 fclShopMakeItemFromEquipSlot(s32 pcId, FclShopItem *item, s32 slot)
         s16 rankTable;
         s8 rank;
         item->effect = datGetEquipmentEffect(pcId, slot);
-        effect = (const FclShopEffectPricing *)func_001714f0(item->effect);
+        effect = (const FclShopEffectPricing *)datGetEffectPricingRow(item->effect);
         item->kind = datGetEquipmentRank(pcId, slot);
         item->attrs = fclShopPackItemAttrs(def->categoryMask);
         rankTable = def->rankTable;
         rank = (s8)item->kind;
-        rankScale = func_00171510(rankTable, rank);
+        rankScale = datGetRankScale(rankTable, rank);
         item->price = fclShopApplyEquipmentPrice(def->price, effect, rankScale);
         item->stat[0] = datGetEquipmentAttack(pcId, slot);
         item->stat[1] = datGetEquipmentAccuracy(pcId, slot);
@@ -3071,12 +3071,12 @@ u32 fclShopMakeItemFromEquipSlot(s32 pcId, FclShopItem *item, s32 slot)
         s16 rankTable;
         s8 rank;
         item->effect = datGetEquipmentEffect(pcId, slot);
-        effect = (const FclShopEffectPricing *)func_001714f0(item->effect);
+        effect = (const FclShopEffectPricing *)datGetEffectPricingRow(item->effect);
         item->kind = datGetEquipmentRank(pcId, slot);
         item->attrs = fclShopPackItemAttrs(def->categoryMask);
         rankTable = def->rankTable;
         rank = (s8)item->kind;
-        rankScale = func_00171510(rankTable, rank);
+        rankScale = datGetRankScale(rankTable, rank);
         item->price = fclShopApplyEquipmentPrice(def->price, effect, rankScale);
         item->stat[2] = datGetEquipmentDefense(pcId, slot);
         break;
@@ -3088,12 +3088,12 @@ u32 fclShopMakeItemFromEquipSlot(s32 pcId, FclShopItem *item, s32 slot)
         s16 rankTable;
         s8 rank;
         item->effect = datGetEquipmentEffect(pcId, slot);
-        effect = (const FclShopEffectPricing *)func_001714f0(item->effect);
+        effect = (const FclShopEffectPricing *)datGetEffectPricingRow(item->effect);
         item->kind = datGetEquipmentRank(pcId, slot);
         item->attrs = fclShopPackItemAttrs(def->categoryMask);
         rankTable = def->rankTable;
         rank = (s8)item->kind;
-        rankScale = func_00171510(rankTable, rank);
+        rankScale = datGetRankScale(rankTable, rank);
         item->price = fclShopApplyEquipmentPrice(def->price, effect, rankScale);
         item->stat[3] = datGetEquipmentEvasion(pcId, slot);
         break;
@@ -3355,7 +3355,7 @@ u32 fclShopAddStockRowItems(NmContext *owner, const FclShopStockRow *stock, u32 
                     u16 generation = gFclShopStockGeneration;
                     key.parts.low = fclShopGetMode();
                     key.parts.high = generation;
-                    if (FUN_0017d060(key, id, entry->limit)->remaining == 0) {
+                    if (datSetPairCounter(key, id, entry->limit)->remaining == 0) {
                         row->flags |= FCL_SHOP_ROW_LIMIT_REACHED;
                     }
                 }
@@ -3423,7 +3423,7 @@ u32 fclShopAddEntryListItems(NmContext *owner, const FclShopListEntry *stockEntr
                     }
                 }
             } else if (entries->requiresFlag != 1) {
-                s32 category = func_001712d0(id);
+                s32 category = datGetItemEquipMask(id);
                 if (category == 0x80) {
                     s32 subtype = -1;
                     if (kind == 1 || kind == 2) {
@@ -3480,7 +3480,7 @@ u32 fclShopAddEntryListItems(NmContext *owner, const FclShopListEntry *stockEntr
                     u16 generation = gFclShopStockGeneration;
                     key.parts.low = fclShopGetMode();
                     key.parts.high = generation;
-                    if (FUN_0017d060(key, id, entries->limit)->remaining == 0) {
+                    if (datSetPairCounter(key, id, entries->limit)->remaining == 0) {
                         row->flags |= FCL_SHOP_ROW_LIMIT_REACHED;
                     }
                 }
@@ -3507,7 +3507,7 @@ u32 fclShopRefreshRowStates(FclShopListOwner *owner)
 
 /* Recompute one buy-list row's owned count and its disabled / sold-out flags.
  * Recounts the owned amount (clamps flag 0x10 'disabled' at 99 owned or when datGetMoney() < price) and sets 0x20
- * when the shop stock history says the item is sold out (FUN_0017d250 == 0), which also disables the row. */
+ * when the shop stock history says the item is sold out (datGetPairCounter == 0), which also disables the row. */
 // FUN_003F2DC0
 u32 fclShopRefreshRowState(FclShopListOwner *owner, FclShopListLink *link)
 {
@@ -3533,7 +3533,7 @@ u32 fclShopRefreshRowState(FclShopListOwner *owner, FclShopListLink *link)
     }
     key.low = fclShopGetMode();
     key.high = 0;
-    if (FUN_0017d250(key, entry->item.id) == 0) {
+    if (datGetPairCounter(key, entry->item.id) == 0) {
         entry->flags |= FCL_SHOP_ROW_LIMIT_REACHED;
     }
     flags = entry->flags;
@@ -3786,7 +3786,7 @@ NmContext *fclShopCreateBuyList(s32 shopMode, u32 options)
             nmCmdListDestroy(owner);
             return result;
         }
-        FUN_0017d610(shopMode);
+        datRefreshShopStock(shopMode);
         if ((other = fclShopCreateLastVisitList(shopMode, options)) != NULL) {
             fclShopMarkNewRows(owner, other);
             nmCmdListDestroy(other);
@@ -3849,9 +3849,9 @@ NmContext *fclShopCreateStockSnapshotList(s32 title, s32 alt, u32 options)
     s32 count;
 
     if (alt == 0) {
-        dat0017d6d0(title, &date);
+        datGetShopStockPrevious(title, &date);
     } else {
-        FUN_0017d700(title, 0, &date);
+        datGetShopStockResult(title, 0, &date);
     }
     saved = fclShopGetOfferFlags();
     fclShopSetOfferFlags(date.offerFlags);
@@ -5007,7 +5007,7 @@ void fclShopDrawItemDescription(s32 x, s32 y, u32 alpha, NmContext *owner, NmNod
         return;
     }
     if ((entry->item.attrs & FCL_SHOP_ATTR_EQUIPMENT) != 0) {
-        u8 effect = func_001715f0(entry->item.id);
+        u8 effect = datGetFixedEffect(entry->item.id);
         switch (effect) {
         case 0xff:
             nmHelpMessageDraw(x, y, 0.0f, alpha | 0xffffff00, 1, 5, 1,
@@ -6203,7 +6203,7 @@ void fclShopListUpdateAntique(void* context)
 
 /* Open the quantity picker for a buy or sell.
  * Asserts the picker, sets flags 1 (active) and 2 (buying) or 4 (selling), value 1, state 1, zero alphas, and the max
- * quantity from money / price, 99 minus owned and the shop stock history (FUN_0017d250). */
+ * quantity from money / price, 99 minus owned and the shop stock history (datGetPairCounter). */
 // FUN_003FB0C0
 void fclShopQuantityOpen(FclShopQuantity *quantity,u32 selling)
 {
@@ -6239,7 +6239,7 @@ void fclShopQuantityOpen(FclShopQuantity *quantity,u32 selling)
     }
     lookup.low = fclShopGetMode();
     lookup.high = 0;
-    stock = FUN_0017d250(lookup,quantity->item.id);
+    stock = datGetPairCounter(lookup,quantity->item.id);
     if ((stock != -1) && (stock < limit)) {
       limit = stock;
     }
@@ -6320,7 +6320,7 @@ int fclShopQuantityReadBuyInput(FclShopQuantity *quantity)
     }
     lookup.low = fclShopGetMode();
     lookup.high = 0;
-    stock = FUN_0017d250(lookup,quantity->item.id);
+    stock = datGetPairCounter(lookup,quantity->item.id);
     if ((stock != 0xffffffff) && ((int)stock < (int)limit)) {
       limit = stock;
     }
@@ -7726,7 +7726,7 @@ NmContext *fclShopCreateTradeList(s32 title, s32 alt)
     }
     if (alt == 0) {
         NmContext *filter;
-        FUN_0017d610(title);
+        datRefreshShopStock(title);
         if ((filter = fclShopCreateTradeSnapshotList(title, alt)) != NULL) {
             fclShopMarkChangedOfferRows(owner, filter);
             nmCmdListDestroy(filter);
@@ -7746,7 +7746,7 @@ NmContext *fclShopCreateTradeList(s32 title, s32 alt)
 #pragma push
 #pragma opt_loop_invariants on
 /* Trade list as of the earlier visit (for the NEW markers).
- * The same list as fclShopCreateTradeList but for the stock history date stamp (dat0017d6d0: offerFlags, offerRank). */
+ * The same list as fclShopCreateTradeList but for the stock history date stamp (datGetShopStockPrevious: offerFlags, offerRank). */
 // Provisional name: what the history / last-visit date stamp is for is inferred from the call flow
 // FUN_003FF150
 NmContext *fclShopCreateTradeSnapshotList(s32 title, s32 alt)
@@ -7758,7 +7758,7 @@ NmContext *fclShopCreateTradeSnapshotList(s32 title, s32 alt)
     FclShopDateStamp date;
     u32 flags;
 
-    dat0017d6d0(title, &date);
+    datGetShopStockPrevious(title, &date);
     flags = fclShopGetOfferFlags();
     fclShopSetOfferFlags(date.offerFlags);
     owner = nmCmdListCreate(0, 0x58, 5, 0x1a);
@@ -8709,7 +8709,7 @@ int fclShopMiscBgManagerControlMaestro(FclShopBgManager* work, KwlnTask* maestro
 }
 
 /* Bit mask of the persona's strongest stat(s).
- * Reads the persona's stats 0..4 (FUN_00173a00(persona, i)) and returns a bit mask of the highest one(s) (1, 2, 4 ...
+ * Reads the persona's stats 0..4 (datPersonaGetTotalStat16(persona, i)) and returns a bit mask of the highest one(s) (1, 2, 4 ...
  * with ties OR-ed). */
 // FUN_004016D0
 u32 fclShopGetPersonaStatMask(void *persona)
@@ -8718,9 +8718,9 @@ u32 fclShopGetPersonaStatMask(void *persona)
     s32 best;
     s32 value;
 
-    best = FUN_00173a00(persona, 0);
+    best = datPersonaGetTotalStat16(persona, 0);
     flags = 1;
-    value = FUN_00173a00(persona, 1);
+    value = datPersonaGetTotalStat16(persona, 1);
     if (best <= value) {
         if (best == value) {
             flags |= 2;
@@ -8729,7 +8729,7 @@ u32 fclShopGetPersonaStatMask(void *persona)
         }
         best = value;
     }
-    value = FUN_00173a00(persona, 2);
+    value = datPersonaGetTotalStat16(persona, 2);
     if (best < value) {
         if (best == value) {
             flags |= 4;
@@ -8738,7 +8738,7 @@ u32 fclShopGetPersonaStatMask(void *persona)
         }
         best = value;
     }
-    value = FUN_00173a00(persona, 3);
+    value = datPersonaGetTotalStat16(persona, 3);
     if (best < value) {
         if (best == value) {
             flags |= 8;
@@ -8747,7 +8747,7 @@ u32 fclShopGetPersonaStatMask(void *persona)
         }
         best = value;
     }
-    value = FUN_00173a00(persona, 4);
+    value = datPersonaGetTotalStat16(persona, 4);
     if (best < value) {
         if (best == value) {
             flags |= 0x10;
@@ -9342,7 +9342,7 @@ void fclShopDrawRequestDescription(s32 x, s32 y, s32 depth, s32 color, s32 style
 s32 fclShopAcceptRequest(u32 requestId)
 {
     fclShopSetRequestActiveFlag(requestId, 1);
-    return FUN_0017c4e0(requestId);
+    return datAddRequest(requestId);
 }
 
 // FUN_00403340
@@ -9834,13 +9834,13 @@ u32 fclShopRequestGiveReward(s16 requestId, s32 claim)
         }
         break;
     case 2:
-        if (FUN_00174e70(reward->value.item.id) == NULL) {
+        if (datPersonaTryAddHeroPersona(reward->value.item.id) == NULL) {
             return 3;
         }
         break;
     case 3:
         if (claim == 0) {
-            if (func_0016ea40((s32)reward->value.word) > 0) {
+            if (datCheckMoneyAfterAdd((s32)reward->value.word) > 0) {
                 return 2;
             }
         } else {
@@ -10036,7 +10036,7 @@ void fclShopFillRequestRows(FclShopListOwner* owner)
     count = gFclShopSlotCount;
 
     for (index = 0; index < count; index++) {
-        if (index != 0x37 || func_0017d7b0() != 0) {
+        if (index != 0x37 || datGetNewGameCycle() != 0) {
             FclShopSlot* candidate = &gFclShopSlots[(s16)index];
             if (candidate->reward.stat[5] != 0) {
                 if (FclShopSlotIsAvailable(row)) {
@@ -10932,7 +10932,7 @@ u32 FUN_00409e90(void)
     for (i = 0; i < (s32)(datPersonaGetHeroStockCapacity() & 0xffff); i++) {
         persona = datPersonaGetHeroPersona((s16)i);
         if (persona != 0) {
-            if (FUN_0017ca10(persona) == 1) {
+            if (datComparePersonaToCompendium(persona) == 1) {
                 return 1;
             }
         }
@@ -10977,7 +10977,7 @@ NmContext *fclShopCreateBookList(s32 shopMode, s32 mode)
     for (i = 0; count = datPersonaGetHeroStockCapacity(),
          i < (int)(count & 0xffff); i++) {
       if ((persona = FUN_00174a90((short)i)) != 0) {
-        isPersona = FUN_0017ca10(persona);
+        isPersona = datComparePersonaToCompendium(persona);
         if (isPersona == 1) {
           link = (FclShopListLink *)nmCmdListAddItem(list,list->list.count + 1,0x10,0);
           node = (FclShopPersonaNode *)((FclShopListMeta *)link->obj)->data;
@@ -11809,7 +11809,7 @@ static inline int fclShopHasCompendiumPersona(void)
 
   for (i = 0; i < (int)(datPersonaGetHeroStockCapacity() & 0xffff); i++) {
     persona = datPersonaGetHeroPersona((s16)i);
-    if ((persona != 0) && (FUN_0017ca10(persona) == 1)) {
+    if ((persona != 0) && (datComparePersonaToCompendium(persona) == 1)) {
       return 1;
     }
   }

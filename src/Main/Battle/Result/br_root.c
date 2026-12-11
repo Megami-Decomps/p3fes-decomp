@@ -1446,7 +1446,7 @@ void brRootApplyHeroExperience(KwlnTask* task)
                                                 work->rewardCategory, work->expScaleMode));
         if (datPersonaCanLevelUp(sixthPersona) != 0) {
             datPersonaRollLevelUps(sixthPersona, &work->sixthPersonaBonus);
-            entries = ((BrDataPartyLearnTable*)gDatPersonaPartyLearnTable)[sixthPersona->id - 0xc0].skills;
+            entries = gDatPersonaPartyLearnTable[sixthPersona->id - 0xc0].skills;
             func_001fb4b0(entries, 0x20, sixthPersona->level, work->sixthPersonaBonus.levelsGained, &firstSkill, &skillTotal);
             work->sixthPersonaSkillCount = 0;
             skill = &entries[firstSkill];
@@ -1480,7 +1480,7 @@ void brRootApplyHeroExperience(KwlnTask* task)
 void func_001f1aa0(KwlnTask *task)
 {
     BrRootWork *work = (BrRootWork *)task->workData;
-    sflResult001f9800(work->resultIds, &work->resultCount);
+    brRewardGetObtainedPersonas(work->resultIds, &work->resultCount);
     work->expRewardPercent = brRewardGetExpPercent();
 }
 
@@ -1694,7 +1694,7 @@ KwlnTask* brRootCreateShuffleRootTask(const BrCardSetupParams* params)
     sflResInit(&work->resources);
     sflGroundInit(work->groundMemory);
     sflPanelInit(work->groundWork);
-    func_0023d7f0();
+    sflPanelActivate();
     gcPoseInit(work->poseManager);
     sflCameraInit(work->cameraWork);
     sflCardInit(&work->card);
@@ -1727,7 +1727,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
     {
         work->flags &= ~BR_CARD_FLAG_LOADING;
     }
-    if ((work->flags & BR_CARD_FLAG_FADING_OUT) != 0 && sflGround0023c350() == 0)
+    if ((work->flags & BR_CARD_FLAG_FADING_OUT) != 0 && sflGroundIsBannerPhaseActive() == 0)
     {
         work->flags &= ~BR_CARD_FLAG_FADING_OUT;
     }
@@ -1754,21 +1754,21 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             if (work->unk_e4 == 0)
             {
                 nmMesWindowOpenCurrent(sflResGetBaseSpriteData());
-                func_0023d130();
+                sflGroundStartFlash();
                 sflResRequestEffectArchive();
                 sflResRequestPersonaChangeSprite();
             }
-            func_0023ee50();
-            sflCard00259250();
+            sflPanelStartOpening();
+            sflCardStartIntro();
             work->state = BR_CARD_STATE_LOADED;
             break;
 
         case BR_CARD_STATE_LOADED:
-            if (sflGround0023d1f0() != 0)
+            if (sflGroundIsFlashActive() != 0)
             {
                 break;
             }
-            if (sflCard002592c0() != 0)
+            if (sflCardIsIntroPlaying() != 0)
             {
                 break;
             }
@@ -1813,7 +1813,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             {
                 if (HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, 0x40) || (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_TRIANGLE) != 0)
                 {
-                    sflCard00258a50();
+                    sflCardSkipShuffle();
                     work->state = 9;
                     break;
                 }
@@ -1839,7 +1839,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             break;
 
         case 9:
-            if (sflCard00258af0() != 0)
+            if (sflCardIsSkipping() != 0)
             {
                 break;
             }
@@ -1855,9 +1855,9 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             sflCountFadeOut();
             sflCursorHide();
             func_001f56b0();
-            sflCard00258490();
+            sflCardConfirmSelection();
             node = sflCardGetCurrentNode();
-            sflPanel0023f430();
+            sflPanelClearFlag8();
             nmMesWindowCloseCurrent(0);
             work->flags &= ~BR_CARD_FLAG_SHUFFLING;
             work->flags &= ~0x200;
@@ -1876,11 +1876,11 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
                     work->flags &= ~0x200;
                     break;
             }
-            if (sflCard002561d0(node) != 0)
+            if (sflCardIsCursed(node) != 0)
             {
                 work->flags &= ~0x200;
             }
-            if (node->header.type == SFL_CARD_PERSONA && sflCard002561c0(node) != 0)
+            if (node->header.type == SFL_CARD_PERSONA && sflCardIsLevelLocked(node) != 0)
             {
                 work->flags &= ~0x200;
             }
@@ -1891,13 +1891,13 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
                 switch (node->header.type)
                 {
                     case SFL_CARD_PERSONA:
-                        if (sflCard002561c0(node) != 0 && chance < 3)
+                        if (sflCardIsLevelLocked(node) != 0 && chance < 3)
                         {
                             doubled = 1;
                         }
                         break;
                     case SFL_CARD_SUIT:
-                        if (sflCard002561d0(node) != 0 && chance < 10)
+                        if (sflCardIsCursed(node) != 0 && chance < 10)
                         {
                             doubled = 1;
                         }
@@ -1914,12 +1914,12 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             if (doubled != 0)
             {
                 work->state = 0xd;
-                sflCard00258090();
+                sflCardRevealSelectedSilent();
             }
             else
             {
                 func_001f4750(task);
-                sflCard002580e0();
+                sflCardRevealSelected();
             }
             break;
 
@@ -1929,8 +1929,8 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
                 break;
             }
             sdkSndStartStream(HSND_BANK_BATTLE_SE, 0xf, 6, 0xd);
-            func_0023f1d0();
-            func_0023cda0();
+            sflPanelStartLastChanceGlow();
+            sflGroundStartLastChanceRibbons();
             nmMesWindowRequestCurrentMessage(5);
             nmMesWindowQueueCurrentChoice(8);
             work->state = 0xe;
@@ -1941,7 +1941,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             {
                 break;
             }
-            if (sflGround0023d0e0() != 0)
+            if (sflGroundIsLastChanceRibbonsActive() != 0)
             {
                 break;
             }
@@ -1976,7 +1976,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
                     switch (shownNode->header.type)
                     {
                         case SFL_CARD_PERSONA:
-                            if (sflCard002561c0(shownNode) == 0 && func_001f5760(shownNode->header.data.card.id) == 0)
+                            if (sflCardIsLevelLocked(shownNode) == 0 && func_001f5760(shownNode->header.data.card.id) == 0)
                             {
                                 brRewardRegisterEntry(&shownNode->header);
                             }
@@ -1987,10 +1987,10 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
                     }
                     break;
                 case SFL_CARD_BLANK:
-                    sflResult001f9630();
+                    brRewardDiscardPending();
                     break;
             }
-            if (sflCard002561d0(shownNode) != 0)
+            if (sflCardIsCursed(shownNode) != 0)
             {
                 work->flags |= BR_CARD_FLAG_SHORTEN_REAPER;
             }
@@ -2008,11 +2008,11 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             {
                 break;
             }
-            func_0023f010();
+            sflPanelStartDoubleUpGlow();
             sdkSndStartStream(HSND_BANK_BATTLE_SE, 2, 6, 0xd);
             if (work->unk_e4 == 0)
             {
-                func_0023ca10();
+                sflGroundStartDoubleUpRibbons();
             }
             work->state = 0x13;
             break;
@@ -2022,7 +2022,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             {
                 break;
             }
-            if (sflGround0023cd50() != 0)
+            if (sflGroundIsDoubleUpRibbonsActive() != 0)
             {
                 break;
             }
@@ -2062,7 +2062,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             break;
 
         case 25:
-            if (sflCard00259380() != 0)
+            if (sflCardIsExiting() != 0)
             {
                 break;
             }
@@ -2102,7 +2102,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             break;
 
         case 16:
-            if (sflCard002595c0() != 0)
+            if (sflCardIsShuffleSpinning() != 0)
             {
                 break;
             }
@@ -2224,10 +2224,10 @@ void brRootShutdownShuffleSubsystems(KwlnTask *task)
     sflCardShutdown();
     sflCameraShutdown();
     gcPoseShutdown();
-    sflPanel0023d870();
+    sflPanelDeactivate();
     sflPanelShutdown();
     sflGroundShutdown();
-    func_0021a1b0();
+    gcResShutdown();
     sflResShutdown();
     fclDestroyMessage();
     RwFree(task->workData);

@@ -36,7 +36,7 @@ void sflPselOverlayShutdown(void)
 
 /* Opens the overlay panels behind the persona list. */
 // FUN_00260a50
-void sflPsel00260a50(void)
+void sflPselOverlayOpen(void)
 {
     SflPselOverlayWork* work;
     void* texture;
@@ -67,7 +67,7 @@ void sflPsel00260a50(void)
     work->tri[0].u.els.scrVertex.z = timer;
     work->tri[1].u.els.scrVertex.z = timer;
     work->tri[2].u.els.scrVertex.z = timer;
-    sflPsel00260c20();
+    sflPselOverlayStartOpenAnim();
     sflPselDrawFrame();
     work->flags |= 1;
 }
@@ -79,14 +79,14 @@ void sflPsel00260a50(void)
 // Remaining differences are primarily MWCC register allocation and scheduling.
 // This function remains NONMATCHING until those code-generation details converge.
 // FUN_00260bd0
-void sflPsel00260bd0(void)
+void sflPselOverlayClose(void)
 {
     K_ASSERT(gSflPsel2Work != NULL, 0x57);
     (gSflPsel2Work)->flags &= 0xfffffffe;
 }
 
 // FUN_00260c20
-void sflPsel00260c20(void)
+void sflPselOverlayStartOpenAnim(void)
 {
     SflPselOverlayWork* work;
 
@@ -98,7 +98,7 @@ void sflPsel00260c20(void)
 }
 
 // FUN_00260c70
-void sflPsel00260c70(void)
+void sflPselOverlayStartCloseAnim(void)
 {
     SflPselOverlayWork* work;
 
@@ -116,6 +116,8 @@ u32 sflPselOverlayIsAnimating(void)
     return (gSflPsel2Work)->flags & 2;
 }
 
+/* Per-frame step of the persona list overlay opening / closing: while the overlay is active the frame counter runs
+ * 0..10 (both modes alike), then clears the 'animating' flag (2); draws the frame with sflPselDrawFrame. */
 // FUN_00260D20
 void sflPselAdvanceOpenFrames(void)
 {

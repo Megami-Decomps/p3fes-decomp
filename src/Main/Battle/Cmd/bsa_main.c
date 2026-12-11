@@ -20,7 +20,7 @@
 #include "frFontIds.h"
 
 
-void FUN_0017b1e0(u32 id);
+void datSetCharIdBit(u32 id);
 
 BpTexFrameData* bsaMain00215830(u32 type);
 
@@ -98,7 +98,7 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
         work->voice.flags |= BSA_FLAG_BOSS;
 
     /* Refresh the selected enemy ID for the analyze tracker. */
-    FUN_0017b1e0(unit->datUnit->id);
+    datSetCharIdBit(unit->datUnit->id);
     frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
     frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     {

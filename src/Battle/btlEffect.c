@@ -44,7 +44,7 @@
 #include "GameIds/encountIds.h"
 /* Old-style on purpose: the skill-slot count is the constant 8 (datCalc.c defines it with no parameter) and retail's call sites here still pass the
  * unit's DatUnit*, which a prototype rejects. */
-extern u32 datCalc00308ba0();
+extern u32 datCalcGetUnitSkillSlotCount();
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 
 
@@ -3022,7 +3022,7 @@ void func_002c0ac0(BtlAction* action, BtlTargetSelection* selection)
                 if (gBtlSkillTable[skillId].conditions != 0) {
                     status = gBtlSkillTable[skillId].conditions;
                     for (i = 0; i < selection->count; i++) {
-                        if (FUN_00301ca0(selection->entries[i]->unit->datUnit, status) == 0) {
+                        if (datCalcHasBuffStates(selection->entries[i]->unit->datUnit, status) == 0) {
                             selection->selected = i;
                             return;
                         }
@@ -3529,7 +3529,7 @@ u32 btlCond_FRHOJO(BtlAction* action, u32 status)
         if (datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_DEAD) != 0) {
             continue;
         }
-        if (FUN_00301ca0(unit->datUnit, status) == 0) {
+        if (datCalcHasBuffStates(unit->datUnit, status) == 0) {
             continue;
         }
         return 1;
@@ -3541,7 +3541,7 @@ u32 btlCond_FRHOJO(BtlAction* action, u32 status)
 /* Removing this loses btlCond_ENHOJO (MATCH nd0 -> MISMATCH nd135) - measured W161. */
 #pragma opt_rebuildconditionals off
 /* AI condition ENHOJO (kind 18): true when a living opposing-side unit has the given buff / debuff (hojo) flags
- * (FUN_00301ca0). */
+ * (datCalcHasBuffStates). */
 // FUN_002C1BF0
 u32 btlCond_ENHOJO(BtlAction* action, u32 status)
 {
@@ -3570,7 +3570,7 @@ u32 btlCond_ENHOJO(BtlAction* action, u32 status)
         if (datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_DEAD) != 0) {
             continue;
         }
-        if (FUN_00301ca0(unit->datUnit, status) == 0) {
+        if (datCalcHasBuffStates(unit->datUnit, status) == 0) {
             continue;
         }
         return 1;
@@ -3859,7 +3859,7 @@ u32 btlCond_MYHREC(BtlAction* action, u32 unused)
     u16 index;
 
     unit = action->unit;
-    count = (u16)datCalc00308ba0(unit->datUnit);
+    count = (u16)datCalcGetUnitSkillSlotCount(unit->datUnit);
     skills = datCalcGetUnitSkills(unit->datUnit);
     index = 0;
     count = (u16)count;

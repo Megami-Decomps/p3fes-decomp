@@ -2231,7 +2231,7 @@ u32 FUN_002fd220(BtlAction* action, BtlAction* target, u16 skillId, u16 outcome,
     switch (gBtl->startInfo.enmUnits->encountId)
     {
     case BTLENCOUNT_HERMIT:
-        helperResult = FUN_0030af00(action->unit->datUnit, target->unit->datUnit, skillId, outcome, hitKind);
+        helperResult = datCalcCanKnockDown(action->unit->datUnit, target->unit->datUnit, skillId, outcome, hitKind);
         if (helperResult == 0)
         {
             encounterResult = 0;

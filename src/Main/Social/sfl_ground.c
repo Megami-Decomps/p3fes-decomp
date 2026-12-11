@@ -173,7 +173,7 @@ void bpTexSetQuadColor(void* destination, const void* color);
 void func_0021e170(void* destination, const void* center,
                    const void* direction, const void* size);
 void func_0021eb80(void* destination, const f32* layout);
-void func_0023c850();
+void sflGroundSetBannerColor();
 
 
 
@@ -199,7 +199,7 @@ extern f32 func_0052ea18(f32 y, f32 x);
 extern f32 sinf(f32 angle);
 extern f32 cosf(f32 angle);
 extern void bpTexSetQuadRect(void* destination, const f32* rect);
-extern void func_0023c520(SflGroundBanner* banner, const SflGroundVec2* position,
+extern void sflGroundPlaceBanner(SflGroundBanner* banner, const SflGroundVec2* position,
                          const SflGroundVec2* direction, const SflGroundVec2* scale);
 extern void func_0024a230(void* work, const SflGroundColor* color);
 extern void func_00249c10(void* work);
@@ -487,8 +487,8 @@ void sflGroundUpdate(void)
         color.g = 255;
         color.b = 255;
         color.a = (u8)(255.0f * fade);
-        func_0023c520(&work->banner[4], &center, &direction, &scale);
-        func_0023c850(&work->banner[4], &color);
+        sflGroundPlaceBanner(&work->banner[4], &center, &direction, &scale);
+        sflGroundSetBannerColor(&work->banner[4], &color);
         center.x = 320.0f;
         center.y = 224.0f;
         direction.x = cosf((-10.0f * 3.1415927f / 180.0f));
@@ -499,8 +499,8 @@ void sflGroundUpdate(void)
         color.g = 255;
         color.b = 255;
         color.a = (u8)(255.0f * fade);
-        func_0023c520(&work->banner[5], &center, &direction, &scale);
-        func_0023c850(&work->banner[5], &color);
+        sflGroundPlaceBanner(&work->banner[5], &center, &direction, &scale);
+        sflGroundSetBannerColor(&work->banner[5], &color);
 
         bannerPhase = (f32)(work->timer % 40) / 40.0f;
         if ((work->flags & 1) != 0) {
@@ -520,8 +520,8 @@ void sflGroundUpdate(void)
         color.g = 255;
         color.b = 255;
         color.a = (u8)(76.5f * fade);
-        func_0023c520(&work->banner[0], &center, &direction, &scale);
-        func_0023c850(&work->banner[0], &color);
+        sflGroundPlaceBanner(&work->banner[0], &center, &direction, &scale);
+        sflGroundSetBannerColor(&work->banner[0], &color);
 
         bannerPhase = (f32)((work->timer + 20) % 40) / 40.0f;
         if ((work->flags & 1) != 0) {
@@ -541,8 +541,8 @@ void sflGroundUpdate(void)
         color.g = 255;
         color.b = 255;
         color.a = (u8)(76.5f * fade);
-        func_0023c520(&work->banner[1], &center, &direction, &scale);
-        func_0023c850(&work->banner[1], &color);
+        sflGroundPlaceBanner(&work->banner[1], &center, &direction, &scale);
+        sflGroundSetBannerColor(&work->banner[1], &color);
 
         bannerPhase = (f32)(work->timer % 40) / 40.0f;
         if ((work->flags & 1) != 0) {
@@ -562,8 +562,8 @@ void sflGroundUpdate(void)
         color.g = 255;
         color.b = 255;
         color.a = (u8)(76.5f * fade);
-        func_0023c520(&work->banner[2], &center, &direction, &scale);
-        func_0023c850(&work->banner[2], &color);
+        sflGroundPlaceBanner(&work->banner[2], &center, &direction, &scale);
+        sflGroundSetBannerColor(&work->banner[2], &color);
 
         bannerPhase = (f32)((work->timer + 20) % 40) / 40.0f;
         if ((work->flags & 1) != 0) {
@@ -583,8 +583,8 @@ void sflGroundUpdate(void)
         color.g = 255;
         color.b = 255;
         color.a = (u8)(76.5f * fade);
-        func_0023c520(&work->banner[3], &center, &direction, &scale);
-        func_0023c850(&work->banner[3], &color);
+        sflGroundPlaceBanner(&work->banner[3], &center, &direction, &scale);
+        sflGroundSetBannerColor(&work->banner[3], &color);
         break;
     }
     }
@@ -907,7 +907,7 @@ void sflGroundDraw(void)
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, 1);
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, 5);
         for (k = 0; k < 6; k++) {
-            func_0023c8c0(&work->banner[k]);
+            sflGroundDrawBanner(&work->banner[k]);
         }
         break;
     }
@@ -1007,7 +1007,7 @@ void sflGroundDraw(void)
 }
 
 // FUN_0023C280
-void func_0023c280(void)
+void sflGroundStartBanners(void)
 {
     SflGroundWork* work;
     s32 i;
@@ -1016,10 +1016,10 @@ void func_0023c280(void)
     work = sSflGround;
     K_ASSERT((~work->flags & 1) != 0, 0x4f2);
     for (i = 0; i < 6; i++) {
-        func_0023c3a0(&work->banner[i]);
+        sflGroundInitBanner(&work->banner[i]);
     }
     sflGroundInitParticles();
-    func_0023d650();
+    sflGroundInitBackground();
     work->mode = SFL_GROUND_MODE_BANNERS;
     work->timer = 0;
     work->stage = 0;
@@ -1027,19 +1027,18 @@ void func_0023c280(void)
 }
 
 // FUN_0023C350
-u32 sflGround0023c350(void)
+u32 sflGroundIsBannerPhaseActive(void)
 {
     K_ASSERT(sSflGround != NULL, 0x87);
     return sSflGround->flags & 1;
 }
 
-/* Removing this loses FUN_0023c3a0 (MATCH nd0 -> MISMATCH nd34) - measured W161. */
+/* Removing this loses sflGroundInitBanner (MATCH nd0 -> MISMATCH nd34) - measured W161. */
 #pragma opt_loop_invariants on
 /* Initialises one banner (two quads from ground raster 1). */
 // FUN_0023C3A0
-void func_0023c3a0(void* destination)
+void sflGroundInitBanner(SflGroundBanner* banner)
 {
-    SflGroundBanner* banner;
     SflGroundViewport* viewport;
     f32 cameraScale;
     f32 width;
@@ -1050,7 +1049,6 @@ void func_0023c3a0(void* destination)
     s32 i;
     s32 j;
 
-    banner = destination;
     cameraScale = 1.0f / kwlnGetMainCamera()->nearPlane;
     viewport = sflResGetGroundRaster(1);
     width = (f32)viewport->width;
@@ -1090,7 +1088,7 @@ extern void bpTexSetQuadCorners(void* destination, const f32* layout);
 #pragma opt_lifetimes on
 /* Places and rotates a banner at a position along a direction with a scale. */
 // FUN_0023C520
-void func_0023c520(SflGroundBanner* banner, const SflGroundVec2* position,
+void sflGroundPlaceBanner(SflGroundBanner* banner, const SflGroundVec2* position,
                    const SflGroundVec2* direction, const SflGroundVec2* scale)
 {
     /* The two quads use the retail 64-byte template at 0068e7c0. */
@@ -1149,27 +1147,23 @@ void func_0023c520(SflGroundBanner* banner, const SflGroundVec2* position,
 #pragma pop
 
 // FUN_0023C850
-void func_0023c850(void* vertices, const SflGroundColor* color)
+void sflGroundSetBannerColor(SflGroundBanner* banner, const SflGroundColor* color)
 {
-    SflGroundBanner* banner;
     s32 i;
 
-    banner = vertices;
     for (i = 0; i < 2; i++) {
         bpTexSetQuadColor(&banner->quad[i], color);
     }
 }
 
-/* Removing this loses func_0023c8c0 (MATCH nd0 -> MISMATCH nd228), newly over-window 336/336 -> 352/336 - measured W161. */
+/* Removing this loses sflGroundDrawBanner (MATCH nd0 -> MISMATCH nd228), newly over-window 336/336 -> 352/336 - measured W161. */
 #pragma optimization_level 1
 // FUN_0023C8C0
-void func_0023c8c0(void* vertices)
+void sflGroundDrawBanner(SflGroundBanner* banner)
 {
-    SflGroundBanner* banner;
     RwRenderStateSetFunc* setState;
     const u32* drawTable;
 
-    banner = vertices;
     setState = &rwGlobals.device.setRenderState;
     (*setState)(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
     (*setState)(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
@@ -1191,7 +1185,7 @@ void func_0023c8c0(void* vertices)
 #pragma opt_loop_invariants on
 /* Starts ribbon / strip effect A of the background (mode 3). */
 // FUN_0023CA10
-void func_0023ca10(void)
+void sflGroundStartDoubleUpRibbons(void)
 {
     SflGroundWork* work;
     const RwRaster* raster;
@@ -1256,7 +1250,7 @@ void func_0023ca10(void)
 #pragma pop
 
 // FUN_0023CD50
-u32 sflGround0023cd50(void)
+u32 sflGroundIsDoubleUpRibbonsActive(void)
 {
     K_ASSERT(sSflGround != NULL, 0x87);
     return sSflGround->flags & 2;
@@ -1267,7 +1261,7 @@ u32 sflGround0023cd50(void)
 #pragma opt_loop_invariants on
 /* Starts ribbon / strip effect B of the background (mode 4). */
 // FUN_0023CDA0
-void func_0023cda0(void)
+void sflGroundStartLastChanceRibbons(void)
 {
     SflGroundWork* work;
     const RwRaster* raster;
@@ -1332,14 +1326,14 @@ void func_0023cda0(void)
 #pragma pop
 
 // FUN_0023D0E0
-u32 sflGround0023d0e0(void)
+u32 sflGroundIsLastChanceRibbonsActive(void)
 {
     K_ASSERT(sSflGround != NULL, 0x87);
     return sSflGround->flags & 0x20;
 }
 
 // FUN_0023D130
-void func_0023d130(void)
+void sflGroundStartFlash(void)
 {
     SflGroundWork* work;
     SflGroundViewport* viewport;
@@ -1363,7 +1357,7 @@ void func_0023d130(void)
     work->mode = SFL_GROUND_MODE_FLASH;
 }
 // FUN_0023D1F0
-u32 sflGround0023d1f0(void)
+u32 sflGroundIsFlashActive(void)
 {
     K_ASSERT(sSflGround != NULL, 0x87);
     return sSflGround->flags & 4;
@@ -1377,7 +1371,7 @@ void sflGround0023d240(void)
     K_ASSERT(sSflGround != NULL, 0x87);
     work = sSflGround;
     sflGroundInitParticles();
-    func_0023d650();
+    sflGroundInitBackground();
     work->stage = 0;
     work->mode = SFL_GROUND_MODE_BACKDROP;
 }
@@ -1435,7 +1429,7 @@ void sflGroundInitParticles(void)
 #pragma opt_loop_invariants on
 /* Initialises the background quad and the 9 x 11 vertex grid (white). */
 // FUN_0023D650
-void func_0023d650(void)
+void sflGroundInitBackground(void)
 {
     SflGroundWork* work;
     SflGroundViewport* viewport;

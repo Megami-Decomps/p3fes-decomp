@@ -92,7 +92,7 @@ extern void* btlUpdateTableReloadTask(KwlnTask* task);
 extern void func_002b6490(void);
 extern void btlEffectLoadShadowFormations(void);
 extern void btlVoiceLoadAfs(void);
-extern void func_00177270(void);
+extern void datPersonaNoOp(void);
 
 // FUN_0027cb80
 u64 btlGetUID()
@@ -850,7 +850,7 @@ void btlInitAnswerPlayerRecord(void)
         }
     }
 
-    func_00177270();
+    datPersonaNoOp();
 }
 
 // FUN_0027E180

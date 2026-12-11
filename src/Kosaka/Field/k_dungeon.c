@@ -2959,7 +2959,7 @@ u32 K_Cmd_CHANGE_FIELD(void)
 {
     FieldSequenceData data;
 
-    func_0017f8d0();
+    clndAbortAction();
     memset(&data, 0, sizeof(data));
     data.majorId = (u16)scrGetIntPara(0);
     data.minorId = (u16)scrGetIntPara(1);
@@ -2979,7 +2979,7 @@ u32 K_Cmd_CHANGE_FIELD_CLEAR_VARIANT(void)
     FieldSequenceData data;
 
     gMtScene->fieldVariant = -1;
-    func_0017f8d0();
+    clndAbortAction();
     memset(&data, 0, sizeof(data));
     data.majorId = (u16)scrGetIntPara(0);
     data.minorId = (u16)scrGetIntPara(1);
@@ -3057,7 +3057,7 @@ u32 K_Cmd_CHANGE_DUNGEON_FLOOR(void)
 {
     SeqDungeon data;
 
-    func_0017f8d0();
+    clndAbortAction();
     data.floor = (u32)scrGetIntPara(0);
     data.entryId = 0;
     if (data.floor == 1)
@@ -3080,7 +3080,7 @@ u32 K_Cmd_CHANGE_DUNGEON_FLOOR_AT_ENTRY(void)
     s32 i;
     KwlnTask* task;
 
-    func_0017f8d0();
+    clndAbortAction();
     data.floor = (u32)scrGetIntPara(0);
     data.entryId = (u32)scrGetIntPara(1);
     if (data.floor == 1)

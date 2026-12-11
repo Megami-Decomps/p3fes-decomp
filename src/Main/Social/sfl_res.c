@@ -74,7 +74,7 @@ void sflResInit(SflResourceManager* work)
 #pragma opt_loop_invariants on
 #pragma opt_dead_assignments off
 /* Per-frame loader of the Shuffle Time resources: when a CD request finishes it builds the base rasters
- * (func_0021b4a0), the ground and effect rasters, the tutorial files and the persona change sprite, then destroys the
+ * (gcResLoadResourcePack), the ground and effect rasters, the tutorial files and the persona change sprite, then destroys the
  * request. */
 // FUN_0020D820
 void sflResUpdate(void)
@@ -129,7 +129,7 @@ void sflResUpdate(void)
                         work->baseSecondaryRasters[i - 5] = bpTexCreateTmxRaster(file);
                         break;
                     case 11:
-                        func_0021b4a0(H_Cdvd_ArchiveGetFile(work->baseRequest, i, &fileSize));
+                        gcResLoadResourcePack(H_Cdvd_ArchiveGetFile(work->baseRequest, i, &fileSize));
                         break;
                     case 12:
                         work->baseRasters[4] = bpTexCreateTmxRaster(

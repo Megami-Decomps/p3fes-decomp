@@ -616,16 +616,16 @@ void func_0024a230(void* work, const SflGroundColor* color)
 
 
 
-/* Removing this loses FUN_0023c3a0 (MATCH nd0 -> MISMATCH nd34) - measured W161. */
+/* Removing this loses sflGroundInitBanner (MATCH nd0 -> MISMATCH nd34) - measured W161. */
 
 
-/* Removing this loses func_0023c8c0 (MATCH nd0 -> MISMATCH nd228), newly over-window 336/336 -> 352/336 - measured W161. */
-
-
-
+/* Removing this loses sflGroundDrawBanner (MATCH nd0 -> MISMATCH nd228), newly over-window 336/336 -> 352/336 - measured W161. */
 
 
 
 
 
-/* Removing this loses func_0023d650 (MATCH nd0 -> MISMATCH nd60) - measured W161. */
+
+
+
+/* Removing this loses sflGroundInitBackground (MATCH nd0 -> MISMATCH nd60) - measured W161. */

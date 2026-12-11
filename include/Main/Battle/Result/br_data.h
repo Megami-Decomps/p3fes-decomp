@@ -4,16 +4,10 @@
 #include "Utils.h"
 #include "Main/Battle/Data/datPersonaTypes.h"
 #include "Main/Battle/Data/datCalc.h"
+#include "Main/Battle/Data/datPersona.h"
 
-// 0x26e bytes (622 bytes)
-typedef struct BrDataPartyLearnTable
-{
-    u8 unk_00[0x04];                    // 0x00
-    DatPersonaLearnEntry skills[0x20]; // 0x04
-    u8 unk_84[0x1ea];                   // 0x84
-} BrDataPartyLearnTable;
-
-typedef char BrDataPartyLearnTable_size_must_be_0x26e[sizeof(BrDataPartyLearnTable) == 0x26e ? 1 : -1];
+// 0x26e bytes (622 bytes): the same record as DatPersonaPartyLearnTable (gDatPersonaPartyLearnTable's rows)
+typedef DatPersonaPartyLearnTable BrDataPartyLearnTable;
 
 // 10 bytes. One party member's equipment IDs at a given level.
 typedef struct BrDataEquipmentPreset

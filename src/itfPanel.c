@@ -34,7 +34,7 @@ typedef int (*code)(...);
 
 extern s16 DAT_006a2080[];
 extern const char* sItfMesFarewellPhrases[][4];
-extern u32 FUN_0017c860(s32 index);
+extern u32 datGetFarewellVariant(s32 index);
 extern u32 gp0xffffa7d0;
 extern u32 gp0xffffa7d4;
 extern u8 gp0xffffa7d8[4];
@@ -2384,6 +2384,6 @@ u32 FUN_003ae360(u32 unused, ItfMesCmdCtx* ctx)
     greetingId = itfMesCmdArg(itfMesCmdData(ctx));
     frFontFlushPendingLayout(ctx);
     row = sItfMesFarewellPhrases[greetingId];
-    frFontLayoutText(row[FUN_0017c860(greetingId)], ctx);
+    frFontLayoutText(row[datGetFarewellVariant(greetingId)], ctx);
     return 0;
 }

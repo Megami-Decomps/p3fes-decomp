@@ -2037,7 +2037,7 @@ void evtNodeFindChildrenAround(EvtNode *node, s32 frame, EvtChildNode **outCurre
     }
     if (evtNodeKindHasConditionColumn(node->kind) == 1) {
       while (*outCurrent != 0) {
-        if (FUN_00360ed0(*outCurrent) == 1) {
+        if (evtChildNodeCompFlagHolds(*outCurrent) == 1) {
           break;
         }
         *outCurrent = (*outCurrent)->prev;

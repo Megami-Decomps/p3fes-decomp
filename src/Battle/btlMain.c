@@ -431,7 +431,7 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
         }
         if (applyDistress && !(encounter->flags & 0x100)) {
             u16 partyLevel = btlTargetGetAverageLevel(1, 0);
-            s16 element = FUN_00308120(-1, UNIT_BADSTATUS_DISTRESS);
+            s16 element = datCalcBadStatusFlagToElement(-1, UNIT_BADSTATUS_DISTRESS);
             for (unit = gBtl->unitLists[UNIT_GENUS_EC].head; unit != NULL; unit = unit->next) {
                 if (unit->datUnit != NULL && !(datCalcGetUnitAffinity(unit->datUnit, element) & (AFFINITY_NULL | AFFINITY_REPEL | AFFINITY_ABSORB | AFFINITY_UNK_29)) &&
                     partyLevel >= datCalcGetLevel(unit->datUnit) + 2) {
@@ -556,15 +556,15 @@ u32 btlMainUpdateStateUnitCreate(BtlStateWork* work)
                 if (unit->datUnit != NULL) {
                     if (datCalcHasSkill(unit->datUnit, SKILL_AUTO_TARUKAJA) != 0 || datCalcCountEquipmentWithEffect(unit->datUnit, EQUIP_EFFECT_AUTO_TARUKAJA) != 0 ||
                         hasGuard == 1) {
-                        FUN_00302380(unit->datUnit, 5, 1);
+                        datCalcAddBuffLevelsByMask(unit->datUnit, 5, 1);
                     }
                     if (datCalcHasSkill(unit->datUnit, SKILL_AUTO_RAKUKAJA) != 0 || datCalcCountEquipmentWithEffect(unit->datUnit, EQUIP_EFFECT_AUTO_RAKUKAJA) != 0 ||
                         hasAttack == 1) {
-                        FUN_00302380(unit->datUnit, 0x40, 1);
+                        datCalcAddBuffLevelsByMask(unit->datUnit, 0x40, 1);
                     }
                     if (datCalcHasSkill(unit->datUnit, SKILL_AUTO_SUKUKAJA) != 0 || datCalcCountEquipmentWithEffect(unit->datUnit, EQUIP_EFFECT_AUTO_SUKUKAJA) != 0 ||
                         hasEvasion == 1) {
-                        FUN_00302380(unit->datUnit, 0x110, 1);
+                        datCalcAddBuffLevelsByMask(unit->datUnit, 0x110, 1);
                     }
                     unit->datUnit->flags &= 0xfbf7;
                 }

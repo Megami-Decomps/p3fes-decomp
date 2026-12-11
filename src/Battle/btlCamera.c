@@ -5715,7 +5715,7 @@ void FUN_002b0280(BtlCamera* camera, float angleLimit, s32 reverse, s32 preserve
         otherUnit = target;
         center = actorCenter;
         side = 2.5f * (actor->sphereRadius * actor->scale);
-        if (actor->genus == UNIT_GENUS_PC && (actor->charId == 3 || FUN_002d5bf0(actor) != 0) && FUN_003093a0(actor->datUnit) == 2 &&
+        if (actor->genus == UNIT_GENUS_PC && (actor->charId == 3 || FUN_002d5bf0(actor) != 0) && datCalcGetWeaponAttackVariant(actor->datUnit) == 2 &&
             FUN_002a32f0((int)camera) == 0) {
             heightBonus = 85.0f;
         } else {
@@ -6274,7 +6274,7 @@ void btlCameraInitStateAttackDownP(BtlCamera* camera)
       script = (B64CameraScript*)DAT_006944b0;
       break;
     case 3:
-      switch (FUN_003093a0(unit->datUnit)) {
+      switch (datCalcGetWeaponAttackVariant(unit->datUnit)) {
       case 1:
         script = (B64CameraScript*)DAT_006945b0;
         break;

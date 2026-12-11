@@ -439,7 +439,7 @@ u32 btlTargetUpdateResultPacket(void *packetWork)
         datCalcClearBadStatus(unit->datUnit, work->result.otherStatusFlags);
     }
     if (work->result.baseValue != 0)
-        FUN_00302380(unit->datUnit, work->result.baseValue, 1);
+        datCalcAddBuffLevelsByMask(unit->datUnit, work->result.baseValue, 1);
 
     {
         u32 currentDead = datCalcIsDead(unit->datUnit, 0);
@@ -2436,17 +2436,17 @@ s32 FUN_002d9d70(BtlAction* action)
     } else {
         gBtl->preloadSlots[2].slot = selector;
     }
-    if (FUN_00301ca0(gBtl->actionList.head->unit->datUnit, 0xa) != 0) {
+    if (datCalcHasBuffStates(gBtl->actionList.head->unit->datUnit, 0xa) != 0) {
         list[count].voiceId = 0x1b6;
         list[count].charId = -1;
         count++;
     }
-    if (FUN_00301ca0(gBtl->actionList.head->unit->datUnit, 0x80) != 0) {
+    if (datCalcHasBuffStates(gBtl->actionList.head->unit->datUnit, 0x80) != 0) {
         list[count].voiceId = 0x1b7;
         list[count].charId = -1;
         count++;
     }
-    if (FUN_00301ca0(gBtl->actionList.head->unit->datUnit, 0x220) != 0) {
+    if (datCalcHasBuffStates(gBtl->actionList.head->unit->datUnit, 0x220) != 0) {
         list[count].voiceId = 0x1b8;
         list[count].charId = -1;
         count++;

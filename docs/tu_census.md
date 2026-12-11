@@ -265,9 +265,9 @@ live at its top:
   `evtMenuDeleteSelectedChild`; `evtNodeSortChildren` only from `evtMenuFrameValueCommit`; so all three are file-local. Retail also expands
   the unlink of `evtNodeDetachChild` into the sort loop of `evtNodeSortChildren` while keeping the out-of-line copy for
   `evtMenuDeleteSelectedChild`, which needs both in one TU (`evtNodeUnlinkChild` is the shared inline).
-- `FUN_00360ed0` stays in `scrComuCommand.c`: it uses the `0x69d550` literal of that unit's pool and is also
+- `evtChildNodeCompFlagHolds` stays in `scrComuCommand.c`: it uses the `0x69d550` literal of that unit's pool and is also
   called from battle code (`0x28c4fc`). `evtWorkSetJumpFrame` (called at `0x29c228`, `0x29cd00`) is external too.
-  `FUN_00361070` has a single caller (`0x36db80`, which keeps its work in `$s0` and shows no `$t` evidence), so
+  `evtWorkReset` has a single caller (`0x36db80`, which keeps its work in `$s0` and shows no `$t` evidence), so
   it was not moved.
 
 
@@ -1554,8 +1554,8 @@ the pass must match complete statements.
 ### Ninth pass: stats3 answered; the Fcl cascade is one shared-prototype problem
 
 **`stats3` is signed.** Retail settles it: `datPersonaGetStat3` (`0x00173c00`, MATCH) reads
-`0x26` with `lb`, while every accumulating read - `FUN_00176ac0` at `0x00176b70` and
-`0x00176c04`, `FUN_00176c80` at `0x00176cd8` - is `lbu`. So the field keeps `s8` and
+`0x26` with `lb`, while every accumulating read - `datPersonaInheritStats` at `0x00176b70` and
+`0x00176c04`, `datPersonaCopyBonusStats` at `0x00176cd8` - is `lbu`. So the field keeps `s8` and
 `DatPersonaWork.statModifiers` is a union of the signed and unsigned views; both functions are
 MATCH with the `(u8)` index cast that reproduces retail's `andi`. `datPersona.c` is now 0
 raw-address findings.
@@ -1603,7 +1603,7 @@ reports "expression syntax error". Fixing the prototypes is the whole job; the f
 ### Seventh pass: g_data prototypes landed, the type question answered
 
 The four `g_data` prototype conflicts are **reconciled and committed** with zero status change:
-`FUN_00173280` is `u8(s32)`, `func_001754a0` is `void(u16)`, `FUN_00523ac8` is `sprintf`
+`FUN_00173280` is `u8(s32)`, `datPersonaSetStockCapacityTier` is `void(u16)`, `FUN_00523ac8` is `sprintf`
 (`0x00523ac8`, defined in `src/libc_core.c`) and now named as such at both call sites, and
 `datCalcIsSkillUsableInCamp` is declared **without a prototype** — not a shortcut: retail's `datIsSkillUsableInCamp` at
 `0x0017b4e0` is `addiu sp,-16 / sw ra / jal 0x300af0 / nop` with `a0` untouched, so the original
@@ -1637,7 +1637,7 @@ the parts (the unit's copies win), the unit still does not compile on **five** s
 | symbol | `g_data.c` (unit) | `datPersona.c` / `g_data_2.c` |
 |---|---|---|
 | `FUN_00173280` | `extern u32(u16)` | defined `u8 FUN_00173280(s32 personaId)` |
-| `func_001754a0` | `extern void(u32 value)` | defined `void func_001754a0(u16 mode)` |
+| `datPersonaSetStockCapacityTier` | `extern void(u32 value)` | defined `void datPersonaSetStockCapacityTier(u16 mode)` |
 | `datCalcIsSkillUsableInCamp` | `s32 datCalcIsSkillUsableInCamp(s32)` | `extern s32 datCalcIsSkillUsableInCamp(void)` (g_data_2) |
 | `FUN_00523ac8` | declared in the unit | `extern void FUN_00523ac8(void* dst, const void* format, ...)` (g_data_2) |
 | `DateRecord` | — | `typedef struct DateRecord {u8 month; u8 day; s16 year; s32 serial;} DateRecord;` in g_data_2's statics — "illegal name overloading", so a same-named type already reaches the unit through a header |
@@ -1887,7 +1887,7 @@ Merged this round (declaration kept, statuses unchanged): `FUN_001158b0`, `FUN_0
 - `u32 @();` : 00168810
 - `void @(s16 pcId, s16 equipment);` : 00163330
 
-### FUN_0017bfa0
+### datGetStatBoostAmount
 - `s8 @(u16 id, u8 field);` : 00145520
 - `u32 @();` : 0014c5c0
 

@@ -23,16 +23,16 @@ typedef struct SflPanelWork
     SflPanelQuad glow[3];   // 0x410
 } SflPanelWork;
 
-void sflPanel0023f430(void);
+void sflPanelClearFlag8(void);
 void sflPanelShutdown(void);
-void sflPanel0023d870(void);
+void sflPanelDeactivate(void);
 void sflPanelDraw(void);
-void sflPanel0023f3e0(void);
-void func_0023d7f0(void);
+void sflPanelSetFlag8(void);
+void sflPanelActivate(void);
 void sflPanelUpdate(void);
-void func_0023ee50(void);
-void func_0023f010(void);
-void func_0023f1d0(void);
+void sflPanelStartOpening(void);
+void sflPanelStartDoubleUpGlow(void);
+void sflPanelStartLastChanceGlow(void);
 u32 sflPanelIsAnimating(void);
 
 /* sfl_panel's work: sfl_ground.c's init stores it, sfl_panel.c's functions work on it */

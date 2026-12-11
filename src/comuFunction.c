@@ -36,12 +36,12 @@ extern u32 datIsSocialLinkIdValid(s16 socialLink);
 extern s8 datGetSocialLinkLevel(s16 socialLink);
 extern u32 datSocialLinkLevelIsNotZero(s16 socialLink);
 extern void datSetSocialLinkLevel(s16 socialLink,s8 level);
-extern s8 func_0016dd20(s16 socialLink);
+extern s8 datGetSocialLinkProgress(s16 socialLink);
 extern s32 clndGetCurrentMonth(void);
 extern s32 clndGetCurrentDay(void);
-extern u32 func_003c2c50(u32 comuId);
+extern u32 comuSasoiCanInvite(u32 comuId);
 extern u32 datGetExp(s16 pcId);
-extern u32 func_003c3e80(ComuSasoiCandidate* event);
+extern u32 comuEventExecUpdate(ComuSasoiCandidate* event);
 extern const char* sComuPackPath;
      // "event/comuPack.pak"
 extern const char* sComuTablePath;
@@ -49,24 +49,8 @@ extern const char* sComuTablePath;
 extern const char* sSiteibiEventPath;
  // "event/SiteibiEvent.bf"
 extern HCdvd* sComuPackCdvd;
-/* Spot record filled with the position of the link picked by FUN_003be020. */
-typedef struct SceneComuSpot
-{
-    u8 unk_00;              // 0x00
-    u8 socialLink;          // 0x01
-    u8 unk_02[0x28];        // 0x02
-    ComuSpotPos pos;        // 0x2a
-} SceneComuSpot;
-/* 0x1c-byte sound request posted by the scene boot machine. */
-typedef struct SceneSoundRequest
-{
-  u32 unk_00[3];
-  u32 id;        /* 0x0c */
-  u32 arg;       /* 0x10 */
-  u32 flag;      /* 0x14 */
-  u32 unk_18;
-} SceneSoundRequest;
-/* Scene boot/teleport state shared by the two state machines. */
+
+/* Scene boot/teleport state shared by the two state machines (a partial ComuTimerWork: state, timer, timerMax). */
 typedef struct SceneBootState
 {
   int phase;     /* 0x00 */
@@ -81,7 +65,7 @@ typedef struct SceneBootState
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_003BD280
-void func_003bd280(void)
+void Comu_LoadTableBinFile(void)
 {
     u32 size;
     s32 i;
@@ -165,7 +149,7 @@ void func_003bd280(void)
     gComuTable.linkFlags = gComuTable.data[0x7e];
     gComuTable.promptsKind4 = (ComuSasoiPrompt*)gComuTable.data[0x78];
     gComuTable.promptsKind6 = (ComuSasoiPrompt*)gComuTable.data[0x79];
-    gComuTable.spots = (ComuSpotPos*)gComuTable.data[0x7a];
+    gComuTable.spots = (ComuSasoiPrompt*)gComuTable.data[0x7a];
     gComuTable.records = (ComuTableEntry*)gComuTable.data[0x7b];
     gComuTable.recordCount = gComuTable.size[0x7b] / 26;
     gComuTable.schedule = (ComuScheduleRow*)gComuTable.data[0x80];
@@ -189,7 +173,7 @@ void func_003bd280(void)
 // FUN_003BD870
 
 
-ComuTable* FUN_003bd870(void)
+ComuTable* Comu_GetTable(void)
 {
   return &gComuTable;
 }
@@ -203,24 +187,27 @@ SiteibiEventTable* Comu_GetSiteibiEvtTable(void)
 // FUN_003BD890
 
 
-ComuTableRef* func_003bd890(void)
+ComuTableRef* Comu_GetPhysicalConditionTable(void)
 {
   return &gComuTable.physicalConditions;
 }
 // FUN_003BD8A0
 
 
-ComuTableRef* func_003bd8a0(void)
+ComuTableRef* Comu_GetFlagChangeTable(void)
 {
   return &gComuTable.flagChanges;
 }
 #pragma push
 /* opt_loop_invariants on: measured off nd 43, object 236/240; on nd 0, object 236/240 (MATCH); retain on. */
 #pragma opt_loop_invariants on
+/* Looks up the sound cue of an event in ComuTable.lookups: the row with the same event id and variant whose
+ * sub-variant equals the requested one (0xff in the table matches any). No row: 0 for event ids below 500 and
+ * 990..999, -1 for every other id. */
 // FUN_003BD8B0
 
 
-u32 FUN_003bd8b0(u32 id, u32 variant, s32 subVariant)
+u32 Comu_FindEventCue(u32 id, u32 variant, s32 subVariant)
 {
   int index = 0;
   ComuLookupRow *entries = gComuTable.lookups;
@@ -249,8 +236,11 @@ u32 FUN_003bd8b0(u32 id, u32 variant, s32 subVariant)
   return (u32)-1;
 }
 #pragma pop
+/* Looks up the flag an event raises while it plays in ComuTable.linkRows (event id, variant): the first flag column
+ * when flag 0xa88 (day-type flag set on weekdays and three holiday ranges) is set, else the second; 0 when no row
+ * matches. */
 // FUN_003BD9A0
-u16 FUN_003bd9a0(u32 linkId,u32 level)
+u16 Comu_FindEventFlag(u32 eventId,u32 variantId)
 {
   const ComuLinkRow* rows;
   const ComuLinkRow* row;
@@ -262,10 +252,10 @@ u16 FUN_003bd9a0(u32 linkId,u32 level)
   count = gComuTable.linkRowCount;
   for (; i < count; i++) {
     row = &rows[i];
-    if (linkId != row->linkId) {
+    if (eventId != row->eventId) {
       continue;
     }
-    if (level != row->level) {
+    if (variantId != row->variantId) {
       continue;
     }
     if (datIsFlagSet(FLG_CLND_SCHOOL_ACTIVITY_DAY) == 1) {
@@ -281,8 +271,11 @@ u16 FUN_003bd9a0(u32 linkId,u32 level)
 /* Measured: opt_propagation off keeps the row offset for the value reload after the scenario flag check (nd 16 -> 0). */
 #pragma push
 #pragma opt_propagation off
+/* Looks up the date message of the day-start 'Hiduke' event in ComuTable.commands: the row with the same month, day,
+ * event number and mode gives the message index (hidumes.bmd); a row with a flag id applies only while that flag is
+ * clear. -1 when no row matches. */
 // FUN_003BDA60
-u32 FUN_003bda60(u32 command,u32 sub,u32 id,u32 mode)
+u32 Comu_FindHidukeMessage(u32 month,u32 day,u32 eventMajor,u32 eventMinor)
 {
   ComuCommandRow* rows;
   ComuCommandRow* row;
@@ -293,24 +286,24 @@ u32 FUN_003bda60(u32 command,u32 sub,u32 id,u32 mode)
   for (i = 0; i < count; i++) {
     rows = gComuTable.commands;
     row = &rows[i];
-    if (command != row->command) {
+    if (month != row->month) {
       continue;
     }
-    if (sub != row->sub) {
+    if (day != row->day) {
       continue;
     }
-    if (id != row->id) {
+    if (eventMajor != row->eventMajor) {
       continue;
     }
-    if (mode != row->mode) {
+    if (eventMinor != row->eventMinor) {
       continue;
     }
     if (row->flagId != 0) {
       if (datIsFlagSet(row->flagId) != 1) {
-        return gComuTable.commands[i].value;
+        return gComuTable.commands[i].messageIndex;
       }
     } else {
-      return row->value;
+      return row->messageIndex;
     }
   }
   return 0xffffffff;
@@ -319,7 +312,7 @@ u32 FUN_003bda60(u32 command,u32 sub,u32 id,u32 mode)
 // FUN_003BDB80
 
 
-float FUN_003bdb80(void)
+float Comu_GetArcanaBonusScale(void)
 
 
 
@@ -340,10 +333,11 @@ const u8* Comu_GetGiftThresholds(void)
   return gComuTable.giftThresholds;
 
 }
+// Provisional name: never ran, that the u16 it returns (90) is the cancelled-plan penalty in days comes from its HanDenwa caller
 // FUN_003BDBB0
 
 
-u16 FUN_003bdbb0(void)
+u16 Comu_GetCancelledPlanPenaltyDays(void)
 
 
 
@@ -358,12 +352,12 @@ u16 FUN_003bdbb0(void)
 #pragma push
 #pragma opt_propagation off
 // FUN_003BDBD0
-void FUN_003bdbd0(s32 socialLink)
+void Comu_ApplyRomanceJealousy(s32 socialLink)
 {
     s32 i;
     u32 ready;
 
-    if (datIsSocialLinkIdValid((s16)socialLink) != 0 && FUN_00172a50((s16)socialLink) != 0) {
+    if (datIsSocialLinkIdValid((s16)socialLink) != 0 && datIsRomanceSocialLink((s16)socialLink) != 0) {
         for (i = 0; i < 6; i++) {
             if (socialLink != i + 6) {
                 if (datIsSocialLinkIdValid((s16)(i + 6)) == 0) {
@@ -371,7 +365,7 @@ void FUN_003bdbd0(s32 socialLink)
                 }
                 if (datSocialLinkLevelIsNotZero((s16)(i + 6)) == 0) {
                     ready = 0;
-                } else if (FUN_00172a50((s16)(i + 6)) == 0) {
+                } else if (datIsRomanceSocialLink((s16)(i + 6)) == 0) {
                     ready = 0;
                 } else if (datGetSocialLinkLevel((s16)(i + 6)) >= gComuTable.data[0x8c][i]) {
                     ready = 1;
@@ -389,16 +383,17 @@ void FUN_003bdbd0(s32 socialLink)
 }
 #pragma pop
 
+// Provisional name: that the table is the 'outing agenda' for the school-morning scene lookup (no run read the dated lists)
 // FUN_003BDD40
 
-const ComuOutingAgenda* FUN_003bdd40(void)
+const ComuOutingAgenda* Comu_GetOutingAgenda(void)
 {
   return &gComuTable.outings;
 }
 
 // FUN_003BDD50
 
-ComuSasoiState* FUN_003bdd50(void)
+ComuSasoiState* Comu_GetSasoiState(void)
 {
   return &gComuTable.sasoi;
 }
@@ -406,7 +401,7 @@ ComuSasoiState* FUN_003bdd50(void)
 // FUN_003BDD60
 
 
-KwlnTask* func_003bdd60(u32 handle,u32 value)
+KwlnTask* Comu_StartSiteibiEventProcedure(u32 handle,u32 value)
 
 
 
@@ -419,7 +414,7 @@ KwlnTask* func_003bdd60(u32 handle,u32 value)
 // FUN_003BDD90
 
 
-const u32* FUN_003bdd90(int index)
+const u32* Comu_GetRankExpThresholds(int index)
 
 
 
@@ -449,7 +444,7 @@ const u32* FUN_003bdd90(int index)
 
 // FUN_003BDDD0
 
-s16* func_003bddd0(void)
+s16* Comu_GetDaysToReverseDefaults(void)
 {
   return (s16*)gComuTable.data[0x82];
 }
@@ -457,14 +452,14 @@ s16* func_003bddd0(void)
 // FUN_003BDDE0
 
 
-void FUN_003bdde0(void)
+void Comu_AdvanceReverseCountdowns(void)
 
 
 
 {
   extern u32 FUN_0016e100(s16 socialLink);
   /* This caller uses the s32 ABI; the settled callers above intentionally materialize long arguments. */
-  extern s32 FUN_001717c0(s32 socialLink);
+  extern s32 datIsSocialLinkReversedOrPending(s32 socialLink);
   extern s8 FUN_0016dba0(s16 socialLink);
   extern s16 datGetSocialLinkDaysToReverse(s32 socialLink);
   extern void datSetSocialLinkReversedFlag(s32 socialLink,s32 value);
@@ -484,9 +479,9 @@ void FUN_003bdde0(void)
 
     if (((((flag = FUN_0016e100((short)linkId)) != 0) &&
 
-          ((flag = FUN_001717c0(linkId)) != 1)) &&
+          ((flag = datIsSocialLinkReversedOrPending(linkId)) != 1)) &&
 
-         ((flag = FUN_00172160(linkId)) != 1)) &&
+         ((flag = datIsSocialLinkBroken(linkId)) != 1)) &&
 
         ((kind = FUN_0016dba0((short)linkId)) != '\n')) {
 
@@ -508,10 +503,13 @@ void FUN_003bdde0(void)
 
 }
 
+/* Returns which ComuEventKind a link's next event is: rank 10 -> MAX_RANK, broken -> BROKEN, reversed or pending ->
+ * REVERSED, a waiting rank-up -> RANKUP_RECORD when the next rank's record flag is unseen else RANKUP, anything else
+ * HANGOUT. */
 // FUN_003BDED0
 
 
-u32 FUN_003bded0(s32 socialLink)
+u32 Comu_GetLinkEventKind(s32 socialLink)
 {
   u32 maxLevel;
   s32 reached;
@@ -520,17 +518,17 @@ u32 FUN_003bded0(s32 socialLink)
   if (maxLevel == 10) {
     return COMU_EVENT_MAX_RANK;
   }
-  reached = FUN_00172160(socialLink);
+  reached = datIsSocialLinkBroken(socialLink);
   if (reached == 1) {
     return COMU_EVENT_BROKEN;
   }
-  reached = FUN_001717c0(socialLink);
+  reached = datIsSocialLinkReversedOrPending(socialLink);
   if (reached == 1) {
     return COMU_EVENT_REVERSED;
   }
-  reached = FUN_00172660(socialLink);
+  reached = datHasPendingSocialLinkRankUp(socialLink);
   if (reached == 1) {
-    reached = FUN_003be1c0(socialLink, maxLevel + 1);
+    reached = Comu_RankRecordPending(socialLink, maxLevel + 1);
     if (reached == 1) {
       return COMU_EVENT_RANKUP_RECORD;
     }
@@ -539,10 +537,11 @@ u32 FUN_003bded0(s32 socialLink)
   return COMU_EVENT_HANGOUT;
 }
 
+// Provisional name: never ran, the mail-reply byte (0 / 100) meaning is read from the table and its unused call site
 // FUN_003BDFC0
 
 
-u8 FUN_003bdfc0(int linkId)
+u8 Comu_GetLinkRevMailFlag(int linkId)
 
 
 
@@ -564,17 +563,20 @@ u8 FUN_003bdfc0(int linkId)
 
 }
 
+/* Adds the extra link scene of a hang-out: finds the availability row (ComuTable.requirements) of the given link and,
+ * when it is a romance link with rank >= the row's minimum and neither reversed nor broken, copies its spot record
+ * into the candidate and stores the link id; returns 1 when added. */
+// Provisional name: never ran, and the retail table never fills the spot link (every ComuSasoiRankRow.spotLink is 0): a dead feature in retail data
 // FUN_003BE020
-u32 FUN_003be020(s32 unused, void* record, u32 socialLink)
+u32 Comu_FillSpotLink(s32 unused, ComuSasoiCandidate* candidate, u32 socialLink)
 {
-    SceneComuSpot* spot = record;
     ComuRequirementRow* requirements;
     s32 count;
     s32 i;
     s32 id;
     s32 level;
     s32 minLevel;
-    ComuSpotPos* pos;
+    ComuSasoiPrompt* pos;
 
     requirements = gComuTable.requirements;
     count = gComuTable.requirementCount;
@@ -584,7 +586,7 @@ u32 FUN_003be020(s32 unused, void* record, u32 socialLink)
             continue;
         }
         minLevel = requirements[i].minLevel;
-        if (FUN_00172a50((s16)id) == 0) {
+        if (datIsRomanceSocialLink((s16)id) == 0) {
             continue;
         }
         if (datSocialLinkLevelIsNotZero((s16)id) == 1) {
@@ -595,20 +597,21 @@ u32 FUN_003be020(s32 unused, void* record, u32 socialLink)
         if (level < minLevel) {
             continue;
         }
-        if (level > 0 && (FUN_001717c0(id) == 1 || FUN_00172160(id) == 1)) {
+        if (level > 0 && (datIsSocialLinkReversedOrPending(id) == 1 || datIsSocialLinkBroken(id) == 1)) {
             continue;
         }
         pos = &gComuTable.spots[id - 6];
-        spot->pos = *pos;
-        spot->socialLink = id;
+        candidate->prompts[2] = *pos;
+        candidate->socialLink = id;
         return 1;
     }
     return 0;
 }
 
+// Provisional name: never ran, unused in retail data (promptCount == 3 never occurs)
 // FUN_003BE1A0
 
-u32 FUN_003be1a0(ComuSasoiCandidate* record)
+u32 Comu_HasSpotLink(ComuSasoiCandidate* record)
 {
   return record->promptCount == 3;
 }
@@ -616,8 +619,9 @@ u32 FUN_003be1a0(ComuSasoiCandidate* record)
 /* Measured: opt_loop_invariants on lifts the field index scale out of the record scan (nd 111 -> 0). */
 #pragma push
 #pragma opt_loop_invariants on
+// Provisional name: what the record flags mean ('unseen' flag of the rank about to be reached), ran at rank-up flows without a value check
 // FUN_003BE1C0
-u32 FUN_003be1c0(u32 id, s32 fieldIndex)
+u32 Comu_RankRecordPending(u32 id, s32 fieldIndex)
 {
   s32 count;
   s32 i;
@@ -662,13 +666,17 @@ static inline ComuSasoiPrompt* comuFindRecordPrompt(u32 comuId)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Builds the event record (ComuSasoiCandidate) of a social link for one ComuEventKind: HANGOUT takes two prompts from
+ * the link's rank table row (level, progress) and the optional spot link, RANKUP the four prompts of the level (and
+ * raises the level when advance is 1), RANKUP_RECORD / REVERSED / BROKEN / MAX_RANK / ROMANCE_STATUS one prompt from
+ * their tables, INVITATION the prompts and five values of the invitation entry chosen by *choice or by the level.
+ * Returns 0 for a closed link. */
 // FUN_003BE2A0
-u32 FUN_003be2a0(s32 advance, s32* choice, u32 comuId, u32 kind, void* record)
+u32 Comu_BuildEventCandidate(s32 advance, s32* choice, u32 comuId, u32 kind, ComuSasoiCandidate* candidate)
 {
     ComuSasoiState* state;
     s32 rank;
     s32 level;
-    ComuSasoiCandidate* candidate = record;
     s32 linkIndex;
     ComuSasoiPrompt* recordPrompt;
     s32 count;
@@ -700,7 +708,7 @@ u32 FUN_003be2a0(s32 advance, s32* choice, u32 comuId, u32 kind, void* record)
         if (table->copy0[comuId] == NULL) {
             K_Assert("comuFunction.c", 0x339);
         }
-        rank = func_0016dd20((s16)comuId);
+        rank = datGetSocialLinkProgress((s16)comuId);
         if (rank > 9) {
             rank = 9;
         }
@@ -709,7 +717,7 @@ u32 FUN_003be2a0(s32 advance, s32* choice, u32 comuId, u32 kind, void* record)
         candidate->prompts[0] = row->prompts[0];
         candidate->prompts[1] = row->prompts[1];
         if (row->spotLink != 0) {
-            if (FUN_003be020(comuId, candidate, row->spotLink) == 1) {
+            if (Comu_FillSpotLink(comuId, candidate, row->spotLink) == 1) {
                 count++;
             }
         }
@@ -753,7 +761,7 @@ u32 FUN_003be2a0(s32 advance, s32* choice, u32 comuId, u32 kind, void* record)
         count = 1;
         break;
     case COMU_EVENT_ROMANCE_STATUS:
-        if (FUN_00172a50((s16)comuId) == 0) {
+        if (datIsRomanceSocialLink((s16)comuId) == 0) {
             K_Assert("comuFunction.c", 0x388);
         }
         linkIndex = func_003c2570(comuId);
@@ -803,8 +811,10 @@ u32 FUN_003be2a0(s32 advance, s32* choice, u32 comuId, u32 kind, void* record)
 #pragma opt_loop_invariants reset
 #pragma pop
 
+/* Builds the next event record of a link: asserts the link id, picks the kind by the state ladder (rank 10, broken,
+ * reversed, rank-up pending, else hang-out) and builds the record with Comu_BuildEventCandidate; returns 1. */
 // FUN_003BE8E0
-u32 FUN_003be8e0(s32 socialLink, void* entry)
+u32 Comu_BuildLinkEventCandidate(s32 socialLink, ComuSasoiCandidate* candidate)
 {
   u32 kind;
   s32 maxLevel;
@@ -819,19 +829,19 @@ u32 FUN_003be8e0(s32 socialLink, void* entry)
     kind = COMU_EVENT_MAX_RANK;
   }
   else {
-    reached = FUN_00172160(socialLink);
+    reached = datIsSocialLinkBroken(socialLink);
     if (reached == 1) {
       kind = COMU_EVENT_BROKEN;
     }
     else {
-      reached = FUN_001717c0(socialLink);
+      reached = datIsSocialLinkReversedOrPending(socialLink);
       if (reached == 1) {
         kind = COMU_EVENT_REVERSED;
       }
       else {
-        reached = FUN_00172660(socialLink);
+        reached = datHasPendingSocialLinkRankUp(socialLink);
         if (reached == 1) {
-          reached = FUN_003be1c0(socialLink, maxLevel + 1);
+          reached = Comu_RankRecordPending(socialLink, maxLevel + 1);
           if (reached == 1) {
             kind = COMU_EVENT_RANKUP_RECORD;
           }
@@ -846,24 +856,24 @@ u32 FUN_003be8e0(s32 socialLink, void* entry)
     }
   }
 
-  FUN_003be2a0(0, 0, socialLink, kind, entry);
+  Comu_BuildEventCandidate(0, 0, socialLink, kind, candidate);
   return 1;
 }
 
 // FUN_003BEA20
-u32 FUN_003bea20(s32 promptIndex, const ComuSasoiCandidate* entry)
+u32 Comu_GetPromptPlaceId(s32 promptIndex, const ComuSasoiCandidate* entry)
 {
     if (promptIndex >= 4) {
         K_Assert("comuFunction.c", 0x3f9);
     }
-    if ((u8)entry->prompts[promptIndex].messageId >= 0x2a) {
+    if ((u8)entry->prompts[promptIndex].placeId >= 0x2a) {
         K_Assert("comuFunction.c", 0x3fb);
     }
-    return (u8)entry->prompts[promptIndex].messageId;
+    return (u8)entry->prompts[promptIndex].placeId;
 }
 
 // FUN_003BEAB0
-u32 FUN_003beab0(u32 first, u32 second, s32* outIndex)
+u32 Comu_FindDayEventByDate(u32 first, u32 second, s32* outIndex)
 {
   ComuDayEvent* rows;
   s32 i;
@@ -887,7 +897,7 @@ u32 FUN_003beab0(u32 first, u32 second, s32* outIndex)
 // FUN_003BEB10
 
 
-ComuDayEvent* FUN_003beb10(int index)
+ComuDayEvent* Comu_GetDayEvent(int index)
 
 
 
@@ -905,7 +915,7 @@ ComuDayEvent* FUN_003beb10(int index)
 // FUN_003BEB70
 
 
-void FUN_003beb70(int linkId)
+void Comu_MarkLinkCalled(int linkId)
 
 
 
@@ -929,11 +939,12 @@ void FUN_003beb70(int linkId)
 
 }
 
-/* measured: FUN_003beca0 matches only with auto_inline on here (the call form leaves nd 8); retail carries this body (K_Assert line 0x42b) inline in FUN_003beca0, and FUN_003bebd0 keeps its own copy. */
+/* measured: Comu_CollectCallLinks matches only with auto_inline on here (the call form leaves nd 8); retail carries this body (K_Assert line 0x42b) inline in Comu_CollectCallLinks, and Comu_IsLinkCalled keeps its own copy. */
 #pragma push
 #pragma auto_inline on
+// Provisional name: that flag bank 0x9d0 means 'already called' (named from its two callers and the forced-night runs)
 // FUN_003BEBD0
-u8 FUN_003bebd0(int socialLink)
+u8 Comu_IsLinkCalled(int socialLink)
 {
     u32 flag;
 
@@ -952,7 +963,7 @@ u8 FUN_003bebd0(int socialLink)
 // FUN_003BEC50
 
 
-void FUN_003bec50(void)
+void Comu_ClearLinkCalledFlags(void)
 
 
 
@@ -972,8 +983,12 @@ void FUN_003bec50(void)
 
 }
 
+/* Lists the links that may phone the hero today: for every dated schedule row of today whose rank window contains the
+ * link's rank (rank 9 only when no rank-up is pending), that was not flagged as already called and may invite,
+ * appends the link id to out[]; returns the count (0 when no free holiday is left). */
+// Provisional name: that the schedule rows are phone 'calls' rather than invitations: ran in many runs without its result being read
 // FUN_003BECA0
-s32 FUN_003beca0(u32* out)
+s32 Comu_CollectCallLinks(u32* out)
 {
     ComuScheduleRow* schedule;
     s32 scheduleCount;
@@ -995,7 +1010,7 @@ s32 FUN_003beca0(u32* out)
     eventDay = 0;
     month = clndGetCurrentMonth();
     day = clndGetCurrentDay();
-    if (FUN_003c2b40(&eventMonth, &eventDay) == 0) {
+    if (comuSasoiPickNextFreeHoliday(&eventMonth, &eventDay) == 0) {
         return 0;
     }
     for (i = 0; i < scheduleCount; i++) {
@@ -1006,8 +1021,8 @@ s32 FUN_003beca0(u32* out)
         minLevel = schedule[i].minLevel;
         maxLevel = schedule[i].maxLevel;
         level = datGetSocialLinkLevel((s16)id);
-        if (minLevel <= level && maxLevel >= level && (level != 9 || FUN_00172660(id) != 1)) {
-            if (FUN_003bebd0(id) != 1 && func_003c2c50(id) != 0) {
+        if (minLevel <= level && maxLevel >= level && (level != 9 || datHasPendingSocialLinkRankUp(id) != 1)) {
+            if (Comu_IsLinkCalled(id) != 1 && comuSasoiCanInvite(id) != 0) {
                 out[found] = id;
                 found++;
             }
@@ -1016,13 +1031,16 @@ s32 FUN_003beca0(u32* out)
     return found;
 }
 
-/* measured: FUN_003bee80 differing words 65 -> 0 with opt_loop_invariants on (the sort loops keep the table bases in registers). */
+/* measured: Comu_ListArcanaPersonas differing words 65 -> 0 with opt_loop_invariants on (the sort loops keep the table bases in registers). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Lists the personas of a link's arcana the hero has reached: from the persona table (ids 1..255) those of the arcana
+ * without the flags 0x10 / 0x08 (and 0x40 unless the link is rank 10) with base level up to the hero's level, plus
+ * the nearest higher one, sorted by base level into a static array of 15; returns the array and the count. */
 // FUN_003BEE80
-s16* FUN_003bee80(s32 socialLink, s32* count)
+s16* Comu_ListArcanaPersonas(s32 socialLink, s32* count)
 {
-    extern s16 DAT_0095b730[];
+    extern s16 sComuArcanaPersonaList[];
     s32 arcana;
     s32 i;
     s32 sortI;
@@ -1054,7 +1072,7 @@ s16* FUN_003bee80(s32 socialLink, s32* count)
             if (n >= 0xf) {
                 K_Assert("comuFunction.c", 0x4b2);
             }
-            DAT_0095b730[n] = i;
+            sComuArcanaPersonaList[n] = i;
             n++;
         } else if (personaLevel < nextLevel) {
             nextLevel = personaLevel;
@@ -1065,31 +1083,32 @@ s16* FUN_003bee80(s32 socialLink, s32* count)
         if (n >= 0xf) {
             K_Assert("comuFunction.c", 0x4c4);
         }
-        DAT_0095b730[n] = nextIndex;
+        sComuArcanaPersonaList[n] = nextIndex;
         n++;
     }
     *count = n;
     for (sortI = 0; sortI < n - 1; sortI++) {
         for (sortJ = sortI + 1; sortJ < n; sortJ++) {
-            swapA = DAT_0095b730[sortI];
-            swapB = DAT_0095b730[sortJ];
+            swapA = sComuArcanaPersonaList[sortI];
+            swapB = sComuArcanaPersonaList[sortJ];
             if (gPersonaTable[swapB].baseLevel < gPersonaTable[swapA].baseLevel) {
-                DAT_0095b730[sortI] = swapB;
-                DAT_0095b730[sortJ] = swapA;
+                sComuArcanaPersonaList[sortI] = swapB;
+                sComuArcanaPersonaList[sortJ] = swapA;
             }
         }
     }
     if (n == 0) {
         K_Assert("comuFunction.c", 0x4dd);
     }
-    return DAT_0095b730;
+    return sComuArcanaPersonaList;
 }
 #pragma pop
 
+/* True once the requested admini sequence has finished: no current and no next sequence id. */
 // FUN_003BF130
 
 
-u32 FUN_003bf130(void)
+u32 Comu_IsSequenceIdle(void)
 
 
 
@@ -1122,33 +1141,29 @@ u32 FUN_003bf130(void)
 // FUN_003BF180
 
 
-void FUN_003bf180(u32 value0,u32 value1,u32 value2)
+void Comu_StartFieldEventSeq(u32 eventId,u32 variantId,u32 subVariantId)
 
 
 
 {
-  struct {
-    u8 data[12];
-    u32 value0;
-    u32 value1;
-    u32 value2;
-    u32 pad;
-  } packet;
+  ComuTimerSeqReq packet;
 
-  memset(packet.data,0,0x1c);
+  memset(&packet,0,0x1c);
 
-  packet.value0 = value0;
-  packet.value1 = value1;
-  packet.value2 = value2;
+  packet.eventId = eventId;
+  packet.variantId = variantId;
+  packet.subVariantId = subVariantId;
 
-  adminiChangeSeq(ADMINI_SEQ_FIELD2,packet.data,0x1c,0);
+  adminiChangeSeq(ADMINI_SEQ_FIELD2,&packet,0x1c,0);
   return;
 }
 
+/* True when (month, day) equals the target date, or, when the target month is 0xff, when the date meets the calendar
+ * condition number given as the target day. */
 // FUN_003BF200
 
 
-u32 FUN_003bf200(s32 majorNo, s32 minorNo, s32 targetMajor, s32 targetMinor)
+u32 Comu_DateMatchesOrCondition(s32 majorNo, s32 minorNo, s32 targetMajor, s32 targetMinor)
 
 
 
@@ -1184,12 +1199,10 @@ u32 FUN_003bf200(s32 majorNo, s32 minorNo, s32 targetMajor, s32 targetMinor)
 
 }
 
+/* True when (month, day) lies in the inclusive range start..end; a range whose start is after its end wraps over the
+ * new year. */
 // FUN_003BF270
-
-
-u32
-
-FUN_003bf270(s32 month, s32 day, s32 startMonth, s32 startDay, s32 endMonth, s32 endDay)
+u32 Comu_IsDateInRange(s32 month, s32 day, s32 startMonth, s32 startDay, s32 endMonth, s32 endDay)
 
 
 
@@ -1232,11 +1245,14 @@ FUN_003bf270(s32 month, s32 day, s32 startMonth, s32 startDay, s32 endMonth, s32
   return 0;
 }
 
+/* Task step: runs the pending social event record (event_1e4) until it is done, waits two frames, then requests
+ * ADMINI_SEQ_FIELD2 with event 0x35d (variant 1) and stops when the sequence is idle. */
+// Provisional name: never ran, the 'then Field2' sequence (event 0x35d variant 1) is read from the body
 // FUN_003BF370
-void* FUN_003bf370(KwlnTask* task)
+void* comuTimerStepRunPendingEventThenField2(KwlnTask* task)
 {
   SceneBootState* state;
-  SceneSoundRequest request;
+  ComuTimerSeqReq request;
   u32 result;
   u32 triggered;
   DatSocialLinkBlock* sceneRes;
@@ -1244,7 +1260,7 @@ void* FUN_003bf370(KwlnTask* task)
   int phase;
 
   state = kwlnTaskGetWorkData(task);
-  sceneRes = datGetActiveSocialLinkPtr();
+  sceneRes = datGetSocialLinkBlock();
   phase = state->phase;
 
   switch (phase) {
@@ -1253,7 +1269,7 @@ void* FUN_003bf370(KwlnTask* task)
     state->phase = 1;
     break;
   case 1:
-    result = func_003c3e80(&sceneRes->event_1e4);
+    result = comuEventExecUpdate(&sceneRes->event_1e4);
     if (result == 0) {
       state->phase = 2;
     }
@@ -1277,9 +1293,9 @@ void* FUN_003bf370(KwlnTask* task)
       break;
     }
     memset(&request, 0, 0x1c);
-    request.id = 0x35d;
-    request.arg = 1;
-    request.flag = 0;
+    request.eventId = 0x35d;
+    request.variantId = 1;
+    request.subVariantId = 0;
     adminiChangeSeq(ADMINI_SEQ_FIELD2, &request, 0x1c, 0);
     state->phase = 4;
     break;
@@ -1297,8 +1313,9 @@ void* FUN_003bf370(KwlnTask* task)
   return KWLNTASK_CONTINUE;
 }
 
+/* Task step: runs the second pending event record (event_248) until it is done, then stops. */
 // FUN_003BF510
-void* FUN_003bf510(KwlnTask* task)
+void* comuTimerStepRunSecondEvent(KwlnTask* task)
 {
   SceneBootState* state;
   u32 result;
@@ -1306,14 +1323,14 @@ void* FUN_003bf510(KwlnTask* task)
   s32 complete;
 
   state = kwlnTaskGetWorkData(task);
-  sceneRes = datGetActiveSocialLinkPtr();
+  sceneRes = datGetSocialLinkBlock();
 
   switch (state->phase) {
   case 0:
     state->phase = 1;
     break;
   case 1:
-    result = func_003c3e80(&sceneRes->event_248);
+    result = comuEventExecUpdate(&sceneRes->event_248);
     if (result == 0) {
       state->phase = 2;
     }
@@ -1337,8 +1354,10 @@ void* FUN_003bf510(KwlnTask* task)
   return KWLNTASK_CONTINUE;
 }
 
+/* Task step of the late-night slot: after a two frame setup requests ADMINI_SEQ_FIELD to field 7 / 1 (the hero's
+ * room) and stops when the sequence is idle. */
 // FUN_003BF610
-void* FUN_003bf610(KwlnTask* task)
+void* comuTimerStepLateNightEnterYourRoom(KwlnTask* task)
 {
     ComuTimerWork* work;
     u32 status;

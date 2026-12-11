@@ -38,7 +38,7 @@ void sflCursorStart(void);
 void sflCursorUpdate(void);
 void sflCursorHide(void);
 void sflCursorMoveTo(u32 cardIndex);
-void sflCursor0025b3b0(u32 cursorId);
+void sflCursorChangeSelection(u32 cursorId);
 void sflCountInit(SflCountWork* work);
 void datInitShufflePickCounter(void);
 

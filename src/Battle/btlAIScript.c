@@ -30,7 +30,7 @@
 #include "Kosaka/k_assert.h"
 /* Old-style on purpose: the skill-slot count is the constant 8 (datCalc.c defines it with no parameter) and retail's call sites here still pass the
  * unit's DatUnit*, which a prototype rejects. */
-extern u32 datCalc00308ba0();
+extern u32 datCalcGetUnitSkillSlotCount();
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 
 
@@ -2166,7 +2166,7 @@ u32 func_002c9ce0(void)
     context = btlActionFindByCharIdAndStatus(id, 1 << action->unit->genus & 0xffff, 0x80000);
     if (context != 0) {
         argument = scrGetIntPara(1);
-        result = FUN_00301ca0(context->unit->datUnit, argument);
+        result = datCalcHasBuffStates(context->unit->datUnit, argument);
         if (result != 0) {
             result = 1;
         } else {
@@ -2601,7 +2601,7 @@ u32 func_002ca900(void)
     target = btlActionFindByCharIdAndStatus(id, 1 << shift & 0xffff, 0x80000);
     if (target != NULL) {
         selector = scrGetIntPara(1);
-        if (FUN_00301ca0(target->unit->datUnit, selector) != 0) {
+        if (datCalcHasBuffStates(target->unit->datUnit, selector) != 0) {
             result = 1;
         } else {
             result = 0;
@@ -4350,7 +4350,7 @@ u32 func_002ce010(void)
     actorId = scrGetIntPara(0);
     statusId = scrGetIntPara(1);
     actor = btlActionFindById(actorId & 0xfffffff);
-    active = FUN_00301ca0(actor->unit->datUnit, statusId) != 0;
+    active = datCalcHasBuffStates(actor->unit->datUnit, statusId) != 0;
     scrSetIntReturnVal(active != 0);
     return 1;
 }
@@ -5309,18 +5309,18 @@ u32 func_002cffc0(void)
     target = btlActionFindById(selector & 0xfffffff);
     actor = actorAction->unit;
     option = datCalcGetSkillAttribute(actor->datUnit, 0);
-    flags = FUN_0030b4b0(target->unit->datUnit, option);
+    flags = datCalcGetUnitElementAffinity(target->unit->datUnit, option);
     if ((flags & AFFINITY_WEAK) != 0) {
         scrSetIntReturnVal((s32)option);
         return 1;
     }
-    count = (u16)datCalc00308ba0(actor->datUnit);
+    count = (u16)datCalcGetUnitSkillSlotCount(actor->datUnit);
     ids = datCalcGetUnitSkills(actor->datUnit);
     for (i = 0; i < count; i++) {
         id = ids[i];
         if ((id != 0) && (id < 0x1d0)) {
             option = datCalcGetSkillAttribute(actor->datUnit, id);
-            flags = FUN_0030b4b0(target->unit->datUnit, option);
+            flags = datCalcGetUnitElementAffinity(target->unit->datUnit, option);
             if ((flags & AFFINITY_WEAK) != 0) {
                 scrSetIntReturnVal((s32)option);
                 return 1;

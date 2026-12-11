@@ -23,11 +23,11 @@ extern void* datGetSkillCardRecord(s16 itemId);
  * nd2428/object4584 to nd2780/object4584; retained old-style declaration. */
 extern void datScriptSetCalculationResult(s32 value);
 s32 datCalcPcHasEquipmentEffect(u16 pcId, u16 equipEffectId);
-u8 FUN_00300b60(DatUnit* unit, u32 statId);
-s8 FUN_00300f60(DatUnit* unit, u8 index);
-void FUN_00301030(DatUnit* unit, u8 index, s8 level);
-void FUN_00301150(DatUnit* unit, u8 index, s8 level);
-s8 FUN_00301230(DatUnit* unit, u8 buffIndex, s8 delta);
+u8 datCalcGetNaturalStat(DatUnit* unit, u32 statId);
+s8 datCalcGetPackedBuffLevel(DatUnit* unit, u8 index);
+void datCalcSetPackedBuffLevel(DatUnit* unit, u8 index, s8 level);
+void datCalcSetPackedBuffTurns(DatUnit* unit, u8 index, s8 level);
+s8 datCalcAddBuffLevel(DatUnit* unit, u8 buffIndex, s8 delta);
 void datCalcClearBuff(DatUnit* unit, u32 buffIndex);
 s8 datCalcGetBuffLevel(DatUnit* unit, u32 buffIndex);
 u32 datCalcRollBadStatus(u16 skillId, DatUnit* source, DatUnit* target);
@@ -41,9 +41,6 @@ typedef struct DatCalcRateRow
     u8 rate[3];
 } DatCalcRateRow;
 extern DatCalcRateRow* gDatBuffRateTable;
-extern void (*PTR_LAB_0069aa90[])(void);
-extern void (*PTR_LAB_0069aae0[])(void);
-extern void (*PTR_LAB_0069ab30[])(void);
 
 extern u8 gp0xffff9d08[8];
 extern u8* iGpffffb79c;
@@ -56,11 +53,15 @@ typedef struct DatCalcEquipmentEffect
     u8 unk_20[4];
 } DatCalcEquipmentEffect;
 
-u32 datCalc00308ba0(void);
+u32 datCalcGetUnitSkillSlotCount(void);
 
 
 static u32 sPrevPercentRand; // 007ce510
 
+/* Random number below max. For the percent roll (max == DATCALC_RAND_PERCENT) it sums two 12-bit draws, folds them to
+ * 0..4095 and divides by 41 (0..99), and rolls once more when the result is within 3 of the previous percent roll
+ * (sPrevPercentRand), which makes two consecutive rolls less likely to land on nearly the same value.
+ * Every other max is a plain draw modulo max. */
 // FUN_002ffbc0
 u32 datCalcRand(u32 max)
 {
@@ -404,7 +405,7 @@ u32 datCalcHasSkill(DatUnit* unit, u16 skillId)
     s16 equipmentIdx;
     u16 equipmentId;
 
-    count = (u16)datCalc00308ba0();
+    count = (u16)datCalcGetUnitSkillSlotCount();
     skills = datCalcGetUnitSkills(unit);
 
     for (i = 0; i < count; i++)
@@ -593,15 +594,16 @@ s32 datCalcIsSkillUsableInCamp(u16 skillId)
 
 
 
+// Provisional name: ran (3 calls in a fight) but the 1..99 clamp and the enemy-table vs party-persona source are read from the body only
 // FUN_00300b60
-u8 FUN_00300b60(DatUnit* unit, u32 statId)
+u8 datCalcGetNaturalStat(DatUnit* unit, u32 statId)
 {
     u16 id;
     u8 value;
     u32 check;
     BtlEnemyData* table;
-    /* Retail's view in this function (config/retail_view_allowlist.txt): statId goes to func_00173510 as the full word, with no andi 0xFFFF. */
-    extern u8 func_00173510(u16 pcId, u32 statId);
+    /* Retail's view in this function (config/retail_view_allowlist.txt): statId goes to datPersonaGetNaturalStatByPcId as the full word, with no andi 0xFFFF. */
+    extern u8 datPersonaGetNaturalStatByPcId(u16 pcId, u32 statId);
 
     K_ASSERT((s32)(statId & 0xffff) >= 0 && (s32)(statId & 0xffff) < 5, 0x2e1);
     id = unit->id;
@@ -612,7 +614,7 @@ u8 FUN_00300b60(DatUnit* unit, u32 statId)
     } else {
         check = id;
         K_ASSERT((s32)check < 0xb, 0x2eb);
-        value = func_00173510(id, statId);
+        value = datPersonaGetNaturalStatByPcId(id, statId);
     }
     if ((s32)value <= 0) {
         value = 1;
@@ -635,7 +637,7 @@ u8 datCalcGetTotalStat(DatUnit* unit, u32 statId)
 
     K_ASSERT((s32)(statId & 0xffff) >= 0 && (s32)(statId & 0xffff) < 5, 0x304);
     if ((unit->flags & UNIT_FLAG_ENEMY) != 0) {
-        value = FUN_00300b60(unit, statId);
+        value = datCalcGetNaturalStat(unit, statId);
     } else {
         K_ASSERT(unit->id < 11, 0x30b);
         value = datPersonaGetStatWithEquipmentByPcId(unit->id, statId);
@@ -703,8 +705,9 @@ u32 datCalcGetPassiveSkillFlags(DatUnit* unit)
 
 
 
+// Provisional name: which skills the 'barrier' test is for (it shows in the command panel), no run read its result
 // FUN_00300e90
-u32 FUN_00300e90(DatUnit* unit, u16 skillId)
+u32 datCalcHasBarrierAgainstSkill(DatUnit* unit, u16 skillId)
 {
   char buffLevel;
   s16 weaponKind;
@@ -734,7 +737,7 @@ u32 FUN_00300e90(DatUnit* unit, u16 skillId)
 
 
 // FUN_00300f60
-s8 FUN_00300f60(DatUnit* unit, u8 index)
+s8 datCalcGetPackedBuffLevel(DatUnit* unit, u8 index)
 {
     s8 level;
     u16 offset;
@@ -760,7 +763,7 @@ s8 FUN_00300f60(DatUnit* unit, u8 index)
  * K_ASSERT(index < 0x15, level in -7..7), writes the 4-bit level (negative levels stored + 0xf) into
  * DatUnit.buffLevels. */
 // FUN_00301030
-void FUN_00301030(DatUnit* unit, u8 index, s8 level)
+void datCalcSetPackedBuffLevel(DatUnit* unit, u8 index, s8 level)
 {
     u16 offset;
     u8 value;
@@ -785,7 +788,7 @@ void FUN_00301030(DatUnit* unit, u8 index, s8 level)
 
 
 // FUN_00301150
-void FUN_00301150(DatUnit* unit, u8 index, s8 level)
+void datCalcSetPackedBuffTurns(DatUnit* unit, u8 index, s8 level)
 {
     u16 offset;
     u8 value;
@@ -809,7 +812,7 @@ void FUN_00301150(DatUnit* unit, u8 index, s8 level)
 
 /* Packed unit-state prefix shared by the buff and secondary-level helpers. */
 // FUN_00301230
-s8 FUN_00301230(DatUnit* unit, u8 buffIndex, s8 delta)
+s8 datCalcAddBuffLevel(DatUnit* unit, u8 buffIndex, s8 delta)
 {
     /* Adjust one packed 4-bit buff level (two per byte, bias 15 for negative levels) by delta, clamped to [-1, 1], and keep the active-buff bitmask in sync. Returns the previous level when delta is 0, else the new level. */
     s32 index;
@@ -933,8 +936,8 @@ void datCalcClearAllBuffs(DatUnit* unit)
     for (index = 0; index < 0x15; index = index + 1) {
         K_ASSERT((s32)(index & 0xff) < 0x15, 0x499);
         if ((s32)(index & 0xff) < 0x11) {
-            FUN_00301030(unit, (u8)index, 0);
-            FUN_00301150(unit, (u8)index, 0);
+            datCalcSetPackedBuffLevel(unit, (u8)index, 0);
+            datCalcSetPackedBuffTurns(unit, (u8)index, 0);
         }
         unit->buffFlags = unit->buffFlags & ~(1 << (index & 0xff));
     }
@@ -945,7 +948,7 @@ void datCalcClearAllBuffs(DatUnit* unit)
 
 
 /* Level of a buff index (-7..7), or 0/1 for the flag-only buffs 0x11..0x14.
- * For index < 0x11 the signed buff level (same result as FUN_00300f60), for 0x11..0x14 whether the flag bit is set
+ * For index < 0x11 the signed buff level (same result as datCalcGetPackedBuffLevel), for 0x11..0x14 whether the flag bit is set
  * (0/1); the static inline datCalcGetBuffLevelOrFlag in datCalc.c is the same body (keep the inline's name, name the
  * out-of-line copy ... */
 // FUN_00301750
@@ -991,7 +994,7 @@ void datCalcClearBuffQueue(DatUnit* unit)
 
 
 
-/* Retail expands the buff level read into FUN_00301880 three times, with the packed-level read left as the call to FUN_00300f60. */
+/* Retail expands the buff level read into datCalcGetBuffMultiplier three times, with the packed-level read left as the call to datCalcGetPackedBuffLevel. */
 static inline s8 datCalcGetBuffLevelOrFlag(DatUnit* unit, u8 buffIndex)
 {
     u8 result;
@@ -1001,7 +1004,7 @@ static inline s8 datCalcGetBuffLevelOrFlag(DatUnit* unit, u8 buffIndex)
     K_ASSERT(checked < 0x15, 0x4b8);
     if (checked < 0x11)
     {
-        return FUN_00300f60(unit, buffIndex);
+        return datCalcGetPackedBuffLevel(unit, buffIndex);
     }
     result = (unit->buffFlags & 1 << checked) != 0;
     return result;
@@ -1010,8 +1013,9 @@ static inline s8 datCalcGetBuffLevelOrFlag(DatUnit* unit, u8 buffIndex)
 /* Damage/hit multiplier of a unit's buff (Tarukaja/Rakukaja-type levels) for a skill.
  * Float multiplier for buff index (asserts index < 0x15 and level in -1..1) by the unit's side (enemy or not) and the
  * skill id, default 1.0. */
+// Provisional name: the meaning of the x1.9 factor ('charged' buffs 0x13 / 0x14) and the buff rate table rows
 // FUN_00301880
-f32 FUN_00301880(DatUnit* unit, u8 buffIndex, u16 skillId)
+f32 datCalcGetBuffMultiplier(DatUnit* unit, u8 buffIndex, u16 skillId)
 {
     s32 index;
     s8 level;
@@ -1079,9 +1083,9 @@ f32 FUN_00301880(DatUnit* unit, u8 buffIndex, u16 skillId)
 
 /* Whether a unit has the buffs/debuffs selected by a flag mask (up/down pairs per stat).
  * Flag mask of bit pairs (1 buff 0 up, 2 buff 0 down, 4 buff 1 up, 8 buff 1 down, 0x10/0x20 buff 2, 0x40/0x80 buff 3
- * ...): returns whether the unit's level of that buff is > 0 or < 0 (FUN_00300f60). */
+ * ...): returns whether the unit's level of that buff is > 0 or < 0 (datCalcGetPackedBuffLevel). */
 // FUN_00301ca0
-u32 FUN_00301ca0(DatUnit* unit, u32 flags)
+u32 datCalcHasBuffStates(DatUnit* unit, u32 flags)
 {
     s32 result;
 
@@ -1091,43 +1095,43 @@ u32 FUN_00301ca0(DatUnit* unit, u32 flags)
     }
     else if (flags & 1)
     {
-        result = FUN_00300f60(unit, 0) > 0;
+        result = datCalcGetPackedBuffLevel(unit, 0) > 0;
     }
     else if (flags & 2)
     {
-        result = FUN_00300f60(unit, 0) < 0;
+        result = datCalcGetPackedBuffLevel(unit, 0) < 0;
     }
     else if (flags & 4)
     {
-        result = FUN_00300f60(unit, 1) > 0;
+        result = datCalcGetPackedBuffLevel(unit, 1) > 0;
     }
     else if (flags & 8)
     {
-        result = FUN_00300f60(unit, 1) < 0;
+        result = datCalcGetPackedBuffLevel(unit, 1) < 0;
     }
     else if (flags & 0x10)
     {
-        result = FUN_00300f60(unit, 2) > 0;
+        result = datCalcGetPackedBuffLevel(unit, 2) > 0;
     }
     else if (flags & 0x20)
     {
-        result = FUN_00300f60(unit, 2) < 0;
+        result = datCalcGetPackedBuffLevel(unit, 2) < 0;
     }
     else if (flags & 0x40)
     {
-        result = FUN_00300f60(unit, 3) > 0;
+        result = datCalcGetPackedBuffLevel(unit, 3) > 0;
     }
     else if (flags & 0x80)
     {
-        result = FUN_00300f60(unit, 3) < 0;
+        result = datCalcGetPackedBuffLevel(unit, 3) < 0;
     }
     else if (flags & 0x100)
     {
-        result = FUN_00300f60(unit, 4) > 0;
+        result = datCalcGetPackedBuffLevel(unit, 4) > 0;
     }
     else if (flags & 0x200)
     {
-        result = FUN_00300f60(unit, 4) < 0;
+        result = datCalcGetPackedBuffLevel(unit, 4) < 0;
     }
     else if (flags & 0x400)
     {
@@ -1139,11 +1143,11 @@ u32 FUN_00301ca0(DatUnit* unit, u32 flags)
     }
     else if (flags & 0x4000)
     {
-        result = FUN_00300f60(unit, 5) != 0;
+        result = datCalcGetPackedBuffLevel(unit, 5) != 0;
     }
     else if (flags & 0x8000)
     {
-        result = FUN_00300f60(unit, 6) != 0;
+        result = datCalcGetPackedBuffLevel(unit, 6) != 0;
     }
     else if (flags & 0x10000)
     {
@@ -1155,47 +1159,47 @@ u32 FUN_00301ca0(DatUnit* unit, u32 flags)
     }
     else if (flags & 0x40000)
     {
-        result = FUN_00300f60(unit, 0xd) != 0;
+        result = datCalcGetPackedBuffLevel(unit, 0xd) != 0;
     }
     else if (flags & 0x80000)
     {
-        result = FUN_00300f60(unit, 0xe) != 0;
+        result = datCalcGetPackedBuffLevel(unit, 0xe) != 0;
     }
     else if (flags & 0x100000)
     {
-        result = FUN_00300f60(unit, 0xf) != 0;
+        result = datCalcGetPackedBuffLevel(unit, 0xf) != 0;
     }
     else if (flags & 0x200000)
     {
-        result = FUN_00300f60(unit, 0x10) != 0;
+        result = datCalcGetPackedBuffLevel(unit, 0x10) != 0;
     }
     else if (flags & 0x400000)
     {
-        result = FUN_00300f60(unit, 7) != 0;
+        result = datCalcGetPackedBuffLevel(unit, 7) != 0;
     }
     else if (flags & 0x800000)
     {
-        result = FUN_00300f60(unit, 8) != 0;
+        result = datCalcGetPackedBuffLevel(unit, 8) != 0;
     }
     else if (flags & 0x1000000)
     {
-        result = FUN_00300f60(unit, 9) != 0;
+        result = datCalcGetPackedBuffLevel(unit, 9) != 0;
     }
     else if (flags & 0x2000000)
     {
-        result = FUN_00300f60(unit, 10) != 0;
+        result = datCalcGetPackedBuffLevel(unit, 10) != 0;
     }
     else if (flags & 0x4000000)
     {
-        result = FUN_00300f60(unit, 0xb) != 0;
+        result = datCalcGetPackedBuffLevel(unit, 0xb) != 0;
     }
     else if (flags & 0x1000)
     {
-        if (FUN_00300f60(unit, 0) > 0 ||
-            FUN_00300f60(unit, 1) > 0 ||
-            FUN_00300f60(unit, 2) > 0 ||
-            FUN_00300f60(unit, 3) > 0 ||
-            FUN_00300f60(unit, 4) > 0)
+        if (datCalcGetPackedBuffLevel(unit, 0) > 0 ||
+            datCalcGetPackedBuffLevel(unit, 1) > 0 ||
+            datCalcGetPackedBuffLevel(unit, 2) > 0 ||
+            datCalcGetPackedBuffLevel(unit, 3) > 0 ||
+            datCalcGetPackedBuffLevel(unit, 4) > 0)
         {
             result = false;
         }
@@ -1206,15 +1210,15 @@ u32 FUN_00301ca0(DatUnit* unit, u32 flags)
     }
     else if (flags & 0x2000)
     {
-        if (FUN_00300f60(unit, 0) < 0 ||
-            FUN_00300f60(unit, 1) < 0 ||
-            FUN_00300f60(unit, 2) < 0 ||
-            FUN_00300f60(unit, 3) < 0 ||
-            FUN_00300f60(unit, 4) < 0 ||
-            FUN_00300f60(unit, 0xd) > 0 ||
-            FUN_00300f60(unit, 0xe) > 0 ||
-            FUN_00300f60(unit, 0xf) > 0 ||
-            FUN_00300f60(unit, 0x10) > 0)
+        if (datCalcGetPackedBuffLevel(unit, 0) < 0 ||
+            datCalcGetPackedBuffLevel(unit, 1) < 0 ||
+            datCalcGetPackedBuffLevel(unit, 2) < 0 ||
+            datCalcGetPackedBuffLevel(unit, 3) < 0 ||
+            datCalcGetPackedBuffLevel(unit, 4) < 0 ||
+            datCalcGetPackedBuffLevel(unit, 0xd) > 0 ||
+            datCalcGetPackedBuffLevel(unit, 0xe) > 0 ||
+            datCalcGetPackedBuffLevel(unit, 0xf) > 0 ||
+            datCalcGetPackedBuffLevel(unit, 0x10) > 0)
         {
             result = false;
         }
@@ -1237,10 +1241,11 @@ u32 FUN_00301ca0(DatUnit* unit, u32 flags)
 
 
 /* Apply a buff level change to the buffs selected by a bit mask.
- * For each set bit of `mask` calls FUN_00301230 for the buff index pair (+delta / -delta per pair of
+ * For each set bit of `mask` calls datCalcAddBuffLevel for the buff index pair (+delta / -delta per pair of
  * attack-defence-agility style buffs). */
+// Provisional name: what the mask bits stand for (the body maps each bit to a buff index pair, +delta / -delta, and clears opposing buffs, the bit meaning (skill effect flags) is not decoded)
 // FUN_00302380
-void FUN_00302380(DatUnit* unit, u32 mask, s8 delta)
+void datCalcAddBuffLevelsByMask(DatUnit* unit, u32 mask, s8 delta)
 {
     if (mask == 0)
     {
@@ -1248,193 +1253,193 @@ void FUN_00302380(DatUnit* unit, u32 mask, s8 delta)
     }
     if ((mask & 0x1) != 0)
     {
-        FUN_00301230(unit, 0x0, delta);
+        datCalcAddBuffLevel(unit, 0x0, delta);
     }
     if ((mask & 0x2) != 0)
     {
-        FUN_00301230(unit, 0x0, -delta);
+        datCalcAddBuffLevel(unit, 0x0, -delta);
     }
     if ((mask & 0x4) != 0)
     {
-        FUN_00301230(unit, 0x1, delta);
+        datCalcAddBuffLevel(unit, 0x1, delta);
     }
     if ((mask & 0x8) != 0)
     {
-        FUN_00301230(unit, 0x1, -delta);
+        datCalcAddBuffLevel(unit, 0x1, -delta);
     }
     if ((mask & 0x10) != 0)
     {
-        FUN_00301230(unit, 0x2, delta);
+        datCalcAddBuffLevel(unit, 0x2, delta);
     }
     if ((mask & 0x20) != 0)
     {
-        FUN_00301230(unit, 0x2, -delta);
+        datCalcAddBuffLevel(unit, 0x2, -delta);
     }
     if ((mask & 0x40) != 0)
     {
-        FUN_00301230(unit, 0x3, delta);
+        datCalcAddBuffLevel(unit, 0x3, delta);
     }
     if ((mask & 0x80) != 0)
     {
-        FUN_00301230(unit, 0x3, -delta);
+        datCalcAddBuffLevel(unit, 0x3, -delta);
     }
     if ((mask & 0x100) != 0)
     {
-        FUN_00301230(unit, 0x4, delta);
+        datCalcAddBuffLevel(unit, 0x4, delta);
     }
     if ((mask & 0x200) != 0)
     {
-        FUN_00301230(unit, 0x4, -delta);
+        datCalcAddBuffLevel(unit, 0x4, -delta);
     }
     if ((mask & 0x400) != 0)
     {
-        FUN_00301230(unit, 0x13, delta);
+        datCalcAddBuffLevel(unit, 0x13, delta);
     }
     if ((mask & 0x800) != 0)
     {
-        FUN_00301230(unit, 0x14, delta);
+        datCalcAddBuffLevel(unit, 0x14, delta);
     }
     if ((mask & 0x1000) != 0)
     {
-        if (FUN_00300f60(unit, 0x0) > 0)
+        if (datCalcGetPackedBuffLevel(unit, 0x0) > 0)
         {
-            FUN_00301030(unit, 0x0, 0);
-            FUN_00301150(unit, 0x0, 0);
+            datCalcSetPackedBuffLevel(unit, 0x0, 0);
+            datCalcSetPackedBuffTurns(unit, 0x0, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0x0);
         }
-        if (FUN_00300f60(unit, 0x1) > 0)
+        if (datCalcGetPackedBuffLevel(unit, 0x1) > 0)
         {
-            FUN_00301030(unit, 0x1, 0);
-            FUN_00301150(unit, 0x1, 0);
+            datCalcSetPackedBuffLevel(unit, 0x1, 0);
+            datCalcSetPackedBuffTurns(unit, 0x1, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0x1);
         }
-        if (FUN_00300f60(unit, 0x2) > 0)
+        if (datCalcGetPackedBuffLevel(unit, 0x2) > 0)
         {
-            FUN_00301030(unit, 0x2, 0);
-            FUN_00301150(unit, 0x2, 0);
+            datCalcSetPackedBuffLevel(unit, 0x2, 0);
+            datCalcSetPackedBuffTurns(unit, 0x2, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0x2);
         }
-        if (FUN_00300f60(unit, 0x3) > 0)
+        if (datCalcGetPackedBuffLevel(unit, 0x3) > 0)
         {
-            FUN_00301030(unit, 0x3, 0);
-            FUN_00301150(unit, 0x3, 0);
+            datCalcSetPackedBuffLevel(unit, 0x3, 0);
+            datCalcSetPackedBuffTurns(unit, 0x3, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0x3);
         }
-        if (FUN_00300f60(unit, 0x4) > 0)
+        if (datCalcGetPackedBuffLevel(unit, 0x4) > 0)
         {
-            FUN_00301030(unit, 0x4, 0);
-            FUN_00301150(unit, 0x4, 0);
+            datCalcSetPackedBuffLevel(unit, 0x4, 0);
+            datCalcSetPackedBuffTurns(unit, 0x4, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0x4);
         }
     }
     if ((mask & 0x2000) != 0)
     {
-        if (FUN_00300f60(unit, 0x0) < 0)
+        if (datCalcGetPackedBuffLevel(unit, 0x0) < 0)
         {
-            FUN_00301030(unit, 0x0, 0);
-            FUN_00301150(unit, 0x0, 0);
+            datCalcSetPackedBuffLevel(unit, 0x0, 0);
+            datCalcSetPackedBuffTurns(unit, 0x0, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0x0);
         }
-        if (FUN_00300f60(unit, 0x1) < 0)
+        if (datCalcGetPackedBuffLevel(unit, 0x1) < 0)
         {
-            FUN_00301030(unit, 0x1, 0);
-            FUN_00301150(unit, 0x1, 0);
+            datCalcSetPackedBuffLevel(unit, 0x1, 0);
+            datCalcSetPackedBuffTurns(unit, 0x1, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0x1);
         }
-        if (FUN_00300f60(unit, 0x2) < 0)
+        if (datCalcGetPackedBuffLevel(unit, 0x2) < 0)
         {
-            FUN_00301030(unit, 0x2, 0);
-            FUN_00301150(unit, 0x2, 0);
+            datCalcSetPackedBuffLevel(unit, 0x2, 0);
+            datCalcSetPackedBuffTurns(unit, 0x2, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0x2);
         }
-        if (FUN_00300f60(unit, 0x3) < 0)
+        if (datCalcGetPackedBuffLevel(unit, 0x3) < 0)
         {
-            FUN_00301030(unit, 0x3, 0);
-            FUN_00301150(unit, 0x3, 0);
+            datCalcSetPackedBuffLevel(unit, 0x3, 0);
+            datCalcSetPackedBuffTurns(unit, 0x3, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0x3);
         }
-        if (FUN_00300f60(unit, 0x4) < 0)
+        if (datCalcGetPackedBuffLevel(unit, 0x4) < 0)
         {
-            FUN_00301030(unit, 0x4, 0);
-            FUN_00301150(unit, 0x4, 0);
+            datCalcSetPackedBuffLevel(unit, 0x4, 0);
+            datCalcSetPackedBuffTurns(unit, 0x4, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0x4);
         }
-        if (FUN_00300f60(unit, 0xd) > 0)
+        if (datCalcGetPackedBuffLevel(unit, 0xd) > 0)
         {
-            FUN_00301030(unit, 0xd, 0);
-            FUN_00301150(unit, 0xd, 0);
+            datCalcSetPackedBuffLevel(unit, 0xd, 0);
+            datCalcSetPackedBuffTurns(unit, 0xd, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0xd);
         }
-        if (FUN_00300f60(unit, 0xe) > 0)
+        if (datCalcGetPackedBuffLevel(unit, 0xe) > 0)
         {
-            FUN_00301030(unit, 0xe, 0);
-            FUN_00301150(unit, 0xe, 0);
+            datCalcSetPackedBuffLevel(unit, 0xe, 0);
+            datCalcSetPackedBuffTurns(unit, 0xe, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0xe);
         }
-        if (FUN_00300f60(unit, 0xf) > 0)
+        if (datCalcGetPackedBuffLevel(unit, 0xf) > 0)
         {
-            FUN_00301030(unit, 0xf, 0);
-            FUN_00301150(unit, 0xf, 0);
+            datCalcSetPackedBuffLevel(unit, 0xf, 0);
+            datCalcSetPackedBuffTurns(unit, 0xf, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0xf);
         }
-        if (FUN_00300f60(unit, 0x10) > 0)
+        if (datCalcGetPackedBuffLevel(unit, 0x10) > 0)
         {
-            FUN_00301030(unit, 0x10, 0);
-            FUN_00301150(unit, 0x10, 0);
+            datCalcSetPackedBuffLevel(unit, 0x10, 0);
+            datCalcSetPackedBuffTurns(unit, 0x10, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0x10);
         }
     }
     if ((mask & 0x4000) != 0)
     {
-        FUN_00301230(unit, 0x5, delta);
+        datCalcAddBuffLevel(unit, 0x5, delta);
     }
     if ((mask & 0x8000) != 0)
     {
-        FUN_00301230(unit, 0x6, delta);
+        datCalcAddBuffLevel(unit, 0x6, delta);
     }
     if ((mask & 0x10000) != 0)
     {
-        FUN_00301230(unit, 0x11, delta);
+        datCalcAddBuffLevel(unit, 0x11, delta);
     }
     if ((mask & 0x20000) != 0)
     {
-        FUN_00301230(unit, 0x12, delta);
+        datCalcAddBuffLevel(unit, 0x12, delta);
     }
     if ((mask & 0x40000) != 0)
     {
-        FUN_00301230(unit, 0xd, delta);
+        datCalcAddBuffLevel(unit, 0xd, delta);
     }
     if ((mask & 0x80000) != 0)
     {
-        FUN_00301230(unit, 0xe, delta);
+        datCalcAddBuffLevel(unit, 0xe, delta);
     }
     if ((mask & 0x100000) != 0)
     {
-        FUN_00301230(unit, 0xf, delta);
+        datCalcAddBuffLevel(unit, 0xf, delta);
     }
     if ((mask & 0x200000) != 0)
     {
-        FUN_00301230(unit, 0x10, delta);
+        datCalcAddBuffLevel(unit, 0x10, delta);
     }
     if ((mask & 0x400000) != 0)
     {
-        FUN_00301230(unit, 0x7, delta);
+        datCalcAddBuffLevel(unit, 0x7, delta);
     }
     if ((mask & 0x800000) != 0)
     {
-        FUN_00301230(unit, 0x8, delta);
+        datCalcAddBuffLevel(unit, 0x8, delta);
     }
     if ((mask & 0x1000000) != 0)
     {
-        FUN_00301230(unit, 0x9, delta);
+        datCalcAddBuffLevel(unit, 0x9, delta);
     }
     if ((mask & 0x2000000) != 0)
     {
-        FUN_00301230(unit, 0xa, delta);
+        datCalcAddBuffLevel(unit, 0xa, delta);
     }
     if ((mask & 0x4000000) != 0)
     {
-        FUN_00301230(unit, 0xb, delta);
+        datCalcAddBuffLevel(unit, 0xb, delta);
     }
 }
 
@@ -1457,8 +1462,8 @@ void datCalcApplyBuffClearQueue(DatUnit* unit)
             if ((mask & (1 << index)) != 0) {
                 K_ASSERT((s32)(index & 0xff) < 0x15, 0x499);
                 if ((s32)(index & 0xff) < 0x11) {
-                    FUN_00301030(unit, (u8)index, 0);
-                    FUN_00301150(unit, (u8)index, 0);
+                    datCalcSetPackedBuffLevel(unit, (u8)index, 0);
+                    datCalcSetPackedBuffTurns(unit, (u8)index, 0);
                 }
                 unit->buffFlags &= ~(1 << (index & 0xff));
             }
@@ -1515,7 +1520,7 @@ static inline void datCalcSetBuffTurns(DatUnit *unit, u8 index, s8 level)
     }
 }
 /* Advance the turn counter of every active buff of a unit by one.
- * For every buff index 0..0x10 that is active (level from FUN_00300f60, or the flag bit) raises its turn counter
+ * For every buff index 0..0x10 that is active (level from datCalcGetPackedBuffLevel, or the flag bit) raises its turn counter
  * (DatUnit.buffTurns, an unsigned 4-bit counter capped at 15) by 1. */
 // FUN_00302D40
 void datCalcAdvanceBuffTurns(u32 unit)
@@ -1530,7 +1535,7 @@ void datCalcAdvanceBuffTurns(u32 unit)
     if (checked >= 0x15)
       K_Assert("datCalc.c", 0x4b8);
     if (checked < 0x11)
-      active = FUN_00300f60((DatUnit*)unit, index % 256U);
+      active = datCalcGetPackedBuffLevel((DatUnit*)unit, index % 256U);
     else {
       u8 result = (((DatUnit*)unit)->buffFlags & (1U << checked)) != 0;
       active = result;
@@ -1561,7 +1566,7 @@ s8 datCalcFindExpiredBuff(DatUnit* unit)
         if (checked >= 0x15)
             K_Assert("datCalc.c", 0x4b8);
         if (checked < 0x11)
-            active = FUN_00300f60(unit, index % 256U);
+            active = datCalcGetPackedBuffLevel(unit, index % 256U);
         else {
             u8 result = (unit->buffFlags & (1U << checked)) != 0;
             active = result;
@@ -1853,13 +1858,13 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
         switch (gBtlSkillTable[skillId].unk_02)
         {
         case BTL_SKILL_DAMAGE_PHYSICAL:
-            attack = FUN_00301880(source, 0, skillId);
-            defense = FUN_00301880(target, 3, skillId);
+            attack = datCalcGetBuffMultiplier(source, 0, skillId);
+            defense = datCalcGetBuffMultiplier(target, 3, skillId);
             source->buffClearFlags |= 0x80000;
             break;
         case BTL_SKILL_DAMAGE_MAGIC:
-            attack = FUN_00301880(source, 1, skillId);
-            defense = FUN_00301880(target, 3, skillId);
+            attack = datCalcGetBuffMultiplier(source, 1, skillId);
+            defense = datCalcGetBuffMultiplier(target, 3, skillId);
             source->buffClearFlags |= 0x100000;
             break;
         default:
@@ -2580,7 +2585,7 @@ u32 datCalcRollBadStatus(u16 skillId, DatUnit* source, DatUnit* target)
             }
             break;
         }
-        element = FUN_00308120(skillId, statuses);
+        element = datCalcBadStatusFlagToElement(skillId, statuses);
         resistance = datCalcGetUnitAffinity(target, element);
         switch ((s16)element)
         {
@@ -2622,7 +2627,7 @@ u32 datCalcRollBadStatus(u16 skillId, DatUnit* source, DatUnit* target)
             {
                 multiplier *= datCalcFlagClear(FLG_DIFFICULTY_HARD) ? 2.0f : 2.5f;
             }
-            if (FUN_00300f60(target, 7) > 0)
+            if (datCalcGetPackedBuffLevel(target, 7) > 0)
             {
                 multiplier *= 1.5f;
             }
@@ -2725,8 +2730,9 @@ u32 datCalcRollBadStatus(u16 skillId, DatUnit* source, DatUnit* target)
 
 
 /* The call at 002d6ca8 (btlTargetCalcActionResults) passes the 32-bit option word as the sixth argument; the body never reads hitKind or options. */
+// Provisional name: the weapon-effect rule (weapon skills use the weapon's inflict effect) is read from the body, no hit was matched to a status roll
 // FUN_00306020
-u32 FUN_00306020(u16 skillId, DatUnit* attackerUnit, DatUnit* targetUnit, u16 outcome, u16 hitKind, u32 options)
+u32 datCalcRollInflictedBadStatus(u16 skillId, DatUnit* attackerUnit, DatUnit* targetUnit, u16 outcome, u16 hitKind, u32 options)
 {
     u32 result;
     u16 effect;
@@ -2814,14 +2820,14 @@ u32 FUN_00306020(u16 skillId, DatUnit* attackerUnit, DatUnit* targetUnit, u16 ou
 
 
 /* Six parameters: the one out-of-line caller (btlTargetCalcActionResults, 0x002d6ccc) sets $a3, $t0 and $t1 unmasked from its u16 outcome and
- * hit kind and its flags, the list it has just given FUN_00306020. The body reads four. The three callers in this file are
+ * hit kind and its flags, the list it has just given datCalcRollInflictedBadStatus. The body reads four. The three callers in this file are
  * expanded inline, so the last two values they pass leave no trace in retail: the `0, 0` there is a placeholder, not a reading. */
 #pragma push
 #pragma auto_inline on
 /* Cure-skill status result of a skill hit.
  * For BTL_SKILL_TYPE_CURE skills (statusRate must be >= 100) returns datCalcRollBadStatus's result, else 0. */
 // FUN_00306510
-u32 FUN_00306510(u16 skillId, DatUnit* attacker, DatUnit* target, u16 mode, u16 hitKind, u32 options)
+u32 datCalcRollCureBadStatus(u16 skillId, DatUnit* attacker, DatUnit* target, u16 mode, u16 hitKind, u32 options)
 {
     u32 result;
 
@@ -2847,10 +2853,11 @@ u32 FUN_00306510(u16 skillId, DatUnit* attacker, DatUnit* target, u16 mode, u16 
 
 
 /* Apply a skill's healing/status effect to a target (the camp menu use of a skill).
- * Asserts the skill id, runs datCalcCalcDamage for channel 1 and 2, FUN_00306020 and FUN_00306510 and applies the
+ * Asserts the skill id, runs datCalcCalcDamage for channel 1 and 2, datCalcRollInflictedBadStatus and datCalcRollCureBadStatus and applies the
  * results (datCalcSetBadStatus / ClearBadStatus / AddHp / AddSp) to the target. */
+// Provisional name: the word 'OutsideBattle': ran in many runs but no call was tied to a camp skill use on screen
 // FUN_00306610
-u32 FUN_00306610(u16 skillId, DatUnit* user, DatUnit* target, u32 extra)
+u32 datCalcApplySkillOutsideBattle(u16 skillId, DatUnit* user, DatUnit* target, u32 extra)
 {
     DatUnit* targetUnit;
     u32 specialFlags;
@@ -2864,8 +2871,8 @@ u32 FUN_00306610(u16 skillId, DatUnit* user, DatUnit* target, u32 extra)
         targetUnit = target;
         firstHit = datCalcCalcDamage(skillId, user, target, 1, 1, 1, extra, 1);
         secondHit = datCalcCalcDamage(skillId, user, target, 1, 1, 1, extra, 2);
-        thirdHit = FUN_00306020(skillId, user, target, 1, 1, 0);
-        specialFlags = FUN_00306510(skillId, user, target, 1, 0, 0);
+        thirdHit = datCalcRollInflictedBadStatus(skillId, user, target, 1, 1, 0);
+        specialFlags = datCalcRollCureBadStatus(skillId, user, target, 1, 0, 0);
         if (firstHit == 0 && secondHit == 0 && thirdHit == 0 && specialFlags == 0)
         {
             return 0;
@@ -2923,8 +2930,8 @@ u32 datCalcWouldSkillHaveEffect(u16 skillId, DatUnit* user, DatUnit* target, u32
 
         firstHit = datCalcCalcDamage(skillId, user, target, 1, 1, 1, extra, 1);
         secondHit = datCalcCalcDamage(skillId, user, target, 1, 1, 1, extra, 2);
-        thirdHit = FUN_00306020(skillId, user, target, 1, 1, 0);
-        specialFlags = FUN_00306510(skillId, user, target, 1, 0, 0);
+        thirdHit = datCalcRollInflictedBadStatus(skillId, user, target, 1, 1, 0);
+        specialFlags = datCalcRollCureBadStatus(skillId, user, target, 1, 0, 0);
 
         userUnit->buffClearFlags = 0;
         targetUnit->buffClearFlags = 0;
@@ -2991,9 +2998,9 @@ u32 datCalcWouldSkillHaveEffect(u16 skillId, DatUnit* user, DatUnit* target, u32
 
 #pragma opt_lifetimes reset
 /* W367 measured: opt_lifetimes on nd1919 -> 1916, object 4928/5008; baseline object 4928/5008. */
+// Provisional name: whether 'Preview' is the full meaning (it also runs the effect into three out-values hp / sp / status and is shared with the camp skill use)
 // FUN_00306bc0
-u32
-FUN_00306bc0(u16 skillId, DatUnit* attacker, DatUnit* target, u32 mode, u32* outPhys, u32* outMagic,
+u32 datCalcPreviewSkillEffect(u16 skillId, DatUnit* attacker, DatUnit* target, u32 mode, u32* outPhys, u32* outMagic,
             u32* outSpecial)
 {
   u32 result;
@@ -3012,7 +3019,7 @@ FUN_00306bc0(u16 skillId, DatUnit* attacker, DatUnit* target, u32 mode, u32* out
       *outMagic = result;
     }
     if (outSpecial != NULL) {
-      result = FUN_00306510(skillId, attacker, target, 1, 0, 0);
+      result = datCalcRollCureBadStatus(skillId, attacker, target, 1, 0, 0);
       *outSpecial = result;
     }
     attacker->buffClearFlags = 0;
@@ -3243,7 +3250,7 @@ u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex)
             {
                 passiveFlags |= 0x4000000;
             }
-            if (FUN_00300f60(unit, 0xd) > 0)
+            if (datCalcGetPackedBuffLevel(unit, 0xd) > 0)
             {
                 resist = 1;
             }
@@ -3269,7 +3276,7 @@ u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex)
             {
                 passiveFlags |= 0x4000000;
             }
-            if (FUN_00300f60(unit, 0xe) > 0)
+            if (datCalcGetPackedBuffLevel(unit, 0xe) > 0)
             {
                 resist = 1;
             }
@@ -3295,7 +3302,7 @@ u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex)
             {
                 passiveFlags |= 0x4000000;
             }
-            if (FUN_00300f60(unit, 0x10) > 0)
+            if (datCalcGetPackedBuffLevel(unit, 0x10) > 0)
             {
                 resist = 1;
             }
@@ -3321,7 +3328,7 @@ u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex)
             {
                 passiveFlags |= 0x4000000;
             }
-            if (FUN_00300f60(unit, 0xf) > 0)
+            if (datCalcGetPackedBuffLevel(unit, 0xf) > 0)
             {
                 resist = 1;
             }
@@ -3494,8 +3501,9 @@ s32 datCalcGetElementBit(s16 badStatus)
 /* Element id that stands for a bad status in affinity lookups.
  * Maps a bad-status flag mask (1 Charm, 2 Distress, 4 Dizzy-panic ...) to the pseudo-element id (ELEMENT_CHARM,
  * ELEMENT_DISTRESS, ELEMENT_PANIC ...) used for affinity lookups. */
+// Provisional name: what each one-bit status mask maps to (the element ids), no run printed the mapping
 // FUN_00308120
-short FUN_00308120(short kind, int elementMask)
+short datCalcBadStatusFlagToElement(short kind, int elementMask)
 {
   short result;
 
@@ -3821,7 +3829,7 @@ u16 FUN_00308a80(DatUnit* unit)
     u16 count;
     u16 i;
 
-    total = datCalc00308ba0();
+    total = datCalcGetUnitSkillSlotCount();
     skills = datCalcGetUnitSkills(unit);
     count = 0;
     for (i = 0; i < total && count < ARRAY_SIZE(items); i++) {
@@ -3842,7 +3850,7 @@ u16 FUN_00308a80(DatUnit* unit)
 
 
 // FUN_00308ba0
-u32 datCalc00308ba0(void)
+u32 datCalcGetUnitSkillSlotCount(void)
 {
     return 8;
 }
@@ -3976,8 +3984,9 @@ u16 datCalcGetWeaponId(DatUnit* unit)
  * (0030adf4, with the unit's enemy test a second time behind it); callee-scoped auto_inline. */
 #pragma push
 #pragma auto_inline on
+// Provisional name: never matched to a displayed hit count (the 8-byte table {3,3,3,3,3,3,1,1} is read from the ELF)
 // FUN_00308f80
-u8 FUN_00308f80(DatUnit* unit)
+u8 datCalcGetWeaponHitCount(DatUnit* unit)
 {
     u32 weaponType;
 
@@ -3999,7 +4008,7 @@ u8 FUN_00308f80(DatUnit* unit)
 #pragma push
 #pragma auto_inline on
 /* Number of hits of the unit's weapon class for a given hit effect.
- * Like FUN_00308f80, but returns mode for effect bits 6 and handles effect 8 separately. */
+ * Like datCalcGetWeaponHitCount, but returns mode for effect bits 6 and handles effect 8 separately. */
 // FUN_00308fd0
 u8 FUN_00308fd0(DatUnit* unit, u16 effect)
 {
@@ -4028,8 +4037,9 @@ u8 FUN_00308fd0(DatUnit* unit, u16 effect)
 
 
 
+// Provisional name: which = 0 / 1 as attack / accuracy: read from the body and its formula-term caller only
 // FUN_00309080
-u32 FUN_00309080(DatUnit* unit, u8 which)
+u32 datCalcGetPhysicalAttackStat(DatUnit* unit, u8 which)
 {
     u16 id;
     s32 equipmentIdx;
@@ -4069,8 +4079,9 @@ u32 FUN_00309080(DatUnit* unit, u8 which)
 
 
 
+// Provisional name: that the name's "Defense" covers both outputs: which = 0 is the boots EVASION (enemies 10) and which = 1 the armor DEFENSE (enemies 10), read from the body (the proposal's description had them swapped) and from the formulas that use terms 31 / 32
 // FUN_00309250
-u32 FUN_00309250(DatUnit* unit, u8 which)
+u32 datCalcGetDefenseEquipmentStat(DatUnit* unit, u8 which)
 {
     u16 id;
     s16 equipmentIdx;
@@ -4110,8 +4121,9 @@ u32 FUN_00309250(DatUnit* unit, u8 which)
 
 
 
+// Provisional name: what the variant values 0..n mean (the byte table by weapon id feeds btlVoice / btlCamera switches), ran 2 calls at one fight flip
 // FUN_003093A0
-u8 FUN_003093a0(DatUnit* unit)
+u8 datCalcGetWeaponAttackVariant(DatUnit* unit)
 {
     s16 equipmentIdx;
     u16 result;
@@ -4209,19 +4221,19 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
             target->buffClearFlags |= 0x40000;
             return 0x200;
         }
-        if (FUN_00300f60(target, 0xb) > 0)
+        if (datCalcGetPackedBuffLevel(target, 0xb) > 0)
         {
             return 0x200;
         }
-        if (FUN_00300f60(target, 8) > 0)
+        if (datCalcGetPackedBuffLevel(target, 8) > 0)
         {
             return 0x100;
         }
-        if (FUN_00300f60(target, 9) > 0)
+        if (datCalcGetPackedBuffLevel(target, 9) > 0)
         {
             return 0x100;
         }
-        rate = FUN_0030b4b0(target, element);
+        rate = datCalcGetUnitElementAffinity(target, element);
         if (rate & AFFINITY_REPEL)
         {
             return 0x200;
@@ -4259,8 +4271,8 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
     case UNIT_BADSTATUS_OVERHEAT:
         return 1;
     }
-    attackRate = FUN_00301880(source, 4, skillId);
-    defenseRate = FUN_00301880(target, 2, skillId);
+    attackRate = datCalcGetBuffMultiplier(source, 4, skillId);
+    defenseRate = datCalcGetBuffMultiplier(target, 2, skillId);
     evadeMultiplier = 1.0f;
     hitMultiplier = 1.0f;
     evadeBonus = 0;
@@ -4390,7 +4402,7 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
         {
             hitMultiplier *= 0.5f;
         }
-        if (FUN_00300f60(target, 0xa) > 0)
+        if (datCalcGetPackedBuffLevel(target, 0xa) > 0)
         {
             hitMultiplier *= 0.7f;
         }
@@ -4601,7 +4613,7 @@ s32 datCalcRollHitKind(DatUnit* source, DatUnit* target, u16 skillId, u16 outcom
     {
         return 1;
     }
-    affinity = FUN_0030b4b0(target, element);
+    affinity = datCalcGetUnitElementAffinity(target, element);
     if (!(mask & ELEMENT_MASK_PHYSICAL) && (!(mask & ELEMENT_BIT(ELEMENT_ALMIGHTY)) || gBtlSkillTable[skillId].unk_02 != BTL_SKILL_DAMAGE_PHYSICAL))
     {
         if (affinity & AFFINITY_WEAK)
@@ -4684,11 +4696,11 @@ s32 datCalcRollHitKind(DatUnit* source, DatUnit* target, u16 skillId, u16 outcom
                 base += 15;
             }
         }
-        if (FUN_00300f60(source, 5) > 0)
+        if (datCalcGetPackedBuffLevel(source, 5) > 0)
         {
             base += 7;
         }
-        if (FUN_00300f60(source, 6) > 0)
+        if (datCalcGetPackedBuffLevel(source, 6) > 0)
         {
             base += 15;
         }
@@ -4715,7 +4727,7 @@ s32 datCalcRollHitKind(DatUnit* source, DatUnit* target, u16 skillId, u16 outcom
         }
         if (datCalcIsWeaponSkill(skillId))
         {
-            if (FUN_00308f80(source) >= 2 && !(source->flags & 4))
+            if (datCalcGetWeaponHitCount(source) >= 2 && !(source->flags & 4))
             {
                 rate = (s32)(2.0f * (f32)total);
                 if (rate > 50)
@@ -4749,8 +4761,9 @@ s32 datCalcRollHitKind(DatUnit* source, DatUnit* target, u16 skillId, u16 outcom
 /* Whether a hit on this target can knock it down at all.
  * Asserts skillId < SKILL_ACTIVE_COUNT, returns 0 for a target already DOWN or when the outcome is not a hit or
  * target flag 0x10, and checks the skill's effectKind. */
+// Provisional name: which hits 'knock down' covers (the long false-condition list is read from the body only)
 // FUN_0030af00
-u32 FUN_0030af00(DatUnit* attacker, DatUnit* target, u16 skillId, u16 flags, u16 mode)
+u32 datCalcCanKnockDown(DatUnit* attacker, DatUnit* target, u16 skillId, u16 flags, u16 mode)
 {
     K_ASSERT(skillId < SKILL_ACTIVE_COUNT, 0x1494);
     if (datCalcChkBadStatus(target, UNIT_BADSTATUS_DOWN))
@@ -4792,7 +4805,7 @@ datCalcCheckKnockDown(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outco
   if (skillId >= SKILL_ACTIVE_COUNT) {
     K_Assert("datCalc.c", 0x14c2);
   }
-  applied = FUN_0030af00(attacker, target, skillId, outcome, hitKind);
+  applied = datCalcCanKnockDown(attacker, target, skillId, outcome, hitKind);
   if (applied == 0) {
     result = 0;
   } else if (((hitKind & 0xffff) == 2) || ((hitKind & 0xffff) == 4)) {
@@ -4889,8 +4902,9 @@ u32 datCalcRollStumbleOnMiss(DatUnit* attacker, DatUnit* target, u16 skillId, u1
 
 /* Affinity flags of a unit for a skill's element: 0 for element -1, 100 for the non-damage elements, else
  * datCalcGetUnitAffinity. */
+// Provisional name: how it differs from datCalcGetUnitAffinity: it repeats that function's element -1 / non-damage prelude with its own asserts and then calls it
 // FUN_0030b4b0
-u32 FUN_0030b4b0(DatUnit* attacker, s16 element)
+u32 datCalcGetUnitElementAffinity(DatUnit* attacker, s16 element)
 {
   u32 result;
   u32 mask;
@@ -4958,8 +4972,9 @@ u32 datCalcIsLowHp(DatUnit* unit)
  * For a skill of attribute 8 (light) or 9 (dark) returns the id of the guard skill that triggers for the unit (the
  * held item 0xfc7 gives 0x1b6; SKILL_ROSARY / SKILL_PRAYER_BEADS 10%, SKILL_SURVIVE_LIGHT / SKILL_SURVIVE_DARK 50%,
  * SKILL_ENDURE_LIGHT / ... */
+// Provisional name: which skills the guard applies to (instant-kill attribute 8 and item 0xfc7 are read from the body only)
 // FUN_0030b640
-s16 FUN_0030b640(DatUnit* unit, u16 skillId)
+s16 datCalcRollInstantKillGuard(DatUnit* unit, u16 skillId)
 {
     s16 result;
     s16 attr;
@@ -5297,7 +5312,7 @@ void* datCalcGetAvailableFusionSpell(void)
 
 
 // FUN_0030c220
-const DatCalcRecipeRow* FUN_0030c220(u16 skillId)
+const DatCalcRecipeRow* datCalcGetFusionSpellRecipe(u16 skillId)
 {
   s32 index;
   s32 valid;
@@ -5314,8 +5329,9 @@ const DatCalcRecipeRow* FUN_0030c220(u16 skillId)
 /* Roll whether an escape attempt succeeds.
  * Chance = datScriptRunFormula(7 = escape chance), +10 with SKILL_FAST_RETREAT, clamped to 0x32..0x5a (flag 0x1319
  * clear) or 5..0x5a, then datCalcRand. */
+// Provisional name: that a non-zero result means the escape SUCCEEDED: the body returns roll < chance (chance = escape formula 7 + 10 with Fast Retreat, clamped), and btlActionUpdateStateEscape ORs it with "all enemies down" and "opening side 1" and then ends the battle with endMode 3, so its local named noFlee looks inverted
 // FUN_0030c2a0
-u32 FUN_0030c2a0(DatUnit* unit)
+u32 datCalcRollEscape(DatUnit* unit)
 {
   u16 chance;
   u16 roll;
@@ -5401,7 +5417,7 @@ void datCalcInitializeCharacter(u16 characterId)
 
 
 // FUN_0030c510
-void datCalcNoOp(void)
+void datCalcFormulaNoOp(void)
 {
 }
 
@@ -5413,7 +5429,7 @@ void datCalcFormulaPhysicalDamage(void)
   float value;
   float product;
 
-  if (datScript00311250() != 0) {
+  if (datScriptIsWeaponSkill() != 0) {
     if (datScriptIsSourcePc() != 0) {
       value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) + (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
       value = (((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) - 30.0f) * 30.0f) / (value * 5.0f);
@@ -5590,7 +5606,7 @@ void datCalcFormulaCriticalRate(void)
 
 
 // FUN_0030CEC0
-void FUN_0030cec0(void)
+void datCalcFormulaTerm21(void)
 {
     datScriptIsSourcePc();
     datScriptSetCalculationResult(datScriptEvalTerm(DATSCRIPT_TERM_SKILL_RAW_COLUMN, 0));
@@ -5782,7 +5798,7 @@ void datCalcFormulaAilmentRate(void)
 }
 
 // FUN_0030d750
-void FUN_0030d750(void)
+void datCalcFormulaNoOpEasy(void)
 {
 }
 
@@ -5790,15 +5806,15 @@ void FUN_0030d750(void)
 
 
 
-/* Formula 1 (physical damage (also used for physical healing)) of the flag 1311 table.
+/* Formula 1 (physical damage (also used for physical healing)) of the Easy difficulty table.
  * Physical damage (also used for physical healing). */
 // FUN_0030d760
-void datCalcFormulaPhysicalDamageFlag1311(void)
+void datCalcFormulaPhysicalDamageEasy(void)
 {
   float value;
   float product;
 
-  if (datScript00311250() != 0) {
+  if (datScriptIsWeaponSkill() != 0) {
     if (datScriptIsSourcePc() != 0) {
       value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) + (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
       value = (((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) - 30.0f) * 30.0f) / (value * 5.0f);
@@ -5847,10 +5863,10 @@ void datCalcFormulaPhysicalDamageFlag1311(void)
 
 
 
-/* Formula 2 (magic damage) of the flag 1311 table.
+/* Formula 2 (magic damage) of the Easy difficulty table.
  * Magic damage. */
 // FUN_0030db80
-void datCalcFormulaMagicDamageFlag1311(void)
+void datCalcFormulaMagicDamageEasy(void)
 {
   float value;
   float result;
@@ -5883,7 +5899,7 @@ void datCalcFormulaMagicDamageFlag1311(void)
 }
 
 // FUN_0030ddf0
-void datCalcFormulaHealingFlag1311(void)
+void datCalcFormulaHealingEasy(void)
 {
   float value;
   float factor;
@@ -5904,10 +5920,10 @@ void datCalcFormulaHealingFlag1311(void)
 
 
 
-/* Formula 4 (hit rate (accuracy)) of the flag 1311 table.
+/* Formula 4 (hit rate (accuracy)) of the Easy difficulty table.
  * Hit rate (accuracy). */
 // FUN_0030dec0
-void datCalcFormulaHitRateFlag1311(void)
+void datCalcFormulaHitRateEasy(void)
 {
   float ratio;
   float value;
@@ -5931,10 +5947,10 @@ void datCalcFormulaHitRateFlag1311(void)
 
 
 
-/* Formula 5 (critical rate) of the flag 1311 table.
+/* Formula 5 (critical rate) of the Easy difficulty table.
  * Critical rate. */
 // FUN_0030e030
-void datCalcFormulaCriticalRateFlag1311(void)
+void datCalcFormulaCriticalRateEasy(void)
 {
   s32 active;
   float term;
@@ -5971,7 +5987,7 @@ void datCalcFormulaCriticalRateFlag1311(void)
 
 
 // FUN_0030E140
-void FUN_0030e140(void)
+void datCalcFormulaTerm21Easy(void)
 {
     datScriptIsSourcePc();
     datScriptSetCalculationResult(datScriptEvalTerm(DATSCRIPT_TERM_SKILL_RAW_COLUMN, 0));
@@ -5981,10 +5997,10 @@ void FUN_0030e140(void)
 
 
 
-/* Formula 7 (chance of a successful escape) of the flag 1311 table.
+/* Formula 7 (chance of a successful escape) of the Easy difficulty table.
  * Chance of a successful escape. */
 // FUN_0030e180
-void datCalcFormulaEscapeChanceFlag1311(void)
+void datCalcFormulaEscapeChanceEasy(void)
 {
   float ratio;
   float numerator;
@@ -6018,7 +6034,7 @@ void datCalcFormulaEscapeChanceFlag1311(void)
 
 
 // FUN_0030E280
-void datCalcFormulaCharmRecoveryFlag1311(void)
+void datCalcFormulaCharmRecoveryEasy(void)
 {
     f32 result;
 
@@ -6037,7 +6053,7 @@ void datCalcFormulaCharmRecoveryFlag1311(void)
 
 
 // FUN_0030E360
-void datCalcFormulaDistressRecoveryFlag1311(void)
+void datCalcFormulaDistressRecoveryEasy(void)
 {
     f32 result;
 
@@ -6056,7 +6072,7 @@ void datCalcFormulaDistressRecoveryFlag1311(void)
 
 
 // FUN_0030E440
-void datCalcFormulaDizzyRecoveryFlag1311(void)
+void datCalcFormulaDizzyRecoveryEasy(void)
 {
     f32 result;
 
@@ -6075,7 +6091,7 @@ void datCalcFormulaDizzyRecoveryFlag1311(void)
 
 
 // FUN_0030E520
-void datCalcFormulaFearRecoveryFlag1311(void)
+void datCalcFormulaFearRecoveryEasy(void)
 {
     f32 result;
 
@@ -6094,7 +6110,7 @@ void datCalcFormulaFearRecoveryFlag1311(void)
 
 
 // FUN_0030E600
-void datCalcFormulaRageRecoveryFlag1311(void)
+void datCalcFormulaRageRecoveryEasy(void)
 {
     f32 result;
 
@@ -6113,14 +6129,14 @@ void datCalcFormulaRageRecoveryFlag1311(void)
 
 
 // FUN_0030e6e0
-void datCalcFormulaFreezeRecoveryFlag1311(void)
+void datCalcFormulaFreezeRecoveryEasy(void)
 {
   float rate = 100.0f;
   datScriptSetCalculationResult(rate);
 }
 
 // FUN_0030e720
-void datCalcFormulaShockRecoveryFlag1311(void)
+void datCalcFormulaShockRecoveryEasy(void)
 {
   float rate = 100.0f;
   datScriptSetCalculationResult(rate);
@@ -6131,7 +6147,7 @@ void datCalcFormulaShockRecoveryFlag1311(void)
 
 
 // FUN_0030e760
-void datCalcFormulaAllOutDamageFlag1311(void)
+void datCalcFormulaAllOutDamageEasy(void)
 {
   float value;
   float product;
@@ -6154,10 +6170,10 @@ void datCalcFormulaAllOutDamageFlag1311(void)
 
 
 
-/* Formula 16 (chance of inflicting a bad status) of the flag 1311 table.
+/* Formula 16 (chance of inflicting a bad status) of the Easy difficulty table.
  * Chance of inflicting a bad status. */
 // FUN_0030e8a0
-void datCalcFormulaAilmentRateFlag1311(void)
+void datCalcFormulaAilmentRateEasy(void)
 {
   s32 active;
   float termA;
@@ -6190,7 +6206,7 @@ void datCalcFormulaAilmentRateFlag1311(void)
 }
 
 // FUN_0030e9f0
-void FUN_0030e9f0(void)
+void datCalcFormulaNoOpHard(void)
 {
 }
 
@@ -6198,15 +6214,15 @@ void FUN_0030e9f0(void)
 
 
 
-/* Formula 1 (physical damage (also used for physical healing)) of the flag 1319 table.
+/* Formula 1 (physical damage (also used for physical healing)) of the Hard difficulty table.
  * Physical damage (also used for physical healing). */
 // FUN_0030ea00
-void datCalcFormulaPhysicalDamageFlag1319(void)
+void datCalcFormulaPhysicalDamageHard(void)
 {
   float value;
   float product;
 
-  if (datScript00311250() != 0) {
+  if (datScriptIsWeaponSkill() != 0) {
     if (datScriptIsSourcePc() != 0) {
       value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) + (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
       value = (((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) - 30.0f) * 30.0f) / (value * 5.0f);
@@ -6253,10 +6269,10 @@ void datCalcFormulaPhysicalDamageFlag1319(void)
 
 
 
-/* Formula 2 (magic damage) of the flag 1319 table.
+/* Formula 2 (magic damage) of the Hard difficulty table.
  * Magic damage. */
 // FUN_0030ee10
-void datCalcFormulaMagicDamageFlag1319(void)
+void datCalcFormulaMagicDamageHard(void)
 {
   float value;
   float result;
@@ -6291,10 +6307,10 @@ void datCalcFormulaMagicDamageFlag1319(void)
 
 
 
-/* Formula 3 (magic healing) of the flag 1319 table.
+/* Formula 3 (magic healing) of the Hard difficulty table.
  * Magic healing. */
 // FUN_0030f070
-void datCalcFormulaHealingFlag1319(void)
+void datCalcFormulaHealingHard(void)
 
 {
   s32 hasBonus;
@@ -6320,10 +6336,10 @@ void datCalcFormulaHealingFlag1319(void)
 
 
 
-/* Formula 4 (hit rate (accuracy)) of the flag 1319 table.
+/* Formula 4 (hit rate (accuracy)) of the Hard difficulty table.
  * Hit rate (accuracy). */
 // FUN_0030f120
-void datCalcFormulaHitRateFlag1319(void)
+void datCalcFormulaHitRateHard(void)
 {
   s32 active;
   float termA;
@@ -6374,10 +6390,10 @@ void datCalcFormulaHitRateFlag1319(void)
 
 
 
-/* Formula 5 (critical rate) of the flag 1319 table.
+/* Formula 5 (critical rate) of the Hard difficulty table.
  * Critical rate. */
 // FUN_0030f290
-void datCalcFormulaCriticalRateFlag1319(void)
+void datCalcFormulaCriticalRateHard(void)
 {
   s32 hasBonus;
   float ratio;
@@ -6411,7 +6427,7 @@ void datCalcFormulaCriticalRateFlag1319(void)
 
 
 // FUN_0030F3A0
-void FUN_0030f3a0(void)
+void datCalcFormulaTerm21Hard(void)
 {
     datScriptIsSourcePc();
     datScriptSetCalculationResult(datScriptEvalTerm(DATSCRIPT_TERM_SKILL_RAW_COLUMN, 0));
@@ -6422,7 +6438,7 @@ void FUN_0030f3a0(void)
 
 
 // FUN_0030f3e0
-void datCalcFormulaEscapeChanceFlag1319(void)
+void datCalcFormulaEscapeChanceHard(void)
 
 {
   float ratio;
@@ -6446,7 +6462,7 @@ void datCalcFormulaEscapeChanceFlag1319(void)
 
 
 // FUN_0030F4E0
-void datCalcFormulaCharmRecoveryFlag1319(void)
+void datCalcFormulaCharmRecoveryHard(void)
 {
     f32 result;
 
@@ -6465,7 +6481,7 @@ void datCalcFormulaCharmRecoveryFlag1319(void)
 
 
 // FUN_0030F5C0
-void datCalcFormulaDistressRecoveryFlag1319(void)
+void datCalcFormulaDistressRecoveryHard(void)
 {
     f32 result;
 
@@ -6484,7 +6500,7 @@ void datCalcFormulaDistressRecoveryFlag1319(void)
 
 
 // FUN_0030F6A0
-void datCalcFormulaDizzyRecoveryFlag1319(void)
+void datCalcFormulaDizzyRecoveryHard(void)
 {
     f32 result;
 
@@ -6503,7 +6519,7 @@ void datCalcFormulaDizzyRecoveryFlag1319(void)
 
 
 // FUN_0030F780
-void datCalcFormulaFearRecoveryFlag1319(void)
+void datCalcFormulaFearRecoveryHard(void)
 {
     f32 result;
 
@@ -6522,7 +6538,7 @@ void datCalcFormulaFearRecoveryFlag1319(void)
 
 
 // FUN_0030F860
-void datCalcFormulaRageRecoveryFlag1319(void)
+void datCalcFormulaRageRecoveryHard(void)
 {
     f32 result;
 
@@ -6541,14 +6557,14 @@ void datCalcFormulaRageRecoveryFlag1319(void)
 
 
 // FUN_0030f940
-void datCalcFormulaFreezeRecoveryFlag1319(void)
+void datCalcFormulaFreezeRecoveryHard(void)
 {
   float rate = 100.0f;
   datScriptSetCalculationResult(rate);
 }
 
 // FUN_0030f980
-void datCalcFormulaShockRecoveryFlag1319(void)
+void datCalcFormulaShockRecoveryHard(void)
 {
   float rate = 100.0f;
   datScriptSetCalculationResult(rate);
@@ -6559,7 +6575,7 @@ void datCalcFormulaShockRecoveryFlag1319(void)
 
 
 // FUN_0030f9c0
-void datCalcFormulaAllOutDamageFlag1319(void)
+void datCalcFormulaAllOutDamageHard(void)
 {
   float value;
 
@@ -6580,10 +6596,10 @@ void datCalcFormulaAllOutDamageFlag1319(void)
 
 
 
-/* Formula 16 (chance of inflicting a bad status) of the flag 1319 table.
+/* Formula 16 (chance of inflicting a bad status) of the Hard difficulty table.
  * Chance of inflicting a bad status. */
 // FUN_0030faf0
-void datCalcFormulaAilmentRateFlag1319(void)
+void datCalcFormulaAilmentRateHard(void)
 {
   s32 active;
   float termA;

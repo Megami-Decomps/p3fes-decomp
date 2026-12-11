@@ -774,7 +774,7 @@ void btlActionGetAttackEffectFormations(BtlAction* action, u16 id, s16* outHitFo
     if (unit->genus == UNIT_GENUS_PC &&
         (unit->datUnit->id == 3 || FUN_002d5bf0(unit) != 0))
     {
-        variant = FUN_003093a0(unit->datUnit);
+        variant = datCalcGetWeaponAttackVariant(unit->datUnit);
         switch (variant)
         {
         case 2:
@@ -2933,7 +2933,7 @@ void btlActionUpdateStateAttack(BtlAction* action)
     if (combo != 0) {
         hitCountAlt = 1;
     } else {
-        hitCountAlt = FUN_00308f80(actionUnit->datUnit) & 0xff;
+        hitCountAlt = datCalcGetWeaponHitCount(actionUnit->datUnit) & 0xff;
     }
     damagePerHit = (f32)targetAction->results[0].hpDelta / (f32)hitCount;
     damageAcc = 0.0f;
@@ -3000,7 +3000,7 @@ void btlActionUpdateStateAttack(BtlAction* action)
                         }
                     } else {
                         cueGroup = 2;
-                        switch (FUN_003093a0(actionUnit->datUnit) & 0xff) {
+                        switch (datCalcGetWeaponAttackVariant(actionUnit->datUnit) & 0xff) {
                         case 2:
                             anim = 5;
                             cueId = 0xd;
@@ -5917,7 +5917,7 @@ void btlActionUpdateStateEscape(BtlAction* action)
                     break;
                 }
             }
-            if (FUN_0030c2a0(action->unit->datUnit) != 0 || allDown != 0 || gBtl->openingSide == 1)
+            if (datCalcRollEscape(action->unit->datUnit) != 0 || allDown != 0 || gBtl->openingSide == 1)
             {
                 noFlee = 1;
             }

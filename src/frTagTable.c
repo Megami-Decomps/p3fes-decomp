@@ -108,8 +108,8 @@ u32 FUN_003ae420(u32 arg, ItfMesCmdCtx* ctx)
     u8 high;
     s32 highByte;
     const u8* data;
-    /* Retail's view in this function (config/retail_view_allowlist.txt): the halfword goes to func_0017c7f0 sign-extended, where the u8 parameter would be masked. */
-    extern void func_0017c7f0(s32 index, s32 value);
+    /* Retail's view in this function (config/retail_view_allowlist.txt): the halfword goes to datSetFarewellVariant sign-extended, where the u8 parameter would be masked. */
+    extern void datSetFarewellVariant(s32 index, s32 value);
 
     data = itfMesCmdData(ctx);
     low = data[0] - 1;
@@ -132,7 +132,7 @@ u32 FUN_003ae420(u32 arg, ItfMesCmdCtx* ctx)
     K_ASSERT(first >= 0 && first < 8, 0x2d1);
     decodedSecond = (s16)second;
     K_ASSERT(decodedSecond >= 0 && decodedSecond < 4, 0x2d2);
-    func_0017c7f0(first, (s16)second);
+    datSetFarewellVariant(first, (s16)second);
     return 0;
 }
 #pragma pop
@@ -142,7 +142,7 @@ u32 itfMesCmdInsertClubName(u32 arg, ItfMesCmdCtx* ctx)
 {
     s32 place;
 
-    place = func_0016e190((short)itfMesCmdArg(itfMesCmdData(ctx)));
+    place = datGetJoinedClubIndex((short)itfMesCmdArg(itfMesCmdData(ctx)));
     K_ASSERT(place >= 0 && (u32)place < CLUB_COUNT, 0x2eb);
     frFontFlushPendingLayout(ctx);
     frFontLayoutText(sItfMesClubNames[place], ctx);
@@ -517,7 +517,7 @@ u32 itfMesCmdHideChoiceIf(u32 arg, void* context)
     case ITF_MES_COND_SECOND_COMU_EVENT_ABSENT: {
         s16 outId;
 
-        if (FUN_00172c50(&outId) == 0) {
+        if (datGetSecondComuEvent(&outId) == 0) {
             passed = 1;
         }
         break;
@@ -525,7 +525,7 @@ u32 itfMesCmdHideChoiceIf(u32 arg, void* context)
     case ITF_MES_COND_SECOND_COMU_EVENT_PRESENT: {
         s16 outId;
 
-        if (FUN_00172c50(&outId) != 0) {
+        if (datGetSecondComuEvent(&outId) != 0) {
             passed = 1;
         }
         break;
@@ -779,7 +779,7 @@ u32 FUN_003af520(void)
     s16 id;
 
     id = FUN_0016dd40();
-    FUN_00172200(id, 1);
+    datSetSocialLinkBrokenFlag(id, 1);
     return 0;
 }
 
@@ -789,7 +789,7 @@ u32 FUN_003af560(void)
     s16 id;
 
     id = FUN_0016dd40();
-    FUN_00172200(id, 0);
+    datSetSocialLinkBrokenFlag(id, 0);
     return 0;
 }
 /* Message tag 0x46: records a timed wait (line command 0xf246, frames from the argument, clamped to >= 0) and sets

@@ -19,7 +19,7 @@ typedef struct KwlnTask KwlnTask;
 void evtPMCounterStart(EvtPMCounter* counter, u32 limit);
 u32 evtPMCounterStep(EvtPMCounter* counter);
 
-extern u16 FUN_003bd9a0(u32 a, u32 b);
+extern u16 Comu_FindEventFlag(u32 a, u32 b);
 extern void evtPoolBytesAdd(u32 slot, u32 size);
 
 
@@ -159,7 +159,7 @@ void* evtPMFileReaderUpdateTask(KwlnTask* task)
             }
             break;
         case 6:
-            flag = FUN_003bd9a0(reader->eventId, reader->variantId);
+            flag = Comu_FindEventFlag(reader->eventId, reader->variantId);
             reader->completionFlag = flag;
             if (reader->completionFlag > 0)
             {
@@ -359,8 +359,8 @@ u32 evtPMFileReaderGetEventField(KwlnTask* task, s32* outFieldMajor, s32* outFie
 }
 
 /* Whether the event key the reader was started with (eventId, variantId, subVariantId) is known: asserts the task exists and its state is 7
- * (ready), then returns 1 unless FUN_003bd8b0 reports -1. */
-// Provisional name: 'KnownEventKey': FUN_003bd8b0 (unnamed lookup) returning != -1 is read as 'known'; the caller K_Field_UpdateRootTask uses == 0 as unknown
+ * (ready), then returns 1 unless Comu_FindEventCue reports -1. */
+// Provisional name: 'KnownEventKey': Comu_FindEventCue (unnamed lookup) returning != -1 is read as 'known'; the caller K_Field_UpdateRootTask uses == 0 as unknown
 // FUN_003982D0
 u32 evtPMFileReaderIsKnownEventKey(KwlnTask* task)
 {
@@ -381,7 +381,7 @@ u32 evtPMFileReaderIsKnownEventKey(KwlnTask* task)
     }
 
     reader = (EvtPMReaderWork*)kwlnTaskGetWorkData(task);
-    found = FUN_003bd8b0(reader->eventId, reader->variantId, reader->subVariantId);
+    found = Comu_FindEventCue(reader->eventId, reader->variantId, reader->subVariantId);
     if (found != -1)
     {
         return 1;

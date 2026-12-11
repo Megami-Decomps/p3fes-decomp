@@ -37,7 +37,7 @@ static const RwV3d sKBattleForward = { 0.0f, 0.0f, 1.0f }; // 00683b88
 
 extern void* K_Encount_UpdateBattleTask(KwlnTask* task);
 extern void K_Encount_DestroyBattleTask(KwlnTask* task);
-extern u16 func_002ffb00(DatUnitGenusBase* genus);
+extern u16 datUnitUpdatePcFatigue(DatUnitGenusBase* genus);
 
 
 

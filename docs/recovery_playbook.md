@@ -501,7 +501,7 @@ differing words of the first broken caller, from `tools/fndiff.py`).
 - `003b2cb0` `FUN_003b2cb0` (13 TUs): `K_FldEvent_UpdateDrawCmdTask` (Kosaka/Field/k_event.c) MATCH -> MISMATCH; 8 ! 6043023c lui $v0, 0x4360 00608044 mtc1 $zero, $f12 // 12 ! 00608244 mtc1 $v0, $f12 3c00828c lw $v0, 0x3c($a0) | `FUN_003c6120` (nmCmdList.c) MATCH -> MISMATCH; 72 ! 37000010 b 0x3c6248 36000010 b 0x3c6244 // 104 ! 2f000010 b 0x3c6248 2e000010 b 0x3c6244
 - `003b5d10` `MT_Scene_GetRes` (21 TUs): `evtUnitUpdateModelAttach` (Event/mt_evtMain.c) MATCH -> MISMATCH; 44 ! 0c00c594 lhu $a1, 0xc($a2) 0c00c494 lhu $a0, 0xc($a2) // 56 ! 2418a300 and $v1, $a1, $v1 24188300 and $v1, $a0, $v1
 - `003b7090` `MT_Scene_DestroyRes` (13 TUs): `evtCustomEventReleaseRes` (Event/mt_evtCustomEvent.c) MATCH -> MISMATCH; 20 ! 0d000010 b 0x39ebdc 0e000010 b 0x39ebe0 // 36 ! 000c5034 ori $s0, $v0, 0xc00 000c4234 ori $v0, $v0, 0xc00
-- `003c7430` `FUN_003c7430` (22 TUs): `brRewardAnimateCurrentEntry` (Main/Social/sfl_result.c) MATCH -> MISMATCH; 320 ! 3c280200 dsll32 $a1, $v0, 0 2d200000 move $a0, $zero // 324 ! 3e280500 dsrl32 $a1, $a1, 0 2d284000 move $a1, $v0 | `func_001f7030` (Main/Social/sfl_result.c) MATCH -> MISMATCH; 60 ! 3c280200 dsll32 $a1, $v0, 0 2d200000 move $a0, $zero // 64 ! 3e280500 dsrl32 $a1, $a1, 0 2d284000 move $a1, $v0 | `func_001f70d0` (Main/Social/sfl_result.c) MATCH -> MISMATCH; 60 ! 3c280200 dsll32 $a1, $v0, 0 2d200000 move $a0, $zero // 64 ! 3e280500 dsrl32 $a1, $a1, 0 2d284000 move $a1, $v0
+- `003c7430` `FUN_003c7430` (22 TUs): `brRewardAnimateCurrentEntry` (Main/Social/sfl_result.c) MATCH -> MISMATCH; 320 ! 3c280200 dsll32 $a1, $v0, 0 2d200000 move $a0, $zero // 324 ! 3e280500 dsrl32 $a1, $a1, 0 2d284000 move $a1, $v0 | `brRewardShowDismissedPersonaMessage` (Main/Social/sfl_result.c) MATCH -> MISMATCH; 60 ! 3c280200 dsll32 $a1, $v0, 0 2d200000 move $a0, $zero // 64 ! 3e280500 dsrl32 $a1, $a1, 0 2d284000 move $a1, $v0 | `brRewardShowObtainedPersonaMessage` (Main/Social/sfl_result.c) MATCH -> MISMATCH; 60 ! 3c280200 dsll32 $a1, $v0, 0 2d200000 move $a0, $zero // 64 ! 3e280500 dsrl32 $a1, $a1, 0 2d284000 move $a1, $v0
 
 ### Callers pass handles/values of the wrong type (compile error with the real prototype)
 
@@ -673,10 +673,10 @@ listed.
   `(const char*)` until the table is typed. Camp's calls were written `(x, scale, y)` against a permuted declaration; they now follow the
   prototype's `(x, y, scale)` order and still match.
 
-### One function, the callee's return width and its callers' disagree (FUN_003bebd0)
+### One function, the callee's return width and its callers' disagree (Comu_IsLinkCalled)
 
-- `003bebd0` `FUN_003bebd0` (`u8 FUN_003bebd0(int socialLink)`, mt_sceneFunc.c): retail inlines its body into `FUN_003beca0` as `u8` (an `s32` definition leaves
-  `FUN_003beca0` at nd 94), and `comuFunction.c` / the defining unit's own caller match with `u8`; `comuSasoi.c`'s caller (`FUN_003c3190`) takes the full
+- `003bebd0` `Comu_IsLinkCalled` (`u8 Comu_IsLinkCalled(int socialLink)`, mt_sceneFunc.c): retail inlines its body into `Comu_CollectCallLinks` as `u8` (an `s32` definition leaves
+  `Comu_CollectCallLinks` at nd 94), and `comuFunction.c` / the defining unit's own caller match with `u8`; `comuSasoi.c`'s caller (`comuSasoiPickRandomInviter`) takes the full
   word (a `u8` prototype adds an `andi`, nd 161). `comuSasoi.h` therefore no longer declares it (so `mt_sceneFunc.c` can include the header), and
   `comuSasoi.c` calls it with no prototype in scope, as the original source did (C89 implicit int, the br_friend model): the one call is counted in
   `config/protos_lint_baseline.json` for that unit (`src/comuSasoi.c`: 1) and is intentional, not a debt to retire.
@@ -745,7 +745,7 @@ copy instead of a reinterpretation.
 `gPcs` is declared `DatPc gPcs[PC_MAX]` at `0x00833948` (`DatPc` is `0x364` bytes), but the data around it is not a uniform array of
 `DatPc`. Evidence for the data-layout pass that owns this range; `gPcs` itself was left unchanged:
 
-- The pcId -1 equipment accessors (`datGetEquipmentId` and its siblings in `g_data.c`, `datCountEquipments`, `FUN_00173040`, the save reader that
+- The pcId -1 equipment accessors (`datGetEquipmentId` and its siblings in `g_data.c`, `datCountEquipments`, `datClaimDayEventRewards`, the save reader that
   loads a 400-byte chunk) all address one table of 20 `DatEquipment` (`0x14` bytes each) at `0x00833E80`, now `gEquipmentStock`.
   `0x00833E80 + 20 * 0x14 = 0x00834010`, which is `&gPcs[2]`, the first real party member (the `0x6c8` base every `pcs = &gPcs[2]` form materialises).
 - `0x00833E80 = gPcs[1] + 0x1d4`, and `gPcs[1] + 0x364 = 0x00834010`: the bag fills exactly the tail of the `gPcs[1]` record. The typed

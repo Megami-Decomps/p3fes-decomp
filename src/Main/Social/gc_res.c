@@ -46,7 +46,7 @@ typedef struct GcResRequest
 {
     u32 flags;
     u32 state;
-    void* cdvd;
+    HCdvd* cdvd;
     u8 reserved0c[0x104];
     u32 type;
     u32 slot;
@@ -103,15 +103,15 @@ typedef struct GcResTmxResource
 static u8* sGcRes;
 
 
-s32 func_0021ac90(s32 majorId, s32 minorId);
-void* func_0021ad40(s32 majorId, s32 minorId);
-void func_0021ae30(s32 majorId, s32 minorId);
-s32 func_0021af30(void);
-u32 func_0021afe0(s16 id);
-void* func_0021b080(s16 id);
-s32 func_0021b150(void);
-void func_0021b1f0(s16 id);
-void* func_0021b2d0(void);
+s32 gcResIsSuitCardRequested(s32 majorId, s32 minorId);
+void* gcResFindSuitCardSlot(s32 majorId, s32 minorId);
+void gcResAddSuitCardRef(s32 majorId, s32 minorId);
+s32 gcResFindFreeSuitSlot(void);
+u32 gcResIsPersonaCardRequested(s16 id);
+void* gcResFindPersonaCardSlot(s16 id);
+s32 gcResFindFreePersonaSlot(void);
+void gcResAddPersonaCardRef(s16 id);
+void* gcResFindFreeRequestSlot(void);
 
 /* Initialises the card texture resource manager (request, suit-pair and persona slot tables). */
 // FUN_00219C90
@@ -183,14 +183,14 @@ void gcResUpdate(void)
                 {
                 case 0:
                     K_ASSERT((~work->loadedFlags & 1) != 0, 0xcf);
-                    work->cardRaster = bpTexCreateTmxRaster(((HCdvd*)request->cdvd)->fileMemory);
+                    work->cardRaster = bpTexCreateTmxRaster(request->cdvd->fileMemory);
                     work->loadedFlags |= 1;
                     H_Cdvd_Destroy(request->cdvd);
                     request->flags &= ~1u;
                     break;
                 case 1:
                     K_ASSERT((~work->loadedFlags & 2) != 0, 0xd6);
-                    work->miscRaster = bpTexCreateTmxRaster(((HCdvd*)request->cdvd)->fileMemory);
+                    work->miscRaster = bpTexCreateTmxRaster(request->cdvd->fileMemory);
                     work->loadedFlags |= 2;
                     work->pendingCount = 1;
                     work->flags &= ~4u;
@@ -202,7 +202,7 @@ void gcResUpdate(void)
             case 0:
                 K_ASSERT((~gcResPairAt(work, request->slot)->flags & 2) != 0, 0xe3);
                 {
-                    void* raster = bpTexCreateTmxRaster(((HCdvd*)request->cdvd)->fileMemory);
+                    void* raster = bpTexCreateTmxRaster(request->cdvd->fileMemory);
                     gcResPairAt(work, request->slot)->raster = raster;
                 }
                 gcResPairAt(work, request->slot)->flags |= 2;
@@ -212,7 +212,7 @@ void gcResUpdate(void)
             case 1:
                 K_ASSERT((~gcResPersonaAt(work, request->slot)->flags & 2) != 0, 0xeb);
                 {
-                    void* raster = bpTexCreateTmxRaster(((HCdvd*)request->cdvd)->fileMemory);
+                    void* raster = bpTexCreateTmxRaster(request->cdvd->fileMemory);
                     gcResPersonaAt(work, request->slot)->raster = raster;
                 }
                 gcResPersonaAt(work, request->slot)->flags |= 2;
@@ -249,7 +249,7 @@ u32 gcResHasPendingRequests(void)
 
 /* Shuts the card texture manager down and frees its rasters. */
 // FUN_0021A1B0
-void func_0021a1b0(void)
+void gcResShutdown(void)
 {
     GcResWork* work;
     s32 resourceIndex;
@@ -303,7 +303,7 @@ void func_0021a1b0(void)
 }
 
 // FUN_0021a3a0
-void* func_0021a3a0(void)
+void* gcResGetCardRaster(void)
 {
     GcResWork* work;
 
@@ -314,7 +314,7 @@ void* func_0021a3a0(void)
 }
 
 // FUN_0021a410
-void* func_0021a410(void)
+void* gcResGetMiscRaster(void)
 {
     GcResWork* work;
 
@@ -328,7 +328,7 @@ void* func_0021a410(void)
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_0021A480
-void* func_0021a480(s32 majorId, s32 minorId)
+void* gcResGetSuitCardRaster(s32 majorId, s32 minorId)
 {
     GcResWork* work;
     s32 i;
@@ -350,7 +350,7 @@ void* func_0021a480(s32 majorId, s32 minorId)
 #pragma pop
 #pragma opt_loop_invariants reset
 // FUN_0021A590
-void* func_0021a590(u16 id)
+void* gcResGetPersonaCardRaster(u16 id)
 {
     GcResWork* work;
     GcResPersona* persona;
@@ -381,7 +381,7 @@ void gcResReleaseSuitCardTexture(s32 suit, s32 rank)
     GcResPair* pair;
 
     K_ASSERT(sGcRes != NULL, 0x7c);
-    pair = (GcResPair*)func_0021ad40(suit, rank);
+    pair = (GcResPair*)gcResFindSuitCardSlot(suit, rank);
     K_ASSERT(pair->refs != 0, 0x177);
     pair->refs--;
     if (pair->refs == 0)
@@ -399,7 +399,7 @@ void gcResReleasePersonaCardTexture(s16 personaId)
     GcResPersona* persona;
 
     K_ASSERT(sGcRes != NULL, 0x7c);
-    persona = (GcResPersona*)func_0021b080(personaId);
+    persona = (GcResPersona*)gcResFindPersonaCardSlot(personaId);
     K_ASSERT(persona->refs != 0, 0x18e);
     persona->refs--;
     if (persona->refs == 0)
@@ -424,7 +424,7 @@ void gcResRequestMiscCardTexture(void)
         work->pendingCount++;
     } else {
         work->flags |= 4;
-        request = (GcResRequest*)func_0021b2d0();
+        request = (GcResRequest*)gcResFindFreeRequestSlot();
         request->type = 2;
         request->slot = 1;
         request->cdvd = H_Cdvd_Request("card/misc/w_c00.tmx", HCDVD_FILENORMAL);
@@ -448,12 +448,12 @@ void gcResRequestSuitCardTexture(s32 majorId, s32 minorId)
 
     K_ASSERT(sGcRes != NULL, 0x7c);
     work = (GcResWork*)sGcRes;
-    if (func_0021ac90(majorId, minorId) != false) {
-        func_0021ae30(majorId, minorId);
+    if (gcResIsSuitCardRequested(majorId, minorId) != false) {
+        gcResAddSuitCardRef(majorId, minorId);
         return;
     }
 
-    index = func_0021af30();
+    index = gcResFindFreeSuitSlot();
     record = &work->pairs[index];
     record->majorId = majorId;
     record->minorId = minorId;
@@ -461,7 +461,7 @@ void gcResRequestSuitCardTexture(s32 majorId, s32 minorId)
     record->refs = 1;
     record->flags |= 1;
 
-    request = (GcResRequest*)func_0021b2d0();
+    request = (GcResRequest*)gcResFindFreeRequestSlot();
     request->type = 0;
     request->slot = index;
     switch (majorId) {
@@ -519,19 +519,19 @@ void gcResRequestPersonaCardTexture(s16 id)
 
     K_ASSERT(sGcRes != NULL, 0x7c);
     work = (GcResWork*)sGcRes;
-    if (func_0021afe0(id) != false)
+    if (gcResIsPersonaCardRequested(id) != false)
     {
-        func_0021b1f0(id);
+        gcResAddPersonaCardRef(id);
         return;
     }
-    index = func_0021b150();
+    index = gcResFindFreePersonaSlot();
     persona = &work->personas[index];
     persona->flags |= 1;
     persona->id = id;
     persona->raster = NULL;
     persona->refs = 1;
 
-    request = (GcResRequest*)func_0021b2d0();
+    request = (GcResRequest*)gcResFindFreeRequestSlot();
     request->type = 1;
     request->slot = index;
     sprintf(path, "card/persona/i_prc%03x.tmx", (u32)((u16)id));
@@ -541,7 +541,7 @@ void gcResRequestPersonaCardTexture(s16 id)
 }
 
 // FUN_0021AC90
-s32 func_0021ac90(s32 majorId, s32 minorId)
+s32 gcResIsSuitCardRequested(s32 majorId, s32 minorId)
 {
     GcResWork* work;
     GcResPair* pair;
@@ -563,7 +563,7 @@ s32 func_0021ac90(s32 majorId, s32 minorId)
 }
 
 // FUN_0021AD40
-void* func_0021ad40(s32 majorId, s32 minorId)
+void* gcResFindSuitCardSlot(s32 majorId, s32 minorId)
 {
     GcResWork* work;
     GcResPair* pair;
@@ -585,8 +585,9 @@ void* func_0021ad40(s32 majorId, s32 minorId)
     return &work->pairs[i];
 }
 
+// Provisional name: ran in a few runs but not matched to a deal with two cards of the same suit and rank
 // FUN_0021AE30
-void func_0021ae30(s32 majorId, s32 minorId)
+void gcResAddSuitCardRef(s32 majorId, s32 minorId)
 {
     GcResWork* work;
     GcResPair* pair;
@@ -610,7 +611,7 @@ void func_0021ae30(s32 majorId, s32 minorId)
 }
 
 // FUN_0021AF30
-s32 func_0021af30(void)
+s32 gcResFindFreeSuitSlot(void)
 {
     GcResWork* work;
     s32 i;
@@ -629,7 +630,7 @@ s32 func_0021af30(void)
 }
 
 // FUN_0021AFE0
-u32 func_0021afe0(s16 id)
+u32 gcResIsPersonaCardRequested(s16 id)
 {
     GcResWork* work;
     GcResPersona* persona;
@@ -653,7 +654,7 @@ u32 func_0021afe0(s16 id)
 }
 
 // FUN_0021B080
-void* func_0021b080(s16 id)
+void* gcResFindPersonaCardSlot(s16 id)
 {
     GcResWork* work;
     GcResPersona* persona;
@@ -678,7 +679,7 @@ void* func_0021b080(s16 id)
 }
 
 // FUN_0021B150
-s32 func_0021b150(void)
+s32 gcResFindFreePersonaSlot(void)
 {
     GcResWork* work;
     s32 i;
@@ -696,8 +697,9 @@ s32 func_0021b150(void)
     return i;
 }
 
+// Provisional name: ran in 1 run, not matched to two identical Persona cards
 // FUN_0021B1F0
-void func_0021b1f0(s16 id)
+void gcResAddPersonaCardRef(s16 id)
 {
     GcResWork* work;
     GcResPersona* persona;
@@ -722,7 +724,7 @@ void func_0021b1f0(s16 id)
 }
 
 // FUN_0021B2D0
-void* func_0021b2d0(void)
+void* gcResFindFreeRequestSlot(void)
 {
     GcResWork* work;
     s32 i;
@@ -746,7 +748,7 @@ void* func_0021b2d0(void)
 }
 
 // FUN_0021B3A0
-void* func_0021b3a0(s32 index)
+void* gcResGetCardResourceRaster(s32 index)
 {
     GcResWork* work;
 
@@ -758,7 +760,7 @@ void* func_0021b3a0(s32 index)
 }
 
 // FUN_0021B420
-void* func_0021b420(s32 index)
+void* gcResGetMiscResourceRaster(s32 index)
 {
     GcResWork* work;
 
@@ -771,7 +773,7 @@ void* func_0021b420(s32 index)
 
 /* Builds the card textures from a loaded TMX pack (10 entries: 7 card resources, the card raster, 2 misc rasters). */
 // FUN_0021B4A0
-void func_0021b4a0(void* resourceData)
+void gcResLoadResourcePack(void* resourceData)
 {
     u8* resource = resourceData;
     GcResWork* work;

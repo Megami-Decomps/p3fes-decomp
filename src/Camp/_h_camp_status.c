@@ -648,7 +648,7 @@ void h_campStatusDrawPersonaLevel(CampVec2 position, f32 depth, void* personaDat
                                  position.y + 127.0f, fade, depth);
     }
 }
-/* The persona name line of the status page and, once the persona has the mark FUN_00176600 tests, its ring: a frame
+/* The persona name line of the status page and, once the persona has the mark datPersonaGetHeartItemState tests, its ring: a frame
  * sprite and, when fully faded in, the ring with its glow and two sparks. The sums 256.0f + x and 112.0f + y are
  * written at each use; retail keeps them in the registers of x and y. */
 // FUN_00124FD0
@@ -675,7 +675,7 @@ void h_campStatusDrawPersonaNameAndRing(CampVec2 position, f32 depth, void* pers
     cutoff = 255 - opacity;
     sprintf(text, sCampHpNameFormat, func_00173220(((DatPersonaWork*)persona)->id));
     frFontDrawTextWidthScaled(111.0f + x, 122.0f + y, depth, opacity | 0xffffff00U, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0x74);
-    if (FUN_00176600(persona) != 0) {
+    if (datPersonaGetHeartItemState(persona) != 0) {
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
         RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEGOURAUD);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
@@ -4230,7 +4230,7 @@ s32 h_campBuildEquipCategoryList(u16* output, void* unused, u16 pcId, s32 catego
         if (equipmentId == 0) {
             continue;
         }
-        if ((func_001712d0((s16)equipmentId) & 0x20) == 0) {
+        if ((datGetItemEquipMask((s16)equipmentId) & 0x20) == 0) {
             continue;
         }
         if (datGetItemCategory((s16)equipmentId) != categoryValue) {

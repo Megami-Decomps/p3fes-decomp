@@ -55,13 +55,13 @@ extern s32 MT_Scene_GetPathLastSegmentIndex(MtSceneCurve* curve);
 extern u32 FUN_003b5d10();
 // Helpers of the custom-event task updates. Declared unprototyped where the value is
 // only compared with 0/1, so the call keeps the shape retail has.
-u32 FUN_003bda60(u32 fieldNo, u32 areaNo, u32 resourceNo, u32 unitNo);
+u32 Comu_FindHidukeMessage(u32 fieldNo, u32 areaNo, u32 resourceNo, u32 unitNo);
 s16 FUN_0016dd40(void);
 u32 datIsSocialLinkIdValid(s16);
-u32 FUN_0017ae50(s32 id);
-void FUN_0017af20(u16 id);
-u32 FUN_0017afd0(u16 id);
-void FUN_00172ae0(void);
+u32 datHeroOwnsItem(s32 id);
+void datGiveItem(u16 id);
+u32 datHasRoomForItem(u16 id);
+void datClearSecondComuEvent(void);
 void evtWorkSetJumpFrame(EvtEventWork* work, u32 frame);
 s32 mtMiscRandomRange(s32 max);
 u8* comuGetLinkShortName(s32 socialLink);
@@ -87,17 +87,17 @@ typedef struct EvtCustomTaskContext
 
 u32 fclMiscCreatePopupWindow(struct BmdHeader* bmd);
 u8 fclMiscShowMessage(u32 resource);
-u8* FUN_003c43f0(void);
-void func_00176fb0(u16 personaId, u16* skills, s32* skillCount);
-u16* FUN_003bee80(s32 socialLink, s32* count);
-s32 FUN_003beca0(s32* links);
-void FUN_003beb70(s32 socialLink);
+u8* comuDataGetBlankText(void);
+void datPersonaCollectInnateSkills(u16 personaId, u16* skills, s32* skillCount);
+u16* Comu_ListArcanaPersonas(s32 socialLink, s32* count);
+s32 Comu_CollectCallLinks(s32* links);
+void Comu_MarkLinkCalled(s32 socialLink);
 void evtMessageWindowSetLinkTitleArg(EvtMessageWindow* window, u32 slot, s32 socialLink);
 void evtMessageWindowSetLinkArcanaNameArg(EvtMessageWindow* window, s32 slot, s32 socialLink);
 void evtMessageWindowSetEventPlaceArg(EvtMessageWindow* window, u32 slot, u8 placeId);
 u8* comuGetLinkTitle(s32 socialLink);
 u8* comuGetEventPlaceName(u8 index);
-s16 FUN_003bdbb0(void);
+s16 Comu_GetCancelledPlanPenaltyDays(void);
 
 /* Message strings selected through two retail pointer slots at 007cd6f0 and 007cd6f4. */
 static const char* const sPersonaVoiceFinished = "> No further power is available.";
@@ -145,11 +145,11 @@ int evtCustomEventHiruSasoiMessageIndex(int messageSet,int comuId)
     int slot;
     variant = 0;
     slot = 0;
-    if (FUN_00172160(comuId) == 1) {
+    if (datIsSocialLinkBroken(comuId) == 1) {
         variant = 2;
     }
     else {
-        if (FUN_001717c0(comuId) == 1) {
+        if (datIsSocialLinkReversedOrPending(comuId) == 1) {
             variant = 1;
         }
     }
@@ -194,10 +194,10 @@ static inline s32 evtCustomExtraLineChance(u32 comuId)
 {
     s32 i;
 
-    if (FUN_00172160(comuId) == 1) {
+    if (datIsSocialLinkBroken(comuId) == 1) {
         return 0;
     }
-    if (FUN_001717c0(comuId) == 1) {
+    if (datIsSocialLinkReversedOrPending(comuId) == 1) {
         return 0;
     }
     for (i = 0; i < 5; i++) {
@@ -239,15 +239,15 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
     switch (work->phase) {
     case 0:
         if (!(work->event->flags & EVT_FLAG_PLAY_MODE)) {
-            FUN_00172890();
-            func_0016dfb0(SOCIAL_LINK_CHIHIRO);
-            func_0016dfb0(SOCIAL_LINK_MITSURU);
+            datClearPendingComuEvent();
+            datStartSocialLink(SOCIAL_LINK_CHIHIRO);
+            datStartSocialLink(SOCIAL_LINK_MITSURU);
             value = datGetSocialLinkLevel(SOCIAL_LINK_CHIHIRO);
-            FUN_001723a0(SOCIAL_LINK_CHIHIRO, value + 1, 1);
-            FUN_001723a0(SOCIAL_LINK_MITSURU, value + 1, 1);
-            picks = FUN_00172e40();
-            count = FUN_00172e40()->count;
-            FUN_003c2630(1, picks->links, count);
+            datSetSocialLinkRankReadyFlag(SOCIAL_LINK_CHIHIRO, value + 1, 1);
+            datSetSocialLinkRankReadyFlag(SOCIAL_LINK_MITSURU, value + 1, 1);
+            picks = datGetLinkPicks();
+            count = datGetLinkPicks()->count;
+            comuSasoiBuildCandidates(1, picks->links, count);
         }
         for (i = 0; i < 0x1e; i++) {
             datClearFlag(i + 0x9b0);
@@ -288,13 +288,13 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
         if (work->event->flags & EVT_FLAG_PLAY_MODE) {
             datSetFlagOn(work->record.comuId + 0x990);
         }
-        work->rule = FUN_003c2780(work->record.comuId);
+        work->rule = comuSasoiFindRule(work->record.comuId);
         work->record.promptCount = work->candidates->entries[index].promptCount;
         work->record.kind = work->candidates->entries[index].kind;
         for (j = 0; j < work->record.promptCount; j++) {
             work->record.prompts[j] = work->candidates->entries[index].prompts[j];
         }
-        eventNo = (u8)work->candidates->entries[index].prompts[0].messageId;
+        eventNo = (u8)work->candidates->entries[index].prompts[0].placeId;
         if (eventNo < 0x2a) {
             evtMessageWindowSetTextArg(window, 0, comuGetEventPlaceName(eventNo));
         }
@@ -592,7 +592,7 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
         break;
     case 40:
         if (work->accepted == 1) {
-            FUN_001728d0(&work->record);
+            datSetPendingComuEvent(&work->record);
             printf("hiru Sasoi Touroku\n");
         }
         work->phase = 41;
@@ -642,10 +642,10 @@ void* evtCustomEventUpdateBasho2SasoiTask(KwlnTask* task)
       if (datHasPendingComuEvent() == 0) {
         return KWLNTASK_STOP;
       }
-      if ((u8)FUN_00172a10() != 0) {
+      if ((u8)datGetPendingComuEventStep() != 0) {
         return KWLNTASK_STOP;
       }
-      if (FUN_001729d0(&work->itemIndex) == 0) {
+      if (datGetPendingComuEventSecondPlaceId(&work->itemIndex) == 0) {
         return KWLNTASK_STOP;
       }
     }
@@ -691,11 +691,11 @@ void* evtCustomEventUpdateBasho2SasoiTask(KwlnTask* task)
   case 6:
     index = FUN_0016dd40();
     if (work->choice == 0) {
-      FUN_00172a20(1);
+      datSetPendingComuEventMode(1);
       evtMessageWindowRequest(window, index * 2 + 5, -1, -1);
     }
     else {
-      FUN_00172a20(0);
+      datSetPendingComuEventMode(0);
       evtMessageWindowRequest(window, index * 2 + 6, -1, -1);
     }
     work->phase = 7;
@@ -967,7 +967,7 @@ void evtCustomEventDestroyParamUdTask(KwlnTask* task)
     evtFreePooled(work, EVT_POOL_CUSTOM_EVENT, 0x5c);
 }
 /* Update callback of "CustomEvent HolyHogo": for the active Social Link (not reversed, not ended) shows its model
- * with an effect, loads yakuhog.pak / .bmd and shows the link's line, then FUN_00172b20 finishes the request. */
+ * with an effect, loads yakuhog.pak / .bmd and shows the link's line, then datCancelScheduledComuEvent finishes the request. */
 // FUN_0039A5C0
 void* evtCustomEventUpdateHolyHogoTask(KwlnTask* task)
 {
@@ -986,12 +986,12 @@ void* evtCustomEventUpdateHolyHogoTask(KwlnTask* task)
     case 0:
         if ((config[1] & 8) != 0)
         {
-            if (FUN_00172c50(&work->itemId) == 0)
+            if (datGetSecondComuEvent(&work->itemId) == 0)
             {
                 work->phase = 6;
                 break;
             }
-            if ((FUN_001717c0(work->itemId) == 0) && (FUN_00172160(work->itemId) == 0))
+            if ((datIsSocialLinkReversedOrPending(work->itemId) == 0) && (datIsSocialLinkBroken(work->itemId) == 0))
             {
                 work->phase = 6;
                 break;
@@ -1036,7 +1036,7 @@ void* evtCustomEventUpdateHolyHogoTask(KwlnTask* task)
         {
             if ((config[1] & 8) != 0)
             {
-                FUN_00172b20();
+                datCancelScheduledComuEvent();
             }
             work->phase = 6;
         }
@@ -1076,7 +1076,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
   window = &work->window;
   switch (work->phase) {
   case 0:
-    work->linkCount = FUN_003beca0(work->links);
+    work->linkCount = Comu_CollectCallLinks(work->links);
     if (work->linkCount == 0) {
       work->phase = 0x21;
     } else {
@@ -1109,8 +1109,8 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
     } else if (evtCustomTimerDone(&work->timer) != 0) {
       work->socialLink = work->links[work->linkIndex];
       datSetActiveSocialLink(work->socialLink);
-      FUN_003beb70(work->socialLink);
-      request = FUN_003c2ee0(work->socialLink);
+      Comu_MarkLinkCalled(work->socialLink);
+      request = comuSasoiMakeInvitation(work->socialLink);
       if (request == NULL) {
         K_Assert("mt_evtCustomEvent.c", 0x6b7);
       }
@@ -1118,7 +1118,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
       evtMessageWindowSetLinkArcanaNameArg(window, 1, work->socialLink);
       evtMessageWindowSetLinkLevelArg(window, 2, work->socialLink);
       evtMessageWindowSetTextArg(window, 3, comuDataGetNextMeetingDayString(request->month, request->day));
-      evtMessageWindowSetEventPlaceArg(window, 4, (u8)request->entry.prompts[0].messageId);
+      evtMessageWindowSetEventPlaceArg(window, 4, (u8)request->entry.prompts[0].placeId);
       if (datFindHeroPersonaForSocialLink((s16)work->socialLink, &personaId) == 1) {
         evtMessageWindowSetTextArg(window, 5, datPersonaGetRow((u16)personaId));
       }
@@ -1198,7 +1198,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
     }
     break;
   case 12:
-    if (FUN_00172c50(&work->activeLink) != 0) {
+    if (datGetSecondComuEvent(&work->activeLink) != 0) {
       work->phase = 0x17;
     } else {
       work->phase = 0x1f;
@@ -1234,7 +1234,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
   case 16:
     if (evtMessageWindowIsDone(window) == 1) {
       work->skillIndex = 0;
-      work->skills = FUN_003bee80(work->socialLink, &work->skillCount);
+      work->skills = Comu_ListArcanaPersonas(work->socialLink, &work->skillCount);
       work->phase = 0x13;
     }
     break;
@@ -1251,7 +1251,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
     if (evtMessageWindowIsDone(window) == 1) {
       if (evtMessageWindowGetResult(window) == 0) {
         work->skillIndex = 0;
-        work->skills = FUN_003bee80(work->socialLink, &work->skillCount);
+        work->skills = Comu_ListArcanaPersonas(work->socialLink, &work->skillCount);
         work->phase = 0x13;
       } else {
         work->phase = 8;
@@ -1271,9 +1271,9 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
       nmMesWindowSetCurrentValue(0, gPersonaTable[persona].baseLevel, ITF_MES_VAR_NUMBER);
       nmMesWindowSetCurrentString(1, datPersonaGetRow((u16)persona));
       for (i = 0; i < 3; i++) {
-        nmMesWindowSetCurrentString(i + 2, FUN_003c43f0());
+        nmMesWindowSetCurrentString(i + 2, comuDataGetBlankText());
       }
-      func_00176fb0((u16)persona, skills, &skillCount);
+      datPersonaCollectInnateSkills((u16)persona, skills, &skillCount);
       for (i = 0; i < skillCount; i++) {
         nmMesWindowSetCurrentString(i + 2, datCalcGetSkillName(skills[i]));
       }
@@ -1317,9 +1317,9 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
       work->choice = evtMessageWindowGetResult(window);
       switch (work->choice) {
       case 0:
-        FUN_00172cc0(work->activeLink);
-        FUN_00172b20();
-        datSubtractSocialLinkDaysToReverse(work->activeLink, FUN_003bdbb0());
+        datStampSocialLinkMeetDate(work->activeLink);
+        datCancelScheduledComuEvent();
+        datSubtractSocialLinkDaysToReverse(work->activeLink, Comu_GetCancelledPlanPenaltyDays());
         work->phase = 0x1f;
         break;
       case 2:
@@ -1349,7 +1349,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
   case 28:
     if (evtMessageWindowIsDone(window) == 1) {
       work->skillIndex = 0;
-      work->skills = FUN_003bee80(work->activeLink, &work->skillCount);
+      work->skills = Comu_ListArcanaPersonas(work->activeLink, &work->skillCount);
       work->phase = 0x1a;
     }
     break;
@@ -1366,9 +1366,9 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
       nmMesWindowSetCurrentValue(0, gPersonaTable[persona].baseLevel, ITF_MES_VAR_NUMBER);
       nmMesWindowSetCurrentString(1, datPersonaGetRow((u16)persona));
       for (i = 0; i < 3; i++) {
-        nmMesWindowSetCurrentString(i + 2, FUN_003c43f0());
+        nmMesWindowSetCurrentString(i + 2, comuDataGetBlankText());
       }
-      func_00176fb0((u16)persona, skills, &skillCount);
+      datPersonaCollectInnateSkills((u16)persona, skills, &skillCount);
       for (i = 0; i < skillCount; i++) {
         nmMesWindowSetCurrentString(i + 2, datCalcGetSkillName(skills[i]));
       }
@@ -1404,7 +1404,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
     }
     break;
   case 31:
-    if (FUN_003c30b0() == 0) {
+    if (comuSasoiCommitInvitation() == 0) {
       K_Assert("mt_evtCustomEvent.c", 0x896);
     }
     evtMessageWindowRequest(window, work->socialLink * 9 + 0x12, -1, -1);
@@ -1483,7 +1483,7 @@ void* evtCustomEventUpdateUwakiHakkakuTask(KwlnTask* task)
     case 0:
         memset(work->links, 0, sizeof(work->links));
         if ((config[1] & 8) != 0) {
-            picks = FUN_00172e40();
+            picks = datGetLinkPicks();
             count = picks->count;
             work->count = count;
             for (j = 0; j < count; j++) {
@@ -1497,7 +1497,7 @@ void* evtCustomEventUpdateUwakiHakkakuTask(KwlnTask* task)
             work->links[1] = 7;
             work->links[2] = 11;
             for (i = 0; i < work->count; i++) {
-                func_0016dfb0((s16)work->links[i]);
+                datStartSocialLink((s16)work->links[i]);
             }
             work->secondLink = 8;
             work->daysSinceApr5 = 40;
@@ -1609,7 +1609,7 @@ void* evtCustomEventUpdateUwakiHakkakuTask(KwlnTask* task)
     case 14:
         if (MT_Scene_IsResMoving(work->npc) == 0) {
             if (datIsFlagSet(0xa18) == 1) {
-                FUN_00171f50(work->link, 1);
+                datSetSocialLinkPendingFlag(work->link, 1);
             }
             MT_Scene_DestroyRes(work->npc);
             work->npc = 0;
@@ -1639,7 +1639,7 @@ void evtCustomEventDestroyUwakiHakkakuTask(KwlnTask* task)
 }
 /* Update callback of "CustomEvent MorauPresent" (receiving a present): of the five gift candidates of the page it
  * prefers one the hero does not own yet (random among the owned ones when none), loads moraupre.pak / .bmd, shows the
- * item name and the line, then adds the item to the hero's inventory (FUN_0017af20); with no candidate it jumps to
+ * item name and the line, then adds the item to the hero's inventory (datGiveItem); with no candidate it jumps to
  * the command's frame. */
 // FUN_0039C0F0
 void* evtCustomEventUpdateMorauPresentTask(KwlnTask* task)
@@ -1670,8 +1670,8 @@ void* evtCustomEventUpdateMorauPresentTask(KwlnTask* task)
         for (slot = 0; slot < 5; slot++) {
             const u16* candidate = &work->choices->ids[slot];
             id = *candidate;
-            if (id != 0 && FUN_0017afd0(id) != 0) {
-                if (FUN_0017ae50(id) == 1) {
+            if (id != 0 && datHasRoomForItem(id) != 0) {
+                if (datHeroOwnsItem(id) == 1) {
                     candidateIds[candidateCount] = id;
                     candidateSlots[candidateCount] = slot;
                     candidateCount++;
@@ -1720,13 +1720,13 @@ void* evtCustomEventUpdateMorauPresentTask(KwlnTask* task)
     }
     case 4:
         if (evtMessageWindowIsDone(window) == 1) {
-            FUN_0017af20(work->itemId);
+            datGiveItem(work->itemId);
             work->phase = 5;
         }
         break;
     case 5:
         if (!(event->flags & EVT_FLAG_PLAY_MODE)) {
-            FUN_00172ae0();
+            datClearSecondComuEvent();
         }
         return KWLNTASK_STOP;
     }
@@ -1756,12 +1756,12 @@ static inline s32 evtCustomCollectGifts(EvtCustomWorkCD60* work, s32 row)
     s32 count;
 
     count = 0;
-    gifts = FUN_003bd870()->gifts;
+    gifts = Comu_GetTable()->gifts;
     if (row >= 4) {
         K_Assert("mt_evtCustomEvent.c", 0xb1f);
     }
     for (column = 0; column < 4; column++) {
-        if (FUN_0017ae50(gifts[row][column]) == 1) {
+        if (datHeroOwnsItem(gifts[row][column]) == 1) {
             work->items[count] = gifts[row][column];
             work->slots[count] = column + row * 4;
             count++;
@@ -1806,7 +1806,7 @@ void* evtCustomEventUpdateAgeruPresentTask(KwlnTask* task)
         for (row = 0; row < 4; row++) {
             total += evtCustomCollectGifts(work, row);
         }
-        if (total == 0 || FUN_00172a50(work->link) == 0) {
+        if (total == 0 || datIsRomanceSocialLink(work->link) == 0) {
             work->outcome = 0;
             work->phase = 12;
         } else {
@@ -1873,10 +1873,10 @@ void* evtCustomEventUpdateAgeruPresentTask(KwlnTask* task)
                 work->phase = 4;
             } else {
                 slot = work->slots[work->choice];
-                gift = FUN_003bd870()->gifts[slot / 4][slot % 4];
+                gift = Comu_GetTable()->gifts[slot / 4][slot % 4];
                 link = work->link;
-                work->points = (FUN_003bd870()->giftPoints + link * 16)[slot];
-                FUN_0017b070(gift);
+                work->points = (Comu_GetTable()->giftPoints + link * 16)[slot];
+                datTakeItem(gift);
                 thresholds = Comu_GetGiftThresholds();
                 if (work->points <= thresholds[0]) {
                     work->outcome = 1;
@@ -1979,7 +1979,7 @@ void evtCustomEventDestroyAgeruPresentTask(KwlnTask* task)
     evtFreePooled(work, EVT_POOL_CUSTOM_EVENT, 0x6c);
 }
 /* Update callback of "CustomEvent Hiduke Message" (date message): looks up the message for the current month / day
- * and event number (FUN_003bda60), loads hidumes.pak / .bmd and shows it. */
+ * and event number (Comu_FindHidukeMessage), loads hidumes.pak / .bmd and shows it. */
 // FUN_0039CDC0
 void* evtCustomEventUpdateHidukeMessageTask(KwlnTask* task)
 {
@@ -2002,7 +2002,7 @@ void* evtCustomEventUpdateHidukeMessageTask(KwlnTask* task)
     areaNo = clndGetCurrentDay();
     resourceNo = evtGetMajorNo(event);
     unitNo = evtGetMinorNo(event);
-    dialogId = FUN_003bda60(fieldNo,areaNo,resourceNo,unitNo);
+    dialogId = Comu_FindHidukeMessage(fieldNo,areaNo,resourceNo,unitNo);
     state->dialogId = dialogId;
     if (dialogId == -1) {
       state->phase = 4;
@@ -2402,7 +2402,7 @@ void evtCustomEventDestroyHavePeruTask(KwlnTask* task)
     evtFreePooled(work, EVT_POOL_CUSTOM_EVENT, 0x38);
 }
 // An explicit s16 result local confirms the contract but leaves the same four-word
-// W295: the a0-sext was FUN_00172660's hidden short argument, not an
+// W295: the a0-sext was datHasPendingSocialLinkRankUp's hidden short argument, not an
 // allocation floor; passing it explicitly matched.
 // FUN_0039DB60
 void* evtCustomEventUpdateLvupMesHavePeruTask(KwlnTask* task)
@@ -2422,12 +2422,12 @@ void* evtCustomEventUpdateLvupMesHavePeruTask(KwlnTask* task)
   case 0:
     if ((config[1] & 8) == 0) {
       datSetActiveSocialLink(SOCIAL_LINK_YUKARI);
-      func_0016dfb0(SOCIAL_LINK_YUKARI);
-      FUN_001723a0(SOCIAL_LINK_YUKARI,2,1);
+      datStartSocialLink(SOCIAL_LINK_YUKARI);
+      datSetSocialLinkRankReadyFlag(SOCIAL_LINK_YUKARI,2,1);
     }
     characterId = FUN_0016dd40();
     work->characterId = characterId;
-    if (FUN_00172660(characterId) == 0) {
+    if (datHasPendingSocialLinkRankUp(characterId) == 0) {
       return KWLNTASK_STOP;
     }
     textHandle = H_Cdvd_Request("event/sys/lvup.pak",1);
@@ -2494,11 +2494,11 @@ void* evtCustomEventUpdatePerukoeTask(KwlnTask* task)
     case 0:
         if (!(event->flags & EVT_FLAG_PLAY_MODE)) {
             datSetActiveSocialLink(SOCIAL_LINK_YUKARI);
-            func_0016dfb0(SOCIAL_LINK_YUKARI);
+            datStartSocialLink(SOCIAL_LINK_YUKARI);
         }
         work->socialLink = (s16)datGetActiveSocialLink();
         work->index = 0;
-        work->personas = FUN_003bee80(work->socialLink, &work->count);
+        work->personas = Comu_ListArcanaPersonas(work->socialLink, &work->count);
         if (work->count <= 0) {
             return KWLNTASK_STOP;
         }
@@ -2529,9 +2529,9 @@ void* evtCustomEventUpdatePerukoeTask(KwlnTask* task)
         }
         nmMesWindowSetCurrentString(1, datPersonaGetRow((u16)persona));
         for (i = 0; i < 3; i++) {
-            nmMesWindowSetCurrentString(i + 2, FUN_003c43f0());
+            nmMesWindowSetCurrentString(i + 2, comuDataGetBlankText());
         }
-        func_00176fb0((u16)persona, skills, &skillCount);
+        datPersonaCollectInnateSkills((u16)persona, skills, &skillCount);
         for (i = 0; i < skillCount; i++) {
             nmMesWindowSetCurrentString(i + 2, datCalcGetSkillName(skills[i]));
         }

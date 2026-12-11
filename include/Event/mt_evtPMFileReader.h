@@ -15,7 +15,7 @@ typedef struct EvtPMReaderWork
     s32 loadDirectory;          // 0x08
     u32 eventId;                // 0x0c
     u32 variantId;              // 0x10
-    s32 subVariantId;           // 0x14. Third key of the FUN_003bd8b0 lookup (ComuLookupRow.subVariant); the cutin events read it as their sequence index
+    s32 subVariantId;           // 0x14. Third key of the Comu_FindEventCue lookup (ComuLookupRow.subVariant); the cutin events read it as their sequence index
     u16 completionFlag;         // 0x18
     u8 pad_1a[2];               // 0x1a
     HCdvd* dirA;                // 0x1c

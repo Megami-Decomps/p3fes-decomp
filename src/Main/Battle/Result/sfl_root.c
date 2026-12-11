@@ -624,7 +624,7 @@ void func_001f3270(KwlnTask* task)
     for (i = 0; i < selectedCount; i++) {
         node = sflCardAddPersonaNode(cardIds[i]);
         if (cardFlags[i] & 1) {
-            sflCard00255170(node);
+            sflCardSetLevelLocked(node);
         } else if (cardFlags[i] & 2) {
             sflCardSetTransitionPending(&node->flags);
         }
@@ -639,10 +639,10 @@ void func_001f3270(KwlnTask* task)
             node = sflCardAddSuitNode(out->data.blank.majorId, out->data.blank.minorId);
             if (resultFlags & 4) {
                 if (~resultFlags & 8) {
-                    sflCard00255190(node);
+                    sflCardSetCursed(node);
                     resultFlags |= 8;
                 } else if (RpRandom() % 100 < rank->chanceD) {
-                    sflCard00255190(node);
+                    sflCardSetCursed(node);
                 }
             }
             break;
@@ -705,7 +705,7 @@ void func_001f4750(KwlnTask *task)
 
     switch (card->header.type) {
     case SFL_CARD_PERSONA:
-        if (sflCard002561c0(card) != 0) {
+        if (sflCardIsLevelLocked(card) != 0) {
             nmMesWindowRequestCurrentMessage(2);
             sdkSndStartStream(HSND_BANK_BATTLE_SE, 15, 6, 11);
         } else {
@@ -749,7 +749,7 @@ u32 func_001f4910(KwlnTask *task)
 void func_001f4930(KwlnTask *task)
 {
     BrCardWork *work = task->workData;
-    func_0023c280();
+    sflGroundStartBanners();
     work->flags |= BR_CARD_FLAG_FADING_OUT;
 }
 
@@ -1029,7 +1029,7 @@ void func_001f5510(void)
     if ((work->flags & BR_CARD_FLAG_SHORTEN_REAPER) != 0) {
         datSetFlag(FLG_FIELD_SHORTEN_REAPER_LIMIT, 1);
     }
-    sflResult001f9770(ids, &count);
+    brRewardGetDismissedPersonas(ids, &count);
     for (i = 0; i < count; i++) {
         datPersonaRemoveHeroPersonaById(ids[i]);
     }
@@ -1045,7 +1045,7 @@ void func_001f55e0(void)
     work = gBrCard;
     sflCardStartSelection();
     sflCursorStart();
-    sflPanel0023f3e0();
+    sflPanelSetFlag8();
     sflCountStart();
     work->state = 11;
 }
@@ -1056,7 +1056,7 @@ void func_001f5650(void)
     BrCardWork *work;
     K_ASSERT(gBrCard != NULL, 0xfe);
     work = gBrCard;
-    sflCard00259310();
+    sflCardStartExit();
     work->state = 25;
 }
 

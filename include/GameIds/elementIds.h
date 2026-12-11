@@ -10,7 +10,7 @@
  *     the element columns 0 (Slash), 1 (Strike), 2 (Pierce), 3 (Fire), 4 (Ice), 5 (Elec), 6 (Wind), 8 (Light), 9 (Dark);
  *   - column 7 is the one Masakados (skill 0x1fb, "nullify everything but") skips: Almighty;
  *   - columns 10..15 take the ailment passives: Null Charm 0x1f2 (10), Null Poison 0x1f9 (11), Null Distress 0x1f3 (12),
- *     Null Panic 0x1f4 (13), Null Fear 0x1f5 (14), Null Rage 0x1f6 (15); FUN_00308120 maps the status bits of a skill's
+ *     Null Panic 0x1f4 (13), Null Fear 0x1f5 (14), Null Rage 0x1f6 (15); datCalcBadStatusFlagToElement maps the status bits of a skill's
  *     badStatusMask onto the same columns (Charm 1 -> 10, Poison 0x80 -> 11, Distress 2 -> 12, Dizzy/Panic 4 -> 13,
  *     Fear 8 -> 14, Rage 0x10 -> 15, Freeze -> Ice, Shock -> Elec, death 0x80000 -> Dark);
  *   - the attribute column of the retail skill table (SKILL.TBL) holds 16 for the healing skills (Dia, Media, Patra...),
@@ -50,7 +50,7 @@ typedef enum ElementId
 #define ELEMENT_MASK_DAMAGE    (ELEMENT_MASK_PHYSICAL | ELEMENT_BIT(ELEMENT_FIRE) | ELEMENT_BIT(ELEMENT_ICE) | ELEMENT_BIT(ELEMENT_ELEC) | \
                                 ELEMENT_BIT(ELEMENT_WIND) | ELEMENT_BIT(ELEMENT_ALMIGHTY)) /* 0x1fe: Slash .. Almighty (Light and Dark are the instant-kill skills) */
 
-/* Affinity word returned by datCalcGetUnitAffinity / datPersonaGetAffinityByPcId / FUN_0030b4b0: the damage rate in percent in the low 16 bits and
+/* Affinity word returned by datCalcGetUnitAffinity / datPersonaGetAffinityByPcId / datCalcGetUnitElementAffinity: the damage rate in percent in the low 16 bits and
  * the class flags in the top byte. The enemy table stores the class byte at +1 of each column and the rate/5 at +0. The
  * names are the AI condition names of the retail condition table: MYMUKOU (null), MYHANSYA (repel), MYKYUSYU (absorb),
  * MYWEAK (weak) read exactly these bits (btlEffect.c btlCond_MY*), and the camp status screen picks its icon frame in the

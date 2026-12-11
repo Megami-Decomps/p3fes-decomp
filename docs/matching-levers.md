@@ -313,17 +313,17 @@ function compiled both ways (`tools/verify.py FILE --json`, with and without the
   retail, ours inlines it). Yet `FUN_003c4650` contains `nmListAllocNode`'s body inline (same `K_Assert` line 0x60), so the retail unit is not
   uniform: keep the default flags there and write the body out in `FUN_003c4650`.
 - **`src/Main/Battle/Data/datCalc.c`: not adopted.** 120 MATCH default, 117 with `-inline auto`: `FUN_00301690`, `FUN_00302c50` and `FUN_00302d40` are lost because
-  they call `FUN_00301030`/`FUN_00301150` (defined earlier) with a `jal` in retail and ours inlines them. Retail inlines those same two callees into
-  `FUN_00301230` and `FUN_00301540` (the assert lines 0x438/0x455 of the callees appear inside them) but only through a first-level call; the nested copy in
+  they call `datCalcSetPackedBuffLevel`/`datCalcSetPackedBuffTurns` (defined earlier) with a `jal` in retail and ours inlines them. Retail inlines those same two callees into
+  `datCalcAddBuffLevel` and `FUN_00301540` (the assert lines 0x438/0x455 of the callees appear inside them) but only through a first-level call; the nested copy in
   `FUN_00301690` keeps the `jal`, which fits the auto-inline depth limit only if `FUN_00301690` calls `FUN_00301540` and not the callees. Written that way
   (`FUN_00301540(unit, i)` in `FUN_00301690`) `FUN_00301690` still matches under the flag, `FUN_00301540` reaches nd 8 and `FUN_00301750` nd 27, but the
   large NONMATCHING functions grow 2-3x (`FUN_00303130` 10272 -> 23724 bytes against retail 10304), so the unit as a whole is not compiled with the flag. The inlined
-  callee bodies stay hand-expanded in `FUN_00301230`, `FUN_00301540` and `FUN_00301750`. `inline` on the callee itself makes it vanish (`NO_SYMBOL`).
+  callee bodies stay hand-expanded in `datCalcAddBuffLevel`, `FUN_00301540` and `FUN_00301750`. `inline` on the callee itself makes it vanish (`NO_SYMBOL`).
 - **`src/nmSequence.c`: not adopted.** 19 MATCH default and with `-inline auto` (no function lost, none gained). Retail inlines `FUN_003c53e0` into `FUN_003c5490` once (the
   finished-node move) and calls it once (`FUN_003c5240` and the delayed-to-running move); under the flag `FUN_003c5490` inlines both sites (752 bytes against retail 720,
   default 576). The callee is defined before `FUN_003c5490` in both cases, so the flag does not explain the mixed result.
-- **`src/comuSasoi.c`: not adopted.** 11 MATCH default, 10 with the flag (`FUN_003c2ee0` lost: it calls `FUN_003c2ab0` in retail). `FUN_003c2b40` and `FUN_003c3190` contain
-  `FUN_003c2ab0`'s loop inline; a `static inline` copy of the loop gives 280 bytes for `FUN_003c2b40` against retail 272, not a match.
+- **`src/comuSasoi.c`: not adopted.** 11 MATCH default, 10 with the flag (`comuSasoiMakeInvitation` lost: it calls `comuSasoiIsDateTaken` in retail). `comuSasoiPickNextFreeHoliday` and `comuSasoiPickRandomInviter` contain
+  `comuSasoiIsDateTaken`'s loop inline; a `static inline` copy of the loop gives 280 bytes for `comuSasoiPickNextFreeHoliday` against retail 272, not a match.
 
 ### C.9 `$v0` untouched from a call to the `jr`: the function returns that result **[measured P3]**
 Symptom in a `void` draft: retail keeps a call's result in `$v0` across branches, uses it from there (`sw $v0,..`), and copies it into
@@ -398,7 +398,7 @@ It is reachable. The register is chosen by the spelling and by whether the branc
 `<=` and `>` always use `$at`; `$vN + beqz` is the only combination never observed. Apply to the single comparison feeding the differing row:
 P4 applied `>= K` -> `> K-1` to eight other bodies and made five worse. Operand swap (`a < b` as `b > a`) is a separate lever. Unsigned forms:
 `< 1U`. Not for the register-register `slt $at,$zero,$aN` loop guard. P4: `func_0025d7e0`, `func_002480e0`, `func_00356870` (10 -> 0),
-`func_0018c7e0` (`dungeon <= 5`), `func_001dea90` (`random <= (s32)total`). ALLOWED. P3 residual: `datSocial` `FUN_00172e50` (documented as a
+`func_0018c7e0` (`dungeon <= 5`), `func_001dea90` (`random <= (s32)total`). ALLOWED. P3 residual: `datSocial` `datRegisterDayEvent` (documented as a
 wall).
 
 ### D.9 Boolean-result tail layout **[corrects matching.md]**
@@ -527,12 +527,12 @@ accessor form `func_0030bb40(bcmListRow(p, i)->id)` is the one that matches. Ord
 | `src/Event/Fcl/fclShopMisc.c` | 0x003F5AB0, 0x003F5D10 |
 | `src/Script/scrComuCommand.c` | 0x0035FDB0, 0x00360110 |
 
-`FUN_00173040`: two single-use element pointers (entry id and count slots) landed under the CONDITIONAL row: retail adds base-first at 0x001730f4 and 0x001730fc.
+`datClaimDayEventRewards`: two single-use element pointers (entry id and count slots) landed under the CONDITIONAL row: retail adds base-first at 0x001730f4 and 0x001730fc.
 
 **Not closed (measured).** These carry a different residual and keep `NONMATCHING`:
 - *Reverse direction (retail index first, typed source base first):* `FUN_002E3D50` (`func_002e3d50`: `voiceId + entry` then `entry[-272]`; four respellings nd 15-59), `FUN_003F5830` offset 252 and
   `FUN_0040B3A0` offset 512 (`((FclShopSkillRow *)gp_ptr + idx)->element`: retail is the flat `u8 *` form `g[idx*14 + 2]` where the displacement sits on the index side; typed cast
-  subscript, `+`, a row pointer and an operand swap all stay at nd 3 / 1). A typed spelling puts the displacement outermost, which is exactly the base-first form, so these need the raw byte Same floor in `datCalc.c`: `FUN_00306510`, `FUN_003086f0`, `FUN_00309080`, `FUN_003093a0` (`((BtlSkillData *)DAT_007ce3f8)[(u16)id].f`, `table[id].stats[..]` through `iGpffffb720`: retail `addu idx, base`, typed source `addu base, idx`; nd 1-6).
+  subscript, `+`, a row pointer and an operand swap all stay at nd 3 / 1). A typed spelling puts the displacement outermost, which is exactly the base-first form, so these need the raw byte Same floor in `datCalc.c`: `datCalcRollCureBadStatus`, `FUN_003086f0`, `datCalcGetPhysicalAttackStat`, `datCalcGetWeaponAttackVariant` (`((BtlSkillData *)DAT_007ce3f8)[(u16)id].f`, `table[id].stats[..]` through `iGpffffb720`: retail `addu idx, base`, typed source `addu base, idx`; nd 1-6).
   form and stay a floor.
 - *Partly closed:* `fclShopMiscBgManagerSetLayout` (retail base first on both reads of `layout->def[i]`, base reloaded and the scaled index held in `$s0`): a `def = &layout->def[i]` pointer for the call argument
   takes nd 4 -> 2; the second read re-derives `layout->def[i]` after the call and has no single-use pointer to hang the rule on without a duplicate local, so it stays `NONMATCHING`.
@@ -594,7 +594,7 @@ Reverse case: retail index first (`addu D, scaled, base`) on a member array at a
 directly; a cleanup that introduced `slot = &table->slots[index]; slot->flags |= m` turned it base first. `FUN_003cf240` (`fclMisc.c`):
 `table->slots[index].flags |= flagMask;` MATCH. This does not apply to a record table reached through a global pointer
 (`((BtlSkillData *)DAT_007ce3f8)[id].f`): the array is at offset 0 of the pointee, every typed spelling is base first (`(id + table)->f`,
-element pointer, `s32`/`u16` index all nd 1 on `FUN_0017c070`), so those remain the E.5 floor.
+element pointer, `s32`/`u16` index all nd 1 on `datIsFullHealSkill`), so those remain the E.5 floor.
 
 ### E.8 Float/pointer argument order is the callee's parameter order, not Ghidra's **[new; measured P3]**
 Ghidra lists `f32` parameters first because `$f12` is assigned independently of `$a0`, so local `extern` declarations copied from it put
@@ -610,7 +610,7 @@ prototype and its callers (registers do not change):
   keeps a float-first block-scope `fclDrawPackSprite` whose header order scores nd 69.
 The C.3 hoist has the same tell for integer arguments: retail loading a narrow field ahead of a constant argument means the argument
 expression is converted. `s32 selectedId` passed to `datGetItemCount(s16, s16)` (`bcm_main.c` `FUN_00203630`, `FUN_002031C0` MATCH; the
-`s16` local scored nd 6) and `func_003bdd60(u32, u32)` as defined in `mt_sceneFunc.c` instead of a `u16` procedure parameter
+`s16` local scored nd 6) and `Comu_StartSiteibiEventProcedure(u32, u32)` as defined in `mt_sceneFunc.c` instead of a `u16` procedure parameter
 (`datCalendar.c` `func_00181950` MATCH, no other function changed).
 
 ### E.2 Subscript form decides `lw`/`sll` order **[new]**
@@ -827,7 +827,7 @@ is coloured before every frontend temporary (the aged-box flash `$v0`/`$v1` swap
   (called by `evtMenuDeleteSelectedChild` in another file); the hand-copied body gives the same bytes.
 - *Compare operand order picks the first load*: retail loads `cur->start` first and compares `later->start < cur->start` with `slt`; write it as
   `cur->start > later->start` (`evtNodeSortChildren`, the loads were the only diff).
-- *An empty `case 0:` that retail keeps as its own `b END` stub* is `case 0: x = 0; break;` when `x` is already 0 from an initialiser (`FUN_00360ed0`):
+- *An empty `case 0:` that retail keeps as its own `b END` stub* is `case 0: x = 0; break;` when `x` is already 0 from an initialiser (`evtChildNodeCompFlagHolds`):
   the redundant store is removed but the block is not merged. Return tails: `if (call() == 1) return 1; return 0;` compiled to the same
   `xori`/`sltiu` as `return call() == 1;` but kept the branch to the shared exit that retail has and `return x == 1;` loses (nd 1 -> 0).
 
@@ -1048,8 +1048,8 @@ Second finding (`fclShopCreateBuyList`, 64 -> 9 edits, `FUN_003f39a0`): retail k
 
 ### F.40 "Retail keeps `base + i` in a register and loads the field at a displacement" is `opt_loop_invariants on` with the plain subscript, not a pointer or a cast; reach a field through the OWNER object, not a pointer to the member **[measured P3]**
 Symptom (`func_00272400` 6 edits, `func_00273e90` 10 edits, `brp_seq.c`): retail adds the index to the work pointer (`addu $v1,$s1,$a1`, base in `rs`) and loads at the field displacement (`lhu 0x60($a1)`, `lbu 0x5a`, `sh 0x1c4($a1)`); ours adds the scaled index first, or folds the field offset into the address (`addiu $a1,$v1,0x60`) and loads at 0. An element pointer (`u16 *p = &work->initialSkills[i]`) always folds the offset first (10 edits at every `opt_*` setting), and the only 0-edit spelling that looked available was `(BrpSeqWork *)((u8 *)work + i)`, a banned byte cursor. The plain subscript `work->initialSkills[i]` written out at each use, under `#pragma push` / `opt_loop_invariants on` / `#pragma pop`, is 0 on both: the pragma hoists the invariant `work + i` of the inner scan and keeps the field as the displacement. Without the pragma the plain subscript recomputes the base per iteration (20).
-Second finding (`func_0017ac60`, `g_data_2.c`, 22 edits -> 0): retail walks `gGlobalWork + i * 4` with 0x5a7 as the displacement. A pointer to the member (`DatSocialLinkDate *work = gGlobalWork.calendarWork.dates; work[i]`) folds the 0x5a7 into the base register. A pointer to the whole owner (`DatGlobal *global = &gGlobalWork;`, `global->calendarWork.dates[i]`, the form `datClearSocialLinkDates` already uses) keeps it a displacement. The same shape answered an earlier batch's `datGetPcSkillUsability`: read the element directly (`gGlobalWork.flags[index / 32] & ...`) instead of forming `flags + index / 32`.
-Sweep order for this residual: plain subscript at every use; the owner pointer; then `opt_loop_invariants on` alone, with `opt_lifetimes on`, with `opt_pulloutconstants off`. It was neutral on `FUN_00173040`, `FUN_0029ea60`/`ec00`, `fclShopCompleteRequest`, `func_00185980` and took `func_0017fd30`/`func_0017fe10` from 13 to 8, so test each.
+Second finding (`datAddSocialLinkDate`, `g_data_2.c`, 22 edits -> 0): retail walks `gGlobalWork + i * 4` with 0x5a7 as the displacement. A pointer to the member (`DatSocialLinkDate *work = gGlobalWork.calendarWork.dates; work[i]`) folds the 0x5a7 into the base register. A pointer to the whole owner (`DatGlobal *global = &gGlobalWork;`, `global->calendarWork.dates[i]`, the form `datClearSocialLinkDates` already uses) keeps it a displacement. The same shape answered an earlier batch's `datGetPcSkillUsability`: read the element directly (`gGlobalWork.flags[index / 32] & ...`) instead of forming `flags + index / 32`.
+Sweep order for this residual: plain subscript at every use; the owner pointer; then `opt_loop_invariants on` alone, with `opt_lifetimes on`, with `opt_pulloutconstants off`. It was neutral on `datClaimDayEventRewards`, `FUN_0029ea60`/`ec00`, `fclShopCompleteRequest`, `func_00185980` and took `func_0017fd30`/`func_0017fe10` from 13 to 8, so test each.
 
 ## G. Loops
 
@@ -2112,7 +2112,7 @@ Measured with `tools/probe_subs.py` and landed on `tools/verify.py` MATCH, plaus
   above the pragma); the pragma at the caller does nothing. A whole-unit `-inline auto` is needed only when retail inlines several callees
   (`bcm_main.c`: `FUN_00201AF0` into two functions; `btlEfficacy.c`: `btlTargetKillOrEndureUnit` into `btlTargetUpdateResultPacket`, the other 62 MATCH functions unchanged).
   Retail with both a standalone function and an expanded copy of it (two jump tables): `datCalcIsSpecialItem` (`FUN_00308860`) into `FUN_00308a80`, scoped
-  `#pragma auto_inline on` at the callee (same shape: `FUN_00308fd0` into `FUN_0030b9a0`, `FUN_00306510` into `FUN_00306bc0` and `datCalcWouldSkillHaveEffect`, `datCalcChkBadStatus` into
+  `#pragma auto_inline on` at the callee (same shape: `FUN_00308fd0` into `FUN_0030b9a0`, `datCalcRollCureBadStatus` into `datCalcPreviewSkillEffect` and `datCalcWouldSkillHaveEffect`, `datCalcChkBadStatus` into
   `datCalcWouldSkillHaveEffect`; the tell is the callee's own assert/guard appearing twice in the caller, or a `sltu` boolean from a `(x & y) != 0` helper); `-inline auto` on `datCalc.c` loses `FUN_00301690`, `FUN_00302c50` and `FUN_00302d40`. A non-static `inline` keyword keeps the
   out-of-line copy (and its symbol) only when a call *earlier in the same unit* references it (`itfMesRecordTextAt`); with only later callers and other-unit users the
   symbol vanishes (`NO_SYMBOL`), which is why `inline` and `extern inline` failed here. A `static inline` body with an extern wrapper also works (two users) but adds a name.
@@ -2125,9 +2125,9 @@ Measured with `tools/probe_subs.py` and landed on `tools/verify.py` MATCH, plaus
   block counters below) and `evtMenuCardEffectDrawRow`/`evtMenuSpuSeDrawRow` (the `*(RwV4d*)` and `((u32*)&choices)[i]` puns became `names[4]`/`choices[2]`, both nd 0 with `opt_lifetimes on`).
   Read the literals from the retail bytes (`rodata` is not compared by `verify.py`; `evtMenuSpuSeDrawRow` first carried a wrong string and still reported MATCH).
 - **Retail's expanded callees show as a duplicated assert or an `sltu` boolean: put `#pragma auto_inline on` at each callee** (push/pop around the definition), once no later
-  caller in the unit expects the out-of-line copy. Measured: `FUN_00306610` (nd 0 after `FUN_00306510`, `datCalcAddHp`, `datCalcAddSp`, `datCalcSetBadStatus` and
-  `datCalcClearBadStatus` were expanded; with the hand-copied bodies it was an `INCLUDE_ASM`), `datCalcWouldSkillHaveEffect` (`FUN_00306510` and `datCalcChkBadStatus`), `FUN_0030b9a0`
-  (`FUN_00308fd0`), `datCalcRollStumbleOnMiss` (a `static inline` equipment-effect test with three expansions). `FUN_0030af00` (`FUN_003082f0`, `FUN_003080c0`) is still NONMATCHING
+  caller in the unit expects the out-of-line copy. Measured: `datCalcApplySkillOutsideBattle` (nd 0 after `datCalcRollCureBadStatus`, `datCalcAddHp`, `datCalcAddSp`, `datCalcSetBadStatus` and
+  `datCalcClearBadStatus` were expanded; with the hand-copied bodies it was an `INCLUDE_ASM`), `datCalcWouldSkillHaveEffect` (`datCalcRollCureBadStatus` and `datCalcChkBadStatus`), `FUN_0030b9a0`
+  (`FUN_00308fd0`), `datCalcRollStumbleOnMiss` (a `static inline` equipment-effect test with three expansions). `datCalcCanKnockDown` (`FUN_003082f0`, `FUN_003080c0`) is still NONMATCHING
   for the register assignment, not the expansion.
 - **A register permutation of two loop-local webs (counter and counter-derived result) moves with the scope, not the declaration order.** When the probe shows only
   `$s4`/`$s5` swapped between `i` and a running count, declare both in a block (`{ s32 i; s32 matches = 0; ... }`, the print inside the block) or in an inline helper

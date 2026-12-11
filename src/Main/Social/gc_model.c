@@ -76,7 +76,7 @@ static const RwV3d sGcModelWorldNormal = { 0.0f, 0.0f, 1.0f }; // 0068e0f8
 extern int sprintf(char*, const char*, ...);
 extern u32 strlen(const char*);
 extern const char sGcmInitializeFmt[];
-extern void func_0020cda0(PanelTileMesh* mesh);
+extern void pscModelInitTileMesh(PanelTileMesh* mesh);
 static const u16 sGcModelQuadIndices[6] = // 0068e090
 {
     0, 1, 3, 1, 2, 3,
@@ -89,7 +89,7 @@ static const u16 sGcModelQuadIndices[6] = // 0068e090
 
 
 static const RwV3d sGcModelSpriteAxis = { 0.0f, 1.0f, 0.0f }; // 0068e108
-extern u16 D_00875A90[];
+extern u16 gSflTileMeshIndices[];
 extern void func_004f1ed0(void* vertices, u32 count, void* matrix, u32 stride);
 extern void func_004f1fd0(u32 primitive, const void* indices, u32 count);
 extern void func_004f1f80(void);
@@ -229,7 +229,7 @@ void pscModelDraw(PscModel* model)
     case 1:
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x317F3);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021a480(model->u.m01.unk170, model->u.m01.card.arcanaIndex));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetSuitCardRaster(model->u.m01.unk170, model->u.m01.card.arcanaIndex));
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         func_004f1ed0(model->u.m01.b0, 4, matrix, 3);
         func_004f1fd0(3, sGcModelQuadIndices, 6);
@@ -241,38 +241,38 @@ void pscModelDraw(PscModel* model)
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x317F3);
         RwRenderStateSet(rwRENDERSTATETEXTUREADDRESSU, 1);
         RwRenderStateSet(rwRENDERSTATETEXTUREADDRESSV, 1);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021b3a0(0));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetCardResourceRaster(0));
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         func_004f1ed0(modeZeroModel->u.m01.b0, 4, matrix, 3);
         func_004f1fd0(3, sGcModelQuadIndices, 6);
         func_004f1f80();
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021b3a0(4));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetCardResourceRaster(4));
         func_004f1ed0(modeZeroModel->u.m01.b4, 4, matrix, 3);
         func_004f1fd0(3, sGcModelQuadIndices, 6);
         func_004f1f80();
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021a590(model->u.m01.card.personaId));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetPersonaCardRaster(model->u.m01.card.personaId));
         func_004f1ed0(modeZeroModel->u.m01.b5, 4, matrix, 3);
         func_004f1fd0(3, sGcModelQuadIndices, 6);
         func_004f1f80();
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021b3a0(3));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetCardResourceRaster(3));
         func_004f1ed0(modeZeroModel->u.m01.b3, 4, matrix, 3);
         func_004f1fd0(3, sGcModelQuadIndices, 6);
         func_004f1f80();
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021b3a0(2));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetCardResourceRaster(2));
         func_004f1ed0(modeZeroModel->u.m01.b2, 4, matrix, 3);
         func_004f1fd0(3, sGcModelQuadIndices, 6);
         func_004f1f80();
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021a590(model->u.m01.card.personaId));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetPersonaCardRaster(model->u.m01.card.personaId));
         func_004f1ed0(modeZeroModel->u.m01.b6, 4, matrix, 3);
         func_004f1fd0(3, sGcModelQuadIndices, 6);
         func_004f1f80();
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021b3a0(1));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetCardResourceRaster(1));
         func_004f1ed0(modeZeroModel->u.m01.b1, 4, matrix, 3);
         func_004f1fd0(3, sGcModelQuadIndices, 6);
         func_004f1f80();
@@ -281,7 +281,7 @@ void pscModelDraw(PscModel* model)
             RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
             RwRenderStateSet(rwRENDERSTATETEXTUREADDRESSU, 3);
             RwRenderStateSet(rwRENDERSTATETEXTUREADDRESSV, 3);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021b3a0(5));
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetCardResourceRaster(5));
             func_004f1ed0(modeZeroModel->u.m01.b7, 4, matrix, 3);
             func_004f1fd0(3, sGcModelQuadIndices, 6);
             func_004f1f80();
@@ -291,7 +291,7 @@ void pscModelDraw(PscModel* model)
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x317F3);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021a410());
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetMiscRaster());
         func_004f1ed0(model->u.w170, 4, matrix, 3);
         func_004f1fd0(3, sGcModelQuadIndices, 6);
         func_004f1f80();
@@ -306,7 +306,7 @@ void pscModelDraw(PscModel* model)
             {
             case 1:
                 RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x6A);
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021b3a0(1));
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetCardResourceRaster(1));
                 func_004f1ed0(modeZeroModel->u.m01.b1, 4, matrix, 3);
                 func_004f1fd0(3, sGcModelQuadIndices, 6);
                 func_004f1f80();
@@ -314,7 +314,7 @@ void pscModelDraw(PscModel* model)
             }
             RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x58);
             RwRenderStateSet(rwRENDERSTATETEXTUREADDRESSV, 3);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021b3a0(6));
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetCardResourceRaster(6));
             func_004f1ed0(model->unk4C, 4, matrix, 3);
             func_004f1fd0(3, sGcModelQuadIndices, 6);
             func_004f1f80();
@@ -329,13 +329,13 @@ void pscModelDraw(PscModel* model)
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717FB);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021b420(1));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetMiscResourceRaster(1));
         func_004f1ed0(model->u.m01.b2, 4, matrix, 3);
         func_004f1fd0(3, sGcModelQuadIndices, 6);
         func_004f1f80();
         break;
     }
-    raster = func_0021a3a0();
+    raster = gcResGetCardRaster();
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
     RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
@@ -353,11 +353,11 @@ void pscModelDraw(PscModel* model)
             switch (model->mode)
             {
             case 0:
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021b3a0(1));
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetCardResourceRaster(1));
                 func_004f1ed0(model->u.m01.b1, 4, matrix, 3);
                 break;
             case 1:
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021b420(0));
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetMiscResourceRaster(0));
                 func_004f1ed0(model->u.m01.b1, 4, matrix, 3);
                 break;
             case 2:
@@ -395,7 +395,7 @@ void pscModelScreenPos(s32 unused, const f32* source, f32 scale, void* viewport)
 }
 
 // FUN_0020c400
-void func_0020c400(void* unused, const f32* source, f32 scale, void* viewport)
+void pscModelScreenPosHalfPixel(void* unused, const f32* source, f32 scale, void* viewport)
 {
     RwVideoMode size;
     f32* viewWindow;
@@ -422,7 +422,7 @@ f32 pscModelPanelScale(const f32* value, f32 scale)
 }
 
 // FUN_0020c590
-void func_0020c590(void* work, s32 value)
+void pscModelSetPersonaSpriteId(void* work, s32 value)
 {
     SflSprite* sprite;
 
@@ -432,7 +432,7 @@ void func_0020c590(void* work, s32 value)
 }
 
 // FUN_0020c5f0
-void func_0020c5f0(void* work, u32 a, u32 b)
+void pscModelSetSuitSpriteId(void* work, u32 a, u32 b)
 {
     SflSprite* sprite;
 
@@ -443,7 +443,7 @@ void func_0020c5f0(void* work, u32 a, u32 b)
 }
 
 // FUN_0020c660
-f32 func_0020c660(s32 value, s32 mode)
+f32 pscCardSlotX(s32 value, s32 mode)
 {
     switch (mode) {
     case 2:
@@ -531,8 +531,11 @@ void pscModelSetCameraFrame(void *work, RwFrame *frame)
 // Remaining excess is retained pending MWCCPS2 register-allocation and scheduling convergence.
 
 
+/* Fills a four-corner card quad (pscModelInitQuadVertices): positions +/-3.0 by +/-3.84 on z = 0 (top right, bottom
+ * right, bottom left, top left), white vertex colours, u 0.992 .. 0 and v 0.0078 .. 0.6367 (the card face part of its
+ * texture). */
 // FUN_0020c7b0
-void func_0020c7b0(SflQuadVertex* quad)
+void pscModelInitQuadVertices(SflQuadVertex* quad)
 {
     RwV3d topRight;
     RwV3d bottomRight;
@@ -583,7 +586,7 @@ void func_0020c7b0(SflQuadVertex* quad)
 
 /* Builds the shared triangle index list of the card tile mesh once at start-up (alternating 9 / 8-point rows, 68 vertices). */
 // FUN_0020c8d0
-void func_0020c8d0(void)
+void gcmBuildTileIndices(void)
 {
     u16* indices;
     s32 cursor;
@@ -595,7 +598,7 @@ void func_0020c8d0(void)
 
     printf(sGcmInitializeFmt);
     cursor = 0;
-    indices = (u16*)D_00875A90;
+    indices = (u16*)gSflTileMeshIndices;
     for (row = 0; row < 8; row++)
     {
         col = 0;
@@ -646,9 +649,9 @@ void func_0020c8d0(void)
     }
     for (i = 0; i < 0x138; i++)
     {
-        K_ASSERT(D_00875A90[i] < 0x44, 0x515);
+        K_ASSERT(gSflTileMeshIndices[i] < 0x44, 0x515);
     }
-    K_ASSERT(indices - (u16*)D_00875A90 == 0x138, 0x517);
+    K_ASSERT(indices - (u16*)gSflTileMeshIndices == 0x138, 0x517);
 }
 
 /* Builds the matrix of a panel model from its transform (scale, rotation, translation), relative to the main camera's frame. */
@@ -768,24 +771,24 @@ void pscPanelWriteVertexColors(void* work, const u8* color)
 }
 
 // FUN_0020cd50
-void func_0020cd50(void* work, void* resource)
+void pscModelSetSpriteMesh(void* work, void* resource)
 {
     SflSprite* sprite;
 
     sprite = work;
-    func_0020cda0(resource);
+    pscModelInitTileMesh(resource);
     sprite->resource = resource;
     sprite->flags |= 8;
 }
 
 #pragma push
-/* measured: func_0020cda0 nd 32 -> 0: the row step 0.96 and offset 3.84 are float literals (retail loads them from the
+/* measured: pscModelInitTileMesh nd 32 -> 0: the row step 0.96 and offset 3.84 are float literals (retail loads them from the
  * literal pool at gp-0x7cc8/-0x7ce8), and the row's y is formed once per row before the column loop. */
-/* measured: func_0020cda0 MATCH only with opt_loop_invariants on (MISMATCH nd 262 without). */
+/* measured: pscModelInitTileMesh MATCH only with opt_loop_invariants on (MISMATCH nd 262 without). */
 #pragma opt_loop_invariants on
 /* Initialises the vertex grid of a card's tile mesh (9 rows of 8 / 7 points). */
 // FUN_0020cda0
-void func_0020cda0(PanelTileMesh* mesh)
+void pscModelInitTileMesh(PanelTileMesh* mesh)
 {
     PanelTileVertex* vertex;
     RwV3d position;
@@ -1021,7 +1024,7 @@ void pscModelBuildTileVertices(void* destination, PanelTransform* transform)
 }
 #pragma pop
 
-/* Draws the 68-vertex tile mesh with the shared index list D_00875A90 (0x138 indices); when bit 0 of the mesh's flags
+/* Draws the 68-vertex tile mesh with the shared index list gSflTileMeshIndices (0x138 indices); when bit 0 of the mesh's flags
  * is set it draws a copy turned 180 degrees about Y. */
 // FUN_0020d500
 void pscModelDrawIndexedMesh(PanelTileMesh* mesh, RwMatrix* transform)
@@ -1039,7 +1042,7 @@ void pscModelDrawIndexedMesh(PanelTileMesh* mesh, RwMatrix* transform)
     }
     func_004f1ed0(mesh->vertices, 0x44, matrix, 3);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-    func_004f1fd0(3, D_00875A90, 0x138);
+    func_004f1fd0(3, gSflTileMeshIndices, 0x138);
     func_004f1f80();
     if ((mesh->flags & PANEL_TILE_MESH_TURNED) != 0) {
         RwMatrixDestroy(matrix);
@@ -1071,7 +1074,7 @@ void pscModelSetSpriteRotation(void* work, const f32* value)
 }
 
 // FUN_0020d6c0
-void pscModel0020d6c0(void* work)
+void pscModelSetPersonaSpriteLocked(void* work)
 {
     SflSprite* sprite;
 
@@ -1092,7 +1095,7 @@ void pscModel0020d710(void* work)
 }
 /* W389 measured opt_lifetimes on: nd632/1492B -> nd627/1492B (window 1504B). */
 // FUN_0020d770
-void pscModel0020d770(void* work, f32 value)
+void pscModelSetSuitSpriteScale(void* work, f32 value)
 {
     SflSprite* sprite;
 

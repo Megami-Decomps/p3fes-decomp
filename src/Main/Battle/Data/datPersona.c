@@ -10,9 +10,9 @@
 extern u32 datPersonaGetExpForLevel(DatPersonaWork* persona, u16 level);
 u32 datGetScenarioMode(void);
 void datPersonaInitSkills(DatPersonaWork* persona);
-s16 FUN_001748c0(void);
+s16 datPersonaFindFreeHeroSlot(void);
 u32 datPersonaRemoveHeroPersona(s16 heroPersonaIdx);
-DatPersonaWork* FUN_00174e70(u16 personaId);
+DatPersonaWork* datPersonaTryAddHeroPersona(u16 personaId);
 u8 datPersonaSetEquippedHeroPersona(s16 heroPersonaIdx);
 u16 datPersonaGetEquippedHeroPersonaId(void);
 static inline void datPersonaCollectValidSkills(DatPersonaLearnEntry* skillData,
@@ -41,7 +41,7 @@ extern s8 datPersonaGetEquipmentStatBonus(DatPersonaWork* persona, u16 statId);
 
 #define SOCIAL_DATA_POINTS_OFFSET 0xD2
 #define SOCIAL_DATA_COUNTER_OFFSET 0xD6
-extern char D_007cc078[8]; /* "%s %s"; sized, so it is gp-relative small data as in retail (E.4) */
+extern char sDatNameFormat[8]; /* "%s %s"; sized, so it is gp-relative small data as in retail (E.4) */
 #include "Camp/h_camp.h"
 #include "Kernel/Kwln/kwlnTask.h"
 #include "h_cdvd.h"
@@ -115,7 +115,7 @@ u16* datPersonaGetSkills(DatPersonaWork* persona)
 }
 #pragma pop
 
-/* Retail expands this into FUN_0017ca10; callee-scoped auto_inline. */
+/* Retail expands this into datComparePersonaToCompendium; callee-scoped auto_inline. */
 #pragma push
 #pragma auto_inline on
 // was probably inlined
@@ -157,8 +157,9 @@ s32 datPersonaGetAffinityByPcId(u16 pcId, s32 elementIdx)
     return datCalcUnpackAffinity(0, gDatPersonaAffinityRows[persona->id].elements[(u16)elementIdx]);
 }
 
+// Provisional name: never ran as its own function (its only caller datCalcGetNaturalStat did run), named from the naturalStats field
 // FUN_00173510
-u8 func_00173510(u16 pcId, u16 statId)
+u8 datPersonaGetNaturalStatByPcId(u16 pcId, u16 statId)
 {
     DatPersonaWork* persona = datPersonaGetByPcId(pcId);
 
@@ -220,8 +221,9 @@ u8 datPersonaGetStatWithEquipment(DatPersonaWork* persona, u16 statId)
 
 /* Total stat including equipment of one of the hero's stocked personas.
  * The same sum for hero persona slot `heroPersonaIdx` (datPersonaGetHeroPersona). */
+// Provisional name: the pairing with datPersonaGetStatWithEquipment (party member) is by body shape only, it never ran in the traced builds
 // FUN_00173780
-u8 FUN_00173780(u16 heroPersonaIdx, u16 statId)
+u8 datPersonaGetHeroPersonaStatWithEquipment(u16 heroPersonaIdx, u16 statId)
 {
     DatPersonaWork* persona;
     s16 natural;
@@ -280,7 +282,7 @@ u8 datPersonaGetStatWithEquipmentByPcId(u16 pcId, u16 statId)
 }
 
 // FUN_00173A00
-s16 FUN_00173a00(DatPersonaWork* persona, u16 statId)
+s16 datPersonaGetTotalStat16(DatPersonaWork* persona, u16 statId)
 {
     s16 natural;
     s16 bonus;
@@ -470,6 +472,8 @@ u16 datPersonaAddToNaturalStat(DatPersonaWork* persona, u16 statId, s8 amount)
     return (u8)statTotal;
 }
 
+/* Adds a signed amount to one natural stat of a hero persona (by stock index) and clamps the result to 0..99; returns
+ * the new value. */
 // FUN_00174710
 u16 datPersonaAddToNaturalStatHeroPersona(u16 heroPersonaIdx, u16 statId, s8 amount)
 {
@@ -523,7 +527,7 @@ DatPersonaWork* datPersonaGetByPcId(u16 pcId)
 }
 
 // FUN_001748c0
-s16 FUN_001748c0(void)
+s16 datPersonaFindFreeHeroSlot(void)
 {
     u32 personaIdx;
     DatPersonaWork* persona;
@@ -713,7 +717,7 @@ DatPersonaWork* datPersonaAddHeroPersona(u16 personaId)
 {
     DatPersonaWork* persona;
 
-    persona = FUN_00174e70(personaId);
+    persona = datPersonaTryAddHeroPersona(personaId);
     if (persona == NULL)
     {
         K_ASSERT(false, 0x38c);
@@ -722,7 +726,7 @@ DatPersonaWork* datPersonaAddHeroPersona(u16 personaId)
     return persona;
 }
 // FUN_00174e70
-DatPersonaWork* FUN_00174e70(u16 personaId)
+DatPersonaWork* datPersonaTryAddHeroPersona(u16 personaId)
 {
     s16 foundPersonaIdx;
     DatPersonaWork* persona;
@@ -737,7 +741,7 @@ DatPersonaWork* FUN_00174e70(u16 personaId)
     datPersonaInit(persona, personaId);
     gGlobalWork.heroPersona.personas[foundPersonaIdx].flags &= 0xc;
     gGlobalWork.heroPersona.personas[foundPersonaIdx].flags |= PERSONA_FLAG_VALID;
-    FUN_0017cd30(persona);
+    datRegisterInCompendium(persona);
     return persona;
 }
 /* Add a copy of a persona record to the hero's stock.
@@ -761,7 +765,7 @@ u8 datPersonaAddHeroPersonaCopy(DatPersonaWork* source)
     memcpy(persona, source, sizeof(DatPersonaWork));
     gGlobalWork.heroPersona.personas[foundPersonaIdx].flags &= 0xc;
     gGlobalWork.heroPersona.personas[foundPersonaIdx].flags |= PERSONA_FLAG_VALID;
-    FUN_0017cd30(persona);
+    datRegisterInCompendium(persona);
     return 1;
 }
 /* measured: opt_loop_invariants on shares the indexed persona base while
@@ -838,7 +842,7 @@ s16 datPersonaGetEquippedHeroPersonaSlot(void)
 }
 /* Number of persona slots the hero's stock currently has (4, 6, 8, 9, 10 or 12).
  * Returns 12 / 10 / 9 / 8 / 6 / 4 by the flag bits 4, 2, 1, 0x2000, 0x1000 of gGlobalWork.flags[0x90] (set by
- * func_001754A0), default 4. */
+ * datPersonaSetStockCapacityTier), default 4. */
 // FUN_00175410
 u16 datPersonaGetHeroStockCapacity(void)
 {
@@ -871,7 +875,7 @@ u16 datPersonaGetHeroStockCapacity(void)
 
 /* Removing this loses FUN_00176510 (MATCH nd0 -> MISMATCH nd76) - measured W161. */
 // FUN_001754a0
-void func_001754a0(u32 mode)
+void datPersonaSetStockCapacityTier(u32 mode)
 {
 
     gGlobalWork.flags[0x90] &= ~0x1000;
@@ -917,7 +921,7 @@ void func_001754a0(u32 mode)
 /* Reads the persona stock capacity bits of flags[0x90] (12, 10, 9, 8, 6 or the base 4 slots) and returns the capacity
  * tier 5..0. */
 // FUN_001755c0
-u32 func_001755c0(void)
+u32 datPersonaGetStockCapacityTier(void)
 {
     u32 modeFlags;
     u16 personaCount;
@@ -1031,7 +1035,7 @@ void datPersonaClearHeroPersonas(void)
 /* measured: datPersonaSetPcPersona MATCH only with opt_loop_invariants on (MISMATCH nd 468 without). */
 #pragma opt_loop_invariants on
 /* Give a party member (or the hero) a persona by id.
- * `mode` is a party id: 1 (the hero) takes a free stock slot (FUN_001748C0) and initialises it, any other id
+ * `mode` is a party id: 1 (the hero) takes a free stock slot (datPersonaFindFreeHeroSlot) and initialises it, any other id
  * initialises that member's persona (datPersonaInit). */
 // FUN_00175820
 u32 datPersonaSetPcPersona(u16 mode, u16 personaId)
@@ -1042,7 +1046,7 @@ u32 datPersonaSetPcPersona(u16 mode, u16 personaId)
 
     if (mode == 1)
     {
-        selectedIdx = FUN_001748c0();
+        selectedIdx = datPersonaFindFreeHeroSlot();
         if (selectedIdx == -1)
         {
             persona = NULL;
@@ -1053,7 +1057,7 @@ u32 datPersonaSetPcPersona(u16 mode, u16 personaId)
             datPersonaInit(persona, personaId);
             gGlobalWork.heroPersona.personas[selectedIdx].flags &= 0xc;
             gGlobalWork.heroPersona.personas[selectedIdx].flags |= PERSONA_FLAG_VALID;
-            FUN_0017cd30(persona);
+            datRegisterInCompendium(persona);
         }
 
         K_ASSERT(persona != NULL, 0x38c);
@@ -1223,7 +1227,7 @@ void datPersonaRollLevelUps(DatPersonaWork* persona, DatPersonaLevelUpResult* le
             {
                 K_ASSERT(false, 0x4f3);
             }
-            partyLearn = &((DatPersonaPartyLearnTable*)gDatPersonaPartyLearnTable)[persona->id - PERSONA_PARTY_FIRST];
+            partyLearn = &gDatPersonaPartyLearnTable[persona->id - PERSONA_PARTY_FIRST];
             if (level >= 2)
             {
                 for (growIdx = 0; growIdx < PERSONA_STAT_MAX; growIdx++)
@@ -1323,7 +1327,7 @@ u32 datPersonaGetExpForLevel(DatPersonaWork* persona, u16 level)
     return gDatPartyExpCurves[pcId - 2][level - 2];
 }
 
-/* Removing this loses func_00176fb0 (MATCH nd0 -> MISMATCH nd62) - measured W161. */
+/* Removing this loses datPersonaCollectInnateSkills (MATCH nd0 -> MISMATCH nd62) - measured W161. */
 #pragma opt_loop_invariants on
 
 // FUN_001764b0
@@ -1389,7 +1393,7 @@ void datPersonaMoveValidSkillsOnTop(DatPersonaWork* persona)
 #pragma opt_loop_invariants reset
 
 // FUN_00176600
-u32 FUN_00176600(DatPersonaWork* persona)
+u32 datPersonaGetHeartItemState(DatPersonaWork* persona)
 {
     K_ASSERT(persona != NULL, 1497);
 
@@ -1540,12 +1544,12 @@ u32 datPersonaCountValidSkills(DatPersonaWork* persona)
     return validSkills;
 }
 
-/* measured: FUN_00176ac0 MATCH only with opt_loop_invariants on (MISMATCH nd 2 without); FUN_00176c80 MATCH only with opt_loop_invariants on (MISMATCH nd 8 without); FUN_00176d10 MATCH only with opt_loop_invariants on (MISMATCH nd 4 without); datPersonaInitSkills MATCH only with opt_loop_invariants on (MISMATCH nd 4 without); func_00176fb0 MATCH only with opt_loop_invariants on (MISMATCH nd 62 without). */
+/* measured: datPersonaInheritStats MATCH only with opt_loop_invariants on (MISMATCH nd 2 without); datPersonaCopyBonusStats MATCH only with opt_loop_invariants on (MISMATCH nd 8 without); FUN_00176d10 MATCH only with opt_loop_invariants on (MISMATCH nd 4 without); datPersonaInitSkills MATCH only with opt_loop_invariants on (MISMATCH nd 4 without); datPersonaCollectInnateSkills MATCH only with opt_loop_invariants on (MISMATCH nd 62 without). */
 #pragma opt_loop_invariants on
 /* Fusion stat inheritance: sums bonusStats and stats3 over the ingredient personas and adds the bonus total plus the
  * averaged stats3 to the new persona's stats3, capped at 99. */
 // FUN_00176ac0
-s32 FUN_00176ac0(DatPersonaWork* persona, DatPersonaWork* const* personas, s32 personaCount)
+s32 datPersonaInheritStats(DatPersonaWork* persona, DatPersonaWork* const* personas, s32 personaCount)
 {
     s32 totals[PERSONA_STAT_MAX * 2];
     s32* total_p;
@@ -1589,8 +1593,9 @@ s32 FUN_00176ac0(DatPersonaWork* persona, DatPersonaWork* const* personas, s32 p
     return 0;
 }
 
+// Provisional name: never ran, only the two combine callers (accident / wild card Persona) name its role
 // FUN_00176c80
-s32 FUN_00176c80(DatPersonaWork* persona, DatPersonaWork* source)
+s32 datPersonaCopyBonusStats(DatPersonaWork* persona, DatPersonaWork* source)
 {
     u8* personaBytes;
     u8* sourceBytes;
@@ -1687,8 +1692,9 @@ void datPersonaInitSkills(DatPersonaWork* persona)
 /* List the skills a persona id can learn.
  * For a persona id collects the learnable skills (the party learn table, 0x20 rows, for ids 0xc0..0xdf, else the
  * persona learn table, 0x10 rows) with datPersonaCollectValidSkills. */
+// Provisional name: never ran, 'innate' = the level-0 learn entries of the persona, a guess from the learn table layout
 // FUN_00176FB0
-void func_00176fb0(u16 personaId, u16* skills, s32* skillCount)
+void datPersonaCollectInnateSkills(u16 personaId, u16* skills, s32* skillCount)
 {
     DatPersonaLearnEntry* skillData;
     s32 validSkills;
@@ -1770,7 +1776,7 @@ s32 FUN_001770D0(u16 personaId, u16 skillId)
 #pragma opt_loop_invariants reset
 
 // FUN_00177270
-void func_00177270(void)
+void datPersonaNoOp(void)
 {
     return;
 }
@@ -1885,7 +1891,7 @@ void datBuildPersonaDisplayName(void)
 
   memcpy(gDatNameWork.secondName, &gGlobalWork.heroName[0x12], 0x12);
 
-  sprintf(gDatNameWork.fullName, D_007cc078, gDatNameWork.secondName, gDatNameWork.firstName);
+  sprintf(gDatNameWork.fullName, sDatNameFormat, gDatNameWork.secondName, gDatNameWork.firstName);
 
   return;
 
@@ -2241,7 +2247,7 @@ void datClearPartySavedEquipments(void)
 /* True when the party member has a saved equipment in a slot.
  * gPcs[pcId].savedEquipments[slot].id != 0. */
 // FUN_00177A40
-u8 func_00177a40(u32 pcId, s32 slot)
+u8 datHasSavedEquipment(u32 pcId, s32 slot)
 {
     return gPcs[pcId & 0xffff].savedEquipments[slot].id != 0;
 }

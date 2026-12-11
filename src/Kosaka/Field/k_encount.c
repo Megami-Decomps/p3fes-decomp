@@ -228,7 +228,7 @@ static FldUnit* K_Encount_GetCombatantFldUnit(KwlnTask* task, s32 flatIndex)
 #pragma pop
 #pragma opt_loop_invariants reset
 extern void sdkSndStartStream(s32 bank, s32 stream, s32 variant, s32 pan);
-extern u32 func_001fc720(DatUnit* unit);
+extern u32 pbTryAutoHeal(DatUnit* unit);
 extern u32 func_001fc590(DatUnit* unit, DatUnit* target);
 extern void* K_FldFrame_StartEplSlot(KwlnTask* task, const RwV3d* position);
 extern void K_FldFrame_SetEplSlotStatus(KwlnTask* task, void* handle, u32 value);
@@ -387,7 +387,7 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
                 {
                     if (work->reaperFlag == 0)
                     {
-                        if (func_001fc720(K_Encount_GetCombatantUnit(task, work->selectedFlatIndex)) != 0)
+                        if (pbTryAutoHeal(K_Encount_GetCombatantUnit(task, work->selectedFlatIndex)) != 0)
                         {
                             position = mdlGetMatrix(work->pc[work->selectedFlatIndex]->mdl)->pos;
                             K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_KAIFKU], &position);
@@ -582,7 +582,7 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
 /* Return the closest camera point to the controlled character. */
 
 
-/* Destroy of the 'battle(kosaka)' task: for each party unit may roll func_002ffb00 (50%, flag 0xC22 clear, scenario
+/* Destroy of the 'battle(kosaka)' task: for each party unit may roll datUnitUpdatePcFatigue (50%, flag 0xC22 clear, scenario
  * 0) and restores its party panel entry when it survived, frees the task's slot in gFldEncounterTasks and the work. */
 // FUN_001d89b0
 void K_Encount_DestroyBattleTask(KwlnTask* task)
@@ -600,7 +600,7 @@ void K_Encount_DestroyBattleTask(KwlnTask* task)
                 datGetScenarioMode() == 0 &&
                 RpRandom() % 100 < 50)
             {
-                func_002ffb00((*slot)->genusBase);
+                datUnitUpdatePcFatigue((*slot)->genusBase);
             }
             if (datUnitIsGenusDefeated((*slot)->genusBase) == 0)
             {

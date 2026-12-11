@@ -7,8 +7,8 @@
 s16* datGetRequestSlotValue(s32 index);
 void datGetShopDelivery(void* destination);
 void datClearShopDelivery(void);
-void FUN_0017d040(void);
-u32 FUN_0017d610(u32 index);
+void datNextPairCounterSeq(void);
+u32 datRefreshShopStock(u32 index);
 u32 datGetScenarioMode(void);
 
 
@@ -32,7 +32,7 @@ u32 FUN_003c82e0(s32 mode);
 
 
 u32 datSocialLinkLevelIsNotZero(s16 socialLink);
-s32 FUN_00172660(s32 socialLink);
+s32 datHasPendingSocialLinkRankUp(s32 socialLink);
 void* nmSeqNodeGetWork(NmNode* node);
 
 void* nmSeqGetExtra();
@@ -50,7 +50,7 @@ u32 uGpffffabf4;
 void nmListDestroyContext(NmContext* ctx);
 u16 datPersonaGetEquippedHeroPersonaId(void);
 
-f32 func_00171510(s16 row, s16 column);
+f32 datGetRankScale(s16 row, s16 column);
 
 
 
@@ -214,7 +214,7 @@ NmContext *fclShopCreateStockSnapshotList(s32 title, s32 alt, u32 options);
 
 
 
-void FUN_001725a0(u64 socialLink);
+void datApplyPendingSocialLinkRankUp(u64 socialLink);
 extern const char* datGetItemName(s16 id, s16 rank);
 DatPersonaWork *datGetPersonaByCompendium(s32 idx);
 
@@ -2678,7 +2678,7 @@ u32 fclShopUpdateSequence(void* contextArg)
         shop->state = 0x11;
         messageId = fclShopPickWeightedMessageId();
         nmMesWindowRequestCurrentMessage(messageId);
-        FUN_0017d040();
+        datNextPairCounterSeq();
         /* fall through */
     case 0x11:
         result = nmMesWindowCurrentOpenState();
@@ -2910,7 +2910,7 @@ u32 fclShopUpdateSequence(void* contextArg)
                 datSetFlag(FLG_HIDE_DATE_HUD, set);
             }
         }
-        result = FUN_0017d610(shop->mode);
+        result = datRefreshShopStock(shop->mode);
         if (result != 0) {
             shop->state = 0x28;
         } else {
@@ -2950,7 +2950,7 @@ u32 fclShopUpdateSequence(void* contextArg)
             shop->state = 0xd;
             break;
         }
-        result = FUN_0017d610(shop->mode);
+        result = datRefreshShopStock(shop->mode);
         if (result != 0) {
             result = fclShopBgNodeIsSettled(0);
             if (result != 0) {
@@ -4133,7 +4133,7 @@ NmCallback fclShopBuyNodeUpdate(NmContext *ctx, NmNode *node)
                 fclShopRefreshRowStates(list);
                 mode = shop->mode;
                 if (!((mode != FCL_SHOP_POLICE_BOX && mode != FCL_SHOP_BE_BLUE_V) ||
-                      (func_001712d0(work->picker.quantity.item.id) & 0x20) == 0)) {
+                      (datGetItemEquipMask(work->picker.quantity.item.id) & 0x20) == 0)) {
                     work->phase = 13;
                     fclShopComparisonStart(&work->comparison, &work->picker.quantity.item);
                     nmCmdListRequestClose(list);
@@ -5576,7 +5576,7 @@ NmCallback fclShopQuestCancelNodeUpdate(NmContext* ctx, NmNode* node)
     case 7:
         work->phase = 8;
         nmMesWindowRequestCurrentMessage(fclShopPickWeightedMessageId());
-        FUN_0017d040();
+        datNextPairCounterSeq();
         /* fallthrough */
     case 8:
         if (nmMesWindowCurrentOpenState() == 0)

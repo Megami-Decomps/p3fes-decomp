@@ -45,11 +45,11 @@ extern f32 DAT_0068eab8[];
 extern void func_00209f00(void*);
 extern void func_0020a800(void*);
 extern void func_0020ab30(void*);
-extern void func_0020c590(void*, u16);
-extern void func_0020c5f0(void*, u32, u32);
+extern void pscModelSetPersonaSpriteId(void*, u16);
+extern void pscModelSetSuitSpriteId(void*, u32, u32);
 extern void pscModelSetSpriteScale(void*, const f32*);
 extern void pscModelSetSpritePosition(void*, const f32*);
-extern void pscModel0020d6c0(void*);
+extern void pscModelSetPersonaSpriteLocked(void*);
 extern void pscModel0020d710(void*);
 extern void* func_0020e710(u32);
 extern void gcPoseRegister(void*);
@@ -83,9 +83,8 @@ extern void gcPoseGetPosition(void* state, void* value);
 extern void func_0024faf0(void* state, void* value);
 extern void func_0024fda0(void* value);
 extern void func_00250cf0(void* pose, void* target, f32 startAngle, f32 endAngle, s32 frames);
-extern void sflCardCollectLeaves(void* node, void* values, s32* count);
 extern void func_0020cc80(void* panel, u8* color);
-extern void pscModel0020d770(void* panel, f32 value);
+extern void pscModelSetSuitSpriteScale(void* panel, f32 value);
 extern void func_0034fd70(void* effect, u32 value);
 extern f32 sinf(f32 value);
 extern f32 cosf(f32 value);
@@ -324,7 +323,7 @@ void sflCardUpdate(void)
                 else
                 {
                     work->selectedIndex = work->nodeCount - 1;
-                    sflCursor0025b3b0(work->selectedIndex);
+                    sflCursorChangeSelection(work->selectedIndex);
                 }
                 sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
             }
@@ -342,7 +341,7 @@ void sflCardUpdate(void)
                 else
                 {
                     work->selectedIndex = 0;
-                    sflCursor0025b3b0(0);
+                    sflCursorChangeSelection(0);
                 }
                 sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
             }
@@ -610,7 +609,7 @@ void sflCardUpdate(void)
                         node = sflCardFindNodeByIndex(work->selectedIndex);
                         screen[0] = 320.0f;
                         screen[1] = 184.0f;
-                        func_0020c400(&node->panel, screen, pscModelPanelScale(&node->panel, 200.0f), &position.x);
+                        pscModelScreenPosHalfPixel(&node->panel, screen, pscModelPanelScale(&node->panel, 200.0f), &position.x);
                         position.y += 100.0f;
                         gcPose00250500(&node->posTarget, &position, 0xa);
                         if (~work->flags & 0x2000)
@@ -826,13 +825,13 @@ s32 sflCardGetRootCount(void)
 }
 
 // FUN_00255170
-void sflCard00255170(SflCardNode *node)
+void sflCardSetLevelLocked(SflCardNode *node)
 {
     node->flags |= 1;
 }
 
 // FUN_00255190
-void sflCard00255190(SflCardNode *node)
+void sflCardSetCursed(SflCardNode *node)
 {
     node->fadeTimer = 0;
     node->flags |= 0x80;
@@ -863,7 +862,7 @@ void sflCardQueueNodePair(u32 first, u32 second)
     work->actions[work->actionCount].type = 0;
     work->actions[work->actionCount].list.nodes[0] = left;
     work->actions[work->actionCount].list.nodes[1] = right;
-    work->actions[work->actionCount].duration = work->scriptDuration;
+    work->actions[work->actionCount].duration = work->speed;
     work->actionCount++;
 }
 
@@ -983,7 +982,7 @@ void sflCardQueueNodeRange(s32 start, s32 count)
     }
     action = &work->actions[work->actionCount];
     action->type = 1;
-    action->duration = work->scriptDuration;
+    action->duration = work->speed;
     list = &action->list;
     list->count = 0;
     for (k = 0; k < count; k++)
@@ -1029,7 +1028,7 @@ void sflCardRemoveNodeAt(s32 index)
     {
         sflCardFindNodeByIndex(k);
     }
-    sflCard00259190(node, children, &childCount);
+    sflCardCollectChildNodes(node, children, &childCount);
     for (j = 0; j < childCount; j++)
     {
         SflCardNode* child = children[j];
@@ -1043,7 +1042,7 @@ void sflCardRemoveNodeAt(s32 index)
     work->rootCount = work->rootCount - 1;
     action = &work->actions[work->actionCount];
     action->type = 2;
-    action->duration = work->scriptDuration;
+    action->duration = work->speed;
     action->list.nodes[0] = node;
     work->actionCount++;
 }
@@ -1064,7 +1063,7 @@ void sflCardRemoveNodeAt(s32 index)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
-/* Starts a shuffle: derives the step delay and duration from scriptDuration, fills shuffleOrder with a random
+/* Starts a shuffle: derives the step delay and duration from speed, fills shuffleOrder with a random
  * permutation (0x100 or 0x101 random swaps), moves the card whose order is 0 up by 200 with an ease-in translation,
  * plays a sound and sets the shuffle-running flag. */
 // FUN_00255B20
@@ -1086,8 +1085,8 @@ void sflCardShuffleNodes(void)
 
     K_ASSERT(gSflCard != NULL, 0xbc);
     work = gSflCard;
-    printf("speed:%d\n", work->scriptDuration);
-    step = (f32)((s32)work->scriptDuration - 4) / 14.0f;
+    printf("speed:%d\n", work->speed);
+    step = (f32)((s32)work->speed - 4) / 14.0f;
     work->shuffleDelay = (s32)(step * 10.0f + 3.0f);
     work->shuffleDuration = (s32)(step * 3.0f + 5.0f);
     printf("span :%d\n", work->shuffleDelay);
@@ -1229,13 +1228,13 @@ SflCardNode* sflCardFindNodeById(u32 id)
 }
 
 // FUN_002561c0
-u32 sflCard002561c0(const SflCardNode *node)
+u32 sflCardIsLevelLocked(const SflCardNode *node)
 {
     return node->flags & 1;
 }
 
 // FUN_002561d0
-u32 sflCard002561d0(const SflCardNode *node)
+u32 sflCardIsCursed(const SflCardNode *node)
 {
     return node->flags & 0x80;
 }
@@ -1557,7 +1556,7 @@ void sflCardUpdateNode(SflCardNode* node)
         {
         case 0:
             ratio = (f32)node->animTimer / (f32)node->animDuration;
-            sflCard00259190(node, leaves, &childCount);
+            sflCardCollectChildNodes(node, leaves, &childCount);
             i = 0;
             ratio = 1.0f - ratio;
             for (; i < childCount; i++)
@@ -1610,7 +1609,7 @@ void sflCardUpdateNode(SflCardNode* node)
         if (node->flags & 0x10)
         {
             K_ASSERT((node->flags & 0x20) != 0, 0x643);
-            sflCard00259190(node, leaves, &childCount);
+            sflCardCollectChildNodes(node, leaves, &childCount);
             for (j = 0; j < childCount; j++)
             {
                 leaf = leaves[j];
@@ -1636,7 +1635,7 @@ void sflCardUpdateNode(SflCardNode* node)
         {
             node->flags &= ~0x20;
         }
-        sflCard00259190(node, roots, &childCount);
+        sflCardCollectChildNodes(node, roots, &childCount);
         sflCardCollectLeaves(node, children, &rootCount);
         if (node->flags & 0x10)
         {
@@ -1713,7 +1712,7 @@ void sflCardUpdateNode(SflCardNode* node)
         func_0020cc80(&leaf->panel, leafColor);
         if (node->flags & 0x80)
         {
-            pscModel0020d770(&leaf->panel, 1.0f);
+            pscModelSetSuitSpriteScale(&leaf->panel, 1.0f);
         }
     }
 }
@@ -1735,8 +1734,11 @@ inline void sflCardCollectLeafPos(SflCardNode* node, SflResultPanel** panels, s3
     *count = childCount;
 }
 
+/* Collects the visible leaf cards of a card node: a plain node returns itself; a group node is walked with explicit
+ * stacks (sflCardCollectChildNodes), nested groups are expanded, the leaves are returned in reverse order and the
+ * count is the leaf count when flag 0x10 is set, else 1; asserts the walk found as many leaves as children. */
 // FUN_00256FA0
-void sflCardCollectLeaves(void *nodeData, void *values, s32 *count)
+void sflCardCollectLeaves(SflCardNode *node, SflCardNode **leaves, s32 *count)
 {
     struct BpTexCollectScratch
     {
@@ -1746,23 +1748,19 @@ void sflCardCollectLeaves(void *nodeData, void *values, s32 *count)
         s32 stackCount;
         s32 nestedCount;
     } scratch;
-    SflCardNode *node;
-    SflCardNode **outNodes;
     s32 leafCount;
     s32 last;
     s32 i;
     s32 initialCount;
 
-    node = (SflCardNode *)nodeData;
-    outNodes = (SflCardNode **)values;
     if ((~node->flags & 8) != 0)
     {
-        outNodes[0] = node;
+        leaves[0] = node;
         *count = 1;
         return;
     }
 
-    sflCard00259190(node, scratch.stack, &scratch.stackCount);
+    sflCardCollectChildNodes(node, scratch.stack, &scratch.stackCount);
     initialCount = scratch.stackCount;
     leafCount = 0;
     while (scratch.stackCount != 0)
@@ -1776,7 +1774,7 @@ void sflCardCollectLeaves(void *nodeData, void *values, s32 *count)
         else
         {
             s32 stackIndex;
-            sflCard00259190(child, scratch.nested, &scratch.nestedCount);
+            sflCardCollectChildNodes(child, scratch.nested, &scratch.nestedCount);
             child = scratch.nested[0];
             stackIndex = scratch.stackCount;
             scratch.stack[stackIndex] = child;
@@ -1788,7 +1786,7 @@ void sflCardCollectLeaves(void *nodeData, void *values, s32 *count)
     last = leafCount - 1;
     while (i < leafCount)
     {
-        outNodes[i] = scratch.leaves[last - i];
+        leaves[i] = scratch.leaves[last - i];
         i++;
     }
     if ((node->flags & 0x10) != 0)
@@ -1992,7 +1990,7 @@ void sflCardApplyActions(void)
             break;
         case 2:
             owner = action->list.nodes[0];
-            sflCard00259190(owner, children, &childCount);
+            sflCardCollectChildNodes(owner, children, &childCount);
             sflCardExpandRootNode(owner);
             for (j = 0; j < childCount; j++)
             {
@@ -2017,11 +2015,11 @@ void sflCardApplyActions(void)
         {
             sflCardCollectLeafPos(node, panels, &panelCount);
             sflCardBuildPosition(&position.x, node->index, panels[0], nodeTotal);
-            gcPoseStartEaseOutTranslation(&node->posTarget, &position, work->scriptDuration);
+            gcPoseStartEaseOutTranslation(&node->posTarget, &position, work->speed);
         }
     }
     work->actionCount = 0;
-    printf("speed: %d\n", work->scriptDuration);
+    printf("speed: %d\n", work->speed);
     }
 }
 #pragma pop
@@ -2031,10 +2029,10 @@ void sflCardBuildPosition(f32* output, u32 index, void* source, u32 count)
     f32 vector[2];
     f32 scale;
 
-    vector[0] = func_0020c660(index, count);
+    vector[0] = pscCardSlotX(index, count);
     vector[1] = 184.0f;
     scale = pscModelPanelScale(source, 90.0f);
-    func_0020c400(source, vector, scale, output);
+    pscModelScreenPosHalfPixel(source, vector, scale, output);
     output[1] += 100.0f;
 }
 
@@ -2047,7 +2045,7 @@ void sflCardBuildFixedPosition(f32* output, void* source)
     vector[0] = 320.0f;
     vector[1] = 184.0f;
     scale = pscModelPanelScale(source, 200.0f);
-    func_0020c400(source, vector, scale, output);
+    pscModelScreenPosHalfPixel(source, vector, scale, output);
     output[1] += 100.0f;
 }
 
@@ -2145,14 +2143,14 @@ void sflCardPrepareNodes(void)
 
 /* W357 measured sflCardFindFreeNode: optimization_level 3 nd18/168B -> nd0/168B. */
 // FUN_00258090
-void sflCard00258090(void)
+void sflCardRevealSelectedSilent(void)
 {
     K_ASSERT(gSflCard != NULL, 0xbc);
     gSflCard->flags |= 0x2000;
     FUN_00258140();
 }
 // FUN_002580e0
-void sflCard002580e0(void)
+void sflCardRevealSelected(void)
 {
     K_ASSERT(gSflCard != NULL, 0xbc);
     gSflCard->flags &= 0xffffdfff;
@@ -2257,21 +2255,21 @@ void sflCardResetAllNodes(void)
 }
 #pragma opt_loop_invariants reset
 // FUN_00258490
-void sflCard00258490(void)
+void sflCardConfirmSelection(void)
 {
     K_ASSERT(gSflCard != NULL, 0xbc);
     gSflCard->flags |= 8;
 }
 
 // FUN_002584e0
-void sflCard002584e0(u32 duration)
+void sflCardSetSpeed(u32 speed)
 {
     K_ASSERT(gSflCard != NULL, 0xbc);
-    ((SflCardWork *)gSflCard)->scriptDuration = duration;
+    ((SflCardWork *)gSflCard)->speed = speed;
 }
 
 // FUN_00258540
-void sflCardSetNodePos(u32 index, void *outPos)
+void sflCardSetNodePos(u32 index, RwV3d *outPos)
 {
     SflCardNode *scan;
     SflCardNode *node;
@@ -2323,14 +2321,14 @@ void sflCardInitNodePose(SflCardNode *node)
         {
         case SFL_CARD_SUIT:
             func_0020a800(&node->panel);
-            func_0020c5f0(&node->panel, node->header.data.blank.majorId, node->header.data.blank.minorId);
+            pscModelSetSuitSpriteId(&node->panel, node->header.data.blank.majorId, node->header.data.blank.minorId);
             break;
         case SFL_CARD_PERSONA:
             func_00209f00(&node->panel);
-            func_0020c590(&node->panel, node->header.data.card.id);
+            pscModelSetPersonaSpriteId(&node->panel, node->header.data.card.id);
             if ((node->flags & 1) != 0)
             {
-                pscModel0020d6c0(&node->panel);
+                pscModelSetPersonaSpriteLocked(&node->panel);
             }
             if ((node->flags & 0x400) != 0)
             {
@@ -2362,10 +2360,10 @@ void sflCardInitNodePose(SflCardNode *node)
             }
         }
 
-        local.frame_offset = func_0020c660(node->index, count);
+        local.frame_offset = pscCardSlotX(node->index, count);
         local.frame_const = 184.0f;
         frame = pscModelPanelScale(&node->panel, 90.0f);
-        func_0020c400(&node->panel, &local.frame_offset, frame, local.rect);
+        pscModelScreenPosHalfPixel(&node->panel, &local.frame_offset, frame, local.rect);
         local.rect[1] += 100.0f;
         pscModelSetSpritePosition(&node->panel, local.rect);
 
@@ -2373,7 +2371,7 @@ void sflCardInitNodePose(SflCardNode *node)
         local.rotation[1] = 1.0f;
         local.rotation[2] = 0.0f;
         FUN_004bdde0(180.0f, &node->panel.rotation, local.rotation, 0);
-        func_0020cd50(&node->panel, &node->tileMesh);
+        pscModelSetSpriteMesh(&node->panel, &node->tileMesh);
     }
 
     func_0024fd80(&node->posTarget);
@@ -2411,7 +2409,7 @@ void sflCardInitNodePose(SflCardNode *node)
 }
 #pragma pop
 // FUN_00258A50
-void sflCard00258a50(void)
+void sflCardSkipShuffle(void)
 {
     SflCardWork* work;
 
@@ -2426,13 +2424,13 @@ void sflCard00258a50(void)
 }
 
 // FUN_00258af0
-u32 sflCard00258af0(void)
+u32 sflCardIsSkipping(void)
 {
     K_ASSERT(gSflCard != NULL, 0xbc);
     return gSflCard->flags & 0x80;
 }
 /* Skip step of the shuffle: expands any stacked cards, draws a random order with RpRandom and moves each card to its
- * slot (func_0020c660, y 184) with the pose controllers. */
+ * slot (pscCardSlotX, y 184) with the pose controllers. */
 // FUN_00258B40
 void sflCardShuffleCards(void)
 {
@@ -2537,12 +2535,12 @@ void sflCardShuffleCards(void)
         K_ASSERT(secondScan != NULL, 0x47a);
 
         sflCardCollectLeaves(targetNode, nodes, &leafCount);
-        origin.x = func_0020c660(targetNode->index, work->nodeCount);
+        origin.x = pscCardSlotX(targetNode->index, work->nodeCount);
         origin.y = 184.0f;
         firstPanel = &nodes[0]->panel;
         scaleArg = 90.0f;
         panelScale = pscModelPanelScale(firstPanel, scaleArg);
-        func_0020c400(&nodes[0]->panel, (const f32 *)&origin, panelScale, &transformed);
+        pscModelScreenPosHalfPixel(&nodes[0]->panel, (const f32 *)&origin, panelScale, &transformed);
         transformed.y += 100.0f;
 
         gcPose00250480(&targetNode->posTarget);
@@ -2570,7 +2568,7 @@ void sflCardExpandRootNode(SflCardNode *node)
 
     K_ASSERT(gSflCard != NULL, 0xbc);
     work = gSflCard;
-    sflCard00259190(node, children, &childCount);
+    sflCardCollectChildNodes(node, children, &childCount);
 
     for (scan = work->head; scan != NULL; scan = scan->next)
     {
@@ -2617,8 +2615,9 @@ void sflCardExpandRootNode(SflCardNode *node)
  * (nd2145), 204B over. optimization_level 3 measures 2516B/2656
  * (nd1915) and preserves link layout; real repair needs retail frame
  * comparison, ordered helper call census, and the ABS_f32 stub sweep. */
+// Provisional name: never ran, the owner / child relation of card nodes (children of a root card) is read from the body only
 // FUN_00259190
-void sflCard00259190(SflCardNode *owner, SflCardNode **outNodes, s32 *outCount)
+void sflCardCollectChildNodes(SflCardNode *owner, SflCardNode **outNodes, s32 *outCount)
 {
     SflCardNode *scan;
     s32 count;
@@ -2636,7 +2635,7 @@ void sflCard00259190(SflCardNode *owner, SflCardNode **outNodes, s32 *outCount)
     *outCount = count;
 }
 // FUN_00259250
-void sflCard00259250(void)
+void sflCardStartIntro(void)
 {
     SflCardWork* work;
 
@@ -2649,7 +2648,7 @@ void sflCard00259250(void)
 }
 
 // FUN_002592c0
-u32 sflCard002592c0(void)
+u32 sflCardIsIntroPlaying(void)
 {
     K_ASSERT(gSflCard != NULL, 0xbc);
     return gSflCard->flags & 0x100;
@@ -2660,7 +2659,7 @@ u32 sflCard002592c0(void)
  */
 /* W310 measured: opt_loop_invariants on nd2267->2266, object 2908/3024; reset nd2267. */
 // FUN_00259310
-void sflCard00259310(void)
+void sflCardStartExit(void)
 {
     SflCardWork* work;
 
@@ -2674,7 +2673,7 @@ void sflCard00259310(void)
 
 
 // FUN_00259380
-u32 sflCard00259380(void)
+u32 sflCardIsExiting(void)
 {
     K_ASSERT(gSflCard != NULL, 0xbc);
     return gSflCard->flags & 0x800;
@@ -2732,8 +2731,9 @@ void sflCardStartShuffleSpin(void)
     }
 }
 
+// Provisional name: never ran: the spinning re-pick it reports is the LAST CHANCE 'pick again' branch, which no run has taken
 // FUN_002595c0
-u32 sflCard002595c0(void)
+u32 sflCardIsShuffleSpinning(void)
 {
     K_ASSERT(gSflCard != NULL, 0xbc);
     return (gSflCard)->flags & 0x1000;

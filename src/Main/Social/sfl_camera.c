@@ -55,9 +55,9 @@ void sflCameraUpdate(void)
     work = sSflCamera;
     K_ASSERT(rwGlobals.currCamera == NULL, 0x58);
     if ((~work->flags & 1) == 0 && (~work->flags & 2) == 0) {
-        node = sflCamera0024d430(work->activeId);
-        func_0024d5e0(node);
-        func_0024d7d0(work->camera, node);
+        node = sflCameraFindNode(work->activeId);
+        sflCameraUpdateNode(node);
+        sflCameraApplyNode(work->camera, node);
     }
 }
 
@@ -79,7 +79,7 @@ void sflCameraRegisterNode(s32 id, SflCameraNode* node)
 
     K_ASSERT(sSflCamera != NULL, 0x3b);
     work = sSflCamera;
-    K_ASSERT(sflCamera0024d3b0(id) == 0, 0x79);
+    K_ASSERT(sflCameraHasNode(id) == 0, 0x79);
     node->id = (u16)id;
     if (work->head != NULL) {
         node->prev = work->tail;
@@ -96,7 +96,7 @@ void sflCameraRegisterNode(s32 id, SflCameraNode* node)
 }
 
 // FUN_0024d3b0
-u32 sflCamera0024d3b0(s32 id)
+u32 sflCameraHasNode(s32 id)
 {
     SflCameraNode* node;
     u32 key;
@@ -114,7 +114,7 @@ u32 sflCamera0024d3b0(s32 id)
 }
 
 // FUN_0024d430
-SflCameraNode* sflCamera0024d430(s32 id)
+SflCameraNode* sflCameraFindNode(s32 id)
 {
     SflCameraNode* node;
     u32 key;
@@ -156,7 +156,7 @@ void sflCameraActivateNode(s32 id)
 
 /* Updates a camera node: reads its poses and computes the position and look-at rotation. */
 // FUN_0024D5E0
-void func_0024d5e0(SflCameraNode* node)
+void sflCameraUpdateNode(SflCameraNode* node)
 {
     RwV3d forward;
     RwV3d right;
@@ -214,7 +214,7 @@ void func_0024d5e0(SflCameraNode* node)
 
 /* Writes a camera node's rotation (quaternion) and position into the RwCamera's frame. */
 // FUN_0024D7D0
-void func_0024d7d0(RwCamera* camera, const SflCameraNode* node)
+void sflCameraApplyNode(RwCamera* camera, const SflCameraNode* node)
 {
     RwFrame* frame;
     f32 y;

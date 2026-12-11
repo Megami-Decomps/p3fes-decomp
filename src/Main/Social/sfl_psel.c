@@ -20,7 +20,7 @@
 #include "frFontIds.h"
 
 static SflPselWork* sSflPsel; // 007ce2f8
-extern char D_007cc424[4]; /* "%d"; sized so it is gp-relative small data, as in retail */
+extern char sSflPselNumberFormat[4]; /* "%d"; sized so it is gp-relative small data, as in retail */
 extern void bpTexSetQuadRect(void* destination, const f32* rect);
 extern void bpTexSetQuadColor(void* destination, const u8* color);
 extern void frFontSetListColor(FrFontLineLayout* line, u32 color);
@@ -164,10 +164,10 @@ void sflPselOpen(void)
     work->cursor.sounds[4].pan = 0;
     work->cursor.sounds[7].pan = 0;
     work->cursor.sounds[6].pan = 0;
-    func_002170c0();
-    func_00217610();
-    sflPsel00260a50();
-    func_002187b0();
+    sflPselCreateRowTexts();
+    sflPselRefreshRows();
+    sflPselOverlayOpen();
+    sflPselStartListFadeIn();
     bpTexSetQuadFrame(&work->scrollBarThumb, bpTexGetFrame(sprite, 0x1d));
     bpTexSetQuadDepth(&work->scrollBarThumb, func_0021ea00(0x28));
     frame = bpTexGetFrame(sprite, 0x1e);
@@ -221,7 +221,7 @@ void sflPselUpdate(void)
             case 0:
                 work->previewFadeFrame++;
                 if (work->previewFadeFrame == 3) {
-                    func_00219b00();
+                    sflPselReleasePreview();
                     work->flags &= ~0x10;
                 }
                 work->previewAlpha = 1.0f - (f32)work->previewFadeFrame / 3.0f;
@@ -248,7 +248,7 @@ void sflPselUpdate(void)
             case 0:
                 if ((work->flags & 0x10) == 0) {
                     if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CROSS) != 0) {
-                        func_00219b90();
+                        sflPselConfirmEntry();
                         break;
                     }
                     if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_SQUARE) != 0) {
@@ -314,7 +314,7 @@ void sflPselUpdate(void)
                     sflPersonaDestroy();
                     switch (work->confirmChoice) {
                     case 0:
-                        func_00219b90();
+                        sflPselConfirmEntry();
                         break;
                     case 1:
                         work->subState = 3;
@@ -336,7 +336,7 @@ void sflPselUpdate(void)
                 case 0:
                     nmMesWindowCloseCurrent(0);
                     entry = &work->entries[work->orderIndices[work->cursor.selected]];
-                    func_002172c0();
+                    sflPselReleaseRowTexts();
                     for (i = work->cursor.selected; i < work->activeCount - 1; i++) {
                         u32* slot = &work->orderIndices[i];
 
@@ -354,15 +354,15 @@ void sflPselUpdate(void)
                     work->cursor.total = work->activeCount;
                     refreshMask |= 2;
                     entry->flags |= 1;
-                    func_002170c0();
+                    sflPselCreateRowTexts();
                     nmMesWindowSetCurrentString(0, datPersonaGetRow(entry->id));
                     nmMesWindowRequestCurrentMessage(0x2f);
                     work->state = 3;
                     break;
                 case 1:
                     nmMesWindowCloseCurrent(1);
-                    func_002187b0();
-                    func_00219ab0();
+                    sflPselStartListFadeIn();
+                    sflPselStartPreviewFadeOut();
                     work->state = 0;
                     work->subState = 0;
                     break;
@@ -374,11 +374,11 @@ void sflPselUpdate(void)
             if (nmMesWindowCurrentOpenState() == 0) {
                 nmMesWindowCloseCurrent(1);
                 if (work->activeCount == work->totalPersonaCount - 1) {
-                    sflPsel00260c70();
+                    sflPselOverlayStartCloseAnim();
                     work->state = 6;
                 } else {
-                    func_002187b0();
-                    func_00219ab0();
+                    sflPselStartListFadeIn();
+                    sflPselStartPreviewFadeOut();
                     work->state = 0;
                     work->subState = 0;
                 }
@@ -388,8 +388,8 @@ void sflPselUpdate(void)
             nmMesWindowUpdateCurrent(1);
             if (nmMesWindowCurrentOpenState() == 0) {
                 nmMesWindowCloseCurrent(1);
-                func_002187b0();
-                func_00219ab0();
+                sflPselStartListFadeIn();
+                sflPselStartPreviewFadeOut();
                 work->state = 0;
             }
             break;
@@ -401,12 +401,12 @@ void sflPselUpdate(void)
             break;
         }
         if ((refreshMask & 1) != 0) {
-            func_00217350();
+            sflPselRebuildRowTexts();
         }
         if ((refreshMask & 2) != 0) {
-            func_00217610();
+            sflPselRefreshRows();
         }
-        func_00217780();
+        sflPselLayoutScreen();
     }
 }
 // FUN_00216800
@@ -417,17 +417,17 @@ void sflPselClose(void)
     K_ASSERT(sSflPsel != NULL, 0xcb);
     work = sSflPsel;
     K_ASSERT((work->flags & 1) != 0, 0x2af);
-    sflPsel00260bd0();
-    func_002172c0();
+    sflPselOverlayClose();
+    sflPselReleaseRowTexts();
     if ((work->flags & 8) != 0)
     {
-        func_00219b00();
+        sflPselReleasePreview();
     }
     work->flags &= ~1u;
 }
 
 // FUN_002168A0
-u32 func_002168a0(void)
+u32 sflPselIsRunning(void)
 {
     K_ASSERT(sSflPsel != NULL, 0xcb);
     return sSflPsel->flags & 0x20;
@@ -461,7 +461,7 @@ void sflPselDraw(void)
             u32* orderSlot = &work->orderIndices[listIndex];
             u32 entryIndex = *orderSlot;
 
-            func_00219370(&work->panels[i], &work->entries[entryIndex], (u32)work->cursor.selected == listIndex);
+            sflPselDrawPanel(&work->panels[i], &work->entries[entryIndex], (u32)work->cursor.selected == listIndex);
         }
         RpSkyRenderStateSet(3, (void*)0x71801);
         RpSkyRenderStateSet(2, (void*)0x48);
@@ -507,7 +507,7 @@ void sflPselDraw(void)
             RwIm2DRenderTriangle(totalDigit->vertices, 4, 0, 2, 3);
         }
         if ((work->flags & 8) != 0) {
-            func_00219370(&work->previewPanel, &work->entries[work->previewEntryIndex], 0);
+            sflPselDrawPanel(&work->previewPanel, &work->entries[work->previewEntryIndex], 0);
         }
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
@@ -536,7 +536,7 @@ void sflPselDraw(void)
 
 /* Creates the font text of the visible rows (persona names). */
 // FUN_002170C0
-void func_002170c0(void)
+void sflPselCreateRowTexts(void)
 {
     SflPselWork* work;
     s32 i;
@@ -582,7 +582,7 @@ void func_002170c0(void)
 }
 
 // FUN_002172C0
-void func_002172c0(void)
+void sflPselReleaseRowTexts(void)
 {
     SflPselWork* work;
     s32 i;
@@ -598,7 +598,7 @@ void func_002172c0(void)
 }
 
 // FUN_00217350
-void func_00217350(void)
+void sflPselRebuildRowTexts(void)
 {
     SflPselWork* work;
     s32 i;
@@ -612,11 +612,11 @@ void func_00217350(void)
         SflPselPanel* panel = &work->panels[i];
         frFontListReleaseWhenFaded(panel->fontHandle);
     }
-    func_002170c0();
+    sflPselCreateRowTexts();
 }
 
 // FUN_00217410
-void func_00217410(u16* ids, s32* count)
+void sflPselGetKeptNewPersonas(u16* ids, s32* count)
 {
     SflPselWork* work;
     s32 i;
@@ -638,7 +638,7 @@ void func_00217410(u16* ids, s32* count)
 }
 
 // FUN_002174D0
-void func_002174d0(u16* ids, s32* count)
+void sflPselGetDismissedPersonas(u16* ids, s32* count)
 {
     SflPselWork* work;
     s32 i;
@@ -676,7 +676,7 @@ void sflPselAddIncomingPersona(u16 personaId)
 
 /* Rebuilds the visible rows' panels and the count digits. */
 // FUN_00217610
-void func_00217610(void)
+void sflPselRefreshRows(void)
 {
     SflPselWork* work;
     s32 i;
@@ -690,16 +690,16 @@ void func_00217610(void)
         /* Lever E.5: materialize element pointer first for base-first addu. */
         u32* orderSlot = &work->orderIndices[listIndex];
         u32 entryIndex = *orderSlot;
-        func_00218810(&work->panels[i],
+        sflPselBuildPanel(&work->panels[i],
                       &work->entries[entryIndex],
                       (u32)work->cursor.selected == listIndex);
     }
-    func_00218250(work->activeCountDigits, 2, work->activeCount + 1);
+    sflPselSetDigitFrames(work->activeCountDigits, 2, work->activeCount + 1);
     for (i = 0; i < 2; i++)
     {
         bpTexSetQuadDepth(&work->activeCountDigits[i], func_0021ea00(0x28));
     }
-    func_00218250(work->totalCountDigits, 2, work->totalPersonaCount);
+    sflPselSetDigitFrames(work->totalCountDigits, 2, work->totalPersonaCount);
     for (i = 0; i < 2; i++)
     {
         bpTexSetQuadDepth(&work->totalCountDigits[i], func_0021ea00(0x28));
@@ -707,7 +707,7 @@ void func_00217610(void)
 }
 /* Draws the persona list: the visible panels, the header and footer frames, the page counts, the preview panel and the scroll bar. */
 // FUN_00217780
-void func_00217780(void)
+void sflPselLayoutScreen(void)
 {
     SflPselWork* work;
     void* sprite;
@@ -729,7 +729,7 @@ void func_00217780(void)
 
         origin[0] = 198.0f;
         origin[1] = 90.0f + (f32)(i * 0x21);
-        func_00218b20(&work->panels[i], entry,
+        sflPselPlacePanel(&work->panels[i], entry,
                       (u32)work->cursor.selected == listIndex, origin, work->listAlpha);
     }
     frame = bpTexGetFrame(sprite, 0x31);
@@ -774,14 +774,14 @@ void func_00217780(void)
     bpTexSetQuadColor(&work->countFrame, color);
     rect[0] = (f32)0x1f7;
     rect[1] = 384.0f;
-    func_00218370(work->activeCountDigits, 2, work->activeCount + 1, rect);
+    sflPselLayoutActiveCount(work->activeCountDigits, 2, work->activeCount + 1, rect);
     sflPselSetColor(color, 0x71, 0xbf, 0xff, work->listAlpha);
     for (i = 0; i < 2; i++) {
         bpTexSetQuadColor(&work->activeCountDigits[i], color);
     }
     rect[0] = (f32)0x22f;
     rect[1] = 404.0f;
-    func_00218570(work->totalCountDigits, 2, work->totalPersonaCount, rect);
+    sflPselLayoutTotalCount(work->totalCountDigits, 2, work->totalPersonaCount, rect);
     sflPselSetColor(color, 4, 0x29, 0x46, work->listAlpha);
     for (i = 0; i < 2; i++) {
         bpTexSetQuadColor(&work->totalCountDigits[i], color);
@@ -789,7 +789,7 @@ void func_00217780(void)
     if ((work->flags & 8) != 0) {
         origin[0] = 198.0f;
         origin[1] = 123.0f;
-        func_00218b20(&work->previewPanel, &work->entries[work->previewEntryIndex], 0, origin, work->previewAlpha);
+        sflPselPlacePanel(&work->previewPanel, &work->entries[work->previewEntryIndex], 0, origin, work->previewAlpha);
     }
     if (work->activeCount < 9) {
         thumbY = 0.0f;
@@ -870,14 +870,13 @@ void* sflPselGetArcanaFrame(u32 arcana)
 }
 
 // FUN_00218250
-void func_00218250(void* glyphs, s32 capacity, u32 value)
+void sflPselSetDigitFrames(SflPselSprite* sprites, s32 capacity, u32 value)
 {
-    SflPselSprite* sprites = (SflPselSprite*)glyphs;
     char text[256];
     s32 length;
     s32 i;
 
-    sprintf(text, D_007cc424);
+    sprintf(text, sSflPselNumberFormat);
     length = strlen(text);
     if (capacity < length)
     {
@@ -885,21 +884,20 @@ void func_00218250(void* glyphs, s32 capacity, u32 value)
     }
     for (i = 0; i < length; i++)
     {
-        func_00218310(&sprites[i], (s8)text[length - 1 - i] - 0x30);
+        sflPselSetDigitFrame(&sprites[i], (s8)text[length - 1 - i] - 0x30);
     }
 }
 
 // FUN_00218310
-void func_00218310(void* glyph, s32 digit)
+void sflPselSetDigitFrame(void* glyph, s32 digit)
 {
     bpTexSetQuadFrame(glyph, bpTexGetFrame(sflResGetPersonaChangeSprite(), digit + 0x27));
 }
 
 /* Positions the glyphs of the 'active persona' count. */
 // FUN_00218370
-void func_00218370(void* glyphs, s32 capacity, u32 value, const f32* origin)
+void sflPselLayoutActiveCount(SflPselSprite* sprites, s32 capacity, u32 value, const f32* origin)
 {
-    SflPselSprite* sprites = (SflPselSprite*)glyphs;
     s32 i;
     s32 length;
     s32 halfCapacity;
@@ -909,7 +907,7 @@ void func_00218370(void* glyphs, s32 capacity, u32 value, const f32* origin)
     void* texture;
 
     texture = sflResGetPersonaChangeSprite();
-    sprintf(text, D_007cc424, value);
+    sprintf(text, sSflPselNumberFormat, value);
     length = strlen(text);
     if (capacity < length)
     {
@@ -940,9 +938,8 @@ void func_00218370(void* glyphs, s32 capacity, u32 value, const f32* origin)
 
 /* Positions the glyphs of the stock-capacity count. */
 // FUN_00218570
-void func_00218570(void* glyphs, s32 capacity, u32 value, const f32* origin)
+void sflPselLayoutTotalCount(SflPselSprite* sprites, s32 capacity, u32 value, const f32* origin)
 {
-    SflPselSprite* sprites = (SflPselSprite*)glyphs;
     s32 i;
     s32 length;
     s32 halfCapacity;
@@ -953,7 +950,7 @@ void func_00218570(void* glyphs, s32 capacity, u32 value, const f32* origin)
     void* texture;
 
     texture = sflResGetPersonaChangeSprite();
-    sprintf(text, D_007cc424, value);
+    sprintf(text, sSflPselNumberFormat, value);
     length = strlen(text);
     if (capacity < length)
     {
@@ -983,7 +980,7 @@ void func_00218570(void* glyphs, s32 capacity, u32 value, const f32* origin)
 }
 
 // FUN_002187B0
-void func_002187b0(void)
+void sflPselStartListFadeIn(void)
 {
     SflPselWork* work;
 
@@ -996,7 +993,7 @@ void func_002187b0(void)
 
 /* Builds the sprites of one persona row (frame by selected / incoming / normal). */
 // FUN_00218810
-void func_00218810(void* panel, const SflPselEntry* entry, s32 selected)
+void sflPselBuildPanel(SflPselPanel* panel, const SflPselEntry* entry, s32 selected)
 {
     u8* destination;
     void* texture;
@@ -1060,7 +1057,7 @@ void func_00218810(void* panel, const SflPselEntry* entry, s32 selected)
 #pragma optimization_level 2
 /* Places and tints the sprites of one persona row at a screen origin with an alpha. */
 // FUN_00218B20
-void func_00218b20(void* panel, const SflPselEntry* entry, s32 selected,
+void sflPselPlacePanel(SflPselPanel* panel, const SflPselEntry* entry, s32 selected,
                    const f32* origin, f32 alpha)
 {
     SflPselPanel* destination;
@@ -1080,7 +1077,7 @@ void func_00218b20(void* panel, const SflPselEntry* entry, s32 selected,
     s32 frameId;
     s32 mode;
     K_ASSERT(sSflPsel != NULL, 0xcb);
-    destination = (SflPselPanel*)panel;
+    destination = panel;
     item = entry;
     texture = sflResGetPersonaChangeSprite();
     x = origin[0] - 198.0f;
@@ -1222,7 +1219,7 @@ void func_00218b20(void* panel, const SflPselEntry* entry, s32 selected,
 /* SocialA W417 negatives: callback declaration permutations were byte-identical (nd 688, object 1520/1536); direct callback-global forms failed MWCC type checking. */
 /* Draws one list panel: its background strips, arcana icons, level label and digits. */
 // FUN_00219370
-void func_00219370(SflPselPanel* panel, const SflPselEntry* entry, s32 selected)
+void sflPselDrawPanel(SflPselPanel* panel, const SflPselEntry* entry, s32 selected)
 {
     void* sprite;
     void* frame;
@@ -1309,8 +1306,9 @@ void func_00219370(SflPselPanel* panel, const SflPselEntry* entry, s32 selected)
 }
 
 /* Builds the preview panel of the selected persona. */
+// Provisional name: the word 'Preview' (a separately faded copy of the selected row that is shown while the dismiss question is asked, never visible in a captured frame)
 // FUN_00219970
-void func_00219970(void)
+void sflPselOpenPreview(void)
 {
     SflPselWork* work;
     u32 listIndex;
@@ -1333,7 +1331,7 @@ void func_00219970(void)
     frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     frFontSetListDepth(handle, RwIm2DGetNearScreenZ() - func_0021ea00(0x28));
     work->previewPanel.fontHandle = handle;
-    func_00218810(&work->previewPanel,
+    sflPselBuildPanel(&work->previewPanel,
                   &work->entries[work->previewEntryIndex], 0);
     work->previewFadeFrame = 0;
     work->previewFadeDir = 1;
@@ -1341,8 +1339,9 @@ void func_00219970(void)
     work->flags |= 8;
 }
 
+// Provisional name: the word 'Preview' (a separately faded copy of the selected row that is shown while the dismiss question is asked, never visible in a captured frame)
 // FUN_00219AB0
-void func_00219ab0(void)
+void sflPselStartPreviewFadeOut(void)
 {
     SflPselWork* work;
 
@@ -1353,8 +1352,9 @@ void func_00219ab0(void)
     work->flags |= 0x10;
 }
 
+// Provisional name: the word 'Preview' (a separately faded copy of the selected row that is shown while the dismiss question is asked, never visible in a captured frame)
 // FUN_00219B00
-void func_00219b00(void)
+void sflPselReleasePreview(void)
 {
     SflPselWork* work;
 
@@ -1368,7 +1368,7 @@ void func_00219b00(void)
 /* Handles the confirm press on a persona row: refuses with message 0x31 when the entry has bit 4, otherwise asks the
  * dismiss question (message 0x2e), fades the list out and opens the preview panel. */
 // FUN_00219B90
-void func_00219b90(void)
+void sflPselConfirmEntry(void)
 {
     SflPselWork* work;
     u32 listIndex;
@@ -1393,7 +1393,7 @@ void func_00219b90(void)
         resetWork->fadeFrame = 0;
         resetWork->fadeDir = 0;
         resetWork->flags |= 4;
-        func_00219970();
+        sflPselOpenPreview();
         work->state = 1;
     }
     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);

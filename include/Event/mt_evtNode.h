@@ -47,7 +47,7 @@ typedef struct EvtCustomSoundData
 typedef struct EvtNode EvtNode;
 typedef struct KwlnTask KwlnTask;
 
-// Eight bytes copied as a unit (child area <-> menu clipboard). FUN_00360ed0 reads them as the
+// Eight bytes copied as a unit (child area <-> menu clipboard). evtChildNodeCompFlagHolds reads them as the
 // condition that gates a child: `source` 0 is always true, 1 compares `expected` with the value
 // that evtGetCutFlag returns for `key`, 2 tests the flag `key` plus the `bank` offset (0, 0x400, 0x1000).
 // The type keeps its old name: the copying users are in files owned by other lanes.
@@ -1524,8 +1524,8 @@ struct EvtChildNode
     EvtChildNode* prev;        // 0x50
 };
 
-// Whether a child is active (FUN_00360ed0).
-s32 FUN_00360ed0(EvtChildNode* child);
+// Whether a child is active (evtChildNodeCompFlagHolds).
+s32 evtChildNodeCompFlagHolds(EvtChildNode* child);
 
 // 20-byte key record of a scene event file (EvtSceneSource.keys). Its content is copied into
 // the kind 0x30 node that the key's slot created (EvtNode.key).
@@ -1940,7 +1940,7 @@ typedef struct EvtLoadControl
     void* (*nextState)(KwlnTask* task); // 0x18: update callback the load state returns once the load is done (last argument of evtRequestLoad)
 } EvtLoadControl;
 
-// The 0x5c bytes of the event work that survive FUN_00361070 (copied as one unit).
+// The 0x5c bytes of the event work that survive evtWorkReset (copied as one unit).
 // They hold the debug menu's window handles and the event numbers.
 typedef struct EvtWorkSlots
 {
@@ -1958,7 +1958,7 @@ typedef struct EvtWorkSlots
     void** arrayData;            // 0x58: pointer array freed by evtResourceBackupFree
 } EvtWorkSlots;
 
-// Event main task work (0x990 bytes, reset by FUN_00361070). The debug event menu
+// Event main task work (0x990 bytes, reset by evtWorkReset). The debug event menu
 // (mt_evtMenu.c) keeps all of its state inside this same block.
 typedef struct EvtEventWork
 {
@@ -2118,7 +2118,7 @@ typedef struct EvtEventWork
     s32 fadeActive;                 // 0x8dc: 1 after the FADE node starts H_Fade, cleared with H_Fade_Clear
     EvtPollState poll;              // 0x8e0: values polled by evtCutinGetSequenceIds (mt_evtLoadSave.c)
     KwlnTask* movieTask;            // 0x924: the SFD movie task of the MOVIE node (destroyed by evtMainReleaseEvent; flags & 0x4000 while it exists)
-    EvtWorkSlots slots;             // 0x928: survives FUN_00361070
+    EvtWorkSlots slots;             // 0x928: survives evtWorkReset
     u8 unk_984[0xc];
 } EvtEventWork;
 // Starts the polygon-movie effect at a resource position (mt_misc.c).

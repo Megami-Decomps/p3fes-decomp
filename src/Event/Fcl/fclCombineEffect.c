@@ -373,7 +373,7 @@ u32 fclCmbEffInitLoad(FclCmbEffWork *work)
 }
 
 extern void func_00209f00(void *panel);
-extern void func_0020c590(void *panel, s32 id);
+extern void pscModelSetPersonaSpriteId(void *panel, s32 id);
 extern void func_0020cc80(void *panel, const RwRGBA *color);
 extern void pscModelSetSpriteScale(void *panel, const RwV3d *scale);
 extern void pscModelSetCameraFrame(void *panel, RwFrame *frame);
@@ -518,7 +518,7 @@ u32 fclCmbEffUpdateLoad(FclCmbEffWork *work)
                 if (load->file != NULL) {
                     load->fileData = load->file->fileMemory;
                 }
-                func_0021b4a0(load->fileData);
+                gcResLoadResourcePack(load->fileData);
                 if (load->file != NULL) {
                     H_Cdvd_Destroy(load->file);
                 }
@@ -540,7 +540,7 @@ u32 fclCmbEffUpdateLoad(FclCmbEffWork *work)
                     panel->flags |= FCLCMBEFF_PASS_SP;
                     ((FclCmbEffPanelSet *)item->object)->panel[i] = panel;
                     func_00209f00(panel->object);
-                    func_0020c590(panel->object, work->init.ingredientIds[i]);
+                    pscModelSetPersonaSpriteId(panel->object, work->init.ingredientIds[i]);
                     func_0020cc80(panel->object, &color);
                     pscModelSetSpriteScale(panel->object, &scale);
                     pscModelSetCameraFrame(panel->object, work->cameraFrame);
@@ -655,7 +655,7 @@ s32 fclCmbEffItemDestroyCallback(NmlistManager *manager, NmlistNode *node)
         RwFree(item->object);
         break;
     case FCLCMBEFF_ITEM_CARD_RESOURCE:
-        func_0021a1b0();
+        gcResShutdown();
         RwFree(item->object);
         break;
     case FCLCMBEFF_ITEM_PANEL:

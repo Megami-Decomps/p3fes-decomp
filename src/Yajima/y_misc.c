@@ -367,7 +367,7 @@ u32 Y_Misc_ScrCmd_GET_MEMBER_COLLECTED_ITEM_ID(void)
             for (i = 0; i < 0x14; i++) {
                 if (0 < datGetEquipPairValue(memberId, i)) {
                     if (index == count) {
-                        result = func_00170a40(memberId, i);
+                        result = datGetEquipPairId(memberId, i);
                     }
                     count++;
                 }
@@ -6385,7 +6385,7 @@ waitDone:
                     i = 0;
                     while (i < 0x14) {
                         itemId = work->collision->work->type;
-                        if (itemId == func_00170a40(gFldUnitsPc[work->unitIndex].charId, i)) {
+                        if (itemId == datGetEquipPairId(gFldUnitsPc[work->unitIndex].charId, i)) {
                             datSetEquipPairId(gFldUnitsPc[work->unitIndex].charId, i, itemId);
                             amount = datGetEquipPairValue(gFldUnitsPc[work->unitIndex].charId, i);
                             amount += work->collision->work->count;
@@ -6937,7 +6937,7 @@ void Y_Misc_UpdateFollowerAid(KwlnTask *task)
             f32 amount; \
             f32 ratio; \
             f32 score; \
-            FUN_0017be10(1, 1, skillList[i], 0, &out0, &out1, &out2); \
+            datPreviewPcSkillEffect(1, 1, skillList[i], 0, &out0, &out1, &out2); \
             heal[INDEX] = (f32)(HEAL); \
             amount = (f32)(datGetPcSkillCost(1, skillList[i]) DIVISOR); \
             ratio = (f32)need / heal[INDEX]; \
@@ -7160,7 +7160,7 @@ s16 Y_Misc_ChooseFollowerHealSkill(char casterSlot, char targetSlot, char mode)
 #pragma pop
 
 #pragma push
-/* measured: Y_Misc_ChooseFollowerCureSkill edit instructions 66 -> 0 with opt_loop_invariants on, FUN_0017be10 taking the two unit ids as s16 and the 0xCA arm re-reading skills[i]. */
+/* measured: Y_Misc_ChooseFollowerCureSkill edit instructions 66 -> 0 with opt_loop_invariants on, datPreviewPcSkillEffect taking the two unit ids as s16 and the 0xCA arm re-reading skills[i]. */
 #pragma opt_loop_invariants on
 /* Pick the cure skill (Posumudi or Amrita) a follower should cast on a member, -1 when none. Among the member's
  * skills looks for SKILL_POSUMUDI (0xca: returned at once when poison, bad status 0x80, is the target's only
@@ -7194,17 +7194,17 @@ short Y_Misc_ChooseFollowerCureSkill(char slotA, char slotB)
         }
         if (id == SKILL_POSUMUDI) {
             if (datGetBadStatusNoDown(pcIdB) == 0x80 && datGetPcSkillUsability((s16)rowA->charId, *entry) == 0) {
-                FUN_0017be10((s16)gFldUnitsPc[slotA].charId, pcIdB, skills[i], 0, &out0, &out1, &out2);
+                datPreviewPcSkillEffect((s16)gFldUnitsPc[slotA].charId, pcIdB, skills[i], 0, &out0, &out1, &out2);
                 return skills[i];
             }
             if (Y_Misc_CountMemberBadStatuses(slotB) > 0 && (datGetBadStatusNoDown(pcIdB) & UNIT_BADSTATUS_POISON) != 0 &&
                 datGetPcSkillUsability((s16)rowA->charId, *entry) == 0) {
-                FUN_0017be10((s16)rowA->charId, pcIdB, skills[i], 0, &out0, &out1, &out2);
+                datPreviewPcSkillEffect((s16)rowA->charId, pcIdB, skills[i], 0, &out0, &out1, &out2);
                 best = skills[i];
             }
         } else if (id == SKILL_AMRITA) {
             if (datGetBadStatusNoDown(pcIdB) != 0 && datGetPcSkillUsability((s16)rowA->charId, *entry) == 0) {
-                FUN_0017be10((s16)rowA->charId, pcIdB, *entry, 0, &out0, &out1, &out2);
+                datPreviewPcSkillEffect((s16)rowA->charId, pcIdB, *entry, 0, &out0, &out1, &out2);
                 if (Y_Misc_CountMemberBadStatuses(slotB) > 1) {
                     return *entry;
                 }
@@ -7282,14 +7282,14 @@ short Y_Misc_ChooseFollowerReviveSkill(char slotA, char slotB)
         }
         if (id == SKILL_RECARM) {
             if (datGetPcSkillUsability((s16)rowA->charId, id) == 0) {
-                FUN_0017be10((s16)rowA->charId, (s16)rowB->charId, *entry, 0, &out0, &out1, &out2);
+                datPreviewPcSkillEffect((s16)rowA->charId, (s16)rowB->charId, *entry, 0, &out0, &out1, &out2);
                 if (best != SKILL_SAMARECARM) {
                     best = *entry;
                 }
             }
         } else if (id == SKILL_SAMARECARM) {
             if (datGetPcSkillUsability((s16)rowA->charId, id) == 0) {
-                FUN_0017be10((s16)gFldUnitsPc[slotA].charId, (s16)gFldUnitsPc[slotB].charId, skills[i], 0, &out0, &out1, &out2);
+                datPreviewPcSkillEffect((s16)gFldUnitsPc[slotA].charId, (s16)gFldUnitsPc[slotB].charId, skills[i], 0, &out0, &out1, &out2);
                 return skills[i];
             }
         }

@@ -76,7 +76,7 @@ extern int sprintf(char* buffer, const char* format, ...);
  * (DatCalcSkillCard, 0x08): the narrowing to the u16 parameter is a conversion node, so retail loads it ahead of the constant arguments
  * (`lhu $a2, 8($s0)` at 0x13bec0), and h_campSkillUseSelectedOnTarget narrows its u32 id at every call (`andi $a2, $s0, 0xFFFF`). With a u16 card field neither gets
  * a conversion and the first needed the wide parameter instead (F.30). */
-s16 FUN_0017b480(u16 skillId);
+s16 datGetSkillAttrKind(u16 skillId);
 s32 datIsSkillUsableInCamp(u16 skillId);
 s32 datGetPcSkillUsability(s16 player, u16 id);
 s32 datApplyPcSkill(s16 player, s16 sourcePlayer, u16 skillId, u32 extra);

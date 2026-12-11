@@ -20,7 +20,6 @@
 
 extern f32 sinf(f32 value);
 extern f32 FUN_0052e6d8(f32 value);
-extern void sflCardCollectLeaves(void* node, void* values, s32* count);
 
 extern f32 func_0052ea18(f32 x, f32 y);
 extern f32 sqrtf(f32 value);

@@ -2153,8 +2153,8 @@ u32 h_campScrCmd_TRANSFER_MEMBER_COLLECTED_ITEMS(void)
         }
     } else {
         for (i = 0; i < 20; i++) {
-            if (func_00170a40(pcId, i) != 0 && datGetEquipPairValue(pcId, i) != 0) {
-                s32 item = func_00170a40(pcId, i);
+            if (datGetEquipPairId(pcId, i) != 0 && datGetEquipPairValue(pcId, i) != 0) {
+                s32 item = datGetEquipPairId(pcId, i);
                 count = datGetEquipPairValue(pcId, i) + datGetItemCount(PC_HERO, item);
                 if (count > 99) {
                     count = 99;

@@ -89,7 +89,7 @@ void func_0024bb30(void)
                         sflResLoadGroundRasters(H_Cdvd_ArchiveGetFile(work->archive, i, &fileSize));
                         break;
                     case 1:
-                        func_0021b4a0(H_Cdvd_ArchiveGetFile(work->archive, i, &fileSize));
+                        gcResLoadResourcePack(H_Cdvd_ArchiveGetFile(work->archive, i, &fileSize));
                         break;
                     case 2:
                         file = H_Cdvd_ArchiveGetFile(work->archive, i, &fileSize);

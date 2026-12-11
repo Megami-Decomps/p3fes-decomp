@@ -494,7 +494,7 @@ void func_0022c8a0(BppPanelWork* work)
             case 1:
                 /* Restates the default. Retail's jump table (0x007b7770) sends command 1 to a `b` stub of its own at
                  * 0x0022de14 (entry [1], 0x007b7774), not to the end of the switch as the out-of-range test does, and
-                 * the compiler only keeps such a stub for a case whose body held a statement. FUN_00360ed0 has the same
+                 * the compiler only keeps such a stub for a case whose body held a statement. evtChildNodeCompFlagHolds has the same
                  * shape (docs/matching-levers.md F.10). */
                 colorIndex = 0;
                 break;

@@ -213,7 +213,7 @@ Keep the best source and reducer evidence when the remaining mismatch is proven 
 - `scrStartScript2`: Enum-local, no-temporary, and typed-enum-field switch forms either remain
   semantic-PCode-identical or diverge at `codegen_entry`, but all produce the same final object hash.
   Retail's case-constant register preloads remain source-unreachable.
-- `FUN_00172e50` (`datSocial.c`): After correcting the free-slot money store and unsigned cap assert,
+- `datRegisterDayEvent` (`datSocial.c`): After correcting the free-slot money store and unsigned cap assert,
   the range guard still differs. Retail uses `slti $v1` plus `bnez`; clean C lowers the same
   predicate through the `$at` pseudo with opposite branch polarity.
 

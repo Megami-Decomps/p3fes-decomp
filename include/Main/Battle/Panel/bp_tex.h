@@ -84,7 +84,7 @@ void sflCardApplyGlobalAlpha(f32 amount, void* node);
 u32 sflCardHasPendingNode(void);
 void sflCardUpdateNode(struct SflCardNode* node);
 void sflCardCollectLeafPos(struct SflCardNode* node, struct SflResultPanel** panels, s32* count);
-void sflCardCollectLeaves(void* node, void* values, s32* count);
+void sflCardCollectLeaves(struct SflCardNode* node, struct SflCardNode** leaves, s32* count);
 void sflCardBuildPosition(f32* output, u32 index, void* source, u32 count);
 void sflCardBuildFixedPosition(f32* output, void* source);
 void bcmPanelInit(void* work);

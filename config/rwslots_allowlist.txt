@@ -25,5 +25,5 @@ src/Main/Battle/Result/br_root.c | 001f07a0 | drawQuad | measured: macro form nd
 src/Main/Social/bi_main.c | 00241910 | setOverlayState | measured: macro form nd 11 (setRenderState)
 src/Main/Social/sfl_ground.c | 0023c8c0 | DAT_0096009c | measured: the table read stays with setState (see setState; rwGlobals.device.fpIm2DRenderTriangle)
 src/Main/Social/sfl_ground.c | 0023c8c0 | setState | measured: macro form nd 233 (draws as macros 106, both 223) (setRenderState)
-src/Main/Social/sfl_ground.c | file scope | DAT_0096009c | measured: declaration of the table func_0023c8c0 reads (rwGlobals.device.fpIm2DRenderTriangle)
+src/Main/Social/sfl_ground.c | file scope | DAT_0096009c | measured: declaration of the table sflGroundDrawBanner reads (rwGlobals.device.fpIm2DRenderTriangle)
 src/h_cutin.c | 00114450 | nearZ | measured: macro form nd 899 (zBufferNear)

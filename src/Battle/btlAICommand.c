@@ -25,7 +25,7 @@
 #include "GameIds/btlCommandIds.h"
 /* Old-style on purpose: the skill-slot count is the constant 8 (datCalc.c defines it with no parameter) and retail's call sites here still pass the
  * unit's DatUnit*, which a prototype rejects. */
-extern u32 datCalc00308ba0();
+extern u32 datCalcGetUnitSkillSlotCount();
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 
 
@@ -77,7 +77,7 @@ typedef struct FormationUpdateResult {
   u32 value4;
 } FormationUpdateResult;
 extern u32 func_003005e0();
-extern u32 func_00301ca0();
+extern u32 datCalcHasBuffStates();
 #pragma ali08860
 typedef s32 (*BtlAiConditionTest)(BtlAction* action, u32 conditionValue);
 
@@ -426,7 +426,7 @@ u32 btlCond_MYATTRSKIL(BtlAction* action, u32 option)
     if (current == option) {
         result = 1;
     } else {
-        count = (u16)datCalc00308ba0(unit->datUnit);
+        count = (u16)datCalcGetUnitSkillSlotCount(unit->datUnit);
         skills = datCalcGetUnitSkills(unit->datUnit);
         index = 0;
         count = (u16)count;
@@ -494,7 +494,7 @@ u32 btlAICommandNomalCheck(BtlAction* action, s32 element, int flag)
                 return 0;
             }
         } else {
-            skillCount = (u16)datCalc00308ba0(unit->datUnit);
+            skillCount = (u16)datCalcGetUnitSkillSlotCount(unit->datUnit);
             skills = datCalcGetUnitSkills(unit->datUnit);
             index = 0;
             skillCount = (u16)skillCount;
@@ -508,7 +508,7 @@ u32 btlAICommandNomalCheck(BtlAction* action, s32 element, int flag)
             }
         }
     }
-    return !((FUN_0030b4b0(unit->datUnit, element) & (AFFINITY_NULL | AFFINITY_REPEL | AFFINITY_ABSORB)) != 0);
+    return !((datCalcGetUnitElementAffinity(unit->datUnit, element) & (AFFINITY_NULL | AFFINITY_REPEL | AFFINITY_ABSORB)) != 0);
 }
 #pragma pop
 
@@ -634,7 +634,7 @@ u32 btlCond_ENOVERLV(BtlAction *action, u32 levelGap)
 
 u32 btlCond_MYHOJO(BtlAction* action, u32 selector)
 {
-  return func_00301ca0(action->unit->datUnit) != 0;
+  return datCalcHasBuffStates(action->unit->datUnit) != 0;
 }
 
 // FUN_002C3430
@@ -1391,7 +1391,7 @@ s32 func_002c5030(BtlAction* action, BtlAction* target, s32 mode, s32 flag)
         candidates[0] = 0;
         count++;
     }
-    skillCount = (u16)datCalc00308ba0(unit->datUnit);
+    skillCount = (u16)datCalcGetUnitSkillSlotCount(unit->datUnit);
     skills = datCalcGetUnitSkills(unit->datUnit);
     index = 0;
     skillCount = (u16)skillCount;
@@ -1468,7 +1468,7 @@ s32 func_002c5380(BtlAction* action, BtlAction* target, s32 element, s32 flag)
     kind = -1;
     count = 0;
     unit = action->unit;
-    skillCount = datCalc00308ba0(unit->datUnit);
+    skillCount = datCalcGetUnitSkillSlotCount(unit->datUnit);
     skills = datCalcGetUnitSkills(unit->datUnit);
     if (datCalcIsDead(target->unit->datUnit, 0) != 0) {
         kind = 0;
@@ -1815,7 +1815,7 @@ s32 func_002c5fc0(BtlAction* action, BtlAction* target, s32 element, s32 flag)
         candidates[0] = 0;
         count++;
     }
-    skillCount = (u16)datCalc00308ba0(unit->datUnit);
+    skillCount = (u16)datCalcGetUnitSkillSlotCount(unit->datUnit);
     skills = datCalcGetUnitSkills(unit->datUnit);
     index = 0;
     skillCount = (u16)skillCount;

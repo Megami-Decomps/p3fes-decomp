@@ -357,7 +357,7 @@ static void hmallocApplyCarryOverImport(void)
             memset(&persona, 0, sizeof(persona));
             datPersonaInit(&persona, source->id);
             persona.flags |= 1;
-            FUN_0017cd30(&persona);
+            datRegisterInCompendium(&persona);
         }
     }
 }

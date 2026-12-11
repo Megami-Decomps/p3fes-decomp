@@ -1065,9 +1065,9 @@ void* scrGetUserData(void)
 
 
 
-int FUN_001717c0(s32 socialLink);
+int datIsSocialLinkReversedOrPending(s32 socialLink);
 
-void FUN_00173040(s32 slot);
+void datClaimDayEventRewards(s32 slot);
 
 
 
@@ -1090,7 +1090,7 @@ u32 scrComuStartSocialLink(void)
     s32 socialLink;
 
     socialLink = scrGetIntPara(0);
-    func_0016dfb0(socialLink);
+    datStartSocialLink(socialLink);
     return 1;
 }
 
@@ -1111,7 +1111,7 @@ typedef struct
 {
     u8 unkData[12]; // 0x00
     u32 eventId;    // 0x0c
-    u32 variantId;  // 0x10. Variant id: the event reader's variantId (the prompt entry's arg / the output of FUN_003bffa0)
+    u32 variantId;  // 0x10. Variant id: the event reader's variantId (the prompt entry's arg / the output of comuTimerFindSchoolSceneEvent)
     u32 subVariantId; // 0x14. The event reader's sub-variant id
 } ScrComuEventReq;
 

@@ -5,7 +5,7 @@
 #include "temporary.h"
 #include "Main/Battle/Data/datCalc.h"
 extern u8 gp0xffff9918[8];
-extern u32 datCalcGetTotalStat(void* calc, u32 field);
+extern u32 datCalcGetTotalStat(DatUnit* unit, u32 field);
 
 // FUN_0029a250
 static u32 btlOrderRemoveAction(BtlAction** actions, u32 arrSize, BtlAction* action)

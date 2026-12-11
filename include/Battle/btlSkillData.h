@@ -77,7 +77,7 @@ typedef struct BtlSkillData
     u8 type;        // 0x18
     u8 statusRate;  // 0x19. Base chance in percent of the bad status the skill inflicts: 100 or more always lands, otherwise datScriptRunFormula's formula decides (datCalcRollBadStatus; damage-formula term 18)
     u8 unk_1a[2];
-    u32 badStatusMask; // 0x1c. Bad-status set as UNIT_BADSTATUS_* bits (low 24 bits): inflicted by type 1 skills (type 3 picks one bit at random), cured by type 2 skills; a type 1 skill with the DEAD bit is an instant-death skill (btlTargetCalcActionResults, FUN_0030af00)
+    u32 badStatusMask; // 0x1c. Bad-status set as UNIT_BADSTATUS_* bits (low 24 bits): inflicted by type 1 skills (type 3 picks one bit at random), cured by type 2 skills; a type 1 skill with the DEAD bit is an instant-death skill (btlTargetCalcActionResults, datCalcCanKnockDown)
     u32 conditions; // 0x20 bitmask checked against each target's resist flags
     u8 unk_24;      // 0x24
     u8 critRate;    // 0x25. Percent chance of a critical: 0 never rolls one, 100 always (datCalcRollHitKind), damage term 20

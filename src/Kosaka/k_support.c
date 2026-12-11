@@ -73,7 +73,7 @@ extern const char D_00679A4A[];
 extern s32 K_FldFrame_StartEplSlot(KwlnTask* task, void* data);
 extern void K_FldFrame_SetEplSlotStatus(KwlnTask* task, s32 index, u16 value);
 extern RwMatrix* func_004c2fb0(RwMatrix* matrixOut, RwMatrix* matrixIn);
-extern u16 func_002ffb00(DatUnitGenusBase* genus);
+extern u16 datUnitUpdatePcFatigue(DatUnitGenusBase* genus);
 
 
 

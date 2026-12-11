@@ -195,8 +195,8 @@ extern u32 sNewCycleCarryOverFlagIds[]; // 005e4f60
 extern const u16 D_005E4F40[];
 extern const u16 sInitialPersonaIdsJourney[]; // 005e4f20
 
-u32 func_0017d7b0(void);
-u32 func_001755c0(void);
+u32 datGetNewGameCycle(void);
+u32 datPersonaGetStockCapacityTier(void);
 extern void func_00505e48(const char* message, ...);
 void func_00540ea8(void);
 void datInitDefaultOptions(void);
@@ -275,13 +275,13 @@ void K_VPad_CaptureScreenshotToHost(void);
 void h_permixefcLoadPartyPanelResources(void);
 void h_permixefcLoadAreaPanelResource(void);
 void AfPackCreateAfterEffectRenderTask(void);
-void func_0020c8d0(void);
+void gcmBuildTileIndices(void);
 void btlBootInit(void);
 void mdlClearListTails(void);
 void mdlEffectInit(void);
 void func_003b4ee0(void);
 void MT_SceneFunc_LoadIconEffects(void);
-void func_003bd280(void);
+void Comu_LoadTableBinFile(void);
 void func_004ba2a0(void);
 void func_004bad50(void);
 void kwlnPrintStreamError(void* unused, char* value);
@@ -317,7 +317,7 @@ void kwlnInitGameData()
     H_Dbprt_Flush();
     datSetMoney(0);
     datCompendiumInit();
-    func_0017d7c0(0);
+    datSetNewGameCycle(0);
     datPersonaClearHeroName();
 
     for (i = 1; i < 11; i++)
@@ -559,7 +559,7 @@ void kwlnResetGameDataForNewCycle(void)
     } while (copyCount > 0);
 
     savedAuxValue = datGetAuxData(0x2f);
-    func_0017d7c0(func_0017d7b0() + 1);
+    datSetNewGameCycle(datGetNewGameCycle() + 1);
 
     for (i = 0; i < FLG_OPT_COUNT; i++)
     {
@@ -578,7 +578,7 @@ void kwlnResetGameDataForNewCycle(void)
     datClearRequestSlots();
     datClearSocialLinkDates();
 
-    savedHeroPersona = func_001755c0() & 0xffff;
+    savedHeroPersona = datPersonaGetStockCapacityTier() & 0xffff;
     datInitPersona(PC_HERO);
     datPersonaSetPcPersona(1, sInitialPersonaIdsJourney[0]);
     datSetPhysicalCondition(PC_HERO, 0);
@@ -698,7 +698,7 @@ void kwlnResetGameDataForNewCycle(void)
         datSetFlag(preservedFlagIds[i], preservedFlagValues[i]);
     }
 
-    func_001754a0(savedHeroPersona);
+    datPersonaSetStockCapacityTier(savedHeroPersona);
     datSetFlag(0x1310, 1);
     datSetFlag(FLG_HERO_DIED, 1);
     datSetAuxData(0x2f, savedAuxValue);
@@ -1060,7 +1060,7 @@ void kwlnInitSubsystems()
     MT_SceneFunc_LoadIconEffects();
     func_003b4ee0();
     mtMiscCreateKomaManagerTask(NULL);
-    func_003bd280();
+    Comu_LoadTableBinFile();
     K_FldFilter_Init();
     K_Support_LoadFieldIconTextures();
     K_Data_StartSoundStreamLoad();
@@ -1080,7 +1080,7 @@ void kwlnInitSubsystems()
     datSetAuxData(0x3f, 0);
     datClearRequestSlots();
     datLoadHelpAndItemTables();
-    func_0020c8d0();
+    gcmBuildTileIndices();
     Y_Misc_LoadSmapTextures();
     bsRootInit();
 }

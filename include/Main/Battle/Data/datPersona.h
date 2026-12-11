@@ -17,8 +17,8 @@ typedef struct DatPersonaPartyLearnTable
 
 typedef char DatPersonaPartyLearnTable_size_must_be_0x26e[sizeof(DatPersonaPartyLearnTable) == 0x26e ? 1 : -1];
 
-/* Shared backing table pointer; its consumers currently use two equivalent record types. */
-extern void* gDatPersonaPartyLearnTable;
+/* Shared backing table pointer: one DatPersonaPartyLearnTable row per party / scenario persona (ids 0xc0..0xdf); BrDataPartyLearnTable is the same type. */
+extern DatPersonaPartyLearnTable* gDatPersonaPartyLearnTable;
 
 /* Experience needed for levels 2..99 of the party personas: nine curves of 98 entries. */
 typedef u32 DatPersonaExpCurve[98];
@@ -41,8 +41,8 @@ void datPersonaRollLevelUps(DatPersonaWork* persona, DatPersonaLevelUpResult* le
 void datPersonaApplyLevelUps(DatPersonaWork* persona, DatPersonaLevelUpResult* levelUps);
 u16* datPersonaGetSkills(DatPersonaWork* persona);
 u16* datPersonaGetSkillsByPcId(u16 pcId);
-u8 func_00173510(u16 pcId, u16 statId);
-u8 FUN_00173780(u16 heroPersonaIdx, u16 statId);
+u8 datPersonaGetNaturalStatByPcId(u16 pcId, u16 statId);
+u8 datPersonaGetHeroPersonaStatWithEquipment(u16 heroPersonaIdx, u16 statId);
 u8 datPersonaGetStatWithEquipmentByPcId(u16 pcId, u16 statId);
 u8 datPersonaGetTotalStat(DatPersonaWork* persona, u16 statId);
 u16 datPersonaGetEquippedHeroPersonaId(void);
@@ -85,9 +85,9 @@ void datBuildPersonaDisplayName(void);
 void datPersonaInit(DatPersonaWork* persona, u16 personaId);
 s16 datPersonaGetEquippedHeroPersonaSlot(void);
 
-void func_001754a0(u32 mode);
+void datPersonaSetStockCapacityTier(u32 mode);
 
-u32 FUN_00176600(DatPersonaWork* persona);
+u32 datPersonaGetHeartItemState(DatPersonaWork* persona);
 
 s32 FUN_001770D0(u16 personaId, u16 skillId);
 

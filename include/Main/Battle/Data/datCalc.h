@@ -79,7 +79,7 @@ u32 datCalcGetHeldWeaponType(DatUnit* unit);
 s32 datCalcIsDead(const DatUnit* unit, s32 hpDelta);
 u32 datCalcIsLowHp(DatUnit* unit);
 u32 datCalcIsWeaponSkill(u16 skillId);
-u32 FUN_00300e90(DatUnit* unit, u16 skillId);
+u32 datCalcHasBarrierAgainstSkill(DatUnit* unit, u16 skillId);
 u32 datCalcUnpackAffinity(u16 applyHardMode, u16 packedWord);
 s16 datCalcGetSkillAttribute(DatUnit* unit, u16 skillId);
 u16* datCalcGetUnitSkills(DatUnit* unit);
@@ -95,24 +95,24 @@ typedef struct DatCalcRecipeRow
     u16 second; // 0x04
 } DatCalcRecipeRow;
 extern DatCalcRecipeRow* gDatFusionSpellRecipes; // 007ce3fc. Not const, measured: a const pointee costs func_002e3d50 16 edit words
-const DatCalcRecipeRow* FUN_0030c220(u16 skillId);
-u32 FUN_0030af00(DatUnit* attacker, DatUnit* target, u16 skillId, u16 flags, u16 mode);
+const DatCalcRecipeRow* datCalcGetFusionSpellRecipe(u16 skillId);
+u32 datCalcCanKnockDown(DatUnit* attacker, DatUnit* target, u16 skillId, u16 flags, u16 mode);
 u32 datCalcCheckKnockDown(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outcome, u16 hitKind, u32 options);
 /* Skill result pipeline of the battle target code (btlTargetCalcActionResults). Retail's caller sets one argument register more than the
  * definitions of datCalcRollHitKind, datCalcCheckKnockDown and datCalcRollStumbleOnMiss read (the extra ones are named `options` / `hitKind`). */
 u32 datCalcGetSkillCost(DatUnit* unit, u16 skillId);
 u16 datCalcGetSkillCostType(DatUnit* unit, u16 skillId);
 u32 datCalcGetSkillUsability(DatUnit* unit, u16 skillId);
-u32 FUN_00306bc0(u16 skillId, DatUnit* attacker, DatUnit* target, u32 mode, u32* outPhys, u32* outMagic, u32* outSpecial);
+u32 datCalcPreviewSkillEffect(u16 skillId, DatUnit* attacker, DatUnit* target, u32 mode, u32* outPhys, u32* outMagic, u32* outSpecial);
 u8 FUN_00308fd0(DatUnit* unit, u16 effect);
 s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 options);
 s32 datCalcRollHitKind(DatUnit* source, DatUnit* target, u16 skillId, u16 outcome, u32 options);
 u32 datCalcRollStumbleOnMiss(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outcome, u16 hitKind, u32 options);
-u32 FUN_00306020(u16 skillId, DatUnit* attackerUnit, DatUnit* targetUnit, u16 outcome, u16 hitKind, u32 options);
-s16 FUN_0030b640(DatUnit* unit, u16 skillId);
+u32 datCalcRollInflictedBadStatus(u16 skillId, DatUnit* attackerUnit, DatUnit* targetUnit, u16 outcome, u16 hitKind, u32 options);
+s16 datCalcRollInstantKillGuard(DatUnit* unit, u16 skillId);
 u8 datCalcRollHitCount(DatUnit* unit, u16 skillId, u16 effect);
-u32 FUN_00306510(u16 skillId, DatUnit* attacker, DatUnit* target, u16 mode, u16 hitKind, u32 options);
-u32 FUN_00306610(u16 skillId, DatUnit* user, DatUnit* target, u32 extra);
+u32 datCalcRollCureBadStatus(u16 skillId, DatUnit* attacker, DatUnit* target, u16 mode, u16 hitKind, u32 options);
+u32 datCalcApplySkillOutsideBattle(u16 skillId, DatUnit* user, DatUnit* target, u32 extra);
 u32 datCalcWouldSkillHaveEffect(u16 skillId, DatUnit* user, DatUnit* target, u32 extra);
 
 s32 datCalcIsSkillUsableInCamp(u16 skillId);
@@ -123,26 +123,26 @@ u32 datCalcIsSpecialItem(u16 item);
 u16 FUN_00308a80(DatUnit* unit);
 s32 datCalcAddHp(DatUnit *unit, s32 hpDelta);
 s32 datCalcAddSp(DatUnit *unit, s32 spDelta);
-u8 FUN_003093a0(DatUnit* unit);
+u8 datCalcGetWeaponAttackVariant(DatUnit* unit);
 u32 datCalcEnemyHasTableFlag(DatUnit* unit);
 void datCalcApplyBuffClearQueue(DatUnit* unit);
 s8 datCalcFindExpiredBuff(DatUnit* unit);
 void datCalcClearAllBuffs(DatUnit* unit);
-u8 FUN_00308f80(DatUnit* unit);
+u8 datCalcGetWeaponHitCount(DatUnit* unit);
 u32 datCalcGetEnemyExperience(DatUnit* unit);
 u16 datCalcRollEnemySpoils(DatUnit* unit, s32* outFlag);
-void FUN_00302380(DatUnit* unit, u32 mask, s8 delta);
+void datCalcAddBuffLevelsByMask(DatUnit* unit, u32 mask, s8 delta);
 s32 datCalcIsFusionSpell(u16 skillId);
 u16 datCalcGetAttackSkillId(DatUnit* unit);
 void datCalcClearBuff(DatUnit* unit, u32 buffIndex);
 u16 datCalcGetSkillCardSkillId(u16 itemId);
-u32 FUN_00301ca0(DatUnit* unit, u32 flags);
+u32 datCalcHasBuffStates(DatUnit* unit, u32 flags);
 
 u32 datCalcUnitHasItem(DatUnit* unit, s16 itemId);
 
 void* datCalcGetAvailableFusionSpell(void);
 
-u32 FUN_0030c2a0(DatUnit* unit);
+u32 datCalcRollEscape(DatUnit* unit);
 
 const char* datCalcGetArcanaName(u8 index);
 

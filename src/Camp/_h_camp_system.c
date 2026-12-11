@@ -45,7 +45,7 @@ u32 h_campIsSocialLinkAvailable(s32 first, s32 second)
         }
     }
     for (index2 = 0; index2 < 0x100; index2++) {
-        socialEntry = FUN_0017ae30(index2);
+        socialEntry = datGetSocialLinkDate(index2);
         if (socialEntry->month == 0) {
             break;
         }
@@ -1849,7 +1849,7 @@ u32 h_campSystemUpdateConfigRecords(CampMenuDrawItem* items, MaestroBlobNode** r
 }
 
 /* Fusion-spell list draw callback (one mode per draw record: recipe panel, flag-gated list rows, scroll bar, cursor). scroll is
- * the first visible spell, cursor the row under it; spell n's unlock flag is FLG_FUSION_SPELL_FIRST + n and its recipe row FUN_0030c220.
+ * the first visible spell, cursor the row under it; spell n's unlock flag is FLG_FUSION_SPELL_FIRST + n and its recipe row datCalcGetFusionSpellRecipe.
  * measured: scoped opt_lifetimes 3 edits -> 0 (case 3's sprite shares the cursor's register as in retail). */
 #pragma push
 #pragma opt_lifetimes on
@@ -1884,7 +1884,7 @@ void h_campSystemDrawFusionSpellRecord(CampMenuDrawItem* item, MaestroBlobNode**
             color = shade | 0xffffff00u;
             frFontDrawText((s32)(68.0f + item->x - 33.0f), (s32)(2.0f + (96.0f + item->y - 87.0f)), item->scale, color, 6,
                          1, text, FRFONT_ALIGN_MIDDLE, 0);
-            recipe = FUN_0030c220((u16)spell);
+            recipe = datCalcGetFusionSpellRecipe((u16)spell);
             sprintf(text, sCampHpNameFormat, datPersonaGetRow(recipe->first));
             frFontDrawText((s32)(68.0f + item->x - 33.0f), (s32)(3.0f + (122.0f + item->y - 87.0f)), item->scale, color,
                          10, 1, text, FRFONT_ALIGN_MIDDLE, 0);
@@ -2164,7 +2164,7 @@ void h_campSystemDrawQuestRecord(CampMenuDrawItem* item, MaestroBlobNode** resou
                     }
                     {
                         s32 slotId = *slot;
-                        dat0017c6c0((s32)textX, (s32)(textY - 2.0f), (s32)item->scale,
+                        datDrawRequestHelpText((s32)textX, (s32)(textY - 2.0f), (s32)item->scale,
                                     rowTextShade, 1, 6, slotId);
                     }
                 } else {
@@ -2235,7 +2235,7 @@ void h_campSystemDrawQuestRecord(CampMenuDrawItem* item, MaestroBlobNode** resou
                     }
                     {
                         s32 slotId = *slot;
-                        dat0017c6c0((s32)textX, (s32)(textY - 2.0f), (s32)item->scale,
+                        datDrawRequestHelpText((s32)textX, (s32)(textY - 2.0f), (s32)item->scale,
                                      rowTextShade, 1, 10, slotId);
                     }
                 }
@@ -2259,7 +2259,7 @@ void h_campSystemDrawQuestRecord(CampMenuDrawItem* item, MaestroBlobNode** resou
         slot = datGetRequestSlotValue(questSlot);
         if (slot != NULL) {
             s32 slotId = *slot;
-            dat0017c6e0((s32)item->x, (s32)(item->y - 2.0f - 3.0f), (s32)item->scale,
+            datDrawRequestHelpTextNoAlloc((s32)item->x, (s32)(item->y - 2.0f - 3.0f), (s32)item->scale,
                         textShade | 0xffffff00U, 1, 10, slotId);
         }
         break;
@@ -2561,7 +2561,7 @@ void h_campSystemDrawCalendarRecord(CampMenuDrawItem* item, MaestroBlobNode** re
             }
         }
         for (j = 0; j < 0x100; j++) {
-            const DatSocialLinkDate* event = FUN_0017ae30(j);
+            const DatSocialLinkDate* event = datGetSocialLinkDate(j);
             if (event->month == 0) {
                 break;
             }
@@ -3337,7 +3337,7 @@ void h_campSkillBuildEntryPool(CampSkillEntryPool* pool)
                                 pool->items[index].skillId = persona->skills[slot];
                                 pool->items[index].personaIndex = personaIndex;
                                 pool->items[index].personaId = persona->id;
-                                if (FUN_0017b480(persona->skills[slot]) != 2) {
+                                if (datGetSkillAttrKind(persona->skills[slot]) != 2) {
                                     switch (datGetPcSkillCostType(1, persona->skills[slot]) & 0xffff) {
                                     case 1:
                                         pool->items[index].spCost = 0;
@@ -3361,7 +3361,7 @@ void h_campSkillBuildEntryPool(CampSkillEntryPool* pool)
                         pool->items[count].skillId = persona->skills[slot];
                         pool->items[count].personaIndex = personaIndex;
                         pool->items[count].personaId = persona->id;
-                        if (FUN_0017b480(persona->skills[slot]) != 2) {
+                        if (datGetSkillAttrKind(persona->skills[slot]) != 2) {
                             switch (datGetPcSkillCostType(1, persona->skills[slot]) & 0xffff) {
                             case 1:
                                 pool->items[index].spCost = 0;
@@ -4526,7 +4526,7 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
                     u32 skillId = pool->items[index].skillId;
                     s16 priorPersona = gGlobalWork.heroPersona.equippedPersona;
                     datPersonaSetEquippedHeroPersona((s16)pool->items[index].personaIndex);
-                    if (FUN_0017b480(skillId) != 2 && datGetPcSkillUsability(1, skillId) == 0 &&
+                    if (datGetSkillAttrKind(skillId) != 2 && datGetPcSkillUsability(1, skillId) == 0 &&
                         datIsSkillUsableInCamp(skillId) == 1) {
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                         work->selectedKind = datGetSkillKind(skillId);

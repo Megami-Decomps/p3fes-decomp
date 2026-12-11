@@ -42,7 +42,7 @@ static const BrpBirthVec sBrpBirthTiltAxis = {0.0f, 1.0f, 0.0f};   // 0068e918
 extern void sflGroundDraw(void);
 extern void sflDataSetupFramePanel(void* frame);
 extern void sflDataSetupLayoutPanel(void* frame);
-extern void func_0020c590(void* frame, u16 value);
+extern void pscModelSetPersonaSpriteId(void* frame, u16 value);
 extern void pscModelDraw(void* frame);
 extern void gcResRequestPersonaCardTexture(s32 value);
 extern void FUN_0034fcf0(void* resource);
@@ -84,15 +84,15 @@ void func_0024a870(void)
     case 0:
         sflDataSetupLayoutPanel(&work->frame);
         frame = &work->frame;
-        func_0020c590(frame, work->date);
+        pscModelSetPersonaSpriteId(frame, work->date);
         break;
     case 1:
         sflDataSetupFramePanel(&work->frame);
         frame = &work->frame;
-        func_0020c5f0(frame, 0, 0xE);
+        pscModelSetSuitSpriteId(frame, 0, 0xE);
         break;
     }
-    func_0020cd50(frame, work->unk_61c);
+    pscModelSetSpriteMesh(frame, work->unk_61c);
 
     work->cameraPos[0] = 500.0f;
     work->cameraPos[1] = 100.0f;
@@ -188,7 +188,7 @@ void func_0024ac90(void)
     sflGroundShutdown();
     sflResShutdown();
     func_0024ba50();
-    func_0021a1b0();
+    gcResShutdown();
     if ((work->flags & 0x10) != 0)
     {
         FUN_0034fcf0(work->objects[0]);

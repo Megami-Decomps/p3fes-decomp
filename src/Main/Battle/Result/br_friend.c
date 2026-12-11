@@ -59,7 +59,7 @@ extern void sflPselShutdown(void);
 extern void sflScriptClearWork(void);
 extern void sflDataSetupLayoutPanel(void *);
 extern void sflDataSetupFramePanel(void *);
-extern void func_0020c5f0(void *, u32, u32);
+extern void pscModelSetSuitSpriteId(void *, u32, u32);
 extern void func_0024fd80(void *);
 extern void pscModelSetSpriteScale(void *, const f32 *);
 extern void pscModelSetSpriteRotation(void *, const f32 *);
@@ -71,7 +71,7 @@ extern void sflResRequestBaseArchive(void);
 extern u32 gcResHasPendingRequests(void);
 extern void *sflResGetBaseDataFile(s32);
 extern void datSetMoney(u32);
-extern u32 sflCard00259380(void);
+extern u32 sflCardIsExiting(void);
 extern void sflResRequestTutorialArchive(void);
 /* Retail's calls in this unit (func_001fb130, func_001fb1b0, brfAddFriendExperience) hand datPersonaGetByPcId the caller's
  * register at full width: no `andi $a0, $a0, 0xffff` before the jal, and some pass no argument at all (a0 is still the
@@ -451,7 +451,7 @@ void func_001fa4f0(u32 pcId)
             if (originalSlots & (1 << EQUIPMENT_TYPE_WEAPON)) {
                 destination = datGetEquipmentIdx(member, EQUIPMENT_TYPE_WEAPON);
                 if (func_00177ca0(partyIndex, EQUIPMENT_TYPE_WEAPON)) {
-                    func_00177b90(pcId, EQUIPMENT_TYPE_WEAPON, destination);
+                    datSaveWornEquipment(pcId, EQUIPMENT_TYPE_WEAPON, destination);
                     func_00177c50(partyIndex, destination);
                 }
                 datSetEquipmentRecord(member, destination, &record);
@@ -474,7 +474,7 @@ void func_001fa4f0(u32 pcId)
             if (originalSlots & (1 << EQUIPMENT_TYPE_ARMOR)) {
                 destination = datGetEquipmentIdx(member, EQUIPMENT_TYPE_ARMOR);
                 if (func_00177ca0(partyIndex, EQUIPMENT_TYPE_ARMOR)) {
-                    func_00177b90(pcId, EQUIPMENT_TYPE_ARMOR, destination);
+                    datSaveWornEquipment(pcId, EQUIPMENT_TYPE_ARMOR, destination);
                     func_00177c50(partyIndex, destination);
                 }
                 datSetEquipmentRecord(member, destination, &record);
@@ -497,7 +497,7 @@ void func_001fa4f0(u32 pcId)
             if (originalSlots & (1 << EQUIPMENT_TYPE_BOOTS)) {
                 destination = datGetEquipmentIdx(member, EQUIPMENT_TYPE_BOOTS);
                 if (func_00177ca0(partyIndex, EQUIPMENT_TYPE_BOOTS)) {
-                    func_00177b90(pcId, EQUIPMENT_TYPE_BOOTS, destination);
+                    datSaveWornEquipment(pcId, EQUIPMENT_TYPE_BOOTS, destination);
                     func_00177c50(partyIndex, destination);
                 }
                 datSetEquipmentRecord(member, destination, &record);
@@ -521,7 +521,7 @@ void func_001fa4f0(u32 pcId)
             if (originalSlots & (1 << EQUIPMENT_TYPE_ACCESSORY)) {
                 destination = datGetEquipmentIdx(member, EQUIPMENT_TYPE_ACCESSORY);
                 if (func_00177ca0(partyIndex, EQUIPMENT_TYPE_ACCESSORY)) {
-                    func_00177b90(pcId, EQUIPMENT_TYPE_ACCESSORY, destination);
+                    datSaveWornEquipment(pcId, EQUIPMENT_TYPE_ACCESSORY, destination);
                     func_00177c50(partyIndex, destination);
                 }
                 datSetEquipmentRecord(member, destination, &record);

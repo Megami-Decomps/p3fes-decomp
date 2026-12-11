@@ -3168,7 +3168,7 @@ u32 btlUnitUpdateModelPacket(void* work)
             case UNIT_GENUS_PS: {
                 u16 setup;
                 unit->mdl->flags &= ~MDL_FLAG_FOG;
-                setup = FUN_0017c0e0(unit->charId);
+                setup = datGetPersonaModelKind(unit->charId);
                 if (setup & 2) {
                     unit->mdl->flags |= MDL_FLAG_UNK200;
                 } else if (setup & 4) {

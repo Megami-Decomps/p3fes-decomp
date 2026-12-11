@@ -57,10 +57,10 @@ extern s16 fclShopGetRequestSortKey(s16 id);
 extern u32 fclShopRequestWantsEnemyDefeat(s16 id, s16 value);
 extern void fclShopFillStockSnapshot(s32 index, FclShopStockResult* out);
 void datApplySaveChunk(u32 saveType, u32 id, u32 size, const void* data);
-void FUN_0017a430(u32 saveType, u32 id, u32 size, const void* data);
-u32 func_0017d7b0(void);
-int FUN_0017c2f0(const void* leftArg, const void* rightArg);
-u32 FUN_0017d450(s32 index, const FclShopStockResult* fresh);
+void datApplySaveChunkToExternal(u32 saveType, u32 id, u32 size, const void* data);
+u32 datGetNewGameCycle(void);
+int datCompareRequestSlots(const void* leftArg, const void* rightArg);
+u32 datUpdateShopStockHistory(s32 index, const FclShopStockResult* fresh);
 
 
 static const s32 sDatPcSkillFlagIndices[11][2] = // 005e3840
@@ -79,7 +79,7 @@ static const s32 sDatPcSkillFlagIndices[11][2] = // 005e3840
 };
 
 
-extern u32 D_0083aa98[];
+extern u32 gNewGameCycleCount[];
 extern void* gDatChunkDestUnit;
 extern void* gDatChunkDestCompendium;
 extern void* gDatChunkDestFlags;
@@ -115,10 +115,11 @@ typedef struct DateRecord
 
 
 
+// Provisional name: what 'saved equipment' is (Aragaki's memento pieces): ran in 3 runs of the dorm event without a displayed value
 // FUN_00177A90
 
 
-void* func_00177a90(u16 pcId, s32 index)
+void* datGetSavedEquipmentPtr(u16 pcId, s32 index)
 {
     s32 adjustedPcId;
     DatPc* pc;
@@ -132,14 +133,16 @@ void* func_00177a90(u16 pcId, s32 index)
 }
 
 /* W357 pragma sweep: datBuildSaveImage default nd3325/object4636; loop_invariants on nd3322/object4636; lifetimes on nd3321/object4636; common_subs off nd3176/object4704; common+loop nd3177/object4704; common+lifetimes nd3175/object4704 retained; loop+lifetimes nd3320/object4636; all three nd3176/object4704; window 4736. */
+// Provisional name: never ran, same 'saved equipment' meaning
 // FUN_00177B50
-void func_00177b50(int pcId, int index)
+void datClearSavedEquipment(int pcId, int index)
 {
     gPcs[pcId].savedEquipments[index].id = 0;
 }
 
+// Provisional name: never ran, same 'saved equipment' meaning (called from the friend auto-equip 0x001fa4f0)
 // FUN_00177B90
-void func_00177b90(u32 pcId, int dstIndex, int srcIndex)
+void datSaveWornEquipment(u32 pcId, int dstIndex, int srcIndex)
 {
     DatPc* pcs;
     DatPc* pc;
@@ -171,7 +174,7 @@ u32 func_00177ca0(int pcId, int slot)
     return gPartyPcs[pcId].slotFlags[slot] & 1;
 }
 
-/* W357 pragma sweep: func_0017ac60 default nd121/object296; loop_invariants on nd55/object296; lifetimes on nd118/object296; loop+lifetimes nd0/object296 retained; window 304. */
+/* W357 pragma sweep: datAddSocialLinkDate default nd121/object296; loop_invariants on nd55/object296; lifetimes on nd118/object296; loop+lifetimes nd0/object296 retained; window 304. */
 // FUN_00177ce0
 void datSetEquipPresetLevel(s32 pcId, u32 level)
 {
@@ -271,7 +274,7 @@ void* datBuildSaveImage(u32 saveType, s32* outSize)
     header.fldMajor = gMtScene->fldMajorId;
     header.fldMinor = gMtScene->fldMinorId;
     header.level = datGetLevelFromExp_impl(gGlobalWork.heroStatus.exp);
-    header.cycleCount = func_0017d7b0();
+    header.cycleCount = datGetNewGameCycle();
     if (gGlobalWork.flags[152] & 0x02000000) {
         header.difficulty = 2;
     } else if (gGlobalWork.flags[152] & 0x20000) {
@@ -316,13 +319,13 @@ void* datBuildSaveImage(u32 saveType, s32* outSize)
     SAVE_CHUNK(0x19, gGlobalWork.auxData, 0x200);
     SAVE_CHUNK(0x1A, gGlobalWork.shopDelivery, 0x1c);
     SAVE_CHUNK(0x1B, gGlobalWork.requestSlots, 0x10);
-    SAVE_CHUNK(0x1C, gGlobalWork.unk_4528, 8);
+    SAVE_CHUNK(0x1C, gGlobalWork.farewellVariants, 8);
     SAVE_CHUNK(0x1D, &gGlobalWork.pairCounterSeq, 4);
     SAVE_CHUNK(0x1E, gGlobalWork.pairCounters, 0x100);
     SAVE_CHUNK(0x1F, gGlobalWork.shopStockHistory, 0x90);
     SAVE_CHUNK(0x21, gGlobalWork.personaSlotBits, 0x1a8);
     SAVE_CHUNK(0x22, &gGlobalWork.calendarWork.time, 1);
-    SAVE_CHUNK(0x23, D_0083aa98, 4);
+    SAVE_CHUNK(0x23, gNewGameCycleCount, 4);
     SAVE_CHUNK(0x24, &gGlobalWork.scenarioIndex, 4);
     for (i = 0; i < 10; i++) {
         SAVE_CHUNK(0x100 + (i << 8), &gPartyPcs[i].unk_00, 4);
@@ -355,7 +358,7 @@ void* datBuildSaveImage(u32 saveType, s32* outSize)
 #pragma pop
 
 /* Applies a loaded save image: walks its chunks (id, size, data) up to the end marker and hands each to
- * datApplySaveChunk (or FUN_0017a430 in the other-game mode), then rebuilds gDatNameWork from the hero name. */
+ * datApplySaveChunk (or datApplySaveChunkToExternal in the other-game mode), then rebuilds gDatNameWork from the hero name. */
 // FUN_00179030
 void datApplySaveImage(u32 saveType, void* stream, s32 streamSize)
 {
@@ -372,7 +375,7 @@ void datApplySaveImage(u32 saveType, void* stream, s32 streamSize)
         memcpy(&size, cursor + 4, 4);
         cursor += 8;
         if (gMcOtherGameSaveMode != 0)
-            FUN_0017a430(saveType, id, size, cursor);
+            datApplySaveChunkToExternal(saveType, id, size, cursor);
         else
             datApplySaveChunk(saveType, id, size, cursor);
         cursor += size;
@@ -535,7 +538,7 @@ void datApplySaveChunk(u32 saveType, u32 id, u32 size, const void* data)
             if (size == 0x10) memcpy(gGlobalWork.requestSlots, data, size);
             break;
         case 28:
-            if (size == 8) memcpy(gGlobalWork.unk_4528, data, size);
+            if (size == 8) memcpy(gGlobalWork.farewellVariants, data, size);
             break;
         case 29:
             if (size == 4) memcpy(&gGlobalWork.pairCounterSeq, data, size);
@@ -555,7 +558,7 @@ void datApplySaveChunk(u32 saveType, u32 id, u32 size, const void* data)
             if (size == 1) memcpy(&gGlobalWork.calendarWork.time, data, size);
             break;
         case 35:
-            if (size == 4) memcpy(D_0083aa98, data, size);
+            if (size == 4) memcpy(gNewGameCycleCount, data, size);
             break;
         case 36:
             if (size == 4) memcpy(&gGlobalWork.scenarioIndex, data, size);
@@ -744,8 +747,9 @@ void datApplySaveChunk(u32 saveType, u32 id, u32 size, const void* data)
 
 /* Chunk handler used when loading another game's save (gMcOtherGameSaveMode): only the chunks the carry-over needs are
  * copied into the gDatChunkDest* buffers. */
+// Provisional name: never ran, the 'external game' carry-over (New Game+ / The Answer import) is read from the body only
 // FUN_0017a430
-void FUN_0017a430(u32 saveType, u32 id, u32 size, const void* data)
+void datApplySaveChunkToExternal(u32 saveType, u32 id, u32 size, const void* data)
 {
     (void)saveType;
     switch (id)
@@ -931,7 +935,7 @@ void FUN_0017a430(u32 saveType, u32 id, u32 size, const void* data)
  * 22 edits). The final erase of the last date reads gGlobalWork directly, as the member form of the same object. */
 /* Appends a scheduled social link date {month, day, link id, byte} to the first free entry of calendarWork.dates. */
 // FUN_0017ac60
-void func_0017ac60(DatSocialLinkDate code)
+void datAddSocialLinkDate(DatSocialLinkDate code)
 {
     DatGlobal* global;
     s32 i;
@@ -976,10 +980,11 @@ void func_0017ac60(DatSocialLinkDate code)
 #pragma opt_loop_invariants reset
 
 #pragma push
-/* measured: FUN_0017ad90 nd 21 -> 0 (the dates base is hoisted out of the scan and coloured $a0) */
+/* measured: datRemoveLastSocialLinkDate nd 21 -> 0 (the dates base is hoisted out of the scan and coloured $a0) */
 #pragma opt_loop_invariants on
+// Provisional name: never ran, whether removing only the LAST date is what the cancel path needs
 // FUN_0017ad90
-void FUN_0017ad90(void)
+void datRemoveLastSocialLinkDate(void)
 {
     s32 i;
 
@@ -1017,14 +1022,14 @@ void datClearSocialLinkDates(void)
 }
 
 // FUN_0017ae30
-DatSocialLinkDate* FUN_0017ae30(s32 index)
+DatSocialLinkDate* datGetSocialLinkDate(s32 index)
 {
     return &gGlobalWork.calendarWork.dates[index];
 }
 /* True when the hero holds the item: id bit 15 means 'bag index'; consumables are tested by count, equipment by an
  * entry with that id in the 300-slot bag. */
 // FUN_0017ae50
-u32 FUN_0017ae50(s32 id)
+u32 datHeroOwnsItem(s32 id)
 {
     s32 i;
     DatEquipment* entries;
@@ -1051,8 +1056,9 @@ u32 FUN_0017ae50(s32 id)
     return 0;
 }
 
+// Provisional name: never ran, the MorauPresent task is its only caller, so 'give' vs 'receive a gift' is inferred
 // FUN_0017af20
-void FUN_0017af20(u16 id)
+void datGiveItem(u16 id)
 {
     DatEquipment record;
     u16* levels;
@@ -1070,8 +1076,9 @@ void FUN_0017af20(u16 id)
     }
 }
 
+// Provisional name: never ran, 'room' = a free slot among the 300 equipment slots is read from the body only
 // FUN_0017afd0
-u32 FUN_0017afd0(u16 id)
+u32 datHasRoomForItem(u16 id)
 {
     s32 i;
     DatEquipment* entries;
@@ -1088,7 +1095,7 @@ u32 FUN_0017afd0(u16 id)
 }
 
 // FUN_0017b070
-void FUN_0017b070(u16 id)
+void datTakeItem(u16 id)
 {
     u16 value = (u16)id;
 
@@ -1152,8 +1159,9 @@ void datClearCharIdBits(void)
 }
 #pragma pop
 
+// Provisional name: never ran, that the bit is the enemy-'seen' mark of the analysis record
 // FUN_0017b1e0
-void FUN_0017b1e0(u32 id)
+void datSetCharIdBit(u32 id)
 {
     s32 key = id & 0xffff;
     u32 mask = 1u << (key & 31);
@@ -1234,8 +1242,9 @@ bool datIsAffinityKnown(u16 charId, u16 element)
     return (result & mask) != 0;
 }
 
+// Provisional name: what column 1 of the skill attribute table means ('kind' is a guess, datGetSkillIconIndex returns icon 12 when it is 2)
 // FUN_0017b480
-s16 FUN_0017b480(u16 id)
+s16 datGetSkillAttrKind(u16 id)
 {
     if (id >= 0x270) K_Assert("g_data.c", 0x166b);
     return gDatSkillAttrTable[id].unk_01;
@@ -1306,7 +1315,7 @@ s32 datGetPcSkillUsability(s16 player, u16 id)
     }
 }
 
-/* Uses a skill from the camp menu: applies it from `sourcePlayer` to `player` through FUN_00306610; ids 0x19f / 0x1a9
+/* Uses a skill from the camp menu: applies it from `sourcePlayer` to `player` through datCalcApplySkillOutsideBattle; ids 0x19f / 0x1a9
  * are decided by per-member flags first. */
 // FUN_0017b860
 s32 datApplyPcSkill(s16 player, s16 sourcePlayer, u16 id, u32 extra)
@@ -1353,7 +1362,7 @@ s32 datApplyPcSkill(s16 player, s16 sourcePlayer, u16 id, u32 extra)
         right = &pcs[sourcePlayer - 2].unit;
     }
 
-    return FUN_00306610(id, left, right, extra);
+    return datCalcApplySkillOutsideBattle(id, left, right, extra);
 }
 // FUN_0017bb40
 u16 datGetSkillKind(u16 id)
@@ -1414,8 +1423,9 @@ s32 datCanPcSkillTakeEffect(s16 player, s16 sourcePlayer, u16 id, u32 extra)
 
     return datCalcWouldSkillHaveEffect(id, left, right, extra);
 }
+// Provisional name: whether 'Preview' is the full meaning (it returns the effect of a skill or card on a party member as hp / sp / status without applying it, which the heal pickers use)
 // FUN_0017be10
-void FUN_0017be10(s16 player, s16 sourcePlayer, u16 skillId, int mode, void* outPhys, void* outMagic, void* outSpecial)
+void datPreviewPcSkillEffect(s16 player, s16 sourcePlayer, u16 skillId, int mode, void* outPhys, void* outMagic, void* outSpecial)
 {
     DatUnit* left;
     DatUnit* right;
@@ -1423,11 +1433,12 @@ void FUN_0017be10(s16 player, s16 sourcePlayer, u16 skillId, int mode, void* out
     else { if ((s32)player >= 0xb) K_Assert("g_data.c", 0x2e1); left = &gPartyPcs[player - 2].unit; }
     if (sourcePlayer == 1) right = &gGlobalWork.heroUnit;
     else { if ((s32)sourcePlayer >= 0xb) K_Assert("g_data.c", 0x2e1); right = &gPartyPcs[sourcePlayer - 2].unit; }
-    FUN_00306bc0(skillId, left, right, mode, outPhys, outMagic, outSpecial);
+    datCalcPreviewSkillEffect(skillId, left, right, mode, outPhys, outMagic, outSpecial);
 }
 
+// Provisional name: never ran, ids 0x1bf..0x1cf as the stat-boost skill cards come from a table, no item of that kind was used
 // FUN_0017BF70
-u32 dat0017bf70(u16 id)
+u32 datIsStatBoostSkill(u16 id)
 {
     if (id < 0x1bf)
     {
@@ -1439,8 +1450,9 @@ u32 dat0017bf70(u16 id)
 
 /* Amount that stat-boost skill 0x1bf..0x1cf adds to persona stat `field` (gDatEffectStatBonusRows); 0 for other ids;
  * asserts field < 5. */
+// Provisional name: never ran, which stat column each index selects
 // FUN_0017bfa0
-u8 FUN_0017bfa0(s32 id, s32 field)
+u8 datGetStatBoostAmount(s32 id, s32 field)
 {
     u8 checkedField = field;
     u32 inRange;
@@ -1469,8 +1481,9 @@ u8 FUN_0017bfa0(s32 id, s32 field)
 }
 
 /* Removing this loses datCountRequests (MATCH nd0 -> MISMATCH nd21) - measured W161. */
+// Provisional name: whether 'full heal' is exact (it is used only to split Diarahan-type skills out of the heal candidates, pbUseBestHealSkill: healing[] vs other[])
 // FUN_0017c070
-u32 FUN_0017c070(u16 id)
+u32 datIsFullHealSkill(u16 id)
 {
     u32 result;
 
@@ -1484,7 +1497,7 @@ u32 FUN_0017c070(u16 id)
 }
 
 // FUN_0017c0e0
-u32 FUN_0017c0e0(u32 id)
+u32 datGetPersonaModelKind(u32 id)
 {
     u16 flags;
     u32 valid = id < 0x100;
@@ -1546,8 +1559,9 @@ void datClearRequestSlots(void)
 
 #pragma pop
 
+// Provisional name: never ran as a named call (a qsort callback), the sort key fclShopGetRequestSortKey(requestId) is not decoded
 // FUN_0017c2f0
-int FUN_0017c2f0(const void* leftArg, const void* rightArg)
+int datCompareRequestSlots(const void* leftArg, const void* rightArg)
 {
     const u32* left = leftArg;
     const u32* right = rightArg;
@@ -1557,10 +1571,10 @@ int FUN_0017c2f0(const void* leftArg, const void* rightArg)
 }
 
 #pragma opt_loop_invariants on
-/* Compacts and sorts the four request slots: copies them, collects the non-empty ones, sorts them with FUN_0017c2f0 and
+/* Compacts and sorts the four request slots: copies them, collects the non-empty ones, sorts them with datCompareRequestSlots and
  * writes them back. */
 // FUN_0017c350
-void FUN_0017c350(void)
+void datSortRequestSlots(void)
 {
     DatRequestSlot* source;
     DatRequestSlot** sorted;
@@ -1580,7 +1594,7 @@ void FUN_0017c350(void)
     }
     if (count != 0)
     {
-        qsort(sorted, count, 4, FUN_0017c2f0);
+        qsort(sorted, count, 4, datCompareRequestSlots);
         count = 0;
         while (count < 4)
         {
@@ -1596,7 +1610,7 @@ void FUN_0017c350(void)
 }
 #pragma opt_loop_invariants reset
 
-/* measured: FUN_0017c4e0 nd 97 -> 0 with opt_loop_invariants on at the default optimisation level: the work base is hoisted and the
+/* measured: datAddRequest nd 97 -> 0 with opt_loop_invariants on at the default optimisation level: the work base is hoisted and the
    slot address is shared between the test and the found path. */
 #pragma opt_loop_invariants on
 static inline DatRequestSlot* datFindFreeRequestSlot(void)
@@ -1618,13 +1632,14 @@ static inline DatRequestSlot* datFindFreeRequestSlot(void)
     return NULL;
 }
 
+// Provisional name: ran in 1 run without a displayed request list, 'accepted request' is inferred from fclShopAcceptRequest
 // FUN_0017c4e0
-bool FUN_0017c4e0(s16 value)
+bool datAddRequest(s16 value)
 {
     DatRequestSlot* slot = datFindFreeRequestSlot();
     if (slot == NULL) return false;
     slot->requestId = value;
-    FUN_0017c350();
+    datSortRequestSlots();
     return true;
 }
 #pragma opt_loop_invariants reset
@@ -1646,7 +1661,7 @@ void datRemoveRequest(s16 requestId)
         }
         i++;
     }
-    FUN_0017c350();
+    datSortRequestSlots();
 }
 
 
@@ -1677,14 +1692,16 @@ s16* datGetRequestSlotValue(s32 index)
     return NULL;
 }
 
+// Provisional name: its target fclShopDrawRequestTitle is named fclShopDrawRequestTitle (medium) by r2-fcl, so "HelpText" here may have to follow whatever name the fcl review settles on (title row vs description), only the FLG_MES_RW_ALLOC wrapper distinguishes it from the NoAlloc twin
 // FUN_0017c6c0
-void dat0017c6c0(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 effect, s32 slot)
+void datDrawRequestHelpText(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 effect, s32 slot)
 {
     fclShopDrawRequestTitle(x, y, depth, color, style, effect, slot);
 }
 
+// Provisional name: its target fclShopDrawRequestDescription is named fclShopDrawRequestDescription (medium) by r2-fcl, so "HelpTextNoAlloc" here may have to follow the fcl review, it is the variant without the FLG_MES_RW_ALLOC wrapper
 // FUN_0017c6e0
-void dat0017c6e0(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 effect, s32 slot)
+void datDrawRequestHelpTextNoAlloc(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 effect, s32 slot)
 {
     fclShopDrawRequestDescription(x, y, depth, color, style, effect, slot);
 }
@@ -1708,7 +1725,7 @@ s32 datCountRequests(void)
 
 /* W212: first divergence is the prologue (ours 0x60-byte frame, retail 0x50).
  * Replacing the addressed u8[8] with a u64 aggregate measured identically
- * (nd228, 440/448) and was reverted; FUN_0017cd30 has no comparable date cascade. */
+ * (nd228, 440/448) and was reverted; datRegisterInCompendium has no comparable date cascade. */
 /* measured: opt_loop_invariants on shares the indexed base between value and counter
  * accesses, folding in the field displacements (nd 82 -> 0). */
 #pragma push
@@ -1732,17 +1749,17 @@ void datRequestCountEnemyDefeat(s16 charId)
 #pragma pop
 
 // FUN_0017c7f0
-void func_0017c7f0(s32 index, u8 value)
+void datSetFarewellVariant(s32 index, u8 value)
 {
     if (index < 0 || index >= 8) K_Assert("g_data.c", 0x180f);
-    gGlobalWork.unk_4528[index] = value;
+    gGlobalWork.farewellVariants[index] = value;
 }
 
 // FUN_0017c860
-u32 FUN_0017c860(s32 index)
+u32 datGetFarewellVariant(s32 index)
 {
     if (index < 0 || index >= 8) K_Assert("g_data.c", 0x1814);
-    return gGlobalWork.unk_4528[index];
+    return gGlobalWork.farewellVariants[index];
 }
 
 // FUN_0017c8c0
@@ -1773,8 +1790,9 @@ void datSetCompendiumPersona(const DatPersonaWork* record)
 #pragma opt_loop_invariants on
 /* Compares a persona record with the compendium entry of its id: -1 when the entry is not registered, 1 as soon as
  * flags, level, exp, a stat or a skill differs, else 0. */
+// Provisional name: what exactly it tests (a Persona registered in the compendium with the same id vs the stored record being equal)
 // FUN_0017ca10
-s32 FUN_0017ca10(DatPersonaWork* persona)
+s32 datComparePersonaToCompendium(DatPersonaWork* persona)
 {
     DatPersonaWork* stored;
     u16* storedSkills;
@@ -1839,10 +1857,10 @@ s32 FUN_0017ca10(DatPersonaWork* persona)
 
 /* Registers a persona in the compendium when its id has no record yet (ids excluded by gPersonaTable flags bits 3 / 5
  * are skipped); returns the existing record when there is one. */
+// Provisional name: which event registers a Persona: ran at boot / load and at 2 Velvet Room steps, not at the 'Register Persona' step itself
 // FUN_0017cd30
-void* FUN_0017cd30(void* record)
+DatPersonaWork* datRegisterInCompendium(DatPersonaWork* source)
 {
-    DatPersonaWork* source = (DatPersonaWork*)record;
     DatPersonaTableEntry* definition;
     DatPersonaWork* stored;
     s32 id;
@@ -1919,8 +1937,9 @@ u32 datGetPairCounterSeq(void)
 {
     return gGlobalWork.pairCounterSeq;
 }
+// Provisional name: never ran, what the pair-counter sequence number orders
 // FUN_0017d040
-void FUN_0017d040(void)
+void datNextPairCounterSeq(void)
 {
     gGlobalWork.pairCounterSeq = gGlobalWork.pairCounterSeq + 1;
 }
@@ -1959,11 +1978,13 @@ static inline DatPairCounter* datFindFreePairCounter(void)
     return NULL;
 }
 
-/* W389 pragma: opt_loop_invariants on matches retail base-first addu in FUN_0017d060/1a0/250. */
+/* W389 pragma: opt_loop_invariants on matches retail base-first addu in datSetPairCounter/1a0/250. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Sets the remaining count of a (key, id) shop pair counter: an existing counter whose key high part changed gets the
+ * new key and count, a missing one takes a free counter; asserts a free one exists. */
 // FUN_0017d060
-DatPairCounter *FUN_0017d060(DatPairStoredKey key, u16 id, s16 value)
+DatPairCounter *datSetPairCounter(DatPairStoredKey key, u16 id, s16 value)
 {
     DatPairCounter* found = datFindPairCounterKey(key.parts, id);
     DatPairCounter* freeEntry;
@@ -1989,7 +2010,7 @@ DatPairCounter *FUN_0017d060(DatPairStoredKey key, u16 id, s16 value)
     return freeEntry;
 }
 // FUN_0017D1A0
-u32 FUN_0017d1a0(DatPairKey key, u16 id, s16 amount)
+u32 datSubPairCounter(DatPairKey key, u16 id, s16 amount)
 {
     DatPairCounter* found = datFindPairCounterKey(key, id);
 
@@ -2003,7 +2024,7 @@ u32 FUN_0017d1a0(DatPairKey key, u16 id, s16 amount)
     return 0xffffffff;
 }
 // FUN_0017d250
-u32 FUN_0017d250(DatPairKey key, u16 id)
+u32 datGetPairCounter(DatPairKey key, u16 id)
 {
     DatPairCounter* found = datFindPairCounterKey(key, id);
 
@@ -2050,11 +2071,12 @@ void datInitShopStockHistory(void)
 /* Measured: keep the two history lookups separate (CSE off, nd 268 without),
  * and preserve their argument setup order (propagation off, nd 27 without). */
 #pragma push
-/* Removing this loses FUN_0017D450 (MATCH nd0 -> MISMATCH nd268) - measured. */
+/* Removing this loses datUpdateShopStockHistory (MATCH nd0 -> MISMATCH nd268) - measured. */
 #pragma opt_common_subs off
 #pragma opt_propagation off
+// Provisional name: whether it 'updates' the history or only compares today's stock result with the saved one (it returns 1 when the buy list cannot be rebuilt, else shifts the history itself in the default case)
 // FUN_0017D450
-u32 FUN_0017d450(s32 index, const FclShopStockResult* fresh)
+u32 datUpdateShopStockHistory(s32 index, const FclShopStockResult* fresh)
 {
     FclShopStockResult saved;
     FclShopStockResult* history;
@@ -2115,7 +2137,7 @@ u32 FUN_0017d450(s32 index, const FclShopStockResult* fresh)
 /* Refreshes the stock history of shop `index` (0..4): builds today's stock result and, when it differs from the stored
  * one, shifts current -> previous and stores the new one. */
 // FUN_0017D610
-u32 FUN_0017d610(u32 index)
+u32 datRefreshShopStock(u32 index)
 {
     FclShopStockResult date;
     FclShopStockResult* history;
@@ -2129,7 +2151,7 @@ u32 FUN_0017d610(u32 index)
     else
     {
         fclShopFillStockSnapshot(index, &date);
-        if (FUN_0017d450(index, &date) != 0)
+        if (datUpdateShopStockHistory(index, &date) != 0)
         {
             doubled = index * 2;
             history = &gGlobalWork.shopStockHistory[doubled];
@@ -2147,13 +2169,13 @@ u32 FUN_0017d610(u32 index)
 
 
 // FUN_0017D6D0
-void dat0017d6d0(s32 index, void *date)
+void datGetShopStockPrevious(s32 index, void *date)
 {
-    FUN_0017d700(index, 1, date);
+    datGetShopStockResult(index, 1, date);
 }
 
 // FUN_0017d700
-void FUN_0017d700(s32 index, s32 slot, void* date)
+void datGetShopStockResult(s32 index, s32 slot, void* date)
 {
     if (date == NULL) K_Assert("g_data.c", 0x197f);
     memcpy(date, &gGlobalWork.shopStockHistory[(index << 1) + slot], 8);
@@ -2168,17 +2190,17 @@ s32 datGetPersonaArrivalMessage(u32 personaId)
 
 
 // FUN_0017d7b0
-u32 func_0017d7b0(void)
+u32 datGetNewGameCycle(void)
 {
-    return D_0083aa98[0];
+    return gNewGameCycleCount[0];
 }
 
 // FUN_0017d7c0
-void func_0017d7c0(u32 value)
+void datSetNewGameCycle(u32 value)
 {
-    D_0083aa98[0] = value;
-    if (D_0083aa98[0] > 99)
-        D_0083aa98[0] = 99;
+    gNewGameCycleCount[0] = value;
+    if (gNewGameCycleCount[0] > 99)
+        gNewGameCycleCount[0] = 99;
 }
 
 
@@ -2196,14 +2218,16 @@ u32 datGetScenarioMode(void)
 }
 
 
+// Provisional name: never ran in the base-game routes, 'scenario index' = chapter selector of The Answer is inferred from clndUpdateAigesCalendarTask
 // FUN_0017d810
-u32 FUN_0017d810(void)
+u32 datGetScenarioIndex(void)
 {
     return gGlobalWork.scenarioIndex;
 }
 
+// Provisional name: never ran, same 'scenario index' meaning
 // FUN_0017d820
-void func_0017d820(u32 value)
+void datSetScenarioIndex(u32 value)
 {
     gGlobalWork.scenarioIndex = value;
 }

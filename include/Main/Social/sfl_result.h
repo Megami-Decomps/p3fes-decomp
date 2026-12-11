@@ -129,35 +129,35 @@ extern SflResultWork* gBrReward; // 007ce2e0
 /* Panel and pose helpers the result screens call (retail gc_model, sfl_data, gc_pose). */
 void sflDataSetupLayoutPanel(void* panel);
 void sflDataSetupFramePanel(void* panel);
-void func_0020c5f0(void* panel, u32 majorId, u32 minorId);
+void pscModelSetSuitSpriteId(void* panel, u32 majorId, u32 minorId);
 void func_0024fd80(void* pose);
 void brRewardAdvanceState(void);
 u32 gcResHasPendingRequests(void);
-u32 sflCard00259380(void);
+u32 sflCardIsExiting(void);
 void func_0020ac90(void* panel);
 void brRewardAnimateCurrentEntry(void);
-void sflResult001f98d0(void);
+void brRewardReleaseResources(void);
 u32 brRewardHasEntry(const SflResultEntryHeader* request);
 void sflResult001f9c60(void);
-void func_001f6630(void);
+void brRewardPrepareEntries(void);
 void brRewardApplySuitCard(void);
 void brRewardShutdown(void);
 void brRewardStart(void);
 void brRewardDraw(void);
-void func_001f7030(void);
-void func_001f70d0(void);
+void brRewardShowDismissedPersonaMessage(void);
+void brRewardShowObtainedPersonaMessage(void);
 void brRewardOpenPersonaList(void);
-void sflResult001f9100(void);
-void sflResult001f99f0(void);
-void sflResult001f9a80(void);
+void brRewardCollectPersonaListResult(void);
+void brRewardStartPersonaEntries(void);
+void brRewardPlaceSuitEntries(void);
 void brRewardInit(SflResultWork* work);
 void brRewardUpdate(void);
 u32 brRewardIsActive(void);
 void brRewardRegisterEntry(const SflResultEntryHeader *entry);
 u32 brRewardCupCardIsUseful(u32 rank);
-void sflResult001f9630(void);
-void sflResult001f9770(u16* ids, s32* count);
-void sflResult001f9800(u16* ids, s32* count);
+void brRewardDiscardPending(void);
+void brRewardGetDismissedPersonas(u16* ids, s32* count);
+void brRewardGetObtainedPersonas(u16* ids, s32* count);
 u32 brRewardGetExpPercent(void);
 
 #endif

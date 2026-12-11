@@ -8,20 +8,20 @@
 struct GsTransition;
 
 /* Calendar/game-root support tasks. */
-u32 func_001885a0(void);
-u32 func_001885f0(void);
-KwlnTask* func_00188640(void);
+u32 clndScrCmdStartSaveWindow(void);
+u32 clndScrCmdPollSaveWindow(void);
+KwlnTask* clndCreateSkipMessageTaskStub(void);
 void func_00188650(void);
 u32 func_00188660(void);
-void func_00188670(s32 arg); /* empty stub; gmRootUpdate passes 0 */
+void clndNewGameStartStub(s32 arg); /* empty stub; gmRootUpdate passes 0 */
 void func_00188680(void);
 void* bootupCheckMemcardUpdateTask(KwlnTask* task);
 void bootupCheckMemcardDestroyTask(KwlnTask* task);
 KwlnTask* bootupCheckMemcardCreateTask(KwlnTask* parent);
-void* func_00188900(KwlnTask* task);
-void func_00188b20(KwlnTask* task);
-u32 func_00188b50(void);
-u32 func_00188be0(void);
+void* clndUpdateGameClearDrawTask(KwlnTask* task);
+void clndDestroyGameClearDrawTask(KwlnTask* task);
+u32 clndCreateGameClearDrawTask(void);
+u32 clndIsGameClearDrawTaskDone(void);
 
 /* Game-support animation workers and transition helpers. */
 void* h_permixefcUpdateMixWord1DrawTask(KwlnTask* task);

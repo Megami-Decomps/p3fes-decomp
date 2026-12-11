@@ -30,8 +30,8 @@ typedef struct PbPersonaEvent {
     u16 pcId;  // 0x02: retail converts it for every s16 parameter (lh), one conversion shared by a double use
 } PbPersonaEvent;
 
-void func_001fc980(PbPersonaEvent* event, u16* result, s32* count);
-void func_001fce20(u8* persona, u16* skills, s32 count);
+void pbCollectHealSkills(PbPersonaEvent* event, u16* result, s32* count);
+void pbUseBestHealSkill(u8* persona, u16* skills, s32 count);
 
 static const f32 sPbLevelDiffRates[21] = // 00684d70
 {
@@ -67,10 +67,16 @@ static const f32 sPbLevelDiffRates[21] = // 00684d70
 /* Removing this loses FUN_001fc230 (MATCH nd0 -> MISMATCH nd78) - measured W161. */
 
 // Retail uses separate 12-entry effect/skill result arrays and passes their counts to the selected dispatcher.
+/* Field auto-heal decision of a party member (a follower in the field brawl): collects its usable healing skills
+ * (pbCollectHealSkills) and healing skill cards (pbCollectHealSkillCards), then uses a card first when its HP is at
+ * or below 30 % of the maximum and a card exists, else casts the best skill (pbUseBestHealSkill), else uses the best
+ * card (pbUseBestHealSkillCard); returns 1 when it healed and 0 when it had nothing to heal with.
+ * The two HP operands of the 30 % tests are not loaded in the current source, so the rule rests on the shape of the
+ * tests and the traced behaviour. */
 // FUN_001FC720
 
 
-u32 func_001fc720(u8* event)
+u32 pbTryAutoHeal(u8* event)
 {
     s32 in_v1;
     s32 in_s0;
@@ -86,21 +92,21 @@ u32 func_001fc720(u8* event)
     if ((~*(u16*)event & 4) == 0)
         K_Assert("pb_main.c", 0xaa);
 
-    func_001fc980((PbPersonaEvent*)event, effectResults, &effectCount);
-    func_001fcb30(event, skillResults, &skillCount);
+    pbCollectHealSkills((PbPersonaEvent*)event, effectResults, &effectCount);
+    pbCollectHealSkillCards(event, skillResults, &skillCount);
     if (in_s0 <= in_s0 * 30 / 100 && skillCount != 0)
     {
-        func_001fd350(event, skillResults, skillCount);
+        pbUseBestHealSkillCard(event, skillResults, skillCount);
         result = 1;
     }
     else if (effectCount != 0)
     {
-        func_001fce20(event, effectResults, effectCount);
+        pbUseBestHealSkill(event, effectResults, effectCount);
         result = 1;
     }
     else if (in_s0 >= in_s0 * 30 / 100 && skillCount != 0)
     {
-        func_001fd350(event, skillResults, skillCount);
+        pbUseBestHealSkillCard(event, skillResults, skillCount);
         result = 1;
     }
     else
@@ -110,11 +116,12 @@ u32 func_001fc720(u8* event)
 
     return result;
 }
-/* Adds friend experience to a party member from an enemy's experience value (scaled by the level difference,
- * -10..+10, at least 1). */
+/* Adds friend experience to a party member from an enemy's experience value, scaled by the level difference (enemy
+ * level - member level, clamped -10..+10, table sPbLevelDiffRates) and at least 1 (brfAddFriendExperience); returns
+ * the amount given. */
 // FUN_001FC870
 
-int func_001fc870(u8* event, void* target)
+int pbAddFriendExpFromEnemy(u8* event, DatUnit* target)
 {
     PbPersonaEvent* ev;
     DatUnit* unit;
@@ -144,11 +151,13 @@ int func_001fc870(u8* event, void* target)
     brfAddFriendExperience(ev->pcId, (s32)amount);
     return (s32)amount;
 }
-/* Collects the party member's usable HP-restoring skills (Dia family). */
+/* Collects the party member's skills that can be used outside battle and heal HP (Dia, Diarama, Diarahan with a
+ * positive HP preview and skill kind 0) into result[] and *count (pbCollectHealSkills); prints the previews and the
+ * count (debug text). */
 // FUN_001FC980
 
 
-void func_001fc980(PbPersonaEvent* event, u16* result, s32* count)
+void pbCollectHealSkills(PbPersonaEvent* event, u16* result, s32* count)
 {
     DatPersonaWork* persona;
     u16* skills;
@@ -176,7 +185,7 @@ void func_001fc980(PbPersonaEvent* event, u16* result, s32* count)
         case SKILL_DIA:
         case SKILL_DIARAMA:
         case SKILL_DIARAHAN:
-            FUN_0017be10(event->pcId, event->pcId, skill, 0,
+            datPreviewPcSkillEffect(event->pcId, event->pcId, skill, 0,
                          &hp, &sp, &status);
             printf("hp:%d, sp:%d, bad:%x \n", hp, sp, status);
             if (hp > 0 && datGetSkillKind(skill) == 0)
@@ -194,7 +203,7 @@ void func_001fc980(PbPersonaEvent* event, u16* result, s32* count)
 }
 /* Collects the party member's skill cards that would restore HP. */
 // FUN_001FCB30
-void func_001fcb30(u8* event, u32* result, s32* count)
+void pbCollectHealSkillCards(u8* event, u32* result, s32* count)
 {
     PbPersonaEvent* ev;
     DatCalcSkillCard* entry;
@@ -216,9 +225,9 @@ void func_001fcb30(u8* event, u32* result, s32* count)
         entry = (DatCalcSkillCard*)datGetSkillCardRecord((s16)skill);
         if (datIsSkillUsableInCamp(entry->skillId) == 0)
             continue;
-        /* Copied to an int local as func_001fd350 does: retail loads it (0x001fcbdc) before it copies the second argument. */
+        /* Copied to an int local as pbUseBestHealSkillCard does: retail loads it (0x001fcbdc) before it copies the second argument. */
         cardSkill = entry->skillId;
-        FUN_0017be10(ev->pcId, ev->pcId, cardSkill, 1, &hp, &sp, &status);
+        datPreviewPcSkillEffect(ev->pcId, ev->pcId, cardSkill, 1, &hp, &sp, &status);
         printf("hp:%d, sp:%d, bad:%x \n", hp, sp, status);
         if (hp > 0)
         {
@@ -239,7 +248,7 @@ void func_001fcb30(u8* event, u32* result, s32* count)
 
 /* Uses a skill card on a party member and consumes one copy. */
 // FUN_001FCCC0
-void func_001fccc0(u8* src, u8* dst, u32 skillId)
+void pbUseSkillCard(u8* src, u8* dst, u32 skillId)
 {
     PbPersonaEvent* srcEvent;
     PbPersonaEvent* dstEvent;
@@ -296,13 +305,13 @@ static inline void pbUseHealSkill(u8* persona, u16 skillId)
 
 /* Picks the skill to use from the usable ones: a single skill directly; otherwise the non-healing skill whose result
  * comes closest to full HP, or the first healing skill while that result stays at or under 80% of the maximum.
- * measured: func_001fce20 4 edits -> 0 with opt_propagation off and the bestSkill pointer (retail forms &other[best] with
- * its own addiu at 0x001FD0D8 before the load, as its twin func_001fd350 does for &gap[i]). */
+ * measured: pbUseBestHealSkill 4 edits -> 0 with opt_propagation off and the bestSkill pointer (retail forms &other[best] with
+ * its own addiu at 0x001FD0D8 before the load, as its twin pbUseBestHealSkillCard does for &gap[i]). */
 #pragma push
 #pragma opt_propagation off
 /* Chooses and casts the best HP-restoring skill. */
 // FUN_001FCE20
-void func_001fce20(u8* persona, u16* skills, s32 count)
+void pbUseBestHealSkill(u8* persona, u16* skills, s32 count)
 {
     s32 hp;
     s32 heal;
@@ -336,7 +345,7 @@ void func_001fce20(u8* persona, u16* skills, s32 count)
     for (i = 0; i < count; i++)
     {
         skill = skills[i];
-        if (FUN_0017c070(skill) != 0)
+        if (datIsFullHealSkill(skill) != 0)
         {
             healing[healingCount] = skill;
             healingCount++;
@@ -350,7 +359,7 @@ void func_001fce20(u8* persona, u16* skills, s32 count)
     for (i = 0; i < otherCount; i++)
     {
         skill = other[i];
-        FUN_0017be10(ev->pcId, ev->pcId, skill, 0, &heal, &sp, &status);
+        datPreviewPcSkillEffect(ev->pcId, ev->pcId, skill, 0, &heal, &sp, &status);
         gap[i] = hp + heal - maxHp;
     }
     bestGap = abs(gap[0]);
@@ -365,7 +374,7 @@ void func_001fce20(u8* persona, u16* skills, s32 count)
     }
     bestSkill = &other[best];
     skill = *bestSkill;
-    FUN_0017be10(ev->pcId, ev->pcId, skill, 0, &heal, &sp, &status);
+    datPreviewPcSkillEffect(ev->pcId, ev->pcId, skill, 0, &heal, &sp, &status);
     heal += hp;
     if (heal <= maxHp * 0x50 / 100 && healingCount != 0)
         pbUseHealSkill(persona, healing[0]);
@@ -374,12 +383,12 @@ void func_001fce20(u8* persona, u16* skills, s32 count)
 }
 #pragma opt_propagation reset
 #pragma pop
-/* measured: func_001fd350 nd 209 -> 0 with opt_propagation off plus the gapEntry pointer (retail forms &gap[i] with a separate addiu before the load). */
+/* measured: pbUseBestHealSkillCard nd 209 -> 0 with opt_propagation off plus the gapEntry pointer (retail forms &gap[i] with a separate addiu before the load). */
 #pragma push
 #pragma opt_propagation off
 /* Chooses and uses the best HP-restoring skill card. */
 // FUN_001FD350
-void func_001fd350(u8* persona, u32* skills, s32 count)
+void pbUseBestHealSkillCard(u8* persona, u32* skills, s32 count)
 {
     PbPersonaEvent* ev;
     DatCalcSkillCard* card;
@@ -406,7 +415,7 @@ void func_001fd350(u8* persona, u32* skills, s32 count)
         K_Assert("pb_main.c", 0x2fa);
     if (count == 1)
     {
-        func_001fccc0(persona, persona, skills[0]);
+        pbUseSkillCard(persona, persona, skills[0]);
         return;
     }
     hp = datCalcGetHp((DatUnit*)persona);
@@ -417,7 +426,7 @@ void func_001fd350(u8* persona, u32* skills, s32 count)
     {
         skill = skills[i];
         card = (DatCalcSkillCard*)datGetSkillCardRecord((s16)skill);
-        if (FUN_0017c070(card->skillId) != 0)
+        if (datIsFullHealSkill(card->skillId) != 0)
         {
             healing[healingCount] = skill;
             healingCount++;
@@ -432,7 +441,7 @@ void func_001fd350(u8* persona, u32* skills, s32 count)
     {
         card = (DatCalcSkillCard*)datGetSkillCardRecord((s16)skills[i]);
         cardSkill = card->skillId;
-        FUN_0017be10(ev->pcId, ev->pcId, cardSkill, 1, &heal, &sp, &status);
+        datPreviewPcSkillEffect(ev->pcId, ev->pcId, cardSkill, 1, &heal, &sp, &status);
         gap[i] = hp + heal - maxHp;
     }
     bestGap = abs(gap[0]);
@@ -449,11 +458,11 @@ void func_001fd350(u8* persona, u32* skills, s32 count)
     }
     card = (DatCalcSkillCard*)datGetSkillCardRecord((s16)skills[best]);
     cardSkill = card->skillId;
-    FUN_0017be10(ev->pcId, ev->pcId, cardSkill, 1, &heal, &sp, &status);
+    datPreviewPcSkillEffect(ev->pcId, ev->pcId, cardSkill, 1, &heal, &sp, &status);
     heal += hp;
     if (heal <= maxHp * 0x50 / 100 && healingCount != 0)
-        func_001fccc0(persona, persona, healing[0]);
+        pbUseSkillCard(persona, persona, healing[0]);
     else
-        func_001fccc0(persona, persona, other[best]);
+        pbUseSkillCard(persona, persona, other[best]);
 }
 #pragma pop

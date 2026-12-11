@@ -159,7 +159,7 @@ void evtStartNpcLoad(EvtEventWork* work, void* (*update)(KwlnTask* task));
 void evtLightBurstRelease(struct EvtLightBurst* burst);
 KwlnTask* evtPMFileReaderCreateTaskForViewer(u32 eventId, u32 variantId, u32 subVariantId, u32 useAllocatedTables);
 u32 evtCutinGetSequenceIndex(EvtEventWork* work);
-void FUN_00361070(EvtEventWork* work);
+void evtWorkReset(EvtEventWork* work);
 extern EvtMotionMatrix D_00958440;
 extern u32 DAT_00958470[];
 extern u32 DAT_009584a4[];
@@ -1591,7 +1591,7 @@ void evtMainPlayInstantChild(EvtNode* node, EvtChildNode* child, s32 frame, EvtE
 
                 index = -1;
                 value = 0;
-                level = func_0016de50(child->payload.kindCntJump.byte00 - 1);
+                level = datGetEventCounter(child->payload.kindCntJump.byte00 - 1);
                 thresholds[0] = child->payload.kindCntJump.ubyte04;
                 thresholds[1] = child->payload.kindCntJump.ubyte05;
                 thresholds[2] = child->payload.kindCntJump.ubyte06;
@@ -1634,7 +1634,7 @@ void evtMainPlayInstantChild(EvtNode* node, EvtChildNode* child, s32 frame, EvtE
             link = datGetActiveSocialLink();
             found = 0;
             if (link != 0xff) {
-                request = FUN_003c2ee0(link);
+                request = comuSasoiMakeInvitation(link);
                 if (request != NULL) {
                     found = 1;
                 }
@@ -1649,11 +1649,11 @@ void evtMainPlayInstantChild(EvtNode* node, EvtChildNode* child, s32 frame, EvtE
                     if (dayName != NULL) {
                         evtMessageWindowSetTextArg(&work->messageWindow, 8, dayName);
                     }
-                    eventText = comuGetEventPlaceName(FUN_003bea20(0, &request->entry) & 0xff);
+                    eventText = comuGetEventPlaceName(Comu_GetPromptPlaceId(0, &request->entry) & 0xff);
                     if (eventText != NULL) {
                         evtMessageWindowSetTextArg(&work->messageWindow, 9, eventText);
                     }
-                    if (FUN_00172c50(&outLinkId) != 0) {
+                    if (datGetSecondComuEvent(&outLinkId) != 0) {
                         linkText = comuGetLinkShortName(outLinkId);
                         if (linkText != NULL) {
                             evtMessageWindowSetTextArg(&work->messageWindow, 0xa, linkText);
@@ -2054,7 +2054,7 @@ void evtMainPlayKeyedNode(EvtNode* node, EvtChildNode* next, EvtChildNode* activ
                 break;
             }
             if (pcId != -1) {
-                FUN_00172820(pcId);
+                datSetHeroConditionAndFlag(pcId);
             }
         }
         break;
@@ -2139,7 +2139,7 @@ EvtChildNode* evtUnitUpdateRotChange(u32 frame, EvtNode* node)
     best = NULL;
     for (child = node->childHead; child != NULL; child = child->next) {
         if (child->payload.op.operation == EVT_UNIT_MODE_ROT_CHANGE) {
-            active = FUN_00360ed0(child);
+            active = evtChildNodeCompFlagHolds(child);
             if (active != 0) {
                 start = child->start;
                 if (((int)start <= (int)frame) && ((int)bestStart < (int)start)) {
@@ -2187,7 +2187,7 @@ EvtChildNode* evtUnitUpdateScaleChange(u32 frame, EvtNode* node)
     best = NULL;
     for (child = node->childHead; child != NULL; child = child->next) {
         if (child->payload.op.operation == EVT_UNIT_MODE_SCALE_CHANGE) {
-            active = FUN_00360ed0(child);
+            active = evtChildNodeCompFlagHolds(child);
             if (active != 0) {
                 start = child->start;
                 if (((int)start <= (int)frame) && ((int)bestStart < (int)start)) {
@@ -2233,7 +2233,7 @@ EvtChildNode* evtUnitUpdatePosChange(u32 frame, EvtNode* node)
     child = node->childHead;
     while (child != NULL) {
         if (child->payload.h003646d0.kind == EVT_UNIT_MODE_POS_CHANGE && child->payload.h003646d0.targetId != 0 &&
-            FUN_00360ed0(child) != 0 && (s32)child->start <= (s32)frame)
+            evtChildNodeCompFlagHolds(child) != 0 && (s32)child->start <= (s32)frame)
         {
             if (bestStart < child->start) {
                 bestStart = child->start;
@@ -2295,7 +2295,7 @@ void evtUnitUpdateDisp(EvtEventWork* work, u32 frame, EvtNode* node)
     best = NULL;
     for (child = node->childHead; child != NULL; child = child->next) {
         if (child->payload.op.operation == EVT_UNIT_MODE_DISP) {
-            active = FUN_00360ed0(child);
+            active = evtChildNodeCompFlagHolds(child);
             if (active != 0) {
                 start = child->start;
                 if (((int)start <= (int)frame) && ((int)bestStart < (int)start)) {
@@ -2341,7 +2341,7 @@ void evtUnitUpdateShadowOnOff(u32 frame, EvtNode* node)
     best = NULL;
     for (child = node->childHead; child != NULL; child = child->next) {
         if (child->payload.op.operation == EVT_UNIT_MODE_SHADOW_ONOFF) {
-            active = FUN_00360ed0(child);
+            active = evtChildNodeCompFlagHolds(child);
             if (active != 0) {
                 start = child->start;
                 if (((int)start <= (int)frame) && ((int)bestStart < (int)start)) {
@@ -2379,7 +2379,7 @@ EvtChildNode* evtUnitUpdatePosChangeD(u32 frame, EvtNode* node)
     best = NULL;
     child = node->childHead;
     while (child != NULL) {
-        if (child->payload.h00364b10.kind == EVT_UNIT_MODE_POS_CHANGE_D && FUN_00360ed0(child) != 0 &&
+        if (child->payload.h00364b10.kind == EVT_UNIT_MODE_POS_CHANGE_D && evtChildNodeCompFlagHolds(child) != 0 &&
             (s32)child->start <= (s32)frame && bestStart < child->start)
         {
             bestStart = child->start;
@@ -2501,7 +2501,7 @@ void evtUnitUpdateKubi(u32 frame, EvtEventWork* work, EvtNode* node)
     matched = NULL;
     child = node->childHead;
     while (child != NULL) {
-        if (child->payload.h00364e40.kind == EVT_UNIT_MODE_KUBI && FUN_00360ed0(child) != 0 &&
+        if (child->payload.h00364e40.kind == EVT_UNIT_MODE_KUBI && evtChildNodeCompFlagHolds(child) != 0 &&
             (s32)child->start <= (s32)frame)
         {
             matched = child;
@@ -2586,7 +2586,7 @@ void evtUnitUpdateModelAttach(u32 frame, EvtEventWork* work, EvtNode* node)
         matched = NULL;
         child = node->childHead;
         while (child != NULL) {
-            if (child->payload.h003650c0.kind == EVT_UNIT_MODE_MODEL_ATTACH && FUN_00360ed0(child) != 0 &&
+            if (child->payload.h003650c0.kind == EVT_UNIT_MODE_MODEL_ATTACH && evtChildNodeCompFlagHolds(child) != 0 &&
                 (s32)child->start <= (s32)frame)
             {
                 matched = child;
@@ -2623,7 +2623,7 @@ void evtUnitUpdateIconDisp(u32 frame, EvtEventWork* work, EvtNode* node)
     u32 value;
 
     for (child = node->childHead; child != NULL; child = child->next) {
-        if (child->payload.op.operation == EVT_UNIT_MODE_ICON_DISP && ((active = FUN_00360ed0(child)) != 0)
+        if (child->payload.op.operation == EVT_UNIT_MODE_ICON_DISP && ((active = evtChildNodeCompFlagHolds(child)) != 0)
             && ((int)child->start <= (int)frame) && child->start == frame) {
             switch (child->payload.op.arg05) {
             case 0:
@@ -2658,7 +2658,7 @@ void evtUnitUpdateAlphaChange(u32 frame, EvtEventWork* work, EvtNode* node)
     bestStart = 0xffffffff;
     for (child = node->childHead; child != NULL; child = child->next) {
         if (child->payload.fade.operation == EVT_UNIT_MODE_ALPHA_CHANGE) {
-            active = FUN_00360ed0(child);
+            active = evtChildNodeCompFlagHolds(child);
             if (active != 0) {
                 start = child->start;
                 if ((int)start <= (int)frame) {
@@ -2745,7 +2745,7 @@ EvtChildNode* evtCtlCamUpdate(u32 frame, EvtNode* node, EvtEventWork* work)
     bestStart = -1;
     child = node->childHead;
     while (child != NULL) {
-        if (FUN_00360ed0(child) != 0 && (s32)child->start <= (s32)frame &&
+        if (evtChildNodeCompFlagHolds(child) != 0 && (s32)child->start <= (s32)frame &&
             bestStart < child->start)
         {
             bestStart = child->start;
@@ -2833,7 +2833,7 @@ void evtMainUpdateFieldObjNodes(s32 frame, EvtEventWork* work)
              * This kind dispatches only exact-frame commands below, so the saved start is unused. */
             bestStart = -1;
             for (child = node->childHead; child != NULL; child = child->next) {
-                if (FUN_00360ed0(child) != 0) {
+                if (evtChildNodeCompFlagHolds(child) != 0) {
                     start = child->start;
                     if (start <= frame && bestStart < start) {
                         bestStart = start;
@@ -2895,7 +2895,7 @@ void evtMainUpdateFieldEffNodes(u32 frame, EvtEventWork* work)
         if (node->kind == EVT_NODE_KIND_FIELDEFF) {
             bestStart = 0xffffffff;
             for (child = node->childHead; child != NULL; child = child->next) {
-                active = FUN_00360ed0(child);
+                active = evtChildNodeCompFlagHolds(child);
                 if (active != 0) {
                     start = child->start;
                     if (((int)start <= (int)frame) && ((int)bestStart < (int)start)) {
@@ -2940,7 +2940,7 @@ void evtMainUpdateBustUpNodes(u32 frame, EvtEventWork* work)
             bestStart = 0xffffffff;
             best = NULL;
             for (child = node->childHead; child != NULL; child = child->next) {
-                active = FUN_00360ed0(child);
+                active = evtChildNodeCompFlagHolds(child);
                 if (active != 0) {
                     start = child->start;
                     if (((int)start <= (int)frame) && ((int)bestStart < (int)start)) {
@@ -3003,7 +3003,7 @@ void evtMainUpdateP3EffNodes(u32 frame, EvtEventWork* work)
       if (node->kind == EVT_NODE_KIND_P3EFF) {
         for (slot = 0; slot < 0x10; slot = slot + 1) {
           for (child = node->childHead; child != NULL; child = child->next) {
-            if ((child->payload.placement.slotIndex == slot) && (FUN_00360ed0(child) != 0) &&
+            if ((child->payload.placement.slotIndex == slot) && (evtChildNodeCompFlagHolds(child) != 0) &&
                 ((int)(u32)child->start <= (int)frame) && (child->start == frame)) {
               switch (child->payload.placement.operation) {
               case 0:
@@ -3093,7 +3093,7 @@ void evtMainUpdateMessageNodes(u32 frame, EvtEventWork* work)
         for (node = work->nodeList; node != NULL; node = node->next) {
             if (node->kind == EVT_NODE_KIND_MESSAGE) {
                 for (child = node->childHead; child != NULL; child = child->next) {
-                    if (FUN_00360ed0(child) == 0) {
+                    if (evtChildNodeCompFlagHolds(child) == 0) {
                         continue;
                     }
                     {
@@ -3209,7 +3209,7 @@ void evtMainUpdateJumpNodes(u32 frame, EvtEventWork* work)
     for (node = work->nodeList; node != NULL; node = node->next) {
         if (node->kind == EVT_NODE_KIND_JUMP) {
             for (child = node->childHead; child != NULL; child = child->next) {
-                if (FUN_00360ed0(child) != 0 && child->start == frame) {
+                if (evtChildNodeCompFlagHolds(child) != 0 && child->start == frame) {
                     work->jumpFrame = child->payload.h00366330.half00;
                     work->jumpPending = 1;
                     return;
@@ -3235,7 +3235,7 @@ void evtMainUpdateRanJumpNodes(u32 frame, EvtEventWork* work)
     if (node->kind == EVT_NODE_KIND_RAN_JUMP) {
       child = node->childHead;
       while (child != 0) {
-        if ((FUN_00360ed0(child) != 0) && (child->start == frame)) {
+        if ((evtChildNodeCompFlagHolds(child) != 0) && (child->start == frame)) {
           value = 0;
           args[0] = child->payload.choices.operation;
           args[1] = child->payload.choices.arg01;
@@ -3299,7 +3299,7 @@ static EvtChildNode* evtUnitFindMotionChild(EvtEventWork* work, EvtNode* node, s
         continue;
       }
       if ((best < child->start) && (child->payload.select.operation == EVT_UNIT_MODE_MOTION_CHANGE) &&
-          (result == (u32)slot) && (FUN_00360ed0(child) == 1)) {
+          (result == (u32)slot) && (evtChildNodeCompFlagHolds(child) == 1)) {
         best = child->start;
         found = child;
       }
@@ -3527,7 +3527,7 @@ void evtMainEvaluateFrame(u32 frame, EvtEventWork* work)
       }
       if (wanted) {
         for (child = node->childHead; child != NULL; child = child->next) {
-          activeFlag = FUN_00360ed0(child);
+          activeFlag = evtChildNodeCompFlagHolds(child);
           if (activeFlag != 0 &&
               ((window == 0 && frame == child->start) ||
                (0 < window && (s32)frame >= (s32)child->start &&
@@ -3558,7 +3558,7 @@ void evtMainEvaluateFrame(u32 frame, EvtEventWork* work)
       window = node->frameOffset;
       child = node->childHead;
       while (child != NULL) {
-        activeFlag = FUN_00360ed0(child);
+        activeFlag = evtChildNodeCompFlagHolds(child);
         if (activeFlag != 0 &&
             (s32)child->start + startLimit > (s32)frame) {
           break;
@@ -3573,7 +3573,7 @@ void evtMainEvaluateFrame(u32 frame, EvtEventWork* work)
       }
       if (evtNodeKindHasConditionColumn(node->kind) == 1) {
         while (active != NULL) {
-          if (FUN_00360ed0(active) == 1) {
+          if (evtChildNodeCompFlagHolds(active) == 1) {
             break;
           }
           active = active->prev;
@@ -6883,7 +6883,7 @@ void* evtEventViewerProcessSceneRead(KwlnTask* task)
     switch (work->slots.load.state) {
     case 0:
         evtMainReleaseEvent(work);
-        FUN_00361070(work);
+        evtWorkReset(work);
         work->flags |= EVT_FLAG_STOPPED;
         work->slots.load.state = 1;
         work->savedFov = K_View_GetFov(kwlnGetMainCamera());
@@ -7001,7 +7001,7 @@ void* evtEventViewerProcessSceneRead(KwlnTask* task)
     case 16:
         reader = evtPMFileReaderGetWork(work->slots.readerTask);
         work->flags &= ~EVT_FLAG_LOAD_REQUEST;
-        cue = FUN_003bd8b0(evtGetMajorNo(work), evtGetMinorNo(work), evtCutinGetSequenceIndex(work));
+        cue = Comu_FindEventCue(evtGetMajorNo(work), evtGetMinorNo(work), evtCutinGetSequenceIndex(work));
         if (cue != -1 && cue != 0) {
             mtMiscPlayCue(cue);
         }
@@ -7528,7 +7528,7 @@ void evtEventViewerDestroyTask(KwlnTask* task)
     if ((work->flags & EVT_FLAG_PLAY_MODE) != 0) {
         slot = work->sceneInfo.unk_45;
         if (('\0' < slot) && (slot < '\t')) {
-            func_0016ddd0(slot + -1);
+            datIncrementEventCounter(slot + -1);
         }
     }
     if (((work->flags & EVT_FLAG_PLAY_MODE) == 0) && (work->slots.readerTask != NULL)) {

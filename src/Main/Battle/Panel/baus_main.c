@@ -1001,7 +1001,7 @@ void func_00209940(void* destination, s32 capacity, s32 value)
 
 
 
-/* Removing this worsens FUN_0020cda0 (nd12 -> nd259) and 1 more - measured W161. */
+/* Removing this worsens pscModelInitTileMesh (nd12 -> nd259) and 1 more - measured W161. */
 
 
 

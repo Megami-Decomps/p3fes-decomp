@@ -8,7 +8,7 @@
 #include "g_flags.h"
 #include "Main/Social/sfl_ids.h"
 #include "itfMesIds.h"
-extern void func_0020c590(void* panel, u16 id);
+extern void pscModelSetPersonaSpriteId(void* panel, u16 id);
 #include "Main/Battle/Result/br_root.h"
 #include "Main/Battle/Result/br_card.h"
 #include "Kernel/Kwln/kwlnTask.h"
@@ -111,7 +111,7 @@ void brRewardShutdown(void)
 
     K_ASSERT(gBrReward != NULL, 0x8c);
     work = gBrReward;
-    sflResult001f98d0();
+    brRewardReleaseResources();
     scrReleaseScript(work->script);
     gBrReward = NULL;
 }
@@ -151,12 +151,12 @@ void brRewardStart(void)
                 break;
             }
         }
-        sflCard00259310();
+        sflCardStartExit();
         work->flags |= 0x80;
         work->state = 0;
         break;
     case 0:
-        func_001f6630();
+        brRewardPrepareEntries();
         break;
     }
 }
@@ -225,12 +225,12 @@ void brRewardUpdate(void)
         if (gcResHasPendingRequests()) {
             break;
         }
-        if (sflCard00259380()) {
+        if (sflCardIsExiting()) {
             break;
         }
         sflCardResetAllNodes();
         sflCardEndRender();
-        func_001f6630();
+        brRewardPrepareEntries();
         break;
     case 2:
         if (work->flags & 0x40) {
@@ -260,10 +260,10 @@ void brRewardUpdate(void)
         }
         break;
     case 4:
-        if (func_002168a0()) {
+        if (sflPselIsRunning()) {
             break;
         }
-        sflResult001f9100();
+        brRewardCollectPersonaListResult();
         brRewardAdvanceState();
         break;
     case 5:
@@ -276,7 +276,7 @@ void brRewardUpdate(void)
         if (work->dismissedCursor == work->dismissedCount) {
             brRewardAdvanceState();
         } else {
-            func_001f7030();
+            brRewardShowDismissedPersonaMessage();
         }
         break;
     case 6:
@@ -289,7 +289,7 @@ void brRewardUpdate(void)
         if (work->obtainedCursor == work->obtainedCount) {
             brRewardAdvanceState();
         } else {
-            func_001f70d0();
+            brRewardShowObtainedPersonaMessage();
         }
         break;
     case 7:
@@ -450,10 +450,10 @@ u32 brRewardIsActive(void)
 
 #pragma push
 #pragma opt_loop_invariants on
-/* measured: func_001f6630 nd 29 -> 0 with loop invariants on (the first loop keeps 0x670 and its counter in temporaries). */
+/* measured: brRewardPrepareEntries nd 29 -> 0 with loop invariants on (the first loop keeps 0x670 and its counter in temporaries). */
 /* Prepares the reward entries: cursors, the stock-full flag and the layout of the persona cards. */
 // FUN_001f6630
-void func_001f6630(void)
+void brRewardPrepareEntries(void)
 {
     SflResultWork* work;
     s32 i;
@@ -500,11 +500,11 @@ void func_001f6630(void)
             switch (entry->header.type) {
             case SFL_CARD_PERSONA:
                 sflDataSetupLayoutPanel(&entry->panel);
-                func_0020c590(&entry->panel, entry->header.data.card.id);
+                pscModelSetPersonaSpriteId(&entry->panel, entry->header.data.card.id);
                 break;
             case SFL_CARD_SUIT:
                 sflDataSetupFramePanel(&entry->panel);
-                func_0020c5f0(&entry->panel, entry->header.data.blank.majorId, entry->header.data.blank.minorId);
+                pscModelSetSuitSpriteId(&entry->panel, entry->header.data.blank.majorId, entry->header.data.blank.minorId);
                 break;
             }
             scale[0] = 10.0f;
@@ -524,7 +524,7 @@ void func_001f6630(void)
             entry = &work->entries[work->personaIndices[i]];
             position[0] = 320.0f + (f32)i * 220.0f;
             position[1] = 184.0f;
-            func_0020c400(&entry->panel, position, pscModelPanelScale(&entry->panel, 200.0f), output);
+            pscModelScreenPosHalfPixel(&entry->panel, position, pscModelPanelScale(&entry->panel, 200.0f), output);
             output[1] += 100.0f;
             gcPoseSetPosition(&entry->pose, output);
         }
@@ -532,7 +532,7 @@ void func_001f6630(void)
             entry = &work->entries[work->nonPersonaIndices[i]];
             position[0] = 320.0f + (f32)i * 220.0f;
             position[1] = 184.0f;
-            func_0020c400(&entry->panel, position, pscModelPanelScale(&entry->panel, 200.0f), output);
+            pscModelScreenPosHalfPixel(&entry->panel, position, pscModelPanelScale(&entry->panel, 200.0f), output);
             output[1] += 100.0f;
             gcPoseSetPosition(&entry->pose, output);
         }
@@ -549,8 +549,8 @@ void func_001f6630(void)
 #pragma pop
 
 /* Falls through the reward states until one needs time: persona entries (flag 8) start their animation
- * (sflResult001f99f0), a full stock (flag 0x10) moves to state 3, the dismissed / obtained persona messages
- * (func_001f7030 / func_001f70d0) and the suit entry layout (sflResult001f9a80) follow, and the base message window
+ * (brRewardStartPersonaEntries), a full stock (flag 0x10) moves to state 3, the dismissed / obtained persona messages
+ * (brRewardShowDismissedPersonaMessage / brRewardShowObtainedPersonaMessage) and the suit entry layout (brRewardPlaceSuitEntries) follow, and the base message window
  * is reopened at the end. */
 // FUN_001f6a60
 void brRewardAdvanceState(void)
@@ -566,7 +566,7 @@ void brRewardAdvanceState(void)
         switch (state) {
         case 1:
             if ((work->flags & 8) != 0) {
-                sflResult001f99f0();
+                brRewardStartPersonaEntries();
                 return;
             }
             state = 2;
@@ -580,21 +580,21 @@ void brRewardAdvanceState(void)
             continue;
         case 4:
             if ((work->flags & 0x10) != 0 && work->dismissedCount != 0) {
-                func_001f7030();
+                brRewardShowDismissedPersonaMessage();
                 return;
             }
             state = 5;
             continue;
         case 5:
             if ((work->flags & 0x10) != 0 && work->obtainedCount != 0) {
-                func_001f70d0();
+                brRewardShowObtainedPersonaMessage();
                 return;
             }
             state = 6;
             continue;
         case 6:
             if ((work->flags & 0x20) != 0) {
-                sflResult001f9a80();
+                brRewardPlaceSuitEntries();
                 return;
             }
             state = 7;
@@ -689,7 +689,7 @@ void brRewardAnimateCurrentEntry(void)
             position[0] = (f32)(i - work->personaCursor) * 220.0f + 320.0f;
             position[1] = 184.0f;
             scale = pscModelPanelScale(&item->panel, 200.0f);
-            func_0020c400(&item->panel, position, scale, &output.x);
+            pscModelScreenPosHalfPixel(&item->panel, position, scale, &output.x);
             output.y += 100.0f;
             gcPoseStartEaseOutTranslation(&item->pose, &output, 0x14);
         }
@@ -704,7 +704,7 @@ void brRewardAnimateCurrentEntry(void)
 }
 
 // FUN_001f7030
-void func_001f7030(void)
+void brRewardShowDismissedPersonaMessage(void)
 {
     SflResultWork* work;
 
@@ -819,7 +819,7 @@ void func_001f7030(void)
 
 
 // FUN_001f70d0
-void func_001f70d0(void)
+void brRewardShowObtainedPersonaMessage(void)
 {
     SflResultWork* work;
 
@@ -1599,7 +1599,7 @@ void brRewardApplySuitCard(void)
             position[0] = 320.0f + (f32)(i - work->nonPersonaCursor) * 220.0f;
             position[1] = 184.0f;
             scale = pscModelPanelScale(&entry->panel, 200.0f);
-            func_0020c400(&entry->panel, position, scale, &output.x);
+            pscModelScreenPosHalfPixel(&entry->panel, position, scale, &output.x);
             output.y += 100.0f;
             gcPoseStartEaseOutTranslation(&entry->pose, &output, 0x14);
         }
@@ -1621,14 +1621,14 @@ void brRewardApplySuitCard(void)
 #pragma pop
 
 // FUN_001f9100
-void sflResult001f9100(void)
+void brRewardCollectPersonaListResult(void)
 {
     u8* p;
 
     K_ASSERT(sSflResult != NULL, 0x8c);
     p = (u8*)sSflResult;
-    func_00217410((u16*)(p + 0x33f0), (s32*)(p + 0x3404));
-    func_002174d0((u16*)(p + 0x33e0), (s32*)(p + 0x3400));
+    sflPselGetKeptNewPersonas((u16*)(p + 0x33f0), (s32*)(p + 0x3404));
+    sflPselGetDismissedPersonas((u16*)(p + 0x33e0), (s32*)(p + 0x3400));
     sflPselClose();
 }
 
@@ -1761,8 +1761,9 @@ u32 brRewardCupCardIsUseful(u32 rank)
 }
 #pragma opt_lifetimes reset
 #pragma pop
+// Provisional name: what 'pending' stands for: it empties the persona / non-persona entry index lists, not verified as a queue
 // FUN_001f9630
-void sflResult001f9630(void)
+void brRewardDiscardPending(void)
 {
     SflResultWork* result;
 
@@ -1773,6 +1774,8 @@ void sflResult001f9630(void)
 }
 
 /* Retail reconstruction spans 0x001f6630-0x001f6a5c: reward reset, card setup, and two indexed animation passes. */
+/* True when the reward list already holds an entry equal to the request: type 0 (card) compares the card id, type 1
+ * (blank) compares the major / minor id. */
 // FUN_001f9680
 #pragma opt_loop_invariants on
 u32 brRewardHasEntry(const SflResultEntryHeader* request)
@@ -1815,7 +1818,7 @@ u32 brRewardHasEntry(const SflResultEntryHeader* request)
 #pragma opt_loop_invariants reset
 
 // FUN_001f9770
-void sflResult001f9770(u16* ids, s32* count)
+void brRewardGetDismissedPersonas(u16* ids, s32* count)
 {
     s32 i;
     SflResultWork* work;
@@ -1831,7 +1834,7 @@ void sflResult001f9770(u16* ids, s32* count)
 }
 
 // FUN_001f9800
-void sflResult001f9800(u16* ids, s32* count)
+void brRewardGetObtainedPersonas(u16* ids, s32* count)
 {
     s32 i;
     SflResultWork* work;
@@ -1855,7 +1858,7 @@ u32 brRewardGetExpPercent(void)
 
 /* Releases the card textures the reward entries hold. */
 // FUN_001f98d0
-void sflResult001f98d0(void)
+void brRewardReleaseResources(void)
 {
     SflResultWork* work;
     s32 i;
@@ -1880,15 +1883,16 @@ void sflResult001f98d0(void)
             work->state = 0;
             break;
         case 0:
-            func_001f6630();
+            brRewardPrepareEntries();
             break;
         }
         work->flags &= ~0x80;
     }
 }
 
+// Provisional name: the word 'Persona': inferred from the sequence (it animates the first reward entry), no screen was tied to it
 // FUN_001f99f0
-void sflResult001f99f0(void)
+void brRewardStartPersonaEntries(void)
 {
     SflResultWork* work;
 
@@ -1909,7 +1913,7 @@ void sflResult001f99f0(void)
 
 /* Lays out the suit card entries of the reward (spacing 220 px, turned over). */
 // FUN_001f9a80
-void sflResult001f9a80(void)
+void brRewardPlaceSuitEntries(void)
 {
     SflResultWork* work;
     s32 i;
@@ -1935,7 +1939,7 @@ void sflResult001f9a80(void)
             pscModelSetSpriteScale(&entry->panel, scale);
             position[0] = 320.0f + (f32)i * 220.0f;
             position[1] = 184.0f;
-            func_0020c400(&entry->panel, position, pscModelPanelScale(&entry->panel, 200.0f), output);
+            pscModelScreenPosHalfPixel(&entry->panel, position, pscModelPanelScale(&entry->panel, 200.0f), output);
             output[1] += 100.0f;
             pscModelSetSpritePosition(&entry->panel, output);
             axis.x = 0.0f;

@@ -2,10 +2,11 @@
 #define MAIN_SOCIAL_PB_MAIN_H
 
 #include "Utils.h"
-u32 func_001fc720(u8* event);
-int func_001fc870(u8* event, void* target);
-void func_001fcb30(u8* event, u32* result, s32* count);
-void func_001fccc0(u8* src, u8* dst, u32 skillId);
-void func_001fd350(u8* persona, u32* skills, s32 count);
+typedef struct DatUnit DatUnit;
+u32 pbTryAutoHeal(u8* event);
+int pbAddFriendExpFromEnemy(u8* event, DatUnit* target);
+void pbCollectHealSkillCards(u8* event, u32* result, s32* count);
+void pbUseSkillCard(u8* src, u8* dst, u32 skillId);
+void pbUseBestHealSkillCard(u8* persona, u32* skills, s32 count);
 
 #endif

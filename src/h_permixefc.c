@@ -47,7 +47,7 @@ typedef enum BtlEscEfectMode
     BTLESC_PLAYING = 5       /* plays; holds at frame 0x32 until the go state */
 } BtlEscEfectMode;
 
-KwlnTask* func_00188640(void);
+KwlnTask* clndCreateSkipMessageTaskStub(void);
 #include "Event/Comu/comuFunction.h"
 #include "Main/admini.h"
 #include "Main/g_data.h"
@@ -66,7 +66,7 @@ typedef struct
 } CalendarPackedPosition;
 
 
-// Table behind func_003bd8a0: flag changes that apply on a calendar date
+// Table behind Comu_GetFlagChangeTable: flag changes that apply on a calendar date
 typedef struct CalendarFlagRecord
 {
     u8 month;      // 0x00
@@ -396,7 +396,7 @@ extern f32 cosf(f32 angle);
 /* W357 measured opt_dead_assignments off: without nd1505/object2260, with nd1344/object2352; window 2352; retained. */
 /* Removing this pragma worsens clndDrawDayChgYearAndMonth (fndiff nd3 -> nd75, object 352B -> 344B) - measured W305. */
 
-/* Removing this worsens func_00186050 (nd29 -> nd37) - measured W161. */
+/* Removing this worsens clndDrawDayChgStripFrame (nd29 -> nd37) - measured W161. */
 /* W357 measured opt_propagation off: without nd24/object172, with nd0/object172; window 176; retained. */
 
 /* W422 MATCH: declaration order `void* unused; s32 tile;` fixed every s0/s1 role row; func_001159f0((u32)unused, resource, tile, x, y, alpha, depth) forced retail coordinate-before-alpha evaluation. fndiff was zero-row at nd9 while verify's owned_relocation_diffs exposed the switch's own jump table. Case map [1,2,3,4,5,6,0,7,8], with case 0/case 7 falling through at tile 0x10 and case 8 at tile 0x12, matched that table; naive [6,0..5,7,8] changed the body (first diffs 196-268, nd16), while the working map did not. Final nd0/object384/window384. */

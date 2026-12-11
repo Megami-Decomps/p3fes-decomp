@@ -1314,7 +1314,7 @@ u32 func_002e4520(BtlAction* action, u32 skillId, u32 value)
             if ((flags & bit) != 0) {
                 j = 0;
                 while (j < action->target.targetedCount) {
-                    ok = FUN_00301ca0((*(BtlAction**)(action->target.targetedActions + j))->unit->datUnit, bit);
+                    ok = datCalcHasBuffStates((*(BtlAction**)(action->target.targetedActions + j))->unit->datUnit, bit);
                     if (ok == 0) break;
                     j++;
                 }
@@ -1388,7 +1388,7 @@ u32 func_002e47a0(BtlAction* action, s32 skillId, u32 options)
             {
                 for (j = 0; j < action->target.targetedCount; j++)
                 {
-                    if (FUN_00301ca0((*(BtlAction**)(action->target.targetedActions + j))->unit->datUnit, bit) == 0)
+                    if (datCalcHasBuffStates((*(BtlAction**)(action->target.targetedActions + j))->unit->datUnit, bit) == 0)
                         break;
                 }
                 if (j != action->target.targetedCount)
@@ -1426,7 +1426,7 @@ u32 func_002e4910(BtlAction* action, s32 skillId, u32 value)
         {
             bit = 1 << i;
             if (((flags & bit) != 0) &&
-                (FUN_00301ca0(action->unit->datUnit, bit) == 0))
+                (datCalcHasBuffStates(action->unit->datUnit, bit) == 0))
             {
                 break;
             }
@@ -2478,7 +2478,7 @@ void btlBossCameraInitStateAttackDownP(BtlCamera* camera)
             script = gB64CamCh2;
             break;
         case 3:
-            switch (FUN_003093a0(unit->datUnit)) {
+            switch (datCalcGetWeaponAttackVariant(unit->datUnit)) {
             case 1:
                 script = gB64CamCh3Form1;
                 break;
@@ -7230,7 +7230,7 @@ void btlBossPlaceUnits1AC(void)
 u32 func_002f23d0(void* data)
 {
   BtlUnit* unit = data;
-  FUN_00302380(unit->datUnit, 0x4000000, 1);
+  datCalcAddBuffLevelsByMask(unit->datUnit, 0x4000000, 1);
   gBtl->bossSlots[3].value = 1;
   return 1;
 }

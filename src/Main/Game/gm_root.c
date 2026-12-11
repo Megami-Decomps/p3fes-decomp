@@ -18,7 +18,7 @@ static u32 sResult; // 007ce390
 void gmRootStartOpeningTask(void);
 void gmRootStartCalendarTask(void);
 u32 datGetScenarioMode(void);
-void func_0017d820(u32 arg);
+void datSetScenarioIndex(u32 arg);
 u32 func_00188660(void);
 void func_00188680(void);
 KwlnTask* bootupCheckMemcardCreateTask(KwlnTask* parent);
@@ -72,12 +72,12 @@ void gmRootUpdate()
                         case 0:
                             if (datGetScenarioMode() != 0)
                             {
-                                func_0017d820(0);
+                                datSetScenarioIndex(0);
                                 work->calendarTask = clndCreateAigesCalendarTask(NULL);
                             }
                             else
                             {
-                                func_00188670(0);
+                                clndNewGameStartStub(0);
                                 work->calendarTask = clndCreateNewGameTask();
                             }
                             break;

@@ -88,9 +88,9 @@ typedef struct BtlEnemyData
     u16 specialSpoilId; // 0x34. The special spoil: a reward persona/card id (datCalcRollEnemySpoils returns it, btlEfficacy stores it as result.rewards[].personaId), 0 for none
     u8 specialSpoilChance; // 0x36. Percent chance of the special spoil (datCalcRand(100) < this)
     u8 unk_37;         // 0x37
-    u8 attackHitRate;  // 0x38. Hit rate percent of the enemy's physical attack: FUN_00309080(unit, 1) returns it, damage term 17 uses it instead of the skill's hitRate
+    u8 attackHitRate;  // 0x38. Hit rate percent of the enemy's physical attack: datCalcGetPhysicalAttackStat(unit, 1) returns it, damage term 17 uses it instead of the skill's hitRate
     u8 unk_39;         // 0x39
-    u16 attackPower;   // 0x3a. Power of the enemy's physical attack: FUN_00309080(unit, 0) returns it, damage term 19 uses it instead of the skill's power
+    u16 attackPower;   // 0x3a. Power of the enemy's physical attack: datCalcGetPhysicalAttackStat(unit, 0) returns it, damage term 19 uses it instead of the skill's power
     u16 skillId;       // 0x3c. Skill/weapon record the enemy attacks with
 } BtlEnemyData;
 
@@ -130,7 +130,7 @@ DatUnit* datUnitEcAddEnemy(DatUnitEc* ec, u16 id);
 void datUnitEcRemoveEnemy(DatUnitEc* ec, DatUnit* unit);
 void datUnitDestroyGenus(DatUnitGenusBase* genusBase);
 u32 datUnitIsGenusDefeated(DatUnitGenusBase* genusBase);
-u16 func_002ffb00(DatUnitGenusBase* genusBase);
+u16 datUnitUpdatePcFatigue(DatUnitGenusBase* genusBase);
 
 u32 datUnitInit(DatUnit* unit, u8 genus, u16 id);
 

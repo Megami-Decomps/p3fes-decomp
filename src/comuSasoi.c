@@ -8,14 +8,14 @@
 #include "Event/Comu/comuFunction.h"
 #include "comuSasoiData.h"
 
-/* FUN_003bebd0 has no prototype here on purpose: the retail call in FUN_003c3190 takes the full word (implicit int); a u8 prototype adds an andi (nd 161). */
+/* Comu_IsLinkCalled has no prototype here on purpose: the retail call in comuSasoiPickRandomInviter takes the full word (implicit int); a u8 prototype adds an andi (nd 161). */
 
 // Called by func_003c2570 with the plain integer link id. Old-style on purpose, not in datSocialLink.h: the definition (g_data.c) takes
 // (s32 socialLink, s32* outDate) and returns u16, but retail passes this function's s32 comuId register unconverted and keeps the whole
 // return word; the real prototype adds dsll32/dsra32 before the call and an andi after it (func_003c2570 nd 111).
 extern s32 FUN_001720c0();
 
-// Membership test over an id list. Retail inlines it into FUN_003c28a0: the loop index and the result share a register.
+// Membership test over an id list. Retail inlines it into comuSasoiCollectCandidateLinks: the loop index and the result share a register.
 static inline s32 ComuSasoiIsExcluded(s32 comuId, const s32* excludedIds, s32 excludedCount)
 {
     s32 i;
@@ -28,14 +28,14 @@ static inline s32 ComuSasoiIsExcluded(s32 comuId, const s32* excludedIds, s32 ex
     return 0;
 }
 
-// Same body as FUN_003c2ab0. Retail inlines it into FUN_003c2b40 and FUN_003c3190 and calls FUN_003c2ab0 out of line from FUN_003c2ee0.
+// Same body as comuSasoiIsDateTaken. Retail inlines it into comuSasoiPickNextFreeHoliday and comuSasoiPickRandomInviter and calls comuSasoiIsDateTaken out of line from comuSasoiMakeInvitation.
 static inline u32 ComuSasoiIsPairTaken(u32 month, u32 day)
 {
     ComuSasoiState* state;
     ComuSasoiPair* pairs;
     s32 count;
     s32 index;
-    state = FUN_003bdd50();
+    state = Comu_GetSasoiState();
     pairs = state->pairs;
     count = state->pairCount;
     index = 0;
@@ -48,7 +48,7 @@ static inline u32 ComuSasoiIsPairTaken(u32 month, u32 day)
     return 0;
 }
 
-// Membership test over the invitation table. Retail inlines it into func_003c2c50.
+// Membership test over the invitation table. Retail inlines it into comuSasoiCanInvite.
 static inline s32 ComuSasoiHasEntry(ComuSasoiState* state, u32 comuId)
 {
     ComuSasoiEntry* entries;
@@ -78,17 +78,17 @@ u32 comuSasoiIsLinkBlackedOut(u32 comuId, u32 month, u32 day)
     s32 i;
     s32 endMonth;
 
-    blackouts = FUN_003bd870()->blackouts;
-    count = FUN_003bd870()->blackoutCount;
+    blackouts = Comu_GetTable()->blackouts;
+    count = Comu_GetTable()->blackoutCount;
     for (i = 0; i < count; i++) {
         if (comuId == blackouts[i].comuId) {
             endMonth = blackouts[i].endMonth;
             if (endMonth == 0xff && blackouts[i].startMonth != 0xff) {
-                if (FUN_003bf200(month, day, blackouts[i].startMonth, blackouts[i].startDay) == 1) {
+                if (Comu_DateMatchesOrCondition(month, day, blackouts[i].startMonth, blackouts[i].startDay) == 1) {
                     return 1;
                 }
             } else if (endMonth == 0xff && blackouts[i].startMonth == 0xff) {
-                if (FUN_003bf200(month, day, blackouts[i].startMonth, blackouts[i].startDay) == 1) {
+                if (Comu_DateMatchesOrCondition(month, day, blackouts[i].startMonth, blackouts[i].startDay) == 1) {
                     return 1;
                 }
             } else {
@@ -102,7 +102,9 @@ u32 comuSasoiIsLinkBlackedOut(u32 comuId, u32 month, u32 day)
 }
 #pragma pop
 
-/* Maps a romance link's status word to 0..3, the column of its four kind-6 prompts. */
+/* Maps a romance link's status word (DatSocialLinkBlock.status through the status getter at 0x001720c0) to the column
+ * 0..3 of its four romance-status prompts: below 2 -> 0, 2 -> 1, 3 -> 2, 4 and up -> 3; asserts the link is a romance
+ * link. */
 // FUN_003C2570
 
 
@@ -124,7 +126,7 @@ u32 func_003c2570(s32 comuId)
 
   rank = FUN_001720c0(comuId,unused);
 
-  valid = FUN_00172a50((short)comuId);
+  valid = datIsRomanceSocialLink((short)comuId);
 
   if (valid == 0) {
 
@@ -160,7 +162,7 @@ u32 func_003c2570(s32 comuId)
 
 }
 // FUN_003C2630
-u32 FUN_003c2630(u32 mode, const s32* excludedIds, s32 excludedCount)
+u32 comuSasoiBuildCandidates(u32 mode, const s32* excludedIds, s32 excludedCount)
 {
     s32 candidateIds[31];
     s32 candidateCount;
@@ -173,12 +175,12 @@ u32 FUN_003c2630(u32 mode, const s32* excludedIds, s32 excludedCount)
     day = clndGetCurrentDay();
     memset(&gComuSasoiCandidates, 0, sizeof(ComuSasoiCandidates));
     gComuSasoiCandidates.mode = mode;
-    if (FUN_003c28a0(month, day, excludedIds, excludedCount, candidateIds, &candidateCount) == 0) {
+    if (comuSasoiCollectCandidateLinks(month, day, excludedIds, excludedCount, candidateIds, &candidateCount) == 0) {
         return 0;
     }
     gComuSasoiCandidates.count = candidateCount;
     for (i = 0; i < candidateCount; i++) {
-        K_ASSERT(FUN_003be8e0(candidateIds[i], &gComuSasoiCandidates.entries[i]) != 0, 0x34a);
+        K_ASSERT(Comu_BuildLinkEventCandidate(candidateIds[i], &gComuSasoiCandidates.entries[i]) != 0, 0x34a);
     }
     return 1;
 }
@@ -189,8 +191,11 @@ ComuSasoiCandidates* comuSasoiGetCandidates(void)
     return &gComuSasoiCandidates;
 }
 
+/* Returns the invitation rule row (ComuTable.rules) of a link whose rank window contains the link's current rank;
+ * asserts the link is open and that a rule exists. */
+// Provisional name: ran in several runs, the rule rows (rank window, message lines) were not matched to a displayed line
 // FUN_003C2780
-ComuSasoiRule* FUN_003c2780(u32 comuId)
+ComuSasoiRule* comuSasoiFindRule(u32 comuId)
 {
     ComuSasoiRule* rules;
     s32 ruleCount;
@@ -199,8 +204,8 @@ ComuSasoiRule* FUN_003c2780(u32 comuId)
     s32 level;
     s32 ruleComuId;
 
-    rules = FUN_003bd870()->rules;
-    ruleCount = FUN_003bd870()->ruleCount;
+    rules = Comu_GetTable()->rules;
+    ruleCount = Comu_GetTable()->ruleCount;
     for (i = 0; i < ruleCount; i++) {
         rule = &rules[i];
         ruleComuId = rule->comuId;
@@ -218,7 +223,7 @@ ComuSasoiRule* FUN_003c2780(u32 comuId)
 
 /* Collects the ids of the social links that may invite the hero on the given date. */
 // FUN_003C28A0
-u32 FUN_003c28a0(u32 month, u32 day, const s32* excludedIds, s32 excludedCount, s32* outIds, s32* outCount)
+u32 comuSasoiCollectCandidateLinks(u32 month, u32 day, const s32* excludedIds, s32 excludedCount, s32* outIds, s32* outCount)
 {
     s32 candidateIds[31];
     s32 comuId;
@@ -231,11 +236,11 @@ u32 FUN_003c28a0(u32 month, u32 day, const s32* excludedIds, s32 excludedCount, 
         if (datSocialLinkLevelIsNotZero(comuId) != 0
             && datGetSocialLinkLevel(comuId) != COMU_SASOI_MAX_LEVEL
             && comuDataGetLinkType(comuId) != 0
-            && FUN_001717c0(comuId) != 1
-            && FUN_00172160(comuId) != 1) {
+            && datIsSocialLinkReversedOrPending(comuId) != 1
+            && datIsSocialLinkBroken(comuId) != 1) {
             if (ComuSasoiIsExcluded(comuId, excludedIds, excludedCount) != 1
                 && comuSasoiIsLinkBlackedOut(comuId, month, day) != 1
-                && FUN_00172660(comuId) != 0
+                && datHasPendingSocialLinkRankUp(comuId) != 0
                 && datIsFlagSet(comuId + 0x990) != 1) {
                 candidateIds[count] = comuId;
                 count++;
@@ -254,13 +259,13 @@ u32 FUN_003c28a0(u32 month, u32 day, const s32* excludedIds, s32 excludedCount, 
 }
 
 // FUN_003C2AB0
-u32 FUN_003c2ab0(u32 month, u32 day)
+u32 comuSasoiIsDateTaken(u32 month, u32 day)
 {
     ComuSasoiState* state;
     ComuSasoiPair* pairs;
     s32 count;
     s32 index;
-    state = (ComuSasoiState*)FUN_003bdd50();
+    state = (ComuSasoiState*)Comu_GetSasoiState();
     pairs = state->pairs;
     count = state->pairCount;
     index = 0;
@@ -274,7 +279,7 @@ u32 FUN_003c2ab0(u32 month, u32 day)
 }
 
 // FUN_003C2B40
-u32 FUN_003c2b40(s32* outMonth, s32* outDay)
+u32 comuSasoiPickNextFreeHoliday(s32* outMonth, s32* outDay)
 {
     s16 month;
     s16 day;
@@ -296,21 +301,22 @@ u32 FUN_003c2b40(s32* outMonth, s32* outDay)
 
 /* True when a social link is in a state to invite the hero out (open, rank 2..9, not reversed or broken, has an
  * invitation row, no invitation pending). */
+// Provisional name: ran in many runs, the false conditions (rank 1 / 10, reversed, no entry) are read from the body only
 // FUN_003C2C50
-u32 func_003c2c50(u32 comuId)
+u32 comuSasoiCanInvite(u32 comuId)
 {
     s16 activeComuId;
 
-    if (FUN_00172c50(&activeComuId) != 0 && comuId == activeComuId) {
+    if (datGetSecondComuEvent(&activeComuId) != 0 && comuId == activeComuId) {
         return 0;
     }
     if (datSocialLinkLevelIsNotZero(comuId) == 0) {
         return 0;
     }
-    if (FUN_001717c0(comuId) == 1) {
+    if (datIsSocialLinkReversedOrPending(comuId) == 1) {
         return 0;
     }
-    if (FUN_00172160(comuId) == 1) {
+    if (datIsSocialLinkBroken(comuId) == 1) {
         return 0;
     }
     if (datGetSocialLinkLevel(comuId) == 1) {
@@ -319,7 +325,7 @@ u32 func_003c2c50(u32 comuId)
     if (datGetSocialLinkLevel(comuId) == COMU_SASOI_MAX_LEVEL) {
         return 0;
     }
-    if (!ComuSasoiHasEntry(FUN_003bdd50(), comuId)) {
+    if (!ComuSasoiHasEntry(Comu_GetSasoiState(), comuId)) {
         return 0;
     }
     return datIsFlagSet(FLG_COMU_INVITED_BASE + comuId) != 1;
@@ -328,7 +334,7 @@ u32 func_003c2c50(u32 comuId)
 /* True when the date slot table reserves today for this link (or for any link). */
 // FUN_003C2DF0
 #pragma opt_loop_invariants on /* measured W161: without it nd 0 -> 82 */
-u32 FUN_003c2df0(u32 comuId)
+u32 comuSasoiHasSlotToday(u32 comuId)
 {
     ComuTable* data;
     ComuSasoiSlot* slot;
@@ -337,7 +343,7 @@ u32 FUN_003c2df0(u32 comuId)
     s32 i;
     s32 slotCount;
 
-    data = FUN_003bd870();
+    data = Comu_GetTable();
     month = clndGetCurrentMonth();
     day = clndGetCurrentDay();
     i = 0;
@@ -360,7 +366,7 @@ u32 FUN_003c2df0(u32 comuId)
 /* Builds the pending invitation of a link for the next day off (kind 7 record + date) in gComuSasoiRequest; returns
  * it, or NULL when the link cannot invite. */
 // FUN_003C2EE0
-ComuSasoiRequest* FUN_003c2ee0(s32 comuId)
+ComuSasoiRequest* comuSasoiMakeInvitation(s32 comuId)
 {
     s16 month;
     s16 day;
@@ -368,12 +374,12 @@ ComuSasoiRequest* FUN_003c2ee0(s32 comuId)
     s32 requestDay;
     s32 dayFree;
 
-    datGetActiveSocialLinkPtr();
+    datGetSocialLinkBlock();
     requestMonth = 0;
     requestDay = 0;
     gComuSasoiRequest.active = 0;
     K_ASSERT(comuId < COMU_SASOI_LINK_COUNT, 0x558);
-    if (func_003c2c50(comuId) == 0) {
+    if (comuSasoiCanInvite(comuId) == 0) {
         return NULL;
     }
     month = 0;
@@ -382,7 +388,7 @@ ComuSasoiRequest* FUN_003c2ee0(s32 comuId)
     clndGetCurrentDay();
     if (clndFindNextHolidayOrSunday(&month, &day) == 0) {
         dayFree = 0;
-    } else if (FUN_003c2ab0(month, day) == 1) {
+    } else if (comuSasoiIsDateTaken(month, day) == 1) {
         dayFree = 0;
     } else {
         dayFree = 1;
@@ -392,7 +398,7 @@ ComuSasoiRequest* FUN_003c2ee0(s32 comuId)
     if (!dayFree) {
         return NULL;
     }
-    if (FUN_003be2a0(0, NULL, comuId, COMU_EVENT_INVITATION, &gComuSasoiRequest.entry) == 0) {
+    if (Comu_BuildEventCandidate(0, NULL, comuId, COMU_EVENT_INVITATION, &gComuSasoiRequest.entry) == 0) {
         return NULL;
     }
     gComuSasoiRequest.active = 1;
@@ -401,10 +407,11 @@ ComuSasoiRequest* FUN_003c2ee0(s32 comuId)
     return &gComuSasoiRequest;
 }
 
+// Provisional name: what makes the invitation record 'NoDate' (it skips the holiday search)
 // FUN_003C3050
-ComuSasoiRequest* FUN_003c3050(u32 comuId)
+ComuSasoiRequest* comuSasoiMakeInvitationNoDate(u32 comuId)
 {
-    if (FUN_003be2a0(0, NULL, comuId, COMU_EVENT_INVITATION, &gComuSasoiRequest.entry) == 0) {
+    if (Comu_BuildEventCandidate(0, NULL, comuId, COMU_EVENT_INVITATION, &gComuSasoiRequest.entry) == 0) {
         return NULL;
     }
     gComuSasoiRequest.active = 1;
@@ -412,30 +419,31 @@ ComuSasoiRequest* FUN_003c3050(u32 comuId)
 }
 
 // FUN_003C30B0
-u32 FUN_003c30b0(void)
+u32 comuSasoiCommitInvitation(void)
 {
     if (gComuSasoiRequest.active == 0) {
         return 0;
     }
-    FUN_00172b80(gComuSasoiRequest.month, gComuSasoiRequest.day, &gComuSasoiRequest.entry, 1);
+    datScheduleComuEvent(gComuSasoiRequest.month, gComuSasoiRequest.day, &gComuSasoiRequest.entry, 1);
     gComuSasoiRequest.active = 0;
     return 1;
 }
 
+// Provisional name: "Alt" only says the commit passes the flag value 0 instead of 1 to datScheduleComuEvent, which ignores that argument, its one caller re-commits the appointment already on the calendar in comuTimerStepCheckAppointment
 // FUN_003C3120
-u32 FUN_003c3120(void)
+u32 comuSasoiCommitInvitationAlt(void)
 {
     if (gComuSasoiRequest.active == 0) {
         return 0;
     }
-    FUN_00172b80(gComuSasoiRequest.month, gComuSasoiRequest.day, &gComuSasoiRequest.entry, 0);
+    datScheduleComuEvent(gComuSasoiRequest.month, gComuSasoiRequest.day, &gComuSasoiRequest.entry, 0);
     gComuSasoiRequest.active = 0;
     return 1;
 }
 
 /* Picks the link that invites the hero today at random among the links that can invite, and prepares its invitation record. */
 // FUN_003C3190
-u32 FUN_003c3190(s32* outComuId)
+u32 comuSasoiPickRandomInviter(s32* outComuId)
 {
     s32 candidateIds[31];
     s16 activeComuId;
@@ -451,12 +459,12 @@ u32 FUN_003c3190(s32* outComuId)
     if (mtMiscRandomPercentBelow(100) == 0) {
         return 0;
     }
-    K_ASSERT(FUN_00172c50(&activeComuId) == 0, 0x5b5);
+    K_ASSERT(datGetSecondComuEvent(&activeComuId) == 0, 0x5b5);
     if (ComuSasoiIsPairTaken(month, day) == 1) {
         return 0;
     }
     for (comuId = 0; comuId < COMU_SASOI_LINK_COUNT; comuId++) {
-        if (FUN_003bebd0(comuId) != 1 && func_003c2c50(comuId) != 0 && FUN_003c2df0(comuId) != 1) {
+        if (Comu_IsLinkCalled(comuId) != 1 && comuSasoiCanInvite(comuId) != 0 && comuSasoiHasSlotToday(comuId) != 1) {
             candidateIds[candidateCount] = comuId;
             candidateCount++;
         }
@@ -466,13 +474,14 @@ u32 FUN_003c3190(s32* outComuId)
     }
     comuId = candidateIds[mtMiscRandomRange(candidateCount)];
     *outComuId = comuId;
-    K_ASSERT(FUN_003be2a0(0, NULL, comuId, COMU_EVENT_INVITATION, &gComuSasoiRequest.entry) != 0, 0x5d6);
+    K_ASSERT(Comu_BuildEventCandidate(0, NULL, comuId, COMU_EVENT_INVITATION, &gComuSasoiRequest.entry) != 0, 0x5d6);
     gComuSasoiRequest.active = 1;
     return 1;
 }
 
+// Provisional name: "prepared": the request is built by the Make* functions and cleared by the Commit* ones, but no run printed it between the two
 // FUN_003C3390
-ComuSasoiRequest* FUN_003c3390(void)
+ComuSasoiRequest* comuSasoiGetPreparedInvitation(void)
 {
     ComuSasoiRequest* request;
     if (gComuSasoiRequest.active == 0) {

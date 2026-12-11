@@ -9,6 +9,6 @@ const char* comuDataGetDayEventPitch(s32 pitchIdx);
 const char* ComuData_GetUltSLPersonasString(u32 idx);
 u8* comuDataGetLinkPairEntry(s32 secondLink, s32 firstLink);
 
-u8 * FUN_003c43f0(void);
+u8 * comuDataGetBlankText(void);
 
 #endif

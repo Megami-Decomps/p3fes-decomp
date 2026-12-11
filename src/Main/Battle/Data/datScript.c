@@ -30,7 +30,7 @@ extern f32* gDatScriptDamageStepScale; // damage step scaling, indexed by step +
 extern s16* gDatScriptTierPower10; // power by magic tier, ten entries
 extern s16* gDatScriptTierPower21; // power by magic tier, twenty-one entries
 u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex);
-s16 FUN_00308120(s16 kind, s32 elementMask);
+s16 datCalcBadStatusFlagToElement(s16 kind, s32 elementMask);
 extern void datCalcInitializeCharacters(void);
 /* Old-style split, as in btlAICommand.c and btlEffect.c: this unit is compiled without datCalc.h and sees the
  * unit-state getters as returning a full word. Retail widens their results here with no andi (eight call sites for the
@@ -44,8 +44,8 @@ extern u32 datCalcGetHp();
 extern u32 datCalcGetMaxHp();
 extern u32 datCalcGetMaxSp();
 extern u32 datCalcGetTotalStat();
-u32 FUN_00309080(DatUnit* unit, u8 which);
-u32 FUN_00309250(DatUnit* unit, u8 which);
+u32 datCalcGetPhysicalAttackStat(DatUnit* unit, u8 which);
+u32 datCalcGetDefenseEquipmentStat(DatUnit* unit, u8 which);
 s32 datCalcGetSkillAttribute(DatUnit* unit, u16 skillId);
 #include "Main/g_data.h"
 #include "Graphics/Effect/effMisc.h"
@@ -57,9 +57,6 @@ typedef struct DatCalcEquipmentEffect
     u8 unk_20[4];
 } DatCalcEquipmentEffect;
 extern void scrSetFloatReturnVal(float);
-extern void (*PTR_LAB_0069aa90[])(void);
-extern void (*PTR_LAB_0069aae0[])(void);
-extern void (*PTR_LAB_0069ab30[])(void);
 
 
 
@@ -71,8 +68,9 @@ static ScrData* sUnk_007ce514; // doesn't looks like it's used
 /* Evaluate formula number `handler` (physical/magic damage, heal, hit rate, critical, escape, ailment recovery,
  * all-out damage, ailment rate) for a skill, source and target.
  * Stores skillId/source/target/parameter in gDatScriptCtx, clears the result flag and calls entry `handler` (asserts
- * handler < 0x11) of one of THREE 17-entry function tables chosen by flags: 0x69aae0 when datGetFlag(0x1311),
- * 0x69ab30 when datGetFlag(0x1319), ... */
+ * handler < 0x11) of one of THREE 17-entry function tables chosen by the difficulty flags: 0x69aae0 (the Easy
+ * formulas, datCalcFormula*Easy) when datGetFlag(FLG_DIFFICULTY_EASY) (0x1311), 0x69ab30 (the Hard formulas,
+ * datCalcFormula*Hard) when datGetFlag(FLG_DIFFICULTY_HARD) (0x1319), else 0x69aa90 (the Normal formulas). */
 // FUN_0030fc40
 s32 datScriptRunFormula(u32 handler, DatUnit* source, DatUnit* target, u16 skillId, u32 parameter)
 {
@@ -84,17 +82,17 @@ s32 datScriptRunFormula(u32 handler, DatUnit* source, DatUnit* target, u16 skill
     if (datGetFlag(FLG_DIFFICULTY_EASY) == 1)
     {
         K_ASSERT(handler < 0x11, 0x8b);
-        PTR_LAB_0069aae0[handler]();
+        gDatFormulaTableEasy[handler]();
     }
     else if (datGetFlag(FLG_DIFFICULTY_HARD) == 1)
     {
         K_ASSERT(handler < 0x11, 0x90);
-        PTR_LAB_0069ab30[handler]();
+        gDatFormulaTableHard[handler]();
     }
     else
     {
         K_ASSERT(handler < 0x11, 0x93);
-        PTR_LAB_0069aa90[handler]();
+        gDatFormulaTableNormal[handler]();
     }
     K_ASSERT(gDatScriptCtx.flags & 1, 0x9b);
     return gDatScriptCtx.result;
@@ -102,7 +100,7 @@ s32 datScriptRunFormula(u32 handler, DatUnit* source, DatUnit* target, u16 skill
 
 
 // FUN_0030fdc0
-u32 FUN_0030fdc0(void)
+u32 datScriptReturnFloatZeroCommand(void)
 
 {
   scrSetFloatReturnVal(0.0f);
@@ -180,7 +178,7 @@ f32 datScriptEvalTerm(u32 term, s32 parameter)
         } else {
             unit = gDatScriptCtx.target;
         }
-        element = (s16)FUN_00308120((s16)gDatScriptCtx.skillId, gDatScriptCtx.parameter);
+        element = (s16)datCalcBadStatusFlagToElement((s16)gDatScriptCtx.skillId, gDatScriptCtx.parameter);
         K_ASSERT(element < 0x13, 0xFC);
         switch (element) {
         case -1:
@@ -209,7 +207,7 @@ f32 datScriptEvalTerm(u32 term, s32 parameter)
         skill = &gBtlSkillTable[gDatScriptCtx.skillId];
         if (skill->flags & 2) {
             K_ASSERT(gDatScriptCtx.source != NULL, 0x122);
-            result = (f32)(u32)FUN_00309080(gDatScriptCtx.source, 1);
+            result = (f32)(u32)datCalcGetPhysicalAttackStat(gDatScriptCtx.source, 1);
         } else {
             result = (f32)(u32)skill->hitRate;
         }
@@ -223,7 +221,7 @@ f32 datScriptEvalTerm(u32 term, s32 parameter)
         skill = &gBtlSkillTable[gDatScriptCtx.skillId];
         if ((skill->flags & 2) || (skill->effectKind == BTL_SKILL_EFFECT_ALL_OUT)) {
             K_ASSERT(gDatScriptCtx.source != NULL, 0x131);
-            result = (f32)(u32)FUN_00309080(gDatScriptCtx.source, 0);
+            result = (f32)(u32)datCalcGetPhysicalAttackStat(gDatScriptCtx.source, 0);
         } else if (gDatScriptCtx.parameter == 1) {
             result = (f32)skill->power;
         } else if (gDatScriptCtx.parameter == 2) {
@@ -314,19 +312,19 @@ f32 datScriptEvalTerm(u32 term, s32 parameter)
         break;
     case DATSCRIPT_TERM_SOURCE_EVASION:
         K_ASSERT(gDatScriptCtx.source != NULL, 0x19B);
-        result = (f32)(u32)FUN_00309250(gDatScriptCtx.source, 0);
+        result = (f32)(u32)datCalcGetDefenseEquipmentStat(gDatScriptCtx.source, 0);
         break;
     case DATSCRIPT_TERM_SOURCE_DEFENSE:
         K_ASSERT(gDatScriptCtx.source != NULL, 0x19F);
-        result = (f32)(u32)FUN_00309250(gDatScriptCtx.source, 1);
+        result = (f32)(u32)datCalcGetDefenseEquipmentStat(gDatScriptCtx.source, 1);
         break;
     case DATSCRIPT_TERM_TARGET_EVASION:
         K_ASSERT(gDatScriptCtx.target != NULL, 0x1A3);
-        result = (f32)(u32)FUN_00309250(gDatScriptCtx.target, 0);
+        result = (f32)(u32)datCalcGetDefenseEquipmentStat(gDatScriptCtx.target, 0);
         break;
     case DATSCRIPT_TERM_TARGET_DEFENSE:
         K_ASSERT(gDatScriptCtx.target != NULL, 0x1A7);
-        result = (f32)(u32)FUN_00309250(gDatScriptCtx.target, 1);
+        result = (f32)(u32)datCalcGetDefenseEquipmentStat(gDatScriptCtx.target, 1);
         break;
     case DATSCRIPT_TERM_LEVEL_DIFF_SCALE_BATTLE: {
         s16 sourceLevel;
@@ -358,7 +356,7 @@ f32 datScriptEvalTerm(u32 term, s32 parameter)
 /* ---- Straggler recovery: 0x311190-0x3112E0 ---- */
 /* Removing this loses datScriptSetCalculationResult (MATCH nd0 -> MISMATCH nd16) - measured W161. */
 // FUN_00311180
-u32 FUN_00311180(void)
+u32 datScriptNoOpCommand(void)
 {
   return 1;
 }
@@ -1016,8 +1014,9 @@ u32 datScriptIsSourcePc(void)
 
 
 
+// Provisional name: that flag bit 2 of the skill table row is the 'weapon' (physical) bit, ran in 133 flips as the formulas' test, never compared with a displayed skill
 // FUN_00311250
-u32 datScript00311250(void)
+u32 datScriptIsWeaponSkill(void)
 {
     K_ASSERT(gDatScriptCtx.skillId < SKILL_ACTIVE_COUNT, 0x222);
     return (gBtlSkillTable[gDatScriptCtx.skillId].flags & 2) != 0;

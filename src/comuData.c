@@ -24,16 +24,9 @@ typedef struct ComuLinkTypeRow
 } ComuLinkTypeRow;
 extern ComuLinkTypeRow gComuLinkTypeTable[];
 extern u8 * PTR_DAT_006a38e8[];
-extern u8 * PTR_DAT_007cd6ec;
-extern u8 * PTR_s_Susano_o_006a3ca0[];
-extern u8 * PTR_s_next_Friday_006a3bf4[];
-extern u8 * PTR_s_next_Monday_006a3be4[];
-extern u8 * PTR_s_next_Saturday_006a3bf8[];
-extern u8 * PTR_s_next_Sunday_006a3be0[];
-extern u8 * PTR_s_next_Thursday_006a3bf0[];
-extern u8 * PTR_s_next_Tuesday_006a3be8[];
-extern u8 * PTR_s_next_Wednesday_006a3bec[];
-extern u8 * PTR_s_tomorrow_006a3bfc[];
+extern u8 * gComuBlankText;
+extern u8 * gComuUltimatePersonaNames[];
+extern u8 * gComuNextMeetingDayStrings[8]; // 0x6a3be0: next Sunday .. next Saturday (weekday order), then tomorrow
 
 static const char* daysStrings[CALENDAR_DAY_MAX] =
 {
@@ -88,10 +81,10 @@ u8 * comuDataGetLinkPairEntry(int secondLink,int firstLink)
 {
   u8 **row;
 
-  if (FUN_00172a50((s16)secondLink) == 0) {
+  if (datIsRomanceSocialLink((s16)secondLink) == 0) {
     K_Assert("comuData.c", 0x30);
   }
-  if (FUN_00172a50((s16)firstLink) == 0) {
+  if (datIsRomanceSocialLink((s16)firstLink) == 0) {
     K_Assert("comuData.c", 0x32);
   }
   row = &PTR_DAT_006a38e8[firstLink * 6];
@@ -184,34 +177,34 @@ u8 * comuDataGetNextMeetingDayString(u32 arg0, u32 arg1)
     targetDay = clndGetDaysSinceStartFromDate(arg0, arg1);
     currentDay = datGetDaysSinceApr5();
     if (targetDay == currentDay + 1) {
-        return PTR_s_tomorrow_006a3bfc[0];
+        return gComuNextMeetingDayStrings[7];
     }
     weekday = clndGetWeekDay(targetDay);
     switch (weekday) {
     case CALENDAR_DAY_SUNDAY:
-        dayString = PTR_s_next_Sunday_006a3be0[0];
+        dayString = gComuNextMeetingDayStrings[0];
         break;
     case CALENDAR_DAY_MONDAY:
-        dayString = PTR_s_next_Monday_006a3be4[0];
+        dayString = gComuNextMeetingDayStrings[1];
         break;
     case CALENDAR_DAY_TUESDAY:
-        dayString = PTR_s_next_Tuesday_006a3be8[0];
+        dayString = gComuNextMeetingDayStrings[2];
         break;
     case CALENDAR_DAY_WEDNESDAY:
-        dayString = PTR_s_next_Wednesday_006a3bec[0];
+        dayString = gComuNextMeetingDayStrings[3];
         break;
     case CALENDAR_DAY_THURSDAY:
-        dayString = PTR_s_next_Thursday_006a3bf0[0];
+        dayString = gComuNextMeetingDayStrings[4];
         break;
     case CALENDAR_DAY_FRIDAY:
-        dayString = PTR_s_next_Friday_006a3bf4[0];
+        dayString = gComuNextMeetingDayStrings[5];
         break;
     case CALENDAR_DAY_SATURDAY:
-        dayString = PTR_s_next_Saturday_006a3bf8[0];
+        dayString = gComuNextMeetingDayStrings[6];
         break;
     default:
         K_Assert("comuData.c", 0xba);
-        dayString = PTR_s_next_Sunday_006a3be0[0];
+        dayString = gComuNextMeetingDayStrings[0];
     }
     return dayString;
 }
@@ -230,19 +223,20 @@ u8 * comuDataGetUltimatePersonaName(int socialLink)
 
   }
 
-  return PTR_s_Susano_o_006a3ca0[index];
+  return gComuUltimatePersonaNames[index];
 
 
 }
+// Provisional name: never ran, 'blank text' is inferred from the HanDenwa caller that clears three message slots with it
 // FUN_003C43F0
 
 
-u8 * FUN_003c43f0(void)
+u8 * comuDataGetBlankText(void)
 
 
 
 {
 
-  return PTR_DAT_007cd6ec;
+  return gComuBlankText;
 
 }

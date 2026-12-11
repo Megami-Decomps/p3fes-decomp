@@ -182,8 +182,8 @@ not occur is reported per candidate, never skipped:
     "direct": [["work->values[i] = src[i];", "work->values[i] = *src;"]]
   },
   "prototype": {
-    "real_callee": [{"file": ["void FUN_0021a590(u8* p);",
-                              "void FUN_0021a590(Panel* panel);"]}]
+    "real_callee": [{"file": ["void gcResGetPersonaCardRaster(u8* p);",
+                              "void gcResGetPersonaCardRaster(Panel* panel);"]}]
   }
 }
 ```

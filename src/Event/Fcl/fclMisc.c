@@ -1819,7 +1819,7 @@ void psModelFadeDirectionalLight(KwlnTask* task, RwRGBAReal* value, s32 frames)
 
 
 
-extern u32 FUN_0017c0e0(u32 id);
+extern u32 datGetPersonaModelKind(u32 id);
 /* Per-frame update of the psModel task: load the Persona model, step the fades and render it.
  * State 1-3 destroy the old model and stream the new one (mdlCreateAndResolvePath(0xb, personaId)), then state 4
  * steps the colour and the two light fades and calls psModelRender to draw. */
@@ -1855,7 +1855,7 @@ s32 psModelUpdateTask(KwlnTask *task)
                 } else {
                     work->handle->flags &= ~MDL_FLAG_FOG;
                     mdlSetSpecialTransparency(work->handle);
-                    switch ((u16)FUN_0017c0e0(work->personaId)) {
+                    switch ((u16)datGetPersonaModelKind(work->personaId)) {
                     case 2:
                         work->handle->flags |= MDL_FLAG_UNK200;
                         break;
