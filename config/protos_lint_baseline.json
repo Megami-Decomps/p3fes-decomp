@@ -15,7 +15,7 @@
  "src/Kosaka/Field/k_field.c": 1,
  "src/Main/Battle/Cmd/bp_rush.c": 1,
  "src/Main/Battle/Cmd/bpe_main.c": 3,
- "src/Main/Battle/Result/br_friend.c": 2,
+ "src/Main/Battle/Result/br_friend.c": 1,
  "src/Main/OpEd/ed_scroll.c": 3,
  "src/Main/OpEd/ed_sr.c": 1,
  "src/Scene/mt_scene.c": 1,

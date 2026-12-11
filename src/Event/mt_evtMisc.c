@@ -69,7 +69,7 @@ void evtLightBurstRelease(EvtLightBurst *burst);
 struct EvtMiscWork;
 struct Resrc;
 void evtApplyLightSlotToResource(struct EvtMiscWork *work, struct Resrc *resource, struct Resrc *sourceResource);
-int FUN_003952c0();
+int mtMiscQueuedSoundNoop();
 s32 mdlFileDecodePcModelId(u16 type, u16 id, u32 *visible, s32 *state);
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 extern SceneLightSlot gSceneLightSlots[];
@@ -1238,7 +1238,7 @@ void evtCameraSnapshotSave(EvtEventWork* work, s32 slot)
 
 
 // FUN_0038A620
-void FUN_0038a620(EvtEventWork* work, s32 slot)
+void evtRestoreDebugCameraSnapshot(EvtEventWork* work, s32 slot)
 {
     ResrcType07* destination = (ResrcType07*)MT_Scene_GetRes(EVT_CAMERA_RES_SECONDARY);
     if (slot < 3 && destination != NULL && slot == 2) {
@@ -2571,15 +2571,16 @@ u32 evtGetCutFlag(s32 index)
 }
 
 
+// Provisional name: The per-item hook's intended action is unknown (it is the constant-0 mtMiscQueuedSoundNoop)
 // FUN_0038D720
-void FUN_0038d720(EvtEventWork *work)
+void evtClearQueuedSounds(EvtEventWork *work)
 {
   s32 i;
   u32 *handle;
 
   for (i = 0; i < work->queuedSoundCount; i++) {
     handle = &work->queuedSounds[i];
-    FUN_003952c0(((EvtCustomSoundData *)work->customData)->table[0], *handle);
+    mtMiscQueuedSoundNoop(((EvtCustomSoundData *)work->customData)->table[0], *handle);
   }
   work->queuedSoundCount = 0;
   return;

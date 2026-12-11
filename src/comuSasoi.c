@@ -10,10 +10,10 @@
 
 /* Comu_IsLinkCalled has no prototype here on purpose: the retail call in comuSasoiPickRandomInviter takes the full word (implicit int); a u8 prototype adds an andi (nd 161). */
 
-// Called by func_003c2570 with the plain integer link id. Old-style on purpose, not in datSocialLink.h: the definition (g_data.c) takes
+// Called by comuSasoiGetRomancePromptColumn with the plain integer link id. Old-style on purpose, not in datSocialLink.h: the definition (g_data.c) takes
 // (s32 socialLink, s32* outDate) and returns u16, but retail passes this function's s32 comuId register unconverted and keeps the whole
-// return word; the real prototype adds dsll32/dsra32 before the call and an andi after it (func_003c2570 nd 111).
-extern s32 FUN_001720c0();
+// return word; the real prototype adds dsll32/dsra32 before the call and an andi after it (comuSasoiGetRomancePromptColumn nd 111).
+extern s32 datGetSocialLinkStatusAndDate();
 
 // Membership test over an id list. Retail inlines it into comuSasoiCollectCandidateLinks: the loop index and the result share a register.
 static inline s32 ComuSasoiIsExcluded(s32 comuId, const s32* excludedIds, s32 excludedCount)
@@ -102,13 +102,13 @@ u32 comuSasoiIsLinkBlackedOut(u32 comuId, u32 month, u32 day)
 }
 #pragma pop
 
-/* Maps a romance link's status word (DatSocialLinkBlock.status through the status getter at 0x001720c0) to the column
+/* Maps a romance link's status word (DatSocialLinkBlock.status through datGetSocialLinkStatusAndDate) to the column
  * 0..3 of its four romance-status prompts: below 2 -> 0, 2 -> 1, 3 -> 2, 4 and up -> 3; asserts the link is a romance
  * link. */
 // FUN_003C2570
 
 
-u32 func_003c2570(s32 comuId)
+u32 comuSasoiGetRomancePromptColumn(s32 comuId)
 
 
 
@@ -124,7 +124,7 @@ u32 func_003c2570(s32 comuId)
 
   
 
-  rank = FUN_001720c0(comuId,unused);
+  rank = datGetSocialLinkStatusAndDate(comuId,unused);
 
   valid = datIsRomanceSocialLink((short)comuId);
 

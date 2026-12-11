@@ -229,7 +229,7 @@ static FldUnit* K_Encount_GetCombatantFldUnit(KwlnTask* task, s32 flatIndex)
 #pragma opt_loop_invariants reset
 extern void sdkSndStartStream(s32 bank, s32 stream, s32 variant, s32 pan);
 extern u32 pbTryAutoHeal(DatUnit* unit);
-extern u32 func_001fc590(DatUnit* unit, DatUnit* target);
+extern u32 brDataApplyFieldAutoAttack(DatUnit* unit, DatUnit* target);
 extern void* K_FldFrame_StartEplSlot(KwlnTask* task, const RwV3d* position);
 extern void K_FldFrame_SetEplSlotStatus(KwlnTask* task, void* handle, u32 value);
 extern void K_FldFrame_StopEplSlot(KwlnTask* task, void* handle);
@@ -407,7 +407,7 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
                             {
                                 victim = K_Encount_GetCombatantUnit(task, RpRandom() % encounter->ecTotal + encounter->pcTotal);
                             } while (victim->hp <= 0);
-                            func_001fc590(K_Encount_GetCombatantUnit(task, work->selectedFlatIndex), victim);
+                            brDataApplyFieldAutoAttack(K_Encount_GetCombatantUnit(task, work->selectedFlatIndex), victim);
                             unit = K_Encount_GetCombatantFldUnit(task, work->selectedFlatIndex);
                             level = datPersonaGetLevelByPcId(unit->charId);
                             if ((u32)unit->aiLevel < level)
@@ -433,7 +433,7 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
                     {
                         victim = K_Encount_GetCombatantUnit(task, RpRandom() % encounter->pcTotal);
                     } while (victim->hp <= 0);
-                    func_001fc590(K_Encount_GetCombatantUnit(task, work->selectedFlatIndex), victim);
+                    brDataApplyFieldAutoAttack(K_Encount_GetCombatantUnit(task, work->selectedFlatIndex), victim);
                 }
                 dead = 0;
                 for (pcIndex = 0; pcIndex < work->pcCount; pcIndex++)

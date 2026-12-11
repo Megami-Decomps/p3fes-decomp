@@ -566,7 +566,7 @@ void btlAICommandSetCommandFromWord(BtlAction *action, BtlTarget *target, u16 co
         target->commandId = BTL_COMMAND_ESCAPE_0C;
         break;
     case BTLAI_ACTION_SPECIAL_ITEM:
-        command = FUN_00308a80(action->unit->datUnit);
+        command = datCalcPickRandomDiaOrMediaSkill(action->unit->datUnit);
     default:
         target->commandId = BTL_COMMAND_SKILL;
         target->specificId = command;

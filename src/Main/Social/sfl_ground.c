@@ -1363,8 +1363,9 @@ u32 sflGroundIsFlashActive(void)
     return sSflGround->flags & 4;
 }
 
+// Provisional name: Whether the backdrop looks identical in the evolution and gift modes
 // FUN_0023D240
-void sflGround0023d240(void)
+void sflGroundStartBackdrop(void)
 {
     SflGroundWork* work;
 

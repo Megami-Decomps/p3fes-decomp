@@ -59,6 +59,6 @@ const SflRewardEquipmentRow* sflRewardGetEquipmentRows(void);
 const SflRewardPaymentRow* sflRewardGetPaymentRows(void);
 const SflRewardStatRow* sflRewardGetStatRows(void);
 const SflRewardConditionRow* sflRewardGetConditionRows(void);
-s32 func_00209d40(const s16* value);
+s32 sflDataDecodeCoinOptionKind(const s16* value);
 
 #endif

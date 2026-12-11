@@ -34,7 +34,7 @@ typedef struct DatCalcSkillCard
 {
     u8 unk_00[3];   // 0x00
     u8 itemType;    // 0x03. The item type the battle panel reads (bp_root panelDataType)
-    u8 unk_04[4];   // 0x04
+    u32 useClass;   // 0x04. Use class (ITEMTBL.BIN): 0 healing, 1 battle gem / sutra / magatama, 2 camp-only, 3 unusable
     u32 skillId;    // 0x08
     u8 unk_0c[0x10]; // 0x0c
 } DatCalcSkillCard;
@@ -48,7 +48,7 @@ extern DatCalcSkillCard* gDatSkillCardTable;
 typedef struct DatCalcSkillAttr
 {
     s8 attr;        // 0x00
-    s8 unk_01;      // 0x01 (lb at 0x0017b4c4 and 0x0017d378)
+    s8 useClass;    // 0x01. Use class: code only tests == 2 (passive skills: the camp skill pickers skip it, datGetSkillIconIndex gives icon 0xc); 0, 1 (34 fusion-linked rows) and -1 (unused ids) rest on the SKILL.TBL block alone (lb at 0x0017b4c4 and 0x0017d378)
 } DatCalcSkillAttr;
 
 typedef char DatCalcSkillAttrSizeCheck[(sizeof(DatCalcSkillAttr) == 2) ? 1 : -1];
@@ -104,7 +104,7 @@ u32 datCalcGetSkillCost(DatUnit* unit, u16 skillId);
 u16 datCalcGetSkillCostType(DatUnit* unit, u16 skillId);
 u32 datCalcGetSkillUsability(DatUnit* unit, u16 skillId);
 u32 datCalcPreviewSkillEffect(u16 skillId, DatUnit* attacker, DatUnit* target, u32 mode, u32* outPhys, u32* outMagic, u32* outSpecial);
-u8 FUN_00308fd0(DatUnit* unit, u16 effect);
+u8 datCalcGetWeaponHitCountForKind(DatUnit* unit, u16 effect);
 s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 options);
 s32 datCalcRollHitKind(DatUnit* source, DatUnit* target, u16 skillId, u16 outcome, u32 options);
 u32 datCalcRollStumbleOnMiss(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outcome, u16 hitKind, u32 options);
@@ -119,8 +119,8 @@ s32 datCalcIsSkillUsableInCamp(u16 skillId);
 s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u16 outcome, u16 hitKind, s32 options, u8 channel);
 void datCalcClearBuffQueue(DatUnit* unit);
 s32 datCalcGetElementBit(s16 badStatus);
-u32 datCalcIsSpecialItem(u16 item);
-u16 FUN_00308a80(DatUnit* unit);
+u32 datCalcIsDiaOrMediaSkill(u16 skillId);
+u16 datCalcPickRandomDiaOrMediaSkill(DatUnit* unit);
 s32 datCalcAddHp(DatUnit *unit, s32 hpDelta);
 s32 datCalcAddSp(DatUnit *unit, s32 spDelta);
 u8 datCalcGetWeaponAttackVariant(DatUnit* unit);

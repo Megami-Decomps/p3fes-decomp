@@ -764,7 +764,7 @@ u32 Comu_BuildEventCandidate(s32 advance, s32* choice, u32 comuId, u32 kind, Com
         if (datIsRomanceSocialLink((s16)comuId) == 0) {
             K_Assert("comuFunction.c", 0x388);
         }
-        linkIndex = func_003c2570(comuId);
+        linkIndex = comuSasoiGetRomancePromptColumn(comuId);
         candidate->prompts[0] = gComuTable.promptsKind6[(comuId - 6) * 4 + linkIndex];
         count = 1;
         break;

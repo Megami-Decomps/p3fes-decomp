@@ -10,6 +10,6 @@ void brfInitFriendEquipment(void);
 void brfApplyEquipmentPresets(u32 pcId);
 u32 brfEvolvePartyPersonaCommand(void);
 
-s32 func_001fb1b0(u32 source, u32 amount);
+s32 brfGetPersonaLearnedSkillOrder(u32 source, u16 skillId);
 
 #endif

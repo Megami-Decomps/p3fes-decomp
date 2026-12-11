@@ -18,7 +18,7 @@ void sceneLightSlotsReset(void);
 u32 evtGetCutFlagCommand(void);
 void evtResourceBackupSave(EvtEventWork* work);
 void evtGetCameraFlatAxes(RwV3d* atOut, RwV3d* rightOut);
-void FUN_0038d720(EvtEventWork *work);
+void evtClearQueuedSounds(EvtEventWork *work);
 u32 evtGetCameraMode(EvtEventWork* work);
 void* evtAllocPooled(s32 size, s32 pool); // event allocation: RwCalloc plus per-pool accounting
 void evtFreePooled(void* ptr, s32 pool, s32 size);

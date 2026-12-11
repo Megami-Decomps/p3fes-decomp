@@ -948,9 +948,9 @@ void itfPnlDrawBand(ItfMesFrameTask* frame, u32 mode)
     color = &body->top;
     body->bottom.a = frame->rgba[3];
     body = frame->body;
-    FUN_003b4ed0(mode, 2, 0);
+    fmGslContMessageBandDrawNoop(mode, 2, 0);
     fmGslContDrawQuadGridNoop(body, color, &gp0xffffa7e8, &gp0xffffa7f0, 6, frame->color, mode);
-    FUN_003b4ed0(mode, 0, 0);
+    fmGslContMessageBandDrawNoop(mode, 0, 0);
 }
 
 /* Draw hook of frame kind 6 (default message window): two shaded side bars (fmGslContDrawFadeBars, three fan quads each)
@@ -1787,7 +1787,7 @@ s32 itfMesCmdHideLabel(u32 arg, ItfMesCmdCtx* ctx)
 }
 
 // FUN_003ACAB0
-u32 FUN_003acab0(u32 arg, ItfMesCmdCtx* ctx)
+u32 itfMesCmdEndOrNewLine(u32 arg, ItfMesCmdCtx* ctx)
 {
     u32 result;
 
@@ -1977,7 +1977,7 @@ s32 itfMesCmdStoreTwoArguments(u32 arg, ItfMesCmdCtx* ctx)
 }
 
 // FUN_003AD360
-s32 FUN_003ad360(u32 pending, ItfMesCmdCtx* ctx)
+s32 itfMesCmdMarkPendingCommand(u32 pending, ItfMesCmdCtx* ctx)
 {
     // Retail 0x003ad360-0x003ad370
     ctx->target->commandPending = pending;

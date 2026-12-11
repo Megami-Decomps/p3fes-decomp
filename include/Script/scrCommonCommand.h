@@ -38,8 +38,8 @@ typedef enum
     BTLSCR_CMD_QUERY_BOSS_ACTION_READY = 374, // btlAICommandScriptQueryBossActionReady
     BTLSCR_CMD_QUERY_BOSS_FLAG = 378, // btlAICommandScriptQueryBossFlag
     BTLSCR_CMD_SET_BOSS_SKILL_ACTION = 380, // btlAICommandScriptSetBossSkillAction
-    BTLSCR_CMD_017F = 383, // func_002d0b90. Trace encounter 0x1ac to identify the trigger for scene A.
-    BTLSCR_CMD_0180 = 384, // func_002d0bd0. Trace encounter 0x1ac to identify the trigger for scene B.
+    BTLSCR_CMD_017F = 383, // btlScrCmdQueueMoonlessGownApplyScene. Trace encounter 0x1ac to identify the trigger for scene A.
+    BTLSCR_CMD_0180 = 384, // btlScrCmdQueueMoonlessGownClearScene. Trace encounter 0x1ac to identify the trigger for scene B.
     BTLSCR_CMD_SET_ATTACK_SKILL = 385, // btlAICommandScriptSetAttackSkill
     BTLSCR_CMD_FIRST_ENEMY_HAS_BUFF = 386, // btlScrCmdFirstEnemyHasBuff
     BTLSCR_CMD_GET_SCRIPT_VAR = 402, // btlScrCmdGetScriptVar
@@ -56,11 +56,11 @@ typedef enum
     BTLSCR_CMD_MOVE_CAMERA_TO_STORED_POINTS = 437, // btlScrCmdMoveCameraToStoredPoints
     BTLSCR_CMD_ENABLE_RUSH_TOGGLE = 439, // Provisional name: The script situations that enable toggling are not fully mapped. Wrapper: btlScrCmdEnableRushToggle.
     BTLSCR_CMD_DISABLE_RUSH_TOGGLE = 440, // Provisional name: The script situations that disable toggling are not fully mapped. Wrapper: btlScrCmdDisableRushToggle.
-    BTLSCR_CMD_01B9 = 441, // func_002d1260. Trace tutorial playback to identify the panel shown.
-    BTLSCR_CMD_01BA = 442, // func_002d12a0. Trace tutorial playback to identify the panel hidden.
+    BTLSCR_CMD_01B9 = 441, // btlScrCmdShowPartyPanels. Trace tutorial playback to identify the panel shown.
+    BTLSCR_CMD_01BA = 442, // btlScrCmdHidePartyPanels. Trace tutorial playback to identify the panel hidden.
     BTLSCR_CMD_IS_PLAYING_ACTION_UNIT = 445, // Provisional name: The script conventions for the two unit-query arguments are not fully mapped. Wrapper: btlScrCmdIsPlayingActionUnit.
-    BTLSCR_CMD_01C4 = 452, // func_002d0c80. Decode the Nyx AI call to distinguish scene queuing from action execution.
-    BTLSCR_CMD_01C5 = 453, // func_002d0c10. Trace encounter 0x1ac to identify the marker used for the turn count.
+    BTLSCR_CMD_01C4 = 452, // btlScrCmdQueueNyxScene. Decode the Nyx AI call to distinguish scene queuing from action execution.
+    BTLSCR_CMD_01C5 = 453, // btlScrCmdGetTurnsSinceMoonlessGownMark. Trace encounter 0x1ac to identify the marker used for the turn count.
     BTLSCR_CMD_GET_SKILL_ELEMENT = 459, // Provisional name: The script interpretation of the returned element has not been traced. Wrapper: btlAICommandScriptGetSkillElement.
     BTLSCR_CMD_FIND_HIGHEST_LEVEL_NOMAL_UNIT_ID = 460, // btlAICommandScriptFindHighestLevelNomalUnitId
     BTLSCR_CMD_FIND_RANDOM_HEALTHY_NOMAL_UNIT_ID = 461, // btlAICommandScriptFindRandomHealthyNomalUnitId

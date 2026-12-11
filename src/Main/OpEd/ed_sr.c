@@ -210,7 +210,7 @@ u32 edSrRunCredits(void)
         kwlnTaskAddChild(task, resource);
         root[0] = 0;
         edResInit(root + 3);
-        func_00279b30(root + 7);
+        edSrInitScrollWork(root + 7);
         root[1] = (u32)task;
         gEdSrWork = root;
         if (root == NULL) {

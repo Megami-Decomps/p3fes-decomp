@@ -1495,7 +1495,7 @@ void btlMainInitStateResult(BtlStateWork* work)
 // FUN_0029dc20
 u32 btlMainUpdateStateResult(BtlStateWork* work)
 {
-    if (!(gBtl->flags & (1 << 27)) && func_001f1f40() == 1)
+    if (!(gBtl->flags & (1 << 27)) && brRootCanPrefetchFieldArchives() == 1)
     {
         K_Fldrc_RequestArchives();
         gBtl->flags |= (1 << 27);
@@ -1600,8 +1600,9 @@ void btlMainSetStateNon()
     gBtl->stateWork.stateToSet = BTL_STATE_NULL;
 }
 
+// Provisional name: Which resource the empty teardown hook once released is unknown; the name states only position and empty body
 // FUN_0029dfb0
-void btlMain0029dfb0(void)
+void btlMainTeardownNoop(void)
 {
 }
 /* Load the battle light sets and tints from the scene's field and character lighting. */

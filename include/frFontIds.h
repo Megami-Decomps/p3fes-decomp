@@ -76,13 +76,13 @@ typedef enum FrFontTag
     FRFONT_TAG_IGNORED_0E                      = 0x0e, /* handler itfMesCmdNoop0e */
     FRFONT_TAG_NEW_LINE                        = 0x0f, /* medium: handler itfMesCmdNewLine */
     FRFONT_TAG_HIDE_LABEL                      = 0x10, /* handler itfMesCmdHideLabel */
-    FRFONT_TAG_END_OR_NEW_LINE                 = 0x11, /* low: handler FUN_003acab0 */
+    FRFONT_TAG_END_OR_NEW_LINE                 = 0x11, /* low: handler itfMesCmdEndOrNewLine */
     FRFONT_TAG_SET_REVEAL_SPEED_AND_STEP       = 0x12, /* medium: handler itfMesCmdSetRevealSpeedAndStep */
     FRFONT_TAG_PLAY_EVENT_VOICE                = 0x13, /* handler itfMesCmdPlayEventVoice */
     FRFONT_TAG_WAIT_FRAMES                     = 0x14, /* handler itfMesCmdWaitFrames */
     FRFONT_TAG_WAIT_VOICE_END                  = 0x15, /* medium: handler itfMesCmdWaitVoiceEnd */
     FRFONT_TAG_STORE_TWO_ARGUMENTS             = 0x16, /* low: handler itfMesCmdStoreTwoArguments */
-    FRFONT_TAG_MARK_PENDING                    = 0x17, /* low: handler FUN_003ad360 */
+    FRFONT_TAG_MARK_PENDING                    = 0x17, /* low: handler itfMesCmdMarkPendingCommand */
     FRFONT_TAG_PAUSE_FRAMES                    = 0x18, /* medium: handler itfMesCmdPauseFrames */
     FRFONT_TAG_INSERT_VARIABLE_WITH_ICON       = 0x19, /* medium: handler itfMesCmdInsertVariableWithIcon */
     FRFONT_TAG_INSERT_ITEM_FROM_VARIABLES      = 0x1a, /* medium: handler itfMesCmdInsertItemFromVariables */

@@ -607,10 +607,11 @@ void fmGslContDrawQuadSidesNoop(void* rect, void* a, void* b, void* c, u32 d, u3
   return;
 
 }
+// Provisional name: The original distinction of the arguments 2 and 0 is unknown
 // FUN_003B4ED0
 
 
-void FUN_003b4ed0(u32 mode, u32 a, u32 b)
+void fmGslContMessageBandDrawNoop(u32 mode, u32 a, u32 b)
 
 
 

@@ -106,10 +106,11 @@ void dds3NoopHook4(void)
 
 }
 
+// Provisional name: The condition meant to keep the mark pending is unknown (the live helper always returns 0)
 // FUN_0035AE90
 
 
-u32 FUN_0035ae90(void)
+u32 dds3ShouldKeepPendingFontMark(void)
 
 
 
@@ -119,10 +120,11 @@ u32 FUN_0035ae90(void)
 
 }
 
+// Provisional name: What list 0 versus list 1 stands for is unknown
 // FUN_0035AEA0
 
 
-u32 FUN_0035aea0(void)
+u32 dds3GetFontReleaseListIndex(void)
 
 
 

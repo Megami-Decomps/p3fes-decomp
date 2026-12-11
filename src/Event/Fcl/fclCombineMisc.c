@@ -1410,7 +1410,7 @@ static inline s32 fclCombineSkillWeight(DatPersonaWork *persona, s32 skillId)
     if (column == -1) {
         column = 0x12;
     }
-    base = sFclCombineSkillWeights[gPersonaTable[persona->id].unk_0a][column];
+    base = sFclCombineSkillWeights[gPersonaTable[persona->id].skillInheritanceWeightRow][column];
     if (datGetScenarioMode() != 0) {
         divisor = sFclSkillRankMapAnswer[skillId];
     } else {

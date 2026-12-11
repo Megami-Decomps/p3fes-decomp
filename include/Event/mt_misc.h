@@ -10,7 +10,7 @@
 // The call at 0x3633d8 (evtMainPlayInstantChild, ADX_BGM mode 1) loads $a0 (the evtGetMajorNo result) and $a1 (the s16 payload at +0x12)
 // before the jal and ignores the result. `id` is s32, not s16: an s16 parameter makes mwcc narrow the argument at the call
 // (evtMainPlayInstantChild nd 91 -> 99).
-s32 FUN_003952b0(s32 handle, s32 id);
+s32 mtMiscAdxBgmMode1ReturnZero(s32 handle, s32 id);
 
 // Event node sound-effect start: the first argument is the node's sound handle (retail callers pass it as a plain 32-bit word and the
 // stub ignores it), `id` selects the effect and `slot` the sound channel.
@@ -28,7 +28,7 @@ void mtMiscCreateEventDrawTasks(KwlnTask* parent);
 void* mtMiscUpdateKomaManagerTask(KwlnTask* task);
 void mtMiscDestroyKomaManagerTask(KwlnTask* task);
 void mtMiscCreateKomaManagerTask(KwlnTask* parent);
-void FUN_003952a0(u32 arg0, u32 arg1);
+void mtMiscAdxBgmMode3Noop(u32 arg0, u32 arg1);
 void mtMiscRequestResourceAxes(EvtEventWork* work);
 EvtEffectTable* evtEffectTableCreate(void);
 void evtEffectSequenceReset(u32 *sequence);
@@ -36,7 +36,7 @@ u32 evtEffectTableUpdateLoad(EvtEffectTable* table);
 void mtMiscAppendEntry(EvtEffectTable* table, void* resourceData);
 void mtMiscSetSlotRes(EvtEffectTable* table, int slotIndex, int entryIndex, u32 param);
 void mtMiscClearAllSlotRes(EvtEffectTable* table);
-void FUN_00395420(void);
+void mtMiscEventReleaseNoop(void);
 void mtMiscRequestBustUp(EvtEventWork* work, s32 mode, s32 high, s32 mid, s32 low);
 void mtMiscDismissBustUp(int channel);
 s32 mtMiscGetSlotRes(int tableAddress, int slotIndex);

@@ -501,7 +501,7 @@ extern void pscModelInitQuadVertices(u8* dst);
 
 
 // FUN_00209d40
-s32 func_00209d40(const s16* value)
+s32 sflDataDecodeCoinOptionKind(const s16* value)
 {
     switch (*value) {
     case 0:

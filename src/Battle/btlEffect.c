@@ -1052,7 +1052,7 @@ void btlEffectInitUnitGauges(BtlUnit* unit, BtlUnitGauge* gauges)
 }
 
 /* Draws a unit's HP gauge: animates the gauge from its previous to its pending ratio over 0x1c frames (the first 16
- * interpolated), projects the unit to the screen (bpRoot001fef10) and draws the frame and the ratio-scaled bar of the
+ * interpolated), projects the unit to the screen (bpRootGetUnitHudScreenPosition) and draws the frame and the ratio-scaled bar of the
  * panel texture with btlEffectDrawQuad2D. */
 // FUN_002bce10
 void btlEffectDrawUnitHpGauge(BtlUnit* unit, f32 offsetX, f32 offsetY, u32 color, BtlUnitGauge* gauge)
@@ -1076,7 +1076,7 @@ void btlEffectDrawUnitHpGauge(BtlUnit* unit, f32 offsetX, f32 offsetY, u32 color
         } else {
             gauge->current = gauge->to;
         }
-        if (bpRoot001fef10(unit->id, &screen) != 0 && (u8)color > 0) {
+        if (bpRootGetUnitHudScreenPosition(unit->id, &screen) != 0 && (u8)color > 0) {
             ratio = gauge->current;
             top = screen.y + offsetY;
             left = screen.x + offsetX;
@@ -1388,8 +1388,8 @@ void btlFormationInit050aPacket(void* work)
 }
 
 /* Update of packet 0x50a: assembles the panel effect flags (HP / SP change values, last-hit reactions, element class,
- * skill kind) from the action's hit results and hands a BpRootEffectDesc to the battle panel (bpRoot001feb50 /
- * FUN_001FE650); does nothing while the work is disabled. */
+ * skill kind) from the action's hit results and hands a BpRootEffectDesc to the battle panel (bpRootHasUnitHitPopup /
+ * bpRootCreateUnitHitPopup); does nothing while the work is disabled. */
 // FUN_002bd8e0
 u32 btlFormationUpdate050aPacket(void *data)
 {
@@ -1470,10 +1470,10 @@ u32 btlFormationUpdate050aPacket(void *data)
         desc.unitId = work->target->id;
         desc.countArg = work->hitCount;
         desc.level = work->hitIndex;
-        FUN_001FE650(&desc);
+        bpRootCreateUnitHitPopup(&desc);
         work->enabled = 0;
     } else {
-        if (bpRoot001feb50(work->target->id) == 0 || (gBtl->flags & 0x800) == 0) {
+        if (bpRootHasUnitHitPopup(work->target->id) == 0 || (gBtl->flags & 0x800) == 0) {
             return 1;
         }
     }
@@ -1707,7 +1707,7 @@ static u32 btlEffectListMenuHandleInput(FormationMenuState* menu)
 #pragma pop
 
 // FUN_002BE2E0
-void FUN_002BE2E0(void)
+void btlEffectListMenuRootOnOpen(void)
 {
 }
 
@@ -1896,7 +1896,7 @@ void btlEffectListMenuSkillOnDraw(FormationMenuState* menu, s16 offsetX, s16 off
 #pragma opt_propagation reset
 
 // FUN_002BE9D0
-void FUN_002BE9D0(void)
+void btlEffectListMenuItemOnOpen(void)
 {
 }
 
@@ -2153,7 +2153,7 @@ void* btlEffectUpdateBattleCommandCalcTask(KwlnTask* task)
                 work->state = 5;
                 break;
             case BTL_COMMAND_ANALYZE:
-                FUN_002db650(result.value4);
+                btlSetPreloadTarget(result.value4);
                 work->state = 7;
                 break;
             case BTL_COMMAND_ESCAPE:
@@ -3905,7 +3905,7 @@ u32 btlCond_MYHREC(BtlAction* action, u32 unused)
     count = (u16)count;
     while (index < count) {
         u16 skillId = skills[index];
-        if (skillId != 0 && skillId < SKILL_ACTIVE_COUNT && datCalcIsSpecialItem(skillId) != 0)
+        if (skillId != 0 && skillId < SKILL_ACTIVE_COUNT && datCalcIsDiaOrMediaSkill(skillId) != 0)
             return 1;
         index++;
     }

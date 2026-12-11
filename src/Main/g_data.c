@@ -4535,8 +4535,9 @@ void datSetSocialLinkPendingFlag(s32 socialLink, s32 enabled)
     }
 }
 
+// Provisional name: What writes status[] and what its values mean (the romance status word) is unchanged
 // FUN_001720C0
-u16 FUN_001720c0(s32 socialLink, s32* outDate)
+u16 datGetSocialLinkStatusAndDate(s32 socialLink, s32* outDate)
 {
     DatSocialLinkBlock* block = SOCIAL_LINK_BLOCK;
     s32 valid;
@@ -4789,10 +4790,11 @@ void datSetHeroConditionAndFlag(s32 pcId)
     datSetPhysicalCondition(PC_HERO, pcId);
 }
 
-/* measured: FUN_00172860 nd 10 -> 0 */
+/* measured: datIsHeroConditionFlagSet nd 10 -> 0 */
 #pragma optimization_level 0
+// Provisional name: Whether flag 0x400 of word 0x4c means more than "a COND_ON event forced the hero condition"; its only caller discards the result
 // FUN_00172860
-u8 FUN_00172860(void)
+u8 datIsHeroConditionFlagSet(void)
 {
     if ((gGlobalWork.flags[0x4c] & 0x400) != 0)
     {

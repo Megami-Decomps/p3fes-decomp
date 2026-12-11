@@ -2703,7 +2703,7 @@ void itfMesDraw(ItfMes* object)
     if ((object->placement.enabled & 2) != 0) {
         switch (object->type) {
         case ITF_MES_WINDOW_CHOICE_CENTERED:
-            FUN_003a8260(object);
+            itfMesMeasureCenteredChoiceRows(object);
             break;
         default:
             itfMesDrawChoiceCursor(object);
@@ -2785,8 +2785,9 @@ void itfMesDrawChoiceCursor(ItfMes* object)
         itfMesDrawWindowSprite(0x231, row, 0.0f, 0xff, 0x13);
     }
 }
+// Provisional name: The selected-row position computed last is discarded; the retail debug string "drawCursolVist" suggests a removed draw
 // FUN_003A8260
-void FUN_003a8260(ItfMes* object)
+void itfMesMeasureCenteredChoiceRows(ItfMes* object)
 {
     ItfMesSelection* selection;
     s16 selected;

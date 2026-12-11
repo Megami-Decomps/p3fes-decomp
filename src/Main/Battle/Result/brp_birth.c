@@ -59,8 +59,9 @@ extern void brpResShutdown(void);
 /* Start the persona birth scene when its archive is loaded: camera near 100 / far 1000, rotated 180 degrees about the
  * camera axis, mode 0 builds the layout panel with the date and mode 1 the frame panel of a suit card, panel at (0,
  * 100, 0) scaled 10, fade in, ground, the effect object from the birth archive in white, flags |= 1, state 1. */
+// Provisional name: The two modes (0 persona card, 1 suit card/gift) and the first on-screen moment are unwitnessed
 // FUN_0024A870
-void func_0024a870(void)
+void brpBirthStartScene(void)
 {
     BrpBirthWork* work;
     RwCamera* camera;
@@ -112,7 +113,7 @@ void func_0024a870(void)
     frame->axisScale.z = 10.0f;
 
     H_Fade_FadeIn();
-    sflGround0023d240();
+    sflGroundStartBackdrop();
     work->orbitClock = 0;
     resource = brpResGetArchiveData(0);
     work->objects[2] = mdlEffectCreateFromResource(resource);
@@ -126,8 +127,9 @@ void func_0024a870(void)
     work->state = 1;
 }
 
+// Provisional name: The fade handoff to the outer sequence is unverified (the body calls FadeOut, SetType, FadeIn in a row)
 // FUN_0024aa90
-void brpBirth0024aa90(void)
+void brpBirthBeginExit(void)
 {
     BrpBirthWork* work;
 
@@ -527,8 +529,9 @@ void brpBirthDraw(void)
     }
 }
 
+// Provisional name: Bit 1 may also cover the evolution message wait
 // FUN_0024b9e0
-u32 brpBirth0024b9e0(void)
+u32 brpBirthIsTransitioning(void)
 {
     K_ASSERT(gBrpBirthWork != NULL, 0x7f);
     return gBrpBirthWork->flags & 1;

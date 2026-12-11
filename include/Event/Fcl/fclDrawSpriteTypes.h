@@ -45,7 +45,7 @@ typedef struct FclTitleSlidePose
     u16 fade;             // 0x0e. 0..0xffff position of the fade
 } FclTitleSlidePose;
 
-/* 0x1c bytes. Payload of a title row that slides in and out (FUN_0040fb90). */
+/* 0x1c bytes. Payload of a title row that slides in and out (fclShopBgAdvanceAccessoryDiscQuadrants). */
 typedef struct FclTitleSlide
 {
     u32 flags;            // 0x00. Bit 0: shown, bit 1: moving

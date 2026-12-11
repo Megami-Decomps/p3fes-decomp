@@ -1083,8 +1083,9 @@ void pscModelSetPersonaSpriteLocked(void* work)
     sprite->value |= 1;
 }
 
+// Provisional name: What the two bits (value |= 2, flags |= 2) change visually on the marked card
 // FUN_0020d710
-void pscModel0020d710(void* work)
+void pscModelSetPersonaSpriteRange(void* work)
 {
     SflSprite* sprite;
 

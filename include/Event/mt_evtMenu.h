@@ -106,7 +106,7 @@ void evtMenuGetUnitPickState(u16** outTable, s32** outFirst, u32** outSecond, s3
 u32 evtGetMajorNo(EvtEventWork* work);
 u32 evtGetMinorNo(EvtEventWork* work);
 void evtCameraSnapshotSave(EvtEventWork* work, s32 slot);
-void FUN_0038a620(EvtEventWork* work, s32 slot);
+void evtRestoreDebugCameraSnapshot(EvtEventWork* work, s32 slot);
 
  // event free: RwFree plus per-pool accounting
 void evtPoolBytesAdd(s32 pool, s32 size); // per-pool byte counter update
@@ -147,7 +147,7 @@ s32 evtMenuMotionChangeCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu
  // main event task: first update
  // main event task: destroy
  // creates the main event task
-void FUN_00385b90(EvtEventWork* work); // ignores its argument (the body is empty); retail passes the work pointer through
+void evtMenuViewerTeardownNoop(EvtEventWork* work); // ignores its argument (the body is empty); retail passes the work pointer through
  // event state: waits for the resume task
  // event state: waits for the effect to finish
  // unlink and free a child node
@@ -209,7 +209,7 @@ s32 evtMenuFootstepPage(s32 column, s32 row, EvtEventWork* menu);
 void evtMenuCreatePanels(EvtEventWork* work);
 void evtMenuPlacePanel(EvtEventWork* work, s32 x, s32 y, s32 width, u32 height, f32 z);
 void evtMenuWindowDebugCallback(void* value);
-s32 FUN_003863c0(void);
+s32 evtMenuGetUnitPickRow(void);
 void evtMenuLoadPathEditor(const EvtBezierPath* path, const RwV3d* startPosition, const RwV3d* startRotation); /* loads the path editor: path, then the stored target and origin */
 
 /* Mode-label tables the event editor reads in both mt_evtMain (page opener, defines them) and mt_evtMenu (row drawer). */

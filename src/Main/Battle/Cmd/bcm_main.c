@@ -79,7 +79,7 @@ void bpResNoOp(void);
 extern void bpTutaStart(void);
 extern u32 bpMiscHasPartyMember(u32 id);
 extern void bcmPanelCloseList(void);
-extern void func_002ddba0(u32 id);
+extern void btlVoicePlayActionVoice(u32 id);
 static void bcmPlayPartyVoiceForUnit(u32 unitId);
 typedef struct BcmCommandEntry
 {
@@ -144,7 +144,7 @@ void bcmCreateOperationList(void);
 void bcmCommitTactics(void);
 void bcmDestroyOperationList(void);
 void bcmUpdateOperationListPanel(void);
-u32 FUN_00205650(s32 id);
+u32 bcmIsItemBattleListEligible(s32 id);
 void bcmCheckAttackCommandUsable(void);
 void bcmCheckEscapeCommandUsable(void);
 void bcmCheckWaitCommandUsable(void);
@@ -291,7 +291,7 @@ void bcmEndCommandInput(void)
     }
     else if (work->flags & BCM_FLAG_ANALYZE_MESSAGE)
     {
-        FUN_002db650(work->analyzeTargetUnitId);
+        btlSetPreloadTarget(work->analyzeTargetUnitId);
         btlActionArmTurnTimer(2);
     }
     if (work->flags & 0x40000)
@@ -330,7 +330,7 @@ u32 bcmPanelIsOverlayAnimating(void);
 void bcmPanelMoveCursorDown(u32 sel);
 void bcmPanelMoveCursorUp(u32 sel);
 void bcmPanelResetCursor(void);
-void FUN_002dbac0(void);
+void btlSoundCloseRecord(void);
 u32 bseIsSelectionPending(void);
 u32 bseWasSelectionCancelled(void);
 u32 bseGetSelectionResult(void);
@@ -818,7 +818,7 @@ void bcmUpdate(void)
                         printf("analyze : OFF\n");
                         work->flags |= BCM_FLAG_ANALYZE_MESSAGE;
                         work->flags &= ~0x20000u;
-                        FUN_002dbac0();
+                        btlSoundCloseRecord();
                         switch (btlGetEncountId()) {
                         case BTLENCOUNT_EMPRESS_EMPEROR:
                             btlSoundArmRecordRequest(0x20, 0x88);
@@ -1802,7 +1802,7 @@ void bcmDestroySkillList(void)
 
 
 /* Decide whether the Item command is selectable this turn.
- * Scans item ids 4000..4222 (0xfa0+i): FUN_00205650 (item record state 0/1) and datGetItemCount(PC_HERO, id) (owned
+ * Scans item ids 4000..4222 (0xfa0+i): bcmIsItemBattleListEligible (item record state 0/1) and datGetItemCount(PC_HERO, id) (owned
  * count) for one usable; none -> flags |= 0x100 else if panelFlags & 4 (Item disabled) is clear availableCommands |=
  * 2: the Item twin of ... */
 // FUN_00202C90
@@ -1815,7 +1815,7 @@ void bcmCheckItemCommandUsable(void)
     p = gBcmWork;
     for (i = 0; i < 0xdf; i++)
     {
-        if (FUN_00205650((u16)(0xfa0 + i)) &&
+        if (bcmIsItemBattleListEligible((u16)(0xfa0 + i)) &&
             datGetItemCount(PC_HERO, (s16)(0xfa0 + i)))
         {
             break;
@@ -1836,7 +1836,7 @@ void bcmCheckItemCommandUsable(void)
 #pragma push
 #pragma opt_loop_invariants on
 /* Open the Item list: gather usable items, restore the last selection and build the panel.
- * Collects the owned usable items 0xfa0+i into itemIds (FUN_00205650 + datGetItemCount(PC_HERO,id)), builds the row
+ * Collects the owned usable items 0xfa0+i into itemIds (bcmIsItemBattleListEligible + datGetItemCount(PC_HERO,id)), builds the row
  * texts (bcmCreateItemRowTexts), initialises itemList (shown/total, func_00208570), restores the last chosen item
  * with datGetAuxData(0x32) when ... */
 // FUN_00202D70
@@ -1860,7 +1860,7 @@ void bcmCreateItemList(void)
     out = 0;
     for (scan = 0; scan < 0xdf; scan++)
     {
-        if (FUN_00205650((u16)(scan + 0xfa0)) &&
+        if (bcmIsItemBattleListEligible((u16)(scan + 0xfa0)) &&
             datGetItemCount(PC_HERO, (s16)(scan + 0xfa0)) != 0)
         {
             work->itemIds[out] = scan + 0xfa0;
@@ -2516,9 +2516,9 @@ void bcmBuildOperationRows(void)
         if (datGetFlag(FLG_ORACLE_USED) != 0)
             work->flags |= 0x100000;
         work->flags &= ~0x200000;
-        if (FUN_002db480() != 0)
+        if (btlActionGetReinforcementRosterState() != 0)
             work->flags |= 0x200000;
-        work->unk_77B0 = (u16)FUN_002db480();
+        work->unk_77B0 = (u16)btlActionGetReinforcementRosterState();
         work->actions[rowCount].flags = 0;
         work->actions[rowCount].type = BCM_ROW_SUPPORT;
         rowCount++;
@@ -3123,7 +3123,7 @@ typedef struct BcmSkillRecord
 } BcmSkillRecord;
 
 // FUN_00205650
-u32 FUN_00205650(s32 id)
+u32 bcmIsItemBattleListEligible(s32 id)
 {
     BcmSkillRecord* record;
     u32 state;
@@ -4634,8 +4634,8 @@ void bcmPlayRandomPartyVoice(void)
 
 /* Play the confirmation voice line of a party member.
  * Returns when the unit has a status of mask 0x80371 (datGetBadStatusNoDown), else per party id plays voice
- * func_002ddba0(id) choosing between two voice ids by btlSupportIsCharEventFlagSet. */
-// Provisional name: 0x002ddba0 plays a voice id on channel 4 (checked) but whether these are tactic-confirmation lines is read from the callers only
+ * btlVoicePlayActionVoice(id) choosing between two voice ids by btlSupportIsCharEventFlagSet. */
+// Provisional name: btlVoicePlayActionVoice plays a voice id on channel 4 (checked) but whether these are tactic-confirmation lines is read from the callers only
 // FUN_00208860
 void bcmPlayPartyVoiceForUnit(u32 unitId)
 {
@@ -4653,30 +4653,30 @@ void bcmPlayPartyVoiceForUnit(u32 unitId)
         break;
     case 2:
         if (btlSupportIsCharEventFlagSet(unitId) == 0) {
-            func_002ddba0(0xa2);
+            btlVoicePlayActionVoice(0xa2);
         } else {
-            func_002ddba0(0xa3);
+            btlVoicePlayActionVoice(0xa3);
         }
         break;
     case 3:
         if (btlSupportIsCharEventFlagSet(unitId) == 0) {
-            func_002ddba0(0xf3);
+            btlVoicePlayActionVoice(0xf3);
         } else {
-            func_002ddba0(0xf4);
+            btlVoicePlayActionVoice(0xf4);
         }
         break;
     case 4:
         if (btlSupportIsCharEventFlagSet(unitId) == 0) {
-            func_002ddba0(0x158);
+            btlVoicePlayActionVoice(0x158);
         } else {
-            func_002ddba0(0x159);
+            btlVoicePlayActionVoice(0x159);
         }
         break;
     case 5:
         if (btlSupportIsCharEventFlagSet(unitId) == 0) {
-            func_002ddba0(0x1a1);
+            btlVoicePlayActionVoice(0x1a1);
         } else {
-            func_002ddba0(0x1a2);
+            btlVoicePlayActionVoice(0x1a2);
         }
         break;
     case 6:
@@ -4684,30 +4684,30 @@ void bcmPlayPartyVoiceForUnit(u32 unitId)
         break;
     case 7:
         if (btlSupportIsCharEventFlagSet(unitId) == 0) {
-            func_002ddba0(0x1ea);
+            btlVoicePlayActionVoice(0x1ea);
         } else {
-            func_002ddba0(0x1eb);
+            btlVoicePlayActionVoice(0x1eb);
         }
         break;
     case 8:
         if (btlSupportIsCharEventFlagSet(unitId) == 0) {
-            func_002ddba0(0x233);
+            btlVoicePlayActionVoice(0x233);
         } else {
-            func_002ddba0(0x234);
+            btlVoicePlayActionVoice(0x234);
         }
         break;
     case 9:
         if (datGetScenarioMode() == 0) {
-            func_002ddba0(0x279);
+            btlVoicePlayActionVoice(0x279);
         } else {
-            func_002ddba0(0x46b);
+            btlVoicePlayActionVoice(0x46b);
         }
         break;
     case 10:
         if (btlSupportIsCharEventFlagSet(unitId) == 0) {
-            func_002ddba0(0x2bd);
+            btlVoicePlayActionVoice(0x2bd);
         } else {
-            func_002ddba0(0x2be);
+            btlVoicePlayActionVoice(0x2be);
         }
         break;
     default:

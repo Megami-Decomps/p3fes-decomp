@@ -653,10 +653,11 @@ u32 mtMiscPlayCue(s16 cueId)
     return 0;
 }
 
+// Provisional name: The intended behaviour of ADX_BGM mode 3 is unknown
 // FUN_003952a0
 
 
-void FUN_003952a0(u32 arg0, u32 arg1)
+void mtMiscAdxBgmMode3Noop(u32 arg0, u32 arg1)
 
 
 
@@ -666,10 +667,11 @@ void FUN_003952a0(u32 arg0, u32 arg1)
 
 }
 
+// Provisional name: The purpose of mode 1 before it became a stub is unknown
 // FUN_003952b0
 
 
-s32 FUN_003952b0(s32 handle, s32 id)
+s32 mtMiscAdxBgmMode1ReturnZero(s32 handle, s32 id)
 
 
 
@@ -679,10 +681,11 @@ s32 FUN_003952b0(s32 handle, s32 id)
 
 }
 
+// Provisional name: Whether the omitted per-entry action was playback, cancellation or release is unknown
 // FUN_003952c0
 
 
-u32 FUN_003952c0(void)
+u32 mtMiscQueuedSoundNoop(void)
 
 
 
@@ -736,10 +739,11 @@ void mtMiscCreateFrameVarTask(KwlnTask* parent)
     return;
 }
 
+// Provisional name: The omitted release responsibility is unknown
 // FUN_00395420
 
 
-void FUN_00395420(void)
+void mtMiscEventReleaseNoop(void)
 
 
 

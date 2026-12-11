@@ -152,23 +152,26 @@ void datSaveWornEquipment(u32 pcId, int dstIndex, int srcIndex)
     memcpy(&pc->savedEquipments[dstIndex], &pc->equipments[srcIndex], sizeof(DatEquipment));
 }
  
+// Provisional name: Whether scripted or gift equipment changes also set bit 0 is not known; the slot argument means a stock index at the camp sites
 // FUN_00177C10
-void func_00177c10(int pcId, int slot)
+void datMarkPartyEquipmentPlayerSupplied(int pcId, int slot)
 {
     pcId -= 2;
     gPartyPcs[pcId].slotFlags[slot] |= 1;
 }
 
 
+// Provisional name: br_friend tests with the equipment type but clears with the resolved slot; whether they ever differ is unknown
 // FUN_00177C50
-void func_00177c50(int pcId, int slot)
+void datClearPartyEquipmentPlayerSupplied(int pcId, int slot)
 {
     pcId -= 2;
     gPartyPcs[pcId].slotFlags[slot] &= ~1;
 }
 
+// Provisional name: Whether the flag is exclusive to player swaps; the old dorm trace has no return values
 // FUN_00177CA0
-u32 func_00177ca0(int pcId, int slot)
+u32 datIsPartyEquipmentPlayerSupplied(int pcId, int slot)
 {
     pcId -= 2;
     return gPartyPcs[pcId].slotFlags[slot] & 1;
@@ -1247,7 +1250,7 @@ bool datIsAffinityKnown(u16 charId, u16 element)
 s16 datGetSkillAttrKind(u16 id)
 {
     if (id >= 0x270) K_Assert("g_data.c", 0x166b);
-    return gDatSkillAttrTable[id].unk_01;
+    return gDatSkillAttrTable[id].useClass;
 }
 
 // FUN_0017B4E0
@@ -2047,7 +2050,7 @@ s32 datGetSkillIconIndex(u16 skillId)
         {
             if (skillId >= 0x270)
                 K_Assert("g_data.c", 0x166b);
-            if (gDatSkillAttrTable[skillId].unk_01 == 2)
+            if (gDatSkillAttrTable[skillId].useClass == 2)
                 return 0xc;
         }
         return values[index];

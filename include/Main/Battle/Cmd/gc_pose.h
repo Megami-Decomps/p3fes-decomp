@@ -164,12 +164,29 @@ struct GcPoseController
 
 typedef char GcPoseController_size_must_be_0x70[
     sizeof(GcPoseController) == 0x70 ? 1 : -1];
+
+/* A fixed-vector controller (type 1, mode 0: sflCardInit's global position pose) only uses the list header, the vector and the mode word: the 0x2c
+ * bytes SflCardWork keeps for it. */
+typedef struct GcPoseVectorController
+{
+    GcPoseController* prev;    // 0x00
+    GcPoseController* next;    // 0x04
+    u32 flags;                 // 0x08
+    s32 type;                  // 0x0c
+    s32 field_0x10;            // 0x10
+    RwV3d value;               // 0x14
+    s32 mode;                  // 0x20
+    u8 pad_0x24[8];
+} GcPoseVectorController;
+
+typedef char GcPoseVectorController_size_must_be_0x2c[
+    sizeof(GcPoseVectorController) == 0x2c ? 1 : -1];
 /* Callers hold the vectors as float[3], RwV3d or raw bytes, and pass the position or the rotation controller alike. */
 void gcPoseGetPosition(void* pose, void* output);
 void gcPoseStart(void* node);
 void gcPoseSetPosition(void* node, const void* source);
 void gcPoseRegister(void* node);
-RwV3d* gcPose0024faa0(void* pose);
+RwV3d* gcPoseGetVectorPtr(void* pose);
 void gcPoseGetRotation(GcPoseController *pose, RtQuat *rotation);
 void gcPoseAdvanceAll(void);
 void gcPoseUpdateAll(void);
@@ -179,9 +196,9 @@ void gcPoseSetRandomRotationScale(GcPoseController *pose, float scale);
 void gcPoseProjectToScreen(float* output, const RwV3d* input);
 void gcPose0024fd10(GcPoseController* pose);
 void gcPose0024f2c0(GcPoseController* pose, f32 value);
-void gcPose0024faf0(GcPoseController* pose, RwV3d* position);
+void gcPoseSetVector(GcPoseVectorController* pose, const RwV3d* position);
 void gcPoseSetRotation(GcPoseController* pose, RtQuat* rotation);
-void gcPose0024fda0(GcPoseController* pose);
+void gcPoseSetFixedVectorMode(GcPoseVectorController* pose);
 /* The three translation starters take a position controller (the asserts want type 0 and mode 3) and the frame count unsigned: callers pass
  * the u32 duration of a card action, which retail loads after the position argument without a conversion. */
 void gcPoseStartDirectedTranslation(GcPosePositionController *work, const RwV3d *target, u32 frames, const RwV3d *direction);
@@ -196,7 +213,7 @@ extern GcPoseManager* gGcPoseManager;    // 007ce340
  * GcPoseController (0x70), and the list/queue routines below serve both, so their parameter is the untyped controller pointer. The
  * position-only starters take the GcPosePositionController. */
 void gcPoseUnregister(void* node);
-void gcPose00251030(void* node);
+void gcPoseMarkDirty(void* node);
 void gcPoseUpdate(void* camera);
 void gcPoseStopTranslation(GcPosePositionController* pose);
 void gcPoseStartLinearTranslation(GcPosePositionController* pose, RwV3d* acceleration, int frames);

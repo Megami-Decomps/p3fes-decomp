@@ -18,7 +18,7 @@ u32 sflRootIsTutorialPending(void);
 void sflRootBeginReward(void);
 void sflRootEndShuffle(void);
 void sflRootStartCardSelection(void);
-void func_001f5650(void);
+void sflRootBeginReshuffle(void);
 void sflRootAdvancePickCounter(void);
 u32 sflRootHasHeroPersona(u16 personaId);
 

@@ -570,7 +570,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
                         datSetEquipmentDefense(PC_HERO, equipment, oldThird);
                         datSetEquipmentEvasion(PC_HERO, equipment, oldFourth);
                         datSetEquipmentAttack(PC_HERO, equipment, oldFirst);
-                        func_00177c10(work->pcId, oldEquipment);
+                        datMarkPartyEquipmentPlayerSupplied(work->pcId, oldEquipment);
                     }
                 }
                 work->state = 12;
@@ -1708,7 +1708,7 @@ void* h_campTradeUpdateEquipmentSwapDrawTask(KwlnTask* task)
             datSetEquipmentDefense(PC_HERO, heroIdx, valuebd0);
             datSetEquipmentEvasion(PC_HERO, heroIdx, valuecc0);
             datSetEquipmentAttack(PC_HERO, heroIdx, value9f0);
-            func_00177c10(work->drawIdWord, memberIdx);
+            datMarkPartyEquipmentPlayerSupplied(work->drawIdWord, memberIdx);
             h_campBuildEquippedList(work->drawIdWord, work->listA);
             work->state = 3;
         } else {
@@ -1995,7 +1995,7 @@ void* h_campTradeUpdateItemDiscardDrawTask(KwlnTask* task)
                         datAddHeroEquipment(&record);
                     }
                 }
-                brItem0025f570();
+                brItemStartStockOverBgOutro();
                 work->frame = 10;
                 work->state = 6;
             } else {

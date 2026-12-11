@@ -11,10 +11,10 @@ struct GsTransition;
 u32 clndScrCmdStartSaveWindow(void);
 u32 clndScrCmdPollSaveWindow(void);
 KwlnTask* clndCreateSkipMessageTaskStub(void);
-void func_00188650(void);
+void clndTartarusEntranceLoadStub(void);
 u32 func_00188660(void);
 void clndNewGameStartStub(s32 arg); /* empty stub; gmRootUpdate passes 0 */
-void func_00188680(void);
+void clndBeforeGameOverCalendarRestartStub(void);
 void* bootupCheckMemcardUpdateTask(KwlnTask* task);
 void bootupCheckMemcardDestroyTask(KwlnTask* task);
 KwlnTask* bootupCheckMemcardCreateTask(KwlnTask* parent);

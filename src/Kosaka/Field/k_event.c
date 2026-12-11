@@ -909,13 +909,13 @@ void K_FldEvent_FillBtlStartInfo(BtlStartInfo* info, FldUnit* leader)
             }
             if (distance < 2000.0f)
             {
-                ((DatUnitPc*)gFldUnitsPc[i].genusBase)->unk_0a |= 1;
+                ((DatUnitPc*)gFldUnitsPc[i].genusBase)->battleParticipationFlags |= 1;
                 info->partyUnits[inRange] = (DatUnitPc*)gFldUnitsPc[i].genusBase;
                 inRange++;
             }
             else
             {
-                ((DatUnitPc*)gFldUnitsPc[i].genusBase)->unk_0a &= ~1;
+                ((DatUnitPc*)gFldUnitsPc[i].genusBase)->battleParticipationFlags &= ~1;
                 info->extraUnits[outOfRange].genus = gFldUnitsPc[i].genusBase;
                 info->extraUnits[outOfRange].distance = distance;
                 outOfRange++;
@@ -1171,7 +1171,7 @@ void K_FldEvent_PlaceExtraPartyInHeroCell(BtlStartInfo* startInfo)
         spots[4].z = spots[1].z;
         for (i = 0; i < 3; i++)
         {
-            if (startInfo->extraUnits[i].genus != NULL && (((DatUnitPc*)startInfo->extraUnits[i].genus)->unk_0a & 1))
+            if (startInfo->extraUnits[i].genus != NULL && (((DatUnitPc*)startInfo->extraUnits[i].genus)->battleParticipationFlags & 1))
             {
                 for (k = 1; k < FLDUNIT_PC_MAX; k++)
                 {

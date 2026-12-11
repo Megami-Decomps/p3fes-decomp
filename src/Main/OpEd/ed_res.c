@@ -102,7 +102,7 @@ void edResUpdate(void)
             data = H_Cdvd_ArchiveGetFile(work->cdvd, i, &size);
             switch (i) {
             case 0:
-                work->stream = (const u32*)func_00279940((const EdCreditsHeader*)data);
+                work->stream = (const u32*)edCreditsBuildData((const EdCreditsHeader*)data);
                 break;
             case 1:
                 copy = RwMalloc(size, rwMEMHINTDUR_GLOBAL);
@@ -160,7 +160,7 @@ void edResDestroy(void)
     K_ASSERT(gEdResWork != NULL, 0x31);
     work = (EdResWork*)gEdResWork;
     K_ASSERT((work->state & 1) != 0, 0x8e);
-    func_00279ac0((void*)work->stream);
+    edCreditsFreeData((void*)work->stream);
     frFontSlotFree(6);
     frFontSlotFree(7);
     work->state &= ~1u;

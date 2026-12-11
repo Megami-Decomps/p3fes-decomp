@@ -835,7 +835,7 @@ void opTitleSetup(void)
 }
 
 // FUN_002694B0
-void opTitle002694b0(void)
+void opTitleStop(void)
 {
     K_ASSERT(sOpTitle != NULL, 0x8e);
     sOpTitle->flags &= 0xfffffffe;

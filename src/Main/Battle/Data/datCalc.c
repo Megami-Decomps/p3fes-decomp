@@ -42,8 +42,8 @@ typedef struct DatCalcRateRow
 } DatCalcRateRow;
 extern DatCalcRateRow* gDatBuffRateTable;
 
-extern u8 gp0xffff9d08[8];
-extern u8* iGpffffb79c;
+extern u8 gDatWeaponHitCounts[8];
+extern u8* gDatWeaponAttackVariants;
 
 
 typedef struct DatCalcEquipmentEffect
@@ -58,10 +58,9 @@ u32 datCalcGetUnitSkillSlotCount(void);
 
 static u32 sPrevPercentRand; // 007ce510
 
-/* Random number below max. For the percent roll (max == DATCALC_RAND_PERCENT) it sums two 12-bit draws, folds them to
- * 0..4095 and divides by 41 (0..99), and rolls once more when the result is within 3 of the previous percent roll
- * (sPrevPercentRand), which makes two consecutive rolls less likely to land on nearly the same value.
- * Every other max is a plain draw modulo max. */
+/* Return a random number below max. For max 100 (percent, DATCALC_RAND_PERCENT) it adds two 12-bit draws modulo 4096 and
+ * divides by 41 (0..99); if that result is within 3 of the previous percent roll (sPrevPercentRand) it rolls once more.
+ * Any other max uses one draw modulo max. */
 // FUN_002ffbc0
 u32 datCalcRand(u32 max)
 {
@@ -1601,8 +1600,8 @@ s8 datCalcFindExpiredBuff(DatUnit* unit)
 
 /* W323 measured: opt_common_subs off nd1570 -> 1489, object 2252/2256; reset nd1570. */
 #pragma opt_lifetimes on
-extern u16* iGpffffb7a4;
-extern u16* iGpffffb7a8;
+extern u16* gDatGetsuEiPhasePowerRates;
+extern u16* gDatZanEiPhasePowerRates;
 extern s32 datCalcPcHasEquipmentEffect(u16 pcId, u16 equipEffectId);
 
 /* Equipment effect test with the enemy short-circuit, expanded in place by several functions of this unit. */
@@ -2060,7 +2059,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
         {
             status *= datCalcFlagClear(FLG_DIFFICULTY_HARD) ? 1.5f : 2.0f;
         }
-        switch (gBtlSkillTable[skillId].unk_24)
+        switch (gBtlSkillTable[skillId].specialRule)
         {
         case 2:
         {
@@ -2068,7 +2067,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
 
             phase = clndGetCurrentMoonPhase() & 0xff;
             K_ASSERT(phase < 0x1e, 0x86e);
-            attack *= (f32)iGpffffb7a4[phase] / 100.0f;
+            attack *= (f32)gDatGetsuEiPhasePowerRates[phase] / 100.0f;
             break;
         }
         case 3:
@@ -2077,7 +2076,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
 
             phase = clndGetCurrentMoonPhase() & 0xff;
             K_ASSERT(phase < 0x1e, 0x873);
-            attack *= (f32)iGpffffb7a8[phase] / 100.0f;
+            attack *= (f32)gDatZanEiPhasePowerRates[phase] / 100.0f;
             break;
         }
         case 4:
@@ -2576,7 +2575,7 @@ u32 datCalcRollBadStatus(u16 skillId, DatUnit* source, DatUnit* target)
     }
     if (statuses != 0 && (gBtlSkillTable[skillId].type == BTL_SKILL_TYPE_INFLICT || gBtlSkillTable[skillId].type == BTL_SKILL_TYPE_INFLICT_ONE_OF))
     {
-        switch (gBtlSkillTable[skillId].unk_24)
+        switch (gBtlSkillTable[skillId].specialRule)
         {
         case 1:
             if (datCalcChkBadStatus(target, UNIT_BADSTATUS_FEAR))
@@ -2998,6 +2997,8 @@ u32 datCalcWouldSkillHaveEffect(u16 skillId, DatUnit* user, DatUnit* target, u32
 
 #pragma opt_lifetimes reset
 /* W367 measured: opt_lifetimes on nd1919 -> 1916, object 4928/5008; baseline object 4928/5008. */
+/* Compute requested damage channels and the cure mask without applying them. This clears both units' buff-clear queues,
+ * so it is not a read-only evaluation. */
 // Provisional name: whether 'Preview' is the full meaning (it also runs the effect into three out-values hp / sp / status and is shared with the camp skill use)
 // FUN_00306bc0
 u32 datCalcPreviewSkillEffect(u16 skillId, DatUnit* attacker, DatUnit* target, u32 mode, u32* outPhys, u32* outMagic,
@@ -3076,7 +3077,7 @@ typedef struct DatAffinityRow
 {
     u16 element[0x10];
 } DatAffinityRow;
-extern DatAffinityRow* iGpffffb724;
+extern DatAffinityRow* gDatEnemyAffinityRows;
 
 /* Affinity flags (weak, resist, null, repel, absorb) of a unit against an element.
  * Affinity flags (AFFINITY_* weak / resist / null / repel / absorb) of a unit for an element index, from the passive
@@ -3115,7 +3116,7 @@ u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex)
     else
     {
         K_ASSERT(unit->id2 < CHAR_COUNT, 0xd37);
-        raw = iGpffffb724[unit->id2].element[element];
+        raw = gDatEnemyAffinityRows[unit->id2].element[element];
         high = (u32)(raw & 0xff00) << 16;
         low = (raw & 0xffff00ff) * 5;
         affinity = high | low;
@@ -3716,16 +3717,16 @@ u32 datCalcGetSkillUsability(DatUnit* unit, u16 skillId)
 
 
 
-/* Retail has this switch twice: the standalone FUN_00308860 (its own jump table) and an expanded copy with a second jump
- * table inside FUN_00308a80. auto_inline at the callee expands it into the later FUN_00308a80 and keeps the standalone
- * function; a non-static `inline` loses FUN_00308860's symbol (no earlier same-unit call), and unit-wide -inline auto
+/* Retail has this switch twice: the standalone datCalcIsDiaOrMediaSkill (its own jump table) and an expanded copy with a second jump
+ * table inside datCalcPickRandomDiaOrMediaSkill. auto_inline at the callee expands it into the later datCalcPickRandomDiaOrMediaSkill and keeps the standalone
+ * function; a non-static `inline` loses datCalcIsDiaOrMediaSkill's symbol (no earlier same-unit call), and unit-wide -inline auto
  * loses datCalcClearAllBuffs/00302c50/00302d40. */
 #pragma push
 #pragma auto_inline on
 // FUN_00308860
-u32 datCalcIsSpecialItem(u16 item)
+u32 datCalcIsDiaOrMediaSkill(u16 skillId)
 {
-    switch (item) {
+    switch (skillId) {
     case 0xc0:
     case 0xc1:
     case 0xc2:
@@ -3815,13 +3816,13 @@ s32 datCalcIsFusionSpell(u16 skillId)
 
 
 
-/* measured: FUN_00308a80 nd 144 -> 0 with opt_loop_invariants on and the special-item switch expanded in place */
+/* measured: datCalcPickRandomDiaOrMediaSkill nd 144 -> 0 with opt_loop_invariants on and the Dia/Media switch expanded in place */
 #pragma push
 #pragma opt_loop_invariants on
-/* Pick a random special-item skill of a unit.
- * Collects the unit's skills that datCalcIsSpecialItem accepts (up to 16) and returns a random one (datCalcRand). */
+/* Pick a random Dia / Media family skill (ids 0xc0-0xc5) of a unit.
+ * Collects the unit's skills that datCalcIsDiaOrMediaSkill accepts (up to 16) and returns a random one (datCalcRand). */
 // FUN_00308A80
-u16 FUN_00308a80(DatUnit* unit)
+u16 datCalcPickRandomDiaOrMediaSkill(DatUnit* unit)
 {
     u16 items[16];
     u16 total;
@@ -3833,7 +3834,7 @@ u16 FUN_00308a80(DatUnit* unit)
     skills = datCalcGetUnitSkills(unit);
     count = 0;
     for (i = 0; i < total && count < ARRAY_SIZE(items); i++) {
-        if (datCalcIsSpecialItem(skills[i])) {
+        if (datCalcIsDiaOrMediaSkill(skills[i])) {
             items[count] = skills[i];
             count++;
         }
@@ -3980,8 +3981,11 @@ u16 datCalcGetWeaponId(DatUnit* unit)
 
 
 
-/* The number of hits of the unit's weapon class (1 for enemies). measured: retail expands this into datCalcRollHitKind
- * (0030adf4, with the unit's enemy test a second time behind it); callee-scoped auto_inline. */
+/* Return the held weapon type's hit count from the 8-byte table gDatWeaponHitCounts (3 for the six melee types, 1 for bow
+ * and gun), or 1 for an enemy. btlAction.c runs that many weapon strikes on a weak or critical hit (through
+ * datCalcGetWeaponHitCountForKind), and a value >= 2 is what lets datCalcRollHitKind roll a double strike.
+ * measured: retail expands this into datCalcRollHitKind (0030adf4, with the unit's enemy test a second time behind it);
+ * callee-scoped auto_inline. */
 #pragma push
 #pragma auto_inline on
 // Provisional name: never matched to a displayed hit count (the 8-byte table {3,3,3,3,3,3,1,1} is read from the ELF)
@@ -3995,7 +3999,7 @@ u8 datCalcGetWeaponHitCount(DatUnit* unit)
         return 1;
     }
     weaponType = datCalcGetHeldWeaponType(unit);
-    return gp0xffff9d08[weaponType & 0xff];
+    return gDatWeaponHitCounts[weaponType & 0xff];
 }
 #pragma pop
 
@@ -4007,10 +4011,12 @@ u8 datCalcGetWeaponHitCount(DatUnit* unit)
  * second time); callee-scoped auto_inline, the only caller before 0x30b9a0 is in another unit. */
 #pragma push
 #pragma auto_inline on
-/* Number of hits of the unit's weapon class for a given hit effect.
- * Like datCalcGetWeaponHitCount, but returns mode for effect bits 6 and handles effect 8 separately. */
+/* Number of weapon hits of an attack for a hit kind: 1 for an enemy or a single-hit weapon; the weapon's table value (3
+ * for melee) for a critical or weak hit; 2 for a double strike (BTL_HIT_KIND_DOUBLE_STRIKE); otherwise 1. btlTarget
+ * stores it in the target record, uses it as the column of the weapon hit-rate table, and btlAction plays that many
+ * strike animations. */
 // FUN_00308fd0
-u8 FUN_00308fd0(DatUnit* unit, u16 effect)
+u8 datCalcGetWeaponHitCountForKind(DatUnit* unit, u16 effect)
 {
     u8 mode;
 
@@ -4018,7 +4024,7 @@ u8 FUN_00308fd0(DatUnit* unit, u16 effect)
         mode = 1;
     } else {
         u32 weaponType = datCalcGetHeldWeaponType(unit);
-        mode = gp0xffff9d08[weaponType & 0xff];
+        mode = gDatWeaponHitCounts[weaponType & 0xff];
     }
     if (mode == 1) {
         return 1;
@@ -4140,7 +4146,7 @@ u8 datCalcGetWeaponAttackVariant(DatUnit* unit)
     }
     result = value;
     K_ASSERT(result >= 0xc0 && result < 0xe0, 0x115f);
-    return iGpffffb79c[result - 0xc0];
+    return gDatWeaponAttackVariants[result - 0xc0];
 }
 
 
@@ -4168,7 +4174,7 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
     s32 hit;
 
     K_ASSERT(skillId < SKILL_ACTIVE_COUNT, 0x1175);
-    switch (gBtlSkillTable[skillId].unk_24)
+    switch (gBtlSkillTable[skillId].specialRule)
     {
     case 1:
         switch (datCalcChkBadStatus(target, UNIT_BADSTATUS_FEAR))
@@ -5080,7 +5086,7 @@ s16 datCalcRollInstantKillGuard(DatUnit* unit, u16 skillId)
 
 
 /* Number of hits a skill performs this time.
- * Weapon skills use the weapon's hit count (FUN_00308fd0), others datCalcRand between BtlSkillData.minHits and
+ * Weapon skills use the weapon's hit count (datCalcGetWeaponHitCountForKind), others datCalcRand between BtlSkillData.minHits and
  * maxHits (asserts both > 0). */
 // FUN_0030b9a0
 u8 datCalcRollHitCount(DatUnit* unit, u16 skillId, u16 effect)
@@ -5091,7 +5097,7 @@ u8 datCalcRollHitCount(DatUnit* unit, u16 skillId, u16 effect)
     K_ASSERT(skillId < SKILL_ACTIVE_COUNT, 0x160b);
     if ((gBtlSkillTable[skillId].flags & 2) != 0) {
         if ((unit->flags & UNIT_FLAG_ENEMY) == 0) {
-            return FUN_00308fd0(unit, effect);
+            return datCalcGetWeaponHitCountForKind(unit, effect);
         }
         return 1;
     }

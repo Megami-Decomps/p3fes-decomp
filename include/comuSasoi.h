@@ -56,6 +56,6 @@ u32 comuSasoiCommitInvitationAlt(void);
 u32 comuSasoiPickRandomInviter(s32* outComuId);
 ComuSasoiRequest* comuSasoiGetPreparedInvitation(void);
 
-u32 func_003c2570(s32 comuId);
+u32 comuSasoiGetRomancePromptColumn(s32 comuId);
 
 #endif

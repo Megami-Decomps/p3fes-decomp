@@ -1544,7 +1544,7 @@ u32 datPersonaCountValidSkills(DatPersonaWork* persona)
     return validSkills;
 }
 
-/* measured: datPersonaInheritStats MATCH only with opt_loop_invariants on (MISMATCH nd 2 without); datPersonaCopyBonusStats MATCH only with opt_loop_invariants on (MISMATCH nd 8 without); FUN_00176d10 MATCH only with opt_loop_invariants on (MISMATCH nd 4 without); datPersonaInitSkills MATCH only with opt_loop_invariants on (MISMATCH nd 4 without); datPersonaCollectInnateSkills MATCH only with opt_loop_invariants on (MISMATCH nd 62 without). */
+/* measured: datPersonaInheritStats MATCH only with opt_loop_invariants on (MISMATCH nd 2 without); datPersonaCopyBonusStats MATCH only with opt_loop_invariants on (MISMATCH nd 8 without); datPersonaCopyEvolutionBonusStats MATCH only with opt_loop_invariants on (MISMATCH nd 4 without); datPersonaInitSkills MATCH only with opt_loop_invariants on (MISMATCH nd 4 without); datPersonaCollectInnateSkills MATCH only with opt_loop_invariants on (MISMATCH nd 62 without). */
 #pragma opt_loop_invariants on
 /* Fusion stat inheritance: sums bonusStats and stats3 over the ingredient personas and adds the bonus total plus the
  * averaged stats3 to the new persona's stats3, capped at 99. */
@@ -1593,6 +1593,7 @@ s32 datPersonaInheritStats(DatPersonaWork* persona, DatPersonaWork* const* perso
     return 0;
 }
 
+/* Copy the source Persona's bonusStats and stats3 arrays into the destination; natural stats are not copied. */
 // Provisional name: never ran, only the two combine callers (accident / wild card Persona) name its role
 // FUN_00176c80
 s32 datPersonaCopyBonusStats(DatPersonaWork* persona, DatPersonaWork* source)
@@ -1611,8 +1612,11 @@ s32 datPersonaCopyBonusStats(DatPersonaWork* persona, DatPersonaWork* source)
     return 0;
 }
 
+/* Copy the source Persona's bonus stats into the destination's stats3 layer. The evolution path does this after adding the
+ * evolved Persona; it does not write the destination's bonusStats array. */
+// Provisional name: What stats3 means and why the evolution inherits the old persona's incense bonus into it is not decoded
 // FUN_00176d10
-s32 FUN_00176d10(DatPersonaWork* persona, DatPersonaWork* source)
+s32 datPersonaCopyEvolutionBonusStats(DatPersonaWork* persona, DatPersonaWork* source)
 {
     s32 statIdx;
 
@@ -1689,9 +1693,8 @@ void datPersonaInitSkills(DatPersonaWork* persona)
     }
 }
 
-/* List the skills a persona id can learn.
- * For a persona id collects the learnable skills (the party learn table, 0x20 rows, for ids 0xc0..0xdf, else the
- * persona learn table, 0x10 rows) with datPersonaCollectValidSkills. */
+/* Collect the Persona's starting skills: only type-1 learn-table entries with level zero (datPersonaCollectValidSkills).
+ * Use the party table (0x20 rows) for party Persona IDs 0xc0..0xdf and the regular table (0x10 rows) otherwise. */
 // Provisional name: never ran, 'innate' = the level-0 learn entries of the persona, a guess from the learn table layout
 // FUN_00176FB0
 void datPersonaCollectInnateSkills(u16 personaId, u16* skills, s32* skillCount)
@@ -1717,12 +1720,13 @@ void datPersonaCollectInnateSkills(u16 personaId, u16* skills, s32* skillCount)
 #pragma opt_loop_invariants reset
 
 
-/* Removing this loses func_001770d0 (MATCH nd0 -> MISMATCH nd84) - measured W161. */
+/* Removing this loses datPersonaGetLevelLearnedSkillOrder (MATCH nd0 -> MISMATCH nd84) - measured W161. */
 #pragma opt_loop_invariants on
-/* Position of a skill among the level-learned (type 1) entries of a persona's learn table (party table for ids 0xc0..,
- * else gDatPersonaLearnTable); asserts it is found. */
+/* Return the zero-based order of the requested skill among preceding type-1, nonzero-level learn entries (party table for
+ * ids 0xc0.., else gDatPersonaLearnTable). Assert a match in the first 16 rows (the party scan itself looks through 32).
+ * The result screen uses the order to select a Fuuka learned-skill message. */
 // FUN_001770D0
-s32 FUN_001770D0(u16 personaId, u16 skillId)
+s32 datPersonaGetLevelLearnedSkillOrder(u16 personaId, u16 skillId)
 {
     DatPersonaLearnEntry* skillData;
     s32 skillIdx;

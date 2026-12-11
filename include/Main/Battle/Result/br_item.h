@@ -33,6 +33,6 @@ s32 sflPsel00260920(MaestroBlobNode* sprite, s32 index);
 RwRaster* sflPsel00260940(MaestroBlobNode* sprite, s32 index);
 void sflPselOverlayInit(SflPselOverlayWork* work);
 KwlnTask* brItemCreateStockOverBgTask(KwlnTask* parent, void* battle_data);
-void brItem0025f570(void);
+void brItemStartStockOverBgOutro(void);
 
 #endif

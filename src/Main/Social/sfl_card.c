@@ -50,7 +50,7 @@ extern void pscModelSetSuitSpriteId(void*, u32, u32);
 extern void pscModelSetSpriteScale(void*, const f32*);
 extern void pscModelSetSpritePosition(void*, const f32*);
 extern void pscModelSetPersonaSpriteLocked(void*);
-extern void pscModel0020d710(void*);
+extern void pscModelSetPersonaSpriteRange(void*);
 extern void* func_0020e710(u32);
 extern void gcPoseRegister(void*);
 extern void func_0024f210(void*, f32, u32, f32);
@@ -80,8 +80,6 @@ typedef struct RtQuat RtQuat;
 extern void gcResRequestPersonaCardTexture(u16 value);
 extern void func_0024f2c0(void* state, f32 value);
 extern void gcPoseGetPosition(void* state, void* value);
-extern void func_0024faf0(void* state, void* value);
-extern void func_0024fda0(void* value);
 extern void func_00250cf0(void* pose, void* target, f32 startAngle, f32 endAngle, s32 frames);
 extern void func_0020cc80(void* panel, u8* color);
 extern void pscModelSetSuitSpriteScale(void* panel, f32 value);
@@ -453,9 +451,9 @@ void sflCardUpdate(void)
                     node = sflCardFindNodeByIndex(work->selectedIndex);
                     func_0024f2c0(&node->posRandom, 1.0f - fade);
                     gcPoseSetRandomRotationScale(&node->rotRandom, 1.0f - fade);
-                    gcPose00251030(&node->posSum);
+                    gcPoseMarkDirty(&node->posSum);
                     gcPoseUpdate(&node->posSum);
-                    gcPose00251030(&node->rotSum);
+                    gcPoseMarkDirty(&node->rotSum);
                     gcPoseUpdate(&node->rotSum);
                     break;
                 }
@@ -544,9 +542,9 @@ void sflCardUpdate(void)
                     work->flags &= ~0x40;
                     work->flags &= ~0x1000;
                 }
-                gcPose00251030(&node->posSum);
+                gcPoseMarkDirty(&node->posSum);
                 gcPoseUpdate(&node->posSum);
-                gcPose00251030(&node->rotSum);
+                gcPoseMarkDirty(&node->rotSum);
                 gcPoseUpdate(&node->rotSum);
                 break;
             }
@@ -779,7 +777,7 @@ void sflCardBeginRender(void)
     K_ASSERT(BP_TEX_GLOBAL != NULL, 0xbc);
     work = (SflCardWork *)BP_TEX_GLOBAL;
     {
-        SflCardVec origin = {0.0f, 1.0f, 0.0f};
+        RwV3d origin = {0.0f, 1.0f, 0.0f};
 
         for (node = work->head;
              node != NULL;
@@ -788,8 +786,8 @@ void sflCardBeginRender(void)
             sflCardInitNodePose(node);
         }
         work->frameCounter = 0;
-        func_0024fda0(&work->globalPosPose);
-        func_0024faf0(&work->globalPosPose, &origin);
+        gcPoseSetFixedVectorMode(&work->globalPosPose);
+        gcPoseSetVector(&work->globalPosPose, &origin);
     }
     gcPoseRegister(&work->globalPosPose);
     gcPoseStart(&work->globalPosPose);
@@ -1564,9 +1562,9 @@ void sflCardUpdateNode(SflCardNode* node)
                 child = leaves[i];
                 func_0024f2c0(&child->posRandom, ratio);
                 gcPoseSetRandomRotationScale(&child->rotRandom, ratio);
-                gcPose00251030(&child->posSum);
+                gcPoseMarkDirty(&child->posSum);
                 gcPoseUpdate(&child->posSum);
-                gcPose00251030(&child->rotSum);
+                gcPoseMarkDirty(&child->rotSum);
                 gcPoseUpdate(&child->rotSum);
             }
             break;
@@ -1574,9 +1572,9 @@ void sflCardUpdateNode(SflCardNode* node)
             ratio = (f32)node->animTimer / (f32)node->animDuration;
             func_0024f2c0(&node->posRandom, ratio);
             gcPoseSetRandomRotationScale(&node->rotRandom, ratio);
-            gcPose00251030(&node->posSum);
+            gcPoseMarkDirty(&node->posSum);
             gcPoseUpdate(&node->posSum);
-            gcPose00251030(&node->rotSum);
+            gcPoseMarkDirty(&node->rotSum);
             gcPoseUpdate(&node->rotSum);
             break;
         case 2:
@@ -2332,7 +2330,7 @@ void sflCardInitNodePose(SflCardNode *node)
             }
             if ((node->flags & 0x400) != 0)
             {
-                pscModel0020d710(&node->panel);
+                pscModelSetPersonaSpriteRange(&node->panel);
             }
             break;
         case SFL_CARD_BLANK:

@@ -5568,8 +5568,10 @@ KwlnTask* clndCreateSkipMessageTaskStub(void)
     return 0;
 }
 
+/* Empty hook; k_field.c calls it when majorId == FLD_MAJOR_DUNGEON && minorId == FLD_MINOR_DUNGEON_FIRST_FLOOR, before the entrance fade-in. */
+// Provisional name: The tree enum calls minor 2 FLD_MINOR_DUNGEON_FIRST_FLOOR and minor 1 FLD_MINOR_DUNGEON_ENTRANCE, but every trace that loads the "Tartarus entrance" fixture runs f032_002: either the enum labels or the "entrance" fixture label is off
 // FUN_00188650
-void func_00188650(void)
+void clndTartarusEntranceLoadStub(void)
 {
     return;
 }
@@ -5587,8 +5589,9 @@ void clndNewGameStartStub(s32 arg)
     return;
 }
 
+// Provisional name: Whether the hook once did more than restart-time setup
 // FUN_00188680
-void func_00188680(void)
+void clndBeforeGameOverCalendarRestartStub(void)
 {
     return;
 }

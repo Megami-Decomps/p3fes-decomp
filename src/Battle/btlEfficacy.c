@@ -924,7 +924,7 @@ s32 btlEfficacyGetResultIndexOnReinforce(BtlAction* action)
     if (action->unit->genus != UNIT_GENUS_PC) {
         return -1;
     }
-    noRandom = (u16)FUN_002db480() == 0;
+    noRandom = (u16)btlActionGetReinforcementRosterState() == 0;
     switch (action->unit->charId) {
     case PC_YUKARI:
         if (noRandom) return 0x72;
@@ -983,8 +983,9 @@ s32 btlEfficacyGetResultIndexOnReinforcePick(u32 first, s32 second)
     }
 }
 
+// Provisional name: Nobody passes event 8 to btlSoundRequestRecord in the tree (the Analyze menu calls 0x002db9f0 directly with the same two records), so the selector's own trigger is open; "Unavailable" paraphrases the retail log "analyze : OFF"
 // FUN_002d8a80
-s32 func_002d8a80(void)
+s32 btlEfficacyGetResultIndexForAnalyzeUnavailable(void)
 {
     s32 result;
     switch (gBtl->startInfo.enmUnits->encountId)
@@ -1098,7 +1099,7 @@ s32 btlEfficacyGetResultIndexOnWin(BtlAction* action)
 
 /* Per-character record, event 16. */
 // FUN_002d8cf0
-s32 func_002d8cf0(BtlAction* action)
+s32 btlEfficacyGetResultIndexForConditionSick(BtlAction* action)
 {
     BtlUnit* unit;
     unit = action->unit;
@@ -1132,14 +1133,14 @@ s32 func_002d8cf0(BtlAction* action)
 }
 
 // FUN_002d8db0 MATCHING
-s32 func_002d8db0(void)
+s32 btlEfficacyGetResultIndexForEvent17None(void)
 {
     return -1;
 }
 
 /* Per-character record, event 18. */
 // FUN_002d8dc0
-s32 func_002d8dc0(BtlAction* action)
+s32 btlEfficacyGetResultIndexForConditionTired(BtlAction* action)
 {
     BtlUnit* unit;
     unit = action->unit;
@@ -1218,7 +1219,7 @@ s32 btlEfficacyGetResultIndexOnLeaderDown(BtlAction* action, s32 mode)
  *   to FUN_002FFBC0, FUN_00300580, FUN_0030B5A0, FUN_0016F190,
  *   FUN_0017D800, and FUN_00289030 respectively.
  * - Unresolved retail helpers required by these bodies are btlTargetGetGenusMask,
- *   FUN_00308860, btlSoundArmRecordRequest, btlSoundStopRecord, btlGetPreloadTarget, FUN_002db650,
+ *   datCalcIsDiaOrMediaSkill, btlSoundArmRecordRequest, btlSoundStopRecord, btlGetPreloadTarget, btlSetPreloadTarget,
  *   datUnitIsGenusDefeated, btlGetEncountId, itfMesRecordCount, fclMiscSetBmdSource,
  *   fclMiscQueueRequest, fclMiscGetRecordCount, btlOrderContainsAction2, btlOrderAppendAction2,
  *   btlActionCreateWithUnit, bpRootRebuildPartyPanels, and the recursive btlSoundRequestRecord/btlActionArmTurnTimer.
@@ -2543,7 +2544,7 @@ s32 btlEfficacyGetResultIndexOnCharm(BtlAction* action)
             break;
         case BTL_COMMAND_SKILL:
             if (btlTargetGetGenusMask(&action->target) == 2 &&
-                datCalcIsSpecialItem(action->target.specificId) != 0)
+                datCalcIsDiaOrMediaSkill(action->target.specificId) != 0)
             {
                 return 0x190;
             }
@@ -2564,7 +2565,7 @@ s32 btlEfficacyGetResultIndexOnCharm(BtlAction* action)
 /* Selector for event 31 (0x1f): sets gBtl->soundBank (2..10) for the nine command ids 0x1cf-0x1d7 and returns the
  * command id itself as the record index. */
 // FUN_002da930
-u32 FUN_002da930(u32 first, u32 command, u32 third, u32 fourth)
+u32 btlEfficacyGetResultIndexForNyxSceneCue(u32 first, u32 command, u32 third, u32 fourth)
 {
     switch (command)
     {
@@ -2792,7 +2793,7 @@ void btlActionUpdateTurnTimers(u32 advance)
                         Battle* battle = gBtl;
                         BtlStartInfoExtraUnit* extra = &battle->startInfo.extraUnits[extraIndex];
                         DatUnitPc* candidate = (DatUnitPc*)extra->genus;
-                        if (candidate != NULL && (candidate->unk_0a & 1) == 0 &&
+                        if (candidate != NULL && (candidate->battleParticipationFlags & 1) == 0 &&
                             datUnitIsGenusDefeated(&candidate->base) == 0)
                         {
                             extra = &gBtl->startInfo.extraUnits[extraIndex];
@@ -2834,7 +2835,7 @@ void btlActionUpdateTurnTimers(u32 advance)
                     }
                     if (replacementUnit != NULL)
                     {
-                        FUN_002db650(replacementUnit->id);
+                        btlSetPreloadTarget(replacementUnit->id);
                     }
                     else
                     {
@@ -2859,7 +2860,7 @@ void btlActionUpdateTurnTimers(u32 advance)
                             btlOrderContainsAction2(gBtl->actionList.head) == 0)
                         {
                             DatUnitPc* selected;
-                            if ((u16)FUN_002db480() != 0 || (selected = gBtl->reinforceUnit) == NULL)
+                            if ((u16)btlActionGetReinforcementRosterState() != 0 || (selected = gBtl->reinforceUnit) == NULL)
                             {
                                 gBtl->turnTimerMask &= (u16)~1;
                             }
@@ -2867,7 +2868,7 @@ void btlActionUpdateTurnTimers(u32 advance)
                             {
                                 DatUnit* data = selected->base.unit;
                                 BtlAction* action = btlActionCreateWithUnit(0, data->id, data);
-                                selected->unk_0a |= 1;
+                                selected->battleParticipationFlags |= 1;
                                 bpRootRebuildPartyPanels();
                                 action->queuedState = BTLACTION_STATE_REINFORCE;
                                 btlOrderAppendAction2(action);
@@ -2956,11 +2957,11 @@ u32 btlActionIsTurnTimerRunning(u32 slot)
             (1u << (slot & 0xffff))) != 0;
 }
 
-/* measured: FUN_002db480 nd 16 -> 0; scope the two scans and their reused slot index. */
+/* measured: btlActionGetReinforcementRosterState nd 16 -> 0; scope the two scans and their reused slot index. */
 #pragma push
 #pragma opt_lifetimes on
 // FUN_002DB480
-u32 FUN_002db480(void)
+u32 btlActionGetReinforcementRosterState(void)
 {
     u16 slotIndex;
     u16 disabledCount;
@@ -2983,7 +2984,7 @@ u32 FUN_002db480(void)
         {
             activeCount++;
             extra = &gBtl->startInfo.extraUnits[slotIndex];
-            if ((((DatUnitPc*)extra->genus)->unk_0a & 1) != 0)
+            if ((((DatUnitPc*)extra->genus)->battleParticipationFlags & 1) != 0)
             {
                 disabledCount++;
             }
@@ -3032,7 +3033,7 @@ u32 FUN_002db480(void)
 #pragma pop
 
 // FUN_002db650
-void FUN_002db650(u32 first)
+void btlSetPreloadTarget(u32 first)
 {
     BtlUnit* unit;
     gBtl->preloadTarget = first;
@@ -3207,7 +3208,7 @@ void btlSoundStopRecord(void)
 }
 
 // FUN_002dbac0
-void FUN_002dbac0(void)
+void btlSoundCloseRecord(void)
 {
     fclMiscPruneRequests();
     fclMiscCloseActiveHandle();

@@ -175,7 +175,7 @@ void H_Snd_StopBgm(void);
 void H_Snd_StopBgmFade(s16 fadeDuration);
 u8 hsndQueueSound(s16 id, s16 unused);
 u8 H_Snd_StopChannel(s32 channel);
-u8 func_00109170(void);
+u8 H_SndFieldTeardownNoop(void);
 u8 H_Snd_StartChannel(s32 channel);
 s16 H_Snd_GetCurrentBgm(void);
 u8 H_Snd_PlayBgm(s16 id, s32 unused);

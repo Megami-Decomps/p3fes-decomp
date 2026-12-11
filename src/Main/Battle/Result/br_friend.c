@@ -73,7 +73,7 @@ extern void *sflResGetBaseDataFile(s32);
 extern void datSetMoney(u32);
 extern u32 sflCardIsExiting(void);
 extern void sflResRequestTutorialArchive(void);
-/* Retail's calls in this unit (brfEvolvePartyPersona, func_001fb1b0, brfAddFriendExperience) hand datPersonaGetByPcId the caller's
+/* Retail's calls in this unit (brfEvolvePartyPersona, brfGetPersonaLearnedSkillOrder, brfAddFriendExperience) hand datPersonaGetByPcId the caller's
  * register at full width: no `andi $a0, $a0, 0xffff` before the jal, and some pass no argument at all (a0 is still the
  * caller's pcId). Against a u16 prototype every call site narrows (g_data.c and btlUnit.c show that form), so br_friend
  * is the one unit that never saw the prototype: an old-style declaration under the canonical name, and this file must
@@ -452,9 +452,9 @@ void brfApplyEquipmentPresets(u32 pcId)
             datCreateEquipmentPlain(weapon, &record);
             if (originalSlots & (1 << EQUIPMENT_TYPE_WEAPON)) {
                 destination = datGetEquipmentIdx(member, EQUIPMENT_TYPE_WEAPON);
-                if (func_00177ca0(partyIndex, EQUIPMENT_TYPE_WEAPON)) {
+                if (datIsPartyEquipmentPlayerSupplied(partyIndex, EQUIPMENT_TYPE_WEAPON)) {
                     datSaveWornEquipment(pcId, EQUIPMENT_TYPE_WEAPON, destination);
-                    func_00177c50(partyIndex, destination);
+                    datClearPartyEquipmentPlayerSupplied(partyIndex, destination);
                 }
                 datSetEquipmentRecord(member, destination, &record);
             } else {
@@ -475,9 +475,9 @@ void brfApplyEquipmentPresets(u32 pcId)
             datCreateEquipmentPlain(armor, &record);
             if (originalSlots & (1 << EQUIPMENT_TYPE_ARMOR)) {
                 destination = datGetEquipmentIdx(member, EQUIPMENT_TYPE_ARMOR);
-                if (func_00177ca0(partyIndex, EQUIPMENT_TYPE_ARMOR)) {
+                if (datIsPartyEquipmentPlayerSupplied(partyIndex, EQUIPMENT_TYPE_ARMOR)) {
                     datSaveWornEquipment(pcId, EQUIPMENT_TYPE_ARMOR, destination);
-                    func_00177c50(partyIndex, destination);
+                    datClearPartyEquipmentPlayerSupplied(partyIndex, destination);
                 }
                 datSetEquipmentRecord(member, destination, &record);
             } else {
@@ -498,9 +498,9 @@ void brfApplyEquipmentPresets(u32 pcId)
             datCreateEquipmentPlain(boots, &record);
             if (originalSlots & (1 << EQUIPMENT_TYPE_BOOTS)) {
                 destination = datGetEquipmentIdx(member, EQUIPMENT_TYPE_BOOTS);
-                if (func_00177ca0(partyIndex, EQUIPMENT_TYPE_BOOTS)) {
+                if (datIsPartyEquipmentPlayerSupplied(partyIndex, EQUIPMENT_TYPE_BOOTS)) {
                     datSaveWornEquipment(pcId, EQUIPMENT_TYPE_BOOTS, destination);
-                    func_00177c50(partyIndex, destination);
+                    datClearPartyEquipmentPlayerSupplied(partyIndex, destination);
                 }
                 datSetEquipmentRecord(member, destination, &record);
             } else {
@@ -522,9 +522,9 @@ void brfApplyEquipmentPresets(u32 pcId)
             datCreateEquipmentPlain(accessory, &record);
             if (originalSlots & (1 << EQUIPMENT_TYPE_ACCESSORY)) {
                 destination = datGetEquipmentIdx(member, EQUIPMENT_TYPE_ACCESSORY);
-                if (func_00177ca0(partyIndex, EQUIPMENT_TYPE_ACCESSORY)) {
+                if (datIsPartyEquipmentPlayerSupplied(partyIndex, EQUIPMENT_TYPE_ACCESSORY)) {
                     datSaveWornEquipment(pcId, EQUIPMENT_TYPE_ACCESSORY, destination);
-                    func_00177c50(partyIndex, destination);
+                    datClearPartyEquipmentPlayerSupplied(partyIndex, destination);
                 }
                 datSetEquipmentRecord(member, destination, &record);
             } else {
@@ -644,13 +644,14 @@ void brfEvolvePartyPersona(s32 pcId, s32 personaId)
     brfAddFriendExperience(pcId, skill);
 }
 
+// Provisional name: Other callers / character ids are not demonstrated (the register quirk of datPersonaGetByPcId is a real arg)
 // FUN_001FB1B0
-s32 func_001fb1b0(u32 source, u32 amount)
+s32 brfGetPersonaLearnedSkillOrder(u32 source, u16 skillId)
 {
     DatPersonaWork* persona;
 
     persona = datPersonaGetByPcId();
-    return func_001770d0(persona->id, amount);
+    return datPersonaGetLevelLearnedSkillOrder(persona->id, skillId);
 }
 
 // W389 residual nd2: the sole differing instruction is commutative mul.s operand order (retail f0*f1 vs. ours f1*f0); this is a documented compiler floor.

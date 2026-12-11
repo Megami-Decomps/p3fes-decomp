@@ -97,6 +97,7 @@ datFindRequestSlot | 1
 datGetItemEquipMask | 1
 datGetItemName | 1
 datGetScenarioMode | 1
+datGetSocialLinkStatusAndDate | 1
 datHasSavedEquipment | 1
 datIsComuEventRecordValid | 1
 datPersonaGetHeroPersonaById | 5
@@ -109,14 +110,11 @@ fclMiscCreatePopupWindow | 2
 fclMiscShowMessage | 2
 frFontSetListRevealStep | 1
 frFontSetListSlot | 1
-func_001720c0 | 1
 func_001a5aa0 | 2
 func_0020cc80 | 1
 func_002d1de0 | 1
-func_003952c0 | 1
 func_0039f350 | 1
 func_003af770 | 1
-func_0041c180 | 1
 func_00464020 | 1
 func_00464120 | 1
 func_00474640 | 1
@@ -161,6 +159,7 @@ itfMesMngSetVariable | 1
 itfMesMngSetVariableText | 2
 itfMesMngSetVariableValue | 1
 kwlnGetMainCamera | 1
+mcPlayWindowPanelMotion | 1
 mdlAttachmentMarkDirty | 1
 mdlCloneSharedWrapper | 1
 mdlCueRetain | 1
@@ -174,6 +173,7 @@ mdlMatAnimBlendLists | 1
 mdlMatAnimListCreate | 1
 memcpy | 1
 memset | 1
+mtMiscQueuedSoundNoop | 1
 nmListAllocContext | 1
 nmListAppendNewNode | 1
 nmListClear | 1

@@ -18,8 +18,8 @@ extern f32 sqrtf(f32 value);
 #include "Kernel/Kwln/kwlnTask.h"
 #include "Main/Battle/Data/datPersona.h"
 #include "Main/g_data.h"
-extern void func_002796b0(void);
-extern u32 func_00279700(void);
+extern void brpParamStartStatGainFade(void);
+extern u32 brpParamIsStatGainFadeActive(void);
 extern u32 brpParamIsSkillTimerRunning(void);
 extern void brpParamEnableSkillCursor(void);
 extern void brpParamSetCursor(u32 mode, u32 page);

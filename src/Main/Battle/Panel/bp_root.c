@@ -636,9 +636,9 @@ u32 bpRootIsLoadingResources(void)
 /* Create a popup for a unit from a BpRootEffectDesc (kind, values, level).
  * For the unit of the descriptor (asserts btlUnitFindFromId) creates a popup resource (biMainAllocSlot) with the kind
  * from desc->flags 1/2/4/8, the unit id, up to two values (flags 0x10/0x20), a count/level and finishes it
- * (func_00242540): the bi_main ... */
+ * (biSlotFinishInit): the bi_main ... */
 // FUN_001FE650
-void FUN_001FE650(BpRootEffectDesc* descriptor)
+void bpRootCreateUnitHitPopup(BpRootEffectDesc* descriptor)
 {
     BpRootEffectDesc* desc;
     void* resource;
@@ -658,13 +658,13 @@ void FUN_001FE650(BpRootEffectDesc* descriptor)
     biSlotSetUnit(resource, desc->unitId);
     if (desc->flags & 0x10) biSlotSetFirstValue(resource, desc->value0);
     if (desc->flags & 0x20) biSlotSetSecondValue(resource, desc->value1);
-    if (desc->flags & 0x40) func_00242a30(resource);
+    if (desc->flags & 0x40) biSlotEnableGlyphOverlay(resource);
     level = desc->level;
     if (level > 1)
     {
-        func_00242c20(resource, desc->countArg, level);
+        biSlotSetMultiHitTiming(resource, desc->countArg, level);
     }
-    func_00242540(resource);
+    biSlotFinishInit(resource);
 }
 
 
@@ -810,7 +810,7 @@ u32 bpRootIsFusionSpellMessageActive(void)
 
 
 // FUN_001feb50
-s32 bpRoot001feb50(u32 unitId)
+s32 bpRootHasUnitHitPopup(u32 unitId)
 {
     return biMainHasSlotForUnit(unitId);
 }
@@ -996,7 +996,7 @@ u32 bpRootIsAnyTutorialPending(void)
 
 
 // FUN_001fef10
-u32 bpRoot001fef10(u32 unitId, RwV2d* screenPosition)
+u32 bpRootGetUnitHudScreenPosition(u32 unitId, RwV2d* screenPosition)
 {
     return biGetUnitScreenPos(unitId, screenPosition);
 }

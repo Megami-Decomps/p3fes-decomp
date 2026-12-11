@@ -29,7 +29,7 @@ typedef struct DatPersonaTableEntry
     u8 baseLevel;                      // 0x03
     u8 naturalStats[PERSONA_STAT_MAX]; // 0x04
     u8 unk_09;                         // 0x09
-    u16 unk_0a;                        // 0x0a. Row of the skill inheritance rate table (fclCombineInheritSkills)
+    u16 skillInheritanceWeightRow;     // 0x0a. Row (0-17) of the skill inheritance weight table sFclCombineSkillWeights (fclCombineSkillWeight)
     u8 heartItemChance;                // 0x0c. Heart Item chance in percent (x moon scale in fusion)
     u8 arrivalLine;                    // 0x0d. Arrival line 0-37: message record 21 + index of msg_combine.bmd (fclCombineGetArrivalMessage)
 } DatPersonaTableEntry;

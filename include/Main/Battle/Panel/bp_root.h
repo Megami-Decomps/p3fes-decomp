@@ -87,8 +87,8 @@ typedef char BpRootEffectDesc_size_must_be_0x1c[sizeof(BpRootEffectDesc) == 0x1c
 KwlnTask* bpRootCreateTasks(KwlnTask* parent);
 void bpRootDestroy(KwlnTask* btlPanelTask);
 void bpRootRebuildPartyPanels(void);
-void FUN_001FE650(BpRootEffectDesc* descriptor);
-s32 bpRoot001feb50(u32 unitId);
+void bpRootCreateUnitHitPopup(BpRootEffectDesc* descriptor);
+s32 bpRootHasUnitHitPopup(u32 unitId);
 u32 bpRootIsAnalyzeActive(void);
 u32 bpRootIsAnalyzeTransitioning(void);
 void bpRootSetIntroMode(s32 mode);
@@ -104,7 +104,7 @@ u32 bpRootGetSelectedTargetUnitId(void);
 void bpcAddSelectedUnit(u32 unitId);
 void bpRootRequestRushSecondaryHide(void);
 u32 bpRootIsAnyTutorialPending(void);
-u32 bpRoot001fef10(u32 unitId, RwV2d* screenPosition);
+u32 bpRootGetUnitHudScreenPosition(u32 unitId, RwV2d* screenPosition);
 void bpRootStartTurnPopup(s32 mode); // forwards its mode to bpoStartTurnPopup
 
 void bpRootShowRoundUpDialog(u32 charId);

@@ -4,7 +4,7 @@
 /* Element ids and affinity flags of the battle data.
  *
  * Element id: the attribute column of a skill (gDatSkillAttrTable[skillId].attr, datCalcGetSkillAttribute) and the column of an
- * affinity query (datCalcGetUnitAffinity(unit, element): K_Assert(element < 0x13); the enemy table iGpffffb724 has 0x10 columns per
+ * affinity query (datCalcGetUnitAffinity(unit, element): K_Assert(element < 0x13); the enemy table gDatEnemyAffinityRows has 0x10 columns per
  * enemy). The order is read from retail's own data:
  *   - the passive skills 0x1d0.. come as Resist/Null/Repel/Absorb per element and datCalcGetUnitAffinity maps them to
  *     the element columns 0 (Slash), 1 (Strike), 2 (Pierce), 3 (Fire), 4 (Ice), 5 (Elec), 6 (Wind), 8 (Light), 9 (Dark);

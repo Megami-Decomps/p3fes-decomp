@@ -66,7 +66,7 @@ enum
 {
     BI_SLOT_ACTIVE = 1,
     BI_SLOT_INITIALIZED = 2,
-    BI_SLOT_ALT_STYLE = 4,
+    BI_SLOT_GLYPH_OVERLAY = 4, /* Provisional name: the overlay role is read from the two extra glyph quads drawn for modes 0 and 1; atlas frames 0x0a/0x12 are not identified */
     BI_SLOT_HIDDEN = 8,
     BI_SLOT_READY = 0x10,
     BI_SLOT_RANGE = 0x20,
@@ -248,7 +248,7 @@ void biMainUpdate(void)
                     color[2] = 0xFF;
                     color[3] = (u8)(255.0f * alpha);
                     bpTexSetQuadColor(glyphs, color);
-                    if (slot->flags & BI_SLOT_ALT_STYLE) {
+                    if (slot->flags & BI_SLOT_GLYPH_OVERLAY) {
                         frame = bpTexGetFrame(atlas, 0xA);
                         if (slot->age < 0) {
                             scale0 = 1.0f;
@@ -321,7 +321,7 @@ void biMainUpdate(void)
                         color[3] = (u8)(255.0f * alpha);
                         bpTexSetQuadColor(&glyphs[1], color);
                     }
-                    if (slot->flags & BI_SLOT_ALT_STYLE) {
+                    if (slot->flags & BI_SLOT_GLYPH_OVERLAY) {
                         frame = bpTexGetFrame(atlas, 0xA);
                         if (slot->age < 0) {
                             scale0 = 1.0f;
@@ -421,7 +421,7 @@ void biMainUpdate(void)
                     color[2] = 0xFF;
                     color[3] = (u8)(255.0f * alpha);
                     bpTexSetQuadColor(glyphs, color);
-                    if (slot->flags & BI_SLOT_ALT_STYLE) {
+                    if (slot->flags & BI_SLOT_GLYPH_OVERLAY) {
                         frame = bpTexGetFrame(atlas, 0xA);
                         if (slot->age < 0) {
                             scale1 = 1.0f;
@@ -494,7 +494,7 @@ void biMainUpdate(void)
                         color[3] = (u8)(255.0f * alpha);
                         bpTexSetQuadColor(&glyphs[1], color);
                     }
-                    if (slot->flags & BI_SLOT_ALT_STYLE) {
+                    if (slot->flags & BI_SLOT_GLYPH_OVERLAY) {
                         frame = bpTexGetFrame(atlas, 0xA);
                         if (slot->age < 0) {
                             scale1 = 1.0f;
@@ -896,7 +896,7 @@ void biMainDraw(void)
 
             frame = bpTexGetFrame(atlas, 0xa);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
-            if ((slot->flags & BI_SLOT_ALT_STYLE) != 0) {
+            if ((slot->flags & BI_SLOT_GLYPH_OVERLAY) != 0) {
                 RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
                 RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
                 RwIm2DRenderTriangle(panel[1].vertices, 4, 0, 1, 2);
@@ -920,7 +920,7 @@ void biMainDraw(void)
 
             frame = bpTexGetFrame(atlas, 0x12);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
-            if ((slot->flags & BI_SLOT_ALT_STYLE) != 0) {
+            if ((slot->flags & BI_SLOT_GLYPH_OVERLAY) != 0) {
                 RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
                 RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
                 RwIm2DRenderTriangle(panel[1].vertices, 4, 0, 1, 2);
@@ -1107,11 +1107,12 @@ void biSlotSetMode(void* work, s32 mode)
     slot->flags |= BI_SLOT_READY;
 }
 
-/* Removing this loses func_00242540 (MATCH nd0 -> MISMATCH nd131), newly over-window 184/192 -> 200/192 - measured W161. */
+/* Removing this loses biSlotFinishInit (MATCH nd0 -> MISMATCH nd131), newly over-window 184/192 -> 200/192 - measured W161. */
 #pragma optimization_level 1
 /* Initialises the two effect quads (red) of a battle info slot. */
+// Provisional name: The two red bar quads are laid out in the update but no draw code in bi_main submits slot->effects (possibly debug geometry); the INITIALIZED flag has no reader
 // FUN_00242540
-void func_00242540(void* work)
+void biSlotFinishInit(void* work)
 {
     BiSlot* slot;
     RwRGBA color;
@@ -1255,10 +1256,11 @@ f32 biGetNumberWidth(s32 value)
     return (f32)glyphResource->width + 28.0f * (f32)(length - 1);
 }
 
+// Provisional name: The glyph-overlay role is read from the two extra glyph quads drawn for modes 0 and 1; the atlas frames 0x0a/0x12 are not identified (the flag is renamed with the function)
 // FUN_00242A30
-void func_00242a30(BiSlot* slot)
+void biSlotEnableGlyphOverlay(BiSlot* slot)
 {
-    slot->flags |= BI_SLOT_ALT_STYLE;
+    slot->flags |= BI_SLOT_GLYPH_OVERLAY;
 }
 
 // FUN_00242A50
@@ -1338,7 +1340,7 @@ u32 biGetUnitScreenPos(u16 unitId, RwV2d* screenPosition)
 }
 
 // FUN_00242C20
-void func_00242c20(void* work, u32 leftValue, u32 rightValue)
+void biSlotSetMultiHitTiming(void* work, u32 leftValue, u32 rightValue)
 {
     BiSlot* slot;
 

@@ -43,7 +43,7 @@ extern void datSetSocialLinkReversedFlag(s32 socialLink, s32 enabled);
 extern void datSetSocialLinkBrokenFlag(s32 socialLink, s32 enabled);
 extern void datSetLastRomanceLink(s16 socialLink);
 extern void datClearSecondComuEvent(void);
-extern u8 FUN_00172860(void);
+extern u8 datIsHeroConditionFlagSet(void);
 extern void Comu_ApplyRomanceJealousy(s32 socialLink);
 extern const s8 gComuNeglectDays[];
 extern u32 datIsSocialLinkIdValid(s16 socialLink);
@@ -431,7 +431,7 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
         }
         datSetSocialLinkLastMetDay(record->comuId, datGetDaysSinceApr5());
         datGetPhysicalCondition(PC_HERO);
-        FUN_00172860();
+        datIsHeroConditionFlagSet();
         switch (record->kind)
         {
         case COMU_EVENT_HANGOUT:

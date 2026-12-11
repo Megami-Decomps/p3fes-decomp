@@ -138,7 +138,7 @@ void sflDataUpdatePanelModel(void* panel);
 void brRewardAnimateCurrentEntry(void);
 void brRewardReleaseResources(void);
 u32 brRewardHasEntry(const SflResultEntryHeader* request);
-void sflResult001f9c60(void);
+void brRewardDrawCupCardEffect(void);
 void brRewardPrepareEntries(void);
 void brRewardApplySuitCard(void);
 void brRewardShutdown(void);

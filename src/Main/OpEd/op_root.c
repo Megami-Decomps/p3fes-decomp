@@ -20,7 +20,7 @@ void opRootStartLoadGame(void);
 void opRootStartConfigMenu(void);
 void opRootEnterMainMenu(void);
 u32 func_00188660(void);
-void func_00188680(void);
+void clndBeforeGameOverCalendarRestartStub(void);
 KwlnTask* bootupCheckMemcardCreateTask(KwlnTask* parent);
 void* opRootUpdateTask(KwlnTask* task);
 void* opRootUpdateDrawTask(KwlnTask* task);
@@ -125,7 +125,7 @@ void opFadeShutdown(void);
 void opResShutdown(void);
 void H_Free(void* memory);
 void opResDestroyLogo(void);
-void opTitle002694b0(void);
+void opTitleStop(void);
 extern KwlnTask* func_001938e0(KwlnTask* parent);
 extern KwlnTask* func_001928d0(void);
 extern KwlnTask* func_00192aa0(void);
@@ -697,12 +697,12 @@ void opRootRestartOpening(void)
     {
         case 8:
             opWaitStop();
-            opTitle002694b0();
+            opTitleStop();
             break;
         case 9:
         case 0x11:
             opWaitStop();
-            opTitle002694b0();
+            opTitleStop();
             opMenuStop();
             break;
         default:

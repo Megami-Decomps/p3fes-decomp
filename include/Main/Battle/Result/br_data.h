@@ -46,7 +46,7 @@ extern const BrDataEquipmentPreset* sKoromaruEquipmentPresets;
 u16 brDataChooseShiftPersona(s16 personaId);
 void brDataGetUpcomingSkills(DatPersonaWork* persona, u16* output, s32* outputCount);
 u32 brDataGetNextSkillLevel(DatPersonaWork* persona);
-u32 func_001fc590(DatUnit* unit, DatUnit* target);
+u32 brDataApplyFieldAutoAttack(DatUnit* unit, DatUnit* target);
 void brDataGiveHeroStartExp(void);
 s32 brDataAdjustExperience(s32 start, s32 end, s32 amount, s32 category, s32 scaleMode);
 s32 brDataAdjustPersonaExperience(s32 personaLevel, s32 enemyLevel, s32 amount, u16 growthSkill, s32 category, s32 scaleMode);

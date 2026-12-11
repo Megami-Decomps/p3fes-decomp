@@ -637,7 +637,7 @@ void evtMenuDeleteSelectedChild(EvtEventWork* work)
         }
         break;
     case EVT_NODE_KIND_BED:
-        FUN_00362110(child);
+        evtMenuBeforeDeleteBedChildNoop(child);
         break;
     }
 
@@ -920,10 +920,11 @@ void FUN_00362100(s32 value, EvtEventWork* work)
 }
 
 
+// Provisional name: Why the BED kind has its own pre-delete slot is not known
 // FUN_00362110
 
 
-void FUN_00362110(EvtChildNode* child)
+void evtMenuBeforeDeleteBedChildNoop(EvtChildNode* child)
 
 
 
@@ -1468,13 +1469,13 @@ void evtMainPlayInstantChild(EvtNode* node, EvtChildNode* child, s32 frame, EvtE
                 mtMiscPlayCue(child->payload.kindAdxBgm.half02);
                 return;
             case 1:
-                FUN_003952b0(evtGetMajorNo(work), child->payload.kindAdxBgm.half02);
+                mtMiscAdxBgmMode1ReturnZero(evtGetMajorNo(work), child->payload.kindAdxBgm.half02);
                 return;
             case 2:
                 H_Snd_StopBgmFade(0x78);
                 return;
             case 3:
-                FUN_003952a0(evtGetMajorNo(work), child->payload.kindAdxBgm.half02);
+                mtMiscAdxBgmMode3Noop(evtGetMajorNo(work), child->payload.kindAdxBgm.half02);
                 return;
             case 6:
                 H_Snd_StopBgm();
@@ -3746,7 +3747,7 @@ s32 evtMenuRotChangeCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
         }
         child->payload.angle.angle = (f32)menu->fields.i[0];
         child->payload.angle.duration = menu->value16c;
-        FUN_0038a620(menu, 1);
+        evtRestoreDebugCameraSnapshot(menu, 1);
         break;
     default:
         K_Assert("mt_evtMain.c", 0x1aa3);
@@ -3967,7 +3968,7 @@ s32 evtMenuEditWindowCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
         child->payload.kindCtlCam.float14 = menu->fields.f[3];
         child->payload.kindCtlCam.float18CtlCam = menu->fields.f[4];
         child->payload.kindCtlCam.float1cCtlCam = menu->fields.f[5];
-        FUN_0038a620(menu, 2);
+        evtRestoreDebugCameraSnapshot(menu, 2);
         break;
     case EVT_EDIT_WINDOW_UNIT_PICK:
         switch (node->kind) {
@@ -7444,7 +7445,7 @@ void evtMainReleaseEvent(EvtEventWork* work)
     Resrc* res;
 
     fclBankManagerCloseAllAndFlush();
-    FUN_00395420();
+    mtMiscEventReleaseNoop();
     H_Pad_StopRumble();
     MT_Scene_StopShake();
     mtMiscDestroyAllKomaSlots();
@@ -7454,7 +7455,7 @@ void evtMainReleaseEvent(EvtEventWork* work)
         evtMessageWindowResetTyped(&work->messageWindow);
     }
 
-    FUN_0038d720(work);
+    evtClearQueuedSounds(work);
     if ((work->flags & EVT_FLAG_PLAY_MODE) == 0) {
         H_Snd_StopBgm();
     }
@@ -7536,7 +7537,7 @@ void evtEventViewerDestroyTask(KwlnTask* task)
         work->slots.readerTask = NULL;
     }
     K_Scene_SetShouldSortNpcs(0);
-    FUN_00385b90(work);
+    evtMenuViewerTeardownNoop(work);
     datClearFlag(FLG_EVENT_PLAYING);
     fclBankManagerCloseAllAndFlush();
     evtFreePooled((void*)work->type, EVT_POOL_WORK, 0x990);

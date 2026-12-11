@@ -52,12 +52,12 @@ static u32 sIsDead;           // 007ce3f0
 Battle* gBtl;                 // 007ce3ec. NULL when not in a battle
 
 u32 btlDestroy();
-void btlMain0029dfb0(void);
+void btlMainTeardownNoop(void);
 void btlMainDestroyScene(void);
 void btlUnitReleaseAll(void);
 void btlEffectReleaseAllNodes(void);
 void btlReleaseSoundBank(void);
-void func_002dcd20(void);
+void btlSupportTeardownNoop(void);
 void btlBossReleasePak(void);
 void itfMesMngDestroyHandle(s32 mesHandleIdx);
 extern u8 gBtlResPool[];
@@ -270,10 +270,10 @@ u32 btlDestroy()
     btlActionDestroyAll();
     btlUnitReleaseAll();
     btlMainDestroyScene();
-    btlMain0029dfb0();
+    btlMainTeardownNoop();
     btlEffectReleaseAllNodes();
     btlVoiceFreePlaybackBuffers();
-    func_002dcd20();
+    btlSupportTeardownNoop();
     btlCameraFreeCurveSpline();
     btlReleaseSoundBank();
     btlEffectDestroyNoop();

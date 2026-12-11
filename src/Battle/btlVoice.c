@@ -1288,7 +1288,7 @@ u32 btlSkillGetUnusableReasonCommand(BtlAction* action, s32 skillId, u32 value2)
     btlTargetSelectionCollectUnits(action, &target, entry->targetKind, entry->targetRange, value);
     if (target.count == 0)
         return 2;
-    switch (gBtlSkillTable[skillId].unk_24)
+    switch (gBtlSkillTable[skillId].specialRule)
     {
     case 6:
         if (btlCond_ESCAPE(action, 0) == 0)

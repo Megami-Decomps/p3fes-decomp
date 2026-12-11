@@ -80,7 +80,7 @@ const char* datPersonaGetFullName(s16 pcId);
 const char* datPersonaGetBattleName(s16 pcId);
 u8 datPersonaGetArcana(s32 personaId);
 s32 datPersonaGetAffinityByPcId(u16 pcId, s32 elementIdx);
-s32 FUN_00176d10(DatPersonaWork* persona, DatPersonaWork* source);
+s32 datPersonaCopyEvolutionBonusStats(DatPersonaWork* persona, DatPersonaWork* source);
 void datBuildPersonaDisplayName(void);
 void datPersonaInit(DatPersonaWork* persona, u16 personaId);
 s16 datPersonaGetEquippedHeroPersonaSlot(void);
@@ -89,6 +89,6 @@ void datPersonaSetStockCapacityTier(u32 mode);
 
 u32 datPersonaGetHeartItemState(DatPersonaWork* persona);
 
-s32 FUN_001770D0(u16 personaId, u16 skillId);
+s32 datPersonaGetLevelLearnedSkillOrder(u16 personaId, u16 skillId);
 
 #endif

@@ -978,8 +978,9 @@ u32 PrimInterpRegister(void)
     return result != 0;
 }
 
+// Provisional name: Whether the helper is font-specific; callers pass an extra argument that is never formatted
 // FUN_0035AC50
-void FUN_0035ac50(const char* message)
+void H_PrintMessageForever(const char* message)
 {
     while (true)
     {

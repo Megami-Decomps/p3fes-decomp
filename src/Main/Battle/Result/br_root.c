@@ -526,7 +526,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                         }
                         else
                         {
-                            func_001f0d70(task);
+                            brRootDispatchPostExp(task);
                         }
                     }
                     break;
@@ -534,7 +534,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                 case 1:
                     if (brPanelIsSliding() == 0)
                     {
-                        func_001f0d70(task);
+                        brRootDispatchPostExp(task);
                     }
                     break;
 
@@ -565,7 +565,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     nmMesWindowSetCurrentValue(0, id, ITF_MES_VAR_SKILL_NAME);
                     if (gBtl != NULL)
                     {
-                        value = func_001fb1b0(6, id);
+                        value = brfGetPersonaLearnedSkillOrder(6, id);
                         if (datGetScenarioMode() != 0)
                         {
                             if (value == 2)
@@ -621,7 +621,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                         nmMesWindowSetCurrentValue(0, id, ITF_MES_VAR_SKILL_NAME);
                         if (gBtl != NULL)
                         {
-                            value = func_001fb1b0(6, id);
+                            value = brfGetPersonaLearnedSkillOrder(6, id);
                             if (datGetScenarioMode() != 0)
                             {
                                 if (value == 2)
@@ -658,7 +658,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                         work->waitTimer = value + 1;
                         break;
                     }
-                    func_001f0eb0(task);
+                    brRootApplyFuukaLearnedSkills(task);
                     if (work->nextMode == 1)
                     {
                         H_Fade_FadeOut();
@@ -677,7 +677,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                         fclDestroyMessage();
                         nmMesWindowOpenCurrent(brResGetBuffer(0));
                         work->subMode3c = 1;
-                        func_001f0d70(task);
+                        brRootDispatchPostExp(task);
                     }
                     break;
                 }
@@ -685,7 +685,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                 case 4:
                     if (brPanelIsSliding() == 0)
                     {
-                        func_001f0d70(task);
+                        brRootDispatchPostExp(task);
                     }
                     break;
 
@@ -750,7 +750,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                             break;
                         }
                         nmMesWindowCloseCurrent(1);
-                        func_001f0d70(task);
+                        brRootDispatchPostExp(task);
                     }
                     break;
 
@@ -786,15 +786,15 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                             break;
                         }
                         nmMesWindowCloseCurrent(1);
-                        func_001f0d70(task);
+                        brRootDispatchPostExp(task);
                     }
                     break;
 
                 case 4:
                     if (H_Fade_IsFadeOutDone() != 0)
                     {
-                        func_001f0fd0(task);
-                        func_001f0d70(task);
+                        brRootReleaseHeroPanel(task);
+                        brRootDispatchPostExp(task);
                     }
                     break;
 
@@ -881,7 +881,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     work->flags |= 0x10000;
                     if ((work->flags & 8) != 0)
                     {
-                        func_001f0fd0(task);
+                        brRootReleaseHeroPanel(task);
                     }
                     work->selection = 4;
                     break;
@@ -944,8 +944,8 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                         }
                         else
                         {
-                            func_001f1210(task);
-                            func_001f0d70(task);
+                            brRootClosePersonaLevelUpDisplay(task);
+                            brRootDispatchPostExp(task);
                         }
                     }
                     break;
@@ -954,8 +954,8 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                 case 7:
                     if (H_Fade_IsFadeOutDone() != 0)
                     {
-                        func_001f1210(task);
-                        func_001f0d70(task);
+                        brRootClosePersonaLevelUpDisplay(task);
+                        brRootDispatchPostExp(task);
                     }
                     break;
 
@@ -1166,10 +1166,10 @@ void brRootAddRewardItems(KwlnTask *task)
 #pragma pop
 
 /* State dispatcher after the experience: level-up screens, learned skills, then the reward items.
- * Loop over states 7 -> 9 -> 8 -> 12: each runs its step only when the matching flag is set (4 hero level-up archive,
- * 8 level-up panels, 0x20 learned skills) else falls through; state 12 runs brRootAddRewardItems. */
+ * Loop over states 7 -> 9 -> 8 -> 12: each step runs only when its flag is set (flag 4: Fuuka has skills to learn, 8: hero
+ * level-up, 0x20: persona learned skills), else falls through; state 12 runs brRootAddRewardItems. */
 // FUN_001f0d70
-void func_001f0d70(KwlnTask *task)
+void brRootDispatchPostExp(KwlnTask *task)
 {
     BrRootWork *work;
     u32 state;
@@ -1180,14 +1180,14 @@ void func_001f0d70(KwlnTask *task)
         switch (state) {
         case BR_ROOT_STATE_REWARD_PHASE:
             if ((work->flags & 4) != 0) {
-                brRoot001f1e90(task);
+                brRootRequestFuukaLevelArchive(task);
                 return;
             }
             state = 9;
             break;
         case 9:
             if ((work->flags & 8) != 0) {
-                func_001f0f40(task);
+                brRootRequestArchiveOrStartHeroLevelUp(task);
                 return;
             }
             state = 8;
@@ -1209,8 +1209,9 @@ void func_001f0d70(KwlnTask *task)
     }
 }
 
+// Provisional name: The role of the cleared bit 0x400000 beyond "Fuuka skills pending" is not verified; never ran
 // FUN_001f0eb0
-void func_001f0eb0(KwlnTask *task)
+void brRootApplyFuukaLearnedSkills(KwlnTask *task)
 {
     BrRootWork *work = (BrRootWork *)task->workData;
     s32 i;
@@ -1222,8 +1223,9 @@ void func_001f0eb0(KwlnTask *task)
     work->flags &= ~0x400000u;
 }
 
+// Provisional name: Neither branch (archive missing / already loaded) has a runtime witness
 // FUN_001f0f40
-void func_001f0f40(KwlnTask *task)
+void brRootRequestArchiveOrStartHeroLevelUp(KwlnTask *task)
 {
     BrRootWork *work = (BrRootWork *)task->workData;
     if ((~work->completedFlags & 4) != 0) {
@@ -1237,8 +1239,9 @@ void func_001f0f40(KwlnTask *task)
     work->state = 8;
 }
 
+// Provisional name: Forwarder with an ignored task argument; the lifecycle role beyond brHeroRelease is unproven
 // FUN_001f0fd0
-void func_001f0fd0(KwlnTask *task)
+void brRootReleaseHeroPanel(KwlnTask *task)
 {
     (void)task;
     brHeroRelease();
@@ -1304,8 +1307,9 @@ void brRootStartLearnedSkillMessage(KwlnTask *task)
 
 /* Retail 0x1f13f0-0x1f1a64: level-up propagation, hero/party EXP, and
  * newly learned-skill collection. */
+// Provisional name: The returned value (nmMesWindowCloseCurrent result) is unused by both callers
 // FUN_001f1210
-void *func_001f1210(KwlnTask *task)
+void *brRootClosePersonaLevelUpDisplay(KwlnTask *task)
 {
     (void)task;
     brPersonaDestroy();
@@ -1631,8 +1635,9 @@ void brRootGetPartyIds(u16* outIds, s32* count)
     *count = root->partyIdCount + 1;
 }
 
+// Provisional name: The archive is shared with the hero path; only the request site is Fuuka-specific (the dispatcher reaches it for flag 4)
 // FUN_001f1e90
-void brRoot001f1e90(KwlnTask *task)
+void brRootRequestFuukaLevelArchive(KwlnTask *task)
 {
     BrRootWork *work = (BrRootWork *)task->workData;
     K_ASSERT((~work->requestFlags & 4) != 0, 0x79c);
@@ -1644,8 +1649,9 @@ void brRoot001f1e90(KwlnTask *task)
     work->state = 9;
 }
 
+// Provisional name: Named by its only caller; the predicate itself is "card task finished, or exp applied (0x20000) with no pending hero/Fuuka/learn steps (0x2c)"
 // FUN_001F1F40
-u32 func_001f1f40(void)
+u32 brRootCanPrefetchFieldArchives(void)
 {
     BrRootWork* work;
     BrRootWork* root;
@@ -2076,7 +2082,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             switch (nmMesWindowGetCurrentChoice())
             {
                 case 0:
-                    func_001f5650();
+                    sflRootBeginReshuffle();
                     break;
                 case 1:
                     sflRootBeginReward();

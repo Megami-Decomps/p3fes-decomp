@@ -7,7 +7,7 @@ void sflGroundStartBanners(void);
 void sflGroundStartDoubleUpRibbons(void);
 void sflGroundStartLastChanceRibbons(void);
 void sflGroundStartFlash(void);
-void sflGround0023d240(void);
+void sflGroundStartBackdrop(void);
 void sflGroundInitParticles(void);
 void sflGroundInitBackground(void);
 void sflGroundUpdate(void);

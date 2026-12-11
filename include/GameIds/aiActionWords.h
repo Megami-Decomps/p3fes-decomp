@@ -16,7 +16,7 @@ typedef enum BtlAiActionWord
     BTLAI_ACTION_ATTACK = 0x8000,       /* commandId BTL_COMMAND_ATTACK with the unit's attack skill (datCalcGetAttackSkillId) */
     BTLAI_ACTION_ESCAPE = 0x8001,       /* commandId BTL_COMMAND_ESCAPE */
     BTLAI_ACTION_WAIT = 0x8002,         /* commandId BTL_COMMAND_WAIT */
-    BTLAI_ACTION_SPECIAL_ITEM = 0x8004, /* commandId BTL_COMMAND_SKILL with a random special-item skill of the unit (FUN_00308a80) */
+    BTLAI_ACTION_SPECIAL_ITEM = 0x8004, /* commandId BTL_COMMAND_SKILL with a random special-item skill of the unit (datCalcPickRandomDiaOrMediaSkill) */
     BTLAI_ACTION_KEEP = 0x8005,         /* leaves the command as it is */
     BTLAI_ACTION_WAIT_0B = 0x8006,      /* commandId BTL_COMMAND_WAIT_0B */
     BTLAI_ACTION_WAIT_08 = 0x8007,      /* commandId BTL_COMMAND_WAIT_08 */

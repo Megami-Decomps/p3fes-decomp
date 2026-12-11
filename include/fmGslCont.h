@@ -94,7 +94,7 @@ void fmGslContDrawQuadGridNoop(void* rect, void* a, void* b, void* c, u32 d, u32
 
 void fmGslContDrawQuadSidesNoop(void* rect, void* a, void* b, void* c, u32 d, u32 e, u32 f);
 
-void FUN_003b4ed0(u32 mode, u32 a, u32 b);
+void fmGslContMessageBandDrawNoop(u32 mode, u32 a, u32 b);
 
 void fmGslContDrawTiledEdgeNoop(void* bounds, void* a, void* b, u32 color, u32 e, u32 mode);
 

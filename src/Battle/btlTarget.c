@@ -158,7 +158,7 @@ typedef struct BtlTargetScriptWork
 
 
 // FUN_002d0b90
-u32 func_002d0b90(void)
+u32 btlScrCmdQueueMoonlessGownApplyScene(void)
 {
   BtlAction* action = NULL;
   action = scrGetUserData();
@@ -167,7 +167,7 @@ u32 func_002d0b90(void)
   return 1;
 }
 // FUN_002d0bd0
-u32 func_002d0bd0(void)
+u32 btlScrCmdQueueMoonlessGownClearScene(void)
 {
   BtlAction* action = NULL;
   action = scrGetUserData();
@@ -178,7 +178,7 @@ u32 func_002d0bd0(void)
 
 /* Removing this loses btlTargetGetGenusMask (MATCH nd0 -> MISMATCH nd28) - measured W161. */
 // FUN_002D0C10
-u32 func_002d0c10(void)
+u32 btlScrCmdGetTurnsSinceMoonlessGownMark(void)
 {
     BtlAction *action;
     s32 value;
@@ -202,7 +202,7 @@ u32 btlScrCmdFirstEnemyHasBuff(void)
 
 // FUN_002d0c80
 
-u32 func_002d0c80(void)
+u32 btlScrCmdQueueNyxScene(void)
 
 {
   btlBoss1ADQueueScene(gBtl->actionList.head);
@@ -388,7 +388,7 @@ u32 btlScrCmdDisableRushToggle(void)
 }
 // FUN_002d1260
 
-u32 func_002d1260(void)
+u32 btlScrCmdShowPartyPanels(void)
 
 {
   s32 result = 0;
@@ -403,7 +403,7 @@ u32 func_002d1260(void)
 
 // FUN_002d12a0
 
-u32 func_002d12a0(void)
+u32 btlScrCmdHidePartyPanels(void)
 
 {
   s32 result = 0;
@@ -2579,7 +2579,7 @@ u32 btlSkillGetResultMessageId(s32 first)
 }
 
 // FUN_002D5B50
-s32 FUN_002d5b50(s32 command)
+s32 btlSkillGetOracleSoundRecordEventId(s32 command)
 {
     s32 result;
     switch (command)
@@ -3260,7 +3260,7 @@ void btlTargetCalcActionResults(BtlAction* action)
         {
             hitCount = 1;
             weaponType = datCalcGetHeldWeaponType(action->unit->datUnit);
-            hitClass = FUN_00308fd0(user, hitKind);
+            hitClass = datCalcGetWeaponHitCountForKind(user, hitKind);
             rate = (f32)gBtlWeaponTable->hitRates[weaponType][hitClass - 1] / 100.0f;
         }
         else
@@ -3360,7 +3360,7 @@ void btlTargetCalcActionResults(BtlAction* action)
             target->results[hitIndex].hpDelta = hpDelta;
             target->results[hitIndex].spDelta = spDelta;
             totalDamage += hpDelta;
-            switch (gBtlSkillTable[skillId].unk_24)
+            switch (gBtlSkillTable[skillId].specialRule)
             {
             case 6:
                 target->results[hitIndex].flags |= 0x20;
@@ -3468,7 +3468,7 @@ void btlTargetCalcActionResults(BtlAction* action)
     }
     if (action->voiceEventId == -1)
     {
-        action->voiceEventId = FUN_002d5b50(skillId);
+        action->voiceEventId = btlSkillGetOracleSoundRecordEventId(skillId);
     }
     message = btlSkillGetUnusableReasonTargetsBuffed(action, skillId, flags);
     if (message != 0 && action->unk_d8 != 1)
@@ -3508,7 +3508,7 @@ void btlTargetCalcActionResults(BtlAction* action)
  *   to FUN_002FFBC0, FUN_00300580, FUN_0030B5A0, FUN_0016F190,
  *   FUN_0017D800, and FUN_00289030 respectively.
  * - Unresolved retail helpers required by these bodies are btlTargetGetGenusMask,
- *   FUN_00308860, btlSoundArmRecordRequest, btlSoundStopRecord, btlGetPreloadTarget, FUN_002db650,
+ *   datCalcIsDiaOrMediaSkill, btlSoundArmRecordRequest, btlSoundStopRecord, btlGetPreloadTarget, btlSetPreloadTarget,
  *   datUnitIsGenusDefeated, btlGetEncountId, itfMesRecordCount, fclMiscSetBmdSource,
  *   fclMiscQueueRequest, fclMiscGetRecordCount, btlOrderContainsAction2, btlOrderAppendAction2,
  *   btlActionCreateWithUnit, bpRootRebuildPartyPanels, and the recursive btlSoundRequestRecord/btlActionArmTurnTimer.
@@ -4049,7 +4049,7 @@ void btlTargetCalcActionResults(BtlAction* action)
 
 
 
-/* W419 negative: moved FUN_002db480 partySlot before the other u16 locals; nd7 -> 15 at object 456/464 (rate .015351 -> .032895). */
+/* W419 negative: moved btlActionGetReinforcementRosterState partySlot before the other u16 locals; nd7 -> 15 at object 456/464 (rate .015351 -> .032895). */
 /* W421 classification: baseline verify nd7 at 456/464 (rate 0.015351).
  * These are saved-register role differences, not a commutative swap:
  * +220 ours move $s1,$zero versus retail move $s0,$zero; +232 move

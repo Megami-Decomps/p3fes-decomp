@@ -440,7 +440,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             K_FldFrame_StartFieldAmbience();
             if (work->majorId == FLD_MAJOR_DUNGEON && work->minorId == FLD_MINOR_DUNGEON_FIRST_FLOOR)
             {
-                func_00188650();
+                clndTartarusEntranceLoadStub();
             }
             K_Field_SetPadMoveSpeed(work->majorId, work->minorId);
             nowLoadingRequestFadeOut(work->nowLoadingTask);
@@ -617,7 +617,7 @@ void K_Field_DestroyRootTask(KwlnTask* fldRootTask)
     Y_TimeLimit_SetPaused(1);
     fclMiscCancelActiveMessage();
     fclMiscPruneRequests();
-    func_00109170();
+    H_SndFieldTeardownNoop();
     H_Snd_StopChannelFade10(4, 0);
     if ((work->majorId == 4 && work->minorId == 10) ||
         gDungeonSequenceFlag != 0)

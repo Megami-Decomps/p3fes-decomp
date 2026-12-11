@@ -7959,7 +7959,7 @@ void fclShopMenuUpdateRowStates(FclShopListOwner *owner, FclShopListLink *firstL
             }
             break;
         case 0xd:
-            result = FUN_00409e90();
+            result = fclShopHasChangedRegisteredPersona();
             if (result == 0) {
                 node->flags |= 1;
             } else {
@@ -10923,8 +10923,9 @@ u32 fclShopFillBookRows(NmContext* list)
     return 0;
 }
 
+// Provisional name: The mode-8 root bypasses the generic menu; no run has taken row 13
 // FUN_00409E90
-u32 FUN_00409e90(void)
+u32 fclShopHasChangedRegisteredPersona(void)
 {
     s32 i;
     DatPersonaWork* persona;
@@ -11412,7 +11413,7 @@ void fclShopDrawBookRow(FclPanelStream* unused, void* payload, void* context)
 
 // Residual: retail adds the skill table row offset before the table base (offset + base); typed table indexing emits base + offset, matching needs flat stride math (banned).
 // FUN_0040B3A0
-void FUN_0040b3a0(FclPanelStream* unused, void* payload, void* context)
+void fclShopBookDrawPersonaInfoPanel(FclPanelStream* unused, void* payload, void* context)
 {
     FclShopSpriteNode * node = payload;
     FclShopDrawData * data = context;
@@ -11462,7 +11463,7 @@ void FUN_0040b3a0(FclPanelStream* unused, void* payload, void* context)
 }
 
 /* Panel draw callback of the compendium list.
- * Background sprite and the row draws via fclPanelStreamForEach with fclShopDrawBookRow / FUN_0040b3a0. */
+ * Background sprite and the row draws via fclPanelStreamForEach with fclShopDrawBookRow / fclShopBookDrawPersonaInfoPanel. */
 // Provisional name: the compendium screens were not field-traced, so panel and tab roles are read from the code
 // FUN_0040B630
 void fclShopBookListDrawPanel(s32 x, s32 y, u32 alpha, void* context)
@@ -11497,7 +11498,7 @@ void fclShopBookListDrawPanel(s32 x, s32 y, u32 alpha, void* context)
     data.alpha = alpha;
     data.owner = owner;
     data.selected = owner->list.cursor;
-    fclPanelStreamForEach(selectList,FUN_0040b3a0,&data);
+    fclPanelStreamForEach(selectList,fclShopBookDrawPersonaInfoPanel,&data);
   }
 }
 

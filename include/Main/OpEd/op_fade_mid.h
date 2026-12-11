@@ -161,7 +161,7 @@ u32 brpSeqIsPortraitPending(void);
 void brpSeqStartLevelUpMessage(void);
 void brpCreatePersonaGrowTasks(void);
 void brpRootDestroy(void);
-u32 func_00275670(void);
+u32 brpRootIsGrowSequenceRunning(void);
 void* brpRootUpdatePersonaGrowTask(KwlnTask* task);
 void* brpRootUpdatePersonaGrowDrawTask(KwlnTask* task);
 void brpRootLoadResources(BrpResourceHeader* resource);

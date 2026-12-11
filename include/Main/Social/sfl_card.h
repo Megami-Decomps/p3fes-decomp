@@ -69,7 +69,7 @@ typedef struct SflCardWork
     u32 shuffleStep;                    // 0x127b4
     u32 shuffleTimer;                   // 0x127b8
     u32 shuffleOrder[6];                // 0x127bc. Visiting order picked by sflCardShuffleNodes
-    u8 globalPosPose[0x2c];             // 0x127d4
+    GcPoseVectorController globalPosPose; // 0x127d4
     GcPoseController globalRotPose;     // 0x12800
     u32 state;                          // 0x12870
     u32 subState;                       // 0x12874

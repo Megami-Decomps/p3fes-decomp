@@ -247,7 +247,7 @@ MdlEffectNode *mdlEffectFindNodeById(const MdlEffectRoot *root, const u8 *primit
 MdlEffectNode *mdlEffectFindChildByIndex(const MdlEffectRoot *root, s32 index);
 s32 mdlEffectFindChildIndex(const MdlEffectRoot *root, const MdlEffectNode *target);
 u_long128 mdlEffectResolveChildOrientation(MdlEffectState *effect,EffectVuVector *target,EffectVuVector *output);
-void *FUN_00326490(u32 param_1);
+void *mdlEffectCreateEntryHeader(u32 param_1);
 void ParticleFree(void *object);
 void ParticleCopyModeFromSource(EffParticleInstance* destination, const EffParticleInstance* source);
 void ParticleAllocRecords(EffParticleInstance* particle, u32 sourceId, u32 options);
@@ -4246,8 +4246,9 @@ u_long128 mdlEffectResolveChildOrientation(MdlEffectState *effect, EffectVuVecto
 }
 
 
+// Provisional name: Whether the header belongs specifically to track resources
 // FUN_00326490
-void *FUN_00326490(u32 owner)
+void *mdlEffectCreateEntryHeader(u32 owner)
 {
     void *block;
     MdlEffectEntryHeader *entry;
@@ -10388,7 +10389,7 @@ void TrackBindResource(u8 *instance, u16 mode, s32 *resource)
 
     owner = (MdlEffectParticleInstance *)instance;
     if (owner->entry == 0) {
-        created = FUN_00326490(owner->id);
+        created = mdlEffectCreateEntryHeader(owner->id);
         owner->entry = created;
         created->unk4C = owner->resource;
     }
@@ -10581,7 +10582,7 @@ void TrackCopyResourceEntry(u32 *object, int source)
     owner = (MdlEffectParticleInstance *)object;
     ref = (MdlEffectParticleSourceRef *)source;
     if (owner->entry == 0) {
-        created = FUN_00326490(owner->id);
+        created = mdlEffectCreateEntryHeader(owner->id);
         owner->entry = created;
         created->unk4C = owner->resource;
     }

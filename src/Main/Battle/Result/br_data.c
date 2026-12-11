@@ -787,8 +787,9 @@ u32 brDataGetNextSkillLevel(DatPersonaWork* persona)
 /* One simulated hit between two field combatants: damage = datCalcCalcDamage with the attacker's attack skill, enemy
  * attackers x0.5 with a 20% chance of 0, party attackers x1.5 with a 20% chance of x3 (RpRandom() % 500 < 100); the
  * HP is applied, a dead target gets the Dead status (Poison cleared) and a party attacker's kill calls func_001fc870. */
+// Provisional name: The return value is a separate kill follow-up result (0x001fc870); the two sides have different damage scaling that the name does not describe
 // FUN_001FC590
-u32 func_001fc590(DatUnit* unit, DatUnit* target)
+u32 brDataApplyFieldAutoAttack(DatUnit* unit, DatUnit* target)
 {
     u32 result = 0;
     s32 damage;

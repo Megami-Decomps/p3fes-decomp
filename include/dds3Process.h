@@ -10,12 +10,12 @@ u32 dds3GetProcessTimer(KwlnTask* task);
 void* dds3GetProcessWorkData(KwlnTask* task);
 void dds3SetProcessWorkData(KwlnTask* task, void* workData);
 
-u32 FUN_0035ae90(void);
+u32 dds3ShouldKeepPendingFontMark(void);
 void dds3NoopHook1(void);
 void dds3NoopHook2(void);
 void dds3NoopHook3(void);
 void dds3NoopHook4(void);
 
-u32 FUN_0035aea0(void);
+u32 dds3GetFontReleaseListIndex(void);
 
 #endif

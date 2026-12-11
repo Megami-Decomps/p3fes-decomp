@@ -112,7 +112,7 @@ typedef struct DatUnitPc
 {
     DatUnitGenusBase base; // 0x00
     u16 unk_08;            // 0x08
-    u16 unk_0a;            // 0x0a. Bit 0 set on the extra units a battle start leaves disabled (FUN_002db480)
+    u16 battleParticipationFlags; // 0x0a. Bit 0: the unit takes part in this battle (set for in-range party units at battle start and when a reinforcement joins, cleared for the extras left out and when a member escapes)
 } DatUnitPc;
 
 // 372 bytes

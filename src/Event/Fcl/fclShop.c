@@ -4281,8 +4281,9 @@ u32 fclShopBuyNodeDraw(NmContext* ctx, NmNode* node)
     return 0;
 }
 
+// Provisional name: Command 1 (tests bit 2 of the list context work) has no known caller
 // FUN_003EA560
-u32 FUN_003ea560(int command)
+u32 fclShopBuyNodeResume(int command)
 {
     FclShopMain* shop;
     FclShopListNodeWork* work;

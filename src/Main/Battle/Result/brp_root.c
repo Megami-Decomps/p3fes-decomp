@@ -84,7 +84,7 @@ void brpRootStart(const BrpSeqParam *param)
 }
 
 // FUN_00275670
-u32 func_00275670(void)
+u32 brpRootIsGrowSequenceRunning(void)
 {
     OP_MATCH_ASSERT(gBrpRootWork != NULL, 0x46);
     return (gBrpRootWork)->flags & 1;

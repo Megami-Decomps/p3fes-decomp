@@ -83,8 +83,8 @@ typedef struct EdCreditsData
     void* table;        // 0x0c
     void* text;         // 0x10
 } EdCreditsData;
-EdCreditsData* func_00279940(const EdCreditsHeader* header);
-void func_00279ac0(void* data);
+EdCreditsData* edCreditsBuildData(const EdCreditsHeader* header);
+void edCreditsFreeData(void* data);
 
 // 0x90 bytes. Active line record in ending credits scroll.
 typedef struct EdScrollRecord
@@ -105,8 +105,8 @@ typedef struct EdScrollWork
 typedef char EdScrollRecord_size_must_be_0x90[sizeof(EdScrollRecord) == 0x90 ? 1 : -1];
 typedef char EdScrollWork_size_must_be_0x1230[sizeof(EdScrollWork) == 0x1230 ? 1 : -1];
 void brpParamStartSkillTimer(void);
-void func_002796b0(void);
-u32 func_00279700(void);
+void brpParamStartStatGainFade(void);
+u32 brpParamIsStatGainFadeActive(void);
 u32 brpParamIsSkillTimerRunning(void);
 void brpParamEnableSkillCursor(void);
 void brpParamSetCursor(u32 a, u32 b);
@@ -120,7 +120,7 @@ void brpParamSetUnlockedSkillIndex(u32 index);
 void brpParamSetStatNumber(s32 index, u32 value);
 void brpParamSetStatValue(s32 index, u32 value);
 void brpParamSetStatGain(s32 index, u32 value);
-void func_00279660(void);
+void brpParamShowStatGains(void);
 void brpParamDisableSkillCursor(void);
 
 /* The skill the cursor of the persona birth screen is on, -1 for none (brp_seq writes it, brp_param reads it) */

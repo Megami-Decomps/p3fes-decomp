@@ -1183,7 +1183,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
         break;
     }
     case FCL_SPREAD_STATE_LEVEL_UP_SCENE:
-        if (func_00275670() == 0) {
+        if (brpRootIsGrowSequenceRunning() == 0) {
             work->state = FCL_SPREAD_STATE_EXP_ANIM_START;
         }
         break;
@@ -1427,11 +1427,11 @@ s32 fclCombineHelpNodeDraw(NmContext* ctx, NmNode* node)
  * track table; sFclShopBgLayouts (indexed by the shop's mode) ties them together. Modes 5 to 8 use the accessory timeline. */
 static FclShopBgLayerDef sFclShopBgDefsAccessory[13] = // 006afc90
 {
-    { FUN_0040fb90, FUN_004101b0, 28, 0, 0, 0, 0 },
-    { FUN_0040fb90, FUN_004101b0, 28, 0, 0, 0, 0 },
-    { FUN_0040fb90, FUN_004101b0, 28, 0, 0, 0, 0 },
-    { FUN_004105e0, FUN_00410a10, 20, 0, 0, 2, 0 },
-    { FUN_004105e0, FUN_00410a10, 20, 0, 0, 2, 0 },
+    { fclShopBgAdvanceAccessoryDiscQuadrants, fclShopBgDrawAccessoryDiscQuadrants, 28, 0, 0, 0, 0 },
+    { fclShopBgAdvanceAccessoryDiscQuadrants, fclShopBgDrawAccessoryDiscQuadrants, 28, 0, 0, 0, 0 },
+    { fclShopBgAdvanceAccessoryDiscQuadrants, fclShopBgDrawAccessoryDiscQuadrants, 28, 0, 0, 0, 0 },
+    { fclShopBgAdvanceAccessoryBeadedRing, fclShopBgDrawAccessoryBeadedRing, 20, 0, 0, 2, 0 },
+    { fclShopBgAdvanceAccessoryBeadedRing, fclShopBgDrawAccessoryBeadedRing, 20, 0, 0, 2, 0 },
     { fclShopBgAdvanceAccessoryLogo, fclShopBgDrawAccessoryLogo, 64, 0, 0, 3, 0 },
     { fclShopBgAdvanceMoneySync, 0, 0, 0, 0, 3, 0 },
     { fclShopBgAdvanceSubtitleSync, 0, 0, 0, 0, 3, 0 },
@@ -1775,16 +1775,16 @@ static FclShopBgTrack sFclShopBgTracksCompany[5] = // 006b10b0
 };
 static FclShopBgLayerDef sFclShopBgDefsAntique[13] = // 006b18b0
 {
-    { FUN_00414fe0, FUN_00415c30, 156, 0, 0, 0, 0 },
-    { FUN_00414fe0, FUN_00415c30, 156, 0, 0, 0, 0 },
-    { FUN_00414fe0, FUN_00415c30, 156, 0, 0, 0, 0 },
-    { FUN_00413b70, FUN_00414e10, 156, 0, 0, 3, 0 },
-    { FUN_00413b70, FUN_00414e10, 156, 0, 0, 3, 0 },
+    { fclShopBgAdvanceAntiqueBackdropGroups, fclShopBgDrawAntiqueBackdropGroups, 156, 0, 0, 0, 0 },
+    { fclShopBgAdvanceAntiqueBackdropGroups, fclShopBgDrawAntiqueBackdropGroups, 156, 0, 0, 0, 0 },
+    { fclShopBgAdvanceAntiqueBackdropGroups, fclShopBgDrawAntiqueBackdropGroups, 156, 0, 0, 0, 0 },
+    { fclShopBgAdvanceAntiqueSubmenuDecorations, fclShopBgDrawAntiqueSubmenuDecorations, 156, 0, 0, 3, 0 },
+    { fclShopBgAdvanceAntiqueSubmenuDecorations, fclShopBgDrawAntiqueSubmenuDecorations, 156, 0, 0, 3, 0 },
     { fclShopBgAdvanceMoneySync, 0, 0, 0, 0, 3, 0 },
     { fclShopBgAdvanceSubtitleSync, 0, 0, 0, 0, 3, 0 },
     { fclShopBgAdvanceNodeRelease, 0, 0, 0, 0, 3, 0 },
     { fclShopBgAdvanceAntiqueSpin, fclShopBgDrawAntiqueSpin, 12, 0, 0, 4, 0 },
-    { FUN_004131a0, FUN_00413680, 40, 0, 0, 3, 0 },
+    { fclShopBgAdvanceAntiqueTitleGlyphs, fclShopBgDrawAntiqueTitleGlyphs, 40, 0, 0, 3, 0 },
     { fclShopBgAdvanceAntiqueComparison, fclShopBgDrawAntiqueComparison, 216, 0, 0, 2, 0 },
     { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 0, fclShopBgSetupMaestroRow, 1, "facility/antique/anm/if_s_kot_01.anm" },
     { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 0, fclShopBgSetupMaestroRow, 1, "facility/antique/anm/if_s_kot_02.anm" },

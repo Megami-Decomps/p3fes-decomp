@@ -107,7 +107,7 @@ static inline s32 mcMenuRowFlag(u32 index)
 }
 
 /* Payload of the pose nodes of kinds 3 to 5 (FclPanelNode.value_storage): three halfword counters, the first stepped by mcDrawListArrows and
- * FUN_0041ef40, the second by mcDrawPanelNode's kind 4, and the pair of selection pulses. */
+ * mcDrawAnimatedRotatedSpritePair, the second by mcDrawPanelNode's kind 4, and the pair of selection pulses. */
 typedef struct McPosePayload
 {
     s16 frame;                      /* 0x00 */
@@ -235,16 +235,16 @@ static inline McNodeWork* mcFindOpenNode(NmContext* context)
 void mcDestroyWindowResources(McWindowWork* work);
 s32 mcStepLoadOperation(McWindowWork* work);
 s32 mcStepSaveOperation(McWindowWork* work);
-void FUN_0041c180(McWindowWork* work, s32 kind, s32 side);
+void mcPlayWindowPanelMotion(McWindowWork* work, s32 kind, s32 side);
 void mcStartOperation(McWindowWork* work, s32 operation);
 s32 mcStepPrepareSlotOperation(McWindowWork* work);
 s32 mcStepCheckOperation(McWindowWork* work);
 void mcDrawPanelNode(FclPanelStream* stream, void* payload, void* context);
 void mcDrawListArrows(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* node);
-void FUN_0041c140(u32 arg0, u32 arg1, u8 arg2, s32 index);
+void mcDrawSlotNumberGlyph(u32 arg0, u32 arg1, u8 arg2, s32 index);
 void mcDrawSaveSlotRowCompact(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32 selected);
 void mcDrawSaveSlotRow(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32 selected);
-void FUN_0041ef40(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* node);
+void mcDrawAnimatedRotatedSpritePair(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* node);
 s32 mcUpdateWindowSequence(McWindowWork* work);
 u32 mcIsCurrentSlotUsed(McWindowWork* work);
 void mcListUpdateCallback(void* contextArg);
@@ -804,22 +804,22 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
         case 2:
             work->phase = 3;
             mcStartOperation(work, MC_OP_CHECK_CARD);
-            FUN_0041c180(work, 5, 0);
+            mcPlayWindowPanelMotion(work, 5, 0);
         case 3:
             result = mcStepOperation(work);
             switch (result)
             {
                 case 1:
                     work->phase = 4;
-                    FUN_0041c180(work, 5, 1);
+                    mcPlayWindowPanelMotion(work, 5, 1);
                     break;
                 case 3:
                     work->phase = 2;
-                    FUN_0041c180(work, 5, 1);
+                    mcPlayWindowPanelMotion(work, 5, 1);
                     break;
                 case 4:
                     work->phase = 1;
-                    FUN_0041c180(work, 5, 1);
+                    mcPlayWindowPanelMotion(work, 5, 1);
                     break;
             }
             break;
@@ -831,8 +831,8 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
             work->phase = 6;
             H_Memcard_SetAbort();
             nmCmdListUnlockInput(work->list);
-            FUN_0041c180(work, 6, 0);
-            FUN_0041c180(work, 4, 0);
+            mcPlayWindowPanelMotion(work, 6, 0);
+            mcPlayWindowPanelMotion(work, 4, 0);
         case 6:
             if (nmCmdListGetConfirmed(work->list) != 0)
             {
@@ -855,8 +855,8 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
             }
             else if (nmCmdListIsCancelled(work->list) != 0)
             {
-                FUN_0041c180(work, 6, 1);
-                FUN_0041c180(work, 4, 1);
+                mcPlayWindowPanelMotion(work, 6, 1);
+                mcPlayWindowPanelMotion(work, 4, 1);
                 work->phase = 1;
                 sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
                 break;
@@ -873,15 +873,15 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
                 case H_MEMCARD_RESULT_CARD_ERROR:
                     work->phase = 2;
                     nmCmdListLockInput(work->list);
-                    FUN_0041c180(work, 4, 1);
+                    mcPlayWindowPanelMotion(work, 4, 1);
                     break;
             }
             break;
         case 7:
             work->phase = 8;
-            FUN_0041c180(work, 6, 1);
-            FUN_0041c180(work, 4, 1);
-            FUN_0041c180(work, 5, 0);
+            mcPlayWindowPanelMotion(work, 6, 1);
+            mcPlayWindowPanelMotion(work, 4, 1);
+            mcPlayWindowPanelMotion(work, 5, 0);
             mcStartOperation(work, MC_OP_PREPARE_SLOT);
         case 8:
             result = mcStepOperation(work);
@@ -891,7 +891,7 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
                     work->phase = 9;
                     break;
                 case 4:
-                    FUN_0041c180(work, 5, 1);
+                    mcPlayWindowPanelMotion(work, 5, 1);
                     work->phase = 2;
                     break;
             }
@@ -908,35 +908,35 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
                     work->flags |= MC_WIN_SAVED;
                     break;
                 case 2:
-                    FUN_0041c180(work, 5, 1);
+                    mcPlayWindowPanelMotion(work, 5, 1);
                     work->phase = 5;
                     break;
                 case 4:
-                    FUN_0041c180(work, 5, 1);
+                    mcPlayWindowPanelMotion(work, 5, 1);
                     work->phase = 2;
                     break;
             }
             break;
         case 12:
             work->phase = 13;
-            FUN_0041c180(work, 6, 1);
-            FUN_0041c180(work, 4, 1);
-            FUN_0041c180(work, 5, 0);
+            mcPlayWindowPanelMotion(work, 6, 1);
+            mcPlayWindowPanelMotion(work, 4, 1);
+            mcPlayWindowPanelMotion(work, 5, 0);
             mcStartOperation(work, MC_OP_LOAD);
         case 13:
             result = mcStepOperation(work);
             switch (result)
             {
                 case 1:
-                    FUN_0041c180(work, 5, 1);
+                    mcPlayWindowPanelMotion(work, 5, 1);
                     work->phase = 1;
                     break;
                 case 2:
-                    FUN_0041c180(work, 5, 1);
+                    mcPlayWindowPanelMotion(work, 5, 1);
                     work->phase = 5;
                     break;
                 case 4:
-                    FUN_0041c180(work, 5, 1);
+                    mcPlayWindowPanelMotion(work, 5, 1);
                     work->phase = 2;
                     break;
             }
@@ -994,7 +994,7 @@ void* mcUpdateProcTask(KwlnTask* task)
             break;
         case 7:
             work->state = 8;
-            FUN_0041c180(work, 0, 0);
+            mcPlayWindowPanelMotion(work, 0, 0);
         case 8:
             if (mcUpdateWindowSequence(work) != 0)
             {
@@ -1152,7 +1152,7 @@ void mcDrawListArrows(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode*
 /* Draws the window's third rotated sprite pair (pack sprites 5 back / 2 front, -90 degrees) with an 88-frame slide
  * and fade loop. */
 // FUN_0041EF40
-void FUN_0041ef40(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* node)
+void mcDrawAnimatedRotatedSpritePair(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* node)
 {
     McPosePayload* payload;
     s32 phase;
@@ -1278,9 +1278,9 @@ void mcDrawSaveSlotRow(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node
     fclDrawPackSprite(x - 2, y, 0.0f, shade, selected + 0x1e, 0);
     sprintf(text, "%d", month);
     color = (shade & 0xff) | 0xffffff00;
-    fclDrawNumberWithGlyphCallback(x + 0x79, y + 0xe, 0.0f, color, selected, text, 2, 0x10, (FclShopFontCallback)FUN_0041c140);
+    fclDrawNumberWithGlyphCallback(x + 0x79, y + 0xe, 0.0f, color, selected, text, 2, 0x10, (FclShopFontCallback)mcDrawSlotNumberGlyph);
     sprintf(text, "%d", day);
-    fclDrawNumberWithGlyphCallback(x + 0xa9, y + 0xe, 0.0f, color, selected, text, 2, 0x10, (FclShopFontCallback)FUN_0041c140);
+    fclDrawNumberWithGlyphCallback(x + 0xa9, y + 0xe, 0.0f, color, selected, text, 2, 0x10, (FclShopFontCallback)mcDrawSlotNumberGlyph);
     fclDrawPackSprite(x - 0x25, y, 0.0f, shade, selected + 0x22, 0);
     fclDrawPackSprite(x - 0x25, y, 0.0f, shade, selected + 0x26, week);
     fclDrawPackSprite(x - 0x25, y, 0.0f, shade, selected + 0x24, 0);
@@ -1303,15 +1303,15 @@ located:
     fclDrawPackSprite(x, y, 0.0f, shade, 0x2b, 0);
     sprintf(text, "%d", slot->level);
     color = (shade & 0xff) | 0xffffff00;
-    fclDrawNumberWithGlyphCallback(x + 0x9b, y + 0x2d, 0.0f, color, 0, text, 2, 0x10, (FclShopFontCallback)FUN_0041c140);
+    fclDrawNumberWithGlyphCallback(x + 0x9b, y + 0x2d, 0.0f, color, 0, text, 2, 0x10, (FclShopFontCallback)mcDrawSlotNumberGlyph);
     frFontDrawTextSpaced(x + 0xbc, y + 0x1f, 0.0f, nameColor, 5, 0, slot->name, 1, -1);
     fclDrawPackSprite(x, y, 0.0f, shade, 0x2c, 0);
     fclDrawPackSprite(x, y, 0.0f, shade, 0x2d, 0);
     sprintf(text, "%d", hours);
-    fclDrawNumberWithGlyphCallback(x + 0x119, y + 0x3f, 0.0f, color, 0, text, 1, 0x10, (FclShopFontCallback)FUN_0041c140);
+    fclDrawNumberWithGlyphCallback(x + 0x119, y + 0x3f, 0.0f, color, 0, text, 1, 0x10, (FclShopFontCallback)mcDrawSlotNumberGlyph);
     fclDrawPackSprite(x - 0xc, y, 0.0f, shade, 0x2e, 0);
     sprintf(text, "%d", minutes);
-    fclDrawNumberWithGlyphCallback(x + 0x15a, y + 0x3f, 0.0f, color, 0, text, 1, 0x10, (FclShopFontCallback)FUN_0041c140);
+    fclDrawNumberWithGlyphCallback(x + 0x15a, y + 0x3f, 0.0f, color, 0, text, 1, 0x10, (FclShopFontCallback)mcDrawSlotNumberGlyph);
     switch (slot->difficulty)
     {
         case 0:
@@ -1364,23 +1364,23 @@ void mcDrawSaveSlotRowCompact(s32 x, s32 y, s32 alpha, NmContext* context, NmNod
     fclDrawPackSprite(left - 2, y, 0.0f, shade, selected + 0x1e, 0);
     sprintf(text, "%d", month);
     color = (shade & 0xff) | 0xffffff00;
-    fclDrawNumberWithGlyphCallback(left + 0x79, y + 0xe, 0.0f, color, selected, text, 2, 0x10, (FclShopFontCallback)FUN_0041c140);
+    fclDrawNumberWithGlyphCallback(left + 0x79, y + 0xe, 0.0f, color, selected, text, 2, 0x10, (FclShopFontCallback)mcDrawSlotNumberGlyph);
     fclDrawPackSprite(left, y, 0.0f, shade, selected + 0x20, 0);
     sprintf(text, "%d", day);
-    fclDrawNumberWithGlyphCallback(left + 0xa9, y + 0xe, 0.0f, color, selected, text, 2, 0x10, (FclShopFontCallback)FUN_0041c140);
+    fclDrawNumberWithGlyphCallback(left + 0xa9, y + 0xe, 0.0f, color, selected, text, 2, 0x10, (FclShopFontCallback)mcDrawSlotNumberGlyph);
     fclDrawPackSprite(left - 0x25, y, 0.0f, shade, selected + 0x22, 0);
     fclDrawPackSprite(left - 0x25, y, 0.0f, shade, selected + 0x26, week);
     fclDrawPackSprite(left - 0x25, y, 0.0f, shade, selected + 0x24, 0);
     fclDrawPackSprite(x, y, 0.0f, shade, 0x2b, 0);
     sprintf(text, "%d", slot->level);
-    fclDrawNumberWithGlyphCallback(x + 0x9b, y + 0x2d, 0.0f, color, 0, text, 2, 0x10, (FclShopFontCallback)FUN_0041c140);
+    fclDrawNumberWithGlyphCallback(x + 0x9b, y + 0x2d, 0.0f, color, 0, text, 2, 0x10, (FclShopFontCallback)mcDrawSlotNumberGlyph);
     fclDrawPackSprite(x, y, 0.0f, shade, 0x2c, 0);
     fclDrawPackSprite(x, y, 0.0f, shade, 0x2d, 0);
     sprintf(text, "%d", hours);
-    fclDrawNumberWithGlyphCallback(x + 0x119, y + 0x3f, 0.0f, color, 0, text, 1, 0x10, (FclShopFontCallback)FUN_0041c140);
+    fclDrawNumberWithGlyphCallback(x + 0x119, y + 0x3f, 0.0f, color, 0, text, 1, 0x10, (FclShopFontCallback)mcDrawSlotNumberGlyph);
     fclDrawPackSprite(x - 0xc, y, 0.0f, shade, 0x2e, 0);
     sprintf(text, "%d", minutes);
-    fclDrawNumberWithGlyphCallback(x + 0x15a, y + 0x3f, 0.0f, color, 0, text, 1, 0x10, (FclShopFontCallback)FUN_0041c140);
+    fclDrawNumberWithGlyphCallback(x + 0x15a, y + 0x3f, 0.0f, color, 0, text, 1, 0x10, (FclShopFontCallback)mcDrawSlotNumberGlyph);
 }
 
 /* Item callback of the slot list: draws an empty slot's frame, or a filled slot through mcDrawSaveSlotRow /
@@ -1500,7 +1500,7 @@ void mcDrawPanelNode(FclPanelStream* stream, void* nodeArg, void* context)
             case 5:
                 if ((work->flags & MC_WIN_BACK_PASS) == 0)
                 {
-                    FUN_0041ef40(x, y, alpha, work, node);
+                    mcDrawAnimatedRotatedSpritePair(x, y, alpha, work, node);
                 }
                 break;
         }

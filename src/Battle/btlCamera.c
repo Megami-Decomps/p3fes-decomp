@@ -31,7 +31,7 @@
  * coefficients are those of the sin(x) polynomial the slerp functions evaluate (c9 = 2.7557314e-06, c13 = 1.589691e-10). */
 extern f32 sBtlCameraDegToRadA; /* 0x007CADD8, pi/180 read by btlCameraFrameAction */
 extern f32 sBtlCameraDegToRadB; /* 0x007CADF4, pi/180 read by btlCameraAttackLongBuildFrames */
-extern f32 sBtlCameraDegToRadC; /* 0x007CAE1C, pi/180 read by FUN_002a4c70 */
+extern f32 sBtlCameraDegToRadC; /* 0x007CAE1C, pi/180 read by btlCameraBuildActorFacingFrames */
 extern f32 sBtlCameraSinC13A; /* 0x007CADDC */
 extern f32 sBtlCameraSinC13B; /* 0x007CAE04 */
 extern f32 sBtlCameraSinC13C; /* 0x007CAE20 */
@@ -39,9 +39,9 @@ extern void btlUnitGetGridSphereCenter(BtlUnit* unit, RwV3d* out);
 /* old-style split: datCalc.h declares u8 datCalcIsFusionSpell; the retail callers in this unit use the full result register (no andi), which the u8 prototype adds (btlCameraIsFusionSpell nd 0 -> 13) */
 
 /* Recovered battle-misc support prelude */
-u32 FUN_002a32f0(BtlCamera* camera);
-u32 FUN_002a3380(BtlCamera* camera);
-u32 FUN_002a3420(BtlCamera* camera);
+u32 btlCameraHasSkillFramingException(BtlCamera* camera);
+u32 btlCameraAllowsSkillSideView(BtlCamera* camera);
+u32 btlCameraPrefersSkillSideView(BtlCamera* camera);
 u32 btlCameraActionIsItem(BtlCamera* camera);
 u32 btlCameraIsFusionSpell(BtlCamera* camera);
 u32 btlCameraClampOffsetToLimit(BtlCameraKeyFrame *offset, RwV3d *destination);
@@ -220,8 +220,9 @@ void btlCameraUpdate(BtlCamera* camera)
     btlCameraSampleKeyframes(&gBtl->camera.curve, &gBtl->camera.pose.pos, &gBtl->camera.pose.rot);
 }
 
+// Provisional name: No single shot is shown to share both uses: it selects camera mode 2 in btlCameraSelectMode and removes an 85-unit height bonus in a side shot
 // FUN_002A32F0
-u32 FUN_002a32f0(BtlCamera* camera)
+u32 btlCameraHasSkillFramingException(BtlCamera* camera)
 {
     BtlAction* action;
     action = camera->action;
@@ -234,8 +235,9 @@ u32 FUN_002a32f0(BtlCamera* camera)
     return btlActionAnyTargetRepelled(action) != 0;
 }
 
+// Provisional name: The two record bits (BtlCharRecord.flags bit 1 on the persona, BtlCommandRecord.flags 0x10) are unnamed, so "allows" is read from the callers only
 // FUN_002A3380
-u32 FUN_002a3380(BtlCamera* camera)
+u32 btlCameraAllowsSkillSideView(BtlCamera* camera)
 {
   BtlAction* action;
   BtlUnit* persona;
@@ -259,8 +261,9 @@ u32 FUN_002a3380(BtlCamera* camera)
 
 /* Camera gate: true in boss battles (flags 0x200000), otherwise whether the command record of the action's skill has
  * flag 0x20 and neither the persona character record flag 1 nor the command record flag 0x10 is set. */
+// Provisional name: Command flag 0x20 and the boss battle bit (gBtl->flags 0x200000) are unnamed; whether callers can veto the preference is only read from geometry code
 // FUN_002A3420
-u32 FUN_002a3420(BtlCamera* camera)
+u32 btlCameraPrefersSkillSideView(BtlCamera* camera)
 {
   BtlAction* action;
   BtlUnit* persona;
@@ -1062,8 +1065,9 @@ extern u32 btlTargetGetGenusMask(BtlTarget* target);
 /* `half` is the 0.5 of the field of view: retail loads it per arm (`lui 0x3F00; mtc1 $f21` at 0x002A4D18 for the extent < 180 arm and 0x002A4D84 for the other
  * arm) and keeps it in a callee-saved register past the join, where the reach and the sideways offset scale by it, so it is one variable with two
  * reaching definitions. Those two products are two-step in-place updates (`reach *= half`, `side *= 0.21875f`) as in the sibling framings. */
+// Provisional name: The sign convention of the unit forward axis (gBtlAxisZ rotated by unit->rot) and whether the shot is in front of or behind the actor are read from the axes, not from a logged pose pair
 // FUN_002A4C70
-void FUN_002a4c70(BtlCamera* camera, f32 turnDegrees, f32 abortDegrees)
+void btlCameraBuildActorFacingFrames(BtlCamera* camera, f32 turnDegrees, f32 abortDegrees)
 {
     RwV3d candidate;
     RwV3d dir;
@@ -1251,7 +1255,7 @@ void FUN_002a4c70(BtlCamera* camera, f32 turnDegrees, f32 abortDegrees)
 // FUN_002A5430
 void btlCameraInitStateOwn(BtlCamera* camera)
 {
-    FUN_002a4c70(camera, 45.0f, 200.0f);
+    btlCameraBuildActorFacingFrames(camera, 45.0f, 200.0f);
 }
 
 // FUN_002a5460
@@ -2218,7 +2222,7 @@ void btlCameraUpdateStateMoveHome(void)
 {
 }
 
-/* Chooses the camera mode of a skill action (0, 1, 2 ...): considers boss gating (FUN_002a32f0), movement commands,
+/* Chooses the camera mode of a skill action (0, 1, 2 ...): considers boss gating (btlCameraHasSkillFramingException), movement commands,
  * target genus mask and the skill's target class. */
 // FUN_002a7830
 u32 btlCameraSelectMode(BtlCamera* camera)
@@ -2233,7 +2237,7 @@ u32 btlCameraSelectMode(BtlCamera* camera)
         {
             return 1;
         }
-        if (FUN_002a32f0(camera) != 0)
+        if (btlCameraHasSkillFramingException(camera) != 0)
         {
             return 2;
         }
@@ -2315,7 +2319,7 @@ void btlCameraFrameActionTargeting(BtlCamera* camera, s32 unused)
     unit = camera->action->unit;
     btlUnitGetSphereWorldCenter(unit, &unitCenter);
     groupRadius = btlUnitGetGroupBounds(3, 1, &groupCenter, &top, 0, 0);
-    if (FUN_002a3420(camera) != 0 || FUN_002a3380(camera) != 0) {
+    if (btlCameraPrefersSkillSideView(camera) != 0 || btlCameraAllowsSkillSideView(camera) != 0) {
         persona = unit->personaUnit;
         if (persona != 0) {
             btlUnitSetPersonaDrawFlag(persona, 0);
@@ -2975,7 +2979,7 @@ void btlCameraFrameActionResult(BtlCamera* camera, int notify, int distinctPoses
             targetTop = 450.0f;
         }
     }
-    forceSide = FUN_002a3420(camera);
+    forceSide = btlCameraPrefersSkillSideView(camera);
     if ((alternateMode == 0) && (forceSide == 0) && ((gBtlCharRecords[resource->charId].flags & 1) != 0)) {
         if (resourceTop < (f32)0x2EE) {
             unitCenter.y = 0.65f * resourceTop;
@@ -3001,7 +3005,7 @@ void btlCameraFrameActionResult(BtlCamera* camera, int notify, int distinctPoses
     plane.cameraHorizontal.x = camera->pose.pos.x - focus.x;
     plane.cameraHorizontal.y = camera->pose.pos.z - focus.z;
     RwV2dNormalize(&plane.cameraHorizontal, &plane.cameraHorizontal);
-    if ((forceSide != 0) || (((effMiscRand(NULL) & 1) != 0) && (FUN_002a3380(camera) != 0))) {
+    if ((forceSide != 0) || (((effMiscRand(NULL) & 1) != 0) && (btlCameraAllowsSkillSideView(camera) != 0))) {
         f32 sideRadius;
         f32 targetHeightProduct;
         btlUnitSetPersonaDrawFlag(resource, 1);
@@ -3342,14 +3346,14 @@ void btlCameraSkillExecPcBuildFrames(BtlCamera* camera, int notify, int distinct
     bearings.side.x = delta.z;
     bearings.side.y = -delta.x;
     sideDot = bearings.side.x * bearings.camera.x + bearings.side.y * bearings.camera.y;
-    forceSide = FUN_002a3420(camera);
+    forceSide = btlCameraPrefersSkillSideView(camera);
     specialMode = btlCameraCommandHasFlag4000(camera);
     if ((alternateMode == 1) || ((gBtlCharRecords[target->charId].flags & 0x20) == 0)) {
         chooseSide = (effMiscRand(NULL) & 1) != 0;
     } else {
         chooseSide = 0;
     }
-    if ((forceSide != 0) || ((chooseSide == 1) && (FUN_002a3380(camera) != 0) && (specialMode == 0))) {
+    if ((forceSide != 0) || ((chooseSide == 1) && (btlCameraAllowsSkillSideView(camera) != 0) && (specialMode == 0))) {
         btlUnitSetPersonaDrawFlag(target, 1);
         camera->animUnit = target;
         camera->animId = 0;
@@ -3671,7 +3675,7 @@ void btlCameraSkillExecPcBuildFramesAlt(BtlCamera* camera, int notify, int disti
     if ((gBtl->flags & BTL_FLAG_BOSS_BATTLE) != 0) {
         sideView = 1;
     } else {
-        sideView = FUN_002a3420(camera);
+        sideView = btlCameraPrefersSkillSideView(camera);
         if (!((resourceTop - targetTop) < 125.0f)) {
             sideView = 0;
         } else {
@@ -3679,7 +3683,7 @@ void btlCameraSkillExecPcBuildFramesAlt(BtlCamera* camera, int notify, int disti
             if (sideView == 0) {
                 sideView = (effMiscRand(NULL) & 1) != 0;
                 if (sideView != 0) {
-                    sideView = (FUN_002a3380(camera) != 0);
+                    sideView = (btlCameraAllowsSkillSideView(camera) != 0);
                 }
             }
         }
@@ -4503,7 +4507,7 @@ void btlCameraSkillExecEcBuildFramesAlt(BtlCamera* camera, s32 unused)
 #pragma opt_loop_invariants reset
 
 /* Camera SKILL_EXEC_EC init: picks the camera mode (btlCameraSelectMode) and builds the frames with btlCameraSkillExecEcBuildFrames /
- * btlCameraSkillExecEcBuildFramesAlt, or the orbit frames FUN_002a4c70 / targeting frames. */
+ * btlCameraSkillExecEcBuildFramesAlt, or the orbit frames btlCameraBuildActorFacingFrames / targeting frames. */
 // FUN_002AD680
 
 void btlCameraInitStateSkillExecEc(BtlCamera* camera)
@@ -4514,7 +4518,7 @@ void btlCameraInitStateSkillExecEc(BtlCamera* camera)
   camera->subState = mode;
   switch(camera->subState) {
   case 1:
-    FUN_002a4c70(camera, 45.0f, 200.0f);
+    btlCameraBuildActorFacingFrames(camera, 45.0f, 200.0f);
     break;
   case 2:
     btlCameraSkillExecEcBuildFrames(camera,1);
@@ -5732,7 +5736,7 @@ void btlCameraAttackLongBuildFrames(BtlCamera* camera, float angleLimit, s32 rev
         center = actorCenter;
         side = 2.5f * (actor->sphereRadius * actor->scale);
         if (actor->genus == UNIT_GENUS_PC && (actor->charId == 3 || btlTargetIsAnswerLeader(actor) != 0) && datCalcGetWeaponAttackVariant(actor->datUnit) == 2 &&
-            FUN_002a32f0(camera) == 0) {
+            btlCameraHasSkillFramingException(camera) == 0) {
             heightBonus = 85.0f;
         } else {
             heightBonus = 0.0f;

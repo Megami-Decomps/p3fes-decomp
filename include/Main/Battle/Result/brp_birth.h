@@ -51,11 +51,11 @@ typedef struct BrpBirthWork
 /* The birth scene's work: bas_main.c's brpBirthCreate allocates and stores it, brp_birth.c's functions work on it. */
 extern BrpBirthWork* gBrpBirthWork;         // 007ce330
 
-void brpBirth0024aa90(void);
+void brpBirthBeginExit(void);
 void brpBirthStartPersona(s32 date);
 void brpBirthStartSuitCard(void);
 u32 brpBirthIsLoading(void);
 void brpBirthUpdate(void);
-u32 brpBirth0024b9e0(void);
+u32 brpBirthIsTransitioning(void);
 
 #endif

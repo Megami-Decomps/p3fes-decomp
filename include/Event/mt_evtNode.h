@@ -2067,7 +2067,7 @@ typedef struct EvtEventWork
     u8 unk_290[0x14];               // 0x290
     u32 word2a4;                    // 0x2a4
     u8 unk_2a8[4];                  // 0x2a8
-    s32 queuedSoundCount;           // 0x2ac: entries drained by FUN_0038d720
+    s32 queuedSoundCount;           // 0x2ac: entries drained by evtClearQueuedSounds
     u32 queuedSounds[0x1d];         // 0x2b0
     ResrcType07* initialResource;    // 0x324: selected initial resource, 0038faec / 0038fb9c
     union {

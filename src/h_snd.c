@@ -537,8 +537,9 @@ u8 H_Snd_StopChannel(s32 channel)
     return true;
 }
 
+// Provisional name: The function returns a constant false (the h_snd.c comment calls it a "no optional backend" report), the name states only the observed call site
 // FUN_00109170
-u8 func_00109170(void)
+u8 H_SndFieldTeardownNoop(void)
 {
     /* The retail hook intentionally reports that no optional backend exists. */
     return false;

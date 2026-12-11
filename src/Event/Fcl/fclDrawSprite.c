@@ -479,7 +479,7 @@ u32 fclShopBgDrawAccessoryLogo(FclShopBgManager* unused, FclShopBgLayer* row)
 
 /* BG layer step of the accessory shop's three sliding panels. */
 // FUN_0040FB90
-u32 FUN_0040fb90(FclShopBgManager *unused, FclShopBgLayer *row, const FclShopBgEvent *event)
+u32 fclShopBgAdvanceAccessoryDiscQuadrants(FclShopBgManager *unused, FclShopBgLayer *row, const FclShopBgEvent *event)
 {
     FclTitleSlide *slide = row->extra;
     FclTitleSlidePose poses[2][4] = {
@@ -694,7 +694,7 @@ float gFclShopPanelAlphaScale;
 
 /* Draw the accessory shop's sliding panels. */
 // FUN_004101B0
-u32 FUN_004101b0(u32 unused, FclSpriteObject* object)
+u32 fclShopBgDrawAccessoryDiscQuadrants(u32 unused, FclSpriteObject* object)
 {
     FclSpriteRecord *record;
     int x;
@@ -749,7 +749,7 @@ typedef struct FclTurnSprite {
 /* measured: 004105E0 nd 2 -> 0; the fields are read through key, which is loaded before the duration test, and the keys sit in the declaration order below (hill-climbed). */
 /* BG layer step of the accessory shop's turning sprites. */
 // FUN_004105E0
-u32 FUN_004105e0(FclShopBgManager *work, FclShopBgLayer *row, const FclShopBgEvent *event)
+u32 fclShopBgAdvanceAccessoryBeadedRing(FclShopBgManager *work, FclShopBgLayer *row, const FclShopBgEvent *event)
 {
     FclTurnSprite *sprite = row->extra;
     FclShopBgLayer *peer;
@@ -840,7 +840,7 @@ u32 FUN_004105e0(FclShopBgManager *work, FclShopBgLayer *row, const FclShopBgEve
 
 /* Draw the accessory shop's turning sprites. */
 // FUN_00410A10
-u32 FUN_00410a10(u32 unused, FclShopBgObject *object)
+u32 fclShopBgDrawAccessoryBeadedRing(u32 unused, FclShopBgObject *object)
 {
     FclTurnSprite *sprite = object->work;
     f32 alpha;

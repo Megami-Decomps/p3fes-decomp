@@ -65,12 +65,14 @@ extern void scrSetFloatReturnVal(float);
 
 static ScrData* sUnk_007ce514; // doesn't looks like it's used
 
-/* Evaluate formula number `handler` (physical/magic damage, heal, hit rate, critical, escape, ailment recovery,
- * all-out damage, ailment rate) for a skill, source and target.
- * Stores skillId/source/target/parameter in gDatScriptCtx, clears the result flag and calls entry `handler` (asserts
- * handler < 0x11) of one of THREE 17-entry function tables chosen by the difficulty flags: 0x69aae0 (the Easy
- * formulas, datCalcFormula*Easy) when datGetFlag(FLG_DIFFICULTY_EASY) (0x1311), 0x69ab30 (the Hard formulas,
- * datCalcFormula*Hard) when datGetFlag(FLG_DIFFICULTY_HARD) (0x1319), else 0x69aa90 (the Normal formulas). */
+/* Set the formula context and invoke the handler in the 17-entry Normal, Easy or Hard table chosen by the difficulty flags.
+ * The handler must publish a result. Hard is checked after Easy.
+ * Evaluates formula number `handler` (physical/magic damage, heal, hit rate, critical, escape, ailment recovery,
+ * all-out damage, ailment rate) for a skill, source and target: stores skillId/source/target/parameter in gDatScriptCtx,
+ * clears the result flag and calls entry `handler` (asserts handler < 0x11) of gDatFormulaTableEasy (0x69aae0, the Easy
+ * formulas, datCalcFormula*Easy) when datGetFlag(FLG_DIFFICULTY_EASY) (0x1311), else of gDatFormulaTableHard (0x69ab30, the
+ * Hard formulas, datCalcFormula*Hard) when datGetFlag(FLG_DIFFICULTY_HARD) (0x1319), else of gDatFormulaTableNormal
+ * (0x69aa90, the Normal formulas). */
 // FUN_0030fc40
 s32 datScriptRunFormula(u32 handler, DatUnit* source, DatUnit* target, u16 skillId, u32 parameter)
 {

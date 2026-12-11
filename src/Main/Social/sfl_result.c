@@ -303,7 +303,7 @@ void brRewardUpdate(void)
             nmMesWindowUpdateCurrent(release);
             if (nmMesWindowCurrentOpenState()) {
                 if (work->flags & 0x800) {
-                    sflResult001f9c60();
+                    brRewardDrawCupCardEffect();
                 }
                 break;
             }
@@ -938,13 +938,13 @@ void brRewardApplySuitCard(void)
         printf("rank %d\n", card->minorId);
         options = table[card->minorId].options;
         for (optionCount = 0; optionCount < 16; optionCount++) {
-            if (func_00209d40(&options[optionCount].kind) == 2)
+            if (sflDataDecodeCoinOptionKind(&options[optionCount].kind) == 2)
                 break;
         }
         draw = RpRandom() % (u32)optionCount;
         printf("rnd %d/%d\n", draw, optionCount);
         selected = &options[draw];
-        switch (func_00209d40(&selected->kind)) {
+        switch (sflDataDecodeCoinOptionKind(&selected->kind)) {
         case 0:
             printf("type : get money\n");
             money = selected->data.money;
@@ -1607,7 +1607,7 @@ void brRewardApplySuitCard(void)
     if (work->nonPersonaCursor == work->nonPersonaCount - 1)
         work->flags |= 0x40;
     if (work->flags & 0x800)
-        sflResult001f9c60();
+        brRewardDrawCupCardEffect();
     switch (selectedKind) {
     case 9:
         K_ASSERT((~work->flags & 0x800) != 0, 0x770);
@@ -1965,7 +1965,7 @@ void brRewardPlaceSuitEntries(void)
 
 /* Starts the effect on the revealed suit card (white, 1.2 scale, near the camera). */
 // FUN_001f9c60
-void sflResult001f9c60(void)
+void brRewardDrawCupCardEffect(void)
 {
     SflResultWork* work;
     RwRGBA color;

@@ -187,12 +187,12 @@ void brPanelSetRewards(u32* params)
     bpTexSetQuadDepth(&work->slot2160, bpTexGetDepth(0x1e));
     bpTexSetQuadFrame(&work->slot2060, bpTexGetFrame(texture, 9));
     bpTexSetQuadDepth(&work->slot2060, bpTexGetDepth(0x1e));
-    brPanel00236390();
+    brPanelUpdateLayout();
     work->flags |= 1;
 }
 
 /* Per-flip update of the reward panel (slide and entries).
- * When flags & 1 advances the slide animation by slideMode and calls brPanel00236390. */
+ * When flags & 1 advances the slide animation by slideMode and calls brPanelUpdateLayout. */
 // Provisional name: per-flip slide step (slideMode 1/2, 10 frames) and entry animation; 'Rewards' wording
 // FUN_00235010
 void brPanelUpdate(void)
@@ -222,7 +222,7 @@ void brPanelUpdate(void)
         }
         break;
     }
-    brPanel00236390();
+    brPanelUpdateLayout();
 }
 
 /* Draws the result panel: the wipe quads, the icon and value glyphs, one row per entry, the header slots and the slide-in or slide-out wipe.
@@ -512,9 +512,9 @@ u32 brPanelIsSliding(void)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
-/* measured: brPanel00236390 nd 7548 -> 7: opt_loop_invariants hoists the 255.0f * alpha product ahead of the digit loop, opt_lifetimes renames the loop-variable webs so the saved registers come out s0 texture, s1 row/glyph, s2 entry, s3 work, s4 index, s5 frame, s6 digit texture; retained */
+/* measured: brPanelUpdateLayout nd 7548 -> 7: opt_loop_invariants hoists the 255.0f * alpha product ahead of the digit loop, opt_lifetimes renames the loop-variable webs so the saved registers come out s0 texture, s1 row/glyph, s2 entry, s3 work, s4 index, s5 frame, s6 digit texture; retained */
 // FUN_00236390
-void brPanel00236390(void)
+void brPanelUpdateLayout(void)
 {
     // The wedge square roots are the RenderWare rwSqrt macro (rwplcore.h): the asm result is coloured after the step fraction, as in retail (libm sqrtf exchanges the two,
     // 4 words); the function-level sqrtTwo, read uninitialised in the else arms, stays the libm call (retail $f24 / c1 0x604, measured).

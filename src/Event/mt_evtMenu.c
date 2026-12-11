@@ -2303,7 +2303,7 @@ s32 evtMenuEditWindowPage(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
         if (res != NULL) {
             mtMiscRequestEffectAtPosition(45.0f, menu, &res->position);
         }
-        if (FUN_003863c0() == 1) {
+        if (evtMenuGetUnitPickRow() == 1) {
             if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) {
                 if (*index == *count - 1) {
                     *index = 0;
@@ -2334,7 +2334,7 @@ s32 evtMenuEditWindowPage(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
                 evtLightBurstRelease(menu->lightBurst);
                 break;
             case EVT_EDIT_WINDOW_CAMERA_DIRECT:
-                FUN_0038a620(menu, 2);
+                evtRestoreDebugCameraSnapshot(menu, 2);
                 break;
             case EVT_EDIT_WINDOW_MOVE_POSITION:
                 evtSetCameraMode(menu, EVT_CAMERA_MODE_SECONDARY);
@@ -4692,11 +4692,11 @@ u32 evtMenuPosChangePage(s32 column, s32 row, EvtEventWork* menu)
     }
     menu->positionSelection.word = selection.word;
     if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
-        FUN_0038a620(menu, 1);
+        evtRestoreDebugCameraSnapshot(menu, 1);
         return 1;
     }
     if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
-        FUN_0038a620(menu, 1);
+        evtRestoreDebugCameraSnapshot(menu, 1);
         return -1;
     }
     return 0;
@@ -4916,11 +4916,11 @@ s32 evtMenuControlCameraPage(s32 column, s32 row, EvtEventWork* work)
     }
     work->fields.camera.selection.word = selection.word;
     if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
-        FUN_0038a620(work, 1);
+        evtRestoreDebugCameraSnapshot(work, 1);
         return 1;
     }
     if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
-        FUN_0038a620(work, 1);
+        evtRestoreDebugCameraSnapshot(work, 1);
         return -1;
     }
     return 0;
@@ -5100,7 +5100,7 @@ s32 evtMenuRotChangePage(s32 column, s32 row, EvtEventWork *work)
 
         *rotation = work->savedRotation;
         MT_Scene_ApplyResTransform(resource, NULL, rotation, NULL);
-        FUN_0038a620(work, 1);
+        evtRestoreDebugCameraSnapshot(work, 1);
         return -1;
     }
     return 0;
@@ -9053,10 +9053,11 @@ void evtMenuHidePanels(EvtEventWork* menu)
 }
 
 
+// Provisional name: What the viewer expected this helper to clean up
 // FUN_00385b90
 
 
-void FUN_00385b90(EvtEventWork* work)
+void evtMenuViewerTeardownNoop(EvtEventWork* work)
 
 
 
@@ -9352,7 +9353,7 @@ void evtMenuGetUnitPickState(u16** outTable, s32** outCount, u32** outSelected, 
 
 
 // FUN_003863C0
-s32 FUN_003863c0(void)
+s32 evtMenuGetUnitPickRow(void)
 {
     s32 result;
     s32 i;

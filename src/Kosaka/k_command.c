@@ -1602,7 +1602,7 @@ u32 K_Cmd_COUNT_ARAGAKI_EQUIPMENT()
     for (slot = 0; slot < 4; slot++)
     {
         equipmentIndex = datGetEquipmentIdx(PC_SHINJIRO_OR_METIS, (s16)slot);
-        if (func_00177ca0(PC_SHINJIRO_OR_METIS, equipmentIndex) != 0)
+        if (datIsPartyEquipmentPlayerSupplied(PC_SHINJIRO_OR_METIS, equipmentIndex) != 0)
         {
             count++;
         }
@@ -1658,7 +1658,7 @@ u32 K_Cmd_GET_ARAGAKI_EQUIPMENT_ID()
         while (slot < 4)
         {
             equipmentIndex = datGetEquipmentIdx(PC_SHINJIRO_OR_METIS, (s16)slot);
-            if (func_00177ca0(PC_SHINJIRO_OR_METIS, equipmentIndex) != 0)
+            if (datIsPartyEquipmentPlayerSupplied(PC_SHINJIRO_OR_METIS, equipmentIndex) != 0)
             {
                 if (count == index)
                 {
@@ -1715,7 +1715,7 @@ u32 K_Cmd_COPY_ARAGAKI_EQUIPMENT_TO_STOCK()
         for (slot = 0; slot < 4; slot++)
         {
             equipmentIndex = datGetEquipmentIdx(PC_SHINJIRO_OR_METIS, (s16)slot);
-            if (func_00177ca0(PC_SHINJIRO_OR_METIS, equipmentIndex) == 0)
+            if (datIsPartyEquipmentPlayerSupplied(PC_SHINJIRO_OR_METIS, equipmentIndex) == 0)
             {
                 continue;
             }

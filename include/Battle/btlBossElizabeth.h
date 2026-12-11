@@ -19,7 +19,7 @@ u32 btlBossIsNotBossBattle(void);
 u32 btlBossIsNotBossBattle2(void);
 u32 btlBossIsBossBattleEnemy(BtlUnit* unit);
 s16 btlBossGetCommandAnimation(BtlUnit* unit, s16 command);
-s16 func_002f9690(BtlUnit* unit);
+s16 btlBossGetEnemySkillLeadBlendFrames(BtlUnit* unit);
 u32 btlBossFlagPairOk(BtlUnit* first, BtlUnit* second);
 void btlScreenFadeDrawQuad(float scale, const RwRGBA* color, s32 blendMode, s32 testMode, RwTextureFilterMode textureFilter);
 void btlScreenFadeDrawFan(f32 scale, const RwRGBA* centerColor, const RwRGBA* edgeColor, s32 blendMode, s32 testMode);

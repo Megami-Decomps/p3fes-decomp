@@ -23,18 +23,18 @@ typedef void (*SflPselDrawCallback)(void* quad, u32 layer, u32 group, u32 pass, 
 
 
 /* Recovered battle-misc support prelude */
-void FUN_0025da30(void);
-void FUN_0025ed40(void);
+void brItemUpdateStockOverBg(void);
+void brItemDrawStockOverBg(void);
 void maestroBlobGetEntryUvRect(MaestroBlobNode* sprite, s32 entryIndex, f32* uv);
 
 static BrItemWork* sBrItem; // DAT_007ce370
 static u32 sBrItem374; // DAT_007ce374
-void FUN_0025d9e0();
+void brItemStartStockOverBgIntro();
 
 
 /* Set up the quads of the item stock overflow overlay from its sprite blob.
  * Stores the sprite blob, sets the item, text, number and icon quads from blob frames 0x34, 0x35, 0x36, 0x3a
- * (maestroBlobSetQuad) with draw depths, the triangle depth, starts the intro (brItem0025d9e0) and flags |= 1. */
+ * (maestroBlobSetQuad) with draw depths, the triangle depth, starts the intro (brItemStartStockOverBgIntro) and flags |= 1. */
 // Provisional name: never ran; 'stock overflow overlay' reading of the br_item unit (callers: the camp trade discard task and the item stock code)
 // FUN_0025d8a0
 void brItemSetupQuads(MaestroBlobNode* sprite)
@@ -62,12 +62,13 @@ void brItemSetupQuads(MaestroBlobNode* sprite)
     work->tri[0].u.els.scrVertex.z = triDepth;
     work->tri[1].u.els.scrVertex.z = triDepth;
     work->tri[2].u.els.scrVertex.z = triDepth;
-    FUN_0025d9e0();
+    brItemStartStockOverBgIntro();
     work->flags |= 1;
 }
 
+// Provisional name: The visual entrance is unwitnessed
 // FUN_0025d9e0
-void brItem0025d9e0(void)
+void brItemStartStockOverBgIntro(void)
 {
     BrItemWork* work;
 
@@ -86,8 +87,9 @@ void brItem0025d9e0(void)
  * is a named asm operand, which colours after the quotient `t` as retail does (the libm sqrtf gives the reverse, 5 edits). */
 #pragma push
 #pragma opt_lifetimes on
+// Provisional name: The wedge/quad composition has not been seen
 // FUN_0025DA30
-void FUN_0025da30(void)
+void brItemUpdateStockOverBg(void)
 {
     BrItemWork* work;
     f32 slide;
@@ -433,8 +435,9 @@ void FUN_0025da30(void)
 }
 #pragma pop
 
+// Provisional name: The exact visible composition is unwitnessed
 // FUN_0025ED40
-void FUN_0025ed40(void)
+void brItemDrawStockOverBg(void)
 {
     BrItemWork* work;
     RwRaster* raster;
@@ -561,8 +564,8 @@ KwlnTask* brItemCreateStockOverBgTask(KwlnTask* parent, void* battle_data)
 // FUN_0025f4a0
 void* brItemUpdateStockOverBgTask(KwlnTask* task)
 {
-    FUN_0025da30();
-    FUN_0025ed40();
+    brItemUpdateStockOverBg();
+    brItemDrawStockOverBg();
     K_ASSERT(sBrItem != NULL, 0x75);
     if ((sBrItem->flags & 1) == 0) {
         return KWLNTASK_STOP;
@@ -622,8 +625,9 @@ void brItemDestroyStockOverBgTask(KwlnTask* task)
 
 /* Start the overlay's outro state (1).
  * Timer = 0, state = 1, flags |= 2. */
+// Provisional name: The visual exit endpoint is unwitnessed
 // FUN_0025f570
-void brItem0025f570(void)
+void brItemStartStockOverBgOutro(void)
 {
     BrItemWork* work;
 
@@ -667,7 +671,7 @@ void brItem0025f570(void)
  * Ascending case labels preserve retail's case-0 body layout and dispatch order.
  * The expanded switch/tail reconstruction is intentional despite residual codegen differences.
 */
-/* W331: opt_propagation off shrinks FUN_0025DA30 4912 -> 4856 (window 4880); retained for window. */
+/* W331: opt_propagation off shrinks brItemUpdateStockOverBg 4912 -> 4856 (window 4880); retained for window. */
 // Provisional name: 'Maestro blob' is the tree's own type name (MaestroBlobNode / MaestroOutputRecord): the record format is the tree's reading; ran 152 calls in the persona status screens
 // FUN_0025F5D0
 void maestroBlobSetQuad(RwIm2DVertex* vertices, MaestroBlobNode* sprite, s32 frameIndex)

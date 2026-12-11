@@ -314,8 +314,9 @@ u32 Y_Misc_ScrCmd_LMAP_WAIT_MODEL_MOVE(void)
     return gYScrCmdState->phase == 1;
 }
 
+// Provisional name: No shipped script was found calling cmd 206 (never ran)
 // FUN_004244A0
-u32 FUN_004244a0(void)
+u32 Y_Misc_ScrCmd_LMAP_QUEUE_PLACE_CHOICE(void)
 {
     gYScrCmdState->unk_0a = scrGetIntPara(0);
     gYScrCmdState->flag_09 = 1;
@@ -700,7 +701,7 @@ u32 Y_Misc_ScrCmd_STRATUM_CFG_SET_NEW_BLOCK_FLAG(void)
 }
 
 // FUN_004252D0
-u32 FUN_004252d0(void)
+u32 Y_Misc_ScrCmd_START_STRATUM_PARTS_MODE0(void)
 {
     if (gSmapTask != 0) {
         gSmapTask = 0;
@@ -710,7 +711,7 @@ u32 FUN_004252d0(void)
 }
 
 // FUN_00425320
-u32 FUN_00425320(void)
+u32 Y_Misc_ScrCmd_WAIT_STRATUM_PARTS_MODE0(void)
 {
     if (gSmapTask != 0) {
         return 0;

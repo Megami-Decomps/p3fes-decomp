@@ -2063,8 +2063,9 @@ void fclCmbEffMeshDraw(FclCmbEffMesh *mesh)
     }
 }
 
+// Provisional name: The unit boundary (fclCombineEffect.c placement vs the mc.c consumers) is unproven and the cast hides the retail argument mapping; atlas frames 0x1c/0x1d not seen
 // FUN_0041C140
-void FUN_0041c140(u32 arg0, u32 arg1, u8 arg2, s32 index)
+void mcDrawSlotNumberGlyph(u32 arg0, u32 arg1, u8 arg2, s32 index)
 {
     /* Two ints, not floats: 0x007CDAE0 holds 0x1c and 0x1d.  b210 copies a two-word local initialiser with lwc1/swc1
      * (0x0041c148) and the selected one goes to the callee as a plain word. */
@@ -2122,8 +2123,9 @@ typedef struct YFusionPosePayload {
     } while (0)
 
 /* The six-pair table at 006B3F60 is the template of the paired result-panel poses; the node ID and the start delay are the initializer's runtime values, as in fclCombinePlayScreenPanel. */
+// Provisional name: The unit boundary: the definition sits in fclCombineEffect.c with a YFusionPanelWork parameter while all 26 callers (mc.c:807-997) pass the McWindowWork
 // FUN_0041C180
-void FUN_0041c180(YFusionPanelWork *work, s32 kind, s32 side)
+void mcPlayWindowPanelMotion(YFusionPanelWork *work, s32 kind, s32 side)
 {
     FclPanelMotion motion0Start;
     FclPanelMotion motion0End;

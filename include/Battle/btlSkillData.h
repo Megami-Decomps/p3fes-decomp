@@ -79,7 +79,7 @@ typedef struct BtlSkillData
     u8 unk_1a[2];
     u32 badStatusMask; // 0x1c. Bad-status set as UNIT_BADSTATUS_* bits (low 24 bits): inflicted by type 1 skills (type 3 picks one bit at random), cured by type 2 skills; a type 1 skill with the DEAD bit is an instant-death skill (btlTargetCalcActionResults, datCalcCanKnockDown)
     u32 conditions; // 0x20 bitmask checked against each target's resist flags
-    u8 unk_24;      // 0x24
+    u8 specialRule; // 0x24. Special rule selector the damage / voice / action code switches on (disc decode: 1 Ghastly Wail, 2 Getsu-ei, 3 Zan-ei, 4 Vorpal Blade family, 5 Weary Thrust family, 6 Trafuri, 7 Heartbreaker, 8 Cruel Attack / Vile Assault, 9 Giga Spark, 10 Great Seal; 0 = none)
     u8 critRate;    // 0x25. Percent chance of a critical: 0 never rolls one, 100 always (datCalcRollHitKind), damage term 20
     u8 unk_26[2];   // 0x26. Damage term 21 reads the first byte
     u16 damageFloor; // 0x28. Lower bound of the damage work value in datCalcCalcDamage

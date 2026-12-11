@@ -32,7 +32,7 @@ typedef char SflResourceManager_size_must_be_0x84[
 void pscModelSetSpriteScale(void* work, const f32* value);
 void pscModelSetSpriteRotation(void* work, const f32* value);
 void pscModelSetPersonaSpriteLocked(void* work);
-void pscModel0020d710(void* work);
+void pscModelSetPersonaSpriteRange(void* work);
 void pscModelSetSuitSpriteScale(void* work, f32 value);
 void sflResInit(SflResourceManager* work);
 void sflResUpdate(void);

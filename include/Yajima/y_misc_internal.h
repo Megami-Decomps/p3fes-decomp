@@ -463,7 +463,7 @@ typedef struct FclCmbEffLoadEntry {
     const char *path;           /* 0x04 NULL for the ids that load nothing */
 } FclCmbEffLoadEntry;
 
-/* Fusion screen work read by the result panel builder FUN_0041c180: only the result stream (0x3ac) is used. */
+/* Fusion screen work read by the result panel builder mcPlayWindowPanelMotion: only the result stream (0x3ac) is used. */
 typedef struct YFusionPanelWork {
     u8 pad_000[0x3ac];
     FclPanelStream *list;      /* 0x3ac */

@@ -29,7 +29,7 @@ typedef void (*OpFadeRenderQuad)(void* quad, u32 layer, u32 group, u32 pass, u32
 #include "Main/g_data.h"
 extern void brpBirthDraw(void);
 extern void brpBirthCreate(void);
-extern void func_0024a870(void);
+extern void brpBirthStartScene(void);
 extern void brpBirthDestroy(void);
 extern u32 brpPersonaIsLoading(void);
 extern void brDataFindLearnRange(u8*, s32, s32, u8, u8*, u8*);
@@ -207,7 +207,7 @@ void brpSeqStart(const BrpSeqParam *param)
 
     work->state = BRPSEQ_STATE_WAIT_PORTRAIT;
     if (work->firstStatIndex < 5 && work->lastStatIndex < 5)
-        func_00279660();
+        brpParamShowStatGains();
     brpSeqUpdateParamPanel();
     work->flags |= BRPSEQ_FLAG_PORTRAIT_PENDING;
     work->flags |= BRPSEQ_FLAG_RUNNING;
@@ -288,14 +288,14 @@ void brpSeqUpdate(void)
                         nmMesWindowRequestCurrentMessage(1);
                         sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 8, 1);
                     } else {
-                        func_002796b0();
+                        brpParamStartStatGainFade();
                         work->statStep = 1;
                     }
                 }
                 break;
             }
             case 1:
-                if (func_00279700() == 0) {
+                if (brpParamIsStatGainFadeActive() == 0) {
                     brpSeqNextStage();
                 }
                 break;
@@ -513,12 +513,12 @@ void brpSeqUpdate(void)
                     brpPersonaSetStateBit10();
                     brpParamHide();
                     brLvpnlDisableDrawing();
-                    func_0024a870();
+                    brpBirthStartScene();
                     work->birthStep = 4;
                 }
                 break;
             case 4:
-                if (brpBirth0024b9e0() == 0) {
+                if (brpBirthIsTransitioning() == 0) {
                     nmMesWindowOpenCurrent((void*)brResGetData());
                     switch (work->rewardKind) {
                     case BRPSEQ_REWARD_EVOLVE:
@@ -550,12 +550,12 @@ void brpSeqUpdate(void)
                 nmMesWindowUpdateCurrent(1);
                 if (nmMesWindowCurrentOpenState() == 0) {
                     nmMesWindowCloseCurrent(1);
-                    brpBirth0024aa90();
+                    brpBirthBeginExit();
                     work->birthStep = 5;
                 }
                 break;
             case 5:
-                if (brpBirth0024b9e0() == 0) {
+                if (brpBirthIsTransitioning() == 0) {
                     brpBirthDestroy();
                     work->flags &= ~BRPSEQ_FLAG_BIRTH_SCENE;
                     brpParamHide();
@@ -895,7 +895,7 @@ void brpSeqAddEvolvedPersona(void)
     K_ASSERT(current < (u16)datPersonaGetHeroStockCapacity(), 0x447);
     datPersonaAddHeroPersona(work->evolvePersonaId);
     currentPersona = datPersonaGetHeroPersonaById(work->personaId);
-    FUN_00176d10(datPersonaGetHeroPersonaById(work->evolvePersonaId), currentPersona);
+    datPersonaCopyEvolutionBonusStats(datPersonaGetHeroPersonaById(work->evolvePersonaId), currentPersona);
     work->flags &= ~BRPSEQ_FLAG_EVOLVE_PENDING;
 }
 

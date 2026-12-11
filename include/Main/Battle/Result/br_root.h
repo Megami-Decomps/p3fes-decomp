@@ -120,19 +120,19 @@ void brRootShowRewardPanel(KwlnTask* task);
 void brRootReadShuffleResult(KwlnTask* task);
 void brRootDestroyCardTask(KwlnTask* task);
 void brRootStartRewardPhase(KwlnTask* task);
-void func_001f0d70(KwlnTask* task);
-void func_001f0fd0(KwlnTask* task);
-void func_001f0eb0(KwlnTask* task);
-void* func_001f1210(KwlnTask* task);
+void brRootDispatchPostExp(KwlnTask* task);
+void brRootReleaseHeroPanel(KwlnTask* task);
+void brRootApplyFuukaLearnedSkills(KwlnTask* task);
+void* brRootClosePersonaLevelUpDisplay(KwlnTask* task);
 void brRootDestroyBattleResultTask(KwlnTask* task);
 void brRootStartHeroLevelUp(void);
 u32 brRootIsCardActive(KwlnTask* task);
 void brRootGetPartyIds(u16* outIds, s32* count);
 void brRootShutdownSubsystems(KwlnTask *task);
-void func_001f0f40(KwlnTask *task);
+void brRootRequestArchiveOrStartHeroLevelUp(KwlnTask *task);
 void brRootStartLearnedSkillMessage(KwlnTask *task);
 BrRootWork* brRootGetWork(void);
-void brRoot001f1e90(KwlnTask *task);
+void brRootRequestFuukaLevelArchive(KwlnTask *task);
 void* brRootUpdateShuffleRootDraw0Task(KwlnTask *task);
 void* brRootUpdateShuffleRootDraw1Task(KwlnTask *task);
 void brRootShutdownShuffleSubsystems(KwlnTask *task);
@@ -152,6 +152,6 @@ void brRootBeginResult(KwlnTask* task);
 
 KwlnTask* brRootCreateShuffleRootTask(const BrCardSetupParams* params);
 
-u32 func_001f1f40(void);
+u32 brRootCanPrefetchFieldArchives(void);
 
 #endif

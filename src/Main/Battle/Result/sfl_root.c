@@ -1058,8 +1058,9 @@ void sflRootStartCardSelection(void)
     work->state = 11;
 }
 
+// Provisional name: The shown prompt (message 7 / 6, choice 8) and the exact meaning of choice 0 are not read; "reshuffle" is inferred from the card round counter
 // FUN_001f5650
-void func_001f5650(void)
+void sflRootBeginReshuffle(void)
 {
     BrCardWork *work;
     K_ASSERT(gBrCard != NULL, 0xfe);

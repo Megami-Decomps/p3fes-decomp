@@ -769,15 +769,16 @@ void brpParamSetStatGain(s32 index, u32 value)
     work->entries[index].statGain = value;
 }
 
+// Provisional name: What the tip looks like is still unwitnessed
 // FUN_00279660
-void func_00279660(void)
+void brpParamShowStatGains(void)
 {
     K_ASSERT(gBrpParamWork != NULL, 0x61);
     gBrpParamWork->flags |= 8;
 }
 
 // FUN_002796b0
-void func_002796b0(void)
+void brpParamStartStatGainFade(void)
 {
     BrpParamWork* work;
 
@@ -788,7 +789,7 @@ void func_002796b0(void)
 }
 
 // FUN_00279700
-u32 func_00279700(void)
+u32 brpParamIsStatGainFadeActive(void)
 {
     K_ASSERT(gBrpParamWork != NULL, 0x61);
     return gBrpParamWork->flags & 4;
@@ -882,7 +883,7 @@ void brpParamHide(void)
 
 
 // FUN_00279940
-EdCreditsData* func_00279940(const EdCreditsHeader* header)
+EdCreditsData* edCreditsBuildData(const EdCreditsHeader* header)
 {
     u32 size;
     u32 remainder;
@@ -941,7 +942,7 @@ EdCreditsData* func_00279940(const EdCreditsHeader* header)
 
 
 // FUN_00279ac0
-void func_00279ac0(void* data)
+void edCreditsFreeData(void* data)
 {
     RwFree(data);
 }
@@ -965,7 +966,7 @@ u32 brpParamReadWord1(const u32* work)
 }
 
 // FUN_00279b30
-void func_00279b30(EdScrollWork* work)
+void edSrInitScrollWork(EdScrollWork* work)
 {
     s32 i;
     u32 dark;

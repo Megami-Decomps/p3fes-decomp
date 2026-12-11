@@ -797,8 +797,9 @@ void btlSoundUpdate(void)
 #pragma pop
 #pragma opt_loop_invariants reset
 
+// Provisional name: What the hook released before it became empty is unknown; name states only position and empty body
 // FUN_002dcd20
-void func_002dcd20(void)
+void btlSupportTeardownNoop(void)
 {
 }
 
@@ -1259,8 +1260,9 @@ void btlVoiceLoadAfs(void)
     gBtlVoiceAfsLoaded = 1;
 }
 
+// Provisional name: voicePlayback.bank is called the "action voice" bank only by the struct comment; all 19 callers (bcm_main.c:4627-4681) pass party ids but the helper itself is generic
 // FUN_002ddba0
-void func_002ddba0(u32 id)
+void btlVoicePlayActionVoice(u32 id)
 {
     H_Snd_StartAfsTrack(gBtl->voicePlayback.bank, 4, (u16)id);
 }
@@ -3683,7 +3685,7 @@ u32 btlVoiceSelectStartCast(BtlAction* action)
  *   to FUN_002FFBC0, FUN_00300580, FUN_0030B5A0, FUN_0016F190,
  *   FUN_0017D800, and FUN_00289030 respectively.
  * - Unresolved retail helpers required by these bodies are btlTargetGetGenusMask,
- *   FUN_00308860, btlSoundArmRecordRequest, btlSoundStopRecord, btlGetPreloadTarget, FUN_002db650,
+ *   datCalcIsDiaOrMediaSkill, btlSoundArmRecordRequest, btlSoundStopRecord, btlGetPreloadTarget, btlSetPreloadTarget,
  *   datUnitIsGenusDefeated, btlGetEncountId, itfMesRecordCount, fclMiscSetBmdSource,
  *   fclMiscQueueRequest, fclMiscGetRecordCount, btlOrderContainsAction2, btlOrderAppendAction2,
  *   btlActionCreateWithUnit, bpRootRebuildPartyPanels, and the recursive btlSoundRequestRecord/btlActionArmTurnTimer.

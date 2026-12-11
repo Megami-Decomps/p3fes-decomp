@@ -69,7 +69,7 @@ void brPanelLayoutNumber(BrPanelSlot* glyphs, s32 capacity, s32 value, s32 style
 void brPanelStartSlideIn(void);
 void brPanelStartSlideOut(void);
 u32 brPanelIsSliding(void);
-void brPanel00236390(void);
+void brPanelUpdateLayout(void);
 
 /* br_panel's work: br_res.c's init stores it, br_panel.c's functions work on it */
 extern BrPanelResultWork* gBrPanelWork;                // 007ce310

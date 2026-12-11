@@ -2111,8 +2111,8 @@ Measured with `tools/probe_subs.py` and landed on `tools/verify.py` MATCH, plaus
 - **Make a same-file callee inlinable with `#pragma auto_inline on` at the *callee*, scoped by push/pop** (`btlUnitIsPlayingIdleAnim` into `btlUnitUpdateIdleAnimFromStatus`, measured note
   above the pragma); the pragma at the caller does nothing. A whole-unit `-inline auto` is needed only when retail inlines several callees
   (`bcm_main.c`: `FUN_00201AF0` into two functions; `btlEfficacy.c`: `btlTargetKillOrEndureUnit` into `btlTargetUpdateResultPacket`, the other 62 MATCH functions unchanged).
-  Retail with both a standalone function and an expanded copy of it (two jump tables): `datCalcIsSpecialItem` (`FUN_00308860`) into `FUN_00308a80`, scoped
-  `#pragma auto_inline on` at the callee (same shape: `FUN_00308fd0` into `FUN_0030b9a0`, `datCalcRollCureBadStatus` into `datCalcPreviewSkillEffect` and `datCalcWouldSkillHaveEffect`, `datCalcChkBadStatus` into
+  Retail with both a standalone function and an expanded copy of it (two jump tables): `datCalcIsDiaOrMediaSkill` (`FUN_00308860`) into `datCalcPickRandomDiaOrMediaSkill` (`FUN_00308a80`), scoped
+  `#pragma auto_inline on` at the callee (same shape: `datCalcGetWeaponHitCountForKind` (`FUN_00308fd0`) into `datCalcRollHitCount` (`FUN_0030b9a0`), `datCalcRollCureBadStatus` into `datCalcPreviewSkillEffect` and `datCalcWouldSkillHaveEffect`, `datCalcChkBadStatus` into
   `datCalcWouldSkillHaveEffect`; the tell is the callee's own assert/guard appearing twice in the caller, or a `sltu` boolean from a `(x & y) != 0` helper); `-inline auto` on `datCalc.c` loses `FUN_00301690`, `FUN_00302c50` and `FUN_00302d40`. A non-static `inline` keyword keeps the
   out-of-line copy (and its symbol) only when a call *earlier in the same unit* references it (`itfMesRecordTextAt`); with only later callers and other-unit users the
   symbol vanishes (`NO_SYMBOL`), which is why `inline` and `extern inline` failed here. A `static inline` body with an extern wrapper also works (two users) but adds a name.
@@ -2126,8 +2126,8 @@ Measured with `tools/probe_subs.py` and landed on `tools/verify.py` MATCH, plaus
   Read the literals from the retail bytes (`rodata` is not compared by `verify.py`; `evtMenuSpuSeDrawRow` first carried a wrong string and still reported MATCH).
 - **Retail's expanded callees show as a duplicated assert or an `sltu` boolean: put `#pragma auto_inline on` at each callee** (push/pop around the definition), once no later
   caller in the unit expects the out-of-line copy. Measured: `datCalcApplySkillOutsideBattle` (nd 0 after `datCalcRollCureBadStatus`, `datCalcAddHp`, `datCalcAddSp`, `datCalcSetBadStatus` and
-  `datCalcClearBadStatus` were expanded; with the hand-copied bodies it was an `INCLUDE_ASM`), `datCalcWouldSkillHaveEffect` (`datCalcRollCureBadStatus` and `datCalcChkBadStatus`), `FUN_0030b9a0`
-  (`FUN_00308fd0`), `datCalcRollStumbleOnMiss` (a `static inline` equipment-effect test with three expansions). `datCalcCanKnockDown` (`FUN_003082f0`, `FUN_003080c0`) is still NONMATCHING
+  `datCalcClearBadStatus` were expanded; with the hand-copied bodies it was an `INCLUDE_ASM`), `datCalcWouldSkillHaveEffect` (`datCalcRollCureBadStatus` and `datCalcChkBadStatus`), `datCalcRollHitCount`
+  (`datCalcGetWeaponHitCountForKind`), `datCalcRollStumbleOnMiss` (a `static inline` equipment-effect test with three expansions). `datCalcCanKnockDown` (`FUN_003082f0`, `FUN_003080c0`) is still NONMATCHING
   for the register assignment, not the expansion.
 - **A register permutation of two loop-local webs (counter and counter-derived result) moves with the scope, not the declaration order.** When the probe shows only
   `$s4`/`$s5` swapped between `i` and a running count, declare both in a block (`{ s32 i; s32 matches = 0; ... }`, the print inside the block) or in an inline helper

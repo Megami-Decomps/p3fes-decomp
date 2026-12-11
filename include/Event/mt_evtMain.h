@@ -15,7 +15,7 @@ int evtFindOrAddShortName(const char* name, EvtEventWork* work);
 u32 evtMainGetKeyfreeStartPos(void);
 void evtMenuDeleteSelectedChild(EvtEventWork* work);
 void FUN_00362100(s32 value, EvtEventWork* work);
-void FUN_00362110(EvtChildNode* child);
+void evtMenuBeforeDeleteBedChildNoop(EvtChildNode* child);
 void evtMainUpdateP3EffNodes(u32 frame, EvtEventWork* work);
 void evtMainUpdateRanJumpNodes(u32 frame, EvtEventWork* work);
 s32 evtMenuEditWindowCommit(s32 mode, s16 key, EvtEventWork* menu);

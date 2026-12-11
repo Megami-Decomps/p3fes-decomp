@@ -12,10 +12,10 @@
 static void gcPoseInitRandomPositionDefaults(GcPoseController* pose);
 static void gcPose0024f410(GcPoseController* pose);
 static void gcPoseInitTranslationPosition(GcPoseController* pose);
-static void gcPose0024f7f0(GcPoseController* pose, const RwV3d* offset);
+static void gcPoseBuildRandomPositionControlPoints(GcPoseController* pose, const RwV3d* offset);
 static void gcPoseInitRandomRotationDefaults(GcPoseController* pose);
 static void gcPose0024ff10(GcPoseController* pose);
-static void gcPose00250280(GcPoseController* pose, const RwV3d* offset);
+static void gcPoseBuildRandomRotationControlPoints(GcPoseController* pose, const RwV3d* offset);
 
 
 void gcPoseAdvance(GcPoseController* pose, s32 delta);
@@ -144,8 +144,8 @@ static inline f32 gcPoseRandomExtent(f32 extent)
 #pragma opt_lifetimes on
 /* Evaluate one pose controller for this flip (position and rotation).
  * Evaluates one controller each flip: interpolates the position (fixed, random segment, follow, translation) and
- * rotation (value, follow, motion, random) with gcPose0024f7f0 / gcPoseGetPosition / gcPose0024faa0 /
- * gcPoseGetRotation / gcPose00250280 and the ... */
+ * rotation (value, follow, motion, random) with gcPoseBuildRandomPositionControlPoints / gcPoseGetPosition / gcPoseGetVectorPtr /
+ * gcPoseGetRotation / gcPoseBuildRandomRotationControlPoints and the ... */
 // Provisional name: evaluates one controller (position modes 0..3, type-1 difference, rotation modes 0..4) via a queue of source controllers; the kind names are read from the bodies
 // FUN_0024DC90
 void gcPoseUpdate(void* camera)
@@ -193,7 +193,7 @@ void gcPoseUpdate(void* camera)
                                 value.y = gcPoseRandomExtent(data->randomExtent);
                                 value.z = gcPoseRandomExtent(data->randomExtent);
                                 data->anchor = value;
-                                gcPose0024f7f0(pose, &reverse);
+                                gcPoseBuildRandomPositionControlPoints(pose, &reverse);
                                 pose->field_0x10 = 0;
                                 t = (f32)pose->field_0x10 / (f32)(data->segmentFrames << 16);
                             }
@@ -357,8 +357,8 @@ void gcPoseUpdate(void* camera)
                             if (queued) {
                                 continue;
                             }
-                            directionA = gcPose0024faa0(poses[0]);
-                            directionB = gcPose0024faa0(poses[1]);
+                            directionA = gcPoseGetVectorPtr(poses[0]);
+                            directionB = gcPoseGetVectorPtr(poses[1]);
                             RwV3dNormalize(&first, directionA);
                             RwV3dNormalize(&second, directionB);
                             dot = first.x * second.x + first.y * second.y + first.z * second.z;
@@ -482,7 +482,7 @@ void gcPoseUpdate(void* camera)
                                 value.y = gcPoseRandomExtent(data->randomExtentY);
                                 value.z = gcPoseRandomExtent(data->randomExtentZ);
                                 data->anchor = value;
-                                gcPose00250280(pose, &reverse);
+                                gcPoseBuildRandomRotationControlPoints(pose, &reverse);
                                 pose->field_0x10 = 0;
                                 t = (f32)pose->field_0x10 / (f32)(data->segmentFrames << 16);
                             }
@@ -642,7 +642,7 @@ static void gcPoseInitRandomPositionDefaults(GcPoseController* pose)
     offset.x = 0.0f;
     offset.y = 0.0f;
     offset.z = poseData->offsetScale;
-    gcPose0024f7f0(pose, &offset);
+    gcPoseBuildRandomPositionControlPoints(pose, &offset);
 }
 
 // FUN_0024F410
@@ -678,7 +678,7 @@ static void gcPoseInitTranslationPosition(GcPoseController* pose)
 /* Compute the shifted sample and tangent of a random position segment.
  * From the sample and an offset builds the cross/tangent vectors of the random segment around the anchor. */
 // FUN_0024F7F0
-static void gcPose0024f7f0(GcPoseController* state, const RwV3d* offset)
+static void gcPoseBuildRandomPositionControlPoints(GcPoseController* state, const RwV3d* offset)
 {
     GcPosePositionRandomData *pose;
     RwV3d fromOrigin;
@@ -748,22 +748,24 @@ void gcPoseSetPosition(void* node, const void* source)
     }
 }
 
+// Provisional name: It asserts only position.mode < 2 (no type check), so type-0 use is not excluded; "vector" follows the type-1 controller (direction)
 // FUN_0024faa0
-RwV3d* gcPose0024faa0(void* pose)
+RwV3d* gcPoseGetVectorPtr(void* pose)
 {
     GcPoseController* ctrl = (GcPoseController*)pose;
     K_ASSERT(ctrl->state.position.mode < 2, 0x38e);
     return &ctrl->state.position.value;
 }
 
+// Provisional name: Only the type-1 fixed caller (sflCardBeginRender) is confirmed; mode 1 (random) use unseen
 // FUN_0024FAF0
-void gcPose0024faf0(GcPoseController* pose, RwV3d* position)
+void gcPoseSetVector(GcPoseVectorController* pose, const RwV3d* position)
 {
-    K_ASSERT(pose->state.position.mode < 2, 0x395);
-    switch (pose->state.position.mode) {
+    K_ASSERT(pose->mode < 2, 0x395);
+    switch (pose->mode) {
         case 0:
         case 1:
-            pose->state.position.value = *position;
+            pose->value = *position;
             break;
         default:
             K_ASSERT(0, 0x39e);
@@ -831,11 +833,12 @@ void gcPose0024fd80(GcPoseController* pose)
     pose->state.position.mode = 3;
 }
 
+// Provisional name: Type 1 may have a more specific engine term than "vector" (it is a direction: fixed, or the difference of two position controllers)
 // FUN_0024FDA0
-void gcPose0024fda0(GcPoseController* pose)
+void gcPoseSetFixedVectorMode(GcPoseVectorController* pose)
 {
     pose->type = 1;
-    pose->state.position.mode = 0;
+    pose->mode = 0;
 }
 
 // FUN_0024FDC0
@@ -887,7 +890,7 @@ static void gcPoseInitRandomRotationDefaults(GcPoseController* pose)
     offset.x = 0.0f;
     offset.y = 0.0f;
     offset.z = poseData->offsetScale;
-    gcPose00250280(pose, &offset);
+    gcPoseBuildRandomRotationControlPoints(pose, &offset);
 }
 
 // FUN_0024FF10
@@ -914,7 +917,7 @@ static void gcPose0024ff10(GcPoseController* pose)
 /* Compute the shifted sample and tangent of a random rotation segment.
  * shiftedSample = sample + offset and the cross/tangent vectors of the rotation segment. */
 // FUN_00250280
-static void gcPose00250280(GcPoseController* state, const RwV3d* offset)
+static void gcPoseBuildRandomRotationControlPoints(GcPoseController* state, const RwV3d* offset)
 {
     GcPoseRotationRandomData *pose;
     RwV3d fromOrigin;
@@ -1309,7 +1312,7 @@ void gcPoseAdvance(GcPoseController* pose, s32 delta)
 }
 
 // FUN_00251030
-void gcPose00251030(void* node)
+void gcPoseMarkDirty(void* node)
 {
     GcPoseController* pose = node;
 

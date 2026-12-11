@@ -2,7 +2,7 @@
 #include "frFont.h"
 #include "include_asm.h"
 #include "frFontIds.h"
-extern void FUN_0035ac50();
+extern void H_PrintMessageForever();
 #include "temporary.h"
 #include "rw/rwplcore.h"
 #include "temporary.h"
@@ -190,7 +190,7 @@ void frFontSlotLoad(int slotId, int fontData, int resource)
   id = slotId;
   slot = &gFrFontManager.slots[id];
   if (id >= 9) {
-    FUN_0035ac50("FONT SYS : Illegal style no error.(%x)\n", id);
+    H_PrintMessageForever("FONT SYS : Illegal style no error.(%x)\n", id);
   }
   slot->resource = (void *)resource;
   slot->font_data = (void *)fontData;
@@ -270,7 +270,7 @@ void frFontReleaseSlots(void)
     if (slot->object != NULL) {
       checkedIndex = (u8)i;
       if (checkedIndex >= 9) {
-        FUN_0035ac50("FONT SYS : Illegal style no error.(%x)\n", checkedIndex);
+        H_PrintMessageForever("FONT SYS : Illegal style no error.(%x)\n", checkedIndex);
       }
 
       slotIndex = (u8)i;
@@ -962,7 +962,7 @@ int frFontStepNodeIntensity(FrFontLineLayout* line, FrFontGlyphData* glyph, u8 s
     if (line->commandPending == FRFONT_PENDING_MARK && (u8)line->lastGlyph->color == 255) {
         if (line->commandChanged == 0 && line->commandValue > 0) {
             if (line->commandValue == 65535) {
-                if (FUN_0035ae90() != 0) {
+                if (dds3ShouldKeepPendingFontMark() != 0) {
                     clearPending = 0;
                 }
             } else {
@@ -1220,7 +1220,7 @@ void* frFontUpdateFontManTask(KwlnTask* task)
     FrFontLineLayout **heads;
     FrFontLineLayout **entry;
 
-    index = FUN_0035aea0() & 0xff;
+    index = dds3GetFontReleaseListIndex() & 0xff;
     heads = gFrFontManager.lineHeads;
     entry = &heads[index];
     *entry = frFontListRelease(*entry);

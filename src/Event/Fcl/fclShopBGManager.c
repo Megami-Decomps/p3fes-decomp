@@ -281,7 +281,7 @@ u32 fclShopBgAdvanceNodeRelease(u32 unused0, FclShopBgObject *object, FclShopBgM
             fclShopRootNodeResume(0);
             break;
         case 6:
-            FUN_003ea560(0);
+            fclShopBuyNodeResume(0);
             break;
         case 7:
             fclShopSellNodeResume(0);
@@ -1077,7 +1077,7 @@ u32 fclShopBgDrawSchoolStoreKanji(u32 unused0, FclShopBgObject *object)
 #pragma opt_loop_invariants on
 /* BG layer step of the antique shop's three animated sprites. */
 // FUN_004131A0
-u32 FUN_004131a0(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message)
+u32 fclShopBgAdvanceAntiqueTitleGlyphs(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message)
 {
     FclShopBgKeyWork3 *work = object->work;
     FclShopBgSprite appear[2][3] = {
@@ -1161,7 +1161,7 @@ u32 FUN_004131a0(u32 unused, FclShopBgObject *object, const FclShopBgMessage *me
 #pragma opt_propagation off
 /* Draw the antique shop's three animated sprites. */
 // FUN_00413680
-u32 FUN_00413680(u32 unused, FclShopBgObject *object)
+u32 fclShopBgDrawAntiqueTitleGlyphs(u32 unused, FclShopBgObject *object)
 {
     FclShopBgSprite *work = object->work;
     s16 ids[6] = {244, 246, 245, 241, 243, 242};
@@ -1299,7 +1299,7 @@ u32 fclShopBgDrawAntiqueSpin(u32 unused0, FclShopBgObject *object)
 
 
 
-// W419 negative: DAT_006b1190 array/absolute alias changed FUN_00413b70 nd986/object1404 to nd990/object1408 (window1424; rate .702279 -> .703125); regressed and reverted.
+// W419 negative: DAT_006b1190 array/absolute alias changed fclShopBgAdvanceAntiqueSubmenuDecorations nd986/object1404 to nd990/object1408 (window1424; rate .702279 -> .703125); regressed and reverted.
 typedef struct FclShopBgDrawRow {
     s16 x;
     s16 y;
@@ -1333,10 +1333,11 @@ static inline void fclShopBgSeedPose(FclShopBgDrawRow *live, FclShopBgFrameSet *
     memcpy(live, frames, parts * sizeof(FclShopBgDrawRow));
 }
 
-/* BG layer step of the antique shop's menu plates (phase 3 rows).
+/* BG layer step of the antique shop's submenu decorations and headings (phase 3 rows; layouts 0 fusion base item, 1 fusion
+ * candidate columns, 2 fusion confirm, 3 generic BUY, 4 item trade, 5 card trade).
  * Reads the shop state through nmSeqNodeGetWork(fclShopGetContext). */
 // FUN_00413B70
-u32 FUN_00413b70(FclShopBgManager *title, FclShopBgLayer *row, const FclShopBgEvent *event)
+u32 fclShopBgAdvanceAntiqueSubmenuDecorations(FclShopBgManager *title, FclShopBgLayer *row, const FclShopBgEvent *event)
 {
     FclShopBgLayerWork *work = row->extra;
     FclShopBgDrawRow layoutA[12] = {
@@ -1477,7 +1478,7 @@ u32 FUN_00413b70(FclShopBgManager *title, FclShopBgLayer *row, const FclShopBgEv
 
 #pragma push
 // FUN_00414100
-void FUN_00414100(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawAntiqueFusionBaseItemHeading(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x23, 0);
     fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x24, 0);
@@ -1486,23 +1487,25 @@ void FUN_00414100(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s3
     fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x29, 0);
 }
 
+// Provisional name: Which adjacent panel the flourish adorns is unverified; "Right" describes the pack offsets
 // FUN_004141E0
-void FUN_004141e0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawAntiqueFusionBaseRightFlourish(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     fclDrawPackSprite(x, y, depth, alpha, 0x81, 0);
     fclDrawPackSprite(x, y, depth, alpha, 0x82, 0);
 }
 
 
+// Provisional name: "Lower" is relative placement, not a named control
 // FUN_00414280
-void FUN_00414280(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawAntiqueFusionBaseLowerFlourish(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     fclDrawPackSprite(x + 0xf9, y + 0x12a, depth, alpha, 0x2f, 0);
     fclDrawPackSprite(x + 0xf9, y + 0x12a, depth, alpha, 0x30, 0);
 }
 
 // FUN_00414320
-void FUN_00414320(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawAntiqueFusionCandidateColumns(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     f32 dimmed;
 
@@ -1516,7 +1519,7 @@ void FUN_00414320(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s3
 }
 
 // FUN_00414500
-void FUN_00414500(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawAntiqueFusionResultHeading(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     fclDrawPackSprite(x + 0x178, y + 0x5c, depth, alpha, 0x99, 0);
     fclDrawPackSprite(x + 0x178, y + 0x5c, depth, alpha, 0x9a, 0);
@@ -1525,7 +1528,7 @@ void FUN_00414500(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s3
 }
 
 // FUN_004145F0
-void FUN_004145f0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawAntiqueFusionPersonaHeading(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     fclDrawPackSprite(x - 0xc, y - 0xe, depth, alpha, 0x93, 0);
     fclDrawPackSprite(x - 0xc, y - 0xe, depth, alpha, 0x94, 0);
@@ -1533,7 +1536,7 @@ void FUN_004145f0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s3
 }
 
 // FUN_004146B0
-void FUN_004146b0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawAntiqueFusionMaterialHeading(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     fclDrawPackSprite(x + 0xf8, y - 1, depth, alpha, 0x96, 0);
     fclDrawPackSprite(x + 0xf8, y - 1, depth, alpha, 0x97, 0);
@@ -1555,23 +1558,26 @@ void fclShopBgDrawAntiqueLayer1ItemNameBox(FclShopBgManager *title, FclShopBgLay
     frFontDrawText(x + 0x18a, y + 0x2c, 0.0f, alpha | 0xffffff00, 6, 1, name, 0, 0);
 }
 
+// Provisional name: Its relation to nearby text and panels is unconfirmed
 // FUN_004148B0
-void FUN_004148b0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawAntiqueFusionCandidateNotch(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     fclDrawPackSprite(x + 0xf9, y + 0x11d, depth, alpha, 0x2d, 0);
     fclDrawPackSprite(x + 0xf9, y + 0x11d, depth, alpha, 0x2e, 0);
 }
 
+// Provisional name: The pair is reused in trade at another anchor; which confirm-panel edge it trims is unverified
 // FUN_00414950
-void FUN_00414950(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawAntiqueFusionConfirmLowerFlourish(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     fclDrawPackSprite(x + 0xf9, y + 0x12f, depth, alpha, 0x2b, 0);
     fclDrawPackSprite(x + 0xf9, y + 0x12f, depth, alpha, 0x2c, 0);
 }
 
 #pragma push
+// Provisional name: The generic BUY path of the antique shop is unwitnessed (shop presets tried omit the row)
 // FUN_004149F0
-void FUN_004149f0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawAntiqueBuyLayoutItemHeading(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x23, 0);
     fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x24, 0);
@@ -1582,7 +1588,7 @@ void FUN_004149f0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s3
 #pragma pop
 
 // FUN_00414AD0
-void FUN_00414ad0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawAntiqueItemTradeHeading(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x23, 0);
     fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x24, 0);
@@ -1593,14 +1599,14 @@ void FUN_00414ad0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s3
 }
 
 // FUN_00414BD0
-void FUN_00414bd0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawAntiqueItemTradeLowerFlourish(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     fclDrawPackSprite(x + 0x122, y + 0xde, depth, alpha, 0x2b, 0);
     fclDrawPackSprite(x + 0x122, y + 0xde, depth, alpha, 0x2c, 0);
 }
 
 // FUN_00414C70
-void FUN_00414c70(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawAntiqueCardTradeHeading(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x23, 0);
     fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x24, 0);
@@ -1612,7 +1618,7 @@ void FUN_00414c70(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s3
 #pragma pop
 
 // FUN_00414D70
-void FUN_00414d70(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawAntiqueCardTradeLowerFlourish(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     fclDrawPackSprite(x + 0x122, y + 0xde, depth, alpha, 0x2b, 0);
     fclDrawPackSprite(x + 0x122, y + 0xde, depth, alpha, 0x2c, 0);
@@ -1629,18 +1635,18 @@ typedef struct FclShopBgSingleDraw {
     FclShopBgDrawCallback draw;
 } FclShopBgSingleDraw;
 
-/* Draw the antique shop's menu plates. */
+/* Draw the antique shop's submenu decorations and headings. */
 // FUN_00414E10
-u32 FUN_00414e10(FclShopBgManager *title, FclShopBgLayer *row)
+u32 fclShopBgDrawAntiqueSubmenuDecorations(FclShopBgManager *title, FclShopBgLayer *row)
 {
     FclShopBgLayerWork *work = row->extra;
-    static FclShopBgSingleDraw defaultDrawC = {FUN_00414950};
-    static FclShopBgSingleDraw defaultDrawD = {FUN_004149f0};
+    static FclShopBgSingleDraw defaultDrawC = {fclShopBgDrawAntiqueFusionConfirmLowerFlourish};
+    static FclShopBgSingleDraw defaultDrawD = {fclShopBgDrawAntiqueBuyLayoutItemHeading};
     FclShopBgSingleDraw layoutC;
     FclShopBgSingleDraw layoutD;
-    FclShopBgDrawCallback layoutA[3] = {FUN_00414100, FUN_004141e0, FUN_00414280};
-    FclShopBgDrawCallback layoutB[6] = {FUN_00414320, FUN_00414500, FUN_004145f0,
-                                   FUN_004146b0, fclShopBgDrawAntiqueLayer1ItemNameBox, FUN_004148b0};
+    FclShopBgDrawCallback layoutA[3] = {fclShopBgDrawAntiqueFusionBaseItemHeading, fclShopBgDrawAntiqueFusionBaseRightFlourish, fclShopBgDrawAntiqueFusionBaseLowerFlourish};
+    FclShopBgDrawCallback layoutB[6] = {fclShopBgDrawAntiqueFusionCandidateColumns, fclShopBgDrawAntiqueFusionResultHeading, fclShopBgDrawAntiqueFusionPersonaHeading,
+                                   fclShopBgDrawAntiqueFusionMaterialHeading, fclShopBgDrawAntiqueLayer1ItemNameBox, fclShopBgDrawAntiqueFusionCandidateNotch};
     FclShopBgDrawCallback *draw;
     s32 count;
     s32 i;
@@ -1648,8 +1654,8 @@ u32 FUN_00414e10(FclShopBgManager *title, FclShopBgLayer *row)
     layoutC = defaultDrawC;
     layoutD = defaultDrawD;
     {
-        FclShopBgDrawCallback layoutE[2] = {FUN_00414ad0, FUN_00414bd0};
-        FclShopBgDrawCallback layoutF[2] = {FUN_00414c70, FUN_00414d70};
+        FclShopBgDrawCallback layoutE[2] = {fclShopBgDrawAntiqueItemTradeHeading, fclShopBgDrawAntiqueItemTradeLowerFlourish};
+        FclShopBgDrawCallback layoutF[2] = {fclShopBgDrawAntiqueCardTradeHeading, fclShopBgDrawAntiqueCardTradeLowerFlourish};
         FclShopBgDrawCallbacks layouts[6] = {{NULL, 3}, {NULL, 6}, {NULL, 1}, {NULL, 1}, {NULL, 2}, {NULL, 2}};
 
         layouts[0].function = layoutA;
@@ -1679,7 +1685,7 @@ typedef struct FclShopBgModeDrawWork {
 
 /* BG layer step of the antique shop's three background layers (phase 0). */
 // FUN_00414FE0
-u32 FUN_00414fe0(FclShopBgManager *title, FclShopBgLayer *row, const FclShopBgEvent *event)
+u32 fclShopBgAdvanceAntiqueBackdropGroups(FclShopBgManager *title, FclShopBgLayer *row, const FclShopBgEvent *event)
 {
     FclShopBgModeDrawWork *work = row->extra;
     FclShopBgDrawRow layoutA[4] = {
@@ -1811,8 +1817,9 @@ u32 FUN_00414fe0(FclShopBgManager *title, FclShopBgLayer *row, const FclShopBgEv
     return 1;
 }
 
+// Provisional name: No specific canvas element beyond two shaded background pieces is verified
 // FUN_004154E0
-void FUN_004154e0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 fade, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawAntiqueMenuShadedPanels(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 fade, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     float alpha;
 
@@ -1820,8 +1827,9 @@ void FUN_004154e0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s3
     fclDrawPackSpriteEx(x, y, (float)depth, (u8)alpha, 0x5a, 0, 0, 0, 0.0f, 2.5f, 2.5f);
     fclDrawPackSpriteEx(x, y + 0xd8, (float)depth, (u8)alpha, 0x5b, 0, 0, 0, 0.0f, 2.5f, 2.5f);
 }
+// Provisional name: Which portion of the fusion background each piece underlays is unverified
 // FUN_00415650
-void FUN_00415650(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 fade, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawAntiqueFusionShadedPanels(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 fade, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     float alpha;
 
@@ -1832,15 +1840,16 @@ void FUN_00415650(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s3
 
 
 // FUN_004157C0
-void FUN_004157c0(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawAntiqueFusionSpiralBackdrop(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     fclDrawPackSprite(x + 0x2c, y + 100, depth, alpha, 0x5e, 0);
     fclDrawPackSprite(x - 0x14, y + 0x32, depth, alpha, 0x5f, 0);
     fclDrawPackSprite(x - 0x1a, y + 0xb8, depth, alpha, 0x60, 0);
 }
 
+// Provisional name: Reuse of the same parts elsewhere is not ruled out; "Trade" reflects the known dispatch
 // FUN_00415880
-void FUN_00415880(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 fade, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawAntiqueTradeShadedPanels(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 fade, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     float alpha;
 
@@ -1851,21 +1860,22 @@ void FUN_00415880(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s3
 }
 
 // FUN_00415A70
-void FUN_00415a70(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawAntiqueTradeSpiralBackdrop(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     fclDrawPackSprite(x + 0x5b, y + 0x31, depth, alpha, 0x65, 0);
     fclDrawPackSprite(x - 0x14, y + 0x2f, depth, alpha, 0x66, 0);
     fclDrawPackSprite(x - 0x26, y + 0x95, depth, alpha, 0x67, 0);
 }
 
+// Provisional name: Its content role or attachment is not identified beyond the draw offset
 // FUN_00415B30
-void FUN_00415b30(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawAntiqueTradeSideScrollwork(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     fclDrawPackSprite(x + 0x191, y + 0x96, depth, alpha, 100, 0);
 }
 
 // FUN_00415B70
-void FUN_00415b70(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
+void fclShopBgDrawAntiqueFusionConfirmScrollwork(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
     fclDrawPackSprite(x + 0x160, y + 0x5c, depth, alpha, 0x69, 0);
     fclDrawPackSprite(x + 0x160, y + 0x5c, depth, alpha, 0x6a, 0);
@@ -1874,14 +1884,14 @@ void FUN_00415b70(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s3
 
 /* Draw the antique shop's three background layers. */
 // FUN_00415C30
-u32 FUN_00415c30(FclShopBgManager *title, FclShopBgLayer *row)
+u32 fclShopBgDrawAntiqueBackdropGroups(FclShopBgManager *title, FclShopBgLayer *row)
 {
     FclShopBgModeDrawWork *work = row->extra;
-    FclShopBgDrawCallback layoutA[1] = {FUN_004154e0};
-    FclShopBgDrawCallback layoutB[2] = {FUN_00415650, FUN_004157c0};
-    FclShopBgDrawCallback layoutC[3] = {FUN_00415880, FUN_00415a70, FUN_00415b30};
-    FclShopBgDrawCallback layoutD[1] = {FUN_00415b70};
-    FclShopBgDrawCallback layoutE[2] = {FUN_00415880, FUN_00415a70};
+    FclShopBgDrawCallback layoutA[1] = {fclShopBgDrawAntiqueMenuShadedPanels};
+    FclShopBgDrawCallback layoutB[2] = {fclShopBgDrawAntiqueFusionShadedPanels, fclShopBgDrawAntiqueFusionSpiralBackdrop};
+    FclShopBgDrawCallback layoutC[3] = {fclShopBgDrawAntiqueTradeShadedPanels, fclShopBgDrawAntiqueTradeSpiralBackdrop, fclShopBgDrawAntiqueTradeSideScrollwork};
+    FclShopBgDrawCallback layoutD[1] = {fclShopBgDrawAntiqueFusionConfirmScrollwork};
+    FclShopBgDrawCallback layoutE[2] = {fclShopBgDrawAntiqueTradeShadedPanels, fclShopBgDrawAntiqueTradeSpiralBackdrop};
     FclShopBgDrawCallbacks layouts[5] = {{NULL, 1}, {NULL, 2}, {NULL, 3}, {NULL, 1}, {NULL, 2}};
     FclShopBgDrawCallback *draw;
     s32 count;

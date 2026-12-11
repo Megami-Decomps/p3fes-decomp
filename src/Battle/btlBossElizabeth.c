@@ -459,7 +459,7 @@ s16 btlBossGetStateAnimation(BtlUnit* unit, u16* flags)
 }
 
 // FUN_002F9690
-s16 func_002f9690(BtlUnit* unit)
+s16 btlBossGetEnemySkillLeadBlendFrames(BtlUnit* unit)
 {
     u16 encounterId;
     encounterId = btlBossGetEncounterId();

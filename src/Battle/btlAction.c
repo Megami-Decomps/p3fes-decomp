@@ -2372,7 +2372,7 @@ void btlActionUpdateStateReady(BtlAction* action)
         /* fall through */
     case BTL_COMMAND_SUMMON:
         btlTargetCalcActionResults(action);
-        if (gBtlSkillTable[action->target.specificId].unk_24 == 10) {
+        if (gBtlSkillTable[action->target.specificId].specialRule == 10) {
             btlActionSetState(action, BTLACTION_STATE_PACKET);
         } else if (action->unk_d8 == 0) {
             if (btlActionShouldMoveToTarget(action) != 0) {
@@ -3843,7 +3843,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
                 btlPacketRegister(packet, BTLPACKET_TYPE_1);
             }
             if (actorKind == 1) {
-                blendFrames = func_002f9690(action->unit);
+                blendFrames = btlBossGetEnemySkillLeadBlendFrames(action->unit);
                 if (blendFrames == -1) {
                     blendFrames = 6;
                 }
@@ -7336,7 +7336,7 @@ void btlActionUpdateStateExit(BtlAction* action)
                     }
                 }
                 if (found != NULL) {
-                    found->unk_0a &= ~1;
+                    found->battleParticipationFlags &= ~1;
                 }
                 datCalcClearBadStatus(unit->datUnit, ~(UNIT_BADSTATUS_POISON | UNIT_BADSTATUS_DEAD));
                 datCalcClearAllBuffs(unit->datUnit);
