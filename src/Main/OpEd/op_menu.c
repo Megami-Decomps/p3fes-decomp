@@ -30,7 +30,7 @@ typedef struct OpMenuFrame
 typedef struct OpMenuItem
 {
     s32 state;                // 0x00. 0 = selected, 8 = idle
-    s32 deselectFrame;               // 0x04 // Provisional name: an earlier reading called it the highlight or appear animation frame so it is only certain that it counts 0 to 16 and drives the cross fade
+    s32 deselectFrame;               // 0x04
     u8 pad_08[8];
     BcmPanelSlot sprites[3];  // 0x10
 } OpMenuItem;
@@ -55,11 +55,11 @@ typedef struct OpMenuWork
     u32 flags;                    // 0x00
     u8 pad_04[0xc];
     BcmPanelSlot sprites[9];      // 0x10
-    s32 bgClocks[3];               // 0x910 // Provisional name: the names of clocks that drive animations of unknown quads only say they are wrap around counters and not what each one moves
+    s32 bgClocks[3];               // 0x910
     s32 entranceFrame;            // 0x91c. Entrance animation frame 0..0x50 (flag 4); drives every sprite's slide and fade
     BcmPanelSlot titleSprite;     // 0x920
     RwIm2DVertex triangle[3];    // 0xa20. Corners of the fade bar
-    s32 clocks[6];               // 0xae0 // Provisional name: the six counters have different uses so one name only says they are per frame clocks and index 5 is really the 40 frame intro counter
+    s32 clocks[6];               // 0xae0
     s32 selected;                 // 0xaf8
     u8 pad_afc[4];
     OpMenuItem items[4];          // 0xb00

@@ -83,7 +83,7 @@ typedef struct FrFontGlyphLayout {
  * frFontAppendList links destination->next (0x28) to the newer head and head->prev (0x24) to
  * the older tail, so a setter called with the newest line follows `prev` back to the head. */
 typedef struct FrFontLineLayout {
-  u16 revealStep;                      /* 0x00 */ // Provisional name: step names a threshold the previous glyph alpha must reach before this glyph starts more than a step size
+  u16 revealStep;                      /* 0x00 */ // Provisional name: whether 32 is the threshold or a step; only one value occurred
   u8 revealSpeed;                 /* 0x02 reveal speed: a glyph fades in by (speed << 5) / (advance + spacing) alpha per frame, 255 = at once
                                      (frFontStepNodeIntensity; frFontSetListMode stores it) */
   s8 spacing;                     /* 0x03 per-glyph spacing (FrFontNode called it line_height) */
@@ -104,10 +104,10 @@ typedef struct FrFontLineLayout {
   struct FrFontLineLayout *prev;  /* 0x24 */
   struct FrFontLineLayout *next;  /* 0x28 */
   struct FrFontLineLayout *line;  /* 0x2c */
-  u32 waitTag;               /* 0x30 caller that issued the text command */ // Provisional name: the old name said it is the caller that issued the command but every reader switches on the wait token so the name follows the readers
+  u32 waitTag;               /* 0x30 caller that issued the text command */ // Provisional name: the old name said it is the caller that issued the command but every reader switches on the wait token so the name follows the readers | runev1 run, still open: other tokens than the four wait tags
   s32 commandPending;             /* 0x34 pending text command */
   s32 commandChanged;             /* 0x38 a pending command was overridden */
-  s32 waitFrames;               /* 0x3c value supplied by the text command */ // Provisional name: waitFrames is the common case and not the only one since 65535 is compared in the 0xf117 path and minus one means a voice end
+  s32 waitFrames;               /* 0x3c value supplied by the text command */
   s32 enabled;                    /* 0x40 */
 } FrFontLineLayout;
 

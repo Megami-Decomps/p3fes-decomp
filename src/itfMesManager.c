@@ -142,7 +142,7 @@ u32 itfMesCmdWindowShowMessage(void)
 /* Script command 38 handler: shows one message in the type-6 box (window preset 6, flag 0x200000; the row's font
  * list gets font slot 0, palette 0 and reveal speed 0x20), then closes the window itself (row state -1 -> close,
  * -2 -> wait until closed) and restores the type-4 preset. */
-// Provisional name: command 38 -> this handler is confirmed in gScrCmdTable (my own read), but 'Popup' is the lane's word for the type-6 box (ITF_MES_WINDOW_POPUP in the tree's enum)
+// Provisional name: the function may serve only other message kinds (the shots have the Fuuka support line, the wheel and the banner)
 // FUN_003A2260
 u32 itfMesCmdWindowShowPopup(void)
 {
@@ -407,7 +407,7 @@ u32 itfMesCmdWindowBindChoiceButton(void)
   return 1;
 }
 /* Makes one of an entry's four message slots the active message object, keeping the previous flags and box. */
-// Provisional name: role read from the body and callers (Makes one of an entry's four message slots the active message object ...), no retail string names it, never executed in the 96 traced runs
+// Provisional name: the function may serve only other message kinds (the shots have the Fuuka support line, the wheel and the banner)
 // FUN_003A2C90
 ItfMesSlot* itfMesMngActivateSlot(ItfMesEntry* entry, s32 slotIndex)
 {
@@ -1367,7 +1367,6 @@ u32 itfMesMngGetRecordCount(s32 windowIndex)
 #undef frFontSetListRevealStep
 #undef frFontSetListSlot
 #undef frFontSetListPalette
-// Provisional name: role read from the body and callers (Sets reveal mode, step, font slot and palette of the row text), no retail string names it
 // FUN_003A5210
 void itfMesMngStyleRowText(s32 index, s32 slot, u8 effect, u8 flags, s32 nodeId)
 {
@@ -1379,7 +1378,7 @@ void itfMesMngStyleRowText(s32 index, s32 slot, u8 effect, u8 flags, s32 nodeId)
     frFontSetListSlot(list, slot);
     frFontSetListPalette(list, effect & 0xff);
 }
-// Provisional name: role read from the body and callers (Builds the text list of a record with the window's variable slots ...), no retail string names it
+// Provisional name: the function may serve only other message kinds (the shots have the Fuuka support line, the wheel and the banner)
 // FUN_003A52C0
 FrFontLineLayout* itfMesMngBuildRecordTextWithSlots(s32 x, s32 y, f32 scale, u32 color, s32 style, s32 effect, s32 handle, s32 recordIndex)
 {
@@ -1422,13 +1421,13 @@ FrFontLineLayout* itfMesMngBuildRecordText(s32 x, s32 y, f32 scale, u32 color, s
     frFontSetListColor(list, color);
     return list;
 }
-// Provisional name: role read from the body and callers (Builds the font list for a record's text with default flags), no retail string names it
+// Provisional name: role read from the body and callers (Builds the font list for a record's text with default flags), no retail string names it | runev1 run, still open: a stall does not show what it builds
 // FUN_003A5540
 FrFontLineLayout* itfMesMngBuildRecordTextSimple(s32 x, s32 y, f32 scale, u32 color, s32 style, s32 effect, s32 handle, s32 recordIndex)
 {
     return itfMesMngBuildRecordText(x, y, scale, color, style, effect, 0, handle, recordIndex);
 }
-// Provisional name: role read from the body and callers (Draws the first text of a record for one frame), no retail string names it
+// Provisional name: the function may serve only other message kinds (the shots have the Fuuka support line, the wheel and the banner)
 // FUN_003A5570
 FrFontLineLayout* itfMesMngDrawRecordText(s32 x, s32 y, f32 scale, u32 color, s32 style, s32 effect, u32 flags, s32 handle, s32 recordIndex)
 {
@@ -1452,7 +1451,6 @@ FrFontLineLayout* itfMesMngDrawRecordText(s32 x, s32 y, f32 scale, u32 color, s3
     return 0;
 }
 /* Draws one or two stacked record texts for one frame. */
-// Provisional name: role read from the body and callers (Draws one or two stacked record texts for one frame), no retail string names it
 // FUN_003A56F0
 FrFontLineLayout* itfMesMngDrawRecordTextPair(s32 x, s32 y, f32 scale, u32 color, s32 style, s32 effect, u32 flags, s32 handle, s32 recordIndex, s32 secondHandle, s32 secondRecordIndex)
 {

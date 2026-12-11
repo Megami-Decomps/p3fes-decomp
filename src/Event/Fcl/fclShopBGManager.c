@@ -316,7 +316,6 @@ static inline void fclShopBgIconFadeOut(FclShopBgIcon *icon)
 /* BG layer step of the police box's four fading icons.
  * Row of the police-box layout (sFclShopBgDefsWeapon[0]): four icons with fade-in / fade-out flags
  * (FclShopBgIconWork). */
-// Provisional name: the on-screen element of this BG layer (name tiles / badges) is read from sprite ids and one picture
 // FUN_004113F0
 u32 fclShopBgAdvanceWeaponNameTiles(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message)
 {
@@ -401,7 +400,6 @@ u32 fclShopBgAdvanceWeaponNameTiles(u32 unused, FclShopBgObject *object, const F
 
 /* Draw the police box's four fading icons.
  * Draw callback of the same row: fclDrawPackSprite for sprites 0x61..0x64 at each icon's position and alpha. */
-// Provisional name: the on-screen element of this BG layer (name tiles / badges) is read from sprite ids and one picture
 // FUN_00411710
 u32 fclShopBgDrawWeaponNameTiles(u32 unused0, FclShopBgObject *object)
 {
@@ -443,7 +441,6 @@ static inline void fclShopBgBadgeSet(FclShopBgIcon *icon, s16 x, s16 y, s16 dela
 /* BG layer step of the police box's five drifting badge sprites.
  * Row sFclShopBgDefsWeapon[1] (104 bytes): five badge sprites that begin at set positions, drift by a per-sprite
  * vector scaled by (255 - alpha) and fade out with a sine curve. */
-// Provisional name: the on-screen element of this BG layer (name tiles / badges) is read from sprite ids and one picture
 // FUN_00411790
 u32 fclShopBgAdvanceWeaponBadges(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message)
 {
@@ -567,7 +564,6 @@ u32 fclShopBgAdvanceWeaponBadges(u32 unused, FclShopBgObject *object, const FclS
 #pragma opt_propagation off
 /* Draw the police box's drifting badge sprites.
  * Draw callback of that row: sprites {103, 102, 102, 104, 104} scaled 1.07 (fclDrawPackSpriteExKeepStates). */
-// Provisional name: the on-screen element of this BG layer (name tiles / badges) is read from sprite ids and one picture
 // FUN_00411EE0
 u32 fclShopBgDrawWeaponBadges(u32 unused, FclShopBgObject *object)
 {
@@ -1221,7 +1217,6 @@ u32 fclShopBgDrawAntiqueTitleGlyphs(u32 unused, FclShopBgObject *object)
 
 // W418 negative: declaring fGpffffad18 extern instead of defining it left nd356/obj532 unchanged (window 560); neutral and rejected.
 /* BG layer step of the antique shop's spinning emblem. */
-// Provisional name: the on-screen element of this BG layer (name tiles / badges) is read from sprite ids and one picture
 // FUN_004138E0
 u32 fclShopBgAdvanceAntiqueSpin(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message)
 {
@@ -1282,7 +1277,6 @@ u32 fclShopBgAdvanceAntiqueSpin(u32 unused, FclShopBgObject *object, const FclSh
 
 #pragma push
 #pragma opt_propagation off
-// Provisional name: the on-screen element of this BG layer (name tiles / badges) is read from sprite ids and one picture
 // FUN_00413B10
 u32 fclShopBgDrawAntiqueSpin(u32 unused0, FclShopBgObject *object)
 {
@@ -1488,7 +1482,7 @@ void fclShopBgDrawAntiqueFusionBaseItemHeading(FclShopBgManager *title, FclShopB
     fclDrawPackSprite(x - 6, y - 10, 0.0f, alpha, 0x29, 0);
 }
 
-// Provisional name: Which adjacent panel the flourish adorns is unverified; "Right" describes the pack offsets
+// Provisional name: where the right flourish sits; the shots were taken at fixed flips of the route
 // FUN_004141E0
 void fclShopBgDrawAntiqueFusionBaseRightFlourish(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
@@ -1497,7 +1491,6 @@ void fclShopBgDrawAntiqueFusionBaseRightFlourish(FclShopBgManager *title, FclSho
 }
 
 
-// Provisional name: "Lower" is relative placement, not a named control
 // FUN_00414280
 void fclShopBgDrawAntiqueFusionBaseLowerFlourish(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
@@ -1544,7 +1537,7 @@ void fclShopBgDrawAntiqueFusionMaterialHeading(FclShopBgManager *title, FclShopB
     fclDrawPackSprite(x + 0xf8, y - 1, depth, alpha, 0x98, 0);
 }
 
-// Provisional name: the picture role of each antique BG piece (layer / layout / part) is a position name
+// Provisional name: what the piece draws; the layout it belongs to (layer 1 layout 1) was not shown
 // FUN_00414770
 void fclShopBgDrawAntiqueLayer1ItemNameBox(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
@@ -1567,7 +1560,6 @@ void fclShopBgDrawAntiqueFusionCandidateNotch(FclShopBgManager *title, FclShopBg
     fclDrawPackSprite(x + 0xf9, y + 0x11d, depth, alpha, 0x2e, 0);
 }
 
-// Provisional name: The pair is reused in trade at another anchor; which confirm-panel edge it trims is unverified
 // FUN_00414950
 void fclShopBgDrawAntiqueFusionConfirmLowerFlourish(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 alpha, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {
@@ -1828,7 +1820,6 @@ void fclShopBgDrawAntiqueMenuShadedPanels(FclShopBgManager *title, FclShopBgLaye
     fclDrawPackSpriteEx(x, y, (float)depth, (u8)alpha, 0x5a, 0, 0, 0, 0.0f, 2.5f, 2.5f);
     fclDrawPackSpriteEx(x, y + 0xd8, (float)depth, (u8)alpha, 0x5b, 0, 0, 0, 0.0f, 2.5f, 2.5f);
 }
-// Provisional name: Which portion of the fusion background each piece underlays is unverified
 // FUN_00415650
 void fclShopBgDrawAntiqueFusionShadedPanels(FclShopBgManager *title, FclShopBgLayer *row, s32 x, s32 y, s32 depth, s32 fade, s32 flags, s32 part, f32 rotation, f32 scaleX, f32 scaleY)
 {

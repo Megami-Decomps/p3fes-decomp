@@ -1063,7 +1063,7 @@ u32 fclCmbEffCmdPlayAnimation(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     return 1;
 }
 
-// Provisional name: never ran: only the accident script (script 2) queues handler 9, and no route had an accident fusion
+// Provisional name: never ran: only the accident script (script 2) queues handler 9, and no route had an accident fusion | runev1 run, still open: what it does when reached
 // FUN_00419730
 u32 fclCmbEffCmdSetModelIcon(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
@@ -1083,7 +1083,7 @@ u32 fclCmbEffCmdSetModelIcon(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 /* Script command 10: places and scales the fusion result persona model in front of the camera.
  * Places the fused persona's model in front of the camera at (0,0,500) plus its datPsModel offsets, rotated 180
  * degrees and scaled by its datPsModel scale */
-// Provisional name: no retail script uses handler 10 (own decode of the six scripts), so the role is read from the code only
+// Provisional name: no retail script uses handler 10 (own decode of the six scripts), so the role is read from the code only | runev1 run, still open: what it does when reached
 // FUN_00419790
 u32 fclCmbEffCmdPlaceResultModel(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
@@ -1170,7 +1170,7 @@ u32 fclCmbEffCmdFade(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     return 1;
 }
 
-// Provisional name: pool flag bit 2 is called abort from this setter only; no retail script uses handler 14 (own decode of the six scripts: handlers 1-9, 11-13, 15-27 only), so it is a dead handler
+// Provisional name: pool flag bit 2 is called abort from this setter only; no retail script uses handler 14 (own decode of the six scripts: handlers 1-9, 11-13, 15-27 only), so it is a dead handler | runev1 run, still open: what it does when reached
 // FUN_00419B00
 u32 fclCmbEffCmdAbort(FclCmbEffWork *work)
 {
@@ -1264,7 +1264,7 @@ u32 fclCmbEffCmdFadePsModel(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 #pragma push
 #pragma opt_loop_invariants on
 /* measured: fclCmbEffCmdTiltPanelRing nd 642 -> 0 with loop invariants on (centre y/z stay in $f20/$f21 across the calls); RtQuat rotate takes (quat, axis, angle, op), retail loads the pooled angle after the pointers */
-// Provisional name: the body rotates the whole panel ring about X (the tilt axis of command 21) with an angle that ramps 35 -> 55 degrees (sCombineSpinAngle, the tree name says spin) and moves the magic-circle mesh with it; nothing spins; never ran (retail script 0 starts handler 19 at frame 200, which the routes skip with Cross)
+// Provisional name: run (fz-fuse2 / fz-fuse3, no Cross press so script 0 plays): 60 logged calls from flip 1971 = script frame 200 on, one per flip with (work, node ...); what it does on screen was not pictured (the 35 -> 55 degree tilt reading is only the body)
 // FUN_00419F20
 u32 fclCmbEffCmdTiltPanelRing(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
@@ -1322,7 +1322,7 @@ u32 fclCmbEffCmdTiltPanelRing(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 }
 #pragma pop
 
-// Provisional name: never ran: retail script 0 (queued by every fusion) starts handler 20 at frame 110, and the routes press Cross so the skip jumps the frame to 0x563 (frames 1..1378 never run)
+// Provisional name: run (fz-fuse2 / fz-fuse3): one call at flip 1881 = script frame 110 (flip - 1771) with (work, node); the route plays script 0 without Cross; the model animation started by spread was not pictured
 // FUN_0041A2C0
 u32 fclCmbEffCmdPlayAnimBySpread(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
@@ -1355,7 +1355,7 @@ u32 fclCmbEffCmdTiltPanels(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 #pragma push
 #pragma opt_loop_invariants on
 /* measured: fclCmbEffCmdRevealPanels nd 578 -> 0 with loop invariants on (the two centre offsets stay in $f20/$f21 across the calls) */
-// Provisional name: never ran: retail script 0 (queued by every fusion) starts handler 22 at frame 120, and the routes press Cross so the skip jumps the frame to 0x563 (frames 1..1378 never run)
+// Provisional name: run (fz-fuse2 / fz-fuse3): 7 calls in flips 1891-1897 (frame 120, parameter 0x1c, then one per flip); the one-by-one reveal was not pictured
 // FUN_0041A3F0
 u32 fclCmbEffCmdRevealPanels(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
@@ -1408,7 +1408,7 @@ u32 fclCmbEffCmdRevealPanels(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 /* Script command 23: spins the ingredient panels out one after another.
  * Each panel starts at frame 2*i with a sound (1,i,6,3), turns -30 degrees per frame for six frames then hides; ends
  * after 6 + 2*count frames */
-// Provisional name: never ran: retail script 0 (queued by every fusion) starts handler 23 at frame 150, and the routes press Cross so the skip jumps the frame to 0x563 (frames 1..1378 never run)
+// Provisional name: run (fz-fuse2 / fz-fuse3): 11 calls in flips 1921-1931 (frame 150, parameter 0x50, then one per flip); the spin-out was not pictured
 // FUN_0041A730
 u32 fclCmbEffCmdSpinOutPanels(FclCmbEffWork* work, FclCmbEffCmdNode* node)
 {
@@ -1446,7 +1446,7 @@ u32 fclCmbEffCmdSpinOutPanels(FclCmbEffWork* work, FclCmbEffCmdNode* node)
 #pragma push
 #pragma opt_loop_invariants on
 /* measured: fclCmbEffCmdGatherPanels nd 481 -> 0 with loop invariants on (centre y/z stay in $f20/$f21, the swing in $f23/$f22) */
-// Provisional name: never ran: retail script 0 (queued by every fusion) starts handler 24 at frame 382, and the routes press Cross so the skip jumps the frame to 0x563 (frames 1..1378 never run)
+// Provisional name: run (fz-fuse2 / fz-fuse3): 6 calls in flips 2153-2158 (frame 382, parameter 0x1c, then one per flip); the gathering toward the centre was not pictured
 // FUN_0041A900
 u32 fclCmbEffCmdGatherPanels(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
@@ -1489,7 +1489,7 @@ u32 fclCmbEffCmdGatherPanels(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 /* Script command 26: plays the fusion-spread specific effect (GL02..GL06) at the screen centre.
  * Looks up the effect item 0x801 / 0x901 / 0xa01 / 0xb01 / 0xc01 (the GL02..GL06 files) by the fusion spread,
  * positions it at screen (320,214) depth 200 and starts it for `duration` frames */
-// Provisional name: never ran: retail script 0 (queued by every fusion) starts handler 26 at frame 150, and the routes press Cross so the skip jumps the frame to 0x563 (frames 1..1378 never run)
+// Provisional name: what script / spread starts handler 26; the Triangle / Pentagon spreads and the accident script were not run
 // FUN_0041ABC0
 u32 fclCmbEffCmdPlaySpreadEffect(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
@@ -1996,21 +1996,20 @@ RwTexture *fclCmbEffMeshDestroy(FclCmbEffMesh *mesh)
     return texture;
 }
 
-// Provisional name: never ran: the magic-circle mesh item is shown by script 0 commands at frame 200 (own decode), which the routes skip with Cross
+// Provisional name: run (fz-fuse2): 60 logged calls from flip 1971 = frame 200, one per flip with (mesh 0x125f700, vector, 2, 0) next to MeshTransform / MeshSetColor / MeshDraw (the magic-circle mesh); the translation values and the picture were not read
 // FUN_0041BEB0
 void fclCmbEffMeshTranslate(FclCmbEffMesh *mesh, const RwV3d *translation, RwOpCombineType combineOp)
 {
     RwMatrixTranslate(mesh->matrix, translation, combineOp);
 }
 
-// Provisional name: never ran: the magic-circle mesh item is shown by script 0 commands at frame 200 (own decode), which the routes skip with Cross
+// Provisional name: run (fz-fuse2): 60 logged calls from flip 1971 = frame 200, one per flip with (mesh 0x125f700, matrix buffer, 0, 0) beside the other mesh calls; the matrix contents were not read
 // FUN_0041BEE0
 void fclCmbEffMeshTransform(FclCmbEffMesh *mesh, const RwMatrix *transform, RwOpCombineType combineOp)
 {
     RwMatrixTransform(mesh->matrix, transform, combineOp);
 }
 
-// Provisional name: never ran: the magic-circle mesh item is shown by script 0 commands at frame 200 (own decode), which the routes skip with Cross
 // FUN_0041BF10
 void fclCmbEffMeshSetColor(FclCmbEffMesh *mesh, u32 rgba)
 {
@@ -2032,7 +2031,7 @@ void fclCmbEffMeshSetColor(FclCmbEffMesh *mesh, u32 rgba)
 }
 
 /* W420 negative: post-match declaration/callback-order probes stayed nd7/object448/window448/rate0.015625; pointer declaration nd11/object448/window448/rate0.024554; third local placement nd8/object448/window448/rate0.017857; while spelling grew nd86/object456/window448/rate0.188596; reverted. */
-// Provisional name: never ran: the magic-circle mesh item is shown by script 0 commands at frame 200 (own decode), which the routes skip with Cross
+// Provisional name: run (fz-fuse2): 60 logged calls from flip 1971 = frame 200, one per flip with (mesh 0x125f700, 1, 421fffcc, 421fffcc) next to the other mesh calls; the additive texturing and the picture were not checked
 // FUN_0041BF80
 void fclCmbEffMeshDraw(FclCmbEffMesh *mesh)
 {

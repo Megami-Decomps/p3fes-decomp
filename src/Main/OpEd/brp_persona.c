@@ -118,7 +118,6 @@ void brpPersonaSetStateBit8(void)
     work->flags &= ~4u;
 }
 
-// Provisional name: the birth / evolution step is read from the body and its callers (Sets the persona status window's state bit 2 (tracked in the ...), the function never ran in the traced routes
 // FUN_00276ba0
 void brpPersonaSetStateBit2(void)
 {
@@ -130,7 +129,6 @@ void brpPersonaSetStateBit2(void)
     work->flags |= 2;
 }
 
-// Provisional name: the birth / evolution step is read from the body and its callers (Clears the persona status window's state bit 2), the function never ran in the traced routes
 // FUN_00276c30
 void brpPersonaClearStateBit2(void)
 {

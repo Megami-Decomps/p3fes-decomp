@@ -3572,7 +3572,7 @@ void Y_StParts_DrawSprite2(KwlnTask *task, char frame, f32 x, f32 y, f32 alpha, 
 }
 
 /* Fade in one block tab picture of the Terminal Point screen; returns 1 while the fade runs. */
-// Provisional name: 'BlockTab': the six slots of gYStratumCfg = the six Tartarus block tabs is the earlier lane's reading
+// Provisional name: the 'block tab' reading: the six slots are not the visible tabs; it may draw only for a new block (newBlockFlag)
 // FUN_0044A420
 s8 Y_StParts_DrawBlockTabFadeIn(KwlnTask *task, s32 blockSlot, s16 fadeFrames)
 {
@@ -6107,7 +6107,6 @@ u32 Y_StParts_PlanEneRoute(char slot, char goalX, char goalY, YVec3f goalPos, ch
     return 0;
 }
 
-// Provisional name: 'OpenField': dispatches mode 3 / 4 to the applied ...PursuitModeOpenField / ...WanderModeOpenField and clears the mover for mode 5; never ran
 // FUN_00454110
 void Y_StParts_UpdateEneThinkOpenField(KwlnTask *task)
 {
@@ -7635,7 +7634,7 @@ u32 Y_StParts_AreKyotoNpcsIdle(void)
     return 1;
 }
 
-// Provisional name: 'PauseWaypoint': a membership test in sAcceptedValueLists[row] (values 15,31 / 0 / 4..15,29 / 0); what the list members mean was not logged
+// Provisional name: 'PauseWaypoint': a membership test in sAcceptedValueLists[row] (values 15,31 / 0 / 4..15,29 / 0); what the list members mean was not logged | runev1 run, still open: what the list members (15,31 / 0 / 4..15,29 / 0) mean
 // FUN_00458A80
 #pragma push
 #pragma opt_loop_invariants on

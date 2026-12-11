@@ -207,7 +207,7 @@ KwlnTask* K_Encount_FindTaskOfUnit(FldUnit* unit)
 
 // Retail offsets 0x00-0x4a8 reconstruct unit registration, facing rotation,
 // field updates, and active-count aggregation; 1196 of 1200 bytes are implemented.
-// Provisional name: 'Join': the body appends party/enemy units to an existing skirmish task but never ran; the role of the owner task is read from callers only
+// Provisional name: run (fnsit over 8 logs, 86 calls): it did run and only at the first flip of a field skirmish task battle(kosaka) (gE2 2264, 3319, 4514 ...), i.e. units are appended while the task is set up; a unit joining an already running skirmish was not seen
 // FUN_001d8e60
 u32 K_Encount_JoinBattleTask(KwlnTask* owner, FldUnit* pc, FldUnit* ec)
 {

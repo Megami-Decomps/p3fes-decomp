@@ -307,7 +307,7 @@ void sflEffIconDestroy(void* work)
  * a +-150 cube around the camera, white colours, texture mdlEffectGetTexture(1)); prints 'sfl_eff: max %d' (retail
  * debug string; the value is a field of the plugin node).
  * r2 attack run: runs once at flip 3257, with the card scene's setup. */
-// Provisional name: builds the 128-sprite particle atomic (positions random in a +-150 cube, texture mdlEffectGetTexture(1)); 'Icon' wording; the string 'sfl_eff: max %d' is retail
+// Provisional name: whether the background cards are built here at all (bpTexSetQuadRotated removal hides them)
 // FUN_002496E0
 #pragma opt_loop_invariants on
 void sflEffIconBuild(void* work)
@@ -443,7 +443,7 @@ void sflEffIconBuild(void* work)
     icon->flags |= 1;
 }
 /* measured: sflEffIconUpdate 9 -> 0 edits with opt_loop_invariants on (the file-scope `on` above applies; a preceding `off` had been turned on for it by mistake). */
-// Provisional name: moves the particles with the main camera and fades them by distance (wraps at +-150); 'Icon' wording
+// Provisional name: either it does not draw (state / bookkeeping) or the shots missed it
 // FUN_00249C10
 void sflEffIconUpdate(void* work)
 {
@@ -573,7 +573,7 @@ void sflEffIconUpdate(void* work)
 
 
 
-// Provisional name: sets the render states and calls the object's render when flag 1 is set; 'Icon' wording
+// Provisional name: sets the render states and calls the object's render when flag 1 is set; 'Icon' wording | runev1 run, still open: where the effect icon appears (not in these shots)
 // FUN_0024A180
 void sflEffIconDraw(BpeIconWork* work)
 {

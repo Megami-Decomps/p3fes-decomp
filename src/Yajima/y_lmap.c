@@ -102,7 +102,7 @@ typedef struct YLmapMenuWork
     MaestroRenderNode* sprite[25]; /* 0xcc */
     MaestroRenderNode* cellFront[6]; /* 0x130 */
     MaestroRenderNode* cellBack[6];  /* 0x148 */
-    s16 slideInFrame;                /* 0x160 */ // Provisional name: the name word 'slideInFrame' (role read from the uses; no retail or traced witness of the values)
+    s16 slideInFrame;                /* 0x160 */
     s16 unused0162;                       /* 0x0162. unused: written 0 by Y_Misc_UpdateLMapMenuProcTask state 2, never read */
     s16 alpha;                  /* 0x164 */
     YLmapMenuAnim anim[6];      /* 0x166 */

@@ -528,7 +528,6 @@ void bpTexSetQuadCornerColors(void* destination, const BpTexColor* colors)
 /* Place a quad around a centre, rotated to a direction vector.
  * Rotates the quad corners (sine/cosine of the angle of the direction vector, atan via x0052ea18) around the centre
  * with the given size. */
-// Provisional name: rotation by the direction vector's angle (atan, sin, cos) around a centre
 // FUN_0021e170
 void bpTexSetQuadRotated(void* destination,
                    const f32* center,
@@ -602,7 +601,7 @@ void bpTexSetQuadRotated(void* destination,
 
 /* Initialise a quad from a frame with a flip/orientation mode.
  * Like bpTexSetQuadFrame with a mode that selects flipped UV orders and colours (via bpTexGetFrameUvMode). */
-// Provisional name: the mode argument (0..7: mirrored UV/colour orders) is not named
+// Provisional name: ablation: only banner-a changes (x 200-423, y 104-113, 1,933 px): the thin dark bar joining the two diamond end caps under the 'Strike Attack' banner vanishes and the right cap sits elsewhere; the function has 37 callers and the 0..7 mode values (mirrored UV / colour orders) are not named or read per caller
 // FUN_0021e380
 void bpTexSetQuadFrameMode(void* destination, void* frameData, u32 mode)
 {

@@ -177,7 +177,6 @@ typedef struct FclTitleRibbonState {
 /* measured: 0040F030 nd 455 -> 0; preserve the per-mode placement indexing. */
 #pragma push
 #pragma opt_loop_invariants on
-// Provisional name: one strip implementation serves three shops (sFclShopBgDefsWeapon / Accessory / Drugstore rows) with different sprites (0x65 police, 0x62 Be Blue V, 0x56..0x59 pharmacy); "ribbon" (police tape) is picture-verified for the police box only and may be capsules / discs elsewhere
 // FUN_0040F030
 u32 fclShopBgAdvanceScrollStrip(FclShopBgManager *work, FclShopBgLayer *row, const FclShopBgEvent *event)
 {
@@ -288,7 +287,6 @@ u32 fclShopBgAdvanceScrollStrip(FclShopBgManager *work, FclShopBgLayer *row, con
 
 /* Draw the shop's two ribbon sprites.
  * Draws sprites by mode ({0x65, 0x62, 0x56}, four sprites 0x56..0x59 for mode 2) at each part's position and alpha. */
-// Provisional name: draws the two strip parts with a per-shop sprite (0x65 / 0x62 / 0x56..0x59); the role word is unconfirmed outside the police box
 // FUN_0040F430
 u32 fclShopBgDrawScrollStrip(FclShopBgManager* work, FclShopBgLayer* row)
 {
@@ -331,7 +329,6 @@ typedef struct FclSpriteAnimatedState {
 #pragma push
 #pragma opt_loop_invariants on
 /* BG layer step of the accessory shop's five animated parts. */
-// Provisional name: what the layer shows on screen is not confirmed by a render of that layer
 // FUN_0040F5D0
 u32 fclShopBgAdvanceAccessoryLogo(FclShopBgManager* unused, FclShopBgLayer* row, const FclShopBgEvent* event)
 {
@@ -459,7 +456,6 @@ u32 fclShopBgAdvanceAccessoryLogo(FclShopBgManager* unused, FclShopBgLayer* row,
 #pragma pop
 #pragma opt_loop_invariants reset
 
-// Provisional name: the on-screen element of this BG layer (logo / discs) is read from sprite ids and one picture
 // FUN_0040FAB0
 u32 fclShopBgDrawAccessoryLogo(FclShopBgManager* unused, FclShopBgLayer* row)
 {

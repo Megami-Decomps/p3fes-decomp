@@ -1181,7 +1181,7 @@ u32 fclCombineRollAccident(s32 accidentMode)
 #pragma pop
 
 /* Copies the base fusion's inherited skills onto an accident/Wild Card result persona. */
-// Provisional name: never executed: only fusion accidents and Wild Cards call it
+// Provisional name: never executed: only fusion accidents and Wild Cards call it | runev1 run, still open: what it does when reached
 // FUN_003D6E60
 s32 fclCombineCarryInheritedSkills(FclCombineResult* result, FclCombineResult* source)
 {

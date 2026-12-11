@@ -2758,7 +2758,7 @@ void btlBossCameraInitStateSkillExecPc(BtlCamera *camera)
 #pragma push
 #pragma opt_scalarize off
 /* Build the boss SKILL_EXEC_EC camera key frames. */
-// Provisional name: 'SkillExecEc': boss SKILL_EXEC_EC frames; 122 lines, tail skimmed
+// Provisional name: 'SkillExecEc': boss SKILL_EXEC_EC frames; 122 lines, tail skimmed | runev1 run, still open: the key frames; 'Ec' = enemy side
 // FUN_002e7db0
 void btlBossCameraBuildSkillExecEcFrames(BtlCamera *camera)
 {
@@ -6228,7 +6228,7 @@ void btlBossUpdateUnit1A8(BtlUnit* unit)
 u32 btlBoss1A8SummonSceneAUpdate(BtlAction* action);
 void btlBoss1A8SummonSceneBInit(BtlAction* action);
 u32 btlBoss1A8SummonSceneBUpdate(BtlAction* action);
-// Provisional name: the scene is queued from the generic AI command SetSummonSkillAction for the summon skills 0x68 / 0x132 (not gated by encounter; the proposal's own description lists Priestess too); the 1A8 attribution rests on the address block and on the forced 0x1a8 run only (no Priestess 0x1a0 run was forced)
+// Provisional name: run: called once (flip 1780) in the forced 0x1a8 run and in none of the other eight forced boss runs (0x1a0, 0x1a4-0x1aa, 0x1ac); the only caller is the generic AI command (btlAIScript.c:5524) for the summon skills 0x68 / 0x132 so the scene is not gated by encounter in the code; a boss that never cast the summon skill in a short run proves nothing about 1A8-only
 // FUN_002efc90
 void btlBoss1A8QueueSummonSceneA(BtlAction* action)
 
@@ -6297,7 +6297,7 @@ u32 btlBoss1A8UpdateStatueOnPacket(void* data)
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 /* Init of summon voice scene A. */
-// Provisional name: the scene is queued from the generic AI command SetSummonSkillAction for the summon skills 0x68 / 0x132 (not gated by encounter; the proposal's own description lists Priestess too); the 1A8 attribution rests on the address block and on the forced 0x1a8 run only (no Priestess 0x1a0 run was forced)
+// Provisional name: run: called once (flip 1785, five flips after the queue call, same action) in the forced 0x1a8 run only; same open point as btlBoss1A8QueueSummonSceneA (the 1A8 infix rests on this one encounter)
 // FUN_002efe50
 void btlBoss1A8SummonSceneAInit(BtlAction* action)
 {
@@ -6470,7 +6470,7 @@ void btlBoss1A8SummonSceneAInit(BtlAction* action)
 }
 #pragma pop
 
-// Provisional name: the scene is queued from the generic AI command SetSummonSkillAction for the summon skills 0x68 / 0x132 (not gated by encounter; the proposal's own description lists Priestess too); the 1A8 attribution rests on the address block and on the forced 0x1a8 run only (no Priestess 0x1a0 run was forced)
+// Provisional name: run: one call (flip 1786) returning 1 in the forced 0x1a8 run only; body waits for the action's packets (btlPacketFindFirstByActionUID) and releases the selected units when none are left; same open point as the queue function
 // FUN_002f0580
 u32 btlBoss1A8SummonSceneAUpdate(BtlAction* action)
 {

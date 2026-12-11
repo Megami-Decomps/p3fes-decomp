@@ -1952,7 +1952,6 @@ void datSetSocialLinkLastMetDay(s16 socialLink, s16 day)
 
 /* Days since a social link was last met: 0 when never, else the current day count minus the stored day (asserts it is
  * not negative). */
-// Provisional name: the day base: whether the value is days since Apr 5 minus lastMetDay exactly (no run printed or compared a value)
 // FUN_0016e850
 s32 datGetDaysSinceSocialLinkMet(s16 socialLink)
 {
@@ -4126,7 +4125,7 @@ static inline bool datSocialLinkHasPendingFlag(s32 socialLink)
     return datIsFlagSet(socialLink + FLG_COMU_PENDING_BASE) == 1;
 }
 
-// Provisional name: the word 'Pending': that flag bank 0x920 means 'about to reverse' is inferred from its callers, not seen set
+// Provisional name: that flag bank 0x920 means 'about to reverse' (never seen set)
 // FUN_001717C0
 s32 datIsSocialLinkReversedOrPending(s32 socialLink)
 {
@@ -4481,7 +4480,7 @@ u16 datGetSocialLinkStatusAndDate(s32 socialLink, s32* outDate)
     return block->status[socialLink];
 }
 
-// Provisional name: that flag bank 0x940 is the game's 'broken' state (named from FLG_COMU_REQ_BREAK_LINK and one forum report), not another state
+// Provisional name: that flag bank 0x940 is the game's 'broken' state (named from FLG_COMU_REQ_BREAK_LINK and one forum report), not another state | runev1 run, still open: that bank 0x940 is the game's 'broken' state
 // FUN_00172160
 s32 datIsSocialLinkBroken(s32 socialLink)
 {
@@ -4683,7 +4682,7 @@ s32 datHasPendingSocialLinkRankUp(s32 socialLink)
     return false;
 }
 
-// Provisional name: whether 'valid' means 'in use', the all-0 / all-0xff placeholder test is read from the body and the caller names the parameter a prompt
+// Provisional name: whether 'valid' means 'in use', the all-0 / all-0xff placeholder test is read from the body and the caller names the parameter a prompt | runev1 run, still open: the placeholder (false) case
 // FUN_00172750
 s32 datIsComuEventRecordValid(const DatSocialEventRecord* record)
 {
@@ -4793,7 +4792,7 @@ void datSetPendingComuEvent(const ComuSasoiCandidate* values)
     K_Assert(__FILE__, 0xC9C);
 }
 
-// Provisional name: that event_1e4 is the 'pending' event record (named from FLG_COMU_EVENT_SET and the timer sequence), the body only returns its address
+// Provisional name: run: returns SOCIAL_LINK_BLOCK+0x1e4 and the record holds {0x10008, 3, ...} (link 8) during Mitsuru's rank-up scene (c2-slmit flip 15256), but only one filled snapshot was taken: that the record is 'pending' (set while an event waits, empty otherwise) and not simply 'current' is not shown
 // FUN_00172990
 ComuSasoiCandidate* datGetPendingComuEvent(void)
 {
@@ -5055,7 +5054,6 @@ void datScheduleComuEvent(s32 month, s32 day, const ComuSasoiCandidate* values, 
     datAddSocialLinkDate(packed);
 }
 
-// Provisional name: the word 'Second': that event_248 is the 'second' pending event (named from its two writers, not from a displayed result)
 // FUN_00172C50
 u8* datGetSecondComuEvent(s16* outValue)
 {

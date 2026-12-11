@@ -299,7 +299,7 @@ void baiMainDraw(void)
 
 /* Begin the battle intro effect for a mode.
  * Sets up the effect quads for mode 0 (417x250 raster layout) or 1 (428x256) from bpResGetIntroRaster(mode). */
-// Provisional name: 'intro effect' reading of the bai unit and what modes 0/1 mean (417x250 vs 428x256 layout)
+// Provisional name: whether it draws (the effect may only appear in other battle starts - ambush / first-strike - or inside the unit-load fade that the shots miss)
 // FUN_0024CF00
 void baiMainBegin(s32 mode)
 {

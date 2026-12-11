@@ -398,7 +398,6 @@ void* btlBossGetPakFile(u16 index)
     return H_Cdvd_ArchiveGetFile(gBtl->bossPakCdvd, index, &fileSize);
 }
 
-// Provisional name: 'FirstPakFile': returns file 0 of the loaded boss archive; its role (sound stream data of every boss scene) is only read from callers
 // FUN_002f8810
 void* btlBossGetFirstPakFile()
 {
@@ -732,7 +731,7 @@ u32 btlBossUnitIsBoss(BtlUnit* unit)
     return result;
 }
 
-// Provisional name: a retail stub returning 0: the 'unit position override' role word is the caller's (btlUnitGetHomeAndFocus tests `!= 1`)
+// Provisional name: run: returns 0 in all 16 forced encounters that ran (0x1a0-0x1ae, 0x1c8), 80+ calls; the body is a stub returning 0 (both arguments unused), so the 'unit position override' word is only the caller's reading (btlUnitGetHomeAndFocus tests != 1) and a run cannot show more
 // FUN_002f8ea0
 u32 btlBossGetUnitPositionOverride(BtlUnit* unit, RwV3d* target)
 {

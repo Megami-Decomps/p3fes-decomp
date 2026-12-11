@@ -832,16 +832,16 @@ void brpParamDisableSkillCursor(void)
     gBrpParamWork->flags &= ~0x20u;
 }
 
-// Provisional name: never ran; stores cursorCol/cursorRow (the tree's field names) of the cursor cell
+// Provisional name: ran 4 times under task persona grow (m-vfuse 3929, 4277; m-vspec 6454, 6950); the arguments were not logged; the parameters are named after the body (the first is stored into cursorCol, the second into cursorRow) while the brp_seq.c callers pass (work->cursorRow, 0 or 1 or work->cursorColumn) from the BrpSeqWork cursor, so either the BrpSeqWork or the BrpParamWork field names are swapped relative to the screen
 // FUN_00279890
-void brpParamSetCursor(u32 a, u32 b)
+void brpParamSetCursor(u32 column, u32 row)
 {
     BrpParamWork* work;
 
     K_ASSERT(gBrpParamWork != NULL, 0x61);
     work = (BrpParamWork*)gBrpParamWork;
-    work->cursorCol = a;
-    work->cursorRow = b;
+    work->cursorCol = column;
+    work->cursorRow = row;
 }
 
 // Provisional name: never ran; flag 0x40 makes the draw skip everything

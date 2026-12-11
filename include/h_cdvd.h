@@ -68,7 +68,7 @@ typedef struct HCdvdCache
 void H_Cdvd_Noop();
 void H_Cdvd_Init();
 /* Set after archive file system setup (H_Cdvd_InitFileSystems); K_VPad_DumpImageToHost clears it around the host write. */
-// Provisional name: the name word 'gHCdvdArchiveFsReady' (role read from the writers / readers; no string or table witness); it is owned by the h_cdvd unit, the second user is the host dump in k_vpad.c
+// Provisional name: the name word 'gHCdvdArchiveFsReady' (role read from the writers / readers; no string or table witness); it is owned by the h_cdvd unit, the second user is the host dump in k_vpad.c | runev1 run, still open: the clearing second user was not exercised
 extern u32 gHCdvdArchiveFsReady;
 void H_Cdvd_Read(void);
 

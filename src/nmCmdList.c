@@ -603,7 +603,7 @@ void nmCmdListRequestClose(NmContext* ctx)
         nmContextManager(ctx)->flags = flags | NMCMD_REQUEST_CLOSE;
     }
 }
-// Provisional name: role read from the body and callers (Requests the close of a command list and marks it so the update ...)
+// Provisional name: run: called at list closes (9 calls: the Velvet Room lists and the police shop list at Circle), at flip 1257 in the same flip as fclCombineRootListClose; the function is void (the logged 'returns' are leftover eax); that the FINISH flag makes the update report 3 instead of 2 was not read
 // FUN_003C6F50
 void nmCmdListRequestCloseAndFinish(NmContext* ctx)
 {
@@ -1210,7 +1210,6 @@ u32 nmHelpMessageDrawWithFlags(s32 x, s32 y, f32 scale, u32 color, s32 style, s3
     return 0;
 }
 #pragma pop
-// Provisional name: role read from the body and callers (Applies the message window preset of a handle from a mode 0..3 (4 ...), never ran in the traced routes
 // FUN_003C8230
 u32 nmMesWindowSetTypeByMode(s32* handle, s32 mode)
 {

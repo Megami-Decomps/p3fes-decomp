@@ -308,8 +308,8 @@ typedef struct Battle
     u16 pad_0a0e;                                   // 0xa0e
     DatUnitPc* reinforceUnit;                      // 0xa10. Extra unit the reinforce timer (slot 0) picked from startInfo.extraUnits, NULL when none
     u16 soundBank;                                 // 0xa14. Sound bank slot of the loaded battle resource; 6 when idle
-    u16 soundRecordFlags;                              // 0xa16. Bit 0: a record of the loaded sound bank is playing (btlSoundUpdateRecordRequest sets it when it starts one and clears it once fclMiscGetRecordCount() is 0). Not a preload: see preloadSlots // Provisional name: the replacement says only that a record of the loaded sound bank is active, which is not proven beyond the one setter and its clearing
-    u16 soundRecordState;                             // 0xa18. Request state of btlSoundUpdateRecordRequest: 0 idle, 1 counting preloadSlots[2].delayFrames down, 2 start the record in preloadSlots[1] now // Provisional name: it is the state of the pending record request, but that the object is a 'sound record' is the same inference as soundRecordFlags
+    u16 soundRecordFlags;                              // 0xa16. Bit 0: a record of the loaded sound bank is playing (btlSoundUpdateRecordRequest sets it when it starts one and clears it once fclMiscGetRecordCount() is 0). Not a preload: see preloadSlots
+    u16 soundRecordState;                             // 0xa18. Request state of btlSoundUpdateRecordRequest: 0 idle, 1 counting preloadSlots[2].delayFrames down, 2 start the record in preloadSlots[1] now
     u8 unkData5c[0x02];
     HCdvd* soundBankCdvd;                          // 0xa1c
     BtlPreloadSlot preloadSlots[3];                // 0xa20. Slots 0 and 1: {record index in the sound bank, effect id} of the playing and the pending record. Slot 2 is reused by btlEfficacy: .slot = last enemy-count selector, .id = last voice picked by the analyze voice picker, .unk_06 = delay counter of btlSoundUpdateRecordRequest, so one array name cannot describe all three
@@ -356,9 +356,9 @@ typedef struct Battle
                 struct
                 {
                     f32 voiceTimer;                // 0xb5c
-                    s16 bossScenePendingSkillId;                   // 0xb60 // Provisional name: only one encounter overlay (the 0x1a6 attack scene) and one writer and reader pair carry the skill-id reading of the value
-                    s16 bossSceneCastMessageId;                   // 0xb62 // Provisional name: it is read only as the cast-message id argument of btlPacketCreateCastMessage in the 0x1a6 overlay
-                    f32 bossSceneCueProgress;                   // 0xb64 // Provisional name: what cue queue 0 of the scene is has not been decoded, and 'progress' may not be the retail meaning of the accumulator
+                    s16 bossScenePendingSkillId;                   // 0xb60
+                    s16 bossSceneCastMessageId;                   // 0xb62
+                    f32 bossSceneCueProgress;                   // 0xb64 // Provisional name: what cue queue 0 of the 0x1a6 scene (btlSoundCreateCueQueuePacket(0)) is has not been decoded and 'progress' may not be the retail word; the run only shows a 0..1 accumulator reset at >=1.0 (202 distinct values in 0x1a6)
                     u32 bossSceneNaviLineFirstPlayed;                   // 0xb68
                     u32 bossSceneNaviLine171Played;                   // 0xb6c
                     u32 bossSceneNaviLine172Played;                   // 0xb70
@@ -383,7 +383,7 @@ typedef struct Battle
         u32 bossFadeIn[2];                         // 0xb58. Encounter 0x1a8, one word per boss unit (charId 0x119, then 0x127): btlBossOnUnitLoad1A8 clears them, btlBossUpdateUnit1A8 sets one while the unit has bad status 0x400 and the unit fades in; the voice code of other encounters uses these words as scalars
     };
     BtlAction* targetedAction;                     // 0xb74
-    u16 bossCameraFallback;                                   // 0xb78 // Provisional name: 'fallback' is the reading of 'handed over to the regular camera'
+    u16 bossCameraFallback;                                   // 0xb78 // Provisional name: 'fallback' is a reading of 'the boss ATTACK_SHORT camera handed over to the regular btlCameraInitStateAttackShort'; observed: 0->1 on the first flip of cam=10 ATTACK_SHORT (forced 0x1a0 plus w1 logs), so the correlation is settled, the word is not
     u8 unkData6c[0x02];
     u32 bossCameraOwnActionId;                                   // 0xb7c
     u32 bossCameraOwnGeometryApplied;                                   // 0xb80 // Provisional name: what geometry mode 8 of btlCameraSetupActionGeometry means

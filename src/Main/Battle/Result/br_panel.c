@@ -83,7 +83,7 @@ void brPanelShutdown(void)
 /* Fill the reward panel entries from the reward packet.
  * Takes the reward packet (flags, {type, id, value} triples, count, experience), creates per entry a quad and name
  * text and the number sprites (bpIFontSetNumber / brPanelSetNumber). */
-// Provisional name: 'Rewards' = the result entries (EXP, money, items) of the reward panel from the {type,id,value} triples
+// Provisional name: 'Rewards' = the result entries (EXP, money, items) of the reward panel from the {type,id,value} triples | runev1 run, still open: which element it draws (the ablation breaks the sequence)
 // FUN_00234A00
 void brPanelSetRewards(u32* params)
 {
@@ -393,7 +393,6 @@ void brPanelDraw(void)
     }
 }
 
-// Provisional name: sprintf %d then one digit frame per character through the static helper brPanelSetDigitFrame (rename it with brPanelSetDigitFrame)
 // FUN_00235f30
 void brPanelSetNumber(BrPanelSlot* glyphs, s32 capacity, s32 value, s32 style)
 {
@@ -413,7 +412,6 @@ void brPanelSetNumber(BrPanelSlot* glyphs, s32 capacity, s32 value, s32 style)
 
 /* Lay out the digit quads of a reward number.
  * sprintf('%d'), lays the digit quads from origin with a 15 px advance. */
-// Provisional name: lays out the digit quads of a reward number (two styles, advance 0x17 / 15 px)
 // FUN_00235ff0
 void brPanelLayoutNumber(BrPanelSlot* glyphs, s32 capacity, s32 value, s32 style, const float* origin)
 {
@@ -458,7 +456,7 @@ void brPanelLayoutNumber(BrPanelSlot* glyphs, s32 capacity, s32 value, s32 style
     }
 }
 
-// Provisional name: static helper of brPanelSetNumber (frame digit + 0xd or digit by style)
+// Provisional name: static helper of brPanelSetNumber (frame digit + 0xd or digit by style) | runev1 run, still open: both digit styles were not in the shots
 // FUN_002361d0
 static void brPanelSetDigitFrame(void* glyph, s32 digit, s32 style)
 {

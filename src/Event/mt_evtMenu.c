@@ -2036,7 +2036,7 @@ u32 evtMenuSpritePage(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
  * also puts the page-4 camera offset's constant load ahead of the loads). */
 #pragma push
 #pragma opt_dead_assignments off
-// Provisional name: the window-kind list (bust-up, light, effect, camera, unit select...) of this page; 329 lines read by structure
+// Provisional name: the window-kind list (bust-up, light, effect, camera, unit select...) of this page; 329 lines read by structure | runev1 run, still open: what the editor feature does is not shown in a still
 // FUN_00373700
 s32 evtMenuEditWindowPage(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
 {
@@ -8989,7 +8989,6 @@ void evtMenuCreatePanels(EvtEventWork* work)
 
 /* Positions one translucent background panel of the editor behind a page, highlighted when the page is the current
  * one. */
-// Provisional name: 'PlacePanel': what the panel is (a translucent background behind a page)
 // FUN_00385990
 void evtMenuPlacePanel(EvtEventWork* work, s32 x, s32 y, s32 width, u32 height, f32 depth)
 {

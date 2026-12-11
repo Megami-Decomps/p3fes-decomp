@@ -929,7 +929,7 @@ void brpSeqFinishSkillLearn(void)
 
 /* Returns 1 when the persona reached a type-4 (birth) entry of its learn table and the reward fits. */
 /* Removing this loses brpSeqHasBirthReward (MATCH nd0 -> MISMATCH nd51) - measured W161. */
-// Provisional name: the birth / evolution step is read from the body and its callers (Returns 1 when the persona reached a type-4 (birth) entry of its ...), the function never ran in the traced routes
+// Provisional name: the birth / evolution step is read from the body and its callers (Returns 1 when the persona reached a type-4 (birth) entry of its ...) | runev1 run, still open: the return value at a real birth level
 // FUN_002741F0
 #pragma opt_loop_invariants on
 u32 brpSeqHasBirthReward(void)
@@ -986,7 +986,7 @@ void brpSeqCommitSkillListChecked(void)
 
 /* Collects into `destination` the persona's current skills plus every type-1 learn entry from the current growth
  * index on; returns the count (types 2 / 3 assert). */
-// Provisional name: the birth / evolution step is read from the body and its callers (Collects the skill ids the persona has or will learn (so a skill ...), the function never ran in the traced routes
+// Provisional name: the birth / evolution step is read from the body and its callers (Collects the skill ids the persona has or will learn (so a skill ...) | runev1 run, still open: the output list contents
 // FUN_002743E0
 void brpSeqCollectOwnedAndLearnableSkills(void *destination, s32 *count)
 {
@@ -1534,7 +1534,7 @@ s32 brpSeqCountUpcomingSkills(void)
     return unavailable;
 }
 
-// Provisional name: the birth / evolution step is read from the body and its callers (Returns non-zero until the sequence's persona portrait is loaded and ...), the function never ran in the traced routes
+// Provisional name: whether the flag is set until the portrait is loaded (polling is seen, the value is not)
 // FUN_00275370
 u32 brpSeqIsPortraitPending(void)
 {

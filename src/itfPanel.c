@@ -2061,7 +2061,7 @@ u32 itfMesInsertItemWithIcon(u32 itemId, u32 rank, u32 unused, ItfMesCmdCtx* ctx
     return 0;
 }
 
-// Provisional name: tag 0x19 is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), the in-game effect (inserts message variable N with the item icon in palette 3) is read from the body, not seen
+// Provisional name: the tag-0x19 message (an item-use result) was not in the shots
 // FUN_003AD640
 u32 itfMesCmdInsertVariableWithIcon(u32 arg, ItfMesCmdCtx* ctx)
 {
@@ -2090,7 +2090,6 @@ u32 itfMesCmdInsertVariableWithIcon(u32 arg, ItfMesCmdCtx* ctx)
 #pragma push
 /* Removing this loses itfMesCmdInsertItemFromVariables (MATCH nd0 -> MISMATCH nd136) - measured. */
 #pragma opt_common_subs off
-// Provisional name: tag 0x1a is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), the in-game effect (inserts the item (icon and name) whose id and rank are held ...) is read from the body, not seen
 // FUN_003AD740
 s32 itfMesCmdInsertItemFromVariables(u32 owner, ItfMesCmdCtx* ctx)
 {

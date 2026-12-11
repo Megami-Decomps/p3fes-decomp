@@ -1180,7 +1180,7 @@ void biSlotSetFirstValue(void* work, s32 value)
 }
 
 /* Sets the second number shown by a battle info slot. */
-// Provisional name: ran once (r2-engui sf-a2, flip 1472) but no picture shows what second number it displays (the body is the twin of the first-value setter)
+// Provisional name: whether it draws (the effect may only appear in other battle starts - ambush / first-strike - or inside the unit-load fade that the shots miss)
 // FUN_00242720
 void biSlotSetSecondValue(void* work, s32 value)
 {

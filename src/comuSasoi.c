@@ -193,7 +193,6 @@ ComuSasoiCandidates* comuSasoiGetCandidates(void)
 
 /* Returns the invitation rule row (ComuTable.rules) of a link whose rank window contains the link's current rank;
  * asserts the link is open and that a rule exists. */
-// Provisional name: ran in several runs, the rule rows (rank window, message lines) were not matched to a displayed line
 // FUN_003C2780
 ComuSasoiRule* comuSasoiFindRule(u32 comuId)
 {
@@ -301,7 +300,6 @@ u32 comuSasoiPickNextFreeHoliday(s32* outMonth, s32* outDay)
 
 /* True when a social link is in a state to invite the hero out (open, rank 2..9, not reversed or broken, has an
  * invitation row, no invitation pending). */
-// Provisional name: ran in many runs, the false conditions (rank 1 / 10, reversed, no entry) are read from the body only
 // FUN_003C2C50
 u32 comuSasoiCanInvite(u32 comuId)
 {
@@ -407,7 +405,7 @@ ComuSasoiRequest* comuSasoiMakeInvitation(s32 comuId)
     return &gComuSasoiRequest;
 }
 
-// Provisional name: what makes the invitation record 'NoDate' (it skips the holiday search)
+// Provisional name: run (c2-dayse flip 7842, c2-dayja flip 20766): called once per invitation in the same flip as comuSasoiCommitInvitationAlt and returns a record whose month / day are the NEXT day ({1, 9, 13, 0x70006, 2} for link 6; {1, 1, 17, 0x70008, 2} for link 8), with event_248 still empty before the Alt commit; so the registry description 'rebuilds the record of a link whose appointment is already pending' does not fit the observed call, and what 'NoDate' stands for is still unclear (the body builds the candidate with date arguments 0 / NULL)
 // FUN_003C3050
 ComuSasoiRequest* comuSasoiMakeInvitationNoDate(u32 comuId)
 {
@@ -429,7 +427,6 @@ u32 comuSasoiCommitInvitation(void)
     return 1;
 }
 
-// Provisional name: "Alt" only says the commit passes the flag value 0 instead of 1 to datScheduleComuEvent, which ignores that argument, its one caller re-commits the appointment already on the calendar in comuTimerStepCheckAppointment
 // FUN_003C3120
 u32 comuSasoiCommitInvitationAlt(void)
 {

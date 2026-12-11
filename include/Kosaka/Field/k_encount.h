@@ -61,7 +61,7 @@ typedef char PeriodicWorkSizeCheck[(sizeof(PeriodicWork) == 0x150) ? 1 : -1];
 typedef struct EncounterAreaData
 {
     u16 groupId;         // 0x00
-    u8 floorEnemyMinCount;           // 0x02 // Provisional name: the word 'floorEnemyMinCount' (value 2 in the traced area records, no behaviour traced)
+    u8 floorEnemyMinCount;           // 0x02 // Provisional name: run: K_Encount_GetFloorEnemyMinCount returns 2 on the random Tartarus floors, 1 on two later areas, 0 on the Entrance and fixed floors; the scheduler state 2 spawns while gFldUnitsEcCount < it (read in the code) but a refill below the threshold was never observed
     u8 enemyCount;       // 0x03. Enemies the enemy-pop scheduler spawns on the floor (doubled, capped at 18, by floor effects 1 and 3; 0 for effect 2)
     u8 objectCount;      // 0x04. Floor objects (chests) placed on the floor; floor effect 2 raises it to 10
     u8 unused0005;                        // 0x0005. unused: filled whole by file-record, never read

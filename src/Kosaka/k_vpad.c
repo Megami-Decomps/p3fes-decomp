@@ -1185,7 +1185,7 @@ void K_VPad_FreeFieldResourceNode(FieldRuntimeResourceNode* node, s32 releaseRes
 }
 
 /* Clears the list of placed NPC nodes (with or without releasing their resources). */
-// Provisional name: debug editor block: 'FreeAllFieldResourceNodes' role of the list; never ran
+// Provisional name: debug editor block: 'FreeAllFieldResourceNodes' role of the list | runev1 run, still open: which editor action calls them
 // FUN_001E2930
 void K_VPad_FreeAllFieldResourceNodes(s32 releaseResources)
 {
@@ -1272,7 +1272,7 @@ void K_VPad_FreeFieldTaskNode(FieldRuntimeTaskNode* node, s32 releaseResource)
 }
 
 /* Clears the list of placed position nodes. */
-// Provisional name: debug editor block: the task node list role; never ran
+// Provisional name: debug editor block: the task node list role | runev1 run, still open: which editor action calls them
 // FUN_001E2B10
 void K_VPad_FreeAllFieldTaskNodes(s32 releaseResources)
 {

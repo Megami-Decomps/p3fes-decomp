@@ -445,7 +445,7 @@ void** fclCombineRootListStart(void)
     return nmSeqNodeGetWorkSlot(nmSeqCreateNode(resource, 1, (const NmNodeDesc*)stack.data2, 0, 0));
 }
 
-// Provisional name: the writer of bit 0 of the item flags is unseen (probably the nm sequence finished state)
+// Provisional name: the writer of bit 0 of the item flags is unseen (probably the nm sequence finished state) | runev1 run, still open: the finished value
 // FUN_003d3010
 s32 fclCombineRootListIsDone(FclListRef* list)
 {
@@ -517,7 +517,6 @@ s32 fclCombineRootListPollCancel(FclListRef* list)
     return 0;
 }
 
-// Provisional name: the role is read from the caller fclCombineRootNodeUpdate only
 // FUN_003D3280
 void fclCombineRootListClose(FclListRef* list)
 {
@@ -2007,7 +2006,7 @@ static FclShopBgLayout sFclShopBgLayouts[9] = // 006b1f30
     { sFclShopBgTracksAccessory, 6, sFclShopBgDefsAccessory, 13 },
 };
 
-// Provisional name: node kind 5 (title) is never created by the fusion screen, so the call always takes the no-node path
+// Provisional name: run (fz-fuse2 / fz-fuse3): one call per fusion screen (flips 1114, 4920), 8 flips after the fclCombine task starts, before any page; the node pointer nodes[4] was not read, so the registry claim that the title node (kind 5) never exists (the call always takes the no-node path) is still a reading
 // FUN_003d5420
 s32 fclCombineStartTitleLoad(int unused)
 {

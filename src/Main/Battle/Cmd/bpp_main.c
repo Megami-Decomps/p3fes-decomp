@@ -400,7 +400,6 @@ void bppMainDisableActionOverlay(u16 pcId)
 #pragma pop
 
 
-// Provisional name: bit 0x10 of BppMainWork.flags slides the panels out; 'ForCommand' covers three different callers (R1 order view, the two command tutorials, bcmUpdate) and no field trace caught the bit change
 // FUN_0020fc40
 void bppMainHideForCommand(void)
 {
@@ -408,7 +407,6 @@ void bppMainHideForCommand(void)
     gBppMainWork->flags |= BPP_MAIN_FLAG_HIDE_FOR_COMMAND;
 }
 
-// Provisional name: 'ForCommand' = flag 0x10 reading: three different callers (R1 order view, the two command tutorials, bcmUpdate) and no field trace caught the bit change
 // FUN_0020fc90
 void bppMainShowForCommand(void)
 {

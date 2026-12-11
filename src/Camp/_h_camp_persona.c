@@ -182,7 +182,7 @@ void h_campPersonaDispCtlDraw(KwlnTask* task)
 }
 #pragma pop
 
-// Provisional name: page-state wording is the lane's reading of the body and its callers (Set the alpha byte of the portrait tint of a persona display control ...)
+// Provisional name: the control's alpha / tint is probably 1.0 / white in the shots: a fade state is needed
 // FUN_00133B40
 void h_campPersonaDispCtlSetAlpha(KwlnTask* task, u32 mode)
 {
@@ -192,7 +192,7 @@ void h_campPersonaDispCtlSetAlpha(KwlnTask* task, u32 mode)
     work->tint = (work->tint & 0xffffff00) | (mode & 0xff);
 }
 
-// Provisional name: page-state wording is the lane's reading of the body and its callers (Get the portrait tint word of a persona display control task)
+// Provisional name: the control's alpha / tint is probably 1.0 / white in the shots: a fade state is needed
 // FUN_00133B70
 u32 h_campPersonaDispCtlGetTint(KwlnTask* task)
 {

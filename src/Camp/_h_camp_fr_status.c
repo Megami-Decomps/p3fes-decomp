@@ -1458,14 +1458,14 @@ void* h_campFrStatusUpdateFrStatusFlashDrawTask(KwlnTask* task)
     return KWLNTASK_CONTINUE;
 }
 
-// Provisional name: page-state wording is the lane's reading of the body and its callers (True once the "H_FrStatusFlashDraw" task has loaded its animation ...), never executed (the screen is not reached by any route)
+// Provisional name: the flash draw (a screen-flash effect on the Persona page) is a transient not in the 3 shots
 // FUN_001685B0
 bool h_campFrStatusIsFlashDrawLoaded(KwlnTask* task)
 {
     return *(u32*)task->workData == 2;
 }
 
-// Provisional name: page-state wording is the lane's reading of the body and its callers (Last animation command the "H_FrStatusFlashDraw" task accepted (0 ...), never executed (the screen is not reached by any route)
+// Provisional name: the flash draw (a screen-flash effect on the Persona page) is a transient not in the 3 shots
 // FUN_001685D0
 u32 h_campFrStatusGetFlashDrawCommand(KwlnTask* task)
 {

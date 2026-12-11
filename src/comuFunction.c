@@ -385,7 +385,7 @@ void Comu_ApplyRomanceJealousy(s32 socialLink)
 }
 #pragma pop
 
-// Provisional name: that the table is the 'outing agenda' for the school-morning scene lookup (no run read the dated lists)
+// Provisional name: what the lists hold (dates?) and that comuTimerFindSchoolSceneEvent reads them for the school-morning scene
 // FUN_003BDD40
 
 const ComuOutingAgenda* Comu_GetOutingAgenda(void)
@@ -944,7 +944,7 @@ void Comu_MarkLinkCalled(int linkId)
 /* measured: Comu_CollectCallLinks matches only with auto_inline on here (the call form leaves nd 8); retail carries this body (K_Assert line 0x42b) inline in Comu_CollectCallLinks, and Comu_IsLinkCalled keeps its own copy. */
 #pragma push
 #pragma auto_inline on
-// Provisional name: that flag bank 0x9d0 means 'already called' (named from its two callers and the forced-night runs)
+// Provisional name: that flag bank 0x9d0 means 'already called' (named from its two callers and the forced-night runs) | runev1 run, still open: that bank 0x9d0 means 'already called'
 // FUN_003BEBD0
 u8 Comu_IsLinkCalled(int socialLink)
 {
@@ -988,7 +988,7 @@ void Comu_ClearLinkCalledFlags(void)
 /* Lists the links that may phone the hero today: for every dated schedule row of today whose rank window contains the
  * link's rank (rank 9 only when no rank-up is pending), that was not flagged as already called and may invite,
  * appends the link id to out[]; returns the count (0 when no free holiday is left). */
-// Provisional name: that the schedule rows are phone 'calls' rather than invitations: ran in many runs without its result being read
+// Provisional name: run (c2-dayse / c2-dayja): returns count 1 with out[0] = 6 on 9/12 t7 and the invitation of link 6 is committed the same evening (event_248 filled at flip 7842, appointment 9/13), link 8 on 1/15 -> invited 1/16 for 1/17; 0 on days without a scheduled row; that the invitation reaches the hero as a phone 'call' (the word of the name) is not shown on screen
 // FUN_003BECA0
 s32 Comu_CollectCallLinks(u32* out)
 {

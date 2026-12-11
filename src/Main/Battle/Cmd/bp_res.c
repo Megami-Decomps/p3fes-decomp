@@ -448,7 +448,7 @@ void* bpResGetSupportMessage(void)
     return work->buffers[5];
 }
 
-// Provisional name: forwards to bsRootGetRaster (the sRasters table of bp_persona.c); 'intro' is the bai effect's reading
+// Provisional name: whether it draws (the effect may only appear in other battle starts - ambush / first-strike - or inside the unit-load fade that the shots miss)
 // FUN_0021c790
 RwRaster* bpResGetIntroRaster(u32 id)
 {

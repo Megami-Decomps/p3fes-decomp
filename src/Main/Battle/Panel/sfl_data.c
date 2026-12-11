@@ -1225,7 +1225,6 @@ void sflDataSetupQuadPanel(void* work)
     ((PscModel *)panel)->u.w170[3].f20 = 0.63671875f;
 }
 
-// Provisional name: never ran; empty body (only (void)work), registered as a callback by two unit loaders
 // FUN_0020ac80
 void sflDataNoOp(void* work)
 {
@@ -1242,7 +1241,7 @@ void sflDataNoOp(void* work)
 /* Update one animated panel model (phases, tile vertices) of the Shuffle Time scene.
  * per-flip animation of a PscModel panel from elapsed cycles (fast, slow, pulse and bob phases) building its tile
  * vertices with pscModelBuildTileVertices. */
-// Provisional name: 'panel model' = PscModel behind a Shuffle Time card panel; the fast/slow/pulse/bob phases are not named
+// Provisional name: ablation (Shuffle Time) makes only the Persona card's framed picture darker / less lit while the Minor Arcana card art does not change, and the function has 10 callers in 5 modules (fclCombineEffect, sfl_result, brp_birth, sfl_card, bpTex node); only one caller's effect was seen, the animated fields (colour phases) were not read
 // FUN_0020ac90
 void sflDataUpdatePanelModel(PscModel* model)
 {

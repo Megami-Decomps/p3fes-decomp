@@ -1213,7 +1213,7 @@ void fclCombineListDrawResult(s32 x, s32 y, s32 alpha, NmContext *unused, FclTas
 #pragma push
 #pragma opt_propagation off
 /* Draws the decorative footer frame of the highlighted/other row. */
-// Provisional name: the sprite roles (frame vs footer) of frames 0x2f..0x53 are not identified; the name says frame because the sprites sit under the row
+// Provisional name: the sprite roles (frame vs footer) of frames 0x2f..0x53 are not identified; the name says frame because the sprites sit under the row | runev1 run, still open: whether the sprites are 'frame' or 'footer'
 // FUN_003DCFB0
 void fclCombineListDrawRowFrame(FclPanelStream *unused, FclDrawResult *result, FclDrawCallbackRecord *record, s32 selected)
 {

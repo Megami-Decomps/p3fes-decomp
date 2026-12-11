@@ -89,11 +89,11 @@ typedef struct ItfMesRow
     BmdHeader* record; // 0x08
     FrFontLineLayout* list; // 0x0c font list
     s8 state;          // 0x10
-    u8 endBits;          // 0x11 // Provisional name: flags is not wrong and endBits is only more specific so the name may be read as claiming the whole word is end markers
-    u8 fontSlot;          // 0x12 // Provisional name: the argument is called style by the callee and the value is a glyph slot so the name follows the value and not the parameter
+    u8 endBits;          // 0x11
+    u8 fontSlot;          // 0x12 // Provisional name: the argument is called style by the callee and the value is a glyph slot so the name follows the value and not the parameter | runev1 run, still open: other slots
     u8 palette;        // 0x13
     u8 effect;         // 0x14
-    u8 revealSpeed;      // 0x15 // Provisional name: the carried value is half the speed because of the shift so it is a speed code and not the speed itself
+    u8 revealSpeed;      // 0x15 // Provisional name: the carried value is half the speed because of the shift so it is a speed code and not the speed itself | runev1 run, still open: other values (tags 0x07 / 0x3f)
     s16 lineCount;     // 0x16
     s16 pageIndex;     // 0x18 index of the page (text of the record) being shown: ++ on a confirmed page, the message ends at pageCount
     u16 pageCount;     // 0x1a number of texts (pages) of the record
@@ -119,8 +119,8 @@ typedef struct ItfMesSelection
     s16 selected;      // 0x18 -1 = none
     s16 count;         // 0x1a
     u32 unused1c; // 0x1c. Only itfMesChoiceReset zeroes it and itfMesMeasureCenteredChoiceRows stores the x of the widest row here, nothing reads it
-    u32 widestRowWidth;        // 0x20 // Provisional name: only the type 3 cursor path uses it and that path never ran so the role is read from the code alone
-    s16 confirmFade;        // 0x24 // Provisional name: the value is never used as an alpha by a draw so it may be a plain countdown and not a fade level
+    u32 widestRowWidth;        // 0x20 // Provisional name: only the type 3 cursor path uses it and that path never ran so the role is read from the code alone | runev1 run, still open: the type 3 path
+    s16 confirmFade;        // 0x24 // Provisional name: whether it is an alpha (fade level) or only a countdown (no draw reads it)
     s16 bindingCount;  // 0x26
     ItfMesChoiceEntry bindings[15]; // 0x28
     u8 pad_64[0x04];
@@ -142,7 +142,7 @@ typedef struct ItfMesBox
 
 typedef struct ItfMesPlacement
 {
-    u8 drawMask;        // 0x00 // Provisional name: it is a set of two draw flags and not a bool but only two bits are seen so a mask name may claim more than exists
+    u8 drawMask;        // 0x00 // Provisional name: it is a set of two draw flags and not a bool but only two bits are seen so a mask name may claim more than exists | runev1 run, still open: whether both bits are ever set together
     u8 pad_01;
     s16 slideState;    // 0x02
     s16 slideFrame;    // 0x04

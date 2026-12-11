@@ -1636,7 +1636,6 @@ static inline DatRequestSlot* datFindFreeRequestSlot(void)
     return NULL;
 }
 
-// Provisional name: ran in 1 run without a displayed request list, 'accepted request' is inferred from fclShopAcceptRequest
 // FUN_0017c4e0
 bool datAddRequest(s16 value)
 {
@@ -1696,7 +1695,7 @@ s16* datGetRequestSlotValue(s32 index)
     return NULL;
 }
 
-// Provisional name: its target fclShopDrawRequestTitle is named fclShopDrawRequestTitle (medium) by r2-fcl, so "HelpText" here may have to follow whatever name the fcl review settles on (title row vs description), only the FLG_MES_RW_ALLOC wrapper distinguishes it from the NoAlloc twin
+// Provisional name: the help text (request title / description) appears on screens not in these shots (the request is Done / Closed there)
 // FUN_0017c6c0
 void datDrawRequestHelpText(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 effect, s32 slot)
 {
@@ -1794,7 +1793,6 @@ void datSetCompendiumPersona(const DatPersonaWork* record)
 #pragma opt_loop_invariants on
 /* Compares a persona record with the compendium entry of its id: -1 when the entry is not registered, 1 as soon as
  * flags, level, exp, a stat or a skill differs, else 0. */
-// Provisional name: what exactly it tests (a Persona registered in the compendium with the same id vs the stored record being equal)
 // FUN_0017ca10
 s32 datComparePersonaToCompendium(DatPersonaWork* persona)
 {
@@ -1861,7 +1859,6 @@ s32 datComparePersonaToCompendium(DatPersonaWork* persona)
 
 /* Registers a persona in the compendium when its id has no record yet (ids excluded by gPersonaTable flags bits 3 / 5
  * are skipped); returns the existing record when there is one. */
-// Provisional name: which event registers a Persona: ran at boot / load and at 2 Velvet Room steps, not at the 'Register Persona' step itself
 // FUN_0017cd30
 DatPersonaWork* datRegisterInCompendium(DatPersonaWork* source)
 {
@@ -2078,7 +2075,7 @@ void datInitShopStockHistory(void)
 /* Removing this loses datUpdateShopStockHistory (MATCH nd0 -> MISMATCH nd268) - measured. */
 #pragma opt_common_subs off
 #pragma opt_propagation off
-// Provisional name: whether it 'updates' the history or only compares today's stock result with the saved one (it returns 1 when the buy list cannot be rebuilt, else shifts the history itself in the default case)
+// Provisional name: the in-call shift (buy list == NULL path) was not reached, so whether it 'updates' stays open
 // FUN_0017D450
 u32 datUpdateShopStockHistory(s32 index, const FclShopStockResult* fresh)
 {

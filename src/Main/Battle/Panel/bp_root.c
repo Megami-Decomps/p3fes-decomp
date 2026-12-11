@@ -834,7 +834,7 @@ u32 bpRootIsAnalyzeTransitioning(void)
 }
 
 
-// Provisional name: 'intro' reading of the bai effect and of the mode value (stored in introMode, used for the raster bpResGetIntroRaster(mode))
+// Provisional name: whether it draws (the effect may only appear in other battle starts - ambush / first-strike - or inside the unit-load fade that the shots miss)
 // FUN_001febf0
 void bpRootSetIntroMode(s32 mode)
 {
@@ -855,7 +855,7 @@ u32 bpRootIsStartBlocked(void)
 }
 
 
-// Provisional name: 'intro' reading of the bai effect (starts when the battle fade ends, plays 60 flips)
+// Provisional name: whether it draws (the effect may only appear in other battle starts - ambush / first-strike - or inside the unit-load fade that the shots miss)
 // FUN_001fec50
 void bpRootStartIntroEffect(void)
 {
@@ -868,7 +868,7 @@ void bpRootStartIntroEffect(void)
 }
 
 
-// Provisional name: 'intro' reading of the bai effect
+// Provisional name: which effect it reports (the bai intro effect is not visible in the shots); the effect of forcing 1 is only a timing shift
 // FUN_001fecc0
 u32 bpRootIsIntroEffectActive(void)
 {

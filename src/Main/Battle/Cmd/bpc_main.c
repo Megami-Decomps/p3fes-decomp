@@ -251,7 +251,6 @@ void bpcUpdate(void)
  * modifier loop's triangle hook, which retail reloads each iteration: nd 162 -> 0 without it). */
 #pragma push
 #pragma opt_lifetimes on
-// Provisional name: render pass of the target cursor panel (it calls bpcDraw first, then draws each BpcUnitEntry's status marker, cursor and affinity sprites per mode); which sprite is which per mode is not named
 // FUN_00243150
 void bpcDrawEntries(void)
 {

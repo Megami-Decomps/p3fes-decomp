@@ -1309,7 +1309,7 @@ void sflPselDrawPanel(SflPselPanel* panel, const SflPselEntry* entry, s32 select
 }
 
 /* Builds the preview panel of the selected persona. */
-// Provisional name: the word 'Preview' (a separately faded copy of the selected row that is shown while the dismiss question is asked, never visible in a captured frame)
+// Provisional name: either it does not draw (state / bookkeeping) or the shots missed it
 // FUN_00219970
 void sflPselOpenPreview(void)
 {
@@ -1342,7 +1342,7 @@ void sflPselOpenPreview(void)
     work->flags |= 8;
 }
 
-// Provisional name: the word 'Preview' (a separately faded copy of the selected row that is shown while the dismiss question is asked, never visible in a captured frame)
+// Provisional name: either it does not draw (state / bookkeeping) or the shots missed it
 // FUN_00219AB0
 void sflPselStartPreviewFadeOut(void)
 {
@@ -1355,7 +1355,7 @@ void sflPselStartPreviewFadeOut(void)
     work->flags |= 0x10;
 }
 
-// Provisional name: the word 'Preview' (a separately faded copy of the selected row that is shown while the dismiss question is asked, never visible in a captured frame)
+// Provisional name: either it does not draw (state / bookkeeping) or the shots missed it
 // FUN_00219B00
 void sflPselReleasePreview(void)
 {

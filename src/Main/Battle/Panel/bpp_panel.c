@@ -72,7 +72,6 @@ static inline f32 bppPanelEaseOut(f32 amount, f32 t)
     return amount * 2.0f * t - t * (amount * t);
 }
 
-// Provisional name: splits the per-flip step from the render pass only by structure: it advances the transition/detail/refresh timers, computes slide and pop offsets, colours and lays out every quad (digits, gauges, condition icon) and calls the parameter-overlay animation; it issues no render call
 // FUN_0022C8A0
 void bppPanelUpdateLayout(BppPanelWork* work)
 {

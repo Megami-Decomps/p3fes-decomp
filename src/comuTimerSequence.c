@@ -645,7 +645,7 @@ void* comuTimerStepAsaSchoolHidukeMessage(KwlnTask* task)
     }
     return KWLNTASK_CONTINUE;
 }
-// Provisional name: what the flag FLG_CLND_MORNING_EVENT_321_DUE means (the name follows the two next steps, 'Hiduke' = date message)
+// Provisional name: what the flag FLG_CLND_MORNING_EVENT_321_DUE means (the name follows the two next steps, 'Hiduke' = date message) | runev1 run, still open: what the flag means (it was never set)
 // FUN_003C0B30
 void* comuTimerStepAsaCheckHidukeDue(KwlnTask* task)
 {

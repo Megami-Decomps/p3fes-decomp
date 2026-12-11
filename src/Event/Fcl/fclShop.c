@@ -2418,7 +2418,7 @@ u32 fclShopDrawContext(void)
 
 }
 
-// Provisional name: bit 4 of FclShopMain.flags is read as an offer flag only from its setter (fclShopHasStockToOffer in UpdateSequence state 6)
+// Provisional name: bit 4 of FclShopMain.flags is read as an offer flag only from its setter (fclShopHasStockToOffer in UpdateSequence state 6) | runev1 run, still open: a shop-BG ribbon flag: the Velvet Room shots do not show it
 // FUN_003E6D70
 u32 fclShopHasOfferFlag(void)
 {
@@ -6990,7 +6990,7 @@ u32 fclShopSubtitleNodeDraw(NmContext *unused, NmNode *node)
  * Sets bit `type` (0..17) in the SUBTITLE node's (nodes[14]) work flags: one bit per guide plate group
  * (fclShopBgAdvanceSubtitleSync maps title animation messages 5..22 to bits 0..17); fclShopSubtitleNodeUpdate fades
  * the plates whose bit is set. */
-// Provisional name: what the 18 guide-plate groups show on screen is unconfirmed
+// Provisional name: what the 18 guide-plate groups show on screen is unconfirmed | runev1 run, still open: the subtitle node is a shop-menu element (not in the shots)
 // FUN_003EF970
 u32 fclShopSubtitleNodeShow(u32 type)
 {
@@ -7117,7 +7117,7 @@ u32 fclShopBgNodeDraw(NmContext* ctx, NmNode* node)
     return 0;
 }
 
-// Provisional name: whether the call starts the layout load or only selects it (fclShopMiscBgManagerSetLayout is the callee)
+// Provisional name: run (f6-pol 1331, f6-mal 1330 / 3828 / 6243): one call per shop visit, 16 flips after the fclShop task starts and ~10 flips before the shop menu opens (nmMesWindowSetTypeByMode 1341, greeting 1342); whether the call starts the layout load or only selects the layout (callee fclShopMiscBgManagerSetLayout) was not traced
 // FUN_003EFCE0
 u32 fclShopBgNodeStartLayout(s32 unused)
 {
@@ -7185,7 +7185,7 @@ void fclShopBgNodeSetTarget(u32 unused, s32 value)
     }
 }
 
-// Provisional name: flag 2 of the BG manager is read as "transition finished / settled" from fclShopMiscBgManagerUpdate and SetTarget
+// Provisional name: run: returns 1 then 0 on consecutive flips at the end of every shop visit (f6-pol 3327 -> 1, 3328 -> 0 after Cross on TALK; f6-mal 2472 / 2473, 4886 / 4887, 6404 / 6405) and the manager function shows the same pair; the BG manager flags (flag 2) were not read and dedupe hid repeated polls
 // FUN_003EFE60
 u32 fclShopBgNodeIsSettled(s32 reserved)
 {

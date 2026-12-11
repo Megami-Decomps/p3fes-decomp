@@ -22,7 +22,7 @@ extern void brpParamStartStatGainFade(void);
 extern u32 brpParamIsStatGainFadeActive(void);
 extern u32 brpParamIsSkillTimerRunning(void);
 extern void brpParamEnableSkillCursor(void);
-extern void brpParamSetCursor(u32 mode, u32 page);
+extern void brpParamSetCursor(u32 column, u32 row);
 extern u32 brpPersonaIsLoading(void);
 extern void brLvpnlDisableDrawing(void);
 extern void brLvpnlEnableDrawing(void);

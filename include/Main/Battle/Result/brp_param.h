@@ -109,7 +109,7 @@ void brpParamStartStatGainFade(void);
 u32 brpParamIsStatGainFadeActive(void);
 u32 brpParamIsSkillTimerRunning(void);
 void brpParamEnableSkillCursor(void);
-void brpParamSetCursor(u32 a, u32 b);
+void brpParamSetCursor(u32 column, u32 row);
 void brpParamHide(void);
 void brpParamReleaseSkillTexts(void);
 void brpParamAddSkillText(u32 id);

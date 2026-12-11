@@ -893,7 +893,7 @@ void mtMiscDrawDebugAxes(EvtEventWork* work)
   }
 }
 
-// Provisional name: 'RequestResourceAxes': debug axes request (pairs with evtDrawResourceAxes)
+// Provisional name: 'RequestResourceAxes': debug axes request (pairs with evtDrawResourceAxes) | runev1 run, still open: what the editor feature does is not shown in a still
 // FUN_00395910
 void mtMiscRequestResourceAxes(EvtEventWork* work)
 {
@@ -1581,7 +1581,6 @@ void mtMiscEndKoma(s32 slot)
         }
     }
 }
-// Provisional name: 'DestroyKomaSlot': what a koma is (retail string 'koma_Manager'; the slot is a cut-in task slot)
 // FUN_00397030
 void mtMiscDestroyKomaSlot(s32 slot)
 {

@@ -1121,7 +1121,7 @@ u32 btlSoundUpdateStreamCuePacket(void* workData)
     return 1;
 }
 
-// Provisional name: 'StreamCue': see the update; creators only in boss scenes
+// Provisional name: run (forced 0x1a6): 6 calls with (3, 0x1546240 = btlBossGetFirstPakFile(), 0 / 1 / 2), each returns a packet pointer; the callers in btlVoice.c pass channel 3, boss pak file 0 and a parameter 0, 1, 2 or 4 (a stream id or cue step), so the meaning of the parameter is unnamed and only boss scenes create it
 // FUN_002dd760
 BtlPacket* btlSoundCreateStreamCuePacket(u16 channel, void* streamData, u32 parameter)
 {
@@ -1151,7 +1151,7 @@ u32 btlSoundUpdateUnitCuePacket(void* workData)
     return 1;
 }
 
-// Provisional name: 'UnitCue': see the update
+// Provisional name: run (forced 0x1a6, flip 1203): 4 calls (unit 0x116f330, 0xa, 0, 6) and (unit, 0xc, 0, 7), each returns a packet; callers in btlVoice.c also pass (units[0], 0xe, 0, 3) and (other, 10, 0, 7): the three u16 words are unnamed (cue id, ?, slot) and the update function was not decoded
 // FUN_002dd830
 BtlPacket* btlSoundCreateUnitCuePacket(BtlUnit* unit, u16 a, u16 b, u16 c)
 {

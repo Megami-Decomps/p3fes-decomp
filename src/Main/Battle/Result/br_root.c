@@ -1573,7 +1573,7 @@ inline BrRootWork* brRootGetWork(void)
 #pragma push
 #pragma opt_common_subs off
 #pragma opt_propagation off
-// Provisional name: 'Show' = computes the experience and starts the reward panel (brPanelSetRewards / 00236280): the order of the two steps and the three {type,id,value} triples are not named
+// Provisional name: 'Show' = computes the experience and starts the reward panel (brPanelSetRewards / 00236280): the order of the two steps and the three {type,id,value} triples are not named | runev1 run, still open: what it draws (the flow breaks)
 // FUN_001F1C90
 void brRootShowRewardPanel(KwlnTask* task)
 {
@@ -2431,7 +2431,6 @@ void brRootDestroyTaskHierarchy(KwlnTask *task)
 /* Set up the camera poses of Shuffle Time.
  * Near clip 1.0, gcResRequestMiscCardTexture, sets the 'from' pose (0, 100, 0) and the 'to' pose (0, 100, 200) of
  * BrCardWork.cameraFrom / cameraTo and starts the sflCamera state, groundReady = 1. */
-// Provisional name: 'ShuffleCamera' = sets the card scene's from/to camera poses and the sflCamera node; seen at the card scene start
 // FUN_001f30f0
 void brRootInitShuffleCamera(KwlnTask* task)
 {

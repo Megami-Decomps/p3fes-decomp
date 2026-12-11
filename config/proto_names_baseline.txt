@@ -266,8 +266,6 @@ bppPanelInit 0 object/panel
 bppPanelInit 1 pcId/style
 brDataChooseShiftPersona 0 entryId/personaId
 brRewardRegisterEntry 0 entry/header
-brpParamSetCursor 0 a/mode
-brpParamSetCursor 1 b/page
 btlAICommandNomalCheck 1 element/skillCategory
 btlBossAdjustResult1B4 0 action/source
 btlBossAdjustResult1B4 1 action2/target

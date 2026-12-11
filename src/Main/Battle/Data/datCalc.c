@@ -3003,7 +3003,7 @@ u32 datCalcWouldSkillHaveEffect(u16 skillId, DatUnit* user, DatUnit* target, u32
 /* W367 measured: opt_lifetimes on nd1919 -> 1916, object 4928/5008; baseline object 4928/5008. */
 /* Compute requested damage channels and the cure mask without applying them. This clears both units' buff-clear queues,
  * so it is not a read-only evaluation. */
-// Provisional name: whether 'Preview' is the full meaning (it also runs the effect into three out-values hp / sp / status and is shared with the camp skill use)
+// Provisional name: whether 'Preview' is the full meaning (it also runs the effect into three out-values hp / sp / status and is shared with the camp skill use) | runev1 run, still open: the party was at full HP, so a heal preview is empty
 // FUN_00306bc0
 u32 datCalcPreviewSkillEffect(u16 skillId, DatUnit* attacker, DatUnit* target, u32 mode, u32* outPhys, u32* outMagic,
             u32* outSpecial)
@@ -3992,7 +3992,6 @@ u16 datCalcGetWeaponId(DatUnit* unit)
  * callee-scoped auto_inline. */
 #pragma push
 #pragma auto_inline on
-// Provisional name: never matched to a displayed hit count (the 8-byte table {3,3,3,3,3,3,1,1} is read from the ELF)
 // FUN_00308f80
 u8 datCalcGetWeaponHitCount(DatUnit* unit)
 {
@@ -4089,7 +4088,6 @@ u32 datCalcGetPhysicalAttackStat(DatUnit* unit, u8 which)
 
 
 
-// Provisional name: that the name's "Defense" covers both outputs: which = 0 is the boots EVASION (enemies 10) and which = 1 the armor DEFENSE (enemies 10), read from the body (the proposal's description had them swapped) and from the formulas that use terms 31 / 32
 // FUN_00309250
 u32 datCalcGetDefenseEquipmentStat(DatUnit* unit, u8 which)
 {
@@ -4131,7 +4129,7 @@ u32 datCalcGetDefenseEquipmentStat(DatUnit* unit, u8 which)
 
 
 
-// Provisional name: what the variant values 0..n mean (the byte table by weapon id feeds btlVoice / btlCamera switches), ran 2 calls at one fight flip
+// Provisional name: whether it draws (the effect may only appear in other battle starts - ambush / first-strike - or inside the unit-load fade that the shots miss)
 // FUN_003093A0
 u8 datCalcGetWeaponAttackVariant(DatUnit* unit)
 {
@@ -4771,7 +4769,6 @@ s32 datCalcRollHitKind(DatUnit* source, DatUnit* target, u16 skillId, u16 outcom
 /* Whether a hit on this target can knock it down at all.
  * Asserts skillId < SKILL_ACTIVE_COUNT, returns 0 for a target already DOWN or when the outcome is not a hit or
  * target flag 0x10, and checks the skill's effectKind. */
-// Provisional name: which hits 'knock down' covers (the long false-condition list is read from the body only)
 // FUN_0030af00
 u32 datCalcCanKnockDown(DatUnit* attacker, DatUnit* target, u16 skillId, u16 flags, u16 mode)
 {
@@ -5339,7 +5336,7 @@ const DatCalcRecipeRow* datCalcGetFusionSpellRecipe(u16 skillId)
 /* Roll whether an escape attempt succeeds.
  * Chance = datScriptRunFormula(7 = escape chance), +10 with SKILL_FAST_RETREAT, clamped to 0x32..0x5a (flag 0x1319
  * clear) or 5..0x5a, then datCalcRand. */
-// Provisional name: that a non-zero result means the escape SUCCEEDED: the body returns roll < chance (chance = escape formula 7 + 10 with Fast Retreat, clamped), and btlActionUpdateStateEscape ORs it with "all enemies down" and "opening side 1" and then ends the battle with endMode 3, so its local named noFlee looks inverted
+// Provisional name: that a non-zero result means the escape SUCCEEDED: the body returns roll < chance (chance = escape formula 7 + 10 with Fast Retreat, clamped), and btlActionUpdateStateEscape ORs it with "all enemies down" and "opening side 1" and then ends the battle with endMode 3, so its local named noFlee looks inverted | runev1 run, still open: endMode 3 and the success branch were not reached
 // FUN_0030c2a0
 u32 datCalcRollEscape(DatUnit* unit)
 {

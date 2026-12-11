@@ -25,7 +25,6 @@ static const char sBrpCombineMessagePath[] = "facility/msg/msg_combine.bmd";
 #define BRP_RES_ALLOC(size, flags) \
     RwMalloc((size), (flags))
 
-// Provisional name: never ran; init pattern (flags = loaded = 0, gBrpResWork = work); 'persona birth' reading of the unit (callers are brp_birth)
 // FUN_0024BA30
 void brpResInit(BrpResWork* work)
 {
@@ -69,7 +68,6 @@ void brpResShutdown(void)
 /* Per-flip loader of the persona birth archive.
  * When the archive request (flags & 1) is loaded (H_Cdvd_IsFileLoaded) unpacks its 6 files into archiveData / ground
  * rasters (sflResLoadGroundRasters) and frees the request. */
-// Provisional name: never ran; per-flip loader: unpacks the 6 archive files (ground rasters, sfl, four data blocks) and copies the combine message file when each request finished
 // FUN_0024BB30
 void brpResUpdate(void)
 {
@@ -151,7 +149,7 @@ void brpResRequestBirthArchive(void)
     work->flags |= 1;
 }
 
-// Provisional name: never ran; returns flags & 1, which brpResRequestBirthArchive sets and brpResUpdate clears after the load: it is true while LOADING; brpBirthUpdate waits for it to become 0 before clearing its own loading flag
+// Provisional name: ran once in the forced run (flip 11225, returns 0 one flip before brpBirthIsLoading goes 2 -> 0); only the 'done' sample was logged, the busy sample (1) of the earlier polls was not
 // FUN_0024bed0
 u32 brpResIsBirthArchiveLoading(void)
 {

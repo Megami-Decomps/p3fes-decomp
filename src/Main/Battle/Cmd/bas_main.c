@@ -64,7 +64,7 @@ void basClearAnalyzePending(void)
 #define BRP_BIRTH_ALLOC(size, flags) \
     RwMalloc((size), (flags))
 
-// Provisional name: never ran; whether the scene is the persona-birth scene (BrpBirthWork) and whether 'Create' is the unit's verb
+// Provisional name: it ran but only in a FORCED state (gdb forces brpSeqHasBirthReward = 1 at the 5/9 battle result; brpSeqUpdate then takes the birth-reward branch, brp_seq.c:475/486): call order brpBirthCreate -> brpResInit -> brpBirthStartPersona(14, 14) -> brpBirthUpdate -> brpResUpdate in flip 11220 follows the code; the forcing produces the call but not the body's behaviour; the word 'Birth' (versus persona shift / evolution: brDataChooseShiftPersona, messages SHIFT0 / SHIFT1) and the picture of the scene were not witnessed
 // FUN_0024A7F0
 void brpBirthCreate(void)
 {

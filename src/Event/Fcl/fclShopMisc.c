@@ -2116,7 +2116,7 @@ s32 fclShopGetFirstVisitFlagId(s32 shopMode)
 /* measured: 003f00d0 nd 110 -> 0 with opt_common_subs off */
 #pragma push
 #pragma opt_common_subs off
-// Provisional name: availability modes 0 / 1 are read as regular vs date-limited rows from fclShopCheckAvailability
+// Provisional name: run (f6-pol, 9 calls): returns a row pointer (0x8772134) or NULL for a list and mode, called from fclShopSelectStockRow with mode 1 first and mode 0 as the fallback; what modes 0 / 1 mean (regular vs date-limited rows) and the hero-level filter were not exercised
 // FUN_003F00D0
 FclShopStockRow *fclShopFindStockRow(FclShopStockList *list, s32 mode, s32 *cursor)
 {
@@ -2150,7 +2150,7 @@ FclShopStockRow *fclShopFindStockRow(FclShopStockList *list, s32 mode, s32 *curs
 #pragma pop
 #pragma opt_common_subs reset
 
-// Provisional name: availability modes 0 / 1 are read as regular vs date-limited rows from fclShopCheckAvailability
+// Provisional name: run (f6-pol flips 1419, 1673): returns the row 0x8772134 found by the mode-1 lookup, the mode-0 lookup on the second list returns 0: the date-limited-first-then-regular order is as read; what makes a row date-limited (kind 1 for the police list on 11/1) was not matched to the data
 // FUN_003F01D0
 void fclShopSelectStockRow(FclShopStockList *stock, s32 listIndex, s32 *cursor)
 {
@@ -2341,7 +2341,6 @@ FclShopLineRow *fclShopPickLine(FclShopLineList *list, u32 mode)
 /* Message id of the shopkeeper's greeting when the shop opens.
  * From FclShopData.lineB (first row with mode 1, else the social-link tier's text[0], else mode 0) returns a random
  * candidate text id (RpRandom via fclShopRandomIndex), -1 when none. */
-// Provisional name: whether lineB is the greeting list and lineA the talk list is read from the intro state only
 // FUN_003F0830
 s32 fclShopPickGreetingMessage(s32 shopIndex)
 {
@@ -2390,7 +2389,6 @@ s32 fclShopPickGreetingMessage(s32 shopIndex)
 /* Picks the shopkeeper's 'talk' message id of a shop for the current date and social-link tier (-1 when none).
  * The same pick over FclShopData.lineA with tier text[1] as fallback; a row with flag 1 queries fclShopTestFlags(1)
  * and ignores the result */
-// Provisional name: whether lineB is the greeting list and lineA the talk list is read from the intro state only
 // FUN_003F0AC0
 s32 fclShopPickTalkMessage(s32 shopIndex)
 {
@@ -3558,7 +3556,7 @@ static inline FclShopStockRow *fclShopNextStock(FclShopStockList *list, s32 *cur
 }
 
 /* True when the shop currently has anything the player could buy (for the menu entry state). */
-// Provisional name: which menu row kinds (1 / 5 / 6) the probe options 0 / 1 / 2 correspond to is unconfirmed
+// Provisional name: run: returns 1 in all 13 calls (police with probe options 1 and 2, the accessory / pharmacy / antique shops with probe 1 / 2); no shop with an empty BUY list was reached, and the mapping of the probe options 0 / 1 / 2 to the BUY row kinds was not exercised
 // FUN_003F2F70
 u32 fclShopHasBuyableItems(NmContext *owner, s32 shopIndex, u32 options)
 {
@@ -4968,7 +4966,6 @@ void fclShopDrawOwnedCount(int x,int y,u32 alpha,FclShopListOwner *owner,FclShop
   fclDrawNumber(x + 0x8b, y + 0xc, 0.0f, alpha, 1, text, 1);
 }
 
-// Provisional name: the sprite roles of frames 196..198 / 216..218 are not identified; the count is the same item.count that fclShopDrawOwnedCount draws (picture: Own: n)
 // FUN_003F7890
 void fclShopDrawOwnedCountAntique(s32 x, s32 y, u32 alpha, s32 mode, NmContext *owner, NmNode *node)
 {
@@ -7062,7 +7059,7 @@ void fclShopEquipListDrawRowAccessory(s32 x, s32 y, u32 alpha, void* context, vo
 /* Fill the party equipment list with the hero and the available party members.
  * Adds one member node (pcId, an equipment list from fclShopCreateEquipList, a panel stream) for the hero and for
  * every party member whose join flag (336..344) is set, skipping Shinjiro when dead. */
-// Provisional name: the join-flag table (336..344) is read as "party member has joined"; one member (flag 0x157) is gated by FLG_SHINJIRO_DEAD
+// Provisional name: roles for non-hero members: the fixture's party is the hero alone
 // FUN_003FD570
 s32 fclShopPartyListFill(s32 mode, FclShopPartyList *party)
 {
@@ -7110,7 +7107,7 @@ s32 fclShopPartyListFill(s32 mode, FclShopPartyList *party)
 #pragma pop
 #pragma opt_propagation reset
 
-// Provisional name: roles read from the code and its callers only: the party equipment list was seen with the hero as the only member
+// Provisional name: roles for non-hero members: the fixture's party is the hero alone
 // FUN_003FD730
 u32 fclShopPartyMemberLoadEquipment(s32 pcId, FclShopListMeta *member)
 {
@@ -7128,7 +7125,7 @@ u32 fclShopPartyMemberLoadEquipment(s32 pcId, FclShopListMeta *member)
     return 0;
 }
 
-// Provisional name: roles read from the code and its callers only: the party equipment list was seen with the hero as the only member
+// Provisional name: roles for non-hero members: the fixture's party is the hero alone
 // FUN_003FD7E0
 u32 fclShopPartyMemberDestroy(void* unused0, void* node)
 {
@@ -7418,7 +7415,6 @@ static inline u32 fclShopOwnsLandmark(void)
 /* measured: 003FE2B0 8 -> 0; use the loop-invariant pass for the shared landmark ID range test. */
 #pragma push
 #pragma opt_loop_invariants on
-// Provisional name: what the antique fusion can use is read from the code (a landmark item owned, or any equipment with type bits 0xff00); the item meaning is not confirmed
 // FUN_003FE2B0
 u32 fclShopHasFusionMaterials(void)
 {
@@ -7795,7 +7791,7 @@ NmContext *fclShopCreateTradeSnapshotList(s32 title, s32 alt)
 #pragma pop
 #pragma opt_loop_invariants reset
 
-// Provisional name: the role is read from the code and its callers only (no route ran it)
+// Provisional name: run (f6-mal, flip 7673, TRADE page of the antique shop): one call (TRADE list, node, out); the function is void; no row was new in this fixture, so the marking (FCL_SHOP_ROW_NEW set for new or changed rows) was not seen
 // FUN_003FF460
 void fclShopMarkChangedOfferRows(NmContext* menu, NmContext* filter)
 {
@@ -7918,7 +7914,7 @@ s32 fclShopMenuDrawFlash(s32 x, s32 y, FclShopFadeRow* row)
 /* Grey out the menu rows (BUY ...) whose item list would be empty.
  * For each menu row (FclShopMenuNode.kind 1, 5, 6 ...) probes the shop with fclShopHasBuyableItems on a throw-away list
  * (options 0 / 1 / 2) and sets flag 1 (greyed out) when nothing is buyable. */
-// Provisional name: which menu row kinds (1 / 5 / 6) the probe options 0 / 1 / 2 correspond to is unconfirmed
+// Provisional name: what each state number means (greyed / normal / selected / hidden)
 // FUN_003FFBB0
 void fclShopMenuUpdateRowStates(FclShopListOwner *owner, FclShopListLink *firstLink)
 {
@@ -8670,7 +8666,7 @@ void fclShopMiscBgManagerSetTarget(FclShopBgManager *work, s32 target)
     }
 }
 
-// Provisional name: flag 2 is set by RunSetup at the end and by Update when no layer is animating, cleared when a track switch starts; "running" is flag 1 (header comment), so IsRunning tests the wrong bit
+// Provisional name: run: returns 1 then 0 on consecutive flips at the end of every shop visit (same pair as fclShopBgNodeIsSettled); the flags word (flag 2) was not read
 // FUN_004015E0
 
 
@@ -9071,7 +9067,7 @@ void fclShopMakeItemFromSource(FclShopItemSource *source, FclShopItem *item)
     item->stat[1] = source->equipment.accuracy;
 }
 
-// Provisional name: what the delivery record is (datGetShopDelivery) and whether 1 means due or only "within the next 365 days": the result is 0 none, 1 start date within 365 days, -1 otherwise
+// Provisional name: what the delivery record is (datGetShopDelivery) and whether 1 means due or only "within the next 365 days": the result is 0 none, 1 start date within 365 days, -1 otherwise | runev1 run, still open: 1 (due) / -1 (expired) not seen
 // FUN_00402480
 u32 fclShopGetPendingDeliveryState(FclShopCalendar *calendar)
 {
@@ -9368,7 +9364,7 @@ s32 fclShopGetRequestState(s16 requestId)
  * 0 past it).
  * From the availability's end kind: 0 returns 3; 1 or 2 compare today's day count (datGetDaysSinceApr5) with the end
  * date or with the start plus the span (clndGetDaysSinceStartFromDate). */
-// Provisional name: what the callers do with the four states (3 no deadline, 2 last day, 1 before the end, 0 past it); only the comparison with the end date is certain
+// Provisional name: whether 2 means 'on the last day' (the end date of request 94 was not read)
 // FUN_00403410
 s32 fclShopGetRequestDeadlineState(s16 slot)
 {
@@ -10772,7 +10768,6 @@ void fclShopRequestListDrawItem(s32 x, s32 y, u32 alpha, void* context, void* no
 /* Starts the enter / leave panel motions of a compendium (book) list row for a side.
  * The compendium counterpart of fclShopRequestListStartPanels: starts the enter / leave panel motions (default key
  * records via FCL_SHOP_DISPATCH) for the book list rows by (row, side) */
-// Provisional name: the compendium screens were not field-traced, so panel and tab roles are read from the code
 // FUN_004072D0
 void fclShopBookListStartPanels(NmContext *owner, s32 row, s32 side)
 {
@@ -10941,7 +10936,7 @@ u32 fclShopHasChangedRegisteredPersona(void)
     return 0;
 }
 
-// Provisional name: the compendium screens were not field-traced, so panel and tab roles are read from the code
+// Provisional name: its effect is a resource release, which a picture does not show
 // FUN_00409F20
 s32 fclShopBookListNodeExit(u32 unused0, FclShopListLink *link)
 {
@@ -11088,7 +11083,6 @@ u32 fclShopBookListUpdate(FclShopListOwner *owner)
   return isDone;
 }
 
-// Provisional name: the compendium screens were not field-traced, so panel and tab roles are read from the code
 // FUN_0040A490
 u32 fclShopBookRegistListUpdate(FclShopListOwner *owner)
 {
@@ -11179,7 +11173,6 @@ void fclShopBookListSetSortMode(FclShopListOwner *owner, s32 mode)
     }
 }
 
-// Provisional name: the compendium screens were not field-traced, so panel and tab roles are read from the code
 // FUN_0040A7C0
 void fclShopDrawBookGlyph(s32 x, s32 y, f32 depth, u32 color, s32 palette,
                   s32 glyph, s32 index, s32 length, void *userData)
@@ -11195,7 +11188,7 @@ typedef struct FclShopNameFont {
 
 static char sFclCompendiumNumberFormat[4] = "%d";
 
-// Provisional name: the compendium screens were not field-traced, so panel and tab roles are read from the code
+// Provisional name: whether it also draws the panel or only gates it (a `ret` patch cannot separate the two)
 // FUN_0040A7F0
 void fclShopDrawBookRow(FclPanelStream* unused, void* payload, void* context)
 {
@@ -11464,7 +11457,7 @@ void fclShopBookDrawPersonaInfoPanel(FclPanelStream* unused, void* payload, void
 
 /* Panel draw callback of the compendium list.
  * Background sprite and the row draws via fclPanelStreamForEach with fclShopDrawBookRow / fclShopBookDrawPersonaInfoPanel. */
-// Provisional name: the compendium screens were not field-traced, so panel and tab roles are read from the code
+// Provisional name: which parts it draws itself (a `ret` patch also drops its return value)
 // FUN_0040B630
 void fclShopBookListDrawPanel(s32 x, s32 y, u32 alpha, void* context)
 {
@@ -11502,7 +11495,7 @@ void fclShopBookListDrawPanel(s32 x, s32 y, u32 alpha, void* context)
   }
 }
 
-// Provisional name: the compendium screens were not field-traced, so panel and tab roles are read from the code
+// Provisional name: ablation (patched to ret): only the SELECTED row changes (cyan highlight bar behind 'Mothman 32 38.963' disappears and its text turns dark; 15.7k / 10.8k px in vcm05 / vcm08), the other rows, the arcana badge, header and footer are unchanged, so the unselected rows are not drawn through this callback; the body draws a row record with flag 1 when the cursor is on it through fclPanelStreamForEach(fclShopDrawBookRow)
 // FUN_0040B780
 void fclShopBookListDrawItem(s32 x, s32 y, u32 alpha, void* context, void* node)
 {
@@ -11523,7 +11516,6 @@ void fclShopBookListDrawItem(s32 x, s32 y, u32 alpha, void* context, void* node)
     fclPanelStreamForEach(result, fclShopDrawBookRow, &record);
 }
 
-// Provisional name: the compendium screens were not field-traced, so panel and tab roles are read from the code
 // FUN_0040B840
 void fclShopBookListOpenDetail(FclShopListOwner *owner)
 {
@@ -11549,7 +11541,6 @@ static char sFclCompendiumPurchaseName[4] = "%s";
  * value shared by the first exit draw. Owner/entry/refresh order: nd 36 -> 0. */
 #pragma push
 #pragma opt_propagation off
-// Provisional name: the compendium screens were not field-traced, so panel and tab roles are read from the code
 // FUN_0040B910
 u32 fclShopBookListUpdateDetail(NmContext *ctx)
 {

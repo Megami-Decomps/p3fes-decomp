@@ -48,7 +48,6 @@ extern void brLvpnlEnableDrawing(void);
 
 
 
-// Provisional name: never ran; shuts down the level panel, brp resources, brRes, brpPersona and brpParam and destroys the grow and grow-draw tasks; 'persona grow' = the display after a Velvet Room fusion
 // FUN_00275520
 void brpRootDestroy(void)
 {
@@ -67,7 +66,7 @@ void brpRootDestroy(void)
     gBrpRootWork = NULL;
 }
 
-// Provisional name: never ran; creates the level panel, runs brpSeqStart, creates the param panel and plays EVE_530.ADX; 'persona grow' driver reading
+// Provisional name: ran 10 times in the Velvet Room fusion routes, only while task `persona grow` exists, each within 3 flips after a Cross press: it is called several times within one grow display (once per persona step: fclCombine.c:1164 passes levelUpScene.param), so it starts a sequence step (level panel, brpSeqStart, param panel, EVE_530.ADX), not the display once
 // FUN_002755d0
 void brpRootStart(const BrpSeqParam *param)
 {

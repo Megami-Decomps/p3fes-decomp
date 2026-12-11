@@ -759,6 +759,12 @@ def source_stamp(rel, text):
     """the files the preprocessed unit came from and their sizes/mtimes: line numbers are only valid for these exact files."""
     files = sorted(set(re.findall(r'^/\* #line \d+\t"([^"]*)"', text, re.M)))
     h = hashlib.sha1()
+    # the unit itself by content: its #line markers carry only the basename, which the lookup below never finds, so a
+    # comment-only edit (same preprocessed text, shifted lines) used to keep a stale cached line map
+    try:
+        h.update(rel.encode() + hashlib.sha1((REPO / rel).read_bytes()).digest())
+    except OSError:
+        pass
     for name in files:
         for base in ("src", "include", ""):
             cand = REPO / base / name

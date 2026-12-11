@@ -223,7 +223,7 @@ extern const BossSkillAnimationRow* gBossCommandAnimRows; /* 007CE4A4: command r
 /* Measured: hoist the command comparison and slot constants out of the row scan (nd 174 without). */
 #pragma push
 #pragma opt_loop_invariants on
-// Provisional name: 'CommandAnimation': 173-line per-encounter switch, tail not re-read
+// Provisional name: the override branches are taken only in encounters that crash in this setup (0x1af-0x1b4)
 // FUN_002F8FD0
 s16 btlBossGetCommandAnimation(BtlUnit* unit, s16 command)
 {
@@ -401,7 +401,7 @@ s16 btlBossGetCommandAnimation(BtlUnit* unit, s16 command)
 #pragma pop
 
 /* Boss override: the animation state for the Hermit / Hanged Man. */
-// Provisional name: 'StateAnimation': Hermit / Hanged Man state flags semantics (flags[1] == 0x17) not decoded
+// Provisional name: the override branches are taken only in encounters that crash in this setup (0x1af-0x1b4)
 // FUN_002F9560
 s16 btlBossGetStateAnimation(BtlUnit* unit, u16* flags)
 {
@@ -2244,7 +2244,7 @@ struct BtlFormationState* btlBossGetAttackFormation(BtlAction* action)
 }
 
 /* skillId, outcome, hitKind and options are never read: the call at 002d6c74 (btlTargetCalcActionResults) sets $a2..$a5 as well. */
-// Provisional name: 'OverrideHitResult': per-encounter hit override (Hermit and others) skimmed
+// Provisional name: the override branches are taken only in encounters that crash in this setup (0x1af-0x1b4)
 // FUN_002FD220
 u32 btlBossOverrideHitResult(BtlAction* action, BtlAction* target, u16 skillId, u16 outcome, u16 hitKind, u32 options)
 {
@@ -2449,7 +2449,6 @@ u32 btlBossCheckDefeat(void)
     return result;
 }
 
-// Provisional name: 'Rush': the word comes from the existing bpRush / btlTargetStopRush names and the Battle flag 0x4000/0x2000 comments; the exclusion of the Cowardly Maya (0x1c8) and Nyx (0x1ad) encounters is read from the body
 // FUN_002FD7C0
 u32 btlBossAllowsRush(void)
 {
@@ -2494,7 +2493,7 @@ void btlBossDisablePanelCommands(void)
 }
 
 /* BtlCore2 W419 negative: fd8a0 direct action->unit expressions held nd43 at 716/720B; retain cached data local. */
-// Provisional name: 'OnActionIdle': per-encounter idle hook (154 lines) head-read
+// Provisional name: the override branches are taken only in encounters that crash in this setup (0x1af-0x1b4)
 // FUN_002FD8A0
 void btlBossOnActionIdle(BtlAction* action)
 {
@@ -2747,7 +2746,7 @@ u32 btlBossUnitsSameGenus(BtlUnit* first, BtlUnit* second)
     return first->genus == second->genus;
 }
 
-// Provisional name: 'Front': the body only offsets the cell position by +Z (radius * scale + 200); that this is in front of the unit (not just the party side) is read from the callers using it as a look-at / voice-scene point
+// Provisional name: run (9 forced encounters, 2 calls each): the output keeps the unit's X / Y and moves Z by +(radius * scale + 200) from the cell position (0x1a0 z -400 -> -44, 0x1a3 -300 -> +75, 0x1aa -300 -> -50), toward the party side (the bosses stand at negative Z); that this is 'in front of' the unit (its facing) and not just 'toward the party' was not checked
 // FUN_002FDDB0
 
 
@@ -2780,7 +2779,7 @@ u32 btlBossGetMovePosition(BtlAction* action, f32* position)
     }
 }
 
-// Provisional name: 'SelectActionPacket': Erebus form -> packet update function; the packets themselves not identified
+// Provisional name: 'SelectActionPacket': Erebus form -> packet update function; the packets themselves not identified | runev1 run, still open: which param/encounter returns a function
 // FUN_002FDED0
 BtlPacketUpdateFunc btlBossSelectActionPacket(s16 param)
 {
@@ -2843,7 +2842,7 @@ u8 btlBossIsNotErebusBattle(void)
 }
 
 /* Whether the camera should treat the action as Erebus's single-target special. */
-// Provisional name: 'IsErebusSingleTargetSpecial': last condition of the 26-line body not read
+// Provisional name: the override branches are taken only in encounters that crash in this setup (0x1af-0x1b4)
 // FUN_002FDFE0
 u32 btlBossIsErebusSingleTargetSpecial(BtlCamera* camera)
 {

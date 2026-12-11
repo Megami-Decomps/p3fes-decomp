@@ -1066,7 +1066,7 @@ EvtChildNode* evtWorkFindPrevCameraChild(EvtEventWork* work)
 
 /* Debug frame stepping of the event player while stopped: pad buttons move the current frame by 1 / 10 / 100 or to
  * the previous / next child. */
-// Provisional name: 'StepFrameByPad': which pad masks step 1 / 10 / 100 frames or jump to the previous / next child key
+// Provisional name: 'StepFrameByPad': which pad masks step 1 / 10 / 100 frames or jump to the previous / next child key | runev1 run, still open: what the editor feature does is not shown in a still
 // FUN_00362390
 void evtMainStepFrameByPad(EvtEventWork* work)
 {
@@ -1144,7 +1144,7 @@ void evtMainStepFrameByPad(EvtEventWork* work)
 
 
 /* Simple camera fly step used by the editor pages: stick moves / turns the editor camera resource. */
-// Provisional name: 'FlyCameraStep': the editor camera is resource 0x1e59 (camera mode 1)
+// Provisional name: 'FlyCameraStep': the editor camera is resource 0x1e59 (camera mode 1) | runev1 run, still open: what the editor feature does is not shown in a still
 // FUN_003625E0
 void evtMenuFlyCameraStep(EvtEventWork* unused)
 {
@@ -1338,7 +1338,7 @@ void evtMenuUpdateDebugCamera(EvtEventWork* unused)
     }
 }
 
-// Provisional name: 'ToggleCameraMode': flips the editor's camera-resource pair 0x1e58 / 0x1e59 through evtGetCameraMode / evtSetCameraMode
+// Provisional name: 'ToggleCameraMode': flips the editor's camera-resource pair 0x1e58 / 0x1e59 through evtGetCameraMode / evtSetCameraMode | runev1 run, still open: what the editor feature does is not shown in a still
 // FUN_00362F20
 void evtMainToggleCameraMode(EvtEventWork* work)
 {
@@ -1363,7 +1363,6 @@ void evtMainToggleCameraMode(EvtEventWork* work)
 }
 
 
-// Provisional name: 'ResetOpenMessageWindow': purpose (called before a frame jump); never ran
 // FUN_00362FA0
 void evtWorkResetOpenMessageWindow(EvtEventWork* work)
 {
@@ -3796,7 +3795,7 @@ s32 evtMenuSpriteCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 /* Writes the window's values (menu->fields) into the child payload or the scene info according to the window kind
  * (menu->value16c): scene field numbers, PC control flag, use counter, bust-up, light block, effect create / move /
  * alpha, camera direct move, position / target, unit select, pad action, unit alpha / scale. */
-// Provisional name: which window kinds write which payload fields (209-line switch over menu->value16c)
+// Provisional name: the walked item could not be named (the cursor index persists across R2 presses)
 // FUN_003674B0
 s32 evtMenuEditWindowCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
@@ -4415,7 +4414,7 @@ s32 evtMenuPresentGiveCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 }
 
 
-// Provisional name: the page identity (slot 44, the 'DEBUG MENU' opener)
+// Provisional name: the walked item could not be named (the cursor index persists across R2 presses)
 // FUN_003689C0
 s32 evtMenuDebugCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
@@ -6586,7 +6585,7 @@ void evtMainUpdateWaitFlags(EvtEventWork* work)
 
 /* Tells the menu update whether the pages below the current one stay visible (true) or only the top page runs
  * (full-screen editors). */
-// Provisional name: 'DrawsStackedPages': the set of full-screen editor states read from code
+// Provisional name: 'DrawsStackedPages': the set of full-screen editor states read from code | runev1 run, still open: what the editor feature does is not shown in a still
 // FUN_0036D320
 u32 evtMenuDrawsStackedPages(EvtEventWork* work)
 {
@@ -6641,7 +6640,7 @@ u32 evtMenuDrawsStackedPages(EvtEventWork* work)
 
 /* Column shift applied to all editor pages (the child list of a control camera node is drawn six columns further
  * left). */
-// Provisional name: 'PageColumnShift': the -6 shift of the CTL CAM child list
+// Provisional name: 'PageColumnShift': the -6 shift of the CTL CAM child list | runev1 run, still open: what the editor feature does is not shown in a still
 // FUN_0036D470
 u32 evtMenuGetPageColumnShift(EvtEventWork* work)
 {
@@ -6672,7 +6671,7 @@ u32 evtMenuGetPageColumnShift(EvtEventWork* work)
 
 
 /* Waits for the field editor to close, then reloads the event and resumes the normal event update. */
-// Provisional name: 'FieldEditorWaitState': the editor task's role (waits for the window task, then reloads the event)
+// Provisional name: the walked item could not be named (the cursor index persists across R2 presses)
 // FUN_0036D500
 void* evtMenuUpdateFieldEditorWaitState(KwlnTask* task)
 {
@@ -7433,7 +7432,7 @@ void* evtEventViewerUpdateStart(KwlnTask* task)
 }
 
 
-// Provisional name: 'DestroyPcModelRes': resource 0x400 is the first PC model
+// Provisional name: the walked item could not be named (the cursor index persists across R2 presses)
 // FUN_0036EFB0
 void evtMenuDestroyPcModelRes(void)
 {

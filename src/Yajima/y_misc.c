@@ -113,7 +113,7 @@ extern u32 K_Support_FieldHasMinimap(void);
 extern void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask* task);
 extern RwTexture *gSmapTexture[9];
 
-// Provisional name: the name word 'gYFollowerQueue' (role read from the writer and the readers; no string or table witness)
+// Provisional name: the single-file formation (mode 1) was not selected: the bytes read 0x030201 (ids 1,2,3 in slot order) from floor entry in the default formation and 0 at floor exit, so the filler did run; that the ids are a single-file queue order is still read from the leader tests (==1 / ==2) only
 extern s8 gYFollowerQueue[3];
 KwlnTask* gYTimerTask;
 extern Model* gLmapModelsA[];
@@ -3967,7 +3967,7 @@ KwlnTask* Y_Misc_CreateNpcThinkProcTask(KwlnTask* parent, s8 slot, FldUnit* fiel
 
 /* Count a follower's visit to its current dungeon cell and report when the cell has been visited often enough to
  * change the search. */
-// Provisional name: the return value (1 on every 5th/9th visit of a pattern-3/1 cell, 3rd/4th for unit 2) has no settled meaning; 'Count' covers only the visit counter
+// Provisional name: the return value (1 on every 5th/9th visit of a pattern-3/1 cell, 3rd/4th for unit 2) has no settled meaning; 'Count' covers only the visit counter | runev1 run, still open: what the caller does with a 1 (a repeated visit)
 // FUN_00431880
 u32 Y_Misc_CountFollowerCellVisit(KwlnTask *task)
 {
@@ -4809,7 +4809,7 @@ void Y_Misc_BuildFollowerRoute(KwlnTask *task)
 /* Point a follower should walk to to stand `distance` units from the target, offset sideways by its formation
  * slot. From the point `from`, steps towards `to` until `distance` away, then adds a sideways offset (cross
  * product with the up axis) by the formation slot gUnitSlotFlag[unitIndex]: 1 -> +20, 2 -> -40, 3 -> +60 units. */
-// Provisional name: 'Formation': the sideways offsets +20/-40/+60 per gUnitSlotFlag slot are the formation role
+// Provisional name: run (c4-blk 16 calls, c4-pty / c4-ord 2 + 2): output = to + unit(from - to) * distance (125.0; from-to lengths 213.7..5411.8) plus a sideways offset of exactly +20.0 world units and 0 along the line in every call (formation slot 1 only), as the body reads; the -40 and +60 offsets of slots 2 / 3 were not seen, so 'Formation' (slot-dependent offsets) is witnessed for one slot
 // FUN_004344F0
 void Y_Misc_ComputeFollowerFormationPoint(YVec3f* output, KwlnTask* task, YVec3f* from, YVec3f* to, f32 distance)
 {
@@ -6069,7 +6069,7 @@ void Y_Misc_RequestFollowerEndGatherReport(char followerSlot, s32 unused)
     Y_StParts_RequestReportEndGather();
 }
 
-// Provisional name: 'NotGathered': follow sub-states 7..12 are the formation-keeping states (7..9 gather formation, 10..12 single file from the state-0 dispatch); the name is the negation of a gloss
+// Provisional name: 'NotGathered': follow sub-states 7..12 are the formation-keeping states (7..9 gather formation, 10..12 single file from the state-0 dispatch); the name is the negation of a gloss | runev1 run, still open: the 0 case
 // FUN_00437E20
 u32 Y_Misc_IsFollowerNotGathered(char slot)
 {
@@ -7573,7 +7573,7 @@ char Y_Misc_GetThinkModeBySlot(char unitSlot)
     return result;
 }
 
-// Provisional name: slot 0 returns the hero's MAXIMUM hp (datGetMaxHp), slots 1.. the unit's current hp, 0 for a missing unit; the name's 'Hp' is only right for slots >= 1
+// Provisional name: whether slot 0 is the MAXIMUM hp (needs a damaged hero) and whether the name's 'Hp' fits slot 0
 // FUN_0043C910
 u32 Y_Misc_GetFieldUnitHp(char slot)
 {

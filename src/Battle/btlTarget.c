@@ -678,7 +678,6 @@ void btlTargetStopRush(void)
     }
 }
 
-// Provisional name: 'CanToggleRush': 'Rush' by the bpRush names; the three callers are Rush-related but the feature itself is not documented
 // FUN_002d1a70
 s32 btlTargetCanToggleRush(void)
 {
@@ -1004,7 +1003,6 @@ void btlTargetPositionToCell(s16* outX, s16* outZ, RwV3d* position)
 #pragma push
 #pragma opt_propagation off
 /* Fill a unit obstacle's four corner points from its tile and radius. */
-// Provisional name: 'UnitObstacleCorners': builds four obstacle corners from tile and radius; the 25-unit tile and -0x6d6 origin are constants read from the code
 // FUN_002d2340
 void btlTargetSetUnitObstacleCorners(BtlUnit* unit, s16 tileX, s16 tileZ, f32 distance)
 {

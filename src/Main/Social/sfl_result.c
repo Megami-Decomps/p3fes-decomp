@@ -1890,7 +1890,7 @@ void brRewardReleaseResources(void)
     }
 }
 
-// Provisional name: the word 'Persona': inferred from the sequence (it animates the first reward entry), no screen was tied to it
+// Provisional name: either it does not draw (state / bookkeeping) or the shots missed it
 // FUN_001f99f0
 void brRewardStartPersonaEntries(void)
 {

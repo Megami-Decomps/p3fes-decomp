@@ -2614,7 +2614,7 @@ void sflCardExpandRootNode(SflCardNode *node)
  * (nd2145), 204B over. optimization_level 3 measures 2516B/2656
  * (nd1915) and preserves link layout; real repair needs retail frame
  * comparison, ordered helper call census, and the ABS_f32 stub sweep. */
-// Provisional name: never ran, the owner / child relation of card nodes (children of a root card) is read from the body only
+// Provisional name: either it does not draw (state / bookkeeping) or the shots missed it
 // FUN_00259190
 void sflCardCollectChildNodes(SflCardNode *owner, SflCardNode **outNodes, s32 *outCount)
 {
@@ -2730,7 +2730,7 @@ void sflCardStartShuffleSpin(void)
     }
 }
 
-// Provisional name: never ran: the spinning re-pick it reports is the LAST CHANCE 'pick again' branch, which no run has taken
+// Provisional name: either it does not draw (state / bookkeeping) or the shots missed it
 // FUN_002595c0
 u32 sflCardIsShuffleSpinning(void)
 {

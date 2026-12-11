@@ -1694,7 +1694,6 @@ extern s32 sprintf(char* buffer, const char* format, ...);
 
 
 /* Draw the dark corner triangle behind the S.Link detail card. */
-// Provisional name: 'ShadeTriangle' is the lane's word for the zero-colour blended triangle behind the detail card: campDetailShade is drawn right after the second call of it, so the two may be one visual effect
 // FUN_00139DC0
 void h_campComuDrawDetailShadeTriangle(CampPair origin, f32 alpha, s32 mode)
 {
@@ -2241,7 +2240,7 @@ extern void qsort(void* base, u32 count, u32 width,
 #pragma push
 #pragma opt_loop_invariants on
 /* Build the Change list of a party member's equipment slot (equipped piece first, then the wearable stock). */
-// Provisional name: page-state wording is the lane's reading of the body and its callers (Build the Change list of a party member's equipment slot (equipped ...)
+// Provisional name: which screen builds this list (party-member equipment change: the party talk)
 // FUN_0013C240
 void h_campBuildChangeEquipmentList(CampEquipmentWork* work, s16 pcId, s16 equipmentType)
 {

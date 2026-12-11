@@ -2792,7 +2792,7 @@ void evtCustomEventLoadAttachModelList(EvtEventWork *work)
   return;
 }
 #pragma pop
-// Provisional name: 'DetachAllNpcModels': editor-only caller
+// Provisional name: the walked item could not be named (the cursor index persists across R2 presses)
 // FUN_0039E7C0
 void evtCustomEventDetachAllNpcModels(void)
 {

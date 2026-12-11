@@ -201,7 +201,7 @@ void evtSetMinorNo(EvtEventWork* work, u32 minorNo)
 }
 
 
-// Provisional name: 'ResourceAxes': which resources list 8 holds; debug draw called every frame from mtMiscUpdateEventDraw3DTask but gated by a debug flag
+// Provisional name: 'ResourceAxes': which resources list 8 holds; debug draw called every frame from mtMiscUpdateEventDraw3DTask but gated by a debug flag | runev1 run, still open: what the editor feature does is not shown in a still
 // FUN_00386E50
 void evtDrawResourceAxes(void)
 {
@@ -683,7 +683,6 @@ s32 evtPickWeightedIndex(s32 count, const s32* weights)
 
 
 /* Frees the editor's backup copies of the scene resources. */
-// Provisional name: 'ResourceBackupFree' pairs with the Save / Restore functions whose strings say 'resBackup'
 // FUN_00388FF0
 void evtResourceBackupFree(EvtEventWork* work)
 {
@@ -728,7 +727,6 @@ void evtResourceBackupFree(EvtEventWork* work)
     } while (0)
 
 /* Editor: saves a copy of every scene resource record so the event can be edited and restored. */
-// Provisional name: 'ResourceBackupSave': what exactly is copied (every supported scene resource record) is read from code
 // FUN_003890E0
 void evtResourceBackupSave(EvtEventWork* work)
 {
@@ -1033,7 +1031,7 @@ void evtChildTemplateFree(void)
 }
 
 
-// Provisional name: 'GetCameraMode': unk_65c is 0/1 selecting which of the two camera resources (0x1e58 / 0x1e59) is active; the field is unnamed
+// Provisional name: 'GetCameraMode': unk_65c is 0/1 selecting which of the two camera resources (0x1e58 / 0x1e59) is active; the field is unnamed | runev1 run, still open: what the editor feature does is not shown in a still
 // FUN_0038a0b0
 u32 evtGetCameraMode(EvtEventWork* work)
 {
@@ -1249,7 +1247,6 @@ void evtRestoreDebugCameraSnapshot(EvtEventWork* work, s32 slot)
 }
 
 
-// Provisional name: 'CameraEnterEditor': called from the play-state update when the editor is entered; the role is read from the caller
 // FUN_0038A6C0
 void evtCameraEnterEditor(EvtEventWork* work)
 {
@@ -1263,7 +1260,7 @@ void evtCameraEnterEditor(EvtEventWork* work)
 }
 
 
-// Provisional name: 'CameraApplySelection': applies resourceSel as the active camera resource (0 -> 0x1e58, 1 -> 0x1e59)
+// Provisional name: run (forced editor): 2 calls in the LOAD PROJ session (menu work, 1 ...) -> 0 then -> 1 and one at the first menu update, made when the menu selection changes; the function sets the active camera resource from resourceSel (0 -> 0x1e58, 1 -> 0x1e59) and cameraMode, but no shot shows the view changing
 // FUN_0038A730
 void evtCameraApplySelection(EvtEventWork* work)
 {
@@ -1783,7 +1780,7 @@ static inline void shiftChildEndFrame(s16* endFrame, const EvtEventWork* work, s
 #pragma push
 #pragma opt_loop_invariants on
 /* Editor: lengthens or shortens the event's timeline and shifts the later children. */
-// Provisional name: 'ResizeTimeline' (what is resized); never ran
+// Provisional name: run (forced editor, MOVE ALLFRAME dialog commit, flip 1676): called as (work, delta 0, firstFrame 10) -> 1 together with evtEditInsertFrames(work, 10, 0) -> 33 and evtEditShiftJumpFrames(work, 10, 0) -> -5: the delta argument was 0 in all three calls (the value in the dialog was never changed), so no resize happened and the effect on the timeline was not seen
 // FUN_0038B6E0
 void evtEditResizeTimeline(EvtEventWork* work, s32 delta, s32 firstFrame)
 {
@@ -1863,7 +1860,7 @@ static inline void clampShiftedEndFrame(s16* end, s16 delta)
 }
 
 /* Editor: extends the durations of the children that cross a frame. */
-// Provisional name: 'InsertFrames' (what is shifted); never ran
+// Provisional name: run (forced editor, MOVE ALLFRAME commit): called as (work, frame 10, delta 0) -> 33 in the same step as the other two, with delta 0, so no duration was extended; what is shifted (children crossing a frame) rests on the body
 // FUN_0038B960
 void evtEditInsertFrames(EvtEventWork* work, s32 frame, s32 delta)
 {
@@ -1953,7 +1950,7 @@ static inline void shiftAuxiliaryFrame(EvtEventWork* work, s16* frame, s32 from,
 #pragma push
 #pragma opt_loop_invariants on
 /* Editor: adjusts the jump target frames after the timeline was edited. */
-// Provisional name: 'ShiftJumpFrames' (what a jump frame is); never ran
+// Provisional name: run (forced editor, MOVE ALLFRAME commit): called as (work, from 10, delta 0) -> -5, delta 0, so no jump target moved; 'jump frame' (the jump node kinds' target frames) rests on the body
 // FUN_0038BC70
 void evtEditShiftJumpFrames(EvtEventWork* work, s32 from, s32 delta)
 {

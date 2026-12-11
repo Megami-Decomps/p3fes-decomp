@@ -1094,7 +1094,7 @@ u32 mcIsCurrentSlotUsed(McWindowWork* work)
 
 /* Draws the slot list's scroll arrows (sprites 6-9) with a 50-frame pulse, dimming the one at the end of the list
  * the cursor is on. */
-// Provisional name: role read from the body and callers (Draws the slot list's pulsing scroll arrows, dimming the one at an ...)
+// Provisional name: run (f6-pol and the other shop runs, title memory-card window): 15 distinct calls over flips 550-600+ with arguments (0, 0, phase) where the phase climbs 0x19, 0x33, 0x4c, 0x66 ... (+0x1a per flip, a ramp), so it is drawn every flip with a pulsing counter; the arrows' dimming at a list end was not seen (cursor never at an end) and no shot was paired
 // FUN_0041ECA0
 void mcDrawListArrows(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* node)
 {
@@ -1418,7 +1418,7 @@ void mcDrawListItem(s32 x, s32 y, u32 alpha, void* contextArg, void* nodeArg)
 
 /* Panel stream draw callback of the window: draws the panel by its id (frame bars, mode texts, list arrows,
  * rotated sprite pairs) from the node's animated position and alpha. */
-// Provisional name: role read from the body and callers (Draw callback of the memory card window's panel stream: the window ...)
+// Provisional name: run: 6 calls at flips 514-549 (title LOAD GAME / NEW GAME second list: window context 0x112c998, panel nodes 0x1164a18 / 0x1164b58 / 0x1164cd8 / 0x1164d58) at the same flips as mcDrawListArrows; which node is the frame, the mode text or the arrows was not paired with a shot of the memory-card window
 // FUN_0041FF50
 void mcDrawPanelNode(FclPanelStream* stream, void* nodeArg, void* context)
 {

@@ -399,7 +399,7 @@ NmNode* nmCmdListPageDown(NmContext* ctx)
 #pragma opt_loop_invariants on
 /* Selects `node` and places the window so that it sits at the given row of the visible rows (clamped at the head
  * and the tail). */
-// Provisional name: role read from the body and callers (Selects `node` and scrolls the window so it sits at the given row of ...)
+// Provisional name: run (f6-vcm / f6-vrq): 3 calls with row 0 when a compendium / request list opens, returns 0; the scroll for rows other than 0 was not seen
 // FUN_003C5D40
 void nmCmdListSelectNodeAtRow(NmContext* ctx, NmNode* node, s32 offset)
 {
