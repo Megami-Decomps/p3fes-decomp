@@ -8,7 +8,7 @@ name addr source evidence
 ```
 
 `source` is one of seven classes, strongest first (the seventh, `provisional`, is the weakest and is
-written by a review lane, never computed: see [Provisional names](#provisional-names)). The evidence
+written by a review lane, never computed: see [Provisional names](#provisional-names), which also covers struct fields). The evidence
 note is short and mechanical: an address, a string, a file name or a vendor table. Read the class as a
 statement about the *witness*, not about the name: only `debug-string` and `file-literal`
 are text the retail binary itself contains, and they must name the whole identifier.
@@ -36,7 +36,7 @@ anything.
 | `sdk` | a RenderWare, CRI, Sony or C-runtime symbol (vendor libraries linked beside the game) | `vendor symbol (P4 vendor tables)` / `family prefix` |
 | `p4-twin` | the Persona 4 twin at the paired address carries the name; P3 and P4 share the engine and the build flags, so the twin's name is the original one (identical bytes prove the *code* is shared, not that P4's name is right) | `P4 0x0015F720 vpadBuildRotatedQuad` |
 | `inferred` | our own description, chosen from the body, callers and callees | **must say why**: `inferred: <behaviour>` |
-| `provisional` | a **reviewed MEDIUM** function name applied for readability while one fact is still missing; weaker than `inferred`, written by a lane, never computed | **must say why, what is unsure and what would settle it**: `provisional: <why>; unsure: <..>; missing: <..>` (below) |
+| `provisional` | a **reviewed MEDIUM** function or data-object name applied for readability while one fact is still missing; weaker than `inferred`, written by a lane, never computed (struct fields have their own registry, `config/field_sources.txt`) | **must say why, what is unsure and what would settle it**: `provisional: <why>; unsure: <..>; missing: <..>` (below) |
 
 Strength order matters because only one class is recorded per name: a function whose
 own string contains its name is `debug-string` even if a P4 twin exists. The order in
@@ -90,10 +90,11 @@ when a checkout is missing the corresponding class simply finds nothing.
 
 ## Provisional names
 
-*Provisional names are the project's best reading; check the tag before relying on one.*
+*Provisional names (functions, data objects and struct fields) are the project's best reading, not settled names: a modder should read the
+`// Provisional name:` comment (or run `python tools/provisional.py list`) and see what is unsure before building on one.*
 
 The source has to read like source before every name is settled, so a reviewer's confidence decides what is done with a proposed name
-(owner decision, 12/10):
+(owner decision, 12/10; extended from functions to data objects and struct fields the same day):
 
 | review confidence | what the project does |
 | --- | --- |
@@ -130,13 +131,13 @@ What the gate checks, both directions: the line parses and its parts are stateme
 well-formed tag directly above its marker whose text equals `unsure:`; the ledger row exists with `provisional medium <lane>` and the registry's
 address. Conversely: a tag on a function whose registry class is not `provisional`, a tag that is not directly above a marker (inside a body, under
 the marker, in a header), and a `provisional` ledger row for a name the registry calls something else all fail. The registry class is for
-**functions**. The enums lanes mark a MEDIUM enumerator or `#define` constant with the same words: a comment that STARTS with
+**functions and data objects** (the next sections), and `config/field_sources.txt` for **struct fields** (below). The enums lanes mark a MEDIUM enumerator or `#define` constant with the same words: a comment that STARTS with
 `Provisional name: <what is unsure>` on the member's own line (trailing `/* .. */` or `// ..`, the rest of the comment may describe it), e.g.
 `MDL_SHADOW_FLAG_SMOOTH_LIGHT (1 << 1) // Provisional name: "smooth" is the slerp with shadowLightBlend vs snapping (one function). 0x02. ..`.
 Constants are not registry names, so they have no registry line or ledger row and the gate does not check them (it never mistakes them for a
 function tag: a function's tag is a line of its own directly above a `// FUN_` marker); the census counts them (`provisional_decl_tags`), and the lane
-that promotes one deletes the `Provisional name:` sentence from its comment. A MEDIUM data object or struct field is applied in neither form (it stays
-a placeholder or an `unk_` until it is HIGH): a data object has no single definition to carry a tag.
+that promotes one deletes the `Provisional name:` sentence from its comment. A trailing comment inside a struct body is a field tag and a full-line
+tag above the declaration of a provisional data object is a data tag (both below), never an enumerator tag.
 
 How the other tools read it:
 
@@ -144,17 +145,134 @@ How the other tools read it:
   the class, and the `reason` check reads the `why` part as the reason. Its report counts them.
 * `tools/readability.py` counts the enumerator and constant tags apart (`provisional_decl_tags`, informational) and a provisional function in `fn_provisional` (a subset of `fn_named`: it is a real name, no longer a placeholder, not yet
   a settled one; `docs/readability.md` shows the column) and never as `fn_placeholder`; the tag is not a comment about the function (it does not make a
-  function "documented"). The ratchet: **`fn_placeholder` may only fall; `fn_provisional` may rise only by converting placeholders or address-named functions** (it may not exceed
-  its baseline plus the functions that left `fn_placeholder` and `fn_addr_named` in the same total, directory or unit) **and falls when a later lane promotes a name**.
+  function "documented"). A provisional data object is counted in `data_provisional` (a subset of `data_named`) and a provisional struct field in
+  `field_provisional` (a subset of `fields_named`), each per declaration site. The ratchet, one rule for the three kinds: **the unknown counts may only
+  fall and a provisional count may rise only by converting unknowns**: `fn_provisional` by converting `fn_placeholder` / `fn_addr_named` functions, `data_provisional`
+  by converting `data_placeholder` / `data_addr_named` objects, `field_provisional` by converting `field_unk_touched` / `field_unk_untouched` / `field_pad_touched`
+  fields (a provisional count may not exceed its baseline plus the unknowns that left its source categories in the same total, directory or unit), and each
+  **falls when a later lane promotes a name**.
   `python tools/readability.py --update` lowers `fn_placeholder` and lets `fn_provisional` follow the placeholders / address-named functions it replaced. An `inferred` name cannot
   be turned into a provisional one through the ratchet; a reviewer who doubts one records `partly`/`wrong` in the ledger as before.
 * `tools/name_audit.py --list provisional` lists them; `python tools/provisional.py list` prints why / unsure / missing; `name_audit.py` also reports a
   provisional name that now classifies stronger than `inferred` (a P4 twin pair, a retail string or the map has appeared): a hint for review, never
   an automatic promotion. `--write` and `--refresh-class` never touch a provisional line, and `name_dupes` ranks the class last.
 
+### Provisional data objects
+
+A MEDIUM name for a global or static object (a `DAT_` / `D_` / gp placeholder, or an address-named object) is applied the same way as a function
+name, with the same three places; only the tag's position differs, because an object has no `// FUN_` marker and can be declared in several files:
+
+```
+config/name_sources.txt   gItemRecords 007ce290 provisional provisional: <why>; unsure: <what is unsure>; missing: <evidence that would settle it>
+config/name_reviewed.txt  gItemRecords 007ce290 provisional medium <lane>
+config/symbols_recovered.txt  gItemRecords = 0x007ce290; // type:data size:0x400        <- the object must be registered (the linker resolves it through this line)
+include/item.h            // Provisional name: <the unsure text, exactly>               <- the line directly above ONE declaration
+                          extern u32 gItemRecords[256];
+```
+
+* **One tag per object**, on the line directly above one declaration of it: the definition in a `.c` file, else the owner header's declaration, else
+  the single unit's `extern` (`"file"` in a plan entry chooses). Copies of an `extern` in other units carry no tag. A doc comment of the declaration
+  goes above the tag.
+* The registry line, ledger row and tag are checked exactly like a function's: registry parts that are statements, one well-formed tag whose text is
+  the `unsure:` part, a `provisional medium <lane>` ledger row with the registry's address, a `type:data` registration in `config/symbols_recovered.txt`
+  (a name with no registration is "not in the tree"), and the reverse direction (a data tag above an object whose class is not `provisional`).
+* Apply with `tools/rename_data.py` (a `DAT_` / `D_` / gp placeholder) or `tools/rename.py` (a plan entry with `"old"`: the object's current name, and
+  an address without a `// FUN_` marker or `"kind": "data"`): both take `"source": "provisional"`, `"lane"`, `"why"`, `"unsure"`, `"missing"` (or the
+  registry form in `"reason"`) and optional `"file"` and `"size"`, and write the registry line, the ledger row, the `symbols_recovered.txt` line
+  (`rename.py` did not write a data object's registration before this: an `old` registration is renamed in place, a placeholder's line is replaced, an
+  object with none gets one) and the tag.
+* Counted in `data_provisional` (declaration sites, a subset of `data_named`), never in `data_placeholder`.
+
+```json
+{"addr": "007ce290", "new": "gItemRecords", "source": "provisional", "lane": "names-apply6", "size": 1024,
+ "why": "<why the name fits>", "unsure": "<what is unsure>", "missing": "<evidence that would settle it>"}
+```
+
+### Provisional struct fields
+
+A MEDIUM name for a struct member (an `unk_` / `pad_` member renamed from a reading with one fact missing) keeps its clean identifier. A field has
+no address and no ledger row, so its registry is `config/field_sources.txt` and its tag trails the declaration:
+
+```
+config/field_sources.txt  Battle 0x1c resetCause provisional provisional: <why>; unsure: <what is unsure>; missing: <evidence that would settle it>
+include/battle.h          s32 resetCause; // 0x1c // Provisional name: <the unsure text, exactly>
+```
+
+* **Registry line**: `Struct 0xOFFSET name provisional <evidence>`: the struct is the tag name (else the first typedef name: the name `tools/readability.py`
+  and libclang give the record, a member of an anonymous nested record belongs to the nearest named one), the offset the member's byte offset in it, the
+  evidence the same `provisional: <why>; unsure: <what>; missing: <what>` as a function's. The file is sorted by struct, offset and holds provisional
+  lines only: a settled field is an ordinary named field with no line.
+* **Tag**: the LAST comment of the member's declaration line, `// Provisional name: <unsure>` (a trailing `// description` stays: the tag comes
+  after it, so `s32 x; // 0x1c the cause // Provisional name: ..` is fine), text equal to the registry's `unsure:` (whitespace aside). A field written in a
+  `#define` field list (`Y_UNIT_WORK_FIELDS`) takes the block form before the line's backslash, `/* Provisional name: .. */ \`, because a `//` comment
+  would swallow the continuation.
+* **Every copy carries the tag**: each definition of the struct in `src/` and `include/` (a struct that exists as two or three identical views under
+  different names takes one registry line per struct name and a tag on each declaration; a field of a macro field list carries one tag, in the macro,
+  and one registry line for every struct that includes the list).
+* **The gate** (`name_audit.py --gate`, text scan of `tools/field_scan.py`, no compiler needed): every registry line has the struct, the member in every
+  definition of it and a well-formed tag with the registry's text on each declaration; every tag on a member has a `provisional` registry line for its
+  struct; no repeated line, no line whose evidence is not three statements, no field whose struct is gone. `readability.py --gate` also compares each
+  registry offset with libclang's.
+* Apply with `tools/rename_fields.py` (below), counted in `field_provisional` (declaration sites, a subset of `fields_named`), never in `field_unk_*`.
+* A field written inside a macro invocation's arguments (`M(u8 a;)`) cannot carry a tag: apply those at HIGH, or name them in the macro's field list.
+
+The plan of `tools/rename_fields.py` (the libclang scan finds every spelling of the member by its OWNER struct: `unk_18` of `Battle` is renamed, the
+`unk_18` of every other struct is not; the older scratch scripts of the fields lanes, `f1_scan.py` / `f1_apply.py`, did the same rename without the
+provisional part, and `--scan` accepts their scan JSON):
+
+```json
+{"struct": "Battle", "old": "unk_1c", "new": "resetCause", "source": "provisional", "offset": "0x1c", "lane": "fields-apply3",
+ "why": "<why the name fits>", "unsure": "<what is unsure>", "missing": "<evidence that would settle it>"}
+```
+
+`python tools/rename_fields.py PLAN.json --dry-run`, then without `--dry-run` (add `--commit`); entries without `"source"` are plain HIGH renames. The run
+checks every hit byte for byte, the offset against the compiler's, that the new name is not already a member, writes the files, the registry and the tags,
+and runs `name_audit --gate`; it changes no code byte (verify the touched units and the units that include a touched header, as for any rename).
+
+### Fields nothing reads: `pad_XXXX` and `unusedXXXX` (resolved, not provisional)
+
+A field that no first-party code **reads** has no reading to name: nothing in the C says what it holds, so it is not a MEDIUM name and gets no tag or
+registry line. The apply lanes convert such an `unk_` field to one of these spellings, `XXXX` being the member's byte offset in hex. The width is the tree's
+existing convention, **at least two hex digits and no forced four** (`pad_0d`, `raw_1d0`, `unused1d0`, `unused0020`, `pad_0003` are all fine; `unused4` and a bare
+`unused` are tolerated where they already exist):
+
+| spelling | what it says | example |
+| --- | --- | --- |
+| `pad_XXXX` (`u8 pad_XXXX[N]` for a run) | a **layout gap**: bytes that keep the following members at their retail offsets | `u8 pad_0014[4];` |
+| `raw_XXXX` | the **raw view of a union slot** whose typed views are named: the slot is read through the typed members, and the untyped member only keeps the union's size and layout (counted like padding) | `u32 raw_0c;` beside `f32 speed; s32 mode;` in the same union |
+| `unusedXXXX` | **no code reads it**: it is only **written** (by code that fills the struct or a save image; the comment on the declaration names the writer) or only **copied as part of a whole-struct / save-image copy** (the struct is assigned or memcpy'd as one value; the member exists because the copy carries it) | `u32 unused0018; // written by hSaveFill, copied with the save image` |
+
+A write-only field is `unusedXXXX` with a comment naming the writer (`p->unused0018 = 0;` in `hSaveFill`): writing is not reading, and the name says nothing about the
+written value that a reader could rely on. A field that some code READS as a named member is none of these spellings: it has a reading, so it gets a name
+(provisional if one fact is missing). The raw view of a union slot (`raw_XXXX`) is not read by member either: when code does read `p->raw_0c`, the slot's typed
+views are the names that should be read, or the raw read is the finding.
+
+How the tools treat them, all by name shape (`tools/readability.py`; nothing in `name_audit.py` or the lints looks at member names, and `rename_fields.py`
+renames to either spelling like to any identifier, with no `source` / registry line / tag):
+
+* they are **not unknown**: a renamed field leaves `field_unk_untouched` (or `field_unk_touched`, for a write-only one: for an unknown, any member
+  reference is a touch), which may only fall, so the ratchet lets it fall and `--update` lowers the baseline;
+* they are **not provisional**: `field_provisional` counts names of fields that are read, converted from unknowns, and nothing here is converted into it
+  (a lane that converts fields to `pad_XXXX` / `unusedXXXX` must not also claim `field_provisional` rises for them: the cap counts every
+  `unk_` field that left the unknown categories, which is a known limit of a count-based ratchet and a manual review point);
+* they are **not counted as named** (`fields_named`), like padding: they are counted in `field_pad_untouched` (`pad_`, `raw_`) and `field_unused_untouched`
+  (`unused`), informational categories that may rise (`docs/readability.md` reports them as "resolved as fields nothing reads");
+* **only a READ flags them**: `field_pad_touched` (`pad_`, `raw_`) and `field_unused_touched` are ratcheted and count a `pad_*` / `raw_*` / `unused*` member that
+  some code reads as a named member (`p->unused0018 + 1`, `if (p->pad_04)`, `x |= ...` and `p->f++` read it too, so does an address-of or a dereference of a
+  pointer member, `*p->f = v` or `p->f[i] = v`, which read the pointer). A plain assignment target (`p->unused0018 = 0;`, `p->unused0024[1] = 5;` of an array
+  member, `p->unused0018.x = 0;` of a struct-valued member) is a **write** and does not count, so a write-only field never raises `field_unused_touched` however
+  many writers it has; a struct copy (`*dst = *src;`, a save-image `memcpy`) is no member reference at all. A write inside a macro expansion is counted as a
+  read (the census cannot see the assignment there): write it outside the macro or name the field. (A `memset` / `memcpy` that takes the member's address or an
+  array member as an argument is also a read: that is the shape to avoid, or to review.)
+
+Shapes the census reads: `pad`, `pad_XX..`, `padding`, `_pad`, `raw_XX..` (case-insensitive) as padding, and `unused`, `unusedXX..` (1 to 8 hex digits, optional underscore),
+`unused_<word>` as unused; a name like `unusedFlags` or `usedByCopy` is an ordinary name (a name made only of hex letters after `unused`, like `unusedBad`, reads as a
+hex offset).
+
 ### Applying provisional names (what an apply lane writes)
 
-`tools/rename.py` writes all three from one plan entry, and `rename_data.py` refuses the class:
+`tools/rename.py` writes all three from one plan entry (functions; data objects with `"old"`, above), `tools/rename_data.py` does the same for data
+placeholders and `tools/rename_fields.py` writes a field's registry line and tags (above):
 
 ```json
 {"addr": "0010e630", "new": "hSndComCopyChunks", "file": "src/h_sndcom.c", "source": "provisional", "lane": "names-apply5",
@@ -179,6 +297,15 @@ New evidence turns a provisional name into a normal one; nobody promotes a name 
 4. **A better name** instead: a `rename.py` plan entry with `"old": "<the provisional name>"` and the new class (or `provisional` again, with the new
    parts) replaces the registry line and the tag; the lane appends the ledger row as for any rename. A wrong name is never put back to `FUN_`: the
    placeholder count may only fall.
+
+A **data object** is promoted by the same command (`python tools/provisional.py promote gItemRecords --to inferred --evidence ".." --lane ..`: the tag above
+its declaration goes too). A **struct field** is promoted with `python tools/provisional.py promote STRUCT.NAME --lane <review lane> [--evidence ".."]` (the same as
+`promote-field STRUCT NAME ...`; no `--to`):
+the registry line leaves `config/field_sources.txt` and the tag leaves every definition of the struct (structs that share a `#define` field list are named
+together, `A,B`; a promotion of one of them alone is refused). A settled field is an ordinary named field, so there is no new class line and no ledger row:
+record the reviewed evidence in the lane notes (the command prints what to cite). A better name for a field is a `rename_fields.py` entry with the field's
+current name as `old` (to a normal name: the line and the tags go; to another provisional name: they are replaced). Then `name_audit.py --gate` and
+`readability.py --update`; no code byte changes.
 
 ## One name per address
 
@@ -547,7 +674,7 @@ had 3,453 names, 1,844 externally sourced):
 | class | names | what the witness is |
 | --- | ---: | --- |
 | `inferred` | 2908 | our description; 45 reasons are not evidence (truth check `reason`) |
-| `provisional` | 0 at gate 569 (the class is new) | a reviewed MEDIUM function name applied for readability: why / unsure / missing, a `// Provisional name:` tag, a ledger row |
+| `provisional` | 0 at gate 569 (the class is new) | a reviewed MEDIUM function or data name applied for readability: why / unsure / missing, a `// Provisional name:` tag, a ledger row (fields: `config/field_sources.txt`) |
 | `upstream-map` | 1536 | the upstream decomp's map; 361 carry `unit witnessed: assert <file>`, 74 `SDK-named, binding from the map` |
 | `sdk` | 729 | vendor symbol (family prefix, vendor tables, the vendor source tree) |
 | `p4-twin` | 93 | the P4 twin with identical masked bytes carries the name |

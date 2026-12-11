@@ -309,11 +309,32 @@ class ProvisionalClassTests(unittest.TestCase):
         text = N.render(found, existing, ["fooUpdate"])
         self.assertIn("fooUpdate 00100000 provisional " + self.EVIDENCE, text.splitlines())
         self.assertIn("provisional", text.splitlines()[2])      # the header lists the class
+        self.assertTrue(any("function or data name" in ln for ln in text.splitlines()[:12]))
 
     def test_the_committed_registry_header_lists_every_class(self):
         header = N.SOURCES.read_text(encoding="utf-8").splitlines()[2]
         for cls in N.CLASSES:
             self.assertIn(cls, header)
+
+    def test_the_committed_registry_header_says_data_names_can_be_provisional(self):
+        header = "\n".join(N.SOURCES.read_text(encoding="utf-8").splitlines()[:12])
+        self.assertIn("MEDIUM function or data name", header)
+
+    def test_a_data_object_with_a_provisional_line_is_not_moved_by_refresh_class(self):
+        import tempfile
+        text = "gItemRecords 007ce290 provisional %s\n" % self.EVIDENCE
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "name_sources.txt"
+            path.write_text(text)
+            original = N.SOURCES
+            N.SOURCES = path
+            try:
+                found = {"gItemRecords": (0x7ce290, "sdk", "family prefix", "data")}
+                moved = N.refresh_classes(found, {"gItemRecords": ("007ce290", "provisional", self.EVIDENCE)})
+                out = path.read_text()
+            finally:
+                N.SOURCES = original
+        self.assertEqual((moved, out), ([], text))
 
     def test_provisional_lines_read_back_through_read_sources(self):
         import tempfile

@@ -4,7 +4,7 @@
 # Strongest first; docs/naming.md defines each class and the rule that an
 # `inferred` name must say why in `evidence`. tools/name_audit.py maintains
 # this file (--write adds missing names, never rewrites a reviewer's reason).
-# `provisional` (weakest, written by a lane, never seeded) is a reviewed MEDIUM function name:
+# `provisional` (weakest, written by a lane, never seeded) is a reviewed MEDIUM function or data name:
 # `provisional: <why>; unsure: <what is unsure>; missing: <evidence that would settle it>`, with a
 # `// Provisional name: <unsure>` tag in the source and a `provisional medium <lane>` row in
 # config/name_reviewed.txt (tools/provisional.py; docs/naming.md, "Provisional names").

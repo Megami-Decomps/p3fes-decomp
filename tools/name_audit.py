@@ -19,17 +19,21 @@ line in `config/name_sources.txt`:
     sdk            a RenderWare / CRI / Sony / libc symbol
     p4-twin        the Persona 4 twin carries the name (build/grandfathered_twins.json)
     inferred       our own description; `evidence` must say why (docs/naming.md)
-    provisional    a REVIEWED, MEDIUM-confidence function name applied for readability while one fact is missing
+    provisional    a REVIEWED, MEDIUM-confidence function or data name applied for readability while one fact is missing
                    (weaker than `inferred`; never computed, only written by a lane): the line says why the name
                    fits, what is unsure and what evidence would settle it, a `// Provisional name:` comment tag
-                   above the function repeats the doubt and config/name_reviewed.txt carries `provisional medium
-                   <lane>`. `--gate` checks that the three agree (tools/provisional.py; docs/naming.md)
+                   above the function's `// FUN_` marker (or above a declaration of the data object) repeats the doubt
+                   and config/name_reviewed.txt carries `provisional medium <lane>`. A MEDIUM struct FIELD name has
+                   its own registry, config/field_sources.txt (`Struct 0xOFF name provisional provisional: ..`), and a
+                   trailing `// Provisional name:` comment on the field's declaration (every copy of the struct).
+                   `--gate` checks that the places agree (tools/provisional.py; docs/naming.md)
 
 Usage:
     python tools/name_audit.py                  # report; lists unsourced names
     python tools/name_audit.py --write          # seed/refresh config/name_sources.txt
     python tools/name_audit.py --gate           # exit 1 on a name with no line, a duplicate, a new truth finding,
-                                                # a provisional name whose registry line, ledger row and tag disagree
+                                                # a provisional function / data name whose registry line, ledger row and tag
+                                                # disagree, a provisional field whose registry line and tags disagree
     python tools/name_audit.py --report build/names.json
 
 `--write` is additive: existing lines are kept verbatim (so a reviewer's reason
@@ -404,7 +408,7 @@ def render(found, existing, order):
         "# Strongest first; docs/naming.md defines each class and the rule that an",
         "# `inferred` name must say why in `evidence`. tools/name_audit.py maintains",
         "# this file (--write adds missing names, never rewrites a reviewer's reason).",
-        "# `provisional` (weakest, written by a lane, never seeded) is a reviewed MEDIUM function name:",
+        "# `provisional` (weakest, written by a lane, never seeded) is a reviewed MEDIUM function or data name:",
         "# `provisional: <why>; unsure: <what is unsure>; missing: <evidence that would settle it>`, with a",
         "# `// Provisional name: <unsure>` tag in the source and a `provisional medium <lane>` row in",
         "# config/name_reviewed.txt (tools/provisional.py; docs/naming.md, \"Provisional names\").",
@@ -622,16 +626,17 @@ def main(argv=None):
         else:
             print("\nname gate: every first-party name has a provenance line")
         # provisional names: registry line, ledger row and `// Provisional name:` tag must agree (tools/provisional.py)
+        # struct fields: config/field_sources.txt and the trailing tags on every copy of the struct
         import provisional
-        owned, stray = provisional.collect_tags()
-        problems = provisional.check(existing, found, provisional.read_ledger(), owned, stray)
+        problems = provisional.check_all(existing, found, provisional.read_ledger())
+        nfun, nfield = provisional.counts(existing, provisional.read_field_registry()[0])
         if problems:
             print(f"\nprovisional gate: {len(problems)} problem(s) (docs/naming.md, \"Provisional names\")")
             for name, msg in problems[:30]:
                 print(f"  {name}: {msg}")
             status = 1
         else:
-            print(f"provisional gate: {counts.get(PROVISIONAL, 0)} provisional name(s), registry line, ledger row and tag agree")
+            print(f"provisional gate: {nfun} provisional function/data name(s), {nfield} provisional field(s); registry line, ledger row and tag agree")
         # one name per address: the registry and the legacy spellings (tools/name_dupes.py)
         import name_dupes
         print()

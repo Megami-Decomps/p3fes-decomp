@@ -18,6 +18,13 @@ PLAN.json is a list of
 `source` is a docs/naming.md class (default `inferred`), `size` the object's size in bytes (optional, written as
 `size:0x..`), `reason` the evidence column of the name_sources line.
 
+A PROVISIONAL entry (a reviewed MEDIUM name, docs/naming.md "Provisional names") carries `"source": "provisional"`, `"lane": "<review lane>"`
+and the three parts of the doubt (`"why"`, `"unsure"`, `"missing"`, or `"reason"` in the registry form `provisional: <why>; unsure: <..>;
+missing: <..>`), and may carry `"file"`: the run also appends `name addr provisional medium <lane>` to config/name_reviewed.txt and puts the
+tag `// Provisional name: <unsure>` on the line directly above ONE declaration of the object (the definition in a `.c` file, else the owner
+header's declaration, else the first extern; `"file"` chooses it). An object with no file-scope declaration in the files the run touches is
+a failed entry (nothing is written).
+
 What a run does, and where it stops (it restores only what it touched):
 
  1. every identifier that spells the address as `DAT_`/`D_` (any hex case) or as a gp placeholder
@@ -104,7 +111,7 @@ def update_registry(kept):
 
 
 def restore(files):
-    RN.run(["git", "checkout", "-q", "--", *files, "config/name_sources.txt", "config/symbols_recovered.txt"])
+    RN.run(["git", "checkout", "-q", "--", *files, "config/name_sources.txt", "config/symbols_recovered.txt", "config/name_reviewed.txt"])
 
 
 def main(argv=None):
@@ -117,7 +124,7 @@ def main(argv=None):
     ap.add_argument("--only", help="comma-separated addresses: run just these entries")
     args = ap.parse_args(argv)
     try:
-        plan = RN.load_plan(args.plan, allow_provisional=False)
+        plan = RN.load_plan(args.plan)
     except RN.PlanError as exc:
         print(f"rename_data: bad plan: {exc}", file=sys.stderr)
         return 2
@@ -143,6 +150,13 @@ def main(argv=None):
         print("nothing to rename")
         return 0
     changed, counts = RN.rewrite(texts, mapping)
+    for p in kept:
+        p["kind"] = "data"
+    try:
+        changed = RN.data_tag_edits(kept, texts, changed)
+    except ValueError as exc:
+        print(f"rename_data: cannot place a provisional data tag: {exc}", file=sys.stderr)
+        return 2
     print(f"{len(kept)} objects; {sum(counts.values())} occurrences in {len(changed)} files")
     for path in changed:
         print("  ", path)
@@ -167,6 +181,9 @@ def main(argv=None):
     print("rows unchanged in", len([p for p in touched if p.endswith('.c')]), "units")
     lines = RN.register(kept)
     print(f"name_sources: +{len(lines)}")
+    ledger_rows = RN.register_ledger(kept)
+    if ledger_rows:
+        print(f"name_reviewed: +{len(ledger_rows)} provisional row(s)")
     for gate in RN.GATES:
         result = RN.run([sys.executable, *gate])
         print(gate[0], "rc", result.returncode)
@@ -176,7 +193,8 @@ def main(argv=None):
             return 1
     if args.commit:
         message = args.commit.replace("{n}", str(len(kept)))
-        RN.run(["git", "add", "-A", *touched, "config/name_sources.txt", "config/symbols_recovered.txt"])
+        RN.run(["git", "add", "-A", *touched, "config/name_sources.txt", "config/symbols_recovered.txt",
+                *(["config/name_reviewed.txt"] if ledger_rows else [])])
         body = "\n".join(f"{p['addr']} {p['new']}" for p in kept[:100])
         result = RN.run(["git", "commit", "-q", "-m", message, "-m", body])
         print(result.stdout.strip(), result.stderr.strip())

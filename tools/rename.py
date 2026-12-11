@@ -19,8 +19,13 @@ one file. A PROVISIONAL entry (a reviewed MEDIUM name, docs/naming.md "Provision
 `"lane": "<review lane>"` and the three parts of the doubt, either as `"reason"` in the registry form
 (`provisional: <why>; unsure: <what is unsure>; missing: <evidence that would settle it>`) or as separate `"why"`, `"unsure"` and
 `"missing"` strings; the run writes the registry line, appends `name addr provisional medium <lane>` to config/name_reviewed.txt
-and inserts the `// Provisional name: <unsure>` tag on the line directly above the function's `// FUN_` marker (functions only: a provisional data
-entry is a bad plan). Renaming a provisional name away (`old`) to a normal class removes its tag. An entry may carry `"old": "<identifier>"`: the name the function, object or type has NOW (a real name, not a
+and inserts the `// Provisional name: <unsure>` tag on the line directly above the function's `// FUN_` marker. A DATA entry (an address
+with no `// FUN_` marker in src/, or `"kind": "data"`) names a global or static object: it needs `"old"` (the name the object has now: a
+`DAT_` / `D_` placeholder or a real name; tools/rename_data.py is the tool for a placeholder with no other name), its tag goes on the line
+directly above ONE declaration (the definition in a `.c` file, else the header's declaration, else the first extern; `"file"` chooses the
+file), and the run registers the object in config/symbols_recovered.txt (`name = 0xADDR; // type:data[ size:0xN]`: the linker and
+`name_audit` resolve a named object through that line; an `old` registration is renamed in place, a placeholder's line is replaced, an
+object with no line gets one; `"size"` is optional). Renaming a provisional name away (`old`) to a normal class removes its tag. An entry may carry `"old": "<identifier>"`: the name the function, object or type has NOW (a real name, not a
 placeholder). Every spelling of it (code, `#define` bodies, comments of src/ and include/) becomes `new` together with the
 placeholder spellings of the address, its registration in config/symbols_recovered.txt and config/symbol_addrs.txt
 moves to the new name, its config/name_sources.txt line is replaced by the new one, and a swap or a chain is fine
@@ -97,6 +102,8 @@ def load_plan(path, allow_provisional=True):
     for entry in plan:
         entry["addr"] = entry["addr"].lower().removeprefix("0x").zfill(8)
         entry.setdefault("source", "inferred")
+        if entry.get("kind") not in (None, "func", "data"):
+            raise PlanError(f"{entry.get('new')}: \"kind\" is func or data, not {entry['kind']!r}")
         if entry["source"] == PV.CLASS:
             check_provisional_entry(entry, allow_provisional)
         if not IDENT.match(entry["new"]) or entry["new"] in C_KEYWORDS:
@@ -121,7 +128,7 @@ def check_provisional_entry(entry, allowed=True):
     """A provisional plan entry carries its parts (`reason` in the registry form, or `why` + `unsure` + `missing`) and a `lane`;
     its `reason` becomes the registry evidence and `unsure` the tag text. Raises PlanError."""
     if not allowed:
-        raise PlanError(f"{entry.get('new')}: provisional names are functions only (a data name is applied at HIGH)")
+        raise PlanError(f"{entry.get('new')}: provisional entries are not accepted here")
     if entry.get("reason") and not all(entry.get(k) for k in ("why", "unsure", "missing")):
         parts = PV.parse_evidence(entry["reason"])
     else:
@@ -313,6 +320,92 @@ def apply_tags(text, applied, olds_provisional):
     return text
 
 
+DATA_REGION = 0x005A0000                 # tools/readability.py RODATA start: the retail image's data begins here
+
+
+def entry_kind(entry, fun_addrs):
+    """`func` or `data`: the entry's `kind`, else `data` when its address lies in the retail data region (0x5a0000 and above, where no
+    `// FUN_` marker of src/ stands) and `func` otherwise (so a function, or a type renamed through an `old` entry, stays what it was)."""
+    if entry.get("kind") in ("func", "data"):
+        return entry["kind"]
+    return "data" if int(entry["addr"], 16) >= DATA_REGION and entry["addr"] not in fun_addrs else "func"
+
+
+def data_tag_edits(kept, texts, changed):
+    """The data tags of this run: a provisional data entry gets its `// Provisional name:` line directly above ONE declaration of the
+    object (an existing tag of the object, e.g. its `old` name's, is replaced where it is; else the definition in a .c file, else the
+    header's declaration, else the first extern: provisional.pick_declaration, restricted to the entry's `file`), an entry of a normal class
+    loses the tags the object has (a provisional `old` name renamed away). `texts`: the sources before the rename, `changed`: the renamed
+    texts. -> {relative path: new text} for every file that differs from `texts` (the renamed files included). Raises ValueError when a
+    provisional object has no declaration in the files the run touches."""
+    import field_scan as FS
+
+    cur = dict(changed)
+    cand = set(changed) | {p["file"] for p in kept if p.get("file") in texts}
+
+    def text_of(rel):
+        return cur.get(rel, texts[rel])
+
+    for p in kept:
+        if p.get("kind") != "data":
+            continue
+        name = p["new"]
+        have = []
+        for rel in sorted(cand):
+            t = text_of(rel)
+            if name in t:
+                have += [(rel, tag["line"]) for tag in PV.scan_data_tags(FS.split_plain(t), {name})]
+        if p["source"] != PV.CLASS:
+            for rel, line in reversed(have):
+                cur[rel], _ = PV.remove_tag_line(text_of(rel), line)
+            continue
+        if have:
+            rel, line = have[0]
+            cur[rel], _ = PV.set_decl_tag(text_of(rel), line + 1, p["unsure"])
+            for rel2, line2 in reversed(have[1:]):
+                cur[rel2], _ = PV.remove_tag_line(text_of(rel2), line2)
+            continue
+        decls = []
+        for rel in sorted(cand):
+            t = text_of(rel)
+            if name in t:
+                decls += [d for d in FS.file_scope_declarations(t, rel) if d.name == name]
+        d = PV.pick_declaration(decls, p.get("file"))
+        if d is None:
+            raise ValueError(f"no file-scope declaration of {name} in the files this run touches (a provisional data tag needs one; give \"file\")")
+        cur[d.file], _ = PV.set_decl_tag(text_of(d.file), d.line, p["unsure"])
+    return {rel: t for rel, t in cur.items() if t != texts.get(rel)}
+
+
+DATA_PLACEHOLDER = re.compile(r"^(?:(?:DAT|D)_[0-9A-Fa-f]{8}|[a-z]{1,2}Gp[0-9a-f]{8})$")
+
+
+def data_registrations(text, entries):
+    """config/symbols_recovered.txt TEXT with a `name = 0xADDR; // type:data[ size:0xN]` line for every data entry that has none: the
+    placeholder `type:data` lines of its address are replaced by it (the name resolves through this line; `tools/rename_data.py` does the
+    same for the placeholders it renames). -> new text (the file's own line ending)."""
+    eol = "\r\n" if "\r\n" in text else "\n"
+    lines = text.splitlines()
+    for p in entries:
+        addr = int(p["addr"], 16)
+        have = [i for i, ln in enumerate(lines) if (m := REG_LINE.match(ln)) and m.group("name") == p["new"]]
+        if have:
+            continue
+        keep, old_size = [], ""
+        for ln in lines:
+            m = REG_LINE.match(ln)
+            if m and "type:data" in ln and int(m.group("addr"), 16) == addr and DATA_PLACEHOLDER.match(m.group("name")):
+                sz = re.search(r"size:0x[0-9A-Fa-f]+", ln)
+                old_size = f" {sz.group(0)}" if sz else old_size
+                continue
+            keep.append(ln)
+        lines = keep
+        size = f" size:0x{p['size']:x}" if p.get("size") else old_size
+        lines.append(f"{p['new']} = 0x{addr:08x}; // type:data{size}")
+    out = eol.join(lines) + eol
+    return out
+
+
 # config files that spell identifiers, with their own rules
 REGISTRY_FILES = ("config/symbols_recovered.txt", "config/symbol_addrs.txt")
 TWINS_FILE = "config/name_twins_allowlist.txt"
@@ -362,6 +455,13 @@ def retarget_config(kept, mapping, root=REPO):
             lines.append(line)
         if changed:
             out[rel] = "".join(lines)
+    data = [p for p in kept if p.get("kind") == "data"]
+    rec = Path(root) / "config/symbols_recovered.txt"
+    if data and rec.is_file():
+        cur = out.get("config/symbols_recovered.txt", rec.read_bytes().decode("latin-1"))
+        new = data_registrations(cur, data)
+        if new != rec.read_bytes().decode("latin-1"):
+            out["config/symbols_recovered.txt"] = new
     twins = Path(root) / TWINS_FILE
     if twins.is_file():
         raw = twins.read_bytes().decode("latin-1")
@@ -468,16 +568,30 @@ def main(argv=None):
     if not kept:
         print("everything skipped")
         return 0
+    fun_addrs = set().union(*(markers(t) for t in texts.values()))
+    for entry in kept:
+        entry["kind"] = entry_kind(entry, fun_addrs)
+        if entry["kind"] == "data" and not entry.get("old"):
+            print(f"rename: the data entry {entry['addr']} {entry['new']} has no \"old\" (the object's current name); "
+                  "a DAT_/D_ placeholder with no other name is tools/rename_data.py's", file=sys.stderr)
+            return 2
     changed, counts = rewrite(texts, mapping)
     olds_prov = provisional_olds(kept)
-    if any(p["source"] == PV.CLASS for p in kept) or olds_prov:
+    funcs = [p for p in kept if p["kind"] == "func"]
+    if any(p["source"] == PV.CLASS for p in funcs) or any(p.get("old") in olds_prov for p in funcs):
         try:
-            tagged = apply_tags(changed.get(rel, texts.get(rel, "")), kept, olds_prov)
+            tagged = apply_tags(changed.get(rel, texts.get(rel, "")), funcs, olds_prov)
         except ValueError as exc:
             print(f"rename: cannot place a provisional tag in {rel}: {exc}", file=sys.stderr)
             return 2
         if tagged != texts.get(rel):
             changed[rel] = tagged
+    if any(p["kind"] == "data" for p in kept):
+        try:
+            changed = data_tag_edits(kept, texts, changed)
+        except ValueError as exc:
+            print(f"rename: cannot place a provisional data tag: {exc}", file=sys.stderr)
+            return 2
     print(f"{len(mapping)} spellings -> {len({*mapping.values()})} names; {sum(counts.values())} occurrences in {len(changed)} files")
     for path in changed:
         print("  ", path)

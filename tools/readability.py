@@ -29,15 +29,34 @@ Categories (the key is what `--gate` ratchets; every one is a count of sites unl
                      (tools/provisional.py promote: registry class change + tag removal). `fn_placeholder` itself may only fall.
    fn_addr_named     function definitions named <module words><own 8 hex digit address> (`bpRoot001ff350`): a module claim, no meaning
    fn_ph_refs        references (calls, address-of) to a placeholder function
+   data_provisional  data objects (declaration sites) whose registry class is `provisional` (docs/naming.md): a reviewed MEDIUM name applied for
+                     readability, its doubt in the registry, in a `// Provisional name:` tag above one declaration and in the ledger. Real names
+                     (counted in `data_named`), not settled ones. RATCHET like `fn_provisional`: it may rise only by converting placeholders or
+                     address-named objects (baseline + the sites that left `data_placeholder` and `data_addr_named`), and falls on promotion.
    data_placeholder  data objects named D_/DAT_/gp-based (`iGpffffb668`)/PTR_, per declaration site
    data_ph_refs      references to those objects
    data_addr_named   data objects named <words><address> (`s_evtMenu_0069ea10`)
    type_addr_named   struct/union/enum/typedef names with an address suffix (`BtlUnitPacket00284f50`)
   structs
+   field_provisional   struct fields (declaration sites: every copy of a struct counts) whose `Struct name` has a `provisional` line in
+                       config/field_sources.txt (docs/naming.md): a reviewed MEDIUM name, applied for readability, with its doubt in that registry
+                       and in a trailing `// Provisional name:` tag on the declaration. Named fields (in `fields_named`), not settled ones.
+                       RATCHET like `fn_provisional`: it may rise only by converting `unk_`/`pad` fields (baseline + the fields that left
+                       `field_unk_touched`, `field_unk_untouched` and `field_pad_touched`), and falls on promotion. The registry's offset is
+                       checked against libclang's (`--gate` fails on a differing one).
    field_unk_touched   `unk_xx` fields (also unk, unknown, gap, dummy, reserved, spare) that some first-party code reads or writes
    field_unk_untouched the same, never touched by code (a layout gap)
-   field_pad_touched   `pad_xx`/`pad`/`_pad`/`padding` fields that code touches (padding is only padding while nothing reads it)
-   field_pad_untouched padding fields never touched (legitimate padding: reported, not ratcheted)
+   field_pad_touched   `pad_xx`/`pad`/`_pad`/`padding` and `raw_XXXX` (the raw view of a union slot whose typed views are named) fields that code READS
+                       (padding is only padding while nothing reads it; a field that is only written, or copied as part of a whole-struct copy, is not read)
+   field_pad_untouched padding fields no code reads (legitimate padding: reported, not ratcheted)
+   field_unused_touched   `unusedXXXX` fields (docs/naming.md, "Fields nothing reads") that code READS as a named member: a field named unused is not read
+   field_unused_untouched `unusedXXXX` fields no code reads: written only (the comment names the writer) or part of a whole-struct / save-image copy
+                       (resolved, reported, not ratcheted)
+                       An `unk_` field that nothing reads, converted to `pad_XXXX` (a layout gap) or `unusedXXXX` (XXXX: the hex offset, two or more digits), is
+                       RESOLVED: it leaves `field_unk_untouched` / `field_unk_touched` (which may only fall), is not a name to settle (`field_provisional` is for
+                       names of fields that are read) and is counted in the two informational categories above. A READ is any member reference except the
+                       target of a plain assignment (`p->f = v`, `p->f[i] = v` of an array member, `p->f.x = v` of a struct-valued member; not `*p->f = v`,
+                       which reads the pointer f); for the unknown categories any member reference is a touch.
   parameters and locals
    param_ph_def     placeholder parameters (param_N, arg0, a0..a3, var1, iVar..) of function definitions
    local_ph_def     placeholder locals of function definitions (local_10, iVar1, uStack, var1, tmp1)
@@ -75,7 +94,8 @@ Categories (the key is what `--gate` ratchets; every one is a count of sites unl
    prov_known_wrong     names that ledger judges `wrong` or `partly` and that are still in the tree
 
 Informational, not ratcheted: the enumerators and `#define` constants the enums lanes marked provisional (a comment that starts with
-`Provisional name: <what is unsure>`: `provisional_decl_tags`; they have no registry line), the tables the C defines for a retail address (`data_table`: `static T x[] = {..}; // 006a99d0`), the bytes
+`Provisional name: <what is unsure>`: `provisional_decl_tags`; they have no registry line; a trailing tag inside a struct is a field tag and a
+full-line tag above a provisional data object's declaration is a data tag, neither is counted there), the tables the C defines for a retail address (`data_table`: `static T x[] = {..}; // 006a99d0`), the bytes
 of `unk_`/`pad` fields, the inferred names by evidence kind, the retail source files no file of ours carries (needs P3_RETAIL_ELF).
 
 Usage:
@@ -141,7 +161,14 @@ ADDR_SUFFIX = re.compile(r"^[A-Za-z_]\w*?(?:00|01)[0-9A-Fa-f]{6}(?:_\w+)?$")
 PH_VAR = re.compile(r"^(?:param_?\d+|arg_?\d+|var_?\d+|local_?[0-9a-fA-F]+|[iufscpbl]Var\d+|[a-z]{1,2}Stack_?\w*|"
                     r"a[0-3]|temp\d+|tmp\d+|unk\d+)$")
 FIELD_UNK = re.compile(r"^(?:unk|unknown|gap|dummy|reserved|spare|undefined)(?:_?[0-9a-fA-F]+)?$|^unk_\w+$", re.I)
-FIELD_PAD = re.compile(r"^(?:_?pad|padding)(?:_?[0-9a-fA-F]+)?$|^_?pad_\w+$", re.I)
+#: padding, and `raw_XXXX` (the raw view of a union slot whose typed views are named: nothing reads the raw view as a member; XXXX the hex offset)
+FIELD_PAD = re.compile(r"^(?:_?pad|padding)(?:_?[0-9a-fA-F]+)?$|^_?pad_\w+$|^raw_[0-9a-fA-F]{1,8}$", re.I)
+#: `unusedXXXX` (or `unused_XXXX`, bare `unused`): a field that is part of a whole-struct copy and that nothing reads; XXXX is the byte offset in hex
+FIELD_UNUSED = re.compile(r"^unused$|^unused_?[0-9a-fA-F]{1,8}$|^unused_\w+$")
+#: what follows a member reference when the member is only WRITTEN: `= value` (plain assignment), possibly after `.member` chains (a struct-valued member) and,
+#: for an array member, index groups (`p->f[i] = v`, `p->f[i].x = v`); `->` is a pointer dereference, which READS the member
+WRITE_AFTER = re.compile(r"^\s*(?:\.\s*[A-Za-z_]\w*\s*)*=(?!=)")
+WRITE_AFTER_ARRAY = re.compile(r"^\s*(?:(?:\.\s*[A-Za-z_]\w*|\[[^\[\]]*\])\s*)*=(?!=)")
 FORWARD_REASON = re.compile(
     r"^(?:inferred:\s*)?(?:(?:just |simply |only )?(?:forwards?|calls|delegates|jumps|tail-calls|wraps)\b(?: to)?\s+"
     r"[\w:+.\-]+|(?:thin |trivial )?wrapper (?:for|of|around)\s+[\w:+.\-]+)\s*\.?\s*$", re.I)
@@ -152,6 +179,17 @@ def is_placeholder(name: str) -> bool:
     if not name:
         return True
     return any(rx.match(name) for rx in PLACEHOLDER)
+
+
+_PROV_FIELDS = None
+
+
+def prov_field_keys():
+    """{(struct, name): registry offset} of the `provisional` lines of config/field_sources.txt (read once per process)."""
+    global _PROV_FIELDS
+    if _PROV_FIELDS is None:
+        _PROV_FIELDS = {(e.struct, e.name): e.offset for e in PV.read_field_registry()[0] if e.cls == PV.CLASS}
+    return _PROV_FIELDS
 
 
 def is_addr_named(name: str) -> bool:
@@ -168,9 +206,9 @@ def is_vendor_inc(rel: str) -> bool:
 
 # ---------------------------------------------------------------------------------------------- extraction (libclang)
 CATS_SITE = (
-    "fn_def", "fn_decl", "fn_ph_ref", "data_decl", "data_ph_ref", "type_name", "field", "field_touch",
+    "fn_def", "fn_decl", "fn_ph_ref", "data_decl", "data_ph_ref", "type_name", "field", "field_touch", "field_read",
     "param_ph_def", "local_ph_def", "param_ph_proto", "param_unnamed_proto", "untyped_view", "voidparam_pass",
-    "fn_addr", "data_table", "magic", "named", "raw_byte_offset", "raw_cast_offset", "raw_int_sum_cast", "raw_byte_index", "raw_literal_ptr",
+    "fn_addr", "data_table", "magic", "named", "field_offset", "raw_byte_offset", "raw_cast_offset", "raw_int_sum_cast", "raw_byte_index", "raw_literal_ptr",
 )
 
 
@@ -587,19 +625,69 @@ class Walker:
             size = 0
         if size < 0:
             size = 0
-        self.rec["field"].add((p[0], p[1], p[2], self.owner_name(c), nm, size))
+        owner = self.owner_name(c)
+        self.rec["field"].add((p[0], p[1], p[2], owner, nm, size))
+        if (owner, nm) in prov_field_keys():
+            self.rec["field_offset"].add((p[0], p[1], p[2], owner, nm, self.field_offset(c, nm)))
+
+    def field_offset(self, f, name):
+        """The byte offset of the member `name` in the nearest named record above the FIELD_DECL `f`; -1 when libclang cannot say."""
+        K = self.K
+        cur = f.semantic_parent
+        while cur is not None and cur.kind in (K.STRUCT_DECL, K.UNION_DECL):
+            nm = cur.type.spelling
+            if nm and "unnamed" not in nm and "anonymous" not in nm:
+                try:
+                    bits = cur.type.get_offset(name)
+                except Exception:
+                    return -1
+                return bits // 8 if bits >= 0 else -1
+            cur = cur.semantic_parent
+        return -1
 
     def member_ref(self, c):
         ref = c.referenced
         if ref is None or ref.kind != self.K.FIELD_DECL:
             return
         nm = ref.spelling
-        if not (FIELD_UNK.match(nm) or FIELD_PAD.match(nm)):
+        if not (FIELD_UNK.match(nm) or FIELD_PAD.match(nm) or FIELD_UNUSED.match(nm)):
             return
         p = self.pos(ref)
         if p is None:
             return
-        self.rec["field_touch"].add((p[0], p[1], p[2], self.owner_name(ref), nm))
+        key = (p[0], p[1], p[2], self.owner_name(ref), nm)
+        self.rec["field_touch"].add(key)
+        if not self.is_plain_write(c):
+            self.rec["field_read"].add(key)
+
+    def is_plain_write(self, c):
+        """True when the member reference `c` is the target of a plain assignment (`p->f = v;`, `p->f[i] = v;`, `p->f.x = v;`): the member is written, not
+        read. A compound assignment (`|=`, `++`), a comparison, an operand, an address-of, a dereference (`*p->f = v` reads the pointer `f`), an index
+        of a pointer member or a reference inside a macro expansion is a read."""
+        end = c.extent.end
+        f = end.file
+        if f is None:
+            return False
+        lines = self.lines.get(f.name)
+        if lines is None:
+            try:
+                lines = open(f.name, "r", encoding="latin-1", newline="").read().splitlines()
+            except OSError:
+                lines = []
+            self.lines[f.name] = lines
+        n = end.line
+        if not 1 <= n <= len(lines):
+            return False
+        rest = lines[n - 1][end.column - 1:]
+        while not rest.strip() and n < len(lines) and n - end.line < 2:
+            n += 1
+            rest = lines[n - 1]
+        start = c.extent.start
+        if start.file is not None and start.file.name == f.name and 1 <= start.line <= len(lines) and \
+                lines[start.line - 1][:max(0, start.column - 1)].rstrip().endswith("*"):
+            return False                  # `*p->f = v`: the member is the pointer that is dereferenced
+        array = c.type.kind in (self.T.CONSTANTARRAY, self.T.INCOMPLETEARRAY, self.T.VARIABLEARRAY)
+        return bool((WRITE_AFTER_ARRAY if array else WRITE_AFTER).match(rest))
 
     def decl_ref(self, c):
         K = self.K
@@ -992,14 +1080,18 @@ CATEGORIES = [
     ("fn_provisional", "names", "function definitions with a provisional name (registry class `provisional`; may rise only by converting placeholders)", True),
     ("fn_addr_named", "names", "functions named <module><address>", True),
     ("fn_ph_refs", "names", "references to placeholder functions", True),
+    ("data_provisional", "names", "data objects with a provisional name (declaration sites; registry class `provisional`; may rise only by converting placeholders)", True),
     ("data_placeholder", "names", "placeholder data objects (declaration sites)", True),
     ("data_ph_refs", "names", "references to placeholder data", True),
     ("data_addr_named", "names", "data named <words><address>", True),
     ("type_addr_named", "names", "type names with an address suffix", True),
+    ("field_provisional", "structs", "struct fields with a provisional name (config/field_sources.txt; may rise only by converting unk_/pad fields)", True),
     ("field_unk_touched", "structs", "unk_ fields code touches", True),
     ("field_unk_untouched", "structs", "unk_ fields never touched", True),
-    ("field_pad_touched", "structs", "pad fields code touches", True),
-    ("field_pad_untouched", "structs", "pad fields never touched (legitimate)", False),
+    ("field_pad_touched", "structs", "pad fields code reads", True),
+    ("field_pad_untouched", "structs", "pad fields no code reads (legitimate)", False),
+    ("field_unused_touched", "structs", "unusedXXXX fields code reads (a field called unused that is read)", True),
+    ("field_unused_untouched", "structs", "unusedXXXX fields no code reads (resolved: written only or copied with the struct)", False),
     ("param_ph_def", "locals", "placeholder parameters (definitions)", True),
     ("local_ph_def", "locals", "placeholder locals (definitions)", True),
     ("param_ph_proto", "locals", "placeholder parameters (prototypes)", True),
@@ -1150,6 +1242,8 @@ def aggregate(raw, units_n):
             add("data_addr_named", rel, 1, "%d %s" % (line, name))
         else:
             rows[ent(rel)]["data_named"] += 1
+            if name in prov_names:
+                add("data_provisional", rel, 1, "%d %s" % (line, name))
     tree["data_ph_distinct"] = len(seen_data)
     for rel, line, col, name in sorted(raw["data_ph_ref"]):
         add("data_ph_refs", rel, 1)
@@ -1169,7 +1263,11 @@ def aggregate(raw, units_n):
                 seen_t[name] = rel
                 add("type_addr_named", rel, 1, "%d %s" % (line, name))
     # fields
+    prov_fields = prov_field_keys()
     touched = {(r, l, c, o, n) for r, l, c, o, n in raw["field_touch"]}
+    # padding and `unusedXXXX` are only wrong when some code READS the member; a write-only field (and a whole-struct copy, which is no member
+    # reference at all) is resolved. A raw file saved before `field_read` existed falls back to any touch.
+    reads = {(r, l, c, o, n) for r, l, c, o, n in raw["field_read"]} if raw.get("field_read") is not None else touched
     unk_bytes = collections.Counter()
     for rel, line, col, owner, name, size in sorted(raw["field"]):
         rows[ent(rel)]["fields_total"] += 1
@@ -1178,12 +1276,24 @@ def aggregate(raw, units_n):
             add(kind, rel, 1, "%d %s.%s (%d bytes)" % (line, owner, name, size))
             unk_bytes[kind] += size
             rows[ent(rel)]["bytes_" + kind] += size
+        elif FIELD_UNUSED.match(name):
+            kind = "field_unused_touched" if (rel, line, col, owner, name) in reads else "field_unused_untouched"
+            add(kind, rel, 1, "%d %s.%s (%d bytes)" % (line, owner, name, size))
+            rows[ent(rel)]["bytes_" + kind] += size
         elif FIELD_PAD.match(name):
-            kind = "field_pad_touched" if (rel, line, col, owner, name) in touched else "field_pad_untouched"
+            kind = "field_pad_touched" if (rel, line, col, owner, name) in reads else "field_pad_untouched"
             add(kind, rel, 1, "%d %s.%s (%d bytes)" % (line, owner, name, size))
             rows[ent(rel)]["bytes_" + kind] += size
         else:
             rows[ent(rel)]["fields_named"] += 1
+            if (owner, name) in prov_fields:
+                add("field_provisional", rel, 1, "%d %s.%s" % (line, owner, name))
+    bad_offsets = []
+    for rel, line, col, owner, name, off in sorted(raw.get("field_offset", ())):
+        want = prov_fields.get((owner, name))
+        if want is not None and off >= 0 and off != want:
+            bad_offsets.append("%s:%d %s.%s: config/field_sources.txt says 0x%x, the compiler says 0x%x" % (rel, line, owner, name, want, off))
+    tree["field_offset_problems"] = bad_offsets
     for k, v in unk_bytes.items():
         tree["bytes_" + k] = v
     per_struct = collections.defaultdict(lambda: [0, 0, 0, 0, ""])   # owner -> touched, untouched, fields, untouched bytes, file
@@ -1357,8 +1467,8 @@ def aggregate(raw, units_n):
 #: figure, not a gate.
 WEIGHT_MIN = {
     "fn_placeholder": 5.0, "fn_provisional": 2.2, "fn_addr_named": 3.5, "fn_ph_refs": 0.05,
-    "data_placeholder": 4.0, "data_ph_refs": 0.05, "data_addr_named": 2.5, "type_addr_named": 4.0,
-    "field_unk_touched": 4.0, "field_unk_untouched": 1.5, "field_pad_touched": 2.0, "field_pad_untouched": 0.0,
+    "data_placeholder": 4.0, "data_provisional": 1.8, "data_ph_refs": 0.05, "data_addr_named": 2.5, "type_addr_named": 4.0,
+    "field_provisional": 1.8, "field_unk_touched": 4.0, "field_unk_untouched": 1.5, "field_pad_touched": 2.0, "field_pad_untouched": 0.0, "field_unused_touched": 2.0, "field_unused_untouched": 0.0,
     "param_ph_def": 0.5, "local_ph_def": 0.5, "param_ph_proto": 0.3, "param_unnamed_proto": 0.3,
     "untyped_decl": 5.0, "untyped_callback_param": 0.0, "magic_key": 8.0, "magic_site": 0.15,
     "raw_byte_offset": 6.0, "raw_cast_offset": 6.0, "raw_int_sum_cast": 6.0, "raw_byte_index": 6.0, "raw_literal_ptr": 6.0,
@@ -1391,7 +1501,7 @@ def snapshot(res):
 
 def write_baseline(snap):
     meta = {"version": 1, "clang": CLANG_PIN, "min_fn_lines": MIN_FN_LINES,
-            "note": "Readability ratchet (tools/readability.py --gate): a count may only fall; fn_provisional may rise only by converting placeholders (docs/naming.md). `--update` lowers it, never raises it (fn_provisional follows the placeholders it replaced)."}
+            "note": "Readability ratchet (tools/readability.py --gate): a count may only fall; fn_provisional, data_provisional and field_provisional may rise only by converting placeholders / unk_ fields (docs/naming.md). `--update` lowers it, never raises it (a provisional count follows the unknowns it replaced)."}
     lines = ["{"]
     lines.append('  "version": %d,' % meta["version"])
     lines.append('  "clang": "%s",' % meta["clang"])
@@ -1425,8 +1535,12 @@ def read_baseline():
 #: Ratcheted categories that may RISE, and only by converting other categories: {category: the categories it converts}.
 #: A provisional name replaces a placeholder (`FUN_` / `func_`) or an address-named function (`bpRoot001ff350`) (docs/naming.md):
 #: `fn_provisional` may not exceed its baseline plus the number of functions that left `fn_placeholder` and `fn_addr_named` (in the same
-#: total, area or unit), and it falls when a name is promoted to HIGH.
-CONVERTS = {"fn_provisional": ("fn_placeholder", "fn_addr_named")}
+#: total, area or unit), and it falls when a name is promoted to HIGH. The same rule for the two other kinds of provisional name: a data object
+#: replaces a `DAT_` / `D_` / gp placeholder or an address-named object (`data_provisional` <- `data_placeholder`, `data_addr_named`), a struct
+#: field replaces an `unk_` or padding field (`field_provisional` <- `field_unk_touched`, `field_unk_untouched`, `field_pad_touched`).
+CONVERTS = {"fn_provisional": ("fn_placeholder", "fn_addr_named"),
+            "data_provisional": ("data_placeholder", "data_addr_named"),
+            "field_provisional": ("field_unk_touched", "field_unk_untouched", "field_pad_touched")}
 
 
 def _converted(key, base_row, snap_row):
@@ -1444,14 +1558,14 @@ def _rise_text(key, v, base_row, snap_row):
     if key not in CONVERTS:
         return "%d > baseline %d" % (v, base_row.get(key, 0))
     conv = _converted(key, base_row, snap_row)
-    return "%d > baseline %d + %d converted (%s; a provisional name may only replace a placeholder or an address-named function)" % (
+    return "%d > baseline %d + %d converted (%s; a provisional name may only replace a placeholder, an address-named name or an unk_/pad field)" % (
         v, base_row.get(key, 0), sum(conv.values()), " + ".join("%d %s" % (n, src) for src, n in conv.items()))
 
 
 def compare(snap, base):
     """-> (failures, warnings, improvements): lists of text lines.
 
-    A count may only fall, except a CONVERTS category (`fn_provisional`), which may rise by as many as its source categories fell."""
+    A count may only fall, except a CONVERTS category (`fn_provisional`, `data_provisional`, `field_provisional`), which may rise by as many as its source categories fell."""
     fails, warns, better = [], [], []
     for k, v in sorted(snap["totals"].items()):
         b = base["totals"].get(k, 0)
@@ -1493,6 +1607,31 @@ def _lower_rows(base_rows, snap_rows):
     return out
 
 
+def adopted(snap, base, keys):
+    """The baseline with the NEW ratcheted categories `keys` added at their current counts (total, areas, units): the way a category that did
+    not exist when the baseline was written (`field_unused_touched`) enters it. A key the baseline already has is refused (raises
+    ValueError): `--update` is the only way a count in the baseline changes."""
+    out = {"totals": dict(base["totals"]), "areas": {a: dict(c) for a, c in base["areas"].items()},
+           "units": {u: dict(c) for u, c in base["units"].items()}}
+    ratcheted = {k for k, _g, _l, r in CATEGORIES if r}
+    for k in keys:
+        if k not in ratcheted:
+            raise ValueError("%s is not a ratcheted category" % k)
+        if k in base["totals"]:
+            raise ValueError("%s is already in the baseline (--update lowers it)" % k)
+        out["totals"][k] = snap["totals"].get(k, 0)
+        for a, c in snap["areas"].items():
+            if c.get(k):
+                out["areas"].setdefault(a, {})[k] = c[k]
+        for u, c in snap["units"].items():
+            if c.get(k):
+                out["units"].setdefault(u, {})[k] = c[k]
+    out["totals"] = dict(sorted(out["totals"].items()))
+    out["areas"] = {a: dict(sorted(c.items())) for a, c in sorted(out["areas"].items())}
+    out["units"] = dict(sorted((u, dict(sorted(c.items()))) for u, c in out["units"].items()))
+    return out
+
+
 def lowered(snap, base):
     """The baseline with every entry lowered to the current count (never raised, never extended; `fn_provisional` may follow the
     placeholders it replaced)."""
@@ -1516,8 +1655,8 @@ def fmt(n):
 
 
 SHORT = [  # compact columns for the per-unit tables
-    ("fn_placeholder", "FUN_"), ("fn_provisional", "prov"), ("fn_addr_named", "fn+addr"), ("data_placeholder", "D_"), ("field_unk_touched", "unk(t)"),
-    ("field_unk_untouched", "unk(u)"), ("param_ph_def", "param"), ("local_ph_def", "local"), ("untyped_decl", "void*"),
+    ("fn_placeholder", "FUN_"), ("fn_provisional", "prov"), ("fn_addr_named", "fn+addr"), ("data_placeholder", "D_"), ("data_provisional", "D prov"),
+    ("field_unk_touched", "unk(t)"), ("field_unk_untouched", "unk(u)"), ("field_provisional", "F prov"), ("param_ph_def", "param"), ("local_ph_def", "local"), ("untyped_decl", "void*"),
     ("magic_site", "magic"), ("raw_byte_offset", "raw+"), ("fn_nocomment", "nocmt"), ("prov_inferred_weak", "weak"),
     ("prov_upstream_unreviewed", "upmap"),
 ]
@@ -1536,7 +1675,7 @@ def render(res, base, vendor=None, retail=None):
     w("# Readability census")
     w("")
     w("*Generated by `python tools/readability.py --write-docs`: do not edit by hand. The counts are the ones `python tools/readability.py --gate`")
-    w("ratchets (`config/readability_baseline.json`, `ninja readability`): a count may only fall, except `fn_provisional`, which rises only as placeholders are converted into provisional names (docs/naming.md).*")
+    w("ratchets (`config/readability_baseline.json`, `ninja readability`): a count may only fall, except `fn_provisional` / `data_provisional` / `field_provisional`, which rise only as placeholders and `unk_` fields are converted into provisional names (docs/naming.md).*")
     w("")
     w("The decomp must be completely readable before a mod API is built on it: matching bytes is half of the goal, and this is the other half,")
     w("measured. Scope: %d first-party source units (%s non-blank lines of C in `src/` plus %d first-party headers); the vendor trees (RenderWare, CRI, SCE, libc) are not part of the goal and are reported apart (last section)." % (
@@ -1557,7 +1696,7 @@ def render(res, base, vendor=None, retail=None):
         w("| %s | `%s` %s | %s | %s | %s |" % (group, key, label, fmt(tot.get(key, 0)), "-" if b is None else fmt(b),
                                                "%.0f" % (tot.get(key, 0) * WEIGHT_MIN.get(key, 0) / 60.0)))
     w("")
-    w("Not ratcheted (informational): `field_pad_untouched` is padding nothing reads. Distinct objects: %s placeholder data objects, %s distinct placeholder function names declared in first-party code (defined or not), %s magic-number keys, %s void*/int use-site views." % (
+    w("Not ratcheted (informational): `field_pad_untouched` is padding nothing reads and `field_unused_untouched` the `unusedXXXX` fields nothing reads (written only, or copied with their struct): an `unk_` field that nothing reads, converted to `pad_XXXX` or `unusedXXXX`, is resolved: it leaves `field_unk_untouched` / `field_unk_touched`, which may only fall, and is neither unknown nor provisional). Distinct objects: %s placeholder data objects, %s distinct placeholder function names declared in first-party code (defined or not), %s magic-number keys, %s void*/int use-site views." % (
         fmt(tree.get("data_ph_distinct", 0)), fmt(tree.get("fn_ph_distinct_decl", 0)), fmt(tree.get("magic_keys", 0)), fmt(tree.get("untyped_views", 0))))
     w("Unknown bytes in structs: %s bytes in `unk_` fields that code touches, %s bytes in `unk_` fields nothing touches." % (
         fmt(tree.get("bytes_field_unk_touched", 0)), fmt(tree.get("bytes_field_unk_untouched", 0))))
@@ -1599,11 +1738,16 @@ def render(res, base, vendor=None, retail=None):
     w("| functions with no comment, by length (>= 10 / 25 / 50 / 100 lines) | %s of %s / %s of %s / %s of %s / %s of %s |" % tuple(
         fmt(tree.get(k % n, 0)) for n in (10, 25, 50, 100) for k in ("nocomment_%d", "long_%d")))
     w("| struct fields | %s, %s named (%s) |" % (fmt(tot.get("fields_total", 0)), fmt(tot.get("fields_named", 0)), pct(tot.get("fields_named", 0), tot.get("fields_total", 0))))
+    w("| ... resolved as fields nothing reads (`pad_XXXX` layout gaps / `unusedXXXX` write-only or copied with their struct; not unknown, not provisional) | %s / %s |" % (
+        fmt(tot.get("field_pad_untouched", 0)), fmt(tot.get("field_unused_untouched", 0))))
+    w("| ... of the named fields, a provisional name (`field_provisional`: a reviewed MEDIUM name, `config/field_sources.txt`, its doubt in a trailing `// Provisional name:` tag on every copy; not yet settled) | %s |" % fmt(tot.get("field_provisional", 0)))
     w("| named data objects declared | %s |" % fmt(tot.get("data_named", 0)))
+    w("| ... of those, a provisional name (`data_provisional`: a reviewed MEDIUM name, its doubt in a `// Provisional name:` tag above one declaration; not yet settled) | %s |" % fmt(tot.get("data_provisional", 0)))
     w("| integer sites that already use an enumerator or a macro (`named_sites`) | %s |" % fmt(tot.get("named_sites", 0)))
     lit_all = tot.get("magic_site", 0)
     w("| magic-number sites whose key already has named constants (`magic_with_name_peer`: renaming is mechanical) | %s of %s |" % (fmt(tot.get("magic_with_name_peer", 0)), fmt(lit_all)))
     w("| enumerators and `#define` constants marked provisional (a comment starting `Provisional name:`; enums lanes, no registry line; not ratcheted) | %s |" % fmt(tree.get("provisional_decl_tags", 0)))
+
     tiers = tree.get("inferred_tiers", {})
     w("| `inferred` names by evidence | %s |" % ", ".join("%s %s" % (k, fmt(v)) for k, v in sorted(tiers.items(), key=lambda kv: -kv[1])))
     wit = tree.get("name_classes", {})
@@ -1611,6 +1755,8 @@ def render(res, base, vendor=None, retail=None):
     w("| registry names (`config/name_sources.txt`) | %s: %s |" % (fmt(reg), ", ".join("%s %s" % (k, fmt(v)) for k, v in sorted(wit.items(), key=lambda kv: -kv[1]))))
     clean = [e for e, c in rows.items() if e.startswith("src/") and c.get("fn_total", 0) and hours(c) < 0.5]
     w("| source units whose estimated debt is under half an hour | %d of %d |" % (len(clean), len([e for e in rows if e.startswith("src/")])))
+    w("")
+    w("*For modders: a function, data object or struct field marked provisional is the project's best reading, not a settled name. Its `// Provisional name:` comment says what is unsure and `python tools/provisional.py list` lists them all; check it before building on the name.*")
     w("")
     # domains
     dom = collections.defaultdict(lambda: collections.Counter())
@@ -1620,7 +1766,7 @@ def render(res, base, vendor=None, retail=None):
     w("## By domain (the order a modder needs them)")
     w("")
     order = [d for d, _rx in DOMAINS]
-    w("| domain | units | lines | functions | FUN_/func_ + fn+addr | provisional | unk_ touched | untyped | magic keys | raw offsets | no comment | weak/unreviewed names | est. hours: names | fields | constants | types | docs | provenance+units | **total** |")
+    w("| domain | units | lines | functions | FUN_/func_ + fn+addr | provisional (fn / data / field) | unk_ touched | untyped | magic keys | raw offsets | no comment | weak/unreviewed names | est. hours: names | fields | constants | types | docs | provenance+units | **total** |")
     w("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
     nunits = collections.Counter(domain_of(e) for e in rows if e.startswith("src/"))
 
@@ -1631,7 +1777,8 @@ def render(res, base, vendor=None, retail=None):
         c = dom[d]
         w("| %s | %d | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %.0f | %.0f | %.0f | %.0f | %.0f | %.0f | **%.0f** |" % (
             d, nunits[d], fmt(c.get("lines", 0)), fmt(c.get("fn_total", 0)), fmt(c.get("fn_placeholder", 0) + c.get("fn_addr_named", 0)),
-            fmt(c.get("fn_provisional", 0)), fmt(c.get("field_unk_touched", 0)), fmt(c.get("untyped_decl", 0)), fmt(c.get("magic_key", 0)), fmt(raw_total(c)),
+            "%s / %s / %s" % (fmt(c.get("fn_provisional", 0)), fmt(c.get("data_provisional", 0)), fmt(c.get("field_provisional", 0))),
+            fmt(c.get("field_unk_touched", 0)), fmt(c.get("untyped_decl", 0)), fmt(c.get("magic_key", 0)), fmt(raw_total(c)),
             fmt(c.get("fn_nocomment", 0)), fmt(c.get("prov_inferred_weak", 0) + c.get("prov_upstream_unreviewed", 0) + c.get("prov_known_wrong", 0)),
             hrs_of(c, ("fn_placeholder", "fn_addr_named", "fn_ph_refs", "data_placeholder", "data_ph_refs", "data_addr_named", "type_addr_named")),
             hrs_of(c, ("field_unk_touched", "field_unk_untouched", "field_pad_touched")),
@@ -1639,7 +1786,7 @@ def render(res, base, vendor=None, retail=None):
             hrs_of(c, ("untyped_decl", "raw_byte_offset", "raw_cast_offset", "raw_int_sum_cast", "raw_byte_index", "raw_literal_ptr",
                        "param_ph_def", "local_ph_def", "param_ph_proto", "param_unnamed_proto")),
             hrs_of(c, ("fn_nocomment",)),
-            hrs_of(c, ("prov_inferred_weak", "prov_upstream_unreviewed", "prov_known_wrong", "unit_findings", "grandfathered", "fn_provisional")),
+            hrs_of(c, ("prov_inferred_weak", "prov_upstream_unreviewed", "prov_known_wrong", "unit_findings", "grandfathered", "fn_provisional", "data_provisional", "field_provisional")),
             hours(c)))
     w("")
     # areas
@@ -1649,11 +1796,12 @@ def render(res, base, vendor=None, retail=None):
             ar[area_of(e)][k] += v
     w("## By module directory")
     w("")
-    w("| module | lines | functions | FUN_/func_ | provisional | fn+addr | D_ | unk_ touched / untouched | param+local | untyped | magic | raw | no comment | weak names | upstream unreviewed | est. hours |")
+    w("| module | lines | functions | FUN_/func_ | provisional (fn / data / field) | fn+addr | D_ | unk_ touched / untouched | param+local | untyped | magic | raw | no comment | weak names | upstream unreviewed | est. hours |")
     w("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
     for a, c in sorted(ar.items(), key=lambda kv: -hours(kv[1])):
         w("| `%s` | %s | %s | %s | %s | %s | %s | %s / %s | %s | %s | %s | %s | %s | %s | %s | %.0f |" % (
-            a, fmt(c.get("lines", 0)), fmt(c.get("fn_total", 0)), fmt(c.get("fn_placeholder", 0)), fmt(c.get("fn_provisional", 0)), fmt(c.get("fn_addr_named", 0)),
+            a, fmt(c.get("lines", 0)), fmt(c.get("fn_total", 0)), fmt(c.get("fn_placeholder", 0)),
+            "%s / %s / %s" % (fmt(c.get("fn_provisional", 0)), fmt(c.get("data_provisional", 0)), fmt(c.get("field_provisional", 0))), fmt(c.get("fn_addr_named", 0)),
             fmt(c.get("data_placeholder", 0)), fmt(c.get("field_unk_touched", 0)), fmt(c.get("field_unk_untouched", 0)),
             fmt(c.get("param_ph_def", 0) + c.get("local_ph_def", 0)), fmt(c.get("untyped_decl", 0)), fmt(c.get("magic_site", 0)),
             fmt(raw_total(c)), fmt(c.get("fn_nocomment", 0)), fmt(c.get("prov_inferred_weak", 0)),
@@ -1681,7 +1829,7 @@ def render(res, base, vendor=None, retail=None):
     for i, (e, c) in enumerate(allrows, 1):
         w("| %d | `%s` | %s | %s | %.0f | %s |" % (i, e, domain_of(e), fmt(c.get("lines", 0)), hours(c), " | ".join(fmt(c.get(k, 0)) for k, _s in SHORT)))
     w("")
-    w("`FUN_` = placeholder function definitions; `prov` = provisional names (a subset of the real names: check the `// Provisional name:` tag before relying on one); `fn+addr` = module+address names; `D_` = placeholder data declarations; `unk(t)`/`unk(u)` = `unk_` fields touched/untouched; `void*` = untyped declarations; `raw+` = byte-pointer literal offsets (all five raw kinds are in the totals); `nocmt` = long functions with no comment; `weak` = inferred names with a non-evidence reason; `upmap` = unreviewed upstream-map names.")
+    w("`FUN_` = placeholder function definitions; `prov` / `D prov` / `F prov` = provisional function / data / field names (a subset of the real names: check the `// Provisional name:` tag before relying on one); `fn+addr` = module+address names; `D_` = placeholder data declarations; `unk(t)`/`unk(u)` = `unk_` fields touched/untouched; `void*` = untyped declarations; `raw+` = byte-pointer literal offsets (all five raw kinds are in the totals); `nocmt` = long functions with no comment; `weak` = inferred names with a non-evidence reason; `upmap` = unreviewed upstream-map names.")
     w("")
     w("## Reading the numbers")
     w("")
@@ -1844,6 +1992,8 @@ def main(argv=None):
     ap.add_argument("--gate", action="store_true", help="exit 1 when a count rose above config/readability_baseline.json")
     ap.add_argument("--update", action="store_true", help="lower the baseline to the current counts (never raises)")
     ap.add_argument("--init", action="store_true", help="write the baseline from the current counts")
+    ap.add_argument("--adopt", metavar="CATEGORY[,CATEGORY]",
+                    help="add NEW ratcheted categories (not in the baseline yet) at their current counts; refuses a category the baseline has")
     ap.add_argument("--write-docs", action="store_true", help="regenerate docs/readability.md")
     ap.add_argument("--list", metavar="CATEGORY", help="print the sites of one category")
     ap.add_argument("--unit", help="restrict --list / the table to one unit (repo-relative path)")
@@ -1890,6 +2040,18 @@ def main(argv=None):
     if args.unit:
         c = res["rows"].get(args.unit, {})
         print(json.dumps(c, indent=1, sort_keys=True))
+    if args.adopt:
+        if base is None:
+            print("readability: no baseline yet: --init first")
+            return 1
+        try:
+            new = adopted(snap, base, [k for k in args.adopt.split(",") if k])
+        except ValueError as exc:
+            print("readability: %s" % exc)
+            return 1
+        write_baseline(new)
+        print("readability: adopted %s into %s" % (args.adopt, BASELINE.relative_to(REPO)))
+        return 0
     if args.update:
         if base is None:
             print("readability: no baseline yet: --init first")
@@ -1911,6 +2073,7 @@ def main(argv=None):
             print("readability gate: %d unit(s) did not parse" % len(errors))
             return 1
         fails, warns, better = compare(snap, base)
+        fails += ["provisional field offset: " + m for m in res["tree"].get("field_offset_problems", [])]
         for b in better:
             print("  better: " + b)
         for wn in warns[:15]:

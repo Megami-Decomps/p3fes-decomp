@@ -5,6 +5,9 @@ LOW is still not applied. This batch builds the marking (registry class, ledger 
 the promotion path, the apply tool) before any apply batch uses it. No provisional name is applied here and no code byte changes: the gates are
 status-identical to the base.
 
+**Superseded in part (12/10): the class now also covers data objects and struct fields: `docs/notes/recovery-inventory-74.md`. The "not covered" decision and the
+"no provisional form" limit below describe this batch's state only.**
+
 (base, `96a7611c8b`, merged with `p3fes-complete` after before the final gates). Rules: `docs/naming.md`
 "Provisional names"; code: `tools/provisional.py`.
 

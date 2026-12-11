@@ -209,5 +209,116 @@ class ProvisionalPlanTests(unittest.TestCase):
             self.assertEqual(olds, {"fooUpdate"})
 
 
+class DataEntryTests(unittest.TestCase):
+    """Data objects through rename.py (owner decision 12/10): kinds, tag placement, the symbols_recovered registration the tool used to skip."""
+
+    WHY = "indexed by the item id in three callers"
+    UNSURE = "the table may hold the second record layout, not the first"
+    MISSING = "a retail dump of the table owner"
+    TAG = "// Provisional name: " + UNSURE
+
+    def entry(self, **kw):
+        e = {"addr": "007ce290", "new": "gItemRecords", "old": "DAT_007ce290", "source": "provisional", "lane": "fields-apply3",
+             "why": self.WHY, "unsure": self.UNSURE, "missing": self.MISSING, "kind": "data"}
+        e.update(kw)
+        return e
+
+    def load(self, entries):
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as handle:
+            json.dump(entries, handle)
+        return rename.load_plan(handle.name)
+
+    def test_the_kind_is_explicit_or_follows_the_address(self):
+        funs = {"00100000"}
+        self.assertEqual(rename.entry_kind({"addr": "007ce290"}, funs), "data")
+        self.assertEqual(rename.entry_kind({"addr": "00100000"}, funs), "func")
+        self.assertEqual(rename.entry_kind({"addr": "00000000"}, funs), "func")          # a type or a fake address stays what it was
+        self.assertEqual(rename.entry_kind({"addr": "007ce290", "kind": "func"}, funs), "func")
+        self.assertEqual(rename.entry_kind({"addr": "00100000", "kind": "data"}, funs), "data")
+        with self.assertRaises(rename.PlanError):
+            self.load([self.entry(kind="object")])
+
+    def test_a_provisional_data_entry_is_a_valid_plan_entry(self):
+        e = self.load([self.entry()])[0]
+        self.assertEqual((e["source"], e["unsure"], e["kind"]), ("provisional", self.UNSURE, "data"))
+        with self.assertRaises(rename.PlanError):
+            rename.load_plan(self.write_plan([self.entry()]), allow_provisional=False)
+
+    def write_plan(self, entries):
+        handle = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8")
+        json.dump(entries, handle)
+        handle.close()
+        return handle.name
+
+    def texts(self):
+        return {"include/item.h": "extern u32 gItemRecords[256];\r\n", "src/a.c": "extern u32 gItemRecords[256];\nu32 f(void)\n{\n    return gItemRecords[0];\n}\n",
+                "src/b.c": "extern u32 gItemRecords[256];\n"}
+
+    def test_the_tag_goes_above_one_declaration_the_definition_first(self):
+        texts = self.texts()
+        texts["src/d.c"] = "u32 gItemRecords[256];\n"
+        plan = self.load([self.entry()])
+        out = rename.data_tag_edits(plan, texts, dict(texts))
+        self.assertEqual(out, {"src/d.c": "%s\nu32 gItemRecords[256];\n" % self.TAG})
+
+    def test_without_a_definition_the_header_carries_it_and_the_plans_file_overrides(self):
+        texts = self.texts()
+        plan = self.load([self.entry()])
+        out = rename.data_tag_edits(plan, texts, {k: v for k, v in texts.items()})
+        self.assertEqual(list(out), ["include/item.h"])
+        self.assertEqual(out["include/item.h"], "%s\r\nextern u32 gItemRecords[256];\r\n" % self.TAG)
+        plan = self.load([self.entry(file="src/b.c")])
+        out = rename.data_tag_edits(plan, texts, {k: v for k, v in texts.items()})
+        self.assertEqual(list(out), ["src/b.c"])
+
+    def test_the_tag_goes_only_into_the_files_the_run_touches(self):
+        texts = self.texts()
+        out = rename.data_tag_edits(self.load([self.entry()]), texts, {"src/a.c": texts["src/a.c"].replace("x", "x")})
+        self.assertEqual(list(out), ["src/a.c"])
+        self.assertTrue(out["src/a.c"].startswith(self.TAG + "\nextern u32 gItemRecords"))
+
+    def test_no_declaration_is_an_error(self):
+        with self.assertRaises(ValueError):
+            rename.data_tag_edits(self.load([self.entry()]), {"src/a.c": "u32 f(void)\n{\n    return gItemRecords[0];\n}\n"}, {"src/a.c": "u32 f(void)\n{\n    return gItemRecords[0];\n}\n"})
+
+    def test_an_existing_tag_is_replaced_in_place_and_a_normal_class_removes_it(self):
+        tagged = {"src/a.c": "%s\nu32 gItemRecords[256];\nu32 other;\n" % self.TAG.replace(self.UNSURE, "the old doubt")}
+        out = rename.data_tag_edits(self.load([self.entry()]), tagged, dict(tagged))
+        self.assertEqual(out, {"src/a.c": "%s\nu32 gItemRecords[256];\nu32 other;\n" % self.TAG})
+        high = self.load([{"addr": "007ce290", "new": "gItemRecords", "old": "DAT_007ce290", "kind": "data", "source": "inferred",
+                           "reason": "inferred: the item parser fills it and three readers index it by id"}])
+        out = rename.data_tag_edits(high, tagged, dict(tagged))
+        self.assertEqual(out, {"src/a.c": "u32 gItemRecords[256];\nu32 other;\n"})
+
+    def test_function_entries_are_left_alone(self):
+        plan = self.load([{"addr": "00100000", "new": "fooUpdate", "source": "inferred", "reason": "inferred: x", "kind": "func"}])
+        self.assertEqual(rename.data_tag_edits(plan, {"src/a.c": "x\n"}, {}), {})
+
+    def test_registrations_for_objects_without_a_line(self):
+        crlf = "sFoo = 0x007cb560; // type:data\r\nDAT_007ce290 = 0x007ce290; // type:data size:0x400\r\nfooUpdate = 0x00100000; // type:func\r\n"
+        out = rename.data_registrations(crlf, [{"addr": "007ce290", "new": "gItemRecords"}, {"addr": "007ce2a0", "new": "gOther", "size": 16}])
+        self.assertEqual(out, "sFoo = 0x007cb560; // type:data\r\nfooUpdate = 0x00100000; // type:func\r\n"
+                              "gItemRecords = 0x007ce290; // type:data size:0x400\r\ngOther = 0x007ce2a0; // type:data size:0x10\r\n")
+        # a name that has its line already (an `old` registration renamed in place) is not added twice
+        again = rename.data_registrations(out, [{"addr": "007ce290", "new": "gItemRecords"}])
+        self.assertEqual(again, out)
+
+    def test_retarget_config_adds_the_data_registration_and_renames_an_old_one(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "config").mkdir()
+            (root / "config" / "symbols_recovered.txt").write_bytes(b"gOldName = 0x007ce2a0; // type:data size:0x8\r\nfooUpdate = 0x00100000; // type:func\r\n")
+            (root / "config" / "name_sources.txt").write_bytes(b"gOldName 007ce2a0 inferred inferred: x\n")
+            plan = self.load([self.entry(old="DAT_007ce290"), self.entry(addr="007ce2a0", new="gNewName", old="gOldName", source="inferred",
+                                                                           reason="inferred: a better reading")])
+            mapping = {"DAT_007ce290": "gItemRecords", "gOldName": "gNewName"}
+            out = rename.retarget_config(plan, mapping, root)
+        text = out["config/symbols_recovered.txt"]
+        self.assertIn("gNewName = 0x007ce2a0; // type:data size:0x8\r\n", text)       # the old registration, renamed in place
+        self.assertIn("gItemRecords = 0x007ce290; // type:data\r\n", text)           # the one the object had none of
+        self.assertNotIn("gOldName", text)
+        self.assertEqual(text.count("gNewName"), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

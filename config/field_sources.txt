@@ -1,0 +1,5 @@
+# Provisional struct fields: Struct 0xOFFSET name class evidence
+# One line per MEDIUM-confidence field name applied for readability (docs/naming.md, "Provisional names"). class is `provisional`; evidence is
+# `provisional: <why>; unsure: <what is unsure>; missing: <evidence that would settle it>`. Every definition of the struct carries
+# `// Provisional name: <unsure>` on the field's declaration (tools/provisional.py checks both, name_audit --gate runs it); tools/rename_fields.py
+# writes them and `python tools/provisional.py promote-field STRUCT NAME --lane L` removes a settled field's line and tags. Sorted by struct, offset.

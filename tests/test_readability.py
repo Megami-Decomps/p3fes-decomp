@@ -414,10 +414,74 @@ class RatchetTests(unittest.TestCase):
     def test_fn_provisional_is_a_ratcheted_category_with_a_baseline_entry(self):
         self.assertIn("fn_provisional", {k for k, _g, _l, ratch in R.CATEGORIES if ratch})
         self.assertIn("fn_provisional", R.WEIGHT_MIN)
-        self.assertEqual(R.CONVERTS, {"fn_provisional": ("fn_placeholder", "fn_addr_named")})
+        self.assertEqual(R.CONVERTS, {"fn_provisional": ("fn_placeholder", "fn_addr_named"),
+                                      "data_provisional": ("data_placeholder", "data_addr_named"),
+                                      "field_provisional": ("field_unk_touched", "field_unk_untouched", "field_pad_touched")})
+        for key in ("data_provisional", "field_provisional"):
+            self.assertIn(key, {k for k, _g, _l, ratch in R.CATEGORIES if ratch})
+            self.assertIn(key, R.WEIGHT_MIN)
         base = R.read_baseline()
         if base is not None:
-            self.assertEqual(base["totals"]["fn_provisional"], sum(c.get("fn_provisional", 0) for c in base["areas"].values()))
+            for key in ("fn_provisional", "data_provisional", "field_provisional"):
+                self.assertEqual(base["totals"][key], sum(c.get(key, 0) for c in base["areas"].values()))
+
+    # ---- data_provisional / field_provisional: the same rule, their own source categories
+    def test_a_data_object_may_become_provisional_only_by_converting_a_placeholder_or_an_address_named_object(self):
+        base = R.snapshot(self.res({"src/Battle/a.c": {"data_placeholder": 5, "data_addr_named": 2}}))
+        cur = R.snapshot(self.res({"src/Battle/a.c": {"data_placeholder": 3, "data_addr_named": 1, "data_provisional": 3}}))
+        self.assertEqual(R.compare(cur, base)[:2], ([], []))
+        cur = R.snapshot(self.res({"src/Battle/a.c": {"data_placeholder": 3, "data_addr_named": 1, "data_provisional": 4}}))
+        fails, warns, _better = R.compare(cur, base)
+        self.assertTrue(any("total data_provisional" in f and "2 data_placeholder + 1 data_addr_named" in f for f in fails), fails)
+        self.assertTrue(any("area Battle data_provisional" in f for f in fails), fails)
+        self.assertTrue(any("unit src/Battle/a.c data_provisional" in w for w in warns), warns)
+        # a function placeholder does not pay for a data object
+        cur = R.snapshot(self.res({"src/Battle/a.c": {"data_placeholder": 5, "data_addr_named": 2, "fn_placeholder": 0, "data_provisional": 1}}))
+        self.assertTrue(any("total data_provisional" in f for f in R.compare(cur, R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 4, "data_placeholder": 5, "data_addr_named": 2}})))[0]))
+
+    def test_a_struct_field_may_become_provisional_only_by_converting_an_unk_or_pad_field(self):
+        base = R.snapshot(self.res({"include/Battle/battle.h": {"field_unk_touched": 4, "field_unk_untouched": 6, "field_pad_touched": 1}}))
+        cur = R.snapshot(self.res({"include/Battle/battle.h": {"field_unk_touched": 2, "field_unk_untouched": 5, "field_pad_touched": 0, "field_provisional": 4}}))
+        self.assertEqual(R.compare(cur, base)[:2], ([], []))
+        cur = R.snapshot(self.res({"include/Battle/battle.h": {"field_unk_touched": 2, "field_unk_untouched": 5, "field_pad_touched": 0, "field_provisional": 5}}))
+        fails, warns, _better = R.compare(cur, base)
+        self.assertTrue(any("total field_provisional" in f and "2 field_unk_touched + 1 field_unk_untouched + 1 field_pad_touched" in f for f in fails), fails)
+        self.assertTrue(any("area Battle field_provisional" in f for f in fails), fails)
+        self.assertTrue(any("unit include/Battle/battle.h field_provisional" in w for w in warns), warns)
+        # untouched padding is not counted by the ratchet: removing it pays for nothing
+        base = R.snapshot(self.res({"include/Battle/battle.h": {"field_pad_untouched": 3}}))
+        cur = R.snapshot(self.res({"include/Battle/battle.h": {"field_pad_untouched": 0, "field_provisional": 1}}))
+        self.assertTrue(R.compare(cur, base)[0])
+
+    def test_adopt_adds_a_new_category_at_its_current_counts_and_nothing_else(self):
+        base = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 3, "magic_site": 2}}))
+        del base["totals"]["field_unused_touched"]                              # a baseline written before the category existed
+        cur = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 2, "magic_site": 2, "field_unused_touched": 2},
+                                   "src/Camp/c.c": {"field_unused_touched": 1}}))
+        got = R.adopted(cur, base, ["field_unused_touched"])
+        self.assertEqual(got["totals"]["field_unused_touched"], 3)
+        self.assertEqual(got["totals"]["fn_placeholder"], 3)                    # an existing count is not lowered (that is --update)
+        self.assertEqual(got["areas"]["Battle"], {"fn_placeholder": 3, "field_unused_touched": 2, "magic_site": 2})
+        self.assertEqual(got["areas"]["Camp"], {"field_unused_touched": 1})
+        self.assertEqual(got["units"]["src/Camp/c.c"], {"field_unused_touched": 1})
+        self.assertEqual(R.compare(cur, got)[0], [])
+        with self.assertRaises(ValueError):
+            R.adopted(cur, got, ["field_unused_touched"])                      # already in the baseline
+        with self.assertRaises(ValueError):
+            R.adopted(cur, base, ["field_pad_untouched"])                      # not a ratcheted category
+
+    def test_the_three_provisional_counts_are_independent_and_promotion_lowers_each(self):
+        base = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 4, "data_placeholder": 4, "field_unk_touched": 4}}))
+        cur = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 3, "fn_provisional": 1, "data_placeholder": 2, "data_provisional": 2,
+                                                       "field_unk_touched": 1, "field_provisional": 3}}))
+        self.assertEqual(R.compare(cur, base)[:2], ([], []))
+        low = R.lowered(cur, base)
+        self.assertEqual([low["totals"][k] for k in ("fn_provisional", "data_provisional", "field_provisional")], [1, 2, 3])
+        later = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 3, "fn_provisional": 1, "data_placeholder": 2, "data_provisional": 1,
+                                                         "field_unk_touched": 1, "field_provisional": 0}}))
+        low2 = R.lowered(later, low)
+        self.assertEqual([low2["totals"][k] for k in ("fn_provisional", "data_provisional", "field_provisional")], [1, 1, 0])
+        self.assertEqual(R.compare(later, low2)[:2], ([], []))
 
     def test_baseline_round_trip(self):
         snap = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 3}, "src/uttmx.c": {"magic_site": 2}}))
@@ -508,6 +572,177 @@ class ProvisionalCountTests(unittest.TestCase):
         self.assertEqual([t for _r, t in agg["sites"]["fn_provisional"]], ["11 fooUpdate"])         # line 11: the source starts with a blank line
 
 
+PROV_DATA_SRC = r'''
+typedef unsigned int u32;
+typedef struct Pool {
+    u32 head;
+    u32 count; // Provisional name: it may count records, not bytes
+    u32 unk_08;
+    u32 pad_0c;
+} Pool;
+typedef struct Other {
+    u32 count;
+} Other;
+// Provisional name: the table may hold the second record layout
+extern u32 gItemRecords[256];
+extern u32 DAT_007ce290;
+u32 gPlain;
+'''
+
+
+@unittest.skipUnless(HAVE_CLANG, "python clang bindings (libclang 18) not installed")
+class ProvisionalDataFieldCountTests(unittest.TestCase):
+    """A provisional data object / struct field is a real name counted apart (data_provisional / field_provisional), never as a placeholder or unk_."""
+
+    def census(self, fields):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "src").mkdir()
+            (root / "include").mkdir()
+            (root / "config").mkdir()
+            (root / "src" / "unit.c").write_text(PROV_DATA_SRC, encoding="latin-1")
+            (root / "config" / "name_sources.txt").write_text(
+                "gItemRecords 007ce290 provisional provisional: three callers index it; unsure: the layout; missing: a dump\n")
+            old_repo, old_read, old_fields = R.REPO, R.read_sources, R._PROV_FIELDS
+            R.REPO = root
+            R._TEXT.clear()
+            R._PROV_FIELDS = fields
+            R.read_sources = lambda: [("gItemRecords", "007ce290", "provisional", "provisional: three callers index it; unsure: the layout; missing: a dump"),
+                                      ("gPlain", "007ce2a0", "inferred", "inferred: the plain counter of the loader")]
+            try:
+                rec = R.Walker(str(root / "src" / "unit.c"), False, {}).run(set())
+                agg = R.aggregate({k: {tuple(x) for x in rec.get(k, [])} for k in R.CATS_SITE}, 1)
+            finally:
+                R.REPO, R.read_sources, R._PROV_FIELDS = old_repo, old_read, old_fields
+                R._TEXT.clear()
+        return agg
+
+    def test_counts(self):
+        agg = self.census({("Pool", "count"): 4})
+        t = agg["totals"]
+        self.assertEqual((t["data_provisional"], t["data_placeholder"], t["data_named"]), (1, 1, 2))     # gItemRecords, DAT_007ce290; gPlain is plain
+        self.assertEqual((t["field_provisional"], t["field_unk_untouched"], t["field_pad_untouched"]), (1, 1, 1))    # Pool.count only; Other.count is another struct
+        self.assertEqual(t["fields_named"], 3)                                                          # head, Pool.count, Other.count: a provisional field is a named field
+        self.assertEqual(agg["tree"]["provisional_decl_tags"], 0)                                      # neither the field tag nor the data tag is an enumerator tag
+        self.assertEqual([x for _r, x in agg["sites"]["field_provisional"]], ["5 Pool.count"])
+        self.assertEqual(agg["tree"]["field_offset_problems"], [])
+
+    def test_the_registry_offset_is_checked_against_the_compilers(self):
+        agg = self.census({("Pool", "count"): 8})
+        self.assertEqual(len(agg["tree"]["field_offset_problems"]), 1)
+        self.assertIn("Pool.count: config/field_sources.txt says 0x8, the compiler says 0x4", agg["tree"]["field_offset_problems"][0])
+
+    def test_without_a_registry_the_field_is_an_ordinary_named_field(self):
+        agg = self.census({})
+        self.assertEqual(agg["totals"].get("field_provisional", 0), 0)
+        self.assertEqual(agg["totals"]["fields_named"], 3)
+
+
+UNUSED_SRC = r'''
+typedef unsigned int u32;
+typedef struct Vec { u32 x; } Vec;
+typedef struct Pool {
+    u32 head;
+    u32 unk_04;
+    u32 unused0008;
+    u32 unused000c;
+    u32 unused0010;
+    u32 unused0014;
+    u32 pad_0018;
+    u32 pad_001c;
+    u32 unk_20;
+    u32 unused0024[2];
+    u32* unused0028;
+    u32* unused002c;
+    Vec unused0030;
+    u32 raw_0038;
+    u32 raw_003c;
+} Pool;
+u32 read(Pool* p, Pool* q)
+{
+    *q = *p;
+    p->unused000c = 1;
+    p->unused0014 |= 2;
+    p->pad_0018 = 3;
+    p->unk_20 = 4;
+    p->unused0024[1] = 5;
+    *p->unused0028 = 6;
+    p->unused002c[1] = 7;
+    p->unused0030.x = 8;
+    if (p->unused0010 == 0)
+        return 0;
+    return p->head + p->pad_001c + p->raw_003c;
+}
+'''
+
+
+@unittest.skipUnless(HAVE_CLANG, "python clang bindings (libclang 18) not installed")
+class ResolvedFieldTests(unittest.TestCase):
+    """A never-touched `unk_` field converted to `pad_XXXX` (a layout gap) or `unusedXXXX` (part of a whole-struct copy nothing reads) is resolved."""
+
+    def census(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "src").mkdir()
+            (root / "include").mkdir()
+            (root / "src" / "unit.c").write_text(UNUSED_SRC, encoding="latin-1")
+            old_repo, old_fields = R.REPO, R._PROV_FIELDS
+            R.REPO = root
+            R._TEXT.clear()
+            R._PROV_FIELDS = {}
+            try:
+                rec = R.Walker(str(root / "src" / "unit.c"), False, {}).run(set())
+                return R.aggregate({k: {tuple(x) for x in rec.get(k, [])} for k in R.CATS_SITE}, 1)
+            finally:
+                R.REPO, R._PROV_FIELDS = old_repo, old_fields
+                R._TEXT.clear()
+
+    def test_the_spellings_are_not_unknown_not_named_and_not_provisional(self):
+        t = self.census()["totals"]
+        self.assertEqual((t["field_unk_touched"], t["field_unk_untouched"]), (1, 1))         # unk_20 is written (any touch counts for an unknown), unk_04 never
+        # a field called unused is resolved when it is only written (`p->unused000c = 1`, `p->unused0024[1] = 5`) or copied with its struct (`*q = *p`)
+        # unused0008 (copy), unused000c, unused0024 (array element) and unused0030 (`.x = 8`, a struct-valued member): written only
+        self.assertEqual(t["field_unused_untouched"], 4)
+        # unused0010 compared, unused0014 `|=`, unused0028 (`*p->f = v` reads the pointer) and unused002c (`p->f[1] = v` indexes a pointer member): read
+        self.assertEqual(t["field_unused_touched"], 4)
+        # `raw_XXXX` (the raw view of a union slot) is padding-like: raw_003c read, raw_0038 never; pad_001c read, pad_0018 written only
+        self.assertEqual((t["field_pad_touched"], t["field_pad_untouched"]), (2, 2))
+        self.assertEqual(t.get("field_provisional", 0), 0)
+        self.assertEqual(t["fields_named"], 2)                                                # head and Vec.x: the rest is resolved or unknown, not "named"
+        self.assertEqual(t["fields_total"], 16)
+
+    def test_the_shapes_of_the_two_spellings(self):
+        for name in ("unused", "unused0014", "unused_0014", "unused14", "unused1d0", "unused0020", "unused4", "unusedCafe0", "unused_extra"):
+            self.assertTrue(R.FIELD_UNUSED.match(name), name)
+            self.assertFalse(R.FIELD_UNK.match(name) or R.FIELD_PAD.match(name), name)
+        for name in ("raw_0c", "raw_1d0", "raw_0038"):
+            self.assertTrue(R.FIELD_PAD.match(name), name)                                    # raw_XXXX: the raw view of a union slot, padding-like
+            self.assertFalse(R.FIELD_UNK.match(name) or R.FIELD_UNUSED.match(name), name)
+        for name in ("raw_", "raw0c", "raw_buffer", "rawData"):
+            self.assertFalse(R.FIELD_PAD.match(name), name)
+        for name in ("pad_0014", "pad_14", "pad_0d", "pad_1d0", "pad"):
+            self.assertTrue(R.FIELD_PAD.match(name), name)
+            self.assertFalse(R.FIELD_UNK.match(name) or R.FIELD_UNUSED.match(name), name)
+        for name in ("unusedFlags", "usedByCopy", "unk_14", "unusedCafeBabe0"):
+            self.assertFalse(R.FIELD_UNUSED.match(name), name)
+
+    def test_converting_untouched_unk_fields_lowers_the_ratchet_without_raising_anything_ratcheted(self):
+        base = R.snapshot({"rows": {"include/Battle/battle.h": {"field_unk_untouched": 5, "field_unk_touched": 2}},
+                           "totals": {"field_unk_untouched": 5, "field_unk_touched": 2}})
+        cur = R.snapshot({"rows": {"include/Battle/battle.h": {"field_unk_untouched": 1, "field_unk_touched": 2, "field_pad_untouched": 3,
+                                                              "field_unused_untouched": 1}},
+                          "totals": {"field_unk_untouched": 1, "field_unk_touched": 2, "field_pad_untouched": 3, "field_unused_untouched": 1}})
+        self.assertEqual(R.compare(cur, base)[:2], ([], []))
+        self.assertEqual(R.compare(cur, base)[2], ["total field_unk_untouched: 1 < baseline 5 (run --update)"])
+        low = R.lowered(cur, base)
+        self.assertEqual(low["totals"]["field_unk_untouched"], 1)
+        # informational categories are not in the baseline, so they can rise freely; a touched `unused` field is ratcheted
+        self.assertNotIn("field_pad_untouched", low["totals"])
+        self.assertNotIn("field_unused_untouched", low["totals"])
+        worse = R.snapshot({"rows": {"include/Battle/battle.h": {"field_unused_touched": 1}}, "totals": {"field_unused_touched": 1}})
+        self.assertTrue(any("field_unused_touched" in f for f in R.compare(worse, base)[0]))
+
+
 class RenderTests(unittest.TestCase):
     def test_every_table_row_has_as_many_cells_as_its_header(self):
         rows = {"src/Battle/a.c": {"fn_total": 9, "fn_named": 5, "fn_placeholder": 3, "fn_provisional": 2, "lines": 120, "fn_nocomment": 1},
@@ -521,6 +756,10 @@ class RenderTests(unittest.TestCase):
         text = R.render(res, None)
         self.assertIn("`fn_provisional`", text)
         self.assertIn("a provisional name", text)
+        self.assertIn("`data_provisional`", text)
+        self.assertIn("`field_provisional`", text)
+        self.assertIn("For modders", text)
+        self.assertIn("`unusedXXXX`", text)
         block = []
         for line in text.splitlines() + [""]:
             if line.startswith("|"):

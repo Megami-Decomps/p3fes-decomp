@@ -469,7 +469,8 @@ a unit that gets worse while its directory does not is only a warning). The rule
   `<module><address>`), its parameters and locals have real names, it uses an enumerator or a macro for an id, a state or a flag that
   already has one, its fields are named, and a function of 25 lines or more says in a comment what it is for.
 - `python tools/readability.py --update` ratchets the baseline down after a lane lowered a count (never up: it refuses when a count is
-  higher); `--list CATEGORY [--unit FILE]` lists the sites of one category; `--unit FILE` prints one unit's counts.
+  higher); `--list CATEGORY [--unit FILE]` lists the sites of one category; `--unit FILE` prints one unit's counts; `--adopt CATEGORY` enters a category
+  that did not exist when the baseline was written at its current counts (refused for a category the baseline has).
 - Provenance counts (`prov_*`) come from `config/name_sources.txt` and `config/name_reviewed.txt` (`name addr verdict confidence lane`): a
   review lane appends its verdicts, and an `upstream-map` name leaves the unreviewed count when the ledger says `right`; a name judged
   `wrong` or `partly` is counted until it is renamed.
@@ -478,7 +479,16 @@ a unit that gets worse while its directory does not is only a warning). The rule
   placeholder: it counts in `fn_provisional`, not in `fn_placeholder`. `fn_placeholder` may only fall; **`fn_provisional` may rise only by converting
   placeholders** (never above its baseline plus the placeholders that left `fn_placeholder` in the same total, directory or unit) and falls when a
   later lane promotes a name to HIGH (`python tools/provisional.py promote`). After a baseline conflict, `--update` on the merged tree still gives
-  the right `fn_provisional`.
+  the right `fn_provisional`. The same class exists for **data objects** (registry class `provisional`, ledger row, a tag line directly
+  above one declaration; counted in `data_provisional`, converting `data_placeholder` / `data_addr_named`) and **struct fields** (a line in
+  `config/field_sources.txt` and a trailing `// Provisional name:` comment on every copy of the declaration; counted in `field_provisional`,
+  converting `field_unk_touched` / `field_unk_untouched` / `field_pad_touched`); the three provisional counts follow the rule above, and
+  `python tools/provisional.py promote` / `promote-field` settles one. Apply them with `tools/rename_data.py`, `tools/rename.py` and
+  `tools/rename_fields.py` (never by hand: the gate checks that the registry line, the ledger row and the tag agree). An `unk_` field that no code
+  reads is not named at all: it becomes `pad_XXXX` (a layout gap), `raw_XXXX` (the raw view of a union slot whose typed views are named) or `unusedXXXX` (only written, with a comment naming the writer, or only copied with its struct), XXXX being its
+  hex byte offset (two or more digits, no forced four); that is resolved (it leaves `field_unk_untouched` / `field_unk_touched`, which only fall, and is counted in the
+  informational `field_pad_untouched` / `field_unused_untouched`), never provisional; only a `pad_` / `unused` member that some code READS is flagged (`field_pad_touched`, `field_unused_touched`)
+  ([naming.md](naming.md#fields-nothing-reads-pad_xxxx-and-unusedxxxx-resolved-not-provisional)).
 - The libclang version is pinned (`libclang==18.1.1`): the counts are identical on Windows and on the Linux CI container (measured).
 - The baseline has one line per category, directory and unit so that lanes lowering different counts merge cleanly; after a conflict in it take
   either side and run `python tools/readability.py --update` on the merged tree (the baseline is only ever lowered to what the source says).
