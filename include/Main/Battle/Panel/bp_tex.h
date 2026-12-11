@@ -29,21 +29,6 @@ typedef struct BpTexFrameData
     BpTexColor corners[4];
 } BpTexFrameData;
 
-/* One vertex of a panel quad (0x40 bytes; a quad is four of them). */
-typedef struct BpTexVertex
-{
-    f32 x;                /* 0x00 */
-    f32 y;                /* 0x04 */
-    f32 depth;            /* 0x08 */
-    u32 unk_0C;           /* 0x0C */
-    f32 u;                /* 0x10 */
-    f32 v;                /* 0x14 */
-    f32 reciprocalDepth;  /* 0x18 */
-    u32 unk_1C;           /* 0x1C */
-    f32 color[4];         /* 0x20 */
-    u8 unk_30[0x10];      /* 0x30 */
-} BpTexVertex;
-
 /* Reusable panel geometry: bpTexSetQuadCorners reads four XY pairs, while
  * bpTexSetQuadRect reads the first two pairs as the origin and extent. */
 typedef f32 BpTexGeometry[8];
@@ -53,7 +38,7 @@ RwRaster* bpTexCreateTmxRaster(void* tmxMemory);
 
 void bpTexDestroy(void* textureData);
 void* bpTexGetFrame(void* textureData, s32 index);
-RwRaster* bpTexGetFrameRaster(void* frameData);
+RwRaster* bpTexGetFrameRaster(const BpTexFrameData* frameData);
 void bpTexGetFrameUv(void* frameData, f32* uv);
 void bpTexGetFrameUvMode(void* frame, f32* uv, u32 mode);
 void bpTexSetQuadFrame(void* destination, void* frameData);

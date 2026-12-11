@@ -4532,7 +4532,7 @@ u32 btlAICommandScriptPickLowestHpEc(void)
     selected = NULL;
     lowestStat = 0xfffffff;
     for (entry = gBtl->actionList.tail; entry != NULL; entry = entry->prev) {
-        if (((((entry->unk_1a & 1) != 0) && ((entry->unk_1a & 8) != 0)) && (entry->unit->genus == UNIT_GENUS_EC)) &&
+        if (((((entry->activeFlags & 1) != 0) && ((entry->activeFlags & 8) != 0)) && (entry->unit->genus == UNIT_GENUS_EC)) &&
             ((excluded = datCalcIsDead(entry->unit->datUnit, 0)) == 0)) {
             stat = datCalcGetHp(entry->unit->datUnit);
             if (stat < lowestStat) {
@@ -4792,7 +4792,7 @@ u32 btlAICommandScriptFindHighestLevelOppUnitId(void)
     desiredValue = desired;
     while (index < candidates.count) {
         candidate = candidates.entries[index];
-        if (((candidate->unk_1a & 1) != 0) && ((candidate->unk_1a & 8) != 0) &&
+        if (((candidate->activeFlags & 1) != 0) && ((candidate->activeFlags & 8) != 0) &&
             (candidate->unit->genus == desiredValue) &&
             (datCalcIsDead(candidate->unit->datUnit, 0) == 0)) {
             value = datCalcGetLevel(candidate->unit->datUnit);
@@ -5170,7 +5170,7 @@ u32 btlAICommandScriptPickLowestHpPc(void)
     selected = NULL;
     lowestStat = 0xfffffff;
     for (entry = gBtl->actionList.tail; entry != NULL; entry = entry->prev) {
-        if (((((entry->unk_1a & 1) != 0) && ((entry->unk_1a & 8) != 0)) && (entry->unit->genus == UNIT_GENUS_PC)) &&
+        if (((((entry->activeFlags & 1) != 0) && ((entry->activeFlags & 8) != 0)) && (entry->unit->genus == UNIT_GENUS_PC)) &&
             ((excluded = datCalcIsDead(entry->unit->datUnit, 0)) == 0)) {
             stat = datCalcGetHp(entry->unit->datUnit);
             if (stat < lowestStat) {
@@ -5315,7 +5315,7 @@ u32 btlAICommandScriptFindSelectedOrRandomEcUnitId(void)
     if ((selected == NULL) || (selected->unit->genus != UNIT_GENUS_EC)) {
         selectedCount = 0;
         for (candidate = gBtl->actionList.tail; candidate != NULL; candidate = candidate->prev) {
-            if (((candidate->unk_1a & 1) != 0) && ((candidate->unk_1a & 8) != 0) &&
+            if (((candidate->activeFlags & 1) != 0) && ((candidate->activeFlags & 8) != 0) &&
                 (candidate->unit->genus == UNIT_GENUS_EC)) {
                 candidateData = candidate->unit->datUnit;
                 if ((candidateData == NULL) || (datCalcIsDead(candidateData, 0) == 0)) {
@@ -5389,7 +5389,7 @@ u32 btlAICommandScriptFindHeadSelectedOrRandomEcUnitId(void)
     if ((selected == NULL) || (selected->unit->genus != UNIT_GENUS_EC)) {
         selectedCount = 0;
         for (candidate = gBtl->actionList.tail; candidate != NULL; candidate = candidate->prev) {
-            if (((candidate->unk_1a & 1) != 0) && ((candidate->unk_1a & 8) != 0) &&
+            if (((candidate->activeFlags & 1) != 0) && ((candidate->activeFlags & 8) != 0) &&
                 (candidate->unit->genus == UNIT_GENUS_EC)) {
                 candidateData = candidate->unit->datUnit;
                 if ((candidateData == NULL) || (datCalcIsDead(candidateData, 0) == 0)) {
@@ -5424,7 +5424,7 @@ u32 btlAICommandScriptFindLowestHpEcWithAttackUnitId(void)
     preferredSelected = NULL;
     preferredLowest = fallbackLowest;
     for (candidate = gBtl->actionList.tail; candidate != NULL; candidate = candidate->prev) {
-        if (((candidate->unk_1a & 1) != 0) && ((candidate->unk_1a & 8) != 0)) {
+        if (((candidate->activeFlags & 1) != 0) && ((candidate->activeFlags & 8) != 0)) {
             unit = candidate->unit;
             if ((unit->genus == UNIT_GENUS_EC) && (datCalcIsDead(unit->datUnit, 0) == 0)) {
                 hp = datCalcGetHp(unit->datUnit) & 0xffff;
@@ -5473,7 +5473,7 @@ u32 btlAICommandScriptFindLowestHpPcInRangeUnitId(void)
   current = gBtl->actionList.tail;
   allowDead = statusMask & UNIT_BADSTATUS_DEAD;
   for (; current != NULL; current = current->prev) {
-    flags = current->unk_1a;
+    flags = current->activeFlags;
     if ((flags & 1) == 0)
       continue;
     if ((flags & 8) == 0)

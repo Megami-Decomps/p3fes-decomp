@@ -121,7 +121,7 @@ u32 btlOrderAppendAction2(BtlAction* action)
 // FUN_0029a3e0
 u32 btlOrderActionSkipsStartHome(BtlAction* action)
 {
-    if (action->oneMoreCount != 0 || action->unk_29 != 0)
+    if (action->oneMoreCount != 0 || action->rageTurnsLeft != 0)
     {
         return 1;
     }

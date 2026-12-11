@@ -15,7 +15,7 @@ typedef struct BtlStartInfoExtraUnit
 typedef struct BtlStartInfo
 {
     u16 openingFlags;        // 0x00. Opening initiative conditions
-    u16 reserved02;
+    u16 pad_0002;
     DatUnitPc* partyUnits[4]; // 0x04
     DatUnitEc* enmUnits;      // 0x14
     u16 fldMajorId;           // 0x18

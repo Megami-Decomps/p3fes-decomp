@@ -13,7 +13,7 @@ typedef DatPersonaPartyLearnTable BrDataPartyLearnTable;
 typedef struct BrDataEquipmentPreset
 {
     u8 level;    // 0x00
-    u8 unk_01;   // 0x01
+    u8 pad_0001;   // 0x01
     u16 equipmentIds[4]; // 0x02: weapon, armor, boots, accessory
 } BrDataEquipmentPreset;
 

@@ -16,7 +16,7 @@ struct BtlBossWork {
     s32 displayedStates[5];         /* +0xBBC */
     u8 pad38[0x10];
     s32 formations[8];              /* +0xBE0 */
-    u16 unk68;                     /* +0xC00: camera aim gate compares this with 1 */
+    u16 pad_0068;                     /* +0xC00: camera aim gate compares this with 1 */
     u8 pad6A[2];
     s32 cameraActionId;            /* +0xC04: last action id processed by FrameActionCutscene */
     s32 cameraGeometryActive;      /* +0xC08: cached action-geometry state */
@@ -46,7 +46,7 @@ typedef struct BtlActionParameters BtlActionParameters;
 struct BtlActionResolutionMessage {
     s32 blocked;
     u16 messageCode;
-    s16 unk06;
+    s16 pad_0006;
 };
 typedef struct BtlActionResolutionMessage BtlActionResolutionMessage;
 
@@ -83,23 +83,23 @@ struct BtlActionTargetBlock {
     /* Endurance and command selection reuse the final hit row as state work in retail (P4 btl_action_internal.h: saved
      * cursors at 0x3F0, the endurance skill at 0x3F4, the elapsed turns of each status bit from 0x3F6); no code here reads it. */
     LargeBattleHitResult hitRows[25]; /* 0xF0 */
-    u8 unk_410[0x41C - 0x410];
+    u8 pad_0338[0x41C - 0x410];
 };
 typedef struct BtlActionTargetBlock BtlActionTargetBlock;
 
 struct BtlEffectNodePool {
     BtlEffectNode *nodes[48];
     u32 usedMask;           /* 0xC0 */
-    u32 unkC4;
+    u32 pad_00c4;
 };
 typedef struct BtlEffectNodePool BtlEffectNodePool;
 
 struct BtlMotionRate {
-    s16 unk0;
+    s16 frameCount;
     s16 rate;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
+    s16 holdFrames;
+    s16 reachOffset; // Provisional name: the name is inherited from BtlUnitAnimInfo.reachOffset, which has one reader and is itself MEDIUM
+    s16 blendFrames;
 };
 typedef struct BtlMotionRate BtlMotionRate;
 
@@ -178,14 +178,14 @@ typedef struct BtlCameraSequenceWork BtlCameraSequenceWork;
 
 struct BtlEncounterUnitSlot {
     s32 unit;
-    u32 unk04;
+    u32 pad_0004;
 };
 typedef struct BtlEncounterUnitSlot BtlEncounterUnitSlot;
 
 struct BtlEncounterSetup {
     union {
         u32 unk00;
-        struct { u16 flags; u16 unk02; };
+        struct { u16 flags; u16 pad_0002; };
     };
     s32 partyUnits[4];             /* 0x04 */
     s32 enemyUnits[3];             /* 0x14 */
@@ -196,8 +196,8 @@ struct BtlEncounterSetup {
 typedef struct BtlEncounterSetup BtlEncounterSetup;
 
 struct BtlRenderNode {
-    s32 unk00;
-    s32 unk04;
+    s32 pad_0000;
+    s32 pad_0004;
     void *callback;               /* 0x08 */
     u8 pad0C[4];
     void *work;                   /* 0x10 */
@@ -224,7 +224,7 @@ typedef struct BtlActionStepCounter BtlActionStepCounter;
 struct BtlActionStepState {
     BtlActionStepCounter counter;
     u16 pending;
-    u16 unk06;
+    u16 pad_0006;
 };
 typedef struct BtlActionStepState BtlActionStepState;
 
@@ -242,8 +242,8 @@ struct BtlSoundPlayback {
     s32 pendingId;
     s16 pendingChannel;
     u8 pad22[2];
-    s32 unk24;
-    s16 unk28, unk2A;
+    s32 pad_0024;
+    s16 pad_0028, pad_002a;
 };
 typedef struct BtlSoundPlayback BtlSoundPlayback;
 

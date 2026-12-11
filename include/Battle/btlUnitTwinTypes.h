@@ -23,16 +23,16 @@ typedef u32 (*BtlPacketFunc)(void *work);
 struct BtlEffectNodePool {
     BtlEffectNode *nodes[48];
     u32 usedMask;           /* 0xC0 */
-    u32 unkC4;
+    u32 pad_00c4;
 };
 typedef struct BtlEffectNodePool BtlEffectNodePool;
 
 struct BtlMotionRate {
-    s16 unk0;
+    s16 frameCount;
     s16 rate;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
+    s16 holdFrames;
+    s16 reachOffset; // Provisional name: the name is inherited from BtlUnitAnimInfo.reachOffset, which has one reader and is itself MEDIUM
+    s16 blendFrames;
 };
 typedef struct BtlMotionRate BtlMotionRate;
 

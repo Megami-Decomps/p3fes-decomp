@@ -592,7 +592,7 @@ void sflDataInitPanel(PscModel* panel)
     panel->color.c[1] = 0xff;
     panel->color.c[2] = 0xff;
     panel->color.c[3] = 0xff;
-    panel->unkDC = NULL;
+    panel->tileMesh = NULL;
 }
 
 // FUN_00209F00
@@ -645,7 +645,7 @@ void sflDataSetupLayoutPanel(void* work)
     sflDataInitPanel((PscModel*)panel);
     ((PscModel *)panel)->mode = 0;
     pscModelInitQuadVertices(panel + 0xe0);
-    ((PscModel *)panel)->u.m01.unk170 = 0;
+    ((PscModel *)panel)->u.m01.arcanaGroup = 0;
     firstUpperRight.x = halfWidth = 2.3203125f;
     firstUpperRight.y = halfHeight = 3.1499999f;
     firstUpperRight.z = 0.0f;
@@ -929,43 +929,43 @@ void sflDataSetupLayoutPanel(void* work)
     shadowUpperRight.x = 3.0f;
     shadowUpperRight.y = upperEdge;
     shadowUpperRight.z = 0.0f;
-    ((PscModel *)panel)->unk4C[0].dir = shadowUpperRight;
+    ((PscModel *)panel)->transitionQuad[0].dir = shadowUpperRight;
     shadowUpperLeft.x = -3.0f;
     shadowUpperLeft.y = upperEdge;
     shadowUpperLeft.z = 0.0f;
-    ((PscModel *)panel)->unk4C[1].dir = shadowUpperLeft;
+    ((PscModel *)panel)->transitionQuad[1].dir = shadowUpperLeft;
     shadowLowerLeft.x = -3.0f;
     shadowLowerLeft.y = lowerEdge;
     shadowLowerLeft.z = 0.0f;
-    ((PscModel *)panel)->unk4C[2].dir = shadowLowerLeft;
+    ((PscModel *)panel)->transitionQuad[2].dir = shadowLowerLeft;
     shadowLowerRight.x = 3.0f;
     shadowLowerRight.y = lowerEdge;
     shadowLowerRight.z = 0.0f;
-    ((PscModel *)panel)->unk4C[3].dir = shadowLowerRight;
-    ((PscModel *)panel)->unk4C[0].c[0] = 255;
-    ((PscModel *)panel)->unk4C[0].c[1] = 255;
-    ((PscModel *)panel)->unk4C[0].c[2] = 255;
-    ((PscModel *)panel)->unk4C[0].c[3] = 64;
-    ((PscModel *)panel)->unk4C[1].c[0] = 255;
-    ((PscModel *)panel)->unk4C[1].c[1] = 255;
-    ((PscModel *)panel)->unk4C[1].c[2] = 255;
-    ((PscModel *)panel)->unk4C[1].c[3] = 64;
-    ((PscModel *)panel)->unk4C[2].c[0] = 255;
-    ((PscModel *)panel)->unk4C[2].c[1] = 255;
-    ((PscModel *)panel)->unk4C[2].c[2] = 255;
-    ((PscModel *)panel)->unk4C[2].c[3] = 64;
-    ((PscModel *)panel)->unk4C[3].c[0] = 255;
-    ((PscModel *)panel)->unk4C[3].c[1] = 255;
-    ((PscModel *)panel)->unk4C[3].c[2] = 255;
-    ((PscModel *)panel)->unk4C[3].c[3] = 64;
-    ((PscModel *)panel)->unk4C[0].f1c = 1.0f;
-    ((PscModel *)panel)->unk4C[1].f1c = 0.0f;
-    ((PscModel *)panel)->unk4C[2].f1c = 0.0f;
-    ((PscModel *)panel)->unk4C[3].f1c = 1.0f;
-    ((PscModel *)panel)->unk4C[0].f20 = 0.0f;
-    ((PscModel *)panel)->unk4C[1].f20 = 0.0f;
-    ((PscModel *)panel)->unk4C[2].f20 = 1.0f;
-    ((PscModel *)panel)->unk4C[3].f20 = 1.0f;
+    ((PscModel *)panel)->transitionQuad[3].dir = shadowLowerRight;
+    ((PscModel *)panel)->transitionQuad[0].c[0] = 255;
+    ((PscModel *)panel)->transitionQuad[0].c[1] = 255;
+    ((PscModel *)panel)->transitionQuad[0].c[2] = 255;
+    ((PscModel *)panel)->transitionQuad[0].c[3] = 64;
+    ((PscModel *)panel)->transitionQuad[1].c[0] = 255;
+    ((PscModel *)panel)->transitionQuad[1].c[1] = 255;
+    ((PscModel *)panel)->transitionQuad[1].c[2] = 255;
+    ((PscModel *)panel)->transitionQuad[1].c[3] = 64;
+    ((PscModel *)panel)->transitionQuad[2].c[0] = 255;
+    ((PscModel *)panel)->transitionQuad[2].c[1] = 255;
+    ((PscModel *)panel)->transitionQuad[2].c[2] = 255;
+    ((PscModel *)panel)->transitionQuad[2].c[3] = 64;
+    ((PscModel *)panel)->transitionQuad[3].c[0] = 255;
+    ((PscModel *)panel)->transitionQuad[3].c[1] = 255;
+    ((PscModel *)panel)->transitionQuad[3].c[2] = 255;
+    ((PscModel *)panel)->transitionQuad[3].c[3] = 64;
+    ((PscModel *)panel)->transitionQuad[0].f1c = 1.0f;
+    ((PscModel *)panel)->transitionQuad[1].f1c = 0.0f;
+    ((PscModel *)panel)->transitionQuad[2].f1c = 0.0f;
+    ((PscModel *)panel)->transitionQuad[3].f1c = 1.0f;
+    ((PscModel *)panel)->transitionQuad[0].f20 = 0.0f;
+    ((PscModel *)panel)->transitionQuad[1].f20 = 0.0f;
+    ((PscModel *)panel)->transitionQuad[2].f20 = 1.0f;
+    ((PscModel *)panel)->transitionQuad[3].f20 = 1.0f;
     eighthUpperRight.x = 3.0f;
     eighthUpperRight.y = upperEdge;
     eighthUpperRight.z = 0.0f;
@@ -1387,7 +1387,7 @@ void sflDataUpdatePanelModel(PscModel* model)
     }
     if ((model->flags & 1) != 0) {
         model->transitionTime += 0x10000;
-        switch (model->unk48) {
+        switch (model->transitionKind) {
         case 0:
             if ((u32)model->transitionTime >= 0x1E0000U) {
                 model->flags &= ~1;
@@ -1398,7 +1398,7 @@ void sflDataUpdatePanelModel(PscModel* model)
         }
     }
     if ((model->flags & 8) != 0) {
-        pscModelBuildTileVertices(model->unkDC, model);
+        pscModelBuildTileVertices(model->tileMesh, model);
     }
 }
 #pragma pop

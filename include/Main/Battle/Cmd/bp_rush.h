@@ -20,7 +20,7 @@ typedef struct BpRushWork
     s32 mainVisibility;                // 0x810
     s32 spinnerVisibility;             // 0x814
     s32 spinFrame;                     // 0x818
-    u8 unk_81c[4];                     // 0x81c. Pads the area to the 0x820 BpRootWork reserves
+    u8 pad_081c[4];                     // 0x81c. Pads the area to the 0x820 BpRootWork reserves
 } BpRushWork;
 
 typedef char BpRushWork_size_must_be_0x820[

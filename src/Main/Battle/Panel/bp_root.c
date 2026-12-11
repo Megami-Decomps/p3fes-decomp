@@ -119,7 +119,7 @@ KwlnTask* bpRootCreateTasks(KwlnTask* parent)
 
     workData = RwMalloc(sizeof(*workData), 0x40000);
     workData->flags = 0;
-    workData->unk_04 = 0;
+    workData->unused0004 = 0;
     task = kwlnTaskCreateWithAutoPriority(parent, 10, "battle panel",
                                           bpRootUpdateBattlePanelTask, bpRootDestroyTask,
                                           workData);
@@ -135,15 +135,15 @@ KwlnTask* bpRootCreateTasks(KwlnTask* parent)
     bseInit(&workData->selection);
     bpResInit(&workData->resources);
     biMainInit(workData->information);
-    bpcInit(&workData->battleCommand);
-    bpmInit(&workData->messagePanel);
-    bpeInit(&workData->extraPanel);
+    bpcInit(&workData->targetCursor);
+    bpmInit(&workData->actionBanner);
+    bpeInit(&workData->tutorialMessage);
     basInit(&workData->basWork);
-    baiMainInit(&workData->resultResources);
+    baiMainInit(&workData->introEffect);
     bpTutInit(&workData->tutWork);
     bpTutaInit(&workData->tutaWork);
-    bpoInit(&workData->tutorialAdvance);
-    bpdInit(&workData->operation);
+    bpoInit(&workData->turnPopup);
+    bpdInit(&workData->downMarkers);
     bpDialogInit(&workData->dialog);
     bpRushInit(&workData->rush);
     FUN_00266eb0(workData->persona);
@@ -401,7 +401,7 @@ void bpRootGetCommandResult(void* out)
     if (work->flags & BP_ROOT_FLAG_SELECTION_REQUESTED)
     {
         result->state = BTL_COMMAND_TACTICS;
-        mode = work->mode;
+        mode = work->selectionMode;
         switch (mode)
         {
         case 0:
@@ -600,7 +600,7 @@ void bpRootRequestSelection(u32 mode)
     work = (BpRootWork*)sBtlPanelTask->workData;
     K_ASSERT(work->flags & BP_ROOT_FLAG_COMMAND_INPUT, 0x2b1);
     work->flags |= BP_ROOT_FLAG_SELECTION_REQUESTED;
-    work->mode = mode;
+    work->selectionMode = mode;
 }
 
 // FUN_001fe580. Request the enemy analyze page (from bas_main.c)
@@ -834,14 +834,14 @@ u32 bpRootIsAnalyzeTransitioning(void)
 }
 
 
-// Provisional name: 'intro' reading of the bai effect and of the mode value (stored in mode33310, used for the raster bpResGetIntroRaster(mode))
+// Provisional name: 'intro' reading of the bai effect and of the mode value (stored in introMode, used for the raster bpResGetIntroRaster(mode))
 // FUN_001febf0
 void bpRootSetIntroMode(s32 mode)
 {
     BpRootWork* work;
 
     work = (BpRootWork*)sBtlPanelTask->workData;
-    work->mode33310 = mode;
+    work->introMode = mode;
     work->flags |= 0x4000;
     bpRes0021bb00(mode);
 }

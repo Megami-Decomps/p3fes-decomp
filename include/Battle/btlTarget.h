@@ -13,7 +13,7 @@ typedef struct BtlTarget
 {
     BtlAction* targetedActions[12]; // 0x00
     u8 procedureActive;             // 0x30. Set while the action procedure task runs
-    u8 unk_31;
+    u8 pad_0031;
     u16 targetedCount;              // 0x32
     u16 commandId;                  // 0x34. Current command in target mode (attack, skills, ...). See enum 'BtlCommandId'
     u16 specificId;                 // 0x36. Id depending on the current command: the skill id for the attack, skill and item commands (for the item command it is the skill of the item card, datCalcGetSkillCardSkillId(itemId); the item itself is in itemId)
@@ -25,7 +25,7 @@ typedef struct BtlTarget
     u16 oldSpecificId;              // 0x46
     u16 rewardPersonaId;            // 0x48
     u8 rewardPersonaChance;         // 0x4a
-    u8 unk_4b;
+    u8 pad_004b;
     struct KwlnTask* procedureTask; // 0x4c. Task of the running action procedure
 } BtlTarget;
 

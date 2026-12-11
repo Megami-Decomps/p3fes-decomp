@@ -64,7 +64,7 @@ typedef struct BtlSkillData
     u8 kind;        // 0x08
     u8 targetKind;  // 0x09
     u8 targetRange; // 0x0a
-    u8 unk_0b;
+    u8 pad_000b;
     u16 effectId;   // 0x0c
     u8 hitRate;     // 0x0e. Percent: 0 never hits, 100 or more always hits (datCalcRollHitOutcome), damage term 17 for non-physical skills
     u8 minHits;     // 0x0f. Fewest hits of the skill (datCalcRollHitCount: a random count from minHits to maxHits)
@@ -72,18 +72,19 @@ typedef struct BtlSkillData
     u8 effectKind;  // 0x11. HP effect kind of datCalcCalcDamage (5 heal, 9 heal % of current, 0xb heal % of max, 4/8/10/13 fixed damage kinds, 1/12/14 formula damage)
     s16 power;      // 0x12. HP power of datCalcCalcDamage
     u8 spEffectKind; // 0x14. SP effect kind of datCalcCalcDamage
-    u8 unk_15;
+    u8 pad_0015;
     s16 spPower;    // 0x16. SP power of datCalcCalcDamage
     u8 type;        // 0x18
     u8 statusRate;  // 0x19. Base chance in percent of the bad status the skill inflicts: 100 or more always lands, otherwise datScriptRunFormula's formula decides (datCalcRollBadStatus; damage-formula term 18)
-    u8 unk_1a[2];
+    u8 pad_001a[2];
     u32 badStatusMask; // 0x1c. Bad-status set as UNIT_BADSTATUS_* bits (low 24 bits): inflicted by type 1 skills (type 3 picks one bit at random), cured by type 2 skills; a type 1 skill with the DEAD bit is an instant-death skill (btlTargetCalcActionResults, datCalcCanKnockDown)
     u32 conditions; // 0x20 bitmask checked against each target's resist flags
     u8 specialRule; // 0x24. Special rule selector the damage / voice / action code switches on (disc decode: 1 Ghastly Wail, 2 Getsu-ei, 3 Zan-ei, 4 Vorpal Blade family, 5 Weary Thrust family, 6 Trafuri, 7 Heartbreaker, 8 Cruel Attack / Vile Assault, 9 Giga Spark, 10 Great Seal; 0 = none)
     u8 critRate;    // 0x25. Percent chance of a critical: 0 never rolls one, 100 always (datCalcRollHitKind), damage term 20
-    u8 unk_26[2];   // 0x26. Damage term 21 reads the first byte
+    u8 formulaConstant;      // 0x26. Damage term 21 reads it // Provisional name: what the damage formulas do with term 21 is not known, a per-skill constant is only the reading of '5 on most skills'
+    u8 pad_0027;    // 0x27. 0 in all 464 rows of SKILL.TBL and SKILL_F.TBL
     u16 damageFloor; // 0x28. Lower bound of the damage work value in datCalcCalcDamage
-    u8 unk_2a[2];
+    u8 pad_002a[2];
 } BtlSkillData;
 
 /* The skill/item table (0x007ce3f8, a gp global). */

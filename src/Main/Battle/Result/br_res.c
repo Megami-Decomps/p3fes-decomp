@@ -41,7 +41,7 @@ void brResInit(BrRes* work)
     K_ASSERT(sBrRes == NULL, 0x58);
     work->loadMask = 0;
     work->readyMask = 0;
-    work->unk_08 = 0;
+    work->unused0008 = 0;
     sBrRes = work;
 }
 

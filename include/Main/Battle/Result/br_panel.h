@@ -12,15 +12,6 @@ typedef struct BrPanelSlot
     RwIm2DVertex vertices[4];
 } BrPanelSlot;
 
-// 0x14 bytes. Frame info of an atlas entry (bpTexGetFrame result).
-typedef struct BrPanelFrame
-{
-    u32 unk_00; // 0x00
-    u32 unk_04; // 0x04
-    u32 unk_08; // 0x08
-    s32 width;  // 0x0c
-    s32 height; // 0x10
-} BrPanelFrame;
 
 // 0x510 bytes. One result-row record: a header and five render records.
 typedef struct BrPanelResultEntry
@@ -36,17 +27,17 @@ typedef struct BrPanelResultEntry
 typedef struct BrPanelResultWork
 {
     u32 flags;                     // 0x0000
-    u8  unk_0004[0x0c];            // 0x0004
+    u8  pad_0004[0x0c];            // 0x0004
     BrPanelSlot slots[3];          // 0x0010
     FrFontLineLayout* panelHandle; // 0x0310
-    u8  unk_0314[0x0c];            // 0x0314
+    u8  pad_0314[0x0c];            // 0x0314
     BrPanelSlot levelGlyphs[2];    // 0x0320
     BrPanelSlot valueGlyphs[7];    // 0x0520
     BrPanelSlot labelSlot;         // 0x0c20
     BrPanelSlot iconSlot;          // 0x0d20
     BrPanelResultEntry entries[3]; // 0x0e20
     s32 entryCount;                // 0x1d50
-    u8  unk_1d54[0x0c];            // 0x1d54
+    u8  pad_1d54[0x0c];            // 0x1d54
     BrPanelSlot counterSlot;       // 0x1d60
     BrPanelSlot slot1e60;          // 0x1e60
     BrPanelSlot slot1f60;          // 0x1f60

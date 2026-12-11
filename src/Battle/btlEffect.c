@@ -105,7 +105,8 @@ typedef s32 (*BtlAiConditionTest)(BtlAction* action, u32 conditionValue);
 extern FormationMenuState* gBtlEffectListMenuChildren[];
 extern char* gBtlCommandNames[];
 extern char* gBtlEffectBedPaths[];
-extern char* PTR_s_battle_effect_SHADOW_S_BED_007cc6f0[1];
+// Provisional name: the table length is unknown (it is declared char*[1]) and only the first entry was verified
+extern char* gBtlEffectShadowBedPaths[1];
 
 
 /* Target forward declarations. */
@@ -855,7 +856,7 @@ void btlEffectLoadShadowFormations(void)
     u32 size;
 
     for (index = 0; index < 1; index = index + 1) {
-        bank = H_Cdvd_Request(PTR_s_battle_effect_SHADOW_S_BED_007cc6f0[index], 0);
+        bank = H_Cdvd_Request(gBtlEffectShadowBedPaths[index], 0);
         H_Cdvd_ReadSync(bank);
         gBtlShadowFormations[index] = btlFormationAllocState(2);
         data = RwMalloc(bank->fileSize, rwMEMHINTDUR_GLOBAL);
@@ -1466,7 +1467,7 @@ u32 btlFormationUpdate050aPacket(void *data)
         desc.value0 = value0;
         desc.value1 = value1;
         desc.flags = flags;
-        desc.unk_0c = work->attacker->id;
+        desc.unused000c = work->attacker->id;
         desc.unitId = work->target->id;
         desc.countArg = work->hitCount;
         desc.level = work->hitIndex;
@@ -1752,7 +1753,7 @@ void btlEffectListMenuRootOnDraw(FormationMenuState* menu, s16 offsetX, s16 offs
     f32 width;
     f32 height;
 
-    width = menu->unk8 * 19 + 4;
+    width = menu->textColumns * 19 + 4;
     height = menu->visibleEntries * 18 + 4;
     btlEffectDrawQuad2D((f32)(offsetX + menu->x - 2), (f32)(offsetY + menu->y - 2), width, height, 0.0f, 0.0f,
                   0xc0c0c0c0, 0);
@@ -1864,7 +1865,7 @@ void btlEffectListMenuSkillOnDraw(FormationMenuState* menu, s16 offsetX, s16 off
     f32 width;
     f32 height;
 
-    width = menu->unk8 * 19 + 4;
+    width = menu->textColumns * 19 + 4;
     height = menu->visibleEntries * 18 + 4;
     btlEffectDrawQuad2D((f32)(offsetX + menu->x - 2), (f32)(offsetY + menu->y - 2), width, height, 0.0f, 0.0f,
                   0xc0c0c0c0, 0);
@@ -1947,7 +1948,7 @@ void btlEffectListMenuItemOnDraw(FormationMenuState* menu, s16 offsetX, s16 offs
     f32 width;
     f32 height;
 
-    width = menu->unk8 * 19 + 4;
+    width = menu->textColumns * 19 + 4;
     height = menu->visibleEntries * 18 + 4;
     btlEffectDrawQuad2D((f32)(offsetX + menu->x - 2), (f32)(offsetY + menu->y - 2), width, height, 0.0f, 0.0f,
                   0xc0c0c0c0, 0);
@@ -2617,10 +2618,10 @@ void btlTargetSelectionCollectUnits(BtlAction *action, BtlTargetSelection *selec
         return;
     }
     for (current = gBtl->actionList.tail; current != NULL; current = current->prev) {
-        if (action != NULL && (current->unk_1a & 8) == 0) {
+        if (action != NULL && (current->activeFlags & 8) == 0) {
             continue;
         }
-        if ((current->unk_1a & 1) == 0) {
+        if ((current->activeFlags & 1) == 0) {
             continue;
         }
         unit = current->unit;
@@ -2838,7 +2839,7 @@ void btlTargetSelectionStepWithDpad(BtlAction* action, BtlTargetSelection* selec
         count = 0;
         for (i = 0; i < selection->count; i++) {
             entry = selection->entries[i];
-            if ((entry->unk_1a & 1) != 0) {
+            if ((entry->activeFlags & 1) != 0) {
                 unit = entry->unit;
                 if (unit->genus == UNIT_GENUS_PC) {
                     rank = 0;
@@ -2934,10 +2935,10 @@ BtlAction* btlTargetSelectionFindActionByUid(BtlTargetSelection* selection)
     DatUnit* datUnit;
 
     for (entry = gBtl->actionList.tail; entry != NULL; entry = entry->prev) {
-        if ((entry->unk_1a & 1) == 0) {
+        if ((entry->activeFlags & 1) == 0) {
             continue;
         }
-        if ((entry->unk_1a & 8) == 0) {
+        if ((entry->activeFlags & 8) == 0) {
             continue;
         }
         datUnit = entry->unit->datUnit;
@@ -3139,7 +3140,7 @@ BtlAction *btlActionFindByCharIdAndStatus(u16 charId, u32 sideMask, u32 statusMa
     activeOnly = status & 0x80000;
     id = charId;
     while (action != NULL) {
-        if ((action->unk_1a & 1) != 0 && (action->unk_1a & 8) != 0) {
+        if ((action->activeFlags & 1) != 0 && (action->activeFlags & 8) != 0) {
             unit = action->unit;
             if ((sides & (1 << unit->genus)) != 0) {
                 if ((activeOnly == 0 || datCalcIsDead(unit->datUnit, 0) == 0) &&
@@ -3166,7 +3167,7 @@ u16 btlCondCollectSideUnits(BtlAction* action, u32 selector, u32 excluded, u8 si
     index = 0;
     while (index < candidates.count) {
         unit = candidates.entries[index];
-        if (((unit->unk_1a & 1) != 0) && ((unit->unk_1a & 8) != 0) &&
+        if (((unit->activeFlags & 1) != 0) && ((unit->activeFlags & 8) != 0) &&
             (datCalcChkBadStatus(unit->unit->datUnit, excluded) == 0) &&
             ((*predicate)(unit, selector) != rejected)) {
             if (out != 0) {
@@ -3204,7 +3205,7 @@ u32 btlAICommandAnySideUnitMatches(BtlAction* action, u32 selector, u32 sideMask
     knowledgeKeep = options & 4;
     skipDead = excludedStatus & 0x80000;
     for (; entry != NULL; entry = entry->prev) {
-        if ((entry->unk_1a & 1) == 0 || (entry->unk_1a & 8) == 0) {
+        if ((entry->activeFlags & 1) == 0 || (entry->activeFlags & 8) == 0) {
             continue;
         }
         unit = entry->unit;
@@ -3453,9 +3454,9 @@ s32 btlCond_ENBAD_ALL(BtlAction* action, u32 status)
     shift = side;
     sideMask = 1 << shift & 0xffff;
     for (entry = gBtl->actionList.tail; entry != NULL; entry = entry->prev) {
-        if ((entry->unk_1a & 1) == 0)
+        if ((entry->activeFlags & 1) == 0)
             continue;
-        if ((entry->unk_1a & 8) == 0)
+        if ((entry->activeFlags & 8) == 0)
             continue;
         unit = entry->unit;
         if ((sideMask & 1 << unit->genus) == 0)
@@ -3482,10 +3483,10 @@ u32 btlCond_FRID(BtlAction* action, u32 charId)
         if (action == entry) {
             continue;
         }
-        if ((entry->unk_1a & 1) == 0) {
+        if ((entry->activeFlags & 1) == 0) {
             continue;
         }
-        if ((entry->unk_1a & 8) == 0) {
+        if ((entry->activeFlags & 8) == 0) {
             continue;
         }
         unit = entry->unit;
@@ -3522,10 +3523,10 @@ u32 btlCond_ENID(BtlAction* action, u32 charId)
     }
     side = selectedSide & 0xffff;
     for (entry = gBtl->actionList.tail; entry != NULL; entry = entry->prev) {
-        if ((entry->unk_1a & 1) == 0) {
+        if ((entry->activeFlags & 1) == 0) {
             continue;
         }
-        if ((entry->unk_1a & 8) == 0) {
+        if ((entry->activeFlags & 8) == 0) {
             continue;
         }
         unit = entry->unit;
@@ -3556,10 +3557,10 @@ u32 btlCond_FRHOJO(BtlAction* action, u32 status)
         if (action == entry) {
             continue;
         }
-        if ((entry->unk_1a & 1) == 0) {
+        if ((entry->activeFlags & 1) == 0) {
             continue;
         }
-        if ((entry->unk_1a & 8) == 0) {
+        if ((entry->activeFlags & 8) == 0) {
             continue;
         }
         unit = entry->unit;
@@ -3597,10 +3598,10 @@ u32 btlCond_ENHOJO(BtlAction* action, u32 status)
     }
     side = selectedSide & 0xffff;
     for (entry = gBtl->actionList.tail; entry != NULL; entry = entry->prev) {
-        if ((entry->unk_1a & 1) == 0) {
+        if ((entry->activeFlags & 1) == 0) {
             continue;
         }
-        if ((entry->unk_1a & 8) == 0) {
+        if ((entry->activeFlags & 8) == 0) {
             continue;
         }
         unit = entry->unit;
@@ -4018,7 +4019,7 @@ s32 btlCond_FRALLHP(BtlAction* action, s32 percent)
     maximumTotal = 0;
     entry = gBtl->actionList.tail;
     while (entry != NULL) {
-        if (((entry->unk_1a & 1) != 0) && ((entry->unk_1a & 8) != 0)) {
+        if (((entry->activeFlags & 1) != 0) && ((entry->activeFlags & 8) != 0)) {
             data = entry->unit;
             if ((sideMask & (1 << data->genus)) != 0 && datCalcIsDead(data->datUnit, 0) == 0) {
                 currentTotal += datCalcGetHp(data->datUnit) & 0xffff;
@@ -4055,7 +4056,7 @@ s32 btlCond_ENALLHP(BtlAction *action, s32 percent)
     maximumTotal = 0;
     entry = gBtl->actionList.tail;
     while (entry != NULL) {
-        if (((entry->unk_1a & 1) != 0) && ((entry->unk_1a & 8) != 0)) {
+        if (((entry->activeFlags & 1) != 0) && ((entry->activeFlags & 8) != 0)) {
             data = entry->unit;
             if ((sideMask & (1 << data->genus)) != 0 && datCalcIsDead(data->datUnit, 0) == 0) {
                 currentTotal += datCalcGetHp(data->datUnit) & 0xffff;

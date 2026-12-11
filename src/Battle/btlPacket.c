@@ -46,7 +46,7 @@ u32 btlUnitIsPlayingIdleAnim(BtlUnit* unit);
 typedef struct BtlUnitPacketResNullifiedAnim
 {
     BtlUnit* unit; // 0x00
-    f32 unk_4;     // 0x04
+    f32 amplitude;     // 0x04
     u32 counter;   // 0x08
 } BtlUnitPacketResNullifiedAnim;
 
@@ -56,8 +56,8 @@ typedef struct BtlUnitPacket00284900
 {
     RwV3d pos;     // 0x00
     BtlUnit* unit; // 0x0c
-    u16 unk_10;    // 0x10
-    u16 unk_12;    // 0x12
+    u16 duration;    // 0x10
+    u16 counter;    // 0x12
     f32 phase;     // 0x14
 } BtlUnitPacket00284900;
 
@@ -66,7 +66,7 @@ typedef struct BtlUnitPacket00284900
 typedef struct BtlUnitPacketEnmDodgeAnim
 {
     BtlUnit* unit; // 0x00
-    s32 unk_4;     // 0x04
+    s32 counter;     // 0x04
     f32 phase;     // 0x08
     f32 step;      // 0x0c
 } BtlUnitPacketEnmDodgeAnim;
@@ -83,7 +83,7 @@ typedef struct BtlUnitPacket00284c90
 typedef struct BtlUnitPacket00284d80
 {
     BtlUnit* unit; // 0x00
-    s16 unk_4;     // 0x04
+    s16 frame;     // 0x04
     u8 unkData[0x02];
 } BtlUnitPacket00284d80;
 
@@ -123,8 +123,8 @@ typedef struct BtlUnitPacket00285d30
     BtlUnit* unit; // 0x00
     u32 startCol;  // 0x04
     u32 targetCol; // 0x08
-    s16 unk_c;     // 0x0c
-    s16 unk_e;     // 0x0e
+    s16 startFrame;     // 0x0c
+    s16 duration;     // 0x0e
     u8 mode;       // 0x10
     u8 flags;      // 0x11
     s16 counter;   // 0x12
@@ -622,7 +622,7 @@ void btlPacketUpdate(BtlPacket* packet)
     s32 frameCount;
     u8 flags;
 
-    if (packet->unk_46 != 0)
+    if (packet->paused != 0)
     {
         return;
     }
@@ -876,10 +876,10 @@ void btlPacketResetUnit(BtlUnit* unit)
 
     unit->fadeFrames = 0;
     unit->lightPos = gZeroVector3;
-    unit->unk_70.imag.x = 0.0f;
-    unit->unk_70.imag.y = 0.0f;
-    unit->unk_70.imag.z = 0.0f;
-    unit->unk_70.real = 0.5f;
+    unit->lightColorQuat.imag.x = 0.0f;
+    unit->lightColorQuat.imag.y = 0.0f;
+    unit->lightColorQuat.imag.z = 0.0f;
+    unit->lightColorQuat.real = 0.5f;
 }
 
 
@@ -932,7 +932,7 @@ void btlPacketResetUnit(BtlUnit* unit)
 typedef struct BtlUnitPacket002843e0
 {
     BtlUnit* unit; // 0x00
-    s16 unk_4;     // 0x04
+    s16 frame;     // 0x04
     u8 unkData[0x02];
 } BtlUnitPacket002843e0;
 
@@ -1065,7 +1065,7 @@ extern void mdlLookAtRequestSnap(Model* mdl);
 
 typedef struct BtlUnitSortEntry
 {
-    u8 unk_0[0x128];
+    u8 unused0000[0x128]; // the BtlUnit snapshot that the sort helper copies whole; only mdl is read afterwards
     Model* mdl;
 } BtlUnitSortEntry;
 

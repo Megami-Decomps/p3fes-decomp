@@ -239,7 +239,7 @@ f32 datScriptEvalTerm(u32 term, s32 parameter)
         break;
     case DATSCRIPT_TERM_SKILL_RAW_COLUMN:
         K_ASSERT(gDatScriptCtx.skillId < SKILL_ACTIVE_COUNT, 0x145);
-        result = (f32)(u32)gBtlSkillTable[gDatScriptCtx.skillId].unk_26[0];
+        result = (f32)(u32)gBtlSkillTable[gDatScriptCtx.skillId].formulaConstant;
         break;
     case DATSCRIPT_TERM_CONSTANT_31000:
         result = 31000.0f;

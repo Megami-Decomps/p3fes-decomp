@@ -24,7 +24,7 @@ typedef struct BtlAttackTiming
 {
     s16 duration; // 0x00. -1 when the animation's own length is used
     s8 delay;     // 0x02. Frames before the next hit's animation, -1 for the default
-    u8 unk_03;
+    u8 pad_0003;
 } BtlAttackTiming;
 /* Attack timing rows per held-weapon type (0x007ce4c4) and per party member, indexed by charId - 2 (0x007ce4c8). */
 extern BtlAttackTiming (*gBtlWeaponAttackTimings)[2];
@@ -111,27 +111,27 @@ struct BtlAction
     u16 state;              // 0x14
     s16 queuedState;         // 0x16. State the action is switched to when the order reaches it in STANDBY (btlOrderUpdate): REINFORCE, ASSIST or ANALYZE queued by the battle timers (btlActionUpdateTurnTimers), ROUNDUP queued by btlActionUpdateStateRoundUpMes
     u16 flags;              // 0x18. See BtlActionFlag
-    u16 unk_1a;              // 0x1a
+    u16 activeFlags;              // 0x1a // Provisional name: 'active' names a multi-purpose flag word whose bits mean different things, so the name is generic rather than precise
     u32 stateTimer;          // 0x1c
     u32 turnCount;           // 0x20. Turns the unit has finished (btlActionUpdateStateEnd increments it); the AI conditions TURN and TURN_O compare it, SENSEI needs 0
     s32 idleWeaponAnimTimer; // 0x24
     u8 oneMoreCount;         // 0x28
-    u8 unk_29;               // 0x29
-    s32 unk_2c;              // 0x2c
+    u8 rageTurnsLeft;               // 0x29 // Provisional name: whether the unit of the count is turns or actions and how it interacts with the One More counter is read from the code but never traced
+    s32 pad_002c;              // 0x2c
     BtlUnit* unit;           // 0x30
     u16 idleTurnCount;      // 0x34. Alternates the idle sidestep direction
     u16 rand;                // 0x36
     BtlTarget target;        // 0x38
     BtlTargetSelection selection; // 0x88
     u8 resultCount;          // 0xc8
-    u8 unk_c9;               // 0xc9
+    u8 hitClass;               // 0xc9 // Provisional name: hit class versus number of strikes: one reader uses it as the strike loop bound, and resultCount already holds the number of results so the two must not be confused
     u8 resultFlags;          // 0xca
     u8 unkData3b[0x01];
     u16 hitOutcome;          // 0xcc. Outcome of the hit test (datCalcRollHitOutcome), stored by btlTargetCalcActionResults: 1 hit, 4 miss, 0x100 block, 0x200 repel, 0x400 absorb (btlTargetCalcActionResults also tests 2, which datCalcRollHitOutcome does not return)
     u16 hitKind;             // 0xce. Kind of the hit (datCalcRollHitKind), stored by btlTargetCalcActionResults: 1 plain, 2 critical, 4 hit on the target's affinity bit 0x8000000, 8 weapon double strike, 0x10 on the repel branch; 2 and 4 knock the target down (datCalcCheckKnockDown)
-    u32 unk_d0;              // 0xd0. Nonzero while the action still has a live target
+    u32 targetSurvived;              // 0xd0. Nonzero while the action still has a live target // Provisional name: it is set on two result paths of btlTargetCalcActionResults and the exact condition is read, not traced
     s32 repelled;            // 0xd4. 1 on the TARGET's action when it repelled the hit (outcome 0x200): btlTargetCalcActionResults then rerolls the hit against the attacker
-    u32 unk_d8;              // 0xd8
+    u32 unusableReason;              // 0xd8 // Provisional name: only 0 and 1 are stored by the writer, so 'reason' may be a plain unusable flag rather than a reason code
     s16 messageId;           // 0xdc. Cast message id; low 12 bits of a 0x2000-class action command
     s16 voiceEventId;        // 0xde. BtlSoundEvent for the action, or -1
     BtlTargetResult results[32]; // 0xe0
@@ -146,21 +146,21 @@ struct BtlAction
         u32 passiveSkillsFlags; // 0x484. See 'PASSIVESKILL_FLAG_*'
         u16 commandTimer;       // 0x484. Frames left in the command state
     };
-    u32 unk_488;             // 0x488
+    u32 stateStep;             // 0x488 // Provisional name: the word serves several states, so the generic 'step' may hide per-state meanings
     union
     {
-        u32 unk_48c;         // 0x48c
+        u32 roundUpPromptDone;         // 0x48c // Provisional name: the word shares its bytes with escapeTimer in a union, so the name is only right for the RoundUpMes states
         s16 escapeTimer;     // 0x48c. Frames before the escape message advances, -1 once it fired
     };
     s16 roundUpTimer;        // 0x490
     u8 unkData4[0x02];
     BtlAction* roundUpTarget; // 0x494. Party action handed to the all-out attack.
-    u32 unk_498;             // 0x498. Nonzero when no selected target is still active
+    u32 roundUpNoSurvivors;             // 0x498. Nonzero when no selected target is still active // Provisional name: BtlAction.targetSurvived (itself provisional) is the live-target flag and the L variants of the all-out skills are not named in the game
     u16 stateAfterEvt;       // 0x49c
     u32 (*evtFunc)();        // 0x4a0
     BtlAction* next;         // 0x4a4
     BtlAction* prev;         // 0x4a8
-    s32 unk_4ac;             // 0x4ac
+    s32 pad_04ac;             // 0x4ac
 };
 
 /* Conditions occupy the high byte; the low 24 bits are their argument. */
@@ -176,7 +176,7 @@ typedef struct BtlAiConditionRow
 typedef struct BtlAiWeightedCommand
 {
     u8 weight;          // 0x00
-    u8 unk_01;
+    u8 pad_0001;
     u16 command;        // 0x02
     u32 targetCondition; // 0x04
 } BtlAiWeightedCommand;
@@ -186,7 +186,7 @@ typedef struct BtlAiWeightedCommand
 // 164 bytes
 typedef struct BtlAiRecord
 {
-    u16 unk_00;
+    u16 unused0000; // 0x00. AICALC.TBL block 15 (336 records of 0xa4): the u16 at +0 is 0 in all of them; the code reads the procedure and the tables
     u16 procedure;                          // 0x02
     BtlAiConditionRow conditionRows[2];     // 0x04
     BtlAiWeightedCommand commands[3][5];    // 0x2c

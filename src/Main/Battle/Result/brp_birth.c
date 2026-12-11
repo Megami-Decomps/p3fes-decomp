@@ -96,11 +96,11 @@ void brpBirthStartScene(void)
         pscModelSetSuitSpriteId(frame, 0, 0xE);
         break;
     }
-    pscModelSetSpriteMesh(frame, work->unk_61c);
+    pscModelSetSpriteMesh(frame, &work->tileMesh);
 
-    work->cameraPos[0] = 500.0f;
-    work->cameraPos[1] = 100.0f;
-    work->cameraPos[2] = 500.0f;
+    work->tileMesh.lightPosition.x = 500.0f;
+    work->tileMesh.lightPosition.y = 100.0f;
+    work->tileMesh.lightPosition.z = 500.0f;
     frame->position.x = 0.0f;
     frame->position.y = 100.0f;
     frame->position.z = 0.0f;
@@ -450,9 +450,9 @@ void brpBirthUpdate(void)
         }
         work->orbitClock++;
         orbitAngle = 3.1415927f * (2.0f * -((f32)work->orbitClock / 50.0f));
-        work->cameraPos[0] = -300.0f * sinf(orbitAngle);
-        work->cameraPos[2] = -300.0f * cosf(orbitAngle);
-        work->cameraPos[1] = 400.0f * cosf(3.1415927f * (2.0f * ((f32)work->orbitClock / 30.0f))) + 100.0f;
+        work->tileMesh.lightPosition.x = -300.0f * sinf(orbitAngle);
+        work->tileMesh.lightPosition.z = -300.0f * cosf(orbitAngle);
+        work->tileMesh.lightPosition.y = 400.0f * cosf(3.1415927f * (2.0f * ((f32)work->orbitClock / 30.0f))) + 100.0f;
         color.r = 255;
         color.g = 255;
         color.b = 255;

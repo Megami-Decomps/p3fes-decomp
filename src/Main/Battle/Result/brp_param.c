@@ -504,7 +504,7 @@ void brpParamDraw(void)
     MaestroBlobNode* res8;
     MaestroBlobNode* res10;
     void* res1;
-    BrPanelFrame* frame;
+    BpTexFrameData* frame;
     RwRaster* raster;
     RwIm2DVertex quad[4];
     BpTexGeometry rect;

@@ -149,7 +149,7 @@ void sflPselOpen(void)
     work->cursor.scroll = 0;
     work->cursor.shown = work->visibleCount;
     work->cursor.total = work->entryCount;
-    work->cursor.flags |= 4;
+    work->cursor.flags |= BPLIST_FLAG_SOUND;
     for (i = 0; i < 8; i++) {
         BpListSound* sound = &work->cursor.sounds[i];
         sound->bank = 0;

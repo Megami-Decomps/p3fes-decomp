@@ -9,7 +9,6 @@ src/Battle/btlAIScript.c | 002ce170 | (u32)target | removing the cast: illegal i
 src/Battle/btlAIScript.c | 002ce170 | (u32)unit | removing the cast: illegal implicit conversion from 'struct BtlAction *' to 'unsigned int'
 src/Battle/btlAIScript.c | 002cf7e0 | (u32)target | removing the cast: illegal implicit conversion from 'struct BtlAction *' to 'unsigned int'
 src/Battle/btlAIScript.c | 002cf7e0 | (u32)unit | removing the cast: illegal implicit conversion from 'struct BtlAction *' to 'unsigned int'
-src/Battle/btlBossElizabeth.c | 002fe0b0 | (RwIm2DVertex*)work.vertices | removing the cast: illegal implicit conversion from 'struct BtlBossScreenVertex[4]' to 'struct RwSky2DVertex *'
 src/Battle/btlCamera.c | 002a3590 | (RwV3d*)tmp | removing the cast: illegal implicit conversion from 'float[3]' to 'struct RwV3d *'
 src/Battle/btlCamera.c | 002a3ba0 | (f32*)&frames.current | removing the cast: illegal implicit conversion from 'struct BtlCameraKeyFrame *' to 'float *'
 src/Battle/btlCamera.c | 002a3ba0 | (f32*)&frames.end | removing the cast: illegal implicit conversion from 'struct BtlCameraKeyFrame *' to 'float *'

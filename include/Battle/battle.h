@@ -138,7 +138,7 @@ typedef struct BtlSoundSlot
     s16 soundId; // 0x00
     s16 param;   // 0x02
     s8 age;      // 0x04. Frames since the request was queued, -1 when idle
-    u8 unk_05;   // 0x05
+    u8 pad_0005;   // 0x05
 } BtlSoundSlot;
 
 // 100 bytes
@@ -146,7 +146,7 @@ typedef struct BtlSoundState
 {
     u16 bank;             // 0x00
     s8 age;               // 0x02. Frames since the last request, -1 when idle
-    u8 unk_03;            // 0x03
+    u8 pad_0003;            // 0x03
     BtlSoundSlot slot[16]; // 0x04
 } BtlSoundState;
 
@@ -154,7 +154,7 @@ typedef struct BtlSoundState
 typedef struct BtlBossCameraKey
 {
     s16 duration;     // 0x00
-    u8 unk_02[2];
+    u8 pad_0002[2];
     RwV3d startPos;   // 0x04
     RwV3d startAt;    // 0x10
     RwV3d endPos;     // 0x1c
@@ -182,7 +182,7 @@ typedef struct BtlBossScript
     BtlBossVoicePose voicePosesOther[2]; // 0x334. Every other unit
     BtlBossVoicePose voicePosesExtra[3]; // 0x364
     BtlBossCameraKey cameraKeyFixed; // 0x3ac
-    u8 unk_3e0[0x34];                // 0x3e0
+    u8 unused03e0[0x34]; // 0x3e0. Tail of the 0x414-byte boss voice script record after cameraKeyFixed, loaded with the whole record and never read
 } BtlBossScript;
 typedef char BtlBossScript_size_must_be_0x414[sizeof(BtlBossScript) == 0x414 ? 1 : -1];
 
@@ -190,17 +190,17 @@ typedef char BtlBossScript_size_must_be_0x414[sizeof(BtlBossScript) == 0x414 ? 1
 typedef struct BtlVoiceCharSlot
 {
     s8 genus;   // 0x00. -1 when free
-    u8 unk_01;
+    u8 pad_0001;
     u16 id;     // 0x02
 } BtlVoiceCharSlot;
 
 // 20 bytes. Playback state of the action voice and of the ID-selected voice packet.
 typedef struct BtlVoicePlayback
 {
-    u16 unk_00;     // 0x00
+    u16 pad_0000;     // 0x00
     u16 flags;      // 0x02. Bit 0: action voice is playing
     u16 bank;       // 0x04. Initially 3
-    u8 unk_06[2];   // 0x06
+    u8 pad_0006[2];   // 0x06
     void* buffer;   // 0x08. Heap block of the action voice buffer
     u16 idFlags;    // 0x0c. Bit 0: the ID voice finished loading
     u16 idBank;     // 0x0e. 4 or 5 depending on the voice ID
@@ -240,18 +240,18 @@ typedef struct Battle
     u16 reinforceQueued;                           // 0xa06. Only bit 0 is used: a reinforce action queued by timer slot 0 has not started yet (set when btlActionUpdateTurnTimers queues it, cleared by btlActionInitStateReinforce)
     u32 preloadTarget;                             // 0xa08
     u16 preloadCharId;                             // 0xa0c
-    u16 unk_a0e;                                   // 0xa0e
+    u16 pad_0a0e;                                   // 0xa0e
     DatUnitPc* reinforceUnit;                      // 0xa10. Extra unit the reinforce timer (slot 0) picked from startInfo.extraUnits, NULL when none
     u16 soundBank;                                 // 0xa14. Sound bank slot of the loaded battle resource; 6 when idle
-    u16 preloadFlags;                              // 0xa16. Bit 0: a record of the loaded sound bank is playing (btlSoundUpdateRecordRequest sets it when it starts one and clears it once fclMiscGetRecordCount() is 0). Not a preload: see preloadSlots
-    u16 preloadResult;                             // 0xa18. Request state of btlSoundUpdateRecordRequest: 0 idle, 1 counting preloadSlots[2].delayFrames down, 2 start the record in preloadSlots[1] now
+    u16 soundRecordFlags;                              // 0xa16. Bit 0: a record of the loaded sound bank is playing (btlSoundUpdateRecordRequest sets it when it starts one and clears it once fclMiscGetRecordCount() is 0). Not a preload: see preloadSlots // Provisional name: the replacement says only that a record of the loaded sound bank is active, which is not proven beyond the one setter and its clearing
+    u16 soundRecordState;                             // 0xa18. Request state of btlSoundUpdateRecordRequest: 0 idle, 1 counting preloadSlots[2].delayFrames down, 2 start the record in preloadSlots[1] now // Provisional name: it is the state of the pending record request, but that the object is a 'sound record' is the same inference as soundRecordFlags
     u8 unkData5c[0x02];
     HCdvd* soundBankCdvd;                          // 0xa1c
     BtlPreloadSlot preloadSlots[3];                // 0xa20. Slots 0 and 1: {record index in the sound bank, effect id} of the playing and the pending record. Slot 2 is reused by btlEfficacy: .slot = last enemy-count selector, .id = last voice picked by the analyze voice picker, .unk_06 = delay counter of btlSoundUpdateRecordRequest, so one array name cannot describe all three
     s16 formSelected;                              // 0xa38
     s16 formResult;                                // 0xa3a
     s32 formationOccupancy[9];                     // 0xa3c. Side windows start at 0 and 4.
-    BtlVoiceCharSlot voiceChars[12];               // 0xa60
+    BtlVoiceCharSlot enemySlots[12];               // 0xa60 // Provisional name: the table tracks the enemy types present for the party's affinity knowledge and no voice is played from it, but 'enemy slot' versus 'analysis slot' is a wording choice
     BtlSoundState sound;                           // 0xa90
     BtlVoicePlayback voicePlayback;                // 0xaf4
     void (*voiceInitFunc)(BtlAction* action);      // 0xb08. Pending voice scene, set by btlVoiceQueueScene: called once by btlVoiceStartActionEndEvent
@@ -284,24 +284,24 @@ typedef struct Battle
             union
             {
                 u16 voiceFadeElapsed;              // 0xb58
-                u32 unk_b58;
+                u32 bossNaviLineId; // Provisional name: the AI-script consumer of the native btlAICommandScriptGetBossVoiceCueId (itself provisional) was not read, and the pairing of a character id with its line (character 1 gives record 0xe1 'Junpei-kun seems tired.') is not explained
             };
             union /* tagged: voiceUpdateFunc */
             {
                 struct
                 {
                     f32 voiceTimer;                // 0xb5c
-                    s16 unk_b60;                   // 0xb60
-                    s16 unk_b62;                   // 0xb62
-                    f32 unk_b64;                   // 0xb64
-                    u32 unk_b68;                   // 0xb68
-                    u32 unk_b6c;                   // 0xb6c
-                    u32 unk_b70;                   // 0xb70
+                    s16 bossScenePendingSkillId;                   // 0xb60 // Provisional name: only one encounter overlay (the 0x1a6 attack scene) and one writer and reader pair carry the skill-id reading of the value
+                    s16 bossSceneCastMessageId;                   // 0xb62 // Provisional name: it is read only as the cast-message id argument of btlPacketCreateCastMessage in the 0x1a6 overlay
+                    f32 bossSceneCueProgress;                   // 0xb64 // Provisional name: what cue queue 0 of the scene is has not been decoded, and 'progress' may not be the retail meaning of the accumulator
+                    u32 bossSceneNaviLineFirstPlayed;                   // 0xb68
+                    u32 bossSceneNaviLine171Played;                   // 0xb6c
+                    u32 bossSceneNaviLine172Played;                   // 0xb70
                 };
                 struct
                 {
                     u16 unk_b5c;                   // 0xb5c
-                    u16 unk_b5e;                   // 0xb5e
+                    u16 unk_b5e; // 0xb5e. voiceUses[PC_HERO] (PC_HERO = charId 1): btlBossOnActionCreate1B0 stores it through voiceUses
                     u16 unk_b60u;                  // 0xb60
                     u16 unk_b62u;                  // 0xb62
                     u32 unk_b64w;                  // 0xb64
@@ -309,19 +309,19 @@ typedef struct Battle
                 struct
                 {
                     s32 encounter;                 // 0xb5c
-                    s32 unk_b60w;                  // 0xb60
+                    s32 boss1A8NaviLinePlayed;                  // 0xb60
                 };
-                u16 voiceUses[11];                 // 0xb5c. Times each character has been picked to speak (btlBoss1B0PickLeastUsedPc)
-                u32 unk_b5cw;
+                u16 voiceUses[11];                 // 0xb5c. Times each character has been picked to speak (btlBoss1B0PickLeastUsedPc, indexed by charId); btlBossOnActionCreate1B0 clears it and then sets voiceUses[PC_HERO] (PC_HERO = charId 1, the u16 unk_b5e view below) to 1: the hero is already spoken for
+                u32 unk_b5cw; // 0xb5c. Word view of voiceTimer / encounter (two stores: voiceTimer = 0.0f in the 0x1a6 scene, encounter = -1 in btlBossCameraTryReciteFramesErebus)
             };
         };
         u32 bossFadeIn[2];                         // 0xb58. Encounter 0x1a8, one word per boss unit (charId 0x119, then 0x127): btlBossOnUnitLoad1A8 clears them, btlBossUpdateUnit1A8 sets one while the unit has bad status 0x400 and the unit fades in; the voice code of other encounters uses these words as scalars
     };
     BtlAction* targetedAction;                     // 0xb74
-    u16 unk_b78;                                   // 0xb78
+    u16 bossCameraFallback;                                   // 0xb78 // Provisional name: 'fallback' is the reading of 'handed over to the regular camera'
     u8 unkData6c[0x02];
-    u32 unk_b7c;                                   // 0xb7c
-    u32 unk_b80;                                   // 0xb80
+    u32 bossCameraOwnActionId;                                   // 0xb7c
+    u32 bossCameraOwnGeometryApplied;                                   // 0xb80 // Provisional name: what geometry mode 8 of btlCameraSetupActionGeometry means
     s16 bossCameraSet;                             // 0xb84. Row of gBtlBossCameraStateEntries in use (btlBossGetCameraStateEntry): 0 by default, 1 for encounter 0x1c8, 2 for encounter 0x1ad
     u8 unkData6d[0x02];
     BtlAction* roundUpActions[4];                  // 0xb88. Party actions that can join the all-out attack, filled by btlActionCanRoundUp
@@ -409,13 +409,13 @@ extern RwV3d gBtlAxisX;
 typedef struct BtlPartyRecord
 {
     u8 flags;      // 0x00. Bit 0: guard
-    u8 unk_01[3];  // 0x01
-    RwV3d unk_04;  // 0x04. Fallback pair
-    RwV3d unk_10;  // 0x10
-    RwV3d unk_1c;  // 0x1c. Pair used for motion states 3 and 0x11
-    RwV3d unk_28;  // 0x28
-    RwV3d unk_34;  // 0x34. Pair used for motion state 9
-    RwV3d unk_40;  // 0x40
+    u8 pad_0001[3];  // 0x01
+    RwV3d analyzeDefaultFirst;  // 0x04. Fallback pair // Provisional name: which of the pair is the eye and which is the look-at point is not traced, the argument order of btlCameraLookAtQuat is read but never run
+    RwV3d analyzeDefaultSecond;  // 0x10 // Provisional name: which of the pair is the eye and which is the look-at point is not traced, the argument order of btlCameraLookAtQuat is read but never run
+    RwV3d analyzeIdleAnim3First;  // 0x1c. Pair used for motion states 3 and 0x11 // Provisional name: which of the pair is the eye and which is the look-at point is not traced, the argument order of btlCameraLookAtQuat is read but never run
+    RwV3d analyzeIdleAnim3Second;  // 0x28 // Provisional name: which of the pair is the eye and which is the look-at point is not traced, the argument order of btlCameraLookAtQuat is read but never run
+    RwV3d analyzeIdleAnim9First;  // 0x34. Pair used for motion state 9 // Provisional name: which of the pair is the eye and which is the look-at point is not traced, the argument order of btlCameraLookAtQuat is read but never run
+    RwV3d analyzeIdleAnim9Second;  // 0x40 // Provisional name: which of the pair is the eye and which is the look-at point is not traced, the argument order of btlCameraLookAtQuat is read but never run
 } BtlPartyRecord;
 
 typedef char BtlPartyRecordSizeCheck[(sizeof(BtlPartyRecord) == 0x4c) ? 1 : -1];

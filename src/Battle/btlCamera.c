@@ -707,7 +707,7 @@ void btlCameraSetupActionGeometry(BtlAction* action, const RwV3d* first, const R
     unlockGeometry = mode & 0x80;
 
     for (; entry != NULL; entry = entry->prev) {
-        if ((entry->unk_1a & 1) != 0) {
+        if ((entry->activeFlags & 1) != 0) {
             unit = entry->unit;
             if ((unit->flags3 & BTLUNIT_FLAG3_UNK08) != 0) {
                 if (revealAll != 0) {
@@ -1267,7 +1267,7 @@ void btlCameraUpdateStateOwn(BtlCamera* camera)
 
     action = camera->action;
     if (action != NULL &&
-        (action->unk_1a & 1) != 0)
+        (action->activeFlags & 1) != 0)
     {
         unit = action->unit;
         btlUnitGetSphereWorldCenter(unit, &center);
@@ -1581,7 +1581,7 @@ void btlCameraUpdateStateSkillReciteP(BtlCamera* camera)
 {
     BtlUnit* unit;
     RwV3d center;
-    if (camera->action != NULL && (camera->action->unk_1a & 1) != 0)
+    if (camera->action != NULL && (camera->action->activeFlags & 1) != 0)
     {
         unit = camera->action->unit;
         btlUnitGetSphereWorldCenter(unit, &center);
@@ -1742,7 +1742,7 @@ void btlCameraUpdateStateSkillReciteE(BtlCamera* camera)
 {
     BtlUnit* unit;
     RwV3d center;
-    if (camera->action != NULL && (camera->action->unk_1a & 1) != 0)
+    if (camera->action != NULL && (camera->action->activeFlags & 1) != 0)
     {
         unit = camera->action->unit;
         btlUnitGetSphereWorldCenter(unit, &center);
@@ -3198,9 +3198,12 @@ extern void btlMainCurveSetFourPoses(BtlCamera* camera, BtlCameraKeyFrame* first
 /* Broad K&R declarations preserve this function's retail call ABI; typed callers below narrow them locally. */
 /* RtQuatTransformVectors is declared by rtquat.h */
 extern BtlCameraSeqTable gBtlAttackDownCameraScriptYukari[];
-extern BtlCameraSeqTable DAT_006945b0[];
-extern BtlCameraSeqTable DAT_006946a4[];
-extern BtlCameraSeqTable DAT_00694798[];
+// Provisional name: 'A' stands for variant 1 of the weapon attack variant selector, whose meaning (a held-weapon type of the unit) is not named
+extern BtlCameraSeqTable gBtlAttackDownCameraScriptAigisA[];
+// Provisional name: 'B' stands for variant 2 of the weapon attack variant selector, whose meaning is not named
+extern BtlCameraSeqTable gBtlAttackDownCameraScriptAigisB[];
+// Provisional name: 'C' stands for variant 3 of the weapon attack variant selector, whose meaning is not named
+extern BtlCameraSeqTable gBtlAttackDownCameraScriptAigisC[];
 extern BtlCameraSeqTable gBtlAttackDownCameraScriptMitsuru[];
 extern BtlCameraSeqTable gBtlAttackDownCameraScriptJunpei[];
 extern BtlCameraSeqTable gBtlAttackDownCameraScriptAkihiko[];
@@ -3603,7 +3606,7 @@ void btlCameraSkillExecPcUpdateAnim(BtlCamera* camera)
 {
   BtlAction* action;
   action = camera->action;
-  if ((action != NULL) && ((action->unk_1a & 1) != 0)) {
+  if ((action != NULL) && ((action->activeFlags & 1) != 0)) {
     if (camera->framesUntilUpdate == 0) {
       btlCameraSetupActionGeometry(action, NULL, NULL, 0.0f, 3);
     }
@@ -4069,7 +4072,7 @@ void btlCameraUpdateStateSkillExecPc(BtlCamera* camera)
         break;
     case 2:
         action = camera->action;
-        if (action != NULL && (action->unk_1a & 1) != 0)
+        if (action != NULL && (action->activeFlags & 1) != 0)
         {
             if (btlCameraUnitAnimFinished(camera, camera->animUnit) != 0)
             {
@@ -4079,7 +4082,7 @@ void btlCameraUpdateStateSkillExecPc(BtlCamera* camera)
         break;
     case 3:
         action = camera->action;
-        if (action != NULL && (action->unk_1a & 1) != 0)
+        if (action != NULL && (action->activeFlags & 1) != 0)
         {
             if (camera->framesUntilUpdate == 0)
             {
@@ -4098,7 +4101,7 @@ void btlCameraUpdateStateSkillExecPc(BtlCamera* camera)
             if ((action != NULL) &&
                 (action->target.targetedCount == 1) &&
                 (camera->phaseTarget == action->target.targetedActions[0]) &&
-                ((action->unk_1a & 1) != 0))
+                ((action->activeFlags & 1) != 0))
             {
                 if (btlCameraUnitAnimFinished(camera, camera->animUnit) != 0)
                 {
@@ -4111,7 +4114,7 @@ void btlCameraUpdateStateSkillExecPc(BtlCamera* camera)
         else
         {
             action = camera->action;
-            if (action != NULL && (action->unk_1a & 1) != 0)
+            if (action != NULL && (action->activeFlags & 1) != 0)
             {
                 if (btlCameraUnitAnimFinished(camera, camera->animUnit) != 0)
                 {
@@ -4125,7 +4128,7 @@ void btlCameraUpdateStateSkillExecPc(BtlCamera* camera)
         break;
     case 6:
         action = camera->action;
-        if (action != NULL && (action->unk_1a & 1) != 0)
+        if (action != NULL && (action->activeFlags & 1) != 0)
         {
             if (btlCameraUnitAnimFinished(camera, camera->animUnit) != 0)
             {
@@ -4389,7 +4392,7 @@ void btlCameraSkillExecEcBuildFramesAlt(BtlCamera* camera, s32 unused)
     maxLen = 0.0f;
     for (i = 0; i < camera->action->target.targetedCount; i++) {
         entry = camera->action->target.targetedActions[i];
-        if ((entry->unk_1a & 1) != 0) {
+        if ((entry->activeFlags & 1) != 0) {
             btlUnitGetGridSphereCenter(entry->unit, &actorPos);
             delta.x = optionCenter.x - actorPos.x;
             delta.y = optionCenter.y - actorPos.y;
@@ -4554,7 +4557,7 @@ void btlCameraUpdateStateSkillExecEc(BtlCamera* camera)
     break;
   case 1:
     action = camera->action;
-    if ((action != NULL) && ((action->unk_1a & 1) != 0)) {
+    if ((action != NULL) && ((action->activeFlags & 1) != 0)) {
       unit = action->unit;
       btlUnitGetSphereWorldCenter(unit, &center);
       btlCameraSetupActionGeometry(camera->action, &camera->pose.pos, &center,
@@ -4562,7 +4565,7 @@ void btlCameraUpdateStateSkillExecEc(BtlCamera* camera)
     }
     break;
   case 6:
-    if (((camera->action != NULL) && ((camera->action->unk_1a & 1) != 0))
+    if (((camera->action != NULL) && ((camera->action->activeFlags & 1) != 0))
        && (btlCameraUnitAnimFinished(camera,camera->animUnit) != 0)) {
       btlUnitSetPersonaDrawFlag(camera->animUnit,camera->animId);
     }
@@ -5646,7 +5649,7 @@ void btlCameraUpdateStateAttackShort(int cameraAddress)
   action = camera->action;
   if (((action != NULL) && (action->target.targetedCount == 1)) &&
       (camera->attackShortTarget == action->target.targetedActions[0]) &&
-      ((action->unk_1a & 1) != 0)) {
+      ((action->activeFlags & 1) != 0)) {
     btlCameraSetupActionGeometry(action, &camera->pose.pos, &camera->focus.position,
         camera->focus.radius, 0x33);
   }
@@ -6244,7 +6247,7 @@ void btlCameraUpdateStateAttackComb(BtlCamera* camera)
   action = camera->action;
   if (((action != NULL) && (action->target.targetedCount == 1)) &&
       (camera->attackCombTarget == action->target.targetedActions[0])) {
-    flags = action->unk_1a;
+    flags = action->activeFlags;
     if (((flags & 1) != 0) && (action->unit->genus == UNIT_GENUS_PC)) {
       if (((gBtl->flags & BTL_FLAG_BOSS_BATTLE) == 0) ||
           (gBtl->startInfo.enmUnits->encountId != BTLENCOUNT_EREBUS)) {
@@ -6296,13 +6299,13 @@ void btlCameraInitStateAttackDownP(BtlCamera* camera)
     case 3:
       switch (datCalcGetWeaponAttackVariant(unit->datUnit)) {
       case 1:
-        script = (B64CameraScript*)DAT_006945b0;
+        script = (B64CameraScript*)gBtlAttackDownCameraScriptAigisA;
         break;
       case 2:
-        script = (B64CameraScript*)DAT_006946a4;
+        script = (B64CameraScript*)gBtlAttackDownCameraScriptAigisB;
         break;
       case 3:
-        script = (B64CameraScript*)DAT_00694798;
+        script = (B64CameraScript*)gBtlAttackDownCameraScriptAigisC;
         break;
       }
       break;
@@ -6355,7 +6358,7 @@ void btlCameraUpdateStateAttackDownP(BtlCamera* camera)
   if (((action != NULL) && (action->target.targetedCount == 1)) &&
       (camera->phaseTarget != NULL) &&
       (camera->phaseTarget == action->target.targetedActions[0]) &&
-      ((action->unk_1a & 1) != 0)) {
+      ((action->activeFlags & 1) != 0)) {
     if (btlCameraIsEnabled(&camera->seqWork) != 0) {
       btlCameraAttackDownPApplyEntry(camera, &camera->seqWork);
     }
@@ -6560,7 +6563,7 @@ void btlCameraUpdateStateAttackDownE(BtlCamera* camera)
   action = camera->action;
   if ((((action != NULL) && (action->target.targetedCount == 1)) &&
       (camera->phaseTarget == action->target.targetedActions[0])) &&
-      ((action->unk_1a & 1) != 0)
+      ((action->activeFlags & 1) != 0)
      ) {
     if (camera->phaseFrames <= camera->phaseTimer) {
       speed = (camera->unk_108 != 0) ? 0.415f : 0.3f;
@@ -6772,7 +6775,7 @@ void btlCameraFrameSlerpTarget(BtlCamera* camera, BtlCameraCurveFrame* frame)
     f32 padA4;
     f32 output[3];
     f32 padb4;
-    f32 unkB8;
+    f32 bottom; // 0x78. btlUnitGetGroupBounds outBottom, never read
     f32 result;
   } work;
   f32 initial;
@@ -6783,7 +6786,7 @@ void btlCameraFrameSlerpTarget(BtlCamera* camera, BtlCameraCurveFrame* frame)
   f32 curve;
   f32 poly;
   f32 product;
-  ratio = btlUnitGetGroupBounds(3, 1, &work.helper, &work.result, &work.unkB8, 1);
+  ratio = btlUnitGetGroupBounds(3, 1, &work.helper, &work.result, &work.bottom, 1);
   initial = ratio / FUN_0052e930(gBtlCameraFovDefault * (0.5f * camera->fovRad));
   work.output[0] = 0.0f;
   work.output[1] = work.result;
@@ -7201,17 +7204,17 @@ void btlCameraInitStateOrder(BtlCamera* camera)
     BtlCameraKeyFrame matrix;
     RwV3d transformed;
     RwV3d view;
-    u8 gap_30[4];
+    u8 pad_0034[4];
     RwV3d center;
-    u8 gap_40[4];
+    u8 pad_0044[4];
     RwV3d direction;
-    u8 gap_50[4];
+    u8 pad_0054[4];
     RwV3d target;
-    u8 gap_60[4];
+    u8 pad_0064[4];
     RwV3d endpoint;
-    u8 gap_70[4];
+    u8 pad_0074[4];
     RwV3d candidate;
-    u8 gap_80[4];
+    u8 pad_0084[4];
     f32 halfA;
     f32 halfB;
   } scratch;
@@ -7442,7 +7445,7 @@ void btlCameraUpdateStateReinforce(int cameraAddress)
   RwV3d center;
   camera = (BtlCamera*)cameraAddress;
   action = camera->action;
-  if ((action != NULL) && ((action->unk_1a & 1) != 0)) {
+  if ((action != NULL) && ((action->activeFlags & 1) != 0)) {
     unit = action->unit;
     btlUnitGetSphereWorldCenter(unit,&center);
     btlCameraSetupActionGeometry(camera->action, &camera->pose.pos, &center,
@@ -7478,7 +7481,7 @@ void btlCameraInitStateAnalyze(BtlCamera* camera)
   /* Caller-specific typed ABI: this path supplies the vector and mode arguments explicitly. */
 
   action = camera->action;
-  if ((action->unk_1a & 1) == 0) {
+  if ((action->activeFlags & 1) == 0) {
     return;
   }
   unit = action->unit;
@@ -7489,22 +7492,22 @@ void btlCameraInitStateAnalyze(BtlCamera* camera)
   state = unit->idleAnimId;
   switch (state) {
   case 3:
-    *(RwV3d*)scratch.sourceFirst = gBtlPartyRecords[unit->charId].unk_1c;
-    *(RwV3d*)scratch.sourceSecond = gBtlPartyRecords[unit->charId].unk_28;
+    *(RwV3d*)scratch.sourceFirst = gBtlPartyRecords[unit->charId].analyzeIdleAnim3First;
+    *(RwV3d*)scratch.sourceSecond = gBtlPartyRecords[unit->charId].analyzeIdleAnim3Second;
     break;
   case 9:
-    *(RwV3d*)scratch.sourceFirst = gBtlPartyRecords[unit->charId].unk_34;
-    *(RwV3d*)scratch.sourceSecond = gBtlPartyRecords[unit->charId].unk_40;
+    *(RwV3d*)scratch.sourceFirst = gBtlPartyRecords[unit->charId].analyzeIdleAnim9First;
+    *(RwV3d*)scratch.sourceSecond = gBtlPartyRecords[unit->charId].analyzeIdleAnim9Second;
     break;
   case 0x11:
     if (datCalcEnemyHasTableFlag(unit->datUnit) != 0) {
-      *(RwV3d*)scratch.sourceFirst = gBtlPartyRecords[unit->charId].unk_1c;
-      *(RwV3d*)scratch.sourceSecond = gBtlPartyRecords[unit->charId].unk_28;
+      *(RwV3d*)scratch.sourceFirst = gBtlPartyRecords[unit->charId].analyzeIdleAnim3First;
+      *(RwV3d*)scratch.sourceSecond = gBtlPartyRecords[unit->charId].analyzeIdleAnim3Second;
       break;
     }
   default:
-    *(RwV3d*)scratch.sourceFirst = gBtlPartyRecords[unit->charId].unk_04;
-    *(RwV3d*)scratch.sourceSecond = gBtlPartyRecords[unit->charId].unk_10;
+    *(RwV3d*)scratch.sourceFirst = gBtlPartyRecords[unit->charId].analyzeDefaultFirst;
+    *(RwV3d*)scratch.sourceSecond = gBtlPartyRecords[unit->charId].analyzeDefaultSecond;
     break;
   }
 
@@ -7646,7 +7649,7 @@ void btlCameraInitStateEscape(int cameraAddress)
   struct {
     BtlCameraKeyFrame out;
     f32 end [3];
-    RtQuat unk;
+    RtQuat endRot; // 0x28. end[3] + endRot is the second BtlCameraKeyFrame (end pose)
   } pkt;
   camera = (BtlCamera*)cameraAddress;
   unit = camera->action->unit;
@@ -7655,7 +7658,7 @@ void btlCameraInitStateEscape(int cameraAddress)
   mat.y = 0.0f;
   btlUnitGetGridSphereCenter(unit,&pos);
   pos.y = pos.y + 0.8f * (unit->height * unit->scale);
-  btlCameraLookAtQuat(&pkt.unk,&pos,&mat,&gBtlAxisY);
+  btlCameraLookAtQuat(&pkt.endRot,&pos,&mat,&gBtlAxisY);
   tanHalf = FUN_0052e930(1.2f * (0.5f * camera->fovRad));
   scale = scale / tanHalf;
   diff.x = pos.x - mat.x;

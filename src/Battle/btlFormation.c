@@ -183,12 +183,12 @@ typedef void undefined;
 #define CONCAT44(hi, lo) ((((u64)(hi)) << 32) | (u32)(lo))
 void btlFormationInitTurnPacket(void* workData);
 void btlFormationDestroyTurnPacket(void* packetWork);
-extern BtlFormationEntry D_00694F10[];
+extern BtlFormationEntry gBtlFormationEntries[];
 
 /* The formation row of an entry index; the index is unsigned wherever it comes from (the s16 selection is converted at the call). */
 static inline const BtlFormationEntry* btlFormationEntryAt(u32 index)
 {
-    return &D_00694F10[index];
+    return &gBtlFormationEntries[index];
 }
 
 typedef struct BtlCameraPoseLocal {
@@ -681,8 +681,8 @@ void btlFormationPlaceNewUnit(BtlUnit* unit)
             }
             // Retail stores only X and Z (002b78e0/002b78f8); Y is still
             // uninitialized when btlUnitSetPos reads the vector at 002b7918.
-            position.x = D_00694F10[entryIndex].slots[slot].x;
-            position.z = D_00694F10[entryIndex].slots[slot].z;
+            position.x = gBtlFormationEntries[entryIndex].slots[slot].x;
+            position.z = gBtlFormationEntries[entryIndex].slots[slot].z;
             btlTargetPositionToCell(&unit->cellX, &unit->cellZ, &position);
             btlUnitSetPos(unit, &position);
             btlFormationSetSlotOccupancy(unit, slot, 1);
@@ -992,7 +992,7 @@ u32 btlFormationUpdateStepPacket(void* workData)
                     {
                         slot = &action->target.targetedActions[i];
                         targetAction = *slot;
-                        if ((targetAction->unk_1a & 1) != 0 && targetAction != action)
+                        if ((targetAction->activeFlags & 1) != 0 && targetAction != action)
                         {
                             btlTargetBlendVectors(&rotation, &targetAction->unit->pos, &unit->pos);
                             btlUnitSetRot(targetAction->unit, &rotation);
@@ -1088,7 +1088,7 @@ u32 btlFormationUpdateStepPacket(void* workData)
                         {
                             slot = &action->target.targetedActions[i];
                         targetAction = *slot;
-                            if ((targetAction->unk_1a & 1) != 0)
+                            if ((targetAction->activeFlags & 1) != 0)
                             {
                                 btlUnitGetGridSphereCenter(targetAction->unit, &targetCenter);
                                 direction.x = facingCenter.x - targetCenter.x;
@@ -1591,11 +1591,11 @@ u32 btlFormationGetFlags(BtlFormationDescriptor* record)
     u16 flags = 0;
     u32 result = 0;
 
-    if (record->unk08 != 0)
+    if (record->targetSurvived != 0)
     {
         result |= 0x80;
     }
-    if (record->unk0C != 0)
+    if (record->repelled != 0)
     {
         result |= 1;
     }
@@ -2709,7 +2709,7 @@ void btlFormationGetEntryRotation(BtlFormationWork* work, BtlUnit* unit, const B
 
 /* Removing this loses btlFormationSelectEnemyEntry (MATCH nd0 -> MISMATCH nd81) - measured W161. */
 typedef void (*BtlFormationPlaceFunc)(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffectParams* params, EffectVuVector* out);
-extern BtlFormationPlaceFunc D_00696490[];
+extern BtlFormationPlaceFunc gBtlFormationPlaceFuncs[];
 void mdlEffectSetSelectedUnitsPair(BtlUnit* source, BtlUnit* target);
 void btlFormationGetEntryRotation(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffectParams* params, EffectVuVector* out);
 void func_002d1de0(RtQuat* rotation, const RwV3d* from, const RwV3d* to);
@@ -2827,8 +2827,8 @@ void btlFormationUpdateEntryEffects(BtlFormationWork* work)
                     continue;
                 }
             }
-            if (entry->params.unk_06 == 0 || (!(work->argument5 & 0x1e) && work->random >= 0x32)) {
-                D_00696490[entry->params.type](work, source, &entry->params, &placement);
+            if (entry->params.placeHalfChance == 0 || (!(work->argument5 & 0x1e) && work->random >= 0x32)) {
+                gBtlFormationPlaceFuncs[entry->params.type](work, source, &entry->params, &placement);
                 mdlEffectSetChildPositions(*effect, placement.lane);
                 btlFormationGetEntryRotation(work, source, &entry->params, &direction);
                 mdlEffectSetChildRotations(*effect, &direction);

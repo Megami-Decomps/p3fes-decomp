@@ -620,7 +620,7 @@ u32 btlCond_ENOVERLV(BtlAction *action, u32 levelGap)
     entry = gBtl->actionList.tail;
     genus = (u16)genus;
     while (entry != NULL) {
-        if (((entry->unk_1a & 1) != 0) && ((entry->unk_1a & 8) != 0) && entry->unit->genus == genus) {
+        if (((entry->activeFlags & 1) != 0) && ((entry->activeFlags & 8) != 0) && entry->unit->genus == genus) {
             candidate = (u8)datCalcGetLevel(entry->unit->datUnit);
             if (candidate >= current && candidate - current >= levelGap) {
                 return 1;
@@ -683,7 +683,7 @@ u32 btlAICommandSelectCandidates(BtlAction *action, u32 selector, u32 excludedFl
         BtlAction **entry = &action->selection.entries[index];
 
         candidate = *entry;
-        if ((candidate->unk_1a & 1) != 0) {
+        if ((candidate->activeFlags & 1) != 0) {
             unit = candidate->unit;
             if ((loopFlags == 0 ||
                  ((requireFlag == 0 || datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_DOWN) != 0) &&
@@ -971,7 +971,7 @@ u32 btlAICommandPickMyAi(BtlAction* action)
 
     count = 0;
     for (entry = gBtl->actionList.tail; entry != NULL; entry = entry->prev) {
-        if ((((action != entry) && ((entry->unk_1a & 1) != 0)) && ((entry->unk_1a & 8) != 0)) &&
+        if ((((action != entry) && ((entry->activeFlags & 1) != 0)) && ((entry->activeFlags & 8) != 0)) &&
             ((action->unit->genus == entry->unit->genus &&
               (datCalcChkBadStatus(entry->unit->datUnit, UNIT_BADSTATUS_DEAD) == 0)))) {
             candidates[count] = entry;

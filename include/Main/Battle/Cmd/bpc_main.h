@@ -10,10 +10,10 @@ typedef struct BpcUnitEntry
     u32 flags;                  // 0x000
     u32 pad_0x004;              // 0x004
     u32 unitId;                 // 0x008
-    u32 reserved;
+    u32 pad_000c;
     BcmPanelSlot sprites[7];    // 0x010
     s32 animTimer;              // 0x710
-    u32 reserved2[3];
+    u32 pad_0714[3];
     BcmPanelSlot selectionSprite; // 0x720
     BcmPanelSlot targetSprites[2]; // 0x820
     s32 slotKind;               // 0xa20
@@ -45,7 +45,7 @@ typedef struct BpcWork
     s32 blinkTimer;                     // 0x72d4
     u32 pad_0x72d8;                     // 0x72d8
     RwV2d cursorScreenPos;              // 0x72dc
-    u8 unk_72e4[0xc];                   // 0x72e4. Pads the area to 0x72f0, the size BpRootWork reserves
+    u8 pad_72e4[0xc];                   // 0x72e4. Pads the area to 0x72f0, the size BpRootWork reserves
 } BpcWork;
 
 typedef char BpcWork_size_must_be_0x72f0[
@@ -56,7 +56,7 @@ typedef struct BpcPanelWork
     u32 flags;                       // 0x000
     struct FrFontLineLayout* font;    // 0x004
     s32 state;                       // 0x008
-    u8 reserved_00c[4];
+    u8 pad_000c[4];
     BcmPanelSlot glyphs[6];          // 0x010
 } BpcPanelWork;
 

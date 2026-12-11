@@ -1093,7 +1093,7 @@ void btlMainInitStateWin(BtlStateWork* work)
 
     for (action = gBtl->actionList.tail; action != NULL; action = action->prev)
     {
-        if ((action->unk_1a & 1) != 0 && action->unit->genus == UNIT_GENUS_EC &&
+        if ((action->activeFlags & 1) != 0 && action->unit->genus == UNIT_GENUS_EC &&
             datCalcIsDead(action->unit->datUnit, 0) != 0)
         {
             packet = btlUnitCreateClearEffectFlagsPacket(action->unit);

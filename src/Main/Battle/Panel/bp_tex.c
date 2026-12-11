@@ -36,7 +36,11 @@ typedef struct BpTexTexture
 // Header of the sprite file the panel textures are built from
 typedef struct BpTexSprHeader
 {
-    u8 unk_00[0x14];         // 0x00
+    u32 unused0000;          // 0x00. 1 in all 16 files read (nothing reads it)
+    u32 unused0004;          // 0x04. 0 in all 16 files read (nothing reads it)
+    char magic[4];           // 0x08. "SPR0"
+    u32 headerSize;          // 0x0c. 0x20: the header's own length
+    u32 payloadSize;         // 0x10. File size - 4
     u16 rasterCount;         // 0x14
     u16 frameCount;          // 0x16
     u32 rasterTableOffset;   // 0x18
@@ -46,17 +50,18 @@ typedef struct BpTexSprHeader
 // 8 bytes. Table entry pointing at a raster or frame inside the sprite file
 typedef struct BpTexSprEntry
 {
-    u32 unk_00;  // 0x00
+    u32 unused0000;  // 0x00. SPR files: the first word of every raster / frame table entry is 0 (385 entries read), only offset is read
     u32 offset;  // 0x04. From the start of the file
 } BpTexSprEntry;
 
 // Frame record inside the sprite file
 typedef struct BpTexSprFrame
 {
-    u8 unk_00[0x14];  // 0x00
+    u32 unused0000;   // 0x00. 0 in all 335 frames read
+    char name[16];    // 0x04. NUL-terminated Shift-JIS frame name (empty on some frames)
     u32 rasterIndex;  // 0x14
     u32 id;           // 0x18
-    u8 unk_1c[0x38];  // 0x1c
+    u8 unused001c[0x38];  // 0x1c. SPR files: zero except +0x2c (49 frames) and +0x34, +0x38, +0x40 (27 frames): file data nothing reads
     s32 left;         // 0x54
     s32 top;          // 0x58
     s32 right;        // 0x5c
@@ -180,9 +185,8 @@ void* bpTexGetFrame(void* textureData, s32 index)
 }
 
 // FUN_0021CCE0
-RwRaster* bpTexGetFrameRaster(void* frameData)
+RwRaster* bpTexGetFrameRaster(const BpTexFrameData* frame)
 {
-    BpTexFrameData* frame = (BpTexFrameData*)frameData;
     BpTexTexture* texture = frame->texture;
 
     return texture->rasters[frame->rasterIndex];
@@ -397,7 +401,7 @@ void bpTexGetFrameUvMode(void* frameData, f32* uv, u32 mode)
 // FUN_0021D3B0
 void bpTexSetQuadFrame(void* destination, void* frameData)
 {
-    BpTexVertex* quad = (BpTexVertex*)destination;
+    RwIm2DVertex* quad = (RwIm2DVertex*)destination;
     BpTexFrameData* frame = (BpTexFrameData*)frameData;
     RwCamera* camera;
     f32 uv[4];
@@ -406,91 +410,91 @@ void bpTexSetQuadFrame(void* destination, void* frameData)
     camera = kwlnGetMainCamera();
     reciprocalDepth = 1.0f / camera->nearPlane;
     bpTexGetFrameUv(frame, uv);
-    quad[0].u = uv[0];
-    quad[0].v = uv[1];
-    quad[0].reciprocalDepth = reciprocalDepth;
-    quad[0].depth = RwIm2DGetNearScreenZ();
-    quad[0].color[0] = (f32)frame->corners[0].red;
-    quad[0].color[1] = (f32)frame->corners[0].green;
-    quad[0].color[2] = (f32)frame->corners[0].blue;
-    quad[0].color[3] = (f32)frame->corners[0].alpha;
-    quad[1].u = uv[2];
-    quad[1].v = uv[1];
-    quad[1].reciprocalDepth = reciprocalDepth;
-    quad[1].depth = RwIm2DGetNearScreenZ();
-    quad[1].color[0] = (f32)frame->corners[1].red;
-    quad[1].color[1] = (f32)frame->corners[1].green;
-    quad[1].color[2] = (f32)frame->corners[1].blue;
-    quad[1].color[3] = (f32)frame->corners[1].alpha;
-    quad[2].u = uv[2];
-    quad[2].v = uv[3];
-    quad[2].reciprocalDepth = reciprocalDepth;
-    quad[2].depth = RwIm2DGetNearScreenZ();
-    quad[2].color[0] = (f32)frame->corners[2].red;
-    quad[2].color[1] = (f32)frame->corners[2].green;
-    quad[2].color[2] = (f32)frame->corners[2].blue;
-    quad[2].color[3] = (f32)frame->corners[2].alpha;
-    quad[3].u = uv[0];
-    quad[3].v = uv[3];
-    quad[3].reciprocalDepth = reciprocalDepth;
-    quad[3].depth = RwIm2DGetNearScreenZ();
-    quad[3].color[0] = (f32)frame->corners[3].red;
-    quad[3].color[1] = (f32)frame->corners[3].green;
-    quad[3].color[2] = (f32)frame->corners[3].blue;
-    quad[3].color[3] = (f32)frame->corners[3].alpha;
+    quad[0].u.els.u = uv[0];
+    quad[0].u.els.v = uv[1];
+    quad[0].u.els.recipZ = reciprocalDepth;
+    quad[0].u.els.scrVertex.z = RwIm2DGetNearScreenZ();
+    quad[0].u.els.color.r = (f32)frame->corners[0].red;
+    quad[0].u.els.color.g = (f32)frame->corners[0].green;
+    quad[0].u.els.color.b = (f32)frame->corners[0].blue;
+    quad[0].u.els.color.a = (f32)frame->corners[0].alpha;
+    quad[1].u.els.u = uv[2];
+    quad[1].u.els.v = uv[1];
+    quad[1].u.els.recipZ = reciprocalDepth;
+    quad[1].u.els.scrVertex.z = RwIm2DGetNearScreenZ();
+    quad[1].u.els.color.r = (f32)frame->corners[1].red;
+    quad[1].u.els.color.g = (f32)frame->corners[1].green;
+    quad[1].u.els.color.b = (f32)frame->corners[1].blue;
+    quad[1].u.els.color.a = (f32)frame->corners[1].alpha;
+    quad[2].u.els.u = uv[2];
+    quad[2].u.els.v = uv[3];
+    quad[2].u.els.recipZ = reciprocalDepth;
+    quad[2].u.els.scrVertex.z = RwIm2DGetNearScreenZ();
+    quad[2].u.els.color.r = (f32)frame->corners[2].red;
+    quad[2].u.els.color.g = (f32)frame->corners[2].green;
+    quad[2].u.els.color.b = (f32)frame->corners[2].blue;
+    quad[2].u.els.color.a = (f32)frame->corners[2].alpha;
+    quad[3].u.els.u = uv[0];
+    quad[3].u.els.v = uv[3];
+    quad[3].u.els.recipZ = reciprocalDepth;
+    quad[3].u.els.scrVertex.z = RwIm2DGetNearScreenZ();
+    quad[3].u.els.color.r = (f32)frame->corners[3].red;
+    quad[3].u.els.color.g = (f32)frame->corners[3].green;
+    quad[3].u.els.color.b = (f32)frame->corners[3].blue;
+    quad[3].u.els.color.a = (f32)frame->corners[3].alpha;
 }
 
 // FUN_0021D890
 void bpTexSetQuadCorners(void* destination, const f32* vertices)
 {
-    BpTexVertex* quad = (BpTexVertex*)destination;
+    RwIm2DVertex* quad = (RwIm2DVertex*)destination;
 
-    quad[0].x = vertices[0];
-    quad[0].y = vertices[1];
-    quad[1].x = vertices[2];
-    quad[1].y = vertices[3];
-    quad[2].x = vertices[4];
-    quad[2].y = vertices[5];
-    quad[3].x = vertices[6];
-    quad[3].y = vertices[7];
+    quad[0].u.els.scrVertex.x = vertices[0];
+    quad[0].u.els.scrVertex.y = vertices[1];
+    quad[1].u.els.scrVertex.x = vertices[2];
+    quad[1].u.els.scrVertex.y = vertices[3];
+    quad[2].u.els.scrVertex.x = vertices[4];
+    quad[2].u.els.scrVertex.y = vertices[5];
+    quad[3].u.els.scrVertex.x = vertices[6];
+    quad[3].u.els.scrVertex.y = vertices[7];
 }
 
 // FUN_0021D8E0
 void bpTexSetQuadRect(void* destination, const f32* rect)
 {
-    BpTexVertex* quad = (BpTexVertex*)destination;
+    RwIm2DVertex* quad = (RwIm2DVertex*)destination;
 
-    quad[0].x = rect[0];
-    quad[0].y = rect[1];
-    quad[1].x = rect[0] + rect[2];
-    quad[1].y = rect[1];
-    quad[2].x = rect[0] + rect[2];
-    quad[2].y = rect[1] + rect[3];
-    quad[3].x = rect[0];
-    quad[3].y = rect[1] + rect[3];
+    quad[0].u.els.scrVertex.x = rect[0];
+    quad[0].u.els.scrVertex.y = rect[1];
+    quad[1].u.els.scrVertex.x = rect[0] + rect[2];
+    quad[1].u.els.scrVertex.y = rect[1];
+    quad[2].u.els.scrVertex.x = rect[0] + rect[2];
+    quad[2].u.els.scrVertex.y = rect[1] + rect[3];
+    quad[3].u.els.scrVertex.x = rect[0];
+    quad[3].u.els.scrVertex.y = rect[1] + rect[3];
 }
 
 // FUN_0021D950
 void bpTexSetQuadColor(void* destination, const u8* color)
 {
-    BpTexVertex* quad = (BpTexVertex*)destination;
+    RwIm2DVertex* quad = (RwIm2DVertex*)destination;
 
-    quad[0].color[0] = (f32)color[0];
-    quad[0].color[1] = (f32)color[1];
-    quad[0].color[2] = (f32)color[2];
-    quad[0].color[3] = (f32)color[3];
-    quad[1].color[0] = (f32)color[0];
-    quad[1].color[1] = (f32)color[1];
-    quad[1].color[2] = (f32)color[2];
-    quad[1].color[3] = (f32)color[3];
-    quad[2].color[0] = (f32)color[0];
-    quad[2].color[1] = (f32)color[1];
-    quad[2].color[2] = (f32)color[2];
-    quad[2].color[3] = (f32)color[3];
-    quad[3].color[0] = (f32)color[0];
-    quad[3].color[1] = (f32)color[1];
-    quad[3].color[2] = (f32)color[2];
-    quad[3].color[3] = (f32)color[3];
+    quad[0].u.els.color.r = (f32)color[0];
+    quad[0].u.els.color.g = (f32)color[1];
+    quad[0].u.els.color.b = (f32)color[2];
+    quad[0].u.els.color.a = (f32)color[3];
+    quad[1].u.els.color.r = (f32)color[0];
+    quad[1].u.els.color.g = (f32)color[1];
+    quad[1].u.els.color.b = (f32)color[2];
+    quad[1].u.els.color.a = (f32)color[3];
+    quad[2].u.els.color.r = (f32)color[0];
+    quad[2].u.els.color.g = (f32)color[1];
+    quad[2].u.els.color.b = (f32)color[2];
+    quad[2].u.els.color.a = (f32)color[3];
+    quad[3].u.els.color.r = (f32)color[0];
+    quad[3].u.els.color.g = (f32)color[1];
+    quad[3].u.els.color.b = (f32)color[2];
+    quad[3].u.els.color.a = (f32)color[3];
 }
 
 /* Set an individual RGBA colour for each vertex of a quad.
@@ -498,24 +502,24 @@ void bpTexSetQuadColor(void* destination, const u8* color)
 // FUN_0021DD60
 void bpTexSetQuadCornerColors(void* destination, const BpTexColor* colors)
 {
-    BpTexVertex* quad = (BpTexVertex*)destination;
+    RwIm2DVertex* quad = (RwIm2DVertex*)destination;
 
-    quad[0].color[0] = (f32)colors[0].red;
-    quad[0].color[1] = (f32)colors[0].green;
-    quad[0].color[2] = (f32)colors[0].blue;
-    quad[0].color[3] = (f32)colors[0].alpha;
-    quad[1].color[0] = (f32)colors[1].red;
-    quad[1].color[1] = (f32)colors[1].green;
-    quad[1].color[2] = (f32)colors[1].blue;
-    quad[1].color[3] = (f32)colors[1].alpha;
-    quad[2].color[0] = (f32)colors[2].red;
-    quad[2].color[1] = (f32)colors[2].green;
-    quad[2].color[2] = (f32)colors[2].blue;
-    quad[2].color[3] = (f32)colors[2].alpha;
-    quad[3].color[0] = (f32)colors[3].red;
-    quad[3].color[1] = (f32)colors[3].green;
-    quad[3].color[2] = (f32)colors[3].blue;
-    quad[3].color[3] = (f32)colors[3].alpha;
+    quad[0].u.els.color.r = (f32)colors[0].red;
+    quad[0].u.els.color.g = (f32)colors[0].green;
+    quad[0].u.els.color.b = (f32)colors[0].blue;
+    quad[0].u.els.color.a = (f32)colors[0].alpha;
+    quad[1].u.els.color.r = (f32)colors[1].red;
+    quad[1].u.els.color.g = (f32)colors[1].green;
+    quad[1].u.els.color.b = (f32)colors[1].blue;
+    quad[1].u.els.color.a = (f32)colors[1].alpha;
+    quad[2].u.els.color.r = (f32)colors[2].red;
+    quad[2].u.els.color.g = (f32)colors[2].green;
+    quad[2].u.els.color.b = (f32)colors[2].blue;
+    quad[2].u.els.color.a = (f32)colors[2].alpha;
+    quad[3].u.els.color.r = (f32)colors[3].red;
+    quad[3].u.els.color.g = (f32)colors[3].green;
+    quad[3].u.els.color.b = (f32)colors[3].blue;
+    quad[3].u.els.color.a = (f32)colors[3].alpha;
 }
 
 #pragma push
@@ -531,7 +535,7 @@ void bpTexSetQuadRotated(void* destination,
                    const f32* direction,
                    const f32* size)
 {
-    BpTexVertex* quad = (BpTexVertex*)destination;
+    RwIm2DVertex* quad = (RwIm2DVertex*)destination;
     f32 sourcePoints[4][2];
     f32* nextPoint;
     f32* point;
@@ -585,14 +589,14 @@ void bpTexSetQuadRotated(void* destination,
         point[1] += cy;
         j++;
     }
-    quad[0].x = sourcePoints[0][0];
-    quad[0].y = sourcePoints[0][1];
-    quad[1].x = sourcePoints[1][0];
-    quad[1].y = sourcePoints[1][1];
-    quad[2].x = sourcePoints[2][0];
-    quad[2].y = sourcePoints[2][1];
-    quad[3].x = sourcePoints[3][0];
-    quad[3].y = sourcePoints[3][1];
+    quad[0].u.els.scrVertex.x = sourcePoints[0][0];
+    quad[0].u.els.scrVertex.y = sourcePoints[0][1];
+    quad[1].u.els.scrVertex.x = sourcePoints[1][0];
+    quad[1].u.els.scrVertex.y = sourcePoints[1][1];
+    quad[2].u.els.scrVertex.x = sourcePoints[2][0];
+    quad[2].u.els.scrVertex.y = sourcePoints[2][1];
+    quad[3].u.els.scrVertex.x = sourcePoints[3][0];
+    quad[3].u.els.scrVertex.y = sourcePoints[3][1];
 }
 #pragma pop
 
@@ -602,7 +606,7 @@ void bpTexSetQuadRotated(void* destination,
 // FUN_0021e380
 void bpTexSetQuadFrameMode(void* destination, void* frameData, u32 mode)
 {
-    BpTexVertex* quad = (BpTexVertex*)destination;
+    RwIm2DVertex* quad = (RwIm2DVertex*)destination;
     BpTexFrameData* frame;
     RwCamera* camera;
     const BpTexColor* firstColor;
@@ -674,38 +678,38 @@ void bpTexSetQuadFrameMode(void* destination, void* frameData, u32 mode)
             fourthColor = &frame->corners[0];
             break;
     }
-    quad[0].u = uv[0];
-    quad[0].v = uv[1];
-    quad[0].reciprocalDepth = reciprocalDepth;
-    quad[0].depth = RwIm2DGetNearScreenZ();
-    quad[0].color[0] = (f32)firstColor->red;
-    quad[0].color[1] = (f32)firstColor->green;
-    quad[0].color[2] = (f32)firstColor->blue;
-    quad[0].color[3] = (f32)firstColor->alpha;
-    quad[1].u = uv[2];
-    quad[1].v = uv[1];
-    quad[1].reciprocalDepth = reciprocalDepth;
-    quad[1].depth = RwIm2DGetNearScreenZ();
-    quad[1].color[0] = (f32)secondColor->red;
-    quad[1].color[1] = (f32)secondColor->green;
-    quad[1].color[2] = (f32)secondColor->blue;
-    quad[1].color[3] = (f32)secondColor->alpha;
-    quad[2].u = uv[2];
-    quad[2].v = uv[3];
-    quad[2].reciprocalDepth = reciprocalDepth;
-    quad[2].depth = RwIm2DGetNearScreenZ();
-    quad[2].color[0] = (f32)thirdColor->red;
-    quad[2].color[1] = (f32)thirdColor->green;
-    quad[2].color[2] = (f32)thirdColor->blue;
-    quad[2].color[3] = (f32)thirdColor->alpha;
-    quad[3].u = uv[0];
-    quad[3].v = uv[3];
-    quad[3].reciprocalDepth = reciprocalDepth;
-    quad[3].depth = RwIm2DGetNearScreenZ();
-    quad[3].color[0] = (f32)fourthColor->red;
-    quad[3].color[1] = (f32)fourthColor->green;
-    quad[3].color[2] = (f32)fourthColor->blue;
-    quad[3].color[3] = (f32)fourthColor->alpha;
+    quad[0].u.els.u = uv[0];
+    quad[0].u.els.v = uv[1];
+    quad[0].u.els.recipZ = reciprocalDepth;
+    quad[0].u.els.scrVertex.z = RwIm2DGetNearScreenZ();
+    quad[0].u.els.color.r = (f32)firstColor->red;
+    quad[0].u.els.color.g = (f32)firstColor->green;
+    quad[0].u.els.color.b = (f32)firstColor->blue;
+    quad[0].u.els.color.a = (f32)firstColor->alpha;
+    quad[1].u.els.u = uv[2];
+    quad[1].u.els.v = uv[1];
+    quad[1].u.els.recipZ = reciprocalDepth;
+    quad[1].u.els.scrVertex.z = RwIm2DGetNearScreenZ();
+    quad[1].u.els.color.r = (f32)secondColor->red;
+    quad[1].u.els.color.g = (f32)secondColor->green;
+    quad[1].u.els.color.b = (f32)secondColor->blue;
+    quad[1].u.els.color.a = (f32)secondColor->alpha;
+    quad[2].u.els.u = uv[2];
+    quad[2].u.els.v = uv[3];
+    quad[2].u.els.recipZ = reciprocalDepth;
+    quad[2].u.els.scrVertex.z = RwIm2DGetNearScreenZ();
+    quad[2].u.els.color.r = (f32)thirdColor->red;
+    quad[2].u.els.color.g = (f32)thirdColor->green;
+    quad[2].u.els.color.b = (f32)thirdColor->blue;
+    quad[2].u.els.color.a = (f32)thirdColor->alpha;
+    quad[3].u.els.u = uv[0];
+    quad[3].u.els.v = uv[3];
+    quad[3].u.els.recipZ = reciprocalDepth;
+    quad[3].u.els.scrVertex.z = RwIm2DGetNearScreenZ();
+    quad[3].u.els.color.r = (f32)fourthColor->red;
+    quad[3].u.els.color.g = (f32)fourthColor->green;
+    quad[3].u.els.color.b = (f32)fourthColor->blue;
+    quad[3].u.els.color.a = (f32)fourthColor->alpha;
 }
 
 // Provisional name: maps a draw-order integer (0..65535) to a depth between the main camera's near and far planes; 'Depth' vs 'Order depth'
@@ -734,36 +738,36 @@ f32 bpTexGetDepth(s32 duration)
 // FUN_0021EAC0
 void bpTexSetQuadDepth(void* destination, f32 value)
 {
-    BpTexVertex* quad = (BpTexVertex*)destination;
+    RwIm2DVertex* quad = (RwIm2DVertex*)destination;
 
-    quad[0].depth = value;
-    quad[1].depth = value;
-    quad[2].depth = value;
-    quad[3].depth = value;
+    quad[0].u.els.scrVertex.z = value;
+    quad[1].u.els.scrVertex.z = value;
+    quad[2].u.els.scrVertex.z = value;
+    quad[3].u.els.scrVertex.z = value;
 }
 
 // Provisional name: argument is (u0, v0, u1, v1): 'Corners' vs 'Rect' wording
 // FUN_0021EAE0
 void bpTexSetQuadUvCorners(void* destination, const f32* rect)
 {
-    BpTexVertex* quad = (BpTexVertex*)destination;
+    RwIm2DVertex* quad = (RwIm2DVertex*)destination;
     RwCamera* camera;
     f32 reciprocalDepth;
 
     camera = kwlnGetMainCamera();
     reciprocalDepth = 1.0f / camera->nearPlane;
-    quad[0].u = rect[0];
-    quad[0].v = rect[1];
-    quad[0].reciprocalDepth = reciprocalDepth;
-    quad[1].u = rect[2];
-    quad[1].v = rect[1];
-    quad[1].reciprocalDepth = reciprocalDepth;
-    quad[2].u = rect[2];
-    quad[2].v = rect[3];
-    quad[2].reciprocalDepth = reciprocalDepth;
-    quad[3].u = rect[0];
-    quad[3].v = rect[3];
-    quad[3].reciprocalDepth = reciprocalDepth;
+    quad[0].u.els.u = rect[0];
+    quad[0].u.els.v = rect[1];
+    quad[0].u.els.recipZ = reciprocalDepth;
+    quad[1].u.els.u = rect[2];
+    quad[1].u.els.v = rect[1];
+    quad[1].u.els.recipZ = reciprocalDepth;
+    quad[2].u.els.u = rect[2];
+    quad[2].u.els.v = rect[3];
+    quad[2].u.els.recipZ = reciprocalDepth;
+    quad[3].u.els.u = rect[0];
+    quad[3].u.els.v = rect[3];
+    quad[3].u.els.recipZ = reciprocalDepth;
 }
 
 /* Set the UV rectangle (u, v, w, h) of a quad.
@@ -772,24 +776,24 @@ void bpTexSetQuadUvCorners(void* destination, const f32* rect)
 // FUN_0021EB80
 void bpTexSetQuadUvRect(void* destination, const f32* rect)
 {
-    BpTexVertex* quad = (BpTexVertex*)destination;
+    RwIm2DVertex* quad = (RwIm2DVertex*)destination;
     RwCamera* camera;
     f32 reciprocalDepth;
 
     camera = kwlnGetMainCamera();
     reciprocalDepth = 1.0f / camera->nearPlane;
-    quad[0].u = rect[0];
-    quad[0].v = rect[1];
-    quad[0].reciprocalDepth = reciprocalDepth;
-    quad[1].u = rect[0] + rect[2];
-    quad[1].v = rect[1];
-    quad[1].reciprocalDepth = reciprocalDepth;
-    quad[2].u = rect[0] + rect[2];
-    quad[2].v = rect[1] + rect[3];
-    quad[2].reciprocalDepth = reciprocalDepth;
-    quad[3].u = rect[0];
-    quad[3].v = rect[1] + rect[3];
-    quad[3].reciprocalDepth = reciprocalDepth;
+    quad[0].u.els.u = rect[0];
+    quad[0].u.els.v = rect[1];
+    quad[0].u.els.recipZ = reciprocalDepth;
+    quad[1].u.els.u = rect[0] + rect[2];
+    quad[1].u.els.v = rect[1];
+    quad[1].u.els.recipZ = reciprocalDepth;
+    quad[2].u.els.u = rect[0] + rect[2];
+    quad[2].u.els.v = rect[1] + rect[3];
+    quad[2].u.els.recipZ = reciprocalDepth;
+    quad[3].u.els.u = rect[0];
+    quad[3].u.els.v = rect[1] + rect[3];
+    quad[3].u.els.recipZ = reciprocalDepth;
 }
 
 

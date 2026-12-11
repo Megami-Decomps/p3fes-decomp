@@ -1260,7 +1260,7 @@ void bpcPopulateEntries(void)
         {
             if (((~unit2->flags3 & 8) == 0) &&
                 ((found = (BtlAction *)func_0029a1d0((int)unit2)) != NULL) &&
-                ((found->unk_1a & 8) != 0))
+                ((found->activeFlags & 8) != 0))
             {
                 bpcInitEntry(&work->entries[count], unit2->id);
                 count++;

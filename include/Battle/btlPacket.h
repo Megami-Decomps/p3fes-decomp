@@ -48,7 +48,7 @@ typedef enum
 typedef struct BtlPacketWaitCondition
 {
     u8 type;       // 0x00. See BtlPacketWaitType.
-    u8 unk_01[7];
+    u8 pad_0001[7];
     union /* tagged: type */
     {
         u64 value; // 0x08. Frame or packet/action UID, selected by type.
@@ -83,7 +83,7 @@ typedef struct BtlPacket BtlPacket;
 struct BtlPacket
 {
     u8 waitType;                              // 0x00. Type of the first pre-update wait condition (BtlPacketWaitType), flattened next to parentUID like BtlPacketWaitCondition.type
-    u8 unk_01[7];
+    u8 pad_0001[7];
     union /* tagged: waitType */
     {
         u64 parentUID;                        // 0x08. UID for the UID wait types.
@@ -94,13 +94,13 @@ struct BtlPacket
     u32 id;                                   // 0x40. See BTLPACKET_MAKE_ID.
     u8 type;                                  // 0x44. See BtlPacketType.
     u8 state;                                 // 0x45. Update phase (BtlPacketState): btlPacketUpdate switches on it, btlPacketRegister resets it
-    u8 unk_46;                                // 0x46. Nonzero prevents updates.
+    u8 paused;                                // 0x46. Nonzero prevents updates. // Provisional name: no writer is recovered, so 'paused' (the Persona 4 spelling) is a reading of 'update blocked'
     u8 flags;                                 // 0x47. Bit mask of BTLPACKET_FLAG_*
     s16 preUpdateDelay;                       // 0x48
     s16 postUpdateDelay;                      // 0x4a
     s32 frameCount;                           // 0x4c. Updates since btlPacketRegister: btlPacketUpdate adds 1 per tick and hands the old value to the wait checks (BTLPACKET_WAIT_FRAME_REACHED)
     s32 elapsed;                              // 0x50. Failed update count.
-    s32 unk_54;                               // 0x54
+    s32 pad_0054;                               // 0x54
     u64 uid;                                  // 0x58
     u64 actionUID;                            // 0x60
     BtlPacketInitFunc initFunc;               // 0x68

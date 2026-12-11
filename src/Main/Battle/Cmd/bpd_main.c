@@ -14,20 +14,10 @@
 #include "Main/Battle/Data/datUnit.h"
 
 
-/* Frame info of a texture atlas entry (bpTexGetFrame result). */
-typedef struct BpdFrameInfo
-{
-    u32 unk_00; // 0x00
-    u32 unk_04; // 0x04
-    u32 unk_08; // 0x08
-    s32 width;  // 0x0c
-    s32 height; // 0x10
-} BpdFrameInfo;
 
 
 
 
-RwRaster* bpTexGetFrameRaster(void* frame);
 void bpTexSetQuadFrame(void* destination, void* frame);
 
 // FUN_00252e60
@@ -78,7 +68,7 @@ void bpdUpdate(void)
     s32 i;
     BtlUnit* unit;
     BpdPanelWork* work;
-    BpdFrameInfo* frame;
+    BpTexFrameData* frame;
     Battle* battle;
     BtlUnitList* list;
     s32 hit;
@@ -93,11 +83,11 @@ void bpdUpdate(void)
     struct
     {
         RwV4d rect;
-        u8 unk_10[0x10];
+        u8 pad_0010[0x10];
         RwV3d projected;
-        f32 unk_2c;
+        f32 pad_002c;
         RwV2d screen;
-        u32 unk_38;
+        u32 pad_0038;
         RwRGBA color;
     } layout;
 
@@ -168,7 +158,7 @@ void bpdDraw(void)
     BpdPanelWork* work;
     s32 index;
     BpdPanelEntry* entry;
-    BpdFrameInfo* frame;
+    BpTexFrameData* frame;
 
     K_ASSERT(gBpdMainWork != NULL, 0x25);
     work = gBpdMainWork;
@@ -194,7 +184,7 @@ void bpdDraw(void)
 void bpdLoadSlots(void)
 {
     BpdPanelWork* work;
-    BpdFrameInfo* frame;
+    BpTexFrameData* frame;
     s32 i;
 
     K_ASSERT(gBpdMainWork != NULL, 0x25);

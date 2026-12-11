@@ -30,7 +30,7 @@ typedef struct BtlEnemyActorRecord
     BtlActorGeometry geometry; // 0x00
     BtlActorGeometry geometry9; // 0x0a. Sphere for animation 9
     u16 scale;                // 0x14. Model scale in percent
-    u16 unk_16;               // 0x16
+    u16 unused0016; // 0x16. MODEL.TBL block 2 column (8 on 280 of the 336 enemy rows, 4, 5, 7, 9, 10, 11 or 14 on the rest): table data nothing reads
     s16 modelFlags;           // 0x18. Model setup bits used by the load packet (btlAction tests bit 0 through a signed load)
     BtlUnitAnimPair anim[4];  // 0x1a. Pairs 0..2 are the animation categories; btlAction reads pair 2 .first (== 1), pair 3 .first (== 1) and pair 2/3 .second (the move speed index of slot 0/1)
     BtlUnitAnimInfo table[19]; // 0x2a
@@ -44,7 +44,7 @@ typedef struct BtlPlayerActorRecord
     BtlActorGeometry geometry; // 0x00
     BtlActorGeometry geometry9; // 0x0a. Sphere for animation 9
     u16 scale;                // 0x14
-    u16 unk_16;
+    u16 unused0016; // 0x16. Written only by the record copy of btlInitAnswerPlayerRecord (from the party record column); MODEL.TBL block 0 holds 9 in all 8 rows
     BtlUnitAnimPair anim[3];  // 0x18
     BtlUnitAnimInfo table[26]; // 0x24
 } BtlPlayerActorRecord;

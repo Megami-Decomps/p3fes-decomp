@@ -9,7 +9,7 @@
 typedef struct BtlFadeWork
 {
     u8 state;     // 0x00
-    u8 unk_01;    // 0x01
+    u8 pad_0001;    // 0x01
     u16 timer;    // 0x02
     u16 delay;    // 0x04
     u16 fadeType; // 0x06

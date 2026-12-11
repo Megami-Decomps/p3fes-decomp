@@ -69,16 +69,16 @@ typedef struct BtlCameraKeyFrame
 typedef struct BtlCameraCurve
 {
     u16 flags;                  // 0x00. Bit 0 set: keys are not forwarded to the spline
-    u16 unk_02;                 // 0x02
+    u16 pad_0002;                 // 0x02
     BtlCameraKeyFrame key[4];   // 0x04
     u16 head;                   // 0x74. Ring index of the oldest key
     u16 count;                  // 0x76. Keys in the ring
     u16 tail;                   // 0x78. Ring index the next key is written to
-    u8 unk_7a[2];               // 0x7a
+    u8 pad_007a[2];               // 0x7a
     f32 time;                   // 0x7c. Position between the first two keys
     f32 progress;               // 0x80
     f32 speed;                  // 0x84. Time divisor for fixed and eased travel.
-    u8 unk_88[0xc];             // 0x88
+    u8 pad_0088[0xc];             // 0x88
     f32 easeT;                  // 0x94. Easing progress.
     void* spline;               // 0x98. Position spline fed with every key
 } BtlCameraCurve;
@@ -95,10 +95,10 @@ typedef struct BtlCameraFocus
 // 16 bytes
 typedef struct BtlCameraOrbit
 {
-    u32 unk_00;     // 0x00
+    u32 pad_0000;     // 0x00
     u32 firstSide;  // 0x04. 1 when the camera starts on the positive side of the actor/target axis
     u32 secondSide; // 0x08. Same test against the adjusted axis
-    f32 unk_0c;     // 0x0c
+    f32 pad_000c;     // 0x0c
 } BtlCameraOrbit;
 
 // 60 bytes. One step of a camera sequence

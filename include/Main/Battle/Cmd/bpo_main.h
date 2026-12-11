@@ -10,7 +10,7 @@ typedef struct BpoVoiceWork
     u32 flags;              // 0x000
     s32 timer;              // 0x004
     s32 mode;               // 0x008
-    u32 unk_00c;            // 0x00c
+    u32 pad_000c;            // 0x00c
     RwIm2DVertex quads[3][4];  // 0x010
 } BpoVoiceWork;
 typedef char BpoVoiceWork_size_must_be_0x310[sizeof(BpoVoiceWork) == 0x310 ? 1 : -1];

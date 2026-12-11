@@ -66,7 +66,7 @@ extern u8 gBtlResPool[];
 typedef struct BtlResSlot
 {
     void** output;      /* 0x00. NULL terminates the list */
-    u32 unk_04;
+    u32 pad_0004;
 } BtlResSlot;
 
 typedef struct BtlResDesc
@@ -85,7 +85,7 @@ typedef struct BtlFatigueRange
     u16 lower;
     u16 upper;
 } BtlFatigueRange;
-extern BtlFatigueRange* DAT_007ce490;
+extern BtlFatigueRange* gBtlFatigueRanges;
 extern u32 btlLoadResourceDesc(const BtlResDesc* descriptor, u32 synchronous);
 extern void btlInitAnswerPlayerRecord(void);
 extern void* btlUpdateTableReloadTask(KwlnTask* task);
@@ -421,7 +421,7 @@ u32 btlCheckBattleEnd(void)
 
     for (action = gBtl->actionList.tail; action != NULL; action = action->prev)
     {
-        if ((action->unk_1a & 1) != 0 && (action->flags & 0x20) == 0)
+        if ((action->activeFlags & 1) != 0 && (action->flags & 0x20) == 0)
         {
             unit = action->unit;
             if (datCalcIsDead(unit->datUnit, 0) != 0)
@@ -637,7 +637,7 @@ void btlRollPartyFatigue(void)
         random = datCalcRand(8) & 0xffff;
         random = (random + 1) & 0xffff;
         value = (value + random) & 0xffff;
-        range = DAT_007ce490;
+        range = gBtlFatigueRanges;
         range += i;
         lower = range->lower;
         upper = range->upper;
@@ -825,7 +825,7 @@ void btlInitAnswerPlayerRecord(void)
         memcpy(&gBtlPlayerActorRecords[7].geometry, &gBtlPartyActorRecords[3].geometry, 10);
         memcpy(&gBtlPlayerActorRecords[7].geometry9, &gBtlPartyActorRecords[3].geometry9, 10);
         gBtlPlayerActorRecords[7].scale = gBtlPartyActorRecords[3].scale;
-        gBtlPlayerActorRecords[7].unk_16 = gBtlPartyActorRecords[3].unk_16;
+        gBtlPlayerActorRecords[7].unused0016 = gBtlPartyActorRecords[3].unk_16;
         memcpy(&gBtlPlayerActorRecords[7].anim[0], &gBtlPartyActorRecords[3].anim[0], 4);
         memcpy(&gBtlPlayerActorRecords[7].anim[1], &gBtlPartyActorRecords[3].anim[1], 4);
         memcpy(&gBtlPlayerActorRecords[7].anim[2], &gBtlPartyActorRecords[3].anim[2], 4);

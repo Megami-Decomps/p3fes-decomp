@@ -34,18 +34,18 @@
 
 extern DatPersonaWork* datPersonaGetHeroPersonaById(s16 personaId);
 
-extern u8* pbGpffffb758;
+extern u8* gBrGiftItemPool;
 /* Packed lottery rows, terminated by an entry with id, skill and chance all zero. */
 typedef struct BrDataSkillLottery {
     u16 personaId;
-    u16 skillId;
+    u16 itemId;
     u8 chance;
-    u8 reserved;
+    u8 pad_0005;
 } BrDataSkillLottery;
 typedef char BrDataSkillLotterySizeCheck[sizeof(BrDataSkillLottery) == 6 ? 1 : -1];
-extern const BrDataSkillLottery* psGpffffb754;
+extern const BrDataSkillLottery* gBrGiftItemLottery;
 
-extern u8* iGpffffb7ac;
+extern const f32* gBrExpRateByLevelDiff;
 
 
 
@@ -243,7 +243,7 @@ typedef struct BrDataPersonaEvolution {
     u16 from;
     u16 to;
     u8 chance;
-    u8 reserved;
+    u8 pad_0005;
 } BrDataPersonaEvolution;
 typedef char BrDataPersonaEvolution_size_must_be_6[sizeof(BrDataPersonaEvolution) == 6 ? 1 : -1];
 
@@ -415,16 +415,16 @@ u32 brDataRollGiftItem(s16 personaId)
     s32 i;
     u32 selectionFlags;
     u32 roll;
-    u32 skillId;
+    u32 itemId;
     u32 itemCount;
 
     persona = datPersonaGetHeroPersonaById(personaId);
-    cursor = psGpffffb754;
+    cursor = gBrGiftItemLottery;
     matchCount = 0;
     index = 0;
     firstMatch = -1;
     for (;;) {
-        if (cursor->personaId == 0 && cursor->skillId == 0 && cursor->chance == 0)
+        if (cursor->personaId == 0 && cursor->itemId == 0 && cursor->chance == 0)
             break;
         if (cursor->personaId == (u16)personaId) {
             if (firstMatch == -1)
@@ -437,20 +437,20 @@ u32 brDataRollGiftItem(s16 personaId)
     printf("dpeis num : %d\n", matchCount);
     selectionFlags = 0;
     for (i = 0; i < matchCount; i++) {
-        entry = &psGpffffb754[firstMatch + i];
-        printf("id:%x\n", entry->skillId);
+        entry = &gBrGiftItemLottery[firstMatch + i];
+        printf("id:%x\n", entry->itemId);
         roll = RpRandom() % 100;
         printf("r<p : %d<%d\n", roll, entry->chance);
         if (roll < entry->chance) {
             printf("hit\n");
-            skillId = entry->skillId;
+            itemId = entry->itemId;
             selectionFlags |= PERSONA_LOTTERY_SELECTED;
             break;
         }
         printf("through\n");
     }
     if (selectionFlags & PERSONA_LOTTERY_SELECTED)
-        return skillId;
+        return itemId;
 
     printf("through\n");
     itemCount = brDataCountGiftItemPool(persona->level);
@@ -463,7 +463,7 @@ u32 brDataRollGiftItem(s16 personaId)
 
 #pragma pop
 
-/* Count the {minVal, maxVal, data} range-table entries (table at pbGpffffb758, terminated by an all-zero record)
+/* Count the {minVal, maxVal, data} range-table entries (table at gBrGiftItemPool, terminated by an all-zero record)
  * whose range contains the given level; prints each match ('%d <= %d < %d'). */
 // Provisional name: never ran; 'pool' wording: counts the {minVal,maxVal,data} entries whose level range contains the persona level and prints '%d <= %d < %d'; the caller prints it as 'item num %d'
 // FUN_001fbca0
@@ -475,7 +475,7 @@ s32 brDataCountGiftItemPool(u16 id)
     u8 lower;
 
     count = 0;
-    entry = (BrDataArcanaRangeEntry*)pbGpffffb758;
+    entry = (BrDataArcanaRangeEntry*)gBrGiftItemPool;
     target = id;
     for (;;)
     {
@@ -504,7 +504,7 @@ BrDataArcanaRangeEntry* brDataGetGiftItemPoolEntry(u16 id, s32 index)
     s32 matchIndex;
     s32 target;
 
-    entry = (BrDataArcanaRangeEntry*)pbGpffffb758;
+    entry = (BrDataArcanaRangeEntry*)gBrGiftItemPool;
     matchIndex = 0;
     target = id;
     for (;;)
@@ -575,7 +575,7 @@ s32 brDataAdjustExperience(s32 start, s32 end, s32 amount, s32 category, s32 sca
         else
             i += 10;
         K_ASSERT(i >= 0 && i < 0x15, 0x20b);
-        rates = (const f32*)iGpffffb7ac;
+        rates = gBrExpRateByLevelDiff;
         rate = rates[i];
         value = (f32)amount * rate;
         result = (s32)(factor * value);
@@ -612,7 +612,7 @@ s32 brDataAdjustPersonaExperience(s32 personaLevel, s32 enemyLevel, s32 amount, 
         rateIndex = levelDifference + 10;
     }
     K_ASSERT(rateIndex >= 0 && rateIndex < 21, 0x20b);
-    rates = (const f32*)iGpffffb7ac;
+    rates = gBrExpRateByLevelDiff;
     rate = rates[rateIndex];
     growthRate = 0.0f;
     switch (growthSkill) {

@@ -73,7 +73,7 @@ typedef struct BppParamLayout2
     s32 offset[3];               /* 0x300 */
     s8 kind[3];                  /* 0x30c */
     s8 slot[3];                  /* 0x30f */
-    u8 reserved_0312[2];
+    u8 pad_0312[2];
     s32 timer;                   /* 0x314 */
 } BppParamLayout2;
 
@@ -82,7 +82,7 @@ typedef struct BppParamLayout3
     BppGaugeQuad quads[2];
     s32 offset[2];               /* 0x200 */
     s8 variant[2];               /* 0x208 */
-    s8 reserved_020a[2];
+    s8 pad_020a[2];
     s32 timer;                   /* 0x20c */
 } BppParamLayout3;
 
@@ -101,7 +101,7 @@ typedef struct BppParamLayout5
     BppGaugeQuad quads[5];
     s32 offset[3];               /* 0x500 */
     s8 slot[3];                  /* 0x50c */
-    u8 reserved_050f;
+    u8 pad_050f;
     s32 timer;                   /* 0x510 */
 } BppParamLayout5;
 
@@ -131,8 +131,8 @@ typedef struct BppParamLayout9
     BppGaugeQuad quads[1];
 } BppParamLayout9;
 
-/* The variant is selected by BppPanelWork.layout, the field bppPanelDrawParameterLayout and bppPanelBuildParameterLayout switch on (0..10; 10 shares the layout 4 variant). */
-typedef union BppParameterLayout /* tagged: BppPanelWork.layout */
+/* The variant is selected by BppPanelWork.badStatusLayout, the field bppPanelDrawParameterLayout and bppPanelBuildParameterLayout switch on (0..10; 10 shares the layout 4 variant). */
+typedef union BppParameterLayout /* tagged: BppPanelWork.badStatusLayout */
 {
     BppParamLayout0 layout0;
     BppParamLayout1 layout1;
@@ -149,7 +149,7 @@ typedef union BppParameterLayout /* tagged: BppPanelWork.layout */
 typedef struct BppPanelWork {
     u32 flags;                     /* 0x000 */
     u16 partyId;                   /* 0x004. Texture set of the party member */
-    u8 reserved_0006[0x0a];
+    u8 pad_0006[0x0a];
     BppGaugeQuad frameQuad[5];     /* 0x010 */
     f32 originX;                   /* 0x510 */
     f32 originY;                   /* 0x514 */
@@ -158,11 +158,11 @@ typedef struct BppPanelWork {
     f32 growX;                     /* 0x520. Appear offset */
     f32 growY;                     /* 0x524 */
     s32 condition;                 /* 0x528. Physical condition 1..5 shown by the condition icon, 0 none (bppPanelSetCondition) */
-    u8 reserved_052c[4];
+    u8 pad_052c[4];
     BppGaugeQuad conditionQuad;      /* 0x530. The condition icon */
     BppGaugeQuad meterQuad;        /* 0x630 */
     BppGaugeQuad meterShadeQuad;   /* 0x730 */
-    s32 layout;                    /* 0x830. Parameter layout variant, see `parameter` */
+    s32 badStatusLayout;                    /* 0x830. Parameter layout variant, see `parameter` */ // Provisional name: 'bad status layout' is the reading of the setter and one reader
     s32 hp;                        /* 0x834. HP shown (bppPanelSetHp) */
     s32 maxHp;                     /* 0x838. Maximum HP, the gauge scale */
     s32 sp;                        /* 0x83c. SP shown (bppPanelSetSp) */
@@ -172,7 +172,7 @@ typedef struct BppPanelWork {
     s32 refreshTimer;              /* 0x84c */
     float primaryAnimation;        /* 0x850 */
     float secondaryAnimation;      /* 0x854 */
-    u8 reserved_0858[8];
+    u8 pad_0858[8];
     BppDigit hpDigits[3];          /* 0x860. HP number digits */
     BppDigit spDigits[3];          /* 0xb60. SP number digits */
     BppGaugeQuad hpGauge;          /* 0xe60. HP gauge */

@@ -16,15 +16,6 @@
 extern f32 FUN_0052e6d8(f32 angle);
 extern f32 FUN_0052e878(f32 angle);
 
-/* 0x14 bytes. Frame info of an atlas entry. */
-typedef struct BpRushFrame
-{
-    u32 unk_00; // 0x00
-    u32 unk_04; // 0x04
-    u32 unk_08; // 0x08
-    s32 width;  // 0x0c
-    s32 height; // 0x10
-} BpRushFrame;
 
 
 
@@ -120,7 +111,7 @@ void bpRushUpdateGeometry(void)
 {
     BpRushWork* work;
     void* texture;
-    BpRushFrame* frame;
+    BpTexFrameData* frame;
     s32 i;
     RwIm2DVertex* quad;
     f32 scaleX;

@@ -10,15 +10,6 @@
 #include "Main/Battle/Cmd/bp_res.h"
 #include "h_snd.h"
 
-/* 0x14 bytes. Frame info of an atlas entry (bpResGetIntroRaster result). */
-typedef struct BaiEffectFrame
-{
-    u32 unk_00; // 0x00
-    u32 unk_04; // 0x04
-    u32 unk_08; // 0x08
-    s32 width;  // 0x0c
-    s32 height; // 0x10
-} BaiEffectFrame;
 
 
 
@@ -29,7 +20,7 @@ typedef struct BaiEffectFrame
 
 typedef struct
 {
-    u32 unk0;  // 0x00
+    u32 pad_0000;  // 0x00
     u32 flags; // 0x04. See BAI_MAIN_*
 } BaiMainWork;
 
@@ -348,7 +339,7 @@ void baiMainBegin(s32 mode)
     work->slot3[0].u.els.scrVertex.z = 0.0f;
     work->slot3[0].u.els.scrVertex.z = 0.0f;
     work->mode = mode;
-    work->unk_008 = 0;
+    work->unused0008 = 0;
     work->timer = 0;
     work->flags |= 1;
 }

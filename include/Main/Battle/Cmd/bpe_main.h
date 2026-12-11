@@ -3,7 +3,7 @@
 
 #include "Utils.h"
 
-// 0x10 bytes. Work area of the battle command effect panel (BpRootWork.extraPanel)
+// 0x10 bytes. Work area of the battle command effect panel (BpRootWork.tutorialMessage)
 typedef struct BpeWork
 {
     u32 flags;       // 0x00
@@ -11,7 +11,7 @@ typedef struct BpeWork
     u16 result;      // 0x08
     u16 actor;       // 0x0a
     u16 target;      // 0x0c
-    u8 unk_0e[2];    // 0x0e
+    u8 pad_000e[2];    // 0x0e
 } BpeWork;
 typedef char BpeWorkSizeCheck[(sizeof(BpeWork) == 0x10) ? 1 : -1];
 

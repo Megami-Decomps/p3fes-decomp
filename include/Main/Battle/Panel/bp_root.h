@@ -24,11 +24,11 @@ typedef struct KwlnTask KwlnTask;
 typedef struct BpRootWork
 {
     u32 flags;                  // 0x00000
-    u32 unk_04;                 // 0x00004
+    u32 unused0004; // 0x00004. written only by bpRootCreateTasks (zeroed once)
     KwlnTask* drawTask;         // 0x00008
-    u32 mode;                   // 0x0000c
+    u32 selectionMode;                   // 0x0000c // Provisional name: 'selection mode' is the reading of one request function
     u32 analyzeUnitId;          // 0x00010
-    u8 unk_14[0xc];             // 0x00014
+    u8 pad_0014[0xc];             // 0x00014
     u8 command[0x77c0];        // 0x00020
     u8 autoSupport[0x4760];    // 0x077e0
     BppMainWork partyPanels;    // 0x0bf40. The party status panels (bppMainInit initialises them)
@@ -37,17 +37,17 @@ typedef struct BpRootWork
     BpResWork resources;  // 0x1c08c. The panel resources: textures and message archives (bpResInit)
     u8 pad_1c114[0xc];          // 0x1c114
     u8 information[0xf500];    // 0x1c120
-    BpcWork battleCommand;      // 0x2b620
-    BpcPanelWork messagePanel;  // 0x32910. The action name banner (bpmInit stores it in sBpc324)
-    BpeWork extraPanel;         // 0x32f20
+    BpcWork targetCursor;      // 0x2b620 // Provisional name: the old name 'battleCommand' was wrong but 'target cursor' is read from the bpc function names
+    BpcPanelWork actionBanner;  // 0x32910. The action name banner (bpmInit stores it in sBpc324) // Provisional name: 'banner' is read from the bpm functions, not from a drawn frame
+    BpeWork tutorialMessage;         // 0x32f20 // Provisional name: the window is the tutorial / fusion spell message window, which other names in the bpe module call differently
     BasWork basWork;            // 0x32f30. basInit(&basWork) stores it in gBasMainWork
-    u8 unk_32f38[8];            // 0x32f38
-    BaiEffectWork resultResources; // 0x32f40
-    s32 mode33310;              // 0x33310
+    u8 pad_32f38[8];            // 0x32f38
+    BaiEffectWork introEffect; // 0x32f40 // Provisional name: the old name 'resultResources' was wrong, the bai module's own name (intro versus result effect) is provisional
+    s32 introMode;              // 0x33310 // Provisional name: 'intro mode' follows the setter's name and the effect's use
     BpTutWork tutWork;          // 0x33314
     BpTutaWork tutaWork;        // 0x33328
-    BpoVoiceWork tutorialAdvance; // 0x33340
-    BpdPanelWork operation;     // 0x33650
+    BpoVoiceWork turnPopup; // 0x33340 // Provisional name: 'turn popup' is read from the bpo function names
+    BpdPanelWork downMarkers;     // 0x33650 // Provisional name: 'down markers' is read from the bpd functions' own descriptions
     BpDialogWork dialog;       // 0x341b0. Work area of the yes/no dialog (bpDialogInit stores it in gBpDialogWork; 0x530 bytes)
     BpRushWork rush;          // 0x346e0. Work area of the rush panel (bpRushInit installs it in gBpRushWork)
     u8 persona[0x10];           // 0x34f00
@@ -76,7 +76,7 @@ typedef struct BpRootEffectDesc
     u32 value0;     // 0x00
     u32 value1;     // 0x04
     u32 flags;      // 0x08
-    u32 unk_0c;     // 0x0c
+    u32 unused000c; // 0x0c. written only by btlFormationUpdate050aPacket (the attacker unit id); the effect consumer never reads it
     u32 unitId;     // 0x10
     s32 level;      // 0x14
     u32 countArg;   // 0x18

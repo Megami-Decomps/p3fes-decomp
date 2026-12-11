@@ -156,7 +156,7 @@ void pscModelDraw(PscModel* model)
             f = 255.0f * modeZeroModel->u.m01.b8[0].dir.y;
             tint.c[3] = (u8)f;
             pscPanelWriteVertexColors(modeZeroModel->u.m01.b4, tint.c);
-            if (modeZeroModel->u.m01.unk170 & 1)
+            if (modeZeroModel->u.m01.arcanaGroup & 1)
             {
                 tint = model->color;
                 tint.c[0] = 0;
@@ -168,7 +168,7 @@ void pscModelDraw(PscModel* model)
             {
                 pscPanelWriteVertexColors(modeZeroModel->u.m01.b5, model->color.c);
             }
-            if (modeZeroModel->u.m01.unk170 & 1)
+            if (modeZeroModel->u.m01.arcanaGroup & 1)
             {
                 tint = model->color;
                 tint.c[3] = 0;
@@ -209,7 +209,7 @@ void pscModelDraw(PscModel* model)
         tint.c[3] = (u8)f;
         pscPanelWriteVertexColors(modeZeroModel->u.m01.b4, tint.c);
         tint = model->color;
-        if (modeZeroModel->u.m01.unk170 & 1)
+        if (modeZeroModel->u.m01.arcanaGroup & 1)
         {
             tint.c[3] = 0;
         }
@@ -229,7 +229,7 @@ void pscModelDraw(PscModel* model)
     case 1:
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x317F3);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetSuitCardRaster(model->u.m01.unk170, model->u.m01.card.arcanaIndex));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetSuitCardRaster(model->u.m01.arcanaGroup, model->u.m01.card.arcanaIndex));
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         func_004f1ed0(model->u.m01.b0, 4, matrix, 3);
         func_004f1fd0(3, sGcModelQuadIndices, 6);
@@ -299,7 +299,7 @@ void pscModelDraw(PscModel* model)
     }
     if ((model->flags & 1) != 0)
     {
-        switch (model->unk48)
+        switch (model->transitionKind)
         {
         case 0:
             switch (model->mode)
@@ -315,7 +315,7 @@ void pscModelDraw(PscModel* model)
             RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x58);
             RwRenderStateSet(rwRENDERSTATETEXTUREADDRESSV, 3);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetCardResourceRaster(6));
-            func_004f1ed0(model->unk4C, 4, matrix, 3);
+            func_004f1ed0(model->transitionQuad, 4, matrix, 3);
             func_004f1fd0(3, sGcModelQuadIndices, 6);
             func_004f1f80();
             RwRenderStateSet(rwRENDERSTATETEXTUREADDRESSV, 1);
@@ -345,7 +345,7 @@ void pscModelDraw(PscModel* model)
     func_004f1f80();
     if (model->flags & 8)
     {
-        if (~model->unkDC->flags & 1)
+        if (~model->tileMesh->flags & 1)
         {
             RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
             RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
@@ -374,7 +374,7 @@ void pscModelDraw(PscModel* model)
             RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
             RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
         }
-        pscModelDrawIndexedMesh(model->unkDC, matrix);
+        pscModelDrawIndexedMesh(model->tileMesh, matrix);
     }
     RwMatrixDestroy(matrix);
 }
@@ -771,7 +771,7 @@ void pscPanelWriteVertexColors(void* work, const u8* color)
 }
 
 // FUN_0020cd50
-void pscModelSetSpriteMesh(void* work, void* resource)
+void pscModelSetSpriteMesh(void* work, PanelTileMesh* resource)
 {
     SflSprite* sprite;
 

@@ -420,7 +420,7 @@ void brPanelLayoutNumber(BrPanelSlot* glyphs, s32 capacity, s32 value, s32 style
     float rect[4];
     char digits[0x100];
     void* texture;
-    BrPanelFrame* frame;
+    BpTexFrameData* frame;
     s32 i;
     s32 length;
 
@@ -435,11 +435,11 @@ void brPanelLayoutNumber(BrPanelSlot* glyphs, s32 capacity, s32 value, s32 style
 
         switch (style) {
         case 0:
-            frame = (BrPanelFrame*)bpTexGetFrame(texture, digit + 0xd);
+            frame = (BpTexFrameData*)bpTexGetFrame(texture, digit + 0xd);
             advance = 0x17;
             break;
         case 1:
-            frame = (BrPanelFrame*)bpTexGetFrame(texture, digit);
+            frame = (BpTexFrameData*)bpTexGetFrame(texture, digit);
             advance = 0x10;
             break;
         }
@@ -523,7 +523,7 @@ void brPanelUpdateLayout(void)
     BrPanelResultEntry* entry;
     void* digitTexture;
     s32 j;
-    BrPanelFrame* frame;
+    BpTexFrameData* frame;
     s32 elapsed;
     BrPanelResultWork* work;
     u8 color[4];

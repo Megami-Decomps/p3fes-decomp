@@ -9,7 +9,7 @@ typedef struct BpTutaWork
     u32 flags;       // 0x00
     u32 phase;       // 0x04
     u32 step;        // 0x08
-    u8 unk_0c[0xc];  // 0x0c
+    u8 pad_000c[0xc];  // 0x0c
 } BpTutaWork;
 typedef char BpTutaWork_size_must_be_0x18[sizeof(BpTutaWork) == 0x18 ? 1 : -1];
 

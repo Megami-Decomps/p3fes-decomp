@@ -17,7 +17,7 @@ typedef struct SflRewardEquipmentRow {
 
 typedef struct SflRewardPaymentOption {
     s16 kind; /* -1 terminates the list; 0 is money and 1 is an item. */
-    s16 reserved;
+    s16 pad_0002;
     union { /* tagged: kind */
         s32 money;
         struct {

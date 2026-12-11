@@ -35,8 +35,7 @@ typedef struct BpeIconChain
 
 typedef struct BpeIconObject
 {
-    u32 unk_00;
-    RwFrame* frame;         /* 0x04 */
+    RwObject object;        /* 0x00. The head of an RpAtomic: parent (+4) is the RwFrame the effect moves */
     u8 pad_08[0x10];
     BpeIconChain* chain;    /* 0x18 */
     u8 pad_1c[0x2c];
@@ -46,14 +45,14 @@ typedef struct BpeIconObject
 /* Plugin data of the icon object (reached through DAT_007ce770). */
 typedef struct BpeIconNode
 {
-    void* matrixSource;     /* 0x00 */
-    u32 vertexCount;        /* 0x04 */
+    void* maxCount;     /* 0x00 */
+    u32 activeCount;        /* 0x04 */
     u8 pad_08[0x38];
     u32 flags;              /* 0x40 */
     u8 pad_44[0x68];
-    u32 unk_ac;             /* 0xac */
-    u32 unk_b0;             /* 0xb0 */
-    u32 unk_b4;             /* 0xb4 */
+    u32 srcBlend;             /* 0xac */
+    u32 dstBlend;             /* 0xb0 */
+    u32 vertexAlphaBlend;             /* 0xb4 */
     u8 pad_b8[8];
     f32 dimensions[2];      /* 0xc0 */
     u8 pad_c8[8];
@@ -63,8 +62,7 @@ typedef struct BpeIconNode
 
 typedef struct BpeCamera
 {
-    u32 unk_00;
-    void* frame;            /* 0x04 */
+    RwObject object;        /* 0x00. The head of the main RwCamera: parent (+4) is its RwFrame */
 } BpeCamera;
 
 typedef struct SflGroundColor
@@ -283,7 +281,7 @@ void sflEffIconDestroy(void* work)
 
     icon = work;
     if (icon->flags & 1) {
-        FUN_004caf80(icon->object->frame);
+        FUN_004caf80(icon->object->object.parent);
         func_00474630(icon->object);
     }
 }
@@ -382,13 +380,13 @@ void sflEffIconBuild(void* work)
     node = BPE_ICON_NODE(icon);
     node->flags |= 0x40000;
     node = BPE_ICON_NODE(icon);
-    printf("sfl_eff: max %d\n", node->matrixSource);
+    printf("sfl_eff: max %d\n", node->maxCount);
     node = BPE_ICON_NODE(icon);
     node->flags |= 0x800000;
-    BPE_ICON_NODE(icon)->vertexCount = 0x80;
-    BPE_ICON_NODE(icon)->unk_b4 = 1;
-    BPE_ICON_NODE(icon)->unk_ac = 3;
-    BPE_ICON_NODE(icon)->unk_b0 = 9;
+    BPE_ICON_NODE(icon)->activeCount = 0x80;
+    BPE_ICON_NODE(icon)->vertexAlphaBlend = 1;
+    BPE_ICON_NODE(icon)->srcBlend = 3;
+    BPE_ICON_NODE(icon)->dstBlend = 9;
     node = BPE_ICON_NODE(icon);
     node->flags |= 0x10000000;
     func_00474640(icon->object, (void**)&local.colors.data, 2, 0x40000000);
@@ -436,7 +434,7 @@ void sflEffIconBuild(void* work)
     }
 
     func_004747f0(icon->object);
-    matrix = RwFrameGetLTM(camera->frame);
+    matrix = RwFrameGetLTM(camera->object.parent);
     local.origin.z = 100.0f;
     local.origin.x = 0.0f;
     local.origin.y = 0.0f;
@@ -476,8 +474,8 @@ void sflEffIconUpdate(void* work)
     if ((~icon->flags & 1) != 0) {
         return;
     }
-    cameraMatrix = RwFrameGetLTM(camera->frame);
-    frame = icon->object->frame;
+    cameraMatrix = RwFrameGetLTM(camera->object.parent);
+    frame = icon->object->object.parent;
     matrix = RwMatrixCreate();
     RwMatrixInvert(matrix, cameraMatrix);
 

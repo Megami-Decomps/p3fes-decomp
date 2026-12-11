@@ -48,7 +48,7 @@ extern u32 btlBossVoiceScene1B4Update(BtlAction* action);
 extern void btlTargetRemoveUnitObstacle(BtlUnit* unit);
 typedef struct BtlBossAnimRecord
 {
-    u16 unk_0;
+    u16 pad_0000;
     BtlActorGeometry bounds;
 } BtlBossAnimRecord;
 extern BtlActorGeometry gBtlBossGeometryChar10dFlagged;
@@ -602,7 +602,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
     switch (btlBossGetEncounterId())
     {
         case BTLENCOUNT_PRIESTESS:
-            if ((action->unk_1a & 1) != 0)
+            if ((action->activeFlags & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
                 if (unit->genus == UNIT_GENUS_EC)
@@ -619,7 +619,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
             }
             return 1;
         case BTLENCOUNT_EMPRESS_EMPEROR:
-            if ((action->unk_1a & 1) != 0)
+            if ((action->activeFlags & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
                 if (unit->genus == UNIT_GENUS_EC)
@@ -636,7 +636,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
             }
             return 1;
         case BTLENCOUNT_HIEROPHANT:
-            if ((action->unk_1a & 1) != 0)
+            if ((action->activeFlags & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
                 if (unit->genus == UNIT_GENUS_EC)
@@ -653,7 +653,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
             }
             return 1;
         case BTLENCOUNT_LOVERS:
-            if ((action->unk_1a & 1) != 0)
+            if ((action->activeFlags & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
                 if (unit->genus == UNIT_GENUS_EC)
@@ -673,7 +673,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
             btlBossOnActionCreate1A4(action);
             return 1;
         case BTLENCOUNT_HERMIT:
-            if ((action->unk_1a & 1) != 0)
+            if ((action->activeFlags & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
                 if (unit->genus == UNIT_GENUS_EC)
@@ -690,7 +690,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
             }
             return 1;
         case BTLENCOUNT_FORTUNE_STRENGTH:
-            if ((action->unk_1a & 1) != 0)
+            if ((action->activeFlags & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
                 if (unit->genus == UNIT_GENUS_EC)
@@ -710,7 +710,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
             btlBossOnActionCreate1A7(action);
             return 1;
         case BTLENCOUNT_HANGED_MAN:
-            if ((action->unk_1a & 1) != 0)
+            if ((action->activeFlags & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
                 if (unit->genus == UNIT_GENUS_EC)
@@ -718,7 +718,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                     switch (unit->charId)
                     {
                         case CHAR_HANGED_MAN:
-                            action->unk_1a &= ~8;
+                            action->activeFlags &= ~8;
                             unit->flags3 |= 0x100;
                             unit->flags3 |= 0x40;
                             unit->flags3 |= 0x400;
@@ -734,7 +734,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
             }
             return 1;
         case BTLENCOUNT_CHIDORI:
-            if ((action->unk_1a & 1) != 0)
+            if ((action->activeFlags & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
                 if (unit->genus == UNIT_GENUS_EC)
@@ -742,7 +742,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                     switch (unit->charId)
                     {
                         case CHAR_CHIDORI:
-                            action->unk_1a |= 0x10;
+                            action->activeFlags |= 0x10;
                             unit->flags3 |= 0x100;
                             unit->flags3 |= 0x40;
                             unit->flags3 |= 0x80;
@@ -758,7 +758,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
             }
             break;
         case BTLENCOUNT_JIN:
-            if ((action->unk_1a & 1) != 0)
+            if ((action->activeFlags & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
                 if (unit->genus == UNIT_GENUS_EC)
@@ -766,7 +766,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                     switch (unit->charId)
                     {
                         case CHAR_JIN_10F:
-                            action->unk_1a |= 0x10;
+                            action->activeFlags |= 0x10;
                             unit->flags3 |= 0x100;
                             unit->flags3 |= 0x40;
                             unit->flags3 |= 0x80;
@@ -782,7 +782,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
             }
             break;
         case BTLENCOUNT_TAKAYA:
-            if ((action->unk_1a & 1) != 0)
+            if ((action->activeFlags & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
                 if (unit->genus == UNIT_GENUS_EC)
@@ -790,7 +790,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                     switch (unit->charId)
                     {
                         case CHAR_TAKAYA_110:
-                            action->unk_1a |= 0x10;
+                            action->activeFlags |= 0x10;
                             unit->flags3 |= 0x100;
                             unit->flags3 |= 0x40;
                             unit->flags3 |= 0x80;
@@ -806,7 +806,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
             }
             break;
         case BTLENCOUNT_NYX_AVATAR:
-            if ((action->unk_1a & 1) != 0)
+            if ((action->activeFlags & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
                 if (unit->genus == UNIT_GENUS_EC)
@@ -890,7 +890,7 @@ void btlBossRegisterVoiceScene(BtlAction* action, u32 phase)
     switch (btlBossGetEncounterId())
     {
         case BTLENCOUNT_EMPRESS_EMPEROR:
-            if ((action->unk_1a & 1) != 0)
+            if ((action->activeFlags & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
                 if (unit->genus == UNIT_GENUS_EC)
@@ -909,7 +909,7 @@ void btlBossRegisterVoiceScene(BtlAction* action, u32 phase)
             }
             break;
         case BTLENCOUNT_CHARIOT_JUSTICE:
-            if ((action->unk_1a & 1) != 0)
+            if ((action->activeFlags & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
                 if (unit->genus == UNIT_GENUS_EC)
@@ -938,7 +938,7 @@ void btlBossRegisterVoiceScene(BtlAction* action, u32 phase)
             }
             break;
         case BTLENCOUNT_FORTUNE_STRENGTH:
-            if ((action->unk_1a & 1) != 0)
+            if ((action->activeFlags & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
                 if (unit->genus == UNIT_GENUS_EC)
@@ -957,7 +957,7 @@ void btlBossRegisterVoiceScene(BtlAction* action, u32 phase)
             }
             break;
         case BTLENCOUNT_TAKAYA_JIN:
-            if ((action->unk_1a & 1) != 0)
+            if ((action->activeFlags & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
                 if (unit->genus == UNIT_GENUS_EC)
@@ -976,7 +976,7 @@ void btlBossRegisterVoiceScene(BtlAction* action, u32 phase)
             }
             break;
         case BTLENCOUNT_HANGED_MAN:
-            if ((action->unk_1a & 1) != 0)
+            if ((action->activeFlags & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
                 if (unit->genus == UNIT_GENUS_EC)
@@ -999,7 +999,7 @@ void btlBossRegisterVoiceScene(BtlAction* action, u32 phase)
             }
             break;
         case BTLENCOUNT_NYX_AVATAR:
-            if ((action->unk_1a & 1) != 0)
+            if ((action->activeFlags & 1) != 0)
             {
                 if (action->unit->genus == UNIT_GENUS_EC && btlVoiceHasQueuedScene() == 0)
                 {
@@ -1017,7 +1017,7 @@ void btlBossRegisterVoiceScene(BtlAction* action, u32 phase)
         case BTLENCOUNT_AKIHIKO_KEN:
         case BTLENCOUNT_JUNPEI_KOROMARU:
         case BTLENCOUNT_YUKARI_MITSURU:
-            if ((action->unk_1a & 1) != 0)
+            if ((action->activeFlags & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
                 if (unit->genus == UNIT_GENUS_EC)
@@ -1040,7 +1040,7 @@ void btlBossRegisterVoiceScene(BtlAction* action, u32 phase)
             }
             break;
         case BTLENCOUNT_EREBUS:
-            if ((action->unk_1a & 1) != 0)
+            if ((action->activeFlags & 1) != 0)
             {
                 BtlUnit* unit = action->unit;
                 if (unit->genus == UNIT_GENUS_EC)
@@ -1869,7 +1869,7 @@ u32 btlBossGetSkillFormationSlots(BtlAction* action, struct BtlFormationState** 
     switch (encounterId)
     {
     case BTLENCOUNT_TAKAYA_JIN:
-        if ((action->unk_1a & 1) == 0)
+        if ((action->activeFlags & 1) == 0)
             caseResult = 0;
         else
         {
@@ -1895,7 +1895,7 @@ u32 btlBossGetSkillFormationSlots(BtlAction* action, struct BtlFormationState** 
         result = caseResult;
         break;
     case BTLENCOUNT_CHIDORI:
-        if ((action->unk_1a & 1) == 0)
+        if ((action->activeFlags & 1) == 0)
             caseResult = 0;
         else
         {
@@ -1920,7 +1920,7 @@ u32 btlBossGetSkillFormationSlots(BtlAction* action, struct BtlFormationState** 
         result = caseResult;
         break;
     case BTLENCOUNT_JIN:
-        if ((action->unk_1a & 1) == 0)
+        if ((action->activeFlags & 1) == 0)
             caseResult = 0;
         else
         {
@@ -1945,7 +1945,7 @@ u32 btlBossGetSkillFormationSlots(BtlAction* action, struct BtlFormationState** 
         result = caseResult;
         break;
     case BTLENCOUNT_TAKAYA:
-        if ((action->unk_1a & 1) == 0)
+        if ((action->activeFlags & 1) == 0)
             caseResult = 0;
         else
         {
@@ -1970,7 +1970,7 @@ u32 btlBossGetSkillFormationSlots(BtlAction* action, struct BtlFormationState** 
         result = caseResult;
         break;
     case BTLENCOUNT_ELIZABETH:
-        if ((action->unk_1a & 1) == 0)
+        if ((action->activeFlags & 1) == 0)
             caseResult = 0;
         else
         {
@@ -1995,7 +1995,7 @@ u32 btlBossGetSkillFormationSlots(BtlAction* action, struct BtlFormationState** 
         result = caseResult;
         break;
     case BTLENCOUNT_METIS:
-        if ((action->unk_1a & 1) == 0)
+        if ((action->activeFlags & 1) == 0)
             caseResult = 0;
         else
         {
@@ -2020,7 +2020,7 @@ u32 btlBossGetSkillFormationSlots(BtlAction* action, struct BtlFormationState** 
         result = caseResult;
         break;
     case BTLENCOUNT_UNKNOWN_1B0:
-        if ((action->unk_1a & 1) == 0)
+        if ((action->activeFlags & 1) == 0)
             caseResult = 0;
         else
         {
@@ -2047,7 +2047,7 @@ u32 btlBossGetSkillFormationSlots(BtlAction* action, struct BtlFormationState** 
     case BTLENCOUNT_AKIHIKO_KEN:
     case BTLENCOUNT_JUNPEI_KOROMARU:
     case BTLENCOUNT_YUKARI_MITSURU:
-        if ((action->unk_1a & 1) == 0)
+        if ((action->activeFlags & 1) == 0)
             caseResult = 0;
         else
         {
@@ -2097,7 +2097,7 @@ struct BtlFormationState* btlBossGetPersonaFormation(BtlAction* action)
     switch (encounterId)
     {
     case BTLENCOUNT_ELIZABETH:
-        if ((action->unk_1a & 1) == 0)
+        if ((action->activeFlags & 1) == 0)
             caseResult = 0;
         else
         {
@@ -2119,7 +2119,7 @@ struct BtlFormationState* btlBossGetPersonaFormation(BtlAction* action)
         result = caseResult;
         break;
     case BTLENCOUNT_UNKNOWN_1B0:
-        if ((action->unk_1a & 1) == 0)
+        if ((action->activeFlags & 1) == 0)
             caseResult = 0;
         else
         {
@@ -2160,7 +2160,7 @@ struct BtlFormationState* btlBossGetSkillFormation(BtlAction* action)
     switch (encounterId)
     {
     case BTLENCOUNT_NYX:
-        if ((action->unk_1a & 1) == 0)
+        if ((action->activeFlags & 1) == 0)
             caseResult = 0;
         else
         {
@@ -2177,7 +2177,7 @@ struct BtlFormationState* btlBossGetSkillFormation(BtlAction* action)
         result = caseResult;
         break;
     case BTLENCOUNT_EREBUS:
-        if ((action->unk_1a & 1) == 0)
+        if ((action->activeFlags & 1) == 0)
             caseResult = 0;
         else
         {
@@ -2215,7 +2215,7 @@ struct BtlFormationState* btlBossGetAttackFormation(BtlAction* action)
     switch (encounterId)
     {
     case BTLENCOUNT_NYX_AVATAR:
-        if ((action->unk_1a & 1) == 0)
+        if ((action->activeFlags & 1) == 0)
             caseResult = 0;
         else
         {
@@ -2499,7 +2499,7 @@ void btlBossOnActionIdle(BtlAction* action)
     switch (gBtl->startInfo.enmUnits->encountId)
     {
     case BTLENCOUNT_TAKAYA_JIN:
-        if ((action->unk_1a & 1) != 0)
+        if ((action->activeFlags & 1) != 0)
         {
             data = action->unit;
             if (data->genus == UNIT_GENUS_EC)
@@ -2517,7 +2517,7 @@ void btlBossOnActionIdle(BtlAction* action)
         }
         break;
     case BTLENCOUNT_CHIDORI:
-        if ((action->unk_1a & 1) != 0)
+        if ((action->activeFlags & 1) != 0)
         {
             data = action->unit;
             if (data->genus == UNIT_GENUS_EC)
@@ -2534,7 +2534,7 @@ void btlBossOnActionIdle(BtlAction* action)
         }
         break;
     case BTLENCOUNT_JIN:
-        if ((action->unk_1a & 1) != 0)
+        if ((action->activeFlags & 1) != 0)
         {
             data = action->unit;
             if (data->genus == UNIT_GENUS_EC)
@@ -2551,7 +2551,7 @@ void btlBossOnActionIdle(BtlAction* action)
         }
         break;
     case BTLENCOUNT_TAKAYA:
-        if ((action->unk_1a & 1) != 0)
+        if ((action->activeFlags & 1) != 0)
         {
             data = action->unit;
             if (data->genus == UNIT_GENUS_EC)
@@ -2568,7 +2568,7 @@ void btlBossOnActionIdle(BtlAction* action)
         }
         break;
     case BTLENCOUNT_ELIZABETH:
-        if ((action->unk_1a & 1) != 0)
+        if ((action->activeFlags & 1) != 0)
         {
             data = action->unit;
             if (data->genus == UNIT_GENUS_EC)
@@ -2585,7 +2585,7 @@ void btlBossOnActionIdle(BtlAction* action)
         }
         break;
     case BTLENCOUNT_METIS:
-        if ((action->unk_1a & 1) != 0)
+        if ((action->activeFlags & 1) != 0)
         {
             data = action->unit;
             if (data->genus == UNIT_GENUS_EC)
@@ -2602,7 +2602,7 @@ void btlBossOnActionIdle(BtlAction* action)
         }
         break;
     case BTLENCOUNT_UNKNOWN_1B0:
-        if ((action->unk_1a & 1) != 0)
+        if ((action->activeFlags & 1) != 0)
         {
             data = action->unit;
             if (data->genus == UNIT_GENUS_EC)
@@ -2621,7 +2621,7 @@ void btlBossOnActionIdle(BtlAction* action)
     case BTLENCOUNT_AKIHIKO_KEN:
     case BTLENCOUNT_JUNPEI_KOROMARU:
     case BTLENCOUNT_YUKARI_MITSURU:
-        if ((action->unk_1a & 1) != 0)
+        if ((action->activeFlags & 1) != 0)
         {
             data = action->unit;
             if (data->genus == UNIT_GENUS_EC)
@@ -2900,16 +2900,6 @@ u32 btlBossIsErebusSingleTargetSpecial(BtlCamera* camera)
 
 
 
-/* Native Im2D vertex stride is 0x40. */
-typedef struct BtlBossScreenVertex {
-  f32 x, y, z;
-  u32 unkC;
-  f32 u, v;
-  f32 reciprocalDepth;
-  u32 unk1C;
-  f32 red, green, blue, alpha;
-  u8 pad30[0x10];
-} BtlBossScreenVertex;
 
 /* RenderWare raster prefix and camera clip distances used by the screen texture draw. */
 typedef struct BtlBossRaster {
@@ -2917,7 +2907,7 @@ typedef struct BtlBossRaster {
   s32 width, height;
 } BtlBossRaster;
 typedef struct BtlBossCamera {
-  u32 unk0;
+  u32 pad_0000;
   u8* frame;
   u8 pad8[0x58];
   s32 raster;
@@ -2936,7 +2926,7 @@ typedef struct BtlBossCamera {
 void btlScreenFadeDrawQuad(float scale, const RwRGBA* color, s32 blendMode, s32 testMode, RwTextureFilterMode textureFilter)
 {
   struct {
-    BtlBossScreenVertex vertices[4];
+    RwIm2DVertex vertices[4];
   } work;
   f32 sx;
   f32 sy;
@@ -2992,47 +2982,47 @@ void btlScreenFadeDrawQuad(float scale, const RwRGBA* color, s32 blendMode, s32 
   RpSkyRenderStateSet(3, (void*)testMode);
   z = RwIm2DGetFarScreenZ();
   inv = 1.0f / ((BtlBossCamera*)cam)->farPlane;
-  work.vertices[0].x = x0;
-  work.vertices[0].y = y0;
-  work.vertices[0].z = z;
-  work.vertices[0].red = (f32)(u32)color->r;
-  work.vertices[0].green = (f32)(u32)color->g;
-  work.vertices[0].blue = (f32)(u32)color->b;
-  work.vertices[0].alpha = (f32)(u32)color->a;
-  work.vertices[0].reciprocalDepth = inv;
-  work.vertices[0].u = 0.0f;
-  work.vertices[0].v = 0.0f;
-  work.vertices[1].x = x0;
-  work.vertices[1].y = y1;
-  work.vertices[1].z = z;
-  work.vertices[1].red = (f32)(u32)color->r;
-  work.vertices[1].green = (f32)(u32)color->g;
-  work.vertices[1].blue = (f32)(u32)color->b;
-  work.vertices[1].alpha = (f32)(u32)color->a;
-  work.vertices[1].reciprocalDepth = inv;
-  work.vertices[1].u = 0.0f;
-  work.vertices[1].v = sy;
-  work.vertices[2].x = x1;
-  work.vertices[2].y = y0;
-  work.vertices[2].z = z;
-  work.vertices[2].red = (f32)(u32)color->r;
-  work.vertices[2].green = (f32)(u32)color->g;
-  work.vertices[2].blue = (f32)(u32)color->b;
-  work.vertices[2].alpha = (f32)(u32)color->a;
-  work.vertices[2].reciprocalDepth = inv;
-  work.vertices[2].u = sx;
-  work.vertices[2].v = 0.0f;
-  work.vertices[3].x = x1;
-  work.vertices[3].y = y1;
-  work.vertices[3].z = z;
-  work.vertices[3].red = (f32)(u32)color->r;
-  work.vertices[3].green = (f32)(u32)color->g;
-  work.vertices[3].blue = (f32)(u32)color->b;
-  work.vertices[3].alpha = (f32)(u32)color->a;
-  work.vertices[3].reciprocalDepth = inv;
-  work.vertices[3].u = sx;
-  work.vertices[3].v = sy;
-  RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex*)work.vertices, 4);
+  work.vertices[0].u.els.scrVertex.x = x0;
+  work.vertices[0].u.els.scrVertex.y = y0;
+  work.vertices[0].u.els.scrVertex.z = z;
+  work.vertices[0].u.els.color.r = (f32)(u32)color->r;
+  work.vertices[0].u.els.color.g = (f32)(u32)color->g;
+  work.vertices[0].u.els.color.b = (f32)(u32)color->b;
+  work.vertices[0].u.els.color.a = (f32)(u32)color->a;
+  work.vertices[0].u.els.recipZ = inv;
+  work.vertices[0].u.els.u = 0.0f;
+  work.vertices[0].u.els.v = 0.0f;
+  work.vertices[1].u.els.scrVertex.x = x0;
+  work.vertices[1].u.els.scrVertex.y = y1;
+  work.vertices[1].u.els.scrVertex.z = z;
+  work.vertices[1].u.els.color.r = (f32)(u32)color->r;
+  work.vertices[1].u.els.color.g = (f32)(u32)color->g;
+  work.vertices[1].u.els.color.b = (f32)(u32)color->b;
+  work.vertices[1].u.els.color.a = (f32)(u32)color->a;
+  work.vertices[1].u.els.recipZ = inv;
+  work.vertices[1].u.els.u = 0.0f;
+  work.vertices[1].u.els.v = sy;
+  work.vertices[2].u.els.scrVertex.x = x1;
+  work.vertices[2].u.els.scrVertex.y = y0;
+  work.vertices[2].u.els.scrVertex.z = z;
+  work.vertices[2].u.els.color.r = (f32)(u32)color->r;
+  work.vertices[2].u.els.color.g = (f32)(u32)color->g;
+  work.vertices[2].u.els.color.b = (f32)(u32)color->b;
+  work.vertices[2].u.els.color.a = (f32)(u32)color->a;
+  work.vertices[2].u.els.recipZ = inv;
+  work.vertices[2].u.els.u = sx;
+  work.vertices[2].u.els.v = 0.0f;
+  work.vertices[3].u.els.scrVertex.x = x1;
+  work.vertices[3].u.els.scrVertex.y = y1;
+  work.vertices[3].u.els.scrVertex.z = z;
+  work.vertices[3].u.els.color.r = (f32)(u32)color->r;
+  work.vertices[3].u.els.color.g = (f32)(u32)color->g;
+  work.vertices[3].u.els.color.b = (f32)(u32)color->b;
+  work.vertices[3].u.els.color.a = (f32)(u32)color->a;
+  work.vertices[3].u.els.recipZ = inv;
+  work.vertices[3].u.els.u = sx;
+  work.vertices[3].u.els.v = sy;
+  RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, work.vertices, 4);
   RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
 }
 #pragma pop

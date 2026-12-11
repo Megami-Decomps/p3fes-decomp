@@ -12,14 +12,14 @@ typedef struct BpResWork
     u32 requestFlags;       // 0x00
     u32 destroyFlags;       // 0x04
     HCdvd* bpAllCdvd;       // 0x08
-    u32 unk_0c;             // 0x0c
+    u32 pad_000c;             // 0x0c
     void* textures[7];      // 0x10
-    s32 unk_2c[3];          // 0x2c
+    s32 unused002c[3]; // 0x2c. written only by bpResRequestPanelArchive (cleared, one word per active party member); nothing reads it
     void* partyTextures[3]; // 0x38
     s32 partyIdx;           // 0x44
     s32 partyIds[3];        // 0x48
     void* buffers[6];       // 0x54
-    u32 unk_6c;             // 0x6c
+    u32 unused006c; // 0x6c. written only by bpRes0021bb00 (the intro mode that bpRootSetIntroMode also keeps in BpRootWork.introMode); its apparent getter returns the constant 0
     HCdvd* tmxCdvd;         // 0x70
     RwRaster* tmxRaster;    // 0x74
     void* subBuffers[3];    // 0x78

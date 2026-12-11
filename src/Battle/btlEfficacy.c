@@ -52,12 +52,22 @@ typedef u8 bool;
 #define true 1
 #endif
 
-/* One 12-byte directory entry of the preload archive. */
+/* One 12-byte directory entry of the loaded battle sound bank (a BVP support-voice archive). In the 3 banks bytes 0 and 1 are 0 or 1 and
+ * bytes 2-3 are always 0; offset + size stays below the next entry's offset (records are 16-byte aligned). */
 typedef struct BtlPreloadEntry
 {
-    u32 unk_00;
+    union
+    {
+        struct
+        {
+            u8 skipInBossFight; // 0x00. btlSoundRequestRecord drops the record in the BTLENCOUNT_FLAG_1000 (boss) encounters
+            u8 skipInDuoFight;  // 0x01. ... and, when datGetScenarioMode() is nonzero, in the three duo-fight encounters (Akihiko + Ken, Junpei + Koromaru, Yukari + Mitsuru)
+        };
+        u16 flags; // 0x00. retail reads the byte pair as one halfword (lhu, sra 8), so the u16 view stays
+    };
+    u16 pad_0002;
     u32 offset; // 0x04. From the start of the archive
-    u32 unk_08;
+    u32 size;   // 0x08. Length of the record
 } BtlPreloadEntry;
 typedef struct BtlTargetActionWork
 {
@@ -218,7 +228,7 @@ typedef struct BtlTargetNeighborNode {
     u8 pad00[8];
     f32 x;           /* 0x08 */
     f32 z;           /* 0x0c */
-    f32 unk10;
+    f32 nextCornerWord;
     f32 active;      /* 0x14 */
     f32 clearance;   /* 0x18 */
     u8 pad1c[0x130 - 0x1c];
@@ -254,7 +264,7 @@ typedef struct BtlTargetNeighborWorld {
 #pragma opt_loop_invariants reset
 
 /* Caveats:
- * - gBtl, (-0.7f), and DAT_006978c0 are raw retail globals; no stable named API was established.
+ * - gBtl, (-0.7f), and gBtlObstacleCornerDirs are raw retail globals; no stable named API was established.
  * - FUN_002d2470, btlTargetIsLinkBlocked, and FUN_004C6B20 are raw helper declarations; FUN_004C6B20 is the retail 2-D normalize helper.
  */
 /* View of the BtlAction fields from resultCount (0xC8) that the resolution clear touches. */
@@ -295,14 +305,14 @@ void btlTargetAddEnemyRewards(BtlAction *action)
     extern f32 K_FldDungeon_GetExpMultiplier(void);
     BtlUnit *unit;
 
-    if ((action->unk_1a & 1) != 0)
+    if ((action->activeFlags & 1) != 0)
     {
         unit = action->unit;
         if (unit->genus == UNIT_GENUS_EC)
         {
             s32 outFlag;
             K_ASSERT(unit->charId < 0x150, 0x37e);
-            if ((action->unk_1a & 0x20) == 0)
+            if ((action->activeFlags & 0x20) == 0)
             {
                 u32 rawValue;
                 f32 expMultiplier;
@@ -310,7 +320,7 @@ void btlTargetAddEnemyRewards(BtlAction *action)
                 u32 amount;
                 u16 personaId;
                 int found;
-                action->unk_1a |= 0x20;
+                action->activeFlags |= 0x20;
                 rawValue = datCalcGetEnemyExperience(unit->datUnit);
                 expMultiplier = K_FldDungeon_GetExpMultiplier();
                 value = (f32)rawValue;
@@ -414,7 +424,7 @@ u32 btlTargetUpdateResultPacket(void *packetWork)
     u32 oldLowHp;
     u32 oldDown;
 
-    if ((action->unk_1a & 1) == 0)
+    if ((action->activeFlags & 1) == 0)
         return 1;
     unit = action->unit;
     oldDead = datCalcIsDead(unit->datUnit, 0);
@@ -1284,8 +1294,8 @@ s32 btlEfficacyGetResultIndexOnEnemiesLeft(BtlAction* action)
         return -1;
     }
     count = btlTargetCountUnitsWithoutBadStatus(2, UNIT_BADSTATUS_DEAD) & 0xffff;
-    wasSet = (action->unk_1a & 0x40) != 0;
-    action->unk_1a |= 0x40;
+    wasSet = (action->activeFlags & 0x40) != 0;
+    action->activeFlags |= 0x40;
     switch (action->unit->charId) {
     case PC_HERO:
         level = action->oneMoreCount;
@@ -2602,28 +2612,10 @@ u32 btlEfficacyGetResultIndexForNyxSceneCue(u32 first, u32 command, u32 third, u
     return command;
 }
 
-/* 0xc-byte record of the loaded battle effect resource, indexed by the effect handler's result. */
-typedef struct BtlEffectResultRecord
-{
-    union
-    {
-        u8 unk_00;
-        u16 flags;
-    };
-    u8 unk_02[10];
-} BtlEffectResultRecord;
-
-/* 0x1c-byte record per encounter, indexed by the start info's encounter id. */
-typedef struct BtlEncountEffectInfo
-{
-    u32 flags; // 0x00
-    u8 unk_04[0x18];
-} BtlEncountEffectInfo;
-
 // FUN_002DAA20
 s32 btlSoundRequestRecord(BtlAction* action, u16 eventId, s32 eventArgument, s32 eventArgument2, s32 flags)
 {
-    BtlEncountEffectInfo* effectInfo;
+    BtlEncountTable* effectInfo;
     BtlTargetEffectFn effect;
     s32 result;
 
@@ -2631,7 +2623,7 @@ s32 btlSoundRequestRecord(BtlAction* action, u16 eventId, s32 eventArgument, s32
     {
         return 1;
     }
-    if (gBtl->preloadResult != 0)
+    if (gBtl->soundRecordState != 0)
     {
         return 0;
     }
@@ -2639,17 +2631,17 @@ s32 btlSoundRequestRecord(BtlAction* action, u16 eventId, s32 eventArgument, s32
     {
         return 1;
     }
-    if ((flags & 6) == 0 && (gBtl->preloadFlags & 1) != 0)
+    if ((flags & 6) == 0 && (gBtl->soundRecordFlags & 1) != 0)
     {
         return 1;
     }
 
-    effectInfo = &((BtlEncountEffectInfo*)gEncountTbl)[gBtl->startInfo.enmUnits->encountId];
+    effectInfo = &gEncountTbl[gBtl->startInfo.enmUnits->encountId];
     if (eventId != 0x1f && (effectInfo->flags & BTLENCOUNT_FLAG_NO_SUPPORT_VOICE) != 0)
     {
         return 1;
     }
-    if ((gBtl->preloadFlags & 1) != 0)
+    if ((gBtl->soundRecordFlags & 1) != 0)
     {
         if ((s32)gBtl->preloadSlots[0].slot == (s32)eventId)
         {
@@ -2673,7 +2665,7 @@ s32 btlSoundRequestRecord(BtlAction* action, u16 eventId, s32 eventArgument, s32
     }
 
     if ((effectInfo->flags & BTLENCOUNT_FLAG_1000) != 0 &&
-        ((BtlEffectResultRecord*)gBtl->soundBankCdvd->fileMemory)[(u16)result].unk_00 != 0)
+        ((BtlPreloadEntry*)gBtl->soundBankCdvd->fileMemory)[(u16)result].skipInBossFight != 0)
     {
         return 1;
     }
@@ -2687,7 +2679,7 @@ s32 btlSoundRequestRecord(BtlAction* action, u16 eventId, s32 eventArgument, s32
         case BTLENCOUNT_YUKARI_MITSURU:
             {
                 /* retail reads the pair as one halfword (lhu, sra 8, andi 0xffff) */
-                u16 mode = ((BtlEffectResultRecord*)gBtl->soundBankCdvd->fileMemory)[(u16)result].flags >> 8;
+                u16 mode = ((BtlPreloadEntry*)gBtl->soundBankCdvd->fileMemory)[(u16)result].flags >> 8;
 
                 if (mode != 0)
                 {
@@ -2722,7 +2714,7 @@ void btlSoundUpdateRecordRequest(void)
     s32 offset;
     u32 randomValue;
     u16 mode;
-    mode = gBtl->preloadResult;
+    mode = gBtl->soundRecordState;
     switch (mode) {
     case 0:
         break;
@@ -2731,7 +2723,7 @@ void btlSoundUpdateRecordRequest(void)
             gBtl->preloadSlots[2].delayFrames = gBtl->preloadSlots[2].delayFrames - 1;
             break;
         }
-        gBtl->preloadResult = 2;
+        gBtl->soundRecordState = 2;
     case 2:
         /* The loaded sound bank is a byte stream.  Its entry table sits at the
          * start and names each record's byte offset. */
@@ -2744,14 +2736,14 @@ void btlSoundUpdateRecordRequest(void)
         fclMiscQueueRequest(gBtl->soundBank, randomValue, 0, 0);
         gBtl->preloadSlots[0].id = gBtl->preloadSlots[1].id;
         gBtl->preloadSlots[0].slot = gBtl->preloadSlots[1].slot;
-        gBtl->preloadFlags |= 1;
-        gBtl->preloadResult = 0;
+        gBtl->soundRecordFlags |= 1;
+        gBtl->soundRecordState = 0;
         break;
     default:
         break;
     }
     if (fclMiscGetRecordCount() == 0)
-        gBtl->preloadFlags &= (u16)~1;
+        gBtl->soundRecordFlags &= (u16)~1;
 }
 
 /* measured: btlActionUpdateTurnTimers nd 22 -> 0; keep the battle base staged before
@@ -3060,8 +3052,8 @@ u32 btlTargetUpdateTargetPacket(void* workData)
     }
     result = work->result;
     if (result == 1 && (work->mode & 1) != 0 &&
-        ((gBtl->preloadFlags & 1) != 0 ||
-         gBtl->preloadResult != 0))
+        ((gBtl->soundRecordFlags & 1) != 0 ||
+         gBtl->soundRecordState != 0))
     {
         result = 0;
     }
@@ -3138,8 +3130,8 @@ void btlEfficacyReset(void)
     gBtl->preloadSlots[1].slot = empty;
     gBtl->preloadSlots[2].id = empty;
     gBtl->preloadSlots[2].slot = empty;
-    gBtl->preloadResult = 0;
-    gBtl->preloadFlags = 0;
+    gBtl->soundRecordState = 0;
+    gBtl->soundRecordFlags = 0;
     gBtl->soundBank = 6;
     gBtl->preloadSlots[2].delayFrames = 0;
 }
@@ -3160,7 +3152,7 @@ void btlReleaseSoundBank(void)
         gBtl->soundBankCdvd = NULL;
         gBtl->flags &= 0xfeffffff;
     }
-    gBtl->preloadFlags &= (u16)~1;
+    gBtl->soundRecordFlags &= (u16)~1;
     fclMiscSetDoneFlag();
 }
 
@@ -3169,7 +3161,7 @@ u32 btlSoundArmRecordRequest(u16 first, u32 second)
 {
     u32 result;
     Battle* btl = gBtl;
-    if ((btl->preloadFlags & 1) != 0)
+    if ((btl->soundRecordFlags & 1) != 0)
     {
         if (btl->preloadSlots[0].id == second)
         {
@@ -3184,14 +3176,14 @@ u32 btlSoundArmRecordRequest(u16 first, u32 second)
     btl = gBtl;
     btl->preloadSlots[1].id = second;
     result = 1;
-    gBtl->preloadResult = (u16)result;
+    gBtl->soundRecordState = (u16)result;
     return result;
 }
 
 // FUN_002dba60
 u32 btlSoundIsRecordPlaying(void)
 {
-    return (gBtl->preloadFlags & 1) != 0;
+    return (gBtl->soundRecordFlags & 1) != 0;
 }
 
 
@@ -3203,8 +3195,8 @@ void btlSoundStopRecord(void)
 {
     fclMiscPruneRequests();
     fclMiscCancelActiveMessage();
-    gBtl->preloadResult = 0;
-    gBtl->preloadFlags &= (u16)~1;
+    gBtl->soundRecordState = 0;
+    gBtl->soundRecordFlags &= (u16)~1;
 }
 
 // FUN_002dbac0
@@ -3212,7 +3204,7 @@ void btlSoundCloseRecord(void)
 {
     fclMiscPruneRequests();
     fclMiscCloseActiveHandle();
-    gBtl->preloadResult = 0;
-    gBtl->preloadFlags &= (u16)~1;
+    gBtl->soundRecordState = 0;
+    gBtl->soundRecordFlags &= (u16)~1;
 }
 #pragma opt_loop_invariants reset

@@ -13,7 +13,7 @@ typedef struct BrpResourceEntry
 /* Header of the persona-grow resource pack brpRootLoadResources reads (op_fade_mid.h): a count of 3 entries (0: result data, 1 and 2: the two icon textures). */
 typedef struct BrpResourceHeader
 {
-    u8 unk0[4];
+    u8 pad_0000[4];
     u16 count;
     u16 pad6;
     BrpResourceEntry entries[3];

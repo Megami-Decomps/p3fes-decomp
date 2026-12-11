@@ -51,10 +51,10 @@ typedef struct BrRootWork
     u32 selection;                // 0x0014
     KwlnTask* childTasks[4];      // 0x0018
     u32 subState28;               // 0x0028
-    u8 unk_002c[0x0c];            // 0x002c
+    u8 pad_002c[0x0c];            // 0x002c
     u32 subState38;               // 0x0038
     u32 subMode3c;                // 0x003c
-    u8 unk_0040[0x54];            // 0x0040
+    u8 pad_0040[0x54];            // 0x0040
     KwlnTask* cardTask;           // 0x0094
     BrRootEntry entries[3];       // 0x0098
     u32 entryCount;               // 0x00b0
@@ -63,7 +63,7 @@ typedef struct BrRootWork
     s32 oldLevel;                 // 0x00bc
     s32 newLevel;                 // 0x00c0
     s32 learnedSkillIdx;          // 0x00c4
-    u8 unk_00c8[0x0c];            // 0x00c8
+    u8 pad_00c8[0x0c];            // 0x00c8
     u16 learnedPersonaIds[12];    // 0x00d4
     s32 learnedPersonaCount;      // 0x00ec
     u16 resultIds[12];            // 0x00f0
@@ -73,7 +73,7 @@ typedef struct BrRootWork
     u32 partyCount;               // 0x0118
     s32 expScaleMode;             // 0x011c
     BrCardSetupParams cardParams; // 0x0120
-    u8 unk_0134[0x0c];            // 0x0134
+    u8 pad_0134[0x0c];            // 0x0134
     u16 sixthPersonaSkills[8];    // 0x0140
     s32 sixthPersonaSkillCount;   // 0x0150
     s32 sixthPersonaSkillIdx;     // 0x0154
@@ -94,10 +94,10 @@ typedef struct BrRootWork
     u8 pad_6a0c[4];               // 0x6a0c
     BrpParamWork param;           // 0x6a10 (brpParamInit)
     u32 nextMode;                 // 0xa680
-    u8 unk_a684[0x0c];            // 0xa684
+    u8 pad_a670[0x0c];            // 0xa670
     RwIm2DVertex drawQuad[4];     // 0xa690
     s32 waitTimer;                // 0xa790
-    u8 unk_a794[0x0c];            // 0xa794
+    u8 pad_a780[0x0c];            // 0xa780
 } BrRootWork;
 
 typedef char BrRootWork_size_must_be_0xa7a0[sizeof(BrRootWork) == 0xa7a0 ? 1 : -1];

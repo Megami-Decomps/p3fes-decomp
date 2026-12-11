@@ -9,8 +9,8 @@ typedef struct BppMainEntry
 {
     u32 flags;          // 0x000
     u16 pcId;           // 0x004
-    u16 unk_006;        // 0x006
-    u8  unk_008[8];     // 0x008
+    u16 pad_0006;        // 0x006
+    u8  pad_0008[8];     // 0x008
     s32 lastHp;        // 0x010. HP the panel last showed; bppMainUpdate calls bppPanelSetHp when datGetHp differs, -1 forces a refresh
     s32 lastSp;        // 0x014. SP the panel last showed (bppPanelSetSp)
     s32 lastBadStatus;        // 0x018. Bad-status word the panel last showed (bppPanelSetBadStatus)
@@ -23,15 +23,15 @@ typedef char BppMainEntry_size_must_be_0x1690[sizeof(BppMainEntry) == 0x1690 ? 1
 typedef struct BppMainWork
 {
     u32 flags;                // 0x0000
-    u8  unk_0004[0x0c];       // 0x0004
+    u8  pad_0004[0x0c];       // 0x0004
     BppMainEntry entries[4];  // 0x0010
     s32 entryCount;           // 0x5a50
     u32 selectedId;           // 0x5a54. Selected BtlUnit id
     u16 selectedDatId;        // 0x5a58. Selected DatUnit id
-    u16 unk_5a5a;             // 0x5a5a
+    u16 pad_5a5a;             // 0x5a5a
     s32 transition;           // 0x5a5c
     s32 duration;             // 0x5a60
-    u8  unk_5a64[0x0c];       // 0x5a64. Pads the area to 0x5a70, the size BpRootWork reserves
+    u8  pad_5a64[0x0c];       // 0x5a64. Pads the area to 0x5a70, the size BpRootWork reserves
 } BppMainWork;
 typedef char BppMainWork_size_must_be_0x5a70[sizeof(BppMainWork) == 0x5a70 ? 1 : -1];
 

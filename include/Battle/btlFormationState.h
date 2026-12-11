@@ -25,7 +25,7 @@ struct BtlFormationEffectParams {
     u8 type;                   /* 0x00. BtlFormationPlaceType */
     u8 pad01[3];
     u16 jointIndex;            /* 0x04. Joint of the unit's model (or weapon) the effect follows */
-    u16 unk_06;                /* 0x06. Nonzero: placed every frame */
+    u16 placeHalfChance;                /* 0x06. 0: placed every frame; nonzero: re-placed only when the packet's one-time roll is 50 or more and no placement flag 0x1e is set (btlFormationUpdateEntryEffects) */ // Provisional name: whether an entry that is not re-placed is hidden or left at its spawn position
     u32 startFrame;            /* 0x08. The entry starts once the packet's counter passes it */
     u8 pad0c[4];
 };
@@ -61,11 +61,12 @@ typedef struct BtlFormationList {
   u32 unk_00;                 // 0x00
   u32 duration;               // 0x04
   u16 count;                  // 0x08. Entries in use
-  u8 unk_0a[6];
+  u16 pad_000a;               // 0x0a. Zero in all 138 lists of the 69 BED files
+  u32 unk_000c;               // 0x0c. Read through BtlFormationResourceBlock.unk14
   u8 fadeMode;                // 0x10. Nonzero: effects fade in with the unit's reach; 1 uses the source unit
-  u8 unk_11[3];
+  u8 pad_0011[3];
   BtlFormationResourceEntry entries[31]; // 0x14
-  u8 unk_2fc[0x18];
+  u8 unused02fc[0x18]; // 0x2fc. BED file data (the 32nd entry slot {0xfe, 0 x15} and 8 zero bytes in all 138 lists), never read: the entry loops stop at entryCount
 } BtlFormationList;
 typedef char BtlFormationListSizeCheck[(sizeof(BtlFormationList) == 0x314) ? 1 : -1];
 /* Loaded formation resource (0x638 bytes): two 0x314-byte effect blocks, then the load flags
@@ -75,7 +76,7 @@ typedef struct BtlFormationState {
   union { /* tagged: flags */
     BtlFormationResourceBlock blocks[2];  // 0x00
     struct {
-      u8 unk_00[8];
+      char magic[8];                      // 0x00. "BED400\0\0" in all 69 BED files; copied with the file head
       BtlFormationList lists[2];          // 0x08. The same bytes, seen from their timing words
     };
   };

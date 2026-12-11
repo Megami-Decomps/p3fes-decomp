@@ -44,14 +44,6 @@ typedef struct SflGroundColor
     u8 b;
     u8 a;
 } SflGroundColor;
-typedef struct SflGroundViewport
-{
-    s32 parent;
-    s32 cpPixels;
-    s32 palette;
-    s32 width;
-    s32 height;
-} SflGroundViewport;
 /* The screen vertex (0x40 bytes) is the RenderWare 2D vertex; a sprite is four of them. */
 typedef RwIm2DVertex SflGroundVertex;
 
@@ -1039,7 +1031,7 @@ u32 sflGroundIsBannerPhaseActive(void)
 // FUN_0023C3A0
 void sflGroundInitBanner(SflGroundBanner* banner)
 {
-    SflGroundViewport* viewport;
+    RwRaster* viewport;
     f32 cameraScale;
     f32 width;
     f32 height;
@@ -1336,7 +1328,7 @@ u32 sflGroundIsLastChanceRibbonsActive(void)
 void sflGroundStartFlash(void)
 {
     SflGroundWork* work;
-    SflGroundViewport* viewport;
+    RwRaster* viewport;
     f32 width;
     f32 height;
     f32 rect[4];
@@ -1382,7 +1374,7 @@ void sflGroundStartBackdrop(void)
 void sflGroundInitParticles(void)
 {
     SflGroundWork* work;
-    SflGroundViewport* viewport;
+    RwRaster* viewport;
     f32 width;
     f32 height;
     f32 rect0;
@@ -1433,7 +1425,7 @@ void sflGroundInitParticles(void)
 void sflGroundInitBackground(void)
 {
     SflGroundWork* work;
-    SflGroundViewport* viewport;
+    RwRaster* viewport;
     f32 cameraScale;
     f32 width;
     f32 height;

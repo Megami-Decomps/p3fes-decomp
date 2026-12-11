@@ -43,8 +43,7 @@ extern u32 func_00524388(const char* text);
 extern u32 func_0053c268(s32 channel);
 extern void H_Cdvd_StartAfsLoad(void* source, const char* path, s32 flags, void* callback);
 extern s32 gBtlCharEventFlagIds[];
-extern s32 DAT_007CE4FC;
-extern s32 iGpffffb80c;
+extern s32 gBtlVoiceFirstAfsLoaded;
 
 typedef struct BtlSoundSlotWork
 {
@@ -115,7 +114,7 @@ typedef u8 bool;
 #define false 0
 typedef struct BtlTargetCdWork
 {
-    u8 unk_00[4];
+    u8 pad_0000[4];
     u16 resource;
     u16 state;
 } BtlTargetCdWork;
@@ -187,15 +186,17 @@ typedef struct BtlEncounterChoiceTable
     u16 fallbackFixed;           /* 0xbc */
 } BtlEncounterChoiceTable;
 
-extern BtlEncounterChoiceTable D_00697980;
-extern BtlEncounterChoiceTable D_00697A50;
+// Provisional name: the line ids are in the voice-archive id space and not decoded to text: ids 179 to 202 are the support-request and cancel lines of BSV401, not analysis lines, and btlVoiceSelectAnalyzeLine also returns 0x209 and 0x3d4 (above the 517 BVP records), so the table meaning rests on the selection code whose own name is provisional
+extern BtlEncounterChoiceTable gBtlAnalyzeLinesMitsuru;
+// Provisional name: ids 246 to 273 decode (as BVP indices) to 'enemies left' lines of BSV402, so they are not BVP record indices, and the quoted example 'Huh!? You want to cancel Oracle?' is record 179, a support-cancel line and not an analysis line
+extern BtlEncounterChoiceTable gBtlAnalyzeLinesFuuka;
 
 /* The encounter rows are read in place (table->rows[i]...), so the compiler forms each row address again after
  * every branch as retail does. */
 #pragma push
 #pragma opt_loop_invariants on /* measured: btlVoiceSelectAnalyzeLine nd 41 -> 0 (the table address stays hoisted out of the two scans) */
 /* Pick the analysis line about an enemy: its weaknesses first, then what it nullifies/repels/absorbs. */
-// Provisional name: 'AnalyzeLine': the 81-line body (weakness first, then null/repel/absorb) was only head-read; two encounter tables D_00697980/A50 undecoded
+// Provisional name: 'AnalyzeLine': the 81-line body (weakness first, then null/repel/absorb) was only head-read; the two encounter tables it reads (the Mitsuru and Fuuka analysis-line tables) are undecoded
 // FUN_002dbb00
 u32 btlVoiceSelectAnalyzeLine(BtlUnit* unit)
 {
@@ -224,11 +225,11 @@ u32 btlVoiceSelectAnalyzeLine(BtlUnit* unit)
     }
     if (datGetFlag(FLG_NAVI_MITSURU) != 0)
     {
-        table = &D_00697980;
+        table = &gBtlAnalyzeLinesMitsuru;
     }
     else
     {
-        table = &D_00697A50;
+        table = &gBtlAnalyzeLinesFuuka;
     }
     matched = 0;
     count = 0;
@@ -414,7 +415,7 @@ u32 btlActionRollBadStatusCures(BtlAction* action)
             skillsApply = 1;
             break;
         case 0x10:
-            if (action->oneMoreCount == 0 && action->unk_29 == 0)
+            if (action->oneMoreCount == 0 && action->rageTurnsLeft == 0)
             {
                 chance = datScriptRunFormula(0xc, unit->datUnit, unit->datUnit, 0, 0x10);
                 turns = 4;
@@ -607,7 +608,7 @@ s32 btlActionGetBadStatusCommandMessageId(BtlAction* action)
     s32 result;
     u32 status;
 
-    if ((action->unk_1a & 1) == 0)
+    if ((action->activeFlags & 1) == 0)
     {
         return -1;
     }
@@ -648,7 +649,7 @@ s32 btlActionGetBadStatusCommandMessageId(BtlAction* action)
         }
         break;
     case 0x10:
-        if (action->oneMoreCount == 0 && action->unk_29 == 0)
+        if (action->oneMoreCount == 0 && action->rageTurnsLeft == 0)
             result = 0x12;
         break;
     case 0x20:
@@ -700,7 +701,7 @@ s32 btlActionGetBadStatusCureMessageId(BtlAction* action)
     BtlUnit* unit;
     s32 result;
 
-    if ((action->unk_1a & 1) == 0)
+    if ((action->activeFlags & 1) == 0)
     {
         return -1;
     }
@@ -1236,7 +1237,7 @@ void btlVoiceLoadAfs(void)
             H_Cdvd_StartAfsLoad((void*)(uintptr_t)3, path, 0, memory);
         }
     }
-    DAT_007CE4FC = 1;
+    gBtlVoiceFirstAfsLoaded = 1;
     memory = RwMalloc(0x540, 0x40000);
     sprintf(path, "sound/v%03d%03d.afs", 0x1c3, 1);
     H_Cdvd_StartAfsLoad((void*)(uintptr_t)4, path, 0, memory);
@@ -3312,7 +3313,7 @@ u32 btlVoiceSelectHitBlocked(BtlAction* action, u32 value)
 
 
 /* Caveats:
- * - gBtl, (-0.7f), and DAT_006978c0 are raw retail globals; no stable named API was established.
+ * - gBtl, (-0.7f), and gBtlObstacleCornerDirs are raw retail globals; no stable named API was established.
  * - FUN_002d2470, btlTargetIsLinkBlocked, and FUN_004C6B20 are raw helper declarations; FUN_004C6B20 is the retail 2-D normalize helper.
  */
 
@@ -3760,7 +3761,7 @@ u32 btlVoiceSelectChangeFormation(BtlAction* action)
   }
   count = 0;
   for (it = gBtl->actionList.tail; it != 0; it = it->prev) {
-    if ((it->unk_1a & 1) == 0) {
+    if ((it->activeFlags & 1) == 0) {
       continue;
     }
     unit = it->unit;
@@ -3916,7 +3917,7 @@ u32 btlVoiceUpdateLoadPacket(void* workData)
 
     if (work->state == 0)
     {
-        if (iGpffffb80c == 0)
+        if (gBtlVoiceFirstAfsLoaded == 0)
         {
             buffer = RwMalloc(0xacc, rwMEMHINTDUR_GLOBAL);
             gBtl->voicePlayback.buffer = buffer;
@@ -3974,7 +3975,7 @@ u32 btlVoiceUpdateRequestPacket(void* workData)
   }
   action = request->action;
   if (request->state == 0) {
-    if ((action != 0) && ((action->unk_1a & 1) == 0)) {
+    if ((action != 0) && ((action->activeFlags & 1) == 0)) {
       return 1;
     }
     voice = gBtlVoiceSelectors[request->index]

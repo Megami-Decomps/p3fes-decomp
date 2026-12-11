@@ -141,7 +141,7 @@ struct RuntimeListNode
     RuntimeWork* work;
     void* vertices;
     void* renderObjects;
-    u8 reserved[8];
+    u8 pad_0010[8];
     RuntimeListNode* previous;
     RuntimeListNode* next;
 };
@@ -171,7 +171,7 @@ typedef struct RuntimePathWork
     RuntimeMatrix* matrix;
     u32 rowCount;
     u32 columnCount;
-    u32 reserved;
+    u32 pad_001c;
     u8 color[4];
 } RuntimePathWork;
 typedef struct RuntimeDistanceWork
@@ -289,7 +289,7 @@ KwlnTask* brRootCreateBattleResultTask(const struct BtlResult* params)
     struct
     {
         f32 rectangle[4];
-        u8 reserved[28];
+        u8 pad_0010[28];
         u8 color[4];
     } layout;
 
@@ -1702,7 +1702,7 @@ KwlnTask* brRootCreateShuffleRootTask(const BrCardSetupParams* params)
     work = (BrCardWork*)RwMalloc(sizeof(BrCardWork), rwMEMHINTDUR_GLOBAL);
     gBrCard = work;
     work->flags = 0;
-    work->unk_14 = 0;
+    work->selectionStartDelay = 0;
     task = kwlnTaskCreateWithAutoPriority(NULL, 10, "shuffle root", brRootUpdateShuffleRootTask, brRootDestroyShuffleRootTask, work);
     drawTaskA = kwlnTaskInitEx("shuffle root draw 0", 0x106f, 1, 2, brRootUpdateShuffleRootDraw0Task, NULL, work);
     work->groundTask = drawTaskA;
@@ -1715,7 +1715,7 @@ KwlnTask* brRootCreateShuffleRootTask(const BrCardSetupParams* params)
     RwCameraSetViewWindow(kwlnGetMainCamera(), &viewWindow);
     work->flags |= BR_CARD_FLAG_ACTIVE;
     work->flags |= 2;
-    gcResInit(work->unk_95c0);
+    gcResInit(work->gcResWork);
     sflResInit(&work->resources);
     sflGroundInit(work->groundMemory);
     sflPanelInit(work->groundWork);
@@ -1730,7 +1730,7 @@ KwlnTask* brRootCreateShuffleRootTask(const BrCardSetupParams* params)
     sflPselOverlayInit(&work->overlay);
     sflCountInit(&work->countWork);
     sflPersonaInit(&work->personaWork);
-    work->unk_e4 = 0;
+    work->reservedEntryCount = 0;
     sflRootStoreSetupParams(task, params);
     work->state = BR_CARD_STATE_NONE;
     sflRootBuildCardList(task);
@@ -1780,7 +1780,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
                 break;
             }
             sflCardBeginRender();
-            if (work->unk_e4 == 0)
+            if (work->reservedEntryCount == 0)
             {
                 nmMesWindowOpenCurrent(sflResGetBaseSpriteData());
                 sflGroundStartFlash();
@@ -1852,14 +1852,14 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             {
                 break;
             }
-            work->unk_14 = 0;
+            work->selectionStartDelay = 0;
             work->state = 10;
             break;
 
         case 10:
-            if (work->unk_14 < 0)
+            if (work->selectionStartDelay < 0)
             {
-                work->unk_14 = work->unk_14 + 1;
+                work->selectionStartDelay = work->selectionStartDelay + 1;
             }
             else
             {
@@ -1890,11 +1890,11 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             nmMesWindowCloseCurrent(0);
             work->flags &= ~BR_CARD_FLAG_SHUFFLING;
             work->flags &= ~0x200;
-            if (work->unk_e4 < 7 && datGetFlag(FLG_SHUFFLE_DOUBLE_DRAW) != 0)
+            if (work->reservedEntryCount < 7 && datGetFlag(FLG_SHUFFLE_DOUBLE_DRAW) != 0)
             {
                 chance = RpRandom() % 100;
-                printf("double : [%d<%d]\n", chance, gBrCardDoubleDrawChance[work->unk_e4]);
-                if (chance < gBrCardDoubleDrawChance[work->unk_e4])
+                printf("double : [%d<%d]\n", chance, gBrCardDoubleDrawChance[work->reservedEntryCount]);
+                if (chance < gBrCardDoubleDrawChance[work->reservedEntryCount])
                 {
                     work->flags |= 0x200;
                 }
@@ -2039,7 +2039,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             }
             sflPanelStartDoubleUpGlow();
             sdkSndStartStream(HSND_BANK_BATTLE_SE, 2, 6, 0xd);
-            if (work->unk_e4 == 0)
+            if (work->reservedEntryCount == 0)
             {
                 sflGroundStartDoubleUpRibbons();
             }
@@ -2095,7 +2095,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             {
                 break;
             }
-            work->unk_e4 = work->unk_e4 + 1;
+            work->reservedEntryCount = work->reservedEntryCount + 1;
             sflCardStopSelection();
             sflCardEndRender();
             sflCardResetAllNodes();
@@ -2439,7 +2439,7 @@ void brRootInitShuffleCamera(KwlnTask* task)
 
     RwCameraSetNearClipPlane(kwlnGetMainCamera(), 1.0f);
     gcResRequestMiscCardTexture();
-    work->unk_e4 = 0;
+    work->reservedEntryCount = 0;
     rect[0] = 0.0f;
     rect[1] = 100.0f;
     rect[2] = 0.0f;

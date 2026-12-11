@@ -157,14 +157,14 @@ void bpListUpdate(BpListWork* state)
 }
 
 /* Play the cursor sound of a list.
- * Plays sounds[mode] through sdkSndStartStream (bank 0/1) when flags & 4. */
+ * Plays sounds[mode] through sdkSndStartStream (bank 0/1) when BPLIST_FLAG_SOUND is set. */
 // FUN_0024A630
 void bpListPlaySound(BpListWork* state, s32 mode)
 {
     BpListSound* sound;
 
     sound = &state->sounds[mode];
-    if (~state->flags & 4)
+    if (~state->flags & BPLIST_FLAG_SOUND)
     {
         return;
     }

@@ -23,6 +23,9 @@ typedef struct BpListWork
     BpListSound sounds[8]; // 0x14
 } BpListWork;
 
+/* BpListWork.flags */
+#define BPLIST_FLAG_SOUND 4 /* bpListPlaySound plays sounds[mode] only while it is set */
+
 typedef char BpListWorkSizeCheck[(sizeof(BpListWork) == 0x34) ? 1 : -1];
 
 void bpListUpdate(BpListWork* state);

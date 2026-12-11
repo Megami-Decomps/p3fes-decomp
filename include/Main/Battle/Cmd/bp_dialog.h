@@ -15,12 +15,12 @@ typedef struct BpDialogWork
     u32 selection;                // 0x010
     s32 fadeInTimer;              // 0x014
     s32 fadeOutTimer;             // 0x018
-    u32 unk_1c;                   // 0x01c
+    u32 pad_001c;                   // 0x01c
     BcmPanelSlot bgSlots[3];      // 0x020
     s32 bgLeftFrameId;            // 0x320
     s32 bgRightFrameId;           // 0x324
     s32 layoutMode;               // 0x328
-    u32 unk_32c;                  // 0x32c
+    u32 pad_032c;                  // 0x32c
     BcmPanelSlot btnSlots[2];     // 0x330
 } BpDialogWork;
 

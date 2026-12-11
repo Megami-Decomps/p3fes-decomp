@@ -9,9 +9,9 @@ typedef struct RwRaster RwRaster;
 typedef struct BrRes {
     u32 loadMask;       // 0x00. Bit n: request n has been issued
     u32 readyMask;      // 0x04. 1/2 textures, 4 buffers, 0x10 panel set, 0x20 data, 0x40 icons
-    u32 unk_08;         // 0x08
+    u32 unused0008; // 0x08. written only by brResInit (zeroed once)
     HCdvd* request[3];     // 0x0c. cdvd requests
-    u32 unk_18;         // 0x18
+    u32 pad_0018;         // 0x18
     void* texture[2];   // 0x1c. bp_tex handles (bpTexCreateFromSpr)
     void* buffer[2];    // 0x24
     void* data;         // 0x2c

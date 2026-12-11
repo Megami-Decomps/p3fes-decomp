@@ -46,7 +46,7 @@ extern f32 FUN_004c6af0(f32*);
 extern f32 FUN_0052e9e8(f32);
 extern f32 FUN_0052ea18(f32, f32);
 typedef s32 (*BtlTargetEffectFn)(BtlAction*, s32, s32, s32);
-extern u8* DAT_007ce488;
+extern u8* gBtlShuffleChances;
 /* Private helper; every caller is in this file. */
 static s32 btlTargetCrossSign(const float *param_1, const float *param_2, const float *param_3);
 typedef u8 undefined1;
@@ -1343,7 +1343,7 @@ typedef struct BtlTargetNeighborNode {
     u8 pad00[8];
     f32 x;           /* 0x08 */
     f32 z;           /* 0x0c */
-    f32 unk10;
+    f32 nextCornerWord;
     f32 active;      /* 0x14 */
     f32 clearance;   /* 0x18 */
     u8 pad1c[0x130 - 0x1c];
@@ -1447,7 +1447,7 @@ typedef struct BtlTargetTile
 } BtlTargetTile;
 
 /* The four diagonal unit vectors (-+0.7071, -+0.7071) a corner of an obstacle faces, one per corner. */
-extern RwV2d DAT_006978c0[4];
+extern RwV2d gBtlObstacleCornerDirs[4];
 
 /* Builds the navigation graph for a mover of RADIUS: seats the four party nodes at the corners of the grid the obstacles span, links every
  * obstacle corner and party node to its nearest visible corner facing it, then lists the neighbours of every usable node. */
@@ -1600,7 +1600,7 @@ void btlTargetBuildRouteGraph(f32 radius)
                         delta.x = other->corners[j].corner.x - corner.x;
                         delta.y = other->corners[j].corner.y - corner.y;
                         distance = RwV2dNormalize(&dir, &delta);
-                        if (!(dir.x * DAT_006978c0[i].x + dir.y * DAT_006978c0[i].y <= -0.7f) && distance < best)
+                        if (!(dir.x * gBtlObstacleCornerDirs[i].x + dir.y * gBtlObstacleCornerDirs[i].y <= -0.7f) && distance < best)
                         {
                             candidate = &other->corners[j];
                             if (btlTargetIsCornerLinkBlocked(&obstacle->corners[i], candidate) == 0)
@@ -1621,7 +1621,7 @@ void btlTargetBuildRouteGraph(f32 radius)
                 delta.x = gBtl->partyNodes[j].corner.x - corner.x;
                 delta.y = gBtl->partyNodes[j].corner.y - corner.y;
                 distance = RwV2dNormalize(&dir, &delta);
-                if (!(dir.x * DAT_006978c0[i].x + dir.y * DAT_006978c0[i].y <= -0.7f) && distance < best &&
+                if (!(dir.x * gBtlObstacleCornerDirs[i].x + dir.y * gBtlObstacleCornerDirs[i].y <= -0.7f) && distance < best &&
                     btlTargetIsCornerLinkBlocked(&obstacle->corners[i], &gBtl->partyNodes[j]) == 0)
                 {
                     bestDir = dir;
@@ -2249,7 +2249,7 @@ u16 btlTargetGetAverageLevel(u16 mask, u32 badStatus)
          node = node->prev)
     {
         BtlUnit* unit;
-        if ((node->unk_1a & 1) == 0)
+        if ((node->activeFlags & 1) == 0)
         {
             continue;
         }
@@ -2294,7 +2294,7 @@ u16 btlTargetCountUnitsWithoutBadStatus(u16 mask, u32 badStatus)
          node = node->prev)
     {
         BtlUnit* unit;
-        u16 flags = node->unk_1a;
+        u16 flags = node->activeFlags;
         if ((flags & 1) == 0)
         {
             continue;
@@ -2380,7 +2380,7 @@ u32 btlTargetRollShuffleTime(BtlAction* action)
             {
                 index = 8;
             }
-            chance += DAT_007ce488[index];
+            chance += gBtlShuffleChances[index];
         }
     }
     {
@@ -2393,7 +2393,7 @@ u32 btlTargetRollShuffleTime(BtlAction* action)
             {
                 index = 5;
             }
-            chance += DAT_007ce488[index + 9];
+            chance += gBtlShuffleChances[index + 9];
         }
     }
     if (datCalcRand(100) < chance)
@@ -2475,7 +2475,7 @@ u32 btlGetEncountId(void)
 }
 
 /* Caveats:
- * - gBtl, (-0.7f), and DAT_006978c0 are raw retail globals; no stable named API was established.
+ * - gBtl, (-0.7f), and gBtlObstacleCornerDirs are raw retail globals; no stable named API was established.
  * - FUN_002d2470, btlTargetIsLinkBlocked, and FUN_004C6B20 are raw helper declarations; FUN_004C6B20 is the retail 2-D normalize helper.
  */
 // FUN_002D5570
@@ -2675,7 +2675,8 @@ u32 btlTargetIsHighCutArmorWearer(BtlUnit* unit)
     return 0;
 }
 
-/* 0x1c bytes. The resolution record the callers clear with btlTargetResultReset and btlTargetClearWork (the view of BtlAction fields from resultCount, 0xC8, that the clear touches). */
+/* 0x1c bytes. The view of the BtlAction fields from resultCount (0xC8) that btlTargetClearWork gets (&action->resultCount): messageCode at 0x14
+ * is BtlAction.messageId. btlTargetResultReset clears BtlTargetResult-shaped blocks (the same 0x1c bytes) and uses that type. */
 typedef struct BtlActionResolution
 {
     u8 resultCount;     // 0x00
@@ -2697,10 +2698,10 @@ typedef char BtlActionResolution_size_must_be_0x1c[sizeof(BtlActionResolution) =
 // FUN_002d5dc0
 void btlTargetResultReset(void* first)
 {
-    BtlActionResolution* record = first;
+    BtlTargetResult* record = first;
 
     memset(record, 0, 0x1c);
-    record->unk_19 = -1;
+    record->damageType = -1;
 }
 
 // FUN_002D5E00
@@ -2982,7 +2983,7 @@ u32 btlActionTargetsMultipleOwnSide(BtlAction* action)
     {
         BtlAction** slot = &action->target.targetedActions[(u16)targetIndex]; /* element address as a value: base-first addu, matching-levers E.5 */
         BtlAction* target = *slot;
-        if ((target->unk_1a & 1) != 0 && target->unit->genus != genus)
+        if ((target->activeFlags & 1) != 0 && target->unit->genus != genus)
         {
             return 0;
         }
@@ -3151,11 +3152,11 @@ void btlTargetCalcActionResults(BtlAction* action)
     element = datCalcGetSkillAttribute(user, skillId);
     action->resultCount = 0;
     action->hitOutcome = 0;
-    action->unk_d0 = 0;
+    action->targetSurvived = 0;
     action->repelled = 0;
     action->resultFlags = 0;
-    action->unk_c9 = 0;
-    action->unk_d8 = 0;
+    action->hitClass = 0;
+    action->unusableReason = 0;
     action->messageId = 0;
     action->voiceEventId = -1;
     if (!(flags & 1) && datCalcIsWeaponSkill(skillId) == 0)
@@ -3163,21 +3164,21 @@ void btlTargetCalcActionResults(BtlAction* action)
         switch (datCalcGetSkillUsability(user, skillId))
         {
         case 1:
-            action->unk_d8 = 1;
+            action->unusableReason = 1;
             action->messageId = action->unit->genus == UNIT_GENUS_PC ? 0x3a : 0x3b;
             break;
         case 2:
-            action->unk_d8 = 1;
+            action->unusableReason = 1;
             action->messageId = action->unit->genus == UNIT_GENUS_PC ? 0x3c : 0x3d;
             break;
         }
         if (action->unit->genus == UNIT_GENUS_EC && datCalcChkBadStatus(user, UNIT_BADSTATUS_DIZZY) != 0)
         {
-            action->unk_d8 = 1;
+            action->unusableReason = 1;
             action->messageId = action->unit->genus == UNIT_GENUS_PC ? 0x3e : 0x3f;
         }
     }
-    if (action->unk_d8 == 1)
+    if (action->unusableReason == 1)
     {
         action->resultFlags = 0;
         return;
@@ -3215,11 +3216,11 @@ void btlTargetCalcActionResults(BtlAction* action)
         targetUnit->passiveTrigger = 0;
         target->resultCount = 0;
         target->hitOutcome = 0;
-        target->unk_d0 = 0;
+        target->targetSurvived = 0;
         target->repelled = 0;
         target->resultFlags = 0;
-        target->unk_c9 = 0;
-        target->unk_d8 = 0;
+        target->hitClass = 0;
+        target->unusableReason = 0;
         target->messageId = 0;
         target->voiceEventId = -1;
         outcome = datCalcRollHitOutcome(user, targetUnit, skillId, flags);
@@ -3314,7 +3315,7 @@ void btlTargetCalcActionResults(BtlAction* action)
         }
         if (statusFlags == UNIT_BADSTATUS_DEAD)
         {
-            target->unk_d0 = 1;
+            target->targetSurvived = 1;
         }
         if (outcome == BTL_HIT_OUTCOME_HIT && target->repelled == 0 && (u16)btlSkillGetUnusableReasonSelfBuffed(target, skillId, flags) == 0)
         {
@@ -3431,7 +3432,7 @@ void btlTargetCalcActionResults(BtlAction* action)
                 else
                 {
                     target->results[hitIndex].reactionAnimId = btlTargetGetHitReactionAnimId(recipientAction, &target->results[hitIndex], outcome, hitKind, 1);
-                    target->unk_d0 = 1;
+                    target->targetSurvived = 1;
                     if (action == recipientAction)
                     {
                         target->results[hitIndex].drainHp = 0;
@@ -3460,7 +3461,7 @@ void btlTargetCalcActionResults(BtlAction* action)
             target->messageId = passiveTrigger;
         }
         target->resultCount = hitCount;
-        target->unk_c9 = hitClass;
+        target->hitClass = hitClass;
     }
     if (action->target.targetedCount == successCount)
     {
@@ -3471,9 +3472,9 @@ void btlTargetCalcActionResults(BtlAction* action)
         action->voiceEventId = btlSkillGetOracleSoundRecordEventId(skillId);
     }
     message = btlSkillGetUnusableReasonTargetsBuffed(action, skillId, flags);
-    if (message != 0 && action->unk_d8 != 1)
+    if (message != 0 && action->unusableReason != 1)
     {
-        action->messageId = btlSkillGetUnusableMessageId(message, action->unk_d8);
+        action->messageId = btlSkillGetUnusableMessageId(message, action->unusableReason);
     }
     action->resultFlags = resultFlags;
 }

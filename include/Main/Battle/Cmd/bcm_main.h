@@ -11,7 +11,7 @@ typedef struct BcmRow
 {
     u32 flags;   // 0x00. Bit 0: cannot be used, bit 1: not available
     u16 id;      // 0x04
-    u16 unk_06;  // 0x06
+    u16 pad_0006;  // 0x06
 } BcmRow;
 
 // 8 bytes. Two handles that are destroyed together
@@ -22,7 +22,7 @@ typedef struct BcmActionEntry
     u32 type;      // 0x04
     u32 icon;      // 0x08
     u16 id;        // 0x0c
-    u16 unk_0e;    // 0x0e
+    u16 pad_000e;    // 0x0e
     s32 value;     // 0x10. The AI tactic id (type 1)
     u32 selection; // 0x14. Selection result of the action (BcmWork.selectionResult, copied by bcmConfirmTacticTarget into the tactics row); passed as the second argument of btlTargetSelectionSetTargetByUnitId with the unit at the end of the input
 } BcmActionEntry;
@@ -37,7 +37,7 @@ typedef struct BcmHandlePair
 typedef struct BcmPersonaRow
 {
     u16 id;      // 0x00
-    u16 unk_02;  // 0x02
+    u16 pad_0002;  // 0x02
     u32 level;   // 0x04
 } BcmPersonaRow;
 
@@ -55,7 +55,7 @@ typedef struct BcmWork
     u32 supportKind;                // 0x0020. Kind of the support character, bpMiscGetSupportKind(): 0 and 1 are the two support characters (flags 0x141 / 0x140), 2 none (no Support list); 1 adds the Oracle row to the Support list
     s32 commandMessageIndex;                  // 0x0024
     BcmRow rows[8];                // 0x0028
-    u8 unk_0068[8];                // 0x0068
+    u8 pad_0068[8];                // 0x0068
     s32 rowShown;                  // 0x0070. Rows of the skill list that are shown, min(rowTotal, 4) (rowList.shown)
     u32 rowTotal;                  // 0x0074. Rows of the skill list in total (bcmCreateSkillList; rowList.total, BcmPanel.listTotal)
     struct FrFontLineLayout* rowHandles[5];             // 0x0078
@@ -68,30 +68,30 @@ typedef struct BcmWork
     struct FrFontLineLayout* personaHandles[4]; // 0x02C8
     s32 personaShown;              // 0x02D8
     s32 personaCount;              // 0x02DC
-    BcmActionEntry actions[6];     // 0x02E0
-    BcmHandlePair handlePairs[6];  // 0x0370
-    u8 unk_03A0[8];                // 0x03A0
-    s32 actionCount;               // 0x03A8
-    s32 handlePairCount;           // 0x03AC
+    BcmActionEntry operationRows[6];     // 0x02E0 // Provisional name: the rows are the Tactics member list, but 'operation' follows the debug strings and the in-game menu says Tactics
+    BcmHandlePair operationLabels[6];  // 0x0370 // Provisional name: the label pair per row is read from one creator and one destroyer
+    u8 pad_03a0[8];                // 0x03A0
+    s32 operationTotal;               // 0x03A8 // Provisional name: the Total / Shown family and 'operation' are the reading, the list is the Tactics member list
+    s32 operationShown;           // 0x03AC // Provisional name: the family name follows operationTotal, the visible-row limit of 7 is read from one function
     u32 tacticIds[10];             // 0x03B0. Tactic ids 1..10 of the Tactics list, one per row (bcmCreateTacticsList); the id minus 1 indexes sBcmTacticNames
-    struct FrFontLineLayout* overlayItemLabels[10]; // 0x03D8
+    struct FrFontLineLayout* tacticLabels[10]; // 0x03D8 // Provisional name: the old name said item labels but the lines are the tactic names, the replacement is from one refresh function
     s32 tacticsShown;              // 0x0400. Tactics rows shown, min(tacticsTotal, 4) (bcmCreateTacticsList; tacticsList.shown)
     s32 tacticsTotal;              // 0x0404. Tactics in total (bcmCreateTacticsList; tacticsList.total)
     s32 supportTypes[3];            // 0x0408. Row types of the Support list: 0 Analyze, 1 Request Help, 2 Oracle (bcmCreateSupportList)
-    struct FrFontLineLayout* overlayActionLabels[3];  // 0x0414
-    s32 targetTotal;               // 0x0420. Targets in total (bcmCreateSupportList; targetList.total)
-    s32 targetShown;               // 0x0424. Target rows shown, min(targetTotal, 4) (targetList.shown)
+    struct FrFontLineLayout* supportLabels[3];  // 0x0414 // Provisional name: the old name said action labels but the rows are the Support commands of the navigator
+    s32 targetTotal;               // 0x0420. Targets in total (bcmCreateSupportList; supportList.total)
+    s32 targetShown;               // 0x0424. Target rows shown, min(targetTotal, 4) (supportList.shown)
     u32 selectionResult;           // 0x0428. Result of the selection (bseGetSelectionResult once bseIsSelectionPending() is 0); bcmConfirmTacticTarget copies it into BcmActionEntry.selection
-    u8 unk_042C[4];                // 0x042C
+    u8 pad_042c[4];                // 0x042C
     BcmPanel panel;                // 0x0430
-    u8 unk_7648[0xC];              // 0x7648
+    u8 pad_7648[0xC];              // 0x7648
     u32 analyzeTargetUnitId;       // 0x7654. Unit id the player picked as the Analyze target (bcmUpdate state 6 stores it, basRequestAnalyze and bcmEndCommandInput read it).
     BpListWork rowList;           // 0x7658
     BpListWork itemList;           // 0x768C
     BpListWork personaList;           // 0x76C0
-    BpListWork actionList;           // 0x76F4
+    BpListWork operationList;           // 0x76F4 // Provisional name: 'operation' is the debug-string spelling of the Tactics member list
     BpListWork tacticsList;           // 0x7728
-    BpListWork targetList;           // 0x775C
+    BpListWork supportList;           // 0x775C // Provisional name: 'support' is the reading of the three row kinds
     s32 commandArchive;                // 0x7790
     s32 tacticsArchive;             // 0x7794. Message archive handle of bpResGetTacticsMessage (itfMesMngInitialize); its only use is the tactic description text in bcmRefreshTacticsRowTexts
     s32 actionArchive;                  // 0x7798
@@ -100,7 +100,7 @@ typedef struct BcmWork
     s32 panelFadeFrame;                  // 0x77A4
     FrFontLineLayout* detailLabel; // 0x77A8. Detail label of the open tactics/target list (frFontCreateTextList layout, copied to panel.overlay.detailLabel); released with frFontListReleaseWhenFaded
     FrFontLineLayout* detailDescription; // 0x77AC. Detail description of the open tactics list (from sBcmTacticNames, copied to panel.overlay.detailDescription); released with frFontListReleaseWhenFaded when set
-    u32 unk_77B0;                  // 0x77B0
+    u32 requestHelpBlockedReason;                  // 0x77B0
 } BcmWork;
 
 /* Battle command work area shared by the command and panel callbacks. */

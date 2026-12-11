@@ -26,12 +26,12 @@ typedef char SflShuffleSpeed_size_must_be_3[sizeof(SflShuffleSpeed) == 3 ? 1 : -
 /* One row of the result card rank table (sflDataGetCardRankRows), indexed by the encounter's reward rank. */
 typedef struct SflCardRank
 {
-    u8 unk_00;
+    u8 unused0000; // table data nothing reads: column 0 of sSflCardRankRows is 255 (137 rows), 0 (53) or 100 (6)
     u8 chanceA;     // 0x01: percent
     u8 chanceB;     // 0x02: percent, rolled when A hit
     u8 chanceC;     // 0x03: percent (doubled while flag 0x1319 is set)
     u8 chanceD;     // 0x04: percent
-    u8 unk_05;
+    u8 pad_0005;
     u16 rewardRow;  // 0x06: 1-based column of the action table (sflDataGetActionRows)
     u16 rangeRow;   // 0x08: row of the blank card range table (sflDataGetBlankRanges)
 } SflCardRank;

@@ -54,7 +54,7 @@ typedef struct BtlVoiceRequest
     u8 unkData1[2];
     s32 arg0;          // 0x08. Second argument of the selector
     s32 arg1;          // 0x0c. Third argument of the selector
-    s16 unk_10;        // 0x10. The creator's fourth argument (a halfword store); never read
+    s16 unused0010; // 0x10. The creator's fourth argument (a halfword store); never read. stores the fourth argument of btlVoiceCreateRequestPacket (named unused): never read, every caller passes 0
     u8 unkData2[2];
     s32 state;         // 0x14. 0 pending, 1 playing
 } BtlVoiceRequest;

@@ -883,7 +883,7 @@ void bcmPanelDraw(void)
             bcmPanelDrawOverlayFrame();
             break;
         case 0:
-            if ((panel->unk_4648 == 1) && (panel->overlayFrame != 6)) {
+            if ((panel->overlayCloseState == 1) && (panel->overlayFrame != 6)) {
                 bcmPanelDrawOverlayFrame();
             }
             break;
@@ -916,7 +916,7 @@ void bcmPanelDraw(void)
     case 3:
         switch (panel->overlayKind) {
         case 0:
-            tab = panel->unk_4648;
+            tab = panel->overlayCloseState;
             switch (tab) {
             default:
                 if (tab != 2) {
@@ -1190,7 +1190,7 @@ void bcmPanelDrawTexts(void)
             bcmPanelDrawOverlayFrameQuads();
             break;
         case 0:
-            if (work->unk_4648 == 1 &&
+            if (work->overlayCloseState == 1 &&
                 work->overlayFrame != 6)
             {
                 bcmPanelDrawOverlayFrameQuads();
@@ -1205,7 +1205,7 @@ void bcmPanelDrawTexts(void)
         switch (work->overlayKind)
         {
         case 0:
-            if ((work->unk_4648 == 1 || work->unk_4648 == 2) &&
+            if ((work->overlayCloseState == 1 || work->overlayCloseState == 2) &&
                 (s32)work->overlayFrame < 6)
             {
                 bcmPanelDrawOverlayTexts();
@@ -1421,7 +1421,7 @@ void bcmPanelRefreshSkillRows(void)
         bpTexSetQuadFrame(&record->badge, resource);
         i++;
     }
-    if (work->unk_68f8 != 0) {
+    if (work->skillIconVisible != 0) {
         resource = bpTexGetFrame(table6, work->skillIconIndex + 0x20);
         bpTexSetQuadFrame(&work->slot6900, resource);
     }
@@ -1462,7 +1462,7 @@ void bcmPanelRefreshItemRows(void)
         bpTexSetQuadFrame(&record->badge, bpTexGetFrame(table6, 0x1a));
         i++;
     }
-    if (work->unk_68f8 != 0) {
+    if (work->skillIconVisible != 0) {
         bpTexSetQuadFrame(&work->slot6900,
                      bpTexGetFrame(table6, work->skillIconIndex + 0x20));
     }
@@ -1508,7 +1508,7 @@ void bcmPanelOpenOperationList(void)
     panel->prevTab = panel->curTab;
     panel->curTab = 3;
     panel->overlayKind = 0;
-    panel->unk_4648 = 0xffffffff;
+    panel->overlayCloseState = 0xffffffff;
     panel->transitionFrame = 0;
     panel->overlayFrame = 0;
     frame = bpTexGetFrame(table, panel->curSel);
@@ -1621,7 +1621,7 @@ void bcmPanelDrawOperationList(void)
     case 3:
         switch (work->overlayKind) {
         case 0:
-            if ((work->unk_4648 == 1 || work->unk_4648 == 2) && (s32)work->overlayFrame < 6) {
+            if ((work->overlayCloseState == 1 || work->overlayCloseState == 2) && (s32)work->overlayFrame < 6) {
                 fade = (f32)(s32)work->overlayFrame / 6.0f;
             } else {
                 fade = (f32)(s32)work->transitionFrame / 3.0f;
@@ -1671,7 +1671,7 @@ void bcmPanelDrawOperationList(void)
     case 3:
         switch (work->overlayKind) {
         case 0:
-            if ((work->unk_4648 == 1 || work->unk_4648 == 2) && (s32)work->overlayFrame < 6) {
+            if ((work->overlayCloseState == 1 || work->overlayCloseState == 2) && (s32)work->overlayFrame < 6) {
                 K_ASSERT((work->flags2 & BCM_PANEL_LIST_OPERATION) != 0, 0x711);
                 {
                     BcmPanelRecordC* selected;
@@ -2354,7 +2354,7 @@ void bcmPanelCloseOverlay(void)
     panel->overlayFrame = 0;
     panel->flags |= 8;
     panel->overlayKind = 0;
-    panel->unk_4648 = 1;
+    panel->overlayCloseState = 1;
 }
 
 /* Refresh the quads of the overlay list.
@@ -2538,7 +2538,7 @@ void bcmPanelDrawOverlayList(void)
         mode = work->overlayKind;
         switch (mode) {
         case 0:
-            if (work->unk_4648 == 1 || work->unk_4648 == 2) {
+            if (work->overlayCloseState == 1 || work->overlayCloseState == 2) {
                 if ((s32)work->overlayFrame < 6) {
                     K_ASSERT((work->flags2 & BCM_PANEL_LIST_OPERATION) != 0, 0xa38);
 
@@ -2662,7 +2662,7 @@ void bcmPanelInitListFrameQuads(void)
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     base = sBcmPanel;
     table = bpResGetTexture(0);
-    state = base->unk_7210;
+    state = base->extraRowCount;
     switch (state) {
     case 0:
     case 1:
@@ -2732,8 +2732,8 @@ void bcmPanelDrawListFrame(void)
     panel = sBcmPanel;
     atlas = bpResGetTexture(0);
     weight = panel->weight;
-    shiftUp = -26.0f * (f32)(s32)panel->unk_7210;
-    shiftDown = 26.0f * (f32)(s32)panel->unk_7210;
+    shiftUp = -26.0f * (f32)(s32)panel->extraRowCount;
+    shiftDown = 26.0f * (f32)(s32)panel->extraRowCount;
     switch (panel->curTab) {
     case 2:
     case 1:
@@ -2754,7 +2754,7 @@ void bcmPanelDrawListFrame(void)
             origin.y = 237.0f + (-66.0f * slide);
             break;
         case 0:
-            if (((panel->unk_4648 == 1) || (panel->unk_4648 == 2)) && ((s32)panel->overlayFrame < 6)) {
+            if (((panel->overlayCloseState == 1) || (panel->overlayCloseState == 2)) && ((s32)panel->overlayFrame < 6)) {
                 slide = (f32)(s32)panel->overlayFrame / 6.0f;
                 origin.x = -153.0f + (191.0f * slide);
                 origin.y = 171.0f + (66.0f * slide);
@@ -2792,7 +2792,7 @@ void bcmPanelDrawListFrame(void)
             slide = (f32)(6 - (s32)panel->overlayFrame) / 6.0f;
             break;
         case 0:
-            if (((panel->unk_4648 == 1) || (panel->unk_4648 == 2)) && ((s32)panel->overlayFrame < 6)) {
+            if (((panel->overlayCloseState == 1) || (panel->overlayCloseState == 2)) && ((s32)panel->overlayFrame < 6)) {
                 slide = (f32)(s32)panel->overlayFrame / 6.0f;
             } else {
                 slide = 1.0f;
@@ -2903,7 +2903,7 @@ void bcmPanelDrawListFrame(void)
             slide = (f32)(6 - (s32)panel->overlayFrame) / 6.0f;
             break;
         case 0:
-            if (((panel->unk_4648 == 1) || (panel->unk_4648 == 2)) && ((s32)panel->overlayFrame < 6)) {
+            if (((panel->overlayCloseState == 1) || (panel->overlayCloseState == 2)) && ((s32)panel->overlayFrame < 6)) {
                 slide = (f32)(s32)panel->overlayFrame / 6.0f;
             } else {
                 slide = 1.0f;
@@ -2990,7 +2990,7 @@ void bcmPanelDrawListFrame(void)
             slide = (f32)(6 - (s32)panel->overlayFrame) / 6.0f;
             break;
         case 0:
-            if (((panel->unk_4648 == 1) || (panel->unk_4648 == 2)) && ((s32)panel->overlayFrame < 6)) {
+            if (((panel->overlayCloseState == 1) || (panel->overlayCloseState == 2)) && ((s32)panel->overlayFrame < 6)) {
                 slide = (f32)(s32)panel->overlayFrame / 6.0f;
             } else {
                 slide = 1.0f;
@@ -3025,7 +3025,7 @@ void bcmPanelDrawListFrame(void)
 #pragma opt_lifetimes on
 /* Render the open list's chrome quads: slots1530[0..8] (frames 0x1e, 0x1f, 0x20, 0x21, 0x1e, 0x1f, 0x1f, 0x21, 0x1f),
  * slots1e30[0..2] (frames 0x26, 0x27, 0x26), slot2130 (frame 0x1d) when the list has more than 4 rows (and is not tab
- * 3), then 4, 5 or 6 row pairs by unk_7210. */
+ * 3), then 4, 5 or 6 row pairs by extraRowCount. */
 // FUN_00227800
 void bcmPanelDrawListFrameQuads(void)
 {
@@ -3095,7 +3095,7 @@ void bcmPanelDrawListFrameQuads(void)
     resource = bpTexGetFrame(table0, 0x2c);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(resource));
 
-    switch (work->unk_7210) {
+    switch (work->extraRowCount) {
     case 0:
         loopCount = 4;
         break;
@@ -4366,7 +4366,7 @@ void bcmPanelDrawHints(void)
             frFontSetLinePosition(label, 0xc60, 0xbe8);
             frFontSetListColor(work->ownedLayout, packedColor);
         }
-        if (work->unk_68f8 != 0) {
+        if (work->skillIconVisible != 0) {
             u32 frameId;
             const BpTexFrameData* frame;
             frameId = work->skillIconIndex + 0x20;
@@ -4459,7 +4459,7 @@ void bcmPanelDrawHintTexts(void)
 
     if (flag != 0) {
         frFontDrawListEx(work->ownedLayout, 1, 0);
-        if (work->unk_68f8 != 0) {
+        if (work->skillIconVisible != 0) {
             resource = bpTexGetFrame(table6, work->skillIconIndex + 0x20);
             texture = bpTexGetFrameRaster(resource);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texture);

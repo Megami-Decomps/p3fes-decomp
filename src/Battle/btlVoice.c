@@ -151,7 +151,8 @@ extern const RwV3d sBtlVoiceCamStartByTarget[];
 extern const RwV3d sBtlVoiceCamEndByTarget[];
 extern const RwV3d sBtlVoiceCamStartAtByTarget[];
 extern const RwV3d sBtlVoiceCamEndAtByTarget[];
-extern s16 DAT_007cc9e8[3];
+// Provisional name: the encounter attribution 1B0 comes from provisional function names (btlBossPlaceUnits1B0: the encounter never ran in the Journey environment)
+extern s16 gBtlBoss1B0PartySlots[3];
 extern BtlBossScript* gBtlBossScripts;
 extern f32 fBtlVoiceCameraTableDuration;
 extern BtlAction* FUN_0029a1d0();
@@ -205,7 +206,8 @@ typedef struct {
   f32 y;
   f32 z;
 } VoiceVector;
-extern s16 DAT_00699240[];
+// Provisional name: 'Duration' is one s16 read as frames at 30 fps while the other words of the table are not decoded
+extern s16 gBtlBossCameraAttackSet2Duration[];
 extern f32 gBtlBossCameraAttackSet2StartPos[];
 extern f32 gBtlBossCameraAttackSet2StartLook[];
 extern f32 gBtlBossCameraAttackSet2EndPos[];
@@ -346,7 +348,7 @@ BtlPacket* btlVoiceCreateRequestPacket(BtlAction* action, s32 index, s32 arg0, s
     work->index = index;
     work->arg0 = arg0;
     work->arg1 = arg1;
-    work->unk_10 = unused;
+    work->unused0010 = unused;
     work->state = 0;
 
     return packet;
@@ -561,17 +563,17 @@ BtlVoiceCharSlot* btlAnalyzeFindOrAddCharSlot(BtlAction* action)
     u16 j;
 
     for (i = 0; i < 12U; i++) {
-        slotGenus = gBtl->voiceChars[i].genus;
+        slotGenus = gBtl->enemySlots[i].genus;
         if (slotGenus != -1) {
-            id = gBtl->voiceChars[i].id;
+            id = gBtl->enemySlots[i].id;
             for (unit = gBtl->unitLists[slotGenus].tail; unit != NULL; unit = unit->prev) {
                 if (unit->datUnit != NULL && id == unit->datUnit->id2) {
                     break;
                 }
             }
             if (unit == NULL) {
-                gBtl->voiceChars[i].genus = -1;
-                gBtl->voiceChars[i].id = 0;
+                gBtl->enemySlots[i].genus = -1;
+                gBtl->enemySlots[i].id = 0;
             }
         }
     }
@@ -581,9 +583,9 @@ BtlVoiceCharSlot* btlAnalyzeFindOrAddCharSlot(BtlAction* action)
     genus = unit->genus;
     id = unit->datUnit->id2;
     for (j = 0; j < 12U; j++) {
-        slot = &gBtl->voiceChars[j];
-        slotGenus = gBtl->voiceChars[j].genus;
-        if (slotGenus == genus && gBtl->voiceChars[j].id == id) {
+        slot = &gBtl->enemySlots[j];
+        slotGenus = gBtl->enemySlots[j].genus;
+        if (slotGenus == genus && gBtl->enemySlots[j].id == id) {
             return slot;
         }
         if (freeSlot == NULL && slotGenus == -1) {
@@ -1512,16 +1514,16 @@ void btlBossCameraInitStateOwn(BtlCamera* camera)
     radius = unit->sphereRadius * unit->scale;
     switch (gBtl->camera.stateHistory[0]) {
     case BTLCAMERA_STATE_OWN:
-        if (gBtl->unk_b7c == action->id) {
-            if (gBtl->unk_b80 != 0) {
+        if (gBtl->bossCameraOwnActionId == action->id) {
+            if (gBtl->bossCameraOwnGeometryApplied != 0) {
                 btlCameraSetupActionGeometry(action, NULL, NULL, 0.0f, 8);
             }
             return;
         }
         break;
     }
-    gBtl->unk_b7c = action->id;
-    gBtl->unk_b80 = 0;
+    gBtl->bossCameraOwnActionId = action->id;
+    gBtl->bossCameraOwnGeometryApplied = 0;
     btlCameraKeyFrameCopy(&frames[0], &camera->pose);
     if (unit->genus == UNIT_GENUS_PC) {
         btlUnitGetGroupBounds(2, 1, &party, NULL, NULL, 1);
@@ -1573,7 +1575,7 @@ void btlBossCameraInitStateOwn(BtlCamera* camera)
             btlCameraInitStateTargetOnly(camera);
         }
         btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 8);
-        gBtl->unk_b80 = 1;
+        gBtl->bossCameraOwnGeometryApplied = 1;
         return;
     }
     if (frames[0].pos.y < 25.0f) {
@@ -2394,7 +2396,7 @@ void btlBossCameraInitStateAttackShort(BtlCamera* camera)
   BtlUnit* unit;
   u16 targetMask;
   
-  gBtl->unk_b78 = 0;
+  gBtl->bossCameraFallback = 0;
   unit = camera->action->unit;
   targetMask = btlTargetGetGenusMask(&camera->action->target);
   if (unit->genus == UNIT_GENUS_PC) {
@@ -2405,7 +2407,7 @@ void btlBossCameraInitStateAttackShort(BtlCamera* camera)
     }
     else {
       btlCameraInitStateAttackShort(camera);
-      gBtl->unk_b78 = 1;
+      gBtl->bossCameraFallback = 1;
     }
   }
   else if ((targetMask & 2) == 0) {
@@ -2414,7 +2416,7 @@ void btlBossCameraInitStateAttackShort(BtlCamera* camera)
     }
     else {
       btlCameraInitStateAttackShort(camera);
-      gBtl->unk_b78 = 1;
+      gBtl->bossCameraFallback = 1;
     }
   }
   return;
@@ -2423,8 +2425,8 @@ void btlBossCameraInitStateAttackShort(BtlCamera* camera)
 // FUN_002E71C0
 void btlBossCameraUpdateStateAttackShort(BtlCamera* camera)
 {
-  if (camera->action != NULL && (camera->action->unk_1a & 1) != 0) {
-    if (gBtl->unk_b78 == 1) {
+  if (camera->action != NULL && (camera->action->activeFlags & 1) != 0) {
+    if (gBtl->bossCameraFallback == 1) {
       btlCameraUpdateStateAttackShort((int)camera);
     }
   }
@@ -2439,7 +2441,7 @@ void btlBossCameraInitStateAttackLong(BtlCamera* camera)
     BtlUnit* targetUnit;
     u16 index;
 
-    if ((camera->action != NULL) && ((camera->action->unk_1a & 1) != 0)) {
+    if ((camera->action != NULL) && ((camera->action->activeFlags & 1) != 0)) {
         if (camera->action != NULL) {
             unit = camera->action->unit;
             if (unit->genus == UNIT_GENUS_PC) {
@@ -2590,7 +2592,7 @@ void btlBossCameraUpdateStateAttackDownE(BtlCamera* camera)
   BtlAction* action;
   BtlUnit* unit;
   action = camera->action;
-  if ((action != NULL) && ((action->unk_1a & 1) != 0)) {
+  if ((action != NULL) && ((action->activeFlags & 1) != 0)) {
     unit = action->unit;
     if (datCalcEnemyHasTableFlag(unit->datUnit) != 0) {
       action = camera->action;
@@ -2612,7 +2614,7 @@ void btlBossCameraInitStateAttackSlip(BtlCamera* camera)
   BtlAction* action;
   
   action = camera->action;
-  if (((action != NULL) && ((action->unk_1a & 1) != 0)) &&
+  if (((action != NULL) && ((action->activeFlags & 1) != 0)) &&
      (action->unit->genus != UNIT_GENUS_PC)) {
     btlBossCameraInitStateAttackShort(camera);
   }
@@ -2624,8 +2626,8 @@ void btlBossCameraUpdateStateAttackSlip(BtlCamera* camera)
 {
   BtlAction* action = camera->action;
 
-  if ((action != NULL && (action->unk_1a & 1) != 0 && action->unit->genus != UNIT_GENUS_PC) &&
-      (action != NULL && (action->unk_1a & 1) != 0 && gBtl->unk_b78 == 1)) {
+  if ((action != NULL && (action->activeFlags & 1) != 0 && action->unit->genus != UNIT_GENUS_PC) &&
+      (action != NULL && (action->activeFlags & 1) != 0 && gBtl->bossCameraFallback == 1)) {
     btlCameraUpdateStateAttackShort((int)camera);
   }
 }
@@ -2717,7 +2719,7 @@ void btlBossCameraInitStateSkillExecPc(BtlCamera *camera)
         break;
     case 6:
         action = camera->action;
-        if ((action->unk_1a & 1) == 0) {
+        if ((action->activeFlags & 1) == 0) {
             break;
         }
         if (action->unit->genus == UNIT_GENUS_PC) {
@@ -2897,7 +2899,7 @@ void btlBossCameraInitStateSkillExecEc(BtlCamera* camera)
   work->mode = (u16)FUN_002a7830();
   modeFlags = btlTargetGetGenusMask(&work->action->target);
   work->unit = NULL;
-  if ((work->action->unk_1a & 0x10) != 0) {
+  if ((work->action->activeFlags & 0x10) != 0) {
     switch (work->action->unit->charId) {
     case CHAR_METIS:
     case 0xea:
@@ -2918,7 +2920,7 @@ void btlBossCameraInitStateSkillExecEc(BtlCamera* camera)
 
   switch (work->mode) {
   case 1:
-    if ((work->action->unk_1a & 0x10) == 0) {
+    if ((work->action->activeFlags & 0x10) == 0) {
       btlBossCameraInitStateOwn(camera);
     }
     else {
@@ -2957,7 +2959,7 @@ void btlBossCameraInitStateSkillExecEc(BtlCamera* camera)
       break;
     }
   case 6:
-    if ((work->action->unk_1a & 1) != 0) {
+    if ((work->action->activeFlags & 1) != 0) {
       if (work->action->unit->genus == UNIT_GENUS_PC) {
         BtlVoicePlayback playbackB;
         BtlBossCameraKey* voiceData;
@@ -3002,7 +3004,7 @@ void btlBossCameraUpdateStateSkillExecEc(BtlCamera* camera)
     work = (CameraVoiceWork*)camera;
     if (work->unit != 0 &&
         work->action != NULL &&
-        (work->action->unk_1a & 1) != 0 &&
+        (work->action->activeFlags & 1) != 0 &&
         btlCameraUnitAnimFinished(camera, work->unit) != 0)
     {
         btlUnitSetPersonaDrawFlag(work->unit, work->mode);
@@ -3234,7 +3236,7 @@ void btlBossCameraInitStateAttackSet2(void)
   work.startPosition = *(VoiceVector *)gBtlBossCameraAttackSet2StartPos;
   btlCameraLookAtQuat(work.end, gBtlBossCameraAttackSet2EndPos, gBtlBossCameraAttackSet2EndLook, &gBtlAxisY);
   work.endPosition = *(VoiceVector *)gBtlBossCameraAttackSet2EndPos;
-  duration = (float)DAT_00699240[0] / 30.0f;
+  duration = (float)gBtlBossCameraAttackSet2Duration[0] / 30.0f;
   btlMainCurveSetPoses(&gBtl->camera.curve, (BtlCameraKeyFrame *)&work.startPosition, (BtlCameraKeyFrame *)&work.endPosition, 1);
   btlCameraSetCurveDuration(&gBtl->camera, duration);
 }
@@ -3472,7 +3474,7 @@ int btlBossCheck1A0(void)
     data[0] = 0xfff00001;
     for (action = gBtl->actionList.tail;
          action != NULL; action = action->prev) {
-      if ((action->unk_1a & 1) != 0) {
+      if ((action->activeFlags & 1) != 0) {
         unit = action->unit;
         if (unit->genus == UNIT_GENUS_EC &&
             unit->charId != CHAR_PRIESTESS &&
@@ -3882,7 +3884,7 @@ void btlBossOnActionCreate1A4(BtlAction* action)
 {
     BtlUnit* unit;
 
-    if ((action->unk_1a & 1) != 0)
+    if ((action->activeFlags & 1) != 0)
     {
         unit = action->unit;
         if (unit->genus == UNIT_GENUS_EC)
@@ -3900,7 +3902,7 @@ void btlBossOnActionCreate1A4(BtlAction* action)
                 unit->flags3 |= 0x200;
                 unit->flags3 |= 0x40;
                 unit->flags3 &= ~8;
-                action->unk_1a &= ~8;
+                action->activeFlags &= ~8;
                 btlOrderRemoveActionAll(action);
                 break;
             default:
@@ -4047,14 +4049,14 @@ void btlBossVoiceScene1A4Char115Init(BtlAction* unused)
     units[0] = NULL;
     units[1] = NULL;
     for (action = gBtl->actionList.tail; action != NULL; action = action->prev) {
-        if (action->unk_1a & 1) {
+        if (action->activeFlags & 1) {
             unit = action->unit;
             if (unit->genus == UNIT_GENUS_EC) {
                 switch (unit->charId) {
                 case 0x115:
-                    if (action->unk_1a & 8) {
+                    if (action->activeFlags & 8) {
                         unit->flags3 &= ~8;
-                        action->unk_1a &= ~8;
+                        action->activeFlags &= ~8;
                         btlOrderRemoveActionAll(action);
                         btlTargetRemoveUnitObstacle(unit);
                         datCalcClearBadStatus(unit->datUnit, UNIT_BADSTATUS_ALL);
@@ -4064,9 +4066,9 @@ void btlBossVoiceScene1A4Char115Init(BtlAction* unused)
                     break;
                 case CHAR_CHARIOT:
                 case CHAR_JUSTICE:
-                    if (!(action->unk_1a & 8)) {
+                    if (!(action->activeFlags & 8)) {
                         unit->flags3 |= 8;
-                        action->unk_1a |= 8;
+                        action->activeFlags |= 8;
                         btlOrderAddAction(action);
                         btlTargetAddUnitObstacle(unit, NULL);
                         datCalcClearBadStatus(unit->datUnit, UNIT_BADSTATUS_ALL);
@@ -4220,14 +4222,14 @@ void btlBossVoiceScene1A4BInit(BtlAction* unused)
     units[0] = NULL;
     units[1] = NULL;
     for (action = gBtl->actionList.tail; action != NULL; action = action->prev) {
-        if (action->unk_1a & 1) {
+        if (action->activeFlags & 1) {
             unit = action->unit;
             if (unit->genus == UNIT_GENUS_EC) {
                 switch (unit->charId) {
                 case 0x115:
-                    if (!(action->unk_1a & 8)) {
+                    if (!(action->activeFlags & 8)) {
                         unit->flags3 |= 8;
-                        action->unk_1a |= 8;
+                        action->activeFlags |= 8;
                         btlOrderAddAction(action);
                         btlTargetAddUnitObstacle(unit, NULL);
                         datCalcClearBadStatus(unit->datUnit, UNIT_BADSTATUS_ALL);
@@ -4237,9 +4239,9 @@ void btlBossVoiceScene1A4BInit(BtlAction* unused)
                     break;
                 case CHAR_CHARIOT:
                 case CHAR_JUSTICE:
-                    if (action->unk_1a & 8) {
+                    if (action->activeFlags & 8) {
                         unit->flags3 &= ~8;
-                        action->unk_1a &= ~8;
+                        action->activeFlags &= ~8;
                         btlOrderRemoveActionAll(action);
                         btlTargetRemoveUnitObstacle(unit);
                         datCalcClearBadStatus(unit->datUnit, UNIT_BADSTATUS_ALL);
@@ -4405,7 +4407,7 @@ void btlBossVoiceScene1A4ChariotJusticeInit(BtlAction* action)
     current = action;
     if (current == NULL) {
         for (current = gBtl->actionList.tail; current != NULL; current = current->prev) {
-            if ((current->unk_1a & 1) && current->unit->genus == UNIT_GENUS_EC && current->unit->charId == 0x115) {
+            if ((current->activeFlags & 1) && current->unit->genus == UNIT_GENUS_EC && current->unit->charId == 0x115) {
                 break;
             }
         }
@@ -4504,7 +4506,7 @@ u32 btlBossVoiceScene1A4ChariotJusticeUpdate(BtlAction* action)
         action = gBtl->actionList.tail;
         while (action != NULL)
         {
-            if ((action->unk_1a & 1) == 0 ||
+            if ((action->activeFlags & 1) == 0 ||
                 action->unit->genus != genus ||
                 action->unit->charId != charId)
             {
@@ -4910,7 +4912,7 @@ u32 btlBoss1A6UpdateRemoveFromTargetsPacket(void* unused)
 
   action = FUN_0029a1d0();
   gBtl->bossSlots[3].value = 1;
-  action->unk_1a &= 0xfff7;
+  action->activeFlags &= 0xfff7;
   return 1;
 }
 
@@ -4923,7 +4925,7 @@ u32 btlBoss1A6UpdateAddToTargetsPacket(void* unused)
 
   action = FUN_0029a1d0();
   gBtl->bossSlots[3].value = 0;
-  action->unk_1a |= 8;
+  action->activeFlags |= 8;
   return 1;
 }
 
@@ -5083,8 +5085,8 @@ u32 btlBossVoiceScene1A6AttackStep(void* data)
   case 0:
     gBtl->unk_b5cw = 0;
     gBtl->voiceFadeDuration = 1;
-    gBtl->unk_b60 = -1;
-    gBtl->unk_b62 = -1;
+    gBtl->bossScenePendingSkillId = -1;
+    gBtl->bossSceneCastMessageId = -1;
     gBtl->unk_b64w = 0;
     stack.floats3[0] = 405;
     stack.floats3[1] = 347;
@@ -5116,7 +5118,7 @@ u32 btlBossVoiceScene1A6AttackStep(void* data)
     break;
   case 3:
     if (stack.scratch != -1) {
-      gBtl->unk_b60 = stack.scratch;
+      gBtl->bossScenePendingSkillId = stack.scratch;
       gBtl->unk_b62u = stack.scratch2;
     }
     ptr = &gBtl->voiceTimer;
@@ -5124,7 +5126,7 @@ u32 btlBossVoiceScene1A6AttackStep(void* data)
     if (value > 0.025f) {
       *ptr = value - 0.025f;
     }
-    else if (gBtl->unk_b60 != -1) {
+    else if (gBtl->bossScenePendingSkillId != -1) {
       *ptr = 0.0f;
     }
     else {
@@ -5134,14 +5136,14 @@ u32 btlBossVoiceScene1A6AttackStep(void* data)
     btlUnitSetAnimSpeed(gBtl->voiceTimer,slotUnit);
     slotUnit = gBtl->bossSlots[1].unit;
     btlUnitSetAnimSpeed(gBtl->voiceTimer,slotUnit);
-    if ((gBtl->voiceTimer == 0.0f) && (gBtl->unk_b60 != -1)) {
+    if ((gBtl->voiceTimer == 0.0f) && (gBtl->bossScenePendingSkillId != -1)) {
       return 1;
     }
     break;
   }
   if ((gBtl->bossSlots[1].unit->flags2 & 2) != 0) {
-    gBtl->unk_b64 = (gBtl->voiceTimer / 3.0f) * 0.5f + gBtl->unk_b64 + 0.0f;
-    if (gBtl->unk_b64 >= 1.0f) {
+    gBtl->bossSceneCueProgress = (gBtl->voiceTimer / 3.0f) * 0.5f + gBtl->bossSceneCueProgress + 0.0f;
+    if (gBtl->bossSceneCueProgress >= 1.0f) {
       packet = btlSoundCreateCueQueuePacket(0);
       btlPacketRegister(packet, 1);
       gBtl->unk_b64w = 0;
@@ -5371,7 +5373,7 @@ u32 btlBossVoiceScene1A6AttackUpdate(BtlAction* action)
         packet->waitType = 5;
         packet->parentUID = formPacket->uid;
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
-        if (gBtl->unk_b68 == 0) {
+        if (gBtl->bossSceneNaviLineFirstPlayed == 0) {
             packet = btlTargetCreateEmptyPacket();
             packet->waitType = 5;
             packet->parentUID = formPacket->uid;
@@ -5382,8 +5384,8 @@ u32 btlBossVoiceScene1A6AttackUpdate(BtlAction* action)
             packet->parentUID = formPacket->uid;
             packet->preUpdateDelay = 0x28;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
-            gBtl->unk_b68 = 1;
-        } else if (skillId == SKILL_WHEEL_OF_FORTUNE_171 && gBtl->unk_b6c == 0) {
+            gBtl->bossSceneNaviLineFirstPlayed = 1;
+        } else if (skillId == SKILL_WHEEL_OF_FORTUNE_171 && gBtl->bossSceneNaviLine171Played == 0) {
             packet = btlTargetCreateEmptyPacket();
             packet->waitType = 5;
             packet->parentUID = formPacket->uid;
@@ -5394,8 +5396,8 @@ u32 btlBossVoiceScene1A6AttackUpdate(BtlAction* action)
             packet->parentUID = formPacket->uid;
             packet->preUpdateDelay = 0x34;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
-            gBtl->unk_b6c = 1;
-        } else if (skillId == SKILL_WHEEL_OF_FORTUNE_172 && gBtl->unk_b70 == 0) {
+            gBtl->bossSceneNaviLine171Played = 1;
+        } else if (skillId == SKILL_WHEEL_OF_FORTUNE_172 && gBtl->bossSceneNaviLine172Played == 0) {
             packet = btlTargetCreateEmptyPacket();
             packet->waitType = 5;
             packet->parentUID = formPacket->uid;
@@ -5406,7 +5408,7 @@ u32 btlBossVoiceScene1A6AttackUpdate(BtlAction* action)
             packet->parentUID = formPacket->uid;
             packet->preUpdateDelay = 0x34;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
-            gBtl->unk_b70 = 1;
+            gBtl->bossSceneNaviLine172Played = 1;
         }
         holdPacket = btlFormationCreatePacket(formations[1], action->unit, action->unit, 0, 0x200);
         holdPacket->waitType = 4;
@@ -5464,7 +5466,7 @@ u32 btlBossVoiceScene1A6AttackUpdate(BtlAction* action)
         mdlEffectSetSelectedUnitsTriple(gBtl->bossSlots[1].unit, gBtl->bossSlots[0].unit, gBtl->bossSlots[2].unit);
         if (btlPacketFindFirstByActionUID(action->uid, BTL_UIDMAX) == NULL) {
             action->target.commandId = BTL_COMMAND_SKILL;
-            action->target.specificId = gBtl->unk_b60;
+            action->target.specificId = gBtl->bossScenePendingSkillId;
             btlAICommandPickAi(action, 0);
             btlTargetCalcActionResults(action);
             for (i = 0; i < 2; i++) {
@@ -5496,8 +5498,8 @@ u32 btlBossVoiceScene1A6AttackUpdate(BtlAction* action)
                     animPacket->parentUID = hpPacket->uid;
                     animPacket->actionUID = actionUID;
                     btlPacketRegister(animPacket, BTLPACKET_TYPE_1);
-                    if (i == 0 && j == 0 && gBtl->unk_b62 != -1) {
-                        packet = btlPacketCreateCastMessage(action->unit, gBtl->unk_b62);
+                    if (i == 0 && j == 0 && gBtl->bossSceneCastMessageId != -1) {
+                        packet = btlPacketCreateCastMessage(action->unit, gBtl->bossSceneCastMessageId);
                         packet->waitType = 0xb;
                         packet->parentUID = hpPacket->uid;
                         packet->actionUID = actionUID;
@@ -5720,7 +5722,7 @@ void btlBossOnActionCreate1A7(BtlAction* action)
 {
     BtlUnit* unit;
 
-    if ((action->unk_1a & 1) != 0)
+    if ((action->activeFlags & 1) != 0)
     {
         unit = action->unit;
         if (unit->genus == UNIT_GENUS_EC)
@@ -5729,7 +5731,7 @@ void btlBossOnActionCreate1A7(BtlAction* action)
             {
                 case CHAR_TAKAYA:
                 case CHAR_JIN:
-                    action->unk_1a |= 0x10;
+                    action->activeFlags |= 0x10;
                     unit->flags3 |= 0x100;
                     unit->flags3 |= 0x40;
                     unit->flags3 |= 0x80;
@@ -6154,7 +6156,7 @@ int btlBossCheck1A8(void)
     data[0] = 0xfff00001;
     for (action = gBtl->actionList.tail;
          action != NULL; action = action->prev) {
-      if ((action->unk_1a & 1) != 0) {
+      if ((action->activeFlags & 1) != 0) {
         unit = action->unit;
         if (unit->genus == UNIT_GENUS_EC &&
             unit->charId != CHAR_HANGED_MAN &&
@@ -6257,7 +6259,7 @@ u32 btlBoss1A8UpdateStatueOffPacket(void* data)
   
   action = FUN_0029a1d0(unit);
   gBtl->bossFlag = 0;
-  action->unk_1a &= 0xfff7;
+  action->activeFlags &= 0xfff7;
   datCalcClearBadStatus(unit->datUnit,UNIT_BADSTATUS_DOWN);
   btlUnitUpdateIdleAnimFromStatus(unit,6);
   btlTargetRemoveUnitObstacle(unit);
@@ -6276,7 +6278,7 @@ u32 btlBoss1A8UpdateStatueOnPacket(void* data)
   
   action = FUN_0029a1d0(unit);
   gBtl->bossFlag = 1;
-  action->unk_1a |= 8;
+  action->activeFlags |= 8;
   datCalcSetBadStatus(unit->datUnit,UNIT_BADSTATUS_DOWN);
   btlUnitUpdateIdleAnimFromStatus(unit,6);
   btlTargetAddUnitObstacle(unit,0);
@@ -6361,7 +6363,7 @@ void btlBoss1A8SummonSceneAInit(BtlAction* action)
     packet->actionUID = actionUID;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     for (other = gBtl->actionList.tail; other != NULL; other = other->prev) {
-        if (action != other && (other->unk_1a & 1)) {
+        if (action != other && (other->activeFlags & 1)) {
             packet = btlUnitCreateColorFadePacket(other->unit, 0xffffff, 0, 0, 2, 0);
             packet->waitType = 4;
             packet->parentUID = animPacket->uid;
@@ -6427,7 +6429,7 @@ void btlBoss1A8SummonSceneAInit(BtlAction* action)
     packet->actionUID = actionUID;
     btlPacketRegister(packet, BTLPACKET_TYPE_0);
     for (other = gBtl->actionList.tail; other != NULL; other = other->prev) {
-        if (action != other && action != summonAction && (other->unk_1a & 1)) {
+        if (action != other && action != summonAction && (other->activeFlags & 1)) {
             packet = btlUnitCreateColorFadePacket(other->unit, -1, 0, 0, 1, 0);
             packet->waitType = 4;
             packet->parentUID = formPacket->uid;
@@ -6544,7 +6546,7 @@ void btlBoss1A8SummonSceneBInit(BtlAction* action)
     packet->actionUID = actionUID;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     for (other = gBtl->actionList.tail; other != NULL; other = other->prev) {
-        if (action != other && (other->unk_1a & 1)) {
+        if (action != other && (other->activeFlags & 1)) {
             packet = btlUnitCreateColorFadePacket(other->unit, 0xffffff, 0, 0, 2, 0);
             packet->waitType = 4;
             packet->parentUID = animPacket->uid;
@@ -6635,7 +6637,7 @@ void btlBoss1A8SummonSceneBInit(BtlAction* action)
     packet->actionUID = actionUID;
     btlPacketRegister(packet, BTLPACKET_TYPE_0);
     for (other = gBtl->actionList.tail; other != NULL; other = other->prev) {
-        if (action != other && (other->unk_1a & 1)) {
+        if (action != other && (other->activeFlags & 1)) {
             packet = btlUnitCreateColorFadePacket(other->unit, -1, 0, 0, 1, 0);
             packet->waitType = 4;
             packet->parentUID = formPacket->uid;
@@ -6685,7 +6687,7 @@ u32 btlBoss1A8SummonSceneBUpdate(BtlAction* action)
     return 1;
 }
 
-/* measured: btlBossVoiceScene1A8Init 24 edits -> 17 (the slot count is a u16 that is widened once after the unit walk, `unk_b60w` is the word at 0xB60), -> 0 with the declaration order below; opt_loop_invariants on + opt_lifetimes on. */
+/* measured: btlBossVoiceScene1A8Init 24 edits -> 17 (the slot count is a u16 that is widened once after the unit walk, `boss1A8NaviLinePlayed` is the word at 0xB60), -> 0 with the declaration order below; opt_loop_invariants on + opt_lifetimes on. */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
@@ -6808,7 +6810,7 @@ void btlBossVoiceScene1A8Init(BtlAction* action)
     formPacket->parentUID = cameraPacket->uid;
     formPacket->actionUID = action->uid;
     btlPacketRegister(formPacket, BTLPACKET_TYPE_3D);
-    if (allPresent != 0 && gBtl->unk_b60w == 0) {
+    if (allPresent != 0 && gBtl->boss1A8NaviLinePlayed == 0) {
         packet = btlTargetCreateEmptyPacket();
         packet->waitType = 5;
         packet->parentUID = formPacket->uid;
@@ -6819,7 +6821,7 @@ void btlBossVoiceScene1A8Init(BtlAction* action)
         packet->parentUID = formPacket->uid;
         packet->preUpdateDelay = 0x41;
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
-        gBtl->unk_b60w = 1;
+        gBtl->boss1A8NaviLinePlayed = 1;
     }
     gBtl->flags |= 0x400000;
     gBtl->pendingResetFlags |= 7;
@@ -7765,7 +7767,7 @@ void btlBossOnActionCreate1AD(BtlAction* action)
 {
     BtlUnit* unit;
 
-    if ((action->unk_1a & 1) != 0) {
+    if ((action->activeFlags & 1) != 0) {
         unit = action->unit;
         if (unit->genus == UNIT_GENUS_PC) {
             switch (unit->charId) {
@@ -8175,7 +8177,7 @@ void btlBossOnActionCreate1AE(BtlAction* action)
 {
     BtlUnit* unit;
 
-    if ((action->unk_1a & 1) != 0)
+    if ((action->activeFlags & 1) != 0)
     {
         unit = action->unit;
         if (unit->genus == UNIT_GENUS_EC)
@@ -8183,7 +8185,7 @@ void btlBossOnActionCreate1AE(BtlAction* action)
             switch (unit->charId)
             {
             case CHAR_ELIZABETH:
-                action->unk_1a |= 0x10;
+                action->activeFlags |= 0x10;
                 unit->flags3 |= 0x100;
                 unit->flags3 |= 0x40;
                 unit->flags3 |= 0x80;
@@ -8296,7 +8298,7 @@ void btlBossOnActionCreate1AF(BtlAction* action)
 {
     BtlUnit* unit;
 
-    if ((action->unk_1a & 1) != 0)
+    if ((action->activeFlags & 1) != 0)
     {
         unit = action->unit;
         if (unit->genus != UNIT_GENUS_EC)
@@ -8308,7 +8310,7 @@ void btlBossOnActionCreate1AF(BtlAction* action)
             switch (unit->charId)
             {
             case CHAR_METIS:
-                action->unk_1a |= 0x10;
+                action->activeFlags |= 0x10;
                 unit->flags3 |= 0x100;
                 unit->flags3 |= 0x40;
                 unit->flags3 |= 0x80;
@@ -8407,20 +8409,20 @@ void btlBossOnActionCreate1B0(BtlAction* action)
 {
     BtlUnit* unit;
 
-    if (((action->unk_1a & 1) != 0) &&
+    if (((action->activeFlags & 1) != 0) &&
         ((unit = action->unit)->genus == UNIT_GENUS_EC))
     {
         switch (unit->charId)
         {
         case 0xea:
-            action->unk_1a |= 0x10;
+            action->activeFlags |= 0x10;
             unit->flags3 |= 0x100;
             unit->flags3 |= 0x40;
             unit->flags3 |= 0x80;
             gBtl->bossFlag = 1;
-            gBtl->unk_b58 = 0xe1;
-            memset(&gBtl->voiceTimer, 0, 0x16);
-            gBtl->unk_b5e = 1;
+            gBtl->bossNaviLineId = 0xe1;
+            memset(gBtl->voiceUses, 0, sizeof(gBtl->voiceUses));
+            gBtl->voiceUses[PC_HERO] = 1;
         }
         switch (unit->charId)
         {
@@ -8443,7 +8445,7 @@ void btlBossPlaceUnits1B0(void)
     s16 index;
     VoiceXZ* selected;
 
-    slots = *(VoiceSlots*)DAT_007cc9e8;
+    slots = *(VoiceSlots*)gBtlBoss1B0PartySlots;
     index = 0;
     position.y = 0.0f;
     for (primaryUnit = gBtl->unitLists[UNIT_GENUS_PC].head;
@@ -8571,35 +8573,35 @@ void btlBoss1B0PickLeastUsedPc(BtlAction* action)
             gBtl->voiceUses[chosen->charId]++;
             switch (chosen->charId) {
             case 1:
-                gBtl->unk_b58 = 0xe1;
+                gBtl->bossNaviLineId = 0xe1;
                 action->unit->datUnit->id2 = 0x129;
                 break;
             case 2:
-                gBtl->unk_b58 = 0xe0;
+                gBtl->bossNaviLineId = 0xe0;
                 action->unit->datUnit->id2 = 0x12a;
                 break;
             case 4:
-                gBtl->unk_b58 = 0xe2;
+                gBtl->bossNaviLineId = 0xe2;
                 action->unit->datUnit->id2 = 0x12b;
                 break;
             case 5:
-                gBtl->unk_b58 = 0xe3;
+                gBtl->bossNaviLineId = 0xe3;
                 action->unit->datUnit->id2 = 0x12c;
                 break;
             case 7:
-                gBtl->unk_b58 = 0xe4;
+                gBtl->bossNaviLineId = 0xe4;
                 action->unit->datUnit->id2 = 0x12d;
                 break;
             case 8:
-                gBtl->unk_b58 = 0xe5;
+                gBtl->bossNaviLineId = 0xe5;
                 action->unit->datUnit->id2 = 0x12e;
                 break;
             case 9:
-                gBtl->unk_b58 = 0xe7;
+                gBtl->bossNaviLineId = 0xe7;
                 action->unit->datUnit->id2 = action->unit->charId;
                 break;
             case 10:
-                gBtl->unk_b58 = 0xe6;
+                gBtl->bossNaviLineId = 0xe6;
                 action->unit->datUnit->id2 = 0x12f;
                 break;
             }
@@ -8610,12 +8612,12 @@ void btlBoss1B0PickLeastUsedPc(BtlAction* action)
 
 /* W212: template 002f3320's packet-local structure is already present. Recasting the unit search as retail's explicit do/while held nd444 but shrank 968 to 960 (window 976), so it was reverted; residual first differs at offset 28 as cyclic saved-register coloring, then at offset 292 in the search dispatch. */
 /* W367 stacked probe: opt_loop_invariants + opt_lifetimes nd 444 -> 432; singles 433/443; object 968/976. */
-// Provisional name: '1B0': returns Battle.unk_b58 (a cue id); Answer-only encounter never run
+// Provisional name: '1B0': returns Battle.bossNaviLineId, a navigator support-voice record index (0xe0 to 0xe7: the '<name> seems tired.' lines and 'Please get up!') and not a sound cue id; Answer-only encounter never run
 // FUN_002f5320
 u32 btlBoss1B0GetVoiceCueId(void)
 
 {
-  return gBtl->unk_b58;
+  return gBtl->bossNaviLineId;
 }
 
 /* Boss hook of btlBossOnActionCreate (Akihiko, Ken / Junpei, Koromaru / Yukari, Mitsuru): sets the boss unit's flags
@@ -8627,7 +8629,7 @@ void btlBossOnActionCreate1B1To1B3(BtlAction* action)
   u16 flags;
   u16 kind;
 
-  flags = action->unk_1a;
+  flags = action->activeFlags;
   if (((flags & 1) != 0) &&
      ((unit = action->unit)->genus == UNIT_GENUS_EC)) {
     kind = unit->charId;
@@ -8638,7 +8640,7 @@ void btlBossOnActionCreate1B1To1B3(BtlAction* action)
     case 0xee:
     case 0xef:
     case 0xf0:
-      action->unk_1a = flags | 0x10;
+      action->activeFlags = flags | 0x10;
       unit->flags3 |= 0x100;
       unit->flags3 |= 0x40;
       unit->flags3 |= 0x80;
@@ -8815,7 +8817,7 @@ void btlBossOnActionCreate1B4(BtlAction* action)
 {
     BtlUnit* unit;
 
-    if ((action->unk_1a & 1) != 0) {
+    if ((action->activeFlags & 1) != 0) {
         unit = action->unit;
         if (unit->genus == UNIT_GENUS_EC) {
             switch (unit->charId) {
@@ -8830,7 +8832,7 @@ void btlBossOnActionCreate1B4(BtlAction* action)
                 unit->flags3 |= 0x100;
                 unit->flags3 |= 0x40;
                 unit->flags3 &= ~8;
-                action->unk_1a &= ~8;
+                action->activeFlags &= ~8;
                 unit->flags3 |= 0x400;
                 unit->flags3 |= 0x2000;
                 btlOrderRemoveActionAll(action);
@@ -9090,7 +9092,7 @@ u32 btlBossCameraTryOwnFramesErebus(BtlCamera *camera)
   btlCameraSetCurveDuration(camera, 5.0f);
   btlCameraSetupActionGeometry(camera->action, NULL, NULL,
                 0.0f, 8);
-  gBtl->unk_b80 = 1;
+  gBtl->bossCameraOwnGeometryApplied = 1;
   return 1;
 }
 

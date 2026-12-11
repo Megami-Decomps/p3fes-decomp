@@ -17,7 +17,7 @@ typedef struct BsaVoice
     u32 flags;                      /* 0x04 */
     u32 unitId;                     /* 0x08 */
     u16 enemyId;                    /* 0x0c */
-    u16 unk_0e;                     /* 0x0e */
+    u16 pad_000e;                     /* 0x0e */
     struct FrFontLineLayout* resource;   /* 0x10 */
     struct FrFontLineLayout* entries[8]; /* 0x14 */
     s32 count;                      /* 0x34 */
@@ -40,21 +40,21 @@ typedef struct BsaLockedLabel
 typedef struct BsaReadout2
 {
     s32 value;
-    u8 unk_04[12];
+    u8 pad_0004[12];
     BsaQuad digits[2];
 } BsaReadout2;
 
 typedef struct BsaReadout4
 {
     s32 value;
-    u8 unk_04[12];
+    u8 pad_0004[12];
     BsaQuad digits[4];
 } BsaReadout4;
 
 typedef struct BsaWork
 {
     BsaVoice voice;
-    u8 unk_0038[8];
+    u8 pad_0038[8];
     BsaQuad pane[11];               /* 0x0040 */
     BsaQuad affinityCells[9];       /* 0x0b40 */
     BsaQuad header[4];              /* 0x1440 */
@@ -67,10 +67,10 @@ typedef struct BsaWork
     BsaReadout4 hp;                 /* 0x4e50 */
     BsaReadout4 sp;                 /* 0x5260 */
     s32 affinities[9];              /* 0x5670 */
-    u8 unk_5694[0xc];
+    u8 pad_5694[0xc];
     BsaQuad affinityMarkers[9];     /* 0x56a0 */
     s32 ailment;                    /* 0x5fa0 */
-    u8 unk_5fa4[0xc];
+    u8 pad_5fa4[0xc];
     BsaQuad ailmentIcon;            /* 0x5fb0 */
     BsaLockedLabel levelHidden;     /* 0x60b0 */
     BsaLockedLabel hpHidden;        /* 0x64b0 */

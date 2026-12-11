@@ -15,7 +15,7 @@
 typedef struct BpDialogLayout
 {
     f32 rect[4];
-    u8 reserved[0x1c];
+    u8 pad_0010[0x1c];
     u8 color[4];
 } BpDialogLayout;
 

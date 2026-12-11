@@ -40,18 +40,18 @@ struct PscModel {
     f32 elapsed;
     PscColor color;
     s32 transitionTime; /* 0x44: 16.16 frame counter */
-    s32 unk48;
-    PscLight unk4C[4];  /* Transition quad, uploaded with a 0x24-byte stride. */
-    struct PanelTileMesh *unkDC;
+    s32 transitionKind; // Provisional name: only kinds 0 and 1 are handled and 'transition kind' is the reading of that switch
+    PscLight transitionQuad[4];  /* Transition quad, uploaded with a 0x24-byte stride. */ // Provisional name: sfl_data fills it with shadow corner vectors, so 'transition quad' versus 'shadow quad' is open
+    struct PanelTileMesh *tileMesh; // Provisional name: PanelTileMesh is declared in the header but defined by other units, so the pointer's type is not confirmed from this struct's own code
     PscLight e0[4];
     union /* tagged: mode */
     {
         struct
         {
-            s32 unk170;
+            s32 arcanaGroup; // Provisional name: 'arcana group' comes from a header comment and only mode 1 uses the field
             union /* tagged: mode */
             {
-                s32 arcanaIndex; /* mode 1: card index within the arcana group unk170 */
+                s32 arcanaIndex; /* mode 1: card index within the arcana group arcanaGroup */
                 u16 personaId;   /* mode 0: persona portrait */
             } card;               /* 0x174 */
             PscLight b0[4];

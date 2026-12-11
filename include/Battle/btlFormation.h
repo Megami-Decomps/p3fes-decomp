@@ -40,10 +40,10 @@ typedef struct BtlFormationMoveWork
 typedef struct BtlFormationSlot
 {
     u8 present;  // 0x00
-    u8 unk_01[3];
+    u8 pad_0001[3];
     f32 x;       // 0x04
     f32 z;       // 0x08
-    u8 unk_0c[4];
+    u8 unused000c[4]; // table data nothing reads: 0 (92 slots), 180 (the 120 slots of the five enemy positions) or 1 (4 slots)
     f32 spaceX;  // 0x10. Enemy side: room the slot leaves before a unit of that reach no longer fits
     f32 spaceZ;  // 0x14
 } BtlFormationSlot;
@@ -53,13 +53,13 @@ typedef struct BtlFormationEntry
 {
     BtlFormationSlot slots[9]; // 0x00
     u16 minimums[3];           // 0xd8. The entry is used when none of the three party values is below its minimum
-    u8 unk_de[2];
+    u16 enemyCount;            // 0xde. Retail value is the sum of minimums[3] (= the present enemy slots 4..8 in all 24 entries); no code reads it
 } BtlFormationEntry;
 
 // 84 bytes. Placement of a formation effect
 typedef struct BtlFormationPlacement
 {
-    u8 unk_00[0x20];
+    u8 pad_0000[0x20];
     RwV3d offset;      // 0x20
     f32 height;        // 0x2c. Height of the unit the placement follows (btlFormationPlaceAroundUnit uses half of it, scaled, as the vertical half extent); same retail layout as BtlFormationWork
     f32 radius;        // 0x30. Sphere radius of that unit (scaled by the unit's scale in btlFormationPlaceAroundUnit)
@@ -71,10 +71,10 @@ typedef struct BtlFormationPlacement
 // Anchor an effect is attached to
 typedef struct BtlFormationAnchor
 {
-    u8 unk_00;
+    u8 pad_0000;
     u8 heightMode;
     u8 positionMode;
-    u8 unk_03;
+    u8 pad_0003;
     u16 value;         // 0x04. Joint index, or the radius when used as one
 } BtlFormationAnchor;
 
@@ -103,7 +103,7 @@ typedef struct BtlEffectFormation
 typedef struct BtlEffectNode
 {
     u16 flags;     // 0x00. 0x200 active, 0x40 frozen, 0x80/0x100 fade in/out
-    u16 unk_02;
+    u16 pad_0002;
     u32 color;     // 0x04. Packed RGBA, alpha in the high byte
     u8 fadeStep;   // 0x08
     u8 pad_09[3];

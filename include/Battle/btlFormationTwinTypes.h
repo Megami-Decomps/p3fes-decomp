@@ -27,8 +27,8 @@ struct BtlAttachEntry {
 typedef struct BtlAttachEntry BtlAttachEntry;
 
 struct BtlAttachTable {
-    u32 unk00;
-    u32 unk04; /* Compared with the attachment work frame for repeat refresh. */
+    u32 pad_0000;
+    u32 pad_0004; /* Compared with the attachment work frame for repeat refresh. */
     u16 count;
     u8 pad0A[6];
     u8 scaleMode;
@@ -41,24 +41,24 @@ struct BtlFormationDescriptor {
     u8 pad00[4];
     u16 flags;
     u16 options;
-    s32 unk08;
-    s32 unk0C;
+    s32 targetSurvived; // Provisional name: alias of BtlAction.targetSurvived, whose own name is provisional (r2rev-btla), so the descriptor field cannot be HIGH
+    s32 repelled;
 };
 typedef struct BtlFormationDescriptor BtlFormationDescriptor;
 
 struct BtlEffectNodePool {
     BtlEffectNode *nodes[48];
     u32 usedMask;           /* 0xC0 */
-    u32 unkC4;
+    u32 pad_00c4;
 };
 typedef struct BtlEffectNodePool BtlEffectNodePool;
 
 struct BtlMotionRate {
-    s16 unk0;
+    s16 frameCount;
     s16 rate;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
+    s16 holdFrames;
+    s16 reachOffset; // Provisional name: the name is inherited from BtlUnitAnimInfo.reachOffset, which has one reader and is itself MEDIUM
+    s16 blendFrames;
 };
 typedef struct BtlMotionRate BtlMotionRate;
 

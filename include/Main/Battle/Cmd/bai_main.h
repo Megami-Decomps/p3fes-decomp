@@ -10,7 +10,7 @@ typedef struct BaiEffectWork
 {
     u32 mode;            // 0x000
     u32 flags;           // 0x004
-    u32 unk_008;         // 0x008
+    u32 unused0008; // 0x008. written only by baiMainBegin (zeroed once)
     s32 timer;           // 0x00c
     BcmPanelSlot slot0;   // 0x010
     BcmPanelSlot slot1;   // 0x110

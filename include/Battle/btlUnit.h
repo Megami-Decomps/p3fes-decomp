@@ -82,7 +82,7 @@ typedef struct BtlUnitAnimInfo
     s16 frameCount; // 0x00. Animation length in frames: btlUnitGetAnimFrameCount divides it by scale * speedPercent / 100; the hold-at-end animations (animFlags 4) copy it to holdStartFrame
     s16 speedPercent;
     s16 holdFrames;
-    s16 unk_6;
+    s16 reachOffset; // Provisional name: one reader (btlUnitGetAnimReach) carries the reading and the unit of the value is inferred
     s16 blendFrames;
 } BtlUnitAnimInfo;
 typedef char BtlUnitAnimInfoSizeCheck[(sizeof(BtlUnitAnimInfo) == 0x0a) ? 1 : -1];
@@ -106,7 +106,7 @@ struct BtlUnit
     RwRGBAReal startLightColor;   // 0x60. Light colour a battle effect fade started from
     union
     {
-        RtQuat unk_70;           // 0x70
+        RtQuat lightColorQuat;           // 0x70
         RwRGBAReal lightColor;   // 0x70. Light color used by the battle lighting packets
     };
     RwV3d sphereCenter;           // 0x80
@@ -136,12 +136,12 @@ struct BtlUnit
     RwV3d moveTargetPos;          // 0xdc. Where the current move packet ends the unit: the target, or the target pulled back by stoppingDistance along the last route segment (btlUnitUpdateMovePacket); the battle camera frames the actor from it
     union
     {
-        s32 unk_e8;               // 0xe8
+        s32 stoppingDistanceBits;               // 0xe8
         f32 stoppingDistance;     // 0xe8. Move-packet separation
     };
     BtlTargetRoute route;         // 0xec. Route status is at 0x4f0.
     f32 turnDivisor;              // 0x4f4. Fractional rotation step divisor
-    s32 unk_4f8;                  // 0x4f8
+    s32 unused04f8; // 0x4f8. written only by btlUnitUpdateRotatePacket (zeroed when a rotation starts, beside stoppingDistanceBits); nothing reads it
     BtlTargetObstacle obstacle;   // 0x4fc. Footprint used by the party path search
     u16 animFlags;                // 0x9cc. Animation flags: 1 set while the resistance-nullified animation packet runs, 2 freeze (speed 0), 4 hold at the end frame btlUnitAnimate sets up for animations 7 and 15 (holdStartFrame / holdFramesLeft), 8 skip the automatic move animation this frame
     u16 currentAnimId;            // 0x9ce. Logical animation ID, before model-slot mapping
@@ -152,13 +152,13 @@ struct BtlUnit
     s16 holdFramesLeft;           // 0x9dc
     u8 unkData6b[0x02];
     s16 idleAnimId;               // 0x9e0. Animation the unit returns to when a one-shot animation ends; btlUnitUpdateIdleAnimFromStatus picks it from the unit's state (0 normal, 3 bad status, 9 down, 0x11 low HP, 0x12 dead)
-    s16 unk_9e2;                  // 0x9e2
+    s16 pendingBlendFrames;                  // 0x9e2 // Provisional name: three readers use it and whether the value is a frame count or a countdown is read, not traced
     f32 idleAnimSpeed;            // 0x9e4. Speed idleAnimId is replayed at (the speed argument of btlUnitAnimate)
     s8 idleAnimMode;              // 0x9e8. Mode idleAnimId is replayed with (the mode argument of btlUnitAnimate)
     u8 unkData6c[0x03];
     const BtlUnitAnimInfo* animations; // 0x9ec
     s8 formationSlot;             // 0x9f0. Slot of the unit in gBtl->formationOccupancy, -1 when it has none (btlFormationSetSlotOccupancy); the boss camera scenes index cameraKeysParty with it
-    u8 unk_9f1;
+    u8 pad_09f1;
     u16 resTypeId;                // 0x9f2
     Model* mdl;                   // 0x9f4
     struct BtlEffectHandle* effectHandle; // 0x9f8
@@ -307,7 +307,7 @@ typedef struct BtlCharRecord
     u16 scale;               // 0x18
     BtlUnitAnimInfo table[6]; // 0x1a
     u8 personaAlpha;          // 0x56
-    u8 unk_57;
+    u8 pad_0057;
 } BtlCharRecord;
 /* Per-character battle records (0x58 bytes each), indexed by BtlUnit.charId. */
 extern BtlCharRecord* gBtlCharRecords;

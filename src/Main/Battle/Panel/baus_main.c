@@ -612,7 +612,7 @@ typedef struct BausPanelRow
     BcmPanelSlot cells[2]; // 0x010
     s32 values[2];         // 0x210
     s32 count;             // 0x218
-    u8  unk_21c[4];        // 0x21c
+    u8  pad_021c[4];        // 0x21c
     BcmPanelSlot quadA;    // 0x220
     BcmPanelSlot quadB;    // 0x320
 } BausPanelRow;            // 0x420
@@ -620,22 +620,13 @@ typedef struct BausPanelRow
 struct BattlePanelWork
 {
     u32 flags;             // 0x0000
-    u8  unk_0004[0x0c];    // 0x0004
+    u8  pad_0004[0x0c];    // 0x0004
     BausPanelRow rows[10]; // 0x0010
     s32 rowCount;          // 0x2950
 };
 extern void bausLayoutRows(void);
 extern void bausLayoutNumber(void* dst, s32 capacity, s32 value, const f32* origin, f32 scale);
 
-/* 0x14 bytes. Frame info of an atlas entry (bpTexGetFrame result). */
-typedef struct BausFrame
-{
-    u32 unk_00; // 0x00
-    u32 unk_04; // 0x04
-    u32 unk_08; // 0x08
-    s32 width;  // 0x0c
-    s32 height; // 0x10
-} BausFrame;
 extern void bausSetNumber(void* dst, s32 capacity, s32 value);
 extern RwRaster* bausGetDigitRaster(void);
 
@@ -756,7 +747,7 @@ void bausLayoutRows(void)
     void* turnAtlas;
     void* hpAtlas;
     BausPanelRow* row;
-    BausFrame* frame;
+    BpTexFrameData* frame;
     u8 color[4];
     RwV2d screen;
     f32 origin[2];
@@ -1016,7 +1007,7 @@ void bausLayoutNumber(void* destination, s32 capacity, s32 value, const f32* ori
     f32 layout[4];
     char digits[256];
     void* texture;
-    BausFrame* frame;
+    BpTexFrameData* frame;
     s32 i;
     s32 length;
 
@@ -1025,7 +1016,7 @@ void bausLayoutNumber(void* destination, s32 capacity, s32 value, const f32* ori
     length = strlen(digits);
     K_ASSERT(capacity >= length, 0x1de);
     for (i = 0; i < length; i++) {
-        frame = (BausFrame*)bpTexGetFrame(texture, value + 0x2e);
+        frame = (BpTexFrameData*)bpTexGetFrame(texture, value + 0x2e);
         layout[0] = origin[0] + (f32)((length - 1 - i) * 15);
         layout[1] = origin[1];
         layout[2] = (f32)frame->width * scale;

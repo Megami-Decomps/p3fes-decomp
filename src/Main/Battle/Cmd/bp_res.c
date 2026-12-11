@@ -29,7 +29,6 @@ void bpResRequestPanelArchive(void)
     BpResWork* work;
     s32 i;
     s32 j;
-    s32* unk_2c;
 
     K_ASSERT(gBpResWork != NULL, 89);
     work = gBpResWork;
@@ -62,8 +61,7 @@ void bpResRequestPanelArchive(void)
 
     for (j = 0; j < work->partyIdx; j++)
     {
-        unk_2c = &work->unk_2c[j];
-        *unk_2c = 0;
+        work->unused002c[j] = 0;
     }
 
     work->requestFlags |= 1;
@@ -82,7 +80,7 @@ u32 bpResIsLoading(void)
 void bpRes0021bb00(u32 value)
 {
     K_ASSERT(gBpResWork != NULL, 0x59);
-    (gBpResWork)->unk_6c = value;
+    (gBpResWork)->unused006c = value;
 }
 
 // FUN_0021bb50

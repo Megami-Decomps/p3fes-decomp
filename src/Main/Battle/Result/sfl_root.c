@@ -254,7 +254,7 @@ void sflRootBuildCardList(KwlnTask* task)
     }
     slots[5].id = -1;
     slots[5].weight = 0;
-    work->unk_18 = 0;
+    work->unused0018 = 0;
     encount = &gEncountTbl[work->requestCode];
     rankTable = sflDataGetCardRankRows();
     cardRanges = sflDataGetCardRanges();
@@ -266,14 +266,14 @@ void sflRootBuildCardList(KwlnTask* task)
     blank = blankRanges + rank->rangeRow;
     switch (work->variant) {
     case 0:
-        if (work->unk_e4 == 0) {
+        if (work->reservedEntryCount == 0) {
             mode = 0;
         } else {
             mode = 2;
         }
         break;
     case 1:
-        if (work->unk_e4 == 0) {
+        if (work->reservedEntryCount == 0) {
             mode = 1;
         } else {
             mode = 2;
@@ -316,7 +316,7 @@ void sflRootBuildCardList(KwlnTask* task)
                 resultFlags |= 4;
             }
         }
-        if (work->unk_e4 != 0) {
+        if (work->reservedEntryCount != 0) {
             if (work->flags & 0x2000) {
                 slotLimit = 4;
             } else {
@@ -428,7 +428,7 @@ void sflRootBuildCardList(KwlnTask* task)
         slotLimit = 0;
     } else if (resultFlags & 4) {
         slotLimit = 1;
-    } else if (work->unk_e4 != 0) {
+    } else if (work->reservedEntryCount != 0) {
         slotLimit = 2;
     } else {
         slotLimit = 3;
@@ -496,7 +496,7 @@ void sflRootBuildCardList(KwlnTask* task)
     if (cardCount > 6) {
         K_Assert("sfl_root.c", 0x66b);
     }
-    reserved = work->unk_e4;
+    reserved = work->reservedEntryCount;
     if (cardCount - 1 < reserved) {
         reserved = cardCount - 1;
     }
@@ -630,7 +630,7 @@ void sflRootBuildCardList(KwlnTask* task)
             sflCardSetTransitionPending(&node->flags);
         }
     }
-    if (work->unk_e4 == 0) {
+    if (work->reservedEntryCount == 0) {
         sflResRequestBaseArchive();
     }
     for (i = 0; i < cardCount; i++) {
@@ -771,7 +771,7 @@ u32 sflRootIsTutorialPending(void)
     if (gBrCard->requestCode != 0x1d4) {
         return 0;
     }
-    return gBrCard->unk_e4 == 0;
+    return gBrCard->reservedEntryCount == 0;
 }
 
 /* measured: sflRootCreateShuffleCommand opt_lifetimes on (one web per loop of the shared counter `i`) takes it from 19 to 8 edit instructions; the second selection loop tests

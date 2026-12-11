@@ -37,7 +37,7 @@ typedef struct BtlStateWork
     u16 winPacketFrame;  // 0xc. Frame at which the victory packets begin
     u16 winWaitFrames;   // 0xe. Victory animation wait duration
     u16 winAnimFrame;    // 0x10. Animation-frame gate for input advance
-    u16 unk_12;          // 0x12
+    u16 pad_0012;          // 0x12
     s32 winInputSeen;    // 0x14. Set after player input advances victory
 } BtlStateWork;
 

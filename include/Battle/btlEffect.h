@@ -19,7 +19,7 @@ struct FormationMenuState {
   s16 y;
   s16 firstEntry;
   s16 selectedEntry;
-  s16 unk8;
+  s16 textColumns; // Provisional name: the field is only compared and copied by the code and 19 pixels per column is the width of one text cell as inferred from the quad, not from the font
   s16 visibleEntries;
   s16 entryCount;
   u8 pad_0e[2];
@@ -108,7 +108,7 @@ typedef struct BtlFormation050aWork
             u32 resultFlags;
             u32 resultDetail;
             u32 resultValue;
-            u32 unk_1c[2];
+            u32 pad_001c[2];
         };
     };
     s32 skillId;              // 0x24. -1 if no skill is attached to the result

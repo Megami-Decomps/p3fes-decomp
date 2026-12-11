@@ -261,9 +261,9 @@ void bcmEndCommandInput(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    for (i = 0; i < work->actionCount; i++)
+    for (i = 0; i < work->operationTotal; i++)
     {
-        action = &work->actions[i];
+        action = &work->operationRows[i];
         if (!(~action->flags & 1))
         {
             /* only AI-tactic entries (type 1) need undoing; the same type field is switched over all its
@@ -695,8 +695,8 @@ void bcmUpdate(void)
     case BCM_STATE_OPERATION_LIST:
         if ((bcmIsInputLocked() == 0) && !(work->flags & BCM_FLAG_REFRESHED) && (work->pendingDestroy == 0)) {
             if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
-                selected = work->actionList.selected;
-                action = &work->actions[selected];
+                selected = work->operationList.selected;
+                action = &work->operationRows[selected];
                 if (!(action->flags & 2)) {
                     switch (action->type) {
                     case BCM_ROW_ALL_MEMBERS:
@@ -728,9 +728,9 @@ void bcmUpdate(void)
                     bcmFinishPanelTransition();
                     refresh |= 1;
                 }
-                work->actionList.flags &= ~1u;
-                bpListUpdate(&work->actionList);
-                if (work->actionList.flags & 1) {
+                work->operationList.flags &= ~1u;
+                bpListUpdate(&work->operationList);
+                if (work->operationList.flags & 1) {
                     refresh |= 0x10;
                 }
             }
@@ -781,9 +781,9 @@ void bcmUpdate(void)
             } else if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CROSS) {
                 bcmConfirmSupportCommand();
             } else {
-                work->targetList.flags &= ~1u;
-                bpListUpdate(&work->targetList);
-                if (work->targetList.flags & 1) {
+                work->supportList.flags &= ~1u;
+                bpListUpdate(&work->supportList);
+                if (work->supportList.flags & 1) {
                     refresh |= 0x40;
                 }
             }
@@ -1136,7 +1136,7 @@ void bcmRefreshCommandWheel(void)
                                     work->commandArchive,
                                     work->commandMessageIndex);
     bcmStoreOwnedResource(request);
-    work->panel.unk_68f8 = 0;
+    work->panel.skillIconVisible = 0;
 }
 
 #pragma opt_loop_invariants off
@@ -1568,13 +1568,13 @@ void bcmCreateSkillList(void)
         row->costValue =
             datCalcGetSkillCost(misc2->datUnit, *skill);
     }
-    p->panel.unk_7210 = 0;
+    p->panel.extraRowCount = 0;
     p->panel.recordCount = visible;
     p->panel.listSelected = p->rowList.selected;
     p->panel.listScroll = p->rowList.scroll;
     p->panel.listTotal = p->rowTotal;
     p->panel.skillIconIndex = 0;
-    p->panel.unk_68f8 = 1;
+    p->panel.skillIconVisible = 1;
     bcmPanelOpenSkillList();
     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
     p->state = BCM_STATE_SKILL_LIST;
@@ -1671,15 +1671,15 @@ void bcmUpdateSkillListPanel(void)
             unit->datUnit,
             bcmListRow(work, i + work->rowList.scroll)->id);
     }
-    work->panel.unk_7210 = 0;
+    work->panel.extraRowCount = 0;
     work->panel.recordCount = work->rowShown;
     work->panel.listSelected = work->rowList.selected;
     work->panel.listScroll = work->rowList.scroll;
     work->panel.listTotal = work->rowTotal;
-    work->panel.unk_68f8 = 0;
+    work->panel.skillIconVisible = 0;
     if (bcmIsItemUsable(work->rows[work->rowList.selected].id))
     {
-        work->panel.unk_68f8 = 1;
+        work->panel.skillIconVisible = 1;
         work->panel.skillIconIndex = bcmGetSkillIconIndex(work->rows[work->rowList.selected].id);
     }
     bcmPanelRefreshSkillRows();
@@ -1928,12 +1928,12 @@ void bcmCreateItemList(void)
         id = *item;
         row->itemCount = datGetItemCount(PC_HERO, id);
     }
-    work->panel.unk_7210 = 0;
+    work->panel.extraRowCount = 0;
     work->panel.recordCount = visible;
     work->panel.listSelected = work->itemList.selected;
     work->panel.listScroll = work->itemList.scroll;
     work->panel.listTotal = work->itemTotal;
-    work->panel.unk_68f8 = 0;
+    work->panel.skillIconVisible = 0;
     bcmPanelOpenItemList();
     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
     work->state = BCM_STATE_ITEM_LIST;
@@ -2020,15 +2020,15 @@ void bcmUpdateItemListPanel(void)
         id = *item;
         row->itemCount = datGetItemCount(PC_HERO, id);
     }
-    work->panel.unk_7210 = 0;
+    work->panel.extraRowCount = 0;
     work->panel.recordCount = visible;
     work->panel.listSelected = work->itemList.selected;
     work->panel.listScroll = work->itemList.scroll;
     work->panel.listTotal = work->itemTotal;
-    work->panel.unk_68f8 = 0;
+    work->panel.skillIconVisible = 0;
     if (bcmIsItemUsable(datCalcGetSkillCardSkillId(work->itemIds[work->itemList.selected])))
     {
-        work->panel.unk_68f8 = 1;
+        work->panel.skillIconVisible = 1;
         work->panel.skillIconIndex = bcmGetSkillIconIndex(
             datCalcGetSkillCardSkillId(work->itemIds[work->itemList.selected]));
     }
@@ -2205,7 +2205,7 @@ void bcmCreatePersonaList(void)
         persona = &work->personaRows[i + work->personaList.scroll];
         row->level = persona->level;
     }
-    work->panel.unk_7210 = 0;
+    work->panel.extraRowCount = 0;
     work->panel.recordCount = count;
     work->panel.listSelected = work->personaList.selected;
     work->panel.listScroll = work->personaList.scroll;
@@ -2332,7 +2332,7 @@ void bcmUpdatePersonaListPanel(void)
         persona = &work->personaRows[j + work->personaList.scroll];
         row->level = persona->level;
     }
-    work->panel.unk_7210 = 0;
+    work->panel.extraRowCount = 0;
     work->panel.recordCount = work->personaShown;
     work->panel.listSelected = work->personaList.selected;
     work->panel.listScroll = work->personaList.scroll;
@@ -2471,13 +2471,13 @@ void bcmBuildOperationRows(void)
     rowCount = 0;
     if (count >= 2)
     {
-        work->actions[0].flags = 0;
-        work->actions[0].type = BCM_ROW_ALL_MEMBERS;
+        work->operationRows[0].flags = 0;
+        work->operationRows[0].type = BCM_ROW_ALL_MEMBERS;
         rowCount++;
     }
     for (j = 0; j < partyCount; j++)
     {
-        row = &work->actions[rowCount];
+        row = &work->operationRows[rowCount];
         row->flags = 0;
         row->type = BCM_ROW_MEMBER;
         row->icon = unitIds[j];
@@ -2518,18 +2518,18 @@ void bcmBuildOperationRows(void)
         work->flags &= ~0x200000;
         if (btlActionGetReinforcementRosterState() != 0)
             work->flags |= 0x200000;
-        work->unk_77B0 = (u16)btlActionGetReinforcementRosterState();
-        work->actions[rowCount].flags = 0;
-        work->actions[rowCount].type = BCM_ROW_SUPPORT;
+        work->requestHelpBlockedReason = (u16)btlActionGetReinforcementRosterState();
+        work->operationRows[rowCount].flags = 0;
+        work->operationRows[rowCount].type = BCM_ROW_SUPPORT;
         rowCount++;
         break;
     case 2:
         break;
     }
-    work->actionCount = rowCount;
-    work->handlePairCount = rowCount;
+    work->operationTotal = rowCount;
+    work->operationShown = rowCount;
     if (rowCount > 7)
-        work->handlePairCount = 7;
+        work->operationShown = 7;
     if (!(work->panelFlags & 0x40))
     {
         if (rowCount != 0)
@@ -2542,7 +2542,7 @@ void bcmBuildOperationRows(void)
 
 #pragma opt_loop_invariants on
 /* Open the Operation (Tactics) member list.
- * Initialises actionList (shown = handlePairCount, total = actionCount), restores the last row with
+ * Initialises actionList (shown = operationShown, total = actionCount), restores the last row with
  * datGetAuxData(0x33) when datGetFlag(0x186), bcmCreateOperationRowTexts builds the row texts, bcmPanelOpenOperationList and sound: the
  * Operation twin of ... */
 // FUN_00204480
@@ -2561,26 +2561,26 @@ void bcmCreateOperationList(void)
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
     rows = work->panel.records.c;
-    work->actionList.flags = 0;
-    work->actionList.shown = work->handlePairCount;
-    work->actionList.total = work->actionCount;
-    func_00208570(&work->actionList.flags);
+    work->operationList.flags = 0;
+    work->operationList.shown = work->operationShown;
+    work->operationList.total = work->operationTotal;
+    func_00208570(&work->operationList.flags);
     if (datGetFlag(FLG_OPT_BATTLE_COMMAND_MEMORY) != 0)
     {
         selected = datGetAuxData(0x33);
         if (selected == 0)
         {
-            work->actionList.selected = 0;
-            work->actionList.scroll = 0;
+            work->operationList.selected = 0;
+            work->operationList.scroll = 0;
         }
         else
         {
             found = 0;
             i = 0;
-            count = work->actionCount;
+            count = work->operationTotal;
             for (; i < count; i++)
             {
-                action = &work->actions[i];
+                action = &work->operationRows[i];
                 switch (action->type)
                 {
                     case BCM_ROW_MEMBER:
@@ -2603,42 +2603,42 @@ void bcmCreateOperationList(void)
             }
             if (i == count)
             {
-                work->actionList.selected = 0;
-                work->actionList.scroll = 0;
+                work->operationList.selected = 0;
+                work->operationList.scroll = 0;
             }
             else
             {
-                work->actionList.selected = i;
-                work->actionList.scroll = 0;
+                work->operationList.selected = i;
+                work->operationList.scroll = 0;
             }
         }
     }
     else
     {
-        work->actionList.selected = 0;
-        work->actionList.scroll = 0;
+        work->operationList.selected = 0;
+        work->operationList.scroll = 0;
     }
     bcmCreateOperationRowTexts();
-    for (j = 0; j < work->handlePairCount; j++)
+    for (j = 0; j < work->operationShown; j++)
     {
-        action = &work->actions[j];
+        action = &work->operationRows[j];
         row = &rows[j];
         row->selected = 0;
         switch (action->type)
         {
             case BCM_ROW_MEMBER:
                 row->type = 0;
-                row->label = work->handlePairs[j].first;
-                row->description = work->handlePairs[j].second;
+                row->label = work->operationLabels[j].first;
+                row->description = work->operationLabels[j].second;
                 break;
             case BCM_ROW_ALL_MEMBERS:
                 row->type = 1;
-                row->label = work->handlePairs[j].first;
+                row->label = work->operationLabels[j].first;
                 break;
             case BCM_ROW_SUPPORT:
                 row->type = 2;
-                row->label = work->handlePairs[j].first;
-                row->description = work->handlePairs[j].second;
+                row->label = work->operationLabels[j].first;
+                row->description = work->operationLabels[j].second;
                 break;
             default:
                 break;
@@ -2646,15 +2646,15 @@ void bcmCreateOperationList(void)
         if ((action->flags & 2) != 0)
             row->selected = 1;
     }
-    count = work->handlePairCount;
+    count = work->operationShown;
     if (count < 5)
-        work->panel.unk_7210 = 0;
+        work->panel.extraRowCount = 0;
     else
-        work->panel.unk_7210 = count - 4;
-    work->panel.recordCount = work->handlePairCount;
-    work->panel.listSelected = work->actionList.selected;
-    work->panel.listScroll = work->actionList.scroll;
-    work->panel.listTotal = work->actionCount;
+        work->panel.extraRowCount = count - 4;
+    work->panel.recordCount = work->operationShown;
+    work->panel.listSelected = work->operationList.selected;
+    work->panel.listScroll = work->operationList.scroll;
+    work->panel.listTotal = work->operationTotal;
     bcmPanelOpenOperationList();
     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
     work->state = BCM_STATE_OPERATION_LIST;
@@ -2686,10 +2686,10 @@ void bcmCreateOperationRowTexts(void)
     K_ASSERT((~work->flags & BCM_FLAG_OPERATION_LIST) != 0, 0xca2);
     frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
     frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
-    for (i = 0; i < work->handlePairCount; i++)
+    for (i = 0; i < work->operationShown; i++)
     {
-        action = &work->actions[i];
-        if (work->actionList.selected == i + work->actionList.scroll)
+        action = &work->operationRows[i];
+        if (work->operationList.selected == i + work->operationList.scroll)
         {
             palette = 6;
         }
@@ -2707,8 +2707,8 @@ void bcmCreateOperationRowTexts(void)
                 frFontSetListDepth(handle, 0.0f);
                 frFontSetListColor(handle, labelColor);
             }
-            work->handlePairs[i].first = handle;
-            work->handlePairs[i].second = NULL;
+            work->operationLabels[i].first = handle;
+            work->operationLabels[i].second = NULL;
             break;
         case BCM_ROW_MEMBER:
             name = datPersonaGetGivenName(action->id);
@@ -2719,7 +2719,7 @@ void bcmCreateOperationRowTexts(void)
                 frFontSetListDepth(handle, 0.0f);
                 frFontSetListColor(handle, labelColor);
             }
-            work->handlePairs[i].first = handle;
+            work->operationLabels[i].first = handle;
             /* The action ID is one-based; retail loads -4(cursor) at 00204924. */
             descriptionSlot = sBcmTacticNames + action->value;
             fontPalette = palette;
@@ -2729,7 +2729,7 @@ void bcmCreateOperationRowTexts(void)
                 frFontSetListDepth(handle, 0.0f);
                 frFontSetListColor(handle, labelColor);
             }
-            work->handlePairs[i].second = handle;
+            work->operationLabels[i].second = handle;
             break;
         case BCM_ROW_SUPPORT:
             if (work->supportKind == 2)
@@ -2752,7 +2752,7 @@ void bcmCreateOperationRowTexts(void)
                 frFontSetListDepth(handle, 0.0f);
                 frFontSetListColor(handle, labelColor);
             }
-            work->handlePairs[i].first = handle;
+            work->operationLabels[i].first = handle;
             fontPalette = palette;
             handle = frFontCreateTextList(sBcmLabelSupport, 2, fontPalette, 0, NULL);
             {
@@ -2760,7 +2760,7 @@ void bcmCreateOperationRowTexts(void)
                 frFontSetListDepth(handle, 0.0f);
                 frFontSetListColor(handle, labelColor);
             }
-            work->handlePairs[i].second = handle;
+            work->operationLabels[i].second = handle;
             break;
         }
     }
@@ -2782,9 +2782,9 @@ void bcmCommitTactics(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    for (i = 0; i < work->actionCount; i++)
+    for (i = 0; i < work->operationTotal; i++)
     {
-        entry = &work->actions[i];
+        entry = &work->operationRows[i];
         switch (entry->type)
         {
         case BCM_ROW_MEMBER:
@@ -2816,12 +2816,12 @@ void bcmDestroyOperationList(void)
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
     K_ASSERT((work->flags & BCM_FLAG_OPERATION_LIST) != 0, 0xd30);
-    for (i = 0; i < work->handlePairCount; i++)
+    for (i = 0; i < work->operationShown; i++)
     {
-        if (work->handlePairs[i].first != NULL)
-            frFontListReleaseWhenFaded(work->handlePairs[i].first);
-        if (work->handlePairs[i].second != NULL)
-            frFontListReleaseWhenFaded(work->handlePairs[i].second);
+        if (work->operationLabels[i].first != NULL)
+            frFontListReleaseWhenFaded(work->operationLabels[i].first);
+        if (work->operationLabels[i].second != NULL)
+            frFontListReleaseWhenFaded(work->operationLabels[i].second);
     }
     work->flags &= ~BCM_FLAG_OPERATION_LIST;
 }
@@ -2850,10 +2850,10 @@ void bcmUpdateOperationListPanel(void)
     rows = work->panel.records.c;
     K_ASSERT((work->flags & BCM_FLAG_OPERATION_LIST) != 0, 0xd47);
     bcmRefreshOperationRowTexts();
-    for (i = 0; i < work->handlePairCount; i++)
+    for (i = 0; i < work->operationShown; i++)
     {
-        action = &work->actions[i + work->actionList.scroll];
-        if (i == work->actionList.selected)
+        action = &work->operationRows[i + work->operationList.scroll];
+        if (i == work->operationList.selected)
         {
             if (bcmIsInputLocked())
                 color = 0xffff;
@@ -2867,50 +2867,50 @@ void bcmUpdateOperationListPanel(void)
         switch (action->type)
         {
             case BCM_ROW_ALL_MEMBERS:
-                handle = work->handlePairs[i].first;
+                handle = work->operationLabels[i].first;
                 frFontSetLinePosition(handle, 0x730, (i * 0x12 + 0x118) * 8);
                 frFontSetListColor(handle, color);
                 break;
             case BCM_ROW_MEMBER:
             case BCM_ROW_SUPPORT:
-                handle = work->handlePairs[i].first;
+                handle = work->operationLabels[i].first;
                 frFontSetLinePosition(handle, 0x730, (i * 0x12 + 0x118) * 8);
                 frFontSetListColor(handle, color);
-                handle = work->handlePairs[i].second;
+                handle = work->operationLabels[i].second;
                 frFontSetLinePosition(handle, 0xf50, (i * 0x12 + 0x118) * 8);
                 frFontSetListColor(handle, color);
                 break;
         }
     }
-    for (j = 0; j < work->handlePairCount; j++)
+    for (j = 0; j < work->operationShown; j++)
     {
         row = &rows[j];
-        action = &work->actions[j + work->actionList.scroll];
+        action = &work->operationRows[j + work->operationList.scroll];
         row->selected = 0;
         switch (action->type)
         {
             case BCM_ROW_ALL_MEMBERS:
                 row->type = 1;
-                row->label = work->handlePairs[j].first;
+                row->label = work->operationLabels[j].first;
                 break;
             case BCM_ROW_MEMBER:
                 row->type = 0;
-                row->label = work->handlePairs[j].first;
-                row->description = work->handlePairs[j].second;
+                row->label = work->operationLabels[j].first;
+                row->description = work->operationLabels[j].second;
                 break;
             case BCM_ROW_SUPPORT:
                 row->type = 2;
-                row->label = work->handlePairs[j].first;
-                row->description = work->handlePairs[j].second;
+                row->label = work->operationLabels[j].first;
+                row->description = work->operationLabels[j].second;
                 break;
         }
         if ((action->flags & 2) != 0)
             row->selected = 1;
     }
-    work->panel.recordCount = work->handlePairCount;
-    work->panel.listSelected = work->actionList.selected;
-    work->panel.listScroll = work->actionList.scroll;
-    work->panel.listTotal = work->actionCount;
+    work->panel.recordCount = work->operationShown;
+    work->panel.listSelected = work->operationList.selected;
+    work->panel.listScroll = work->operationList.scroll;
+    work->panel.listTotal = work->operationTotal;
     bcmPanelRefreshOperationRows();
 }
 #pragma pop
@@ -2938,25 +2938,25 @@ void bcmRefreshOperationRowTexts(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    for (i = 0; i < work->handlePairCount; i++)
+    for (i = 0; i < work->operationShown; i++)
     {
-        if (work->handlePairs[i].first != NULL)
+        if (work->operationLabels[i].first != NULL)
         {
-            frFontListReleaseWhenFaded(work->handlePairs[i].first);
-            work->handlePairs[i].first = NULL;
+            frFontListReleaseWhenFaded(work->operationLabels[i].first);
+            work->operationLabels[i].first = NULL;
         }
-        if (work->handlePairs[i].second != NULL)
+        if (work->operationLabels[i].second != NULL)
         {
-            frFontListReleaseWhenFaded(work->handlePairs[i].second);
-            work->handlePairs[i].second = NULL;
+            frFontListReleaseWhenFaded(work->operationLabels[i].second);
+            work->operationLabels[i].second = NULL;
         }
     }
     frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
     frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
-    for (j = 0; j < work->handlePairCount; j++)
+    for (j = 0; j < work->operationShown; j++)
     {
-        action = &work->actions[j + work->actionList.scroll];
-        if (work->actionList.selected == j + work->actionList.scroll)
+        action = &work->operationRows[j + work->operationList.scroll];
+        if (work->operationList.selected == j + work->operationList.scroll)
         {
             palette = 6;
         }
@@ -2974,7 +2974,7 @@ void bcmRefreshOperationRowTexts(void)
                     frFontSetListDepth(handle, 0.0f);
                     frFontSetListColor(handle, labelColor);
                 }
-                work->handlePairs[j].first = handle;
+                work->operationLabels[j].first = handle;
                 break;
             case BCM_ROW_MEMBER:
                 name = datPersonaGetGivenName(action->id);
@@ -2985,7 +2985,7 @@ void bcmRefreshOperationRowTexts(void)
                     frFontSetListDepth(handle, 0.0f);
                     frFontSetListColor(handle, labelColor);
                 }
-                work->handlePairs[j].first = handle;
+                work->operationLabels[j].first = handle;
                 /* The action ID is one-based; retail loads -4(cursor) at 00205200. */
                 descriptionSlot = sBcmTacticNames + action->value;
                 fontPalette = palette;
@@ -2995,7 +2995,7 @@ void bcmRefreshOperationRowTexts(void)
                     frFontSetListDepth(handle, 0.0f);
                     frFontSetListColor(handle, labelColor);
                 }
-                work->handlePairs[j].second = handle;
+                work->operationLabels[j].second = handle;
                 break;
             case BCM_ROW_SUPPORT:
                 if (work->supportKind == 2)
@@ -3018,7 +3018,7 @@ void bcmRefreshOperationRowTexts(void)
                     frFontSetListDepth(handle, 0.0f);
                     frFontSetListColor(handle, labelColor);
                 }
-                work->handlePairs[j].first = handle;
+                work->operationLabels[j].first = handle;
                 fontPalette = palette;
                 handle = frFontCreateTextList(sBcmLabelSupport, 2, fontPalette, 0, NULL);
                 {
@@ -3026,7 +3026,7 @@ void bcmRefreshOperationRowTexts(void)
                     frFontSetListDepth(handle, 0.0f);
                     frFontSetListColor(handle, labelColor);
                 }
-                work->handlePairs[j].second = handle;
+                work->operationLabels[j].second = handle;
                 break;
         }
     }
@@ -3118,7 +3118,7 @@ u32 bcmIsSkillUsableInBattle(u32 id)
 /* Head of a skill/action record (datGetSkillCardRecord result). */
 typedef struct BcmSkillRecord
 {
-    u32 unk_00; // 0x00
+    u32 pad_0000; // 0x00
     u32 state;  // 0x04
 } BcmSkillRecord;
 
@@ -3214,7 +3214,7 @@ void bcmCreateTacticsList(void)
                 continue;
             break;
         case AI_TACTIC_ORGIA_MODE:
-            action = &work->actions[work->actionList.selected];
+            action = &work->operationRows[work->operationList.selected];
             switch (action->type)
             {
             case BCM_ROW_ALL_MEMBERS:
@@ -3244,14 +3244,14 @@ void bcmCreateTacticsList(void)
         frFontSetLinePosition(label, 0x1450, (i * 0x12 + 0x118) * 8);
         frFontSetListDepth(label, 0.0f);
         frFontSetListColor(label, -1);
-        work->overlayItemLabels[i] = label;
+        work->tacticLabels[i] = label;
     }
     work->detailDescription = 0;
-    switch (work->actions[work->actionList.selected].type)
+    switch (work->operationRows[work->operationList.selected].type)
     {
     case BCM_ROW_MEMBER:
-        work->detailLabel = frFontCreateTextList(datPersonaGetFullName(work->actions[work->actionList.selected].id), 2, 6, 0, NULL);
-        work->detailDescription = frFontCreateTextList(sBcmTacticNames[work->actions[work->actionList.selected].value - 1], 2, 6, 0, NULL);
+        work->detailLabel = frFontCreateTextList(datPersonaGetFullName(work->operationRows[work->operationList.selected].id), 2, 6, 0, NULL);
+        work->detailDescription = frFontCreateTextList(sBcmTacticNames[work->operationRows[work->operationList.selected].value - 1], 2, 6, 0, NULL);
         break;
     case BCM_ROW_ALL_MEMBERS:
         work->detailLabel = frFontCreateTextList(sBcmLabelAllMembers, 2, 6, 0, NULL);
@@ -3265,10 +3265,10 @@ void bcmCreateTacticsList(void)
     work->tacticsList.shown = work->tacticsShown;
     work->tacticsList.total = work->tacticsTotal;
     func_00208570(&work->tacticsList);
-    switch (work->actions[work->actionList.selected].type)
+    switch (work->operationRows[work->operationList.selected].type)
     {
     case BCM_ROW_MEMBER:
-        tactic = work->actions[work->actionList.selected].value;
+        tactic = work->operationRows[work->operationList.selected].value;
         for (j = 0; j < work->tacticsTotal; j++)
         {
             if (work->tacticIds[j] == tactic)
@@ -3291,7 +3291,7 @@ void bcmCreateTacticsList(void)
     for (k = 0; k < work->tacticsShown; k++)
     {
         BcmPanelOverlayEntry* entry = &work->panel.overlay.entries[k];
-        FrFontLineLayout** slot = &work->overlayItemLabels[k];
+        FrFontLineLayout** slot = &work->tacticLabels[k];
 
         entry->kind = 0;
         entry->label = *slot;
@@ -3302,7 +3302,7 @@ void bcmCreateTacticsList(void)
     work->panel.overlay.count = work->tacticsShown;
     work->panel.overlay.detailLabel = work->detailLabel;
     work->panel.overlay.detailDescription = work->detailDescription;
-    work->panel.unk_68f8 = 0;
+    work->panel.skillIconVisible = 0;
     bcmPanelOpenOverlay();
     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
     printf("start command operation ----------+\n");
@@ -3318,7 +3318,7 @@ void bcmCreateTacticsList(void)
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 /* Show the Operation member list again after a tactic was picked.
- * Like bcmUpdateOperationListPanel without the text rebuild: repositions/colours the handlePairs labels and fills panel.records.c,
+ * Like bcmUpdateOperationListPanel without the text rebuild: repositions/colours the operationLabels labels and fills panel.records.c,
  * then bcmPanelCloseOverlay + sound. */
 // FUN_00205D60
 void bcmReturnToOperationList(void)
@@ -3336,10 +3336,10 @@ void bcmReturnToOperationList(void)
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
     records = &work->panel.records;
-    for (i = 0; i < work->handlePairCount; i++)
+    for (i = 0; i < work->operationShown; i++)
     {
-        action = &work->actions[i + work->actionList.scroll];
-        if (work->actionList.selected == i + work->actionList.scroll)
+        action = &work->operationRows[i + work->operationList.scroll];
+        if (work->operationList.selected == i + work->operationList.scroll)
         {
             if (bcmIsInputLocked())
                 color = 0xffff;
@@ -3353,53 +3353,53 @@ void bcmReturnToOperationList(void)
         switch (action->type)
         {
             case BCM_ROW_ALL_MEMBERS:
-                handle = work->handlePairs[i].first;
+                handle = work->operationLabels[i].first;
                 frFontSetLinePosition(handle, 0x730, (i * 0x12 + 0x118) * 8);
                 frFontSetListColor(handle, color);
                 break;
             case BCM_ROW_MEMBER:
             case BCM_ROW_SUPPORT:
-                handle = work->handlePairs[i].first;
+                handle = work->operationLabels[i].first;
                 frFontSetLinePosition(handle, 0x730, (i * 0x12 + 0x118) * 8);
                 frFontSetListColor(handle, color);
-                handle = work->handlePairs[i].second;
+                handle = work->operationLabels[i].second;
                 frFontSetLinePosition(handle, 0xf50, (i * 0x12 + 0x118) * 8);
                 frFontSetListColor(handle, color);
                 break;
         }
     }
-    for (j = 0; j < work->handlePairCount; j++)
+    for (j = 0; j < work->operationShown; j++)
     {
         row = &records->c[j];
-        index = j + work->actionList.scroll;
-        action = &work->actions[index];
+        index = j + work->operationList.scroll;
+        action = &work->operationRows[index];
         row->selected = 0;
         switch (action->type)
         {
             case BCM_ROW_ALL_MEMBERS:
                 row->type = 1;
-                row->label = work->handlePairs[j].first;
+                row->label = work->operationLabels[j].first;
                 break;
             case BCM_ROW_MEMBER:
                 row->type = 0;
-                row->label = work->handlePairs[j].first;
-                row->description = work->handlePairs[j].second;
+                row->label = work->operationLabels[j].first;
+                row->description = work->operationLabels[j].second;
                 if (index == 0)
-                    records->tail.description = work->handlePairs[j].second;
+                    records->tail.description = work->operationLabels[j].second;
                 break;
             case BCM_ROW_SUPPORT:
                 row->type = 2;
-                row->label = work->handlePairs[j].first;
-                row->description = work->handlePairs[j].second;
+                row->label = work->operationLabels[j].first;
+                row->description = work->operationLabels[j].second;
                 break;
         }
         if ((action->flags & 2) != 0)
             row->selected = 1;
     }
-    work->panel.recordCount = work->handlePairCount;
-    work->panel.listSelected = work->actionList.selected;
-    work->panel.listScroll = work->actionList.scroll;
-    work->panel.listTotal = work->actionCount;
+    work->panel.recordCount = work->operationShown;
+    work->panel.listSelected = work->operationList.selected;
+    work->panel.listScroll = work->operationList.scroll;
+    work->panel.listTotal = work->operationTotal;
     bcmPanelRefreshOperationRows();
     bcmPanelCloseOverlay();
     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 4);
@@ -3420,7 +3420,7 @@ void bcmUpdateTacticsListPanel(void)
     for (i = 0; i < work->tacticsShown; i++)
     {
         BcmPanelOverlayEntry* entry = &work->panel.overlay.entries[i];
-        FrFontLineLayout** label = &work->overlayItemLabels[i];
+        FrFontLineLayout** label = &work->tacticLabels[i];
 
         entry->kind = 0;
         entry->label = *label;
@@ -3429,7 +3429,7 @@ void bcmUpdateTacticsListPanel(void)
     work->panel.overlay.selected = work->tacticsList.selected;
     work->panel.overlay.offset = work->tacticsList.scroll;
     work->panel.overlay.count = work->tacticsShown;
-    work->panel.unk_68f8 = 0;
+    work->panel.skillIconVisible = 0;
     bcmPanelRefreshOverlay();
 }
 
@@ -3449,7 +3449,7 @@ void bcmRefreshTacticsRowTexts(void)
     for (destroyIndex = 0; destroyIndex < work->tacticsShown;
          destroyIndex++)
     {
-        slot = &work->overlayItemLabels[destroyIndex];
+        slot = &work->tacticLabels[destroyIndex];
         frFontListReleaseWhenFaded(*slot);
     }
     if (work->flags & BCM_FLAG_OWNED_RESOURCE)
@@ -3473,7 +3473,7 @@ void bcmRefreshTacticsRowTexts(void)
             resourceEntry[-1], 2,
             (s8)(targetIndex == work->tacticsList.selected ? 6 : 0),
             0, 0);
-        slot = &work->overlayItemLabels[rowIndex];
+        slot = &work->tacticLabels[rowIndex];
         *slot = label;
     }
     frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
@@ -3495,7 +3495,7 @@ void bcmDestroyTacticsList(void)
         frFontListReleaseWhenFaded(work->detailDescription);
     for (i = 0; i < work->tacticsShown; i++)
     {
-        FrFontLineLayout** label = &work->overlayItemLabels[i];
+        FrFontLineLayout** label = &work->tacticLabels[i];
 
         frFontListReleaseWhenFaded(*label);
     }
@@ -3528,14 +3528,14 @@ void bcmConfirmTactic(void)
         work->tacticsSubState = 1;
         break;
     default:
-        dispatchRow = &work->actions[work->actionList.selected];
+        dispatchRow = &work->operationRows[work->operationList.selected];
         type = dispatchRow->type;
         switch (type)
         {
         case BCM_ROW_ALL_MEMBERS:
-            for (i = 0; i < work->actionCount; i++)
+            for (i = 0; i < work->operationTotal; i++)
             {
-                row = &work->actions[i];
+                row = &work->operationRows[i];
                 if ((row->flags & 2) == 0)
                 {
                     switch (row->type)
@@ -3587,14 +3587,14 @@ void bcmConfirmTacticTarget(void)
     work = gBcmWork;
     K_ASSERT(work->tacticIds[work->tacticsList.selected] == AI_TACTIC_ASSIGN_TARGET,
              0x105f);
-    dispatchRow = &work->actions[work->actionList.selected];
+    dispatchRow = &work->operationRows[work->operationList.selected];
     type = dispatchRow->type;
     switch (type)
     {
     case BCM_ROW_ALL_MEMBERS:
-        for (i = 0; i < work->actionCount; i++)
+        for (i = 0; i < work->operationTotal; i++)
         {
-            row = &work->actions[i];
+            row = &work->operationRows[i];
             if ((row->flags & 2) == 0)
             {
                 switch (row->type)
@@ -3696,17 +3696,17 @@ void bcmCreateSupportList(void)
     work->targetShown = count;
     if (count > 4)
         work->targetShown = 4;
-    work->targetList.flags = 0;
-    work->targetList.total = work->targetTotal;
-    work->targetList.shown = work->targetShown;
-    func_00208570(&work->targetList);
+    work->supportList.flags = 0;
+    work->supportList.total = work->targetTotal;
+    work->supportList.shown = work->targetShown;
+    func_00208570(&work->supportList);
     if (datGetFlag(FLG_OPT_BATTLE_COMMAND_MEMORY) != 0)
     {
         aux = datGetAuxData(0x34);
         if (aux == 0)
         {
-            work->targetList.selected = 0;
-            work->targetList.scroll = 0;
+            work->supportList.selected = 0;
+            work->supportList.scroll = 0;
         }
         else
         {
@@ -3717,28 +3717,28 @@ void bcmCreateSupportList(void)
             }
             if (auxIndex == work->targetTotal)
             {
-                work->targetList.selected = 0;
-                work->targetList.scroll = 0;
+                work->supportList.selected = 0;
+                work->supportList.scroll = 0;
             }
             else
             {
-                work->targetList.selected = auxIndex;
-                work->targetList.scroll = 0;
+                work->supportList.selected = auxIndex;
+                work->supportList.scroll = 0;
             }
         }
     }
     else
     {
-        work->targetList.selected = 0;
-        work->targetList.scroll = 0;
+        work->supportList.selected = 0;
+        work->supportList.scroll = 0;
     }
     frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
     frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     for (labelIndex = 0; labelIndex < work->targetShown; labelIndex++)
     {
-        targetIndex = labelIndex + work->targetList.scroll;
+        targetIndex = labelIndex + work->supportList.scroll;
         typeEntry = work->supportTypes + targetIndex;
-        alpha = labelIndex == work->targetList.selected - work->targetList.scroll ? 6 : 0;
+        alpha = labelIndex == work->supportList.selected - work->supportList.scroll ? 6 : 0;
         switch (*typeEntry)
         {
         case BCM_SUPPORT_ANALYZE:
@@ -3760,7 +3760,7 @@ void bcmCreateSupportList(void)
             label = frFontCreateTextList(bcmSkillText(SKILL_ORACLE), 2, (s8)alpha, 0, NULL);
             break;
         }
-        work->overlayActionLabels[labelIndex] = label;
+        work->supportLabels[labelIndex] = label;
     }
     switch (work->supportKind)
     {
@@ -3807,10 +3807,10 @@ void bcmCreateSupportList(void)
                 work->panel.overlay.entries[entryIndex].kind = 0;
             break;
         }
-        work->panel.overlay.entries[entryIndex].label = work->overlayActionLabels[entryIndex];
+        work->panel.overlay.entries[entryIndex].label = work->supportLabels[entryIndex];
     }
-    work->panel.overlay.selected = work->targetList.selected;
-    work->panel.overlay.offset = work->targetList.scroll;
+    work->panel.overlay.selected = work->supportList.selected;
+    work->panel.overlay.offset = work->supportList.scroll;
     work->panel.overlay.detailLabel = work->detailLabel;
     work->panel.overlay.detailDescription = NULL;
     bcmPanelOpenOverlay();
@@ -3845,7 +3845,7 @@ void bcmDestroySupportList(void)
     frFontListReleaseWhenFaded(work->detailLabel);
     for (i = 0; i < work->targetShown; i++)
     {
-        FrFontLineLayout** label = &work->overlayActionLabels[i];
+        FrFontLineLayout** label = &work->supportLabels[i];
 
         frFontListReleaseWhenFaded(*label);
     }
@@ -3865,12 +3865,12 @@ void bcmUpdateSupportListPanel(void)
     bcmRefreshSupportRowTexts();
     for (i = 0; i < p->panel.overlay.count; i++)
     {
-        FrFontLineLayout** label = &p->overlayActionLabels[i];
+        FrFontLineLayout** label = &p->supportLabels[i];
         BcmPanelOverlayEntry* entry = &p->panel.overlay.entries[i];
 
         entry->label = *label;
     }
-    p->panel.overlay.selected = p->targetList.selected;
+    p->panel.overlay.selected = p->supportList.selected;
     p->panel.overlay.offset = 0;
     bcmPanelRefreshOverlay();
 }
@@ -3891,14 +3891,14 @@ void bcmRefreshSupportRowTexts(void)
     work = gBcmWork;
     for (rowIndex = 0; rowIndex < work->targetShown; rowIndex++)
     {
-        slot = &work->overlayActionLabels[rowIndex];
+        slot = &work->supportLabels[rowIndex];
         frFontListReleaseWhenFaded(*slot);
     }
     if (work->flags & BCM_FLAG_OWNED_RESOURCE)
     {
         bcmDestroyOwnedResource();
     }
-    typeEntry = &work->supportTypes[(s32)work->targetList.selected + (s32)work->targetList.scroll];
+    typeEntry = &work->supportTypes[(s32)work->supportList.selected + (s32)work->supportList.scroll];
     type = *typeEntry;
     switch (type)
     {
@@ -3927,10 +3927,10 @@ void bcmRefreshSupportRowTexts(void)
     frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     for (rowIndex = 0; rowIndex < work->targetShown; rowIndex++)
     {
-        targetIndex = rowIndex + work->targetList.scroll;
+        targetIndex = rowIndex + work->supportList.scroll;
         typeEntry = work->supportTypes + targetIndex;
-        alpha = rowIndex == (s32)work->targetList.selected -
-                              (s32)work->targetList.scroll ? 6 : 0;
+        alpha = rowIndex == (s32)work->supportList.selected -
+                              (s32)work->supportList.scroll ? 6 : 0;
         switch (*typeEntry)
         {
         case BCM_SUPPORT_ANALYZE:
@@ -3956,14 +3956,14 @@ void bcmRefreshSupportRowTexts(void)
                                     2, (s8)alpha, 0, NULL);
             break;
         }
-        slot = &work->overlayActionLabels[rowIndex];
+        slot = &work->supportLabels[rowIndex];
         *slot = label;
     }
     frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
     frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
 }
 /* Execute the highlighted entry of the Support list.
- * Switch on supportTypes[targetList.selected]: Analyze -> bseRequestSelection(1) (or a message window when flag
+ * Switch on supportTypes[supportList.selected]: Analyze -> bseRequestSelection(1) (or a message window when flag
  * 0x4000), Request Help -> btlSoundArmRecordRequest messages (0xbc/0xbd...), Oracle -> messages; stores the choice with
  * datSetAuxData. */
 // FUN_00207340
@@ -3974,7 +3974,7 @@ void bcmConfirmSupportCommand(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    typeEntry = &work->supportTypes[work->targetList.selected];
+    typeEntry = &work->supportTypes[work->supportList.selected];
     switch (*typeEntry)
     {
     case BCM_SUPPORT_ANALYZE:
@@ -4016,7 +4016,7 @@ void bcmConfirmSupportCommand(void)
     case BCM_SUPPORT_REQUEST_HELP:
         if (work->flags & 0x200000)
         {
-            switch (work->unk_77B0)
+            switch (work->requestHelpBlockedReason)
             {
             case 1:
                 btlSoundStopRecord();
@@ -4504,41 +4504,28 @@ void bcmFinishPanelTransition(void)
     work->state = BCM_STATE_WHEEL;
 }
 
-// 0x34 bytes. The command panel's entry flags: eight 4-byte entries after a flag word
-typedef struct BcmCommandPanelEntry
-{
-    u8 unk_00[3];  // 0x00
-    u8 unk_03;     // 0x03. 5 on the entries 2, 3, 6 and 7, 0 on the others
-} BcmCommandPanelEntry;
-
-typedef struct BcmCommandPanel
-{
-    u32 flags;                         // 0x00
-    u8 unk_04[0x10];                   // 0x04
-    BcmCommandPanelEntry entries[8];   // 0x14
-} BcmCommandPanel;
-
+// Every caller (func_00208570) passes a BpListWork cursor: flag 4 set, the eight navigation sounds cleared, pan 5 on the sounds 2, 3, 6 and 7
 // FUN_00208570
-void bcmInitCommandPanelEntries(BcmCommandPanel* panel)
+void bcmInitCommandPanelEntries(BpListWork* panel)
 {
     s32 i;
-    BcmCommandPanelEntry* entry;
+    BpListSound* entry;
 
-    panel->flags |= 4;
+    panel->flags |= BPLIST_FLAG_SOUND;
     for (i = 0; i < 8; i++) {
-        entry = &panel->entries[i];
-        entry->unk_00[0] = 0;
-        entry->unk_00[1] = 0;
-        entry->unk_00[2] = 0;
+        entry = &panel->sounds[i];
+        entry->bank = 0;
+        entry->cue = 0;
+        entry->variant = 0;
     }
-    panel->entries[0].unk_03 = 0;
-    panel->entries[1].unk_03 = 0;
-    panel->entries[2].unk_03 = 5;
-    panel->entries[3].unk_03 = 5;
-    panel->entries[5].unk_03 = 0;
-    panel->entries[4].unk_03 = 0;
-    panel->entries[7].unk_03 = 5;
-    panel->entries[6].unk_03 = 5;
+    panel->sounds[0].pan = 0;
+    panel->sounds[1].pan = 0;
+    panel->sounds[2].pan = 5;
+    panel->sounds[3].pan = 5;
+    panel->sounds[5].pan = 0;
+    panel->sounds[4].pan = 0;
+    panel->sounds[7].pan = 5;
+    panel->sounds[6].pan = 5;
 }
 
 // Provisional name: 'Request' vs 'Hold' is wording only: bcmUpdate ORs bits 0x08000000 and 0x10000000 identically (panelFadeFrame counts down while either is set); they differ only in who sets them (this one: order-view suspend and the Assign Target selection)
@@ -4618,9 +4605,9 @@ void bcmPlayRandomPartyVoice(void)
     work = gBcmWork;
     count = 0;
     i = 0;
-    total = work->actionCount;
+    total = work->operationTotal;
     while (i < total) {
-        entry = &work->actions[i];
+        entry = &work->operationRows[i];
         switch (entry->type) {
         case BCM_ROW_MEMBER:
             ids[count++] = (u16)entry->id;
