@@ -36,7 +36,8 @@ typedef enum KwlnTaskScope
 } KwlnTaskScope;
 
 /* The priorities of the draw skeleton tasks kwlnRootCreate* register (kwlnRoot.c; tasks run in ascending priority order). Each name is the retail task-name string passed
- * with the priority to kwlnTaskInit. Other units' tasks use the numbers between them as literals and keep them. */
+ * with the priority to kwlnTaskInit. Other units' tasks use the numbers between them as literals and keep them.
+ * A `_PLUS_n` name states only the arithmetic (n slots above a retail-named task); it is not a task name of its own. */
 #define KWLN_PRIO_2D_DRAW_BEGIN       4196 /* '2D Draw Begin' */
 #define KWLN_PRIO_2D_DRAW_PRE_END     5231 /* '2D Draw Pre End' */
 #define KWLN_PRIO_2D_DRAW_END         5241 /* '2D Draw End' */
@@ -49,6 +50,7 @@ typedef enum KwlnTaskScope
  * needed to distinguish this slot from its neighbours (0x18be..0x18c1, 0x1cd7). */
 #define KWLN_PRIO_MAESTRO_18BD       0x18bd
 #define KWLN_PRIO_ETC_DRAW           6335 /* 'etc Draw' */
+#define KWLN_PRIO_ETC_DRAW_PLUS_1    6336 /* not a retail task name: KWLN_PRIO_ETC_DRAW + 1, the slot right above 'etc Draw'; the PerEfect2 / Mixraid cut-in players and their draw children, 'h_mix_word*_draw', 'h_DayChgDraw', 'h_Time25ChgDraw' and 'CustomEvent GameOver' are created here */
 #define KWLN_PRIO_ETC_DRAW_END        7379 /* 'etc Draw End' */
 #define KWLN_PRIO_SHOW_RASTER         7396 /* '<<< show raster >>>' */
 

@@ -22,6 +22,7 @@
 #include "libm.h"
 #include "temporary.h"
 #include "Kosaka/Field/k_majorIds.h"
+#include "h_cdvdFiles.h"
 
 /* Yajima's lmap (map-of-the-labyrinth) support: the "y_lmap proc" loader task and the setters of the screen-sprite
  * tasks the lmap draws with. The 0x421760..0x423fe0 tail of what used to be src/sce/mc.c; the strings "field/script/lmap.bf",
@@ -616,7 +617,7 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
     switch (work->state)
     {
         case 0:
-            work->pack = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(Y_Misc_GetLmapProcDataRequest(*Y_Misc_GetLmapProcTaskSlot()), 12, &size));
+            work->pack = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(Y_Misc_GetLmapProcDataRequest(*Y_Misc_GetLmapProcTaskSlot()), YLMAP_DAT_MAP_SPRITE, &size));
             work->state = 1;
         case 1:
             if (campD8IsSpritePackLoaded(&work->pack->state) == 1)

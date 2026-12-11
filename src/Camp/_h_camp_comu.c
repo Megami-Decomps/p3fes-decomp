@@ -1151,8 +1151,8 @@ static inline void campListFooter(MaestroRenderNode* sprite, CampPair position, 
 {
     campD8DrawSprite(sprite, gCampComuSprites[10], 0, 36.0f + position.x, 415.0f + position.y, 0, depth);
     campD8DrawSprite(sprite, gCampComuSprites[10], 6, 52.0f + position.x, 415.0f + position.y, 0, depth);
-    campD8DrawSprite(sprite, gCampResources[13], 1, 465.0f + position.x, 415.0f + position.y, 0, depth);
-    campD8DrawSprite(sprite, gCampResources[13], 3, 561.0f + position.x, 415.0f + position.y, 0, depth);
+    campD8DrawSprite(sprite, gCampResources[CAMP_RES_HELP07], 1, 465.0f + position.x, 415.0f + position.y, 0, depth);
+    campD8DrawSprite(sprite, gCampResources[CAMP_RES_HELP07], 3, 561.0f + position.x, 415.0f + position.y, 0, depth);
 }
 
 /* measured: h_campComuDrawLinkListEntrance nd 2084 -> 0 (2,912 bytes) with opt_loop_invariants on: the position loads, the 49.0f / 73.0f
@@ -1836,8 +1836,8 @@ static inline void campDetailFooter(f32 alpha, CampPair position, s32 fade)
 
     campD8DrawSprite(sprite, gCampComuSprites[10], 0, 36.0f + position.x, 415.0f + position.y, fade, alpha - 4.0f);
     campD8DrawSprite(sprite, gCampComuSprites[10], 7, 52.0f + position.x, 415.0f + position.y, fade, alpha - 4.0f);
-    campD8DrawSprite(sprite, gCampResources[13], 3, 561.0f + position.x, 415.0f + position.y, fade, alpha - 4.0f);
-    campD8DrawSprite(sprite, gCampResources[13], 8, 427.0f + position.x, 415.0f + position.y, fade, alpha - 4.0f);
+    campD8DrawSprite(sprite, gCampResources[CAMP_RES_HELP07], 3, 561.0f + position.x, 415.0f + position.y, fade, alpha - 4.0f);
+    campD8DrawSprite(sprite, gCampResources[CAMP_RES_HELP07], 8, 427.0f + position.x, 415.0f + position.y, fade, alpha - 4.0f);
 }
 
 static inline void campDetailPortrait(f32 alpha, CampPair position, s32 level, s32 portrait, s32 fade)
@@ -2729,7 +2729,7 @@ void h_campTradeDrawEquipmentRows(CampPair position, f32 depth, CampEquipmentWor
                 frame = 28;
                 break;
             }
-            campD8DrawSprite(inheritedParent, gCampResources[0], frame + 1, frameX,
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], frame + 1, frameX,
                           (frameY + (f32)(row * 26)) - 1.0f, alpha, depth);
             item = campEquipmentEntry(work, work->firstVisibleEntry + row);
             itemId = item->itemId;
@@ -2901,7 +2901,7 @@ void h_campTradeDrawEquipmentRows(CampPair position, f32 depth, CampEquipmentWor
                 frame = 27;
                 break;
             }
-            campD8DrawSpriteTinted(inheritedParent, gCampResources[0], frame - 1, frameX,
+            campD8DrawSpriteTinted(inheritedParent, gCampResources[CAMP_RES_ICON01], frame - 1, frameX,
                           (frameY + (f32)(row * 26)) - 1.0f, alpha, 0x20, 0x43, 0x78, depth);
             item = campEquipmentEntry(work, work->firstVisibleEntry + row);
             itemId = item->itemId;
@@ -3141,7 +3141,7 @@ void h_campItemDrawEquipmentList(CampPair position, f32 depth, CampEquipmentWork
                 frame = 28;
                 break;
             }
-            campD8DrawSprite(inheritedParent, gCampResources[0], frame + 1, frameX,
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], frame + 1, frameX,
                           (frameY + (f32)(row * 26)) - 1.0f, alpha, depth);
             item = campEquipmentEntry(work, work->firstVisibleEntry + row);
             itemId = item->itemId;
@@ -3313,7 +3313,7 @@ void h_campItemDrawEquipmentList(CampPair position, f32 depth, CampEquipmentWork
                 frame = 27;
                 break;
             }
-            campD8DrawSpriteTinted(inheritedParent, gCampResources[0], frame - 1, frameX,
+            campD8DrawSpriteTinted(inheritedParent, gCampResources[CAMP_RES_ICON01], frame - 1, frameX,
                           (frameY + (f32)(row * 26)) - 1.0f, alpha, 0x20, 0x43, 0x78, depth);
             item = campEquipmentEntry(work, work->firstVisibleEntry + row);
             itemId = item->itemId;
@@ -3497,7 +3497,7 @@ void h_campTradeDrawEquipmentDetail(CampPair position, f32 depth, CampEquipmentW
         frame = 26;
         break;
     }
-    campD8DrawSprite(inheritedParent, gCampResources[0], frame + 1, 15.0f + position.x,
+    campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], frame + 1, 15.0f + position.x,
                   (2.0f + position.y) - 1.0f, alpha, depth);
     itemId = work->entries[work->firstVisibleEntry + cursor].itemId;
     slotType = work->entries[work->firstVisibleEntry + cursor].slotType;
@@ -3664,7 +3664,7 @@ void h_campItemDrawItemList(CampPair position, f32 texture,
     }
     if (entryIndex == detail->selectedEntry) {
       variant = entryIndex * 0x1a;
-      campD8DrawSprite(parent, gCampResources[0], 0x1b, panelBase,
+      campD8DrawSprite(parent, gCampResources[CAMP_RES_ICON01], 0x1b, panelBase,
                      (rowBaseY + (float)variant) - 1.0f, (u8)alpha,
                      texture);
       textValue = datGetBagItemName(
@@ -3700,7 +3700,7 @@ void h_campItemDrawItemList(CampPair position, f32 texture,
     else {
       variant = entryIndex * 0x1a;
       campD8DrawSpriteTinted(
-          parent, gCampResources[0], 0x1a, panelBase,
+          parent, gCampResources[CAMP_RES_ICON01], 0x1a, panelBase,
           (rowBaseY + (float)variant) - 1.0f, (u8)alpha, 0x20, 0x43,
           0x78, texture);
       textValue = datGetBagItemName(
@@ -3804,7 +3804,7 @@ void h_campItemDrawKeyItemList(CampPair position, f32 texture,
     }
     if (entryIndex == detail->selectedEntry) {
       variant = entryIndex * 0x1a;
-      campD8DrawSprite(parent, gCampResources[0], 0x1d, panelBase,
+      campD8DrawSprite(parent, gCampResources[CAMP_RES_ICON01], 0x1d, panelBase,
                      (rowBaseY + (float)variant) - 1.0f, (u8)alpha,
                      texture);
       textValue = datGetBagItemName(
@@ -3840,7 +3840,7 @@ void h_campItemDrawKeyItemList(CampPair position, f32 texture,
     else {
       variant = entryIndex * 0x1a;
       campD8DrawSpriteTinted(
-          parent, gCampResources[0], 0x1c, panelBase,
+          parent, gCampResources[CAMP_RES_ICON01], 0x1c, panelBase,
           (rowBaseY + (float)variant) - 1.0f, (u8)alpha, 0x20, 0x43,
           0x78, texture);
       textValue = datGetBagItemName(
@@ -5185,13 +5185,13 @@ void h_campItemDrawRecord(CampMenuDrawItem* record, s32 recordIndex, CampEquipme
         campD8DrawSprite(inheritedParent, gCampScreenSprites[2], 3, 16.0f + record->x, record->y, (u8)record->alpha, record->scale);
         break;
     case 73:
-        campD8DrawSprite(inheritedParent, gCampResources[13], 0, 246.0f + record->x, record->y, (u8)record->alpha, record->scale);
-        campD8DrawSprite(inheritedParent, gCampResources[13], 3, 322.0f + record->x, record->y, (u8)record->alpha, record->scale);
-        campD8DrawSprite(inheritedParent, gCampResources[13], 5, record->x, record->y, (u8)record->alpha, record->scale);
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP07], 0, 246.0f + record->x, record->y, (u8)record->alpha, record->scale);
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP07], 3, 322.0f + record->x, record->y, (u8)record->alpha, record->scale);
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP07], 5, record->x, record->y, (u8)record->alpha, record->scale);
         break;
     case 74:
-        campD8DrawSprite(inheritedParent, gCampResources[13], 0, 32.0f + record->x, record->y, (u8)record->alpha, record->scale);
-        campD8DrawSprite(inheritedParent, gCampResources[13], 3, 108.0f + record->x, record->y, (u8)record->alpha, record->scale);
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP07], 0, 32.0f + record->x, record->y, (u8)record->alpha, record->scale);
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP07], 3, 108.0f + record->x, record->y, (u8)record->alpha, record->scale);
         break;
     }
 }
@@ -5713,7 +5713,7 @@ void h_campItemCloseEquipmentTab(CampEquipmentPanelWork* work)
 // FUN_00148880
 void h_campItemDrawEquipmentRecord(const CampMenuDrawItem* item, s32 type, CampEquipmentPanelWork* work)
 {
-    enum { CAMP_EQUIPMENT_HINT_ATLAS = 13 };
+    enum { CAMP_EQUIPMENT_HINT_ATLAS = CAMP_RES_HELP07 };
     // Sprite draws ignore a0. Retail forwards inherited $s0 at 00148944 and 00148b34.
     MaestroRenderNode* inheritedParent;
 
@@ -6651,11 +6651,11 @@ void h_campItemDrawKeyItemRecord(CampMenuDrawItem* item, s32 type, CampEquipment
                         (u8)item->alpha, item->scale);
         break;
     case 0x1f:
-        /* gCampResources[13] is 0x00833ba4, retail's base of both sprite loads (the old spelling gCampScreenSprites[0x55] indexed the 12-entry table far outside it) */
-        campD8DrawSprite(parent, gCampResources[13], 3,
+        /* gCampResources[CAMP_RES_HELP07] (slot 13) is 0x00833ba4, retail's base of both sprite loads (the old spelling gCampScreenSprites[0x55] indexed the 12-entry table far outside it) */
+        campD8DrawSprite(parent, gCampResources[CAMP_RES_HELP07], 3,
                         item->x, item->y,
                         (u8)item->alpha, item->scale);
-        campD8DrawSprite(parent, gCampResources[13], 5,
+        campD8DrawSprite(parent, gCampResources[CAMP_RES_HELP07], 5,
                         (item->x - 561.0f) + 459.0f,
                         item->y,
                         (u8)item->alpha, item->scale);
@@ -6742,9 +6742,9 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
         gCampItemBannerScrollX = 300;
         result = H_Cdvd_IsFileLoaded(work->cdvd);
         if (result != 0) {
-            work->resources[0] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->cdvd, 0, &fileSize));
-            work->resources[1] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->cdvd, 1, &fileSize));
-            work->resources[2] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->cdvd, 2, &fileSize));
+            work->resources[0] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->cdvd, CAMP_PAGE_PAK_SHEET, &fileSize));
+            work->resources[1] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->cdvd, CAMP_PAGE_PAK_PANEL, &fileSize));
+            work->resources[2] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->cdvd, CAMP_PAGE_PAK_HELP, &fileSize));
             {
                 s32 resourceIndex = 0;
                 for (; resourceIndex < 3; resourceIndex++) {
@@ -6839,7 +6839,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 MaestroRenderNode* sprite;
                 x = (f32)(frame * 600 / 6);
                 cutoff = frame * 255 / 6;
-                sprite = campD8MakeSprite(NULL, gCampResources[2], 0);
+                sprite = campD8MakeSprite(NULL, gCampResources[CAMP_RES_CHARA], 0);
                 sprite->depth = 101.0f;
                 sprite->x = 428.0f + x;
                 sprite->y = 27.0f;

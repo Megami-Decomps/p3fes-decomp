@@ -4,10 +4,10 @@
 ratchets (`config/readability_baseline.json`, `ninja readability`): a count may only fall, except `fn_provisional` / `data_provisional` / `field_provisional`, which rise only as placeholders and `unk_` fields are converted into provisional names (docs/naming.md).*
 
 The decomp must be completely readable before a mod API is built on it: matching bytes is half of the goal, and this is the other half,
-measured. Scope: 186 first-party source units (359,003 non-blank lines of C in `src/` plus 218 first-party headers); the vendor trees (RenderWare, CRI, SCE, libc) are not part of the goal and are reported apart (last section).
+measured. Scope: 186 first-party source units (359,013 non-blank lines of C in `src/` plus 218 first-party headers); the vendor trees (RenderWare, CRI, SCE, libc) are not part of the goal and are reported apart (last section).
 Every category's exact definition is in the docstring of `tools/readability.py` (`python tools/readability.py --help`); the method is libclang over both arms of each unit's `#ifdef NON_MATCHING`.
 
-**Estimated remaining effort: 371 worker-hours** (the effort model below; the plan built on it is in `docs/notes/recovery-inventory-40.md`).
+**Estimated remaining effort: 370 worker-hours** (the effort model below; the plan built on it is in `docs/notes/recovery-inventory-40.md`).
 
 ## Totals
 
@@ -35,8 +35,8 @@ Every category's exact definition is in the docstring of `tools/readability.py` 
 | locals | `param_unnamed_proto` unnamed prototype parameters | 70 | 70 | 0 |
 | types | `untyped_decl` void*/integer declarations viewed as struct pointers | 479 | 479 | 40 |
 | types | `untyped_callback_param` void* payload parameters of callbacks (idiomatic C: informational) | 303 | - | 0 |
-| numbers | `magic_key` magic number keys (expression/parameter with >= 3 literal sites) | 1,437 | 1,437 | 192 |
-| numbers | `magic_site` magic number sites | 19,949 | 19,949 | 50 |
+| numbers | `magic_key` magic number keys (expression/parameter with >= 3 literal sites) | 1,431 | 1,437 | 191 |
+| numbers | `magic_site` magic number sites | 19,866 | 19,949 | 50 |
 | numbers | `magic_accepted_key` magic keys accepted as numeric (config/magic_accepted.txt; informational) | 0 | - | 0 |
 | numbers | `magic_accepted_site` magic number sites of accepted keys (informational) | 0 | - | 0 |
 | offsets | `raw_byte_offset` byte-pointer literal offsets | 158 | 158 | 16 |
@@ -51,7 +51,7 @@ Every category's exact definition is in the docstring of `tools/readability.py` 
 | provenance | `prov_upstream_unreviewed` upstream-map names not reviewed | 2 | 2 | 0 |
 | provenance | `prov_known_wrong` names a review judged wrong or partly wrong (config/name_reviewed.txt) | 8 | 8 | 1 |
 
-Not ratcheted (informational): `field_pad_untouched` is padding nothing reads and `field_unused_untouched` the `unusedXXXX` fields nothing reads (written only, or copied with their struct): an `unk_` field that nothing reads, converted to `pad_XXXX` or `unusedXXXX`, is resolved: it leaves `field_unk_untouched` / `field_unk_touched`, which may only fall, and is neither unknown nor provisional). Distinct objects: 42 placeholder data objects, 473 distinct placeholder function names declared in first-party code (defined or not), 1,437 magic-number keys, 2,454 void*/int use-site views.
+Not ratcheted (informational): `field_pad_untouched` is padding nothing reads and `field_unused_untouched` the `unusedXXXX` fields nothing reads (written only, or copied with their struct): an `unk_` field that nothing reads, converted to `pad_XXXX` or `unusedXXXX`, is resolved: it leaves `field_unk_untouched` / `field_unk_touched`, which may only fall, and is neither unknown nor provisional). Distinct objects: 42 placeholder data objects, 473 distinct placeholder function names declared in first-party code (defined or not), 1,431 magic-number keys, 2,454 void*/int use-site views.
 Unknown bytes in structs: 105 bytes in `unk_` fields that code touches, 41,338 bytes in `unk_` fields nothing touches.
 
 ## Structs with the most unnamed fields
@@ -116,8 +116,8 @@ The census above reads C; the tables a mod API edits (personas, skills, items, e
 | ... of the named fields, a provisional name (`field_provisional`: a reviewed MEDIUM name, `config/field_sources.txt`, its doubt in a trailing `// Provisional name:` tag on every copy; not yet settled) | 259 |
 | named data objects declared | 1,921 |
 | ... of those, a provisional name (`data_provisional`: a reviewed MEDIUM name, its doubt in a `// Provisional name:` tag above one declaration; not yet settled) | 78 |
-| integer sites that already use an enumerator or a macro (`named_sites`) | 14,027 |
-| magic-number sites whose key already has named constants (`magic_with_name_peer`: renaming is mechanical) | 3,027 of 19,949 |
+| integer sites that already use an enumerator or a macro (`named_sites`) | 14,122 |
+| magic-number sites whose key already has named constants (`magic_with_name_peer`: renaming is mechanical) | 3,012 of 19,866 |
 | enumerators and `#define` constants marked provisional (a comment starting `Provisional name:`; enums lanes, no registry line; not ratcheted) | 205 |
 | `inferred` names by evidence | described from the code 6,481, runtime-traced 642, no real reason 1 |
 | registry names (`config/name_sources.txt`) | 10,201: inferred 7,124, provisional 1,102, upstream-map 1,005, sdk 729, debug-string 112, p4-twin 74, file-literal 55 |
@@ -129,35 +129,35 @@ The census above reads C; the tables a mod API edits (personas, skills, items, e
 
 | domain | units | lines | functions | FUN_/func_ + fn+addr | provisional (fn / data / field) | unk_ touched | untyped | magic keys | raw offsets | no comment | weak/unreviewed names | est. hours: names | fields | constants | types | docs | provenance+units | **total** |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| battle | 61 | 103,842 | 2,428 | 18 | 351 / 10 / 63 | 8 | 66 | 441 | 30 | 80 | 9 | 2 | 2 | 74 | 9 | 4 | 17 | **108** |
-| persona-skill-item-data | 6 | 51,155 | 1,384 | 0 | 232 / 2 / 10 | 10 | 15 | 255 | 26 | 14 | 0 | 1 | 1 | 43 | 4 | 1 | 9 | **58** |
+| battle | 61 | 103,844 | 2,428 | 18 | 351 / 10 / 63 | 8 | 66 | 440 | 30 | 80 | 9 | 2 | 2 | 74 | 9 | 4 | 17 | **108** |
+| persona-skill-item-data | 6 | 51,156 | 1,384 | 0 | 232 / 2 / 10 | 10 | 15 | 254 | 26 | 14 | 0 | 1 | 1 | 43 | 4 | 1 | 9 | **58** |
 | calendar-social | 24 | 26,019 | 615 | 1 | 43 / 3 / 1 | 3 | 29 | 86 | 20 | 16 | 1 | 1 | 0 | 15 | 5 | 1 | 2 | **23** |
-| field-event-script | 45 | 91,836 | 1,875 | 14 | 149 / 36 / 114 | 3 | 58 | 322 | 12 | 33 | 1 | 2 | 0 | 53 | 6 | 2 | 10 | **74** |
-| ui-menu | 23 | 45,527 | 943 | 3 | 96 / 7 / 24 | 0 | 21 | 185 | 26 | 19 | 0 | 1 | 0 | 33 | 4 | 1 | 4 | **44** |
-| engine | 27 | 65,513 | 1,437 | 3 | 153 / 20 / 47 | 2 | 290 | 148 | 51 | 33 | 0 | 2 | 0 | 23 | 30 | 2 | 8 | **65** |
+| field-event-script | 45 | 91,838 | 1,875 | 14 | 149 / 36 / 114 | 3 | 58 | 322 | 12 | 33 | 1 | 2 | 0 | 53 | 6 | 2 | 10 | **74** |
+| ui-menu | 23 | 45,528 | 943 | 3 | 96 / 7 / 24 | 0 | 21 | 185 | 26 | 19 | 0 | 1 | 0 | 33 | 4 | 1 | 4 | **44** |
+| engine | 27 | 65,519 | 1,437 | 3 | 153 / 20 / 47 | 2 | 290 | 144 | 51 | 33 | 0 | 2 | 0 | 22 | 30 | 2 | 8 | **64** |
 
 ## By module directory
 
 | module | lines | functions | FUN_/func_ | provisional (fn / data / field) | fn+addr | D_ | unk_ touched / untouched | param+local | untyped | magic | raw | no comment | weak names | upstream unreviewed | est. hours |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `Battle` | 65,186 | 1,632 | 1 | 141 / 10 / 36 | 0 | 1 | 7 / 55 | 18 | 15 | 3,403 | 1 | 66 | 0 | 2 | 59 |
-| `Event/Fcl` | 34,855 | 842 | 0 | 161 / 0 / 9 | 0 | 11 | 4 / 0 | 3 | 10 | 2,659 | 0 | 14 | 0 | 0 | 44 |
-| `Graphics/Model` | 34,885 | 832 | 0 | 112 / 9 / 25 | 0 | 8 | 2 / 0 | 27 | 227 | 533 | 15 | 12 | 0 | 0 | 38 |
-| `(top)` | 42,998 | 1,111 | 4 | 121 / 13 / 35 | 1 | 17 | 3 / 1 | 11 | 45 | 1,252 | 26 | 18 | 0 | 0 | 33 |
-| `Camp` | 26,225 | 314 | 0 | 27 / 0 / 3 | 0 | 1 | 0 / 0 | 0 | 7 | 2,812 | 15 | 6 | 0 | 0 | 28 |
+| `Battle` | 65,187 | 1,632 | 1 | 141 / 10 / 36 | 0 | 1 | 7 / 55 | 18 | 15 | 3,402 | 1 | 66 | 0 | 2 | 59 |
+| `Event/Fcl` | 34,856 | 842 | 0 | 161 / 0 / 9 | 0 | 11 | 4 / 0 | 3 | 10 | 2,651 | 0 | 14 | 0 | 0 | 44 |
+| `Graphics/Model` | 34,886 | 832 | 0 | 112 / 9 / 25 | 0 | 8 | 2 / 0 | 27 | 227 | 532 | 15 | 12 | 0 | 0 | 38 |
+| `(top)` | 43,001 | 1,111 | 4 | 121 / 13 / 35 | 1 | 17 | 3 / 1 | 11 | 45 | 1,214 | 26 | 18 | 0 | 0 | 33 |
+| `Camp` | 26,226 | 314 | 0 | 27 / 0 / 3 | 0 | 1 | 0 / 0 | 0 | 7 | 2,803 | 15 | 6 | 0 | 0 | 28 |
 | `Event` | 30,864 | 520 | 2 | 76 / 18 / 29 | 0 | 0 | 0 / 0 | 8 | 6 | 1,487 | 4 | 11 | 0 | 0 | 28 |
-| `Yajima` | 19,356 | 364 | 3 | 44 / 11 / 75 | 0 | 1 | 1 / 0 | 5 | 7 | 1,100 | 1 | 4 | 0 | 0 | 19 |
+| `Yajima` | 19,358 | 364 | 3 | 44 / 11 / 75 | 0 | 1 | 1 / 0 | 5 | 7 | 1,098 | 1 | 4 | 0 | 0 | 19 |
 | `Main/Battle/Cmd` | 14,084 | 322 | 1 | 59 / 0 / 8 | 11 | 1 | 0 / 0 | 0 | 19 | 1,024 | 0 | 10 | 1 | 0 | 17 |
 | `Main/Battle/Panel` | 13,302 | 248 | 0 | 55 / 0 / 16 | 1 | 0 | 0 / 3 | 4 | 26 | 862 | 29 | 1 | 0 | 0 | 17 |
 | `Main/Social` | 14,275 | 326 | 0 | 16 / 0 / 0 | 0 | 4 | 0 / 0 | 0 | 29 | 936 | 20 | 7 | 0 | 0 | 16 |
 | `Kosaka/Field` | 22,866 | 418 | 0 | 10 / 4 / 8 | 0 | 0 | 0 / 0 | 7 | 21 | 940 | 4 | 1 | 0 | 0 | 15 |
-| `Main/Battle/Result` | 10,881 | 214 | 0 | 95 / 0 / 3 | 4 | 0 | 1 / 5 | 2 | 6 | 811 | 0 | 3 | 0 | 0 | 14 |
+| `Main/Battle/Result` | 10,882 | 214 | 0 | 95 / 0 / 3 | 4 | 0 | 1 / 5 | 2 | 6 | 805 | 0 | 3 | 0 | 0 | 14 |
 | `Kosaka` | 12,590 | 367 | 6 | 14 / 1 / 0 | 0 | 0 | 2 / 0 | 5 | 20 | 610 | 2 | 8 | 0 | 0 | 10 |
 | `Main` | 9,891 | 394 | 0 | 54 / 1 / 1 | 0 | 0 | 2 / 0 | 0 | 4 | 491 | 26 | 4 | 0 | 0 | 8 |
 | `Main/Battle/Data` | 7,030 | 168 | 0 | 17 / 1 / 1 | 0 | 0 | 4 / 0 | 0 | 1 | 547 | 0 | 0 | 0 | 0 | 6 |
 | `Main/OpEd` | 6,437 | 150 | 0 | 10 / 1 / 4 | 0 | 0 | 0 / 0 | 0 | 5 | 239 | 0 | 2 | 0 | 0 | 5 |
 | `Graphics/Effect` | 3,946 | 40 | 0 | 3 / 0 / 0 | 0 | 0 | 0 / 0 | 2 | 21 | 32 | 8 | 3 | 0 | 0 | 4 |
-| `Kernel/Kwln` | 3,085 | 90 | 0 | 0 / 6 / 3 | 0 | 3 | 0 / 0 | 2 | 1 | 63 | 1 | 11 | 0 | 0 | 3 |
+| `Kernel/Kwln` | 3,087 | 90 | 0 | 0 / 6 / 3 | 0 | 3 | 0 / 0 | 2 | 1 | 45 | 1 | 11 | 0 | 0 | 3 |
 | `Kernel` | 2,630 | 55 | 0 | 0 / 1 / 1 | 0 | 0 | 0 / 0 | 1 | 2 | 52 | 11 | 4 | 0 | 0 | 3 |
 | `Scene` | 4,481 | 123 | 3 | 6 / 2 / 2 | 0 | 0 | 0 / 1 | 0 | 3 | 60 | 1 | 7 | 0 | 0 | 2 |
 | `Graphics` | 961 | 18 | 1 | 1 / 0 / 0 | 1 | 0 | 0 / 0 | 1 | 3 | 3 | 1 | 1 | 0 | 0 | 1 |
@@ -170,24 +170,24 @@ A module here is one compiled source unit (a `.c` with the parts it includes), t
 
 | # | unit | domain | lines | hours | FUN_ | prov | fn+addr | D_ | D prov | unk(t) | unk(u) | F prov | param | local | void* | magic | raw+ | nocmt | weak | upmap |
 | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | `src/Event/Fcl/fclFacility.c` | persona-skill-item-data | 31,170 | 41 | 0 | 145 | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 2,604 | 0 | 14 | 0 | 0 |
+| 1 | `src/Event/Fcl/fclFacility.c` | persona-skill-item-data | 31,171 | 40 | 0 | 145 | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 2,596 | 0 | 14 | 0 | 0 |
 | 2 | `src/Graphics/Model/mdlEffect.c` | engine | 26,070 | 31 | 0 | 76 | 0 | 7 | 6 | 0 | 0 | 0 | 0 | 27 | 216 | 401 | 10 | 9 | 0 | 0 |
-| 3 | `src/Camp/h_camp.c` | ui-menu | 25,703 | 28 | 0 | 27 | 0 | 1 | 0 | 0 | 0 | 2 | 0 | 0 | 6 | 2,812 | 15 | 6 | 0 | 0 |
+| 3 | `src/Camp/h_camp.c` | ui-menu | 25,704 | 28 | 0 | 27 | 0 | 1 | 0 | 0 | 0 | 2 | 0 | 0 | 6 | 2,803 | 15 | 6 | 0 | 0 |
 | 4 | `src/Battle/btlAction.c` | battle | 7,345 | 10 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 536 | 0 | 7 | 0 | 0 |
 | 5 | `src/Event/mt_evtMenu.c` | field-event-script | 9,047 | 8 | 0 | 11 | 0 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 460 | 0 | 4 | 0 | 0 |
-| 6 | `src/Yajima/y_stparts.c` | field-event-script | 7,944 | 8 | 3 | 21 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 733 | 0 | 0 | 0 | 0 |
+| 6 | `src/Yajima/y_stparts.c` | field-event-script | 7,945 | 8 | 3 | 21 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 732 | 0 | 0 | 0 | 0 |
 | 7 | `src/Main/g_data.c` | persona-skill-item-data | 8,780 | 8 | 0 | 54 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 4 | 491 | 25 | 0 | 0 | 0 |
 | 8 | `src/Main/Battle/Panel/bcm_panel.c` | battle | 4,362 | 7 | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 509 | 19 | 1 | 0 | 0 |
 | 9 | `src/Battle/btlEffect.c` | battle | 3,835 | 7 | 0 | 25 | 0 | 0 | 1 | 0 | 0 | 0 | 3 | 0 | 3 | 225 | 0 | 0 | 0 | 0 |
 | 10 | `src/Battle/btlVoice.c` | battle | 9,124 | 6 | 0 | 30 | 0 | 0 | 2 | 0 | 0 | 0 | 7 | 6 | 0 | 821 | 0 | 0 | 0 | 0 |
 | 11 | `src/Event/mt_evtMain.c` | field-event-script | 7,180 | 6 | 1 | 15 | 0 | 0 | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 402 | 0 | 0 | 0 | 0 |
 | 12 | `src/Main/Battle/Data/datCalc.c` | persona-skill-item-data | 5,904 | 6 | 0 | 16 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 534 | 0 | 0 | 0 | 0 |
-| 13 | `src/Battle/btlSupport.c` | battle | 3,701 | 5 | 0 | 15 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 540 | 0 | 17 | 0 | 0 |
-| 14 | `src/Event/mt_evtCustomEvent.c` | field-event-script | 2,864 | 5 | 0 | 4 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 300 | 1 | 3 | 0 | 0 |
-| 15 | `src/Main/Battle/Cmd/bcm_main.c` | battle | 4,327 | 5 | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 338 | 0 | 1 | 1 | 0 |
+| 13 | `src/Event/mt_evtCustomEvent.c` | field-event-script | 2,864 | 5 | 0 | 4 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 300 | 1 | 3 | 0 | 0 |
+| 14 | `src/Main/Battle/Cmd/bcm_main.c` | battle | 4,327 | 5 | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 338 | 0 | 1 | 1 | 0 |
+| 15 | `src/Battle/btlSupport.c` | battle | 3,702 | 5 | 0 | 15 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 539 | 0 | 17 | 0 | 0 |
 | 16 | `src/Yajima/y_misc.c` | field-event-script | 7,277 | 5 | 0 | 21 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 218 | 0 | 3 | 0 | 0 |
 | 17 | `src/Battle/btlCamera.c` | battle | 8,048 | 5 | 0 | 15 | 0 | 0 | 3 | 0 | 0 | 0 | 1 | 0 | 5 | 191 | 0 | 11 | 0 | 0 |
-| 18 | `src/uttmx.c` | engine | 4,542 | 4 | 0 | 10 | 0 | 1 | 0 | 0 | 0 | 3 | 1 | 1 | 11 | 105 | 0 | 0 | 0 | 0 |
+| 18 | `src/uttmx.c` | engine | 4,543 | 4 | 0 | 10 | 0 | 1 | 0 | 0 | 0 | 3 | 1 | 1 | 11 | 103 | 0 | 0 | 0 | 0 |
 | 19 | `src/Main/Battle/Panel/bp_tex.c` | battle | 1,065 | 4 | 0 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 21 | 45 | 7 | 0 | 0 | 0 |
 | 20 | `src/datCalendar.c` | calendar-social | 6,115 | 4 | 1 | 7 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 287 | 0 | 0 | 0 | 0 |
 | 21 | `src/itfPanel.c` | ui-menu | 2,201 | 4 | 0 | 23 | 1 | 3 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 140 | 2 | 0 | 0 | 0 |
@@ -203,7 +203,7 @@ A module here is one compiled source unit (a `.c` with the parts it includes), t
 | 31 | `src/Battle/btlAIScript.c` | battle | 5,107 | 3 | 0 | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 181 | 0 | 4 | 0 | 0 |
 | 32 | `src/Main/Social/gc_model.c` | calendar-social | 979 | 3 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 17 | 83 | 0 | 0 | 0 | 0 |
 | 33 | `src/Main/Social/sfl_result.c` | calendar-social | 1,845 | 3 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 206 | 4 | 1 | 0 | 0 |
-| 34 | `src/Graphics/Model/mdlFile.c` | engine | 2,731 | 3 | 0 | 10 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 4 | 72 | 3 | 2 | 0 | 0 |
+| 34 | `src/Graphics/Model/mdlFile.c` | engine | 2,732 | 3 | 0 | 10 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 4 | 71 | 3 | 2 | 0 | 0 |
 | 35 | `src/Kosaka/k_support.c` | field-event-script | 2,007 | 3 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 303 | 0 | 0 | 0 | 0 |
 | 36 | `src/Main/Battle/Cmd/bpc_main.c` | battle | 2,042 | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 252 | 0 | 0 | 0 | 0 |
 | 37 | `src/Event/Fcl/fclCombineEffect.c` | persona-skill-item-data | 2,053 | 2 | 0 | 16 | 0 | 4 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 55 | 0 | 0 | 0 | 0 |
@@ -214,12 +214,12 @@ A module here is one compiled source unit (a `.c` with the parts it includes), t
 | 42 | `src/Graphics/Effect/eff_after.c` | engine | 2,335 | 2 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 13 | 24 | 0 | 0 | 0 | 0 |
 | 43 | `src/Battle/btlFormation.c` | battle | 2,488 | 2 | 0 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 92 | 0 | 3 | 0 | 0 |
 | 44 | `src/Battle/btlMain.c` | battle | 3,149 | 2 | 0 | 2 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 132 | 0 | 0 | 0 | 0 |
-| 45 | `src/Kernel/Kwln/kwln.c` | engine | 1,136 | 2 | 0 | 0 | 0 | 3 | 6 | 0 | 0 | 2 | 0 | 2 | 0 | 48 | 0 | 1 | 0 | 0 |
-| 46 | `src/Kosaka/Field/k_sceneDraw.c` | field-event-script | 2,859 | 2 | 0 | 4 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 | 0 | 103 | 0 | 0 | 0 | 0 |
-| 47 | `src/Yajima/y_timeLimit.c` | field-event-script | 1,817 | 2 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 2 | 87 | 1 | 1 | 0 | 0 |
-| 48 | `src/mc.c` | engine | 1,851 | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 156 | 2 | 0 | 0 | 0 |
-| 49 | `src/Kosaka/Field/k_event.c` | field-event-script | 2,754 | 2 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 179 | 0 | 1 | 0 | 0 |
-| 50 | `src/h_sndcom.c` | engine | 1,134 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 2 | 0 | 0 | 35 | 10 | 1 | 0 | 0 |
+| 45 | `src/Kosaka/Field/k_sceneDraw.c` | field-event-script | 2,859 | 2 | 0 | 4 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 | 0 | 103 | 0 | 0 | 0 | 0 |
+| 46 | `src/Yajima/y_timeLimit.c` | field-event-script | 1,817 | 2 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 2 | 87 | 1 | 1 | 0 | 0 |
+| 47 | `src/Kosaka/Field/k_event.c` | field-event-script | 2,754 | 2 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 179 | 0 | 1 | 0 | 0 |
+| 48 | `src/h_sndcom.c` | engine | 1,134 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 2 | 0 | 0 | 35 | 10 | 1 | 0 | 0 |
+| 49 | `src/Main/Battle/Result/br_item.c` | battle | 907 | 2 | 0 | 8 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 62 | 0 | 1 | 0 | 0 |
+| 50 | `src/itfMesManager.c` | ui-menu | 2,754 | 2 | 1 | 12 | 0 | 3 | 2 | 0 | 0 | 0 | 0 | 0 | 1 | 39 | 0 | 0 | 0 | 0 |
 
 ## All units
 
@@ -277,18 +277,18 @@ A module here is one compiled source unit (a `.c` with the parts it includes), t
 | 50 | `src/h_dbprt.c` | ui-menu | 621 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | 51 | `src/h_fade.c` | ui-menu | 756 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 14 | 0 | 0 | 0 | 0 |
 | 52 | `src/h_pad.c` | engine | 440 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 | 0 | 0 | 0 |
-| 53 | `src/h_perefect2.c` | engine | 1,168 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 2 | 79 | 0 | 0 | 0 | 0 |
-| 54 | `src/h_permixefc.c` | engine | 2,100 | 1 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5 | 113 | 0 | 1 | 0 | 0 |
+| 53 | `src/h_perefect2.c` | engine | 1,170 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 2 | 49 | 0 | 0 | 0 | 0 |
+| 54 | `src/h_permixefc.c` | engine | 2,100 | 1 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5 | 110 | 0 | 1 | 0 | 0 |
 | 55 | `src/h_sfdply.c` | engine | 1,319 | 1 | 1 | 1 | 0 | 1 | 1 | 0 | 0 | 3 | 0 | 0 | 0 | 52 | 0 | 0 | 0 | 0 |
 | 56 | `src/h_snd.c` | engine | 1,087 | 1 | 0 | 5 | 0 | 0 | 1 | 0 | 0 | 2 | 1 | 0 | 0 | 24 | 0 | 0 | 0 | 0 |
 | 57 | `src/h_sndcom.c` | engine | 1,134 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 2 | 0 | 0 | 35 | 10 | 1 | 0 | 0 |
 | 58 | `src/itfMesManager.c` | ui-menu | 2,754 | 2 | 1 | 12 | 0 | 3 | 2 | 0 | 0 | 0 | 0 | 0 | 1 | 39 | 0 | 0 | 0 | 0 |
 | 59 | `src/itfPanel.c` | ui-menu | 2,201 | 4 | 0 | 23 | 1 | 3 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 140 | 2 | 0 | 0 | 0 |
-| 60 | `src/mc.c` | engine | 1,851 | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 156 | 2 | 0 | 0 | 0 |
+| 60 | `src/mc.c` | engine | 1,851 | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 153 | 2 | 0 | 0 | 0 |
 | 61 | `src/nmCmdList.c` | ui-menu | 1,181 | 0 | 0 | 4 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | 62 | `src/nmSequence.c` | ui-menu | 421 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 0 |
 | 63 | `src/nmlist.c` | ui-menu | 480 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 0 | 0 | 0 |
-| 64 | `src/uttmx.c` | engine | 4,542 | 4 | 0 | 10 | 0 | 1 | 0 | 0 | 0 | 3 | 1 | 1 | 11 | 105 | 0 | 0 | 0 | 0 |
+| 64 | `src/uttmx.c` | engine | 4,543 | 4 | 0 | 10 | 0 | 1 | 0 | 0 | 0 | 3 | 1 | 1 | 11 | 103 | 0 | 0 | 0 | 0 |
 | 65 | `include/Battle/battle.h` | battle | 398 | 1 | 0 | 0 | 0 | 0 | 0 | 3 | 4 | 15 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 | 66 | `include/Battle/btlAIPickTable.h` | battle | 14 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 67 | `include/Battle/btlAIScript.h` | battle | 199 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -330,7 +330,7 @@ A module here is one compiled source unit (a `.c` with the parts it includes), t
 | 103 | `src/Battle/btlMain.c` | battle | 3,149 | 2 | 0 | 2 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 132 | 0 | 0 | 0 | 0 |
 | 104 | `src/Battle/btlOrder.c` | battle | 659 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | 105 | `src/Battle/btlPacket.c` | battle | 789 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 11 | 0 | 0 |
-| 106 | `src/Battle/btlSupport.c` | battle | 3,701 | 5 | 0 | 15 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 540 | 0 | 17 | 0 | 0 |
+| 106 | `src/Battle/btlSupport.c` | battle | 3,702 | 5 | 0 | 15 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 539 | 0 | 17 | 0 | 0 |
 | 107 | `src/Battle/btlTarget.c` | battle | 3,413 | 2 | 0 | 8 | 0 | 0 | 0 | 0 | 10 | 0 | 0 | 0 | 3 | 145 | 0 | 2 | 0 | 0 |
 | 108 | `src/Battle/btlUnit.c` | battle | 4,631 | 3 | 0 | 2 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 122 | 0 | 1 | 0 | 2 |
 | 109 | `src/Battle/btlVoice.c` | battle | 9,124 | 6 | 0 | 30 | 0 | 0 | 2 | 0 | 0 | 0 | 7 | 6 | 0 | 821 | 0 | 0 | 0 | 0 |
@@ -340,7 +340,7 @@ A module here is one compiled source unit (a `.c` with the parts it includes), t
 | 113 | `include/Camp/_h_camp_persona.h` | ui-menu | 25 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 114 | `include/Camp/_h_camp_status.h` | ui-menu | 129 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 115 | `include/Camp/h_camp.h` | ui-menu | 248 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
-| 116 | `src/Camp/h_camp.c` | ui-menu | 25,703 | 28 | 0 | 27 | 0 | 1 | 0 | 0 | 0 | 2 | 0 | 0 | 6 | 2,812 | 15 | 6 | 0 | 0 |
+| 116 | `src/Camp/h_camp.c` | ui-menu | 25,704 | 28 | 0 | 27 | 0 | 1 | 0 | 0 | 0 | 2 | 0 | 0 | 6 | 2,803 | 15 | 6 | 0 | 0 |
 | 117 | `include/Event/mt_evtCustomEvent.h` | field-event-script | 309 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 118 | `include/Event/mt_evtCutin.h` | field-event-script | 67 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 119 | `include/Event/mt_evtMain.h` | field-event-script | 107 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -374,7 +374,7 @@ A module here is one compiled source unit (a `.c` with the parts it includes), t
 | 147 | `include/Event/Fcl/fclShopStock.h` | persona-skill-item-data | 102 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 148 | `include/Event/Fcl/fclShopTypes.h` | persona-skill-item-data | 573 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
 | 149 | `src/Event/Fcl/fclCombineEffect.c` | persona-skill-item-data | 2,053 | 2 | 0 | 16 | 0 | 4 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 55 | 0 | 0 | 0 | 0 |
-| 150 | `src/Event/Fcl/fclFacility.c` | persona-skill-item-data | 31,170 | 41 | 0 | 145 | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 2,604 | 0 | 14 | 0 | 0 |
+| 150 | `src/Event/Fcl/fclFacility.c` | persona-skill-item-data | 31,171 | 40 | 0 | 145 | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 2,596 | 0 | 14 | 0 | 0 |
 | 151 | `include/Graphics/primitive.h` | engine | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 152 | `src/Graphics/primitive.c` | engine | 948 | 1 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 3 | 3 | 1 | 1 | 0 | 0 |
 | 153 | `include/Graphics/Effect/effAfpackRenderTypes.h` | engine | 129 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |
@@ -395,7 +395,7 @@ A module here is one compiled source unit (a `.c` with the parts it includes), t
 | 168 | `include/Graphics/Model/mdlManager.h` | engine | 422 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 169 | `include/Graphics/Model/mdlManagerTwinTypes.h` | engine | 61 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 170 | `src/Graphics/Model/mdlEffect.c` | engine | 26,070 | 31 | 0 | 76 | 0 | 7 | 6 | 0 | 0 | 0 | 0 | 27 | 216 | 401 | 10 | 9 | 0 | 0 |
-| 171 | `src/Graphics/Model/mdlFile.c` | engine | 2,731 | 3 | 0 | 10 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 4 | 72 | 3 | 2 | 0 | 0 |
+| 171 | `src/Graphics/Model/mdlFile.c` | engine | 2,732 | 3 | 0 | 10 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 4 | 71 | 3 | 2 | 0 | 0 |
 | 172 | `src/Graphics/Model/mdlManager.c` | engine | 4,405 | 3 | 0 | 26 | 0 | 1 | 0 | 0 | 0 | 4 | 0 | 0 | 6 | 60 | 2 | 1 | 0 | 0 |
 | 173 | `include/Kernel/h_fileSetup.h` | engine | 35 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 174 | `include/Kernel/h_malloc.h` | engine | 30 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -405,8 +405,8 @@ A module here is one compiled source unit (a `.c` with the parts it includes), t
 | 178 | `src/Kernel/h_memcard.c` | engine | 1,358 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 25 | 1 | 4 | 0 | 0 |
 | 179 | `include/Kernel/Kwln/kwln.h` | engine | 103 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 180 | `include/Kernel/Kwln/kwlnRoot.h` | engine | 14 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 181 | `include/Kernel/Kwln/kwlnTask.h` | engine | 103 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
-| 182 | `src/Kernel/Kwln/kwln.c` | engine | 1,136 | 2 | 0 | 0 | 0 | 3 | 6 | 0 | 0 | 2 | 0 | 2 | 0 | 48 | 0 | 1 | 0 | 0 |
+| 181 | `include/Kernel/Kwln/kwlnTask.h` | engine | 105 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
+| 182 | `src/Kernel/Kwln/kwln.c` | engine | 1,136 | 2 | 0 | 0 | 0 | 3 | 6 | 0 | 0 | 2 | 0 | 2 | 0 | 30 | 0 | 1 | 0 | 0 |
 | 183 | `src/Kernel/Kwln/kwlnRoot.c` | engine | 379 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 0 | 0 |
 | 184 | `src/Kernel/Kwln/kwlnTask.c` | engine | 1,350 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 0 | 10 | 0 | 0 |
 | 185 | `include/Kosaka/k_clump.h` | field-event-script | 102 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |
@@ -553,7 +553,7 @@ A module here is one compiled source unit (a `.c` with the parts it includes), t
 | 326 | `src/Main/Battle/Result/br_res.c` | battle | 379 | 1 | 0 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 32 | 0 | 0 | 0 | 0 |
 | 327 | `src/Main/Battle/Result/br_root.c` | battle | 2,179 | 3 | 0 | 16 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 169 | 0 | 0 | 0 | 0 |
 | 328 | `src/Main/Battle/Result/brp_birth.c` | battle | 507 | 1 | 0 | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 73 | 0 | 0 | 0 | 0 |
-| 329 | `src/Main/Battle/Result/brp_param.c` | battle | 893 | 1 | 0 | 14 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 117 | 0 | 0 | 0 | 0 |
+| 329 | `src/Main/Battle/Result/brp_param.c` | battle | 894 | 1 | 0 | 14 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 111 | 0 | 0 | 0 | 0 |
 | 330 | `src/Main/Battle/Result/brp_res.c` | battle | 180 | 1 | 0 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 15 | 0 | 0 | 0 | 0 |
 | 331 | `src/Main/Battle/Result/brp_root.c` | battle | 178 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 6 | 0 | 0 | 0 | 0 |
 | 332 | `src/Main/Battle/Result/sfl_root.c` | battle | 1,075 | 1 | 0 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 51 | 0 | 0 | 0 | 0 |
@@ -625,9 +625,9 @@ A module here is one compiled source unit (a `.c` with the parts it includes), t
 | 398 | `include/Yajima/y_nameEntry.h` | field-event-script | 54 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 399 | `include/Yajima/y_stparts.h` | field-event-script | 113 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 400 | `include/Yajima/y_timeLimitTwinTypes.h` | field-event-script | 22 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 401 | `src/Yajima/y_lmap.c` | field-event-script | 1,080 | 1 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 1 | 4 | 0 | 0 | 62 | 0 | 0 | 0 | 0 |
+| 401 | `src/Yajima/y_lmap.c` | field-event-script | 1,081 | 1 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 1 | 4 | 0 | 0 | 61 | 0 | 0 | 0 | 0 |
 | 402 | `src/Yajima/y_misc.c` | field-event-script | 7,277 | 5 | 0 | 21 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 218 | 0 | 3 | 0 | 0 |
-| 403 | `src/Yajima/y_stparts.c` | field-event-script | 7,944 | 8 | 3 | 21 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 733 | 0 | 0 | 0 | 0 |
+| 403 | `src/Yajima/y_stparts.c` | field-event-script | 7,945 | 8 | 3 | 21 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 732 | 0 | 0 | 0 | 0 |
 | 404 | `src/Yajima/y_timeLimit.c` | field-event-script | 1,817 | 2 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 2 | 87 | 1 | 1 | 0 | 0 |
 
 `FUN_` = placeholder function definitions; `prov` / `D prov` / `F prov` = provisional function / data / field names (a subset of the real names: check the `// Provisional name:` tag before relying on one); `fn+addr` = module+address names; `D_` = placeholder data declarations; `unk(t)`/`unk(u)` = `unk_` fields touched/untouched; `void*` = untyped declarations; `raw+` = byte-pointer literal offsets (all five raw kinds are in the totals); `nocmt` = long functions with no comment; `weak` = inferred names with a non-evidence reason; `upmap` = unreviewed upstream-map names.
@@ -683,6 +683,19 @@ Worker-minutes per site (`WEIGHT_MIN` in the tool; derived from the measured pip
 | `prov_inferred_weak` | 2.2 |
 | `prov_upstream_unreviewed` | 2.2 |
 | `prov_known_wrong` | 6 |
+
+## Unit boundaries against retail
+
+The retail executable names 174 source files (the `__FILE__` assert literals); 6 of them have no file or part of the same name in `src/` (headers and the SCE/CRI libraries' own paths left out; the retail unit, its first function address, the number of address ranges, the bytes it covers, and where our tree puts that code). The rest of `unit_findings` (name_truth `unit`/`outlier` baseline lines) is in the totals.
+
+| retail source file | first address | ranges | bytes | lives in (our files, functions) |
+| --- | --- | ---: | ---: | --- |
+| `k_epl.c` | `0x001a9760` | 1 | 240 | - |
+| `mt_evtPolygonMovie.c` | `0x00394070` | 1 | 4,352 | - |
+| `mt_evtEffect.c` | `0x003964c0` | 1 | 112 | - |
+| `G3_2DStroke_Node.c` | `0x0046f400` | 1 | 2,512 | - |
+| `G3_2DFont_Node.c` | `0x00470200` | 1 | 2,016 | - |
+| `G3_2DFill_Node.c` | `0x00470e10` | 1 | 1,632 | - |
 
 ## Vendor trees (reported apart, out of the goal)
 

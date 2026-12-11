@@ -261,6 +261,16 @@ class Replacer(unittest.TestCase):
         # `commandId == 3` of a plain parameter (a skill id in btlUnit.c) is not a BtlCommandId site
         self.assertEqual(got, [("1", "BTL_COMMAND_ATTACK"), ("2", "BTL_COMMAND_SKILL")])
 
+    def test_a_subscripted_member_is_a_site_of_its_member_name(self):
+        # `a->target.commandId[2] == 3` compares one element of a member array: find_cmp reads `names:` through one subscript
+        src = ("void f(BtlAction* a, s16 commandId) {\n  if (a->target.commandId[2] == 3) {}\n"
+               "  switch (a->target.commandId) { case 1: break; }\n  if (a->target.other[2] == 3) {}\n}\n")
+        m = E.mask_text(src)
+        rules = [r for r in E.RULES if r["name"] in ("command-assign", "command-cmp")]
+        got = sorted((src[a:b], E.replacement(r, r["family"], r["kind"], src[a:b])) for gen in (E.find_cmp("t.c", src, m, rules),)
+                     for r, a, b, s in gen)
+        self.assertEqual(got, [("1", "BTL_COMMAND_ATTACK"), ("3", "BTL_COMMAND_ITEM")])
+
     def test_status_expressions(self):
         self.assertEqual(E.badstatus_expr(0x80000), "UNIT_BADSTATUS_DEAD")
         self.assertEqual(E.badstatus_expr(0x180000), "UNIT_BADSTATUS_DEAD | UNIT_BADSTATUS_DOWN")
@@ -524,7 +534,7 @@ class Replacer(unittest.TestCase):
         self.assertEqual(movies["HSFD_ORPHEUSAWAKENING"], movies["HSFD_P3CT005"])  # the older alias of id 7
         self.assertEqual(E.FAMILIES["hsfdid"].name_of(7), "HSFD_P3CT005")
         self.assertEqual(sorted(E.parse_enum("include/Kernel/Kwln/kwlnTask.h", "KwlnTaskScope").values()), [0, 1, 2, 3])
-        self.assertEqual(sorted(E.FAMILIES["kwlnprio"].by_value), [4196, 5231, 5241, 5243, 5245, 5276, 6320, 6323, 6335, 7379, 7396])
+        self.assertEqual(sorted(E.FAMILIES["kwlnprio"].by_value), [4196, 5231, 5241, 5243, 5245, 5276, 6320, 6323, 6335, 6336, 7379, 7396])
         self.assertEqual(E.parse_defines("include/Kernel/Kwln/kwln.h", "KWLN_FLAG_")["KWLN_FLAG_HOLD_DRAW_TASKS"], 0x80000000)
         self.assertEqual(E.FAMILIES["kwlnflag"].name_of(0x80000000), "KWLN_FLAG_HOLD_DRAW_TASKS")
         self.assertEqual(sorted(E.parse_enum("include/h_pad.h", "HPadMainMode").values()), [0, 1, 2, 3])

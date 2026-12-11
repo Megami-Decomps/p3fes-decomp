@@ -39,6 +39,14 @@ typedef enum McMessageId
     MC_MSG_SAVE_VERIFY_FAILED     = 28 /* 'Data could not be saved correctly.' (shown by mcStepSaveOperation for status -7) */
 } McMessageId;
 
+/* The result of mcPollMessageAnswer(task): 0 while the open message is not answered yet, 1 when no message is open, otherwise the answered node's choice + 1 (mcStepMessageNode: Left sets choice 0,
+ * Right choice 1, an OK message always 0). The callers read it after a Yes / No row (MC_MSG_FORMAT_PROMPT, MC_MSG_OVERWRITE_PROMPT, MC_MSG_LOAD_PROMPT, MC_MSG_SAVE_NEW_CYCLE_PROMPT, ..., all `(yes / no)` rows of the table). 0 stays a number. */
+typedef enum McMessageAnswer
+{
+    MC_ANSWER_YES = 1, /* Left / the first label ('Yes'), or Cross on an OK message */
+    MC_ANSWER_NO = 2   /* Right / the second label ('No') */
+} McMessageAnswer;
+
 /* The memory-card window tasks of mc.c that other units create and query. */
 s32 mcIsSaveCompleted(KwlnTask* task);
 KwlnTask* mcCreateWndProcTask(KwlnTask* parent, s32 mode);

@@ -17,6 +17,8 @@
 #include "h_sfd_async.h"
 #include "Main/Game/game_support.h"
 #include "Camp/DrawTransition.h"
+#include "h_cdvdFiles.h"
+#include "pcId.h"
 
 
 
@@ -69,7 +71,7 @@ typedef struct MaestroPerEffectWork
 {
     s32 state;                       /* +0x000 */
     s32 effectCount;                 /* +0x004 */
-    u32 effectIds[3];                 /* +0x008 */
+    u32 memberCharIds[3];            /* +0x008 charIds (PcId) of the three party members shown by the cut-in */
     KwlnTask* streamTask;            /* +0x014 */
     u32 pad_0018;
     KwlnTask* resourceTasks[3];      /* +0x01c */
@@ -401,7 +403,7 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
         s32 effect;
         work->effectCount = 0;
         for (effect = 0; effect < 3; effect++) {
-            if (work->effectIds[effect] != 0) {
+            if (work->memberCharIds[effect] != 0) {
                 work->effectCount++;
             }
         }
@@ -411,46 +413,46 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
         if (datGetScenarioMode() != 0) {
             switch (work->effectCount) {
             case 0:
-                if (work->effectIds[0] == 9) {
-                    sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->effectIds[0]);
+                if (work->memberCharIds[0] == PC_SHINJIRO_OR_METIS) {
+                    sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->memberCharIds[0]);
                 } else {
-                    sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[0]);
+                    sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->memberCharIds[0]);
                 }
                 work->cdvd[1] = H_Cdvd_Request(path, HCDVD_FILENORMAL);
                 work->cdvd[0] = H_Cdvd_Request("battle/cutin/AGS_per_efc2_1.bin", HCDVD_FILEARCHIVE);
                 break;
             case 1:
-                if (work->effectIds[0] == 9) {
-                    sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->effectIds[0]);
+                if (work->memberCharIds[0] == PC_SHINJIRO_OR_METIS) {
+                    sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->memberCharIds[0]);
                 } else {
-                    sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[0]);
+                    sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->memberCharIds[0]);
                 }
                 work->cdvd[1] = H_Cdvd_Request(path, HCDVD_FILENORMAL);
-                if (work->effectIds[1] == 9) {
-                    sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->effectIds[1]);
+                if (work->memberCharIds[1] == PC_SHINJIRO_OR_METIS) {
+                    sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->memberCharIds[1]);
                 } else {
-                    sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[1]);
+                    sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->memberCharIds[1]);
                 }
                 work->cdvd[2] = H_Cdvd_Request(path, HCDVD_FILENORMAL);
                 work->cdvd[0] = H_Cdvd_Request("battle/cutin/AGS_per_efc2_2.bin", HCDVD_FILEARCHIVE);
                 break;
             case 2:
-                if (work->effectIds[0] == 9) {
-                    sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->effectIds[0]);
+                if (work->memberCharIds[0] == PC_SHINJIRO_OR_METIS) {
+                    sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->memberCharIds[0]);
                 } else {
-                    sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[0]);
+                    sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->memberCharIds[0]);
                 }
                 work->cdvd[1] = H_Cdvd_Request(path, HCDVD_FILENORMAL);
-                if (work->effectIds[1] == 9) {
-                    sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->effectIds[1]);
+                if (work->memberCharIds[1] == PC_SHINJIRO_OR_METIS) {
+                    sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->memberCharIds[1]);
                 } else {
-                    sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[1]);
+                    sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->memberCharIds[1]);
                 }
                 work->cdvd[2] = H_Cdvd_Request(path, HCDVD_FILENORMAL);
-                if (work->effectIds[2] == 9) {
-                    sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->effectIds[2]);
+                if (work->memberCharIds[2] == PC_SHINJIRO_OR_METIS) {
+                    sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->memberCharIds[2]);
                 } else {
-                    sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[2]);
+                    sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->memberCharIds[2]);
                 }
                 work->cdvd[3] = H_Cdvd_Request(path, HCDVD_FILENORMAL);
                 work->cdvd[0] = H_Cdvd_Request("battle/cutin/AGS_per_efc2_3.bin", HCDVD_FILEARCHIVE);
@@ -459,23 +461,23 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
         } else {
             switch (work->effectCount) {
             case 0:
-                sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[0]);
+                sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->memberCharIds[0]);
                 work->cdvd[1] = H_Cdvd_Request(path, HCDVD_FILENORMAL);
                 work->cdvd[0] = H_Cdvd_Request("battle/cutin/per_efc2_1.bin", HCDVD_FILEARCHIVE);
                 break;
             case 1:
-                sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[0]);
+                sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->memberCharIds[0]);
                 work->cdvd[1] = H_Cdvd_Request(path, HCDVD_FILENORMAL);
-                sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[1]);
+                sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->memberCharIds[1]);
                 work->cdvd[2] = H_Cdvd_Request(path, HCDVD_FILENORMAL);
                 work->cdvd[0] = H_Cdvd_Request("battle/cutin/per_efc2_2.bin", HCDVD_FILEARCHIVE);
                 break;
             case 2:
-                sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[0]);
+                sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->memberCharIds[0]);
                 work->cdvd[1] = H_Cdvd_Request(path, HCDVD_FILENORMAL);
-                sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[1]);
+                sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->memberCharIds[1]);
                 work->cdvd[2] = H_Cdvd_Request(path, HCDVD_FILENORMAL);
-                sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[2]);
+                sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->memberCharIds[2]);
                 work->cdvd[3] = H_Cdvd_Request(path, HCDVD_FILENORMAL);
                 work->cdvd[0] = H_Cdvd_Request("battle/cutin/per_efc2_3.bin", HCDVD_FILEARCHIVE);
                 break;
@@ -525,10 +527,10 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
             if (datGetScenarioMode() != 0) {
                 switch (work->effectCount) {
                 case 0:
-                    if (work->effectIds[0] == 9) {
-                        sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->effectIds[0]);
+                    if (work->memberCharIds[0] == PC_SHINJIRO_OR_METIS) {
+                        sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->memberCharIds[0]);
                     } else {
-                        sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[0]);
+                        sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->memberCharIds[0]);
                     }
                     work->streams[0] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0xf6);
                     work->streams[1] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0xf7);
@@ -540,20 +542,20 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     dimensions.values[1] = 1;
                     dimensions.values[2] = 0xa;
                     dimensions.values[3] = 5;
-                    work->streamTask = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, 0x18c0, dimensions, &work->archive[0]);
+                    work->streamTask = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, KWLN_PRIO_ETC_DRAW_PLUS_1, dimensions, &work->archive[0]);
                     break;
                 case 1:
-                    if (work->effectIds[0] == 9) {
-                        sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->effectIds[0]);
+                    if (work->memberCharIds[0] == PC_SHINJIRO_OR_METIS) {
+                        sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->memberCharIds[0]);
                     } else {
-                        sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[0]);
+                        sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->memberCharIds[0]);
                     }
                     work->streams[0] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x10c);
                     work->streams[1] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x10d);
-                    if (work->effectIds[1] == 9) {
-                        sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->effectIds[1]);
+                    if (work->memberCharIds[1] == PC_SHINJIRO_OR_METIS) {
+                        sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->memberCharIds[1]);
                     } else {
-                        sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[1]);
+                        sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->memberCharIds[1]);
                     }
                     work->streams[2] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x113);
                     work->streams[3] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x115);
@@ -565,27 +567,27 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     dimensions.values[1] = 1;
                     dimensions.values[2] = 0xb;
                     dimensions.values[3] = 5;
-                    work->streamTask = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, 0x18c0, dimensions, &work->archive[0]);
+                    work->streamTask = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, KWLN_PRIO_ETC_DRAW_PLUS_1, dimensions, &work->archive[0]);
                     break;
                 case 2:
-                    if (work->effectIds[0] == 9) {
-                        sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->effectIds[0]);
+                    if (work->memberCharIds[0] == PC_SHINJIRO_OR_METIS) {
+                        sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->memberCharIds[0]);
                     } else {
-                        sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[0]);
+                        sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->memberCharIds[0]);
                     }
                     work->streams[0] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x12b);
                     work->streams[1] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x12c);
-                    if (work->effectIds[1] == 9) {
-                        sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->effectIds[1]);
+                    if (work->memberCharIds[1] == PC_SHINJIRO_OR_METIS) {
+                        sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->memberCharIds[1]);
                     } else {
-                        sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[1]);
+                        sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->memberCharIds[1]);
                     }
                     work->streams[2] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x132);
                     work->streams[3] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x133);
-                    if (work->effectIds[2] == 9) {
-                        sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->effectIds[2]);
+                    if (work->memberCharIds[2] == PC_SHINJIRO_OR_METIS) {
+                        sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->memberCharIds[2]);
                     } else {
-                        sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[2]);
+                        sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->memberCharIds[2]);
                     }
                     work->streams[4] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x139);
                     work->streams[5] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x13a);
@@ -597,13 +599,13 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     dimensions.values[1] = 2;
                     dimensions.values[2] = 0xa;
                     dimensions.values[3] = 5;
-                    work->streamTask = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, 0x18c0, dimensions, &work->archive[0]);
+                    work->streamTask = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, KWLN_PRIO_ETC_DRAW_PLUS_1, dimensions, &work->archive[0]);
                     break;
                 }
             } else {
                 switch (work->effectCount) {
                 case 0:
-                    sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[0]);
+                    sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->memberCharIds[0]);
                     work->streams[0] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x14d);
                     work->streams[1] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x14e);
                     for (i = 0; i <= 0; i++) {
@@ -614,13 +616,13 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     dimensions.values[1] = 1;
                     dimensions.values[2] = 0xa;
                     dimensions.values[3] = 0;
-                    work->streamTask = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, 0x18c0, dimensions, &work->archive[0]);
+                    work->streamTask = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, KWLN_PRIO_ETC_DRAW_PLUS_1, dimensions, &work->archive[0]);
                     break;
                 case 1:
-                    sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[0]);
+                    sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->memberCharIds[0]);
                     work->streams[0] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x15e);
                     work->streams[1] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x15f);
-                    sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[1]);
+                    sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->memberCharIds[1]);
                     work->streams[2] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x161);
                     work->streams[3] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x162);
                     for (i = 0; i <= 0; i++) {
@@ -631,16 +633,16 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     dimensions.values[1] = 1;
                     dimensions.values[2] = 0xb;
                     dimensions.values[3] = 0;
-                    work->streamTask = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, 0x18c0, dimensions, &work->archive[0]);
+                    work->streamTask = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, KWLN_PRIO_ETC_DRAW_PLUS_1, dimensions, &work->archive[0]);
                     break;
                 case 2:
-                    sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[0]);
+                    sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->memberCharIds[0]);
                     work->streams[0] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x172);
                     work->streams[1] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x174);
-                    sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[1]);
+                    sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->memberCharIds[1]);
                     work->streams[2] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x176);
                     work->streams[3] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x178);
-                    sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[2]);
+                    sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->memberCharIds[2]);
                     work->streams[4] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x17a);
                     work->streams[5] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x17c);
                     for (i = 0; i <= 0; i++) {
@@ -651,7 +653,7 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     dimensions.values[1] = 2;
                     dimensions.values[2] = 0xa;
                     dimensions.values[3] = 0;
-                    work->streamTask = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, 0x18c0, dimensions, &work->archive[0]);
+                    work->streamTask = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, KWLN_PRIO_ETC_DRAW_PLUS_1, dimensions, &work->archive[0]);
                     break;
                 }
             }
@@ -868,9 +870,9 @@ KwlnTask* h_perefect2CreatePerEfect2DrawTask(KwlnTask* parent, const u32* config
     {
         return NULL;
     }
-    work->effectIds[0] = config[0];
-    work->effectIds[1] = config[1];
-    work->effectIds[2] = config[2];
+    work->memberCharIds[0] = config[0];
+    work->memberCharIds[1] = config[1];
+    work->memberCharIds[2] = config[2];
     return task;
 }
 // FUN_00119380
@@ -1120,20 +1122,20 @@ void* h_perefect2UpdateCampSprSetupFileTask(KwlnTask* task)
     case 0:
         if (H_Cdvd_IsFileLoaded(work->archive) != 0)
         {
-            work->resources[0] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 0, &size));
-            work->resources[1] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 1, &size));
-            work->resources[2] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 2, &size));
-            work->resources[3] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 3, &size));
-            work->resources[4] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 4, &size));
-            work->resources[5] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 5, &size));
-            work->resources[6] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 6, &size));
-            work->resources[7] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 7, &size));
-            work->resources[8] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 8, &size));
-            work->resources[9] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 9, &size));
-            work->resources[10] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 10, &size));
-            work->resources[11] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 11, &size));
-            work->resources[12] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 12, &size));
-            work->resources[13] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 13, &size));
+            work->resources[0] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, CAMP_RES_ICON01, &size));
+            work->resources[1] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, CAMP_RES_HELP01, &size));
+            work->resources[2] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, CAMP_RES_CHARA, &size));
+            work->resources[3] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, CAMP_RES_PERSONA_GRD, &size));
+            work->resources[4] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, CAMP_RES_MAIN01, &size));
+            work->resources[5] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, CAMP_RES_MAIN02, &size));
+            work->resources[6] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, CAMP_RES_MAIN03, &size));
+            work->resources[7] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, CAMP_RES_MAIN04, &size));
+            work->resources[8] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, CAMP_RES_MAIN05, &size));
+            work->resources[9] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, CAMP_RES_STATUS01, &size));
+            work->resources[10] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, CAMP_RES_STATUS02, &size));
+            work->resources[11] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, CAMP_RES_STATUS04, &size));
+            work->resources[12] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, CAMP_RES_HELP06, &size));
+            work->resources[13] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, CAMP_RES_HELP07, &size));
             work->ownerPool = h_permixefcAllocTransitions(0xc8);
             gCampTransitions = work->ownerPool;
             work->state = 1;

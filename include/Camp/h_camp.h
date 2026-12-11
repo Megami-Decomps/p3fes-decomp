@@ -27,7 +27,7 @@ extern u32 gCampKeepOptionFlags; // 007cdf78
 typedef struct CampSpriteSetupWork
 {
     u32 state;                 // 0x00: archive extraction state
-    void* maestroResources[14]; // 0x04: nodes built from camp_all.pak entries
+    void* maestroResources[14]; // 0x04: nodes built from camp_status.pak entries (8 of the 14 CampResourceSlot slots)
     HCdvd* archive;            // 0x3c
     void* ownedResource;       // 0x40
     void* cleanupOwner;        // 0x44

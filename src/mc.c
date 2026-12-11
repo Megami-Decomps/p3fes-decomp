@@ -514,12 +514,12 @@ s32 mcStepSaveOperation(McWindowWork* work)
         case 4:
             switch (mcPollMessageAnswer(work->listTask))
             {
-                case 1:
+                case MC_ANSWER_YES:
                     work->step = 0;
                     mcShowMessage(work->listTask, MC_MSG_SAVING);
                     func_0018f2a0();
                     break;
-                case 2:
+                case MC_ANSWER_NO:
                     RwFree(work->saveBuffer);
                     return 2;
             }
@@ -541,12 +541,12 @@ s32 mcStepSaveOperation(McWindowWork* work)
         case 6:
             switch (mcPollMessageAnswer(work->listTask))
             {
-                case 1:
+                case MC_ANSWER_YES:
                     work->step = 0;
                     mcShowMessage(work->listTask, MC_MSG_FORMATTING);
                     func_0018f2b0();
                     break;
-                case 2:
+                case MC_ANSWER_NO:
                     return 2;
             }
             switch (error = H_Memcard_CheckCard())
@@ -633,11 +633,11 @@ s32 mcStepLoadOperation(McWindowWork* work)
         case 15:
             switch (mcPollMessageAnswer(work->listTask))
             {
-                case 1:
+                case MC_ANSWER_YES:
                     mcShowMessage(work->listTask, MC_MSG_LOADING);
                     work->step = 16;
                     break;
-                case 2:
+                case MC_ANSWER_NO:
                     return 2;
             }
             switch (status = H_Memcard_CheckCard())

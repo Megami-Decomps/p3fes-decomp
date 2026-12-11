@@ -37,6 +37,7 @@
 #include "Main/Social/gc_model.h"
 #include "GameIds/skillIds.h"
 #include "pcId.h"
+#include "h_cdvdFiles.h"
 /* Sprite cell table of the member screen: frame, then screen position (0x38 rows of 6 bytes). */
 typedef struct YMapSpriteCell {
     s8 frame;
@@ -509,7 +510,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         break;
     case 4:
-        work->spriteSet = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 0, &fileSize));
+        work->spriteSet = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, YSTRATUM_DAT_TERMINAL, &fileSize));
         work->state = 5;
         break;
     case 5:
@@ -541,7 +542,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             break;
     }
     case 8:
-        work->spriteSet2 = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 1, &fileSize));
+        work->spriteSet2 = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, YSTRATUM_DAT_FONT, &fileSize));
         work->state = 9;
         break;
     case 9:
@@ -552,7 +553,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         break;
     case 6:
     {
-            work->spriteSet = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 2, &fileSize));
+            work->spriteSet = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, YSTRATUM_DAT_BLOCK, &fileSize));
             work->state = 7;
             break;
     }

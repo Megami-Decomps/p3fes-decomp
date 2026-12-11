@@ -19,6 +19,7 @@
 #include "temporary.h"
 #include "h_sfd_async.h"
 #include "hsndIds.h"
+#include "h_cdvdFiles.h"
 
 
 
@@ -3047,8 +3048,8 @@ void* H_Maestro_UpdatePerEfect0DrawTask(KwlnTask* task)
             dimensions.values[3] = 8;
             work->streams[0] = H_Maestro_CreateBattleCutInPlayerTaskFromArchive(task, dimensions, &work->archive[0]);
             H_Maestro_SetCutInRenderFlags(work->streams[0], 1);
-            work->tail[0] = mdlEffectCreateFromResource(H_Cdvd_ArchiveGetFile(work->file, 3, &effectSize));
-            work->tail[1] = mdlEffectCreateFromResource(H_Cdvd_ArchiveGetFile(work->file, 4, &effectSize));
+            work->tail[0] = mdlEffectCreateFromResource(H_Cdvd_ArchiveGetFile(work->file, MAESTRO_SCENE_FILE_EPL_1, &effectSize));
+            work->tail[1] = mdlEffectCreateFromResource(H_Cdvd_ArchiveGetFile(work->file, MAESTRO_SCENE_FILE_EPL_2, &effectSize));
             work->state = MAESTRO_SCENE_WAIT_LOAD;
         }
         break;

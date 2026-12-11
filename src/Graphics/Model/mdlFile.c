@@ -17,6 +17,7 @@ typedef void (*MdlVoidFnU32)(unsigned int);
 #include "pcId.h"
 #include "hsndIds.h"
 #include "GameIds/itemIds.h"
+#include "h_cdvdFiles.h"
 
 
 
@@ -1902,9 +1903,9 @@ u32 mdlCueOwnerPoll(MdlCueOwner *owner)
                 if (H_Cdvd_IsFileLoaded(cue->request) == 0) {
                     return 0;
                 }
-                data0 = H_Cdvd_ArchiveGetFile(owner->cue->request, 0, &size0);
-                data1 = H_Cdvd_ArchiveGetFile(owner->cue->request, 1, &size1);
-                data2 = H_Cdvd_ArchiveGetFile(owner->cue->request, 2, &size2);
+                data0 = H_Cdvd_ArchiveGetFile(owner->cue->request, HSND_BANK_FILE_HD, &size0);
+                data1 = H_Cdvd_ArchiveGetFile(owner->cue->request, HSND_BANK_FILE_BD, &size1);
+                data2 = H_Cdvd_ArchiveGetFile(owner->cue->request, HSND_BANK_FILE_SQ, &size2);
                 H_Snd_LoadBankFromMemory((s16)owner->cue->channel, data0, size0, data1, size1, data2, size2);
                 owner->cue->flags |= 8;
             } else {

@@ -64,6 +64,7 @@
 #include "g_flags.h"
 #include "datCalendar.h"
 #include "Camp/DrawTransition.h"
+#include "h_cdvdFiles.h"
 extern int sprintf(char* buffer, const char* format, ...);
 #include "Camp/_h_camp_status.h"
 #include "Camp/_h_camp_imports.h"
@@ -470,9 +471,9 @@ const char* h_campGetCourageLevelString(s16 idx)
 /* Removing this loop-invariant pragma leaves h_campUpdateSpriteSetupTask at normalized_diff 16; measured with it, normalized_diff is 0. */
 #pragma opt_loop_invariants on
 
-/* Update of the camp sprite setup file task: once camp_all.pak has loaded, builds the maestro sprite sets from its
- * entries (0 -> slot 0, 1 -> slot 1, 2 -> slot 6, 3 -> 8, 4 -> 9, 5 -> 10, 6 -> 11, 7 -> 12), waits for all and
- * publishes them in gCampResources. */
+/* Update of the camp sprite setup file task: once camp/camp_status.pak has loaded, builds the maestro sprite sets from its
+ * eight entries (CampStatusPakFile: 0 -> slot 0, 1 -> slot 1, 2 -> slot 6, 3 -> 8, 4 -> 9, 5 -> 10, 6 -> 11, 7 -> 12 of the 14
+ * camp slots, CampResourceSlot), waits for all and publishes them in gCampResources. */
 // FUN_0011a8a0
 void* h_campUpdateSpriteSetupTask(KwlnTask* task)
 {
@@ -488,21 +489,21 @@ void* h_campUpdateSpriteSetupTask(KwlnTask* task)
             break;
         }
         work->maestroResources[0] = campD8LoadSpritePackFromMemory(
-            H_Cdvd_ArchiveGetFile(work->archive, 0, &size));
+            H_Cdvd_ArchiveGetFile(work->archive, CAMP_STATUS_PAK_ICON01, &size));
         work->maestroResources[1] = campD8LoadSpritePackFromMemory(
-            H_Cdvd_ArchiveGetFile(work->archive, 1, &size));
+            H_Cdvd_ArchiveGetFile(work->archive, CAMP_STATUS_PAK_HELP01, &size));
         work->maestroResources[6] = campD8LoadSpritePackFromMemory(
-            H_Cdvd_ArchiveGetFile(work->archive, 2, &size));
+            H_Cdvd_ArchiveGetFile(work->archive, CAMP_STATUS_PAK_MAIN03, &size));
         work->maestroResources[8] = campD8LoadSpritePackFromMemory(
-            H_Cdvd_ArchiveGetFile(work->archive, 3, &size));
+            H_Cdvd_ArchiveGetFile(work->archive, CAMP_STATUS_PAK_MAIN05, &size));
         work->maestroResources[9] = campD8LoadSpritePackFromMemory(
-            H_Cdvd_ArchiveGetFile(work->archive, 4, &size));
+            H_Cdvd_ArchiveGetFile(work->archive, CAMP_STATUS_PAK_STATUS01, &size));
         work->maestroResources[10] = campD8LoadSpritePackFromMemory(
-            H_Cdvd_ArchiveGetFile(work->archive, 5, &size));
+            H_Cdvd_ArchiveGetFile(work->archive, CAMP_STATUS_PAK_STATUS02, &size));
         work->maestroResources[11] = campD8LoadSpritePackFromMemory(
-            H_Cdvd_ArchiveGetFile(work->archive, 6, &size));
+            H_Cdvd_ArchiveGetFile(work->archive, CAMP_STATUS_PAK_STATUS04, &size));
         work->maestroResources[12] = campD8LoadSpritePackFromMemory(
-            H_Cdvd_ArchiveGetFile(work->archive, 7, &size));
+            H_Cdvd_ArchiveGetFile(work->archive, CAMP_STATUS_PAK_HELP06, &size));
         work->state = 1;
         break;
     case 1:
@@ -1091,15 +1092,15 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
             fade = gCampTransitions[i].fade;
             if (i == 5) {
                 if (datGetScenarioMode() != 0) {
-                    campD8DrawSpriteFaded(inheritedParent, gCampResources[4], 0x10, x - 27.0f, 2.0f + y, 0x80, fade, alpha);
-                    campD8DrawSpriteFaded(inheritedParent, gCampResources[4], i, x, y, 0x80, fade, alpha);
+                    campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN01], 0x10, x - 27.0f, 2.0f + y, 0x80, fade, alpha);
+                    campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN01], i, x, y, 0x80, fade, alpha);
                 } else {
-                    campD8DrawSpriteFaded(inheritedParent, gCampResources[4], 0x10, x - 27.0f, 2.0f + y, 0, fade, alpha);
-                    campD8DrawSpriteFaded(inheritedParent, gCampResources[4], i, x, y, 0, fade, alpha);
+                    campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN01], 0x10, x - 27.0f, 2.0f + y, 0, fade, alpha);
+                    campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN01], i, x, y, 0, fade, alpha);
                 }
             } else {
-                campD8DrawSpriteFaded(inheritedParent, gCampResources[4], 0x10, x - 27.0f, 2.0f + y, 0, fade, alpha);
-                campD8DrawSpriteFaded(inheritedParent, gCampResources[4], i, x, y, 0, fade, alpha);
+                campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN01], 0x10, x - 27.0f, 2.0f + y, 0, fade, alpha);
+                campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN01], i, x, y, 0, fade, alpha);
             }
         }
     }
@@ -1107,22 +1108,22 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
         x = gCampTransitions[CAMP_MENU_CURSOR_TRANSITION].position.valueF[0];
         y = gCampTransitions[CAMP_MENU_CURSOR_TRANSITION].position.valueF[1];
         fade = gCampTransitions[CAMP_MENU_CURSOR_TRANSITION].fade;
-        campD8DrawSpriteFaded(inheritedParent, gCampResources[4], 0xe, x, y, 0, fade, alpha);
+        campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN01], 0xe, x, y, 0, fade, alpha);
     }
     if (h_permixefcStepTransition(&gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION]) != 0) {
         x = gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION].position.valueF[0];
         y = gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION].position.valueF[1];
         fade = gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION].fade;
-        campD8DrawSpriteFaded(inheritedParent, gCampResources[4], 0x11, x - 27.0f, y, 0, fade, alpha);
-        campD8DrawSpriteFaded(inheritedParent, gCampResources[4], work->selectedEntry + 7, x, y, 0, fade, alpha);
+        campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN01], 0x11, x - 27.0f, y, 0, fade, alpha);
+        campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN01], work->selectedEntry + 7, x, y, 0, fade, alpha);
     }
     if (h_permixefcStepTransition(&gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION]) != 0) {
         x = gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION].position.valueF[0];
         y = gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION].position.valueF[1];
         fade = gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION].fade;
-        campD8DrawSpriteFaded(inheritedParent, gCampResources[7], 0, x, y, 0, fade, alpha);
-        campD8DrawSpriteFaded(inheritedParent, gCampResources[7], 1, 117.0f + x, y, 0, fade, alpha);
-        campD8DrawSpriteFaded(inheritedParent, gCampResources[7], 2, 159.0f + x, y, 0, fade, alpha);
+        campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN04], 0, x, y, 0, fade, alpha);
+        campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN04], 1, 117.0f + x, y, 0, fade, alpha);
+        campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN04], 2, 159.0f + x, y, 0, fade, alpha);
         switch (datGetTime()) {
         case CALENDAR_TIME_EARLY_MORNING:
             frame = 0x1c;
@@ -1167,7 +1168,7 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
         rowY = y;
         rowY += 17.0f;
         rowY -= 11.0f;
-        campD8DrawSpriteFaded(inheritedParent, gCampResources[5], frame, x, rowY, 0x64, fade, alpha);
+        campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN02], frame, x, rowY, 0x64, fade, alpha);
         rowY = y;
         rowY += 30.0f;
         rowY -= 11.0f;
@@ -1178,7 +1179,7 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
         }
         campD8DrawSpriteFaded(inheritedParent, H_Maestro_GetCampFontSpritePack(1), clndGetCurrentMonth() % 10 + 11, x, rowY, 0x78, fade, alpha);
         x += 17.0f;
-        campD8DrawSpriteFaded(inheritedParent, gCampResources[5], 0x2d, x, rowY, 0x78, fade, alpha);
+        campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN02], 0x2d, x, rowY, 0x78, fade, alpha);
         x += 10.0f;
         if (clndGetCurrentDay() >= 10) {
             campD8DrawSpriteFaded(inheritedParent, H_Maestro_GetCampFontSpritePack(1), clndGetCurrentDay() / 10 + 11, x, rowY, 0x78, fade, alpha);
@@ -1209,22 +1210,22 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
             i = 0x1a;
             break;
         }
-        campD8DrawSpriteFaded(inheritedParent, gCampResources[5], i, x, rowY, 0x78, fade, alpha);
+        campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN02], i, x, rowY, 0x78, fade, alpha);
     }
     if (h_permixefcStepTransition(&gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION]) != 0) {
         x = gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION].position.valueF[0];
         y = gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION].position.valueF[1];
         fade = gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION].fade;
-        campD8DrawSprite(inheritedParent, gCampResources[1], 0, x, y, fade, alpha);
-        campD8DrawSprite(inheritedParent, gCampResources[1], work->selectedEntry + 1, 16.0f + x, y, fade, alpha);
-        campD8DrawSprite(inheritedParent, gCampResources[12], 0, 450.0f + x, y, fade, alpha);
-        campD8DrawSprite(inheritedParent, gCampResources[12], 1, ((f32)561 + x) - 44.0f, y, fade, alpha);
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP01], 0, x, y, fade, alpha);
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP01], work->selectedEntry + 1, 16.0f + x, y, fade, alpha);
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 0, 450.0f + x, y, fade, alpha);
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 1, ((f32)561 + x) - 44.0f, y, fade, alpha);
     }
     if (h_permixefcStepTransition(&gCampTransitions[CAMP_MENU_MONEY_TRANSITION]) != 0) {
         x = gCampTransitions[CAMP_MENU_MONEY_TRANSITION].position.valueF[0];
         y = gCampTransitions[CAMP_MENU_MONEY_TRANSITION].position.valueF[1];
         fade = gCampTransitions[CAMP_MENU_MONEY_TRANSITION].fade;
-        campD8DrawSprite(inheritedParent, gCampResources[8], 2, x, y, fade, alpha);
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_MAIN05], 2, x, y, fade, alpha);
         x = 153.0f + gCampTransitions[CAMP_MENU_MONEY_TRANSITION].position.valueF[0];
         y = gCampTransitions[CAMP_MENU_MONEY_TRANSITION].position.valueF[1];
         sprintf(text, "%d", datGetMoney());
@@ -1372,7 +1373,7 @@ void h_campUpdateRootMenuEntryEffect(CampRootDrawWork* work, f32 depth)
         elapsed = frame - 12;
         if (elapsed > 5) {
             cutoff = 256 - (elapsed - 5) * 128 / 5;
-            border = campD8MakeSprite(NULL, gCampResources[2], 0);
+            border = campD8MakeSprite(NULL, gCampResources[CAMP_RES_CHARA], 0);
             border->depth = 3.0f + depth;
             border->x = 428.0f;
             border->y = 27.0f;
@@ -1384,7 +1385,7 @@ void h_campUpdateRootMenuEntryEffect(CampRootDrawWork* work, f32 depth)
         }
         slide = 100 - elapsed * 100 / 10;
         scale = 6144 - elapsed * 2048 / 10;
-        border = campD8MakeSprite(NULL, gCampResources[2], 0);
+        border = campD8MakeSprite(NULL, gCampResources[CAMP_RES_CHARA], 0);
         border->depth = 2.0f + depth;
         border->x = 428.0f + (f32)slide;
         border->y = 27.0f + (f32)((-slide * 3) / 2);
@@ -1467,11 +1468,11 @@ void h_campStartRootMenuEntryFadeIn(CampRootDrawWork* work, f32 depth)
  * The wrapped pass writes `position.y - 448.0f` at each use (measured: a y local drops retail's mov.s copy of the cached y). */
 static inline void campDrawRootRibbon(MaestroRenderNode* parent, CampPair position, u8 alpha)
 {
-    campD8DrawSprite(parent, gCampResources[7], 3, (f32)589 + position.x, position.y - 190.0f, alpha, 100.0f);
-    campD8DrawSprite(parent, gCampResources[7], 4, (f32)589 + position.x, (position.y - 129.0f) - 190.0f, alpha, 100.0f);
+    campD8DrawSprite(parent, gCampResources[CAMP_RES_MAIN04], 3, (f32)589 + position.x, position.y - 190.0f, alpha, 100.0f);
+    campD8DrawSprite(parent, gCampResources[CAMP_RES_MAIN04], 4, (f32)589 + position.x, (position.y - 129.0f) - 190.0f, alpha, 100.0f);
     if (position.y > 448.0f) {
-        campD8DrawSprite(parent, gCampResources[7], 3, (f32)589 + position.x, (position.y - 448.0f) - 190.0f, alpha, 100.0f);
-        campD8DrawSprite(parent, gCampResources[7], 4, (f32)589 + position.x, ((position.y - 448.0f) - 129.0f) - 190.0f, alpha, 100.0f);
+        campD8DrawSprite(parent, gCampResources[CAMP_RES_MAIN04], 3, (f32)589 + position.x, (position.y - 448.0f) - 190.0f, alpha, 100.0f);
+        campD8DrawSprite(parent, gCampResources[CAMP_RES_MAIN04], 4, (f32)589 + position.x, ((position.y - 448.0f) - 129.0f) - 190.0f, alpha, 100.0f);
     }
 }
 
@@ -1514,7 +1515,7 @@ void h_campUpdateRootMenuEntryTransition(CampRootDrawWork* work, f32 depth)
                       0.0f, -87.0f, 640, 640, texture);
     }
     h_campNoopRootDrawCallback(0.0f, 0.0f, 4.0f + depth, (s16)fade, 0);
-    border = campD8MakeSprite(NULL, gCampResources[2], 0);
+    border = campD8MakeSprite(NULL, gCampResources[CAMP_RES_CHARA], 0);
     border->depth = 2.0f + depth;
     border->x = 428.0f;
     border->y = 27.0f;
@@ -1631,7 +1632,7 @@ void h_campUpdateRootMenuEntryFadeOut(CampRootDrawWork* work, f32 depth)
         H_Maestro_DrawWideTexturedBand(2.0f + depth, opacity | 0xffffff00, glowOpacity | 0x4fa4ff00,
                       0.0f, -87.0f, 640, 640, texture);
     }
-    border = campD8MakeSprite(NULL, gCampResources[2], 0);
+    border = campD8MakeSprite(NULL, gCampResources[CAMP_RES_CHARA], 0);
     border->depth = 1.0f + depth;
     border->x = 428.0f;
     border->y = 27.0f;
@@ -1760,7 +1761,7 @@ void h_campUpdateRootMenuSelectionEffect(CampRootDrawWork* work, f32 depth)
         H_Maestro_DrawWideTexturedBand(2.0f + depth, 0xffffffff, 0x4fa4ff19, 0.0f, -87.0f, 640, 640, texture);
     }
     h_campNoopRootDrawCallback(0.0f, 0.0f, 2.0f + depth, 0, 4096);
-    border = campD8MakeSprite(NULL, gCampResources[2], 0);
+    border = campD8MakeSprite(NULL, gCampResources[CAMP_RES_CHARA], 0);
     border->depth = 1.0f + depth;
     border->x = 428.0f;
     border->y = 27.0f;

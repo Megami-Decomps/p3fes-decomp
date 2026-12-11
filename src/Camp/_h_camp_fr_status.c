@@ -937,9 +937,9 @@ void* h_campFrStatusUpdatePartyStatusRootTask(KwlnTask* task)
             work->fadeFrame = 10;
         }
         alpha = 0xff - work->fadeFrame * 0xff / 10;
-        campD8DrawSprite(inheritedParent, gCampResources[11], 0, work->bannerX, work->bannerY, alpha, 100.0f);
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS04], 0, work->bannerX, work->bannerY, alpha, 100.0f);
         if (work->bannerX < 0.0f) {
-            campD8DrawSprite(inheritedParent, gCampResources[11], 0, 640.0f + work->bannerX, work->bannerY, alpha,
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS04], 0, 640.0f + work->bannerX, work->bannerY, alpha,
                           100.0f);
         }
         work->bannerX -= 1.0f;

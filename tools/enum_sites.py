@@ -2278,7 +2278,7 @@ def find_cmp(path, t, m, rules):
         kind = r["kind"]
         if kind in ("cmp", "assign", "orassign"):
             ops = {"cmp": r"(?:==|!=)", "assign": r"=(?!=)", "orassign": r"\|="}[kind]
-            pat1 = re.compile(r"(?<![\w])((?:\w+(?:\[[^\]]*\])?(?:->|\.))*)(?:%s)\s*%s\s*%s(?![\w.])" % (ident, ops, L))
+            pat1 = re.compile(r"(?<![\w])((?:\w+(?:\[[^\]]*\])?(?:->|\.))*)(?:%s)(?:\s*\[[^\]]*\])?\s*%s\s*%s(?![\w.])" % (ident, ops, L))
             pat2 = re.compile(r"(?<![\w.])%s\s*%s\s*((?:\w+(?:\[[^\]]*\])?(?:->|\.))*)(?:%s)(?![\w])" % (L, ops, ident)) if kind == "cmp" else None
             for mm in pat1.finditer(m):
                 if chain_ok(r, mm.group(1)) and (not r.get("guard") or

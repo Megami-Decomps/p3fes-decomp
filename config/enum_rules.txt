@@ -37,3 +37,178 @@
 # Scope a rule as narrowly as the evidence goes (receiver, file, function): the tool replaces by value, so a rule that is too wide rewrites a
 # number of another domain (`--check` warns about an unguarded cmp / assign / flagbits rule). Nothing below this line is a rule yet: the first
 # R5 apply lane adds its records here.
+
+# ===== R5 lane r5-e4 (engine, tier A): enum families and rules, reviewed by r5erev-e4 (docs/notes/recovery-inventory-82.md) =====
+# CampResourceSlot is owned by this lane in THREE rules: campresourceslot-call (H_Cdvd_ArchiveGetFile entries of camp_all.pak, h_perefect2.c), campresourceslot-accessor-call
+# (h_perefect2GetCampResource:0 AND h_perefect2SetCampResource:0: fclMisc.c, brp_param.c) and campresourceslot-index (gCampResources[N], src/Camp).
+# The MEDIUM enumerator PSS_PAK_EXTRA_SHEET (entry 4 of the pss_*.pak files) is held for the owner's ruling: the family has no constant for 4, so the 4s stay numbers.
+# `#include "h_cdvdFiles.h"` goes into src/Event/Fcl/fclFacility.c (after h_cdvd.h) and src/Camp/h_camp.c ONLY (the unity parts compile through their parent).
+
+# --- 1. H_Cdvd_ArchiveGetFile arg 1 of the .se sound-bank archives (hd / bd / sq)
+family hsndbankfile
+  enum: include/h_cdvdFiles.h HsndBankFile
+  include: h_cdvdFiles.h
+  zero_ok: yes
+
+rule hsndbankfile-call
+  kind: call
+  family: hsndbankfile
+  calls: H_Cdvd_ArchiveGetFile:1
+  files: ^src/(Battle/btlSupport|Graphics/Model/mdlFile)\.c$
+  func: btlSoundUpdateSkillSEPacket|mdlCueOwnerPoll
+  evidence: skill/NNN.se archives hold NNN.hd, NNN.bd, NNN.sq in that order (disc) and the bank loader takes (hdData, bdData, sqData); both loaders pass files 0, 1, 2
+
+# --- 2. camp_all.pak / camp_all2.pak: entry index == gCampResources slot
+family campresourceslot
+  enum: include/h_cdvdFiles.h CampResourceSlot
+  include: h_cdvdFiles.h
+  zero_ok: yes
+
+rule campresourceslot-call
+  kind: call
+  family: campresourceslot
+  calls: H_Cdvd_ArchiveGetFile:1
+  files: ^src/h_perefect2\.c$
+  func: h_perefect2UpdateCampSprSetupFileTask
+  evidence: camp/camp_all.pak and camp_all2.pak entries 0..13 are the 14 sprite packs the task stores to work->resources[i] and publishes to gCampResources[i] (disc entry names, retail loop)
+
+# --- 3. camp_status.pak (8 entries, each published to a gCampResources slot of the same-named camp_all entry)
+family campstatuspakfile
+  enum: include/h_cdvdFiles.h CampStatusPakFile
+  include: h_cdvdFiles.h
+  zero_ok: yes
+
+rule campstatuspakfile-call
+  kind: call
+  family: campstatuspakfile
+  calls: H_Cdvd_ArchiveGetFile:1
+  files: ^src/Camp/h_camp\.c$
+  func: h_campUpdateSpriteSetupTask
+  evidence: camp/camp_status.pak entries 0..7 (disc) are loaded by h_campUpdateSpriteSetupTask into maestroResources[0, 1, 6, 8, 9, 10, 11, 12]: the camp_all slots of the same-named entries
+
+# --- 4. camp_per.pak / camp_skil.pak / camp_item.pak: sheet, shared panel, help bar
+family camppagepakfile
+  enum: include/h_cdvdFiles.h CampPagePakFile
+  include: h_cdvdFiles.h
+  zero_ok: yes
+
+rule camppagepakfile-call
+  kind: call
+  family: camppagepakfile
+  calls: H_Cdvd_ArchiveGetFile:1
+  files: ^src/Camp/(_h_camp_comu|_h_camp_status|_h_camp_system)\.c$
+  func: h_campUpdateNewItemTask|h_campStatusUpdatePersonaDrawTask|h_campSkillUpdateSkillDrawTask
+  evidence: camp_item / camp_per / camp_skil.pak hold the page sheet (item01 / per01 / skill01), item/i_new_camp_panel.spr and main_all/i_new_camp_help0N.spr as entries 0, 1, 2 (disc); each task stores them to resources[0..2]
+
+# --- 5. pss_*.pak (psStatus facility status screens)
+family pssstatuspakfile
+  enum: include/h_cdvdFiles.h PsStatusPakFile
+  include: h_cdvdFiles.h
+  zero_ok: yes
+
+rule pssstatuspakfile-call
+  kind: call
+  family: pssstatuspakfile
+  calls: H_Cdvd_ArchiveGetFile:1
+  files: ^src/Event/Fcl/fclMisc\.c$
+  func: psStatusSpriteInit
+  evidence: facility/pss_*.pak entries 0..4 (disc: main03, main05, status02, all_status0N, upup0N or camp_status03); psStatusSpriteInit stores 0..2 as camp slots 6, 8, 10 and 3 / 4 as the facility's sprite sheets
+
+# --- 6. battle/cutin/per_efc0_*.bin: the two .EPL effect entries
+family maestroscenefile
+  enum: include/h_cdvdFiles.h MaestroSceneFile
+  include: h_cdvdFiles.h
+
+rule maestroscenefile-call
+  kind: call
+  family: maestroscenefile
+  calls: H_Cdvd_ArchiveGetFile:1
+  files: ^src/h_cutin\.c$
+  func: H_Maestro_UpdatePerEfect0DrawTask
+  evidence: every battle/cutin/per_efc0_*.bin holds three .cpk streams then epl/S_EFF_01.EPL and epl/S_EFF_02.EPL (disc); the code hands entries 3 and 4 to mdlEffectCreateFromResource
+
+# --- 7. stratum/stratum_dat
+family ystratumdatfile
+  enum: include/h_cdvdFiles.h YStratumDatFile
+  include: h_cdvdFiles.h
+  zero_ok: yes
+
+rule ystratumdatfile-call
+  kind: call
+  family: ystratumdatfile
+  calls: H_Cdvd_ArchiveGetFile:1
+  files: ^src/Yajima/y_stparts\.c$
+  func: Y_StParts_UpdateStratumPartsProcTask
+  evidence: stratum/stratum_dat entries 0..2 are i_terminal01.spr, i_font02a.spr, i_block01.spr (disc) and the task loads each as a sprite pack
+
+# --- 8. lmap/lmap_dat
+family ylmapdatfile
+  enum: include/h_cdvdFiles.h YLmapDatFile
+  include: h_cdvdFiles.h
+
+rule ylmapdatfile-call
+  kind: call
+  family: ylmapdatfile
+  calls: H_Cdvd_ArchiveGetFile:1
+  files: ^src/Yajima/y_lmap\.c$
+  func: Y_Misc_UpdateLMapMenuProcTask
+  evidence: lmap/lmap_dat entry 12 is i_map.spr (entries 0..11 are the cursor_01..06 and mapsym00..05 .RMD models, y_misc.c loads them as i - 1 and i + 6) and the menu loads it as a sprite pack
+
+# --- 9. datSetEquipmentId: the alternate equipment sets of the party members
+family pcaltequipment
+  enum: include/pcId.h PcAltEquipmentId
+  include: pcId.h
+  skip: PC_ALT_EQUIPMENT_BASE
+
+rule pcaltequipment-call
+  kind: call
+  family: pcaltequipment
+  calls: datSetEquipmentId:0
+  files: ^src/Kernel/Kwln/kwln\.c$
+  func: kwlnInitGameData|kwlnResetGameDataForNewCycle
+  evidence: pcId >= 0x100 selects gPcs[pcId - 0x100].altEquipments in datSetEquipmentId (retail code splits at slti 256); kwln.c clears the nine sets in PcId order 2..10
+
+# --- 10. PerEfect2 (all-out attack cut-in): effectIds[] are party char ids
+rule maestroperefect-charid-cmp
+  kind: cmp
+  family: pc
+  names: effectIds
+  recv: work->$
+  files: ^src/h_perefect2\.c$
+  func: h_perefect2UpdatePerEfect2DrawTask
+  evidence: effectIds[i] are the charIds btlActionUpdateStateRoundUpMes passes (PcId 1..10); the texture a_%03X.tmx of the c71_c80 folder follows ID.TXT a_bc001~a_bc00f and AGS_a_009 is the Answer's Metis
+
+# --- 11. the cut-in player's task priority
+rule maestroplayer-priority-call
+  kind: call
+  family: kwlnprio
+  calls: H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority:1
+  files: ^src/(h_permixefc|h_perefect2)\.c$
+  evidence: the argument is the kwlnTaskCreate priority of the H_CutInPlayer task; retail 'etc Draw' (the kwlnRoot task) is created at 6335 = 0x18bf
+
+# --- 12. mcPollMessageAnswer: 0 pending, 1 Yes / OK, 2 No (ONE enum for e3 and e4: include/mc.h McMessageAnswer; e3's McAnswer rows point at it)
+family mcmessageanswer
+  enum: include/mc.h McMessageAnswer
+  include: mc.h
+
+rule mcmessageanswer-switch
+  kind: switchexpr
+  family: mcmessageanswer
+  switchexpr: mcPollMessageAnswer\(work->listTask\)
+  files: ^src/mc\.c$
+  func: mcStepLoadOperation|mcStepSaveOperation
+  evidence: mcPollMessageAnswer returns node->choice + 1 (0 while unanswered); mcStepMessageNode sets choice 0 on Left (the Yes label) and 1 on Right (the No label)
+
+# CampResourceSlot, rule 2 of 3 below: gCampResources[N] literal subscripts (not census keys; src/Camp, uicalpers apply lane)
+rule campresourceslot-index
+  kind: index
+  family: campresourceslot
+  names: gCampResources
+  evidence: gCampResources[i] holds the sprite pack of camp_all.pak entry i (h_perefect2UpdateCampSprSetupFileTask publishes resources[i] to gCampResources[i]); h_perefect2Get/SetCampResource take the same numbers
+
+# CampResourceSlot, rule 3 of 3: BOTH accessors (Get: E1's A:h_perefect2GetCampResource:0, Set: E3's A:h_perefect2SetCampResource:0 = fclMisc.c psStatusSpriteInit 1007/1010/1013)
+rule campresourceslot-accessor-call
+  kind: call
+  family: campresourceslot
+  calls: h_perefect2GetCampResource:0, h_perefect2SetCampResource:0
+  evidence: the index of gCampResources: slot i holds camp_all.pak entry i; psStatusSpriteInit stores pss_*.pak entries main03, main05 and status02 to slots 6, 8, 10 and brp_param.c / fclMisc.c read them back

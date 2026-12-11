@@ -27,6 +27,7 @@
 #include "GameIds/btlCommandIds.h"
 #include "GameIds/encountIds.h"
 #include "g_flags.h"
+#include "h_cdvdFiles.h"
 
 
 
@@ -1005,9 +1006,9 @@ u32 btlSoundUpdateSkillSEPacket(void* work)
             H_Snd_StopSeCue(HSND_BANK_DYNAMIC, (s16)i);
         }
 
-        file1 = H_Cdvd_ArchiveGetFile(packet->cdvd, 0, &file1Size);
-        file2 = H_Cdvd_ArchiveGetFile(packet->cdvd, 1, &file2Size);
-        file3 = H_Cdvd_ArchiveGetFile(packet->cdvd, 2, &file3Size);
+        file1 = H_Cdvd_ArchiveGetFile(packet->cdvd, HSND_BANK_FILE_HD, &file1Size);
+        file2 = H_Cdvd_ArchiveGetFile(packet->cdvd, HSND_BANK_FILE_BD, &file2Size);
+        file3 = H_Cdvd_ArchiveGetFile(packet->cdvd, HSND_BANK_FILE_SQ, &file3Size);
         H_Snd_LoadBankFromMemory(HSND_BANK_DYNAMIC, file1, file1Size, file2, file2Size, file3, file3Size);
         packet->state = 2;
         break;

@@ -9,6 +9,7 @@
 #include "Main/Battle/Panel/bp_tex.h"
 #include "libm.h"
 #include "frFontIds.h"
+#include "h_cdvdFiles.h"
 
 static BrpParamWork* sBrpParam; // gBrpParamWork
 
@@ -88,8 +89,8 @@ void brpParamCreate(void)
 
     OP_MATCH_ASSERT(gBrpParamWork != NULL, 0x61);
     work = gBrpParamWork;
-    res8 = h_perefect2GetCampResource(8);
-    res10 = h_perefect2GetCampResource(10);
+    res8 = h_perefect2GetCampResource(CAMP_RES_MAIN05);
+    res10 = h_perefect2GetCampResource(CAMP_RES_STATUS02);
     res1 = brResGetIcon(1);
     OP_MATCH_ASSERT((~work->flags & 1) != 0, 0x84);
 
@@ -217,8 +218,8 @@ void brpParamLayout(void)
 
     K_ASSERT(sBrpParam != NULL, 0x61);
     work = sBrpParam;
-    res8 = h_perefect2GetCampResource(8);
-    res10 = h_perefect2GetCampResource(10);
+    res8 = h_perefect2GetCampResource(CAMP_RES_MAIN05);
+    res10 = h_perefect2GetCampResource(CAMP_RES_STATUS02);
     res1 = brResGetIcon(1);
     rect[0] = (f32)411;
     rect[1] = 326.0f;
@@ -516,8 +517,8 @@ void brpParamDraw(void)
 
     K_ASSERT(sBrpParam != NULL, 0x61);
     work = sBrpParam;
-    res8 = h_perefect2GetCampResource(8);
-    res10 = h_perefect2GetCampResource(10);
+    res8 = h_perefect2GetCampResource(CAMP_RES_MAIN05);
+    res10 = h_perefect2GetCampResource(CAMP_RES_STATUS02);
     res1 = brResGetIcon(1);
     if ((~work->flags & 1) == 0 && (work->flags & 0x40) == 0) {
         RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);

@@ -1002,16 +1002,16 @@ void psStatusSpriteInit(FclMiscScreenWork* work)
   printf((char*)&gp0xffffaa08, DAT_006a3e18, 0x71a);
   printf("psStatusSpriteInit 1\n");
   H_Dbprt_FmtLog("psStatusSpriteInit 1\n");
-  data = H_Cdvd_ArchiveGetFile(archive, 0, &size);
+  data = H_Cdvd_ArchiveGetFile(archive, PSS_PAK_MAIN03, &size);
   data = campD8LoadSpritePackFromMemory(data);
-  h_perefect2SetCampResource(6, data);
-  data = H_Cdvd_ArchiveGetFile(archive, 1, &size);
+  h_perefect2SetCampResource(CAMP_RES_MAIN03, data);
+  data = H_Cdvd_ArchiveGetFile(archive, PSS_PAK_MAIN05, &size);
   data = campD8LoadSpritePackFromMemory(data);
-  h_perefect2SetCampResource(8, data);
-  data = H_Cdvd_ArchiveGetFile(archive, 2, &size);
+  h_perefect2SetCampResource(CAMP_RES_MAIN05, data);
+  data = H_Cdvd_ArchiveGetFile(archive, PSS_PAK_STATUS02, &size);
   data = campD8LoadSpritePackFromMemory(data);
-  h_perefect2SetCampResource(10, data);
-  data = H_Cdvd_ArchiveGetFile(archive, 3, &size);
+  h_perefect2SetCampResource(CAMP_RES_STATUS02, data);
+  data = H_Cdvd_ArchiveGetFile(archive, PSS_PAK_ALL_STATUS, &size);
   spriteSet = campD8LoadSpritePackFromMemory(data);
   work->spriteA = spriteSet;
   switch (work->facility) {
@@ -1158,11 +1158,11 @@ void psStatusDestroyTask(KwlnTask* task)
   void* resource;
 
   work = kwlnTaskGetWorkData(task);
-  resource = h_perefect2GetCampResource(6);
+  resource = h_perefect2GetCampResource(CAMP_RES_MAIN03);
   campD8FreeSpritePack(resource);
-  resource = h_perefect2GetCampResource(8);
+  resource = h_perefect2GetCampResource(CAMP_RES_MAIN05);
   campD8FreeSpritePack(resource);
-  resource = h_perefect2GetCampResource(10);
+  resource = h_perefect2GetCampResource(CAMP_RES_STATUS02);
   campD8FreeSpritePack(resource);
   campD8FreeSpritePack(work->spriteA);
   if (work->spriteB != 0) {

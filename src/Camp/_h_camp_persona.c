@@ -359,9 +359,9 @@ void h_campStatusDrawPersonaListRecord(CampMainDrawItem* item, MaestroBlobNode* 
     case 28:
         campD8DrawSprite(parent, atlas[2], 0, item->position.x, item->position.y, item->alpha, item->spriteScale);
         campD8DrawSprite(parent, atlas[2], 1, (50.0f + item->position.x) - 34.0f, item->position.y, item->alpha, item->spriteScale);
-        campD8DrawSprite(parent, gCampResources[13], 1, (f32)431 + item->position.x, item->position.y, item->alpha, item->spriteScale);
-        campD8DrawSprite(parent, gCampResources[13], 3, (f32)527 + item->position.x, item->position.y, item->alpha, item->spriteScale);
-        campD8DrawSprite(parent, gCampResources[13], 4, 336.0f + item->position.x, item->position.y, item->alpha, item->spriteScale);
+        campD8DrawSprite(parent, gCampResources[CAMP_RES_HELP07], 1, (f32)431 + item->position.x, item->position.y, item->alpha, item->spriteScale);
+        campD8DrawSprite(parent, gCampResources[CAMP_RES_HELP07], 3, (f32)527 + item->position.x, item->position.y, item->alpha, item->spriteScale);
+        campD8DrawSprite(parent, gCampResources[CAMP_RES_HELP07], 4, 336.0f + item->position.x, item->position.y, item->alpha, item->spriteScale);
         break;
     case 29:
         break;
@@ -476,9 +476,9 @@ void h_campStatusDrawPersonaDetailRecord(CampMainDrawItem* item, MaestroBlobNode
         campD8DrawSprite(inheritedParent, resources[2], 0, item->position.x, item->position.y, item->alpha, item->spriteScale);
         campD8DrawSprite(inheritedParent, resources[2], 2, (50.0f + item->position.x) - 34.0f, item->position.y, item->alpha,
                       item->spriteScale);
-        campD8DrawSprite(inheritedParent, gCampResources[13], 2, (f32)433 + item->position.x, item->position.y, item->alpha,
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP07], 2, (f32)433 + item->position.x, item->position.y, item->alpha,
                       item->spriteScale);
-        campD8DrawSprite(inheritedParent, gCampResources[13], 3, ((f32)561 + item->position.x) - 34.0f, item->position.y, item->alpha,
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP07], 3, ((f32)561 + item->position.x) - 34.0f, item->position.y, item->alpha,
                       item->spriteScale);
         break;
     }

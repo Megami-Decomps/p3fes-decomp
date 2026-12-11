@@ -543,14 +543,14 @@ void* h_permixefcUpdatePerEfcMixraidDrawTask(KwlnTask* task)
                 dimensions.values[2] = 11;
                 dimensions.values[3] = header->index - 9;
             }
-            header->tasks[0] = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, 0x18bf, dimensions, work->entries[1].archive);
+            header->tasks[0] = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, KWLN_PRIO_ETC_DRAW, dimensions, work->entries[1].archive);
             dimensions.values[1] = 2;
-            header->tasks[1] = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, 0x18bf, dimensions, work->entries[2].archive);
+            header->tasks[1] = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, KWLN_PRIO_ETC_DRAW, dimensions, work->entries[2].archive);
             dimensions.values[0] = 0x29;
             dimensions.values[1] = 1;
             dimensions.values[2] = 10;
             dimensions.values[3] = 0;
-            header->tasks[2] = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, 0x18bf, dimensions, work->entries[0].archive);
+            header->tasks[2] = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, KWLN_PRIO_ETC_DRAW, dimensions, work->entries[0].archive);
             header->state = MIXRAID_STARTING_MOVIES;
         }
         break;

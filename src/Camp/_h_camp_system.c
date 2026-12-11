@@ -1545,9 +1545,9 @@ void h_campSystemDrawMenuRecord(GsTransition* item, MaestroBlobNode** resources,
                       item->fade, item->depth);
         campD8DrawSprite(inheritedParent, resources[1], 1, 408.0f + item->position.valueF[0] - 392.0f,
                       (f32)0x181 + item->position.valueF[1] - (f32)0x181, item->fade, item->depth);
-        campD8DrawSprite(inheritedParent, gCampResources[12], 0, 102.0f + item->position.valueF[0],
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 0, 102.0f + item->position.valueF[0],
                       (f32)0x19f + item->position.valueF[1] - (f32)0x181, item->fade, item->depth);
-        campD8DrawSprite(inheritedParent, gCampResources[12], 1, (f32)0x231 + item->position.valueF[0] - 392.0f,
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 1, (f32)0x231 + item->position.valueF[0] - 392.0f,
                       (f32)0x19f + item->position.valueF[1] - (f32)0x181, item->fade, item->depth);
         break;
     }
@@ -1675,7 +1675,7 @@ void h_campSystemDrawOldDocumentRecord(CampMenuDrawItem* item, MaestroBlobNode**
         campD8DrawSprite(inheritedParent, resources[1], 0, item->x, item->y, item->alpha, item->scale);
         campD8DrawSprite(inheritedParent, resources[1], 0xc, item->x + 47.0f - 31.0f, item->y, item->alpha,
                       item->scale);
-        campD8DrawSprite(inheritedParent, gCampResources[12], 1, (f32)0x231 + item->x - 31.0f,
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 1, (f32)0x231 + item->x - 31.0f,
                       item->y + (f32)0x19f - (f32)0x181, item->alpha, item->scale);
         break;
     }
@@ -1823,9 +1823,9 @@ void h_campSystemDrawConfigRecord(CampMenuDrawItem* item, MaestroBlobNode** reso
                       item->scale);
         campD8DrawSprite(inheritedParent, resources[1], configRow + 0xf, 47.0f + item->x - 392.0f, item->y, item->alpha,
                       item->scale);
-        campD8DrawSprite(inheritedParent, gCampResources[12], 0, 102.0f + item->x, (f32)0x19f + item->y - (f32)0x181,
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 0, 102.0f + item->x, (f32)0x19f + item->y - (f32)0x181,
                       item->alpha, item->scale);
-        campD8DrawSprite(inheritedParent, gCampResources[12], 1, (f32)0x231 + item->x - 392.0f,
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 1, (f32)0x231 + item->x - 392.0f,
                       (f32)0x19f + item->y - (f32)0x181, item->alpha, item->scale);
         break;
     }
@@ -1881,7 +1881,7 @@ void h_campSystemDrawFusionSpellRecord(CampMenuDrawItem* item, MaestroBlobNode**
             u32 color;
             s32 spell;
             const DatCalcRecipeRow* recipe;
-            campD8DrawSprite(inheritedParent, gCampResources[0], 0x1f, item->x, item->y, item->alpha, item->scale);
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], 0x1f, item->x, item->y, item->alpha, item->scale);
             shade = 0xff - item->alpha;
             spell = 0x110 + scroll + cursor;
             sprintf(text, sCampHpNameFormat, gSkillNameTable[spell]);
@@ -1952,11 +1952,11 @@ void h_campSystemDrawFusionSpellRecord(CampMenuDrawItem* item, MaestroBlobNode**
                 u32 color;
                 if (cursor == i) {
                     rowY = i * 35;
-                    campD8DrawSpriteTinted(inheritedParent, gCampResources[0], 0x1f, item->x, 1.0f + (item->y + (f32)rowY),
+                    campD8DrawSpriteTinted(inheritedParent, gCampResources[CAMP_RES_ICON01], 0x1f, item->x, 1.0f + (item->y + (f32)rowY),
                                   item->alpha, 0xff, 0xbe, 0x5f, item->scale);
                 } else {
                     rowY = i * 35;
-                    campD8DrawSpriteTinted(inheritedParent, gCampResources[0], 0x1e, item->x, 1.0f + (item->y + (f32)rowY),
+                    campD8DrawSpriteTinted(inheritedParent, gCampResources[CAMP_RES_ICON01], 0x1e, item->x, 1.0f + (item->y + (f32)rowY),
                                   item->alpha, 0x20, 0x43, 0x78, item->scale);
                 }
                 color = 0xff - item->alpha;
@@ -1981,7 +1981,7 @@ void h_campSystemDrawFusionSpellRecord(CampMenuDrawItem* item, MaestroBlobNode**
         campD8DrawSprite(inheritedParent, resources[1], 0, item->x, item->y, item->alpha, item->scale);
         campD8DrawSprite(inheritedParent, resources[1], 0xb, 47.0f + item->x - 31.0f, item->y, item->alpha,
                       item->scale);
-        campD8DrawSprite(inheritedParent, gCampResources[12], 1, (f32)0x231 + item->x - 31.0f,
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 1, (f32)0x231 + item->x - 31.0f,
                       (f32)0x19f + item->y - (f32)0x181, item->alpha, item->scale);
         break;
     }
@@ -2304,7 +2304,7 @@ void h_campSystemDrawQuestRecord(CampMenuDrawItem* item, MaestroBlobNode** resou
                 switch (datGetItemCategory(reward->value.item.id)) {
                 case 4:
                     spriteFrame = 0x1b;
-                    campD8DrawSprite(inheritedParent, gCampResources[0], spriteFrame, item->x, item->y,
+                    campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], spriteFrame, item->x, item->y,
                                   item->alpha, item->scale);
                     rewardCategory = reward->value.item.category;
                     rewardId = (s16)reward->value.item.id;
@@ -2351,7 +2351,7 @@ void h_campSystemDrawQuestRecord(CampMenuDrawItem* item, MaestroBlobNode** resou
                         break;
                     }
                     spriteFrame = h_campGetEquipmentTypeIconIndex(itemType) * 2 + 1;
-                    campD8DrawSprite(inheritedParent, gCampResources[0], spriteFrame, item->x, item->y,
+                    campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], spriteFrame, item->x, item->y,
                                   item->alpha, item->scale);
                     rewardCategory = reward->value.item.category;
                     rewardId = (s16)reward->value.item.id;
@@ -2415,7 +2415,7 @@ void h_campSystemDrawQuestRecord(CampMenuDrawItem* item, MaestroBlobNode** resou
         campD8DrawSprite(inheritedParent, resources[1], 0, item->x, item->y, item->alpha, item->scale);
         campD8DrawSprite(inheritedParent, resources[1], 0xa, item->x + 47.0f - 31.0f, item->y, item->alpha,
                       item->scale);
-        campD8DrawSprite(inheritedParent, gCampResources[12], 1, (f32)0x231 + item->x - 31.0f,
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 1, (f32)0x231 + item->x - 31.0f,
                       item->y + (f32)0x19f - (f32)0x181, item->alpha, item->scale);
     default:
         break;
@@ -2802,7 +2802,7 @@ void h_campSystemDrawCalendarRecord(CampMenuDrawItem* item, MaestroBlobNode** re
         campD8DrawSprite(parent, resources[1], 0, item->x, item->y, item->alpha, item->scale);
         campD8DrawSprite(parent, resources[1], 9, (f32)0x2f + item->x - (f32)0x1f, item->y, item->alpha,
                       item->scale);
-        campD8DrawSprite(parent, gCampResources[12], 1, (f32)0x231 + item->x - (f32)0x1f,
+        campD8DrawSprite(parent, gCampResources[CAMP_RES_HELP06], 1, (f32)0x231 + item->x - (f32)0x1f,
                       item->y + (f32)0x19f - (f32)0x181, item->alpha, item->scale);
         break;
     default:
@@ -3453,7 +3453,7 @@ void h_campSkillDrawList(CampSystemPosition position, f32 depth, CampSkillEntryP
             break;
         }
         if (row == pool->selectedItem) {
-            atlas = gCampResources[0];
+            atlas = gCampResources[CAMP_RES_ICON01];
             rowY = row * 26;
             campD8DrawSprite(inheritedParent, atlas, datGetSkillIconIndex((u16)pool->items[item].skillId) + 0x20,
                           15.0f + position.x, 2.0f + position.y + (f32)rowY, alpha, depth);
@@ -3491,7 +3491,7 @@ void h_campSkillDrawList(CampSystemPosition position, f32 depth, CampSkillEntryP
                 }
             }
         } else {
-            atlas = gCampResources[0];
+            atlas = gCampResources[CAMP_RES_ICON01];
             rowY = row * 26;
             campD8DrawSpriteTinted(inheritedParent, atlas, datGetSkillIconIndex((u16)pool->items[item].skillId) + 0x2f,
                           15.0f + position.x, 2.0f + position.y + (f32)rowY, alpha, 0x20, 0x43, 0x78, depth);
@@ -4300,8 +4300,8 @@ void h_campSkillDrawRecord(CampDrawRecord* record, s32 recordIndex, CampSystemDr
         campD8DrawSprite(inheritedParent, gCampScreenSprites[2], 2, 16.0f + record->position.x, record->position.y, record->alpha, record->depth);
         break;
     case 52:
-        campD8DrawSprite(inheritedParent, gCampResources[12], 3, record->position.x, record->position.y, record->alpha, record->depth);
-        campD8DrawSprite(inheritedParent, gCampResources[12], 1, 73.0f + record->position.x, record->position.y, record->alpha,
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 3, record->position.x, record->position.y, record->alpha, record->depth);
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 1, 73.0f + record->position.x, record->position.y, record->alpha,
                       record->depth);
         break;
     }
@@ -4343,7 +4343,7 @@ static inline void campSkillOverlayDraw(s16 fade, f32 x, f32 y)
                       x, -87.0f + y, 640, 640, texture);
     }
     h_campNoopRootDrawCallback(0.0f, 0.0f, 102.0f, fade, 0);
-    sprite = campD8MakeSprite(NULL, gCampResources[2], 0);
+    sprite = campD8MakeSprite(NULL, gCampResources[CAMP_RES_CHARA], 0);
     sprite->depth = 101.0f;
     sprite->x = 428.0f + x;
     sprite->y = 27.0f + y;
@@ -4389,7 +4389,7 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
             H_Maestro_DrawWideTexturedBand(102.0f, 0xffffffffu, 0x4fa4ff19u, 0.0f, -87.0f, 640, 640, texture);
         }
         h_campNoopRootDrawCallback(0.0f, 0.0f, 102.0f, 0, 0);
-        sprite = campD8MakeSprite(NULL, gCampResources[2], 0);
+        sprite = campD8MakeSprite(NULL, gCampResources[CAMP_RES_CHARA], 0);
         sprite->depth = 101.0f;
         sprite->x = 428.0f;
         sprite->y = 27.0f;
@@ -4457,9 +4457,9 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
             CampSkillEntryPool* pool;
             s32 i;
 
-            work->archives[0] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->cdvd, 0, &fileSize));
-            work->archives[1] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->cdvd, 1, &fileSize));
-            work->archives[2] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->cdvd, 2, &fileSize));
+            work->archives[0] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->cdvd, CAMP_PAGE_PAK_SHEET, &fileSize));
+            work->archives[1] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->cdvd, CAMP_PAGE_PAK_PANEL, &fileSize));
+            work->archives[2] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->cdvd, CAMP_PAGE_PAK_HELP, &fileSize));
             pool = RwCalloc(1, sizeof(*pool), 0x40000);
             for (i = 0; i < 100; i++) {
                 CampSkillEntry* entry = &pool->items[i];
@@ -5112,9 +5112,9 @@ void* h_campSystemUpdateFrStatusRootTask(KwlnTask* task)
             work->fadeFrame = 10;
         }
         alpha = 0xff - work->fadeFrame * 0xff / 10;
-        campD8DrawSprite(inheritedParent, gCampResources[11], 0, work->bannerX, work->bannerY, alpha, 100.0f);
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS04], 0, work->bannerX, work->bannerY, alpha, 100.0f);
         if (work->bannerX < 0.0f) {
-            campD8DrawSprite(inheritedParent, gCampResources[11], 0, 640.0f + work->bannerX, work->bannerY, alpha,
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS04], 0, 640.0f + work->bannerX, work->bannerY, alpha,
                           100.0f);
         }
         work->bannerX -= 1.0f;
@@ -5142,16 +5142,16 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
     case 2: {
         s32 attack = datGetEquipmentAttack(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_WEAPON));
         s32 accuracy = datGetEquipmentAccuracy(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_WEAPON));
-        campD8DrawSprite(inheritedParent, gCampResources[9], 0x24, record->position.valueF[0] - 15.0f,
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x24, record->position.valueF[0] - 15.0f,
                       4.0f + record->position.valueF[1], record->fade, record->depth);
         if (work->category == 0 && work->commandFlags == 0) {
             s32 equipment;
             s16 id;
 
-            campD8DrawSprite(inheritedParent, gCampResources[9], 0x2a, record->position.valueF[0] - 15.0f,
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x2a, record->position.valueF[0] - 15.0f,
                           record->position.valueF[1] - 3.0f, record->fade, record->depth);
             equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_WEAPON);
-            campD8DrawSpriteTinted(inheritedParent, gCampResources[0], h_campGetEquipmentTypeIconIndex(datGetEquipmentType(work->pcId, equipment)) * 2,
+            campD8DrawSpriteTinted(inheritedParent, gCampResources[CAMP_RES_ICON01], h_campGetEquipmentTypeIconIndex(datGetEquipmentType(work->pcId, equipment)) * 2,
                           record->position.valueF[0], record->position.valueF[1], record->fade, 0x20, 0x43, 0x78, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
             {
@@ -5166,13 +5166,13 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
                                      (s32)(11.0f + record->position.valueF[1]), record->depth,
                                      color, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0x76);
             }
-            campD8DrawSprite(inheritedParent, gCampResources[9], 0x26, 247.0f + record->position.valueF[0],
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x26, 247.0f + record->position.valueF[0],
                           7.0f + record->position.valueF[1], record->fade, record->depth);
             digits.x = 284.0f + record->position.valueF[0];
             digits.y = 14.0f + record->position.valueF[1];
             h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(2), 0xb, digits, (s32)record->depth,
                          0xff, 0xff, 0xff, record->fade, attack, 3);
-            campD8DrawSprite(inheritedParent, gCampResources[9], 0x27, 348.0f + record->position.valueF[0],
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x27, 348.0f + record->position.valueF[0],
                           7.0f + record->position.valueF[1], record->fade, record->depth);
             digits.x = 385.0f + record->position.valueF[0];
             digits.y = 14.0f + record->position.valueF[1];
@@ -5185,7 +5185,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
             s16 id;
 
             equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_WEAPON);
-            campD8DrawSprite(inheritedParent, gCampResources[0], h_campGetEquipmentTypeIconIndex(datGetEquipmentType(work->pcId, equipment)) * 2 + 1,
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], h_campGetEquipmentTypeIconIndex(datGetEquipmentType(work->pcId, equipment)) * 2 + 1,
                           record->position.valueF[0], record->position.valueF[1], record->fade, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
             {
@@ -5200,13 +5200,13 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
                                      (s32)(11.0f + record->position.valueF[1]), record->depth,
                                      color, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0x76);
             }
-            campD8DrawSprite(inheritedParent, gCampResources[9], 0x20, 247.0f + record->position.valueF[0],
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x20, 247.0f + record->position.valueF[0],
                           7.0f + record->position.valueF[1], record->fade, record->depth);
             digits.x = 284.0f + record->position.valueF[0];
             digits.y = 14.0f + record->position.valueF[1];
             h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(1), 0xb, digits, (s32)record->depth,
                          0xff, 0xff, 0xff, record->fade, attack, 3);
-            campD8DrawSprite(inheritedParent, gCampResources[9], 0x21, 348.0f + record->position.valueF[0],
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x21, 348.0f + record->position.valueF[0],
                           7.0f + record->position.valueF[1], record->fade, record->depth);
             digits.x = 385.0f + record->position.valueF[0];
             digits.y = 14.0f + record->position.valueF[1];
@@ -5217,16 +5217,16 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
     }
     case 3: {
         s32 defense = datGetEquipmentDefense(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_ARMOR));
-        campD8DrawSprite(inheritedParent, gCampResources[9], 0x24, record->position.valueF[0] - 15.0f,
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x24, record->position.valueF[0] - 15.0f,
                       4.0f + record->position.valueF[1], record->fade, record->depth);
         if (work->category == 1 && work->commandFlags == 0) {
             s32 equipment;
             s16 id;
 
-            campD8DrawSprite(inheritedParent, gCampResources[9], 0x2a, record->position.valueF[0] - 15.0f,
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x2a, record->position.valueF[0] - 15.0f,
                           record->position.valueF[1] - 3.0f, record->fade, record->depth);
             equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_ARMOR);
-            campD8DrawSpriteTinted(inheritedParent, gCampResources[0], h_campGetEquipmentTypeIconIndex(datGetEquipmentType(work->pcId, equipment)) * 2,
+            campD8DrawSpriteTinted(inheritedParent, gCampResources[CAMP_RES_ICON01], h_campGetEquipmentTypeIconIndex(datGetEquipmentType(work->pcId, equipment)) * 2,
                           record->position.valueF[0], record->position.valueF[1], record->fade, 0x20, 0x43, 0x78, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
             {
@@ -5241,7 +5241,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
                                      (s32)(11.0f + record->position.valueF[1]), record->depth,
                                      color, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0x76);
             }
-            campD8DrawSprite(inheritedParent, gCampResources[9], 0x28, 247.0f + record->position.valueF[0],
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x28, 247.0f + record->position.valueF[0],
                           7.0f + record->position.valueF[1], record->fade, record->depth);
             digits.x = 284.0f + record->position.valueF[0];
             digits.y = 14.0f + record->position.valueF[1];
@@ -5254,7 +5254,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
             s16 id;
 
             equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_ARMOR);
-            campD8DrawSprite(inheritedParent, gCampResources[0], h_campGetEquipmentTypeIconIndex(datGetEquipmentType(work->pcId, equipment)) * 2 + 1,
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], h_campGetEquipmentTypeIconIndex(datGetEquipmentType(work->pcId, equipment)) * 2 + 1,
                           record->position.valueF[0], record->position.valueF[1], record->fade, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
             {
@@ -5269,7 +5269,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
                                      (s32)(11.0f + record->position.valueF[1]), record->depth,
                                      color, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0x76);
             }
-            campD8DrawSprite(inheritedParent, gCampResources[9], 0x22, 247.0f + record->position.valueF[0],
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x22, 247.0f + record->position.valueF[0],
                           7.0f + record->position.valueF[1], record->fade, record->depth);
             digits.x = 284.0f + record->position.valueF[0];
             digits.y = 14.0f + record->position.valueF[1];
@@ -5280,16 +5280,16 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
     }
     case 4: {
         s32 evasion = datGetEquipmentEvasion(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_BOOTS));
-        campD8DrawSprite(inheritedParent, gCampResources[9], 0x24, record->position.valueF[0] - 15.0f,
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x24, record->position.valueF[0] - 15.0f,
                       4.0f + record->position.valueF[1], record->fade, record->depth);
         if (work->category == 2 && work->commandFlags == 0) {
             s32 equipment;
             s16 id;
 
-            campD8DrawSprite(inheritedParent, gCampResources[9], 0x2a, record->position.valueF[0] - 15.0f,
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x2a, record->position.valueF[0] - 15.0f,
                           record->position.valueF[1] - 3.0f, record->fade, record->depth);
             equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_BOOTS);
-            campD8DrawSpriteTinted(inheritedParent, gCampResources[0], h_campGetEquipmentTypeIconIndex(datGetEquipmentType(work->pcId, equipment)) * 2,
+            campD8DrawSpriteTinted(inheritedParent, gCampResources[CAMP_RES_ICON01], h_campGetEquipmentTypeIconIndex(datGetEquipmentType(work->pcId, equipment)) * 2,
                           record->position.valueF[0], record->position.valueF[1], record->fade, 0x20, 0x43, 0x78, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
             {
@@ -5304,7 +5304,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
                                      (s32)(11.0f + record->position.valueF[1]), record->depth,
                                      color, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0x76);
             }
-            campD8DrawSprite(inheritedParent, gCampResources[9], 0x29, 247.0f + record->position.valueF[0],
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x29, 247.0f + record->position.valueF[0],
                           7.0f + record->position.valueF[1], record->fade, record->depth);
             digits.x = 284.0f + record->position.valueF[0];
             digits.y = 14.0f + record->position.valueF[1];
@@ -5317,7 +5317,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
             s16 id;
 
             equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_BOOTS);
-            campD8DrawSprite(inheritedParent, gCampResources[0], h_campGetEquipmentTypeIconIndex(datGetEquipmentType(work->pcId, equipment)) * 2 + 1,
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], h_campGetEquipmentTypeIconIndex(datGetEquipmentType(work->pcId, equipment)) * 2 + 1,
                           record->position.valueF[0], record->position.valueF[1], record->fade, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
             {
@@ -5332,7 +5332,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
                                      (s32)(11.0f + record->position.valueF[1]), record->depth,
                                      color, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0x76);
             }
-            campD8DrawSprite(inheritedParent, gCampResources[9], 0x23, 247.0f + record->position.valueF[0],
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x23, 247.0f + record->position.valueF[0],
                           7.0f + record->position.valueF[1], record->fade, record->depth);
             digits.x = 284.0f + record->position.valueF[0];
             digits.y = 14.0f + record->position.valueF[1];
@@ -5342,16 +5342,16 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
         return;
     }
     case 5: {
-        campD8DrawSprite(inheritedParent, gCampResources[9], 0x24, record->position.valueF[0] - 15.0f,
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x24, record->position.valueF[0] - 15.0f,
                       4.0f + record->position.valueF[1], record->fade, record->depth);
         if (work->category == 3 && work->commandFlags == 0) {
             s32 equipment;
             s16 id;
 
-            campD8DrawSprite(inheritedParent, gCampResources[9], 0x2a, record->position.valueF[0] - 15.0f,
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x2a, record->position.valueF[0] - 15.0f,
                           record->position.valueF[1] - 3.0f, record->fade, record->depth);
             equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_ACCESSORY);
-            campD8DrawSpriteTinted(inheritedParent, gCampResources[0], h_campGetEquipmentTypeIconIndex(datGetEquipmentType(work->pcId, equipment)) * 2,
+            campD8DrawSpriteTinted(inheritedParent, gCampResources[CAMP_RES_ICON01], h_campGetEquipmentTypeIconIndex(datGetEquipmentType(work->pcId, equipment)) * 2,
                           record->position.valueF[0], record->position.valueF[1], record->fade, 0x20, 0x43, 0x78, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
             {
@@ -5373,7 +5373,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
             s16 id;
 
             equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_ACCESSORY);
-            campD8DrawSprite(inheritedParent, gCampResources[0], h_campGetEquipmentTypeIconIndex(datGetEquipmentType(work->pcId, equipment)) * 2 + 1,
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], h_campGetEquipmentTypeIconIndex(datGetEquipmentType(work->pcId, equipment)) * 2 + 1,
                           record->position.valueF[0], record->position.valueF[1], record->fade, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
             {
@@ -5415,19 +5415,19 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
         return;
     case 8:
         if (work->commandFlags != 0) {
-            campD8DrawSprite(inheritedParent, gCampResources[12], 8, 182.0f + record->position.valueF[0],
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 8, 182.0f + record->position.valueF[0],
                           record->position.valueF[1], record->fade, record->depth);
-            campD8DrawSprite(inheritedParent, gCampResources[12], 4, 342.0f + record->position.valueF[0],
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 4, 342.0f + record->position.valueF[0],
                           record->position.valueF[1], record->fade, record->depth);
-            campD8DrawSprite(inheritedParent, gCampResources[12], 1, 561.0f + record->position.valueF[0],
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 1, 561.0f + record->position.valueF[0],
                           record->position.valueF[1], record->fade, record->depth);
             return;
         }
-        campD8DrawSprite(inheritedParent, gCampResources[12], 4, 232.0f + record->position.valueF[0],
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 4, 232.0f + record->position.valueF[0],
                       record->position.valueF[1], record->fade, record->depth);
-        campD8DrawSprite(inheritedParent, gCampResources[12], 2, 451.0f + record->position.valueF[0],
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 2, 451.0f + record->position.valueF[0],
                       record->position.valueF[1], record->fade, record->depth);
-        campD8DrawSprite(inheritedParent, gCampResources[12], 1, 561.0f + record->position.valueF[0],
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 1, 561.0f + record->position.valueF[0],
                       record->position.valueF[1], record->fade, record->depth);
         break;
     }
@@ -5485,7 +5485,7 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
                           (u8)record->fade, record->depth);
             campD8DrawSprite(inheritedParent, work->resource1, 0, 19.0f + record->position.valueF[0], 6.0f + record->position.valueF[1],
                           (u8)record->fade, record->depth);
-            campD8DrawSprite(inheritedParent, gCampResources[0], icon * 2 + 1, 130.0f + record->position.valueF[0], 1.0f + record->position.valueF[1],
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], icon * 2 + 1, 130.0f + record->position.valueF[0], 1.0f + record->position.valueF[1],
                           (u8)record->fade, record->depth);
             {
                 u32 color = 0xff - record->fade;
@@ -5507,7 +5507,7 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
                           (u8)record->fade, record->depth);
             campD8DrawSprite(inheritedParent, work->resource1, 2, 19.0f + record->position.valueF[0], 6.0f + record->position.valueF[1],
                           (u8)record->fade, record->depth);
-            campD8DrawSprite(inheritedParent, gCampResources[0], icon * 2 + 1, 130.0f + record->position.valueF[0], 1.0f + record->position.valueF[1],
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], icon * 2 + 1, 130.0f + record->position.valueF[0], 1.0f + record->position.valueF[1],
                           (u8)record->fade, record->depth);
             {
                 u32 color = 0xff - record->fade;
@@ -5525,7 +5525,7 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
                           (u8)record->fade, record->depth);
             campD8DrawSprite(inheritedParent, work->resource1, 4, 19.0f + record->position.valueF[0], 6.0f + record->position.valueF[1],
                           (u8)record->fade, record->depth);
-            campD8DrawSprite(inheritedParent, gCampResources[0], icon * 2 + 1, 130.0f + record->position.valueF[0], 1.0f + record->position.valueF[1],
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], icon * 2 + 1, 130.0f + record->position.valueF[0], 1.0f + record->position.valueF[1],
                           (u8)record->fade, record->depth);
             {
                 u32 color = 0xff - record->fade;
@@ -5543,7 +5543,7 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
                           (u8)record->fade, record->depth);
             campD8DrawSprite(inheritedParent, work->resource1, 6, 19.0f + record->position.valueF[0], 6.0f + record->position.valueF[1],
                           (u8)record->fade, record->depth);
-            campD8DrawSprite(inheritedParent, gCampResources[0], icon * 2 + 1, 130.0f + record->position.valueF[0], 1.0f + record->position.valueF[1],
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], icon * 2 + 1, 130.0f + record->position.valueF[0], 1.0f + record->position.valueF[1],
                           (u8)record->fade, record->depth);
             {
                 u32 color = 0xff - record->fade;
@@ -5642,12 +5642,12 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
                 }
                 if (iconOffset == 0) {
                     rowY = row * 26;
-                    campD8DrawSpriteTinted(inheritedParent, gCampResources[0], icon * 2 + iconOffset,
+                    campD8DrawSpriteTinted(inheritedParent, gCampResources[CAMP_RES_ICON01], icon * 2 + iconOffset,
                                   13.0f + record->position.valueF[0], (record->position.valueF[1] - 5.0f) + (f32)rowY,
                                   (u8)record->fade, 0x20, 0x43, 0x78, record->depth);
                 } else {
                     rowY = row * 26;
-                    campD8DrawSprite(inheritedParent, gCampResources[0], icon * 2 + iconOffset,
+                    campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], icon * 2 + iconOffset,
                                   13.0f + record->position.valueF[0], (record->position.valueF[1] - 5.0f) + (f32)rowY,
                                   (u8)record->fade, record->depth);
                 }

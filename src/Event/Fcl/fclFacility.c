@@ -19,6 +19,7 @@ s32 datGetEquipmentId();
 #include "Event/Fcl/fclMiscTwinTypes.h"
 #include "Event/Fcl/fclCombineList.h"
 #include "h_cdvd.h"
+#include "h_cdvdFiles.h"
 #include "frTagTable.h"
 #include "h_perefect2.h"
 #include "h_dbprt.h"

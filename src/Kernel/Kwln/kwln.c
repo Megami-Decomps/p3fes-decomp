@@ -414,15 +414,15 @@ void kwlnInitGameData()
     for (i = 0; i < 20; i++)
     {
         datSetEquipmentId(-1, i, 0);
-        datSetEquipmentId(0x102, i, 0);
-        datSetEquipmentId(0x103, i, 0);
-        datSetEquipmentId(0x104, i, 0);
-        datSetEquipmentId(0x105, i, 0);
-        datSetEquipmentId(0x106, i, 0);
-        datSetEquipmentId(0x107, i, 0);
-        datSetEquipmentId(0x108, i, 0);
-        datSetEquipmentId(0x109, i, 0);
-        datSetEquipmentId(0x10a, i, 0);
+        datSetEquipmentId(PC_ALT_EQUIPMENT_YUKARI, i, 0);
+        datSetEquipmentId(PC_ALT_EQUIPMENT_AIGIS, i, 0);
+        datSetEquipmentId(PC_ALT_EQUIPMENT_MITSURU, i, 0);
+        datSetEquipmentId(PC_ALT_EQUIPMENT_JUNPEI, i, 0);
+        datSetEquipmentId(PC_ALT_EQUIPMENT_FUUKA, i, 0);
+        datSetEquipmentId(PC_ALT_EQUIPMENT_AKIHIKO, i, 0);
+        datSetEquipmentId(PC_ALT_EQUIPMENT_KEN, i, 0);
+        datSetEquipmentId(PC_ALT_EQUIPMENT_SHINJIRO_OR_METIS, i, 0);
+        datSetEquipmentId(PC_ALT_EQUIPMENT_KOROMARU, i, 0);
 
         datSetEquipPairId(PC_YUKARI, 0, 0);
         datSetEquipPairValue(PC_YUKARI, 0, 0);
@@ -635,15 +635,15 @@ void kwlnResetGameDataForNewCycle(void)
     for (i = 0; i < 20; i++)
     {
         datSetEquipmentId(-1, i, 0);
-        datSetEquipmentId(0x102, i, 0);
-        datSetEquipmentId(0x103, i, 0);
-        datSetEquipmentId(0x104, i, 0);
-        datSetEquipmentId(0x105, i, 0);
-        datSetEquipmentId(0x106, i, 0);
-        datSetEquipmentId(0x107, i, 0);
-        datSetEquipmentId(0x108, i, 0);
-        datSetEquipmentId(0x109, i, 0);
-        datSetEquipmentId(0x10a, i, 0);
+        datSetEquipmentId(PC_ALT_EQUIPMENT_YUKARI, i, 0);
+        datSetEquipmentId(PC_ALT_EQUIPMENT_AIGIS, i, 0);
+        datSetEquipmentId(PC_ALT_EQUIPMENT_MITSURU, i, 0);
+        datSetEquipmentId(PC_ALT_EQUIPMENT_JUNPEI, i, 0);
+        datSetEquipmentId(PC_ALT_EQUIPMENT_FUUKA, i, 0);
+        datSetEquipmentId(PC_ALT_EQUIPMENT_AKIHIKO, i, 0);
+        datSetEquipmentId(PC_ALT_EQUIPMENT_KEN, i, 0);
+        datSetEquipmentId(PC_ALT_EQUIPMENT_SHINJIRO_OR_METIS, i, 0);
+        datSetEquipmentId(PC_ALT_EQUIPMENT_KOROMARU, i, 0);
 
         datSetEquipPairId(PC_YUKARI, 0, 0);
         datSetEquipPairValue(PC_YUKARI, 0, 0);
