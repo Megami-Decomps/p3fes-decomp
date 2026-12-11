@@ -18,7 +18,7 @@
 extern u32 clndIsDateInRange(u32 startMonth, u32 startDay, u32 endMonth, u32 endDay);
 typedef struct RmdFadeWork
 {
-    u32 unk_00;             // 0x00
+    u32 pad_0000;             // 0x00
     Model* mdl;             // 0x04
     f32 targetAlpha;        // 0x08
     f32 currentAlpha;       // 0x0c

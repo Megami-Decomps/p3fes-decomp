@@ -21,8 +21,8 @@ typedef struct FldDungeonFloorData
     u32 fieldFlags;     // 0x08
     u8 blockId;         // 0x0c. Tartarus block id: K_Field_UpdateRootTask passes it to K_FldDungeon_RequestBlockScript, which loads field/script/dungeonat%02d.bf
     u8 effectId;        // 0x0d
-    u8 unk_0e;          // 0x0e
-    u8 unk_0f;          // 0x0f
+    u8 pad_000e;          // 0x0e
+    u8 pad_000f;          // 0x0f
 } FldDungeonFloorData;
 
 // 12 bytes. Spawn condition of a field NPC
@@ -36,10 +36,10 @@ typedef struct FldNpcCondition
 // Field NPC definition (partial)
 typedef struct FldNpcDef
 {
-    u8 unk_00[0x6c];
+    u8 unused0000[0x6c];                  // 0x0000. unused: filled whole by file-record, never read
     s16 comuId; // 0x6c. Social link id
-    u8 unk_6e[2];
-    s32 unk_70; // 0x70
+    u8 pad_006e[2];
+    s32 unused0070;                       // 0x0070. unused: filled whole by file-record, never read
 } FldNpcDef;
 
 // 36 bytes. Model descriptor created while loading the field models
@@ -48,12 +48,12 @@ typedef struct FldModelDescriptor
     s32 sourceType;  // 0x00. 0: the record's own model, 1: an NPC talk record, 2: an NPC community record
     void* source;    // 0x04. That record (ResrcNpcTalkA / ResrcNpcTalkB)
     s32 recordIndex; // 0x08. Record of the .FBN file the model is placed by
-    u8 unk_0c[0x04];
+    u8 pad_000c[0x04];
     u32 sourceIndex; // 0x10. Group of the community table (sourceType 2)
     void* unk_14;    // 0x14. Freed with the descriptor
-    u8 unk_18[0x04];
+    u8 pad_0018[0x04];
     void* unk_1c;    // 0x1c. Freed with the descriptor
-    u8 unk_20[0x04];
+    u8 pad_0020[0x04];
 } FldModelDescriptor;
 
 extern void* gFldScrMemory;

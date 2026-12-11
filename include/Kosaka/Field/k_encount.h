@@ -61,13 +61,13 @@ typedef char PeriodicWorkSizeCheck[(sizeof(PeriodicWork) == 0x150) ? 1 : -1];
 typedef struct EncounterAreaData
 {
     u16 groupId;         // 0x00
-    u8 unk_02;           // 0x02
+    u8 floorEnemyMinCount;           // 0x02 // Provisional name: the word 'floorEnemyMinCount' (value 2 in the traced area records, no behaviour traced)
     u8 enemyCount;       // 0x03. Enemies the enemy-pop scheduler spawns on the floor (doubled, capped at 18, by floor effects 1 and 3; 0 for effect 2)
     u8 objectCount;      // 0x04. Floor objects (chests) placed on the floor; floor effect 2 raises it to 10
-    u8 unk_05;           // 0x05
+    u8 unused0005;                        // 0x0005. unused: filled whole by file-record, never read
     u16 objectGroupId;   // 0x06. Index of the object group (gFldEncountGroups) of the area: K_Encount_PickWeightedObjectEntry picks a weighted entry whose only caller (K_FldObject_PlaceFloorObjects) uses it as a FldObjectWork pickup (type/variant); the enemy group is groupId
-    u8 unk_08;           // 0x08
-    u8 unk_09;           // 0x09
+    u8 unused0008;                        // 0x0008. unused: filled whole by file-record, never read
+    u8 unused0009;                        // 0x0009. unused: filled whole by file-record, never read
 } EncounterAreaData;
 typedef char EncounterAreaDataSizeCheck[(sizeof(EncounterAreaData) == 10) ? 1 : -1];
 
@@ -83,9 +83,9 @@ typedef struct EncounterGroupEntry
 {
     u16 weight;          // 0x00
     u16 id;              // 0x02. Zero marks an unused entry
-    u8 unk_04[3];        // 0x04
+    u8 unused0004[3];                     // 0x0004. unused: filled whole by file-record, never read
     u8 flags;            // 0x07. Bit 0: weight is doubled while the dungeon reports mode 2
-    u8 unk_08[4];        // 0x08
+    u8 unused0008[4];                     // 0x0008. unused: filled whole by file-record, never read
 } EncounterGroupEntry;
 typedef char EncounterGroupEntrySizeCheck[(sizeof(EncounterGroupEntry) == 12) ? 1 : -1];
 
@@ -105,7 +105,7 @@ typedef struct EncountTableSlot
 typedef struct EncountTable
 {
     u8 rates[3];
-    u8 unk_03;
+    u8 pad_0003;
     EncountTableSlot slots[30];
 } EncountTable;
 typedef char EncountTableSizeCheck[(sizeof(EncountTable) == 0x7c) ? 1 : -1];

@@ -8,7 +8,7 @@
 // 20 bytes. Task data of the 'field filter' task (K_Fldrc_CreateFilterTask)
 typedef struct FldFilterWork
 {
-    u32 unk_00;      // 0x00
+    u32 pad_0000;      // 0x00
     s32 filterIndex; // 0x04. fldFilterBeginTransition's index
     u32 filterType;  // 0x08. Its type (1 when the task is created)
     u32 alpha;       // 0x0c. The value K_Fldrc_SetFilterAlpha hands to K_FldFilter_SetAlpha (200 when the task is created)

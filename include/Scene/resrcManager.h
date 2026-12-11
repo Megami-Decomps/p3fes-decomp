@@ -47,11 +47,11 @@ typedef struct ResrcFootsteps
     u8 mode;          // 0x00. 0: off, 1: until the movement ends, 2: until the rotation ends
     u8 sequence;      // 0x01. Note of the four-step cycle
     u8 stream;        // 0x02. Sound stream played for each step
-    u8 unk_03;        // 0x03
+    u8 pad_0003;        // 0x03
     u16 elapsed;      // 0x04. Frames into the current period
     u16 period;       // 0x06. Frames between two steps
     u16 delay;        // 0x08. Frames to wait before the first step
-    u8 unk_0a[2];     // 0x0a
+    u8 pad_000a[2];     // 0x0a
 } ResrcFootsteps;
 
 // 24-byte scale interpolation block at Resrc+0x88 (started by MT_Scene_BeginResScaleById)
@@ -81,7 +81,7 @@ typedef struct ResrcQueuedAnim
 typedef struct MtSceneCurve
 {
     s8 segmentCount;      // 0x00
-    u8 unk_01[3];         // 0x01
+    u8 pad_0001[3];         // 0x01
     RwV3d points[0x19];   // 0x04: 25 points fill the whole 0x130-byte block
 } MtSceneCurve;
 typedef char MtSceneCurveSizeCheck[(sizeof(MtSceneCurve) == 0x130) ? 1 : -1];
@@ -114,10 +114,10 @@ struct Resrc
     // Position movement (mt_scene.c / mt_sceneFunc.c): mode 0 linear by speed, 1 timed, 2 along a path
     RwV3d moveFrom;     // 0x2c
     RwV3d moveTo;       // 0x38
-    u8 unk_44[0x0c];    // 0x44
+    u8 pad_0044[0x0c];    // 0x44
     u8 moveMode;        // 0x50
     u8 moveFlag;        // 0x51
-    u8 unk_52[2];       // 0x52
+    u8 pad_0052[2];       // 0x52
     void* ownedData;    // 0x54. Freed by resrcMngDestroyRes when non-NULL (mode 2: ResrcPathBlock)
     f32 moveSpeed;      // 0x58
     union { /* tagged: moveMode */
@@ -134,23 +134,23 @@ struct Resrc
     RwV3d rotTo;        // 0x70
     u8 rotState;        // 0x7c
     u8 rotMode;         // 0x7d
-    u8 unk_7e[2];       // 0x7e
+    u8 pad_007e[2];       // 0x7e
     u32 rotDuration;    // 0x80
     u32 rotElapsed;     // 0x84
     ResrcScaleAnim scaleAnim; // 0x88
     ResrcFootsteps footsteps; // 0xa8
     u8 fadeValue;       // 0xb4
     u8 fadeTarget;      // 0xb5
-    u8 unk_b6[2];       // 0xb6
+    u8 pad_00b6[2];       // 0xb6
     u32 fadeDuration;   // 0xb8
     u32 fadeElapsed;    // 0xbc
     s8 fadeFlag;        // 0xc0
-    u8 unk_c1[3];       // 0xc1
+    u8 pad_00c1[3];       // 0xc1
     f32 scalarFrom;     // 0xc4
     f32 scalarTo;       // 0xc8
     u32 scalarDuration; // 0xcc
     u32 scalarElapsed;  // 0xd0
-    u8 unk_d4[0x20];    // 0xd4
+    u8 pad_00d4[0x20];    // 0xd4
     u32 skipFrames;     // 0xf4. Frames the next update advances when RESRC_FLAG_SKIP is set
     Resrc* next;       // 0xf8
     Resrc* prev;       // 0xfc
@@ -170,9 +170,9 @@ typedef struct ResrcType07
 {
     Resrc base;       // 0x00
     f32 fov;          // 0x100. Field of view of the camera: MT_Scene_ApplyCameraResource passes it to K_View_SetFov; MT_Scene_BeginCameraFovById animates it
-    f32 value104;     // 0x104
+    f32 followDistance;     // 0x104 // Provisional name: one consumer: the distance-behind reading comes from the scale argument of the offset routine
     s32 isActive;     // 0x108. 1 on the one camera resource the scene manager task applies (MT_Scene_SetActiveCameraRes)
-    u16 value10c;     // 0x10c
+    u16 followResId;     // 0x10c // Provisional name: one consumer: that the resource is 'followed' is the reading of the lookup
 } ResrcType07;
 
 // 496 bytes. Character resource. The records that hold RwMatrix members (this one, ModelNpc, LightNpc, Fld) are
@@ -182,7 +182,7 @@ typedef struct ResrcModelChar
     Resrc base;                    // 0x00
     void* effects[3];              // 0x100. Icon effects owned by the resource
     s8 iconSlot;                  // 0x10c. Next alternating icon slot to load
-    u8 unk_10d[0x03];
+    u8 pad_010d[0x03];
     ResrcQueuedAnim queuedAnim;    // 0x110
     Model* mdl;                    // 0x128
     RwRGBAReal ambientColor;       // 0x12c
@@ -208,7 +208,7 @@ typedef struct ResrcNpcTalkA
     s32 scriptIndex; // 0x0c. -1: none
     s32 flag;        // 0x10. -1: always there; else the NPC is left out once the flag is set
     f32 scale;       // 0x14. Uniform model scale, 0: leave the model as it is
-    u8 unk_18[0x08];
+    u8 pad_0018[0x08];
 } ResrcNpcTalkA;
 
 // Message and script of a talk entry with its own message heap (ResrcModelNpc::talkB)
@@ -225,11 +225,11 @@ typedef struct ResrcNpcTalkB
     u16 areaId;           // 0x64. Model of the NPC (both 0: none)
     u16 roomId;           // 0x66
     u16 animId;           // 0x68. Animation the NPC model starts with
-    u8 unk_6a[0x02];
+    u8 pad_006a[0x02];
     s32 msgId;            // 0x6c. -1: the entry runs a script instead
     s32 scriptIndex;      // 0x70. -1: none
     s32 iconFlag;         // 0x74. 0xff: no icon; else flags 0x900 + n / 0x940 + n choose the icon over the NPC
-    u8 unk_78[0x08];
+    u8 pad_0078[0x08];
 } ResrcNpcTalkB;
 
 // 544 bytes. NPC resource
@@ -238,7 +238,7 @@ typedef struct ResrcModelNpc
     Resrc base;                    // 0x00
     void* effects[3];              // 0x100. Icon effects owned by the resource
     s8 iconSlot;                  // 0x10c. Next alternating icon slot to load
-    u8 unk_10d[0x03];
+    u8 pad_010d[0x03];
     ResrcQueuedAnim queuedAnim;    // 0x110
     Model* mdl;                    // 0x128
     RwRGBAReal ambientColor;       // 0x12c
@@ -249,7 +249,7 @@ typedef struct ResrcModelNpc
     RwMatrix directionalMat;       // 0x1a0
     u16 fieldType;                 // 0x1e0
     u8 sourceType;                 // 0x1e2
-    u8 unk_1e3;
+    u8 pad_01e3;
     u32 fieldValue;                // 0x1e4
     KwlnTask* collisCtlTask;       // 0x1e8
     Model* baseMdl;                // 0x1ec. Base model (field/base.RMD) 
@@ -260,9 +260,9 @@ typedef struct ResrcModelNpc
     void* heap200;                 // 0x200. Freed with RwFree on destroy
     s32 heap200Size;               // 0x204
     void* heap208;                 // 0x208. Freed with RwFree on destroy
-    u8 unk_20c[0x04];
+    u8 pad_020c[0x04];
     KwlnTask* unkTask;             // 0x210. Task flagged 0x20 when the field shuts down
-    u8 unk_214[0x0c];
+    u8 pad_0214[0x0c];
 } __attribute__((aligned(16))) ResrcModelNpc;
 
 // 464 bytes. Resource whose model handle sits at 0x118
@@ -273,7 +273,7 @@ typedef struct ResrcModelUnk
     Model* mdl;       // 0x118
     RwRGBAReal ambientColor;        // 0x11c
     RwRGBAReal secondaryColor;      // 0x12c
-    u8 unk_13c[0x04];
+    u8 pad_013c[0x04];
     RwMatrix secondaryMat;          // 0x140
     RwRGBAReal directionalColor;    // 0x180
     RwMatrix directionalMat;        // 0x190
@@ -285,7 +285,7 @@ typedef struct ResrcEffect
 {
     Resrc base;       // 0x00
     s8 mode;          // 0x100
-    u8 unk_101[0x03];
+    u8 pad_0101[0x03];
     void* handle;     // 0x104. Effect object (mdlEffectCreateFromResource / mdlEffectClone)
 } ResrcEffect;
 
@@ -322,7 +322,7 @@ typedef struct ResrcModelFld
     KwlnTask* fadeTask; // 0x108. Alpha fade task of the model (field model alpha), NULL when idle
     s32 fadeTimer;    // 0x10c. Frames the model has been waiting to fade back in
     u32 overlay;      // 0x110
-    u8 unk_114[0x18];
+    u8 pad_0114[0x18];
     Model* shadowMdl; // 0x12c
 } ResrcModelFld;
 

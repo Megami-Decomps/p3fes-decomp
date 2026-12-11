@@ -160,14 +160,22 @@ void evtLightBurstRelease(struct EvtLightBurst* burst);
 KwlnTask* evtPMFileReaderCreateTaskForViewer(u32 eventId, u32 variantId, u32 subVariantId, u32 useAllocatedTables);
 u32 evtCutinGetSequenceIndex(EvtEventWork* work);
 void evtWorkReset(EvtEventWork* work);
-extern EvtMotionMatrix D_00958440;
-extern u32 DAT_00958470[];
-extern u32 DAT_009584a4[];
-extern u32 DAT_009584d0[];
-extern u32 DAT_009584fc[];
-extern u32 DAT_0095852c[];
-extern u32 DAT_0095855c[];
-extern u32 DAT_00958580[];
+// Provisional name: the name word 'gEvtMotionLerpResult' (role read from the writer / readers); only the SLIGHT output was verified, the other 0x958470.. blocks are separate words
+extern EvtMotionMatrix gEvtMotionLerpResult;
+// Provisional name: nothing in the retail executable ever writes the block (bss), so the test is constant and the flag word is always 0; the "ParamBlock" wording and the size are inferred from the owned-block pairing and the address spacing
+extern u32 sEvtBlur2ParamBlock[];
+// Provisional name: nothing in the retail executable ever writes the block (bss), so the test is constant and the flag word is always 0; the "ParamBlock" wording and the size are inferred from the owned-block pairing and the address spacing
+extern u32 sEvtMBlurParamBlock[];
+// Provisional name: nothing in the retail executable ever writes the block (bss), so the test is constant and the flag word is always 0; the "ParamBlock" wording and the size are inferred from the owned-block pairing and the address spacing
+extern u32 sEvtFilterParamBlock[];
+// Provisional name: nothing in the retail executable ever writes the block (bss), so the test is constant and the flag word is always 0; the "ParamBlock" wording and the size are inferred from the owned-block pairing and the address spacing
+extern u32 sEvtMFilterParamBlock[];
+// Provisional name: nothing in the retail executable ever writes the block (bss), so the test is constant and the flag word is always 0; the "ParamBlock" wording and the size are inferred from the owned-block pairing and the address spacing
+extern u32 sEvtDBlurParamBlock[];
+// Provisional name: nothing in the retail executable ever writes the block (bss), so the test is constant and the flag word is always 0; the "ParamBlock" wording and the size are inferred from the owned-block pairing and the address spacing
+extern u32 sEvtRBlurParamBlock[];
+// Provisional name: nothing in the retail executable ever writes the block (bss), so the test is constant and the flag word is always 0; the "ParamBlock" wording and the size are inferred from the owned-block pairing and the address spacing
+extern u32 sEvtHBlurParamBlock[];
 void FUN_0038d560(s32 param04, s32 type, Resrc* res, f32* first, f32* second, f32* third);
 void mtMiscDestroyKomaSlot(s32 slot);
 u32 mtMiscGetKomaState(s32 slot);
@@ -177,8 +185,10 @@ s32 mtMiscStartKoma(s32 slot, s32 x, s32 y, s32 packA, s32 packB, s32 packC, s32
 void FUN_0039eb90(void);
 void MT_Scene_ClearActiveCameraRes(void);
 void evtCustomEventDetachAllNpcModels(void);
-extern Model* pGpffffb8f8;
-extern u16 uGpffffb8fc;
+// Provisional name: what model type 0 / id 2 is (not in the MODEL_TYPE enum list shown); the name follows the flag that loads it
+extern Model* sEvtPcControlModel;
+// Provisional name: same as the model pointer: the role is the PC CONTROL model's scene resource id
+extern u16 sEvtPcControlModelResId;
 void evtMenuGetMovePosWindowVectors(RwV3d** outPosition, RwV3d** outTarget);
 void evtMenuGetKubiWindowVectors(RwV3d** outPosition, RwV3d** outTarget);
 extern s32 gEvtPausedFlag;
@@ -225,26 +235,26 @@ extern u32 MT_Scene_SetResActive(Resrc* res, s32 enabled);
 /* Scene resource entry owned by the event main task (partial layout). */
 typedef struct MtEvtResEntry {
   s32 type;                     /* 0x00. 1 or 0x30 for placed scene resources */
-  u8 unk_04[8];
+  u8 pad_0004[8];
   u32 resId;                    /* 0x0c */
-  u8 unk_10[0x2c];
+  u8 pad_0010[0x2c];
   RwV3d position;               /* 0x3c */
   RwV3d rotation;               /* 0x48 */
-  u8 unk_54[3];
+  u8 pad_0054[3];
   u8 colorParam;                /* 0x57 */
-  u8 unk_58[0xc];
-  u32 unk_64;                   /* 0x64 */
-  u8 unk_68[0x2c];
+  u8 pad_0058[0xc];
+  u32 pad_0064;                   /* 0x64 */
+  u8 pad_0068[0x2c];
   struct MtEvtResEntry *next;   /* 0x94 */
 } MtEvtResEntry;
 
 /* Event main task work area (partial layout). */
 typedef struct MtEvtMain {
-  u32 unk_00;
+  u32 pad_0000;
   u32 flags;                    /* 0x04 */
-  u8 unk_08[8];
+  u8 pad_0008[8];
   s32 sceneId;                  /* 0x10 */
-  u8 unk_14[0x6c];
+  u8 pad_0014[0x6c];
   s32 count;                    /* 0x80 */
   MtEvtResEntry *head;          /* 0x84 */
   MtEvtResEntry *tail;          /* 0x88 */
@@ -1770,12 +1780,12 @@ void evtMainPlayKeyedNode(EvtNode* node, EvtChildNode* next, EvtChildNode* activ
             toBlock = NULL;
         }
         if (fromBlock != NULL || toBlock != NULL) {
-            mtMiscLerpMotionMatrix(enabled, blend, fromBlock, toBlock, &D_00958440);
+            mtMiscLerpMotionMatrix(enabled, blend, fromBlock, toBlock, &gEvtMotionLerpResult);
             type = node->byte22;
             if (type != 0) {
                 if (type == 1) {
                     if (active != NULL) {
-                        FUN_0038d560(node->slot, type, NULL, D_00958440.rows[0], D_00958440.rows[1], D_00958440.rows[2]);
+                        FUN_0038d560(node->slot, type, NULL, gEvtMotionLerpResult.rows[0], gEvtMotionLerpResult.rows[1], gEvtMotionLerpResult.rows[2]);
                     }
                 } else {
                     res = NULL;
@@ -1800,7 +1810,7 @@ void evtMainPlayKeyedNode(EvtNode* node, EvtChildNode* next, EvtChildNode* activ
                     } else {
                         K_Assert("mt_evtMain.c", 0xd69);
                     }
-                    FUN_0038d560(node->slot, node->byte22, res, D_00958440.rows[0], D_00958440.rows[1], D_00958440.rows[2]);
+                    FUN_0038d560(node->slot, node->byte22, res, gEvtMotionLerpResult.rows[0], gEvtMotionLerpResult.rows[1], gEvtMotionLerpResult.rows[2]);
                 }
             }
         }
@@ -1829,10 +1839,10 @@ void evtMainPlayKeyedNode(EvtNode* node, EvtChildNode* next, EvtChildNode* activ
             toBlock = NULL;
         }
         if (fromBlock != NULL || toBlock != NULL) {
-            if ((DAT_00958470[0] >> 24) == 0) {
-                work->wordEC = 0;
+            if ((sEvtBlur2ParamBlock[0] >> 24) == 0) {
+                work->blur2Active = 0;
             } else {
-                work->wordEC = 1;
+                work->blur2Active = 1;
             }
         }
         break;
@@ -1852,10 +1862,10 @@ void evtMainPlayKeyedNode(EvtNode* node, EvtChildNode* next, EvtChildNode* activ
             toBlock = NULL;
         }
         if (fromBlock != NULL || toBlock != NULL) {
-            if ((DAT_009584a4[0] >> 24) == 0) {
-                work->wordF0 = 0;
+            if ((sEvtMBlurParamBlock[0] >> 24) == 0) {
+                work->mblurActive = 0;
             } else {
-                work->wordF0 = 1;
+                work->mblurActive = 1;
             }
         }
         break;
@@ -1875,10 +1885,10 @@ void evtMainPlayKeyedNode(EvtNode* node, EvtChildNode* next, EvtChildNode* activ
             toBlock = NULL;
         }
         if (fromBlock != NULL || toBlock != NULL) {
-            if ((DAT_0095852c[0] >> 24) == 0) {
-                work->wordF4 = 0;
+            if ((sEvtDBlurParamBlock[0] >> 24) == 0) {
+                work->dblurActive = 0;
             } else {
-                work->wordF4 = 1;
+                work->dblurActive = 1;
             }
         }
         break;
@@ -1898,10 +1908,10 @@ void evtMainPlayKeyedNode(EvtNode* node, EvtChildNode* next, EvtChildNode* activ
             toBlock = NULL;
         }
         if (fromBlock != NULL || toBlock != NULL) {
-            if ((DAT_0095855c[0] >> 24) == 0) {
-                work->word100 = 0;
+            if ((sEvtRBlurParamBlock[0] >> 24) == 0) {
+                work->rblurActive = 0;
             } else {
-                work->word100 = 1;
+                work->rblurActive = 1;
             }
         }
         break;
@@ -1921,10 +1931,10 @@ void evtMainPlayKeyedNode(EvtNode* node, EvtChildNode* next, EvtChildNode* activ
             toBlock = NULL;
         }
         if (fromBlock != NULL || toBlock != NULL) {
-            if ((DAT_00958580[0] >> 24) == 0) {
-                work->word278 = 0;
+            if ((sEvtHBlurParamBlock[0] >> 24) == 0) {
+                work->hblurActive = 0;
             } else {
-                work->word278 = 1;
+                work->hblurActive = 1;
             }
         }
         break;
@@ -1944,10 +1954,10 @@ void evtMainPlayKeyedNode(EvtNode* node, EvtChildNode* next, EvtChildNode* activ
             toBlock = NULL;
         }
         if (fromBlock != NULL || toBlock != NULL) {
-            if ((DAT_009584d0[0] >> 24) == 0) {
-                work->wordF8 = 0;
+            if ((sEvtFilterParamBlock[0] >> 24) == 0) {
+                work->filterActive = 0;
             } else {
-                work->wordF8 = 1;
+                work->filterActive = 1;
             }
         }
         break;
@@ -1967,10 +1977,10 @@ void evtMainPlayKeyedNode(EvtNode* node, EvtChildNode* next, EvtChildNode* activ
             toBlock = NULL;
         }
         if (fromBlock != NULL || toBlock != NULL) {
-            if ((DAT_009584fc[0] >> 24) == 0) {
-                work->wordFC = 0;
+            if ((sEvtMFilterParamBlock[0] >> 24) == 0) {
+                work->mfilterActive = 0;
             } else {
-                work->wordFC = 1;
+                work->mfilterActive = 1;
             }
         }
         break;
@@ -3488,13 +3498,13 @@ void evtMainEvaluateFrame(u32 frame, EvtEventWork* work)
 
   work->flags = work->flags & ~EVT_FLAG_QUAKE_ACTIVE;
   work->flags = work->flags & ~EVT_FLAG_BLUR_ACTIVE;
-  work->wordEC = 0;
-  work->wordF0 = 0;
-  work->wordF8 = 0;
-  work->wordFC = 0;
-  work->wordF4 = 0;
-  work->word100 = 0;
-  work->word278 = 0;
+  work->blur2Active = 0;
+  work->mblurActive = 0;
+  work->filterActive = 0;
+  work->mfilterActive = 0;
+  work->dblurActive = 0;
+  work->rblurActive = 0;
+  work->hblurActive = 0;
   sceneLightSlotsReset();
   evtMainUpdateUnitMotions(frame, work);
   evtMainUpdateUnitNodes((s32)frame, work);
@@ -3701,8 +3711,8 @@ s32 evtMenuControlCameraCommit(s32 pageResult, s16 prevPageId, EvtEventWork* men
     if (child == NULL) {
         return 0;
     }
-    child->payload.h00367190.word04 = menu->fields.i[1];
-    child->payload.h00367190.half08 = menu->fields.i[2];
+    child->payload.h00367190.cameraSelection = menu->fields.i[1];
+    child->payload.h00367190.viewLength = menu->fields.i[2];
     evtMenuPopPage(menu);
     return 0;
 }
@@ -3829,10 +3839,10 @@ s32 evtMenuEditWindowCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
         menu->sceneInfo.fieldArg3 = menu->fields.i[3];
         break;
     case EVT_EDIT_WINDOW_PC_CONTROL:
-        menu->sceneInfo.unk_44 = menu->fields.i[0];
+        menu->sceneInfo.pcControl = menu->fields.i[0];
         break;
     case EVT_EDIT_WINDOW_USE_COUNTER:
-        menu->sceneInfo.unk_45 = menu->fields.i[0];
+        menu->sceneInfo.useCounterNo = menu->fields.i[0];
         break;
     case EVT_EDIT_WINDOW_UNIT_ALPHA:
         switch (node->kind) {
@@ -4266,8 +4276,8 @@ s32 evtMenuComuLvRandomJumpCommit(s32 pageResult, s16 prevPageId, EvtEventWork* 
     EvtChildNode* child;
 
     child = evtMenuSelectedChild(menu);
-    child->payload.h00368440.half00 = menu->fields.i[0];
-    child->payload.h00368440.half02 = menu->fields.i[1];
+    child->payload.h00368440.jumpComuLv = menu->fields.i[0];
+    child->payload.h00368440.jumpElse = menu->fields.i[1];
     evtMenuPopPage(menu);
     return 0;
 }
@@ -4368,11 +4378,11 @@ s32 evtMenuFieldObjAnimCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu
     EvtChildNode* child;
 
     child = evtMenuSelectedChild(menu);
-    child->payload.h00368830.byte04 = menu->fields.i[0];
-    child->payload.h00368830.byte05 = menu->fields.i[1];
-    child->payload.h00368830.half06 = menu->fields.i[2];
-    child->payload.h00368830.half08 = menu->fields.i[3];
-    child->payload.h00368830.half0a = menu->fields.i[4];
+    child->payload.h00368830.motionNo = menu->fields.i[0];
+    child->payload.h00368830.loop = menu->fields.i[1];
+    child->payload.h00368830.hokanNo = menu->fields.i[2];
+    child->payload.h00368830.offsetNo = menu->fields.i[3];
+    child->payload.h00368830.speed = menu->fields.i[4];
     evtMenuPopPage(menu);
     return 0;
 }
@@ -4496,10 +4506,10 @@ s32 evtMenuMessageCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
     if (child == NULL) {
         return 0;
     }
-    child->payload.h00368cb0.half00 = value;
-    child->payload.h00368cb0.byte05 = menu->fields.i[0];
-    child->payload.h00368cb0.byte06 = menu->fields.i[1];
-    if ((child->payload.h00368cb0.half00 >> 0xc & 0xf) != 0) {
+    child->payload.h00368cb0.recordAndLink = value;
+    child->payload.h00368cb0.source = menu->fields.i[0];
+    child->payload.h00368cb0.displayType = menu->fields.i[1];
+    if ((child->payload.h00368cb0.recordAndLink >> 0xc & 0xf) != 0) {
         child->payload.h00368cb0.half02 = 0;
     }
     evtMenuPopPage(menu);
@@ -4630,7 +4640,7 @@ s32 evtMenuResourcePickCommit(s32 pageResult, s32 prevPageId, EvtEventWork* menu
             switch (kind) {
             case EVT_NODE_KIND_MG1:
             case EVT_NODE_KIND_MG2:
-                child->payload.kindD3p.slotD3p[menu->word114] = -1;
+                child->payload.kindD3p.slotD3p[menu->d3pSlotIndex] = -1;
                 break;
             }
             break;
@@ -5699,7 +5709,7 @@ s32 evtMenuChildListCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
                 switch (node->kind) {
                 case EVT_NODE_KIND_MG1:
                 case EVT_NODE_KIND_MG2:
-                    menu->word114 = 0;
+                    menu->d3pSlotIndex = 0;
                     evtMenuPushPage(EVT_MENU_PAGE_UNUSED_12, 0xa, 7, menu);
                     break;
                 case EVT_NODE_KIND_SLIGHT:
@@ -6726,13 +6736,13 @@ void* evtMenuUpdateState(KwlnTask* task)
         menu->slots.windowTask = K_VPad_CreateFieldEditorTask(menu->slots.parentWindow);
         return evtMenuUpdateFieldEditorWaitState;
     }
-    menu->nodeNameRow = 3;
+    menu->pageRowBase = 3;
     i = 1;
     prev = 0;
     while (menu->stackDepth >= i) {
-        menu->nodeNameColumn = evtMenuGetPageColumnShift(menu);
-        column = menu->stack[i].column + menu->nodeNameColumn;
-        row = menu->stack[i].row + menu->nodeNameRow;
+        menu->pageColumnShift = evtMenuGetPageColumnShift(menu);
+        column = menu->stack[i].column + menu->pageColumnShift;
+        row = menu->stack[i].row + menu->pageRowBase;
         entry = &menu->stack[i];
         if (entry->menuId >= 0x30) {
             K_Assert("mt_evtMain.c", 0x2c2d);
@@ -6747,11 +6757,11 @@ void* evtMenuUpdateState(KwlnTask* task)
         if (menu->state == entry->menuId && entry->menuId != EVT_MENU_PAGE_NODE_OFFSET) {
             switch (entry->menuId) {
             case EVT_MENU_PAGE_NODE_LIST:
-                evtMenuRunPage(EVT_MENU_PAGE_CHILD_LIST, i, menu->nodeNameColumn + 0xc, menu->nodeNameRow + 3, menu);
-                evtMenuRunPage(EVT_MENU_PAGE_NODE_OFFSET, i, menu->nodeNameColumn + 0xc, menu->nodeNameRow + 0x1c, menu);
+                evtMenuRunPage(EVT_MENU_PAGE_CHILD_LIST, i, menu->pageColumnShift + 0xc, menu->pageRowBase + 3, menu);
+                evtMenuRunPage(EVT_MENU_PAGE_NODE_OFFSET, i, menu->pageColumnShift + 0xc, menu->pageRowBase + 0x1c, menu);
                 break;
             case EVT_MENU_PAGE_CHILD_LIST:
-                evtMenuRunPage(EVT_MENU_PAGE_NODE_OFFSET, i, menu->nodeNameColumn + 0xc, menu->nodeNameRow + 0x1c, menu);
+                evtMenuRunPage(EVT_MENU_PAGE_NODE_OFFSET, i, menu->pageColumnShift + 0xc, menu->pageRowBase + 0x1c, menu);
                 break;
             }
         }
@@ -6929,7 +6939,7 @@ void* evtEventViewerProcessSceneRead(KwlnTask* task)
         break;
     case 5:
         if (MT_Scene_TryLoadFinish() != 0) {
-            if ((work->flags & EVT_FLAG_PLAY_MODE) == 0 && work->customData->times->unk_44 != 0) {
+            if ((work->flags & EVT_FLAG_PLAY_MODE) == 0 && work->customData->times->pcControl != 0) {
                 work->slots.load.modelFileCount = 1;
             } else {
                 work->slots.load.modelFileCount = 0;
@@ -6941,14 +6951,14 @@ void* evtEventViewerProcessSceneRead(KwlnTask* task)
         if (work->slots.load.modelFileCount <= 0) {
             work->slots.load.state = 8;
         } else {
-            pGpffffb8f8 = mdlCreateAndResolvePath(0, 2, 0);
+            sEvtPcControlModel = mdlCreateAndResolvePath(0, 2, 0);
             work->slots.load.state = 7;
         }
         break;
     case 7:
-        if (mdlStreamRead(pGpffffb8f8) == 1) {
-            uGpffffb8fc = MT_Scene_CreateResModelCharDefault(0, pGpffffb8f8);
-            SceneDraw_SetResVisibleChecked(uGpffffb8fc, 1);
+        if (mdlStreamRead(sEvtPcControlModel) == 1) {
+            sEvtPcControlModelResId = MT_Scene_CreateResModelCharDefault(0, sEvtPcControlModel);
+            SceneDraw_SetResVisibleChecked(sEvtPcControlModelResId, 1);
             work->slots.load.modelFileCount--;
             work->slots.load.state = 6;
         }
@@ -7527,7 +7537,7 @@ void evtEventViewerDestroyTask(KwlnTask* task)
     }
     MT_Scene_ClearActiveCameraRes();
     if ((work->flags & EVT_FLAG_PLAY_MODE) != 0) {
-        slot = work->sceneInfo.unk_45;
+        slot = work->sceneInfo.useCounterNo;
         if (('\0' < slot) && (slot < '\t')) {
             datIncrementEventCounter(slot + -1);
         }

@@ -9,7 +9,7 @@
 // adminiChangeSeq is asked to copy 0x1c bytes; the last word is never filled in by the comu code.
 typedef struct ScrComuEventReq
 {
-    u8 unk_00[0x0c]; // 0x00
+    u8 unused0000[0x0c];                  // 0x0000. unused: filled whole by file-record, never read
     u32 eventId;     // 0x0c
     u32 variantId;   // 0x10. Variant id: the event reader's variantId (the prompt entry's arg / the output of comuTimerFindSchoolSceneEvent)
     u32 subVariantId; // 0x14. The event reader's sub-variant id

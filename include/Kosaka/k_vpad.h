@@ -70,6 +70,9 @@ f32 K_VPad_GetMoveSpeed(void);
 HCdvd* K_FldFBN_RequestFbn(u16 majorId, u16 minorId, s16 variant);
 u32 K_FldFBN_StartNpcModels(HCdvd* request, void** outFile, u16 majorId, u16 minorId, s16 variant);
 s32 K_FldFBN_PlaceNpcModels(HCdvd* request, void* file);
+/* Set while the talk tables supplied a model (K_FldFBN_StartNpcModels sets it; K_VPad_SaveFieldEditorNodes reads it). */
+// Provisional name: the name word 'gFldTalkModelSupplied' (role read from the writers / readers; an earlier proposal read it as 'talk model loaded'); the meaning of the editor's refusal is unknown
+extern s32 gFldTalkModelSupplied;
 HCdvd* K_VPad_RequestHbn(u16 majorId, u16 minorId);
 HCdvd* K_VPad_RequestMap(u16 majorId, u16 minorId);
 u32 K_VPad_ReadHbn(HCdvd* request, void** outFile, u16 majorId, u16 minorId);

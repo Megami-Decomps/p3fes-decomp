@@ -38,7 +38,7 @@ typedef struct CollisCtl
     Model* mdl;             // 0x10
     RwV3d velocity;         // 0x14
     f32 sphereCollisRadius; // 0x20. Radius of the sphere collision
-    s32 unk_24;             // 0x24
+    s32 unused0024;                       // 0x0024. unused: written 0 by K_FldFrame_CreateCtlTask, never read
     u32 totalDist;          // 0x28. Total distance travelled (weirdly it's not a float)
     s32 xGrid;              // 0x2c. Current X grid
     s32 zGrid;              // 0x30. Current Z grid

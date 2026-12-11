@@ -20,7 +20,7 @@
  * Spread: the scripts pair cmd 287 with the messages HUKA_GATHER 'Everybody, please regroup!' (value 0) and HUKA_DISPERSION 'Please spread out and
  * search the area!' (value 1), and the Mitsuru versions; K_Cmd_SET_PARTY_SPREAD_OUT runs Y_Misc_GatherFollowers for 0 and Y_Misc_DisperseFollowers
  * otherwise. Combat: cmd 288 pairs with HUKA_GO_BATTLE 'Please defeat whatever enemies you encounter!' (0) and HUKA_NO_BATTLE 'Please try to stay clear of
- * any enemies.' (1); the value lands in YUnitWork::combatOrder and DAT_007cdb10 (default 1 at floor init). */
+ * any enemies.' (1); the value lands in YUnitWork::combatOrder and gYFollowerCombatOrder (default 1 at floor init). */
 typedef enum FldPartySpread {
     FLD_PARTY_GATHER = 0,     /* followers go back to the follow mode (gYFollowersDispersed = 0) */
     FLD_PARTY_SPREAD_OUT = 1  /* followers explore on their own (mode 2, gYFollowersDispersed = 1) */
@@ -103,7 +103,7 @@ typedef struct NmlistNode {
             u8 index;           /* 0x01 */
         };
     };
-    u32 unk_04;                 /* 0x04 */
+    u32 pad_0004;                 /* 0x04 */
     s32 size;                   /* 0x08 */
     struct NmlistNode *prev;    /* 0x0c */
     struct NmlistNode *next;    /* 0x10 */
@@ -119,7 +119,7 @@ typedef struct NmlistList {
 } NmlistList;
 
 typedef struct NmlistManager {
-    u8 unk_00[4];               /* 0x00 */
+    u8 pad_0000[4];               /* 0x00 */
     NmlistList list;            /* 0x04 */
     s32 (*onInsert)();          /* 0x14 */
     s32 (*onRemove)();          /* 0x18 */
@@ -131,11 +131,11 @@ typedef struct NmlistManager {
 /* Script command state: the block gYScrCmdState points at. */
 typedef struct YScrCmdState {
     s8 param[6];                /* 0x00 script parameters 0..5 (retail reads them with lb) */
-    s8 unk_06;                  /* 0x06 */
-    u8 unk_07;                  /* 0x07 */
-    s8 phase;                   /* 0x08 */
+    s8 moveTarget;                  /* 0x06 */ // Provisional name: the name word 'moveTarget' (role read from the uses; no retail or traced witness of the values)
+    u8 unused0007;                        /* 0x0007. unused: set to 1 by Y_Misc_SelectLMapMenuPlace, cleared by Y_Misc_InitScrCmdState, never read */
+    s8 moveDone;                   /* 0x08 */ // Provisional name: 'moveDone' is read from one script command and the move task; the 0 / 1 values were not traced
     s8 flag_09;                 /* 0x09 */
-    s8 unk_0a;                  /* 0x0a */
+    s8 queuedPlaceId;                  /* 0x0a */ // Provisional name: no shipped script calls command 206 and no trace ran it, so the value range is not observed
 } YScrCmdState;
 
 /* One Terminal Point floor of gYStratumCfg: the block it belongs to and its floor number (script command 366 appends it; sStratumCfgEntryTable in y_stparts.c lists the default ones). */
@@ -148,7 +148,7 @@ typedef struct YStratumCfgEntry {
 typedef struct YStratumCfgSlot {
     s16 value;                  /* 0x00 */
     s16 frame;                  /* 0x02 Frame counter of the slot's animation: the time argument of the ease functions Y_Misc_EaseValue / Y_Misc_EaseVec2 (value is the duration), counted up by the stratum task and cleared by Y_Misc_ScrCmd_STRATUM_CFG_SET_SLOT; negative values are tested apart (slot not running yet) */
-    u16 unk_04;                 /* 0x04 */
+    u16 unused0004;                       /* 0x0004. unused: zeroed by Y_Misc_ScrCmd_STRATUM_CFG_SET_SLOT, never read */
 } YStratumCfgSlot;
 
 /* Configuration of the Terminal Point screen (Tartarus teleport terminals; global gYStratumCfg): the blocks and floors the scripts register
@@ -163,24 +163,17 @@ typedef struct YStratumCfg {
     s8 selectedBlock;           /* 0xa4 The block the screen was opened on (script command 367, first argument); the tab loops of the screen run up to it and its tab is the highlighted one */
     s8 unk_a5;                  /* 0xa5 */
     s8 slotFlag[6];             /* 0xa6 */
-    s8 unk_ac;                  /* 0xac */
+    s8 screenMode;                  /* 0xac */ // Provisional name: it is a copy of the mode argument stored in YMapMemberWork.mode (itself a provisional name); 0 / 1 = block tabs / floor list is read from the two branches
     s8 slotCount;               /* 0xad */
-    s8 unk_ae;                  /* 0xae */
-    s8 unk_af;                  /* 0xaf */
-    s32 unk_b0;                 /* 0xb0 */
-    s32 unk_b4;                 /* 0xb4 */
-    s32 unk_b8;                 /* 0xb8 */
-    s32 unk_bc;                 /* 0xbc */
-    s32 unk_c0;                 /* 0xc0 per-slot delay step of the member screen */
-    s32 unk_c4;                 /* 0xc4 */
+    s8 previousBlock;                  /* 0xae */ // Provisional name: the name word 'previousBlock' (role read from the uses; no retail or traced witness of the values)
+    s8 newBlockFlag;                  /* 0xaf */ // Provisional name: the name word 'newBlockFlag' (role read from the uses; no retail or traced witness of the values)
+    s32 leftBarDelay;                 /* 0xb0 */ // Provisional name: the name word 'leftBarDelay' (role read from the uses; no retail or traced witness of the values)
+    s32 rightBarDelay;                 /* 0xb4 */ // Provisional name: the name word 'rightBarDelay' (role read from the uses; no retail or traced witness of the values)
+    s32 listRowsDelay;                 /* 0xb8 */ // Provisional name: which sprite cell the delay was meant for is read from the loop it gates
+    s32 scrollBarDelay;                 /* 0xbc */ // Provisional name: the three cells are called a scroll bar from the listCount > 6 condition and scrollBarStep; no picture was taken
+    s32 tabDelayStep;                 /* 0xc0 per-slot delay step of the member screen */ // Provisional name: nothing ever writes a non-zero value (the cfg block starts zeroed), so every delay is 0 on this path; the name follows the multiplication only
+    s32 blockTabsDelay;                 /* 0xc4 */ // Provisional name: which tabs are meant is read from the loop it gates
 } YStratumCfg;
-
-/* Script state returned by scrGetUserData. */
-typedef struct YScrUnk {
-    u8 pad_000[0x1aa];
-    u16 unk_1aa;                /* 0x1aa */
-    u16 unk_1ac;                /* 0x1ac */
-} YScrUnk;
 
 /* One cell of the path search grid in YUnitWork. */
 typedef struct YPathNode {
@@ -201,12 +194,12 @@ typedef struct YPathPoint {
 #define Y_UNIT_WORK_FIELDS(WORD08) \
     s8 state;                   /* 0x0000 */ \
     s8 mode;                    /* 0x0001 */ \
-    u8 unk_02;                  /* 0x0002 */ \
+    u8 enemyMode;               /* 0x0002 enemy think task mode (the party task keeps `mode` at 0x0001) */ \
     u8 pad_0003;                /* 0x0003 */ \
     union { \
         s32 unitIndex;          /* 0x0004 index into the unit row table */ \
         struct { \
-            s8 unk_04;          /* 0x0004 */ \
+            s8 unitSlot;        /* 0x0004 follower slot (1..3): the low byte of unitIndex */ \
             u8 pad_0005;        /* 0x0005 */ \
             s8 pad_0006;        /* 0x0006 */ \
             s8 pad_0007;        /* 0x0007 */ \
@@ -223,7 +216,7 @@ typedef struct YPathPoint {
     struct KwlnTask *treasureFreeTask; /* 0x002c pickup effect task: Y_Misc_CreateTreasureFreeProcTask, stored and cleared by Y_Misc_UpdateFollowerExploreMode */ \
     u8 pad_0030[0x10]; \
     u8 enemyPaused;             /* 0x0040 enemy think task paused: Y_StParts_SetEnemiesPaused writes it through the YUnitWork alias of the enemy task (YUnitCtlWork.paused is the same byte); no use in the party task */ \
-    u8 unk_41;                  /* 0x0041 */ \
+    u8 enemyDetectDisabled;                  /* 0x0041 */ /* Provisional name: this names the alias view of a byte that YUnitCtlWork already calls detectDisabled (HIGH): the second name exists only because the store keeps the YUnitWork alias */ \
     u8 pad_0042[0x8e]; \
     RwV3d position;             /* 0x00d0 */ \
     s8 mapX;                    /* 0x00dc dungeon cell column */ \
@@ -234,16 +227,16 @@ typedef struct YPathPoint {
     u8 savedX;                  /* 0x00f8 */ \
     u8 savedY;                  /* 0x00f9 */ \
     u8 pad_00fa[2]; \
-    s32 unk_00fc;               /* 0x00fc */ \
-    s8 unk_100;                 /* 0x0100 */ \
+    s32 unused00fc;                       /* 0x00fc. unused: zeroed by Y_Misc_UpdateFollowerExploreMode / FollowMode at a reached walk target, never read */ \
+    s8 exploreDirection;                 /* 0x0100 */ /* Provisional name: the name word 'exploreDirection' (role read from the uses; no retail or traced witness of the values) */ \
     s8 phase;                   /* 0x0101 */ \
     s8 direction;               /* 0x0102 */ \
     u8 goalX;                   /* 0x0103 */ \
     u8 goalY;                   /* 0x0104 */ \
     u8 destX;                   /* 0x0105 */ \
     u8 destY;                   /* 0x0106 */ \
-    u8 unk_107;                 /* 0x0107 */ \
-    u8 unk_108;                 /* 0x0108 */ \
+    u8 unused0107;                        /* 0x0107. unused: twin of F1401 (write-only) */ \
+    u8 unused0108;                        /* 0x0108. unused: twin of F1402 (write-only) */ \
     u8 visit[0x100];            /* 0x0109 visit counters, index mapY * 16 + mapX */ \
     u8 pad_0209[3]; \
     s32 stepCount;              /* 0x020c */ \
@@ -256,27 +249,27 @@ typedef struct YPathPoint {
     s8 combatOrder;             /* 0x1216 */ \
     s8 scriptRequested;         /* 0x1217 1 when a script procedure was requested (Y_StParts_RequestReportEndGather..Y_StParts_RequestReportOpenBox set it with scriptProcIndex), Y_Misc_UpdateFollowerReport starts it and clears it */ \
     s8 soloBattleState;         /* 0x1218 sub-state of mode 5 (Y_Misc_UpdateFollowerSoloBattleMode): 0 look for a foe, 1 walk to a point 200 units from it, 2 start or join the battle, 3 and 6 wait for the battle task to end (Y_Misc_IsFollowerInSoloBattle), 4 afterwards (back to mode 1 or 2) */ \
-    s8 unk_1219;                /* 0x1219 */ \
-    u8 unk_121a;                /* 0x121a */ \
+    s8 soloBattleFoeRow;                /* 0x1219 */ /* Provisional name: the name word 'soloBattleFoeRow' (role read from the uses; no retail or traced witness of the values) */ \
+    u8 unused121a;                        /* 0x121a. unused: written with the character level when a solo battle starts / is joined (Y_Misc_UpdateFollowerSoloBattleMode, Y_Misc_RequestFollowerSoloBattle), never read */ \
     u8 pad_121b[5]; \
     s8 exploreState;            /* 0x1220 sub-state of mode 2 (Y_Misc_UpdateFollowerExploreMode), 0 to 8: cell walk, direction choice, chest sight, stairs search */ \
-    u8 unk_1221;                /* 0x1221 */ \
-    s8 unk_1222;                /* 0x1222 */ \
+    u8 unused1221;                        /* 0x1221. unused: cleared by Y_Misc_SetFollowerMode, never read */ \
+    s8 chestSighted;                /* 0x1222 */ /* Provisional name: the name word 'chestSighted' (role read from the uses; no retail or traced witness of the values) */ \
     s8 followState;             /* 0x1223 sub-state of mode 1 (Y_Misc_UpdateFollowerFollowMode), 0 to 0xd: walk behind the hero, aid and revive checks */ \
-    u8 unk_1224;                /* 0x1224 */ \
+    u8 unused1224;                        /* 0x1224. unused: cleared by Y_Misc_SetFollowerMode, never read */ \
     u8 pad_1225; \
-    s16 unk_1226;               /* 0x1226 */ \
-    RwV3d unk_1228;             /* 0x1228 */ \
-    s8 unk_1234;                /* 0x1234 */ \
-    s8 unk_1235;                /* 0x1235 */ \
+    s16 targetSlot;               /* 0x1226 */ /* Provisional name: the name word 'targetSlot' (role read from the uses; no retail or traced witness of the values) */ \
+    RwV3d nearestMarkerPosition;             /* 0x1228 */ /* Provisional name: the name word 'nearestMarkerPosition' (role read from the uses; no retail or traced witness of the values) */ \
+    s8 unused1234;                        /* 0x1234. unused: twin of F1410 (write-only: the project ruling replaces nearestMarkerIndex) */ \
+    s8 routeViaStairs;                /* 0x1235 */ /* Provisional name: the name word 'routeViaStairs' (role read from the uses; no retail or traced witness of the values) */ \
     s8 reportState;             /* 0x1236 state of the requested report script (Y_Misc_UpdateFollowerReport): 0 starts the script procedure scriptProcIndex with the field paused, 1 waits for it; the eight Y_StParts_RequestReport* clear it */ \
-    s8 unk_1237;                /* 0x1237 */ \
+    s8 aidStep;                /* 0x1237 */ /* Provisional name: the name word 'aidStep' (role read from the uses; no retail or traced witness of the values) */ \
     s8 aidActive;               /* 0x1238 1 while the follower gives aid (a cure or a revive): Y_StParts_StartFollowerAid sets it, the aid step ends it; Y_Misc_UpdateNpcThinkProcTask runs the aid before the mode switch */ \
     s8 aidKind;                 /* 0x1239 what the aid is (Y_StParts_StartFollowerAid): 2 cure itself, 3 cure another member, 4 revive a member; -1 when the aid ended */ \
-    u8 unk_123a;                /* 0x123a */ \
-    s8 unk_123b;                /* 0x123b */ \
-    RwV3d unk_123c;             /* 0x123c */ \
-    RwV3d unk_1248;             /* 0x1248 */ \
+    u8 pad_123a;                /* 0x123a */ \
+    s8 cureWaitFrames;                /* 0x123b */ /* Provisional name: the name word 'cureWaitFrames' (role read from the uses; no retail or traced witness of the values) */ \
+    RwV3d unused123c;                     /* 0x123c. unused: written with the casting follower's position by Y_StParts_FollowerCureSelf / FollowerCureMember, never read */ \
+    RwV3d unused1248;                     /* 0x1248. unused: written with the cure target's position by Y_StParts_FollowerCureMember, never read */ \
     s8 reviveApproachActive;    /* 0x1254 1 while the follower walks to a defeated member to revive it (Y_Misc_UpdateFollowerReviveApproach); the follow and explore steps set it */ \
     s8 reviveApproachStep;      /* 0x1255 step of the revive approach: 0 walk to a point 200 units from the defeated member, 1 wait for the arrival, revive it and go back to mode 2 (dispersed) or 1, 2 end the approach */ \
     u8 pad_1256[2]; \
@@ -301,7 +294,8 @@ extern s8 gYFollowersDispersed; /* 007ce6bc. 1 while the field followers (gFldUn
 extern s8 gUnitSlotFlag[4]; // one mode per unit; the declared size keeps it gp-relative (small data) as retail addresses it
 extern u8 gUnitCtlState[24]; // 0095c210
 extern RwTexture* gSmapBackdropTexture; // 007ce6e0
-extern s8 DAT_007cdb10; /* default target check mode */
+// Provisional name: the name word 'gYFollowerCombatOrder' (role read from the writers / readers; the retail BMD word for the order is 'stance'); the setter never ran in a trace
+extern s8 gYFollowerCombatOrder; /* default target check mode */
 extern s8 gYFollowerFormation; /* follower formation byte (Y_Misc_SetFollowerFormation): 0 gather, 1 single file */
 extern s16 gYEngagingEnemyRow; /* gFldUnitsEc row the engage mode holds, -1 when none */
 extern s8 gYEngagingTargetPc; /* party member the engage mode targets */
@@ -437,7 +431,7 @@ typedef struct FclCmbEffSprite {
 /* Scene resource of type 0x14 holding the event camera. */
 typedef struct FclCmbEffCameraRes {
     Resrc base;                 /* 0x00 */
-    s32 unk_100;                /* 0x100 */
+    s32 pad_0100;                /* 0x100 */
     f32 fov;                    /* 0x104 */
     RwMatrix *matrix;           /* 0x108 */
 } FclCmbEffCameraRes;
@@ -481,7 +475,7 @@ typedef struct FclCmbEffRequest {
 typedef struct FclCmbEffVertex {
     RwV3d pos;                  /* 0x00 */
     u8 color[4];                /* 0x0c */
-    u8 unk_10[0xc];             /* 0x10 */
+    u8 pad_0010[0xc];             /* 0x10 */
     f32 u;                      /* 0x1c */
     f32 v;                      /* 0x20 */
 } FclCmbEffVertex;
@@ -523,7 +517,7 @@ typedef struct YSmapFloorEntry {
     f32 textureY;               /* 0x14 */
     f32 cursorRotation;         /* 0x18 */
     f32 originX;                /* 0x1c */
-    u8 unk_20[4];
+    u8 unused0020[4];                     // 0x0020. unused: filled whole by file-record, never read
     f32 originZ;                /* 0x24 */
 } YSmapFloorEntry;
 typedef struct YSmapFloor {
@@ -536,7 +530,7 @@ extern YSmapFloor* sSmapFloors; // 007ce2b0
 /* One tile of the dungeon map: the sprite task drawing it. */
 typedef struct YSmapTile {
     KwlnTask *task;             /* 0x00 */
-    u8 unk_04;                  /* 0x04 */
+    u8 unused0004;                        /* 0x0004. unused: written 0 by Y_Misc_CreateSmapCellTileSprites, never read */
     u8 pad_05[3];
 } YSmapTile;
 
@@ -557,8 +551,8 @@ typedef struct YSmapDrawWork {
     KwlnTask *cursorTask;       /* 0x898 */
     YajimaVec2 cursorPos;       /* 0x89c */
     u8 pad_8a4[0x14];
-    u32 unk_8b8;                /* 0x8b8 */
-    u32 unk_8bc;                /* 0x8bc */
+    u32 pad_08b8;                /* 0x8b8 */
+    u32 pad_08bc;                /* 0x8bc */
     YajimaVec2 partyPos[3];     /* 0x8c0 */
     s8 counter[15];             /* 0x8d8: five pulses per party slot */
     s8 delay[15];               /* 0x8e7 */
@@ -568,22 +562,22 @@ typedef struct YSmapDrawWork {
     s8 partyShown[3];           /* 0x938 per follower slot 1..3: cleared at the start of every Y_Misc_UpdateSmapDrawProcTask frame and set to 1 by Y_Misc_DrawSmapPartySymbol when the member's symbol lies inside the 126 pixel window; Y_Misc_DrawSmapPartySparkles reads it */
     u8 pad_93b;
     YajimaVec2 enemyPos[24];    /* 0x93c */
-    s16 unk_9fc;                /* 0x9fc */
-    u8 unk_9fe;                /* 0x9fe */
-    u8 unk_9ff;                /* 0x9ff */
+    s16 enemyPulseFrame;                /* 0x9fc */ // Provisional name: the name word 'enemyPulseFrame' (role read from the uses; no retail or traced witness of the values)
+    u8 unused09fe;                        /* 0x09fe. unused: written 0 by Y_Misc_CreateSmapDrawProcTask, never read */
+    u8 unused09ff;                        /* 0x09ff. unused: written 0 by Y_Misc_CreateSmapDrawProcTask, never read */
     YajimaVec2 objectPos[32];   /* 0xa00 */
     YajimaVec2 markerPos;       /* 0xb00 */
-    s8 unk_b08;                 /* 0xb08 */
-    s8 unk_b09;                 /* 0xb09 */
-    u8 unk_b0a;                /* 0xb0a */
-    s8 unk_b0b;                 /* 0xb0b */
-    s8 unk_b0c;                 /* 0xb0c */
+    s8 teleportColumn;                 /* 0xb08 */ // Provisional name: the name word 'teleportColumn' (role read from the uses; no retail or traced witness of the values)
+    s8 teleportRow;                 /* 0xb09 */ // Provisional name: the name word 'teleportRow' (role read from the uses; no retail or traced witness of the values)
+    u8 unused0b0a;                        /* 0x0b0a. unused: written 1 by Y_Misc_CreateSmapDrawProcTask, never read */
+    s8 stairsEntranceColumn;                 /* 0xb0b */ // Provisional name: the name word 'stairsEntranceColumn' (role read from the uses; no retail or traced witness of the values)
+    s8 stairsEntranceRow;                 /* 0xb0c */ // Provisional name: the name word 'stairsEntranceRow' (role read from the uses; no retail or traced witness of the values)
     u8 pad_b0d[3];
     RwV3d startPos;             /* 0xb10 only x and y are ever written (retail never stores z); readers pass it as RwV3d and use x and z */
     KwlnTask *markTask;         /* 0xb1c */
     KwlnTask* fillTask;         /* 0xb20. Box-fill task (Y_Misc_CreateBoxfillProcTask, type 2) */
     KwlnTask *markerTask;       /* 0xb24 */
-    s8 unk_b28;                 /* 0xb28 */
+    s8 visibleCells;                 /* 0xb28 */ // Provisional name: the name word 'visibleCells' (role read from the uses; no retail or traced witness of the values)
     s8 scale;                   /* 0xb29 */
     s8 count;                   /* 0xb2a */
     u8 pad_b2b;
@@ -591,7 +585,7 @@ typedef struct YSmapDrawWork {
     s16 slot[10];               /* 0xb7c */
     s16 selected;               /* 0xb90 */
     u8 pad_b92[0x12];
-    YajimaVec3 unk_ba4;         /* 0xba4 */
+    YajimaVec3 focusPosition;         /* 0xba4 */ // Provisional name: the name word 'focusPosition' (role read from the uses; no retail or traced witness of the values)
     u8 startColumn;             /* 0xbb0 */
     u8 startRow;                /* 0xbb1 */
     u8 pad_bb2[2];
@@ -607,14 +601,14 @@ typedef struct YIconWork {
     u8 pad_00c[4];
     RwIm2DVertex vertex[4];     /* 0x010 */
     u8 pad_110[8];
-    u32 unk_118;                /* 0x118 */
-    u32 unk_11c;                /* 0x11c */
+    u32 unused0118;                       /* 0x0118. unused: written with the 4th creator argument (0x20 at both callers) by Y_StParts_CreateSmapSymbolDirpTask, never read */
+    u32 unused011c;                       /* 0x011c. unused: written with the 5th creator argument (0x20 at both callers) by Y_StParts_CreateSmapSymbolDirpTask, never read */
     f32 x;                      /* 0x120 */
     f32 y;                      /* 0x124 */
-    f32 unk_128;                /* 0x128 */
-    u8 unk_12c;                 /* 0x12c */
+    f32 depth;                /* 0x128 */ // Provisional name: the name word 'depth' (role read from the uses; no retail or traced witness of the values)
+    u8 unused012c;                        /* 0x012c. unused: written by the setter FUN_004563c0 (the cursor's selected floor entry), never read */
     u8 pad_12d[3];
-    RwV2d unk_130;              /* 0x130 */
+    RwV2d unused0130;                     /* 0x0130. unused: written by the setter FUN_004563d0 (the map scroll), never read */
     f32 rotation;               /* 0x138 */
     f32 scaleX;                 /* 0x13c */
     f32 scaleY;                 /* 0x140 */
@@ -631,8 +625,8 @@ typedef struct YMarkerWork {
     u8 pad_1c[0x30];
     MaestroRenderNode *sprite[4];        /* 0x4c */
     u8 pad_5c[0x20];
-    u8 unk_7c;                  /* 0x7c */
-    u8 unk_7d;                  /* 0x7d */
+    u8 unused007c;                        /* 0x007c. unused: written arg / 2 by Y_Misc_CreateSmapMaskDrawTask, never read */
+    u8 wide;                  /* 0x7d */
     u8 pad_7e[2];
 } YMarkerWork;
 
@@ -657,15 +651,15 @@ typedef struct YTimerWork {
     s16 transitionFrame;        /* 0x44 */
     u8 pad_46[2];
     union {
-        u32 unk_48;             /* 0x48 */
+        u32 scaleBits;             /* 0x48 */
         f32 scale;              /* 0x48 */
     };
     s8 frozen;                  /* 0x4c 1 holds the countdown: Y_TimeLimit_UpdateCountdown counts only while it is 0; the create sets it to 1, Y_TimeLimit_SetFrozen writes it (1 when an event starts, 0 when control returns) */
     u8 pad_4d[3];
     s32 seconds;                /* 0x50 */
     s8 digit[4];                /* 0x54 minute tens/ones, second tens/ones */
-    s32 stopTime;               /* 0x58 */
-    s8 unk_5c;                  /* 0x5c */
+    s32 lastTickFrame;               /* 0x58 */ // Provisional name: the name 'stopTime' says stop; the word is the frame of the last one-second step, and the freeze code reuses it (the value is saved relative to it)
+    s8 frozenElapsedFrames;                  /* 0x5c */ // Provisional name: the type is s8 (frames beyond 127 would wrap; the step is at 30 so it never does); depends on the role of lastTickFrame (itself a provisional name)
     s8 paused;                  /* 0x5d: pause state advancement */
     u8 pad_5e[2];
 } YTimerWork;
@@ -720,15 +714,15 @@ typedef struct YMapMemberWork {
     u32 scriptSize;             /* 0x244 */
     void *scriptMemory;         /* 0x248 */
     struct HCdvd *archive;      /* 0x24c */
-    s8 unk_250;                 /* 0x250 */
-    s8 unk_251;                 /* 0x251 */
-    s8 unk_252;                 /* 0x252 */
+    s8 mode;                 /* 0x250 */ // Provisional name: the name word 'mode' (role read from the uses; no retail or traced witness of the values)
+    s8 reuseCfg;                 /* 0x251 */ // Provisional name: the name word 'reuseCfg' (role read from the uses; no retail or traced witness of the values)
+    s8 exitFrameCount;                 /* 0x252 */ // Provisional name: the 20-frame hold has no visible purpose (the entry script runs meanwhile); `exit` follows the task stopping
     s8 blockCount;                 /* 0x253 */
-    s8 unk_254;                 /* 0x254 */
+    s8 visibleSlotCount;                 /* 0x254 */ // Provisional name: what slotFlag 1 / 2 mean in the scripts is unnamed; blockCount counts the same slots but is forced to slotCount when that is 6, this counter is not
     u8 pad_255;
     s16 stateFrame;                /* 0x256 */
-    s8 unk_258;                 /* 0x258 */
-    u8 unk_259;                 /* 0x259 */
+    s8 choiceMade;                 /* 0x258 */ // Provisional name: the name word 'choiceMade' (role read from the uses; no retail or traced witness of the values)
+    u8 unused0259;                        /* 0x0259. unused: written 0 by Y_StParts_CreateStratumPartsProcTask, never read */
     u8 pad_25a[0x1a];
     RwTexture *textureA[6];      /* 0x274 */
     KwlnTask *handle[6];        /* 0x28c sprite tasks of the member rows */
@@ -736,7 +730,7 @@ typedef struct YMapMemberWork {
     RwRGBA color[6];            /* 0x2b4 */
     YajimaVec2 pos[6];          /* 0x2cc */
     YSpriteRect size;           /* 0x2fc */
-    f32 unk_30c;                /* 0x30c */
+    f32 unused030c;                       /* 0x030c. unused: written 1.0f by Y_StParts_CreateStratumPartsProcTask, never read */
     u8 pad_310[0x2c];
     MaestroRenderNode *extra[6];         /* 0x33c */
     YMapPair6 pair[6];          /* 0x354 */
@@ -760,10 +754,10 @@ typedef struct YMapMemberWork {
     s32 frame;                  /* 0x480 */
     YMapTrio trio[3];           /* 0x484 */
     s8 trioDelay[3];            /* 0x496 */
-    s8 unk_499;                 /* 0x499 */
-    s8 unk_49a;                 /* 0x49a */
-    s8 unk_49b;                 /* 0x49b */
-    s8 unk_49c;                 /* 0x49c */
+    s8 markerFromBlock;                 /* 0x499 */ // Provisional name: the same value is kept in previousBlock (0x49b): this pair feeds the slide animation, previousBlock / previousFloor is the comparison key; `marker` is the sprite at cell 29
+    s8 markerToBlock;                 /* 0x49a */ // Provisional name: as markerFromBlock
+    s8 previousBlock;                 /* 0x49b */ // Provisional name: the name word 'previousBlock' (role read from the uses; no retail or traced witness of the values)
+    s8 previousFloor;                 /* 0x49c */ // Provisional name: the name word 'previousFloor' (role read from the uses; no retail or traced witness of the values)
     u8 pad_49d[0xb];
     MaestroRenderNode *icon[4][6];       /* 0x4a8 */
     MaestroRenderNode *grid[6][3][12];   /* 0x508 */
@@ -776,8 +770,8 @@ typedef struct YMapMemberWork {
     YSpriteRect panelRect;      /* 0x8ac */
     YMapPair6 listPair[6];      /* 0x8bc */
     YajimaVec2 listPos[7];      /* 0x8e0 */
-    s32 unk_918;                /* 0x918 */
-    s32 unk_91c;                /* 0x91c */
+    s32 unused0918;                       /* 0x0918. unused: written 245 in the floor-list setup loop of Y_StParts_UpdateStratumPartsProcTask state 29, never read */
+    s32 unused091c;                       /* 0x091c. unused: written 32 in the floor-list setup loop of Y_StParts_UpdateStratumPartsProcTask state 29, never read */
     u8 pad_920[0x18];
     s8 listDelay[6];            /* 0x938 */
     s8 cursor;                  /* 0x93e */
@@ -787,7 +781,7 @@ typedef struct YMapMemberWork {
     u8 pad_942[2];
     RwV2d cursorPos;            /* 0x944 */
     u8 pad_94c[4];
-    f32 unk_950;                /* 0x950 */
+    f32 scrollBarStep;                /* 0x950 */ // Provisional name: the name word 'scrollBarStep' (role read from the uses; no retail or traced witness of the values)
     s16 pulse[2];               /* 0x954 */
     s16 pulseDelay[2];          /* 0x958 */
 } YMapMemberWork;
@@ -804,37 +798,37 @@ typedef struct YFxSpawnWork {
 typedef struct YUnitData {
     u8 pad_000[0x100];
     RwV3d position;             /* 0x100 */
-    f32 unk_10c;                /* 0x10c */
+    f32 facing;                /* 0x10c */
 } YUnitData;
 
 
 /* Entry of DAT_006b4ab0 (0x1c bytes per party slot): effect ranges and the cue the party NPC task starts. */
 typedef struct YUnitFxConfig {
-    f32 unk_00;                 /* 0x00 */
+    f32 circleRadius;                 /* 0x00 */ // Provisional name: the name word 'circleRadius' (role read from the uses; no retail or traced witness of the values)
     f32 sightDist;              /* 0x04 Sight distance: maxDist of FldEvent_HasLineOfSight and the radius of the sight cone K_Draw_SetCircleArc draws (rows hold 300 and 750) */
     f32 sightFov;               /* 0x08 Sight field of view in degrees: fov of FldEvent_HasLineOfSight and the angle of the cone K_Draw_SetCircleArc draws (rows hold 30 and 40) */
-    f32 unk_0c;                 /* 0x0c close radius */
+    f32 catchDistance;                 /* 0x0c close radius */ // Provisional name: the name word 'catchDistance' (role read from the uses; no retail or traced witness of the values)
     s16 cueDelayFrames;         /* 0x10 Frames to wait before the cue starts: the delay of Y_StParts_CreateWaitTask(task, cueDelayFrames, cue), the cue (script procedure) is its third argument (rows hold 30) */
     s16 noticeWaitFrames;       /* 0x12 Frames to wait after the hero entered the notice zone: Y_StParts_CreateWaitTask(task, noticeWaitFrames, 0) in Y_StParts_CheckKyotoNpcNotice (rows hold 60) */
-    s16 unk_14;                 /* 0x14 */
-    s16 unk_16;                 /* 0x16 */
-    s16 unk_18;                 /* 0x18 */
-    s16 unk_1a;                 /* 0x1a */
+    s16 postIconWaitFrames;                 /* 0x14 */ // Provisional name: the sequence of the found-phases is read from the code; no picture of the scene
+    s16 turnFrames;                 /* 0x16 */
+    s16 beatFrames;                 /* 0x18 */ // Provisional name: only the two waits name it; `beat` is a wording for a short pause
+    s16 pad_001a;                 /* 0x1a */
 } YUnitFxConfig;
 
 /* Entry of the unit radius table (gUnitRadiusTable). */
 typedef struct YUnitRadius {
     f32 radius;                 /* 0x00 */
-    f32 unk_04;                 /* 0x04 */
-    f32 unk_08;                 /* 0x08 */
-    f32 unk_0c;                 /* 0x0c */
+    f32 detectRadius;                 /* 0x04 */ // Provisional name: the meaning rests on callee arguments without parameter names: 'detect' is the reading of 'distance within which the target is noticed'
+    f32 wanderSpeed;                 /* 0x08 */ // Provisional name: the name follows the callee's role (walk speed of a kind-0 point) and the steps it is used in; no unit of the value was recorded
+    f32 chaseSpeed;                 /* 0x0c */ // Provisional name: as wanderSpeed: the name follows the callee's role (walk speed of a kind-0 point) and the pursuit steps
     f32 sightFov;               /* 0x10 Sight field of view: the fov argument of FldEvent_HasLineOfSight (it goes to K_FldEvent_IsPosWithinFov) */
     f32 sightDist;              /* 0x14 Sight distance: the maxDist argument of FldEvent_HasLineOfSight and of the nearby-unit searches (K_FldEvent_FindNearestVisibleEnemy / K_FldEvent_FindObjectWithinDist) */
     s32 waitMin;                /* 0x18 Shortest wait in frames between wander steps (waitMin + RpRandom() % (waitMax - waitMin), Y_StParts_UpdateEneWanderMode / Y_StParts_UpdateEneWanderModeOpenField) */
     s32 waitMax;                /* 0x1c Longest wait in frames between wander steps */
     u32 turnMode;               /* 0x20 Turn mode of the wander steps: K_FldFrame_SetMoveTurnMode(mover, turnMode), 0 turns at once, otherwise the frames the turn takes (k_fldFrame.c) */
-    s32 unk_24;                 /* 0x24 */
-    s32 unk_28;                 /* 0x28 */
+    s32 alertDelayFrames;                 /* 0x24 */ // Provisional name: the name word 'alertDelayFrames' (role read from the uses; no retail or traced witness of the values)
+    s32 chaseWaitFrames;                 /* 0x28 */ // Provisional name: the name word 'chaseWaitFrames' (role read from the uses; no retail or traced witness of the values)
     u8 pad_2c[0x14];
 } YUnitRadius;
 extern YUnitRadius* gUnitRadiusTable; // 007ce290
@@ -858,8 +852,8 @@ typedef struct YUnitCtlWork {
     char wanderState;           /* 0x04 Sub-state of the wander mode 4 (Y_StParts_UpdateEneWanderMode and its open field twin); Y_StParts_SetEneMode clears it (YUnitWork.unk_04 is the same byte) */
     char engageState;           /* 0x05 Sub-state of the engage mode 5 (Y_StParts_UpdateEneEngageMode); Y_StParts_SetEneMode clears it, Y_StParts_RequestEneEngageFollower sets it to 2 (YUnitWork.unk_05 is the same byte) */
     u8 pad_06;
-    char unk_07;            /* 0x07 */
-    char unk_08;            /* 0x08 */
+    char alertTimer;            /* 0x07 */ // Provisional name: the name word 'alertTimer' (role read from the uses; no retail or traced witness of the values)
+    char chaseTimer;            /* 0x08 */ // Provisional name: the name word 'chaseTimer' (role read from the uses; no retail or traced witness of the values)
     u8 pad_09[3];
     KwlnTask *battleTask;       /* 0x0c encounter task started for this unit */
     KwlnTask *ctlTask;          /* 0x10 */
@@ -868,19 +862,19 @@ typedef struct YUnitCtlWork {
     u8 pad_19[3];
     YVec3f trackedPosition;     /* 0x1c last known position of the followed unit */
     YVec3f position;            /* 0x28 */
-    YVec3f unk_34;              /* 0x34 */
+    YVec3f stairsBlockCellPosition;              /* 0x34 */ // Provisional name: four loops store it and the last match wins; the 5-frame turn is the only reader
     char paused;            /* 0x40 Enemy think task paused: Y_StParts_UpdateEneThinkProcTask returns before any AI while 1 (set at the end of the create, Y_StParts_SetEnemiesPaused through the YUnitWork alias; saved as FldUnitSavedState.paused) */
     char detectDisabled;            /* 0x41 */
     u8 pad_42[2];
-    f32 unk_44;             /* 0x44 */
-    char unk_48;            /* 0x48 */
+    f32 targetDistance;             /* 0x44 */ // Provisional name: the name word 'targetDistance' (role read from the uses; no retail or traced witness of the values)
+    char unused0048;                      /* 0x0048. unused: written with gYFollowersDispersed by Y_StParts_UpdateEnePursuitMode state 12, never read */
     u8 pad_49[7];
-    YVec3f unk_50;              /* 0x50 */
+    YVec3f goalPosition;              /* 0x50 */ // Provisional name: the name word 'goalPosition' (role read from the uses; no retail or traced witness of the values)
     char goalCellX;             /* 0x5c the goal cell again, signed (Y_StParts_PickEneWanderDirection compares it with searchX) */
     char goalCellY;             /* 0x5d */
     u8 pad_5e[2];
-    YVec3f unk_60;              /* 0x60 */
-    YVec3f unk_6c;              /* 0x6c */
+    YVec3f wanderOrigin;              /* 0x60 */ // Provisional name: the name word 'wanderOrigin' (role read from the uses; no retail or traced witness of the values)
+    YVec3f wanderTarget;              /* 0x6c */ // Provisional name: the name word 'wanderTarget' (role read from the uses; no retail or traced witness of the values)
     u8 searchX;                 /* 0x78 path search: column of the cell being expanded */
     u8 searchY;                 /* 0x79 path search: its row */
     u8 pad_7a[0x10];
@@ -904,7 +898,7 @@ typedef struct YPartyLoadWork {
 
 /* One waypoint of the party NPC walk (YUnitFxWork.step). */
 typedef struct YUnitFxStep {
-    s32 unk_00;                 /* 0x00 */
+    s32 pad_0000;                 /* 0x00 */
     RwV3d position;             /* 0x04 */
     u8 pad_10[8];
 } YUnitFxStep;
@@ -919,16 +913,16 @@ typedef struct YUnitFxWork {
     s8 slot;                    /* 0x002 */
     u8 pad_003;
     s16 counter;                /* 0x004 */
-    s8 unk_06;                  /* 0x006 */
+    s8 round;                  /* 0x006 */ // Provisional name: the name word 'round' (role read from the uses; no retail or traced witness of the values)
     s8 phase;                   /* 0x007 0 patrols the waypoints; 1 to 8 are the phases after the NPC found the party (wait, walk to the party's last position, line up with the others, run the cue scripts); a patrolling peer is put into phase 8 (Y_KYOTO_NPC_PHASE_WAIT) when another NPC notices the party */
     s8 paused;                  /* 0x008 1 while the NPC is paused: Y_StParts_PauseKyotoNpcs / Y_StParts_ResumeKyotoNpcs write it through Y_StParts_SetKyotoNpcPaused; Y_StParts_UpdateKyotoNpcThinkProcTask returns while it is 1 */
     u8 pad_009[3];
     KwlnTask* scriptTask;       /* 0x00c */
     KwlnTask* waitTask;         /* 0x010 Wait task: written only with Y_StParts_CreateWaitTask or NULL; kwlnTaskExists on it gates each step of Y_StParts_UpdateKyotoNpcThinkProcTask */
-    s8 unk_14;                  /* 0x014 */
+    s8 waiting;                  /* 0x014 */ // Provisional name: the name word 'waiting' (role read from the uses; no retail or traced witness of the values)
     u8 pad_015;
-    s16 unk_16;                 /* 0x016 */
-    s16 unk_18;                 /* 0x018 */
+    s16 waitFrames;                 /* 0x016 */ // Provisional name: the name word 'waitFrames' (role read from the uses; no retail or traced witness of the values)
+    s16 queuedPointCount;                 /* 0x018 */ // Provisional name: nothing consumes the count (read-modify-write only): under the project ruling for write-only fields this could be spelled unused0018; kept as a name because the increment is a read of the field and the value counts something real
     RwV3d anchor;               /* 0x01c */
     s16 stepCount;              /* 0x028 */
     u8 pad_02a[2];
@@ -965,12 +959,12 @@ typedef struct YSpriteWork {
     f32 depth;                  /* 0x130 */
     YajimaVec2 position;        /* 0x134 */
     RwTexture *texture;         /* 0x13c */
-    s8 unk_140;                 /* 0x140 */
+    s8 flip;                 /* 0x140 */ // Provisional name: the name word 'flip' (role read from the uses; no retail or traced witness of the values)
     s8 blend;                   /* 0x141 */
     u8 pad_142[2];
-    f32 unk_144;                /* 0x144 */
-    f32 unk_148;                /* 0x148 */
-    f32 unk_14c;                /* 0x14c */
+    f32 unused0144;                       /* 0x0144. unused: written (1 / texture width) * rect width by Y_Misc_CreateTmxDispExProcTask / ...AutoPriority, never read */
+    f32 unused0148;                       /* 0x0148. unused: written (1 / texture height) * rect height by Y_Misc_CreateTmxDispExProcTask / ...AutoPriority, never read */
+    f32 scale;                /* 0x14c */ // Provisional name: the name word 'scale' (role read from the uses; no retail or traced witness of the values)
     s8 hidden;                  /* 0x150 1 hides the sprite: Y_Misc_SetTmxDispHidden writes it (Y_Misc_CreateTmxDispProcTask and Y_Misc_CreateTmxDispExSizedProcTask start it at 1, the other two creators at 0); the update task returns before drawing while it is 1 */
     u8 pad_151[3];
     YajimaVec2 vertexOffset[4]; /* 0x154 */
@@ -1012,8 +1006,10 @@ typedef struct YMapFrameWork {
 } YMapFrameWork;
 
 /* Map-screen state bytes shared by y_misc.c, y_stparts.c and y_timeLimit.c; signed in retail (lb). */
-extern s8 DAT_007ce6c4;
-extern s8 DAT_007ce6c8;
+// Provisional name: earlier rows called it Reported / Seen: set both by the hero (no report) and by a follower (with a report), so `Found` is the neutral word
+extern s8 gYSmapStairsFound;
+// Provisional name: "Escape" follows the report script name report_find_escape for the teleport point
+extern s8 gYSmapEscapeFound;
 extern s8 DAT_007ce6d8;
 extern s8 gSmapDrawReady; /* 007ce6dc. 1 once the mini map draw task has built its sprites (Y_Misc_UpdateSmapDrawProcTask), cleared when it is destroyed; Y_Misc_IsSmapDrawReady returns it */
 

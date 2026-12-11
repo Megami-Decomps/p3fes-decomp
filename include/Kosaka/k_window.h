@@ -9,7 +9,7 @@ typedef struct KwlnTask KwlnTask;
 /* 0x1c-byte colour record handed to the 2D helpers: one spare word, then RGBA. */
 typedef struct KWindowColorData
 {
-    u32 unknown00;
+    u32 pad_0000;
     RwRGBA color;   // 0x04
 } KWindowColorData;
 

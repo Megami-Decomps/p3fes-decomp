@@ -73,7 +73,7 @@ typedef struct
     u32 state;
     u8 unkData[0x200];
     KwlnTask* collisionTask;
-    u8 reserved[4];
+    u8 pad_0208[4];
 } TransWallCtlWork;
 // 20 bytes. Task data of the fade task of a ResrcModelFld
 typedef struct DungeonModelFadeWork
@@ -82,7 +82,7 @@ typedef struct DungeonModelFadeWork
     ResrcModelFld* modelFld;   // 0x04
     s32 frames;                // 0x08
     f32 goal;                  // 0x0c. Target alpha (0-255)
-    u32 reserved;               // 0x10. Allocation is 0x14 bytes
+    u32 pad_0010;               // 0x10. Allocation is 0x14 bytes
 } DungeonModelFadeWork;
 typedef char DungeonModelFadeWorkSizeCheck[(sizeof(DungeonModelFadeWork) == 0x14) ? 1 : -1];
 extern void K_FldDungeon_DestroyTransWallCtlTask(KwlnTask* transWallTask);
@@ -103,7 +103,7 @@ typedef struct
     u32 eventId; // 0x0c. Event id: the event reader's eventId (SeqField2.eventId in k_sequence.c)
     u32 variantId; // 0x10. Variant id: the event reader's variantId
     u32 subVariantId; // 0x14. The event reader's sub-variant id
-    u32 unk_18;
+    u32 unused0018;                       // 0x0018. unused: filled whole by file-record, never read
 } SocialLinkSequenceData;
 #include "Kosaka/Field/k_event.h"
 #include "rw/rprandom.h"

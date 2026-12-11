@@ -36,17 +36,18 @@ typedef struct KSceneListNode
     struct KSceneListNode* next; // 0x40
 } KSceneListNode;
 static const RwV3d sKSceneDrawDefaultUp = { 0.0f, -1.0f, 0.0f }; // 00678ab8
-extern RwRGBA gp0xffff9460;
-extern RwRGBA gp0xffff9464;
-extern RwRGBA gp0xffff9468;
-extern RwRGBA gp0xffff946c;
-extern RwRGBA gp0xffff9470;
-extern RwRGBA gp0xffff9474;
-extern RwRGBA gp0xffff9478;
-extern RwRGBA gp0xffff947c;
-extern RwRGBA gp0xffff94c0;
-extern u32 uGpffffb450;
-extern u32 uGpffffb454;
+extern RwRGBA sKskWindowColor0A;
+extern RwRGBA sKskWindowColor0B;
+extern RwRGBA sKskWindowColor1A;
+extern RwRGBA sKskWindowColor1B;
+extern RwRGBA sKskWindowColor2A;
+extern RwRGBA sKskWindowColor2B;
+extern RwRGBA sKskWindowColor3A;
+extern RwRGBA sKskWindowColor3B;
+// Provisional name: the name follows the stored role (the cursor bar's base colour); the meaning of alpha 254 was not traced
+extern RwRGBA sKskCursorBarColor;
+extern u32 sKskListL2HoldFrames;
+extern u32 sKskListR2HoldFrames;
 extern char gFalseText; /* "FALSE", read through a sized object so the access is gp-relative */
 static RwRGBA sKskWindowTint = { 0, 84, 0, 168 }; // 007cc1b4
 extern void func_00494cc0(void* colorData);
@@ -54,7 +55,8 @@ extern void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task);
 extern void* K_SceneDraw_CreateScreenQuads(s32 count, u32 flags);
 extern void* func_00494be0(void);
 extern u32 func_00195790(void);
-extern RwRGBA gp0xffff945c;
+// Provisional name: the name follows the stored role (the window quad colour); the meaning of alpha 254 was not traced
+extern RwRGBA sKskWindowQuadColor;
 /* One window quad = four consecutive RwV3d of the layout geometry's morph-target verts (a view of RpMorphTarget::verts, 4 per quad). */
 typedef struct KWindowQuad
 {
@@ -63,9 +65,9 @@ typedef struct KWindowQuad
 typedef struct KWindowRenderData KWindowRenderData;
 struct KWindowRenderData
 {
-    u8 unknown00[0x18];
+    u8 pad_0000[0x18];
     RpGeometry* layout;    // 0x18
-    u8 unknown1c[0x2c];
+    u8 pad_001c[0x2c];
     void (*renderHook)(KWindowRenderData* self); // 0x48. Draw callback, called with the render object
 };
 typedef struct KWindowCallbackArgs
@@ -2010,7 +2012,7 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
             K_SceneDraw_SetScreenQuadMaterial(work->renderData, i, work->colorDataA);
             quadIndex = i * 4;
             colors = (RwRGBA*)((KWindowRenderData*)work->renderData)->layout->preLitLum + quadIndex;
-            color = gp0xffff945c;
+            color = sKskWindowQuadColor;
             colors[0] = color;
             colors[1] = color;
             colors[2] = color;
@@ -2028,7 +2030,7 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
         }
         K_SceneDraw_SetScreenQuadMaterial(work->renderData, 4, work->colorDataB);
         colors = (RwRGBA*)((KWindowRenderData*)work->renderData)->layout->preLitLum + 16;
-        lastColor = gp0xffff945c;
+        lastColor = sKskWindowQuadColor;
         colors[0] = lastColor;
         colors[1] = lastColor;
         colors[2] = lastColor;
@@ -2531,8 +2533,8 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
             s32 y = manager->y;
             s32 x = manager->x;
             RwRect rect = { x, y, width, height };
-            RwRGBA colorA = gp0xffff9460;
-            RwRGBA colorB = gp0xffff9464;
+            RwRGBA colorA = sKskWindowColor0A;
+            RwRGBA colorB = sKskWindowColor0B;
 
             manager->windowTask = K_SceneDraw_CreateKskWindowTask(task, &rect, &colorA, &colorB);
             sKskWindowTint.r = 0xe3;
@@ -2548,8 +2550,8 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
             s32 y = manager->y;
             s32 x = manager->x;
             RwRect rect = { x, y, width, height };
-            RwRGBA colorA = gp0xffff9468;
-            RwRGBA colorB = gp0xffff946c;
+            RwRGBA colorA = sKskWindowColor1A;
+            RwRGBA colorB = sKskWindowColor1B;
 
             manager->windowTask = K_SceneDraw_CreateKskWindowTask(task, &rect, &colorA, &colorB);
             sKskWindowTint.r = 0x54;
@@ -2565,8 +2567,8 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
             s32 y = manager->y;
             s32 x = manager->x;
             RwRect rect = { x, y, width, height };
-            RwRGBA colorA = gp0xffff9470;
-            RwRGBA colorB = gp0xffff9474;
+            RwRGBA colorA = sKskWindowColor2A;
+            RwRGBA colorB = sKskWindowColor2B;
 
             manager->windowTask = K_SceneDraw_CreateKskWindowTask(task, &rect, &colorA, &colorB);
             sKskWindowTint.r = 0xe3;
@@ -2582,8 +2584,8 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
             s32 y = manager->y;
             s32 x = manager->x;
             RwRect rect = { x, y, width, height };
-            RwRGBA colorA = gp0xffff9478;
-            RwRGBA colorB = gp0xffff947c;
+            RwRGBA colorA = sKskWindowColor3A;
+            RwRGBA colorB = sKskWindowColor3B;
 
             manager->windowTask = K_SceneDraw_CreateKskWindowTask(task, &rect, &colorA, &colorB);
             sKskWindowTint.r = 0x40;
@@ -2595,7 +2597,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
         }
         manager->renderData = K_SceneDraw_CreateScreenQuads(1, 0x48);
         manager->colorData = func_00494be0();
-        ((KWindowColorData*)manager->colorData)->color = gp0xffff94c0;
+        ((KWindowColorData*)manager->colorData)->color = sKskCursorBarColor;
         K_SceneDraw_SetScreenQuadMaterial(manager->renderData, 0, manager->colorData);
         layout = ((KWindowRenderData*)manager->renderData)->layout;
         tile = layout->preLitLum;
@@ -2627,19 +2629,19 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
     case 3:
         if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_L2)
         {
-            uGpffffb450++;
+            sKskListL2HoldFrames++;
         }
         else
         {
-            uGpffffb450 = 0;
+            sKskListL2HoldFrames = 0;
         }
         if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_R2)
         {
-            uGpffffb454++;
+            sKskListR2HoldFrames++;
         }
         else
         {
-            uGpffffb454 = 0;
+            sKskListR2HoldFrames = 0;
         }
         if (manager->request == 1 && manager->entryCount != 0)
         {
@@ -2821,7 +2823,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
                 step = 1;
                 if (entry != NULL)
                 {
-                    if (uGpffffb450 >= 0x96)
+                    if (sKskListL2HoldFrames >= 0x96)
                     {
                         step = 10;
                     }
@@ -2856,7 +2858,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
                 step = 1;
                 if (entry != NULL)
                 {
-                    if (uGpffffb454 >= 0x96)
+                    if (sKskListR2HoldFrames >= 0x96)
                     {
                         step = 10;
                     }

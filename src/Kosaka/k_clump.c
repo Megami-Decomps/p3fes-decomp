@@ -21,12 +21,12 @@ typedef void* (*KClumpCallback)(void* object, void* data);
 
 typedef struct KClumpContainer
 {
-    u8 reserved[0x18];
+    u8 pad_0000[0x18];
     void* resources;     // 0x18
 } KClumpContainer;
 typedef struct KClumpResourceList
 {
-    u8 reserved[0x20];
+    u8 pad_0000[0x20];
     void** materials;     // 0x20
     u32 count;            // 0x24
 } KClumpResourceList;

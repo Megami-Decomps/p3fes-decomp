@@ -879,11 +879,11 @@ u32 K_Encount_GetFloorEnemyMinCount(u16 mapId, u16 flag, u16 areaId)
         (0x33 <= map && map <= 0x3a) ||
         (0x47 <= map && map < 0x4f))
     {
-        result = gFldEncountAreas[areaId].unk_02;
+        result = gFldEncountAreas[areaId].floorEnemyMinCount;
     }
     else if (0x1e <= map && map < 0x28)
     {
-        result = gFldEncountMaps[map - 30].areas[0].unk_02;
+        result = gFldEncountMaps[map - 30].areas[0].floorEnemyMinCount;
     }
     return result;
 }

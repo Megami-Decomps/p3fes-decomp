@@ -1098,7 +1098,6 @@ enum { fileSystemSlots = 5, fileSystemBufferSize = 0x800 };
 extern u8 sHostFileBuffers[fileSystemSlots][fileSystemBufferSize]; // Host file buffers
 extern u8 sArchiveFileBuffers[fileSystemSlots][fileSystemBufferSize]; // Archive file buffers
 extern u8 sHddFileBuffers[fileSystemSlots][fileSystemBufferSize]; // HDD file buffers
-extern u32 D_007CDF38; // Set after archive file system setup
 
 /* Registers the host ('hst:'), archive ('pak:') and hard-disk ('hdd:') file systems with RenderWare. */
 // FUN_00101C70
@@ -1135,7 +1134,7 @@ void H_Cdvd_InitFileSystems(void)
         FUN_004c0230(archive);
     }
 
-    D_007CDF38 = 1;
+    gHCdvdArchiveFsReady = 1;
     copyHdd = &rwGlobals.stringCopy;
     (*copyHdd)(prefix, "hdd:");
     (*copyHdd)(name, "hdd");

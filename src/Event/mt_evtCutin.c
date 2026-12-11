@@ -216,7 +216,7 @@ u32 evtCutinGetSequenceValue(EvtEventWork* work, s32 subIndex, u16* outValue)
     }
     index = work->slots.load.sequenceIndex;
     table = data->cutinTable;
-    *outValue = table->entries[index].values00[subIndex];
+    *outValue = table->entries[index].messageOffset[subIndex];
     return 1;
 }
 
@@ -270,7 +270,7 @@ u32 evtCutinGetSequenceByte(EvtEventWork* work, s32 subIndex, u32* outValue)
     index = work->slots.load.sequenceIndex;
     table = data->cutinTable;
     entries = table->entries;
-    *outValue = entries[index].byteArr16[subIndex];
+    *outValue = entries[index].iconId[subIndex];
     return 1;
 }
 #pragma pop
@@ -372,7 +372,7 @@ s32 evtCutinGetSequenceIds(EvtEventWork* work, u32* outIdA, u32* outIdB, u32* ou
     index = work->slots.load.sequenceIndex;
     table = data->cutinTable;
     entries = table->entries;
-    *outIdA = entries[index].idA;
+    *outIdA = entries[index].npcModelIdA;
     *outIdB = entries[index].idB;
     *outIdC = entries[index].idC;
     return 1;
@@ -426,9 +426,9 @@ u32 evtCutinGetSequenceQuad(EvtEventWork* work, s32 subIndex, s32* outA, s32* ou
     index = work->slots.load.sequenceIndex;
     table = data->cutinTable;
     entries = table->entries;
-    *outA = entries[index].quads34[subIndex].a;
-    *outB = entries[index].quads34[subIndex].b;
-    *outC = entries[index].quads34[subIndex].c;
-    *outD = entries[index].quads34[subIndex].d;
+    *outA = entries[index].komaPacks[subIndex].a;
+    *outB = entries[index].komaPacks[subIndex].b;
+    *outC = entries[index].komaPacks[subIndex].c;
+    *outD = entries[index].komaPacks[subIndex].d;
     return 1;
 }

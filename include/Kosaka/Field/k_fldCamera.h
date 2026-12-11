@@ -35,7 +35,7 @@ typedef struct CmrFile
 {
     u8 unkData1[0x08];
     f32 fov;           // 0x08. Fov in deg
-    s32 unk_0c;        // 0x0c
+    s32 pad_000c;        // 0x0c
     RwMatrix mat;      // 0x10
     u16 type;          // 0x50. See enum 'FldCameraType'
     RwV3d posOffset;   // 0x54
@@ -56,7 +56,7 @@ typedef struct FldCameraRuntimeCmr
     RwV3d posOffset;        // 0x48
     f32 xzDeadZone;         // 0x54
     f32 yDeadZone;          // 0x58
-    u32 unk;                // 0x5c
+    u32 pad_005c;                // 0x5c
 } FldCameraRuntimeCmr;
 typedef char FldCameraRuntimeCmrSizeCheck[(sizeof(FldCameraRuntimeCmr) == 0x60) ? 1 : -1];
 

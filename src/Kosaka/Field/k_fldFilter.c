@@ -404,7 +404,7 @@ s32 FldCamera_FindNearestPathPoint(KwlnTask* cameraTask)
     struct
     {
         RwV3d playerPos;
-        u8 reserved_0c[4];
+        u8 pad_000c[4];
         RwV3d pointCopy;
     } scratch;
     f32 bestDistance;

@@ -75,7 +75,7 @@ HCdvd* K_FldEnemy_RequestTable(void)
 typedef struct FldMarkerListNode
 {
     ResrcVecParam res;                // 0x00
-    u8 unk_110[0xe0];                 // 0x110..0x1f0
+    u8 pad_0110[0xe0];                 // 0x110..0x1f0
     struct FldMarkerListNode* next;   // 0x1f0
 } FldMarkerListNode;
 

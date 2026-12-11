@@ -40,7 +40,7 @@ typedef char FldUnitSavedStateSizeCheck[(sizeof(FldUnitSavedState) == 5) ? 1 : -
 // 272 bytes. Placement record of a unit: copied from the spawn table entry by the unit creators, FldUnit.placement points at it.
 typedef struct FldUnitData
 {
-    u8 unk_00[0x100];
+    u8 unused0000[0x100];                 // 0x0000. unused: filled whole by file-record, never read
     RwV3d spawnPos; // 0x100
     f32 facing;     // 0x10c. Y rotation handed to K_FldFrame_CtlRotate
 } FldUnitData;
@@ -66,7 +66,7 @@ typedef struct FldUnit
 {
     RwMatrix matBeforeBtl;       // 0x00. Saved matrix before entering a battle
     u8 unkData1[0x04];
-    s32 unk_44;                   // 0x44
+    s32 ownsModel;                   // 0x44 // Provisional name: one consumer only (Destroy): 1 reads as 'no longer held by the PC model cache', so ownsModel is the effect of the flag, not a name seen in the code
     DatUnitGenusBase* genusBase; // 0x48. Either 'DatUnitPc' or 'DatUnitEc'
     BtlEncountTable* encount;    // 0x4c
     Model* mdl;                  // 0x50
@@ -77,7 +77,7 @@ typedef struct FldUnit
     KwlnTask* moverTask;          // 0x170. Collision mover task (K_FldFrame_CreateCollisMoverTask on resrc); the task argument of K_FldFrame_ClearMovePoints / AddMovePoint / SetMoverUpdateMode
     KwlnTask* iconTask;           // 0x174. Field icon draw task (K_Support_CreateFieldIconDrawTask), attached to the model and shown/positioned by K_Support_SetFieldIconModel / K_Support_SetFieldIconVisible / K_Support_ProjectFieldIcon
     KwlnTask* materialAnimTask;   // 0x178. Enemy material animation task (K_FldUnit_CreateEnemyMaterialAnimTask, enemy kind 2 only)
-    struct KwlnTask* unk_17c;    // 0x17c. Sprite/effect task marker
+    struct KwlnTask* markerTask;    // 0x17c. Sprite/effect task marker // Provisional name: nothing in the recovered code stores a task there, so markerTask names the intent of the poll (the function rows are named ...MarkerTasksDone); the earlier proposal fadeTask was dropped for that reason
     KwlnTask* badstatTask;        // 0x180. Bad status control task of a party unit (K_FldUnit_CreateBadstatCtlTask); its workData is a FldUnitStatusWork
     s32 aiLevel;                  // 0x184. Level the field AI compares: a party unit's Persona level (datPersonaGetLevelByPcId, raised when it levels up), an enemy unit's mean member level (1000 for enemyKind 3 and the Reaper); K_FldEvent_WillEnemyEngage compares them
     s32 lastLevel;                  // 0x188
@@ -86,7 +86,7 @@ typedef struct FldUnit
     s16 xGrid;                   // 0x194
     s16 zGrid;                   // 0x196
     FldUnitSavedState savedState; // 0x198
-    u8 unk_19d;                  // 0x19d. Not cleared with savedState
+    u8 pad_019d;                  // 0x19d. Not cleared with savedState
     u16 wpnAnimId[5];            // 0x19e. Animation id of each attached weapon model
     u16 charId;                  // 0x1a8
     u16 heldItemId;              // 0x1aa. Item the unit picked up last
@@ -95,7 +95,7 @@ typedef struct FldUnit
     HCdvd* scrCdvd;              // 0x1b0
     void* scrMemory;             // 0x1b4. Copy of the unit's script file (RwCalloc(fileSize) + memcpy of scrCdvd's file memory, freed with the unit); the script memory handed to scrCreateTaskFromScriptMemory / scrCreateTaskFromHeader
     u32 scrSize;                 // 0x1b8
-    u32 unk_1bc;                 // 0x1bc
+    u32 pad_01bc;                 // 0x1bc
 } FldUnit;
 typedef char FldUnitSizeCheck[(sizeof(FldUnit) == 0x1c0) ? 1 : -1];
 
@@ -111,7 +111,7 @@ typedef struct FldReaperWork
 {
     s32 state;     // 0x00
     s32 paused;    // 0x04. Countdown paused (1): written only by K_FldUnit_SetEnemyPopPaused, K_FldUnit_UpdateEnemyPopSchedulerTask returns early while it is 1
-    s32 unk_08;    // 0x08
+    s32 halted;    // 0x08. The scripted-sequence twin of `paused`, written only by K_FldUnit_SetEnemyPopHalted // Provisional name: r2-field logged odd whole-word values (0x15, 0x2e, 0x20015) in Tartarus runs: either its object window followed a freed work block (r4-field read it as misaligned) or a second writer exists outside the setter; `halted` vs `paused` differ only in their callers
     s32 limit;     // 0x0c. Time limit in seconds (0: no limit)
     u32 elapsed;   // 0x10. Frames elapsed
     s32 spawned;   // 0x14
@@ -120,7 +120,7 @@ typedef struct FldReaperWork
 // 12 bytes. Task data of the enemy material animation task (K_FldUnit_CreateEnemyMaterialAnimTask)
 typedef struct FldEnemyMaterialAnimWork
 {
-    s32 unk_00;    // 0x00
+    s32 pad_0000;    // 0x00
     Model* model;  // 0x04. The enemy model whose colour is pulsed
     s32 frame;     // 0x08. 0..0x1e, the phase of the pulse
 } FldEnemyMaterialAnimWork;
@@ -128,7 +128,7 @@ typedef struct FldEnemyMaterialAnimWork
 // 20 bytes. Task data of the status effect task of a party member (K_FldUnit_CreateBadstatCtlTask)
 typedef struct FldUnitStatusWork
 {
-    s32 unk_00;       // 0x00
+    s32 pad_0000;       // 0x00
     FldUnit* unit;    // 0x04
     s32 effectShown;  // 0x08
     void* effect;     // 0x0c. Handle in the Field effect task list

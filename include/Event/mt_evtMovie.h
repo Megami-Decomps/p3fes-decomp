@@ -10,7 +10,7 @@ typedef struct EvtSceneSource EvtSceneSource;
 typedef struct EvtMovieSection
 {
     s32 code;   // 0x00
-    s32 unk04;
+    s32 elementSize; // 0x04. Size of ONE element of the section; a blob section (BMD message, TMX ...) has count 1 and the blob size here
     s32 count;  // 0x08
     s32 offset; // 0x0c. From the start of the file
 } EvtMovieSection;

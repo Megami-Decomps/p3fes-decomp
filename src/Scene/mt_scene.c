@@ -28,7 +28,7 @@ typedef u32 int3;
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
 #endif
 #define CONCAT44_F32(hi,lo) ((((u64)(*(u32 *)&(hi))) << 32) | *(u32 *)&(lo))
-extern RwV3d DAT_006a2dc8;
+extern RwV3d sSegmentHeadingReference;
 
 extern void K_FldEvent_ReleaseTableData(void);
 extern void MT_Scene_DestroyRes(u16 resTypeId);
@@ -1486,7 +1486,7 @@ u32 MT_Scene_GetSegmentHeading(float *start, float *end, float *directionOut, fl
     RwV3d direction;
     RwV3d axis;
 
-    axis = DAT_006a2dc8;
+    axis = sSegmentHeadingReference;
     delta.x = end[0] - start[0];
     delta.y = end[1] - start[1];
     delta.z = end[2] - start[2];

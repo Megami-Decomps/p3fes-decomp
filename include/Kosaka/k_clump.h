@@ -18,7 +18,7 @@ typedef struct KClumpMaterialNode
     u32 transWall;                   // 0x08. 1 when the material carries "per3TrnsWall" user data: the passes queue a node whose colorScale alpha is in (0, 1) for the blend pass
     f32 colorScale[4];               // 0x0c
     u32 kind;                        // 0x1c
-    u8 reserved[8];                  // 0x20
+    u8 pad_0020[8];                  // 0x20
     struct KClumpMaterialNode* next; // 0x28
 } KClumpMaterialNode;
 typedef char KClumpMaterialNodeSizeCheck[(sizeof(KClumpMaterialNode) == 0x2c) ? 1 : -1];

@@ -36,7 +36,7 @@ typedef struct FieldPlaceWork
     void* confirmTask;        // 0x08
     s32 count;                // 0x0c
     u16 resourceId;           // 0x10
-    u8 reserved12[2];
+    u8 pad_0012[2];
     KwlnTask* positionTask;   // 0x14
 } FieldPlaceWork;
 static const KWindowEntryDescriptor sFldPosEditDescriptors[2] = // 00684330

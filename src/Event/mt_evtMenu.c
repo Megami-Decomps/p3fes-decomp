@@ -189,13 +189,18 @@ extern RwV3d gEvtPathOrigin;
 extern RwV3d gEvtPathTarget;
 extern EvtBezierPath gEvtMenuPathBackup; // the path editor's backup copy of gEvtMenuPath
 static u16 sResPickIds[0x1e];
-extern RwV3d DAT_00958890;
-extern RwV3d DAT_009588a0;
+// Provisional name: the name follows the stored role (the window's target vector); the layout and meaning were not independently decoded
+extern RwV3d gEvtWindowTarget;
+// Provisional name: the name follows the stored role (the window's position vector); the layout and meaning were not independently decoded
+extern RwV3d gEvtWindowPosition;
 /* Descriptor tables whose "END" row carries the empty string at 0x7cd44c: no code refers to that string, so a
  * literal in a static table cannot be placed (link_report: ".sdata: no address"); retail's bytes stay. */
-extern const KWindowEntryDescriptor DAT_006a06b0[1];
-extern const KWindowEntryDescriptor DAT_006a06d0[1];
-extern const KWindowEntryDescriptor DAT_006a06f0[1];
+// Provisional name: the name follows the window kind that adds the table (kind 8, MOVE POS); the 32-byte descriptor row was not decoded independently
+extern const KWindowEntryDescriptor gEvtMovePosWindowDescriptors[1];
+// Provisional name: the name follows the window kind that adds the table (kind 12, KUBI EDIT ROT); the 32-byte descriptor row was not decoded independently
+extern const KWindowEntryDescriptor gEvtKubiRotWindowDescriptors[1];
+// Provisional name: the name follows the window kind that adds the table (kind 9, CTL CAM MOVE DIRECT); the 32-byte descriptor row was not decoded independently
+extern const KWindowEntryDescriptor gEvtCameraMoveWindowDescriptors[1];
 extern const KWindowEntryDescriptor gEvtUnitPickWindowDescriptors[2];
 extern u8 *gEvtFieldKindLabels[];
 
@@ -2369,7 +2374,7 @@ s32 evtMenuEditWindowPage(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
 typedef struct EvtMenuResource {
     Resrc base;            // 0x00
     s8 mode;               // 0x100
-    u8 unk_101[3];
+    u8 pad_0101[3];
     union /* tagged: base.resTypeId */ {   // 0x104
         Model* model;      // type 10
         void* effect;      // type 11 and the other effect resources
@@ -4111,7 +4116,7 @@ void evtMenuNodeListDrawRow(s32 column, s32 row, s32 index, EvtEventWork* work)
             else {
                 style = 5;
             }
-            nameRow = work->nodeNameRow + 2;
+            nameRow = work->pageRowBase + 2;
             nameIndex = node->nameIndex;
             if (nameIndex >= 0) {
                 depth = evtMenuLayerDepth(work->layer);
@@ -4452,7 +4457,7 @@ void evtMenuProjectDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu)
                       menu->sceneInfo.fieldMajor, menu->sceneInfo.fieldMinor, menu->sceneInfo.fieldArg2, menu->sceneInfo.fieldArg3);
     }
     else if (index == 10) {
-      flag = menu->sceneInfo.unk_45;
+      flag = menu->sceneInfo.useCounterNo;
       if (flag == 0) {
         depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 10) * 0xc, y, depth, style, "(DONTUSE)");
@@ -4465,7 +4470,7 @@ void evtMenuProjectDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu)
     else if (index == 9) {
       depth = evtMenuLayerDepth(menu->layer);
       evtMenuDrawText((column + 10) * 0xc, y, depth, style, " (%s)",
-                      choices[menu->sceneInfo.unk_44]);
+                      choices[menu->sceneInfo.pcControl]);
     }
     else if (index == 0xb) {
       found = evtCutinGetSequenceCount(menu,&tableCount);
@@ -9216,7 +9221,7 @@ u32 evtMenuOpenPcControlWindow(EvtEventWork* menu)
     window = FUN_001a3ae0(menu->slots.parentWindow, 0xf0, 0x80);
     FUN_001a3dc0(window, descriptors, 1);
     sdkLboxSetRequest(window, 1);
-    value = menu->sceneInfo.unk_44;
+    value = menu->sceneInfo.pcControl;
     field = (int*)FUN_001a41b0(window, 0);
     *field = (int)value;
     return window;
@@ -9280,8 +9285,8 @@ u32 evtMenuOpenEffectMoveWindow(EvtEventWork* menu)
 // FUN_00386110
 void evtMenuGetMovePosWindowVectors(RwV3d** outPosition, RwV3d** outTarget)
 {
-    *outPosition = &DAT_009588a0;
-    *outTarget = &DAT_00958890;
+    *outPosition = &gEvtWindowPosition;
+    *outTarget = &gEvtWindowTarget;
     return;
 }
 
@@ -9292,11 +9297,11 @@ u32 evtMenuOpenMovePosWindow(EvtEventWork* menu, const RwV3d* position, const Rw
 {
     u32 window;
     window = FUN_001a3ae0(menu->slots.parentWindow, 0xaa, 300);
-    FUN_001a3dc0(window, DAT_006a06b0, 1);
+    FUN_001a3dc0(window, gEvtMovePosWindowDescriptors, 1);
     sdkLboxSetRequest(window, 1);
     menu->value16c = 8;
-    DAT_009588a0 = *position;
-    DAT_00958890 = *target;
+    gEvtWindowPosition = *position;
+    gEvtWindowTarget = *target;
     return window;
 }
 
@@ -9305,8 +9310,8 @@ u32 evtMenuOpenMovePosWindow(EvtEventWork* menu, const RwV3d* position, const Rw
 // FUN_00386210
 void evtMenuGetKubiWindowVectors(RwV3d** outPosition, RwV3d** outTarget)
 {
-    *outPosition = &DAT_009588a0;
-    *outTarget = &DAT_00958890;
+    *outPosition = &gEvtWindowPosition;
+    *outTarget = &gEvtWindowTarget;
     return;
 }
 
@@ -9318,11 +9323,11 @@ u32 evtMenuOpenKubiRotWindow(EvtEventWork* menu, const RwV3d* position, const Rw
     u32 window;
 
     window = FUN_001a3ae0(menu->slots.parentWindow, 0xaa, 300);
-    FUN_001a3dc0(window, DAT_006a06d0, 1);
+    FUN_001a3dc0(window, gEvtKubiRotWindowDescriptors, 1);
     sdkLboxSetRequest(window, 1);
     menu->value16c = 0xc;
-    DAT_009588a0 = *position;
-    DAT_00958890 = *target;
+    gEvtWindowPosition = *position;
+    gEvtWindowTarget = *target;
     return window;
 }
 
@@ -9333,7 +9338,7 @@ u32 evtMenuOpenCameraMoveWindow(EvtEventWork* menu)
 {
     u32 window;
     window = FUN_001a3ae0(menu->slots.parentWindow, 0x10, 0x60);
-    FUN_001a3dc0(window, DAT_006a06f0, 1);
+    FUN_001a3dc0(window, gEvtCameraMoveWindowDescriptors, 1);
     sdkLboxSetRequest(window, 1);
     menu->value16c = 9;
     return window;
@@ -9433,7 +9438,7 @@ u32 evtMenuOpenUseCounterWindow(EvtEventWork* menu)
     FUN_001a3dc0(window, descriptors, 1);
     sdkLboxSetRequest(window, 1);
     menu->value16c = 0xb;
-    value = menu->sceneInfo.unk_45;
+    value = menu->sceneInfo.useCounterNo;
     field = (int*)FUN_001a41b0(window, 0);
     *field = value;
     return window;

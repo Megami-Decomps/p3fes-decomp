@@ -15,7 +15,7 @@ typedef struct BmdHeader BmdHeader;
 typedef struct
 {
     u32 contentType;  // 0x00. See enum 'ScrContentType'
-    u32 unk_04;
+    u32 elementSize;  // 0x04. Size of ONE element of the content; a blob content (BMD message, strings) has count 1 and the blob size here
     s32 elementCount; // 0x08
     u32 offset;       // 0x0c. To get the addr of the content: addr = header + header->entry[type].offset
 } ScrContentEntry;
@@ -23,15 +23,15 @@ typedef struct
 // 112 bytes
 typedef struct ScrHeader
 {
-    s32 unk_00;                                    // 0x00
+    s32 pad_0000;                                    // 0x00
     u32 scrSize;                                   // 0x04. size of the .BF file (in bytes)
     char magic[4];                                 // 0x08. "FLW0"
-    u32 unk_0c;
+    u32 pad_000c;
     u32 totalEntries;                              // 0x10
     s16 localIntNum;                               // 0x14
     s16 localFloatNum;                             // 0x16
-    s32 unk_18;                                    // 0x18
-    s32 unk_1c;                                    // 0x1c
+    s32 pad_0018;                                    // 0x18
+    s32 pad_001c;                                    // 0x1c
     ScrContentEntry entries[SCR_CONTENT_TYPE_MAX]; // 0x20
 } ScrHeader;
 
@@ -48,7 +48,7 @@ typedef struct
 {
     char name[24]; // 0x00
     u32 addr;      // 0x18. Offset in bytes from which the label/procedure starts by instructions base address
-    s32 unk_1c;    // 0x1c
+    s32 pad_001c;    // 0x1c
 } ScrLblPrcd;
 
 // 4 bytes

@@ -61,7 +61,7 @@ struct RuntimeControllerWork
     u32 value;
     u8 sourceType;
     u8 sourceFlags;
-    u8 reserved22[2];
+    u8 pad_0022[2];
     f32 scale;
     void* model;
     void* controller;
@@ -96,7 +96,6 @@ extern void func_00491a80(void* manager);
 #include "libc.h"
 #include "rwEngineCalls.h"
 #include "Graphics/Effect/eff_afpack.h"
-extern s32 D_007CE2C0;
 s32 AfPackIsActive(RuntimeListNode* node);
 #include "../src/Graphics/Effect/eff_after_geometry.inc"
 #include "Graphics/Effect/eff_after.h"
@@ -107,7 +106,6 @@ extern HCdvd* K_Fldrc_GetFldPacCdvd(void);
 extern char sHexFormatString;
 extern char sIntPairFormatString;
 static u32 sImageDumpIndex; // 007ce2c4
-extern u32 D_007CDF38;
 extern void* func_004bad50(void* file, const char* path);
 extern void func_00195770(s32 enabled);
 extern void func_004bf540();
@@ -1307,7 +1305,7 @@ void K_VPad_FreeAllFieldTaskNodes(s32 releaseResources)
 
 /* SAVE entry of the field editor: serialises the placed NPC and position nodes (FBN record layout) and reports
  * success. */
-// Provisional name: 'SaveFieldEditorNodes': the tail that writes the buffer out was not re-read; refuses when D_007CE2C0 == 1 or no field is loaded
+// Provisional name: 'SaveFieldEditorNodes': the tail that writes the buffer out was not re-read; refuses when gFldTalkModelSupplied == 1 or no field is loaded
 // FUN_001E2BD0. Serialize and release the active field-transition lists.
 s32 K_VPad_SaveFieldEditorNodes(void)
 {
@@ -1335,7 +1333,7 @@ s32 K_VPad_SaveFieldEditorNodes(void)
     first = heads->resources;
     heads = K_VPad_GetFieldEditorNodes();
     initialSecond = heads->tasks;
-    if (D_007CE2C0 == 1)
+    if (gFldTalkModelSupplied == 1)
     {
         return 0;
     }
@@ -2377,7 +2375,7 @@ void* K_VPad_DumpImageToHost(void* file, const char* name, void* callback)
     void* result;
 
     sprintf(path, "hst:image%d_%d_%d.bmp", sImageDumpIndex, name, callback);
-    D_007CDF38 = 0;
+    gHCdvdArchiveFsReady = 0;
     result = func_004bad50(file, path);
     printf(&sHexFormatString, result);
     return file;
@@ -2411,13 +2409,13 @@ void* K_VPad_RenderCaptureFrame(void* cameraBackup)
     } RuntimeBlock78;
     typedef struct RuntimeCameraState
     {
-        u8 reserved0[0x20];
+        u8 pad_0000[0x20];
         RuntimeBlock40 block20;
-        u8 reserved60[8];
+        u8 pad_0060[8];
         RuntimeBlock8 block68;
-        u8 reserved70[8];
+        u8 pad_0070[8];
         RuntimeBlock8 block78;
-        u8 reserved80[0x14];
+        u8 pad_0080[0x14];
         RuntimeBlock78 block94;
         RuntimeBlock18 block10c;
         RuntimeBlock60 block124;
@@ -2474,17 +2472,17 @@ void K_VPad_CaptureScreenshotToHost(void)
     } RuntimeBlock78;
     typedef struct RuntimeCameraState
     {
-        u8 reserved0[0x20];
+        u8 pad_0000[0x20];
         RuntimeBlock40 block20;
-        u8 reserved60[8];
+        u8 pad_0060[8];
         RuntimeBlock8 block68;
-        u8 reserved70[8];
+        u8 pad_0070[8];
         RuntimeBlock8 block78;
-        u8 reserved80[0x14];
+        u8 pad_0080[0x14];
         RuntimeBlock78 block94;
         RuntimeBlock18 block10c;
         RuntimeBlock60 block124;
-        u8 reserved184[0x0c];
+        u8 pad_0184[0x0c];
     } RuntimeCameraState;
     typedef unsigned int RuntimeU128 __attribute__((mode(TI)));
     typedef union RuntimeCameraSnapshot
@@ -2731,7 +2729,7 @@ void func_001ed0f0(const RuntimeWork* work, s32 channel, f32 amount, RwRGBA* out
 
 typedef struct RuntimePathParams
 {
-    u8 reserved0[8];
+    u8 pad_0000[8];
     u32 firstCount;  // 0x08
     u32 secondCount; // 0x0c
     u32 value;       // 0x10
@@ -2740,7 +2738,7 @@ typedef struct RuntimePathParams
 typedef struct RuntimePathHeader
 {
     const RuntimePathParams* params; // 0x00
-    u8 reserved04[0x44];
+    u8 pad_0004[0x44];
     s16 type;                        // 0x48
 } RuntimePathHeader;
 /* Blanks the vertex colours and positions of a trail's geometry when it is created. */
@@ -3045,7 +3043,7 @@ void AfPackSetColor(RuntimeWork* work, const u8* color)
     typedef struct RuntimeColorWork
     {
         u32 flags;
-        u8 reserved[0x1c];
+        u8 pad_0004[0x1c];
         RuntimeColor color;
     } RuntimeColorWork;
     RuntimeColorWork* colorWork;

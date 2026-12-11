@@ -71,7 +71,8 @@ extern void K_FldFrame_StartFieldAmbience(void);
 extern KwlnTask* K_FldDungeon_CreateTransWallCtlTask(KwlnTask* parent, KwlnTask* collisCtlTask);
 extern KwlnTask* K_Support_CreateSupporterProcTask(KwlnTask* parent);
 extern u32 K_Support_IsSupporterReady(KwlnTask* task);
-extern RwV2d vGpffff95b0;
+// Provisional name: could equally be a literal aggregate {32.0f, 251.0f} in the caller (MWCC keeps such initialisers in small data); the name states the role, not the type
+extern RwV2d sSmapWindowOrigin;
 
 static Field sField; // 00869f60
 
@@ -392,7 +393,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             {
                 work->spawnTask = Y_StParts_CreateKyotoNpcModeReadProcTask(fldRootTask);
             }
-            sField.mapTask = Y_Misc_CreateSmapDrawProcTask(fldRootTask, vGpffff95b0);
+            sField.mapTask = Y_Misc_CreateSmapDrawProcTask(fldRootTask, sSmapWindowOrigin);
             work->state++;
             // fall through
         case 10:
@@ -823,8 +824,8 @@ void K_Field_RequestTransition(KwlnTask* fldRootTask, u16 majorId, u16 minorId, 
     work->transitionMajorId = majorId;
     work->transitionMinorId = minorId;
     work->transitionEntryId = entryId;
-    work->unk_52 = 0;
-    work->unk_54 = 0;
+    work->transitionFieldVariant = 0;
+    work->transitionAltMinorId = 0;
     H_Fade_FadeOut();
     H_Fade_SetType(2);
     work->state = 0x11;

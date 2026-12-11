@@ -16,8 +16,8 @@ struct SceneLightSlot {
     SceneLightVector secondColor;
     SceneLightVector angles;
     SceneLightVector firstColor;
-    f32 unknown38;
-    f32 unknown3c;
+    f32 unused0038;                       // 0x0038. unused: written 7.0f by sceneLightSlotsReset, never read
+    f32 unused003c;                       // 0x003c. unused: written 0.0f by sceneLightSlotsReset, never read
 };
 typedef struct SceneLightSlot SceneLightSlot;
 
@@ -30,7 +30,7 @@ typedef struct EvtLightBurst
     struct EvtMenuRow* entries; // 0x08: count entries of 0x70 bytes
     f32 color0[4];    // 0x0c
     f32 color1[4];    // 0x1c
-    u8 unk_2c[4];     // 0x2c
+    u8 pad_002c[4];     // 0x2c
     u32 table[0x10];  // 0x30
 } EvtLightBurst;
 typedef char EvtLightBurstSizeCheck[(sizeof(EvtLightBurst) == 0x70) ? 1 : -1];
@@ -43,7 +43,7 @@ void evtLightBurstApply(EvtLightBurst* list, const RwRGBAReal* ambient,
 // divides by sits at 0x80.
 typedef struct EvtRenderFrame
 {
-    u8 unk_00[0x80];  // 0x00
+    u8 pad_0000[0x80];  // 0x00
     f32 scale;        // 0x80
 } EvtRenderFrame;
 
@@ -58,9 +58,9 @@ typedef struct EvtRecordTable
 // Custom-event record fields the resource lookup (evtMessageChildGetValue) reads.
 typedef struct EvtCustomRecord
 {
-    u8 unk_00[0x10];  // 0x00
+    u8 unused0000[0x10];                  // 0x0000. unused: filled whole by file-record, never read
     s16 packed;       // 0x10: bits 0-11 = id, bits 12-15 = kind
-    u8 unk_12[3];     // 0x12
+    u8 unused0012[3];                     // 0x0012. unused: filled whole by file-record, never read
     s8 selector;      // 0x15: 1..5 look the id up, 6 is unsupported
 } EvtCustomRecord;
 

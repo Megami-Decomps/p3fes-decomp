@@ -102,7 +102,7 @@ struct RuntimeControllerWork
     u32 value;
     u8 sourceType;
     u8 sourceFlags;
-    u8 reserved22[2];
+    u8 pad_0022[2];
     f32 scale;
     void* model;
     void* controller;

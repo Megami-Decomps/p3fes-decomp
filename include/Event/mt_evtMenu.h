@@ -161,7 +161,7 @@ typedef struct EvtMenuIconDesc
     s32 width;              // 0x08
     s32 height;             // 0x0c
     RwV2d position;         // 0x10: passed by value as H_Cursor_CreateTask's pos
-    u32 unknown18;          // 0x18: not written by the caller
+    u32 pad_0018;          // 0x18: not written by the caller
     PackedRgba color; // 0x1c
 } EvtMenuIconDesc;
 void evtMenuNodeOffsetDrawRow(s32 column, s32 row, s32 page, EvtEventWork* work);

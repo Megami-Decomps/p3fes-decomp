@@ -62,8 +62,6 @@ typedef struct
     u8 padding[0xc];
 } FldEffectResourceWork;
 extern const char gFldAreaNames[][0x1A];
-extern const char D_00679A30[];
-extern const char D_00679A4A[];
 #include "Kosaka/Field/k_encount.h"
 #include "Main/Battle/Data/datUnit.h"
 #include "Main/Battle/Data/datPersona.h"
@@ -1123,9 +1121,9 @@ const char* K_Support_GetCurrentAreaName(void)
     case 0x191:
         return "Arqa ???F";
     case 0x192:
-        return D_00679A30;
+        return gFldAreaNames[72];
     case 0x193:
-        return D_00679A4A;
+        return gFldAreaNames[73];
     default:
         if (datGetScenarioMode() == 0)
         {

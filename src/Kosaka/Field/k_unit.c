@@ -155,7 +155,7 @@ void K_FldUnit_ResetPcModelSlots(void)
 
     for (i = 0; i < FLDUNIT_PC_MAX; i++)
     {
-        gFldUnitsPc[i].unk_44 = 1;
+        gFldUnitsPc[i].ownsModel = 1;
         gFldUnitsPcMdl[i].mdl = NULL;
         gFldUnitsPcMdl[i].type = 0;
         gFldUnitsPcMdl[i].id = 0;
@@ -975,7 +975,7 @@ void K_FldUnit_Destroy(FldUnit* unit)
 
     if (unit->mdl != NULL)
     {
-        if (unit->charId == 0 || unit->unk_44 == 1)
+        if (unit->charId == 0 || unit->ownsModel == 1)
         {
             K_Misc_CreateDelayMdlFreeTask(unit->mdl);
         }
@@ -1109,7 +1109,7 @@ void K_FldUnit_CreatePcUnits(u16 entryId)
         unit->genusBase = &datUnitCreatePc(PC_HERO)->base;
         unit->mdl = K_FldUnit_LoadPcModel(1);
         unit->charId = 1;
-        unit->unk_44 = 0;
+        unit->ownsModel = 0;
         unit->aiLevel = datPersonaGetLevelByPcId(PC_HERO);
         unit->lastLevel = datGetLevel(PC_HERO);
         unit->iconTask = (KwlnTask*)K_Support_CreateFieldIconDrawTask(0, 0, 0x106F);
@@ -1148,7 +1148,7 @@ void K_FldUnit_CreatePcUnits(u16 entryId)
                 unit->genusBase = &datUnitCreatePc(id)->base;
                 unit->mdl = K_FldUnit_LoadPcModel(id);
                 unit->charId = id;
-                unit->unk_44 = 0;
+                unit->ownsModel = 0;
                 unit->aiLevel = datPersonaGetLevelByPcId(id);
                 if (id == 1)
                 {
@@ -1675,7 +1675,7 @@ void K_FldUnit_HidePcModels(void)
         if (K_FldUnit_IsPcActive(i) == 1)
         {
             K_Misc_CreateRmdFadeTask(0, gFldUnitsPc[i].mdl, 0, 1);
-            gFldUnitsPc[i].unk_17c = 0;
+            gFldUnitsPc[i].markerTask = 0;
         }
     }
 }
@@ -1693,7 +1693,7 @@ void K_FldUnit_ShowPcModels(void)
     {
         if (K_FldUnit_IsPcActive(i) == 1)
         {
-            gFldUnitsPc[i].unk_17c = 0;
+            gFldUnitsPc[i].markerTask = 0;
             K_Misc_CreateRmdFadeTask(0, gFldUnitsPc[i].mdl, 0xff, 1);
         }
     }
@@ -1705,7 +1705,7 @@ void K_FldUnit_ShowPcModels(void)
 /* measured: K_FldUnit_ArePcMarkerTasksDone 0 edit instructions with opt_loop_invariants on, 21 without (the unit base is formed once per scan) */
 #pragma opt_loop_invariants on
 /* 1 unless an active party unit still has a live task in unk_17c; finished markers are cleared. */
-// Provisional name: the field unk_17c is a 'Sprite/effect task marker' and nothing in the recovered code stores a task there: 'Fades' is a guess
+// Provisional name: the field markerTask is a 'Sprite/effect task marker' and nothing in the recovered code stores a task there: 'Fades' is a guess
 // FUN_001d1a90
 u32 K_FldUnit_ArePcMarkerTasksDone(void)
 {
@@ -1719,7 +1719,7 @@ u32 K_FldUnit_ArePcMarkerTasksDone(void)
     {
         if (K_FldUnit_IsPcActive(i) == 1)
         {
-            marker = &gFldUnitsPc[i].unk_17c;
+            marker = &gFldUnitsPc[i].markerTask;
             markerValue = *marker;
             if (markerValue == 0)
             {
@@ -1751,7 +1751,7 @@ void K_FldUnit_HideEcModels(void)
     {
         if (K_FldUnit_IsEcActive(i) == 1)
         {
-            gFldUnitsEc[i].unk_17c = 0;
+            gFldUnitsEc[i].markerTask = 0;
             K_Misc_CreateRmdFadeTask(0, gFldUnitsEc[i].mdl, 0, 1);
         }
     }
@@ -1771,7 +1771,7 @@ void K_FldUnit_ShowEcModels(void)
     {
         if (K_FldUnit_IsEcActive(i) == 1)
         {
-            gFldUnitsEc[i].unk_17c = 0;
+            gFldUnitsEc[i].markerTask = 0;
             K_Misc_CreateRmdFadeTask(0, gFldUnitsEc[i].mdl, 0xff, 1);
         }
     }
@@ -1797,7 +1797,7 @@ u32 K_FldUnit_AreEcMarkerTasksDone(void)
     {
         if (K_FldUnit_IsEcActive(i) == 1)
         {
-            marker = &gFldUnitsEc[i].unk_17c;
+            marker = &gFldUnitsEc[i].markerTask;
             markerValue = *marker;
             if (markerValue != 0)
             {
@@ -2413,7 +2413,7 @@ void* K_FldUnit_UpdateEnemyPopSchedulerTask(KwlnTask* task)
     {
         return NULL;
     }
-    if (work->unk_08 == 1)
+    if (work->halted == 1)
     {
         return NULL;
     }
@@ -2566,13 +2566,13 @@ void K_FldUnit_SetEnemyPopPaused(KwlnTask* task, u32 value)
     }
 }
 
-// Provisional name: 'Halted': the word is not a pure flag (trace: the reaper work word 8 holds 0x15 / 0x2e ... in Tartarus); every caller passes 0 or 1 and K_FldUnit_UpdateEnemyPopSchedulerTask returns early while it is 1
+// Provisional name: 'Halted': FldReaperWork.halted is not a pure flag in the Tartarus traces (odd whole-word values: see its field tag); every caller passes 0 or 1 and K_FldUnit_UpdateEnemyPopSchedulerTask returns early while it is 1
 // FUN_001d3810
 void K_FldUnit_SetEnemyPopHalted(KwlnTask* task, u32 value)
 {
     if (task != NULL)
     {
-        ((FldReaperWork*)task->workData)->unk_08 = value;
+        ((FldReaperWork*)task->workData)->halted = value;
     }
 }
 

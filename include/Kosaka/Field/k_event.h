@@ -100,8 +100,8 @@ typedef struct FldEvent
     u32 inputLocked;                // 0x04
     u32 interactionLocked;          // 0x08
     u16 fldHitId;                   // 0x0c. Field hit the hero is interacting with
-    u8 unk_0e[2];
-    u32 unk_10;                     // 0x10
+    u8 pad_000e[2];
+    u32 heroDeathHandled;                     // 0x10 // Provisional name: the role is read from one place (the game-over start): it may be a game-over-started latch more than 'the death was handled'
     ResrcModelChar* heroRes;        // 0x14
     ResrcModelFld* fldHitModel;     // 0x18. Field model the active field hit animates
     ResrcModelNpc* interactableNpc; // 0x1c. Npc the player can currently interact with (in FOV and nearby)
@@ -114,11 +114,11 @@ typedef struct FldEvent
     KwlnTask* campTask;             // 0x68
     HCdvd* sceneCdvd;               // 0x6c. Script file of the next field, loading
     s32 scriptRequest;              // 0x70. Pending field script request: K_VPad_RequestFieldScript(majorId) result, handed to K_VPad_InstallFieldScript and cleared once that returns nonzero (like FldRootWork.scriptRequest)
-    u8 unk_74[0x0c];
+    u8 pad_0074[0x0c];
     FldCameraRuntimeCmr camera;     // 0x80. Saved while a battle runs
     s32 promptShown;                // 0xe0. 1 while an interaction prompt is shown
     s32 bgmId;                      // 0xe4
-    s32 unk_e8;                     // 0xe8
+    s32 swingEffectStarted;                     // 0xe8 // Provisional name: the role rests on two writes and one compare in the Answer swing path of scenario mode 1; whether other scenario modes use the word is unknown
     u32 weaponType;                 // 0xec
     s32 equipmentId;                // 0xf0
     u32 cameraType;                 // 0xf4
@@ -151,6 +151,5 @@ u32 K_FldEvent_IsCharNearHeroBeforeBtl(u32 charId);
 KwlnTask* K_FldEvent_CreateTasks(KwlnTask* fldRootTask);
 void K_FldEvent_SetInputLocked(KwlnTask* fldEventTask, u32 locked);
 void K_FldEvent_SetInteractionLocked(KwlnTask* fldEventTask, u32 locked);
-extern char s__field_script_reserve_xxx_006837af[];
 
 #endif

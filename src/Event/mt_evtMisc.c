@@ -46,7 +46,7 @@ typedef struct MtEvtWeightEntry {
     s32 weight;
 } MtEvtWeightEntry;
 
-extern MtEvtWeightEntry DAT_009589e0[];
+extern MtEvtWeightEntry sEvtWeightedPickEntries[];
 
 
 
@@ -56,7 +56,8 @@ extern EvtRecordTable gEvtChildTemplateTable[];
 extern void FUN_00359380(f32 param_1,void *param_2,int param_3);
 extern int mdlFileDecodePcModelId(u16 param_1,u16 param_2,u32 *param_3,int *param_4);
 extern u32 MT_Scene_SetResActive(int param_1,int param_2);
-extern u32 iGpffffb920;
+// Provisional name: it duplicates EvtLightBurst.count; the release uses the global, so it is a last-created count, not a per-burst one; "LightBurst" is itself a provisional (editor-only) name
+extern u32 sEvtLightBurstRowCount;
 extern u32 gEvtEaseClipboardKind;
 
 f32 evtCommandParamF32(s32 param);
@@ -635,7 +636,7 @@ s32 evtPickWeightedIndex(s32 count, const s32* weights)
     {
         K_Assert("mt_evtMisc.c", 0x42d);
     }
-    entries = DAT_009589e0;
+    entries = sEvtWeightedPickEntries;
     memset(entries, 0, count * sizeof(*entries));
     for (index = 0; index < count; ++index)
     {
@@ -1438,10 +1439,10 @@ EvtLightBurst* evtLightBurstCreate(s32 mode, u16 resId)
     } else if (mode == 3) {
         total = 1;
     } else {
-        iGpffffb920 = 0;
+        sEvtLightBurstRowCount = 0;
         return NULL;
     }
-    iGpffffb920 = total;
+    sEvtLightBurstRowCount = total;
     if (total == 0) {
         return NULL;
     }
@@ -1480,7 +1481,7 @@ EvtLightBurst* evtLightBurstCreate(s32 mode, u16 resId)
         if (res != NULL) {
             evtLightBurstSaveRow(rows, (ResrcMenuPayload*)res, 0);
         } else {
-            size = iGpffffb920 * sizeof(EvtMenuRow);
+            size = sEvtLightBurstRowCount * sizeof(EvtMenuRow);
             RwFree(rows);
             gEvtAllocationPoolBytes[EVT_POOL_MISC] = gEvtAllocationPoolBytes[EVT_POOL_MISC] - size;
             return NULL;
@@ -1670,7 +1671,7 @@ void evtLightBurstRelease(EvtLightBurst *burst)
         table = table + 2;
       } while (0 < pairs);
     }
-    size = iGpffffb920 * 0x70;
+    size = sEvtLightBurstRowCount * 0x70;
     {
       void (**freeFn)(void*) = &rwGlobals.memFuncs.RwFree;
       (*freeFn)(burst->entries);
@@ -1973,8 +1974,8 @@ void evtEditShiftJumpFrames(EvtEventWork* work, s32 from, s32 delta)
                 shiftAuxiliaryFrame(work, &child->payload.h003682f0.jumpZekkoutyou, from, delta);
                 break;
             case EVT_NODE_KIND_COMULVJUMP:
-                shiftAuxiliaryFrame(work, &child->payload.h00368440.half00, from, delta);
-                shiftAuxiliaryFrame(work, &child->payload.h00368440.half02, from, delta);
+                shiftAuxiliaryFrame(work, &child->payload.h00368440.jumpComuLv, from, delta);
+                shiftAuxiliaryFrame(work, &child->payload.h00368440.jumpElse, from, delta);
                 break;
             case EVT_NODE_KIND_RAN_JUMP:
                 shiftAuxiliaryFrame(work, &child->payload.h00368020.jumpFrame0, from, delta);
@@ -2280,8 +2281,8 @@ void sceneLightSlotsReset(void)
         entry->firstColor.y = firstColor;
         entry->firstColor.z = firstColor;
         entry->firstColor.w = 0.0f;
-        entry->unknown38 = unknown38;
-        entry->unknown3c = 0.0f;
+        entry->unused0038 = unknown38;
+        entry->unused003c = 0.0f;
         entry->mode = 0;
         entry->resource = NULL;
     }
@@ -2293,7 +2294,7 @@ void sceneLightSlotsReset(void)
 /* Resource list node: only the intrusive next link at +0xf8 is used here. */
 typedef struct EvtResNode { u16 id; u8 pad02[0xf6]; struct EvtResNode *next; } EvtResNode;
 /* Event work block (only the resource node table is used here). */
-typedef struct EvtMiscWork { u8 unk000[0x870]; RwRGBAReal sceneAmbientColor; RwRGBAReal sceneDirectionalColor; RwMatrix sceneDirectionalMatrix; u8 unk8d0[0x97c - 0x8d0]; s32 nodeCount; EvtResNode **nodeTable; } EvtMiscWork;
+typedef struct EvtMiscWork { u8 pad_0000[0x870]; RwRGBAReal sceneAmbientColor; RwRGBAReal sceneDirectionalColor; RwMatrix sceneDirectionalMatrix; u8 pad_08d0[0x97c - 0x8d0]; s32 nodeCount; EvtResNode **nodeTable; } EvtMiscWork;
 static inline EvtResNode *EvtMiscFindNode(EvtMiscWork *work, u32 id)
 {
   s32 k;

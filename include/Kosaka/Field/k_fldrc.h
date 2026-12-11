@@ -15,7 +15,7 @@ typedef struct FldrcModelRec
     u16 type;     // 0x00. 0 and 2: model, 1: effect
     u16 flags;       // 0x02. Bit 0 pauses the default animation
     u16 resourceId;      // 0x04. per3FieldObjectResid
-    u16 reserved06;
+    u16 pad_0006;
     struct RwFrame* frame; // 0x08
     struct Model* mdl;    // 0x0c. Model (types 0 and 2)
     void* effect;         // 0x10. Effect object (type 1)
@@ -29,7 +29,7 @@ typedef struct FldrcPayload
     char path[0x80];
     HCdvd* request; // 0x80. Pending read, NULL when none
     struct HSfdAsyncEntry* textureReader;    // 0x84
-    u32 reserved88;                          // 0x88
+    u32 pad_0088;                          // 0x88
     u32 worldCount;                           // 0x8c
     struct HSfdAsyncEntry* worldReaders[2];   // 0x90
     u32 clumpCount;                           // 0x98
@@ -42,7 +42,7 @@ typedef char FldrcPayloadSizeCheck[(sizeof(FldrcPayload) == 0x124) ? 1 : -1];
 // 512 bytes. Field lighting/configuration record stored in a field pack.
 typedef struct FldrcFieldConfig
 {
-    u8 reserved00[4];
+    u32 magic;
     u32 version;                // 0x04
     u8 field08[8];              // 0x08
     f32 fogPlane;               // 0x10
@@ -50,7 +50,7 @@ typedef struct FldrcFieldConfig
     f32 farPlane;               // 0x18
     RwRGBAReal color1c;         // 0x1c
     RwRGBAReal color2c;         // 0x2c
-    u8 reserved3c[4];
+    u8 pad_003c[4];
     RwMatrix matrix40;          // 0x40
     RwRGBAReal ambient80;       // 0x80
     RwRGBAReal directional90;   // 0x90
@@ -60,7 +60,7 @@ typedef struct FldrcFieldConfig
     RwV3d resourceColor;        // 0x130
     RwRGBAReal modelAmbient;    // 0x13c
     RwRGBAReal modelDirectional; // 0x14c
-    u8 reserved15c[4];
+    u8 pad_015c[4];
     RwMatrix modelMatrix;       // 0x160
     RwRGBAReal modelSecondDirColor; // 0x1a0
     RwMatrix modelMatrix2;      // 0x1b0
@@ -136,26 +136,28 @@ u32 K_Fldrc_ArePacksLoaded(void);
 
 
 /* The field's HBN effect table: a version word, then a count per record kind (the records follow in this order). */
+/* The record-size words exist only from the version that adds the count: pointExtendedRecordSize needs version >= 0x10001,
+ * lightExtendedRecordSize >= 0x10002, pointLateRecordSize / pointFinalRecordSize >= 0x10003 (older headers are shorter). */
 typedef struct HbnHeader
 {
-    u32 unk_00;
+    u32 magic;        // 0x00. 0x45678901
     u32 version;            // 0x04. 0x10000..0x10003
     u32 lightCount;         // 0x08
-    u8 unk_0c[4];
+    u32 lightRecordSize;  // 0x0c. Size of one record
     u32 pointCount;         // 0x10
-    u8 unk_14[4];
+    u32 pointRecordSize;  // 0x14. Size of one record
     u32 pointAltCount;      // 0x18
-    u8 unk_1c[4];
+    u32 pointAltRecordSize;  // 0x1c. Size of one record
     u32 pointExtraCount;    // 0x20
-    u8 unk_24[4];
+    u32 pointExtraRecordSize;  // 0x24. Size of one record
     u32 pointExtendedCount; // 0x28. Version >= 0x10001
-    u8 unk_2c[4];
+    u32 pointExtendedRecordSize;  // 0x2c. Size of one record
     u32 lightExtendedCount; // 0x30. Version >= 0x10002
-    u8 unk_34[4];
+    u32 lightExtendedRecordSize;  // 0x34. Size of one record
     u32 pointLateCount;     // 0x38. Version >= 0x10003
-    u8 unk_3c[4];
+    u32 pointLateRecordSize;  // 0x3c. Size of one record
     u32 pointFinalCount;    // 0x40. Version >= 0x10003
-    u8 unk_44[4];
+    u32 pointFinalRecordSize;  // 0x44. Size of one record
 } HbnHeader;
 // 0x20 bytes
 typedef struct HbnLight
@@ -172,7 +174,7 @@ typedef struct HbnLight
 typedef struct HbnPoint
 {
     u16 id;          // 0x00. Low 10 bits: resource slot
-    u16 reserved02;  // 0x02
+    u16 pad_0002;  // 0x02
     RwV3d position;  // 0x04
     f32 radius;      // 0x10
 } HbnPoint;

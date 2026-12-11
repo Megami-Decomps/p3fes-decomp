@@ -30,7 +30,6 @@ extern RwCamera* func_004ca090(void);
 extern RwFrame* func_004caf10(void);
 extern RwFrame* func_004cb930(RwFrame* frame);
 
-extern s32 (**D_00882204[])(s32, s32, s32, u8 *, u8 *);
 extern s32 EnableIntc(s32 cause);
 extern s32 RemoveIntcHandler(s32 cause, s32 handle);
 
@@ -46,7 +45,7 @@ typedef struct FldShadowRenderTex
     Model* model;           // 0x10
     void* largestAtomic;    // 0x14. Largest atomic of the shadow model (FldShadowBoundsAccum.largestAtomic from FldShadow_AccumulateAtomicBounds, stored in K_SPipe_UpdateRenderTexForShadowTask next to boundsCenter/boundsRadius); never read. FldShadowRenderTex is declared in both k_shadow.c and k_spipe.c with different splits of 0x1c-0x3b
     f32 projectionDistance; // 0x18
-    u8 unk_1c[0x20];
+    u8 pad_001c[0x20];
     RwTexture* texture;     // 0x3c
     RwRaster* raster;       // 0x40
     RwCamera* camera;       // 0x44
@@ -56,7 +55,7 @@ typedef struct FldShadowRenderTex
         f32* radius;            // 0x4c. Field-shadow radius (RwV3d)
         FldShadowRingWork* ring; // 0x4c. Ring-shadow work
     };
-    u8 unk_50[0x24];
+    u8 pad_0050[0x24];
     RwV3d sourcePosition;   // 0x74
     RwV3d projectionAxis;  // 0x80
 } FldShadowRenderTex;
@@ -78,7 +77,7 @@ static s32 sFldShadowIntcEnableResult; // 007ce13c
 typedef struct FldShadowTriangle
 {
     RwV3d normal;                 // 0x00
-    u8 unk_0c[0x10];              // 0x0c
+    u8 pad_000c[0x10];              // 0x0c
     const RwV3d* vertices[3];     // 0x1c
 } FldShadowTriangle;
 
@@ -95,12 +94,12 @@ typedef struct FldShadowProjectionWork
     u8 vertexBuffer[0x5460];      // 0x0000
     s32 vertexCount;              // 0x5460
     s32 triangleCount;            // 0x5464
-    u8 unk_5468[0x08];            // 0x5468
+    u8 pad_5468[0x08];            // 0x5468
     RwV3d projectionNormal;       // 0x5470
-    u32 unk_547c;                  // 0x547c
+    u32 pad_547c;                  // 0x547c
     RwMatrix projectionMatrix;    // 0x5480
     u8 alpha;                     // 0x54c0
-    u8 unk_54c1[0x03];            // 0x54c1
+    u8 pad_54c1[0x03];            // 0x54c1
     s32 depthAlpha;               // 0x54c4
     s32 flushedTriangles;         // 0x54c8
 } FldShadowProjectionWork;

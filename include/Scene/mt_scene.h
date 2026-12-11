@@ -52,7 +52,7 @@ typedef struct
     u32 shouldSortNpcs;       // 0x1c
     KwlnTask* sceneMngTask;   // 0x20
     KwlnTask* fldFilterTask;  // 0x24
-    u8 unk_28[8];             // 0x28
+    u8 pad_0028[8];             // 0x28
     f32 shakeOffset[2];       // 0x30. Current screen-shake offset
     u32 shakeReserved38;     // Reset with the offset
     u32 shakeReserved3c;     // Reset with the offset

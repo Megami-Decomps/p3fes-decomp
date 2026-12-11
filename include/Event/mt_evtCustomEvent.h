@@ -18,10 +18,10 @@ typedef struct HCdvd HCdvd;
 // (cdvd handle, message window and the freed allocation size); other fields unknown.
 typedef struct EvtCustomWork9BE0
 {
-    u8 unk_00[0xc];
+    u8 pad_0000[0xc];
     HCdvd* cdvd;                 // 0xc
     EvtMessageWindow window;     // 0x10
-    u8 unk_30[0xc];
+    u8 pad_0030[0xc];
 } EvtCustomWork9BE0;
 
 // Parameter-up event (evtCustomEventUpdateParamUdTask): rolls the amount, applies it and shows the old and new level.
@@ -49,10 +49,10 @@ typedef char EvtCustomWorkA560SizeCheck[(sizeof(EvtCustomWorkA560) == 0x5c) ? 1 
 
 typedef struct EvtCustomWorkA840
 {
-    u8 unk_00[0xc];
+    u8 pad_0000[0xc];
     HCdvd* cdvd;                 // 0xc
     EvtMessageWindow window;     // 0x10
-    u8 unk_30[0x8];
+    u8 pad_0030[0x8];
 } EvtCustomWorkA840;
 
 // Two-timing event (evtCustomEventUpdateUwakiHakkakuTask): walks the social links the hero can be caught with, one model and
@@ -84,7 +84,7 @@ struct EvtChildNode;
 
 typedef struct EvtCustomItemChoices
 {
-    u8 unk_00[0x14];
+    u8 unused0000[0x14];                  // 0x0000. unused: filled whole by file-record, never read
     u16 ids[5];                        // 0x14
 } EvtCustomItemChoices;
 
@@ -130,31 +130,31 @@ typedef char EvtCustomWorkCD60SizeCheck[(sizeof(EvtCustomWorkCD60) == 0x6c) ? 1 
 
 typedef struct EvtCustomWorkCFB0
 {
-    u8 unk_00[0xc];
+    u8 pad_0000[0xc];
     HCdvd* cdvd;                 // 0xc
     EvtMessageWindow window;     // 0x10
-    u8 unk_30[0x8];
+    u8 pad_0030[0x8];
 } EvtCustomWorkCFB0;
 
 typedef struct EvtCustomWorkD880
 {
-    u8 unk_00[0xc];
+    u8 pad_0000[0xc];
     HCdvd* cdvd;                 // 0xc
-    u8 unk_10[0x10];
+    u8 pad_0010[0x10];
     EvtMessageWindow window;     // 0x20
 } EvtCustomWorkD880;
 
 typedef struct EvtCustomWorkDB00
 {
-    u8 unk_00[0x10];
+    u8 pad_0000[0x10];
     HCdvd* cdvd;                 // 0x10
     EvtMessageWindow window;     // 0x14
-    u8 unk_34[0x4];
+    u8 pad_0034[0x4];
 } EvtCustomWorkDB00;
 
 typedef struct EvtCustomWorkDD30
 {
-    u8 unk_00[0x10];
+    u8 pad_0000[0x10];
     HCdvd* cdvd;                 // 0x10
     EvtMessageWindow window;     // 0x14
 } EvtCustomWorkDD30;
@@ -181,20 +181,20 @@ typedef struct EvtCustomWorkB830
 {
     s32 phase;                   // 0x000
     u16 resourceId;              // 0x004
-    u8 unk_006[2];
+    u8 pad_0006[2];
     s32 linkCount;               // 0x008
     s32 linkIndex;               // 0x00c
     s32 links[SOCIAL_LINK_COUNT]; // 0x010
-    s32 unk_088;                 // 0x088
-    u8 unk_08c[0x800];           // 0x08c
+    s32 unused0088;                       // 0x0088. unused: written 0 by evtCustomEventUpdateHanDenwaTask phase 0, never read
+    u8 pad_008c[0x800];           // 0x08c
     s16 activeLink;              // 0x88c
-    u8 unk_88e[2];
+    u8 pad_088e[2];
     EvtPMCounter timer;          // 0x890: frame wait (count so far, limit)
     HCdvd* cdvd;                 // 0x898
     EvtMessageWindow window;     // 0x89c
     BmdHeader* messageData;           // 0x8bc
     s32 socialLink;              // 0x8c0
-    u8 unk_8c4[4];
+    u8 pad_08c4[4];
     s32 choice;                  // 0x8c8
     s32 skillCount;              // 0x8cc
     s32 skillIndex;              // 0x8d0
@@ -211,7 +211,7 @@ typedef struct EvtCustomWork9830
     s32 phase;                   // 0x00
     s32 index;                   // 0x04: candidate being shown
     u16 heroResourceId;          // 0x08: the hero's scene resource (from the command)
-    u8 unk_0a[2];
+    u8 pad_000a[2];
     s32 followUp;                // 0x0c: 1 when the link offers its extra line
     ComuSasoiCandidate record;   // 0x10: copy of the candidate being shown
     struct EvtEventWork* event;  // 0x48
@@ -226,7 +226,7 @@ typedef struct EvtCustomWork9830
     EvtPMCounter timer;          // 0x88: frame wait (count so far, limit)
     f32 pathLength;              // 0x90: where the walk-in settles
     u16 resourceId;              // 0x94: the link's scene resource
-    u8 unk_96[2];
+    u8 pad_0096[2];
     struct Model* model;         // 0x98
 } EvtCustomWork9830;
 typedef char EvtCustomWork9830SizeCheck[(sizeof(EvtCustomWork9830) == 0x9c) ? 1 : -1];
@@ -236,7 +236,7 @@ typedef struct EvtCustomMessageTaskWork
 {
     s32 phase;               // 0x00
     u32* config;             // 0x04: config[1] bit 3 = the event has no intro lines
-    u8 unk_08[4];            // 0x08
+    u8 pad_0008[4];            // 0x08
     s32 characterId;         // 0x0c: s16 character id in the low half
     HCdvd* textHandle;       // 0x10
     EvtMessageWindow window; // 0x14
@@ -246,7 +246,7 @@ typedef struct EvtCustomMessageTaskWork
 // The item record a give task hands out; its item id is the halfword at 0x14.
 struct EvtCustomGiveRecord
 {
-    u8 unk_00[0x14];
+    u8 unused0000[0x14];                  // 0x0000. unused: filled whole by file-record, never read
     u16 itemId;  // 0x14
 };
 
@@ -284,7 +284,7 @@ typedef struct EvtCustomMovieTaskWork
 {
     s32 phase;               // 0x00
     u32* config;             // 0x04: config[1] bit 3 = the event has no intro lines
-    u8 unk_08[4];            // 0x08
+    u8 pad_0008[4];            // 0x08
     HCdvd* archive;          // 0x0c: archive request (H_Cdvd_Request)
     struct HSfdAsyncEntry* stream; // 0x10: async message stream request from hsfdAsyncRequest
     void* texture;           // 0x14: texture returned by hsfdAsyncTakeResult, drawn by evtCustomEventDrawGameOverChoices
@@ -298,15 +298,15 @@ typedef struct EvtCustomMovieTaskWork
 typedef struct EvtModelSlot
 {
     u8 flags;        // 0x00: bit 0 = slot has been started
-    u8 unk_01[3];    // 0x01
+    u8 pad_0001[3];    // 0x01
     s32 model;       // 0x04: model handle
-    u8 unk_08[4];    // 0x08
+    u8 pad_0008[4];    // 0x08
 } EvtModelSlot;
 
 // Partial custom-event work layout with the model slot table (evtCustomEventAttachModel).
 typedef struct EvtCustomModelWork
 {
-    u8 unk_000[0x3b4];
+    u8 pad_0000[0x3b4];
     EvtModelSlot slots[5];    // 0x3b4
 } EvtCustomModelWork;
 
@@ -324,12 +324,12 @@ typedef struct EvtCustomDialogTaskWork
 {
     s32 phase;               // 0x00
     EvtEventWork* event;     // 0x04
-    u8 unk_08[4];            // 0x08
+    u8 pad_0008[4];            // 0x08
     HCdvd* textHandle;       // 0x0c
     EvtMessageWindow window; // 0x10
     BmdHeader* messageData;  // 0x30
     s32 dialogId;            // 0x34
-    u8 unk_38[4];            // 0x38
+    u8 pad_0038[4];            // 0x38
 } EvtCustomDialogTaskWork;
 
 // Closes the message window (mt_evtMessage.c).

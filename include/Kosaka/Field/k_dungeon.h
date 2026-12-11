@@ -25,10 +25,10 @@ typedef enum FldDungeonFloorEffect
 typedef struct DungeonPatternCell
 {
     u8 connections; // 0x00. Door bits: 0x10 up, 0x20 left, 0x40 down, 0x80 right
-    u8 unk_01;
-    s16 unk_02;
-    s16 unk_04;
-    s16 unk_06;
+    u8 pad_0001;
+    s16 pad_0002;
+    s16 unused0004;                       // 0x0004. unused: filled whole by file-record, never read
+    s16 unused0006;                       // 0x0006. unused: filled whole by file-record, never read
 } DungeonPatternCell;
 typedef char DungeonPatternCellSizeCheck[(sizeof(DungeonPatternCell) == 8) ? 1 : -1];
 
@@ -48,11 +48,11 @@ typedef char DungeonPatternSizeCheck[(sizeof(DungeonPattern) == 0x56) ? 1 : -1];
 typedef struct DungeonNode
 {
     void* atomic;       // 0x00. RenderWare atomic tested by field-node probes
-    u32 unk_04;         // 0x04
+    u32 pad_0004;         // 0x04
     u32 active;         // 0x08
-    u8 unk_0c[0x0c];
+    u8 pad_000c[0x0c];
     f32 alpha;          // 0x18
-    u32 unk_1c;         // 0x1c
+    u32 pad_001c;         // 0x1c
     KwlnTask* fadeTask; // 0x20. Alpha fade task, NULL when idle
     s32 fadeTimer;      // 0x24. Frames the node has been waiting to fade back in
     struct DungeonNode* next; // 0x28
@@ -63,7 +63,7 @@ typedef char DungeonNodeSizeCheck[(sizeof(DungeonNode) == 0x2c) ? 1 : -1];
 // link of the node it points at, so the list at 0x28 is walked through DungeonNode::next.
 typedef struct DungeonMdlData
 {
-    u8 unk_00[0x08];
+    u8 pad_0000[0x08];
     DungeonNode* list08;    // 0x08
     DungeonNode* list0c;    // 0x0c
     DungeonNode* list10;    // 0x10
@@ -82,7 +82,7 @@ typedef struct DungeonNodeFadeWork
     DungeonNode* node;  // 0x04
     s32 frames;         // 0x08
     f32 goal;           // 0x0c. Target alpha
-    u32 reserved;       // 0x10. Allocation is 0x14 bytes
+    u32 pad_0010;       // 0x10. Allocation is 0x14 bytes
 } DungeonNodeFadeWork;
 typedef char DungeonNodeFadeWorkSizeCheck[(sizeof(DungeonNodeFadeWork) == 0x14) ? 1 : -1];
 
@@ -107,7 +107,7 @@ typedef struct FldDungeon
     u32 currFloor;                      // 0x04
     s32 entryId;                        // 0x08. Entry marker the party arrives at (the creator's third argument, handed to the field root at both floor loads; BeginNextFloor clears it)
     u32 shouldShutdown;                 // 0x0c. Transitions to FLDDUNGEON_STATE_STOP when 1
-    s32 unk_10;                         // 0x10
+    s32 pad_0010;                         // 0x10
     HCdvd* scrCdvd;                     // 0x14
     KwlnTask* fldRootTask;              // 0x18
     KwlnTask* transitionTask;           // 0x1c
@@ -118,7 +118,7 @@ typedef struct FldDungeon
     s32 effectEplSlot;                  // 0x30
     void* scrMemory;                    // 0x34. dungeonat.bf or dungeonat_aegis.bf contents
     u32 scrSize;                        // 0x38. Size of scrMemory in bytes
-    s32 unk_3c;                         // 0x3c
+    s32 pad_003c;                         // 0x3c
 } FldDungeon;
 
 extern KwlnTask* gDungeonTask;

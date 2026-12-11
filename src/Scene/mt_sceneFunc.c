@@ -49,12 +49,14 @@ typedef u32 int3;
 #endif
 extern const RwV3d sSceneFloorNormal __attribute__((aligned(8)));
 /* Axis constants copied by MT_Scene_OffsetPointByRotation. */
-extern const RwV3d DAT_006a2ed8 __attribute__((aligned(8)));
-extern const RwV3d DAT_006a2ee8 __attribute__((aligned(8)));
-extern const RwV3d DAT_006a2ef8 __attribute__((aligned(8)));
-extern const RwV3d DAT_006a2f08 __attribute__((aligned(8)));
-extern const RwV3d DAT_006a2f48;
-extern HCdvd* DAT_0095b000[];
+// Provisional name: `Forward` is the reading of the unrotated vector; the bytes only say +Z
+extern const RwV3d sOffsetPointForward __attribute__((aligned(8)));
+extern const RwV3d sOffsetPointAxisX __attribute__((aligned(8)));
+extern const RwV3d sOffsetPointAxisY __attribute__((aligned(8)));
+extern const RwV3d sOffsetPointAxisZ __attribute__((aligned(8)));
+extern const RwV3d sDirectionYawReference;
+// Provisional name: the name follows the filler and the index; the 25-slot count and the 'icon effect' wording come from the path table, and the object was only seen at boot
+extern HCdvd* gMtSceneIconEffectFiles[];
 
  
 
@@ -1334,8 +1336,8 @@ void MT_Scene_LinkCameraRes(u16 cameraResId, u16 targetResId, f32 distance)
     Resrc* res;
 
     if (RESRC_GET_TYPE(cameraResId) == RESRC_TYPE_07 && (res = MT_Scene_GetRes(cameraResId)) != NULL) {
-        ((ResrcType07*)res)->value10c = targetResId;
-        ((ResrcType07*)res)->value104 = distance;
+        ((ResrcType07*)res)->followResId = targetResId;
+        ((ResrcType07*)res)->followDistance = distance;
     }
 }
 // FUN_003BB400
@@ -1344,8 +1346,8 @@ void MT_Scene_UnlinkCameraRes(u16 cameraResId)
     Resrc* res;
 
     if (RESRC_GET_TYPE(cameraResId) == RESRC_TYPE_07 && (res = MT_Scene_GetRes(cameraResId)) != NULL) {
-        ((ResrcType07*)res)->value10c = 0;
-        ((ResrcType07*)res)->value104 = 0;
+        ((ResrcType07*)res)->followResId = 0;
+        ((ResrcType07*)res)->followDistance = 0;
     }
 }
 /* measured: retail loads the second axis field by field, so propagation stays off and the
@@ -1369,11 +1371,11 @@ void MT_Scene_OffsetPointByRotation(float *input, float scale, float angle_y, fl
   RwMatrix matrix;
   RwV3d *axisPointer;
 
-  axis0 = DAT_006a2ed8;
-  axis1 = DAT_006a2ee8;
+  axis0 = sOffsetPointForward;
+  axis1 = sOffsetPointAxisX;
   axisPointer = &axis2;
-  axis2 = DAT_006a2ef8;
-  axis3 = DAT_006a2f08;
+  axis2 = sOffsetPointAxisY;
+  axis3 = sOffsetPointAxisZ;
 
   matrix.at.z = 1.0f;
   matrix.up.y = 1.0f;
@@ -1416,13 +1418,13 @@ void MT_Scene_GetCameraResPosition(RwV3d *outPosition, ResrcType07* cameraRes, f
 
   base = cameraRes->base.position;
   axis = cameraRes->base.rotation;
-  if (cameraRes->value10c != 0) {
-    linkTarget = MT_Scene_GetRes(cameraRes->value10c);
+  if (cameraRes->followResId != 0) {
+    linkTarget = MT_Scene_GetRes(cameraRes->followResId);
     if (linkTarget != NULL) {
       base.x = linkTarget->position.x;
       base.y = linkTarget->position.y;
       base.z = linkTarget->position.z;
-      distance = cameraRes->value104;
+      distance = cameraRes->followDistance;
       {
         RwMatrix matrix = MT_Scene_BuildResMatrix(&base, &axis);
         direction = matrix.right;
@@ -1590,7 +1592,7 @@ void MT_Scene_GetDirectionYaw(const float* direction, float* angles)
   float length;
   float yaw;
 
-  reference = DAT_006a2f48;
+  reference = sDirectionYawReference;
   length = RwV3dNormalize(&normalized, (const RwV3d*)direction);
   if (length == 0.0f) {
     angles[0] = 0.0f;
@@ -2300,7 +2302,7 @@ void MT_SceneFunc_LoadIconEffects(void)
 
   for (i = 0; i < 0x19; i++) {
     if (gMtSceneIconEffectPaths[i] != NULL) {
-      slot = DAT_0095b000;
+      slot = gMtSceneIconEffectFiles;
       slot[i] = H_Cdvd_Request(gMtSceneIconEffectPaths[i],0);
       H_Cdvd_ReadSync(slot[i]);
     }

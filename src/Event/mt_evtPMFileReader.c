@@ -160,10 +160,10 @@ void* evtPMFileReaderUpdateTask(KwlnTask* task)
             break;
         case 6:
             flag = Comu_FindEventFlag(reader->eventId, reader->variantId);
-            reader->completionFlag = flag;
-            if (reader->completionFlag > 0)
+            reader->eventFlag = flag;
+            if (reader->eventFlag > 0)
             {
-                datSetFlagOn(reader->completionFlag);
+                datSetFlagOn(reader->eventFlag);
             }
             reader->state = 7;
             printf("end PMFileReader\n");
@@ -183,9 +183,9 @@ void evtPMFileReaderDestroyTask(KwlnTask* task)
     EvtPMReaderWork* reader;
 
     reader = dds3GetProcessWorkData(task);
-    if (reader->completionFlag > 0)
+    if (reader->eventFlag > 0)
     {
-        datClearFlag(reader->completionFlag);
+        datClearFlag(reader->eventFlag);
     }
     if (reader->dirA != NULL)
     {

@@ -1275,7 +1275,8 @@ void K_FldEvent_PlaceExtraPartyInHeroCell(BtlStartInfo* startInfo)
 #pragma pop
 
 extern u32 gFldEventInputLocked;
-extern s32 D_007CE210;
+// Provisional name: the debug purpose is inferred from the unreachable branch (nothing sets it); extern in k_event.c only, so a static (sFld...) is possible
+extern s32 gFldDebugInstantKill;
 extern void* gFldObjScrMemory;
 extern s32 gFldObjScrSize;
 static s32 sFldEventGameOverTimer; // 007ce27c. Frames since the battle was lost: cleared when FLG_HERO_DIED is set, counted to 90 (Y_TimeLimit_Stop every tick) before the died-in-Tartarus script
@@ -1462,7 +1463,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
     work = (FldEvent*)fldEventTask->workData;
     attackPending = 0;
     K_FldEvent_SetInputLocked(K_Field_Get()->eventTask, gFldEventInputLocked);
-    if (work->eventType > 0 && work->battleTask == NULL && Y_TimeLimit_GetSeconds() == 0 && work->unk_10 == 0) {
+    if (work->eventType > 0 && work->battleTask == NULL && Y_TimeLimit_GetSeconds() == 0 && work->heroDeathHandled == 0) {
         H_Snd_StopChannelNow(3, 0);
         mtMiscPlayEventAdx(0, 0x87, 3);
         H_Fade_FadeOut();
@@ -1477,7 +1478,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
         }
         datSetFlag(FLG_HERO_DIED, 1);
         work->eventType = FLDEVENT_TYPE_HERO_DIED_FADE;
-        work->unk_10 = 1;
+        work->heroDeathHandled = 1;
     }
     if (work->resumeTimer == 0) {
         Y_StParts_SetEnemiesDetectDisabled(0);
@@ -1570,18 +1571,18 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                 }
                 fclMiscCancelActiveMessage();
                 func_003c8f20();
-                if (K_Field_Get()->unk_10d4[0] != NULL) {
+                if (K_Field_Get()->unitTasksPc[0] != NULL) {
                     s32 taskIndex;
                     s32 subIndex;
 
                     for (taskIndex = 0; taskIndex < 4; taskIndex++) {
-                        kwlnTaskDestroyWithHierarchy(K_Field_Get()->unk_10d4[taskIndex]);
-                        K_Field_Get()->unk_10d4[taskIndex] = NULL;
+                        kwlnTaskDestroyWithHierarchy(K_Field_Get()->unitTasksPc[taskIndex]);
+                        K_Field_Get()->unitTasksPc[taskIndex] = NULL;
                     }
                     for (subIndex = 0; subIndex < 0x18; subIndex++) {
-                        if (K_Field_Get()->unk_10e4[subIndex] != NULL) {
-                            kwlnTaskDestroyWithHierarchy(K_Field_Get()->unk_10e4[subIndex]);
-                            K_Field_Get()->unk_10e4[subIndex] = NULL;
+                        if (K_Field_Get()->unitTasksEc[subIndex] != NULL) {
+                            kwlnTaskDestroyWithHierarchy(K_Field_Get()->unitTasksEc[subIndex]);
+                            K_Field_Get()->unitTasksEc[subIndex] = NULL;
                         }
                     }
                 }
@@ -1986,7 +1987,7 @@ swing:
                     K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                     if (datGetScenarioMode() == 1) {
                         mdlAnimSetSpeed(gFldUnitsPc[0].mdl, 0, 2.0f);
-                        work->unk_e8 = 0;
+                        work->swingEffectStarted = 0;
                     }
                     mdlAnimSet(gFldUnitsPc[0].mdl, 0, 4, 0, 0x20);
                     work->weaponType = datCalcGetHeldWeaponType(gFldUnitsPc[0].genusBase->unit) & 0xff;
@@ -2155,10 +2156,10 @@ swing:
             swingAt.z *= work->lungeStep;
             mdlTranslate(gFldUnitsPc[0].mdl, &swingAt, rwCOMBINEPOSTCONCAT);
         }
-        if (datGetScenarioMode() == 1 && work->unk_e8 == 0) {
+        if (datGetScenarioMode() == 1 && work->swingEffectStarted == 0) {
             if ((f32)frame > 20.0f) {
                 sdkSndStartStream(HSND_BANK_BATTLE_SE, 9, 2, 0xc);
-                work->unk_e8 = 1;
+                work->swingEffectStarted = 1;
                 if (mdlGetHelperMatrix(gFldUnitsPc[0].mdl->attachedWpns[0].wpnMdl, 0x12c, &weaponMatrix) != 0) {
                     hitHandle = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_AEGIS_MAZ], &weaponMatrix.pos);
                     K_FldFrame_SetEplSlotMatrix(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_AEGIS_MAZ], hitHandle, &weaponMatrix);
@@ -2187,7 +2188,7 @@ swing:
             }
             work->target = unit;
             if (unit != NULL) {
-                if (D_007CE210 == 0) {
+                if (gFldDebugInstantKill == 0) {
                     K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 1);
                     Y_StParts_SetEnemiesPaused(1);
                     Y_Misc_SetFollowersPausedExcept(0, 1);
@@ -2357,18 +2358,18 @@ swing:
             datSetFlag(FLG_TARTARUS_TUTORIAL_SHADOW_4, 0);
             break;
         }
-        if (K_Field_Get()->unk_10d4[0] != NULL) {
+        if (K_Field_Get()->unitTasksPc[0] != NULL) {
             s32 taskIndex;
             s32 subIndex;
 
             for (taskIndex = 0; taskIndex < 4; taskIndex++) {
-                kwlnTaskDestroyWithHierarchy(K_Field_Get()->unk_10d4[taskIndex]);
-                K_Field_Get()->unk_10d4[taskIndex] = NULL;
+                kwlnTaskDestroyWithHierarchy(K_Field_Get()->unitTasksPc[taskIndex]);
+                K_Field_Get()->unitTasksPc[taskIndex] = NULL;
             }
             for (subIndex = 0; subIndex < 0x18; subIndex++) {
-                if (K_Field_Get()->unk_10e4[subIndex] != NULL) {
-                    kwlnTaskDestroyWithHierarchy(K_Field_Get()->unk_10e4[subIndex]);
-                    K_Field_Get()->unk_10e4[subIndex] = NULL;
+                if (K_Field_Get()->unitTasksEc[subIndex] != NULL) {
+                    kwlnTaskDestroyWithHierarchy(K_Field_Get()->unitTasksEc[subIndex]);
+                    K_Field_Get()->unitTasksEc[subIndex] = NULL;
                 }
             }
         }

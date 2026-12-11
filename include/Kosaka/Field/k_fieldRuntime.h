@@ -19,11 +19,11 @@ struct FieldRuntimeResourceNode
     u8 flags;                           // 0x0b
     f32 collisionRadius;                // 0x0c: radius of the collision sphere (COLLIS RADIUS)
     u32 value;                          // 0x10
-    u8 reserved14[0x0c];
+    u8 pad_0014[0x0c];
     RwMatrix matrix;                    // 0x20
     u8 shadowType;                      // 0x60: shadow type given to MT_Scene_CreateResModelNpc (SHADOW TYPE)
     u8 sourceType;                      // 0x61
-    u8 reserved62[2];
+    u8 pad_0062[2];
     f32 shadowRadius;                   // 0x64: radius of the shadow (SHADOW RADIUS)
     FieldRuntimeResourceNode* previous; // 0x68
     FieldRuntimeResourceNode* next;     // 0x6c
@@ -33,13 +33,13 @@ struct FieldRuntimeResourceNode
 struct FieldRuntimeTaskNode
 {
     void* task;                     // 0x00
-    u8 reserved04[0x0c];
+    u8 pad_0004[0x0c];
     RwMatrix matrix;                // 0x10
     u16 resourceId;                 // 0x50
-    u8 reserved52[2];
+    u8 pad_0052[2];
     FieldRuntimeTaskNode* previous; // 0x54
     FieldRuntimeTaskNode* next;     // 0x58
-    u8 reserved5c[4];
+    u8 pad_005c[4];
 };
 
 /* The two list heads of the field editor's runtime nodes (one object, k_vpad.c's sFieldRuntimeLists). */

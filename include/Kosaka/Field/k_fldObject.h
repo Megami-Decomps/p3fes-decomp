@@ -8,9 +8,9 @@
 // 12 bytes. Descriptor the script object points at (0x11c)
 typedef struct FldObjectWork
 {
-    u8 unk_00[0x02];
+    u8 pad_0000[0x02];
     u16 type;      // 0x02. 4021: special, < 4000: equipment id, 4000-4999: item id, >= 5000: other
-    u8 unk_04;
+    u8 pad_0004;
     u8 variant;    // 0x05. Equipment variant (0: none)
     u8 count;      // 0x06. Quantity added to the inventory
     u8 flags;      // 0x07. Bit 0: active
@@ -26,7 +26,7 @@ typedef struct FldObject
     u32 active;             // 0x00
     u32 triggered;          // 0x04
     u16 resTypeId;          // 0x08. Resource created for the object
-    u8 unk_0a[0x02];
+    u8 pad_000a[0x02];
     ResrcVecParam spawn;    // 0x0c. Copy of the spawn marker resource
     FldObjectWork* work;    // 0x11c
     DatEquipment equipment; // 0x120. Equipment record handed out for equipment-type objects

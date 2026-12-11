@@ -29,22 +29,21 @@ extern void K_FldShadow_SetRingRadius(KwlnTask* renderTexTask, f32 radius);
 /* Cross-unit split: the owner (src/Scene/mt_scene.c) defines the second parameter as u8, the caller here sees an int:
  * K_FldFBN_PlaceNpcModels narrows its byte local itself (`andi $a1,$s0,0xFF` at 0x001e3ac8), which it does not do for a u8
  * parameter. Only that call uses it. */
-/* Set while the talk tables supplied a model (K_VPad_SaveFieldEditorNodes in k_vpad.c reads it). */
-extern s32 D_007CE2C0;
 extern KwlnTask* K_Support_CreateFieldIconDrawTask(KwlnTask* parent, u32 kind, u32 priority);
 extern void K_Support_SetFieldIconModel(KwlnTask* task, Model* model);
 extern void K_Support_SetFieldIconVisible(KwlnTask* task, u32 visible);
 extern u32 datGetFlag(s32 bit);
 /* Header of a field NPC placement file (.FBN): `recordSize`-byte records, shaped like FieldRuntimeResourceNode, follow
- * it. Files up to version 0x10000 have no shadow byte in the record. */
+ * it. Files up to version 0x10000 have no shadow byte in the record. K_VPad_SaveFieldEditorNodes (k_vpad.c, RuntimeSerializedHeader)
+ * writes the same 24-byte header: magic 0x12345678, version 0x10001, firstCount / firstSize, secondCount / secondSize. */
 typedef struct FieldNpcFileHeader
 {
-    u32 unk_00;
+    u32 magic;
     u32 version;     // 0x04
     u32 recordCount; // 0x08
     u32 recordSize;  // 0x0c
     u32 markerCount; // 0x10. Position-marker records (FieldRuntimeTaskNode) after the NPC records
-    u8 unk_14[4];
+    u32 markerRecordSize;
     u8 records[1];   // 0x18
 } FieldNpcFileHeader;
 /* 1: the virtual NPC records get the editor's placeholder model; 0 (the game): the talk tables supply their models.
@@ -144,7 +143,7 @@ static inline void FbnCreateModels(void* file)
                         {
                             if (talkA->areaId != 0 || talkA->roomId != 0)
                             {
-                                D_007CE2C0 = 1;
+                                gFldTalkModelSupplied = 1;
                                 K_Field_Get()->models[count] = mdlCreateAndResolvePath(talkA->areaId, talkA->roomId, 0);
                                 K_Field_Get()->modelMeta[count].sourceType = 1;
                                 K_Field_Get()->modelMeta[count].source = talkA;
@@ -172,7 +171,7 @@ static inline void FbnCreateModels(void* file)
                     {
                         if (talkB->areaId != 0 || talkB->roomId != 0)
                         {
-                            D_007CE2C0 = 1;
+                            gFldTalkModelSupplied = 1;
                             K_Field_Get()->models[count] = mdlCreateAndResolvePath(talkB->areaId, talkB->roomId, 0);
                             K_Field_Get()->modelMeta[count].sourceType = 2;
                             K_Field_Get()->modelMeta[count].source = talkB;
@@ -208,7 +207,7 @@ u32 K_FldFBN_StartNpcModels(HCdvd* request, void** outFile, u16 majorId, u16 min
     u32 fileSize;
     FieldNpcFileHeader* header;
 
-    D_007CE2C0 = 0;
+    gFldTalkModelSupplied = 0;
     if (request == NULL)
     {
         return 1;

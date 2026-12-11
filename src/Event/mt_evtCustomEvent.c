@@ -40,7 +40,8 @@ typedef u32 int3;
 
 extern const char* sParamUpDownStatNames[];
 static RwRGBA sMovieBaseColor = {255, 255, 255, 255};
-extern u32 DAT_007ce618;
+// Provisional name: the name word 'gEvtDebugKeysEnabled' (role read from the single reader; no string or table witness)
+extern u32 gEvtDebugKeysEnabled;
  
 /* W419 typed-return probe: evtCustomEventStart nd 736 -> 317, object 1332 -> 1336. */
 extern u32 MT_Scene_ChangeResMotionById(u16 resId, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed);
@@ -1082,7 +1083,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
     } else {
       work->cdvd = H_Cdvd_Request("event/sys/handen.pak", 1);
       work->phase = 1;
-      work->unk_088 = 0;
+      work->unused0088 = 0;
     }
     break;
   case 1: {
@@ -2725,7 +2726,7 @@ u32 evtCustomEventStart(EvtEventWork* event, EvtChildNode* child)
     event->flags |= EVT_FLAG_CUSTOM_EVENT;
     return 1;
 }
-// Provisional name: 'DebugKeys': nothing writes DAT_007ce618; the name rests on its uses gating pause / metrics / exit shortcuts in play mode
+// Provisional name: 'DebugKeys': nothing writes gEvtDebugKeysEnabled; the name rests on its uses gating pause / metrics / exit shortcuts in play mode
 // FUN_0039e6f0
 
 
@@ -2735,7 +2736,7 @@ u32 evtIsDebugKeysEnabled(void)
 
 {
 
-  return DAT_007ce618;
+  return gEvtDebugKeysEnabled;
 
 }
 // W414 direct element-index loop probes raised evtCustomEventLoadAttachModelList nd17 -> nd37; retained cached entries form.
@@ -2774,8 +2775,8 @@ void evtCustomEventLoadAttachModelList(EvtEventWork *work)
     if (entryCount >= 10) {
       break;
     }
-    resourceData = customData->primary->image + record->unk_10;
-    value = record->unk_14;
+    resourceData = customData->primary->image + record->imageOffset;
+    value = record->dataSize;
     listId = entryCount + 30000;
     idSlot = &work->list1.ids[entryCount];
     *idSlot = listId;
@@ -2895,8 +2896,8 @@ void evtCustomEventLoadPackModelList(EvtEventWork *work)
     if (entryCount >= 5) {
       break;
     }
-    resourceData = customData->primary->image + record->unk_10;
-    value = record->unk_14;
+    resourceData = customData->primary->image + record->imageOffset;
+    value = record->dataSize;
     listId = entryCount + 31000;
     idSlot = &output->ids[entryCount];
     *idSlot = listId;

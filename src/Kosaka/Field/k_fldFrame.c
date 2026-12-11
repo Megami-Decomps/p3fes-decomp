@@ -41,8 +41,7 @@ void K_FldFrame_CollisSphereSetDrawEnabled(KwlnTask* collisSphereTask, u32 drawE
 
 typedef struct FldFrameResourceCollision
 {
-    void* unk_00;
-    void* unk_04;
+    u8 pad_0000[8];
     void* collisionWorld;
 } FldFrameResourceCollision;
 
@@ -55,16 +54,16 @@ typedef struct FldFrameTriangle
 } FldFrameTriangle;
 typedef struct FldFrameGeometry
 {
-    u8 unk_00[0x08];
+    u8 pad_0000[0x08];
     u32 flags;                 // 0x08
-    u8 unk_0c[0x14];
+    u8 pad_000c[0x14];
     void** materials;          // 0x20
-    u8 unk_24[0x08];
+    u8 pad_0024[0x08];
     FldFrameTriangle* triangles; // 0x2c
 } FldFrameGeometry;
 typedef struct FldFrameAtomic
 {
-    u8 unk_00[0x18];
+    u8 pad_0000[0x18];
     FldFrameGeometry* geometry; // 0x18
 } FldFrameAtomic;
 
@@ -82,7 +81,7 @@ typedef struct FldFrameAtomicQuery
 {
     FldFrameAtomicOutput* output;
     RpIntersection intersection; // 0x04
-    u8 reserved[0x10];
+    u8 pad_0020[0x10];
     void* atomic;               // 0x30
 } FldFrameAtomicQuery;
 typedef char FldFrameAtomicQuerySizeCheck[(sizeof(FldFrameAtomicQuery) == 0x34) ? 1 : -1];
@@ -147,7 +146,7 @@ typedef struct FldFrameMoveWork
     s32 frameCount;
     f32 frameRemainder;
     s32 pendingPointCount;
-    u8 reserved_4dc[4];
+    u8 pad_04dc[4];
     FldFramePendingPoint pendingPoints[8]; // 0x4e0
 } FldFrameMoveWork;
 typedef char FldFrameMoveWorkSizeCheck[(sizeof(FldFrameMoveWork) == 0x5a0) ? 1 : -1];
@@ -160,7 +159,7 @@ extern void K_Draw_SetPositionPos(KwlnTask* task, const RwV3d* position);
 typedef struct FldFrameCollisionTriangle
 {
     RwV3d normal;
-    u8 reserved[16];
+    u8 pad_000c[16];
     const RwV3d* vertices[3];
 } FldFrameCollisionTriangle;
 /* PS2 RenderWare rpcollis.h: collision callbacks retain the distance argument
@@ -195,7 +194,7 @@ typedef struct FldFrameCollisionCollector
 typedef struct FldFrameResourceSet
 {
     u32 count;
-    u32 reserved;
+    u32 pad_0004;
     void* items[64];
 } FldFrameResourceSet;
 typedef struct FldFrameResourceQuery
@@ -209,22 +208,22 @@ typedef struct FldFrameResourceQuery
 typedef struct FldFrameResourceTable
 {
     u32 count;
-    u8 reserved[4];
+    u8 pad_0004[4];
     void* items[64];
 } FldFrameResourceTable;
 typedef struct FldFrameMaterialWork
 {
-    u8 reserved_00[8];
+    u8 pad_0000[8];
     u32 flags;
-    u8 reserved_0c[0x14];
+    u8 pad_000c[0x14];
     void* items;
     u32 itemCount;
-    u8 reserved_28[4];
+    u8 pad_0028[4];
     void* indices;
 } FldFrameMaterialWork;
 typedef struct FldFrameMaterialLink
 {
-    u8 reserved_00[0x18];
+    u8 pad_0000[0x18];
     FldFrameMaterialWork* work;
 } FldFrameMaterialLink;
 typedef struct FldFrameMaterialSet
@@ -235,7 +234,7 @@ typedef struct FldFrameMaterialSet
 } FldFrameMaterialSet;
 typedef struct FldFrameMaterialIndex
 {
-    u8 reserved_00[6];
+    u8 pad_0000[6];
     u16 value;
 } FldFrameMaterialIndex;
 static const char sFldFrameMaterialName[] = "per3TrnsWall";
@@ -259,17 +258,17 @@ void* FldFrame_SphereAtomicCallback(void* collisionWorld, void* state);
 typedef void* (*KClumpCallback)(void* object, void* data);
 typedef struct FldFrameRenderable
 {
-    u8 unk_00[0x48];
+    u8 pad_0000[0x48];
     void (*renderCallBack)(void* object); // 0x48. RpAtomic render callback
 } FldFrameRenderable;
 typedef struct KClumpContainer
 {
-    u8 reserved[0x18];
+    u8 pad_0000[0x18];
     void* resources;     // 0x18
 } KClumpContainer;
 typedef struct KClumpResourceList
 {
-    u8 reserved[0x20];
+    u8 pad_0000[0x20];
     void** materials;     // 0x20
     u32 count;            // 0x24
 } KClumpResourceList;
@@ -2426,7 +2425,7 @@ void K_FldFrame_FindTransWallsInClump(RpClump* collisionWorld, const RwSphere* s
         RwLine line;
         u32 directionMode;
         RwSphere sphere;
-        u32 reserved;
+        u32 pad_0030;
     } resources;
 
     memset(&resources, 0, sizeof(resources));
@@ -2633,7 +2632,7 @@ KwlnTask* K_FldFrame_CreateCtlTask(KwlnTask* parent, u32 resTypeId, s32 unused, 
     ctl->state = COLLISCTL_STATE_NOTDIRTY;
     ctl->resTypeId = resTypeId;
     ctl->sphereCollisRadius = sphereCollisRadius;
-    ctl->unk_24 = 0;
+    ctl->unused0024 = 0;
 
     if (RESRC_GET_TYPE(resTypeId) == RESRC_TYPE_MODELCHAR)
     {

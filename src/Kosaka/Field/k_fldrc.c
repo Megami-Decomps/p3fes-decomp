@@ -43,7 +43,7 @@ typedef u64 undefined8;
 // Light parameter block with an RGB value at 0x0c
 typedef struct FldrcLightParam
 {
-    u8 unk_00[0x0c];
+    u8 pad_0000[0x0c];
     RwV3d color; // 0x0c
 } FldrcLightParam;
 // 12 bytes. Task data of the field script loader task
@@ -71,7 +71,6 @@ extern void FUN_004932c0();
 extern u32 FUN_0049a290();
 extern u32 FUN_0049a7c0();
 static const RwV3d sFldrcUpAxis = { 0.0f, 1.0f, 0.0f }; // 00678f68
-extern s32 iGpffffb470;
 
 static HCdvd* sFldFpcCdvd; // 007ce160. "field/pack/f%03d_%03d.fpc"
 static HCdvd* sFldPacCdvd; // 007ce15c. "field/pack/f%03d_%03d.pac"
@@ -897,7 +896,7 @@ void* FldRc_CreateResource(s16 majorId, s16 minorId)
     char path[40];
     char token[8];
 
-    if (iGpffffb470 == 0)
+    if (sFldFpcCdvd == NULL)
     {
         strcpy(path, "field/model/f");
     }
@@ -1026,7 +1025,7 @@ u32 FldRc_IsPayloadLoaded(FldrcRes* resource)
     {
         return true;
     }
-    if (iGpffffb470 == 0)
+    if (sFldFpcCdvd == NULL)
     {
         return H_Cdvd_IsFileLoaded(payload->request) != 0;
     }
@@ -1216,7 +1215,7 @@ u32 FldRc_PollPayloadReaders(FldrcRes* res)
         if ((res->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD) == 0 && res->entryCount == 0) {
             res->flags |= 0x20000000;
         }
-        if (iGpffffb470 == 0) {
+        if (sFldFpcCdvd == NULL) {
             H_Cdvd_Destroy(res->payload->request);
         }
         res->colorA.x = 1.0f;

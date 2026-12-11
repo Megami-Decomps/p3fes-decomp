@@ -16,7 +16,7 @@ typedef struct EvtPMReaderWork
     u32 eventId;                // 0x0c
     u32 variantId;              // 0x10
     s32 subVariantId;           // 0x14. Third key of the Comu_FindEventCue lookup (ComuLookupRow.subVariant); the cutin events read it as their sequence index
-    u16 completionFlag;         // 0x18
+    u16 eventFlag;         // 0x18 // Provisional name: it is an event-active flag raised while the event's files are loaded, not a completion flag; eventFlag is vague (the reviewer suggested eventActiveFlag)
     u8 pad_1a[2];               // 0x1a
     HCdvd* dirA;                // 0x1c
     HCdvd* dirB;                // 0x20

@@ -31,37 +31,37 @@
 typedef struct YLmapProcWork
 {
     s32 state;              /* 0x00 */
-    u8 reserved04[0xc];     /* 0x04 */
-    u8 unk_10;              /* 0x10 */
-    u8 unk_11;              /* 0x11 */
-    u8 reserved12[0x26];    /* 0x12 */
+    u8 pad_0004[0xc];     /* 0x04 */
+    u8 unused0010;                        /* 0x0010. unused: written 1 by Y_Misc_CreateLmapProcTask, never read */
+    u8 unused0011;                        /* 0x0011. unused: written 6 (2 when param[3] == 2) by Y_Misc_CreateLmapProcTask, never read */
+    u8 pad_0012[0x26];    /* 0x12 */
     s8 param[4];            /* 0x38 the four byte arguments of the creator */
     s8 location;            /* 0x3c the lmap location the menu and the map show */
-    u8 reserved3d[3];       /* 0x3d */
+    u8 pad_003d[3];       /* 0x3d */
     KwlnTask* menuTask;     /* 0x40 the lmap menu task */
-    u8 reserved44[0x18];    /* 0x44 */
+    u8 pad_0044[0x18];    /* 0x44 */
     KwlnTask* scriptTask;   /* 0x5c task created from the lmap script */
     HCdvd* scriptRequest;   /* 0x60 */
     u32 scriptSize;         /* 0x64 */
     void* scriptBuffer;     /* 0x68 copy of the script, released with the task */
-    u8 reserved6c[4];       /* 0x6c */
+    u8 pad_006c[4];       /* 0x6c */
     HCdvd* dataRequest;     /* 0x70 request of lmap/lmap_dat */
-    u8 reserved74[0x1c];    /* 0x74 */
+    u8 pad_0074[0x1c];    /* 0x74 */
     KwlnTask* mapTask;      /* 0x90 the lmap map task */
-    u8 reserved94[8];       /* 0x94 */
+    u8 pad_0094[8];       /* 0x94 */
 } YLmapProcWork;
 
 /* Work of a boxfill sprite task: four vertex colours, a rectangle, a depth and a position (400 bytes). */
 typedef struct YBoxFillWork
 {
     s8 state;               /* 0x000 */
-    u8 reserved01[0xf];     /* 0x001 */
+    u8 pad_0001[0xf];     /* 0x001 */
     RwIm2DVertex vertex[4]; /* 0x010 */
     YajimaColor color[4];   /* 0x110 */
     YSpriteRect rect;       /* 0x120 */
     f32 depth;              /* 0x130 */
     YajimaVec2 position;    /* 0x134 */
-    s16 unk_13c;            /* 0x13c */
+    s16 unused013c;                       /* 0x013c. unused: written 0 by Y_Misc_CreateBoxfillProcTask, never read */
     s8 shown;               /* 0x13e */
 } YBoxFillWork;
 
@@ -69,45 +69,45 @@ typedef struct YBoxFillWork
 typedef struct YLmapMenuEntry
 {
     u16 value;              /* 0x00 */
-    u16 reserved02[2];      /* 0x02 */
+    u16 pad_0002[2];      /* 0x02 */
 } YLmapMenuEntry;
 
 /* Three halfwords of eased animation state per slot: the second counts the frames of the current ease. */
 typedef struct YLmapMenuAnim
 {
-    s16 unk_00;             /* 0x00 */
+    s16 unused0000;                       /* 0x0000. unused: zeroed with the slot ease records by Y_Misc_UpdateLMapMenuProcTask, never read */
     s16 frame;              /* 0x02 */
-    s16 unk_04;             /* 0x04 */
+    s16 unused0004;                       /* 0x0004. unused: zeroed with the slot ease records by Y_Misc_UpdateLMapMenuProcTask, never read */
 } YLmapMenuAnim;
 
 /* Work of the lmap menu task: a state byte, six-byte entries, a count, the entry ids and the selected entry (0x1c4 bytes). */
 typedef struct YLmapMenuWork
 {
     s8 state;                   /* 0x00 */
-    u8 reserved01[0x51];        /* 0x01 */
+    u8 pad_0001[0x51];        /* 0x01 */
     YLmapMenuEntry entry[5];    /* 0x52 the value of a sixth entry is at 0x70 (its tail overlaps slotCell[0]) */
-    u8 reserved70[4];           /* 0x70 */
+    u8 pad_0070[4];           /* 0x70 */
     s32 slotCell[6];            /* 0x74 -1 for none */
-    s16 unk_8c;                 /* 0x8c */
+    s16 unused008c;                       /* 0x008c. unused: written 0 by Y_Misc_CreateLMapMenuProcTask, never read */
     s8 count;                   /* 0x8e */
     s8 slotId[6];               /* 0x8f */
     s8 slideInStarted;          /* 0x95 */
     s8 selected;                /* 0x96 */
-    u8 reserved97[0x2d];        /* 0x97 */
-    s8 unk_c4;                  /* 0xc4 */
-    u8 reservedc5[3];           /* 0xc5 */
+    u8 pad_0097[0x2d];        /* 0x97 */
+    s8 unused00c4;                        /* 0x00c4. unused: written 0 by Y_Misc_CreateLMapMenuProcTask, never read */
+    u8 pad_00c5[3];           /* 0xc5 */
     MaestroBlobNode* pack;      /* 0xc8 the sprite pack of the menu */
     MaestroRenderNode* sprite[25]; /* 0xcc */
     MaestroRenderNode* cellFront[6]; /* 0x130 */
     MaestroRenderNode* cellBack[6];  /* 0x148 */
-    s16 unk_160;                /* 0x160 */
-    s16 unk_162;                /* 0x162 */
+    s16 slideInFrame;                /* 0x160 */ // Provisional name: the name word 'slideInFrame' (role read from the uses; no retail or traced witness of the values)
+    s16 unused0162;                       /* 0x0162. unused: written 0 by Y_Misc_UpdateLMapMenuProcTask state 2, never read */
     s16 alpha;                  /* 0x164 */
     YLmapMenuAnim anim[6];      /* 0x166 */
-    u8 reserved18a[2];          /* 0x18a */
+    u8 pad_018a[2];          /* 0x18a */
     YajimaVec2 cellPos[6];      /* 0x18c */
     s8 delay[6];                /* 0x1bc */
-    u8 reserved1c2[2];          /* 0x1c2 */
+    u8 pad_01c2[2];          /* 0x1c2 */
 } YLmapMenuWork;
 
 extern KwlnTask* gYLmapProcTask;
@@ -231,7 +231,7 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
                 Y_Misc_StartLMapMenuSlideIn(work->menuTask);
                 if (gYScrCmdState->flag_09 == 1)
                 {
-                    Y_Misc_SelectLMapMenuPlace(work->menuTask, gYScrCmdState->unk_0a);
+                    Y_Misc_SelectLMapMenuPlace(work->menuTask, gYScrCmdState->queuedPlaceId);
                 }
                 work->state = 10;
             }
@@ -314,16 +314,16 @@ KwlnTask* Y_Misc_CreateLmapProcTask(s8 location, s8 param0, s8 param1, s8 param2
     }
     task = kwlnTaskCreateWithAutoPriority(NULL, 0x106f, "y_lmap proc", Y_Misc_UpdateLmapProcTask, Y_Misc_DestroyLmapProcTask, work);
     work->state = 0;
-    work->unk_10 = 1;
+    work->unused0010 = 1;
     work->param[0] = param0;
     work->param[1] = param1;
     work->param[2] = param2;
     work->param[3] = param3;
     work->location = location;
-    work->unk_11 = 6;
+    work->unused0011 = 6;
     if (work->param[3] == 2)
     {
-        work->unk_11 = 2;
+        work->unused0011 = 2;
     }
     gYLmapProcTask = task;
     return task;
@@ -351,10 +351,10 @@ void Y_Misc_InitScrCmdState(void)
     gYScrCmdState->param[3] = 0;
     gYScrCmdState->param[4] = 0;
     gYScrCmdState->param[5] = 0;
-    gYScrCmdState->unk_07 = 0;
-    gYScrCmdState->phase = 0;
+    gYScrCmdState->unused0007 = 0;
+    gYScrCmdState->moveDone = 0;
     gYScrCmdState->flag_09 = 0;
-    gYScrCmdState->unk_0a = 0;
+    gYScrCmdState->queuedPlaceId = 0;
 }
 
 // FUN_00421FB0
@@ -527,7 +527,7 @@ KwlnTask* Y_Misc_CreateBoxfillProcTask(KwlnTask* parent, YajimaVec2 position, s8
     work->rect.width = frFontGetHeight(1) * 8;
     work->position.x = position.x;
     work->position.y = position.y;
-    work->unk_13c = 0;
+    work->unused013c = 0;
     work->shown = 0;
     return task;
 }
@@ -655,13 +655,13 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
             }
             break;
         case 2:
-            work->unk_160 = 0;
+            work->slideInFrame = 0;
             work->alpha = 0;
-            work->unk_162 = 0;
+            work->unused0162 = 0;
             for (i = 0; i < 6; i++)
             {
-                work->anim[i].unk_00 = 0;
-                work->anim[i].unk_04 = 0;
+                work->anim[i].unused0000 = 0;
+                work->anim[i].unused0004 = 0;
                 work->anim[i].frame = 0;
                 work->delay[i] = i * 5;
             }
@@ -679,23 +679,23 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
             work->sprite[1]->y = 406.0f;
             work->sprite[1]->alphaCutoff = 255 - work->alpha;
             limit = work->count * 5;
-            if (work->unk_160 == limit)
+            if (work->slideInFrame == limit)
             {
                 ratio = 255.0f;
             }
             else
             {
-                ratio = (f32)(work->unk_160 * 255 / limit);
+                ratio = (f32)(work->slideInFrame * 255 / limit);
             }
             alpha = ratio;
             work->alpha = alpha;
-            if (work->unk_160 >= work->count * 5)
+            if (work->slideInFrame >= work->count * 5)
             {
-                work->unk_160 = work->count * 5;
+                work->slideInFrame = work->count * 5;
             }
             else
             {
-                work->unk_160 = work->unk_160 + 1;
+                work->slideInFrame = work->slideInFrame + 1;
                 moving = 1;
             }
             for (i = 0; i < work->count; i++)
@@ -731,8 +731,8 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
                 }
                 for (i = 0; i < 6; i++)
                 {
-                    work->anim[i].unk_00 = 0;
-                    work->anim[i].unk_04 = 0;
+                    work->anim[i].unused0000 = 0;
+                    work->anim[i].unused0004 = 0;
                     work->anim[i].frame = 0;
                 }
             }
@@ -810,8 +810,8 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
                 }
                 for (i = 0; i < 6; i++)
                 {
-                    work->anim[i].unk_00 = 0;
-                    work->anim[i].unk_04 = 0;
+                    work->anim[i].unused0000 = 0;
+                    work->anim[i].unused0004 = 0;
                     work->anim[i].frame = 0;
                 }
                 work->state = 12;
@@ -905,8 +905,8 @@ KwlnTask* Y_Misc_CreateLMapMenuProcTask(KwlnTask* parent, s8 slot0, s8 slot1, s8
     {
         work->slotCell[i] = -1;
     }
-    work->unk_8c = 0;
-    work->unk_c4 = 0;
+    work->unused008c = 0;
+    work->unused00c4 = 0;
     work->slideInStarted = 0;
     work->count = 0;
     if (slot0 == 1)
@@ -1029,7 +1029,7 @@ void Y_Misc_SelectLMapMenuPlace(KwlnTask* task, s8 slotId)
             entry->value = 0;
         }
         work->state = 6;
-        gYScrCmdState->unk_07 = 1;
+        gYScrCmdState->unused0007 = 1;
     }
 }
 #pragma pop

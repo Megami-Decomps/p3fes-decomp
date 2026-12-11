@@ -1075,7 +1075,7 @@ void evtLoadCtlCamNode(EvtSceneSource* source, EvtEventWork* work)
             id = primary->base.resTypeId;
         }
         MT_Scene_SetResPlacement(id, &origin, &rotation);
-        primary->value104 = 0.0f;
+        primary->followDistance = 0.0f;
         work->initialResource = (ResrcType07*)MT_Scene_GetRes(id);
         MT_Scene_OffsetPointByRotation(&origin.x, 900.0f, 45.0f, 0.0f, 0.0f, &position.x);
         MT_Scene_SetResPlacement(id, &position, &rotation);
@@ -1088,7 +1088,7 @@ void evtLoadCtlCamNode(EvtSceneSource* source, EvtEventWork* work)
         }
         MT_Scene_SetResPlacement(id, &position, &rotation);
         secondary = (ResrcType07*)MT_Scene_GetRes(id);
-        secondary->value104 = 0.0f;
+        secondary->followDistance = 0.0f;
         evtSetCameraMode(work, EVT_CAMERA_MODE_PRIMARY);
         if (work->initialResource != NULL) {
             node = evtNodeCreateBound(EVT_NODE_KIND_CTL_CAM, work, work->initialResource->base.resTypeId, 0);
@@ -1645,7 +1645,7 @@ void evtLoadPackUnitNodes(EvtSceneSource* source, EvtEventWork* work)
       for (k = 0; k < source->keyCount; k++) {
         key = source->keys;
         key += k;
-        if (key->unk_02 != -1) {
+        if (key->sentinel != -1) {
           K_Assert("mt_evtLoadSave.c", 0x7e7);
         }
         else {
@@ -2227,7 +2227,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             for (k = 0; k < source->keyCount; k++) {
                 key = source->keys;
                 key += k;
-                if (key->unk_02 != -1) {
+                if (key->sentinel != -1) {
                     K_Assert("mt_evtLoadSave.c", 0x7e7);
                 } else {
                     if (node->kind != key->kind || node->slot != key->slot) {

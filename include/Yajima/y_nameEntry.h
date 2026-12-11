@@ -26,7 +26,7 @@ typedef struct YNameEntrySlot {
 
 /* Work of the name-entry screen task (0x1c68 bytes, allocated by the launcher Y_TimeLimit_UpdateMNameEntryTask). */
 typedef struct YNameEntryWork {
-    s32 unk_00;                 /* 0x0000 */
+    s32 unused0000;                       /* 0x0000. unused: written 0 by Y_TimeLimit_UpdateMNameKeyProcTask case 0, never read */
     s32 phase;                  /* 0x0004 */
     s32 transitionStarted;      /* 0x0008 set while a reveal tween has been queued */
     s32 transitionStep;         /* 0x000c */
@@ -50,8 +50,8 @@ typedef struct YNameEntryWork {
     NameTweenState cells[24];   /* 0x0340 four columns of six rows */
     NameTweenState rows[6];     /* 0x1180 */
     NameEntrySelectionTweens selection[6]; /* 0x1510 */
-    s32 unk_1c30;               /* 0x1c30 */
-    s32 unk_1c34;               /* 0x1c34 */
+    s32 idleFrames;               /* 0x1c30 */ // Provisional name: the 90-frame pulse restart is the only consumer; the name entry screen is not part of any traced route
+    s32 rowTransitionMode;               /* 0x1c34 */ // Provisional name: the two-rows-of-eight name box is read from the cursor thresholds; no picture of the screen
     YNameEntrySlot slot[6];     /* 0x1c38 */
     s32 selectionFlash[6];      /* 0x1c50 */
 } YNameEntryWork;

@@ -52,23 +52,23 @@ typedef struct EvtMessageResState
 typedef struct EvtMessageCard
 {
     s32 phase;          // 0x00
-    u8 unk_04[4];
+    u8 pad_0004[4];
     s32 alpha;          // 0x08. Fade value of the card, 0..255; the scene effect gets half of it
     s32 slide;          // 0x0c
-    u8 unk_10[4];
+    u8 pad_0010[4];
     f32 angle;          // 0x14
     f32 depth;          // 0x18
     RwRGBA tint;        // 0x1c
-    s32 unk_20;         // 0x20
+    s32 pad_0020;         // 0x20
     s32 shown;          // 0x24
     s32 splitAngle;     // 0x28
     u32 dialogPhase;    // 0x2c: state of the acknowledgement windows (evtMessageUpdateCardDialog)
     f32 flipAngle[1];   // 0x30. Angle of the card turn, advanced by evtMessageDrawCardFlip
     s32 flipFrame[1];   // 0x34. Frames into the card turn, 0 when idle
-    u8 unk_38[4];       // 0x38
+    u8 pad_0038[4];       // 0x38
     s32 flag3c;         // 0x3c
     EvtPMCounter timer; // 0x40: frame counter of the card steps
-    u8 unk_48[4];       // 0x48
+    u8 pad_0048[4];       // 0x48
 } EvtMessageCard;
 typedef char EvtMessageCardSizeCheck[(sizeof(EvtMessageCard) == 0x4c) ? 1 : -1];
 
@@ -78,10 +78,10 @@ typedef struct EvtMessageWork
 {
     s32 phase;                // 0x00
     s16 eventNo;              // 0x04: event number, also used as a message index
-    u8 unk_06[2];             // 0x06
+    u8 pad_0006[2];             // 0x06
     u32 kind;                 // 0x08. Card effect kind, 0..3
     u16 actorId;              // 0x0c. Scene actor the effect attaches to
-    u8 unk_0e[2];             // 0x0e
+    u8 pad_000e[2];             // 0x0e
     struct HCdvd* handle10;   // 0x10
     struct HCdvd* textureArchives[2]; // 0x14
     EvtMessageWindow windowA; // 0x1c
@@ -94,11 +94,11 @@ typedef struct EvtMessageWork
     struct KwlnTask* task90; // 0x90: task that drives the message box
     EvtMessageCard card;      // 0x94
     s16 cueId;                // 0xe0. Sound cue restarted when the effect ends, -1 stops the BGM
-    u8 unk_e2[2];             // 0xe2
+    u8 pad_00e2[2];             // 0xe2
     s32 sceneResourceCount;  // 0xe4
     EvtMessageResState* resStates; // 0xe8: one entry per scene character resource (sceneResourceCount)
     u16 resIds[7];            // 0xec: scene resources released on destroy
-    u8 unk_fa[2];             // 0xfa
+    u8 pad_00fa[2];             // 0xfa
 } EvtMessageWork;
 
 void evtMessageSaveSceneModelStates(EvtMessageWork* work);

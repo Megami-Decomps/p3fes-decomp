@@ -31,9 +31,9 @@
 /* Work of the name-entry launcher task (0x14 bytes). */
 typedef struct YNameEntryLauncher {
     s32 phase;                  /* 0x00 */
-    u32 unk_04;                 /* 0x04 */
+    u32 pad_0004;                 /* 0x04 */
     void *maestro;              /* 0x08 loaded maestro resource */
-    s32 unk_0c;                 /* 0x0c */
+    s32 unused000c;                       /* 0x000c. unused: written 0 by Y_TimeLimit_UpdateMNameEntryTask phase 3, never read */
     KwlnTask *screen;           /* 0x10 name-entry screen task */
 } YNameEntryLauncher;
 
@@ -62,10 +62,14 @@ static MaestroBlobNode* sTimeLimitMaestro;
 static KwlnTask* sTimeLimitTask;
 static char sNameEntryRow0[18];
 static char sNameEntryRow1[18];
-extern u32 DAT_007ce70c;
-extern u32 DAT_0095c258[];
-extern u32 DAT_0095c25c[];
-extern u32 DAT_0095c260[];
+// Provisional name: the original purpose (a removed selection / row flag) is unknown; `Unused` is exact for the retail code
+extern u32 sNameEntryUnused;
+// Provisional name: the three words could be one u32[3] or a char[12] buffer cleared word-wise; the tree declares three one-element arrays
+extern u32 sNameEntryUnused2A[];
+// Provisional name: the three words could be one u32[3] or a char[12] buffer cleared word-wise; the tree declares three one-element arrays
+extern u32 sNameEntryUnused2B[];
+// Provisional name: the three words could be one u32[3] or a char[12] buffer cleared word-wise; the tree declares three one-element arrays
+extern u32 sNameEntryUnused2C[];
 typedef struct YPositionWork {
   u8 pad_000[4];
   u32 resource;
@@ -74,7 +78,6 @@ typedef struct YPositionWork {
   u8 pad_0f0[4];
   s16 counter1;
 } YPositionWork;
-extern char gp0xffffae24[4];
 extern YTimerPulseCell gYTimerPulseCells[9]; // 006b4b80
 /* One two-byte glyph of a typed name and its terminator: the text yTimeNameDrawKeyboard hands to the font (0x007ce6fc). */
 extern char gNameEntryGlyphText[4];
@@ -478,9 +481,9 @@ void Y_TimeLimit_SetFrozen(char frozen)
         work = gYTimerTask->workData;
         work->frozen = frozen;
         if (frozen == '\0') {
-            work->stopTime = gFrameCount - work->unk_5c;
+            work->lastTickFrame = gFrameCount - work->frozenElapsedFrames;
         } else {
-            work->unk_5c = gFrameCount - work->stopTime;
+            work->frozenElapsedFrames = gFrameCount - work->lastTickFrame;
         }
     }
 }
@@ -605,7 +608,7 @@ void Y_TimeLimit_UpdateCountdown(void)
         work = gYTimerTask->workData;
         if (gYTimerTask != NULL) {
             if (work->frozen == 0 && work->seconds != 0) {
-                work->pulsePhase = gFrameCount - work->stopTime;
+                work->pulsePhase = gFrameCount - work->lastTickFrame;
             }
             for (i = 0; i < 9; i++) {
                 if (work->pulseIndex == i) {
@@ -620,7 +623,7 @@ void Y_TimeLimit_UpdateCountdown(void)
                 }
             }
             if (work->frozen == 0 && work->seconds != 0 && work->pulsePhase >= 30) {
-                work->stopTime = gFrameCount;
+                work->lastTickFrame = gFrameCount;
                 work->pulseIndex++;
                 if (work->pulseIndex >= 9) {
                     work->pulseIndex = 0;
@@ -1069,7 +1072,7 @@ void yTimeLimitInsertGlyph(KwlnTask *task, u16 *glyph)
         if (sNameEntryCursor >= 0x10) {
             sNameEntryCursor = 0xf;
         } else if (sNameEntryCursor == 8) {
-            work->unk_1c34 = 1;
+            work->rowTransitionMode = 1;
             yTimeLimitStartRowTransition((int)task, 1);
         }
     }
@@ -1118,7 +1121,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
         firstBlanks = 0;
         firstIndex = 0;
         while (firstIndex < 8) {
-            if (strncmp(gp0xffffae24, sNameEntryRow0 + firstIndex * 2, 2) == 0) {
+            if (strncmp("\200\200", sNameEntryRow0 + firstIndex * 2, 2) == 0) {
                 firstBlanks += 1;
             }
             firstIndex += 1;
@@ -1127,7 +1130,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
             secondBlanks = 0;
             secondIndex = 0;
             while (secondIndex < 8) {
-                if (strncmp(gp0xffffae24, sNameEntryRow1 + secondIndex * 2, 2) == 0) {
+                if (strncmp("\200\200", sNameEntryRow1 + secondIndex * 2, 2) == 0) {
                     secondBlanks += 1;
                 }
                 secondIndex += 1;
@@ -1154,11 +1157,11 @@ void yTimeLimitUpdateInput(KwlnTask* task)
     } else if (sNameEntryCursor < 8) {
         if ((strlen(sNameEntryRow0) >> 1) != 0) {
             firstPosition = sNameEntryCursor;
-            if (strncmp(gp0xffffae24, sNameEntryRow0 + firstPosition * 2, 2) == 0) {
+            if (strncmp("\200\200", sNameEntryRow0 + firstPosition * 2, 2) == 0) {
                 hasFirstSuffix = 0;
                 firstSuffixIndex = firstPosition + 1;
                 while (firstSuffixIndex < 8) {
-                    if (strncmp(gp0xffffae24, sNameEntryRow0 + firstSuffixIndex * 2, 2) != 0) {
+                    if (strncmp("\200\200", sNameEntryRow0 + firstSuffixIndex * 2, 2) != 0) {
                         hasFirstSuffix = 1;
                         break;
                     }
@@ -1173,11 +1176,11 @@ void yTimeLimitUpdateInput(KwlnTask* task)
         }
     } else if ((strlen(sNameEntryRow1) >> 1) != 0) {
         secondPosition = sNameEntryCursor - 8;
-        if (strncmp(gp0xffffae24, sNameEntryRow1 + secondPosition * 2, 2) == 0) {
+        if (strncmp("\200\200", sNameEntryRow1 + secondPosition * 2, 2) == 0) {
             hasSecondSuffix = 0;
             secondSuffixIndex = secondPosition + 1;
             while (secondSuffixIndex < 8) {
-                if (strncmp(gp0xffffae24, sNameEntryRow1 + secondSuffixIndex * 2, 2) != 0) {
+                if (strncmp("\200\200", sNameEntryRow1 + secondSuffixIndex * 2, 2) != 0) {
                     hasSecondSuffix = 1;
                     break;
                 }
@@ -1198,9 +1201,9 @@ void yTimeLimitUpdateInput(KwlnTask* task)
         case 10:
             position = sNameEntryCursor;
             if (position < 8) {
-                FUN_00524828(sNameEntryRow0 + position * 2, gp0xffffae24, 2);
+                FUN_00524828(sNameEntryRow0 + position * 2, "\200\200", 2);
             } else {
-                FUN_00524828(sNameEntryRow1 + (position - 8) * 2, gp0xffffae24, 2);
+                FUN_00524828(sNameEntryRow1 + (position - 8) * 2, "\200\200", 2);
             }
             break;
         case 20:
@@ -1212,10 +1215,10 @@ void yTimeLimitUpdateInput(KwlnTask* task)
                 text[firstShiftIndex * 2 - 1] = text[firstShiftIndex * 2 + 1];
                 firstShiftIndex += 1;
             }
-            FUN_00524828(&sNameEntryRow0[14], gp0xffffae24, 2);
+            FUN_00524828(&sNameEntryRow0[14], "\200\200", 2);
             break;
         case 21:
-            FUN_00524828(sNameEntryRow0 + sNameEntryCursor * 2, gp0xffffae24, 2);
+            FUN_00524828(sNameEntryRow0 + sNameEntryCursor * 2, "\200\200", 2);
             break;
         case 30:
             secondShiftIndex = sNameEntryCursor - 8;
@@ -1226,10 +1229,10 @@ void yTimeLimitUpdateInput(KwlnTask* task)
                 text[secondShiftIndex * 2 - 1] = text[secondShiftIndex * 2 + 1];
                 secondShiftIndex += 1;
             }
-            FUN_00524828(&sNameEntryRow1[14], gp0xffffae24, 2);
+            FUN_00524828(&sNameEntryRow1[14], "\200\200", 2);
             break;
         case 31:
-            FUN_00524828(sNameEntryRow1 + (sNameEntryCursor - 8) * 2, gp0xffffae24, 2);
+            FUN_00524828(sNameEntryRow1 + (sNameEntryCursor - 8) * 2, "\200\200", 2);
             break;
         default:
             operation = 0;
@@ -1265,7 +1268,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
         previousPosition = sNameEntryCursor - 1;
         sNameEntryCursor = previousPosition;
         if (previousPosition == 7) {
-            work->unk_1c34 = 2;
+            work->rowTransitionMode = 2;
             yTimeLimitStartRowTransition((s32)task, 2);
         }
         work->selectionFlash[2] = 1;
@@ -1282,7 +1285,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
         nextPosition = sNameEntryCursor + 1;
         sNameEntryCursor = nextPosition;
         if (nextPosition == 8) {
-            work->unk_1c34 = 1;
+            work->rowTransitionMode = 1;
             yTimeLimitStartRowTransition((s32)task, 1);
         }
         work->selectionFlash[4] = 1;
@@ -1341,9 +1344,9 @@ void yTimeLimitDrawIdlePulse(KwlnTask *task)
         return;
     }
     if (work->cellIndex == work->previousCellIndex) {
-        work->unk_1c30++;
-        if (work->unk_1c30 >= 0x5a) {
-            work->unk_1c30 = 0;
+        work->idleFrames++;
+        if (work->idleFrames >= 0x5a) {
+            work->idleFrames = 0;
             row = work->cursorRow;
             column = work->cursorColumn;
             x = nameEntryCellX(column);
@@ -1352,7 +1355,7 @@ void yTimeLimitDrawIdlePulse(KwlnTask *task)
             yTimeTrackAppendKey(&work->cursorPulse, x, y, x, y, -0.4f, 0, 0, 0x3c);
         }
     } else {
-        work->unk_1c30 = 0;
+        work->idleFrames = 0;
     }
     if (yTimeTrackIsIdle(&work->cursorPulse) == 0 && yTimeTrackIsNotDone(&work->cursorPulse) != 0) {
         yTimeTrackAdvance(&work->cursorPulse);
@@ -1569,13 +1572,13 @@ void yTimeNameDrawKeyboard(KwlnTask *task)
     originY = (s32)position[1];
     /* No arm for any other value: retail's last test (bne at 0x0045cfc8) goes on to the draws with $s3/$s2 as they
        were on entry. */
-    if (work->unk_1c34 == 0) {
+    if (work->rowTransitionMode == 0) {
         inactiveAlpha = alpha;
         activeAlpha = 0;
-    } else if (work->unk_1c34 == 1) {
+    } else if (work->rowTransitionMode == 1) {
         inactiveAlpha = (0xff - alpha) >> 2;
         activeAlpha = alpha;
-    } else if (work->unk_1c34 == 2) {
+    } else if (work->rowTransitionMode == 2) {
         inactiveAlpha = alpha;
         activeAlpha = (0xff - alpha) >> 2;
     }
@@ -1584,7 +1587,7 @@ void yTimeNameDrawKeyboard(KwlnTask *task)
     nameEntryDrawSprite(0x13, (f32)originX, (f32)(originY + 0x14), activeAlpha);
     nameEntryDrawSprite(0x12, (f32)(originX + 0x69), (f32)(originY + 0x14), activeAlpha);
     yTimeNameDrawSelections(task, 0);
-    if (work->unk_1c34 != 0) {
+    if (work->rowTransitionMode != 0) {
         alpha = 0xff;
     }
     /* Retail loads the task's work again for the name fields (0x0045d0fc, tested at 0x0045d19c) and keeps both. */
@@ -1947,7 +1950,7 @@ void* Y_TimeLimit_UpdateMNameKeyProcTask(KwlnTask* task)
             selection->status = 3;
             selection->shown = 0;
         }
-        work->unk_00 = 0;
+        work->unused0000 = 0;
         work->state = 0;
         work->phase = 1;
         break;
@@ -1962,7 +1965,7 @@ void* Y_TimeLimit_UpdateMNameKeyProcTask(KwlnTask* task)
             work->timer = 0;
             work->state = 1;
             work->phase = 2;
-            work->unk_1c34 = 0;
+            work->rowTransitionMode = 0;
             yTimeLimitStartRowTransition((s32)task, 0);
         }
         break;
@@ -1979,7 +1982,7 @@ void* Y_TimeLimit_UpdateMNameKeyProcTask(KwlnTask* task)
                 answer = yTimeNameConfirm(task);
                 if (answer == 0) {
                     firstOffset = 14;
-                    while (strncmp(gp0xffffae24, sNameEntryRow0 + firstOffset, 2) == 0) {
+                    while (strncmp("\200\200", sNameEntryRow0 + firstOffset, 2) == 0) {
                         char* glyph = sNameEntryRow0 + firstOffset;
                         glyph[0] = '\0';
                         glyph[1] = '\0';
@@ -1989,7 +1992,7 @@ void* Y_TimeLimit_UpdateMNameKeyProcTask(KwlnTask* task)
                         }
                     }
                     lastOffset = 14;
-                    while (strncmp(gp0xffffae24, sNameEntryRow1 + lastOffset, 2) == 0) {
+                    while (strncmp("\200\200", sNameEntryRow1 + lastOffset, 2) == 0) {
                         char* glyph = sNameEntryRow1 + lastOffset;
                         glyph[0] = '\0';
                         glyph[1] = '\0';
@@ -2053,21 +2056,21 @@ void yTimeLimitReset(void)
 {
     s32 i;
 
-    DAT_0095c258[0] = 0;
-    DAT_0095c25c[0] = 0;
-    DAT_0095c260[0] = 0;
+    sNameEntryUnused2A[0] = 0;
+    sNameEntryUnused2B[0] = 0;
+    sNameEntryUnused2C[0] = 0;
     sTimeLimitMaestro = NULL;
     memset(sNameEntryRow0, 0, 0x12);
     memset(sNameEntryRow1, 0, 0x12);
     for (i = 0; i < 8; i = i + 1) {
-        strcat(sNameEntryRow0, gp0xffffae24);
+        strcat(sNameEntryRow0, "\200\200");
     }
     for (i = 0; i < 8; i = i + 1) {
-        strcat(sNameEntryRow1, gp0xffffae24);
+        strcat(sNameEntryRow1, "\200\200");
     }
     sNameEntryPage = 0;
     sNameEntryCursor = 0;
-    DAT_007ce70c = 0;
+    sNameEntryUnused = 0;
 }
 
 
@@ -2108,7 +2111,7 @@ void *Y_TimeLimit_UpdateMNameEntryTask(KwlnTask *task)
         }
         break;
     case 3:
-        work->unk_0c = 0;
+        work->unused000c = 0;
         work->phase = 5;
         break;
     case 5:

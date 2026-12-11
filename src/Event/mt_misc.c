@@ -58,18 +58,18 @@ typedef struct MtMiscKomaTable
 typedef struct MtMiscMovieEntry
 {
     s32 type;          // 0x00: 1 = owns a movie handle
-    u8 unk_04[0x24];   // 0x04
+    u8 pad_0004[0x24];   // 0x04
     struct HCdvd* handle; // 0x28
 } MtMiscMovieEntry;
 
 // Event movie list (400 bytes, freed by evtEffectTableRelease).
 typedef struct MtMiscMovieList
 {
-    u8 unk_00[4];                // 0x00
+    u8 pad_0000[4];                // 0x00
     s32 count;                   // 0x04
-    u8 unk_08[8];                // 0x08
+    u8 pad_0008[8];                // 0x08
     MtMiscMovieEntry entries[8]; // 0x10
-    u8 unk_170[0x20];            // 0x170
+    u8 pad_0170[0x20];            // 0x170
 } MtMiscMovieList;
 
 
@@ -83,9 +83,10 @@ typedef u32 int3;
 #ifndef CONCAT44
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
 #endif
-extern RwV4d DAT_006a0ef0[]; // curve control points (unsized: retail uses lui)
-extern RwV4d DAT_006a0f00[];
-extern EvtCurveTextRecord DAT_006a0f10[]; // curve + three menu strings
+extern RwV4d sFunctionCurveDefaultX[]; // curve control points (unsized: retail uses lui)
+extern RwV4d sFunctionCurveDefaultY[];
+// Provisional name: the name word 'sFunctionCurveTexts' (role read from the readers; no string or table witness beyond record 0, and the count of records is unknown)
+extern EvtCurveTextRecord sFunctionCurveTexts[]; // curve + three menu strings
 extern RwIm2DVertex gEvtDebugQuad[5];
 // Text of a float value slot.
 extern u32 FUN_00530da0(f32 value);
@@ -152,13 +153,6 @@ typedef struct {
 extern PolyMovieData sDefaultPmd1Header;
 extern PolyMovieBlock sDefaultPmd2Header;
 extern PolyMovieData sDefaultPmd3Header;
-extern u8 DAT_006a0d70[0x20];
-extern u8 DAT_006a0da0[0x20];
-extern u8 DAT_006a0dd0[0x20];
-extern u8 DAT_006a0e00[0x20];
-extern u8 DAT_006a0e20[0x20];
-extern u8 DAT_006a0e40[0x20];
-extern u8 DAT_006a0e60[0x20];
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
 void evtPMBuildHddFilePaths(int eventNo,int partNo,u8 *pm1Path,u8 *pm2Path,u8 *pm3Path);
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
@@ -248,7 +242,7 @@ EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSour
         K_Assert("mt_evtPolygonMovie.c", 0x449);
         return NULL;
     }
-    source->unk128 = 0;
+    source->unused0128 = 0;
     source->slots = evtAllocPooled(0x1fc, EVT_POOL_SCENE);
     if (source->slots == NULL) {
         K_Assert("mt_evtPolygonMovie.c", 0x45c);
@@ -576,13 +570,13 @@ void evtPMBuildHddFilePaths(int eventNo,int partNo,u8 *pm1Path,u8 *pm2Path,u8 *p
         K_Assert("mt_evtPolygonMovie.c",0x667);
     }
     groupNo = ((int)eventNo / 10) * 10;
-    FUN_00523ac8(path,&DAT_006a0d70,groupNo,eventNo,partNo);
+    FUN_00523ac8(path,"persona3_data/event/e%03d/E%03d_%03d.PM1",groupNo,eventNo,partNo);
     FUN_00523ac8(pm1Path,"hdd:/");
     FUN_00523e68(pm1Path,path);
-    FUN_00523ac8(path,&DAT_006a0da0,groupNo,eventNo,partNo);
+    FUN_00523ac8(path,"persona3_data/event/e%03d/E%03d_%03d.PM2",groupNo,eventNo,partNo);
     FUN_00523ac8(pm2Path,"hdd:/");
     FUN_00523e68(pm2Path,path);
-    FUN_00523ac8(path,&DAT_006a0dd0,groupNo,eventNo,partNo);
+    FUN_00523ac8(path,"persona3_data/event/e%03d/E%03d_%03d.PM3",groupNo,eventNo,partNo);
     FUN_00523ac8(pm3Path,"hdd:/");
     FUN_00523e68(pm3Path,path);
     return;
@@ -605,10 +599,10 @@ void evtPMBuildFilePaths(int eventNo,int partNo,char *pm1Path,char *pm2Path,char
         K_Assert("mt_evtPolygonMovie.c",0x6b1);
     }
     groupNo = ((int)eventNo / 10) * 10;
-    FUN_00523ac8(pm1Path,&DAT_006a0e00,groupNo,eventNo,partNo);
-    FUN_00523ac8(pm2Path,&DAT_006a0e20,groupNo,eventNo,partNo);
-    FUN_00523ac8(pm3Path,&DAT_006a0e40,groupNo,eventNo,partNo);
-    FUN_00523ac8(pakPath,&DAT_006a0e60,groupNo,eventNo,partNo);
+    FUN_00523ac8(pm1Path,"event/e%03d/E%03d_%03d.PM1",groupNo,eventNo,partNo);
+    FUN_00523ac8(pm2Path,"event/e%03d/E%03d_%03d.PM2",groupNo,eventNo,partNo);
+    FUN_00523ac8(pm3Path,"event/e%03d/E%03d_%03d.PM3",groupNo,eventNo,partNo);
+    FUN_00523ac8(pakPath,"event/e%03d/E%03d_%03d.PAK",groupNo,eventNo,partNo);
     return;
 }
 
@@ -1047,9 +1041,9 @@ void mtMiscDrawCurvePreview(EvtEventWork* work)
     } while (0 < count);
   }
 
-  curveA = DAT_006a0ef0[0];
-  curveB = DAT_006a0f00[0];
-  curveC = DAT_006a0f10[0].curve;
+  curveA = sFunctionCurveDefaultX[0];
+  curveB = sFunctionCurveDefaultY[0];
+  curveC = sFunctionCurveTexts[0].curve;
 
   curve = work->activeFunctionCurve;
 
@@ -1077,14 +1071,14 @@ void mtMiscDrawCurvePreview(EvtEventWork* work)
     firstText = FUN_00530da0(curveA.y);
     secondText = FUN_00530da0(curveB.y);
 
-    FUN_0038a260(7.0f,0x24,0x48,0,DAT_006a0f10[0].text1,firstText,secondText);
+    FUN_0038a260(7.0f,0x24,0x48,0,sFunctionCurveTexts[0].text1,firstText,secondText);
 
     firstText = FUN_00530da0(curveA.z);
     secondText = FUN_00530da0(curveB.z);
 
-    FUN_0038a260(7.0f,0x24,0x54,0,DAT_006a0f10[0].text2,firstText,secondText);
+    FUN_0038a260(7.0f,0x24,0x54,0,sFunctionCurveTexts[0].text2,firstText,secondText);
 
-    FUN_0038a260(7.0f,0x24,0x60,0,DAT_006a0f10[0].text3);
+    FUN_0038a260(7.0f,0x24,0x60,0,sFunctionCurveTexts[0].text3);
 
     drawPosition.x = 36.0f;
     drawPosition.y = 72.0f;
