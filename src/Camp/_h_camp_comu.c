@@ -95,7 +95,7 @@ typedef struct CampCommuPortraitWork
     struct HSfdAsyncEntry* requests[23];  // 0x08
     void* textures[23];                   // 0x64
     HCdvd* archive;                       // 0xc0
-    u8 unk_c4[0xc];
+    u8 pad_c4[0xc];
     // Retail allocates 0xf8 bytes at 00135858, four short of the 11 pointers used at 00134dfc..00134e30.
     void* sprites[11];                    // 0xd0
 } CampCommuPortraitWork;
@@ -808,7 +808,7 @@ typedef struct CampCardWork
     void* iconResource;
     void* cardResources[2];
     void* archive;
-    u8 reserved[0x1a0 - 0x15c];
+    u8 pad_160[0x1a0 - 0x15c];
 } CampCardWork;
 
 extern s32 gCampBackdropScrollY __attribute__((section(".sdata")));
@@ -2084,7 +2084,7 @@ typedef struct CampEquipmentDetailEntry
 
 struct CampEquipmentDetailWork
 {
-    u8 reserved00[0x0c];
+    u8 pad_00[0x0c];
     CampEquipmentDetailEntry entries[0x12c];
     s32 entryCount;             /* +0x96c */
     s32 selectedEntry;          /* +0x970 */
@@ -2179,25 +2179,6 @@ u32 h_campItemUseSelectedOnTarget(CampEquipmentDetailWork* itemList, s32 targetM
 
 
 
-/*
- * Camp equipment records are 0x24 bytes.  The work object keeps 0x15 category
- * counters at +0x0c, records at +0x64, and its list cursor at the tail.
- * Keeping these offsets in one layout makes the rendering code auditable.
- */
-typedef struct CampEquipmentRecord24
-{
-    u8 reserved00[0x68];
-    s32 sourceIndex;
-} CampEquipmentRecord24;
-
-typedef struct CampEquipmentWork24View
-{
-    u8 reserved00[0x2d64];
-    s32 entryCount;
-    s32 selectedEntry;
-    s32 firstVisibleEntry;
-} CampEquipmentWork24View;
-
 /* Work of the "H_CampNewItem" task, the Item page: the Items, Equipment and Key Items tabs and the target list. */
 typedef struct CampEquipmentPanelWork
 {
@@ -2211,10 +2192,10 @@ typedef struct CampEquipmentPanelWork
     s32 selectedSlot;                  /* +0x54 */
     s32 highlightedSlot;               /* +0x58 */
     u16 effectKind;
-    u16 reserved5e;
+    u16 pad_5e;
     GsTransition title;                /* +0x60 */
     CampEquipmentDetailWork* itemList; /* +0xa4 */
-    CampEquipmentWork* equipmentListAlt; /* +0xa8 */
+    CampEquipmentWork* equipmentList; /* +0xa8 */ // Provisional name: dropping Alt is optional since the name is not wrong and the Alt may mean a second list that was never found
     CampEquipmentDetailWork* keyItemList; /* +0xac: the Key Items tab's list (key item ids 5001..5127 whose flag is set) */
     MaestroBlobNode* resources[3];      /* +0xb0 */
     u8* drawBuffer;                    /* +0xbc */
@@ -4935,10 +4916,10 @@ void h_campItemMovePersonaTargetHighlight(CampEquipmentPanelWork* work, s32 hove
 
 
 typedef struct CampItemInfo {
-    u32 reserved00;
+    u32 pad_00;
     s32 targetType;
     u32 effectId;
-    u8 reserved0c[0x10];
+    u8 pad_0c[0x10];
 } CampItemInfo;
 
 extern s16 sCampSelectedConsumable; /* 007cdf94, shared with the item row drawer */
@@ -5769,7 +5750,7 @@ void h_campItemDrawEquipmentRecord(const CampMenuDrawItem* item, s32 type, CampE
                      item->x, item->y, (u8)item->alpha, item->scale);
         break;
     case 20:
-        h_campItemDrawEquipmentList(item->position, item->scale, work->equipmentListAlt, item->alpha);
+        h_campItemDrawEquipmentList(item->position, item->scale, work->equipmentList, item->alpha);
         break;
     case 21:
         break;
@@ -6754,7 +6735,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
     const CampItemInfo* consumable;
 
     if (work->title.enabled != 0 && h_permixefcStepTransition(&work->title) != 0) {
-        h_campItemDrawBanner(work->title.alpha);
+        h_campItemDrawBanner(work->title.fade);
     }
     switch (work->state) {
     case CAMP_ITEM_LOAD: {
@@ -6790,11 +6771,11 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             equipmentList = RwCalloc(1, sizeof(CampEquipmentWork), 0x40000);
             for (entryIndex = 0; entryIndex < 320; entryIndex++) {
                 equipmentList->entries[entryIndex].itemId = -1;
-                equipmentList->entries[entryIndex].unknown08 = 0;
+                equipmentList->entries[entryIndex].unused08 = 0;
                 equipmentList->entries[entryIndex].sourceIndex = -1;
                 equipmentList->entries[entryIndex].ownedFlag = 0;
             }
-            work->equipmentListAlt = equipmentList;
+            work->equipmentList = equipmentList;
             itemList = RwCalloc(1, sizeof(CampEquipmentDetailWork), 0x40000);
             for (entryIndex = 0; entryIndex < 300; entryIndex++) {
                 itemList->entries[entryIndex].itemId = -1;
@@ -6902,7 +6883,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 }
                 itemList->entryCount = inventoryCount;
             }
-            h_campBuildEquipmentList(work->equipmentListAlt);
+            h_campBuildEquipmentList(work->equipmentList);
             itemList = work->keyItemList;
             count = 0;
             nextEntry = KEYITEM_FIRST + 1;
@@ -7518,7 +7499,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                     if (right) {
                         work->state = CAMP_ITEM_OPEN_KEY_ITEMS_FROM_EQUIPMENT;
                     } else {
-                        equipmentList = work->equipmentListAlt;
+                        equipmentList = work->equipmentList;
                         h_campUpdatePagedCursor(equipmentList->entryCount, 5,
                                                 &equipmentList->firstVisibleEntry,
                                                 &equipmentList->selectedEntry);
@@ -7537,7 +7518,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 }
             }
         }
-        equipmentList = work->equipmentListAlt;
+        equipmentList = work->equipmentList;
         result = equipmentList->entries[equipmentList->firstVisibleEntry + equipmentList->selectedEntry]
                      .sourceIndex;
         partyId = datGetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_WEAPON);
@@ -7583,7 +7564,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             result = nmMesWindowGetCurrentChoice();
             switch (result) {
             case 0:
-                h_campItemDiscardSelectedEquipment(work->equipmentListAlt);
+                h_campItemDiscardSelectedEquipment(work->equipmentList);
                 break;
             case 1:
                 break;
@@ -7866,8 +7847,8 @@ void h_campItemDestroyNewItemTask(KwlnTask* task)
     if (work->itemList != NULL) {
         RwFree(work->itemList);
     }
-    if (work->equipmentListAlt != NULL) {
-        RwFree(work->equipmentListAlt);
+    if (work->equipmentList != NULL) {
+        RwFree(work->equipmentList);
     }
     if (work->keyItemList != NULL) {
         RwFree(work->keyItemList);
@@ -7941,20 +7922,20 @@ void h_campDrawItemFrame(CampSystemMenuWork* work)
     position.y = 15.0f;
     start4 = position;
     start4.y -= 300.0f;
-    work->transitions[4].alpha = 0;
+    work->transitions[4].fade = 0;
     h_permixefcStartTransition(&work->transitions[4], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, start4, position, 0, 0, 100.0f, 4, 7);
 
     position.x = 355;
     position.y = 124.0f;
     start5 = position;
     start5.y -= 300.0f;
-    work->transitions[5].alpha = 0;
+    work->transitions[5].fade = 0;
     h_permixefcStartTransition(&work->transitions[5], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, start5, position, 0, 0, 100.0f, 0, 7);
 
     // Retail clears transition 5 alpha again at 0014f268.
     position.x = 47.0f;
     position.y = 385;
-    work->transitions[5].alpha = 0;
+    work->transitions[5].fade = 0;
     h_permixefcStartTransition(&work->transitions[6], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, position, position, 0, 0, 100.0f, 0, 10);
 
     position.x = 392.0f;
@@ -7988,25 +7969,25 @@ void h_campDrawItemFrameSelected(CampSystemMenuWork* work)
     position.y = 15.0f;
     firstStart = position;
     position.y += 600.0f;
-    work->transitions[4].alpha = 0;
+    work->transitions[4].fade = 0;
     h_permixefcStartTransition(&work->transitions[4], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, firstStart, position, 0, 0, 100.0f, 0, 10);
 
     position.x = 355;
     position.y = 124.0f;
     secondStart = position;
     position.y += 600.0f;
-    work->transitions[5].alpha = 0;
+    work->transitions[5].fade = 0;
     h_permixefcStartTransition(&work->transitions[5], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, secondStart, position, 0, 0, 100.0f, 0, 10);
 
     // Retail clears the transition 5 alpha again at 0014f5bc and 0014f620.
     position.x = 47.0f;
     position.y = 385;
-    work->transitions[5].alpha = 0;
+    work->transitions[5].fade = 0;
     h_permixefcStartTransition(&work->transitions[6], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, position, position, 0, 0, 100.0f, 0, 10);
 
     position.x = 392.0f;
     position.y = 385;
-    work->transitions[5].alpha = 0;
+    work->transitions[5].fade = 0;
     h_permixefcStartTransition(&work->transitions[7], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, position, position, 0, 0, 100.0f, 0, 10);
 }
 #pragma schedule reset

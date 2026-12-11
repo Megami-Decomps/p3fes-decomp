@@ -40,7 +40,7 @@ typedef struct PanelMatrix {
 } PanelMatrix;
 
 typedef struct PanelTransform {
-    u8 unknown00[0x10];
+    u8 pad_00[0x10];
     PanelQuaternion rotation;
     PanelVec3 translation;
     PanelVec3 scale;
@@ -580,7 +580,7 @@ void sflDataInitPanel(PscModel* panel)
     panel->position.x = 0.0f;
     panel->position.y = 0.0f;
     panel->position.z = 0.0f;
-    panel->scale = 1.0f;
+    panel->rotationW = 1.0f;
     panel->rotation.x = 0.0f;
     panel->rotation.y = 0.0f;
     panel->rotation.z = 0.0f;

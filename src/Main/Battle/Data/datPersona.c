@@ -1834,9 +1834,9 @@ s16 datGetCourageLevel(s16 couragePoint)
 // FUN_001773D0
 void datPersonaClearHeroName(void)
 {
-    DAT_00830000_a[0x3bb0] = 0;
-    DAT_00830000_b[0x3bd0] = 0;
-    DAT_00830000_c[0x3bf0] = 0;
+    gDatNameWork.firstName[0] = 0;
+    gDatNameWork.secondName[0] = 0;
+    gDatNameWork.fullName[0] = 0;
     datSetHeroNameParts("", "");
 }
 /* Removing this loses func_00177410 (MATCH nd0 -> MISMATCH nd89) - measured W161. */

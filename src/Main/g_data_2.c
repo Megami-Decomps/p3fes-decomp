@@ -93,7 +93,7 @@ extern u8 (*gDatEffectStatBonusRows)[5];
 typedef struct ResourceEntry
 {
     u16 id;
-    u16 reserved;
+    u16 pad_02;
     u8 data[0x10];
 } ResourceEntry;
 
@@ -208,7 +208,7 @@ typedef struct DatSaveHeader
     s8 level;       // 0x08
     s8 difficulty;  // 0x09. 0 normal, 1 easy (FLG_DIFFICULTY_EASY), 2 hard (FLG_DIFFICULTY_HARD)
     s8 cycleCount;  // 0x0a. New Game+ cycle count
-    u8 unk_0b;      // 0x0b
+    u8 pad_0b;      // 0x0b
     s8 name1[0x12]; // 0x0c
     s8 name2[0x12]; // 0x1e
     s8 fldMajor;    // 0x30

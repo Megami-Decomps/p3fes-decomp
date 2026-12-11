@@ -27,7 +27,7 @@ typedef struct FclShopItem {
     s16 count;          /* 0x0a. Quantity owned */
     s32 price;          /* 0x0c */
     s16 stat[5];        /* 0x10 */
-    u8 unk_1a[2];       /* 0x1a */
+    u8 pad_1a[2];       /* 0x1a */
 } FclShopItem;          /* 0x1c */
 
 /* Data of one row of the shop item list: flags followed by the item record. */
@@ -37,11 +37,11 @@ typedef struct FclShopListNode {
 } FclShopListNode;
 
 typedef struct FclShopListMeta {
-    u8 unk_00[4];           /* 0x00 */
+    u8 pad_00[4];           /* 0x00 */
     NmContext *task;        /* 0x04 */
     FclPanelStream *result; /* 0x08. Result stream */
     s32 index;              /* 0x0c. Row position, compared with the first visible row */
-    u8 unk_10[0xc];         /* 0x10 */
+    u8 pad_10[0xc];         /* 0x10 */
     void *data;             /* 0x1c. Row data, layout depends on the menu */
 } FclShopListMeta;
 
@@ -60,11 +60,11 @@ typedef NmManager FclShopContainer;
 /* Handle pair kept by a menu: its task and its result stream. */
 /* Meta of the cursor marker the title menu adds next to a row (0x14 bytes). */
 typedef struct FclShopMarker {
-    u8 unk_00[4];       /* 0x00 */
+    u8 pad_00[4];       /* 0x00 */
     s16 x;              /* 0x04 */
     s16 y;              /* 0x06 */
     s16 id;             /* 0x08 */
-    u8 unk_0a[2];       /* 0x0a */
+    u8 pad_0a[2];       /* 0x0a */
     u16 mode;           /* 0x0c */
     u16 flag;           /* 0x0e */
     u32 value;          /* 0x10 */
@@ -73,7 +73,7 @@ typedef struct FclShopMarker {
 /* Work of the persona slot menu (0xc bytes). */
 typedef struct FclShopSlotMenuWork {
     u32 flags;          /* 0x00. Bit 1: slots listed from the compendium */
-    u8 unk_04[4];       /* 0x04 */
+    u8 pad_04[4];       /* 0x04 */
     FclPanelStream *list;  /* 0x08 */
 } FclShopSlotMenuWork;
 
@@ -210,7 +210,7 @@ typedef union FclShopSlotValue { /* tagged: kind */
         u16 id;     /* 0x00 */
         s16 category : 4;
         s16 effect : 8;
-        s16 reserved : 4;
+        s16 pad_bit12 : 4;
     } item;
     struct FclShopSlotPersona {
         s16 id;     /* 0x00. Compendium index or persona id, 0 for any hero persona */
@@ -220,7 +220,7 @@ typedef union FclShopSlotValue { /* tagged: kind */
 
 /* What a slot gives out (0x20 bytes). */
 typedef struct FclShopReward {
-    u8 unk_00[4];           /* 0x00 */
+    u8 unused00[4];           /* 0x00 */
     u16 bits;               /* 0x04 */
     u8 kind;                /* 0x06. 0 items, 2 persona, 3 money */
     u8 count;               /* 0x07 */
@@ -232,7 +232,7 @@ typedef struct FclShopReward {
 /* What a slot needs before it can be bought (0x10 bytes). */
 typedef struct FclShopRequirement {
     u32 flags;              /* 0x00. 2: needs a compendium persona */
-    u16 flagIdA;            /* 0x04 */
+    u16 acceptedFlagId;            /* 0x04 */ // Provisional name: it was read from the code only and no run showed the flag during an accepted request
     u16 flagIdB;            /* 0x06 */
     u16 bits;               /* 0x08. 8 level check, 0x10 skill check */
     u8 kind;                /* 0x0a. 0 items owned/consumed, 1 defeat an enemy (value.item.id = char id), 2 Persona, 3 money, 4 story flag */
@@ -242,7 +242,7 @@ typedef struct FclShopRequirement {
 
 /* One entry of the slot table (0x40 bytes): when it is offered, what it needs and what it gives. */
 typedef struct FclShopSlot {
-    u8 unk_00[4];                       /* 0x00 */
+    u8 pad_00[4];                       /* 0x00 */
     u16 requiredFlags[2];               /* 0x04 */
     FclShopAvailability availability;   /* 0x08 */
     FclShopRequirement req;             /* 0x10 */
@@ -259,10 +259,10 @@ typedef struct FclShopIdRange {
 /* A bought item next to the one it replaces in the party (0x98 bytes). */
 typedef struct FclShopComparison {
     s16 state;              /* 0x00 */
-    u8 unk_02[2];           /* 0x02 */
+    u8 pad_02[2];           /* 0x02 */
     u32 flags;              /* 0x04 */
     s32 timer;              /* 0x08 */
-    u8 unk_0c[0x44];        /* 0x0c */
+    u8 pad_0c[0x44];        /* 0x0c */
     FclShopItem equipped;   /* 0x50 */
     FclShopItem bought;     /* 0x6c */
     u8 backgroundParams[0x0c]; /* 0x88. Passed to the comparison backdrop draw. */
@@ -282,7 +282,7 @@ typedef struct FclShopDrawRecord {
     s16 flags;                  /* 0x0a. 1: row is selected */
     FclShopListOwner *owner;    /* 0x0c */
     FclShopListLink *link;      /* 0x10 */
-    u32 unk_14;                 /* 0x14 */
+    u32 pad_14;                 /* 0x14 */
 } FclShopDrawRecord;            /* 0x18 */
 
 /* Inclusive key range (6 bytes). */
@@ -304,7 +304,7 @@ typedef struct FclShopSlotRow {
     u8 stat0;           /* 0x02 */
     u8 stat1;           /* 0x03 */
     u8 effect;          /* 0x04 */
-    u8 unk_05;          /* 0x05 */
+    u8 pad_05;          /* 0x05 */
 } FclShopSlotRow;
 
 /* Skill-card tables read through small data, each a row pointer and a row count. */
@@ -336,7 +336,7 @@ typedef struct FclShopMaterial {
 
 /* Row data of the item cost list: up to two materials. */
 typedef struct FclShopMaterialNode {
-    u8 unk_00[0x14];            /* 0x00 */
+    u8 pad_00[0x14];            /* 0x00 */
     FclShopMaterial material[2]; /* 0x14 */
 } FclShopMaterialNode;
 
@@ -345,7 +345,7 @@ typedef struct FclShopCalendar {
     s16 flags;          /* 0x00. 1: a date range is set */
     s8 month;           /* 0x02 */
     s8 day;             /* 0x03 */
-    u16 unk_04[14];     /* 0x04 */
+    u16 pad_04[14];     /* 0x04 */
 } FclShopCalendar;
 
 int fclShopMiscBgManagerControlMaestro(FclShopBgManager* work, KwlnTask* maestro, s32 phase);
@@ -384,7 +384,7 @@ typedef struct FclShopWeightRow {
 
 /* Skill record referenced by a skill list row. */
 typedef struct FclShopSkillInfo {
-    u8 unk_00[2];       /* 0x00 */
+    u8 pad_00[2];       /* 0x00 */
     u16 index;          /* 0x02. Skill table index */
     u8 cost;            /* 0x04 */
 } FclShopSkillInfo;
@@ -392,13 +392,13 @@ typedef struct FclShopSkillInfo {
 /* Data of one row of the skill list. */
 typedef struct FclShopSkillNode {
     u32 flags;                  /* 0x00. 0x10 dim, 0x40 current */
-    u8 unk_04[0x10];            /* 0x04 */
+    u8 pad_04[0x10];            /* 0x04 */
     DatPersonaWork *persona;    /* 0x14 */
     union {
         u32 elementBits;        /* 0x18. Written as a word by the persona list, read as a byte by the row draw */
         struct {
             u8 element;         /* 0x18 */
-            u8 unk_19[3];       /* 0x19 */
+            u8 pad_19[3];       /* 0x19 */
         };
     };
     s16 amount;                 /* 0x1c */
@@ -461,7 +461,7 @@ typedef struct FclShopListWork {
     u32 flags;          /* 0x00 */
     s16 shopMode;         /* 0x04. Shop mode (stored by the list creators, indexes the sprite tables) */
     s16 listKind;           /* 0x06. Shop mode (>= 0) for the buy lists, -1 equipment/sell, -2/-3 trade, -4 fusion base, -5 fusion Persona */
-    u8 unk_08[0x20];    /* 0x08 */
+    u8 pad_08[0x20];    /* 0x08 */
     s16 originX;        /* 0x28 */
     s16 originY;        /* 0x2a */
 } FclShopListWork;
@@ -469,33 +469,33 @@ typedef struct FclShopListWork {
 /* Consumable definition of the item database. */
 typedef struct FclShopConsumableDef {
     u32 categoryMask;   /* 0x00 */
-    u32 unk_04;         /* 0x04 */
-    u32 unk_08;         /* 0x08 */
+    u32 useClass;         /* 0x04 */
+    u32 skillId;         /* 0x08 */
     u32 price;          /* 0x0c */
 } FclShopConsumableDef;
 
 typedef struct FclShopPanelPose {
     s16 x;
     s16 y;
-    u8 unk_04[8];
+    u8 pad_04[8];
     s16 alpha;
 } FclShopPanelPose;
 
 /* Work of the sliding panel menus: offsets of the panel pieces animated per frame. */
 typedef struct FclShopSlideWork {
-    u8 unk_00[6];           /* 0x00 */
+    u8 pad_00[6];           /* 0x00 */
     s16 mode;               /* 0x06 */
-    u8 unk_08[0x20];        /* 0x08 */
+    u8 pad_08[0x20];        /* 0x08 */
     FclShopPanelPose pose;  /* 0x28 */
-    u8 unk_36[2];           /* 0x36 */
+    u8 pad_36[2];           /* 0x36 */
     s16 panelX;             /* 0x38 */
     s16 panelY;             /* 0x3a */
-    u8 unk_3c[8];           /* 0x3c */
+    u8 pad_3c[8];           /* 0x3c */
     s16 panelAlpha;         /* 0x44 */
-    u8 unk_46[2];           /* 0x46 */
+    u8 pad_46[2];           /* 0x46 */
     s16 tiltOffsetX;        /* 0x48 */
     s16 tilt;               /* 0x4a */
-    u8 unk_4c[4];           /* 0x4c */
+    u8 pad_4c[4];           /* 0x4c */
     f32 scale;              /* 0x50 */
     s16 scaleAlpha;         /* 0x54 */
 } FclShopSlideWork;
@@ -526,7 +526,7 @@ typedef struct FclShopItemIds8 {
 /* Row data of the slot list: purchase state of one slot. */
 typedef struct FclShopSlotNode {
     u32 flags;      /* 0x00. 0x10 state known, 0x100 not yet seen */
-    s16 slot;       /* 0x04 */
+    s16 requestId;       /* 0x04 */ // Provisional name: the index of the slot table is taken as the request id because the slots are keyed by request
     s16 state;      /* 0x06. 0 locked, 1 can buy, 2 not offered, 3 owned */
 } FclShopSlotNode;
 
@@ -537,7 +537,7 @@ typedef struct FclShopQuantity {
     s16 frame;          /* 0x06. Slide or fade counter */
     s32 value;          /* 0x08 */
     FclShopItem item;   /* 0x0c. Selected item and its unit price */
-    u8 unk_28[2];       /* 0x28 */
+    u8 pad_28[2];       /* 0x28 */
     s16 alpha;          /* 0x2a. Panel opacity */
     s16 upAlpha;        /* 0x2c. Increase-arrow opacity */
     s16 downAlpha;      /* 0x2e. Decrease-arrow opacity */
@@ -562,7 +562,7 @@ u32 fclShopRefreshSellRow(NmContext *ctx, NmNode *selected);
 
 /* Data of one fading row of a list (0x10 bytes); rows that finish fading are removed from the list. */
 typedef struct FclShopFadeRow {
-    u8 unk_00[4];       /* 0x00 */
+    u8 pad_00[4];       /* 0x00 */
     s16 first;          /* 0x04. Passed to the fade check */
     s16 second;         /* 0x06 */
     s16 count;          /* 0x08 */
@@ -574,11 +574,11 @@ typedef struct FclShopFadeRow {
 
 /* Sprite record handed to a sprite-list callback; position and alpha of one drawn element. */
 typedef struct FclShopSpriteNode {
-    u8 unk_00[0x10];    /* 0x00 */
+    u8 pad_00[0x10];    /* 0x00 */
     s32 type;           /* 0x10 */
     s16 x;              /* 0x14 */
     s16 y;              /* 0x16 */
-    u8 unk_18[0x0e];    /* 0x18 */
+    u8 pad_18[0x0e];    /* 0x18 */
     s16 alpha;          /* 0x26 */
 } FclShopSpriteNode;
 
@@ -587,7 +587,7 @@ typedef struct FclShopDrawData {
     u32 x;                          /* 0x00 */
     u32 y;                          /* 0x04 */
     u16 alpha;                      /* 0x08 */
-    u8 unk_0a[2];                   /* 0x0a */
+    u8 pad_0a[2];                   /* 0x0a */
     FclShopListOwner *owner;        /* 0x0c */
     FclShopListLink *selected;      /* 0x10. Only set for the second list */
 } FclShopDrawData;
@@ -599,11 +599,11 @@ typedef struct FclShopDrawWork {
     KwlnTask *personaPanel; /* 0x08 */
     KwlnTask *effect;       /* 0x0c */
     s32 panelState;        /* 0x10 */
-    u8 unk_14[4];         /* 0x14 */
+    u8 pad_14[4];         /* 0x14 */
     s32 cursorLocked;     /* 0x18 */
     FclPanelStream *spriteList; /* 0x1c */
     FclPanelStream *selectList; /* 0x20 */
-    u32 unk_24;         /* 0x24 */
+    u32 unused24; // 0x24. Only fclShopCreateBookList stores the compendium completion percent here, nothing reads it (the count text calls datGetCompendiumCompletionPercent again)
 } FclShopDrawWork;
 
 NmContext *fclShopCreateBookList(s32 shopMode, s32 mode);
@@ -638,7 +638,7 @@ typedef union FclShopDbRecord {
 /* Row of a table of items a shop can offer (0x0e bytes). */
 typedef struct FclShopOfferRow {
     s16 id;             /* 0x00. Item id, 0 for none */
-    s16 unk_02;         /* 0x02 */
+    s16 unused02;         /* 0x02 */
     s16 flagId;         /* 0x04. Story flag that must be set, 0 for none */
     s16 data[4];        /* 0x06. Copied into the list row; data[1] is zero for a disabled row */
 } FclShopOfferRow;

@@ -23,10 +23,18 @@ typedef struct FclCombineWork {
     s32 result;  /* 0x00 */
     u32 flags;   /* 0x04 */
     s32 unk_08;  /* 0x08 */
-    s32 unk_0c;  /* 0x0c */
-    s32 unk_10;  /* 0x10 */
-    s32 unk_14;  /* 0x14 */
+    s32 pad_0c;  /* 0x0c */
+    s32 pad_10;  /* 0x10 */
+    s32 pad_14;  /* 0x14 */
 } FclCombineWork;
+
+// The same head as the LOAD node of the fusion screen sees it (fclCombineLoadNodeInit / fclCombineLoadNodeUpdate)
+typedef struct FclCombineLoadWork {
+    u8 pad_00[4];
+    s32 phase;            /* 0x04. 0 starts a request, 1 polls it */
+    s32 unused08;         /* 0x08. Only fclCombineLoadNodeInit zeroes it, nothing reads it */
+    s32 step;             /* 0x0c. Index into sFclCombineLoadSteps */
+} FclCombineLoadWork;
 
 // Work of the fusion list's top-level node.
 typedef struct FclCombineArc FclCombineArc;
@@ -35,7 +43,7 @@ typedef struct FclCombineRootListWork {
     s32 result;           /* 0x00 */
     u32 flags;            /* 0x04 */
     NmContext *list;      /* 0x08 */
-    s32 unk_0c;           /* 0x0c */
+    s32 pad_0c;           /* 0x0c */
     FclCombineArc *arc; /* 0x10 */
     FclPanelStream *resultStream; /* 0x14 */
 } FclCombineRootListWork;
@@ -58,7 +66,7 @@ typedef struct FclCombineSpreadWork {
     u32 flags;                         /* 0x000. FCL_SESSION_* */
     u32 state;                         /* 0x004. FclCombineSpreadState */
     s32 spread;                        /* 0x008. FclCombineSpread */
-    u8 unk_0c[0x390];                  /* 0x00c */
+    u8 pad_0c[0x390];                  /* 0x00c */
     FclList *deck;                     /* 0x39c */
     DatPersonaWork resultPersona;            /* 0x3a0 */
     struct HCdvd *brpBaseRequest;       /* 0x3d4 */
@@ -92,7 +100,7 @@ typedef struct FclCombineSlot {
 // Work area of the fusion screen task (0xe0 bytes, created with nmSeqAllocContext)
 typedef struct FclCombineMain {
     u32 flags;        /* 0x00. FCL_COMBINE_MAIN_*: 0x1 the EXP award / level-up pages are running (set in SPREAD state 30), 0x2 set by the draw task while it draws the front panels */
-    u8 unk_04[4];     /* 0x04 */
+    u8 pad_04[4];     /* 0x04 */
     s32 state;        /* 0x08. FclCombineState */
     s32 spread;       /* 0x0c. FclCombineSpread: the chosen fusion kind */
     s32 selectedSpreadEntry; /* 0x10. One-based selection in the spread menu */
@@ -137,9 +145,9 @@ typedef struct FclBankSlot {
     s16 state;       /* 0x02 */
     u32 info;        /* 0x04. High half: owner */
     s16 id;          /* 0x08 */
-    u8 unk_0a[6];    /* 0x0a */
+    u8 pad_0a[6];    /* 0x0a */
     s16 fadeFrame;   /* 0x10 */
-    u8 unk_12[2];    /* 0x12 */
+    u8 pad_12[2];    /* 0x12 */
 } FclBankSlot;
 
 typedef struct FclBankTable {
@@ -165,19 +173,19 @@ typedef struct FclCombineRule {
 // Row of a fusion recipe table (0x20 bytes)
 typedef struct FclRecipeIngredient {
     s16 id : 10;
-    s16 reserved : 4;
+    s16 pad_bit10 : 4;
     s16 category : 1;
     s16 required : 1;
 } FclRecipeIngredient;
 
 typedef struct FclRecipeRequirements {
-    u8 unk_00[4];
+    u8 unused00[4];
     FclRecipeIngredient entries[8];
 } FclRecipeRequirements;
 
 typedef struct FclCombineRecipe {
     u16 resultId;                       /* 0x00. 0 for an unused row */
-    u8 unk_02[2];                       /* 0x02 */
+    u8 pad_02[2];                       /* 0x02 */
     FclRecipeRequirements requirements; /* 0x04 */
     u16 skills[4];                      /* 0x18. Result bonus skills */
 } FclCombineRecipe;
@@ -213,12 +221,12 @@ u32 fclCombineCommitResult(FclCombineResult* result, DatPersonaWork** inputs, s3
 
 // Work behind a fusion list item (0x8c bytes)
 typedef struct FclCombineItemWork {
-    u32 unk_00;       /* 0x00 */
+    u32 pad_00;       /* 0x00 */
     u32 partnerMask;        /* 0x04 */
     void* persona;     /* 0x08 */
-    u8 unk_0c[4];     /* 0x0c */
-    DatPersonaWork recordData; /* 0x10. Filled by fclCombineFuse */
-    u8 unk_44[0x1c];  /* 0x44 */
+    u8 pad_0c[4];     /* 0x0c */
+    DatPersonaWork resultPreview; /* 0x10. Filled by fclCombineFuse */ // Provisional name: it overlaps the persona of the fusion node data so it may be a plain copy of that record and not a separate preview object
+    u8 pad_44[0x1c];  /* 0x44 */
     FclPanelStream *panels; /* 0x60 */
     FclCombineMatch match; /* 0x64 */
 } FclCombineItemWork;
@@ -227,7 +235,7 @@ typedef struct Model Model;
 
 // Head of the work area of the bank manager's task
 typedef struct FclBankTaskWork {
-    u8 unk_00[0x18]; /* 0x00 */
+    u8 pad_00[0x18]; /* 0x00 */
     Model* child;    /* 0x18. The model the task streams in, 0 for none */
 } FclBankTaskWork;
 
@@ -285,10 +293,10 @@ struct FclList {
     s32 ingredientCount;                      /* 0x00c */
     s32 pickedCount;                          /* 0x010 */
     NmContext* list;                    /* 0x014 */
-    DatPersonaWork** values;             /* 0x018 */
+    DatPersonaWork** picked;             /* 0x018 */ // Provisional name: picked is the plural of a pointer array so it names the content and the pointer may also hold the embedded values
     FclCombineResult fusion;               /* 0x01c */
     KwlnTask* statusPanel;                        /* 0x070 */
-    FclSelection selection;               /* 0x074 */
+    FclSelection confirm;               /* 0x074 */ // Provisional name: the name depends on the FclSelection type being the confirm sub screen and not a generic selection
     FclCombineSlot slots[12];                /* 0x11c */
     FclPanelStream* panels;              /* 0x1ac */
     DatPersonaWork* embedded_values[1];  /* 0x1b0 */
@@ -316,9 +324,9 @@ union FclNodeMetaPayload {
 };
 
 struct FclNodeMeta {
-    u8 unk_00[0xc];
+    u8 pad_00[0xc];
     u32 index;                            /* 0x00c */
-    u8 unk_10[0xc];
+    u8 pad_10[0xc];
     FclNodeMetaPayload data;               /* 0x01c */
 };
 

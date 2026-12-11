@@ -27,9 +27,9 @@ void bpSelectUpdateQuad(void);
 /* 0x14 bytes. Frame info of an atlas entry (bpTexGetFrame result; the same layout as OpMenuFrame). */
 typedef struct BpSelectFrame
 {
-    u32 unk_00; // 0x00
-    u32 unk_04; // 0x04
-    u32 unk_08; // 0x08
+    u32 texture; // 0x00
+    u32 id; // 0x04
+    u32 rasterIndex; // 0x08
     s32 width;  // 0x0c
     s32 height; // 0x10
 } BpSelectFrame;

@@ -35,14 +35,18 @@ typedef int (*code)(...);
 extern s16 DAT_006a2080[];
 extern const char* sItfMesFarewellPhrases[][4];
 extern u32 datGetFarewellVariant(s32 index);
-extern u32 gp0xffffa7d0;
-extern u32 gp0xffffa7d4;
-extern u8 gp0xffffa7d8[4];
-extern u8 gp0xffffa7dc[4];
-extern u8 gp0xffffa7e0[4];
-extern u32 gp0xffffa7e8;
-extern u32 gp0xffffa7f0;
-extern u8 gp0xffffb934[4];
+// Provisional name: the callee fmGslContDrawQuadSidesNoop is an empty function in retail so the role is only the one the call shape gives
+extern u8 sItfPnlGradient1SideVertexOrder[4];
+// Provisional name: the callee fmGslContDrawQuadSidesNoop is an empty function in retail so the role is only the one the call shape gives
+extern u8 sItfPnlGradient2SideVertexOrder[4];
+extern u8 sItfPnlQuadEdgesVertexOrder[4];
+extern u8 sItfPnlQuadEdgesColorOrder[4];
+extern u8 sItfPnlQuadVertexOrder[4];
+// Provisional name: the callee is an empty function in retail so the order is only what the bytes and the count 6 show
+extern u8 sItfPnlBandVertexOrder[6];
+// Provisional name: the values do not alternate top and bottom the way the strip order suggests and the stub never reads them
+extern u8 sItfPnlBandColorOrder[6];
+extern u8 sItfPnlQuadColorOrder[4];
 extern u32 gp0xffffb938;
 extern u32 gp0xffffb93c;
 extern void MT_Scene_SetNpcModelIconById(u16,u16);
@@ -857,7 +861,7 @@ void itfPnlDrawGradient1(ItfMesFrameTask* frame, s32 mode)
         fmGslContDrawQuadGridNoop(body, color, gridIndex[j], gridUv[j], 8, frame->color, mode);
     }
     for (k = 0; k < 6; k++) {
-        fmGslContDrawQuadSidesNoop(&body->vertex[k * 4 + 0x10], color, &gp0xffffa7d0, sideUv[k], 4, frame->color, mode);
+        fmGslContDrawQuadSidesNoop(&body->vertex[k * 4 + 0x10], color, sItfPnlGradient1SideVertexOrder, sideUv[k], 4, frame->color, mode);
     }
 }
 
@@ -889,7 +893,7 @@ void itfPnlDrawGradient2(ItfMesFrameTask* frame, s32 mode)
         fmGslContDrawQuadGridNoop(body, color, gridIndex[j], gridUv[j], 8, frame->color, mode);
     }
     for (k = 0; k < 2; k++) {
-        fmGslContDrawQuadSidesNoop(&body->vertex[k * 4 + 0x10], color, &gp0xffffa7d4, sideUv[k], 4, frame->color, mode);
+        fmGslContDrawQuadSidesNoop(&body->vertex[k * 4 + 0x10], color, sItfPnlGradient2SideVertexOrder, sideUv[k], 4, frame->color, mode);
     }
 }
 
@@ -919,7 +923,7 @@ void itfPnlDrawQuadEdges(ItfMesFrameTask* frame, s32 mode)
         inset[i][3].x = body->corner[3].x + i * 0x10;
         inset[i][3].y = body->corner[3].y - i * 8;
     }
-    fmGslContDrawGouraudQuad(body, color, gp0xffffa7d8, gp0xffffa7dc, frame->color, mode);
+    fmGslContDrawGouraudQuad(body, color, sItfPnlQuadEdgesVertexOrder, sItfPnlQuadEdgesColorOrder, frame->color, mode);
     for (k = 0; k < 3; k++) {
         fmGslContDrawQuadSidesNoop(inset, color, insetIndex[k], insetUv[k], 5, frame->color, mode);
     }
@@ -935,7 +939,7 @@ void itfPnlDrawQuad(ItfMesFrameTask* frame, s32 mode)
     body = frame->body;
     color = &body->color;
     color->a = frame->rgba[3];
-    fmGslContDrawGouraudQuad(body, color, gp0xffffa7e0, gp0xffffb934, frame->color, mode);
+    fmGslContDrawGouraudQuad(body, color, sItfPnlQuadVertexOrder, sItfPnlQuadColorOrder, frame->color, mode);
 }
 
 // FUN_003AA2D0
@@ -949,7 +953,7 @@ void itfPnlDrawBand(ItfMesFrameTask* frame, u32 mode)
     body->bottom.a = frame->rgba[3];
     body = frame->body;
     fmGslContMessageBandDrawNoop(mode, 2, 0);
-    fmGslContDrawQuadGridNoop(body, color, &gp0xffffa7e8, &gp0xffffa7f0, 6, frame->color, mode);
+    fmGslContDrawQuadGridNoop(body, color, sItfPnlBandVertexOrder, sItfPnlBandColorOrder, 6, frame->color, mode);
     fmGslContMessageBandDrawNoop(mode, 0, 0);
 }
 
@@ -1811,7 +1815,7 @@ s32 itfMesCmdSetRevealSpeedAndStep(u32 arg, ItfMesCmdCtx* ctx)
 
     ctx->revealSpeed = itfMesCmdArg(itfMesCmdData(ctx));
     data = ctx->cursor + ctx->text;
-    ctx->extra = itfMesCmdArg(data + 2);
+    ctx->revealStep = itfMesCmdArg(data + 2);
     return 0;
 }
 
@@ -1933,11 +1937,11 @@ u32 itfMesCmdPlayVoiceBankUnconditional(u32 unused, ItfMesCmdCtx *ctx)
 s32 itfMesCmdWaitFrames(u32 value, ItfMesCmdCtx* ctx)
 {
     // Retail 0x003ad130-0x003ad1ac
-    if (ctx->target->commandPending != 0) {
-        ctx->target->commandChanged = 1;
+    if (ctx->layout->commandPending != 0) {
+        ctx->layout->commandChanged = 1;
     }
-    ctx->target->commandOwner = value;
-    ctx->target->commandValue = itfMesCmdArg(itfMesCmdData(ctx));
+    ctx->layout->waitTag = value;
+    ctx->layout->waitFrames = itfMesCmdArg(itfMesCmdData(ctx));
     return 0;
 }
 
@@ -1947,17 +1951,17 @@ u32 itfMesCmdWaitVoiceEnd(u32 value, ItfMesCmdCtx* ctx)
 {
     // b210 floor: swapping the integer operand order fixed the independent load
     // order; only commutative addu orientation remains (ours 21186200; retail 21184300).
-    if (ctx->target->commandPending != 0) {
-        ctx->target->commandChanged = 1;
+    if (ctx->layout->commandPending != 0) {
+        ctx->layout->commandChanged = 1;
     }
-    ctx->target->commandOwner = value;
+    ctx->layout->waitTag = value;
     if (datGetFlag(FLG_OPT_VOICE) == 0) {
-        ctx->target->commandValue = 0x23;
+        ctx->layout->waitFrames = 0x23;
     } else {
-        ctx->target->commandValue = (s16)itfMesCmdArg(itfMesCmdData(ctx));
+        ctx->layout->waitFrames = (s16)itfMesCmdArg(itfMesCmdData(ctx));
     }
-    if (ctx->target->commandValue < 0) {
-        ctx->target->commandValue = 0;
+    if (ctx->layout->waitFrames < 0) {
+        ctx->layout->waitFrames = 0;
     }
     return 0;
 }
@@ -1980,7 +1984,7 @@ s32 itfMesCmdStoreTwoArguments(u32 arg, ItfMesCmdCtx* ctx)
 s32 itfMesCmdMarkPendingCommand(u32 pending, ItfMesCmdCtx* ctx)
 {
     // Retail 0x003ad360-0x003ad370
-    ctx->target->commandPending = pending;
+    ctx->layout->commandPending = pending;
     return 0;
 }
 

@@ -33,7 +33,7 @@ struct PscModel {
     s32 mode;
     u8 pad08[8];
     PscVec rotation;
-    f32 scale;
+    f32 rotationW;
     PscVec position;
     PscVec axisScale;
     void *frame;        /* 0x38: parent frame for the position */

@@ -3578,7 +3578,7 @@ void* H_Maestro_UpdateMarkSprDrawTask(KwlnTask* task)
             node->y = transition->position.valueF[1];
             node->pivotX = 16;
             node->pivotY = 96;
-            node->alphaCutoff = transition->alpha;
+            node->alphaCutoff = transition->fade;
             campD8SetSprite(node, 1);
             campD8SubmitSprite(node);
         }

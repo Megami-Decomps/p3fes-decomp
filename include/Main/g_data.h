@@ -80,7 +80,7 @@ typedef struct DatHeroStatus
     DatSocial socialStats;       // 0x00
     u32 exp;                 // 0x08
     DatPhysical physicalState;   // 0x0c
-    u8 unk_12[2];
+    u8 pad_12[2];
     DatSocialLinkBlock socialLink; // 0x14. 0x508 bytes
     u8 unk_51c[0x10];
 } DatHeroStatus;
@@ -100,7 +100,7 @@ typedef struct DatPc
     DatSocial socialStats;
     u8 unkData1[0x06];
     DatPhysical physicalState;
-    u8 unk_52[2];               // pad: equipmentsIdx is at DatPc+0x54
+    u8 pad_52[2];               // pad: equipmentsIdx is at DatPc+0x54
     s16 equipmentsIdx[4];       // always 0, 1, 2, 3
     DatEquipment equipments[4]; // 0x5c
     DatPcEquipPair itemSlots[12];    // 0xac. {item id, count} of the consumables the pc carries (ids 4001..0x107f)
@@ -108,7 +108,7 @@ typedef struct DatPc
     u32 slotFlags[8];                // 0x110. Bit 0 per equipment slot
     DatEquipment savedEquipments[4]; // 0x130
     DatEquipment altEquipments[4];   // 0x180
-    u8 unk_1d0[0x140];
+    u8 unused1d0[0x140];
     DatPcEquipPair equipPairs[20];   // 0x310. Item counts of the pc id in the 0x100.. range, searched by id, a zero id is a free slot
     u32 equipPresetLevel;            // 0x360. Level at which the member's preset equipment was last applied (set at game init, raised by the friend equipment update)
 } DatPc;
@@ -167,54 +167,57 @@ typedef char DatGlobal_size_must_be_0x4898[sizeof(DatGlobal) == 0x4898 ? 1 : -1]
 typedef struct DatWeaponRecord
 {
     u16 rankTable;    // 0x00. Index of the rank weights for the random roll
-    u8 unk_02[0x02];  // 0x02
+    u8 pad_02[0x02];  // 0x02
     u32 type;         // 0x04
     u16 attack;       // 0x08
     u16 statTable;    // 0x0a. Index of the stat roll range table
     u16 accuracy;     // 0x0c
     u16 secondStatTable; // 0x0e
-    u8 unk_10[0x04];  // 0x10
+    u8 unused10[0x04];  // 0x10
     u16 tableIndex;   // 0x14
     u8 pad_16[0x02];  // 0x16. Alignment gap before price (0 in all 255 rows)
     u32 price;        // 0x18. Price before the effect multiplier and the rank scale are applied (the shop reads it as FclShopWeaponPricing.price)
-    u8 unk_1c[0x04];  // 0x1c
+    s16 rankScaleTable; // 0x1c. Row of gDatRankScaleTable that scales the price (the shop passes it to datGetRankScale)
+    u16 attr;         // 0x1e. Same word as DatCalcWeapon.attr
     u16 upgradeRating; // 0x20
-    u16 equipMask;    // 0x22. Party members that can equip it: bit 0x20 << (pcId - 1) (0x20 hero, 0x40 Yukari, 0x80 Aigis, 0x100 Mitsuru, 0x200 Junpei, 0x400 Fuuka, 0x800 Akihiko, 0x1000 Ken, 0x2000 Shinjiro / Metis, 0x4000 Koromaru); bit 0x2 is set on 12 weapon rows
-    u8 unk_24[4];     // 0x24
+    u16 equipMask;    // 0x22. Party members that can equip it: bit 0x20 << (pcId - 1) (0x20 hero, 0x40 Yukari, 0x80 Aigis, 0x100 Mitsuru, 0x200 Junpei, 0x400 Fuuka, 0x800 Akihiko, 0x1000 Ken, 0x2000 Shinjiro / Metis, 0x4000 Koromaru); bit 0x2 is set on 12 weapon rows. Bits 0x4, 0x8 and 0x10 are what fclShopGetItemTier tests (FclShop*Def.tierFlags): none of them is set in any shipped row.
+    s32 tradeValue;   // 0x24. Value the trade-in shops read (fclShopTradePrice)
 } DatWeaponRecord;
 
 // 0x20 bytes. Armor row of the item table (ids 1000 to 1999)
 typedef struct DatArmorRecord
 {
     u16 rankTable;    // 0x00. Index of the rank weights for the random roll
-    u8 unk_02[0x02];  // 0x02
+    u8 pad_02[0x02];  // 0x02
     u32 type;         // 0x04
     u16 defense;      // 0x08
     u16 statTable;    // 0x0a. Index of the stat roll range table
     u16 tableIndex;   // 0x0c
     u8 pad_0e[0x02];  // 0x0e. Alignment gap before price (0 in all 128 rows)
     u32 price;        // 0x10. Price before the effect multiplier and the rank scale (the shop reads it as FclShopArmorPricing.price)
-    u8 unk_14[0x02];  // 0x14
+    s16 rankScaleTable; // 0x14. Row of gDatRankScaleTable that scales the price (the shop passes it to datGetRankScale)
     u16 upgradeRating; // 0x16
-    u16 equipMask;    // 0x18. Party members that can equip it (same bits as DatWeaponRecord.equipMask): ids 1..7 one member each, 0x3a20 the five male members, 0x540 the three human girls, 0x3f60 everybody who fights with armor
-    u8 unk_1a[6];     // 0x1a
+    u16 equipMask;    // 0x18. Party members that can equip it (same bits as DatWeaponRecord.equipMask): ids 1..7 one member each, 0x3a20 the five male members, 0x540 the three human girls, 0x3f60 everybody who fights with armor. Bits 0x4, 0x8 and 0x10 are what fclShopGetItemTier tests (FclShop*Def.tierFlags): none of them is set in any shipped row.
+    u8 pad_1a[2];     // 0x1a. Alignment gap before tradeValue
+    s32 tradeValue;   // 0x1c. Value the trade-in shops read (fclShopTradePrice)
 } DatArmorRecord;
 
 // 0x20 bytes. Footwear (boots) row of the item table (ids 2000 to 2999)
 typedef struct DatFootwearRecord
 {
     u16 rankTable;    // 0x00. Index of the rank weights for the random roll
-    u8 unk_02[0x02];  // 0x02
+    u8 pad_02[0x02];  // 0x02
     u32 type;         // 0x04
     u16 evasion;      // 0x08
     u16 statTable;    // 0x0a. Index of the stat roll range table
     u16 tableIndex;   // 0x0c
     u8 pad_0e[0x02];  // 0x0e. Alignment gap before price (0 in all 97 rows)
     u32 price;        // 0x10. Price before the effect multiplier and the rank scale (the shop builds footwear through FclShopArmorPricing: price at +0x10)
-    u8 unk_14[0x02];  // 0x14
+    s16 rankScaleTable; // 0x14. Row of gDatRankScaleTable that scales the price (the shop passes it to datGetRankScale)
     u16 upgradeRating; // 0x16
-    u16 equipMask;    // 0x18. Party members that can wear it (see DatWeaponRecord.equipMask)
-    u8 unk_1a[6];     // 0x1a
+    u16 equipMask;    // 0x18. Party members that can wear it (see DatWeaponRecord.equipMask). Bits 0x4, 0x8 and 0x10 are what fclShopGetItemTier tests (FclShop*Def.tierFlags): none of them is set in any shipped row.
+    u8 pad_1a[2];     // 0x1a. Alignment gap before tradeValue
+    s32 tradeValue;   // 0x1c. Value the trade-in shops read (fclShopTradePrice)
 } DatFootwearRecord;
 
 // 0x24 bytes. Accessory row of the item table (ids 3000 to 3999)
@@ -229,8 +232,10 @@ typedef struct DatAccessoryRecord
     u8 pad_0e[0x02];  // 0x0e. Alignment gap before price (0 in all 150 rows)
     u32 price;        // 0x10. Price (the shop builds accessories through FclShopAccessoryPricing: price at +0x10)
     u16 upgradeRating; // 0x14
-    u16 equipMask;    // 0x16. Party members that can wear it (see DatWeaponRecord.equipMask); bit 0x2 is set on every row, unexplained
-    u8 unk_18[0x0c];  // 0x18
+    u16 equipMask;    // 0x16. Party members that can wear it (see DatWeaponRecord.equipMask); bit 0x2 is set on every row, unexplained. Bits 0x4, 0x8 and 0x10 are what fclShopGetItemTier tests (FclShop*Def.tierFlags): none of them is set in any shipped row.
+    u8 pad_18[4];     // 0x18. Alignment gap before skillId (0 in all 150 rows)
+    u32 skillId;      // 0x1c
+    s32 tradeValue;   // 0x20. Value the trade-in shops read (0 in all 150 rows)
 } DatAccessoryRecord;
 
 typedef char DatWeaponRecord_size_must_be_0x28[sizeof(DatWeaponRecord) == 0x28 ? 1 : -1];
@@ -242,7 +247,7 @@ typedef char DatAccessoryRecord_size_must_be_0x24[sizeof(DatAccessoryRecord) == 
 typedef struct DatSocialEventRecord
 {
     u8 kind;   // 0x00
-    u8 unk_01; // 0x01
+    u8 unused01; // 0x01
     u16 id;    // 0x02
     u8 flagA;  // 0x04
     u8 flagB;  // 0x05
@@ -288,7 +293,7 @@ typedef struct DatEffectRollRow
 typedef struct DatEffectPricingRow
 {
     f32 multiplier; // 0x00
-    u32 unk_04;     // 0x04
+    u32 unused04;     // 0x04
 } DatEffectPricingRow;
 
 // 5 rank scale factors of one rank table (the price scale datGetRankScale returns for a rank)

@@ -166,7 +166,7 @@ typedef struct FclTitleRibbonPlacement {
     s16 y;
     s16 alpha;
     s16 pause;
-    s16 reserved;
+    s16 pad_06;
 } FclTitleRibbonPlacement;
 
 typedef struct FclTitleRibbonState {

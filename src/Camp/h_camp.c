@@ -149,16 +149,16 @@ typedef struct CampDrawWork
 {
     u32 state;
     KwlnTask* screenTask;
-    u32 unknown08;
+    u32 pad_08;
     KwlnTask* activeScreenTask;
     KwlnTask* rootTask;
-    u8 unknown14[0x18];
+    u8 pad_14[0x18];
     KwlnTask* menuTask;
-    u8 unknown30[8];
+    u8 pad_30[8];
     u32 needsRootRedraw;
     u32 rootStarted;
     void* cleanupOwner;
-    u32 reserved44;
+    u32 pad_44;
 } CampDrawWork;
 
 typedef struct CampUiRecord
@@ -181,14 +181,14 @@ typedef struct CampUiRecord
  */
 typedef struct CampMenuDrawItem
 {
-    u8 reserved00[4];
+    u8 pad_00[4];
     u32 active;          // 0x04. Non-zero while the record is in use
-    u8 reserved08[0x10];
+    u8 pad_08[0x10];
     u32 current;         // 0x18. Draw progress, compared with target
-    u8 reserved1c[4];
+    u8 pad_1c[4];
     u32 target;          // 0x20
     f32 scale;           // 0x24
-    u8 reserved28[8];
+    u8 pad_28[8];
     f32 scrollX;              /* 0x30: horizontal scroll within the equipped banner */
     f32 progress;
     union
@@ -1088,7 +1088,7 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
         if (h_permixefcStepTransition(&gCampTransitions[i]) != 0) {
             x = gCampTransitions[i].position.valueF[0];
             y = gCampTransitions[i].position.valueF[1];
-            fade = gCampTransitions[i].alpha;
+            fade = gCampTransitions[i].fade;
             if (i == 5) {
                 if (datGetScenarioMode() != 0) {
                     campD8DrawSpriteFaded(inheritedParent, gCampResources[4], 0x10, x - 27.0f, 2.0f + y, 0x80, fade, alpha);
@@ -1106,20 +1106,20 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
     if (h_permixefcStepTransition(&gCampTransitions[CAMP_MENU_CURSOR_TRANSITION]) != 0) {
         x = gCampTransitions[CAMP_MENU_CURSOR_TRANSITION].position.valueF[0];
         y = gCampTransitions[CAMP_MENU_CURSOR_TRANSITION].position.valueF[1];
-        fade = gCampTransitions[CAMP_MENU_CURSOR_TRANSITION].alpha;
+        fade = gCampTransitions[CAMP_MENU_CURSOR_TRANSITION].fade;
         campD8DrawSpriteFaded(inheritedParent, gCampResources[4], 0xe, x, y, 0, fade, alpha);
     }
     if (h_permixefcStepTransition(&gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION]) != 0) {
         x = gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION].position.valueF[0];
         y = gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION].position.valueF[1];
-        fade = gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION].alpha;
+        fade = gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION].fade;
         campD8DrawSpriteFaded(inheritedParent, gCampResources[4], 0x11, x - 27.0f, y, 0, fade, alpha);
         campD8DrawSpriteFaded(inheritedParent, gCampResources[4], work->selectedEntry + 7, x, y, 0, fade, alpha);
     }
     if (h_permixefcStepTransition(&gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION]) != 0) {
         x = gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION].position.valueF[0];
         y = gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION].position.valueF[1];
-        fade = gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION].alpha;
+        fade = gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION].fade;
         campD8DrawSpriteFaded(inheritedParent, gCampResources[7], 0, x, y, 0, fade, alpha);
         campD8DrawSpriteFaded(inheritedParent, gCampResources[7], 1, 117.0f + x, y, 0, fade, alpha);
         campD8DrawSpriteFaded(inheritedParent, gCampResources[7], 2, 159.0f + x, y, 0, fade, alpha);
@@ -1214,7 +1214,7 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
     if (h_permixefcStepTransition(&gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION]) != 0) {
         x = gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION].position.valueF[0];
         y = gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION].position.valueF[1];
-        fade = gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION].alpha;
+        fade = gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION].fade;
         campD8DrawSprite(inheritedParent, gCampResources[1], 0, x, y, fade, alpha);
         campD8DrawSprite(inheritedParent, gCampResources[1], work->selectedEntry + 1, 16.0f + x, y, fade, alpha);
         campD8DrawSprite(inheritedParent, gCampResources[12], 0, 450.0f + x, y, fade, alpha);
@@ -1223,7 +1223,7 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
     if (h_permixefcStepTransition(&gCampTransitions[CAMP_MENU_MONEY_TRANSITION]) != 0) {
         x = gCampTransitions[CAMP_MENU_MONEY_TRANSITION].position.valueF[0];
         y = gCampTransitions[CAMP_MENU_MONEY_TRANSITION].position.valueF[1];
-        fade = gCampTransitions[CAMP_MENU_MONEY_TRANSITION].alpha;
+        fade = gCampTransitions[CAMP_MENU_MONEY_TRANSITION].fade;
         campD8DrawSprite(inheritedParent, gCampResources[8], 2, x, y, fade, alpha);
         x = 153.0f + gCampTransitions[CAMP_MENU_MONEY_TRANSITION].position.valueF[0];
         y = gCampTransitions[CAMP_MENU_MONEY_TRANSITION].position.valueF[1];
@@ -4254,7 +4254,6 @@ void* h_campUpdatePanelTransition(KwlnTask* task)
 void h_campStatusDrawRankValue(CampVec2 position, f32 scale, s32 row, s32 value, s32 extra, s32 alpha);
 void* h_campStatusUpdatePcStatusRootTask(KwlnTask*);
 void* h_campStatusUpdatePersonaDrawTask(KwlnTask*);
-extern void (*jtbl_007B5AF0[6])();
 /* Fade XY order: h_campStatusDrawSp nd637/1020B -> nd591/1024B. */
 
 extern void h_campPersonaDispCtlSetPersona(KwlnTask* task, u32 personaId, u32 tint);
@@ -4283,7 +4282,7 @@ typedef struct CampStatusWork
     void* resource;
     s32 scrollY;
     s32 appearance;
-    s32 reserved34;
+    s32 pad_34;
     s16 openingTimer;
     s16 mode;
     s16 closeTimer;
@@ -4306,7 +4305,7 @@ void h_campStatusDrawRankValue(CampVec2 position, f32 scale, s32 row,
                                s32 value, s32 extra, s32 alpha);
 typedef struct CampStatusParticle
 {
-    u8 reserved00[0x10];
+    u8 pad_00[0x10];
     f32 x;
     f32 y;
     s8 alpha;
@@ -4363,9 +4362,9 @@ typedef struct CampStatusPartsWork
     u32 flags;                 /* 0x14 */
     u32 ready;                 /* 0x18 */
     s32 result;                /* 0x1c */
-    u32 unk_20;                /* 0x20: set to 1 at creation */
+    u32 unused20;                // 0x20. Only h_campStatusCreatePartsTask stores 1, nothing reads it
     KwlnTask* partsTask;       /* 0x24: the "H_PcStatusParts00" child (created at 00126bd4) */
-    u32 reserved28[4];         /* 0x28..0x34 */
+    u32 pad_28[4];         /* 0x28..0x34 */
     void* ownedResource;       /* 0x38 */
     void* archive;             /* 0x3c */
     void* parsedResource;      /* 0x40 */
@@ -4398,7 +4397,6 @@ typedef struct CampStatusVertex
     f32 pad1;
 } CampStatusVertex;
 
-extern void (*jtbl_007B5B60[9])();
 /* The real callee returns u8 but its callers test the full word (no andi after the call). */
 
 
@@ -4492,7 +4490,7 @@ extern void* h_campUpdatePanelTransition(KwlnTask* task);
 typedef struct CampPersonaKaniWork
 {
     s32 state;
-    s32 reserved04;
+    s32 pad_04;
     s32 timer;
     s32 command;
     DatPersonaWork* persona;
@@ -4521,7 +4519,7 @@ KwlnTask* h_campCreatePcKaniControlTask(KwlnTask* parent)
     if (task == NULL) {
         return NULL;
     }
-    work->unused_0c = 0;
+    work->page = 0;
     work->drawId = 1;
     return task;
 }
@@ -4537,7 +4535,7 @@ u32 h_campRequestPersonaKaniTransition(KwlnTask* task, u32 command)
         work->state = 5;
         break;
     case CAMP_PAGE_ROOT:
-        switch (work->unused_0c) {
+        switch (work->page) {
         case CAMP_PAGE_CLOSE:
             work->state = 1;
             break;
@@ -4567,7 +4565,7 @@ u32 h_campRequestPersonaKaniTransition(KwlnTask* task, u32 command)
         }
         break;
     case CAMP_PAGE_STATUS:
-        switch (work->unused_0c) {
+        switch (work->page) {
         case CAMP_PAGE_CLOSE:
         case CAMP_PAGE_STATUS:
         case CAMP_PAGE_ITEM_TARGETS:
@@ -4592,7 +4590,7 @@ u32 h_campRequestPersonaKaniTransition(KwlnTask* task, u32 command)
         }
         break;
     case CAMP_PAGE_STATUS_PERSONA:
-        switch (work->unused_0c) {
+        switch (work->page) {
         case CAMP_PAGE_CLOSE:
         case CAMP_PAGE_ROOT:
         case CAMP_PAGE_STATUS_PERSONA:
@@ -4617,7 +4615,7 @@ u32 h_campRequestPersonaKaniTransition(KwlnTask* task, u32 command)
     case CAMP_PAGE_PERSONA_LIST:
     case CAMP_PAGE_PERSONA_DETAIL:
     case CAMP_PAGE_SYSTEM:
-        switch (work->unused_0c) {
+        switch (work->page) {
         case CAMP_PAGE_CLOSE:
         case CAMP_PAGE_PERSONA_LIST:
         case CAMP_PAGE_PERSONA_DETAIL:
@@ -4646,7 +4644,7 @@ u32 h_campRequestPersonaKaniTransition(KwlnTask* task, u32 command)
     case CAMP_PAGE_ITEMS:
     case CAMP_PAGE_EQUIP_CATEGORIES:
     case CAMP_PAGE_EQUIP_ITEMS:
-        switch (work->unused_0c) {
+        switch (work->page) {
         case CAMP_PAGE_CLOSE:
         case CAMP_PAGE_STATUS:
         case CAMP_PAGE_STATUS_PERSONA:
@@ -4667,7 +4665,7 @@ u32 h_campRequestPersonaKaniTransition(KwlnTask* task, u32 command)
     case CAMP_PAGE_SKILL_TARGETS:
         break;
     case CAMP_PAGE_SKILL_LIST:
-        switch (work->unused_0c) {
+        switch (work->page) {
         case CAMP_PAGE_CLOSE:
         case CAMP_PAGE_STATUS:
         case CAMP_PAGE_STATUS_PERSONA:
@@ -4683,7 +4681,7 @@ u32 h_campRequestPersonaKaniTransition(KwlnTask* task, u32 command)
         }
         break;
     }
-    work->unused_0c = command;
+    work->page = command;
     return 1;
 }
 // FUN_00122940

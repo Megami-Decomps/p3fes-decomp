@@ -139,29 +139,29 @@ typedef short DAT_006af9c0_abs_t;
 typedef struct KwlnTask KwlnTask;
 typedef struct FclShopStatus
 {
-    u8 unk_00[0x08];
+    u8 pad_00[0x08];
     u32 flags;       // 0x08
-    u8 unk_0c[0x08];
+    u8 pad_0c[0x08];
     s16 stats[4];    // 0x14
 } FclShopStatus;
 typedef struct FclShopMenuData
 {
-    u8 unk_00[0x1c];
+    u8 pad_00[0x1c];
     FclShopStatus* status; // 0x1c
 } FclShopMenuData;
 typedef struct FclSpriteRecord {
     u32 flags; /* 0x00, bit 1 enables the draw */
-    u32 unk_04;
+    u32 pad_04;
     s16 x; /* 0x08 */
     s16 y; /* 0x0a */
     s16 alphaSource; /* 0x0c */
-    s16 unk_0e;
+    s16 pad_0e;
     f32 scale; /* 0x10 */
-    u16 unk_14;
+    u16 pad_14;
     u16 fade; /* 0x16 */
 } FclSpriteRecord;
 typedef struct FclSpriteObject {
-    u8 unk_00[0x0c];
+    u8 pad_00[0x0c];
     FclSpriteRecord* record; /* 0x0c */
 } FclSpriteObject;
 struct FclSelectionSnapshot {

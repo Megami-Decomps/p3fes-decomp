@@ -1310,7 +1310,7 @@ typedef struct FclShopBgDrawRow {
 
 typedef struct FclShopBgLayerWork {
     FclShopBgDrawRow parts[6];
-    u8 unk_48[0x30];
+    u8 pad_48[0x30];
     FclShopItem item;   /* 0x78. Selected item shown by the nameplate */
     s16 phase;
     s16 frame;
@@ -1677,7 +1677,7 @@ u32 fclShopBgDrawAntiqueSubmenuDecorations(FclShopBgManager *title, FclShopBgLay
 
 typedef struct FclShopBgModeDrawWork {
     FclShopBgDrawRow parts[3];
-    u8 unk_24[0x70];
+    u8 pad_24[0x70];
     s16 phase;
     s16 frame;
     s32 mode;
@@ -1917,7 +1917,7 @@ typedef struct FclShopLandmarkDate {
     u16 flags;
     s8 month;
     s8 day;
-    u8 unk_04[0x18];
+    u8 pad_04[0x18];
 } FclShopLandmarkDate;
 
 typedef struct FclShopBgComparisonWork {

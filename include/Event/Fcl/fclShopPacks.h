@@ -6,7 +6,7 @@
 typedef struct FclShopSpritePackEntry
 {
     s8 setIndex;    // 0x00
-    u8 unk_01;
+    u8 pad_01;
     s16 frame;      // 0x02
     s16 offsetX;    // 0x04
     s16 offsetY;    // 0x06

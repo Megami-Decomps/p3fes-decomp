@@ -445,7 +445,7 @@ u32 itfMesCmdInsertLinkTitle(u32 arg, ItfMesCmdCtx* ctx)
 u32 itfMesCmdSetDefaultRevealSpeed(u32 arg, ItfMesCmdCtx* ctx)
 {
     ctx->revealSpeed = 0x14;
-    ctx->extra = 0x20;
+    ctx->revealStep = 0x20;
     return 0;
 }
 
@@ -826,13 +826,13 @@ u32 itfMesCmdAutoAdvanceFrames(u32 tagValue,ItfMesCmdCtx* ctx)
     highByte = (highByte - 1) & 0xff;
   }
   tagValue16 = (short)(((u16)highByte << 8) | (lowByte & 0xff));
-  if (ctx->target->commandPending != 0) {
-    ctx->target->commandChanged = 1;
+  if (ctx->layout->commandPending != 0) {
+    ctx->layout->commandChanged = 1;
   }
-  ctx->target->commandOwner = tagValue;
-  ctx->target->commandValue = tagValue16;
-  if (ctx->target->commandValue < 0) {
-    ctx->target->commandValue = 0;
+  ctx->layout->waitTag = tagValue;
+  ctx->layout->waitFrames = tagValue16;
+  if (ctx->layout->waitFrames < 0) {
+    ctx->layout->waitFrames = 0;
   }
   gFrFontStateFlags = gFrFontStateFlags | FRFONT_STATE_AUTO_ADVANCE_TIMED;
   return 0;
@@ -865,13 +865,13 @@ u32 itfMesCmdAutoAdvanceAfterVoice(u32 tagValue,ItfMesCmdCtx* ctx)
   if (resource == 0) {
     return 0;
   }
-  if (ctx->target->commandPending != 0) {
-    ctx->target->commandChanged = 1;
+  if (ctx->layout->commandPending != 0) {
+    ctx->layout->commandChanged = 1;
   }
-  ctx->target->commandOwner = tagValue;
-  ctx->target->commandValue = tagValue16;
-  if (ctx->target->commandValue < 0) {
-    ctx->target->commandValue = 0;
+  ctx->layout->waitTag = tagValue;
+  ctx->layout->waitFrames = tagValue16;
+  if (ctx->layout->waitFrames < 0) {
+    ctx->layout->waitFrames = 0;
   }
   gFrFontStateFlags |= FRFONT_STATE_AUTO_ADVANCE_VOICE;
   return 0;
@@ -896,15 +896,15 @@ void func_003af770(int first, int second)
 
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
 typedef struct FrFontState {
-  u8 unknown_00[4];
+  u8 pad_00[4];
   int text_position;
-  u8 unknown_08[0x14];
+  u8 pad_08[0x14];
   u8 newLinePending;
   u8 newPositionPending;
 } FrFontState;
 
 extern u8 gFrFontCurrentSlot;
-extern u32 uGpffffb940;
+extern u32 gFrFontDrawListUnusedArg;
 
 #ifndef CONCAT44
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))

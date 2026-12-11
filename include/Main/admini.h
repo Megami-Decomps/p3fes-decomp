@@ -39,14 +39,14 @@ typedef struct AdminiWork
     s8 nowSeqId;                    // 0x08. Current sequence id. See enum 'AdminiSeqId'
     s8 nextSeqId;                   // 0x09. See enum 'AdminiSeqId'
     u8 oldSeqIdx;                   // 0x0a. Idx to access 'oldSeqIds' and 'oldSeqFlags'
-    u8 unk_0b;                      // 0x0b
+    u8 pad_0b;                      // 0x0b
     s8 oldSeqIds[ADMINI_SEQ_MAX];   // 0x0c. History of sequence ids
     s8 oldSeqFlags[ADMINI_SEQ_MAX]; // 0x14. History of admini flags
     void* seqData;                  // 0x1c. Current sequence data
     u8 seqDataSize;                 // 0x20. Current sequence data size in bytes
     u8 seqChangeDelay;              // 0x21. Frames until sequence transition. Set by 'adminiExit' return value + 1
-    u8 unk_22;                      // 0x22
-    u8 unk_23;                      // 0x23
+    u8 pad_22;                      // 0x22
+    u8 pad_23;                      // 0x23
 } AdminiWork;
 
 void adminiChangeSeq(s8 seqId, void* seqData, u32 seqDataSize, u8 isNotRestorable);

@@ -28,10 +28,10 @@ typedef struct EdResTailWork
 {
     u32 flags;            // 0x0000
     void* parent;         // 0x0004
-    u8  unk_0008[0x1244]; // 0x0008
+    u8  pad_08[0x1244]; // 0x0008
     s32 mode;             // 0x124c
     void* task;           // 0x1250
-    u32 unk_1254;         // 0x1254
+    u32 frame;         // 0x1254 // Provisional name: the counter is only set and incremented and nothing reads it so frame is the counting role and not a named use of the value
 } EdResTailWork;
 
 #include "h_cdvd.h"
@@ -102,7 +102,7 @@ void edSrUpdate(void)
         }
         break;
     case EDSR_MODE_CREDITS:
-        work->unk_1254++;
+        work->frame++;
         if (edScrollIsRunning() == 0 &&
             kwlnTaskExists((KwlnTask*)work->task) == 0) {
             H_Fade_FadeOut();
@@ -144,7 +144,7 @@ void edSrStartCredits(void)
     edScrollStart();
     task = H_SfdPlay_CreateTaskForStaffRoll(work->parent, id);
     work->task = task;
-    work->unk_1254 = 0;
+    work->frame = 0;
     work->mode = EDSR_MODE_CREDITS;
 }
 

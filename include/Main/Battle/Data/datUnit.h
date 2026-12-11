@@ -50,13 +50,13 @@ typedef struct DatUnit
     u16 sp;            // 0x0a
     u32 bad;           // 0x0c. See 'UNIT_BADSTATUS_*'
     s8 aiTactic;       // 0x10. See enum 'AiTactic'
-    u8 unk_11[3];                // 0x11
+    u8 pad_11[3];                // 0x11
     u32 buffFlags;               // 0x14. Bit per buff index that is active
     u32 buffClearFlags;          // 0x18. Buffs queued to be cleared (see datCalcApplyBuffClearQueue)
     u8 buffLevels[0xd];          // 0x1c. Signed 4-bit levels (-7..7), two per byte, low nibble first
     u8 buffTurns[0xf];        // 0x29. Turn counter of each buff, unsigned 4-bit values two per byte, low nibble first, indexed by buff index (datCalcAdvanceBuffTurns adds 1 per finished action up to 15, datCalcFindExpiredBuff reads them, datCalcClearBuff zeroes them)
     u16 passiveTrigger;          // 0x38. 0x1000 | skill id of the passive that fired last (0x121f for the rage bonus of datCalcCalcDamage)
-    u8 unk_3a[2];                // 0x3a
+    u8 pad_3a[2];                // 0x3a
 } DatUnit;
 
 typedef char DatUnitSizeCheck[(sizeof(DatUnit) == 0x3c) ? 1 : -1];
@@ -66,7 +66,7 @@ typedef struct DatCalcSlotEntry
 {
     u16 id;     // 0x00
     u8 weight;  // 0x02
-    u8 unk_03;  // 0x03
+    u8 pad_03;  // 0x03
 } DatCalcSlotEntry;
 
 // 0x3e bytes. One record of the enemy data table at 0x007ce410: the initial stats of an enemy unit, its analyze flags, spoils and
@@ -79,7 +79,7 @@ typedef struct BtlEnemyData
     u16 hp;            // 0x04
     u16 sp;            // 0x06
     u8 stats[5];       // 0x08. Base stats, indexed like the persona stat ids (0-4)
-    u8 unk_0d;         // 0x0d
+    u8 pad_0d;         // 0x0d
     u16 skills[8];     // 0x0e
     u16 analyzeFlags;  // 0x1e
     u16 exp;           // 0x20
@@ -87,9 +87,9 @@ typedef struct BtlEnemyData
     u16 specialSpoilFlag; // 0x32. Flag the special spoil needs: datCalcRollEnemySpoils only rolls it when this flag is set (datGetFlag)
     u16 specialSpoilId; // 0x34. The special spoil: a reward persona/card id (datCalcRollEnemySpoils returns it, btlEfficacy stores it as result.rewards[].personaId), 0 for none
     u8 specialSpoilChance; // 0x36. Percent chance of the special spoil (datCalcRand(100) < this)
-    u8 unk_37;         // 0x37
+    u8 unused37;         // 0x37
     u8 attackHitRate;  // 0x38. Hit rate percent of the enemy's physical attack: datCalcGetPhysicalAttackStat(unit, 1) returns it, damage term 17 uses it instead of the skill's hitRate
-    u8 unk_39;         // 0x39
+    u8 pad_39;         // 0x39
     u16 attackPower;   // 0x3a. Power of the enemy's physical attack: datCalcGetPhysicalAttackStat(unit, 0) returns it, damage term 19 uses it instead of the skill's power
     u16 skillId;       // 0x3c. Skill/weapon record the enemy attacks with
 } BtlEnemyData;
@@ -111,7 +111,7 @@ typedef struct DatUnitGenusBase
 typedef struct DatUnitPc
 {
     DatUnitGenusBase base; // 0x00
-    u16 unk_08;            // 0x08
+    u16 pad_08;            // 0x08
     u16 battleParticipationFlags; // 0x0a. Bit 0: the unit takes part in this battle (set for in-range party units at battle start and when a reinforcement joins, cleared for the extras left out and when a member escapes)
 } DatUnitPc;
 
@@ -120,7 +120,7 @@ typedef struct DatUnitEc
 {
     DatUnitGenusBase base; // 0x00
     u16 encountId;         // 0x08
-    s16 unk_0a;            // 0x0a
+    s16 pad_0a;            // 0x0a
     DatUnit units[6];      // 0x0c
 } DatUnitEc;
 

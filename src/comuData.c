@@ -19,7 +19,7 @@ typedef u32 int3;
 typedef struct ComuLinkTypeRow
 {
     s8 type;
-    u8 unk_01;
+    u8 pad_01;
     u16 resourceId;
 } ComuLinkTypeRow;
 extern ComuLinkTypeRow gComuLinkTypeTable[];

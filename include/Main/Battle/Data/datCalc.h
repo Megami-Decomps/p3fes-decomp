@@ -20,11 +20,11 @@ typedef struct DatUnit DatUnit;
 // Weapon table entry returned by datGetWeaponRecord (0x28 bytes).
 typedef struct DatCalcWeapon
 {
-    u8 unk_00[4];   // 0x00
+    u8 pad_00[4];   // 0x00
     u32 category;   // 0x04
-    u8 unk_08[0x16]; // 0x08
+    u8 pad_08[0x16]; // 0x08
     u16 attr;       // 0x1e
-    u8 unk_20[8];   // 0x20
+    u8 pad_20[8];   // 0x20
 } DatCalcWeapon;
 
 typedef char DatCalcWeaponSizeCheck[(sizeof(DatCalcWeapon) == 0x28) ? 1 : -1];
@@ -32,11 +32,15 @@ typedef char DatCalcWeaponSizeCheck[(sizeof(DatCalcWeapon) == 0x28) ? 1 : -1];
 // Skill card/item table entry returned by datGetSkillCardRecord (0x1c bytes).
 typedef struct DatCalcSkillCard
 {
-    u8 unk_00[3];   // 0x00
+    u8 pad_00[3];   // 0x00
     u8 itemType;    // 0x03. The item type the battle panel reads (bp_root panelDataType)
     u32 useClass;   // 0x04. Use class (ITEMTBL.BIN): 0 healing, 1 battle gem / sutra / magatama, 2 camp-only, 3 unusable
     u32 skillId;    // 0x08
-    u8 unk_0c[0x10]; // 0x0c
+    u32 price;      // 0x0c. Price (the shop reads it as FclShopConsumableDef.price)
+    u16 tierFlags;     // 0x10 // Provisional name: tier is our own word for those bits and no row of ITEMTBL.BIN or AEGIS_ITEMTBL.BIN has any of them set
+    u16 unused12;   // 0x12. No code reads it (0 in 192 rows, 1 in 32)
+    u32 unused14;   // 0x14. No code reads it (4 in 136 rows, 0 in 82)
+    s32 tradeValue; // 0x18. Value the trade-in shops read (fclShopTradePrice), 0 in all 224 rows
 } DatCalcSkillCard;
 
 typedef char DatCalcSkillCardSizeCheck[(sizeof(DatCalcSkillCard) == 0x1c) ? 1 : -1];

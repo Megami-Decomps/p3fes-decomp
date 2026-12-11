@@ -29,7 +29,7 @@ typedef char SflCameraWork_size_must_be_0x14[
  */
 struct SflCameraNode
 {
-    u32 unk_0x00;                              // 0x00
+    u32 pad_00;                              // 0x00
     u16 id;                                    // 0x04
     u16 pad_0x06;                              // 0x06
     SflCameraNode* prev;                       // 0x08

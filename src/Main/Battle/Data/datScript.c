@@ -16,10 +16,10 @@ typedef struct DatScriptContext
     DatUnit* target;   // 0x04. Target unit
     s32 result;        // 0x08
     u16 skillId;       // 0x0c
-    u8 unk_0e[2];      // 0x0e
+    u8 pad_0e[2];      // 0x0e
     s32 parameter;     // 0x10
     u16 flags;         // 0x14. Bit 0: a result was published
-    u8 unk_16[2];      // 0x16
+    u8 pad_16[2];      // 0x16
 } DatScriptContext;
 
 typedef char DatScriptContext_size_must_be_0x18[sizeof(DatScriptContext) == 0x18 ? 1 : -1];
@@ -52,9 +52,9 @@ s32 datCalcGetSkillAttribute(DatUnit* unit, u16 skillId);
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 typedef struct DatCalcEquipmentEffect
 {
-    u8 unk_00[0x1c];
+    u8 pad_00[0x1c];
     u32 skillId;
-    u8 unk_20[4];
+    u8 tradeValue[4];
 } DatCalcEquipmentEffect;
 extern void scrSetFloatReturnVal(float);
 
@@ -63,7 +63,8 @@ extern void scrSetFloatReturnVal(float);
 
 
 
-static ScrData* sUnk_007ce514; // doesn't looks like it's used
+// Provisional name: it is never set in this build so current script is the meaning of the reader and not an observed value
+static ScrData* sDatScriptCurrent; // never set: no writer in the whole retail binary, only datScriptIsCurrent reads it
 
 /* Set the formula context and invoke the handler in the 17-entry Normal, Easy or Hard table chosen by the difficulty flags.
  * The handler must publish a result. Hard is checked after Easy.
@@ -1032,7 +1033,7 @@ u32 datScriptIsWeaponSkill(void)
 // FUN_003112c0
 u8 datScriptIsCurrent(ScrData* scr)
 {
-    return sUnk_007ce514 == scr;
+    return sDatScriptCurrent == scr;
 }
 
 // Recovered sibling: datScriptEvalTerm's Ghidra window ran to 0x00311190, but its own

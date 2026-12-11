@@ -45,7 +45,7 @@ typedef struct PanelMatrix {
 } PanelMatrix;
 
 typedef struct PanelTransform {
-    u8 unknown00[0x10];
+    u8 pad_00[0x10];
     PanelQuaternion rotation;
     PanelVec3 translation;
     PanelVec3 scale;

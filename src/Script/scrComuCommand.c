@@ -58,18 +58,18 @@ void datAddSocialLinkExp(short, int);
  * prices[slot] load before the slot move); the prototype in datSocialLink.h reorders them (nd 17). */
 void datRegisterDayEvent();
 
-extern s16 DAT_007cca60;
-extern s16 DAT_007cca62;
-extern s16 DAT_007cca64;
-extern s16 DAT_007cca66;
+extern s16 gScrComuSeesGirlLinkId0;
+extern s16 gScrComuSeesGirlLinkId1;
+extern s16 gScrComuSeesGirlLinkId2;
+extern s16 gScrComuSeesGirlLinkId3;
 
-static int sDat007ce5ac;   // DAT_007ce5ac
-static int sDat007ce5b0;   // DAT_007ce5b0
-static u32 sDat007ce5b4;   // DAT_007ce5b4
-static ComuDayEvent* sDat007ce5b8;   // DAT_007ce5b8
+static int sStartLinkEventSeqStarted;   // DAT_007ce5ac
+static int sContinueEventSeqStarted;   // DAT_007ce5b0
+static u32 sScrComuTodayDayEventId;   // DAT_007ce5b4
+static ComuDayEvent* sScrComuTodayDayEvent;   // DAT_007ce5b8
 static KwlnTask* sRankUpMessageTask; // 007ce5bc
-static KwlnTask* sDat007ce5c0;   // uGpffffb8d0
-static KwlnTask* sDat007ce5c4;   // uGpffffb8d4
+static KwlnTask* sScrComuRevMailSeqTask;   // uGpffffb8d0
+static KwlnTask* sScrComuHanDenwaTask;   // uGpffffb8d4
 static int sEntryListIndex;   // iGpffffb8d8. Next entry the persona-skills command reads
 static u16* sEntryList;   // iGpffffb8dc. Persona ids of the entry list scrComuStartEntryList opened
 static int sEntryListCount;   // iGpffffb8e0. Entries in that list
@@ -163,10 +163,10 @@ u32 scrComuFindBestForwardLink(void)
     s16 link2;
     s16 link3;
 
-    link0 = DAT_007cca60;
-    link1 = DAT_007cca62;
-    link2 = DAT_007cca64;
-    link3 = DAT_007cca66;
+    link0 = gScrComuSeesGirlLinkId0;
+    link1 = gScrComuSeesGirlLinkId1;
+    link2 = gScrComuSeesGirlLinkId2;
+    link3 = gScrComuSeesGirlLinkId3;
     links[0] = link0;
     links[1] = link1;
     links[2] = link2;
@@ -242,12 +242,12 @@ u32 scrComuStartLinkEvent(void)
         return 1;
     }
     if (scrGetCmdTimer() == 0) {
-        sDat007ce5ac = 0;
+        sStartLinkEventSeqStarted = 0;
         result = Comu_BuildLinkEventCandidate(socialLink, &buf);
         K_ASSERT(result != 0, 0xbf);
         datSetPendingComuEvent(&buf);
     } else {
-        if (scrComuStartEventSequence(&sDat007ce5ac) == 0) {
+        if (scrComuStartEventSequence(&sStartLinkEventSeqStarted) == 0) {
             return 1;
         }
     }
@@ -275,10 +275,10 @@ u32 scrComuPrepareLinkEvent(void)
 u32 scrComuContinueEventSequence(void)
 {
     if (scrGetCmdTimer() == 0) {
-        sDat007ce5b0 = 0;
+        sContinueEventSeqStarted = 0;
         datSetPendingComuEvent(&sScrComuEventCandidate);
     } else {
-        if (scrComuStartEventSequence(&sDat007ce5b0) == 0) {
+        if (scrComuStartEventSequence(&sContinueEventSeqStarted) == 0) {
             return 1;
         }
     }
@@ -473,8 +473,8 @@ u32 scrComuStartDayEventForLink(void)
     found = Comu_FindDayEventByDate(clndGetCurrentMonth(), clndGetCurrentDay(), &id);
     if (found == 1) {
         event = Comu_GetDayEvent(id);
-        sDat007ce5b4 = id;
-        sDat007ce5b8 = event;
+        sScrComuTodayDayEventId = id;
+        sScrComuTodayDayEvent = event;
         for (i = 0; i < 4; i++) {
             linkSlot = &event->entryIds[i];
             linkId = (u16)*linkSlot;
@@ -505,10 +505,10 @@ u32 scrComuGetDayEventValue(void)
     int slot;
     ComuDayEvent* event;
 
-    K_ASSERT(sDat007ce5b8 != 0, 0x210);
+    K_ASSERT(sScrComuTodayDayEvent != 0, 0x210);
     slot = scrGetIntPara(0);
     K_ASSERT(slot >= 0 && slot < 3, 0x215);
-    event = sDat007ce5b8;
+    event = sScrComuTodayDayEvent;
     scrSetIntReturnVal(event->prices[slot]);
     return 1;
 }
@@ -522,10 +522,10 @@ u32 scrComuSetDayEventValue(void)
     int slot;
     ComuDayEvent* event;
 
-    K_ASSERT(sDat007ce5b8 != 0, 0x223);
+    K_ASSERT(sScrComuTodayDayEvent != 0, 0x223);
     slot = scrGetIntPara(0);
-    event = sDat007ce5b8;
-    datRegisterDayEvent(sDat007ce5b4, slot, event->prices[slot]);
+    event = sScrComuTodayDayEvent;
+    datRegisterDayEvent(sScrComuTodayDayEventId, slot, event->prices[slot]);
     return 1;
 }
 #pragma optimization_level 2
@@ -802,10 +802,10 @@ u32 scrComuAdvanceRankUpSequence(void)
 u32 scrComuStartRevMailSeq(void)
 {
     if (scrGetCmdTimer() == 0) {
-        sDat007ce5c0 = comuTimerCreateRevMailSeqTask(0, 0xc00);
+        sScrComuRevMailSeqTask = comuTimerCreateRevMailSeqTask(0, 0xc00);
     } else {
-        if (kwlnTaskExists(sDat007ce5c0) == 0) {
-            sDat007ce5c0 = 0;
+        if (kwlnTaskExists(sScrComuRevMailSeqTask) == 0) {
+            sScrComuRevMailSeqTask = 0;
             return 1;
         }
     }
@@ -831,10 +831,10 @@ u32 scrComuReadNameResult(void)
 u32 scrComuStartHanDenwaTask(void)
 {
     if (scrGetCmdTimer() == 0) {
-        sDat007ce5c4 = evtCustomEventCreateHanDenwaTask(0, 0xc00);
+        sScrComuHanDenwaTask = evtCustomEventCreateHanDenwaTask(0, 0xc00);
     } else {
-        if (kwlnTaskExists(sDat007ce5c4) == 0) {
-            sDat007ce5c4 = 0;
+        if (kwlnTaskExists(sScrComuHanDenwaTask) == 0) {
+            sScrComuHanDenwaTask = 0;
             return 1;
         }
     }

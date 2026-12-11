@@ -31,7 +31,7 @@ typedef struct GsTransition
     CampPair startPos;     // 0x28
     CampPair endPos;       // 0x30
     GsPosition position;   // 0x38
-    s32 alpha;             // 0x40
+    s32 fade;             // 0x40 // Provisional name: it is passed on as an alpha cutoff by the sprite draws so some users may read it as an alpha and the struct is shared by many camp and field callers
 } GsTransition;
 
 // 4 bytes. Dated calendar event record.
@@ -180,12 +180,12 @@ typedef struct CalendarTaskWork
     KwlnTask* debugCursorBg;      // 0x08. Blue background for the debug menu. The Answer's stop request stores its 60-frame count-down here
     KwlnTask* actionTask;         // 0x0c. Current time-of-day action task.
     KwlnTask* dayPartsTask;       // 0x10. The date / time HUD task (H_DayPartsDraw).
-    u32 reserved14;               // 0x14
-    u32 reserved18;               // 0x18
-    u32 reserved1c;               // 0x1c
+    u32 pad_14;               // 0x14
+    u32 pad_18;               // 0x18
+    u32 pad_1c;               // 0x1c
     u32 stopDelay;                // 0x20. Frames remaining before task termination.
     u32 advanceTime;              // 0x24. Whether the ADVANCE_TIME state advances the clock after the current action.
-    u32 reserved28;               // 0x28
+    u32 pad_28;               // 0x28
 } CalendarTaskWork;
 
 extern s16 gNumOfDaysInMonths[CALENDAR_MONTH_MAX - 1];
@@ -217,7 +217,7 @@ typedef struct CalendarScenarioEntry
     u8 month;
     u8 day;
     u8 time;
-    u8 reserved07;
+    u8 pad_07;
     s16 flagsOn[10];
     s16 flagsOff[6];
 } CalendarScenarioEntry;

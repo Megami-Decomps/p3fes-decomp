@@ -17,7 +17,7 @@ struct EdScrollRecord {
     u32 flags;
     EdScrollGlyph glyphs[16];
     u32 count;              /* 0x84 */
-    u32 unk88;
+    u32 pad_88;
     f32 y;                 /* 0x8C; record stride 0x90 */
 };
 typedef struct EdScrollRecord EdScrollRecord;

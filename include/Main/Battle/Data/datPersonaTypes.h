@@ -63,7 +63,7 @@ typedef char DatPersonaLearnEntry_size_must_be_0x04[sizeof(DatPersonaLearnEntry)
 typedef struct DatPersonaNormalLearnTable
 {
     u8 statWeight[PERSONA_STAT_MAX];    // 0x00. Chance weights of the stats at a level-up
-    u8 unk_05;                          // 0x05
+    u8 pad_05;                          // 0x05
     DatPersonaLearnEntry skills[0x10];  // 0x06
 } DatPersonaNormalLearnTable;
 
@@ -76,9 +76,9 @@ extern DatPersonaNormalLearnTable* gDatPersonaLearnTable;
 typedef struct DatPersonaLevelUpResult
 {
     u8 levelsGained;                        // 0x00. Levels the experience reaches above the persona's level
-    u8 unk_01[0x21];                        // 0x01
+    u8 unused01[0x21];                        // 0x01
     u8 statGains[PERSONA_STAT_MAX];         // 0x22. Natural stat points gained over those levels
-    u8 unk_27;                              // 0x27
+    u8 pad_27;                              // 0x27
 } DatPersonaLevelUpResult;
 
 typedef char DatPersonaLevelUpResult_size_must_be_0x28[sizeof(DatPersonaLevelUpResult) == 0x28 ? 1 : -1];
@@ -117,7 +117,7 @@ typedef struct DatPersonaWork
     u8 naturalStats[PERSONA_STAT_MAX]; // 0x1c stats gained naturally. See enum PersonaStats
     u8 bonusStats[PERSONA_STAT_MAX];   // 0x21 stats gained through incense cards. See enum PersonaStats
     u8 stats3[PERSONA_STAT_MAX];       // 0x26 temporary stat modifiers. See enum PersonaStats
-    u8 unk_2b;                         // 0x2b
+    u8 pad_2b;                         // 0x2b
     u32 unk_2c;                        // 0x2c
     u32 unk_30;                        // 0x30
 } DatPersonaWork;

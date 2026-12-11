@@ -129,13 +129,6 @@ typedef struct FclCombineLoadStep {
     const char *path;
 } FclCombineLoadStep;
 
-typedef struct FclCombineLoadWork {
-    u8 reserved00[4];
-    s32 phase;            /* 0x04. 0 starts a request, 1 polls it */
-    u8 reserved08[4];
-    s32 step;             /* 0x0c. Index into sFclCombineLoadSteps */
-} FclCombineLoadWork;
-
 /* Retail load schedule of the fusion screen at 006A4380. */
 static const FclCombineLoadStep sFclCombineLoadSteps[6] = {
     {FCL_LOAD_PACKAGE, 0, 0, "fcl_combine.pak"},
@@ -338,7 +331,7 @@ s32 fclCombineRootNodeTakeResult(FclCombineMain* owner)
 }
 typedef struct FclCombineBindWork
 {
-    u8 reserved00[8]; // 0x00
+    u8 pad_00[8]; // 0x00
     void** detailWorkSlot; // 0x08
 } FclCombineBindWork;
 
@@ -399,7 +392,7 @@ void** fclCombineRootListStart(void)
     struct {
         FusionU128 data1[2];
         float f1;
-        u8 gap[0xc];
+        u8 pad_24[0xc];
         FusionU128 data2[2];
         float f2;
         u8 tail[0xc];
@@ -896,7 +889,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
             }
             memcpy(&work->resultPersona, &work->deck->fusion.persona, sizeof(work->resultPersona));
             fclCombineBuildEffectSummary(work, &work->summary);
-            fclCombineCommitResult(&work->deck->fusion, work->deck->values, work->deck->ingredientCount);
+            fclCombineCommitResult(&work->deck->fusion, work->deck->picked, work->deck->ingredientCount);
             fclCombineListDestroy(work->deck);
             work->deck = NULL;
             break;
@@ -922,7 +915,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
             }
             memcpy(&work->resultPersona, &work->deck->fusion.persona, sizeof(work->resultPersona));
             fclCombineBuildEffectSummary(work, &work->summary);
-            fclCombineCommitResult(&work->deck->fusion, work->deck->values, work->deck->ingredientCount);
+            fclCombineCommitResult(&work->deck->fusion, work->deck->picked, work->deck->ingredientCount);
             fclCombineListDestroy(work->deck);
             work->deck = NULL;
             break;
@@ -1267,9 +1260,9 @@ void fclCombineBuildEffectSummary(FclCombineSpreadWork* work, FclCombineSummary*
     out->spread = (s16)work->spread;
     out->resultPersonaId = work->deck->fusion.persona.id;
     for (i = 0; i < work->deck->ingredientCount; i++) {
-        K_ASSERT(work->deck->values[i] != 0, 0x836);
+        K_ASSERT(work->deck->picked[i] != 0, 0x836);
         slot = &out->ingredientIds[i];
-        *slot = work->deck->values[i]->id;
+        *slot = work->deck->picked[i]->id;
     }
 }
 

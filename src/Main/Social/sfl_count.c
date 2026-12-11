@@ -28,9 +28,9 @@ typedef struct SflCountStack
 /* 0x14 bytes. Frame info of an atlas entry (FUN_0020e610 result). */
 typedef struct SflCountFrame
 {
-    u32 unk_00; // 0x00
-    u32 unk_04; // 0x04
-    u32 unk_08; // 0x08
+    u32 parent; // 0x00
+    u32 cpPixels; // 0x04
+    u32 palette; // 0x08
     s32 width;  // 0x0c
     s32 height; // 0x10
 } SflCountFrame;

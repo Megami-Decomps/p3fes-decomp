@@ -414,14 +414,14 @@ void nmCmdListUpdateFade(NmContext* ctx)
         mgr->flags |= NMCMD_FLAG_DRAW_ITEMS;
         mgr->flags |= NMCMD_FLAG_FADING_IN;
         mgr->state = NMCMD_STATE_FADING_IN;
-        mgr->frame = 0;
+        mgr->fadeFrame = 0;
     case NMCMD_STATE_FADING_IN:
-        mgr->alpha = (++mgr->frame * 0xff) / mgr->fadeInFrames;
-        if (mgr->frame < mgr->fadeInFrames) {
+        mgr->alpha = (++mgr->fadeFrame * 0xff) / mgr->fadeInFrames;
+        if (mgr->fadeFrame < mgr->fadeInFrames) {
             break;
         }
         mgr->alpha = 0xff;
-        mgr->frame = 0;
+        mgr->fadeFrame = 0;
         mgr->flags |= NMCMD_FLAG_IDLE;
         mgr->flags |= NMCMD_FLAG_ACCEPTS_INPUT;
         mgr->flags &= ~NMCMD_FLAG_FADING_IN;
@@ -432,14 +432,14 @@ void nmCmdListUpdateFade(NmContext* ctx)
         mgr->flags &= ~NMCMD_FLAG_ACCEPTS_INPUT;
         mgr->flags |= NMCMD_FLAG_FADING_OUT;
         mgr->state = NMCMD_STATE_FADING_OUT;
-        mgr->frame = 0;
+        mgr->fadeFrame = 0;
     case NMCMD_STATE_FADING_OUT:
-        mgr->alpha = 0xff - (++mgr->frame * 0xff) / mgr->fadeOutFrames;
-        if (mgr->frame < mgr->fadeOutFrames) {
+        mgr->alpha = 0xff - (++mgr->fadeFrame * 0xff) / mgr->fadeOutFrames;
+        if (mgr->fadeFrame < mgr->fadeOutFrames) {
             break;
         }
         mgr->alpha = 0;
-        mgr->frame = 0;
+        mgr->fadeFrame = 0;
         mgr->flags |= NMCMD_FLAG_IDLE;
         mgr->flags &= ~NMCMD_FLAG_SHOWN;
         mgr->flags |= NMCMD_FLAG_DRAW_ITEMS;

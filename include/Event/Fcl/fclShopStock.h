@@ -47,7 +47,7 @@ typedef struct FclShopListEntry {
 
 /* Row of a shop stock list (0x14 bytes). */
 typedef struct FclShopStockRow {
-    u8 unk_00[2];       /* 0x00 */
+    u8 unused00[2];       /* 0x00 */
     s16 pricePercent;  /* 0x02. Default percentage applied to item prices */
     s16 minLevel;       /* 0x04. Player level needed, 0 for always */
     s16 entryCount;    /* 0x06 */
@@ -74,7 +74,7 @@ typedef struct FclShopCatalogRow {
 typedef struct FclShopLineRow {
     u32 flags;              /* 0x00. 1 needs daytime, 2 one-shot flag, 4 needs night */
     u16 flagId;             /* 0x04. 0xffff for none */
-    u8 unk_06[2];           /* 0x06 */
+    u8 unused06[2];           /* 0x06 */
     s16 text[4];            /* 0x08. Candidate message ids, -1 for none */
     FclShopAvailability availability; /* 0x10 */
 } FclShopLineRow;           /* 0x18 */
@@ -86,7 +86,7 @@ typedef struct FclShopLineList {
 
 /* Per social link level message ids of a shop (0x20 bytes, indexed by level; 0 is the default). */
 typedef struct FclShopTier {
-    u8 unk_00[4];
+    u8 unused00[4];
     s32 itemCount;
     FclShopListEntry *entries;
     s16 text[6];        /* 0x0c. [0] and [1] fallback lines of the two line lists, [level + 1] per category */
@@ -94,7 +94,8 @@ typedef struct FclShopTier {
 } FclShopTier;          /* 0x20 */
 
 typedef struct FclShopData {
-    u8 unk_00[8];               /* 0x00 */
+    u32 unused00;               /* 0x00. Zero in all 14 rows, no code reads it */
+    s32 tierCount;              /* 0x04. Length of the tier array (11 or 1; 0 for the two rows with no tiers), no code reads it */
     FclShopTier *tier;          /* 0x08 */
     FclShopLineList lineA;      /* 0x0c. Picked with tier text[1] as fallback */
     FclShopLineList lineB;      /* 0x14. Picked with tier text[0] as fallback */

@@ -10,7 +10,7 @@
 typedef struct DatPersonaPartyLearnTable
 {
     u16 pcId;                           // 0x00. Party member (2..10), also the row of the experience table
-    u8 unk_02[0x02];                    // 0x02
+    u8 unused02[0x02];                    // 0x02
     DatPersonaLearnEntry skills[0x20];  // 0x04
     u8 statGrowth[98][PERSONA_STAT_MAX]; // 0x84. Stat points gained at each level from 2 to 99
 } DatPersonaPartyLearnTable;

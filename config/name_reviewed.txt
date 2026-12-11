@@ -3281,3 +3281,15 @@ fmGslContMessageBandDrawNoop 003b4ed0 provisional medium r3low
 H_SndFieldTeardownNoop 00109170 provisional medium r3low
 itfMesMeasureCenteredChoiceRows 003a8260 provisional medium r3low
 pscModelSetPersonaSpriteRange 0020d710 provisional medium r3low
+gEdScrollFinalHoldFrames 007cc4e0 provisional medium r4uicalpers
+gItfMesDebugOutlineEntry 00958be8 provisional medium r4uicalpers
+sClndDayPartsResource 007cdff0 provisional medium r4uicalpers
+gComuTimerSchoolMorningSceneGate 007ce670 provisional medium r4uicalpers
+gComuTimerUnusedWord 007ce66c provisional medium r4uicalpers
+gSharedItemCounts 00831ce0 provisional medium r4uicalpers
+sItfPnlGradient1SideVertexOrder 007cd4c0 provisional medium r4uicalpers
+sItfPnlGradient2SideVertexOrder 007cd4c4 provisional medium r4uicalpers
+sItfPnlBandVertexOrder 007cd4d8 provisional medium r4uicalpers
+sItfPnlBandColorOrder 007cd4e0 provisional medium r4uicalpers
+gItfMesTriangleSkipBlocked 007ce620 provisional medium r4uicalpers
+sDatScriptCurrent 007ce514 provisional medium r4uicalpers

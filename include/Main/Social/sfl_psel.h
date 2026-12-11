@@ -96,7 +96,7 @@ typedef struct SflPselOverlayWork
     u32 flags;                  // 0x000
     u32 mode;                   // 0x004
     s32 frame;                  // 0x008. Frames since the panels opened
-    u32 unk_00c;                // 0x00c
+    u32 pad_0c;                // 0x00c
     RwIm2DVertex bg0[4];        // 0x010
     RwIm2DVertex bg1[4];        // 0x110
     RwIm2DVertex bg2[4];        // 0x210

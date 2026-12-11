@@ -22,8 +22,8 @@ typedef struct OpLogoWork
 {
     u32 flags;                 /* 0x0000 */
     u32 state;                 /* 0x0004 */
-    u32 unk_08;                /* 0x0008 */
-    u32 unk_0c;                /* 0x000c */
+    u32 pad_08;                /* 0x0008 */
+    u32 pad_0c;                /* 0x000c */
     RwIm2DVertex render[4];    /* 0x0010 */
     u32 holdFrames;            /* 0x0110. Frames the current logo has been held (phase 1 ends at 0x4b or on a press) */
     u32 phase;                 /* 0x0114 */

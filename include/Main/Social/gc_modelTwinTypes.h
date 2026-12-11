@@ -23,9 +23,9 @@ typedef struct Vec4 Vec4;
 
 struct SflResource {
     u8 pad00[0x10];
-    Vec4 unk10;
-    Vec3 unk20;
-    Vec3 unk2C;
+    Vec4 rotation;
+    Vec3 position;
+    Vec3 axisScale;
     struct RwFrame* cameraFrame; /* 0x38: the camera frame, set by pscModelSetCameraFrame (the caller passes work->cameraFrame) */
 };
 typedef struct SflResource SflResource;

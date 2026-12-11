@@ -10,9 +10,9 @@
  * from the strip's base offset (0x7fc into the row). */
 typedef struct CampMenuBlurItem
 {
-    u8 reserved00[0x34];
+    u8 pad_00[0x34];
     CampPair position;   /* 0x34: the slot's top-left corner pair */
-    u8 reserved3c[0x08];
+    u8 pad_3c[0x08];
 } CampMenuBlurItem;
 
 typedef char CampMenuBlurItemSizeCheck[(sizeof(CampMenuBlurItem) == 0x44) ? 1 : -1];
@@ -61,7 +61,7 @@ typedef struct CampRootDrawWork
 typedef struct CampTargetItemRecord
 {
     u16 itemId;                // 0x00
-    u16 reserved02;            // 0x02
+    u16 pad_02;            // 0x02
     u32 quantity;              // 0x04
     u8 byte08;                 // 0x08
     u8 byte09;                 // 0x09
@@ -105,14 +105,14 @@ typedef struct CampEquipmentEntry
 {
     u32 itemId;                 /* +0x00 */
     s32 sourceIndex;            /* +0x04 */
-    u32 unknown08;              /* +0x08; zeroed when the item panel is opened */
+    u32 unused08;              // 0x08. Only the list initialisation loops store 0, nothing reads it
     u32 ownedFlag;              /* +0x0c */
     u32 availableFlag;          /* +0x10 */
     u32 categoryMask;           /* +0x14. Raw type mask in target lists, CampEquipmentCategory index in item lists. */
     u8 effect;                  /* +0x18 */
     u8 slotType;                /* +0x19 */
     u8 equipmentClass;          /* +0x1a */
-    u8 reserved1b;              /* +0x1b */
+    u8 pad_1b;              /* +0x1b */
     u16 valueA;                 /* +0x1c */
     u16 valueB;                 /* +0x1e */
     u16 valueC;                 /* +0x20 */
@@ -122,9 +122,9 @@ typedef char CampEquipmentEntrySize[(sizeof(CampEquipmentEntry) == 0x24) ? 1 : -
 
 typedef struct CampEquipmentWork
 {
-    u8 reserved00[0x0c];
+    u8 pad_00[0x0c];
     u32 categoryCounts[CAMP_EQUIP_CATEGORY_COUNT]; /* +0x0c */
-    u32 reserved60;             /* +0x60 */
+    u32 pad_60;             /* +0x60 */
     CampEquipmentEntry entries[320];   /* +0x64, through +0x2d64 */
     s32 entryCount;             /* +0x2d64 */
     s32 selectedEntry;          /* +0x2d68 */
@@ -176,7 +176,7 @@ typedef struct CampMenuWork
     KwlnTask* childTasks[10];  // 0x14
     KwlnTask* activeAnimation; // 0x3c
     KwlnTask* retainedAnimation; // 0x40
-    u8 reserved44[0x20];       // 0x44
+    u8 pad_44[0x20];       // 0x44
     HCdvd* cdvdTasks[2];       // 0x64
 } CampMenuWork;
 
@@ -185,7 +185,7 @@ typedef struct CampPanelTransitionWork
     u32 state;                 // 0x00
     u32 frame;                 // 0x04
     s32 timer;                 // 0x08. Signed elapsed frame for fades/slides
-    u32 unused_0c;
+    u32 page; // Provisional name: CampMenuWork reads the same word as timer through its own view so the page role may be a command code the transition reuses
     u32 visible;               // 0x10
     s16 drawId;                // 0x14
 } CampPanelTransitionWork;

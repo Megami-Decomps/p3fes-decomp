@@ -10,7 +10,7 @@ typedef struct SflCountWork
     u32 flags;               // 0x000
     s32 lifeFrames;          // 0x004
     s32 fadeFrames;          // 0x008
-    u32 unk_00c;             // 0x00c
+    u32 pad_0c;             // 0x00c
     BcmPanelSlot animatedSlots[3]; // 0x010: animated quad, drawn at quarter opacity
     BcmPanelSlot fixedSlots[3];    // 0x310: fixed quad beneath each animated slot
 } SflCountWork;

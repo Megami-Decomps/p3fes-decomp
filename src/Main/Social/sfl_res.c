@@ -447,9 +447,9 @@ void* sflResGetBaseSpriteData(void)
 
 typedef struct
 {
-    u8 unk_00[4];
+    u8 unused00[4];
     u16 count;
-    u16 unk_06;
+    u16 pad_06;
     s32 offsets[6];
 } SflGroundRasterResource;
 

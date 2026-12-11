@@ -11,11 +11,11 @@ typedef struct CampPersonaDispCtlWork
 {
     u32 state;
     u32 personaId;
-    u32 reserved08;
+    u32 pad_08;
     u32 tint;
     f32 depth;
     f32 slideStep;
-    f32 slidePosition;
+    f32 slideX; // Provisional name: slidePosition was not wrong and slideX only names the axis the draw call shows
     f32 y;
     void* parseRequest;
     HCdvd* cdvd;
@@ -39,7 +39,7 @@ void* h_campPersonaUpdateDispCtlDrawTask(KwlnTask* task)
             cdvd = H_Cdvd_Request(work->path, HCDVD_FILENORMAL);
             work->cdvd = cdvd;
             work->state = 1;
-            work->slidePosition = 700.0f;
+            work->slideX = 700.0f;
             work->y = -117.0f;
             work->slideStep = 10.0f;
         } else {
@@ -90,15 +90,15 @@ typedef struct CampCommuRootWork
     s32 portrait;                       // 0x14
     s32 portraitFrames[2];               // 0x18
     s32 linkIds[SOCIAL_LINK_COUNT];          // 0x20
-    u8 unk_098[0xb8];
+    u8 pad_98[0xb8];
     HCdvd* cdvd;                         // 0x150
-    u8 unk_154[4];
+    u8 pad_154[4];
     HCdvd* cardArchives[2];              // 0x158
-    u8 unk_160[4];
+    u8 pad_160[4];
     struct HSfdAsyncEntry* streamRequests[2]; // 0x164
     void* cardTextures[2];               // 0x16c
     KwlnTask* portraitTask;              // 0x174: the portrait loader child (h_campComuUpdateFileSetupTask / h_campComuDestroyFileSetupTask)
-    u8 unk_178[0x28];
+    u8 pad_178[0x28];
 } CampCommuRootWork;
 typedef char CampCommuRootWorkSize[(sizeof(CampCommuRootWork) == 0x1a0) ? 1 : -1];
 
@@ -168,15 +168,15 @@ void h_campPersonaDispCtlDraw(KwlnTask* task)
 
     work = (CampPersonaDispCtlWork*)task->workData;
     if (work->state == 3 && work->personaId != 0) {
-        if (work->slidePosition != 60.0f) {
-            work->slidePosition -= work->slideStep;
+        if (work->slideX != 60.0f) {
+            work->slideX -= work->slideStep;
             work->slideStep += 5.0f;
-            if (work->slidePosition < 60.0f) {
-                work->slidePosition = 60.0f;
+            if (work->slideX < 60.0f) {
+                work->slideX = 60.0f;
             }
         }
         H_Maestro_DrawWideTexturedBand(work->depth, work->tint, 0x4FA4FF19,
-                     work->slidePosition, work->y, 0x280, 0x280,
+                     work->slideX, work->y, 0x280, 0x280,
                      work->resource);
     }
 }

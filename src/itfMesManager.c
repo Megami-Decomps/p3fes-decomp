@@ -32,7 +32,8 @@ typedef u32 int3;
 #ifndef CONCAT44
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
 #endif
-extern ItfMesEntry* DAT_00958be8[];
+// Provisional name: the array length is unknown and the debug outline use is inferred from the callee drawing nothing
+extern ItfMesEntry* gItfMesDebugOutlineEntry[];
 
 
 typedef char ItfMesName[0x20];
@@ -50,9 +51,9 @@ typedef struct ItfMesHandleSystem
 
 typedef struct ItfMesTextWork
 {
-  u8 unknown_00[0x10];
+  u8 pad_00[0x10];
   u32 flags;
-  u16 unknown_14;
+  u16 pad_14;
   s16 lineStart;
   s16 lineEnd;
 } ItfMesTextWork;
@@ -60,14 +61,15 @@ typedef struct ItfMesTextWork
 
 typedef struct ItfMesChoiceWork
 {
-  u8 unknown_00[0x26];
+  u8 pad_00[0x26];
   s16 count;
   ItfMesChoiceEntry entries[15];
 } ItfMesChoiceWork;
 
 static ItfMesHandleSystem sItfMesHandleSystem;
 
-extern u32 gp0xffffb930;
+// Provisional name: whether it is a debug toggle or a leftover is not shown since only the reading side exists
+extern u32 gItfMesTriangleSkipBlocked;
 
 
 
@@ -1522,7 +1524,7 @@ void itfMesBuildPageText(ItfMes* object)
     } else {
         frFontResetLineSpacing();
     }
-    list = frFontBuildTextSimple(row->x, row->y, row->style, row->palette, row->effect, row->intensity, text, 0);
+    list = frFontBuildTextSimple(row->x, row->y, row->fontSlot, row->palette, row->effect, row->revealSpeed, text, 0);
     if (gFrFontHeightScale > 0) {
         frFontResetLineSpacing();
         gFrFontHeightScale = 0;
@@ -1538,8 +1540,8 @@ void itfMesBuildPageText(ItfMes* object)
         itfMesListEnableVisible(list);
     }
     itfMesRowCaptureStyle(list, row);
-    row->flags = frFontMaskFlags(FRFONT_STATE_END | FRFONT_STATE_NO_LABEL);
-    if ((row->flags & FRFONT_STATE_NO_LABEL) != 0) {
+    row->endBits = frFontMaskFlags(FRFONT_STATE_END | FRFONT_STATE_NO_LABEL);
+    if ((row->endBits & FRFONT_STATE_NO_LABEL) != 0) {
         object->flags |= ITF_MES_NO_LABEL;
     } else {
         object->flags &= ~ITF_MES_NO_LABEL;
@@ -1727,8 +1729,8 @@ void itfMesRowCaptureStyle(FrFontLineLayout* line, ItfMesRow* row)
   FrFontGlyphData* glyph;
 
   glyph = line->lastGlyph;
-  row->intensity = (u8)((s32)(u32)line->revealSpeed >> 1);
-  row->style = glyph->slot;
+  row->revealSpeed = (u8)((s32)(u32)line->revealSpeed >> 1);
+  row->fontSlot = glyph->slot;
   row->palette = glyph->palette;
   row->effect = glyph->effect;
 }
@@ -1973,14 +1975,14 @@ void itfMesRowReset(ItfMesRow* row, s32 resetPosition)
     row->record = NULL;
     row->list = 0;
     row->state = ITF_MES_ROWSTATE_IDLE;
-    row->flags = 0;
+    row->endBits = 0;
     row->lineCount = 0;
     row->pageIndex = 0;
     row->pageCount = 0;
-    row->style = 0;
+    row->fontSlot = 0;
     row->palette = 0;
     row->effect = 0;
-    row->intensity = 0xff;
+    row->revealSpeed = 0xff;
 }
 // FUN_003A6980
 void itfMesChoiceReset(ItfMesSelection* selection)
@@ -1993,9 +1995,9 @@ void itfMesChoiceReset(ItfMesSelection* selection)
     selection->cursor = -1;
     selection->selected = -1;
     selection->count = 0;
-    selection->unk_1c = 0;
-    selection->unk_20 = 0;
-    selection->unk_24 = 0;
+    selection->unused1c = 0;
+    selection->widestRowWidth = 0;
+    selection->confirmFade = 0;
     selection->bindingCount = 0;
 }
 // FUN_003A69D0
@@ -2019,7 +2021,7 @@ void itfMesClearSlots(ItfMesAllocationSlots* slots)
 void itfMesPlacementReset(ItfMesPlacement* placement, s32 keepEnabled)
 {
     if (keepEnabled == 0) {
-        placement->enabled = 0;
+        placement->drawMask = 0;
     }
     placement->slideState = 0;
     placement->slideFrame = 0;
@@ -2296,18 +2298,18 @@ void itfMesUpdateRow(ItfMes* object)
             return;
         }
         if (!(object->flags & ITF_MES_NO_MARKER)) {
-            object->placement.enabled = 1;
+            object->placement.drawMask = 1;
         }
         if ((!(object->flags & ITF_MES_NO_BUTTON_ADVANCE) &&
              (HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, HPAD_BTN_CROSS) ||
               HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, HPAD_BTN_CIRCLE) ||
               (HPAD_CHKBTN_PRESSED(HPAD_PORT_1, HPAD_BTN_TRIANGLE) && object->placement.pageWaitFrames > 4 &&
-               !(gp0xffffb930 & 1)))) ||
-            row->flags == 0 ||
+               !(gItfMesTriangleSkipBlocked & 1)))) ||
+            row->endBits == 0 ||
             ((object->flags & ITF_MES_AUTO_ADVANCE) && frFontListIsFinished(row->list) != 0)) {
             printf("push kai page button!!\n");
             memcpy(&saved, &object->placement, sizeof(ItfMesPlacement));
-            object->placement.enabled = 0;
+            object->placement.drawMask = 0;
             object->placement.slideState = 0;
             object->placement.slideFrame = 0;
             object->placement.slideOffset = 0;
@@ -2345,7 +2347,7 @@ void itfMesUpdateRow(ItfMes* object)
         if (!(object->flags & ITF_MES_NO_BUTTON_ADVANCE) &&
             (HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, HPAD_BTN_CROSS) ||
              HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, HPAD_BTN_CIRCLE) ||
-             (HPAD_CHKBTN_PRESSED(HPAD_PORT_1, HPAD_BTN_TRIANGLE) && !(gp0xffffb930 & 1))) &&
+             (HPAD_CHKBTN_PRESSED(HPAD_PORT_1, HPAD_BTN_TRIANGLE) && !(gItfMesTriangleSkipBlocked & 1))) &&
             !(object->flags & ITF_MES_NO_SKIP) && !(object->flags & ITF_MES_JUST_REQUESTED)) {
             for (line = row->list; line != NULL; line = line->prev) {
                 frFontEnableList(line);
@@ -2465,16 +2467,16 @@ void itfMesUpdateChoice(ItfMes* object)
             object->placement.slideOffset = 0;
             object->flags &= ~ITF_MES_CHOICE_PHASE_MASK;
             object->flags |= ITF_MES_CHOICE_CONFIRMED;
-            selection->unk_24 = 0x80;
+            selection->confirmFade = 0x80;
             selection->state = ITF_MES_CHOICE_CONFIRM_FADE;
         }
         break;
     case ITF_MES_CHOICE_CONFIRM_FADE:
-        selection->unk_24 -= 0x10;
-        if ((s16)selection->unk_24 <= 0) {
-            selection->unk_24 = 0;
+        selection->confirmFade -= 0x10;
+        if ((s16)selection->confirmFade <= 0) {
+            selection->confirmFade = 0;
             selection->state = ITF_MES_CHOICE_SCROLL_BACK;
-            object->placement.enabled = 0;
+            object->placement.drawMask = 0;
             object->placement.slideState = 0;
             object->placement.slideFrame = 0;
             object->placement.slideOffset = 0;
@@ -2659,7 +2661,7 @@ void itfMesUpdateMarker(ItfMes* object)
     ItfMesPlacement* placement = &object->placement;
     s16 offsets[6] = {0, -32, -12, 6, -4, 0};
 
-    if (placement->enabled != 0) {
+    if (placement->drawMask != 0) {
         switch (placement->slideState) {
         case 0:
             placement->slideFrame++;
@@ -2700,7 +2702,7 @@ void itfMesDraw(ItfMes* object)
         object->flags |= ITF_MES_ROW_WAIT_BUTTON;
         object->placement.pageWaitFrames = 0;
     }
-    if ((object->placement.enabled & 2) != 0) {
+    if ((object->placement.drawMask & 2) != 0) {
         switch (object->type) {
         case ITF_MES_WINDOW_CHOICE_CENTERED:
             itfMesMeasureCenteredChoiceRows(object);
@@ -2721,9 +2723,9 @@ void itfMesDraw(ItfMes* object)
         itfMesPaintChoiceRow(selection->list, selection->cursor, (s16)selection->count, 6);
         object->flags &= ~ITF_MES_CHOICE_PHASE_MASK;
         object->flags |= ITF_MES_CHOICE_INTERACTIVE;
-        object->placement.enabled = 2;
+        object->placement.drawMask = 2;
     }
-    if (object->placement.enabled & 1) {
+    if (object->placement.drawMask & 1) {
         itfMesDrawMarker(object);
     }
 }
@@ -2754,8 +2756,8 @@ void itfMesDrawFrames(ItfMes* object)
         itfPnlDraw(box->frame[2], 0);
       }
     }
-    if ((DAT_00958be8[0] != NULL) &&
-        ((DAT_00958be8[0])->object == object) && (box != NULL)) {
+    if ((gItfMesDebugOutlineEntry[0] != NULL) &&
+        ((gItfMesDebugOutlineEntry[0])->object == object) && (box != NULL)) {
       FUN_003a8590(box->frame[1]);
     }
   }
@@ -2801,10 +2803,10 @@ void itfMesMeasureCenteredChoiceRows(ItfMes* object)
         printf("%s drawCursolVist\n", "itfMesManager.c");
         for (i = 0; i < frFontCountRuns(selection->list); i++) {
             width = frFontListRowWidth(i, selection->list);
-            if ((s32)selection->unk_20 < width) {
+            if ((s32)selection->widestRowWidth < width) {
                 frFontListRowPosition(pos, i, selection->list);
-                selection->unk_1c = pos[0];
-                selection->unk_20 = width;
+                selection->unused1c = pos[0];
+                selection->widestRowWidth = width;
             }
         }
         frFontListRowPosition(pos, selected, selection->list);

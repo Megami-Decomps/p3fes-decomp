@@ -32,7 +32,7 @@ typedef struct EdScrollListWork
     s32 phaseFrame;             // 0x1204
     u32 textIndex;              // 0x1208
     u32 streamOffset;           // 0x120c. Read position in the credits command stream
-    u8  unk_1210[0x0c];         // 0x1210
+    u8  pad_1210[0x0c];         // 0x1210
     f32 height;                 // 0x121c
     EdScrollRecord* active;     // 0x1220
     s32 state;                  // 0x1224
@@ -48,7 +48,8 @@ typedef struct EdScrollListWork
 #define OP_F82BC (*(volatile /* Removing this file's qualifier batch loses 2 MATCH(es) and worsens 0 other function(s) - measured W170. */ float*)(uintptr_t)0x007cafac)
 #define OP_F82C0 (*(volatile /* Removing this file's qualifier batch loses 2 MATCH(es) and worsens 0 other function(s) - measured W170. */ float*)(uintptr_t)0x007cafb0)
 #define OP_F82C4 (*(volatile /* Removing this file's qualifier batch loses 2 MATCH(es) and worsens 0 other function(s) - measured W170. */ float*)(uintptr_t)0x007cafb4)
-extern volatile /* Removing this file's qualifier batch loses 2 MATCH(es) and worsens 0 other function(s) - measured W170. */ s32 iGpffff97f0;
+// Provisional name: the hold reading comes from phaseEnd in one function and no run played the end of the staff roll to show the pause
+extern volatile /* Removing this file's qualifier batch loses 2 MATCH(es) and worsens 0 other function(s) - measured W170. */ s32 gEdScrollFinalHoldFrames;
 extern u8 sLine0Fmt[1];
 #define OP_F82FC (*(volatile /* Removing this file's qualifier batch loses 2 MATCH(es) and worsens 0 other function(s) - measured W170. */ float*)(uintptr_t)0x007cafec)
 #define OP_F839C (*(volatile /* Removing this file's qualifier batch loses 2 MATCH(es) and worsens 0 other function(s) - measured W170. */ float*)(uintptr_t)0x007cb08c)
@@ -159,9 +160,9 @@ void edScrollUpdate(void)
             kwlnSetClearColor(0, 0, 0, 0xff);
         }
         if (datGetScenarioMode() == 0) {
-            iGpffff97f0 = 0x1e;
+            gEdScrollFinalHoldFrames = 0x1e;
         } else {
-            iGpffff97f0 = 0x3c;
+            gEdScrollFinalHoldFrames = 0x3c;
         }
         switch (work->state) {
         case 0:
@@ -194,14 +195,14 @@ void edScrollUpdate(void)
                         (1.9864641f * elapsed - (step * 0.5f) * elapsed * elapsed);
                 }
             } else {
-                phaseEnd = segmentFrames + iGpffff97f0;
+                phaseEnd = segmentFrames + gEdScrollFinalHoldFrames;
                 if ((s32)frame < phaseEnd) {
                     work->phaseFrame = frame + 1;
                     drift = 0.0f;
                     work->active->y = 208.0f;
                 } else if ((s32)frame < phaseEnd + 0x2d) {
                     work->phaseFrame = frame + 1;
-                    fade = ((f32)(segmentFrames + iGpffff97f0 + 0x2d -
+                    fade = ((f32)(segmentFrames + gEdScrollFinalHoldFrames + 0x2d -
                                   (s32)(frame + 1)) *
                             255.0f) /
                            45.0f;

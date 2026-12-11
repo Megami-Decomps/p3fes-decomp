@@ -113,15 +113,15 @@ typedef struct ComuSasoiCandidate
     u8 comuId;                  // 0x00
     u8 socialLink;              // 0x01. Social link of the spot Comu_FillSpotLink picked (kind 0): comuEventExecStep passes it to datSetActiveSocialLink / datSocialLinkLevelIsNotZero
     u8 kind;                    // 0x02. ComuEventKind
-    u8 unk_03;
+    u8 pad_03;
     s32 promptCount;            // 0x04: valid entries of prompts
     u8 step;                    // 0x08. Progress through the kind's steps (comuEventExecStep), 4 when finished
-    u8 unk_09[3];               // 0x09
+    u8 pad_09[3];               // 0x09
     s32 state;                  // 0x0c. ComuEventState (comuEventExecStep)
     u32 mode;                   // 0x10. datSetPendingComuEventMode sets it on the pending record, datIsPendingComuEventMode1 tests it for 1
     u16 values[5];              // 0x14
     ComuSasoiPrompt prompts[4]; // 0x1e
-    u8 unk_36[2];               // 0x36
+    u8 pad_36[2];               // 0x36
 } ComuSasoiCandidate;
 typedef char ComuSasoiCandidate_sizeof[(sizeof(ComuSasoiCandidate) == 0x38) ? 1 : -1];
 
@@ -145,7 +145,7 @@ typedef struct ComuSasoiRankBlock
 // Per-link resource gComuTable.copy1[link]: four prompts per level
 typedef struct ComuSasoiLevelBlock
 {
-    u8 unk_00[8];                          // 0x00
+    u8 unused00[8];                          // 0x00
     ComuSasoiPrompt levels[9][4];          // 0x08. [level - 1]
 } ComuSasoiLevelBlock;
 

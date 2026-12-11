@@ -222,7 +222,7 @@ FclList* fclCombineListCreateIngredientList(FclCombineSlot* stock, s32 spread, s
     work->spread = spread;
     work->ingredientCount = capacity;
     work->flags = 0;
-    work->values = work->embedded_values;
+    work->picked = work->embedded_values;
     memcpy(work->slots, stock, sizeof(work->slots));
     work->panels = fclPanelStreamCreate(work);
     fclCombineListBuildIngredientRows(work);
@@ -296,7 +296,7 @@ inline DatPersonaWork *fclCombineListGetPicked(FclList *work, s32 index)
         return NULL;
     }
     {
-        DatPersonaWork **entries = work->values;
+        DatPersonaWork **entries = work->picked;
         value = entries[index];
     }
     return value != NULL ? value : NULL;
@@ -306,7 +306,7 @@ static inline s32 fclCombineListGetValue(FclList* work, s32 index)
     s32 p;
     K_ASSERT(work != 0, 0x411);
     if (work->ingredientCount <= index) return 0;
-    p = (s32)(void *)work->values;
+    p = (s32)(void *)work->picked;
     p += index << 2;
     p = *(s32 *)p;
     if (p != 0) return p;
@@ -353,7 +353,7 @@ void fclCombineListPreviewResults(FclList *work, const FclNodeData *unused)
     DatPersonaWork *inputs[8];
 
     memset(inputs, 0, sizeof(inputs));
-    memcpy(inputs, work->values, work->pickedCount * sizeof(*inputs));
+    memcpy(inputs, work->picked, work->pickedCount * sizeof(*inputs));
     for (; node != NULL; node = node->next) {
         FclNodeData *data = node->payload->data.node_data;
         s32 index = fclCombineFindSelection(work, data);
@@ -373,7 +373,7 @@ static inline s32 fclCombineListFindLastMaterialRow(FclList *work)
     FclTaskLink *row = (FclTaskLink *)work->list->list.head;
     while (row != NULL) {
         FclNodeMeta *item = row->payload;
-        if (item->data.node_data->persona == work->values[work->pickedCount - 1]) {
+        if (item->data.node_data->persona == work->picked[work->pickedCount - 1]) {
             return item->index - 1;
         }
         row = row->next;
@@ -443,7 +443,7 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
                 nmListCursorToHead(list, &list->list);
                 persona = data->persona;
                 K_ASSERT(work != NULL, 0x3ff);
-                work->values[work->pickedCount] = persona;
+                work->picked[work->pickedCount] = persona;
                 used = ++work->pickedCount;
                 capacity = work->ingredientCount;
                 if (used >= capacity) {
@@ -484,7 +484,7 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
                              fclCombineListFindLastMaterialRow(work));
                 K_ASSERT(work != NULL, 0x408);
                 work->pickedCount--;
-                work->values[work->pickedCount] = NULL;
+                work->picked[work->pickedCount] = NULL;
                 if ((work->flags & FCL_LIST_LAST_OPEN) != 0) {
                     work->flags &= ~FCL_LIST_LAST_OPEN;
                     fclCombineListPlayPanelGroup(work, 1, FCL_PANEL_ENTER);
@@ -556,10 +556,10 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
         fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 5, FCL_PANEL_EXIT);
         fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 9, FCL_PANEL_ENTER);
         work->state = 5;
-        fclCombineConfirmInit(work, &work->selection);
+        fclCombineConfirmInit(work, &work->confirm);
         /* fall through */
     case 5:
-        switch (fclCombineConfirmUpdate(&work->selection)) {
+        switch (fclCombineConfirmUpdate(&work->confirm)) {
         case 1:
             fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 9, FCL_PANEL_EXIT);
             /* The constructors only admit modes 0 and 1 (003DB0D4-003DB0F8). */
@@ -574,8 +574,8 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
             if (fclCombineRollAccident(accidentMode) != 0) {
                 memset(selectedIds, 0, sizeof(selectedIds));
                 for (i = 0; i < work->ingredientCount; i++) {
-                    K_ASSERT(work->values[i] != NULL, 0x504);
-                    selectedIds[i] = work->values[i]->id;
+                    K_ASSERT(work->picked[i] != NULL, 0x504);
+                    selectedIds[i] = work->picked[i]->id;
                 }
                 if (fclCombineRollWildCard(accidentMode) != 0) {
                     if (fclCombineMakeWildCard(&transformed, &work->fusion, selectedIds) != 0) {
@@ -600,7 +600,7 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
             work->state = 3;
             K_ASSERT(work != NULL, 0x408);
             work->pickedCount--;
-            work->values[work->pickedCount] = NULL;
+            work->picked[work->pickedCount] = NULL;
             nmCmdListRequestOpen(list);
             fclCombineListPlayPanelGroup(work, 4, FCL_PANEL_ENTER);
             fclCombineListPlayPanelGroup(work, 6, FCL_PANEL_ENTER);
@@ -655,7 +655,7 @@ s32 fclCombineListDraw(FclList* work)
     if (work == 0) return 0;
     nmCmdListDraw(work->list);
     fclCombineListRefreshDetail(work);
-    fclCombineConfirmRefresh(&work->selection);
+    fclCombineConfirmRefresh(&work->confirm);
     return 0;
 }
 
@@ -1505,7 +1505,7 @@ void fclCombineConfirmInit(FclList* list, FclSelection* selection)
     memset(selection, 0, 0xa8);
     selection->flags |= FCL_CONFIRM_ACTIVE;
     selection->state = 0;
-    selection->choice_list = list->values;
+    selection->choice_list = list->picked;
     result_choice_index = list->ingredientCount;
     selection->result_choice_index = result_choice_index;
     selection->current_choice_index = result_choice_index;
@@ -1715,7 +1715,7 @@ FclList* fclCombineListCreateRecipeList(FclCombineSlot* stock, s32 spread, s32 r
     work->spread = spread;
     work->ingredientCount = capacity;
     work->flags = 0;
-    work->values = work->embedded_values;
+    work->picked = work->embedded_values;
     memcpy(work->slots, stock, sizeof(work->slots));
     work->panels = fclPanelStreamCreate(work);
     fclCombineListBuildRecipeRows(work);
@@ -1772,7 +1772,7 @@ s32 fclCombineListUpdateRecipeList(FclList* work)
             memcpy(&work->fusion, resource_data->input, sizeof(work->fusion));
             fclCombineListCopyRecipeIngredients(work);
             fclCombineBuildResult(&work->fusion, work->spread,
-                         work->values);
+                         work->picked);
             fclCombineListPlayPanelGroup(work, 7, FCL_PANEL_EXIT);
             fclCombineListPlayPanelGroup(work, 8, FCL_PANEL_EXIT);
             fclCombineListPlayPanelGroup(work, 9, FCL_PANEL_EXIT);
@@ -1799,20 +1799,20 @@ s32 fclCombineListUpdateRecipeList(FclList* work)
             fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 6, FCL_PANEL_EXIT);
             fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 9, FCL_PANEL_ENTER);
             work->state = 5;
-            fclCombineConfirmInit(work, &work->selection);
+            fclCombineConfirmInit(work, &work->confirm);
         } else {
             break;
         }
     case 5:
-        selection_state = fclCombineConfirmUpdate(&work->selection);
+        selection_state = fclCombineConfirmUpdate(&work->confirm);
         switch (selection_state) {
         case 1:
             fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 9, FCL_PANEL_EXIT);
             if (fclCombineRollAccident(2) != 0) {
                 memset(selected_values, 0, sizeof(selected_values));
                 for (i = 0; i < work->ingredientCount; i++) {
-                    K_ASSERT(work->values[i] != 0, 0x9c4);
-                    selected_values[i] = work->values[i]->id;
+                    K_ASSERT(work->picked[i] != 0, 0x9c4);
+                    selected_values[i] = work->picked[i]->id;
                 }
                 if (fclCombineMakeAccidentPersona(&validated_input, &work->fusion, selected_values) != 0) {
                     work->flags |= FCL_LIST_ACCIDENT;
@@ -1832,7 +1832,7 @@ s32 fclCombineListUpdateRecipeList(FclList* work)
             work->state = 3;
             K_ASSERT(work != 0, 0x408);
             work->pickedCount--;
-            work->values[work->pickedCount] = 0;
+            work->picked[work->pickedCount] = 0;
             nmCmdListRequestOpen(task);
             fclCombineListPlayPanelGroup(work, 0xb, FCL_PANEL_ENTER);
             fclCombineListPlayPanelGroup(work, 7, FCL_PANEL_ENTER);
@@ -1858,7 +1858,7 @@ void fclCombineListCopyRecipeIngredients(FclList* work)
     for (used = 0, i = 0; i < work->ingredientCount; used++, i++) {
         /* Retail forms the source slot address base first (E.5). */
         DatPersonaWork** value = &data->selection_values[i];
-        work->values[i] = *value;
+        work->picked[i] = *value;
     }
     work->pickedCount = used;
 }

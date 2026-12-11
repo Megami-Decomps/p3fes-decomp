@@ -25,7 +25,7 @@ typedef struct GcResPair
 } GcResPair;
 typedef struct GcResPairAtWork
 {
-    u8 reserved00[0x4c];
+    u8 pad_00[0x4c];
     u32 flags;
     s32 majorId;
     s32 minorId;
@@ -47,10 +47,10 @@ typedef struct GcResRequest
     u32 flags;
     u32 state;
     HCdvd* cdvd;
-    u8 reserved0c[0x104];
+    u8 pad_0c[0x104];
     u32 type;
     u32 slot;
-    u8 reserved118[0xc];
+    u8 pad_118[0xc];
 } GcResRequest;
 
 typedef struct GcResWork
@@ -59,13 +59,13 @@ typedef struct GcResWork
     void* cardRaster;
     void* miscRaster;
     u32 loadedFlags;
-    u32 unk10;
-    u32 unk14;
-    u32 unk18;
-    u8 reserved1c[4];
+    u32 unused10; // 0x10. Only gcResInit stores 0, nothing reads it
+    u32 unused14; // 0x14. Only gcResInit stores 0, nothing reads it
+    u32 unused18; // 0x18. Only gcResInit stores 0, nothing reads it
+    u8 pad_1c[4];
     void* cardResources[7];        // 0x20
     void* miscResources[2];        // 0x3c
-    u32 unk44;                     // 0x44
+    u32 unused44; // 0x44. Only gcResInit stores 0, nothing reads it
     u32 pendingCount;              // 0x48
     GcResPair pairs[0x10];         // 0x4c
     GcResPersona personas[0x10];   // 0x18c
@@ -87,16 +87,16 @@ static inline GcResPersona* gcResPersonaAt(GcResWork* work, u32 index)
 typedef struct GcResTmxOffset
 {
     s32 offset;     // 0x00. Byte offset from the start of the resource
-    u32 reserved;   // 0x04
+    u32 unused04;   // 0x04
 } GcResTmxOffset;
 
 typedef char GcResTmxOffset_size_must_be_0x08[sizeof(GcResTmxOffset) == 0x08 ? 1 : -1];
 
 typedef struct GcResTmxResource
 {
-    u8 reserved00[4];        // 0x00
+    u8 unused00[4];        // 0x00
     u16 entryCount;          // 0x04
-    u8 reserved06[2];        // 0x06
+    u8 pad_06[2];        // 0x06
     GcResTmxOffset offsets[10]; // 0x08. 7 card rasters, the card sheet, 2 misc rasters
 } GcResTmxResource;
 
@@ -126,13 +126,13 @@ void gcResInit(void* work)
     K_ASSERT(sGcRes == NULL, 0x95);
     typedWork = (GcResWork*)work;
     typedWork->flags = 0;
-    typedWork->unk14 = 0;
-    typedWork->unk18 = 0;
+    typedWork->unused14 = 0;
+    typedWork->unused18 = 0;
     typedWork->loadedFlags = 0;
-    typedWork->unk10 = 0;
+    typedWork->unused10 = 0;
     typedWork->cardRaster = NULL;
     typedWork->miscRaster = NULL;
-    typedWork->unk44 = 0;
+    typedWork->unused44 = 0;
     typedWork->pendingCount = 0;
     for (i = 0; i < 0x20; i++) {
         request = &typedWork->requests[i];

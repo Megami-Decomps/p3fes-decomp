@@ -1512,7 +1512,7 @@ KwlnTask* h_campStatusCreatePartsTask(KwlnTask* parent, u32 priority, f32 unused
         return NULL;
     }
     work->position = position;
-    work->unk_20 = 1;
+    work->unused20 = 1;
     work->mode = mode;
     work->screen = screen;
     ((CampMenuWork*)sCampMenuTask->workData)->transitionComplete = 0;

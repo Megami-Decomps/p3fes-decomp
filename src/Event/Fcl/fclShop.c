@@ -255,10 +255,10 @@ typedef struct {
 #include "Event/Fcl/fclRound2Ids.h"
 
 typedef struct FclShopDelivery {
-    u32 unk_00;
+    u32 pad_00;
     DatEquipment equipment;
     s16 bonus;
-    u16 unk_1a;
+    u16 pad_1a;
 } FclShopDelivery;
 
 typedef char FclShopDeliverySizeCheck[sizeof(FclShopDelivery) == 0x1c ? 1 : -1];
@@ -2471,7 +2471,7 @@ static inline s32 fclShopHasLink(FclShopMain *shop, s32 id)
 {
     s32 i;
     for (i = 0; i < 4; i++) {
-        const s16 *link = &shop->links[i];
+        const s16 *link = &shop->skippedRequestIds[i];
         if (*link == id) {
             return 1;
         }
@@ -2539,7 +2539,7 @@ u32 fclShopUpdateSequence(void* contextArg)
         break;
     case 6:
         shop->state = 9;
-        memset(shop->links, 0, sizeof(shop->links));
+        memset(shop->skippedRequestIds, 0, sizeof(shop->skippedRequestIds));
         fclShopMoneyNodeStart(shop);
         fclShopSubtitleNodeStart(shop);
         nmMesWindowOpenCurrent(shop->messageFiles[0].data);
@@ -2823,7 +2823,7 @@ u32 fclShopUpdateSequence(void* contextArg)
                 s32 selected = shop->selectedRequestId;
                 if (!fclShopHasLink(shop, selected)) {
                     for (index = 0; index < 4; index++) {
-                        s16 *link = &shop->links[index];
+                        s16 *link = &shop->skippedRequestIds[index];
                         if (*link == 0) {
                             *link = selected;
                             break;
@@ -2941,7 +2941,7 @@ u32 fclShopUpdateSequence(void* contextArg)
             break;
         }
         if ((shop->mode == FCL_SHOP_ELIZABETH) &&
-                fclShopHasReportableRequest(shop->links, 4) != 0) {
+                fclShopHasReportableRequest(shop->skippedRequestIds, 4) != 0) {
             result = fclShopBgNodeIsSettled(0);
             if (result != 0) {
                 break;

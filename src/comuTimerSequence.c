@@ -27,7 +27,8 @@ typedef u32 int3;
 extern u32 gComuTimerCancelLinkId;
 extern s32 gComuTimerInvitingLinkId;
 extern ComuSasoiCandidate gComuTimerPendingEvent;
-extern u32 uGpffffb980;
+// Provisional name: the tree code of that state sets state 3 when the gate is zero and then overwrites it so what the gate suppresses is not certain
+extern u32 gComuTimerSchoolMorningSceneGate;
 
 #ifndef CONCAT44
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
@@ -77,9 +78,9 @@ static inline void ComuTimerWork_Reset(ComuTimerWork* work)
     work->state = 0;
     work->timer = 0;
     work->timerMax = 0;
-    work->unk_0c = 0;
-    work->unk_10 = 0;
-    work->unk_14 = 0;
+    work->unused0c = 0;
+    work->unused10 = 0;
+    work->unused14 = 0;
 }
 
 // Counts the wait down; true on the frame it reaches the limit
@@ -471,7 +472,7 @@ void* comuTimerStepAsaStoryEvent(KwlnTask* task)
     work = kwlnTaskGetWorkData(task);
     switch (work->state) {
     case 0:
-        if (uGpffffb980 == 0) {
+        if (gComuTimerSchoolMorningSceneGate == 0) {
             work->state = 3;
         }
         work->timer = 0;
@@ -522,7 +523,7 @@ void* comuTimerStepAsaAprilAssemblies(KwlnTask* task)
             day = clndGetCurrentDay();
             if (month == CALENDAR_MONTH_APRIL && day == 0x15) {
                 datSetFlagOn(FLG_EVENT_APR_21_STARTED);
-                uGpffffb980 = 0;
+                gComuTimerSchoolMorningSceneGate = 0;
                 memset(&reqApr21, 0, sizeof(reqApr21));
                 reqApr21.eventId = 0x8d;
                 reqApr21.variantId = 1;
@@ -531,7 +532,7 @@ void* comuTimerStepAsaAprilAssemblies(KwlnTask* task)
                 work->state = 2;
             } else if (month == CALENDAR_MONTH_APRIL && day == 0x1b) {
                 datSetFlagOn(FLG_EVENT_APR_27_STARTED);
-                uGpffffb980 = 0;
+                gComuTimerSchoolMorningSceneGate = 0;
                 memset(&reqApr27, 0, sizeof(reqApr27));
                 reqApr27.eventId = 0x6f;
                 reqApr27.variantId = 2;
@@ -582,7 +583,7 @@ void* comuTimerStepAsaSchoolScene(KwlnTask* task)
             if (comuTimerFindSchoolSceneEvent(&eventId, &param1, &param2) == 0) {
                 work->state = 3;
             } else {
-                uGpffffb980 = 0;
+                gComuTimerSchoolMorningSceneGate = 0;
                 reqParam2 = param2;
                 reqParam1 = param1;
                 reqEventId = eventId;
@@ -623,7 +624,7 @@ void* comuTimerStepAsaSchoolHidukeMessage(KwlnTask* task)
         break;
     case 1:
         if (ComuTimerWork_Tick(work)) {
-            uGpffffb980 = 0;
+            gComuTimerSchoolMorningSceneGate = 0;
             memset(&req, 0, sizeof(req));
             req.eventId = COMU_EVENT_NO_SCHOOL_HIDUKE_MESSAGE;
             req.variantId = 1;
@@ -669,7 +670,7 @@ void* comuTimerStepAsaSchoolDay(KwlnTask* task)
 
     work = kwlnTaskGetWorkData(task);
     Comu_AdvanceReverseCountdowns();
-    uGpffffb980 = 1;
+    gComuTimerSchoolMorningSceneGate = 1;
     ComuTimerWork_Reset(work);
     return comuTimerStepAsaCheckHidukeDue;
 }

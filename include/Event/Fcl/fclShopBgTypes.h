@@ -8,12 +8,12 @@
  * is NULL on a plain frame tick and carries a phase id otherwise; update returns 1 while
  * running, 2 when the layer is finished. */
 typedef struct FclShopBgMessage {
-    u8 unk_00[6];
+    u8 pad_00[6];
     s16 type;       /* 0x06 */
 } FclShopBgMessage;
 
 typedef struct FclShopBgObject {
-    u8 unk_00[0x0c];
+    u8 pad_00[0x0c];
     void *work;     /* 0x0c. Layer specific state, see the Fcl*Work types */
 } FclShopBgObject;
 
@@ -49,7 +49,7 @@ typedef struct FclShopBgSprite {
 typedef struct FclShopBgInfoWork {
     FclShopBgSprite sprite[10]; /* 0x00 */
     s16 itemId;                 /* 0x78 */
-    u8 unk_7a[2];               /* 0x7a */
+    u8 pad_7a[2];               /* 0x7a */
     s32 slot;                   /* 0x7c */
 } FclShopBgInfoWork;
 
@@ -70,12 +70,12 @@ typedef struct FclShopBgSpinWork {
 /* Name plate shown by the selection layer: item id and rank at the end of the work. */
 typedef struct FclShopBgPlate {
     s16 itemId;     /* 0x00 */
-    u8 unk_02[2];   /* 0x02 */
+    u8 pad_02[2];   /* 0x02 */
     u8 rank;        /* 0x04 */
 } FclShopBgPlate;
 
 typedef struct FclShopBgPlateWork {
-    u8 unk_00[0xa0];
+    u8 pad_00[0xa0];
     FclShopBgPlate plate;       /* 0xa0 */
 } FclShopBgPlateWork;
 

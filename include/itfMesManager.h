@@ -27,7 +27,7 @@ struct BmdHeader
     u8 unkData1[0x04];
     u32 size;          // 0x04 size in bytes
     u32 magic;         // 0x08 See 'BMD_HEADER_MAGIC0' and 'BMD_HEADER_MAGIC1'
-    u8 unk_0c[0x04];
+    u8 unused0c[0x04];
     s32 relocationOffset; // 0x10
     s32 relocationSize;   // 0x14
     s32 entryCount;       // 0x18
@@ -40,7 +40,7 @@ struct BmdHeader
 typedef struct ItfMesHandleSlot
 {
     u32* object;         // 0x00. Object state words
-    u8 reserved04[0x30]; // 0x04
+    u8 pad_04[0x30]; // 0x04
 } ItfMesHandleSlot;
 
 typedef char ItfMesHandleSlot_size_must_be_0x34[sizeof(ItfMesHandleSlot) == 0x34 ? 1 : -1];
@@ -48,7 +48,7 @@ typedef char ItfMesHandleSlot_size_must_be_0x34[sizeof(ItfMesHandleSlot) == 0x34
 // 0x08 bytes. Head of the text list attached to a message label.
 typedef struct ItfMesTextList
 {
-    u32 reserved; // 0x00
+    u32 pad_00; // 0x00
     s32 width;    // 0x04. Measured text width
 } ItfMesTextList;
 
@@ -89,11 +89,11 @@ typedef struct ItfMesRow
     BmdHeader* record; // 0x08
     FrFontLineLayout* list; // 0x0c font list
     s8 state;          // 0x10
-    u8 flags;          // 0x11
-    u8 style;          // 0x12
+    u8 endBits;          // 0x11 // Provisional name: flags is not wrong and endBits is only more specific so the name may be read as claiming the whole word is end markers
+    u8 fontSlot;          // 0x12 // Provisional name: the argument is called style by the callee and the value is a glyph slot so the name follows the value and not the parameter
     u8 palette;        // 0x13
     u8 effect;         // 0x14
-    u8 intensity;      // 0x15
+    u8 revealSpeed;      // 0x15 // Provisional name: the carried value is half the speed because of the shift so it is a speed code and not the speed itself
     s16 lineCount;     // 0x16
     s16 pageIndex;     // 0x18 index of the page (text of the record) being shown: ++ on a confirmed page, the message ends at pageCount
     u16 pageCount;     // 0x1a number of texts (pages) of the record
@@ -118,9 +118,9 @@ typedef struct ItfMesSelection
     s16 cursor;        // 0x16
     s16 selected;      // 0x18 -1 = none
     s16 count;         // 0x1a
-    u32 unk_1c;        // 0x1c
-    u32 unk_20;        // 0x20
-    s16 unk_24;        // 0x24
+    u32 unused1c; // 0x1c. Only itfMesChoiceReset zeroes it and itfMesMeasureCenteredChoiceRows stores the x of the widest row here, nothing reads it
+    u32 widestRowWidth;        // 0x20 // Provisional name: only the type 3 cursor path uses it and that path never ran so the role is read from the code alone
+    s16 confirmFade;        // 0x24 // Provisional name: the value is never used as an alpha by a draw so it may be a plain countdown and not a fade level
     s16 bindingCount;  // 0x26
     ItfMesChoiceEntry bindings[15]; // 0x28
     u8 pad_64[0x04];
@@ -142,7 +142,7 @@ typedef struct ItfMesBox
 
 typedef struct ItfMesPlacement
 {
-    u8 enabled;        // 0x00
+    u8 drawMask;        // 0x00 // Provisional name: it is a set of two draw flags and not a bool but only two bits are seen so a mask name may claim more than exists
     u8 pad_01;
     s16 slideState;    // 0x02
     s16 slideFrame;    // 0x04
@@ -203,7 +203,7 @@ typedef struct ItfMesEntry
 typedef struct ItfMesRecordTail
 {
     u32 names;         // 0x00
-    s32 unk_04;        // 0x04
+    s32 unused04;        // 0x04
     u32 font;          // 0x08
 } ItfMesRecordTail;
 

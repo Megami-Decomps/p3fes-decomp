@@ -2137,14 +2137,14 @@ void fclCombineListPlayPanelGroup(FclList *work,u32 group,u32 phase)
       switch (work->pickedCount) {
       case 1:
         result = fclCombineListStartPanel(work->panels,20,FCL_PANEL_ENTER,0);
-        if (work->values[0] != 0) {
-          memcpy(result->value_storage,work->values[0],0x34);
+        if (work->picked[0] != 0) {
+          memcpy(result->value_storage,work->picked[0],0x34);
         }
         break;
       case 2:
         result = fclCombineListStartPanel(work->panels,21,FCL_PANEL_ENTER,0);
-        if (work->values[1] != 0) {
-          memcpy(result->value_storage,work->values[1],0x34);
+        if (work->picked[1] != 0) {
+          memcpy(result->value_storage,work->picked[1],0x34);
         }
         break;
       default:
@@ -2218,19 +2218,19 @@ void fclCombineListPlayPanelGroup(FclList *work,u32 group,u32 phase)
       switch (work->pickedCount) {
       case 1:
         result = fclCombineListStartPanel(work->panels,20,FCL_PANEL_ENTER,0);
-        if (work->values[0] != 0) {
-          memcpy(result->value_storage,work->values[0],0x34);
+        if (work->picked[0] != 0) {
+          memcpy(result->value_storage,work->picked[0],0x34);
         }
         break;
       case 2:
       case 3:
-        if (work->values[0] != 0) {
+        if (work->picked[0] != 0) {
           result = fclCombineListStartPanel(work->panels,20,FCL_PANEL_ENTER,0);
-          memcpy(result->value_storage,work->values[0],0x34);
+          memcpy(result->value_storage,work->picked[0],0x34);
         }
-        if (work->values[1] != 0) {
+        if (work->picked[1] != 0) {
           result = fclCombineListStartPanel(work->panels,21,FCL_PANEL_ENTER,5);
-          memcpy(result->value_storage,work->values[1],0x34);
+          memcpy(result->value_storage,work->picked[1],0x34);
         }
         break;
       default:
@@ -2243,10 +2243,10 @@ void fclCombineListPlayPanelGroup(FclList *work,u32 group,u32 phase)
         break;
       case 2:
       case 3:
-        if (work->values[0] != 0) {
+        if (work->picked[0] != 0) {
           fclCombineListStartPanel(work->panels,20,FCL_PANEL_EXIT,0);
         }
-        if (work->values[1] != 0) {
+        if (work->picked[1] != 0) {
           fclCombineListStartPanel(work->panels,21,FCL_PANEL_EXIT,0);
         }
         break;
@@ -2464,8 +2464,8 @@ void fclCombineListBuildRecipeRows(FclList* work)
             count++;
           }
         }
-        fclCombineFuse(&item->recordData, spread, personaIds);
-        item->persona = &item->recordData;
+        fclCombineFuse(&item->resultPreview, spread, personaIds);
+        item->persona = &item->resultPreview;
       }
       item->panels = fclPanelStreamCreate(work);
     }

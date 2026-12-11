@@ -19,9 +19,9 @@ void opMenuStartEntrance(void);
 // 0x14 bytes. Frame info of an atlas entry (bpTexGetFrame result).
 typedef struct OpMenuFrame
 {
-    u32 unk_00; // 0x00
-    u32 unk_04; // 0x04
-    u32 unk_08; // 0x08
+    u32 texture; // 0x00
+    u32 id; // 0x04
+    u32 rasterIndex; // 0x08
     s32 width;  // 0x0c
     s32 height; // 0x10
 } OpMenuFrame;
@@ -30,8 +30,8 @@ typedef struct OpMenuFrame
 typedef struct OpMenuItem
 {
     s32 state;                // 0x00. 0 = selected, 8 = idle
-    s32 unk_04;               // 0x04
-    u8 unk_08[8];
+    s32 deselectFrame;               // 0x04 // Provisional name: an earlier reading called it the highlight or appear animation frame so it is only certain that it counts 0 to 16 and drives the cross fade
+    u8 pad_08[8];
     BcmPanelSlot sprites[3];  // 0x10
 } OpMenuItem;
 
@@ -39,8 +39,8 @@ typedef struct OpMenuItem
 typedef struct OpMenuCursorRecord
 {
     s32 fadeFrame;           // 0x00. Cursor fade-in frame, counted up to 8 (both cursor sprites' alpha = fadeFrame / 8)
-    s32 unk_04;              // 0x04
-    u8  unk_08[8];           // 0x08
+    s32 unused04; // 0x04. Only opMenuStart zeroes it, nothing reads it
+    u8  pad_08[8];           // 0x08
     BcmPanelSlot sprites[2]; // 0x10
 } OpMenuCursorRecord;
 
@@ -53,22 +53,22 @@ typedef struct OpMenuCursorRecord
 typedef struct OpMenuWork
 {
     u32 flags;                    // 0x00
-    u8 unk_04[0xc];
+    u8 pad_04[0xc];
     BcmPanelSlot sprites[9];      // 0x10
-    s32 unk_910[3];               // 0x910
+    s32 bgClocks[3];               // 0x910 // Provisional name: the names of clocks that drive animations of unknown quads only say they are wrap around counters and not what each one moves
     s32 entranceFrame;            // 0x91c. Entrance animation frame 0..0x50 (flag 4); drives every sprite's slide and fade
     BcmPanelSlot titleSprite;     // 0x920
     RwIm2DVertex triangle[3];    // 0xa20. Corners of the fade bar
-    s32 unk_ae0[6];               // 0xae0
+    s32 clocks[6];               // 0xae0 // Provisional name: the six counters have different uses so one name only says they are per frame clocks and index 5 is really the 40 frame intro counter
     s32 selected;                 // 0xaf8
-    u8 unk_afc[4];
+    u8 pad_afc[4];
     OpMenuItem items[4];          // 0xb00
     OpMenuCursorRecord cursor;    // 0x1740
-    u8 unk_1950[0x100];
+    u8 pad_1950[0x100];
     s32 selected2;                // 0x1a50
-    u8 unk_1a54[0xc];
+    u8 pad_1a54[0xc];
     OpMenuItem items2[2];         // 0x1a60
-    u8 unk_2080[0x10];            // 0x2080. Pads the area to the 0x2090 OpRootWork reserves
+    u8 pad_2080[0x10];            // 0x2080. Pads the area to the 0x2090 OpRootWork reserves
 } OpMenuWork;
 typedef char OpMenuWork_size_check[sizeof(OpMenuWork) == 0x2090 ? 1 : -1];
 static OpMenuWork* sOpMenu; // 007ce3b4
@@ -156,24 +156,24 @@ void opMenuUpdate(void)
     work = sOpMenu;
     atlas = opResGetTitleSprite(0);
     if ((~work->flags & OPMENU_ACTIVE) == 0) {
-        work->unk_910[0]++;
-        work->unk_910[0] %= 1300;
-        work->unk_910[1]++;
-        work->unk_910[1] %= 500;
-        work->unk_910[2]++;
-        work->unk_910[2] %= 150;
-        work->unk_ae0[1]++;
-        work->unk_ae0[1] %= 150;
-        work->unk_ae0[0]++;
-        work->unk_ae0[0] %= 80;
-        work->unk_ae0[2]++;
-        work->unk_ae0[2] %= 150;
-        work->unk_ae0[4]++;
-        work->unk_ae0[4] %= 150;
-        work->unk_ae0[3]++;
-        work->unk_ae0[3] %= 150;
-        if (work->unk_ae0[5] < 0x28) {
-            work->unk_ae0[5]++;
+        work->bgClocks[0]++;
+        work->bgClocks[0] %= 1300;
+        work->bgClocks[1]++;
+        work->bgClocks[1] %= 500;
+        work->bgClocks[2]++;
+        work->bgClocks[2] %= 150;
+        work->clocks[1]++;
+        work->clocks[1] %= 150;
+        work->clocks[0]++;
+        work->clocks[0] %= 80;
+        work->clocks[2]++;
+        work->clocks[2] %= 150;
+        work->clocks[4]++;
+        work->clocks[4] %= 150;
+        work->clocks[3]++;
+        work->clocks[3] %= 150;
+        if (work->clocks[5] < 0x28) {
+            work->clocks[5]++;
         } else {
             work->flags &= ~OPMENU_INTRO;
         }
@@ -191,8 +191,8 @@ void opMenuUpdate(void)
                     item->state++;
                 }
                 if (i != work->selected) {
-                    if (item->unk_04 < 0x10) {
-                        item->unk_04++;
+                    if (item->deselectFrame < 0x10) {
+                        item->deselectFrame++;
                     }
                 }
             }
@@ -207,8 +207,8 @@ void opMenuUpdate(void)
                     item->state++;
                 }
                 if (i != work->selected2) {
-                    if (item->unk_04 < 0x10) {
-                        item->unk_04++;
+                    if (item->deselectFrame < 0x10) {
+                        item->deselectFrame++;
                     }
                 }
             }
@@ -219,17 +219,17 @@ void opMenuUpdate(void)
         opMenuColor(&work->sprites[0], 255.0f * fade, color);
 
         fadeBar = opMenuFade(work->entranceFrame, 0, 0);
-        ease = (f32)work->unk_910[0] / 1300.0f;
+        ease = (f32)work->bgClocks[0] / 1300.0f;
         barX = -320.0f - 1100.0f * (1.0f - ease);
-        ease = (f32)work->unk_910[1] / 500.0f;
+        ease = (f32)work->bgClocks[1] / 500.0f;
         shimmer = 0.45f + 0.25f * sinf(3.1415927f * (2.0f * ease));
         opMenuSetRect(poly, &work->sprites[1], barX, 0.0f, 1280.0f, 448.0f);
-        ease = (f32)work->unk_910[0] / 1300.0f;
+        ease = (f32)work->bgClocks[0] / 1300.0f;
         opMenuSetRect(poly, &work->sprites[2], 1100.0f + (-320.0f - 1100.0f * (1.0f - ease)), 0.0f, 1280.0f, 448.0f);
         opMenuColor(&work->sprites[1], 255.0f * fadeBar * shimmer, color);
         bpTexSetQuadColor(&work->sprites[2], color);
 
-        angle = 3.1415927f * (2.0f * ((1.5f * sinf(3.1415927f * (2.0f * ((f32)work->unk_ae0[2] / 150.0f)))) / 360.0f));
+        angle = 3.1415927f * (2.0f * ((1.5f * sinf(3.1415927f * (2.0f * ((f32)work->clocks[2] / 150.0f)))) / 360.0f));
         poly[0] = 0.0f;
         poly[1] = 0.0f;
         poly[2] = 640.0f;
@@ -263,15 +263,15 @@ void opMenuUpdate(void)
         }
         bpTexSetQuadCorners(&work->sprites[3], poly);
 
-        angle = 3.1415927f * (2.0f * ((1.5f * sinf(3.1415927f * (2.0f * (0.2f + (f32)work->unk_ae0[4] / 150.0f)))) / 360.0f));
-        if (work->unk_ae0[3] < 0x41) {
+        angle = 3.1415927f * (2.0f * ((1.5f * sinf(3.1415927f * (2.0f * (0.2f + (f32)work->clocks[4] / 150.0f)))) / 360.0f));
+        if (work->clocks[3] < 0x41) {
             scale = 1.1f;
-        } else if (work->unk_ae0[3] < 0x5f) {
-            ease = 0.2f * ((f32)(work->unk_ae0[3] - 0x41) / 30.0f);
+        } else if (work->clocks[3] < 0x5f) {
+            ease = 0.2f * ((f32)(work->clocks[3] - 0x41) / 30.0f);
             scale = 1.1f + ease;
-        } else if (work->unk_ae0[3] < 0x73) {
+        } else if (work->clocks[3] < 0x73) {
             scale = 1.1f;
-        } else if (work->unk_ae0[3] < 0x91) {
+        } else if (work->clocks[3] < 0x91) {
             scale = 1.1f;
         } else {
             scale = 1.1f;
@@ -312,8 +312,8 @@ void opMenuUpdate(void)
         opMenuColor(&work->sprites[4], 255.0f, color);
 
         fadeBar = opMenuFade(work->entranceFrame, 0, 0);
-        angle = 3.1415927f * (2.0f * ((25.0f * sinf(3.1415927f * (2.0f * (0.2f + (f32)work->unk_ae0[1] / 150.0f)))) / 360.0f));
-        angleWave = 3.1415927f * (2.0f * ((f32)work->unk_ae0[0] / 80.0f));
+        angle = 3.1415927f * (2.0f * ((25.0f * sinf(3.1415927f * (2.0f * (0.2f + (f32)work->clocks[1] / 150.0f)))) / 360.0f));
+        angleWave = 3.1415927f * (2.0f * ((f32)work->clocks[0] / 80.0f));
         scale = 1.7f + 0.25f * sinf(angleWave);
         scaleY = 1.7f + 0.25f * sinf(angleWave);
         poly[0] = 0.0f;
@@ -350,7 +350,7 @@ void opMenuUpdate(void)
         bpTexSetQuadCorners(&work->sprites[5], poly);
         bpTexSetQuadCorners(&work->sprites[6], poly);
         opMenuColor(&work->sprites[5], 255.0f * fadeBar, color);
-        age = work->unk_ae0[3];
+        age = work->clocks[3];
         if (age < 0x41) {
             appear = 1.0f;
         } else if (age < 0x5f) {
@@ -432,7 +432,7 @@ void opMenuUpdate(void)
                 poly[2] = (f32)frame->width;
                 poly[3] = (f32)frame->height;
                 bpTexSetQuadRect(&item->sprites[0], poly);
-                appear = (1.0f - (f32)item->unk_04 / 16.0f);
+                appear = (1.0f - (f32)item->deselectFrame / 16.0f);
                 color[0] = 0xff;
                 color[1] = 0xff;
                 color[2] = 0xff;
@@ -478,7 +478,7 @@ void opMenuUpdate(void)
                 poly[2] = (f32)frame->width;
                 poly[3] = (f32)frame->height;
                 bpTexSetQuadRect(&item->sprites[2], poly);
-                appear = (f32)item->unk_04 / 16.0f;
+                appear = (f32)item->deselectFrame / 16.0f;
                 color[0] = 0xff;
                 color[1] = 0xff;
                 color[2] = 0xff;
@@ -544,7 +544,7 @@ void opMenuUpdate(void)
                 poly[2] = (f32)frame->width;
                 poly[3] = (f32)frame->height;
                 bpTexSetQuadRect(&item->sprites[0], poly);
-                appear = (1.0f - (f32)item->unk_04 / 16.0f);
+                appear = (1.0f - (f32)item->deselectFrame / 16.0f);
                 color[0] = 0xff;
                 color[1] = 0xff;
                 color[2] = 0xff;
@@ -563,7 +563,7 @@ void opMenuUpdate(void)
                 poly[2] = (f32)frame->width;
                 poly[3] = (f32)frame->height;
                 bpTexSetQuadRect(&item->sprites[1], poly);
-                appear = (f32)item->unk_04 / 16.0f;
+                appear = (f32)item->deselectFrame / 16.0f;
                 color[0] = 0xff;
                 color[1] = 0xff;
                 color[2] = 0xff;
@@ -579,7 +579,7 @@ void opMenuUpdate(void)
         poly[3] = 448.0f;
         poly[4] = 0.0f;
         poly[5] = 448.0f;
-        angle = 3.1415927f * (2.0f * ((f32)work->unk_910[2] / 150.0f));
+        angle = 3.1415927f * (2.0f * ((f32)work->bgClocks[2] / 150.0f));
         scale = 1.35f + 0.35f * sinf(angle);
         scaleY = 1.35f + 0.35f * sinf(angle);
         pivotX = 0.0f;
@@ -900,7 +900,7 @@ void opMenuStart(void)
             item->state = 0;
         else
             item->state = 8;
-        item->unk_04 = 0;
+        item->deselectFrame = 0;
         switch (i)
         {
         case 0:
@@ -955,7 +955,7 @@ void opMenuStart(void)
     }
 
     work->cursor.fadeFrame = 0;
-    work->cursor.unk_04 = 0;
+    work->cursor.unused04 = 0;
     frame = bpTexGetFrame(atlas, 0x22);
     bpTexSetQuadFrame(&work->cursor.sprites[0], frame);
     choice = 0x23;
@@ -970,7 +970,7 @@ void opMenuStart(void)
             item->state = 0;
         else
             item->state = 8;
-        item->unk_04 = 0;
+        item->deselectFrame = 0;
         switch (i)
         {
         case 0:
@@ -1007,15 +1007,15 @@ void opMenuStart(void)
     work->triangle[2].u.els.v = 0;
     work->triangle[2].u.els.recipZ = inverseZ;
     work->triangle[2].u.els.scrVertex.z = 0;
-    work->unk_910[0] = 0;
-    work->unk_910[1] = 0;
-    work->unk_910[2] = 0;
-    work->unk_ae0[0] = 0;
-    work->unk_ae0[1] = 0;
-    work->unk_ae0[2] = 0;
-    work->unk_ae0[3] = 0;
-    work->unk_ae0[4] = 0;
-    work->unk_ae0[5] = 0;
+    work->bgClocks[0] = 0;
+    work->bgClocks[1] = 0;
+    work->bgClocks[2] = 0;
+    work->clocks[0] = 0;
+    work->clocks[1] = 0;
+    work->clocks[2] = 0;
+    work->clocks[3] = 0;
+    work->clocks[4] = 0;
+    work->clocks[5] = 0;
     work->flags |= OPMENU_INTRO;
     opMenuStartEntrance();
     work->flags |= OPMENU_ACTIVE;
@@ -1045,10 +1045,10 @@ void opMenuSelectItem(s32 index)
     work = sOpMenu;
     work->items[index].state = 8;
     item = &work->items[index];
-    work->items[work->selected].unk_04 = 0;
+    work->items[work->selected].deselectFrame = 0;
     work->selected = index;
     item->state = 0;
-    item->unk_04 = 0;
+    item->deselectFrame = 0;
 }
 
 // FUN_0026DB30
@@ -1061,10 +1061,10 @@ void opMenuSelectSecondItem(s32 index)
     work = sOpMenu;
     work->items2[index].state = 8;
     item = &work->items2[index];
-    work->items2[work->selected2].unk_04 = 0;
+    work->items2[work->selected2].deselectFrame = 0;
     work->selected2 = index;
     item->state = 0;
-    item->unk_04 = 0;
+    item->deselectFrame = 0;
 }
 
 // FUN_0026dbd0

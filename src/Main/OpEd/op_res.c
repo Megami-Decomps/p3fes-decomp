@@ -57,7 +57,7 @@ void opResUpdate(void)
             switch (i)
             {
                 case OPRES_TITLE_AGSTITLESPR01:
-                    work->unk_44[OPRES_TITLE_AGSTITLESPR01] = bpTexCreateFromSpr(file);
+                    work->titleSprites[OPRES_TITLE_AGSTITLESPR01] = bpTexCreateFromSpr(file);
                     break;
 
                 case OPRES_TITLE_NEWTITLE009:
@@ -172,7 +172,7 @@ void opResDestroyTitle(void)
         func_004cde90(*slot);
     }
     for (i = 0; i < OPRES_TITLE_SPRCOUNT; i++) {
-        void** slot = &work->unk_44[i];
+        void** slot = &work->titleSprites[i];
         bpTexDestroy(*slot);
     }
     work->destroyFlags &= ~OPRES_FLAG_TITLE;
@@ -191,7 +191,7 @@ void* opResGetTitleSprite(u32 id)
 {
     K_ASSERT(sWork != NULL, 68);
 
-    return sWork->unk_44[id];
+    return sWork->titleSprites[id];
 }
 
 // FUN_00266cb0

@@ -30,13 +30,14 @@
 typedef struct McNodeWork
 {
     s32 slot;                       /* 0x00 argument of the creator (index into the table at gp-0x145c) */
-    u32 flags;                      /* 0x04 bit 0 drawn, bit 1 reserved, bit 2 finishing */
+    u32 flags;                      /* 0x04 bit 0 drawn, bit 1 reserved, bit 2 finishing (MC_NODE_FINISHING) */
     s32 phase;                      /* 0x08 state of the node's own machine (mcStepMessageNode) */
     s32 frame;                      /* 0x0c frame counter of the fade phases */
     s32 choice;                     /* 0x10 */
     NmNode* node;                   /* 0x14 the node that carries this work */
     FclPanelStream* stream;        /* 0x18 the node's own result stream */
 } McNodeWork;
+#define MC_NODE_FINISHING 0x4  /* McNodeWork.flags bit 2: the node is finishing (mcFindOpenNode skips it) */
 
 /* The window's log line: "[file:line]" and then the message, to the console and to the debug log; retail's lines are the constants named here. */
 #define MC_LOG(line, msg)     do     {         printf("[%s:%d]", __FILE__, (line));         printf(msg);         H_Dbprt_FmtLog(msg);     } while (0)
@@ -206,13 +207,6 @@ typedef struct McWindowWork
     s32 frame;                      /* 0x3b8 */
 } McWindowWork;
 
-/* Work object of the task that follows a nm node: the node's work head sits at 0x18. */
-typedef struct McTaskWork
-{
-    u8 reserved00[0x18];            /* 0x00 */
-    FclCombineWork* node;           /* 0x18 */
-} McTaskWork;
-
 /* The first node of the list whose work is not finishing (flags bit 2 clear), NULL when every node is. */
 static inline McNodeWork* mcFindOpenNode(NmContext* context)
 {
@@ -223,7 +217,7 @@ static inline McNodeWork* mcFindOpenNode(NmContext* context)
     while (node != NULL)
     {
         entry = node->obj;
-        if ((entry->flags & 4) == 0)
+        if ((entry->flags & MC_NODE_FINISHING) == 0)
         {
             return entry;
         }
@@ -1774,7 +1768,7 @@ s32 mcStepMessageNode(McListWork* work, McNodeWork* node)
                 case MC_MSGKIND_OK:
                     if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS) != 0)
                     {
-                        node->flags |= 4;
+                        node->flags |= MC_NODE_FINISHING;
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                     }
                     break;
@@ -1791,12 +1785,12 @@ s32 mcStepMessageNode(McListWork* work, McNodeWork* node)
                     }
                     else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS) != 0)
                     {
-                        node->flags |= 4;
+                        node->flags |= MC_NODE_FINISHING;
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                     }
                     break;
             }
-            if ((node->flags & 4) != 0)
+            if ((node->flags & MC_NODE_FINISHING) != 0)
             {
                 node->phase = 4;
                 mcStartMessagePanels(node, 0, 1);
@@ -1836,7 +1830,7 @@ void* mcUpdateWndProcTask(KwlnTask* task)
     {
         entry = node->obj;
         next = node->next;
-        if ((entry->flags & 4) != 0 && mcStepMessageNode(work, entry) != 0)
+        if ((entry->flags & MC_NODE_FINISHING) != 0 && mcStepMessageNode(work, entry) != 0)
         {
             if (work->current == entry)
             {
@@ -1924,27 +1918,27 @@ void mcCloseMessage(KwlnTask* task)
 
     work = kwlnTaskGetWorkData(task);
     entry = mcFindOpenNode(work->context);
-    if (entry != NULL && (entry->flags & 4) == 0)
+    if (entry != NULL && (entry->flags & MC_NODE_FINISHING) == 0)
     {
         mcStartMessagePanels(entry, 0, 1);
         mcStartMessagePanels(entry, 1, 1);
-        entry->flags |= 4;
+        entry->flags |= MC_NODE_FINISHING;
     }
 }
 
 // FUN_00421700
 s32 mcPollMessageAnswer(KwlnTask* task)
 {
-    McTaskWork* work;
-    FclCombineWork* node;
+    McListWork* work;
+    McNodeWork* node;
 
     work = kwlnTaskGetWorkData(task);
-    node = work->node;
+    node = work->current;
     if (node != NULL)
     {
-        if ((node->flags & 4) != 0)
+        if ((node->flags & MC_NODE_FINISHING) != 0)
         {
-            return node->unk_10 + 1;
+            return node->choice + 1;
         }
         return 0;
     }

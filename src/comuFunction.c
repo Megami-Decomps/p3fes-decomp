@@ -31,7 +31,9 @@
 #include "Main/g_data.h"
 #include "pcId.h"
 #include "GameIds/socialLinkIds.h"
-extern u32 DAT_007ce66c;
+// Only comuTimerStepRunPendingEventThenField2 phase 0 stores zero here, nothing reads it.
+// Provisional name: the role of the original variable is not shown
+extern u32 gComuTimerUnusedWord;
 extern u32 datIsSocialLinkIdValid(s16 socialLink);
 extern s8 datGetSocialLinkLevel(s16 socialLink);
 extern u32 datSocialLinkLevelIsNotZero(s16 socialLink);
@@ -1265,7 +1267,7 @@ void* comuTimerStepRunPendingEventThenField2(KwlnTask* task)
 
   switch (phase) {
   case 0:
-    DAT_007ce66c = 0;
+    gComuTimerUnusedWord = 0;
     state->phase = 1;
     break;
   case 1:

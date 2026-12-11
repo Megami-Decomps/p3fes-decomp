@@ -134,9 +134,9 @@ typedef struct BpSelectPosition {
 typedef struct BpSelectWork
 {
     u32 flags;              // 0x000
-    u32 unk_004;            // 0x004
-    u32 unk_008;            // 0x008
-    u32 unk_00c;            // 0x00c
+    u32 pad_04;            // 0x004
+    u32 pad_08;            // 0x008
+    u32 pad_0c;            // 0x00c
     BcmPanelSlot quad;      // 0x010
     s32 timer;              // 0x110
     BpSelectPosition position;// 0x114

@@ -393,7 +393,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
         list = RwCalloc(1, sizeof(*list), 0x40000);
         for (entry = 0; entry < 320; entry++) {
             list->entries[entry].itemId = -1;
-            list->entries[entry].unknown08 = 0;
+            list->entries[entry].unused08 = 0;
             list->entries[entry].sourceIndex = -1;
             list->entries[entry].ownedFlag = 0;
         }
@@ -777,7 +777,7 @@ typedef struct CampSkillScreenWork
     u32 screenMode;       // 0x0c
     s32 fadeFrame;        // 0x10. Banner fade-in frame, 0..10
     KwlnTask* child;      // 0x14
-    u8 reserved18[0x0c];  // 0x18
+    u8 pad_18[0x0c];  // 0x18
     s16 members[10];      // 0x24. Party members whose skill list is unlocked (flags 0x142..0x14a)
     s16 memberCount;      // 0x38
     s16 memberIndex;      // 0x3a. Member shown
@@ -1268,11 +1268,11 @@ KwlnTask* h_campFrStatusCreatePersonaDrawTask(KwlnTask* parent, u32 priority, Ca
 
 typedef struct CampScriptTaskWork
 {
-    u8 reserved00[4];   // 0x00
+    u8 pad_00[4];   // 0x00
     u32 mode;           // 0x04
-    u8 reserved08[8];   // 0x08
+    u8 pad_08[8];   // 0x08
     u16 value;          // 0x10
-    u8 reserved12[2];   // 0x12
+    u8 pad_12[2];   // 0x12
 } CampScriptTaskWork;
 
 /* Script command 308: open the status window of one party member (task "H_FRStatusDisp", mode 0). */
@@ -1619,7 +1619,7 @@ void* h_campTradeUpdateEquipmentSwapDrawTask(KwlnTask* task)
             list = RwCalloc(1, sizeof(CampEquipmentWork), 0x40000);
             for (i = 0; i < 320; i++) {
                 list->entries[i].itemId = -1;
-                list->entries[i].unknown08 = 0;
+                list->entries[i].unused08 = 0;
                 list->entries[i].sourceIndex = -1;
                 list->entries[i].ownedFlag = 0;
             }
@@ -1627,7 +1627,7 @@ void* h_campTradeUpdateEquipmentSwapDrawTask(KwlnTask* task)
             list = RwCalloc(1, sizeof(CampEquipmentWork), 0x40000);
             for (i = 0; i < 320; i++) {
                 list->entries[i].itemId = -1;
-                list->entries[i].unknown08 = 0;
+                list->entries[i].unused08 = 0;
                 list->entries[i].sourceIndex = -1;
                 list->entries[i].ownedFlag = 0;
             }
@@ -1907,7 +1907,7 @@ void* h_campTradeUpdateItemDiscardDrawTask(KwlnTask* task)
             list = RwCalloc(1, sizeof(CampEquipmentWork), 0x40000);
             for (i = 0; i < 320; i++) {
                 list->entries[i].itemId = -1;
-                list->entries[i].unknown08 = 0;
+                list->entries[i].unused08 = 0;
                 list->entries[i].sourceIndex = -1;
                 list->entries[i].ownedFlag = 0;
             }

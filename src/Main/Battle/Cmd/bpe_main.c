@@ -114,14 +114,6 @@ typedef struct SflGroundVec2
     f32 x;
     f32 y;
 } SflGroundVec2;
-typedef struct SflGroundViewport
-{
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 width;
-    s32 height;
-} SflGroundViewport;
 typedef struct SflGroundTile
 {
     u8 pad0[8];

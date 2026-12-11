@@ -27,11 +27,11 @@ typedef struct NmMesWindow
     s32 handle;               // 0x00. Window handle, negative when none is open
     s8 openState;             // 0x04. 0 closed, 1 printing, 2 printed / choice active, 3 closing
     s8 paused;                // 0x05
-    u8 unk_06[2];             // 0x06
+    u8 pad_06[2];             // 0x06
     s32 pendingChoiceRecord;  // 0x08. Choice record queued by nmMesWindowQueueCurrentChoice, -1 when none; opened once in nmMesWindowUpdateCurrent state 2
     s8 defaultChoice;         // 0x0c. Entry the queued choice starts on (nmMesWindowSetCurrentDefaultChoice: 0 or 1)
     s8 choice;                // 0x0d. Latched answer: the choice cursor while the selection is active (nmMesWindowLatchChoice), read by nmMesWindowGetCurrentChoice
-    u8 unk_0e[2];             // 0x0e
+    u8 pad_0e[2];             // 0x0e
 } NmMesWindow;
 
 /* The Fcl sound handle ([0], 0x0095be80) and the nm message window ([1], 0x0095be90): retail indexes them as one array. */

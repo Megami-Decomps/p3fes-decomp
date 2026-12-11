@@ -267,7 +267,7 @@ typedef char PartyPanelWorkSizeCheck[(sizeof(PartyPanelWork) == 0x64) ? 1 : -1];
 
 typedef struct GsCommandWork
 {
-    u8 reserved00[0x0c];
+    u8 pad_00[0x0c];
     u32 payload;               // 0x0c
 } GsCommandWork;
 typedef char GsCommandWorkSizeCheck[(sizeof(GsCommandWork) == 0x10) ? 1 : -1];
@@ -977,7 +977,7 @@ u32 h_permixefcUpdateTransition(void* transition)
     h_permixefcEvalTransitionPosition(work, position.valueF);
     h_permixefcEvalTransitionAlpha(work, &alpha);
     work->position = position;
-    work->alpha = alpha;
+    work->fade = alpha;
     return alpha != 0xff;
 }
 
@@ -991,14 +991,14 @@ u32 h_permixefcUpdateTransitionAndDraw(void* transition)
     h_permixefcEvalTransitionPosition(work, position.valueF);
     h_permixefcEvalTransitionAlpha(work, &alpha);
     work->position = position;
-    work->alpha = alpha;
+    work->fade = alpha;
     {
         void* unused;
         campD8DrawSpriteFaded(unused, work->sprite, work->tile,
                       position.valueF[0], position.valueF[1], 0xff, alpha,
                       work->depth);
     }
-    return work->alpha != 0xff;
+    return work->fade != 0xff;
 }
 
 // The three 0018e5c0 calls evaluate depth after the eighth integer-register argument; positions 8-10 are equivalent.
@@ -1215,19 +1215,19 @@ void h_permixefcDrawPartyPnlNormal(PartyPnlSubWork* subPanel)
     atlas = pcAtlases + displayPcId;
     campD8DrawSprite(sprite, *atlas, 1,
                  20.0f + transition->position.valueF[0], 18.0f + transition->position.valueF[1],
-                 transition->alpha, transition->depth);
+                 transition->fade, transition->depth);
     if (!(datGetBadStatusNoDown(pcId) & UNIT_BADSTATUS_POISON)) {
         campD8DrawSprite(sprite, *atlas, 0,
                      20.0f + transition->position.valueF[0], 18.0f + transition->position.valueF[1],
-                     transition->alpha, transition->depth);
+                     transition->fade, transition->depth);
     } else {
         campD8DrawSprite(sprite, *atlas, 2,
                      20.0f + transition->position.valueF[0], 18.0f + transition->position.valueF[1],
-                     transition->alpha, transition->depth);
+                     transition->fade, transition->depth);
     }
     campD8DrawSprite(sprite, subPanel->resources[1], 0,
                  44.0f + transition->position.valueF[0], 39.0f + transition->position.valueF[1],
-                 transition->alpha, transition->depth);
+                 transition->fade, transition->depth);
     if (datGetBadStatusNoDown(pcId) & UNIT_BADSTATUS_POISON) {
         const s32 riseFrames = 50;
         const s32 risePixels = 50;
@@ -1283,7 +1283,7 @@ void h_permixefcDrawPartyPnlNormal(PartyPnlSubWork* subPanel)
     }
     campD8DrawSprite(inheritedGauge, subPanel->resources[1], 1,
                  50.0f + gauge->position.valueF[0], 46.0f + gauge->position.valueF[1],
-                 gauge->alpha, gauge->depth);
+                 gauge->fade, gauge->depth);
     filled = datGetSp(pcId) * 32 / datGetMaxSp(pcId);
     if (filled != 32) {
         H_Maestro_DrawFilledRect(gauge->depth - 3.0f, 0xffffff00,
@@ -1292,7 +1292,7 @@ void h_permixefcDrawPartyPnlNormal(PartyPnlSubWork* subPanel)
     }
     campD8DrawSprite(inheritedGauge, subPanel->resources[1], 2,
                  50.0f + gauge->position.valueF[0], 51.0f + gauge->position.valueF[1],
-                 gauge->alpha, gauge->depth - 2.0f);
+                 gauge->fade, gauge->depth - 2.0f);
 }
 #pragma pop
 
@@ -1332,13 +1332,13 @@ void h_permixefcDrawPartyPnlFightStart(PartyPnlSubWork* subPanel)
     atlas = pcAtlases + pcId;
     campD8DrawSprite(sprite, *atlas, 8,
                  20.0f + transition->position.valueF[0], 18.0f + transition->position.valueF[1],
-                 transition->alpha, transition->depth);
+                 transition->fade, transition->depth);
     campD8DrawSprite(sprite, *atlas, 7,
                  20.0f + transition->position.valueF[0], 18.0f + transition->position.valueF[1],
-                 transition->alpha, transition->depth);
+                 transition->fade, transition->depth);
     campD8DrawSprite(sprite, subPanel->resources[1], 6,
                  44.0f + transition->position.valueF[0], 39.0f + transition->position.valueF[1],
-                 transition->alpha, transition->depth);
+                 transition->fade, transition->depth);
     gauge = subPanel->allocation;
     pcId = subPanel->pcId;
     filled = datGetHp(pcId) * 32 / datGetMaxHp(pcId);
@@ -1349,7 +1349,7 @@ void h_permixefcDrawPartyPnlFightStart(PartyPnlSubWork* subPanel)
     }
     campD8DrawSprite(inheritedGauge, subPanel->resources[1], 1,
                  50.0f + gauge->position.valueF[0], 46.0f + gauge->position.valueF[1],
-                 gauge->alpha, gauge->depth);
+                 gauge->fade, gauge->depth);
     filled = datGetSp(pcId) * 32 / datGetMaxSp(pcId);
     if (filled != 32) {
         H_Maestro_DrawFilledRect(gauge->depth - 3.0f, 0xffffff00,
@@ -1358,7 +1358,7 @@ void h_permixefcDrawPartyPnlFightStart(PartyPnlSubWork* subPanel)
     }
     campD8DrawSprite(inheritedGauge, subPanel->resources[1], 2,
                  50.0f + gauge->position.valueF[0], 51.0f + gauge->position.valueF[1],
-                 gauge->alpha, gauge->depth - 2.0f);
+                 gauge->fade, gauge->depth - 2.0f);
 
     frame = subPanel->effectFrame;
     if (frame > 5) {
@@ -1434,13 +1434,13 @@ void h_permixefcDrawPartyPnlFighting(PartyPnlSubWork* subPanel)
     atlas = pcAtlases + pcId;
     campD8DrawSprite(sprite, *atlas, 8,
                  20.0f + transition->position.valueF[0], 18.0f + transition->position.valueF[1],
-                 transition->alpha, transition->depth);
+                 transition->fade, transition->depth);
     campD8DrawSprite(sprite, *atlas, 7,
                  20.0f + transition->position.valueF[0], 18.0f + transition->position.valueF[1],
-                 transition->alpha, transition->depth);
+                 transition->fade, transition->depth);
     campD8DrawSprite(sprite, subPanel->resources[1], 6,
                  44.0f + transition->position.valueF[0], 39.0f + transition->position.valueF[1],
-                 transition->alpha, transition->depth);
+                 transition->fade, transition->depth);
     gauge = subPanel->allocation;
     pcId = subPanel->pcId;
     filled = datGetHp(pcId) * 32 / datGetMaxHp(pcId);
@@ -1451,7 +1451,7 @@ void h_permixefcDrawPartyPnlFighting(PartyPnlSubWork* subPanel)
     }
     campD8DrawSprite(inheritedGauge, subPanel->resources[1], 1,
                  50.0f + gauge->position.valueF[0], 46.0f + gauge->position.valueF[1],
-                 gauge->alpha, gauge->depth);
+                 gauge->fade, gauge->depth);
     filled = datGetSp(pcId) * 32 / datGetMaxSp(pcId);
     if (filled != 32) {
         H_Maestro_DrawFilledRect(gauge->depth - 3.0f, 0xffffff00,
@@ -1460,7 +1460,7 @@ void h_permixefcDrawPartyPnlFighting(PartyPnlSubWork* subPanel)
     }
     campD8DrawSprite(inheritedGauge, subPanel->resources[1], 2,
                  50.0f + gauge->position.valueF[0], 51.0f + gauge->position.valueF[1],
-                 gauge->alpha, gauge->depth - 2.0f);
+                 gauge->fade, gauge->depth - 2.0f);
 
     sprite = campD8MakeSprite(NULL, subPanel->resources[5], 1);
     sprite->depth = transition->depth - 4.0f;
@@ -1514,13 +1514,13 @@ void h_permixefcDrawPartyPnlLevelUp(PartyPnlSubWork* work)
     atlas = pcAtlases + pcId;
     campD8DrawSprite(sprite, *atlas, 6,
                  20.0f + transition->position.valueF[0], 18.0f + transition->position.valueF[1],
-                 transition->alpha, transition->depth);
+                 transition->fade, transition->depth);
     campD8DrawSprite(sprite, *atlas, 4,
                  20.0f + transition->position.valueF[0], 18.0f + transition->position.valueF[1],
-                 transition->alpha, transition->depth);
+                 transition->fade, transition->depth);
     campD8DrawSprite(sprite, work->resources[1], 5,
                  44.0f + transition->position.valueF[0], 39.0f + transition->position.valueF[1],
-                 transition->alpha, transition->depth);
+                 transition->fade, transition->depth);
     gauge = work->allocation;
     pcId = work->pcId;
     filled = datGetHp(pcId) * 32 / datGetMaxHp(pcId);
@@ -1531,7 +1531,7 @@ void h_permixefcDrawPartyPnlLevelUp(PartyPnlSubWork* work)
     }
     campD8DrawSprite(inheritedGauge, work->resources[1], 1,
                  50.0f + gauge->position.valueF[0], 46.0f + gauge->position.valueF[1],
-                 gauge->alpha, gauge->depth);
+                 gauge->fade, gauge->depth);
     filled = datGetSp(pcId) * 32 / datGetMaxSp(pcId);
     if (filled != 32) {
         H_Maestro_DrawFilledRect(gauge->depth - 3.0f, 0xffffff00,
@@ -1540,7 +1540,7 @@ void h_permixefcDrawPartyPnlLevelUp(PartyPnlSubWork* work)
     }
     campD8DrawSprite(inheritedGauge, work->resources[1], 2,
                  50.0f + gauge->position.valueF[0], 51.0f + gauge->position.valueF[1],
-                 gauge->alpha, gauge->depth - 2.0f);
+                 gauge->fade, gauge->depth - 2.0f);
 
     frame = work->effectFrame;
     if (frame > 5) {
@@ -1675,7 +1675,7 @@ void h_permixefcDrawPartyPnlSub(PartyPnlSubWork* subPanel)
 
                 x = transition->position.valueF[0] + 20.0f;
                 y = transition->position.valueF[1] + 18.0f;
-                alpha = (u8)transition->alpha;
+                alpha = (u8)transition->fade;
                 campD8DrawSprite(unused, *atlas, 3, x, y, alpha, transition->depth);
             }
             {
@@ -1685,7 +1685,7 @@ void h_permixefcDrawPartyPnlSub(PartyPnlSubWork* subPanel)
 
                 x = transition->position.valueF[0] + 20.0f;
                 y = transition->position.valueF[1] + 18.0f;
-                alpha = (u8)transition->alpha;
+                alpha = (u8)transition->fade;
                 campD8DrawSprite(unused, *atlas, 1, x, y, alpha, transition->depth);
             }
             {
@@ -1695,7 +1695,7 @@ void h_permixefcDrawPartyPnlSub(PartyPnlSubWork* subPanel)
 
                 x = transition->position.valueF[0] + 44.0f;
                 y = transition->position.valueF[1] + 39.0f;
-                alpha = (u8)transition->alpha;
+                alpha = (u8)transition->fade;
                 campD8DrawSprite(unused, subPanel->resources[1], 0, x, y, alpha, transition->depth);
             }
             {
@@ -1705,7 +1705,7 @@ void h_permixefcDrawPartyPnlSub(PartyPnlSubWork* subPanel)
 
                 x = transition->position.valueF[0] + 50.0f;
                 y = transition->position.valueF[1] + 51.0f;
-                alpha = (u8)transition->alpha;
+                alpha = (u8)transition->fade;
                 campD8DrawSprite(unused, subPanel->resources[1], 3, x, y, alpha, transition->depth);
             }
             {
@@ -1715,7 +1715,7 @@ void h_permixefcDrawPartyPnlSub(PartyPnlSubWork* subPanel)
 
                 x = transition->position.valueF[0] + 27.0f;
                 y = transition->position.valueF[1] + 22.0f;
-                alpha = (u8)transition->alpha;
+                alpha = (u8)transition->fade;
                 campD8DrawSprite(unused, subPanel->resources[3], 0, x, y, alpha, transition->depth);
             }
             break;
@@ -2074,17 +2074,17 @@ void h_permixefcDrawAreaPanel(void* areaPanel)
                     f32 x;
                     f32 y;
 
-                    campD8DrawSprite(unused, work->atlas, 0, transition->position.valueF[0], transition->position.valueF[1], (u8)transition->alpha, transition->depth);
+                    campD8DrawSprite(unused, work->atlas, 0, transition->position.valueF[0], transition->position.valueF[1], (u8)transition->fade, transition->depth);
                     x = 21.0f + transition->position.valueF[0] - 174.0f - 27.0f;
                     y = 3.0f + (412.0f + transition->position.valueF[1] - 399.0f);
-                    campD8DrawSprite(unused, work->atlas, 2, x, y, (u8)transition->alpha, transition->depth);
+                    campD8DrawSprite(unused, work->atlas, 2, x, y, (u8)transition->fade, transition->depth);
                     break;
                 }
                 case 1:
                 {
                     u32 alpha;
 
-                    alpha = transition->alpha;
+                    alpha = transition->fade;
                     alpha = 0xff - alpha;
                     frFontDrawText(
                         (s32)((f32)(s32)transition->position.valueF[0] - 10.0f),
@@ -2097,7 +2097,7 @@ void h_permixefcDrawAreaPanel(void* areaPanel)
                 {
                     u32 alpha;
 
-                    alpha = transition->alpha;
+                    alpha = transition->fade;
                     alpha = 0xff - alpha;
                     frFontDrawText(
                         (s32)((f32)(s32)transition->position.valueF[0] - 10.0f),

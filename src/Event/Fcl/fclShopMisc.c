@@ -784,7 +784,7 @@ static FclShopLineRow sFclShopWeaponJourneyLineBRows[1] = // 006aa330
 static FclShopData sFclShopWeaponJourneyData[1] = // 006aa350
 {
     {
-        { 0, 0, 0, 0, 11, 0, 0, 0 }, sFclShopWeaponJourneyTiers, { 24, sFclShopWeaponJourneyLineARows },
+        0, 11, sFclShopWeaponJourneyTiers, { 24, sFclShopWeaponJourneyLineARows },
         { 1, sFclShopWeaponJourneyLineBRows },
     },
 };
@@ -888,7 +888,7 @@ static FclShopLineRow sFclShopAccessoryJourneyLineBRows[1] = // 006aa6c0
 static FclShopData sFclShopAccessoryJourneyData[1] = // 006aa6e0
 {
     {
-        { 0, 0, 0, 0, 1, 0, 0, 0 },
+        0, 1,
         sFclShopAccessoryJourneyTiers,
         { 13, sFclShopAccessoryJourneyLineARows },
         { 1, sFclShopAccessoryJourneyLineBRows },
@@ -962,7 +962,7 @@ static FclShopLineRow sFclShopDrugstoreJourneyLineBRows[1] = // 006aa940
 static FclShopData sFclShopDrugstoreJourneyData[1] = // 006aa960
 {
     {
-        { 0, 0, 0, 0, 1, 0, 0, 0 },
+        0, 1,
         sFclShopDrugstoreJourneyTiers,
         { 12, sFclShopDrugstoreJourneyLineARows },
         { 1, sFclShopDrugstoreJourneyLineBRows },
@@ -1060,7 +1060,7 @@ static FclShopLineRow sFclShopCompanyJourneyLineBRows[1] = // 006aaca0
 static FclShopData sFclShopCompanyJourneyData[1] = // 006aacc0
 {
     {
-        { 0, 0, 0, 0, 1, 0, 0, 0 }, sFclShopCompanyJourneyTiers, { 13, sFclShopCompanyJourneyLineARows },
+        0, 1, sFclShopCompanyJourneyTiers, { 13, sFclShopCompanyJourneyLineARows },
         { 1, sFclShopCompanyJourneyLineBRows },
     },
 };
@@ -1136,7 +1136,7 @@ static FclShopLineRow sFclShopAntiqueJourneyLineBRows[4] = // 006ab020
 static FclShopData sFclShopAntiqueJourneyData[1] = // 006ab080
 {
     {
-        { 0, 0, 0, 0, 11, 0, 0, 0 }, sFclShopAntiqueJourneyTiers, { 11, sFclShopAntiqueJourneyLineARows },
+        0, 11, sFclShopAntiqueJourneyTiers, { 11, sFclShopAntiqueJourneyLineARows },
         { 4, sFclShopAntiqueJourneyLineBRows },
     },
 };
@@ -1352,7 +1352,7 @@ static FclShopLineRow sFclShopWeaponAnswerLineBRows[1] = // 006ab830
 static FclShopData sFclShopWeaponAnswerData[1] = // 006ab850
 {
     {
-        { 0, 0, 0, 0, 11, 0, 0, 0 }, sFclShopWeaponAnswerTiers, { 14, sFclShopWeaponAnswerLineARows },
+        0, 11, sFclShopWeaponAnswerTiers, { 14, sFclShopWeaponAnswerLineARows },
         { 1, sFclShopWeaponAnswerLineBRows },
     },
 };
@@ -1438,7 +1438,7 @@ static FclShopLineRow sFclShopAccessoryAnswerLineBRows[1] = // 006abb40
 static FclShopData sFclShopAccessoryAnswerData[1] = // 006abb60
 {
     {
-        { 0, 0, 0, 0, 1, 0, 0, 0 }, sFclShopAccessoryAnswerTiers, { 14, sFclShopAccessoryAnswerLineARows },
+        0, 1, sFclShopAccessoryAnswerTiers, { 14, sFclShopAccessoryAnswerLineARows },
         { 1, sFclShopAccessoryAnswerLineBRows },
     },
 };
@@ -1511,7 +1511,7 @@ static FclShopLineRow sFclShopDrugstoreAnswerLineBRows[1] = // 006abde0
 static FclShopData sFclShopDrugstoreAnswerData[1] = // 006abe00
 {
     {
-        { 0, 0, 0, 0, 1, 0, 0, 0 }, sFclShopDrugstoreAnswerTiers, { 14, sFclShopDrugstoreAnswerLineARows },
+        0, 1, sFclShopDrugstoreAnswerTiers, { 14, sFclShopDrugstoreAnswerLineARows },
         { 1, sFclShopDrugstoreAnswerLineBRows },
     },
 };
@@ -1607,7 +1607,7 @@ static FclShopLineRow sFclShopCompanyAnswerLineBRows[1] = // 006ac140
 static FclShopData sFclShopCompanyAnswerData[1] = // 006ac160
 {
     {
-        { 0, 0, 0, 0, 1, 0, 0, 0 }, sFclShopCompanyAnswerTiers, { 13, sFclShopCompanyAnswerLineARows },
+        0, 1, sFclShopCompanyAnswerTiers, { 13, sFclShopCompanyAnswerLineARows },
         { 1, sFclShopCompanyAnswerLineBRows },
     },
 };
@@ -1686,7 +1686,7 @@ static FclShopLineRow sFclShopAntiqueAnswerLineBRows[4] = // 006ac500
 static FclShopData sFclShopAntiqueAnswerData[1] = // 006ac560
 {
     {
-        { 0, 0, 0, 0, 11, 0, 0, 0 }, sFclShopAntiqueAnswerTiers, { 14, sFclShopAntiqueAnswerLineARows },
+        0, 11, sFclShopAntiqueAnswerTiers, { 14, sFclShopAntiqueAnswerLineARows },
         { 4, sFclShopAntiqueAnswerLineBRows },
     },
 };
@@ -1714,7 +1714,7 @@ static FclShopLineRow sFclShopLotJourneyLineBRows[1] = // 006ac610
 };
 static FclShopData sFclShopLotJourneyData[1] = // 006ac630
 {
-    { { 0 }, 0, { 2, sFclShopLotJourneyLineARows }, { 1, sFclShopLotJourneyLineBRows } },
+    { 0, 0, 0, { 2, sFclShopLotJourneyLineARows }, { 1, sFclShopLotJourneyLineBRows } },
 };
 static FclShopListEntry sFclShopSouvenirJourneyRegularStockRow0Entries[5] = // 006ac650
 {
@@ -1754,7 +1754,7 @@ static FclShopLineRow sFclShopSouvenirJourneyLineBRows[1] = // 006ac740
 static FclShopData sFclShopSouvenirJourneyData[1] = // 006ac760
 {
     {
-        { 0, 0, 0, 0, 1, 0, 0, 0 }, sFclShopSouvenirJourneyTiers, { 2, sFclShopSouvenirJourneyLineARows },
+        0, 1, sFclShopSouvenirJourneyTiers, { 2, sFclShopSouvenirJourneyLineARows },
         { 1, sFclShopSouvenirJourneyLineBRows },
     },
 };
@@ -1784,7 +1784,7 @@ static FclShopLineRow sFclShopElevatorGirlJourneyLineBRows[1] = // 006ac910
 static FclShopData sFclShopElevatorGirlJourneyData[1] = // 006ac930
 {
     {
-        { 0, 0, 0, 0, 11, 0, 0, 0 },
+        0, 11,
         sFclShopElevatorGirlJourneyTiers,
         { 2, sFclShopElevatorGirlJourneyLineARows },
         { 1, sFclShopElevatorGirlJourneyLineBRows },
@@ -1802,7 +1802,7 @@ static FclShopLineRow sFclShopCombineJourneyLineBRows[2] = // 006ac980
 };
 static FclShopData sFclShopCombineJourneyData[1] = // 006ac9b0
 {
-    { { 0 }, 0, { 2, sFclShopCombineJourneyLineARows }, { 2, sFclShopCombineJourneyLineBRows } },
+    { 0, 0, 0, { 2, sFclShopCombineJourneyLineARows }, { 2, sFclShopCombineJourneyLineBRows } },
 };
 static FclShopEntry sFclShopEntries[18] = // 006ac9d0
 {
@@ -2440,29 +2440,29 @@ s32 fclShopPickTalkMessage(s32 shopIndex)
 }
 
 typedef struct FclShopWeaponDef {
-    u8 unk_00[0x22];
+    u8 pad_00[0x22];
     u16 tierFlags;
     s32 tradeValue;
 } FclShopWeaponDef;
 
 typedef struct FclShopArmorDef {
-    u8 unk_00[0x18];
+    u8 pad_00[0x18];
     u16 tierFlags;
-    u8 unk_1a[2];
+    u8 pad_1a[2];
     s32 tradeValue;
 } FclShopArmorDef;
 
 typedef struct FclShopAccessoryDef {
-    u8 unk_00[0x16];
+    u8 pad_00[0x16];
     u16 tierFlags;
-    u8 unk_18[8];
+    u8 pad_18[8];
     s32 tradeValue;
 } FclShopAccessoryDef;
 
 typedef struct FclShopSkillCardDef {
-    u8 unk_00[0x10];
+    u8 pad_00[0x10];
     u16 tierFlags;
-    u8 unk_12[6];
+    u8 unused12[6];
     s32 tradeValue;
 } FclShopSkillCardDef;
 
@@ -2984,17 +2984,17 @@ void fclShopMakeItemFromId(FclShopItem *item,u32 itemId)
 }
 
 typedef struct FclShopWeaponPricing {
-    u32 unk_00;
+    u32 pad_00;
     u32 categoryMask;
-    u8 unk_08[16];
+    u8 pad_08[16];
     u32 price;
     s16 rankTable;
 } FclShopWeaponPricing;
 
 typedef struct FclShopArmorPricing {
-    u32 unk_00;
+    u32 pad_00;
     u32 categoryMask;
-    u8 unk_08[8];
+    u8 pad_08[8];
     u32 price;
     s16 rankTable;
 } FclShopArmorPricing;
@@ -3002,13 +3002,13 @@ typedef struct FclShopArmorPricing {
 typedef struct FclShopAccessoryPricing {
     u32 categoryMask;
     u16 stat[5];
-    u8 unk_0e[2];
+    u8 pad_0e[2];
     u32 price;
 } FclShopAccessoryPricing;
 
 typedef struct FclShopEffectPricing {
     f32 multiplier;
-    u32 unk_04;
+    u32 unused04;
 } FclShopEffectPricing;
 
 static inline s32 fclShopApplyEquipmentPrice(u32 base, const FclShopEffectPricing *effect, f32 rankScale)
@@ -5068,7 +5068,7 @@ void fclShopListDrawRowFadeIn(s32 x, s32 y, u32 alpha, FclShopListOwner *owner, 
     s32 drawAlpha;
     s16 mode;
 
-    frame = container->frame;
+    frame = container->fadeFrame;
     topMeta = container->topNode->obj;
     meta = link->obj;
     rowDistance = meta->index - topMeta->index;
@@ -5306,7 +5306,7 @@ static inline void fclShopDrawSlidingStock(s32 x, s32 y, u32 alpha, FclShopListO
         s32 drawX;
         s32 drawAlpha;
         manager = owner->work;
-        frame = manager->frame;
+        frame = manager->fadeFrame;
         top = manager->topNode->obj;
         meta = link->obj;
         distance = meta->index - top->index;
@@ -5423,7 +5423,7 @@ void fclShopListDrawRowCompany(s32 x, s32 y, u32 alpha, void* context, void* nod
         s32 drawX;
         s32 drawAlpha;
         manager = owner->work;
-        frame = manager->frame;
+        frame = manager->fadeFrame;
         top = manager->topNode->obj;
         meta = link->obj;
         distance = meta->index - top->index;
@@ -5524,7 +5524,7 @@ void fclShopListDrawRowAntique(s32 x, s32 y, u32 alpha, void* context, void* nod
         s32 drawX;
         s32 drawAlpha;
         manager = owner->work;
-        frame = manager->frame;
+        frame = manager->fadeFrame;
         top = manager->topNode->obj;
         meta = link->obj;
         distance = meta->index - top->index;
@@ -5888,7 +5888,7 @@ void fclShopListUpdateWeapon(void* context)
 
     switch (nmCmdListGetDisplayState(owner)) {
     case NMCMD_DISPLAY_FADING_IN:
-        frame = nmContextManager(owner)->frame;
+        frame = nmContextManager(owner)->fadeFrame;
         work->pose.x = 0;
         work->pose.y = 0;
         if (frame < 6) {
@@ -5896,7 +5896,7 @@ void fclShopListUpdateWeapon(void* context)
         } else {
             work->pose.alpha = 0xff;
         }
-        frame = nmContextManager(owner)->frame;
+        frame = nmContextManager(owner)->fadeFrame;
         if (frame < 6) {
             work->panelX = 0xff38;
             work->panelAlpha = 0;
@@ -5908,7 +5908,7 @@ void fclShopListUpdateWeapon(void* context)
                 work->panelAlpha = 0xff;
             }
         }
-        frame = nmContextManager(owner)->frame;
+        frame = nmContextManager(owner)->fadeFrame;
         if (frame < 8) {
             work->scaleAlpha = 0;
         } else {
@@ -5927,7 +5927,7 @@ void fclShopListUpdateWeapon(void* context)
         }
         break;
     case NMCMD_DISPLAY_FADING_OUT:
-        frame = nmContextManager(owner)->frame;
+        frame = nmContextManager(owner)->fadeFrame;
         if (frame < 0xb) {
             work->pose.x = (s16)(s32)((f32)(frame * -0xa0) / 10.0f);
         } else {
@@ -5959,7 +5959,7 @@ void fclShopListUpdateAccessory(void* context)
     if (state != NMCMD_DISPLAY_SHOWN) {
         switch (state) {
         case NMCMD_DISPLAY_FADING_IN:
-            frame = nmContextManager(owner)->frame;
+            frame = nmContextManager(owner)->fadeFrame;
             work->pose.x = 0;
             work->pose.y = 0;
             if (frame < 6) {
@@ -5967,13 +5967,13 @@ void fclShopListUpdateAccessory(void* context)
             } else {
                 work->pose.alpha = 0xff;
             }
-            frame = nmContextManager(owner)->frame;
+            frame = nmContextManager(owner)->fadeFrame;
             if (frame < 5) {
                 work->panelX = (s16)(s32)((f32)(frame * 0xa0) / 4.0f + -160.0f);
                 work->panelY = 0;
                 work->panelAlpha = 0xff;
             }
-            frame = nmContextManager(owner)->frame;
+            frame = nmContextManager(owner)->fadeFrame;
             if (frame < 8) {
                 work->scaleAlpha = 0;
             } else {
@@ -5992,7 +5992,7 @@ void fclShopListUpdateAccessory(void* context)
             }
             break;
         case NMCMD_DISPLAY_FADING_OUT:
-            frame = nmContextManager(owner)->frame;
+            frame = nmContextManager(owner)->fadeFrame;
             if (frame < 0xb) {
                 work->pose.x = (s16)(s32)((f32)(frame * -0xa0) / 10.0f);
             } else {
@@ -6021,7 +6021,7 @@ void fclShopListUpdateDrugstore(void* context)
     if (state != NMCMD_DISPLAY_SHOWN) {
         switch (state) {
         case NMCMD_DISPLAY_FADING_IN:
-            frame = nmContextManager(owner)->frame;
+            frame = nmContextManager(owner)->fadeFrame;
             work->pose.x = 0;
             work->pose.y = 0;
             if (frame < 6) {
@@ -6029,13 +6029,13 @@ void fclShopListUpdateDrugstore(void* context)
             } else {
                 work->pose.alpha = 0xff;
             }
-            frame = nmContextManager(owner)->frame;
+            frame = nmContextManager(owner)->fadeFrame;
             if (frame < 5) {
                 work->panelX = (s16)(s32)((f32)(frame * 0xa0) / 4.0f + -160.0f);
                 work->panelY = 0;
                 work->panelAlpha = 0xff;
             }
-            frame = nmContextManager(owner)->frame;
+            frame = nmContextManager(owner)->fadeFrame;
             if (frame < 8) {
                 work->scaleAlpha = 0;
             } else {
@@ -6054,7 +6054,7 @@ void fclShopListUpdateDrugstore(void* context)
             }
             break;
         case NMCMD_DISPLAY_FADING_OUT:
-            frame = nmContextManager(owner)->frame;
+            frame = nmContextManager(owner)->fadeFrame;
             if (frame < 0xb) {
                 work->pose.x = (s16)(s32)((f32)(frame * -0xa0) / 10.0f);
             } else {
@@ -6083,7 +6083,7 @@ void fclShopListUpdateCompany(void* context)
     if (state != NMCMD_DISPLAY_SHOWN) {
         switch (state) {
         case NMCMD_DISPLAY_FADING_IN:
-            frame = nmContextManager(owner)->frame;
+            frame = nmContextManager(owner)->fadeFrame;
             work->pose.x = 0;
             work->pose.y = 0;
             if (frame < 6) {
@@ -6091,13 +6091,13 @@ void fclShopListUpdateCompany(void* context)
             } else {
                 work->pose.alpha = 0xff;
             }
-            frame = nmContextManager(owner)->frame;
+            frame = nmContextManager(owner)->fadeFrame;
             if (frame < 5) {
                 work->panelX = (s16)(s32)((f32)(frame * 0xa0) / 4.0f + -160.0f);
                 work->panelY = 0;
                 work->panelAlpha = 0xff;
             }
-            frame = nmContextManager(owner)->frame;
+            frame = nmContextManager(owner)->fadeFrame;
             if (frame < 8) {
                 work->scaleAlpha = 0;
             } else {
@@ -6116,7 +6116,7 @@ void fclShopListUpdateCompany(void* context)
             }
             break;
         case NMCMD_DISPLAY_FADING_OUT:
-            frame = nmContextManager(owner)->frame;
+            frame = nmContextManager(owner)->fadeFrame;
             if (frame < 0xb) {
                 work->pose.x = (s16)(s32)((f32)(frame * -0xa0) / 10.0f);
             } else {
@@ -6144,7 +6144,7 @@ void fclShopListUpdateAntique(void* context)
     state = nmCmdListGetDisplayState(owner);
     switch (state) {
     case NMCMD_DISPLAY_FADING_IN:
-        frame = nmContextManager(owner)->frame;
+        frame = nmContextManager(owner)->fadeFrame;
         work->pose.x = 0;
         work->pose.y = 0;
         if (frame < 6) {
@@ -6152,7 +6152,7 @@ void fclShopListUpdateAntique(void* context)
         } else {
             work->pose.alpha = 0xff;
         }
-        frame = nmContextManager(owner)->frame;
+        frame = nmContextManager(owner)->fadeFrame;
         if (frame < 6) {
             work->panelX = -200;
             work->panelAlpha = 0;
@@ -6164,7 +6164,7 @@ void fclShopListUpdateAntique(void* context)
                 work->panelAlpha = 0xff;
             }
         }
-        frame = nmContextManager(owner)->frame;
+        frame = nmContextManager(owner)->fadeFrame;
         if (frame < 1) {
             work->scaleAlpha = 0;
         } else {
@@ -6183,7 +6183,7 @@ void fclShopListUpdateAntique(void* context)
         }
         break;
     case NMCMD_DISPLAY_FADING_OUT:
-        frame = nmContextManager(owner)->frame;
+        frame = nmContextManager(owner)->fadeFrame;
         if (frame < 0xb) {
             work->pose.x = (s16)(s32)((f32)(frame * -0xa0) / 10.0f);
         } else {
@@ -7621,9 +7621,9 @@ u32 fclShopAddOfferRows(FclShopListOwner *owner,FclShopOfferList *list,int unuse
 typedef struct FclShopRequirements {
     u32 flags;           /* 0x00 */
     s16 item;            /* 0x04 */
-    u8 unk_06[8];        /* 0x06 */
+    u8 pad_06[8];        /* 0x06 */
     s16 value;           /* 0x0e. Current stock of this item */
-    u8 unk_10[4];        /* 0x10 */
+    u8 pad_10[4];        /* 0x10 */
     s16 item1;           /* 0x14 */
     s16 target1;         /* 0x16 */
     s16 item2;           /* 0x18 */
@@ -8331,7 +8331,7 @@ void fclShopMenuDrawRowSelected(s32 x, s32 y, s32 alpha, FclShopListOwner* owner
     FclShopMenuNode* row = ((FclShopListMeta*)link->obj)->data;
     s32 selected = 0;
     s32 xOffset = 0;
-    s32 elapsed = manager->frame;
+    s32 elapsed = manager->fadeFrame;
     s32 duration = manager->fadeOutFrames;
     f32 scale;
     s16 sprite;
@@ -9964,8 +9964,8 @@ void fclShopSetRequestActiveFlag(s16 slot, u32 enabled)
 {
     FclShopRequirement *req = &gFclShopSlots[slot].req;
 
-    if (req->flagIdA != (u16)-1) {
-        datSetFlag(req->flagIdA, enabled);
+    if (req->acceptedFlagId != (u16)-1) {
+        datSetFlag(req->acceptedFlagId, enabled);
     }
 }
 
@@ -9991,8 +9991,8 @@ void fclShopCompleteRequest(s32 requestId)
     fclShopRequestConsumeRequirement(record->requestId, 1);
     datSetFlag(record->requestId + 0x1170, 1);
     req = &gFclShopSlots[requestId].req;
-    if (req->flagIdA != (u16)-1) {
-        datSetFlag(req->flagIdA, 0);
+    if (req->acceptedFlagId != (u16)-1) {
+        datSetFlag(req->acceptedFlagId, 0);
     }
     req = &gFclShopSlots[record->requestId].req;
     if (req->flagIdB != (u16)-1) {
@@ -10176,7 +10176,7 @@ void fclShopRequestListStartPanels(NmContext *task, u32 mode, u32 side)
 u32 fclShopRefreshRequestRow(NmContext *ctx, NmNode *link)
 {
     FclShopSlotNode *node = ((FclShopListMeta *)link->obj)->data;
-    s16 slot = node->slot;
+    s16 slot = node->requestId;
     s32 state;
 
     state = FclShopSlotState(slot);
@@ -10189,7 +10189,7 @@ u32 fclShopRefreshRequestRow(NmContext *ctx, NmNode *link)
         node->state = state;
         break;
     default:
-        if (datGetFlag(node->slot + 0x10ff) == 0) {
+        if (datGetFlag(node->requestId + 0x10ff) == 0) {
             node->flags |= 0x100;
         }
         break;
@@ -10989,7 +10989,7 @@ NmContext *fclShopCreateBookList(s32 shopMode, s32 mode)
     }
   }
   nmCmdListSelectNodeAtRow(list,list->list.head,0);
-  work->unk_24 = datGetCompendiumCompletionPercent();
+  work->unused24 = datGetCompendiumCompletionPercent();
   work->spriteList = fclPanelStreamCreate(0);
   if (mode == 0) {
     work->selectList = fclPanelStreamCreate(0);
@@ -11190,7 +11190,7 @@ void fclShopDrawBookGlyph(s32 x, s32 y, f32 depth, u32 color, s32 palette,
 /* A name palette occupies one aligned word in the retail font table. */
 typedef struct FclShopNameFont {
     s8 palette;
-    u8 reserved[3];
+    u8 pad_01[3];
 } __attribute__((aligned(4))) FclShopNameFont;
 
 static char sFclCompendiumNumberFormat[4] = "%d";

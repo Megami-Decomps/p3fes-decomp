@@ -32,12 +32,12 @@ typedef struct CampEquipDrawWork
     struct HCdvd* cdvd;                   /* 0x00 */
     u32 state;                            /* 0x04 */
     CampPair position;                    /* 0x08 */
-    u8 unk10[2];                          /* 0x10 */
+    u8 pad_10[2];                          /* 0x10 */
     s16 pcId;                             /* 0x12 */
     u32 enabled;                          /* 0x14 */
     u32 ready;                            /* 0x18 */
     s16 selectedCategory;                 /* 0x1c */
-    u8 unk1e[2];                          /* 0x1e */
+    u8 pad_1e[2];                          /* 0x1e */
     s32 selectedEntry;                    /* 0x20 */
     s32 firstVisibleEntry;                /* 0x24 */
     u16 inventorySlots[300];              /* 0x28 */
@@ -102,12 +102,12 @@ typedef char CampStatusPersonaDrawWorkSizeCheck[(sizeof(CampStatusPersonaDrawWor
  * The Camp stat drawers read the five bonus bytes at +0x38. */
 typedef struct CampStatPreview
 {
-    u8 unk_00[4];                // 0x00
+    u8 pad_00[4];                // 0x00
     DatPersonaWork persona;      // 0x04
     u8 bonuses[PERSONA_STAT_MAX]; // 0x38
-    u8 unk_3d;                   // 0x3d
+    u8 pad_3d;                   // 0x3d
     u16 inheritedSkills[PERSONA_MAX_SKILLS]; // 0x3e. Skills the Persona has beyond its base, 0 for none
-    u8 unk_4e[2];                // 0x4e
+    u8 pad_4e[2];                // 0x4e
     s32 bonusExperience;         // 0x50
 } CampStatPreview;
 typedef char CampStatPreviewSizeCheck[(sizeof(CampStatPreview) == 0x54) ? 1 : -1];

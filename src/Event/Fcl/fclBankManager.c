@@ -1136,13 +1136,13 @@ s32 fclCombineLoadNodeTakeResult(FclCombineMain* owner)
 // FUN_003D26C0
 s32 fclCombineLoadNodeInit(NmContext* ctx, NmNode* node)
 {
-    FclCombineWork* work;
+    FclCombineLoadWork* work;
 
     nmSeqGetExtra(ctx);
     work = nmSeqNodeGetWork(node);
-    work->unk_0c = 0;
-    work->unk_08 = 0;
-    work->flags = 0;
+    work->step = 0;
+    work->unused08 = 0;
+    work->phase = 0;
     return 0;
 }
 

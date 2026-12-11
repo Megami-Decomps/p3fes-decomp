@@ -27,7 +27,7 @@ typedef struct ComuSasoiRequest
     s32 month;      // 0x04
     s32 day;        // 0x08
     ComuSasoiCandidate entry;    // 0x0c. Record filled by Comu_BuildEventCandidate
-    u8 unk_44[0xc];              // 0x44
+    u8 pad_44[0xc];              // 0x44
 } ComuSasoiRequest;
 
 extern ComuSasoiRequest gComuSasoiRequest;

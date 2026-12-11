@@ -10,7 +10,7 @@ typedef struct FclDrawSpritePosition
     s16 x;                // 0x04
     s16 y;                // 0x06
     s16 startX;           // 0x08
-    u8 reserved0a[2];
+    u8 pad_0a[2];
     s16 alpha;            // 0x0c
     s16 targetAlpha;      // 0x0e
     s16 motionFrame;      // 0x10. Also counts down while waiting
@@ -41,7 +41,7 @@ typedef struct FclTitleSlidePose
     s16 alpha;            // 0x04
     s16 frames;           // 0x06. Start key delay or end key duration
     f32 scale;            // 0x08
-    s16 unk_0c;           // 0x0c
+    s16 pad_0c;           // 0x0c
     u16 fade;             // 0x0e. 0..0xffff position of the fade
 } FclTitleSlidePose;
 
@@ -63,7 +63,7 @@ typedef struct KwlnTask KwlnTask;
 /* State shared by the background animation's init and fade callbacks. */
 typedef struct FclMaestroTransition {
     u32 flags;
-    u8 reserved04[2];
+    u8 pad_04[2];
     s16 elapsed;
     s16 fadeIn;
     s16 fadeOut;

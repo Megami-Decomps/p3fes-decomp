@@ -60,7 +60,7 @@ typedef struct PanelQuaternion {
     f32 w;
 } PanelQuaternion;
 typedef struct PanelTransform {
-    u8 unknown00[0x10];
+    u8 pad_00[0x10];
     PanelQuaternion rotation;
     RwV3d translation;
     RwV3d scale;
@@ -841,7 +841,7 @@ void pscModelInitTileMesh(PanelTileMesh* mesh)
 /* Only the frame pointer of the main camera is used here. */
 typedef struct PanelCameraFrame
 {
-    u32 unk0;
+    u32 objectHeader;
     void* frame; // 0x04
 } PanelCameraFrame;
 
@@ -1052,13 +1052,13 @@ void pscModelDrawIndexedMesh(PanelTileMesh* mesh, RwMatrix* transform)
 // FUN_0020D630
 void pscModelSetSpriteScale(void* work, const f32* value)
 {
-    ((SflResource*)work)->unk2C = *(const Vec3*)value;
+    ((SflResource*)work)->axisScale = *(const Vec3*)value;
 }
 
 // FUN_0020D650
 void pscModelSetSpritePosition(void* work, const f32* value)
 {
-    ((SflResource*)work)->unk20 = *(const Vec3*)value;
+    ((SflResource*)work)->position = *(const Vec3*)value;
 }
 
 // FUN_0020D670
@@ -1070,7 +1070,7 @@ void pscModelGetSpritePosition(const void* work, f32* value)
 // FUN_0020D690
 void pscModelSetSpriteRotation(void* work, const f32* value)
 {
-    ((SflResource*)work)->unk10 = *(const Vec4*)value;
+    ((SflResource*)work)->rotation = *(const Vec4*)value;
 }
 
 // FUN_0020d6c0

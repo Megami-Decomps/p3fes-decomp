@@ -128,7 +128,7 @@ void brRewardStart(void)
     work = gBrReward;
     work->flags |= 1;
     work->flags |= 2;
-    work->unk_0x10 = 0;
+    work->unused10 = 0;
     work->expPercent = 100;
     work->rewardEquipmentCount = 0;
     work->script = scrStartScriptFirstPrcd(gSflResultScript);

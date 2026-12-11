@@ -86,7 +86,7 @@ typedef struct NmItem
     char* text;       // 0x08. Label string, NULL when the item has none
     u32 index;        // 0x0c. Position in the list (same slot as NmObject.key[2])
     u32 alpha;        // 0x10
-    u8 unk_14[8];     // 0x14
+    u8 pad_14[8];     // 0x14
     void* work;       // 0x1c. User work behind the item, 0 for none
 } NmItem;
 
@@ -100,7 +100,7 @@ typedef struct NmScroll
 typedef struct NmManager
 {
     u32 flags;               // 0x00
-    s16 frame;               // 0x04: frame the running fade has counted to
+    s16 fadeFrame;               // 0x04: frame the running fade has counted to // Provisional name: the rename only adds a word to a counter whose use is already clear from the fade code
     s16 fadeInFrames;        // 0x06
     s16 fadeOutFrames;       // 0x08
     s16 state;               // 0x0a: fade state (0 idle, 1-2 in, 3-4 out, 5 shown)
@@ -144,7 +144,7 @@ static inline NmManager* nmContextManager(NmContext* context)
 typedef struct NmSeqWork
 {
     u32 flags;           // 0x00. Bit 0: the sequence is finishing
-    u32 unk_04;          // 0x04
+    u32 pad_04;          // 0x04
     NmHandlerCallback handler;  // 0x08. Called with the context every update, a non-zero result starts the finish
     void* extra;         // 0x0c
     NmList delayed;      // 0x10. Nodes waiting out NmObject.delayFrames frames before they run

@@ -23,7 +23,7 @@ typedef struct SflResultPanel
     f32 elapsed;                // 0x03c
     u8 color[4];                // 0x040
     u8 pad_0x44[0x10];         // 0x044
-    u16 unk_54;                // 0x054. Result-entry persona/script id
+    u16 pad_54;                // 0x054. Two-byte gap: no function reads or writes it
     u8 pad_0x56[0x5aa];        // 0x056
 } SflResultPanel;
 
@@ -85,9 +85,9 @@ typedef struct SflResultWork
     u32 flags;                          // 0x0000
     u32 state;                          // 0x0004
     u32 mode;                           // 0x0008
-    u32 unk_0x0c;                       // 0x000c
-    u32 unk_0x10;                       // 0x0010
-    u32 unk_0x14;                       // 0x0014
+    u32 pad_0c;                       // 0x000c
+    u32 unused10; // 0x10. Only brRewardStart stores 0, nothing reads it
+    u32 pad_14;                       // 0x0014
     u32 expPercent;                     // 0x0018. Experience percentage of the battle reward: 100, times a Minor Arcana card's amount / 100
     u32 nonPersonaIndices[8];           // 0x001c
     u32 personaIndices[8];              // 0x003c

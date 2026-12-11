@@ -48,9 +48,9 @@ extern u8* gDatWeaponAttackVariants;
 
 typedef struct DatCalcEquipmentEffect
 {
-    u8 unk_00[0x1c];
+    u8 pad_00[0x1c];
     u32 skillId;
-    u8 unk_20[4];
+    u8 tradeValue[4];
 } DatCalcEquipmentEffect;
 
 u32 datCalcGetUnitSkillSlotCount(void);

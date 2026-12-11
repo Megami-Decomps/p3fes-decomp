@@ -42,7 +42,7 @@ typedef struct BrpRootWork
     u32 flags;            // 0x4500. 1 the grow flow runs, 2 its pending start
     KwlnTask* growTask;   // 0x4504. "persona grow", its update is brpRootUpdatePersonaGrowTask
     KwlnTask* growDrawTask; // 0x4508. "persona grow draw"
-    u32 reserved450c;     // 0x450c
+    u32 pad_4504;     // 0x450c
 } BrpRootWork;
 
 typedef char BrpRootWork_size_must_be_0x4510[

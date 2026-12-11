@@ -54,7 +54,7 @@ typedef struct OpWaitWork
     s32 mode;                   /* 0x0004 */
     s32 timer;                  /* 0x0008 */
     s32 counters[10];           /* 0x000c..0x0033 */
-    u8 reserved_34[0x0c];       /* 0x0034..0x003f */
+    u8 pad_34[0x0c];       /* 0x0034..0x003f */
     BcmPanelSlot quads[14];        /* 0x0040..0x0e3f */
     OpWaitPart parts[3];        /* 0x0e40..0x116f */
     void* resources[2];         /* 0x1170/0x1174 */

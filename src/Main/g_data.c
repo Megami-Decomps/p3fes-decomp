@@ -60,9 +60,6 @@ DatGlobal gGlobalWork; // 00836200
 DatPc gPcs[PC_MAX];    // 00833948
 
 extern u32 gSpecialStatusMessage;
-extern u8 DAT_00830000_a[];
-extern u8 DAT_00830000_b[];
-extern u8 DAT_00830000_c[];
 
 
 const s8 gDatSocialLinkArcana[30] = // 005e3220
@@ -70,7 +67,8 @@ const s8 gDatSocialLinkArcana[30] = // 005e3220
     1, 2, 3, 4, 5, 6, 7, 3, 4, 22, 12, 9, 8, 8, 8, 9,
     10, 11, 11, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
 };
-extern u16 D_00831CE0[];
+// Provisional name: the array length and whether any caller passes pcId -1 are not shown
+extern u16 gSharedItemCounts[];
 typedef const char* DatNameRow[5]; // 0x14 bytes: name pointers indexed by field
 static const DatNameRow sDatWeaponNames[257] = // 005dddc0
 {
@@ -356,86 +354,12 @@ typedef u32 undefined4;
 typedef u64 undefined8;
 typedef int bool;
 typedef unsigned long ulong;
-typedef struct CampFloatPair
-{
-    f32 x;
-    f32 y;
-} CampFloatPair;
 #define CAMP_PTR64(value) ((undefined8)(uintptr_t)(value))
 extern s32* gDatItemTblRecords28;
 extern u8* gDatItemTblRecords16;
 static HCdvd* sItemTblRequest; // 007cdfe8
 void datPsModelGetRecord(u16, u16, void*) __attribute__((aligned(16)));
 void datPsModelLoadTable(void) __attribute__((aligned(16)));
-typedef struct CampBridgeScreenWork
-{
-    u32 state;          /* 0x00 */
-    u32 timer;          /* 0x04 */
-    u32 personaId;      /* 0x08 */
-    u32 opacity;        /* 0x0c (low halfword used by the fade) */
-    u32 fadeTimer;      /* 0x10 (low halfword used by the fade) */
-    u32 command;        /* 0x14 */
-    u32 active;         /* 0x18 */
-    u32 transitionKind; /* 0x1c (low halfword used by the fade) */
-    u32 reserved20;     /* 0x20 */
-    u32 reserved24;     /* 0x24 */
-    u32 childTask;      /* 0x28 */
-} CampBridgeScreenWork;
-typedef struct CampBridgeStateWork
-{
-    u32 state;          /* 0x00 */
-    u32 mode;           /* 0x04 */
-    u32 setupTask;      /* 0x08 */
-    u32 activeTask;     /* 0x0c */
-    u32 screenMode;     /* 0x10 */
-} CampBridgeStateWork;
-typedef struct CampBridgePersonaDispWork
-{
-    u32 state;          /* 0x00 */
-    u32 personaId;      /* 0x04 */
-    u32 reserved08;     /* 0x08 */
-    u32 mode;           /* 0x0c */
-    f32 alpha;          /* 0x10 */
-    f32 slideStep;      /* 0x14 */
-    f32 slidePosition;  /* 0x18 */
-    f32 depth;          /* 0x1c */
-    void* parseRequest; /* 0x20 */
-    HCdvd* cdvd;        /* 0x24 */
-    void* resource;     /* 0x28 */
-} CampBridgePersonaDispWork;
-typedef struct CampBridgeBlendWork
-{
-    u32 state;       /* 0x00 */
-    s32 timer;       /* 0x04 */
-    u32 reserved08;  /* 0x08 */
-    u32 mode;        /* 0x0c */
-    u32 archive;     /* 0x10 */
-    u32 sourceTask;  /* 0x14 */
-    u32 targetTask;  /* 0x18 */
-} CampBridgeBlendWork;
-typedef struct CampTargetLoadWork
-{
-    u32 state;                 /* +0x00 */
-    u32 reserved04;            /* +0x04 */
-    s32 frame;                 /* +0x08 */
-    u32 drawIdWord;            /* +0x0c (low half is the draw id) */
-    void* archive;             /* +0x10 */
-    void* resources[2];        /* +0x14 */
-    CampEquipmentWork* listA;     /* +0x1c */
-    CampEquipmentWork* listB;     /* +0x20 */
-    void* childTask;           /* +0x24 */
-} CampTargetLoadWork;
-typedef struct CampTargetMenuWork
-{
-    u32 state;                 /* +0x00 */
-    s32 frame;                 /* +0x04 */
-    u32 reserved08;            /* +0x08 */
-    void* archive;             /* +0x0c */
-    void* resources[2];        /* +0x10 */
-    CampEquipmentWork* list;      /* +0x18 */
-    void* childTask;           /* +0x1c */
-    u32 result;                /* +0x20 */
-} CampTargetMenuWork;
 
 static inline u8 datGetLevel_impl(s16 pcId)
 {
@@ -494,7 +418,7 @@ static inline u16 datGetItemCount_impl(s16 pcId, s16 index)
     }
     if (pcId == -1)
     {
-        return D_00831CE0[index];
+        return gSharedItemCounts[index];
     }
     if (pcId >= 0x100)
     {
@@ -3019,7 +2943,7 @@ void datSetItemCount(s16 pcId, s16 itemId, u16 count)
     }
     if (pcId == -1)
     {
-        D_00831CE0[itemId] = count;
+        gSharedItemCounts[itemId] = count;
         return;
     }
     if (pcId >= 0x100)

@@ -93,9 +93,9 @@ typedef struct
     u16 majorId; // 0x00. Field major id (K_Seq_CallField reads it as K_Field_CreateRootTask's majorId)
     u16 minorId; // 0x02. Field minor id
     u16 entryId; // 0x04. Entry marker the party arrives at (script parameter 2; K_Seq_CallField hands it on as K_Field_CreateRootTask's entryId)
-    u16 unk_06;
+    u16 fieldVariant;
     u16 altMinorId; // 0x08. Alternate minor id (script parameter 3; the field root derives it when 0)
-    u8 unkData[0x12];
+    u8 unused0a[0x12];
 } FieldSequenceData;
 typedef struct
 {

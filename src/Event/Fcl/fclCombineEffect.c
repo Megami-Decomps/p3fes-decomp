@@ -2106,7 +2106,7 @@ void mcDrawSlotNumberGlyph(u32 arg0, u32 arg1, u8 arg2, s32 index)
    +0 and +2. */
 typedef struct YFusionPosePayload {
     s16 frame;                  /* 0x00 */
-    s16 unk_02;                 /* 0x02 */
+    s16 pad_02;                 /* 0x02 */
 } YFusionPosePayload;
 
 #define Y_FCL_PANEL_APPLY_RESET(ID, SIDE, MOTION) \

@@ -122,7 +122,7 @@ void frFontInitManager(s32 cacheWidth, s32 poolCount)
     gFrFontManager.glyphCount = 0;
     gFrFontManager.lineCount = 0;
     for (i = 0; i < 9; i++) {
-        gFrFontManager.slots[i].object = NULL;
+        gFrFontManager.slots[i].glyphData = NULL;
     }
     columns = cacheWidth / 16;
     gFrFontManager.cacheSize = 0x200;
@@ -210,10 +210,10 @@ void frFontSlotLoad(int slotId, int fontData, int resource)
     slot->block1_size = 0;
     slot->block1 = NULL;
   }
-  slot->flags = (u32)(data + offset);
+  slot->unused18 = (u32)(data + offset);
   printf("font trans ADDR=0x%x tbloffset=0x%x fontNum=%d\n", data + offset, offset,
                ((FrFontFileHeader *)slot->font_data)->glyphCount);
-  slot->object = (u8 *)fontData +
+  slot->glyphData = (u8 *)fontData +
                  (offset + ((FrFontFileHeader *)slot->font_data)->glyphCount * 4);
 }
 // FUN_003AFC30
@@ -229,7 +229,7 @@ void frFontLoadDefaultFont(void)
     void* fontData;
     u32 fileSize;
 
-    if (gFrFontManager.slots[0].object != NULL) {
+    if (gFrFontManager.slots[0].glyphData != NULL) {
         printf("abort2!! FONT SYS : Style %x have been allocated.\n", 0);
     }
 
@@ -267,7 +267,7 @@ void frFontReleaseSlots(void)
 
   for (i = 0; i < 9; i++) {
     slot = &gFrFontManager.slots[i];
-    if (slot->object != NULL) {
+    if (slot->glyphData != NULL) {
       checkedIndex = (u8)i;
       if (checkedIndex >= 9) {
         H_PrintMessageForever("FONT SYS : Illegal style no error.(%x)\n", checkedIndex);
@@ -275,7 +275,7 @@ void frFontReleaseSlots(void)
 
       slotIndex = (u8)i;
       slot = &gFrFontManager.slots[slotIndex];
-      if (slot->object == NULL) {
+      if (slot->glyphData == NULL) {
         K_Assert("frFont.c", 0x432);
       }
 
@@ -284,9 +284,9 @@ void frFontReleaseSlots(void)
         gFrFontManager.allocations[(u8)i] = NULL;
         printf("font cdvd free StyleNo=%d\n", checkedIndex);
         slot->resource = NULL;
-        slot->object = NULL;
+        slot->glyphData = NULL;
       }
-        slot->flags = 0;
+        slot->unused18 = 0;
     }
   }
 }
@@ -336,7 +336,7 @@ FrFontLineLayout* frFontListRelease(FrFontLineLayout* line)
     glyph = line->glyphs;
     while (glyph != NULL) {
       nextGlyph = glyph->next;
-      if (glyph->unk20 == 0) {
+      if (glyph->skipRasterRelease == 0) {
         glyph->raster->refCount--;
         ref = glyph->raster;
         if (ref != NULL && ref->refCount == 0) {
@@ -470,8 +470,8 @@ FrFontRasterRef *frFontGetGlyphRaster(FrFontGlyphData *glyph, u32 glyphIndex)
     if (entry == NULL) {
         slot = &gFrFontManager.slots[glyph->slot];
         buffer = RwMalloc(0x200, rwMEMHINTDUR_GLOBAL);
-        fmGslContSetupSubBlocks(slot->object, &codeDir);
-        fmGslContDecodeRun(buffer, glyphIndex, slot->object, &codeDir);
+        fmGslContSetupSubBlocks(slot->glyphData, &codeDir);
+        fmGslContDecodeRun(buffer, glyphIndex, slot->glyphData, &codeDir);
         entry = (FrFontRasterEntry*)frFontFindOrLoadEntry(glyphIndex, (u32)buffer, glyph->palette);
         if (entry == NULL) {
             K_Assert("frFont.c", 0x6c2);
@@ -498,17 +498,17 @@ void frFontInitLine(FrFontLineLayout *line)
   line->width = 0;
   line->depth = 0.0f;
   line->revealSpeed = 0xff;
-  line->unk00 = 0x20;
+  line->revealStep = 0x20;
   line->prev = NULL;
   line->next = NULL;
   line->line = line;
   line->glyphs = NULL;
   line->lastGlyph = NULL;
   line->glyphCount = 0;
-  line->commandOwner = 0;
+  line->waitTag = 0;
   line->commandPending = 0;
   line->commandChanged = 0;
-  line->commandValue = 0;
+  line->waitFrames = 0;
   line->enabled = 0;
 }
 #undef frFontComputeGlyphMetrics
@@ -544,7 +544,7 @@ FrFontGlyphData* frFontCreateGlyphNode(u16 character,u8 fontSlot,u8 palette,u8 e
   glyph->flags = gFrFontGlyphFlags;
   glyph->frame = 0;
   glyph->raster = 0;
-  glyph->unk20 = 0;
+  glyph->skipRasterRelease = 0;
   glyph->previous = 0;
   glyph->next = 0;
   ch = glyph->character;
@@ -662,7 +662,7 @@ FrFontLineLayout* frFontCreateTextList(const char* text, int slot, int palette, 
     if ((s8)slot >= 0) {
         gFrFontCurrentSlot = slot;
     }
-    if (gFrFontManager.slots[gFrFontCurrentSlot].object == NULL) {
+    if (gFrFontManager.slots[gFrFontCurrentSlot].glyphData == NULL) {
         return NULL;
     }
     if (text != NULL) {
@@ -744,7 +744,7 @@ void frFontSetListRevealStep(FrFontLineLayout* line, u16 nodeId)
     if (line == NULL) {
         K_Assert("frFont.c", 0x82c);
     }
-    line->unk00 = nodeId;
+    line->revealStep = nodeId;
 }
 #undef frFontEnableList
 // FUN_003B0C70
@@ -925,33 +925,33 @@ int frFontStepNodeIntensity(FrFontLineLayout* line, FrFontGlyphData* glyph, u8 s
     previousLine = line->prev;
     if (previousLine != NULL && line->glyphs == glyph && line->enabled == 0) {
         s32 remaining;
-        switch (previousLine->commandOwner) {
+        switch (previousLine->waitTag) {
         case FRFONT_WAIT_FRAMES:
-            remaining = previousLine->commandValue;
+            remaining = previousLine->waitFrames;
             if (remaining > 0) {
                 canFade = 0;
                 if (alpha == 255) {
-                    previousLine->commandValue = remaining - 1;
+                    previousLine->waitFrames = remaining - 1;
                 }
             }
             break;
         case FRFONT_WAIT_VOICE_THEN_FRAMES:
-            remaining = previousLine->commandValue;
+            remaining = previousLine->waitFrames;
             if (remaining != -1) {
                 if (remaining > 0) {
                     canFade = 0;
-                    previousLine->commandValue = remaining - 1;
+                    previousLine->waitFrames = remaining - 1;
                 }
             } else if (H_Snd_IsChannelPlaying(HSND_CHANNEL_VOICE) != 0) {
                 canFade = 0;
             }
             break;
         case FRFONT_WAIT_AUTO_VOICE:
-            remaining = previousLine->commandValue;
+            remaining = previousLine->waitFrames;
             if (remaining != -1) {
                 if (remaining > 0) {
                     canFade = 0;
-                    previousLine->commandValue = remaining - 1;
+                    previousLine->waitFrames = remaining - 1;
                 }
             } else if (H_Snd_IsChannelPlaying(HSND_CHANNEL_VOICE) != 0) {
                 canFade = 0;
@@ -960,8 +960,8 @@ int frFontStepNodeIntensity(FrFontLineLayout* line, FrFontGlyphData* glyph, u8 s
         }
     }
     if (line->commandPending == FRFONT_PENDING_MARK && (u8)line->lastGlyph->color == 255) {
-        if (line->commandChanged == 0 && line->commandValue > 0) {
-            if (line->commandValue == 65535) {
+        if (line->commandChanged == 0 && line->waitFrames > 0) {
+            if (line->waitFrames == 65535) {
                 if (dds3ShouldKeepPendingFontMark() != 0) {
                     clearPending = 0;
                 }
@@ -1026,7 +1026,7 @@ s32 frFontDrawList(FrFontLineLayout* list)
 // FUN_003B1330
 s32 frFontDrawListMode(FrFontLineLayout* list, u32 mode)
 {
-    return frFontDrawListEx(list, mode, uGpffffb940);
+    return frFontDrawListEx(list, mode, gFrFontDrawListUnusedArg);
 }
 #undef frFontDrawListEx
 /* measured: frFontDrawListEx nd 461 -> 0; keep render and loop invariants
@@ -1073,7 +1073,7 @@ int frFontDrawListEx(FrFontLineLayout* line, u32 mode, u32 unused)
             s32 yFixed;
             u8 palette, width, height;
             if (instant == 0) {
-                offset = frFontStepNodeIntensity(line, glyph, (u8)line->unk00, line->revealSpeed);
+                offset = frFontStepNodeIntensity(line, glyph, (u8)line->revealStep, line->revealSpeed);
             } else {
                 offset = 0;
             }
@@ -1094,12 +1094,12 @@ int frFontDrawListEx(FrFontLineLayout* line, u32 mode, u32 unused)
         }
         if (line->next == NULL && line->enabled == 0) {
             s32 delay;
-            switch (line->commandOwner) {
+            switch (line->waitTag) {
             case FRFONT_WAIT_FRAMES:
                 if (ready != 0) {
-                    delay = line->commandValue;
+                    delay = line->waitFrames;
                     if (delay > 0) {
-                        line->commandValue = delay - 1;
+                        line->waitFrames = delay - 1;
                         ready = 0;
                     }
                 }
@@ -1108,17 +1108,17 @@ int frFontDrawListEx(FrFontLineLayout* line, u32 mode, u32 unused)
                 if (H_Snd_IsChannelPlaying(HSND_CHANNEL_VOICE) != 0) {
                     ready = 0;
                 } else {
-                    delay = line->commandValue;
+                    delay = line->waitFrames;
                     if (delay != -1 && delay > 0) {
-                        line->commandValue = delay - 1;
+                        line->waitFrames = delay - 1;
                         ready = 0;
                     }
                 }
                 break;
             case FRFONT_WAIT_AUTO_FRAMES:
-                delay = line->commandValue;
+                delay = line->waitFrames;
                 if (delay != -1 && delay > 0) {
-                    line->commandValue = delay - 1;
+                    line->waitFrames = delay - 1;
                     ready = 0;
                 }
                 break;
@@ -1126,9 +1126,9 @@ int frFontDrawListEx(FrFontLineLayout* line, u32 mode, u32 unused)
                 if (H_Snd_IsChannelPlaying(HSND_CHANNEL_VOICE) != 0) {
                     ready = 0;
                 } else {
-                    delay = line->commandValue;
+                    delay = line->waitFrames;
                     if (delay != -1 && delay > 0) {
-                        line->commandValue = delay - 1;
+                        line->waitFrames = delay - 1;
                         ready = 0;
                     }
                 }
@@ -1164,9 +1164,9 @@ s32 frFontListIsFinished(FrFontLineLayout* line)
     }
     for (line = line->line; line != NULL; line = line->next) {
         if (line->next == NULL && line->enabled == 0) {
-            switch (line->commandOwner) {
+            switch (line->waitTag) {
             case FRFONT_WAIT_FRAMES:
-                if (complete && line->commandValue > 0) {
+                if (complete && line->waitFrames > 0) {
                     complete = 0;
                 }
                 break;
@@ -1174,7 +1174,7 @@ s32 frFontListIsFinished(FrFontLineLayout* line)
                 if (H_Snd_IsChannelPlaying(HSND_CHANNEL_VOICE) != 0) {
                     complete = 0;
                 } else {
-                    s32 value = line->commandValue;
+                    s32 value = line->waitFrames;
 
                     if (value != -1 && value > 0) {
                         complete = 0;
@@ -1183,10 +1183,10 @@ s32 frFontListIsFinished(FrFontLineLayout* line)
                 break;
             case FRFONT_WAIT_AUTO_FRAMES:
             {
-                s32 value = line->commandValue;
+                s32 value = line->waitFrames;
 
                 if (value != -1 && value > 0) {
-                    line->commandValue = value - 1;
+                    line->waitFrames = value - 1;
                     complete = 0;
                 }
                 break;
@@ -1195,7 +1195,7 @@ s32 frFontListIsFinished(FrFontLineLayout* line)
                 if (H_Snd_IsChannelPlaying(HSND_CHANNEL_VOICE) != 0) {
                     complete = 0;
                 } else {
-                    s32 value = line->commandValue;
+                    s32 value = line->waitFrames;
 
                     if (value != -1 && value > 0) {
                         complete = 0;
@@ -1586,7 +1586,7 @@ void frFontLayoutSlotText(u32 slotIndex, ItfMesCmdCtx* ctx)
             if (slot != previousSlot) {
                 u8 revealSpeed;
 
-                line = ctx->target;
+                line = ctx->layout;
                 if (line != NULL) {
                     if (line->glyphs != NULL) {
                         s8 palette = ctx->palette;
@@ -1594,7 +1594,7 @@ void frFontLayoutSlotText(u32 slotIndex, ItfMesCmdCtx* ctx)
                         FrFontLineLayout* newLine = frFontCreateTextList(sFrFontEmptyText, 0, palette, effect, NULL);
 
                         line = newLine == NULL ? line : frFontAppendList(line, newLine, 1);
-                        ctx->target = line;
+                        ctx->layout = line;
                     }
                 } else {
                     s8 palette = ctx->palette;
@@ -1602,10 +1602,10 @@ void frFontLayoutSlotText(u32 slotIndex, ItfMesCmdCtx* ctx)
                     FrFontLineLayout* newLine = frFontCreateTextList(sFrFontEmptyText, 0, palette, effect, NULL);
 
                     line = newLine == NULL ? line : frFontAppendList(line, newLine, 1);
-                    ctx->target = line;
+                    ctx->layout = line;
                 }
                 revealSpeed = ctx->revealSpeed;
-                line = ctx->target;
+                line = ctx->layout;
                 if (line == NULL) {
                     K_Assert("frFont.c", 0x818);
                 }
@@ -1617,10 +1617,10 @@ void frFontLayoutSlotText(u32 slotIndex, ItfMesCmdCtx* ctx)
             {
                 s8 palette = ctx->palette;
                 s8 effect = ctx->effect;
-                ctx->target = frFontCreateTextList(encoded, slot, palette, effect, ctx->target);
+                ctx->layout = frFontCreateTextList(encoded, slot, palette, effect, ctx->layout);
             }
             spacing = gFrFontDefaultSpacing;
-            line = ctx->target;
+            line = ctx->layout;
             if (line == NULL) {
                 K_Assert("frFont.c", 0x848);
             }
@@ -1670,7 +1670,7 @@ void frFontLayoutText(const char* text, ItfMesCmdCtx* ctx)
             if (slot != previousSlot) {
                 u8 revealSpeed;
 
-                line = ctx->target;
+                line = ctx->layout;
                 if (line != NULL) {
                     if (line->glyphs != NULL) {
                         s8 palette = ctx->palette;
@@ -1678,7 +1678,7 @@ void frFontLayoutText(const char* text, ItfMesCmdCtx* ctx)
                         FrFontLineLayout* newLine = frFontCreateTextList(sFrFontEmptyText, 0, palette, effect, NULL);
 
                         line = newLine == NULL ? line : frFontAppendList(line, newLine, 1);
-                        ctx->target = line;
+                        ctx->layout = line;
                     }
                 } else {
                     s8 palette = ctx->palette;
@@ -1686,10 +1686,10 @@ void frFontLayoutText(const char* text, ItfMesCmdCtx* ctx)
                     FrFontLineLayout* newLine = frFontCreateTextList(sFrFontEmptyText, 0, palette, effect, NULL);
 
                     line = newLine == NULL ? line : frFontAppendList(line, newLine, 1);
-                    ctx->target = line;
+                    ctx->layout = line;
                 }
                 revealSpeed = ctx->revealSpeed;
-                line = ctx->target;
+                line = ctx->layout;
                 if (line == NULL) {
                     K_Assert("frFont.c", 0x818);
                 }
@@ -1701,10 +1701,10 @@ void frFontLayoutText(const char* text, ItfMesCmdCtx* ctx)
             {
                 s8 palette = ctx->palette;
                 s8 effect = ctx->effect;
-                ctx->target = frFontCreateTextList(encoded, slot, palette, effect, ctx->target);
+                ctx->layout = frFontCreateTextList(encoded, slot, palette, effect, ctx->layout);
             }
             spacing = gFrFontDefaultSpacing;
-            line = ctx->target;
+            line = ctx->layout;
             if (line == NULL) {
                 K_Assert("frFont.c", 0x848);
             }
@@ -1728,7 +1728,7 @@ void frFontFlushPendingLayout(ItfMesCmdCtx* ctx)
 {
     FrFontLineLayout* line;
 
-    line = ctx->target;
+    line = ctx->layout;
     if (line != NULL && line->glyphs == NULL) {
         ctx->newLinePending = 0;
     }
@@ -1739,10 +1739,10 @@ void frFontFlushPendingLayout(ItfMesCmdCtx* ctx)
         s8 palette = ctx->palette;
         s8 effect = ctx->effect;
 
-        line = ctx->target;
+        line = ctx->layout;
         newLine = frFontCreateTextList(sFrFontEmptyText, 0, palette, effect, NULL);
         line = newLine == NULL ? line : frFontAppendList(line, newLine, 1);
-        ctx->target = line;
+        ctx->layout = line;
         revealSpeed = ctx->revealSpeed;
         if (line == NULL) {
             K_Assert("frFont.c", 0x818);
@@ -1751,19 +1751,19 @@ void frFontFlushPendingLayout(ItfMesCmdCtx* ctx)
             line->revealSpeed = revealSpeed;
             line = line->prev;
         }
-        extra = ctx->extra;
-        line = ctx->target;
+        extra = ctx->revealStep;
+        line = ctx->layout;
         if (line == NULL) {
             K_Assert("frFont.c", 0x82c);
         }
-        line->unk00 = extra;
+        line->revealStep = extra;
         ctx->newLinePending = 0;
     }
     if (ctx->newPositionPending) {
-        s32 y = ctx->text_position;
-        s32 x = ctx->text_x;
+        s32 y = ctx->y;
+        s32 x = ctx->x;
 
-        line = ctx->target;
+        line = ctx->layout;
         if (line == NULL) {
             K_Assert("frFont.c", 0x88c);
         }
@@ -1777,7 +1777,7 @@ void frFontFlushPendingLayout(ItfMesCmdCtx* ctx)
 
 void frFontContextNewLine(ItfMesCmdCtx* ctx)
 {
-  ctx->text_position += gFrFontLineSpacing * 8;
+  ctx->y += gFrFontLineSpacing * 8;
   ctx->newLinePending = 1;
   ctx->newPositionPending = 1;
 }
@@ -1852,12 +1852,12 @@ FrFontLineLayout* frFontBuildText(FrFontDrawParams* params)
                     params->layout = line;
                 }
                 frFontSetListMode(line, params->revealSpeed);
-                flags = params->flags;
+                flags = params->revealStep;
                 line = params->layout;
                 if (line == NULL) {
                     K_Assert("frFont.c", 0x82c);
                 }
-                line->unk00 = flags;
+                line->revealStep = flags;
                 params->newLinePending = 0;
             }
             if ((s8)params->newPositionPending != 0) {
@@ -1958,7 +1958,7 @@ FrFontLineLayout* frFontBuildTextEx(u32 x, u32 y, s32 width, u8 fontSlot,
   data.cursor = 0;
   data.newLinePending = 1;
   data.newPositionPending = 1;
-  data.flags = 0x20;
+  data.revealStep = 0x20;
   return frFontBuildText(&data);
 }
 #undef frFontMaskFlags
@@ -2039,6 +2039,6 @@ s8 frFontRunTagInText(u8* text, FrFontLineLayout* unusedLayout, u32 tag)
   data.cursor = 0;
   data.newLinePending = 1;
   data.newPositionPending = 1;
-  data.flags = 0x20;
+  data.revealStep = 0x20;
   return (s8)frFontRunTag(&data, tag);
 }

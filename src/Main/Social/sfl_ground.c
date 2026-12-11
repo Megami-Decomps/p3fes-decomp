@@ -46,9 +46,9 @@ typedef struct SflGroundColor
 } SflGroundColor;
 typedef struct SflGroundViewport
 {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
+    s32 parent;
+    s32 cpPixels;
+    s32 palette;
     s32 width;
     s32 height;
 } SflGroundViewport;
@@ -80,7 +80,7 @@ typedef struct SflGroundParticle
 
 typedef struct SflGroundRibbon
 {
-    u8 reserved_000[0x10];
+    u8 pad_00[0x10];
     SflGroundQuad quad[4];  /* 0x010 */
     f32 phase;          /* 0x410 */
     u32 counter;        /* 0x414 */

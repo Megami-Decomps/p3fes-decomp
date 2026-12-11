@@ -17,6 +17,7 @@
 #include "Main/Game/game_support.h"
 #include "Event/Comu/comuFunction.h"
 #include "Main/admini.h"
+#include "Kosaka/k_sequence.h"
 #include "Main/g_data.h"
 #include "Main/Battle/Data/datEquipment.h"
 #include "h_cursor.h"
@@ -2363,7 +2364,7 @@ u8 clndGetMoonPhase(u32 daysSinceApr5)
 typedef struct
 {
     u32 state;
-    u32 reserved04;
+    u32 pad_04;
     s32 timer;
     KwlnTask* actionTask;
     u32 specialAction;
@@ -2373,14 +2374,14 @@ typedef struct
 
 typedef struct
 {
-    u32 reserved00;
+    u32 pad_00;
     s32 timer;
     f32 current;
-    u32 reserved0c;
+    u32 pad_0c;
     f32 target;
-    u32 reserved14;
+    u32 pad_14;
     f32 start;
-    u32 reserved1c;
+    u32 pad_1c;
     s32 active;
 } CalendarDayPartsPosWork;
 // 28 bytes. Payload of adminiChangeSeq(ADMINI_SEQ_FIELD): enter the saved field map (same layout as FieldSequenceData in k_dungeon.c)
@@ -2389,11 +2390,11 @@ typedef struct
     u16 majorId; // 0x00. Field major id (gGlobalWork.savedFldMajorId)
     u16 minorId; // 0x02. Field minor id (gGlobalWork.savedFldMinorId)
     u16 entryId; // 0x04. Entry marker id (0xff in both calendar writers)
-    u16 unk_06; // 0x06. Never written by either writer (clndEnterSavedLocation, the calendar task): K_Seq_CallField passes it on as params[3]
+    u16 fieldVariant; // 0x06. Never written by either writer (clndEnterSavedLocation, the calendar task): K_Seq_CallField passes it on as params[3]
                 // (K_Field_CreateRootTask, then MT_Scene_SetFieldVariant -> MtScene.unk_14). Measured on retail (5/11 lounge load): 0, and the lounge's NPC models load;
                 // a nonzero value names a field pack that doesn't exist and they don't. A port must zero this local (stack garbage otherwise).
     u16 altMinorId; // 0x08. Alternate minor id, 0: the field root derives it with K_Fldrc_GetAltMinorId
-    u8 reserved[0x12];
+    u8 unused0a[0x12];
 } CalendarFieldSequenceData;
 
 
@@ -2411,11 +2412,7 @@ extern void campD8DrawSpriteTintedKeepStates(u32 unused, MaestroBlobNode* atlas,
 void clndEnterSavedLocation(void)
 {
     CalendarFieldSequenceData fieldData;
-    struct
-    {
-        u32 floor;
-        u32 reserved04;
-    } dungeonData;
+    SeqDungeon dungeonData;
 
     if (gGlobalWork.savedDungeonFloor == 0)
     {
@@ -2429,7 +2426,7 @@ void clndEnterSavedLocation(void)
     else
     {
         dungeonData.floor = datGetAuxData(0x35);
-        dungeonData.reserved04 = 0xff;
+        dungeonData.entryId = 0xff;
         adminiChangeSeq(ADMINI_SEQ_DUNGEON, &dungeonData, 8, false);
     }
 }
@@ -2477,11 +2474,7 @@ void* clndUpdateAigesCalendarTask(KwlnTask* task)
     s32 month;
     s32 day;
     RwV2d position;
-    struct
-    {
-        u32 floor;
-        u32 reserved04;
-    } dungeonData;
+    SeqDungeon dungeonData;
     CalendarFieldSequenceData fieldData;
     parent = task;
     work = (CalendarAigesWork*)parent->workData;
@@ -2518,7 +2511,7 @@ void* clndUpdateAigesCalendarTask(KwlnTask* task)
                 else
                 {
                     dungeonData.floor = datGetAuxData(0x35);
-                    dungeonData.reserved04 = 0xff;
+                    dungeonData.entryId = 0xff;
                     adminiChangeSeq(ADMINI_SEQ_DUNGEON, &dungeonData, 8, false);
                 }
                 work->state = CLND_AIGES_STATE_IDLE_AFTER_LOAD;
@@ -3005,23 +2998,23 @@ typedef struct
     s32 state;
     u32 confirmed;
     u32 drawReady;
-    u32 reserved0c;
-    u32 reserved10;
+    u32 unused0c; // 0x0c. Only clndDayPartsStartTransition stores 0x280 here, nothing reads it
+    u32 pad_10;
     u32 transitionPending;
     s32 month;
     s32 day;
     s32 time;
-    s32 reserved24;
+    s32 pad_24;
     s32 timer;
     s32 frame;
     s32 oldMonth;
     s32 oldDay;
     s32 oldTime;
-    s32 reserved3c;
+    s32 pad_3c;
     s32 targetMonth;
     s32 targetDay;
     s32 targetTime;
-    s32 reserved4c;
+    s32 pad_4c;
     u8 renderContext[0x148];
     void* resource;
     KwlnTask* child;
@@ -3033,7 +3026,8 @@ enum
     CLND_DAYPARTS_STATE_IDLE = 2
 };
 
-extern void* DAT_007cdff0;
+// Provisional name: it is write-only in this binary so the intended consumer is not present
+extern void* sClndDayPartsResource;
 extern void clndDrawDayParts(KwlnTask* task,
                           s32 month,
                           s32 day,
@@ -3080,7 +3074,7 @@ void* clndUpdateDayPartsDrawTask(KwlnTask* task)
             case 1:
                 if (campD8IsSpritePackLoaded(work->resource) == 1)
                 {
-                    DAT_007cdff0 = work->resource;
+                    sClndDayPartsResource = work->resource;
                     work->timer = 60;
                     work->state = 2;
                 }
@@ -3560,7 +3554,7 @@ void clndDestroyDayPartsDrawTask(KwlnTask* task)
         campD8FreeSpritePack(work->resource);
         work->resource = NULL;
     }
-    DAT_007cdff0 = NULL;
+    sClndDayPartsResource = NULL;
     RwFree(work);
 }
 
@@ -3600,7 +3594,7 @@ void clndDayPartsStartTransition(KwlnTask* task, u32 confirmed)
             (currentTime == CALENDAR_TIME_MORNING || currentTime == CALENDAR_TIME_LUNCH || currentTime == CALENDAR_TIME_AFTERNOON || currentTime == CALENDAR_TIME_AFTER_SCHOOL) &&
             (work->time == CALENDAR_TIME_MORNING || work->time == CALENDAR_TIME_LUNCH || work->time == CALENDAR_TIME_AFTERNOON || work->time == CALENDAR_TIME_AFTER_SCHOOL)) {
             if (work->month != currentMonth || work->day != currentDay) {
-                work->reserved0c = 0x280;
+                work->unused0c = 0x280;
                 work->transitionPending = 1;
                 work->oldMonth = work->month;
                 work->oldDay = work->day;
@@ -3620,7 +3614,7 @@ void clndDayPartsStartTransition(KwlnTask* task, u32 confirmed)
             return;
         }
         if (work->month != currentMonth || work->day != currentDay || work->time != currentTime) {
-            work->reserved0c = 0x280;
+            work->unused0c = 0x280;
             work->transitionPending = 1;
             work->oldMonth = work->month;
             work->oldDay = work->day;
@@ -3730,19 +3724,19 @@ typedef struct GsB380Work
 {
     u32 state;                 // 0x00
     u32 arg;                   // 0x04
-    u8 reserved08[0x0c];
+    u8 pad_08[0x0c];
     KwlnTask* tasks[3];        // 0x14
-    u8 reserved20[0x18];
+    u8 pad_20[0x18];
     u32 payload38;            // 0x38
     u32 payload3c;            // 0x3c
-    u8 reserved40[0xa30];
+    u8 pad_40[0xa30];
     s32 status;                // 0xa70
 } GsB380Work;
 typedef char GsB380WorkSizeCheck[(sizeof(GsB380Work) == 0xa74) ? 1 : -1];
 
 typedef struct GsCommandWork
 {
-    u8 reserved00[0x0c];
+    u8 pad_00[0x0c];
     u32 payload;               // 0x0c
 } GsCommandWork;
 typedef char GsCommandWorkSizeCheck[(sizeof(GsCommandWork) == 0x10) ? 1 : -1];
@@ -3751,7 +3745,7 @@ typedef char GsCommandWorkSizeCheck[(sizeof(GsCommandWork) == 0x10) ? 1 : -1];
 typedef struct GsE8Work
 {
     u32 state;                 // 0x00
-    u8 reserved04[0x208];
+    u8 pad_04[0x208];
     u32 visible;               // 0x20c
     KwlnTask* transitionTask;  // 0x210
     void* resource;            // 0x214
@@ -3764,11 +3758,11 @@ typedef struct GsEb40Work
     u32 mode;                  // 0x00
     u32 arg;                   // 0x04
     KwlnTask* childTask;       // 0x08
-    u8 reserved0c[0x54];
+    u8 pad_0c[0x54];
     s32 frame;                 // 0x60
-    u32 reserved64;            // 0x64
+    u32 pad_64;            // 0x64
     u32 release;               // 0x68
-    u8 reserved6c[0x364];
+    u8 pad_6c[0x364];
 } GsEb40Work;
 typedef char GsEb40WorkSizeCheck[(sizeof(GsEb40Work) == 0x3d0) ? 1 : -1];
 
@@ -3880,7 +3874,7 @@ typedef struct
     s32 fadeTimer;
     s32 transitionTimer;
     KwlnTask* tasks[2];
-    u8 reserved14[4];
+    u8 pad_14[4];
 } CalendarTime25ChgWork;
 
 typedef struct
