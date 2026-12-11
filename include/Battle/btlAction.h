@@ -10,7 +10,7 @@ typedef struct BtlCommandRecord
 {
     u8 hitSpacing;    // 0x00. Frames between the hits of one attack, 0 = the default of 1 (btlCommandGetHitSpacing)
     u8 pad_01;
-    u16 flags;        // 0x02
+    u16 flags;        // 0x02. See BtlCommandFlag
     u32 lightColor;   // 0x04. Packed RGBA; alpha in the high byte, zero when unused
     u32 fieldColorA;  // 0x08. Replaces the field ambient color while set
     u32 fieldColorB;  // 0x0c
@@ -18,6 +18,12 @@ typedef struct BtlCommandRecord
     u32 charColorB;   // 0x14
     s32 charTint;     // 0x18
 } BtlCommandRecord;
+
+// BtlCommandRecord.flags
+typedef enum
+{
+    BTL_COMMAND_FLAG_FIXED_CAMERA = 0x4000, // The command is shot from a fixed camera (btlCameraCommandHasFlag4000; the camera scripts of Megidola / Megidolaon / Morning Star / Die for Me switch on it)
+} BtlCommandFlag;
 
 /* How long one hit of an attack animation lasts and how long the next waits (two entries per row: first and later hits). */
 typedef struct BtlAttackTiming
@@ -37,7 +43,20 @@ u32 btlCommandIsMovement(BtlUnit* unit, s16 commandId, s32 allowMove);
 typedef enum
 {
     BTLACTION_FLAG_INTERRUPT = 0x4, // Provisional name: This bit marks the queued action list; not all of its users are confirmed interrupts.
+    BTLACTION_FLAG_ROUNDUP_READY = 0x8, // The all-out attack can be offered at the end of the turn (btlActionUpdateStateReady sets it when a target is knocked down or stumbles)
+    BTLACTION_FLAG_STAY_HOME = 0x10, // The actor attacks from its place: btlActionInitStateMoveTarget sets it when the target is already within reach
+    BTLACTION_FLAG_ESCAPED = 0x20,   // The unit escaped (btlActionUpdateStateEscape); btlCheckBattleEnd skips the action
+    BTLACTION_FLAG_COMBO_ATTACK = 0x4000, // A combo attack (camera state ATTACKCOMB), set while Battle.flags allows combo attacks
 } BtlActionFlag;
+
+// BtlAction.activeFlags
+typedef enum
+{
+    BTLACTION_ACTIVE_HAS_UNIT = 0x1,   // The action owns a unit (btlActionSetUnit sets it, btlActionUpdateStateExit clears it); every action-list scan tests it first
+    BTLACTION_ACTIVE_FINISHED = 0x2,   // btlActionUpdateStateExit ends with it: btlActionUpdateList unlinks the action
+    BTLACTION_ACTIVE_IN_BATTLE = 0x8,  // The unit is in the turn order: btlActionCreateWithUnit sets it, an escape or a boss scene that removes the unit clears it
+    BTLACTION_ACTIVE_HAS_PERSONA = 0x10, // The unit has its persona unit (btlUnitInitPersona ran): the skill state picks the persona cast from it
+} BtlActionActiveFlag;
 
 typedef enum
 {
@@ -111,7 +130,7 @@ struct BtlAction
     u16 state;              // 0x14
     s16 queuedState;         // 0x16. State the action is switched to when the order reaches it in STANDBY (btlOrderUpdate): REINFORCE, ASSIST or ANALYZE queued by the battle timers (btlActionUpdateTurnTimers), ROUNDUP queued by btlActionUpdateStateRoundUpMes
     u16 flags;              // 0x18. See BtlActionFlag
-    u16 activeFlags;              // 0x1a // Provisional name: 'active' names a multi-purpose flag word whose bits mean different things, so the name is generic rather than precise
+    u16 activeFlags;              // 0x1a. See BtlActionActiveFlag // Provisional name: 'active' names a multi-purpose flag word whose bits mean different things, so the name is generic rather than precise
     u32 stateTimer;          // 0x1c
     u32 turnCount;           // 0x20. Turns the unit has finished (btlActionUpdateStateEnd increments it); the AI conditions TURN and TURN_O compare it, SENSEI needs 0
     s32 idleWeaponAnimTimer; // 0x24

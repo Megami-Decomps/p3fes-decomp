@@ -27,6 +27,8 @@
 #include "GameIds/btlCommandIds.h"
 #include "GameIds/encountIds.h"
 #include "g_flags.h"
+#include "GameIds/personaIds.h"
+#include "hsndIds.h"
 #include "h_cdvdFiles.h"
 
 
@@ -310,7 +312,7 @@ u32 btlSoundUpdateBankLoadPacket(void* work2)
 // FUN_002dbfe0
 BtlPacket* btlSoundCreateBankLoadPacket(u16 resource)
 {
-    BtlPacket* packet = btlPacketCreate(0x803, 8);
+    BtlPacket* packet = btlPacketCreate(BTLSOUND_PACKET_BANKLOAD, 8);
     BtlTargetCdWork* work;
     packet->flags &= (u8)~BTLPACKET_FLAG_AUTO_DESTROY;
     packet->updateFunc = btlSoundUpdateBankLoadPacket;
@@ -337,13 +339,13 @@ u32 btlActionRollEntersBadState(BtlAction* action)
     chance = 100;
     switch (datCalcGetBadStatusNoDown(datUnit))
     {
-    case 8:
+    case UNIT_BADSTATUS_FEAR:
         chance = 50;
         break;
     default:
         break;
     }
-    return datCalcRand(100) < chance;
+    return datCalcRand(DATCALC_RAND_PERCENT) < chance;
 }
 /* The following packet producers share the battle sound channel table at
  * Battle+0xa90.  Keep the work layouts byte-oriented: these packets are
@@ -391,34 +393,34 @@ u32 btlActionRollBadStatusCures(BtlAction* action)
         }
         switch (bit)
         {
-        case 0x1:
-            chance = datScriptRunFormula(8, unit->datUnit, unit->datUnit, 0, 1);
+        case UNIT_BADSTATUS_CHARM:
+            chance = datScriptRunFormula(DATFORMULA_RECOVER_CHARM, unit->datUnit, unit->datUnit, 0, UNIT_BADSTATUS_CHARM);
             turns = 4;
             graceTurn = 1;
             skillsApply = 1;
             break;
-        case 0x2:
-            chance = datScriptRunFormula(9, unit->datUnit, unit->datUnit, 0, 2);
+        case UNIT_BADSTATUS_DISTRESS:
+            chance = datScriptRunFormula(DATFORMULA_RECOVER_DISTRESS, unit->datUnit, unit->datUnit, 0, UNIT_BADSTATUS_DISTRESS);
             turns = 3;
             graceTurn = 1;
             skillsApply = 1;
             break;
-        case 0x4:
-            chance = datScriptRunFormula(0xa, unit->datUnit, unit->datUnit, 0, 4);
+        case UNIT_BADSTATUS_DIZZY:
+            chance = datScriptRunFormula(DATFORMULA_RECOVER_DIZZY, unit->datUnit, unit->datUnit, 0, UNIT_BADSTATUS_DIZZY);
             turns = 3;
             graceTurn = 1;
             skillsApply = 1;
             break;
-        case 0x8:
-            chance = datScriptRunFormula(0xb, unit->datUnit, unit->datUnit, 0, 8);
+        case UNIT_BADSTATUS_FEAR:
+            chance = datScriptRunFormula(DATFORMULA_RECOVER_FEAR, unit->datUnit, unit->datUnit, 0, UNIT_BADSTATUS_FEAR);
             turns = 3;
             graceTurn = 1;
             skillsApply = 1;
             break;
-        case 0x10:
+        case UNIT_BADSTATUS_RAGE:
             if (action->oneMoreCount == 0 && action->rageTurnsLeft == 0)
             {
-                chance = datScriptRunFormula(0xc, unit->datUnit, unit->datUnit, 0, 0x10);
+                chance = datScriptRunFormula(DATFORMULA_RECOVER_RAGE, unit->datUnit, unit->datUnit, 0, UNIT_BADSTATUS_RAGE);
                 turns = 4;
                 graceTurn = 1;
                 skillsApply = 1;
@@ -431,25 +433,25 @@ u32 btlActionRollBadStatusCures(BtlAction* action)
                 skillsApply = 0;
             }
             break;
-        case 0x20:
-            chance = datScriptRunFormula(0xd, unit->datUnit, unit->datUnit, 0, 0x20);
+        case UNIT_BADSTATUS_FREEZE:
+            chance = datScriptRunFormula(DATFORMULA_RECOVER_FREEZE, unit->datUnit, unit->datUnit, 0, UNIT_BADSTATUS_FREEZE);
             turns = 2;
             graceTurn = 0;
             skillsApply = 1;
             break;
-        case 0x40:
-            chance = datScriptRunFormula(0xe, unit->datUnit, unit->datUnit, 0, 0x40);
+        case UNIT_BADSTATUS_SHOCK:
+            chance = datScriptRunFormula(14 /* DATFORMULA_RECOVER_SHOCK: the one literal of the key kept in src/Battle, see docs/notes/recovery-inventory-85.md */, unit->datUnit, unit->datUnit, 0, UNIT_BADSTATUS_SHOCK);
             turns = 2;
             graceTurn = 0;
             skillsApply = 1;
             break;
-        case 0x200:
+        case UNIT_BADSTATUS_OVERHEAT:
             chance = 0;
             turns = 3;
             graceTurn = 1;
             skillsApply = 0;
             break;
-        case 0x100:
+        case UNIT_BADSTATUS_ORGIA:
             chance = 0;
             turns = (datGetScenarioMode() != 0) ? 5 : 4;
             graceTurn = 1;
@@ -483,7 +485,7 @@ u32 btlActionRollBadStatusCures(BtlAction* action)
             {
                 result |= bit;
             }
-            else if ((s32)datCalcRand(100) < chance)
+            else if ((s32)datCalcRand(DATCALC_RAND_PERCENT) < chance)
             {
                 result |= bit;
             }
@@ -551,7 +553,7 @@ s32 btlActionGetPoisonDamage(BtlAction* action)
 
     switch (datCalcGetBadStatusNoDown(datUnit))
     {
-    case 0x80:
+    case UNIT_BADSTATUS_POISON:
         {
             u16 maxHp = datCalcGetMaxHp(datUnit);
 
@@ -562,19 +564,19 @@ s32 btlActionGetPoisonDamage(BtlAction* action)
             else
             {
                 u16 tableFlags = gBtlEnemyDataTable[datUnit->id].flags;
-                if ((tableFlags & 0x400) != 0)
+                if ((tableFlags & BTLENEMY_FLAG_POISON_50) != 0)
                 {
                     result = -0x32;
                 }
-                else if ((tableFlags & 0x800) != 0)
+                else if ((tableFlags & BTLENEMY_FLAG_POISON_100) != 0)
                 {
                     result = -100;
                 }
-                else if ((tableFlags & 0x1000) != 0)
+                else if ((tableFlags & BTLENEMY_FLAG_POISON_150) != 0)
                 {
                     result = -0x96;
                 }
-                else if ((tableFlags & 0x2000) != 0)
+                else if ((tableFlags & BTLENEMY_FLAG_POISON_200) != 0)
                 {
                     result = -0xc8;
                 }
@@ -609,7 +611,7 @@ s32 btlActionGetBadStatusCommandMessageId(BtlAction* action)
     s32 result;
     u32 status;
 
-    if ((action->activeFlags & 1) == 0)
+    if ((action->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) == 0)
     {
         return -1;
     }
@@ -620,7 +622,7 @@ s32 btlActionGetBadStatusCommandMessageId(BtlAction* action)
 
     switch (status)
     {
-    case 1:
+    case UNIT_BADSTATUS_CHARM:
         switch (action->target.commandId)
         {
         case BTL_COMMAND_ATTACK:
@@ -631,11 +633,11 @@ s32 btlActionGetBadStatusCommandMessageId(BtlAction* action)
             break;
         }
         break;
-    case 2:
+    case UNIT_BADSTATUS_DISTRESS:
         break;
-    case 4:
+    case UNIT_BADSTATUS_DIZZY:
         break;
-    case 8:
+    case UNIT_BADSTATUS_FEAR:
         switch (action->target.commandId)
         {
         case BTL_COMMAND_ESCAPE:
@@ -649,11 +651,11 @@ s32 btlActionGetBadStatusCommandMessageId(BtlAction* action)
             break;
         }
         break;
-    case 0x10:
+    case UNIT_BADSTATUS_RAGE:
         if (action->oneMoreCount == 0 && action->rageTurnsLeft == 0)
             result = 0x12;
         break;
-    case 0x20:
+    case UNIT_BADSTATUS_FREEZE:
         switch (action->target.commandId)
         {
         case BTL_COMMAND_WAIT_0B:
@@ -661,7 +663,7 @@ s32 btlActionGetBadStatusCommandMessageId(BtlAction* action)
             break;
         }
         break;
-    case 0x40:
+    case UNIT_BADSTATUS_SHOCK:
         switch (action->target.commandId)
         {
         case BTL_COMMAND_WAIT_0B:
@@ -669,9 +671,9 @@ s32 btlActionGetBadStatusCommandMessageId(BtlAction* action)
             break;
         }
         break;
-    case 0x80:
+    case UNIT_BADSTATUS_POISON:
         break;
-    case 0x200:
+    case UNIT_BADSTATUS_OVERHEAT:
         switch (action->target.commandId)
         {
         case BTL_COMMAND_WAIT:
@@ -702,7 +704,7 @@ s32 btlActionGetBadStatusCureMessageId(BtlAction* action)
     BtlUnit* unit;
     s32 result;
 
-    if ((action->activeFlags & 1) == 0)
+    if ((action->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) == 0)
     {
         return -1;
     }
@@ -711,15 +713,15 @@ s32 btlActionGetBadStatusCureMessageId(BtlAction* action)
     result = -1;
     switch (datCalcGetBadStatusNoDown(unit->datUnit))
     {
-        case 1: result = 0x28; break;
-        case 2: result = 0x2a; break;
-        case 4: result = 0x2c; break;
-        case 8: result = 0x2e; break;
-        case 0x10: result = 0x30; break;
-        case 0x20: result = 0x32; break;
-        case 0x40: result = 0x34; break;
-        case 0x100: result = 0x36; break;
-        case 0x200: result = 0x38; break;
+        case UNIT_BADSTATUS_CHARM: result = 0x28; break;
+        case UNIT_BADSTATUS_DISTRESS: result = 0x2a; break;
+        case UNIT_BADSTATUS_DIZZY: result = 0x2c; break;
+        case UNIT_BADSTATUS_FEAR: result = 0x2e; break;
+        case UNIT_BADSTATUS_RAGE: result = 0x30; break;
+        case UNIT_BADSTATUS_FREEZE: result = 0x32; break;
+        case UNIT_BADSTATUS_SHOCK: result = 0x34; break;
+        case UNIT_BADSTATUS_ORGIA: result = 0x36; break;
+        case UNIT_BADSTATUS_OVERHEAT: result = 0x38; break;
         default: break;
     }
 
@@ -862,7 +864,7 @@ void btlSoundStopBattleBgm(void)
 {
     if ((gBtl->flags & BTL_FLAG_UNK40) != 0)
     {
-        H_Snd_StopChannelNow(2, 0);
+        H_Snd_StopChannelNow(HSND_CHANNEL_VOICE, 0);
         H_Snd_StopChannelNow(3, 0);
         H_Snd_StopChannelNow(4, 0);
         H_Snd_StopBgm();
@@ -909,7 +911,7 @@ u32 btlSoundUpdateChannelCuePacket(void* workData)
 // FUN_002dd100
 BtlPacket* btlSoundCreateChannelCuePacket(u16 channel, u16 cue, u16 variant)
 {
-    BtlPacket* packet = btlPacketCreate(0x902, 6);
+    BtlPacket* packet = btlPacketCreate(BTLSOUND_PACKET_CHANNELCUE, 6);
     BtlSoundSlotWork* work;
 
     packet->initFunc = btlSoundInitChannelCuePacket;
@@ -938,7 +940,7 @@ u32 btlSoundPlayCue(void* workData)
 // FUN_002dd1f0
 BtlPacket* btlSoundCreateCuePacket(u16 channel, u16 cue, u16 variant)
 {
-    BtlPacket* packet = btlPacketCreate(0x901, 6);
+    BtlPacket* packet = btlPacketCreate(BTLSOUND_PACKET_CUE, 6);
     BtlSoundCueWork* work;
 
     packet->initFunc = btlSoundStopChannel;
@@ -1076,7 +1078,7 @@ u32 btlSoundUpdateCueQueuePacket(void* workData)
 // FUN_002dd5e0
 BtlPacket* btlSoundCreateCueQueuePacket(u16 state)
 {
-    BtlPacket* packet = btlPacketCreate(0x904, 2);
+    BtlPacket* packet = btlPacketCreate(BTLSOUND_PACKET_CUEQUEUE, 2);
     packet->updateFunc = btlSoundUpdateCueQueuePacket;
     *(u16*)packet->workData = state;
     return packet;
@@ -1097,7 +1099,7 @@ u32 btlSoundLoadStream(void* workData)
 BtlPacket* btlSoundCreateStreamPacket(u16 channel, const char* streamName)
 {
     u32 length = func_00524388(streamName);
-    BtlPacket* packet = btlPacketCreate(0x905, length + 8);
+    BtlPacket* packet = btlPacketCreate(BTLSOUND_PACKET_STREAM, length + 8);
     BtlSoundStreamWork* work;
 
     packet->updateFunc = btlSoundLoadStream;
@@ -1123,7 +1125,7 @@ u32 btlSoundUpdateStreamCuePacket(void* workData)
 // FUN_002dd760
 BtlPacket* btlSoundCreateStreamCuePacket(u16 channel, void* streamData, u32 parameter)
 {
-    BtlPacket* packet = btlPacketCreate(0x907, 0xc);
+    BtlPacket* packet = btlPacketCreate(BTLSOUND_PACKET_STREAMCUE, 0xc);
     BtlSoundThreeCueWork* work;
 
     packet->updateFunc = btlSoundUpdateStreamCuePacket;
@@ -1153,7 +1155,7 @@ u32 btlSoundUpdateUnitCuePacket(void* workData)
 // FUN_002dd830
 BtlPacket* btlSoundCreateUnitCuePacket(BtlUnit* unit, u16 a, u16 b, u16 c)
 {
-    BtlPacket* packet = btlPacketCreate(0x908, 0xc);
+    BtlPacket* packet = btlPacketCreate(BTLSOUND_PACKET_UNITCUE, 0xc);
     BtlSoundUnitCueWork* work;
 
     packet->updateFunc = btlSoundUpdateUnitCuePacket;
@@ -1183,7 +1185,7 @@ BtlPacket* btlSoundCreateSetCueFlag20Packet(BtlUnit* unit)
 {
   BtlPacket* packet;
 
-  packet = btlPacketCreate(0x909, 4);
+  packet = btlPacketCreate(BTLSOUND_PACKET_SETCUEFLAG20, 4);
   packet->updateFunc = btlSoundUpdateSetCueFlag20Packet;
   *(BtlUnit**)packet->workData = unit;
   return packet;
@@ -1200,7 +1202,7 @@ u32 btlSoundUpdateClearCueFlag20Packet(void* workData)
     Model* model;
 
     unit = *work;
-    if ((unit->flags2 & 2) != 0)
+    if ((unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0)
     {
         model = unit->mdl;
         model->runtimeData.cueState.owner.flags &= 0xffdf;
@@ -1214,7 +1216,7 @@ BtlPacket* btlSoundCreateClearCueFlag20Packet(BtlUnit* unit)
 {
   BtlPacket* packet;
 
-  packet = btlPacketCreate(0x90a, 4);
+  packet = btlPacketCreate(BTLSOUND_PACKET_CLEARCUEFLAG20, 4);
   packet->updateFunc = btlSoundUpdateClearCueFlag20Packet;
   *(BtlUnit**)packet->workData = unit;
   return packet;
@@ -1304,31 +1306,31 @@ u32 btlVoiceIsFirstPersonaSummonVoicePending(u16 charId)
 
     switch (charId)
     {
-    case 1:
+    case PC_HERO:
         result = 0;
         break;
-    case 2:
+    case PC_YUKARI:
         result = datGetFlag(FLG_BTL_FIRST_VOICE_YUKARI) == 0;
         break;
-    case 3:
+    case PC_AIGIS:
         result = datGetFlag(FLG_BTL_FIRST_VOICE_AIGIS) == 0;
         break;
-    case 4:
+    case PC_MITSURU:
         result = datGetFlag(FLG_BTL_FIRST_VOICE_MITSURU) == 0;
         break;
-    case 5:
+    case PC_JUNPEI:
         result = datGetFlag(FLG_BTL_FIRST_VOICE_JUNPEI) == 0;
         break;
-    case 7:
+    case PC_AKIHIKO:
         result = datGetFlag(FLG_BTL_FIRST_VOICE_AKIHIKO) == 0;
         break;
-    case 8:
+    case PC_KEN:
         result = datGetFlag(FLG_BTL_FIRST_VOICE_KEN) == 0;
         break;
-    case 9:
+    case PC_SHINJIRO_OR_METIS:
         result = datGetFlag(FLG_BTL_FIRST_VOICE_SHINJIRO_OR_METIS) == 0;
         break;
-    case 10:
+    case PC_KOROMARU:
         result = datGetFlag(FLG_BTL_FIRST_VOICE_KOROMARU) == 0;
         break;
     default:
@@ -1682,7 +1684,7 @@ u32 btlVoiceSelectWin(BtlAction* action)
     {
         switch (action->unit->charId)
         {
-        case 2:
+        case PC_YUKARI:
             if (gBtlCharEventFlagIds[PC_YUKARI] == -1)
             {
                 flagSet = 0;
@@ -1692,7 +1694,7 @@ u32 btlVoiceSelectWin(BtlAction* action)
                 flagSet = datGetFlag(gBtlCharEventFlagIds[PC_YUKARI]);
             }
             return (flagSet != 0) ? 0x9f : 0x9c;
-        case 3:
+        case PC_AIGIS:
             if (gBtlCharEventFlagIds[PC_AIGIS] == -1)
             {
                 flagSet = 0;
@@ -1702,7 +1704,7 @@ u32 btlVoiceSelectWin(BtlAction* action)
                 flagSet = datGetFlag(gBtlCharEventFlagIds[PC_AIGIS]);
             }
             return (flagSet != 0) ? 0xf0 : 0xed;
-        case 4:
+        case PC_MITSURU:
             if (gBtlCharEventFlagIds[PC_MITSURU] == -1)
             {
                 flagSet = 0;
@@ -1712,7 +1714,7 @@ u32 btlVoiceSelectWin(BtlAction* action)
                 flagSet = datGetFlag(gBtlCharEventFlagIds[PC_MITSURU]);
             }
             return (flagSet != 0) ? 0x155 : 0x152;
-        case 5:
+        case PC_JUNPEI:
             if (gBtlCharEventFlagIds[PC_JUNPEI] == -1)
             {
                 flagSet = 0;
@@ -1722,7 +1724,7 @@ u32 btlVoiceSelectWin(BtlAction* action)
                 flagSet = datGetFlag(gBtlCharEventFlagIds[PC_JUNPEI]);
             }
             return (flagSet != 0) ? 0x19e : 0x19b;
-        case 7:
+        case PC_AKIHIKO:
             if (gBtlCharEventFlagIds[PC_AKIHIKO] == -1)
             {
                 flagSet = 0;
@@ -1732,7 +1734,7 @@ u32 btlVoiceSelectWin(BtlAction* action)
                 flagSet = datGetFlag(gBtlCharEventFlagIds[PC_AKIHIKO]);
             }
             return (flagSet != 0) ? 0x1e7 : 0x1e4;
-        case 8:
+        case PC_KEN:
             if (gBtlCharEventFlagIds[PC_KEN] == -1)
             {
                 flagSet = 0;
@@ -1742,7 +1744,7 @@ u32 btlVoiceSelectWin(BtlAction* action)
                 flagSet = datGetFlag(gBtlCharEventFlagIds[PC_KEN]);
             }
             return (flagSet != 0) ? 0x230 : 0x22d;
-        case 9:
+        case PC_SHINJIRO_OR_METIS:
             if (datGetScenarioMode() == 0)
             {
                 if (gBtlCharEventFlagIds[PC_SHINJIRO_OR_METIS] != -1)
@@ -1756,7 +1758,7 @@ u32 btlVoiceSelectWin(BtlAction* action)
                 datGetFlag(gBtlCharEventFlagIds[PC_SHINJIRO_OR_METIS]);
             }
             return 0x467;
-        case 10:
+        case PC_KOROMARU:
             if (gBtlCharEventFlagIds[PC_KOROMARU] == -1)
             {
                 flagSet = 0;
@@ -1772,7 +1774,7 @@ u32 btlVoiceSelectWin(BtlAction* action)
     {
         switch (action->unit->charId)
         {
-        case 2:
+        case PC_YUKARI:
             if (gBtlCharEventFlagIds[PC_YUKARI] == -1)
             {
                 flagSet = 0;
@@ -1782,7 +1784,7 @@ u32 btlVoiceSelectWin(BtlAction* action)
                 flagSet = datGetFlag(gBtlCharEventFlagIds[PC_YUKARI]);
             }
             return (flagSet != 0) ? 0xa0 : 0x9d;
-        case 3:
+        case PC_AIGIS:
             if (gBtlCharEventFlagIds[PC_AIGIS] == -1)
             {
                 flagSet = 0;
@@ -1792,7 +1794,7 @@ u32 btlVoiceSelectWin(BtlAction* action)
                 flagSet = datGetFlag(gBtlCharEventFlagIds[PC_AIGIS]);
             }
             return (flagSet != 0) ? 0xf1 : 0xee;
-        case 4:
+        case PC_MITSURU:
             if (gBtlCharEventFlagIds[PC_MITSURU] == -1)
             {
                 flagSet = 0;
@@ -1802,7 +1804,7 @@ u32 btlVoiceSelectWin(BtlAction* action)
                 flagSet = datGetFlag(gBtlCharEventFlagIds[PC_MITSURU]);
             }
             return (flagSet != 0) ? 0x156 : 0x153;
-        case 5:
+        case PC_JUNPEI:
             if (gBtlCharEventFlagIds[PC_JUNPEI] == -1)
             {
                 flagSet = 0;
@@ -1812,7 +1814,7 @@ u32 btlVoiceSelectWin(BtlAction* action)
                 flagSet = datGetFlag(gBtlCharEventFlagIds[PC_JUNPEI]);
             }
             return (flagSet != 0) ? 0x19f : 0x19c;
-        case 7:
+        case PC_AKIHIKO:
             if (gBtlCharEventFlagIds[PC_AKIHIKO] == -1)
             {
                 flagSet = 0;
@@ -1822,7 +1824,7 @@ u32 btlVoiceSelectWin(BtlAction* action)
                 flagSet = datGetFlag(gBtlCharEventFlagIds[PC_AKIHIKO]);
             }
             return (flagSet != 0) ? 0x1e8 : 0x1e5;
-        case 8:
+        case PC_KEN:
             if (gBtlCharEventFlagIds[PC_KEN] == -1)
             {
                 flagSet = 0;
@@ -1832,7 +1834,7 @@ u32 btlVoiceSelectWin(BtlAction* action)
                 flagSet = datGetFlag(gBtlCharEventFlagIds[PC_KEN]);
             }
             return (flagSet != 0) ? 0x231 : 0x22e;
-        case 9:
+        case PC_SHINJIRO_OR_METIS:
             if (datGetScenarioMode() == 0)
             {
                 if (gBtlCharEventFlagIds[PC_SHINJIRO_OR_METIS] != -1)
@@ -1846,7 +1848,7 @@ u32 btlVoiceSelectWin(BtlAction* action)
                 datGetFlag(gBtlCharEventFlagIds[PC_SHINJIRO_OR_METIS]);
             }
             return 0x468;
-        case 10:
+        case PC_KOROMARU:
             if (gBtlCharEventFlagIds[PC_KOROMARU] == -1)
             {
                 flagSet = 0;
@@ -1862,7 +1864,7 @@ u32 btlVoiceSelectWin(BtlAction* action)
     {
         switch (action->unit->charId)
         {
-        case 2:
+        case PC_YUKARI:
             if (gBtlCharEventFlagIds[PC_YUKARI] == -1)
             {
                 flagSet = 0;
@@ -1872,7 +1874,7 @@ u32 btlVoiceSelectWin(BtlAction* action)
                 flagSet = datGetFlag(gBtlCharEventFlagIds[PC_YUKARI]);
             }
             return (flagSet != 0) ? 0xa1 : 0x9e;
-        case 3:
+        case PC_AIGIS:
             if (gBtlCharEventFlagIds[PC_AIGIS] == -1)
             {
                 flagSet = 0;
@@ -1882,7 +1884,7 @@ u32 btlVoiceSelectWin(BtlAction* action)
                 flagSet = datGetFlag(gBtlCharEventFlagIds[PC_AIGIS]);
             }
             return (flagSet != 0) ? 0xf2 : 0xef;
-        case 4:
+        case PC_MITSURU:
             if (gBtlCharEventFlagIds[PC_MITSURU] == -1)
             {
                 flagSet = 0;
@@ -1892,7 +1894,7 @@ u32 btlVoiceSelectWin(BtlAction* action)
                 flagSet = datGetFlag(gBtlCharEventFlagIds[PC_MITSURU]);
             }
             return (flagSet != 0) ? 0x157 : 0x154;
-        case 5:
+        case PC_JUNPEI:
             if (gBtlCharEventFlagIds[PC_JUNPEI] == -1)
             {
                 flagSet = 0;
@@ -1902,7 +1904,7 @@ u32 btlVoiceSelectWin(BtlAction* action)
                 flagSet = datGetFlag(gBtlCharEventFlagIds[PC_JUNPEI]);
             }
             return (flagSet != 0) ? 0x1a0 : 0x19d;
-        case 7:
+        case PC_AKIHIKO:
             if (gBtlCharEventFlagIds[PC_AKIHIKO] == -1)
             {
                 flagSet = 0;
@@ -1912,7 +1914,7 @@ u32 btlVoiceSelectWin(BtlAction* action)
                 flagSet = datGetFlag(gBtlCharEventFlagIds[PC_AKIHIKO]);
             }
             return (flagSet != 0) ? 0x1e9 : 0x1e6;
-        case 8:
+        case PC_KEN:
             if (gBtlCharEventFlagIds[PC_KEN] == -1)
             {
                 flagSet = 0;
@@ -1922,7 +1924,7 @@ u32 btlVoiceSelectWin(BtlAction* action)
                 flagSet = datGetFlag(gBtlCharEventFlagIds[PC_KEN]);
             }
             return (flagSet != 0) ? 0x232 : 0x22f;
-        case 9:
+        case PC_SHINJIRO_OR_METIS:
             if (datGetScenarioMode() == 0)
             {
                 if (gBtlCharEventFlagIds[PC_SHINJIRO_OR_METIS] != -1)
@@ -1936,7 +1938,7 @@ u32 btlVoiceSelectWin(BtlAction* action)
                 datGetFlag(gBtlCharEventFlagIds[PC_SHINJIRO_OR_METIS]);
             }
             return 0x469;
-        case 10:
+        case PC_KOROMARU:
             if (gBtlCharEventFlagIds[PC_KOROMARU] == -1)
             {
                 flagSet = 0;
@@ -2089,7 +2091,7 @@ u32 btlVoiceSelectOneMore(BtlAction* action)
     count = 0;
     for (unit = gBtl->unitLists[UNIT_GENUS_PC].head; unit != NULL; unit = unit->next)
     {
-        if (datCalcIsDead(unit->datUnit, 0) == 0 && datCalcChkBadStatus(unit->datUnit, 0x180375) == 0 && unit->charId != 1)
+        if (datCalcIsDead(unit->datUnit, 0) == 0 && datCalcChkBadStatus(unit->datUnit, 0x180375) == 0 && unit->charId != PC_HERO)
         {
             candidates[count] = unit;
             count++;
@@ -2107,22 +2109,22 @@ u32 btlVoiceSelectOneMore(BtlAction* action)
     }
     switch (action->unit->charId)
     {
-    case 1:
+    case PC_HERO:
         switch (partner->charId)
         {
-        case 2:
+        case PC_YUKARI:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0xb1 : 0xb2;
-        case 3:
+        case PC_AIGIS:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x10f : 0x110;
-        case 4:
+        case PC_MITSURU:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x167 : 0x168;
-        case 5:
+        case PC_JUNPEI:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x1b0 : 0x1b1;
-        case 7:
+        case PC_AKIHIKO:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x1f9 : 0x1fa;
-        case 8:
+        case PC_KEN:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x242 : 0x243;
-        case 9:
+        case PC_SHINJIRO_OR_METIS:
             if (datGetScenarioMode() == 0)
             {
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x283 : 0x284;
@@ -2131,26 +2133,26 @@ u32 btlVoiceSelectOneMore(BtlAction* action)
             {
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x47e : 0x47f;
             }
-        case 10:
+        case PC_KOROMARU:
             return 0xffffffff;
         }
         break;
-    case 2:
+    case PC_YUKARI:
         switch (partner->charId)
         {
-        case 2:
+        case PC_YUKARI:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0xb3 : 0xb4;
-        case 3:
+        case PC_AIGIS:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x111 : 0x112;
-        case 4:
+        case PC_MITSURU:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x169 : 0x16a;
-        case 5:
+        case PC_JUNPEI:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x1b2 : 0x1b3;
-        case 7:
+        case PC_AKIHIKO:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x1fb : 0x1fc;
-        case 8:
+        case PC_KEN:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x244 : 0x245;
-        case 9:
+        case PC_SHINJIRO_OR_METIS:
             if (datGetScenarioMode() == 0)
             {
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x285 : 0x286;
@@ -2159,26 +2161,26 @@ u32 btlVoiceSelectOneMore(BtlAction* action)
             {
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x480 : 0x481;
             }
-        case 10:
+        case PC_KOROMARU:
             return 0xffffffff;
         }
         break;
-    case 3:
+    case PC_AIGIS:
         switch (partner->charId)
         {
-        case 2:
+        case PC_YUKARI:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0xb5 : 0xb6;
-        case 3:
+        case PC_AIGIS:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x113 : 0x114;
-        case 4:
+        case PC_MITSURU:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x16b : 0x16c;
-        case 5:
+        case PC_JUNPEI:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x1b4 : 0x1b5;
-        case 7:
+        case PC_AKIHIKO:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x1fd : 0x1fe;
-        case 8:
+        case PC_KEN:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x246 : 0x247;
-        case 9:
+        case PC_SHINJIRO_OR_METIS:
             if (datGetScenarioMode() == 0)
             {
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x287 : 0x288;
@@ -2187,26 +2189,26 @@ u32 btlVoiceSelectOneMore(BtlAction* action)
             {
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x482 : 0x483;
             }
-        case 10:
+        case PC_KOROMARU:
             return 0xffffffff;
         }
         break;
-    case 4:
+    case PC_MITSURU:
         switch (partner->charId)
         {
-        case 2:
+        case PC_YUKARI:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0xb7 : 0xb8;
-        case 3:
+        case PC_AIGIS:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x115 : 0x116;
-        case 4:
+        case PC_MITSURU:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x16d : 0x16e;
-        case 5:
+        case PC_JUNPEI:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x1b6 : 0x1b7;
-        case 7:
+        case PC_AKIHIKO:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x1ff : 0x200;
-        case 8:
+        case PC_KEN:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x248 : 0x249;
-        case 9:
+        case PC_SHINJIRO_OR_METIS:
             if (datGetScenarioMode() == 0)
             {
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x289 : 0x28a;
@@ -2215,26 +2217,26 @@ u32 btlVoiceSelectOneMore(BtlAction* action)
             {
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x484 : 0x485;
             }
-        case 10:
+        case PC_KOROMARU:
             return 0xffffffff;
         }
         break;
-    case 5:
+    case PC_JUNPEI:
         switch (partner->charId)
         {
-        case 2:
+        case PC_YUKARI:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0xb9 : 0xba;
-        case 3:
+        case PC_AIGIS:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x117 : 0x118;
-        case 4:
+        case PC_MITSURU:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x16f : 0x170;
-        case 5:
+        case PC_JUNPEI:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x1b8 : 0x1b9;
-        case 7:
+        case PC_AKIHIKO:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x201 : 0x202;
-        case 8:
+        case PC_KEN:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x24a : 0x24b;
-        case 9:
+        case PC_SHINJIRO_OR_METIS:
             if (datGetScenarioMode() == 0)
             {
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x28b : 0x28c;
@@ -2243,26 +2245,26 @@ u32 btlVoiceSelectOneMore(BtlAction* action)
             {
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x486 : 0x487;
             }
-        case 10:
+        case PC_KOROMARU:
             return 0xffffffff;
         }
         break;
-    case 7:
+    case PC_AKIHIKO:
         switch (partner->charId)
         {
-        case 2:
+        case PC_YUKARI:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0xbb : 0xbc;
-        case 3:
+        case PC_AIGIS:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x119 : 0x11a;
-        case 4:
+        case PC_MITSURU:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x171 : 0x172;
-        case 5:
+        case PC_JUNPEI:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x1ba : 0x1bb;
-        case 7:
+        case PC_AKIHIKO:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x203 : 0x204;
-        case 8:
+        case PC_KEN:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x24c : 0x24d;
-        case 9:
+        case PC_SHINJIRO_OR_METIS:
             if (datGetScenarioMode() == 0)
             {
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x28d : 0x28e;
@@ -2271,26 +2273,26 @@ u32 btlVoiceSelectOneMore(BtlAction* action)
             {
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x488 : 0x489;
             }
-        case 10:
+        case PC_KOROMARU:
             return 0xffffffff;
         }
         break;
-    case 8:
+    case PC_KEN:
         switch (partner->charId)
         {
-        case 2:
+        case PC_YUKARI:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0xbd : 0xbe;
-        case 3:
+        case PC_AIGIS:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x11b : 0x11c;
-        case 4:
+        case PC_MITSURU:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x173 : 0x174;
-        case 5:
+        case PC_JUNPEI:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x1bc : 0x1bd;
-        case 7:
+        case PC_AKIHIKO:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x205 : 0x206;
-        case 8:
+        case PC_KEN:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x24e : 0x24f;
-        case 9:
+        case PC_SHINJIRO_OR_METIS:
             if (datGetScenarioMode() == 0)
             {
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x28f : 0x290;
@@ -2299,28 +2301,28 @@ u32 btlVoiceSelectOneMore(BtlAction* action)
             {
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x488 : 0x489;
             }
-        case 10:
+        case PC_KOROMARU:
             return 0xffffffff;
         }
         break;
-    case 9:
+    case PC_SHINJIRO_OR_METIS:
         if (datGetScenarioMode() == 0)
         {
             switch (partner->charId)
             {
-            case 2:
+            case PC_YUKARI:
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0xbf : 0xc0;
-            case 3:
+            case PC_AIGIS:
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x11d : 0x11e;
-            case 4:
+            case PC_MITSURU:
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x175 : 0x176;
-            case 5:
+            case PC_JUNPEI:
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x1be : 0x1bf;
-            case 7:
+            case PC_AKIHIKO:
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x207 : 0x208;
-            case 8:
+            case PC_KEN:
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x250 : 0x251;
-            case 9:
+            case PC_SHINJIRO_OR_METIS:
                 if (datGetScenarioMode() == 0)
                 {
                     return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x291 : 0x292;
@@ -2329,7 +2331,7 @@ u32 btlVoiceSelectOneMore(BtlAction* action)
                 {
                     return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x48a : 0x48b;
                 }
-            case 10:
+            case PC_KOROMARU:
                 return 0xffffffff;
             }
         }
@@ -2337,19 +2339,19 @@ u32 btlVoiceSelectOneMore(BtlAction* action)
         {
             switch (partner->charId)
             {
-            case 2:
+            case PC_YUKARI:
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0xc3 : 0xc4;
-            case 3:
+            case PC_AIGIS:
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x121 : 0x122;
-            case 4:
+            case PC_MITSURU:
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x179 : 0x17a;
-            case 5:
+            case PC_JUNPEI:
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x1c2 : 0x1c3;
-            case 7:
+            case PC_AKIHIKO:
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x20b : 0x20c;
-            case 8:
+            case PC_KEN:
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x254 : 0x255;
-            case 9:
+            case PC_SHINJIRO_OR_METIS:
                 if (datGetScenarioMode() == 0)
                 {
                     return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x295 : 0x296;
@@ -2358,27 +2360,27 @@ u32 btlVoiceSelectOneMore(BtlAction* action)
                 {
                     return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x480 : 0x481;
                 }
-            case 10:
+            case PC_KOROMARU:
                 return 0xffffffff;
             }
         }
         break;
-    case 10:
+    case PC_KOROMARU:
         switch (partner->charId)
         {
-        case 2:
+        case PC_YUKARI:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0xc1 : 0xc2;
-        case 3:
+        case PC_AIGIS:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x11f : 0x120;
-        case 4:
+        case PC_MITSURU:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x177 : 0x178;
-        case 5:
+        case PC_JUNPEI:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x1c0 : 0x1c1;
-        case 7:
+        case PC_AKIHIKO:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x209 : 0x20a;
-        case 8:
+        case PC_KEN:
             return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x252 : 0x253;
-        case 9:
+        case PC_SHINJIRO_OR_METIS:
             if (datGetScenarioMode() == 0)
             {
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x293 : 0x294;
@@ -2387,7 +2389,7 @@ u32 btlVoiceSelectOneMore(BtlAction* action)
             {
                 return datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x48c : 0x48d;
             }
-        case 10:
+        case PC_KOROMARU:
             return 0xffffffff;
         }
         break;
@@ -2412,36 +2414,36 @@ u32 btlVoiceSelectAttackStart(BtlAction* action)
     {
         switch (unit->charId)
         {
-        case 2:
-            result = (u32)datCalcRand(100) >= 0x32 ? 0xd7 : 0xd8;
+        case PC_YUKARI:
+            result = (u32)datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0xd7 : 0xd8;
             break;
-        case 3:
-            result = (u32)datCalcRand(100) >= 0x32 ? 0x135 : 0x136;
+        case PC_AIGIS:
+            result = (u32)datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x135 : 0x136;
             break;
-        case 4:
-            result = (u32)datCalcRand(100) >= 0x32 ? 0x18d : 0x18e;
+        case PC_MITSURU:
+            result = (u32)datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x18d : 0x18e;
             break;
-        case 5:
-            result = (u32)datCalcRand(100) >= 0x32 ? 0x1d6 : 0x1d7;
+        case PC_JUNPEI:
+            result = (u32)datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x1d6 : 0x1d7;
             break;
-        case 7:
-            result = (u32)datCalcRand(100) >= 0x32 ? 0x21f : 0x220;
+        case PC_AKIHIKO:
+            result = (u32)datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x21f : 0x220;
             break;
-        case 8:
-            result = (u32)datCalcRand(100) >= 0x32 ? 0x268 : 0x269;
+        case PC_KEN:
+            result = (u32)datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x268 : 0x269;
             break;
-        case 9:
+        case PC_SHINJIRO_OR_METIS:
             if (datGetScenarioMode() == 0)
             {
-                result = (u32)datCalcRand(100) >= 0x32 ? 0x2a9 : 0x2aa;
+                result = (u32)datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x2a9 : 0x2aa;
             }
             else
             {
-                datCalcRand(100);
+                datCalcRand(DATCALC_RAND_PERCENT);
                 result = 0x4a3;
             }
             break;
-        case 10:
+        case PC_KOROMARU:
             result = 0xffffffff;
             break;
         default:
@@ -2466,28 +2468,28 @@ u32 btlVoiceSelectTacticLost(BtlAction* action)
     result = 0xffffffff;
   } else {
     switch (unit->charId) {
-    case 2:
+    case PC_YUKARI:
       result = 0xd9;
       break;
-    case 3:
+    case PC_AIGIS:
       result = 0x146;
       break;
-    case 4:
+    case PC_MITSURU:
       result = 399;
       break;
-    case 5:
+    case PC_JUNPEI:
       result = 0x1d8;
       break;
-    case 7:
+    case PC_AKIHIKO:
       result = 0x221;
       break;
-    case 8:
+    case PC_KEN:
       result = 0x26a;
       break;
-    case 9:
+    case PC_SHINJIRO_OR_METIS:
       result = datGetScenarioMode() != 0 ? 0x4b2 : 0x2ab;
       break;
-    case 10:
+    case PC_KOROMARU:
       result = 0xffffffff;
       break;
     default:
@@ -2602,7 +2604,7 @@ s32 btlVoiceSelectPersonaSummon(BtlAction* action, s32 skillId)
         }
         switch (action->unit->charId)
         {
-        case 2:
+        case PC_YUKARI:
             if (datGetFlag(FLG_BTL_FIRST_VOICE_YUKARI) == 0)
             {
                 datSetFlag(FLG_BTL_FIRST_VOICE_YUKARI, 1);
@@ -2625,7 +2627,7 @@ s32 btlVoiceSelectPersonaSummon(BtlAction* action, s32 skillId)
                 return 0xa9;
             }
             return 0xaa;
-        case 3:
+        case PC_AIGIS:
             if (datGetFlag(FLG_BTL_FIRST_VOICE_AIGIS) == 0)
             {
                 datSetFlag(FLG_BTL_FIRST_VOICE_AIGIS, 1);
@@ -2643,12 +2645,12 @@ s32 btlVoiceSelectPersonaSummon(BtlAction* action, s32 skillId)
                 }
                 return (flagSet != 0) ? 0xf8 : 0xf7;
             }
-            if (action->unit->personaUnit->charId == 0xc2)
+            if (action->unit->personaUnit->charId == PERSONA_PALLADION)
             {
                 return 0xfa;
             }
             return 0xfb;
-        case 4:
+        case PC_MITSURU:
             if (datGetFlag(FLG_BTL_FIRST_VOICE_MITSURU) == 0)
             {
                 datSetFlag(FLG_BTL_FIRST_VOICE_MITSURU, 1);
@@ -2666,12 +2668,12 @@ s32 btlVoiceSelectPersonaSummon(BtlAction* action, s32 skillId)
                 }
                 return (flagSet != 0) ? 0x15d : 0x15c;
             }
-            if (action->unit->personaUnit->charId == 0xc4)
+            if (action->unit->personaUnit->charId == PERSONA_PENTHESILEA)
             {
                 return 0x15f;
             }
             return 0x160;
-        case 5:
+        case PC_JUNPEI:
             if (datGetFlag(FLG_BTL_FIRST_VOICE_JUNPEI) == 0)
             {
                 datSetFlag(FLG_BTL_FIRST_VOICE_JUNPEI, 1);
@@ -2694,7 +2696,7 @@ s32 btlVoiceSelectPersonaSummon(BtlAction* action, s32 skillId)
                 return 0x1a8;
             }
             return 0x1a9;
-        case 7:
+        case PC_AKIHIKO:
             if (datGetFlag(FLG_BTL_FIRST_VOICE_AKIHIKO) == 0)
             {
                 datSetFlag(FLG_BTL_FIRST_VOICE_AKIHIKO, 1);
@@ -2717,7 +2719,7 @@ s32 btlVoiceSelectPersonaSummon(BtlAction* action, s32 skillId)
                 return 0x1f1;
             }
             return 0x1f2;
-        case 8:
+        case PC_KEN:
             if (datGetFlag(FLG_BTL_FIRST_VOICE_KEN) == 0)
             {
                 datSetFlag(FLG_BTL_FIRST_VOICE_KEN, 1);
@@ -2740,7 +2742,7 @@ s32 btlVoiceSelectPersonaSummon(BtlAction* action, s32 skillId)
                 return 0x23a;
             }
             return 0x23b;
-        case 9:
+        case PC_SHINJIRO_OR_METIS:
             if (datGetFlag(FLG_BTL_FIRST_VOICE_SHINJIRO_OR_METIS) == 0)
             {
                 datSetFlag(FLG_BTL_FIRST_VOICE_SHINJIRO_OR_METIS, 1);
@@ -2771,7 +2773,7 @@ s32 btlVoiceSelectPersonaSummon(BtlAction* action, s32 skillId)
                 return 0x46e;
             }
             return 0x27d;
-        case 10:
+        case PC_KOROMARU:
             if (datGetFlag(FLG_BTL_FIRST_VOICE_KOROMARU) == 0)
             {
                 datSetFlag(FLG_BTL_FIRST_VOICE_KOROMARU, 1);
@@ -2812,67 +2814,67 @@ u32 btlVoiceSelectEnemiesLeft(BtlAction* action, int unused2, int unused3)
     if (gBtl->actionList.head == action)
         return 0xffffffff;
 
-    category = btlTargetCountUnitsWithoutBadStatus(2, UNIT_BADSTATUS_DEAD) & 0xffff;
+    category = btlTargetCountUnitsWithoutBadStatus(UNIT_GENUS_MASK_EC, UNIT_BADSTATUS_DEAD) & 0xffff;
     switch (category)
     {
     case 4:
         switch (action->unit->charId)
         {
-        case 2: return 0xc5;
-        case 3: return 0x123;
-        case 4: return 0x17b;
-        case 5: return 0x1c4;
-        case 7: return 0x20d;
-        case 8: return 0x256;
-        case 9:
+        case PC_YUKARI: return 0xc5;
+        case PC_AIGIS: return 0x123;
+        case PC_MITSURU: return 0x17b;
+        case PC_JUNPEI: return 0x1c4;
+        case PC_AKIHIKO: return 0x20d;
+        case PC_KEN: return 0x256;
+        case PC_SHINJIRO_OR_METIS:
             if (datGetScenarioMode() != 0) return 0x490;
             return 0x297;
-        case 10: return 0xffffffff;
+        case PC_KOROMARU: return 0xffffffff;
         }
         break;
     case 3:
         switch (action->unit->charId)
         {
-        case 2: return 0xc6;
-        case 3: return 0x124;
-        case 4: return 0x17c;
-        case 5: return 0x1c5;
-        case 7: return 0x20e;
-        case 8: return 0x257;
-        case 9:
+        case PC_YUKARI: return 0xc6;
+        case PC_AIGIS: return 0x124;
+        case PC_MITSURU: return 0x17c;
+        case PC_JUNPEI: return 0x1c5;
+        case PC_AKIHIKO: return 0x20e;
+        case PC_KEN: return 0x257;
+        case PC_SHINJIRO_OR_METIS:
             if (datGetScenarioMode() != 0) return 0x491;
             return 0x298;
-        case 10: return 0xffffffff;
+        case PC_KOROMARU: return 0xffffffff;
         }
         break;
     case 2:
         switch (action->unit->charId)
         {
-        case 2: return 0xc7;
-        case 3: return 0x125;
-        case 4: return 0x17d;
-        case 5: return 0x1c6;
-        case 7: return 0x20f;
-        case 8: return 0x258;
-        case 9:
+        case PC_YUKARI: return 0xc7;
+        case PC_AIGIS: return 0x125;
+        case PC_MITSURU: return 0x17d;
+        case PC_JUNPEI: return 0x1c6;
+        case PC_AKIHIKO: return 0x20f;
+        case PC_KEN: return 0x258;
+        case PC_SHINJIRO_OR_METIS:
             if (datGetScenarioMode() != 0) return 0x492;
             return 0x299;
-        case 10: return 0xffffffff;
+        case PC_KOROMARU: return 0xffffffff;
         }
         break;
     case 1:
         switch (action->unit->charId)
         {
-        case 2: return 0xc8;
-        case 3: return 0x126;
-        case 4: return 0x17e;
-        case 5: return 0x1c7;
-        case 7: return 0x210;
-        case 8: return 0x259;
-        case 9:
+        case PC_YUKARI: return 0xc8;
+        case PC_AIGIS: return 0x126;
+        case PC_MITSURU: return 0x17e;
+        case PC_JUNPEI: return 0x1c7;
+        case PC_AKIHIKO: return 0x210;
+        case PC_KEN: return 0x259;
+        case PC_SHINJIRO_OR_METIS:
             if (datGetScenarioMode() != 0) return 0x493;
             return 0x29a;
-        case 10: return 0xffffffff;
+        case PC_KOROMARU: return 0xffffffff;
         }
         break;
     }
@@ -2896,41 +2898,41 @@ u32 btlVoiceSelectHitLanded(BtlAction* action)
   }
 
   switch (action->unit->charId) {
-  case 2:
-    roll = datCalcRand(100);
+  case PC_YUKARI:
+    roll = datCalcRand(DATCALC_RAND_PERCENT);
     soundId = roll >= 0x32 ? 0xd5 : 0xd6;
     break;
-  case 3:
-    roll = datCalcRand(100);
+  case PC_AIGIS:
+    roll = datCalcRand(DATCALC_RAND_PERCENT);
     soundId = roll >= 0x32 ? 0x133 : 0x134;
     break;
-  case 4:
-    roll = datCalcRand(100);
+  case PC_MITSURU:
+    roll = datCalcRand(DATCALC_RAND_PERCENT);
     soundId = roll >= 0x32 ? 0x18b : 0x18c;
     break;
-  case 5:
-    roll = datCalcRand(100);
+  case PC_JUNPEI:
+    roll = datCalcRand(DATCALC_RAND_PERCENT);
     soundId = roll >= 0x32 ? 0x1d4 : 0x1d5;
     break;
-  case 7:
-    roll = datCalcRand(100);
+  case PC_AKIHIKO:
+    roll = datCalcRand(DATCALC_RAND_PERCENT);
     soundId = roll >= 0x32 ? 0x21d : 0x21e;
     break;
-  case 8:
-    roll = datCalcRand(100);
+  case PC_KEN:
+    roll = datCalcRand(DATCALC_RAND_PERCENT);
     soundId = roll >= 0x32 ? 0x266 : 0x267;
     break;
-  case 9:
+  case PC_SHINJIRO_OR_METIS:
     flagSet = datGetScenarioMode();
     if (flagSet == 0) {
-      roll = datCalcRand(100);
+      roll = datCalcRand(DATCALC_RAND_PERCENT);
       soundId = roll >= 0x32 ? 0x2a7 : 0x2a8;
     } else {
-      roll = datCalcRand(100);
+      roll = datCalcRand(DATCALC_RAND_PERCENT);
       soundId = roll >= 0x32 ? 0x4a0 : 0x4a1;
     }
     break;
-  case 10:
+  case PC_KOROMARU:
     soundId = 0xffffffff;
     break;
   default:
@@ -2955,253 +2957,253 @@ u32 btlVoiceSelectHitBlocked(BtlAction* action, u32 value)
 
     switch (value)
     {
-        case 0:
+        case ELEMENT_SLASH:
             switch (unit->charId)
             {
-            case 2:
+            case PC_YUKARI:
                 return 0xcb;
-            case 3:
+            case PC_AIGIS:
                 return 0x129;
-            case 4:
+            case PC_MITSURU:
                 return 0x181;
-            case 5:
+            case PC_JUNPEI:
                 return 0x1ca;
-            case 7:
+            case PC_AKIHIKO:
                 return 0x213;
-            case 8:
+            case PC_KEN:
                 return 0x25c;
-            case 9:
+            case PC_SHINJIRO_OR_METIS:
                 if (datGetScenarioMode() != SCENARIO_MODE_JOURNEY)
                 {
                     return 0x496;
                 }
                 return 0x29d;
-            case 10:
+            case PC_KOROMARU:
                 return 0xffffffff;
             }
             break;
-        case 1:
+        case ELEMENT_STRIKE:
             switch (unit->charId)
             {
-            case 2:
+            case PC_YUKARI:
                 return 0xcc;
-            case 3:
+            case PC_AIGIS:
                 return 0x12a;
-            case 4:
+            case PC_MITSURU:
                 return 0x182;
-            case 5:
+            case PC_JUNPEI:
                 return 0x1cb;
-            case 7:
+            case PC_AKIHIKO:
                 return 0x214;
-            case 8:
+            case PC_KEN:
                 return 0x25d;
-            case 9:
+            case PC_SHINJIRO_OR_METIS:
                 if (datGetScenarioMode() != SCENARIO_MODE_JOURNEY)
                 {
                     return 0x497;
                 }
                 return 0x29e;
-            case 10:
+            case PC_KOROMARU:
                 return 0xffffffff;
             }
             break;
-        case 2:
+        case ELEMENT_PIERCE:
             switch (unit->charId)
             {
-            case 2:
+            case PC_YUKARI:
                 return 0xcd;
-            case 3:
+            case PC_AIGIS:
                 return 0x12b;
-            case 4:
+            case PC_MITSURU:
                 return 0x183;
-            case 5:
+            case PC_JUNPEI:
                 return 0x1cc;
-            case 7:
+            case PC_AKIHIKO:
                 return 0x215;
-            case 8:
+            case PC_KEN:
                 return 0x25e;
-            case 9:
+            case PC_SHINJIRO_OR_METIS:
                 if (datGetScenarioMode() != SCENARIO_MODE_JOURNEY)
                 {
                     return 0x498;
                 }
                 return 0x29f;
-            case 10:
+            case PC_KOROMARU:
                 return 0xffffffff;
             }
             break;
-        case 3:
+        case ELEMENT_FIRE:
             switch (unit->charId)
             {
-            case 2:
+            case PC_YUKARI:
                 return 0xce;
-            case 3:
+            case PC_AIGIS:
                 return 0x12c;
-            case 4:
+            case PC_MITSURU:
                 return 0x184;
-            case 5:
+            case PC_JUNPEI:
                 return 0x1cd;
-            case 7:
+            case PC_AKIHIKO:
                 return 0x216;
-            case 8:
+            case PC_KEN:
                 return 0x25f;
-            case 9:
+            case PC_SHINJIRO_OR_METIS:
                 if (datGetScenarioMode() != SCENARIO_MODE_JOURNEY)
                 {
                     return 0x499;
                 }
                 return 0x2a0;
-            case 10:
+            case PC_KOROMARU:
                 return 0xffffffff;
             }
             break;
-        case 4:
+        case ELEMENT_ICE:
             switch (unit->charId)
             {
-            case 2:
+            case PC_YUKARI:
                 return 0xcf;
-            case 3:
+            case PC_AIGIS:
                 return 0x12d;
-            case 4:
+            case PC_MITSURU:
                 return 0x185;
-            case 5:
+            case PC_JUNPEI:
                 return 0x1ce;
-            case 7:
+            case PC_AKIHIKO:
                 return 0x217;
-            case 8:
+            case PC_KEN:
                 return 0x260;
-            case 9:
+            case PC_SHINJIRO_OR_METIS:
                 if (datGetScenarioMode() != SCENARIO_MODE_JOURNEY)
                 {
                     return 0x49a;
                 }
                 return 0x2a1;
-            case 10:
+            case PC_KOROMARU:
                 return 0xffffffff;
             }
             break;
-        case 5:
+        case ELEMENT_ELEC:
             switch (unit->charId)
             {
-            case 2:
+            case PC_YUKARI:
                 return 0xd1;
-            case 3:
+            case PC_AIGIS:
                 return 0x12f;
-            case 4:
+            case PC_MITSURU:
                 return 0x187;
-            case 5:
+            case PC_JUNPEI:
                 return 0x1d0;
-            case 7:
+            case PC_AKIHIKO:
                 return 0x219;
-            case 8:
+            case PC_KEN:
                 return 0x262;
-            case 9:
+            case PC_SHINJIRO_OR_METIS:
                 if (datGetScenarioMode() != SCENARIO_MODE_JOURNEY)
                 {
                     return 0x49c;
                 }
                 return 0x2a3;
-            case 10:
+            case PC_KOROMARU:
                 return 0xffffffff;
             }
             break;
-        case 6:
+        case ELEMENT_WIND:
             switch (unit->charId)
             {
-            case 2:
+            case PC_YUKARI:
                 return 0xd0;
-            case 3:
+            case PC_AIGIS:
                 return 0x12e;
-            case 4:
+            case PC_MITSURU:
                 return 0x186;
-            case 5:
+            case PC_JUNPEI:
                 return 0x1cf;
-            case 7:
+            case PC_AKIHIKO:
                 return 0x218;
-            case 8:
+            case PC_KEN:
                 return 0x261;
-            case 9:
+            case PC_SHINJIRO_OR_METIS:
                 if (datGetScenarioMode() != SCENARIO_MODE_JOURNEY)
                 {
                     return 0x49b;
                 }
                 return 0x2a2;
-            case 10:
+            case PC_KOROMARU:
                 return 0xffffffff;
             }
             break;
-        case 7:
+        case ELEMENT_ALMIGHTY:
             switch (unit->charId)
             {
-            case 2:
+            case PC_YUKARI:
                 return 0xd4;
-            case 3:
+            case PC_AIGIS:
                 return 0x132;
-            case 4:
+            case PC_MITSURU:
                 return 0x18a;
-            case 5:
+            case PC_JUNPEI:
                 return 0x1d3;
-            case 7:
+            case PC_AKIHIKO:
                 return 0x21c;
-            case 8:
+            case PC_KEN:
                 return 0x265;
-            case 9:
+            case PC_SHINJIRO_OR_METIS:
                 if (datGetScenarioMode() != SCENARIO_MODE_JOURNEY)
                 {
                     return 0x49f;
                 }
                 return 0x2a6;
-            case 10:
+            case PC_KOROMARU:
                 return 0xffffffff;
             }
             break;
-        case 8:
+        case ELEMENT_LIGHT:
             switch (unit->charId)
             {
-            case 2:
+            case PC_YUKARI:
                 return 0xd2;
-            case 3:
+            case PC_AIGIS:
                 return 0x130;
-            case 4:
+            case PC_MITSURU:
                 return 0x188;
-            case 5:
+            case PC_JUNPEI:
                 return 0x1d1;
-            case 7:
+            case PC_AKIHIKO:
                 return 0x21a;
-            case 8:
+            case PC_KEN:
                 return 0x263;
-            case 9:
+            case PC_SHINJIRO_OR_METIS:
                 if (datGetScenarioMode() != SCENARIO_MODE_JOURNEY)
                 {
                     return 0x49d;
                 }
                 return 0x2a4;
-            case 10:
+            case PC_KOROMARU:
                 return 0xffffffff;
             }
             break;
-        case 9:
+        case ELEMENT_DARK:
             switch (unit->charId)
             {
-            case 2:
+            case PC_YUKARI:
                 return 0xd3;
-            case 3:
+            case PC_AIGIS:
                 return 0x131;
-            case 4:
+            case PC_MITSURU:
                 return 0x189;
-            case 5:
+            case PC_JUNPEI:
                 return 0x1d2;
-            case 7:
+            case PC_AKIHIKO:
                 return 0x21b;
-            case 8:
+            case PC_KEN:
                 return 0x264;
-            case 9:
+            case PC_SHINJIRO_OR_METIS:
                 if (datGetScenarioMode() != SCENARIO_MODE_JOURNEY)
                 {
                     return 0x49e;
                 }
                 return 0x2a5;
-            case 10:
+            case PC_KOROMARU:
                 return 0xffffffff;
             }
             break;
@@ -3400,28 +3402,28 @@ u32 btlVoiceSelectHealOther(BtlAction* action)
     result = 0xffffffff;
   } else {
     switch (unit->charId) {
-    case 2:
+    case PC_YUKARI:
       result = 0x9a;
       break;
-    case 3:
+    case PC_AIGIS:
       result = 0xea;
       break;
-    case 4:
+    case PC_MITSURU:
       result = 0x150;
       break;
-    case 5:
+    case PC_JUNPEI:
       result = 0x199;
       break;
-    case 7:
+    case PC_AKIHIKO:
       result = 0x1e2;
       break;
-    case 8:
+    case PC_KEN:
       result = 0x22b;
       break;
-    case 9:
+    case PC_SHINJIRO_OR_METIS:
       result = datGetScenarioMode() != 0 ? 0x465 : 0x274;
       break;
-    case 10:
+    case PC_KOROMARU:
       result = 0x2b5;
       break;
     default:
@@ -3599,28 +3601,28 @@ u32 btlVoiceSelectReinforce(BtlAction* action)
     result = 0xffffffff;
   } else {
     switch (unit->charId) {
-    case 2:
+    case PC_YUKARI:
       result = 0x95;
       break;
-    case 3:
+    case PC_AIGIS:
       result = 0xe1;
       break;
-    case 4:
+    case PC_MITSURU:
       result = 0x14b;
       break;
-    case 5:
+    case PC_JUNPEI:
       result = 0x194;
       break;
-    case 7:
+    case PC_AKIHIKO:
       result = 0x1dd;
       break;
-    case 8:
+    case PC_KEN:
       result = 0x226;
       break;
-    case 9:
+    case PC_SHINJIRO_OR_METIS:
       result = datGetScenarioMode() != 0 ? 0x460 : 0x26f;
       break;
-    case 10:
+    case PC_KOROMARU:
       result = 0x2b0;
       break;
     default:
@@ -3762,7 +3764,7 @@ u32 btlVoiceSelectChangeFormation(BtlAction* action)
   }
   count = 0;
   for (it = gBtl->actionList.tail; it != 0; it = it->prev) {
-    if ((it->activeFlags & 1) == 0) {
+    if ((it->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) == 0) {
       continue;
     }
     unit = it->unit;
@@ -3783,7 +3785,7 @@ u32 btlVoiceSelectChangeFormation(BtlAction* action)
     if (busy != 0) {
       continue;
     }
-    if (unit->charId == 10) {
+    if (unit->charId == PC_KOROMARU) {
       continue;
     }
     candidates[count & 0xffff] = it;
@@ -3813,10 +3815,10 @@ u32 btlVoiceSelectAttackMiss(BtlAction* action)
       result = 0xffffffff;
     } else {
       switch (unit->charId) {
-      case 2:
-        result = (u32)datCalcRand(100) >= 50 ? 0xd7 : 0xd8;
+      case PC_YUKARI:
+        result = (u32)datCalcRand(DATCALC_RAND_PERCENT) >= 50 ? 0xd7 : 0xd8;
         break;
-      case 3:
+      case PC_AIGIS:
         result = 0x136;
         break;
       default:
@@ -3867,38 +3869,38 @@ u32 btlVoiceSelectWait(BtlAction* action)
     }
     switch (unit->charId)
     {
-    case 2:
-        result = (u32)datCalcRand(100) >= 0x32 ? 0x443 : 0x444;
+    case PC_YUKARI:
+        result = (u32)datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x443 : 0x444;
         break;
-    case 3:
+    case PC_AIGIS:
         if (gBtlCharEventFlagIds[PC_AIGIS] == -1)
             flagResult = 0;
         else
             flagResult = datGetFlag(gBtlCharEventFlagIds[PC_AIGIS]);
         if (flagResult != 0)
-            result = (u32)datCalcRand(100) >= 0x32 ? 0x449 : 0x44a;
+            result = (u32)datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x449 : 0x44a;
         else
-            result = (u32)datCalcRand(100) >= 0x32 ? 0x447 : 0x448;
+            result = (u32)datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x447 : 0x448;
         break;
-    case 4:
-        result = (u32)datCalcRand(100) >= 0x32 ? 0x44d : 0x44e;
+    case PC_MITSURU:
+        result = (u32)datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x44d : 0x44e;
         break;
-    case 5:
-        result = (u32)datCalcRand(100) >= 0x32 ? 0x451 : 0x452;
+    case PC_JUNPEI:
+        result = (u32)datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x451 : 0x452;
         break;
-    case 7:
-        result = (u32)datCalcRand(100) >= 0x32 ? 0x453 : 0x454;
+    case PC_AKIHIKO:
+        result = (u32)datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x453 : 0x454;
         break;
-    case 8:
-        result = (u32)datCalcRand(100) >= 0x32 ? 0x459 : 0x45a;
+    case PC_KEN:
+        result = (u32)datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x459 : 0x45a;
         break;
-    case 9:
+    case PC_SHINJIRO_OR_METIS:
         if (datGetScenarioMode() == 0)
-            result = (u32)datCalcRand(100) >= 0x32 ? 0x45b : 0x45c;
+            result = (u32)datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x45b : 0x45c;
         else
-            result = (u32)datCalcRand(100) >= 0x32 ? 0x4b3 : 0x4b4;
+            result = (u32)datCalcRand(DATCALC_RAND_PERCENT) >= 0x32 ? 0x4b3 : 0x4b4;
         break;
-    case 10:
+    case PC_KOROMARU:
         result = 0xffffffff;
         break;
     default:
@@ -3937,11 +3939,11 @@ u32 btlVoiceUpdateLoadPacket(void* workData)
     }
     if (work->result != 0) {
         if (FUN_0010a720(work->result) != 0) {
-            gBtl->voicePlayback.flags |= 1;
+            gBtl->voicePlayback.flags |= BTLVOICE_PLAYBACK_PLAYING;
             return 1;
         }
     } else {
-        gBtl->voicePlayback.flags |= 1;
+        gBtl->voicePlayback.flags |= BTLVOICE_PLAYBACK_PLAYING;
         return 1;
     }
     return 0;
@@ -3952,8 +3954,8 @@ BtlPacket* btlVoiceCreateLoadPacket(void)
     BtlPacket* packet;
     BtlSoundWaitWork* work;
 
-    packet = btlPacketCreate(0xa00, 8);
-    packet->flags &= 0xfe;
+    packet = btlPacketCreate(BTLVOICE_PACKET_LOAD, 8);
+    packet->flags &= ~BTLPACKET_FLAG_AUTO_DESTROY;
     packet->updateFunc = btlVoiceUpdateLoadPacket;
     work = (BtlSoundWaitWork*)packet->workData;
     work->result = 0;
@@ -3971,12 +3973,12 @@ u32 btlVoiceUpdateRequestPacket(void* workData)
   BtlAction* action;
   u32 voice;
   s32 status;
-  if ((gBtl->voicePlayback.flags & 1) == 0) {
+  if ((gBtl->voicePlayback.flags & BTLVOICE_PLAYBACK_PLAYING) == 0) {
     return 1;
   }
   action = request->action;
   if (request->state == 0) {
-    if ((action != 0) && ((action->activeFlags & 1) == 0)) {
+    if ((action != 0) && ((action->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) == 0)) {
       return 1;
     }
     voice = gBtlVoiceSelectors[request->index]
@@ -3990,13 +3992,13 @@ u32 btlVoiceUpdateRequestPacket(void* workData)
   else {
     status = H_Snd_IsChannelPlaying(4);
     if (status != 1) {
-      if ((action != 0) && ((action->unit->flags2 & 2) != 0)) {
+      if ((action != 0) && ((action->unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0)) {
         action->unit->mdl->runtimeData.cueState.owner.flags |= 0x20;
       }
       return 1;
     }
   }
-  if (((request->state == 1) && (action != 0)) && ((action->unit->flags2 & 2) != 0))
+  if (((request->state == 1) && (action != 0)) && ((action->unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0))
   {
     action->unit->mdl->runtimeData.cueState.owner.flags &= 0xffdf;
   }

@@ -126,7 +126,7 @@ u32 btlOrderActionSkipsStartHome(BtlAction* action)
         return 1;
     }
 
-    if ((gBtl->flags & BTL_FLAG2_UNK08) == 0)
+    if ((gBtl->flags & BTL_FLAG_UNK08) == 0)
     {
         return 1;
     }
@@ -477,7 +477,7 @@ void btlOrderRebuild(void)
             u16 chance;
 
             chance = btlOrderPlayerChance(i);
-            if (datCalcRand(100) < chance)
+            if (datCalcRand(DATCALC_RAND_PERCENT) < chance)
             {
                 action = orderedPlayers[playerOrdered++];
             }
@@ -513,7 +513,7 @@ static inline void btlOrderFinishActionBody(BtlAction* action)
         btlOrderRemoveAction(gBtl->order.actions2, BTL_MAXACTIONS, action);
         action->flags &= ~BTLACTION_FLAG_INTERRUPT;
     }
-    else if ((gBtl->flags & BTL_FLAG2_UNK08) != 0)
+    else if ((gBtl->flags & BTL_FLAG_UNK08) != 0)
     {
         gBtl->order.prevActionPlaying = action;
         btlOrderMoveActionToBack(action);

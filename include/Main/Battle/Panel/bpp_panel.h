@@ -4,6 +4,21 @@
 #include "Utils.h"
 #include "rw/rwplcore.h"
 
+/* BppPanelWork.badStatusLayout: the parameter layout variant of the ailment shown (bppPanelSetBadStatus maps the ailment to it) */
+typedef enum
+{
+    BPP_BADSTATUS_LAYOUT_CHARM = 0,
+    BPP_BADSTATUS_LAYOUT_DISTRESS = 1,
+    BPP_BADSTATUS_LAYOUT_DIZZY = 2,
+    BPP_BADSTATUS_LAYOUT_FEAR = 3,
+    BPP_BADSTATUS_LAYOUT_RAGE = 4,
+    BPP_BADSTATUS_LAYOUT_FREEZE = 5,
+    BPP_BADSTATUS_LAYOUT_SHOCK = 6,
+    BPP_BADSTATUS_LAYOUT_POISON = 7,
+    BPP_BADSTATUS_LAYOUT_DEAD = 8,
+    BPP_BADSTATUS_LAYOUT_OVERHEAT = 10 /* shares the layout 4 variant */
+} BppBadStatusLayout;
+
 /* One glyph sprite of a number display: four Im2D vertices (0x100 bytes). */
 typedef struct BppDigit {
     RwIm2DVertex vertex[4];

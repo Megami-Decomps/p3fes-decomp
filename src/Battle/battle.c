@@ -422,7 +422,7 @@ u32 btlCheckBattleEnd(void)
 
     for (action = gBtl->actionList.tail; action != NULL; action = action->prev)
     {
-        if ((action->activeFlags & 1) != 0 && (action->flags & 0x20) == 0)
+        if ((action->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) != 0 && (action->flags & BTLACTION_FLAG_ESCAPED) == 0)
         {
             unit = action->unit;
             if (datCalcIsDead(unit->datUnit, 0) != 0)

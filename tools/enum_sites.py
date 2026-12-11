@@ -1812,7 +1812,7 @@ rule("r2-geom-kind-source", "flagbits", "r2geomkind", "GeometryCloneBlock and Ge
 #     enum: include/Battle/btlFoo.h BtlFooKind        or `defines: include/Battle/btlFoo.h BTLFOO_FLAG_` (a regex prefix) or
 #                                                     `values: BTLFOO_A=1, BTLFOO_B=0x20` (no header yet)
 #     include: Battle/btlFoo.h                        the header a rewritten file must include (`-`: the unit defines it itself)
-#     zero_ok: yes   compose: yes                     optional; `skip: A, B`; repeated `bounds: 0x1d0 SKILL_ACTIVE_COUNT`
+#     zero_ok: yes   compose: yes | N                  optional (N = the longest OR a flag word may be named as, default 3); `skip: A, B`; repeated `bounds: 0x1d0 SKILL_ACTIVE_COUNT`
 #     declaration_only: yes                           the constants name something no C site writes (a script command table): --check
 #                                                     needs a header constant of the right value for its rows, but no rule
 #   rule btlfoo-cmp
@@ -1826,7 +1826,8 @@ rule("r2-geom-kind-source", "flagbits", "r2geomkind", "GeometryCloneBlock and Ge
 #     evidence: one line: what the retail code / callers / strings show (the lane notes quote it)
 #
 # Attributes: kind, family, evidence (required); names, calls, param, ands, andcalls, getters, marks, not_funcs, member, table, arglit,
-# recv, not_recv, files, func, guard, switch_guard, min_value, signed, usuffix, callchain; switchexpr (one regex per line, repeatable),
+# recv, not_recv, files, func, guard, switch_guard, min_value, signed, usuffix, callchain; `invert: 8 | 16 | 32` (flagbits: the clear masks of a
+# u8 / u16 / u32 field, `x &= 0xdf`, and the long spelling `x = x & 0xfffeffff` of a u32 one, become `~NAME` / `~(A | B)`); switchexpr (one regex per line, repeatable),
 # argpat `INDEX regex` and bounds `VALUE NAME` (one pair per line). `python tools/enum_sites.py --export-rules` writes every rule in this
 # format (the round trip of all Python rules is a test): a rule can move between the two forms without changing a site.
 RULE_FILE = os.path.join(ROOT, "config", "enum_rules.txt")
@@ -1836,8 +1837,8 @@ _R_SCALAR = ("kind", "family", "evidence", "recv", "not_recv", "files", "func", 
 _R_BOOL = ("signed", "usuffix", "callchain")
 _R_LIST = ("names", "ands", "andcalls", "getters", "not_funcs")
 _R_ORDER = ("kind", "family", "calls", "param", "not_funcs", "names", "ands", "andcalls", "getters", "marks", "switchexprs", "recv", "not_recv",
-            "files", "func", "guard", "switch_guard", "member", "table", "arglit", "argpat", "bounds", "min_value", "signed", "usuffix", "callchain",
-            "evidence")
+            "files", "func", "guard", "switch_guard", "member", "table", "arglit", "argpat", "bounds", "min_value", "invert", "signed", "usuffix",
+            "callchain", "evidence")
 _F_ATTRS = ("enum", "defines", "values", "include", "zero_ok", "compose", "skip", "bounds", "declaration_only")
 #: regex-valued attributes (compiled at load: a bad pattern is a problem, not a silent no-match)
 _R_REGEX = ("recv", "not_recv", "files", "func", "guard", "switch_guard", "arglit")
@@ -1923,6 +1924,13 @@ def _build_rule(rec, bad):
             v = _int(val, "min_value", err)
             if v is not None:
                 r[key] = v
+        elif key == "invert":
+            if val.lower() in ("yes", "true"):
+                r[key] = 32
+            elif val.strip() in ("8", "16", "32"):
+                r[key] = int(val)
+            else:
+                err("want 8, 16, 32 or yes")
         elif key in _R_BOOL:
             if val.lower() not in ("yes", "no", "true", "false"):
                 err("want yes or no")
@@ -2002,6 +2010,8 @@ def _build_family(rec, bad):
         elif key == "include":
             f["include"] = None if val == "-" else val
             once.add("include")
+        elif key == "compose" and val.strip().isdigit():
+            f[key] = int(val)                   # `compose: 8`: a flag word may be named as an OR of up to 8 constants (default limit 3)
         elif key in ("zero_ok", "compose", "declaration_only"):
             if val.lower() not in ("yes", "no", "true", "false"):
                 err("want yes or no")
@@ -2305,28 +2315,40 @@ def find_cmp(path, t, m, rules):
 
 def find_flagbits(path, t, m, rules):
     """`x->flags & BIT`, `x->flags |= BIT`, `x->flags &= ~BIT` and `x->flags &= 0xfffeffff` (the same clear written as the inverted
-    mask) of the receivers and functions a rule names: the literal is a bit of a flag word, replaced by its FCL_*-style macro."""
+    mask) of the receivers and functions a rule names: the literal is a bit of a flag word, replaced by its FCL_*-style macro.
+    A rule with `invert: 8 | 16 | 32` (the width of the member) also reads every `x->flags &= MASK` literal of a narrow member as a clear mask, and
+    with `invert: 32` the long spelling `x = x & MASK` of a u32 clear (MEASURED: on a u8 / u16 member `x = x & 0xef` written `~NAME` does NOT match,
+    so only the compound `&=` is rewritten there); every other literal of such a rule keeps its normal (positive) reading."""
     for r in rules:
         if r["kind"] != "flagbits":
             continue
+        inv = r.get("invert")
+        base = dict(r, invert=0) if inv else r
         member = re.escape(r.get("member", "flags"))
         L = r"((?:0[xX][0-9a-fA-F]+|\d+)[uU]?)(?![\w.])"
         if r.get("callchain"):  # receivers spelled through an accessor: `nmContextManager(ctx)->flags`
             chain = r"((?:\w+(?:\[[^\]]*\]|\([^()]*\))?(?:->|\.))*)"
         else:
             chain = r"((?:\w+(?:\[[^\]]*\])?(?:->|\.))*)"
+        long_clear = set()   # `x = x & MASK` under `invert: 32`: the literal is a clear mask, not a bit test
+        if inv == 32:
+            long_clear = {mm.start(2) for mm in re.finditer(r"(?<![\w])" + chain + member + r"\s*=\s*\1" + member + r"\s*&\s*" + L, m)
+                          if chain_ok(r, mm.group(1))}
         for mm in re.finditer(r"(?<![\w])" + chain + member + r"\s*(?:&|\|=)\s*" + L, m):
-            if chain_ok(r, mm.group(1)):
-                yield r, mm.start(2), mm.end(2), mm.group(2)
+            if chain_ok(r, mm.group(1)) and mm.start(2) not in long_clear:
+                yield base, mm.start(2), mm.end(2), mm.group(2)
         for mm in re.finditer(r"(?<![\w])" + chain + member + r"\s*&=\s*~\s*" + L, m):
             if chain_ok(r, mm.group(1)):
-                yield r, mm.start(2), mm.end(2), mm.group(2)
+                yield base, mm.start(2), mm.end(2), mm.group(2)
         for mm in re.finditer(r"(?<![\w])" + chain + member + r"\s*=\s*\1" + member + r"\s*\|\s*" + L, m):
             if chain_ok(r, mm.group(1)):  # `x->flags = x->flags | BIT` (the long spelling of `|=`)
-                yield r, mm.start(2), mm.end(2), mm.group(2)
+                yield base, mm.start(2), mm.end(2), mm.group(2)
         for mm in re.finditer(r"(?<![\w])" + chain + member + r"\s*&=\s*" + L, m):  # the inverted mask: 0xfffeffff == ~0x10000
-            if chain_ok(r, mm.group(1)) and lit_value(mm.group(2)) >= 0xff000000:
-                yield dict(r, invert=True), mm.start(2), mm.end(2), mm.group(2)
+            if chain_ok(r, mm.group(1)) and (lit_value(mm.group(2)) >= 0xff000000 or inv):
+                yield dict(r, invert=inv or True), mm.start(2), mm.end(2), mm.group(2)
+        for mm in re.finditer(r"(?<![\w])" + chain + member + r"\s*=\s*\1" + member + r"\s*&\s*" + L, m) if inv == 32 else ():
+            if chain_ok(r, mm.group(1)):
+                yield dict(r, invert=32), mm.start(2), mm.end(2), mm.group(2)
 
 
 def find_switchexpr(path, t, m, rules):
@@ -2582,8 +2604,17 @@ def replacement(rule_, family_name, kind, s):
         return affinity_expr(v)
     fam = FAMILIES[family_name]
     if rule_.get("invert"):
-        v = (~v) & 0xffffffff  # `flags &= 0xfffeffff` clears the bit 0x10000
+        width = rule_["invert"] if isinstance(rule_["invert"], int) and rule_["invert"] is not True else 32
+        v = (~v) & ((1 << width) - 1)  # `flags &= 0xfffeffff` clears the bit 0x10000; `u8 flags &= 0xdf` clears 0x20
         nm = fam.name_of(v)
+        if nm is None and fam.compose and v:  # `&= ~(A | B)`
+            parts, rest = [], v
+            for b, n in sorted(fam.by_value.items()):
+                if bin(b).count("1") == 1 and rest & b:
+                    parts.append(n)
+                    rest &= ~b
+            if parts and not rest and 1 < len(parts) <= (fam.compose if fam.compose is not True else 3):
+                return "~(" + " | ".join(parts) + ")"
         return "~" + nm if nm else None
     if rule_["kind"] == "selector":
         if v & 0xffffff:
@@ -2613,7 +2644,7 @@ def replacement(rule_, family_name, kind, s):
             if bin(b).count("1") == 1 and rest & b:
                 parts.append(n)
                 rest &= ~b
-        if parts and not rest and 1 < len(parts) <= 3:  # a long OR of every bit (`&= ~0xff`) names nothing
+        if parts and not rest and 1 < len(parts) <= (fam.compose if fam.compose is not True else 3):  # a long OR of every bit (`&= ~0xff`) names nothing
             return " | ".join(parts)
     return nm
 
@@ -2663,7 +2694,7 @@ def scan(path, only=None):
                     r, new = r2, cand
                     break
         seen.add((a, b))
-        if new and " | " in new and (r.get("ands") or r.get("andcalls") or r.get("getters") or r["kind"] == "flagbits") and not s_in_call(r, t, a):
+        if new and " | " in new and not new.startswith("~(") and (r.get("ands") or r.get("andcalls") or r.get("getters") or r["kind"] == "flagbits") and not s_in_call(r, t, a):
             new = "(" + new + ")"  # `x & A | B` would bind wrong: the OR goes in parentheses
         line = t.count("\n", 0, a) + 1
         edits.append(Edit(r["name"], path, a, b, s, new, line, r["family"]))

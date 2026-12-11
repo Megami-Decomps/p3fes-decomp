@@ -2056,10 +2056,10 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             {
                 break;
             }
-            if (datGetFlag(0x1416) == 0)
+            if (datGetFlag(FLG_BR_SHUFFLE_TUTORIAL_SEEN) == 0)
             {
                 nmMesWindowRequestCurrentMessage(SFL_MSG_DOUBLE_TUTORIAL);
-                datSetFlag(0x1416, 1);
+                datSetFlag(FLG_BR_SHUFFLE_TUTORIAL_SEEN, 1);
             }
             else
             {

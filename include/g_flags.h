@@ -108,6 +108,7 @@
 #define FLG_TACTIC_FULL_ASSAULT                 4637 // idx 144 (1 << 29). the Full Assault tactic is unlocked
 #define FLG_TACTIC_SAME_TARGET                  4638 // idx 144 (1 << 30). the Same Target tactic is unlocked
 #define FLG_ORACLE_USED                         4864 // idx 152 (1 << 0). set when the support's Oracle action ran (btlActionInitStateAssist); the command menu then marks Oracle as spent
+#define FLG_BTL_FUSION_SPELL_MESSAGE_SEEN       4865 // idx 152 (1 << 1). the first fusion-spell message (the hero's name) was shown: bpe_main.c opens it only while this is clear, then sets it
 #define FLG_BATTLE_TUTORIAL_BASIC_SEEN          4870 // idx 152 (1 << 6). the basic battle tutorial was shown
 #define FLG_BATTLE_TUTORIAL_1_SEEN              4871 // idx 152 (1 << 7). battle tutorial 1 (Tartarus tutorial shadow 1) was shown
 #define FLG_BATTLE_TUTORIAL_2_SEEN              4872 // idx 152 (1 << 8). battle tutorial 2 (Tartarus tutorial shadow 2) was shown
@@ -134,6 +135,7 @@
 #define FLG_FIELD_SHORTEN_REAPER_LIMIT          5137 // idx 160 (1 << 17). medium: after a battle K_FldEvent_UpdateFldEventTask shortens the Reaper's limit (K_FldUnit_ShortenReaperLimit(task, 2)) and clears it; K_Field_UpdateRootTask clears it at every field load; the Shuffle Time result sets it when the card work's flag 0x1000 is set (sfl_root.c sflRootEndShuffle)
 #define FLG_EVENT_GAMEOVER_CHOICE               5139 // idx 160 (1 << 19). medium: the player's answer on the Game Over screen: "CustomEvent GameOver" (evtCustomEventUpdateGameOverTask) clears it for the first choice and sets it for the second; gmRootUpdate (state 2) restarts the calendar when it is set and the opening when it is clear
 #define FLG_FIELD_ENEMY_SPAWN_OFF               5141 // idx 160 (1 << 21). no random field enemies and no Reaper while set
+#define FLG_BR_SHUFFLE_TUTORIAL_SEEN            5142 // idx 160 (1 << 22). the shuffle-time tutorial message of the result screen (message 7) was shown: brRootUpdateShuffleRootTask shows it once, then message 6
 #define FLG_CAMP_PORTAL_ITEM_USED               5143 // idx 160 (1 << 23). a portal item (consumable effect 0xe9) was used from the camp: the camp closes and the field runs a script
 #define FLG_EVENT_PLAYING                       5145 // idx 160 (1 << 25). an event scene is playing: set when the event viewer starts its session (evtEventViewerBeginSession, called by evtEventViewerUpdateStart), cleared by evtEventViewerDestroyTask; fclBankManagerCloseAllAndFlush ends the bust-up slots only while it is clear
 #define FLG_SFD_ALLOC_MAY_FAIL                  5146 // idx 160 (1 << 26). set around the SFD movie's buffer allocations: H_ChkMem_RwAllocateRaw returns NULL instead of asserting

@@ -41,6 +41,7 @@
 #include "GameIds/equipEffectIds.h"
 #include "g_flags.h"
 #include "Graphics/Model/mdlManager.h"
+#include "Main/Battle/Data/datBuffIds.h"
 #include "GameIds/itemIds.h"
 
 
@@ -416,7 +417,7 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
                 gBtl->order.flags |= BTLORDER_FLAG_REROLL_AT_ENEMY_TURN;
                 if (!(encounter->flags & BTLENCOUNT_FLAG_200)) {
                     bpRootSetIntroMode(0);
-                    gBtl->flags |= 0x100000;
+                    gBtl->flags |= BTL_FLAG_INTRO_EFFECT_PENDING;
                 }
                 applyDistress = 1;
                 break;
@@ -425,7 +426,7 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
                 gBtl->order.flags |= BTLORDER_FLAG_REROLL_AT_PARTY_TURN;
                 if (!(encounter->flags & BTLENCOUNT_FLAG_200)) {
                     bpRootSetIntroMode(1);
-                    gBtl->flags |= 0x100000;
+                    gBtl->flags |= BTL_FLAG_INTRO_EFFECT_PENDING;
                 }
                 break;
             }
@@ -439,7 +440,7 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
             for (unit = gBtl->unitLists[UNIT_GENUS_EC].head; unit != NULL; unit = unit->next) {
                 if (unit->datUnit != NULL && !(datCalcGetUnitAffinity(unit->datUnit, element) & (AFFINITY_NULL | AFFINITY_REPEL | AFFINITY_ABSORB | AFFINITY_UNK_29)) &&
                     partyLevel >= datCalcGetLevel(unit->datUnit) + 2) {
-                    s32 roll = datCalcRand(100);
+                    s32 roll = datCalcRand(DATCALC_RAND_PERCENT);
                     if (roll < 33) {
                         datCalcSetBadStatus(unit->datUnit, UNIT_BADSTATUS_DISTRESS);
                     }
@@ -496,19 +497,19 @@ u32 btlMainUpdateStateUnitCreate(BtlStateWork* work)
                 btlUnitSetRot(unit, &facing);
             }
         }
-        btlUnitGetGroupBounds(2, 0, &center, NULL, NULL, 1);
+        btlUnitGetGroupBounds(UNIT_GENUS_MASK_EC, 0, &center, NULL, NULL, 1);
         for (unit = gBtl->unitLists[UNIT_GENUS_PC].head; unit != NULL; unit = unit->next) {
             btlUnitShowModel(unit);
             if (datCalcIsDead(unit->datUnit, 0) != 0) {
                 datCalcSetBadStatus(unit->datUnit, UNIT_BADSTATUS_DEAD);
                 datCalcSetHp(unit->datUnit, 0);
-                unit->flags3 |= 1;
+                unit->flags3 |= BTLUNIT_FLAG3_DEAD;
                 btlUnitUpdateIdleAnimFromStatus(unit, 0);
                 btlPacketRegister(btlSoundCreateClearCueFlag20Packet(unit), BTLPACKET_TYPE_1);
-                btlPacketRegister(btlUnitCreateAnimPacket(unit, 0x12, 0, 1.0f, 2), BTLPACKET_TYPE_1);
+                btlPacketRegister(btlUnitCreateAnimPacket(unit, BTLUNIT_ANIM_DEAD, 0, 1.0f, 2), BTLPACKET_TYPE_1);
                 btlPacketRegister(btlUnitCreateSetAnimFramePacket(unit, btlUnitGetModelAnimFrameCount(unit, 0x12, 1.0f)), BTLPACKET_TYPE_1);
                 btlPacketRegister(btlSoundCreateSetCueFlag20Packet(unit), BTLPACKET_TYPE_1);
-            } else if (gBtl->partyCount > 1 && (gBtl->scriptFlags & 1) == 0) {
+            } else if (gBtl->partyCount > 1 && (gBtl->scriptFlags & BTL_SCRIPT_FLAG_BOSS_START) == 0) {
                 btlUnitGetHomeAndFocus(unit, &gridPos, NULL, &targetPos);
                 center.y = gridPos.y;
                 start.x = gridPos.x - center.x;
@@ -522,14 +523,14 @@ u32 btlMainUpdateStateUnitCreate(BtlStateWork* work)
                 start.y += center.y;
                 start.z += center.z;
                 btlUnitSetPos(unit, &start);
-                move = btlUnitCreateMovePacket(unit, &gridPos, 0.4f, 8);
+                move = btlUnitCreateMovePacket(unit, &gridPos, 0.4f, MOVE_PACKET_DIRECT);
                 btlPacketRegister(move, BTLPACKET_TYPE_1);
                 packet = btlUnitCreateRotatePacket(unit, &targetPos, 0);
                 packet->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
                 packet->parentUID = move->uid;
                 btlPacketRegister(packet, BTLPACKET_TYPE_1);
                 if (datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_STATUS_MASK) == 0 && datCalcIsLowHp(unit->datUnit) == 0) {
-                    packet = btlUnitCreateAnimPacket(unit, 0x10, 4, 1.0f, 0);
+                    packet = btlUnitCreateAnimPacket(unit, BTLUNIT_ANIM_IDLEWEAPON, 4, 1.0f, 0);
                     packet->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
                     packet->parentUID = move->uid;
                     packet->preUpdateDelay = 4;
@@ -560,15 +561,15 @@ u32 btlMainUpdateStateUnitCreate(BtlStateWork* work)
                 if (unit->datUnit != NULL) {
                     if (datCalcHasSkill(unit->datUnit, SKILL_AUTO_TARUKAJA) != 0 || datCalcCountEquipmentWithEffect(unit->datUnit, EQUIP_EFFECT_AUTO_TARUKAJA) != 0 ||
                         hasGuard == 1) {
-                        datCalcAddBuffLevelsByMask(unit->datUnit, 5, 1);
+                        datCalcAddBuffLevelsByMask(unit->datUnit, DAT_BUFFMASK_ATTACK_UP, 1);
                     }
                     if (datCalcHasSkill(unit->datUnit, SKILL_AUTO_RAKUKAJA) != 0 || datCalcCountEquipmentWithEffect(unit->datUnit, EQUIP_EFFECT_AUTO_RAKUKAJA) != 0 ||
                         hasAttack == 1) {
-                        datCalcAddBuffLevelsByMask(unit->datUnit, 0x40, 1);
+                        datCalcAddBuffLevelsByMask(unit->datUnit, DAT_BUFFMASK_DEFENSE_UP, 1);
                     }
                     if (datCalcHasSkill(unit->datUnit, SKILL_AUTO_SUKUKAJA) != 0 || datCalcCountEquipmentWithEffect(unit->datUnit, EQUIP_EFFECT_AUTO_SUKUKAJA) != 0 ||
                         hasEvasion == 1) {
-                        datCalcAddBuffLevelsByMask(unit->datUnit, 0x110, 1);
+                        datCalcAddBuffLevelsByMask(unit->datUnit, DAT_BUFFMASK_HIT_EVASION_UP, 1);
                     }
                     unit->datUnit->flags &= 0xfbf7;
                 }
@@ -581,7 +582,7 @@ u32 btlMainUpdateStateUnitCreate(BtlStateWork* work)
             gBtl->result.rewardCount = 1;
         }
         btlPacketRegister(btlCameraCreateSetStatePacket(NULL, BTLCAMERA_STATE_ENCOUNT), BTLPACKET_TYPE_0);
-        if ((gBtl->scriptFlags & 1) == 0) {
+        if ((gBtl->scriptFlags & BTL_SCRIPT_FLAG_BOSS_START) == 0) {
             btlFadeStartImmediate();
         }
         btlTimeLimitSetPaused(0);
@@ -626,7 +627,7 @@ void btlMainInitStateUnitLoad(BtlStateWork* work)
         btlPacketRegister(modelPacket, BTLPACKET_TYPE_1);
         modelUID = modelPacket->uid;
 
-        if (!(gBtl->scriptFlags & 1)) {
+        if (!(gBtl->scriptFlags & BTL_SCRIPT_FLAG_BOSS_START)) {
             BtlPacket* tintPacket;
 
             formationPacket = btlFormationCreateSelfEffectPacket(gBtlShadowFormations[0], unit, 0, 0, 0);
@@ -690,12 +691,12 @@ u32 btlMainUpdateStateUnitLoad(BtlStateWork* work)
 {
     BtlUnit* unit;
     u32 state;
-    if ((gBtl->flags & 0x100000) != 0 && btlFadeIsActive() != 1)
+    if ((gBtl->flags & BTL_FLAG_INTRO_EFFECT_PENDING) != 0 && btlFadeIsActive() != 1)
     {
         bpRootStartIntroEffect();
-        gBtl->flags &= ~0x100000;
+        gBtl->flags &= ~BTL_FLAG_INTRO_EFFECT_PENDING;
     }
-    if (btlPacketCount() == 0 && (gBtl->flags & 0x100000) == 0)
+    if (btlPacketCount() == 0 && (gBtl->flags & BTL_FLAG_INTRO_EFFECT_PENDING) == 0)
     {
         if (bpRootIsAnyTutorialPending() == 0)
         {
@@ -725,7 +726,7 @@ u32 btlMainUpdateStateUnitLoad(BtlStateWork* work)
 // FUN_0029c250
 void btlMainInitStateStart(BtlStateWork* work)
 {
-    if (gBtl->scriptFlags & 1)
+    if (gBtl->scriptFlags & BTL_SCRIPT_FLAG_BOSS_START)
     {
         btlFadeStart(3);
         btlBossStart();
@@ -781,9 +782,9 @@ u32 btlMainUpdateStateAction(BtlStateWork* work)
             battleMode = gBtl->endMode;
             switch (battleMode)
             {
-            case 1:
-            case 3:
-                if (battleMode != 3)
+            case BTL_END_WON:
+            case BTL_END_ESCAPED:
+                if (battleMode != BTL_END_ESCAPED)
                 {
                     if (btlTargetRollShuffleTime(btlOrderGetActionPlaying()) == 1)
                     {
@@ -827,12 +828,12 @@ u32 btlMainUpdateStateAction(BtlStateWork* work)
                 }
                 gBtl->resultHandle = brRootStartBattleResult(&gBtl->result);
                 battleMode = gBtl->endMode;
-                if (battleMode == 1)
+                if (battleMode == BTL_END_WON)
                 {
-                    return (gBtl->scriptFlags & 2) != 0 ? BTL_STATE_ENEMYDEAD : BTL_STATE_WIN;
+                    return (gBtl->scriptFlags & BTL_SCRIPT_FLAG_ENEMY_DEAD_SCENE) != 0 ? BTL_STATE_ENEMYDEAD : BTL_STATE_WIN;
                 }
-            case 2:
-                if (battleMode == 2)
+            case BTL_END_LOST:
+                if (battleMode == BTL_END_LOST)
                 {
                     return btlCanReviveOnDefeat() != 0 ? BTL_STATE_REVIVALMES : BTL_STATE_LOSE;
                 }
@@ -852,7 +853,7 @@ void btlMainInitStateRevivalMes(BtlStateWork* work)
     nmMesWindowRequestCurrentMessage(1);
     nmMesWindowSetCurrentDefaultChoice(0);
     nmMesWindowQueueCurrentChoice(0);
-    packet = btlFormationCreateResetPacket(3, 0xfff);
+    packet = btlFormationCreateResetPacket(UNIT_GENUS_MASK_PC | UNIT_GENUS_MASK_EC, 0xfff);
     packet->actionUID = action->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_0);
     btlPacketRegister(btlCameraCreateSetStatePacket(((void*)0), BTLCAMERA_STATE_NYXFEATHER), BTLPACKET_TYPE_0);
@@ -1078,7 +1079,7 @@ void btlMainInitStateWin(BtlStateWork* work)
     BtlPacket* packet;
 
     winner = btlOrderGetActionPlaying();
-    if ((winner->flags & 4) != 0)
+    if ((winner->flags & BTLACTION_FLAG_INTERRUPT) != 0)
     {
         winner = btlOrderGetPrevActionPlaying();
     }
@@ -1094,7 +1095,7 @@ void btlMainInitStateWin(BtlStateWork* work)
 
     for (action = gBtl->actionList.tail; action != NULL; action = action->prev)
     {
-        if ((action->activeFlags & 1) != 0 && action->unit->genus == UNIT_GENUS_EC &&
+        if ((action->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) != 0 && action->unit->genus == UNIT_GENUS_EC &&
             datCalcIsDead(action->unit->datUnit, 0) != 0)
         {
             packet = btlUnitCreateClearEffectFlagsPacket(action->unit);
@@ -1174,7 +1175,7 @@ void btlMainInitStateCondition(BtlStateWork* work)
     s32 condition;
     s32 worsen;
     u16 next;
-    u16 greatCount;
+    u16 sickCount;
     u16 rate;
     s32 message;
     s16 memberId;
@@ -1185,7 +1186,7 @@ void btlMainInitStateCondition(BtlStateWork* work)
     changed = NULL;
     worsen = 0;
     if (datGetFlag(0x172) == 0) {
-        greatCount = 0;
+        sickCount = 0;
         for (unit = gBtl->unitLists[UNIT_GENUS_PC].head; unit != NULL; unit = unit->next) {
             id = unit->datUnit->id;
             pcId = id;
@@ -1197,11 +1198,11 @@ void btlMainInitStateCondition(BtlStateWork* work)
                 }
             }
             if (datCalcIsDead(unit->datUnit, 0) == 0 && partyCondition == PHYSICAL_CONDITION_SICK) {
-                greatCount++;
+                sickCount++;
             }
         }
-        if (greatCount > 0 && (s32)datCalcRand(100) < 10) {
-            datCalcRand(greatCount);
+        if (sickCount > 0 && (s32)datCalcRand(DATCALC_RAND_PERCENT) < 10) {
+            datCalcRand(sickCount);
             worsen = 1;
         }
         for (unit = gBtl->unitLists[UNIT_GENUS_PC].head; unit != NULL; unit = unit->next) {
@@ -1238,7 +1239,7 @@ void btlMainInitStateCondition(BtlStateWork* work)
                             break;
                         }
                         chance = rate;
-                        if (chance > 0 && (s32)datCalcRand(100) < chance && id != 3) {
+                        if (chance > 0 && (s32)datCalcRand(DATCALC_RAND_PERCENT) < chance && id != 3) {
                             next = PHYSICAL_CONDITION_SICK;
                         }
                     }
@@ -1246,7 +1247,7 @@ void btlMainInitStateCondition(BtlStateWork* work)
                 case PHYSICAL_CONDITION_SLIGHTLY_SICK:
                     odds = 10;
                     odds += datGetTotalBtl();
-                    if ((s32)datCalcRand(100) < odds && id != 3) {
+                    if ((s32)datCalcRand(DATCALC_RAND_PERCENT) < odds && id != 3) {
                         next = PHYSICAL_CONDITION_SICK;
                     }
                     break;
@@ -1270,7 +1271,7 @@ void btlMainInitStateCondition(BtlStateWork* work)
             packet->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING;
             packet->parentUID = camera->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
-            packet = btlUnitCreateAnimPacket(changed, 3, 0, 1.0f, 1);
+            packet = btlUnitCreateAnimPacket(changed, BTLUNIT_ANIM_IDLE_AILMENT, 0, 1.0f, 1);
             packet->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING;
             packet->parentUID = camera->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -1337,7 +1338,7 @@ u32 btlMainUpdateStateLose(BtlStateWork* work)
 void btlMainInitStateFadeOut(BtlStateWork* work)
 {
     gBtl->flags &= ~0x800;
-    if (gBtl->endMode != 2)
+    if (gBtl->endMode != BTL_END_LOST)
     {
         if (gBtl->flags & 0x400)
         {
@@ -1355,7 +1356,7 @@ void btlMainInitStateFadeOut(BtlStateWork* work)
 // FUN_0029d800
 u32 btlMainUpdateStateFadeOut(BtlStateWork* work)
 {
-    if (gBtl->endMode != 2)
+    if (gBtl->endMode != BTL_END_LOST)
     {
         if (brRootIsFadeOutPending(gBtl->resultHandle) == 0)
         {
@@ -1382,7 +1383,7 @@ void btlMainInitStateEnd(BtlStateWork* work)
     extern u32 datCalcGetMaxHp();
     extern void datCalcSetHp();
 
-    if (gBtl->endMode == 1)
+    if (gBtl->endMode == BTL_END_WON)
     {
         for (unit = gBtl->unitLists[UNIT_GENUS_PC].head; unit != NULL; unit = unit->next)
         {
@@ -1481,7 +1482,7 @@ u32 btlMainUpdateStateEnd(BtlStateWork* work)
     btlMainDestroySceneAndDisableLights();
     kwlnTaskDestroyWithHierarchy(gBtl->btlPanelTask);
     btlTimeLimitSetFrozen(1);
-    if ((gBtl->flags & 0x400) && gBtl->endMode != 2)
+    if ((gBtl->flags & 0x400) && gBtl->endMode != BTL_END_LOST)
     {
         return BTL_STATE_RESULT;
     }
@@ -2051,7 +2052,7 @@ BtlPacket* btlMainCreateColorLerpPacket(u32 startColor, u32 targetColor, u32 dur
     BtlPacket *packet;
     PackedRgba packed;
 
-    packet = btlPacketCreate(0x600, 0x68);
+    packet = btlPacketCreate(BTLMAIN_PACKET_COLORLERP, 0x68);
     packet->updateFunc = btlMainFieldColorFadePacketUpdate;
     work = packet->workData;
     packed.word = startColor;
@@ -2160,7 +2161,7 @@ BtlPacket* btlCreateTimingPacket(u32 value)
 {
     BtlPacket* packet;
 
-    packet = btlPacketCreate(0x601, (s32)0x28);
+    packet = btlPacketCreate(BTLMAIN_PACKET_TIMING, (s32)0x28);
     packet->updateFunc = btlMainUpdateFieldLightBlendPacket;
     ((BtlMainLerpWork *)packet->workData)->totalFrames = value;
     return packet;
@@ -2224,7 +2225,7 @@ u32 btlMainUpdateColorWorkPacket(void* workData)
             {
                 for (unit = gBtl->unitLists[genus].head; unit != NULL; unit = unit->next)
                 {
-                    if ((unit->flags2 & 2) != 0)
+                    if ((unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0)
                     {
                         unit->mdl->shadowFlags |= (MDL_SHADOW_FLAG_SMOOTH_LIGHT | MDL_SHADOW_FLAG_STRAIGHT_DOWN);
                         unit->mdl->shadowFlags |= 0x10;
@@ -2325,7 +2326,7 @@ BtlPacket* btlMainCreateColorWorkPacket(u32 lightColor, u32 ambientColor, u32 fo
     BtlPacket *packet;
     PackedRgba packed;
 
-    packet = btlPacketCreate(0x602, 0x6c);
+    packet = btlPacketCreate(BTLMAIN_PACKET_COLORWORK, 0x6c);
     packet->updateFunc = btlMainUpdateColorWorkPacket;
     work = packet->workData;
 
@@ -2404,7 +2405,7 @@ u32 btlMainUpdateFadePacket(void* workData)
             {
                 unit->cols[2] = unit->cols[3];
                 unit->startLightColor = unit->lightColor;
-                if ((work->flags & 4) == 0 && (unit->flags2 & 2) != 0)
+                if ((work->flags & 4) == 0 && (unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0)
                 {
                     unit->mdl->shadowFlags |= MDL_SHADOW_FLAG_SMOOTH_LIGHT;
                     unit->mdl->shadowFlags &= 0xeb;
@@ -2557,9 +2558,9 @@ u32 btlMainUpdateFadePacket(void* workData)
             {
                 for (unit = gBtl->unitLists[genus].head; unit != NULL; unit = unit->next)
                 {
-                    if ((unit->flags2 & 2) != 0 && (unit->mdl->shadowFlags & 0x10) == 0)
+                    if ((unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0 && (unit->mdl->shadowFlags & 0x10) == 0)
                     {
-                        unit->mdl->shadowFlags &= 0xfa;
+                        unit->mdl->shadowFlags &= ~(MDL_SHADOW_FLAG_DIRECTIONAL_LIGHT | MDL_SHADOW_FLAG_STRAIGHT_DOWN);
                         unit->mdl->shadowFlags |= MDL_SHADOW_FLAG_SMOOTH_LIGHT;
                         unit->mdl->shadowMinDirY = 1.25f * unit->mdl->shadowMinDirYTarget;
                         unit->mdl->shadowMinDirYBlend = 0.1f;
@@ -2589,7 +2590,7 @@ BtlPacket* btlMainCreateFadePacket(s32 duration, u16 flags)
     BtlMainFadeWork* work;
     BtlPacket* packet;
 
-    packet = btlPacketCreate(0x603, 0x5c);
+    packet = btlPacketCreate(BTLMAIN_PACKET_FADE, 0x5c);
     packet->updateFunc = btlMainUpdateFadePacket;
     work = packet->workData;
     work->totalFrames = duration;
@@ -2645,7 +2646,7 @@ BtlPacket* btlMainCreateTintPacket(u32 color, u32 duration)
     BtlPacket* packet;
     PackedRgba packed;
 
-    packet = btlPacketCreate(0x604, 0x28);
+    packet = btlPacketCreate(BTLMAIN_PACKET_TINT, 0x28);
     packet->updateFunc = btlMainUpdateTintPacket;
     work = packet->workData;
     packed.word = color;
@@ -2706,7 +2707,7 @@ BtlPacket* btlMainCreateColorFadePacket(s32 duration)
 {
     BtlPacket* packet;
 
-    packet = btlPacketCreate(0x605, 0x18);
+    packet = btlPacketCreate(BTLMAIN_PACKET_COLORFADE, 0x18);
     packet->updateFunc = btlMainUpdateColorFadePacket;
     ((BtlMainTintFadeWork*)packet->workData)->duration = duration;
     return packet;
@@ -2737,7 +2738,7 @@ u32 btlMainUpdateOtherUnitsFadeOutPacket(void* workData)
     result = 1;
     action = work->action;
     selector = work->selector;
-    if (gBtl->scriptFlags & 8) {
+    if (gBtl->scriptFlags & BTL_SCRIPT_FLAG_KEEP_OTHER_UNITS) {
         return result;
     }
     if (gBtlSkillTable[selector].effectKind == BTL_SKILL_EFFECT_ALL_OUT) {
@@ -2807,7 +2808,7 @@ BtlPacket* btlMainCreateOtherUnitsFadeOutPacket(BtlAction* action, u16 selector,
     BtlUnitTintWork* work;
     BtlPacket* packet;
 
-    packet = btlPacketCreate(0x606, 0x10);
+    packet = btlPacketCreate(BTLMAIN_PACKET_OTHERUNITSFADEOUT, 0x10);
     packet->updateFunc = btlMainUpdateOtherUnitsFadeOutPacket;
     work = packet->workData;
     work->action = action;
@@ -2838,8 +2839,8 @@ u32 btlMainUpdateUnitFadeInPacket(void* work)
     u32* fadeWork;
 
     fadeWork = (u32*)work;
-    if (((gBtl->flags & 0x400000) != 0) &&
-        ((gBtl->pendingResetFlags & 0x10) != 0))
+    if (((gBtl->flags & BTL_FLAG_RESET_PENDING) != 0) &&
+        ((gBtl->pendingResetFlags & BTL_RESET_UNIT_FADE_IN) != 0))
     {
         return 1;
     }
@@ -2868,7 +2869,7 @@ u32 btlMainUpdateUnitFadeInPacket(void* work)
         unit = list->head;
         while (unit != NULL)
         {
-            if ((unit->resTypeId != 0) && ((unit->flags3 & 1) == 0))
+            if ((unit->resTypeId != 0) && ((unit->flags3 & BTLUNIT_FLAG3_DEAD) == 0))
             {
                 color = unit->cols[0];
                 if ((s32)color.a < compareThreshold)
@@ -2891,7 +2892,7 @@ BtlPacket* btlMainCreateUnitFadeInPacket(s32 arg)
 {
     BtlPacket* packet;
 
-    packet = btlPacketCreate(0x607, (s32)8);
+    packet = btlPacketCreate(BTLMAIN_PACKET_UNITFADEIN, (s32)8);
     packet->updateFunc = btlMainUpdateUnitFadeInPacket;
     *(s32*)packet->workData = arg;
     return packet;
@@ -2968,7 +2969,7 @@ static inline void btlMainCurvePushKey(BtlCameraCurve* curve, RwV3d* position, R
     if (position != NULL)
     {
         curve->key[index].pos = *position;
-        if ((curve->flags & 1) == 0)
+        if ((curve->flags & BTLCAMERA_CURVE_FLAG_NO_KEYS) == 0)
         {
             FUN_0048d370(curve->spline, index, position);
         }
@@ -3321,7 +3322,7 @@ u32 btlCameraSampleKeyframes(BtlCameraCurve* curve, RwV3d* position, RtQuat* rot
     {
         btlMainEvalLinearPosition(curve, position, curve->time);
     }
-    else if ((curve->flags & 1) != 0)
+    else if ((curve->flags & BTLCAMERA_CURVE_FLAG_NO_KEYS) != 0)
     {
         btlMainEvalBezierPosition(curve, (f32*)position, curve->time);
     }

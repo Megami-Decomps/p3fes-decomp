@@ -9,6 +9,7 @@
 #include "rw/rprandom.h"
 #include "libm.h"
 #include "libc.h"
+#include "Main/Battle/Data/datUnit.h"
 
 void bppPanelAnimateParameterLayout(BppPanelWork* work);
 void bppPanelSetDigits(BppDigit* digits, u32 value);
@@ -217,7 +218,7 @@ void bppPanelUpdateLayout(BppPanelWork* work)
     frameBX = posX + bx;
     frameBY = posY + offY;
     /* first colour */
-    if ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) != 0 && work->badStatusLayout == 8)
+    if ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) != 0 && work->badStatusLayout == BPP_BADSTATUS_LAYOUT_DEAD)
     {
         color.rgba[0] = 0xff;
         color.rgba[1] = 0xe1;
@@ -276,7 +277,7 @@ void bppPanelUpdateLayout(BppPanelWork* work)
         color.rgba[2] = 0x46;
         color.rgba[3] = 0xff;
     }
-    else if ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) == 0 || work->badStatusLayout != 8)
+    else if ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) == 0 || work->badStatusLayout != BPP_BADSTATUS_LAYOUT_DEAD)
     {
         if ((work->flags & BPP_PANEL_FLAG_DAMAGE_FLASH) != 0 && work->damageFlashTimer < 0xb)
         {
@@ -408,7 +409,7 @@ void bppPanelUpdateLayout(BppPanelWork* work)
     rect[1] = digitY;
     digits = work->hpDigits;
     bppPanelLayoutDigits(digits, work->hp, rect);
-    if ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) != 0 && work->badStatusLayout == 8)
+    if ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) != 0 && work->badStatusLayout == BPP_BADSTATUS_LAYOUT_DEAD)
     {
         color.rgba[0] = 0x78;
         color.rgba[1] = 0x78;
@@ -430,7 +431,7 @@ void bppPanelUpdateLayout(BppPanelWork* work)
     rect[1] = 14.0f + digitY;
     digits = work->spDigits;
     bppPanelLayoutDigits(digits, work->sp, rect);
-    if ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) != 0 && work->badStatusLayout == 8)
+    if ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) != 0 && work->badStatusLayout == BPP_BADSTATUS_LAYOUT_DEAD)
     {
         color.rgba[0] = 0x78;
         color.rgba[1] = 0x78;
@@ -461,7 +462,7 @@ void bppPanelUpdateLayout(BppPanelWork* work)
     rect[2] = (f32)(frame->width * work->sp / work->maxSp);
     rect[3] = (f32)frame->height;
     bpTexSetQuadRect(&work->spGauge, rect);
-    if ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) != 0 && work->badStatusLayout == 8)
+    if ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) != 0 && work->badStatusLayout == BPP_BADSTATUS_LAYOUT_DEAD)
     {
         color.rgba[0] = 0xd7;
         color.rgba[1] = 0xff;
@@ -485,7 +486,7 @@ void bppPanelUpdateLayout(BppPanelWork* work)
         rect[3] = (f32)frame->height;
         bpTexSetQuadRect(&work->conditionQuad, rect);
         colorIndex = 0;
-        if ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) != 0 && work->badStatusLayout == 8)
+        if ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) != 0 && work->badStatusLayout == BPP_BADSTATUS_LAYOUT_DEAD)
         {
             switch (work->condition)
             {
@@ -557,7 +558,7 @@ void bppPanelRenderQuads(BppPanelWork* work)
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RwIm2DRenderTriangle(work->frameQuad[3].vertex, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->frameQuad[3].vertex, 4, 0, 2, 3);
-        if (!((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) != 0 && work->badStatusLayout == 8))
+        if (!((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) != 0 && work->badStatusLayout == BPP_BADSTATUS_LAYOUT_DEAD))
         {
             RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
             RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
@@ -570,7 +571,7 @@ void bppPanelRenderQuads(BppPanelWork* work)
     RwIm2DRenderTriangle(work->frameQuad[1].vertex, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->frameQuad[1].vertex, 4, 0, 2, 3);
     if (((work->flags & BPP_PANEL_FLAG_DAMAGE_FLASH) != 0 &&
-         ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) == 0 || work->badStatusLayout != 8)) ||
+         ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) == 0 || work->badStatusLayout != BPP_BADSTATUS_LAYOUT_DEAD)) ||
         (work->flags & BPP_PANEL_FLAG_STATUS_REFRESH) != 0 || (work->flags & BPP_PANEL_FLAG_STATUS_REFRESH_PENDING) != 0)
     {
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
@@ -589,7 +590,7 @@ void bppPanelRenderQuads(BppPanelWork* work)
     RwIm2DRenderTriangle(work->meterQuad.vertex, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->meterQuad.vertex, 4, 0, 2, 3);
     if (((work->flags & BPP_PANEL_FLAG_DAMAGE_FLASH) != 0 &&
-         ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) == 0 || work->badStatusLayout != 8)) ||
+         ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) == 0 || work->badStatusLayout != BPP_BADSTATUS_LAYOUT_DEAD)) ||
         (work->flags & BPP_PANEL_FLAG_STATUS_REFRESH) != 0 || (work->flags & BPP_PANEL_FLAG_STATUS_REFRESH_PENDING) != 0)
     {
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
@@ -836,39 +837,39 @@ void bppPanelSetBadStatus(BppPanelWork* work, u32 event)
     } else {
         code = ((u64)event << 0x2c) >> 0x2c;
         switch (code) {
-        case 1:
+        case UNIT_BADSTATUS_CHARM:
             work->badStatusLayout = 0;
             work->flags |= 4;
             break;
-        case 2:
+        case UNIT_BADSTATUS_DISTRESS:
             work->badStatusLayout = 1;
             work->flags |= 4;
             break;
-        case 4:
+        case UNIT_BADSTATUS_DIZZY:
             work->badStatusLayout = 2;
             work->flags |= 4;
             break;
-        case 8:
+        case UNIT_BADSTATUS_FEAR:
             work->badStatusLayout = 3;
             work->flags |= 4;
             break;
-        case 0x10:
+        case UNIT_BADSTATUS_RAGE:
             work->badStatusLayout = 4;
             work->flags |= 4;
             break;
-        case 0x20:
+        case UNIT_BADSTATUS_FREEZE:
             work->badStatusLayout = 5;
             work->flags |= 4;
             break;
-        case 0x40:
+        case UNIT_BADSTATUS_SHOCK:
             work->badStatusLayout = 6;
             work->flags |= 4;
             break;
-        case 0x80:
+        case UNIT_BADSTATUS_POISON:
             work->badStatusLayout = 7;
             work->flags |= 4;
             break;
-        case 0x200:
+        case UNIT_BADSTATUS_OVERHEAT:
             work->badStatusLayout = 10;
             work->flags |= 4;
             break;
@@ -895,7 +896,7 @@ void bppPanelBuildParameterLayout(BppPanelWork* work)
     table = bpResGetTexture(4);
     switch (work->badStatusLayout)
     {
-    case 0:
+    case BPP_BADSTATUS_LAYOUT_CHARM:
     {
         BppParamLayout0* layout = &work->parameter.layout0;
 
@@ -907,7 +908,7 @@ void bppPanelBuildParameterLayout(BppPanelWork* work)
         layout->timer = 0;
         break;
     }
-    case 1:
+    case BPP_BADSTATUS_LAYOUT_DISTRESS:
     {
         BppParamLayout1* layout = &work->parameter.layout1;
         BppGaugeQuad* pair;
@@ -921,7 +922,7 @@ void bppPanelBuildParameterLayout(BppPanelWork* work)
         layout->timer = 0;
         break;
     }
-    case 2:
+    case BPP_BADSTATUS_LAYOUT_DIZZY:
     {
         BppParamLayout2* layout = &work->parameter.layout2;
 
@@ -953,7 +954,7 @@ void bppPanelBuildParameterLayout(BppPanelWork* work)
         layout->timer = 0;
         break;
     }
-    case 3:
+    case BPP_BADSTATUS_LAYOUT_FEAR:
     {
         BppParamLayout3* layout = &work->parameter.layout3;
 
@@ -976,8 +977,8 @@ void bppPanelBuildParameterLayout(BppPanelWork* work)
         }
         break;
     }
-    case 4:
-    case 10:
+    case BPP_BADSTATUS_LAYOUT_RAGE:
+    case BPP_BADSTATUS_LAYOUT_OVERHEAT:
     {
         BppParamLayout4* layout = &work->parameter.layout4;
 
@@ -1000,7 +1001,7 @@ void bppPanelBuildParameterLayout(BppPanelWork* work)
         layout->timer = 0;
         break;
     }
-    case 5:
+    case BPP_BADSTATUS_LAYOUT_FREEZE:
     {
         BppParamLayout5* layout = &work->parameter.layout5;
 
@@ -1017,7 +1018,7 @@ void bppPanelBuildParameterLayout(BppPanelWork* work)
         layout->timer = 0;
         break;
     }
-    case 6:
+    case BPP_BADSTATUS_LAYOUT_SHOCK:
     {
         BppParamLayout6* layout = &work->parameter.layout6;
 
@@ -1027,7 +1028,7 @@ void bppPanelBuildParameterLayout(BppPanelWork* work)
         layout->phase = RpRandom() % 20;
         break;
     }
-    case 7:
+    case BPP_BADSTATUS_LAYOUT_POISON:
     {
         BppParamLayout7* layout = &work->parameter.layout7;
 
@@ -1051,7 +1052,7 @@ void bppPanelBuildParameterLayout(BppPanelWork* work)
         layout->timer = 0;
         break;
     }
-    case 8:
+    case BPP_BADSTATUS_LAYOUT_DEAD:
         bpTexSetQuadFrame(&work->parameter.layout8.quads[0], bpTexGetFrame(table, 0x11));
         break;
     case 9:
@@ -1214,7 +1215,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
     table = bpResGetTexture(4);
     switch (work->badStatusLayout)
     {
-    case 0:
+    case BPP_BADSTATUS_LAYOUT_CHARM:
     {
         BppParamLayout0* layout = &work->parameter.layout0;
 
@@ -1292,7 +1293,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
         }
         break;
     }
-    case 1:
+    case BPP_BADSTATUS_LAYOUT_DISTRESS:
     {
         BppParamLayout1* layout = &work->parameter.layout1;
 
@@ -1369,7 +1370,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
         }
         break;
     }
-    case 2:
+    case BPP_BADSTATUS_LAYOUT_DIZZY:
     {
         BppParamLayout2* layout = &work->parameter.layout2;
 
@@ -1474,7 +1475,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
         }
         break;
     }
-    case 3:
+    case BPP_BADSTATUS_LAYOUT_FEAR:
     {
         BppParamLayout3* layout = &work->parameter.layout3;
 
@@ -1578,8 +1579,8 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
         }
         break;
     }
-    case 4:
-    case 10:
+    case BPP_BADSTATUS_LAYOUT_RAGE:
+    case BPP_BADSTATUS_LAYOUT_OVERHEAT:
     {
         BppParamLayout4* layout = &work->parameter.layout4;
 
@@ -1616,7 +1617,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
                 layout->offset[i] = layout->offset[i] % 12;
             }
         }
-        if (work->badStatusLayout == 4)
+        if (work->badStatusLayout == BPP_BADSTATUS_LAYOUT_RAGE)
         {
             color.rgba[0] = 0xff;
             color.rgba[1] = 0xff;
@@ -1688,7 +1689,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
         }
         break;
     }
-    case 5:
+    case BPP_BADSTATUS_LAYOUT_FREEZE:
     {
         BppParamLayout5* layout = &work->parameter.layout5;
 
@@ -1771,7 +1772,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
         }
         break;
     }
-    case 6:
+    case BPP_BADSTATUS_LAYOUT_SHOCK:
     {
         BppParamLayout6* layout = &work->parameter.layout6;
 
@@ -2018,7 +2019,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
         bpTexSetQuadColor(&layout->quads[2], color.rgba);
         break;
     }
-    case 7:
+    case BPP_BADSTATUS_LAYOUT_POISON:
     {
         BppParamLayout7* layout = &work->parameter.layout7;
 
@@ -2095,7 +2096,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
         }
         break;
     }
-    case 8:
+    case BPP_BADSTATUS_LAYOUT_DEAD:
     {
         BppParamLayout8* layout = &work->parameter.layout8;
 
@@ -2139,7 +2140,7 @@ void bppPanelDrawParameterLayout(BppPanelWork* work)
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, 2);
     switch (work->badStatusLayout)
     {
-    case 0:
+    case BPP_BADSTATUS_LAYOUT_CHARM:
         quads = work->parameter.layout0.quads;
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(table, 0)));
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
@@ -2151,7 +2152,7 @@ void bppPanelDrawParameterLayout(BppPanelWork* work)
             RwIm2DRenderTriangle(quad->vertex, 4, 0, 2, 3);
         }
         break;
-    case 1:
+    case BPP_BADSTATUS_LAYOUT_DISTRESS:
         quads = work->parameter.layout1.quads;
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(table, 1)));
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
@@ -2163,7 +2164,7 @@ void bppPanelDrawParameterLayout(BppPanelWork* work)
             RwIm2DRenderTriangle(quad->vertex, 4, 0, 2, 3);
         }
         break;
-    case 2:
+    case BPP_BADSTATUS_LAYOUT_DIZZY:
         quads = work->parameter.layout2.quads;
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(table, 3)));
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
@@ -2175,7 +2176,7 @@ void bppPanelDrawParameterLayout(BppPanelWork* work)
             RwIm2DRenderTriangle(quad->vertex, 4, 0, 2, 3);
         }
         break;
-    case 3:
+    case BPP_BADSTATUS_LAYOUT_FEAR:
         quads = work->parameter.layout3.quads;
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(table, 8)));
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
@@ -2185,8 +2186,8 @@ void bppPanelDrawParameterLayout(BppPanelWork* work)
         RwIm2DRenderTriangle(quads[1].vertex, 4, 0, 1, 2);
         RwIm2DRenderTriangle(quads[1].vertex, 4, 0, 2, 3);
         break;
-    case 4:
-    case 10:
+    case BPP_BADSTATUS_LAYOUT_RAGE:
+    case BPP_BADSTATUS_LAYOUT_OVERHEAT:
         quads = work->parameter.layout4.quads;
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(table, 9)));
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
@@ -2198,7 +2199,7 @@ void bppPanelDrawParameterLayout(BppPanelWork* work)
             RwIm2DRenderTriangle(quad->vertex, 4, 0, 2, 3);
         }
         break;
-    case 5:
+    case BPP_BADSTATUS_LAYOUT_FREEZE:
         quads = work->parameter.layout5.quads;
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(table, 11)));
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
@@ -2214,7 +2215,7 @@ void bppPanelDrawParameterLayout(BppPanelWork* work)
             RwIm2DRenderTriangle(quad->vertex, 4, 0, 2, 3);
         }
         break;
-    case 6:
+    case BPP_BADSTATUS_LAYOUT_SHOCK:
         quads = work->parameter.layout6.quads;
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(table, 13)));
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
@@ -2226,7 +2227,7 @@ void bppPanelDrawParameterLayout(BppPanelWork* work)
             RwIm2DRenderTriangle(quad->vertex, 4, 0, 2, 3);
         }
         break;
-    case 7:
+    case BPP_BADSTATUS_LAYOUT_POISON:
         quads = work->parameter.layout7.quads;
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(table, 15)));
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
@@ -2238,7 +2239,7 @@ void bppPanelDrawParameterLayout(BppPanelWork* work)
             RwIm2DRenderTriangle(quad->vertex, 4, 0, 2, 3);
         }
         break;
-    case 8:
+    case BPP_BADSTATUS_LAYOUT_DEAD:
         quads = work->parameter.layout8.quads;
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(table, 17)));
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);

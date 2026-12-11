@@ -39,6 +39,21 @@ typedef enum
     UNIT_GENUS_MAX = 4
 } UnitGenus;
 
+/* Masks over the genus index (UnitGenus: bit n = genus n): btlUnitGetGroupBounds, btlTargetCountUnitsWithoutBadStatus and btlActionFindByCharIdAndStatus
+ * test `mask & (1 << unit->genus)`. UNIT_GENUS_PS is the INDEX 2; its mask is UNIT_GENUS_MASK_PS. */
+#define UNIT_GENUS_MASK_PC (1 << UNIT_GENUS_PC) // 0x01
+#define UNIT_GENUS_MASK_EC (1 << UNIT_GENUS_EC) // 0x02
+#define UNIT_GENUS_MASK_PS (1 << UNIT_GENUS_PS) // 0x04
+
+/* BtlEnemyData.flags (UNIT.TBL +0x00): the enemies whose poison does a fixed amount of damage per tick (btlActionGetPoisonDamage) instead of maxHp / 333. */
+typedef enum
+{
+    BTLENEMY_FLAG_POISON_50 = 0x400,   // 50 HP per tick (El Dorado Beast)
+    BTLENEMY_FLAG_POISON_100 = 0x800,  // 100 HP per tick (Hell Knight, Stasis Giant)
+    BTLENEMY_FLAG_POISON_150 = 0x1000, // 150 HP per tick
+    BTLENEMY_FLAG_POISON_200 = 0x2000  // 200 HP per tick
+} BtlEnemyFlag;
+
 // 60 bytes
 typedef struct DatUnit
 {
@@ -73,7 +88,7 @@ typedef struct DatCalcSlotEntry
 // attack skill (datUnit.c copies the stats into the unit, datCalc.c reads the rest). One type for every user of the table.
 typedef struct BtlEnemyData
 {
-    u16 flags;         // 0x00
+    u16 flags;         // 0x00. See BtlEnemyFlag
     u8 arcana;         // 0x02. See enum 'ArcanaId': the enemy's arcana (2..14, Magician..Death). The analyze panel draws its icon (bsaMainGetTypeIconFrame) and the Strong / Effective / Deadly vs <arcana> equipment effects test it (datCalcCalcDamage)
     u8 level;          // 0x03
     u16 hp;            // 0x04
@@ -106,6 +121,12 @@ typedef struct DatUnitGenusBase
     u16 count;     // 0x02
     DatUnit* unit; // 0x04
 } DatUnitGenusBase;
+
+/* DatUnitPc.battleParticipationFlags */
+typedef enum
+{
+    DATUNITPC_PARTICIPATING = 0x1 // The unit takes part in this battle
+} DatUnitPcFlag;
 
 // 12 bytes
 typedef struct DatUnitPc

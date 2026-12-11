@@ -47,6 +47,22 @@ typedef enum DatScriptTerm {
 
 u8 datScriptIsCurrent(ScrData* scr); 
 u32 datScriptIsWeaponSkill(void);
+/* The `handler` argument of datScriptRunFormula: the formula slot of the three tables (slot 0 = the no-op formula). Slots not named here are called with plain
+ * numbers. The recovery slots are the cure rolls of btlActionRollBadStatusCures: slot 8 + the bit index of the ailment (charm bit 0 .. shock bit 6). */
+typedef enum
+{
+    DATFORMULA_HIT_RATE = 4,         /* datCalcRollHitOutcome */
+    DATFORMULA_CRITICAL = 5,         /* datCalcRollHitKind */
+    DATFORMULA_ESCAPE = 7,           /* datCalcRollEscape */
+    DATFORMULA_RECOVER_CHARM = 8,
+    DATFORMULA_RECOVER_DISTRESS = 9,
+    DATFORMULA_RECOVER_DIZZY = 0xa,
+    DATFORMULA_RECOVER_FEAR = 0xb,
+    DATFORMULA_RECOVER_RAGE = 0xc,
+    DATFORMULA_RECOVER_FREEZE = 0xd,
+    DATFORMULA_RECOVER_SHOCK = 0xe
+} DatFormulaId;
+
 /* Runs calculation script `handler` for a command of `source` on `target` and returns its published result. */
 s32 datScriptRunFormula(u32 handler, DatUnit* source, DatUnit* target, u16 skillId, u32 parameter);
 

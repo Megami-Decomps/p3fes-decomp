@@ -685,13 +685,13 @@ void bausBuildRows(void)
     }
     rowCount = 0;
     for (allied = battle->unitLists[UNIT_GENUS_PC].head; allied != NULL; allied = allied->next) {
-        if ((~allied->flags3 & BTLUNIT_FLAG3_UNK08) == 0 && datCalcIsDead(allied->datUnit, 0) == 0) {
+        if ((~allied->flags3 & BTLUNIT_FLAG3_IN_BATTLE) == 0 && datCalcIsDead(allied->datUnit, 0) == 0) {
             work->rows[rowCount].unitId = allied->id;
             rowCount++;
         }
     }
     for (enemy = battle->unitLists[UNIT_GENUS_EC].head; enemy != NULL; enemy = enemy->next) {
-        if ((~enemy->flags3 & BTLUNIT_FLAG3_UNK08) == 0 && datCalcIsDead(enemy->datUnit, 0) == 0) {
+        if ((~enemy->flags3 & BTLUNIT_FLAG3_IN_BATTLE) == 0 && datCalcIsDead(enemy->datUnit, 0) == 0) {
             work->rows[rowCount].unitId = enemy->id;
             rowCount++;
         }

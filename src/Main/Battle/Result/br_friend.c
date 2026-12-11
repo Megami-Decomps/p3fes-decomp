@@ -574,37 +574,37 @@ u32 brfEvolvePartyPersonaCommand(void)
         break;
     case PC_YUKARI:
         if (original->id == PERSONA_IO) {
-            brfEvolvePartyPersona(pcId, 0xc1);
+            brfEvolvePartyPersona(pcId, PERSONA_ISIS);
         }
         break;
     case PC_AIGIS:
         if (original->id == PERSONA_PALLADION) {
-            brfEvolvePartyPersona(pcId, 0xc3);
+            brfEvolvePartyPersona(pcId, PERSONA_ATHENA);
         }
         break;
     case PC_MITSURU:
         if (original->id == PERSONA_PENTHESILEA) {
-            brfEvolvePartyPersona(pcId, 0xc5);
+            brfEvolvePartyPersona(pcId, PERSONA_ARTEMISIA);
         }
         break;
     case PC_JUNPEI:
         if (original->id == PERSONA_HERMES) {
-            brfEvolvePartyPersona(pcId, 0xc7);
+            brfEvolvePartyPersona(pcId, PERSONA_TRISMEGISTUS);
         }
         break;
     case PC_FUUKA:
         if (original->id == PERSONA_LUCIA) {
-            brfEvolvePartyPersona(pcId, 0xc9);
+            brfEvolvePartyPersona(pcId, PERSONA_JUNO);
         }
         break;
     case PC_AKIHIKO:
         if (original->id == PERSONA_POLYDEUCES) {
-            brfEvolvePartyPersona(pcId, 0xcb);
+            brfEvolvePartyPersona(pcId, PERSONA_CAESAR);
         }
         break;
     case PC_KEN:
         if (original->id == PERSONA_NEMESIS) {
-            brfEvolvePartyPersona(pcId, 0xcd);
+            brfEvolvePartyPersona(pcId, PERSONA_KALA_NEMI);
         }
         break;
     default:

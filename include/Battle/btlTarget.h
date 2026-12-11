@@ -40,8 +40,33 @@ typedef struct BtlTargetResult
     s16 drainSp;           /* 0x16. SP the user drains with this hit (abs(spDelta) for SP effect kinds 0xc/0xd), healed like drainHp (0x00293dbc, 0x00293e08) */
     s8 reactionAnimId;     /* 0x18. Hit-reaction animation id of the struck unit (btlTargetGetHitReactionAnimId): passed to btlUnitCreateAnimPacket; -1 = none */
     s8 damageType;
-    u16 flags;             /* 0x1a. Bit 2 (value 4): the attacker stumbles after missing this target (datCalcRollStumbleOnMiss); camera state ATTACK_SLIP */
+    u16 flags;             /* 0x1a. See BtlTargetResultFlag. Bit 2 (value 4): the attacker stumbles after missing this target (datCalcRollStumbleOnMiss); camera state ATTACK_SLIP */
 } BtlTargetResult;
+
+// BtlTargetResult.flags
+typedef enum
+{
+    BTL_RESULT_FLAG_ATTACKER_STUMBLES = 0x4, // The attacker stumbles after missing this target (datCalcRollStumbleOnMiss); camera state ATTACK_SLIP
+    BTL_RESULT_FLAG_ALL_OUT = 0x8,           // An All-Out attack (skill effect kind 16)
+    BTL_RESULT_FLAG_ENDURE = 0x10,           // The target survives a lethal hit (datCalcRollInstantKillGuard)
+    BTL_RESULT_FLAG_TRAFURI = 0x20,          // Trafuri (BtlSkillData.specialRule 6)
+    BTL_RESULT_FLAG_GIGA_SPARK = 0x80,       // Giga Spark (specialRule 9)
+    BTL_RESULT_FLAG_PRIMAL_DARKNESS = 0x100, // Primal Darkness
+    BTL_RESULT_FLAG_DARK_EMBRACE = 0x200,    // Dark Embrace
+} BtlTargetResultFlag;
+
+// Packet ids of the target module (btlTarget.c, modules 7 and 8) and of the action procedure (module 0xd); BtlPacketModule has no name for them
+typedef enum
+{
+    BTLTARGET_PACKET_RESULT = 0x700,
+    BTLTARGET_PACKET_ACTION = 0x701,
+    BTLTARGET_PACKET_COMMANDCOST = 0x702,
+    BTLTARGET_PACKET_RECORD = 0x703,
+    BTLTARGET_PACKET_TARGET = 0x800,
+    BTLTARGET_PACKET_SIMPLE = 0x801,
+    BTLTARGET_PACKET_EMPTY = 0x802,
+    BTLTARGET_PACKET_SPAWNACTIONPROC = 0xd00,
+} BtlTargetPacket;
 
 /* Pathfinding node. Obstacle corners, the four fixed party nodes and the route start/goal all share
  * this 0x130-byte layout; the search state and neighbor lists live in the tail.

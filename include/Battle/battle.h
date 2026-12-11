@@ -14,6 +14,7 @@
 
 #define BTL_FLAG_ACTIVE     (1 << 0)  // 0x01. Currently in a battle. Destroy 'battle' task if not set
 #define BTL_FLAG_UNK04      (1 << 2)  // 0x04
+#define BTL_FLAG_UNK08      (1 << 3)  // 0x08. Part of the default flag word btlCreate stores at battle start and never cleared (btlOrder tests it)
 #define BTL_FLAG_UNK40      (1 << 6)  // 0x40
 #define BTL_FLAG_UNK8000    (1 << 15) // 0x8000
 #define BTL_FLAG_MULTIENEMY (1 << 16) // 0x10000. More than one enemy in the battle
@@ -25,19 +26,71 @@ typedef enum
     BTL_FLAG_LIGHT_OVERRIDE = 0x2,
     BTL_FLAG_ENDING = 0x80,
     BTL_FLAG_AUTO_BATTLE = 0x2000, // Provisional name: Rush toggles this bit; whether other auto-battle modes use it is unclear.
+    BTL_FLAG_ORDER_VIEW = 0x20000, // The turn-order view is open (R1 held in the command / target states: command panels suspended, camera state ORDER)
+    BTL_FLAG_EFFECT_FORMATIONS_LOADED = 0x40000, // The 0x3c effect formation slots are allocated (btlEffectUpdateLoadPacket sets it, btlEffectReleaseFormationSlots clears it)
     BTL_FLAG_80000 = 0x80000, // Trace set/clear across btlMain and boss scenes to distinguish a shared pause from scene-specific gating.
+    BTL_FLAG_INTRO_EFFECT_PENDING = 0x100000, // The opening effect of the panel has to run (btlMainInitStateUnitCreate sets it, btlMainUpdateStateUnitLoad clears it after the fade)
     BTL_FLAG_BOSS_BATTLE = 0x200000,
+    BTL_FLAG_RESET_PENDING = 0x400000, // Battle.pendingResetFlags has to be flushed (btlActionFlushPendingResets queues the resets and clears it)
 } BtlFlag;
 
 #define BTL_FLAG2_UNK04 (1 << 2) // 0x04
 #define BTL_FLAG2_UNK08 (1 << 3) // 0x08
+#define BTL_FLAG2_LIST_MENU_OPEN (1 << 25) // 0x2000000. A list menu (skill / item / persona) is open: btlEffect's menu records draw and take input while it is set
+
+// Battle.pendingResetFlags: resets btlActionFlushPendingResets turns into one packet each at the start of the next action state.
+typedef enum
+{
+    BTL_RESET_UNIT_IDLE = 0x1,     // btlUnitCreateReturnToIdleAnimPacket for every live unit
+    BTL_RESET_FORMATION = 0x2,     // btlFormationCreateResetPacket
+    BTL_RESET_CAMERA = 0x4,        // camera state RESET
+    BTL_RESET_CROSSFADE = 0x8,     // btlEffectCreateCrossfadePacket
+    BTL_RESET_UNIT_FADE_IN = 0x10, // btlMainCreateUnitFadeInPacket
+    BTL_RESET_LOOKAT_OFF = 0x20,   // look-at deactivate packets
+} BtlResetFlag;
+
+// Battle.scriptFlags: boss / voice scene state, set per encounter by btlBossInitEncounter.
+typedef enum
+{
+    BTL_SCRIPT_FLAG_BOSS_START = 0x1,       // A boss intro runs at the start (btlMainInitStateStart: btlFadeStart(3), btlBossStart); the default entry fade and the shadow formation intro are skipped
+    BTL_SCRIPT_FLAG_ENEMY_DEAD_SCENE = 0x2, // The last enemy's death plays a scripted scene (BTL_STATE_ENEMYDEAD) instead of the plain win
+    BTL_SCRIPT_FLAG_KEEP_OTHER_UNITS = 0x8, // Units that are neither user nor target stay visible during skills (btlMainUpdateOtherUnitsFadeOutPacket returns at once)
+    BTL_SCRIPT_FLAG_BOSS_CAMERAS = 0x10,    // btlBossGetCameraStateEntry may override the camera (set together with Battle.bossCameraSet)
+} BtlScriptFlag;
+
+// Battle.resultBonusFlags: bonus conditions reached, set per defeated enemy by btlTargetAddEnemyRewards; on a win btlMainInitStateEnd turns the bits into script flags 0x1001..0x1004.
+typedef enum
+{
+    BTL_RESULT_BONUS_KILLED_REAPER = 0x1, // Enemy 0xc1, the Reaper, was defeated
+} BtlResultBonus;
+
+// Battle.soundRecordFlags
+typedef enum
+{
+    BTL_SOUNDRECORD_PLAYING = 0x1, // A record of the loaded sound bank is playing
+} BtlSoundRecordFlag;
+
+// Battle.endMode: how the battle ended (btlCheckBattleEnd sets it; btlMainUpdateStateAction switches on it)
+typedef enum
+{
+    BTL_END_NONE = 0,
+    BTL_END_WON = 1,     // No enemy is alive
+    BTL_END_LOST = 2,    // The party is wiped (btlCanReviveOnDefeat decides between the revival offer and the game over)
+    BTL_END_ESCAPED = 3, // The party escaped: the battle ends without rewards
+} BtlEndMode;
 
 // BtlEncountTable.flags; btlSoundRequestRecord tests the voice suppression bits.
 typedef enum
 {
+    BTLENCOUNT_FLAG_ENEMY_MAY_ESCAPE = 0x1, // The AI condition ESCAPE (btlCond_ESCAPE) lets the enemies flee
+    BTLENCOUNT_FLAG_NO_SHUFFLE_TIME = 0x2,  // Skips the Shuffle Time chance roll (btlTargetRollShuffleTime)
+    BTLENCOUNT_FLAG_FORCE_SHUFFLE_TIME = 0x4, // Forces it
+    BTLENCOUNT_FLAG_NO_OPENING_SIDE = 0x8,  // btlTargetGetOpeningSide returns 0: plain turn order
+    BTLENCOUNT_FLAG_ENEMY_FIRST = 0x10,     // btlTargetGetOpeningSide returns 2: the enemies take the first turn
     BTLENCOUNT_FLAG_20 = 0x20, // Trace a BF branch consuming btlScrCmdGetEncounterFlag20 to identify the bit.
     BTLENCOUNT_FLAG_200 = 0x200, // Compare opening-panel behavior for otherwise equivalent encounter rows.
     BTLENCOUNT_FLAG_NO_SUPPORT_VOICE = 0x400,
+    BTLENCOUNT_FLAG_PARTY_FIRST = 0x800,    // btlTargetGetOpeningSide returns 1: the party takes the first turn
     BTLENCOUNT_FLAG_1000 = 0x1000, // Identify the record-header field tested by btlSoundRequestRecord to decode this filter.
 } BtlEncountFlag;
 
@@ -194,6 +247,18 @@ typedef struct BtlVoiceCharSlot
     u16 id;     // 0x02
 } BtlVoiceCharSlot;
 
+// BtlVoicePlayback.flags
+typedef enum
+{
+    BTLVOICE_PLAYBACK_PLAYING = 0x1, // The action voice is playing
+} BtlVoicePlaybackFlag;
+
+// BtlVoicePlayback.idFlags
+typedef enum
+{
+    BTLVOICE_PLAYBACK_ID_LOADED = 0x1, // The ID voice finished loading
+} BtlVoicePlaybackIdFlag;
+
 // 20 bytes. Playback state of the action voice and of the ID-selected voice packet.
 typedef struct BtlVoicePlayback
 {
@@ -212,11 +277,11 @@ typedef struct Battle
 {
     u8 unkData1[0x0c];
     u32 flags;                                     // 0x0c. See BtlFlag and BTL_FLAG_*
-    u32 scriptFlags;                               // 0x10. Voice/boss script state bits
-    u32 flags2;                                    // 0x14
-    u16 pendingResetFlags;                         // 0x18. Resets still to be queued at the start of the next action state (btlActionFlushPendingResets turns each bit into one packet, then clears the word): 1 unit idle pose, 2 formation, 4 camera reset, 8 and 0x10 screen colour, 0x20 look-at off
+    u32 scriptFlags;                               // 0x10. Voice/boss script state bits: see BtlScriptFlag
+    u32 flags2;                                    // 0x14. See BTL_FLAG2_*
+    u16 pendingResetFlags;                         // 0x18. Resets still to be queued at the start of the next action state, see BtlResetFlag (btlActionFlushPendingResets turns each bit into one packet, then clears the word): 1 unit idle pose, 2 formation, 4 camera reset, 8 and 0x10 screen colour, 0x20 look-at off
     u16 openingSide;                               // 0x1a. Side that takes the first turn (btlMainInitStateUnitCreate, from btlTargetGetOpeningSide): 0 plain order, 1 party, 2 enemies
-    u16 endMode;                                   // 0x1c. 1 won, 2 lost, 3 escaped
+    u16 endMode;                                   // 0x1c. See enum 'BtlEndMode'
     u8 unkData2b[0x02];
     BtlCamera camera;                              // 0x20
     BtlActionList actionList;                      // 0x148
@@ -334,7 +399,7 @@ typedef struct Battle
     u8 hasNoStartInfo;                             // 0xba5
     BtlStartInfo startInfo;                        // 0xba8
     BtlResult result;                              // 0xbdc
-    u32 resultBonusFlags;                          // 0xc20. Bit per bonus condition reached
+    u32 resultBonusFlags;                          // 0xc20. Bit per bonus condition reached: see BtlResultBonus
     struct BtlFormationState* effectFormations[0x3c];                    // 0xc24. Formation handles of the effect banks
     HCdvd* effectResource;                 // 0xd14. Loaded effect bank resource
     KwlnTask* btlTask;                             // 0xd18

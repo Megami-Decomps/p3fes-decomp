@@ -14,7 +14,8 @@
 
 #define BTLUNIT_FLAG3_DEAD   (1 << 0) // 0x01
 #define BTLUNIT_FLAG3_UNK02  (1 << 1) // 0x02
-#define BTLUNIT_FLAG3_UNK08  (1 << 3) // 0x08
+#define BTLUNIT_FLAG3_OBSTACLE (1 << 2) // 0x04. The unit's footprint is linked into the path search (btlTargetAddUnitObstacle sets it, btlTargetRemoveUnitObstacle clears it)
+#define BTLUNIT_FLAG3_IN_BATTLE (1 << 3) // 0x08. The unit takes part in the battle: set at creation, cleared at exit, tested wherever targets are collected
 #define BTLUNIT_FLAG3_ENDURE (1 << 4) // 0x10
 #define BTLUNIT_FLAG3_UNK40  (1 << 6) // 0x40
 #define BTLUNIT_FLAG3_UNK1000 (1 << 12) // 0x1000
@@ -128,7 +129,7 @@ struct BtlUnit
     u16 lookAtMode;               // 0xb0. See enum 'BtlUnitLookAtMode'
     u32 lookAtTargetId;           // 0xb4
     RwV3d lookAtTargetPos;        // 0xb8
-    u32 stateFlags;                   // 0xc4
+    u32 stateFlags;                   // 0xc4. The flag word of the unit's move packet: see BtlMovePacketFlags
     u16 movementFlags;            // 0xc8. See 'BTLUNIT_MOVEMENTFLAGS_*'
     u8 unkData2[0x02];
     f32 movementStep;             // 0xcc. Distance to traverse per update
@@ -143,7 +144,7 @@ struct BtlUnit
     f32 turnDivisor;              // 0x4f4. Fractional rotation step divisor
     s32 unused04f8; // 0x4f8. written only by btlUnitUpdateRotatePacket (zeroed when a rotation starts, beside stoppingDistanceBits); nothing reads it
     BtlTargetObstacle obstacle;   // 0x4fc. Footprint used by the party path search
-    u16 animFlags;                // 0x9cc. Animation flags: 1 set while the resistance-nullified animation packet runs, 2 freeze (speed 0), 4 hold at the end frame btlUnitAnimate sets up for animations 7 and 15 (holdStartFrame / holdFramesLeft), 8 skip the automatic move animation this frame
+    u16 animFlags;                // 0x9cc. Animation flags (BtlUnitAnimFlag): 1 set while the resistance-nullified animation packet runs, 2 freeze (speed 0), 4 hold at the end frame btlUnitAnimate sets up for animations 7 and 15 (holdStartFrame / holdFramesLeft), 8 skip the automatic move animation this frame
     u16 currentAnimId;            // 0x9ce. Logical animation ID, before model-slot mapping
     u16 animMode;                 // 0x9d0. Mode of the last btlUnitAnimate call; btlUnitUpdateAnimation switches on it: 0 back to idleAnimId when the animation ends, 3 hold the last frame, 4 to 7 chain to animation 13, 15, 24 or 25
     f32 animSpeed;                // 0x9d4. Playback speed of the current animation (btlUnitAnimate: speed * the table entry's speedPercent / 100)
@@ -182,22 +183,55 @@ struct BtlUnit
 typedef enum
 {
     BTLUNIT_PACKET_ANIM = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 0),
+    BTLUNIT_PACKET_SETANIMFRAME = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 2),
+    BTLUNIT_PACKET_ANIMBLEND = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 3),
+    BTLUNIT_PACKET_RETURNTOIDLEANIM = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 4),
+    BTLUNIT_PACKET_WAITIDLEANIM = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 5),
+    BTLUNIT_PACKET_RESNULLIFIEDANIM = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 7),
+    BTLUNIT_PACKET_ARCMOVE = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 8),
+    BTLUNIT_PACKET_ENMDODGEANIM = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 9),
     BTLUNIT_PACKET_MOVE = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 10),
     BTLUNIT_PACKET_MOVETOUNIT = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 11),
     BTLUNIT_PACKET_ROTATE = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 13),
     BTLUNIT_PACKET_ROTATETOWARDUNIT = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 14),
+    BTLUNIT_PACKET_MODEL = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 0xf),
+    BTLUNIT_PACKET_RESRELEASE = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 0x10),
+    BTLUNIT_PACKET_CUELOAD = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 0x11),
+    BTLUNIT_PACKET_COLORFADE = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 0x12),
+    BTLUNIT_PACKET_SHOW = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 0x13),
+    BTLUNIT_PACKET_HIDE = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 0x14),
+    BTLUNIT_PACKET_SHOWWEAPONS = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 0x15),
+    BTLUNIT_PACKET_HIDEWEAPONS = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 0x16),
     BTLUNIT_PACKET_LOOKAT = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 23),
     BTLUNIT_PACKET_LOOKATUNIT = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 24),
     BTLUNIT_PACKET_LOOKATDEACTIVATE = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 25),
     BTLUNIT_PACKET_POSROTCOL = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 27)
 } BtlUnitPacket;
 
+/* BtlUnit.animFlags */
+typedef enum
+{
+    BTLUNIT_ANIM_FLAG_RESNULLIFIED = 0x1, /* set while the resistance-nullified animation packet runs */
+    BTLUNIT_ANIM_FLAG_HOLD_END = 0x4      /* hold the last frame for holdFramesLeft frames (btlUnitAnimate arms it for the modes that chain animations 7 and 15) */
+} BtlUnitAnimFlag;
+
+/* BtlUnit.stateFlags is the flag word of the unit's move packet (btlUnitCreateMovePacket's `flags`), not a state word. */
+typedef enum
+{
+    MOVE_PACKET_TELEPORT = 1,
+    MOVE_PACKET_DIRECT = 8,
+    MOVE_PACKET_USE_ANCHOR = 0x10
+} BtlMovePacketFlags;
+
 // TODO
 typedef enum
 {
     BTLUNIT_ANIM_ENMDODGE = -4,
     BTLUNIT_ANIM_RESNULLIFIED = -2, /* R5-U review (partly, medium): the packet is a sideways shake on status / buff changes and the poison tick, not a nullified hit; rename pending, see docs/notes/recovery-inventory-81.md */
+    BTLUNIT_ANIM_IDLE_AILMENT = 3,  /* the idle pose of a unit with a bad status (btlUnitUpdateIdleAnimFromStatus) */
     BTLUNIT_ANIM_IDLEWEAPON = 16,
+    BTLUNIT_ANIM_IDLE_LOWHP = 17,   /* the idle pose of a unit with low HP */
+    BTLUNIT_ANIM_DEAD = 18,         /* the dead pose */
 
     BTLUNIT_ANIM_MAX = 26
 } BtlUnitAnim;

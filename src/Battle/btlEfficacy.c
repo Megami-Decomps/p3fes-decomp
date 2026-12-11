@@ -305,7 +305,7 @@ void btlTargetAddEnemyRewards(BtlAction *action)
     extern f32 K_FldDungeon_GetExpMultiplier(void);
     BtlUnit *unit;
 
-    if ((action->activeFlags & 1) != 0)
+    if ((action->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) != 0)
     {
         unit = action->unit;
         if (unit->genus == UNIT_GENUS_EC)
@@ -330,7 +330,7 @@ void btlTargetAddEnemyRewards(BtlAction *action)
                 personaId = datCalcRollEnemySpoils(unit->datUnit, &outFlag);
                 if ((outFlag != 1) && (action->target.rewardPersonaId != 0))
                 {
-                    u8 roll = datCalcRand(100);
+                    u8 roll = datCalcRand(DATCALC_RAND_PERCENT);
 
                     if (roll < action->target.rewardPersonaChance)
                         personaId = action->target.rewardPersonaId;
@@ -365,7 +365,7 @@ void btlTargetAddEnemyRewards(BtlAction *action)
                     gBtl->result.flags |= 2;
                 switch (unit->datUnit->id)
                 {
-                case 0xc1: gBtl->resultBonusFlags |= 1; break;
+                case 0xc1: gBtl->resultBonusFlags |= BTL_RESULT_BONUS_KILLED_REAPER; break;
                 case 0xc2: gBtl->resultBonusFlags |= 2; break;
                 case 0xc3: gBtl->resultBonusFlags |= 4; break;
                 case 0xc4: gBtl->resultBonusFlags |= 8; break;
@@ -393,14 +393,14 @@ void btlTargetKillOrEndureUnit(BtlAction* action, u32 mode)
             datCalcSetHp(unit->datUnit, 1);
         }
         datCalcClearBadStatus(unit->datUnit, UNIT_BADSTATUS_DEAD);
-        unit->flags3 |= 0x10;
+        unit->flags3 |= BTLUNIT_FLAG3_ENDURE;
     }
     else
     {
         datCalcSetHp(unit->datUnit, 0);
         datCalcClearBadStatus(unit->datUnit, UNIT_BADSTATUS_ALL);
         datCalcSetBadStatus(unit->datUnit, UNIT_BADSTATUS_DEAD);
-        flags = unit->flags3 | 1;
+        flags = unit->flags3 | BTLUNIT_FLAG3_DEAD;
         unit->flags3 = flags;
         unit->flags3 = flags & 0xffffffef;
     }
@@ -424,7 +424,7 @@ u32 btlTargetUpdateResultPacket(void *packetWork)
     u32 oldLowHp;
     u32 oldDown;
 
-    if ((action->activeFlags & 1) == 0)
+    if ((action->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) == 0)
         return 1;
     unit = action->unit;
     oldDead = datCalcIsDead(unit->datUnit, 0);
@@ -462,7 +462,7 @@ u32 btlTargetUpdateResultPacket(void *packetWork)
             if (unit->genus == UNIT_GENUS_EC)
             {
                 gBtl->killCount++;
-                if ((work->result.flags & 8) != 0)
+                if ((work->result.flags & BTL_RESULT_FLAG_ALL_OUT) != 0)
                     gBtl->weaknessKillCount++;
                 {
                     u32 level = datCalcGetLevel(unit->datUnit);
@@ -471,7 +471,7 @@ u32 btlTargetUpdateResultPacket(void *packetWork)
                         gBtl->result.maxLevel = level;
                 }
             }
-            btlTargetKillOrEndureUnit(action, (work->result.flags & 0x10) != 0);
+            btlTargetKillOrEndureUnit(action, (work->result.flags & BTL_RESULT_FLAG_ENDURE) != 0);
             if ((u32)datCalcIsDead(unit->datUnit, 0) != 0)
             {
                 if (gBtl->actionList.head == action)
@@ -512,7 +512,7 @@ void btlTargetPacketReleasePending(void* arg)
 // FUN_002d7e20
 BtlPacket *btlTargetCreateResultPacket(BtlAction *source, BtlAction *action, const void *result, u16 effectKind, u16 targetFlags)
 {
-    BtlPacket *packet = btlPacketCreate(0x700, 0x28);
+    BtlPacket *packet = btlPacketCreate(BTLTARGET_PACKET_RESULT, 0x28);
     BtlTargetPacketWork *work;
     packet->initFunc = btlTargetPacketAddPending;
     packet->updateFunc = btlTargetUpdateResultPacket;
@@ -579,7 +579,7 @@ void btlTargetActionPacketReleaseUnitRef(void* arg)
 // FUN_002d7fb0
 BtlPacket* btlTargetCreateActionPacket(BtlAction* action, u8 flags)
 {
-    BtlPacket* packet = btlPacketCreate(0x701, sizeof(BtlTargetStatePacketWork));
+    BtlPacket* packet = btlPacketCreate(BTLTARGET_PACKET_ACTION, sizeof(BtlTargetStatePacketWork));
     BtlTargetStatePacketWork* work;
 
     packet->initFunc = btlTargetActionPacketAddUnitRef;
@@ -624,7 +624,7 @@ void btlTargetRecordPacketReleaseUnitRef(void* arg)
 // FUN_002d8090
 BtlPacket* btlTargetCreateRecordPacket(BtlAction* action)
 {
-    BtlPacket* packet = btlPacketCreate(0x703, sizeof(BtlTargetActionPacketWork));
+    BtlPacket* packet = btlPacketCreate(BTLTARGET_PACKET_RECORD, sizeof(BtlTargetActionPacketWork));
     BtlTargetActionPacketWork* work;
 
     packet->initFunc = btlTargetRecordPacketAddUnitRef;
@@ -731,7 +731,7 @@ void btlTargetCommandCostPacketReleaseUnitRef(void* arg)
 
 BtlPacket* btlTargetCreateCommandCostPacket(BtlAction* action)
 {
-    BtlPacket* packet = btlPacketCreate(0x702, sizeof(BtlTargetActionPacketWork));
+    BtlPacket* packet = btlPacketCreate(BTLTARGET_PACKET_COMMANDCOST, sizeof(BtlTargetActionPacketWork));
     BtlTargetActionPacketWork* work;
 
     packet->initFunc = btlTargetCommandCostPacketAddUnitRef;
@@ -761,11 +761,11 @@ int btlEfficacyGetResultIndexOnBattleStart(void)
   int hasFlag40;
   int hasFlag80;
 
-  selector = btlTargetCountUnitsWithoutBadStatus(2, UNIT_BADSTATUS_DEAD);
+  selector = btlTargetCountUnitsWithoutBadStatus(UNIT_GENUS_MASK_EC, UNIT_BADSTATUS_DEAD);
   if (selector > 5) {
     return -1;
   }
-  comparison = btlTargetGetAverageLevel(2, 0x80000);
+  comparison = btlTargetGetAverageLevel(2, UNIT_BADSTATUS_DEAD);
   level = datCalcGetLevel(gBtl->actionList.head->unit->datUnit);
   difference = (s32)(comparison - (level & 0xff)) >= 4;
   hasStatus = 0;
@@ -837,7 +837,7 @@ u32 btlEfficacyGetResultIndexOnAuto(void)
     result = 0xffffffff;
   }
   else {
-    count = btlTargetCountUnitsWithoutBadStatus(1,UNIT_BADSTATUS_DEAD);
+    count = btlTargetCountUnitsWithoutBadStatus(UNIT_GENUS_MASK_PC,UNIT_BADSTATUS_DEAD);
     if (count < 2) {
       result = 0xffffffff;
     }
@@ -973,21 +973,21 @@ s32 btlEfficacyGetResultIndexOnReinforcePick(u32 first, s32 second)
     (void)first;
     switch (second)
     {
-    case 2:
+    case PC_YUKARI:
         return 0xbf;
-    case 3:
+    case PC_AIGIS:
         return 0xc0;
-    case 4:
+    case PC_MITSURU:
         return 0xc1;
-    case 5:
+    case PC_JUNPEI:
         return 0xc2;
-    case 7:
+    case PC_AKIHIKO:
         return 0xc3;
-    case 8:
+    case PC_KEN:
         return 0xc4;
-    case 9:
+    case PC_SHINJIRO_OR_METIS:
         return 0xc5;
-    case 10:
+    case PC_KOROMARU:
         return 0xc6;
     default:
         return -1;
@@ -1086,7 +1086,7 @@ s32 btlEfficacyGetResultIndexOnWin(BtlAction* action)
     {
         if ((s32)gBtl->actionList.head->turnCount < 3)
         {
-            if (btlSupportIsCharEventFlagSet(6) == 0)
+            if (btlSupportIsCharEventFlagSet(PC_FUUKA) == 0)
             {
                 return 0xce;
             }
@@ -1095,13 +1095,13 @@ s32 btlEfficacyGetResultIndexOnWin(BtlAction* action)
     }
     if (hpPercent > 0x1e)
     {
-        if (btlSupportIsCharEventFlagSet(6) == 0)
+        if (btlSupportIsCharEventFlagSet(PC_FUUKA) == 0)
         {
             return 0xcf;
         }
         return 0xd2;
     }
-    if (btlSupportIsCharEventFlagSet(6) == 0)
+    if (btlSupportIsCharEventFlagSet(PC_FUUKA) == 0)
     {
         return 0xd0;
     }
@@ -1203,7 +1203,7 @@ s32 btlEfficacyGetResultIndexOnLeaderDown(BtlAction* action, s32 mode)
     }
     else
     {
-        if (btlSupportIsCharEventFlagSet(6) == 0)
+        if (btlSupportIsCharEventFlagSet(PC_FUUKA) == 0)
         {
             result = 0xe6;
         }
@@ -1294,7 +1294,7 @@ s32 btlEfficacyGetResultIndexOnEnemiesLeft(BtlAction* action)
     if (action->unit->genus != UNIT_GENUS_PC) {
         return -1;
     }
-    count = btlTargetCountUnitsWithoutBadStatus(2, UNIT_BADSTATUS_DEAD) & 0xffff;
+    count = btlTargetCountUnitsWithoutBadStatus(UNIT_GENUS_MASK_EC, UNIT_BADSTATUS_DEAD) & 0xffff;
     wasSet = (action->activeFlags & 0x40) != 0;
     action->activeFlags |= 0x40;
     switch (action->unit->charId) {
@@ -2315,7 +2315,7 @@ s32 btlEfficacyGetResultIndexOnCommandIdle(BtlAction* action)
     for (unit = gBtl->unitLists[UNIT_GENUS_PC].head; unit != NULL; unit = unit->next) {
         if (datCalcIsDead(unit->datUnit, 0) == 0) {
             unitAction = btlActionFindByUnit(unit);
-            if (unitAction == NULL || (unitAction->flags & 0x20) == 0) {
+            if (unitAction == NULL || (unitAction->flags & BTLACTION_FLAG_ESCAPED) == 0) {
                 if (datCalcIsLowHp(unit->datUnit) != 0) {
                     list[count].voiceId = 0x174;
                     list[count].charId = unit->charId;
@@ -2347,10 +2347,10 @@ s32 btlEfficacyGetResultIndexOnCommandIdle(BtlAction* action)
                     list[count].charId = unit->charId;
                     count++;
                 }
-                if (unit->charId != 1 && unit->charId < 0xb) {
+                if (unit->charId != PC_HERO && unit->charId < PC_MAX) {
                     datPersonaIsPartyPersona(datPersonaGetByPcId(unit->charId));
                 }
-                if (unit->charId == 1 && datGetTotalBtl() < 2) {
+                if (unit->charId == PC_HERO && datGetTotalBtl() < 2) {
                     entry = &list[count];
                     entry->voiceId = -1;
                     switch (datGetPhysicalCondition(unit->charId)) {
@@ -2374,7 +2374,7 @@ s32 btlEfficacyGetResultIndexOnCommandIdle(BtlAction* action)
                         entry->charId = -1;
                         count++;
                     }
-                } else if (unit->charId == 3 && datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_OVERHEAT) != 0) {
+                } else if (unit->charId == PC_AIGIS && datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_OVERHEAT) != 0) {
                     list[count].voiceId = 0x1b5;
                     list[count].charId = -1;
                     count++;
@@ -2453,7 +2453,7 @@ s32 btlEfficacyGetResultIndexOnCommandIdle(BtlAction* action)
         list[count].charId = -1;
         count++;
     }
-    selector = btlTargetCountUnitsWithoutBadStatus(2, UNIT_BADSTATUS_DEAD);
+    selector = btlTargetCountUnitsWithoutBadStatus(UNIT_GENUS_MASK_EC, UNIT_BADSTATUS_DEAD);
     if (gBtl->preloadSlots[2].slot == selector) {
         if (selector < 5 && selector > 0) {
             list[count].voiceId = selector + 0x188;
@@ -2495,35 +2495,35 @@ s32 btlEfficacyGetResultIndexOnCommandIdle(BtlAction* action)
     gBtl->preloadSlots[2].id = voice;
     if (list[pick].charId >= 0) {
         if (voice == 0x18f) {
-            if (list[pick].charId != 1) {
+            if (list[pick].charId != PC_HERO) {
                 voice += 2;
             } else {
                 voice = -1;
             }
         }
         switch (list[pick].charId) {
-        case 2:
+        case PC_YUKARI:
             voice += 1;
             break;
-        case 3:
+        case PC_AIGIS:
             voice += 2;
             break;
-        case 4:
+        case PC_MITSURU:
             voice += 3;
             break;
-        case 5:
+        case PC_JUNPEI:
             voice += 4;
             break;
-        case 7:
+        case PC_AKIHIKO:
             voice += 5;
             break;
-        case 8:
+        case PC_KEN:
             voice += 6;
             break;
-        case 9:
+        case PC_SHINJIRO_OR_METIS:
             voice += 7;
             break;
-        case 10:
+        case PC_KOROMARU:
             voice += 8;
             break;
         }
@@ -2632,7 +2632,7 @@ s32 btlSoundRequestRecord(BtlAction* action, u16 eventId, s32 eventArgument, s32
     {
         return 1;
     }
-    if ((flags & 6) == 0 && (gBtl->soundRecordFlags & 1) != 0)
+    if ((flags & 6) == 0 && (gBtl->soundRecordFlags & BTL_SOUNDRECORD_PLAYING) != 0)
     {
         return 1;
     }
@@ -2642,7 +2642,7 @@ s32 btlSoundRequestRecord(BtlAction* action, u16 eventId, s32 eventArgument, s32
     {
         return 1;
     }
-    if ((gBtl->soundRecordFlags & 1) != 0)
+    if ((gBtl->soundRecordFlags & BTL_SOUNDRECORD_PLAYING) != 0)
     {
         if ((s32)gBtl->preloadSlots[0].slot == (s32)eventId)
         {
@@ -2737,7 +2737,7 @@ void btlSoundUpdateRecordRequest(void)
         fclMiscQueueRequest(gBtl->soundBank, randomValue, 0, 0);
         gBtl->preloadSlots[0].id = gBtl->preloadSlots[1].id;
         gBtl->preloadSlots[0].slot = gBtl->preloadSlots[1].slot;
-        gBtl->soundRecordFlags |= 1;
+        gBtl->soundRecordFlags |= BTL_SOUNDRECORD_PLAYING;
         gBtl->soundRecordState = 0;
         break;
     default:
@@ -2786,7 +2786,7 @@ void btlActionUpdateTurnTimers(u32 advance)
                         Battle* battle = gBtl;
                         BtlStartInfoExtraUnit* extra = &battle->startInfo.extraUnits[extraIndex];
                         DatUnitPc* candidate = (DatUnitPc*)extra->genus;
-                        if (candidate != NULL && (candidate->battleParticipationFlags & 1) == 0 &&
+                        if (candidate != NULL && (candidate->battleParticipationFlags & DATUNITPC_PARTICIPATING) == 0 &&
                             datUnitIsGenusDefeated(&candidate->base) == 0)
                         {
                             extra = &gBtl->startInfo.extraUnits[extraIndex];
@@ -2818,7 +2818,7 @@ void btlActionUpdateTurnTimers(u32 advance)
                     replacementUnit = gBtl->unitLists[UNIT_GENUS_EC].head;
                     while (replacementUnit != NULL)
                     {
-                        if ((replacementUnit->flags3 & 8) != 0 &&
+                        if ((replacementUnit->flags3 & BTLUNIT_FLAG3_IN_BATTLE) != 0 &&
                             datCalcIsDead(replacementUnit->datUnit, 0) == 0 &&
                             replacementUnit->charId == gBtl->preloadCharId)
                         {
@@ -2861,7 +2861,7 @@ void btlActionUpdateTurnTimers(u32 advance)
                             {
                                 DatUnit* data = selected->base.unit;
                                 BtlAction* action = btlActionCreateWithUnit(0, data->id, data);
-                                selected->battleParticipationFlags |= 1;
+                                selected->battleParticipationFlags |= DATUNITPC_PARTICIPATING;
                                 bpRootRebuildPartyPanels();
                                 action->queuedState = BTLACTION_STATE_REINFORCE;
                                 btlOrderAppendAction2(action);
@@ -2977,7 +2977,7 @@ u32 btlActionGetReinforcementRosterState(void)
         {
             activeCount++;
             extra = &gBtl->startInfo.extraUnits[slotIndex];
-            if ((((DatUnitPc*)extra->genus)->battleParticipationFlags & 1) != 0)
+            if ((((DatUnitPc*)extra->genus)->battleParticipationFlags & DATUNITPC_PARTICIPATING) != 0)
             {
                 disabledCount++;
             }
@@ -3053,7 +3053,7 @@ u32 btlTargetUpdateTargetPacket(void* workData)
     }
     result = work->result;
     if (result == 1 && (work->mode & 1) != 0 &&
-        ((gBtl->soundRecordFlags & 1) != 0 ||
+        ((gBtl->soundRecordFlags & BTL_SOUNDRECORD_PLAYING) != 0 ||
          gBtl->soundRecordState != 0))
     {
         result = 0;
@@ -3068,7 +3068,7 @@ BtlPacket* btlTargetCreateTargetPacket(BtlAction* action, u16 eventId, u32 argum
     BtlPacket* packet;
     BtlTargetActionWork* work;
 
-    packet = btlPacketCreate(0x800, (s32)0x18);
+    packet = btlPacketCreate(BTLTARGET_PACKET_TARGET, (s32)0x18);
     packet->updateFunc = btlTargetUpdateTargetPacket;
     work = (BtlTargetActionWork*)packet->workData;
     work->action = action;
@@ -3091,7 +3091,7 @@ u32 btlTargetSimpleCommand(void* data)
 // FUN_002db800
 BtlPacket* btlTargetCreateSimplePacket(u16 command, u32 param)
 {
-    BtlPacket* packet = btlPacketCreate(0x801, 8);
+    BtlPacket* packet = btlPacketCreate(BTLTARGET_PACKET_SIMPLE, 8);
     BtlTargetSimpleWork* work;
 
     packet->updateFunc = btlTargetSimpleCommand;
@@ -3112,7 +3112,7 @@ u32 btlTargetUpdateEmptyPacket(void* work)
 // FUN_002db890
 BtlPacket* btlTargetCreateEmptyPacket(void)
 {
-    BtlPacket* packet = btlPacketCreate(0x802, 0);
+    BtlPacket* packet = btlPacketCreate(BTLTARGET_PACKET_EMPTY, 0);
     packet->updateFunc = btlTargetUpdateEmptyPacket;
     return packet;
 }
@@ -3162,7 +3162,7 @@ u32 btlSoundArmRecordRequest(u16 first, u32 second)
 {
     u32 result;
     Battle* btl = gBtl;
-    if ((btl->soundRecordFlags & 1) != 0)
+    if ((btl->soundRecordFlags & BTL_SOUNDRECORD_PLAYING) != 0)
     {
         if (btl->preloadSlots[0].id == second)
         {
@@ -3184,7 +3184,7 @@ u32 btlSoundArmRecordRequest(u16 first, u32 second)
 // FUN_002dba60
 u32 btlSoundIsRecordPlaying(void)
 {
-    return (gBtl->soundRecordFlags & 1) != 0;
+    return (gBtl->soundRecordFlags & BTL_SOUNDRECORD_PLAYING) != 0;
 }
 
 

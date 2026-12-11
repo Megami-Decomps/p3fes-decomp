@@ -59,7 +59,7 @@ typedef struct BtlFormationHoldWork {
 typedef struct BtlFormationWork {
   BtlFormationState* state;
   BtlFormationList* list;
-  u32 argument5;
+  u32 flags;               // 0x08. The `flags` argument of the creator (btlFormationCreateWork): see BtlFormationWorkFlag
   u32 counter;             // 0x0c. Frames the packet has stepped
   s32 sentinel;            // 0x10. Packed colour (-1 opaque white); a zero alpha byte hides the effect
   u8 random;
@@ -605,7 +605,7 @@ void btlFormationPlaceUnits(void)
             enemy->formationSlot = chosen;
         }
     }
-    btlUnitGetGroupBounds(UNIT_GENUS_PS, 1, &cameraCenter, NULL, NULL, 1);
+    btlUnitGetGroupBounds(UNIT_GENUS_MASK_EC, 1, &cameraCenter, NULL, NULL, 1);
     btlUnitGetSphereWorldCenter(gBtl->actionList.head->unit, &partyCenter);
     for (looker = gBtl->unitLists[UNIT_GENUS_PC].tail; looker != NULL; looker = looker->prev) {
         btlUnitGetSphereWorldCenter(looker, &position);
@@ -618,7 +618,7 @@ void btlFormationPlaceUnits(void)
         btlUnitSetRot(looker, &rotation);
     }
     gBtl->formSelected = entryIndex;
-    gBtl->formResult = btlTargetCountUnitsWithoutBadStatus(2, UNIT_BADSTATUS_DEAD);
+    gBtl->formResult = btlTargetCountUnitsWithoutBadStatus(UNIT_GENUS_MASK_EC, UNIT_BADSTATUS_DEAD);
 }
 #pragma pop
 
@@ -687,7 +687,7 @@ void btlFormationPlaceNewUnit(BtlUnit* unit)
             btlUnitSetPos(unit, &position);
             btlFormationSetSlotOccupancy(unit, slot, 1);
             unit->formationSlot = slot;
-            btlUnitGetGroupBounds(UNIT_GENUS_PS, 1, &target, NULL, NULL, 1);
+            btlUnitGetGroupBounds(UNIT_GENUS_MASK_EC, 1, &target, NULL, NULL, 1);
             btlUnitGetSphereWorldCenter(unit, &position);
             btlTargetBlendVectors(&facing, &position, &target);
             btlUnitSetRot(unit, &facing);
@@ -760,7 +760,7 @@ BtlPacket* btlFormationCreateMovePacket(BtlUnit* source, BtlUnit* target, f32 di
     BtlFormationMoveWork* work;
     BtlPacket* packet;
 
-    packet = btlPacketCreate(0xb00, 0x10);
+    packet = btlPacketCreate(BTLFORMATION_PACKET_MOVE, 0x10);
     packet->updateFunc = btlFormationUpdateMovePacket;
     work = packet->workData;
     work->source = source;
@@ -848,8 +848,8 @@ u32 btlFormationUpdateStepPacket(void* workData)
                 persona = unit->personaUnit;
                 if (btlBossUnitsSameGenus(unit, targetUnit) != 0)
                 {
-                    gBtl->flags |= 0x400000;
-                    gBtl->pendingResetFlags |= 0xe;
+                    gBtl->flags |= BTL_FLAG_RESET_PENDING;
+                    gBtl->pendingResetFlags |= (BTL_RESET_FORMATION | BTL_RESET_CAMERA | BTL_RESET_CROSSFADE);
                 }
                 btlUnitGetSphereWorldCenter(unit, &unitCenter);
                 btlUnitGetSphereCenterTowardTarget(targetUnit, unit, &facingCenter);
@@ -992,7 +992,7 @@ u32 btlFormationUpdateStepPacket(void* workData)
                     {
                         slot = &action->target.targetedActions[i];
                         targetAction = *slot;
-                        if ((targetAction->activeFlags & 1) != 0 && targetAction != action)
+                        if ((targetAction->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) != 0 && targetAction != action)
                         {
                             btlTargetBlendVectors(&rotation, &targetAction->unit->pos, &unit->pos);
                             btlUnitSetRot(targetAction->unit, &rotation);
@@ -1002,7 +1002,7 @@ u32 btlFormationUpdateStepPacket(void* workData)
                     }
                 }
                 btlUnitGetSphereWorldCenter(unit, &unitCenter);
-                btlUnitGetGroupBounds(2, 0, &facingCenter, NULL, NULL, 1);
+                btlUnitGetGroupBounds(UNIT_GENUS_MASK_EC, 0, &facingCenter, NULL, NULL, 1);
                 facingCenter.y = unit->pos.y;
                 unitCenter.y = unit->pos.y;
                 nearestPoint = facingCenter;
@@ -1014,7 +1014,7 @@ u32 btlFormationUpdateStepPacket(void* workData)
                 segmentEnd.y = facingCenter.z;
                 for (enemyUnit = gBtl->unitLists[UNIT_GENUS_EC].tail; enemyUnit != NULL; enemyUnit = enemyUnit->prev)
                 {
-                    if ((enemyUnit->flags3 & 8) != 0)
+                    if ((enemyUnit->flags3 & BTLUNIT_FLAG3_IN_BATTLE) != 0)
                     {
                         btlUnitGetSphereCenterTowardTarget(enemyUnit, unit, &targetCenter);
                         offset.x = targetCenter.x;
@@ -1056,15 +1056,15 @@ u32 btlFormationUpdateStepPacket(void* workData)
             {
                 for (partyUnit = gBtl->unitLists[UNIT_GENUS_PC].tail; partyUnit != NULL; partyUnit = partyUnit->prev)
                 {
-                    if ((partyUnit->flags3 & 8) != 0)
+                    if ((partyUnit->flags3 & BTLUNIT_FLAG3_IN_BATTLE) != 0)
                     {
                         btlUnitGetHomeAndFocus(partyUnit, &position, NULL, NULL);
                         position.z = position.z + 200.0f;
                         btlUnitSetPos(partyUnit, &position);
                     }
                 }
-                gBtl->flags |= 0x400000;
-                gBtl->pendingResetFlags |= 6;
+                gBtl->flags |= BTL_FLAG_RESET_PENDING;
+                gBtl->pendingResetFlags |= (BTL_RESET_FORMATION | BTL_RESET_CAMERA);
             }
             break;
 
@@ -1088,7 +1088,7 @@ u32 btlFormationUpdateStepPacket(void* workData)
                         {
                             slot = &action->target.targetedActions[i];
                         targetAction = *slot;
-                            if ((targetAction->activeFlags & 1) != 0)
+                            if ((targetAction->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) != 0)
                             {
                                 btlUnitGetGridSphereCenter(targetAction->unit, &targetCenter);
                                 direction.x = facingCenter.x - targetCenter.x;
@@ -1109,7 +1109,7 @@ u32 btlFormationUpdateStepPacket(void* workData)
                     }
                     for (sideUnit = gBtl->unitLists[UNIT_GENUS_PC].tail; sideUnit != NULL; sideUnit = sideUnit->prev)
                     {
-                        if ((sideUnit->flags3 & 8) != 0)
+                        if ((sideUnit->flags3 & BTLUNIT_FLAG3_IN_BATTLE) != 0)
                         {
                             btlUnitGetSphereCenterTowardTarget(sideUnit, enemyUnit, &facingCenter);
                             direction.x = facingCenter.x - unitCenter.x;
@@ -1133,8 +1133,8 @@ u32 btlFormationUpdateStepPacket(void* workData)
                     }
                     if (moved != 0)
                     {
-                        gBtl->flags |= 0x400000;
-                        gBtl->pendingResetFlags |= 0x1e;
+                        gBtl->flags |= BTL_FLAG_RESET_PENDING;
+                        gBtl->pendingResetFlags |= (BTL_RESET_FORMATION | BTL_RESET_CAMERA | BTL_RESET_CROSSFADE | BTL_RESET_UNIT_FADE_IN);
                     }
                 }
             }
@@ -1150,7 +1150,7 @@ BtlPacket* btlFormationCreateStepPacket(BtlAction* action, u32 moveActor, u32 ro
     BtlFormationStepWork* work;
     BtlPacket* packet;
 
-    packet = btlPacketCreate(0xb01, 0xc);
+    packet = btlPacketCreate(BTLFORMATION_PACKET_STEP, 0xc);
     packet->updateFunc = btlFormationUpdateStepPacket;
     work = packet->workData;
     work->action = action;
@@ -1242,7 +1242,7 @@ BtlPacket* btlFormationCreateTurnPacket(BtlUnit* actor, BtlAction* targetAction,
     BtlFormationPlacementWork* work;
     BtlPacket* packet;
 
-    packet = btlPacketCreate(0xb02, 0x10);
+    packet = btlPacketCreate(BTLFORMATION_PACKET_TURN, 0x10);
     packet->initFunc = btlFormationInitTurnPacket;
     packet->updateFunc = btlFormationPlaceStep;
     packet->destroyFunc = btlFormationDestroyTurnPacket;
@@ -1271,15 +1271,15 @@ u32 btlFormationUpdateResetPacket(BtlFormationPacket002b8d60* work)
   genusMask = work->genusMask;
   flags = work->flags;
   genus = 0;
-  skipFlag = flags & 0x8000;
-  movePos = flags & 1;
-  moveRot = flags & 2;
+  skipFlag = flags & BTLFORMATION_RESET_SKIP_MOVING;
+  movePos = flags & BTLFORMATION_RESET_POSITION;
+  moveRot = flags & BTLFORMATION_RESET_ROTATION;
 
   for (; genus < 4; genus = genus + 1) {
     if ((genusMask & (1 << genus)) != 0) {
       BtlUnitList* list = &gBtl->unitLists[genus]; /* element address as a value, matching-levers E.5 */
       for (unit = list->head; unit != NULL; unit = unit->next) {
-        if (((unit->flags3 & 4) != 0) &&
+        if (((unit->flags3 & BTLUNIT_FLAG3_OBSTACLE) != 0) &&
            ((skipFlag == 0) || (btlUnitIsMoving(unit) == 0))) {
           btlUnitGetHomeAndFocus(unit,&position,&rotation,0);
           if (movePos != 0) {
@@ -1305,7 +1305,7 @@ BtlPacket* btlFormationCreateResetPacket(s32 genusMask, u32 flags)
     BtlPacket* packet;
     BtlFormationPacket002b8d60* work;
 
-    packet = btlPacketCreate(BTLFORMATION_PACKET_UNK03, sizeof(BtlFormationPacket002b8d60));
+    packet = btlPacketCreate(BTLFORMATION_PACKET_RESET, sizeof(BtlFormationPacket002b8d60));
 
     packet->updateFunc = btlFormation002b8c00;
 
@@ -1433,8 +1433,8 @@ void btlFormationCopyRecord(BtlFormationState* destination, u8* source)
     count = block->entryCount;
     entry = block->entries;
     for (index = 0; index < count; index++) {
-      if (entry->kind != 0xfe) {
-        if (entry->kind == 0xff) {
+      if (entry->kind != BTLFORMATION_ENTRY_ABSENT) {
+        if (entry->kind == BTLFORMATION_ENTRY_REFERENCE) {
           packed = entry->resource.reference;
           referencedEntry = &destination->blocks[packed >> 5].entries[packed & 0x1f];
           resource = mdlEffectCloneWithNodes(referencedEntry->resource.effect);
@@ -1465,7 +1465,7 @@ void btlFormationSetState(BtlFormationState* state)
     entry = block->entries;
     index = 0;
     while (index < count) {
-      if (entry->kind != 0xfe && entry->kind != 0xfd) {
+      if (entry->kind != BTLFORMATION_ENTRY_ABSENT && entry->kind != BTLFORMATION_ENTRY_NONOWNING) {
         mdlEffectDestroyWithNodes(entry->resource.effect);
       }
       entry++;
@@ -1531,9 +1531,9 @@ u32 btlFormationCreateWork(BtlFormationState* state,u16 listIndex,BtlUnit* sourc
   work->sentinel = -1;
   work->source = source;
   work->target = target;
-  work->argument5 = flags;
+  work->flags = flags;
   if (listIndex == 1) {
-    random = datCalcRand(100);
+    random = datCalcRand(DATCALC_RAND_PERCENT);
     work->random = random;
   }
   return (u32)work;
@@ -1593,11 +1593,11 @@ u32 btlFormationGetFlags(BtlFormationDescriptor* record)
 
     if (record->targetSurvived != 0)
     {
-        result |= 0x80;
+        result |= BTLFORMATION_WORK_TARGET_SURVIVED;
     }
     if (record->repelled != 0)
     {
-        result |= 1;
+        result |= BTLFORMATION_WORK_REPELLED;
     }
     flags = record->flags;
     if ((flags & 0x400) != 0)
@@ -1776,7 +1776,7 @@ void btlFormationPlaceAtHelper(BtlFormationPlacement* placement, BtlUnit* unit, 
   RwV3d scaled;
   RwV3d transformed;
 
-  if ((unit->flags2 & 2) == 0) {
+  if ((unit->flags2 & BTLUNIT_FLAG2_UPDATE) == 0) {
     btlUnitGetSphereWorldCenter(unit, &position);
   }
   else {
@@ -1808,7 +1808,7 @@ void btlFormationPlaceAtWeaponHelper1(BtlFormationPlacement* placement,BtlUnit* 
   RwV3d position;
   RwV3d scaled;
   RwV3d transformed;
-  if ((unit->flags2 & 2) == 0) {
+  if ((unit->flags2 & BTLUNIT_FLAG2_UPDATE) == 0) {
     btlUnitGetSphereWorldCenter(unit, &position);
   }
   else {
@@ -1847,7 +1847,7 @@ void btlFormationPlaceAtWeaponHelper0(BtlFormationPlacement* placement,BtlUnit* 
   RwV3d position;
   RwV3d scaled;
   RwV3d transformed;
-  if ((unit->flags2 & 2) == 0) {
+  if ((unit->flags2 & BTLUNIT_FLAG2_UPDATE) == 0) {
     btlUnitGetSphereWorldCenter(unit, &position);
   }
   else {
@@ -1884,7 +1884,7 @@ void btlFormationPlaceAroundAllUnits(BtlFormationPlacement* placement, BtlUnit* 
   BtlFormationVuWork work;
   f32 scale;
 
-  scale = btlUnitGetGroupBounds(3,0,&work.center,&work.radius,0,0);
+  scale = btlUnitGetGroupBounds(UNIT_GENUS_MASK_PC | UNIT_GENUS_MASK_EC,0,&work.center,&work.radius,0,0);
   extent = anchor->value;
   scale = extent == 0 ? scale : (f32)extent;
   work.rotation.real = 1.0f;
@@ -1994,7 +1994,7 @@ void btlFormationGetEntryRotation(BtlFormationWork* work, BtlUnit* unit, const B
         effectVuStore0(out);
         break;
     case BTLFORMATION_PLACE_HELPER_SLOT_1:
-        if (unit->flags2 & 2) {
+        if (unit->flags2 & BTLUNIT_FLAG2_UPDATE) {
             if (mdlGetHelperMatrix(unit->mdl, params->jointIndex, &matrix) != 0) {
                 rows[0].lane[0] = matrix.right.x;
                 rows[0].lane[1] = matrix.right.y;
@@ -2023,7 +2023,7 @@ void btlFormationGetEntryRotation(BtlFormationWork* work, BtlUnit* unit, const B
         break;
     case BTLFORMATION_PLACE_WEAPON_HELPER_1_SLOT_8:
     case BTLFORMATION_PLACE_WEAPON_HELPER_0_SLOT_9:
-        if (unit->flags2 & 2) {
+        if (unit->flags2 & BTLUNIT_FLAG2_UPDATE) {
             if (unit->mdl->attachedWpns[params->type == BTLFORMATION_PLACE_WEAPON_HELPER_1_SLOT_8].wpnMdl != NULL) {
                 if (mdlGetHelperMatrix(unit->mdl->attachedWpns[params->type == BTLFORMATION_PLACE_WEAPON_HELPER_1_SLOT_8].wpnMdl,
                                   params->jointIndex, &matrix) != 0) {
@@ -2755,7 +2755,7 @@ void btlFormationUpdateEntryEffects(BtlFormationWork* work)
 
     source = work->source;
     color = work->sentinel;
-    flags = work->argument5;
+    flags = work->flags;
     if (!(flags & 0x800) && (color & 0xff000000)) {
         counter = work->counter;
         if (counter == 0 || ((flags & 0x1000) && counter == work->state->blocks[1].duration) || (flags & 0x100)) {
@@ -2792,11 +2792,11 @@ void btlFormationUpdateEntryEffects(BtlFormationWork* work)
             if (entry->params.startFrame >= now) {
                 continue;
             }
-            if (entry->kind == 0xfe) {
+            if (entry->kind == BTLFORMATION_ENTRY_ABSENT) {
                 continue;
             }
             if (*effect == 0) {
-                if ((work->state->flags & 4) && entry->kind != 0xfd) {
+                if ((work->state->flags & 4) && entry->kind != BTLFORMATION_ENTRY_NONOWNING) {
                     *effect = entry->resource.effect;
                     created = 0;
                     entry->kind = 0xfd;
@@ -2827,7 +2827,7 @@ void btlFormationUpdateEntryEffects(BtlFormationWork* work)
                     continue;
                 }
             }
-            if (entry->params.placeHalfChance == 0 || (!(work->argument5 & 0x1e) && work->random >= 0x32)) {
+            if (entry->params.placeHalfChance == 0 || (!(work->flags & 0x1e) && work->random >= 0x32)) {
                 gBtlFormationPlaceFuncs[entry->params.type](work, source, &entry->params, &placement);
                 mdlEffectSetChildPositions(*effect, placement.lane);
                 btlFormationGetEntryRotation(work, source, &entry->params, &direction);
@@ -2847,10 +2847,10 @@ void btlFormationDrawEntries(BtlFormationWork* work)
   u16 savedState;
   struct MdlEffectRoot **entries;
   s32 limit;
-  if ((work->argument5 & 0x400) == 0) {
+  if ((work->flags & 0x400) == 0) {
     entries = work->items;
     count = work->count;
-    if ((work->argument5 & 0x8000) == 0) {
+    if ((work->flags & 0x8000) == 0) {
       u16 index;
       index = 0;
       limit = count;
@@ -2941,8 +2941,8 @@ BtlPacket* btlFormationCreateNamedPacket(BtlFormationState* formation, const cha
   BtlPacket *packet;
   FormationLoadWork *work;
 
-  packet = btlPacketCreate(0x400, strlen(path) + sizeof(FormationLoadWork));
-  packet->flags &= 0xfe;
+  packet = btlPacketCreate(BTLEFFECT_PACKET_NAMED, strlen(path) + sizeof(FormationLoadWork));
+  packet->flags &= ~BTLPACKET_FLAG_AUTO_DESTROY;
   packet->initFunc = btlFormationInitNamedPacket;
   packet->updateFunc = btlFormationUpdateNamedPacket;
   work = packet->workData;
@@ -2997,9 +2997,9 @@ u32 btlFormationIsReady(void* workData)
   }
   functionIndex = work->side;
   duration = btlFormationGetIndex(work->formation, functionIndex);
-  if ((effect->flags & 0x40) == 0) {
+  if ((effect->flags & BTLEFFECT_NODE_FLAG_FROZEN) == 0) {
     if ((int)work->elapsed >= duration * 2 - 0xd) {
-      effect->flags = effect->flags | 0x100;
+      effect->flags = effect->flags | BTLEFFECT_NODE_FLAG_FADE_OUT;
       return 0;
     }
     if (work->elapsed == 0) {
@@ -3061,7 +3061,7 @@ BtlPacket* btlFormationCreatePacket(BtlFormationState* formation, BtlUnit* sourc
   BtlFormationEffectWork* work;
   BtlPacket* packet;
 
-  packet = btlPacketCreate(0x301, 0x20);
+  packet = btlPacketCreate(BTLEFFECT_PACKET_FORMATION, 0x20);
   packet->flags = packet->flags & 0xef;
   packet->initFunc = btlFormationInitPacket;
   packet->updateFunc = btlFormationIsReady;
@@ -3106,7 +3106,7 @@ u32 btlFormationUpdateSelfEffectPacket(void* workData)
   if ((node->color & 0xff000000) == 0) {
     return 1;
   }
-  if ((node->flags & 0x40) == 0) {
+  if ((node->flags & BTLEFFECT_NODE_FLAG_FROZEN) == 0) {
     if ((work->flags & 0x4000) == 0) {
       timeout = btlFormationGetIndex(work->formation, 0);
       timeout = timeout << 1;
@@ -3121,7 +3121,7 @@ u32 btlFormationUpdateSelfEffectPacket(void* workData)
       if ((work->flags & 0x2000) != 0) {
         work->effect->fadeStep = 4;
       }
-      work->effect->flags = work->effect->flags | 0x100;
+      work->effect->flags = work->effect->flags | BTLEFFECT_NODE_FLAG_FADE_OUT;
       return 0;
     }
     if (work->elapsed == 0) {
@@ -3153,7 +3153,7 @@ BtlPacket* btlFormationCreateSelfEffectPacket(BtlFormationState* formation, BtlU
 {
   BtlFormationHoldWork *work;
   BtlPacket* packet;
-  packet = btlPacketCreate(0x302,0x28);
+  packet = btlPacketCreate(BTLEFFECT_PACKET_SELFEFFECT,0x28);
   packet->flags = packet->flags & 0xef;
   packet->initFunc = btlFormationInitSelfEffectPacket;
   packet->updateFunc = btlFormationUpdateSelfEffectPacket;

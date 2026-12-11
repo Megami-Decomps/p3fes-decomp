@@ -32,6 +32,7 @@ typedef enum
     BTLSOUND_EVENT_OVERHEAT = 28,
     BTLSOUND_EVENT_COMMAND_IDLE = 29, // Provisional name: btlActionInitStateCommand requests it; the recorded line is not decoded.
     BTLSOUND_EVENT_CHARM = 30,
+    BTLSOUND_EVENT_DIRECT_RECORD = 0x20, // gBtlSoundEventSelectors has no entry for it (NULL in retail): the caller's own record is played directly
 } BtlSoundEvent;
 
 int btlEfficacyGetResultIndexForOneToFourEnemies(void);

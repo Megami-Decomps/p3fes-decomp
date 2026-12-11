@@ -225,7 +225,7 @@ u32 btlScrCmdSetCameraStateCommand(void)
   BtlPacket* value = 0;
   
   btlActionFlushPendingResets(gBtl->actionList.head);
-  value = btlFormationCreateResetPacket(3,0xfff);
+  value = btlFormationCreateResetPacket(UNIT_GENUS_MASK_PC | UNIT_GENUS_MASK_EC,0xfff);
   btlPacketRegister(value,0);
   value = btlCameraCreateSetStatePacket(gBtl->actionList.head,BTLCAMERA_STATE_COMMAND);
   btlPacketRegister(value,0);
@@ -240,7 +240,7 @@ u32 btlScrCmdSetCameraStateAll(void)
   BtlPacket* value = 0;
   
   btlActionFlushPendingResets(gBtl->actionList.head);
-  value = btlFormationCreateResetPacket(3,0xfff);
+  value = btlFormationCreateResetPacket(UNIT_GENUS_MASK_PC | UNIT_GENUS_MASK_EC,0xfff);
   btlPacketRegister(value,0);
   value = btlCameraCreateSetStatePacket(gBtl->actionList.head,BTLCAMERA_STATE_ALL);
   btlPacketRegister(value,0);
@@ -259,7 +259,7 @@ u32 btlScrCmdMoveCameraToPoints(void)
   BtlPacket* packet;
 
   btlActionFlushPendingResets(gBtl->actionList.head);
-  packet = btlFormationCreateResetPacket(3,0xfff);
+  packet = btlFormationCreateResetPacket(UNIT_GENUS_MASK_PC | UNIT_GENUS_MASK_EC,0xfff);
   btlPacketRegister(packet,0);
 
   start.x = scrGetFloatPara(0);
@@ -313,7 +313,7 @@ u32 btlScrCmdMoveCameraToStoredPoints(void)
   s32 duration;
 
   btlActionFlushPendingResets(gBtl->actionList.head);
-  packet = btlFormationCreateResetPacket(3,0xfff);
+  packet = btlFormationCreateResetPacket(UNIT_GENUS_MASK_PC | UNIT_GENUS_MASK_EC,0xfff);
   btlPacketRegister(packet,0);
   duration = scrGetIntPara(0);
   packet = btlCameraCreateMoveToPacket(gBtl->actionList.head,
@@ -337,7 +337,7 @@ u32 btlTargetScriptEnqueue(void)
   packet = func_002db890();
   packet->preUpdateDelay = value;
   btlPacketRegister(packet,1);
-  packet = btlTargetCreateSimplePacket(0x20,selector);
+  packet = btlTargetCreateSimplePacket(BTLSOUND_EVENT_DIRECT_RECORD,selector);
   packet->preUpdateDelay = value;
   btlPacketRegister(packet,1);
   return 1;
@@ -804,10 +804,10 @@ u32 btlTargetSpawnActionProc(void* data)
 BtlPacket* btlTargetCreateSpawnActionProcPacket(BtlAction* action, u16 mode,
                          const char* procedureName)
 {
-    BtlPacket* packet = btlPacketCreate(0xd00, 0x10);
+    BtlPacket* packet = btlPacketCreate(BTLTARGET_PACKET_SPAWNACTIONPROC, 0x10);
     BtlTargetScriptWork* work;
 
-    packet->flags &= 0xee;
+    packet->flags &= ~(BTLPACKET_FLAG_AUTO_DESTROY | BTLPACKET_FLAG_10);
     packet->updateFunc = btlTargetSpawnActionProc;
     work = (BtlTargetScriptWork*)packet->workData;
     switch (mode)
@@ -1770,7 +1770,7 @@ void btlTargetAddUnitObstacle(BtlUnit* unit, RwV3d* outPos)
     unit->obstacle.tileX = tileX;
     unit->obstacle.tileZ = tileZ;
     unit->obstacle.radius = radius;
-    unit->flags3 |= 4;
+    unit->flags3 |= BTLUNIT_FLAG3_OBSTACLE;
     unit->obstacle.prev = NULL;
     if (gBtl->obstacleList != NULL)
     {
@@ -1790,11 +1790,11 @@ void btlTargetRemoveUnitObstacle(BtlUnit* unit)
 {
     BtlTargetObstacle* next;
     BtlTargetObstacle* prev;
-    if ((unit->flags3 & 4) == 0)
+    if ((unit->flags3 & BTLUNIT_FLAG3_OBSTACLE) == 0)
     {
         return;
     }
-    unit->flags3 &= ~4u;
+    unit->flags3 &= ~BTLUNIT_FLAG3_OBSTACLE;
     next = unit->obstacle.next;
     if (next != NULL)
     {
@@ -1820,7 +1820,7 @@ u32 btlTargetRefreshUnitObstacle(BtlUnit* unit)
     f32 radius;
     s16 tileX;
     s16 tileZ;
-    if ((unit->flags3 & 4) == 0)
+    if ((unit->flags3 & BTLUNIT_FLAG3_OBSTACLE) == 0)
     {
         return 0;
     }
@@ -2250,7 +2250,7 @@ u16 btlTargetGetAverageLevel(u16 mask, u32 badStatus)
          node = node->prev)
     {
         BtlUnit* unit;
-        if ((node->activeFlags & 1) == 0)
+        if ((node->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) == 0)
         {
             continue;
         }
@@ -2361,11 +2361,11 @@ u32 btlTargetRollShuffleTime(BtlAction* action)
         {
             return 0;
         }
-        if ((encount->flags & 2) != 0)
+        if ((encount->flags & BTLENCOUNT_FLAG_NO_SHUFFLE_TIME) != 0)
         {
             return 0;
         }
-        if ((encount->flags & 4) != 0)
+        if ((encount->flags & BTLENCOUNT_FLAG_FORCE_SHUFFLE_TIME) != 0)
         {
             return 1;
         }
@@ -2397,7 +2397,7 @@ u32 btlTargetRollShuffleTime(BtlAction* action)
             chance += gBtlShuffleChances[index + 9];
         }
     }
-    if (datCalcRand(100) < chance)
+    if (datCalcRand(DATCALC_RAND_PERCENT) < chance)
     {
         return 1;
     }
@@ -2425,13 +2425,13 @@ u16 btlTargetGetOpeningSide(void)
     hasOpeningSkill = 0;
     battle = gBtl;
     encountFlags = gEncountTbl[battle->startInfo.enmUnits->encountId].flags;
-    if (encountFlags & 8) {
+    if (encountFlags & BTLENCOUNT_FLAG_NO_OPENING_SIDE) {
         return 0;
     }
-    if (encountFlags & 0x10) {
+    if (encountFlags & BTLENCOUNT_FLAG_ENEMY_FIRST) {
         return 2;
     }
-    if (encountFlags & 0x800) {
+    if (encountFlags & BTLENCOUNT_FLAG_PARTY_FIRST) {
         return 1;
     }
     if (battle->startInfo.openingFlags & 4) {
@@ -2455,12 +2455,12 @@ u16 btlTargetGetOpeningSide(void)
         if (datGetFlag(FLG_DIFFICULTY_HARD) != 0) {
             return 2;
         }
-        return datCalcRand(100) < chance ? 0 : 2;
+        return datCalcRand(DATCALC_RAND_PERCENT) < chance ? 0 : 2;
     }
     if (startFlags & 2) {
         if (datGetFlag(FLG_DIFFICULTY_HARD) != 0 && !(gBtl->startInfo.openingFlags & 8)) {
             u16 chance = 20.0f * ((f32)enemyLevel / (f32)partyLevel);
-            u32 roll = datCalcRand(100);
+            u32 roll = datCalcRand(DATCALC_RAND_PERCENT);
             return chance < roll ? 0 : 2;
         }
         return 0;
@@ -2491,7 +2491,7 @@ s32 btlSkillRollRandomVariant(s32 command)
     switch (command)
     {
     case 0x112:
-        if ((s32)datCalcRand(100) < 5)
+        if ((s32)datCalcRand(DATCALC_RAND_PERCENT) < 5)
         {
             result = 0x122;
         }
@@ -2522,59 +2522,59 @@ u32 btlSkillGetResultMessageId(s32 first)
 {
     switch (first)
     {
-        case 0xd6:
-        case 0xd7:  return 0x48;
-        case 0xd8:
-        case 0xd9:  return 0x4a;
-        case 0xda:
-        case 0xdb:  return 0x4c;
-        case 0xdf:  return 0x9a;
-        case 0xce:
-        case 0xcf:  return 0x8a;
-        case 0xd0:
-        case 0xd1:  return 0x8c;
-        case 0xd2:
-        case 0xd3:  return 0x8e;
-        case 0xd4:  return 0x9c;
-        case 0xe2:  return 0x4e;
-        case 0xe3:  return 0x50;
-        case 0xdc:  return 0x9e;
-        case 0xdd:  return 0xa0;
-        case 0x49:
-        case 0x4a:  return 0x52;
-        case 0x113: return 0x54;
-        case 0x114: return 0x56;
-        case 0x117: return 0x58;
-        case 0xe5:  return 0xa6;
-        case 0xe6:  return 0xa8;
-        case 0xe7:  return 0xac;
-        case 0xe8:  return 0xaa;
-        case 0x100: return 0x64;
-        case 0x101: return 0x66;
-        case 0x102: return 0x68;
-        case 0x103: return 0x6a;
-        case 0x104: return 0x6c;
-        case 0x105: return 0x6e;
-        case 0x106: return 0x70;
-        case 0x107: return 0x72;
-        case 0x108: return 0x74;
-        case 0x109: return 0x76;
-        case 0x10a: return 0x7a;
-        case 0x10b: return 0x7c;
-        case 0x10c: return 0x7e;
-        case 0x10d: return 0x80;
-        case 0x10e: return 0x82;
-        case 0x120: return 0xae;
-        case 0x122: return 0x84;
-        case 0x134: return 0x86;
-        case 0x170: return 0xa4;
-        case 0x66:
-        case 0x67:  return 0x44;
-        case 0x147: return 0x90;
-        case 0x148: return 0x92;
-        case 0x149: return 0x94;
-        case 0x14a: return 0x96;
-        case 0x14b: return 0x98;
+        case SKILL_TARUKAJA:
+        case SKILL_MATARUKAJA:  return 0x48;
+        case SKILL_SUKUKAJA:
+        case SKILL_MASUKUKAJA:  return 0x4a;
+        case SKILL_RAKUKAJA:
+        case SKILL_MARAKUKAJA:  return 0x4c;
+        case SKILL_DEKAJA:  return 0x9a;
+        case SKILL_TARUNDA:
+        case SKILL_MATARUNDA:  return 0x8a;
+        case SKILL_SUKUNDA:
+        case SKILL_MASUKUNDA:  return 0x8c;
+        case SKILL_RAKUNDA:
+        case SKILL_MARAKUNDA:  return 0x8e;
+        case SKILL_DEKUNDA:  return 0x9c;
+        case SKILL_REBELLION:  return 0x4e;
+        case SKILL_REVOLUTION:  return 0x50;
+        case SKILL_POWER_CHARGE:  return 0x9e;
+        case SKILL_MIND_CHARGE:  return 0xa0;
+        case SKILL_FOUL_BREATH:
+        case SKILL_STAGNANT_AIR:  return 0x52;
+        case SKILL_INFINITY: return 0x54;
+        case SKILL_VALHALLA: return 0x56;
+        case SKILL_CADENZA: return 0x58;
+        case SKILL_FIRE_BREAK:  return 0xa6;
+        case SKILL_ICE_BREAK:  return 0xa8;
+        case SKILL_WIND_BREAK:  return 0xac;
+        case SKILL_ELEC_BREAK:  return 0xaa;
+        case SKILL_SUMMER_DREAM: return 0x64;
+        case SKILL_SUMMER_DREAM_101: return 0x66;
+        case SKILL_SUMMER_DREAM_102: return 0x68;
+        case SKILL_SUMMER_DREAM_103: return 0x6a;
+        case SKILL_SUMMER_DREAM_104: return 0x6c;
+        case SKILL_SUMMER_DREAM_105: return 0x6e;
+        case SKILL_SUMMER_DREAM_106: return 0x70;
+        case SKILL_SUMMER_DREAM_107: return 0x72;
+        case SKILL_SUMMER_DREAM_108: return 0x74;
+        case SKILL_SUMMER_DREAM_109: return 0x76;
+        case SKILL_SUMMER_DREAM_10A: return 0x7a;
+        case SKILL_SUMMER_DREAM_10B: return 0x7c;
+        case SKILL_SUMMER_DREAM_10C: return 0x7e;
+        case SKILL_SUMMER_DREAM_10D: return 0x80;
+        case SKILL_SUMMER_DREAM_10E: return 0x82;
+        case SKILL_RAKTAPAKSHA: return 0xae;
+        case SKILL_TRICKSTER_122: return 0x84;
+        case SKILL_ARMED_AND_READY: return 0x86;
+        case SKILL_PARADIGM_SHIFT: return 0xa4;
+        case SKILL_MOONLESS_GOWN:
+        case SKILL_MOONLESS_GOWN_067:  return 0x44;
+        case SKILL_ORACLE_147: return 0x90;
+        case SKILL_ORACLE_148: return 0x92;
+        case SKILL_ORACLE_149: return 0x94;
+        case SKILL_ORACLE_14A: return 0x96;
+        case SKILL_ORACLE_14B: return 0x98;
         default:    return 0;
     }
 }
@@ -2585,13 +2585,13 @@ s32 btlSkillGetOracleSoundRecordEventId(s32 command)
     s32 result;
     switch (command)
     {
-    case 0x147:
-    case 0x148:
-    case 0x149:
-    case 0x14a:
+    case SKILL_ORACLE_147:
+    case SKILL_ORACLE_148:
+    case SKILL_ORACLE_149:
+    case SKILL_ORACLE_14A:
         result = BTLSOUND_EVENT_ORACLE_A;
         break;
-    case 0x14b:
+    case SKILL_ORACLE_14B:
         result = BTLSOUND_EVENT_ORACLE_B;
         break;
     default:
@@ -2736,7 +2736,7 @@ u32 btlActionAnyTargetResultHasStumble(BtlAction* action)
              resultIndex = (u16)(resultIndex + 1))
         {
             BtlTargetResult* result = &target->results[(u32)resultIndex & 0xffff];
-            if ((result->flags & 4) != 0)
+            if ((result->flags & BTL_RESULT_FLAG_ATTACKER_STUMBLES) != 0)
             {
                 return 1;
             }
@@ -2984,7 +2984,7 @@ u32 btlActionTargetsMultipleOwnSide(BtlAction* action)
     {
         BtlAction** slot = &action->target.targetedActions[(u16)targetIndex]; /* element address as a value: base-first addu, matching-levers E.5 */
         BtlAction* target = *slot;
-        if ((target->activeFlags & 1) != 0 && target->unit->genus != genus)
+        if ((target->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) != 0 && target->unit->genus != genus)
         {
             return 0;
         }
@@ -3063,7 +3063,7 @@ s32 btlTargetGetHitReactionAnimId(BtlAction* action, BtlTargetResult* hit, u16 o
     default:
         break;
     }
-    if ((hit->flags & 4) != 0)
+    if ((hit->flags & BTL_RESULT_FLAG_ATTACKER_STUMBLES) != 0)
     {
         result = (s8)((action->unit->flags3 & 0x80U) != 0 ? 0x16 : -3);
     }
@@ -3365,10 +3365,10 @@ void btlTargetCalcActionResults(BtlAction* action)
             switch (gBtlSkillTable[skillId].specialRule)
             {
             case BTL_SKILL_RULE_TRAFURI:
-                target->results[hitIndex].flags |= 0x20;
+                target->results[hitIndex].flags |= BTL_RESULT_FLAG_TRAFURI;
                 break;
             case BTL_SKILL_RULE_GIGA_SPARK:
-                target->results[hitIndex].flags |= 0x80;
+                target->results[hitIndex].flags |= BTL_RESULT_FLAG_GIGA_SPARK;
                 break;
             }
             switch (skillId)
@@ -3376,19 +3376,19 @@ void btlTargetCalcActionResults(BtlAction* action)
             case SKILL_PRIMAL_DARKNESS:
             case SKILL_PRIMAL_DARKNESS_127:
             case SKILL_PRIMAL_DARKNESS_128:
-                target->results[hitIndex].flags |= 0x100;
+                target->results[hitIndex].flags |= BTL_RESULT_FLAG_PRIMAL_DARKNESS;
                 break;
             case SKILL_DARK_EMBRACE:
-                target->results[hitIndex].flags |= 0x200;
+                target->results[hitIndex].flags |= BTL_RESULT_FLAG_DARK_EMBRACE;
                 break;
             }
-            if ((gBtlSkillTable[skillId].flags & 1) != 0)
+            if ((gBtlSkillTable[skillId].flags & BTL_SKILL_FLAG_NO_HP_CHECK) != 0)
             {
                 target->results[hitIndex].flags |= 0x40;
             }
             if (isAllOut)
             {
-                target->results[hitIndex].flags |= 8;
+                target->results[hitIndex].flags |= BTL_RESULT_FLAG_ALL_OUT;
             }
             dead = datCalcIsDead(recipient, totalDamage) ||
                    ((statusFlags & UNIT_BADSTATUS_DEAD) && !(otherStatusFlags & UNIT_BADSTATUS_DEAD));
@@ -3410,7 +3410,7 @@ void btlTargetCalcActionResults(BtlAction* action)
                 }
                 if (stumbles != 0)
                 {
-                    target->results[hitIndex].flags |= 4;
+                    target->results[hitIndex].flags |= BTL_RESULT_FLAG_ATTACKER_STUMBLES;
                 }
                 if (outcome != BTL_HIT_OUTCOME_HIT || target->repelled == 1 || stumbles == 1)
                 {
@@ -3427,7 +3427,7 @@ void btlTargetCalcActionResults(BtlAction* action)
                 if (text >= 0)
                 {
                     target->skillId = text;
-                    target->results[hitIndex].flags |= 0x10;
+                    target->results[hitIndex].flags |= BTL_RESULT_FLAG_ENDURE;
                     target->results[hitIndex].reactionAnimId = btlTargetGetHitReactionAnimId(recipientAction, &target->results[hitIndex], outcome, hitKind, 0);
                 }
                 else

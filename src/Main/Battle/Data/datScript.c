@@ -208,7 +208,7 @@ f32 datScriptEvalTerm(u32 term, s32 parameter)
     case DATSCRIPT_TERM_SKILL_HIT_RATE:
         K_ASSERT(gDatScriptCtx.skillId < SKILL_ACTIVE_COUNT, 0x11F);
         skill = &gBtlSkillTable[gDatScriptCtx.skillId];
-        if (skill->flags & 2) {
+        if (skill->flags & BTL_SKILL_FLAG_WEAPON) {
             K_ASSERT(gDatScriptCtx.source != NULL, 0x122);
             result = (f32)(u32)datCalcGetPhysicalAttackStat(gDatScriptCtx.source, 1);
         } else {
@@ -222,7 +222,7 @@ f32 datScriptEvalTerm(u32 term, s32 parameter)
     case DATSCRIPT_TERM_SKILL_POWER:
         K_ASSERT(gDatScriptCtx.skillId < SKILL_ACTIVE_COUNT, 0x12D);
         skill = &gBtlSkillTable[gDatScriptCtx.skillId];
-        if ((skill->flags & 2) || (skill->effectKind == BTL_SKILL_EFFECT_ALL_OUT)) {
+        if ((skill->flags & BTL_SKILL_FLAG_WEAPON) || (skill->effectKind == BTL_SKILL_EFFECT_ALL_OUT)) {
             K_ASSERT(gDatScriptCtx.source != NULL, 0x131);
             result = (f32)(u32)datCalcGetPhysicalAttackStat(gDatScriptCtx.source, 0);
         } else if (gDatScriptCtx.parameter == 1) {
@@ -1022,7 +1022,7 @@ u32 datScriptIsSourcePc(void)
 u32 datScriptIsWeaponSkill(void)
 {
     K_ASSERT(gDatScriptCtx.skillId < SKILL_ACTIVE_COUNT, 0x222);
-    return (gBtlSkillTable[gDatScriptCtx.skillId].flags & 2) != 0;
+    return (gBtlSkillTable[gDatScriptCtx.skillId].flags & BTL_SKILL_FLAG_WEAPON) != 0;
 }
 
 

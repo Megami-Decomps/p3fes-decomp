@@ -312,6 +312,25 @@ class Replacer(unittest.TestCase):
         self.assertEqual([g for g in got if g[0] == "fcllist-bits"], [])
         self.assertEqual(sorted(g[1] for g in got if g[0] == "fclconfirm-bits"), ["4", "4", "8"])
 
+    def test_invert_width_long_spelling_and_compose_limit(self):
+        """r5erev-e1: `invert: 8 | 16 | 32` names the clear masks of a narrow field and the long `x = x & MASK` spelling; `compose: N` raises the OR limit."""
+        E.FAMILIES["t-inv"] = E.Family("t-inv", {"T_A": 1, "T_B": 2, "T_C": 4, "T_D": 8, "T_E": 0x10, "T_F": 0x20}, "t.h", compose=5)
+        self.addCleanup(E.FAMILIES.pop, "t-inv", None)
+        rule = dict(kind="flagbits", family="t-inv", member="flags", invert=8)
+        self.assertEqual(E.replacement(rule, "t-inv", "flagbits", "0xdf"), "~T_F")                       # u8 `&= 0xdf` clears 0x20
+        self.assertEqual(E.replacement(rule, "t-inv", "flagbits", "0xee"), "~(T_A | T_E)")               # 0xee = ~0x11
+        self.assertEqual(E.replacement(dict(rule, invert=16), "t-inv", "flagbits", "0xfffe"), "~T_A")    # u16
+        self.assertIsNone(E.replacement(rule, "t-inv", "flagbits", "0xc0"))                              # ~0xc0 = 6 bits: above compose: 5, stays a literal
+        self.assertEqual(E.replacement(rule, "t-inv", "flagbits", "0xd4"), "~(T_A | T_B | T_D | T_F)")  # 4 parts: above the default limit 3, inside compose: 5
+        src = "void f(void) {\n  packet->flags &= 0xdf;\n  gBtl->flags = gBtl->flags & 0xfffeffff;\n  packet->flags = packet->flags & 0xdf;\n}\n"
+        m = E.mask_text(src)
+        r = dict(rule, name="t", recv=None)
+        got = [(src[a:b], x["invert"]) for x, a, b, _ in E.find_flagbits("src/Battle/x.c", src, m, [r])]
+        self.assertEqual(sorted(got), [("0xdf", 0), ("0xdf", 8), ("0xfffeffff", 0)])   # u8: only the compound clear is a clear mask; the RHS literals keep their positive reading (0 = not inverted)
+        r32 = dict(r, invert=32)
+        got = sorted((src[a:b], x["invert"]) for x, a, b, _ in E.find_flagbits("src/Battle/x.c", src, m, [r32]))
+        self.assertEqual(sorted(got), [("0xdf", 32), ("0xdf", 32), ("0xfffeffff", 32)])  # u32 (width 32 reads both spellings as clears): `&=` and `x = x & MASK` are clears
+
     def test_inverted_flag_masks_and_u_suffix_states(self):
         self.assertEqual(E.replacement(dict(kind="flagbits", invert=True), "fcllist", "flagbits", "0xfffeffff"), "~FCL_LIST_DRAW_FRONT")
         src = ("NmCallback fclCombineSpreadNodeUpdate(NmContext* c, NmNode* n) {\n"

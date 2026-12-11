@@ -49,10 +49,37 @@ typedef struct BtlEffectPool
     u8 pad_c0[0x08];
 } BtlEffectPool;
 
+/* BtlEffectHandle.flags */
+typedef enum
+{
+    BTLEFFECT_HANDLE_REBUILD = 0x1 /* The node has to be rebuilt (btlEffectHandleSetFormationId sets it, btlEffectHandleRefresh tests it) */
+} BtlEffectHandleFlag;
+
+/* Packet ids of the message module (module 5) */
+typedef enum
+{
+    BTLMESSAGE_PACKET_SKILLNAME = 0x504,
+    BTLMESSAGE_PACKET_TEXT = 0x505,
+    BTLMESSAGE_PACKET_CAST = 0x506,
+    BTLMESSAGE_PACKET_COMMANDNAME = 0x507,
+    BTLMESSAGE_PACKET_BATTLEPANELLOAD = 0x508,
+    BTLMESSAGE_PACKET_FUSIONSPELL = 0x50b,
+    BTLMESSAGE_PACKET_FINISHEFFECT = 0x50c
+} BtlMessagePacket;
+
+/* The `options` argument of btlAICommandAnySideUnitMatches (a bit mask) */
+typedef enum
+{
+    BTLAI_MATCH_REQUIRE_DOWN = 0x1,  /* the candidate must be DOWN */
+    BTLAI_MATCH_CHECK_BARRIER = 0x2, /* skip units whose Tetrakarn / Makarakarn is up against the selector's element */
+    BTLAI_MATCH_SKIP_UNKNOWN = 0x4,  /* skip enemies whose weakness is not analysed */
+    BTLAI_MATCH_ACCEPT_UNKNOWN = 0x8 /* an enemy with an unknown weakness counts as a match at once */
+} BtlAiMatchOption;
+
 /* Owner side of one effect: the node it drives plus the formation placement. */
 typedef struct BtlEffectHandle
 {
-    u8 flags;             // 0x00. Bit 0 requests a rebuild of the node
+    u8 flags;             // 0x00. See BtlEffectHandleFlag
     u8 pad_01[3];
     BtlUnit* owner;            // 0x04
     BtlEffectNode* node;  // 0x08

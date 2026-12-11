@@ -473,22 +473,22 @@ BtlAction *btlAICommandPickTargetByInjury(BtlAction *action)
         *score = *score + (s16)(s32)(100.0f - ((f32)hp / (f32)maxHp) * 100.0f);
         status = datCalcGetBadStatusNoDown(entry->unit->datUnit);
         switch (status) {
-        case 2:
+        case UNIT_BADSTATUS_DISTRESS:
             *score = (s16)(s32)btlEffectAddFloatFirst((f32)(s32)*score, 20.0f);
             break;
-        case 4:
+        case UNIT_BADSTATUS_DIZZY:
             *score = (s16)(s32)btlEffectAddFloatFirst((f32)(s32)*score, 30.0f);
             break;
-        case 8:
+        case UNIT_BADSTATUS_FEAR:
             *score = (s16)(s32)btlEffectAddFloatFirst((f32)(s32)*score, 50.0f);
             break;
-        case 0x10:
+        case UNIT_BADSTATUS_RAGE:
             *score = (s16)(s32)btlEffectAddFloatFirst((f32)(s32)*score, 30.0f);
             break;
-        case 0x20:
+        case UNIT_BADSTATUS_FREEZE:
             *score = (s16)(s32)btlEffectAddFloatFirst((f32)(s32)*score, 20.0f);
             break;
-        case 0x40:
+        case UNIT_BADSTATUS_SHOCK:
             *score = (s16)(s32)btlEffectAddFloatFirst((f32)(s32)*score, 20.0f);
             break;
         }
@@ -2029,7 +2029,7 @@ u32 btlAICommandSideIdQueryMyHp(void)
 
     unit = scrGetUserData();
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), UNIT_BADSTATUS_DEAD);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | (BTLAI_COND_MYHP << 24);
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2062,7 +2062,7 @@ u32 btlAICommandSideIdQueryMyMp(void)
 
     unit = scrGetUserData();
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), UNIT_BADSTATUS_DEAD);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | (BTLAI_COND_MYMP << 24);
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2096,7 +2096,7 @@ u32 btlAICommandSideIdQueryMyLvO(void)
 
     unit = scrGetUserData();
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), UNIT_BADSTATUS_DEAD);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | (BTLAI_COND_MYLV_O << 24);
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2137,7 +2137,7 @@ u32 btlAICommandSideIdQueryMyBad(void)
         context = btlActionFindByCharIdAndStatus(id, sideMask, 0);
     } else {
         id = (u32)scrGetIntPara(0);
-        context = btlActionFindByCharIdAndStatus(id, sideMask, 0x80000);
+        context = btlActionFindByCharIdAndStatus(id, sideMask, UNIT_BADSTATUS_DEAD);
     }
     if (context != 0) {
         dispatchType = (((argument & 0xffffff) | (BTLAI_COND_MYBAD << 24)) & 0xff000000) >> 24;
@@ -2167,7 +2167,7 @@ u32 btlAICommandSideIdQueryMyHojo(void)
 
     action = scrGetUserData();
     id = scrGetIntPara(0);
-    context = btlActionFindByCharIdAndStatus(id, 1 << action->unit->genus & 0xffff, 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, 1 << action->unit->genus & 0xffff, UNIT_BADSTATUS_DEAD);
     if (context != 0) {
         argument = scrGetIntPara(1);
         result = datCalcHasBuffStates(context->unit->datUnit, argument);
@@ -2198,7 +2198,7 @@ u32 btlAICommandSideIdQueryMyHansya(void)
 
     unit = scrGetUserData();
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), UNIT_BADSTATUS_DEAD);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | (BTLAI_COND_MYHANSYA << 24);
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2231,7 +2231,7 @@ u32 btlAICommandSideIdQueryMyKyusyu(void)
 
     unit = scrGetUserData();
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), UNIT_BADSTATUS_DEAD);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | (BTLAI_COND_MYKYUSYU << 24);
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2264,7 +2264,7 @@ u32 btlAICommandSideIdQueryMyMukou(void)
 
     unit = scrGetUserData();
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), UNIT_BADSTATUS_DEAD);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | (BTLAI_COND_MYMUKOU << 24);
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2297,7 +2297,7 @@ u32 btlAICommandSideIdQueryMyWeak(void)
 
     unit = scrGetUserData();
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), UNIT_BADSTATUS_DEAD);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | (BTLAI_COND_MYWEAK << 24);
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2330,7 +2330,7 @@ u32 btlAICommandSideIdQueryMyUseAttr(void)
 
     unit = scrGetUserData();
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), UNIT_BADSTATUS_DEAD);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | (BTLAI_COND_MYUSEATTR << 24);
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2364,7 +2364,7 @@ u32 btlAICommandSideIdQueryMyUseSkil(void)
 
     unit = scrGetUserData();
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), UNIT_BADSTATUS_DEAD);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | (BTLAI_COND_MYUSESKIL << 24);
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2385,7 +2385,7 @@ u32 btlAICommandSideIdQueryMyUseSkil(void)
 // FUN_002CA340
 s32 btlAICommandSideIdQueryMyGroup(void) {
     BtlAction *action = scrGetUserData();
-    BtlAction *targetAction = btlActionFindByCharIdAndStatus((u16)((u32)scrGetIntPara(0) & 0xFFFF), (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x80000);
+    BtlAction *targetAction = btlActionFindByCharIdAndStatus((u16)((u32)scrGetIntPara(0) & 0xFFFF), (u32)((1 << (action->unit->genus)) & 0xFFFF), UNIT_BADSTATUS_DEAD);
     s32 queryResult;
     if (targetAction != 0)
         queryResult = gBtlAiConditionTable[BTLAI_COND_MYGROUP].test(targetAction, 0);
@@ -2398,7 +2398,7 @@ s32 btlAICommandSideIdQueryMyGroup(void) {
 // FUN_002CA3E0
 s32 btlAICommandSideIdQueryMyHrec(void) {
     BtlAction *action = scrGetUserData();
-    BtlAction *targetAction = btlActionFindByCharIdAndStatus((u16)((u32)scrGetIntPara(0) & 0xFFFF), (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x80000);
+    BtlAction *targetAction = btlActionFindByCharIdAndStatus((u16)((u32)scrGetIntPara(0) & 0xFFFF), (u32)((1 << (action->unit->genus)) & 0xFFFF), UNIT_BADSTATUS_DEAD);
     s32 queryResult;
     if (targetAction != 0)
         queryResult = gBtlAiConditionTable[BTLAI_COND_MYHREC].test(targetAction, 0);
@@ -2434,7 +2434,7 @@ u32 btlAICommandOppSideIdQueryMyHp(void)
         shift = 0;
     }
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << shift & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << shift & 0xffff), UNIT_BADSTATUS_DEAD);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | (BTLAI_COND_MYHP << 24);
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2479,7 +2479,7 @@ u32 btlAICommandOppSideIdQueryMyMp(void)
         shift = 0;
     }
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << shift & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << shift & 0xffff), UNIT_BADSTATUS_DEAD);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | (BTLAI_COND_MYMP << 24);
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2524,7 +2524,7 @@ u32 btlAICommandOppSideIdQueryMyLvO(void)
         shift = 0;
     }
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << shift & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << shift & 0xffff), UNIT_BADSTATUS_DEAD);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | (BTLAI_COND_MYLV_O << 24);
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2576,7 +2576,7 @@ u32 btlAICommandOppSideIdQueryMyBad(void)
         context = btlActionFindByCharIdAndStatus(id, sideMask, 0);
     } else {
         id = (u32)scrGetIntPara(0);
-        context = btlActionFindByCharIdAndStatus(id, sideMask, 0x80000);
+        context = btlActionFindByCharIdAndStatus(id, sideMask, UNIT_BADSTATUS_DEAD);
     }
     if (context != 0) {
         dispatchType = (((argument & 0xffffff) | (BTLAI_COND_MYBAD << 24)) & 0xff000000) >> 24;
@@ -2616,7 +2616,7 @@ u32 btlAICommandOppSideIdQueryMyHojo(void)
         shift = 0;
     }
     id = scrGetIntPara(0);
-    target = btlActionFindByCharIdAndStatus(id, 1 << shift & 0xffff, 0x80000);
+    target = btlActionFindByCharIdAndStatus(id, 1 << shift & 0xffff, UNIT_BADSTATUS_DEAD);
     if (target != NULL) {
         selector = scrGetIntPara(1);
         if (datCalcHasBuffStates(target->unit->datUnit, selector) != 0) {
@@ -2658,7 +2658,7 @@ u32 btlAICommandOppSideIdQueryMyHansya(void)
         shift = 0;
     }
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << shift & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << shift & 0xffff), UNIT_BADSTATUS_DEAD);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | (BTLAI_COND_MYHANSYA << 24);
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2703,7 +2703,7 @@ u32 btlAICommandOppSideIdQueryMyKyusyu(void)
         shift = 0;
     }
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << shift & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << shift & 0xffff), UNIT_BADSTATUS_DEAD);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | (BTLAI_COND_MYKYUSYU << 24);
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2748,7 +2748,7 @@ u32 btlAICommandOppSideIdQueryMyMukou(void)
         shift = 0;
     }
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << shift & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << shift & 0xffff), UNIT_BADSTATUS_DEAD);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | (BTLAI_COND_MYMUKOU << 24);
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2793,7 +2793,7 @@ u32 btlAICommandOppSideIdQueryMyWeak(void)
         shift = 0;
     }
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << shift & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << shift & 0xffff), UNIT_BADSTATUS_DEAD);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | (BTLAI_COND_MYWEAK << 24);
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2838,7 +2838,7 @@ u32 btlAICommandOppSideIdQueryMyUseAttr(void)
         shift = 0;
     }
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << shift & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << shift & 0xffff), UNIT_BADSTATUS_DEAD);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | (BTLAI_COND_MYUSEATTR << 24);
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2883,7 +2883,7 @@ u32 btlAICommandOppSideIdQueryMyUseSkil(void)
         shift = 0;
     }
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << shift & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << shift & 0xffff), UNIT_BADSTATUS_DEAD);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | (BTLAI_COND_MYUSESKIL << 24);
         dispatchType = (selector & 0xff000000) >> 24;
@@ -2917,7 +2917,7 @@ s32 btlAICommandOppSideIdQueryMyGroup(void) {
     } else {
         shift = 0;
     }
-    targetAction = btlActionFindByCharIdAndStatus((u16)((u32)scrGetIntPara(0) & 0xFFFF), (u32)((1 << shift) & 0xffff), 0x80000);
+    targetAction = btlActionFindByCharIdAndStatus((u16)((u32)scrGetIntPara(0) & 0xFFFF), (u32)((1 << shift) & 0xffff), UNIT_BADSTATUS_DEAD);
     if (targetAction != 0)
         queryResult = gBtlAiConditionTable[BTLAI_COND_MYGROUP].test(targetAction, 0);
     else
@@ -2942,7 +2942,7 @@ s32 btlAICommandOppSideIdQueryMyHrec(void) {
     } else {
         shift = 0;
     }
-    targetAction = btlActionFindByCharIdAndStatus((u16)((u32)scrGetIntPara(0) & 0xFFFF), (u32)((1 << shift) & 0xffff), 0x80000);
+    targetAction = btlActionFindByCharIdAndStatus((u16)((u32)scrGetIntPara(0) & 0xFFFF), (u32)((1 << shift) & 0xffff), UNIT_BADSTATUS_DEAD);
     if (targetAction != 0)
         queryResult = gBtlAiConditionTable[BTLAI_COND_MYHREC].test(targetAction, 0);
     else
@@ -3290,10 +3290,10 @@ u32 btlAICommandSideSwitchIdQueryMyWeak(void)
   context = 0;
   switch (side) {
   case 0:
-    context = btlActionFindByCharIdAndStatus(id,1,0x80000);
+    context = btlActionFindByCharIdAndStatus(id,UNIT_GENUS_MASK_PC,UNIT_BADSTATUS_DEAD);
     break;
   case 1:
-    context = btlActionFindByCharIdAndStatus(id,2,0x80000);
+    context = btlActionFindByCharIdAndStatus(id,UNIT_GENUS_MASK_EC,UNIT_BADSTATUS_DEAD);
     break;
   }
   if (context != 0) {
@@ -3330,10 +3330,10 @@ u32 btlScriptIsSideUnitHitFlagged(void)
     target = NULL;
     switch (side) {
     case 0:
-        target = btlActionFindByCharIdAndStatus(id, 1, 0x80000);
+        target = btlActionFindByCharIdAndStatus(id, UNIT_GENUS_MASK_PC, UNIT_BADSTATUS_DEAD);
         break;
     case 1:
-        target = btlActionFindByCharIdAndStatus(id, 2, 0x80000);
+        target = btlActionFindByCharIdAndStatus(id, UNIT_GENUS_MASK_EC, UNIT_BADSTATUS_DEAD);
         break;
     }
     if (target != NULL) {
@@ -3360,10 +3360,10 @@ u32 btlScriptIsSideUnitLandedFlagged(void)
     target = NULL;
     switch (side) {
     case 0:
-        target = btlActionFindByCharIdAndStatus(id, 1, 0x80000);
+        target = btlActionFindByCharIdAndStatus(id, UNIT_GENUS_MASK_PC, UNIT_BADSTATUS_DEAD);
         break;
     case 1:
-        target = btlActionFindByCharIdAndStatus(id, 2, 0x80000);
+        target = btlActionFindByCharIdAndStatus(id, UNIT_GENUS_MASK_EC, UNIT_BADSTATUS_DEAD);
         break;
     }
     if (target != NULL) {
@@ -3390,10 +3390,10 @@ u32 btlScriptIsSideUnitCriticalFlagged(void)
     target = NULL;
     switch (side) {
     case 0:
-        target = btlActionFindByCharIdAndStatus(id, 1, 0x80000);
+        target = btlActionFindByCharIdAndStatus(id, UNIT_GENUS_MASK_PC, UNIT_BADSTATUS_DEAD);
         break;
     case 1:
-        target = btlActionFindByCharIdAndStatus(id, 2, 0x80000);
+        target = btlActionFindByCharIdAndStatus(id, UNIT_GENUS_MASK_EC, UNIT_BADSTATUS_DEAD);
         break;
     }
     if (target != NULL) {
@@ -3420,10 +3420,10 @@ u32 btlScriptIsSideUnitDownFlagged(void)
     target = NULL;
     switch (side) {
     case 0:
-        target = btlActionFindByCharIdAndStatus(id, 1, 0x80000);
+        target = btlActionFindByCharIdAndStatus(id, UNIT_GENUS_MASK_PC, UNIT_BADSTATUS_DEAD);
         break;
     case 1:
-        target = btlActionFindByCharIdAndStatus(id, 2, 0x80000);
+        target = btlActionFindByCharIdAndStatus(id, UNIT_GENUS_MASK_EC, UNIT_BADSTATUS_DEAD);
         break;
     }
     if (target != NULL) {
@@ -3451,10 +3451,10 @@ u32 btlAICommandSideSwitchQueryAnalyze(void)
   context = 0;
   switch (side) {
   case 0:
-    context = btlActionFindByCharIdAndStatus(id,1,0x80000);
+    context = btlActionFindByCharIdAndStatus(id,UNIT_GENUS_MASK_PC,UNIT_BADSTATUS_DEAD);
     break;
   case 1:
-    context = btlActionFindByCharIdAndStatus(id,2,0x80000);
+    context = btlActionFindByCharIdAndStatus(id,UNIT_GENUS_MASK_EC,UNIT_BADSTATUS_DEAD);
     break;
   }
   if (context != 0) {
@@ -3482,7 +3482,7 @@ u32 btlAICommandSideIdQueryMyAbleSkil(void)
 
     unit = scrGetUserData();
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), UNIT_BADSTATUS_DEAD);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | (BTLAI_COND_MYABLESKIL << 24);
         dispatchType = (selector & 0xff000000) >> 24;
@@ -3539,7 +3539,7 @@ u32 btlAICommandSideIdQueryMyAttrSkil(void)
 
     unit = scrGetUserData();
     id = (u32)scrGetIntPara(0) & 0xFFFF;
-    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), 0x80000);
+    context = btlActionFindByCharIdAndStatus(id, (u32)(1 << unit->unit->genus & 0xffff), UNIT_BADSTATUS_DEAD);
     if (context != 0) {
         selector = ((u32)scrGetIntPara(1) & 0xffffff) | (BTLAI_COND_MYATTRSKIL << 24);
         dispatchType = (selector & 0xff000000) >> 24;
@@ -4209,7 +4209,7 @@ u32 btlAICommandScriptGetAffinityId(void)
 // FUN_002CDA50
 s32 btlScriptGetSameSideUnitValue(void) {
     BtlAction *action = scrGetUserData();
-    u32 *r = (u32 *)btlActionFindByCharIdAndStatus((u16)((u32)scrGetIntPara(0) & 0xFFFF), (u32)((1 << (action->unit->genus)) & 0xFFFF), 0x80000);
+    u32 *r = (u32 *)btlActionFindByCharIdAndStatus((u16)((u32)scrGetIntPara(0) & 0xFFFF), (u32)((1 << (action->unit->genus)) & 0xFFFF), UNIT_BADSTATUS_DEAD);
     scrSetIntReturnVal((s32)(r != 0 ? ((BtlAction *)r)->turnCount : 0));
     return 1;
 }
@@ -4228,7 +4228,7 @@ s32 btlScriptGetOppositeSideUnitValue(void) {
     } else {
         shift = 0;
     }
-    r = (u32 *)btlActionFindByCharIdAndStatus((u16)((u32)scrGetIntPara(0) & 0xFFFF), (u32)((1 << shift) & 0xffff), 0x80000);
+    r = (u32 *)btlActionFindByCharIdAndStatus((u16)((u32)scrGetIntPara(0) & 0xFFFF), (u32)((1 << shift) & 0xffff), UNIT_BADSTATUS_DEAD);
     scrSetIntReturnVal((s32)(r != 0 ? ((BtlAction *)r)->turnCount : 0));
     return 1;
 }
@@ -4241,7 +4241,7 @@ u32 btlAICommandScriptCountOwnHojo(void)
     u16 count;
 
     action = scrGetUserData();
-    count = btlCondCollectSideUnits(action, scrGetIntPara(0), 0x80000, 1, 0, btlCond_MYHOJO, 0);
+    count = btlCondCollectSideUnits(action, scrGetIntPara(0), UNIT_BADSTATUS_DEAD, 1, 0, btlCond_MYHOJO, 0);
     scrSetIntReturnVal(count);
     return 1;
 }
@@ -4253,7 +4253,7 @@ u32 btlAICommandScriptCountOwnNotHojo(void)
     u16 count;
 
     action = scrGetUserData();
-    count = btlCondCollectSideUnits(action, scrGetIntPara(0), 0x80000, 1, 1, btlCond_MYHOJO, 0);
+    count = btlCondCollectSideUnits(action, scrGetIntPara(0), UNIT_BADSTATUS_DEAD, 1, 1, btlCond_MYHOJO, 0);
     scrSetIntReturnVal(count);
     return 1;
 }
@@ -4265,7 +4265,7 @@ u32 btlAICommandScriptCountOwnBad(void)
     u16 count;
 
     action = scrGetUserData();
-    count = btlCondCollectSideUnits(action, scrGetIntPara(0), 0x80000, 1, 0, btlCond_MYBAD, 0);
+    count = btlCondCollectSideUnits(action, scrGetIntPara(0), UNIT_BADSTATUS_DEAD, 1, 0, btlCond_MYBAD, 0);
     scrSetIntReturnVal(count);
     return 1;
 }
@@ -4277,7 +4277,7 @@ u32 btlAICommandScriptCountOppHojo(void)
     u16 count;
 
     action = scrGetUserData();
-    count = btlCondCollectSideUnits(action, scrGetIntPara(0), 0x80000, 2, 0, btlCond_MYHOJO, 0);
+    count = btlCondCollectSideUnits(action, scrGetIntPara(0), UNIT_BADSTATUS_DEAD, BTL_TARGET_SIDE_OPPOSING, 0, btlCond_MYHOJO, 0);
     scrSetIntReturnVal(count);
     return 1;
 }
@@ -4289,7 +4289,7 @@ u32 btlAICommandScriptCountOppNotHojo(void)
     u16 count;
 
     action = scrGetUserData();
-    count = btlCondCollectSideUnits(action, scrGetIntPara(0), 0x80000, 2, 1, btlCond_MYHOJO, 0);
+    count = btlCondCollectSideUnits(action, scrGetIntPara(0), UNIT_BADSTATUS_DEAD, BTL_TARGET_SIDE_OPPOSING, 1, btlCond_MYHOJO, 0);
     scrSetIntReturnVal(count);
     return 1;
 }
@@ -4301,7 +4301,7 @@ u32 btlAICommandScriptCountOwnHp(void)
     u16 count;
 
     action = scrGetUserData();
-    count = btlCondCollectSideUnits(action, scrGetIntPara(0), 0x80000, 1, 0, btlCond_MYHP, 0);
+    count = btlCondCollectSideUnits(action, scrGetIntPara(0), UNIT_BADSTATUS_DEAD, 1, 0, btlCond_MYHP, 0);
     scrSetIntReturnVal(count);
     return 1;
 }
@@ -4311,7 +4311,7 @@ s32 btlAICommandScriptAverageOwnLevel(void) {
     BtlAction *action;
 
     action = scrGetUserData();
-    scrSetIntReturnVal((s32)(btlTargetGetAverageLevel((1 << (action->unit->genus)) & 0xFFFF, 0x80000) & 0xFFFF));
+    scrSetIntReturnVal((s32)(btlTargetGetAverageLevel((1 << (action->unit->genus)) & 0xFFFF, UNIT_BADSTATUS_DEAD) & 0xFFFF));
     return -1;
 }
 
@@ -4328,7 +4328,7 @@ s32 btlAICommandScriptAverageOppLevel(void) {
     } else {
         shift = 0;
     }
-    scrSetIntReturnVal((s32)(btlTargetGetAverageLevel((1 << (shift & 0xffff)) & 0xffff, 0x80000) & 0xFFFF));
+    scrSetIntReturnVal((s32)(btlTargetGetAverageLevel((1 << (shift & 0xffff)) & 0xffff, UNIT_BADSTATUS_DEAD) & 0xFFFF));
     return -1;
 }
 #pragma pop
@@ -4511,10 +4511,10 @@ u32 btlAICommandScriptGetUnitIdBySide(void)
     context = NULL;
     switch (side) {
     case 0:
-        context = btlActionFindByCharIdAndStatus(id, 1, 0x80000);
+        context = btlActionFindByCharIdAndStatus(id, UNIT_GENUS_MASK_PC, UNIT_BADSTATUS_DEAD);
         break;
     case 1:
-        context = btlActionFindByCharIdAndStatus(id, 2, 0x80000);
+        context = btlActionFindByCharIdAndStatus(id, UNIT_GENUS_MASK_EC, UNIT_BADSTATUS_DEAD);
         break;
     }
     scrSetIntReturnVal(context->id | 0x80000000);
@@ -4533,7 +4533,7 @@ u32 btlAICommandScriptPickLowestHpEc(void)
     selected = NULL;
     lowestStat = 0xfffffff;
     for (entry = gBtl->actionList.tail; entry != NULL; entry = entry->prev) {
-        if (((((entry->activeFlags & 1) != 0) && ((entry->activeFlags & 8) != 0)) && (entry->unit->genus == UNIT_GENUS_EC)) &&
+        if (((((entry->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) != 0) && ((entry->activeFlags & BTLACTION_ACTIVE_IN_BATTLE) != 0)) && (entry->unit->genus == UNIT_GENUS_EC)) &&
             ((excluded = datCalcIsDead(entry->unit->datUnit, 0)) == 0)) {
             stat = datCalcGetHp(entry->unit->datUnit);
             if (stat < lowestStat) {
@@ -4558,7 +4558,7 @@ u32 btlAICommandScriptFindWeakUnitId(void)
 
     action = scrGetUserData();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0, 0x2e, 0, btlCond_MYWEAK) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, 0, BTLAI_SELECT_WEAK, 0, btlCond_MYWEAK) == 1) {
         if (action->target.targetedCount == 1) {
             scrSetIntReturnVal(action->target.targetedActions[0]->id | 0x80000000);
         } else {
@@ -4585,7 +4585,7 @@ u32 btlAICommandPickWeakCandidateGated(void)
 
     action = scrGetUserData();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0x100000, 0x2e, 0, btlCond_MYWEAK) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, UNIT_BADSTATUS_DOWN, BTLAI_SELECT_WEAK, 0, btlCond_MYWEAK) == 1) {
         if (action->target.targetedCount == 1) {
             scrSetIntReturnVal(action->target.targetedActions[0]->id | 0x80000000);
         } else {
@@ -4607,7 +4607,7 @@ u32 btlAICommandPickWeakCandidate(void)
 
     action = scrGetUserData();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0, 0x2f, 0, btlCond_MYWEAK) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, 0, BTLAI_SELECT_WEAK_DOWN, 0, btlCond_MYWEAK) == 1) {
         if (action->target.targetedCount == 1) {
             scrSetIntReturnVal(action->target.targetedActions[0]->id | 0x80000000);
         } else {
@@ -4629,7 +4629,7 @@ u32 btlAICommandPickNormalCandidate(void)
 
     action = scrGetUserData();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0, 0x2c, 0, btlCond_MYNOMAL) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, 0, BTLAI_SELECT_NOMAL, 0, btlCond_MYNOMAL) == 1) {
         if (action->target.targetedCount == 1) {
             scrSetIntReturnVal(action->target.targetedActions[0]->id | 0x80000000);
         } else {
@@ -4651,7 +4651,7 @@ u32 btlAICommandPickNormalCandidateGated(void)
 
     action = scrGetUserData();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0x100000, 0x2c, 0, btlCond_MYNOMAL) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, UNIT_BADSTATUS_DOWN, BTLAI_SELECT_NOMAL, 0, btlCond_MYNOMAL) == 1) {
         if (action->target.targetedCount == 1) {
             scrSetIntReturnVal(action->target.targetedActions[0]->id | 0x80000000);
         } else {
@@ -4673,7 +4673,7 @@ u32 btlAICommandPickNormalCandidateAlt(void)
 
     action = scrGetUserData();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0, 0x2d, 0, btlCond_MYNOMAL) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, 0, BTLAI_SELECT_NOMAL_DOWN, 0, btlCond_MYNOMAL) == 1) {
         if (action->target.targetedCount == 1) {
             scrSetIntReturnVal(action->target.targetedActions[0]->id | 0x80000000);
         } else {
@@ -4700,7 +4700,7 @@ u32 btlAICommandScriptFindAllyWithoutHojoUnitId(void)
 
     action = scrGetUserData();
     selector = scrGetIntPara(0);
-    count = btlCondCollectSideUnits(action, selector, 0x80000, 1, 1, btlCond_MYHOJO, candidates);
+    count = btlCondCollectSideUnits(action, selector, UNIT_BADSTATUS_DEAD, 1, 1, btlCond_MYHOJO, candidates);
     if (count > 0) {
         index = 0;
         formation = gBtl;
@@ -4736,7 +4736,7 @@ u32 btlAICommandScriptFindOppWithoutHojoUnitId(void)
 
     action = scrGetUserData();
     selector = scrGetIntPara(0);
-    count = btlCondCollectSideUnits(action, selector, 0x80000, 2, 1, btlCond_MYHOJO, candidates);
+    count = btlCondCollectSideUnits(action, selector, UNIT_BADSTATUS_DEAD, BTL_TARGET_SIDE_OPPOSING, 1, btlCond_MYHOJO, candidates);
     if (count > 0) {
         selected = NULL;
         for (index = 0; index < count; index++) {
@@ -4786,14 +4786,14 @@ u32 btlAICommandScriptFindHighestLevelOppUnitId(void)
 
     action = scrGetUserData();
     desired = btlFormationGetOpposingGenus(action);
-    btlTargetSelectionCollectUnits(action, &candidates, 2, 0, 0);
+    btlTargetSelectionCollectUnits(action, &candidates, BTL_TARGET_SIDE_OPPOSING, 0, 0);
     highest = 0;
     selectedCount = 0;
     index = 0;
     desiredValue = desired;
     while (index < candidates.count) {
         candidate = candidates.entries[index];
-        if (((candidate->activeFlags & 1) != 0) && ((candidate->activeFlags & 8) != 0) &&
+        if (((candidate->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) != 0) && ((candidate->activeFlags & BTLACTION_ACTIVE_IN_BATTLE) != 0) &&
             (candidate->unit->genus == desiredValue) &&
             (datCalcIsDead(candidate->unit->datUnit, 0) == 0)) {
             value = datCalcGetLevel(candidate->unit->datUnit);
@@ -4835,7 +4835,7 @@ u32 btlAICommandScriptFindHighestLevelNomalUnitId(void)
 
     action = scrGetUserData();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0, 0x2c, 0, btlCond_MYNOMAL) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, 0, BTLAI_SELECT_NOMAL, 0, btlCond_MYNOMAL) == 1) {
         if (action->target.targetedCount == 1) {
             selected = action->target.targetedActions[0];
         } else {
@@ -4877,12 +4877,12 @@ u32 btlAICommandScriptFindRandomHealthyNomalUnitId(void)
 
     action = scrGetUserData();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0, 0x2c, 0, btlCond_MYNOMAL) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, 0, BTLAI_SELECT_NOMAL, 0, btlCond_MYNOMAL) == 1) {
         selectedCount = 0;
         for (index = 0; index < action->target.targetedCount; index++) {
             entry = &action->target.targetedActions[index];
             candidate = *entry;
-            if ((datCalcGetBadStatusNoDown(candidate->unit->datUnit) & 0xffefffff) == 0) {
+            if ((datCalcGetBadStatusNoDown(candidate->unit->datUnit) & ~UNIT_BADSTATUS_DOWN) == 0) {
                 selected[selectedCount] = candidate;
                 selectedCount++;
             }
@@ -4916,7 +4916,7 @@ u32 btlAICommandScriptFindHighestLevelImmuneUnitId(void)
 
     action = scrGetUserData();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0, 0x2c, 1, btlAICommandNomalCheckNoGate) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, 0, BTLAI_SELECT_NOMAL, 1, btlAICommandNomalCheckNoGate) == 1) {
         if (action->target.targetedCount == 1) {
             selectedUnit = action->target.targetedActions[0];
         } else {
@@ -4955,11 +4955,11 @@ u32 btlAICommandScriptCountHealthyNomalUnits(void)
     BtlAction** entry;
 
     action = scrGetUserData();
-    if (btlAICommandSelectCandidates(action, scrGetIntPara(0), 0, 0x2c, 0, btlCond_MYNOMAL) == 1) {
+    if (btlAICommandSelectCandidates(action, scrGetIntPara(0), 0, BTLAI_SELECT_NOMAL, 0, btlCond_MYNOMAL) == 1) {
         count = 0;
         for (index = 0; index < action->target.targetedCount; index++) {
             entry = &action->target.targetedActions[index];
-            if ((datCalcGetBadStatusNoDown((*entry)->unit->datUnit) & 0xffefffff) == 0)
+            if ((datCalcGetBadStatusNoDown((*entry)->unit->datUnit) & ~UNIT_BADSTATUS_DOWN) == 0)
                 count++;
         }
         scrSetIntReturnVal(count);
@@ -4984,7 +4984,7 @@ u32 btlAICommandScriptFindLowestHpWeakUnitId(void)
 
     action = scrGetUserData();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0, 0x2e, 0, btlCond_MYWEAK) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, 0, BTLAI_SELECT_WEAK, 0, btlCond_MYWEAK) == 1) {
         if (action->target.targetedCount == 1) {
             selected = action->target.targetedActions[0];
         } else {
@@ -5023,7 +5023,7 @@ u32 btlAICommandScriptFindLowestHpWeakStUnitId(void)
 
     action = scrGetUserData();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0x100000, 0x2e, 0, btlCond_MYWEAK) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, UNIT_BADSTATUS_DOWN, BTLAI_SELECT_WEAK, 0, btlCond_MYWEAK) == 1) {
         if (action->target.targetedCount == 1) {
             selected = action->target.targetedActions[0];
         } else {
@@ -5061,7 +5061,7 @@ u32 btlAICommandScriptFindLowestHpWeakDwUnitId(void)
 
     action = scrGetUserData();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0, 0x2f, 0, btlCond_MYWEAK) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, 0, BTLAI_SELECT_WEAK_DOWN, 0, btlCond_MYWEAK) == 1) {
         if (action->target.targetedCount == 1) {
             selected = action->target.targetedActions[0];
         } else {
@@ -5171,7 +5171,7 @@ u32 btlAICommandScriptPickLowestHpPc(void)
     selected = NULL;
     lowestStat = 0xfffffff;
     for (entry = gBtl->actionList.tail; entry != NULL; entry = entry->prev) {
-        if (((((entry->activeFlags & 1) != 0) && ((entry->activeFlags & 8) != 0)) && (entry->unit->genus == UNIT_GENUS_PC)) &&
+        if (((((entry->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) != 0) && ((entry->activeFlags & BTLACTION_ACTIVE_IN_BATTLE) != 0)) && (entry->unit->genus == UNIT_GENUS_PC)) &&
             ((excluded = datCalcIsDead(entry->unit->datUnit, 0)) == 0)) {
             stat = datCalcGetHp(entry->unit->datUnit);
             if (stat < lowestStat) {
@@ -5199,7 +5199,7 @@ u32 btlAICommandScriptFindLowestHpNomalUnitId(void)
 
     action = scrGetUserData();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0, 0x2c, 0, btlCond_MYNOMAL) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, 0, BTLAI_SELECT_NOMAL, 0, btlCond_MYNOMAL) == 1) {
         if (action->target.targetedCount == 1) {
             selected = action->target.targetedActions[0];
         } else {
@@ -5238,7 +5238,7 @@ u32 btlAICommandScriptFindLowestHpNomalStUnitId(void)
 
     action = scrGetUserData();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0x100000, 0x2c, 0, btlCond_MYNOMAL) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, UNIT_BADSTATUS_DOWN, BTLAI_SELECT_NOMAL, 0, btlCond_MYNOMAL) == 1) {
         if (action->target.targetedCount == 1) {
             selected = action->target.targetedActions[0];
         } else {
@@ -5277,7 +5277,7 @@ u32 btlAICommandScriptFindLowestHpNomalDwUnitId(void)
 
     action = scrGetUserData();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0, 0x2d, 0, btlCond_MYNOMAL) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, 0, BTLAI_SELECT_NOMAL_DOWN, 0, btlCond_MYNOMAL) == 1) {
         if (action->target.targetedCount == 1) {
             selected = action->target.targetedActions[0];
         } else {
@@ -5316,7 +5316,7 @@ u32 btlAICommandScriptFindSelectedOrRandomEcUnitId(void)
     if ((selected == NULL) || (selected->unit->genus != UNIT_GENUS_EC)) {
         selectedCount = 0;
         for (candidate = gBtl->actionList.tail; candidate != NULL; candidate = candidate->prev) {
-            if (((candidate->activeFlags & 1) != 0) && ((candidate->activeFlags & 8) != 0) &&
+            if (((candidate->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) != 0) && ((candidate->activeFlags & BTLACTION_ACTIVE_IN_BATTLE) != 0) &&
                 (candidate->unit->genus == UNIT_GENUS_EC)) {
                 candidateData = candidate->unit->datUnit;
                 if ((candidateData == NULL) || (datCalcIsDead(candidateData, 0) == 0)) {
@@ -5390,7 +5390,7 @@ u32 btlAICommandScriptFindHeadSelectedOrRandomEcUnitId(void)
     if ((selected == NULL) || (selected->unit->genus != UNIT_GENUS_EC)) {
         selectedCount = 0;
         for (candidate = gBtl->actionList.tail; candidate != NULL; candidate = candidate->prev) {
-            if (((candidate->activeFlags & 1) != 0) && ((candidate->activeFlags & 8) != 0) &&
+            if (((candidate->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) != 0) && ((candidate->activeFlags & BTLACTION_ACTIVE_IN_BATTLE) != 0) &&
                 (candidate->unit->genus == UNIT_GENUS_EC)) {
                 candidateData = candidate->unit->datUnit;
                 if ((candidateData == NULL) || (datCalcIsDead(candidateData, 0) == 0)) {
@@ -5425,7 +5425,7 @@ u32 btlAICommandScriptFindLowestHpEcWithAttackUnitId(void)
     preferredSelected = NULL;
     preferredLowest = fallbackLowest;
     for (candidate = gBtl->actionList.tail; candidate != NULL; candidate = candidate->prev) {
-        if (((candidate->activeFlags & 1) != 0) && ((candidate->activeFlags & 8) != 0)) {
+        if (((candidate->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) != 0) && ((candidate->activeFlags & BTLACTION_ACTIVE_IN_BATTLE) != 0)) {
             unit = candidate->unit;
             if ((unit->genus == UNIT_GENUS_EC) && (datCalcIsDead(unit->datUnit, 0) == 0)) {
                 hp = datCalcGetHp(unit->datUnit) & 0xffff;

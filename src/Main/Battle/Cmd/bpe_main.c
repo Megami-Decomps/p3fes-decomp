@@ -227,11 +227,11 @@ void bpeStartFusionSpellMessage(u16 result, u16 actor, u16 target)
     work = gBpeWork;
     first = bpResGetFusionSpellMessage(0);
     second = bpResGetFusionSpellMessage(1);
-    firstMessage = !(datGetFlag(0x1301) != 0);
+    firstMessage = !(datGetFlag(FLG_BTL_FUSION_SPELL_MESSAGE_SEEN) != 0);
     unit = datCalcGetAvailableFusionSpell();
     K_ASSERT(unit != NULL, 0x8c);
     datSetFlag(*unit + 0x12c0, 1);
-    datSetFlag(0x1301, 1);
+    datSetFlag(FLG_BTL_FUSION_SPELL_MESSAGE_SEEN, 1);
     if (firstMessage) {
         fclMiscCreatePopupWindow(first);
         nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));

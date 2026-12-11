@@ -587,7 +587,7 @@ s32 datCalcIsSkillUsableInCamp(u16 skillId)
         return 0;
     }
     skill = gBtlSkillTable + index;
-    if (skill->flags & 2) {
+    if (skill->flags & BTL_SKILL_FLAG_WEAPON) {
         return 0;
     }
     return (skill->flags2 & 1) != 0;
@@ -2712,7 +2712,7 @@ u32 datCalcRollBadStatus(u16 skillId, DatUnit* source, DatUnit* target)
         {
             rate = 0;
         }
-        roll = datCalcRand(100);
+        roll = datCalcRand(DATCALC_RAND_PERCENT);
         if (roll < rate)
         {
             success = 1;
@@ -3575,7 +3575,7 @@ s16 datCalcGetSkillAttribute(DatUnit* unit, u16 skillId)
   u16 index;
 
   index = skillId;
-  if (unit != NULL && index < 0x1d0 && (gBtlSkillTable[index].flags & 2) != 0) {
+  if (unit != NULL && index < 0x1d0 && (gBtlSkillTable[index].flags & BTL_SKILL_FLAG_WEAPON) != 0) {
     if ((unit->flags & UNIT_FLAG_ENEMY) != 0) {
       index = gBtlEnemyDataTable[unit->id].skillId;
     } else {
@@ -3644,7 +3644,7 @@ u32 datCalcGetSkillCost(DatUnit* unit, u16 skillId)
                 return 0;
             }
         }
-        if (!(gBtlSkillTable[skillId].flags & 0x10))
+        if (!(gBtlSkillTable[skillId].flags & BTL_SKILL_FLAG_COST_IS_PERCENT))
         {
             cost = gBtlSkillTable[skillId].costRate + gBtlSkillTable[skillId].costBase;
         }
@@ -3698,7 +3698,7 @@ u32 datCalcGetSkillUsability(DatUnit* unit, u16 skillId)
     case BTL_SKILL_COST_HP:
         if (datCalcHasSkill(unit, 0x242) != 0) {
             result = 3;
-        } else if ((gBtlSkillTable[skillId].flags & 1) == 0) {
+        } else if ((gBtlSkillTable[skillId].flags & BTL_SKILL_FLAG_NO_HP_CHECK) == 0) {
             if (unit->hp <= cost) {
                 result = 1;
             }
@@ -3755,7 +3755,7 @@ u32 datCalcIsDiaOrMediaSkill(u16 skillId)
 u32 datCalcIsWeaponSkill(u16 skillId)
 {
     K_ASSERT(skillId < SKILL_ACTIVE_COUNT, 0xfdb);
-    return (gBtlSkillTable[skillId].flags & 2) != 0;
+    return (gBtlSkillTable[skillId].flags & BTL_SKILL_FLAG_WEAPON) != 0;
 }
 #pragma pop
 
@@ -4219,7 +4219,7 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
                     chance = 0xa;
                     trigger = 0x1220;
                 }
-                if (chance != 0 && (roll = datCalcRand(100)) < chance)
+                if (chance != 0 && (roll = datCalcRand(DATCALC_RAND_PERCENT)) < chance)
                 {
                     target->passiveTrigger = trigger;
                     return 0x200;
@@ -4422,7 +4422,7 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
             evadeMultiplier *= 0.5f;
         }
     }
-    hit = datScriptRunFormula(4, source, target, skillId, 0);
+    hit = datScriptRunFormula(DATFORMULA_HIT_RATE, source, target, skillId, 0);
     if (!(target->flags & UNIT_FLAG_ENEMY))
     {
         switch (element)
@@ -4575,7 +4575,7 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
     {
         rate = 50;
     }
-    roll = datCalcRand(100);
+    roll = datCalcRand(DATCALC_RAND_PERCENT);
     if (roll >= rate)
     {
         target->passiveTrigger = trigger;
@@ -4657,7 +4657,7 @@ s32 datCalcRollHitKind(DatUnit* source, DatUnit* target, u16 skillId, u16 outcom
     case BTL_SKILL_DAMAGE_PHYSICAL:
         if (bonus == 0)
         {
-            bonus = datScriptRunFormula(5, source, target, skillId, 0);
+            bonus = datScriptRunFormula(DATFORMULA_CRITICAL, source, target, skillId, 0);
         }
         if (datCalcHasSkill(target, SKILL_SHARP_STUDENT))
         {
@@ -4723,15 +4723,15 @@ s32 datCalcRollHitKind(DatUnit* source, DatUnit* target, u16 skillId, u16 outcom
         {
             total = 0;
         }
-        if ((s32)datCalcRand(100) < threshold)
+        if ((s32)datCalcRand(DATCALC_RAND_PERCENT) < threshold)
         {
             return 2;
         }
-        if ((s32)datCalcRand(100) < 0)
+        if ((s32)datCalcRand(DATCALC_RAND_PERCENT) < 0)
         {
             return 2;
         }
-        if ((s32)datCalcRand(100) < total)
+        if ((s32)datCalcRand(DATCALC_RAND_PERCENT) < total)
         {
             return 2;
         }
@@ -4748,7 +4748,7 @@ s32 datCalcRollHitKind(DatUnit* source, DatUnit* target, u16 skillId, u16 outcom
                 {
                     rate = 0;
                 }
-                if ((s32)datCalcRand(100) < rate)
+                if ((s32)datCalcRand(DATCALC_RAND_PERCENT) < rate)
                 {
                     return 8;
                 }
@@ -4845,7 +4845,7 @@ u32 datCalcRollStumbleOnMiss(DatUnit* attacker, DatUnit* target, u16 skillId, u1
     u8 weapon;
 
     K_ASSERT(skillId < SKILL_ACTIVE_COUNT, 0x14f5);
-    if ((gBtlSkillTable[skillId].flags & 2) == 0)
+    if ((gBtlSkillTable[skillId].flags & BTL_SKILL_FLAG_WEAPON) == 0)
     {
         return 0;
     }
@@ -4898,7 +4898,7 @@ u32 datCalcRollStumbleOnMiss(DatUnit* attacker, DatUnit* target, u16 skillId, u1
     {
         chance = 0;
     }
-    roll = datCalcRand(100);
+    roll = datCalcRand(DATCALC_RAND_PERCENT);
     if (roll < chance)
     {
         return 1;
@@ -5013,7 +5013,7 @@ s16 datCalcRollInstantKillGuard(DatUnit* unit, u16 skillId)
         }
         if (datCalcHasSkill(unit, SKILL_ROSARY) != 0)
         {
-            roll = datCalcRand(100);
+            roll = datCalcRand(DATCALC_RAND_PERCENT);
             if (roll < 10)
             {
                 result = 0x244;
@@ -5021,7 +5021,7 @@ s16 datCalcRollInstantKillGuard(DatUnit* unit, u16 skillId)
         }
         if (datCalcHasSkill(unit, SKILL_SURVIVE_LIGHT) != 0)
         {
-            roll = datCalcRand(100);
+            roll = datCalcRand(DATCALC_RAND_PERCENT);
             if (roll < 50)
             {
                 result = 0x24b;
@@ -5048,7 +5048,7 @@ s16 datCalcRollInstantKillGuard(DatUnit* unit, u16 skillId)
         }
         if (datCalcHasSkill(unit, SKILL_PRAYER_BEADS) != 0)
         {
-            roll = datCalcRand(100);
+            roll = datCalcRand(DATCALC_RAND_PERCENT);
             if (roll < 10)
             {
                 result = 0x245;
@@ -5056,7 +5056,7 @@ s16 datCalcRollInstantKillGuard(DatUnit* unit, u16 skillId)
         }
         if (datCalcHasSkill(unit, SKILL_SURVIVE_DARK) != 0)
         {
-            roll = datCalcRand(100);
+            roll = datCalcRand(DATCALC_RAND_PERCENT);
             if (roll < 50)
             {
                 result = 0x24c;
@@ -5099,7 +5099,7 @@ u8 datCalcRollHitCount(DatUnit* unit, u16 skillId, u16 effect)
     u8 maxHits;
 
     K_ASSERT(skillId < SKILL_ACTIVE_COUNT, 0x160b);
-    if ((gBtlSkillTable[skillId].flags & 2) != 0) {
+    if ((gBtlSkillTable[skillId].flags & BTL_SKILL_FLAG_WEAPON) != 0) {
         if ((unit->flags & UNIT_FLAG_ENEMY) == 0) {
             return datCalcGetWeaponHitCountForKind(unit, effect);
         }
@@ -5213,7 +5213,7 @@ u16 datCalcRollEnemySpoils(DatUnit* unit, s32* outFlag)
     }
     if (record->specialSpoilId != 0 && record->specialSpoilFlag != 0 && datGetFlag(record->specialSpoilFlag) != 0)
     {
-        roll = datCalcRand(100);
+        roll = datCalcRand(DATCALC_RAND_PERCENT);
         if (roll < record->specialSpoilChance)
         {
             result = record->specialSpoilId;
@@ -5347,7 +5347,7 @@ u32 datCalcRollEscape(DatUnit* unit)
   u16 roll;
   s32 flag;
 
-  chance = datScriptRunFormula(7, unit, unit, 0, 0);
+  chance = datScriptRunFormula(DATFORMULA_ESCAPE, unit, unit, 0, 0);
   flag = datCalcHasSkill(unit, SKILL_FAST_RETREAT);
   if (flag != 0) {
     chance += 10;
@@ -5366,7 +5366,7 @@ u32 datCalcRollEscape(DatUnit* unit)
       chance = 5;
     }
   }
-  roll = datCalcRand(100);
+  roll = datCalcRand(DATCALC_RAND_PERCENT);
   return roll < chance;
 }
 

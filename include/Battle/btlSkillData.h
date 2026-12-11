@@ -52,18 +52,43 @@ typedef enum
     BTL_SKILL_EFFECT_ALL_OUT                 /* 16: the All-Out attacks (retail table: All-Out 2/3/4 and their L versions) */
 } BtlSkillEffect;
 
+/* BtlSkillData::flags */
+typedef enum
+{
+    BTL_SKILL_FLAG_NO_HP_CHECK = 0x1,    /* An HP-cost skill stays usable at or below its cost (Last Resort, Sacrifice, Great Seal): datCalcGetSkillUsability */
+    BTL_SKILL_FLAG_WEAPON = 0x2,         /* Physical: the user swings its weapon and moves to the target (datCalcIsWeaponSkill); 16 of 464 rows */
+    BTL_SKILL_FLAG_COST_IS_PERCENT = 0x10, /* costRate is a percent of the maximum (datCalcGetSkillCost), else a flat amount */
+} BtlSkillFlag;
+
+/* BtlSkillData::targetKind: the sides btlTargetSelectionCollectUnits collects (a bit mask; 1 = own side, 2 = opposing side, 3 = both, 4 = persona units). */
+typedef enum
+{
+    BTL_TARGET_SIDE_OWN = 0x1,
+    BTL_TARGET_SIDE_OPPOSING = 0x2,
+    BTL_TARGET_SIDE_PERSONA = 0x4
+} BtlTargetSide;
+
+/* BtlSkillData::targetRange: the filter bits of btlTargetSelectionCollectUnits (a bit mask). */
+typedef enum
+{
+    BTL_TARGET_FILTER_SELF_ONLY = 0x1,     /* only the actor itself (Power Charge, Mind Charge, Dark Embrace, Paradigm Shift) */
+    BTL_TARGET_FILTER_EXCLUDE_SELF = 0x2,  /* skip the actor */
+    BTL_TARGET_FILTER_INCLUDE_DEAD = 0x4,  /* dead units count */
+    BTL_TARGET_FILTER_DOWNED_ONLY = 0x8    /* only units that are DOWN */
+} BtlTargetFilter;
+
 // One row of the 0x2c-byte skill/item data table (gBtlSkillTable, indexed by skill id).
 typedef struct BtlSkillData
 {
-    u8 flags;       // 0x00 bit 1: physical (the user swings its weapon and moves to the target), bit 3: usable in battle, bit 5: ...
+    u8 flags;       // 0x00. See BtlSkillFlag. Bit 1: physical (the user swings its weapon and moves to the target), bit 3: usable in battle, bit 5: ...
     u8 flags2;      // 0x01
     u8 damageClass; // 0x02. 1: a movement command (btlCommandIsMovement)
     u8 costType;    // 0x03. 1 = costs HP, 2 = costs SP
     u16 costRate;   // 0x04 percent of max HP/SP, or the flat cost when bit 4 of flags is clear
     u16 costBase;   // 0x06 flat amount added to the percentage
     u8 kind;        // 0x08
-    u8 targetKind;  // 0x09
-    u8 targetRange; // 0x0a
+    u8 targetKind;  // 0x09. Bit mask of BtlTargetSide
+    u8 targetRange; // 0x0a. Bit mask of BtlTargetFilter
     u8 pad_000b;
     u16 effectId;   // 0x0c
     u8 hitRate;     // 0x0e. Percent: 0 never hits, 100 or more always hits (datCalcRollHitOutcome), damage term 17 for non-physical skills

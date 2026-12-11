@@ -225,7 +225,7 @@ void* bpRootUpdateBattlePanelDrawTask(KwlnTask* task)
 
     work = (BpRootWork*)task->workData;
     misc = (Battle*)gBtl;
-    if ((misc->flags & 0x80) && !(misc->flags & 0x800))
+    if ((misc->flags & BTL_FLAG_ENDING) && !(misc->flags & 0x800))
     {
         return NULL;
     }

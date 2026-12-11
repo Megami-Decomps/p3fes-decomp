@@ -33,6 +33,7 @@
 #include "libc.h"
 #include "GameIds/charIds.h"
 #include "Graphics/Model/mdlEffectIds.h"
+#include "pcId.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 
 typedef struct BtlUnitPacket002843e0
@@ -323,7 +324,7 @@ void btlUnitGetHomeAndFocus(BtlUnit* unit, RwV3d* outGridPos, RtQuat* outFacing,
         switch (unit->genus)
         {
         case UNIT_GENUS_PC:
-            btlUnitGetGroupBounds(2, 1, &target, 0, 0, 1);
+            btlUnitGetGroupBounds(UNIT_GENUS_MASK_EC, 1, &target, 0, 0, 1);
             break;
         case UNIT_GENUS_EC:
             if (btlBossGetUnitPositionOverride(unit, &target) != 1)
@@ -809,7 +810,7 @@ f32 btlUnitGetGroupBounds(u32 genusMask, u32 excludedFlags3, RwV3d* outCenter, f
         if (mask & (1u << genus)) {
             for (unit = gBtl->unitLists[genus].head; unit != NULL; unit = unit->next) {
                 u32 flags = unit->flags3;
-                if ((flags & BTLUNIT_FLAG3_UNK08) && !(flags & excludedFlags3)) {
+                if ((flags & BTLUNIT_FLAG3_IN_BATTLE) && !(flags & excludedFlags3)) {
                     f32 x, y, z;
                     if (!useGrid) {
                         firstScaled.x = unit->sphereCenter.x * unit->scale;
@@ -867,7 +868,7 @@ f32 btlUnitGetGroupBounds(u32 genusMask, u32 excludedFlags3, RwV3d* outCenter, f
             if (mask & (1u << secondGenus)) {
                 for (candidate = gBtl->unitLists[secondGenus].head; candidate != NULL; candidate = candidate->next) {
                     u32 flags = candidate->flags3;
-                    if ((flags & BTLUNIT_FLAG3_UNK08) && !(flags & excludedFlags3)) {
+                    if ((flags & BTLUNIT_FLAG3_IN_BATTLE) && !(flags & excludedFlags3)) {
                         f32 x, y, z;
                         f32 horizontalDistance;
                         if (!useGrid) {
@@ -948,7 +949,7 @@ u32 btlUnitUpdateMovement(BtlUnit* unit)
             }
             origin = *next;
         }
-        if (unit->stateFlags & 1) {
+        if (unit->stateFlags & MOVE_PACKET_TELEPORT) {
             index = count - 1;
         }
         if (index < count - 1) {
@@ -1101,12 +1102,6 @@ void btlUnitInitMovePacket(void* work)
 }
 
 u32 btlUnitUpdateMovePacket(void* work);
-enum BtlMovePacketFlags
-{
-    MOVE_PACKET_TELEPORT = 1,
-    MOVE_PACKET_DIRECT = 8,
-    MOVE_PACKET_USE_ANCHOR = 0x10
-};
 
 // FUN_002813F0
 u32 btlUnitUpdateMovePacket(void* work)
@@ -1652,7 +1647,7 @@ u32 btlUnitUpdateRotateTowardUnitPacket(void* work)
     {
         if (packet->flags & 2)
         {
-            if (packet->flags & 0x20)
+            if (packet->flags & BTLPACKET_FLAG_WAIT_TARGET)
             {
                 targetUnit = packet->targetUnit;
                 scaledCenter.x = targetUnit->sphereCenter.x * targetUnit->scale;
@@ -1684,7 +1679,7 @@ u32 btlUnitUpdateRotateTowardUnitPacket(void* work)
         }
         else
         {
-            if (packet->flags & 0x20)
+            if (packet->flags & BTLPACKET_FLAG_WAIT_TARGET)
             {
                 btlUnitGetHomeAndFocus(packet->targetUnit, &unit->targetRot, NULL, NULL);
             }
@@ -1862,7 +1857,7 @@ void btlUnitSetRandomAnimFrame(BtlUnit* unit)
 // FUN_00282c30
 s16 btlUnitGetCurrentAnimId(BtlUnit* unit)
 {
-    if ((unit->flags2 & 2) != 0)
+    if ((unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0)
     {
         return unit->currentAnimId;
     }
@@ -1882,7 +1877,7 @@ u32 btlUnitIsPlayingIdleAnim(BtlUnit* unit)
     {
     case UNIT_GENUS_PC:
     case UNIT_GENUS_EC:
-        if ((unit->flags2 & 2) != 0)
+        if ((unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0)
         {
             val = unit->currentAnimId;
         }
@@ -1906,7 +1901,7 @@ u32 btlUnitIsPlayingMoveAnim(BtlUnit* unit)
     {
     case UNIT_GENUS_PC:
     case UNIT_GENUS_EC:
-        if ((unit->flags2 & 2) != 0)
+        if ((unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0)
         {
             val = unit->currentAnimId;
         }
@@ -1987,7 +1982,7 @@ void btlUnitAnimate(BtlUnit* unit, s16 id, u16 blendFrameCount, f32 speed, u16 m
                 u16 index = animationId;
                 info = &unit->animations[index];
                 if (info->frameCount >= 0 && info->holdFrames > 0) {
-                    unit->animFlags |= 4;
+                    unit->animFlags |= BTLUNIT_ANIM_FLAG_HOLD_END;
                     unit->holdStartFrame = unit->animations[index].frameCount;
                     unit->holdFramesLeft = unit->animations[index].holdFrames;
                 }
@@ -1995,7 +1990,7 @@ void btlUnitAnimate(BtlUnit* unit, s16 id, u16 blendFrameCount, f32 speed, u16 m
             break;
         }
         default:
-            unit->animFlags &= ~4;
+            unit->animFlags &= ~BTLUNIT_ANIM_FLAG_HOLD_END;
             break;
         }
         if (mode == 0) {
@@ -2060,7 +2055,7 @@ static inline s32 btlUnitAnimPending(BtlUnit* unit, s32 id)
     return 0;
 }
 
-/* Picks the unit's idle animation from its status: low HP, bad status (mask 0xffeff), DOWN, DEAD each select their
+/* Picks the unit's idle animation from its status: low HP, bad status (any status of UNIT_BADSTATUS_STATUS_MASK but ORGIA), DOWN, DEAD each select their
  * own idle animation; starts it with `blendFrameCount` if it changed. */
 // FUN_002831C0
 void btlUnitUpdateIdleAnimFromStatus(BtlUnit* unit, u16 blendFrameCount)
@@ -2075,7 +2070,7 @@ void btlUnitUpdateIdleAnimFromStatus(BtlUnit* unit, u16 blendFrameCount)
     {
         nextAnimation = 0x11;
     }
-    if (datCalcChkBadStatus(unit->datUnit, 0xffeff) != 0)
+    if (datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_STATUS_MASK & ~UNIT_BADSTATUS_ORGIA) != 0)
     {
         nextAnimation = 3;
     }
@@ -2103,10 +2098,10 @@ void btlUnitUpdateIdleAnimFromStatus(BtlUnit* unit, u16 blendFrameCount)
 
     switch (datCalcGetBadStatusNoDown(unit->datUnit))
     {
-    case 0x20:
+    case UNIT_BADSTATUS_FREEZE:
         speed = 0.5f;
         break;
-    case 0x100:
+    case UNIT_BADSTATUS_ORGIA:
         speed = datGetScenarioMode() != 0 ? 2.0f : 3.0f;
         break;
     default:
@@ -2234,7 +2229,7 @@ s16 btlUnitGetAnimFrame(BtlUnit* unit)
 // FUN_00283c00
 void btlUnitSetAnimFrame(BtlUnit* unit, s32 frame)
 {
-    if ((unit->flags2 & 2) != 0)
+    if ((unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0)
     {
         mdlAnimSetFrame(unit->mdl, 0, (f32)frame);
     }
@@ -2355,7 +2350,7 @@ const void* btlUnitGetAttackPartHitFrames(BtlUnit* unit, u32 id)
 
     switch (unit->charId)
     {
-        case 4:
+        case PC_MITSURU:
             return gBtlAttackPartHitFrames + ((id & 0xffff) - 4) * 8;
 
         default:
@@ -2538,7 +2533,7 @@ BtlPacket* btlUnitCreateReturnToIdleAnimPacket(BtlUnit* unit, u16 frame)
     BtlPacket* packet;
     BtlUnitPacket002843e0* work;
 
-    packet = btlPacketCreate(0x104, sizeof(BtlUnitPacket002843e0));
+    packet = btlPacketCreate(BTLUNIT_PACKET_RETURNTOIDLEANIM, sizeof(BtlUnitPacket002843e0));
 
     packet->initFunc = btlUnitInitReturnToIdleAnimPacket;
     packet->updateFunc = btlUnitUpdateReturnToIdleAnimPacket;
@@ -2594,14 +2589,14 @@ u32 btlUnitUpdateResNullifiedAnimPacket(void* work)
         unit->posOffset.y = direction.y * magnitude;
         unit->posOffset.z = direction.z * magnitude;
         packet->amplitude *= sBtlUnitNullifyScale;
-        unit->animFlags |= 1;
+        unit->animFlags |= BTLUNIT_ANIM_FLAG_RESNULLIFIED;
     }
     else
     {
         unit->posOffset.x = 0.0f;
         unit->posOffset.y = 0.0f;
         unit->posOffset.z = 0.0f;
-        unit->animFlags &= ~1;
+        unit->animFlags &= ~BTLUNIT_ANIM_FLAG_RESNULLIFIED;
         return 1;
     }
 
@@ -2625,7 +2620,7 @@ BtlPacket* btlUnitCreateResNullifiedAnimPacket(BtlUnit* unit, f32 value)
     BtlPacket* packet;
     BtlUnitPacketResNullifiedAnim* work;
 
-    packet = btlPacketCreate(0x107, sizeof(BtlUnitPacketResNullifiedAnim));
+    packet = btlPacketCreate(BTLUNIT_PACKET_RESNULLIFIEDANIM, sizeof(BtlUnitPacketResNullifiedAnim));
     packet->initFunc = btlUnitInitResNullifiedAnimPacket;
     packet->updateFunc = btlUnitUpdateResNullifiedAnimPacket;
     packet->destroyFunc = btlUnitDestroyResNullifiedAnimPacket;
@@ -2725,7 +2720,7 @@ BtlPacket* btlUnitCreateArcMovePacket(BtlUnit* unit, s32 duration)
     BtlPacket* packet;
     BtlUnitMotionWork* work;
 
-    packet = btlPacketCreate(0x108, sizeof(BtlUnitMotionWork));
+    packet = btlPacketCreate(BTLUNIT_PACKET_ARCMOVE, sizeof(BtlUnitMotionWork));
     packet->initFunc = btlUnitInitArcMovePacket;
     packet->updateFunc = btlUnitUpdateArcMovePacket;
     packet->destroyFunc = btlUnitDestroyArcMovePacket;
@@ -2844,7 +2839,7 @@ BtlPacket* btlUnitCreateEnmDodgeAnimPacket(BtlUnit* unit, s32 unused)
     BtlPacket* packet;
     BtlUnitPacketEnmDodgeAnim* work;
 
-    packet = btlPacketCreate(0x109, sizeof(BtlUnitPacketEnmDodgeAnim));
+    packet = btlPacketCreate(BTLUNIT_PACKET_ENMDODGEANIM, sizeof(BtlUnitPacketEnmDodgeAnim));
 
     packet->initFunc = btlUnitInitEnmDodgeAnimPacket;
     packet->updateFunc = btlUnitUpdateEnmDodgeAnimPacket;
@@ -2916,7 +2911,7 @@ BtlPacket* btlUnitCreateWaitIdleAnimPacket(BtlUnit* unit)
     BtlPacket* packet;
     BtlUnitPacket00284c90* work;
 
-    packet = btlPacketCreate(0x105, sizeof(BtlUnitPacket00284c90));
+    packet = btlPacketCreate(BTLUNIT_PACKET_WAITIDLEANIM, sizeof(BtlUnitPacket00284c90));
 
     packet->initFunc = btlUnitInitWaitIdleAnimPacket;
     packet->updateFunc = btlUnitUpdateWaitIdleAnimPacket;
@@ -2975,7 +2970,7 @@ BtlPacket* btlUnitCreateSetAnimFramePacket(BtlUnit* unit, s16 frame)
     BtlPacket* packet;
     BtlUnitPacket00284d80* work;
 
-    packet = btlPacketCreate(0x102, sizeof(BtlUnitPacket00284d80));
+    packet = btlPacketCreate(BTLUNIT_PACKET_SETANIMFRAME, sizeof(BtlUnitPacket00284d80));
 
     packet->initFunc = btlUnitInitSetAnimFramePacket;
     packet->updateFunc = btlUnitUpdateSetAnimFramePacket;
@@ -3060,7 +3055,7 @@ BtlPacket* btlUnitCreateAnimBlendPacket(BtlUnit* unit, u16 blendFrameCount, f32 
     BtlPacket* packet;
     BtlUnitSpeedWork* work;
 
-    packet = btlPacketCreate(0x103, (s32)(sizeof(BtlUnitSpeedWork)));
+    packet = btlPacketCreate(BTLUNIT_PACKET_ANIMBLEND, (s32)(sizeof(BtlUnitSpeedWork)));
     packet->initFunc = btlUnitInitAnimBlendPacket;
     packet->updateFunc = btlUnitUpdateAnimBlendPacket;
     packet->destroyFunc = btlUnitDestroyAnimBlendPacket;
@@ -3194,7 +3189,7 @@ u32 btlUnitUpdateModelPacket(void* work)
                     unit->mdl->flags |= MDL_FLAG_UNK200;
                 } else if (setup & 4) {
                     btlUnitRestoreModelMode(unit, BTLUNIT_MODEL_SPECIAL_TRANSPARENCY);
-                    packet->flags &= ~1;
+                    packet->flags &= ~BTLPACKET_FLAG_AUTO_DESTROY;
                 }
                 if (setup & 8) {
                     unit->mdl->flags |= MDL_FLAG_UNK400;
@@ -3216,7 +3211,7 @@ u32 btlUnitUpdateModelPacket(void* work)
         if (packet->flags & 8) {
             unit->cols[0].a = 0;
         }
-        if (packet->flags & 1) {
+        if (packet->flags & BTLPACKET_FLAG_AUTO_DESTROY) {
             btlUnitApplyModelMode(unit, BTLUNIT_MODEL_SPECIAL_TRANSPARENCY);
         }
         if (packet->flags & 2) {
@@ -3230,7 +3225,7 @@ u32 btlUnitUpdateModelPacket(void* work)
         if (packet->flags & 0x40) {
             btlTargetAddUnitObstacle(unit, NULL);
         }
-        if (packet->flags & 0x20) {
+        if (packet->flags & BTLPACKET_FLAG_WAIT_TARGET) {
             u32 updating;
             u16 logicalId;
             s16 duration;
@@ -3285,7 +3280,7 @@ BtlPacket* btlUnitCreateModelPacket(BtlUnit* unit, u16 id, u16 flags)
     BtlPacket* packet;
     BtlUnitPacketModel* work;
 
-    packet = btlPacketCreate(0x10f, sizeof(BtlUnitPacketModel));
+    packet = btlPacketCreate(BTLUNIT_PACKET_MODEL, sizeof(BtlUnitPacketModel));
 
     packet->flags &= ~(1 << 0);
 
@@ -3360,7 +3355,7 @@ BtlPacket* btlUnitCreateResReleasePacket(BtlUnit* unit)
     BtlPacket* packet;
     BtlUnitPacket002857f0* work;
 
-    packet = btlPacketCreate(0x110, sizeof(BtlUnitPacket002857f0));
+    packet = btlPacketCreate(BTLUNIT_PACKET_RESRELEASE, sizeof(BtlUnitPacket002857f0));
 
     packet->flags &= ~(1 << 0);
 
@@ -3443,7 +3438,7 @@ u32 btlUnitUpdateColorFadePacket(void* work)
              ((u32)unit->cols[BTLUNIT_COL_MAIN].a << 24 |
               (u32)unit->cols[BTLUNIT_COL_MAIN].b << 16));
         packet->startColor = color;
-        if (packet->flags & 1) {
+        if (packet->flags & BTLPACKET_FLAG_AUTO_DESTROY) {
             packet->startColor &= 0xffffff;
         }
         if (packet->flags & 2) {
@@ -3504,7 +3499,7 @@ BtlPacket* btlUnitCreateColorFadePacket(BtlUnit* unit, u32 targetColor, s16 star
     BtlPacket* packet;
     BtlUnitColorWork* work;
 
-    packet = btlPacketCreate(0x112, sizeof(BtlUnitColorWork));
+    packet = btlPacketCreate(BTLUNIT_PACKET_COLORFADE, sizeof(BtlUnitColorWork));
     packet->initFunc = btlUnitInitColorFadePacket;
     packet->updateFunc = btlUnitUpdateColorFadePacket;
     packet->destroyFunc = btlUnitDestroyColorFadePacket;
@@ -3557,7 +3552,7 @@ BtlPacket* btlUnitCreateShowPacket(BtlUnit* unit)
     BtlPacket* packet;
     BtlUnitPacketUnitPtr* work;
 
-    packet = btlPacketCreate(0x113, sizeof(BtlUnitPacketUnitPtr));
+    packet = btlPacketCreate(BTLUNIT_PACKET_SHOW, sizeof(BtlUnitPacketUnitPtr));
 
     packet->initFunc = btlUnitInitShowPacket;
     packet->updateFunc = btlUnitUpdateShowPacket;
@@ -3608,7 +3603,7 @@ BtlPacket* btlUnitCreateHidePacket(BtlUnit* unit)
     BtlPacket* packet;
     BtlUnitPacketUnitPtr* work;
 
-    packet = btlPacketCreate(0x114, sizeof(BtlUnitPacketUnitPtr));
+    packet = btlPacketCreate(BTLUNIT_PACKET_HIDE, sizeof(BtlUnitPacketUnitPtr));
 
     packet->initFunc = btlUnitInitHidePacket;
     packet->updateFunc = btlUnitUpdateHidePacket;
@@ -3688,7 +3683,7 @@ BtlPacket* btlUnitCreateShowWeaponsPacket(BtlUnit* unit)
     BtlPacket* packet;
     BtlUnitPacketUnitPtr* work;
 
-    packet = btlPacketCreate(0x115, sizeof(BtlUnitPacketUnitPtr));
+    packet = btlPacketCreate(BTLUNIT_PACKET_SHOWWEAPONS, sizeof(BtlUnitPacketUnitPtr));
 
     packet->initFunc = btlUnitInitShowWeaponsPacket;
     packet->updateFunc = btlUnitUpdateShowWeaponsPacket;
@@ -3768,7 +3763,7 @@ BtlPacket* btlUnitCreateHideWeaponsPacket(BtlUnit* unit)
     BtlPacket* packet;
     BtlUnitPacketUnitPtr* work;
 
-    packet = btlPacketCreate(0x116, sizeof(BtlUnitPacketUnitPtr));
+    packet = btlPacketCreate(BTLUNIT_PACKET_HIDEWEAPONS, sizeof(BtlUnitPacketUnitPtr));
 
     packet->initFunc = btlUnitInitHideWeaponsPacket;
     packet->updateFunc = btlUnitUpdateHideWeaponsPacket;
@@ -3843,7 +3838,7 @@ void btlUnitInitCueLoadPacket(void* work)
     packet = (BtlUnitPacketResource*)work;
     unit = packet->unit;
     unit->packetCount++;
-    if (!(packet->flags & 0x10))
+    if (!(packet->flags & BTLPACKET_FLAG_10))
     {
         if (unit->mdl->runtimeData.cueState.owner.cue == NULL)
         {
@@ -3892,7 +3887,7 @@ BtlPacket* btlUnitCreateCueLoadPacket(BtlUnit* unit, u16 id, u16 flags)
     BtlPacket* packet;
     BtlUnitPacketResource* work;
 
-    packet = btlPacketCreate(0x111, sizeof(BtlUnitPacketResource));
+    packet = btlPacketCreate(BTLUNIT_PACKET_CUELOAD, sizeof(BtlUnitPacketResource));
     packet->flags &= ~(1 << 0);
     packet->initFunc = btlUnitInitCueLoadPacket;
     packet->updateFunc = btlUnitUpdateCueLoadPacket;
@@ -4357,15 +4352,15 @@ void btlUnitApplyModelMode(BtlUnit* unit, u16 event)
     u32 flagsWide;
     s16 state;
     u32 updating;
-    updating = unit->flags2 & 2;
+    updating = unit->flags2 & BTLUNIT_FLAG2_UPDATE;
     if (updating != 0)
     {
         switch (event)
         {
             case BTLUNIT_MODEL_HIDE:
-                if ((unit->flags3 & 0x800) == 0 &&
+                if ((unit->flags3 & BTLUNIT_FLAG3_UNK800) == 0 &&
                     unit->resTypeId != 0 &&
-                    (unit->flags3 & 8) != 0)
+                    (unit->flags3 & BTLUNIT_FLAG3_IN_BATTLE) != 0)
                 {
                     if (updating != 0)
                         state = unit->currentAnimId;
@@ -4374,7 +4369,7 @@ void btlUnitApplyModelMode(BtlUnit* unit, u16 event)
                     if (state != 0x12)
                     {
                         SceneDraw_SetResVisibleChecked(unit->resTypeId, 0);
-                        unit->flags3 |= 0x800;
+                        unit->flags3 |= BTLUNIT_FLAG3_UNK800;
                     }
                 }
                 break;
@@ -4594,7 +4589,7 @@ u32 btlUnitUpdateLookAtPacket(void* work)
         curr = btl->unitLists[UNIT_GENUS_PC].tail;
         while (curr != NULL)
         {
-            if (curr->flags3 & BTLUNIT_FLAG3_UNK08)
+            if (curr->flags3 & BTLUNIT_FLAG3_IN_BATTLE)
             {
                 if (&maxPitchAngle1 != NULL)
                 {
@@ -4747,7 +4742,7 @@ u32 btlUnitUpdateLookAtUnitPacket(void* work)
             curr = btl->unitLists[UNIT_GENUS_PC].tail;
             while (curr != NULL)
             {
-                if (curr->flags3 & BTLUNIT_FLAG3_UNK08)
+                if (curr->flags3 & BTLUNIT_FLAG3_IN_BATTLE)
                 {
                     targetUnit = packet->targetUnit;
                     if (&maxPitchAngle1 != NULL)
@@ -4791,7 +4786,7 @@ u32 btlUnitUpdateLookAtUnitPacket(void* work)
             curr = btl->unitLists[UNIT_GENUS_EC].tail;
             while (curr != NULL)
             {
-                if (curr->flags3 & BTLUNIT_FLAG3_UNK08)
+                if (curr->flags3 & BTLUNIT_FLAG3_IN_BATTLE)
                 {
                     targetUnit = packet->targetUnit;
                     if (&maxPitchAngle2 != NULL)
@@ -4933,7 +4928,7 @@ u32 btlUnitUpdateLookAtDeactivatePacket(void* work)
             curr = btl->unitLists[UNIT_GENUS_PC].tail;
             while (curr != NULL)
             {
-                if (curr->flags3 & BTLUNIT_FLAG3_UNK08 && 
+                if (curr->flags3 & BTLUNIT_FLAG3_IN_BATTLE && 
                     curr->flags2 & BTLUNIT_FLAG2_UPDATE)
                 {
                     mdlLookAtSetBlendRotFactor(curr->mdl, sBtlUnitLookAtBlendRot);
@@ -4953,7 +4948,7 @@ u32 btlUnitUpdateLookAtDeactivatePacket(void* work)
             curr = btl->unitLists[UNIT_GENUS_EC].tail;
             while (curr != NULL)
             {
-                if (curr->flags3 & BTLUNIT_FLAG3_UNK08 && 
+                if (curr->flags3 & BTLUNIT_FLAG3_IN_BATTLE && 
                     curr->flags2 & BTLUNIT_FLAG2_UPDATE)
                 {
                     mdlLookAtSetBlendRotFactor(curr->mdl, sBtlUnitLookAtBlendRot);

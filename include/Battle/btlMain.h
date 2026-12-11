@@ -4,6 +4,19 @@
 #include "Utils.h"
 #include "Battle/btlCamera.h"
 
+/* Packet ids of the main module (module 6; BtlPacketModule has no name for it) */
+typedef enum
+{
+    BTLMAIN_PACKET_COLORLERP = 0x600,
+    BTLMAIN_PACKET_TIMING = 0x601,
+    BTLMAIN_PACKET_COLORWORK = 0x602,
+    BTLMAIN_PACKET_FADE = 0x603,
+    BTLMAIN_PACKET_TINT = 0x604,
+    BTLMAIN_PACKET_COLORFADE = 0x605,
+    BTLMAIN_PACKET_OTHERUNITSFADEOUT = 0x606,
+    BTLMAIN_PACKET_UNITFADEIN = 0x607
+} BtlMainPacket;
+
 typedef enum
 {
     BTL_STATE_NULL,

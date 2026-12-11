@@ -10,15 +10,52 @@ typedef struct BtlUnit BtlUnit;
 
 typedef enum
 {
-    BTLFORMATION_PACKET_UNK03 = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_FORMATION, 3),
+    BTLFORMATION_PACKET_MOVE = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_FORMATION, 0),
+    BTLFORMATION_PACKET_STEP = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_FORMATION, 1),
+    BTLFORMATION_PACKET_TURN = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_FORMATION, 2),
+    BTLFORMATION_PACKET_RESET = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_FORMATION, 3), // btlFormationCreateResetPacket
     BTLFORMATION_PACKET_UNK04 = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_FORMATION, 4)
 } BtlFormationPacket;
+
+// Packet ids of the effect module (modules 3 and 4; BtlPacketModule has no name for them). btlFormation.c creates the first, second and last
+typedef enum
+{
+    BTLEFFECT_PACKET_FORMATION = 0x301,  // owns an effect node until both timing predicates finish
+    BTLEFFECT_PACKET_SELFEFFECT = 0x302,
+    BTLEFFECT_PACKET_LOAD = 0x306,
+    BTLEFFECT_PACKET_CROSSFADE = 0x308,
+    BTLEFFECT_PACKET_FADEOUT = 0x30a,
+    BTLEFFECT_PACKET_NAMED = 0x400       // an effect formation loaded by path (btlFormationCreateNamedPacket)
+} BtlEffectPacket;
+
+// BtlFormationPacket002b8d60.flags (the flags argument of btlFormationCreateResetPacket)
+typedef enum
+{
+    BTLFORMATION_RESET_POSITION = 0x1,      // Snap the positions
+    BTLFORMATION_RESET_ROTATION = 0x2,      // Snap the rotations
+    BTLFORMATION_RESET_SKIP_MOVING = 0x8000 // Skip units that are not placeable
+} BtlFormationResetFlag;
+
+// Flag word of a formation work (btlFormationGetFlags packs the descriptor into it)
+typedef enum
+{
+    BTLFORMATION_WORK_REPELLED = 0x1,        // The attack was repelled
+    BTLFORMATION_WORK_TARGET_SURVIVED = 0x80 // The target survived the hit
+} BtlFormationWorkFlag;
+
+// BtlEffectNode.flags
+typedef enum
+{
+    BTLEFFECT_NODE_FLAG_FROZEN = 0x40,   // Frozen
+    BTLEFFECT_NODE_FLAG_FADE_IN = 0x80,  // Fading in (btlEffectDrawAll)
+    BTLEFFECT_NODE_FLAG_FADE_OUT = 0x100 // Fading out
+} BtlEffectNodeFlag;
 
 // 4 bytes
 typedef struct BtlFormationPacket002b8d60
 {
     u16 genusMask; // 0x00. Bit per unit genus the packet places
-    u16 flags;     // 0x02. 1 snaps positions, 2 snaps rotations, 0x8000 skips units that are not placeable
+    u16 flags;     // 0x02. See BtlFormationResetFlag
 } BtlFormationPacket002b8d60;
 
 // 2 bytes
@@ -102,7 +139,7 @@ typedef struct BtlEffectFormation
 // 36 bytes
 typedef struct BtlEffectNode
 {
-    u16 flags;     // 0x00. 0x200 active, 0x40 frozen, 0x80/0x100 fade in/out
+    u16 flags;     // 0x00. See BtlEffectNodeFlag. 0x200 active
     u16 pad_0002;
     u32 color;     // 0x04. Packed RGBA, alpha in the high byte
     u8 fadeStep;   // 0x08

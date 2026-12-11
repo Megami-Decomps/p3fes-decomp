@@ -38,6 +38,1085 @@
 # number of another domain (`--check` warns about an unguarded cmp / assign / flagbits rule). Nothing below this line is a rule yet: the first
 # R5 apply lane adds its records here.
 
+# ---------------------------------------------------------------------------------------------------------------------------------------
+# Lane r5-e1 (battle, tier A magic numbers): the HIGH records of the reviewed list <worktree> (reviewer r5erev-e1, 12/11):
+# 66 families / 88 rules of r5erev-e1-rules.txt and 7 rules that need the invert / compose patch (r5erev-e1-rules-patch.txt, HIGH part). The MEDIUM
+# records (r5erev-e1-rules-medium.txt and the -m rules of the patch file) are held for the owner decision and are NOT here. Families with `values:` name the
+# constants of the reviewed headers (include/Battle/*.h, datUnit.h, datScript.h, bpp_panel.h ...): the names and values are those of R5-APPLY-e1.tsv group A.
+# ---------------------------------------------------------------------------------------------------------------------------------------
+
+rule r5e1-charid-pc-cmp
+  kind: cmp
+  family: pc
+  names: charId
+  recv: (?:actor|actionUnit|chosen|iter|partner|target|unit)->$
+  files: ^src/Battle/(btlSupport|btlVoice|btlAction|btlCamera|btlEfficacy|btlUnit)\.c$
+  func: btlVoiceSelect\w+|btlActionUpdateStateAttack|btlActionUpdateStateSkill|btlCameraAttackLongBuildFrames|btlEfficacyGetResultIndexOnCommandIdle|btlUnitGetAttackPartHitFrames|btlBoss1B0PickLeastUsedPc|btlBossPlaceUnits1B1To1B3|btlBossStart1A0|btlBossStart1A1
+  evidence: BtlUnit.charId of a party unit is its PcId (unit created by btlUnitFindByGenusAndCharId/unitLists[UNIT_GENUS_PC], genus checked PC at the top of each btlVoiceSelect*; gBtlCharEventFlagIds[PC_x] is indexed inside the same case)
+
+rule r5e1-pc-locals
+  kind: cmp
+  family: pc
+  names: charId, second
+  func: btlVoiceIsFirstPersonaSummonVoicePending|btlEfficacyGetResultIndexOnReinforcePick|btlEfficacyGetResultIndexOnCommandIdle
+  files: ^src/Battle/(btlSupport|btlEfficacy)\.c$
+  evidence: the three functions switch over a party member's charId (btlVoiceIsFirstPersonaSummonVoicePending reads gBtlCharEventFlagIds-style per-member state, ReinforcePick maps member to voice 0xbf..0xc6, CommandIdle's list[].charId copies unit->charId of units with genus PC)
+
+rule r5e1-pc-bound
+  kind: bound
+  family: pc
+  names: charId
+  files: ^src/Battle/btlEfficacy\.c$
+  evidence: btlEfficacyGetResultIndexOnCommandIdle tests unit->charId < 0xb before datPersonaGetByPcId: PC_MAX = 11 is the end of the party id space (K_ASSERT(pcId < PC_MAX) in the dat* callers)
+
+rule r5e1-pc-call
+  kind: call
+  family: pc
+  calls: btlSupportIsCharEventFlagSet:0
+  evidence: btlSupportIsCharEventFlagSet(unitId) indexes gBtlCharEventFlagIds[unitId] (retail table 0x697bd8 has 11 words, one per PcId); the four callers pass 6 = Fuuka (navigator, no flag word entry reads 0xb2)
+
+rule r5e1-persona-unit-charid
+  kind: cmp
+  family: persona
+  names: charId
+  recv: personaUnit->$
+  files: ^src/Battle/btlSupport\.c$
+  evidence: btlUnitInitPersona gives unit->personaUnit its charId through btlUnitInitFromCharId(personaUnit, personaId): for a persona unit charId is a PersonaId (0xc2 Palladion = Aigis' first persona, 0xc4 Penthesilea = Mitsuru's, tested inside their own party case)
+
+rule r5e1-persona-call
+  kind: call
+  family: persona
+  calls: btlUnitInitPersona:1, brfEvolvePartyPersona:1
+  evidence: parameter personaId of btlUnitInitPersona / brfEvolvePartyPersona (a PersonaId: the boss scenes give Moros/Hypnos/Medea..., the result screen evolves the party's persona to Isis/Athena/...)
+
+family physcond
+  enum: include/Main/g_data.h CharacterPhysicalCondition
+  include: Main/g_data.h
+  zero_ok: yes
+
+rule r5e1-physcond-switch
+  kind: cmp
+  family: physcond
+  names: condition
+  func: brHeroGetPortraitFrame
+  files: ^src/Main/Battle/Result/br_hero\.c$
+  evidence: brHeroGetPortraitFrame is only called with work->condition = datGetPhysicalCondition(PC_HERO) & 0xffff (br_hero.c:80), the portrait frame depends on the hero's condition 0..5; the parameter name personaId is a leftover
+
+rule r5e1-pc-camkind
+  kind: cmp
+  family: pc
+  names: kind
+  func: btlCameraInitStateAttackDownP|btlBossCameraInitStateAttackDownP
+  evidence: L:btlCameraInitStateAttackDownP:kind, L:btlBossCameraInitStateAttackDownP:kind: CODE[kind = btlTargetIsAnswerLeader(unit) ? 3 : unit->charId for a genus-PC actor; each case picks a script named after the character (gBtlAttackDownCameraScriptYukari/AigisA/Mitsuru/Junpei/Akihiko/Ken/ShinjiroMetis/Koro
+
+rule r5e1-pc-boss-place
+  kind: cmp
+  family: pc
+  names: value
+  files: ^src/Battle/btlVoice\.c$
+  func: btlBossPlaceUnits1A0|btlBossPlaceUnits1A1
+  evidence: L:btlBossPlaceUnits1A0:value, L:btlBossPlaceUnits1A1:value: CODE[`value = unit->charId` inside the for loop over unitLists[UNIT_GENUS_PC]: party member formation slots (PC loop), the second loop over unitLists[UNIT_GENUS_EC] switches the same local on enemy ids] | NAMES[PcId] | hazard: the local is
+
+rule r5e1-char-boss-place
+  kind: cmp
+  family: char
+  names: value
+  files: ^src/Battle/btlVoice\.c$
+  func: btlBossPlaceUnits1A0|btlBossPlaceUnits1A1
+  min_value: 0x100
+  evidence: L:btlBossPlaceUnits1A0:value, L:btlBossPlaceUnits1A1:value: CODE[EC loop of btlBossPlaceUnits1A0 (encounter 0x1a0 = Priestess)] | RETAIL[ENCOUNT_F.TBL row 0x1a0 lists enemies 0x100 (+blank), MSG.TBL name block: 0x100 = 'Priestess']
+
+rule r5e1-char-dice
+  kind: cmp
+  family: char
+  names: unitId
+  files: ^src/Battle/btlBossElizabeth\.c$
+  func: btlBossGetCommandAnimation
+  evidence: L:btlBossGetCommandAnimation:unitId: CODE[`unitId = unit->charId` of a genus-EC unit; the eight cases index gBossCommandAnimRows[unitId - 0x95]: one animation row per dice enemy] | RETAIL[CharId rows 0x95..0x9c are the eight Dice names of MSG.TBL (Bronze..Reckoning), consecutive as the row index req
+
+rule r5e1-char-1b1
+  kind: cmp
+  family: char
+  names: kind
+  files: ^src/Battle/btlVoice\.c$
+  func: btlBossOnActionCreate1B1To1B3
+  evidence: L:btlBossOnActionCreate1B1To1B3:kind: CODE[btlBossOnActionCreate1B1To1B3 `kind` = the enemy's charId (the encounters 0x1b1..0x1b3 are the SEES pairs Akihiko+Ken, Junpei+Koromaru, Yukari+Mitsuru) and each case inits its persona] | RETAIL[ENCOUNT_F.TBL rows 0x1b1..0x1b3 list enemies 0xeb/0xec, 0xed/0x
+
+rule r5e1-skill-resultmsg
+  kind: cmp
+  family: skill
+  names: first
+  func: btlSkillGetResultMessageId
+  evidence: L:btlSkillGetResultMessageId:first: CODE[btlTarget.c:3454: the only caller passes skillId; each case returns the battle-message row of that skill's result text (the pairs Taru/Mataru, Suku/Masuku, Raku/Mara share a row)] | RETAIL[SkillId rows of MSG.TBL: 0xd6/0xd7 Tarukaja/Matarukaja .. 0x147..0x14b
+
+rule r5e1-skill-oracle
+  kind: cmp
+  family: skill
+  names: command
+  func: btlSkillGetOracleSoundRecordEventId
+  evidence: L:btlSkillGetOracleSoundRecordEventId:command: CODE[btlTarget.c:3472 passes skillId; 0x147..0x14a -> BTLSOUND_EVENT_ORACLE_A, 0x14b -> ORACLE_B] | RETAIL[SkillId rows 0x147..0x14b all carry the retail text 'Oracle' (repeated-text names SKILL_ORACLE_14x)]
+
+rule r5e1-skill-specific
+  kind: cmp
+  family: skill
+  names: specificId
+  files: ^src/Battle/(btlCamera|btlVoice)\.c$
+  func: btlCameraSkillExecEcBuildFramesAlt|btlBoss1ADQueueScene
+  evidence: F:BtlTarget.specificId: CODE[BtlTarget.specificId is the skill id for attack/skill/item commands (header comment, set from datCalcGetAttackSkillId / the card's skill)] | RETAIL[SkillId names: 0x26/0x27 Megidola/Megidolaon, 0x2c Morning Star, 0x38 Die for Me, 0x157 Great Seal (the btlBoss1ADQueueScen
+
+rule r5e1-skill-original
+  kind: cmp
+  family: skill
+  names: originalSpecificId
+  files: ^src/Battle/btlAction\.c$
+  evidence: F:BtlTarget.originalSpecificId: CODE[originalSpecificId is the skill id before fusion-spell substitution (datCalcIsFusionSpell(originalSpecificId); btlVoiceCreateMixRaidPacket(charId, originalSpecificId))] | RETAIL[0x113 Infinity, 0x114 Valhalla, 0x117 Cadenza, 0x11c Best Friends, 0x11d Shadow Hound
+
+rule r5e1-skill-campc
+  kind: cmp
+  family: skill
+  names: mode
+  func: btlCameraSkillExecPcBuildFrames
+  evidence: L:btlCameraSkillExecPcBuildFrames:mode: CODE[`mode` of btlCameraSkillExecPcBuildFrames is camera->action->target.specificId (the case labels are the same four skills as btlCameraSkillExecEcBuildFramesAlt's switch over specificId)] | RETAIL[0x26/0x27/0x2c/0x38 = Megidola/Megidolaon/Morning Star/Die f
+
+rule r5e1-skill-bossselect
+  kind: cmp
+  family: skill
+  names: param
+  func: btlBossSelectActionPacket
+  evidence: L:btlBossSelectActionPacket:param: CODE[btlBossSelectActionPacket(skillId) is called from btlAction.c:4414 with the action's skillId; 0x125..0x128 are Nyx's Primal Darkness / Dark Embrace] | RETAIL[SkillId names]
+
+rule r5e1-skill-bossanim
+  kind: cmp
+  family: skill
+  names: command
+  func: btlBossGetCommandAnimation
+  evidence: L:btlBossGetCommandAnimation:command: CODE[btlBossGetCommandAnimation(unit, command): btlAction.c:4231/4236 pass skillId; per boss the case labels are that boss's signature skills] | RETAIL[SkillId names: Swift Strike .. Vorpal Blade (Empress/Emperor..), Primal Darkness (Erebus), Paradigm Shift]
+
+rule r5e1-skill-nomal
+  kind: switchexpr
+  family: skill
+  switchexpr: skills\[[^\]]+\]
+  func: btlAICommandNomalCheck
+  evidence: L:btlAICommandNomalCheck:skills[]: CODE[btlAICommandNomalCheck loops a table of skill ids and tests the unit's skills: the Counter family] | RETAIL[0x220/0x221/0x222 = Counter / Counterstrike / High Counter (passive skills, SkillId >= SKILL_ACTIVE_COUNT)]
+
+rule r5e1-elem-hitblocked
+  kind: cmp
+  family: element
+  names: value
+  func: btlVoiceSelectHitBlocked
+  evidence: L:btlVoiceSelectHitBlocked:value: CODE[btlVoiceSelectHitBlocked(action, value): both callers (btlAction.c:3517, 4854) pass datCalcGetSkillAttribute(unit, skillId) as arg0 = BtlVoiceRequest.arg0; the cases pick the blocked-hit voice per element] | RETAIL[skill table column 'attribute' = ElementId (el
+
+rule r5e1-elem-attackeffect
+  kind: cmp
+  family: element
+  names: type
+  func: btlActionGetAttackEffectFormations
+  evidence: L:btlActionGetAttackEffectFormations:type: CODE[btlActionGetAttackEffectFormations: `type = datCalcGetSkillAttribute(unit->datUnit, id)` (btlAction.c:804) then a switch picks the hit / critical / finish effect formation per element] | NAMES[ElementId from the retail skill table's attribute column]
+
+rule r5e1-camstate-local
+  kind: cmp
+  family: camstate
+  names: st,mode
+  func: btlCameraInitStateCommand|btlBossCameraInitStateCommand|btlBossCameraInitStateTarget
+  evidence: L:btlCameraInitStateCommand:st, L:btlBossCameraInitStateCommand:mode, L:btlBossCameraInitStateTarget:mode: CODE[`st = gBtl->camera.stateHistory[0]` (the previous camera state): COMMAND / TARGET init picks the entry blend from where the camera came from] | NAMES[camstate-cmp already treats stateHisto
+
+family f-badstatus-bits
+  defines: include/Main/Battle/Data/datUnit.h UNIT_BADSTATUS_
+  include: Main/Battle/Data/datUnit.h
+  compose: yes
+  skip: UNIT_BADSTATUS_STATUS_MASK, UNIT_BADSTATUS_FLAG_MASK, UNIT_BADSTATUS_ALL
+
+rule r5e1-badstatus-call
+  kind: mask
+  family: f-badstatus-bits
+  calls: btlActionFindByCharIdAndStatus:2,btlCondCollectSideUnits:2,btlTargetGetAverageLevel:1,btlAICommandSelectCandidates:2,btlAICommandAnySideUnitMatches:3
+  evidence: A:btlActionFindByCharIdAndStatus:2, A:btlAICommandAnySideUnitMatches:3, A:btlCondCollectSideUnits:2: CODE[the parameter is a bad-status mask: passed on to datCalcChkBadStatus(unit->datUnit, mask) / `activeOnly = status & 0x80000`] | NAMES[datUnit.h UNIT_BADSTATUS_* macros: DEAD 1<<19, DOWN 1<<20]
+
+rule r5e1-badstatus-call2
+  kind: call
+  family: f-badstatus-bits
+  calls: datScriptRunFormula:4
+  evidence: A:datScriptRunFormula:4: CODE[btlActionRollBadStatusCures calls datScriptRunFormula(handler, unit, unit, 0, bit) with the status bit being rolled: `parameter` = the UNIT_BADSTATUS_ bit; the case labels of its switch are the same bits] | NAMES[UNIT_BADSTATUS_*]
+
+rule r5e1-badstatus-switch
+  kind: cmp
+  family: f-badstatus-bits
+  names: mask,code,status,bit
+  func: btlEffectBadStatusToColor|btlEffectGetSlotIdFromMask|bppPanelSetBadStatus|btlActionGetBadStatusCommandMessageId|btlActionRollBadStatusCures|btlAICommandPickTargetByInjury|btlEffectShowBlockedMessage
+  evidence: L:btlEffectBadStatusToColor:mask, L:btlEffectGetSlotIdFromMask:mask, L:bppPanelSetBadStatus:code: CODE[switch / mask over ONE bad-status bit (the case labels are the UNIT_BADSTATUS_* bit values: 2 DISTRESS, 4 DIZZY, 8 FEAR, 0x10 RAGE, 0x20 FREEZE, 0x40 SHOCK, 0x80 POISON, 0x100 ORGIA, 0x200 OVERHEAT
+
+rule r5e1-badstatus-nodown
+  kind: getcmp
+  family: f-badstatus-bits
+  getters: datCalcGetBadStatusNoDown
+  evidence: C:datCalcGetBadStatusNoDown: CODE[switch / mask over ONE bad-status bit (the case labels are the UNIT_BADSTATUS_* bit values: 2 DISTRESS, 4 DIZZY, 8 FEAR, 0x10 RAGE, 0x20 FREEZE, 0x40 SHOCK, 0x80 POISON, 0x100 ORGIA, 0x200 OVERHEAT, 0x400 ARMED_READY, 0x80000 DEAD, 0x100000 DOWN)] | NAMES[datUnit.h
+
+family f-badstatus-compose
+  values: UNIT_BADSTATUS_CHARM=1, UNIT_BADSTATUS_DISTRESS=2, UNIT_BADSTATUS_DIZZY=4, UNIT_BADSTATUS_FEAR=8, UNIT_BADSTATUS_RAGE=0x10, UNIT_BADSTATUS_FREEZE=0x20, UNIT_BADSTATUS_SHOCK=0x40, UNIT_BADSTATUS_POISON=0x80, UNIT_BADSTATUS_ORGIA=0x100, UNIT_BADSTATUS_OVERHEAT=0x200, UNIT_BADSTATUS_ARMED_READY=0x400, UNIT_BADSTATUS_DEAD=0x80000, UNIT_BADSTATUS_DOWN=0x100000
+  include: Main/Battle/Data/datUnit.h
+  compose: yes
+
+rule r5e1-badstatus-compose
+  kind: mask
+  family: f-badstatus-compose
+  calls: datCalcChkBadStatus:1,datCalcClearBadStatus:1,datCalcSetBadStatus:1
+  evidence: A:datCalcChkBadStatus:1: CODE[datCalcChkBadStatus(unit->datUnit, mask) != 0 asks whether ANY of these ailments is on the unit] | NAMES[UNIT_BADSTATUS_* bits; composite = OR of existing macros, the tool needs `compose: yes` on a family declared in the rule file because `badstatus-call` refuses ORs] |
+
+family f-genusmask-call
+  values: UNIT_GENUS_MASK_PC=1, UNIT_GENUS_MASK_EC=2
+  include: Main/Battle/Data/datUnit.h
+  compose: yes
+
+rule r5e1-genusmask-call
+  kind: call
+  family: f-genusmask-call
+  calls: btlUnitGetGroupBounds:0,btlTargetCountUnitsWithoutBadStatus:0,btlActionFindByCharIdAndStatus:1
+  evidence: A:btlUnitGetGroupBounds:0, A:btlTargetCountUnitsWithoutBadStatus:0, A:btlActionFindByCharIdAndStatus:1: CODE[the callee tests `mask & (1u << unit->genus)` per unit (btlUnitGetGroupBounds, btlTargetCountUnitsWithoutBadStatus, btlActionFindByCharIdAndStatus); btlTargetGetGenusMask builds the same mask
+
+family f-formreset-call
+  values: UNIT_GENUS_MASK_PC=1, UNIT_GENUS_MASK_EC=2, BTLFORMATION_RESET_POSITION=1, BTLFORMATION_RESET_SKIP_MOVING=0x8000
+  include: Main/Battle/Data/datUnit.h
+  compose: yes
+
+rule r5e1-formreset-call
+  kind: call
+  family: f-formreset-call
+  calls: btlFormationCreateResetPacket:0,btlFormationCreateResetPacket:1
+  evidence: A:btlFormationCreateResetPacket:0, A:btlFormationCreateResetPacket:1: CODE[btlFormationCreateResetPacket(genusMask, flags): the update loops `for genus < 4: if (genusMask & (1 << genus))`; parameter named param_1 in the prototype: rename to genusMask] | NAMES[its own work struct field genusMask]
+
+family f-formreset-local
+  values: BTLFORMATION_RESET_SKIP_MOVING=0x8000, BTLFORMATION_RESET_POSITION=1, BTLFORMATION_RESET_ROTATION=2
+  include: Battle/btlFormation.h
+
+rule r5e1-formreset-local
+  kind: mask
+  family: f-formreset-local
+  names: flags
+  ands: flags
+  func: btlFormationUpdateResetPacket
+  evidence: L:btlFormationUpdateResetPacket:flags: CODE[btlFormationUpdateResetPacket: `skipFlag = flags & 0x8000; movePos = flags & 1; moveRot = flags & 2` (local copy of work->flags)] | NAMES[same constants as A:btlFormationCreateResetPacket:1]
+
+family f-targetside
+  values: BTL_TARGET_SIDE_OWN=1, BTL_TARGET_SIDE_OPPOSING=2, BTL_TARGET_SIDE_PERSONA=4
+  include: Battle/btlSkillData.h
+  compose: yes
+
+rule r5e1-targetside
+  kind: mask
+  family: f-targetside
+  names: sideFlags,aimedSides,sides
+  ands: sideFlags,aimedSides
+  func: btlTargetSelectionCollectUnits|btlTargetSelectionCollectForSkill
+  evidence: L:btlTargetSelectionCollectUnits:sideFlags, L:btlTargetSelectionCollectForSkill:aimedSides, L:btlTargetSelectionCollectForSkill:sides: CODE[btlTargetSelectionCollectUnits(action, selection, sideFlags, filterFlags, ...) builds `mask` from sideFlags: bit 1 = the actor's own side, bit 2 = the opposite
+
+family f-targetfilter
+  values: BTL_TARGET_FILTER_SELF_ONLY=1, BTL_TARGET_FILTER_EXCLUDE_SELF=2, BTL_TARGET_FILTER_INCLUDE_DEAD=4, BTL_TARGET_FILTER_DOWNED_ONLY=8
+  include: Battle/btlSkillData.h
+  compose: yes
+
+rule r5e1-targetfilter
+  kind: mask
+  family: f-targetfilter
+  names: filterFlags,filter
+  ands: filterFlags,filter
+  func: btlTargetSelectionCollectUnits|btlTargetSelectionCollectForSkill
+  evidence: L:btlTargetSelectionCollectUnits:filterFlags, L:btlTargetSelectionCollectForSkill:filter: CODE[the filter bits of CollectUnits: 1 = only the actor itself, 2 = skip the actor, 4 = dead units allowed, 8 = only DOWN units (everything else skipped)] | RETAIL[SKILL_F.TBL targetRange: 1 on Power Charge /
+
+family f-targetside-call
+  values: BTL_TARGET_SIDE_OPPOSING=2
+  include: Battle/btlSkillData.h
+  compose: yes
+
+rule r5e1-targetside-call
+  kind: call
+  family: f-targetside-call
+  calls: btlTargetSelectionCollectUnits:2,btlCondCollectSideUnits:3
+  evidence: A:btlTargetSelectionCollectUnits:2, A:btlCondCollectSideUnits:3: CODE[btlTargetSelectionCollectUnits(action, selection, sideFlags, filterFlags, ...) builds `mask` from sideFlags: bit 1 = the actor's own side, bit 2 = the opposite side, bit 4 = persona units; btlTargetSelectionCollectForSkill feeds i
+
+family f-aiselect
+  values: BTLAI_SELECT_REQUIRE_DOWN=1, BTLAI_SELECT_REQUIRE_KNOWN_WEAKNESS=2, BTLAI_SELECT_ALL_CANDIDATES=4, BTLAI_SELECT_FAIL_IF_NONE=8, BTLAI_SELECT_REQUIRE_ATTACK_SKILL=0x10, BTLAI_SELECT_OPPOSING_SIDE=0x20
+  include: Battle/btlAICommand.h
+  compose: yes
+
+rule r5e1-aiselect
+  kind: mask
+  family: f-aiselect
+  names: flags,loopFlags
+  ands: flags,loopFlags
+  func: btlAICommandSelectCandidates
+  evidence: L:btlAICommandSelectCandidates:loopFlags, L:btlAICommandSelectCandidates:flags: CODE[btlAICommandSelectCandidates(options): 1 requires the candidate to be DOWN, 2 requires the element/weakness to be analysed (btlAnalyzeIsElementKnown / datIsCharIdBitSet), 4 returns every candidate instead of one ran
+
+family f-aiselect-call
+  values: BTLAI_SELECT_NOMAL=0x2c, BTLAI_SELECT_WEAK=0x2e, BTLAI_SELECT_WEAK_DOWN=0x2f, BTLAI_SELECT_NOMAL_DOWN=0x2d
+  include: Battle/btlAICommand.h
+  compose: yes
+
+rule r5e1-aiselect-call
+  kind: call
+  family: f-aiselect-call
+  calls: btlAICommandSelectCandidates:3
+  evidence: A:btlAICommandSelectCandidates:3: CODE[btlAICommandSelectCandidates(options): 1 requires the candidate to be DOWN, 2 requires the element/weakness to be analysed (btlAnalyzeIsElementKnown / datIsCharIdBitSet), 4 returns every candidate instead of one random one, 8 returns 0 when nobody qualifies ins
+
+family f-aimatch
+  values: BTLAI_MATCH_REQUIRE_DOWN=1, BTLAI_MATCH_CHECK_BARRIER=2, BTLAI_MATCH_SKIP_UNKNOWN=4, BTLAI_MATCH_ACCEPT_UNKNOWN=8
+  include: Battle/btlEffect.h
+  compose: yes
+
+rule r5e1-aimatch
+  kind: mask
+  family: f-aimatch
+  names: options
+  ands: options
+  func: btlAICommandAnySideUnitMatches
+  evidence: L:btlAICommandAnySideUnitMatches:options: CODE[btlAICommandAnySideUnitMatches(options): 1 = candidate must be DOWN; 2 = skip units whose Tetrakarn (buff 0x11, physical) / Makarakarn (buff 0x12, magic) is up against the selector's element; 4 = skip enemies whose weakness is not analysed; 8 = an enemy
+
+family f-aimatch-call
+  values: BTLAI_MATCH_CHECK_BARRIER=2, BTLAI_MATCH_SKIP_UNKNOWN=4, BTLAI_MATCH_REQUIRE_DOWN=1, BTLAI_MATCH_ACCEPT_UNKNOWN=8
+  include: Battle/btlEffect.h
+  compose: yes
+
+rule r5e1-aimatch-call
+  kind: call
+  family: f-aimatch-call
+  calls: btlAICommandAnySideUnitMatches:4
+  evidence: A:btlAICommandAnySideUnitMatches:4: CODE[btlAICommandAnySideUnitMatches(options): 1 = candidate must be DOWN; 2 = skip units whose Tetrakarn (buff 0x11, physical) / Makarakarn (buff 0x12, magic) is up against the selector's element; 4 = skip enemies whose weakness is not analysed; 8 = an enemy with
+
+family f-aipickai-effect
+  values: BTL_SKILL_EFFECT_REDUCE_TO_POWER=3, BTL_SKILL_EFFECT_DAMAGE_FIXED=4, BTL_SKILL_EFFECT_DAMAGE_PERCENT_CURRENT=8, BTL_SKILL_EFFECT_DAMAGE_PERCENT_MAX=0xa, BTL_SKILL_EFFECT_DRAIN_FORMULA=0xc, BTL_SKILL_EFFECT_DRAIN_FIXED=0xd, BTL_SKILL_EFFECT_DAMAGE_SPLIT=0xe, BTL_SKILL_EFFECT_ALL_OUT=0x10
+  include: Battle/btlSkillData.h
+
+rule r5e1-aipickai-effect
+  kind: cmp
+  family: f-aipickai-effect
+  names: effectKind
+  func: btlAICommandPickAi
+  evidence: L:btlAICommandPickAi:targetKind: CODE[`targetKind = gBtlSkillTable[action->target.specificId].effectKind` (btlAICommand.c:785): the local is misnamed, it holds the HP effect kind; the switch lists the damage kinds for which a uniform target is not forced] | NAMES[btlSkillData.h BtlSkillEffect]
+
+family f-buff-support
+  values: DAT_BUFF_EVASION=2, DAT_BUFF_DEFENSE=3, DAT_BUFF_HIT_RATE=4, DAT_BUFF_CRITICAL_UP=5, DAT_BUFF_CRITICAL_WAY_UP=6, DAT_BUFF_AILMENT_RATE_UP=7, DAT_BUFF_INFINITY=8, DAT_BUFF_VALHALLA=9, DAT_BUFF_CADENZA=0xa, DAT_BUFF_MOONLESS_GOWN=0xb, DAT_BUFF_FIRE_BREAK=0xd, DAT_BUFF_ICE_BREAK=0xe, DAT_BUFF_WIND_BREAK=0xf, DAT_BUFF_ELEC_BREAK=0x10
+  include: Main/Battle/Data/datBuffIds.h
+
+rule r5e1-buff-support
+  kind: cmp
+  family: f-buff-support
+  names: status
+  func: btlActionUpdateStateSupport
+  evidence: L:btlActionUpdateStateSupport:status: constants owned by r5e-e3 (datCalc.c owner; HIGH there: code + SKILL.TBL condition masks + MSG.TBL jyokyohelp labels); E1 sites only reuse them | CODE[callee parameter buffIndex of datCalcClearBuff / datCalcGetBuffLevel; btlActionUpdateStateSupport switches on d
+
+family f-buffmask-call
+  values: DAT_BUFFMASK_ATTACK_UP=5, DAT_BUFFMASK_DEFENSE_UP=0x40, DAT_BUFFMASK_HIT_EVASION_UP=0x110, DAT_BUFFMASK_MOONLESS_GOWN=0x4000000
+  include: Main/Battle/Data/datBuffIds.h
+
+rule r5e1-buffmask-call
+  kind: call
+  family: f-buffmask-call
+  calls: datCalcAddBuffLevelsByMask:1
+  evidence: A:datCalcAddBuffLevelsByMask:1: constants owned by r5e-e3 | CODE[datCalcAddBuffLevelsByMask(unit, mask, delta): btlMainUpdateStateUnitCreate gives the boss encounter's opening buffs; the mask bits are the AI 'has buff' word of e3's DatBuffMask]
+
+family f-enemyflag-poison
+  values: BTLENEMY_FLAG_POISON_50=0x400, BTLENEMY_FLAG_POISON_100=0x800, BTLENEMY_FLAG_POISON_150=0x1000, BTLENEMY_FLAG_POISON_200=0x2000
+  include: Main/Battle/Data/datUnit.h
+
+rule r5e1-enemyflag-poison
+  kind: mask
+  family: f-enemyflag-poison
+  ands: tableFlags
+  func: btlActionGetPoisonDamage
+  evidence: L:btlActionGetPoisonDamage:tableFlags: CODE[btlActionGetPoisonDamage: an enemy whose gBtlEnemyDataTable[id].flags has the bit takes a fixed poison tick of -0x32 instead of maxHp/333] | RETAIL[UNIT_F.TBL enemy block (336 x 0x3e): 0x400 on El Dorado Beast, 0x800 on Hell Knight(137) and Stasis Giant(13
+
+family f-bpp-layout
+  values: BPP_BADSTATUS_LAYOUT_DIZZY=2, BPP_BADSTATUS_LAYOUT_FEAR=3, BPP_BADSTATUS_LAYOUT_RAGE=4, BPP_BADSTATUS_LAYOUT_FREEZE=5, BPP_BADSTATUS_LAYOUT_SHOCK=6, BPP_BADSTATUS_LAYOUT_POISON=7, BPP_BADSTATUS_LAYOUT_DEAD=8, BPP_BADSTATUS_LAYOUT_OVERHEAT=0xa, BPP_BADSTATUS_LAYOUT_CHARM=0, BPP_BADSTATUS_LAYOUT_DISTRESS=1
+  include: Main/Battle/Panel/bpp_panel.h
+  zero_ok: yes
+
+rule r5e1-bpp-layout
+  kind: cmp
+  family: f-bpp-layout
+  names: badStatusLayout
+  files: ^src/Main/Battle/Panel/bpp_panel\.c$
+  evidence: F:BppPanelWork.badStatusLayout: CODE[bppPanelSetBadStatus(work, event) maps the ailment to the layout index: `case 0x4: badStatusLayout = 2` ... Charm 0, Distress 1, Dizzy 2, Fear 3, Rage 4, Freeze 5, Shock 6, Poison 7, DEAD (0x80000) 8, Overheat (0x200) 10; the index selects gBppPanelLayoutColors[]
+
+family f-formentry-kind
+  values: BTLFORMATION_ENTRY_ABSENT=0xfe, BTLFORMATION_ENTRY_NONOWNING=0xfd, BTLFORMATION_ENTRY_REFERENCE=0xff
+  include: Battle/btlFormationState.h
+
+rule r5e1-formentry-kind
+  kind: cmp
+  family: f-formentry-kind
+  names: kind
+  files: ^src/Battle/btlFormation\.c$
+  evidence: F:BtlFormationResourceEntry.kind: NAMES[field comment of BtlFormationResourceEntry.kind: 'FE absent, FF reference, FD non-owning' (reviewed)] | CODE[btlFormationCopyRecord / SetState / UpdateEntryEffects compare kind against the three values; btlFormationDrawEntries skips 0xfd]
+
+family f-formwork-flags
+  values: BTLFORMATION_WORK_REPELLED=1, BTLFORMATION_WORK_TARGET_SURVIVED=0x80
+  include: Battle/btlFormation.h
+
+rule r5e1-formwork-flags
+  kind: orassign
+  family: f-formwork-flags
+  names: result
+  func: btlFormationGetFlags
+  evidence: L:btlFormationGetFlags:result: CODE[btlFormationGetFlags(descriptor) packs the descriptor into the work word: targetSurvived -> 0x80, repelled -> 1, descriptor flags 0x400 / 0x100 / 4 / 2 -> 2 / 4 / 0x10 / 8, options 2 / 4 -> 0x20 / 0x40] | NAMES[BtlFormationDescriptor field names]
+
+family f-packet-create
+  values: BTLUNIT_PACKET_SETANIMFRAME=0x102, BTLUNIT_PACKET_ANIMBLEND=0x103, BTLUNIT_PACKET_RETURNTOIDLEANIM=0x104, BTLUNIT_PACKET_WAITIDLEANIM=0x105, BTLUNIT_PACKET_RESNULLIFIEDANIM=0x107, BTLUNIT_PACKET_ARCMOVE=0x108, BTLUNIT_PACKET_ENMDODGEANIM=0x109, BTLUNIT_PACKET_MODEL=0x10f, BTLUNIT_PACKET_RESRELEASE=0x110, BTLUNIT_PACKET_CUELOAD=0x111, BTLUNIT_PACKET_COLORFADE=0x112, BTLUNIT_PACKET_SHOW=0x113, BTLUNIT_PACKET_HIDE=0x114, BTLUNIT_PACKET_SHOWWEAPONS=0x115, BTLUNIT_PACKET_HIDEWEAPONS=0x116, BTLEFFECT_PACKET_FORMATION=0x301, BTLEFFECT_PACKET_SELFEFFECT=0x302, BTLEFFECT_PACKET_LOAD=0x306, BTLEFFECT_PACKET_CROSSFADE=0x308, BTLEFFECT_PACKET_FADEOUT=0x30a, BTLEFFECT_PACKET_NAMED=0x400, BTLMESSAGE_PACKET_SKILLNAME=0x504, BTLMESSAGE_PACKET_TEXT=0x505, BTLMESSAGE_PACKET_CAST=0x506, BTLMESSAGE_PACKET_COMMANDNAME=0x507, BTLMESSAGE_PACKET_BATTLEPANELLOAD=0x508, BTLMESSAGE_PACKET_FUSIONSPELL=0x50b, BTLMESSAGE_PACKET_FINISHEFFECT=0x50c, BTLMAIN_PACKET_COLORLERP=0x600, BTLMAIN_PACKET_TIMING=0x601, BTLMAIN_PACKET_COLORWORK=0x602, BTLMAIN_PACKET_FADE=0x603, BTLMAIN_PACKET_TINT=0x604, BTLMAIN_PACKET_COLORFADE=0x605, BTLMAIN_PACKET_OTHERUNITSFADEOUT=0x606, BTLMAIN_PACKET_UNITFADEIN=0x607, BTLTARGET_PACKET_RESULT=0x700, BTLTARGET_PACKET_ACTION=0x701, BTLTARGET_PACKET_COMMANDCOST=0x702, BTLTARGET_PACKET_RECORD=0x703, BTLTARGET_PACKET_TARGET=0x800, BTLTARGET_PACKET_SIMPLE=0x801, BTLTARGET_PACKET_EMPTY=0x802, BTLSOUND_PACKET_BANKLOAD=0x803, BTLSOUND_PACKET_CUE=0x901, BTLSOUND_PACKET_CHANNELCUE=0x902, BTLSOUND_PACKET_CUEQUEUE=0x904, BTLSOUND_PACKET_STREAM=0x905, BTLSOUND_PACKET_STREAMCUE=0x907, BTLSOUND_PACKET_UNITCUE=0x908, BTLSOUND_PACKET_SETCUEFLAG20=0x909, BTLSOUND_PACKET_CLEARCUEFLAG20=0x90a, BTLVOICE_PACKET_LOAD=0xa00, BTLVOICE_PACKET_PLAY=0xa02, BTLVOICE_PACKET_ID=0xa03, BTLVOICE_PACKET_PLAYCHANNEL=0xa04, BTLFORMATION_PACKET_MOVE=0xb00, BTLFORMATION_PACKET_STEP=0xb01, BTLFORMATION_PACKET_TURN=0xb02, BTLMOVIE_PACKET_PEREFECT0=0xc00, BTLMOVIE_PACKET_PEREFECT0PLAY=0xc01, BTLMOVIE_PACKET_PEREFECT0END=0xc02, BTLMOVIE_PACKET_PEREFECT1=0xc03, BTLMOVIE_PACKET_PEREFECT1PLAY=0xc04, BTLMOVIE_PACKET_PEREFECT1END=0xc05, BTLMOVIE_PACKET_PEREFECT2=0xc06, BTLMOVIE_PACKET_PEREFECT2END=0xc07, BTLMOVIE_PACKET_ENDMOVIE2=0xc08, BTLMOVIE_PACKET_MIXRAID=0xc09, BTLMOVIE_PACKET_MIXRAIDPLAY=0xc0a, BTLMOVIE_PACKET_ESCEFECT=0xc0b, BTLMOVIE_PACKET_ESCEFECTPLAY=0xc0c, BTLMOVIE_PACKET_ESCEFECTEND=0xc0d, BTLTARGET_PACKET_SPAWNACTIONPROC=0xd00
+  include: Battle/btlUnit.h
+
+rule r5e1-packet-create
+  kind: call
+  family: f-packet-create
+  calls: btlPacketCreate:0
+  evidence: A:btlPacketCreate:0: CODE[btlUnitCreateSetAnimFramePacket() is the only creator that passes id 0x102 to btlPacketCreate(id, workDataSize); the id's high byte is the module (BTLPACKET_MAKE_ID(module, n): 1 unit, 3 effect, 4 named effect, 5 messages, 6 main, 7/8 target, 9 sound, 0xa voice, 0xb formati
+
+family f-packet-countbyid
+  values: BTLUNIT_PACKET_RETURNTOIDLEANIM=0x104, BTLUNIT_PACKET_WAITIDLEANIM=0x105, BTLEFFECT_PACKET_FORMATION=0x301, BTLMESSAGE_PACKET_SKILLNAME=0x504, BTLMESSAGE_PACKET_CAST=0x506, BTLMESSAGE_PACKET_COMMANDNAME=0x507, BTLTARGET_PACKET_RESULT=0x700, BTLTARGET_PACKET_TARGET=0x800, BTLMOVIE_PACKET_PEREFECT1=0xc03, BTLBATTLE_PACKET_REMOVEFLAGS=0xff03
+  include: Battle/btlUnit.h
+
+rule r5e1-packet-countbyid
+  kind: call
+  family: f-packet-countbyid
+  calls: btlPacketCountById:0
+  evidence: A:btlPacketCountById:0: CODE[the id counted / waited for is the one btlPacketCreate gets in its creator] | NAMES[BtlPacket enumerators of this proposal (r5e1 key A:btlPacketCreate:0)]
+
+family f-packet-register
+  values: BTLPACKET_TYPE_3D=2, BTLPACKET_TYPE_2D=3
+  include: Battle/btlPacket.h
+
+rule r5e1-packet-register
+  kind: call
+  family: f-packet-register
+  calls: btlPacketRegister:1
+  evidence: A:btlPacketRegister:1: existing enumerators (BtlPacketType 0..3 of btlPacket.h); 28 sites in btlVoice.c / btlBossElizabeth.c still spell the literal, the other 700 sites already use the names
+
+family f-msgid-call
+  values: BTLMSG_ESCAPE_FAILURE=0xd8, BTLMSG_MOONLESS_GOWN_ACTIVATED_ENEMY=0x45, BTLMSG_MOONLESS_GOWN_LIFTED_2=0x47, BTLMSG_NO_SKILLS=0xcf, BTLMSG_NO_ITEMS=0xd2, BTLMSG_NO_PERSONAS=0xd5
+  include: Battle/btlMessageIds.h
+
+rule r5e1-msgid-call
+  kind: call
+  family: f-msgid-call
+  calls: btlPacketCreateCastMessage:1,bpRootShowActionNameBannerFromArchive:1
+  evidence: A:btlPacketCreateCastMessage:1, A:bpRootShowActionNameBannerFromArchive:1: RETAIL[BATTLE/MSG.TBL block 5 (MSG1, 285 labelled messages `jyokyohelp_*`, label then English text; index = order of the labels): index 0xd8 = 'jyokyohelp_ESCAPE_FAILUR' = "You failed to escape!"; verified on pairs 0x16/0x17
+
+family f-unusable-reason
+  values: BTL_SKILL_UNUSABLE_NO_TARGET=2, BTL_SKILL_UNUSABLE_ALREADY_ACTIVE=3, BTL_SKILL_UNUSABLE_LIMIT_REACHED=4, BTL_SKILL_UNUSABLE_NOT_NECESSARY=5, BTL_SKILL_UNUSABLE_NOT_NOW=6, BTL_SKILL_UNUSABLE_NO_EFFECT=7
+  include: Battle/btlVoice.h
+
+rule r5e1-unusable-reason
+  kind: cmp
+  family: f-unusable-reason
+  names: id
+  func: btlSkillGetUnusableMessageId
+  evidence: L:btlSkillGetUnusableMessageId:id: CODE[btlSkillGetUnusableMessageId(reason) maps the reason code returned by btlSkillGetUnusableReasonCommand / Targets / TargetsBuffed / SelfBuffed (which returns 2 when the target collection is empty) to message row 0xc8] | RETAIL[BATTLE/MSG.TBL MSG1 row 0xc8 = jyo
+
+family f-blocked-command
+  values: BTL_COMMAND_SKILL=2, BTL_COMMAND_ITEM=3, BTL_COMMAND_PERSONA_CHANGED=5, BTL_COMMAND_ESCAPE=6, BTL_COMMAND_ESCAPE_0C=0xc
+  include: GameIds/btlCommandIds.h
+
+rule r5e1-blocked-command
+  kind: cmp
+  family: f-blocked-command
+  names: id
+  files: ^src/Battle/btlEffect\.c$
+  func: btlEffectShowBlockedMessage
+  evidence: L:btlEffectShowBlockedMessage:id: CODE[btlEffectShowBlockedMessage(id) is called by btlEffectShowBlockedMessage{Skill,Item,Persona,Escape,Wait}() with 2 / 3 / 5 / 6 / 7 and switches on it to pick the 'cannot do it' line of the current ailment] | NAMES[BtlCommandId: 2 SKILL, 3 ITEM, 5 PERSONA_CHANGED
+
+family f-lookat-call
+  values: BTLUNIT_LOOKAT_FLAG_ALLPLAYER=1, BTLUNIT_LOOKAT_FLAG_ALLENEMY=2
+  include: Battle/btlUnit.h
+  compose: yes
+
+rule r5e1-lookat-call
+  kind: call
+  family: f-lookat-call
+  calls: btlUnitCreateLookAtDeactivatePacket:1,btlUnitCreateLookAtUnitPacket:2
+  evidence: A:btlUnitCreateLookAtDeactivatePacket:1, A:btlUnitCreateLookAtUnitPacket:2: CODE[the look-at packets' flags select which side's units are affected (existing macros ALLPLAYER 1, ALLENEMY 2); 3 = both sides, btlActionFlushPendingResets uses it for the look-at reset (pendingResetFlags 0x20)] | NAMES[bt
+
+family f-movepacket-call
+  values: MOVE_PACKET_DIRECT=8, MOVE_PACKET_USE_ANCHOR=0x10, MOVE_PACKET_TELEPORT=1
+  include: -
+  compose: yes
+
+rule r5e1-movepacket-call
+  kind: call
+  family: f-movepacket-call
+  calls: btlUnitCreateMovePacket:3
+  evidence: A:btlUnitCreateMovePacket:3: CODE[btlUnitCreateMovePacket(unit, targetPos, speed, flags) stores BtlUnitPacketMove.flags; btlUnitUpdateMovePacket tests DIRECT / USE_ANCHOR / TELEPORT] | NAMES[unit-local enum BtlMovePacketFlags in btlUnit.c (TELEPORT 1, DIRECT 8, USE_ANCHOR 0x10)]
+
+family f-unitanim
+  values: BTLUNIT_ANIM_IDLE_AILMENT=3, BTLUNIT_ANIM_IDLEWEAPON=0x10, BTLUNIT_ANIM_DEAD=0x12
+  include: Battle/btlUnit.h
+
+rule r5e1-unitanim
+  kind: call
+  family: f-unitanim
+  calls: btlUnitCreateAnimPacket:1
+  evidence: A:btlUnitCreateAnimPacket:1: CODE[btlUnitUpdateIdleAnimFromStatus picks the idle animation id: 0x11 when datCalcIsLowHp, 3 with any ailment (status mask 0xffeff), 9 when DOWN, 0x12 for a dead unit with a dead pose (mode 2: stay); ids 4/5/6 are the three attack animations (btlUnitAnimCategory: 4/5/6
+
+family f-formula-call
+  values: DATFORMULA_HIT_RATE=4, DATFORMULA_CRITICAL=5, DATFORMULA_ESCAPE=7, DATFORMULA_RECOVER_CHARM=8, DATFORMULA_RECOVER_DISTRESS=9, DATFORMULA_RECOVER_DIZZY=0xa, DATFORMULA_RECOVER_FEAR=0xb, DATFORMULA_RECOVER_RAGE=0xc, DATFORMULA_RECOVER_FREEZE=0xd, DATFORMULA_RECOVER_SHOCK=0xe
+  include: Main/Battle/Data/datScript.h
+
+rule r5e1-formula-call
+  kind: call
+  family: f-formula-call
+  calls: datScriptRunFormula:0
+  evidence: A:datScriptRunFormula:0: CODE[datScriptRunFormula(handler, ...) indexes gDatFormulaTable{Easy,Normal,Hard}[handler] (K_ASSERT(handler < 0x11)); the caller of this value is datCalcRollHitOutcome] | NAMES[the function header comment lists the 17 formulas: 'physical/magic damage, heal, hit rate, critic
+
+family f-rand-percent
+  values: DATCALC_RAND_PERCENT=0x64
+  include: Main/Battle/Data/datCalc.h
+
+rule r5e1-rand-percent
+  kind: call
+  family: f-rand-percent
+  calls: datCalcRand:0
+  files: ^src/(Battle/|Main/Battle/Data/datCalc\.c$)
+  evidence: A:datCalcRand:0: existing macro datCalc.h DATCALC_RAND_PERCENT = 100 (the 14 sites of datCalc.c already use it); 47 literals 0x64 remain in btlSupport.c / btlAction.c / btlVoice.c
+
+family f-btlaction-active
+  values: BTLACTION_ACTIVE_HAS_UNIT=1, BTLACTION_ACTIVE_FINISHED=2, BTLACTION_ACTIVE_IN_BATTLE=8, BTLACTION_ACTIVE_HAS_PERSONA=0x10
+  include: Battle/btlAction.h
+  compose: yes
+
+rule r5e1-btlaction-active
+  kind: flagbits
+  family: f-btlaction-active
+  member: activeFlags
+  files: ^src/(Battle|Main/Battle)/
+  evidence: F:BtlAction.activeFlags: CODE[btlActionSetUnit sets it (`activeFlags |= (1 << 0)`), btlActionUpdateStateExit releases the unit and clears it (`&= ~1`) before setting FINISHED; every action-list scan (AI target loops, battle end check, order, camera) starts with `(activeFlags & 1)` before touching ac
+
+family f-btlscript-bits
+  values: BTL_SCRIPT_FLAG_BOSS_START=1, BTL_SCRIPT_FLAG_ENEMY_DEAD_SCENE=2, BTL_SCRIPT_FLAG_KEEP_OTHER_UNITS=8, BTL_SCRIPT_FLAG_BOSS_CAMERAS=0x10
+  include: Battle/battle.h
+  compose: yes
+
+rule r5e1-btlscript-bits
+  kind: flagbits
+  family: f-btlscript-bits
+  member: scriptFlags
+  files: ^src/(Battle|Main/Battle)/
+  evidence: F:Battle.scriptFlags: CODE[btlMainInitStateStart: `if (scriptFlags & 1) { btlFadeStart(3); btlBossStart(); }`; btlMainInitStateUnitLoad / UnitCreate skip the default entry fade and the shadow-formation intro when it is set; btlBossInitEncounter sets it in every boss case incl. Cowardly Maya] | RETAI
+
+family f-pendingreset
+  values: BTL_RESET_UNIT_IDLE=1, BTL_RESET_FORMATION=2, BTL_RESET_CAMERA=4, BTL_RESET_CROSSFADE=8, BTL_RESET_UNIT_FADE_IN=0x10, BTL_RESET_LOOKAT_OFF=0x20
+  include: Battle/battle.h
+  compose: 4
+
+rule r5e1-pendingreset
+  kind: flagbits
+  family: f-pendingreset
+  member: pendingResetFlags
+  files: ^src/(Battle|Main/Battle)/
+  evidence: F:Battle.pendingResetFlags: CODE[btlActionFlushPendingResets turns each bit into one packet and clears the word: 1 btlUnitCreateReturnToIdleAnimPacket for every live unit, 2 btlFormationCreateResetPacket(3, 0xfff), 4 camera state RESET, 8 btlEffectCreateCrossfadePacket, 0x10 btlMainCreateUnitFadeInP
+
+family f-resultbonus
+  values: BTL_RESULT_BONUS_KILLED_REAPER=1
+  include: Battle/battle.h
+  compose: yes
+
+rule r5e1-resultbonus
+  kind: flagbits
+  family: f-resultbonus
+  member: resultBonusFlags
+  files: ^src/(Battle|Main/Battle)/
+  evidence: F:Battle.resultBonusFlags: CODE[btlTargetAddEnemyRewards: `switch (unit->datUnit->id) { case 0xc1: resultBonusFlags |= 1; case 0xc2: |= 2; case 0xc3: |= 4; case 0xc4: |= 8 }` for each defeated enemy; btlMainInitStateEnd on a win sets script flags 0x1001..0x1004 from the bits] | RETAIL[CharId 0xc1 =
+
+family f-soundrecord
+  values: BTL_SOUNDRECORD_PLAYING=1
+  include: Battle/battle.h
+  compose: yes
+
+rule r5e1-soundrecord
+  kind: flagbits
+  family: f-soundrecord
+  member: soundRecordFlags
+  files: ^src/(Battle|Main/Battle)/
+  evidence: F:Battle.soundRecordFlags: CODE[field comment: 'a record of the loaded sound bank is playing (btlSoundUpdateRecordRequest sets it when it starts one and clears it once fclMiscGetRecordCount() is 0)'; btlSoundRequestRecord / ArmRecordRequest / IsRecordPlaying test it] | NAMES[reviewed field comment]
+
+family f-unitpc-part
+  values: DATUNITPC_PARTICIPATING=1
+  include: Main/Battle/Data/datUnit.h
+  compose: yes
+
+rule r5e1-unitpc-part
+  kind: flagbits
+  family: f-unitpc-part
+  member: battleParticipationFlags
+  files: ^src/(Battle|Main/Battle)/
+  evidence: F:DatUnitPc.battleParticipationFlags: NAMES[reviewed field comment: 'Bit 0: the unit takes part in this battle (set for in-range party units at battle start and when a reinforcement joins, cleared for the extras left out and when a member escapes)'] | CODE[btlActionUpdateStateExit clears it with `&=
+
+family f-btlcommandrecord
+  values: BTL_COMMAND_FLAG_FIXED_CAMERA=0x4000
+  include: Battle/btlAction.h
+  compose: yes
+
+rule r5e1-btlcommandrecord
+  kind: flagbits
+  family: f-btlcommandrecord
+  member: flags
+  recv: gBtlCommandRecords\[.*\]\.$
+  files: ^src/(Battle|Main/Battle)/
+  func: btlActionShouldMoveToTarget|btlActionUpdateStateRoundUp|btlActionUpdateStateSkill|btlActionUpdateStateSummon|btlCameraAllowsSkillSideView|btlCameraCommandHasFlag4000|btlCameraPrefersSkillSideView|btlCommandGetPlacementCategory|btlCommandIsMovement
+  evidence: F:BtlCommandRecord.flags: CODE[btlCameraCommandHasFlag4000 = `gBtlCommandRecords[id].flags & 0x4000`; btlCameraSkillExecEcBuildFramesAlt / ...PcBuildFrames use it as `fixedShot` / `specialMode` and switch on exactly the skills 0x26/0x27/0x2c/0x38; btlActionUpdateStateSkill: the forced-camera branch]
+
+family f-btlskilldata-flags
+  values: BTL_SKILL_FLAG_WEAPON=2, BTL_SKILL_FLAG_NO_HP_CHECK=1, BTL_SKILL_FLAG_COST_IS_PERCENT=0x10
+  include: Battle/btlSkillData.h
+  compose: yes
+
+rule r5e1-btlskilldata-flags
+  kind: flagbits
+  family: f-btlskilldata-flags
+  member: flags
+  recv: (?:gBtlSkillTable\[.*\]\.|skill->|entry->)$
+  files: ^src/(Battle|Main/Battle)/
+  func: btlActionGetAttackEffectFormations|btlActionInitStateEndHome|btlActionInitStateMoveHome|btlActionInitStateMoveTarget|btlActionInitStateRoundUpMes|btlActionInitStateStartHome|btlActionUpdateStateSkill|btlBossGetMovePosition1A7|btlBossGetMovePosition1AA|btlFormationUpdate050aPacket|btlSkillGetUnusableReasonCommand|btlSkillGetUnusableReasonSelfBuffed|btlSkillGetUnusableReasonTargets|btlSkillGetUnusableReasonTargetsBuffed|btlTargetCalcActionResults|datCalcGetSkillAttribute|datCalcGetSkillCost|datCalcGetSkillUsability|datCalcIsSkillUsableInCamp|datCalcIsWeaponSkill|datCalcRollHitCount|datCalcRollStumbleOnMiss|datScriptEvalTerm|datScriptIsWeaponSkill
+  evidence: F:BtlSkillData.flags: CODE[datCalcIsWeaponSkill / datScriptIsWeaponSkill return `flags & 2`; btlActionUpdateStateSkill: `usesWeapon = flags & 2`; MoveTarget / MoveHome / StartHome: `allowMove = !(flags & 2)`; datCalcIsSkillUsableInCamp refuses it] | RETAIL[SKILL_F.TBL: exactly 16 of 464 rows carry i
+
+family f-btltargetresult
+  values: BTL_RESULT_FLAG_ATTACKER_STUMBLES=4, BTL_RESULT_FLAG_ALL_OUT=8, BTL_RESULT_FLAG_ENDURE=0x10, BTL_RESULT_FLAG_TRAFURI=0x20, BTL_RESULT_FLAG_GIGA_SPARK=0x80, BTL_RESULT_FLAG_PRIMAL_DARKNESS=0x100, BTL_RESULT_FLAG_DARK_EMBRACE=0x200
+  include: Battle/btlTarget.h
+  compose: yes
+
+rule r5e1-btltargetresult
+  kind: flagbits
+  family: f-btltargetresult
+  member: flags
+  recv: (?:results\[[^\]]*\]\.|result(?:->|\.)|hit->)$
+  files: ^src/(Battle|Main/Battle)/
+  func: btlActionAnyTargetResultHasStumble|btlActionHasKnockdownOrStumble|btlActionUpdateStateAttack|btlActionUpdateStateRoundUp|btlActionUpdateStateSkill|btlBossAdjustResult1A5|btlBossAdjustResult1B4|btlTargetCalcActionResults|btlTargetGetHitReactionAnimId|btlTargetUpdateResultPacket
+  evidence: F:BtlTargetResult.flags: CODE[btlTargetCalcActionResults sets it from `stumbles`; btlActionUpdateStateAttack skips the look-at / plays the slip when set; btlTargetGetHitReactionAnimId; btlActionAnyTargetResultHasStumble] | NAMES[field comment: 'the attacker stumbles after missing this target (datCal
+
+family f-btlunit-flags3
+  values: BTLUNIT_FLAG3_OBSTACLE=4, BTLUNIT_FLAG3_IN_BATTLE=8, BTLUNIT_FLAG3_DEAD=1, BTLUNIT_FLAG3_ENDURE=0x10, BTLUNIT_FLAG3_UNK400=0x400, BTLUNIT_FLAG3_UNK800=0x800, BTLUNIT_FLAG3_NOROT=0x2000
+  include: Battle/btlUnit.h
+  compose: yes
+
+rule r5e1-btlunit-flags3
+  kind: flagbits
+  family: f-btlunit-flags3
+  member: flags3
+  files: ^src/(Battle|Main/Battle)/
+  func: btlActionCreateWithUnit|btlActionUpdateStateAnalyze|btlActionUpdateStateSkill|btlActionUpdateTurnTimers|btlBossCameraInitStateCommand|btlBossEc1a4HasPartnerUnit|btlBossOnActionCreate|btlBossOnActionCreate1A4|btlBossOnActionCreate1A7|btlBossOnActionCreate1AD|btlBossOnActionCreate1AE|btlBossOnActionCreate1AF|btlBossOnActionCreate1B0|btlBossOnActionCreate1B1To1B3|btlBossOnActionCreate1B4|btlBossVoiceScene1A1Update|btlBossVoiceScene1A4BInit|btlBossVoiceScene1A4Char115Init|btlFormationUpdateResetPacket|btlFormationUpdateStepPacket|btlMainInitStateRevival|btlMainUpdateStateUnitCreate|btlMainUpdateUnitFadeInPacket|btlTargetAddUnitObstacle|btlTargetGetHitReactionAnimId|btlTargetKillOrEndureUnit|btlTargetRefreshUnitObstacle|btlTargetRemoveUnitObstacle|btlTargetSelectionCollectUnits|btlUnitApplyModelMode|btlUnitUpdateIdleAnimFromStatus
+  evidence: F:BtlUnit.flags3: CODE[btlTargetRemoveUnitObstacle: `if (!(flags3 & 4)) return; flags3 &= ~4u;` then unlinks unit->obstacle; btlTargetAddUnitObstacle sets it; btlFormationUpdateResetPacket / btlTargetRefreshUnitObstacle only touch units that have it] | NAMES[btlTarget* obstacle function names]
+
+family f-btlunit-flags2
+  values: BTLUNIT_FLAG2_UPDATE=2, BTLUNIT_FLAG2_DIRTY=4
+  include: Battle/btlUnit.h
+  compose: yes
+
+rule r5e1-btlunit-flags2
+  kind: flagbits
+  family: f-btlunit-flags2
+  member: flags2
+  files: ^src/(Battle|Main/Battle)/
+  func: btlActionUpdateStateReinforce|btlBoss1A8UpdateStatueOffPacket|btlBoss1A8UpdateStatueOnPacket|btlBossUpdateUnit|btlBossUpdateUnit1A5|btlBossUpdateUnit1A6|btlBossUpdateUnit1A8|btlBossUpdateUnit1B4|btlBossVoiceScene1A6AttackStep|btlCameraUnitAnimFinished|btlFormationGetEntryRotation|btlFormationPlaceAtHelper|btlFormationPlaceAtWeaponHelper0|btlFormationPlaceAtWeaponHelper1|btlMainUpdateColorWorkPacket|btlMainUpdateFadePacket|btlSoundUpdateClearCueFlag20Packet|btlUnitApplyModelMode|btlUnitGetCurrentAnimId|btlUnitIsPlayingIdleAnim|btlUnitIsPlayingMoveAnim|btlUnitSetAnimFrame|btlVoiceUpdateRequestPacket
+  evidence: F:BtlUnit.flags2: existing macro (btlUnitAnimate returns at once when UPDATE is clear; btlUnitUpdateRotateTowardUnitPacket sets DIRTY after a rotation); 28 sites in btlVoice.c / btlFormation.c / btlMain.c still spell the literal
+
+family f-btlunit-animflags
+  values: BTLUNIT_ANIM_FLAG_RESNULLIFIED=1, BTLUNIT_ANIM_FLAG_HOLD_END=4
+  include: Battle/btlUnit.h
+  compose: yes
+
+rule r5e1-btlunit-animflags
+  kind: flagbits
+  family: f-btlunit-animflags
+  member: animFlags
+  files: ^src/(Battle|Main/Battle)/
+  func: btlEplUnitApplyMotion|btlUnitAnimate|btlUnitUpdateAnimation|btlUnitUpdateResNullifiedAnimPacket
+  evidence: F:BtlUnit.animFlags: CODE[btlUnitUpdateAnimation: 2 -> speed 0 (freeze); 4 -> hold the last frame for holdFramesLeft frames (btlUnitAnimate arms it for animations 7 and 15); 8 -> skip the automatic move / idle switching for one update and is cleared at the end; 1 is set while the resistance-nullifie
+
+family f-btlunit-stateflags
+  values: MOVE_PACKET_TELEPORT=1
+  include: -
+  compose: yes
+
+rule r5e1-btlunit-stateflags
+  kind: flagbits
+  family: f-btlunit-stateflags
+  member: stateFlags
+  files: ^src/(Battle|Main/Battle)/
+  func: btlUnitUpdateAnimation|btlUnitUpdateMovement
+  evidence: F:BtlUnit.stateFlags: existing unit-local enum of btlUnit.c (`unit->stateFlags & MOVE_PACKET_TELEPORT`): move BtlMovePacketFlags to btlUnit.h
+
+family f-voiceplayback
+  values: BTLVOICE_PLAYBACK_PLAYING=1
+  include: Battle/battle.h
+  compose: yes
+
+rule r5e1-voiceplayback
+  kind: flagbits
+  family: f-voiceplayback
+  member: flags
+  files: ^src/Battle/btl(Support|Voice)\.c$
+  func: btlVoiceFreePlaybackBuffers|btlVoiceUpdateLoadPacket|btlVoiceUpdateRequestPacket
+  evidence: F:BtlVoicePlayback.flags: NAMES[reviewed field comment 'Bit 0: action voice is playing'] | CODE[btlVoiceUpdateLoadPacket / UpdateRequestPacket set and clear it (`flags &= 0xfffe` in btlVoiceFreePlaybackBuffers)]
+
+family f-effecthandle
+  values: BTLEFFECT_HANDLE_REBUILD=1
+  include: Battle/btlEffect.h
+  compose: yes
+
+rule r5e1-effecthandle
+  kind: flagbits
+  family: f-effecthandle
+  member: flags
+  files: ^src/Battle/btlEffect\.c$
+  func: btlEffectHandleRefresh|btlEffectHandleSetFormationId
+  evidence: F:BtlEffectHandle.flags: NAMES[reviewed field comment 'Bit 0 requests a rebuild of the node'] | CODE[btlEffectHandleRefresh tests it, btlEffectHandleSetFormationId sets it]
+
+family f-b64flags
+  values: BTLCAMERA_B64_FLAG_RUNNING=1
+  include: Battle/btlCamera.h
+  compose: yes
+
+rule r5e1-b64flags
+  kind: flagbits
+  family: f-b64flags
+  member: flags
+  files: ^src/Battle/btlCamera\.c$
+  func: btlCameraAttackDownPApplyEntry|btlCameraB64GetCurrentEntry|btlCameraB64InitWork|btlCameraIsEnabled
+  evidence: F:B64CameraWork.flags: NAMES[reviewed field comment 'Bit 0: the script player is running'] | CODE[btlCameraB64InitWork sets the bit, btlCameraIsEnabled / btlCameraB64GetCurrentEntry test it]
+
+family f-curveflags
+  values: BTLCAMERA_CURVE_FLAG_NO_KEYS=1
+  include: Battle/btlCamera.h
+  compose: yes
+
+rule r5e1-curveflags
+  kind: flagbits
+  family: f-curveflags
+  member: flags
+  files: ^src/Battle/btl(Main|Camera)\.c$
+  func: btlCameraSampleKeyframes|btlCameraSetCurveDuration|btlCameraSetCurveDurationLinear|btlCameraUpdateMoveToPacket|btlMainCurvePushKey
+  evidence: F:BtlCameraCurve.flags: NAMES[reviewed field comment 'Bit 0 set: keys are not forwarded to the spline'] | CODE[btlMainCurvePushKey / btlCameraSetCurveDuration test it]
+
+family f-effectnode
+  values: BTLEFFECT_NODE_FLAG_FADE_OUT=0x100, BTLEFFECT_NODE_FLAG_FROZEN=0x40
+  include: Battle/btlFormation.h
+  compose: yes
+
+rule r5e1-effectnode
+  kind: flagbits
+  family: f-effectnode
+  member: flags
+  files: ^src/Battle/btl(Formation|Effect)\.c$
+  func: btlEffectDrawAll|btlEffectHandleRefresh|btlFormationIsReady|btlFormationUpdateSelfEffectPacket
+  evidence: F:BtlEffectNode.flags: NAMES[field comment of BtlEffectNode.flags: '0x200 active, 0x40 frozen, 0x80/0x100 fade in/out' (reviewed)] | CODE[btlEffect.c creates nodes with `node->flags = 0x200`, btlEffectDrawAll tests the fade bits]
+
+family f-btlflag2
+  values: BTL_FLAG2_LIST_MENU_OPEN=0x2000000, BTL_FLAG2_UNK04=4
+  include: Battle/battle.h
+  compose: yes
+
+rule r5e1-btlflag2
+  kind: flagbits
+  family: f-btlflag2
+  member: flags2
+  recv: ^gBtl->$
+  files: ^src/(Battle|Main/Battle)/
+  evidence: F:Battle.flags2: CODE[btlEffectUpdateBattleCommandCalcTask sets the battle-command script flags 0x140c / 0x1409 while it is set and clears them otherwise; the draw task comment says 'while a list menu is open (flags2 0x2000000) calls each menu record's onDraw'; btlEffectListMenuSkillOnInput / OnDraw
+
+family f-btlpacket-flags
+  values: BTLPACKET_FLAG_WAIT_TARGET=0x20, BTLPACKET_FLAG_AUTO_DESTROY=1, BTLPACKET_FLAG_10=0x10
+  include: Battle/btlPacket.h
+  compose: yes
+
+rule r5e1-btlpacket-flags
+  kind: flagbits
+  family: f-btlpacket-flags
+  member: flags
+  recv: ^\w*[pP]acket\w*->$
+  files: ^src/Battle/
+  evidence: F:BtlPacket.flags: CODE[btlActionUpdateStateSkill/Attack drop the WAIT_TARGET bit (0x20) of a packet once its target packet exists: `packet->flags &= 0xdf` (17 sites)] | NAMES[btlPacket.h BTLPACKET_FLAG_* macros (AUTO_DESTROY 1, DESTROY_REQUESTED 4, REGISTERED 8, 10, WAIT_TARGET 0x20), the u8 field
+
+family f-voiceplayback-id
+  values: BTLVOICE_PLAYBACK_ID_LOADED=1
+  include: Battle/battle.h
+  compose: yes
+
+rule r5e1-voiceplayback-id
+  kind: flagbits
+  family: f-voiceplayback-id
+  member: idFlags
+  files: ^src/Battle/btl(Support|Voice)\.c$
+  evidence: F:BtlVoicePlayback.idFlags: NAMES[reviewed field comment 'Bit 0: the ID voice finished loading'] | CODE[btlVoiceUpdateIdPacket tests / sets it; btlVoiceFreePlaybackBuffers clears it with 0xfffe]
+
+family f-blocked-command-call
+  values: BTL_COMMAND_SKILL=2, BTL_COMMAND_ITEM=3, BTL_COMMAND_PERSONA_CHANGED=5, BTL_COMMAND_ESCAPE=6, BTL_COMMAND_WAIT=7
+  include: GameIds/btlCommandIds.h
+
+rule r5e1-blocked-command-call
+  kind: call
+  family: f-blocked-command-call
+  calls: btlEffectShowBlockedMessage:0
+  evidence: A:btlEffectShowBlockedMessage:0: CODE[btlEffectShowBlockedMessage(id) is called by btlEffectShowBlockedMessage{Skill,Item,Persona,Escape,Wait}() with 2 / 3 / 5 / 6 / 7 and switches on it to pick the 'cannot do it' line of the current ailment] | NAMES[BtlCommandId: 2 SKILL, 3 ITEM, 5 PERSONA_CHANGED,
+
+rule r5e1-cmd-inputresult
+  kind: cmp
+  family: btlcommand
+  names: inputResult
+  func: btlEffectUpdateBattleCommandCalcTask
+  evidence: L:btlEffectUpdateBattleCommandCalcTask:inputResult: CODE[btlEffect stores BpRootCommandResult.state into BtlTarget.commandId (existing rule bp-command-result-state: 'Triangle shortcut is RUSH (13)'); the inputResult switch handles 2 skill / 3 item / 4 tactics / 5 persona change / 6 escape] | NAMES[B
+
+rule r5e1-cmd-local
+  kind: cmp
+  family: btlcommand
+  names: command,commandId
+  func: btlActionUpdateStateCommand|btlActionUpdateStateMoveHome
+  evidence: L:btlActionUpdateStateCommand:command, L:btlActionUpdateStateMoveHome:commandId: CODE[local copy of the command id (`command = btlEffectGetBattleCommandCalcState()` / action->target.commandId) switched in the action states] | NAMES[BtlCommandId; the existing rules command-local / command-cmp already
+
+family f-effectnode-local
+  values: BTLEFFECT_NODE_FLAG_FADE_IN=0x80, BTLEFFECT_NODE_FLAG_FADE_OUT=0x100, BTLEFFECT_NODE_FLAG_FROZEN=0x40
+  include: Battle/btlFormation.h
+  compose: yes
+
+rule r5e1-effectnode-local
+  kind: mask
+  family: f-effectnode-local
+  ands: flags
+  func: btlEffectDrawAll
+  evidence: L:btlEffectDrawAll:flags: NAMES[field comment of BtlEffectNode.flags: 0x200 active, 0x40 frozen, 0x80 / 0x100 fade in / out] | CODE[btlEffectDrawAll copies node->flags into the local and tests the fade bits]
+
+family f-hsnd-calls
+  values: HSND_CHANNEL_VOICE=2
+  include: hsndIds.h
+
+rule r5e1-hsnd-calls
+  kind: call
+  family: f-hsnd-calls
+  calls: H_Snd_StopChannelNow:0,H_Snd_IsChannelPlaying:0,H_Snd_StartAfsTrack:1
+  files: ^src/(Battle|Main/Battle)/
+  evidence: A:FUN_002dd690:0, A:H_Snd_PlayFile:0, A:H_Snd_StopChannelNow:0: CODE[channel 3 carries one-shot ADX files: boss scene lines `FUN_002dd690(3, "E1A0_99.ADX")` (btlVoice.c, 14 sites), the result jingle `H_Snd_PlayFile(3, "SOUND2\\EVENT\\EVE_530.ADX")` (br_root.c), btlSoundStopBattleBgm stops 2, 3 and 4
+
+family f-badstatus-local
+  defines: include/Main/Battle/Data/datUnit.h UNIT_BADSTATUS_
+  include: Main/Battle/Data/datUnit.h
+  compose: yes
+  skip: UNIT_BADSTATUS_STATUS_MASK, UNIT_BADSTATUS_FLAG_MASK, UNIT_BADSTATUS_ALL
+
+# ---------------------------------------------------------------------------------------------------------------------------------------
+# Rules ADDED by the reviewer (r5erev-e1): the proposer's TSV names rules that its file lacks (r5e1-ai-unitid, r5e1-endmode, r5e1-skillkind, r5e1-encount-opening),
+# and `enum_sites.py --check --rows` listed census sites no rule selects. Tested with `--list` on a clean gate-587 tree (counts in R5-APPLY-e1.tsv group R).
+# ---------------------------------------------------------------------------------------------------------------------------------------
+rule r5e1-badstatus-local
+  kind: mask
+  family: f-badstatus-local
+  ands: status
+  func: btlEffectCreateBattleCommandCalcTask
+  evidence: L:btlEffectCreateBattleCommandCalcTask:status: CODE[btlEffectCreateBattleCommandCalcTask tests the actor's status against masks to grey out command rows] | NAMES[existing macro UNIT_BADSTATUS_NO_SKILLS = DEAD | OVERHEAT | SHOCK | FREEZE | RAGE | DIZZY]
+
+rule r5e1-badstatus-nodown-switch
+  kind: switchexpr
+  family: f-badstatus-bits
+  switchexpr: datCalcGetBadStatusNoDown\([^()]*\)
+  files: ^src/Battle/(btlSupport|btlUnit)\.c$
+  evidence: `switch (datCalcGetBadStatusNoDown(unit->datUnit))` in btlActionGetBadStatusCureMessageId / btlUnitUpdateIdleAnimFromStatus: the function returns the unit's bad-status word without DOWN, the case labels are single UNIT_BADSTATUS_* bits (census key C:datCalcGetBadStatusNoDown, 13 sites the getcmp rule cannot reach)
+
+family f-btlflag-misc
+  values: BTL_FLAG_ENDING=0x80
+  include: Battle/battle.h
+
+rule r5e1-btlflag-misc
+  kind: flagbits
+  family: f-btlflag-misc
+  member: flags
+  recv: ^misc->$
+  files: ^src/Main/Battle/Panel/bp_root\.c$
+  evidence: bpRootUpdateBattlePanelDrawTask aliases `misc = (Battle*)gBtl` and tests Battle.flags ENDING (0x80, named elsewhere) and COMBAT_STARTED (0x800): the rule btlflag-global only knows the receiver `gBtl->`
+
+rule r5e1-btlaction-interrupt
+  kind: flagbits
+  family: btlactionflag
+  member: flags
+  recv: ^winner->$
+  files: ^src/Battle/btlMain\.c$
+  evidence: btlMainInitStateWin tests BtlAction.flags BTLACTION_FLAG_INTERRUPT (4) on the action that just played; btlactionflag-bits is limited to btlOrder / btlAction / btlSupport
+
+family f-endmode
+  values: BTL_END_NONE=0, BTL_END_WON=1, BTL_END_LOST=2, BTL_END_ESCAPED=3
+  include: Battle/battle.h
+  zero_ok: yes
+
+rule r5e1-endmode
+  kind: cmp
+  family: f-endmode
+  names: endMode, battleMode
+  files: ^src/Battle/btlMain\.c$
+  evidence: Battle.endMode and btlMainUpdateStateAction's battleMode: 2 = the party lost (game over branch), 3 = escaped (the battle ends without rewards); 7 sites, 5 + 2
+
+family f-encount-opening
+  values: BTLENCOUNT_FLAG_NO_OPENING_SIDE=8, BTLENCOUNT_FLAG_ENEMY_FIRST=0x10, BTLENCOUNT_FLAG_PARTY_FIRST=0x800
+  include: Battle/battle.h
+
+rule r5e1-encount-opening
+  kind: mask
+  family: f-encount-opening
+  ands: encountFlags
+  func: btlTargetGetOpeningSide
+  evidence: btlTargetGetOpeningSide tests BtlEncountTable.flags: bit 8 = no opening side (returns 0), 0x10 = enemies first (returns 2), 0x800 = party first (returns 1); btlMainInitStateUnitCreate switches on the result
+
+# Added by the apply lane: the 16 sites of the HIGH rows A:btlSoundArmRecordRequest:0 / A:btlTargetCreateSimplePacket:0 (BTLSOUND_EVENT_DIRECT_RECORD) have no rule in the reviewed
+# file (the existing btlsoundevent-call rule selects btlSoundRequestRecord:1 / btlTargetCreateTargetPacket:1, not these two callees).
+family f-soundevent-direct
+  values: BTLSOUND_EVENT_DIRECT_RECORD=0x20
+  include: Battle/btlEfficacy.h
+
+rule r5e1-soundevent-direct
+  kind: call
+  family: f-soundevent-direct
+  calls: btlSoundArmRecordRequest:0,btlTargetCreateSimplePacket:0
+  evidence: gBtlSoundEventSelectors (0x6978f0) has a function for the events 0..0x1f and NULL for 0x20, so btlSoundRequestRecord(0x20) would do nothing; the 16 callers (btlVoice.c, btlTarget.c, bcm_main.c) pass 0x20 and the record id as the second argument and the record is armed directly
+
+# Added by the apply lane: census sites of the reviewed rows that no rule of the reviewed file selects (found with `enum_sites.py --check --rows ... --raw`).
+# The first two widen r5e1-charid-pc-cmp (receivers `actionUnit->` of the weapon-animation switch in btlActionUpdateStateAttack, `chosen->` of the boss-navigator pick in btlBoss1B0PickLeastUsedPc).
+family f-btlaction-escaped
+  values: BTLACTION_FLAG_ESCAPED=0x20
+  include: Battle/btlAction.h
+
+rule r5e1-btlaction-escaped
+  kind: flagbits
+  family: f-btlaction-escaped
+  member: flags
+  recv: ^(?:action|unitAction)->$
+  files: ^src/Battle/(battle|btlEfficacy)\.c$
+  func: btlCheckBattleEnd|btlEfficacyGetResultIndexOnCommandIdle
+  evidence: btlCheckBattleEnd skips the actions that escaped (`(action->flags & 0x20) == 0`) and btlEfficacyGetResultIndexOnCommandIdle counts only the living party units whose action did not escape: BTLACTION_FLAG_ESCAPED, set by btlActionUpdateStateEscape
+
+rule r5e1-badstatus-blocked-mask
+  kind: mask
+  family: f-badstatus-bits
+  ands: status
+  func: btlEffectShowBlockedMessage
+  files: ^src/Battle/btlEffect\.c$
+  evidence: L:btlEffectShowBlockedMessage:status: `status = datCalcGetBadStatus(action->unit->datUnit)` and the blocked-command message line picks FREEZE (0xcd) / SHOCK (0xce) / DIZZY (0xd0) by `status & bit` (the cmp rule r5e1-badstatus-switch only reaches case labels)
+
+rule r5e1-encount-flags-misc
+  kind: flagbits
+  family: f-encount-misc
+  member: flags
+  recv: ^(?:gEncountTbl\[[^\]]+\]\.|encount->)$
+  files: ^src/Battle/btl(Effect|Target)\.c$
+  func: btlCond_ESCAPE|btlTargetRollShuffleTime
+  evidence: BtlEncountTable.flags of the running encounter: btlCond_ESCAPE returns `flags & 1` (the enemies may flee, AI condition ESCAPE), btlTargetRollShuffleTime returns 0 for `flags & 2` (no Shuffle Time roll) and 1 for `flags & 4` (forced)
+
+family f-encount-misc
+  values: BTLENCOUNT_FLAG_ENEMY_MAY_ESCAPE=1, BTLENCOUNT_FLAG_NO_SHUFFLE_TIME=2, BTLENCOUNT_FLAG_FORCE_SHUFFLE_TIME=4
+  include: Battle/battle.h
+  compose: yes
+
+# ---- rules that need `invert:` (the patch of commit R5-E1 T1) ----
+
+family f-btlpacket-clear
+  defines: include/Battle/btlPacket.h BTLPACKET_FLAG_
+  include: Battle/btlPacket.h
+  compose: yes
+
+rule r5e1-btlpacket-clear
+  kind: flagbits
+  family: f-btlpacket-clear
+  member: flags
+  recv: ^packet->$
+  files: ^src/Battle/(btlAction|btlVoice|btlTarget|btlSupport|btlFormation)\.c$
+  invert: 8
+  evidence: BtlPacket.flags is a u8 (btlPacket.h): `&= 0xdf` clears WAIT_TARGET (0x20), `&= 0xee` clears AUTO_DESTROY | 0x10, `&= 0xfe` AUTO_DESTROY, `&= 0xef` 0x10 (37 sites)
+
+family f-btlaction-active-clear
+  values: BTLACTION_ACTIVE_IN_BATTLE=8
+  include: Battle/btlAction.h
+
+rule r5e1-btlaction-active-clear
+  kind: flagbits
+  family: f-btlaction-active-clear
+  member: activeFlags
+  files: ^src/Battle/btlVoice\.c$
+  invert: 16
+  evidence: BtlAction.activeFlags is a u16: `&= 0xfff7` clears BTLACTION_ACTIVE_IN_BATTLE (btlBossScene removals of an action from the turn order)
+
+family f-mdlshadow-clear
+  defines: include/Graphics/Model/mdlManager.h MDL_SHADOW_FLAG_
+  include: Graphics/Model/mdlManager.h
+  compose: yes
+
+rule r5e1-shadow-clear
+  kind: flagbits
+  family: f-mdlshadow-clear
+  member: shadowFlags
+  recv: ^(?:unit->mdl|node->mdl)->$
+  files: ^src/Battle/(btlMain|btlVoice)\.c$
+  invert: 8
+  evidence: Model.shadowFlags is a u8: the battle code clears MDL_SHADOW_FLAG_UNK20 (0xdf) and DIRECTIONAL_LIGHT | STRAIGHT_DOWN (0xfa) of a unit's shadow
+
+family f-voiceplayback-clear
+  values: BTLVOICE_PLAYBACK_PLAYING=1
+  include: Battle/btlVoice.h
+
+rule r5e1-voiceplayback-clear
+  kind: flagbits
+  family: f-voiceplayback-clear
+  member: flags
+  recv: ^gBtl->voicePlayback\.$
+  files: ^src/Battle/btlVoice\.c$
+  invert: 16
+  evidence: BtlVoicePlayback.flags (u16) bit 1 = playing; `&= 0xfffe` clears it
+
+family f-voiceplayback-id-clear
+  values: BTLVOICE_PLAYBACK_ID_LOADED=1
+  include: Battle/btlVoice.h
+
+rule r5e1-voiceplayback-id-clear
+  kind: flagbits
+  family: f-voiceplayback-id-clear
+  member: idFlags
+  recv: ^gBtl->voicePlayback\.$
+  files: ^src/Battle/btlVoice\.c$
+  invert: 16
+  evidence: BtlVoicePlayback.idFlags (u16) bit 1 = id bank loaded; `&= 0xfffe` clears it
+
+family f-targetside-clear
+  values: BTL_TARGET_SIDE_OWN=1, BTL_TARGET_SIDE_OPPOSING=2
+  include: Battle/btlSkillData.h
+
+rule r5e1-collectforskill-sides-clear
+  kind: flagbits
+  family: f-targetside-clear
+  member: sides
+  recv: ^$
+  files: ^src/Battle/btlEffect\.c$
+  func: btlTargetSelectionCollectForSkill
+  invert: 8
+  evidence: btlTargetSelectionCollectForSkill swaps the aimed side for the user's own side with `sides &= 0xfe; sides |= 2` / `sides &= 0xfd; sides |= 1` (u8 sides = BtlSkillData.targetKind)
+
+family f-targetfilter-clear
+  values: BTL_TARGET_FILTER_SELF_ONLY=1, BTL_TARGET_FILTER_EXCLUDE_SELF=2
+  include: Battle/btlSkillData.h
+
+rule r5e1-collectforskill-filter-clear
+  kind: flagbits
+  family: f-targetfilter-clear
+  member: filter
+  recv: ^$
+  files: ^src/Battle/btlEffect\.c$
+  func: btlTargetSelectionCollectForSkill
+  invert: 8
+  evidence: btlTargetSelectionCollectForSkill turns a self-only filter into exclude-self with `filter &= 0xfe; filter |= 2` (u8 filter = BtlSkillData.targetRange)
+
+# Added by the apply lane: the HIGH half of the reviewer's r5e1-btlflag-clear-m (the proposer's r5e1-btlflag-clear is missing from the reviewed file): ~BTL_FLAG_MULTIENEMY at the 22 long-spelling
+# clears of btlBossInitEncounter; the 0xfbffffff clears (BTL_FLAG_COMBO_ATTACKS, MEDIUM, held) stay numeric.
+family f-btlflag-clear
+  values: BTL_FLAG_MULTIENEMY=0x10000
+  include: Battle/battle.h
+
+rule r5e1-btlflag-clear
+  kind: flagbits
+  family: f-btlflag-clear
+  member: flags
+  recv: ^gBtl->$
+  files: ^src/Battle/btlVoice\.c$
+  invert: 32
+  evidence: btlBossInitEncounter clears Battle.flags MULTIENEMY (0x10000) for every boss encounter with the long spelling `gBtl->flags = gBtl->flags & 0xfffeffff` (22 sites); Battle.flags is a u32, the long form of a u32 member keeps MATCH as ~NAME (measured by the reviewer)
+
 # ======================================================================================================================================
 # Round 5, lane r5-e3 (data / calendar / UI; reviewer r5erev-e3). HIGH constants only: the MEDIUM ones (r5erev-e3 M1..M24) are not declared, so their sites stay numbers.
 # The McMessageAnswer rule (datCalendar.c) is added after lane r5-e4's constant lands.

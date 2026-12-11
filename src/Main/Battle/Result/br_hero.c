@@ -18,7 +18,7 @@
 static BrHeroWork* sBrHero; // puGpffffb68c
 
 
-extern void* brHeroGetPortraitFrame(u32 personaId);
+extern void* brHeroGetPortraitFrame(u32 condition);
 
 
 // FUN_002626e0
@@ -723,20 +723,20 @@ void brHeroDraw(void)
 
 
 // FUN_00264ca0
-void* brHeroGetPortraitFrame(u32 personaId)
+void* brHeroGetPortraitFrame(u32 condition)
 {
     void* texture;
     s32 resource;
 
     texture = brResGetPanelTexture(1);
-    switch (personaId)
+    switch (condition)
     {
-        case 0: resource = 0x0b; break;
-        case 1: resource = 0x0d; break;
-        case 2: resource = 0x0c; break;
-        case 3: resource = 0x10; break;
-        case 4: resource = 0x0e; break;
-        case 5: resource = 0x0f; break;
+        case PHYSICAL_CONDITION_NORMAL: resource = 0x0b; break;
+        case PHYSICAL_CONDITION_GOOD: resource = 0x0d; break;
+        case PHYSICAL_CONDITION_GREAT: resource = 0x0c; break;
+        case PHYSICAL_CONDITION_TIRED: resource = 0x10; break;
+        case PHYSICAL_CONDITION_SLIGHTLY_SICK: resource = 0x0e; break;
+        case PHYSICAL_CONDITION_SICK: resource = 0x0f; break;
         default:
             K_ASSERT(false, 0x4a4);
     }

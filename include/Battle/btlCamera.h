@@ -64,11 +64,17 @@ typedef struct BtlCameraKeyFrame
     RtQuat rot; // 0x0c
 } BtlCameraKeyFrame;
 
+/* BtlCameraCurve.flags */
+typedef enum
+{
+    BTLCAMERA_CURVE_FLAG_NO_KEYS = 0x1 /* keys are not forwarded to the spline */
+} BtlCameraCurveFlag;
+
 /* Camera key ring: the first 0x9c bytes of BtlCamera. Up to four keys are queued; head is the
  * oldest, time advances between head and head + 1 (a Bezier or spline passes through all four). */
 typedef struct BtlCameraCurve
 {
-    u16 flags;                  // 0x00. Bit 0 set: keys are not forwarded to the spline
+    u16 flags;                  // 0x00. See BtlCameraCurveFlag
     u16 pad_0002;                 // 0x02
     BtlCameraKeyFrame key[4];   // 0x04
     u16 head;                   // 0x74. Ring index of the oldest key
@@ -108,13 +114,19 @@ typedef struct B64CameraScript B64CameraScript;
 
 void btlCameraB64InitWork(B64CameraWork* seq, BtlAction* owner, BtlAction* target, B64CameraScript* script, u16 mask);
 
+/* B64CameraWork.flags */
+typedef enum
+{
+    BTLCAMERA_B64_FLAG_RUNNING = 0x1 /* the script player is running */
+} B64CameraFlag;
+
 struct B64CameraWork {
   BtlAction *firstAction;  // 0x00
   BtlAction *secondAction; // 0x04
   u16 elapsedFrames;       // 0x08. Frames since the script player started (btlCameraB64InitWork clears it, +1 per update)
   s16 index;               // 0x0a. Current record, -1 before the first
   u16 frame;               // 0x0c. Frames spent on the current record
-  u16 flags;               // 0x0e. Bit 0: the script player is running
+  u16 flags;               // 0x0e. See B64CameraFlag
   B64CameraScript *script; // 0x10. Sequence the player walks
 };
 

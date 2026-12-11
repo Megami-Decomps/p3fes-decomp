@@ -416,7 +416,7 @@ const BtlCameraStateEntry* btlBossGetCameraStateEntry(u16 cameraState)
     const BtlCameraStateEntry* entry;
     s16 bossCameraSet;
 
-    if (!(gBtl->scriptFlags & 0x10))
+    if (!(gBtl->scriptFlags & BTL_SCRIPT_FLAG_BOSS_CAMERAS))
     {
         return NULL;
     }
@@ -467,14 +467,14 @@ static inline u8 btlBossEc1a4HasPartnerUnit()
         switch (unit->charId)
         {
             case 0x115:
-                if (unit->flags3 & 8)
+                if (unit->flags3 & BTLUNIT_FLAG3_IN_BATTLE)
                 {
                     return 0;
                 }
                 break;
             case CHAR_CHARIOT:
             case CHAR_JUSTICE:
-                if (unit->flags3 & 8)
+                if (unit->flags3 & BTLUNIT_FLAG3_IN_BATTLE)
                 {
                     return 1;
                 }

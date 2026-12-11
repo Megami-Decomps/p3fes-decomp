@@ -36,6 +36,7 @@
 #include "frFontIds.h"
 #include "Main/Battle/Cmd/bcm_ids.h"
 #include "GameIds/aiTactic.h"
+#include "Battle/btlMessageIds.h"
 #include "Event/Fcl/fclRound2Ids.h"
 
 void basRequestAnalyze(u32 unitId);
@@ -454,7 +455,7 @@ void bcmUpdate(void)
                         case BCM_WHEEL_SKILL:
                             if (~commands & 1) {
                                 if (work->flags & BCM_FLAG_NO_SKILL_USABLE) {
-                                    bpRootShowActionNameBannerFromArchive(battle->mesHandleIdx, 0xCF);
+                                    bpRootShowActionNameBannerFromArchive(battle->mesHandleIdx, BTLMSG_NO_SKILLS);
                                 } else {
                                     btlEffectShowBlockedMessageSkill();
                                 }
@@ -467,7 +468,7 @@ void bcmUpdate(void)
                         case BCM_WHEEL_ITEM:
                             if (~commands & 2) {
                                 if (work->flags & BCM_FLAG_NO_ITEM_USABLE) {
-                                    bpRootShowActionNameBannerFromArchive(battle->mesHandleIdx, 0xD2);
+                                    bpRootShowActionNameBannerFromArchive(battle->mesHandleIdx, BTLMSG_NO_ITEMS);
                                 } else {
                                     btlEffectShowBlockedMessageItem();
                                 }
@@ -496,7 +497,7 @@ void bcmUpdate(void)
                         case BCM_WHEEL_PERSONA:
                             if (~commands & 8) {
                                 if (work->flags & BCM_FLAG_NO_PERSONA_SWITCH) {
-                                    bpRootShowActionNameBannerFromArchive(battle->mesHandleIdx, 0xD5);
+                                    bpRootShowActionNameBannerFromArchive(battle->mesHandleIdx, BTLMSG_NO_PERSONAS);
                                 } else {
                                     btlEffectShowBlockedMessagePersona();
                                 }
@@ -822,10 +823,10 @@ void bcmUpdate(void)
                         btlSoundCloseRecord();
                         switch (btlGetEncountId()) {
                         case BTLENCOUNT_EMPRESS_EMPEROR:
-                            btlSoundArmRecordRequest(0x20, 0x88);
+                            btlSoundArmRecordRequest(BTLSOUND_EVENT_DIRECT_RECORD, 0x88);
                             break;
                         default:
-                            btlSoundArmRecordRequest(0x20, 0x87);
+                            btlSoundArmRecordRequest(BTLSOUND_EVENT_DIRECT_RECORD, 0x87);
                             break;
                         }
                         flags = work->flags;
@@ -4021,15 +4022,15 @@ void bcmConfirmSupportCommand(void)
             {
             case 1:
                 btlSoundStopRecord();
-                btlSoundArmRecordRequest(0x20, 0xbc);
+                btlSoundArmRecordRequest(BTLSOUND_EVENT_DIRECT_RECORD, 0xbc);
                 break;
             case 2:
                 btlSoundStopRecord();
-                btlSoundArmRecordRequest(0x20, 0xbd);
+                btlSoundArmRecordRequest(BTLSOUND_EVENT_DIRECT_RECORD, 0xbd);
                 break;
             case 3:
                 btlSoundStopRecord();
-                btlSoundArmRecordRequest(0x20, 0xbe);
+                btlSoundArmRecordRequest(BTLSOUND_EVENT_DIRECT_RECORD, 0xbe);
                 break;
             default:
                 K_ASSERT(0, 0x126e);
@@ -4060,7 +4061,7 @@ void bcmConfirmSupportCommand(void)
         else
         {
             btlSoundStopRecord();
-            btlSoundArmRecordRequest(0x20, 0xb8);
+            btlSoundArmRecordRequest(BTLSOUND_EVENT_DIRECT_RECORD, 0xb8);
             work->flags |= 0x10000;
             bcmCloseSupportList();
         }
@@ -4069,7 +4070,7 @@ void bcmConfirmSupportCommand(void)
         if (work->flags & 0x100000)
         {
             btlSoundStopRecord();
-            btlSoundArmRecordRequest(0x20, 0xb0);
+            btlSoundArmRecordRequest(BTLSOUND_EVENT_DIRECT_RECORD, 0xb0);
             bcmCloseSupportList();
         }
         else if (work->flags & 0x8000)
@@ -4092,7 +4093,7 @@ void bcmConfirmSupportCommand(void)
         else
         {
             btlSoundStopRecord();
-            btlSoundArmRecordRequest(0x20, 0xaf);
+            btlSoundArmRecordRequest(BTLSOUND_EVENT_DIRECT_RECORD, 0xaf);
             work->flags |= 0x8000;
             bcmCloseSupportList();
         }

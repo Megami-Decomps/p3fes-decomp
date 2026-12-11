@@ -31,8 +31,16 @@ struct BtlFormationEffectParams {
 };
 typedef struct BtlFormationEffectParams BtlFormationEffectParams;
 
+/* BtlFormationResourceEntry.kind */
+typedef enum
+{
+    BTLFORMATION_ENTRY_NONOWNING = 0xfd, /* the entry borrows an effect it does not own (btlFormationDrawEntries skips it) */
+    BTLFORMATION_ENTRY_ABSENT = 0xfe,    /* no effect */
+    BTLFORMATION_ENTRY_REFERENCE = 0xff  /* the effect tree of another entry is cloned */
+} BtlFormationEntryKind;
+
 struct BtlFormationResourceEntry {
-    u8 kind;                    /* FE absent, FF reference, FD non-owning */
+    u8 kind;                    /* See BtlFormationEntryKind: FE absent, FF reference, FD non-owning */
     u8 pad01[3];
     union { /* tagged: kind */
         u32 offset;                   /* file-relative offset of the effect data in the formation record, until btlFormationCopyRecord resolves it */
