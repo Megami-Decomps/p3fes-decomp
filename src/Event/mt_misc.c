@@ -34,8 +34,8 @@ void* dds3GetProcessWorkData(KwlnTask* task);
 // frame target is available).
 
 /* The cut-in slot helpers take a u16 resource id and either report or release it. */
-extern s32 MT_Scene_GetRes(u16);
-extern void MT_Scene_DestroyRes(u16);
+extern s32 MT_Scene_GetRes(u16 resTypeId);
+extern void MT_Scene_DestroyRes(u16 resTypeId);
 
 // Real prototypes of the resource helpers the slot functions call.
 /* Old-style width on purpose: retail passes the whole effect-parameter word; the u8 `mode` of the definition (mt_scene.c) adds an andi (mtMiscSetSlotRes nd 70). */
@@ -102,14 +102,14 @@ void mtMiscDrawDebugPath(EvtEventWork* work);
 extern void func_004f2150(s32 primitiveType);
 extern void func_004f1f80(void);
 void mtMiscDrawCurvePreview(EvtEventWork* work);
-s32 mtMiscStartKoma(s32, s32, s32, s32, s32, s32, s32);
+s32 mtMiscStartKoma(s32 slot, s32 x, s32 y, s32 packA, s32 packB, s32 packC, s32 packD);
 
 
 /* Region call-cast macros */
 
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
-void mtMiscEndKoma(int param_1);
+void mtMiscEndKoma(int slot);
 void mtMiscDestroyKomaSlot(s32 slot);
 void mtMiscDestroyAllKomaSlots(void);
 

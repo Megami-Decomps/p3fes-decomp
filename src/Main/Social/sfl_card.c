@@ -35,28 +35,28 @@ void sflCardDestroyNode(SflCardNode *node);
 void FUN_00258140(void);
 void sflCardShuffleCards(void);
 void sflCardReleaseStreams(void);
-extern void gcResReleasePersonaCardTexture(u16);
+extern void gcResReleasePersonaCardTexture(u16 personaId);
 extern void func_0024f410(void *);
 extern void func_0024ff10(void *);
-extern f32 pscModelPanelScale(void *, f32);
+extern f32 pscModelPanelScale(void *value, f32 scale);
 extern u64 DAT_0068eab0[];
 extern f32 DAT_0068eab8[];
 
-extern void func_00209f00(void*);
+extern void func_00209f00(void* panel);
 extern void func_0020a800(void*);
 extern void func_0020ab30(void*);
-extern void pscModelSetPersonaSpriteId(void*, u16);
-extern void pscModelSetSuitSpriteId(void*, u32, u32);
-extern void pscModelSetSpriteScale(void*, const f32*);
-extern void pscModelSetSpritePosition(void*, const f32*);
-extern void pscModelSetPersonaSpriteLocked(void*);
-extern void pscModelSetPersonaSpriteRange(void*);
+extern void pscModelSetPersonaSpriteId(void* work, u16 value);
+extern void pscModelSetSuitSpriteId(void* work, u32 a, u32 b);
+extern void pscModelSetSpriteScale(void* work, const f32* value);
+extern void pscModelSetSpritePosition(void* work, const f32* value);
+extern void pscModelSetPersonaSpriteLocked(void* work);
+extern void pscModelSetPersonaSpriteRange(void* work);
 extern void* func_0020e710(u32);
-extern void gcPoseRegister(void*);
+extern void gcPoseRegister(void* node);
 extern void func_0024f210(void*, f32, u32, f32);
 extern void func_0024fd20(void*);
 extern void func_0024fd40(void*);
-extern void func_0024fd80(void*);
+extern void func_0024fd80(void* pose);
 extern void func_0024fdc0(void*);
 extern void func_0024fe20(void*);
 extern void func_002503f0(void*, u32, void*);
@@ -103,7 +103,7 @@ extern u8* DAT_007ce308;
 #include "h_pad.h"
 void sflScriptClearWork(void);
 void sflScriptDispatchCommands(void);
-void sflScriptAppendCommand(int param_1,const void* param_2);
+void sflScriptAppendCommand(int opcode,const void* parameters);
 
 static inline SflCardNode* sflCardNodeNext(SflCardNode* node)
 {

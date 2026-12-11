@@ -93,7 +93,7 @@ typedef struct FormationUpdateResult {
 } FormationUpdateResult;
 extern BtlPacket* btlPacketFindWaitingByUid(u64 uid, u64 mask);
 extern s32 btlTargetCanToggleRush(void);
-extern void mdlDraw(Model* param_1);
+extern void mdlDraw(Model* mdl);
 /* Old-style on purpose (measured): retail calls these two without narrowing or, for func_0045a430, without an argument; the prototypes in
  * y_timeLimit.h (char / u8 parameters) add the andi (Y_TimeLimit_SetPaused: btlTimeLimitSetPaused nd 19) and reject the no-argument call.
  * They stay under their address spelling: func_0045a430 is Y_TimeLimit_SetFrozen and func_0045af70 is Y_TimeLimit_SetPaused, and a

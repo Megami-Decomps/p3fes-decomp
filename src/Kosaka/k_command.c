@@ -61,7 +61,7 @@ static s32 sCmdTimeLimitFrame; // 007ce270
  * argument. The mt_scene definition uses the opposite source widths, so keep
  * this translation unit's original ABI declaration local.
  */
-extern void H_Pad_StartRumblePattern(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
+extern void H_Pad_StartRumblePattern(s16 duration, s16 intensity, s16 onFrames, s16 offFrames);
 extern KwlnTask* K_FldCamera_CreateRotationToHeadingTask(KwlnTask* parentTask, s32 duration, s32 heading);
 extern void fclMiscCancelActiveMessage(void);
 extern void fclMiscSetDoneFlag(void);
@@ -74,7 +74,7 @@ extern void btlRollPartyFatigue(void);
 extern void func_003b78b0(u16 resourceId, void* data, void* values);
 extern void K_FldShadow_SetRingRadius(KwlnTask* task, f32 value);
 extern void fclMiscSetBmdSource(BmdHeader* header);
-extern u32 fclMiscHasEntry(s32 arg0, s32 arg1);
+extern u32 fclMiscHasEntry(s32 slotIndex, s32 argA);
 static const RwV3d sKCommandAxis = { 0.0f, 1.0f, 0.0f }; // 00683670
 static const char sFldEnvSoundFiles[14][0x40] = // 0067f040
 {

@@ -14,7 +14,7 @@
 
 BtlPacket* btlEffectCreateCrossfadePacket(u16 type);
 
-BtlPacket* btlTargetCreateSpawnActionProcPacket(BtlAction*, u16, const char*);
+BtlPacket* btlTargetCreateSpawnActionProcPacket(BtlAction* action, u16 mode, const char* procedureName);
 
 BtlPacket* FUN_002dd690(u16 channel, const char* streamName);
 

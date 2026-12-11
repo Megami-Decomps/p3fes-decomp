@@ -131,7 +131,7 @@ extern long FUN_004c17f0(void* stream, void* buf, int size);
 extern long FUN_004c18b0();
 extern long func_004c1910();
 extern long FUN_004b6680(void* desc);
-extern f32 FUN_0052e9e8(f32 param_1);
+extern f32 FUN_0052e9e8(f32 value);
 void PrimInterpToMatrix(PrimRenderInstance* instance, const PrimInterpData* frame);
 void PrimInterpSlerp(PrimInterpData* out, const PrimInterpData* first,
                      PrimInterpData* second, f32 weight);
@@ -139,7 +139,7 @@ void PrimInterpByTime(PrimInterpData* out, const PrimInterpData* first,
                       PrimInterpData* second, f32 time);
 u32 PrimSerializeEntries(PrimAnimData* anim, void* stream);
 void* PrimDeserializeEntries(void* stream, PrimAnimData* anim);
-void PrimInterpDelta(void* param_1, void* param_2);
+void PrimInterpDelta(void* destination, void* source);
 typedef struct
 {
     f32 m00;

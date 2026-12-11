@@ -144,10 +144,10 @@ extern void FUN_004c31b0(f32, void *, void *, s32);
 
 
 
-extern void datPsModelGetAmbientColor(s32, u16, void *);
-extern void datPsModelGetDirectionalColor(s32, u16, void *);
+extern void datPsModelGetAmbientColor(s32 group, u16 personaId, void *outColor);
+extern void datPsModelGetDirectionalColor(s32 group, u16 personaId, void *outColor);
 
-extern s32 itfMesMngGetRowState(s32); /* lint: allow H011 -- fclMiscUpdateHandle's "< 0" test uses the full s32 return register. */
+extern s32 itfMesMngGetRowState(s32 windowIndex); /* lint: allow H011 -- fclMiscUpdateHandle's "< 0" test uses the full s32 return register. */
 
 
 
@@ -1684,7 +1684,7 @@ u32 psModelStartAnim(KwlnTask* task, u32 animId, u32 blendFrames, u32 flags)
     FclMiscEffectWork* work;
     u32 result;
     /* Retail passes the words untouched: no narrowing to mdlAnimSet's u16/s16 parameters (a floor of the prototype work). */
-    extern u32 mdlAnimSet(Model*, u32, u32, u32, u32);
+    extern u32 mdlAnimSet(Model* mdl, u32 slotIdx, u32 id, u32 blendFrameCount, u32 flags);
 
     work = kwlnTaskGetWorkData(task);
     if (work == NULL) {

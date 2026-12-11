@@ -16,8 +16,8 @@
 void bpTutClose(void);
 
 u32 H_Maestro_IsCutInLoaded(KwlnTask* task);
-u32 nmMesWindowCloseCurrent(s32 param_1);
-void nmMesWindowUpdateCurrent(s32 param_1);
+u32 nmMesWindowCloseCurrent(s32 release);
+void nmMesWindowUpdateCurrent(s32 release);
 
 
 

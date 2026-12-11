@@ -54,8 +54,8 @@ u16 MT_Scene_CreateResLightChar(u16 resId);
 u16 MT_Scene_CreateResLightNpc(u16 resId);
 u16 MT_Scene_CreateResModelFld(u16 resId, Model* mdl);
 void MT_Scene_DestroyRes(u16 resTypeId);
-u32 MT_Scene_SetResPaused(Resrc* param_1,int param_2);
-u32 MT_Scene_GetSegmentHeading(float *param_1,float *param_2,float *param_3,float *param_4);
+u32 MT_Scene_SetResPaused(Resrc* res,int enabled);
+u32 MT_Scene_GetSegmentHeading(float *start,float *end,float *directionOut,float *headingOut);
 
 /* Region call-cast macros */
 

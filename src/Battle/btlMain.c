@@ -80,13 +80,13 @@ typedef struct BtlMainTintFadeWork
 } BtlMainTintFadeWork;
 #define CONCAT13(a, b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
 u32 btlMainFieldColorFadePacketUpdate(void *workData);
-u32 btlMainUpdateFieldLightBlendPacket(void* param_1);
+u32 btlMainUpdateFieldLightBlendPacket(void* work);
 u32 btlMainUpdateColorWorkPacket(void* workData);
 u32 btlMainUpdateFadePacket(void* workData);
 u32 btlMainUpdateTintPacket(void* workData);
 u32 btlMainUpdateColorFadePacket(void* workData);
 u32 btlMainUpdateOtherUnitsFadeOutPacket(void* workData);
-u32 btlMainUpdateUnitFadeInPacket(void* param_1);
+u32 btlMainUpdateUnitFadeInPacket(void* work);
 void btlMainBlendCameraKeyFrames(BtlCameraKeyFrame* out, BtlCameraKeyFrame* first, BtlCameraKeyFrame* second, f32 weight);
 void btlMainEvalBezierPosition(BtlCameraCurve* curve, f32* outPos, f32 t);
 void btlMainEvalLinearPosition(BtlCameraCurve* curve, RwV3d* outPos, f32 t);
@@ -162,7 +162,7 @@ void btlBossOnUnitLoad();
 void btlOrderStop();
 u32 btlTargetRollShuffleTime();
 u32 btlCanReviveOnDefeat();
-void nmMesWindowOpenCurrent(void* param_1);
+void nmMesWindowOpenCurrent(void* message);
 void nmMesWindowRequestCurrentMessage();
 void nmMesWindowSetCurrentDefaultChoice();
 void nmMesWindowQueueCurrentChoice();
@@ -172,7 +172,7 @@ void FUN_0048d480(void* curve,s32 mode,f32 time,RwV3d* dst,void* aux);
 
 
 
-void btlSoundStopBgmFade(u16 param_1);
+void btlSoundStopBgmFade(u16 fadeDuration);
 void btlBossInitEncounter();
 u32 btlBossStart();
 u32 btlSoundIsRecordPlaying();

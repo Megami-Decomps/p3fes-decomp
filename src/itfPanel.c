@@ -49,7 +49,7 @@ extern u8 sItfPnlBandColorOrder[6];
 extern u8 sItfPnlQuadColorOrder[4];
 extern u32 gp0xffffb938;
 extern u32 gp0xffffb93c;
-extern void MT_Scene_SetNpcModelIconById(u16,u16);
+extern void MT_Scene_SetNpcModelIconById(u16 npcId,u16 value);
 
 /* Absolute callback addresses keep the render-state setup in one local pointer. */
 
@@ -58,8 +58,8 @@ extern void MT_Scene_SetNpcModelIconById(u16,u16);
 #endif
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
-void itfPnlDrawTriangleStrip(int,int,float,ItfMesVec2 *,u32,u32,
-                  s32);
+void itfPnlDrawTriangleStrip(int x,int y,float depth,ItfMesVec2 *points,u32 count,u32 rgba,
+                  s32 keepRenderState);
 void itfPnlNoop003ac590(s32 mode);
 extern const s32 sItfMesBorderInsetY[3];
 extern s16 fclBankManagerRequestBust(s32 id, s32 mask);

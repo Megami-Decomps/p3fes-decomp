@@ -56,7 +56,7 @@ typedef struct DatCalcEquipmentEffect
     u32 skillId;
     u8 tradeValue[4];
 } DatCalcEquipmentEffect;
-extern void scrSetFloatReturnVal(float);
+extern void scrSetFloatReturnVal(float retVal);
 
 
 

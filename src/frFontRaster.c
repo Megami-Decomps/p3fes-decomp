@@ -18,7 +18,7 @@ extern FrFontRasterCache *sFrFontRasterCache;
 #endif
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
-u32 frFontRasterFindEntry(u32 param_1,int param_2);
+u32 frFontRasterFindEntry(u32 key,int palette);
 u32 frFontRasterAllocEntry(u32 glyphIndex,u32 glyphData,u32 palette);
 void frFontRasterUploadGlyph(FrFontRasterEntry* entry,u8 *glyphData,int palette);
 

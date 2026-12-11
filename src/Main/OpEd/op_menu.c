@@ -10,8 +10,8 @@
 extern f32 sinf(f32 value);
 extern f32 cosf(f32 angle);
 
-void opMenuSelectItem(s32 param_1);
-void opMenuSelectSecondItem(s32 param_1);
+void opMenuSelectItem(s32 index);
+void opMenuSelectSecondItem(s32 index);
 void opMenuShowGameList(void);
 void opMenuStartEntrance(void);
 

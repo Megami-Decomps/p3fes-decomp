@@ -57,20 +57,20 @@ extern void sflCountFadeOut(void);
 extern void sflPselDraw(void);
 extern void sflPselShutdown(void);
 extern void sflScriptClearWork(void);
-extern void sflDataSetupLayoutPanel(void *);
-extern void sflDataSetupFramePanel(void *);
-extern void pscModelSetSuitSpriteId(void *, u32, u32);
-extern void func_0024fd80(void *);
-extern void pscModelSetSpriteScale(void *, const f32 *);
-extern void pscModelSetSpriteRotation(void *, const f32 *);
-extern void sflDataUpdatePanelModel(void *);
+extern void sflDataSetupLayoutPanel(void *work);
+extern void sflDataSetupFramePanel(void *work);
+extern void pscModelSetSuitSpriteId(void *work, u32 a, u32 b);
+extern void func_0024fd80(void *pose);
+extern void pscModelSetSpriteScale(void *work, const f32 *value);
+extern void pscModelSetSpriteRotation(void *work, const f32 *value);
+extern void sflDataUpdatePanelModel(void *model);
 extern void *sflResGetBaseSpriteData(void);
-extern void sflPselAddIncomingPersona(u16);
+extern void sflPselAddIncomingPersona(u16 personaId);
 extern void sflPselOpen(void);
 extern void sflResRequestBaseArchive(void);
 extern u32 gcResHasPendingRequests(void);
-extern void *sflResGetBaseDataFile(s32);
-extern void datSetMoney(u32);
+extern void *sflResGetBaseDataFile(s32 index);
+extern void datSetMoney(u32 money);
 extern u32 sflCardIsExiting(void);
 extern void sflResRequestTutorialArchive(void);
 /* Retail's calls in this unit (brfEvolvePartyPersona, brfGetPersonaLearnedSkillOrder, brfAddFriendExperience) hand datPersonaGetByPcId the caller's
@@ -80,7 +80,7 @@ extern void sflResRequestTutorialArchive(void);
  * not include datPersonaGetByPcId.h. */
 DatPersonaWork* datPersonaGetByPcId();
 void brRewardAdvanceState(void);
-void *brRootUpdateShuffleRootTask(KwlnTask *);
+void *brRootUpdateShuffleRootTask(KwlnTask *task);
 // Provisional name: never ran; the meaning of flags 0x1211..0x1219 (unnamed in g_flags.h) as 'equipment changed' rests on its single caller brfApplyEquipmentPresets (called when changedSlots != 0)
 // FUN_001f9d70
 void brfFlagEquipmentChanged(u32 pcId)

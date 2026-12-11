@@ -132,7 +132,7 @@ static const RwV3d sFusionPanelYawAxis = {0.0f, 1.0f, 0.0f};
 extern const RwV3d sFusionPanelSpinAxis;
 RwRGBA sFclCmbEffPanelColor; // 007cda6c: retail word 0xffffffff, opaque white
 extern FclCmbEffScript sFclCmbEffScripts[];
-extern void sdkSndStartStream(int, int, int, int);
+extern void sdkSndStartStream(int bank, int stream, int variant, int pan);
 
 // FUN_00417160
 KwlnTask *fclCmbEffCreate(const FclCombineSummary *init)

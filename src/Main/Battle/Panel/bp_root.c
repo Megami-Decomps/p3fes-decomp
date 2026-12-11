@@ -49,8 +49,8 @@ void bausUpdate(void);
 void biMainUpdate(void);
 void bausDraw(void);
 void bpcDrawEntries(void);
-void biSlotSetFirstValue(void*, u32);
-void biSlotSetSecondValue(void*, u32);
+void biSlotSetFirstValue(void* work, u32 value);
+void biSlotSetSecondValue(void* work, u32 value);
 void func_002453d0(s32);
 u32 bcmIsAllOutAttackRequested(void);
 u32 bcmIsWaitRequested(void);
@@ -70,8 +70,8 @@ u16 bcmGetSelectedSkillId(void);
 u16 bcmGetSelectedItemId(void);
 u16 bcmGetSelectedPersonaId(void);
 
-void datSetAiTactic(s16, s16);
-const char* datGetItemName(s16, s16);
+void datSetAiTactic(s16 pcId, s16 aiTacticId);
+const char* datGetItemName(s16 id, s16 rank);
 
 void bcmBeginCommandInput(void);
 void bcmEndCommandInput(void);
@@ -95,16 +95,16 @@ void bcmUpdate(void);
 
 static KwlnTask* sBtlPanelTask; // 007ce2e4
 
-void* bpRootUpdateBattlePanelTask(KwlnTask*);
-void* bpRootUpdateBattlePanelDrawTask(KwlnTask*);
-void bcmInit(void*);
-void biMainInit(void*);
-void bpDialogInit(void*);
+void* bpRootUpdateBattlePanelTask(KwlnTask* task);
+void* bpRootUpdateBattlePanelDrawTask(KwlnTask* task);
+void bcmInit(void* work);
+void biMainInit(void* work);
+void bpDialogInit(void* work);
 void FUN_00266eb0(void*);
-void bpSelectInit(void*);
+void bpSelectInit(void* work);
 void bppMainEnable(void);
 void bpRushSetup(void);
-void bpRootDestroyTask(KwlnTask*);
+void bpRootDestroyTask(KwlnTask* btlPanelTask);
 /* Creates the 'battle panel' task (priority 10) and its 'battle panel draw' child (0x106f) around one BpRootWork
  * (0x35030 bytes).
  * Initialises every battle UI module in order: baus, bcm, bpp (party panels), bsa (analysis), bse, bp_res, bi, bpc

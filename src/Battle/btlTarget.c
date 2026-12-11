@@ -43,12 +43,12 @@
 extern u16 btlTargetSelectionCollectForSkill(BtlAction* action, BtlTarget* target,
                          u16 commandId, u32 flags);
 extern f32 FUN_004c6af0(f32*);
-extern f32 FUN_0052e9e8(f32);
-extern f32 FUN_0052ea18(f32, f32);
+extern f32 FUN_0052e9e8(f32 value);
+extern f32 FUN_0052ea18(f32 x, f32 y);
 typedef s32 (*BtlTargetEffectFn)(BtlAction*, s32, s32, s32);
 extern u8* gBtlShuffleChances;
 /* Private helper; every caller is in this file. */
-static s32 btlTargetCrossSign(const float *param_1, const float *param_2, const float *param_3);
+static s32 btlTargetCrossSign(const float *first, const float *second, const float *point);
 typedef u8 undefined1;
 typedef u8 byte;
 typedef void (*code)();

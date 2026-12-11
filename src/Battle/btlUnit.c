@@ -98,7 +98,7 @@ typedef struct BtlUnitPacketBackstep
 } BtlUnitPacketBackstep;
 
 void btlPacketResetUnit(BtlUnit* unit);
-u32 btlBossGetUnitPositionOverride(BtlUnit* unit, RwV3d* param_2);
+u32 btlBossGetUnitPositionOverride(BtlUnit* unit, RwV3d* target);
 s16 btlUnitGetModelAnimFrameCount(BtlUnit* unit, u16 id, f32 scale);
 s16 btlUnitGetAnimIndex(BtlUnit* unit, u16 id);
 f32 func_0052ea18(f32 x, f32 z);

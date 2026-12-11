@@ -26,19 +26,19 @@ void FUN_0039f2a0(void);
 void FUN_0039f350(void);
 void FUN_003a3060(s32 stream);
 
-extern u8 *comuGetEventPlaceName(u32 param_1);
-extern u8 *comuDataGetUltimatePersonaName(int param_1);
+extern u8 *comuGetEventPlaceName(u32 placeId);
+extern u8 *comuDataGetUltimatePersonaName(int socialLink);
 void itfMesMngSetRowState(s32 stream, s32 enable);
 void itfMesMngCloseWindow(s32 stream);
 void itfMesMngReleaseRowText(s32 stream, s32 enable);
 void itfMesMngClearFlagBits(s32 stream, u32 mask);
-extern u8 *comuGetLinkTitle(int param_1);
+extern u8 *comuGetLinkTitle(int socialLink);
 extern u8 *h_campGetSocialLinkTitle(s32 socialLink, s32 rank);
 extern s8 FUN_0016dba0(s16 param_1);
-extern u32 itfMesMngGetRecordCount(int param_1);
+extern u32 itfMesMngGetRecordCount(int windowIndex);
 extern void itfMesMngSetVariable(); // unprototyped in retail callers (arguments keep their own widths)
 extern s8 datGetSocialLinkLevel(s16 socialLink);
-extern u32 itfMesMngGetRecordKind(int param_1, int param_2);
+extern u32 itfMesMngGetRecordKind(int windowIndex, int recordIndex);
 
 #ifndef CONCAT44
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))

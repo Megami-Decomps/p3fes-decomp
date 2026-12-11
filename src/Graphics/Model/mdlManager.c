@@ -106,7 +106,7 @@ extern void FUN_004932c0(u32 object, u32 arg1, u32 arg2);
 /* Removing this loses FUN_00311310 (MATCH nd0 -> MISMATCH nd178) - measured W161. */
 
 extern s32 FUN_0048a2a0(s32 object, s32 hierarchy);
-u64 RpClumpForAllAtomics(void *param_1,void *param_2,void *param_3);
+u64 RpClumpForAllAtomics(void *param_1,void *callback,void *param_3);
 typedef int (*code)(...);
 #define CONCAT44(hi, lo) ((((u64)(hi)) << 32) | (u32)(lo))
 #define CONCAT11(hi, lo) ((u16)((((u16)(u8)(hi)) << 8) | (u8)(lo)))
@@ -122,7 +122,7 @@ int mdlAppendUniqueListEntry(int entry, void* listData);
 void* mdlForEachAtomicListEntry(void* atomic, void* data);
 void* mdlAnimLoopRewind(void* interpolator, u16* control);
 RtAnimInterpolator* mdlAnimLoopCallback(RtAnimInterpolator* animation, void* control);
-const char* mdlGetMaterialNameUserData(void* param_1);
+const char* mdlGetMaterialNameUserData(void* material);
 void* mdlSetupMatFXMaterials(void* atomic, void* data);
 void* mdlFindFrameById(void* object, void* data);
 int mdlComputeAttachMatrix(void* destination, void* tableData, u32 attachmentId, void* clumpData);
@@ -130,8 +130,8 @@ void* mdlEnsureAtomicMatColors(void* atomic, void* data);
 void* mdlMatColorScaleCallback(void* atomic, void* context);
 void mdlClumpApplyMatColorScale(RpClump* clump, const RwRGBA* color, u16 flags);
 u32 mdlMatColorUncoloredCallback(void* atomic, u32* uncolored);
-void* mdlDoubleAtomicEntryW(void* param_1);
-u32 mdlStreamParseChunks(Model* param_1);
+void* mdlDoubleAtomicEntryW(void* atomic);
+u32 mdlStreamParseChunks(Model* mdl);
 u32 mdlStreamPollRequests(Model* mdl);
 /* ---- plausible declarations ---- */
 

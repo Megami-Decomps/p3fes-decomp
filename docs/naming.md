@@ -655,6 +655,41 @@ family is recognised), keeping every hand-written reason for names that stay
 
 Write one file's reasons per commit so a reviewer can diff the module.
 
+### Review dossiers and verdict rows (`tools/review_dossier.py`)
+
+The upstream-map names nobody has reviewed (`prov_upstream_unreviewed`) and the names a review found wrong (`prov_known_wrong`) are settled by
+a reviewer's verdict row in `config/name_reviewed.txt`. `tools/review_dossier.py` collects what the verdict rests on and writes the rows:
+
+```sh
+python tools/review_dossier.py list    --set upstream-unreviewed                      # counts per group and file
+python tools/review_dossier.py list    --set upstream-unreviewed --group field --template --lane r5u1 > verdicts.tsv
+python tools/review_dossier.py show    --set known-wrong                              # the dossiers (add --body 30, --format md|json)
+python tools/review_dossier.py show    --set upstream-unreviewed --group battle --split 2/3 --no-prior
+python tools/review_dossier.py verdict verdicts.tsv --dry-run                         # validate, print the rows
+python tools/review_dossier.py verdict verdicts.tsv --plan-out plan.json              # append the rows, write rename.py entries
+```
+
+A dossier per name: registry class and evidence, every ledger row, the signature and header comment, callees and callers with their class and
+verdict (source references; with the retail ELF also the callers the retail bytes show and the task callbacks it registers), the C and
+retail strings, the struct fields and globals the body names, the first lines of the body, the Persona 4 twin pair(s) of
+`build/grandfathered_twins.json` (P4 name in the map and in the definition, whether the pair is one-to-one, whether the P4 name shares a
+word with ours, the P4 C body), the function-run profiles of every `profile.tsv` under <worktree> (routes, flips, calls, class,
+best context; a name in none of them "never ran", a lower bound because a static helper inlined into its caller has no counter), a table of
+where each word of the name is witnessed (unit file, callee, caller, string, field, P4 name; `NOT WITNESSED` is a prompt, not a finding),
+the neighbouring names of the same file and, last, the rows of the earlier proposals and reviews that cite the address (`--no-prior` hides
+them so the reviewer forms his own reading first). Everything is a lookup: the dossier lists what a reviewer can cite and never says right
+or wrong. The P4 checkout is `P3_P4_ROOT`, the retail ELF `P3_RETAIL_ELF`, the twin map `--twins`; a missing one shows as "not available".
+
+`verdict` reads a TSV (`name verdict confidence lane [new] [evidence] [why] [unsure] [missing]`, header optional) and appends
+`name addr verdict confidence lane [-> new (evidence)]` rows. It refuses an unknown or placeholder name, a verdict outside
+`right/partly/wrong/unverifiable`, a confidence outside `high/medium/low`, `right` with `low` (that is `unverifiable`), a verdict on a
+`provisional` name (promote or rename it with tools/provisional.py / tools/rename.py), a missing or short evidence statement, and a repeated
+name; a row that repeats the last ledger row is skipped. `--plan-out` turns a `wrong`/`partly` row with a `new` name into a `tools/rename.py`
+plan entry (HIGH: class inferred, reason = the evidence; MEDIUM: class provisional with the `why` / `unsure` / `missing` columns) and checks it
+with `rename.load_plan`. A `wrong` row keeps its name in `prov_known_wrong` until the rename lands; a `right` row takes an upstream-map name
+off `prov_upstream_unreviewed`. Parallel reviewers each keep their own verdict TSV: one run of `verdict` per TSV on the merged tree (or the
+ledger tails merged by hand) avoids a conflict in the append-only ledger.
+
 ## Workflow
 
 1. `python tools/name_audit.py --write` after adding or renaming functions, so the new

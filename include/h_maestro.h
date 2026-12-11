@@ -176,7 +176,7 @@ u32 uttmxIsCutInLoaded(KwlnTask* task);
 u32 uttmxStartCutIn(KwlnTask* task);
 u32 uttmxAdvanceCutInFrame(KwlnTask* task);
 void uttmxSetCutInRuntimeResource(KwlnTask* task, s32 index, void* resource);
-void uttmxSetCutInColorOffset(KwlnTask* task, s16 index, s16 param_3, s16 param_4, s16 param_5);
+void uttmxSetCutInColorOffset(KwlnTask* task, s16 index, s16 redOffset, s16 greenOffset, s16 blueOffset);
 void uttmxFitUvToBounds(void* work, s32 sourceIndex, s32 destinationIndex);
 void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task);
 void H_Maestro_DestroyCutInPlayerTask(KwlnTask* task);
@@ -220,7 +220,7 @@ KwlnTask* H_Maestro_CreateTask(KwlnTask* parent, u32 priority, const char* path)
 void H_Maestro_SetAlphaMult(KwlnTask* hmaestroTask, f32 alphaMult);
 void H_Maestro_RequestDraw(KwlnTask* hmaestroTask);
 void H_Maestro_SetShouldLoop(KwlnTask* hmaestroTask, u32 shouldLoop);
-void H_Maestro_SetHoldAtEnd(KwlnTask* hmaestroTask, u32 param_2);
+void H_Maestro_SetHoldAtEnd(KwlnTask* hmaestroTask, u32 value);
 
 /* Head of the doubly linked list of render nodes (h_cutin appends, frees and walks it) */
 extern MaestroRenderNode* gMaestroRenderList; // 007cdf3c

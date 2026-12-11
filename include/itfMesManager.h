@@ -223,7 +223,7 @@ extern ItfMesManager gItfMesManager;
 extern MaestroBlobNode* gItfMesWindowSprites; /* the message window sprite pack, loaded by fmGslCont.c */
 
 extern BmdHeader* gBtlMessageBmd;
-void itfMesMngChangeWindowType(s32 mesHandleIdx, s32 type, u32 param_3);
+void itfMesMngChangeWindowType(s32 mesHandleIdx, s32 type, u32 alpha);
 
 u32 itfMesCmdWindowShowMessage(void);
 u32 itfMesCmdWindowShowPopup(void);

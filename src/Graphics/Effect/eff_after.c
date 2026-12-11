@@ -58,7 +58,7 @@ typedef struct RuntimeSurfaceQueue
     RwV3d* vectors[2];    // 0x10. Sampled positions and normals
     RwV3d* offsets[2][2]; // 0x18. Per vector set, the two offset rings
 } RuntimeSurfaceQueue;
-extern void effAfterQueueSectionOffsets(RuntimeSurfaceQueue* queue, s32 param2);
+extern void effAfterQueueSectionOffsets(RuntimeSurfaceQueue* queue, s32 section);
 extern void func_001ed0f0(const RuntimeWork* work, s32 channel, f32 amount,
                           RwRGBA* output);
 /* Allocates the sampled path storage of one trail: three vector arrays and a matrix in one block, with columnCount /

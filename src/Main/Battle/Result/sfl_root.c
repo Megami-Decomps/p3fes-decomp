@@ -47,25 +47,25 @@ extern void sflPselUpdate(void);
 extern u32 sflCountIsActive(void);
 extern void sflCountFadeOut(void);
 extern SflCardNode *sflCardGetCurrentNode(void);
-extern void nmMesWindowUpdateCurrent(s32);
-extern u32 nmMesWindowCloseCurrent(s32);
+extern void nmMesWindowUpdateCurrent(s32 release);
+extern u32 nmMesWindowCloseCurrent(s32 release);
 
 extern void sflCardDraw(void);
 extern void sflPselDraw(void);
 extern void sflPselShutdown(void);
 extern void sflScriptClearWork(void);
 
-extern void pscModelSetSpriteScale(void *, const f32 *);
-extern void pscModelSetSpriteRotation(void *, const f32 *);
+extern void pscModelSetSpriteScale(void *work, const f32 *value);
+extern void pscModelSetSpriteRotation(void *work, const f32 *value);
 extern void *sflResGetBaseSpriteData(void);
-extern void sflPselAddIncomingPersona(u16);
+extern void sflPselAddIncomingPersona(u16 personaId);
 extern void sflPselOpen(void);
 extern void sflResRequestBaseArchive(void);
-extern void *sflResGetBaseDataFile(s32);
-extern void datSetMoney(u32);
+extern void *sflResGetBaseDataFile(s32 index);
+extern void datSetMoney(u32 money);
 // Retail calls the window value setter here with an unsigned value (the shared prototype in nmCmdList.h takes s32 and loads it in another order).
 extern u32 func_003c7c20(s32, u32, u32);
-extern void sdkSndStartStream(s32, s32, s32, s32);
+extern void sdkSndStartStream(s32 bank, s32 stream, s32 variant, s32 pan);
 static const char *const sSflSuitNames[4] = // 00684610
 {
     "Sword",
@@ -76,7 +76,7 @@ static const char *const sSflSuitNames[4] = // 00684610
 extern void sflResRequestTutorialArchive(void);
 
 
-void *brRootUpdateShuffleRootTask(KwlnTask *);
+void *brRootUpdateShuffleRootTask(KwlnTask *task);
 
 /* Retail 0x1f13f0-0x1f1a64: level-up propagation, hero/party EXP, and
  * newly learned-skill collection. */

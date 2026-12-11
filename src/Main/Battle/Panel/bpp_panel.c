@@ -10,15 +10,15 @@
 #include "libm.h"
 #include "libc.h"
 
-void bppPanelAnimateParameterLayout(BppPanelWork*);
-void bppPanelSetDigits(BppDigit*, u32);
-void bppPanelSetGaugeFill(BppGaugeQuad*, BppFrame*, f32);
-u32 bppPanelGetConditionFrame(u32);
+void bppPanelAnimateParameterLayout(BppPanelWork* work);
+void bppPanelSetDigits(BppDigit* digits, u32 value);
+void bppPanelSetGaugeFill(BppGaugeQuad* quad, BppFrame* frame, f32 scale);
+u32 bppPanelGetConditionFrame(u32 command);
 void bppPanelLayoutDigits(BppDigit* digits, u32 value, const f32* origin);
 
 
 extern s32 sprintf(char* buffer, const char* format, ...);
-void bppPanelBuildParameterLayout(BppPanelWork*);
+void bppPanelBuildParameterLayout(BppPanelWork* work);
 
 
 

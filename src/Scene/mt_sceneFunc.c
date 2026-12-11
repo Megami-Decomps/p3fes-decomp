@@ -131,26 +131,26 @@ extern f64 FUN_00530da0(f32 value);
 
 // Note: MT_SceneFunc_LoadIconEffects keeps an absolute table base in retail.
 
-u32 MT_Scene_SetResActive(Resrc* param_1,int param_2);
+u32 MT_Scene_SetResActive(Resrc* res,int enabled);
 void MT_Scene_UpdateRes(Resrc* res);
 u32 MT_Scene_GetFloorMaterial(const RwV3d* position);
 u32 MT_Scene_SetModelIcon(Resrc* res, u32 iconIndex);
-u32 MT_Scene_SetModelIconById(u16 param_1,u32 param_2);
+u32 MT_Scene_SetModelIconById(u16 resTypeId,u32 iconIndex);
 u32 MT_Scene_SetResRenderTexShadowMode(Resrc* res, int enable);
-u32 MT_Scene_SetResRenderTexShadowModeById(u16 param_1,int param_2);
+u32 MT_Scene_SetResRenderTexShadowModeById(u16 resTypeId,int enable);
 void MT_Scene_UnlinkCameraRes(u16 resId);
 
 void MT_Scene_GetCameraResPosition(RwV3d* outVec, ResrcType07* anchor, f32 scale);
-void MT_Scene_WrapObjectAngles(int param_1);
-void MT_Scene_GetAngleDelta(float *param_1,float *param_2,float *param_3);
-extern void MT_Scene_GetAngleDelta(float *param_1, float *param_2, float *param_3);
-void MT_Scene_GetDirectionYaw(const float *param_1,float *param_2);
+void MT_Scene_WrapObjectAngles(int object);
+void MT_Scene_GetAngleDelta(float *from,float *to,float *deltaOut);
+extern void MT_Scene_GetAngleDelta(float *from, float *to, float *deltaOut);
+void MT_Scene_GetDirectionYaw(const float *direction,float *angles);
 void MT_Scene_SampleCurve(ScenePathSample* path, float t, float* out);
-float MT_Scene_EvalEasing(u32 param_3,float param_1,float param_2);
-float MT_Scene_GetCurveSegmentLength(float param_1,float param_2,float *param_3,float *param_4,
-                  float *param_5,float *param_6,float *param_7);
+float MT_Scene_EvalEasing(u32 easeMode,float length,float elapsed);
+float MT_Scene_GetCurveSegmentLength(float t0,float t1,float *cx,float *cy,
+                  float *cz,float *start,float *end);
 float MT_Scene_GetCurveLength(ScenePath* path);
-float MT_Scene_SamplePath(char *param_1,float param_2,float param_3,float *param_4,float *param_5);
+float MT_Scene_SamplePath(char *pathData,float elapsedDistance,float totalDistance,float *position,float *rotation);
 /* Retail call: MT_Scene_ChangeResMotion + 0x160. */
 // Retail animation helpers use the model/slot/id widths directly.
 /* Retail calls: FUN_003bc220 + 0x1e8, + 0x494. */

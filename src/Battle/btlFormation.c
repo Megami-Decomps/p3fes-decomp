@@ -87,7 +87,7 @@ typedef struct FormationUpdateResult {
   u16 value3;
   u32 value4;
 } FormationUpdateResult;
-extern void mdlDraw(Model* param_1);
+extern void mdlDraw(Model* mdl);
 extern char* strcpy(char* destination, const char* source);
 extern u32 strlen(const char* string);
 extern RwMatrix gBtlFormationDrawMatrix;

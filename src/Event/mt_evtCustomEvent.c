@@ -58,7 +58,7 @@ extern u32 FUN_003b5d10();
 // only compared with 0/1, so the call keeps the shape retail has.
 u32 Comu_FindHidukeMessage(u32 fieldNo, u32 areaNo, u32 resourceNo, u32 unitNo);
 s16 FUN_0016dd40(void);
-u32 datIsSocialLinkIdValid(s16);
+u32 datIsSocialLinkIdValid(s16 socialLink);
 u32 datHeroOwnsItem(s32 id);
 void datGiveItem(u16 id);
 u32 datHasRoomForItem(u16 id);
@@ -106,7 +106,7 @@ static const char* const sPersonaVoiceMore = "> It seems further power lies hidd
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
 int evtCustomEventHiruSasoiMessageIndex(int kind,int index);
-extern int evtCustomEventHiruSasoiMessageIndex(int param_1,int param_2);
+extern int evtCustomEventHiruSasoiMessageIndex(int messageSet,int comuId);
 void evtCustomEventDestroyHiruSasoiTask(KwlnTask* task);
 void* evtCustomEventUpdateBasho2SasoiTask(KwlnTask* task);
 void evtCustomEventDestroyBasho2SasoiTask(KwlnTask* task);

@@ -49,7 +49,7 @@ void* comuTimerStepAsaCheckHidukeDue(KwlnTask* task);
 void* comuTimerStepAsaSchoolDay(KwlnTask* task);
 void* comuTimerStepEnterYourRoom(KwlnTask* task);
 void* comuTimerStepGogoHoliday(KwlnTask* task);
-u32 comuTimerFindClassEvent(u32 *,u32 *,u32 *);
+u32 comuTimerFindClassEvent(u32 *eventId,u32 *eventArg1,u32 *eventArg2);
 void* comuTimerStepClass(KwlnTask* task);
 void* comuTimerStepHiruSasoi(KwlnTask* task);
 void* comuTimerStepHiruyasumiEntry(KwlnTask* task);

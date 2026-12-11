@@ -358,7 +358,7 @@ typedef unsigned long ulong;
 extern s32* gDatItemTblRecords28;
 extern u8* gDatItemTblRecords16;
 static HCdvd* sItemTblRequest; // 007cdfe8
-void datPsModelGetRecord(u16, u16, void*) __attribute__((aligned(16)));
+void datPsModelGetRecord(u16 group, u16 personaId, void* outRecord) __attribute__((aligned(16)));
 void datPsModelLoadTable(void) __attribute__((aligned(16)));
 
 static inline u8 datGetLevel_impl(s16 pcId)
@@ -971,7 +971,7 @@ u16 datGetOldFatigueCounter(s16 pcId)
 // FUN_0016ca90
 void datAddFatigueCounter(s16 pcId, s16 delta)
 {
-    extern void datSetFatigueCounter(s16, s16);
+    extern void datSetFatigueCounter(s16 pcId, s16 fatigueCounter);
     u16 rawFatigueCounter;
     s32 fatigueCounter;
     s32 oldFatigueCounter;
@@ -1309,7 +1309,7 @@ void datSetPhysicalCondition(s16 pcId, u16 physicalCondition)
 
     if (currentPhysicalCondition == PHYSICAL_CONDITION_TIRED && physicalCondition != PHYSICAL_CONDITION_TIRED)
     {
-        extern void datSetFatigueCounter(s16, s16);
+        extern void datSetFatigueCounter(s16 pcId, s16 fatigueCounter);
         if (IS_HERO(pcId))
         {
             oldFatigueCounter = gGlobalWork.heroStatus.physicalState.oldFatigueCounter;

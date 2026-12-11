@@ -77,7 +77,7 @@ extern u16 datUnitUpdatePcFatigue(DatUnitGenusBase* genus);
 
 
 extern s32 K_Support_GetWalkAnimId(s32 charId);
-extern void sdkSndStartStream(s32 arg1, s16 arg2, s32 arg3, s16 arg4);
+extern void sdkSndStartStream(s32 bank, s16 stream, s32 variant, s16 pan);
 static const RwV3d sKFootstepDir = { 0.0f, 1.0f, 0.0f }; // 00683bb8
 void K_Support_ProjectFieldIcon(KwlnTask* task, const RwV3d* worldPos);
 static u32 sFootstepCounters[RESRC_ID_MASK + 1]; // 00875a50: per resource id, the footstep sound variant counter

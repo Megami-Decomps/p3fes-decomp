@@ -144,11 +144,11 @@ struct BtlFormationState* btlBossGetPersonaFormation(struct BtlAction* action);
 
 u32 btlFormationIsReady(void* workData);
 
-BtlPacket* btlFormationCreateResetPacket(s32 param_1, u32 flags);
+BtlPacket* btlFormationCreateResetPacket(s32 genusMask, u32 flags);
 f32 btlFormationGetScale(BtlUnit* unit);
 struct BtlFormationDescriptor;
 u32 btlFormationGetFlags(struct BtlFormationDescriptor* record);
-BtlPacket* btlFormationCreateReformPacket(s32 param_1);
+BtlPacket* btlFormationCreateReformPacket(s32 flags);
 
 void btlFormationCountEnemySizes(u16* counts);
 u16 btlFormationFindEntryIndex(u16* counts);

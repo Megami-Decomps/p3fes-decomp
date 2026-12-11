@@ -35,7 +35,7 @@ typedef char *va_list;
 #define va_start(ap,last) (ap = ((va_list)__builtin_next_arg(last) - (__builtin_args_info(2) >= 8 ? 0 : (8 - __builtin_args_info(2)) * 8)))
 #define va_end(ap) ((void)0)
 extern void vsprintf(u8 *text,const char *format,va_list args);
-extern u32 FUN_00530da0(float);
+extern u32 FUN_00530da0(float value);
 // Draws one formatted menu line: screen position, layer depth, colour and text.
 extern void FUN_001050e0(RwV2d position, f32 depth, RwRGBA color, u8 *text);
 /* One entry of the weighted-pick table at 0x9589e0: the ticket range
@@ -54,8 +54,8 @@ extern MtEvtWeightEntry sEvtWeightedPickEntries[];
 extern EvtChildNode gEvtEaseClipboard; // the child copied by evtEaseClipboardCopy
 extern EvtRecordTable gEvtChildTemplateTable[];
 extern void FUN_00359380(f32 param_1,void *param_2,int param_3);
-extern int mdlFileDecodePcModelId(u16 param_1,u16 param_2,u32 *param_3,int *param_4);
-extern u32 MT_Scene_SetResActive(int param_1,int param_2);
+extern int mdlFileDecodePcModelId(u16 type,u16 id,u32 *category,int *variant);
+extern u32 MT_Scene_SetResActive(int param_1,int enabled);
 // Provisional name: it duplicates EvtLightBurst.count; the release uses the global, so it is a last-created count, not a per-burst one; "LightBurst" is itself a provisional (editor-only) name
 extern u32 sEvtLightBurstRowCount;
 extern u32 gEvtEaseClipboardKind;

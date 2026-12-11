@@ -169,7 +169,7 @@ NmNode *nmListCursorToHead(NmContext *ctx, NmList *list);
 void* nmSeqGetExtra();
 NmNode* nmCmdListGetConfirmed(NmContext* ctx);
 void nmCmdListRequestCloseAndFinish(NmContext* ctx);
-void nmMesWindowQueueCurrentChoice(s32);
+void nmMesWindowQueueCurrentChoice(s32 string);
 
 NmContext* fclCombineGetContext(void);
 
@@ -178,7 +178,7 @@ NmContext* fclCombineGetContext(void);
 
 /* ABI reorder retained: 003dc2d0 nd574->534, 003dd260 nd911->901, 003dca10 MATCH. */
 /* ABI reorder retained: 003dfae0 alias-only nd501->462. */
-byte datGetLevel(s16);
+byte datGetLevel(s16 pcId);
 /* The fusion list has a separate GP format at 007CD798. */
 static char sFclFusionLevelFormat[4] = "%d";
 static char fclShopTaskName[] = "fclShop";

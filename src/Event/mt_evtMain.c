@@ -261,7 +261,7 @@ typedef struct MtEvtMain {
 } MtEvtMain;
 
 void evtUnitUpdateMotionChange(u32 frame, Resrc* resource, EvtNode* node, EvtEventWork* work, u32 unused);
-void evtMainUpdateUnitMotions(u32 param_1, EvtEventWork* work);
+void evtMainUpdateUnitMotions(u32 frame, EvtEventWork* work);
 void evtMenuClearSlots(void);
 void evtFormatMemoryTotal(EvtEventWork* work);
 

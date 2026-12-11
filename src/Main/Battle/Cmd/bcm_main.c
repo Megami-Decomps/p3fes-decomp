@@ -56,19 +56,19 @@ u32 bcmIsSkillUsableInBattle(u32 id);
 void func_00208570(void* descriptor);
 void bcmDestroyCommandResources(void);
 u32 bcmIsItemUsable(u32 id);
-void datSetAiTactic(s16, s16);
+void datSetAiTactic(s16 pcId, s16 aiTacticId);
 int printf(const char*, ...);
 void bcmPanelDestroy(void);
-void bcmPanelOpen(u32);
-void bcmStoreOwnedResource(FrFontLineLayout*);
-void func_00208570(void*);
+void bcmPanelOpen(u32 selection);
+void bcmStoreOwnedResource(FrFontLineLayout* value);
+void func_00208570(void* descriptor);
 static const char *sBcmLabelRequestHelp = "Request Help"; // 007cc418
 static const char *sBcmLabelAllMembers = "All Members"; // 007cc414
 static const char *sBcmLabelSupport = "Support"; // 007cc410
-const char* datGetItemName(s16, s16);
-void bpRootShowRoundUpDialog(u32);
+const char* datGetItemName(s16 id, s16 rank);
+void bpRootShowRoundUpDialog(u32 id);
 void bppMainEnable(void);
-void bpcAddSelectedUnit(u32 param_1);
+void bpcAddSelectedUnit(u32 unitId);
 void bpResUpdate(void);
 u32 bpResIsLoading(void);
 void bppMainUpdate(void);
@@ -109,7 +109,7 @@ u32 bcmIsInputLocked(void);
 void bcmCheckSkillCommandUsable(void);
 void bcmCreateSkillList(void);
 void bcmConfirmSkill(void);
-void itfMesMngDestroyHandle(s32);
+void itfMesMngDestroyHandle(s32 mesHandleIdx);
 void bcmPanelClose(void);
 void bcmRefreshCommandWheel(void);
 void bcmCreateSkillRowTexts(void);

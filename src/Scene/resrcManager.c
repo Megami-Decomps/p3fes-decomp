@@ -321,11 +321,11 @@ u16 MT_Scene_CreateResLightChar(u16 resId);
 u16 MT_Scene_CreateResLightNpc(u16 resId);
 u16 MT_Scene_CreateResModelFld(u16 resId, Model* mdl);
 void FUN_003b55d0(u32 index,RwV4d *color);
-u32 FUN_003b5620(int param_1,int param_2);
-void MT_Scene_SetResScale(u64 param_1,RwV3d *param_2);
-u32 MT_Scene_SetResPaused(Resrc* param_1,int param_2);
-u32 MT_Scene_GetSegmentHeading(float *param_1,float *param_2,float *param_3,float *param_4);
-u32 MT_Scene_GetSegmentHeadingAngle(float *param_1,float *param_2,float *param_3);
+u32 FUN_003b5620(int majorId,int minorId);
+void MT_Scene_SetResScale(u64 resId,RwV3d *scale);
+u32 MT_Scene_SetResPaused(Resrc* res,int enabled);
+u32 MT_Scene_GetSegmentHeading(float *start,float *end,float *directionOut,float *headingOut);
+u32 MT_Scene_GetSegmentHeadingAngle(float *start,float *end,float *headingOutput);
 
 /* Region call-cast macros */
 

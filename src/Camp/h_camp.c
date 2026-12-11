@@ -95,7 +95,7 @@ typedef int bool;
 extern void h_campDrawSpriteNumber(void* atlas, s32 baseTile, CampVec2 position, s32 depth, u8 red, u8 green, u8 blue, s32 alpha, s32 value, s32 digits);
 extern void* datGetSkillCardRecord(s16 itemId);
 extern u8 datPersonaSetEquippedHeroPersona(s16 heroPersonaIdx);
-extern KwlnTask* h_campFrStatusCreateFrStatusFlashDrawTask(KwlnTask*, u32);
+extern KwlnTask* h_campFrStatusCreateFrStatusFlashDrawTask(KwlnTask* parent, u32 priority);
 extern s32 h_campFrStatusIsFlashDrawLoaded(KwlnTask* task);
 extern u32 FUN_0012ac60(f32, RwV2d, void*, s32);
 extern u32 FUN_0012a560(f32, RwV2d, void*, s32);
@@ -4252,8 +4252,8 @@ void* h_campUpdatePanelTransition(KwlnTask* task)
     return NULL;
 }
 void h_campStatusDrawRankValue(CampVec2 position, f32 scale, s32 row, s32 value, s32 extra, s32 alpha);
-void* h_campStatusUpdatePcStatusRootTask(KwlnTask*);
-void* h_campStatusUpdatePersonaDrawTask(KwlnTask*);
+void* h_campStatusUpdatePcStatusRootTask(KwlnTask* task);
+void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task);
 /* Fade XY order: h_campStatusDrawSp nd637/1020B -> nd591/1024B. */
 
 extern void h_campPersonaDispCtlSetPersona(KwlnTask* task, u32 personaId, u32 tint);

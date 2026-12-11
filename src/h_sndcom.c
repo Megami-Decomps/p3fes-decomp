@@ -16,7 +16,7 @@
 
 
 extern void H_Maestro_Rewind(KwlnTask* hmaestroTask);
-extern void* RwStreamClose(RwStream* stream, void* param_2);
+extern void* RwStreamClose(RwStream* stream, void* data);
 extern void FUN_004d5e90(void);
 
 /* Rt2dMaestro, partial: only the animation pointer is read here. */

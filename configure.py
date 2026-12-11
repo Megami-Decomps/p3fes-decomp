@@ -254,6 +254,8 @@ def write_ninja(args, build, units: list[Path], picked: list[Path]) -> bool:
         "lint": (f"{py} tools/decomp_lint.py --severity error", "decomp lint gate (error tier)", []),
         "readability": (f"{py} tools/readability.py --gate",
                         "readability ratchet (no count of tools/readability.py above config/readability_baseline.json; needs python clang)", []),
+        "protonames": (f"{py} tools/proto_names.py lint --gate",
+                       "parameter-name gate (no declaration lacks a name another declaration has; no new disagreement; needs python clang)", []),
         "test": (f"{py} -m unittest discover -s tests", "unit tests", []),
     }
     if plan is not None:

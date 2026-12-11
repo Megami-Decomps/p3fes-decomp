@@ -26,7 +26,7 @@ extern void pscModelSetPersonaSpriteId(void* panel, u16 id);
 #include "Main/Social/gc_res.h"
 #include "Main/Social/gc_model.h"
 
-extern void gcResReleasePersonaCardTexture(u16);
+extern void gcResReleasePersonaCardTexture(u16 personaId);
 static const char *const sSflStatNames[6] = // 00684a10
 {
     "Strength",
@@ -37,8 +37,8 @@ static const char *const sSflStatNames[6] = // 00684a10
     0,
 };
 extern void func_0034fe30(float, void*, float, float);
-extern void mdlEffectCommitAndAdvance(void*);
-extern void mdlEffectFlushInLayer(void*, u32);
+extern void mdlEffectCommitAndAdvance(void* effect);
+extern void mdlEffectFlushInLayer(void* effect, u32 row);
 #define datCreateEquipmentPlain datCreateEquipmentPlain
 #define datSetEquipmentRecord datSetEquipmentRecord
 #define FUN_0016da50 datSetEquipmentIdx
@@ -70,23 +70,23 @@ extern void sflCardDraw(void);
 extern void sflPselDraw(void);
 extern void sflPselShutdown(void);
 extern void sflScriptClearWork(void);
-extern void pscModelDraw(void *);
-extern f32 pscModelPanelScale(void *, f32);
-extern void pscModelSetSpriteScale(void *, const f32 *);
-extern void pscModelSetSpriteRotation(void *, const f32 *);
+extern void pscModelDraw(void *model);
+extern f32 pscModelPanelScale(void *value, f32 scale);
+extern void pscModelSetSpriteScale(void *work, const f32 *value);
+extern void pscModelSetSpriteRotation(void *work, const f32 *value);
 extern void *sflResGetBaseSpriteData(void);
-extern void sflPselAddIncomingPersona(u16);
+extern void sflPselAddIncomingPersona(u16 personaId);
 extern void sflPselOpen(void);
 extern void gcResRequestPersonaCardTexture(u16 id);
 extern ScrHeader gSflResultScript[];
 extern void sflResRequestBaseArchive(void);
-extern void *sflResGetBaseDataFile(s32);
-extern void datSetMoney(u32);
+extern void *sflResGetBaseDataFile(s32 index);
+extern void datSetMoney(u32 money);
 extern u32 datCreateEquipmentRolled(s16 itemId, DatEquipment* equipment);
 extern void nmMesWindowSetCurrentString(s32 slot, const void* text);
 extern void sflResRequestTutorialArchive(void);
 extern int printf(const char* format, ...);
-void *brRootUpdateShuffleRootTask(KwlnTask *);
+void *brRootUpdateShuffleRootTask(KwlnTask *task);
 
 
 

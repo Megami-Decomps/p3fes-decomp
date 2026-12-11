@@ -13,9 +13,9 @@
 #include "itfMesRecords.h"
 #include "frFontIds.h"
 extern void* bpResGetFusionSpellMessage(s32 index);
-void* bpmCreateLabel(void*);
+void* bpmCreateLabel(void* destination);
 void bpmReleaseLabel(void);
-void bpmSetLabel(FrFontLineLayout*);
+void bpmSetLabel(FrFontLineLayout* label);
 
 
 

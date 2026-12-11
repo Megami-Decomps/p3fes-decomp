@@ -24,36 +24,36 @@
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 
 
-void datGetItemName(short, short);
+void datGetItemName(short id, short rank);
 
 void itfMesMngSetVariableText(int param_1, ...);
 void datSetSocialLinkReversedFlag(s32 socialLink, s32 enabled);
 void datSetSocialLinkBrokenFlag(s32 socialLink, s32 enabled);
-u32 comuGetEventPlaceName(u32 param_1);
+u32 comuGetEventPlaceName(u32 placeId);
 extern ComuSasoiCandidate sScrComuEventCandidate;
 
-short datGetAcademicPoint(short);
-short datGetCharmPoint(short);
-short datGetCouragePoint(short);
-short datGetAcademicLevel(short);
-short datGetCharmLevel(short);
-short datGetCourageLevel(short);
-void datSetAcademicPoint(short, short);
-void datSetCharmPoint(short, short);
-void datSetCouragePoint(short, short);
-const char* h_campGetAcademicLevelString(short);
-const char* h_campGetCharmLevelString(short);
-const char* h_campGetCourageLevelString(short);
+short datGetAcademicPoint(short pcId);
+short datGetCharmPoint(short pcId);
+short datGetCouragePoint(short pcId);
+short datGetAcademicLevel(short academicPoint);
+short datGetCharmLevel(short charmPoint);
+short datGetCourageLevel(short couragePoint);
+void datSetAcademicPoint(short pcId, short academicPoint);
+void datSetCharmPoint(short pcId, short charmPoint);
+void datSetCouragePoint(short pcId, short couragePoint);
+const char* h_campGetAcademicLevelString(short idx);
+const char* h_campGetCharmLevelString(short idx);
+const char* h_campGetCourageLevelString(short idx);
 void itfMesMngSetVariableValue(int param_1, ...);
 void itfMesMngSetVariable(int param_1, ...);
 ComuDayEvent* Comu_GetDayEvent(int eventId);
-void mtMiscPlayEventAdx(int param_1, int param_2, int param_3);
-void datPersonaCollectInnateSkills(u16, u16*, int*);
+void mtMiscPlayEventAdx(int handle, int id, int slot);
+void datPersonaCollectInnateSkills(u16 personaId, u16* skills, int* skillCount);
 u32 comuGetLinkTitle(s32 socialLink);
-int Comu_CollectCallLinks(void* param_1);
-u16* Comu_ListArcanaPersonas(int param_1, int *param_2);
+int Comu_CollectCallLinks(void* out);
+u16* Comu_ListArcanaPersonas(int socialLink, int *count);
 void mtMiscStopSoundChannel(int channel, int fadeFrames);
-void datAddSocialLinkExp(short, int);
+void datAddSocialLinkExp(short socialLink, int amount);
 /* Old-style on purpose: the retail call in scrComuSetDayEventValue evaluates its arguments in K&R order (the two gp loads, then the
  * prices[slot] load before the slot move); the prototype in datSocialLink.h reorders them (nd 17). */
 void datRegisterDayEvent();
@@ -93,7 +93,7 @@ typedef struct {
   int *head;
   int *tail;
 } MtEvtNodeList;
-float evtCommandParamF32(int param_1);
+float evtCommandParamF32(int param);
 
 void evtMenuClearSlots(void);
 

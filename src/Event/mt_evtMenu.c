@@ -220,10 +220,10 @@ extern const EvtNodeKindLabels gEvtNodeKindLabels;
 u32 FUN_00524388(const char *param_1);
 u32 FUN_00523ac8(); // (buffer, format, ...)
 
-float evtCommandParamF32(int param_1);
+float evtCommandParamF32(int param);
 u32 evtMenuChildListDrawTitle(s32 column, s32 row, EvtEventWork* menu);
 u32 evtCutinGetSequenceIndex(EvtEventWork* menu);
-static void evtMenuMoveListCursor(int* param_1,int* param_2,int param_3,int param_4,u32 param_5, int param_6,int param_7);
+static void evtMenuMoveListCursor(int* listTop,int* cursor,int totalItems,int pageSize,u32 unused, int downMask,int upMask);
 /* Menu frame constructor: callers pass the update/draw callbacks as either pointers or raw addresses, so it stays unprototyped. */
 void evtMenuDrawList();
 

@@ -781,7 +781,7 @@ s32 fclCombineConfirmRefresh(FclSelection* selection);
 s32 fclCombineListUpdateRecipeList(FclList* work);
 void fclCombineListCopyRecipeIngredients(FclList* work);
 void fclCombineListRecipeDrawCallback(s32 unused0, s32 unused1, u32 unused2, void* context);
-void fclCombineListRecipeItemCallback(s32 arg0, s32 arg1, u32 arg2, void* context, void* nodeArg);
+void fclCombineListRecipeItemCallback(s32 x, s32 y, u32 alpha, void* context, void* nodeArg);
 
 void fclCombineArcDraw(FclCombineArc* context);
 

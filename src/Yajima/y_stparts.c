@@ -105,12 +105,12 @@ void Y_Misc_SetFollowerMode(char slot, u8 value);
  * below, because one unit cannot carry both under one name. */
 
 
-extern f32 datPsModelGetStartAnimation(u32,u32);
+extern f32 datPsModelGetStartAnimation(u32 group,u32 personaId);
 extern void pscModelScreenPos(s32 unused,const f32 *source,f32 scale,void *viewport);
-f32 datPsModelGetScale(u32, u32);
-f32 datPsModelGetOffsetX(u32, u32);
-f32 datPsModelGetOffsetY(u32, u32);
-f32 datPsModelGetOffsetZ(u32, u32);
+f32 datPsModelGetScale(u32 group, u32 personaId);
+f32 datPsModelGetOffsetX(u32 group, u32 personaId);
+f32 datPsModelGetOffsetY(u32 group, u32 personaId);
+f32 datPsModelGetOffsetZ(u32 group, u32 personaId);
 
 /* declarations hoisted from between function bodies */
 extern f32 sqrtf(f32 value);
@@ -155,28 +155,28 @@ extern RwV3d K_FldDungeon_GetCellMarkerPos(u16, u16);
 extern void Y_Misc_SetSmapDrawVisible(KwlnTask *task, u8 value);
 extern void Y_Misc_SetSmapDrawVisible(KwlnTask *task, u8 value);
 
-char Y_Misc_CountMemberBadStatuses(char);
+char Y_Misc_CountMemberBadStatuses(char slot);
 void* Y_Misc_UpdateTreasureFreeProcTask(KwlnTask* task);
 u32 Y_StParts_PlanEneRoute(char slot, char goalX, char goalY, YVec3f goalPos, char startX, char startY);
 u32 Y_TimeLimit_CreateMNameEntryTask(void);
 u32 Y_TimeLimit_IsMNameEntryDone(void);
-void Y_Misc_CheckFollowerChestSight(char);
+void Y_Misc_CheckFollowerChestSight(char slot);
 void Y_Misc_SetFollowerMode(char slot, u8 value);
 void Y_StParts_UpdateIconVertices(KwlnTask *task, float angle);
 void Y_TimeLimit_DrawClock(void);
 void Y_TimeLimit_UpdateCountdown(void);
-void yTimeLimitDrawScaledSprite(u32,float,float,float,float,u8,int);
+void yTimeLimitDrawScaledSprite(u32 frame,float x,float y,float scaleX,float scaleY,u8 alpha,int centered);
 void yTimeLimitReset(void);
-char Y_Misc_CountMemberBadStatuses(char);
+char Y_Misc_CountMemberBadStatuses(char slot);
 void* Y_Misc_UpdateTreasureFreeProcTask(KwlnTask* task);
 u32 Y_TimeLimit_CreateMNameEntryTask(void);
 u32 Y_TimeLimit_IsMNameEntryDone(void);
-void Y_Misc_CheckFollowerChestSight(char);
+void Y_Misc_CheckFollowerChestSight(char slot);
 void Y_Misc_SetFollowerMode(char slot, u8 value);
 void Y_StParts_UpdateIconVertices(KwlnTask *task, float angle);
 void Y_TimeLimit_DrawClock(void);
 void Y_TimeLimit_UpdateCountdown(void);
-void yTimeLimitDrawScaledSprite(u32,float,float,float,float,u8,int);
+void yTimeLimitDrawScaledSprite(u32 frame,float x,float y,float scaleX,float scaleY,u8 alpha,int centered);
 void yTimeLimitReset(void);
 #pragma push
 #pragma opt_loop_invariants on

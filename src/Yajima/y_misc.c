@@ -68,7 +68,7 @@ s8 gSmapDrawReady; /* 007ce6dc */
 extern f32 sinf(f32 value);
 
 /* FUSION_EXACT_PROTOS */
-KwlnTask *Y_Misc_CreateLmapProcTask(s8, s8, s8, s8, s8);
+KwlnTask *Y_Misc_CreateLmapProcTask(s8 location, s8, s8, s8, s8);
 void *Y_Misc_UpdateLmapModelProcTask(KwlnTask *task);
 void Y_Misc_DestroyLmapModelProcTask(KwlnTask *task);
 void *Y_Misc_UpdateLmapModelMoveTask(KwlnTask *task);
@@ -154,7 +154,7 @@ extern f32 sqrtf(f32 value);
 
 extern u8 FUN_0016c470(s16 id);
 
-extern void K_FldDungeon_GetCellMarkerPos(void *, u16, u16);
+extern void K_FldDungeon_GetCellMarkerPos(void *dst, u16 x, u16 y);
 
 
 

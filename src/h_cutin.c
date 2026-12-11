@@ -59,14 +59,14 @@ extern void* func_004ae060(Rt2dObject* scene);
 extern void* func_004ae070(Rt2dObject* scene, f32 param_2, f32 param_3);
 extern void* func_004ae0c0(Rt2dObject* scene, f32 param_2, f32 param_3);
 extern void* func_004ae110(Rt2dObject* scene, RwRGBAReal* color);
-extern void* func_004b45b0(void* param_1, RwStream* stream);
+extern void* func_004b45b0(void* maestro, RwStream* stream);
 extern void* func_004b4c70(Rt2dMaestro* maestro);
 extern void* func_004b3cc0(Rt2dMaestro* maestro);
 extern void* func_004b5000(Rt2dMaestro* maestro, f32 time);
 extern void* func_004b5330(Rt2dMaestro* maestro);
 extern void* func_004b4d60(Rt2dMaestro* maestro);
 extern void* func_004c1600(RwStream* stream, u32 param_2, u32 param_3, u32 param_4);
-extern void* RwStreamClose(RwStream* stream, void* param_2);
+extern void* RwStreamClose(RwStream* stream, void* data);
 
 /* Rt2dMaestro, partial: only the animation pointer is read here. */
 

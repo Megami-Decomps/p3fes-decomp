@@ -127,7 +127,7 @@ void *mdlMatAnimFlagMatchedAtomic(void *atomic, void *context);
 void *mdlMatAnimFlagClumpMatches(void *clump, void *context);
 void *mdlMatAnimCountAtomicMatch(void *atomic, void *context);
 u16 mdlMatAnimCountClumpMatches(void *clump, u32 nameAddress);
-u32 mdlMatAnimCollectorCreate(u16 param_1);
+u32 mdlMatAnimCollectorCreate(u16 capacity);
 void mdlReleaseU16Ref(int wrapper);
 u32 mdlRetainU16Ref(int wrapper);
 void mdlAppendU32Entry(MdlU32List *list, u32 value);
@@ -135,7 +135,7 @@ extern u64 H_Snd_StartMemoryStream();
 /* Retail view (config/retail_view_allowlist.txt): mdlEffectListDrawInLayer hands its incoming word to mdlEffectFlushInLayer unnarrowed. */
 extern void mdlEffectFlushInLayer(void *object, s32 row);
 extern u32 AfPackCreate(u32 wrapper, u32 owner);
-extern void mdlDraw(Model* param_1);
+extern void mdlDraw(Model* mdl);
 extern s32 func_0048ef30(RpUserDataArray *array);
 extern char *func_0048ef80(RpUserDataArray *array, s32 index);
 extern void *RpClumpForAllAtomics(void *clump, void *callback, void *data);
@@ -178,10 +178,10 @@ extern MdlNpcModelRemap gMdlNpcModelRemaps[4];
 /* Ascending ids of the NPC models that have seasonal variants. */
 // Provisional name: the name states the content (NPC model ids); an earlier proposal named the role instead (the ids that have a seasonal pair of files)
 extern u16 gMdlNpcModelIds[0xbe];
-void mdlFileFormatNpcModelPath(char* param_1,u16 param_2);
-u32 mdlFileDecodePcModelId(int param_1,int param_2,int *param_3,int *param_4);
-void mdlFileResolveNpcModelPath(char* param_1,u16 param_2);
-u32 mdlFileFormatModelPath(u16 param_1,u16 param_2,char* param_3);
+void mdlFileFormatNpcModelPath(char* dst,u16 id);
+u32 mdlFileDecodePcModelId(int type,int id,int *category,int *variant);
+void mdlFileResolveNpcModelPath(char* dst,u16 id);
+u32 mdlFileFormatModelPath(u16 type,u16 id,char* dst);
 
 /* ---- plausible declarations ---- */
 extern void *uttmxCreateRasterFromTmx(const TmxHeader *image);

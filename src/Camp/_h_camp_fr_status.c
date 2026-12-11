@@ -951,16 +951,16 @@ void* h_campFrStatusUpdatePartyStatusRootTask(KwlnTask* task)
 }
 #undef h_campFrStatusCreatePersonaDrawTask
 /* Target entry prototypes keep all callbacks visible before their first use. */
-void h_campFrStatusDestroyPartyStatusRootTask(KwlnTask*);
-void* h_campFrStatusUpdateFrStatusDispTask(KwlnTask*);
-void h_campFrStatusDestroyFrStatusDispTask(KwlnTask*);
-void* h_campFrStatusUpdatePersonaDrawTask(KwlnTask*);
-void h_campFrStatusDestroyPersonaDrawTask(KwlnTask*);
-KwlnTask* h_campFrStatusCreatePersonaDrawTask(KwlnTask*, u32, CampFloatPair, s16, s16, s16, f32);
-void* h_campFrStatusUpdateFrStatusFlashDrawTask(KwlnTask*);
-u32 h_campFrStatusGetFlashDrawCommand(KwlnTask*);
-void h_campFrStatusRequestFlashAnimation(KwlnTask*, s32);
-void h_campFrStatusDestroyFrStatusFlashDrawTask(KwlnTask*);
+void h_campFrStatusDestroyPartyStatusRootTask(KwlnTask* task);
+void* h_campFrStatusUpdateFrStatusDispTask(KwlnTask* task);
+void h_campFrStatusDestroyFrStatusDispTask(KwlnTask* task);
+void* h_campFrStatusUpdatePersonaDrawTask(KwlnTask* task);
+void h_campFrStatusDestroyPersonaDrawTask(KwlnTask* task);
+KwlnTask* h_campFrStatusCreatePersonaDrawTask(KwlnTask* parent, u32 priority, CampFloatPair origin, s16 personaIdx, s16 screenMode, s16 transitionKind, f32 unused);
+void* h_campFrStatusUpdateFrStatusFlashDrawTask(KwlnTask* task);
+u32 h_campFrStatusGetFlashDrawCommand(KwlnTask* task);
+void h_campFrStatusRequestFlashAnimation(KwlnTask* task, s32 command);
+void h_campFrStatusDestroyFrStatusFlashDrawTask(KwlnTask* task);
 void* h_campTradeUpdateEquipmentSwapDrawTask(KwlnTask* task);
 void h_campTradeDestroyEquipmentSwapDrawTask(KwlnTask* task);
 void h_campTradeDestroyItemDiscardDrawTask(KwlnTask* task);

@@ -60,7 +60,7 @@ void frFontLoadDefaultFont(void);
 void frFontReleaseSlots(void);
 void frFontLoadClutStub(void);
 FrFontRasterRef* frFontAllocRasterRef(u32 width, u32 height, void* data, u32 mode);
-FrFontRasterRef * frFontGetGlyphRaster(FrFontGlyphData *glyph,u32 param_2);
+FrFontRasterRef * frFontGetGlyphRaster(FrFontGlyphData *glyph,u32 glyphIndex);
 void frFontInitLine(FrFontLineLayout *line);
 FrFontGlyphData* frFontCreateGlyphNode(u16 character,u8 fontSlot,u8 palette,u8 effect);
 int frFontKerningOffset(FrFontGlyphData *glyph);

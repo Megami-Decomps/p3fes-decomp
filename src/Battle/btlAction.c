@@ -46,7 +46,7 @@
 #include "GameIds/btlCommandIds.h"
 #include "g_flags.h"
 
-extern u32 btlSkillGetUnusableReasonCommand(BtlAction* action, s32 skillId, u32 param_3);
+extern u32 btlSkillGetUnusableReasonCommand(BtlAction* action, s32 skillId, u32 value2);
 
 
 
@@ -116,7 +116,7 @@ static inline u32 btlActionCounterEndsFormation(BtlAction* action, s32 survivors
 void btlVoiceStartAnalyzeVoice(u16 result);
 extern f32 gBtlMoveSpeeds[];
 s16 btlActionGetPoisonDamage(BtlAction* action);
-BtlPacket* btlMainCreateUnitFadeInPacket(s32 param_1);
+BtlPacket* btlMainCreateUnitFadeInPacket(s32 arg);
 
 
 void btlActionLookAtIdleUnits(BtlAction* action);

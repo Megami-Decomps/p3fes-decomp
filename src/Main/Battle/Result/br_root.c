@@ -236,8 +236,8 @@ extern void brpPersonaShutdown(void);
 extern void brpParamShutdown(void);
 extern void brLvpnlCreate(void);
 
-extern void sflCameraInit(void*);
-extern void gcPoseInit(void*);
+extern void sflCameraInit(void* work);
+extern void gcPoseInit(void* work);
 
 extern void sflGroundDraw(void);
 extern void sflCardDraw(void);
@@ -250,26 +250,26 @@ extern void sflScriptClearWork(void);
 extern void sflCameraShutdown(void);
 
 extern void func_0024fd10(void *);
-extern void sflCameraInitNode(void *);
-extern void sflCameraRegisterNode(s32, void *);
-extern void sflCameraSetPositionPose(void *, void *);
-extern void sflCameraSetTargetPose(void *, void *);
-extern void sflCameraSetCamera(void *);
-extern void sflCameraActivateNode(s32);
-extern void pscModelSetSpriteScale(void *, const f32 *);
-extern void pscModelSetSpriteRotation(void *, const f32 *);
+extern void sflCameraInitNode(void *node);
+extern void sflCameraRegisterNode(s32 id, void *node);
+extern void sflCameraSetPositionPose(void *node, void *pose);
+extern void sflCameraSetTargetPose(void *node, void *pose);
+extern void sflCameraSetCamera(void *camera);
+extern void sflCameraActivateNode(s32 id);
+extern void pscModelSetSpriteScale(void *work, const f32 *value);
+extern void pscModelSetSpriteRotation(void *work, const f32 *value);
 extern void *sflResGetBaseSpriteData(void);
-extern void sflPselAddIncomingPersona(u16);
+extern void sflPselAddIncomingPersona(u16 personaId);
 extern void sflPselOpen(void);
 extern void sflResRequestBaseArchive(void);
-extern void *sflResGetBaseDataFile(s32);
-extern u16 datGetItemCount(s16, s16);
-extern void datSetMoney(u32);
-extern void pscModelSetSpritePosition(void *, const float *);
+extern void *sflResGetBaseDataFile(s32 index);
+extern u16 datGetItemCount(s16 pcId, s16 itemId);
+extern void datSetMoney(u32 money);
+extern void pscModelSetSpritePosition(void *work, const float *value);
 extern void sflResRequestTutorialArchive(void);
 
 
-void brRootApplyHeroExperience(KwlnTask *);
+void brRootApplyHeroExperience(KwlnTask *task);
 
 
 

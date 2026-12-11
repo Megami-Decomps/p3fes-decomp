@@ -6,7 +6,7 @@
  * and the prototypes of the functions this part defines, so the part carries no includes.
  */
 
-extern void mtMiscEndKoma(s32);
+extern void mtMiscEndKoma(s32 slot);
 extern s32 FUN_003b5cf0(void);
 
 /* Script command 182: plays a koma cut-in in a slot and waits until it is finished. */

@@ -18,7 +18,7 @@
 
 // Message work helpers defined in this unit.
 
-extern void MT_Scene_DestroyRes(u16 param_1);
+extern void MT_Scene_DestroyRes(u16 resTypeId);
 
 #ifndef CONCAT44
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))

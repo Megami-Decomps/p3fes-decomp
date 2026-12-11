@@ -77,9 +77,9 @@ extern u32 gItfMesTriangleSkipBlocked;
 /* Region 0x390000-0x3CFFFF recovered prototypes */
 s32 itfMesMngInitialize(BmdHeader* bmdHeader);
 u32 itfMesMngCheckBmdMagic(BmdHeader* bmdHeader);
-u32 itfMesMngRequestMessage(s32,s32,u16);
+u32 itfMesMngRequestMessage(s32 handleIndex,s32 recordIndex,u16 textIndex);
 void itfMesMngOpenChoice(s32 windowIndex, u32 recordIndex);
-u32 itfMesMngApplyWindowPreset(u32,int);
+u32 itfMesMngApplyWindowPreset(u32 windowIndex,int type);
 void itfMesApplyRelocs(int output, int source, int end, u32 length);
 void itfMesUpdateLabelFrame(ItfMes* object);
 void itfMesMoveChoiceCursor(ItfMesSelection* selection, int delta);

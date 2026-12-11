@@ -6,7 +6,7 @@
 #include "Main/g_data.h"
 #include "datCalendar.h"
 #include "Kosaka/k_assert.h"
-extern u8 * comuDataGetNextMeetingDayString(u32 arg0, u32 arg1);
+extern u8 * comuDataGetNextMeetingDayString(u32 month, u32 day);
 
 
 
