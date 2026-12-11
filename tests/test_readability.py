@@ -743,6 +743,139 @@ class ResolvedFieldTests(unittest.TestCase):
         self.assertTrue(any("field_unused_touched" in f for f in R.compare(worse, base)[0]))
 
 
+class MagicAcceptedTests(unittest.TestCase):
+    """config/magic_accepted.txt: keys the owner accepted as numeric leave magic_site / magic_key for an informational count."""
+
+    GOOD = (
+        "# a comment\n"
+        "\n"
+        "F:W.state | draw state numbers the art decides | owner\n"
+        "A:Draw:* \t every argument of Draw is a pixel coordinate \t r5tools1\n"
+    )
+
+    def write(self, root, text):
+        (root / "config").mkdir(exist_ok=True)
+        (root / "config" / "magic_accepted.txt").write_text(text, encoding="utf-8", newline="")
+
+    def raw(self, magic):
+        raw = {k: set() for k in R.CATS_SITE}
+        raw["magic"] = {("src/a.c", i + 1, 1, key, "arg", val, 0) for i, (key, val) in enumerate(magic)}
+        return raw
+
+    def agg(self, text, magic):
+        old = R.REPO
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "src").mkdir()
+            (root / "include").mkdir()
+            (root / "src" / "a.c").write_text("int a;\n", encoding="latin-1")
+            if text is not None:
+                self.write(root, text)
+            R.REPO = root
+            try:
+                return R.aggregate(self.raw(magic), 1)
+            finally:
+                R.REPO = old
+
+    SITES = [("F:W.state", 3), ("F:W.state", 4), ("F:W.state", 5), ("A:Draw:0", 10), ("A:Draw:0", 11), ("A:Draw:0", 12),
+             ("A:Draw:1", 7), ("A:Draw:1", 8), ("A:Draw:1", 9), ("F:V.kind", 2), ("F:V.kind", 3), ("F:V.kind", 4),
+             ("F:Lone.x", 5), ("F:Lone.x", 6)]
+
+    def test_the_committed_file_parses_clean(self):
+        accepted, problems = R.read_magic_accepted()
+        self.assertEqual(problems, [])
+        for key, (reason, reviewer) in accepted.items():      # whatever the owner lists, every line is complete
+            self.assertTrue(R.ACCEPTED_KEY.match(key), key)
+            self.assertGreaterEqual(len(reason), 8)
+            self.assertTrue(reviewer)
+
+    def test_both_separators_and_comments(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "magic_accepted.txt"
+            f.write_text(self.GOOD, encoding="utf-8")
+            accepted, problems = R.read_magic_accepted(f)
+        self.assertEqual(problems, [])
+        self.assertEqual(accepted["F:W.state"], ("draw state numbers the art decides", "owner"))
+        self.assertEqual(accepted["A:Draw:*"], ("every argument of Draw is a pixel coordinate", "r5tools1"))
+
+    def test_a_malformed_line_is_a_problem_and_is_ignored(self):
+        bad = ("F:W.state | a reason that is long enough | owner\n"
+               "F:W.state | a second line for the same key | owner\n"        # duplicate
+               "F:W.state only two | fields\n"                              # no reviewer field
+               "W.state | a reason that is long enough | owner\n"           # not a census key
+               "F:W.kind | short | owner\n"                                  # reason too short
+               "F:W.mode | a reason that is long enough |  \n"               # reviewer missing
+               "A:Draw:x | a reason that is long enough | owner\n")          # position is not a number
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "magic_accepted.txt"
+            f.write_text(bad, encoding="utf-8")
+            accepted, problems = R.read_magic_accepted(f)
+        self.assertEqual(list(accepted), ["F:W.state"])
+        self.assertEqual(len(problems), 6, problems)
+        self.assertTrue(any("listed twice" in p for p in problems))
+        self.assertTrue(any("not a census key" in p for p in problems))
+        self.assertTrue(any("8 characters" in p for p in problems))
+
+    def test_globs_match_a_key_family_only(self):
+        acc = {"A:Draw:*": ("r", "o"), "F:Panel.*": ("r", "o"), "F:W.state": ("r", "o")}
+        self.assertEqual(R.accepted_match("A:Draw:3", acc), "A:Draw:*")
+        self.assertEqual(R.accepted_match("F:Panel.x", acc), "F:Panel.*")
+        self.assertEqual(R.accepted_match("F:W.state", acc), "F:W.state")
+        self.assertIsNone(R.accepted_match("A:DrawX:3", acc))
+        self.assertIsNone(R.accepted_match("F:W.state2", acc))
+        self.assertIsNone(R.accepted_match("F:W.state[]", acc))
+
+    def test_nothing_moves_while_the_file_is_empty_or_missing(self):
+        for text in (None, "# only comments\n"):
+            t = self.agg(text, self.SITES)["totals"]
+            self.assertEqual((t["magic_key"], t["magic_site"]), (4, 12), text)
+            self.assertEqual((t.get("magic_accepted_key", 0), t.get("magic_accepted_site", 0)), (0, 0), text)
+
+    def test_accepted_keys_move_to_the_informational_count(self):
+        res = self.agg(self.GOOD, self.SITES)
+        t = res["totals"]
+        # F:W.state (3 sites) and the two A:Draw positions (6 sites) are accepted; F:V.kind (3) stays debt; F:Lone.x has 2 sites: never counted
+        self.assertEqual((t["magic_key"], t["magic_site"]), (1, 3))
+        self.assertEqual((t["magic_accepted_key"], t["magic_accepted_site"]), (3, 9))
+        self.assertEqual(res["tree"]["magic_keys"], 1)
+        self.assertEqual(res["tree"]["magic_accepted_stale"], [])
+        self.assertEqual(len(res["sites"]["magic_accepted_site"]), 9)
+        self.assertEqual(len(res["sites"]["magic_site"]), 3)
+        snap = R.snapshot(res)
+        self.assertNotIn("magic_accepted_site", snap["totals"])    # informational: never ratcheted
+        self.assertEqual(snap["totals"]["magic_site"], 3)
+
+    def test_a_listed_key_nothing_matches_is_stale(self):
+        res = self.agg("F:Gone.x | the owner listed it once | owner\nF:Lone.x | only two sites, never flagged | owner\n", self.SITES)
+        self.assertEqual(res["tree"]["magic_accepted_stale"], ["F:Gone.x", "F:Lone.x"])
+        self.assertEqual(res["totals"]["magic_site"], 12)
+
+    def test_print_accepted_reports_each_line_and_fails_on_a_problem(self):
+        import contextlib
+        import io
+        res = self.agg(self.GOOD, self.SITES)
+        accepted = {"F:W.state": ("draw state numbers the art decides", "owner"), "A:Draw:*": ("pixel coordinates", "r5tools1"),
+                    "F:Gone.x": ("listed once, no longer there", "owner")}
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = R.print_accepted(res, accepted, [])
+        text = out.getvalue()
+        self.assertEqual(rc, 0)
+        self.assertIn("F:W.state", text)
+        self.assertRegex(text, r"A:Draw:\*\s+2 key\(s\)\s+6 site\(s\)")
+        self.assertRegex(text, r"F:Gone\.x\s+0 key\(s\)\s+0 site\(s\)\s+STALE")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(R.print_accepted(res, accepted, ["magic_accepted.txt:3: no reviewer"]), 1)
+
+    def test_the_two_counts_are_informational_categories_with_no_weight(self):
+        cats = {k: r for k, _g, _l, r in R.CATEGORIES}
+        self.assertFalse(cats["magic_accepted_key"])
+        self.assertFalse(cats["magic_accepted_site"])
+        self.assertEqual(R.hours({"magic_accepted_site": 1000, "magic_accepted_key": 100}), 0.0)
+        self.assertIn("magic_accepted_site", R.render({"rows": {}, "totals": {"magic_accepted_site": 7}, "tree": {}, "sites": {}, "units": 0}, None))
+
+
 class RenderTests(unittest.TestCase):
     def test_every_table_row_has_as_many_cells_as_its_header(self):
         rows = {"src/Battle/a.c": {"fn_total": 9, "fn_named": 5, "fn_placeholder": 3, "fn_provisional": 2, "lines": 120, "fn_nocomment": 1},

@@ -650,5 +650,313 @@ class Replacer(unittest.TestCase):
                 self.assertIsInstance(v, int, n)
 
 
+class DeclarativeRules(unittest.TestCase):
+    """config/enum_rules.txt: a reviewed row becomes a family and a rule without a Python edit; --check says what is still missing."""
+
+    HEADER = ("typedef enum FooKind {\n    FOO_KIND_NONE = 0,\n    FOO_KIND_RUN = 3,\n    FOO_KIND_STOP = 7,\n    FOO_KIND_COUNT\n} FooKind;\n"
+              "#define FOO_FLAG_A 0x1\n#define FOO_FLAG_B 0x20\n#define FOO_FLAG_C 0x400\n")
+    SRC = ("void fooUpdate(FooWork* work, FooWork* other) {\n"
+           "    if (work->state == 3) { fooStart(work, 7); }\n"
+           "    if (other->state == 3) { }\n"
+           "    switch (work->state) { case 7: break; case 9: break; }\n"
+           "    work->flags |= 0x20;\n"
+           "    if (work->flags & 0x400) { }\n"
+           "}\n")
+    RULES_TEXT = (
+        "# a reviewed row: FooWork.state\n"
+        "family foo\n"
+        "  enum: include/Test/fooIds.h FooKind\n"
+        "  include: Test/fooIds.h\n"
+        "  zero_ok: yes\n"
+        "family fooflag\n"
+        "  defines: include/Test/fooIds.h FOO_FLAG_\n"
+        "  include: Test/fooIds.h\n"
+        "rule foo-state-cmp\n"
+        "  kind: cmp\n"
+        "  family: foo\n"
+        "  names: state\n"
+        "  recv: ^work->$\n"
+        "  files: ^src/foo\\.c$\n"
+        "  evidence: FooWork.state is switched on in fooUpdate and stored by fooStart (the three states of the retail task)\n"
+        "rule foo-start-call\n"
+        "  kind: call\n"
+        "  family: foo\n"
+        "  calls: fooStart:1\n"
+        "  evidence: the second argument of fooStart is the FooKind it stores in FooWork.state (fooStart's body)\n"
+        "rule foo-flag-bits\n"
+        "  kind: flagbits\n"
+        "  family: fooflag\n"
+        "  recv: ^work->$\n"
+        "  func: fooUpdate\n"
+        "  evidence: FooWork.flags words tested and set in fooUpdate; the bit meanings are the header's comments\n")
+
+    def setUp(self):
+        import tempfile
+        self.tmp = tempfile.TemporaryDirectory()
+        root = Path(self.tmp.name)
+        (root / "include" / "Test").mkdir(parents=True)
+        (root / "src").mkdir()
+        (root / "include" / "Test" / "fooIds.h").write_text(self.HEADER, encoding="latin-1", newline="")
+        (root / "src" / "foo.c").write_text(self.SRC, encoding="latin-1", newline="")
+        self.root = root
+        self.saved = (list(E.RULES), E.FAMILIES, dict(E.FAMILY_INCLUDE), E.SRC_ROOT, list(E._FILE_FAMILY_SPECS), list(E._FILE_RULES),
+                      list(E.RULE_FILE_PROBLEMS), list(E.FAMILY_PROBLEMS), dict(E.RULE_LINES))     # copies: --rule-file extends the lists in place
+        E.FAMILIES = E.load_families()
+
+    def tearDown(self):
+        (rules, E.FAMILIES, inc, E.SRC_ROOT, E._FILE_FAMILY_SPECS, E._FILE_RULES, E.RULE_FILE_PROBLEMS, probs, lines) = self.saved
+        E.RULES[:] = rules
+        E.FAMILY_INCLUDE.clear()
+        E.FAMILY_INCLUDE.update(inc)
+        E.FAMILY_PROBLEMS[:] = probs
+        E.RULE_LINES.clear()
+        E.RULE_LINES.update(lines)
+        self.tmp.cleanup()
+
+    def install(self, text):
+        """Load RULES_TEXT-like `text` as the rule file, over the fixture tree."""
+        fams, rules, problems = E.parse_rule_text(text, "enum_rules.txt")
+        E._FILE_FAMILY_SPECS = []
+        E.FAMILIES = E.load_families()          # the Python families alone: a second install replaces the first one's
+        E._FILE_FAMILY_SPECS, E._FILE_RULES, E.RULE_FILE_PROBLEMS = fams, rules, problems
+        E.RULES[:] = E.RULES[:E.NPY_RULES] + rules
+        old = E.ROOT
+        E.ROOT = str(self.root)
+        try:
+            declared, E.FAMILY_PROBLEMS[:] = E.make_declared_families(fams, taken=E.FAMILIES)
+        finally:
+            E.ROOT = old
+        E.FAMILIES.update(declared)
+        E.SRC_ROOT = str(self.root / "src")
+        return problems
+
+    def sites(self, only=None):
+        _t, edits = E.scan(str(self.root / "src" / "foo.c"), only)
+        return sorted((e.line, e.old, e.new) for e in edits)
+
+    def test_every_python_rule_round_trips_through_the_file_format(self):
+        py = E.RULES[:E.NPY_RULES]
+        self.assertGreaterEqual(len(py), 488)
+        text = "\n\n".join(E.rule_to_text(r) for r in py)
+        fams, rules, problems = E.parse_rule_text(text, "export")
+        self.assertEqual((fams, problems), ([], []))
+        self.assertEqual([E.canonical_rule(r) for r in py], [E.canonical_rule(r) for r in rules])    # same rules, same order, same values
+        self.assertEqual(text, "\n\n".join(E.rule_to_text(r) for r in rules))                         # and the text is a fixed point
+
+    def test_a_declared_family_and_rules_rewrite_sites_like_python_rules(self):
+        self.assertEqual(self.install(self.RULES_TEXT), [])
+        self.assertEqual(E.FAMILY_PROBLEMS, [])
+        self.assertEqual(E.FAMILY_INCLUDE["foo"], "Test/fooIds.h")
+        self.assertEqual(E.rule_file_problems(), [])
+        got = self.sites({"foo-state-cmp", "foo-start-call", "foo-flag-bits"})
+        # `other->state` is another receiver; case 9 has no constant: both stay literals
+        self.assertEqual(got, [(2, "3", "FOO_KIND_RUN"), (2, "7", "FOO_KIND_STOP"), (4, "7", "FOO_KIND_STOP"), (4, "9", None),
+                               (5, "0x20", "FOO_FLAG_B"), (6, "0x400", "FOO_FLAG_C")])
+
+    def test_the_file_rules_come_after_the_python_rules(self):
+        self.install(self.RULES_TEXT)
+        names = [r["name"] for r in E.RULES]
+        self.assertEqual(names[E.NPY_RULES:], ["foo-state-cmp", "foo-start-call", "foo-flag-bits"])
+        self.assertEqual(len(names), len(set(names)))
+
+    def test_problems_name_the_line_and_the_record_and_load_nothing_half_way(self):
+        text = ("rule r-bad-attr\n  kind: cmp\n  family: foo\n  names: state\n  colour: red\n  evidence: a sentence of what the code shows here\n"
+                "rule r-no-evidence\n  kind: cmp\n  family: foo\n  names: state\n"
+                "rule r-bad-kind\n  kind: frobnicate\n  family: foo\n  evidence: a sentence of what the code shows here\n"
+                "rule r-no-selector\n  kind: call\n  family: foo\n  evidence: a sentence of what the code shows here\n"
+                "rule r-bad-regex\n  kind: cmp\n  family: foo\n  names: state\n  recv: (unclosed\n  evidence: a sentence of what the code shows here\n"
+                "rule r-bad-call\n  kind: call\n  family: foo\n  calls: fooStart\n  evidence: a sentence of what the code shows here\n"
+                "rule r-twice\n  kind: cmp\n  family: foo\n  family: foo\n  names: state\n  evidence: a sentence of what the code shows here\n"
+                "family f-two-sources\n  enum: include/Test/fooIds.h FooKind\n  values: A=1\n  include: -\n"
+                "family f-no-include\n  enum: include/Test/fooIds.h FooKind\n"
+                "rule r-good\n  kind: cmp\n  family: foo\n  names: state\n  recv: ^work->$\n  evidence: a sentence of what the code shows here\n"
+                "oops this is not a record\n"
+                "  names: orphan\n")
+        fams, rules, problems = E.parse_rule_text(text, "enum_rules.txt")
+        self.assertEqual([r["name"] for r in rules], ["r-good"])
+        self.assertEqual(fams, [])
+        joined = "\n".join(problems)
+        for want in ("enum_rules.txt:1: rule r-bad-attr", "unknown attribute", "missing `evidence`", "not one of", "selects with `calls`",
+                     "not a regular expression", "is not function:index", "given twice", "exactly one of", "missing `include:`",
+                     "expected `rule NAME` or `family NAME`"):
+            self.assertIn(want, joined)
+        # a bare `attribute:` inside a record, and an attribute before any record
+        self.assertTrue(any("inside a record" in p for p in E.parse_rule_text("  names: x\n", "t")[2]))
+        self.assertTrue(any("has no value" in p for p in E.parse_rule_text("rule a\n  recv:\n", "t")[2]))
+
+    def test_validation_against_the_families_and_the_python_rules(self):
+        text = ("rule skill-cmp\n  kind: cmp\n  family: foo\n  names: state\n  recv: ^work->$\n  evidence: a sentence of what the code shows here\n"
+                "rule r-nofamily\n  kind: cmp\n  family: nosuchfamily\n  names: state\n  recv: ^work->$\n  evidence: a sentence of what the code shows here\n"
+                "rule r-short\n  kind: cmp\n  family: foo\n  names: state\n  recv: ^work->$\n  evidence: too short\n"
+                "rule r-unguarded\n  kind: cmp\n  family: foo\n  names: state\n  evidence: a sentence of what the code shows here\n"
+                "family skill\n  values: A=1\n  include: -\n")
+        self.install(text)
+        problems = E.rule_file_problems()
+        joined = "\n".join(problems)
+        self.assertIn("rule skill-cmp: the name is already a rule", joined)
+        self.assertIn("nosuchfamily", joined)
+        self.assertIn("evidence is a sentence", joined)
+        self.assertIn("family skill: the name is already a family", joined)
+        warn = [p for p in problems if "WARNING" in p]
+        self.assertTrue(warn)   # an unguarded rule is a warning, not an error
+        self.assertTrue(any("r-unguarded" in p for p in warn))
+
+    def test_an_unreadable_family_is_a_problem_not_a_crash(self):
+        self.install("family gone\n  enum: include/Test/noSuchHeader.h Nothing\n  include: Test/fooIds.h\n"
+                     "family wrongtag\n  enum: include/Test/fooIds.h NoSuchEnum\n  include: Test/fooIds.h\n"
+                     "family badinc\n  values: A=1\n  include: Test/missing.h\n")
+        text = "\n".join(E.FAMILY_PROBLEMS)
+        self.assertIn("family gone: cannot read the constants", text)
+        self.assertIn("family wrongtag: cannot read the constants", text)
+        self.assertIn("include/Test/missing.h does not exist", text)
+
+    def test_read_proposal_rows_takes_the_lane_formats(self):
+        a = self.root / "a.tsv"
+        a.write_text("# comment\nFooKind\tF:FooWork.state\tFOO_KIND_RUN\t0x3\thigh\tCODE[x]\t\n"
+                     "FooFlag\tF:FooWork.flags bit 5\tFOO_FLAG_B\t0x20 (bit 5)\tMEDIUM\tCODE\tProvisional\n", encoding="utf-8")
+        rows = E.read_proposal_rows(str(a))
+        self.assertEqual([(r["enum"], r["constant"], r["value"], r["confidence"]) for r in rows],
+                         [("FooKind", "FOO_KIND_RUN", 3, "high"), ("FooFlag", "FOO_FLAG_B", 0x20, "medium")])
+        b = self.root / "b.tsv"
+        b.write_text("enum\tenumerator\tvalue\tconfidence\tevidence\nFooKind (FooWork.state)\tFOO_KIND_RUN\t3\thigh\tCODE\n"
+                     "\tFOO_KIND_STOP\t1 << 3\tlow\tCODE\n", encoding="utf-8")
+        rows = E.read_proposal_rows(str(b))
+        self.assertEqual([(r["enum"], r["constant"], r["value"], r["confidence"]) for r in rows],
+                         [("FooKind", "FOO_KIND_RUN", 3, "high"), ("FooKind", "FOO_KIND_STOP", 8, "low")])
+        c = self.root / "c.tsv"
+        c.write_text("key\tenum\tvalues\tconfidence\tverdict\nA:f:0\tFooKind\t3\thigh\tREJECT\n", encoding="utf-8")
+        self.assertEqual(E.read_proposal_rows(str(c))[0]["verdict"], "reject")
+
+    def test_check_rows_reports_each_way_a_row_can_be_unfinished(self):
+        self.install(self.RULES_TEXT)
+        row = lambda const, value, conf="high", key="F:FooWork.state", enum="FooKind": {   # noqa: E731
+            "enum": enum, "key": key, "constant": const, "value": value, "confidence": conf, "verdict": "", "src": "t:1"}
+        rows = [row("FOO_KIND_RUN", 3),                      # a rule would rewrite `work->state == 3`: literal-left
+                row("FOO_KIND_STOP", 9),                     # the header says 7
+                row("FOO_KIND_PAUSE", 5),                    # not in any header
+                row("FOO_KIND_STOP", 7, "low"),              # low rows are not applied
+                row("FOO_FLAG_A", 1, "medium", "F:FooWork.flags", "FooFlag"),  # constant exists, family has a rule, no site carries 1: ok
+                row("FOO_KIND_NONE", None)]
+        res = E.check_rows(rows, [str(self.root / "src" / "foo.c")])
+        self.assertEqual([r["status"] for r in res], ["literal-left", "value-differs", "no-constant", "skipped", "ok", "unreadable"])
+        self.assertIn("1 site(s)", res[0]["detail"])
+        self.assertIn("src/foo.c:2", res[0]["detail"])
+        self.assertIn("foo-state-cmp", res[0]["rules"])
+        # a family nobody wrote a rule for
+        self.install(self.RULES_TEXT.split("rule foo-state-cmp")[0])
+        res = E.check_rows([row("FOO_KIND_RUN", 3)], [str(self.root / "src" / "foo.c")])
+        self.assertEqual(res[0]["status"], "no-rule")
+        self.assertIn("rule", res[0]["detail"])
+
+    def test_a_row_whose_census_key_no_rule_selects_is_unfinished_even_when_the_family_has_rules(self):
+        self.install(self.RULES_TEXT)
+        row = lambda key, const, value, enum="FooKind": {   # noqa: E731
+            "enum": enum, "key": key, "constant": const, "value": value, "confidence": "high", "verdict": "", "src": "t:1"}
+        rows = [row("F:FooWork.state", "FOO_KIND_RUN", 3),            # foo-state-cmp names `state`: selected, and a site is left
+                row("F:FooWork.mode", "FOO_KIND_RUN", 3),             # the family has rules, none names `mode`
+                row("A:fooStart:1", "FOO_KIND_STOP", 7),              # foo-start-call: fooStart argument 1
+                row("A:fooStart:0", "FOO_KIND_STOP", 7),              # argument 0 is not selected
+                row("F:FooWork.flags", "FOO_FLAG_B", 0x20, "FooFlag"),   # foo-flag-bits: a flagbits rule's member defaults to `flags`
+                row("F:FooWork.flags[]", "FOO_FLAG_B", 0x20, "FooFlag"),
+                row("free text key", "FOO_KIND_RUN", 3)]              # not a census key: the family-level check only
+        res = E.check_rows(rows, [str(self.root / "src" / "foo.c")])
+        self.assertEqual([r["status"] for r in res],
+                         ["literal-left", "no-rule-for-key", "literal-left", "no-rule-for-key", "literal-left", "literal-left", "literal-left"])
+        self.assertEqual(res[0]["rules"], ["foo-state-cmp"])
+        self.assertIn("F:FooWork.mode", res[1]["detail"])
+        self.assertIn("magic_dossier.py F:FooWork.mode --rule", res[1]["detail"])
+        self.assertEqual(res[2]["rules"], ["foo-start-call"])
+        # rule_covers_key on its own
+        by = {r["name"]: r for r in E.RULES[E.NPY_RULES:]}
+        self.assertTrue(E.rule_covers_key(by["foo-state-cmp"], "F:FooWork.state"))
+        self.assertFalse(E.rule_covers_key(by["foo-state-cmp"], "A:fooStart:1"))
+        self.assertFalse(E.rule_covers_key(by["foo-start-call"], "F:FooWork.state"))
+        self.assertTrue(E.rule_covers_key({"kind": "cmp", "names": ["local"], "func": "^foo"}, "L:fooMain:local"))
+        self.assertFalse(E.rule_covers_key({"kind": "cmp", "names": ["local"], "func": "^foo"}, "L:barMain:local"))
+        self.assertTrue(E.rule_covers_key({"kind": "cmp", "names": ["gThing"]}, "G:gThing"))
+        self.assertTrue(E.rule_covers_key({"kind": "getcmp", "getters": ["datGetTime"]}, "C:datGetTime"))
+        self.assertTrue(E.rule_covers_key({"kind": "mask", "ands": ["bad"]}, "F:DatUnit.bad"))
+        self.assertTrue(E.rule_covers_key({"kind": "switchexpr", "switchexprs": ["x"]}, "F:Any.thing"))     # an expression selector: assumed to cover
+        self.assertTrue(E.rule_covers_key({"kind": "call", "param": "skillId"}, "A:datCalcHasSkill:1"))       # by prototype parameter name
+
+    def test_a_declaration_only_family_needs_no_rule(self):
+        row = {"enum": "FooKind", "key": "", "constant": "FOO_KIND_STOP", "value": 7, "confidence": "high", "verdict": "", "src": "t:1"}
+        foo = "family foo\n  enum: include/Test/fooIds.h FooKind\n  include: Test/fooIds.h\n"
+        self.install(foo)
+        self.assertEqual(E.check_rows([row], [str(self.root / "src" / "foo.c")])[0]["status"], "no-rule")
+        self.install(foo + "  declaration_only: yes\n")
+        res = E.check_rows([row], [str(self.root / "src" / "foo.c")])[0]
+        self.assertEqual((res["status"], res["family"]), ("ok", "foo"))
+        self.assertIn("declaration-only", res["detail"])
+        self.assertTrue(E.FAMILIES["foo"].decl_only)
+
+    def test_check_rows_is_ok_once_the_sites_are_rewritten_and_the_census_finds_nothing_left(self):
+        self.install(self.RULES_TEXT)
+        src = self.root / "src" / "foo.c"
+        text = src.read_text(encoding="latin-1")
+        _t, edits = E.scan(str(src), {"foo-state-cmp", "foo-start-call"})
+        for e in sorted((e for e in edits if e.new), key=lambda e: -e.start):
+            text = text[:e.start] + e.new + text[e.end:]
+        src.write_text(text, encoding="latin-1", newline="")
+        row = {"enum": "FooKind", "key": "F:FooWork.state", "constant": "FOO_KIND_RUN", "value": 3, "confidence": "high", "verdict": "", "src": "t:1"}
+        self.assertEqual(E.check_rows([row], [str(src)])[0]["status"], "ok")
+        # the census still sees a literal 3 at the key (a site no rule selects): census-left, with the file and line
+        census = {("F:FooWork.state", 3): [("src/other.c", 12)]}
+        res = E.check_rows([row], [str(src)], census)[0]
+        self.assertEqual(res["status"], "census-left")
+        self.assertIn("src/other.c:12", res["detail"])
+        self.assertEqual(E.check_rows([dict(row, key="free text key")], [str(src)], census)[0]["status"], "ok")   # unparsable key: no census check
+
+    def test_census_literals_reads_the_readability_raw_file(self):
+        import json
+        raw = self.root / "raw.json"
+        raw.write_text(json.dumps({"units": 1, "raw": {"magic": [["src/a.c", 3, 1, "F:W.x", "cmp", 7, 0], ["src/a.c", 9, 1, "F:W.x", "mask", -1, 0]]}}))
+        got = E.census_literals(str(raw))
+        self.assertEqual(got[("F:W.x", 7)], [("src/a.c", 3)])
+        self.assertEqual(got[("F:W.x", 0xffffffff)], [("src/a.c", 9)])
+
+    def test_export_of_a_declared_rule_parses_back(self):
+        self.install(self.RULES_TEXT)
+        for r in E.RULES[E.NPY_RULES:]:
+            back = E.parse_rule_text(E.rule_to_text(r))[1]
+            self.assertEqual([E.canonical_rule(x) for x in back], [E.canonical_rule(r)])
+        with self.assertRaises(ValueError):
+            E.rule_to_text(dict(E.RULES[0], surprise=1))     # an attribute the format cannot hold is an error, never dropped
+
+    def test_a_drafted_rule_file_runs_end_to_end_over_a_source_tree(self):
+        """The workflow of a lane: a reviewed row -> a record in a rule file -> --list / --check / --apply, with no Python edit."""
+        import contextlib
+        import io
+        src = self.root / "src" / "Battle"
+        src.mkdir()
+        (src / "x.c").write_text("void f(BtlUnit* unit, BtlUnit* other) {\n    switch (unit->charId) { case 2: break; case 9: break; case 0xc2: break; }\n"
+                                 "    if (other->charId == 3) { }\n}\n", encoding="latin-1", newline="")
+        draft = self.root / "draft.txt"
+        draft.write_text("rule demo-party-switch\n  kind: cmp\n  family: pc\n  names: charId\n  recv: ^unit->$\n  files: ^src/Battle/x\\.c$\n"
+                         "  evidence: BtlUnit.charId of a party member is a PcId 2..10 (the party switch of the voice code)\n", encoding="utf-8")
+        old_src = E.SRC_ROOT
+        try:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                E.main(["--rule-file", str(draft), "--src", str(self.root / "src"), "--list", "demo-party-switch"])
+            lines = [ln for ln in out.getvalue().splitlines() if ln.startswith("src/")]
+            self.assertEqual(lines, ["src/Battle/x.c:2  2 -> PC_YUKARI", "src/Battle/x.c:2  9 -> PC_SHINJIRO_OR_METIS"])   # 0xc2: no PcId; `other->` not the receiver
+            self.assertEqual([r["name"] for r in E.RULES][-1], "demo-party-switch")
+            row = self.root / "rows.tsv"
+            row.write_text("PcId\tF:BtlUnit.charId\tPC_YUKARI\t2\thigh\tevidence\t\n", encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as cm:
+                E.main(["--rule-file", str(draft), "--src", str(self.root / "src"), "--check", "--rows", str(row)])
+            self.assertEqual(cm.exception.code, 1)             # a site is still left to rewrite
+            self.assertIn("LITERAL-LEFT", out.getvalue())
+            self.assertIn("PC_YUKARI", out.getvalue())
+        finally:
+            E.SRC_ROOT = old_src
+
+    def test_the_committed_rule_file_is_clean(self):
+        errors = [p for p in E.rule_file_problems() if "WARNING" not in p]
+        self.assertEqual(errors, [])
+
+
 if __name__ == "__main__":
     unittest.main()

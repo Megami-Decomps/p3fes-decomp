@@ -77,6 +77,10 @@ Categories (the key is what `--gate` ratchets; every one is a count of sites unl
                     good). `magic_with_name_peer` = the same key also has named sites (an enumerator/macro exists: renaming is
                     mechanical).
    magic_key        the keys themselves: the number of constant sets to write
+   magic_accepted_site / magic_accepted_key   INFORMATIONAL (not ratcheted): the sites and keys of the magic keys the owner listed in
+                    config/magic_accepted.txt as numeric on purpose (coordinates, colours, frame counts, sprite indices: `KEY | reason |
+                    reviewer`, one per line; `*` globs). A listed key's sites leave `magic_site` / `magic_key` and are counted here instead;
+                    the file ships EMPTY, so nothing moves until the owner decides (docs/readability.md "Accepting a key as numeric").
   raw offsets
    raw_byte_offset  pointer arithmetic with a literal offset on a byte-sized pointee (u8/char/void): `(u8 *)p + 0x18`, `p += 8`
    raw_cast_offset  pointer arithmetic with a literal on a cast result: `((T *)x) + 4`
@@ -106,6 +110,7 @@ Usage:
     python tools/readability.py --init               # (re)write the baseline from the current counts (first time only)
     python tools/readability.py --unit src/Battle/btlMain.c   # one unit's counts and sites
     python tools/readability.py --list CATEGORY      # the sites of one category
+    python tools/readability.py --accepted           # config/magic_accepted.txt: each listed key, its reason, reviewer and live site count
 
 Needs python `clang` (libclang 18). `--gate` without it fails with the install line: a ratchet that silently skips is no gate.
 """
@@ -132,6 +137,7 @@ REVIEWED = REPO / "config" / "name_reviewed.txt"
 SOURCES = REPO / "config" / "name_sources.txt"
 TRUTH_BASELINE = REPO / "config" / "name_truth_baseline.txt"
 GRANDFATHERED = REPO / "config" / "plausibility_grandfathered.txt"
+MAGIC_ACCEPTED = "config/magic_accepted.txt"       # repo-relative; read through `REPO` at call time
 DOC = REPO / "docs" / "readability.md"
 CLANG_PIN = "18.1.1"
 MIN_FN_LINES = 25
@@ -1100,6 +1106,8 @@ CATEGORIES = [
     ("untyped_callback_param", "types", "void* payload parameters of callbacks (idiomatic C: informational)", False),
     ("magic_key", "numbers", "magic number keys (expression/parameter with >= 3 literal sites)", True),
     ("magic_site", "numbers", "magic number sites", True),
+    ("magic_accepted_key", "numbers", "magic keys accepted as numeric (config/magic_accepted.txt; informational)", False),
+    ("magic_accepted_site", "numbers", "magic number sites of accepted keys (informational)", False),
     ("raw_byte_offset", "offsets", "byte-pointer literal offsets", True),
     ("raw_cast_offset", "offsets", "cast-result literal offsets", True),
     ("raw_int_sum_cast", "offsets", "(T *)(int + literal)", True),
@@ -1150,6 +1158,55 @@ def entity_of(rel: str) -> str:
     if rel.startswith("src/"):
         return SU.rel(SU.unit_of(REPO / rel))
     return rel
+
+
+#: a magic key as the census spells it (`F:Struct.field`, `G:name`, `L:function:local`, `C:callee`, `A:callee:position`, a trailing `[]` for an
+#: element); in the accepted list a `*` stands for any run of key characters (`A:bpTexGetFrame:*`, `F:BcmPanel.*`)
+ACCEPTED_KEY = re.compile(r"^(?:F:[\w*]+\.[\w*]+|G:[\w*]+|L:[\w*]+:[\w*]+|C:[\w*]+|A:[\w*]+:(?:\d+|\*))(?:\[\])?$")
+
+
+def read_magic_accepted(path=None):
+    """config/magic_accepted.txt -> ({key pattern: (reason, reviewer)}, [problems]).
+
+    One entry per line, `KEY | reason | reviewer` (the three fields separated by ` | ` or by tabs; `#` starts a comment line): the owner's decision
+    that a magic key is numeric on purpose. KEY is a census key (see the `magic` records of `--raw`: `F:Struct.field`, `A:callee:position`,
+    `L:function:local`, `G:name`, `C:callee`; `*` globs). The reason must say why a name would add nothing (>= 8 characters), the reviewer who
+    decided. A malformed or duplicate line is a problem: `--gate` fails on it, the line itself is ignored."""
+    f = Path(path) if path else REPO / MAGIC_ACCEPTED
+    out, problems = {}, []
+    if not f.is_file():
+        return out, problems
+    for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        parts = [x.strip() for x in (s.split("\t") if "\t" in s else s.split(" | "))]
+        where = "%s:%d" % (f.name, n)
+        if len(parts) != 3:
+            problems.append("%s: want `KEY | reason | reviewer`, got %d field(s)" % (where, len(parts)))
+            continue
+        key, reason, reviewer = parts
+        if not ACCEPTED_KEY.match(key):
+            problems.append("%s: `%s` is not a census key (F:Struct.field, A:callee:N, L:function:local, G:name, C:callee)" % (where, key))
+        elif len(reason) < 8:
+            problems.append("%s: %s: the reason must say why the number needs no name (>= 8 characters)" % (where, key))
+        elif len(reviewer) < 2:
+            problems.append("%s: %s: no reviewer" % (where, key))
+        elif key in out:
+            problems.append("%s: %s is listed twice" % (where, key))
+        else:
+            out[key] = (reason, reviewer)
+    return out, problems
+
+
+def accepted_match(key, accepted):
+    """The accepted-list pattern that covers the census key `key` (an exact line first, then a `*` glob), or None."""
+    if key in accepted:
+        return key
+    for pat in accepted:
+        if "*" in pat and re.fullmatch(".*".join(re.escape(x) for x in pat.split("*")), key):
+            return pat
+    return None
 
 
 def read_sources():
@@ -1363,9 +1420,20 @@ def aggregate(raw, units_n):
     keys_flagged = 0
     peer = 0
     first_site = {}
+    accepted, _accepted_problems = read_magic_accepted()
+    accepted_seen = set()
+    accepted_first = {}
     for key, g in sorted(by_key.items()):
         loc_key = key.startswith("L:")
         if len(g["magic"]) < 3:
+            continue
+        pat = accepted_match(key, accepted) if accepted else None
+        if pat is not None:
+            # the owner accepted this key as numeric (config/magic_accepted.txt): informational, not a debt
+            accepted_seen.add(pat)
+            for rel, line, ctx, val in g["magic"]:
+                add("magic_accepted_site", rel, 1, "%d %s %s %s" % (line, key, ctx, val))
+                accepted_first.setdefault(key, rel)
             continue
         keys_flagged += 1
         for rel, line, ctx, val in g["magic"]:
@@ -1376,6 +1444,9 @@ def aggregate(raw, units_n):
                 peer += 1
     for key, rel in sorted(first_site.items()):
         add("magic_key", rel, 1, key)       # a key is attributed to the first file that writes it
+    for key, rel in sorted(accepted_first.items()):
+        add("magic_accepted_key", rel, 1, key)
+    tree["magic_accepted_stale"] = sorted(p for p in accepted if p not in accepted_seen)   # listed, but no key of >= 3 sites matches
     tree["magic_keys"] = keys_flagged
     tree["magic_with_name_peer"] = peer
     tree["named_sites"] = named_total
@@ -1833,10 +1904,11 @@ def render(res, base, vendor=None, retail=None):
     w("")
     w("## Reading the numbers")
     w("")
-    w("- **Commands.** `python tools/readability.py` (census), `--list CATEGORY [--unit FILE]` (the sites), `--gate` / `ninja readability` (the ratchet), `--update` (lower the baseline after a lane), `--write-docs` (this file).")
+    w("- **Commands.** `python tools/readability.py` (census), `--list CATEGORY [--unit FILE]` (the sites), `--gate` / `ninja readability` (the ratchet), `--update` (lower the baseline after a lane), `--accepted` (the owner's accepted-as-numeric magic keys), `--write-docs` (this file).")
     w("- **A site is counted where it is written**, a header's declarations and inline helpers once however many units include them, both arms of every `#ifdef NON_MATCHING` once. A literal that comes from a macro body or is an enumerator is a name and not counted.")
     w("- **Precision** (sites read by hand, 12/7): `magic_site` 22 of 22 are a literal written where a named constant, enumerator or flag would go, about a third of them layout and drawing constants (sprite sizes, colours) rather than ids; `untyped_decl` 13 of 16 are a `void *`/integer that is really one struct pointer (the rest are callback payloads the registering code types by cast); `raw_byte_offset` about half are structure offsets (`base + 0x3430`) and half the byte-stream parsers of runtime data (`cursor + 4`, `p += 0x10`), which CONTRIBUTING allows when the lengths come from the data. The name, field, parameter and provenance counts are exact (a name shape or a registry line).")
     w("- **Magic numbers are counted per KEY.** A key is a field (`BtlUnit.charId`), a global, a callee argument position (`datGetFlag` argument 0) or a local of one function; a literal site counts only when its key has at least 3 literal sites (a lone `if (x == 5)` is not flagged). `magic_key` is the number of constants tables to write, `magic_site` the number of replacements; the hours weight the first (8 min a key) and the second (0.15 min a site).")
+    w("- **Accepting a key as numeric** (owner's choice, optional). A key whose numbers are numeric on purpose (draw coordinates, colour channels, frame counts, sprite indices: `docs/notes/recovery-inventory-79.md`) can be listed in `config/magic_accepted.txt` as `KEY | reason | reviewer` (`*` globs: `A:bpTexGetFrame:*`). Its sites then leave `magic_site` / `magic_key` and are counted in the informational `magic_accepted_site` / `magic_accepted_key` instead (`python tools/readability.py --accepted` lists the file against the census; `--gate` fails on a malformed line). The file ships empty: nothing is accepted until the owner decides, and a listed key that later loses its reason is simply deleted from the file (its sites then count again, which the ratchet will refuse until they are named).")
     w("- **`unk_` fields** the code never touches are layout gaps (nothing to name from the C); `field_unk_touched` is the list that matters for a reader, and their bytes are in the totals paragraph.")
     w("- **Unattributed** provenance counts are registry names no unit defines (asm-only retail functions, data the C does not declare); they are in the totals and not in any unit row.")
     w("")
@@ -1973,6 +2045,27 @@ def save_raw(path, raw, units_n):
     Path(path).write_text(json.dumps({"units": units_n, "raw": {k: sorted(v) for k, v in raw.items()}}), encoding="utf-8")
 
 
+def print_accepted(res, accepted, problems):
+    """`--accepted`: the allowlist against the census (what each line covers; a line no key of >= 3 sites matches is stale)."""
+    per = collections.defaultdict(lambda: [set(), 0])
+    for _rel, text in res["sites"].get("magic_accepted_site", []):
+        key = text.split()[1]
+        pat = accepted_match(key, accepted)
+        if pat is not None:
+            per[pat][0].add(key)
+            per[pat][1] += 1
+    print("%s: %d line(s), %d problem(s)" % (MAGIC_ACCEPTED, len(accepted), len(problems)))
+    for pat, (reason, reviewer) in sorted(accepted.items()):
+        keys, sites = per.get(pat, (set(), 0))
+        print("  %-44s %3d key(s) %5d site(s)%s  [%s] %s" % (pat, len(keys), sites, "  STALE" if not sites else "", reviewer, reason))
+    for pr in problems:
+        print("  PROBLEM " + pr)
+    print("accepted in total: %d key(s), %d site(s); still counted as debt: %d key(s), %d site(s)" % (
+        res["totals"].get("magic_accepted_key", 0), res["totals"].get("magic_accepted_site", 0),
+        res["totals"].get("magic_key", 0), res["totals"].get("magic_site", 0)))
+    return 1 if problems else 0
+
+
 def census(args):
     if args.from_raw:
         raw, units_n = load_raw(args.from_raw)
@@ -1996,6 +2089,8 @@ def main(argv=None):
                     help="add NEW ratcheted categories (not in the baseline yet) at their current counts; refuses a category the baseline has")
     ap.add_argument("--write-docs", action="store_true", help="regenerate docs/readability.md")
     ap.add_argument("--list", metavar="CATEGORY", help="print the sites of one category")
+    ap.add_argument("--accepted", action="store_true",
+                    help="print config/magic_accepted.txt: every listed key with its reason, reviewer and the sites it covers (stale lines marked)")
     ap.add_argument("--unit", help="restrict --list / the table to one unit (repo-relative path)")
     ap.add_argument("--json", metavar="FILE", help="write the aggregate as JSON")
     ap.add_argument("--raw", metavar="FILE", help="save the merged raw AST records (re-aggregate with --from-raw)")
@@ -2017,6 +2112,9 @@ def main(argv=None):
                 continue
             print("%s:%s" % (rel, text))
         return 0
+    accepted, accepted_problems = read_magic_accepted()
+    if args.accepted:
+        return print_accepted(res, accepted, accepted_problems)
     if args.json:
         Path(args.json).write_text(json.dumps(res, indent=1, sort_keys=True), encoding="utf-8")
     if args.init:
@@ -2035,6 +2133,9 @@ def main(argv=None):
         DOC.write_text(render(res, base, vendor, retail_units_info(args.report)), encoding="utf-8", newline="")
         print("readability: wrote %s" % DOC.relative_to(REPO))
     print("readability: %d units, %s debt hours (%.0fs)" % (res["units"], fmt(round(hours(res["totals"]))), time.time() - t0))
+    if accepted:
+        print("readability: %d accepted key line(s) in %s cover %s keys / %s sites (informational, not debt)" % (
+            len(accepted), MAGIC_ACCEPTED, fmt(res["totals"].get("magic_accepted_key", 0)), fmt(res["totals"].get("magic_accepted_site", 0))))
     for key, group, label, ratch in CATEGORIES:
         print("  %-26s %9s  %s" % (key, fmt(res["totals"].get(key, 0)), label))
     if args.unit:
@@ -2071,6 +2172,11 @@ def main(argv=None):
             return 1
         if errors:
             print("readability gate: %d unit(s) did not parse" % len(errors))
+            return 1
+        if accepted_problems:       # a malformed allowlist line is ignored by the census, so the counts would silently rise or stay: fail loudly
+            print("readability gate: %s has %d problem(s):" % (MAGIC_ACCEPTED, len(accepted_problems)))
+            for pr in accepted_problems:
+                print("  " + pr)
             return 1
         fails, warns, better = compare(snap, base)
         fails += ["provisional field offset: " + m for m in res["tree"].get("field_offset_problems", [])]

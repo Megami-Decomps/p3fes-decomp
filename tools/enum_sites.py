@@ -14,6 +14,16 @@ has no real name (placeholder rows such as SKILL_008 stay numbers) and anything 
     python tools/enum_sites.py --list RULE     # every site of one rule
     python tools/enum_sites.py --apply [RULE ...] [--files a.c b.c]   # rewrite (line endings kept), add the #include
     python tools/enum_sites.py --json out.json # machine-readable inventory
+    python tools/enum_sites.py --rules         # the rule table (markdown), Python rules and config/enum_rules.txt
+    python tools/enum_sites.py --check [--rows reviewed.tsv ...] [--raw census_raw.json]
+                                               # the rule file is well formed; every reviewed row (r2-*-enums.tsv format) has a constant in a
+                                               # family, a rule, and no literal left to rewrite (exit 1 otherwise)
+    python tools/enum_sites.py --export-rules FILE   # every rule in the config/enum_rules.txt format
+    python tools/enum_sites.py --rule-file draft.txt --list RULE   # try drafted records (same format) before they go into config/enum_rules.txt
+
+Rules are Python calls (RULES below) AND records of config/enum_rules.txt, which needs no Python edit: a reviewed proposal row becomes a
+`family` (the enum or macro group) and a `rule` (selector, receiver / file / function guard, evidence) there; the format is described above
+`RULE_FILE` and in docs/naming.md ("Naming the magic numbers"). `tools/magic_dossier.py KEY --rule` drafts the records for a key.
 """
 import argparse
 import collections
@@ -181,6 +191,8 @@ def parse_defines(header, prefix):
 class Family:
     def __init__(self, name, names, include, bounds=None, skip=(), zero_ok=False, compose=False):
         self.name, self.include, self.zero_ok, self.compose = name, include, zero_ok, compose
+        self.all_names = dict(names)    # every constant of the source, also the skipped ones (the --check row lookup)
+        self.decl_only = False          # constants no site can carry (a command table, script ids): --check needs no rule for its rows
         self.by_value = {}
         for n, v in names.items():
             if n.endswith("_COUNT") or n in skip or PLACEHOLDER.match(n) or n.endswith("_UNK_29"):
@@ -475,10 +487,13 @@ def load_families():
     f["r2campcategory"] = Family("r2campcategory", parse_enum("include/Camp/h_camp.h", "CampEquipmentCategory"), "Camp/h_camp.h", zero_ok=True,
                                 bounds={21: "CAMP_EQUIP_CATEGORY_COUNT"})
     f["r2geomkind"] = Family("r2geomkind", parse_defines("include/eff_geometry_block_internal.h", "EFF_GEOMETRY_KIND_"), "eff_geometry_block_internal.h", compose=True)
+    declared, FAMILY_PROBLEMS[:] = make_declared_families(_FILE_FAMILY_SPECS, taken=f)   # config/enum_rules.txt families (after the Python ones)
+    f.update(declared)
     return f
 
 
 FAMILIES = None
+FAMILY_PROBLEMS = []   # problems building the families of config/enum_rules.txt (filled by load_families)
 
 
 # ------------------------------------------------------------------------------------------------ rules
@@ -1786,6 +1801,358 @@ rule("r2-geom-kind-source", "flagbits", "r2geomkind", "GeometryCloneBlock and Ge
 # and mdlCreateAttachedWpnFromPath too after the reviewed function rename.
 
 
+# ------------------------------------------------------------------------------------------------ declarative rules (config/enum_rules.txt)
+# The rules above are Python calls; a reviewed proposal row becomes a rule WITHOUT a Python edit by writing a record in config/enum_rules.txt
+# (same fields, same engine: the records are appended to RULES after the Python ones). The file also declares the families (enum or macro
+# groups) a rule needs. Format (docs/naming.md "Naming the magic numbers"; `python tools/enum_sites.py --help`):
+#
+#   # a comment line                                  (blank lines separate nothing: a record is a header line plus indented attributes)
+#   family btlfoo
+#     enum: include/Battle/btlFoo.h BtlFooKind        or `defines: include/Battle/btlFoo.h BTLFOO_FLAG_` (a regex prefix) or
+#                                                     `values: BTLFOO_A=1, BTLFOO_B=0x20` (no header yet)
+#     include: Battle/btlFoo.h                        the header a rewritten file must include (`-`: the unit defines it itself)
+#     zero_ok: yes   compose: yes                     optional; `skip: A, B`; repeated `bounds: 0x1d0 SKILL_ACTIVE_COUNT`
+#     declaration_only: yes                           the constants name something no C site writes (a script command table): --check
+#                                                     needs a header constant of the right value for its rows, but no rule
+#   rule btlfoo-cmp
+#     kind: cmp                                       one of RULE_KINDS
+#     family: btlfoo                                  a family of this file or of load_families()
+#     names: kind, type                               comma separated (also `ands`, `andcalls`, `getters`, `not_funcs`, `marks`); repeatable
+#     calls: btlFooCreate:1, btlFooStart:0            function:argument index
+#     recv: (?:work|self)->$                          regexes are the rest of the line, verbatim (no quoting, no escaping)
+#     files: ^src/Battle/btlFoo\.c$
+#     func: btlFooUpdate|btlFooInit
+#     evidence: one line: what the retail code / callers / strings show (the lane notes quote it)
+#
+# Attributes: kind, family, evidence (required); names, calls, param, ands, andcalls, getters, marks, not_funcs, member, table, arglit,
+# recv, not_recv, files, func, guard, switch_guard, min_value, signed, usuffix, callchain; switchexpr (one regex per line, repeatable),
+# argpat `INDEX regex` and bounds `VALUE NAME` (one pair per line). `python tools/enum_sites.py --export-rules` writes every rule in this
+# format (the round trip of all Python rules is a test): a rule can move between the two forms without changing a site.
+RULE_FILE = os.path.join(ROOT, "config", "enum_rules.txt")
+RULE_KINDS = ("call", "cmp", "assign", "orassign", "mask", "bound", "sub", "index", "ladder", "bswitch", "pairminor", "getcmp", "ret", "selector",
+              "flagbits", "switchexpr", "affinity")
+_R_SCALAR = ("kind", "family", "evidence", "recv", "not_recv", "files", "func", "guard", "switch_guard", "param", "member", "table", "arglit")
+_R_BOOL = ("signed", "usuffix", "callchain")
+_R_LIST = ("names", "ands", "andcalls", "getters", "not_funcs")
+_R_ORDER = ("kind", "family", "calls", "param", "not_funcs", "names", "ands", "andcalls", "getters", "marks", "switchexprs", "recv", "not_recv",
+            "files", "func", "guard", "switch_guard", "member", "table", "arglit", "argpat", "bounds", "min_value", "signed", "usuffix", "callchain",
+            "evidence")
+_F_ATTRS = ("enum", "defines", "values", "include", "zero_ok", "compose", "skip", "bounds", "declaration_only")
+#: regex-valued attributes (compiled at load: a bad pattern is a problem, not a silent no-match)
+_R_REGEX = ("recv", "not_recv", "files", "func", "guard", "switch_guard", "arglit")
+#: what each kind of rule must select with (find_* functions read these attributes; a rule without them can never match)
+_R_NEEDS = {"call": ("calls", "param"), "cmp": ("names",), "assign": ("names",), "orassign": ("names",), "bound": ("names",), "sub": ("names",),
+            "index": ("names",), "mask": ("calls", "param", "ands", "andcalls"), "getcmp": ("getters",), "affinity": ("getters",),
+            "selector": ("table",), "ladder": ("marks",), "switchexpr": ("switchexprs",)}
+RULE_LINES = {}           # (type, name) -> line in RULE_FILE, for messages
+
+
+def _split_items(value):
+    return [x.strip() for x in value.split(",") if x.strip()]
+
+
+def _int(value, what, bad):
+    try:
+        return int(value, 0)
+    except ValueError:
+        bad("%s: `%s` is not a number" % (what, value))
+        return None
+
+
+def parse_rule_text(text, source="enum_rules.txt"):
+    """Records of a rule file -> (families, rules, problems). A family is {name, line, attrs: {...}}, a rule the dict rule() would build.
+    Problems are `source:line: message` strings; a record with a problem is dropped from the result (nothing is half-loaded)."""
+    families, rules, problems = [], [], []
+    recs, cur = [], None
+    for n, raw in enumerate(text.splitlines(), 1):
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        if not raw[0].isspace():
+            m = re.match(r"^(rule|family)\s+([\w.-]+)\s*$", raw)
+            if not m:
+                problems.append("%s:%d: expected `rule NAME` or `family NAME`, got `%s`" % (source, n, raw.strip()[:60]))
+                cur = None
+                continue
+            cur = {"type": m.group(1), "name": m.group(2), "line": n, "attrs": []}
+            recs.append(cur)
+            continue
+        m = re.match(r"^\s+([a-z_]+):(?:\s+(.*?))?\s*$", raw)
+        if not m or cur is None:
+            problems.append("%s:%d: expected `  attribute: value` inside a record, got `%s`" % (source, n, raw.strip()[:60]))
+            continue
+        if m.group(2) is None:
+            problems.append("%s:%d: `%s:` has no value" % (source, n, m.group(1)))
+            continue
+        cur["attrs"].append((n, m.group(1), m.group(2)))
+    seen = set()
+    for rec in recs:
+        where = "%s:%d" % (source, rec["line"])
+        if (rec["type"], rec["name"]) in seen:
+            problems.append("%s: %s %s is defined twice" % (where, rec["type"], rec["name"]))
+            continue
+        seen.add((rec["type"], rec["name"]))
+        RULE_LINES[(rec["type"], rec["name"])] = rec["line"]
+        mine = []
+
+        def bad(msg, n=rec["line"]):
+            mine.append("%s:%d: %s %s: %s" % (source, n, rec["type"], rec["name"], msg))
+
+        out = _build_family(rec, bad) if rec["type"] == "family" else _build_rule(rec, bad)
+        if mine:
+            problems.extend(mine)
+        elif rec["type"] == "family":
+            families.append(out)
+        else:
+            rules.append(out)
+    return families, rules, problems
+
+
+def _build_rule(rec, bad):
+    r, once = {"name": rec["name"]}, set()
+    for n, key, val in rec["attrs"]:
+        def err(msg, n=n, key=key):
+            bad("line %d `%s`: %s" % (n, key, msg))
+
+        if key in _R_SCALAR:
+            if key in once:
+                err("given twice")
+            once.add(key)
+            r[key] = val
+        elif key == "min_value":
+            v = _int(val, "min_value", err)
+            if v is not None:
+                r[key] = v
+        elif key in _R_BOOL:
+            if val.lower() not in ("yes", "no", "true", "false"):
+                err("want yes or no")
+            r[key] = val.lower() in ("yes", "true")
+        elif key in _R_LIST:
+            r.setdefault(key, []).extend(_split_items(val))
+        elif key == "marks":
+            r.setdefault("marks", []).extend(v for v in (_int(x, "marks", err) for x in _split_items(val)) if v is not None)
+        elif key == "calls":
+            for item in _split_items(val):
+                fn, _, idx = item.rpartition(":")
+                if not fn or not idx.isdigit():
+                    err("`%s` is not function:index" % item)
+                else:
+                    r.setdefault("calls", []).append((fn, int(idx)))
+        elif key == "switchexpr":
+            r.setdefault("switchexprs", []).append(val)
+        elif key == "argpat":
+            idx, _, rx = val.partition(" ")
+            if not idx.isdigit() or not rx.strip():
+                err("want `INDEX regex`")
+            else:
+                r.setdefault("argpat", {})[int(idx)] = rx.strip()
+        elif key == "bounds":
+            v, _, nm = val.partition(" ")
+            iv = _int(v, "bounds", err)
+            if iv is None or not re.fullmatch(r"[A-Za-z_]\w*(?:\([\w ]*\))?", nm.strip()):
+                err("want `VALUE NAME`")
+            else:
+                r.setdefault("bounds", {})[iv] = nm.strip()
+        else:
+            err("unknown attribute (known: %s)" % ", ".join(sorted(set(_R_ORDER) | {"switchexpr"})))
+    for k in ("kind", "family", "evidence"):
+        if not r.get(k):
+            bad("missing `%s`" % k)
+    if r.get("kind") and r["kind"] not in RULE_KINDS:
+        bad("kind `%s` is not one of %s" % (r["kind"], ", ".join(RULE_KINDS)))
+    needs = _R_NEEDS.get(r.get("kind"))
+    if needs and not any(r.get(k) for k in needs):
+        bad("a `%s` rule selects with %s" % (r["kind"], " or ".join("`%s`" % k for k in needs)))
+    for k in _R_REGEX:
+        if r.get(k):
+            try:
+                re.compile(r[k])
+            except re.error as exc:
+                bad("`%s` is not a regular expression: %s" % (k, exc))
+    for rx in r.get("switchexprs", []) + list(r.get("argpat", {}).values()):
+        try:
+            re.compile(rx)
+        except re.error as exc:
+            bad("`%s` is not a regular expression: %s" % (rx, exc))
+    return r
+
+
+def _build_family(rec, bad):
+    f, once = {"name": rec["name"], "bounds": {}, "skip": []}, set()
+    for n, key, val in rec["attrs"]:
+        def err(msg, n=n, key=key):
+            bad("line %d `%s`: %s" % (n, key, msg))
+
+        if key in ("enum", "defines"):
+            path, _, tail = val.partition(" ")
+            if not path.startswith(("include/", "src/")) or not tail.strip():
+                err("want `PATH TAG` (PATH under include/ or src/)" if key == "enum" else "want `PATH PREFIX`")
+            else:
+                f[key] = (path, tail.strip())
+        elif key == "values":
+            vals = collections.OrderedDict()
+            for item in _split_items(val):
+                nm, _, v = item.partition("=")
+                iv = _int(v.strip(), "values", err) if v.strip() else None
+                if iv is None or not re.fullmatch(r"[A-Za-z_]\w*", nm.strip()):
+                    err("`%s` is not NAME=value" % item)
+                else:
+                    vals[nm.strip()] = iv
+            f.setdefault("values", collections.OrderedDict()).update(vals)
+        elif key == "include":
+            f["include"] = None if val == "-" else val
+            once.add("include")
+        elif key in ("zero_ok", "compose", "declaration_only"):
+            if val.lower() not in ("yes", "no", "true", "false"):
+                err("want yes or no")
+            f[key] = val.lower() in ("yes", "true")
+        elif key == "skip":
+            f["skip"].extend(_split_items(val))
+        elif key == "bounds":
+            v, _, nm = val.partition(" ")
+            iv = _int(v, "bounds", err)
+            if iv is None or not re.fullmatch(r"[A-Za-z_]\w*(?:\([\w ]*\))?", nm.strip()):
+                err("want `VALUE NAME`")
+            else:
+                f["bounds"][iv] = nm.strip()
+        else:
+            err("unknown attribute (known: %s)" % ", ".join(_F_ATTRS))
+    srcs = [k for k in ("enum", "defines", "values") if k in f]
+    if len(srcs) != 1:
+        bad("exactly one of `enum`, `defines`, `values` names the constants (got %s)" % (", ".join(srcs) or "none"))
+    if "include" not in once:
+        bad("missing `include:` (the header a rewritten file includes; `-` when the unit defines the constants itself)")
+    return f
+
+
+def make_declared_families(specs, taken=()):
+    """Family objects of the file's family records -> ({name: Family}, problems); also registers each family's include header."""
+    out, problems = {}, []
+    for spec in specs:
+        where = "%s:%s: family %s" % (os.path.basename(RULE_FILE), RULE_LINES.get(("family", spec["name"]), "?"), spec["name"])
+        if spec["name"] in taken:
+            problems.append("%s: the name is already a family of tools/enum_sites.py" % where)
+            continue
+        try:
+            if "enum" in spec:
+                names = parse_enum(*spec["enum"])
+            elif "defines" in spec:
+                names = parse_defines(*spec["defines"])
+            else:
+                names = spec["values"]
+        except (OSError, AttributeError, ValueError) as exc:
+            problems.append("%s: cannot read the constants (%s: %s)" % (where, type(exc).__name__, exc))
+            continue
+        if not names:
+            problems.append("%s: no constants found in %s" % (where, " ".join(spec.get("enum") or spec.get("defines") or ("values",))))
+            continue
+        inc = spec["include"]
+        texts = []
+        for path in (spec.get("enum") or spec.get("defines") or ("",))[:1] + (("include/" + inc,) if inc else ()):
+            if path and os.path.isfile(os.path.join(ROOT, path)):
+                texts.append(read(os.path.join(ROOT, path)))
+        if inc and not os.path.isfile(os.path.join(ROOT, "include", inc)):
+            problems.append("%s: include/%s does not exist" % (where, inc))
+        for nm in spec["bounds"].values():
+            if texts and not any(re.search(r"\b%s\b" % re.escape(nm.split("(")[0]), x) for x in texts):
+                problems.append("%s: bounds name %s is not in the header" % (where, nm))
+        out[spec["name"]] = Family(spec["name"], names, inc, bounds=spec["bounds"], skip=tuple(spec["skip"]), zero_ok=spec.get("zero_ok", False),
+                                   compose=spec.get("compose", False))
+        out[spec["name"]].decl_only = spec.get("declaration_only", False)
+        FAMILY_INCLUDE[spec["name"]] = inc
+    return out, problems
+
+
+def validate_rules(rules, families, taken):
+    """Problems of file rules against the families in force and the rule names already taken (Python rules first)."""
+    problems = []
+    for r in rules:
+        where = "%s:%s: rule %s" % (os.path.basename(RULE_FILE), RULE_LINES.get(("rule", r["name"]), "?"), r["name"])
+        if r["name"] in taken:
+            problems.append("%s: the name is already a rule of tools/enum_sites.py" % where)
+        if r["family"] not in families:
+            problems.append("%s: family `%s` is neither declared in the file nor in load_families()" % (where, r["family"]))
+        if len(r["evidence"]) < 20 or r["evidence"].lstrip().upper().startswith("TODO"):
+            problems.append("%s: the evidence is a sentence of what the code shows (>= 20 characters, not a TODO: tools/magic_dossier.py --rule drafts one)" % where)
+        guards = ("recv", "not_recv", "files", "func", "guard")
+        if r["kind"] in ("cmp", "assign", "orassign", "bound", "sub", "flagbits", "switchexpr") and not any(r.get(k) for k in guards):
+            problems.append("%s: WARNING: a `%s` rule with no recv / files / func / guard matches every member or variable of that name in the tree" % (where, r["kind"]))
+    return problems
+
+
+def rule_file_problems(families=None):
+    """Every problem of config/enum_rules.txt in force: syntax, family construction, rules against families (needs load_families() first)."""
+    fam = FAMILIES if families is None else families
+    return list(RULE_FILE_PROBLEMS) + list(FAMILY_PROBLEMS) + validate_rules(_FILE_RULES, fam or {}, {r["name"] for r in RULES[:NPY_RULES]})
+
+
+def load_rule_file(path=None):
+    """(family specs, rules, problems) of config/enum_rules.txt (empty when the file is absent)."""
+    path = path or RULE_FILE
+    if not os.path.isfile(path):
+        return [], [], []
+    return parse_rule_text(_read_utf8(path), os.path.basename(path))
+
+
+def _read_utf8(path):
+    with open(path, "rb") as f:
+        return f.read().decode("utf-8")
+
+
+def rule_to_text(r):
+    """One rule in the file format (the inverse of parse_rule_text for every attribute RULES uses)."""
+    lines = ["rule %s" % r["name"]]
+    extra = set(r) - set(_R_ORDER) - {"name"}
+    if extra:
+        raise ValueError("rule %s has attributes the file cannot hold: %s" % (r["name"], sorted(extra)))
+
+    def one(key, val):
+        if "\n" in str(val) or str(val) != str(val).strip():
+            raise ValueError("rule %s: `%s` has a newline or edge whitespace" % (r["name"], key))
+        lines.append("  %s: %s" % (key, val))
+
+    for key in _R_ORDER:
+        if key not in r:
+            continue
+        v = r[key]
+        if key == "calls":
+            one(key, ", ".join("%s:%d" % (fn, i) for fn, i in v))
+        elif key in _R_LIST or key == "marks":
+            if any("," in str(x) for x in v):
+                raise ValueError("rule %s: a `%s` item contains a comma" % (r["name"], key))
+            one(key, ", ".join(str(x) for x in v))
+        elif key == "switchexprs":
+            for rx in v:
+                one("switchexpr", rx)
+        elif key == "argpat":
+            for i, rx in sorted(v.items()):
+                one("argpat", "%d %s" % (i, rx))
+        elif key == "bounds":
+            for i, nm in sorted(v.items()):
+                one("bounds", "%s %s" % (hex(i), nm))
+        elif key in _R_BOOL:
+            one(key, "yes" if v else "no")
+        else:
+            one(key, v)
+    return "\n".join(lines)
+
+
+def canonical_rule(r):
+    """A rule dict with tuples as lists and dict keys sorted: the comparison form of the Python <-> file round trip."""
+    def canon(v):
+        if isinstance(v, (list, tuple)):
+            return [canon(x) for x in v]
+        if isinstance(v, dict):
+            return {k: canon(x) for k, x in sorted(v.items())}
+        return v
+
+    return canon(r)
+
+
+_FILE_FAMILY_SPECS, _FILE_RULES, RULE_FILE_PROBLEMS = load_rule_file()
+RULES.extend(_FILE_RULES)    # after every Python rule: a same-site tie keeps the Python rule first (scan sorts by position, then rule name)
+NPY_RULES = len(RULES) - len(_FILE_RULES)        # how many of RULES are the Python calls above
+
+
 # ------------------------------------------------------------------------------------------------ site finders
 class Edit:
     def __init__(self, rule, path, start, end, old, new, line, family):
@@ -2509,7 +2876,211 @@ def report(base):
     print("total", sum(per_fam.values()))
 
 
-def main():
+# ------------------------------------------------------------------------------------------------ --check: reviewed proposal rows against the rules
+MACHINE_KEY = re.compile(r"^(?:F:[\w]+\.[\w]+|G:\w+|L:\w+:\w+|C:\w+|A:\w+:\d+)(?:\[\])?$")
+
+
+def parse_value(cell):
+    """Leading integer of a `value` cell (`0x4`, `4`, `0x4 (bit 2)`, `1 << 3`), else None."""
+    m = re.match(r"^\s*(?:(\d+)\s*<<\s*(\d+)|(-?0[xX][0-9a-fA-F]+|-?\d+))", cell or "")
+    if not m:
+        return None
+    return (int(m.group(1)) << int(m.group(2))) if m.group(1) else int(m.group(3), 0)
+
+
+def read_proposal_rows(path):
+    """Rows of a proposal / reviewed-proposal TSV in the r2-*-enums.tsv format -> [dict(enum, key, constant, value, confidence, verdict, src)].
+
+    The format is `enum, key, constant, value, confidence, evidence, provisional_tag` (tools/magic_dossier.py writes it). A header row
+    (`enum`, `key`, `constant`/`enumerator`, `value`, `confidence`, `verdict`: any order, any subset) re-maps the columns, which is how the
+    older lane files (`enum, enumerator, value, confidence, evidence`) are read; an empty enum cell repeats the one above."""
+    cols = {"enum": 0, "key": 1, "constant": 2, "value": 3, "confidence": 4, "verdict": None}
+    alias = {"enum": "enum", "key": "key", "constant": "constant", "constants": "constant", "enumerator": "constant", "name": "constant",
+             "value": "value", "values": "value", "confidence": "confidence", "verdict": "verdict"}
+    rows, last_enum, have_header = [], "", False
+    for n, line in enumerate(read(path).splitlines(), 1):
+        if not line.strip() or line.startswith("#"):
+            continue
+        cells = line.split("\t")
+        low = [c.strip().lower().split(" ")[0] for c in cells]
+        if not have_header and "confidence" in low and "enum" in low:
+            cols = {alias[c]: i for i, c in enumerate(low) if c in alias}
+            cols.setdefault("key", None)
+            have_header = True
+            continue
+        have_header = True
+
+        def cell(name):
+            i = cols.get(name)
+            return cells[i].strip() if i is not None and i < len(cells) else ""
+
+        enum = cell("enum") or last_enum
+        last_enum = enum
+        rows.append({"enum": enum.split(" ")[0], "key": cell("key"), "constant": cell("constant"), "value": parse_value(cell("value")),
+                     "confidence": cell("confidence").lower(), "verdict": cell("verdict").lower(), "src": "%s:%d" % (os.path.basename(path), n)})
+    return rows
+
+
+def census_literals(path):
+    """{(key, value): [(file, line)]} of the magic records of a `tools/readability.py --raw` file (the census' own definition of a literal)."""
+    with open(path, encoding="utf-8") as f:
+        raw = json.load(f)["raw"]
+    out = collections.defaultdict(list)
+    for rel, line, col, key, ctx, val, enum in raw["magic"]:
+        for v in {val, val & 0xffffffff}:      # a signed literal is also the word it spells
+            out[(key, v)].append((rel, line))
+    return out
+
+
+#: rule kinds whose selector is not a plain member / argument name (an expression, a table, a ladder...): they cannot be matched to a census key by name
+_OPAQUE_KINDS = ("switchexpr", "ret", "ladder", "pairminor", "selector", "bswitch", "index", "affinity", "getcmp")
+
+
+def rule_covers_key(r, key):
+    """True when rule `r` selects the sites of the census key `key` (`F:Struct.field`, `A:callee:N`, `L:function:local`, `G:name`, `C:callee`):
+    the member / argument / local / global / getter it names. A rule whose selector is an expression or a table is assumed to cover it."""
+    base = key[2:][:-2] if key.endswith("[]") else key[2:]
+    names = list(r.get("names", ())) + list(r.get("ands", ()))        # `ands`: members tested with `x->member & literal`
+    if key[0] == "F":
+        field = base.split(".", 1)[1]
+        hit = field in names or (r["kind"] == "flagbits" and r.get("member", "flags") == field)
+    elif key[0] == "A":
+        callee, pos = base.split(":")[:2]
+        hit = (callee, int(pos)) in [tuple(c) for c in r.get("calls", ())] or (
+            bool(r.get("param")) and int(pos) in proto_index().get(r["param"], {}).get(callee, ()))
+    elif key[0] == "L":
+        fn, local = base.split(":")[:2]
+        hit = local in names and (not r.get("func") or bool(re.search(r["func"], fn)))
+    elif key[0] == "G":
+        hit = base in names
+    else:
+        hit = base in r.get("getters", ())
+    return hit or r["kind"] in _OPAQUE_KINDS
+
+
+def check_rows(rows, files=None, census=None):
+    """Status of each reviewed row: ok | skipped | unreadable | no-constant | value-differs | no-rule | no-rule-for-key | literal-left | census-left.
+
+    A row is `ok` when its constant is in a family's header with the row's value, some rule (Python or config/enum_rules.txt) is on that family
+    (and, when the row's key is a census key, selects that key), and no site such a rule selects still writes the value as a literal (and,
+    with a census, no site of the row's key does)."""
+    by_const = collections.defaultdict(list)
+    for fname, fam in FAMILIES.items():
+        for nm in fam.all_names:
+            by_const[nm].append(fname)
+    rules_of = collections.defaultdict(list)
+    for r in RULES:
+        rules_of[r["family"]].append(r["name"])
+    results, need_scan = [], collections.defaultdict(set)
+    for row in rows:
+        res = dict(row, status="ok", detail="", family=None, rules=[])
+        results.append(res)
+        if row["confidence"] not in ("high", "medium") or row["verdict"].startswith(("reject", "wrong")):
+            res["status"], res["detail"] = "skipped", "confidence `%s` / verdict `%s`: only reviewed high / medium rows are applied" % (row["confidence"], row["verdict"])
+            continue
+        if row["value"] is None or not row["constant"]:
+            res["status"], res["detail"] = "unreadable", "no constant or no leading integer in the value cell"
+            continue
+        fams = by_const.get(row["constant"], [])
+        if not fams:
+            res["status"] = "no-constant"
+            res["detail"] = "no family has `%s`: add it to the enum / #define group in the header, and declare a family for a new header " \
+                            "(`family` record in config/enum_rules.txt)" % row["constant"]
+            continue
+        good = [f for f in fams if FAMILIES[f].all_names[row["constant"]] == row["value"]]
+        if not good:
+            res["status"] = "value-differs"
+            res["detail"] = "%s is %s in the header, the row says %s" % (row["constant"], ", ".join(hex(FAMILIES[f].all_names[row["constant"]]) for f in fams), hex(row["value"]))
+            continue
+        res["family"], res["rules"] = good[0], [n for f in good for n in rules_of.get(f, [])]
+        if not res["rules"] and any(FAMILIES[f].decl_only for f in good):
+            res["detail"] = "declaration-only family %s: the constant is in the header, no site to rewrite" % good[0]
+            continue
+        if not res["rules"]:
+            res["status"] = "no-rule"
+            res["detail"] = "family %s has no rule: write a `rule` record in config/enum_rules.txt (python tools/magic_dossier.py KEY --rule drafts one)" % good[0]
+            continue
+        mkey = row["key"].split(" ")[0]
+        if MACHINE_KEY.match(mkey):          # a census key: the rule must select THAT member / argument, not just share the family
+            by_name = {r["name"]: r for r in RULES}
+            covering = [n for n in res["rules"] if rule_covers_key(by_name[n], mkey)]
+            if not covering:
+                res["status"] = "no-rule-for-key"
+                res["detail"] = "family %s has rules (%s) but none selects %s: write one (python tools/magic_dossier.py %s --rule drafts it)" % (
+                    good[0], ", ".join(res["rules"][:3]) + (" ..." if len(res["rules"]) > 3 else ""), mkey, mkey)
+                continue
+            res["rules"] = covering
+        need_scan[tuple(sorted(res["rules"]))].add(row["value"])
+    # literals a rule would still replace (the rules of the rows' families only: a scan of every rule is the plain inventory)
+    left = collections.defaultdict(list)
+    wanted = sorted({n for names in need_scan for n in names})
+    if wanted:
+        for p in (files or list(c_files())):
+            _t, edits = scan(p, set(wanted))
+            for e in edits:
+                if e.new is not None:
+                    left[(e.rule, lit_value(e.old))].append("%s:%d" % (relp(p), e.line))
+    for res in results:
+        if res["status"] != "ok":
+            continue
+        hits = [s for n in res["rules"] for s in left.get((n, res["value"]), [])]
+        if hits:
+            res["status"], res["detail"] = "literal-left", "%d site(s) a rule would rewrite (run --apply %s): %s" % (len(hits), " ".join(res["rules"][:3]), ", ".join(hits[:4]))
+        elif census is not None and MACHINE_KEY.match(res["key"].split(" ")[0]):
+            hits = census.get((res["key"].split(" ")[0], res["value"]), [])
+            if hits:
+                res["status"] = "census-left"
+                res["detail"] = "%d site(s) of key %s still write the literal and no rule selects them: %s" % (len(hits), res["key"].split(" ")[0], ", ".join("%s:%d" % h for h in hits[:4]))
+    return results
+
+
+def run_check(args):
+    """`--check`: the rule file is well formed; with --rows every reviewed row has a rule and no listed literal is left. Exit status 1 otherwise."""
+    problems = rule_file_problems()
+    errors = [p for p in problems if "WARNING" not in p]
+    print("rule file %s: %d famil(ies), %d rule(s); %d Python rule(s); %d problem(s), %d warning(s)" % (
+        os.path.relpath(RULE_FILE, ROOT).replace("\\", "/"), len(_FILE_FAMILY_SPECS), len(_FILE_RULES), NPY_RULES, len(errors), len(problems) - len(errors)))
+    for p in problems:
+        print("  " + p)
+    unused = sorted(set(FAMILIES) - {r["family"] for r in RULES} - set(TABLE_FAMILY.values()) - set(MINOR_OF_MAJOR.values()))
+    if unused:
+        print("families with no rule: %s" % ", ".join(unused))
+    failed = bool(errors)
+    if args.rows:
+        census = census_literals(args.raw) if args.raw else None
+        rows = [r for p in args.rows for r in read_proposal_rows(p if os.path.isabs(p) else os.path.abspath(p))]
+        files = [os.path.join(ROOT, f) if not os.path.isabs(f) else f for f in args.files] if args.files else None
+        results = check_rows(rows, files, census)
+        count = collections.Counter(r["status"] for r in results)
+        shown = 0
+        for r in results:
+            if r["status"] not in ("ok", "skipped"):
+                shown += 1
+                if shown <= args.limit:
+                    print("  %-14s %s %s %s = %s: %s" % (r["status"].upper(), r["src"], r["enum"], r["constant"] or "?",
+                                                         hex(r["value"]) if r["value"] is not None else "?", r["detail"]))
+        if shown > args.limit:
+            print("  ... %d more unfinished row(s) (--limit N shows more, --json FILE has them all)" % (shown - args.limit))
+        print("rows: %d (%s)" % (len(results), ", ".join("%s %d" % kv for kv in sorted(count.items()))))
+        failed = failed or any(v for k, v in count.items() if k not in ("ok", "skipped"))
+        if args.json:
+            json.dump(results, open(args.json, "w"), indent=0)
+    print("check: " + ("FAILED" if failed else "ok"))
+    return 1 if failed else 0
+
+
+def export_rules(path):
+    """`--export-rules FILE|-`: every rule of this tool (the Python ones and the file's own) in the file format."""
+    text = "\n\n".join(rule_to_text(r) for r in RULES) + "\n"
+    if path == "-":
+        sys.stdout.write(text)
+    else:
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+        print("wrote %d rule(s) to %s" % (len(RULES), path))
+
+
+def main(argv=None):
     global FAMILIES
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--apply", nargs="*", metavar="RULE", help="rewrite the files (all rules, or only the named ones)")
@@ -2520,8 +3091,35 @@ def main():
     ap.add_argument("--rules", action="store_true", help="print the rule table (markdown)")
     ap.add_argument("--report", metavar="BASE", help="count the net new name uses per family and module since git rev BASE")
     ap.add_argument("--unnamed", action="store_true", help="list the literals that have no real name")
-    args = ap.parse_args()
+    ap.add_argument("--check", action="store_true",
+                    help="validate config/enum_rules.txt (syntax, families, rules); with --rows also that every reviewed proposal row has a "
+                         "family constant of that value, a rule, and no literal left; exit 1 on any problem")
+    ap.add_argument("--rows", nargs="+", metavar="TSV",
+                    help="reviewed proposal TSVs (enum, key, constant, value, confidence, ...: the r2-*-enums.tsv rows, tools/magic_dossier.py --skeleton) for --check")
+    ap.add_argument("--raw", metavar="FILE",
+                    help="with --check --rows: a `tools/readability.py --raw` file; rows with a census key (F:/A:/L:/G:/C:) must also have no site of that key left")
+    ap.add_argument("--limit", type=int, default=40, help="with --check --rows: unfinished rows to print (default 40)")
+    ap.add_argument("--export-rules", metavar="FILE", help="write every rule of this tool in the config/enum_rules.txt format (FILE or - for stdout)")
+    ap.add_argument("--rule-file", metavar="FILE",
+                    help="also load the family / rule records of FILE (config/enum_rules.txt format): try a drafted rule with --list / --check before committing it")
+    args = ap.parse_args(argv)
+    if args.rule_file:
+        fams, rules, probs = parse_rule_text(_read_utf8(args.rule_file), os.path.basename(args.rule_file))
+        _FILE_FAMILY_SPECS.extend(fams)
+        _FILE_RULES.extend(rules)
+        RULE_FILE_PROBLEMS.extend(probs)
+        RULES.extend(rules)
     FAMILIES = load_families()
+    if args.check:
+        sys.exit(run_check(args))
+    if args.export_rules:
+        export_rules(args.export_rules)
+        return
+    problems = rule_file_problems()
+    if [p for p in problems if "WARNING" not in p]:
+        for p in problems:
+            print("enum_sites: " + p, file=sys.stderr)
+        sys.exit("enum_sites: config/enum_rules.txt has problems (python tools/enum_sites.py --check lists them); nothing was scanned or rewritten")
     if args.src:
         global SRC_ROOT
         SRC_ROOT = os.path.abspath(args.src)

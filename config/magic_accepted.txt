@@ -1,0 +1,21 @@
+# Magic-number keys accepted as numeric (tools/readability.py; docs/readability.md "Accepting a key as numeric").
+#
+# OPTIONAL, owner-gated, and EMPTY on purpose: until a line is listed here every key of >= 3 literal sites is debt (`magic_site`, `magic_key`).
+# A listed key's sites stop counting in those two ratcheted categories and are counted in the informational `magic_accepted_site` /
+# `magic_accepted_key` instead; the baseline follows with `python tools/readability.py --update`.
+#
+# One entry per line:    KEY | reason | reviewer
+#   KEY       a census key, spelled as `python tools/readability.py --list magic_site` prints it (the second word of a site line):
+#               F:Struct.field          a struct member           F:BcmPanel.cursorX
+#               A:callee:position       argument N of a call      A:bpTexGetFrame:0
+#               L:function:local        a local or parameter      L:campDrawFrame:alpha
+#               G:name                  a global                  C:callee   the result of a call
+#             `*` matches any run of key characters (`A:bpTexGetFrame:*`, `F:CampMenuWork.*`); a trailing `[]` names an element.
+#   reason    why a name would add nothing for a modder (>= 8 characters): "draw coordinates of the panel, the art decides them".
+#   reviewer  who decided (the owner, or a reviewer lane id).
+# Fields are separated by ` | ` or by tabs. `python tools/readability.py --accepted` shows every line against the census (its sites, STALE
+# lines no key of >= 3 sites matches); `--gate` fails on a malformed or duplicate line. To take a key back, delete its line: its sites count
+# as debt again (the ratchet then refuses until they are named).
+#
+# tools/magic_dossier.py --list marks a key `accepted` once it is listed; `--class` / `--tier` (the R5 section 2.1 classes) find candidates:
+#   python tools/magic_dossier.py --list --tier C --accept-lines "layout, colour or timing: no name adds meaning" --reviewer owner

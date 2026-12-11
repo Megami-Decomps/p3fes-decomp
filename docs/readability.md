@@ -37,6 +37,8 @@ Every category's exact definition is in the docstring of `tools/readability.py` 
 | types | `untyped_callback_param` void* payload parameters of callbacks (idiomatic C: informational) | 303 | - | 0 |
 | numbers | `magic_key` magic number keys (expression/parameter with >= 3 literal sites) | 1,437 | 1,437 | 192 |
 | numbers | `magic_site` magic number sites | 19,949 | 19,949 | 50 |
+| numbers | `magic_accepted_key` magic keys accepted as numeric (config/magic_accepted.txt; informational) | 0 | - | 0 |
+| numbers | `magic_accepted_site` magic number sites of accepted keys (informational) | 0 | - | 0 |
 | offsets | `raw_byte_offset` byte-pointer literal offsets | 158 | 158 | 16 |
 | offsets | `raw_cast_offset` cast-result literal offsets | 5 | 5 | 0 |
 | offsets | `raw_int_sum_cast` (T *)(int + literal) | 1 | 1 | 0 |
@@ -633,10 +635,11 @@ A module here is one compiled source unit (a `.c` with the parts it includes), t
 
 ## Reading the numbers
 
-- **Commands.** `python tools/readability.py` (census), `--list CATEGORY [--unit FILE]` (the sites), `--gate` / `ninja readability` (the ratchet), `--update` (lower the baseline after a lane), `--write-docs` (this file).
+- **Commands.** `python tools/readability.py` (census), `--list CATEGORY [--unit FILE]` (the sites), `--gate` / `ninja readability` (the ratchet), `--update` (lower the baseline after a lane), `--accepted` (the owner's accepted-as-numeric magic keys), `--write-docs` (this file).
 - **A site is counted where it is written**, a header's declarations and inline helpers once however many units include them, both arms of every `#ifdef NON_MATCHING` once. A literal that comes from a macro body or is an enumerator is a name and not counted.
 - **Precision** (sites read by hand, 12/7): `magic_site` 22 of 22 are a literal written where a named constant, enumerator or flag would go, about a third of them layout and drawing constants (sprite sizes, colours) rather than ids; `untyped_decl` 13 of 16 are a `void *`/integer that is really one struct pointer (the rest are callback payloads the registering code types by cast); `raw_byte_offset` about half are structure offsets (`base + 0x3430`) and half the byte-stream parsers of runtime data (`cursor + 4`, `p += 0x10`), which CONTRIBUTING allows when the lengths come from the data. The name, field, parameter and provenance counts are exact (a name shape or a registry line).
 - **Magic numbers are counted per KEY.** A key is a field (`BtlUnit.charId`), a global, a callee argument position (`datGetFlag` argument 0) or a local of one function; a literal site counts only when its key has at least 3 literal sites (a lone `if (x == 5)` is not flagged). `magic_key` is the number of constants tables to write, `magic_site` the number of replacements; the hours weight the first (8 min a key) and the second (0.15 min a site).
+- **Accepting a key as numeric** (owner's choice, optional). A key whose numbers are numeric on purpose (draw coordinates, colour channels, frame counts, sprite indices: `docs/notes/recovery-inventory-79.md`) can be listed in `config/magic_accepted.txt` as `KEY | reason | reviewer` (`*` globs: `A:bpTexGetFrame:*`). Its sites then leave `magic_site` / `magic_key` and are counted in the informational `magic_accepted_site` / `magic_accepted_key` instead (`python tools/readability.py --accepted` lists the file against the census; `--gate` fails on a malformed line). The file ships empty: nothing is accepted until the owner decides, and a listed key that later loses its reason is simply deleted from the file (its sites then count again, which the ratchet will refuse until they are named).
 - **`unk_` fields** the code never touches are layout gaps (nothing to name from the C); `field_unk_touched` is the list that matters for a reader, and their bytes are in the totals paragraph.
 - **Unattributed** provenance counts are registry names no unit defines (asm-only retail functions, data the C does not declare); they are in the totals and not in any unit row.
 

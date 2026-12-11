@@ -800,3 +800,33 @@ mnemonic table. A scanner rule for an indexed flag bank certifies both the flag
 API argument and its bank-index expression (`arglit`), not the literal elsewhere
 in the function. Fusion and shop loader phases deliberately use separate enums:
 the values 4–6 are different assets in their respective schedules.
+
+### Naming the magic numbers: dossier, rules without Python, accepted keys (round 5)
+
+`python tools/readability.py` counts a literal where a name belongs per KEY (`F:Struct.field`, `A:callee:position`, `L:function:local`,
+`G:global`, `C:callee`; at least 3 sites). Three tools turn those keys into names without hand-written Python:
+
+1. **`python tools/magic_dossier.py`** (read only; `--help`) writes the dossier a proposer works from: the value histogram, the class and
+   tier of the round 5 inventory (A = a modder needs it to read gameplay, B = a subsystem's internal states and flags, A again where the unit is
+   gameplay code, C = layout / colour / timing / sprite indices: leave; both are heuristics that order the work), the peers (names already
+   written at the key's other sites, and the existing enums or macro groups that name most of its values), the struct member's declaration with
+   its comment or the callee's prototype, the sites with +-3 lines and the enclosing function, the callers, and a proposal skeleton in the
+   `r2-*-enums.tsv` row format (`enum, key, constant, value, confidence, evidence, provisional_tag`: one row per value, per bit for a flag word;
+   `todo` rows for the proposer, `existing` rows where the value already has a name). `--rule` adds a draft of the records below.
+   `--list --tier A --class flag-mask --group battle` finds the keys of a lane; `--family BtlAction` selects every key of one struct, callee or function.
+2. **`config/enum_rules.txt`** holds `family` and `rule` records that `tools/enum_sites.py` runs after its Python rules: a reviewed row
+   becomes a family (the enum or macro group that now names the value: `enum: include/X.h Tag`, `defines: include/X.h PREFIX_`, or `values:`)
+   and a rule (kind, selector, receiver / file / function guard, one line of evidence) with no Python edit. The format is described at the top of
+   that file; every Python rule can be exported in it (`enum_sites.py --export-rules`, a test proves the round trip), so a rule is the same
+   thing in either form. Try a draft before committing it with `--rule-file draft.txt --list RULE`. `--rules` lists both kinds.
+3. **`python tools/enum_sites.py --check --rows reviewed.tsv [--raw census.json]`** says what is still unfinished: a reviewed (high / medium)
+   row whose constant is not in a family's header, whose header value differs, whose family has no rule, or none that selects the row's own key (a family can be `declaration_only: yes`:
+   script command ids no C site writes), or for which a rule would still rewrite a literal (`--apply RULE`); with the census file also a site of
+   the row's own key that no rule selects. Exit status 1 until every row is done, so an apply lane's last step is a clean `--check` over its rows.
+   The file itself is checked on every run (unknown attributes, bad regexes, unknown families, a TODO evidence, an unguarded rule: a warning).
+
+The tools never decide a name: the HIGH bar (two independent kinds of evidence), MEDIUM as `Provisional name:` in the enumerator's comment and
+the reviewer stay as in rounds 2 to 4. Whether a key's numbers need names at all is the owner's call: `config/magic_accepted.txt` (one
+`KEY | reason | reviewer` line per key, shipped empty; `python tools/readability.py --accepted`) moves the listed keys' sites from the ratcheted `magic_site` / `magic_key`
+to the informational `magic_accepted_site` / `magic_accepted_key` (docs/readability.md). The tier C keys are the candidates
+(`magic_dossier.py --list --tier C --accept-lines REASON --reviewer WHO` prints ready lines). Lane notes: `notes/recovery-inventory-79.md`.

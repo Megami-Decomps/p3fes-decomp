@@ -1,0 +1,39 @@
+# Rules of tools/enum_sites.py that are DATA, not Python (docs/naming.md "Naming the magic numbers").
+#
+# A reviewed proposal row (enum, key, constant, value, ...: the r2-*-enums.tsv format, tools/magic_dossier.py --skeleton) becomes a `family`
+# (the enum / macro group whose header now names the value) and a `rule` (WHICH sites carry that kind: a selector, a receiver / file / function
+# guard, and the evidence) HERE, with no edit to tools/enum_sites.py. The records are loaded after the ~490 Python rules, run by the same engine
+# and listed by `python tools/enum_sites.py --rules`. `python tools/enum_sites.py --check [--rows reviewed.tsv ...] [--raw raw.json]` validates
+# this file and says which reviewed rows still lack a constant, a rule or a rewrite. `--export-rules FILE` writes every Python rule in this
+# format (the tests prove the round trip: moving a rule between the two forms never changes a site).
+#
+# A record is a header line at column 0 plus indented `attribute: value` lines; the value is the rest of the line, verbatim (regexes need no
+# quoting or escaping). Lines starting with `#` are comments.
+#
+#   family btlfoo                                   a name rules refer to (load_families() has ~200 more: `--rules` shows them)
+#     enum: include/Battle/btlFoo.h BtlFooKind        the constants: an enum tag ...
+#     defines: include/Battle/btlFoo.h BTLFOO_FLAG_   ... or #define macros whose names start with this (regex) prefix ...
+#     values: BTLFOO_A=1, BTLFOO_B=0x20               ... or an explicit list (before the header exists)
+#     include: Battle/btlFoo.h                        header (under include/) a rewritten .c must include; `-` = the unit defines it
+#     zero_ok: yes                                    0 is a real constant of the family (default: 0 is "none" and is never replaced)
+#     compose: yes                                    a value that is an OR of named bits may become `A | B` (flag words)
+#     skip: BTLFOO_MAX, BTLFOO_COUNT                  constants never looked up by value
+#     bounds: 0x1d0 BTLFOO_LIMIT                      relational compares (`x < 0x1d0`) of `bound` rules (one value / name per line)
+#
+#   rule btlfoo-kind-cmp                            a unique name (`--apply btlfoo-kind-cmp`, `--list btlfoo-kind-cmp`)
+#     kind: cmp                                       call | cmp | assign | orassign | mask | bound | sub | index | ladder | bswitch | pairminor |
+#                                                     getcmp | ret | selector | flagbits | switchexpr | affinity (docs at the top of enum_sites.py)
+#     family: btlfoo                                  a family above or of load_families()
+#     names: kind, type                               the member / variable names `x->kind == N`, `switch (x->kind)`, `x->kind = N` compare or store
+#     calls: btlFooCreate:1, btlFooStart:0            function:argument index (a `call` rule); `param: kind` selects by prototype parameter name
+#     ands / andcalls / getters / marks / not_funcs   comma lists (see enum_sites.py); `member: flags` names the flag word of a `flagbits` rule
+#     recv: (?:work|self)->$                          the receiver chain before the member (anchored with $): `work->kind`; not_recv: the opposite
+#     files: ^src/Battle/btlFoo\.c$                   only these files (regex on `src/...`)
+#     func: btlFooUpdate|btlFooInit                   only inside these functions (regex)
+#     switchexpr: part                                kind switchexpr: the expression of `switch (...)` (one per line); argpat: 0 ^gCtx$ ; min_value: 1000
+#     signed / usuffix / callchain: yes               accept `-1`, the `4U` spelling, receivers spelled through accessor calls
+#     evidence: what the retail code, its callers or its strings show (>= 20 characters, ONE line: lane notes quote it)
+#
+# Scope a rule as narrowly as the evidence goes (receiver, file, function): the tool replaces by value, so a rule that is too wide rewrites a
+# number of another domain (`--check` warns about an unguarded cmp / assign / flagbits rule). Nothing below this line is a rule yet: the first
+# R5 apply lane adds its records here.
