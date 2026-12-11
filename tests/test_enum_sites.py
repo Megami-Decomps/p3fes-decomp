@@ -243,6 +243,21 @@ class Replacer(unittest.TestCase):
         self.assertIn(("aicond-selector", "0x1000000", "(BTLAI_COND_MYHP << 24)"), got)
         self.assertEqual(len(got), 2)  # `id | 0x80000000` is not a selector
 
+    def test_pair_minor_covers_the_block_majors_and_the_local_copies_of_the_major(self):
+        # R5-E2: the Tartarus blocks share FldMinorIdBlock, major 39 has FldMinorIdAbyss, the Answer's mall (5) reuses the mall minors;
+        # `major` / `mapMajor` / `fldMajor` are the locals the field helpers copy MtScene::fldMajorId into; the negated pair `!= X || != N` is the same pair
+        src = ("void f(s32 major, MtScene* scene) {\n"
+               "    if ((major == FLD_MAJOR_ADAMAH && scene->fldMinorId == 0x33) || (mapMajor == FLD_MAJOR_ABYSS_OF_TIME && minorId == 3) ||\n"
+               "        (majorId == FLD_MAJOR_ANSWER_PAULOWNIA_MALL && minorId == 3) || (majorId == FLD_MAJOR_THEBEL && minorId == 7) ||\n"
+               "        (50 == scene->fldMinorId && FLD_MAJOR_ANSWER_BLOCK_7 == fldMajorId) || (xmajor == FLD_MAJOR_ADAMAH && minorId == 50) ||\n"
+               "        (fldMajor == FLD_MAJOR_ADAMAH && scene->fldMinorId == 0x34) || (fldMajor != FLD_MAJOR_ABYSS_OF_TIME || scene->fldMinorId != 2)) {}\n}\n")
+        m = E.mask_text(src)
+        rules = [r for r in E.RULES if r["name"] == "fldminor-pair"]
+        got = sorted((src[a:b], E.replacement(r, r["family"], r["kind"], src[a:b])) for r, a, b, s in E.find_pairminor("t.c", src, m, rules))
+        self.assertEqual(got, [("0x33", "FLD_MINOR_BLOCK_FIXED_51"), ("0x34", "FLD_MINOR_BLOCK_FIXED_52"), ("2", "FLD_MINOR_ABYSS_OF_TIME_02"),
+                               ("3", "FLD_MINOR_ABYSS_OF_TIME_03"), ("3", "FLD_MINOR_PAULOWNIA_MALL_VELVET_ROOM"), ("7", None)])   # 50 == fldMinorId (reversed with a leading constant) is not a pair form; `xmajor` is another variable
+        self.assertEqual(E.FAMILIES["minor_block"].name_of(51), "FLD_MINOR_BLOCK_FIXED_51")
+
     def test_switch_on_a_getter_and_on_its_local(self):
         src = ("void f(void) {\n  switch (btlGetEncountId()) { case 0x1a1: break; }\n"
                "  e = btlGetEncountId();\n  switch (e) { case 0x1b4: break; case 0x1fa: break; }\n}\n")
@@ -534,7 +549,7 @@ class Replacer(unittest.TestCase):
         self.assertEqual(movies["HSFD_ORPHEUSAWAKENING"], movies["HSFD_P3CT005"])  # the older alias of id 7
         self.assertEqual(E.FAMILIES["hsfdid"].name_of(7), "HSFD_P3CT005")
         self.assertEqual(sorted(E.parse_enum("include/Kernel/Kwln/kwlnTask.h", "KwlnTaskScope").values()), [0, 1, 2, 3])
-        self.assertEqual(sorted(E.FAMILIES["kwlnprio"].by_value), [4196, 5231, 5241, 5243, 5245, 5276, 6320, 6323, 6335, 6336, 7379, 7396])
+        self.assertEqual(sorted(E.FAMILIES["kwlnprio"].by_value), [4196, 4207, 5231, 5241, 5243, 5245, 5276, 6320, 6323, 6335, 6336, 7379, 7396])
         self.assertEqual(E.parse_defines("include/Kernel/Kwln/kwln.h", "KWLN_FLAG_")["KWLN_FLAG_HOLD_DRAW_TASKS"], 0x80000000)
         self.assertEqual(E.FAMILIES["kwlnflag"].name_of(0x80000000), "KWLN_FLAG_HOLD_DRAW_TASKS")
         self.assertEqual(sorted(E.parse_enum("include/h_pad.h", "HPadMainMode").values()), [0, 1, 2, 3])
@@ -561,8 +576,8 @@ class Replacer(unittest.TestCase):
         self.assertEqual((epl["BTL_EPL_KIND_UNIT_PLACEMENT"], epl["BTL_EPL_KIND_CAMERA_MODEL"], epl["BTL_EPL_KIND_CAMERA_FOV"]), (8, 9, 10))
         self.assertEqual(sorted(E.parse_enum(MEI, "BtlEplFadePhase").values()), [0, 1, 2])
         chunks = E.parse_enum(MMH, "MdlRmdChunk")
-        self.assertEqual(len(chunks), 19)
-        self.assertEqual(sorted(v for v in chunks.values() if v < 0xf0f00000), [0x10, 0x16, 0x1b, 0x23, 0x2b])
+        self.assertEqual(len(chunks), 21)
+        self.assertEqual(sorted(v for v in chunks.values() if v < 0xf0f00000), [0x0b, 0x0c, 0x10, 0x16, 0x1b, 0x23, 0x2b])
         for prefix in ("MDL_FLAG_", "MDLANIM_FLAG_", "MDLLOOKAT_FLAG_", "MDL_SHADOW_FLAG_"):
             for name, v in E.parse_defines(MMH, prefix).items():
                 if not name.endswith("_MASK"):
@@ -857,6 +872,15 @@ class DeclarativeRules(unittest.TestCase):
         res = E.check_rows([row("FOO_KIND_RUN", 3)], [str(self.root / "src" / "foo.c")])
         self.assertEqual(res[0]["status"], "no-rule")
         self.assertIn("rule", res[0]["detail"])
+
+    def test_minor_id_rows_are_covered_by_the_pair_rule(self):
+        # R5-E2: a (major, minor) pair is rewritten by `fldminor-pair` for every minor_* family, so a minor id row needs no rule of its own
+        self.install(self.RULES_TEXT)
+        row = {"enum": "FldMinorIdBlock", "key": "F:MtScene.fldMinorId", "constant": "FLD_MINOR_BLOCK_FIXED_50", "value": 50,
+               "confidence": "high", "verdict": "", "src": "t:1"}
+        res = E.check_rows([row], [str(self.root / "src" / "foo.c")])[0]
+        self.assertEqual(res["status"], "ok", res["detail"])
+        self.assertIn("fldminor-pair", res["rules"])
 
     def test_a_row_whose_census_key_no_rule_selects_is_unfinished_even_when_the_family_has_rules(self):
         self.install(self.RULES_TEXT)

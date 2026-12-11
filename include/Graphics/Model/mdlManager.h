@@ -99,9 +99,12 @@ typedef enum MdlHelperId
 } MdlHelperId;
 
 /* The chunk ids of an RMD stream: the case labels of mdlStreamParseChunks (and, for the four material animation channels, of mdlMatAnimReadChunk's switch). 0x10 .. 0x2b are
- * RenderWare stream ids, the 0xf0f000xx ids are the game's own. */
+ * RenderWare stream ids, the 0xf0f000xx ids are the game's own. The same RenderWare ids also serve the field pack reader (FldRc_QueuePackChunks:
+ * the chunk types of a field pack member: world 0x0b, spline 0x0c, clump 0x10, texture dictionaries 0x16 / 0x23). */
 typedef enum MdlRmdChunk
 {
+    MDL_RMD_CHUNK_WORLD = 0x0b,                   /* a RenderWare world (rwID_WORLD): the field pack's world member, read through the async request HSFD_ASYNC_WORLD */
+    MDL_RMD_CHUNK_SPLINE = 0x0c,                  /* a RenderWare spline (rwID_SPLINE): RpSplineStreamRead */
     MDL_RMD_CHUNK_CLUMP = 0x10,                   /* RpClumpStreamRead */
     MDL_RMD_CHUNK_TEXTURE_DICTIONARY = 0x16,      /* RwTexDictionaryStreamRead / the async texture request (rwID_TEXDICTIONARY) */
     MDL_RMD_CHUNK_ANIMATION = 0x1b,               /* a hierarchical animation clip -> anim table entry (RtAnimAnimationStreamRead) */

@@ -149,17 +149,17 @@ u32 K_FldEvent_AreOrdersAllowed(void)
     result = 1;
     scene = gMtScene;
     major = scene->fldMajorId;
-    if (major == 4 || major == 5 || major == 6 || major == 7 || major == 8 ||
-        major == 9 || major == 10 || major == 12 || major == 14 ||
-        major == 0x21 || major == 0x27 ||
-        (major == 0x1A && scene->fldMinorId == 0x33) ||
-        (major == 0x1A && scene->fldMinorId == 0x34) ||
-        (major == 0x1A && scene->fldMinorId == 0x35) ||
-        (major == 0x1B && scene->fldMinorId == 0x32) ||
-        (major == 0x20 && scene->fldMinorId == 1) ||
-        (major == 0x20 && scene->fldMinorId == 2) ||
-        (major == 0x23 && scene->fldMinorId == 1) ||
-        (major == 0x25 && scene->fldMinorId == 1))
+    if (major == FLD_MAJOR_ANSWER_DORM || major == FLD_MAJOR_ANSWER_PAULOWNIA_MALL || major == FLD_MAJOR_SCHOOL || major == FLD_MAJOR_DORM || major == FLD_MAJOR_PAULOWNIA_MALL ||
+        major == FLD_MAJOR_STRIP_MALL || major == FLD_MAJOR_STATION || major == FLD_MAJOR_SHRINE || major == FLD_MAJOR_GODAIGO ||
+        major == FLD_MAJOR_FOREST || major == FLD_MAJOR_ABYSS_OF_TIME ||
+        (major == FLD_MAJOR_ADAMAH && scene->fldMinorId == FLD_MINOR_BLOCK_FIXED_51) ||
+        (major == FLD_MAJOR_ADAMAH && scene->fldMinorId == FLD_MINOR_BLOCK_FIXED_52) ||
+        (major == FLD_MAJOR_ADAMAH && scene->fldMinorId == FLD_MINOR_BLOCK_FIXED_53) ||
+        (major == FLD_MAJOR_JOURNEY_BLOCK_7 && scene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+        (major == FLD_MAJOR_DUNGEON && scene->fldMinorId == FLD_MINOR_DUNGEON_ENTRANCE) ||
+        (major == FLD_MAJOR_DUNGEON && scene->fldMinorId == FLD_MINOR_DUNGEON_FIRST_FLOOR) ||
+        (major == FLD_MAJOR_UNDERGROUND && scene->fldMinorId == 1) ||
+        (major == FLD_MAJOR_MOONLIGHT_BRIDGE && scene->fldMinorId == 1))
     {
         result = 0;
     }
@@ -1027,9 +1027,9 @@ u32 K_FldEvent_IsCharNearHeroBeforeBtl(u32 charId)
     }
 
     fldMajor = gMtScene->fldMajorId;
-    if (fldMajor == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == 0x33  ||
-       (fldMajor == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == 0x34) ||
-       (fldMajor == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == 0x35) ||
+    if (fldMajor == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_51  ||
+       (fldMajor == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_52) ||
+       (fldMajor == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_53) ||
        (fldMajor == FLD_MAJOR_DUNGEON && gMtScene->fldMinorId == FLD_MINOR_DUNGEON_FIRST_FLOOR))
     {
         ret = true;
@@ -1512,7 +1512,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                         work->startInfo.fldMajorId = encount->fldMajorId;
                         work->startInfo.fldMinorId = encount->fldMinorId;
                     } else {
-                        work->startInfo.fldMajorId = gMtScene->fldMajorId + 0xc8;
+                        work->startInfo.fldMajorId = gMtScene->fldMajorId + FLD_MAJOR_BATTLE_FIELD_BASE;
                         work->startInfo.fldMinorId = 1;
                     }
                     K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
@@ -1525,7 +1525,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                 }
             } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_SQUARE) && K_FldEvent_AreOrdersAllowed() == 1) {
                 sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
-                work->objScrTask = scrCreateTaskFromHeader(0xa, gFldScrMemory, 2);
+                work->objScrTask = scrCreateTaskFromHeader(0xa, gFldScrMemory, FLDSCR_ORDER_PARTY);
                 scrSetUserData(work->objScrTask, 0);
                 K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                 K_Encount_SetPaused(1);
@@ -1605,7 +1605,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                         work->promptShown = 1;
                     }
                     if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
-                        work->objScrTask = scrCreateTaskFromScriptMemory(0xa, K_FldDungeon_GetScrMemory(), K_FldDungeon_GetScrSize(), 0);
+                        work->objScrTask = scrCreateTaskFromScriptMemory(0xa, K_FldDungeon_GetScrMemory(), K_FldDungeon_GetScrSize(), FLDDNG_PROC_UPSTAIR);
                         K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                         K_Encount_SetPaused(1);
                         K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
@@ -1631,7 +1631,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                         work->promptShown = 1;
                     }
                     if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
-                        work->objScrTask = scrCreateTaskFromScriptMemory(0xa, K_FldDungeon_GetScrMemory(), K_FldDungeon_GetScrSize(), 1);
+                        work->objScrTask = scrCreateTaskFromScriptMemory(0xa, K_FldDungeon_GetScrMemory(), K_FldDungeon_GetScrSize(), FLDDNG_PROC_ESCAPE);
                         K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                         K_Encount_SetPaused(1);
                         K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
@@ -1661,7 +1661,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                         }
                         if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
                             object->triggered = 1;
-                            work->objScrTask = scrCreateTaskFromScriptMemory(0xa, gFldScrMemory, gFldScrSize, 0);
+                            work->objScrTask = scrCreateTaskFromScriptMemory(0xa, gFldScrMemory, gFldScrSize, FLDSCR_TBOX_GET);
                             K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                             K_Encount_SetPaused(1);
                             K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
@@ -1699,10 +1699,10 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                 K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                                 work->npcAnimId = mdlAnimGetId(work->interactableNpc->mdl, 0);
                                 mapMajor = gMtScene->fldMajorId;
-                                if ((mapMajor != 7 && mapMajor != 4) || (mapMajor == 7 && work->npcAnimId < 4) ||
-                                    (mapMajor == 4 && work->npcAnimId < 4)) {
+                                if ((mapMajor != FLD_MAJOR_DORM && mapMajor != FLD_MAJOR_ANSWER_DORM) || (mapMajor == FLD_MAJOR_DORM && work->npcAnimId < 4) ||
+                                    (mapMajor == FLD_MAJOR_ANSWER_DORM && work->npcAnimId < 4)) {
                                     npcAnim = work->npcAnimId;
-                                    if (mapMajor == 7 || mapMajor == 4) {
+                                    if (mapMajor == FLD_MAJOR_DORM || mapMajor == FLD_MAJOR_ANSWER_DORM) {
                                         talkAnim = npcAnim + 1;
                                     } else if (npcAnim == 0) {
                                         talkAnim = 3;
@@ -1731,10 +1731,10 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                     K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                                     work->npcAnimId = mdlAnimGetId(work->interactableNpc->mdl, 0);
                                     mapMajor = gMtScene->fldMajorId;
-                                    if ((mapMajor != 7 && mapMajor != 4) || (mapMajor == 7 && work->npcAnimId < 4) ||
-                                        (mapMajor == 4 && work->npcAnimId < 4)) {
+                                    if ((mapMajor != FLD_MAJOR_DORM && mapMajor != FLD_MAJOR_ANSWER_DORM) || (mapMajor == FLD_MAJOR_DORM && work->npcAnimId < 4) ||
+                                        (mapMajor == FLD_MAJOR_ANSWER_DORM && work->npcAnimId < 4)) {
                                         npcAnim = work->npcAnimId;
-                                        if (mapMajor == 7 || mapMajor == 4) {
+                                        if (mapMajor == FLD_MAJOR_DORM || mapMajor == FLD_MAJOR_ANSWER_DORM) {
                                             talkAnim = npcAnim + 1;
                                         } else if (npcAnim == 0) {
                                             talkAnim = 3;
@@ -1768,7 +1768,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                 anim = mdlAnimGetId(work->interactableNpc->mdl, 0);
                                 work->npcAnimId = anim;
                                 mapMajor = gMtScene->fldMajorId;
-                                if (mapMajor == 7 || mapMajor == 4) {
+                                if (mapMajor == FLD_MAJOR_DORM || mapMajor == FLD_MAJOR_ANSWER_DORM) {
                                     talkAnim = anim + 1;
                                 } else if (anim == 0) {
                                     talkAnim = 3;
@@ -1798,7 +1798,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                     anim = mdlAnimGetId(work->interactableNpc->mdl, 0);
                                     work->npcAnimId = anim;
                                     mapMajor = gMtScene->fldMajorId;
-                                    if (mapMajor == 7 || mapMajor == 4) {
+                                    if (mapMajor == FLD_MAJOR_DORM || mapMajor == FLD_MAJOR_ANSWER_DORM) {
                                         talkAnim = anim + 1;
                                     } else if (anim == 0) {
                                         talkAnim = 3;
@@ -1854,10 +1854,10 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                     }
                     if (K_Field_Get()->tableData[hitIndex].mode == 1) {
                         switch (K_Field_Get()->tableData[hitIndex].areaPoint) {
-                        case 0:
+                        case FLDHIT_AREA_POINT_CENTER:
                             areaCenter = fldHit->center;
                             break;
-                        case 1:
+                        case FLDHIT_AREA_POINT_VERTICES_01:
                             areaCenter.x = fldHit->vertices[0].x + fldHit->vertices[1].x;
                             areaCenter.y = fldHit->vertices[0].y + fldHit->vertices[1].y;
                             areaCenter.z = fldHit->vertices[0].z + fldHit->vertices[1].z;
@@ -1865,7 +1865,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                             areaCenter.y = areaCenter.y / 2.0f;
                             areaCenter.z = areaCenter.z / 2.0f;
                             break;
-                        case 2:
+                        case FLDHIT_AREA_POINT_VERTICES_02:
                             areaCenter.x = fldHit->vertices[0].x + fldHit->vertices[2].x;
                             areaCenter.y = fldHit->vertices[0].y + fldHit->vertices[2].y;
                             areaCenter.z = fldHit->vertices[0].z + fldHit->vertices[2].z;
@@ -1873,7 +1873,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                             areaCenter.y = areaCenter.y / 2.0f;
                             areaCenter.z = areaCenter.z / 2.0f;
                             break;
-                        case 3:
+                        case FLDHIT_AREA_POINT_VERTICES_23:
                             areaCenter.x = fldHit->vertices[2].x + fldHit->vertices[3].x;
                             areaCenter.y = fldHit->vertices[2].y + fldHit->vertices[3].y;
                             areaCenter.z = fldHit->vertices[2].z + fldHit->vertices[3].z;
@@ -1881,7 +1881,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                             areaCenter.y = areaCenter.y / 2.0f;
                             areaCenter.z = areaCenter.z / 2.0f;
                             break;
-                        case 4:
+                        case FLDHIT_AREA_POINT_VERTICES_13:
                             areaCenter.x = fldHit->vertices[1].x + fldHit->vertices[3].x;
                             areaCenter.y = fldHit->vertices[1].y + fldHit->vertices[3].y;
                             areaCenter.z = fldHit->vertices[1].z + fldHit->vertices[3].z;
@@ -1901,7 +1901,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                         if (K_Field_Get()->tableData[hitIndex].showPrompt == 0 || (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS)) {
                             work->fldHitModel = NULL;
                             if (K_Field_Get()->tableData[hitIndex].npcResId != 0) {
-                                work->fldHitModel = (ResrcModelFld*)MT_Scene_GetResListHead(0xa);
+                                work->fldHitModel = (ResrcModelFld*)MT_Scene_GetResListHead(RESRC_TYPE_MODELFLD);
                                 while (work->fldHitModel != NULL) {
                                     if (work->fldHitModel->base.resTypeId == K_Field_Get()->tableData[hitIndex].npcResId) {
                                         break;
@@ -1983,8 +1983,8 @@ noFldHit:
                 }
 swing:
                 if (K_Scene_IsDarkHourField() != 0 &&
-                    (gMtScene->fldMajorId != FLD_MAJOR_DUNGEON || gMtScene->fldMinorId != 2) &&
-                    (gMtScene->fldMajorId != 0x23 || gMtScene->fldMinorId != 1) &&
+                    (gMtScene->fldMajorId != FLD_MAJOR_DUNGEON || gMtScene->fldMinorId != FLD_MINOR_DUNGEON_FIRST_FLOOR) &&
+                    (gMtScene->fldMajorId != FLD_MAJOR_UNDERGROUND || gMtScene->fldMinorId != 1) &&
                     (gMtScene->fldMajorId != FLD_MAJOR_MOONLIGHT_BRIDGE || gMtScene->fldMinorId != 1) &&
                     gMtScene->fldMajorId != FLD_MAJOR_FOREST) {
                     K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
@@ -2212,7 +2212,7 @@ swing:
                         work->startInfo.fldMajorId = encount->fldMajorId;
                         work->startInfo.fldMinorId = encount->fldMinorId;
                     } else {
-                        work->startInfo.fldMajorId = gMtScene->fldMajorId + 0xc8;
+                        work->startInfo.fldMajorId = gMtScene->fldMajorId + FLD_MAJOR_BATTLE_FIELD_BASE;
                         work->startInfo.fldMinorId = 1;
                     }
                     K_FldCamera_SetType(K_Field_Get()->cameraCtlTask, work->cameraType);
@@ -2255,7 +2255,7 @@ swing:
                     work->startInfo.fldMajorId = encount->fldMajorId;
                     work->startInfo.fldMinorId = encount->fldMinorId;
                 } else {
-                    work->startInfo.fldMajorId = gMtScene->fldMajorId + 0xc8;
+                    work->startInfo.fldMajorId = gMtScene->fldMajorId + FLD_MAJOR_BATTLE_FIELD_BASE;
                     work->startInfo.fldMinorId = 1;
                 }
                 K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
@@ -2407,7 +2407,7 @@ swing:
                     Y_TimeLimit_Stop();
                     K_Fldrc_DestroyFldPac();
                     K_Fldrc_DestroyFldFpc();
-                    work->objScrTask = scrCreateTaskFromScriptMemory(0xa, gFldScrMemory, gFldScrSize, 1);
+                    work->objScrTask = scrCreateTaskFromScriptMemory(0xa, gFldScrMemory, gFldScrSize, FLDSCR_DIED_IN_TARTAROS);
                     datSetFlag(FLG_HERO_DIED, 1);
                     work->eventType = FLDEVENT_TYPE_HERO_DIED_SCRIPT;
                 } else {
@@ -2415,7 +2415,7 @@ swing:
                         genus = gFldUnitsPc[k].genusBase;
                         if (genus != NULL && datUnitIsGenusDefeated(genus) == 1 && datGetFlag(FLG_FIELD_REVIVE_DEAD_PC) == 1) {
                             datSetHp(gFldUnitsPc[k].charId, 1);
-                            datClearBadStatus(gFldUnitsPc[k].charId, 0x80000);
+                            datClearBadStatus(gFldUnitsPc[k].charId, UNIT_BADSTATUS_DEAD);
                         }
                     }
                     K_FldDungeon_RequestBattleEffectArchive();
@@ -2543,9 +2543,9 @@ swing:
         break;
     case FLDEVENT_TYPE_NPC_INTERACT:
         nmMesWindowUpdateCurrentAndRelease();
-        if ((gMtScene->fldMajorId != FLD_MAJOR_DORM && gMtScene->fldMajorId != 4) ||
+        if ((gMtScene->fldMajorId != FLD_MAJOR_DORM && gMtScene->fldMajorId != FLD_MAJOR_ANSWER_DORM) ||
             (gMtScene->fldMajorId == FLD_MAJOR_DORM && work->npcAnimId < 4) ||
-            (gMtScene->fldMajorId == 4 && work->npcAnimId < 4)) {
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DORM && work->npcAnimId < 4)) {
             npcMdl = work->interactableNpc->mdl;
             if (npcMdl->animSlots[0].anim.isAnimEnd == 1) {
                 if (work->npcAnimId != mdlAnimGetId(npcMdl, 0)) {
@@ -2557,9 +2557,9 @@ swing:
         if (func_003c7850() == 0) {
             func_003c7700();
             fclDestroyMessage();
-            if ((gMtScene->fldMajorId != FLD_MAJOR_DORM && gMtScene->fldMajorId != 4) ||
+            if ((gMtScene->fldMajorId != FLD_MAJOR_DORM && gMtScene->fldMajorId != FLD_MAJOR_ANSWER_DORM) ||
                 (gMtScene->fldMajorId == FLD_MAJOR_DORM && work->npcAnimId < 4) ||
-                (gMtScene->fldMajorId == 4 && work->npcAnimId < 4)) {
+                (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DORM && work->npcAnimId < 4)) {
                 if (work->npcAnimId != mdlAnimGetId(work->interactableNpc->mdl, 0)) {
                     mdlAnimSet(work->interactableNpc->mdl, 0, work->npcAnimId, 0x10, 1);
                 }
@@ -2583,9 +2583,9 @@ swing:
         }
         break;
     case 22:
-        if ((gMtScene->fldMajorId != FLD_MAJOR_DORM && gMtScene->fldMajorId != 4) ||
+        if ((gMtScene->fldMajorId != FLD_MAJOR_DORM && gMtScene->fldMajorId != FLD_MAJOR_ANSWER_DORM) ||
             (gMtScene->fldMajorId == FLD_MAJOR_DORM && work->npcAnimId < 4) ||
-            (gMtScene->fldMajorId == 4 && work->npcAnimId < 4)) {
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DORM && work->npcAnimId < 4)) {
             npcMdl = work->interactableNpc->mdl;
             if (npcMdl->animSlots[0].anim.isAnimEnd == 1) {
                 if (work->npcAnimId != mdlAnimGetId(npcMdl, 0)) {
@@ -2594,9 +2594,9 @@ swing:
             }
         }
         if (kwlnTaskExists(work->objScrTask) != 1) {
-            if ((gMtScene->fldMajorId != FLD_MAJOR_DORM && gMtScene->fldMajorId != 4) ||
+            if ((gMtScene->fldMajorId != FLD_MAJOR_DORM && gMtScene->fldMajorId != FLD_MAJOR_ANSWER_DORM) ||
                 (gMtScene->fldMajorId == FLD_MAJOR_DORM && work->npcAnimId < 4) ||
-                (gMtScene->fldMajorId == 4 && work->npcAnimId < 4)) {
+                (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DORM && work->npcAnimId < 4)) {
                 if (work->npcAnimId != mdlAnimGetId(work->interactableNpc->mdl, 0)) {
                     mdlAnimSet(work->interactableNpc->mdl, 0, work->npcAnimId, 0x10, 1);
                 }
@@ -2637,7 +2637,7 @@ swing:
         if (kwlnTaskExists(work->campTask) != 1) {
             if (datGetFlag(FLG_CAMP_PORTAL_ITEM_USED) == 1) {
                 datSetFlag(FLG_CAMP_PORTAL_ITEM_USED, 0);
-                work->objScrTask = scrCreateTaskFromHeader(0xa, gFldScrMemory, 3);
+                work->objScrTask = scrCreateTaskFromHeader(0xa, gFldScrMemory, FLDSCR_RETURN_TO_ENTRANCE);
                 work->eventType = FLDEVENT_TYPE_CAMP_PORTAL_SCRIPT;
             } else {
                 weaponType = datCalcGetHeldWeaponType(gFldUnitsPc[0].genusBase->unit) & 0xff;
@@ -2681,8 +2681,8 @@ swing:
                     h_permixefcSetAreaPanelVisible(K_Field_Get()->areaPanelTask, 1);
                 }
                 if ((gMtScene->fldMajorId == FLD_MAJOR_DUNGEON && gMtScene->fldMinorId == FLD_MINOR_DUNGEON_FIRST_FLOOR) ||
-                    (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 1) ||
-                    (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 3)) {
+                    (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_01) ||
+                    (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_03)) {
                     func_0030c440();
                 }
                 work->eventType = FLDEVENT_TYPE_CAMP_RESTORE_UNITS;
@@ -2735,7 +2735,7 @@ swing:
     case FLDEVENT_TYPE_HERO_DIED_FADE:
         if (H_Fade_IsFadeOutDone() != 0) {
             Y_TimeLimit_Stop();
-            work->objScrTask = scrCreateTaskFromScriptMemory(0xa, gFldScrMemory, gFldScrSize, 1);
+            work->objScrTask = scrCreateTaskFromScriptMemory(0xa, gFldScrMemory, gFldScrSize, FLDSCR_DIED_IN_TARTAROS);
             work->eventType = FLDEVENT_TYPE_HERO_DIED_SCRIPT;
         }
         break;
@@ -2744,7 +2744,7 @@ swing:
             Y_TimeLimit_Stop();
             sFldEventGameOverTimer = sFldEventGameOverTimer + 1;
         } else {
-            work->objScrTask = scrCreateTaskFromScriptMemory(0xa, gFldScrMemory, gFldScrSize, 1);
+            work->objScrTask = scrCreateTaskFromScriptMemory(0xa, gFldScrMemory, gFldScrSize, FLDSCR_DIED_IN_TARTAROS);
             work->eventType = FLDEVENT_TYPE_HERO_DIED_SCRIPT;
         }
         break;
@@ -2833,7 +2833,7 @@ KwlnTask* K_FldEvent_CreateDrawCmdTask(KwlnTask* fldEventTask)
         return NULL;
     }
 
-    return kwlnTaskCreateWithAutoPriority(fldEventTask, 4207, "draw command", K_FldEvent_UpdateDrawCmdTask, K_FldEvent_DestroyDrawCmdTask, drawCmd);
+    return kwlnTaskCreateWithAutoPriority(fldEventTask, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "draw command", K_FldEvent_UpdateDrawCmdTask, K_FldEvent_DestroyDrawCmdTask, drawCmd);
 }
 
 

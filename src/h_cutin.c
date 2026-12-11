@@ -765,7 +765,7 @@ KwlnTask* H_Maestro_CreateCutInPlayerTask(KwlnTask* parent, MaestroStreamDimensi
         return NULL;
     }
 
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106F, "H_CutInPlayer", H_Maestro_UpdateCutInPlayerTask, H_Maestro_DestroyCutInPlayerTask, work);
+    task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "H_CutInPlayer", H_Maestro_UpdateCutInPlayerTask, H_Maestro_DestroyCutInPlayerTask, work);
     if (task == NULL)
     {
         return NULL;
@@ -807,7 +807,7 @@ KwlnTask* H_Maestro_CreateBattleCutInPlayerTask(KwlnTask* parent, MaestroStreamD
         return NULL;
     }
 
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106F, "H_CutInPlayer", H_Maestro_UpdateCutInPlayerTask, H_Maestro_DestroyCutInPlayerTask, work);
+    task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "H_CutInPlayer", H_Maestro_UpdateCutInPlayerTask, H_Maestro_DestroyCutInPlayerTask, work);
     if (task == NULL)
     {
         return NULL;
@@ -832,7 +832,7 @@ KwlnTask* H_Maestro_CreateBattleCutInPlayerTaskFromArchive(KwlnTask* parent, Mae
         return NULL;
     }
 
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106F, "H_CutInPlayer", H_Maestro_UpdateCutInPlayerTask, H_Maestro_DestroyCutInPlayerTask, work);
+    task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "H_CutInPlayer", H_Maestro_UpdateCutInPlayerTask, H_Maestro_DestroyCutInPlayerTask, work);
     if (task == NULL)
     {
         return NULL;
@@ -3142,7 +3142,7 @@ void* H_Maestro_CreatePerEfect0DrawTask(KwlnTask* parent, u32 param, u32 param2)
     {
         return NULL;
     }
-    task = (KwlnTask*)kwlnTaskCreateWithAutoPriority(parent, 0x106f, "H_PerEfect0Draw",
+    task = (KwlnTask*)kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "H_PerEfect0Draw",
                                    H_Maestro_UpdatePerEfect0DrawTask, H_Maestro_DestroyPerEfect0DrawTask, work);
     if (task == NULL)
     {
@@ -3365,7 +3365,7 @@ void* H_Maestro_CreatePerEfect1DrawTask(KwlnTask* parent, u32 param)
     {
         return NULL;
     }
-    task = (KwlnTask*)kwlnTaskCreateWithAutoPriority(parent, 0x106f, "H_PerEfect1Draw",
+    task = (KwlnTask*)kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "H_PerEfect1Draw",
                                    H_Maestro_UpdatePerEfect1DrawTask, H_Maestro_DestroyPerEfect1DrawTask, work);
     if (task == NULL)
     {

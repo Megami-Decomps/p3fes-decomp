@@ -214,7 +214,7 @@ void* K_FldUnit_LoadPcModel(s32 charId)
     {
     case 1:
         if (datGetScenarioMode() == true &&
-            (gMtScene->fldMajorId == 4 || gMtScene->fldMajorId == 5))
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DORM || gMtScene->fldMajorId == FLD_MAJOR_ANSWER_PAULOWNIA_MALL))
         {
             type = 9;
             id = 0x1400;
@@ -243,26 +243,26 @@ void* K_FldUnit_LoadPcModel(s32 charId)
             id = 0x106;
         }
         else if (K_Scene_IsDarkHourField() == true ||
-                 (gMtScene->fldMajorId == FLD_MAJOR_THEBEL && gMtScene->fldMinorId == 50) ||
-                 (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 50) ||
-                 (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 51) ||
-                 (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == 50) ||
-                 (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == 51) ||
-                 (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == 50) ||
-                 (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == 51) ||
-                 (gMtScene->fldMajorId == FLD_MAJOR_HARABAH && gMtScene->fldMinorId == 50) ||
-                 (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == 50) ||
-                 (gMtScene->fldMajorId == 27 && gMtScene->fldMinorId == 50) ||
-                 (gMtScene->fldMajorId == 41 && gMtScene->fldMinorId == 50) ||
-                 (gMtScene->fldMajorId == 42 && gMtScene->fldMinorId == 50) ||
-                 (gMtScene->fldMajorId == 43 && gMtScene->fldMinorId == 50) ||
-                 (gMtScene->fldMajorId == 44 && gMtScene->fldMinorId == 50) ||
-                 (gMtScene->fldMajorId == 45 && gMtScene->fldMinorId == 50) ||
-                 (gMtScene->fldMajorId == 46 && gMtScene->fldMinorId == 50) ||
-                 (gMtScene->fldMajorId == 47 && gMtScene->fldMinorId == 50) ||
-                 (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 1) ||
-                 (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 2) ||
-                 (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 3))
+                 (gMtScene->fldMajorId == FLD_MAJOR_THEBEL && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_51) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_51) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_51) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_HARABAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_JOURNEY_BLOCK_7 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_1 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_2 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_3 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_4 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_5 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_6 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_7 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_01) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_02) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_03))
         {
             type = 1;
             id = (u16)charId;
@@ -292,7 +292,7 @@ void* K_FldUnit_LoadPcModel(s32 charId)
         }
         else if (datGetFlag(FLG_CLND_DAY_OFF) == true)
         {
-            if (FUN_0017e480(6, 1, 9, 0x1e) == true)
+            if (FUN_0017e480(CALENDAR_MONTH_JUNE, 1, CALENDAR_MONTH_SEPTEMBER, 0x1e) == true)
             {
                 type = 9;
                 id = 0x103;
@@ -305,7 +305,7 @@ void* K_FldUnit_LoadPcModel(s32 charId)
         }
         else
         {
-            if (FUN_0017e480(6, 1, 9, 0x1e) == true)
+            if (FUN_0017e480(CALENDAR_MONTH_JUNE, 1, CALENDAR_MONTH_SEPTEMBER, 0x1e) == true)
             {
                 type = 9;
                 id = 0x101;
@@ -715,7 +715,7 @@ s32 K_FldUnit_SetupPcUnits(void)
             gFldUnitsPc[i].badstatTask = K_FldUnit_CreateBadstatCtlTask(NULL, &gFldUnitsPc[i]);
             RwMatrixUpdate(mdlGetMatrix(gFldUnitsPc[i].mdl));
             SceneDraw_SetResVisibleChecked(gFldUnitsPc[i].resrc->base.resTypeId, 1);
-            K_FldFrame_CtlSetFlags(gFldUnitsPc[i].resrc->collisCtlTask, 0x40000000);
+            K_FldFrame_CtlSetFlags(gFldUnitsPc[i].resrc->collisCtlTask, COLLISCTL_FLAG_GROUNDSNAP);
         }
     }
     if ((gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING) || K_Scene_IsRandomDungeonFloor() == 1)
@@ -916,7 +916,7 @@ u32 K_FldUnit_SetupEcUnit(u32 index)
     K_FldFrame_CtlRotate(unit->resrc->collisCtlTask, &axis, ((FldUnitData*)unit->placement)->facing);
     K_FldFrame_CtlSetPosition(unit->resrc->collisCtlTask, &((FldUnitData*)unit->placement)->spawnPos);
     SceneDraw_SetResVisibleChecked(unit->resrc->base.resTypeId, 1);
-    K_FldFrame_CtlSetFlags(unit->resrc->collisCtlTask, 0x40000000);
+    K_FldFrame_CtlSetFlags(unit->resrc->collisCtlTask, COLLISCTL_FLAG_GROUNDSNAP);
     K_FldFrame_CtlSetSphereCollisRadius(unit->resrc->collisCtlTask, 35.0f);
     unit->resrc->baseMdl = (Model*)mdlClone(gFldBaseMdl);
     scale.z = K_FldFrame_CtlGetSphereCollisRadius(unit->resrc->collisCtlTask);
@@ -1139,7 +1139,7 @@ void K_FldUnit_CreatePcUnits(u16 entryId)
             if ((datGetBadStatusNoDown(pcId) & UNIT_BADSTATUS_DEAD) && datGetFlag(FLG_FIELD_REVIVE_DEAD_PC) == 1)
             {
                 datSetHp(pcId, 1);
-                datClearBadStatus(pcId, 0x80000);
+                datClearBadStatus(pcId, UNIT_BADSTATUS_DEAD);
             }
             unit = K_FldUnit_FindFreePc();
             if (unit != NULL)
@@ -1429,7 +1429,7 @@ void K_FldUnit_RestorePcUnits(s32 isDungeon)
             *mdlGetMatrix(gFldUnitsPc[i].mdl) = gFldUnitsPc[i].matBeforeBtl;
             RwMatrixUpdate(mdlGetMatrix(gFldUnitsPc[i].mdl));
             SceneDraw_SetResVisibleChecked(gFldUnitsPc[i].resrc->base.resTypeId, 1);
-            K_FldFrame_CtlSetFlags(gFldUnitsPc[i].resrc->collisCtlTask, 0x40000000);
+            K_FldFrame_CtlSetFlags(gFldUnitsPc[i].resrc->collisCtlTask, COLLISCTL_FLAG_GROUNDSNAP);
             K_FldFrame_UpdateCollisGrid(gFldUnitsPc[i].resrc->collisCtlTask);
             if (i == 0)
             {
@@ -1556,7 +1556,7 @@ void K_FldUnit_RestoreEcUnits(void)
             *mdlGetMatrix(*model) = unit->matBeforeBtl;
             RwMatrixUpdate(mdlGetMatrix(*model));
             SceneDraw_SetResVisibleChecked((*resource)->base.resTypeId, 1);
-            K_FldFrame_CtlSetFlags((*resource)->collisCtlTask, 0x40000000);
+            K_FldFrame_CtlSetFlags((*resource)->collisCtlTask, COLLISCTL_FLAG_GROUNDSNAP);
             K_FldFrame_UpdateCollisGrid((*resource)->collisCtlTask);
             K_FldFrame_CtlSetSphereCollisRadius((*resource)->collisCtlTask, 35.0f);
             (*resource)->baseMdl = (Model*)mdlClone(gFldBaseMdl);
@@ -2743,7 +2743,7 @@ void* K_FldUnit_UpdateBadstatCtlTask(KwlnTask* task)
     status = datGetBadStatusNoDown(work->unit->charId);
     if ((status & 0x80) != 0 &&
         !(gMtScene->fldMajorId == FLD_MAJOR_DUNGEON && gMtScene->fldMinorId == FLD_MINOR_DUNGEON_FIRST_FLOOR) &&
-        !(gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 3))
+        !(gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_03))
     {
         if (work->effectShown == 0)
         {

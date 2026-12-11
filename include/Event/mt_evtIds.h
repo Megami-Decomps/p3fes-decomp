@@ -104,6 +104,75 @@ typedef enum EvtCustomEventKind {
     EVT_CEVENT_PERUKOE            = 13   /* 'PERUKOE' */
 } EvtCustomEventKind;
 
+/* The mode byte of an ADX_BGM node (EvtChildPayload kindAdxBgm.half00): it indexes the retail editor labels PLAY FADEIN FADEOUT TRANS VOLDOWN VOLUP ALLSTOP
+ * (sAdxBgmCommandNames, ELF strings) and evtMainPlayInstantChild calls the matching sound function per mode. */
+typedef enum EvtAdxBgmMode {
+    EVT_ADXBGM_PLAY    = 0,
+    EVT_ADXBGM_FADEIN  = 1,
+    EVT_ADXBGM_FADEOUT = 2,
+    EVT_ADXBGM_TRANS   = 3,
+    EVT_ADXBGM_VOLDOWN = 4,
+    EVT_ADXBGM_VOLUP   = 5,
+    EVT_ADXBGM_ALLSTOP = 6
+} EvtAdxBgmMode;
+
+/* The command byte of an ADX_SE node (kindAdxSe.byte02): the retail editor labels PLAY CH0 / STOP CH0 / PLAY CH1 / STOP CH1 (sAdxSeCommandNames);
+ * evtMainPlayInstantChild plays EVE_*.ADX on sound channel 3 / 4 and stops it per command. */
+typedef enum EvtAdxSeCommand {
+    EVT_ADXSE_PLAY_CH0 = 0,
+    EVT_ADXSE_STOP_CH0 = 1,
+    EVT_ADXSE_PLAY_CH1 = 2,
+    EVT_ADXSE_STOP_CH1 = 3
+} EvtAdxSeCommand;
+
+/* The mode byte of a B_UP (bust-up) node (kindBUp.mode): the retail labels LOAD FADEOUT KUCHI MEPACHI (sBUpModeNames, whose rows 4..6 repeat LOAD and add
+ * START / RELEASE: not named here); the editor pages of modes 2 / 3 are titled KUCHI (mouth) and MEPACHI (blink). */
+typedef enum EvtBustUpMode {
+    EVT_BUP_LOAD    = 0,
+    EVT_BUP_FADEOUT = 1,
+    EVT_BUP_KUCHI   = 2,
+    EVT_BUP_MEPACHI = 3
+} EvtBustUpMode;
+
+/* The mode of a P3EFF node (kindP3eff.mode): the retail labels CREATE / MOVE DIRECT / DELETE / ALPHA (sP3effModeNames); evtMenuChildListCommit
+ * opens the DELETE and ALPHA pages for modes 2 and 3. */
+typedef enum EvtP3effMode {
+    EVT_P3EFF_CREATE      = 0,
+    EVT_P3EFF_MOVE_DIRECT = 1,
+    EVT_P3EFF_DELETE      = 2,
+    EVT_P3EFF_ALPHA       = 3
+} EvtP3effMode;
+
+/* The byte of a COND_ON node (kindCondOn.byte00): the retail labels KAZE KAZEGIMI HIROU TUUJOU KOUTYOU ZEKKOUTYOU (ELF a130);
+ * evtMainPlayKeyedNode maps them onto the physical conditions 5 4 3 0 1 2 (CharacterPhysicalCondition). */
+typedef enum EvtCondOnMode {
+    EVT_CONDON_KAZE       = 0,
+    EVT_CONDON_KAZEGIMI   = 1,
+    EVT_CONDON_HIROU      = 2,
+    EVT_CONDON_TUUJOU     = 3,
+    EVT_CONDON_KOUTYOU    = 4,
+    EVT_CONDON_ZEKKOUTYOU = 5
+} EvtCondOnMode;
+
+/* The stat byte of the PARAM_UD custom event (the payload's `stat` evtCustomEventUpdateParamUdTask): 0..2 read and write the hero's academics / charm / courage
+ * points, 3..7 call datPersonaAddToNaturalStatHeroPersona(heroPersona, stat - 3, amount) (the PersonaStats STRENGTH .. LUCK). */
+typedef enum EvtParamUdStat {
+    EVT_PARAMUD_STAT_ACADEMICS = 0,
+    EVT_PARAMUD_STAT_CHARM     = 1,
+    EVT_PARAMUD_STAT_COURAGE   = 2,
+    EVT_PARAMUD_STAT_STRENGTH  = 3,
+    EVT_PARAMUD_STAT_MAGIC     = 4,
+    EVT_PARAMUD_STAT_ENDURANCE = 5,
+    EVT_PARAMUD_STAT_AGILITY   = 6,
+    EVT_PARAMUD_STAT_LUCK      = 7
+} EvtParamUdStat;
+
+/* Bits of the scene info's `options` byte (EvtSceneInfo; the retail project page labels, ELF 0x59de50). */
+#define EVT_SCENE_OPTION_VOICE_FILE_LOAD 0x1   /* 'VOICE FILE LOAD?' */
+#define EVT_SCENE_OPTION_MESSAGE_TYPE    0x2   /* 'MESSAGE TYPE' */
+#define EVT_SCENE_OPTION_BATTLE_BLUR     0x4   /* 'BATTLE BLUR USE?' */
+#define EVT_SCENE_OPTION_MESSAGE_WINDOW  0x8   /* the scene's message window: set when the scene carries a message section */
+
 /* Bits of EvtEventWork::flags. Meaning read from the code that sets and clears each bit (w4-evtcore, reviewed). */
 #define EVT_FLAG_STOPPED          0x1      /* medium: toggled by Start in evtEventViewerUpdatePlay, which runs the pad frame stepper while it is set; the work reset (evtWorkReset) and load state 0 set it; a blocking wait in evtMainUpdateWaitFlags */
 #define EVT_FLAG_QUAKE_ACTIVE     0x2      /* set by the QUAKE start (evtMainPlayInstantChild), cleared every frame by evtMainEvaluateFrame and when the quake child ends */
@@ -164,24 +233,52 @@ typedef enum EvtCameraMode {
 /* Section codes of the PM1 / PM2 / PM3 files (EvtMovieSection::code) that evtSceneSourceBind stores. Only the codes the binder reads are named. */
 typedef enum EvtPm1Section {
     EVT_PM1_SECTION_NODE_NAMES     = 1,    /* medium: work->names (0x20-byte rows) + count1C; the loader reads source->names[nameRefs[i].index] */
+    EVT_PM1_SECTION_02             = 2,    /* id name only: evtSaveWriteSectionTable sizes it 0x10 per STAGE node, for mode 1 only (the writer refuses mode 1) */
     EVT_PM1_SECTION_CUSTOM_ENTRIES = 3,    /* medium: work->entries / entryCount (MtEvtCustomEntry, 0x20 bytes: the ATTACH / PACK model data) */
     EVT_PM1_SECTION_MESSAGE        = 6,    /* work->message (BmdHeader): the event's message file */
     EVT_PM1_SECTION_FILES          = 7,    /* medium: work->files (EvtSceneFile: offset + kind); kind 4 files go to the effect table */
+    EVT_PM1_SECTION_08             = 8,    /* id names only (9..12 and 23 likewise): the section table writer lists these ids as empty cases, no section is written for them */
+    EVT_PM1_SECTION_09             = 9,
+    EVT_PM1_SECTION_10             = 10,
+    EVT_PM1_SECTION_11             = 11,
+    EVT_PM1_SECTION_12             = 12,
     EVT_PM1_SECTION_NAME_REFS      = 22,   /* medium: work->nameRefs / nameCount: one TMX node per reference */
+    EVT_PM1_SECTION_23             = 23,
     EVT_PM1_SECTION_CUTIN_TABLE    = 27    /* work->cutinTable; retail prints '!!!!!!!!!!! gaibu Ref Table found  =%x' when it has entries */
 } EvtPm1Section;
 
+/* The PM2 element sizes in the comments (bytes) are the ones evtSaveWriteSectionTable writes and a full scan of the retail PM2 files confirms; each *_BLOCKS
+ * section holds one block per child of the matching node kind (evtSaveScene writes them in id order). */
 typedef enum EvtPm2Section {
     EVT_PM2_SECTION_INFO         = 0,      /* work->times = EvtSceneInfo (frame range and the field destination) */
+    EVT_PM2_SECTION_NODE_NAMES   = 1,      /* 32: the short node names (work->shortNameCount rows) */
     EVT_PM2_SECTION_RECORDS      = 4,      /* work->records (packedRecords when the header format is 4) + recordCount: the scene records the loaders scan */
-    EVT_PM2_SECTION_PATH_BLOCKS  = 13,     /* medium: work->pathBlocks (EvtBlock30: the SLIGHT children's light blocks) */
+    EVT_PM2_SECTION_CAMERA_KEYS  = 5,      /* 16: one row per CAMERA node */
+    EVT_PM2_SECTION_SLIGHT_BLOCKS = 13,    /* 48: work->pathBlocks (EvtBlock30: the SLIGHT children's light blocks; the writer counts EVT_NODE_KIND_SLIGHT children) */
+    EVT_PM2_SECTION_SFOG_BLOCKS  = 14,     /* 32: SFOG children */
+    EVT_PM2_SECTION_BLUR2_BLOCKS = 15,     /* 40: BLUR2 children */
+    EVT_PM2_SECTION_MBLUR_BLOCKS = 16,     /* 44: MBLUR children */
+    EVT_PM2_SECTION_DBLUR_BLOCKS = 17,     /* 44: DBLUR children */
+    EVT_PM2_SECTION_FILTER_BLOCKS = 18,    /* 24: FILTER children */
+    EVT_PM2_SECTION_MFILTER_BLOCKS = 19,   /* 36: MFILTER children */
+    EVT_PM2_SECTION_RBLUR_BLOCKS = 20,     /* 44: RBLUR children */
     EVT_PM2_SECTION_KEYS         = 21,     /* work->keys / keyCount (EvtSceneKey); retail prints 'object table set ok.' */
+    EVT_PM2_SECTION_HBLUR_BLOCKS = 24,     /* 40: HBLUR children */
+    EVT_PM2_SECTION_RAIN_BLOCKS  = 25,     /* 64: RAIN children */
     EVT_PM2_SECTION_BEZIER_PATHS = 26      /* medium: work->blocks / count68 (EvtBezierPath array) */
 } EvtPm2Section;
 
 typedef enum EvtPm3Section {
     EVT_PM3_SECTION_RECORDS = 4            /* medium: the only code read: work->altRecords (the ADX_SE / ADX_BGM sound records when the header format is >= 6) */
 } EvtPm3Section;
+
+/* The file kind (version digit of the 'PMD' header) the section table writer takes as its mode: evtSaveScene passes 2 for the pm2 file and 3 for the pm3 file;
+ * evtSaveWriteSectionTable refuses mode 1 (PM1) with an assert. */
+typedef enum EvtPmFile {
+    EVT_PM_FILE_PM1 = 1,
+    EVT_PM_FILE_PM2 = 2,
+    EVT_PM_FILE_PM3 = 3
+} EvtPmFile;
 
 /* The script memory int slot of cut flag 0: evtGetCutFlag / evtSetCutFlag use gScrMemory->i[EVT_CUT_FLAG_FIRST_SCR_INT + index] for the
  * EVT_CUT_FLAG_COUNT cut flags (ScrMemory.i[200] is at +0x320; retail prints 'initial cutflag[%d]' in evtResetCutFlags). */

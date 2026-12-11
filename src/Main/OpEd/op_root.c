@@ -247,7 +247,7 @@ void opRootUpdateMode(void)
                 opFadeOut();
                 opTitleSetup();
                 opWaitStart();
-                H_Snd_PlayBgm(0x73, 1);
+                H_Snd_PlayBgm(HSND_BGM_MAIN_MENU, 1);
                 work->idleFrames = 0;
                 work->mode = OPROOT_MODE_TITLE;
             }
@@ -722,7 +722,7 @@ void opRootEnterMainMenu(void)
     K_ASSERT(sOpRoot != NULL, 0x9a);
     work = sOpRoot;
     if (H_Snd_GetCurrentBgmId() != 0x36) {
-        H_Snd_PlayBgm(0x36, 1);
+        H_Snd_PlayBgm(HSND_BGM_ARIA_OF_THE_SOUL, 1);
     }
     work->idleFrames = 0;
     work->mode = OPROOT_MODE_MAIN_MENU;
@@ -751,7 +751,7 @@ void opRootEnterGameSelectMenu(void)
     K_ASSERT(sOpRoot != NULL, 0x9a);
     work = sOpRoot;
     if (H_Snd_GetCurrentBgmId() != 0x36) {
-        H_Snd_PlayBgm(0x36, 1);
+        H_Snd_PlayBgm(HSND_BGM_ARIA_OF_THE_SOUL, 1);
     }
     work->idleFrames = 0;
     work->mode = OPROOT_MODE_GAME_SELECT;

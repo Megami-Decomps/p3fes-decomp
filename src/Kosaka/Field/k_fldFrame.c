@@ -23,6 +23,7 @@
 #include "rwEngineCalls.h"
 #include "Kosaka/Field/k_majorIds.h"
 #include "Kosaka/Field/k_minorIds.h"
+#include "hsndIds.h"
 
 
 /* RenderWare's retail globals place memFuncs at absolute offset 0x178. */
@@ -503,7 +504,7 @@ void K_FldFrame_DestroyEplTask(KwlnTask* task)
 /* Creates an 'epl(kosaka)' effect task that loads an .EPL file (own request, a given HCdvd or the pack cache) and
  * runs its instances for `duration` frames. */
 // FUN_001a9080
-KwlnTask* K_FldFrame_CreateEplTask(KwlnTask* parent, const char* path, u32 state, HCdvd* cdvd)
+KwlnTask* K_FldFrame_CreateEplTask(KwlnTask* parent, const char* path, u32 duration, HCdvd* cdvd)
 {
     KwlnTask* task;
     KClumpStreamWork* work;
@@ -525,7 +526,7 @@ KwlnTask* K_FldFrame_CreateEplTask(KwlnTask* parent, const char* path, u32 state
         work->cdvd = cdvd;
         work->fromMemory = 1;
     }
-    work->duration = state;
+    work->duration = duration;
     strcpy(work->path, path);
     return task;
 }
@@ -823,57 +824,57 @@ void K_FldFrame_StartFieldBgm(void)
         {
             if (floor >= 0x191)
             {
-                H_Snd_PlayBgm(0x46, 1);
+                H_Snd_PlayBgm(HSND_BGM_TARTARUS_ARQA, 1);
                 return;
             }
             if (floor >= 0x190)
             {
-                H_Snd_PlayBgm(1, 1);
+                H_Snd_PlayBgm(HSND_BGM_TARTARUS_THEBEL, 1);
                 return;
             }
             if (floor >= 0x122)
             {
-                H_Snd_PlayBgm(1, 1);
+                H_Snd_PlayBgm(HSND_BGM_TARTARUS_THEBEL, 1);
                 return;
             }
             if (floor >= 0xff)
             {
-                H_Snd_PlayBgm(0x4b, 1);
+                H_Snd_PlayBgm(HSND_BGM_TARTARUS_ADAMAH_2, 1);
                 return;
             }
             if (floor >= 0xd7)
             {
-                H_Snd_PlayBgm(0x4a, 1);
+                H_Snd_PlayBgm(HSND_BGM_TARTARUS_ADAMAH_1, 1);
                 return;
             }
             if (floor >= 0xa5)
             {
-                H_Snd_PlayBgm(0x49, 1);
+                H_Snd_PlayBgm(HSND_BGM_TARTARUS_HARABAH, 1);
                 return;
             }
             if (floor >= 0x73)
             {
-                H_Snd_PlayBgm(0x48, 1);
+                H_Snd_PlayBgm(HSND_BGM_TARTARUS_TZIAH, 1);
                 return;
             }
             if (floor >= 0x41)
             {
-                H_Snd_PlayBgm(0x51, 1);
+                H_Snd_PlayBgm(HSND_BGM_TARTARUS_YABBASHAH, 1);
                 return;
             }
             if (floor >= 0x11)
             {
-                H_Snd_PlayBgm(0x46, 1);
+                H_Snd_PlayBgm(HSND_BGM_TARTARUS_ARQA, 1);
                 return;
             }
             if (floor >= 2)
             {
-                H_Snd_PlayBgm(1, 1);
+                H_Snd_PlayBgm(HSND_BGM_TARTARUS_THEBEL, 1);
                 return;
             }
             if (floor > 0)
             {
-                H_Snd_PlayBgm(0x47, 1);
+                H_Snd_PlayBgm(HSND_BGM_VOICE_SOMEONE_CALLS, 1);
                 return;
             }
         }
@@ -881,42 +882,42 @@ void K_FldFrame_StartFieldBgm(void)
         {
             if (floor >= 0xa1)
             {
-                H_Snd_PlayBgm(0x64, 1);
+                H_Snd_PlayBgm(HSND_BGM_ABYSS_EMPYREAN, 1);
                 return;
             }
             if (floor >= 0x83)
             {
-                H_Snd_PlayBgm(0x63, 1);
+                H_Snd_PlayBgm(HSND_BGM_ABYSS_JUDECCA, 1);
                 return;
             }
             if (floor >= 0x65)
             {
-                H_Snd_PlayBgm(0x62, 1);
+                H_Snd_PlayBgm(HSND_BGM_ABYSS_PTOLOMEA, 1);
                 return;
             }
             if (floor >= 0x47)
             {
-                H_Snd_PlayBgm(0x61, 1);
+                H_Snd_PlayBgm(HSND_BGM_ABYSS_ANTENORA, 1);
                 return;
             }
             if (floor >= 0x29)
             {
-                H_Snd_PlayBgm(0x60, 1);
+                H_Snd_PlayBgm(HSND_BGM_ABYSS_CAINA, 1);
                 return;
             }
             if (floor >= 0x15)
             {
-                H_Snd_PlayBgm(0x5f, 1);
+                H_Snd_PlayBgm(HSND_BGM_ABYSS_COCYTUS, 1);
                 return;
             }
             if (floor >= 2)
             {
-                H_Snd_PlayBgm(0x5e, 1);
+                H_Snd_PlayBgm(HSND_BGM_ABYSS_MALEBOLGE, 1);
                 return;
             }
             if (floor == 1)
             {
-                H_Snd_PlayBgm(0x65, 1);
+                H_Snd_PlayBgm(HSND_BGM_ABYSS_DESERT_OF_DOORS, 1);
                 return;
             }
         }
@@ -929,13 +930,13 @@ void K_FldFrame_StartFieldBgm(void)
         {
             if (datGetTime() == CALENDAR_TIME_DARK_HOUR)
             {
-                H_Snd_PlayBgm(0x47, 1);
+                H_Snd_PlayBgm(HSND_BGM_VOICE_SOMEONE_CALLS, 1);
                 return;
             }
         }
         if (datGetFlag(0xe00) == 1)
         {
-            H_Snd_PlayBgm(0x13, 1);
+            H_Snd_PlayBgm(HSND_BGM_SHADOW, 1);
             return;
         }
         if (datGetFlag(0xe60) == 1)
@@ -945,12 +946,12 @@ void K_FldFrame_StartFieldBgm(void)
         }
         if (gMtScene->fldMajorId == FLD_MAJOR_MONORAIL)
         {
-            H_Snd_PlayBgm(0x14, 1);
+            H_Snd_PlayBgm(HSND_BGM_DEEP_BREATH, 1);
             return;
         }
         if (datGetFlag(0xeef) == 1)
         {
-            H_Snd_PlayBgm(0x14, 1);
+            H_Snd_PlayBgm(HSND_BGM_DEEP_BREATH, 1);
             return;
         }
         if (gMtScene->fldMajorId == FLD_MAJOR_FOREST)
@@ -958,19 +959,19 @@ void K_FldFrame_StartFieldBgm(void)
             H_Snd_StopBgmFade(0x14);
             return;
         }
-        if (gMtScene->fldMajorId == 0x22)
+        if (gMtScene->fldMajorId == FLD_MAJOR_LOVE_HOTEL)
         {
-            H_Snd_PlayBgm(0x16, 1);
+            H_Snd_PlayBgm(HSND_BGM_DEEP_MENTALITY, 1);
             return;
         }
-        if (gMtScene->fldMajorId == 0x23)
+        if (gMtScene->fldMajorId == FLD_MAJOR_UNDERGROUND)
         {
-            H_Snd_PlayBgm(0x15, 1);
+            H_Snd_PlayBgm(HSND_BGM_BASEMENT, 1);
             return;
         }
         if (gMtScene->fldMajorId == FLD_MAJOR_MOONLIGHT_BRIDGE)
         {
-            H_Snd_PlayBgm(0x47, 1);
+            H_Snd_PlayBgm(HSND_BGM_VOICE_SOMEONE_CALLS, 1);
             return;
         }
         if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
@@ -979,9 +980,9 @@ void K_FldFrame_StartFieldBgm(void)
             return;
         }
         if ((gMtScene->fldMajorId == FLD_MAJOR_PAULOWNIA_MALL && gMtScene->fldMinorId == FLD_MINOR_PAULOWNIA_MALL_VELVET_ROOM) ||
-            (gMtScene->fldMajorId == 5 && gMtScene->fldMinorId == 3))
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_PAULOWNIA_MALL && gMtScene->fldMinorId == FLD_MINOR_PAULOWNIA_MALL_VELVET_ROOM))
         {
-            H_Snd_PlayBgm(0x36, 1);
+            H_Snd_PlayBgm(HSND_BGM_ARIA_OF_THE_SOUL, 1);
             return;
         }
         if (gMtScene->fldMajorId == FLD_MAJOR_PAULOWNIA_MALL && gMtScene->fldMinorId == FLD_MINOR_PAULOWNIA_MALL_BACK_ALLEY)
@@ -995,79 +996,79 @@ void K_FldFrame_StartFieldBgm(void)
             return;
         }
         if ((gMtScene->fldMajorId == FLD_MAJOR_PAULOWNIA_MALL && gMtScene->fldMinorId == FLD_MINOR_PAULOWNIA_MALL_CLUB_ESCAPADE) ||
-            (gMtScene->fldMajorId == 5 && gMtScene->fldMinorId == 2))
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_PAULOWNIA_MALL && gMtScene->fldMinorId == FLD_MINOR_PAULOWNIA_MALL_CLUB_ESCAPADE))
         {
-            H_Snd_PlayBgm(0x57, 1);
+            H_Snd_PlayBgm(HSND_BGM_ADVENTURED_ACT, 1);
             return;
         }
         if (gMtScene->fldMajorId == FLD_MAJOR_PAULOWNIA_MALL || gMtScene->fldMajorId == FLD_MAJOR_STRIP_MALL || gMtScene->fldMajorId == FLD_MAJOR_STATION ||
             gMtScene->fldMajorId == FLD_MAJOR_SHRINE || (gMtScene->fldMajorId == FLD_MAJOR_DORM && gMtScene->fldMinorId == FLD_MINOR_DORM_ENTRANCE))
         {
-            if (clndIsDateInRange(4, 5, 12, 31) == 1 || clndIsDateInRange(3, 1, 3, 5) == 1)
+            if (clndIsDateInRange(CALENDAR_MONTH_APRIL, 5, CALENDAR_MONTH_DECEMBER, 31) == 1 || clndIsDateInRange(CALENDAR_MONTH_MARCH, 1, CALENDAR_MONTH_MARCH, 5) == 1)
             {
-                H_Snd_PlayBgm(0x19, 1);
+                H_Snd_PlayBgm(HSND_BGM_MOON_REACHING_OUT_STARS, 1);
                 return;
             }
-            if (clndIsDateInRange(1, 1, 2, 28) == 1)
+            if (clndIsDateInRange(CALENDAR_MONTH_JANUARY, 1, CALENDAR_MONTH_FEBRUARY, 28) == 1)
             {
-                H_Snd_PlayBgm(0x50, 1);
+                H_Snd_PlayBgm(HSND_BGM_MEMORIES_OF_CITY, 1);
                 return;
             }
         }
-        else if (gMtScene->fldMajorId == 5 && gMtScene->fldMinorId == 1)
+        else if (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_PAULOWNIA_MALL && gMtScene->fldMinorId == FLD_MINOR_PAULOWNIA_MALL_MALL)
         {
-            H_Snd_PlayBgm(0x19, 1);
+            H_Snd_PlayBgm(HSND_BGM_MOON_REACHING_OUT_STARS, 1);
             return;
         }
         else if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO)
         {
-            H_Snd_PlayBgm(0x20, 1);
+            H_Snd_PlayBgm(HSND_BGM_KYOTO, 1);
             return;
         }
         else if (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL)
         {
-            if (clndIsDateInRange(4, 5, 8, 31) == 1 || clndIsDateInRange(3, 1, 3, 5) == 1)
+            if (clndIsDateInRange(CALENDAR_MONTH_APRIL, 5, CALENDAR_MONTH_AUGUST, 31) == 1 || clndIsDateInRange(CALENDAR_MONTH_MARCH, 1, CALENDAR_MONTH_MARCH, 5) == 1)
             {
-                H_Snd_PlayBgm(0x32, 1);
+                H_Snd_PlayBgm(HSND_BGM_WANT_TO_BE_CLOSE, 1);
                 return;
             }
-            if (clndIsDateInRange(9, 1, 12, 31) == 1)
+            if (clndIsDateInRange(CALENDAR_MONTH_SEPTEMBER, 1, CALENDAR_MONTH_DECEMBER, 31) == 1)
             {
-                H_Snd_PlayBgm(0x33, 1);
+                H_Snd_PlayBgm(HSND_BGM_CHANGING_SEASONS, 1);
                 return;
             }
-            if (clndIsDateInRange(1, 1, 2, 28) == 1)
+            if (clndIsDateInRange(CALENDAR_MONTH_JANUARY, 1, CALENDAR_MONTH_FEBRUARY, 28) == 1)
             {
-                H_Snd_PlayBgm(0x34, 1);
+                H_Snd_PlayBgm(HSND_BGM_MEMORIES_OF_SCHOOL_1, 1);
                 return;
             }
         }
         else if (gMtScene->fldMajorId == FLD_MAJOR_DORM)
         {
-            if (clndIsDateInRange(4, 5, 12, 31) == 1)
+            if (clndIsDateInRange(CALENDAR_MONTH_APRIL, 5, CALENDAR_MONTH_DECEMBER, 31) == 1)
             {
-                H_Snd_PlayBgm(0x35, 1);
+                H_Snd_PlayBgm(HSND_BGM_IWATODAI_DORM, 1);
                 return;
             }
-            if (clndIsDateInRange(1, 1, 2, 28) == 1)
+            if (clndIsDateInRange(CALENDAR_MONTH_JANUARY, 1, CALENDAR_MONTH_FEBRUARY, 28) == 1)
             {
-                H_Snd_PlayBgm(0x4d, 1);
+                H_Snd_PlayBgm(HSND_BGM_LIVING_WITH_DETERMINATION_DORM, 1);
                 return;
             }
-            if (clndIsDateInRange(3, 1, 3, 5) == 1)
+            if (clndIsDateInRange(CALENDAR_MONTH_MARCH, 1, CALENDAR_MONTH_MARCH, 5) == 1)
             {
-                H_Snd_PlayBgm(0x5c, 1);
+                H_Snd_PlayBgm(HSND_BGM_UNK_58, 1);
                 return;
             }
         }
-        else if (gMtScene->fldMajorId == 4)
+        else if (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DORM)
         {
-            H_Snd_PlayBgm(0x4d, 1);
+            H_Snd_PlayBgm(HSND_BGM_LIVING_WITH_DETERMINATION_DORM, 1);
             return;
         }
-        else if (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 1)
+        else if (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_01)
         {
-            H_Snd_PlayBgm(0x65, 1);
+            H_Snd_PlayBgm(HSND_BGM_ABYSS_DESERT_OF_DOORS, 1);
         }
     }
 }
@@ -1085,7 +1086,7 @@ void K_FldFrame_StartFieldAmbience(void)
          (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && gMtScene->fldMinorId == FLD_MINOR_SCHOOL_HALLWAY_1F_20)) &&
         (datGetTime() == CALENDAR_TIME_EARLY_MORNING || datGetTime() == CALENDAR_TIME_LUNCH || datGetTime() == CALENDAR_TIME_AFTER_SCHOOL))
     {
-        H_Snd_PlayBgmVolumeFile(4, "ENV_001.ADX");
+        H_Snd_PlayBgmVolumeFile(HSND_CHANNEL_AMBIENCE, "ENV_001.ADX");
         return;
     }
 
@@ -1093,37 +1094,37 @@ void K_FldFrame_StartFieldAmbience(void)
          (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && gMtScene->fldMinorId == FLD_MINOR_SCHOOL_ROOFTOP) ||
          (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && gMtScene->fldMinorId == FLD_MINOR_SCHOOL_CORRIDOR_1F)) &&
         (datGetTime() == CALENDAR_TIME_AFTER_SCHOOL || datGetTime() == CALENDAR_TIME_LUNCH) &&
-        FUN_0017e480(7, 0x12, 9, 0x14) == 1)
+        FUN_0017e480(CALENDAR_MONTH_JULY, 0x12, CALENDAR_MONTH_SEPTEMBER, 0x14) == 1)
     {
-        H_Snd_PlayBgmVolumeFile(4, "ENV_003.ADX");
+        H_Snd_PlayBgmVolumeFile(HSND_CHANNEL_AMBIENCE, "ENV_003.ADX");
         return;
     }
 
     if (gMtScene->fldMajorId == FLD_MAJOR_DORM && gMtScene->fldMinorId == FLD_MINOR_DORM_YOUR_ROOM &&
         (datGetTime() == CALENDAR_TIME_AFTERNOON || datGetTime() == CALENDAR_TIME_AFTER_SCHOOL || datGetTime() == CALENDAR_TIME_EVENING || datGetTime() == CALENDAR_TIME_LATE_NIGHT) &&
-        FUN_0017e480(9, 0x12, 9, 0x12) == 1)
+        FUN_0017e480(CALENDAR_MONTH_SEPTEMBER, 0x12, CALENDAR_MONTH_SEPTEMBER, 0x12) == 1)
     {
-        H_Snd_PlayBgmVolumeFile(4, "ENV_007.ADX");
+        H_Snd_PlayBgmVolumeFile(HSND_CHANNEL_AMBIENCE, "ENV_007.ADX");
         return;
     }
 
     if (gMtScene->fldMajorId == FLD_MAJOR_DORM && gMtScene->fldMinorId == FLD_MINOR_DORM_YOUR_ROOM &&
         datGetTime() == CALENDAR_TIME_AFTERNOON &&
-        FUN_0017e480(7, 0x12, 9, 0x14) == 1)
+        FUN_0017e480(CALENDAR_MONTH_JULY, 0x12, CALENDAR_MONTH_SEPTEMBER, 0x14) == 1)
     {
-        H_Snd_PlayBgmVolumeFile(4, "ENV_003.ADX");
+        H_Snd_PlayBgmVolumeFile(HSND_CHANNEL_AMBIENCE, "ENV_003.ADX");
         return;
     }
 
     if (gMtScene->fldMajorId == FLD_MAJOR_DORM && gMtScene->fldMinorId == FLD_MINOR_DORM_YOUR_ROOM && datGetTime() == CALENDAR_TIME_LATE_NIGHT)
     {
-        H_Snd_PlayBgmVolumeFile(4, "ENV_008.ADX");
+        H_Snd_PlayBgmVolumeFile(HSND_CHANNEL_AMBIENCE, "ENV_008.ADX");
         return;
     }
 
     if (gMtScene->fldMajorId == FLD_MAJOR_DORM && gMtScene->fldMinorId == FLD_MINOR_DORM_YOUR_ROOM && datGetTime() == CALENDAR_TIME_EARLY_MORNING)
     {
-        H_Snd_PlayBgmVolumeFile(4, "ENV_005.ADX");
+        H_Snd_PlayBgmVolumeFile(HSND_CHANNEL_AMBIENCE, "ENV_005.ADX");
         return;
     }
 
@@ -1133,9 +1134,9 @@ void K_FldFrame_StartFieldAmbience(void)
          (gMtScene->fldMajorId == FLD_MAJOR_STRIP_MALL && gMtScene->fldMinorId == FLD_MINOR_STRIP_MALL_MALL_07) ||
          (gMtScene->fldMajorId == FLD_MAJOR_SHRINE && gMtScene->fldMinorId == 1)) &&
         (datGetTime() == CALENDAR_TIME_AFTER_SCHOOL || datGetTime() == CALENDAR_TIME_AFTERNOON) &&
-        FUN_0017e480(7, 0x12, 9, 0x14) == 1)
+        FUN_0017e480(CALENDAR_MONTH_JULY, 0x12, CALENDAR_MONTH_SEPTEMBER, 0x14) == 1)
     {
-        H_Snd_PlayBgmVolumeFile(4, "ENV_003.ADX");
+        H_Snd_PlayBgmVolumeFile(HSND_CHANNEL_AMBIENCE, "ENV_003.ADX");
         return;
     }
 
@@ -1144,39 +1145,39 @@ void K_FldFrame_StartFieldAmbience(void)
          (gMtScene->fldMajorId == FLD_MAJOR_DORM && gMtScene->fldMinorId == FLD_MINOR_DORM_ENTRANCE) ||
          (gMtScene->fldMajorId == FLD_MAJOR_SHRINE && gMtScene->fldMinorId == 1)) &&
         (datGetTime() == CALENDAR_TIME_AFTER_SCHOOL || datGetTime() == CALENDAR_TIME_AFTERNOON || datGetTime() == CALENDAR_TIME_EVENING || datGetTime() == CALENDAR_TIME_LATE_NIGHT) &&
-        FUN_0017e480(0xa, 0x10, 0xb, 0x19) == 1)
+        FUN_0017e480(CALENDAR_MONTH_OCTOBER, 0x10, CALENDAR_MONTH_NOVEMBER, 0x19) == 1)
     {
-        H_Snd_PlayBgmVolumeFile(4, "ENV_004.ADX");
+        H_Snd_PlayBgmVolumeFile(HSND_CHANNEL_AMBIENCE, "ENV_004.ADX");
         return;
     }
 
     if (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && datGetFlag(0xe60) == 1)
     {
-        H_Snd_PlayBgmVolumeFile(4, "ENV_008.ADX");
+        H_Snd_PlayBgmVolumeFile(HSND_CHANNEL_AMBIENCE, "ENV_008.ADX");
         return;
     }
 
     if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_FISHING_AREA)
     {
-        H_Snd_PlayBgmVolumeFile(4, "ENV_050.ADX");
+        H_Snd_PlayBgmVolumeFile(HSND_CHANNEL_AMBIENCE, "ENV_050.ADX");
         return;
     }
 
     if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
     {
-        H_Snd_PlayBgmVolumeFile(4, "ENV_011.ADX");
+        H_Snd_PlayBgmVolumeFile(HSND_CHANNEL_AMBIENCE, "ENV_011.ADX");
         return;
     }
 
     if (gMtScene->fldMajorId == FLD_MAJOR_FOREST && gMtScene->fldMinorId == 1)
     {
-        H_Snd_PlayBgmVolumeFile(4, "ENV_010.ADX");
+        H_Snd_PlayBgmVolumeFile(HSND_CHANNEL_AMBIENCE, "ENV_010.ADX");
         return;
     }
 
     if (gMtScene->fldMajorId == FLD_MAJOR_FOREST)
     {
-        H_Snd_PlayBgmVolumeFile(4, "ENV_054.ADX");
+        H_Snd_PlayBgmVolumeFile(HSND_CHANNEL_AMBIENCE, "ENV_054.ADX");
         return;
     }
 
@@ -1915,7 +1916,7 @@ s32 FldFrame_ResolveSphereMove(void* collisionWorld, const RwV3d* pos, RwV3d* tr
     func_004916d0(collisionWorld, FldFrame_SphereAtomicCallback, &work.collector);
     while (fldModel != NULL)
     {
-        if ((fldModel->base.flags & 2) && fldModel->overlay == 1 && (fldModel->base.flags & 2)) /* retail tests the flag twice (0x001abee4, 0x001abf00) */
+        if ((fldModel->base.flags & RESRC_FLAG_VISIBLE) && fldModel->overlay == 1 && (fldModel->base.flags & RESRC_FLAG_VISIBLE)) /* retail tests the flag twice (0x001abee4, 0x001abf00) */
         {
             RwLine line;
             RwV3d hit;
@@ -1993,7 +1994,7 @@ s32 FldFrame_ResolveSphereMove(void* collisionWorld, const RwV3d* pos, RwV3d* tr
             {
                 break;
             }
-            if (K_FldUnit_HasResources(unit) && (unit->resrc->base.flags & 2) && unit->resrc->baseMdl != NULL)
+            if (K_FldUnit_HasResources(unit) && (unit->resrc->base.flags & RESRC_FLAG_VISIBLE) && unit->resrc->baseMdl != NULL)
             {
                 func_004916d0(mdlGetClump(unit->resrc->baseMdl), FldFrame_SphereAtomicCallback, &work.collector);
             }
@@ -2002,7 +2003,7 @@ s32 FldFrame_ResolveSphereMove(void* collisionWorld, const RwV3d* pos, RwV3d* tr
     }
     while (npcModel != NULL)
     {
-        if ((npcModel->base.flags & 2) && npcModel->baseMdl != NULL)
+        if ((npcModel->base.flags & RESRC_FLAG_VISIBLE) && npcModel->baseMdl != NULL)
         {
             func_004916d0(mdlGetClump(npcModel->baseMdl), FldFrame_SphereAtomicCallback, &work.collector);
         }
@@ -2114,7 +2115,7 @@ void K_FldFrame_HandleCollis(const RwV3d* pos, RwV3d* translation, f32 sphereCol
 
     collisionWorld = NULL;
     if (K_Scene_IsRandomDungeonFloor() == true ||
-        (gMtScene->fldMajorId >= 0x33 && gMtScene->fldMajorId < 0x4f))
+        (gMtScene->fldMajorId >= FLD_MAJOR_BOSS_FIRST && gMtScene->fldMajorId < FLD_MAJOR_ANSWER_BOSS_LAST + 1))
     {
         fldRes = MT_Scene_GetResListHead(RESRC_TYPE_FLD);
         res = MT_Scene_GetRes(resTypeId);
@@ -2294,7 +2295,7 @@ u32 K_FldFrame_Raycast(RwLine line, RwV3d* hitPointDst)
 
     collisionWorld = NULL;
     if (K_Scene_IsRandomDungeonFloor() == true ||
-        (gMtScene->fldMajorId >= 0x33 && gMtScene->fldMajorId < 0x4f))
+        (gMtScene->fldMajorId >= FLD_MAJOR_BOSS_FIRST && gMtScene->fldMajorId < FLD_MAJOR_ANSWER_BOSS_LAST + 1))
     {
         fldRes = MT_Scene_GetResListHead(RESRC_TYPE_FLD);
         zGrid = (400.0f + line.start.z) / 800.0f;

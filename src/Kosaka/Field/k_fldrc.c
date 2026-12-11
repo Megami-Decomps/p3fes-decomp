@@ -110,7 +110,7 @@ static inline void fldrc_apply_field_config(void* file)
     f32 f;
 
     config = (FldrcFieldConfig*)file;
-    listA = (ResrcLightChar*)MT_Scene_GetResListHead(4);
+    listA = (ResrcLightChar*)MT_Scene_GetResListHead(RESRC_TYPE_LIGHTCHAR);
     listB = (ResrcLightNpc*)MT_Scene_GetResListHead(RESRC_TYPE_LIGHTNPC);
     K_Scene_SetFilterIndex(config->field08[0]);
     K_Scene_SetFilterType(config->field08[1]);
@@ -194,8 +194,8 @@ static inline void fldrc_apply_field_config(void* file)
 
     if (config->version > 0x10002)
     {
-        modelList = (ResrcModelChar*)MT_Scene_GetResListHead(1);
-        npcList = (ResrcModelNpc*)MT_Scene_GetResListHead(3);
+        modelList = (ResrcModelChar*)MT_Scene_GetResListHead(RESRC_TYPE_MODELCHAR);
+        npcList = (ResrcModelNpc*)MT_Scene_GetResListHead(RESRC_TYPE_MODELNPC);
         for (j = 0; j < K_Field_Get()->rcResCount; j++)
         {
             node = K_Field_Get()->rcRes[j];
@@ -561,7 +561,7 @@ u32 K_Fldrc_Init(void)
             return false;
         }
         sFldrcLoadedBytes = gRwAllocatedBytes - sFldrcLoadedBytes;
-        if (gMtScene->fldMajorId < 200) {
+        if (gMtScene->fldMajorId < FLD_MAJOR_BATTLE_FIELD_BASE) {
             sFldrcLoadedBytes += 0x32000;
         }
         sFldrcLoadRequests[0] = K_Data_RequestPackData();
@@ -742,7 +742,7 @@ u32 K_Fldrc_Init(void)
                             K_Assert("k_fldrc.c", 0x305);
                         }
                         fldrc_primary_model(i)->effect = NULL;
-                        MT_Scene_GetRes(handle)->flags |= 2;
+                        MT_Scene_GetRes(handle)->flags |= RESRC_FLAG_VISIBLE;
                     }
                 }
                 K_Field_Get()->rcRes[0]->modelCount = 0;
@@ -751,10 +751,10 @@ u32 K_Fldrc_Init(void)
             }
         }
         gMtScene->envCmrRequest = K_Fldrc_RequestEnv(gMtScene->altMinorId);
-        if (gMtScene->fldMajorId >= 200) {
+        if (gMtScene->fldMajorId >= FLD_MAJOR_BATTLE_FIELD_BASE) {
             RwCameraSetNearClipPlane(kwlnGetMainCamera(), 35.0f);
         }
-        if (gMtScene->fldMajorId < 200) {
+        if (gMtScene->fldMajorId < FLD_MAJOR_BATTLE_FIELD_BASE) {
             RwCameraSetNearClipPlane(kwlnGetMainCamera(), 100.0f);
         }
         if (gMtScene->envCmrRequest == NULL) {
@@ -791,7 +791,7 @@ u32 K_Fldrc_Init(void)
         }
         return false;
     case 30: {
-        Resrc* npc = MT_Scene_GetResListHead(3);
+        Resrc* npc = MT_Scene_GetResListHead(RESRC_TYPE_MODELNPC);
         Resrc* character = MT_Scene_GetResListHead(8);
         while (npc != NULL) {
             Resrc* next = npc->next;
@@ -1055,7 +1055,7 @@ void FldRc_QueuePackChunks(FldrcRes* resource)
         if (stream != NULL) {
             while (RwStreamReadChunkHeaderInfo(stream, &chunk) != NULL) {
                 switch (chunk.type) {
-                case 0x0b:
+                case MDL_RMD_CHUNK_WORLD:
                     payload = resource->payload;
                     /* Each queued world uses a fresh slot; retail sets the section
                      * address only when that slot has no outstanding reader. */
@@ -1070,7 +1070,7 @@ void FldRc_QueuePackChunks(FldrcRes* resource)
                     RwStreamSkip(stream, chunk.length);
                     resource->payload->worldCount++;
                     break;
-                case 0x10:
+                case MDL_RMD_CHUNK_CLUMP:
                     section.start = memory.start + stream->source.memory.position;
                     section.length = memory.length;
                     sectionStream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &section);
@@ -1080,17 +1080,17 @@ void FldRc_QueuePackChunks(FldrcRes* resource)
                     RwStreamSkip(stream, chunk.length);
                     resource->payload->clumpCount++;
                     break;
-                case 0x23:
+                case MDL_RMD_CHUNK_PI_TEXTURE_DICTIONARY:
                     dictionary = RtPITexDictionaryStreamRead(stream);
                     RwTexDictionaryForAllTextures(dictionary, K_Scene_AppendTextureToList, &resource->payload->sceneList);
                     RwTexDictionaryDestroy(dictionary);
                     break;
-                case 0x16:
+                case MDL_RMD_CHUNK_TEXTURE_DICTIONARY:
                     dictionary = RwTexDictionaryStreamRead(stream);
                     RwTexDictionaryForAllTextures(dictionary, K_Scene_AppendTextureToList, &resource->payload->sceneList);
                     RwTexDictionaryDestroy(dictionary);
                     break;
-                case 0x0c:
+                case MDL_RMD_CHUNK_SPLINE:
                     resource->curve = RpSplineStreamRead(stream);
                     break;
                 default:
@@ -1462,7 +1462,7 @@ void FldRc_Destroy(FldrcRes* resource)
     u32 firstIndex;
     u32 secondIndex;
 
-    if ((resource->flags & 1) != 0)
+    if ((resource->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD) != 0)
     {
         if (resource->collisionWorld != 0 &&
             resource->collisionWorld != resource->staticCollision)
@@ -1939,7 +1939,7 @@ void FldRc_RotateY(FldrcRes* resource, f32 angle)
     RwV3d axis;
     axis = sFldrcUpAxis;
 
-    if ((resource->flags & 1) == 0)
+    if ((resource->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD) == 0)
     {
         if (resource->collisionWorld != NULL)
         {
@@ -1991,7 +1991,7 @@ FldrcRes* FldRc_CloneRoom(FldrcRes* resource, const RwV3d* position, u16 directi
     f32 angle;
 
     angle = 90.0f * (f32)direction;
-    if (resource->flags & 1) {
+    if (resource->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD) {
         return NULL;
     }
     copy = RwCalloc(1, sizeof(*copy), rwMEMHINTDUR_GLOBAL);
@@ -2038,8 +2038,8 @@ void FldRc_ScaleSurfaceProps(FldrcRes* resource, const f32* color)
     void** entry;
     RpClump* model;
 
-    node = (ResrcModelFld*)MT_Scene_GetResListHead(10);
-    if ((resource->flags & 1) != 0)
+    node = (ResrcModelFld*)MT_Scene_GetResListHead(RESRC_TYPE_MODELFLD);
+    if ((resource->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD) != 0)
     {
         FldRc_ScaleWorldSurfaceProps((u32)resource->collisionWorld, color);
     }
@@ -2067,8 +2067,8 @@ void FldRc_ScaleMaterialColors(FldrcRes* resource, const f32* color)
     RwRGBA rgba;
     Model* model;
 
-    node = (ResrcModelFld*)MT_Scene_GetResListHead(10);
-    if ((resource->flags & 1) != 0)
+    node = (ResrcModelFld*)MT_Scene_GetResListHead(RESRC_TYPE_MODELFLD);
+    if ((resource->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD) != 0)
     {
         FldRc_ScaleWorldMaterialColors((u32)resource->collisionWorld, color);
     }
@@ -2331,7 +2331,7 @@ HCdvd* K_Fldrc_RequestEnv(s32 id)
     HCdvd* request;
     s32 current;
 
-    if (gMtScene->fldMajorId == 0xffffffff)
+    if (gMtScene->fldMajorId == FLD_MAJOR_NONE)
     {
         return NULL;
     }
@@ -2446,9 +2446,9 @@ s32 K_Fldrc_GetAltMinorId(u16 majorId, u16 minorId)
     case CALENDAR_TIME_MORNING:
     case CALENDAR_TIME_LUNCH:
     case CALENDAR_TIME_AFTERNOON:
-        if (clndIsDateInRange(3, 1, 3, 5) != 1 && clndIsDateInRange(4, 5, 4, 0x1A) != 1)
+        if (clndIsDateInRange(CALENDAR_MONTH_MARCH, 1, CALENDAR_MONTH_MARCH, 5) != 1 && clndIsDateInRange(CALENDAR_MONTH_APRIL, 5, CALENDAR_MONTH_APRIL, 0x1A) != 1)
         {
-            if (clndIsDateInRange(4, 0x1B, 9, 0x16) == 1)
+            if (clndIsDateInRange(CALENDAR_MONTH_APRIL, 0x1B, CALENDAR_MONTH_SEPTEMBER, 0x16) == 1)
             {
                 result += 500;
                 if (majorId == FLD_MAJOR_SCHOOL && minorId == FLD_MINOR_SCHOOL_PHOTOGRAPHY_CLUB)
@@ -2456,11 +2456,11 @@ s32 K_Fldrc_GetAltMinorId(u16 majorId, u16 minorId)
                     result = minorId + 100;
                 }
             }
-            else if (clndIsDateInRange(9, 0x17, 0xC, 3) == 1)
+            else if (clndIsDateInRange(CALENDAR_MONTH_SEPTEMBER, 0x17, CALENDAR_MONTH_DECEMBER, 3) == 1)
             {
                 result += 600;
             }
-            else if (clndIsDateInRange(0xC, 4, 0xC, 0x1F) == 1 || clndIsDateInRange(1, 1, 2, 0x1C) == 1)
+            else if (clndIsDateInRange(CALENDAR_MONTH_DECEMBER, 4, CALENDAR_MONTH_DECEMBER, 0x1F) == 1 || clndIsDateInRange(CALENDAR_MONTH_JANUARY, 1, CALENDAR_MONTH_FEBRUARY, 0x1C) == 1)
             {
                 result += 700;
             }
@@ -2473,7 +2473,7 @@ s32 K_Fldrc_GetAltMinorId(u16 majorId, u16 minorId)
              (majorId == FLD_MAJOR_STRIP_MALL && minorId == FLD_MINOR_STRIP_MALL_FAST_FOOD) || (majorId == FLD_MAJOR_STRIP_MALL && minorId == FLD_MINOR_STRIP_MALL_MALL_04) || (majorId == FLD_MAJOR_STRIP_MALL && minorId == FLD_MINOR_STRIP_MALL_RAMEN) ||
              (majorId == FLD_MAJOR_STRIP_MALL && minorId == FLD_MINOR_STRIP_MALL_MALL_06) || (majorId == FLD_MAJOR_STATION && minorId == 2) || (majorId == FLD_MAJOR_GODAIGO && minorId == FLD_MINOR_GODAIGO_FLOOR_1) ||
              (majorId == FLD_MAJOR_HOSPITAL && minorId == 1) || (majorId == 0x10 && minorId == 4) || (majorId == 0x10 && minorId == 5)) &&
-            (clndIsDateInRange(4, 0x1B, 0xC, 0x1F) == 1 || clndIsDateInRange(1, 1, 2, 0x1C) == 1))
+            (clndIsDateInRange(CALENDAR_MONTH_APRIL, 0x1B, CALENDAR_MONTH_DECEMBER, 0x1F) == 1 || clndIsDateInRange(CALENDAR_MONTH_JANUARY, 1, CALENDAR_MONTH_FEBRUARY, 0x1C) == 1))
         {
             result = minorId;
         }
@@ -2508,7 +2508,7 @@ s32 K_Fldrc_GetAltMinorId(u16 majorId, u16 minorId)
     {
         result = minorId;
     }
-    if (majorId == 4)
+    if (majorId == FLD_MAJOR_ANSWER_DORM)
     {
         result = minorId + 200;
         if (datGetFlag(0x2D8) != 0)
@@ -2516,7 +2516,7 @@ s32 K_Fldrc_GetAltMinorId(u16 majorId, u16 minorId)
             result = minorId + 300;
         }
     }
-    if (majorId == 5)
+    if (majorId == FLD_MAJOR_ANSWER_PAULOWNIA_MALL)
     {
         result = minorId;
     }

@@ -93,7 +93,7 @@ KwlnTask* K_FldFrame_CreateDeathSeTask(KwlnTask* parent, FldUnit* unit);
 u32 K_FldFrame_IsEplLoaded(const KwlnTask* task);
 void K_FldFrame_ClearMovePoints(KwlnTask* task);
 void K_FldFrame_StopAllEplSlots(KwlnTask* task);
-KwlnTask* K_FldFrame_CreateEplTask(KwlnTask* parent, const char* path, u32 state, HCdvd* cdvd);
+KwlnTask* K_FldFrame_CreateEplTask(KwlnTask* parent, const char* path, u32 duration, HCdvd* cdvd);
 KwlnTask* K_FldFrame_CreateEplDelayTask(KwlnTask* parent);
 void K_FldFrame_StartFieldBgm(void);
 void K_FldFrame_UpdateCollisGrid(KwlnTask* collisCtlTask);

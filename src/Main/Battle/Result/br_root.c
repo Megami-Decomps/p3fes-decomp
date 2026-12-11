@@ -434,11 +434,11 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
             }
             if ((work->flags & 2) != 0)
             {
-                H_Snd_PlayBgm(78, 1);
+                H_Snd_PlayBgm(HSND_BGM_AFTER_BATTLE_2, 1);
             }
             else
             {
-                H_Snd_PlayBgm(60, 1);
+                H_Snd_PlayBgm(HSND_BGM_AFTER_BATTLE, 1);
             }
             work->state = BR_ROOT_STATE_PANEL_SLIDE;
             break;

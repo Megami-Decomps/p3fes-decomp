@@ -151,7 +151,7 @@ void evtSaveWriteSectionTable(void* file, s32 mode, EvtEventWork* work)
 
     sectionCount = 0;
     offset = 0;
-    if (mode == 1)
+    if (mode == EVT_PM_FILE_PM1)
     {
         K_Assert("mt_evtLoadSave.c", 0x1fe);
         return;
@@ -327,9 +327,9 @@ void evtSaveWriteSectionTable(void* file, s32 mode, EvtEventWork* work)
     totalSize += 0x20;
     switch (mode)
     {
-    case 1:
+    case EVT_PM_FILE_PM1:
         break;
-    case 2:
+    case EVT_PM_FILE_PM2:
         sectionCount = 2;
         if (nameCount > 0)
         {
@@ -406,7 +406,7 @@ void evtSaveWriteSectionTable(void* file, s32 mode, EvtEventWork* work)
         totalSize += rainSize;
         totalSize += pathSize;
         break;
-    case 3:
+    case EVT_PM_FILE_PM3:
         sectionCount = 1;
         offset = totalSize + 0x10;
         totalSize = offset + recordSize;
@@ -436,142 +436,142 @@ void evtSaveWriteSectionTable(void* file, s32 mode, EvtEventWork* work)
         section.offset = 0;
         switch (id)
         {
-        case 0:
-            if (mode == 2)
+        case EVT_PM2_SECTION_INFO:
+            if (mode == EVT_PM_FILE_PM2)
             {
                 section.size = 0x24;
                 section.count = 1;
             }
             break;
-        case 2:
-            if (mode == 1)
+        case EVT_PM1_SECTION_02:
+            if (mode == EVT_PM_FILE_PM1)
             {
                 section.size = 0x10;
                 section.count = kind0Count;
             }
             break;
-        case 3:
-            if (mode == 1)
+        case EVT_PM1_SECTION_CUSTOM_ENTRIES:
+            if (mode == EVT_PM_FILE_PM1)
             {
                 section.size = 0x20;
                 section.count = kind1Count;
             }
             break;
-        case 4:
-            if (mode == 2 || mode == 3)
+        case EVT_PM2_SECTION_RECORDS:
+            if (mode == EVT_PM_FILE_PM2 || mode == EVT_PM_FILE_PM3)
             {
                 section.size = 0x3c;
                 section.count = childCount;
             }
             break;
-        case 1:
-            if (nameCount > 0 && mode != 3)
+        case EVT_PM2_SECTION_NODE_NAMES:
+            if (nameCount > 0 && mode != EVT_PM_FILE_PM3)
             {
                 section.size = 0x20;
                 section.count = nameCount;
             }
             break;
-        case 5:
-            if (kind2Count > 0 && mode == 2)
+        case EVT_PM2_SECTION_CAMERA_KEYS:
+            if (kind2Count > 0 && mode == EVT_PM_FILE_PM2)
             {
                 section.size = 0x10;
                 section.count = kind2Count;
             }
             break;
-        case 13:
-            if (slightCount > 0 && mode == 2)
+        case EVT_PM2_SECTION_SLIGHT_BLOCKS:
+            if (slightCount > 0 && mode == EVT_PM_FILE_PM2)
             {
                 section.size = 0x30;
                 section.count = slightCount;
             }
             break;
-        case 14:
-            if (sfogCount > 0 && mode == 2)
+        case EVT_PM2_SECTION_SFOG_BLOCKS:
+            if (sfogCount > 0 && mode == EVT_PM_FILE_PM2)
             {
                 section.size = 0x20;
                 section.count = sfogCount;
             }
             break;
-        case 15:
-            if (blur2Count > 0 && mode == 2)
+        case EVT_PM2_SECTION_BLUR2_BLOCKS:
+            if (blur2Count > 0 && mode == EVT_PM_FILE_PM2)
             {
                 section.size = 0x28;
                 section.count = blur2Count;
             }
             break;
-        case 16:
-            if (mblurCount > 0 && mode == 2)
+        case EVT_PM2_SECTION_MBLUR_BLOCKS:
+            if (mblurCount > 0 && mode == EVT_PM_FILE_PM2)
             {
                 section.size = 0x2c;
                 section.count = mblurCount;
             }
             break;
-        case 17:
-            if (dblurCount > 0 && mode == 2)
+        case EVT_PM2_SECTION_DBLUR_BLOCKS:
+            if (dblurCount > 0 && mode == EVT_PM_FILE_PM2)
             {
                 section.size = 0x2c;
                 section.count = dblurCount;
             }
             break;
-        case 20:
-            if (rblurCount > 0 && mode == 2)
+        case EVT_PM2_SECTION_RBLUR_BLOCKS:
+            if (rblurCount > 0 && mode == EVT_PM_FILE_PM2)
             {
                 section.size = 0x2c;
                 section.count = rblurCount;
             }
             break;
-        case 24:
-            if (hblurCount > 0 && mode == 2)
+        case EVT_PM2_SECTION_HBLUR_BLOCKS:
+            if (hblurCount > 0 && mode == EVT_PM_FILE_PM2)
             {
                 section.size = 0x28;
                 section.count = hblurCount;
             }
             break;
-        case 18:
-            if (filterCount > 0 && mode == 2)
+        case EVT_PM2_SECTION_FILTER_BLOCKS:
+            if (filterCount > 0 && mode == EVT_PM_FILE_PM2)
             {
                 section.size = 0x18;
                 section.count = filterCount;
             }
             break;
-        case 19:
-            if (mfilterCount > 0 && mode == 2)
+        case EVT_PM2_SECTION_MFILTER_BLOCKS:
+            if (mfilterCount > 0 && mode == EVT_PM_FILE_PM2)
             {
                 section.size = 0x24;
                 section.count = mfilterCount;
             }
             break;
-        case 21:
-            if (nodeCount > 0 && mode == 2)
+        case EVT_PM2_SECTION_KEYS:
+            if (nodeCount > 0 && mode == EVT_PM_FILE_PM2)
             {
                 section.size = 0x14;
                 section.count = nodeCount;
             }
             break;
-        case 25:
-            if (rainCount > 0 && mode == 2)
+        case EVT_PM2_SECTION_RAIN_BLOCKS:
+            if (rainCount > 0 && mode == EVT_PM_FILE_PM2)
             {
                 section.size = 0x40;
                 section.count = rainCount;
             }
             break;
-        case 26:
-            if (pathCount > 0 && mode == 2)
+        case EVT_PM2_SECTION_BEZIER_PATHS:
+            if (pathCount > 0 && mode == EVT_PM_FILE_PM2)
             {
                 section.size = 0x130;
                 section.count = pathCount;
             }
             break;
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-        case 10:
-        case 11:
-        case 12:
-        case 22:
-        case 23:
-        case 27:
+        case EVT_PM1_SECTION_MESSAGE:
+        case EVT_PM1_SECTION_FILES:
+        case EVT_PM1_SECTION_08:
+        case EVT_PM1_SECTION_09:
+        case EVT_PM1_SECTION_10:
+        case EVT_PM1_SECTION_11:
+        case EVT_PM1_SECTION_12:
+        case EVT_PM1_SECTION_NAME_REFS:
+        case EVT_PM1_SECTION_23:
+        case EVT_PM1_SECTION_CUTIN_TABLE:
             break;
         default:
             K_Assert("mt_evtLoadSave.c", 0x324);
@@ -706,7 +706,7 @@ u32 evtSaveScene(s32 enable, EvtEventWork* work)
     evtSaveWriteSectionTable(pm2File, 2, work);
     for (section = 0; section < 0x1c; section++) {
         switch (section) {
-        case 0: {
+        case EVT_PM2_SECTION_INFO: {
             EvtSceneInfo header;
 
             header = work->sceneInfo;
@@ -718,15 +718,15 @@ u32 evtSaveScene(s32 enable, EvtEventWork* work)
             RwFwrite(&header, sizeof(header), 1, pm2File);
             break;
         }
-        case 1:
+        case EVT_PM2_SECTION_NODE_NAMES:
             for (i = 0; i < work->shortNameCount; i++) {
                 RwFwrite(work->shortNames[i], 0x20, 1, pm2File);
             }
             break;
-        case 4:
+        case EVT_PM2_SECTION_RECORDS:
             evtSaveWriteRecords(pm2File, 2, work);
             break;
-        case 5:
+        case EVT_PM2_SECTION_CAMERA_KEYS:
             for (node = work->nodeList; node != NULL; node = node->next) {
                 if (node->kind == EVT_NODE_KIND_CAMERA) {
                     s32 key[4];
@@ -739,34 +739,34 @@ u32 evtSaveScene(s32 enable, EvtEventWork* work)
                 }
             }
             break;
-        case 13:
+        case EVT_PM2_SECTION_SLIGHT_BLOCKS:
             evtWriteChildBlocks(pm2File, work, EVT_NODE_KIND_SLIGHT, 0x30);
             break;
-        case 14:
+        case EVT_PM2_SECTION_SFOG_BLOCKS:
             evtWriteChildBlocks(pm2File, work, EVT_NODE_KIND_SFOG, 0x20);
             break;
-        case 15:
+        case EVT_PM2_SECTION_BLUR2_BLOCKS:
             evtWriteChildBlocks(pm2File, work, EVT_NODE_KIND_BLUR2, 0x28);
             break;
-        case 16:
+        case EVT_PM2_SECTION_MBLUR_BLOCKS:
             evtWriteChildBlocks(pm2File, work, EVT_NODE_KIND_MBLUR, 0x2c);
             break;
-        case 17:
+        case EVT_PM2_SECTION_DBLUR_BLOCKS:
             evtWriteChildBlocks(pm2File, work, EVT_NODE_KIND_DBLUR, 0x2c);
             break;
-        case 18:
+        case EVT_PM2_SECTION_FILTER_BLOCKS:
             evtWriteChildBlocks(pm2File, work, EVT_NODE_KIND_FILTER, 0x18);
             break;
-        case 19:
+        case EVT_PM2_SECTION_MFILTER_BLOCKS:
             evtWriteChildBlocks(pm2File, work, EVT_NODE_KIND_MFILTER, 0x24);
             break;
-        case 20:
+        case EVT_PM2_SECTION_RBLUR_BLOCKS:
             evtWriteChildBlocks(pm2File, work, EVT_NODE_KIND_RBLUR, 0x2c);
             break;
-        case 24:
+        case EVT_PM2_SECTION_HBLUR_BLOCKS:
             evtWriteChildBlocks(pm2File, work, EVT_NODE_KIND_HBLUR, 0x28);
             break;
-        case 21:
+        case EVT_PM2_SECTION_KEYS:
             for (node = work->nodeList; node != NULL; node = node->next) {
                 EvtSceneNodeRecord record;
 
@@ -782,11 +782,11 @@ u32 evtSaveScene(s32 enable, EvtEventWork* work)
             }
             printf("save object table\n");
             break;
-        case 25:
+        case EVT_PM2_SECTION_RAIN_BLOCKS:
             evtWriteChildBlocks(pm2File, work, EVT_NODE_KIND_RAIN, 0x40);
             printf("save rain data\n");
             break;
-        case 26:
+        case EVT_PM2_SECTION_BEZIER_PATHS:
             for (owner = work->nodeList; owner != NULL; owner = owner->next) {
                 for (child = owner->childHead; child != NULL; child = child->next) {
                     if (evtChildHasPathBlock(child) != 0) {
@@ -804,7 +804,7 @@ u32 evtSaveScene(s32 enable, EvtEventWork* work)
     evtSaveWriteSectionTable(pm3File, 3, work);
     for (section = 0; section < 0x1c; section++) {
         switch (section) {
-        case 4:
+        case EVT_PM2_SECTION_RECORDS:
             evtSaveWriteRecords(pm3File, 3, work);
             break;
         }

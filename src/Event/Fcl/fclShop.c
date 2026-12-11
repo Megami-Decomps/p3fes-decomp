@@ -253,6 +253,7 @@ typedef struct {
 #include "g_flags.h"
 #include "hsndIds.h"
 #include "Event/Fcl/fclRound2Ids.h"
+#include "h_snd.h"
 #include "Main/admini.h"
 #include "nmMesWindow.h"
 
@@ -2554,7 +2555,7 @@ u32 fclShopUpdateSequence(void* contextArg)
         case FCL_SHOP_BE_BLUE_V:
         case FCL_SHOP_PHARMACY:
         case FCL_SHOP_ANTIQUES:
-            H_Snd_PlayBgm(0x38, 1);
+            H_Snd_PlayBgm(HSND_BGM_PAULOWNIA_MALL, 1);
             H_Fade_FadeIn();
             H_Fade_SetType(2);
             break;

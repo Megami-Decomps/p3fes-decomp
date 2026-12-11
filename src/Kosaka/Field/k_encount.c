@@ -28,6 +28,7 @@
 #include "h_permixefc.h"
 #include "Kosaka/Field/k_dungeon.h"
 #include "hsndIds.h"
+#include "Yajima/y_misc_internal.h"
 extern f32 acosf(f32 value);
 #include "Kosaka/Field/k_fldFilter.h"
 #include "rw/rwcore.h"
@@ -317,7 +318,7 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
             matrix->pos.z = 0.0f;
             matrix->pos.y = 0.0f;
             matrix->pos.x = 0.0f;
-            matrix->flags |= 0x20003;
+            matrix->flags |= rwMATRIXINTERNALIDENTITY | rwMATRIXTYPEORTHONORMAL;
             RwMatrixRotate(matrix, &axis, angle, 1);
             K_FldFrame_CtlUpdateMdlMat(work->pc[0]->resrc->collisCtlTask, matrix);
             direction.x = -direction.x;
@@ -341,7 +342,7 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
             matrix->pos.z = 0.0f;
             matrix->pos.y = 0.0f;
             matrix->pos.x = 0.0f;
-            matrix->flags |= 0x20003;
+            matrix->flags |= rwMATRIXINTERNALIDENTITY | rwMATRIXTYPEORTHONORMAL;
             RwMatrixRotate(matrix, &axis, angle, 1);
             K_FldFrame_CtlUpdateMdlMat(work->ec[0]->resrc->collisCtlTask, matrix);
             RwMatrixDestroy(matrix);
@@ -416,7 +417,7 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
                                 if (K_Field_Get()->partyPanelTask != NULL)
                                 {
                                     h_permixefcSetPartyPanelMode(K_Field_Get()->partyPanelTask, unit->charId, PARTY_PANEL_LEVEL_UP);
-                                    scrCreateTaskFromScriptMemory(10, unit->scrMemory, unit->scrSize, 8);
+                                    scrCreateTaskFromScriptMemory(10, unit->scrMemory, unit->scrSize, Y_REPORT_PROC_LV_UP);
                                 }
                             }
                         }

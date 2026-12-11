@@ -53,8 +53,21 @@ typedef enum YFollowerReportProc {
     Y_REPORT_PROC_FIND_DEATH = 4,   /* report_find_death */
     Y_REPORT_PROC_START_BATTLE = 5, /* report_start_battle */
     Y_REPORT_PROC_CATCH_COLD = 6,   /* report_catch_cold */
-    Y_REPORT_PROC_OPEN_BOX = 7      /* report_open_box */
+    Y_REPORT_PROC_OPEN_BOX = 7,     /* report_open_box */
+    Y_REPORT_PROC_LV_UP = 8,        /* report_lv_up: runs after the level-up panel (the member BF's first ten labels agree in all eight files) */
+    Y_REPORT_PROC_PARTY_TALK = 9    /* party_<name>: the member's talk procedure */
 } YFollowerReportProc;
+
+/* The index of a healing skill in the follower heal table (Y_Misc_ChooseFollowerHealSkill's heal[6] and its bestSkillIndex): a dense index in the
+ * order Dia, Diarama, Diarahan, Media, Mediarama, Mediarahan, not a SKILL_* id. 3..5 heal every other member. */
+typedef enum YFollowerHealSkill {
+    Y_HEAL_SKILL_DIA = 0,
+    Y_HEAL_SKILL_DIARAMA = 1,
+    Y_HEAL_SKILL_DIARAHAN = 2,
+    Y_HEAL_SKILL_MEDIA = 3,
+    Y_HEAL_SKILL_MEDIARAMA = 4,
+    Y_HEAL_SKILL_MEDIARAHAN = 5
+} YFollowerHealSkill;
 
 /* YUnitWork::aidKind: what a follower's aid does (Y_StParts_StartFollowerAid(slot, kind, target); -1 when the aid ended). Medium. */
 typedef enum YFollowerAidKind {

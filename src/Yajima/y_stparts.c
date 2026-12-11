@@ -37,6 +37,7 @@
 #include "Main/Social/gc_model.h"
 #include "GameIds/skillIds.h"
 #include "pcId.h"
+#include "Kernel/Kwln/kwlnTask.h"
 #include "Event/Fcl/fclRound2Ids.h"
 #include "h_cdvdFiles.h"
 /* Sprite cell table of the member screen: frame, then screen position (0x38 rows of 6 bytes). */
@@ -2966,7 +2967,7 @@ KwlnTask *Y_StParts_CreateStratumPartsProcTask(KwlnTask *parent, u8 mode, u8 fla
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "y_StratumParts_proc", Y_StParts_UpdateStratumPartsProcTask, Y_StParts_DestroyStratumPartsProcTask, work);
+    task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "y_StratumParts_proc", Y_StParts_UpdateStratumPartsProcTask, Y_StParts_DestroyStratumPartsProcTask, work);
     work->state = 0;
     work->unused030c = 1.0f;
     work->cursor = 0;
@@ -6170,7 +6171,7 @@ KwlnTask *Y_StParts_CreateEneDeadEffectProcTask(char slot)
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(NULL, 0x106f, "y_ene_dead effect proc", Y_StParts_UpdateEneDeadEffectProcTask, Y_StParts_DestroyEneDeadEffectProcTask, work);
+    task = kwlnTaskCreateWithAutoPriority(NULL, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "y_ene_dead effect proc", Y_StParts_UpdateEneDeadEffectProcTask, Y_StParts_DestroyEneDeadEffectProcTask, work);
     work->state = 0;
     vec = K_FldFrame_CtlGetPos(gFldUnitsEc[slot].resrc->collisCtlTask);
     work->position = vec;
@@ -7084,7 +7085,7 @@ u32 Y_StParts_SetupKyotoNpcRow(int slot)
     K_FldFrame_CtlRotate(character->collisCtlTask, &axis, ((YUnitData *)row->placement)->facing);
     K_FldFrame_CtlSetPosition(row->resrc->collisCtlTask, &((YUnitData *)row->placement)->position);
     SceneDraw_SetResVisibleChecked(row->resrc->base.resTypeId, 1);
-    K_FldFrame_CtlSetFlags(row->resrc->collisCtlTask, 0x40000000);
+    K_FldFrame_CtlSetFlags(row->resrc->collisCtlTask, COLLISCTL_FLAG_GROUNDSNAP);
     row->moverTask = K_FldFrame_CreateCollisMoverTask(NULL, row->resrc);
     return 1;
 }
@@ -8186,7 +8187,7 @@ u32 Y_StParts_CreateTimeLimitDrawTask(KwlnTask *parent, u32 seconds)
     if (work == NULL) {
         result = 0;
     } else {
-        task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "y_TimeLimit draw", Y_StParts_UpdateTimeLimitDrawTask,
+        task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "y_TimeLimit draw", Y_StParts_UpdateTimeLimitDrawTask,
                                               Y_StParts_DestroyTimeLimitDrawTask, work);
         gYTimerTask = task;
         work->state = 0;

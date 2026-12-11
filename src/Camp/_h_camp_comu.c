@@ -13,6 +13,7 @@
 #include "h_sfd_async.h"
 #include "hsndIds.h"
 #include "Camp/DrawTransition.h"
+#include "Kernel/Kwln/kwlnTask.h"
 #include "nmCmdListIds.h"
 #include "Event/Fcl/fclRound2Ids.h"
 /*
@@ -416,7 +417,7 @@ static inline KwlnTask* campCommuCreateFileSetupTask(KwlnTask* parent)
     if (record == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "H_CampComuFileSetup", h_campComuUpdateFileSetupTask, h_campComuDestroyFileSetupTask, record);
+    task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "H_CampComuFileSetup", h_campComuUpdateFileSetupTask, h_campComuDestroyFileSetupTask, record);
     if (task == NULL) {
         return NULL;
     }

@@ -486,7 +486,7 @@ u32 K_Cmd_REVIVE_FROM_DOWN()
     if ((datGetBadStatusNoDown((s16)pcId) & UNIT_BADSTATUS_DEAD) != 0)
     {
         datSetHp((s16)pcId, 1);
-        datClearBadStatus((s16)pcId, 0x80000);
+        datClearBadStatus((s16)pcId, UNIT_BADSTATUS_DEAD);
     }
 
     return true;
@@ -2103,8 +2103,8 @@ u32 K_Cmd_END_STATUS_CHECK()
     }
 
     if ((gMtScene->fldMajorId == FLD_MAJOR_DUNGEON && gMtScene->fldMinorId == FLD_MINOR_DUNGEON_FIRST_FLOOR) ||
-        (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 1) ||
-        (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 3))
+        (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_01) ||
+        (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_03))
     {
         func_0030c440();
     }
@@ -2149,7 +2149,7 @@ u32 K_Cmd_WAIT_TIME_LIMIT_GAME_OVER()
             return false;
         }
 
-        scrCreateTaskFromScriptMemory(10, gFldScrMemory, gFldScrSize, 1);
+        scrCreateTaskFromScriptMemory(10, gFldScrMemory, gFldScrSize, FLDSCR_DIED_IN_TARTAROS);
         scrSetIntReturnVal(2);
         return true;
     }

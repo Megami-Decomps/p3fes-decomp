@@ -2292,7 +2292,7 @@ KwlnTask* h_permixefcCreateBtlEscEfectDrawTask(KwlnTask* parent, s32 mode)
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "H_BtlEscEfectDraw",
+    task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "H_BtlEscEfectDraw",
                                           h_permixefcUpdateBtlEscEfectDrawTask,
                                           h_permixefcDestroyBtlEscEfectDrawTask, work);
     if (task == NULL)

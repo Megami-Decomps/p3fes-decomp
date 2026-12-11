@@ -472,7 +472,7 @@ KwlnTask* hmallocCreateHonpenItemTblDataReadTask(KwlnTask* parent)
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "HonpenItemTblDataRead", hmallocUpdateHonpenItemTblDataReadTask, hmallocDestroyHonpenItemTblDataReadTask, work);
+    task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "HonpenItemTblDataRead", hmallocUpdateHonpenItemTblDataReadTask, hmallocDestroyHonpenItemTblDataReadTask, work);
     if (task == NULL)
     {
         return NULL;
@@ -554,7 +554,7 @@ KwlnTask* hmallocCreateGojitudanItemTblDataReadTask(KwlnTask* parent)
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "GojitudanItemTblDataRead", hmallocUpdateGojitudanItemTblDataReadTask, hmallocDestroyGojitudanItemTblDataReadTask, work);
+    task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "GojitudanItemTblDataRead", hmallocUpdateGojitudanItemTblDataReadTask, hmallocDestroyGojitudanItemTblDataReadTask, work);
     if (task == NULL)
     {
         return NULL;

@@ -31,6 +31,7 @@
 #include "rw/rwcore.h"
 #include "Yajima/y_misc_internal.h"
 #include "rwEngineCalls.h"
+#include "Kosaka/Field/k_majorIds.h"
 
 /* This unit's retail view of memcpy: an int size (config/retail_view_allowlist.txt) */
 void* memcpy(void* dst, const void* src, int size);
@@ -546,7 +547,7 @@ HCdvd* K_FldCamera_RequestCmr(void)
     char path[128];
     HCdvd* result;
 
-    if (gMtScene->fldMajorId == 0xffffffff)
+    if (gMtScene->fldMajorId == FLD_MAJOR_NONE)
     {
         return NULL;
     }

@@ -26,6 +26,7 @@
 #include "Kosaka/k_vpad.h"
 #include "Kosaka/Field/k_majorIds.h"
 #include "g_flags.h"
+#include "Kosaka/Field/k_minorIds.h"
 
 
 
@@ -226,7 +227,7 @@ void K_FldDungeon_BuildCellRoom(u16 patternId, u16 x, u16 y)
         {
             if (room->models[i].type == 0)
             {
-                resId = MT_Scene_CreateResModelFld(K_Misc_FindNextFreeResId(0xa), room->models[i].mdl);
+                resId = MT_Scene_CreateResModelFld(K_Misc_FindNextFreeResId(RESRC_TYPE_MODELFLD), room->models[i].mdl);
                 ((ResrcModelFld*)MT_Scene_GetRes(resId))->cellResource = cellRes;
             }
             else if (room->models[i].type == 1)
@@ -511,51 +512,51 @@ found:
         tileCol = 0;
         cursorX = startX;
         while (tileCol < pattern->width) {
-            if (startY == 0xe && (pattern->cells[tileRow][tileCol].connections & 0x40)) {
+            if (startY == 0xe && (pattern->cells[tileRow][tileCol].connections & DUNGEON_CELL_DOOR_DOWN)) {
                 return false;
             }
-            if (startY == 1 && (pattern->cells[tileRow][tileCol].connections & 0x10)) {
+            if (startY == 1 && (pattern->cells[tileRow][tileCol].connections & DUNGEON_CELL_DOOR_UP)) {
                 return false;
             }
-            if (cursorX == 0xe && (pattern->cells[tileRow][tileCol].connections & 0x80)) {
+            if (cursorX == 0xe && (pattern->cells[tileRow][tileCol].connections & DUNGEON_CELL_DOOR_RIGHT)) {
                 return false;
             }
-            if (cursorX == 1 && (pattern->cells[tileRow][tileCol].connections & 0x20)) {
+            if (cursorX == 1 && (pattern->cells[tileRow][tileCol].connections & DUNGEON_CELL_DOOR_LEFT)) {
                 return false;
             }
             if (K_Field_Get()->dungeonCells[startY - 1][cursorX].occupied != 0) {
-                if (K_Field_Get()->dungeonCells[startY - 1][cursorX].connections & 0x40) {
-                    if (!(pattern->cells[tileRow][tileCol].connections & 0x10)) {
+                if (K_Field_Get()->dungeonCells[startY - 1][cursorX].connections & DUNGEON_CELL_DOOR_DOWN) {
+                    if (!(pattern->cells[tileRow][tileCol].connections & DUNGEON_CELL_DOOR_UP)) {
                         return false;
                     }
-                } else if (pattern->cells[tileRow][tileCol].connections & 0x10) {
+                } else if (pattern->cells[tileRow][tileCol].connections & DUNGEON_CELL_DOOR_UP) {
                     return false;
                 }
             }
             if (K_Field_Get()->dungeonCells[startY][cursorX - 1].occupied != 0) {
-                if (K_Field_Get()->dungeonCells[startY][cursorX - 1].connections & 0x80) {
-                    if (!(pattern->cells[tileRow][tileCol].connections & 0x20)) {
+                if (K_Field_Get()->dungeonCells[startY][cursorX - 1].connections & DUNGEON_CELL_DOOR_RIGHT) {
+                    if (!(pattern->cells[tileRow][tileCol].connections & DUNGEON_CELL_DOOR_LEFT)) {
                         return false;
                     }
-                } else if (pattern->cells[tileRow][tileCol].connections & 0x20) {
+                } else if (pattern->cells[tileRow][tileCol].connections & DUNGEON_CELL_DOOR_LEFT) {
                     return false;
                 }
             }
             if (K_Field_Get()->dungeonCells[startY + 1][cursorX].occupied != 0) {
-                if (K_Field_Get()->dungeonCells[startY + 1][cursorX].connections & 0x10) {
-                    if (!(pattern->cells[tileRow][tileCol].connections & 0x40)) {
+                if (K_Field_Get()->dungeonCells[startY + 1][cursorX].connections & DUNGEON_CELL_DOOR_UP) {
+                    if (!(pattern->cells[tileRow][tileCol].connections & DUNGEON_CELL_DOOR_DOWN)) {
                         return false;
                     }
-                } else if (pattern->cells[tileRow][tileCol].connections & 0x40) {
+                } else if (pattern->cells[tileRow][tileCol].connections & DUNGEON_CELL_DOOR_DOWN) {
                     return false;
                 }
             }
             if (K_Field_Get()->dungeonCells[startY][cursorX + 1].occupied != 0) {
-                if (K_Field_Get()->dungeonCells[startY][cursorX + 1].connections & 0x20) {
-                    if (!(pattern->cells[tileRow][tileCol].connections & 0x80)) {
+                if (K_Field_Get()->dungeonCells[startY][cursorX + 1].connections & DUNGEON_CELL_DOOR_LEFT) {
+                    if (!(pattern->cells[tileRow][tileCol].connections & DUNGEON_CELL_DOOR_RIGHT)) {
                         return false;
                     }
-                } else if (pattern->cells[tileRow][tileCol].connections & 0x80) {
+                } else if (pattern->cells[tileRow][tileCol].connections & DUNGEON_CELL_DOOR_RIGHT) {
                     return false;
                 }
             }
@@ -849,22 +850,22 @@ void K_FldDungeon_PlaceRoomsFrom(u32 patternId, u32 x, u32 y, u32 fromX, u32 fro
                 {
                     doors = 0;
                     if (K_Field_Get()->dungeonCells[y - 1][x].occupied != 0 &&
-                        (K_Field_Get()->dungeonCells[y - 1][x].connections & 0x40))
+                        (K_Field_Get()->dungeonCells[y - 1][x].connections & DUNGEON_CELL_DOOR_DOWN))
                     {
                         doors++;
                     }
                     if (K_Field_Get()->dungeonCells[y][x - 1].occupied != 0 &&
-                        (K_Field_Get()->dungeonCells[y][x - 1].connections & 0x80))
+                        (K_Field_Get()->dungeonCells[y][x - 1].connections & DUNGEON_CELL_DOOR_RIGHT))
                     {
                         doors++;
                     }
                     if (K_Field_Get()->dungeonCells[y + 1][x].occupied != 0 &&
-                        (K_Field_Get()->dungeonCells[y + 1][x].connections & 0x10))
+                        (K_Field_Get()->dungeonCells[y + 1][x].connections & DUNGEON_CELL_DOOR_UP))
                     {
                         doors++;
                     }
                     if (K_Field_Get()->dungeonCells[y][x + 1].occupied != 0 &&
-                        (K_Field_Get()->dungeonCells[y][x + 1].connections & 0x20))
+                        (K_Field_Get()->dungeonCells[y][x + 1].connections & DUNGEON_CELL_DOOR_LEFT))
                     {
                         doors++;
                     }
@@ -912,7 +913,7 @@ void K_FldDungeon_PlaceRoomsFrom(u32 patternId, u32 x, u32 y, u32 fromX, u32 fro
                         for (col = 0; col < pattern.width; col++)
                         {
                             if (K_Field_Get()->dungeonCells[y + row - 1][x + col].occupied == 0 &&
-                                !(K_Field_Get()->dungeonCells[y + row][x + col].connections & 0x10) &&
+                                !(K_Field_Get()->dungeonCells[y + row][x + col].connections & DUNGEON_CELL_DOOR_UP) &&
                                 K_Field_Get()->dungeonCells[y + row - 1][x + col + 1].occupied != 1 &&
                                 K_Field_Get()->dungeonCells[y + row - 1][x + col - 1].occupied != 1 &&
                                 K_Field_Get()->dungeonCells[y + row - 2][x + col].occupied != 1)
@@ -920,7 +921,7 @@ void K_FldDungeon_PlaceRoomsFrom(u32 patternId, u32 x, u32 y, u32 fromX, u32 fro
                                 K_Field_Get()->dungeonCells[y + row - 1][x + col].occupied = 2;
                             }
                             if (K_Field_Get()->dungeonCells[y + row][x + col - 1].occupied == 0 &&
-                                !(K_Field_Get()->dungeonCells[y + row][x + col].connections & 0x20) &&
+                                !(K_Field_Get()->dungeonCells[y + row][x + col].connections & DUNGEON_CELL_DOOR_LEFT) &&
                                 K_Field_Get()->dungeonCells[y + row - 1][x + col - 1].occupied != 1 &&
                                 K_Field_Get()->dungeonCells[y + row + 1][x + col - 1].occupied != 1 &&
                                 K_Field_Get()->dungeonCells[y + row][x + col - 2].occupied != 1)
@@ -928,7 +929,7 @@ void K_FldDungeon_PlaceRoomsFrom(u32 patternId, u32 x, u32 y, u32 fromX, u32 fro
                                 K_Field_Get()->dungeonCells[y + row][x + col - 1].occupied = 2;
                             }
                             if (K_Field_Get()->dungeonCells[y + row + 1][x + col].occupied == 0 &&
-                                !(K_Field_Get()->dungeonCells[y + row][x + col].connections & 0x40) &&
+                                !(K_Field_Get()->dungeonCells[y + row][x + col].connections & DUNGEON_CELL_DOOR_DOWN) &&
                                 K_Field_Get()->dungeonCells[y + row + 1][x + col + 1].occupied != 1 &&
                                 K_Field_Get()->dungeonCells[y + row + 1][x + col - 1].occupied != 1 &&
                                 K_Field_Get()->dungeonCells[y + row + 2][x + col].occupied != 1)
@@ -936,7 +937,7 @@ void K_FldDungeon_PlaceRoomsFrom(u32 patternId, u32 x, u32 y, u32 fromX, u32 fro
                                 K_Field_Get()->dungeonCells[y + row + 1][x + col].occupied = 2;
                             }
                             if (K_Field_Get()->dungeonCells[y + row][x + col + 1].occupied == 0 &&
-                                !(K_Field_Get()->dungeonCells[y + row][x + col].connections & 0x80) &&
+                                !(K_Field_Get()->dungeonCells[y + row][x + col].connections & DUNGEON_CELL_DOOR_RIGHT) &&
                                 K_Field_Get()->dungeonCells[y + row - 1][x + col + 1].occupied != 1 &&
                                 K_Field_Get()->dungeonCells[y + row + 1][x + col + 1].occupied != 1 &&
                                 K_Field_Get()->dungeonCells[y + row][x + col + 2].occupied != 1)
@@ -1005,7 +1006,7 @@ void K_FldDungeon_GenerateLayout(u32 patternId, u32 mode)
     while (K_Field_Get()->dungeonCells[K_Field_Get()->dungeonStartY]
                                       [K_Field_Get()->dungeonStartX].occupied != 1 ||
            K_Field_Get()->dungeonCells[K_Field_Get()->dungeonStartY]
-                                      [K_Field_Get()->dungeonStartX].patternId != 4 ||
+                                      [K_Field_Get()->dungeonStartX].patternId != DUNGEON_CELL_PATTERN_EXIT ||
            sDungeonGenerationFailed == 1) {
         sDungeonGenerationFailed = 0;
         sDungeonRoomCounter = 0;
@@ -1059,7 +1060,7 @@ void K_FldDungeon_GenerateLayout(u32 patternId, u32 mode)
                 if (K_Field_Get()->dungeonCells[row][column].occupied == 1) {
                     rooms++;
                 }
-                if (K_Field_Get()->dungeonCells[row][column].patternId == 4) {
+                if (K_Field_Get()->dungeonCells[row][column].patternId == DUNGEON_CELL_PATTERN_EXIT) {
                     exits++;
                 }
             }
@@ -1124,7 +1125,7 @@ void K_FldDungeon_UpdateCellVisibility(void)
         sDungeonHeroGridZ = K_FldFrame_CtlGetZGrid(heroResource->collisCtlTask);
         for (; fieldResource != NULL; fieldResource = fieldResource->next)
         {
-            fieldResource->flags &= ~2u;
+            fieldResource->flags &= ~RESRC_FLAG_VISIBLE;
         }
         (void)MT_Scene_GetResListHead(RESRC_TYPE_FLD);
     }
@@ -1132,7 +1133,7 @@ void K_FldDungeon_UpdateCellVisibility(void)
     {
         for (; fieldResource != NULL; fieldResource = fieldResource->next)
         {
-            fieldResource->flags |= 2;
+            fieldResource->flags |= RESRC_FLAG_VISIBLE;
         }
         (void)MT_Scene_GetResListHead(RESRC_TYPE_FLD);
     }
@@ -1335,13 +1336,13 @@ void K_FldDungeon_UpdateCellVisibility(void)
         parent = modelFld->cellResource;
         if (parent != NULL)
         {
-            if ((parent->flags & 2) != 0)
+            if ((parent->flags & RESRC_FLAG_VISIBLE) != 0)
             {
-                modelFld->base.flags |= 2;
+                modelFld->base.flags |= RESRC_FLAG_VISIBLE;
             }
             else
             {
-                modelFld->base.flags &= ~2u;
+                modelFld->base.flags &= ~RESRC_FLAG_VISIBLE;
             }
         }
     }
@@ -1349,13 +1350,13 @@ void K_FldDungeon_UpdateCellVisibility(void)
     {
         Resrc* parent;
         parent = modelNpc->cellResource;
-        if ((parent->flags & 2) != 0)
+        if ((parent->flags & RESRC_FLAG_VISIBLE) != 0)
         {
-            modelNpc->base.flags |= 2;
+            modelNpc->base.flags |= RESRC_FLAG_VISIBLE;
         }
         else
         {
-            modelNpc->base.flags &= ~2u;
+            modelNpc->base.flags &= ~RESRC_FLAG_VISIBLE;
         }
     }
 
@@ -1368,11 +1369,11 @@ void K_FldDungeon_UpdateCellVisibility(void)
                     &gFldUnitsEc[i], &gFldUnitsPc[FLDUNIT_PC_HERO],
                     2000.0f) == true)
             {
-                gFldUnitsEc[i].resrc->base.flags |= 2;
+                gFldUnitsEc[i].resrc->base.flags |= RESRC_FLAG_VISIBLE;
             }
             else
             {
-                gFldUnitsEc[i].resrc->base.flags &= ~2u;
+                gFldUnitsEc[i].resrc->base.flags &= ~RESRC_FLAG_VISIBLE;
             }
         }
     }
@@ -2497,13 +2498,13 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
             direction.x *= 100.0f;
             direction.y *= 100.0f;
             direction.z *= 100.0f;
-            if (!(gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == 0x32))
+            if (!(gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50))
             {
                 if (!(line.start.x == line.end.x && line.start.y == line.end.y && line.start.z == line.end.z))
                 {
                     while (modelFld != NULL)
                     {
-                        if ((modelFld->base.flags & 2) == 0)
+                        if ((modelFld->base.flags & RESRC_FLAG_VISIBLE) == 0)
                         {
                             modelFld = (ResrcModelFld*)modelFld->base.next;
                             continue;
@@ -2564,7 +2565,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                     }
                     while (fld != NULL)
                     {
-                        if ((fld->base.flags & 2) == 0)
+                        if ((fld->base.flags & RESRC_FLAG_VISIBLE) == 0)
                         {
                             fld = (ResrcFld*)fld->base.next;
                             continue;
@@ -2610,7 +2611,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                             line.start = cameraFrame->pos;
                                             K_FldFrame_FindTransWallsInAtomic(node, &line, &query);
                                         }
-                                        if (gMtScene->fldMajorId == 0x23)
+                                        if (gMtScene->fldMajorId == FLD_MAJOR_UNDERGROUND)
                                         {
                                             camera = kwlnGetMainCamera();
                                             sideFrame = RwFrameGetLTM(camera->object.object.parent);
@@ -2883,7 +2884,7 @@ void K_FldDungeon_DestroyTransWallCtlTask(KwlnTask* transWallTask)
     modelFld = (ResrcModelFld*)MT_Scene_GetResListHead(RESRC_TYPE_MODELFLD);
     while (modelFld != NULL)
     {
-        if ((modelFld->base.flags & 2) == 0)
+        if ((modelFld->base.flags & RESRC_FLAG_VISIBLE) == 0)
         {
             modelFld = (ResrcModelFld*)modelFld->base.next;
             continue;

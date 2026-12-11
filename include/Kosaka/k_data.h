@@ -4,7 +4,37 @@
 #include "Utils.h"
 #include "Kosaka/Field/k_field.h"
 
-#define FLDSCR_DIED_IN_TARTAROS 1
+/* Procedure indices of the field scripts started with scrCreateTaskFromHeader / scrCreateTaskFromScriptMemory: each enumerator is the label of the
+ * retail BF script's procedure table. */
+
+// FUKA.BF (the support, Fuuka's script: K_Support_UpdateSupporterProcTask starts each procedure on its condition)
+typedef enum FldSupportScriptProc
+{
+    FLDSUPPORT_PROC_DEAD = 0,         // support_dead
+    FLDSUPPORT_PROC_DEATH_SIGN = 1,   // support_death_sign
+    FLDSUPPORT_PROC_DEATH_COMING = 2, // support_death_coming
+    FLDSUPPORT_PROC_SKILL_OFF = 3,    // support_skill_off
+    FLDSUPPORT_PROC_HP_UNDER_30 = 4,  // support_hp_under30
+    FLDSUPPORT_PROC_BADSTATE = 5,     // support_badstate
+    FLDSUPPORT_PROC_HP_UNDER_60 = 6   // support_hp_under60
+} FldSupportScriptProc;
+
+// FIELD.BF (gFldScrMemory)
+typedef enum FldFieldScriptProc
+{
+    FLDSCR_TBOX_GET = 0,           // field_tbox_get
+    FLDSCR_DIED_IN_TARTAROS = 1,   // died_in_tartaros
+    FLDSCR_ORDER_PARTY = 2,        // field_order_party (the party order menu: started on the Square press)
+    FLDSCR_RETURN_TO_ENTRANCE = 3  // return_to_entrance (started after the camp portal item)
+} FldFieldScriptProc;
+
+// DUNGEONAT.BF (K_FldDungeon_GetScrMemory: dungeonat.bf / dungeonat_aegis.bf)
+typedef enum FldDungeonScriptProc
+{
+    FLDDNG_PROC_UPSTAIR = 0,    // dng_upstair
+    FLDDNG_PROC_ESCAPE = 1,     // dng_escape
+    FLDDNG_PROC_FLOOR_INIT = 2  // dng_floor_init (started when a generated floor loads)
+} FldDungeonScriptProc;
 
 typedef struct Model Model;
 typedef struct HCdvd HCdvd;

@@ -5279,7 +5279,7 @@ void btlUnitDrawFrontModels(void)
             {
                 ResrcModelChar* resource = (ResrcModelChar*)resrcMngGetRes(gMtScene->resManager, unit->resTypeId);
 
-                if ((resource->base.flags & 2) == 0)
+                if ((resource->base.flags & RESRC_FLAG_VISIBLE) == 0)
                 {
                     resources[count] = resource;
                     count++;

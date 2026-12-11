@@ -975,7 +975,7 @@ void evtMainSetResourcesRunning(s32 mode, s32 frame, EvtEventWork* work)
                 }
             }
         }
-        for (res = MT_Scene_GetResListHead(7); res != NULL; res = res->next) {
+        for (res = MT_Scene_GetResListHead(RESRC_TYPE_CAMERA); res != NULL; res = res->next) {
             if (mode == 0) {
                 MT_Scene_SetResPausedById(res->resTypeId, 1);
             }
@@ -1168,7 +1168,7 @@ void evtMenuFlyCameraStep(EvtEventWork* unused)
         matrix.pos.z = 0.0f;
         matrix.pos.y = 0.0f;
         matrix.pos.x = 0.0f;
-        matrix.flags |= 0x20003;
+        matrix.flags |= rwMATRIXINTERNALIDENTITY | rwMATRIXTYPEORTHONORMAL;
         RwMatrixRotate(&matrix, &axisX, res->rotation.x, rwCOMBINEPOSTCONCAT);
         RwMatrixRotate(&matrix, &axisY, res->rotation.y, rwCOMBINEPOSTCONCAT);
         RwMatrixTranslate(&matrix, &res->position, rwCOMBINEPOSTCONCAT);
@@ -1440,17 +1440,17 @@ void evtMainPlayInstantChild(EvtNode* node, EvtChildNode* child, s32 frame, EvtE
         if (paused != 1 && frame == child->start) {
             printf("play AdxSe start frame=%d\n", frame);
             switch (child->payload.kindAdxSe.byte02) {
-            case 0:
+            case EVT_ADXSE_PLAY_CH0:
                 mtMiscPlayEventAdx(evtGetMajorNo(work), child->payload.kindAdxSe.half00, 3);
                 printf("play adx se %d\n", child->payload.kindAdxSe.half00);
                 return;
-            case 1:
+            case EVT_ADXSE_STOP_CH0:
                 mtMiscStopSoundChannel(3, child->payload.kindAdxSe.half00);
                 return;
-            case 2:
+            case EVT_ADXSE_PLAY_CH1:
                 mtMiscPlayEventAdx(evtGetMajorNo(work), child->payload.kindAdxSe.half00, 4);
                 return;
-            case 3:
+            case EVT_ADXSE_STOP_CH1:
                 mtMiscStopSoundChannel(4, child->payload.kindAdxSe.half00);
                 return;
             }
@@ -1475,23 +1475,23 @@ void evtMainPlayInstantChild(EvtNode* node, EvtChildNode* child, s32 frame, EvtE
         paused = (work->flags & EVT_FLAG_SUPPRESS_COMMANDS) != 0;
         if (paused != 1 && frame == child->start) {
             switch (child->payload.kindAdxBgm.half00) {
-            case 0:
+            case EVT_ADXBGM_PLAY:
                 mtMiscPlayCue(child->payload.kindAdxBgm.half02);
                 return;
-            case 1:
+            case EVT_ADXBGM_FADEIN:
                 mtMiscAdxBgmMode1ReturnZero(evtGetMajorNo(work), child->payload.kindAdxBgm.half02);
                 return;
-            case 2:
+            case EVT_ADXBGM_FADEOUT:
                 H_Snd_StopBgmFade(0x78);
                 return;
-            case 3:
+            case EVT_ADXBGM_TRANS:
                 mtMiscAdxBgmMode3Noop(evtGetMajorNo(work), child->payload.kindAdxBgm.half02);
                 return;
-            case 6:
+            case EVT_ADXBGM_ALLSTOP:
                 H_Snd_StopBgm();
                 return;
-            case 4:
-            case 5:
+            case EVT_ADXBGM_VOLDOWN:
+            case EVT_ADXBGM_VOLUP:
                 break;
             default:
                 K_Assert("mt_evtMain.c", 0xa56);
@@ -1747,7 +1747,7 @@ void evtMainPlayKeyedNode(EvtNode* node, EvtChildNode* next, EvtChildNode* activ
                     break;
                 case 1:
                     if (active->payload.kindFade.half02 == 7) {
-                        work->sceneInfo.options |= 4;
+                        work->sceneInfo.options |= EVT_SCENE_OPTION_BATTLE_BLUR;
                         return;
                     }
                     work->fadeActive = 1;
@@ -2045,23 +2045,23 @@ void evtMainPlayKeyedNode(EvtNode* node, EvtChildNode* next, EvtChildNode* activ
 
             condition = -1;
             switch (active->payload.kindCondOn.byte00) {
-            case 0:
-                condition = 5;
+            case EVT_CONDON_KAZE:
+                condition = PHYSICAL_CONDITION_SICK;
                 break;
-            case 1:
-                condition = 4;
+            case EVT_CONDON_KAZEGIMI:
+                condition = PHYSICAL_CONDITION_SLIGHTLY_SICK;
                 break;
-            case 2:
-                condition = 3;
+            case EVT_CONDON_HIROU:
+                condition = PHYSICAL_CONDITION_TIRED;
                 break;
-            case 3:
-                condition = 0;
+            case EVT_CONDON_TUUJOU:
+                condition = PHYSICAL_CONDITION_NORMAL;
                 break;
-            case 4:
-                condition = 1;
+            case EVT_CONDON_KOUTYOU:
+                condition = PHYSICAL_CONDITION_GOOD;
                 break;
-            case 5:
-                condition = 2;
+            case EVT_CONDON_ZEKKOUTYOU:
+                condition = PHYSICAL_CONDITION_GREAT;
                 break;
             }
             if (condition != -1) {
@@ -3155,7 +3155,7 @@ void evtMainUpdateMessageNodes(u32 frame, EvtEventWork* work)
                 }
             }
             if (sawIndexOne == 1) {
-                if ((work->sceneInfo.options & 8) != 0) {
+                if ((work->sceneInfo.options & EVT_SCENE_OPTION_MESSAGE_WINDOW) != 0) {
                     fclMiscShowMessage(selected);
                 }
             } else {
@@ -3457,7 +3457,7 @@ void evtMainUpdateUnitMotions(u32 frame, EvtEventWork* work)
         res = res->next;
       }
     }
-    res = MT_Scene_GetResListHead(3);
+    res = MT_Scene_GetResListHead(RESRC_TYPE_MODELNPC);
     while (res != NULL) {
       matched = NULL;
       for (node = work->nodeList; node != NULL; node = node->next) {
@@ -3886,7 +3886,7 @@ s32 evtMenuEditWindowCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
         break;
     case EVT_EDIT_WINDOW_EFFECT_CREATE:
         switch (child->payload.kindP3eff.mode) {
-        case 0:
+        case EVT_P3EFF_CREATE:
             child->payload.kindP3eff.byte01P3eff = menu->fields.i[0];
             child->payload.kindP3eff.byte02P3eff = menu->fields.i[1];
             child->payload.kindP3eff.byte03P3eff = menu->fields.i[2];
@@ -4204,8 +4204,8 @@ s32 evtMenuCustomEventCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
         switch (node->kind) {
         case EVT_NODE_KIND_C_EVENT:
             switch (child->payload.h00368b00.operation) {
-            case 0:
-            case 5:
+            case EVT_CEVENT_HIRU_SASOI:
+            case EVT_CEVENT_UWAKI_HAKKAKU:
                 if (child->ownedPath == NULL) {
                     evtChildEnsurePathBlock(child);
                 }
@@ -4219,10 +4219,10 @@ s32 evtMenuCustomEventCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
         switch (node->kind) {
         case EVT_NODE_KIND_C_EVENT:
             switch (child->payload.h00368b00.operation) {
-            case 0:
-            case 5:
-            case 4:
-            case 3:
+            case EVT_CEVENT_HIRU_SASOI:
+            case EVT_CEVENT_UWAKI_HAKKAKU:
+            case EVT_CEVENT_HAN_DENWA:
+            case EVT_CEVENT_HOLY_HOGO:
                 menu->listTop = 0;
                 menu->cursorRow = 0;
                 menu->listResType = 3;
@@ -4460,13 +4460,13 @@ s32 evtMenuFootstepCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
     case EVT_NODE_KIND_UNIT:
     case EVT_NODE_KIND_PACK_UNIT:
         switch (child->payload.h00368b00.operation) {
-        case 1:
+        case EVT_UNIT_MODE_POS_CHANGE_D:
             child->payload.h00368b00.moveFootstepEnable = menu->fields.i[8];
             child->payload.h00368b00.moveFootstepStream = menu->fields.i[9];
             child->payload.h00368b00.moveFootstepPeriod = menu->fields.i[10];
             child->payload.h00368b00.moveFootstepDelay = menu->fields.i[11];
             break;
-        case 4:
+        case EVT_UNIT_MODE_ROT_CHANGE:
             child->payload.h00368b00.rotFootstepEnable = menu->fields.i[8];
             child->payload.h00368b00.rotFootstepStream = menu->fields.i[9];
             child->payload.h00368b00.rotFootstepPeriod = menu->fields.i[10];
@@ -4873,7 +4873,7 @@ s32 evtMenuValueCommit(s32 pageResult, s32 prevPageId, EvtEventWork* menu)
         }
         break;
     case EVT_FIELD_EFFECT:
-        if (child->payload.kindP3eff.mode == 2) {
+        if (child->payload.kindP3eff.mode == EVT_P3EFF_DELETE) {
             child->payload.kindP3eff.byte01P3eff = value;
         }
         break;
@@ -5414,7 +5414,7 @@ s32 evtMenuChildListCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
                 break;
             case EVT_FIELD_BUSTUP_PARAM:
                 switch (child->payload.kindBUp.mode) {
-                case 0:
+                case EVT_BUP_LOAD:
                     menu->fields.i[0] = child->payload.kindBUp.half04BUp;
                     menu->fields.i[1] = child->payload.kindBUp.half06BUp;
                     menu->fields.i[2] = child->payload.kindBUp.half08BUp;
@@ -5423,16 +5423,16 @@ s32 evtMenuChildListCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
                     menu->editWindow = evtMenuOpenBustupWindow(menu, menu->slots.parentWindow);
                     evtMenuPushPage(EVT_MENU_PAGE_EDIT_WINDOW, 0, 0, menu);
                     break;
-                case 1:
+                case EVT_BUP_FADEOUT:
                     break;
-                case 2:
+                case EVT_BUP_KUCHI:
                     menu->choiceCursor = 0;
                     menu->itemCount = 2;
                     menu->title = "KUCHI";
                     menu->itemNames = sKuchiMepachiOffOnNames;
                     evtMenuPushPage(EVT_MENU_PAGE_CHOICE, 0x12, 0xa, menu);
                     break;
-                case 3:
+                case EVT_BUP_MEPACHI:
                     menu->choiceCursor = 0;
                     menu->itemCount = 2;
                     menu->title = "MEPACHI";
@@ -5443,26 +5443,26 @@ s32 evtMenuChildListCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
                 break;
             case EVT_FIELD_EFFECT:
                 switch (child->payload.kindP3eff.mode) {
-                case 0:
+                case EVT_P3EFF_CREATE:
                     menu->fields.i[0] = child->payload.kindP3eff.byte01P3eff;
                     menu->fields.i[1] = child->payload.kindP3eff.byte02P3eff;
                     menu->fields.i[2] = child->payload.kindP3eff.byte03P3eff;
                     menu->editWindow = evtMenuOpenEffectCreateWindow(menu);
                     evtMenuPushPage(EVT_MENU_PAGE_EDIT_WINDOW, 0, 0, menu);
                     break;
-                case 1:
+                case EVT_P3EFF_MOVE_DIRECT:
                     menu->fields.i[0] = child->payload.kindP3eff.byte01P3eff;
                     menu->fields.i[1] = child->payload.kindP3eff.half02P3eff;
                     menu->editWindow = evtMenuOpenEffectMoveWindow(menu);
                     evtMenuPushPage(EVT_MENU_PAGE_EDIT_WINDOW, 0, 0, menu);
                     break;
-                case 2:
+                case EVT_P3EFF_DELETE:
                     menu->value16c = child->payload.kindP3eff.byte01P3eff;
                     menu->lowerBound = 0;
                     menu->upperBound = 0x10;
                     evtMenuPushPage(EVT_MENU_PAGE_INT_VALUE, 0xd, 0x11, menu);
                     break;
-                case 3:
+                case EVT_P3EFF_ALPHA:
                     menu->editWindow = evtMenuOpenEffectAlphaWindow(menu, child->payload.kindP3eff.byte01P3eff, child->payload.kindP3eff.half04P3eff, child->payload.kindP3eff.ubyte02P3eff);
                     evtMenuPushPage(EVT_MENU_PAGE_EDIT_WINDOW, 0xa, 0x12, menu);
                     break;
@@ -5471,7 +5471,7 @@ s32 evtMenuChildListCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
             case EVT_FIELD_POS:
                 switch (node->kind) {
                 case EVT_NODE_KIND_P3EFF:
-                    if (child->payload.kindP3eff.mode == 0 || child->payload.kindP3eff.mode == 1) {
+                    if (child->payload.kindP3eff.mode == EVT_P3EFF_CREATE || child->payload.kindP3eff.mode == EVT_P3EFF_MOVE_DIRECT) {
                         position.x = child->payload.kindP3eff.float04P3eff;
                         position.y = child->payload.kindP3eff.float08P3eff;
                         position.z = child->payload.kindP3eff.float0cP3eff;
@@ -5944,25 +5944,25 @@ s32 evtMenuChoiceCommit(s32 pageResult, s32 prevPageId, EvtEventWork* menu)
             break;
         case 14:
             if (menu->choiceCursor == 0) {
-                menu->sceneInfo.options &= ~1;
+                menu->sceneInfo.options &= ~EVT_SCENE_OPTION_VOICE_FILE_LOAD;
             } else {
-                menu->sceneInfo.options |= 1;
+                menu->sceneInfo.options |= EVT_SCENE_OPTION_VOICE_FILE_LOAD;
             }
             evtMenuPopPage(menu);
             break;
         case 16:
             if (menu->choiceCursor == 0) {
-                menu->sceneInfo.options &= ~4;
+                menu->sceneInfo.options &= ~EVT_SCENE_OPTION_BATTLE_BLUR;
             } else {
-                menu->sceneInfo.options |= 4;
+                menu->sceneInfo.options |= EVT_SCENE_OPTION_BATTLE_BLUR;
             }
             evtMenuPopPage(menu);
             break;
         case 15:
             if (menu->choiceCursor == 0) {
-                menu->sceneInfo.options &= ~2;
+                menu->sceneInfo.options &= ~EVT_SCENE_OPTION_MESSAGE_TYPE;
             } else {
-                menu->sceneInfo.options |= 2;
+                menu->sceneInfo.options |= EVT_SCENE_OPTION_MESSAGE_TYPE;
             }
             evtMenuPopPage(menu);
             break;
@@ -6069,8 +6069,8 @@ s32 evtMenuChoiceCommit(s32 pageResult, s32 prevPageId, EvtEventWork* menu)
             break;
         case EVT_FIELD_BUSTUP_PARAM:
             switch (child->payload.kindBUp.mode) {
-            case 2:
-            case 3:
+            case EVT_BUP_KUCHI:
+            case EVT_BUP_MEPACHI:
                 child->payload.kindBUp.byte04BUp = menu->choiceCursor;
                 break;
             }
@@ -6117,12 +6117,12 @@ s32 evtMenuChoiceCommit(s32 pageResult, s32 prevPageId, EvtEventWork* menu)
                 value = (s16)menu->choiceCursor;
                 child->payload.kindAdxSe.byte02 = value;
                 switch (child->payload.kindAdxSe.byte02) {
-                case 0:
-                case 2:
+                case EVT_ADXSE_PLAY_CH0:
+                case EVT_ADXSE_PLAY_CH1:
                     child->payload.kindAdxSe.half00 = 0;
                     break;
-                case 1:
-                case 3:
+                case EVT_ADXSE_STOP_CH0:
+                case EVT_ADXSE_STOP_CH1:
                     child->payload.kindAdxSe.half00 = 10;
                     break;
                 default:
@@ -6481,7 +6481,7 @@ s32 evtMenuProjectCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
     break;
   case 0xe:
     menuFlag = 0;
-    if ((menu->sceneInfo.options & 1) != 0) {
+    if ((menu->sceneInfo.options & EVT_SCENE_OPTION_VOICE_FILE_LOAD) != 0) {
       menuFlag = 1;
     }
     menu->choiceCursor = menuFlag;
@@ -6492,7 +6492,7 @@ s32 evtMenuProjectCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
     break;
   case 0x10:
     menuFlag = 0;
-    if ((menu->sceneInfo.options & 4) != 0) {
+    if ((menu->sceneInfo.options & EVT_SCENE_OPTION_BATTLE_BLUR) != 0) {
       menuFlag = 1;
     }
     menu->choiceCursor = menuFlag;
@@ -6503,7 +6503,7 @@ s32 evtMenuProjectCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
     break;
   case 0xf:
     menuFlag = 0;
-    if ((menu->sceneInfo.options & 2) != 0) {
+    if ((menu->sceneInfo.options & EVT_SCENE_OPTION_MESSAGE_TYPE) != 0) {
       menuFlag = 1;
     }
     menu->choiceCursor = menuFlag;
@@ -6535,7 +6535,7 @@ void evtMainUpdateWaitFlags(EvtEventWork* work)
         work->flags &= ~EVT_FLAG_WAIT_MESSAGE;
     }
 
-    if ((work->flags & EVT_FLAG_NM_MESSAGE_OPEN) != 0 && (work->sceneInfo.options & 8) != 0) {
+    if ((work->flags & EVT_FLAG_NM_MESSAGE_OPEN) != 0 && (work->sceneInfo.options & EVT_SCENE_OPTION_MESSAGE_WINDOW) != 0) {
         if (nmMesWindowCurrentOpenState() == 0) {
             nmMesWindowReleaseCurrent();
             work->flags &= ~EVT_FLAG_NM_MESSAGE_OPEN;
@@ -6964,7 +6964,7 @@ void* evtEventViewerProcessSceneRead(KwlnTask* task)
         }
         break;
     case 8:
-        for (res = MT_Scene_GetResListHead(3); res != NULL; res = res->next) {
+        for (res = MT_Scene_GetResListHead(RESRC_TYPE_MODELNPC); res != NULL; res = res->next) {
             mdlFileAttachWeaponsForPcModel(((ResrcModelNpc*)res)->mdl);
         }
         work->slots.load.state = 9;
@@ -6997,7 +6997,7 @@ void* evtEventViewerProcessSceneRead(KwlnTask* task)
         }
         work->slots.load.state = 14;
     case 14:
-        if (work->sceneInfo.options & 1) {
+        if (work->sceneInfo.options & EVT_SCENE_OPTION_VOICE_FILE_LOAD) {
             work->slots.streamTask = H_Snd_CreateStreamTask(work->slots.parentWindow, (void*)2, NULL, (void*)2, evtGetMajorNo(work), evtGetMinorNo(work));
             work->slots.load.state = 15;
         } else {
@@ -7087,7 +7087,7 @@ u32 evtEventViewerUpdateExit(KwlnTask* task)
         FUN_005225a8("wait fade end\n");
         result = 0;
     }
-    else if ((work->sceneInfo.options & 4) != 0 && btlFadeAllowsBattleTransition() != 1) {
+    else if ((work->sceneInfo.options & EVT_SCENE_OPTION_BATTLE_BLUR) != 0 && btlFadeAllowsBattleTransition() != 1) {
         result = 0;
     }
     else {
@@ -7306,7 +7306,7 @@ void* evtEventViewerUpdatePlay(KwlnTask* task)
     evtMainUpdateWaitFlags(work);
     if ((work->flags & EVT_FLAG_PLAY_MODE) && evtIsDebugKeysEnabled() == 1 && (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_L1) &&
         (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_R1)) {
-        if (work->sceneInfo.options & 4) {
+        if (work->sceneInfo.options & EVT_SCENE_OPTION_BATTLE_BLUR) {
             btlFadeCreateTask(1);
         }
         work->flags = work->flags | EVT_FLAG_EXIT;
@@ -7315,7 +7315,7 @@ void* evtEventViewerUpdatePlay(KwlnTask* task)
     if (((evtGetMajorNo(work) == 0x50 && evtGetMinorNo(work) == 1) || (evtGetMajorNo(work) == 0x50 && evtGetMinorNo(work) == 5)) &&
         work->frame > 0x1e && (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_START)) {
         H_Snd_StopBgm();
-        if (work->sceneInfo.options & 4) {
+        if (work->sceneInfo.options & EVT_SCENE_OPTION_BATTLE_BLUR) {
             btlFadeCreateTask(1);
         }
         work->flags = work->flags | EVT_FLAG_EXIT;
@@ -7323,7 +7323,7 @@ void* evtEventViewerUpdatePlay(KwlnTask* task)
     }
     busy = work->flags & EVT_FLAG_PLAY_MODE;
     if (busy != 0 && work->frame >= work->limitMax) {
-        if (work->sceneInfo.options & 4) {
+        if (work->sceneInfo.options & EVT_SCENE_OPTION_BATTLE_BLUR) {
             btlFadeCreateTask(1);
         }
         work->flags = work->flags | EVT_FLAG_EXIT;

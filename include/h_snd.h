@@ -69,6 +69,14 @@ typedef enum
     HSND_BGM_AFTERNOON_BREAK,                // 91.ADX
     HSND_BGM_UNK_58,                         // 92.ADX
     HSND_BGM_VELVET_ROOM_FINAL,              // 93.ADX
+    HSND_BGM_ABYSS_MALEBOLGE = 94,           // 94.ADX (the Answer's Abyss floors 2..20: K_FldFrame_StartFieldBgm's floor bands are the retail floor names of gFldAbyssFloorNames)
+    HSND_BGM_ABYSS_COCYTUS,                  // 95.ADX (floors 21..40)
+    HSND_BGM_ABYSS_CAINA,                    // 96.ADX (floors 41..70)
+    HSND_BGM_ABYSS_ANTENORA,                 // 97.ADX (floors 71..100)
+    HSND_BGM_ABYSS_PTOLOMEA,                 // 98.ADX (floors 101..130)
+    HSND_BGM_ABYSS_JUDECCA,                  // 99.ADX (floors 131..160)
+    HSND_BGM_ABYSS_EMPYREAN,                 // 100.ADX (floors 161..190)
+    HSND_BGM_ABYSS_DESERT_OF_DOORS,          // 101.ADX (floor 1, the 'Desert of Doors')
     HSND_BGM_MASS_DESTRUCTION_FES = 106,     // 106.ADX
     HSND_BGM_HEARTFUL_CRY = 113,             // 113.ADX
     HSND_BGM_DARKNESS,                       // 114.ADX (the answer final boss)

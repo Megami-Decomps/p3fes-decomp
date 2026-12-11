@@ -23,6 +23,7 @@
 #include "Scene/mt_sceneFunc.h"
 #include "Event/mt_evtIds.h"
 #include "Event/mt_evtMenuIds.h"
+#include "Scene/resrcManager.h"
 
 extern void SceneDraw_SetCustomLight(u16 resTypeId, u32 customLight);
 extern RwRGBAReal* K_Scene_GetNpcDirLightColor(void);
@@ -750,12 +751,12 @@ void evtResourceBackupSave(EvtEventWork* work)
         if (scan != NULL) {
             kind = RESRC_GET_TYPE(scan->resTypeId);
             switch (kind) {
-            case 1:
-            case 3:
-            case 5:
+            case RESRC_TYPE_MODELCHAR:
+            case RESRC_TYPE_MODELNPC:
+            case RESRC_TYPE_LIGHTNPC:
             case 6:
-            case 7:
-            case 12:
+            case RESRC_TYPE_CAMERA:
+            case RESRC_TYPE_FLD:
                 supported = 1;
                 break;
             default:
@@ -784,12 +785,12 @@ void evtResourceBackupSave(EvtEventWork* work)
             if (res != NULL) {
                 kind = RESRC_GET_TYPE(res->resTypeId);
                 switch (kind) {
-                case 1:
-                case 3:
-                case 5:
+                case RESRC_TYPE_MODELCHAR:
+                case RESRC_TYPE_MODELNPC:
+                case RESRC_TYPE_LIGHTNPC:
                 case 6:
-                case 7:
-                case 12:
+                case RESRC_TYPE_CAMERA:
+                case RESRC_TYPE_FLD:
                     supported = 1;
                     break;
                 default:
@@ -812,7 +813,7 @@ void evtResourceBackupSave(EvtEventWork* work)
                         case RESRC_TYPE_06:
                             EVT_SAVE_RES(ResrcEffect);
                             break;
-                        case RESRC_TYPE_07:
+                        case RESRC_TYPE_CAMERA:
                             EVT_SAVE_RES(ResrcType07);
                             break;
                         case RESRC_TYPE_08:
@@ -876,7 +877,7 @@ void evtResourceBackupRestore(EvtEventWork* work)
         case RESRC_TYPE_06:
             *(ResrcEffect*)live = *(ResrcEffect*)saved;
             break;
-        case RESRC_TYPE_07:
+        case RESRC_TYPE_CAMERA:
             *(ResrcType07*)live = *(ResrcType07*)saved;
             break;
         case RESRC_TYPE_08:
@@ -1432,10 +1433,10 @@ EvtLightBurst* evtLightBurstCreate(s32 mode, u16 resId)
     if (mode == 0) {
         return NULL;
     } else if (mode == 1) {
-        total = total + MT_Scene_GetTotalResInList(3) + MT_Scene_GetTotalResInList(1);
-        total = total + MT_Scene_GetTotalResInList(0xc);
+        total = total + MT_Scene_GetTotalResInList(RESRC_TYPE_MODELNPC) + MT_Scene_GetTotalResInList(RESRC_TYPE_MODELCHAR);
+        total = total + MT_Scene_GetTotalResInList(RESRC_TYPE_FLD);
     } else if (mode == 2) {
-        total = total + MT_Scene_GetTotalResInList(3) + MT_Scene_GetTotalResInList(1);
+        total = total + MT_Scene_GetTotalResInList(RESRC_TYPE_MODELNPC) + MT_Scene_GetTotalResInList(RESRC_TYPE_MODELCHAR);
     } else if (mode == 3) {
         total = 1;
     } else {
@@ -1455,24 +1456,24 @@ EvtLightBurst* evtLightBurstCreate(s32 mode, u16 resId)
     evtPoolBytesAdd(EVT_POOL_MISC, size);
     memset(rows, 0, bytes);
     if (mode == 1) {
-        for (res = MT_Scene_GetResListHead(3); res != NULL;) {
+        for (res = MT_Scene_GetResListHead(RESRC_TYPE_MODELNPC); res != NULL;) {
             res = evtLightBurstSaveRow(rows, (ResrcMenuPayload*)res, index)->base.next;
             index++;
         }
-        for (res = MT_Scene_GetResListHead(1); res != NULL;) {
+        for (res = MT_Scene_GetResListHead(RESRC_TYPE_MODELCHAR); res != NULL;) {
             res = evtLightBurstSaveRow(rows, (ResrcMenuPayload*)res, index)->base.next;
             index++;
         }
-        for (res = MT_Scene_GetResListHead(0xc); res != NULL;) {
+        for (res = MT_Scene_GetResListHead(RESRC_TYPE_FLD); res != NULL;) {
             res = evtLightBurstSaveRow(rows, (ResrcMenuPayload*)res, index)->base.next;
             index++;
         }
     } else if (mode == 2) {
-        for (res = MT_Scene_GetResListHead(3); res != NULL;) {
+        for (res = MT_Scene_GetResListHead(RESRC_TYPE_MODELNPC); res != NULL;) {
             res = evtLightBurstSaveRow(rows, (ResrcMenuPayload*)res, index)->base.next;
             index++;
         }
-        for (res = MT_Scene_GetResListHead(1); res != NULL;) {
+        for (res = MT_Scene_GetResListHead(RESRC_TYPE_MODELCHAR); res != NULL;) {
             res = evtLightBurstSaveRow(rows, (ResrcMenuPayload*)res, index)->base.next;
             index++;
         }
@@ -2332,23 +2333,23 @@ void evtApplySceneLightSlots(EvtMiscWork *work)
 
   count = 0;
   i = 0;
-  count += MT_Scene_GetTotalResInList(3);
-  count += MT_Scene_GetTotalResInList(1);
-  count += MT_Scene_GetTotalResInList(0xc);
+  count += MT_Scene_GetTotalResInList(RESRC_TYPE_MODELNPC);
+  count += MT_Scene_GetTotalResInList(RESRC_TYPE_MODELCHAR);
+  count += MT_Scene_GetTotalResInList(RESRC_TYPE_FLD);
   if (count < 0x33) {
-    node1 = (EvtResNode *)MT_Scene_GetResListHead(3);
+    node1 = (EvtResNode *)MT_Scene_GetResListHead(RESRC_TYPE_MODELNPC);
     while (node1 != NULL) {
       nodes[i] = node1;
       i++;
       node1 = node1->next;
     }
-    node2 = (EvtResNode *)MT_Scene_GetResListHead(1);
+    node2 = (EvtResNode *)MT_Scene_GetResListHead(RESRC_TYPE_MODELCHAR);
     while (node2 != NULL) {
       nodes[i] = node2;
       i++;
       node2 = node2->next;
     }
-    node3 = (EvtResNode *)MT_Scene_GetResListHead(0xc);
+    node3 = (EvtResNode *)MT_Scene_GetResListHead(RESRC_TYPE_FLD);
     while (node3 != NULL) {
       nodes[i] = node3;
       i++;
@@ -2687,15 +2688,15 @@ u32 evtChildHasPathBlock(EvtChildNode* child)
     case EVT_NODE_KIND_UNIT:
     case EVT_NODE_KIND_PACK_UNIT:
         printf("unit path frameno =%d\n", child->start);
-        if (child->payload.op.operation == 1 && child->payload.op.arg04 == 1) {
+        if (child->payload.op.operation == EVT_UNIT_MODE_POS_CHANGE_D && child->payload.op.arg04 == 1) {
             return 1;
         }
         break;
     case EVT_NODE_KIND_C_EVENT:
-        if (child->payload.op.operation == 0) {
+        if (child->payload.op.operation == EVT_CEVENT_HIRU_SASOI) {
             return 1;
         }
-        if (child->payload.op.operation == 5) {
+        if (child->payload.op.operation == EVT_CEVENT_UWAKI_HAKKAKU) {
             return 1;
         }
         break;

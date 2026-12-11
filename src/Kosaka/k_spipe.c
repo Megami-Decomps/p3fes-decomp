@@ -412,9 +412,9 @@ void* FldShadow_ProjectTriangle(void* ignored1,
     vertexCount = work->vertexCount;
     if (vertexCount > 0x255U)
     {
-        if (RwIm3DTransform(work->vertexBuffer, vertexCount, NULL, 0x19) != 0)
+        if (RwIm3DTransform(work->vertexBuffer, vertexCount, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA) != 0)
         {
-            func_004f2150(3);
+            func_004f2150(rwPRIMTYPETRILIST);
             func_004f1f80();
         }
         base->flushedTriangles++;
@@ -598,9 +598,9 @@ void* FldShadow_ProjectSkinnedTriangle(void* ignored,
     vertexCount = context->work->vertexCount;
     if (vertexCount > 0x255U)
     {
-        if (RwIm3DTransform(context->work->vertexBuffer, vertexCount, NULL, 0x19) != 0)
+        if (RwIm3DTransform(context->work->vertexBuffer, vertexCount, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA) != 0)
         {
-            func_004f2150(3);
+            func_004f2150(rwPRIMTYPETRILIST);
             func_004f1f80();
         }
         base->flushedTriangles++;
@@ -916,9 +916,9 @@ s32 FldShadow_ProjectOntoWorld(RwCamera* shadowCamera, RwRaster* shadowRaster, s
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
-        if (RwIm3DTransform(projection->vertexBuffer, projection->vertexCount, NULL, 0x19) != NULL)
+        if (RwIm3DTransform(projection->vertexBuffer, projection->vertexCount, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA) != NULL)
         {
-            func_004f2150(3);
+            func_004f2150(rwPRIMTYPETRILIST);
             func_004f1f80();
         }
         if (gFogEnabled == 1)
@@ -945,7 +945,7 @@ void* K_SPipe_UpdateRenderTexForShadowTask(KwlnTask* renderTexTask)
     RwSphere sphere;
 
     shadow = (FldShadowRenderTex*)renderTexTask->workData;
-    if (!(shadow->res->flags & 2))
+    if (!(shadow->res->flags & RESRC_FLAG_VISIBLE))
     {
         return KWLNTASK_CONTINUE;
     }

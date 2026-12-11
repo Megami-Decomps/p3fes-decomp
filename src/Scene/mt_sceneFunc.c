@@ -228,7 +228,7 @@ u8 MT_Scene_BeginResRotate(Resrc* res, RwV3d* target, u32 duration, u8 mode)
     }
     MT_Scene_WrapObjectAngles((int)res);
     MT_Scene_WrapAngles((float*)&values);
-    res->flags |= 4;
+    res->flags |= RESRC_FLAG_ROTATING;
     res->rotFrom = res->rotation;
     res->rotTo = values;
     res->rotState = 0;
@@ -485,7 +485,7 @@ u32 MT_Scene_QueueResMotion(Resrc* res, u32 slotIdx, u32 animId, u32 blendFrames
     default:
         return 0;
     }
-    res->flags |= 0x2000;
+    res->flags |= RESRC_FLAG_MOTION_QUEUED;
     request->slotIdx = slotIdx;
     request->animId = animId;
     request->blendFrames = blendFrames;
@@ -571,11 +571,11 @@ u32 MT_Scene_SetResActive(Resrc* res, int enabled)
     {
         if (enabled == 1)
         {
-            res->flags |= 2;
+            res->flags |= RESRC_FLAG_VISIBLE;
         }
         else
         {
-            res->flags &= 0xfffffffd;
+            res->flags &= ~RESRC_FLAG_VISIBLE;
         }
         result = 1;
     }
@@ -667,18 +667,18 @@ void MT_Scene_UpdateRes(Resrc* res)
     if (res == NULL) {
         return;
     }
-    if (res->flags & 0x20) {
+    if (res->flags & RESRC_FLAG_SKIP) {
         frames = res->skipFrames;
-        res->flags &= ~0x20;
+        res->flags &= ~RESRC_FLAG_SKIP;
         res->skipFrames = 0;
-    } else if (!(res->flags & 8)) {
+    } else if (!(res->flags & RESRC_FLAG_DIRTY)) {
         frames = 1;
     }
     if (frames < 0) {
         frames = 0;
     }
 
-    if (res->flags & 1) {
+    if (res->flags & RESRC_FLAG_MOVING) {
         RwV3d end = res->moveTo;
         RwV3d current = res->position;
         RwV3d delta;
@@ -695,7 +695,7 @@ void MT_Scene_UpdateRes(Resrc* res)
             do {
                 if (!sceneUpdateStepContinues(length, res->moveSpeed)) {
                     res->position = end;
-                    res->flags &= ~1;
+                    res->flags &= ~RESRC_FLAG_MOVING;
                     printf("move idou end=%d\n", res->flags);
                     break;
                 }
@@ -712,7 +712,7 @@ void MT_Scene_UpdateRes(Resrc* res)
             sceneUpdateDifference(&delta, &end, &res->moveFrom);
             if (res->moveParam.duration == 0) {
                 res->position = end;
-                res->flags &= ~1;
+                res->flags &= ~RESRC_FLAG_MOVING;
                 printf("move length0  end=%d\n", res->flags);
             } else {
                 u32 ease;
@@ -736,7 +736,7 @@ void MT_Scene_UpdateRes(Resrc* res)
                 }
                 if (res->moveElapsed.frames >= res->moveParam.duration) {
                     res->position = end;
-                    res->flags &= ~1;
+                    res->flags &= ~RESRC_FLAG_MOVING;
                 } else {
                     res->moveElapsed.frames += frames;
                 }
@@ -747,10 +747,10 @@ void MT_Scene_UpdateRes(Resrc* res)
             MT_Scene_SamplePath(res->ownedData, res->moveElapsed.distance, res->moveParam.length, &position.x,
                                 &rotation.x);
             if (!(res->moveElapsed.distance < res->moveParam.length)) {
-                if (res->flags & 0x40) {
+                if (res->flags & RESRC_FLAG_PATH_LOOP) {
                     res->moveElapsed.distance -= res->moveParam.length;
                 } else {
-                    res->flags &= ~1;
+                    res->flags &= ~RESRC_FLAG_MOVING;
                 }
             }
             res->position = position;
@@ -758,16 +758,16 @@ void MT_Scene_UpdateRes(Resrc* res)
                 res->moveElapsed.distance += res->moveSpeed;
             }
             MT_Scene_ApplyResTransform(res, &res->position, NULL, NULL);
-            if (!(res->flags & 8)) {
+            if (!(res->flags & RESRC_FLAG_DIRTY)) {
                 res->rotation = rotation;
                 MT_Scene_ApplyResTransform(res, NULL, &res->rotation, NULL);
             }
         }
     }
-    if (res->flags & 4) {
+    if (res->flags & RESRC_FLAG_ROTATING) {
         if (res->rotDuration == 0) {
             res->rotation = res->rotTo;
-            res->flags &= ~4;
+            res->flags &= ~RESRC_FLAG_ROTATING;
             MT_Scene_ApplyResTransform(res, NULL, &res->rotation, NULL);
         } else if (res->rotElapsed == 0) {
             res->rotElapsed += frames;
@@ -802,7 +802,7 @@ void MT_Scene_UpdateRes(Resrc* res)
             res->rotation = rotation;
             if (res->rotElapsed >= res->rotDuration) {
                 res->rotation = res->rotTo;
-                res->flags &= ~4;
+                res->flags &= ~RESRC_FLAG_ROTATING;
             } else {
                 res->rotElapsed += frames;
             }
@@ -813,11 +813,11 @@ void MT_Scene_UpdateRes(Resrc* res)
     }
     MT_Scene_WrapAngles(&res->rotation.x);
 
-    if (res->flags & 0x8000) {
+    if (res->flags & RESRC_FLAG_SCALING) {
         ResrcScaleAnim* scale = &res->scaleAnim;
         if (scale->duration == 0) {
             res->scale = scale->to;
-            res->flags &= ~0x8000;
+            res->flags &= ~RESRC_FLAG_SCALING;
             MT_Scene_ApplyResTransform(res, NULL, NULL, &res->scale);
         } else {
             f32 duration = (f32)scale->duration;
@@ -832,7 +832,7 @@ void MT_Scene_UpdateRes(Resrc* res)
             res->scale = result;
             if (scale->elapsed >= scale->duration) {
                 res->scale = scale->to;
-                res->flags &= ~0x8000;
+                res->flags &= ~RESRC_FLAG_SCALING;
             } else {
                 scale->elapsed += frames;
             }
@@ -842,14 +842,14 @@ void MT_Scene_UpdateRes(Resrc* res)
         }
     }
 
-    if (res->flags & 0x4000) {
+    if (res->flags & RESRC_FLAG_FADING) {
         u8 alpha;
         if (res->fadeDuration == 0) {
             alpha = res->fadeTarget;
-            res->flags &= ~0x4000;
+            res->flags &= ~RESRC_FLAG_FADING;
         } else if (res->fadeElapsed >= res->fadeDuration) {
             alpha = res->fadeTarget;
-            res->flags &= ~0x4000;
+            res->flags &= ~RESRC_FLAG_FADING;
         } else {
             f32 start = (f32)(u32)res->fadeValue;
             f32 end = (f32)(u32)res->fadeTarget;
@@ -885,7 +885,7 @@ void MT_Scene_UpdateRes(Resrc* res)
         }
         }
     }
-    if (res->flags & 0x400) {
+    if (res->flags & RESRC_FLAG_SCALAR) {
         switch (RESRC_GET_TYPE(res->resTypeId)) {
         case 7: {
             ResrcType07* camera = (ResrcType07*)res;
@@ -895,13 +895,13 @@ void MT_Scene_UpdateRes(Resrc* res)
             s32 elapsed = res->scalarElapsed;
             if (duration <= 0) {
                 camera->fov = end;
-                res->flags &= ~0x400;
+                res->flags &= ~RESRC_FLAG_SCALAR;
             } else {
                 f32 delta = (end - start) / (f32)duration;
                 camera->fov = start + delta * (f32)res->moveElapsed.frames;
                 if (elapsed >= duration) {
                     camera->fov = end;
-                    res->flags &= ~0x400;
+                    res->flags &= ~RESRC_FLAG_SCALAR;
                 } else {
                     res->scalarElapsed += frames;
                 }
@@ -938,7 +938,7 @@ void MT_Scene_UpdateRes(Resrc* res)
             }
         }
     }
-    if (res->flags & 0x2000) {
+    if (res->flags & RESRC_FLAG_MOTION_QUEUED) {
         ResrcQueuedAnim* request = NULL;
         Model* mdl = NULL;
         switch (RESRC_GET_TYPE(res->resTypeId)) {
@@ -958,7 +958,7 @@ void MT_Scene_UpdateRes(Resrc* res)
         if (request != NULL && mdl->animSlots[request->slotIdx].anim.isAnimEnd == 1) {
             MT_Scene_ChangeResMotion(res, request->slotIdx, request->animId, request->blendFrames, request->loop,
                          request->startFrame, request->speed);
-            res->flags &= ~0x2000;
+            res->flags &= ~RESRC_FLAG_MOTION_QUEUED;
         }
     }
     {
@@ -969,13 +969,13 @@ void MT_Scene_UpdateRes(Resrc* res)
         case 1:
         case 2:
             if (foot->mode == 1) {
-                if (!(res->flags & 1)) {
+                if (!(res->flags & RESRC_FLAG_MOVING)) {
                     foot->mode = 0;
                     sceneUpdateFootstep(res);
                     break;
                 }
             } else if (foot->mode == 2) {
-                if (!(res->flags & 4)) {
+                if (!(res->flags & RESRC_FLAG_ROTATING)) {
                     foot->mode = 0;
                     sceneUpdateFootstep(res);
                     break;
@@ -1311,7 +1311,7 @@ u32 MT_Scene_SetActiveCameraRes(u16 resId)
             result = 0;
         }
         else {
-            for (other = (ResrcType07*)MT_Scene_GetResListHead(7); other != NULL; other = (ResrcType07*)other->base.next) {
+            for (other = (ResrcType07*)MT_Scene_GetResListHead(RESRC_TYPE_CAMERA); other != NULL; other = (ResrcType07*)other->base.next) {
                 other->isActive = 0;
             }
             result = 1;
@@ -1326,7 +1326,7 @@ void MT_Scene_ClearActiveCameraRes(void)
 {
     Resrc* res;
 
-    for (res = MT_Scene_GetResListHead(7); res != NULL; res = res->next) {
+    for (res = MT_Scene_GetResListHead(RESRC_TYPE_CAMERA); res != NULL; res = res->next) {
         ((ResrcType07*)res)->isActive = 0;
     }
 }
@@ -1335,7 +1335,7 @@ void MT_Scene_LinkCameraRes(u16 cameraResId, u16 targetResId, f32 distance)
 {
     Resrc* res;
 
-    if (RESRC_GET_TYPE(cameraResId) == RESRC_TYPE_07 && (res = MT_Scene_GetRes(cameraResId)) != NULL) {
+    if (RESRC_GET_TYPE(cameraResId) == RESRC_TYPE_CAMERA && (res = MT_Scene_GetRes(cameraResId)) != NULL) {
         ((ResrcType07*)res)->followResId = targetResId;
         ((ResrcType07*)res)->followDistance = distance;
     }
@@ -1345,7 +1345,7 @@ void MT_Scene_UnlinkCameraRes(u16 cameraResId)
 {
     Resrc* res;
 
-    if (RESRC_GET_TYPE(cameraResId) == RESRC_TYPE_07 && (res = MT_Scene_GetRes(cameraResId)) != NULL) {
+    if (RESRC_GET_TYPE(cameraResId) == RESRC_TYPE_CAMERA && (res = MT_Scene_GetRes(cameraResId)) != NULL) {
         ((ResrcType07*)res)->followResId = 0;
         ((ResrcType07*)res)->followDistance = 0;
     }
@@ -1389,7 +1389,7 @@ void MT_Scene_OffsetPointByRotation(float *input, float scale, float angle_y, fl
   matrix.pos.z = 0.0f;
   matrix.pos.y = 0.0f;
   matrix.pos.x = 0.0f;
-  matrix.flags |= 0x20003;
+  matrix.flags |= rwMATRIXINTERNALIDENTITY | rwMATRIXTYPEORTHONORMAL;
 
   RwMatrixRotate(&matrix, axisPointer, angle_x, 1);
   RwMatrixRotate(&matrix, &axis1, angle_y, 1);
@@ -2150,7 +2150,7 @@ void* MT_SceneFunc_UpdateSceneMngTask(KwlnTask* sceneMngTask)
         }
     }
 
-    type7Res = (ResrcType07*)MT_Scene_GetResListHead(7);
+    type7Res = (ResrcType07*)MT_Scene_GetResListHead(RESRC_TYPE_CAMERA);
     type7Status = 1;
     for (; type7Res != NULL; type7Res = (ResrcType07*)type7Res->base.next)
     {
@@ -2218,7 +2218,7 @@ void MT_Scene_DrawEffectsSorted(Resrc* resListHead)
     count = 0;
     head = resListHead;
     for (; resListHead != NULL; resListHead = resListHead->next) {
-        if ((resListHead->flags & 2) != 0 && ((ResrcEffect*)resListHead)->handle != 0) {
+        if ((resListHead->flags & RESRC_FLAG_VISIBLE) != 0 && ((ResrcEffect*)resListHead)->handle != 0) {
             switch (((ResrcEffect*)resListHead)->mode) {
             case 0:
                 count++;
@@ -2228,7 +2228,7 @@ void MT_Scene_DrawEffectsSorted(Resrc* resListHead)
     sorted = RwMalloc(count * sizeof(ResrcEffect*), 0x40000);
     j = 0;
     for (resListHead = head; resListHead != NULL; resListHead = resListHead->next) {
-        if ((resListHead->flags & 2) != 0 && ((ResrcEffect*)resListHead)->handle != 0) {
+        if ((resListHead->flags & RESRC_FLAG_VISIBLE) != 0 && ((ResrcEffect*)resListHead)->handle != 0) {
             switch (((ResrcEffect*)resListHead)->mode) {
             case 0:
                 sorted[j] = (ResrcEffect*)resListHead;
@@ -2255,7 +2255,7 @@ void* MT_SceneFunc_UpdateSceneMngDrawTask(KwlnTask* sceneMngDrawTask)
     for (; res != NULL; res = res->next)
     {
         effect = (ResrcEffect*)res;
-        if ((res->flags & 2) != 0 && effect->handle != 0)
+        if ((res->flags & RESRC_FLAG_VISIBLE) != 0 && effect->handle != 0)
         {
             switch ((s8)effect->mode)
             {

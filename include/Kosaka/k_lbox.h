@@ -5,6 +5,16 @@
 #include "Kosaka/k_window.h"
 /* The list-box task (sdkLbox*): the manager lives in KwlnTask::workData, its entries form a doubly linked list. */
 typedef void (*KWindowEntryCallback)(void* value);
+/* KWindowEntry::type / KWindowEntryDescriptor::type: the entry kind. The draw code prints the false / true text for ON_OFF, the integer format for INT and the
+ * float format for FLOAT; the update task toggles ON_OFF and counts INT up to maxValue. */
+typedef enum KlboxEntryType
+{
+    KLBOX_ENTRY_LABEL = 0,
+    KLBOX_ENTRY_TEXT = 1,
+    KLBOX_ENTRY_ON_OFF = 2,
+    KLBOX_ENTRY_INT = 3,
+    KLBOX_ENTRY_FLOAT = 4
+} KlboxEntryType;
 typedef struct KWindowEntry
 {
     s32 id;                         /* 0x000 */

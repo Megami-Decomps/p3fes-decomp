@@ -451,26 +451,26 @@ void evtMessageSaveSceneModelStates(EvtMessageWork* work)
     s32 count;
     s32 index;
 
-    nodeA = MT_Scene_GetResListHead(1);
+    nodeA = MT_Scene_GetResListHead(RESRC_TYPE_MODELCHAR);
     count = 0;
     index = 0;
     while (nodeA != NULL) {
         count++;
         nodeA = nodeA->next;
     }
-    for (nodeB = MT_Scene_GetResListHead(3); nodeB != NULL; nodeB = nodeB->next) {
+    for (nodeB = MT_Scene_GetResListHead(RESRC_TYPE_MODELNPC); nodeB != NULL; nodeB = nodeB->next) {
         count++;
     }
     if (count != 0) {
         work->resStates = RwMalloc(count * sizeof(EvtMessageResState), 0x40000);
-        for (resA = (ResrcModelChar*)MT_Scene_GetResListHead(1); resA != NULL; resA = (ResrcModelChar*)resA->base.next) {
+        for (resA = (ResrcModelChar*)MT_Scene_GetResListHead(RESRC_TYPE_MODELCHAR); resA != NULL; resA = (ResrcModelChar*)resA->base.next) {
             work->resStates[index].mdl = resA->mdl;
             work->resStates[index].enabled = MT_Scene_IsResEnabled(&resA->base);
             work->resStates[index].animSpeed = resA->mdl->animSlots[0].anim.speed;
             work->resStates[index].res = resA;
             index++;
         }
-        for (resB = (ResrcModelChar*)MT_Scene_GetResListHead(3); resB != NULL; resB = (ResrcModelChar*)resB->base.next) {
+        for (resB = (ResrcModelChar*)MT_Scene_GetResListHead(RESRC_TYPE_MODELNPC); resB != NULL; resB = (ResrcModelChar*)resB->base.next) {
             work->resStates[index].mdl = resB->mdl;
             work->resStates[index].enabled = MT_Scene_IsResEnabled(&resB->base);
             work->resStates[index].animSpeed = resB->mdl->animSlots[0].anim.speed;
@@ -487,13 +487,13 @@ void evtMessageFreezeSceneModels(void)
   ResrcModelChar* res;
   f32 speed;
 
-  MT_Scene_GetResListHead(1);
-  for (res = (ResrcModelChar *)MT_Scene_GetResListHead(1); res != NULL; res = (ResrcModelChar *)res->base.next) {
+  MT_Scene_GetResListHead(RESRC_TYPE_MODELCHAR);
+  for (res = (ResrcModelChar *)MT_Scene_GetResListHead(RESRC_TYPE_MODELCHAR); res != NULL; res = (ResrcModelChar *)res->base.next) {
     speed = 0.0f;
     mdlAnimSetSpeed(res->mdl, 0, speed);
     MT_Scene_SetResPausedById(res->base.resTypeId,1);
   }
-  for (res = (ResrcModelChar *)MT_Scene_GetResListHead(3); res != NULL; res = (ResrcModelChar *)res->base.next) {
+  for (res = (ResrcModelChar *)MT_Scene_GetResListHead(RESRC_TYPE_MODELNPC); res != NULL; res = (ResrcModelChar *)res->base.next) {
     speed = 0.0f;
     mdlAnimSetSpeed(res->mdl, 0, speed);
     MT_Scene_SetResPausedById(res->base.resTypeId,1);

@@ -31,6 +31,7 @@
 #include "g_flags.h"
 #include "Kosaka/Field/k_minorIds.h"
 #include "hsndIds.h"
+#include "Yajima/y_misc_internal.h"
 
 typedef struct
 {
@@ -190,7 +191,7 @@ void* K_Support_UpdateSupporterProcTask(KwlnTask* task)
             slot = PeriodicFindFreeSlot(work);
             if (PeriodicReaperIs(2))
             {
-                work->scriptTask[slot] = scrCreateTaskFromHeader(10, gFldFukaScript, 2);
+                work->scriptTask[slot] = scrCreateTaskFromHeader(10, gFldFukaScript, FLDSUPPORT_PROC_DEATH_COMING);
                 scrSetUserData(work->scriptTask[slot], &work->records[slot]);
                 work->initialGate = 1;
                 work->state = 3;
@@ -201,14 +202,14 @@ void* K_Support_UpdateSupporterProcTask(KwlnTask* task)
             slot = PeriodicFindFreeSlot(work);
             if (PeriodicListDown(&work->records[slot]))
             {
-                work->scriptTask[slot] = scrCreateTaskFromHeader(10, gFldFukaScript, 0);
+                work->scriptTask[slot] = scrCreateTaskFromHeader(10, gFldFukaScript, FLDSUPPORT_PROC_DEAD);
                 scrSetUserData(work->scriptTask[slot], &work->records[slot]);
                 work->state = 3;
             }
             slot = PeriodicFindFreeSlot(work);
             if (PeriodicReaperIs(1))
             {
-                work->scriptTask[slot] = scrCreateTaskFromHeader(10, gFldFukaScript, 1);
+                work->scriptTask[slot] = scrCreateTaskFromHeader(10, gFldFukaScript, FLDSUPPORT_PROC_DEATH_SIGN);
                 scrSetUserData(work->scriptTask[slot], &work->records[slot]);
                 work->state = 3;
             }
@@ -217,21 +218,21 @@ void* K_Support_UpdateSupporterProcTask(KwlnTask* task)
             slot = PeriodicFindFreeSlot(work);
             if (K_Encount_ListPartyBelow30PercentHp(&work->records[slot]) != 0)
             {
-                work->scriptTask[slot] = scrCreateTaskFromHeader(10, gFldFukaScript, 4);
+                work->scriptTask[slot] = scrCreateTaskFromHeader(10, gFldFukaScript, FLDSUPPORT_PROC_HP_UNDER_30);
                 scrSetUserData(work->scriptTask[slot], &work->records[slot]);
                 work->state = 3;
             }
             slot = PeriodicFindFreeSlot(work);
             if (K_Encount_ListPoisonedPartyAbove30PercentHp(&work->records[slot]) != 0)
             {
-                work->scriptTask[slot] = scrCreateTaskFromHeader(10, gFldFukaScript, 5);
+                work->scriptTask[slot] = scrCreateTaskFromHeader(10, gFldFukaScript, FLDSUPPORT_PROC_BADSTATE);
                 scrSetUserData(work->scriptTask[slot], &work->records[slot]);
                 work->state = 3;
             }
             slot = PeriodicFindFreeSlot(work);
             if (K_Encount_ListPartyBetween30And60PercentHp(&work->records[slot]) != 0)
             {
-                work->scriptTask[slot] = scrCreateTaskFromHeader(10, gFldFukaScript, 6);
+                work->scriptTask[slot] = scrCreateTaskFromHeader(10, gFldFukaScript, FLDSUPPORT_PROC_HP_UNDER_60);
                 scrSetUserData(work->scriptTask[slot], &work->records[slot]);
                 work->state = 3;
             }
@@ -337,7 +338,7 @@ void K_Footstep_Update(Model* mdl, u16 charId, u16 resTypeId)
     id = mdl->id;
     animId = mdlAnimGetId(mdl, 0);
     frame = mdlAnimGetCurrentFrame(mdl, 0);
-    if (gMtScene->fldMajorId < 0xc8) {
+    if (gMtScene->fldMajorId < FLD_MAJOR_BATTLE_FIELD_BASE) {
         position = &mdlGetMatrix(mdl)->pos;
         resource = (ResrcFldHit*)MT_Scene_GetResListHead(0x15);
         major = gMtScene->fldMajorId;
@@ -374,7 +375,7 @@ void K_Footstep_Update(Model* mdl, u16 charId, u16 resTypeId)
         switch (charId) {
         case 1:
             if (datGetScenarioMode() == 0) {
-                if (type == 9) {
+                if (type == MODEL_TYPE_FLDCHAR) {
                     switch (id & 0xFF) {
                     case 0:
                     case 1:
@@ -406,13 +407,13 @@ void K_Footstep_Update(Model* mdl, u16 charId, u16 resTypeId)
                         }
                         break;
                     }
-                } else if (type == 1) {
+                } else if (type == MODEL_TYPE_BTLCHAR) {
                     if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
                         K_Footstep_Play(resTypeId, material, 1);
                     }
                 }
             } else {
-                if (type == 9) {
+                if (type == MODEL_TYPE_FLDCHAR) {
                     if (animId == K_Support_GetWalkAnimId(charId)) {
                         if ((frame > 12.0f && frame < 13.0f) || (frame > 24.0f && frame < 25.0f)) {
                             K_Footstep_Play(resTypeId, material, 1);
@@ -420,7 +421,7 @@ void K_Footstep_Update(Model* mdl, u16 charId, u16 resTypeId)
                     } else if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 5.0f && frame < 6.0f) || (frame > 13.0f && frame < 14.0f))) {
                         K_Footstep_Play(resTypeId, material, 1);
                     }
-                } else if (type == 1) {
+                } else if (type == MODEL_TYPE_BTLCHAR) {
                     if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 5.0f && frame < 6.0f) || (frame > 13.0f && frame < 14.0f))) {
                         K_Footstep_Play(resTypeId, material, 1);
                     }
@@ -428,11 +429,11 @@ void K_Footstep_Update(Model* mdl, u16 charId, u16 resTypeId)
             }
             break;
         case 2:
-            if (type == 9) {
+            if (type == MODEL_TYPE_FLDCHAR) {
                 if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
                     K_Footstep_Play(resTypeId, material, 5);
                 }
-            } else if (type == 1) {
+            } else if (type == MODEL_TYPE_BTLCHAR) {
                 matrix = mdlGetMatrix(mdl);
                 if ((K_FldEvent_ArePosWithinDist(&matrix->pos, &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, 1600.0f) != 0) && (animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
                     K_Footstep_Play(resTypeId, material, 5);
@@ -440,11 +441,11 @@ void K_Footstep_Update(Model* mdl, u16 charId, u16 resTypeId)
             }
             break;
         case 3:
-            if (type == 9) {
+            if (type == MODEL_TYPE_FLDCHAR) {
                 if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
                     K_Footstep_Play(resTypeId, material, 5);
                 }
-            } else if (type == 1) {
+            } else if (type == MODEL_TYPE_BTLCHAR) {
                 matrix = mdlGetMatrix(mdl);
                 if ((K_FldEvent_ArePosWithinDist(&matrix->pos, &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, 1600.0f) != 0) && (animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
                     K_Footstep_Play(resTypeId, material, 5);
@@ -452,11 +453,11 @@ void K_Footstep_Update(Model* mdl, u16 charId, u16 resTypeId)
             }
             break;
         case 4:
-            if (type == 9) {
+            if (type == MODEL_TYPE_FLDCHAR) {
                 if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
                     K_Footstep_Play(resTypeId, material, 5);
                 }
-            } else if (type == 1) {
+            } else if (type == MODEL_TYPE_BTLCHAR) {
                 matrix = mdlGetMatrix(mdl);
                 if ((K_FldEvent_ArePosWithinDist(&matrix->pos, &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, 1600.0f) != 0) && (animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
                     K_Footstep_Play(resTypeId, material, 5);
@@ -464,11 +465,11 @@ void K_Footstep_Update(Model* mdl, u16 charId, u16 resTypeId)
             }
             break;
         case 5:
-            if (type == 9) {
+            if (type == MODEL_TYPE_FLDCHAR) {
                 if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
                     K_Footstep_Play(resTypeId, material, 5);
                 }
-            } else if (type == 1) {
+            } else if (type == MODEL_TYPE_BTLCHAR) {
                 matrix = mdlGetMatrix(mdl);
                 if ((K_FldEvent_ArePosWithinDist(&matrix->pos, &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, 1600.0f) != 0) && (animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
                     K_Footstep_Play(resTypeId, material, 5);
@@ -476,11 +477,11 @@ void K_Footstep_Update(Model* mdl, u16 charId, u16 resTypeId)
             }
             break;
         case 6:
-            if (type == 9) {
+            if (type == MODEL_TYPE_FLDCHAR) {
                 if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
                     K_Footstep_Play(resTypeId, material, 5);
                 }
-            } else if (type == 1) {
+            } else if (type == MODEL_TYPE_BTLCHAR) {
                 matrix = mdlGetMatrix(mdl);
                 if ((K_FldEvent_ArePosWithinDist(&matrix->pos, &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, 1600.0f) != 0) && (animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
                     K_Footstep_Play(resTypeId, material, 5);
@@ -488,11 +489,11 @@ void K_Footstep_Update(Model* mdl, u16 charId, u16 resTypeId)
             }
             break;
         case 7:
-            if (type == 9) {
+            if (type == MODEL_TYPE_FLDCHAR) {
                 if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
                     K_Footstep_Play(resTypeId, material, 5);
                 }
-            } else if (type == 1) {
+            } else if (type == MODEL_TYPE_BTLCHAR) {
                 matrix = mdlGetMatrix(mdl);
                 if ((K_FldEvent_ArePosWithinDist(&matrix->pos, &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, 1600.0f) != 0) && (animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
                     K_Footstep_Play(resTypeId, material, 5);
@@ -500,11 +501,11 @@ void K_Footstep_Update(Model* mdl, u16 charId, u16 resTypeId)
             }
             break;
         case 8:
-            if (type == 9) {
+            if (type == MODEL_TYPE_FLDCHAR) {
                 if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 6.0f && frame < 7.0f) || (frame > 14.0f && frame < 15.0f))) {
                     K_Footstep_Play(resTypeId, material, 5);
                 }
-            } else if (type == 1) {
+            } else if (type == MODEL_TYPE_BTLCHAR) {
                 matrix = mdlGetMatrix(mdl);
                 if ((K_FldEvent_ArePosWithinDist(&matrix->pos, &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, 1600.0f) != 0) && (animId == K_Support_GetRunAnimId(charId)) && ((frame > 6.0f && frame < 7.0f) || (frame > 14.0f && frame < 15.0f))) {
                     K_Footstep_Play(resTypeId, material, 5);
@@ -513,22 +514,22 @@ void K_Footstep_Update(Model* mdl, u16 charId, u16 resTypeId)
             break;
         case 9:
             if (datGetScenarioMode() == 0) {
-                if (type == 9) {
+                if (type == MODEL_TYPE_FLDCHAR) {
                     if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
                         K_Footstep_Play(resTypeId, material, 5);
                     }
-                } else if (type == 1) {
+                } else if (type == MODEL_TYPE_BTLCHAR) {
                     matrix = mdlGetMatrix(mdl);
                     if ((K_FldEvent_ArePosWithinDist(&matrix->pos, &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, 1600.0f) != 0) && (animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
                         K_Footstep_Play(resTypeId, material, 5);
                     }
                 }
             } else {
-                if (type == 9) {
+                if (type == MODEL_TYPE_FLDCHAR) {
                     if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
                         K_Footstep_Play(resTypeId, material, 5);
                     }
-                } else if (type == 1) {
+                } else if (type == MODEL_TYPE_BTLCHAR) {
                     matrix = mdlGetMatrix(mdl);
                     if ((K_FldEvent_ArePosWithinDist(&matrix->pos, &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, 1600.0f) != 0) && (animId == K_Support_GetRunAnimId(charId)) && ((frame > 6.0f && frame < 7.0f) || (frame > 14.0f && frame < 15.0f))) {
                         K_Footstep_Play(resTypeId, material, 5);
@@ -537,11 +538,11 @@ void K_Footstep_Update(Model* mdl, u16 charId, u16 resTypeId)
             }
             break;
         case 10:
-            if (type == 9) {
+            if (type == MODEL_TYPE_FLDCHAR) {
                 if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
                     K_Footstep_Play(resTypeId, material, 5);
                 }
-            } else if (type == 1) {
+            } else if (type == MODEL_TYPE_BTLCHAR) {
                 matrix = mdlGetMatrix(mdl);
                 if ((K_FldEvent_ArePosWithinDist(&matrix->pos, &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, 1600.0f) != 0) && (animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
                     K_Footstep_Play(resTypeId, material, 5);
@@ -549,11 +550,11 @@ void K_Footstep_Update(Model* mdl, u16 charId, u16 resTypeId)
             }
             break;
         case 11:
-            if (type == 9) {
+            if (type == MODEL_TYPE_FLDCHAR) {
                 if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
                     K_Footstep_Play(resTypeId, material, 5);
                 }
-            } else if (type == 1) {
+            } else if (type == MODEL_TYPE_BTLCHAR) {
                 matrix = mdlGetMatrix(mdl);
                 if ((K_FldEvent_ArePosWithinDist(&matrix->pos, &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, 1600.0f) != 0) && (animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
                     K_Footstep_Play(resTypeId, material, 5);
@@ -561,11 +562,11 @@ void K_Footstep_Update(Model* mdl, u16 charId, u16 resTypeId)
             }
             break;
         case 12:
-            if (type == 9) {
+            if (type == MODEL_TYPE_FLDCHAR) {
                 if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
                     K_Footstep_Play(resTypeId, material, 5);
                 }
-            } else if (type == 1) {
+            } else if (type == MODEL_TYPE_BTLCHAR) {
                 matrix = mdlGetMatrix(mdl);
                 if ((K_FldEvent_ArePosWithinDist(&matrix->pos, &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, 1600.0f) != 0) && (animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
                     K_Footstep_Play(resTypeId, material, 5);
@@ -573,11 +574,11 @@ void K_Footstep_Update(Model* mdl, u16 charId, u16 resTypeId)
             }
             break;
         case 13:
-            if (type == 9) {
+            if (type == MODEL_TYPE_FLDCHAR) {
                 if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
                     K_Footstep_Play(resTypeId, material, 5);
                 }
-            } else if (type == 1) {
+            } else if (type == MODEL_TYPE_BTLCHAR) {
                 matrix = mdlGetMatrix(mdl);
                 if ((K_FldEvent_ArePosWithinDist(&matrix->pos, &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, 1600.0f) != 0) && (animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
                     K_Footstep_Play(resTypeId, material, 5);
@@ -995,33 +996,33 @@ u32 K_Support_FieldHasPartyPanel(void)
         result = 1;
     }
     majorId = gMtScene->fldMajorId;
-    if ((majorId == FLD_MAJOR_THEBEL && gMtScene->fldMinorId == 50) ||
-        (majorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 50) ||
-        (majorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 51) ||
-        (majorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == 50) ||
-        (majorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == 51) ||
-        (majorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == 50) ||
-        (majorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == 50) ||
-        (majorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == 51) ||
-        (majorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == 52) ||
-        (majorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == 53) ||
-        (majorId == 27 && gMtScene->fldMinorId == 50))
+    if ((majorId == FLD_MAJOR_THEBEL && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+        (majorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+        (majorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_51) ||
+        (majorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+        (majorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_51) ||
+        (majorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+        (majorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+        (majorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_51) ||
+        (majorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_52) ||
+        (majorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_53) ||
+        (majorId == FLD_MAJOR_JOURNEY_BLOCK_7 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50))
     {
         result = 1;
     }
-    if ((majorId == 4 && gMtScene->fldMinorId == 10) ||
-        (majorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 1) ||
-        (majorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 3))
+    if ((majorId == FLD_MAJOR_ANSWER_DORM && gMtScene->fldMinorId == 10) ||
+        (majorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_01) ||
+        (majorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_03))
     {
         result = 1;
     }
-    if ((majorId == 41 && gMtScene->fldMinorId == 50) ||
-        (majorId == 42 && gMtScene->fldMinorId == 50) ||
-        (majorId == 43 && gMtScene->fldMinorId == 50) ||
-        (majorId == 44 && gMtScene->fldMinorId == 50) ||
-        (majorId == 45 && gMtScene->fldMinorId == 50) ||
-        (majorId == 46 && gMtScene->fldMinorId == 50) ||
-        (majorId == 47 && gMtScene->fldMinorId == 50))
+    if ((majorId == FLD_MAJOR_ANSWER_BLOCK_1 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+        (majorId == FLD_MAJOR_ANSWER_BLOCK_2 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+        (majorId == FLD_MAJOR_ANSWER_BLOCK_3 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+        (majorId == FLD_MAJOR_ANSWER_BLOCK_4 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+        (majorId == FLD_MAJOR_ANSWER_BLOCK_5 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+        (majorId == FLD_MAJOR_ANSWER_BLOCK_6 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+        (majorId == FLD_MAJOR_ANSWER_BLOCK_7 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50))
     {
         result = 1;
     }
@@ -1081,7 +1082,7 @@ void K_Support_RefreshPartyPanel(void)
                         {
                             gFldUnitsPc[i].aiLevel = personaLevel;
                             SupportSetPcPanel(gFldUnitsPc[i].charId, PARTY_PANEL_LEVEL_UP);
-                            scrCreateTaskFromScriptMemory(10, gFldUnitsPc[i].scrMemory, gFldUnitsPc[i].scrSize, 8);
+                            scrCreateTaskFromScriptMemory(10, gFldUnitsPc[i].scrMemory, gFldUnitsPc[i].scrSize, Y_REPORT_PROC_LV_UP);
                         }
                         else
                         {
@@ -1170,11 +1171,11 @@ u32 K_Support_FieldHasMinimap(void)
         result = 1;
     scene = gMtScene;
     majorId = scene->fldMajorId;
-    if ((majorId == 0x20 && scene->fldMinorId == 2) ||
-        (majorId == 0x1f && scene->fldMinorId == 1) ||
-        (majorId == 0x23 && scene->fldMinorId == 1) ||
-        (majorId == 0x25 && scene->fldMinorId == 1) ||
-        majorId == 0x21)
+    if ((majorId == FLD_MAJOR_DUNGEON && scene->fldMinorId == FLD_MINOR_DUNGEON_FIRST_FLOOR) ||
+        (majorId == FLD_MAJOR_MONORAIL && scene->fldMinorId == 1) ||
+        (majorId == FLD_MAJOR_UNDERGROUND && scene->fldMinorId == 1) ||
+        (majorId == FLD_MAJOR_MOONLIGHT_BRIDGE && scene->fldMinorId == 1) ||
+        majorId == FLD_MAJOR_FOREST)
         result = 0;
     return result;
 }
@@ -1192,7 +1193,7 @@ u32 K_Support_GetIdleAnimId(s32 charId)
     switch (charId)
     {
     case 1:
-        if (datGetScenarioMode() == 1 && (gMtScene->fldMajorId == 4 || gMtScene->fldMajorId == 5))
+        if (datGetScenarioMode() == 1 && (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DORM || gMtScene->fldMajorId == FLD_MAJOR_ANSWER_PAULOWNIA_MALL))
         {
             if (datGetFlag(FLG_HERO_HANDS_IN_POCKET))
             {
@@ -1265,26 +1266,26 @@ u32 K_Support_GetIdleAnimId(s32 charId)
             break;
         }
         if (K_Scene_IsDarkHourField() == 1 ||
-            (gMtScene->fldMajorId == FLD_MAJOR_THEBEL && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 51) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == 51) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == 51) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_HARABAH && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 27 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 41 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 42 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 43 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 44 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 45 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 46 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 47 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 1) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 2) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 3))
+            (gMtScene->fldMajorId == FLD_MAJOR_THEBEL && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_51) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_51) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_51) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_HARABAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_JOURNEY_BLOCK_7 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_1 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_2 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_3 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_4 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_5 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_6 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_7 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_01) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_02) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_03))
         {
             if (datGetBadStatusNoDown(charId) == UNIT_BADSTATUS_POISON)
             {
@@ -1428,7 +1429,7 @@ s32 K_Support_GetWalkAnimId(s32 charId)
     case 1:
         if (datGetScenarioMode() == 1)
         {
-            if (gMtScene->fldMajorId == 4 || gMtScene->fldMajorId == 5)
+            if (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DORM || gMtScene->fldMajorId == FLD_MAJOR_ANSWER_PAULOWNIA_MALL)
             {
                 result = 3;
                 if (datGetFlag(FLG_HERO_HANDS_IN_POCKET) != 0)
@@ -1487,26 +1488,26 @@ s32 K_Support_GetWalkAnimId(s32 charId)
             break;
         }
         if (K_Scene_IsDarkHourField() == 1 ||
-            (gMtScene->fldMajorId == FLD_MAJOR_THEBEL && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 0x33) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == 0x33) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == 0x33) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_HARABAH && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x1B && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x29 && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x2A && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x2B && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x2C && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x2D && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x2E && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x2F && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 1) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 2) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 3))
+            (gMtScene->fldMajorId == FLD_MAJOR_THEBEL && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_51) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_51) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_51) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_HARABAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_JOURNEY_BLOCK_7 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_1 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_2 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_3 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_4 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_5 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_6 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_7 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_01) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_02) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_03))
         {
             result = 3;
             break;
@@ -1535,7 +1536,7 @@ s32 K_Support_GetWalkAnimId(s32 charId)
 
     case 5:
         major = gMtScene->fldMajorId;
-        if (major == 14 && gMtScene->fldMinorId == 5)
+        if (major == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             result = 1;
         }
@@ -1555,11 +1556,11 @@ s32 K_Support_GetWalkAnimId(s32 charId)
 
     case 7:
         major = gMtScene->fldMajorId;
-        if (major == 14 && gMtScene->fldMinorId == 5)
+        if (major == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             result = 1;
         }
-        else if (major == 33)
+        else if (major == FLD_MAJOR_FOREST)
         {
             result = 1;
         }
@@ -1571,7 +1572,7 @@ s32 K_Support_GetWalkAnimId(s32 charId)
 
     case 10:
         major = gMtScene->fldMajorId;
-        if (major == 14 && gMtScene->fldMinorId == 5)
+        if (major == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             result = 1;
         }
@@ -1583,7 +1584,7 @@ s32 K_Support_GetWalkAnimId(s32 charId)
 
     case 13:
         major = gMtScene->fldMajorId;
-        if (major == 14 && gMtScene->fldMinorId == 5)
+        if (major == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             result = 1;
         }
@@ -1657,7 +1658,7 @@ s32 K_Support_GetRunAnimId(s32 charId)
     case 1:
         if (datGetScenarioMode() == 1)
         {
-            if (gMtScene->fldMajorId == 4 || gMtScene->fldMajorId == 5)
+            if (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DORM || gMtScene->fldMajorId == FLD_MAJOR_ANSWER_PAULOWNIA_MALL)
             {
                 result = 5;
                 if (datGetFlag(FLG_HERO_HANDS_IN_POCKET))
@@ -1716,26 +1717,26 @@ s32 K_Support_GetRunAnimId(s32 charId)
             break;
         }
         if (K_Scene_IsDarkHourField() == 1 ||
-            (gMtScene->fldMajorId == FLD_MAJOR_THEBEL && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 0x33) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == 0x33) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == 0x33) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_HARABAH && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x1b && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x29 && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x2a && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x2b && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x2c && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x2d && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x2e && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == 0x2f && gMtScene->fldMinorId == 0x32) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 1) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 2) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 3))
+            (gMtScene->fldMajorId == FLD_MAJOR_THEBEL && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_51) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_51) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_51) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_HARABAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_JOURNEY_BLOCK_7 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_1 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_2 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_3 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_4 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_5 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_6 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_7 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_01) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_02) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_03))
         {
             result = 3;
             break;
@@ -1764,7 +1765,7 @@ s32 K_Support_GetRunAnimId(s32 charId)
 
     case 5:
         major = gMtScene->fldMajorId;
-        if (major == 14 && gMtScene->fldMinorId == 5)
+        if (major == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             result = 1;
         }
@@ -1784,11 +1785,11 @@ s32 K_Support_GetRunAnimId(s32 charId)
 
     case 7:
         major = gMtScene->fldMajorId;
-        if (major == 14 && gMtScene->fldMinorId == 5)
+        if (major == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             result = 1;
         }
-        else if (major == 33)
+        else if (major == FLD_MAJOR_FOREST)
         {
             result = 1;
         }
@@ -1800,7 +1801,7 @@ s32 K_Support_GetRunAnimId(s32 charId)
 
     case 10:
         major = gMtScene->fldMajorId;
-        if (major == 14 && gMtScene->fldMinorId == 5)
+        if (major == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             result = 1;
         }
@@ -1812,7 +1813,7 @@ s32 K_Support_GetRunAnimId(s32 charId)
 
     case 13:
         major = gMtScene->fldMajorId;
-        if (major == 14 && gMtScene->fldMinorId == 5)
+        if (major == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             result = 1;
         }
@@ -1824,7 +1825,7 @@ s32 K_Support_GetRunAnimId(s32 charId)
 
     case 6:
         major = gMtScene->fldMajorId;
-        if (major == 14 && gMtScene->fldMinorId == 5)
+        if (major == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             result = 1;
         }
@@ -1849,7 +1850,7 @@ s32 K_Support_GetFidgetAnimId(s32 charId)
     switch (charId)
     {
     case 1:
-        if (datGetScenarioMode() == 1 && (gMtScene->fldMajorId == 4 || gMtScene->fldMajorId == 5))
+        if (datGetScenarioMode() == 1 && (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DORM || gMtScene->fldMajorId == FLD_MAJOR_ANSWER_PAULOWNIA_MALL))
         {
             result = RpRandom() % 3 + 6;
             break;
@@ -1891,34 +1892,34 @@ s32 K_Support_GetFidgetAnimId(s32 charId)
             break;
         }
         if (K_Scene_IsDarkHourField() == 1 ||
-            (gMtScene->fldMajorId == FLD_MAJOR_THEBEL && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == 51) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == 51) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == 51) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_HARABAH && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 27 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 41 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 42 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 43 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 44 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 45 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 46 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 47 && gMtScene->fldMinorId == 50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_THEBEL && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ARQA && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_51) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_YABBASHAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_51) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_TZIAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_51) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_HARABAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_JOURNEY_BLOCK_7 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_1 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_2 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_3 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_4 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_5 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_6 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_7 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
             /* Fields 41..47 are listed twice: retail tests them again at 0x001df914. */
-            (gMtScene->fldMajorId == 41 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 42 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 43 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 44 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 45 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 46 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == 47 && gMtScene->fldMinorId == 50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 1) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 2) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == 3))
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_1 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_2 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_3 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_4 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_5 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_6 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_7 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_01) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_02) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_03))
         {
             result = 15;
         }

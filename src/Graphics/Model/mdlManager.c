@@ -3691,7 +3691,7 @@ void mdlInitIdentityMatrix(RwMatrix* matrix)
     matrix->pos.z = 0.0f;
     matrix->pos.y = 0.0f;
     matrix->pos.x = 0.0f;
-    matrix->flags = matrix->flags | 0x20003;
+    matrix->flags = matrix->flags | rwMATRIXINTERNALIDENTITY | rwMATRIXTYPEORTHONORMAL;
     return;
 }
 

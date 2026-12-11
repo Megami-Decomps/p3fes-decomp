@@ -7,6 +7,7 @@
 #include "Battle/btlFade.h"
 #include "Battle/btlVoice.h"
 #include "Kosaka/k_data.h"
+#include "Kosaka/Field/k_majorIds.h"
 #include "Kosaka/k_misc.h"
 #include "Kernel/Kwln/kwln.h"
 #include "Graphics/Model/mdlEffect.h"
@@ -519,7 +520,7 @@ u32 btlScrCmd_CALL_BATTLE()
     
     if (encount->fldMajorId == 0 && encount->fldMinorId == 0)
     {
-        startInfo.fldMajorId = 221;
+        startInfo.fldMajorId = FLD_MAJOR_THEBEL + FLD_MAJOR_BATTLE_FIELD_BASE;
         startInfo.fldMinorId = 1;
     }
     else

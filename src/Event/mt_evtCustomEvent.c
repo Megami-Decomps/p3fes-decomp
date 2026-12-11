@@ -34,6 +34,7 @@
 #include "GameIds/socialLinkIds.h"
 #include "Event/mt_evtIds.h"
 #include "itfMesIds.h"
+#include "Main/Battle/Data/datPersonaTypes.h"
 typedef u32 undefined3;
 typedef u32 int3;
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
@@ -765,27 +766,27 @@ void* evtCustomEventUpdateParamUdTask(KwlnTask* task)
         work->resourceId = work->command->payload.h00399c40.resourceId;
         if (work->mode == 1) {
             switch (work->stat) {
-            case 3:
-            case 4:
-            case 5:
-            case 6:
-            case 7:
+            case EVT_PARAMUD_STAT_STRENGTH:
+            case EVT_PARAMUD_STAT_MAGIC:
+            case EVT_PARAMUD_STAT_ENDURANCE:
+            case EVT_PARAMUD_STAT_AGILITY:
+            case EVT_PARAMUD_STAT_LUCK:
                 return KWLNTASK_STOP;
             default:
                 break;
             }
         }
         switch (work->stat) {
-        case 0:
-        case 1:
-        case 2:
+        case EVT_PARAMUD_STAT_ACADEMICS:
+        case EVT_PARAMUD_STAT_CHARM:
+        case EVT_PARAMUD_STAT_COURAGE:
             work->amount = work->roll;
             break;
-        case 3:
-        case 4:
-        case 5:
-        case 6:
-        case 7:
+        case EVT_PARAMUD_STAT_STRENGTH:
+        case EVT_PARAMUD_STAT_MAGIC:
+        case EVT_PARAMUD_STAT_ENDURANCE:
+        case EVT_PARAMUD_STAT_AGILITY:
+        case EVT_PARAMUD_STAT_LUCK:
             work->amount = work->roll;
             break;
         }
@@ -798,21 +799,21 @@ void* evtCustomEventUpdateParamUdTask(KwlnTask* task)
             datSetFlagOn(0x98b);
         }
         switch (work->stat) {
-        case 0:
+        case EVT_PARAMUD_STAT_ACADEMICS:
             point = datGetAcademicPoint(PC_HERO);
             work->levelBefore = datGetAcademicLevel(point);
             work->levelAfter = datGetAcademicLevel(point + work->amount);
             work->levelBeforeName = h_campGetAcademicLevelString(work->levelBefore);
             work->levelAfterName = h_campGetAcademicLevelString(work->levelAfter);
             break;
-        case 1:
+        case EVT_PARAMUD_STAT_CHARM:
             point = datGetCharmPoint(PC_HERO);
             work->levelBefore = datGetCharmLevel(point);
             work->levelAfter = datGetCharmLevel(point + work->amount);
             work->levelBeforeName = h_campGetCharmLevelString(work->levelBefore);
             work->levelAfterName = h_campGetCharmLevelString(work->levelAfter);
             break;
-        case 2:
+        case EVT_PARAMUD_STAT_COURAGE:
             point = datGetCouragePoint(PC_HERO);
             work->levelBefore = datGetCourageLevel(point);
             work->levelAfter = datGetCourageLevel(point + work->amount);
@@ -827,49 +828,49 @@ void* evtCustomEventUpdateParamUdTask(KwlnTask* task)
         if ((work->config[1] & 8) != 0) {
             stat = work->stat;
             switch (stat) {
-            case 0:
+            case EVT_PARAMUD_STAT_ACADEMICS:
                 newPoint = work->amount + datGetAcademicPoint(PC_HERO);
                 if (newPoint > 999) {
                     newPoint = 999;
                 }
                 datSetAcademicPoint(PC_HERO, newPoint);
                 break;
-            case 1:
+            case EVT_PARAMUD_STAT_CHARM:
                 newPoint = work->amount + datGetCharmPoint(PC_HERO);
                 if (newPoint > 999) {
                     newPoint = 999;
                 }
                 datSetCharmPoint(PC_HERO, newPoint);
                 break;
-            case 2:
+            case EVT_PARAMUD_STAT_COURAGE:
                 newPoint = work->amount + datGetCouragePoint(PC_HERO);
                 if (newPoint > 999) {
                     newPoint = 999;
                 }
                 datSetCouragePoint(PC_HERO, newPoint);
                 break;
-            case 3:
-            case 4:
-            case 5:
-            case 6:
-            case 7:
+            case EVT_PARAMUD_STAT_STRENGTH:
+            case EVT_PARAMUD_STAT_MAGIC:
+            case EVT_PARAMUD_STAT_ENDURANCE:
+            case EVT_PARAMUD_STAT_AGILITY:
+            case EVT_PARAMUD_STAT_LUCK:
                 roll = work->amount;
                 heroPersona = datPersonaGetEquippedHeroPersonaSlot();
                 switch (stat) {
-                case 3:
-                    datPersonaAddToNaturalStatHeroPersona(heroPersona, 0, roll);
+                case EVT_PARAMUD_STAT_STRENGTH:
+                    datPersonaAddToNaturalStatHeroPersona(heroPersona, PERSONA_STAT_STRENGTH, roll);
                     break;
-                case 4:
-                    datPersonaAddToNaturalStatHeroPersona(heroPersona, 1, roll);
+                case EVT_PARAMUD_STAT_MAGIC:
+                    datPersonaAddToNaturalStatHeroPersona(heroPersona, PERSONA_STAT_MAGIC, roll);
                     break;
-                case 5:
-                    datPersonaAddToNaturalStatHeroPersona(heroPersona, 2, roll);
+                case EVT_PARAMUD_STAT_ENDURANCE:
+                    datPersonaAddToNaturalStatHeroPersona(heroPersona, PERSONA_STAT_ENDURANCE, roll);
                     break;
-                case 6:
-                    datPersonaAddToNaturalStatHeroPersona(heroPersona, 3, roll);
+                case EVT_PARAMUD_STAT_AGILITY:
+                    datPersonaAddToNaturalStatHeroPersona(heroPersona, PERSONA_STAT_AGILITY, roll);
                     break;
-                case 7:
-                    datPersonaAddToNaturalStatHeroPersona(heroPersona, 4, roll);
+                case EVT_PARAMUD_STAT_LUCK:
+                    datPersonaAddToNaturalStatHeroPersona(heroPersona, PERSONA_STAT_LUCK, roll);
                     break;
                 }
                 break;
@@ -919,13 +920,13 @@ void* evtCustomEventUpdateParamUdTask(KwlnTask* task)
         break;
     case 6:
         switch (work->stat) {
-        case 0:
+        case EVT_PARAMUD_STAT_ACADEMICS:
             evtMessageWindowRequest(window, 3, -1, -1);
             break;
-        case 2:
+        case EVT_PARAMUD_STAT_COURAGE:
             evtMessageWindowRequest(window, 4, -1, -1);
             break;
-        case 1:
+        case EVT_PARAMUD_STAT_CHARM:
             index = 0;
             if (datIsFlagSet(FLG_TACTIC_CONSERVE_SP) == 1) {
                 index = 0;
@@ -2797,7 +2798,7 @@ void evtCustomEventDetachAllNpcModels(void)
 {
     Resrc* res;
 
-    for (res = MT_Scene_GetResListHead(3); res != NULL; res = res->next) {
+    for (res = MT_Scene_GetResListHead(RESRC_TYPE_MODELNPC); res != NULL; res = res->next) {
         evtCustomEventDetachAllModels(((ResrcModelNpc*)res)->mdl);
     }
 }

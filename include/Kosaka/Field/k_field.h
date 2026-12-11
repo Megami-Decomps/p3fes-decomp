@@ -47,11 +47,19 @@ typedef enum FldBattleEffect
 
 /* FieldDungeonCell::connections: the open sides of a generated floor cell (Y_Misc_PickFollowerDirection*, Y_Misc_ExpandFollowerPathSearch,
  * Y_StParts_ExpandEnePathSearch, the open-passage test of y_stparts.c, Y_Misc_RevealSmapCells: 1 -> row - 1, 2 -> column - 1, 4 -> row + 1, 8 -> column + 1).
- * Not the door bits (0x10 / 0x20 / 0x40 / 0x80) of DungeonPatternCell::connections: a different byte. */
+ * The door bits of the same byte (the high nibble, copied from DungeonPatternCell::connections) follow as DUNGEON_CELL_DOOR_*. */
 #define DUNGEON_CELL_OPEN_UP    0x01
 #define DUNGEON_CELL_OPEN_LEFT  0x02
 #define DUNGEON_CELL_OPEN_DOWN  0x04
 #define DUNGEON_CELL_OPEN_RIGHT 0x08
+/* The door bits: the high nibble of the connections byte of a dungeon pattern cell (DungeonPatternCell::connections; K_FldDungeon copies the byte into the
+ * generated floor's FieldDungeonCell::connections). K_FldDungeon_FindPatternPlacement tests a pattern cell's edge side against the facing bit of the neighbour
+ * (0x10 up row - 1, 0x20 left column - 1, 0x40 down row + 1, 0x80 right column + 1: the retail andi 0x40 / 0x10 / 0x80 / 0x20 of the edge tests, in the
+ * same up / left / down / right order as the open bits above). */
+#define DUNGEON_CELL_DOOR_UP    0x10
+#define DUNGEON_CELL_DOOR_LEFT  0x20
+#define DUNGEON_CELL_DOOR_DOWN  0x40
+#define DUNGEON_CELL_DOOR_RIGHT 0x80
 
 /* FieldDungeonCell::patternId of the two cells the field AI treats specially. Stairs block (medium): the cell the floor's stairs sit in
  * (the follower and enemy path code of y_misc.c / y_stparts.c tests for it; Y_Misc_UpdateSmapDrawProcTask draws the stairs marker for it).
@@ -120,6 +128,17 @@ typedef struct FldHitRecord
     u8 unused0024[0x08];                  // 0x0024. unused: filled whole by file-record, never read
 } FldHitRecord;
 typedef char FldHitRecordSizeCheck[(sizeof(FldHitRecord) == 0x2c) ? 1 : -1];
+
+/* FldHitRecord::areaPoint: the point the area name popup is anchored to, the hit volume's center or the mean of two of its vertices (the quad's vertex
+ * order is not known, so the names say only which two vertices). */
+typedef enum FldHitAreaPoint
+{
+    FLDHIT_AREA_POINT_CENTER = 0,
+    FLDHIT_AREA_POINT_VERTICES_01 = 1,
+    FLDHIT_AREA_POINT_VERTICES_02 = 2,
+    FLDHIT_AREA_POINT_VERTICES_23 = 3,
+    FLDHIT_AREA_POINT_VERTICES_13 = 4
+} FldHitAreaPoint;
 
 // 4636 bytes
 typedef struct Field

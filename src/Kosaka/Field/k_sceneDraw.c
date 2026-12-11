@@ -106,11 +106,6 @@ s32 K_SceneDraw_CompareCharCameraDistance(const void* charPtr1, const void* char
 
 
 
-#define SCENEDRAW_RESRC_FLAG_VISIBLE         0x00000002
-#define SCENEDRAW_RESRC_FLAG_DRAW_BASE        0x20000000
-#define SCENEDRAW_RESRC_FLAG_CUSTOM_LIGHT     0x80000000
-#define SCENEDRAW_RESRC_FLAG_DIRECTIONAL_ONLY 0x40000000
-#define SCENEDRAW_RESRC_FLAG_PERSONA          0x00010000
 #define SCENEDRAW_RESRC_TYPE_MODELFLD2        11
 #define SCENEDRAW_MAX_SORTED_MODELS            64
 
@@ -129,7 +124,7 @@ void* K_SceneDraw_UpdateDrwOpcFldTask(KwlnTask* drwOpcFldTask)
 
     while (fld != NULL)
     {
-        if (fld->base.flags & SCENEDRAW_RESRC_FLAG_VISIBLE)
+        if (fld->base.flags & RESRC_FLAG_VISIBLE)
         {
             K_Fldrc_DrawOpaque(kwlnGetMainCamera(), fld->fieldData);
         }
@@ -145,12 +140,12 @@ void* K_SceneDraw_UpdateDrwTrnsFldTask(KwlnTask* drwTrnsFldTask)
 {
     ResrcFld* fld;
 
-    if (gMtScene->fldMajorId < 200)
+    if (gMtScene->fldMajorId < FLD_MAJOR_BATTLE_FIELD_BASE)
     {
         fld = (ResrcFld*)MT_Scene_GetResListHead(RESRC_TYPE_FLD);
         while (fld != NULL)
         {
-            if (fld->base.flags & SCENEDRAW_RESRC_FLAG_VISIBLE)
+            if (fld->base.flags & RESRC_FLAG_VISIBLE)
             {
                 K_Fldrc_DrawTransparent(kwlnGetMainCamera(), fld->fieldData);
             }
@@ -246,13 +241,13 @@ void* K_SceneDraw_UpdateDrwOpcFldObjTask(KwlnTask* drwOpcFldObjTask)
     {
         while (modelFld != NULL)
         {
-            if (modelFld->base.flags & SCENEDRAW_RESRC_FLAG_VISIBLE)
+            if (modelFld->base.flags & RESRC_FLAG_VISIBLE)
             {
                 if (K_Clump_HasBlendPassEntries(modelFld->mdl->clumpState) == 0)
                 {
                     mdlDraw(modelFld->mdl);
                     if (modelFld->shadowMdl != NULL &&
-                        (modelFld->base.flags & SCENEDRAW_RESRC_FLAG_DRAW_BASE))
+                        (modelFld->base.flags & RESRC_FLAG_DRAW_BASE))
                     {
                         mdlDraw(modelFld->shadowMdl);
                     }
@@ -278,7 +273,7 @@ void* K_SceneDraw_UpdateDrwOpcFldObjTask(KwlnTask* drwOpcFldObjTask)
 
     while (modelFld2 != NULL)
     {
-        if (modelFld2->base.flags & SCENEDRAW_RESRC_FLAG_VISIBLE)
+        if (modelFld2->base.flags & RESRC_FLAG_VISIBLE)
         {
             mdlEffectCommitAndAdvance(modelFld2->mdl);
             mdlEffectFlushInLayer(modelFld2->mdl, 3);
@@ -287,12 +282,12 @@ void* K_SceneDraw_UpdateDrwOpcFldObjTask(KwlnTask* drwOpcFldObjTask)
         modelFld2 = (ResrcModelFld*)modelFld2->base.next;
     }
 
-    if (gMtScene->fldMajorId >= 200)
+    if (gMtScene->fldMajorId >= FLD_MAJOR_BATTLE_FIELD_BASE)
     {
         fld = (ResrcFld*)MT_Scene_GetResListHead(RESRC_TYPE_FLD);
         while (fld != NULL)
         {
-            if (fld->base.flags & SCENEDRAW_RESRC_FLAG_VISIBLE)
+            if (fld->base.flags & RESRC_FLAG_VISIBLE)
             {
                 K_Fldrc_DrawTransparent(kwlnGetMainCamera(), fld->fieldData);
             }
@@ -348,13 +343,13 @@ s32 K_SceneDraw_DrawTransFldObjects(KwlnTask* task)
 
             while (modelFld != NULL)
             {
-                if (modelFld->base.flags & SCENEDRAW_RESRC_FLAG_VISIBLE)
+                if (modelFld->base.flags & RESRC_FLAG_VISIBLE)
                 {
                     if (K_Clump_HasBlendPassEntries(modelFld->mdl->clumpState) == 1)
                     {
                         mdlDraw(modelFld->mdl);
                         if (modelFld->shadowMdl != NULL &&
-                            (modelFld->base.flags & SCENEDRAW_RESRC_FLAG_DRAW_BASE))
+                            (modelFld->base.flags & RESRC_FLAG_DRAW_BASE))
                         {
                             mdlDraw(modelFld->shadowMdl);
                         }
@@ -383,7 +378,7 @@ s32 K_SceneDraw_DrawTransFldObjects(KwlnTask* task)
 // FUN_0019de40
 void* K_SceneDraw_UpdateDrwTrnsFldObjTask(KwlnTask* drwTrnsFldObjTask)
 {
-    if (gMtScene->fldMajorId < 200)
+    if (gMtScene->fldMajorId < FLD_MAJOR_BATTLE_FIELD_BASE)
     {
         K_SceneDraw_DrawTransFldObjects(drwTrnsFldObjTask);
     }
@@ -429,13 +424,13 @@ s32 K_SceneDraw_DrawTransFldObjPreChar(KwlnTask* task)
 
             while (modelFld != NULL)
             {
-                if (modelFld->base.flags & SCENEDRAW_RESRC_FLAG_VISIBLE)
+                if (modelFld->base.flags & RESRC_FLAG_VISIBLE)
                 {
                     if (K_Clump_StateFlagIsSet(modelFld->mdl->clumpState) == 1)
                     {
                         mdlDraw(modelFld->mdl);
                         if (modelFld->shadowMdl != NULL &&
-                            (modelFld->base.flags & SCENEDRAW_RESRC_FLAG_DRAW_BASE))
+                            (modelFld->base.flags & RESRC_FLAG_DRAW_BASE))
                         {
                             mdlDraw(modelFld->shadowMdl);
                         }
@@ -465,7 +460,7 @@ s32 K_SceneDraw_DrawTransFldObjPreChar(KwlnTask* task)
 // FUN_0019e1b0
 void* K_SceneDraw_UpdateDrwTrnsFldObjPreCharTask(KwlnTask* drwTrnsFldObjPreCharTask)
 {
-    if (gMtScene->fldMajorId < 200)
+    if (gMtScene->fldMajorId < FLD_MAJOR_BATTLE_FIELD_BASE)
     {
         K_SceneDraw_DrawTransFldObjPreChar(drwTrnsFldObjPreCharTask);
     }
@@ -565,7 +560,7 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
                          &charLight->directionalMat,
                          rwCOMBINEREPLACE);
         flags = charList[index]->base.flags;
-        if (flags & SCENEDRAW_RESRC_FLAG_CUSTOM_LIGHT)
+        if (flags & RESRC_FLAG_CUSTOM_LIGHT)
         {
             RpLightSetColor(kwlnGetAmbientLight(), &charList[index]->ambientColor);
             RpLightSetColor(kwlnGetSecondaryLight(), &charList[index]->customDirColor);
@@ -577,7 +572,7 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
                              &charList[index]->directionalMat,
                              rwCOMBINEREPLACE);
         }
-        else if (flags & SCENEDRAW_RESRC_FLAG_DIRECTIONAL_ONLY)
+        else if (flags & RESRC_FLAG_DIRECTIONAL_ONLY)
         {
             RpLightSetColor(kwlnGetDirectionalLight(), &charList[index]->lightColor);
             RwFrameTransform((RwFrame*)kwlnGetDirectionalLight()->object.object.parent,
@@ -592,7 +587,7 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
                              rwCOMBINEREPLACE);
         }
 
-        if (charList[index]->base.flags & SCENEDRAW_RESRC_FLAG_VISIBLE)
+        if (charList[index]->base.flags & RESRC_FLAG_VISIBLE)
         {
             if (RwCameraBeginUpdate(kwlnGetMainCamera()) != NULL)
             {
@@ -600,7 +595,7 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
 
                 mdlDraw(charList[index]->mdl);
                 if (charList[index]->baseMdl != NULL &&
-                    (charList[index]->base.flags & SCENEDRAW_RESRC_FLAG_DRAW_BASE))
+                    (charList[index]->base.flags & RESRC_FLAG_DRAW_BASE))
                 {
                     mdlDraw(charList[index]->baseMdl);
                 }
@@ -652,12 +647,12 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
                 }
 
                 flags = npcRes->base.flags;
-                if (!(flags & SCENEDRAW_RESRC_FLAG_CUSTOM_LIGHT) && (flags & SCENEDRAW_RESRC_FLAG_VISIBLE))
+                if (!(flags & RESRC_FLAG_CUSTOM_LIGHT) && (flags & RESRC_FLAG_VISIBLE))
                 {
                     s32 slot;
 
                     mdlDraw(npcRes->mdl);
-                    if (npcRes->baseMdl != NULL && (npcRes->base.flags & SCENEDRAW_RESRC_FLAG_DRAW_BASE))
+                    if (npcRes->baseMdl != NULL && (npcRes->base.flags & RESRC_FLAG_DRAW_BASE))
                     {
                         mdlDraw(npcRes->baseMdl);
                     }
@@ -699,7 +694,7 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
         }
 
         flags = customNpcRes->base.flags;
-        if ((flags & SCENEDRAW_RESRC_FLAG_CUSTOM_LIGHT) && (flags & SCENEDRAW_RESRC_FLAG_VISIBLE))
+        if ((flags & RESRC_FLAG_CUSTOM_LIGHT) && (flags & RESRC_FLAG_VISIBLE))
         {
             RpLightSetColor(kwlnGetAmbientLight(), &customNpcRes->ambientColor);
             RpLightSetColor(kwlnGetSecondaryLight(), &customNpcRes->customDirColor);
@@ -716,7 +711,7 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
                 s32 slot;
 
                 mdlDraw(customNpcRes->mdl);
-                if (customNpcRes->baseMdl != NULL && (customNpcRes->base.flags & SCENEDRAW_RESRC_FLAG_DRAW_BASE))
+                if (customNpcRes->baseMdl != NULL && (customNpcRes->base.flags & RESRC_FLAG_DRAW_BASE))
                 {
                     mdlDraw(customNpcRes->baseMdl);
                 }
@@ -750,7 +745,7 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
     while (modelUnk != NULL)
     {
         flags = modelUnk->base.flags;
-        if ((flags & SCENEDRAW_RESRC_FLAG_VISIBLE) && (flags & SCENEDRAW_RESRC_FLAG_PERSONA))
+        if ((flags & RESRC_FLAG_VISIBLE) && (flags & RESRC_FLAG_PERSONA))
         {
             RpLightSetColor(kwlnGetAmbientLight(), &modelUnk->ambientColor);
             RpLightSetColor(kwlnGetSecondaryLight(), &modelUnk->secondaryColor);
@@ -870,9 +865,9 @@ void* K_SceneDraw_UpdateDrwTrnsNpcSrtTask(KwlnTask* drwTrnsNpcSrtTask)
     for (npcCount--; npcCount >= 0; npcCount--)
     {
         flags = npcList[npcCount]->base.flags;
-        if (flags & SCENEDRAW_RESRC_FLAG_VISIBLE)
+        if (flags & RESRC_FLAG_VISIBLE)
         {
-            if (flags & SCENEDRAW_RESRC_FLAG_CUSTOM_LIGHT)
+            if (flags & RESRC_FLAG_CUSTOM_LIGHT)
             {
                 RpLightSetColor(kwlnGetAmbientLight(), &npcList[npcCount]->ambientColor);
                 RpLightSetColor(kwlnGetSecondaryLight(), &npcList[npcCount]->customDirColor);
@@ -962,8 +957,8 @@ void* K_SceneDraw_UpdateDrwPrsnaMdlTask(KwlnTask* drwPrsnaMdlTask)
     while (modelUnk != NULL)
     {
         flags = modelUnk->base.flags;
-        if ((flags & SCENEDRAW_RESRC_FLAG_VISIBLE) &&
-            !(flags & SCENEDRAW_RESRC_FLAG_PERSONA))
+        if ((flags & RESRC_FLAG_VISIBLE) &&
+            !(flags & RESRC_FLAG_PERSONA))
         {
             RpLightSetColor(kwlnGetAmbientLight(), &modelUnk->ambientColor);
             RpLightSetColor(kwlnGetSecondaryLight(), &modelUnk->secondaryColor);
@@ -1201,12 +1196,12 @@ void K_Scene_SetFieldResVisible(u32 visible, u32 updateField)
     {
         if (visible == 1)
         {
-            fld->base.flags |= SCENEDRAW_RESRC_FLAG_VISIBLE;
+            fld->base.flags |= RESRC_FLAG_VISIBLE;
             K_Field_Get()->fldHidden = 0;
         }
         else
         {
-            fld->base.flags &= ~SCENEDRAW_RESRC_FLAG_VISIBLE;
+            fld->base.flags &= ~RESRC_FLAG_VISIBLE;
             K_Field_Get()->fldHidden = 1;
         }
     }
@@ -1217,11 +1212,11 @@ void K_Scene_SetFieldResVisible(u32 visible, u32 updateField)
         {
             if (visible == 1)
             {
-                modelFld->base.flags |= SCENEDRAW_RESRC_FLAG_VISIBLE;
+                modelFld->base.flags |= RESRC_FLAG_VISIBLE;
             }
             else
             {
-                modelFld->base.flags &= ~SCENEDRAW_RESRC_FLAG_VISIBLE;
+                modelFld->base.flags &= ~RESRC_FLAG_VISIBLE;
             }
         }
     }
@@ -1238,11 +1233,11 @@ void SceneDraw_SetResVisible(u16 resTypeId, u32 visible)
     {
         if (visible == 1)
         {
-            res->flags |= SCENEDRAW_RESRC_FLAG_VISIBLE;
+            res->flags |= RESRC_FLAG_VISIBLE;
         }
         else
         {
-            res->flags &= ~SCENEDRAW_RESRC_FLAG_VISIBLE;
+            res->flags &= ~RESRC_FLAG_VISIBLE;
         }
     }
 }
@@ -1302,13 +1297,13 @@ u32 K_Scene_IsHeroAloneField()
 {
     if ((gMtScene->fldMajorId == FLD_MAJOR_PAULOWNIA_MALL && gMtScene->fldMinorId == FLD_MINOR_PAULOWNIA_MALL_VELVET_ROOM) ||
         (gMtScene->fldMajorId == FLD_MAJOR_DUNGEON && gMtScene->fldMinorId == FLD_MINOR_DUNGEON_FIRST_FLOOR) ||
-        (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == 51) ||
-        (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == 52) ||
-        (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == 53) ||
+        (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_51) ||
+        (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_52) ||
+        (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_53) ||
         (gMtScene->fldMajorId == FLD_MAJOR_MOONLIGHT_BRIDGE && gMtScene->fldMinorId == 1) ||
-        (gMtScene->fldMajorId == 35 && gMtScene->fldMinorId == 1) ||
-        gMtScene->fldMajorId == 4 ||
-        gMtScene->fldMajorId == 5)
+        (gMtScene->fldMajorId == FLD_MAJOR_UNDERGROUND && gMtScene->fldMinorId == 1) ||
+        gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DORM ||
+        gMtScene->fldMajorId == FLD_MAJOR_ANSWER_PAULOWNIA_MALL)
     {
         return true;
     }
@@ -1343,12 +1338,12 @@ void SceneDraw_SetCustomLight(u16 resTypeId, u32 customLight)
         if (res == NULL) return;
         if (customLight == 1)
         {
-            res->flags |= SCENEDRAW_RESRC_FLAG_CUSTOM_LIGHT;
+            res->flags |= RESRC_FLAG_CUSTOM_LIGHT;
             return;
         }
         else
         {
-            res->flags &= ~SCENEDRAW_RESRC_FLAG_CUSTOM_LIGHT;
+            res->flags &= ~RESRC_FLAG_CUSTOM_LIGHT;
             return;
         }
     }
@@ -1358,12 +1353,12 @@ void SceneDraw_SetCustomLight(u16 resTypeId, u32 customLight)
         if (res == NULL) return;
         if (customLight == 1)
         {
-            res->flags |= SCENEDRAW_RESRC_FLAG_CUSTOM_LIGHT;
+            res->flags |= RESRC_FLAG_CUSTOM_LIGHT;
             return;
         }
         else
         {
-            res->flags &= ~SCENEDRAW_RESRC_FLAG_CUSTOM_LIGHT;
+            res->flags &= ~RESRC_FLAG_CUSTOM_LIGHT;
             return;
         }
     }
@@ -1371,8 +1366,8 @@ void SceneDraw_SetCustomLight(u16 resTypeId, u32 customLight)
     {
         res = resrcMngGetRes(gMtScene->resManager, resTypeId);
         if (res == NULL) return;
-        if (customLight == 1) res->flags |= SCENEDRAW_RESRC_FLAG_CUSTOM_LIGHT;
-        else res->flags &= ~SCENEDRAW_RESRC_FLAG_CUSTOM_LIGHT;
+        if (customLight == 1) res->flags |= RESRC_FLAG_CUSTOM_LIGHT;
+        else res->flags &= ~RESRC_FLAG_CUSTOM_LIGHT;
     }
 }
 /* Sets or clears the directional-light-only flag of a character / npc / unk model resource. */
@@ -1389,12 +1384,12 @@ void SceneDraw_SetDirectionalOnly(u16 resTypeId, u32 directionalOnly)
         if (res == NULL) return;
         if (directionalOnly == 1)
         {
-            res->flags |= SCENEDRAW_RESRC_FLAG_DIRECTIONAL_ONLY;
+            res->flags |= RESRC_FLAG_DIRECTIONAL_ONLY;
             return;
         }
         else
         {
-            res->flags &= ~SCENEDRAW_RESRC_FLAG_DIRECTIONAL_ONLY;
+            res->flags &= ~RESRC_FLAG_DIRECTIONAL_ONLY;
             return;
         }
     }
@@ -1404,12 +1399,12 @@ void SceneDraw_SetDirectionalOnly(u16 resTypeId, u32 directionalOnly)
         if (res == NULL) return;
         if (directionalOnly == 1)
         {
-            res->flags |= SCENEDRAW_RESRC_FLAG_DIRECTIONAL_ONLY;
+            res->flags |= RESRC_FLAG_DIRECTIONAL_ONLY;
             return;
         }
         else
         {
-            res->flags &= ~SCENEDRAW_RESRC_FLAG_DIRECTIONAL_ONLY;
+            res->flags &= ~RESRC_FLAG_DIRECTIONAL_ONLY;
             return;
         }
     }
@@ -1417,8 +1412,8 @@ void SceneDraw_SetDirectionalOnly(u16 resTypeId, u32 directionalOnly)
     {
         res = resrcMngGetRes(gMtScene->resManager, resTypeId);
         if (res == NULL) return;
-        if (directionalOnly == 1) res->flags |= SCENEDRAW_RESRC_FLAG_DIRECTIONAL_ONLY;
-        else res->flags &= ~SCENEDRAW_RESRC_FLAG_DIRECTIONAL_ONLY;
+        if (directionalOnly == 1) res->flags |= RESRC_FLAG_DIRECTIONAL_ONLY;
+        else res->flags &= ~RESRC_FLAG_DIRECTIONAL_ONLY;
     }
 }
 
@@ -1688,11 +1683,11 @@ void SceneDraw_SetResVisibleChecked(u16 resTypeId, u32 visible)
     }
     if (visible == 1)
     {
-        res->flags |= SCENEDRAW_RESRC_FLAG_VISIBLE;
+        res->flags |= RESRC_FLAG_VISIBLE;
     }
     else
     {
-        res->flags &= ~SCENEDRAW_RESRC_FLAG_VISIBLE;
+        res->flags &= ~RESRC_FLAG_VISIBLE;
     }
 }
 
@@ -1712,11 +1707,11 @@ void SceneDraw_SetResPersona(u16 resTypeId, u32 persona)
     }
     if (persona == 1)
     {
-        res->flags |= SCENEDRAW_RESRC_FLAG_PERSONA;
+        res->flags |= RESRC_FLAG_PERSONA;
     }
     else
     {
-        res->flags &= ~SCENEDRAW_RESRC_FLAG_PERSONA;
+        res->flags &= ~RESRC_FLAG_PERSONA;
     }
 }
 
@@ -2217,7 +2212,7 @@ KwlnTask* K_SceneDraw_CreateKskWindowTask(KwlnTask* parent, const RwRect* rect, 
     }
 
     task = kwlnTaskCreateWithAutoPriority(parent,
-                                          0x106F,
+                                          KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11,
                                           "ksk window",
                                           K_SceneDraw_UpdateKskWindowTask,
                                           K_SceneDraw_DestroyKskWindowTask,
@@ -2463,13 +2458,13 @@ void K_SceneDraw_DrawKskListBoxEntries(KwlnTask* task)
             }
             H_Dbprt_Fmt3D(pos, sWindowEntryFormat, entry->name);
             switch (entry->type) {
-            case 0:
+            case KLBOX_ENTRY_LABEL:
                 break;
-            case 1:
+            case KLBOX_ENTRY_TEXT:
                 pos.x = work->x + work->width - 2 - (strlen(entry->text) + 1) * 12;
                 H_Dbprt_FmtCol3D(pos, sWindowValueColor, sWindowStringFormat, entry->text);
                 break;
-            case 2: {
+            case KLBOX_ENTRY_ON_OFF: {
                 s32 right = work->x + work->width - 2;
                 pos.x = right - (strlen(&gFalseText) + 1) * 12;
                 if (entry->intValue == 1) {
@@ -2479,7 +2474,7 @@ void K_SceneDraw_DrawKskListBoxEntries(KwlnTask* task)
                 }
                 break;
             }
-            case 3:
+            case KLBOX_ENTRY_INT:
                 if (entry->flags == 0) {
                     pos.x = work->x + work->width - 110;
                     H_Dbprt_FmtCol3D(pos, sWindowValueColor, sWindowIntFormat, entry->intValue);
@@ -2488,7 +2483,7 @@ void K_SceneDraw_DrawKskListBoxEntries(KwlnTask* task)
                     H_Dbprt_FmtCol3D(pos, sWindowValueColor, sWindowHexFormat, entry->intValue);
                 }
                 break;
-            case 4:
+            case KLBOX_ENTRY_FLOAT:
                 pos.x = work->x + work->width - 98;
                 H_Dbprt_FmtCol3D(pos, sWindowValueColor, sWindowFloatFormat, (double)entry->floatValue);
                 break;
@@ -2705,20 +2700,20 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
                 {
                     switch (entry->type)
                     {
-                    case 0:
-                    case 1:
+                    case KLBOX_ENTRY_LABEL:
+                    case KLBOX_ENTRY_TEXT:
                         break;
-                    case 2:
+                    case KLBOX_ENTRY_ON_OFF:
                         entry->intValue = entry->intValue != 1;
                         break;
-                    case 3:
+                    case KLBOX_ENTRY_INT:
                         entry->intValue++;
                         if (entry->intValue > entry->maxValue)
                         {
                             entry->intValue = entry->minValue;
                         }
                         break;
-                    case 4:
+                    case KLBOX_ENTRY_FLOAT:
                         entry->floatValue += 0.01f;
                         if (entry->floatValue > (f32)entry->maxValue)
                         {
@@ -2735,20 +2730,20 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
                 {
                     switch (entry->type)
                     {
-                    case 0:
-                    case 1:
+                    case KLBOX_ENTRY_LABEL:
+                    case KLBOX_ENTRY_TEXT:
                         break;
-                    case 2:
+                    case KLBOX_ENTRY_ON_OFF:
                         entry->intValue = entry->intValue != 1;
                         break;
-                    case 3:
+                    case KLBOX_ENTRY_INT:
                         entry->intValue--;
                         if (entry->intValue < entry->minValue)
                         {
                             entry->intValue = entry->maxValue;
                         }
                         break;
-                    case 4:
+                    case KLBOX_ENTRY_FLOAT:
                         entry->floatValue -= 0.01f;
                         if (entry->floatValue < (f32)entry->minValue)
                         {
@@ -2765,20 +2760,20 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
                 {
                     switch (entry->type)
                     {
-                    case 0:
-                    case 1:
+                    case KLBOX_ENTRY_LABEL:
+                    case KLBOX_ENTRY_TEXT:
                         break;
-                    case 2:
+                    case KLBOX_ENTRY_ON_OFF:
                         entry->intValue = entry->intValue != 1;
                         break;
-                    case 3:
+                    case KLBOX_ENTRY_INT:
                         entry->intValue += 10;
                         if (entry->intValue > entry->maxValue)
                         {
                             entry->intValue = entry->minValue;
                         }
                         break;
-                    case 4:
+                    case KLBOX_ENTRY_FLOAT:
                         entry->floatValue += 0.1f;
                         if (entry->floatValue > (f32)entry->maxValue)
                         {
@@ -2795,20 +2790,20 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
                 {
                     switch (entry->type)
                     {
-                    case 0:
-                    case 1:
+                    case KLBOX_ENTRY_LABEL:
+                    case KLBOX_ENTRY_TEXT:
                         break;
-                    case 2:
+                    case KLBOX_ENTRY_ON_OFF:
                         entry->intValue = entry->intValue != 1;
                         break;
-                    case 3:
+                    case KLBOX_ENTRY_INT:
                         entry->intValue -= 10;
                         if (entry->intValue < entry->minValue)
                         {
                             entry->intValue = entry->maxValue;
                         }
                         break;
-                    case 4:
+                    case KLBOX_ENTRY_FLOAT:
                         entry->floatValue -= 0.1f;
                         if (entry->floatValue < (f32)entry->minValue)
                         {
@@ -2830,20 +2825,20 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
                     }
                     switch (entry->type)
                     {
-                    case 0:
-                    case 1:
+                    case KLBOX_ENTRY_LABEL:
+                    case KLBOX_ENTRY_TEXT:
                         break;
-                    case 2:
+                    case KLBOX_ENTRY_ON_OFF:
                         entry->intValue = entry->intValue != 1;
                         break;
-                    case 3:
+                    case KLBOX_ENTRY_INT:
                         entry->intValue += step * 100;
                         if (entry->intValue > entry->maxValue)
                         {
                             entry->intValue = entry->minValue;
                         }
                         break;
-                    case 4:
+                    case KLBOX_ENTRY_FLOAT:
                         entry->floatValue += (f32)step;
                         if (entry->floatValue > (f32)entry->maxValue)
                         {
@@ -2865,20 +2860,20 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
                     }
                     switch (entry->type)
                     {
-                    case 0:
-                    case 1:
+                    case KLBOX_ENTRY_LABEL:
+                    case KLBOX_ENTRY_TEXT:
                         break;
-                    case 2:
+                    case KLBOX_ENTRY_ON_OFF:
                         entry->intValue = entry->intValue != 1;
                         break;
-                    case 3:
+                    case KLBOX_ENTRY_INT:
                         entry->intValue -= step * 100;
                         if (entry->intValue < entry->minValue)
                         {
                             entry->intValue = entry->maxValue;
                         }
                         break;
-                    case 4:
+                    case KLBOX_ENTRY_FLOAT:
                         entry->floatValue -= (f32)step;
                         if (entry->floatValue < (f32)entry->minValue)
                         {
@@ -2897,7 +2892,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
 
                     switch (entry->type)
                     {
-                    case 0:
+                    case KLBOX_ENTRY_LABEL:
                         if (entry->callbackValue != NULL)
                         {
                             args.value = NULL;
@@ -2909,7 +2904,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
                             entry->callback(NULL);
                         }
                         break;
-                    case 1:
+                    case KLBOX_ENTRY_TEXT:
                         if (entry->callbackValue != NULL)
                         {
                             args.value = entry->text;
@@ -2921,8 +2916,8 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
                             entry->callback(entry->text);
                         }
                         break;
-                    case 2:
-                    case 3:
+                    case KLBOX_ENTRY_ON_OFF:
+                    case KLBOX_ENTRY_INT:
                         if (entry->callbackValue != NULL)
                         {
                             args.value = &entry->intValue;
@@ -2934,7 +2929,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
                             entry->callback(&entry->intValue);
                         }
                         break;
-                    case 4:
+                    case KLBOX_ENTRY_FLOAT:
                         if (entry->callbackValue != NULL)
                         {
                             args.value = &entry->floatValue;
@@ -2999,7 +2994,7 @@ KwlnTask* K_SceneDraw_CreateKskListBoxTask(KwlnTask* parent, u32 x, u32 y, u32 m
     }
 
     task = kwlnTaskCreateWithAutoPriority(parent,
-                                          0x106f,
+                                          KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11,
                                           "ksk list box",
                                           K_SceneDraw_UpdateKskListBoxTask,
                                           K_SceneDraw_DestroyKskListBoxTask,
@@ -3052,15 +3047,15 @@ void sdkLboxFitToEntries(KwlnTask* task)
         width = strlen(entry->name);
         switch (entry->type)
         {
-            case 0:
+            case KLBOX_ENTRY_LABEL:
                 break;
-            case 1:
+            case KLBOX_ENTRY_TEXT:
                 width += strlen(entry->text) + 1;
                 break;
-            case 2:
+            case KLBOX_ENTRY_ON_OFF:
                 width += strlen(&gFalseText) + 1;
                 break;
-            case 3:
+            case KLBOX_ENTRY_INT:
                 if (entry->flags == 0)
                 {
                     width += 9;
@@ -3070,7 +3065,7 @@ void sdkLboxFitToEntries(KwlnTask* task)
                     width += 11;
                 }
                 break;
-            case 4:
+            case KLBOX_ENTRY_FLOAT:
                 width += 8;
                 break;
         }
@@ -3110,20 +3105,20 @@ void sdkLboxAddDescriptors(KwlnTask* task, const KWindowEntryDescriptor* descrip
         id = sdkLboxAddEntry(task, descriptors->name);
         switch (descriptors->type)
         {
-            case 0:
+            case KLBOX_ENTRY_LABEL:
                 break;
-            case 1:
+            case KLBOX_ENTRY_TEXT:
                 sdkLboxSetEntryText(task, id, descriptors->text);
                 break;
-            case 2:
+            case KLBOX_ENTRY_ON_OFF:
                 sdkLboxSetEntryToggle(task, id, descriptors->value);
                 break;
-            case 3:
+            case KLBOX_ENTRY_INT:
                 sdkLboxSetEntryInt(task, id, descriptors->value,
                               descriptors->minValue, descriptors->maxValue,
                               descriptors->flags);
                 break;
-            case 4:
+            case KLBOX_ENTRY_FLOAT:
                 sdkLboxSetEntryFloat(task, id, descriptors->value,
                               descriptors->minValue, descriptors->maxValue);
                 break;

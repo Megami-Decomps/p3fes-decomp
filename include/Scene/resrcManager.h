@@ -21,7 +21,7 @@ typedef enum
     RESRC_TYPE_LIGHTCHAR,
     RESRC_TYPE_LIGHTNPC,
     RESRC_TYPE_06,
-    RESRC_TYPE_07,
+    RESRC_TYPE_CAMERA,
     RESRC_TYPE_08,
     RESRC_TYPE_09,
     RESRC_TYPE_MODELFLD,
@@ -91,6 +91,7 @@ typedef MtSceneCurve ResrcPathBlock;
 
 // Resrc::flags
 #define RESRC_FLAG_MOVING     0x0001 // position animation running (mt_sceneFunc.c)
+#define RESRC_FLAG_VISIBLE    0x0002 // drawn: MT_Scene_SetResActive sets and clears it; the field draw, shadow and wall code test it
 #define RESRC_FLAG_ROTATING   0x0004 // rotation animation running
 #define RESRC_FLAG_DIRTY      0x0008 // set by every MT_Scene_CreateRes*; while set, MT_Scene_UpdateRes advances 0 frames per update (the event player steps time by hand with skipFrames / RESRC_FLAG_SKIP); toggled by MT_Scene_SetResPausedById
 #define RESRC_FLAG_PATH_LOOP  0x0040 // path movement restarts at the end
@@ -101,6 +102,10 @@ typedef MtSceneCurve ResrcPathBlock;
 #define RESRC_FLAG_MOTION_QUEUED 0x2000 // a queuedAnim is waiting: MT_Scene_QueueResMotion sets it, MT_Scene_UpdateRes starts the motion when the slot isAnimEnd == 1 and clears it, MT_Scene_ChangeResMotion clears it
 #define RESRC_FLAG_FADING     0x4000 // opacity animation running
 #define RESRC_FLAG_SCALING    0x8000 // scale animation running
+#define RESRC_FLAG_PERSONA          0x00010000 // set by SceneDraw_SetResPersona: the resource takes its own light colours in the persona pass of k_sceneDraw.c
+#define RESRC_FLAG_DRAW_BASE        0x20000000 // the base model is drawn: tested before baseMdl is drawn in the field, character and npc passes of k_sceneDraw.c
+#define RESRC_FLAG_DIRECTIONAL_ONLY 0x40000000 // set by SceneDraw_SetDirectionalOnly: lit with its own directional light colour and matrix
+#define RESRC_FLAG_CUSTOM_LIGHT     0x80000000 // set by SceneDraw_SetCustomLight: lit with its own ambient, secondary and directional lights (customDirMat / customDirColor)
 
 // 256 bytes. Base struct for every type of resource
 struct Resrc

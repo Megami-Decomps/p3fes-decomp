@@ -8,6 +8,7 @@
 #include "g_flags.h"
 #include "h_chrdsp.h"
 #include "Main/g_data.h"
+#include "datCalendar.h"
 #define HCHRDP_WORK_COUNT 3
 #define HCHRDP_LAYER_COUNT 3
 #define HCHRDP_QUAD_COUNT  5
@@ -720,7 +721,7 @@ void H_Chrdsp_RequestBust(s16 index, s16 characterId, s16 layer, s16 variant)
 
     if (layer < HCHRDP_LAYER_COUNT)
     {
-        if (clndIsDateInRange(6, 1, 9, 30) != 0)
+        if (clndIsDateInRange(CALENDAR_MONTH_JUNE, 1, CALENDAR_MONTH_SEPTEMBER, 30) != 0)
         {
             if (datGetScenarioMode() == SCENARIO_MODE_JOURNEY)
             {
@@ -773,7 +774,7 @@ void H_Chrdsp_RequestBust(s16 index, s16 characterId, s16 layer, s16 variant)
         {
             if (layer < HCHRDP_LAYER_COUNT)
             {
-                if (clndIsDateInRange(6, 1, 9, 30) != 0)
+                if (clndIsDateInRange(CALENDAR_MONTH_JUNE, 1, CALENDAR_MONTH_SEPTEMBER, 30) != 0)
                 {
                     if (datGetScenarioMode() == SCENARIO_MODE_JOURNEY)
                     {

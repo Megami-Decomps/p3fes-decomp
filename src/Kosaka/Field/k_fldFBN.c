@@ -107,7 +107,7 @@ static inline void FbnCreateModels(void* file)
     count = 0;
     for (; i < header->recordCount; i++, record++)
     {
-        if (record->modelMajorId == 4 && record->modelMinorId == 0xffff)
+        if (record->modelMajorId == MODEL_TYPE_FLD && record->modelMinorId == 0xffff)
         {
             if (sFbnEditorMode == 1)
             {
@@ -138,7 +138,7 @@ static inline void FbnCreateModels(void* file)
                     match = (FieldRuntimeResourceNode*)header->records;
                     for (j = 0; j < header->recordCount; j++, match++)
                     {
-                        if (match->modelMajorId == 4 && match->modelMinorId == 0xffff &&
+                        if (match->modelMajorId == MODEL_TYPE_FLD && match->modelMinorId == 0xffff &&
                             match->resourceId == (u16)RESRC_MAKE_TYPEID(talkA->id, RESRC_TYPE_MODELNPC))
                         {
                             if (talkA->areaId != 0 || talkA->roomId != 0)
@@ -166,7 +166,7 @@ static inline void FbnCreateModels(void* file)
                 match = (FieldRuntimeResourceNode*)header->records;
                 for (j = 0; j < header->recordCount; j++, match++)
                 {
-                    if (match->modelMajorId == 4 && match->modelMinorId == 0xffff &&
+                    if (match->modelMajorId == MODEL_TYPE_FLD && match->modelMinorId == 0xffff &&
                         match->resourceId == (u16)RESRC_MAKE_TYPEID(talkB->id, RESRC_TYPE_MODELNPC))
                     {
                         if (talkB->areaId != 0 || talkB->roomId != 0)
@@ -316,11 +316,11 @@ s32 K_FldFBN_PlaceNpcModels(HCdvd* request, void* file)
         mdlUpdate(resource->baseMdl);
         if (record->flags & 1)
         {
-            resource->base.flags |= 0x80000000;
+            resource->base.flags |= RESRC_FLAG_CUSTOM_LIGHT;
         }
         else
         {
-            resource->base.flags &= ~0x80000000;
+            resource->base.flags &= ~RESRC_FLAG_CUSTOM_LIGHT;
         }
         resource->fieldType = record->type;
         resource->fieldValue = record->value;

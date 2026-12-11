@@ -790,3 +790,491 @@ rule campresourceslot-accessor-call
   family: campresourceslot
   calls: h_perefect2GetCampResource:0, h_perefect2SetCampResource:0
   evidence: the index of gCampResources: slot i holds camp_all.pak entry i; psStatusSpriteInit stores pss_*.pak entries main03, main05 and status02 to slots 6, 8, 10 and brp_param.c / fclMisc.c read them back
+
+# ===== R5 lane r5-e2 (field / event, tier A): enum families and rules, reviewed by r5erev-e2 (docs/notes/recovery-inventory-84.md) =====
+# Order of use: e2-major-cmp BEFORE the pairminor rule `fldminor-pair` (it needs the majors spelled); the e2-physcond-* rules need the g_data.h
+# CharacterPhysicalCondition names (lane r5-e3's rename). Differences from the reviewer's file (r5erev-e2-rules.txt): family e2major is the whole
+# FldMajorId enum (the existing names of the same variables are spelled too: 39 more sites of the same files), and three rules were added that its
+# review table names without text (e2-dungeon-door) or leaves to the apply (e2-p3eff-mode, e2-heal-skill-switch).
+family e2major
+  enum: include/Kosaka/Field/k_majorIds.h FldMajorId
+  include: Kosaka/Field/k_majorIds.h
+rule e2-major-cmp
+  kind: cmp
+  family: e2major
+  names: majorId, fldMajorId, major, mapMajor
+  files: ^src/Kosaka/(k_support|Field/(k_event|k_unit|k_fldrc|k_fldFrame|k_sceneDraw|k_dungeon))\.c$
+  evidence: MtScene::fldMajorId and its local copies in the Kosaka field helpers: 4 / 5 are the Answer's dorm and mall (retail gFldAreaNameIndexTables rows, scenario-mode gate), 27 / 41..47 the block fixed floors, 34 / 35 the hotel and the underground (retail area names)
+family e2majornone
+  values: FLD_MAJOR_NONE=0xffffffff
+  include: Kosaka/Field/k_majorIds.h
+rule e2-major-none
+  kind: cmp
+  family: e2majornone
+  names: fldMajorId
+  files: ^src/Kosaka/Field/(k_fldrc|k_fldCamera)\.c$
+  signed: yes
+  usuffix: yes
+  evidence: MtScene::fldMajorId is -1 while no field is loaded (the scene reset stores -1, K_FldCamera_RequestCmr / K_Fldrc_RequestEnv return NULL for it)
+family e2battlebase
+  values: FLD_MAJOR_BATTLE_FIELD_BASE=0xc8
+  include: Kosaka/Field/k_majorIds.h
+  bounds: 0xc8 FLD_MAJOR_BATTLE_FIELD_BASE
+rule e2-major-battle-bound
+  kind: bound
+  family: e2battlebase
+  names: fldMajorId
+  files: ^src/(Kosaka/(Field/(k_fldrc|k_sceneDraw)|k_support)|Graphics/Model/mdlEffect)\.c$
+  evidence: MtScene::fldMajorId >= 200 is a battle arena field (the arena of a battle is the field's major + 200: k_event.c startInfo.fldMajorId = fldMajorId + 0xc8; the F2xx packs hold only CMR / ENV members)
+family e2restype
+  values: RESRC_TYPE_MODELNPC=3, RESRC_TYPE_LIGHTCHAR=4, RESRC_TYPE_CAMERA=7, RESRC_TYPE_MODELFLD=10, RESRC_TYPE_FLD=12, RESRC_TYPE_MODELCHAR=1, RESRC_TYPE_MODELUNK=2, RESRC_TYPE_LIGHTNPC=5
+  include: Scene/resrcManager.h
+rule e2-restype-call
+  kind: call
+  family: e2restype
+  calls: MT_Scene_GetResListHead:0, MT_Scene_GetTotalResInList:0, K_Misc_FindNextFreeResId:0
+  evidence: the type argument of the resource list accessors is a ResrcType (resrcManager.h: the type half of a resource id)
+rule e2-restype-cmp
+  kind: cmp
+  family: e2restype
+  names: resourceType, resType, listResType
+  files: ^src/(Scene/mt_scene|Event/mt_evtMenu|Event/mt_evtMain|Kosaka/Field/k_event)\.c$
+  evidence: the resource type locals / EvtEventWork::listResType compared with ResrcType values (the editor's resource pick page and MT_Scene_ApplyResTransform's switch)
+rule e2-restype-backup
+  kind: cmp
+  family: e2restype
+  names: kind
+  files: ^src/Event/mt_evtMisc\.c$
+  func: evtResourceBackupSave
+  evidence: evtResourceBackupSave's switch over the resource type of the backed-up resource: ResrcType values (1 model char, 3 model npc, 5 light npc, 7 camera, 12 field)
+family e2resflag
+  values: RESRC_FLAG_MOVING=0x1, RESRC_FLAG_VISIBLE=0x2, RESRC_FLAG_ROTATING=0x4, RESRC_FLAG_DIRTY=0x8, RESRC_FLAG_SKIP=0x20, RESRC_FLAG_PATH_LOOP=0x40, RESRC_FLAG_SCALAR=0x400, RESRC_FLAG_MOTION_QUEUED=0x2000, RESRC_FLAG_FADING=0x4000, RESRC_FLAG_SCALING=0x8000, RESRC_FLAG_CUSTOM_LIGHT=0x80000000
+  include: Scene/resrcManager.h
+rule e2-resrc-flags-scene
+  kind: flagbits
+  family: e2resflag
+  member: flags
+  recv: (?:res|resource|resListHead)(?:->base)?(?:->|\.)$
+  files: ^src/Scene/mt_scene(Func)?\.c$
+  evidence: Resrc::flags in the scene manager: the macros of resrcManager.h (1 moving, 4 rotating, 8 dirty, 0x20 skip, 0x40 path loop, 0x400 scalar, 0x2000 motion queued, 0x4000 fading, 0x8000 scaling) plus the bit 2 MT_Scene_SetResActive sets and clears (visible)
+rule e2-resrc-flags-field
+  kind: flagbits
+  family: e2resflag
+  member: flags
+  recv: (?:\w+(?:\[\w+\])?(?:->|\.))*(?:res|resrc|resource|fieldResource|fld|modelFld|modelNpc|npcModel|fldModel|npc|character|other|parent)(?:->base)?(?:->|\.)$
+  files: ^src/(Kosaka/(Field/(k_dungeon|k_fldFrame|k_fldFBN)|k_vpad|k_spipe)|Yajima/y_misc)\.c$
+  evidence: Resrc::flags of the field resources: bit 2 (visible: K_FldDungeon_UpdateCellVisibility sets it, the transparent-wall and collision code test it) and bit 0x80000000 (custom light: the editor and the FBN loader set it on npc models)
+rule e2-resrc-flags-btl
+  kind: flagbits
+  family: e2resflag
+  member: flags
+  recv: resource->base\.$
+  files: ^src/Battle/btlUnit\.c$
+  func: btlUnitDrawFrontModels
+  evidence: btlUnitDrawFrontModels skips a unit resource whose visible bit (2) is clear
+rule e2-resrc-flags-fldrc
+  kind: flagbits
+  family: e2resflag
+  member: flags
+  recv: MT_Scene_GetRes\(\w+\)->$
+  files: ^src/Kosaka/Field/k_fldrc\.c$
+  callchain: yes
+  evidence: K_Fldrc_Init marks a created resource visible through MT_Scene_GetRes(handle)->flags |= 2; the other flags words of k_fldrc.c are FldrcRes::flags (a different struct) and are NOT rewritten
+family e2modeltype
+  values: MODEL_TYPE_BTLCHAR=1, MODEL_TYPE_FLD=4, MODEL_TYPE_FLDCHAR=9
+  include: Graphics/Model/mdlManager.h
+rule e2-modeltype-footstep
+  kind: cmp
+  family: e2modeltype
+  names: type
+  files: ^src/Kosaka/k_support\.c$
+  func: K_Footstep_Update
+  evidence: K_Footstep_Update's `type` is Model::type: 9 = MODEL_TYPE_FLDCHAR (FC_*_*.RMD, the field party models) in the per-character frame windows of the walk / run animations
+rule e2-modeltype-fbn
+  kind: cmp
+  family: e2modeltype
+  names: modelMajorId
+  files: ^src/Kosaka/Field/k_fldFBN\.c$
+  evidence: FieldRuntimeResourceNode::modelMajorId is the model file type (k_vpad.c stores npc->mdl->type): 4 = MODEL_TYPE_FLD, every field model
+family e2rwchunk
+  values: MDL_RMD_CHUNK_WORLD=0x0b, MDL_RMD_CHUNK_SPLINE=0x0c, MDL_RMD_CHUNK_CLUMP=0x10, MDL_RMD_CHUNK_TEXTURE_DICTIONARY=0x16, MDL_RMD_CHUNK_PI_TEXTURE_DICTIONARY=0x23
+  include: Graphics/Model/mdlManager.h
+rule e2-rwchunk-switch
+  kind: cmp
+  family: e2rwchunk
+  names: type
+  recv: chunk\.$
+  files: ^src/(Kosaka/Field/k_fldrc|Graphics/Model/(mdlEffect|mdlManager))\.c$
+  evidence: the case labels of the RenderWare stream chunk switches over RwChunkHeaderInfo::type: 0x0b world (hsfdAsyncRequest HSFD_ASYNC_WORLD), 0x0c spline (RpSplineStreamRead), 0x10 clump, 0x16 / 0x23 texture dictionaries
+family e2collisctl
+  values: COLLISCTL_FLAG_GROUNDSNAP=0x40000000, COLLISCTL_FLAG_DEBUGDRAW=0x80000000
+  include: Kosaka/Field/k_fldFrame.h
+rule e2-collisctl-call
+  kind: call
+  family: e2collisctl
+  calls: K_FldFrame_CtlSetFlags:1, K_FldFrame_CtlClearFlags:1
+  evidence: the flags argument OR-ed into / cleared from CollisCtl::flags: 0x40000000 GROUNDSNAP (set on every pc / enemy / Kyoto npc unit), 0x80000000 DEBUGDRAW (the editor)
+family e2pmsection
+  values: EVT_PM2_SECTION_INFO=0, EVT_PM2_SECTION_NODE_NAMES=1, EVT_PM1_SECTION_02=2, EVT_PM1_SECTION_CUSTOM_ENTRIES=3, EVT_PM2_SECTION_RECORDS=4, EVT_PM2_SECTION_CAMERA_KEYS=5, EVT_PM1_SECTION_MESSAGE=6, EVT_PM1_SECTION_FILES=7, EVT_PM1_SECTION_08=8, EVT_PM1_SECTION_09=9, EVT_PM1_SECTION_10=10, EVT_PM1_SECTION_11=11, EVT_PM1_SECTION_12=12, EVT_PM2_SECTION_SLIGHT_BLOCKS=13, EVT_PM2_SECTION_SFOG_BLOCKS=14, EVT_PM2_SECTION_BLUR2_BLOCKS=15, EVT_PM2_SECTION_MBLUR_BLOCKS=16, EVT_PM2_SECTION_DBLUR_BLOCKS=17, EVT_PM2_SECTION_FILTER_BLOCKS=18, EVT_PM2_SECTION_MFILTER_BLOCKS=19, EVT_PM2_SECTION_RBLUR_BLOCKS=20, EVT_PM2_SECTION_KEYS=21, EVT_PM1_SECTION_NAME_REFS=22, EVT_PM1_SECTION_23=23, EVT_PM2_SECTION_HBLUR_BLOCKS=24, EVT_PM2_SECTION_RAIN_BLOCKS=25, EVT_PM2_SECTION_BEZIER_PATHS=26, EVT_PM1_SECTION_CUTIN_TABLE=27
+  zero_ok: yes
+  include: Event/mt_evtIds.h
+rule e2-pmsection-table
+  kind: switchexpr
+  family: e2pmsection
+  switchexpr: id
+  files: ^src/Event/mt_evtLoadSave\.c$
+  func: evtSaveWriteSectionTable
+  evidence: evtSaveWriteSectionTable's switch over the section id writes the PM1 / PM2 / PM3 section table: the element size of every PM2 id equals the retail PM2 section tables (full scan of the 1,058 PM2 files) and each id counts the nodes of one EvtNodeKind
+rule e2-pmsection-scene
+  kind: switchexpr
+  family: e2pmsection
+  switchexpr: section
+  files: ^src/Event/mt_evtLoadSave\.c$
+  func: evtSaveScene
+  evidence: evtSaveScene writes the PM2 sections in id order with the same codes as the table writer (13 SLIGHT .. 26 path blocks), each through evtWriteChildBlocks / a record writer of its node kind
+family e2pmfile
+  values: EVT_PM_FILE_PM1=1, EVT_PM_FILE_PM2=2, EVT_PM_FILE_PM3=3
+  include: Event/mt_evtIds.h
+rule e2-pmfile-mode
+  kind: cmp
+  family: e2pmfile
+  names: mode
+  files: ^src/Event/mt_evtLoadSave\.c$
+  func: evtSaveWriteSectionTable
+  evidence: evtSaveWriteSectionTable's mode is the file kind: evtSaveScene passes 2 for the pm2 file and 3 for the pm3 file and writes it as the header's version digit ('PMD2' / 'PMD3'); mode 1 (PM1) is refused by an assert
+family e2fukaproc
+  values: FLDSUPPORT_PROC_DEAD=0, FLDSUPPORT_PROC_DEATH_SIGN=1, FLDSUPPORT_PROC_DEATH_COMING=2, FLDSUPPORT_PROC_SKILL_OFF=3, FLDSUPPORT_PROC_HP_UNDER_30=4, FLDSUPPORT_PROC_BADSTATE=5, FLDSUPPORT_PROC_HP_UNDER_60=6
+  zero_ok: yes
+  include: Kosaka/k_data.h
+rule e2-script-fuka
+  kind: call
+  family: e2fukaproc
+  calls: scrCreateTaskFromHeader:2
+  files: ^src/Kosaka/k_support\.c$
+  func: K_Support_UpdateSupporterProcTask
+  evidence: the procedure index of the support (Fuuka) script FUKA.BF: the retail label table lists support_dead 0, support_death_sign 1, support_death_coming 2, support_skill_off 3, support_hp_under30 4, support_badstate 5, support_hp_under60 6, and the supporter task starts each one on the matching condition (PeriodicListDown, PeriodicReaperIs(1 / 2), the three party HP lists)
+family e2fieldproc
+  values: FLDSCR_TBOX_GET=0, FLDSCR_DIED_IN_TARTAROS=1, FLDSCR_ORDER_PARTY=2, FLDSCR_RETURN_TO_ENTRANCE=3
+  zero_ok: yes
+  include: Kosaka/k_data.h
+rule e2-script-field-header
+  kind: call
+  family: e2fieldproc
+  calls: scrCreateTaskFromHeader:2
+  files: ^src/Kosaka/Field/k_event\.c$
+  argpat: 1 ^\s*gFldScrMemory\s*$
+  evidence: the procedure index of FIELD.BF (gFldScrMemory): the retail label table lists field_tbox_get 0, died_in_tartaros 1, field_order_party 2, return_to_entrance 3; K_FldEvent_UpdateFldEventTask starts 2 on the Square press (the party order menu) and 3 after the camp portal item
+rule e2-script-field-memory
+  kind: call
+  family: e2fieldproc
+  calls: scrCreateTaskFromScriptMemory:3
+  files: ^src/(Kosaka/Field/k_event|Kosaka/k_command|Battle/battle)\.c$
+  argpat: 1 ^\s*gFldScrMemory\s*$
+  evidence: the procedure index of FIELD.BF started from script memory: 0 field_tbox_get (the treasure box get), 1 died_in_tartaros (battle.c / k_command.c already use the macro)
+family e2dngproc
+  values: FLDDNG_PROC_UPSTAIR=0, FLDDNG_PROC_ESCAPE=1, FLDDNG_PROC_FLOOR_INIT=2
+  zero_ok: yes
+  include: Kosaka/k_data.h
+rule e2-script-dungeon
+  kind: call
+  family: e2dngproc
+  calls: scrCreateTaskFromScriptMemory:3
+  files: ^src/Kosaka/Field/(k_event|k_field)\.c$
+  argpat: 1 ^\s*K_FldDungeon_GetScrMemory\(\)\s*$
+  evidence: the procedure index of DUNGEONAT.BF (K_FldDungeon_GetScrMemory = dungeonat.bf / dungeonat_aegis.bf): the retail label table lists dng_upstair 0, dng_escape 1, dng_floor_init 2 (started when a generated floor loads)
+family e2reportproc
+  values: Y_REPORT_PROC_LV_UP=8, Y_REPORT_PROC_PARTY_TALK=9
+  include: Yajima/y_misc_internal.h
+rule e2-script-member-lvup
+  kind: call
+  family: e2reportproc
+  calls: scrCreateTaskFromScriptMemory:3
+  files: ^src/Kosaka/(k_support|Field/k_encount)\.c$
+  argpat: 1 ^\s*(?:gFldUnitsPc\[\w+\]\.|unit->)scrMemory\s*$
+  evidence: the procedure index of a party member's BF (YUKARI.BF .. KOROMARU.BF, eight files with the same first ten labels): 8 report_lv_up runs after the level-up panel, 9 party_<name> is the talk procedure
+family e2bgm
+  enum: include/h_snd.h BgmId
+  include: h_snd.h
+rule e2-bgm-play
+  kind: call
+  family: e2bgm
+  calls: H_Snd_PlayBgm:0
+  evidence: the BGM id argument of H_Snd_PlayBgm (the id is the ADX file number of BGM.CVM: 94..101.ADX exist); the Answer's Abyss bands of K_FldFrame_StartFieldBgm are the retail floor-name bands (gFldAbyssFloorNames: Malebolge 2..20, Cocytus 21..40, Caina 41..70, Antenora 71..100, Ptolomea 101..130, Judecca 131..160, Empyrean 161..190, floor 1 Desert of Doors)
+family e2channel
+  enum: include/hsndIds.h HsndChannelIndex
+  include: hsndIds.h
+rule e2-channel-ambience
+  kind: call
+  family: e2channel
+  calls: H_Snd_PlayBgmVolumeFile:0
+  files: ^src/Kosaka/Field/k_fldFrame\.c$
+  evidence: K_FldFrame_StartFieldAmbience starts ENV_*.ADX on stream channel 4 (the field ambience, existing HSND_CHANNEL_AMBIENCE)
+family e2month
+  values: CALENDAR_MONTH_JANUARY=1, CALENDAR_MONTH_FEBRUARY=2, CALENDAR_MONTH_MARCH=3, CALENDAR_MONTH_APRIL=4, CALENDAR_MONTH_MAY=5, CALENDAR_MONTH_JUNE=6, CALENDAR_MONTH_JULY=7, CALENDAR_MONTH_AUGUST=8, CALENDAR_MONTH_SEPTEMBER=9, CALENDAR_MONTH_OCTOBER=10, CALENDAR_MONTH_NOVEMBER=11, CALENDAR_MONTH_DECEMBER=12
+  include: datCalendar.h
+rule e2-month-call
+  kind: call
+  family: e2month
+  calls: clndIsDateInRange:0, clndIsDateInRange:2, FUN_0017e480:0, FUN_0017e480:2
+  files: ^src/(Kosaka|Yajima|h_chrdsp)
+  evidence: the month arguments (first and third) of clndIsDateInRange(startMonth, startDay, endMonth, endDay); FUN_0017e480 is the same function (config/symbols_recovered.txt clndIsDateInRange = 0x0017e480); the day arguments stay numbers
+family e2adxbgm
+  values: EVT_ADXBGM_PLAY=0, EVT_ADXBGM_FADEIN=1, EVT_ADXBGM_FADEOUT=2, EVT_ADXBGM_TRANS=3, EVT_ADXBGM_VOLDOWN=4, EVT_ADXBGM_VOLUP=5, EVT_ADXBGM_ALLSTOP=6
+  zero_ok: yes
+  include: Event/mt_evtIds.h
+rule e2-adxbgm-mode
+  kind: switchexpr
+  family: e2adxbgm
+  switchexpr: child->payload.kindAdxBgm.half00
+  files: ^src/Event/mt_evtMain\.c$
+  evidence: the ADX_BGM node's mode byte indexes the retail editor labels PLAY FADEIN FADEOUT TRANS VOLDOWN VOLUP ALLSTOP (sAdxBgmCommandNames, ELF strings) and evtMainPlayInstantChild's switch calls the matching sound function per mode
+family e2adxse
+  values: EVT_ADXSE_PLAY_CH0=0, EVT_ADXSE_STOP_CH0=1, EVT_ADXSE_PLAY_CH1=2, EVT_ADXSE_STOP_CH1=3
+  zero_ok: yes
+  include: Event/mt_evtIds.h
+rule e2-adxse-mode
+  kind: switchexpr
+  family: e2adxse
+  switchexpr: child->payload.kindAdxSe.byte02
+  files: ^src/Event/mt_evtMain\.c$
+  evidence: the ADX_SE node's command byte indexes the retail editor labels PLAY CH0 / STOP CH0 / PLAY CH1 / STOP CH1 (sAdxSeCommandNames); evtMainPlayInstantChild plays EVE_*.ADX on channel 3 / 4 and stops it per command
+family e2bup
+  values: EVT_BUP_LOAD=0, EVT_BUP_FADEOUT=1, EVT_BUP_KUCHI=2, EVT_BUP_MEPACHI=3
+  zero_ok: yes
+  include: Event/mt_evtIds.h
+rule e2-bup-mode
+  kind: switchexpr
+  family: e2bup
+  switchexpr: child->payload.kindBUp.mode
+  files: ^src/Event/mt_evtMain\.c$
+  evidence: the BUSTUP node's mode byte indexes the retail labels LOAD FADEOUT KUCHI MEPACHI (sBUpModeNames); the editor pages of modes 2 / 3 are titled KUCHI (mouth) and MEPACHI (blink)
+family e2condon
+  values: EVT_CONDON_KAZE=0, EVT_CONDON_KAZEGIMI=1, EVT_CONDON_HIROU=2, EVT_CONDON_TUUJOU=3, EVT_CONDON_KOUTYOU=4, EVT_CONDON_ZEKKOUTYOU=5
+  zero_ok: yes
+  include: Event/mt_evtIds.h
+rule e2-condon-mode
+  kind: switchexpr
+  family: e2condon
+  switchexpr: active->payload.kindCondOn.byte00
+  files: ^src/Event/mt_evtMain\.c$
+  evidence: the COND_ON node's byte indexes the retail labels KAZE KAZEGIMI HIROU TUUJOU KOUTYOU ZEKKOUTYOU (a130) and maps onto the physical conditions 5 4 3 0 1 2
+family e2physcond
+  values: PHYSICAL_CONDITION_NORMAL=0, PHYSICAL_CONDITION_GOOD=1, PHYSICAL_CONDITION_GREAT=2, PHYSICAL_CONDITION_TIRED=3, PHYSICAL_CONDITION_SLIGHTLY_SICK=4, PHYSICAL_CONDITION_SICK=5
+  zero_ok: yes
+  include: Main/g_data.h
+rule e2-physcond-jump
+  kind: switchexpr
+  family: e2physcond
+  switchexpr: condition
+  files: ^src/Event/mt_evtMain\.c$
+  func: evtMainPlayInstantChild
+  evidence: the COND JUMP node picks the target frame by the hero's physical condition (0 normal, 1 good, 2 great, 3 tired, 4 slightly sick, 5 sick: the editor labels of the six COND_ON rows and the retail English messages agree); run AFTER the enum rename of g_data.h
+rule e2-physcond-hirusasoi
+  kind: cmp
+  family: e2physcond
+  names: condition
+  files: ^src/Event/mt_evtCustomEvent\.c$
+  func: evtCustomEventUpdateHiruSasoiTask
+  evidence: the lunch invitation refuses a hero whose condition is sick (5) or slightly sick (4): datGetPhysicalCondition(PC_HERO) tested against both; run AFTER the enum rename of g_data.h
+family e2paramud
+  values: EVT_PARAMUD_STAT_ACADEMICS=0, EVT_PARAMUD_STAT_CHARM=1, EVT_PARAMUD_STAT_COURAGE=2, EVT_PARAMUD_STAT_STRENGTH=3, EVT_PARAMUD_STAT_MAGIC=4, EVT_PARAMUD_STAT_ENDURANCE=5, EVT_PARAMUD_STAT_AGILITY=6, EVT_PARAMUD_STAT_LUCK=7
+  zero_ok: yes
+  include: Event/mt_evtIds.h
+rule e2-physcond-condon
+  kind: assign
+  family: e2physcond
+  names: condition
+  files: ^src/Event/mt_evtMain\.c$
+  func: evtMainPlayKeyedNode
+  evidence: the COND_ON node's byte selects the hero's physical condition that datSetHeroConditionAndFlag stores: the retail labels KAZE KAZEGIMI HIROU TUUJOU KOUTYOU ZEKKOUTYOU (a130) map onto 5 4 3 0 1 2 (sick, slightly sick, tired, normal, good, great); the -1 default is not a condition and stays a number
+rule e2-paramud-stat
+  kind: cmp
+  family: e2paramud
+  names: stat
+  files: ^src/Event/mt_evtCustomEvent\.c$
+  func: evtCustomEventUpdateParamUdTask
+  evidence: the parameter-up event's stat: 0 / 1 / 2 read and write datGetAcademicPoint / CharmPoint / CouragePoint of the hero, 3..7 call datPersonaAddToNaturalStatHeroPersona(heroPersona, stat - 3, amount) = PersonaStats STRENGTH .. LUCK
+family e2personastat
+  values: PERSONA_STAT_ENDURANCE=2, PERSONA_STAT_AGILITY=3, PERSONA_STAT_LUCK=4, PERSONA_STAT_STRENGTH=0, PERSONA_STAT_MAGIC=1
+  zero_ok: yes
+  include: Main/Battle/Data/datPersonaTypes.h
+rule e2-personastat-call
+  kind: call
+  family: e2personastat
+  calls: datPersonaAddToNaturalStatHeroPersona:1
+  files: ^src/Event/mt_evtCustomEvent\.c$
+  evidence: datPersonaAddToNaturalStatHeroPersona(heroPersonaIdx, statId, amount): statId is PersonaStats; the parameter-up event maps its stat 3..7 to 0..4
+family e2datclear
+  values: UNIT_BADSTATUS_DEAD=0x80000
+  include: Main/Battle/Data/datUnit.h
+rule e2-datclear-call
+  kind: call
+  family: e2datclear
+  calls: datClearBadStatus:1
+  evidence: datClearBadStatus(pcId, 0x80000) revives a party member: K_Cmd_REVIVE_FROM_DOWN tests datGetBadStatusNoDown(pc) & 0x80000, sets hp 1 and clears the same bit (retail bytes 0x001c2f4c / 0x001c2f78); UNIT_BADSTATUS_DEAD = (1 << 19)
+family e2sceneopt
+  values: EVT_SCENE_OPTION_VOICE_FILE_LOAD=1, EVT_SCENE_OPTION_MESSAGE_TYPE=2, EVT_SCENE_OPTION_BATTLE_BLUR=4, EVT_SCENE_OPTION_MESSAGE_WINDOW=8
+  include: Event/mt_evtIds.h
+rule e2-sceneopt-bits
+  kind: flagbits
+  family: e2sceneopt
+  member: options
+  files: ^src/Event/(mt_evtMain|mt_misc|mt_evtMenu|mt_evtLoadSave|mt_evtMessage)\.c$
+  evidence: EvtSceneInfo::options: bit 1 VOICE FILE LOAD?, bit 2 MESSAGE TYPE, bit 4 BATTLE BLUR USE? (the retail project page labels, ELF 0x59de50) and bit 8 the scene's message window (set when the scene carries a message section)
+family e2lbox
+  values: KLBOX_ENTRY_LABEL=0, KLBOX_ENTRY_TEXT=1, KLBOX_ENTRY_ON_OFF=2, KLBOX_ENTRY_INT=3, KLBOX_ENTRY_FLOAT=4
+  zero_ok: yes
+  include: Kosaka/k_lbox.h
+rule e2-lbox-type
+  kind: cmp
+  family: e2lbox
+  names: type
+  files: ^src/Kosaka/Field/k_sceneDraw\.c$
+  func: K_SceneDraw_DrawKskListBoxEntries|K_SceneDraw_UpdateKskListBoxTask|sdkLboxFitToEntries|sdkLboxAddDescriptors
+  evidence: the entry kind of the ksk list box (KWindowEntry::type, the descriptor's type): 0 label, 1 text, 2 on/off, 3 integer, 4 float (the member comment; the draw code prints false / true text for 2, the int format for 3 and the float format for 4, the update task toggles 2 and counts 3 up to maxValue)
+family e2areapoint
+  values: FLDHIT_AREA_POINT_CENTER=0, FLDHIT_AREA_POINT_VERTICES_01=1, FLDHIT_AREA_POINT_VERTICES_02=2, FLDHIT_AREA_POINT_VERTICES_23=3, FLDHIT_AREA_POINT_VERTICES_13=4
+  zero_ok: yes
+  include: Kosaka/Field/k_field.h
+rule e2-areapoint-switch
+  kind: switchexpr
+  family: e2areapoint
+  switchexpr: K_Field_Get\(\)->tableData\[hitIndex\]\.areaPoint
+  files: ^src/Kosaka/Field/k_event\.c$
+  evidence: FldHitRecord::areaPoint picks the point the area name popup is anchored to: the hit volume's center (0) or the mean of two of its vertices (the member comment: 0 center, 1 vertices 0-1, 2 vertices 0-2, 3 vertices 2-3, 4 vertices 1-3)
+family e2im3d
+  values: rwIM3D_VERTEXUV=1, rwIM3D_VERTEXXYZ=8, rwIM3D_VERTEXRGBA=16
+  compose: yes
+  include: -
+rule e2-im3d-flags
+  kind: call
+  family: e2im3d
+  calls: RwIm3DTransform:3
+  files: ^src/Kosaka/k_spipe\.c$
+  evidence: the flags argument of RwIm3DTransform(verts, count, ltm, flags): the shadow triangle fans carry position, colour and texture coordinates (0x19 = rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA, rwcore.h)
+family e2primtype
+  values: rwPRIMTYPETRILIST=3
+  include: -
+rule e2-primtype-call
+  kind: call
+  family: e2primtype
+  calls: func_004f2150:0
+  files: ^src/Kosaka/k_spipe\.c$
+  evidence: func_004f2150(primitiveType) is the im3d begin call (RwIm3DRenderIndexedPrimitive's pair, the parameter is named primitiveType in k_spipe.c and mt_misc.c); the shadow callers pass the triangle list (3)
+family e2adminiseq
+  values: ADMINI_SEQ_FIELD=2, ADMINI_SEQ_FIELD2=3, ADMINI_SEQ_DUNGEON=5
+  include: Main/admini.h
+rule e2-adminiseq-cmp
+  kind: getcmp
+  family: e2adminiseq
+  getters: adminiGetNextSeqId
+  files: ^src/Kosaka/Field/k_field\.c$
+  evidence: K_Field_DestroyRootTask keeps the scene alive when the next admini sequence is a field sequence (FIELD 2, FIELD2 3 or DUNGEON 5, admini.h AdminiSeqId)
+family e2ydir
+  values: Y_DIR_UP=1, Y_DIR_LEFT=2, Y_DIR_DOWN=3, Y_DIR_RIGHT=4
+  include: Yajima/y_misc_internal.h
+rule e2-ydir-switch
+  kind: switchexpr
+  family: e2ydir
+  switchexpr: work->exploreDirection
+  files: ^src/Yajima/y_misc\.c$
+  func: Y_Misc_UpdateFollowerExploreMode
+  evidence: the follower explore mode moves its target one cell (800 units) by the picked direction: 1 row - 1, 2 column - 1, 3 row + 1, 4 column + 1 (YFollowerDirection)
+family e2dataux
+  values: DATAUX_BATTLE_COMMAND_MEMORY_COMMAND=0x30, DATAUX_BATTLE_COMMAND_MEMORY_SKILL=0x31, DATAUX_BATTLE_COMMAND_MEMORY_ITEM=0x32, DATAUX_BATTLE_COMMAND_MEMORY_OPERATION=0x33, DATAUX_BATTLE_COMMAND_MEMORY_SUPPORT=0x34, DATAUX_SAVED_DUNGEON_FLOOR=0x35
+  include: Main/datAuxData.h
+rule e2-dataux-high
+  kind: call
+  family: e2dataux
+  calls: datGetAuxData:0, datSetAuxData:0
+  files: ^src/(Main/Battle/Cmd/bcm_main|datCalendar)\.c$
+  evidence: script integer slots: 0x30..0x34 remember the last command / skill / item / operation / support picked in the battle command menu (FLG_OPT_BATTLE_COMMAND_MEMORY, bcm_main.c reads and writes each), 0x35 is the floor clndScrCmdStartSaveWindow stores before a save and clndEnterSavedLocation / clndUpdateAigesCalendarTask restore
+family e2padbtn
+  values: HPAD_BTN_UP=0x1000, HPAD_BTN_RIGHT=0x2000, HPAD_BTN_DOWN=0x4000, HPAD_BTN_LEFT=0x8000
+  include: h_pad.h
+rule e2-padbtn-listcursor
+  kind: call
+  family: e2padbtn
+  calls: evtMenuMoveListCursor:5, evtMenuMoveListCursor:6
+  files: ^src/Event/mt_evtMenu\.c$
+  evidence: ADDED by the reviewer (keys that exist only at the new tip, after the parameter names downMask / upMask were copied): the two mask arguments of evtMenuMoveListCursor are pad edge bits and the other call sites of the same function already spell them HPAD_BTN_DOWN / UP / RIGHT / LEFT
+family e2padbits
+  values: HPAD_BTN_L2=0x1, HPAD_BTN_R2=0x2, HPAD_BTN_L1=0x4, HPAD_BTN_R1=0x8, HPAD_BTN_CIRCLE=0x20, HPAD_BTN_CROSS=0x40, HPAD_BTN_UP=0x1000, HPAD_BTN_RIGHT=0x2000, HPAD_BTN_DOWN=0x4000, HPAD_BTN_LEFT=0x8000
+  compose: yes
+  include: h_pad.h
+rule e2-vpad-input
+  kind: mask
+  family: e2padbits
+  ands: input
+  files: ^src/Kosaka/k_vpad\.c$
+  func: K_VPad_UpdateFieldEditorTask
+  evidence: ADDED by the reviewer (the proposal listed these pad masks as numeric): `input` is gPads[HPAD_PORT_1].btn.justPressed / justPressedRepeat in K_VPad_UpdateFieldEditorTask, so 0x40 / 0x20 are CROSS / CIRCLE and 0x9000 / 0x6000 / 0x0a / 0x05 the up-left, right-down, R1-R2 and L1-L2 pairs (h_pad.h HPAD_BTN_*)
+family e2unitmode
+  enum: include/Event/mt_evtIds.h EvtUnitMode
+  zero_ok: yes
+  include: Event/mt_evtIds.h
+family e2cevent
+  enum: include/Event/mt_evtIds.h EvtCustomEventKind
+  zero_ok: yes
+  include: Event/mt_evtIds.h
+rule e2-unitop-footstep
+  kind: switchexpr
+  family: e2unitmode
+  switchexpr: child->payload.op.operation
+  files: ^src/Event/mt_evtMenu\.c$
+  func: evtMenuFootstepPage
+  evidence: inside `case EVT_NODE_KIND_UNIT / EVT_NODE_KIND_PACK_UNIT` the operation byte is the UNIT child's mode (mt_evtIds.h EvtUnitMode): 1 POS CHANGE D, 4 ROT CHANGE (the footstep fields exist for the move and rotate modes)
+rule e2-unitop-footstep-commit
+  kind: switchexpr
+  family: e2unitmode
+  switchexpr: child->payload.h00368b00.operation
+  files: ^src/Event/mt_evtMain\.c$
+  func: evtMenuFootstepCommit
+  evidence: evtMenuFootstepCommit's `case EVT_NODE_KIND_UNIT / PACK_UNIT` writes the move footstep fields for mode 1 and the rotate ones for mode 4 (EvtUnitMode POS_CHANGE_D / ROT_CHANGE)
+rule e2-cevent-commit
+  kind: switchexpr
+  family: e2cevent
+  switchexpr: child->payload.h00368b00.operation
+  files: ^src/Event/mt_evtMain\.c$
+  func: evtMenuCustomEventCommit
+  evidence: inside `case EVT_NODE_KIND_C_EVENT` the operation byte is the custom event kind (EvtCustomEventKind: the retail label table HIRU SASO .. PERUKOE); the proposal's EvtUnitMode names for these four sites were a value coincidence
+family e2prio2d
+  values: KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11=0x106f
+  include: Kernel/Kwln/kwlnTask.h
+rule e2-prio-2d
+  kind: call
+  family: e2prio2d
+  calls: kwlnTaskCreateWithAutoPriority:1
+  evidence: 0x106f = 4207 = KWLN_PRIO_2D_DRAW_BEGIN (4196, the retail task name '2D Draw Begin') + 11, the base priority of 37 tasks (CalenderDraw, y_smap draw, y_boxfill, y_TimeLimit draw, the cut-in, the file setup tasks); the positional name states only the position, in the style of e4's KWLN_PRIO_ETC_DRAW_PLUS_1; GLOBAL rule: also edits Kernel/h_malloc.c, h_fileSetup.c, h_permixefc.c, Main/Battle/Result/br_root.c
+
+family e2dungeondoor
+  defines: include/Kosaka/Field/k_field.h DUNGEON_CELL_DOOR_
+  include: Kosaka/Field/k_field.h
+rule e2-dungeon-door
+  kind: mask
+  family: e2dungeondoor
+  ands: connections
+  files: ^src/Kosaka/Field/k_dungeon\.c$
+  evidence: the door bits (the high nibble) of the pattern / floor cell connections byte in k_dungeon.c: the placement code tests a pattern cell's edge side against the facing bit of the neighbour (K_FldDungeon_FindPatternPlacement, retail andi 0x40 / 0x10 / 0x80 / 0x20 in the order of the edge tests); the open bits 1 / 2 / 4 / 8 of the low nibble are not touched
+family e2p3eff
+  enum: include/Event/mt_evtIds.h EvtP3effMode
+  zero_ok: yes
+  include: Event/mt_evtIds.h
+rule e2-p3eff-mode
+  kind: cmp
+  family: e2p3eff
+  names: mode
+  recv: kindP3eff\.$
+  files: ^src/Event/(mt_evtMain|mt_evtMenu)\.c$
+  evidence: the mode byte of a P3EFF node: the retail labels CREATE / MOVE DIRECT / DELETE / ALPHA (sP3effModeNames); evtMenuChildListCommit opens the DELETE and ALPHA pages for 2 / 3 and evtMenuDrawChildRow prints the per-mode fields
+family e2healskill
+  enum: include/Yajima/y_misc_internal.h YFollowerHealSkill
+  zero_ok: yes
+  include: Yajima/y_misc_internal.h
+rule e2-heal-skill-switch
+  kind: switchexpr
+  family: e2healskill
+  switchexpr: bestSkillIndex
+  files: ^src/Yajima/y_misc\.c$
+  func: Y_Misc_ChooseFollowerHealSkill
+  evidence: bestSkillIndex is the dense index into heal[6] that Y_HEAL_CASE(0..5) fills in the order Dia, Diarama, Diarahan, Media, Mediarama, Mediarahan; the final switch lets the three group skills (3 / 4 / 5) heal every other party member

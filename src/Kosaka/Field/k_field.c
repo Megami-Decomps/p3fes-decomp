@@ -359,7 +359,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                     if (K_FldDungeon_GetScrMemory() != 0)
                     {
                         work->loadRequest = scrCreateTaskFromScriptMemory(10, K_FldDungeon_GetScrMemory(),
-                                                                          K_FldDungeon_GetScrSize(), 2);
+                                                                          K_FldDungeon_GetScrSize(), FLDDNG_PROC_FLOOR_INIT);
                     }
                     work->blockScriptRequest =
                         K_FldDungeon_RequestBlockScript(K_FldDungeon_GetCurrentFloorData()->blockId);
@@ -620,7 +620,7 @@ void K_Field_DestroyRootTask(KwlnTask* fldRootTask)
     fclMiscPruneRequests();
     H_SndFieldTeardownNoop();
     H_Snd_StopChannelFade10(4, 0);
-    if ((work->majorId == 4 && work->minorId == 10) ||
+    if ((work->majorId == FLD_MAJOR_ANSWER_DORM && work->minorId == 10) ||
         gDungeonSequenceFlag != 0)
     {
         K_FldUnit_ResetPcModelSlots();
@@ -635,13 +635,13 @@ void K_Field_DestroyRootTask(KwlnTask* fldRootTask)
     K_VPad_ReleaseFieldBuffer();
     K_Fldrc_DestroyFldPac();
     printf("next seq--------------------->%d\n", adminiGetNextSeqId());
-    if (adminiGetNextSeqId() != 2 &&
-        adminiGetNextSeqId() != 3 &&
-        adminiGetNextSeqId() != 5)
+    if (adminiGetNextSeqId() != ADMINI_SEQ_FIELD &&
+        adminiGetNextSeqId() != ADMINI_SEQ_FIELD2 &&
+        adminiGetNextSeqId() != ADMINI_SEQ_DUNGEON)
     {
         MT_Scene_Destroy();
     }
-    if ((work->majorId == 4 && work->minorId == 10) ||
+    if ((work->majorId == FLD_MAJOR_ANSWER_DORM && work->minorId == 10) ||
         gDungeonSequenceFlag != 0)
     {
         MT_Scene_Destroy();
@@ -765,7 +765,7 @@ void K_Field_RequestShutdown(void)
     KwlnTask* rootTask;
     u32 otherFlags;
 
-    resource = (ResrcModelNpc*)MT_Scene_GetResListHead(3);
+    resource = (ResrcModelNpc*)MT_Scene_GetResListHead(RESRC_TYPE_MODELNPC);
     other = MT_Scene_GetResListHead(0x0b);
     Y_TimeLimit_Stop();
     K_Scene_SetFieldResVisible(0, 1);

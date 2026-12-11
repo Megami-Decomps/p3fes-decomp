@@ -260,7 +260,7 @@ u32 K_Encount_JoinBattleTask(KwlnTask* owner, FldUnit* pc, FldUnit* ec)
         matrix->pos.z = 0.0f;
         matrix->pos.y = 0.0f;
         matrix->pos.x = 0.0f;
-        matrix->flags |= 0x20003;
+        matrix->flags |= rwMATRIXINTERNALIDENTITY | rwMATRIXTYPEORTHONORMAL;
         RwMatrixRotate(matrix, &axis, angle, rwCOMBINEPRECONCAT);
         K_FldFrame_CtlUpdateMdlMat(pc->resrc->collisCtlTask, matrix);
         if (K_Field_Get()->partyPanelTask != NULL)
@@ -305,7 +305,7 @@ u32 K_Encount_JoinBattleTask(KwlnTask* owner, FldUnit* pc, FldUnit* ec)
         matrix->pos.z = 0.0f;
         matrix->pos.y = 0.0f;
         matrix->pos.x = 0.0f;
-        matrix->flags |= 0x20003;
+        matrix->flags |= rwMATRIXINTERNALIDENTITY | rwMATRIXTYPEORTHONORMAL;
         RwMatrixRotate(matrix, &axis, angle, rwCOMBINEPRECONCAT);
         K_FldFrame_CtlUpdateMdlMat(ec->resrc->collisCtlTask, matrix);
         changed = 1;

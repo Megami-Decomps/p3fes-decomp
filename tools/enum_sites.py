@@ -253,7 +253,8 @@ def load_families():
                            "Kosaka/Field/k_majorIds.h")
     for fname, tag in (("minor_school", "FldMinorIdSchool"), ("minor_dorm", "FldMinorIdDorm"),
                        ("minor_mall", "FldMinorIdPaulowniaMall"), ("minor_strip", "FldMinorIdStripMall"),
-                       ("minor_dungeon", "FldMinorIdDungeon"), ("minor_godaigo", "FldMinorIdGodaigo")):
+                       ("minor_dungeon", "FldMinorIdDungeon"), ("minor_godaigo", "FldMinorIdGodaigo"),
+                       ("minor_block", "FldMinorIdBlock"), ("minor_abyss", "FldMinorIdAbyss")):
         f[fname] = Family(fname, parse_enum("include/Kosaka/Field/k_minorIds.h", tag), "Kosaka/Field/k_minorIds.h")
     f["pc"] = Family("pc", {k: v for k, v in parse_enum("include/pcId.h", "PcId").items() if k not in ("PC_NONE",)},
                      "pcId.h", bounds={11: "PC_MAX"})
@@ -1101,7 +1102,7 @@ rule("dungeoncell-open", "flagbits", "dungeoncellopen",
      "FieldDungeonCell::connections: the open sides of a generated floor cell (1 up / 2 left / 4 down / 8 right: the direction codes 1..4 of the follower and enemy path code map to the bits)",
      member="connections", files=r"^src/Yajima/y_(stparts|misc)\.c$")
 rule("dungeoncell-pattern", "cmp", "dungeoncellpattern", "FieldDungeonCell::patternId of a placed cell: the stairs block (8) and the exit pattern the path code refuses (4)",
-     names=["patternId"], files=r"^src/Yajima/y_(stparts|misc)\.c$")
+     names=["patternId"], files=r"^src/(Yajima/y_(stparts|misc)|Kosaka/Field/k_dungeon)\.c$")   # R5-E2: k_dungeon.c counts / tests the same cells
 
 rule("fldmajor-range", "bound", "fldmajorrange",
      "both ends of a major id range test (`majorId >= 21 && majorId <= 28`): the generated floors of the Journey's blocks / the Answer's blocks / the boss rooms. "
@@ -2431,25 +2432,36 @@ def find_switch(path, t, m, r, ident):
 
 
 MINOR_OF_MAJOR = {"FLD_MAJOR_SCHOOL": "minor_school", "FLD_MAJOR_DORM": "minor_dorm", "FLD_MAJOR_PAULOWNIA_MALL": "minor_mall",
-                  "FLD_MAJOR_STRIP_MALL": "minor_strip", "FLD_MAJOR_DUNGEON": "minor_dungeon", "FLD_MAJOR_GODAIGO": "minor_godaigo"}
+                  "FLD_MAJOR_STRIP_MALL": "minor_strip", "FLD_MAJOR_DUNGEON": "minor_dungeon", "FLD_MAJOR_GODAIGO": "minor_godaigo",
+                  # R5-E2: the Tartarus block majors share one minor enum (0 generated, 50..53 fixed floors); the Answer's mall reuses the mall minors
+                  "FLD_MAJOR_THEBEL": "minor_block", "FLD_MAJOR_ARQA": "minor_block", "FLD_MAJOR_YABBASHAH": "minor_block",
+                  "FLD_MAJOR_TZIAH": "minor_block", "FLD_MAJOR_HARABAH": "minor_block", "FLD_MAJOR_ADAMAH": "minor_block",
+                  "FLD_MAJOR_JOURNEY_BLOCK_7": "minor_block", "FLD_MAJOR_ANSWER_BLOCK_1": "minor_block",
+                  "FLD_MAJOR_ANSWER_BLOCK_2": "minor_block", "FLD_MAJOR_ANSWER_BLOCK_3": "minor_block",
+                  "FLD_MAJOR_ANSWER_BLOCK_4": "minor_block", "FLD_MAJOR_ANSWER_BLOCK_5": "minor_block",
+                  "FLD_MAJOR_ANSWER_BLOCK_6": "minor_block", "FLD_MAJOR_ANSWER_BLOCK_7": "minor_block",
+                  "FLD_MAJOR_ABYSS_OF_TIME": "minor_abyss", "FLD_MAJOR_ANSWER_PAULOWNIA_MALL": "minor_mall"}
 
 
 def find_pairminor(path, t, m, rules):
-    """`majorId == FLD_MAJOR_X && minorId == N` (either order): N is a minor id of that major's field list."""
+    """`majorId == FLD_MAJOR_X && minorId == N` (either order): N is a minor id of that major's field list. The negated form
+    `majorId != FLD_MAJOR_X || minorId != N` is the same pair (a scene that is not in room N of field X)."""
     for r in rules:
         if r["kind"] != "pairminor":
             continue
         L = r"(0[xX][0-9a-fA-F]+|\d+)(?![\w.])"
-        maj = r"(?:\w+(?:\[[^\]]*\])?(?:->|\.))*(?:majorId|fldMajorId)\s*==\s*(FLD_MAJOR_\w+)"
-        mino = r"(?:\w+(?:\[[^\]]*\])?(?:->|\.))*(?:minorId|fldMinorId)\s*==\s*" + L
-        for mm in re.finditer(maj + r"\s*&&\s*" + mino, m):
-            fam = MINOR_OF_MAJOR.get(mm.group(1))
-            if fam:
-                yield dict(r, family=fam), mm.start(2), mm.end(2), mm.group(2)
-        for mm in re.finditer(r"(?:\w+(?:\[[^\]]*\])?(?:->|\.))*(?:minorId|fldMinorId)\s*==\s*" + L + r"\s*&&\s*" + maj, m):
-            fam = MINOR_OF_MAJOR.get(mm.group(2))
-            if fam:
-                yield dict(r, family=fam), mm.start(1), mm.end(1), mm.group(1)
+        for op, join in (("==", r"&&"), ("!=", r"\|\|")):
+            # R5-E2: the field helpers copy the major id into a local `major` / `mapMajor` / `fldMajor` (K_FldEvent_AreOrdersAllowed, the NPC talk code)
+            maj = r"(?<!\w)(?:\w+(?:\[[^\]]*\])?(?:->|\.))*(?:majorId|fldMajorId|major|mapMajor|fldMajor)\s*" + op + r"\s*(FLD_MAJOR_\w+)"
+            mino = r"(?:\w+(?:\[[^\]]*\])?(?:->|\.))*(?:minorId|fldMinorId)\s*" + op + r"\s*" + L
+            for mm in re.finditer(maj + r"\s*" + join + r"\s*" + mino, m):
+                fam = MINOR_OF_MAJOR.get(mm.group(1))
+                if fam:
+                    yield dict(r, family=fam), mm.start(2), mm.end(2), mm.group(2)
+            for mm in re.finditer(r"(?:\w+(?:\[[^\]]*\])?(?:->|\.))*(?:minorId|fldMinorId)\s*" + op + r"\s*" + L + r"\s*" + join + r"\s*" + maj, m):
+                fam = MINOR_OF_MAJOR.get(mm.group(2))
+                if fam:
+                    yield dict(r, family=fam), mm.start(1), mm.end(1), mm.group(1)
 
 
 def find_ladder(path, t, m, rules):
@@ -2807,7 +2819,7 @@ FAMILY_INCLUDE = {"evtnode": EVT_IDS, "evtunitmode": EVT_IDS, "evtcevent": EVT_I
                   "aiaction": "GameIds/aiActionWords.h", "sociallink": "GameIds/socialLinkIds.h", "aipick": "GameIds/aiPickIds.h", "btlcommand": "GameIds/btlCommandIds.h", "encount": "GameIds/encountIds.h",
                   "skillcost": "Battle/btlSkillData.h", "skilltype": "Battle/btlSkillData.h", "skillclass": "Battle/btlSkillData.h", "skilleffect": "Battle/btlSkillData.h", "equipeffect": "GameIds/equipEffectIds.h", "elementmask": "GameIds/elementIds.h", "minor_school": "Kosaka/Field/k_minorIds.h", "minor_dorm": "Kosaka/Field/k_minorIds.h",
                   "minor_mall": "Kosaka/Field/k_minorIds.h", "minor_strip": "Kosaka/Field/k_minorIds.h",
-                  "minor_dungeon": "Kosaka/Field/k_minorIds.h", "minor_godaigo": "Kosaka/Field/k_minorIds.h", "hitoutcome": "GameIds/hitIds.h", "hitkind": "GameIds/hitIds.h", "flag": "g_flags.h", "aicond": "GameIds/aiConditionIds.h", "fldmajor": "Kosaka/Field/k_majorIds.h", "genus": "Main/Battle/Data/datUnit.h", "aitactic": "GameIds/aiTactic.h", "equiptype": "GameIds/equipTypes.h",
+                  "minor_dungeon": "Kosaka/Field/k_minorIds.h", "minor_godaigo": "Kosaka/Field/k_minorIds.h", "minor_block": "Kosaka/Field/k_minorIds.h", "minor_abyss": "Kosaka/Field/k_minorIds.h", "hitoutcome": "GameIds/hitIds.h", "hitkind": "GameIds/hitIds.h", "flag": "g_flags.h", "aicond": "GameIds/aiConditionIds.h", "fldmajor": "Kosaka/Field/k_majorIds.h", "genus": "Main/Battle/Data/datUnit.h", "aitactic": "GameIds/aiTactic.h", "equiptype": "GameIds/equipTypes.h",
                   "weapontype": "GameIds/equipTypes.h", "caltime": "datCalendar.h", "calmonth": "datCalendar.h",
                   "calday": "datCalendar.h", "pc": "pcId.h", "actionstate": "Battle/btlAction.h", "btlstate": "Battle/btlMain.h", "camstate": "Battle/btlCamera.h",
                   "pc": "pcId.h", "skill": "GameIds/skillIds.h", "persona": "GameIds/personaIds.h", "char": "GameIds/charIds.h",
@@ -2971,6 +2983,9 @@ def check_rows(rows, files=None, census=None):
     rules_of = collections.defaultdict(list)
     for r in RULES:
         rules_of[r["family"]].append(r["name"])
+        if r["kind"] == "pairminor":         # the minor id families are picked per major by the pair rule (MINOR_OF_MAJOR), not by a family of their own
+            for minor_family in sorted(set(MINOR_OF_MAJOR.values())):
+                rules_of[minor_family].append(r["name"])
     results, need_scan = [], collections.defaultdict(set)
     for row in rows:
         res = dict(row, status="ok", detail="", family=None, rules=[])

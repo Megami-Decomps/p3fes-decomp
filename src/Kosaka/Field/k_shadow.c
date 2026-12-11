@@ -60,8 +60,6 @@ typedef struct FldShadowRenderTex
     RwV3d projectionAxis;  // 0x80
 } FldShadowRenderTex;
 
-#define FLDSHADOW_RESOURCE_FLAGS_DRAW 0x00000002
-#define FLDSHADOW_RESOURCE_FLAGS_MATRIX 0x80000000
 #define FLDSHADOW_MODEL_FLAGS_SHADOWPASS 0x0004
 
 /* Shadow-pass bookkeeping shared with the Kosaka scene pipe. */
@@ -418,7 +416,7 @@ void* K_FldShadow_UpdateShadowMapTask(KwlnTask* fldShadowMapTask)
 
             while (character != NULL)
             {
-                if ((character->base.flags & FLDSHADOW_RESOURCE_FLAGS_DRAW) != 0)
+                if ((character->base.flags & RESRC_FLAG_VISIBLE) != 0)
                 {
                     shadow = (FldShadowRenderTex*)character->renderTexShadowTask->workData;
                     if (shadow->mode == 1)
@@ -428,7 +426,7 @@ void* K_FldShadow_UpdateShadowMapTask(KwlnTask* fldShadowMapTask)
                         if (shadow->state > 0)
                         {
                             characterPosition = mdlGetMatrix(character->mdl)->pos;
-                            if ((character->base.flags & FLDSHADOW_RESOURCE_FLAGS_MATRIX) != 0)
+                            if ((character->base.flags & RESRC_FLAG_CUSTOM_LIGHT) != 0)
                             {
                                 RwMatrixTolerance tolerance;
 
@@ -564,7 +562,7 @@ void* K_FldShadow_UpdateShadowMapTask(KwlnTask* fldShadowMapTask)
 
             while (npc != NULL)
             {
-                if ((npc->base.flags & FLDSHADOW_RESOURCE_FLAGS_DRAW) != 0)
+                if ((npc->base.flags & RESRC_FLAG_VISIBLE) != 0)
                 {
                     shadow = (FldShadowRenderTex*)npc->renderTexShadowTask->workData;
                     if (shadow->mode == 1)
@@ -574,7 +572,7 @@ void* K_FldShadow_UpdateShadowMapTask(KwlnTask* fldShadowMapTask)
                         if (shadow->state > 0)
                         {
                             npcPosition = mdlGetMatrix(npc->mdl)->pos;
-                            if ((npc->base.flags & FLDSHADOW_RESOURCE_FLAGS_MATRIX) != 0)
+                            if ((npc->base.flags & RESRC_FLAG_CUSTOM_LIGHT) != 0)
                             {
                                 RwMatrixTolerance tolerance;
 

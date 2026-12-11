@@ -396,7 +396,7 @@ EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSour
             source->pm2Section05 = pm2->image + section->offset;
             source->pm2Section05Count = source->headerRecords[index].count;
             break;
-        case EVT_PM2_SECTION_PATH_BLOCKS:
+        case EVT_PM2_SECTION_SLIGHT_BLOCKS:
             source->pathBlocks = (EvtBlock30*)(pm2->image + section->offset);
             source->countC0 = source->headerRecords[index].count;
             break;
@@ -450,17 +450,17 @@ EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSour
             break;
         }
     }
-    source->times->options |= 8;
+    source->times->options |= EVT_SCENE_OPTION_MESSAGE_WINDOW;
     if (source->times != NULL) {
         if (source->message != NULL && source->count50 > 0) {
-            if ((source->times->options & 2) != 0) {
+            if ((source->times->options & EVT_SCENE_OPTION_MESSAGE_TYPE) != 0) {
                 evtMessageWindowOpenType2(messageWindow, source->message);
-                if ((source->times->options & 8) != 0) {
+                if ((source->times->options & EVT_SCENE_OPTION_MESSAGE_WINDOW) != 0) {
                     fclMiscCreatePopupWindow(source->message);
                 }
             } else {
                 evtMessageWindowOpenType0(messageWindow, source->message);
-                if ((source->times->options & 8) != 0) {
+                if ((source->times->options & EVT_SCENE_OPTION_MESSAGE_WINDOW) != 0) {
                     fclMiscCreatePopupWindow(source->message);
                 }
             }
@@ -507,7 +507,7 @@ void evtSceneSourceRelease(EvtSceneSource* source, EvtMessageWindow* messageWind
         isOpen = evtMessageWindowIsOpen(messageWindow);
         if (isOpen == 1) {
             evtMessageWindowClose(messageWindow);
-            if ((source->times->options & 8) != 0) {
+            if ((source->times->options & EVT_SCENE_OPTION_MESSAGE_WINDOW) != 0) {
                 fclDestroyMessage();
             }
         }

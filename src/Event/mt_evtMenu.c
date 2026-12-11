@@ -17,6 +17,7 @@
 #include "Graphics/Model/mdlEffect.h"
 #include "Event/mt_evtIds.h"
 #include "Event/mt_evtMenuIds.h"
+#include "Scene/resrcManager.h"
 /* The effect-preview start (mt_misc.c: work, two page values) stays unprototyped here: retail rereads both page values for the call, which a
  * prototyped call does not (measured: 20 edit instructions in evtMenuEditWindowPage with the prototype). */
 void mtMiscRequestDebugQuad();
@@ -1203,8 +1204,8 @@ s32 evtMenuSlightTargetPage(s32 column, s32 row, EvtEventWork* menu)
     if (count + 3 < 15) {
         visibleItems = count + 3;
     }
-    evtMenuMoveListCursor(&menu->listTop, &menu->cursorRow, count + 3, visibleItems, 0, 0x4000, 0x1000);
-    evtMenuMoveListCursor(NULL, NULL, 1, 1, 0, 0x2000, 0x8000);
+    evtMenuMoveListCursor(&menu->listTop, &menu->cursorRow, count + 3, visibleItems, 0, HPAD_BTN_DOWN, HPAD_BTN_UP);
+    evtMenuMoveListCursor(NULL, NULL, 1, 1, 0, HPAD_BTN_RIGHT, HPAD_BTN_LEFT);
     if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
         result = 1;
     } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
@@ -2202,7 +2203,7 @@ s32 evtMenuEditWindowPage(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
         }
         if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_L3) {
             printf("pad l3 nyuuryoku\n");
-            if ((kind == EVT_NODE_KIND_P3EFF && child->payload.kindP3eff.mode == 0 && child->payload.kindP3eff.byte03P3eff == 1) ||
+            if ((kind == EVT_NODE_KIND_P3EFF && child->payload.kindP3eff.mode == EVT_P3EFF_CREATE && child->payload.kindP3eff.byte03P3eff == 1) ||
                 kind == EVT_NODE_KIND_UNIT || kind == EVT_NODE_KIND_PACK_UNIT) {
                 evtMainToggleCameraMode(menu);
             }
@@ -2414,7 +2415,7 @@ void evtMenuResourcePickDrawRow(s32 column, s32 row, u32 index, EvtEventWork* me
     manager = MT_Scene_GetResManager();
     if (manager != 0) {
       if (menu->listTop + menu->cursorRow == 0) {
-        if (menu->listResType == 10) {
+        if (menu->listResType == RESRC_TYPE_MODELFLD) {
           if (menu->colorHandle != 0) {
             mdlSetColor(menu->colorHandle,&menu->packedColor);
             menu->colorHandle = 0;
@@ -2432,7 +2433,7 @@ void evtMenuResourcePickDrawRow(s32 column, s32 row, u32 index, EvtEventWork* me
                res = (EvtMenuResource *)res->base.next) {
             count = count + 1;
             if ((count == menu->listTop + menu->cursorRow) && (res != NULL)) {
-              if (menu->listResType == 10) {
+              if (menu->listResType == RESRC_TYPE_MODELFLD) {
                 packColor = sEvtResPickModelFlashColor;
                 handle = menu->colorHandle;
                 if (handle != res->handle.model) {
@@ -2503,8 +2504,8 @@ s32 evtMenuResourcePickPage(s32 column, s32 row, EvtEventWork* menu)
     }
     evtMenuFlyCameraStep(menu);
     itemCount = resourceCount + 1;
-    evtMenuMoveListCursor(&menu->listTop, &menu->cursorRow, itemCount, maxVisible, 0, 0x4000, 0x1000);
-    evtMenuMoveListCursor(NULL, NULL, 1, 1, 0, 0x2000, 0x8000);
+    evtMenuMoveListCursor(&menu->listTop, &menu->cursorRow, itemCount, maxVisible, 0, HPAD_BTN_DOWN, HPAD_BTN_UP);
+    evtMenuMoveListCursor(NULL, NULL, 1, 1, 0, HPAD_BTN_RIGHT, HPAD_BTN_LEFT);
     if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
         result = 1;
     } else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
@@ -2512,7 +2513,7 @@ s32 evtMenuResourcePickPage(s32 column, s32 row, EvtEventWork* menu)
     } else {
         result = 0;
     }
-    if ((result == -1 || result == 1) && menu->listResType == 10 && menu->colorHandle != 0) {
+    if ((result == -1 || result == 1) && menu->listResType == RESRC_TYPE_MODELFLD && menu->colorHandle != 0) {
         mdlSetColor(menu->colorHandle, &menu->packedColor);
         menu->colorHandle = 0;
     }
@@ -3720,16 +3721,16 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
     }
     case EVT_FIELD_EFFECT:
       switch (child->payload.kindP3eff.mode) {
-      case 0:
+      case EVT_P3EFF_CREATE:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "B%d EFF=%d", child->payload.kindP3eff.byte01P3eff, child->payload.kindP3eff.byte02P3eff);
         break;
-      case 1:
+      case EVT_P3EFF_MOVE_DIRECT:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "B%d L%d", child->payload.kindP3eff.byte01P3eff, child->payload.kindP3eff.half02P3eff);
         break;
-      case 2:
+      case EVT_P3EFF_DELETE:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "B%d", child->payload.kindP3eff.byte01P3eff);
         break;
-      case 3:
+      case EVT_P3EFF_ALPHA:
         evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "B%d L%d A%d", child->payload.kindP3eff.byte01P3eff, child->payload.kindP3eff.half04P3eff, child->payload.kindP3eff.ubyte02P3eff);
         break;
       }
@@ -4401,8 +4402,8 @@ u32 evtMenuChoicePage(int column,int row,EvtEventWork *menu)
   }
   evtMenuMoveListCursor(0,&menu->choiceCursor,
                menu->itemCount,
-               menu->itemCount,0,0x4000,0x1000);
-  evtMenuMoveListCursor(0,0,1,1,0,0x2000,0x8000);
+               menu->itemCount,0,HPAD_BTN_DOWN,HPAD_BTN_UP);
+  evtMenuMoveListCursor(0,0,1,1,0,HPAD_BTN_RIGHT,HPAD_BTN_LEFT);
   buttons = gPads[HPAD_PORT_1].btn.justPressed;
   if ((buttons & 0x40) != 0) {
     return 1;
@@ -4486,7 +4487,7 @@ void evtMenuProjectDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu)
       }
     }
     else if (index == 0xe) {
-      if ((menu->sceneInfo.options & 1) != 0) {
+      if ((menu->sceneInfo.options & EVT_SCENE_OPTION_VOICE_FILE_LOAD) != 0) {
         depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 0xb) * 0xc, y, depth, style, "(TRUE)");
       }
@@ -4496,7 +4497,7 @@ void evtMenuProjectDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu)
       }
     }
     else if (index == 0x10) {
-      if ((menu->sceneInfo.options & 4) != 0) {
+      if ((menu->sceneInfo.options & EVT_SCENE_OPTION_BATTLE_BLUR) != 0) {
         depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 0xc) * 0xc, y, depth, style, "(TRUE)");
       }
@@ -4519,8 +4520,8 @@ u32 evtMenuProjectPage(int column,int row,EvtEventWork *menu)
     return 0;
   }
   else {
-    evtMenuMoveListCursor(0,&menu->projectCursor,0x11,0x11,0,0x4000,0x1000);
-    evtMenuMoveListCursor(0,0,1,1,0,0x2000,0x8000);
+    evtMenuMoveListCursor(0,&menu->projectCursor,0x11,0x11,0,HPAD_BTN_DOWN,HPAD_BTN_UP);
+    evtMenuMoveListCursor(0,0,1,1,0,HPAD_BTN_RIGHT,HPAD_BTN_LEFT);
 
     if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
       return 1;
@@ -4850,8 +4851,8 @@ s32 evtMenuControlCameraPage(s32 column, s32 row, EvtEventWork* work)
         if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) {
             if (resource == NULL) {
                 resource = MT_Scene_GetResListHead(resType);
-                if (resType == 3 && resource == NULL) {
-                    resource = MT_Scene_GetResListHead(1);
+                if (resType == RESRC_TYPE_MODELNPC && resource == NULL) {
+                    resource = MT_Scene_GetResListHead(RESRC_TYPE_MODELCHAR);
                 }
             }
             else {
@@ -4860,8 +4861,8 @@ s32 evtMenuControlCameraPage(s32 column, s32 row, EvtEventWork* work)
                  * variable fold them into a single jump (18 edits). */
                 next = resource->next;
                 if (next == NULL) {
-                    if (resType == 3) {
-                        resource = MT_Scene_GetResListHead(1);
+                    if (resType == RESRC_TYPE_MODELNPC) {
+                        resource = MT_Scene_GetResListHead(RESRC_TYPE_MODELCHAR);
                         printf("sentou model pointer\n");
                     }
                     else {
@@ -4875,7 +4876,7 @@ s32 evtMenuControlCameraPage(s32 column, s32 row, EvtEventWork* work)
         }
         else if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT) {
             if (resource == NULL) {
-                if (resType == 3) {
+                if (resType == RESRC_TYPE_MODELNPC) {
                     resource = MT_Scene_GetResTail(1);
                     if (resource == NULL) {
                         resource = MT_Scene_GetResTail(3);
@@ -4887,7 +4888,7 @@ s32 evtMenuControlCameraPage(s32 column, s32 row, EvtEventWork* work)
             }
             else {
                 resource = resource->prev;
-                if (resource == NULL && resType == 1) {
+                if (resource == NULL && resType == RESRC_TYPE_MODELCHAR) {
                     resource = MT_Scene_GetResTail(3);
                 }
             }
@@ -5092,7 +5093,7 @@ s32 evtMenuRotChangePage(s32 column, s32 row, EvtEventWork *work)
     mtMiscRequestDebugAxes(150.0f, work, &matrix);
     work->value16c = evtClampAdd(work->value16c, change, work->lowerBound, work->upperBound);
     MT_Scene_ApplyResTransform(resource, NULL, &resource->rotation, NULL);
-    if (RESRC_GET_TYPE(resource->resTypeId) == RESRC_TYPE_07) {
+    if (RESRC_GET_TYPE(resource->resTypeId) == RESRC_TYPE_CAMERA) {
         mtMiscRequestEffectAtPosition(20.0f, work, &resource->position);
     } else {
         mtMiscRequestEffectAtPosition(50.0f, work, &resource->position);
@@ -8742,10 +8743,10 @@ s32 evtMenuFootstepPage(s32 column, s32 row, EvtEventWork* menu)
         case EVT_NODE_KIND_UNIT:
         case EVT_NODE_KIND_PACK_UNIT:
             switch (child->payload.op.operation) {
-            case 1:
+            case EVT_UNIT_MODE_POS_CHANGE_D:
                 menu->selectedField = 6;
                 break;
-            case 4:
+            case EVT_UNIT_MODE_ROT_CHANGE:
                 menu->selectedField = 3;
                 break;
             }
@@ -8758,10 +8759,10 @@ s32 evtMenuFootstepPage(s32 column, s32 row, EvtEventWork* menu)
         case EVT_NODE_KIND_UNIT:
         case EVT_NODE_KIND_PACK_UNIT:
             switch (child->payload.op.operation) {
-            case 1:
+            case EVT_UNIT_MODE_POS_CHANGE_D:
                 menu->selectedField = 6;
                 break;
-            case 4:
+            case EVT_UNIT_MODE_ROT_CHANGE:
                 menu->selectedField = 3;
                 break;
             }
@@ -9395,7 +9396,7 @@ u32 evtMenuOpenUnitPickWindow(EvtEventWork* menu, u16 selectedId, u32 value)
     field = (u32*)FUN_001a41b0(window, 0);
     *field = value;
     sResPickCount = 0;
-    res = MT_Scene_GetResListHead(3);
+    res = MT_Scene_GetResListHead(RESRC_TYPE_MODELNPC);
     while (res != NULL) {
         if (sResPickCount >= 0x1e) {
             break;
@@ -9404,7 +9405,7 @@ u32 evtMenuOpenUnitPickWindow(EvtEventWork* menu, u16 selectedId, u32 value)
         sResPickCount++;
         res = res->next;
     }
-    res = MT_Scene_GetResListHead(1);
+    res = MT_Scene_GetResListHead(RESRC_TYPE_MODELCHAR);
     while (res != NULL) {
         if (sResPickCount >= 0x1e) {
             break;

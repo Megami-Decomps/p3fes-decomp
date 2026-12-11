@@ -120,7 +120,7 @@ static void* hmallocCreateHonpenFileSetupTask(void)
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(NULL, 0x106f, "HonpenFileSetup", hmallocUpdateHonpenFileSetupTask, hmallocDestroyHonpenFileSetupTask, work);
+    task = kwlnTaskCreateWithAutoPriority(NULL, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "HonpenFileSetup", hmallocUpdateHonpenFileSetupTask, hmallocDestroyHonpenFileSetupTask, work);
     if (task == NULL)
     {
         return NULL;
@@ -175,7 +175,7 @@ static void* hmallocCreateGojitudanFileSetupTask(void)
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(NULL, 0x106f, "GojitudanFileSetup", hmallocUpdateGojitudanFileSetupTask, hmallocDestroyGojitudanFileSetupTask, work);
+    task = kwlnTaskCreateWithAutoPriority(NULL, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "GojitudanFileSetup", hmallocUpdateGojitudanFileSetupTask, hmallocDestroyGojitudanFileSetupTask, work);
     if (task == NULL)
     {
         return NULL;
@@ -218,7 +218,7 @@ static void* hmallocUpdateChoiceDataFileSetupTask(KwlnTask* task)
                         else
                         {
                             created = kwlnTaskCreateWithAutoPriority(
-                                NULL, 0x106f, "HonpenFileSetup",
+                                NULL, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "HonpenFileSetup",
                                 hmallocUpdateHonpenFileSetupTask,
                                 hmallocDestroyHonpenFileSetupTask, workMemory);
                             if (created == NULL)
@@ -241,7 +241,7 @@ static void* hmallocUpdateChoiceDataFileSetupTask(KwlnTask* task)
                         else
                         {
                             created = kwlnTaskCreateWithAutoPriority(
-                                NULL, 0x106f, "GojitudanFileSetup",
+                                NULL, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "GojitudanFileSetup",
                                 hmallocUpdateGojitudanFileSetupTask,
                                 hmallocDestroyGojitudanFileSetupTask, workMemory);
                             if (created == NULL)
@@ -304,7 +304,7 @@ void* hmallocCreateChoiceDataFileSetupTask(void)
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(NULL, 0x106f, "ChoiceDataFileSetup", hmallocUpdateChoiceDataFileSetupTask, hmallocDestroyChoiceDataFileSetupTask, work);
+    task = kwlnTaskCreateWithAutoPriority(NULL, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "ChoiceDataFileSetup", hmallocUpdateChoiceDataFileSetupTask, hmallocDestroyChoiceDataFileSetupTask, work);
     if (task == NULL)
     {
         return NULL;
@@ -470,7 +470,7 @@ static s32 hmallocCmdStartCarryOverImport(void)
     else
     {
         task = kwlnTaskCreateWithAutoPriority(
-            NULL, 0x106f, "HikitugiDataProc",
+            NULL, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "HikitugiDataProc",
             hmallocUpdateHikitugiDataProcTask,
             hmallocDestroyHikitugiDataProcTask, work);
         if (task == NULL)
@@ -670,7 +670,7 @@ static void* hmallocCreateTstDvdChkDrawTask(void* parent)
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "H_TstDvdChkDraw", hmallocUpdateTstDvdChkDrawTask, hmallocDestroyTstDvdChkDrawTask, work);
+    task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "H_TstDvdChkDraw", hmallocUpdateTstDvdChkDrawTask, hmallocDestroyTstDvdChkDrawTask, work);
     if (task == NULL)
     {
         return NULL;

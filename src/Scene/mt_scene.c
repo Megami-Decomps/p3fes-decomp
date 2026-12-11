@@ -112,8 +112,8 @@ void MT_Scene_SetFieldVariant(s16 variant)
             K_Field_Get()->rcLoadState = wait;
             return;
         }
-        for (res = MT_Scene_GetResListHead(3); res != NULL; res = res->next) {
-            res->flags |= 2;
+        for (res = MT_Scene_GetResListHead(RESRC_TYPE_MODELNPC); res != NULL; res = res->next) {
+            res->flags |= RESRC_FLAG_VISIBLE;
         }
         return;
     }
@@ -627,7 +627,7 @@ u16 MT_Scene_CreateResType11(u16 resId, void* handle)
         else
         {
             res->handle = handle;
-            res->base.flags |= 8;
+            res->base.flags |= RESRC_FLAG_DIRTY;
         }
     }
 
@@ -661,7 +661,7 @@ u16 MT_Scene_CreateResFld(u16 resId, FldrcRes* data)
         else
         {
             res->fieldData = data;
-            res->base.flags |= 8;
+            res->base.flags |= RESRC_FLAG_DIRTY;
         }
     }
 
@@ -696,7 +696,7 @@ u16 MT_Scene_CreateResFldHit(u16 resId, RwV3d* center, f32 extentX, f32 extentY,
             res->extent[2] = extentZ;
             res->color = color;
             Vpad_BuildRotatedQuad(res->vertices, center, extentX, extentY, extentZ);
-            res->base.flags |= 8;
+            res->base.flags |= RESRC_FLAG_DIRTY;
         }
     }
     return resTypeId;
@@ -730,7 +730,7 @@ u16 MT_Scene_CreateResType21(u16 resId, RwV3d* center, f32 extentX, f32 extentY,
             res->extent[2] = extentZ;
             res->color = color;
             Vpad_BuildRotatedQuad(res->vertices, center, extentX, extentY, extentZ);
-            res->base.flags |= 8;
+            res->base.flags |= RESRC_FLAG_DIRTY;
         }
     }
     return resTypeId;
@@ -752,7 +752,7 @@ u16 MT_Scene_CreateResType14(u32 resId, RwV3d* vec, f32 value)
     }
     ((ResrcVecParam*)res)->vec100 = *vec;
     ((ResrcVecParam*)res)->value10c = value;
-    res->flags |= 8;
+    res->flags |= RESRC_FLAG_DIRTY;
     return resTypeId;
 }
 // FUN_003B6B90
@@ -772,7 +772,7 @@ u16 MT_Scene_CreateResType15(u16 resId, RwV3d* vec, f32 value)
     }
     ((ResrcVecParam*)res)->vec100 = *vec;
     ((ResrcVecParam*)res)->value10c = value;
-    res->flags |= 8;
+    res->flags |= RESRC_FLAG_DIRTY;
     return resTypeId;
 }
  
@@ -795,7 +795,7 @@ u16 MT_Scene_CreateResType16(u16 resId, RwV3d* vec, f32 value)
     }
     ((ResrcVecParam*)res)->vec100 = *vec;
     ((ResrcVecParam*)res)->value10c = value;
-    res->flags |= 8;
+    res->flags |= RESRC_FLAG_DIRTY;
     return resTypeId;
 }
 // FUN_003B6D10
@@ -815,7 +815,7 @@ u16 MT_Scene_CreateResType17(u16 resId, RwV3d* vec, f32 value)
     }
     ((ResrcVecParam*)res)->vec100 = *vec;
     ((ResrcVecParam*)res)->value10c = value;
-    res->flags |= 8;
+    res->flags |= RESRC_FLAG_DIRTY;
     return resTypeId;
 }
 // FUN_003B6DD0
@@ -835,7 +835,7 @@ u16 MT_Scene_CreateResType18(u32 resId, RwV3d* vec, f32 value)
     }
     ((ResrcVecParam*)res)->vec100 = *vec;
     ((ResrcVecParam*)res)->value10c = value;
-    res->flags |= 8;
+    res->flags |= RESRC_FLAG_DIRTY;
     return resTypeId;
 }
 // FUN_003B6E90
@@ -855,7 +855,7 @@ u16 MT_Scene_CreateResType19(u32 resId, RwV3d* vec, f32 value)
     }
     ((ResrcVecParam*)res)->vec100 = *vec;
     ((ResrcVecParam*)res)->value10c = value;
-    res->flags |= 8;
+    res->flags |= RESRC_FLAG_DIRTY;
     return resTypeId;
 }
 /* Creates a type-20 resource with the given id: stores the state, a scalar, a copy of the field matrix, a vector and two further values, and sets
@@ -884,7 +884,7 @@ u16 MT_Scene_CreateResType20(u32 resId, u32 state, f32 value, RwMatrix* matrix, 
     res->vec10c = *vec;
     res->value118 = value118;
     res->value11c = value11c;
-    res->base.flags |= 8;
+    res->base.flags |= RESRC_FLAG_DIRTY;
     return resTypeId;
 }
 /* Measured W389: opt_loop_invariants on, with/without nd 100/98, object 972/972 (window 976). */
@@ -992,7 +992,7 @@ void MT_Scene_DestroyRes(u16 resTypeId)
                 }
                 break;
             }
-            case RESRC_TYPE_07:
+            case RESRC_TYPE_CAMERA:
             case RESRC_TYPE_08:
             case RESRC_TYPE_09:
                 break;
@@ -1079,7 +1079,7 @@ void MT_Scene_ApplyResTransform(Resrc *res, RwV3d *position, RwV3d *rotation, Rw
         scale = res->scale;
         resourceType = RESRC_GET_TYPE(res->resTypeId);
         switch (resourceType) {
-        case 1:
+        case RESRC_TYPE_MODELCHAR:
             model = ((ResrcModelChar *)res)->mdl;
             if (model == NULL) {
                 printf(sMdlHandleNotFoundMessage);
@@ -1091,7 +1091,7 @@ void MT_Scene_ApplyResTransform(Resrc *res, RwV3d *position, RwV3d *rotation, Rw
             mdlScale(model, &scale, rwCOMBINEPOSTCONCAT);
             mdlTranslate(model, &res->position, rwCOMBINEPOSTCONCAT);
             return;
-        case 2:
+        case RESRC_TYPE_MODELUNK:
             model = ((ResrcModelUnk *)res)->mdl;
             if (model == NULL) {
                 printf(sMdlHandleNotFoundMessage);
@@ -1103,7 +1103,7 @@ void MT_Scene_ApplyResTransform(Resrc *res, RwV3d *position, RwV3d *rotation, Rw
             mdlScale(model, &scale, rwCOMBINEPOSTCONCAT);
             mdlTranslate(model, &res->position, rwCOMBINEPOSTCONCAT);
             return;
-        case 3:
+        case RESRC_TYPE_MODELNPC:
             model = ((ResrcModelNpc *)res)->mdl;
             if (model == NULL) {
                 printf(sMdlHandleNotFoundMessage);
@@ -1126,7 +1126,7 @@ void MT_Scene_ApplyResTransform(Resrc *res, RwV3d *position, RwV3d *rotation, Rw
                 mdlEffectSetMatrixPose(effect->handle, &matrix);
             }
             return;
-        case 10:
+        case RESRC_TYPE_MODELFLD:
             model = ((ResrcModelFld *)res)->mdl;
             if (model == NULL) {
                 printf(sMdlHandleNotFoundMessage);
@@ -1364,11 +1364,11 @@ u32 MT_Scene_SetResPaused(Resrc* res, int enabled)
 
     if (enabled == 1)
     {
-        res->flags |= 8;
+        res->flags |= RESRC_FLAG_DIRTY;
     }
     else
     {
-        res->flags &= ~8;
+        res->flags &= ~RESRC_FLAG_DIRTY;
     }
 
     return 1;
@@ -1392,11 +1392,11 @@ u32 MT_Scene_SetResPausedById(u16 resTypeId, int enabled)
     {
         if (enabled == 1)
         {
-            res->flags |= 8;
+            res->flags |= RESRC_FLAG_DIRTY;
         }
         else
         {
-            res->flags &= ~8;
+            res->flags &= ~RESRC_FLAG_DIRTY;
         }
 
         return 1;
@@ -1410,7 +1410,7 @@ s32 MT_Scene_IsResEnabled(Resrc* res)
         return 0;
     }
 
-    return (res->flags & 8) != 0;
+    return (res->flags & RESRC_FLAG_DIRTY) != 0;
 }
 // FUN_003B83D0
 void MT_Scene_SkipAllResFrames(u32 frames)
@@ -1423,7 +1423,7 @@ void MT_Scene_SkipAllResFrames(u32 frames)
         for (currRes = MT_Scene_GetResListHead(i); currRes != NULL; currRes = currRes->next) {
             res = MT_Scene_GetRes(currRes->resTypeId);
             if ((res != NULL) && (res != NULL)) {
-                res->flags |= 0x20;
+                res->flags |= RESRC_FLAG_SKIP;
                 res->skipFrames = frames;
             }
         }
@@ -1522,8 +1522,8 @@ u8 MT_Scene_BeginResMove(Resrc* res, RwV3d* target, f32 speed)
     if (res == NULL) {
         return 0;
     }
-    res->flags |= 1;
-    res->flags &= ~0x40;
+    res->flags |= RESRC_FLAG_MOVING;
+    res->flags &= ~RESRC_FLAG_PATH_LOOP;
     res->moveFrom = res->position;
     res->moveTo = *target;
     res->moveSpeed = speed;
@@ -1548,8 +1548,8 @@ u32 MT_Scene_BeginResMoveById(u16 resId, RwV3d* target, f32 speed)
     }
     else
     {
-        res->flags |= 1;
-        res->flags &= ~0x40;
+        res->flags |= RESRC_FLAG_MOVING;
+        res->flags &= ~RESRC_FLAG_PATH_LOOP;
         res->moveFrom = res->position;
         res->moveTo = *target;
         res->moveSpeed = speed;
@@ -1577,8 +1577,8 @@ u32 MT_Scene_BeginResTimedMoveById(u16 resId, RwV3d* target, u32 frames, s8 ease
     }
     else
     {
-        res->flags |= 1;
-        res->flags &= ~0x40;
+        res->flags |= RESRC_FLAG_MOVING;
+        res->flags &= ~RESRC_FLAG_PATH_LOOP;
         res->moveFrom = res->position;
         res->moveTo = *target;
         res->moveParam.duration = frames;

@@ -210,7 +210,7 @@ void bcmBeginCommandInput(void)
     work->availableCommands = 0;
     if (datGetFlag(FLG_OPT_BATTLE_COMMAND_MEMORY))
     {
-        work->commandMessageIndex = datGetAuxData(0x30);
+        work->commandMessageIndex = datGetAuxData(DATAUX_BATTLE_COMMAND_MEMORY_COMMAND);
     }
     else
     {
@@ -525,7 +525,7 @@ void bcmUpdate(void)
                             }
                             break;
                         }
-                        datSetAuxData(0x30, work->commandMessageIndex);
+                        datSetAuxData(DATAUX_BATTLE_COMMAND_MEMORY_COMMAND, work->commandMessageIndex);
                     } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CIRCLE) && (work->commandMessageIndex != BCM_WHEEL_ATTACK)) {
                         work->commandMessageIndex = BCM_WHEEL_ATTACK;
                         bcmPanelResetCursor();
@@ -721,7 +721,7 @@ void bcmUpdate(void)
                         actionId = 0xB;
                         break;
                     }
-                    datSetAuxData(0x33, actionId);
+                    datSetAuxData(DATAUX_BATTLE_COMMAND_MEMORY_OPERATION, actionId);
                 }
             } else {
                 if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
@@ -1486,7 +1486,7 @@ void bcmCreateSkillList(void)
     func_00208570(&p->rowList);
     if (datGetFlag(FLG_OPT_BATTLE_COMMAND_MEMORY))
     {
-        selectedSkill = datGetAuxData(0x31);
+        selectedSkill = datGetAuxData(DATAUX_BATTLE_COMMAND_MEMORY_SKILL);
         if (selectedSkill == 0)
         {
             p->rowList.selected = 0;
@@ -1726,7 +1726,7 @@ void bcmConfirmSkill(void)
         work->rows[work->rowList.selected].id);
     bcmPanelShowConfirmedSkill();
     printf("");
-    datSetAuxData(0x31, work->rows[work->rowList.selected].id);
+    datSetAuxData(DATAUX_BATTLE_COMMAND_MEMORY_SKILL, work->rows[work->rowList.selected].id);
 }
 
 
@@ -1877,7 +1877,7 @@ void bcmCreateItemList(void)
 
     if (datGetFlag(FLG_OPT_BATTLE_COMMAND_MEMORY))
     {
-        selectedValue = datGetAuxData(0x32);
+        selectedValue = datGetAuxData(DATAUX_BATTLE_COMMAND_MEMORY_ITEM);
         if (selectedValue == 0)
         {
             work->itemList.selected = 0;
@@ -2139,7 +2139,7 @@ void bcmConfirmItem(void)
     output->itemCount = datGetItemCount(PC_HERO, selectedId);
     bcmPanelShowConfirmedItem();
     printf("");
-    datSetAuxData(0x32, (u16)work->itemIds[work->itemList.selected]);
+    datSetAuxData(DATAUX_BATTLE_COMMAND_MEMORY_ITEM, (u16)work->itemIds[work->itemList.selected]);
 }
 /* Decide whether the Persona command is selectable this turn (another persona owned).
  * Compares every hero persona (datPersonaGetHeroPersona(i), count datPersonaCountHeroPersonas) with the equipped one
@@ -2568,7 +2568,7 @@ void bcmCreateOperationList(void)
     func_00208570(&work->operationList.flags);
     if (datGetFlag(FLG_OPT_BATTLE_COMMAND_MEMORY) != 0)
     {
-        selected = datGetAuxData(0x33);
+        selected = datGetAuxData(DATAUX_BATTLE_COMMAND_MEMORY_OPERATION);
         if (selected == 0)
         {
             work->operationList.selected = 0;
@@ -3703,7 +3703,7 @@ void bcmCreateSupportList(void)
     func_00208570(&work->supportList);
     if (datGetFlag(FLG_OPT_BATTLE_COMMAND_MEMORY) != 0)
     {
-        aux = datGetAuxData(0x34);
+        aux = datGetAuxData(DATAUX_BATTLE_COMMAND_MEMORY_SUPPORT);
         if (aux == 0)
         {
             work->supportList.selected = 0;
@@ -4098,7 +4098,7 @@ void bcmConfirmSupportCommand(void)
         }
         break;
     }
-    datSetAuxData(0x34, *typeEntry);
+    datSetAuxData(DATAUX_BATTLE_COMMAND_MEMORY_SUPPORT, *typeEntry);
 }
 
 // FUN_002078A0

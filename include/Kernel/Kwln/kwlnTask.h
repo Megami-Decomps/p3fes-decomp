@@ -39,6 +39,7 @@ typedef enum KwlnTaskScope
  * with the priority to kwlnTaskInit. Other units' tasks use the numbers between them as literals and keep them.
  * A `_PLUS_n` name states only the arithmetic (n slots above a retail-named task); it is not a task name of its own. */
 #define KWLN_PRIO_2D_DRAW_BEGIN       4196 /* '2D Draw Begin' */
+#define KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11 4207 /* 0x106f: not a retail task name, KWLN_PRIO_2D_DRAW_BEGIN + 11; the base priority of the calendar, y_smap / y_boxfill / y_TimeLimit draw, cut-in and file setup tasks */
 #define KWLN_PRIO_2D_DRAW_PRE_END     5231 /* '2D Draw Pre End' */
 #define KWLN_PRIO_2D_DRAW_END         5241 /* '2D Draw End' */
 #define KWLN_PRIO_3D_ON_2D_ZCLEAR     5243 /* '3D on 2D Zclear' */

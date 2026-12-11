@@ -46,6 +46,8 @@
 #include "GameIds/skillIds.h"
 #include "GameIds/itemIds.h"
 #include "pcId.h"
+#include "Scene/resrcManager.h"
+#include "Kernel/Kwln/kwlnTask.h"
 typedef struct YajimaPackedRow {
     u8 pad[0x8c0];
     YajimaVec2 value;
@@ -853,7 +855,7 @@ void *Y_Misc_UpdateLmapModelProcTask(KwlnTask *task)
     s32 i;
 
     work = task->workData;
-    lighting = (ResrcLightChar *)MT_Scene_GetResListHead(4);
+    lighting = (ResrcLightChar *)MT_Scene_GetResListHead(RESRC_TYPE_LIGHTCHAR);
     ambientColor = kwlnGetAmbientLight()->color;
     directionalColor = kwlnGetDirectionalLight()->color;
     directionalMatrix = ((RwFrame *)kwlnGetDirectionalLight()->object.object.parent)->modelling;
@@ -1154,7 +1156,7 @@ void *Y_Misc_UpdateLmapModelMoveTask(KwlnTask *task)
     RwRGBAReal directionalColor;
     RwMatrix directionalMatrix;
 
-    lighting = (ResrcLightChar *)MT_Scene_GetResListHead(4);
+    lighting = (ResrcLightChar *)MT_Scene_GetResListHead(RESRC_TYPE_LIGHTCHAR);
     work = task->workData;
     ambientColor = kwlnGetAmbientLight()->color;
     directionalColor = kwlnGetDirectionalLight()->color;
@@ -1568,7 +1570,7 @@ KwlnTask *Y_Misc_CreateTmxDispExProcTaskAutoPriority(KwlnTask *parent, RwTexture
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "y_tmx_disp_ex_proc", Y_Misc_UpdateTmxDispProcTask,
+    task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "y_tmx_disp_ex_proc", Y_Misc_UpdateTmxDispProcTask,
                                           Y_Misc_DestroyTmxDispProcTask, work);
     work->state = 0;
     for (i = 0; i < 4; i++) {
@@ -2283,7 +2285,7 @@ KwlnTask* Y_Misc_CreateSmapDrawProcTask(KwlnTask* parent, RwV2d scroll)
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "y_smap draw proc", Y_Misc_UpdateSmapDrawProcTask, Y_Misc_DestroySmapDrawProcTask, work);
+    task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "y_smap draw proc", Y_Misc_UpdateSmapDrawProcTask, Y_Misc_DestroySmapDrawProcTask, work);
     work->scroll = scroll;
     work->state = 0;
     work->unused09fe = 0;
@@ -6251,19 +6253,19 @@ void Y_Misc_UpdateFollowerExploreMode(KwlnTask *task)
         K_FldDungeon_GetCellMarkerPos(&cell, smapWorldToColumn(work->position), smapWorldToRow(work->position));
         work->goal = cell;
         switch (work->exploreDirection) {
-        case 1:
+        case Y_DIR_UP:
             work->target.x = work->position.x;
             work->target.z = work->position.z - 800.0f;
             break;
-        case 2:
+        case Y_DIR_LEFT:
             work->target.x = work->position.x - 800.0f;
             work->target.z = work->position.z;
             break;
-        case 3:
+        case Y_DIR_DOWN:
             work->target.x = work->position.x;
             work->target.z = 800.0f + work->position.z;
             break;
-        case 4:
+        case Y_DIR_RIGHT:
             work->target.x = 800.0f + work->position.x;
             work->target.z = work->position.z;
             break;
@@ -7100,22 +7102,22 @@ s16 Y_Misc_ChooseFollowerHealSkill(char casterSlot, char targetSlot, char mode)
             if (id != 0) {
                 switch (id) {
                 case SKILL_DIA:
-                    Y_HEAL_CASE(0, out0, );
+                    Y_HEAL_CASE(Y_HEAL_SKILL_DIA, out0, );
                     break;
                 case SKILL_DIARAMA:
-                    Y_HEAL_CASE(1, out0, );
+                    Y_HEAL_CASE(Y_HEAL_SKILL_DIARAMA, out0, );
                     break;
                 case SKILL_DIARAHAN:
-                    Y_HEAL_CASE(2, missing, );
+                    Y_HEAL_CASE(Y_HEAL_SKILL_DIARAHAN, missing, );
                     break;
                 case SKILL_MEDIA:
-                    Y_HEAL_CASE(3, out0, / (u32)groupCount);
+                    Y_HEAL_CASE(Y_HEAL_SKILL_MEDIA, out0, / (u32)groupCount);
                     break;
                 case SKILL_MEDIARAMA:
-                    Y_HEAL_CASE(4, out0, / (u32)groupCount);
+                    Y_HEAL_CASE(Y_HEAL_SKILL_MEDIARAMA, out0, / (u32)groupCount);
                     break;
                 case SKILL_MEDIARAHAN:
-                    Y_HEAL_CASE(5, missing, / (u32)groupCount);
+                    Y_HEAL_CASE(Y_HEAL_SKILL_MEDIARAHAN, missing, / (u32)groupCount);
                     break;
                 }
             }
@@ -7133,9 +7135,9 @@ s16 Y_Misc_ChooseFollowerHealSkill(char casterSlot, char targetSlot, char mode)
             datSetSp((s16)unit->charId, datGetSp((s16)unit->charId) - datGetPcSkillCost((s16)unit->charId, skillId));
         }
         switch (bestSkillIndex) {
-        case 3:
-        case 4:
-        case 5:
+        case Y_HEAL_SKILL_MEDIA:
+        case Y_HEAL_SKILL_MEDIARAMA:
+        case Y_HEAL_SKILL_MEDIARAHAN:
             for (j = 0; j < 4; j++) {
                 if (j != slot) {
                     if (Y_UnitRow_IsActive(&gFldUnitsPc[j]) == 1) {
@@ -7475,7 +7477,7 @@ void* Y_Misc_UpdateTreasureFreeProcTask(KwlnTask* task)
         if (object == NULL) {
             work->state = 2;
             K_FldObject_Destroy((FldObject*)work->arg);
-        } else if ((work->resource->base.flags & 2) != 0) {
+        } else if ((work->resource->base.flags & RESRC_FLAG_VISIBLE) != 0) {
             if (object->animSlots[0].anim.isAnimEnd == 1) {
                 K_FldObject_Destroy((FldObject*)work->arg);
                 work->state = 2;

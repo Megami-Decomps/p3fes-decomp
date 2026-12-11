@@ -35,6 +35,7 @@
 #include "g_flags.h"
 #include "datCalendarCondition.h"
 #include "frFontIds.h"
+#include "Main/Battle/Data/datUnit.h"
 typedef struct
 {
     f32 x;
@@ -1373,7 +1374,7 @@ KwlnTask* clndCreateNewGameTask(void)
         return NULL;
     }
 
-    task = kwlnTaskCreateWithAutoPriority(NULL, 0x106f, "CalenderDraw",
+    task = kwlnTaskCreateWithAutoPriority(NULL, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "CalenderDraw",
                                           clndUpdateTask, clndDestroyTask, work);
     if (task == NULL)
     {
@@ -1400,7 +1401,7 @@ KwlnTask* clndCreateTask(void)
     }
 
     clndTask = kwlnTaskCreateWithAutoPriority(NULL,
-                                              4207,
+                                              KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11,
                                               "CalenderDraw",
                                               clndUpdateTask,
                                               clndDestroyTask,
@@ -1893,7 +1894,7 @@ void clndUpdatePartyConditions(void)
     {
         datSetHp(pcId, datGetMaxHp(pcId));
         datSetSp(pcId, datGetMaxSp(pcId));
-        datClearBadStatus(pcId, 0x80000);
+        datClearBadStatus(pcId, UNIT_BADSTATUS_DEAD);
     }
 }
 #pragma pop
@@ -2425,7 +2426,7 @@ void clndEnterSavedLocation(void)
     }
     else
     {
-        dungeonData.floor = datGetAuxData(0x35);
+        dungeonData.floor = datGetAuxData(DATAUX_SAVED_DUNGEON_FLOOR);
         dungeonData.entryId = 0xff;
         adminiChangeSeq(ADMINI_SEQ_DUNGEON, &dungeonData, 8, false);
     }
@@ -2510,7 +2511,7 @@ void* clndUpdateAigesCalendarTask(KwlnTask* task)
                 }
                 else
                 {
-                    dungeonData.floor = datGetAuxData(0x35);
+                    dungeonData.floor = datGetAuxData(DATAUX_SAVED_DUNGEON_FLOOR);
                     dungeonData.entryId = 0xff;
                     adminiChangeSeq(ADMINI_SEQ_DUNGEON, &dungeonData, 8, false);
                 }
@@ -2703,7 +2704,7 @@ KwlnTask* clndCreateAigesCalendarTask(KwlnTask* parent)
         return NULL;
     }
     task = kwlnTaskCreateWithAutoPriority(parent,
-                                          0x106f,
+                                          KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11,
                                           "AigesCalenderTask",
                                           clndUpdateAigesCalendarTask,
                                           clndDestroyAigesCalendarTask,
@@ -5556,7 +5557,7 @@ u32 clndScrCmdStartSaveWindow(void)
     u32 floor;
 
     floor = K_FldDungeon_GetCurrentFloor();
-    datSetAuxData(0x35, floor);
+    datSetAuxData(DATAUX_SAVED_DUNGEON_FLOOR, floor);
     gMcOtherGameSaveMode = 0;
     sClndSaveWindowTask = mcCreateProcTask(NULL, 1);
     return 1;
@@ -5706,7 +5707,7 @@ KwlnTask* bootupCheckMemcardCreateTask(KwlnTask* parentTask)
     }
 
     task = kwlnTaskCreateWithAutoPriority(parentTask,
-                                          0x106f,
+                                          KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11,
                                           "BootupCheckMemcard",
                                           bootupCheckMemcardUpdateTask,
                                           bootupCheckMemcardDestroyTask,
@@ -5823,7 +5824,7 @@ u32 clndCreateGameClearDrawTask(void)
     else
     {
         created = kwlnTaskCreateWithAutoPriority(NULL,
-                                                 0x106f,
+                                                 KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11,
                                                  "GameClearDraw",
                                                  clndUpdateGameClearDrawTask,
                                                  clndDestroyGameClearDrawTask,

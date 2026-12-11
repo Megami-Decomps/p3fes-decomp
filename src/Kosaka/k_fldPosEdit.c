@@ -135,7 +135,7 @@ void* K_FldPosEdit_UpdateCreatePosTask(KwlnTask* task)
             local.pos.z = 0.0f;
             local.pos.y = 0.0f;
             local.pos.x = 0.0f;
-            local.flags |= 0x20003;
+            local.flags |= rwMATRIXINTERNALIDENTITY | rwMATRIXTYPEORTHONORMAL;
             RwMatrixRotate(&local, &axis, yaw, rwCOMBINEPRECONCAT);
             RwV3dNormalize(&direction, &stick);
             direction.x = -direction.x;
@@ -370,7 +370,7 @@ void* K_FldPosEdit_UpdateCreateNpcListTask(KwlnTask* task)
             local.pos.z = 0.0f;
             local.pos.y = 0.0f;
             local.pos.x = 0.0f;
-            local.flags |= 0x20003;
+            local.flags |= rwMATRIXINTERNALIDENTITY | rwMATRIXTYPEORTHONORMAL;
             RwMatrixRotate(&local, &axis, yaw, rwCOMBINEPRECONCAT);
             RwV3dNormalize(&direction, &stick);
             direction.x = -direction.x;
@@ -466,6 +466,6 @@ void* K_FldPosEdit_CreateCreateNpcListTask(void* parent)
         return NULL;
     }
     return kwlnTaskCreateWithAutoPriority(
-        parent, 0x106f, "create Npc list",
+        parent, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "create Npc list",
         K_FldPosEdit_UpdateCreateNpcListTask, K_FldPosEdit_DestroyCreateNpcListTask, work);
 }

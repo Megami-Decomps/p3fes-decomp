@@ -191,13 +191,13 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
             matrix = *K_Scene_GetCameraResMatrix();
             K_View_SetFov(kwlnGetMainCamera(), K_Scene_GetCameraResFov());
             RwFrameTransform((RwFrame*)kwlnGetMainCamera()->object.object.parent, &matrix, rwCOMBINEREPLACE);
-            if (clndIsDateInRange(4, 5, 12, 31) == 1 || clndIsDateInRange(4, 5, 12, 31) == 1 || clndIsDateInRange(3, 1, 3, 5) == 1)
+            if (clndIsDateInRange(CALENDAR_MONTH_APRIL, 5, CALENDAR_MONTH_DECEMBER, 31) == 1 || clndIsDateInRange(CALENDAR_MONTH_APRIL, 5, CALENDAR_MONTH_DECEMBER, 31) == 1 || clndIsDateInRange(CALENDAR_MONTH_MARCH, 1, CALENDAR_MONTH_MARCH, 5) == 1)
             {
-                H_Snd_PlayBgm(0x19, 1);
+                H_Snd_PlayBgm(HSND_BGM_MOON_REACHING_OUT_STARS, 1);
             }
-            else if (clndIsDateInRange(1, 1, 2, 28) == 1)
+            else if (clndIsDateInRange(CALENDAR_MONTH_JANUARY, 1, CALENDAR_MONTH_FEBRUARY, 28) == 1)
             {
-                H_Snd_PlayBgm(0x50, 1);
+                H_Snd_PlayBgm(HSND_BGM_MEMORIES_OF_CITY, 1);
             }
             work->state = 7;
         case 7:
@@ -314,7 +314,7 @@ KwlnTask* Y_Misc_CreateLmapProcTask(s8 location, s8 param0, s8 param1, s8 param2
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(NULL, 0x106f, "y_lmap proc", Y_Misc_UpdateLmapProcTask, Y_Misc_DestroyLmapProcTask, work);
+    task = kwlnTaskCreateWithAutoPriority(NULL, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "y_lmap proc", Y_Misc_UpdateLmapProcTask, Y_Misc_DestroyLmapProcTask, work);
     work->state = 0;
     work->unused0010 = 1;
     work->param[0] = param0;
@@ -504,7 +504,7 @@ KwlnTask* Y_Misc_CreateBoxfillProcTask(KwlnTask* parent, YajimaVec2 position, s8
     switch (type)
     {
         case 0:
-            task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "y_boxfill proc", Y_Misc_UpdateBoxfillProcTask, Y_Misc_DestroyBoxfillProcTask, work);
+            task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "y_boxfill proc", Y_Misc_UpdateBoxfillProcTask, Y_Misc_DestroyBoxfillProcTask, work);
             break;
         case 1:
             task = kwlnTaskCreate(parent, "y_boxfill proc", 0x1065, Y_Misc_UpdateBoxfillProcTask, Y_Misc_DestroyBoxfillProcTask, work);
@@ -900,7 +900,7 @@ KwlnTask* Y_Misc_CreateLMapMenuProcTask(KwlnTask* parent, s8 slot0, s8 slot1, s8
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106f, "y_LMapMenu proc", Y_Misc_UpdateLMapMenuProcTask, Y_Misc_DestroyLMapMenuProcTask, work);
+    task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "y_LMapMenu proc", Y_Misc_UpdateLMapMenuProcTask, Y_Misc_DestroyLMapMenuProcTask, work);
     work->state = 0;
     work->selected = 0;
     for (i = 0; i < 6; i++)

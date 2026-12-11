@@ -87,7 +87,7 @@ Resrc* resrcMngCreateRes(ResrcManager* resManager, u16 resTypeId)
     case RESRC_TYPE_06:
         resSize = 0x108;
         break;
-    case RESRC_TYPE_07:
+    case RESRC_TYPE_CAMERA:
         resSize = 0x110;
         break;
     case RESRC_TYPE_08:

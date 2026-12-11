@@ -40,6 +40,7 @@
 #include "rw/rpptank.h"
 #include "rw/rwplugin.h"
 #include "Graphics/Model/mdlEffectIds.h"
+#include "Kosaka/Field/k_majorIds.h"
 
 extern f32 sqrtf(f32 value);
 extern f32 fabsf(f32 value);
@@ -1581,7 +1582,7 @@ void *mdlEffectUpdateBackTask(KwlnTask *task)
   camera = kwlnGetMainCamera();
   if (RwCameraBeginUpdate(camera) != 0) {
     mdlEffectDrawLayer(MDL_EFFECT_LAYER_BACK);
-    if (gMtScene->fldMajorId >= 0xc8) {
+    if (gMtScene->fldMajorId >= FLD_MAJOR_BATTLE_FIELD_BASE) {
       RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
       RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
       RwRenderStateSet(rwRENDERSTATEFOGENABLE, (0));
@@ -2585,7 +2586,7 @@ void GeometryMatrixBuild(RwMatrix *matrix, void *translation, const f32 *basis, 
         matrix->pos.z = 0.0f;
         matrix->pos.y = 0.0f;
         matrix->pos.x = 0.0f;
-        matrix->flags |= 0x20003;
+        matrix->flags |= rwMATRIXINTERNALIDENTITY | rwMATRIXTYPEORTHONORMAL;
     }
     if (scale != 1.0f) {
         vector.z = scale;
@@ -2629,7 +2630,7 @@ void GeometryMatrixBuildCombined(RwMatrix *matrix, void *translation, const f32 
         local.pos.z = 0.0f;
         local.pos.y = 0.0f;
         local.pos.x = 0.0f;
-        local.flags |= 0x20003;
+        local.flags |= rwMATRIXINTERNALIDENTITY | rwMATRIXTYPEORTHONORMAL;
     }
     if (basis != 0) {
         mdlEffectBuildBasisRows(&other, basis);
@@ -23603,14 +23604,14 @@ void ObjectParticleLoadClump(u8 *particle, void *resourceData, int resourceInput
             break;
         }
         switch (chunk.type) {
-        case 0x16:
+        case MDL_RMD_CHUNK_TEXTURE_DICTIONARY:
             if (dictionary == NULL) {
                 dictionary = RwTexDictionaryStreamRead(handle);
                 RwTexDictionaryForAllTextures(dictionary, K_Scene_AppendTextureToList, &textureNames);
                 RwTexDictionaryDestroy(dictionary);
             }
             break;
-        case 0x10:
+        case MDL_RMD_CHUNK_CLUMP:
             if (resource == 0) {
                 resource = (u32)RpClumpStreamRead(handle);
             }
@@ -23783,7 +23784,7 @@ void ObjectParticleDraw(u8 *particle)
                             matA.right.y = matA.right.z = matA.up.x = 0.0f;
                             matA.up.z = matA.at.x = matA.at.y = 0.0f;
                             matA.pos.x = matA.pos.y = matA.pos.z = 0.0f;
-                            matA.flags = matA.flags | 0x20003;
+                            matA.flags = matA.flags | rwMATRIXINTERNALIDENTITY | rwMATRIXTYPEORTHONORMAL;
                         } else {
                             axisA.x = objectRecord->axis[0];
                             axisA.y = objectRecord->axis[1];

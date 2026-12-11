@@ -59,15 +59,15 @@ void K_Misc_UpdateDayTypeFlags(void)
     usePrimaryFlag = 0;
     if (clndIsHolidayOrSunday() == true)
     {
-        if (clndIsDateInRange(7, 0x1b, 8, 2) == true)
+        if (clndIsDateInRange(CALENDAR_MONTH_JULY, 0x1b, CALENDAR_MONTH_AUGUST, 2) == true)
         {
             usePrimaryFlag = 1;
         }
-        if (clndIsDateInRange(8, 10, 8, 0xf) == true)
+        if (clndIsDateInRange(CALENDAR_MONTH_AUGUST, 10, CALENDAR_MONTH_AUGUST, 0xf) == true)
         {
             usePrimaryFlag = 1;
         }
-        if (clndIsDateInRange(0xb, 0x11, 0xb, 0x14) == true)
+        if (clndIsDateInRange(CALENDAR_MONTH_NOVEMBER, 0x11, CALENDAR_MONTH_NOVEMBER, 0x14) == true)
         {
             usePrimaryFlag = 1;
         }
@@ -200,7 +200,7 @@ KwlnTask* K_Misc_CreateRmdFadeTask(KwlnTask* parentTask, Model* mdl, u32 targetA
     }
 
     task = kwlnTaskCreateWithAutoPriority(parentTask,
-                                          0x106f,
+                                          KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11,
                                           "rmd fade(kosaka)",
                                           K_Misc_UpdateRmdFadeTask,
                                           K_Misc_DestroyRmdFadeTask,

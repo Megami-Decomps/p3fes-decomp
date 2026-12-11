@@ -27,6 +27,7 @@
 #include "Main/Battle/Data/datPersona.h"
 #include "h_cutin.h"
 #include "fr_font_internal.h"
+#include "Kernel/Kwln/kwlnTask.h"
 #include "Event/Fcl/fclRound2Ids.h"
 
 /* Work of the name-entry launcher task (0x14 bytes). */
@@ -2103,7 +2104,7 @@ void *Y_TimeLimit_UpdateMNameEntryTask(KwlnTask *task)
                 screenTask = NULL;
             } else {
                 memset(screen, 0, sizeof(YNameEntryWork));
-                screenTask = kwlnTaskCreateWithAutoPriority(task, 0x106f, "M_Name_KeyProc",
+                screenTask = kwlnTaskCreateWithAutoPriority(task, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "M_Name_KeyProc",
                                                             Y_TimeLimit_UpdateMNameKeyProcTask,
                                                             Y_TimeLimit_DestroyMNameKeyProcTask, screen);
             }
