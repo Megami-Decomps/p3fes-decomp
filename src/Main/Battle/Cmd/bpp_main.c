@@ -362,15 +362,16 @@ void bppMainCancelStatusRefresh(u16 pcId)
 }
 #pragma pop
 
-/* measured: bppMainRequestHide nd 55 -> 0; hoist typed lookup invariants at level 2. */
+/* measured: bppMainStartDamageFlash nd 55 -> 0; hoist typed lookup invariants at level 2. */
 #pragma push
 #pragma optimization_level 2
 #pragma opt_loop_invariants on
+/* Starts the damage flash (red tint and shake) of party member pcId's panel: bppPanelStartDamageFlash. */
 // FUN_0020f9a0
-void bppMainRequestHide(s16 pcId)
+void bppMainStartDamageFlash(s16 pcId)
 {
     K_ASSERT(gBppMainWork != NULL, 0x43);
-    bppPanelRequestHide(&bppMainLookupEntry(pcId)->panel);
+    bppPanelStartDamageFlash(&bppMainLookupEntry(pcId)->panel);
 }
 #pragma pop
 

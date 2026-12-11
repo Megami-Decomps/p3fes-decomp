@@ -395,7 +395,7 @@ KwlnTask* btlStart(BtlStartInfo* startInfo);
 void btlStop();
 u32 btlScrCmd_CALL_BATTLE();
 u32 btlScrCmd_CHK_HERO_DIED_TARTAROS();
-u32 btlScrCommand_ENCOUNT_FADE();
+u32 btlScrCmd_ENCOUNT_FADE();
 KwlnTask* btlGetTask();
 void btlSetOwnsStartInfoUnits();
 BtlPacket* btlCreateSetFlagsPacket(u32 flags);

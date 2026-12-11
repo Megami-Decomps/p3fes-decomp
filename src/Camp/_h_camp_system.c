@@ -214,7 +214,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
     case CAMP_SYSTEM_WAIT_MAESTRO:
         if (campD8IsSpritePackLoaded(&work->drawResources[0]->state) != 0 &&
             campD8IsSpritePackLoaded(&work->drawResources[1]->state) != 0) {
-            h_campDrawItemFrame(work);
+            h_campStartItemFrameTransitions(work);
             target.x = 47.0f;
             target.y = -14.0f;
             h_permixefcStartTransition(&work->transitions[0], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_IN, target, target, 0, 0, 100.0f, 5, 5);
@@ -384,7 +384,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
     case CAMP_SYSTEM_ENTER_CONFIG:
         work->configRow = 0;
         h_campSystemUpdateMenuRecords(work->transitions, work->drawResources, work->texture, work->selectedRow);
-        h_campDrawItemFrameSelected(work);
+        h_campStartItemFrameFadeOut(work);
         target.x = 21.0f;
         target.y = 215.0f;
         startPosition = target;
@@ -504,7 +504,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         break;
     case CAMP_SYSTEM_LEAVE_CONFIG:
         h_campSystemUpdateConfigRecords(work->entries, work->drawResources, work->configRow, work->optionValues);
-        h_campDrawItemFrame(work);
+        h_campStartItemFrameTransitions(work);
         target.x = 21.0f;
         target.y = 215.0f;
         startPosition = target;
@@ -551,7 +551,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         break;
     case CAMP_SYSTEM_ENTER_OLD_DOCUMENTS:
         h_campSystemUpdateMenuRecords(work->transitions, work->drawResources, work->texture, work->selectedRow);
-        h_campDrawItemFrameSelected(work);
+        h_campStartItemFrameFadeOut(work);
         work->unlockedCursor = 0;
         work->unlockedScroll = 0;
         row = 0;
@@ -667,7 +667,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
     case CAMP_SYSTEM_LEAVE_OLD_DOCUMENTS:
         h_campSystemUpdateOldDocumentRecords(work->entries, work->drawResources, work->unlockedDocuments, work->unlockedCount,
                      work->unlockedScroll, work->unlockedCursor);
-        h_campDrawItemFrame(work);
+        h_campStartItemFrameTransitions(work);
         target.x = 21.0f;
         target.y = 66.0f;
         h_permixefcStartTransition(&work->entries[0], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0,
@@ -713,7 +713,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         break;
     case CAMP_SYSTEM_ENTER_FUSION_SPELLS:
         h_campSystemUpdateMenuRecords(work->transitions, work->drawResources, work->texture, work->selectedRow);
-        h_campDrawItemFrameSelected(work);
+        h_campStartItemFrameFadeOut(work);
         target.x = 21.0f;
         target.y = 66.0f;
         startPosition = target;
@@ -810,7 +810,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         h_campSystemUpdateMenuRecords(work->transitions, work->drawResources, work->texture, work->selectedRow);
         h_campSystemUpdateFusionSpellRecords(work->entries, work->drawResources, work->fusionSpellScroll,
                      work->fusionSpellCursor);
-        h_campDrawItemFrame(work);
+        h_campStartItemFrameTransitions(work);
         target.x = 21.0f;
         target.y = 66.0f;
         h_permixefcStartTransition(&work->entries[0], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, target, target, 0,
@@ -858,7 +858,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
     case CAMP_SYSTEM_ENTER_QUEST:
         h_campSystemUpdateMenuRecords(work->transitions, work->drawResources, work->texture, work->selectedRow);
         work->selectedQuest = 0;
-        h_campDrawItemFrameSelected(work);
+        h_campStartItemFrameFadeOut(work);
         target.x = 22.0f;
         target.y = 198.0f;
         startPosition = target;
@@ -968,7 +968,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         break;
     case CAMP_SYSTEM_LEAVE_QUEST:
         h_campSystemUpdateQuestRecords(work->entries, work->drawResources, work->selectedQuest);
-        h_campDrawItemFrame(work);
+        h_campStartItemFrameTransitions(work);
         target.x = 22.0f;
         target.y = 198.0f;
         startPosition = target;
@@ -1049,7 +1049,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         complete = clndGetCurrentDay();
         work->calendarDay = complete;
         h_campSystemUpdateMenuRecords(work->transitions, work->drawResources, work->texture, work->selectedRow);
-        h_campDrawItemFrameSelected(work);
+        h_campStartItemFrameFadeOut(work);
         target.x = 291.0f;
         target.y = 324.0f;
         startPosition = target;
@@ -1275,7 +1275,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         work->entriesReady = complete;
         break;
     case CAMP_SYSTEM_LEAVE_CALENDAR:
-        h_campDrawItemFrame(work);
+        h_campStartItemFrameTransitions(work);
         {
             CampSystemMenuWork* view = work;
             h_campSystemUpdateCalendarRecords(view->entries, view->drawResources, view->calendarMonth, view->calendarDay);
@@ -4440,7 +4440,7 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
                 campSkillOverlayDraw(fade, x, y);
                 if (work->frame == 0) {
                     CampRootDrawWork* root = sCampRootDrawTask->workData;
-                    h_campDrawRootMenuEntriesFadeOut(root, 100.0f);
+                    h_campStartRootMenuEntryFadeOutTwin(root, 100.0f);
                     root->state = 9;
                     root->frame = 0;
                 }

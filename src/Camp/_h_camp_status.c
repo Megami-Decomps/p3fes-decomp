@@ -1206,7 +1206,7 @@ void* h_campStatusUpdatePartsTask(KwlnTask* task)
 
                 work->detailFrame = 0;
                 root = sCampRootDrawTask->workData;
-                h_campDrawRootMenuEntriesClosing(root, 100.0f);
+                h_campStartRootMenuEntryFadeOut(root, 100.0f);
                 root->state = 8;
                 root->frame = 0x16;
             } else if (work->screen == 1) {

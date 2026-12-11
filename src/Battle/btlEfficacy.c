@@ -442,8 +442,9 @@ u32 btlTargetUpdateResultPacket(void *packetWork)
     {
         datCalcAddHp(unit->datUnit, work->result.hpDelta);
         datCalcAddSp(unit->datUnit, work->result.spDelta);
+        /* A party member lost hp or sp: the panel flashes red and shakes (bpRootStartPanelDamageFlash). */
         if (((work->result.hpDelta < 0) || (work->result.spDelta < 0)) && (unit->genus == UNIT_GENUS_PC))
-            FUN_001feea0(unit->charId);
+            FUN_001feea0(unit->charId); /* bpRootStartPanelDamageFlash, called without its prototype: the u16 goes as loaded */
     }
     if ((gBtl->flags & 0x20) != 0)
     {

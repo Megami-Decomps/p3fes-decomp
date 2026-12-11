@@ -931,17 +931,19 @@ u32 K_FldEvent_IsUnitHero(const FldUnit* fldUnit)
     return fldUnit == &gFldUnitsPc[FLDUNIT_PC_HERO];
 }
 
-// FUN_001c7b30. Temp name ? First condition is weird
-u32 K_FldEvent_IsUnitNearFldHit(const FldUnit* unit)
+/* True when the unit stands inside one of the FLDHIT quads of the loaded scene (K_FldFrame_IsPointInTriangle on both triangles, |dy| < 100;
+ * no distance radius). The test only runs on random-dungeon floors: everywhere else it is false. The caller shows the interact prompt with it. */
+// FUN_001c7b30
+u32 K_FldEvent_IsUnitInsideFldHit(const FldUnit* unit)
 {
-    u32 isNear;
+    u32 isInside;
     ResrcFldHit* hit;
     RwV3d unitPos;
     const RwV3d* tri[3];
     RwV3d normal;
     static const RwV3d sFldHitNormal = {0.0f, 1.0f, 0.0f}; // 006836e0
 
-    isNear = false;
+    isInside = false;
     hit = (ResrcFldHit*)MT_Scene_GetResListHead(RESRC_TYPE_FLDHIT);
 
     if (!K_Scene_IsRandomDungeonFloor())
@@ -961,7 +963,7 @@ u32 K_FldEvent_IsUnitNearFldHit(const FldUnit* unit)
         {
             if ((unitPos.y < tri[0]->y + 100.0f) && (unitPos.y > tri[0]->y - 100.0f))
             {
-                isNear = true;
+                isInside = true;
                 break;
             }
         }
@@ -973,7 +975,7 @@ u32 K_FldEvent_IsUnitNearFldHit(const FldUnit* unit)
         {
             if ((unitPos.y < tri[0]->y + 100.0f) && (unitPos.y > tri[0]->y - 100.0f))
             {
-                isNear = true;
+                isInside = true;
                 break;
             }
         }
@@ -981,7 +983,7 @@ u32 K_FldEvent_IsUnitNearFldHit(const FldUnit* unit)
         hit = (ResrcFldHit*)hit->base.next;
     }  
 
-    return isNear;
+    return isInside;
 }
 
 /* True when the party member with `charId` stood within 1600 units of the hero in the matrices saved before the
@@ -1597,7 +1599,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                     }
                     attackPending = 1;
                 }
-                if (K_FldEvent_IsUnitNearFldHit(&gFldUnitsPc[0]) == 1) {
+                if (K_FldEvent_IsUnitInsideFldHit(&gFldUnitsPc[0]) == 1) {
                     if (work->target == NULL) {
                         work->promptShown = 1;
                     }

@@ -461,12 +461,13 @@ s32 K_SceneDraw_DrawTransFldObjPreChar(KwlnTask* task)
 
     return 0;
 }
+/* Task "draw trans field obj preChar" (priority 2095): the transparent field objects drawn before the character models; "PreChar" is the retail string, not the player character. */
 // FUN_0019e1b0
-void* K_SceneDraw_UpdateDrwTrnsFldObjPCTask(KwlnTask* drwTrnsFldObjPCTask)
+void* K_SceneDraw_UpdateDrwTrnsFldObjPreCharTask(KwlnTask* drwTrnsFldObjPreCharTask)
 {
     if (gMtScene->fldMajorId < 200)
     {
-        K_SceneDraw_DrawTransFldObjPreChar(drwTrnsFldObjPCTask);
+        K_SceneDraw_DrawTransFldObjPreChar(drwTrnsFldObjPreCharTask);
     }
 
     return KWLNTASK_CONTINUE;
@@ -1013,7 +1014,7 @@ KwlnTask* K_SceneDraw_CreateTasks(KwlnTask* rootProcTask)
     kwlnTaskCreate(sceneDrawTask, "draw opac field", 2070, K_SceneDraw_UpdateDrwOpcFldTask, NULL, NULL);
     kwlnTaskCreate(sceneDrawTask, "draw opac field object", 2071, K_SceneDraw_UpdateDrwOpcFldObjTask, NULL, NULL);
     kwlnTaskCreate(sceneDrawTask, "draw character model", 2084, K_SceneDraw_UpdateDrwChrMdlTask, NULL, NULL);
-    kwlnTaskCreate(sceneDrawTask, "draw trans field obj preChar", 2095, K_SceneDraw_UpdateDrwTrnsFldObjPCTask, NULL, NULL);
+    kwlnTaskCreate(sceneDrawTask, "draw trans field obj preChar", 2095, K_SceneDraw_UpdateDrwTrnsFldObjPreCharTask, NULL, NULL);
     kwlnTaskCreate(sceneDrawTask, "draw persona model", 4168, K_SceneDraw_UpdateDrwPrsnaMdlTask, NULL, NULL);
     kwlnTaskCreate(sceneDrawTask, "draw trans field object", 4172, K_SceneDraw_UpdateDrwTrnsFldObjTask, NULL, NULL);
     kwlnTaskCreate(sceneDrawTask, "draw trans field", 4173, K_SceneDraw_UpdateDrwTrnsFldTask, NULL, NULL);

@@ -6851,7 +6851,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             }
             if (work->openFrame == 0) {
                 CampRootDrawWork* root = sCampRootDrawTask->workData;
-                h_campDrawRootMenuEntriesFadeOut(root, 100.0f);
+                h_campStartRootMenuEntryFadeOutTwin(root, 100.0f);
                 root->state = 9;
                 root->frame = 0;
             }
@@ -7887,7 +7887,7 @@ KwlnTask* h_campCreateNewItemTask(KwlnTask* parent, u32 priority)
 }
 
 // FUN_0014EF60
-void h_campDrawItemFrame(CampSystemMenuWork* work)
+void h_campStartItemFrameTransitions(CampSystemMenuWork* work)
 {
     CampPair position;
     CampPair start2;
@@ -7944,7 +7944,7 @@ void h_campDrawItemFrame(CampSystemMenuWork* work)
 }
 
 // FUN_0014F320
-void h_campDrawItemFrameSelected(CampSystemMenuWork* work)
+void h_campStartItemFrameFadeOut(CampSystemMenuWork* work)
 {
     CampPair position;
     CampPair firstStart;

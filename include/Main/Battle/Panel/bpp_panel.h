@@ -167,7 +167,7 @@ typedef struct BppPanelWork {
     s32 maxHp;                     /* 0x838. Maximum HP, the gauge scale */
     s32 sp;                        /* 0x83c. SP shown (bppPanelSetSp) */
     s32 maxSp;                     /* 0x840. Maximum SP, the gauge scale */
-    s32 transitionTimer;           /* 0x844 */
+    s32 damageFlashTimer;          /* 0x844. Frames since bppPanelStartDamageFlash, 0..16: indexes gBppPanelPopOffsetTail (and gBppPanelPopOffsetHead below 11); the red tint holds below 11 and fades back to white up to 16 */
     s32 detailTimer;               /* 0x848 */
     s32 refreshTimer;              /* 0x84c */
     float primaryAnimation;        /* 0x850 */
@@ -184,7 +184,7 @@ enum {
     BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT = 0x4,
     BPP_PANEL_FLAG_STATUS_REFRESH = 0x8,
     BPP_PANEL_FLAG_VISIBLE = 0x10,
-    BPP_PANEL_FLAG_SECONDARY_LAYOUT = 0x20,
+    BPP_PANEL_FLAG_DAMAGE_FLASH = 0x20, /* set by bppPanelStartDamageFlash: the 16-frame red tint and shake of a party member's panel after hp / sp loss; bppPanelUpdateLayout clears it when damageFlashTimer reaches 16 */
     BPP_PANEL_FLAG_DETAIL_ACTIVE = 0x40,
     BPP_PANEL_FLAG_DETAIL_CLOSING = 0x80,
     BPP_PANEL_FLAG_STATUS_REFRESH_PENDING = 0x100,
@@ -204,7 +204,7 @@ void bppPanelCancelStatusRefresh(BppPanelWork* work);
 void bppPanelActivateDetail(BppPanelWork* work);
 void bppPanelDeactivateDetail(BppPanelWork* work);
 void bppPanelShow(BppPanelWork* work);
-void bppPanelRequestHide(BppPanelWork* work);
+void bppPanelStartDamageFlash(BppPanelWork* work);
 void bppPanelEnableActionOverlay(BppPanelWork* work);
 void bppPanelDisableActionOverlay(BppPanelWork* work);
 void bppPanelSetPrimaryAnimation(float value, BppPanelWork* work);

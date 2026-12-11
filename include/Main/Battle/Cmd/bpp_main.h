@@ -46,7 +46,7 @@ void bppMainDestroyEntries(void);
 BppMainEntry* bppMainGetEntry(u16 pcId);
 void bppMainRequestStatusRefresh(u16 pcId);
 void bppMainCancelStatusRefresh(u16 pcId);
-void bppMainRequestHide(s16 pcId);
+void bppMainStartDamageFlash(s16 pcId);
 void bppMainEnableActionOverlay(u16 pcId);
 void bppMainDisableActionOverlay(u16 pcId);
 void bppMainHideForCommand(void);

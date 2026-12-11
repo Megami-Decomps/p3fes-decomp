@@ -40,7 +40,7 @@ typedef enum BrpSeqState
     BRPSEQ_STATE_STAT_GAINS       = 2, /* brpSeqStartStatGains: one message per stat with a gain */
     BRPSEQ_STATE_SKILL_LEARN      = 3, /* brpSeqStartSkillLearn: new skills, the forget-a-skill grid when a ninth is added */
     BRPSEQ_STATE_SKILL_CHANGE     = 4, /* brpSeqStartSkillChangePrompt: power-up / change prompt (oldSkillId -> newSkillId) */
-    BRPSEQ_STATE_BIRTH            = 5, /* medium: brpSeq00273c70: evolve (rewardKind 0, 'shift %d') or gift item (1, 'get item %d') */
+    BRPSEQ_STATE_BIRTH            = 5, /* medium: brpSeqStartBirthPrompt: evolve (rewardKind 0, 'shift %d') or gift item (1, 'get item %d') */
     BRPSEQ_STATE_DONE             = 6 /* brpSeqFinish */
 } BrpSeqState;
 

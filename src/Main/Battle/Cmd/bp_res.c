@@ -76,8 +76,9 @@ u32 bpResIsLoading(void)
     return gBpResWork->requestFlags & 1;
 }
 
+// Provisional name: 'intro' reading is inherited from the provisional bpRootSetIntroMode and no code reads 0x6c
 // FUN_0021bb00
-void bpRes0021bb00(u32 value)
+void bpResSetIntroMode(u32 value)
 {
     K_ASSERT(gBpResWork != NULL, 0x59);
     (gBpResWork)->unused006c = value;

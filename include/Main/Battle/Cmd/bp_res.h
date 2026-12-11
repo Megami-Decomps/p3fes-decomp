@@ -19,7 +19,7 @@ typedef struct BpResWork
     s32 partyIdx;           // 0x44
     s32 partyIds[3];        // 0x48
     void* buffers[6];       // 0x54
-    u32 unused006c; // 0x6c. written only by bpRes0021bb00 (the intro mode that bpRootSetIntroMode also keeps in BpRootWork.introMode); its apparent getter returns the constant 0
+    u32 unused006c; // 0x6c. written only by bpResSetIntroMode (the intro mode that bpRootSetIntroMode also keeps in BpRootWork.introMode); its apparent getter returns the constant 0
     HCdvd* tmxCdvd;         // 0x70
     RwRaster* tmxRaster;    // 0x74
     void* subBuffers[3];    // 0x78
@@ -30,7 +30,7 @@ typedef char BpResWork_size_must_be_0x88[sizeof(BpResWork) == 0x88 ? 1 : -1];
 
 void bpResRequestPanelArchive(void);
 u32 bpResIsLoading(void);
-void bpRes0021bb00(u32 value);
+void bpResSetIntroMode(u32 value);
 u32 func_0021bb50(void);
 void bpResShutdown(void);
 void bpResUpdate(void);

@@ -48,7 +48,7 @@ extern u32 datCreateEquipmentRolled(s16 id, DatEquipment* out);
 extern u32 brDataRollGiftItem();
 void brpSeqFinish(void);
 void brpSeqStartSkillLearn(void);
-void brpSeq00273c70(void);
+void brpSeqStartBirthPrompt(void);
 void brpSeqNextStage(void);
 void brpSeqApplyReward(void);
 void brpSeqStartStatGains(void);
@@ -682,7 +682,7 @@ void brpSeqNextStage(void)
         case BRPSEQ_STATE_SKILL_CHANGE:
             if ((work->flags & BRPSEQ_FLAG_BIRTH_REWARD) != 0)
             {
-                brpSeq00273c70();
+                brpSeqStartBirthPrompt();
                 return;
             }
             state = BRPSEQ_STATE_BIRTH;
@@ -774,8 +774,9 @@ void brpSeqStartSkillLearn(void)
     work->state = BRPSEQ_STATE_SKILL_LEARN;
 }
 
+// Provisional name: message 8 / choice 9 are only inferred to be the birth prompt from the state name BRPSEQ_STATE_BIRTH; no .bmd row text was read
 // FUN_00273c70
-void brpSeq00273c70(void)
+void brpSeqStartBirthPrompt(void)
 {
     BrpSeqWork *work;
     const char* name;

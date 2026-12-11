@@ -703,7 +703,7 @@ u32 scrComuRaiseSocialLinkLevel(void)
 
 /* Removing this loses scrComuGetDayEventValue (MATCH nd0 -> MISMATCH nd7); loses scrComuSetDayEventValue (MATCH nd0 -> MISMATCH nd7) - measured W161. */
 // FUN_00360640
-u32 scrComu00360640(void)
+u32 scrComuSetLinkReversed(void)
 {
     int socialLink;
     int enabled;

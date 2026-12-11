@@ -574,7 +574,7 @@ u32 btlScrCmd_CHK_HERO_DIED_TARTAROS()
 #pragma optimization_level 2
 
 // FUN_0027d810
-u32 btlScrCommand_ENCOUNT_FADE()
+u32 btlScrCmd_ENCOUNT_FADE()
 {
     btlFadeCreateTask(1);
 

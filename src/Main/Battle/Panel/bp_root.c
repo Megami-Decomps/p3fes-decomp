@@ -843,12 +843,13 @@ void bpRootSetIntroMode(s32 mode)
     work = (BpRootWork*)sBtlPanelTask->workData;
     work->introMode = mode;
     work->flags |= 0x4000;
-    bpRes0021bb00(mode);
+    bpResSetIntroMode(mode);
 }
 
 
+// Provisional name: retail returns a constant 0, so what the original polled is unknown and blocked is the role at the call site only (the earlier r2rev kept this LOW for the same reason)
 // FUN_001fec30
-u32 bpRoot001fec30(void)
+u32 bpRootIsStartBlocked(void)
 {
     return func_0021bb50();
 }
@@ -970,10 +971,11 @@ void bpRootEnableOperationCommand(void)
 }
 
 
+/* A party member lost hp or sp: flashes that member's panel (bppMainStartDamageFlash). */
 // FUN_001feea0
-void bpRoot001feea0(s16 pcId)
+void bpRootStartPanelDamageFlash(s16 pcId)
 {
-    bppMainRequestHide(pcId);
+    bppMainStartDamageFlash(pcId);
 }
 
 

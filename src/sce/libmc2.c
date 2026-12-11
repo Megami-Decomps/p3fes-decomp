@@ -294,8 +294,8 @@ extern u32 DAT_00996ff0;
 extern u32 DAT_00996ffc;
 extern u32 DAT_00997000;
 extern u32 DAT_009acc20;
-extern u64 FUN_00523c60();
-extern u64 FUN_00523d40();
+extern u64 __sread();
+extern u64 __sseek();
 extern u8 LAB_0051f9e0;
 extern u8 LAB_00523cc0;
 extern u8 LAB_00523da8;
@@ -8768,12 +8768,12 @@ void FUN_0051f838(u32 *param_1,u16 param_2,u16 param_3,u32 param_4)
   param_1[0x15] = param_4;
   *(u16 *)(param_1 + 3) = param_2;
   *(u16 *)((int)param_1 + 0xe) = param_3;
-  param_1[8] = (u32)(FUN_00523c60);
+  param_1[8] = (u32)(__sread);
   param_1[9] = (u32)(&LAB_00523cc0);
   *param_1 = 0;
   param_1[1] = 0;
   param_1[2] = 0;
-  param_1[10] = (u32)(FUN_00523d40);
+  param_1[10] = (u32)(__sseek);
   param_1[0xb] = (u32)(&LAB_00523da8);
   param_1[4] = 0;
   param_1[5] = 0;
@@ -8914,7 +8914,7 @@ int FUN_0051faa0(int param_1,long param_2,int param_3,u64 param_4)
         FUN_00521250(param_1,iVar2,uVar5);
         param_1 = param_1 + uVar5;
         *piVar4 = *piVar4 + uVar5;
-        lVar3 = FUN_00523580(param_4);
+        lVar3 = __srefill(param_4);
         if (lVar3 != 0) break;
         uVar5 = piVar4[1];
         if (uVar6 <= uVar5) goto LAB_0051fb48;
@@ -9464,7 +9464,7 @@ void FUN_005205d8(int *param_1)
       bVar1 = (uStack_8c & 0xf000) == 0x2000;
       if ((uStack_8c & 0xf000) == 0x8000) {
         uVar3 = *(u16 *)(param_1 + 3);
-        if ((code *)(u64)param_1[10] != (code *)FUN_00523d40) goto LAB_0052071c;
+        if ((code *)(u64)param_1[10] != (code *)__sseek) goto LAB_0052071c;
         param_1[0x13] = 0x400;
         uVar3 = uVar3 | 0x400;
       }

@@ -848,11 +848,11 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
             work->frame = 0;
             switch (work->menuMode) {
             case 0:
-                h_campDrawRootMenuEntries(work, 100.0f);
+                h_campStartRootMenuEntryTransitions(work, 100.0f);
                 work->state = 4;
                 break;
             case 1:
-                h_campDrawRootMenuEntriesAlternate(work, 100.0f);
+                h_campStartRootMenuEntryFadeIn(work, 100.0f);
                 work->state = 5;
                 break;
             }
@@ -990,7 +990,7 @@ void h_campBeginRootScreenExit(KwlnTask* task)
     CampRootDrawWork* work;
 
     work = task->workData;
-    h_campDrawRootMenuEntriesClosing(work, 100.0f);
+    h_campStartRootMenuEntryFadeOut(work, 100.0f);
     work->state = 7;
     work->frame = 0x16;
 }
@@ -1001,7 +1001,7 @@ void h_campBeginRootItemExit(KwlnTask* task)
     CampRootDrawWork* work;
 
     work = task->workData;
-    h_campDrawRootMenuEntriesClosing(work, 100.0f);
+    h_campStartRootMenuEntryFadeOut(work, 100.0f);
     work->state = 8;
     work->frame = 0x16;
 }
@@ -1012,7 +1012,7 @@ void h_campBeginRootClose(KwlnTask* task)
     CampRootDrawWork* work;
 
     work = task->workData;
-    h_campDrawRootMenuEntriesAlternate(work, 100.0f);
+    h_campStartRootMenuEntryFadeIn(work, 100.0f);
     work->state = 5;
     work->frame = 0;
     work->selectedCommand = -1;
@@ -1243,7 +1243,7 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
 #pragma opt_pulloutconstants off
 /* Start the slide-in records of the seven root menu entries (h_permixefcStartTransition per entry). */
 // FUN_0011c550
-void h_campDrawRootMenuEntries(CampRootDrawWork* work, f32 depth)
+void h_campStartRootMenuEntryTransitions(CampRootDrawWork* work, f32 depth)
 {
     CampPair start;
     CampPair end;
@@ -1398,9 +1398,10 @@ void h_campUpdateRootMenuEntryEffect(CampRootDrawWork* work, f32 depth)
 }
 #pragma pop
 
-/* Alternate start of the root menu entry records (used when the root menu closes or is re-entered). */
+/* Starts the fade-in of the root menu entry records (position HOLD, alpha mode FADE_IN): the menu comes back after a page closes or on re-entry
+ * (menuMode 1). */
 // FUN_0011cc80
-void h_campDrawRootMenuEntriesAlternate(CampRootDrawWork* work, f32 depth)
+void h_campStartRootMenuEntryFadeIn(CampRootDrawWork* work, f32 depth)
 {
     CampPair start;
     CampPair end;
@@ -1536,7 +1537,7 @@ void h_campUpdateRootMenuEntryTransition(CampRootDrawWork* work, f32 depth)
 /* Starts the fade-out (h_permixefcStartTransition alpha mode 2) of the seven root menu entry records and the cursor / selected /
  * calendar / hint / money records; called when a page opens over the root menu. */
 // FUN_0011d3a0
-void h_campDrawRootMenuEntriesClosing(CampRootDrawWork* work, f32 depth)
+void h_campStartRootMenuEntryFadeOut(CampRootDrawWork* work, f32 depth)
 {
     CampPair start;
     CampPair end;
@@ -1650,10 +1651,10 @@ void h_campUpdateRootMenuEntryFadeOut(CampRootDrawWork* work, f32 depth)
     h_campDrawRootUi(work, depth);
 }
 
-/* Byte-identical twin of h_campDrawRootMenuEntriesClosing (two copies exist in retail); called by the Item and Skill
+/* Byte-identical twin of h_campStartRootMenuEntryFadeOut (two copies exist in retail); called by the Item and Skill
  * page tasks. */
 // FUN_0011da80
-void h_campDrawRootMenuEntriesFadeOut(CampRootDrawWork* work, f32 depth)
+void h_campStartRootMenuEntryFadeOutTwin(CampRootDrawWork* work, f32 depth)
 {
     CampPair start;
     CampPair end;

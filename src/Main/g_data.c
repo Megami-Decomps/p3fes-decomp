@@ -1245,16 +1245,18 @@ u32 datGetExpUntilNextLevel(s16 pcId)
     return nextThreshold - datGetExp_impl(pcId);
 }
 
+/* Adds expGain to the hero's experience (the only member it handles; any other pcId asserts) and returns whether the level that the new
+ * experience gives differs from the stored level. The add happens here: brRootApplyHeroExperience discards the result and sets the level next. */
 // FUN_0016D560
-u8 datDidCharacterLevelUp(s16 pcId, u32 expGain)
+u8 datAddExpAndCheckLevelUp(s16 pcId, u32 expGain)
 {
     u8 level;
-    u8 savedCount;
+    u8 levelFromExp;
 
     if (IS_HERO(pcId))
     {
         gGlobalWork.heroStatus.exp += expGain;
-        savedCount = datGetLevelFromExp_impl(gGlobalWork.heroStatus.exp);
+        levelFromExp = datGetLevelFromExp_impl(gGlobalWork.heroStatus.exp);
     }
     else
     {
@@ -1262,7 +1264,7 @@ u8 datDidCharacterLevelUp(s16 pcId, u32 expGain)
     }
 
     level = datGetLevel_impl(pcId);
-    if (savedCount != level)
+    if (levelFromExp != level)
     {
         return true;
     }

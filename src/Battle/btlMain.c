@@ -478,7 +478,7 @@ u32 btlMainUpdateStateUnitCreate(BtlStateWork* work)
     /* Retail's view in this function (config/retail_view_allowlist.txt): the count is read unmasked (jal then bnez v0 at 0029bc58, 0029bca8, 0029bcf8). */
     extern s32 datCalcCountEquipmentWithEffect();
 
-    if (btlPacketCount() == 0 && bpRoot001fec30() == 0) {
+    if (btlPacketCount() == 0 && bpRootIsStartBlocked() == 0) {
         btlSoundPlayBgm();
         if (bpRootIsAnyTutorialPending() == 0 && btlTargetCanToggleRush() == 1) {
             gBtl->flags |= 0x4000;

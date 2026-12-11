@@ -374,7 +374,7 @@ void datSetBadStatus(s16 pcId, u32 flags);
 void datSetOldFatigueCounter(s16 pcId, u16 oldFatigueCounter);
 void datClearBadStatus(s16 pcId, u32 flags);
 u32 datGetExpUntilNextLevel(s16 pcId);
-u8 datDidCharacterLevelUp(s16 pcId, u32 expGain);
+u8 datAddExpAndCheckLevelUp(s16 pcId, u32 expGain);
 void datSetAiTactic(s16 pcId, s16 aiTacticId);
 s32 datGetMoney(void);
 void datSetMoney(u32 money);

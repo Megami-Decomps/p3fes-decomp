@@ -127,7 +127,7 @@ void bpRootDisableWaitCommand(void);
 
 void bpRootDisableOperationCommand(void);
 
-void bpRoot001feea0(s16 pcId);
+void bpRootStartPanelDamageFlash(s16 pcId);
 
 #endif
 void bpRootShowRushSpinner();
@@ -150,7 +150,7 @@ void bpRootEnableWaitCommand(void);
 void bpRootEnableOperationCommand(void);
 void bpRootGetCommandResult(void* out);
 void bpRootClearRushSecondaryHideRequest(void);
-u32 bpRoot001fec30(void);
+u32 bpRootIsStartBlocked(void);
 void bpRootHidePartyPanelsForAction(void);
 void bpRootShowPartyPanelsAfterAction(void);
 u32 bpRootIsInputReady(void);

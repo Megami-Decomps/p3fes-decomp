@@ -312,8 +312,8 @@ extern s32 func_00526238(void*, const char*, va_list);
 extern s32 func_00527b48(void*, void*, const char*, va_list);
 extern u8 DAT_00782f30[];
 extern s32 DAT_009acc20[];
-void* __pool_realloc(void* pool, void* block, u32 size);
-s32 __write(s32* error, s32 descriptor, const void* buffer, u32 count);
+void* _realloc_r(void* reent, void* block, u32 size);
+s32 _read_r(s32* reentErrno, s32 descriptor, const void* buffer, u32 count);
 
 static s32 sAllocLockDepth;
 static s32 sAllocLockHandle;
@@ -834,38 +834,48 @@ qsort_loop:
 #pragma schedule off
 #pragma optimization_level 2
 
+/* Newlib _read_r(reent, fd, buf, count): the reentrant read wrapper. func_005037a8 serves descriptor 0 only (it copies console characters into
+ * the buffer until a newline) and the errno it leaves is copied to the reent's _errno (reentErrno is &reent->_errno). It is the read half of
+ * the stdio buffer layer (__sread calls it); it was named __write by the upstream map. */
 // FUN_00522f38 NONMATCHING
-s32 __write(s32* error, s32 descriptor, const void* buffer, u32 count)
+s32 _read_r(s32* reentErrno, s32 descriptor, const void* buffer, u32 count)
 {
     s32 result;
     DAT_009acc20[0] = 0;
     result = func_005037a8(descriptor, buffer, count);
-    if (result == -1 && DAT_009acc20[0] != 0) *error = DAT_009acc20[0];
+    if (result == -1 && DAT_009acc20[0] != 0) *reentErrno = DAT_009acc20[0];
     return result;
 }
 
 // FUN_00522f98 NONMATCHING
 void* realloc(void* block, u32 size)
 {
-    return __pool_realloc(DAT_00782f30, block, size);
+    return _realloc_r(DAT_00782f30, block, size);
 }
 
+/* Newlib _realloc_r(reent, block, size): the first argument is the C library's reentrancy structure (realloc() passes the impure pointer, DAT_00782f30,
+ * the same word printf() reads stdout from), not a memory pool; func_005209c0 is _malloc_r and func_0051fbb0 _free_r. The raw body below that
+ * resizes a buffer still calls it as FUN_00522fc0: its K&R call passes 64-bit values the typed prototype rejects. */
 // FUN_00522fc0 NONMATCHING
-void* __pool_realloc(void* pool, void* block, u32 size)
+void* _realloc_r(void* reent, void* block, u32 size)
 {
     u32 oldSize;
     void* replacement;
-    if (block == NULL) return func_005209c0(pool, size);
-    if (size == 0) { func_0051fbb0(pool, block); return NULL; }
+    if (block == NULL) return func_005209c0(reent, size);
+    if (size == 0) { func_0051fbb0(reent, block); return NULL; }
     oldSize = (*(u32*)((u8*)block - 4) & ~3U) - 8;
     if (oldSize >= size) return block;
-    replacement = func_005209c0(pool, size);
-    if (replacement != NULL) { copy_bytes(replacement, block, oldSize); func_0051fbb0(pool, block); }
+    replacement = func_005209c0(reent, size);
+    if (replacement != NULL) { copy_bytes(replacement, block, oldSize); func_0051fbb0(reent, block); }
     return replacement;
 }
 
+/* Newlib __srefill(fp): refills the read buffer. It returns EOF at once when the end-of-file flag (0x20) is set, switches the stream to reading (flag 4),
+ * resets _p to the buffer base and calls the read callback in FILE slot +0x20 (std() installs __sread there) with (cookie, base, size); a result
+ * below 1 sets the EOF (0) or error (0x40) flag. Upstream called it __flush_buffer; the callback it calls is a read, not a write. The raw scanf /
+ * printf bodies below still call it as FUN_00523580: their K&R calls pass 64-bit values the typed prototype rejects. */
 // FUN_00523580 NONMATCHING
-s32 __flush_buffer(void* stream)
+s32 __srefill(void* stream)
 {
     u8* file = stream;
     u16 flags = *(u16*)(file + 0xc);
@@ -1048,22 +1058,28 @@ int __scan_string_with_context(void* context, const char* input, const char* fmt
     return func_00527b48(context, stream, fmt, args);
 }
 
+/* Newlib __sread(cookie, buf, n): the stdio read callback (FILE slot +0x20, installed by std() at 0x51f838): _read_r on the FILE's descriptor, then the
+ * file offset moves by the bytes read, or the offset-valid flag (0x1000) clears on error. The write callback is the unnamed 0x523cc0. NONMATCHING body:
+ * retail passes the reent VALUE (lw a0, 0x54(file)), this one passes the address. */
 // FUN_00523c60 NONMATCHING
-void __stream_write_callback(void* stream, const void* buffer, u32 count)
+void __sread(void* stream, const void* buffer, u32 count)
 {
     u8* file = stream;
-    s32 written = __write((s32*)(file + 0x54), *(s16*)(file + 0xe), buffer, count);
-    if (written < 0) *(u16*)(file + 0xc) &= 0xefff;
-    else *(s32*)(file + 0x50) += written;
+    s32 bytesRead = _read_r((s32*)(file + 0x54), *(s16*)(file + 0xe), buffer, count);
+    if (bytesRead < 0) *(u16*)(file + 0xc) &= 0xefff;
+    else *(s32*)(file + 0x50) += bytesRead;
 }
 
+/* Newlib __sseek(cookie, offset, whence): the stdio seek callback (FILE slot +0x28): _lseek_r (func_00520580) on the FILE's descriptor; on success the
+ * new offset is stored in _offset and the offset-valid flag (0x1000) set, on -1 the flag clears. The parameters are named for the read callback's shape
+ * (buffer = offset, count = whence). */
 // FUN_00523d40 NONMATCHING
-void __stream_read_callback(void* stream, void* buffer, u32 count)
+void __sseek(void* stream, void* buffer, u32 count)
 {
     u8* file = stream;
-    s32 read = func_00520580(*(void**)(file + 0x54), *(s16*)(file + 0xe), buffer, count);
-    if (read == -1) *(u16*)(file + 0xc) &= 0xefff;
-    else { *(s32*)(file + 0x50) = read; *(u16*)(file + 0xc) |= 0x1000; }
+    s32 newOffset = func_00520580(*(void**)(file + 0x54), *(s16*)(file + 0xe), buffer, count);
+    if (newOffset == -1) *(u16*)(file + 0xc) &= 0xefff;
+    else { *(s32*)(file + 0x50) = newOffset; *(u16*)(file + 0xc) |= 0x1000; }
 }
 
 // FUN_00523dc8 NONMATCHING

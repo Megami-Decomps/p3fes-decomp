@@ -140,13 +140,9 @@ h_campDestroyRootDrawTask 0011baa0 upstream-map upstream:config/symbol_addrs.txt
 h_campCreateRootDrawTask 0011bad0 upstream-map upstream:config/symbol_addrs.txt:0x0011BAD0
 h_campNoopRootDrawCallback 0011bba0 upstream-map upstream:config/symbol_addrs.txt:0x0011BBA0
 h_campDrawRootUi 0011bbb0 upstream-map upstream:config/symbol_addrs.txt:0x0011BBB0
-h_campDrawRootMenuEntries 0011c550 upstream-map upstream:config/symbol_addrs.txt:0x0011C550
 h_campUpdateRootMenuEntryEffect 0011c880 upstream-map upstream:config/symbol_addrs.txt:0x0011C880
-h_campDrawRootMenuEntriesAlternate 0011cc80 upstream-map upstream:config/symbol_addrs.txt:0x0011CC80
 h_campUpdateRootMenuEntryTransition 0011cfb0 upstream-map upstream:config/symbol_addrs.txt:0x0011CFB0
-h_campDrawRootMenuEntriesClosing 0011d3a0 upstream-map upstream:config/symbol_addrs.txt:0x0011D3A0
 h_campUpdateRootMenuEntryFadeOut 0011d6d0 upstream-map upstream:config/symbol_addrs.txt:0x0011D6D0
-h_campDrawRootMenuEntriesFadeOut 0011da80 upstream-map upstream:config/symbol_addrs.txt:0x0011DA80
 h_campUpdateRootMenuEntryFinish 0011ddb0 upstream-map upstream:config/symbol_addrs.txt:0x0011DDB0
 h_campUpdateRootMenuSelectionEffect 0011dfe0 upstream-map upstream:config/symbol_addrs.txt:0x0011DFE0
 h_campGetRootMenuTransitionComplete 0011e370 upstream-map upstream:config/symbol_addrs.txt:0x0011E370
@@ -221,8 +217,6 @@ h_campPersonaDestroyDispCtlDrawTask 00133900 upstream-map upstream:config/symbol
 h_campUpdateNewItemTask 0014c5c0 inferred inferred: updates the new-item task: advances its animation and finishes it when the listed items are shown
 h_campItemDestroyNewItemTask 0014ed20 upstream-map upstream:config/symbol_addrs.txt:0x0014ED20
 h_campCreateNewItemTask 0014ee80 inferred inferred: creates the new-item task with its work block
-h_campDrawItemFrame 0014ef60 inferred inferred: draws the two item-frame sprites at their panel positions through the pair drawer
-h_campDrawItemFrameSelected 0014f320 inferred inferred: draws the selected item frame's sprites (the NONMATCHING twin of h_campDrawItemFrame)
 h_campIsSocialLinkAvailable 0014f680 inferred inferred: reports whether the social link at the given pair is open in the camp table
 h_campSystemDestroyMenuDrawTask 00154770 upstream-map upstream:config/symbol_addrs.txt:0x00154770
 h_campSkillDestroySkillDrawTask 001616d0 upstream-map upstream:config/symbol_addrs.txt:0x001616D0
@@ -249,7 +243,6 @@ datSetAcademicPoint 0016cfe0 upstream-map upstream:config/symbol_addrs.txt:0x001
 datSetCharmPoint 0016d090 upstream-map upstream:config/symbol_addrs.txt:0x0016D090
 datSetCouragePoint 0016d160 upstream-map upstream:config/symbol_addrs.txt:0x0016D160
 datGetExpUntilNextLevel 0016d2f0 upstream-map upstream:config/symbol_addrs.txt:0x0016D2F0
-datDidCharacterLevelUp 0016d560 upstream-map upstream:config/symbol_addrs.txt:0x0016D560
 datSetPhysicalCondition 0016d6b0 upstream-map upstream:config/symbol_addrs.txt:0x0016D6B0
 datSetBadStatus 0016d8b0 upstream-map upstream:config/symbol_addrs.txt:0x0016D8B0
 datSetFatigueCounter 0016d930 upstream-map upstream:config/symbol_addrs.txt:0x0016D930
@@ -456,7 +449,6 @@ K_SceneDraw_UpdateDrwTrnsFldTask 0019d4a0 upstream-map upstream:config/symbol_ad
 K_SceneDraw_UpdateDrwTrnsFldSrtTask 0019d530 upstream-map upstream:config/symbol_addrs.txt:0x0019D530; unit witnessed: assert k_sceneDraw.c
 K_SceneDraw_UpdateDrwOpcFldObjTask 0019d780 upstream-map upstream:config/symbol_addrs.txt:0x0019D780; unit witnessed: assert k_sceneDraw.c
 K_SceneDraw_UpdateDrwTrnsFldObjTask 0019de40 upstream-map upstream:config/symbol_addrs.txt:0x0019DE40; unit witnessed: assert k_sceneDraw.c
-K_SceneDraw_UpdateDrwTrnsFldObjPCTask 0019e1b0 upstream-map upstream:config/symbol_addrs.txt:0x0019E1B0; unit witnessed: assert k_sceneDraw.c
 K_SceneDraw_UpdateDrwChrMdlTask 0019e330 upstream-map upstream:config/symbol_addrs.txt:0x0019E330; unit witnessed: assert k_sceneDraw.c
 K_SceneDraw_CompareNpcDistToCamera 0019ee40 upstream-map upstream:config/symbol_addrs.txt:0x0019EE40; unit witnessed: assert k_sceneDraw.c
 K_SceneDraw_UpdateDrwTrnsNpcSrtTask 0019ef80 upstream-map upstream:config/symbol_addrs.txt:0x0019EF80; unit witnessed: assert k_sceneDraw.c
@@ -653,7 +645,6 @@ K_FldEvent_AreUnitsWithinDist 001c7160 upstream-map upstream:config/symbol_addrs
 K_FldEvent_ArePosWithinDist 001c71f0 upstream-map upstream:config/symbol_addrs.txt:0x001C71F0
 K_FldEvent_FindInteractableNpc 001c74c0 upstream-map upstream:config/symbol_addrs.txt:0x001C74C0
 K_FldEvent_IsUnitHero 001c7b10 upstream-map upstream:config/symbol_addrs.txt:0x001C7B10
-K_FldEvent_IsUnitNearFldHit 001c7b30 upstream-map upstream:config/symbol_addrs.txt:0x001C7B30
 K_FldEvent_IsCharNearHeroBeforeBtl 001c7ce0 upstream-map upstream:config/symbol_addrs.txt:0x001C7CE0
 K_FldEvent_UpdateFldEventTask 001c8620 upstream-map upstream:config/symbol_addrs.txt:0x001C8620
 K_FldEvent_DestroyFldEventTask 001cd570 upstream-map upstream:config/symbol_addrs.txt:0x001CD570
@@ -696,8 +687,6 @@ bpRootDestroyTask 001fdbe0 upstream-map upstream:config/symbol_addrs.txt:0x001FD
 bpRootDestroy 001fdc00 upstream-map upstream:config/symbol_addrs.txt:0x001FDC00; unit witnessed: assert bp_root.c (retail 0x00684e38)
 bpRootCompleteAnalyze 001fe4a0 upstream-map upstream:config/symbol_addrs.txt:0x001FE4A0; unit witnessed: assert bp_root.c (retail 0x00684e38)
 bpRootRequestAnalyze 001fe580 upstream-map upstream:config/symbol_addrs.txt:0x001FE580; unit witnessed: assert bp_root.c (retail 0x00684e38)
-bpRoot001fec30 001fec30 upstream-map upstream:config/symbol_addrs.txt:0x001FEC30
-bpRoot001feea0 001feea0 upstream-map upstream:config/symbol_addrs.txt:0x001FEEA0
 bcmDestroyOwnedResourceCallback 00201ad0 inferred inferred: forwards to bcmDestroyOwnedResource
 bcmDestroyCommandResources 00203360 inferred inferred: releases every item handle the command panel holds, then the owned resource
 bcmIsItemUsable 00207930 inferred inferred: returns datGetSkillIconIndex((u32)id) != 0xc
@@ -758,7 +747,6 @@ bseWasSelectionCancelled 0021b740 inferred inferred: reports whether the finishe
 bseGetSelectionResult 0021b7c0 inferred inferred: returns the finished selection's result word
 bseCancelSelection 0021b830 inferred inferred: cancels the pending selection: closes the window and marks it cancelled
 bseCompleteSelection 0021b8b0 inferred inferred: completes the pending selection with the result and clears the pending bit
-bpRes0021bb00 0021bb00 upstream-map upstream:config/symbol_addrs.txt:0x0021BB00; unit witnessed: assert bp_res.c (retail 0x0068e2e0)
 bpTexCreateTmxRaster 0021ec40 upstream-map upstream:config/symbol_addrs.txt:0x0021EC40; unit witnessed: assert bp_tex.c (retail 0x0068e370)
 bppPanelDrawParameterLayout 00232ea0 upstream-map upstream:config/symbol_addrs.txt:0x00232EA0
 bppPanelRequestStatusRefresh 00233790 upstream-map upstream:config/symbol_addrs.txt:0x00233790
@@ -766,7 +754,6 @@ bppPanelCancelStatusRefresh 002337b0 upstream-map upstream:config/symbol_addrs.t
 bppPanelActivateDetail 002337e0 upstream-map upstream:config/symbol_addrs.txt:0x002337E0; unit witnessed: assert bpp_panel.c (retail 0x0068e690)
 bppPanelDeactivateDetail 00233850 upstream-map upstream:config/symbol_addrs.txt:0x00233850; unit witnessed: assert bpp_panel.c (retail 0x0068e690)
 bppPanelShow 002338d0 upstream-map upstream:config/symbol_addrs.txt:0x002338D0
-bppPanelRequestHide 002338f0 upstream-map upstream:config/symbol_addrs.txt:0x002338F0
 bppPanelEnableActionOverlay 00233910 upstream-map upstream:config/symbol_addrs.txt:0x00233910
 bppPanelDisableActionOverlay 00233930 upstream-map upstream:config/symbol_addrs.txt:0x00233930
 bppPanelSetPrimaryAnimation 00233950 upstream-map upstream:config/symbol_addrs.txt:0x00233950
@@ -913,7 +900,6 @@ opFadeSetColor 00272220 upstream-map upstream:config/symbol_addrs.txt:0x00272220
 opFadeIn 00272290 upstream-map upstream:config/symbol_addrs.txt:0x00272290; unit witnessed: assert op_fade.c (retail 0x0068ed40)
 opFadeOut 002722e0 upstream-map upstream:config/symbol_addrs.txt:0x002722E0; unit witnessed: assert op_fade.c (retail 0x0068ed40)
 brpSeqInit 00272330 inferred inferred: registers the result sequence's work block and clears its flags
-brpSeq00273c70 00273c70 upstream-map upstream:config/symbol_addrs.txt:0x00273C70; unit witnessed: assert brp_seq.c (retail 0x0068ed88)
 brLvpnlStartEntranceAnimation 002767e0 upstream-map upstream:config/symbol_addrs.txt:0x002767E0; unit witnessed: assert br_lvpnl.c (retail 0x0068ef10)
 brLvpnlDisableDrawing 00276870 upstream-map upstream:config/symbol_addrs.txt:0x00276870; unit witnessed: assert br_lvpnl.c (retail 0x0068ef10)
 brLvpnlEnableDrawing 002768c0 upstream-map upstream:config/symbol_addrs.txt:0x002768C0; unit witnessed: assert br_lvpnl.c (retail 0x0068ef10)
@@ -964,7 +950,6 @@ btlDestroy 0027d020 upstream-map upstream:config/symbol_addrs.txt:0x0027D020
 btlStart 0027d1d0 upstream-map upstream:config/symbol_addrs.txt:0x0027D1D0
 btlScrCmd_CALL_BATTLE 0027d5e0 upstream-map upstream:config/symbol_addrs.txt:0x0027D5E0
 btlScrCmd_CHK_HERO_DIED_TARTAROS 0027d730 upstream-map upstream:config/symbol_addrs.txt:0x0027D730
-btlScrCommand_ENCOUNT_FADE 0027d810 upstream-map upstream:config/symbol_addrs.txt:0x0027D810
 btlScriptHasCmdTimer 0027d840 inferred inferred: reports whether the battle script's command timer is running and the fade allows a transition
 btlGetTask 0027d880 upstream-map upstream:config/symbol_addrs.txt:0x0027D880
 btlUpdateSetFlagsPacket 0027dbe0 inferred inferred: sets the battle's flag word from the packet
@@ -2198,10 +2183,7 @@ __dtoa_d2b 005222c0 upstream-map upstream:config/symbol_addrs.txt:0x005222C0; SD
 __dtoa_ratio 00522440 upstream-map upstream:config/symbol_addrs.txt:0x00522440; SDK-named, binding from the map
 printf 005225a8 upstream-map upstream:config/symbol_addrs.txt:0x005225A8; SDK-named, binding from the map
 qsort 005225f8 upstream-map upstream:config/symbol_addrs.txt:0x005225F8; SDK-named, binding from the map
-__write 00522f38 upstream-map upstream:config/symbol_addrs.txt:0x00522F38; SDK-named, binding from the map
 realloc 00522f98 upstream-map upstream:config/symbol_addrs.txt:0x00522F98; SDK-named, binding from the map
-__pool_realloc 00522fc0 upstream-map upstream:config/symbol_addrs.txt:0x00522FC0; SDK-named, binding from the map
-__flush_buffer 00523580 upstream-map upstream:config/symbol_addrs.txt:0x00523580; SDK-named, binding from the map
 copysign 005236f0 upstream-map upstream:config/symbol_addrs.txt:0x005236F0
 __isinf 00523730 upstream-map upstream:config/symbol_addrs.txt:0x00523730; SDK-named, binding from the map
 __isnan 00523778 upstream-map upstream:config/symbol_addrs.txt:0x00523778; SDK-named, binding from the map
@@ -2213,8 +2195,6 @@ sprintf 00523ac8 upstream-map upstream:config/symbol_addrs.txt:0x00523AC8; SDK-n
 __string_scan_callback 00523b38 upstream-map upstream:config/symbol_addrs.txt:0x00523B38; SDK-named, binding from the map
 sscanf 00523b40 upstream-map upstream:config/symbol_addrs.txt:0x00523B40; SDK-named, binding from the map
 __scan_string_with_context 00523bc8 upstream-map upstream:config/symbol_addrs.txt:0x00523BC8; SDK-named, binding from the map
-__stream_write_callback 00523c60 upstream-map upstream:config/symbol_addrs.txt:0x00523C60; SDK-named, binding from the map
-__stream_read_callback 00523d40 upstream-map upstream:config/symbol_addrs.txt:0x00523D40; SDK-named, binding from the map
 strcasecmp 00523dc8 upstream-map upstream:config/symbol_addrs.txt:0x00523DC8
 strcat 00523e68 upstream-map upstream:config/symbol_addrs.txt:0x00523E68; SDK-named, binding from the map
 strchr 00523f98 upstream-map upstream:config/symbol_addrs.txt:0x00523F98; SDK-named, binding from the map
@@ -2732,7 +2712,6 @@ PTR_s_SAVE_PROJ_ 0069f900 inferred inferred: the SAVE.PROJ path string pointer t
 gSpecialStatusMessage 007cbfa8 inferred inferred: the current special-status message id shown by the calendar and status screens
 sSflScriptShuffleStarted 007ce35c inferred inferred: the flag recording that the sfl script's shuffle deck has been started
 sFilterGrid 00872240 inferred inferred: the field filter's grid of quads (height by width), each row drawn as one filtered strip
-brPersona00264f90 00264f90 upstream-map upstream:config/symbol_addrs.txt:0x00264F90; unit witnessed: assert br_persona.c (retail 0x0068ec38)
 mdlEffectApplyShakeEnvelope 00348110 p4-twin P4 0x004A7C00 mdlEffectApplyShakeEnvelope
 _rpAtomicResyncInterpolatedSphere 00491100 sdk vendor symbol (family prefix)
 _rpSectorDefaultRenderCallBack 00499b90 sdk vendor symbol (family prefix)
@@ -3214,8 +3193,8 @@ DistortParticleDrawSky 0034eae0 inferred inferred: draws one distort-particle sk
 mdlEffectRenderFlares 003473b0 inferred inferred: projects the light anchor to the screen and fills 13 four-quad lens-flare elements along the line to the screen centre before queueing the geometry; same body as the Persona 4 function mdlEffectRenderFlares at 0x004A6E70 (mdlEffect.c)
 RwFrameDirty 004cae30 sdk src/rw/b119/core/baframe.c; tests the root frame's hierarchy-dirty private flags and returns them unmasked
 atan2f 0052ea18 sdk vendor symbol (family prefix)
-gBppPanelPopOffsetHead 0068e38c inferred inferred: indexed by the transition timer (< 0xb) in bppPanelUpdateLayout and scaled by cos/sin of the 20-degree angle literal to offset the frame quads while the secondary layout opens
-gBppPanelPopOffsetTail 0068e3bc inferred inferred: indexed by the transition timer (0..16) in bppPanelUpdateLayout, the second popup offset of the secondary-layout frame (quads 3 and 4)
+gBppPanelPopOffsetHead 0068e38c inferred inferred: indexed by the damage flash timer (< 0xb) in bppPanelUpdateLayout and scaled by cos/sin of the 20-degree angle literal to shake the frame quads while the damage flash of bppPanelStartDamageFlash plays
+gBppPanelPopOffsetTail 0068e3bc inferred inferred: indexed by the damage flash timer (0..16) in bppPanelUpdateLayout, the second shake offset of the damage flash (quads 3 and 4)
 gBppPanelLayoutColors 0068e4b0 inferred inferred: three bytes per BppPanelWork.layout read in bppPanelUpdateLayout as the frame quad colour while the parameter overlay is drawn
 gBppPanelCommandColors 0068e4d8 inferred inferred: three bytes per condition slot (BppPanelWork.condition 0 and 2..5 map to rows 0..4) read in bppPanelUpdateLayout for the condition quad colour on layout 8
 gBppPanelSparkHandles 0068e400 inferred inferred: three rows of two x/y pairs added in bppPanelAnimateParameterLayout layout 0 to the second and third control point of the spark Bezier (the end points come from gBppPanelSparkEnds)
@@ -4952,7 +4931,6 @@ bppMainRebuildEntries 0020f570 inferred inferred: Rebuild the party panels and r
 bppMainGetEntry 0020f720 inferred inferred: The panel entry of a party member id; code: returns bppMainLookupEntry(pcId), the entry of that party member; runtime: ran 153 flips
 bppMainRequestStatusRefresh 0020f7d0 inferred inferred: Mark a party member's panel as the target and refresh its status line; code: entry->flags |= 1 and bppPanelRequestStatusRefresh(&entry->panel); runtime: ran 2 flips
 bppMainCancelStatusRefresh 0020f8b0 inferred inferred: Undo bppMainRequestStatusRefresh; code: entry->flags &= ~1 and bppPanelCancelStatusRefresh; runtime: ran 2 flips
-bppMainRequestHide 0020f9a0 inferred inferred: Hide one party member's panel; code: bppPanelRequestHide(&entry->panel); runtime: ran 66 flips
 bppMainEnableActionOverlay 0020fa80 inferred inferred: Show the action overlay on a party member's panel; code: bppPanelEnableActionOverlay(&entry->panel); runtime: ran 2 flips
 bppMainDisableActionOverlay 0020fb60 inferred inferred: Hide the action overlay on a party member's panel; code: bppPanelDisableActionOverlay; runtime: ran 2 flips
 bsaMainUpdate 00210d90 inferred inferred: Per-flip update and layout of the enemy analysis screen; code: per-flip state machine of the analysis screen: transition frames, pages, portrait, skill banners, affinity rows, number sprites (bpIFontLayoutNumber); runtime: ran 29822 flips
@@ -5024,7 +5002,7 @@ brRootInitFromBattleResult 001f0ad0 inferred inferred: Copy the battle's result 
 brRootAddRewardItems 001f0c40 inferred inferred: Hand the battle's reward items and persona cards to the inventory (counts capped at 99) and finish the result; code: for each reward entry: datIsKeyItemId(id) -> datAddKeyItem (add), else the held count (datGetItemCount(PC_HERO,id)) + value capped at 99 stored with datSetItemCount; then datPersonaAddHeroPersona for each shuffle result id; flags &= ~1 and state = 13 (finished)
 brRootStartHeroLevelUp 001f0ff0 inferred inferred: Start the hero level-up display: message, jingle, hero panel and level panel; string: retail 'SOUND2\EVENT\EVE_530.ADX' played with H_Snd_PlayFile(3, ...) (the level-up jingle); code: level = datGetLevel(PC_HERO) into the message window (nmMesWindowSetCurrentValue(0, level, 0), nmMesWindowRequestCurrentMessage(2)), slides the reward panel out (brPanelStartSlideOut), builds the hero panel (brHeroCreate) and the level panel (brLvpnlCreate), phase = 1; runtime: ran 5 flips
 brRootCalcExperienceReward 001f1240 inferred inferred: Compute the experience of the battle (per-unit share, percent bonus, level adjustment) and apply it; code: ratio = baseExperience (x expRewardPercent / 100 when flag 2 is clear) / expScaleMode (unit count): 0 -> 0, below 1 -> 1, else truncated into expAmount, then adjustedExperience = brDataAdjustExperience(hero level, enemy level, expAmount, rewardCategory
-brRootApplyHeroExperience 001f13b0 inferred inferred: Apply the battle's experience to the hero, detect the level-up and collect learned skills; string: retail 'player lv %d -> %d\n' printed by it; code: oldLevel = datGetLevel(PC_HERO), datDidCharacterLevelUp(PC_HERO, adjustedExperience), datSetLevel(datLevelFromExp(datGetExp)), sets flag 8 on a level change; runtime: ran 12 flips
+brRootApplyHeroExperience 001f13b0 inferred inferred: Apply the battle's experience to the hero, detect the level-up and collect learned skills; string: retail 'player lv %d -> %d\n' printed by it; code: oldLevel = datGetLevel(PC_HERO), datAddExpAndCheckLevelUp(PC_HERO, adjustedExperience), datSetLevel(datLevelFromExp(datGetExp)), sets flag 8 on a level change; runtime: ran 12 flips
 brRootStartBattleResult 001f1ae0 inferred inferred: Create the battle result task for a BtlResult (called when the battle ends); code: brRootCreateBattleResultTask(params); runtime: ran 12 flips
 brRootIsResultActive 001f1b00 inferred inferred: True while the result screen is running; code: BrRootWork.flags & 1, which brRootBeginResult sets when the result begins and brRootAddRewardItems clears when it finishes; runtime: ran 2750 flips
 brRootBeginResult 001f1b60 inferred inferred: Begin the result screen: start the card or go straight to the experience/reward states; code: asserts state == 2; with a Shuffle Time card (flags & 2) starts the card (brRootInitShuffleCamera), loads brResRequestBaseArchive (br_base.bin) and enters state 3, else state 7; flags |= 0x40; 1; runtime: ran 12 flips; unit witnessed: assert br_root.c (retail 0x00684578)
@@ -7161,7 +7139,7 @@ brpSeqStart 00272400 inferred inferred: asserts the sequence idle, takes BrpSeqP
 brpSeqIsRunning 002727c0 inferred inferred: flags & 1; set at the end of brpSeqStart, cleared by brpSeqFinish; callers brpRootUpdatePersonaGrowTask / brRootUpdateBattleResultTask poll it; 6,021 base calls
 brpSeqUpdate 00272810 inferred inferred: re-read in full: state 0 waits for the portrait (brpPersonaIsLoading), 1 the first message then the stat gains, 2 the stat gains one by one (message 1 with the stat name and gain), 3 the new skills (message 2; with nine skills the forget grid: Cross picks the slot, "forget?" messages 4 / 5 / 6 / 7), 4 the skill-change prompt (messages 0xd / 0xe / 0xf / 0x10), 5 the birth reward (decision by nmMesWindowGetCurrentChoice: 0 accept -> the debug prints "shift %d\n" / "get item %d\n" + the birth scene), then brpSeqNextStage; the choice cursor semantics (0 yes / 1 no) are what nmMesWindowGetCurrentChoice returns
 brpSeqDrawBirthScene 002737a0 inferred inferred: when flags & 0x40 (set around the birth scene in state 5) calls brpBirthDraw (the brpBirth draw); the update calls brpBirthUpdate under the same flag; 34,557 base calls (a no-op without a birth scene)
-brpSeqNextStage 00273800 inferred inferred: loops the stages from the current state: 2 -> pending skills ? brpSeqStartSkillLearn; 3 -> commit skills, roll a skill change, flagged 0x20 -> brpSeqStartSkillChangePrompt; 4 -> flag 0x10 -> brpSeq00273c70; 5 -> brpSeqApplyReward + brpSeqFinish; else assert; callers brpSeqUpdate and brpSeqFinishSkillLearn; ran in the Velvet Room routes
+brpSeqNextStage 00273800 inferred inferred: loops the stages from the current state: 2 -> pending skills ? brpSeqStartSkillLearn; 3 -> commit skills, roll a skill change, flagged 0x20 -> brpSeqStartSkillChangePrompt; 4 -> flag 0x10 -> brpSeqStartBirthPrompt; 5 -> brpSeqApplyReward + brpSeqFinish; else assert; callers brpSeqUpdate and brpSeqFinishSkillLearn; ran in the Velvet Room routes
 brpSeqFinish 00273980 inferred inferred: asserts flag 2 clear, state = 6, flags &= ~1; only caller brpSeqNextStage stage 5; never ran (no fixture fight levels a persona): body + the caller's final stage + brpSeqIsRunning reading flag 1
 brpSeqApplyReward 00273a10 inferred inferred: flag 8 -> the gift (equipment: datAddHeroEquipment, or item count + 1 capped at 99), flag 4 -> brpSeqAddEvolvedPersona, clears the flag; caller brpSeqNextStage stage 5; 43 base calls (no reward flag set)
 brpSeqStartStatGains 00273b30 inferred inferred: the first stat-gain message: stat name gStatNameStrings[firstStatIndex] in slot 0, the gain as text in slot 1, message record 1, sound, statTimer = 0, state = 2; caller brpSeqUpdate state 1; 43 base calls
@@ -8944,7 +8922,6 @@ gDatFormulaTableEasy 0069aae0 inferred inferred: 17 function pointers, same layo
 gDatFormulaTableHard 0069ab30 inferred inferred: 17 function pointers, same layout as gDatFormulaTableNormal (slot 6 = datCalcFormulaTerm21Hard); datScriptRunFormula uses it when datGetFlag(FLG_DIFFICULTY_HARD = 0x1319)
 gNewGameCycleCount 0083aa98 inferred inferred: datGetNewGameCycle / datSetNewGameCycle read and write [0] (capped at 99), saved as memory card chunk 0x23 (4 bytes): the New Game+ cycle count of the save header
 gSflTileMeshIndices 00875a90 inferred inferred: gcmBuildTileIndices writes 0x138 (312) u16 indices into it, each asserted < 0x44 (68 vertices): the shared triangle list of the card tile mesh (alternating 9 / 8-point rows)
-scrComu00360640 00360640 upstream-map upstream:config/symbol_addrs.txt:0x00360640
 adminiSeqCheckFacility 0027cb50 inferred inferred: returns fclShopScriptWaitCheck() == 0
 sFusionPanelSpinAxis 006b2fb8 inferred aligned Y axis {0,1,0} used for panel rotation in fclCmbEffCmdSpinOutPanels
 gFclMiscHandles 0095be80 inferred inferred: the two message-window records of the fcl assist menu, indexed as one array in retail ([0] the sound handle its cue list plays through, fclMiscCreateMsgAssistTask; [1] the message window created and updated through it, fclMiscShowMessage and the nm message window code of nmCmdList.c)
@@ -10206,7 +10183,7 @@ bcmDestroySupportList 00206eb0 inferred inferred: Evidence: RUNTIME(r2 support r
 bcmPanelDrawListFrameQuads 00227800 inferred inferred: Render the chrome quads of the open list (frame pieces, scroll arrow, row pairs). Evidence: RUNTIME(r2 wheel/skill/tactics runs): same list-on-screen spans as bcmPanelDrawListFrame (398 / 418 / 352 flips); CODE: renders the chrome quads set by bcmPanelInitListFrameQuads/bcmPanelDrawListFrame: slots1530[0..8], slots1e30[0..2], slot2130 when listTotal > 4, then 4-6 row pairs by extraRowCount ...
 baiMainInit 0024c100 provisional provisional: Initialise the battle intro effect work (gBaiEffectWork). Evidence: CODE: BaiEffectWork init (BpRootWork.introEffect) in the brp_res.c file; baiMain* functions assert gBaiEffectWork (retail assert file bai_main.c) | CALLER bpRootCreateTasks | RUNTIME[ran 14 flips, battle_encount_fade]; unsure: the module word 'bai' (the unit's effect is read as the battle intro effect; the header calls BaiEffectWork a result-effect panel); missing: a retail string or P4 counterpart naming the bai effect, or the effect's draw output seen in a picture run
 bcmPanelDrawHintTexts 0022bcf0 provisional provisional: Render the hint icons, the description label of the highlighted entry and its skill icon. Evidence: RUNTIME(r2 wheel/tactics runs): runs every flip the command panel is open; CODE: renders the three hint icon quads slotsE[0..2], then the description label (frFontDrawListEx(ownedLayout)) and, when skillIconVisible is set, the skill icon atlas 6 frame unk_68f4 + 0x20 for the selected skill ...; unsure: 'HintTexts': one pass that renders the hint icons, the description label and the skill icon; missing: an atlas dump naming frames 0x3e..0x40
-bpRootSetIntroMode 001febf0 provisional provisional: Remember the battle intro effect mode at battle setup (flag 0x4000). Evidence: CODE: stores mode in BpRootWork.introMode, flags |= 0x4000 and bpRes0021bb00(mode) | CALLER btlMainInitStateUnitCreate | RUNTIME[ran 2 flips, battle_encount_fade]; bpRootStartIntroEffect later asserts flags & 0x4000 and passes introMode to baiMain (baiMainBegin); unsure: 'intro' reading of the bai effect and of the mode value (stored in introMode, used for the raster bpResGetIntroRaster(mode)); missing: a picture run of the effect or the P4 twin
+bpRootSetIntroMode 001febf0 provisional provisional: Remember the battle intro effect mode at battle setup (flag 0x4000). Evidence: CODE: stores mode in BpRootWork.introMode, flags |= 0x4000 and bpResSetIntroMode(mode) | CALLER btlMainInitStateUnitCreate | RUNTIME[ran 2 flips, battle_encount_fade]; bpRootStartIntroEffect later asserts flags & 0x4000 and passes introMode to baiMain (baiMainBegin); unsure: 'intro' reading of the bai effect and of the mode value (stored in introMode, used for the raster bpResGetIntroRaster(mode)); missing: a picture run of the effect or the P4 twin
 bpRootStartIntroEffect 001fec50 provisional provisional: Evidence: CODE: asserts flags & 0x4000, baiMainBegin(introMode) (bai: sets up the 60-flip intro effect with raster bpResGetIntroRaster(mode)), flags |= 0x8000, which bpRootUpdateBattlePanelTask clears when baiMainIsActive() is 0 | CALLER btlMainUpdateStateUnitLoad ...; unsure: 'intro' reading of the bai effect (starts when the battle fade ends, plays 60 flips); missing: a picture run or P4 twin of the bai effect
 gBtlObstacleCornerDirs 006978c0 inferred inferred: ELF 0x6978c0 re-read: (-0.7071,-0.7071), (0.7071,-0.7071), (0.7071,0.7071), (-0.7071,0.7071); btlTargetBuildRouteGraph rejects a link whose direction dot the corner direction is -0.7 or less
 gBtlVoiceFirstAfsLoaded 007ce4fc inferred inferred: one object with two spellings in btlSupport.c (gp 0x7d2cf0 - 0x47f4 = 0x7ce4fc): the setter btlVoiceLoadAfs (after sound/v450001.afs) and the reader btlVoiceUpdateLoadPacket; the sibling gBtlVoiceAfsLoaded (0x7ce500) is already named
@@ -10230,3 +10207,25 @@ gBtlAttackDownCameraScriptAigisB 006946a4 provisional provisional: btlCameraInit
 gBtlAttackDownCameraScriptAigisC 00694798 provisional provisional: btlCameraInitStateAttackDownP picks it for charId 3 (Aigis) when datCalcGetWeaponAttackVariant(datUnit) is 3; unsure: 'C' stands for variant 3 of the weapon attack variant selector, whose meaning is not named; missing: the meaning of the weapon attack variants of datCalcGetWeaponAttackVariant, or a run of Aigis's down attack with variant 3
 gBtlBossCameraAttackSet2Duration 00699240 provisional provisional: btlBossCameraInitStateAttackSet2 reads duration = (float)table[0] / 30.0f and the retail word is 100, a duration in frames at 30 fps; unsure: 'Duration' is one s16 read as frames at 30 fps while the other words of the table are not decoded; missing: the other words of the table decoded, or a run of the boss attack-set camera 2 that shows the 3.3 second move
 gBtlEffectShadowBedPaths 007cc6f0 provisional provisional: the first pointer is the string 'battle/effect/SHADOW_S.BED' and btlEffectLoadShadowFormations requests table[index] with H_Cdvd_Request, so the table lists the shadow effect formation files; unsure: the table length is unknown (it is declared char*[1]) and only the first entry was verified; missing: the second and later pointers of the table read from the ELF, or the indices btlEffectLoadShadowFormations is called with
+K_SceneDraw_UpdateDrwTrnsFldObjPreCharTask 0019e1b0 inferred inferred: retail bytes: kwlnTaskCreate at 0x0019f7ec..0x0019f804 passes string 0x678a00 "draw trans field obj preChar", priority 2095 and this function (0x0019e1b0) as the callback; callee K_SceneDraw_DrawTransFldObjPreChar is already named from the same string; "PC" suffix misleads because Pc means player character everywhere else (gFldUnitsPc, K_FldUnit_*Pc, rotate pc task)
+K_FldEvent_IsUnitInsideFldHit 001c7b30 inferred inferred: body: containment test, K_FldFrame_IsPointInTriangle of the unit position against both triangles of every RESRC_TYPE_FLDHIT quad plus |unit.y - tri.y| < 100, no distance radius, only on random-dungeon floors; sibling K_FldEvent_FindFldHitAt (reviewed right) is the same test for normal floors; sole caller K_FldEvent_UpdateFldEventTask uses it to show the interact prompt
+h_campStartRootMenuEntryTransitions 0011c550 inferred inferred: retail 0x11c550: the only call in the 816-byte body is jal 0x18bc10 x6 (h_permixefcStartTransition), whose bytes only store enabled/modes/positions/alpha/frames and clear elapsed (no draw, sprite=0 / DRAW_NONE); the root state machine arms these once then h_campUpdateRootMenuEntryEffect runs per frame; r2 reviewers also marked it partly
+h_campStartRootMenuEntryFadeIn 0011cc80 inferred inferred: retail 0x11cc80: the only call in the 816-byte body is jal 0x18bc10 x6 (h_permixefcStartTransition), whose bytes only store enabled/modes/positions/alpha/frames and clear elapsed (no draw, sprite=0 / DRAW_NONE); the root state machine arms these once then h_campUpdateRootMenuEntryEffect runs per frame; r2 reviewers also marked it partly
+h_campStartRootMenuEntryFadeOut 0011d3a0 inferred inferred: retail 0x11d3a0: the only call in the 816-byte body is jal 0x18bc10 x6 (h_permixefcStartTransition), whose bytes only store enabled/modes/positions/alpha/frames and clear elapsed (no draw, sprite=0 / DRAW_NONE); the root state machine arms these once then h_campUpdateRootMenuEntryEffect runs per frame; r2 reviewers also marked it partly
+h_campStartRootMenuEntryFadeOutTwin 0011da80 inferred inferred: retail 0x11da80: the only call in the 816-byte body is jal 0x18bc10 x6 (h_permixefcStartTransition), whose bytes only store enabled/modes/positions/alpha/frames and clear elapsed (no draw, sprite=0 / DRAW_NONE); the root state machine arms these once then h_campUpdateRootMenuEntryEffect runs per frame; r2 reviewers also marked it partly
+datAddExpAndCheckLevelUp 0016d560 inferred inferred: retail 0x16d560: lw/addu/sw on 0x836268 = heroStatus.exp += expGain BEFORE the level compare (datLevelFromExp vs datCalcGetLevel of heroUnit); the only caller brRootApplyHeroExperience discards the result and relies on the exp add (then datSetLevel(datLevelFromExp(datGetExp)))
+scrComuSetLinkReversed 00360640 inferred inferred: body: script command (socialLink = param0, enabled = param1): assert datIsSocialLinkIdValid, if datSocialLinkLevelIsNotZero then datSetSocialLinkReversedFlag(link, enabled != 0); neighbours scrComuSetLinkBroken/scrComuGetLinkArcana; retail string scrComuCommand.c; no direct callers (command table)
+brpSeqStartBirthPrompt 00273c70 provisional provisional: address-spelled placeholder (fn_addr_named) for the state that starts the persona birth prompt of the battle-result sequence; unsure: message 8 / choice 9 are only inferred to be the birth prompt from the state name BRPSEQ_STATE_BIRTH; no .bmd row text was read; missing: the .bmd rows 8 and 9 of the brp message set (or a run reaching the persona-birth prompt)
+_read_r 00522f38 inferred inferred: retail 0x522f38 + callers: its only caller (0x523c60) is stored at FILE slot +0x20 by std() (FUN_0051f838) and has Newlib __sread's body (n<0 clears __SOFF else _offset += n); its callee func_005037a8 serves fd 0 only and loops func_504a30 reading console characters until \n/\r, so this is the reentrant read wrapper (_read_r: errno copied to reent->_errno), not write
+_realloc_r 00522fc0 inferred inferred: retail/body: block==NULL -> func_005209c0(pool,size) (malloc), size==0 -> func_0051fbb0 (free) and NULL, else alloc+copy+free; arg0 is the same impure-ptr global 0x782f30 that printf dereferences (stdout at +8, stored as FILE._data at +0x54); libmc2.c:9514 malloc passes it as arg0 and __smakebuf allocates BUFSIZ (0x400) with fp->_data
+__srefill 00523580 inferred inferred: retail 0x523654-0x523678: sets _p = _bf._base (+0x10), calls the slot at +0x20 with (cookie +0x1c, base, _bf._size +0x14) and stores the result in +4 (_r), then 0x20/0x40 = EOF/ERR flags; before it flushes only to leave write mode (flags 0x10/0x08 -> func_51F728) and sets 0x4 (read) ; sscanf installs the return-0 __string_scan_callback in that same +0x20 slot; callers are the scanf core FUN_00527b48 and libmc2 FUN_0051faa0
+__sread 00523c60 inferred inferred: retail 0x51f838 (std()) stores 0x523c60 at FILE+0x20, 0x523cc0 at +0x24, 0x523d40 at +0x28, 0x523da8 at +0x2c = _read/_write/_seek/_close; __srefill calls the +0x20 slot; this body calls the (misnamed) __write = _read_r and then n<0 ? flags &= ~__SOFF : _offset += n, which is Newlib __sread
+__sseek 00523d40 inferred inferred: retail 0x523d40 is stored at FILE+0x28 = _seek by std() (FUN_0051f838); body: n = func_00520580(reent, fd, offset, whence); on -1 clear __SOFF (0xefff) else _offset = n and set __SOFF (0x1000): this is Newlib __sseek (the 0x523cc0 body calls the same func_520580(reent, fd, 0, 2) = lseek to end)
+bppPanelStartDamageFlash 002338f0 inferred inferred: retail 002338f0 sets timer 0x844 to 0 and flags or 0x20; the panel update and draw read flag 0x20 as a 16-frame effect: dark red tint (50,0,0) for 10 frames then a fade to white, with corner offsets from retail tables 0x68e38c (0,16,6,15,8,12,9,11,9,6,3: a decaying shake) and 0x68e3bc (a 0..11..0 bulge) that I re-read from the ELF; the only caller chain is btlTargetUpdateResultPacket for a PC with hpDelta or spDelta below 0; nothing about visibility (that is BPP_PANEL_FLAG_VISIBLE, set by bppPanelShow); this settles the earlier partly-low row; trace: ran in 4 of 7 profile sets (1,282 calls)
+bppMainStartDamageFlash 0020f9a0 inferred inferred: follows the R5-U review of bppPanelStartDamageFlash (its only callee: it starts the 16-frame red tint and shake of the party member's panel, the update and draw read flag 0x20 and the pop-offset tables gBppPanelPopOffsetHead/Tail); the only chain into it is bpRootStartPanelDamageFlash from the PC hp/sp loss path of btlTargetUpdateResultPacket; runtime: ran 66 flips
+bpRootIsStartBlocked 001fec30 provisional provisional: retail 001fec30 is a bare forwarder (frame + jal 0021bb50) to a constant-0 stub (0021bb50 = daddu v0,0,0); its only caller btlMainUpdateStateUnitCreate runs `if (btlPacketCount()==0 && bpRoot001fec30()==0)` before BGM, rush toggling and the round start (the function comment says it waits for the unit packets and the panel), so a non-zero value would hold the start; the old name is an address-hybrid placeholder; trace: ran in 5 of 7 profile sets (326 calls); unsure: retail returns a constant 0, so what the original polled is unknown and blocked is the role at the call site only (the earlier r2rev kept this LOW for the same reason); missing: an unstubbed twin of func_0021bb50/bpRoot001fec30 in another build, or a path where the value is non-zero
+bpRootStartPanelDamageFlash 001feea0 inferred inferred: forwarder to bppMainRequestHide(pcId) -> bppPanelRequestHide (retail 002338f0: timer = 0, flag 0x20 = damage flash/shake, see bppPanelRequestHide); its only caller btlTargetUpdateResultPacket (btlEfficacy.c:446) calls it for a PC when hpDelta or spDelta is negative; this supersedes the earlier provisional bpRootRequestPartyPanelHide (hide) reading; trace: ran in 4 of 7 profile sets (1,282 calls)
+bpResSetIntroMode 0021bb00 provisional provisional: body stores value into BpResWork 0x6c under K_ASSERT(gBpResWork); only caller bpRootSetIntroMode passes its mode (also stored in BpRootWork.introMode); address-hybrid placeholder; trace: ran in 5 of 7 profile sets (128 calls); unsure: 'intro' reading is inherited from the provisional bpRootSetIntroMode and no code reads 0x6c; missing: a reader of BpResWork 0x6c or the retail intro raster path that uses it
+btlScrCmd_ENCOUNT_FADE 0027d810 inferred inferred: body is btlFadeCreateTask(1) returning true, the fade CALL_BATTLE also starts (trace task=battle_encount_fade); the siblings in battle.c are all btlScrCmd_ and this one alone says Command; trace: ran in 5 of 7 profile sets (111 calls)
+h_campStartItemFrameTransitions 0014ef60 inferred inferred: retail 0x14ef60..0x14f314: the only calls are eight jal 0x18bc10 (h_permixefcStartTransition, whose bytes only store the record) and the body slides the eight system-menu frame records in (FADE_IN from offset start positions); the five page setups in _h_camp_system.c call it right after the sprite packs load (the R5-U uicalpers follow-up: the camp 'Draw' names that only arm transitions); it draws nothing
+h_campStartItemFrameFadeOut 0014f320 inferred inferred: retail 0x14f320..0x14f670: the only calls are eight jal 0x18bc10 (h_permixefcStartTransition) with alpha mode FADE_OUT on the same eight system-menu frame records as h_campStartItemFrameTransitions; the system menu calls it when a page opens (ENTER_CONFIG and its siblings); it draws nothing

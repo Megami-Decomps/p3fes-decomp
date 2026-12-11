@@ -1364,7 +1364,7 @@ static inline s32 brRootFindSkill(const u16* skills, s32 count, u16 skillId)
 /* measured: brRootApplyHeroExperience nd 57 -> 39 with opt_loop_invariants on: retail keeps the scanned skill id in a register across each scan loop. */
 #pragma opt_loop_invariants on
 /* Apply the battle's experience to the hero, detect the level-up and collect learned skills.
- * oldLevel = datGetLevel(PC_HERO), datDidCharacterLevelUp(PC_HERO, adjustedExperience),
+ * oldLevel = datGetLevel(PC_HERO), datAddExpAndCheckLevelUp(PC_HERO, adjustedExperience),
  * datSetLevel(datLevelFromExp(datGetExp)), sets flag 8 on a level change, then collects learned skills of the
  * hero persona and Fuuka's (flags 0x40000 / sixthPersonaSkills). */
 // FUN_001f13b0
@@ -1389,7 +1389,7 @@ void brRootApplyHeroExperience(KwlnTask* task)
     s32 skillTotal;
 
     work->oldLevel = datGetLevel(PC_HERO);
-    datDidCharacterLevelUp(PC_HERO, work->adjustedExperience);
+    datAddExpAndCheckLevelUp(PC_HERO, work->adjustedExperience);
     datSetLevel(PC_HERO, datLevelFromExp(datGetExp(PC_HERO)));
     work->newLevel = datGetLevel(PC_HERO);
     printf("player lv %d -> %d\n", work->oldLevel, work->newLevel);

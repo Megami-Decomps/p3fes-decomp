@@ -112,15 +112,15 @@ void bppPanelUpdateLayout(BppPanelWork* work)
     table3 = bpResGetTexture(3);
     table5 = bpResGetTexture(5);
     party = bpResGetPartyTexture(work->partyId);
-    if ((work->flags & BPP_PANEL_FLAG_SECONDARY_LAYOUT) != 0)
+    if ((work->flags & BPP_PANEL_FLAG_DAMAGE_FLASH) != 0)
     {
-        if (work->transitionTimer < 0x10)
+        if (work->damageFlashTimer < 0x10)
         {
-            work->transitionTimer++;
+            work->damageFlashTimer++;
         }
         else
         {
-            work->flags &= ~BPP_PANEL_FLAG_SECONDARY_LAYOUT;
+            work->flags &= ~BPP_PANEL_FLAG_DAMAGE_FLASH;
         }
     }
     if ((work->flags & BPP_PANEL_FLAG_DETAIL_ACTIVE) != 0)
@@ -186,12 +186,12 @@ void bppPanelUpdateLayout(BppPanelWork* work)
     work->growY = -80.0f * t;
     posX = work->growX + (work->originX + work->slideX);
     posY = work->growY + (work->originY + work->slideY);
-    if ((work->flags & BPP_PANEL_FLAG_SECONDARY_LAYOUT) != 0 && work->transitionTimer < 0xb)
+    if ((work->flags & BPP_PANEL_FLAG_DAMAGE_FLASH) != 0 && work->damageFlashTimer < 0xb)
     {
-        mag = gBppPanelPopOffsetHead[work->transitionTimer];
+        mag = gBppPanelPopOffsetHead[work->damageFlashTimer];
         ax = mag * cosf(0.34906587f);
         ay = -mag * sinf(0.34906587f);
-        mag = gBppPanelPopOffsetTail[work->transitionTimer];
+        mag = gBppPanelPopOffsetTail[work->damageFlashTimer];
         bx = mag * cosf(0.34906587f);
         offY = -mag * sinf(0.34906587f);
     }
@@ -199,10 +199,10 @@ void bppPanelUpdateLayout(BppPanelWork* work)
     {
         ax = 0.0f;
         ay = 0.0f;
-        if ((work->flags & BPP_PANEL_FLAG_SECONDARY_LAYOUT) != 0)
+        if ((work->flags & BPP_PANEL_FLAG_DAMAGE_FLASH) != 0)
         {
-            K_ASSERT(work->transitionTimer - 1 < 0x10, 0x233);
-            mag = gBppPanelPopOffsetTail[work->transitionTimer];
+            K_ASSERT(work->damageFlashTimer - 1 < 0x10, 0x233);
+            mag = gBppPanelPopOffsetTail[work->damageFlashTimer];
             bx = mag * cosf(0.34906587f);
             offY = -mag * sinf(0.34906587f);
         }
@@ -224,7 +224,7 @@ void bppPanelUpdateLayout(BppPanelWork* work)
         color.rgba[2] = 0xb9;
         color.rgba[3] = 0xff;
     }
-    else if ((work->flags & BPP_PANEL_FLAG_SECONDARY_LAYOUT) != 0 && work->transitionTimer < 0xb)
+    else if ((work->flags & BPP_PANEL_FLAG_DAMAGE_FLASH) != 0 && work->damageFlashTimer < 0xb)
     {
         red = 50.0f;
         green = 0.0f;
@@ -234,9 +234,9 @@ void bppPanelUpdateLayout(BppPanelWork* work)
         color.rgba[2] = (u8)blue;
         color.rgba[3] = 0xff;
     }
-    else if ((work->flags & BPP_PANEL_FLAG_SECONDARY_LAYOUT) != 0)
+    else if ((work->flags & BPP_PANEL_FLAG_DAMAGE_FLASH) != 0)
     {
-        f32 blend = 1.0f - (f32)(work->transitionTimer - 10) / 6.0f;
+        f32 blend = 1.0f - (f32)(work->damageFlashTimer - 10) / 6.0f;
 
         color.rgba[0] = (u8)(255.0f + -205.0f * blend);
         color.rgba[1] = (u8)(255.0f + -255.0f * blend);
@@ -278,7 +278,7 @@ void bppPanelUpdateLayout(BppPanelWork* work)
     }
     else if ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) == 0 || work->badStatusLayout != 8)
     {
-        if ((work->flags & BPP_PANEL_FLAG_SECONDARY_LAYOUT) != 0 && work->transitionTimer < 0xb)
+        if ((work->flags & BPP_PANEL_FLAG_DAMAGE_FLASH) != 0 && work->damageFlashTimer < 0xb)
         {
             red = 50.0f;
             green = 0.0f;
@@ -288,7 +288,7 @@ void bppPanelUpdateLayout(BppPanelWork* work)
             color.rgba[2] = (u8)blue;
             color.rgba[3] = 0xff;
         }
-        else if ((work->flags & BPP_PANEL_FLAG_SECONDARY_LAYOUT) != 0)
+        else if ((work->flags & BPP_PANEL_FLAG_DAMAGE_FLASH) != 0)
         {
             color.rgba[0] = 0x32;
             color.rgba[1] = 0;
@@ -305,7 +305,7 @@ void bppPanelUpdateLayout(BppPanelWork* work)
     }
     colorB = color;
     /* third colour */
-    if ((work->flags & BPP_PANEL_FLAG_SECONDARY_LAYOUT) != 0 && work->transitionTimer < 0xb)
+    if ((work->flags & BPP_PANEL_FLAG_DAMAGE_FLASH) != 0 && work->damageFlashTimer < 0xb)
     {
         red = 200.0f;
         green = 0.0f;
@@ -316,9 +316,9 @@ void bppPanelUpdateLayout(BppPanelWork* work)
         color.rgba[2] = (u8)blue;
         color.rgba[3] = (u8)alpha;
     }
-    else if ((work->flags & BPP_PANEL_FLAG_SECONDARY_LAYOUT) != 0)
+    else if ((work->flags & BPP_PANEL_FLAG_DAMAGE_FLASH) != 0)
     {
-        f32 blend = 1.0f - (f32)(work->transitionTimer - 10) / 6.0f;
+        f32 blend = 1.0f - (f32)(work->damageFlashTimer - 10) / 6.0f;
 
         color.rgba[0] = (u8)(255.0f + -55.0f * blend);
         color.rgba[1] = (u8)(255.0f + -255.0f * blend);
@@ -551,7 +551,7 @@ void bppPanelRenderQuads(BppPanelWork* work)
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(party, 1)));
-    if ((work->flags & BPP_PANEL_FLAG_SECONDARY_LAYOUT) != 0)
+    if ((work->flags & BPP_PANEL_FLAG_DAMAGE_FLASH) != 0)
     {
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
@@ -569,7 +569,7 @@ void bppPanelRenderQuads(BppPanelWork* work)
     RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
     RwIm2DRenderTriangle(work->frameQuad[1].vertex, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->frameQuad[1].vertex, 4, 0, 2, 3);
-    if (((work->flags & BPP_PANEL_FLAG_SECONDARY_LAYOUT) != 0 &&
+    if (((work->flags & BPP_PANEL_FLAG_DAMAGE_FLASH) != 0 &&
          ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) == 0 || work->badStatusLayout != 8)) ||
         (work->flags & BPP_PANEL_FLAG_STATUS_REFRESH) != 0 || (work->flags & BPP_PANEL_FLAG_STATUS_REFRESH_PENDING) != 0)
     {
@@ -588,7 +588,7 @@ void bppPanelRenderQuads(BppPanelWork* work)
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
     RwIm2DRenderTriangle(work->meterQuad.vertex, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->meterQuad.vertex, 4, 0, 2, 3);
-    if (((work->flags & BPP_PANEL_FLAG_SECONDARY_LAYOUT) != 0 &&
+    if (((work->flags & BPP_PANEL_FLAG_DAMAGE_FLASH) != 0 &&
          ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) == 0 || work->badStatusLayout != 8)) ||
         (work->flags & BPP_PANEL_FLAG_STATUS_REFRESH) != 0 || (work->flags & BPP_PANEL_FLAG_STATUS_REFRESH_PENDING) != 0)
     {
@@ -2298,11 +2298,14 @@ void bppPanelShow(BppPanelWork* work)
     work->flags |= BPP_PANEL_FLAG_VISIBLE;
 }
 
+/* Starts the damage flash of a party member's panel: the timer restarts and the flag makes bppPanelUpdateLayout / bppPanelRenderQuads draw a
+ * dark red tint (50, 0, 0) while the timer is below 11 that fades back to white by 16, with the quads shaken by gBppPanelPopOffsetHead / Tail.
+ * The only caller chain is bppMainStartDamageFlash <- bpRootStartPanelDamageFlash <- btlTargetUpdateResultPacket (a PC loses hp or sp). */
 // FUN_002338F0
-void bppPanelRequestHide(BppPanelWork* work)
+void bppPanelStartDamageFlash(BppPanelWork* work)
 {
-    work->transitionTimer = 0;
-    work->flags |= BPP_PANEL_FLAG_SECONDARY_LAYOUT;
+    work->damageFlashTimer = 0;
+    work->flags |= BPP_PANEL_FLAG_DAMAGE_FLASH;
 }
 
 // FUN_00233910

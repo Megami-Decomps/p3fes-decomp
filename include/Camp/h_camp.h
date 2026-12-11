@@ -216,13 +216,13 @@ KwlnTask* h_campCreateRootDrawTask(KwlnTask* parent, KwlnTask* menuTask, u32 men
 void h_campNoopRootDrawCallback(f32 x, f32 y, f32 depth, s16 cutoff, s32 scale);
 void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha);
 
-void h_campDrawRootMenuEntries(CampRootDrawWork* work, f32 alpha);
+void h_campStartRootMenuEntryTransitions(CampRootDrawWork* work, f32 depth);
 void h_campUpdateRootMenuEntryEffect(CampRootDrawWork* work, f32 alpha);
-void h_campDrawRootMenuEntriesAlternate(CampRootDrawWork* work, f32 alpha);
+void h_campStartRootMenuEntryFadeIn(CampRootDrawWork* work, f32 depth);
 void h_campUpdateRootMenuEntryTransition(CampRootDrawWork* work, f32 alpha);
-void h_campDrawRootMenuEntriesClosing(CampRootDrawWork* work, f32 alpha);
+void h_campStartRootMenuEntryFadeOut(CampRootDrawWork* work, f32 depth);
 void h_campUpdateRootMenuEntryFadeOut(CampRootDrawWork* work, f32 alpha);
-void h_campDrawRootMenuEntriesFadeOut(CampRootDrawWork* work, f32 alpha);
+void h_campStartRootMenuEntryFadeOutTwin(CampRootDrawWork* work, f32 depth);
 void h_campUpdateRootMenuEntryFinish(CampRootDrawWork* work, f32 alpha);
 void h_campUpdateRootMenuSelectionEffect(CampRootDrawWork* work, f32 alpha);
 u32 h_campGetRootMenuTransitionComplete(KwlnTask* task);

@@ -196,7 +196,7 @@ typedef enum
 typedef enum
 {
     BTLUNIT_ANIM_ENMDODGE = -4,
-    BTLUNIT_ANIM_RESNULLIFIED = -2,
+    BTLUNIT_ANIM_RESNULLIFIED = -2, /* R5-U review (partly, medium): the packet is a sideways shake on status / buff changes and the poison tick, not a nullified hit; rename pending, see docs/notes/recovery-inventory-81.md */
     BTLUNIT_ANIM_IDLEWEAPON = 16,
 
     BTLUNIT_ANIM_MAX = 26

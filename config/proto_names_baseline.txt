@@ -590,10 +590,6 @@ h_campComuDrawLinkListWithAlpha 1 alpha/depth
 h_campComuDrawLinkListWithAlpha 6 alpha/frame
 h_campComuDrawLinkRow 1 alpha/depth
 h_campComuDrawLinkRow 4 fade/textAlpha
-h_campDrawRootMenuEntries 1 alpha/depth
-h_campDrawRootMenuEntriesAlternate 1 alpha/depth
-h_campDrawRootMenuEntriesClosing 1 alpha/depth
-h_campDrawRootMenuEntriesFadeOut 1 alpha/depth
 h_campStatusDrawBadStatus 1 alpha/depth
 h_campStatusDrawEntering 2 persona/personaData
 h_campStatusDrawHp 1 alpha/depth
