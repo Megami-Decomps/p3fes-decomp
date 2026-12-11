@@ -64,7 +64,7 @@ void func_00248580(s32 handle, s32 recordIndex)
     if ((sBpc324->flags & 1u) != 0) {
         FUN_002491f0();
     }
-    FUN_00248fc0(FUN_003a52c0(100, 100, 0.0f, -1, 2, 6, handle, recordIndex));
+    FUN_00248fc0(itfMesMngBuildRecordTextWithSlots(100, 100, 0.0f, -1, 2, 6, handle, recordIndex));
 }
 
 void func_00248620(void);

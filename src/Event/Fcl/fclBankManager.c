@@ -53,7 +53,7 @@ extern f32 sinf(f32);
 void* nmSeqNodeGetWork(NmNode* node);
 void* nmSeqGetExtra();
 
-void FUN_003c6f50(NmContext* ctx);
+void nmCmdListRequestCloseAndFinish(NmContext* ctx);
 
 
 u32 nmSeqUpdate(NmContext* ctx);
@@ -64,7 +64,7 @@ void** nmSeqNodeGetWorkSlot(NmNode* node);
 NmNode* nmCmdListGetConfirmed(NmContext* ctx);
 NmNode* nmListCursorToTail(NmContext* ctx, NmList* list);
 u32 nmListSetCursor(NmContext* ctx, NmList* list, NmNode* cursor);
-void FUN_003c6f50(NmContext* ctx);
+void nmCmdListRequestCloseAndFinish(NmContext* ctx);
 
 
 
@@ -448,7 +448,7 @@ void fclBankManagerUpdateSlots(void)
                     H_Chrdsp_SetPosition(slot->id, position);
                 }
                 H_Chrdsp_SetAlpha(slot->id, slot->fadeFrame * 255 / 5);
-                func_00106f60(slot->id, 0);
+                H_Chrdsp_StartDraw(slot->id, 0);
                 if (slot->fadeFrame >= 5) {
                     slot->fadeFrame = 0;
                     slot->flags |= FCL_BANK_READY;
@@ -458,7 +458,7 @@ void fclBankManagerUpdateSlots(void)
                 break;
             }
             case 3:
-                func_00106f60(slot->id, 0);
+                H_Chrdsp_StartDraw(slot->id, 0);
                 break;
             case 4:
                 slot->state = 5;
@@ -469,7 +469,7 @@ void fclBankManagerUpdateSlots(void)
             case 5: {
                 s16 frame = ++slot->fadeFrame;
                 H_Chrdsp_SetAlpha(slot->id, 255 - frame * 255 / 5);
-                func_00106f60(slot->id, 0);
+                H_Chrdsp_StartDraw(slot->id, 0);
                 if (slot->fadeFrame >= 5) {
                     slot->fadeFrame = 0;
                     slot->flags &= ~FCL_BANK_SHOWN;
@@ -530,7 +530,7 @@ void* fclBankManagerUpdateTask(KwlnTask* task)
     slot = table->slots;
     for (i = 0; i < 3; i++) {
         if ((slot->flags & FCL_BANK_USED) != 0) {
-            if ((slot->flags & FCL_BANK_PENDING) != 0 && func_00106ff0(i) != 0) {
+            if ((slot->flags & FCL_BANK_PENDING) != 0 && H_Chrdsp_IsLoaded(i) != 0) {
                 slot->flags &= ~FCL_BANK_PENDING;
                 slot->flags |= FCL_BANK_READY;
                 if ((slot->flags & FCL_BANK_CLOSE) != 0) {

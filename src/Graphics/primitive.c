@@ -676,6 +676,7 @@ void primCylinderLine3D(const RwV3d* center, f32 radius, f32 height, const RwRGB
 #pragma push
 // measured: opt_propagation off keeps the three translation loads together, nd 6 -> 0.
 #pragma opt_propagation off
+/* Convert the quaternion of an interpolation frame into the rotation matrix of a primitive render instance. */
 // FUN_0035A290
 void PrimInterpToMatrix(PrimRenderInstance* instance, const PrimInterpData* frame)
 {

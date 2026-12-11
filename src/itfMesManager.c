@@ -108,6 +108,7 @@ void itfMesMngShutdown(void);
 
 
 
+/* Script command 0: show message record N in the standard window and return once it has been confirmed. */
 // FUN_003A2150
 u32 itfMesCmdWindowShowMessage(void)
 {
@@ -138,8 +139,9 @@ u32 itfMesCmdWindowShowMessage(void)
 /* Script command 38 handler: shows one message in the type-6 box (window preset 6, flag 0x200000; the row's font
  * list gets font slot 0, palette 0 and reveal speed 0x20), then closes the window itself (row state -1 -> close,
  * -2 -> wait until closed) and restores the type-4 preset. */
+// Provisional name: command 38 -> this handler is confirmed in gScrCmdTable (my own read), but 'Popup' is the lane's word for the type-6 box (ITF_MES_WINDOW_POPUP in the tree's enum)
 // FUN_003A2260
-u32 FUN_003a2260(void)
+u32 itfMesCmdWindowShowPopup(void)
 {
     s32 index;
     s32 handle;
@@ -160,7 +162,7 @@ u32 FUN_003a2260(void)
         itfMesMngSetFlagBits(index, ITF_MES_OPEN_WITH_MESSAGE);
         result = itfMesMngRequestMessage(index, handle, 0);
         fclMiscApplyMessageLayout(index);
-        FUN_003a5210(index, 0, 0, 0x20, 0);
+        itfMesMngStyleRowText(index, 0, 0, 0x20, 0);
         if (result == 0) {
             return 1;
         }
@@ -184,8 +186,9 @@ u32 FUN_003a2260(void)
 /* Script command 39 handler: like the type-6 popup command (script command 38) but for window type 7, whose frame
  * (kind 14) draws nothing; the row's font list gets font slot 1, palette 5 and reveal speed 0x20, and the window
  * is not closed afterwards. */
+// Provisional name: command 39 -> this handler is confirmed in gScrCmdTable (0x7b92b0, my own read), the window kind and the message behaviour are read from the body (shows a message in the frameless type-7 window)
 // FUN_003A2440
-u32 FUN_003a2440(void)
+u32 itfMesCmdWindowShowFramelessMessage(void)
 {
     s32 index;
     s32 handle;
@@ -206,7 +209,7 @@ u32 FUN_003a2440(void)
         itfMesMngSetFlagBits(index, ITF_MES_OPEN_WITH_MESSAGE);
         result = itfMesMngRequestMessage(index, handle, 0);
         fclMiscApplyMessageLayout(index);
-        FUN_003a5210(index, 1, 5, 0x20, 0);
+        itfMesMngStyleRowText(index, 1, 5, 0x20, 0);
         if (result == 0) {
             return 1;
         }
@@ -234,6 +237,7 @@ void itfMesMngSetRowState(s32 windowIndex, u8 state)
     K_ASSERT(object != NULL, 0x2d8);
     object->row.state = state;
 }
+/* Script command: open a choice window for message record N and return the chosen index. */
 // FUN_003A2660
 u32 itfMesCmdWindowChoose(void)
 {
@@ -399,8 +403,10 @@ u32 itfMesCmdWindowBindChoiceButton(void)
   itfMesMngBindChoiceButton((s32)handle, (s32)button, (s32)choiceRow);
   return 1;
 }
+/* Makes one of an entry's four message slots the active message object, keeping the previous flags and box. */
+// Provisional name: role read from the body and callers (Makes one of an entry's four message slots the active message object ...), no retail string names it, never executed in the 96 traced runs
 // FUN_003A2C90
-ItfMesSlot* FUN_003a2c90(ItfMesEntry* entry, s32 slotIndex)
+ItfMesSlot* itfMesMngActivateSlot(ItfMesEntry* entry, s32 slotIndex)
 {
     ItfMesSlot* slot;
     ItfMes* old;
@@ -462,7 +468,7 @@ s32 itfMesMngInitialize(BmdHeader* bmdHeader)
     slot = itfMesInstallInFreeSlot(entry, mes);
     K_ASSERT(slot == 0, 0x6a8);
 
-    FUN_003a2c90(entry, slot);
+    itfMesMngActivateSlot(entry, slot);
     gItfMesManager.windowCount++;
     printf("itfMesMngInitialize() type=%d\n", mes->type);
     return result;
@@ -512,6 +518,8 @@ void itfMesMngDestroyHandle(s32 mesHandleIdx)
 /* measured: itfMesMngRequestMessage nd 384 -> 0 with opt_propagation off, retaining the installed label width. */
 #pragma push
 #pragma opt_propagation off
+/* Request a message in a window handle: build its text list, set the flags, centre the rows and open the window
+ * (prints "open message request!!"). */
 // FUN_003A30C0
 u32 itfMesMngRequestMessage(s32 handleIndex, s32 recordIndex, u16 textIndex)
 {
@@ -573,7 +581,7 @@ u32 itfMesMngRequestMessage(s32 handleIndex, s32 recordIndex, u16 textIndex)
             } else {
                 frFontListCenterRows(0x5c0, label->y, label->list);
             }
-            thunk_FUN_003a6360(label->list, object->value);
+            itfMesListSetDepthBits(label->list, object->value);
         }
     }
     if (object->label.list != 0) {
@@ -615,6 +623,7 @@ void itfMesMngReleaseRowText(s32 windowIndex, s32 releaseLabel)
     }
     itfMesReleaseRowText(gItfMesManager.entries[windowIndex].object, releaseLabel);
 }
+/* Release the text list of one row when it has faded and reset its label. */
 // FUN_003A3470
 void itfMesReleaseRowText(ItfMes* object, s32 releaseLabel)
 {
@@ -643,8 +652,9 @@ void itfMesReleaseRowText(ItfMes* object, s32 releaseLabel)
 }
 /* Builds the frame behind a type-3 choice list: centres the list, measures the widest row, registers a kind-9
  * frame around it and starts the choice-frame opening phase. */
+// Provisional name: role read from the body and callers (Builds the frame behind a type-3 choice list (frame kind 9)), no retail string names it, never executed in the 96 traced runs
 // FUN_003A3530
-void FUN_003a3530(ItfMes* object)
+void itfMesCreateChoiceFrameType3(ItfMes* object)
 {
     ItfMesBox* box;
     ItfMesSelection* selection;
@@ -777,7 +787,7 @@ void itfMesMngOpenChoice(s32 windowIndex, u32 recordIndex)
     object->flags |= ITF_MES_CHOICE_REQUESTED;
     switch (object->type) {
     case ITF_MES_WINDOW_CHOICE_CENTERED:
-        FUN_003a3530(object);
+        itfMesCreateChoiceFrameType3(object);
         break;
     case ITF_MES_WINDOW_DIALOG:
         itfMesCreateChoiceFrameType4(object);
@@ -819,6 +829,8 @@ void itfMesMngSetChoiceHiddenMask(s32 windowIndex, u32 hiddenMask)
     K_ASSERT(object != NULL, 0x956);
     object->selection.hiddenMask = hiddenMask;
 }
+/* Place the choice cursor of a window on entry entryIndex, counting only the entries not hidden by the selection's
+ * hiddenMask. */
 // FUN_003A3C10
 void itfMesMngSetChoiceCursor(s32 windowIndex, s32 entryIndex)
 {
@@ -987,7 +999,7 @@ void itfMesMngSetVariable(s32 windowIndex, s32 slot, s32 value, u32 format)
                 cursor[0] = 0xa280;
                 cursor += 1;
             }
-            end = FUN_003a6c10(value, cursor);
+            end = itfMesFormatDigits(value, cursor);
             end[0] = 0xa680;
             end[1] = 0;
         }
@@ -1114,6 +1126,8 @@ void itfMesMngChangeWindowType(s32 mesHandleIdx, s32 type, u32 alpha)
 /* measured: retail forms the binding address base first (nd 1 -> 0, same 280 bytes). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Bind a pad button (0..15; 6 is mapped to 5, 0xc and 0xe are refused) to a choice row of the window's selection;
+ * returns 0 when refused. */
 // FUN_003A4A70
 u32 itfMesMngBindChoiceButton(s32 windowIndex, s32 button, s32 choiceRow)
 {
@@ -1184,7 +1198,7 @@ u32 itfMesMngMeasureText(s32 windowIndex, s32 recordIndex, s32 textIndex)
     if (text == 0) {
         return 0;
     }
-    list = FUN_003b2900(0, 0, text, 0);
+    list = frFontBuildTextDefault(0, 0, text, 0);
     width = itfMesListWidth(list);
     frFontListReleaseWhenFaded(list);
     return width;
@@ -1347,22 +1361,24 @@ u32 itfMesMngGetRecordCount(s32 windowIndex)
     return object->bmd->entryCount;
 }
 #undef frFontSetListMode
-#undef FUN_003b0c20
+#undef frFontSetListRevealStep
 #undef frFontSetListSlot
 #undef frFontSetListPalette
+// Provisional name: role read from the body and callers (Sets reveal mode, step, font slot and palette of the row text), no retail string names it
 // FUN_003A5210
-void FUN_003a5210(s32 index, s32 slot, u8 effect, u8 flags, s32 nodeId)
+void itfMesMngStyleRowText(s32 index, s32 slot, u8 effect, u8 flags, s32 nodeId)
 {
     FrFontLineLayout* list;
 
     list = gItfMesManager.entries[index].object->row.list;
     frFontSetListMode(list, flags & 0xff);
-    FUN_003b0c20(list, nodeId);
+    frFontSetListRevealStep(list, nodeId);
     frFontSetListSlot(list, slot);
     frFontSetListPalette(list, effect & 0xff);
 }
+// Provisional name: role read from the body and callers (Builds the text list of a record with the window's variable slots ...), no retail string names it
 // FUN_003A52C0
-FrFontLineLayout* FUN_003a52c0(s32 x, s32 y, f32 scale, u32 color, s32 style, s32 effect, s32 handle, s32 recordIndex)
+FrFontLineLayout* itfMesMngBuildRecordTextWithSlots(s32 x, s32 y, f32 scale, u32 color, s32 style, s32 effect, s32 handle, s32 recordIndex)
 {
     FrFontLineLayout* list;
 
@@ -1403,13 +1419,15 @@ FrFontLineLayout* itfMesMngBuildRecordText(s32 x, s32 y, f32 scale, u32 color, s
     frFontSetListColor(list, color);
     return list;
 }
+// Provisional name: role read from the body and callers (Builds the font list for a record's text with default flags), no retail string names it
 // FUN_003A5540
-FrFontLineLayout* FUN_003a5540(s32 x, s32 y, f32 scale, u32 color, s32 style, s32 effect, s32 handle, s32 recordIndex)
+FrFontLineLayout* itfMesMngBuildRecordTextSimple(s32 x, s32 y, f32 scale, u32 color, s32 style, s32 effect, s32 handle, s32 recordIndex)
 {
     return itfMesMngBuildRecordText(x, y, scale, color, style, effect, 0, handle, recordIndex);
 }
+// Provisional name: role read from the body and callers (Draws the first text of a record for one frame), no retail string names it
 // FUN_003A5570
-FrFontLineLayout* FUN_003a5570(s32 x, s32 y, f32 scale, u32 color, s32 style, s32 effect, u32 flags, s32 handle, s32 recordIndex)
+FrFontLineLayout* itfMesMngDrawRecordText(s32 x, s32 y, f32 scale, u32 color, s32 style, s32 effect, u32 flags, s32 handle, s32 recordIndex)
 {
     // W212: correcting the mixed-ABI signature from integer-like u64 slots to
     // the matched sibling's s32/f32 contract held nd 222 -> 222 and changed
@@ -1430,8 +1448,10 @@ FrFontLineLayout* FUN_003a5570(s32 x, s32 y, f32 scale, u32 color, s32 style, s3
     frFontListReleaseWhenFaded(list);
     return 0;
 }
+/* Draws one or two stacked record texts for one frame. */
+// Provisional name: role read from the body and callers (Draws one or two stacked record texts for one frame), no retail string names it
 // FUN_003A56F0
-FrFontLineLayout* FUN_003a56f0(s32 x, s32 y, f32 scale, u32 color, s32 style, s32 effect, u32 flags, s32 handle, s32 recordIndex, s32 secondHandle, s32 secondRecordIndex)
+FrFontLineLayout* itfMesMngDrawRecordTextPair(s32 x, s32 y, f32 scale, u32 color, s32 style, s32 effect, u32 flags, s32 handle, s32 recordIndex, s32 secondHandle, s32 secondRecordIndex)
 {
     ItfMes* object;
     FrFontLineLayout* list;
@@ -1539,7 +1559,7 @@ void itfMesBuildPageText(ItfMes* object)
         object->callback();
     }
     frFontMaskFlags(FRFONT_STATE_ARGS_STORED);
-    thunk_FUN_003a6360(list, object->value);
+    itfMesListSetDepthBits(list, object->value);
     tail = itfMesListFirst(list);
     row->lineCount = itfMesListLineCount(tail, list);
     if (frFontMaskFlags(FRFONT_STATE_INLINE_LABEL) != 0) {
@@ -1550,6 +1570,8 @@ void itfMesBuildPageText(ItfMes* object)
 /* measured: itfMesObjectSetString opt_lifetimes on: 42 -> 0 edits (the local `size` takes two unrelated values, one per branch, and its live ranges split into separate webs numbered after the shared temporaries, as in retail). */
 #pragma push
 #pragma opt_lifetimes on
+/* Replace the string in slot `slot` of a message object: free the old allocation and copy the new text into a fresh
+ * 4-byte-aligned buffer (RwMalloc when FLG_MES_RW_ALLOC is set, else H_Malloc). */
 // FUN_003A5CA0
 void itfMesObjectSetString(ItfMes* object, s32 slot, const void* text, s32 length)
 {
@@ -1659,6 +1681,7 @@ s32 itfMesCountClearBits(s32 count, u32 mask)
     }
     return clear;
 }
+/* Build the text list of a choice window from its records and apply the row alpha. */
 // FUN_003A6140
 FrFontLineLayout* itfMesBuildChoiceList(u8** texts, s32 count, u32 hiddenMask, s32 x, s32 y, u32 color, s32 rowStep, u32 fontSlot)
 {
@@ -1680,7 +1703,7 @@ FrFontLineLayout* itfMesBuildChoiceList(u8** texts, s32 count, u32 hiddenMask, s
         }
     }
     if (list != 0) {
-        thunk_FUN_003a6360(list, color);
+        itfMesListSetDepthBits(list, color);
         itfMesListSetAlpha(list, 0xff);
     }
     return list;
@@ -1728,8 +1751,9 @@ void itfMesListMove(FrFontLineLayout* line, s32 dx, s32 dy)
   }
 }
 
-// FUN_003A6350 thunk_FUN_003a6360
-void thunk_FUN_003a6360(FrFontLineLayout* line, u32 color)
+// Provisional name: the callers pass values named color / object->value, while the field it writes is the union member depthBits (the integer view of the line depth that frFontSetListDepth stores as float), whether the callers hand in depth bit patterns is not witnessed
+// FUN_003A6350 itfMesListSetDepthBits
+void itfMesListSetDepthBits(FrFontLineLayout* line, u32 color)
 {
     for (; line != NULL; line = line->prev) {
         line->depthBits = color;
@@ -2053,10 +2077,11 @@ void itfMesFreeSlots(ItfMesAllocationSlots* slots)
     }
 }
 #pragma push
-/* Removing this loses FUN_003a6c10 (MATCH nd0 -> MISMATCH nd1) - measured W161. */
+/* Removing this loses itfMesFormatDigits (MATCH nd0 -> MISMATCH nd1) - measured W161. */
 #pragma opt_loop_invariants on
+// Provisional name: role read from the body and callers (Converts a number to message glyph codes), no retail string names it, never executed in the 96 traced runs
 // FUN_003A6C10
-u16* FUN_003a6c10(s32 value, u16* out)
+u16* itfMesFormatDigits(s32 value, u16* out)
 {
     s32 digits[12];
     s32 count;
@@ -2279,7 +2304,7 @@ void itfMesUpdateRow(ItfMes* object)
               (HPAD_CHKBTN_PRESSED(HPAD_PORT_1, HPAD_BTN_TRIANGLE) && object->placement.pageWaitFrames > 4 &&
                !(gp0xffffb930 & 1)))) ||
             row->flags == 0 ||
-            ((object->flags & ITF_MES_AUTO_ADVANCE) && FUN_003b1710(row->list) != 0)) {
+            ((object->flags & ITF_MES_AUTO_ADVANCE) && frFontListIsFinished(row->list) != 0)) {
             printf("push kai page button!!\n");
             memcpy(&saved, &object->placement, sizeof(ItfMesPlacement));
             object->placement.enabled = 0;
@@ -2290,7 +2315,7 @@ void itfMesUpdateRow(ItfMes* object)
             object->placement.x = 0x238;
             object->placement.y = 0x18b;
             row->pageIndex++;
-            func_00109f60(2, 0);
+            H_Snd_StopChannelNow(2, 0);
             if (row->pageIndex >= (s16)row->pageCount) {
                 row->state = ITF_MES_ROWSTATE_DONE;
                 return;
@@ -2306,7 +2331,7 @@ void itfMesUpdateRow(ItfMes* object)
             if (object->type == ITF_MES_WINDOW_POPUP) {
                 list = object->row.list;
                 frFontSetListMode(list, 0x20);
-                FUN_003b0c20(list, 0);
+                frFontSetListRevealStep(list, 0);
                 frFontSetListSlot(list, 0);
                 frFontSetListPalette(list, 0);
                 object->placement.x = saved.x;
@@ -2467,6 +2492,7 @@ void itfMesUpdateChoice(ItfMes* object)
         break;
     }
 }
+/* Move a message window vertically by dy: its row text, both frames and its label. */
 // FUN_003A7940
 void itfMesScrollWindow(ItfMes* object, s32 dy)
 {
@@ -2493,6 +2519,8 @@ void itfMesScrollWindow(ItfMes* object, s32 dy)
         }
     }
 }
+/* Handle the pad input of an open choice: move the cursor, repaint the rows, play the cursor sound and confirm ("ok
+ * button push"). */
 // FUN_003A7A40
 u32 itfMesUpdateChoiceInput(ItfMes* object)
 {
@@ -2716,14 +2744,14 @@ void itfMesDrawFrames(ItfMes* object)
       case ITF_MES_WINDOW_DIALOG:
       case ITF_MES_WINDOW_ASSIST:
       default:
-        FUN_003a9080(box->frame[1], 0);
+        itfPnlDraw(box->frame[1], 0);
         break;
       case ITF_MES_WINDOW_CHOICE_CENTERED:
         break;
       }
       gItfMesManager.flags |= 2;
       if (box->frame[2] != NULL) {
-        FUN_003a9080(box->frame[2], 0);
+        itfPnlDraw(box->frame[2], 0);
       }
     }
     if ((DAT_00958be8[0] != NULL) &&

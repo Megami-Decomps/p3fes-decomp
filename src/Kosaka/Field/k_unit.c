@@ -482,7 +482,7 @@ s32 K_FldUnit_SetupPcUnits(void)
             }
             for (j = 0; j < 5; j++)
             {
-                if (mdl00319770(gFldUnitsPc[i].mdl, (u16)j) == 0)
+                if (mdlAttachedWpnIsLoaded(gFldUnitsPc[i].mdl, (u16)j) == 0)
                 {
                     return 0;
                 }
@@ -631,7 +631,7 @@ s32 K_FldUnit_SetupPcUnits(void)
                     else
                     {
                         mdlAnimSet(gFldUnitsPc[i].mdl, 0, 0x15, 0, 0);
-                        mdlAnim00318770(gFldUnitsPc[i].mdl, 0, mdlAnimGetDurationInFrameById(gFldUnitsPc[i].mdl, 0, 0x15) - 10.0f);
+                        mdlAnimSetFrame(gFldUnitsPc[i].mdl, 0, mdlAnimGetDurationInFrameById(gFldUnitsPc[i].mdl, 0, 0x15) - 10.0f);
                     }
                     switch (i)
                     {

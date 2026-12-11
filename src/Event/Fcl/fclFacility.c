@@ -659,7 +659,7 @@ u32 fclSpritePackDrawSpriteEx(int x, int y, float depth, u8 alpha, int entryInde
 u32 fclSpritePackDrawSpriteExKeepStates(int x, int y, float depth, int alpha, int entryIndex, int frameOffset, FclShopSpritePack* pack, int pivotX, int pivotY, float angle, float scaleX, float scaleY);
 
 
-void* H_Maestro_001120a0(s32 font);
+void* H_Maestro_GetCampFontSpritePack(s32 font);
 void fclDrawSpriteDrawNumberGlyph(s32 x, s32 y, f32 depth, u32 color, s32 paletteIndex, s32 spriteId,
                   s32 glyphIndex, s32 glyphCount, void *userData);
 u32 fclShopBgAdvanceScrollStrip(FclShopBgManager *work, FclShopBgLayer *row, const FclShopBgEvent *event);

@@ -85,7 +85,7 @@ extern void func_0024fda0(void* value);
 extern void func_00250cf0(void* pose, void* target, f32 startAngle, f32 endAngle, s32 frames);
 extern void func_0020cc80(void* panel, u8* color);
 extern void pscModelSetSuitSpriteScale(void* panel, f32 value);
-extern void func_0034fd70(void* effect, u32 value);
+extern void mdlEffectFlushInLayer(void* effect, u32 value);
 extern f32 sinf(f32 value);
 extern f32 cosf(f32 value);
 extern f32 sqrtf(f32 value);
@@ -158,7 +158,7 @@ void sflCardDestroyNode(SflCardNode *node)
 {
     if ((node->flags & 0x100) != 0) {
         if ((node->flags & 0x80) != 0) {
-            FUN_0034fcf0(node->effectHandle);
+            mdlEffectDestroy(node->effectHandle);
         }
         gcPoseUnregister(&node->posSum);
         gcPoseUnregister(&node->posTarget);
@@ -1688,11 +1688,11 @@ void sflCardUpdateNode(SflCardNode* node)
             color.b = 0xff;
             color.a = (u8)(255.0f * (f32)node->fadeAlpha / 256.0f);
             mdlEffectSetPackedColor(leaf->effectHandle, &color);
-            FUN_0034ff70(leaf->effectHandle, 1.2f);
+            mdlEffectSetUniformScale(leaf->effectHandle, 1.2f);
             mdlEffectSetChildPositionVec(leaf->effectHandle, &target.x);
             mdlEffectSetEulerRotation(leaf->effectHandle, -0.0f, 0.0f, 0.0f);
-            FUN_0034fd30(leaf->effectHandle);
-            func_0034fd70(leaf->effectHandle, 5);
+            mdlEffectCommitAndAdvance(leaf->effectHandle);
+            mdlEffectFlushInLayer(leaf->effectHandle, 5);
         }
     }
     sflCardCollectLeaves(node, leaves, &leafCount);
@@ -2205,7 +2205,7 @@ u32 sflCardIsBusy(void)
     return gSflCard->flags & 0x40;
 }
 #pragma opt_loop_invariants on
-/* Resets every card node in use: stops the effect of cursed cards (FUN_0034fcf0), unregisters the node's pose
+/* Resets every card node in use: stops the effect of cursed cards (mdlEffectDestroy), unregisters the node's pose
  * controllers and releases the card textures (sflCardReleaseStreams). */
 // FUN_00258300
 void sflCardResetAllNodes(void)
@@ -2228,7 +2228,7 @@ void sflCardResetAllNodes(void)
             {
                 if ((flags & 0x80) != 0)
                 {
-                    FUN_0034fcf0(node->effectHandle);
+                    mdlEffectDestroy(node->effectHandle);
                 }
                 gcPoseUnregister(&node->posSum);
                 gcPoseUnregister(&node->posTarget);
@@ -2402,7 +2402,7 @@ void sflCardInitNodePose(SflCardNode *node)
     func_00250be0(&node->rotSum, 1, &node->rotRandom);
     if ((node->flags & 0x80) != 0)
     {
-        node->effectHandle = FUN_0034fcd0(func_0020e710(0));
+        node->effectHandle = mdlEffectCreateFromResource(func_0020e710(0));
         node->fadeAlpha = 0x100;
     }
     node->alpha = 0x100;

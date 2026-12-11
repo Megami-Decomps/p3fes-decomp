@@ -67,7 +67,7 @@ typedef struct MaestroRuntimeResource
     u32 flags; // 0x50
 } MaestroRuntimeResource;
 
-// 0x1c0 bytes. Loaded sprite/blob container (H_Maestro_001120a0 / h_perefect2GetCampResource).
+// 0x1c0 bytes. Loaded sprite/blob container (H_Maestro_GetCampFontSpritePack / h_perefect2GetCampResource).
 /* GS ALPHA_1 words used by the immediate-mode 2D draws in h_cutin.c. */
 #define GS_ALPHA_BLEND_NORMAL 0x44 /* (Cs - Cd) * As + Cd */
 #define GS_ALPHA_BLEND_ADD    0x48 /* Cs * As + Cd */
@@ -162,8 +162,8 @@ typedef struct HMaestro
     char path[256];       // 0x18
     u32 shouldLoop;       // 0x118
     u32 noDeltaTime;      // 0x11c
-    u32 unk_120;          // 0x120
-    u32 unk_124;          // 0x124
+    u32 holdAtEnd;        // 0x120. Nonzero: H_Maestro_UpdateTask keeps the task alive at the last animation frame (H_Maestro_SetHoldAtEnd)
+    u32 rewindAtEnd;      // 0x124. Nonzero: at the end the animation is rewound (H_Maestro_Rewind) instead of ending the task (H_Maestro_SetRewindAtEnd)
     f32 alphaMult;        // 0x128
     u32 useCdvd;          // 0x12c. Request cdvd or not
     s32 unk_130;          // 0x130
@@ -175,43 +175,43 @@ KwlnTask* uttmxCreateCutInDrawTask(KwlnTask* parent, u32 priority, struct Maestr
 u32 uttmxIsCutInLoaded(KwlnTask* task);
 u32 uttmxStartCutIn(KwlnTask* task);
 u32 uttmxAdvanceCutInFrame(KwlnTask* task);
-void func_001105d0(KwlnTask* task, s32 index, void* resource);
+void uttmxSetCutInRuntimeResource(KwlnTask* task, s32 index, void* resource);
 void uttmxSetCutInColorOffset(KwlnTask* task, s16 index, s16 param_3, s16 param_4, s16 param_5);
-void func_00110650(void* work, s32 sourceIndex, s32 destinationIndex);
+void uttmxFitUvToBounds(void* work, s32 sourceIndex, s32 destinationIndex);
 void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task);
-void func_00110e70(KwlnTask* task);
-KwlnTask* func_00110f80(KwlnTask* parent, MaestroStreamDimensions dimensions);
-KwlnTask* func_00111150(KwlnTask* parent, MaestroStreamDimensions dimensions);
-KwlnTask* func_00111260(KwlnTask* parent, MaestroStreamDimensions dimensions, void* archive);
-KwlnTask* func_00111380(KwlnTask* parent, u32 priority, MaestroStreamDimensions dimensions, void* archive);
-u32 func_001114b0(KwlnTask* task);
-s32 func_00111500(KwlnTask* task);
-void func_00111520(KwlnTask* task, s16 count);
-u32 func_00111530(KwlnTask* task);
-void func_00111570(KwlnTask* task, u32 value);
-void func_00111580(KwlnTask* task, RwV2d position);
-void func_001115b0(KwlnTask* task);
-void func_001115e0(KwlnTask* task);
-void H_Maestro_00111c50(KwlnTask* task);
-void func_00111ca0(KwlnTask* task, u32 value);
-void func_00111f10(KwlnTask* task, u32 noDeltaTime);
+void H_Maestro_DestroyCutInPlayerTask(KwlnTask* task);
+KwlnTask* H_Maestro_CreateCutInPlayerTask(KwlnTask* parent, MaestroStreamDimensions dimensions);
+KwlnTask* H_Maestro_CreateBattleCutInPlayerTask(KwlnTask* parent, MaestroStreamDimensions dimensions);
+KwlnTask* H_Maestro_CreateBattleCutInPlayerTaskFromArchive(KwlnTask* parent, MaestroStreamDimensions dimensions, HCdvd* archive);
+KwlnTask* H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(KwlnTask* parent, u32 priority, MaestroStreamDimensions dimensions, void* archive);
+u32 H_Maestro_IsCutInLoaded(KwlnTask* task);
+s32 H_Maestro_ReleaseCutInHold(KwlnTask* task);
+void H_Maestro_SetCutInHoldFrame(KwlnTask* task, s16 count);
+u32 H_Maestro_StartCutIn(KwlnTask* task);
+void H_Maestro_SetCutInRenderFlags(KwlnTask* task, u32 value);
+void H_Maestro_SetCutInPosition(KwlnTask* task, RwV2d position);
+void H_Maestro_RequestCutInDrawCancel(KwlnTask* task);
+void H_Maestro_DrawCutInFrame(KwlnTask* task);
+void H_Maestro_Rewind(KwlnTask* task);
+void H_Maestro_SetRewindAtEnd(KwlnTask* task, u32 value);
+void H_Maestro_SetNoDeltaTime(KwlnTask* task, u32 noDeltaTime);
 void H_Maestro_LoadCampFontSprites(void);
-void* H_Maestro_001120a0(s32 font);
+void* H_Maestro_GetCampFontSpritePack(s32 font);
 struct RwTexture;
-void func_001140d0(f32 depth, u32 color, f32 x, f32 y, s32 width, s32 height,
+void H_Maestro_DrawTexturedRect(f32 depth, u32 color, f32 x, f32 y, s32 width, s32 height,
                    const struct RwTexture* texture);
-void func_00114e70(s32 orientation, f32 depth, u32 color, f32 x, f32 y,
+void H_Maestro_DrawTexturedRectOriented(s32 orientation, f32 depth, u32 color, f32 x, f32 y,
                    f32 textureX, f32 textureY, s32 width, s32 height,
                    const struct RwTexture* texture);
 MaestroRenderNode* campD8MakeSprite(MaestroRenderNode* prev, MaestroBlobNode* blob, s32 outputIndex);
 void campD8SubmitSprite(MaestroRenderNode* node);
-void func_001159f0(void* unused, MaestroBlobNode* blob, s32 outputIndex, f32 x, f32 y, u8 alphaCutoff, f32 depth);
-void func_00115ad0(void* unused, MaestroBlobNode* blob, s32 outputIndex, f32 x, f32 y,
+void campD8DrawSprite(void* unused, MaestroBlobNode* blob, s32 outputIndex, f32 x, f32 y, u8 alphaCutoff, f32 depth);
+void campD8DrawSpriteFaded(void* unused, MaestroBlobNode* blob, s32 outputIndex, f32 x, f32 y,
                    u8 alphaCutoff, u8 alphaLoss, f32 depth);
-void func_00115bc0(void* unused, MaestroBlobNode* blob, s32 outputIndex, f32 x, f32 y,
+void campD8DrawSpriteTinted(void* unused, MaestroBlobNode* blob, s32 outputIndex, f32 x, f32 y,
                    u8 alphaCutoff, u8 red, u8 green, u8 blue, f32 depth);
-void func_00112110(void* node);
-void* func_00112370(const char* path);
+void campD8UpdateSpritePack(void* node);
+void* campD8LoadSpritePack(const char* path);
 
 void* H_Maestro_UpdateTask(KwlnTask* task);
 void H_Maestro_DestroyTask(KwlnTask* task);
@@ -220,7 +220,7 @@ KwlnTask* H_Maestro_CreateTask(KwlnTask* parent, u32 priority, const char* path)
 void H_Maestro_SetAlphaMult(KwlnTask* hmaestroTask, f32 alphaMult);
 void H_Maestro_RequestDraw(KwlnTask* hmaestroTask);
 void H_Maestro_SetShouldLoop(KwlnTask* hmaestroTask, u32 shouldLoop);
-void H_Maestro_00111f20(KwlnTask* hmaestroTask, u32 param_2);
+void H_Maestro_SetHoldAtEnd(KwlnTask* hmaestroTask, u32 param_2);
 
 /* Head of the doubly linked list of render nodes (h_cutin appends, frees and walks it) */
 extern MaestroRenderNode* gMaestroRenderList; // 007cdf3c

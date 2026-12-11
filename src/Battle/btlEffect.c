@@ -228,7 +228,7 @@ void btlEffectDrawAll(void)
                     mdlUpdate(node->model);
                 }
                 if (node->effect != NULL) {
-                    FUN_003252a0(node->effect);
+                    mdlEffectCommitTreeFrame(node->effect);
                 }
                 if (node->formation != NULL) {
                     btlFormationUpdateEntryEffects(node->formation);
@@ -243,7 +243,7 @@ void btlEffectDrawAll(void)
             }
             if (node->effect != NULL) {
                 mdlEffectApplyPackedColor(node->effect, color);
-                FUN_00325500(node->effect);
+                mdlEffectFlushTreeFrame(node->effect);
             }
             if (node->formation != NULL) {
                 ((BtlEffectFormation*)node->formation)->color = color;
@@ -266,7 +266,7 @@ void btlEffectResetEntry(u16 *node)
     nodeState->formation = NULL;
   }
   if (((BtlEffectNode *)(node))->effect != NULL) {
-    FUN_003257e0(((BtlEffectNode *)(node))->effect);
+    mdlEffectDestroyWithNodes(((BtlEffectNode *)(node))->effect);
     nodeState->effect = NULL;
   }
   if (((BtlEffectNode *)(node))->model != NULL) {
@@ -289,7 +289,7 @@ void btlEffectReleaseNode(BtlEffectNode* node)
         node->formation = NULL;
     }
     if (node->effect != NULL) {
-        FUN_003257e0(node->effect);
+        mdlEffectDestroyWithNodes(node->effect);
         node->effect = NULL;
     }
     if (node->model != NULL) {
@@ -423,7 +423,7 @@ u16 *btlEffectAllocEntry(int pool)
         entryState->formation = NULL;
       }
       if (((BtlEffectNode *)(entry))->effect != NULL) {
-        FUN_003257e0(((BtlEffectNode *)(entry))->effect);
+        mdlEffectDestroyWithNodes(((BtlEffectNode *)(entry))->effect);
         entryState->effect = NULL;
       }
       if (((BtlEffectNode *)(entry))->model != NULL) {
@@ -461,7 +461,7 @@ u32 btlEffectFreeEntry(int pool, u16 *entry)
         entryState->formation = NULL;
       }
       if (((BtlEffectNode *)(entry))->effect != NULL) {
-        FUN_003257e0(((BtlEffectNode *)(entry))->effect);
+        mdlEffectDestroyWithNodes(((BtlEffectNode *)(entry))->effect);
         entryState->effect = NULL;
       }
       if (((BtlEffectNode *)(entry))->model != NULL) {
@@ -579,7 +579,7 @@ void btlEffectHandleRefresh(BtlEffectHandle* handle)
                 node->formation = NULL;
             }
             if (node->effect != NULL) {
-                FUN_003257e0(node->effect);
+                mdlEffectDestroyWithNodes(node->effect);
                 node->effect = NULL;
             }
             if (node->model != NULL) {

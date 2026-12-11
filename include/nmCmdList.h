@@ -37,7 +37,7 @@ void nmCmdListLockInput(NmContext* ctx);
 void nmCmdListUnlockInput(NmContext* ctx);
 void nmCmdListRequestOpen(NmContext* ctx);
 void nmCmdListRequestClose(NmContext* ctx);
-void FUN_003c6f50(NmContext* ctx);
+void nmCmdListRequestCloseAndFinish(NmContext* ctx);
 u32 nmCmdListGetVisibleCount(NmContext* ctx);
 s32 nmCmdListGetCursorRow(NmContext* ctx);
 /* 003C7000 forwards the comparator and reserved argument to 003C4FC0.
@@ -55,8 +55,8 @@ void nmMesWindowSetCurrentValue(s32 slot, s32 value, s32 format);
 NmMesWindow* nmMesWindowGetCurrent(void);
 u32 nmMesWindowGetHandle(s32 index);
 u32 nmHelpMessageDrawWithFlags(s32 x, s32 y, f32 scale, u32 color, s32 style, s32 effect, u32 flags, s32 category, s32 item);
-u32 FUN_003c8230(s32* handle, s32 mode);
-u32 FUN_003c82e0(s32 mode);
+u32 nmMesWindowSetTypeByMode(s32* handle, s32 mode);
+u32 nmMesWindowSetCurrentTypeByMode(s32 mode);
 u32 nmMesWindowReleaseCurrent(void);
 
 #endif

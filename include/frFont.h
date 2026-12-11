@@ -6,13 +6,13 @@
 FrFontLineLayout* frFontListReleaseWhenFadedAlt(FrFontLineLayout* list);
 int frFontNodeWidth(FrFontLineLayout* node);
 int frFontCountRuns(FrFontLineLayout* line);
-void FUN_003b1c40(int x, int y, FrFontLineLayout* line);
+void frFontMoveListTo(int x, int y, FrFontLineLayout* line);
 void frFontListCenterRows(int x, int y, FrFontLineLayout* line);
 FrFontLineLayout* frFontListReleaseWhenFaded(FrFontLineLayout* list);
 void frFontSetListColor(FrFontLineLayout *line, u32 color);
 u16 frFontSetFlagBits(s16 bits);
 void frFontSetLinePosition(FrFontLineLayout* line, s32 x, s32 y);
-FrFontLineLayout* FUN_003b2900(u32 x, u32 y, u8* text, FrFontLineLayout* layout);
+FrFontLineLayout* frFontBuildTextDefault(u32 x, u32 y, u8* text, FrFontLineLayout* layout);
 u16 frFontClearFlagBits(u16 bits);
 int frFontDrawListEx(FrFontLineLayout* line, u32 mode, u32 unused);
 s32 frFontDrawList(FrFontLineLayout* list);
@@ -29,7 +29,7 @@ extern s16 gFrFontGlyphFlags;               // 007cd500. Default flags of a glyp
 extern s32 gFrFontWidthScale;               // 007ce638. Glyph width and advance scale out of 128 while positive
 extern s32 gFrFontHeightScale;              // 007ce63c. Glyph height scale out of 128 while positive
 
-/* Message pause timer (007ce634): the itf message command FUN_003ad380 sets it to 0x14, the glyph counter decrements it and counts no glyphs while it is above 0 */
+/* Message pause timer (007ce634): the itf message command itfMesCmdPauseFrames sets it to 0x14, the glyph counter decrements it and counts no glyphs while it is above 0 */
 extern s32 gFrFontPauseFrames;
 
 /* Extra spacing a new font line is given (007cd4ec, read as a byte; nothing writes it) and the message line pitch in units of 8 (007cd4f0, 0x19 after frFontResetLineSpacing) */

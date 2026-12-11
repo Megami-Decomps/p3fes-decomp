@@ -207,7 +207,7 @@ extern void brpPersonaUpdate(void);
 extern void brpParamUpdate(void);
 extern void* func_00264ff0(void);
 extern void brpPersonaOpen(struct KwlnTask *statusTask, u16 personaId);
-extern void func_00276ba0(void);
+extern void brpPersonaSetStateBit2(void);
 extern void func_00276d90(void);
 extern void brpSeqStartLevelUpMessage(void);
 extern void func_00277070(void);
@@ -880,11 +880,11 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     break;
 
                 case 4:
-                    if (func_00275370() != 0)
+                    if (brpSeqIsPortraitPending() != 0)
                     {
                         break;
                     }
-                    func_00276ba0();
+                    brpPersonaSetStateBit2();
                     func_00276d90();
                     if ((work->flags & 0x200000) != 0)
                     {

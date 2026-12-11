@@ -875,8 +875,9 @@ void H_Chrdsp_SetDrawTopLayer(s16 slot, u32 enable)
     gHChrdspWorkTable[slot].drawTopLayer = enable;
 }
 
+// Provisional name: role read from the body and callers (Switches a bust-up slot whose layers are all loaded into the drawing ...)
 // FUN_00106f60
-void func_00106f60(s16 index, s16 value)
+void H_Chrdsp_StartDraw(s16 index, s16 value)
 {
     if (gHChrdspWorkTable[index].state == HCHRDP_STATE_LOADED)
     {
@@ -897,8 +898,9 @@ void H_Chrdsp_SetPosition(s16 index, RwV2d position)
     gHChrdspWorkTable[index].position = position;
 }
 
+// Provisional name: role read from the body and callers (True when a bust-up slot has loaded all its layers and waits to be ...)
 // FUN_00106ff0
-u32 func_00106ff0(s16 index)
+u32 H_Chrdsp_IsLoaded(s16 index)
 {
     return gHChrdspWorkTable[index].state == HCHRDP_STATE_LOADED;
 }

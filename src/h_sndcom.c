@@ -15,7 +15,7 @@
 
 
 
-extern void H_Maestro_00111c50(KwlnTask* hmaestroTask);
+extern void H_Maestro_Rewind(KwlnTask* hmaestroTask);
 extern void* RwStreamClose(RwStream* stream, void* param_2);
 extern void FUN_004d5e90(void);
 
@@ -34,7 +34,6 @@ struct Rt2dMaestro
 
 
 
-extern MaestroRenderNode* DAT_007cdf3c_sda __attribute__((section(".sdata")));
 extern const char* H_Cdvd_ArchiveEntryName(HCdvd* cdvd, s32 entryIndex);
 extern void H_Cdvd_CacheAddArchiveEntries(const char* pathPrefix, const void* archiveData);
 /* 0x2a bytes. Per-effect header at the start of each effect archive file. */
@@ -46,7 +45,7 @@ extern void H_Cdvd_CacheAddArchiveEntries(const char* pathPrefix, const void* ar
 #include "rw/rwplcore.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 #define HSFD_TABLE(base, index) ((u8*)(base) + ((index) * 0x28))
-extern void func_00110650(void* view, s32 from, s32 to);
+extern void uttmxFitUvToBounds(void* view, s32 from, s32 to);
 extern void* func_0050b690(s32 mode, u32 size, s32 address);
 extern void func_0050b710(void* address);
 extern s32 func_0051dbc0(s32 command, ...);
@@ -74,7 +73,7 @@ typedef struct HSfdFileEntry
     const char* path[3];
 } HSfdFileEntry;
 extern HSfdFileEntry sSndBankFilePaths[]; // 005d53a0
-extern u8 D_00823650[];
+extern u8 sIopTransferStagingBuffer[];
 typedef struct HSfdDecodeSlot
 {
     s16 state;
@@ -254,8 +253,8 @@ void H_SndCom_UpdateBankSlots(void)
                 {
                     K_Assert("h_sndcom.c", 0x144);
                 }
-                memcpy(D_00823650, source, size);
-                H_SndCom_TransferToIop(address, D_00823650, size);
+                memcpy(sIopTransferStagingBuffer, source, size);
+                H_SndCom_TransferToIop(address, sIopTransferStagingBuffer, size);
                 H_Cdvd_Destroy(sSfdDecodeSlots[i].request);
                 sSfdDecodeSlots[i].hdAddress = address;
                 sSfdDecodeSlots[i].inputSize = size;
@@ -919,7 +918,7 @@ HSfdImage* tmxDecodeStream(u8* stream)
     }
     return image;
 }
-/* Removing this worsens func_00111500 (nd2 -> nd4); loses func_00111580 (MATCH nd0 -> MISMATCH nd4) - measured W161. */
+/* Removing this worsens H_Maestro_ReleaseCutInHold (nd2 -> nd4); loses H_Maestro_SetCutInPosition (MATCH nd0 -> MISMATCH nd4) - measured W161. */
 #pragma opt_loop_invariants off
 // FUN_0010E500
 HSfdImage* tmxImageReadCallback(void* stream)
@@ -981,11 +980,11 @@ void* tmxImageWriteCallback(void* stream, void* output)
     __asm__ volatile("nop\nnop\nnop" : : "r"(status) : "memory")
 
 /* Copy complete quadwords through the EE scratchpad, DMA9 then DMA8. */
-/* measured: func_0010e630 nd 413 -> 0; hoist the full-chunk register values. */
+/* measured: tmxCopyViaScratchpad nd 413 -> 0; hoist the full-chunk register values. */
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_0010E630
-void func_0010e630(void* destination, const void* source, u32 size)
+void tmxCopyViaScratchpad(void* destination, const void* source, u32 size)
 {
     u8* dst = destination;
     const u8* src = source;
@@ -1065,7 +1064,7 @@ void func_0010e630(void* destination, const void* source, u32 size)
 #pragma opt_loop_invariants on
 #pragma opt_loop_invariants off
 
-/* Scope spans FUN_001105D0..H_Maestro_UpdateCutInPlayerTask. Closing it any earlier costs
+/* Scope spans uttmxSetCutInRuntimeResource..H_Maestro_UpdateCutInPlayerTask. Closing it any earlier costs
  * H_Maestro_UpdateCutInPlayerTask nd1162 -> 1171, object 1548 -> 1560 (measured W404), so the
  * knob is live across all four functions, not just the one it precedes. */
 #pragma opt_loop_invariants reset
@@ -1093,7 +1092,7 @@ void func_0010e630(void* destination, const void* source, u32 size)
 
 
 
-// Same reconstruction pattern as func_001140d0 below: retail inlines the
+// Same reconstruction pattern as H_Maestro_DrawTexturedRect below: retail inlines the
 // state-set calls and per-vertex doubled-alpha color loop rather than
 // delegating to Maestro_SetPrimitiveStates/DrawQuad/NearReciprocal.
 /* Scoped loop-invariant pragma measured W330: without nd438, with nd434 (obj 808/848). */
@@ -1120,7 +1119,7 @@ void func_0010e630(void* destination, const void* source, u32 size)
 /* W420 mixed int/float parameter order: nd434,obj808/window848 (rate 0.537129) -> nd424,obj808/window848 (rate 0.524752); retained. */
 #pragma opt_loop_invariants off
 
-// Same reconstruction pattern as func_001140d0 below.
+// Same reconstruction pattern as H_Maestro_DrawTexturedRect below.
 /* Scoped loop-invariant pragma measured W330: without nd438, with nd434 (obj 808/848). */
 #pragma opt_loop_invariants on
 /* W420 mixed int/float parameter order: nd434,obj808/window848 (rate 0.537129) -> nd424,obj808/window848 (rate 0.524752); retained. */
@@ -1130,41 +1129,41 @@ void func_0010e630(void* destination, const void* source, u32 size)
  * W414 signature contract: the true EE declaration order for both helpers is
  * (f32 depth, u32 color, f32 x, f32 y, s32 width, s32 height, texture).
  * Corrected declarations/call sites across all touched files:
- *   src/h_maestro.c: func_001140d0 and func_00114af0 definitions.
- *   src/datCalendar.c: func_001140d0 extern plus six calls each in
+ *   src/h_maestro.c: H_Maestro_DrawTexturedRect and H_Maestro_DrawTexturedRectWithRaster definitions.
+ *   src/datCalendar.c: H_Maestro_DrawTexturedRect extern plus six calls each in
  *       h_permixefcUpdateMixWord1DrawTask, h_permixefcUpdateMixWord2DrawTask, h_permixefcUpdateMixWord3DrawTask,
- *       h_permixefcUpdateMixWord4DrawTask, and h_permixefcUpdateMixWord5DrawTask; func_00114af0 extern plus two calls
+ *       h_permixefcUpdateMixWord4DrawTask, and h_permixefcUpdateMixWord5DrawTask; H_Maestro_DrawTexturedRectWithRaster extern plus two calls
  *       in h_permixefcUpdatePerEfcMixraidDrawTask.
- *   src/h_fade.c: func_001140d0 extern plus the H_Fade_Day call.
+ *   src/h_fade.c: H_Maestro_DrawTexturedRect extern plus the H_Fade_Day call.
  *   src/Camp/h_camp.c: hCampMainDrawQuad7/6 alias declarations, one
  *       hCampMainDrawQuad7 call in h_campComuDrawLinkRowPortrait, and four hCampMainDrawQuad6
  *       calls in h_campComuDrawDetailEntrance.
- *   src/Main/Game/game_support_late.c: func_00114af0 extern (no call site).
+ *   src/Main/Game/game_support_late.c: H_Maestro_DrawTexturedRectWithRaster extern (no call site).
  */
 /* Scoped loop-invariant pragma measured W330: without nd342, with nd22 (obj 884/896). */
 #pragma opt_loop_invariants on
 #pragma opt_loop_invariants off
 
-/* Removing this worsens FUN_00114450 (nd988 -> nd1385) - measured W161. */
+/* Removing this worsens H_Maestro_DrawWideTexturedBand (nd988 -> nd1385) - measured W161. */
 #pragma opt_loop_invariants on
 /* W418 rejected color-width probes: s32 nd864,obj1680 -> nd932,obj1624; u32 -> nd948,obj1672; u16/u8 object2320 nd1708/1699; declaration/mask permutations were neutral. */
 #pragma opt_loop_invariants off
 
 /*
- * W414 signature contract: func_00114af0 uses the true EE declaration
+ * W414 signature contract: H_Maestro_DrawTexturedRectWithRaster uses the true EE declaration
  * order (f32 depth, u32 color, f32 x, f32 y, s32 width, s32 height,
- * texture), matching func_001140d0 above.
+ * texture), matching H_Maestro_DrawTexturedRect above.
  * Corrected declarations/call sites across all touched files:
- *   src/h_maestro.c: func_001140d0 and func_00114af0 definitions.
- *   src/datCalendar.c: func_001140d0 extern plus six calls each in
+ *   src/h_maestro.c: H_Maestro_DrawTexturedRect and H_Maestro_DrawTexturedRectWithRaster definitions.
+ *   src/datCalendar.c: H_Maestro_DrawTexturedRect extern plus six calls each in
  *       h_permixefcUpdateMixWord1DrawTask, h_permixefcUpdateMixWord2DrawTask, h_permixefcUpdateMixWord3DrawTask,
- *       h_permixefcUpdateMixWord4DrawTask, and h_permixefcUpdateMixWord5DrawTask; func_00114af0 extern plus two calls
+ *       h_permixefcUpdateMixWord4DrawTask, and h_permixefcUpdateMixWord5DrawTask; H_Maestro_DrawTexturedRectWithRaster extern plus two calls
  *       in h_permixefcUpdatePerEfcMixraidDrawTask.
- *   src/h_fade.c: func_001140d0 extern plus the H_Fade_Day call.
+ *   src/h_fade.c: H_Maestro_DrawTexturedRect extern plus the H_Fade_Day call.
  *   src/Camp/h_camp.c: hCampMainDrawQuad7/6 alias declarations, one
  *       hCampMainDrawQuad7 call in h_campComuDrawLinkRowPortrait, and four hCampMainDrawQuad6
  *       calls in h_campComuDrawDetailEntrance.
- *   src/Main/Game/game_support_late.c: func_00114af0 extern (no call site).
+ *   src/Main/Game/game_support_late.c: H_Maestro_DrawTexturedRectWithRaster extern (no call site).
  */
 /* W414: interleaving the integer color parameter between the float parameters, plus i = 0 before the absolute z load, reproduces the retail prologue and loop; nd22 -> 0 (obj 884/896). */
 /* Scoped loop-invariant pragma measured W330: without nd342, with nd22 (obj 884/896). */

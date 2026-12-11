@@ -107,6 +107,8 @@ static inline u8 frFontLog2(u32 value)
 /* measured: frFontInitManager 26 edits -> 0 with opt_loop_invariants on (retail hoists the manager base out of the clear loops). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Initialise the font manager: load the default font, create the glyph cache and node pools, compute the layout
+ * constants. */
 // FUN_003AF7A0
 void frFontInitManager(s32 cacheWidth, s32 poolCount)
 {
@@ -137,7 +139,7 @@ void frFontInitManager(s32 cacheWidth, s32 poolCount)
     gFrFontManager.glyphPool = fmGslContAllocNodes(0x2c, poolCount * 4);
     gFrFontManager.linePool = fmGslContAllocNodes(0x44, poolCount);
     frFontLoadDefaultFont();
-    FUN_003aff50();
+    frFontLoadClutStub();
     for (l = 0; l < 0x20; l++) {
         gFrFontTextSlots[l] = NULL;
     }
@@ -219,6 +221,7 @@ void frFontSlotFree(u32 slot)
 {
     RwFree(gFrFontManager.slots[slot & 0xff].resource);
 }
+/* Request and read font/font0.fnt synchronously and load it into the default slot. */
 // FUN_003AFC70
 void frFontLoadDefaultFont(void)
 {
@@ -251,6 +254,7 @@ void frFontLoadDefaultFont(void)
 #undef frFontReleaseSlots
 /* W340 loop probe: opt_loop_invariants on; without nd=61/object=284, with nd=2/object=288; window=288. */
 #pragma opt_loop_invariants on
+/* Release the font slots at shutdown (prints "FONT SYS : Illegal style no error" for an invalid style). */
 // FUN_003AFE30
 
 
@@ -287,9 +291,10 @@ void frFontReleaseSlots(void)
   }
 }
 #pragma opt_loop_invariants reset
-#undef FUN_003aff50
+#undef frFontLoadClutStub
+// Provisional name: role read from the body and callers (Prints the 'load clut data for font' message (the palette upload ...), no retail string names it, never executed in the 96 traced runs
 // FUN_003AFF50 MATCHING
-void FUN_003aff50(void)
+void frFontLoadClutStub(void)
 {
   int col;
   int row;
@@ -370,6 +375,8 @@ FrFontLineLayout* frFontListReleaseWhenFaded(FrFontLineLayout* list)
 /* measured: frFontComputeGlyphMetrics nd 205 -> 0 with opt_propagation off (retail forms the right-edge pointer with its own addiu). */
 #pragma push
 #pragma opt_propagation off
+/* Set a glyph node's width, height and advance from its slot's height and, for block-indexed fonts, the glyph's
+ * bearings in the font file blocks. */
 // FUN_003B01D0
 void frFontComputeGlyphMetrics(FrFontGlyphData* glyph, s32 glyphIndex)
 {
@@ -424,9 +431,10 @@ void frFontComputeGlyphMetrics(FrFontGlyphData* glyph, s32 glyphIndex)
     }
 }
 #pragma pop
-#undef FUN_003b03a0
+#undef frFontAllocRasterRef
+// Provisional name: role read from the body and callers (Allocates the reference record for a glyph's cached raster), no retail string names it, never executed in the 96 traced runs
 // FUN_003B03A0
-FrFontRasterRef *FUN_003b03a0(u32 width, u32 height, void *data, u32 mode)
+FrFontRasterRef *frFontAllocRasterRef(u32 width, u32 height, void *data, u32 mode)
 {
   FrFontRasterRef *ref;
   GslListNode *node;
@@ -472,8 +480,8 @@ FrFontRasterRef *frFontGetGlyphRaster(FrFontGlyphData *glyph, u32 glyphIndex)
         buffer = NULL;
     }
     /* Retail passes buffer's register unwritten when the lookup hit an entry without a ref (0x3b0560 reads $s3 first). */
-    width = FUN_003b1a10(glyph->slot);
-    ref = FUN_003b03a0(width, FUN_003b1a40(glyph->slot), buffer, 1);
+    width = frFontGetFileGlyphWidth(glyph->slot);
+    ref = frFontAllocRasterRef(width, frFontGetFileGlyphHeight(glyph->slot), buffer, 1);
     ref->character = glyphIndex;
     ref->entry = entry;
     entry->references = ref;
@@ -640,6 +648,7 @@ int frFontKerningOffset(FrFontGlyphData *glyph)
  * shifting the lead byte to assemble the encoded glyph. */
 #pragma push
 #pragma opt_propagation off
+/* Create the glyph nodes of a text list from an encoded string, applying kerning and tags. */
 // FUN_003B0970
 FrFontLineLayout* frFontCreateTextList(const char* text, int slot, int palette, int effect, FrFontLineLayout* line)
 {
@@ -727,9 +736,10 @@ void frFontSetListMode(FrFontLineLayout* line, u8 mode)
         line->revealSpeed = mode;
     }
 }
-#undef FUN_003b0c20
+#undef frFontSetListRevealStep
+// Provisional name: role read from the body and callers (Sets the reveal step of a line (previous glyph's alpha needed before ...), no retail string names it
 // FUN_003B0C20
-void FUN_003b0c20(FrFontLineLayout* line, u16 nodeId)
+void frFontSetListRevealStep(FrFontLineLayout* line, u16 nodeId)
 {
     if (line == NULL) {
         K_Assert("frFont.c", 0x82c);
@@ -827,6 +837,8 @@ u16 frFontClearFlagBits(u16 bits)
     gFrFontGlyphFlags = gFrFontGlyphFlags & mask;
     return previousFlags;
 }
+/* Fade out the glyph nodes whose effect is FRFONT_EFFECT_FADE_OUT: lower their alpha by 8 and move them down by 0x10
+ * per call; returns whether any node changed. */
 // Retail hoists the loop-invariant mask/type constants here; without
 // opt_loop_invariants this function measures nd102 at 136B instead of nd1 at 140B.
 // FUN_003B0EC0
@@ -1021,6 +1033,8 @@ s32 frFontDrawListMode(FrFontLineLayout* list, u32 mode)
  * in the same live ranges as the retail glyph walk. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Draw a text list node by node, advancing the reveal intensity of each glyph (frFontStepNodeIntensity) and playing
+ * the voice-wait state; returns when the list is done. */
 // FUN_003B1360
 int frFontDrawListEx(FrFontLineLayout* line, u32 mode, u32 unused)
 {
@@ -1135,11 +1149,12 @@ int frFontDrawListEx(FrFontLineLayout* line, u32 mode, u32 unused)
 }
 #pragma pop
 
-#undef FUN_003b1710
+#undef frFontListIsFinished
 /* Returns the glyph count of a list once its text and pending wait tags are finished, 0 while a wait or the voice
  * channel is still running. */
+// Provisional name: role read from the body and callers (Returns non-zero once the text and its pending wait commands are ...), no retail string names it
 // FUN_003B1710
-s32 FUN_003b1710(FrFontLineLayout* line)
+s32 frFontListIsFinished(FrFontLineLayout* line)
 {
     s8 complete = 1;
     s32 count = 0;
@@ -1265,21 +1280,23 @@ int frFontNodeWidth(FrFontLineLayout *node)
   }
   return total;
 }
-#undef FUN_003b1a10
+#undef frFontGetFileGlyphWidth
+// Provisional name: role read from the body and callers (Returns the glyph bitmap width stored in a loaded font file), no retail string names it, never executed in the 96 traced runs
 // FUN_003B1A10
 
 
-u32 FUN_003b1a10(u32 glyphIndex)
+u32 frFontGetFileGlyphWidth(u32 glyphIndex)
 {
     FrFontGlyphMetrics* metrics = (FrFontGlyphMetrics*)gFrFontManager.slots[glyphIndex & 0xff].font_data;
 
     return metrics->width;
 }
-#undef FUN_003b1a40
+#undef frFontGetFileGlyphHeight
+// Provisional name: role read from the body and callers (Returns the glyph bitmap height stored in a loaded font file), no retail string names it, never executed in the 96 traced runs
 // FUN_003B1A40
 
 
-u32 FUN_003b1a40(u32 glyphIndex)
+u32 frFontGetFileGlyphHeight(u32 glyphIndex)
 {
     FrFontGlyphMetrics* metrics = (FrFontGlyphMetrics*)gFrFontManager.slots[glyphIndex & 0xff].font_data;
 
@@ -1309,6 +1326,7 @@ void frFontSetLineSpacing(s32 pending)
 #undef frFontCountRuns
 /* Removing this loses frFontCountRuns (MATCH nd0 -> MISMATCH nd45) - measured W161. */
 #pragma opt_loop_invariants on
+/* Count the rows of a text list: lines whose y lies within 100 units of a row's first line belong to the same row. */
 // FUN_003B1A90
 
 
@@ -1392,6 +1410,8 @@ int frFontListRowWidth(int row, FrFontLineLayout *line)
 #undef frFontListRowPosition
 /* Removing this loses frFontListRowPosition (MATCH nd0 -> MISMATCH nd57) - measured W161. */
 #pragma opt_loop_invariants on
+/* Store the x / y position of the first line of row `row` of a text list in outPosition (rows are the groups counted
+ * by frFontCountRuns). */
 // FUN_003B1BC0
 
 
@@ -1431,11 +1451,12 @@ void frFontListRowPosition(u32 *outPosition, int row, FrFontLineLayout *line)
   return;
 }
 #pragma opt_loop_invariants reset
-#undef FUN_003b1c40
+#undef frFontMoveListTo
+// Provisional name: the name equals the Persona 4 twin's (P4 0x00272950) and its verb is the P4 authors' wording, no P3 string or table names this step, the body shows: Moves a whole font list so that its first line is at (x, y)
 // FUN_003B1C40
 
 
-void FUN_003b1c40(int x, int y, FrFontLineLayout *line)
+void frFontMoveListTo(int x, int y, FrFontLineLayout *line)
 {
   int dx;
   int dy;
@@ -1454,6 +1475,8 @@ void FUN_003b1c40(int x, int y, FrFontLineLayout *line)
   return;
 }
 #undef frFontListCenterRows
+/* Place a text list: for every row, move its lines horizontally by x - (the row's first line x) minus half the row's
+ * width (x16), so each row is centred on x, and vertically by y - (the first line y). */
 // FUN_003B1C90
 
 
@@ -1530,6 +1553,7 @@ static inline void frFontInitGlyphBuffer(char* bytes)
 /* measured: frFontLayoutSlotText nd 29 -> 0 with lifetimes enabled for the inlined glyph buffer. */
 #pragma push
 #pragma opt_lifetimes on
+/* Lay out an encoded string in a font slot: create the text list and glyph buffer and append the runs. */
 // FUN_003B1D90
 void frFontLayoutSlotText(u32 slotIndex, ItfMesCmdCtx* ctx)
 {
@@ -1616,6 +1640,7 @@ void frFontLayoutSlotText(u32 slotIndex, ItfMesCmdCtx* ctx)
 /* measured: frFontLayoutText nd 29 -> 0 with lifetimes enabled for the inlined glyph buffer. */
 #pragma push
 #pragma opt_lifetimes on
+/* Lay out an encoded string with the current font slot (same as frFontLayoutSlotText for the default slot). */
 // FUN_003B2020
 void frFontLayoutText(const char* text, ItfMesCmdCtx* ctx)
 {
@@ -1894,12 +1919,13 @@ FrFontLineLayout* frFontBuildText(FrFontDrawParams* params)
     gFrFontGlyphFlags = (s64)(s16)(gFrFontGlyphFlags & ~FRFONT_GLYPH_PROPORTIONAL) | FRFONT_GLYPH_FIXED_PITCH;
     return params->layout;
 }
-#undef FUN_003b2900
+#undef frFontBuildTextDefault
 #undef frFontBuildTextEx
+// Provisional name: role read from the body and callers (Builds a font list for a text with all default styles), no retail string names it
 // FUN_003B2900
 
 
-FrFontLineLayout* FUN_003b2900(u32 x, u32 y, u8* text, FrFontLineLayout* layout)
+FrFontLineLayout* frFontBuildTextDefault(u32 x, u32 y, u8* text, FrFontLineLayout* layout)
 {
   return frFontBuildTextEx(x, y, 0, 0, 0, 0, 0xff, text, layout);
 }

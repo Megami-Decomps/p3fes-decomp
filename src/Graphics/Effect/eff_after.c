@@ -61,10 +61,99 @@ typedef struct RuntimeSurfaceQueue
 extern void effAfterQueueSectionOffsets(RuntimeSurfaceQueue* queue, s32 param2);
 extern void func_001ed0f0(const RuntimeWork* work, s32 channel, f32 amount,
                           RwRGBA* output);
-/* functions of the unit this one was cut from */
-RuntimePathWork* func_001e7ce0(u32 columns, u32 rows);
-void func_001e7de0(RuntimePathWork* work);
-f32 Vpad_GetSegmentLength(const RuntimeDistanceWork* work, s32 index);
+/* Allocates the sampled path storage of one trail: three vector arrays and a matrix in one block, with columnCount /
+ * rowCount, colour 0xffffffff and flags 3. */
+// Provisional name: 'PathWork' is the noun of the tree's own struct RuntimePathWork (a Runtime* placeholder-grade name): the body allocates the sampled-path storage of one trail (three vector arrays and a matrix in one block) for effAfterInitTrail
+// FUN_001E7CE0
+RuntimePathWork* effAfterCreatePathWork(u32 columns, u32 rows)
+{
+    RuntimePathWork* work;
+    u8* block;
+    u8* cursor;
+    u32 firstSize;
+    u32 secondSize;
+    u32 size;
+
+    firstSize = columns * 0x18;
+    secondSize = (columns + 1) * 0x0c;
+    size = (rows + 1) * 0x24;
+    size += firstSize;
+    size += secondSize;
+    block = (u8*)FIELD_RUNTIME_PRIMARY_ALLOCATOR(size, 0x40000);
+    work = (RuntimePathWork*)block;
+
+    cursor = block + sizeof(RuntimePathWork);
+    work->firstVectors = (RwV3d*)cursor;
+    cursor += firstSize;
+    work->secondVectors = (RwV3d*)cursor;
+    cursor += secondSize;
+    work->thirdVectors = (RwV3d*)cursor;
+
+    work->matrix = RwMatrixCreate();
+    work->flags = 0;
+    work->reserved = 0;
+    work->columnCount = columns;
+    work->rowCount = rows;
+    work->color[0] = 0xff;
+    work->color[1] = 0xff;
+    work->color[2] = 0xff;
+    work->color[3] = 0xff;
+    work->flags |= 1;
+    work->flags |= 2;
+    return work;
+}
+
+// Provisional name: 'PathWork' follows the struct RuntimePathWork (see effAfterCreatePathWork): the body destroys the work's matrix and frees the block
+// FUN_001E7DE0
+void effAfterDestroyPathWork(RuntimePathWork* work)
+{
+    RwMatrixDestroy(work->matrix);
+    RwFree(work);
+}
+
+/* Measured: preserve the sum before the scale load and fused accumulation (nd 43 -> 0). */
+#pragma push
+#pragma opt_propagation off
+// FUN_001E7E30
+f32 effAfterGetSegmentLength(const RuntimeDistanceWork* work, s32 index)
+{
+    s32 firstIndex;
+    s32 nextIndex;
+    RwV3d delta;
+    f32 total;
+    f32 result;
+    f32 length;
+    RuntimeDistanceConfig* config;
+    f32 sum;
+
+    firstIndex = effAfterHistoryIndex((const RuntimeWork*)work, index);
+    nextIndex = effAfterHistoryIndex((const RuntimeWork*)work, index + 1);
+    total = 0.0f;
+
+    delta.x = work->firstVectors[nextIndex].x -
+              work->firstVectors[firstIndex].x;
+    delta.y = work->firstVectors[nextIndex].y -
+              work->firstVectors[firstIndex].y;
+    delta.z = work->firstVectors[nextIndex].z -
+              work->firstVectors[firstIndex].z;
+    total += RwV3dLength(&delta);
+
+    delta.x = work->secondVectors[nextIndex].x -
+              work->secondVectors[firstIndex].x;
+    delta.y = work->secondVectors[nextIndex].y -
+              work->secondVectors[firstIndex].y;
+    delta.z = work->secondVectors[nextIndex].z -
+              work->secondVectors[firstIndex].z;
+    length = RwV3dLength(&delta);
+    sum = total + length;
+    /* Retail starts the scaled sum at zero (ADDA.S), then accumulates with MADD.S. */
+    result = 0.0f;
+    config = work->config[0];
+    result += sum * config->scale;
+    return result;
+}
+#pragma pop
+#pragma opt_propagation reset
 
 /* Maps a normalised distance along the after-image trail to a segment index and the fraction inside it: sums the
  * segment lengths (both edges, scaled), walks the ring-buffer sections accumulating each share until the distance is
@@ -96,7 +185,7 @@ void effAfterSectionFraction(const RuntimeDistanceWork* queue, f32 distance, u32
     total = 0.0f;
     for (totalIndex = 0; totalIndex < queue->count - 1; totalIndex++)
     {
-        total += Vpad_GetSegmentLength(queue, totalIndex);
+        total += effAfterGetSegmentLength(queue, totalIndex);
     }
 
     if (total <= 0.0f)
@@ -265,7 +354,7 @@ void effAfterSideAxis(void* queue, s32 section, s32 side, RwV3d* outDirection)
             firstIndex += data->count;
         }
 
-        func_001e88f0(queue, section, &frameNormal);
+        effAfterFrameNormal(queue, section, &frameNormal);
         points[0][0] = &data->vectors[(other = side & 1)][secondIndex];
         selected = (side + 1) & 1;
         points[0][1] = &data->vectors[selected][secondIndex];
@@ -328,7 +417,7 @@ void effAfterSideAxis(void* queue, s32 section, s32 side, RwV3d* outDirection)
             firstIndex += data->count;
         }
 
-        func_001e88f0(queue, section, &frameNormal);
+        effAfterFrameNormal(queue, section, &frameNormal);
         points[0][0] = &data->vectors[(other = side & 1)][secondIndex];
         selected = (side + 1) & 1;
         points[0][1] = &data->vectors[selected][secondIndex];
@@ -382,8 +471,9 @@ void effAfterSideAxis(void* queue, s32 section, s32 side, RwV3d* outDirection)
  * (second ring minus first ring) of the section's two newest samples, then the newest edge vector crossed with N, in
  * one order or the other depending on which edge ring moved further (a direction in the ribbon surface, perpendicular
  * to the edge); asserts on fewer than two samples. Used by the side-axis code as a sign reference. */
+// Provisional name: role read from the body and callers (Surface normal of one section of the after-image ribbon)
 // FUN_001E88F0
-void func_001e88f0(RuntimeWork* work, s32 section, RwV3d* output)
+void effAfterFrameNormal(RuntimeWork* work, s32 section, RwV3d* output)
 {
     typedef struct RuntimeFrameWork
     {
@@ -535,6 +625,8 @@ void func_001e88f0(RuntimeWork* work, s32 section, RwV3d* output)
 #pragma push
 /* measured: effAfterCreateRibbon nd 284 -> 219 -> 0 with opt_loop_invariants on (retail hoists the section-count loads out of the build loops). */
 #pragma opt_loop_invariants on
+/* Create the ribbon geometry of an afterimage trail: allocate the vertex / index storage for the configured number of
+ * sections and initialise the queue and the path samples. */
 // FUN_001E8E80. Build the ribbon geometry: index, color and texture coordinates for the queue layout.
 void* effAfterCreateRibbon(RuntimeWork* work, void* ribbonMaterial)
 {
@@ -933,6 +1025,8 @@ void* effAfterCreateRibbon(RuntimeWork* work, void* ribbonMaterial)
 /* Measured: retain the two path word counts until the byte-size calculation (nd 204 -> 0). */
 #pragma push
 #pragma opt_dead_assignments off
+/* Initialise the path object of an afterimage trail queue from its section configuration (state, counts and path
+ * work). */
 // FUN_001E9920
 void effAfterInitTrail(void* queue, const void* sectionConfig)
 {
@@ -984,8 +1078,8 @@ void effAfterInitTrail(void* queue, const void* sectionConfig)
     output->config = config;
     output->currentIndex = 0;
     output->count = 0;
-    output->firstPath = func_001e7ce0(config->firstCount - 1, 0x40);
-    output->secondPath = func_001e7ce0(config->firstCount - 1, 0x40);
+    output->firstPath = effAfterCreatePathWork(config->firstCount - 1, 0x40);
+    output->secondPath = effAfterCreatePathWork(config->firstCount - 1, 0x40);
     output->matrix = RwMatrixCreate();
     output->value = (s16)config->value;
 }
@@ -999,8 +1093,8 @@ void effAfterDestroyTrail(void* queue)
 
     work = (RuntimeWork*)queue;
     func_004c3880(work->next);
-    func_001e7de0((RuntimePathWork*)work->renderData);
-    func_001e7de0((RuntimePathWork*)work->childTask);
+    effAfterDestroyPathWork((RuntimePathWork*)work->renderData);
+    effAfterDestroyPathWork((RuntimePathWork*)work->childTask);
     RwFree(work->phase);
 }
 
@@ -1009,6 +1103,8 @@ void effAfterDestroyTrail(void* queue)
 #pragma push
 #pragma opt_lifetimes on
 #pragma opt_loop_invariants on
+/* Rebuild the geometry of an afterimage trail from its queued samples: per section, interpolate the path, derive the
+ * side axes and fill the ribbon vertices, colours and UVs (the long mesh builder of eff_after.c). */
 // FUN_001E9AF0
 void effAfterRebuildTrailMesh(void* work, RpGeometry** geometry)
 {

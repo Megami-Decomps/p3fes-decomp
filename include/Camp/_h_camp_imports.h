@@ -37,7 +37,7 @@ u32 h_campStatusUpdatePersonaDetailRecords(CampMainDrawItem* items, struct Maest
 s32 fclDrawNumber(s32 x, s32 y, f32 depth, u8 color, s32 font, const void* text, s32 flags);
 
 // Returns the sprite set of a font/UI resource slot.
-void* FUN_001120a0(s32 font);
+void* H_Maestro_GetCampFontSpritePack(s32 font);
 
 // Persona skill-slot lookup.
 s32 datPersonaGetAffinity(DatPersonaWork* persona, s32 elementIdx);
@@ -45,8 +45,8 @@ s32 datPersonaGetAffinity(DatPersonaWork* persona, s32 elementIdx);
 u32 datGetItemEquipMask(s16 id);
 
 // Bridge screen task controls (work: CampBridgeScreenWork).
-void FUN_00167ef0(KwlnTask* task);
-void FUN_00167f10(KwlnTask* task);
-u32 FUN_00167f30(KwlnTask* task);
+void h_campFrStatusBeginPersonaClose(KwlnTask* task);
+void h_campFrStatusBeginPersonaSlideOut(KwlnTask* task);
+u32 h_campFrStatusGetPersonaCommand(KwlnTask* task);
 
 #endif

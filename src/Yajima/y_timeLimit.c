@@ -509,14 +509,14 @@ void Y_TimeLimit_DrawClock(void)
   if (gYTimerTask != NULL) {
     sprite = campD8MakeSprite(NULL, timeLimit->handle, 0);
     sprite->alphaCutoff = (char)timeLimit->spriteVariant;
-    size = func_001126b0(sprite);
+    size = campD8GetSpriteWidth(sprite);
     half = size / 2.0f;
     baseX = 16.0f - timeLimit->scale * half;
-    baseX += func_001126b0(sprite) / 2.0f;
-    size = func_00112740(sprite);
+    baseX += campD8GetSpriteWidth(sprite) / 2.0f;
+    size = campD8GetSpriteHeight(sprite);
     half = size / 2.0f;
     baseY = 140.0f - timeLimit->scale * half;
-    baseY += func_00112740(sprite) / 2.0f;
+    baseY += campD8GetSpriteHeight(sprite) / 2.0f;
     sprite->x = baseX;
     sprite->y = baseY;
     size = 4096.0f * timeLimit->scale;
@@ -913,14 +913,14 @@ void yTimeLimitDrawScaledSprite(u32 frame, f32 x, f32 y, f32 scaleX, f32 scaleY,
     sprite->depth = 0.0f;
     sprite->x = x;
     sprite->y = y;
-    width = func_001126b0(sprite);
-    height = func_00112740(sprite);
+    width = campD8GetSpriteWidth(sprite);
+    height = campD8GetSpriteHeight(sprite);
     sprite->alphaCutoff = 0xff - alpha;
     sprite->xScale = (u16)(4096.0f * scaleX);
     sprite->yScale = (u16)(4096.0f * scaleY);
     if (centered == 1) {
-        newWidth = func_001126b0(sprite);
-        newHeight = func_00112740(sprite);
+        newWidth = campD8GetSpriteWidth(sprite);
+        newHeight = campD8GetSpriteHeight(sprite);
         sprite->x = x - ((newWidth - width) + 0.5f) / 2.0f;
         sprite->y = y - ((newHeight - height) + 0.5f) / 2.0f;
     }
@@ -1373,7 +1373,7 @@ void yTimeLimitDrawIdlePulse(KwlnTask *task)
 }
 
 /* Sprite draws of the name-entry screen: a frame of the screen's sprite sheet at (x, y) with the given opacity.
-   Retail passes a never-set register or stack word as the first argument of func_001159f0 / func_00115bc0, and a
+   Retail passes a never-set register or stack word as the first argument of campD8DrawSprite / campD8DrawSpriteTinted, and a
    different one from call site to call site: $s6 and $s7 in yTimeLimitDrawButton (0x0045ca7c, 0x0045cd40); the incoming $a0,
    $s7 and the words at 0xB4, 0xB0, 0xAC, 0xA8, 0xA4 and 0xA0($sp) in yTimeNameDrawKeyboard (0x0045cedc, 0x0045d010, 0x0045d3a0,
    0x0045d478, 0x0045d548, 0x0045d644, 0x0045d78c, 0x0045d7e8); $s3 and 0xA4($sp) in yTimeNameDrawReveal (0x0045da5c,
@@ -1385,14 +1385,14 @@ static inline void nameEntryDrawSprite(s32 frame, f32 x, f32 y, u8 alpha)
 {
     MaestroRenderNode *sprite;
 
-    func_001159f0(sprite, sTimeLimitMaestro, frame, x, y, 0xff - alpha, 0.0f);
+    campD8DrawSprite(sprite, sTimeLimitMaestro, frame, x, y, 0xff - alpha, 0.0f);
 }
 
 static inline void nameEntryDrawSpriteColor(s32 frame, f32 x, f32 y, u8 alpha, u8 red, u8 green, u8 blue)
 {
     MaestroRenderNode *sprite;
 
-    func_00115bc0(sprite, sTimeLimitMaestro, frame, x, y, 0xff - alpha, red, green, blue, 0.0f);
+    campD8DrawSpriteTinted(sprite, sTimeLimitMaestro, frame, x, y, 0xff - alpha, red, green, blue, 0.0f);
 }
 
 /* One selection button of the name-entry screen (retail initialiser at 0x006b4e00). */
@@ -2019,7 +2019,7 @@ void* Y_TimeLimit_UpdateMNameKeyProcTask(KwlnTask* task)
         yTimeNameDrawKeyboard(task);
         if (work->state == 3 && work->transitionStarted == 1) {
             alpha = (u8)((255.0f * (f32)work->timer) / 30.0f);
-            func_00113a30(0.0f, alpha, 0.0f, 0.0f, 640, 480);
+            H_Maestro_DrawFilledRect(0.0f, alpha, 0.0f, 0.0f, 640, 480);
         }
         break;
     case 3:
@@ -2088,11 +2088,11 @@ void *Y_TimeLimit_UpdateMNameEntryTask(KwlnTask *task)
         hsndQueueSound(HSND_BGM_MISTIC, 0x1e);
         break;
     case 1:
-        work->maestro = func_00112370("camp/i_nameent01.spr");
+        work->maestro = campD8LoadSpritePack("camp/i_nameent01.spr");
         work->phase = 2;
         break;
     case 2:
-        if (H_Maestro_00111f30(work->maestro) == 1) {
+        if (campD8IsSpritePackLoaded(work->maestro) == 1) {
             sTimeLimitMaestro = work->maestro;
             screen = RwCalloc(1, sizeof(YNameEntryWork), rwMEMHINTDUR_GLOBAL);
             if (screen == NULL) {
@@ -2131,7 +2131,7 @@ void Y_TimeLimit_DestroyMNameEntryTask(KwlnTask *task)
 
     work = task->workData;
     if (work->maestro != NULL) {
-        func_001124b0(work->maestro);
+        campD8FreeSpritePack(work->maestro);
         work->maestro = NULL;
     }
     RwFree(work);

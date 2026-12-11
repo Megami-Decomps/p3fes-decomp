@@ -40,7 +40,7 @@ extern u32 gDungeonSequenceFlag;
 #include "Event/mt_evtPMFileReader.h"
 #include "Event/mt_evtMain.h"
 #include "rwEngineCalls.h"
-extern void func_00109e30();
+extern void H_Snd_StopChannelFade10();
 
 extern void K_Encount_ClearTasksAndFollowerState(void);
 static u32 sFieldScriptPhase; // 007ce24c. Script phase of the field root: states 3 / 5 / 8 / 11 / 15 of K_Field_UpdateRootTask write 0 / 3 / 1 / 2 / 1; read by K_Field_GetScriptPhase (script command 215)
@@ -53,7 +53,7 @@ extern s32 K_FldFrame_CtlGetXGrid(KwlnTask* collisCtlTask);
 extern s32 K_FldFrame_CtlGetZGrid(KwlnTask* collisCtlTask);
 extern void Y_TimeLimit_Stop(void);
 extern void H_Snd_StopBgmFade(s16 fadeDuration);
-extern u8 func_00109f60(s16 channelIndex, s16 mappedChannelIndex);
+extern u8 H_Snd_StopChannelNow(s16 channelIndex, s16 mappedChannelIndex);
 extern void nowLoadingRequestFadeOut(KwlnTask* task);
 extern void K_FldDungeon_DestroyBattleEffectTasks(void);
 extern void fclMiscCancelActiveMessage(void);
@@ -618,7 +618,7 @@ void K_Field_DestroyRootTask(KwlnTask* fldRootTask)
     fclMiscCancelActiveMessage();
     fclMiscPruneRequests();
     func_00109170();
-    func_00109e30(4, 0);
+    H_Snd_StopChannelFade10(4, 0);
     if ((work->majorId == 4 && work->minorId == 10) ||
         gDungeonSequenceFlag != 0)
     {
@@ -654,10 +654,10 @@ void K_Field_DestroyRootTask(KwlnTask* fldRootTask)
             K_FldDungeon_DestroyBattleEffectTasks();
         }
     }
-    FUN_00350080(0);
-    FUN_00350080(2);
-    FUN_00350080(3);
-    FUN_00350080(5);
+    mdlEffectClearLayer(0);
+    mdlEffectClearLayer(2);
+    mdlEffectClearLayer(3);
+    mdlEffectClearLayer(5);
     func_004cb930(kwlnGetMainCamera()->object.object.parent);
     sField.rootTask = NULL;
     RwFree(fldRootTask->workData);
@@ -799,8 +799,8 @@ void K_Field_RequestShutdown(void)
     }
     K_FldUnit_ResetPcModelSlots();
     H_Snd_StopBgmFade(10);
-    func_00109f60(3, 0);
-    func_00109f60(4, 0);
+    H_Snd_StopChannelNow(3, 0);
+    H_Snd_StopChannelNow(4, 0);
 }
 #pragma opt_loop_invariants reset
 

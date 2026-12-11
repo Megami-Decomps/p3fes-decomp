@@ -2398,10 +2398,10 @@ typedef struct
 
 
 
-extern void* func_00112370(const char* path);
-extern void func_001124b0(void* node);
+extern void* campD8LoadSpritePack(const char* path);
+extern void campD8FreeSpritePack(void* node);
 extern f32 sClndDayPartsOffsetX;
-extern void func_00115cd0(u32 unused, MaestroBlobNode* atlas, s32 tile, f32 x, f32 y,
+extern void campD8DrawSpriteTintedKeepStates(u32 unused, MaestroBlobNode* atlas, s32 tile, f32 x, f32 y,
                            u8 alpha, u8 red, u8 green, u8 blue, f32 depth);
 
 
@@ -3073,12 +3073,12 @@ void* clndUpdateDayPartsDrawTask(KwlnTask* task)
         switch (work->state)
         {
             case 0:
-                work->resource = func_00112370("camp/i_moon_00.spr");
+                work->resource = campD8LoadSpritePack("camp/i_moon_00.spr");
                 work->state = 1;
                 break;
 
             case 1:
-                if (H_Maestro_00111f30(work->resource) == 1)
+                if (campD8IsSpritePackLoaded(work->resource) == 1)
                 {
                     DAT_007cdff0 = work->resource;
                     work->timer = 60;
@@ -3230,7 +3230,7 @@ void clndDrawMoonPhase(void* resource,
     phase = daysMoonPhases[index];
     if (phase != MOON_PHASE_NEW_MOON)
     {
-        func_001159f0(unused, resource, 0x2e, baseX + 584.0f, baseY + 57.0f, alpha & 0xff, 50.0f);
+        campD8DrawSprite(unused, resource, 0x2e, baseX + 584.0f, baseY + 57.0f, alpha & 0xff, 50.0f);
     }
 
     switch (phase)
@@ -3301,7 +3301,7 @@ void clndDrawMoonPhase(void* resource,
             break;
     }
     drawY = baseY + 67.0f;
-    func_001159f0(unused, resource, index, baseX + 595.0f, drawY, alpha & 0xff, 50.0f);
+    campD8DrawSprite(unused, resource, index, baseX + 595.0f, drawY, alpha & 0xff, 50.0f);
 
     if (phase >= 0 && phase < MOON_PHASE_WANING_GIBBOUS_1)
     {
@@ -3314,21 +3314,21 @@ void clndDrawMoonPhase(void* resource,
         {
             blink = 0x28 - blink;
         }
-        func_00115ad0(unused, resource, index + 0x39, baseX + 584.0f,
+        campD8DrawSpriteFaded(unused, resource, index + 0x39, baseX + 584.0f,
                       baseY + 57.0f, alpha & 0xff, (blink * 0xff) / 0x14, 50.0f);
     }
 
     if (phase == MOON_PHASE_NEW_MOON)
     {
-        func_001159f0(unused, resource, 2, baseX + 540.0f, baseY + 80.0f, alpha & 0xff, 50.0f);
+        campD8DrawSprite(unused, resource, 2, baseX + 540.0f, baseY + 80.0f, alpha & 0xff, 50.0f);
     }
     else if (phase == MOON_PHASE_FIRST_QUARTER || phase == MOON_PHASE_LAST_QUARTER)
     {
-        func_001159f0(unused, resource, 0, baseX + 540.0f, baseY + 80.0f, alpha & 0xff, 50.0f);
+        campD8DrawSprite(unused, resource, 0, baseX + 540.0f, baseY + 80.0f, alpha & 0xff, 50.0f);
     }
     else if (phase == MOON_PHASE_FULL_MOON)
     {
-        func_001159f0(unused, resource, 1, baseX + 540.0f, drawY, alpha & 0xff, 50.0f);
+        campD8DrawSprite(unused, resource, 1, baseX + 540.0f, drawY, alpha & 0xff, 50.0f);
     }
 }
 
@@ -3351,16 +3351,16 @@ void clndDrawDateAndWeekday(void* resource, f32 baseX, f32 baseY, s32 alpha, s32
     }
     if (month >= 10)
     {
-        func_00115bc0(unused, resource, 0x24, baseX + 515.0f, baseY + 15.0f, alpha, 0, 0x0e, 2, 50.0f);
+        campD8DrawSpriteTinted(unused, resource, 0x24, baseX + 515.0f, baseY + 15.0f, alpha, 0, 0x0e, 2, 50.0f);
     }
     drawY = baseY + 15.0f;
-    func_00115bc0(unused, resource, (month % 10) + 0x23, baseX + 532.0f, drawY, alpha, 0, 0x0e, 2, 50.0f);
-    func_00115bc0(unused, resource, 0x2d, baseX + 548.0f, drawY, alpha, 0, 0x0e, 2, 50.0f);
+    campD8DrawSpriteTinted(unused, resource, (month % 10) + 0x23, baseX + 532.0f, drawY, alpha, 0, 0x0e, 2, 50.0f);
+    campD8DrawSpriteTinted(unused, resource, 0x2d, baseX + 548.0f, drawY, alpha, 0, 0x0e, 2, 50.0f);
     if (day >= 10)
     {
-        func_00115bc0(unused, resource, (day / 10) + 0x23, baseX + 557.0f, drawY, alpha, 0, 0x0e, 2, 50.0f);
+        campD8DrawSpriteTinted(unused, resource, (day / 10) + 0x23, baseX + 557.0f, drawY, alpha, 0, 0x0e, 2, 50.0f);
     }
-    func_00115bc0(unused, resource, (day % 10) + 0x23, baseX + 574.0f, drawY, alpha, 0, 0x0e, 2, 50.0f);
+    campD8DrawSpriteTinted(unused, resource, (day % 10) + 0x23, baseX + 574.0f, drawY, alpha, 0, 0x0e, 2, 50.0f);
     days = clndGetDaysSinceStartFromDate(month, day);
     if (clndIsHolidayOrSundayAt(days) == 1)
     {
@@ -3394,7 +3394,7 @@ void clndDrawDateAndWeekday(void* resource, f32 baseX, f32 baseY, s32 alpha, s32
         case CALENDAR_DAY_FRIDAY: weekday = 0x20; break;
         case CALENDAR_DAY_SATURDAY: weekday = 0x21; break;
     }
-    func_00115bc0(unused, resource, weekday, baseX + 592.0f, baseY + 13.0f, alpha, red, green, blue, 50.0f);
+    campD8DrawSpriteTinted(unused, resource, weekday, baseX + 592.0f, baseY + 13.0f, alpha, red, green, blue, 50.0f);
 }
 
 #pragma opt_propagation reset
@@ -3414,36 +3414,36 @@ void clndDrawTimeOfDay(void* resource,
     days = clndGetDaysSinceStartFromDate(month, day);
     if (clndIsHolidayOrSundayAt(days) == 1 && (u32)(time - CALENDAR_TIME_MORNING) < 4)
     {
-        func_001159f0(unused, resource, 0x36, baseX + 525.0f, baseY + 29.0f, alpha & 0xff, 50.0f);
+        campD8DrawSprite(unused, resource, 0x36, baseX + 525.0f, baseY + 29.0f, alpha & 0xff, 50.0f);
         return;
     }
 
     switch (time)
     {
         case CALENDAR_TIME_EARLY_MORNING:
-            func_001159f0(unused, resource, 0x2f, baseX + 452.0f, baseY + 29.0f, alpha & 0xff, 50.0f);
+            campD8DrawSprite(unused, resource, 0x2f, baseX + 452.0f, baseY + 29.0f, alpha & 0xff, 50.0f);
             return;
         case CALENDAR_TIME_MORNING:
-            func_001159f0(unused, resource, 0x30, baseX + 524.0f, baseY + 29.0f, alpha & 0xff, 50.0f);
+            campD8DrawSprite(unused, resource, 0x30, baseX + 524.0f, baseY + 29.0f, alpha & 0xff, 50.0f);
             return;
         case CALENDAR_TIME_LUNCH:
-            func_001159f0(unused, resource, 0x31, baseX + 495.0f, baseY + 29.0f, alpha & 0xff, 50.0f);
+            campD8DrawSprite(unused, resource, 0x31, baseX + 495.0f, baseY + 29.0f, alpha & 0xff, 50.0f);
             return;
         case CALENDAR_TIME_AFTERNOON:
-            func_001159f0(unused, resource, 0x32, baseX + 499.0f, baseY + 29.0f, alpha & 0xff, 50.0f);
+            campD8DrawSprite(unused, resource, 0x32, baseX + 499.0f, baseY + 29.0f, alpha & 0xff, 50.0f);
             return;
         case CALENDAR_TIME_AFTER_SCHOOL:
-            func_001159f0(unused, resource, 0x33, baseX + 467.0f, baseY + 29.0f, alpha & 0xff, 50.0f);
+            campD8DrawSprite(unused, resource, 0x33, baseX + 467.0f, baseY + 29.0f, alpha & 0xff, 50.0f);
             return;
         case CALENDAR_TIME_EVENING:
-            func_001159f0(unused, resource, 0x34, baseX + 528.0f, baseY + 29.0f, alpha & 0xff, 50.0f);
+            campD8DrawSprite(unused, resource, 0x34, baseX + 528.0f, baseY + 29.0f, alpha & 0xff, 50.0f);
             return;
         case CALENDAR_TIME_SOUCHOU:
         case CALENDAR_TIME_LATE_NIGHT:
-            func_001159f0(unused, resource, 0x35, baseX + 491.0f, baseY + 29.0f, alpha & 0xff, 50.0f);
+            campD8DrawSprite(unused, resource, 0x35, baseX + 491.0f, baseY + 29.0f, alpha & 0xff, 50.0f);
             return;
         case CALENDAR_TIME_DARK_HOUR:
-            func_001159f0(unused, resource, 0x37, baseX + 500.0f, baseY + 26.0f, alpha & 0xff, 50.0f);
+            campD8DrawSprite(unused, resource, 0x37, baseX + 500.0f, baseY + 26.0f, alpha & 0xff, 50.0f);
             return;
         default:
             return;
@@ -3473,14 +3473,14 @@ void clndDrawDayParts(KwlnTask* task,
 
     work = (CalendarDayPartsWork*)task->workData;
 
-    func_001159f0(unused, work->resource, 0x3a, sClndDayPartsOffsetX + 514.0f, 23.0f, 0, 50.0f);
+    campD8DrawSprite(unused, work->resource, 0x3a, sClndDayPartsOffsetX + 514.0f, 23.0f, 0, 50.0f);
     if (time == CALENDAR_TIME_DARK_HOUR)
     {
-        func_00115bc0(unused, work->resource, 0x39, sClndDayPartsOffsetX + 390.0f, -8.0f, 0, 0x7c, 0xff, 0x90, 50.0f);
+        campD8DrawSpriteTinted(unused, work->resource, 0x39, sClndDayPartsOffsetX + 390.0f, -8.0f, 0, 0x7c, 0xff, 0x90, 50.0f);
     }
     else
     {
-        func_00115bc0(unused, work->resource, 0x39, sClndDayPartsOffsetX + 390.0f, -8.0f, 0, 0x4c, 0x9a, 0xff, 50.0f);
+        campD8DrawSpriteTinted(unused, work->resource, 0x39, sClndDayPartsOffsetX + 390.0f, -8.0f, 0, 0x4c, 0x9a, 0xff, 50.0f);
     }
 
     clndDrawMoonPhase(work->resource, sClndDayPartsOffsetX, 0.0f, 0, month, day, context);
@@ -3514,7 +3514,7 @@ void clndDrawDayParts(KwlnTask* task,
         {
             if (moonOffset >= 10)
             {
-                func_001159f0(unused, work->resource, 0x4c, sClndDayPartsOffsetX + 497.0f, 66.0f, 0, 50.0f);
+                campD8DrawSprite(unused, work->resource, 0x4c, sClndDayPartsOffsetX + 497.0f, 66.0f, 0, 50.0f);
                 RwRenderStateSet(6, 1);
                 RwRenderStateSet(7, 2);
                 RwRenderStateSet(8, 1);
@@ -3526,11 +3526,11 @@ void clndDrawDayParts(KwlnTask* task,
                 RwRenderStateSet(0xe, 0);
                 RpSkyRenderStateSet(2, (void*)0x48);
                 RpSkyRenderStateSet(3, (void*)0x71801);
-                func_00115cd0((u32)unused, work->resource, moonOffset / 10 + 0x23, sClndDayPartsOffsetX + 554.0f, 67.0f, 0, red, green, blue, 50.0f);
-                func_00115cd0((u32)unused, work->resource, moonOffset % 10 + 0x23, sClndDayPartsOffsetX + 571.0f, 67.0f, 0, red, green, blue, 50.0f);
+                campD8DrawSpriteTintedKeepStates((u32)unused, work->resource, moonOffset / 10 + 0x23, sClndDayPartsOffsetX + 554.0f, 67.0f, 0, red, green, blue, 50.0f);
+                campD8DrawSpriteTintedKeepStates((u32)unused, work->resource, moonOffset % 10 + 0x23, sClndDayPartsOffsetX + 571.0f, 67.0f, 0, red, green, blue, 50.0f);
                 return;
             }
-            func_001159f0(unused, work->resource, 0x4c, sClndDayPartsOffsetX + 514.0f, 66.0f, 0, 50.0f);
+            campD8DrawSprite(unused, work->resource, 0x4c, sClndDayPartsOffsetX + 514.0f, 66.0f, 0, 50.0f);
             RwRenderStateSet(6, 1);
             RwRenderStateSet(7, 2);
             RwRenderStateSet(8, 1);
@@ -3542,7 +3542,7 @@ void clndDrawDayParts(KwlnTask* task,
             RwRenderStateSet(0xe, 0);
             RpSkyRenderStateSet(2, (void*)0x48);
             RpSkyRenderStateSet(3, (void*)0x71801);
-            func_00115cd0((u32)unused, work->resource, moonOffset % 10 + 0x23, sClndDayPartsOffsetX + 571.0f, 67.0f, 0, red, green, blue, 50.0f);
+            campD8DrawSpriteTintedKeepStates((u32)unused, work->resource, moonOffset % 10 + 0x23, sClndDayPartsOffsetX + 571.0f, 67.0f, 0, red, green, blue, 50.0f);
         }
     }
 }
@@ -3557,7 +3557,7 @@ void clndDestroyDayPartsDrawTask(KwlnTask* task)
     work = (CalendarDayPartsWork*)task->workData;
     if (work->resource != NULL)
     {
-        func_001124b0(work->resource);
+        campD8FreeSpritePack(work->resource);
         work->resource = NULL;
     }
     DAT_007cdff0 = NULL;
@@ -3701,12 +3701,12 @@ void H_Free(void* memory);
 #include "libm.h"
 
 /* Retail interfaces whose headers use a different (decompiler-friendly) ABI. */
-extern u32 func_001114b0(KwlnTask* task);
-extern s32 func_00111500(KwlnTask* task);
-extern void func_00111520(KwlnTask* task, s16 count);
-extern u32 func_00111530(KwlnTask* task);
-extern void func_001115b0(KwlnTask* task);
-extern void func_001115e0(KwlnTask* task);
+extern u32 H_Maestro_IsCutInLoaded(KwlnTask* task);
+extern s32 H_Maestro_ReleaseCutInHold(KwlnTask* task);
+extern void H_Maestro_SetCutInHoldFrame(KwlnTask* task, s16 count);
+extern u32 H_Maestro_StartCutIn(KwlnTask* task);
+extern void H_Maestro_RequestCutInDrawCancel(KwlnTask* task);
+extern void H_Maestro_DrawCutInFrame(KwlnTask* task);
 
 extern s32 sprintf(char* buffer, const char* format, ...);
 extern char* strcpy(char* destination, const char* source);
@@ -3832,7 +3832,7 @@ extern void* clndUpdateDayPartsPosTask(KwlnTask* task);
 extern void* clndUpdateDayPartsDrawTask(KwlnTask* task);
 extern void clndDestroyDayPartsDrawTask(KwlnTask* task);
 extern void H_Snd_StopBgm();
-extern u8 func_00109f60(s16 channelIndex, s16 mappedChannelIndex);
+extern u8 H_Snd_StopChannelNow(s16 channelIndex, s16 mappedChannelIndex);
 static const RwV3d sZAxis = {0.0f, 0.0f, 1.0f};
 static const char* const sConditionMessages[13] = // 005e4150
 {
@@ -3996,12 +3996,12 @@ void* clndUpdateDayChgDrawTask(KwlnTask* task)
     switch (work->state)
     {
         case 0:
-            work->resource = func_00112370("camp/i_date_change01.spr");
+            work->resource = campD8LoadSpritePack("camp/i_date_change01.spr");
             work->state = 1;
             break;
 
         case 1:
-            if (H_Maestro_00111f30(work->resource) == 1)
+            if (campD8IsSpritePackLoaded(work->resource) == 1)
             {
                 work->frame = 0;
                 work->currentMonth = work->sourceMonth;
@@ -4216,7 +4216,7 @@ void clndDestroyDayChgDrawTask(KwlnTask* task)
     work = (CalendarDateTransitionWork*)task->workData;
     if (work->resource != NULL)
     {
-        func_001124b0(work->resource);
+        campD8FreeSpritePack(work->resource);
         work->resource = NULL;
     }
     RwFree(work);
@@ -4263,7 +4263,7 @@ KwlnTask* clndCreateDayChgDrawTask(KwlnTask* parent,
 static inline void clndDrawDateHeaderTile(void* parent, MaestroBlobNode* atlas, s32 frame,
                                          const CalendarPackedPosition* position, s16 alpha)
 {
-    func_001159f0(parent, atlas, frame, position->x, position->y, alpha, 50.0f);
+    campD8DrawSprite(parent, atlas, frame, position->x, position->y, alpha, 50.0f);
 }
 
 #pragma push
@@ -4339,8 +4339,8 @@ void clndDrawDayChgDayStrip(void* resource, CalendarPackedPosition position, s16
     f32 y;
 
     posY = position.y;
-    func_00113a30(49.0f, 0xffffff00U, 627.0f, 190.0f, 30, 30);
-    func_00113a30(49.0f, 0xffffff00U, 0.0f, 190.0f, 21, 30);
+    H_Maestro_DrawFilledRect(49.0f, 0xffffff00U, 627.0f, 190.0f, 30, 30);
+    H_Maestro_DrawFilledRect(49.0f, 0xffffff00U, 0.0f, 190.0f, 21, 30);
     today = clndGetDaysSinceStartFromDate(month, day);
     date = today - 3;
     column = 0;
@@ -4414,12 +4414,12 @@ void clndDrawDayChgDayStrip(void* resource, CalendarPackedPosition position, s16
             if (dayOfMonth >= 10)
             {
                 y = 10.0f + baseY;
-                func_00115bc0(unused, resource, dayOfMonth / 10 + 0x18, 10.0f + x, y, cellAlpha, red, green, blue, 50.0f);
-                func_00115bc0(unused, resource, dayOfMonth % 10 + 0x18, 39.0f + x, y, cellAlpha, red, green, blue, 50.0f);
+                campD8DrawSpriteTinted(unused, resource, dayOfMonth / 10 + 0x18, 10.0f + x, y, cellAlpha, red, green, blue, 50.0f);
+                campD8DrawSpriteTinted(unused, resource, dayOfMonth % 10 + 0x18, 39.0f + x, y, cellAlpha, red, green, blue, 50.0f);
             }
             else
             {
-                func_00115bc0(unused, resource, dayOfMonth + 0x18, 25.0f + x, 10.0f + baseY, cellAlpha, red, green, blue, 50.0f);
+                campD8DrawSpriteTinted(unused, resource, dayOfMonth + 0x18, 25.0f + x, 10.0f + baseY, cellAlpha, red, green, blue, 50.0f);
             }
             switch (clndGetWeekDay(date))
             {
@@ -4431,8 +4431,8 @@ void clndDrawDayChgDayStrip(void* resource, CalendarPackedPosition position, s16
                 case 5: tile = 0x26; break;
                 case 6: tile = 0x27; break;
             }
-            func_00115bc0(unused, resource, tile, 17.0f + x, 45.0f + baseY, cellAlpha, red, green, blue, 50.0f);
-            func_00115bc0(unused, resource, clndGetMoonPhase(date) + 0x2f, 25.0f + x, 59.0f + baseY, cellAlpha, 0xff, 0xff, 0xff, 50.0f);
+            campD8DrawSpriteTinted(unused, resource, tile, 17.0f + x, 45.0f + baseY, cellAlpha, red, green, blue, 50.0f);
+            campD8DrawSpriteTinted(unused, resource, clndGetMoonPhase(date) + 0x2f, 25.0f + x, 59.0f + baseY, cellAlpha, 0xff, 0xff, 0xff, 50.0f);
         }
         date++;
         column++;
@@ -4454,9 +4454,9 @@ void clndDrawDayChgStripFrame(void* resource, CalendarPackedPosition position, s
     void* unused;
 
     y = position.y;
-    func_001159f0(unused, resource, 0x2b, position.x, y, alpha, 48.0f);
+    campD8DrawSprite(unused, resource, 0x2b, position.x, y, alpha, 48.0f);
     x = position.x + 449.0f;
-    func_001159f0(unused, resource, 0x2c, x, y, alpha, 48.0f);
+    campD8DrawSprite(unused, resource, 0x2c, x, y, alpha, 48.0f);
 }
 #pragma pop
 
@@ -4469,7 +4469,7 @@ void clndDrawDayChgTopBar(void* resource, CalendarPackedPosition position, s16 a
 
     y = position.y;
     x = position.x;
-    func_001159f0(resource, resource, 0x29, x, y, alpha, 48.0f);
+    campD8DrawSprite(resource, resource, 0x29, x, y, alpha, 48.0f);
 }
 
 // FUN_00186140
@@ -4480,7 +4480,7 @@ void clndDrawDayChgBottomBar(void* resource, CalendarPackedPosition position, s1
 
     y = position.y + 404.0f;
     x = position.x;
-    func_001159f0(resource, resource, 0x2a, x, y, alpha, 48.0f);
+    campD8DrawSprite(resource, resource, 0x2a, x, y, alpha, 48.0f);
 }
 /* Update of 'h_TimeChgDraw' (states 0..0xb): loads camp/time_chg.pak, shows the time-of-day labels sliding from the
  * current to the target slot (including the condition-help task after the early morning and the Time25 task for the
@@ -4500,13 +4500,13 @@ void* clndUpdateTimeChgDrawTask(KwlnTask* task)
             if (H_Cdvd_IsFileLoaded(work->archive))
             {
                 source = H_Cdvd_ArchiveGetFile(work->archive, 0, &archiveEntry);
-                work->resource = func_00112420(source);
+                work->resource = campD8LoadSpritePackFromMemory(source);
                 work->state = 1;
             }
             break;
 
         case 1:
-            if (H_Maestro_00111f30(&work->resource->state) == true)
+            if (campD8IsSpritePackLoaded(&work->resource->state) == true)
             {
                 work->timer = 0;
                 work->selectedValue = work->currentValue;
@@ -4725,7 +4725,7 @@ void clndDestroyTimeChgDrawTask(KwlnTask* task)
     work = (CalendarTimeChgWork*)task->workData;
     if (work->resource != NULL)
     {
-        func_001124b0(work->resource);
+        campD8FreeSpritePack(work->resource);
         work->resource = NULL;
     }
     if (work->archive != NULL)
@@ -4798,10 +4798,10 @@ void clndDrawTimeChgLabelUpper(MaestroBlobNode* resource, CalendarPackedPosition
             default: break;
         }
     }
-    func_001159f0(unused, resource, tile, x, y, alpha & 0xff, 50.0f);
+    campD8DrawSprite(unused, resource, tile, x, y, alpha & 0xff, 50.0f);
 }
 
-/* W422 MATCH: declaration order `void* unused; s32 tile;` fixed every s0/s1 role row; func_001159f0((u32)unused, resource, tile, x, y, alpha, depth) forced retail coordinate-before-alpha evaluation. fndiff was zero-row at nd9 while verify's owned_relocation_diffs exposed the switch's own jump table. Case map [1,2,3,4,5,6,0,7,8], with case 0/case 7 falling through at tile 0x10 and case 8 at tile 0x12, matched that table; naive [6,0..5,7,8] changed the body (first diffs 196-268, nd16), while the working map did not. Final nd0/object384/window384. */
+/* W422 MATCH: declaration order `void* unused; s32 tile;` fixed every s0/s1 role row; campD8DrawSprite((u32)unused, resource, tile, x, y, alpha, depth) forced retail coordinate-before-alpha evaluation. fndiff was zero-row at nd9 while verify's owned_relocation_diffs exposed the switch's own jump table. Case map [1,2,3,4,5,6,0,7,8], with case 0/case 7 falling through at tile 0x10 and case 8 at tile 0x12, matched that table; naive [6,0..5,7,8] changed the body (first diffs 196-268, nd16), while the working map did not. Final nd0/object384/window384. */
 // FUN_00186BD0
 void clndDrawTimeChgLabelLower(MaestroBlobNode* resource, CalendarPackedPosition position, u32 alpha, s16 selection)
 {
@@ -4834,7 +4834,7 @@ void clndDrawTimeChgLabelLower(MaestroBlobNode* resource, CalendarPackedPosition
         default: break;
     }
     }
-    func_001159f0(unused, resource, tile, position.x + 207.0f, position.y + 211.0f, alpha & 0xff, 50.0f);
+    campD8DrawSprite(unused, resource, tile, position.x + 207.0f, position.y + 211.0f, alpha & 0xff, 50.0f);
 }
 
 /* Update of 'h_Time25ChgDraw' (the Dark Hour transition): loads two maestro animations camp/if_t25_5a / 5b, fades the
@@ -4869,7 +4869,7 @@ void* clndUpdateTime25ChgDrawTask(KwlnTask* task)
             }
             if (initialized)
             {
-                H_Maestro_00111f20(work->tasks[0], 1);
+                H_Maestro_SetHoldAtEnd(work->tasks[0], 1);
                 H_Maestro_RequestDraw(work->tasks[0]);
                 work->transitionTimer = 0;
                 H_Maestro_SetAlphaMult(work->tasks[0], 0.0f);
@@ -4895,7 +4895,7 @@ void* clndUpdateTime25ChgDrawTask(KwlnTask* task)
             }
             H_Maestro_SetAlphaMult(work->tasks[0],
                                    (f32)work->fadeTimer / 20.0f);
-            if (H_Maestro_00111cb0(work->tasks[0]))
+            if (H_Maestro_IsAnimationFinished(work->tasks[0]))
             {
                 work->state = 3;
             }
@@ -4927,7 +4927,7 @@ void* clndUpdateTime25ChgDrawTask(KwlnTask* task)
             if (kwlnTaskGetState(work->tasks[1]) == KWLNTASK_STATE_DESTROY)
             {
                 work->tasks[1] = NULL;
-                func_00109f60(3, 0);
+                H_Snd_StopChannelNow(3, 0);
                 return KWLNTASK_STOP;
             }
             break;
@@ -5347,39 +5347,39 @@ void clndDrawGojituDayParts(KwlnTask* task, s32 month, s32 day, s32 time)
         return;
     }
 
-    func_001159f0(parent, work->resource, 0x3a, sClndDayPartsOffsetX + 514.0f, 23.0f, 0, 50.0f);
+    campD8DrawSprite(parent, work->resource, 0x3a, sClndDayPartsOffsetX + 514.0f, 23.0f, 0, 50.0f);
     if (time == CALENDAR_TIME_DARK_HOUR)
     {
-        func_00115bc0(parent, work->resource, 0x39, sClndDayPartsOffsetX + 390.0f, -8.0f, 0, 0x7c, 0xff, 0x90, 50.0f);
+        campD8DrawSpriteTinted(parent, work->resource, 0x39, sClndDayPartsOffsetX + 390.0f, -8.0f, 0, 0x7c, 0xff, 0x90, 50.0f);
     }
     else
     {
-        func_00115bc0(parent, work->resource, 0x39, sClndDayPartsOffsetX + 390.0f, -8.0f, 0, 0x4c, 0x9a, 0xff, 50.0f);
+        campD8DrawSpriteTinted(parent, work->resource, 0x39, sClndDayPartsOffsetX + 390.0f, -8.0f, 0, 0x4c, 0x9a, 0xff, 50.0f);
     }
 
     if (month == CALENDAR_MONTH_MARCH && day == 0x1f && time == CALENDAR_TIME_AFTERNOON)
     {
-        func_001159f0(parent, work->resource, 0x50, sClndDayPartsOffsetX + 416.0f, 14.0f, 0, 50.0f);
+        campD8DrawSprite(parent, work->resource, 0x50, sClndDayPartsOffsetX + 416.0f, 14.0f, 0, 50.0f);
     }
     else if (month == CALENDAR_MONTH_MARCH && day == 0x1f && time == CALENDAR_TIME_EVENING)
     {
-        func_001159f0(parent, work->resource, 0x51, sClndDayPartsOffsetX + 416.0f, 14.0f, 0, 50.0f);
+        campD8DrawSprite(parent, work->resource, 0x51, sClndDayPartsOffsetX + 416.0f, 14.0f, 0, 50.0f);
     }
     else if (month == CALENDAR_MONTH_MARCH && day == 0x1f && time == CALENDAR_TIME_LATE_NIGHT)
     {
-        func_001159f0(parent, work->resource, 0x52, sClndDayPartsOffsetX + 416.0f, 14.0f, 0, 50.0f);
+        campD8DrawSprite(parent, work->resource, 0x52, sClndDayPartsOffsetX + 416.0f, 14.0f, 0, 50.0f);
     }
     else if (month == CALENDAR_MONTH_APRIL && day == 2 && time == CALENDAR_TIME_LATE_NIGHT)
     {
-        func_001159f0(parent, work->resource, 0x53, sClndDayPartsOffsetX + 416.0f, 14.0f, 0, 50.0f);
+        campD8DrawSprite(parent, work->resource, 0x53, sClndDayPartsOffsetX + 416.0f, 14.0f, 0, 50.0f);
     }
     else if (month == CALENDAR_MONTH_APRIL && day == 1 && time == CALENDAR_TIME_MORNING)
     {
-        func_001159f0(parent, work->resource, 0x54, sClndDayPartsOffsetX + 416.0f, 14.0f, 0, 50.0f);
+        campD8DrawSprite(parent, work->resource, 0x54, sClndDayPartsOffsetX + 416.0f, 14.0f, 0, 50.0f);
     }
     else
     {
-        func_001159f0(parent, work->resource, 0x55, sClndDayPartsOffsetX + 416.0f, 14.0f, 0, 50.0f);
+        campD8DrawSprite(parent, work->resource, 0x55, sClndDayPartsOffsetX + 416.0f, 14.0f, 0, 50.0f);
     }
 }
 
@@ -5395,12 +5395,12 @@ void* clndUpdateGojituDayPartsDrawTask(KwlnTask* task)
     switch (work->state)
     {
         case 0:
-            work->resource = func_00112370("camp/i_moon_00.spr");
+            work->resource = campD8LoadSpritePack("camp/i_moon_00.spr");
             work->state = 1;
             break;
 
         case 1:
-            if (H_Maestro_00111f30(work->resource) == true)
+            if (campD8IsSpritePackLoaded(work->resource) == true)
             {
                 work->state = 2;
             }
@@ -5433,7 +5433,7 @@ void clndDestroyGojituDayPartsDrawTask(KwlnTask* task)
     work = (CalendarGojituDayPartsWork*)task->workData;
     if (work->resource != NULL)
     {
-        func_001124b0(work->resource);
+        campD8FreeSpritePack(work->resource);
         work->resource = NULL;
     }
     RwFree(work);
@@ -5918,7 +5918,7 @@ void* h_permixefcUpdateMixWord1DrawTask(KwlnTask* task)
                 scale = scale + 0xfff;
                 side = scale >> 0xc;
             }
-            func_001140d0(0.0f, 0xffffffffU, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffffffU, x, y,
                           side, side, work->texture);
             break;
 
@@ -5937,7 +5937,7 @@ void* h_permixefcUpdateMixWord1DrawTask(KwlnTask* task)
                 scale = scale + 0xfff;
                 side = scale >> 0xc;
             }
-            func_001140d0(0.0f, 0xffffffffU, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffffffU, x, y,
                           side, side, work->texture);
             break;
 
@@ -5955,7 +5955,7 @@ void* h_permixefcUpdateMixWord1DrawTask(KwlnTask* task)
                 scale = scale + 0xfff;
                 side = scale >> 0xc;
             }
-            func_001140d0(0.0f, 0xffffffffU, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffffffU, x, y,
                           side, side, work->texture);
             break;
 
@@ -5974,7 +5974,7 @@ void* h_permixefcUpdateMixWord1DrawTask(KwlnTask* task)
                 scale = scale + 0xfff;
                 side = scale >> 0xc;
             }
-            func_001140d0(0.0f, 0xffffffffU, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffffffU, x, y,
                           side, side, work->texture);
             break;
 
@@ -5992,7 +5992,7 @@ void* h_permixefcUpdateMixWord1DrawTask(KwlnTask* task)
                 scale = scale + 0xfff;
                 side = scale >> 0xc;
             }
-            func_001140d0(0.0f, 0xffffffffU, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffffffU, x, y,
                           side, side, work->texture);
             break;
 
@@ -6013,7 +6013,7 @@ void* h_permixefcUpdateMixWord1DrawTask(KwlnTask* task)
             {
                 side = (scale + 4095) >> 12;
             }
-            func_001140d0(0.0f, 0xffffff00U | alpha, x, y, side, side, work->texture);
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffff00U | alpha, x, y, side, side, work->texture);
             break;
     }
     return KWLNTASK_CONTINUE;
@@ -6068,7 +6068,7 @@ void* h_permixefcUpdateMixWord2DrawTask(KwlnTask* task)
                 scale = scale + 0xfff;
                 side = scale >> 0xc;
             }
-            func_001140d0(0.0f, 0xffffffffU, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffffffU, x, y,
                           side, side, work->texture);
             break;
 
@@ -6086,7 +6086,7 @@ void* h_permixefcUpdateMixWord2DrawTask(KwlnTask* task)
                 scale = scale + 0xfff;
                 side = scale >> 0xc;
             }
-            func_001140d0(0.0f, 0xffffffffU, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffffffU, x, y,
                           side, side, work->texture);
             break;
 
@@ -6104,7 +6104,7 @@ void* h_permixefcUpdateMixWord2DrawTask(KwlnTask* task)
                 scale = scale + 0xfff;
                 side = scale >> 0xc;
             }
-            func_001140d0(0.0f, 0xffffffffU, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffffffU, x, y,
                           side, side, work->texture);
             break;
 
@@ -6122,7 +6122,7 @@ void* h_permixefcUpdateMixWord2DrawTask(KwlnTask* task)
                 scale = scale + 0xfff;
                 side = scale >> 0xc;
             }
-            func_001140d0(0.0f, 0xffffffffU, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffffffU, x, y,
                           side, side, work->texture);
             break;
 
@@ -6143,7 +6143,7 @@ void* h_permixefcUpdateMixWord2DrawTask(KwlnTask* task)
                 scale = scale + 0xfff;
                 side = scale >> 0xc;
             }
-            func_001140d0(0.0f, 0xffffffffU, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffffffU, x, y,
                           side, side, work->texture);
             break;
 
@@ -6165,7 +6165,7 @@ void* h_permixefcUpdateMixWord2DrawTask(KwlnTask* task)
             {
                 side = (scale + 4095) >> 12;
             }
-            func_001140d0(0.0f, 0xffffff00U | alpha, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffff00U | alpha, x, y,
                           side, side, work->texture);
             break;
     }
@@ -6223,7 +6223,7 @@ void* h_permixefcUpdateMixWord3DrawTask(KwlnTask* task)
                 scale = scale + 0xfff;
                 side = scale >> 0xc;
             }
-            func_001140d0(0.0f, 0xffffffffU, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffffffU, x, y,
                           side, side, work->texture);
             break;
 
@@ -6243,7 +6243,7 @@ void* h_permixefcUpdateMixWord3DrawTask(KwlnTask* task)
                 scale = scale + 0xfff;
                 side = scale >> 0xc;
             }
-            func_001140d0(0.0f, 0xffffffffU, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffffffU, x, y,
                           side, side, work->texture);
             break;
 
@@ -6263,7 +6263,7 @@ void* h_permixefcUpdateMixWord3DrawTask(KwlnTask* task)
                 scale = scale + 0xfff;
                 side = scale >> 0xc;
             }
-            func_001140d0(0.0f, 0xffffffffU, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffffffU, x, y,
                           side, side, work->texture);
             break;
 
@@ -6283,7 +6283,7 @@ void* h_permixefcUpdateMixWord3DrawTask(KwlnTask* task)
                 scale = scale + 0xfff;
                 side = scale >> 0xc;
             }
-            func_001140d0(0.0f, 0xffffffffU, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffffffU, x, y,
                           side, side, work->texture);
             break;
 
@@ -6304,7 +6304,7 @@ void* h_permixefcUpdateMixWord3DrawTask(KwlnTask* task)
                 scale = scale + 0xfff;
                 side = scale >> 0xc;
             }
-            func_001140d0(0.0f, 0xffffffffU, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffffffU, x, y,
                           side, side, work->texture);
             break;
 
@@ -6326,7 +6326,7 @@ void* h_permixefcUpdateMixWord3DrawTask(KwlnTask* task)
             {
                 side = (scale + 4095) >> 12;
             }
-            func_001140d0(0.0f, 0xffffff00U | alpha, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffff00U | alpha, x, y,
                           side, side, work->texture);
             break;
     }
@@ -6381,7 +6381,7 @@ void* h_permixefcUpdateMixWord4DrawTask(KwlnTask* task)
                 scale = scale + 0xfff;
                 side = scale >> 0xc;
             }
-            func_001140d0(0.0f, 0xffffffffU, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffffffU, x, y,
                           side, side, work->texture);
             break;
 
@@ -6399,7 +6399,7 @@ void* h_permixefcUpdateMixWord4DrawTask(KwlnTask* task)
                 scale = scale + 0xfff;
                 side = scale >> 0xc;
             }
-            func_001140d0(0.0f, 0xffffffffU, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffffffU, x, y,
                           side, side, work->texture);
             break;
 
@@ -6417,7 +6417,7 @@ void* h_permixefcUpdateMixWord4DrawTask(KwlnTask* task)
                 scale = scale + 0xfff;
                 side = scale >> 0xc;
             }
-            func_001140d0(0.0f, 0xffffffffU, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffffffU, x, y,
                           side, side, work->texture);
             break;
 
@@ -6435,7 +6435,7 @@ void* h_permixefcUpdateMixWord4DrawTask(KwlnTask* task)
                 scale = scale + 0xfff;
                 side = scale >> 0xc;
             }
-            func_001140d0(0.0f, 0xffffffffU, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffffffU, x, y,
                           side, side, work->texture);
             break;
 
@@ -6453,7 +6453,7 @@ void* h_permixefcUpdateMixWord4DrawTask(KwlnTask* task)
                 scale = scale + 0xfff;
                 side = scale >> 0xc;
             }
-            func_001140d0(0.0f, 0xffffffffU, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffffffU, x, y,
                           side, side, work->texture);
             break;
 
@@ -6474,7 +6474,7 @@ void* h_permixefcUpdateMixWord4DrawTask(KwlnTask* task)
             {
                 side = (scale + 4095) >> 12;
             }
-            func_001140d0(0.0f, 0xffffff00U | alpha, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffff00U | alpha, x, y,
                           side, side, work->texture);
             break;
     }
@@ -6535,7 +6535,7 @@ void* h_permixefcUpdateMixWord5DrawTask(KwlnTask* task)
                 side = scale >> 0xc;
             }
             texture = work->texture;
-            func_001140d0(0.0f, 0xffffffffU, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffffffU, x, y,
                           side, side, texture);
             break;
 
@@ -6553,7 +6553,7 @@ void* h_permixefcUpdateMixWord5DrawTask(KwlnTask* task)
                 scale = scale + 0xfff;
                 side = scale >> 0xc;
             }
-            func_001140d0(0.0f, 0xffffffffU, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffffffU, x, y,
                           side, side, work->texture);
             break;
 
@@ -6571,7 +6571,7 @@ void* h_permixefcUpdateMixWord5DrawTask(KwlnTask* task)
                 scale = scale + 0xfff;
                 side = scale >> 0xc;
             }
-            func_001140d0(0.0f, 0xffffffffU, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffffffU, x, y,
                           side, side, work->texture);
             break;
 
@@ -6589,7 +6589,7 @@ void* h_permixefcUpdateMixWord5DrawTask(KwlnTask* task)
                 scale = scale + 0xfff;
                 side = scale >> 0xc;
             }
-            func_001140d0(0.0f, 0xffffffffU, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffffffU, x, y,
                           side, side, work->texture);
             break;
 
@@ -6607,7 +6607,7 @@ void* h_permixefcUpdateMixWord5DrawTask(KwlnTask* task)
                 scale = scale + 0xfff;
                 side = scale >> 0xc;
             }
-            func_001140d0(0.0f, 0xffffffffU, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffffffU, x, y,
                           side, side, work->texture);
             break;
 
@@ -6628,7 +6628,7 @@ void* h_permixefcUpdateMixWord5DrawTask(KwlnTask* task)
             {
                 side = (scale + 4095) >> 12;
             }
-            func_001140d0(0.0f, 0xffffff00U | alpha, x, y,
+            H_Maestro_DrawTexturedRect(0.0f, 0xffffff00U | alpha, x, y,
                           side, side, work->texture);
             break;
     }
@@ -6640,7 +6640,7 @@ void h_permixefcDestroyMixWordDrawTask(KwlnTask* task)
 {
     RwFree(task->workData);
 }
-/* W420 collateral from func_00113A30 ABI reorder: nd1063,obj2160/window2176 (rate 0.492130) -> nd1076,obj2156/window2176 (rate 0.499072); retained for twin improvement. */
+/* W420 collateral from H_Maestro_DrawFilledRect ABI reorder: nd1063,obj2160/window2176 (rate 0.492130) -> nd1076,obj2156/window2176 (rate 0.499072); retained for twin improvement. */
 /* measured: retail forms the cache addresses base first in both accesses (nd 4 -> 0, same 240 bytes). */
 #pragma push
 #pragma opt_loop_invariants on

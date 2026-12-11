@@ -142,7 +142,7 @@ void edSrStartCredits(void)
         id = 0x2a;
     }
     edScrollStart();
-    task = func_0010bce0(work->parent, id);
+    task = H_SfdPlay_CreateTaskForStaffRoll(work->parent, id);
     work->task = task;
     work->unk_1254 = 0;
     work->mode = EDSR_MODE_CREDITS;

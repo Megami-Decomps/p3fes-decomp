@@ -202,7 +202,7 @@ extern void brpPersonaUpdate(void);
 extern void brpParamUpdate(void);
 extern void func_00275a90(void);
 extern void brpPersonaOpen(struct KwlnTask *statusTask, u16 personaId);
-extern void func_00276ba0(void);
+extern void brpPersonaSetStateBit2(void);
 extern void func_00276d90(void);
 extern void brpSeqStartLevelUpMessage(void);
 extern void func_00277070(void);

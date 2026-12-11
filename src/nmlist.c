@@ -363,8 +363,9 @@ u32 nmListSetCursor(NmContext* ctx, NmList* list, NmNode* cursor)
     list->cursor = cursor;
     return 0;
 }
+// Provisional name: role read from the body and callers (Moves the cursor to the index-th node (0-based) and returns it, -1 ...)
 // FUN_003C4DF0
-NmNode* FUN_003c4df0(NmContext* ctx, NmList* list, s32 index)
+NmNode* nmListSelectNodeByIndex(NmContext* ctx, NmList* list, s32 index)
 {
     NmNode* node;
     s32 position;

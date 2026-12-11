@@ -50,10 +50,11 @@ void dds3SetProcessWorkData(KwlnTask* task, void* workData)
 #include "Script/scrTraceCode.h"
 #include "Kosaka/k_assert.h"
 
+// Provisional name: role read from the body and callers (Empty function called in the event release sequence (hook 1 of 4))
 // FUN_0035AE50
 
 
-void FUN_0035ae50(void)
+void dds3NoopHook1(void)
 
 
 
@@ -63,10 +64,11 @@ void FUN_0035ae50(void)
 
 }
 
+// Provisional name: role read from the body and callers (Empty function called in the event release sequence (hook 2 of 4))
 // FUN_0035AE60
 
 
-void FUN_0035ae60(void)
+void dds3NoopHook2(void)
 
 
 
@@ -76,10 +78,11 @@ void FUN_0035ae60(void)
 
 }
 
+// Provisional name: role read from the body and callers (Empty function called in the event release sequence (hook 3 of 4))
 // FUN_0035AE70
 
 
-void FUN_0035ae70(void)
+void dds3NoopHook3(void)
 
 
 
@@ -89,10 +92,11 @@ void FUN_0035ae70(void)
 
 }
 
+// Provisional name: role read from the body and callers (Empty function called in the event release sequence (hook 4 of 4))
 // FUN_0035AE80
 
 
-void FUN_0035ae80(void)
+void dds3NoopHook4(void)
 
 
 

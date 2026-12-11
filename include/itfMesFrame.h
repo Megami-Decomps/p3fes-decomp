@@ -26,7 +26,7 @@ struct ItfMesFrameTask
     s32 rect[4];           // 0x10
     s32 textX;             // 0x20
     s32 textY;             // 0x24
-    s32 travel;            // 0x28 distance the frame slides, the divisor of the fade of FUN_003aa370
+    s32 travel;            // 0x28 distance the frame slides, the divisor of the fade of itfPnlDrawWindow
     s32 rgba[4];          // 0x2c colour of the frame (r, g, b, a): itfPnlSetColor stores it and hands it to the body's colour setter; the draw hooks read rgba[3] as the fade alpha
     u8 kind;               // 0x3c
     u8 pad_3d[0x03];
@@ -112,7 +112,7 @@ typedef struct ItfMesFrameTextured
 
 /* Draw primitives of the frame bodies: vertex and colour blocks plus index tables. */
 void fmGslContDrawGouraudQuad(const void* vertices, const ItfMesRgba* colors, const u8* vertexIndex, const u8* colorIndex, u32 frameColor, s32 mode);
-void FUN_003b4d10(s32* rect, ItfMesRgba* color, u32 frameColor, s32 edge, s32 mode);
+void fmGslContDrawFadeBars(s32* rect, ItfMesRgba* color, u32 frameColor, s32 edge, s32 mode);
 
 /* Gradient table builder: fills count colours after `out` from the base colour and a step table. */
 void fmGslContScaleColors(ItfMesRgba* dst, s32 r, s32 g, s32 b, s32 a, ItfMesRgba* table, s32 count);

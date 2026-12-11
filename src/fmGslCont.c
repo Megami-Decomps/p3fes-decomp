@@ -44,7 +44,7 @@ struct FmGslContNode
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
 
 extern u32 DAT_007ce650;
-extern RwIm2DVertex DAT_0095aec0[4];
+extern RwIm2DVertex sGouraudQuadVertices[4];
 extern u8 DAT_007cd52c;
 extern u8 DAT_006a2a28[];
 extern u8 DAT_006a2a2c[];
@@ -491,7 +491,7 @@ void fmGslContDrawGouraudQuad(const void* vertices, const ItfMesRgba* colors, co
   while (i < 4) {
     position = positions + (u32)*positionIndices * 2;
     color = (const s32*)(colors + (u32)*colorIndices);
-    vertex = &DAT_0095aec0[i];
+    vertex = &sGouraudQuadVertices[i];
 
     vertex->u.els.scrVertex.x = (f32)(position[0] >> 4);
     vertex->u.els.scrVertex.y = (f32)(position[1] >> 3);
@@ -514,12 +514,13 @@ void fmGslContDrawGouraudQuad(const void* vertices, const ItfMesRgba* colors, co
   RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
   RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)GS_ALPHA_BLEND_NORMAL);
   RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)GS_TEST_ALPHA_GEQUAL_DEPTH_GREATER);
-  RwIm2DRenderPrimitive(rwPRIMTYPETRIFAN, DAT_0095aec0, 4);
+  RwIm2DRenderPrimitive(rwPRIMTYPETRIFAN, sGouraudQuadVertices, 4);
 }
 #pragma opt_loop_invariants reset
 /* Draws a bar of three quads whose left and right end strips fade from transparent to the colour's alpha. */
+// Provisional name: role read from the body and callers (Draws a horizontal bar made of three quads whose end strips fade out ...), no retail string names it, never executed in the 96 traced runs
 // FUN_003B4D10
-void FUN_003b4d10(s32* rect, ItfMesRgba* color, u32 frameColor, s32 edge, s32 mode)
+void fmGslContDrawFadeBars(s32* rect, ItfMesRgba* color, u32 frameColor, s32 edge, s32 mode)
 {
   int inner;
   s32 positions[8];
@@ -553,10 +554,11 @@ void FUN_003b4d10(s32* rect, ItfMesRgba* color, u32 frameColor, s32 edge, s32 mo
   positions[6] = positions[6] + inner;
   fmGslContDrawGouraudQuad(positions, colors, &DAT_007cd52c, DAT_006a2a30, frameColor, mode);
 }
+// Provisional name: role read from the body and callers (Empty function where the message-window frame draws its textured ...), no retail string names it, never executed in the 96 traced runs
 // FUN_003B4E90
 
 
-void FUN_003b4e90(void* rect, const void* resource, const void* work,
+void fmGslContDrawTexturedPieceNoop(void* rect, const void* resource, const void* work,
                   u32 color, s32 texture, u32 flags, s32 mode)
 
 
@@ -566,10 +568,11 @@ void FUN_003b4e90(void* rect, const void* resource, const void* work,
   return;
 
 }
+// Provisional name: role read from the body and callers (Empty function where the message-window frame draws its tiled edge ...), no retail string names it, never executed in the 96 traced runs
 // FUN_003B4EA0
 
 
-void FUN_003b4ea0(void* bounds, void* a, void* b, u32 color, u32 e, u32 mode)
+void fmGslContDrawTiledEdgeNoop(void* bounds, void* a, void* b, u32 color, u32 e, u32 mode)
 
 
 
@@ -578,10 +581,11 @@ void FUN_003b4ea0(void* bounds, void* a, void* b, u32 color, u32 e, u32 mode)
   return;
 
 }
+// Provisional name: role read from the body and callers (Empty function where the message-window frame draws its grid of ...), no retail string names it, never executed in the 96 traced runs
 // FUN_003B4EB0
 
 
-void FUN_003b4eb0(void* rect, void* a, void* b, void* c, u32 d, u32 e, u32 f)
+void fmGslContDrawQuadGridNoop(void* rect, void* a, void* b, void* c, u32 d, u32 e, u32 f)
 
 
 
@@ -590,10 +594,11 @@ void FUN_003b4eb0(void* rect, void* a, void* b, void* c, u32 d, u32 e, u32 f)
   return;
 
 }
+// Provisional name: role read from the body and callers (Empty function where the message-window frame draws its side quads ...), no retail string names it, never executed in the 96 traced runs
 // FUN_003B4EC0
 
 
-void FUN_003b4ec0(void* rect, void* a, void* b, void* c, u32 d, u32 e, u32 f)
+void fmGslContDrawQuadSidesNoop(void* rect, void* a, void* b, void* c, u32 d, u32 e, u32 f)
 
 
 
@@ -614,8 +619,9 @@ void FUN_003b4ed0(u32 mode, u32 a, u32 b)
   return;
 
 }
+// Provisional name: role read from the body and callers (Boot initialisation of the message and font systems: current message ...), no retail string names it
 // FUN_003B4EE0
-void func_003b4ee0(void)
+void fmGslContBootInitMessageSystems(void)
 {
   HCdvd* fontHandle;
   FclBankTable* bankTable;
@@ -628,5 +634,5 @@ void func_003b4ee0(void)
   fclMiscCreateMsgAssistTask();
   fontHandle = H_Cdvd_Request("facility/i_mes_win01.spr",0);
   H_Cdvd_ReadSync(fontHandle);
-  gItfMesWindowSprites = func_00112370("facility/i_mes_win01.spr");
+  gItfMesWindowSprites = campD8LoadSpritePack("facility/i_mes_win01.spr");
 }

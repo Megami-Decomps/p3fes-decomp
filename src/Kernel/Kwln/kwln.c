@@ -42,7 +42,7 @@
 #include "datCalendar.h"
 #include "g_flags.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
-void kwln00197fb0(void* unused, char* value);
+void kwlnPrintStreamErrorViaPrintf(void* unused, char* value);
 
 #undef preservedFlagIds
 #undef preservedFlagValues
@@ -137,8 +137,8 @@ extern KwlnVideoMode gKwlnVideoMode;
 
 #define KWLN_F32_AT(address) (*(f32*)(address))
 #define KWLN_LIGHT_AT(address) (*(RpLight* *)(address))
-extern void* DAT_007cc10c;
-extern void* DAT_007cc110;
+extern void* sImageFormatBmp;
+extern void* sImageFormatTmx;
 extern const RwRGBAReal D_006784C0;
 extern const RwV3d D_006784D0;
 extern const RwV3d D_006784E0;
@@ -185,12 +185,9 @@ extern void D_00847F0C(void);
 extern void D_00847F10(void);
 extern void D_00847F14(void);
 extern void D_00847F50(void);
-extern const void D_00678798[];
-extern const void D_006787A8[];
-extern const void D_006787B8[];
-extern const void D_005E5150[];
-extern const void D_006418E0[];
-extern const void D_00644330[];
+extern const void gCvmDirectoryDataVol[];
+extern const void gCvmDirectoryDataBgm[];
+extern const void gCvmDirectoryDataBtl[];
 extern u32 sNewCycleCarryOverFlagIds[]; // 005e4f60
 extern const u16 D_005E4F40[];
 extern const u16 sInitialPersonaIdsJourney[]; // 005e4f20
@@ -279,7 +276,7 @@ void gcmBuildTileIndices(void);
 void btlBootInit(void);
 void mdlClearListTails(void);
 void mdlEffectInit(void);
-void func_003b4ee0(void);
+void fmGslContBootInitMessageSystems(void);
 void MT_SceneFunc_LoadIconEffects(void);
 void Comu_LoadTableBinFile(void);
 void func_004ba2a0(void);
@@ -954,11 +951,11 @@ void kwlnInitRenderer(void)
     DAT_0095f580 = 0x3000;
     H_Malloc_Init(RwMalloc(0xa0000, 0x40000), 0xa0000);
 
-    if (func_004ccd50(&DAT_007cc10c, func_004ba2a0, func_004bad50) == 0)
+    if (func_004ccd50(&sImageFormatBmp, func_004ba2a0, func_004bad50) == 0)
     {
         callbackSuccess = 0;
     }
-    else if (func_004ccd50(&DAT_007cc110, tmxImageReadCallback, tmxImageWriteCallback) == 0)
+    else if (func_004ccd50(&sImageFormatTmx, tmxImageReadCallback, tmxImageWriteCallback) == 0)
     {
         callbackSuccess = 0;
     }
@@ -982,7 +979,7 @@ void kwlnPrintStreamError(void* unused, char* value)
 
 
 // FUN_00197FB0
-void kwln00197fb0(void* unused, char* value)
+void kwlnPrintStreamErrorViaPrintf(void* unused, char* value)
 {
     printf(value);
 }
@@ -995,6 +992,8 @@ s32 kwlnVblankHandler(void)
     return 0;
 }
 
+/* Boot sequence: mount the CVM volumes (VOL / BGM / BTL), initialise cdvd, sound, bust-ups, fade packs and the camp
+ * font sprites, create the render tasks. */
 // FUN_00198010. Runtime, asynchronous I/O, task, field, and battle bootstrap
 void kwlnInitSubsystems()
 {
@@ -1013,7 +1012,7 @@ void kwlnInitSubsystems()
     func_005417e0(5, 5);
     ADXT_Init();
     func_0054cfe8();
-    func_00540570(kwln00197fb0, NULL);
+    func_00540570(kwlnPrintStreamErrorViaPrintf, NULL);
     func_004fa4b8(kwlnVblankHandler);
 
     (*(u32*)D_00847F00) = 6;
@@ -1024,18 +1023,18 @@ void kwlnInitSubsystems()
     func_00569f60(0, 0, 1);
     cvFs_init_wrapper(0);
 
-    while (cvFs_open_add_volume_wrapper(&"VOL", D_00678798, 0) != 0)
+    while (cvFs_open_add_volume_wrapper(&"VOL", "CDV:data.cvm", 0) != 0)
     {
     }
-    while (cvFs_open_add_volume_wrapper(&"BGM", D_006787A8, 0) != 0)
+    while (cvFs_open_add_volume_wrapper(&"BGM", "CDV:bgm.cvm", 0) != 0)
     {
     }
-    while (cvFs_open_add_volume_wrapper(&"BTL", D_006787B8, 0) != 0)
+    while (cvFs_open_add_volume_wrapper(&"BTL", "CDV:btl.cvm", 0) != 0)
     {
     }
-    func_00566b08(&"VOL", D_005E5150);
-    func_00566b08(&"BGM", D_006418E0);
-    func_00566b08(&"BTL", D_00644330);
+    func_00566b08(&"VOL", gCvmDirectoryDataVol);
+    func_00566b08(&"BGM", gCvmDirectoryDataBgm);
+    func_00566b08(&"BTL", gCvmDirectoryDataBtl);
     func_0053b4f8(&"VOL");
 
     memset(&gKwlnVideoMode, 0, 0x20);
@@ -1058,7 +1057,7 @@ void kwlnInitSubsystems()
     mdlEffectInit();
     btlBootInit();
     MT_SceneFunc_LoadIconEffects();
-    func_003b4ee0();
+    fmGslContBootInitMessageSystems();
     mtMiscCreateKomaManagerTask(NULL);
     Comu_LoadTableBinFile();
     K_FldFilter_Init();

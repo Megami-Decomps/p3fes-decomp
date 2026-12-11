@@ -192,7 +192,7 @@ s32 frFontGetHeight(u32 index);
 // Glyph-quad draw for one font record. Defined in frFontRaster.c, called from frFont.c.
 u32 frFontRasterDrawGlyph(int xFixed, int yFixed, float depthBias, FrFontGlyphData *glyph, int palette, u32 width, u32 height, s32 colour);
 
-/* The font manager task func_003b4ee0 (fmGslCont.c) starts: per-frame update and shutdown. */
+/* The font manager task fmGslContBootInitMessageSystems (fmGslCont.c) starts: per-frame update and shutdown. */
 void* frFontUpdateFontManTask(KwlnTask* task);
 void frFontTaskDestroy(KwlnTask* task);
 

@@ -177,8 +177,8 @@ void* kwlnRootUpdate2DDrawBeginTask(KwlnTask* drawBegin2dTask)
         RpSkyRenderStateSet(2, (void*)0x44);
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, false);
-        func_001120c0();
-        func_001125d0();
+        campD8UpdateSpritePacks();
+        campD8DrawLiveSprites();
     }
     else
     {

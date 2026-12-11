@@ -286,7 +286,7 @@ typedef struct ResrcEffect
     Resrc base;       // 0x00
     s8 mode;          // 0x100
     u8 unk_101[0x03];
-    void* handle;     // 0x104. Effect object (FUN_0034fcd0 / FUN_0034fd50)
+    void* handle;     // 0x104. Effect object (mdlEffectCreateFromResource / mdlEffectClone)
 } ResrcEffect;
 
 // 432 bytes. Lighting parameters resource for characters

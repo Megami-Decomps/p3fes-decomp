@@ -128,12 +128,12 @@ void h_campStatusDrawStatusTransition(CampVec2 position, f32 alpha,
                                       s16 pcId, s32 phase);
 void h_campStatusDrawStatus(CampVec2 position, CampVec2 unused,
                             f32 alpha, s16 pcId, s32 fade);
-void FUN_0012b300(CampVec2 position, f32 scale, DatPersonaWork* persona,
+void h_campStatusDrawStatBarsPanel(CampVec2 position, f32 scale, DatPersonaWork* persona,
                   s32 alpha);
 void h_campStatusDrawPersonaStatPanel(CampVec2 position, f32 depth, const CampStatPreview* preview,
                   DatPersonaWork* persona, s32 alpha);
 void h_campStatusDrawPersonaStatPanelNoValues(CampVec2 position, f32 depth, void* unused,
                   DatPersonaWork* persona, s32 alpha);
-void FUN_0012bfb0(CampVec2 position, f32 scale, const CampStatPreview* preview,
+void h_campStatusDrawPersonaSkillPanel(CampVec2 position, f32 scale, const CampStatPreview* preview,
                   DatPersonaWork* persona, s32 alpha);
 #endif

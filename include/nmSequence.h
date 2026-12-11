@@ -46,7 +46,7 @@ static inline NmObject* nmNodeObject(NmNode* node)
 }
 
 /* Retail tests a node cursor against NULL as an inlined value (`sltu`, `xori`, then the branch), not as a direct branch on the pointer:
- * FUN_003c5d40 at 0x3c5dc4 (backward walk) and nmCmdListRemoveItem at 0x3c603c (forward walk). */
+ * nmCmdListSelectNodeAtRow at 0x3c5dc4 (backward walk) and nmCmdListRemoveItem at 0x3c603c (forward walk). */
 static inline s32 nmNodeIsEnd(const NmNode* node)
 {
     return node ? 0 : 1;

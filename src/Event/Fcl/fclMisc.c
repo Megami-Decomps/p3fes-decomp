@@ -98,9 +98,9 @@ typedef struct FclMisc9850Work
 } FclMisc9850Work;
 void h_campStatusDrawPersonaCard(CampVec2 position, f32 depth, const CampStatPreview *preview,
                   DatPersonaWork *persona, s32 fade);
-void h_campStatusDrawPersonaCardNoValues(CampVec2 position, f32 depth, void *unused,
+void h_campStatusDrawPersonaCardNoValues(CampVec2 position, f32 depth, CampStatPreview* unused,
                   DatPersonaWork *persona, s32 fade);
-void FUN_00133460(CampVec2 position, f32 alpha, const CampStatPreview *preview,
+void h_campStatusDrawPersonaCardSkills(CampVec2 position, f32 alpha, const CampStatPreview *preview,
                   DatPersonaWork *persona, s32 fade);
 void h_campPersonaDispCtlDraw(KwlnTask *task);
 extern f32 sinf(f32 angle);
@@ -109,13 +109,13 @@ static char sFclStatusRankFormat[4] = "%d";
 static char sFclStatusBonusFormat[4] = "%6d";
 void H_Chrdsp_SetPosition(s16 index, RwV2d position);
 void H_Chrdsp_SetAlpha(s16 index, u8 alpha);
-void func_00106f60(s16 index, s16 value);
+void H_Chrdsp_StartDraw(s16 index, s16 value);
 
 
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
 
-void FUN_00133b40(KwlnTask *task, u32 mode);
-u32 FUN_00133b70(KwlnTask *task);
+void h_campPersonaDispCtlSetAlpha(KwlnTask *task, u32 mode);
+u32 h_campPersonaDispCtlGetTint(KwlnTask *task);
 void h_campPersonaDispCtlSetPersona(KwlnTask *task, u32 personaId, u32 tint);
 
 extern u32 gp0xffffaa08;
@@ -237,9 +237,9 @@ u32 fclMiscUpdateSlotLoads(FclAssistManager* work)
           sprintf(name,DAT_006a3e18 + 0x128,pending->index);
         }
       }
-      pending->sprite = func_00112370(name);
+      pending->sprite = campD8LoadSpritePack(name);
     } else {
-      loaded = H_Maestro_00111f30((s16 *)pending->sprite);
+      loaded = campD8IsSpritePackLoaded((s16 *)pending->sprite);
       if (loaded != 0) {
         pending->flags = pending->flags | 2;
         nmListRemoveAndFreeNode(work->pending,&work->pending->list,node);
@@ -251,11 +251,11 @@ u32 fclMiscUpdateSlotLoads(FclAssistManager* work)
     resource = slot->flags;
     if ((resource & 4) != 0) {
       if (slot->sprite != 0) {
-        loaded = H_Maestro_00111f30((s16 *)slot->sprite);
+        loaded = campD8IsSpritePackLoaded((s16 *)slot->sprite);
         if (loaded != 0) {
           slot->flags &= 0xfffffffb;
           slot->flags &= 0xfffffffd;
-          func_001124b0(slot->sprite);
+          campD8FreeSpritePack(slot->sprite);
           slot->sprite = NULL;
         }
       } else {
@@ -518,7 +518,7 @@ void fclMiscPruneRequests(void)
 
 }
 
-// Provisional name: what sound channel 2 carries (func_00109f60(2, 0) is only read as a stop call)
+// Provisional name: what sound channel 2 carries (H_Snd_StopChannelNow(2, 0) is only read as a stop call)
 // FUN_003C8F70
 
 
@@ -528,7 +528,7 @@ void fclMiscCancelActiveMessage(void)
 
 {
 
-  func_00109f60(2,0);
+  H_Snd_StopChannelNow(2,0);
   fclMiscCloseActiveHandle();
 
 
@@ -607,7 +607,7 @@ u32 fclMiscOpenRequestMessage(NmMesWindow* handle, u32 position, u32 size)
   }
   itfMesMngSetFlagBits(handle->handle, ITF_MES_OPEN_WITH_MESSAGE);
   itfMesMngRequestMessage(handle->handle, size, 0);
-  FUN_003a5210(handle->handle, 1, 5, 0x20, 0);
+  itfMesMngStyleRowText(handle->handle, 1, 5, 0x20, 0);
   itfMesMngSetAssistSlot(handle->handle, position);
   handle->openState = 1;
   return 0;
@@ -757,7 +757,7 @@ u8 fclMiscShowMessage(u32 resource)
   itfMesMngSetFlagBits(handle->handle, ITF_MES_OPEN_WITH_MESSAGE);
   itfMesMngRequestMessage(handle->handle, resource, 0);
   fclMiscApplyMessageLayout(handle->handle);
-  FUN_003a5210(handle->handle, 0, 0, 0x20, 0);
+  itfMesMngStyleRowText(handle->handle, 0, 0, 0x20, 0);
   handle->openState = 1;
   itfMesMngSetChoiceState(handle->handle, -1);
   return 1;
@@ -1003,33 +1003,33 @@ void psStatusSpriteInit(FclMiscScreenWork* work)
   printf("psStatusSpriteInit 1\n");
   H_Dbprt_FmtLog("psStatusSpriteInit 1\n");
   data = H_Cdvd_ArchiveGetFile(archive, 0, &size);
-  data = func_00112420(data);
+  data = campD8LoadSpritePackFromMemory(data);
   h_perefect2SetCampResource(6, data);
   data = H_Cdvd_ArchiveGetFile(archive, 1, &size);
-  data = func_00112420(data);
+  data = campD8LoadSpritePackFromMemory(data);
   h_perefect2SetCampResource(8, data);
   data = H_Cdvd_ArchiveGetFile(archive, 2, &size);
-  data = func_00112420(data);
+  data = campD8LoadSpritePackFromMemory(data);
   h_perefect2SetCampResource(10, data);
   data = H_Cdvd_ArchiveGetFile(archive, 3, &size);
-  spriteSet = func_00112420(data);
+  spriteSet = campD8LoadSpritePackFromMemory(data);
   work->spriteA = spriteSet;
   switch (work->facility) {
   case 0:
   case 1:
     data = H_Cdvd_ArchiveGetFile(archive, 4, &size);
-    spriteSet = func_00112420(data);
+    spriteSet = campD8LoadSpritePackFromMemory(data);
     work->spriteB = spriteSet;
     break;
   case 3:
     data = H_Cdvd_ArchiveGetFile(archive, 4, &size);
-    spriteSet = func_00112420(data);
+    spriteSet = campD8LoadSpritePackFromMemory(data);
     work->spriteB = spriteSet;
     break;
   case 2:
   case 4:
     data = H_Cdvd_ArchiveGetFile(archive, 4, &size);
-    spriteSet = func_00112420(data);
+    spriteSet = campD8LoadSpritePackFromMemory(data);
     work->spriteC = spriteSet;
     break;
   }
@@ -1113,13 +1113,13 @@ u32 psStatusUpdateTask(KwlnTask *task)
         work->update(work);
         if ((work->flags & 1) != 0) {
             if ((work->flags & 4) != 0) {
-                h_campPersonaDispCtlSetPersona(work->drawTask, 0, (work->personaTint & ~0xff) | (u8)FUN_00133b70(work->drawTask));
+                h_campPersonaDispCtlSetPersona(work->drawTask, 0, (work->personaTint & ~0xff) | (u8)h_campPersonaDispCtlGetTint(work->drawTask));
                 work->flags &= ~4;
             }
-            h_campPersonaDispCtlSetPersona(work->drawTask, work->preview.persona.id, (work->personaTint & ~0xff) | (u8)FUN_00133b70(work->drawTask));
-            FUN_00133b40(work->drawTask, (u8)work->drawColor);
+            h_campPersonaDispCtlSetPersona(work->drawTask, work->preview.persona.id, (work->personaTint & ~0xff) | (u8)h_campPersonaDispCtlGetTint(work->drawTask));
+            h_campPersonaDispCtlSetAlpha(work->drawTask, (u8)work->drawColor);
         } else {
-            h_campPersonaDispCtlSetPersona(work->drawTask, 0, (work->personaTint & ~0xff) | (u8)FUN_00133b70(work->drawTask));
+            h_campPersonaDispCtlSetPersona(work->drawTask, 0, (work->personaTint & ~0xff) | (u8)h_campPersonaDispCtlGetTint(work->drawTask));
         }
         break;
     }
@@ -1159,17 +1159,17 @@ void psStatusDestroyTask(KwlnTask* task)
 
   work = kwlnTaskGetWorkData(task);
   resource = h_perefect2GetCampResource(6);
-  func_001124b0(resource);
+  campD8FreeSpritePack(resource);
   resource = h_perefect2GetCampResource(8);
-  func_001124b0(resource);
+  campD8FreeSpritePack(resource);
   resource = h_perefect2GetCampResource(10);
-  func_001124b0(resource);
-  func_001124b0(work->spriteA);
+  campD8FreeSpritePack(resource);
+  campD8FreeSpritePack(work->spriteA);
   if (work->spriteB != 0) {
-    func_001124b0(work->spriteB);
+    campD8FreeSpritePack(work->spriteB);
   }
   if (work->spriteC != 0) {
-    func_001124b0(work->spriteC);
+    campD8FreeSpritePack(work->spriteC);
   }
   H_Cdvd_Destroy(work->archive);
   RwFree(work);
@@ -1544,7 +1544,7 @@ void psStatusDrawLowAntique(void)
 void psStatusDrawHighAntique(FclMiscScreenWork *work)
 {
     fclMiscDrawScreenFrame(work);
-    fclMiscDrawStatusBody(work, FUN_00133460);
+    fclMiscDrawStatusBody(work, h_campStatusDrawPersonaCardSkills);
     fclMiscDrawStatusDecorations(work);
     if (work->labelMode == 1) {
         fclMiscDrawStatusKindLabels(work);
@@ -2019,7 +2019,7 @@ extern f32 cosf(f32);
 void* nmSeqNodeGetWork(NmNode* node);
 void* nmSeqGetExtra();
 
-void FUN_003c6f50(NmContext* ctx);
+void nmCmdListRequestCloseAndFinish(NmContext* ctx);
 
 
 u32 nmSeqUpdate(NmContext* ctx);
@@ -2030,7 +2030,7 @@ void** nmSeqNodeGetWorkSlot(NmNode* node);
 NmNode* nmCmdListGetConfirmed(NmContext* ctx);
 NmNode* nmListCursorToTail(NmContext* ctx, NmList* list);
 u32 nmListSetCursor(NmContext* ctx, NmList* list, NmNode* cursor);
-void FUN_003c6f50(NmContext* ctx);
+void nmCmdListRequestCloseAndFinish(NmContext* ctx);
 
 
 

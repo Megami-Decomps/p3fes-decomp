@@ -3,7 +3,7 @@
 
 #include "effect_vu0_internal.h"
 
-extern f32 fGpffff8218;  // 1/255 channel normalization
+extern f32 gColorByteToUnitScale;  // 1/255 channel normalization
 
 /* fixed-register idiom: the packed RGBA pipelines at 00285A7C and 00285BAC
  * use $2 for every unpack and pack transfer; constrained GPRs left nd 124.
@@ -14,7 +14,7 @@ static inline u32 btlUnitBlendPacketColor(const u32* from, const u32* to, f32 fa
     const u32* targetColor = &target;
     u32 start;
     u32 result;
-    f32 channelScale = fGpffff8218;
+    f32 channelScale = gColorByteToUnitScale;
 
     __asm__ volatile(
         "lw $2, 0(%0)\n"

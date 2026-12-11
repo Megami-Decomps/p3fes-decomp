@@ -22,7 +22,7 @@ typedef enum HsndBank
 } HsndBank;
 
 /* The channel argument of H_Snd_PlayFile / H_Snd_IsChannelPlaying / H_Snd_StopChannelFade / H_Snd_StopChannel; channel 1 has no proposal. The names describe the field and event
- * users: btlSupport.c (the battle voice streams, func_0010a2e0(bank, 4, id), btlVoiceFadeOutStream) and mdlFile.c (the model cues) reuse channels 3 / 4 for other sounds and keep the numbers. */
+ * users: btlSupport.c (the battle voice streams, H_Snd_StartAfsTrack(bank, 4, id), btlVoiceFadeOutStream) and mdlFile.c (the model cues) reuse channels 3 / 4 for other sounds and keep the numbers. */
 typedef enum HsndChannelIndex
 {
     HSND_CHANNEL_BGM = 0,      /* H_Snd_PlayBgm, H_Snd_StopBgm, H_Snd_GetCurrentBgmId and the BGM restart logic all use channel 0 */

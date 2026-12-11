@@ -106,8 +106,8 @@ static inline s32 mcMenuRowFlag(u32 index)
     return rows[index].info >> 16;
 }
 
-/* Payload of the pose nodes of kinds 3 to 5 (FclPanelNode.value_storage): three halfword counters, the first stepped by FUN_0041eca0 and
- * FUN_0041ef40, the second by FUN_0041ff50's kind 4, and the pair of selection pulses. */
+/* Payload of the pose nodes of kinds 3 to 5 (FclPanelNode.value_storage): three halfword counters, the first stepped by mcDrawListArrows and
+ * FUN_0041ef40, the second by mcDrawPanelNode's kind 4, and the pair of selection pulses. */
 typedef struct McPosePayload
 {
     s16 frame;                      /* 0x00 */
@@ -239,8 +239,8 @@ void FUN_0041c180(McWindowWork* work, s32 kind, s32 side);
 void mcStartOperation(McWindowWork* work, s32 operation);
 s32 mcStepPrepareSlotOperation(McWindowWork* work);
 s32 mcStepCheckOperation(McWindowWork* work);
-void FUN_0041ff50(FclPanelStream* stream, void* payload, void* context);
-void FUN_0041eca0(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* node);
+void mcDrawPanelNode(FclPanelStream* stream, void* payload, void* context);
+void mcDrawListArrows(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* node);
 void FUN_0041c140(u32 arg0, u32 arg1, u8 arg2, s32 index);
 void mcDrawSaveSlotRowCompact(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32 selected);
 void mcDrawSaveSlotRow(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32 selected);
@@ -1061,13 +1061,13 @@ void* mcUpdateProcDrawTask(KwlnTask* task)
         return NULL;
     }
     work->flags |= MC_WIN_BACK_PASS;
-    fclPanelStreamForEach(work->streamB, FUN_0041ff50, work);
+    fclPanelStreamForEach(work->streamB, mcDrawPanelNode, work);
     work->flags &= ~MC_WIN_BACK_PASS;
     nmCmdListDraw(work->list);
-    fclPanelStreamForEach(work->streamB, FUN_0041ff50, work);
+    fclPanelStreamForEach(work->streamB, mcDrawPanelNode, work);
     if (work->fadeAlpha)
     {
-        func_00113a30(0.0f, 0x0f1f2800 | (work->fadeAlpha & 0xff), 0.0f, 0.0f, 640, 448);
+        H_Maestro_DrawFilledRect(0.0f, 0x0f1f2800 | (work->fadeAlpha & 0xff), 0.0f, 0.0f, 640, 448);
     }
     return NULL;
 }
@@ -1098,8 +1098,9 @@ u32 mcIsCurrentSlotUsed(McWindowWork* work)
 
 /* Draws the slot list's scroll arrows (sprites 6-9) with a 50-frame pulse, dimming the one at the end of the list
  * the cursor is on. */
+// Provisional name: role read from the body and callers (Draws the slot list's pulsing scroll arrows, dimming the one at an ...)
 // FUN_0041ECA0
-void FUN_0041eca0(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* node)
+void mcDrawListArrows(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* node)
 {
     McPosePayload* payload;
     NmNode* edge;
@@ -1421,8 +1422,9 @@ void mcDrawListItem(s32 x, s32 y, u32 alpha, void* contextArg, void* nodeArg)
 
 /* Panel stream draw callback of the window: draws the panel by its id (frame bars, mode texts, list arrows,
  * rotated sprite pairs) from the node's animated position and alpha. */
+// Provisional name: role read from the body and callers (Draw callback of the memory card window's panel stream: the window ...)
 // FUN_0041FF50
-void FUN_0041ff50(FclPanelStream* stream, void* nodeArg, void* context)
+void mcDrawPanelNode(FclPanelStream* stream, void* nodeArg, void* context)
 {
     FclPanelNode* node = nodeArg;
     McWindowWork* work = context;
@@ -1471,7 +1473,7 @@ void FUN_0041ff50(FclPanelStream* stream, void* nodeArg, void* context)
             case 3:
                 if ((work->flags & MC_WIN_BACK_PASS) == 0)
                 {
-                    FUN_0041eca0(x, y, alpha, work, node);
+                    mcDrawListArrows(x, y, alpha, work, node);
                 }
                 break;
             case 4:

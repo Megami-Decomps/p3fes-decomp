@@ -41,6 +41,7 @@ void frFontSetListDepth(FrFontLineLayout* line,f32 depth)
 /* measured: default nd 7 -> nd 0 with opt_lifetimes on. */
 #pragma push
 #pragma opt_lifetimes on
+/* Draw a string at a position: create the text list, fade and draw it, release it. */
 // FUN_003B2CB0
 int frFontDrawText(s32 x,s32 y,f32 depth,u32 color,u32 palette,u32 fontSlot,const char* text,u32 alignFlags,u32 unused)
 {
@@ -209,6 +210,7 @@ int frFontDrawTextSpaced(s32 x, s32 y, f32 depth, u32 color, u32 palette, u32 fo
 /* measured: default nd 7 -> nd 0 with opt_lifetimes on. */
 #pragma push
 #pragma opt_lifetimes on
+/* Draw a string scaled to a target width: create the text list, fade and draw it, release it. */
 // FUN_003B32D0
 int frFontDrawTextWidthScaled(s32 x,s32 y,f32 depth,u32 color,u32 palette,u32 fontSlot,const char* text,u32 alignFlags,u32 widthScale)
 {

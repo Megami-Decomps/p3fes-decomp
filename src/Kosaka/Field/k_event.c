@@ -1463,7 +1463,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
     attackPending = 0;
     K_FldEvent_SetInputLocked(K_Field_Get()->eventTask, gFldEventInputLocked);
     if (work->eventType > 0 && work->battleTask == NULL && Y_TimeLimit_GetSeconds() == 0 && work->unk_10 == 0) {
-        func_00109f60(3, 0);
+        H_Snd_StopChannelNow(3, 0);
         mtMiscPlayEventAdx(0, 0x87, 3);
         H_Fade_FadeOut();
         H_Fade_SetDuration(0x5a);
@@ -1991,7 +1991,7 @@ swing:
                     mdlAnimSet(gFldUnitsPc[0].mdl, 0, 4, 0, 0x20);
                     work->weaponType = datCalcGetHeldWeaponType(gFldUnitsPc[0].genusBase->unit) & 0xff;
                     work->weaponTiming = &gFldWeaponTimings[work->weaponType];
-                    mdlAnim00318770(gFldUnitsPc[0].mdl, 0, work->weaponTiming->startFrame);
+                    mdlAnimSetFrame(gFldUnitsPc[0].mdl, 0, work->weaponTiming->startFrame);
                     switch (work->weaponType) {
                     case WEAPON_TYPE_1H_SWORD:
                         sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 1, 0x44);
@@ -2332,7 +2332,7 @@ swing:
                 }
             }
             func_003b5ab0();
-            FUN_00350080(2);
+            mdlEffectClearLayer(2);
             work->eventType = work->eventType + 1;
         }
         break;
@@ -2382,7 +2382,7 @@ swing:
             if (battleResult == 0) {
                 K_Fldrc_DestroyFldPac();
                 K_Fldrc_DestroyFldFpc();
-                func_00109f60(3, 0);
+                H_Snd_StopChannelNow(3, 0);
                 mtMiscPlayEventAdx(0, 0x87, 3);
                 sFldEventGameOverTimer = 0;
                 if (work->objScrTask != NULL) {
@@ -2664,7 +2664,7 @@ swing:
         modelReady = 1;
         if (mdlStreamRead(gFldUnitsPc[0].mdl) != 0) {
             for (k = 0; k < 5; k++) {
-                if (mdl00319770(gFldUnitsPc[0].mdl, k) == 0) {
+                if (mdlAttachedWpnIsLoaded(gFldUnitsPc[0].mdl, k) == 0) {
                     modelReady = 0;
                     break;
                 }

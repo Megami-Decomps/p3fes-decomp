@@ -328,7 +328,7 @@ u32 nmCmdListUpdateInput(NmContext* ctx)
                 }
             } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_R2) ||
                        (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_R2)) {
-                if (FUN_003c5c50(ctx) != NULL) {
+                if (nmCmdListPageDown(ctx) != NULL) {
                     mgr->flags |= NMCMD_FLAG_PAGED_DOWN;
                 }
             } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) ||
@@ -603,8 +603,9 @@ void nmCmdListRequestClose(NmContext* ctx)
         nmContextManager(ctx)->flags = flags | NMCMD_REQUEST_CLOSE;
     }
 }
+// Provisional name: role read from the body and callers (Requests the close of a command list and marks it so the update ...)
 // FUN_003C6F50
-void FUN_003c6f50(NmContext* ctx)
+void nmCmdListRequestCloseAndFinish(NmContext* ctx)
 {
     NmManager* mgr;
 
@@ -777,7 +778,7 @@ u8 nmMesWindowOpenCurrent(BmdHeader* message)
     if (*command < 0)
     {
         *command = itfMesMngInitialize(message);
-        FUN_003c8230(command, 0);
+        nmMesWindowSetTypeByMode(command, 0);
         return 1;
     }
     return 0;
@@ -1178,7 +1179,7 @@ u32 nmHelpMessageDrawWithFlags(s32 x, s32 y, f32 scale, u32 color, s32 style, s3
         if (itfMesMngGetRecordCount(sNmItemMessageHandles[4]) < (u32)item) {
             return 0;
         }
-        FUN_003a56f0(x, y, scale, color, style, effect, 1, handle, record, sNmItemMessageHandles[4], item);
+        itfMesMngDrawRecordTextPair(x, y, scale, color, style, effect, 1, handle, record, sNmItemMessageHandles[4], item);
         return 0;
     }
     case 2: {
@@ -1194,7 +1195,7 @@ u32 nmHelpMessageDrawWithFlags(s32 x, s32 y, f32 scale, u32 color, s32 style, s3
         if (effectCount < datGetEquipmentEffect(PC_HERO, item)) {
             return 0;
         }
-        FUN_003a56f0(x, y, scale, color, style, effect, 1, handle, record, sNmItemMessageHandles[4], datGetEquipmentEffect(PC_HERO, item));
+        itfMesMngDrawRecordTextPair(x, y, scale, color, style, effect, 1, handle, record, sNmItemMessageHandles[4], datGetEquipmentEffect(PC_HERO, item));
         return 0;
     }
     default:
@@ -1205,12 +1206,13 @@ u32 nmHelpMessageDrawWithFlags(s32 x, s32 y, f32 scale, u32 color, s32 style, s3
     if (itfMesMngGetRecordCount(handle) < (u32)item) {
         return 0;
     }
-    FUN_003a5570(x, y, scale, color, style, effect, flags, handle, item);
+    itfMesMngDrawRecordText(x, y, scale, color, style, effect, flags, handle, item);
     return 0;
 }
 #pragma pop
+// Provisional name: role read from the body and callers (Applies the message window preset of a handle from a mode 0..3 (4 ...), never ran in the traced routes
 // FUN_003C8230
-u32 FUN_003c8230(s32* handle, s32 mode)
+u32 nmMesWindowSetTypeByMode(s32* handle, s32 mode)
 {
     switch (mode) {
     case 0:
@@ -1228,8 +1230,9 @@ u32 FUN_003c8230(s32* handle, s32 mode)
     }
     return 0;
 }
+// Provisional name: role read from the body and callers (Applies the current message window's preset from a mode 0..3 (4 ...), never ran in the traced routes
 // FUN_003C82E0
-u32 FUN_003c82e0(s32 mode)
+u32 nmMesWindowSetCurrentTypeByMode(s32 mode)
 {
     NmMesWindow* win;
 
@@ -1253,8 +1256,9 @@ u32 FUN_003c82e0(s32 mode)
     }
     return 0;
 }
+// Provisional name: role read from the body and callers (Returns non-zero when the current message window's flags 0x3300 are ...), never ran in the traced routes
 // FUN_003C83B0
-u32 FUN_003c83b0(void)
+u32 nmMesWindowCurrentHasOpenFrame(void)
 {
     NmMesWindow* win;
     u32 status;

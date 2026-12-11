@@ -48,7 +48,7 @@ s32 nmMesWindowCurrentOpenState(void);
 s32 nmMesWindowGetCurrentChoice(void);
 u32 nmMesWindowLatchChoice(void);
 /* The shop checks the full result (003E711C-003E7124). */
-u32 FUN_003c83b0(void);
+u32 nmMesWindowCurrentHasOpenFrame(void);
 void nmMesWindowSetCurrentString(s32 slot, const void* text);
 void nmMesWindowSetCurrentRunning(s32 running);
 void nmMesWindowInstallHandle(s32 index, struct BmdHeader *message);

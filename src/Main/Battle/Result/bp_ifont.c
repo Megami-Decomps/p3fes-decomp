@@ -9,7 +9,7 @@
 
 
 
-/* Font resource returned by H_Maestro_001120a0. */
+/* Font resource returned by H_Maestro_GetCampFontSpritePack. */
 typedef struct BpFontTexture
 {
     u8 pad_00[0x0c];
@@ -78,7 +78,7 @@ void bpIFontSetNumber(void* glyphs, s32 capacity, u32 value, s32 style)
 
 /* Lay out a number's digit quads from an origin (left aligned).
  * Positions the digit quads of the number from origin with a 15 px advance using the glyph rects of
- * H_Maestro_001120a0(font) (left aligned). */
+ * H_Maestro_GetCampFontSpritePack(font) (left aligned). */
 // FUN_00238a50
 void bpIFont00238a50(void* glyphs, s32 capacity, s32 value, s32 font, const float* origin)
 {
@@ -91,7 +91,7 @@ void bpIFont00238a50(void* glyphs, s32 capacity, s32 value, s32 font, const floa
     u32 length;
 
     quads = glyphs;
-    fontData = H_Maestro_001120a0(font);
+    fontData = H_Maestro_GetCampFontSpritePack(font);
     sprintf(digits, "%d", value);
     length = strlen(digits);
     K_ASSERT(capacity >= (s32)length, 0x38);
@@ -129,7 +129,7 @@ void bpIFont00238bf0(void* glyphs, s32 capacity, s32 value, s32 font, const floa
     float x;
 
     quads = glyphs;
-    fontData = H_Maestro_001120a0(font);
+    fontData = H_Maestro_GetCampFontSpritePack(font);
     sprintf(digits, "%d", value);
     length = (s32)strlen(digits);
     K_ASSERT(capacity >= length, 0x59);
@@ -170,7 +170,7 @@ void bpIFont00238dc0(void* glyphs, s32 capacity, u32 value, s32 font, const floa
     s32 textOffset;
 
     quads = glyphs;
-    fontData = H_Maestro_001120a0(font);
+    fontData = H_Maestro_GetCampFontSpritePack(font);
     sprintf(buffer, "%d", value);
     length = strlen(buffer);
     K_ASSERT(capacity >= (s32)length, 0x7a);
@@ -214,7 +214,7 @@ void bpIFont00238fd0(void* glyph, s32 character, s32 style)
     quad = glyph;
     camera = kwlnGetMainCamera();
     inverseScale = 1.0f / camera->nearPlane;
-    fontData = H_Maestro_001120a0(style);
+    fontData = H_Maestro_GetCampFontSpritePack(style);
     source = fontData->glyph + (character + 0xb);
     texture = fontData->texture[source->texture];
     x0 = (float)source->left / (float)texture->width;
@@ -258,5 +258,5 @@ void bpIFont00238fd0(void* glyph, s32 character, s32 style)
 // FUN_00239140
 void* func_00239140(s32 font)
 {
-    return ((BpFont*)H_Maestro_001120a0(font))->texture[0];
+    return ((BpFont*)H_Maestro_GetCampFontSpritePack(font))->texture[0];
 }

@@ -285,7 +285,7 @@ typedef struct KClumpUserDataContext
     u32 count;
 } KClumpUserDataContext;
 extern void* func_004916d0(void* object, KClumpCallback callback, void* data);
-extern void* func_0034fd70(void* data, u16 value);
+extern void* mdlEffectFlushInLayer(void* data, u16 value);
 extern u32 FUN_0017e480(u32 a, u32 b, u32 c, u32 d);
 extern void K_Clump_ApplyMaterialColorScale(void* atomic, f32* tint);
 extern void* K_FldFrame_UpdateEplTask(KwlnTask* task);
@@ -412,14 +412,14 @@ void* K_FldFrame_UpdateEplTask(KwlnTask* task)
             }
             if (work->cdvd != NULL)
             {
-                work->stream = FUN_0034fcd0(work->cdvd->fileMemory);
+                work->stream = mdlEffectCreateFromResource(work->cdvd->fileMemory);
                 H_Cdvd_Destroy(work->cdvd);
                 work->cdvd = NULL;
             }
         }
         else
         {
-            work->stream = FUN_0034fcd0(H_Cdvd_CacheFindFile(work->path, &mode));
+            work->stream = mdlEffectCreateFromResource(H_Cdvd_CacheFindFile(work->path, &mode));
         }
         work->state++;
     }
@@ -438,8 +438,8 @@ void* K_FldFrame_UpdateEplTask(KwlnTask* task)
             {
                 if (work->current < work->duration)
                 {
-                    FUN_0034fd30(work->stream);
-                    func_0034fd70(work->stream, work->currentStatus);
+                    mdlEffectCommitAndAdvance(work->stream);
+                    mdlEffectFlushInLayer(work->stream, work->currentStatus);
                     work->current++;
                 }
                 else
@@ -454,14 +454,14 @@ void* K_FldFrame_UpdateEplTask(KwlnTask* task)
                 {
                     if (work->queuedValues[i] < work->duration)
                     {
-                        FUN_0034fd30(*slot);
+                        mdlEffectCommitAndAdvance(*slot);
                         status = &work->queuedStatus[i];
-                        func_0034fd70(*slot, *status);
+                        mdlEffectFlushInLayer(*slot, *status);
                         work->queuedValues[i]++;
                     }
                     else
                     {
-                        FUN_0034fcf0(*slot);
+                        mdlEffectDestroy(*slot);
                         *slot = NULL;
                         work->count--;
                     }
@@ -491,12 +491,12 @@ void K_FldFrame_DestroyEplTask(KwlnTask* task)
 
         if (*slot != NULL)
         {
-            FUN_0034fcf0(*slot);
+            mdlEffectDestroy(*slot);
         }
     }
     if (work->stream != NULL)
     {
-        FUN_0034fcf0(work->stream);
+        mdlEffectDestroy(work->stream);
     }
     RwFree(task->workData);
 }
@@ -565,7 +565,7 @@ s32 K_FldFrame_StartEplSlot(KwlnTask* task, void* data)
             }
             index++;
         }
-        work->queuedStreams[index] = FUN_0034fd50(work->stream);
+        work->queuedStreams[index] = mdlEffectClone(work->stream);
         stream = work->queuedStreams[index];
         mdlEffectSetChildPositionVec(stream, data);
         work->queuedValues[index] = 0;
@@ -574,7 +574,7 @@ s32 K_FldFrame_StartEplSlot(KwlnTask* task, void* data)
     }
     else
     {
-        FUN_0034fd10(work->stream);
+        mdlEffectStart(work->stream);
         mdlEffectSetChildPositionVec(work->stream, data);
         work->current = 0;
         work->mode = 1;
@@ -661,7 +661,7 @@ void K_FldFrame_StopEplSlot(KwlnTask* task, s32 index)
     {
         if (work->queuedStreams[index] != NULL)
         {
-            FUN_0034fcf0(work->queuedStreams[index]);
+            mdlEffectDestroy(work->queuedStreams[index]);
             work->queuedStreams[index] = NULL;
             work->count--;
         }
@@ -690,7 +690,7 @@ void K_FldFrame_StopAllEplSlots(KwlnTask* task)
         slot = &work->queuedStreams[i];
         if (*slot != NULL)
         {
-            FUN_0034fcf0(*slot);
+            mdlEffectDestroy(*slot);
             *slot = NULL;
         }
     }
@@ -1086,7 +1086,7 @@ void K_FldFrame_StartFieldAmbience(void)
          (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && gMtScene->fldMinorId == FLD_MINOR_SCHOOL_HALLWAY_1F_20)) &&
         (datGetTime() == CALENDAR_TIME_EARLY_MORNING || datGetTime() == CALENDAR_TIME_LUNCH || datGetTime() == CALENDAR_TIME_AFTER_SCHOOL))
     {
-        func_0010a410(4, "ENV_001.ADX");
+        H_Snd_PlayBgmVolumeFile(4, "ENV_001.ADX");
         return;
     }
 
@@ -1096,7 +1096,7 @@ void K_FldFrame_StartFieldAmbience(void)
         (datGetTime() == CALENDAR_TIME_AFTER_SCHOOL || datGetTime() == CALENDAR_TIME_LUNCH) &&
         FUN_0017e480(7, 0x12, 9, 0x14) == 1)
     {
-        func_0010a410(4, "ENV_003.ADX");
+        H_Snd_PlayBgmVolumeFile(4, "ENV_003.ADX");
         return;
     }
 
@@ -1104,7 +1104,7 @@ void K_FldFrame_StartFieldAmbience(void)
         (datGetTime() == CALENDAR_TIME_AFTERNOON || datGetTime() == CALENDAR_TIME_AFTER_SCHOOL || datGetTime() == CALENDAR_TIME_EVENING || datGetTime() == CALENDAR_TIME_LATE_NIGHT) &&
         FUN_0017e480(9, 0x12, 9, 0x12) == 1)
     {
-        func_0010a410(4, "ENV_007.ADX");
+        H_Snd_PlayBgmVolumeFile(4, "ENV_007.ADX");
         return;
     }
 
@@ -1112,19 +1112,19 @@ void K_FldFrame_StartFieldAmbience(void)
         datGetTime() == CALENDAR_TIME_AFTERNOON &&
         FUN_0017e480(7, 0x12, 9, 0x14) == 1)
     {
-        func_0010a410(4, "ENV_003.ADX");
+        H_Snd_PlayBgmVolumeFile(4, "ENV_003.ADX");
         return;
     }
 
     if (gMtScene->fldMajorId == FLD_MAJOR_DORM && gMtScene->fldMinorId == FLD_MINOR_DORM_YOUR_ROOM && datGetTime() == CALENDAR_TIME_LATE_NIGHT)
     {
-        func_0010a410(4, "ENV_008.ADX");
+        H_Snd_PlayBgmVolumeFile(4, "ENV_008.ADX");
         return;
     }
 
     if (gMtScene->fldMajorId == FLD_MAJOR_DORM && gMtScene->fldMinorId == FLD_MINOR_DORM_YOUR_ROOM && datGetTime() == CALENDAR_TIME_EARLY_MORNING)
     {
-        func_0010a410(4, "ENV_005.ADX");
+        H_Snd_PlayBgmVolumeFile(4, "ENV_005.ADX");
         return;
     }
 
@@ -1136,7 +1136,7 @@ void K_FldFrame_StartFieldAmbience(void)
         (datGetTime() == CALENDAR_TIME_AFTER_SCHOOL || datGetTime() == CALENDAR_TIME_AFTERNOON) &&
         FUN_0017e480(7, 0x12, 9, 0x14) == 1)
     {
-        func_0010a410(4, "ENV_003.ADX");
+        H_Snd_PlayBgmVolumeFile(4, "ENV_003.ADX");
         return;
     }
 
@@ -1147,41 +1147,41 @@ void K_FldFrame_StartFieldAmbience(void)
         (datGetTime() == CALENDAR_TIME_AFTER_SCHOOL || datGetTime() == CALENDAR_TIME_AFTERNOON || datGetTime() == CALENDAR_TIME_EVENING || datGetTime() == CALENDAR_TIME_LATE_NIGHT) &&
         FUN_0017e480(0xa, 0x10, 0xb, 0x19) == 1)
     {
-        func_0010a410(4, "ENV_004.ADX");
+        H_Snd_PlayBgmVolumeFile(4, "ENV_004.ADX");
         return;
     }
 
     if (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && datGetFlag(0xe60) == 1)
     {
-        func_0010a410(4, "ENV_008.ADX");
+        H_Snd_PlayBgmVolumeFile(4, "ENV_008.ADX");
         return;
     }
 
     if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_FISHING_AREA)
     {
-        func_0010a410(4, "ENV_050.ADX");
+        H_Snd_PlayBgmVolumeFile(4, "ENV_050.ADX");
         return;
     }
 
     if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
     {
-        func_0010a410(4, "ENV_011.ADX");
+        H_Snd_PlayBgmVolumeFile(4, "ENV_011.ADX");
         return;
     }
 
     if (gMtScene->fldMajorId == FLD_MAJOR_FOREST && gMtScene->fldMinorId == 1)
     {
-        func_0010a410(4, "ENV_010.ADX");
+        H_Snd_PlayBgmVolumeFile(4, "ENV_010.ADX");
         return;
     }
 
     if (gMtScene->fldMajorId == FLD_MAJOR_FOREST)
     {
-        func_0010a410(4, "ENV_054.ADX");
+        H_Snd_PlayBgmVolumeFile(4, "ENV_054.ADX");
         return;
     }
 
-    func_00109f60(4, 0);
+    H_Snd_StopChannelNow(4, 0);
 }
 
 /* Update of the Reaper's 'death se' task: plays sound 0x22 every 150 frames while `running` is 1, otherwise 0x21

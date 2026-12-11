@@ -90,12 +90,12 @@ typedef struct FmGslContBlock
 void fmGslContSetupSubBlocks(FmGslContBlock* block, FmGslContCodeDir* dir);
 int fmGslContDecodeRun(u8* out, int runIndex, void* stream, const FmGslContCodeDir* dir);
 
-void FUN_003b4eb0(void* rect, void* a, void* b, void* c, u32 d, u32 e, u32 f);
+void fmGslContDrawQuadGridNoop(void* rect, void* a, void* b, void* c, u32 d, u32 e, u32 f);
 
-void FUN_003b4ec0(void* rect, void* a, void* b, void* c, u32 d, u32 e, u32 f);
+void fmGslContDrawQuadSidesNoop(void* rect, void* a, void* b, void* c, u32 d, u32 e, u32 f);
 
 void FUN_003b4ed0(u32 mode, u32 a, u32 b);
 
-void FUN_003b4ea0(void* bounds, void* a, void* b, u32 color, u32 e, u32 mode);
+void fmGslContDrawTiledEdgeNoop(void* bounds, void* a, void* b, u32 color, u32 e, u32 mode);
 
 #endif

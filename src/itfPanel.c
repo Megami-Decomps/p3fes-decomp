@@ -66,6 +66,7 @@ extern u8 H_Snd_PlayFile(s16 channel, const char* name);
 
 /* opt_loop_invariants on: measured off nd 319, object 832/816 (over window); on nd 50, object 816/816 (retained). */
 #pragma opt_loop_invariants on
+/* Draw a triangle strip from a vertex list with the frame colour (asserts the vertex count). */
 // FUN_003A87D0
 void itfPnlDrawTriangleStrip(int x, int y, float depth, ItfMesVec2 *points, u32 count, u32 rgba,
                   s32 keepRenderState)
@@ -258,8 +259,9 @@ void itfPnlSetColor(ItfMesFrameTask* frame, s32 r, s32 g, s32 b, s32 a)
     }
 }
 
+// Provisional name: role read from the body and callers (Draws a frame (its kind's draw hook)), no retail string names it
 // FUN_003A9080
-void FUN_003a9080(ItfMesFrameTask* frame, s32 unused)
+void itfPnlDraw(ItfMesFrameTask* frame, s32 unused)
 {
     itfPnlNoop003ac590(0);
     itfPnlDispatchDraw(frame, 0);
@@ -519,6 +521,8 @@ void itfPnlSetGeomStrips(ItfMesStrip* strip, s32 x0, s32 y0, s32 x1, s32 y1)
 #pragma push
 #pragma opt_lifetimes on
 #pragma opt_loop_invariants on
+/* Set the 4 x 4 grid of points of the first gradient frame kind from its rect: columns x0 - 0x100, x0 + 0x200, x1 -
+ * 0x200, x1 + 0x100 and rows y0 -/+ 0x80, y1 -/+ 0x80. */
 // FUN_003A9780
 void itfPnlSetGeomGradient1(ItfMesPoint* points, s32 x0, s32 y0, s32 x1, s32 y1)
 {
@@ -580,6 +584,9 @@ void itfPnlSetGeomGradient1(ItfMesPoint* points, s32 x0, s32 y0, s32 x1, s32 y1)
 #pragma push
 #pragma opt_lifetimes on
 #pragma opt_loop_invariants on
+/* Set the points of the second gradient frame kind: the 4 x 4 grid of itfPnlSetGeomGradient1 (columns x0 - 0x100, x0
+ * + 0x200, x1 - 0x200, x1 + 0x100; rows y0 -/+ 0x80, y1 -/+ 0x80) followed by two 4-point rows at y0 and y0 + 8 and
+ * two at y1 and y1 - 8 with columns x0 - 0x100, x0 + 0x400, x1 - 0x400, x1 + 0x100. */
 // FUN_003A9930
 void itfPnlSetGeomGradient2(ItfMesPoint* points, s32 x0, s32 y0, s32 x1, s32 y1)
 {
@@ -651,6 +658,7 @@ void itfPnlSetGeomQuad(ItfMesFrameQuad* quad, s32 x0, s32 y0, s32 x1, s32 y1)
     quad->corner[3].y = y1;
 }
 
+/* Set the 3 x 2 grid of points of the band frame kind: x0, x1 - 0x5a0 and x1 across, y0 and y1. */
 // FUN_003A9AF0
 void itfPnlSetGeomBand(ItfMesFrameBand* band, s32 x0, s32 y0, s32 x1, s32 y1)
 {
@@ -846,10 +854,10 @@ void itfPnlDrawGradient1(ItfMesFrameTask* frame, s32 mode)
     body = frame->body;
     color = body->color;
     for (j = 0; j < 3; j++) {
-        FUN_003b4eb0(body, color, gridIndex[j], gridUv[j], 8, frame->color, mode);
+        fmGslContDrawQuadGridNoop(body, color, gridIndex[j], gridUv[j], 8, frame->color, mode);
     }
     for (k = 0; k < 6; k++) {
-        FUN_003b4ec0(&body->vertex[k * 4 + 0x10], color, &gp0xffffa7d0, sideUv[k], 4, frame->color, mode);
+        fmGslContDrawQuadSidesNoop(&body->vertex[k * 4 + 0x10], color, &gp0xffffa7d0, sideUv[k], 4, frame->color, mode);
     }
 }
 
@@ -878,15 +886,16 @@ void itfPnlDrawGradient2(ItfMesFrameTask* frame, s32 mode)
     body = frame->body;
     color = body->color;
     for (j = 0; j < 3; j++) {
-        FUN_003b4eb0(body, color, gridIndex[j], gridUv[j], 8, frame->color, mode);
+        fmGslContDrawQuadGridNoop(body, color, gridIndex[j], gridUv[j], 8, frame->color, mode);
     }
     for (k = 0; k < 2; k++) {
-        FUN_003b4ec0(&body->vertex[k * 4 + 0x10], color, &gp0xffffa7d4, sideUv[k], 4, frame->color, mode);
+        fmGslContDrawQuadSidesNoop(&body->vertex[k * 4 + 0x10], color, &gp0xffffa7d4, sideUv[k], 4, frame->color, mode);
     }
 }
 
 /* opt_loop_invariants on: measured nd 235 -> 216, object 328/336 -> 328/336. */
 #pragma opt_loop_invariants on
+/* Draw a frame as a gouraud quad with its edge flags (fmGslContDrawGouraudQuad). */
 // FUN_003AA130
 void itfPnlDrawQuadEdges(ItfMesFrameTask* frame, s32 mode)
 {
@@ -912,7 +921,7 @@ void itfPnlDrawQuadEdges(ItfMesFrameTask* frame, s32 mode)
     }
     fmGslContDrawGouraudQuad(body, color, gp0xffffa7d8, gp0xffffa7dc, frame->color, mode);
     for (k = 0; k < 3; k++) {
-        FUN_003b4ec0(inset, color, insetIndex[k], insetUv[k], 5, frame->color, mode);
+        fmGslContDrawQuadSidesNoop(inset, color, insetIndex[k], insetUv[k], 5, frame->color, mode);
     }
 }
 #pragma opt_loop_invariants reset
@@ -940,14 +949,15 @@ void itfPnlDrawBand(ItfMesFrameTask* frame, u32 mode)
     body->bottom.a = frame->rgba[3];
     body = frame->body;
     FUN_003b4ed0(mode, 2, 0);
-    FUN_003b4eb0(body, color, &gp0xffffa7e8, &gp0xffffa7f0, 6, frame->color, mode);
+    fmGslContDrawQuadGridNoop(body, color, &gp0xffffa7e8, &gp0xffffa7f0, 6, frame->color, mode);
     FUN_003b4ed0(mode, 0, 0);
 }
 
-/* Draw hook of frame kind 6 (default message window): two shaded side bars (FUN_003b4d10, three fan quads each)
- * and seven textured pieces through FUN_003b4e90, an empty function in retail, so only the bars are drawn. */
+/* Draw hook of frame kind 6 (default message window): two shaded side bars (fmGslContDrawFadeBars, three fan quads each)
+ * and seven textured pieces through fmGslContDrawTexturedPieceNoop, an empty function in retail, so only the bars are drawn. */
+// Provisional name: role read from the body and callers (Draw hook of frame kind 6 (default message window frame)), no retail string names it, never executed in the 96 traced runs
 // FUN_003AA370
-void FUN_003aa370(ItfMesFrameTask* frame, s32 mode)
+void itfPnlDrawWindow(ItfMesFrameTask* frame, s32 mode)
 {
     static s32 barUv[4] = {0x20, 0x3c0, 0x730, 0x3e0};
     static s32 barUvFlipped[4] = {0x730, 0x3e0, 0x20, 0x3c0};
@@ -965,18 +975,18 @@ void FUN_003aa370(ItfMesFrameTask* frame, s32 mode)
     bounds[1] = frame->rect[1];
     bounds[2] = frame->rect[2];
     bounds[3] = frame->rect[3];
-    FUN_003b4d10(bounds, &tint[0], frame->color, 0x490, mode);
+    fmGslContDrawFadeBars(bounds, &tint[0], frame->color, 0x490, mode);
     tint[1].a = frame->rgba[3] * 0x26 / 128;
     bounds[0] = frame->rect[0] + 0x720;
     bounds[1] = frame->rect[1];
     bounds[2] = bounds[0] + 0x10c0;
     bounds[3] = frame->rect[3];
-    FUN_003b4d10(bounds, &tint[1], frame->color, 0x680, mode);
+    fmGslContDrawFadeBars(bounds, &tint[1], frame->color, 0x680, mode);
     bounds[0] = frame->rect[0] - 0x140;
     bounds[1] = frame->rect[1] + 0x48;
     bounds[2] = bounds[0] + 0xc80;
     bounds[3] = frame->rect[3];
-    FUN_003b4e90(bounds, panelUv, frame->rgba, frame->color, body->texture, 0, mode);
+    fmGslContDrawTexturedPieceNoop(bounds, panelUv, frame->rgba, frame->color, body->texture, 0, mode);
     if (frame->travel > 0 && frame->textY != frame->rect[1]) {
         alpha = 0x80 - (((frame->textY - frame->rect[1]) << 7) / frame->travel);
     } else {
@@ -987,29 +997,29 @@ void FUN_003aa370(ItfMesFrameTask* frame, s32 mode)
     bounds[1] = frame->rect[1];
     bounds[2] = bounds[0] + 0xc80;
     bounds[3] = frame->rect[3] - 0x48;
-    FUN_003b4e90(bounds, panelUvFlipped, &tint[3], frame->color, body->texture, 0, mode);
+    fmGslContDrawTexturedPieceNoop(bounds, panelUvFlipped, &tint[3], frame->color, body->texture, 0, mode);
     tint[2].a = frame->rgba[3] * 0x46 / 128;
     bounds[0] = frame->rect[0] - 0x140;
     bounds[1] = frame->rect[1] - 0xb8;
     bounds[2] = bounds[0] + 0x1b80;
     bounds[3] = bounds[1] + 0xc0;
-    FUN_003b4e90(bounds, panelUv, &tint[2], frame->color, body->texture, 0, mode);
+    fmGslContDrawTexturedPieceNoop(bounds, panelUv, &tint[2], frame->color, body->texture, 0, mode);
     bounds[0] = frame->rect[0] + 0x8b0;
     bounds[1] = frame->rect[1] - 0x10;
     bounds[2] = bounds[0] + 0x710;
     bounds[3] = bounds[1] + 0x10;
-    FUN_003b4e90(bounds, barUvFlipped, frame->rgba, frame->color, body->texture, 0, mode);
+    fmGslContDrawTexturedPieceNoop(bounds, barUvFlipped, frame->rgba, frame->color, body->texture, 0, mode);
     bounds[0] = bounds[2];
     bounds[2] += 0x1040;
-    FUN_003b4e90(bounds, capUv, frame->rgba, frame->color, body->texture, 0, mode);
+    fmGslContDrawTexturedPieceNoop(bounds, capUv, frame->rgba, frame->color, body->texture, 0, mode);
     bounds[0] = frame->rect[0] + 0x1020;
     bounds[1] = frame->rect[3] - 0x10;
     bounds[2] = bounds[0] + 0x710;
     bounds[3] = bounds[1] + 0x10;
-    FUN_003b4e90(bounds, barUv, frame->rgba, frame->color, body->texture, 0, mode);
+    fmGslContDrawTexturedPieceNoop(bounds, barUv, frame->rgba, frame->color, body->texture, 0, mode);
     bounds[2] = bounds[0];
     bounds[0] -= 0x1220;
-    FUN_003b4e90(bounds, capUv, frame->rgba, frame->color, body->texture, 0, mode);
+    fmGslContDrawTexturedPieceNoop(bounds, capUv, frame->rgba, frame->color, body->texture, 0, mode);
 }
 
 /* The eight sprite positions are a local initialiser; retail copies them from a rodata image. */
@@ -1337,6 +1347,7 @@ void itfPnlDrawAssist(ItfMesFrameTask* frame)
 /* measured: itfPnlDrawPopup opt_lifetimes on, with the declaration order below: nd 39 -> 0 (the local `sprite` takes several unrelated sprites, so its live ranges split into separate webs, numbered after the shared temporaries as in retail). Levers kept from the earlier probes: `anim` is initialised at its declaration (the body pointer is loaded before the two triangle copies); the sliding sprite's offset shares `offset` with the triangle offsets (a single-use `slide` is sunk behind the campD8MakeSprite call). */
 #pragma push
 #pragma opt_lifetimes on
+/* Draw the popup message frame: triangle-strip backdrop and the sprite pieces. */
 // FUN_003ABB10
 void itfPnlDrawPopup(ItfMesFrameTask* frame)
 {
@@ -1473,10 +1484,11 @@ void itfPnlDrawNone(void)
 }
 
 
-/* Draw hook of frame kind 7 (label frame): three textured tiles across the rectangle through FUN_003b4e90 /
- * FUN_003b4ea0, both empty in retail, so it draws nothing. */
+/* Draw hook of frame kind 7 (label frame): three textured tiles across the rectangle through fmGslContDrawTexturedPieceNoop /
+ * fmGslContDrawTiledEdgeNoop, both empty in retail, so it draws nothing. */
+// Provisional name: role read from the body and callers (Draw hook of frame kind 7 (speaker-label frame)), no retail string names it, never executed in the 96 traced runs
 // FUN_003AC240
-void FUN_003ac240(ItfMesFrameTask *frame, s32 mode)
+void itfPnlDrawLabel(ItfMesFrameTask *frame, s32 mode)
 {
     static s32 tileUv[4] = {0x3f0, 0x2e0, 0x7c0, 0x3f0};
     static s32 edgeUv[4] = {0x7b0, 0x2e0, 0x7c0, 0x3f0};
@@ -1492,28 +1504,29 @@ void FUN_003ac240(ItfMesFrameTask *frame, s32 mode)
   bounds[1] = frame->rect[1];
   bounds[2] = upper;
   bounds[3] = frame->rect[3];
-  FUN_003b4e90(bounds, tileUv, frame->rgba,
+  fmGslContDrawTexturedPieceNoop(bounds, tileUv, frame->rgba,
                frame->color, panel->texture, 0, mode);
 
   bounds[0] = upper;
   bounds[1] = frame->rect[1];
   bounds[2] = lower;
   bounds[3] = frame->rect[3];
-  FUN_003b4ea0(bounds, edgeUv, frame->rgba,
+  fmGslContDrawTiledEdgeNoop(bounds, edgeUv, frame->rgba,
                frame->color, 0, mode);
 
   bounds[0] = frame->rect[2];
   bounds[1] = frame->rect[1];
   bounds[2] = lower;
   bounds[3] = frame->rect[3];
-  FUN_003b4ea0(bounds, tileUv, frame->rgba,
+  fmGslContDrawTiledEdgeNoop(bounds, tileUv, frame->rgba,
                frame->color, 0, mode);
 }
 
 /* Draw hook of frame kind 8: three fan quads (fmGslContDrawGouraudQuad) then the textured panel in one piece or in three
- * pieces for tall frames; the panel calls FUN_003b4e90, which is empty in retail. */
+ * pieces for tall frames; the panel calls fmGslContDrawTexturedPieceNoop, which is empty in retail. */
+// Provisional name: role read from the body and callers (Draw hook of frame kind 8 (textured panel with gradient quads)), no retail string names it, never executed in the 96 traced runs
 // FUN_003AC350
-void FUN_003ac350(ItfMesFrameTask* frame, s32 mode)
+void itfPnlDrawTextured(ItfMesFrameTask* frame, s32 mode)
 {
     static s32 textureTop[4] = {0x10, 0x10, 0x7d0, 0x168};
     static s32 textureSeam[4] = {0x10, 0x168, 0x7d0, 0x169};
@@ -1543,20 +1556,21 @@ void FUN_003ac350(ItfMesFrameTask* frame, s32 mode)
         bounds[1] = frame->rect[1];
         bounds[2] = frame->rect[2];
         bounds[3] = upper;
-        FUN_003b4e90(bounds, textureTop, frame->rgba, frame->color, body->texture, 0, mode);
+        fmGslContDrawTexturedPieceNoop(bounds, textureTop, frame->rgba, frame->color, body->texture, 0, mode);
         bounds[1] = upper;
         bounds[3] = lower;
-        FUN_003b4e90(bounds, textureSeam, frame->rgba, frame->color, body->texture, 0, mode);
+        fmGslContDrawTexturedPieceNoop(bounds, textureSeam, frame->rgba, frame->color, body->texture, 0, mode);
         bounds[1] = lower;
         bounds[3] = frame->rect[3];
-        FUN_003b4e90(bounds, textureBottom, frame->rgba, frame->color, body->texture, 0, mode);
+        fmGslContDrawTexturedPieceNoop(bounds, textureBottom, frame->rgba, frame->color, body->texture, 0, mode);
     } else {
-        FUN_003b4e90(frame->rect, textureWhole, frame->rgba, frame->color, body->texture, 0, mode);
+        fmGslContDrawTexturedPieceNoop(frame->rect, textureWhole, frame->rgba, frame->color, body->texture, 0, mode);
     }
 }
 
+// Provisional name: role read from the body and callers (Draw hook of frame kind 9 (shade behind a type-3 choice list)), no retail string names it, never executed in the 96 traced runs
 // FUN_003AC500
-void FUN_003ac500(ItfMesFrameTask *frame, s32 mode)
+void itfPnlDrawChoiceShade(ItfMesFrameTask *frame, s32 mode)
 {
   static ItfMesRgba shade = {30, 30, 30, 128};
   int alphaScaled;
@@ -1577,7 +1591,7 @@ void FUN_003ac500(ItfMesFrameTask *frame, s32 mode)
   rect[2] = frame->rect[2];
   rect[3] = frame->rect[3];
 
-  FUN_003b4d10(rect, &shade, frame->color, 0x240, mode);
+  fmGslContDrawFadeBars(rect, &shade, frame->color, 0x240, mode);
 }
 
 // FUN_003AC590
@@ -1755,8 +1769,9 @@ s32 itfMesCmdNoop0e(u32 arg, ItfMesCmdCtx* ctx)
     return 0;
 }
 
+// Provisional name: tag 0x0f is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), no message of the disc carries it (the lane's scan found 0 rows), so the in-game effect is not witnessed
 // FUN_003ACA50
-s32 FUN_003aca50(u32 arg, ItfMesCmdCtx* ctx)
+s32 itfMesCmdNewLine(u32 arg, ItfMesCmdCtx* ctx)
 {
     if ((gFrFontGlyphFlags & FRFONT_GLYPH_NEWLINE_CHARS) == 0) {
         frFontContextNewLine(ctx);
@@ -1788,8 +1803,9 @@ u32 FUN_003acab0(u32 arg, ItfMesCmdCtx* ctx)
     return result;
 }
 
+// Provisional name: tag 0x12 is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), no message of the disc carries it (the lane's scan found 0 rows), so the in-game effect is not witnessed
 // FUN_003ACB10
-s32 FUN_003acb10(u32 arg, ItfMesCmdCtx* ctx)
+s32 itfMesCmdSetRevealSpeedAndStep(u32 arg, ItfMesCmdCtx* ctx)
 {
     u8* data;
 
@@ -1852,7 +1868,7 @@ s32 itfMesCmdPlayVoice(u32 arg, ItfMesCmdCtx* ctx)
     if ((gFrFontGlyphFlags & FRFONT_GLYPH_NO_VOICE) != 0) {
         return 0;
     }
-    func_0010a2e0(2, 2, packed);
+    H_Snd_StartAfsTrack(2, 2, packed);
     return 0;
 }
 
@@ -1874,13 +1890,14 @@ u32 itfMesCmdPlayVoiceBank(u32 unused, ItfMesCmdCtx *ctx)
     if ((gFrFontGlyphFlags & FRFONT_GLYPH_NO_VOICE) != 0) {
         return 0;
     }
-    func_0010a2e0(first, 2, second);
+    H_Snd_StartAfsTrack(first, 2, second);
     return 0;
 }
 #pragma pop
 
+// Provisional name: tag 0x4a is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), no message of the disc carries it (the lane's scan found 0 rows), so the in-game effect is not witnessed
 // FUN_003ACF80
-u32 FUN_003acf80(u32 arg, ItfMesCmdCtx* ctx)
+u32 itfMesCmdPlayVoiceUnconditional(u32 arg, ItfMesCmdCtx* ctx)
 {
     u32 packed;
 
@@ -1888,14 +1905,15 @@ u32 FUN_003acf80(u32 arg, ItfMesCmdCtx* ctx)
     if (datGetFlag(FLG_OPT_VOICE) == 0) {
         return 0;
     }
-    func_0010a2e0(2, 2, packed);
+    H_Snd_StartAfsTrack(2, 2, packed);
     return 0;
 }
-/* measured: FUN_003ad030 nd 110 -> 0 with independent argument decodes. */
+/* measured: itfMesCmdPlayVoiceBankUnconditional nd 110 -> 0 with independent argument decodes. */
 #pragma push
 #pragma opt_common_subs off
+// Provisional name: tag 0x4b is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), the in-game effect (plays voice clip (bank, id) at once while the text is built) is read from the body, not seen
 // FUN_003AD030
-u32 FUN_003ad030(u32 unused, ItfMesCmdCtx *ctx)
+u32 itfMesCmdPlayVoiceBankUnconditional(u32 unused, ItfMesCmdCtx *ctx)
 {
     u32 first;
     u32 second;
@@ -1906,7 +1924,7 @@ u32 FUN_003ad030(u32 unused, ItfMesCmdCtx *ctx)
     if (datGetFlag(FLG_OPT_VOICE) == 0) {
         return 0;
     }
-    func_0010a2e0(first, 2, second);
+    H_Snd_StartAfsTrack(first, 2, second);
     return 0;
 }
 #pragma pop
@@ -1923,8 +1941,9 @@ s32 itfMesCmdWaitFrames(u32 value, ItfMesCmdCtx* ctx)
     return 0;
 }
 
+// Provisional name: tag 0x15 is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), the in-game effect (wait for the voice clip to end, then N frames (a fixed 35 ...) is read from the body, not seen
 // FUN_003AD1B0
-u32 FUN_003ad1b0(u32 value, ItfMesCmdCtx* ctx)
+u32 itfMesCmdWaitVoiceEnd(u32 value, ItfMesCmdCtx* ctx)
 {
     // b210 floor: swapping the integer operand order fixed the independent load
     // order; only commutative addu orientation remains (ours 21186200; retail 21184300).
@@ -1943,8 +1962,9 @@ u32 FUN_003ad1b0(u32 value, ItfMesCmdCtx* ctx)
     return 0;
 }
 
+// Provisional name: tag 0x16 is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), no message of the disc carries it (the lane's scan found 0 rows), so the in-game effect is not witnessed
 // FUN_003AD2A0
-s32 FUN_003ad2a0(u32 arg, ItfMesCmdCtx* ctx)
+s32 itfMesCmdStoreTwoArguments(u32 arg, ItfMesCmdCtx* ctx)
 {
     // Retail 0x003ad2a0-0x003ad354
     u8* data;
@@ -1964,8 +1984,9 @@ s32 FUN_003ad360(u32 pending, ItfMesCmdCtx* ctx)
     return 0;
 }
 
+// Provisional name: tag 0x18 is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), no message of the disc carries it (the lane's scan found 0 rows), so the in-game effect is not witnessed
 // FUN_003AD380
-s32 FUN_003ad380(u32 arg, ItfMesCmdCtx* ctx)
+s32 itfMesCmdPauseFrames(u32 arg, ItfMesCmdCtx* ctx)
 {
     // Retail 0x003ad380-0x003ad3f0
     if (itfMesCmdArg(itfMesCmdData(ctx)) != 0) {
@@ -1983,7 +2004,7 @@ u32 itfMesInsertItemWithIcon(u32 itemId, u32 rank, u32 unused, ItfMesCmdCtx* ctx
     u8 saved = ctx->palette;
     const DatWeaponRecord* weapon;
     u32 flags;
-    char prefix[8];  // Glyph prefix buffer, as in FUN_003ad640.
+    char prefix[8];  // Glyph prefix buffer, as in itfMesCmdInsertVariableWithIcon.
 
     ctx->palette = 3;
     switch (datGetItemCategory(itemId)) {
@@ -2036,8 +2057,9 @@ u32 itfMesInsertItemWithIcon(u32 itemId, u32 rank, u32 unused, ItfMesCmdCtx* ctx
     return 0;
 }
 
+// Provisional name: tag 0x19 is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), the in-game effect (inserts message variable N with the item icon in palette 3) is read from the body, not seen
 // FUN_003AD640
-u32 FUN_003ad640(u32 arg, ItfMesCmdCtx* ctx)
+u32 itfMesCmdInsertVariableWithIcon(u32 arg, ItfMesCmdCtx* ctx)
 {
     // measured: the fixed message buffer cuts nd157 to nd1; lint: allow S003
     u16 index;
@@ -2062,10 +2084,11 @@ u32 FUN_003ad640(u32 arg, ItfMesCmdCtx* ctx)
 
 /* The command reloads both stream fields for each argument (opt_common_subs off: nd 136 -> 0). */
 #pragma push
-/* Removing this loses FUN_003AD740 (MATCH nd0 -> MISMATCH nd136) - measured. */
+/* Removing this loses itfMesCmdInsertItemFromVariables (MATCH nd0 -> MISMATCH nd136) - measured. */
 #pragma opt_common_subs off
+// Provisional name: tag 0x1a is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), the in-game effect (inserts the item (icon and name) whose id and rank are held ...) is read from the body, not seen
 // FUN_003AD740
-s32 FUN_003ad740(u32 owner, ItfMesCmdCtx* ctx)
+s32 itfMesCmdInsertItemFromVariables(u32 owner, ItfMesCmdCtx* ctx)
 {
     u16 variantIndex;
     u16 nameIndex;
@@ -2091,8 +2114,9 @@ s32 FUN_003ad740(u32 owner, ItfMesCmdCtx* ctx)
 }
 #pragma pop
 
+// Provisional name: tag 0x1b is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), no message of the disc carries it (the lane's scan found 0 rows), so the in-game effect is not witnessed
 // FUN_003AD860
-s32 FUN_003ad860(u32 arg, ItfMesCmdCtx* ctx)
+s32 itfMesCmdInsertVariableHighlighted(u32 arg, ItfMesCmdCtx* ctx)
 {
     u16 index;
     u8 saved;
@@ -2108,8 +2132,9 @@ s32 FUN_003ad860(u32 arg, ItfMesCmdCtx* ctx)
     return 0;
 }
 
+// Provisional name: tag 0x1c is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), no message of the disc carries it (the lane's scan found 0 rows), so the in-game effect is not witnessed
 // FUN_003AD930
-s32 FUN_003ad930(u32 arg, ItfMesCmdCtx* ctx)
+s32 itfMesCmdInsertVariableHighlightedAlt(u32 arg, ItfMesCmdCtx* ctx)
 {
     u16 index;
     u8 saved;
@@ -2128,8 +2153,9 @@ s32 FUN_003ad930(u32 arg, ItfMesCmdCtx* ctx)
 
 /* Message tag 0x1d: inserts an item's name behind the item icon glyph 0x83d5 (the icon itfMesInsertItemWithIcon
  * uses for item category 4), in palette 3. */
+// Provisional name: tag 0x1d is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), the in-game effect (inserts an item's name with the consumable icon in palette 3) is read from the body, not seen
 // FUN_003ADA00
-u32 FUN_003ada00(u32 unused, ItfMesCmdCtx* ctx)
+u32 itfMesCmdInsertItemName(u32 unused, ItfMesCmdCtx* ctx)
 {
     char control[8];
     u8 low;
@@ -2162,8 +2188,9 @@ u32 FUN_003ada00(u32 unused, ItfMesCmdCtx* ctx)
     return 0;
 }
 
+// Provisional name: tag 0x1e is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), no message of the disc carries it (the lane's scan found 0 rows), so the in-game effect is not witnessed
 // FUN_003ADB00
-s32 FUN_003adb00(u32 value, ItfMesCmdCtx* ctx)
+s32 itfMesCmdInsertItemByCategory(u32 value, ItfMesCmdCtx* ctx)
 {
     u16 nameId = itfMesCmdArg(itfMesCmdData(ctx));
     itfMesInsertItemWithIcon(nameId, 2, value, ctx);
@@ -2173,10 +2200,11 @@ s32 FUN_003adb00(u32 value, ItfMesCmdCtx* ctx)
 
 /* The command reloads both stream fields for each argument (opt_common_subs off: nd 227 -> 0). */
 #pragma push
-/* Removing this loses FUN_003ADB80 (MATCH nd0 -> MISMATCH nd227) - measured. */
+/* Removing this loses itfMesCmdRequestBust (MATCH nd0 -> MISMATCH nd227) - measured. */
 #pragma opt_common_subs off
+// Provisional name: tag 0x1f is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), the in-game effect (requests a character bust display (type, entry, layer, mode)) is read from the body, not seen
 // FUN_003ADB80
-u32 FUN_003adb80(u32 unused, ItfMesCmdCtx* ctx)
+u32 itfMesCmdRequestBust(u32 unused, ItfMesCmdCtx* ctx)
 {
     u32 type;
     u32 entry;
@@ -2200,8 +2228,9 @@ u32 FUN_003adb80(u32 unused, ItfMesCmdCtx* ctx)
 }
 #pragma pop
 
+// Provisional name: tag 0x20 is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), the in-game effect (closes all displayed busts) is read from the body, not seen
 // FUN_003ADD00
-u32 FUN_003add00(void)
+u32 itfMesCmdCloseBusts(void)
 {
   fclBankManagerCloseAll();
   return 0;
@@ -2213,11 +2242,12 @@ u32 itfMesCmdNoop21(void)
   return 0;
 }
 
-/* measured: FUN_003add40 nd 151 -> 0 with separate argument decodes. */
+/* measured: itfMesCmdRequestBustPlain nd 151 -> 0 with separate argument decodes. */
 #pragma push
 #pragma opt_common_subs off
+// Provisional name: tag 0x22 is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), no message of the disc carries it (the lane's scan found 0 rows), so the in-game effect is not witnessed
 // FUN_003ADD40
-u32 FUN_003add40(u32 unused, ItfMesCmdCtx* ctx)
+u32 itfMesCmdRequestBustPlain(u32 unused, ItfMesCmdCtx* ctx)
 {
     u32 type;
     u32 entry;
@@ -2275,8 +2305,9 @@ u32 itfMesCmdNoop27(void)
   return 0;
 }
 
+// Provisional name: tag 0x28 is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), no message of the disc carries it (the lane's scan found 0 rows), so the in-game effect is not witnessed
 // FUN_003ADF70
-s32 FUN_003adf70(u32 arg, ItfMesCmdCtx* ctx)
+s32 itfMesCmdAddSocialLinkExp(u32 arg, ItfMesCmdCtx* ctx)
 {
     u32 value;
     s32 id;
@@ -2288,6 +2319,8 @@ s32 FUN_003adf70(u32 arg, ItfMesCmdCtx* ctx)
     return 0;
 }
 
+/* Message tag handler: add social link exp for the active link (as itfMesCmdAddSocialLinkExp) and play the link-up
+ * sound. */
 // FUN_003AE000
 u32 itfMesCmdAddSocialLinkExpWithSound(u32 unused, ItfMesCmdCtx *ctx)
 {
@@ -2375,8 +2408,9 @@ s32 itfMesCmdClearFlag(u32 unused, ItfMesCmdCtx* ctx)
 }
 #pragma pop
 
+// Provisional name: tag 0x2c is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), no message of the disc carries it (the lane's scan found 0 rows), so the in-game effect is not witnessed
 // FUN_003AE360
-u32 FUN_003ae360(u32 unused, ItfMesCmdCtx* ctx)
+u32 itfMesCmdInsertFarewell(u32 unused, ItfMesCmdCtx* ctx)
 {
     u32 greetingId;
     const char** row;

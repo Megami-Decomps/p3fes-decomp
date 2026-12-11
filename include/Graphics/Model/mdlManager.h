@@ -107,7 +107,7 @@ typedef enum MdlRmdChunk
     MDL_RMD_CHUNK_ANIMATION = 0x1b,               /* a hierarchical animation clip -> anim table entry (RtAnimAnimationStreamRead) */
     MDL_RMD_CHUNK_PI_TEXTURE_DICTIONARY = 0x23,   /* Provisional name: "PI" (platform independent) is read from the vendor callee RtPITexDictionaryStreamRead. RtPITexDictionaryStreamRead (platform-independent texture dictionary) */
     MDL_RMD_CHUNK_UV_ANIM_DICTIONARY = 0x2b,      /* the 'UVAnim' dictionary (the descriptor DAT_0077e4e0 holds that string and 0x2b) */
-    MDL_RMD_CHUNK_EMPTY_CLIP = 0xf0f00001,        /* installs the DAT_009571d0 placeholder clip in the current entry */
+    MDL_RMD_CHUNK_EMPTY_CLIP = 0xf0f00001,        /* installs the gMdlPlaceholderAnimClip placeholder clip in the current entry */
     MDL_RMD_CHUNK_NEXT_SLOT = 0xf0f00002,         /* stream->layer++, index = 0 */
     MDL_RMD_CHUNK_CLONE_CLIP = 0xf0f00003,        /* the entry copies clip / material track / UV track / effect list of the entry named by a u16 */
     MDL_RMD_CHUNK_NEXT_ENTRY = 0xf0f00004,        /* stream->index++ */
@@ -139,7 +139,7 @@ typedef struct MdlAnimEntryTable
 {
     MdlAnimEntry* entries; // 0x00
     u16 count;             // 0x04
-    u16 refCount;          // 0x06. Reference count: mdlCreateAnimEntryTable sets 1, mdlCopy adds one, func_003132c0 / mdlReleaseAnimEntryTable subtract one and release the table at 0
+    u16 refCount;          // 0x06. Reference count: mdlCreateAnimEntryTable sets 1, mdlCopy adds one, mdlAnimSlotRelease / mdlReleaseAnimEntryTable subtract one and release the table at 0
     u8 unkData[0x08];
 } MdlAnimEntryTable;
 
@@ -199,7 +199,7 @@ typedef struct MdlLookAt
     RtQuat targetRot;   // 0x20
     RwV3d targetScale;  // 0x30
     RwV3d targetPos;    // 0x3c
-    void (*loopCallback)(s32 arg); // 0x48. Called by the slot's animation loop callback (func_00313090)
+    void (*loopCallback)(s32 arg); // 0x48. Called by the slot's animation loop callback (mdlAnimSlotLoopCallback)
     s32 loopCallbackArg; // 0x4c
 } MdlLookAt;
 
@@ -381,10 +381,10 @@ struct Model
 extern f32 gFrameDuration;
 
 /* Placeholder clip an animation table entry holds when its animation is loaded but empty. */
-extern RtAnimAnimation DAT_009571d0;
+extern RtAnimAnimation gMdlPlaceholderAnimClip;
 
 /* Clip of animation `id` of `table`. The id is held wide and narrowed to s16 at every use: retail sign-extends it
- * (dsll32/dsra32 16) before each compare and subscript of these tests (func_00313090, func_00313490). */
+ * (dsll32/dsra32 16) before each compare and subscript of these tests (mdlAnimSlotLoopCallback, mdlAnimSlotUpdate). */
 #define MDL_ANIM_CLIP(table, id) ((table)->entries[(s16)(id)].rtAnim)
 
 /* Animation `id` lies inside `table`. */
@@ -393,11 +393,11 @@ extern RtAnimAnimation DAT_009571d0;
 /* Animation `id` of `table` exists and holds a real clip. */
 #define MDL_ANIM_HAS_CLIP(table, id)                                                      \
     ((table) != NULL && (table)->count > (s16)(id) && MDL_ANIM_CLIP(table, id) != NULL && \
-     MDL_ANIM_CLIP(table, id) != &DAT_009571d0)
+     MDL_ANIM_CLIP(table, id) != &gMdlPlaceholderAnimClip)
 
 /* Animation `id` of `table` exists and holds the placeholder clip. */
 #define MDL_ANIM_IS_PLACEHOLDER(table, id) \
-    ((table) != NULL && (table)->count > (s16)(id) && MDL_ANIM_CLIP(table, id) == &DAT_009571d0)
+    ((table) != NULL && (table)->count > (s16)(id) && MDL_ANIM_CLIP(table, id) == &gMdlPlaceholderAnimClip)
 
 Model* mdlInit(u16 type, u16 id);
 Model* mdlSearch(u16 type, u16 id, u16 flags);
@@ -406,7 +406,7 @@ Model* mdlCreateFromPath(u16 type, u16 id, const char* path, u32 readMode);
 Model* mdlCreateFromRmdMemory(u16 type, u16 id, void* rmdMemory, u32 rmdSize, u32 readMode);
 Model* mdlCreateAndResolvePath(u16 type, u16 id, u32 readMode);
 u32 mdlStreamRead(Model* mdl);
-u32 func_0031be80(Model* mdl);
+u32 mdlFileAttachWeaponsForPcModel(Model* mdl);
 void mdlCopy(const Model* src, Model* dst);
 Model* mdlClone(const Model* mdl);
 void mdlDestroy(Model* mdl);
@@ -414,13 +414,13 @@ void mdlUpdate(Model* mdl);
 void mdlDraw(Model* mdl);
 void mdlTransform(Model* mdl, RwMatrix* matrix, RwOpCombineType combineOp);
 void mdlSetEffectLayer(Model* mdl, u16 mode);
-u32 mdl00319770(Model* mdl, u16 wpnIdx);
+u32 mdlAttachedWpnIsLoaded(Model* mdl, u16 wpnIdx);
 
 u32 mdlAnimSet(Model* mdl, u16 slotIdx, s16 id, u16 blendFrameCount, u16 flags);
 s16 mdlAnimGetId(Model* mdl, u16 slotIdx);
-u32 mdlAnim003185b0(const Model* mdl, u16 slotIdx);
+u32 mdlAnimSlotHasData(const Model* mdl, u16 slotIdx);
 u32 mdlAnimHasEntry(Model* mdl, u16 slotIdx, s16 id);
-void mdlAnim00318770(Model* mdl, u16 slotIdx, f32 frame);
+void mdlAnimSetFrame(Model* mdl, u16 slotIdx, f32 frame);
 f32 mdlAnimGetDurationInFrame(Model* mdl, u16 slotIdx);
 f32 mdlAnimGetDurationInFrameById(Model* mdl, u16 slotIdx, s16 animId);
 f32 mdlAnimGetCurrentFrame(Model* mdl, u16 slotIdx);
@@ -440,7 +440,7 @@ void mdlEnableFullShadow(Model* mdl);
 void mdlDisableFullShadow(Model* mdl);
 void mdlSetSpecialTransparency(Model* mdl);
 void mdlClearSpecialTransparency(Model* mdl);
-void FUN_0031f6d0(MdlCueOwner* owner, u16 a, u16 b, u16 c);
+void mdlCueOwnerStartStream(MdlCueOwner* owner, u16 a, u16 b, u16 c);
 
 void mdlLookAtSetBlendRotFactor(Model* mdl, f32 blendRotFactor);
 void mdlLookAtSetMaxAngles(Model* mdl, f32 maxPitchAngle, f32 maxYawAngle);
@@ -451,20 +451,20 @@ void mdlLookAtDisableTarget(Model* mdl);
 u32 mdlLookAtIsActive(Model* mdl);
 void mdlLookAtSetFlags(Model* mdl, u16 flags);
 u16 mdlLookAtGetFlags(Model* mdl);
-void mdl003191b0(Model* mdl);
+void mdlLookAtRequestSnap(Model* mdl);
 void mdlLookAtSetTargetScale(Model* mdl, const RwV3d* scale);
-void func_00319390(Model* mdl, u16 wpnIdx, u16 type, u16 id, void* rmdMemory, u32 rmdSize, u32 readMode);
-void func_003192a0(Model* parent, u16 slotIdx, u16 type, u16 id, const char* path, u32 readMode);
+void mdlCreateAttachedWpnFromRmdMemory(Model* mdl, u16 wpnIdx, u16 type, u16 id, void* rmdMemory, u32 rmdSize, u32 readMode);
+void mdlCreateAttachedWpnFromPath(Model* parent, u16 slotIdx, u16 type, u16 id, const char* path, u32 readMode);
 // Assembly-only. Retail callers: a0 the model, a1/a2/a3 the narrowed slot, type and id, t0 the read mode.
-void func_00319490(Model* mdl, u16 wpnIdx, u16 type, u16 id, u32 readMode);
-void mdl003196d0(Model* mdl, u16 wpnIdx, s32 value);
-void func_003195f0(Model* mdl, u16 wpnIdx, Model* src);
+void mdlCreateAttachedWpn(Model* mdl, u16 wpnIdx, u16 type, u16 id, u32 readMode);
+void mdlAttachedWpnSetHelperId(Model* mdl, u16 wpnIdx, s32 value);
+void mdlCreateAttachedWpnFromModel(Model* mdl, u16 wpnIdx, Model* src);
 void mdlDestroyAttachedWpn(Model* mdl, u16 wpnIdx);
 void mdlUpdateModelMatrix(Model* model);
 u32 mdlAnimEntryIsPlaceholder(Model* mdl, u16 slotIdx, s16 id);
 void mdlDraw(Model* mdl);
 
-u32 func_00318b90(Model* mdl);
+u32 mdlUpdatePoseMatrices(Model* mdl);
 
 u32 mdlGetHelperCount(Model* mdl);
 

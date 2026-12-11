@@ -23,7 +23,7 @@ static inline f32 MaestroBig2_mulFirst(f32 left, f32 right)
     return right * left;
 }
 
-extern void func_0034fd70(FadeDayEpl* epl, s32 layer);
+extern void mdlEffectFlushInLayer(FadeDayEpl* epl, s32 layer);
 
 static s16 sFadeType;                  // 007cdf08
 static s16 sFadeCounter;               // 007cdf04
@@ -132,7 +132,7 @@ void H_Fade_Anim()
                     sMaestroOutTask = H_Maestro_CreateTask(NULL, 0x18b5, "camp/fade/if_move_4a.anm");
                     break;
             }
-            H_Maestro_00111f20(sMaestroOutTask, 1);
+            H_Maestro_SetHoldAtEnd(sMaestroOutTask, 1);
             sFadeState = HFADE_STATE_MAESTROOUT;
             // fallthrough
 
@@ -145,7 +145,7 @@ void H_Fade_Anim()
             break;
 
         case HFADE_STATE_OUT:
-            if (H_Maestro_00111cb0(sMaestroOutTask))
+            if (H_Maestro_IsAnimationFinished(sMaestroOutTask))
             {
                 sFadeState = HFADE_STATE_HOLD;
                 if (sMaestroOutTask != NULL)
@@ -475,7 +475,7 @@ static void H_Fade_Day()
         case HFADE_STATE_HOLD:
             if (sFadeDayEpl == NULL)
             {
-                sFadeDayEpl = FUN_0034fcd0(H_Cdvd_CacheFindFile("camp/camp/I_25.EPL", &fileSizeOut));
+                sFadeDayEpl = mdlEffectCreateFromResource(H_Cdvd_CacheFindFile("camp/camp/I_25.EPL", &fileSizeOut));
                 sFadeDayEplAlphaFrame = 0;
             }
 
@@ -483,8 +483,8 @@ static void H_Fade_Day()
             origin.y = 0.0f;
             origin.x = 0.0f;
             mdlEffectSetChildPositionVec(sFadeDayEpl, &origin.x);
-            FUN_0034ff70(sFadeDayEpl, 1.0f);
-            FUN_0034fd30(sFadeDayEpl);
+            mdlEffectSetUniformScale(sFadeDayEpl, 1.0f);
+            mdlEffectCommitAndAdvance(sFadeDayEpl);
 
             eplColor.r = 255;
             eplColor.g = 255;
@@ -499,7 +499,7 @@ static void H_Fade_Day()
                 eplColor.a = (u8)((sFadeDayEplAlphaFrame * 255) / 100);
             }
             mdlEffectSetPackedColor(sFadeDayEpl, &eplColor);
-            func_0034fd70(sFadeDayEpl, 7);
+            mdlEffectFlushInLayer(sFadeDayEpl, 7);
             sFadeCounter = sFadeDuration;
             break;
 
@@ -519,7 +519,7 @@ static void H_Fade_Day()
             sFadeCounter = sFadeDuration;
             if (sFadeDayEpl == NULL)
             {
-                sFadeDayEpl = FUN_0034fcd0(H_Cdvd_CacheFindFile("camp/camp/I_25.EPL", &fileSizeIn));
+                sFadeDayEpl = mdlEffectCreateFromResource(H_Cdvd_CacheFindFile("camp/camp/I_25.EPL", &fileSizeIn));
                 sFadeDayEplAlphaFrame = 0;
             }
 
@@ -527,9 +527,9 @@ static void H_Fade_Day()
             origin.y = 0.0f;
             origin.x = 0.0f;
             mdlEffectSetChildPositionVec(sFadeDayEpl, &origin.x);
-            FUN_0034ff70(sFadeDayEpl, 1.0f);
-            FUN_0034fd30(sFadeDayEpl);
-            func_0034fd70(sFadeDayEpl, 7);
+            mdlEffectSetUniformScale(sFadeDayEpl, 1.0f);
+            mdlEffectCommitAndAdvance(sFadeDayEpl);
+            mdlEffectFlushInLayer(sFadeDayEpl, 7);
 
             if (sFadeDayTmx != NULL)
             {
@@ -547,7 +547,7 @@ static void H_Fade_Day()
             sFadeCounter--;
             if (sFadeCounter == 0)
             {
-                FUN_0034fcf0(sFadeDayEpl);
+                mdlEffectDestroy(sFadeDayEpl);
                 sFadeDayEpl = NULL;
                 sFadeActive = false;
 
@@ -563,8 +563,8 @@ static void H_Fade_Day()
                 origin.y = 0.0f;
                 origin.x = 0.0f;
                 mdlEffectSetChildPositionVec(sFadeDayEpl, &origin.x);
-                FUN_0034ff70(sFadeDayEpl, 1.0f);
-                FUN_0034fd30(sFadeDayEpl);
+                mdlEffectSetUniformScale(sFadeDayEpl, 1.0f);
+                mdlEffectCommitAndAdvance(sFadeDayEpl);
                 drawDayTexture = true;
             }
             break;
@@ -574,9 +574,9 @@ static void H_Fade_Day()
             origin.y = 0.0f;
             origin.x = 0.0f;
             mdlEffectSetChildPositionVec(sFadeDayEpl, &origin.x);
-            FUN_0034ff70(sFadeDayEpl, 1.0f);
-            FUN_0034fd30(sFadeDayEpl);
-            func_0034fd70(sFadeDayEpl, 7);
+            mdlEffectSetUniformScale(sFadeDayEpl, 1.0f);
+            mdlEffectCommitAndAdvance(sFadeDayEpl);
+            mdlEffectFlushInLayer(sFadeDayEpl, 7);
 
             sFadeDayTmx = hsfdAsyncTakeResult(sFadeDayTmxRequest, &resourceReady, 0);
             if (resourceReady == 0)
@@ -658,7 +658,7 @@ static void H_Fade_Day()
         halfTravel = travel / 2;
         left = -halfTravel;
         top = (-96 - halfTravel);
-        func_001140d0(99.0f, packedColor, (f32)left, (f32)top, travel + 640, travel + 640, sFadeDayTmx);
+        H_Maestro_DrawTexturedRect(99.0f, packedColor, (f32)left, (f32)top, travel + 640, travel + 640, sFadeDayTmx);
     }
     }
 }

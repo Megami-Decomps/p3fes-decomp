@@ -1424,7 +1424,7 @@ u32 FldRc_FinishModelLoad(FldrcRes* resource)
                 if (cdvd != NULL) {
                     void** effect = &resource->models[j].effect;
                     RwMatrix* matrix;
-                    *effect = FUN_0034fcd0(cdvd->fileMemory);
+                    *effect = mdlEffectCreateFromResource(cdvd->fileMemory);
                     matrix = RwFrameGetLTM(resource->models[j].frame);
                     mdlEffectSetChildPositionVec(*effect, &matrix->pos.x);
                     H_Cdvd_Destroy(*source);
@@ -1435,7 +1435,7 @@ u32 FldRc_FinishModelLoad(FldrcRes* resource)
                 if (*source != NULL) {
                     void** effect = &resource->models[j].effect;
                     RwMatrix* matrix;
-                    *effect = FUN_0034fcd0(*source);
+                    *effect = mdlEffectCreateFromResource(*source);
                     matrix = RwFrameGetLTM(resource->models[j].frame);
                     mdlEffectSetChildPositionVec(*effect, &matrix->pos.x);
                     *source = NULL;
@@ -1504,7 +1504,7 @@ void FldRc_Destroy(FldrcRes* resource)
         }
         else if (resource->models[secondIndex].type == 1)
         {
-            FUN_0034fcf0(resource->models[secondIndex].effect);
+            mdlEffectDestroy(resource->models[secondIndex].effect);
         }
     }
     if (resource->curve != 0)
@@ -2021,7 +2021,7 @@ FldrcRes* FldRc_CloneRoom(FldrcRes* resource, const RwV3d* position, u16 directi
         if (resource->models[j].type == 0 || resource->models[j].type == 2) {
             copy->models[j].mdl = mdlClone(resource->models[j].mdl);
         } else if (resource->models[j].type == 1) {
-            copy->models[j].effect = FUN_0034fd50(resource->models[j].effect);
+            copy->models[j].effect = mdlEffectClone(resource->models[j].effect);
         }
     }
     copy->colorA = resource->colorA;

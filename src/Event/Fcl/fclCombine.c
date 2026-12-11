@@ -68,7 +68,7 @@ u32 fclCmbEffGetModelTask(KwlnTask *task);
 void* nmSeqNodeGetWork(NmNode* node);
 void* nmSeqGetExtra();
 
-void FUN_003c6f50(NmContext* ctx);
+void nmCmdListRequestCloseAndFinish(NmContext* ctx);
 
 
 
@@ -517,7 +517,7 @@ s32 fclCombineRootListPollCancel(FclListRef* list)
         nmListSetCursor(ctx, &ctx->list, value);
         fclCombineRootListFadeOutCard(item, 0, 1);
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
-        FUN_003c6f50(ctx);
+        nmCmdListRequestCloseAndFinish(ctx);
         return 1;
     }
     return 0;
@@ -535,7 +535,7 @@ void fclCombineRootListClose(FclListRef* list)
     }
     task = item->list;
     nmCmdListRequestClose(task);
-    FUN_003c6f50(task);
+    nmCmdListRequestCloseAndFinish(task);
 }
 
 /* measured: 003D32E0 nd 311 -> 0; stage the choice byte address separately from its load. */
@@ -582,7 +582,7 @@ u32 fclCombineRootListNodeInit(NmContext *unused, NmNode *node)
     }
     {
         FclCombineMain *bank = nmSeqGetExtra(gFclCombineContext);
-        FUN_003c4df0(list, &list->list, bank->selectedSpreadEntry - 1);
+        nmListSelectNodeByIndex(list, &list->list, bank->selectedSpreadEntry - 1);
     }
     nmCmdListRequestOpen(list);
     nmCmdListSetPosition(list, 0x40, 0x20);
@@ -639,7 +639,7 @@ NmCallback fclCombineRootListNodeUpdate(NmContext* ctx, NmNode* node)
         break;
     case NMCMD_UPDATE_CLOSED:
         nmCmdListRequestClose(item);
-        FUN_003c6f50(item);
+        nmCmdListRequestCloseAndFinish(item);
         break;
     }
     if (nmCmdListGetMovedDown(item) != 0 || nmCmdListGetMovedUp(item) != 0) {
@@ -1385,7 +1385,7 @@ NmCallback fclCombineHelpNodeUpdate(NmContext *context, NmNode *node)
             fclRowMenuPlayTopicSelectedPanels(work->task);
         } else if (nmCmdListIsCancelled(owner) != 0) {
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
-            FUN_003c6f50(owner);
+            nmCmdListRequestCloseAndFinish(owner);
             work->flags = 2;
             fclRowMenuPlayHelpLeavePanels(work->task);
         }

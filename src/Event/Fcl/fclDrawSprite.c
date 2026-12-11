@@ -139,7 +139,7 @@ void fclDrawSpriteDrawNumberGlyph(s32 x, s32 y, f32 depth, u32 color, s32 palett
     MaestroBlobNode* maestro;
     MaestroRenderNode* sprite;
 
-    maestro = H_Maestro_001120a0(maestroIds[paletteIndex]);
+    maestro = H_Maestro_GetCampFontSpritePack(maestroIds[paletteIndex]);
     if (paletteIndex == 3 || paletteIndex == 4) {
         spriteId += 0xb;
     }
@@ -613,7 +613,7 @@ u32 FUN_0040fb90(FclShopBgManager *unused, FclShopBgLayer *row, const FclShopBgE
 
 
 
-void H_Maestro_00111c50(KwlnTask* hmaestroTask);
+void H_Maestro_Rewind(KwlnTask* hmaestroTask);
 
 /* FUSION_EXACT_PROTOS */
 
@@ -890,9 +890,9 @@ u32 fclShopBgSetupMaestroRow(FclShopBgManager* work, FclShopBgLayer* row)
     }
     if (H_Maestro_FinishedInit(group->task) != 0) {
         H_Maestro_SetShouldLoop(group->task, 0);
-        func_00111f10(group->task, 0);
-        H_Maestro_00111f20(group->task, 1);
-        func_00111ca0(group->task, 1);
+        H_Maestro_SetNoDeltaTime(group->task, 0);
+        H_Maestro_SetHoldAtEnd(group->task, 1);
+        H_Maestro_SetRewindAtEnd(group->task, 1);
         flags = row->def->flags;
         if ((flags & 1) != 0)
         {
@@ -902,15 +902,15 @@ u32 fclShopBgSetupMaestroRow(FclShopBgManager* work, FclShopBgLayer* row)
             }
             if ((flags & 4) != 0)
             {
-                func_00111f10(group->task, 1);
+                H_Maestro_SetNoDeltaTime(group->task, 1);
             }
             if ((flags & 8) != 0)
             {
-                H_Maestro_00111f20(group->task, 0);
+                H_Maestro_SetHoldAtEnd(group->task, 0);
             }
             if ((flags & 0x10) != 0)
             {
-                func_00111ca0(group->task, 0);
+                H_Maestro_SetRewindAtEnd(group->task, 0);
             }
         }
         ready = 1;

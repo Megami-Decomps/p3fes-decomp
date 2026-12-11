@@ -18,9 +18,9 @@ typedef struct CampPersonaDrawParams
 } CampPersonaDrawParams;
 
 void h_campStatusDrawPersona(CampVec2 position, CampVec2 otherPosition, f32 depth,
-                  void* persona, s32 mode, s32 frame, s32 fade);
-void h_campStatusDrawPersonaLevel(CampVec2 position, f32 depth, void* persona, s32 fade);
-void h_campStatusDrawPersonaNameAndRing(CampVec2 position, f32 depth, void* persona, s32 fade);
+                  DatPersonaWork* persona, s32 mode, s32 frame, s32 fade);
+void h_campStatusDrawPersonaLevel(CampVec2 position, f32 depth, DatPersonaWork* persona, s32 fade);
+void h_campStatusDrawPersonaNameAndRing(CampVec2 position, f32 depth, DatPersonaWork* persona, s32 fade);
 void h_campStatusDrawPersonaTransition(CampVec2 position, f32 depth, DatPersonaWork* persona,
                   s32 animationFrame);
 void* h_campStatusUpdatePcStatusPartsTask(KwlnTask* task);

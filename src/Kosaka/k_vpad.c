@@ -119,7 +119,6 @@ static const u16 sQuadTriangleIndices[6] = // 006844e8
     0, 2, 1, 1, 2, 3,
 };
 #define FIELD_RUNTIME_ALLOCATOR RwCalloc
-#define FIELD_RUNTIME_PRIMARY_ALLOCATOR RwMalloc
 extern u16 K_FldShadow_GetRenderTexMode(KwlnTask* renderTexTask);
 extern f32 K_FldShadow_GetRingRadius(KwlnTask* renderTexTask);
 extern void MT_Scene_DestroyRes(u16 resourceId);
@@ -131,7 +130,7 @@ extern void brpPersonaUpdate(void);
 extern void brpParamUpdate(void);
 extern void func_00275a90(void);
 extern void brpPersonaOpen(struct KwlnTask *statusTask, u16 personaId);
-extern void func_00276ba0(void);
+extern void brpPersonaSetStateBit2(void);
 extern void func_00276d90(void);
 extern void brpSeqStartLevelUpMessage(void);
 extern void func_00277070(void);
@@ -2649,99 +2648,6 @@ f32 K_SceneDraw_DepthToViewZ(u32 depth)
            (negativeMaximum * secondPlane -
             (value - 65535.0f) * (secondPlane - firstPlane));
 }
-
-/* Allocates the sampled path storage of one trail: three vector arrays and a matrix in one block, with columnCount /
- * rowCount, colour 0xffffffff and flags 3. */
-// FUN_001E7CE0
-RuntimePathWork* func_001e7ce0(u32 columns, u32 rows)
-{
-    RuntimePathWork* work;
-    u8* block;
-    u8* cursor;
-    u32 firstSize;
-    u32 secondSize;
-    u32 size;
-
-    firstSize = columns * 0x18;
-    secondSize = (columns + 1) * 0x0c;
-    size = (rows + 1) * 0x24;
-    size += firstSize;
-    size += secondSize;
-    block = (u8*)FIELD_RUNTIME_PRIMARY_ALLOCATOR(size, 0x40000);
-    work = (RuntimePathWork*)block;
-
-    cursor = block + sizeof(RuntimePathWork);
-    work->firstVectors = (RwV3d*)cursor;
-    cursor += firstSize;
-    work->secondVectors = (RwV3d*)cursor;
-    cursor += secondSize;
-    work->thirdVectors = (RwV3d*)cursor;
-
-    work->matrix = RwMatrixCreate();
-    work->flags = 0;
-    work->reserved = 0;
-    work->columnCount = columns;
-    work->rowCount = rows;
-    work->color[0] = 0xff;
-    work->color[1] = 0xff;
-    work->color[2] = 0xff;
-    work->color[3] = 0xff;
-    work->flags |= 1;
-    work->flags |= 2;
-    return work;
-}
-
-// FUN_001E7DE0
-void func_001e7de0(RuntimePathWork* work)
-{
-    RwMatrixDestroy(work->matrix);
-    RwFree(work);
-}
-
-/* Measured: preserve the sum before the scale load and fused accumulation (nd 43 -> 0). */
-#pragma push
-#pragma opt_propagation off
-// FUN_001E7E30
-f32 Vpad_GetSegmentLength(const RuntimeDistanceWork* work, s32 index)
-{
-    s32 firstIndex;
-    s32 nextIndex;
-    RwV3d delta;
-    f32 total;
-    f32 result;
-    f32 length;
-    RuntimeDistanceConfig* config;
-    f32 sum;
-
-    firstIndex = effAfterHistoryIndex((const RuntimeWork*)work, index);
-    nextIndex = effAfterHistoryIndex((const RuntimeWork*)work, index + 1);
-    total = 0.0f;
-
-    delta.x = work->firstVectors[nextIndex].x -
-              work->firstVectors[firstIndex].x;
-    delta.y = work->firstVectors[nextIndex].y -
-              work->firstVectors[firstIndex].y;
-    delta.z = work->firstVectors[nextIndex].z -
-              work->firstVectors[firstIndex].z;
-    total += RwV3dLength(&delta);
-
-    delta.x = work->secondVectors[nextIndex].x -
-              work->secondVectors[firstIndex].x;
-    delta.y = work->secondVectors[nextIndex].y -
-              work->secondVectors[firstIndex].y;
-    delta.z = work->secondVectors[nextIndex].z -
-              work->secondVectors[firstIndex].z;
-    length = RwV3dLength(&delta);
-    sum = total + length;
-    /* Retail starts the scaled sum at zero (ADDA.S), then accumulates with MADD.S. */
-    result = 0.0f;
-    config = work->config[0];
-    result += sum * config->scale;
-    return result;
-}
-#pragma pop
-#pragma opt_propagation reset
-
 
 // FUN_001ED080. Initialize the field interpolation target.
 void func_001ed080(f32 value, RuntimeWork* work)

@@ -3340,9 +3340,9 @@ void evtUnitUpdateMotionChange(u32 frame, Resrc* resource, EvtNode* node, EvtEve
     } else if (RESRC_GET_TYPE(resource->resTypeId) == RESRC_TYPE_MODELNPC) {
         mdl = ((ResrcModelNpc*)resource)->mdl;
     }
-    if (mdl != NULL && mdlAnim003185b0(mdl, 0) != 0) {
+    if (mdl != NULL && mdlAnimSlotHasData(mdl, 0) != 0) {
         for (index = 0; index < 4; index++) {
-            if (mdlAnim003185b0(mdl, index) == 0) {
+            if (mdlAnimSlotHasData(mdl, index) == 0) {
                 continue;
             }
             child = evtUnitFindMotionChild(work, node, frame, index);
@@ -6954,7 +6954,7 @@ void* evtEventViewerProcessSceneRead(KwlnTask* task)
         break;
     case 8:
         for (res = MT_Scene_GetResListHead(3); res != NULL; res = res->next) {
-            func_0031be80(((ResrcModelNpc*)res)->mdl);
+            mdlFileAttachWeaponsForPcModel(((ResrcModelNpc*)res)->mdl);
         }
         work->slots.load.state = 9;
     case 9:
@@ -7487,10 +7487,10 @@ void evtMainReleaseEvent(EvtEventWork* work)
         FUN_005225a8("fade clear \n");
     }
 
-    FUN_0035ae50();
-    FUN_0035ae60();
-    FUN_0035ae70();
-    FUN_0035ae80();
+    dds3NoopHook1();
+    dds3NoopHook2();
+    dds3NoopHook3();
+    dds3NoopHook4();
 
     while (work->nodeList != NULL) {
         node = work->nodeList;

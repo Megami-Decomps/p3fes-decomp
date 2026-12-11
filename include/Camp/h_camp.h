@@ -132,13 +132,13 @@ typedef struct CampEquipmentWork
 } CampEquipmentWork;
 typedef char CampEquipmentWorkSize[(sizeof(CampEquipmentWork) == 0x2d70) ? 1 : -1];
 
-void FUN_0013d1a0(CampPair position, f32 depth, CampEquipmentWork* work, s32 fade);
-void FUN_0013fca0(CampPair position, f32 depth, CampEquipmentWork* work, s32 fade);
-void FUN_00169110(s16 sourceId, CampPair position, CampEquipmentWork* work, s32 fade);
-void FUN_001691F0(s16 sourceId, CampPair position, CampEquipmentWork* primary, CampEquipmentWork* other, s32 fade);
+void h_campTradeDrawEquipmentRows(CampPair position, f32 depth, CampEquipmentWork* work, s32 fade);
+void h_campTradeDrawEquipmentDetail(CampPair position, f32 depth, CampEquipmentWork* work, s32 fade);
+void h_campTradeDrawEquipmentList(s16 sourceId, CampPair position, CampEquipmentWork* work, s32 fade);
+void h_campTradeDrawEquipmentSwap(s16 sourceId, CampPair position, CampEquipmentWork* primary, CampEquipmentWork* other, s32 fade);
 
 /* The camp menu pages: CampMenuWork::page (the current page; 0 while the camp is closed) and the `command` argument of
- * h_campRequestRootMenuTransition / h_campRequestMenuTransition / FUN_00122710, which the page tasks pass when they open or
+ * h_campRequestRootMenuTransition / h_campRequestPcKaniTransition / h_campRequestPersonaKaniTransition, which the page tasks pass when they open or
  * leave a page. h_campRequestRootMenuTransition keys its transition animation on the (target page, current page) pair, and every
  * pair of exactly these ids names one animation file (camp/status/anm/if_c_sta01.anm, if_c_sta07, if_c_per01 / per02, i_c_com01 /
  * com02, i_c_ite01..08, if_c_skl01 / skl02, if_c_equ01 / equ02, if_c_sys01); w5rev-camp checked the 17 ids against the dispatch table.
@@ -190,9 +190,9 @@ typedef struct CampPanelTransitionWork
     s16 drawId;                // 0x14
 } CampPanelTransitionWork;
 
-const char* h_camp_getAcademicLevelString(s16 idx);
-const char* h_camp_getCharmLevelString(s16 idx);
-const char* h_camp_getCourageLevelString(s16 idx);
+const char* h_campGetAcademicLevelString(s16 idx);
+const char* h_campGetCharmLevelString(s16 idx);
+const char* h_campGetCourageLevelString(s16 idx);
 
 void* h_campUpdateTask(KwlnTask* task);
 void h_campDestroyTask(KwlnTask* task);
@@ -264,7 +264,7 @@ void h_campUpdatePersonaMainAnimation(KwlnTask* task);
 void h_campUpdatePersonaDetailAnimation(KwlnTask* task);
 void h_campUpdatePersonaBlend(KwlnTask* task);
 void h_campUpdateSystemMainAnimation(KwlnTask* task);
-u32 h_campRequestMenuTransition(KwlnTask* task, u32 command);
+u32 h_campRequestPcKaniTransition(KwlnTask* task, u32 command);
 void* h_campUpdatePanelTransition(KwlnTask* task);
 void h_campSystemDestroyFrStatusRootTask(KwlnTask* task);
 

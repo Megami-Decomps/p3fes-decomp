@@ -50,7 +50,7 @@ typedef struct MaestroAnimationRecord
     Rt2dAnimProps properties;        // 0x20
 } MaestroAnimationRecord;
 
-extern void H_Maestro_00111c50(KwlnTask* hmaestroTask);
+extern void H_Maestro_Rewind(KwlnTask* hmaestroTask);
 extern void* func_004aa410(RwCamera* camera);
 extern void func_004a9d80(RwV2d* param_1, RwV2d* param_2, RwV2d* param_3);
 extern void* func_004a9bf0();
@@ -108,8 +108,8 @@ typedef struct MaestroStreamWork
     KwlnTask* resourceTask;
     s32 frameIndex;
     s32 recordCount;
-    s32 complete;
-    s32 stopAtFrame;
+    s32 holdReached;                // set when frameIndex reaches archiveHeader.stopFrame while the hold is not released; the player then waits
+    s32 holdReleased;               // nonzero: the hold at stopFrame is released (H_Maestro_ReleaseCutInHold)
     void* stream;
     HCdvd* cdvd;
     MaestroStreamArchiveHeader archiveHeader;
@@ -193,7 +193,7 @@ extern void func_004a6200(void* resource, const f32* uv0, const f32* uv1, const 
 extern void func_004ac120(void* resource, f32* output);
 extern u32 func_004ac390(void* resource);
 extern void uttmxDrawCutInFrame(KwlnTask* task);
-extern void* D_00833a40[];
+extern void* gCampFontSpritePacks[];
 /* 0x2a bytes. Per-effect header at the start of each effect archive file. */
 /* H_Maestro_UpdatePerEfect0DrawTask and H_Maestro_UpdatePerEfect1DrawTask
  * park at READY when their cut-in players are loaded; their start APIs set START. */
@@ -220,7 +220,7 @@ typedef struct MaestroSceneWork
     s32 requestEnd;                 // 0x78
     s32 ending;                     // 0x7c
     HCdvd archive[3];               // 0x80 embedded archives, fileMemory released with FUN_00102870
-    void* tail[2];                  // 0xaac released with FUN_0034fcf0
+    void* tail[2];                  // 0xaac released with mdlEffectDestroy
 } MaestroSceneWork;
 typedef struct MaestroPartWork
 {
@@ -235,7 +235,7 @@ typedef struct MaestroPartWork
     u8 reserved30[0x34];
     s32 frame;                      // 0x64
     s32 unk_68;                     // 0x68
-    s32 unk_6c;                     // 0x6c
+    s32 endRequested;               // 0x6c. 1 once the btlVoice end request arrived (H_Maestro_RequestEndPerEfect1); state 5 then releases the cut-in hold
     HCdvd archive[2];               // 0x70 embedded archives, fileMemory released with H_Cdvd_CacheRemove
     MaestroBlobNode* overlay;                  // 0x738
 } MaestroPartWork;
@@ -244,7 +244,7 @@ typedef struct MaestroBlobTaskWork
     s32 state;                      // 0x00
     s32 frame;                      // 0x04
     u8 reserved08[4];
-    u32 unk_0c;                     // 0x0c
+    u32 endRequested;               // 0x0c. 1 once the end was requested (H_Maestro_RequestEndMarkSprDraw); state 3 then starts the fade-out
     void* blob;                     // 0x10
     GsTransition transition;        // 0x14
 } MaestroBlobTaskWork;
@@ -278,7 +278,7 @@ extern void func_004ab200(void* image, f32 x, f32 y);
 extern void func_004ab2c0(void* image, f32 x, f32 y);
 extern void func_004ab410(void* image, f32 x0, f32 y0, f32 x1, f32 y1,
                           f32 x2, f32 y2);
-extern void func_00110650(void* view, s32 from, s32 to);
+extern void uttmxFitUvToBounds(void* view, s32 from, s32 to);
 #define HSFD_ENTRY_COUNT 256
 #define HSFD_QUEUE_COUNT 1
 #define HSFD_DECODE_SLOTS 6
@@ -296,7 +296,7 @@ static s32 sSfdResumePending;
 static s32 sSfdResumeThreadId;
 extern void* RwStreamOpen(s32 source, s32 mode, void* stream);
 
-extern void func_00117470(KwlnTask* task);
+extern void H_Maestro_RequestEndMarkSprDraw(KwlnTask* task);
 
 
 
@@ -324,7 +324,7 @@ extern void func_00117470(KwlnTask* task);
 /* Decode a version-2 TMX0 buffer into a newly created image, converting its palette and pixel data.
  * Return NULL if the header or pixel format is unsupported. Indexed TMX palettes have four- or
  * eight-bit image depth. */
-/* Removing this worsens func_00111500 (nd2 -> nd4); loses func_00111580 (MATCH nd0 -> MISMATCH nd4) - measured W161. */
+/* Removing this worsens H_Maestro_ReleaseCutInHold (nd2 -> nd4); loses H_Maestro_SetCutInPosition (MATCH nd0 -> MISMATCH nd4) - measured W161. */
 #pragma opt_loop_invariants off
 #pragma opt_loop_invariants on
 #pragma opt_loop_invariants off
@@ -551,6 +551,9 @@ static const char sMaestroStreamDebug[] __attribute__((section(".sdata"))) = "%s
  * lifetimes nd 61 -> 0 reuses the loop counter across slot and coordinate setup. */
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Update of the "H_CutInPlayer" task: state machine that requests the cut-in archive, loads each resource through
+ * hsfdAsyncRequest, creates the draw child, starts it, plays the sound cues of the pack and advances one frame per
+ * call until the records end. */
 // FUN_001107D0
 void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task)
 {
@@ -635,7 +638,7 @@ void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task)
         child = work->resourceTask->workData;
         child->position = work->position;
         for (i = 0; i < 2; i++) {
-            func_001105d0(work->resourceTask, i, work->resources[i]);
+            uttmxSetCutInRuntimeResource(work->resourceTask, i, work->resources[i]);
         }
         for (i = 0; i < 3; i++) {
             s16 slot;
@@ -683,9 +686,9 @@ void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task)
     case MAESTRO_STREAM_PLAYING: {
         MaestroResourceWork* child = work->resourceTask->workData;
         child->position = work->position;
-        if (work->stopAtFrame == 0 && work->archiveHeader.stopFrame != 0 &&
+        if (work->holdReleased == 0 && work->archiveHeader.stopFrame != 0 &&
             work->frameIndex == work->archiveHeader.stopFrame) {
-            work->complete = 1;
+            work->holdReached = 1;
         } else {
             work->frameIndex++;
             uttmxAdvanceCutInFrame(work->resourceTask);
@@ -704,8 +707,10 @@ void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task)
 #pragma pop
 #pragma opt_loop_invariants off
 
+/* Destroy callback of the H_CutInPlayer task: releases the loading stream / archive request, the 40 resource textures
+ * and the work. */
 // FUN_00110E70 MATCHING
-void func_00110e70(KwlnTask* task)
+void H_Maestro_DestroyCutInPlayerTask(KwlnTask* task)
 {
     MaestroStreamWork* work;
     s32 i;
@@ -743,8 +748,10 @@ void func_00110e70(KwlnTask* task)
     RwFree(work);
 }
 
+/* Create a cut-in player for the field cut-in pack cutin/shape/cNN_AXBB.cpk named by the four dimension halves; falls
+ * back to c01_1100.cpk when the pack is not in the table. */
 // FUN_00110F80
-KwlnTask* func_00110f80(KwlnTask* parent, MaestroStreamDimensions dimensions)
+KwlnTask* H_Maestro_CreateCutInPlayerTask(KwlnTask* parent, MaestroStreamDimensions dimensions)
 {
     s32 i;
     KwlnTask* task;
@@ -757,7 +764,7 @@ KwlnTask* func_00110f80(KwlnTask* parent, MaestroStreamDimensions dimensions)
         return NULL;
     }
 
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106F, "H_CutInPlayer", H_Maestro_UpdateCutInPlayerTask, func_00110e70, work);
+    task = kwlnTaskCreateWithAutoPriority(parent, 0x106F, "H_CutInPlayer", H_Maestro_UpdateCutInPlayerTask, H_Maestro_DestroyCutInPlayerTask, work);
     if (task == NULL)
     {
         return NULL;
@@ -788,7 +795,7 @@ KwlnTask* func_00110f80(KwlnTask* parent, MaestroStreamDimensions dimensions)
 }
 
 // FUN_00111150
-KwlnTask* func_00111150(KwlnTask* parent, MaestroStreamDimensions dimensions)
+KwlnTask* H_Maestro_CreateBattleCutInPlayerTask(KwlnTask* parent, MaestroStreamDimensions dimensions)
 {
     KwlnTask* task;
     MaestroStreamWork* work;
@@ -799,7 +806,7 @@ KwlnTask* func_00111150(KwlnTask* parent, MaestroStreamDimensions dimensions)
         return NULL;
     }
 
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106F, "H_CutInPlayer", H_Maestro_UpdateCutInPlayerTask, func_00110e70, work);
+    task = kwlnTaskCreateWithAutoPriority(parent, 0x106F, "H_CutInPlayer", H_Maestro_UpdateCutInPlayerTask, H_Maestro_DestroyCutInPlayerTask, work);
     if (task == NULL)
     {
         return NULL;
@@ -813,7 +820,7 @@ KwlnTask* func_00111150(KwlnTask* parent, MaestroStreamDimensions dimensions)
 }
 
 // FUN_00111260
-KwlnTask* func_00111260(KwlnTask* parent, MaestroStreamDimensions dimensions, void* archive)
+KwlnTask* H_Maestro_CreateBattleCutInPlayerTaskFromArchive(KwlnTask* parent, MaestroStreamDimensions dimensions, HCdvd* archive)
 {
     KwlnTask* task;
     MaestroStreamWork* work;
@@ -824,7 +831,7 @@ KwlnTask* func_00111260(KwlnTask* parent, MaestroStreamDimensions dimensions, vo
         return NULL;
     }
 
-    task = kwlnTaskCreateWithAutoPriority(parent, 0x106F, "H_CutInPlayer", H_Maestro_UpdateCutInPlayerTask, func_00110e70, work);
+    task = kwlnTaskCreateWithAutoPriority(parent, 0x106F, "H_CutInPlayer", H_Maestro_UpdateCutInPlayerTask, H_Maestro_DestroyCutInPlayerTask, work);
     if (task == NULL)
     {
         return NULL;
@@ -833,13 +840,14 @@ KwlnTask* func_00111260(KwlnTask* parent, MaestroStreamDimensions dimensions, vo
     *(MaestroStreamDimensions*)work->dimensions = dimensions;
     sprintf(work->path, "battle/cutin/c%02d_%d%x%02d.cpk", work->dimensions[0], work->dimensions[1], work->dimensions[2], work->dimensions[3]);
     strcpy(work->basePath, D_005D6B50);
-    work->cdvd = (HCdvd*)archive;
+    work->cdvd = archive;
     work->useCdvd = false;
     return task;
 }
 
+/* Create a battle cut-in player over an opened archive with an explicit task priority (also used for its draw child). */
 // FUN_00111380
-KwlnTask* func_00111380(KwlnTask* parent, u32 priority, MaestroStreamDimensions dimensions, void* archive)
+KwlnTask* H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(KwlnTask* parent, u32 priority, MaestroStreamDimensions dimensions, void* archive)
 {
     KwlnTask* task;
     MaestroStreamWork* work;
@@ -850,7 +858,7 @@ KwlnTask* func_00111380(KwlnTask* parent, u32 priority, MaestroStreamDimensions 
         return NULL;
     }
 
-    task = kwlnTaskCreate(parent, "H_CutInPlayer", priority, H_Maestro_UpdateCutInPlayerTask, func_00110e70, work);
+    task = kwlnTaskCreate(parent, "H_CutInPlayer", priority, H_Maestro_UpdateCutInPlayerTask, H_Maestro_DestroyCutInPlayerTask, work);
     if (task == NULL)
     {
         return NULL;
@@ -869,7 +877,7 @@ KwlnTask* func_00111380(KwlnTask* parent, u32 priority, MaestroStreamDimensions 
 
 
 // FUN_001114B0
-u32 func_001114b0(KwlnTask* task)
+u32 H_Maestro_IsCutInLoaded(KwlnTask* task)
 {
     MaestroStreamWork* work;
 
@@ -887,24 +895,24 @@ u32 func_001114b0(KwlnTask* task)
 /* Returns the value it stores: retail materializes the 1 in $v0, the return
  * register, rather than reusing the dead argument register $a0. Every void
  * form colours it $a0 (nd2 floor); the result is discarded at the call site. */
-s32 func_00111500(KwlnTask* task)
+s32 H_Maestro_ReleaseCutInHold(KwlnTask* task)
 {
     MaestroStreamWork* work;
     s32 value;
     work = (MaestroStreamWork*)task->workData;
     value = 1;
-    work->stopAtFrame = value;
-    work->complete = 0;
+    work->holdReleased = value;
+    work->holdReached = 0;
     return value;
 }
 // FUN_00111520
-void func_00111520(KwlnTask* task, s16 count)
+void H_Maestro_SetCutInHoldFrame(KwlnTask* task, s16 count)
 {
     ((MaestroStreamWork*)task->workData)->archiveHeader.stopFrame = count;
 }
 
 // FUN_00111530
-u32 func_00111530(KwlnTask* task)
+u32 H_Maestro_StartCutIn(KwlnTask* task)
 {
     MaestroStreamWork* work;
 
@@ -919,13 +927,13 @@ u32 func_00111530(KwlnTask* task)
 }
 
 // FUN_00111570
-void func_00111570(KwlnTask* task, u32 value)
+void H_Maestro_SetCutInRenderFlags(KwlnTask* task, u32 value)
 {
     ((MaestroStreamWork*)task->workData)->renderFlags = value;
 }
 
 // FUN_00111580
-void func_00111580(KwlnTask* task, RwV2d position)
+void H_Maestro_SetCutInPosition(KwlnTask* task, RwV2d position)
 {
     MaestroStreamWork* work;
 
@@ -934,7 +942,7 @@ void func_00111580(KwlnTask* task, RwV2d position)
 }
 
 // FUN_001115B0
-void func_001115b0(KwlnTask* task)
+void H_Maestro_RequestCutInDrawCancel(KwlnTask* task)
 {
     MaestroStreamWork* work;
 
@@ -946,7 +954,7 @@ void func_001115b0(KwlnTask* task)
 }
 
 // FUN_001115E0
-void func_001115e0(KwlnTask* task)
+void H_Maestro_DrawCutInFrame(KwlnTask* task)
 {
     MaestroStreamWork* work;
 
@@ -959,6 +967,9 @@ void func_001115e0(KwlnTask* task)
 
 static f32 sMaestroFarClipScale = 1.01f;
 
+/* Update of the "H_DrawMaestro" task: state machine over the file request, RW stream open, Maestro creation and scene
+ * setup; in the draw state steps the animation and draws it with the 2D camera at near plane 50; stops, holds or
+ * rewinds at the end. */
 // FUN_00111610
 void* H_Maestro_UpdateTask(KwlnTask* hmaestroTask)
 {
@@ -1062,7 +1073,7 @@ void* H_Maestro_UpdateTask(KwlnTask* hmaestroTask)
                 func_004b5000(work->maestro, delta);
             } else {
                 func_004b5000(work->maestro, 0.0f);
-                if (work->unk_120 == 0) {
+                if (work->holdAtEnd == 0) {
                     finished = true;
                 }
             }
@@ -1094,9 +1105,9 @@ void* H_Maestro_UpdateTask(KwlnTask* hmaestroTask)
 
         if (finished != 0)
         {
-            if (work->unk_124 != 0)
+            if (work->rewindAtEnd != 0)
             {
-                H_Maestro_00111c50(hmaestroTask);
+                H_Maestro_Rewind(hmaestroTask);
             } else {
                 RwCameraEndUpdate(kwlnGetMainCamera());
                 RwCameraSetNearClipPlane(kwlnGetMainCamera(), savedNearPlane);
@@ -1115,7 +1126,7 @@ void* H_Maestro_UpdateTask(KwlnTask* hmaestroTask)
 }
 
 // FUN_00111c50
-void H_Maestro_00111c50(KwlnTask* hmaestroTask)
+void H_Maestro_Rewind(KwlnTask* hmaestroTask)
 {
     HMaestro* work;
     MaestroAnimationRecord* anim;
@@ -1137,9 +1148,9 @@ void H_Maestro_00111c50(KwlnTask* hmaestroTask)
  * 4276/4704 bytes (90.9%); the remaining deficit is in the color path at
  * 0x07ac-0x0c54 and extension store/call layout at 0x0c54-0x1224. */
 // FUN_00111CA0
-void func_00111ca0(KwlnTask* task, u32 value)
+void H_Maestro_SetRewindAtEnd(KwlnTask* task, u32 value)
 {
-    ((HMaestro*)task->workData)->unk_124 = value;
+    ((HMaestro*)task->workData)->rewindAtEnd = value;
 }
 
 /* The following helpers are the pre-Camp Maestro immediate-mode renderer.  The
@@ -1149,12 +1160,12 @@ void func_00111ca0(KwlnTask* task, u32 value)
 
 
 
-// Same reconstruction pattern as func_001140d0 below: retail inlines the
+// Same reconstruction pattern as H_Maestro_DrawTexturedRect below: retail inlines the
 // state-set calls and per-vertex doubled-alpha color loop rather than
 // delegating to Maestro_SetPrimitiveStates/DrawQuad/NearReciprocal.
 /* Scoped loop-invariant pragma measured W330: without nd438, with nd434 (obj 808/848). */
 // FUN_00111cb0
-u32 H_Maestro_00111cb0(KwlnTask* hmaestroTask)
+u32 H_Maestro_IsAnimationFinished(KwlnTask* hmaestroTask)
 {
     HMaestro* work;
     MaestroAnimationRecord* anim;
@@ -1199,6 +1210,7 @@ void H_Maestro_DestroyTask(KwlnTask* hmaestroTask)
 
     RwFree(work);
 }
+/* Create a "H_DrawMaestro" task playing the Maestro animation file `path` at the given priority. */
 // FUN_00111dd0
 KwlnTask* H_Maestro_CreateTask(KwlnTask* parent, u32 priority, const char* path)
 {
@@ -1261,21 +1273,23 @@ void H_Maestro_SetShouldLoop(KwlnTask* hmaestroTask, u32 shouldLoop)
 
 
 // FUN_00111F10
-void func_00111f10(KwlnTask* task, u32 noDeltaTime)
+void H_Maestro_SetNoDeltaTime(KwlnTask* task, u32 noDeltaTime)
 {
     ((HMaestro*)task->workData)->noDeltaTime = noDeltaTime;
 }
 #pragma opt_loop_invariants reset
 // FUN_00111f20
-void H_Maestro_00111f20(KwlnTask* hmaestroTask, u32 value)
+void H_Maestro_SetHoldAtEnd(KwlnTask* hmaestroTask, u32 value)
 {
-    ((HMaestro*)hmaestroTask->workData)->unk_120 = value;
+    ((HMaestro*)hmaestroTask->workData)->holdAtEnd = value;
 }
 // FUN_00111F30
-u32 H_Maestro_00111f30(s16* state)
+u32 campD8IsSpritePackLoaded(s16* state)
 {
     return *state == CAMPD8_PACK_LOADED;
 }
+/* Boot: request camp/font/i_font01a.spr, i_font02a.spr and i_font02b.spr, load them as sprite packs and spin until
+ * all three are loaded. */
 // FUN_00111F50
 void H_Maestro_LoadCampFontSprites(void)
 {
@@ -1288,15 +1302,15 @@ void H_Maestro_LoadCampFontSprites(void)
     H_Cdvd_ReadSync(requests[1]);
     H_Cdvd_ReadSync(requests[2]);
 
-    D_00833a40[0] = func_00112370("camp/font/i_font01a.spr");
-    D_00833a40[1] = func_00112370("camp/font/i_font02a.spr");
-    D_00833a40[2] = func_00112370("camp/font/i_font02b.spr");
+    gCampFontSpritePacks[0] = campD8LoadSpritePack("camp/font/i_font01a.spr");
+    gCampFontSpritePacks[1] = campD8LoadSpritePack("camp/font/i_font02a.spr");
+    gCampFontSpritePacks[2] = campD8LoadSpritePack("camp/font/i_font02b.spr");
     for (;;)
     {
-        func_001120c0();
-        if (((MaestroBlobNode*)D_00833a40[0])->state == CAMPD8_PACK_LOADED &&
-            ((MaestroBlobNode*)D_00833a40[1])->state == CAMPD8_PACK_LOADED &&
-            ((MaestroBlobNode*)D_00833a40[2])->state == CAMPD8_PACK_LOADED)
+        campD8UpdateSpritePacks();
+        if (((MaestroBlobNode*)gCampFontSpritePacks[0])->state == CAMPD8_PACK_LOADED &&
+            ((MaestroBlobNode*)gCampFontSpritePacks[1])->state == CAMPD8_PACK_LOADED &&
+            ((MaestroBlobNode*)gCampFontSpritePacks[2])->state == CAMPD8_PACK_LOADED)
         {
             break;
         }
@@ -1307,30 +1321,30 @@ void H_Maestro_LoadCampFontSprites(void)
     H_Cdvd_Destroy(requests[2]);
 }
 // FUN_001120a0
-void* H_Maestro_001120a0(s32 font)
+void* H_Maestro_GetCampFontSpritePack(s32 font)
 {
-    return D_00833a40[font];
+    return gCampFontSpritePacks[font];
 }
-extern MaestroBlobNode* DAT_007cdf40;
+extern MaestroBlobNode* gCampD8SpritePackList;
 
 // FUN_001120C0
-void func_001120c0(void)
+void campD8UpdateSpritePacks(void)
 {
     MaestroBlobNode* node;
 
-    node = DAT_007cdf40;
+    node = gCampD8SpritePackList;
     for (;;)
     {
         if (node == NULL)
         {
             break;
         }
-        func_00112110(node);
+        campD8UpdateSpritePack(node);
         node = node->next;
     }
 }
 // FUN_00112110
-void func_00112110(void* blob)
+void campD8UpdateSpritePack(void* blob)
 {
     MaestroBlobNode* node;
     RwRaster** slot;
@@ -1424,8 +1438,9 @@ void func_00112110(void* blob)
     }
 }
 
+/* Queue a sprite pack (.spr file) for loading and return its node. */
 // FUN_00112370
-void* func_00112370(const char* path)
+void* campD8LoadSpritePack(const char* path)
 {
     MaestroBlobNode* node;
     MaestroBlobNode* tail;
@@ -1434,10 +1449,10 @@ void* func_00112370(const char* path)
     node = (MaestroBlobNode*)RwCalloc(1, sizeof(MaestroBlobNode), 0x40000);
     node->state = CAMPD8_PACK_REQUEST;
     strcpy(node->path, path);
-    tail = DAT_007cdf40;
+    tail = gCampD8SpritePackList;
     if (tail == NULL)
     {
-        DAT_007cdf40 = node;
+        gCampD8SpritePackList = node;
     }
     else
     {
@@ -1455,8 +1470,9 @@ void* func_00112370(const char* path)
     }
     return node;
 }
+/* Queue a sprite pack that is already in memory and return its node. */
 // FUN_00112420
-void* func_00112420(void* source)
+void* campD8LoadSpritePackFromMemory(void* source)
 {
     MaestroBlobNode* node;
     MaestroBlobNode* tail;
@@ -1465,10 +1481,10 @@ void* func_00112420(void* source)
     node = (MaestroBlobNode*)RwCalloc(1, sizeof(MaestroBlobNode), 0x40000);
     node->state = CAMPD8_PACK_READ_HEADER;
     node->source = (u8*)source;
-    tail = DAT_007cdf40;
+    tail = gCampD8SpritePackList;
     if (tail == NULL)
     {
-        DAT_007cdf40 = node;
+        gCampD8SpritePackList = node;
     }
     else
     {
@@ -1486,8 +1502,9 @@ void* func_00112420(void* source)
     }
     return node;
 }
+/* Free a sprite pack: unlink it, destroy its rasters, file request and output records. */
 // FUN_001124B0
-void func_001124b0(void* node)
+void campD8FreeSpritePack(void* node)
 {
     MaestroBlobNode* spritePack = (MaestroBlobNode*)node;
     s32 i;
@@ -1496,12 +1513,12 @@ void func_001124b0(void* node)
     {
         if (spritePack->next == NULL)
         {
-            DAT_007cdf40 = NULL;
+            gCampD8SpritePackList = NULL;
         }
         else
         {
-            DAT_007cdf40 = spritePack->next;
-            DAT_007cdf40->prev = NULL;
+            gCampD8SpritePackList = spritePack->next;
+            gCampD8SpritePackList->prev = NULL;
             spritePack->next->prev = NULL;
         }
     }
@@ -1536,7 +1553,7 @@ void func_001124b0(void* node)
     RwFree(node);
 }
 // FUN_001125D0
-void func_001125d0(void)
+void campD8DrawLiveSprites(void)
 {
     MaestroRenderNode* node;
 
@@ -1560,7 +1577,7 @@ void func_001125d0(void)
     }
 }
 // FUN_001126B0
-f32 func_001126b0(MaestroRenderNode* sample)
+f32 campD8GetSpriteWidth(MaestroRenderNode* sample)
 {
     u32 value;
 
@@ -1577,7 +1594,7 @@ f32 func_001126b0(MaestroRenderNode* sample)
 }
 
 // FUN_00112740
-f32 func_00112740(MaestroRenderNode* sample)
+f32 campD8GetSpriteHeight(MaestroRenderNode* sample)
 {
     u32 value;
 
@@ -1597,6 +1614,9 @@ f32 func_00112740(MaestroRenderNode* sample)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Draw (or set up for drawing) one sprite node: apply the render states when asked, build the quad from the pack's
+ * output record (size, pivot, scale, rotation by angle), set UVs, colour and alpha loss / cutoff, flips, extra width
+ * / height and submit it with RwIm2D. */
 // FUN_001127D0
 void campD8SetSprite(MaestroRenderNode* node, u32 setStates)
 {
@@ -2050,8 +2070,10 @@ void campD8SetSprite(MaestroRenderNode* node, u32 setStates)
 /* W419 mask-then-shift color extraction probe for both 00113A30/00113D80 worsened nd434,obj808 to nd549,obj816; reverted. */
 /* W420 mixed int/float parameter order: nd434,obj808/window848 (rate 0.537129) -> nd424,obj808/window848 (rate 0.524752); retained. */
 
+/* Draw a solid RGBA rectangle with immediate-mode 2D. */
+// Provisional name: the verb / noun is the lane's reading of the body and the task callers (Draw a solid RGBA rectangle with immediate-mode 2D)
 // FUN_00113A30
-void func_00113a30(f32 depth, u32 color, f32 x, f32 y, s32 width, s32 height)
+void H_Maestro_DrawFilledRect(f32 depth, u32 color, f32 x, f32 y, s32 width, s32 height)
 {
     RwIm2DVertex vertices[4];
     f32 corners[4][2];
@@ -2116,12 +2138,12 @@ void func_00113a30(f32 depth, u32 color, f32 x, f32 y, s32 width, s32 height)
 
 #pragma opt_loop_invariants off
 
-// Same reconstruction pattern as func_001140d0 below.
+// Same reconstruction pattern as H_Maestro_DrawTexturedRect below.
 /* Scoped loop-invariant pragma measured W330: without nd438, with nd434 (obj 808/848). */
 #pragma opt_loop_invariants on
 /* W420 mixed int/float parameter order: nd434,obj808/window848 (rate 0.537129) -> nd424,obj808/window848 (rate 0.524752); retained. */
 // FUN_00113D80
-void func_00113d80(f32 depth, u32 color, f32 x, f32 y, s32 width, s32 height)
+void H_Maestro_DrawFilledRectAdditive(f32 depth, u32 color, f32 x, f32 y, s32 width, s32 height)
 {
     RwIm2DVertex vertices[4];
     f32 corners[4][2];
@@ -2189,21 +2211,23 @@ void func_00113d80(f32 depth, u32 color, f32 x, f32 y, s32 width, s32 height)
  * W414 signature contract: the true EE declaration order for both helpers is
  * (f32 depth, u32 color, f32 x, f32 y, s32 width, s32 height, texture).
  * Corrected declarations/call sites across all touched files:
- *   src/h_maestro.c: func_001140d0 and func_00114af0 definitions.
- *   src/datCalendar.c: func_001140d0 extern plus six calls each in
+ *   src/h_maestro.c: H_Maestro_DrawTexturedRect and H_Maestro_DrawTexturedRectWithRaster definitions.
+ *   src/datCalendar.c: H_Maestro_DrawTexturedRect extern plus six calls each in
  *       h_permixefcUpdateMixWord1DrawTask, h_permixefcUpdateMixWord2DrawTask, h_permixefcUpdateMixWord3DrawTask,
- *       h_permixefcUpdateMixWord4DrawTask, and h_permixefcUpdateMixWord5DrawTask; func_00114af0 extern plus two calls
+ *       h_permixefcUpdateMixWord4DrawTask, and h_permixefcUpdateMixWord5DrawTask; H_Maestro_DrawTexturedRectWithRaster extern plus two calls
  *       in h_permixefcUpdatePerEfcMixraidDrawTask.
- *   src/h_fade.c: func_001140d0 extern plus the H_Fade_Day call.
+ *   src/h_fade.c: H_Maestro_DrawTexturedRect extern plus the H_Fade_Day call.
  *   src/Camp/h_camp.c: hCampMainDrawQuad7/6 alias declarations, one
  *       hCampMainDrawQuad7 call in h_campComuDrawLinkRowPortrait, and four hCampMainDrawQuad6
  *       calls in h_campComuDrawDetailEntrance.
- *   src/Main/Game/game_support_late.c: func_00114af0 extern (no call site).
+ *   src/Main/Game/game_support_late.c: H_Maestro_DrawTexturedRectWithRaster extern (no call site).
  */
 /* Scoped loop-invariant pragma measured W330: without nd342, with nd22 (obj 884/896). */
 #pragma opt_loop_invariants on
+/* Draw a texture on a rectangle, modulated by an RGBA colour. */
+// Provisional name: the verb / noun is the lane's reading of the body and the task callers (Draw a texture on a rectangle, modulated by an RGBA colour)
 // FUN_001140D0
-void func_001140d0(f32 depth,
+void H_Maestro_DrawTexturedRect(f32 depth,
                    u32 color,
                    f32 x,
                    f32 y,
@@ -2282,14 +2306,16 @@ void func_001140d0(f32 depth,
 }
 #pragma opt_loop_invariants off
 
-/* measured: func_00114450 edit instructions 9 -> 0 with opt_propagation off and opt_pulloutconstants off on top of opt_loop_invariants on
+/* measured: H_Maestro_DrawWideTexturedBand edit instructions 9 -> 0 with opt_propagation off and opt_pulloutconstants off on top of opt_loop_invariants on
    (the near plane is read through its own pointer, the 1.0f for the reciprocal depth stays after the camera call). */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_propagation off
 #pragma opt_pulloutconstants off
+/* Draw a texture as a 640-pixel-wide band split in two halves, with a second alpha at the left edge. */
+// Provisional name: the verb / noun is the lane's reading of the body and the task callers (Draw a texture as a 640-pixel-wide band split in two halves, with a ...)
 // FUN_00114450
-void func_00114450(f32 depth,
+void H_Maestro_DrawWideTexturedBand(f32 depth,
                    u32 color,
                    u32 colorAlpha,
                    f32 x,
@@ -2412,26 +2438,28 @@ void func_00114450(f32 depth,
 #pragma opt_loop_invariants off
 
 /*
- * W414 signature contract: func_00114af0 uses the true EE declaration
+ * W414 signature contract: H_Maestro_DrawTexturedRectWithRaster uses the true EE declaration
  * order (f32 depth, u32 color, f32 x, f32 y, s32 width, s32 height,
- * texture), matching func_001140d0 above.
+ * texture), matching H_Maestro_DrawTexturedRect above.
  * Corrected declarations/call sites across all touched files:
- *   src/h_maestro.c: func_001140d0 and func_00114af0 definitions.
- *   src/datCalendar.c: func_001140d0 extern plus six calls each in
+ *   src/h_maestro.c: H_Maestro_DrawTexturedRect and H_Maestro_DrawTexturedRectWithRaster definitions.
+ *   src/datCalendar.c: H_Maestro_DrawTexturedRect extern plus six calls each in
  *       h_permixefcUpdateMixWord1DrawTask, h_permixefcUpdateMixWord2DrawTask, h_permixefcUpdateMixWord3DrawTask,
- *       h_permixefcUpdateMixWord4DrawTask, and h_permixefcUpdateMixWord5DrawTask; func_00114af0 extern plus two calls
+ *       h_permixefcUpdateMixWord4DrawTask, and h_permixefcUpdateMixWord5DrawTask; H_Maestro_DrawTexturedRectWithRaster extern plus two calls
  *       in h_permixefcUpdatePerEfcMixraidDrawTask.
- *   src/h_fade.c: func_001140d0 extern plus the H_Fade_Day call.
+ *   src/h_fade.c: H_Maestro_DrawTexturedRect extern plus the H_Fade_Day call.
  *   src/Camp/h_camp.c: hCampMainDrawQuad7/6 alias declarations, one
  *       hCampMainDrawQuad7 call in h_campComuDrawLinkRowPortrait, and four hCampMainDrawQuad6
  *       calls in h_campComuDrawDetailEntrance.
- *   src/Main/Game/game_support_late.c: func_00114af0 extern (no call site).
+ *   src/Main/Game/game_support_late.c: H_Maestro_DrawTexturedRectWithRaster extern (no call site).
  */
 /* W414: interleaving the integer color parameter between the float parameters, plus i = 0 before the absolute z load, reproduces the retail prologue and loop; nd22 -> 0 (obj 884/896). */
 /* Scoped loop-invariant pragma measured W330: without nd342, with nd22 (obj 884/896). */
 #pragma opt_loop_invariants on
+/* Draw a textured rectangle whose texture raster is read through a pointer. */
+// Provisional name: the verb / noun is the lane's reading of the body and the task callers (Draw a textured rectangle whose texture raster is read through a ...)
 // FUN_00114AF0
-void func_00114af0(f32 depth,
+void H_Maestro_DrawTexturedRectWithRaster(f32 depth,
                    u32 color,
                    f32 x,
                    f32 y,
@@ -2511,10 +2539,12 @@ void func_00114af0(f32 depth,
 #pragma opt_loop_invariants off
 
 #pragma push
-/* measured: func_00114e70 nd 589 -> 0; keep vertex loop invariants outside the color loop. */
+/* measured: H_Maestro_DrawTexturedRectOriented nd 589 -> 0; keep vertex loop invariants outside the color loop. */
 #pragma opt_loop_invariants on
+/* Draw a rectangle of a texture with one of four UV orientations (the arcana card and link portrait draws). */
+// Provisional name: the verb / noun is the lane's reading of the body and the task callers (Draw a rectangle of a texture with one of four UV orientations (the ...)
 // FUN_00114E70
-void func_00114e70(s32 orientation,
+void H_Maestro_DrawTexturedRectOriented(s32 orientation,
                    f32 depth,
                    u32 color,
                    f32 x,
@@ -2640,10 +2670,12 @@ void func_00114e70(s32 orientation,
 #pragma opt_loop_invariants off
 
 #pragma push
-/* measured: func_00115350 nd 782 -> 0; lift the depth and color preparation out of the quad loop. */
+/* measured: H_Maestro_DrawGradientQuad nd 782 -> 0; lift the depth and color preparation out of the quad loop. */
 #pragma opt_loop_invariants on
+/* Draw a solid-colour quad from four corner points with a per-corner alpha. */
+// Provisional name: the verb / noun is the lane's reading of the body and the task callers (Draw a solid-colour quad from four corner points with a per-corner ...)
 // FUN_00115350
-void func_00115350(f32 depth,
+void H_Maestro_DrawGradientQuad(f32 depth,
                    u32 color,
                    RwV2d point0,
                    RwV2d point1,
@@ -2725,6 +2757,8 @@ void func_00115350(f32 depth,
 }
 #pragma pop
 #pragma opt_loop_invariants reset
+/* Allocate a sprite node for output record `outputIndex` of a sprite pack and append it to the render list (or after
+ * `prev`). */
 // FUN_001158B0
 MaestroRenderNode* campD8MakeSprite(MaestroRenderNode* prev, MaestroBlobNode* blob, s32 outputIndex)
 {
@@ -2783,7 +2817,7 @@ void campD8SubmitSprite(MaestroRenderNode* node)
     maestroSpriteFree(node);
 }
 // FUN_001159F0
-void func_001159f0(void* unused, MaestroBlobNode* blob, s32 outputIndex, f32 x, f32 y, u8 alphaCutoff, f32 depth)
+void campD8DrawSprite(void* unused, MaestroBlobNode* blob, s32 outputIndex, f32 x, f32 y, u8 alphaCutoff, f32 depth)
 {
     MaestroRenderNode* node;
 
@@ -2796,7 +2830,7 @@ void func_001159f0(void* unused, MaestroBlobNode* blob, s32 outputIndex, f32 x, 
     maestroSpriteFree(node);
 }
 // FUN_00115AD0
-void func_00115ad0(void* unused, MaestroBlobNode* blob, s32 outputIndex, f32 x, f32 y,
+void campD8DrawSpriteFaded(void* unused, MaestroBlobNode* blob, s32 outputIndex, f32 x, f32 y,
                    u8 alphaCutoff, u8 alphaLoss, f32 depth)
 {
     MaestroRenderNode* node;
@@ -2812,7 +2846,7 @@ void func_00115ad0(void* unused, MaestroBlobNode* blob, s32 outputIndex, f32 x, 
 }
 
 // FUN_00115BC0
-void func_00115bc0(void* unused, MaestroBlobNode* blob, s32 outputIndex, f32 x, f32 y,
+void campD8DrawSpriteTinted(void* unused, MaestroBlobNode* blob, s32 outputIndex, f32 x, f32 y,
                    u8 alphaCutoff, u8 red, u8 green, u8 blue, f32 depth)
 {
     MaestroRenderNode* node;
@@ -2830,7 +2864,7 @@ void func_00115bc0(void* unused, MaestroBlobNode* blob, s32 outputIndex, f32 x, 
 }
 
 // FUN_00115CD0
-void func_00115cd0(u32 unused, MaestroBlobNode* blob, s32 outputIndex, f32 x, f32 y,
+void campD8DrawSpriteTintedKeepStates(u32 unused, MaestroBlobNode* blob, s32 outputIndex, f32 x, f32 y,
                    u8 alphaCutoff, u8 red, u8 green, u8 blue, f32 depth)
 {
     MaestroRenderNode* node;
@@ -2850,7 +2884,7 @@ void func_00115cd0(u32 unused, MaestroBlobNode* blob, s32 outputIndex, f32 x, f3
 /* The first argument is overwritten with the new sprite node, as retail does: the parameter copy then has the
  * lowest virtual register, so $s0..$s5 hold green, red, alpha, scale, node and blue (measured: nd 16 -> 0). */
 // FUN_00115DE0
-void func_00115de0(MaestroRenderNode* node, MaestroBlobNode* blob, s32 outputIndex, f32 x, f32 y,
+void campD8DrawSpriteTintedScaled(MaestroRenderNode* node, MaestroBlobNode* blob, s32 outputIndex, f32 x, f32 y,
                    u16 scale, u8 alphaCutoff, u8 red, u8 green, u8 blue, f32 depth)
 {
     node = campD8MakeSprite(NULL, blob, outputIndex);
@@ -2877,10 +2911,10 @@ enum {
 static const char sMaestroScenePathPrefix[] = "battle/cutin/";
 
 #pragma push
-/* measured: func_00115f00 nd 989 -> 0; preserve the file-memory destination across archive extraction. */
+/* measured: H_Maestro_UpdatePerEfect0DrawTask nd 989 -> 0; preserve the file-memory destination across archive extraction. */
 #pragma opt_propagation off
 // FUN_00115F00
-void* func_00115f00(KwlnTask* task)
+void* H_Maestro_UpdatePerEfect0DrawTask(KwlnTask* task)
 {
     MaestroSceneWork* work;
     char path[256];
@@ -3000,37 +3034,37 @@ void* func_00115f00(KwlnTask* task)
                 dimensions.values[3] = 6;
                 break;
             }
-            work->streams[2] = func_00111260(task, dimensions, &work->archive[2]);
+            work->streams[2] = H_Maestro_CreateBattleCutInPlayerTaskFromArchive(task, dimensions, &work->archive[2]);
             dimensions.values[0] = 0x28;
             dimensions.values[1] = 3;
             dimensions.values[2] = 11;
             dimensions.values[3] = 9;
-            work->streams[1] = func_00111260(task, dimensions, &work->archive[1]);
-            func_00111570(work->streams[1], 1);
+            work->streams[1] = H_Maestro_CreateBattleCutInPlayerTaskFromArchive(task, dimensions, &work->archive[1]);
+            H_Maestro_SetCutInRenderFlags(work->streams[1], 1);
             dimensions.values[0] = 0x28;
             dimensions.values[1] = 3;
             dimensions.values[2] = 11;
             dimensions.values[3] = 8;
-            work->streams[0] = func_00111260(task, dimensions, &work->archive[0]);
-            func_00111570(work->streams[0], 1);
-            work->tail[0] = FUN_0034fcd0(H_Cdvd_ArchiveGetFile(work->file, 3, &effectSize));
-            work->tail[1] = FUN_0034fcd0(H_Cdvd_ArchiveGetFile(work->file, 4, &effectSize));
+            work->streams[0] = H_Maestro_CreateBattleCutInPlayerTaskFromArchive(task, dimensions, &work->archive[0]);
+            H_Maestro_SetCutInRenderFlags(work->streams[0], 1);
+            work->tail[0] = mdlEffectCreateFromResource(H_Cdvd_ArchiveGetFile(work->file, 3, &effectSize));
+            work->tail[1] = mdlEffectCreateFromResource(H_Cdvd_ArchiveGetFile(work->file, 4, &effectSize));
             work->state = MAESTRO_SCENE_WAIT_LOAD;
         }
         break;
     case MAESTRO_SCENE_WAIT_LOAD:
-        if (func_001114b0(work->streams[0]) != 0 &&
-            func_001114b0(work->streams[1]) != 0 &&
-            func_001114b0(work->streams[2]) != 0) {
+        if (H_Maestro_IsCutInLoaded(work->streams[0]) != 0 &&
+            H_Maestro_IsCutInLoaded(work->streams[1]) != 0 &&
+            H_Maestro_IsCutInLoaded(work->streams[2]) != 0) {
             work->state = MAESTRO_SCENE_READY;
         }
         break;
     case MAESTRO_SCENE_READY:
         break;
     case MAESTRO_SCENE_START:
-        func_00111530(work->streams[0]);
-        func_00111530(work->streams[1]);
-        func_00111530(work->streams[2]);
+        H_Maestro_StartCutIn(work->streams[0]);
+        H_Maestro_StartCutIn(work->streams[1]);
+        H_Maestro_StartCutIn(work->streams[2]);
         work->state = MAESTRO_SCENE_PLAY;
         break;
     case MAESTRO_SCENE_PLAY:
@@ -3057,8 +3091,10 @@ void* func_00115f00(KwlnTask* task)
 
 #pragma pop
 #pragma opt_loop_invariants off
+/* Destroy callback of the H_PerEfect0Draw task: remove the archive cache entries, destroy the request and the two
+ * effect handles, free the work. */
 // FUN_001165C0
-void func_001165c0(KwlnTask* task)
+void H_Maestro_DestroyPerEfect0DrawTask(KwlnTask* task)
 {
     MaestroSceneWork* work;
     s32 i;
@@ -3087,7 +3123,7 @@ void func_001165c0(KwlnTask* task)
         slot = &work->tail[i];
         if (*slot != NULL)
         {
-            FUN_0034fcf0(*slot);
+            mdlEffectDestroy(*slot);
             *slot = NULL;
         }
     }
@@ -3095,7 +3131,7 @@ void func_001165c0(KwlnTask* task)
 }
 
 // FUN_001166A0
-void* func_001166a0(KwlnTask* parent, u32 param, u32 param2)
+void* H_Maestro_CreatePerEfect0DrawTask(KwlnTask* parent, u32 param, u32 param2)
 {
     MaestroSceneWork* work;
     KwlnTask* task;
@@ -3106,7 +3142,7 @@ void* func_001166a0(KwlnTask* parent, u32 param, u32 param2)
         return NULL;
     }
     task = (KwlnTask*)kwlnTaskCreateWithAutoPriority(parent, 0x106f, "H_PerEfect0Draw",
-                                   func_00115f00, func_001165c0, work);
+                                   H_Maestro_UpdatePerEfect0DrawTask, H_Maestro_DestroyPerEfect0DrawTask, work);
     if (task == NULL)
     {
         return NULL;
@@ -3117,13 +3153,13 @@ void* func_001166a0(KwlnTask* parent, u32 param, u32 param2)
 }
 
 // FUN_00116760
-u32 func_00116760(KwlnTask* task)
+u32 H_Maestro_IsPerEfect0Ready(KwlnTask* task)
 {
     return ((MaestroSceneWork*)task->workData)->state == MAESTRO_SCENE_READY;
 }
 
 // FUN_00116780
-void func_00116780(KwlnTask* task)
+void H_Maestro_StartPerEfect0(KwlnTask* task)
 {
     ((MaestroSceneWork*)task->workData)->state = MAESTRO_SCENE_START;
 }
@@ -3134,8 +3170,9 @@ void H_Maestro_RequestEndPerEfect0(KwlnTask* task)
     ((MaestroSceneWork*)task->workData)->requestEnd = 1;
 }
 
+// Provisional name: the verb / noun is the lane's reading of the body and the task callers (Frame number (0x33 for stage 0, otherwise the stored slot) the ...)
 // FUN_001167C0
-u32 func_001167c0(KwlnTask* task, u32 index)
+u32 H_Maestro_GetPerEfect0EndFrame(KwlnTask* task, u32 index)
 {
     MaestroSceneWork* work;
 
@@ -3147,13 +3184,15 @@ u32 func_001167c0(KwlnTask* task, u32 index)
     return work->slot[index];
 }
 
-KwlnTask* func_00117490(KwlnTask* parent, void* blob);
+KwlnTask* H_Maestro_CreateMarkSprDrawTask(KwlnTask* parent, void* blob);
 
 #pragma push
-/* measured: func_001167f0 nd 466 -> 0; retain the archive entry address across the file lookup. */
+/* measured: H_Maestro_UpdatePerEfect1DrawTask nd 466 -> 0; retain the archive entry address across the file lookup. */
 #pragma opt_propagation off
+/* Update of the H_PerEfect1Draw task: load per_efc1_NN.bin, start a cut-in player and the overlay sprite pack, hold
+ * at frame 50, play out when the end is requested. */
 // FUN_001167F0
-void* func_001167f0(KwlnTask* task)
+void* H_Maestro_UpdatePerEfect1DrawTask(KwlnTask* task)
 {
     MaestroPartWork* work;
     char path[256];
@@ -3225,29 +3264,29 @@ void* func_001167f0(KwlnTask* task)
             case 10: dimensions.values[3] = 7; break;
             default: dimensions.values[3] = 0; break;
             }
-            work->streamTask = func_00111260(task, dimensions, work->archive);
-            work->overlay = func_00112420(H_Cdvd_ArchiveGetFile(work->files[0], 1, &blobSize));
+            work->streamTask = H_Maestro_CreateBattleCutInPlayerTaskFromArchive(task, dimensions, work->archive);
+            work->overlay = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->files[0], 1, &blobSize));
             work->state = MAESTRO_SCENE_WAIT_LOAD;
         }
         break;
     case MAESTRO_SCENE_WAIT_LOAD:
-        if (func_001114b0(work->streamTask) != 0 && H_Maestro_00111f30(&work->overlay->state) != 0) {
-            func_00111520(work->streamTask, 50);
+        if (H_Maestro_IsCutInLoaded(work->streamTask) != 0 && campD8IsSpritePackLoaded(&work->overlay->state) != 0) {
+            H_Maestro_SetCutInHoldFrame(work->streamTask, 50);
             work->state = MAESTRO_SCENE_READY;
         }
         break;
     case MAESTRO_SCENE_READY:
         break;
     case MAESTRO_SCENE_START:
-        func_00111530(work->streamTask);
-        work->subTask = func_00117490(task, work->overlay);
+        H_Maestro_StartCutIn(work->streamTask);
+        work->subTask = H_Maestro_CreateMarkSprDrawTask(task, work->overlay);
         work->state = MAESTRO_SCENE_PLAY;
         break;
     case MAESTRO_SCENE_PLAY:
         if (work->frame >= 50) {
-            if (work->unk_6c != 0) {
+            if (work->endRequested != 0) {
                 work->frame++;
-                func_00111500(work->streamTask);
+                H_Maestro_ReleaseCutInHold(work->streamTask);
             }
         } else {
             work->frame++;
@@ -3261,15 +3300,17 @@ void* func_001167f0(KwlnTask* task)
 }
 #pragma pop
 
+/* Destroy callback of the H_PerEfect1Draw task: free the overlay pack, the archive cache entries, the requests and
+ * the textures. */
 // FUN_00116CF0
-void func_00116cf0(KwlnTask* task)
+void H_Maestro_DestroyPerEfect1DrawTask(KwlnTask* task)
 {
     MaestroPartWork* work;
     void** slot;
     HCdvd** request;
 
     work = (MaestroPartWork*)task->workData;
-    func_001124b0(work->overlay);
+    campD8FreeSpritePack(work->overlay);
     {
         s32 i;
 
@@ -3313,7 +3354,7 @@ void func_00116cf0(KwlnTask* task)
 }
 
 // FUN_00116E20
-void* func_00116e20(KwlnTask* parent, u32 param)
+void* H_Maestro_CreatePerEfect1DrawTask(KwlnTask* parent, u32 param)
 {
     MaestroPartWork* work;
     KwlnTask* task;
@@ -3324,7 +3365,7 @@ void* func_00116e20(KwlnTask* parent, u32 param)
         return NULL;
     }
     task = (KwlnTask*)kwlnTaskCreateWithAutoPriority(parent, 0x106f, "H_PerEfect1Draw",
-                                   func_001167f0, func_00116cf0, work);
+                                   H_Maestro_UpdatePerEfect1DrawTask, H_Maestro_DestroyPerEfect1DrawTask, work);
     if (task == NULL)
     {
         return NULL;
@@ -3334,7 +3375,7 @@ void* func_00116e20(KwlnTask* parent, u32 param)
 }
 
 // FUN_00116ED0
-u32 func_00116ed0(KwlnTask* task)
+u32 H_Maestro_IsPerEfect1Ready(KwlnTask* task)
 {
     return ((MaestroPartWork*)task->workData)->state == MAESTRO_SCENE_READY;
 }
@@ -3345,14 +3386,15 @@ u32 func_00116ed0(KwlnTask* task)
 
 /* Scoped loop-invariant pragma measured W330: without nd4402, with nd4399 (obj 6732/7296). */
 // FUN_00116EF0
-void func_00116ef0(KwlnTask* task)
+void H_Maestro_StartPerEfect1(KwlnTask* task)
 {
     ((MaestroPartWork*)task->workData)->state = MAESTRO_SCENE_START;
 }
+// Provisional name: the verb / noun is the lane's reading of the body and the task callers (Constant frame number (0x3f) the PerEfect1 end packet waits for)
 // FUN_00116F10
 
 
-u32 func_00116f10(void)
+u32 H_Maestro_GetPerEfect1EndFrame(void)
 
 
 
@@ -3414,25 +3456,28 @@ u32 H_Maestro_GetPerEfect1Frame(KwlnTask* task)
 
 #pragma opt_common_subs reset
 
+// Provisional name: the verb / noun is the lane's reading of the body and the task callers (True once the PerEfect1 frame counter is past 0x31)
 // FUN_00116F30
-u32 func_00116f30(KwlnTask* task)
+u32 H_Maestro_IsPerEfect1PlayDone(KwlnTask* task)
 {
     return 0x31 < ((MaestroPartWork*)task->workData)->frame;
 }
 
 /* W318 measured: opt_loop_invariants on changes cdd0 nd1487->1332; object2032/window2336. */
 // FUN_00116F50
-void func_00116f50(KwlnTask* task)
+void H_Maestro_RequestEndPerEfect1(KwlnTask* task)
 {
     MaestroPartWork* work;
 
     work = task->workData;
-    work->unk_6c = 1;
-    func_00117470(work->subTask);
+    work->endRequested = 1;
+    H_Maestro_RequestEndMarkSprDraw(work->subTask);
 }
 
+/* Update of the H_sMarkSprDraw task: slide the mark sprite in from the right, swing it, hold, fade it out when the
+ * end is requested. */
 // FUN_00116F80
-void* func_00116f80(KwlnTask* task)
+void* H_Maestro_UpdateMarkSprDrawTask(KwlnTask* task)
 {
     MaestroBlobTaskWork* work;
     CampPair start;
@@ -3512,7 +3557,7 @@ void* func_00116f80(KwlnTask* task)
             campD8SetSprite(node, 1);
             campD8SubmitSprite(node);
         }
-        if (work->unk_0c != 0) {
+        if (work->endRequested != 0) {
             hold.x = 187.0f;
             hold.y = 120.0f;
             h_permixefcStartTransition(&work->transition, GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, hold, hold, 0, 0, 100.0f, 0, 10);
@@ -3543,19 +3588,19 @@ void* func_00116f80(KwlnTask* task)
 }
 
 // FUN_00117440
-void func_00117440(KwlnTask* task)
+void H_Maestro_DestroyMarkSprDrawTask(KwlnTask* task)
 {
     RwFree(task->workData);
 }
 
 // FUN_00117470
-void func_00117470(KwlnTask* task)
+void H_Maestro_RequestEndMarkSprDraw(KwlnTask* task)
 {
-    ((MaestroBlobTaskWork*)task->workData)->unk_0c = 1;
+    ((MaestroBlobTaskWork*)task->workData)->endRequested = 1;
 }
 
 // FUN_00117490
-KwlnTask* func_00117490(KwlnTask* parent, void* blob)
+KwlnTask* H_Maestro_CreateMarkSprDrawTask(KwlnTask* parent, void* blob)
 {
     MaestroBlobTaskWork* work;
     KwlnTask* task;
@@ -3566,7 +3611,7 @@ KwlnTask* func_00117490(KwlnTask* parent, void* blob)
         return NULL;
     }
     task = kwlnTaskCreate(parent, "H_sMarkSprDraw", 0x18b5,
-                          func_00116f80, func_00117440, work);
+                          H_Maestro_UpdateMarkSprDrawTask, H_Maestro_DestroyMarkSprDrawTask, work);
     if (task == NULL)
     {
         return NULL;

@@ -7,7 +7,7 @@
  * Both counts and pointer words retain their original integer interpretation. */
 typedef struct MdlEffectListData {
     const void* payload;
-    void* handle;           /* the effect object built from the payload (FUN_0034fcd0 / FUN_0034fd50) */
+    void* handle;           /* the effect object built from the payload (mdlEffectCreateFromResource / mdlEffectClone) */
     s32 references;
     u32 flags;
 } MdlEffectListData;

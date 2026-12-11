@@ -349,7 +349,7 @@ typedef struct FclShopCalendar {
 } FclShopCalendar;
 
 int fclShopMiscBgManagerControlMaestro(FclShopBgManager* work, KwlnTask* maestro, s32 phase);
-u32 H_Maestro_00111cb0(KwlnTask *task);
+u32 H_Maestro_IsAnimationFinished(KwlnTask *task);
 
 u32 fclShopGetPendingDeliveryState(FclShopCalendar *calendar);
 u32 fclShopRequestRequirementMet(s16 personaId);

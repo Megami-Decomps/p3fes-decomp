@@ -12,7 +12,7 @@ void* nmSeqGetExtra();
 
 
 
-void H_Maestro_00111c50(KwlnTask* hmaestroTask);
+void H_Maestro_Rewind(KwlnTask* hmaestroTask);
 void H_Maestro_SetAlphaMult(KwlnTask* hmaestroTask, f32 alphaMult);
 
 
@@ -150,11 +150,11 @@ u32 fclShopBgAdvanceMaestroRow(FclShopBgManager* work, FclShopBgLayer* row, cons
             H_Maestro_SetAlphaMult(group->task, 1.0f - (f32)(group->elapsed) / (f32)group->fadeOut);
             if (group->elapsed >= group->fadeOut) {
                 group->flags &= ~2;
-                H_Maestro_00111c50(group->task);
+                H_Maestro_Rewind(group->task);
                 return 2;
             }
         }
-        H_Maestro_00111cb0(group->task);
+        H_Maestro_IsAnimationFinished(group->task);
         return 1;
     } else {
         return 1;

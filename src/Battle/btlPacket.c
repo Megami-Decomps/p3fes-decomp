@@ -1048,7 +1048,7 @@ typedef struct BtlUnitPacketResource
 /* W389 measured: opt_propagation off nd2216->2197, object 3760/3776 -> 3672/3776. */
 extern void mdlSetSpecialTransparency(Model* mdl);
 extern void mdlClearSpecialTransparency(Model* mdl);
-extern void mdl003191b0(Model* mdl);
+extern void mdlLookAtRequestSnap(Model* mdl);
 
 
 

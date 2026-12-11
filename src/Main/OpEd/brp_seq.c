@@ -40,8 +40,8 @@ extern void sdkSndStartStream(s32, s32, s32, s32);
 extern void sdkSndStartStream(s32, s32, s32, s32);
 extern DatPersonaWork* datPersonaGetHeroPersonaById(u16);
 extern s32 brpSeqCountSkillsToLearn(void);
-extern u32 func_002741f0(void);
-extern const char* PTR_s_Strength_0068ed70[];
+extern u32 brpSeqHasBirthReward(void);
+extern const char* gStatNameStrings[];
 extern void sprintf(void*, ...);
 extern u32 datCreateEquipmentRolled(s16 id, DatEquipment* out);
 /* Unprototyped: retail passes the halfword persona id zero-extended (lhu) to these two, while their definitions take an s16. */
@@ -55,17 +55,17 @@ void brpSeqStartStatGains(void);
 void brpSeqStartSkillChangePrompt(void);
 void brpSeqStartSkillForgetPrompt(void);
 void brpSeqCommitSkillList(void);
-void func_00274030(void);
+void brpSeqAddEvolvedPersona(void);
 void brpSeqFinishSkillLearn(void);
-u32 func_002741f0(void);
+u32 brpSeqHasBirthReward(void);
 void brpSeqCommitSkillListChecked(void);
-void func_002743e0(void*, s32*);
+void brpSeqCollectOwnedAndLearnableSkills(void*, s32*);
 void brpSeqRollSkillChange(void);
 void brpSeqUpdateParamPanel(void);
 u32 brpSeqHasUpcomingSkill(void);
 u32 brpSeqGetUpcomingSkillId(void);
 u32 brpSeqGetUpcomingSkillLevel(void);
-s32 func_00274e90(void);
+s32 brpSeqCountFurtherUpcomingSkills(void);
 #include "Main/OpEd/op_fade_mid.h"
 #include "rw/rprandom.h"
 #include "Event/Fcl/fclCombineTypes.h"
@@ -176,7 +176,7 @@ void brpSeqStart(const BrpSeqParam *param)
     work->pendingSkillCount = brpSeqCountSkillsToLearn();
     persona = work->persona;
     datPersonaApplyLevelUps(persona, &work->initialBonus);
-    if (func_002741f0() != 0)
+    if (brpSeqHasBirthReward() != 0)
         work->flags |= BRPSEQ_FLAG_BIRTH_REWARD;
 
     work->firstStatIndex = 0;
@@ -224,8 +224,8 @@ u32 brpSeqIsRunning(void)
     return work->flags & BRPSEQ_FLAG_RUNNING;
 }
 
-extern void func_00276a80(void);
-extern void func_00276b10(void);
+extern void brpPersonaSetStateBit10(void);
+extern void brpPersonaSetStateBit8(void);
 #define brpSeqBytes() work
 /* SocialBig W419 negatives: named equal=slot==last probe (without scoped slot/last locals) was nd2332/3912B, 93 worse than the retained scoped shape nd2239/3912B; removing last and re-reading brpSeqU32(0x2c) regressed nd2460/3924B. */
 // FUN_00272810
@@ -283,7 +283,7 @@ void brpSeqUpdate(void)
                         }
                         work->firstStatIndex = slot;
                         sprintf(text, "%d", work->initialBonus.statGains[slot]);
-                        nmMesWindowSetCurrentString(0, PTR_s_Strength_0068ed70[work->firstStatIndex]);
+                        nmMesWindowSetCurrentString(0, gStatNameStrings[work->firstStatIndex]);
                         nmMesWindowSetCurrentString(1, text);
                         nmMesWindowRequestCurrentMessage(1);
                         sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 8, 1);
@@ -510,7 +510,7 @@ void brpSeqUpdate(void)
                 break;
             case 3:
                 if (brpBirth0024ac40() == 0 && H_Fade_IsFadeOutDone() != 0) {
-                    func_00276a80();
+                    brpPersonaSetStateBit10();
                     func_002798f0();
                     brLvpnlDisableDrawing();
                     func_0024a870();
@@ -559,7 +559,7 @@ void brpSeqUpdate(void)
                     func_0024ac90();
                     work->flags &= ~BRPSEQ_FLAG_BIRTH_SCENE;
                     func_002798f0();
-                    func_00276b10();
+                    brpPersonaSetStateBit8();
                     brLvpnlEnableDrawing();
                     work->birthStep = 6;
                 }
@@ -712,7 +712,7 @@ void brpSeqFinish(void)
 }
 
 /* Gives the birth reward once accepted: flag 8 adds the gift equipment or one more of the gift item (capped at
- * 99); flag 4 adds the evolved persona (func_00274030). */
+ * 99); flag 4 adds the evolved persona (brpSeqAddEvolvedPersona). */
 // FUN_00273A10
 void brpSeqApplyReward(void)
 {
@@ -741,7 +741,7 @@ void brpSeqApplyReward(void)
         work->flags &= ~BRPSEQ_FLAG_GIFT_PENDING;
     }
     if ((work->flags & BRPSEQ_FLAG_EVOLVE_PENDING) != 0)
-        func_00274030();
+        brpSeqAddEvolvedPersona();
 }
 
 // FUN_00273B30
@@ -753,7 +753,7 @@ void brpSeqStartStatGains(void)
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
     sprintf(text, "%d", work->initialBonus.statGains[work->firstStatIndex]);
-    nmMesWindowSetCurrentString(0, PTR_s_Strength_0068ed70[work->firstStatIndex]);
+    nmMesWindowSetCurrentString(0, gStatNameStrings[work->firstStatIndex]);
     nmMesWindowSetCurrentString(1, text);
     nmMesWindowRequestCurrentMessage(1);
     sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 8, 1);
@@ -881,8 +881,9 @@ void brpSeqCommitSkillList(void)
     }
 }
 #pragma pop
+// Provisional name: the birth / evolution step is read from the body and its callers (Adds the evolved persona to the hero's stock and copies the old ...), the function never ran in the traced routes
 // FUN_00274030
-void func_00274030(void)
+void brpSeqAddEvolvedPersona(void)
 {
     BrpSeqWork *work;
     u16 current;
@@ -923,10 +924,12 @@ void brpSeqFinishSkillLearn(void)
         brpSeqNextStage();
 }
 
-/* Removing this loses FUN_002741f0 (MATCH nd0 -> MISMATCH nd51) - measured W161. */
+/* Returns 1 when the persona reached a type-4 (birth) entry of its learn table and the reward fits. */
+/* Removing this loses brpSeqHasBirthReward (MATCH nd0 -> MISMATCH nd51) - measured W161. */
+// Provisional name: the birth / evolution step is read from the body and its callers (Returns 1 when the persona reached a type-4 (birth) entry of its ...), the function never ran in the traced routes
 // FUN_002741F0
 #pragma opt_loop_invariants on
-u32 func_002741f0(void)
+u32 brpSeqHasBirthReward(void)
 {
     u32 pad;
     u16 currentLevel;
@@ -980,8 +983,9 @@ void brpSeqCommitSkillListChecked(void)
 
 /* Collects into `destination` the persona's current skills plus every type-1 learn entry from the current growth
  * index on; returns the count (types 2 / 3 assert). */
+// Provisional name: the birth / evolution step is read from the body and its callers (Collects the skill ids the persona has or will learn (so a skill ...), the function never ran in the traced routes
 // FUN_002743E0
-void func_002743e0(void *destination, s32 *count)
+void brpSeqCollectOwnedAndLearnableSkills(void *destination, s32 *count)
 {
     s32 outCount;
     BrpSeqWork *work;
@@ -1066,7 +1070,7 @@ void brpSeqRollSkillChange(void)
     skills = datPersonaGetSkills(work->persona);
     skillCount = (s32)datPersonaCountValidSkills(work->persona);
     rankMap = fclCombineGetSkillRankMap();
-    func_002743e0(candidates, &candidateCount);
+    brpSeqCollectOwnedAndLearnableSkills(candidates, &candidateCount);
     printf("skill power up change check\n");
     roll = RpRandom() % 100U;
     level = datGetLevel(PC_HERO);
@@ -1264,6 +1268,8 @@ void brpSeqRollSkillChange(void)
 }
 #pragma pop
 
+/* Update the persona level-up parameter panel: set the stat gains and the next unlocked skill (index, level) shown by
+ * the panel. */
 /* Removing this loses brpSeqUpdateParamPanel (MATCH nd0 -> MISMATCH nd8) - measured W161. */
 // FUN_00274C00
 #pragma optimization_level 1
@@ -1287,7 +1293,7 @@ void brpSeqUpdateParamPanel(void)
         func_00279330(brpSeqGetUpcomingSkillId());
         brpParamSetUnlockedSkillLevel(brpSeqGetUpcomingSkillLevel());
     }
-    brpParamSetUnlockedSkillIndex((u32)func_00274e90());
+    brpParamSetUnlockedSkillIndex((u32)brpSeqCountFurtherUpcomingSkills());
     for (i = 0; i < 5; i++)
     {
         u8 *gain;
@@ -1338,8 +1344,9 @@ u32 brpSeqGetUpcomingSkillLevel(void)
     return work->unlockedSkills[idx].requiredLevel;
 }
 
+// Provisional name: the birth / evolution step is read from the body and its callers (Returns how many upcoming skills follow the one currently shown), the function never ran in the traced routes
 // FUN_00274E90
-s32 func_00274e90(void)
+s32 brpSeqCountFurtherUpcomingSkills(void)
 {
     BrpSeqWork *work;
     s32 remaining;
@@ -1524,8 +1531,9 @@ s32 brpSeqCountUpcomingSkills(void)
     return unavailable;
 }
 
+// Provisional name: the birth / evolution step is read from the body and its callers (Returns non-zero until the sequence's persona portrait is loaded and ...), the function never ran in the traced routes
 // FUN_00275370
-u32 func_00275370(void)
+u32 brpSeqIsPortraitPending(void)
 {
     OP_MATCH_ASSERT(gBrpSeqWork != NULL, 0xb0);
     return gBrpSeqWork->flags & BRPSEQ_FLAG_PORTRAIT_PENDING;

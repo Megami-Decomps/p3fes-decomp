@@ -616,10 +616,10 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
     switch (work->state)
     {
         case 0:
-            work->pack = func_00112420(H_Cdvd_ArchiveGetFile(Y_Misc_GetLmapProcDataRequest(*Y_Misc_GetLmapProcTaskSlot()), 12, &size));
+            work->pack = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(Y_Misc_GetLmapProcDataRequest(*Y_Misc_GetLmapProcTaskSlot()), 12, &size));
             work->state = 1;
         case 1:
-            if (H_Maestro_00111f30(&work->pack->state) == 1)
+            if (campD8IsSpritePackLoaded(&work->pack->state) == 1)
             {
                 for (i = 0; i < 24; i++)
                 {
@@ -874,7 +874,7 @@ void Y_Misc_DestroyLMapMenuProcTask(KwlnTask* task)
     }
     if (work->pack != NULL)
     {
-        func_001124b0(work->pack);
+        campD8FreeSpritePack(work->pack);
         work->pack = NULL;
     }
     RwFree(task->workData);

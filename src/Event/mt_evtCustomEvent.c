@@ -801,22 +801,22 @@ void* evtCustomEventUpdateParamUdTask(KwlnTask* task)
             point = datGetAcademicPoint(PC_HERO);
             work->levelBefore = datGetAcademicLevel(point);
             work->levelAfter = datGetAcademicLevel(point + work->amount);
-            work->levelBeforeName = h_camp_getAcademicLevelString(work->levelBefore);
-            work->levelAfterName = h_camp_getAcademicLevelString(work->levelAfter);
+            work->levelBeforeName = h_campGetAcademicLevelString(work->levelBefore);
+            work->levelAfterName = h_campGetAcademicLevelString(work->levelAfter);
             break;
         case 1:
             point = datGetCharmPoint(PC_HERO);
             work->levelBefore = datGetCharmLevel(point);
             work->levelAfter = datGetCharmLevel(point + work->amount);
-            work->levelBeforeName = h_camp_getCharmLevelString(work->levelBefore);
-            work->levelAfterName = h_camp_getCharmLevelString(work->levelAfter);
+            work->levelBeforeName = h_campGetCharmLevelString(work->levelBefore);
+            work->levelAfterName = h_campGetCharmLevelString(work->levelAfter);
             break;
         case 2:
             point = datGetCouragePoint(PC_HERO);
             work->levelBefore = datGetCourageLevel(point);
             work->levelAfter = datGetCourageLevel(point + work->amount);
-            work->levelBeforeName = h_camp_getCourageLevelString(work->levelBefore);
-            work->levelAfterName = h_camp_getCourageLevelString(work->levelAfter);
+            work->levelBeforeName = h_campGetCourageLevelString(work->levelBefore);
+            work->levelAfterName = h_campGetCourageLevelString(work->levelAfter);
             break;
         default:
             work->levelBefore = 0;
@@ -2834,13 +2834,13 @@ u32 evtCustomEventAttachModel(EvtEventWork* work, Model* mdl, s32 slot, s32 list
     return 0;
   }
   if (mdlSearch(MODEL_TYPE_NPC, work->list1.ids[listIndex], 0) == NULL) {
-    func_00319390(mdl, slot, 5, work->list1.ids[listIndex], work->list1.resources[listIndex],
+    mdlCreateAttachedWpnFromRmdMemory(mdl, slot, 5, work->list1.ids[listIndex], work->list1.resources[listIndex],
                   work->list1.values[listIndex], 1);
   }
   else {
-    func_00319490(mdl, slot, MODEL_TYPE_NPC, work->list1.ids[listIndex], 0);
+    mdlCreateAttachedWpn(mdl, slot, MODEL_TYPE_NPC, work->list1.ids[listIndex], 0);
   }
-  mdl003196d0(mdl, slot, helperName);
+  mdlAttachedWpnSetHelperId(mdl, slot, helperName);
   return 1;
 }
 // FUN_0039EA20

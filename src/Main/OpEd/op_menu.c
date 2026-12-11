@@ -13,7 +13,7 @@ extern f32 cosf(f32 angle);
 void opMenuSelectItem(s32 param_1);
 void opMenuSelectSecondItem(s32 param_1);
 void opMenuShowGameList(void);
-void opMenu0026dc70(void);
+void opMenuStartEntrance(void);
 
 /* Opening menu work area (partial layout). */
 // 0x14 bytes. Frame info of an atlas entry (bpTexGetFrame result).
@@ -46,7 +46,7 @@ typedef struct OpMenuCursorRecord
 
 /* OpMenuWork::flags. The two counters differ: OPMENU_ENTRANCE is the 80-frame slide-in counted by entranceFrame, OPMENU_INTRO the 40-frame input lockout (w5rev-op). */
 #define OPMENU_ACTIVE         0x1      /* opMenuStart sets, opMenuStop clears */
-#define OPMENU_ENTRANCE       0x4      /* 80-frame slide-in running (opMenuRestartEntrance) */
+#define OPMENU_ENTRANCE       0x4      /* 80-frame slide-in running (opMenuStartEntrance) */
 #define OPMENU_INTRO          0x8      /* 40-frame input lockout (opMenuIsIntroPlaying) */
 #define OPMENU_SHOW_MAIN_LIST 0x20     /* set: the 4-item main list, clear: the 2-item game list */
 
@@ -72,7 +72,7 @@ typedef struct OpMenuWork
 } OpMenuWork;
 typedef char OpMenuWork_size_check[sizeof(OpMenuWork) == 0x2090 ? 1 : -1];
 static OpMenuWork* sOpMenu; // 007ce3b4
-static inline void opMenuColor(void* quad, f32 alpha, u8* color)
+static inline void opMenuColor(BcmPanelSlot* quad, f32 alpha, u8* color)
 {
     color[0] = 0xff;
     color[1] = 0xff;
@@ -1017,7 +1017,7 @@ void opMenuStart(void)
     work->unk_ae0[4] = 0;
     work->unk_ae0[5] = 0;
     work->flags |= OPMENU_INTRO;
-    opMenu0026dc70();
+    opMenuStartEntrance();
     work->flags |= OPMENU_ACTIVE;
 }
 #pragma pop
@@ -1082,7 +1082,7 @@ void opMenuShowGameList(void)
 }
 
 // FUN_0026dc70
-void opMenu0026dc70(void)
+void opMenuStartEntrance(void)
 {
     OpMenuWork* work;
 

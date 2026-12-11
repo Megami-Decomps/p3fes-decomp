@@ -18,7 +18,7 @@
 
 
 
-extern void H_Maestro_00111c50(KwlnTask* hmaestroTask);
+extern void H_Maestro_Rewind(KwlnTask* hmaestroTask);
 extern void* func_004aa410(RwCamera* camera);
 extern void* func_004a9bf0();
 extern void* func_004b45b0(void* param_1, RwStream* stream);
@@ -149,7 +149,7 @@ static s32 sSfdResumePending;
 static s32 sSfdResumeThreadId;
 extern void* RwStreamOpen(s32 source, s32 mode, void* stream);
 
-extern void func_00117470(KwlnTask* task);
+extern void H_Maestro_RequestEndMarkSprDraw(KwlnTask* task);
 
 
 
@@ -169,7 +169,7 @@ extern void func_00117470(KwlnTask* task);
 /* Decode a version-2 TMX0 buffer into a newly created image, converting its palette and pixel data.
  * Return NULL if the header or pixel format is unsupported. Indexed TMX palettes have four- or
  * eight-bit image depth. */
-/* Removing this worsens func_00111500 (nd2 -> nd4); loses func_00111580 (MATCH nd0 -> MISMATCH nd4) - measured W161. */
+/* Removing this worsens H_Maestro_ReleaseCutInHold (nd2 -> nd4); loses H_Maestro_SetCutInPosition (MATCH nd0 -> MISMATCH nd4) - measured W161. */
 // FUN_0010E880
 void* uttmxCreateRasterFromTmx(const TmxHeader* tmx)
 {
@@ -266,16 +266,16 @@ void* uttmxCreateRasterFromTmx(const TmxHeader* tmx)
     {
         case 0x20:
         case 0x18:
-            func_0010e630(pixels, pixelSource, tmx->width * tmx->height * 4);
+            tmxCopyViaScratchpad(pixels, pixelSource, tmx->width * tmx->height * 4);
             break;
         case 0x10:
-            func_0010e630(pixels, pixelSource, tmx->width * tmx->height * 2);
+            tmxCopyViaScratchpad(pixels, pixelSource, tmx->width * tmx->height * 2);
             break;
         case 8:
-            func_0010e630(pixels, pixelSource, tmx->width * tmx->height);
+            tmxCopyViaScratchpad(pixels, pixelSource, tmx->width * tmx->height);
             break;
         case 4:
-            func_0010e630(pixels, pixelSource, ((s32)tmx->width >> 1) * tmx->height);
+            tmxCopyViaScratchpad(pixels, pixelSource, ((s32)tmx->width >> 1) * tmx->height);
             break;
     }
 
@@ -287,7 +287,7 @@ void* uttmxCreateRasterFromTmx(const TmxHeader* tmx)
         {
             K_Assert(sMaestroSourceName, 0x4BB);
         }
-        func_0010e630(palette, source, pixelsPerPalette * 4);
+        tmxCopyViaScratchpad(palette, source, pixelsPerPalette * 4);
         func_004cde40(raster);
     }
     return raster;
@@ -296,6 +296,8 @@ void* uttmxCreateRasterFromTmx(const TmxHeader* tmx)
 /* measured: uttmxDrawCutInFrame opt_loop_invariants on forms the per-effect base once per iteration; nd 315 -> 0 with it (the record fields are read as work->resources[i][recordIndex] at each use, which is what makes the recordIndex * 0x12 temporaries local to each branch). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Draw one frame of a cut-in: for each frame record set up the render state, place and colour the rectangle or
+ * textured quad, handle the resource state modes and the UV fit of masked resources. */
 // FUN_0010EC50
 void uttmxDrawCutInFrame(KwlnTask* resourceTask)
 {
@@ -447,7 +449,7 @@ void uttmxDrawCutInFrame(KwlnTask* resourceTask)
                             {
                                 if (work->renderStates[k] == 0)
                                 {
-                                    func_00110650(work, k, i);
+                                    uttmxFitUvToBounds(work, k, i);
                                     func_004a6600(work->parsedResources[k], work->effectResources[i]);
                                     found = 1;
                                     break;
@@ -555,6 +557,8 @@ void uttmxDrawCutInFrame(KwlnTask* resourceTask)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Update of the "H_CutInDraw" task: the same per-frame draw as uttmxDrawCutInFrame run from the task, with the
+ * loading state, the frame counter and the cancel request. */
 // FUN_0010F6C0
 void* uttmxUpdateCutInDrawTask(KwlnTask* task)
 {
@@ -752,7 +756,7 @@ void* uttmxUpdateCutInDrawTask(KwlnTask* task)
                             {
                                 if (work->renderStates[k] == 0)
                                 {
-                                    func_00110650(work, k, i);
+                                    uttmxFitUvToBounds(work, k, i);
                                     if (drawn >= 3)
                                     {
                                         func_004a6600(work->parsedResources[k], work->effectResources[i]);
@@ -996,7 +1000,7 @@ u32 uttmxAdvanceCutInFrame(KwlnTask* resourceTask)
 /* Retail expands this call inside H_Maestro_UpdateCutInPlayerTask (no inlining there: nd 988). */
 #pragma auto_inline on
 // FUN_001105D0
-void func_001105d0(KwlnTask* task, s32 index, void* resource)
+void uttmxSetCutInRuntimeResource(KwlnTask* task, s32 index, void* resource)
 {
     MaestroResourceWork* work;
 
@@ -1027,13 +1031,16 @@ void uttmxSetCutInColorOffset(KwlnTask* resourceTask, s16 slot, s16 redOffset, s
 }
 #pragma pop
 
-/* measured: func_00110650 edits 46 -> 0 with opt_propagation off plus opt_pulloutconstants off (either alone: 7 and 46) and the
+/* measured: uttmxFitUvToBounds edits 46 -> 0 with opt_propagation off plus opt_pulloutconstants off (either alone: 7 and 46) and the
    right/bottom numerators held in their own variables before they are scaled */
 #pragma push
 #pragma opt_propagation off
 #pragma opt_pulloutconstants off
+/* Maps the UV rectangle of one cut-in resource onto the texture of another (texture projection between two
+ * resources). */
+// Provisional name: role read from the body and the packet callers (Maps the UV rectangle of one cut-in resource onto the texture of ...)
 // FUN_00110650
-void func_00110650(void* work, s32 from, s32 to)
+void uttmxFitUvToBounds(void* work, s32 from, s32 to)
 {
     f32 uv[4][2];
     MaestroBounds src;
@@ -1085,7 +1092,7 @@ void func_00110650(void* work, s32 from, s32 to)
 }
 #pragma pop
 
-/* Scope spans FUN_001105D0..H_Maestro_UpdateCutInPlayerTask. Closing it any earlier costs
+/* Scope spans uttmxSetCutInRuntimeResource..H_Maestro_UpdateCutInPlayerTask. Closing it any earlier costs
  * H_Maestro_UpdateCutInPlayerTask nd1162 -> 1171, object 1548 -> 1560 (measured W404), so the
  * knob is live across all four functions, not just the one it precedes. */
 #pragma opt_loop_invariants reset
@@ -1113,7 +1120,7 @@ void func_00110650(void* work, s32 from, s32 to)
 
 
 
-// Same reconstruction pattern as func_001140d0 below: retail inlines the
+// Same reconstruction pattern as H_Maestro_DrawTexturedRect below: retail inlines the
 // state-set calls and per-vertex doubled-alpha color loop rather than
 // delegating to Maestro_SetPrimitiveStates/DrawQuad/NearReciprocal.
 /* Scoped loop-invariant pragma measured W330: without nd438, with nd434 (obj 808/848). */
@@ -1140,7 +1147,7 @@ void func_00110650(void* work, s32 from, s32 to)
 /* W420 mixed int/float parameter order: nd434,obj808/window848 (rate 0.537129) -> nd424,obj808/window848 (rate 0.524752); retained. */
 #pragma opt_loop_invariants off
 
-// Same reconstruction pattern as func_001140d0 below.
+// Same reconstruction pattern as H_Maestro_DrawTexturedRect below.
 /* Scoped loop-invariant pragma measured W330: without nd438, with nd434 (obj 808/848). */
 #pragma opt_loop_invariants on
 /* W420 mixed int/float parameter order: nd434,obj808/window848 (rate 0.537129) -> nd424,obj808/window848 (rate 0.524752); retained. */
@@ -1150,41 +1157,41 @@ void func_00110650(void* work, s32 from, s32 to)
  * W414 signature contract: the true EE declaration order for both helpers is
  * (f32 depth, u32 color, f32 x, f32 y, s32 width, s32 height, texture).
  * Corrected declarations/call sites across all touched files:
- *   src/h_maestro.c: func_001140d0 and func_00114af0 definitions.
- *   src/datCalendar.c: func_001140d0 extern plus six calls each in
+ *   src/h_maestro.c: H_Maestro_DrawTexturedRect and H_Maestro_DrawTexturedRectWithRaster definitions.
+ *   src/datCalendar.c: H_Maestro_DrawTexturedRect extern plus six calls each in
  *       h_permixefcUpdateMixWord1DrawTask, h_permixefcUpdateMixWord2DrawTask, h_permixefcUpdateMixWord3DrawTask,
- *       h_permixefcUpdateMixWord4DrawTask, and h_permixefcUpdateMixWord5DrawTask; func_00114af0 extern plus two calls
+ *       h_permixefcUpdateMixWord4DrawTask, and h_permixefcUpdateMixWord5DrawTask; H_Maestro_DrawTexturedRectWithRaster extern plus two calls
  *       in h_permixefcUpdatePerEfcMixraidDrawTask.
- *   src/h_fade.c: func_001140d0 extern plus the H_Fade_Day call.
+ *   src/h_fade.c: H_Maestro_DrawTexturedRect extern plus the H_Fade_Day call.
  *   src/Camp/h_camp.c: hCampMainDrawQuad7/6 alias declarations, one
  *       hCampMainDrawQuad7 call in h_campComuDrawLinkRowPortrait, and four hCampMainDrawQuad6
  *       calls in h_campComuDrawDetailEntrance.
- *   src/Main/Game/game_support_late.c: func_00114af0 extern (no call site).
+ *   src/Main/Game/game_support_late.c: H_Maestro_DrawTexturedRectWithRaster extern (no call site).
  */
 /* Scoped loop-invariant pragma measured W330: without nd342, with nd22 (obj 884/896). */
 #pragma opt_loop_invariants on
 #pragma opt_loop_invariants off
 
-/* Removing this worsens FUN_00114450 (nd988 -> nd1385) - measured W161. */
+/* Removing this worsens H_Maestro_DrawWideTexturedBand (nd988 -> nd1385) - measured W161. */
 #pragma opt_loop_invariants on
 /* W418 rejected color-width probes: s32 nd864,obj1680 -> nd932,obj1624; u32 -> nd948,obj1672; u16/u8 object2320 nd1708/1699; declaration/mask permutations were neutral. */
 #pragma opt_loop_invariants off
 
 /*
- * W414 signature contract: func_00114af0 uses the true EE declaration
+ * W414 signature contract: H_Maestro_DrawTexturedRectWithRaster uses the true EE declaration
  * order (f32 depth, u32 color, f32 x, f32 y, s32 width, s32 height,
- * texture), matching func_001140d0 above.
+ * texture), matching H_Maestro_DrawTexturedRect above.
  * Corrected declarations/call sites across all touched files:
- *   src/h_maestro.c: func_001140d0 and func_00114af0 definitions.
- *   src/datCalendar.c: func_001140d0 extern plus six calls each in
+ *   src/h_maestro.c: H_Maestro_DrawTexturedRect and H_Maestro_DrawTexturedRectWithRaster definitions.
+ *   src/datCalendar.c: H_Maestro_DrawTexturedRect extern plus six calls each in
  *       h_permixefcUpdateMixWord1DrawTask, h_permixefcUpdateMixWord2DrawTask, h_permixefcUpdateMixWord3DrawTask,
- *       h_permixefcUpdateMixWord4DrawTask, and h_permixefcUpdateMixWord5DrawTask; func_00114af0 extern plus two calls
+ *       h_permixefcUpdateMixWord4DrawTask, and h_permixefcUpdateMixWord5DrawTask; H_Maestro_DrawTexturedRectWithRaster extern plus two calls
  *       in h_permixefcUpdatePerEfcMixraidDrawTask.
- *   src/h_fade.c: func_001140d0 extern plus the H_Fade_Day call.
+ *   src/h_fade.c: H_Maestro_DrawTexturedRect extern plus the H_Fade_Day call.
  *   src/Camp/h_camp.c: hCampMainDrawQuad7/6 alias declarations, one
  *       hCampMainDrawQuad7 call in h_campComuDrawLinkRowPortrait, and four hCampMainDrawQuad6
  *       calls in h_campComuDrawDetailEntrance.
- *   src/Main/Game/game_support_late.c: func_00114af0 extern (no call site).
+ *   src/Main/Game/game_support_late.c: H_Maestro_DrawTexturedRectWithRaster extern (no call site).
  */
 /* W414: interleaving the integer color parameter between the float parameters, plus i = 0 before the absolute z load, reproduces the retail prologue and loop; nd22 -> 0 (obj 884/896). */
 /* Scoped loop-invariant pragma measured W330: without nd342, with nd22 (obj 884/896). */

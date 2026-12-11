@@ -11,10 +11,10 @@ void* dds3GetProcessWorkData(KwlnTask* task);
 void dds3SetProcessWorkData(KwlnTask* task, void* workData);
 
 u32 FUN_0035ae90(void);
-void FUN_0035ae50(void);
-void FUN_0035ae60(void);
-void FUN_0035ae70(void);
-void FUN_0035ae80(void);
+void dds3NoopHook1(void);
+void dds3NoopHook2(void);
+void dds3NoopHook3(void);
+void dds3NoopHook4(void);
 
 u32 FUN_0035aea0(void);
 

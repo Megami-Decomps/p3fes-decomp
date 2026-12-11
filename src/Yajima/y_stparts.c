@@ -512,13 +512,13 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         break;
     case 4:
-        work->spriteSet = func_00112420(H_Cdvd_ArchiveGetFile(work->archive, 0, &fileSize));
+        work->spriteSet = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 0, &fileSize));
         work->state = 5;
         break;
     case 5:
     {
         s32 n;
-            if (H_Maestro_00111f30((void*)work->spriteSet) == 1)
+            if (campD8IsSpritePackLoaded((void*)work->spriteSet) == 1)
             {
                 for (i = 0; i < 0x38; i++)
                 {
@@ -544,24 +544,24 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             break;
     }
     case 8:
-        work->spriteSet2 = func_00112420(H_Cdvd_ArchiveGetFile(work->archive, 1, &fileSize));
+        work->spriteSet2 = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 1, &fileSize));
         work->state = 9;
         break;
     case 9:
-        if (H_Maestro_00111f30((void*)work->spriteSet2) == 1)
+        if (campD8IsSpritePackLoaded((void*)work->spriteSet2) == 1)
         {
             work->state = 0xa;
         }
         break;
     case 6:
     {
-            work->spriteSet = func_00112420(H_Cdvd_ArchiveGetFile(work->archive, 2, &fileSize));
+            work->spriteSet = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 2, &fileSize));
             work->state = 7;
             break;
     }
     case 7:
     {
-            if (H_Maestro_00111f30((void*)work->spriteSet) == 1)
+            if (campD8IsSpritePackLoaded((void*)work->spriteSet) == 1)
             {
                 work->state = 0xa;
             }
@@ -1076,7 +1076,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         if (gYStratumCfg->slotCount == 6) {
             alpha = Y_Misc_EaseValue(0, 0, 0xff, gYStratumCfg->slot[0].value, 0xf);
-            func_001140d0(4.0f, alpha | 0xffffff00, work->pos3[1].x, work->pos3[1].y, 0x100, 0x1c0, work->textureC[1]);
+            H_Maestro_DrawTexturedRect(4.0f, alpha | 0xffffff00, work->pos3[1].x, work->pos3[1].y, 0x100, 0x1c0, work->textureC[1]);
         }
         for (j = 0; j < gYStratumCfg->slotCount; j++) {
             if (gYStratumCfg->slot[j].frame < 0) {
@@ -1188,7 +1188,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         if (gYStratumCfg->slotCount == 6) {
             alpha = Y_Misc_EaseValue(0, 0, 0xff, gYStratumCfg->slot[0].value, 0xf);
-            func_001140d0(4.0f, alpha | 0xffffff00, work->pos3[1].x, work->pos3[1].y, 0x100, 0x1c0, work->textureC[1]);
+            H_Maestro_DrawTexturedRect(4.0f, alpha | 0xffffff00, work->pos3[1].x, work->pos3[1].y, 0x100, 0x1c0, work->textureC[1]);
         }
         for (n = 0; n < gYStratumCfg->selectedBlock; n++) {
             if (gYStratumCfg->slot[n].frame < 0) {
@@ -1318,12 +1318,12 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         done = 0;
         Y_StParts_DrawWaveBackground(work, work->textureC[0]);
         if (gYStratumCfg->slotCount == 6) {
-            func_001140d0(4.0f, 0xffffffff, work->pos3[1].x, work->pos3[1].y, 0x100, 0x1c0, work->textureC[1]);
+            H_Maestro_DrawTexturedRect(4.0f, 0xffffffff, work->pos3[1].x, work->pos3[1].y, 0x100, 0x1c0, work->textureC[1]);
         }
         for (i = 0; i < gYStratumCfg->slotCount; i++) {
             if (gYStratumCfg->slotFlag[i] == 0) {
                 alpha = Y_Misc_EaseValue(0, 0, 0xff, gYStratumCfg->slot[i].frame, gYStratumCfg->slot[i].value);
-                func_001140d0(4.0f, alpha | 0xffffff00, work->pos[i].x - 128.0f, work->pos[i].y - 64.0f, 0x100, 0x80, work->textureA[i]);
+                H_Maestro_DrawTexturedRect(4.0f, alpha | 0xffffff00, work->pos[i].x - 128.0f, work->pos[i].y - 64.0f, 0x100, 0x80, work->textureA[i]);
                 if (gYStratumCfg->slot[i].frame < gYStratumCfg->slot[i].value) {
                     gYStratumCfg->slot[i].frame++;
                     done = 1;
@@ -1335,7 +1335,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                     done = 1;
                 }
                 alpha = fadeF;
-                func_001140d0(4.0f, alpha | 0xffffff00, work->pos[i].x - 128.0f, work->pos[i - 1].y - 64.0f, 0x100, 0x80, work->textureB[i - 1]);
+                H_Maestro_DrawTexturedRect(4.0f, alpha | 0xffffff00, work->pos[i].x - 128.0f, work->pos[i - 1].y - 64.0f, 0x100, 0x80, work->textureB[i - 1]);
             }
         }
         cell = &sMapSpriteCells[0];
@@ -1716,13 +1716,13 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             Y_StParts_DrawSprite(task, cell->frame, (f32)cell->x, (f32)0x101 - work->unk_950 * (f32)work->scroll, 0.0f, 3.0f);
         }
         if (gYStratumCfg->slotCount == 6) {
-            func_001140d0(4.0f, 0xffffffff, work->pos3[1].x, work->pos3[1].y, 0x100, 0x1c0, work->textureC[1]);
+            H_Maestro_DrawTexturedRect(4.0f, 0xffffffff, work->pos3[1].x, work->pos3[1].y, 0x100, 0x1c0, work->textureC[1]);
         }
         for (i = 0; i < gYStratumCfg->slotCount; i++) {
             if (gYStratumCfg->slotFlag[i] == 0) {
-                func_001140d0(4.0f, 0xffffffff, work->pos[i].x - 128.0f, work->pos[i].y - 64.0f, 0x100, 0x80, work->textureA[i]);
+                H_Maestro_DrawTexturedRect(4.0f, 0xffffffff, work->pos[i].x - 128.0f, work->pos[i].y - 64.0f, 0x100, 0x80, work->textureA[i]);
             } else if (gYStratumCfg->slotFlag[i] == 1 && i != 0) {
-                func_001140d0(4.0f, 0xffffffff, work->pos[i].x - 128.0f, work->pos[i - 1].y - 64.0f, 0x100, 0x80, work->textureB[i - 1]);
+                H_Maestro_DrawTexturedRect(4.0f, 0xffffffff, work->pos[i].x - 128.0f, work->pos[i - 1].y - 64.0f, 0x100, 0x80, work->textureB[i - 1]);
             }
         }
         cell = &sMapSpriteCells[33];
@@ -2000,13 +2000,13 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             Y_StParts_DrawSprite(task, 0x1c, 272.0f, (f32)(0x163 - ((6 - work->blockCount) << 5) - ((gYStratumCfg->unk_ae - 1) << 6)), (f32)work->trio[0].fade, 5.0f);
         }
         if (gYStratumCfg->slotCount == 6) {
-            func_001140d0(4.0f, 0xffffffff, work->pos3[1].x, work->pos3[1].y, 0x100, 0x1c0, work->textureC[1]);
+            H_Maestro_DrawTexturedRect(4.0f, 0xffffffff, work->pos3[1].x, work->pos3[1].y, 0x100, 0x1c0, work->textureC[1]);
         }
         for (m = 0; m < gYStratumCfg->slotCount; m++) {
             if (gYStratumCfg->slotFlag[m] == 0) {
-                func_001140d0(4.0f, 0xffffffff, work->pos[m].x - 128.0f, work->pos[m].y - 64.0f, 0x100, 0x80, work->textureA[m]);
+                H_Maestro_DrawTexturedRect(4.0f, 0xffffffff, work->pos[m].x - 128.0f, work->pos[m].y - 64.0f, 0x100, 0x80, work->textureA[m]);
             } else if (gYStratumCfg->slotFlag[m] == 1 && m != 0) {
-                func_001140d0(4.0f, 0xffffffff, work->pos[m].x - 128.0f, work->pos[m - 1].y - 64.0f, 0x100, 0x80, work->textureB[m - 1]);
+                H_Maestro_DrawTexturedRect(4.0f, 0xffffffff, work->pos[m].x - 128.0f, work->pos[m - 1].y - 64.0f, 0x100, 0x80, work->textureB[m - 1]);
             }
         }
         work->stateFrame++;
@@ -2065,18 +2065,18 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         if (gYStratumCfg->slotCount == 6) {
             alpha = Y_Misc_EaseValue(0, 0xff, 0, gYStratumCfg->slot[0].frame, 0xa);
-            func_001140d0(4.0f, alpha | 0xffffff00, work->pos3[1].x, work->pos3[1].y, 0x100, 0x1c0, work->textureC[1]);
+            H_Maestro_DrawTexturedRect(4.0f, alpha | 0xffffff00, work->pos3[1].x, work->pos3[1].y, 0x100, 0x1c0, work->textureC[1]);
         }
         for (m = 0; m < gYStratumCfg->slotCount; m++) {
             alpha = Y_Misc_EaseValue(0, 0xff, 0, gYStratumCfg->slot[m].frame, 0xa);
             if (gYStratumCfg->slotFlag[m] == 0) {
-                func_001140d0(4.0f, alpha | 0xffffff00, work->pos[m].x - 128.0f, work->pos[m].y - 64.0f, 0x100, 0x80, work->textureA[m]);
+                H_Maestro_DrawTexturedRect(4.0f, alpha | 0xffffff00, work->pos[m].x - 128.0f, work->pos[m].y - 64.0f, 0x100, 0x80, work->textureA[m]);
             } else if (gYStratumCfg->slotFlag[m] == 1 && m != 0) {
                 if (gYStratumCfg->slot[m].frame < 0xa) {
                     gYStratumCfg->slot[m].frame++;
                     done = 1;
                 }
-                func_001140d0(4.0f, alpha | 0xffffff00, work->pos[m].x - 128.0f, work->pos[m - 1].y - 64.0f, 0x100, 0x80, work->textureB[m - 1]);
+                H_Maestro_DrawTexturedRect(4.0f, alpha | 0xffffff00, work->pos[m].x - 128.0f, work->pos[m - 1].y - 64.0f, 0x100, 0x80, work->textureB[m - 1]);
             }
         }
         Y_Misc_EaseVec2(&baseV, 0, 0x110, 700, 0x19f, 0x19f, gYStratumCfg->slot[0].frame, 0xa);
@@ -2198,25 +2198,25 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             }
         }
         if (gYStratumCfg->slotCount == 6) {
-            func_001140d0(4.0f, 0xffffffff, work->pos3[1].x, work->pos3[1].y, 0x100, 0x1c0, work->textureC[1]);
+            H_Maestro_DrawTexturedRect(4.0f, 0xffffffff, work->pos3[1].x, work->pos3[1].y, 0x100, 0x1c0, work->textureC[1]);
         }
         for (m = 0; m < gYStratumCfg->selectedBlock; m++) {
             if (gYStratumCfg->slotFlag[m] == 0) {
-                func_001140d0(4.0f, 0xffffffff, work->pos[m].x - 128.0f, work->pos[m].y - 64.0f, 0x100, 0x80, work->textureA[m]);
+                H_Maestro_DrawTexturedRect(4.0f, 0xffffffff, work->pos[m].x - 128.0f, work->pos[m].y - 64.0f, 0x100, 0x80, work->textureA[m]);
             } else if (gYStratumCfg->slotFlag[m] == 1 && m != 0) {
-                func_001140d0(4.0f, 0xffffffff, work->pos[m].x - 128.0f, work->pos[m - 1].y - 64.0f, 0x100, 0x80, work->textureB[m - 1]);
+                H_Maestro_DrawTexturedRect(4.0f, 0xffffffff, work->pos[m].x - 128.0f, work->pos[m - 1].y - 64.0f, 0x100, 0x80, work->textureB[m - 1]);
             }
         }
         if (work->grow[0].a < 0xf) {
             alpha = Y_Misc_EaseValue(0, 0, 0xff, work->grow[0].a, 0xf);
-            func_001140d0(4.0f, alpha | 0xffffff00, work->pos[gYStratumCfg->unk_ae - 1].x - 128.0f, work->pos[gYStratumCfg->unk_ae - 1].y - 64.0f, 0x100, 0x80, work->textureA[gYStratumCfg->unk_ae - 1]);
+            H_Maestro_DrawTexturedRect(4.0f, alpha | 0xffffff00, work->pos[gYStratumCfg->unk_ae - 1].x - 128.0f, work->pos[gYStratumCfg->unk_ae - 1].y - 64.0f, 0x100, 0x80, work->textureA[gYStratumCfg->unk_ae - 1]);
             for (m = 0; m < 3; m++) {
                 Y_Misc_DrawTmxQuad(4.0f, alpha | 0xffffff00, work->pos[gYStratumCfg->unk_ae - 1].x - 128.0f,
                              work->pos[gYStratumCfg->unk_ae - 1].y - 64.0f, 0x100, 0x80,
                              work->textureA[gYStratumCfg->unk_ae - 1]);
             }
         } else {
-            func_001140d0(4.0f, 0xffffffff, work->pos[gYStratumCfg->unk_ae - 1].x - 128.0f, work->pos[gYStratumCfg->unk_ae - 1].y - 64.0f, 0x100, 0x80, work->textureA[gYStratumCfg->unk_ae - 1]);
+            H_Maestro_DrawTexturedRect(4.0f, 0xffffffff, work->pos[gYStratumCfg->unk_ae - 1].x - 128.0f, work->pos[gYStratumCfg->unk_ae - 1].y - 64.0f, 0x100, 0x80, work->textureA[gYStratumCfg->unk_ae - 1]);
         }
         if (work->grow[0].a < 0xf) {
             for (i = 0; i < 3; i++) {
@@ -2323,18 +2323,18 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         if (gYStratumCfg->slotCount == 6) {
             color = Y_Misc_EaseValue(0, 0xff, 0, gYStratumCfg->slot[0].frame, 0xa);
             color = color | 0xffffff00;
-            func_001140d0(4.0f, color, work->pos3[1].x, work->pos3[1].y, 0x100, 0x1c0, work->textureC[1]);
+            H_Maestro_DrawTexturedRect(4.0f, color, work->pos3[1].x, work->pos3[1].y, 0x100, 0x1c0, work->textureC[1]);
         }
         for (k = 0; k < gYStratumCfg->selectedBlock; k++) {
             color = Y_Misc_EaseValue(0, 0xff, 0, gYStratumCfg->slot[k].frame, 0xa);
             color = color | 0xffffff00;
             if (gYStratumCfg->slotFlag[k] == 0) {
-                func_001140d0(4.0f, color, work->pos[k].x - 128.0f, work->pos[k].y - 64.0f, 0x100, 0x80, work->textureA[k]);
+                H_Maestro_DrawTexturedRect(4.0f, color, work->pos[k].x - 128.0f, work->pos[k].y - 64.0f, 0x100, 0x80, work->textureA[k]);
             } else if (gYStratumCfg->slotFlag[k] == 1 && k != 0) {
-                func_001140d0(4.0f, color, work->pos[k].x - 128.0f, work->pos[k - 1].y - 64.0f, 0x100, 0x80, work->textureB[k - 1]);
+                H_Maestro_DrawTexturedRect(4.0f, color, work->pos[k].x - 128.0f, work->pos[k - 1].y - 64.0f, 0x100, 0x80, work->textureB[k - 1]);
             }
         }
-        func_001140d0(4.0f, color, work->pos[gYStratumCfg->unk_ae - 1].x - 128.0f, work->pos[gYStratumCfg->unk_ae - 1].y - 64.0f, 0x100, 0x80, work->textureA[gYStratumCfg->unk_ae - 1]);
+        H_Maestro_DrawTexturedRect(4.0f, color, work->pos[gYStratumCfg->unk_ae - 1].x - 128.0f, work->pos[gYStratumCfg->unk_ae - 1].y - 64.0f, 0x100, 0x80, work->textureA[gYStratumCfg->unk_ae - 1]);
         Y_Misc_EaseVec2(&baseV, 0, 0x110, 700, 0x19f, 0x19f, gYStratumCfg->slot[0].frame, 0xa);
         work->panelPos.x = baseV.x - 16.0f;
         Y_Misc_SetBoxfillRect(work->panelSprite, work->panelPos, work->panelRect);
@@ -2412,17 +2412,17 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             }
         }
         if (gYStratumCfg->slotCount == 6) {
-            func_001140d0(4.0f, 0xffffffff, work->pos3[1].x, work->pos3[1].y, 0x100, 0x1c0, work->textureC[1]);
+            H_Maestro_DrawTexturedRect(4.0f, 0xffffffff, work->pos3[1].x, work->pos3[1].y, 0x100, 0x1c0, work->textureC[1]);
         }
         for (j = 0; j < gYStratumCfg->selectedBlock; j++) {
             if (gYStratumCfg->slotFlag[j] == 0) {
-                func_001140d0(4.0f, 0xffffffff, work->pos[j].x - 128.0f, work->pos[j].y - 64.0f, 0x100, 0x80, work->textureA[j]);
+                H_Maestro_DrawTexturedRect(4.0f, 0xffffffff, work->pos[j].x - 128.0f, work->pos[j].y - 64.0f, 0x100, 0x80, work->textureA[j]);
             } else if (gYStratumCfg->slotFlag[j] == 1 && j != 0) {
-                func_001140d0(4.0f, 0xffffffff, work->pos[j].x - 128.0f, work->pos[j - 1].y - 64.0f, 0x100, 0x80, work->textureB[j - 1]);
+                H_Maestro_DrawTexturedRect(4.0f, 0xffffffff, work->pos[j].x - 128.0f, work->pos[j - 1].y - 64.0f, 0x100, 0x80, work->textureB[j - 1]);
             }
         }
         alpha = Y_Misc_EaseValue(0, 0, 0xff, work->grow[0].a, 0xf);
-        func_001140d0(4.0f, alpha | 0xffffff00, work->pos[gYStratumCfg->unk_ae - 1].x - 128.0f, work->pos[gYStratumCfg->unk_ae - 1].y - 64.0f, 0x100, 0x80, work->textureA[gYStratumCfg->unk_ae - 1]);
+        H_Maestro_DrawTexturedRect(4.0f, alpha | 0xffffff00, work->pos[gYStratumCfg->unk_ae - 1].x - 128.0f, work->pos[gYStratumCfg->unk_ae - 1].y - 64.0f, 0x100, 0x80, work->textureA[gYStratumCfg->unk_ae - 1]);
         if (work->grow[0].a < 0xf) {
             for (n = 0; n < 3; n++) {
                 sprite = campD8MakeSprite(NULL, work->spriteSet, gYStratumCfg->unk_ae + 0xe);
@@ -2522,14 +2522,14 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         if (gYStratumCfg->slotCount == 6) {
             alpha = Y_Misc_EaseValue(0, 0xff, 0, gYStratumCfg->slot[0].frame, 0xa);
-            func_001140d0(4.0f, alpha | 0xffffff00, work->pos3[1].x, work->pos3[1].y, 0x100, 0x1c0, work->textureC[1]);
+            H_Maestro_DrawTexturedRect(4.0f, alpha | 0xffffff00, work->pos3[1].x, work->pos3[1].y, 0x100, 0x1c0, work->textureC[1]);
         }
         for (i = 0; i < gYStratumCfg->selectedBlock; i++) {
             alpha = Y_Misc_EaseValue(0, 0xff, 0, gYStratumCfg->slot[i].frame, 0xa);
             if (gYStratumCfg->slotFlag[i] == 0) {
-                func_001140d0(4.0f, alpha | 0xffffff00, work->pos[i].x - 128.0f, work->pos[i].y - 64.0f, 0x100, 0x80, work->textureA[i]);
+                H_Maestro_DrawTexturedRect(4.0f, alpha | 0xffffff00, work->pos[i].x - 128.0f, work->pos[i].y - 64.0f, 0x100, 0x80, work->textureA[i]);
             } else if (gYStratumCfg->slotFlag[i] == 1 && i != 0) {
-                func_001140d0(4.0f, alpha | 0xffffff00, work->pos[i].x - 128.0f, work->pos[i - 1].y - 64.0f, 0x100, 0x80, work->textureB[i - 1]);
+                H_Maestro_DrawTexturedRect(4.0f, alpha | 0xffffff00, work->pos[i].x - 128.0f, work->pos[i - 1].y - 64.0f, 0x100, 0x80, work->textureB[i - 1]);
             }
         }
         Y_Misc_EaseVec2(&baseV, 0, 0x110, 700, 0x19f, 0x19f, gYStratumCfg->slot[0].frame, 0xa);
@@ -2787,13 +2787,13 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             }
         }
         if (gYStratumCfg->slotCount == 6) {
-            func_001140d0(4.0f, 0xffffffff, work->pos3[1].x, work->pos3[1].y, 0x100, 0x1c0, work->textureC[1]);
+            H_Maestro_DrawTexturedRect(4.0f, 0xffffffff, work->pos3[1].x, work->pos3[1].y, 0x100, 0x1c0, work->textureC[1]);
         }
         for (n = 0; n < gYStratumCfg->slotCount; n++) {
             if (gYStratumCfg->slotFlag[n] == 0) {
-                func_001140d0(4.0f, 0xffffffff, work->pos[n].x - 128.0f, work->pos[n].y - 64.0f, 0x100, 0x80, work->textureA[n]);
+                H_Maestro_DrawTexturedRect(4.0f, 0xffffffff, work->pos[n].x - 128.0f, work->pos[n].y - 64.0f, 0x100, 0x80, work->textureA[n]);
             } else if (gYStratumCfg->slotFlag[n] == 1 && n != 0) {
-                func_001140d0(4.0f, 0xffffffff, work->pos[n].x - 128.0f, work->pos[n - 1].y - 64.0f, 0x100, 0x80, work->textureB[n - 1]);
+                H_Maestro_DrawTexturedRect(4.0f, 0xffffffff, work->pos[n].x - 128.0f, work->pos[n - 1].y - 64.0f, 0x100, 0x80, work->textureB[n - 1]);
             }
         }
         if (work->unk_258 == 1) {
@@ -2887,11 +2887,11 @@ void Y_StParts_DestroyStratumPartsProcTask(KwlnTask *task)
         }
     }
     if (work->spriteSet != 0) {
-        func_001124b0(work->spriteSet);
+        campD8FreeSpritePack(work->spriteSet);
         work->spriteSet = 0;
     }
     if (work->spriteSet2 != 0) {
-        func_001124b0(work->spriteSet2);
+        campD8FreeSpritePack(work->spriteSet2);
         work->spriteSet2 = 0;
     }
     for (i = 0; i < 0x38; i++) {
@@ -3585,7 +3585,7 @@ s8 Y_StParts_DrawBlockTabFadeIn(KwlnTask *task, s32 blockSlot, s16 fadeFrames)
     result = 0;
     alpha = Y_Misc_EaseValue(0, 0, 0xff, gYStratumCfg->slot[blockSlot].value, fadeFrames);
     if (gYStratumCfg->slotFlag[blockSlot] == 0) {
-        func_001140d0(4.0f, alpha | 0xffffff00, work->pos[blockSlot].x - 128.0f, work->pos[blockSlot].y - 64.0f, 0x100, 0x80,
+        H_Maestro_DrawTexturedRect(4.0f, alpha | 0xffffff00, work->pos[blockSlot].x - 128.0f, work->pos[blockSlot].y - 64.0f, 0x100, 0x80,
                       work->textureA[blockSlot]);
         slotEntry = gYStratumCfg->slot;
         slotEntry += blockSlot;
@@ -3600,7 +3600,7 @@ s8 Y_StParts_DrawBlockTabFadeIn(KwlnTask *task, s32 blockSlot, s16 fadeFrames)
             slotEntry->value++;
             result = 1;
         }
-        func_001140d0(4.0f, alpha | 0xffffff00, work->pos[blockSlot].x - 128.0f, work->pos[blockSlot - 1].y - 64.0f, 0x100, 0x80,
+        H_Maestro_DrawTexturedRect(4.0f, alpha | 0xffffff00, work->pos[blockSlot].x - 128.0f, work->pos[blockSlot - 1].y - 64.0f, 0x100, 0x80,
                       work->textureB[blockSlot - 1]);
     }
     return result;
@@ -8106,11 +8106,11 @@ void* Y_StParts_UpdateTimeLimitDrawTask(KwlnTask* task)
     }
     switch (work->state) {
     case 0:
-        work->handle = func_00112370("smap/i_timelimit01.spr");
+        work->handle = campD8LoadSpritePack("smap/i_timelimit01.spr");
         work->state = 1;
         /* fall through */
     case 1:
-        if (H_Maestro_00111f30((void*)work->handle) == 1) {
+        if (campD8IsSpritePackLoaded((void*)work->handle) == 1) {
             work->state = 2;
         }
         break;
@@ -8164,7 +8164,7 @@ void Y_StParts_DestroyTimeLimitDrawTask(KwlnTask *task)
 
     work = task->workData;
     if (work->handle != 0) {
-        func_001124b0(work->handle);
+        campD8FreeSpritePack(work->handle);
         work->handle = 0;
     }
     RwFree(task->workData);

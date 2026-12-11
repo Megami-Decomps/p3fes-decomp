@@ -193,7 +193,7 @@ extern void func_0054d220(void* handle, s32 frames);
 extern void func_0054d3a8(void* handle, s32 value);
 extern void H_Cdvd_StreamOpenByPath(void* handle, const char* name);
 extern void H_Cdvd_StreamOpenHandle(void* handle, const char* name);
-extern void func_001024a0(void* source, const char* name, s32 flags, void* callback);
+extern void H_Cdvd_StartAfsLoad(void* source, const char* name, s32 flags, void* callback);
 extern s32 func_0053c268(void* source);
 extern void H_SndCom_PlayCue(s32 bankSlot, s32 cueSlot, s32 variant, s32 pan);
 extern char D_007E39F0[];
@@ -326,7 +326,7 @@ extern void func_0054d328(void* handle);
 extern void func_0054d3a8(void* handle, s32 value);
 extern void H_Cdvd_StreamOpenByPath(void* handle, const char* name);
 extern void H_Cdvd_StreamOpenHandle(void* handle, const char* name);
-extern void func_001024a0(void* source, const char* name, s32 flags, void* callback);
+extern void H_Cdvd_StartAfsLoad(void* source, const char* name, s32 flags, void* callback);
 extern s32 func_0053c268(void* source);
 extern void H_SndCom_PlayCue(s32 bankSlot, s32 cueSlot, s32 variant, s32 pan);
 #define HSND_ALLOC(count, size, flags) RwCalloc(count, size, flags)
@@ -735,8 +735,9 @@ u8 H_Snd_StartChannel(s32 channel)
     return true;
 }
 
+// Provisional name: role read from the body and callers (Returns the BGM id playing on channel 0, or -1 (s16 copy of ...)
 // FUN_001099A0
-s16 func_001099a0(void)
+s16 H_Snd_GetCurrentBgm(void)
 {
     if (sChannels[0].active == false)
     {
@@ -854,8 +855,9 @@ u32 H_Snd_IsBankSlotReady(s32 bankSlot)
 }
 
 /* Stops an active channel with a 10-frame fade-out. */
+// Provisional name: role read from the body and callers (Stops a sound channel with a 10-frame fade-out)
 // FUN_00109E30
-void func_00109e30(s16 channelIndex)
+void H_Snd_StopChannelFade10(s16 channelIndex)
 {
     s16 original;
     s16 normalized;
@@ -889,8 +891,9 @@ void func_00109e30(s16 channelIndex)
 }
 
 /* Stops an active channel and then clears the active flag and state of the channel its map entry names. */
+// Provisional name: role read from the body and callers (Stops a sound channel at once (the immediate counterpart of ...)
 // FUN_00109F60
-u8 func_00109f60(s16 channelIndex, s16 mappedChannelIndex)
+u8 H_Snd_StopChannelNow(s16 channelIndex, s16 mappedChannelIndex)
 {
     s32 index;
     s16 mappedIndex;
@@ -971,8 +974,9 @@ void H_Snd_StopChannelFade(s16 channel, s32 unused, s32 fadeFrames)
     }
 }
 
+// Provisional name: role read from the body and callers (Starts a sound channel on stream data that is already in memory)
 // FUN_0010A240
-u8 func_0010a240(s16 channelIndex, void* streamData, s16 parameter)
+u8 H_Snd_StartMemoryStream(s16 channelIndex, void* streamData, s16 parameter)
 {
     if (channelIndex < HSND_CHANNEL_COUNT)
     {
@@ -988,7 +992,7 @@ u8 func_0010a240(s16 channelIndex, void* streamData, s16 parameter)
 }
 
 // FUN_0010A2E0
-u8 func_0010a2e0(u32 bank, u32 channelIndex, u32 id)
+u8 H_Snd_StartAfsTrack(u32 bank, u32 channelIndex, u32 id)
 {
     sChannels[channelIndex].active = true;
     sChannels[channelIndex].id = id;
@@ -1017,7 +1021,7 @@ u8 H_Snd_PlayFile(s16 channel, const char* name)
 }
 
 // FUN_0010A410
-u8 func_0010a410(s16 channelIndex, const char* name)
+u8 H_Snd_PlayBgmVolumeFile(s16 channelIndex, const char* name)
 {
     char path[256];
 
@@ -1089,11 +1093,11 @@ void* H_Snd_StreamTaskUpdate(KwlnTask* task)
             sprintf(filename, "sound/v%03d%03d.afs", work->namePart0, work->namePart1);
             if (work->callback == NULL)
             {
-                func_001024a0(work->source, filename, false, D_007E39F0);
+                H_Cdvd_StartAfsLoad(work->source, filename, false, D_007E39F0);
             }
             else
             {
-                func_001024a0(work->source, filename, false, work->callback);
+                H_Cdvd_StartAfsLoad(work->source, filename, false, work->callback);
             }
             work->state = HSND_STREAM_TASK_WAIT;
             break;

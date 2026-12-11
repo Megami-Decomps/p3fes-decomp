@@ -23,7 +23,7 @@ NmNode* nmListStepCursorForward(NmContext* ctx, NmList* list);
 NmNode* nmListStepCursorBackward(NmContext* ctx, NmList* list);
 void nmListResetCursorWalk(NmContext* ctx, NmList* list);
 u32 nmListSetCursor(NmContext* ctx, NmList* list, NmNode* cursor);
-NmNode* FUN_003c4df0(NmContext* ctx, NmList* list, s32 index);
+NmNode* nmListSelectNodeByIndex(NmContext* ctx, NmList* list, s32 index);
 NmNode* nmListCursorToHead(NmContext* ctx, NmList* list);
 NmNode* nmListCursorToTail(NmContext* ctx, NmList* list);
 u32 nmListRemoveCheckedNodes(NmContext* ctx);
@@ -61,7 +61,7 @@ void nmCmdListDestroy(NmContext* ctx);
 NmNode* nmCmdListAddItem(NmContext* ctx, u32 id, u32 workSize, const char* label);
 NmNode* nmCmdListCursorUp(NmContext* ctx);
 NmNode* nmCmdListCursorDown(NmContext* ctx);
-NmNode* FUN_003c5c50(NmContext* ctx);
-void FUN_003c5d40(NmContext* ctx, NmNode* node, s32 offset);
+NmNode* nmCmdListPageDown(NmContext* ctx);
+void nmCmdListSelectNodeAtRow(NmContext* ctx, NmNode* node, s32 offset);
 
 #endif

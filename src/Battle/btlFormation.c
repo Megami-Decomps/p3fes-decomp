@@ -88,10 +88,6 @@ typedef struct FormationUpdateResult {
   u32 value4;
 } FormationUpdateResult;
 extern void mdlDraw(Model* param_1);
-/* The five effect-tree functions r2-engui renames (mdlEffect.h declares them under their FUN_ spelling with other parameter types): the item handles are MdlEffectRoot* now. */
-struct MdlEffectRoot* func_00324bd0(void* resource);
-void func_003257e0(struct MdlEffectRoot* effect);
-struct MdlEffectRoot* func_00325920(struct MdlEffectRoot* effect);
 extern char* strcpy(char* destination, const char* source);
 extern u32 strlen(const char* string);
 extern RwMatrix gBtlFormationDrawMatrix;
@@ -1441,10 +1437,10 @@ void btlFormationCopyRecord(BtlFormationState* destination, u8* source)
         if (entry->kind == 0xff) {
           packed = entry->resource.reference;
           referencedEntry = &destination->blocks[packed >> 5].entries[packed & 0x1f];
-          resource = func_00325920(referencedEntry->resource.effect);
+          resource = mdlEffectCloneWithNodes(referencedEntry->resource.effect);
           entry->kind = referencedEntry->kind;
         } else {
-          resource = func_00324bd0(source + entry->resource.offset);
+          resource = mdlEffectBuildFromResource(source + entry->resource.offset);
         }
         entry->resource.effect = resource;
       }
@@ -1470,7 +1466,7 @@ void btlFormationSetState(BtlFormationState* state)
     index = 0;
     while (index < count) {
       if (entry->kind != 0xfe && entry->kind != 0xfd) {
-        func_003257e0(entry->resource.effect);
+        mdlEffectDestroyWithNodes(entry->resource.effect);
       }
       entry++;
       index++;
@@ -1558,7 +1554,7 @@ void btlFormationResetState(BtlFormationWork *work)
   index = 0;
   while (index < count) {
     if (*items != 0) {
-      func_003257e0(*items);
+      mdlEffectDestroyWithNodes(*items);
     }
     items++;
     index++;
@@ -1822,7 +1818,7 @@ void btlFormationPlaceAtWeaponHelper1(BtlFormationPlacement* placement,BtlUnit* 
       variant = model;
     }
     mdlUpdateModelMatrix(variant);
-    func_00318b90(variant);
+    mdlUpdatePoseMatrices(variant);
     index = anchor->value;
     result = mdlGetHelperPosition(variant, index, &position);
     if (result == 0) {
@@ -1861,7 +1857,7 @@ void btlFormationPlaceAtWeaponHelper0(BtlFormationPlacement* placement,BtlUnit* 
       variant = model;
     }
     mdlUpdateModelMatrix(variant);
-    func_00318b90(variant);
+    mdlUpdatePoseMatrices(variant);
     index = anchor->value;
     result = mdlGetHelperPosition(variant, index, &position);
     if (result == 0) {
@@ -2715,8 +2711,6 @@ void btlFormationGetEntryRotation(BtlFormationWork* work, BtlUnit* unit, const B
 typedef void (*BtlFormationPlaceFunc)(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffectParams* params, EffectVuVector* out);
 extern BtlFormationPlaceFunc D_00696490[];
 void mdlEffectSetSelectedUnitsPair(BtlUnit* source, BtlUnit* target);
-void func_00325c10(struct MdlEffectRoot* effect, const EffectVuVector* placement);
-void func_00325d60(struct MdlEffectRoot* effect, const EffectVuVector* direction);
 void btlFormationGetEntryRotation(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffectParams* params, EffectVuVector* out);
 void func_002d1de0(RtQuat* rotation, const RwV3d* from, const RwV3d* to);
 
@@ -2807,7 +2801,7 @@ void btlFormationUpdateEntryEffects(BtlFormationWork* work)
                     created = 0;
                     entry->kind = 0xfd;
                 } else {
-                    *effect = func_00325920(entry->resource.effect);
+                    *effect = mdlEffectCloneWithNodes(entry->resource.effect);
                     created = 1;
                 }
                 fadeMode = work->list->fadeMode;
@@ -2835,11 +2829,11 @@ void btlFormationUpdateEntryEffects(BtlFormationWork* work)
             }
             if (entry->params.unk_06 == 0 || (!(work->argument5 & 0x1e) && work->random >= 0x32)) {
                 D_00696490[entry->params.type](work, source, &entry->params, &placement);
-                func_00325c10(*effect, &placement);
+                mdlEffectSetChildPositions(*effect, placement.lane);
                 btlFormationGetEntryRotation(work, source, &entry->params, &direction);
-                func_00325d60(*effect, &direction);
+                mdlEffectSetChildRotations(*effect, &direction);
                 mdlEffectApplyPackedColor(*effect, color);
-                FUN_003252a0(*effect);
+                mdlEffectCommitTreeFrame(*effect);
             }
         }
         work->counter++;
@@ -2861,19 +2855,19 @@ void btlFormationDrawEntries(BtlFormationWork* work)
       index = 0;
       limit = count;
       while (index < limit) {
-        if (*entries != 0) FUN_00325500(*entries);
+        if (*entries != 0) mdlEffectFlushTreeFrame(*entries);
         index++;
         entries++;
       }
     } else {
       u16 index;
       savedState = kwlnGetDrawLayer();
-      FUN_00321320(&gBtlFormationDrawMatrix);
+      mdlEffectRequestCustomLayerMatrix(&gBtlFormationDrawMatrix);
       kwlnSetDrawLayer(MDL_EFFECT_LAYER_CUSTOM);
       index = 0;
       limit = count;
       while (index < limit) {
-        if (*entries != 0) FUN_00325500(*entries);
+        if (*entries != 0) mdlEffectFlushTreeFrame(*entries);
         index++;
         entries++;
       }

@@ -39,7 +39,7 @@ typedef enum BrpSeqState
     BRPSEQ_STATE_STAT_GAINS       = 2, /* brpSeqStartStatGains: one message per stat with a gain */
     BRPSEQ_STATE_SKILL_LEARN      = 3, /* brpSeqStartSkillLearn: new skills, the forget-a-skill grid when a ninth is added */
     BRPSEQ_STATE_SKILL_CHANGE     = 4, /* brpSeqStartSkillChangePrompt: power-up / change prompt (oldSkillId -> newSkillId) */
-    BRPSEQ_STATE_BIRTH            = 5, /* medium: brpSeqStartBirthPrompt: evolve (rewardKind 0, 'shift %d') or gift item (1, 'get item %d') */
+    BRPSEQ_STATE_BIRTH            = 5, /* medium: brpSeq00273c70: evolve (rewardKind 0, 'shift %d') or gift item (1, 'get item %d') */
     BRPSEQ_STATE_DONE             = 6 /* brpSeqFinish */
 } BrpSeqState;
 
@@ -156,7 +156,7 @@ extern BpSelectWork *gBpSelectWork;        // 007ce3e4
 
 struct BrpParamWork;
 DatPersonaLearnEntry* brpSeqGetLearnEntry(s32 index);
-u32 func_00275370(void);
+u32 brpSeqIsPortraitPending(void);
 void brpSeqStartLevelUpMessage(void);
 void brpCreatePersonaGrowTasks(void);
 void func_00275520(void);
@@ -177,10 +177,10 @@ void brpPersonaInit(BrpPersonaWork *work);
 void brpPersonaShutdown(void);
 void brpPersonaUpdate(void);
 void brpPersonaOpen(struct KwlnTask *statusTask, u16 personaId);
-void func_00276a80(void);
-void func_00276b10(void);
-void func_00276ba0(void);
-void func_00276c30(void);
+void brpPersonaSetStateBit10(void);
+void brpPersonaSetStateBit8(void);
+void brpPersonaSetStateBit2(void);
+void brpPersonaClearStateBit2(void);
 u32 brpPersonaIsLoading(void);
 void func_00276d10(struct BrpParamWork *work);
 void brpParamShutdown(void);

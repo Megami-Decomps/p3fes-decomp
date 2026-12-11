@@ -2234,7 +2234,7 @@ void btlUnitSetAnimFrame(BtlUnit* unit, s32 frame)
 {
     if ((unit->flags2 & 2) != 0)
     {
-        mdlAnim00318770(unit->mdl, 0, (f32)frame);
+        mdlAnimSetFrame(unit->mdl, 0, (f32)frame);
     }
 }
 
@@ -2951,7 +2951,7 @@ u32 btlUnitUpdateSetAnimFramePacket(void* work)
 
     if (unit->flags2 & BTLUNIT_FLAG2_UPDATE)
     {
-        mdlAnim00318770(unit->mdl, 0, frame);
+        mdlAnimSetFrame(unit->mdl, 0, frame);
     }
 
     return 1;
@@ -3032,7 +3032,7 @@ u32 btlUnitUpdateAnimBlendPacket(void* work)
 
         if (unit->flags2 & BTLUNIT_FLAG2_UPDATE)
         {
-            mdlAnim00318770(unit->mdl, 0, frame);
+            mdlAnimSetFrame(unit->mdl, 0, frame);
         }
         btlUnitApplyModelMode(unit, BTLUNIT_MODEL_CUE_HOLD);
 
@@ -3254,7 +3254,7 @@ u32 btlUnitUpdateModelPacket(void* work)
             }
             frame = datCalcRand(duration);
             if (unit->flags2 & BTLUNIT_FLAG2_UPDATE) {
-                mdlAnim00318770(unit->mdl, 0, (f32)frame);
+                mdlAnimSetFrame(unit->mdl, 0, (f32)frame);
             }
         }
 
@@ -3660,7 +3660,7 @@ u32 btlUnitUpdateShowWeaponsPacket(void* work)
         if ((m = mdl)->attachedWpns[i].flags & (1 << 0) &&
             m->attachedWpns[i].wpnMdl != NULL)
         {
-            if (mdl00319770(unit->mdl, i))
+            if (mdlAttachedWpnIsLoaded(unit->mdl, i))
             {
                 (m = unit->mdl)->attachedWpns[i].wpnMdl->flags &= ~(1 << 1);
             }
@@ -3740,7 +3740,7 @@ u32 btlUnitUpdateHideWeaponsPacket(void* work)
         if ((m = mdl)->attachedWpns[i].flags & (1 << 0) &&
             m->attachedWpns[i].wpnMdl != NULL)
         {
-            if (mdl00319770(unit->mdl, i))
+            if (mdlAttachedWpnIsLoaded(unit->mdl, i))
             {
                 (m = unit->mdl)->attachedWpns[i].wpnMdl->flags |= (1 << 1);
             }
@@ -3845,7 +3845,7 @@ void btlUnitInitCueLoadPacket(void* work)
     {
         if (unit->mdl->runtimeData.cueState.owner.cue == NULL)
         {
-            func_0031c7e0(unit->mdl);
+            mdlFileRequestModelCue(unit->mdl);
         }
         packet->state = 1;
     }
@@ -3863,7 +3863,7 @@ u32 btlUnitUpdateCueLoadPacket(void* work)
     {
         if (unit->mdl->runtimeData.cueState.owner.cue == NULL)
         {
-            func_0031c7e0(unit->mdl);
+            mdlFileRequestModelCue(unit->mdl);
         }
         packet->state = 1;
     }
@@ -4436,7 +4436,7 @@ void btlUnitRestoreModelMode(BtlUnit* unit, u16 mode)
         case BTLUNIT_MODEL_LOOK_AT:
             mdlLookAtSetBlendRotFactor(unit->mdl, 0.2f);
             mdlLookAtSetMaxAngles(unit->mdl, 70.0f, 80.0f);
-            mdl003191b0(unit->mdl);
+            mdlLookAtRequestSnap(unit->mdl);
             mdlLookAtDisableTarget(unit->mdl);
             flags = mdlLookAtGetFlags(unit->mdl);
             mdlLookAtSetFlags(unit->mdl, flags & ~0x2000);
@@ -4486,7 +4486,7 @@ void btlUnitUpdateLookAt(BtlUnit* unit)
             return;
         default:
             if (mdlLookAtIsActive(unit->mdl)) {
-                mdl003191b0(unit->mdl);
+                mdlLookAtRequestSnap(unit->mdl);
                 mdlLookAtDisableTarget(unit->mdl);
             }
             return;
@@ -4548,7 +4548,7 @@ void btlUnitDisableLookAt(BtlUnit* unit)
     if ((unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0 &&
         (result = mdlLookAtIsActive(unit->mdl)) != 0)
     {
-        mdl003191b0(unit->mdl);
+        mdlLookAtRequestSnap(unit->mdl);
         mdlLookAtDisableTarget(unit->mdl);
     }
 }

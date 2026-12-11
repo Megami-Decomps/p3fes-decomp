@@ -161,6 +161,6 @@ u32 H_SfdPlayCmd_MOVIE_SYNC(void);
 
 KwlnTask* H_SfdPlay_CreateTask(KwlnTask* parent, s16 movieId);
 
-KwlnTask* func_0010bce0(KwlnTask* parent, s32 id);
+KwlnTask* H_SfdPlay_CreateTaskForStaffRoll(KwlnTask* parent, s32 id);
 
 #endif

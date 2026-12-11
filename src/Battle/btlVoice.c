@@ -212,13 +212,12 @@ extern f32 gBtlBossCameraAttackSet2EndPos[];
 extern f32 gBtlBossCameraAttackSet2EndLook[];
 extern u32 FUN_0010a720();
 extern u32 FUN_0010a770();
-extern void func_00116780(KwlnTask* task);
+extern void H_Maestro_StartPerEfect0(KwlnTask* task);
 extern void H_Maestro_RequestEndPerEfect0(KwlnTask* task);
-extern void func_00116ef0(KwlnTask* task);
-extern s32 func_00116f10(KwlnTask* task);
-extern u32 func_00116f30(KwlnTask* task);
-extern void func_00116f50(KwlnTask* task);
-extern s32 FUN_0018f0a0(KwlnTask* task);
+extern void H_Maestro_StartPerEfect1(KwlnTask* task);
+extern s32 H_Maestro_GetPerEfect1EndFrame(KwlnTask* task);
+extern u32 H_Maestro_IsPerEfect1PlayDone(KwlnTask* task);
+extern void H_Maestro_RequestEndPerEfect1(KwlnTask* task);
 extern u32 h_permixefcIsBtlEscEfectHeld(KwlnTask* task);
 extern void h_permixefcReleaseBtlEscEfect(KwlnTask* task);
 /* Old-style on purpose: retail passes the position array (stack.floats3) to FUN_001FF410, which bp_root.c defines with no parameter. */
@@ -367,7 +366,7 @@ BtlPacket* btlVoiceCreateRequestPacket(BtlAction* action, s32 index, s32 arg0, s
 u32 btlVoiceUpdatePlayPacket(void* workData)
 {
     u16 * work = workData;
-  func_0010a2e0(gBtl->voicePlayback.bank,4,*work);
+  H_Snd_StartAfsTrack(gBtl->voicePlayback.bank,4,*work);
   return 1;
 }
 
@@ -390,7 +389,7 @@ u32 btlVoiceCreatePlayPacket(u16 voiceId)
 void btlVoiceStartAnalyzeVoice(u16 voiceId)
 
 {
-  func_0010a2e0(gBtl->voicePlayback.idBank,2,voiceId);
+  H_Snd_StartAfsTrack(gBtl->voicePlayback.idBank,2,voiceId);
   return;
 }
 
@@ -516,7 +515,7 @@ u32 btlVoiceUpdatePlayChannelPacket(void* workData)
   s32 status;
 
   if (work->state == 0) {
-    func_0010a2e0(work->bank,work->channel,work->voiceId);
+    H_Snd_StartAfsTrack(work->bank,work->channel,work->voiceId);
     work->state = 1;
   }
   if ((work->flags & 1) != 0) {
@@ -677,7 +676,7 @@ void btlVoiceInitPerEfect0Packet(void* workData)
     u16 * work = workData;
   KwlnTask* movie;
   
-  movie = func_001166a0(gBtl->btlTask,*work,work[1]);
+  movie = H_Maestro_CreatePerEfect0DrawTask(gBtl->btlTask,*work,work[1]);
   gBtl->voiceMovie = movie;
   return;
 }
@@ -687,7 +686,7 @@ u32 btlVoiceUpdatePerEfect0Packet(void* workData)
 {
   s32 status;
   
-  status = func_00116760(gBtl->voiceMovie);
+  status = H_Maestro_IsPerEfect0Ready(gBtl->voiceMovie);
   return status == 1;
 }
 
@@ -715,11 +714,11 @@ u32 btlVoiceUpdatePerEfect0PlayPacket(void* workData)
   s32 endFrame;
 
   if (work->state == 0) {
-    func_00116780(gBtl->voiceMovie);
+    H_Maestro_StartPerEfect0(gBtl->voiceMovie);
     work->state = 1;
   }
   else {
-    endFrame = func_001167c0(gBtl->voiceMovie,0);
+    endFrame = H_Maestro_GetPerEfect0EndFrame(gBtl->voiceMovie,0);
     if (endFrame <= work->frame + 0x1b) {
       return 1;
     }
@@ -754,7 +753,7 @@ u32 btlVoiceUpdatePerEfect0EndPacket(void* workData)
     work->state = 1;
   }
   else {
-    endFrame = func_001167c0(gBtl->voiceMovie,1);
+    endFrame = H_Maestro_GetPerEfect0EndFrame(gBtl->voiceMovie,1);
     if (endFrame <= work->frame) {
       gBtl->voiceMovie = 0;
       return 1;
@@ -785,7 +784,7 @@ void btlVoiceInitPerEfect1Packet(void* workData)
     u16 * work = workData;
   KwlnTask* movie;
   
-  movie = func_00116e20(gBtl->btlTask,*work);
+  movie = H_Maestro_CreatePerEfect1DrawTask(gBtl->btlTask,*work);
   gBtl->voiceMovie = movie;
   return;
 }
@@ -795,7 +794,7 @@ u32 btlVoiceUpdatePerEfect1Packet(void* workData)
 {
   s32 status;
   
-  status = func_00116ed0(gBtl->voiceMovie);
+  status = H_Maestro_IsPerEfect1Ready(gBtl->voiceMovie);
   return status == 1;
 }
 
@@ -819,11 +818,11 @@ u32 btlVoiceUpdatePerEfect1PlayPacket(void* workData)
 {
     BtlVoicePacketWaitWork* work = workData;
   if (work->state == 0) {
-    func_00116ef0(gBtl->voiceMovie);
+    H_Maestro_StartPerEfect1(gBtl->voiceMovie);
     work->state = 1;
   }
   else {
-    if (func_00116f30(gBtl->voiceMovie) != 0) {
+    if (H_Maestro_IsPerEfect1PlayDone(gBtl->voiceMovie) != 0) {
       return 1;
     }
   }
@@ -854,12 +853,12 @@ u32 btlVoiceUpdatePerEfect1EndPacket(void* workData)
   s32 endFrame;
 
   if (work->state == 0) {
-    func_00116f50(gBtl->voiceMovie);
+    H_Maestro_RequestEndPerEfect1(gBtl->voiceMovie);
     work->state = 1;
     work->frame = H_Maestro_GetPerEfect1Frame(gBtl->voiceMovie);
   }
   else {
-    endFrame = func_00116f10(gBtl->voiceMovie);
+    endFrame = H_Maestro_GetPerEfect1EndFrame(gBtl->voiceMovie);
     if (endFrame <= work->frame) {
       gBtl->voiceMovie = 0;
       return 1;
@@ -934,7 +933,7 @@ u32 btlVoiceUpdatePerEfect2EndPacket(void* workData)
     work->state = 1;
   }
   else {
-    endFrame = func_001193c0(gBtl->voiceMovie2);
+    endFrame = h_perefect2GetPerEfect2WaitFrames(gBtl->voiceMovie2);
     if (endFrame <= work->frame + 0xc) {
       gBtl->voiceMovie2 = 0;
       return 1;
@@ -1149,7 +1148,7 @@ u32 btlVoiceUpdateEscEfectEndPacket(void* workData)
     work->frame = h_permixefcGetBtlEscEfectFrame(gBtl->voiceMovie);
   }
   else {
-    endFrame = FUN_0018f0a0(gBtl->voiceMovie);
+    endFrame = h_permixefcGetBtlEscEfectEndFrame(gBtl->voiceMovie);
     if (endFrame <= work->frame) {
       gBtl->voiceMovie = 0;
       return 1;
@@ -3994,8 +3993,8 @@ void btlBossOnUnitLoad1A4(void)
             break;
         }
     }
-    func_003195f0(selected->mdl, 0, model105);
-    func_003195f0(selected->mdl, 1, model106);
+    mdlCreateAttachedWpnFromModel(selected->mdl, 0, model105);
+    mdlCreateAttachedWpnFromModel(selected->mdl, 1, model106);
     btlUnitUpdateIdleAnimFromStatus(selected, 0);
     voiceValue = selected->idleAnimMode;
     btlUnitAnimate(selected, selected->idleAnimId, 0, selected->idleAnimSpeed, voiceValue);

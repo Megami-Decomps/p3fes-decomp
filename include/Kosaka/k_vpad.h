@@ -89,7 +89,7 @@ void K_SceneDraw_DestroyScreenQuads(void* renderData);
 typedef struct KWindowColorData KWindowColorData;
 void K_SceneDraw_SetScreenQuadMaterial(RuntimeWork* work, s32 index, KWindowColorData* data);
 s32 effAfterHistoryIndex(const RuntimeWork* work, s32 index);
-void func_001e88f0(RuntimeWork* work, s32 section, RwV3d* output);
+void effAfterFrameNormal(RuntimeWork* work, s32 section, RwV3d* output);
 void* effAfterCreateRibbon(RuntimeWork* work, void* material);
 void effAfterDestroyTrail(void* workData);
 f32 effAfterSideSegmentLength(void* data, s32 index, s32 vectorSet);

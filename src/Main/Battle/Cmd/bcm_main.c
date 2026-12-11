@@ -1075,7 +1075,7 @@ void bcmDestroy(void)
 /* Refresh the command wheel: per-entry availability flags from BcmWork.availableCommands and the help text of the
  * selected command.
  * Loops the 7 wheel entries and sets panel.itemFlags[i] bit0 from BcmWork.availableCommands (the per-command
- * available mask), then rebuilds the highlighted command's help text with FUN_003a5540(commandArchive,
+ * available mask), then rebuilds the highlighted command's help text with itfMesMngBuildRecordTextSimple(commandArchive,
  * commandMessageIndex) and stores it with ... */
 // FUN_00201880
 void FUN_00201880(void)
@@ -1128,7 +1128,7 @@ void FUN_00201880(void)
     {
         bcmDestroyOwnedResource();
     }
-    request = FUN_003a5540(100, 100, 0.0f, -0x4e, 2, 6,
+    request = itfMesMngBuildRecordTextSimple(100, 100, 0.0f, -0x4e, 2, 6,
                                     work->commandArchive,
                                     work->commandMessageIndex);
     bcmStoreOwnedResource(request);
@@ -1748,7 +1748,7 @@ void FUN_00202A10(void)
     {
         bcmDestroyOwnedResource();
     }
-    description = FUN_003a5540(
+    description = itfMesMngBuildRecordTextSimple(
         100, 100, 0.0f, -1, 2, 6, (s32)nmMesWindowGetHandle(7),
         work->rows[work->rowList.selected].id);
     bcmStoreOwnedResource(description);
@@ -2075,7 +2075,7 @@ void FUN_00203410(void)
     {
         bcmDestroyOwnedResource();
     }
-    descriptionHandle = FUN_003a5540(
+    descriptionHandle = itfMesMngBuildRecordTextSimple(
         100, 100, 0.0f, -1, 2, 6, (s32)nmMesWindowGetHandle(5),
         (u16)work->itemIds[work->itemList.selected] - 0xfa0);
     bcmStoreOwnedResource(descriptionHandle);
@@ -3451,7 +3451,7 @@ void FUN_00206170(void)
     {
         bcmDestroyOwnedResource();
     }
-    label = FUN_003a5540(
+    label = itfMesMngBuildRecordTextSimple(
         100, 100, 0.0f, -1, 2, 6, work->tacticsArchive,
         work->tacticIds[work->tacticsList.selected] - 1);
     bcmStoreOwnedResource(label);
@@ -3914,7 +3914,7 @@ void FUN_00207010(void)
         alpha = 3;
         break;
     }
-    label = FUN_003a5540(100, 100, 0.0f, -1, 2, 6,
+    label = itfMesMngBuildRecordTextSimple(100, 100, 0.0f, -1, 2, 6,
                                     work->actionArchive, alpha);
     bcmStoreOwnedResource(label);
     frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);

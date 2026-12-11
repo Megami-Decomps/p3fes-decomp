@@ -3,7 +3,7 @@
 
 #include "type.h"
 
-/* Voice cue allocated (0x20 bytes, zeroed) by FUN_0031e4d0; `channel` holds the cache slot picked by
+/* Voice cue allocated (0x20 bytes, zeroed) by mdlCueOwnerRequestFile; `channel` holds the cache slot picked by
  * mdlFileSelectCacheSlot or the stream handle. */
 typedef struct MdlCue {
     s32 channel; /* mode 1: copy of the loaded file; mode 2: the cache slot, whose low half is the sound slot */

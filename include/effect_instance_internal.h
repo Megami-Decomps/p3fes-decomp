@@ -85,7 +85,7 @@ typedef struct EffParticleInstance {
     EffGeometryBlock *geometry; /* +0x50 */
     f32 texScaleX;           /* +0x54: texture scale, the texture's +0xC word divided by 32 */
     f32 texScaleY;           /* +0x58: texture scale, the texture's +0x10 word divided by 32 */
-    struct EffParticleInstance *next; /* +0x5C: draw-queue link, the pool kind 2 chain (FUN_00321260 queues the particle by it) */
+    struct EffParticleInstance *next; /* +0x5C: draw-queue link, the pool kind 2 chain (mdlEffectQueueParticle queues the particle by it) */
 } EffParticleInstance;
 
 /* Header of a distort particle instance: copied settings occupy +0x0C..+0x53 and the two running

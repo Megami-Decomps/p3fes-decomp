@@ -802,8 +802,9 @@ KwlnTask* H_SfdPlay_CreateTask(KwlnTask* parent, s16 movieId)
     return task;
 }
 
+// Provisional name: role read from the body and callers (Creates the movie player task for the staff roll (starts movie `id` ...)
 // FUN_0010BCE0
-KwlnTask* func_0010bce0(KwlnTask* parent, s32 id)
+KwlnTask* H_SfdPlay_CreateTaskForStaffRoll(KwlnTask* parent, s32 id)
 {
     HSfd* work;
     KwlnTask* task;

@@ -65,7 +65,7 @@ extern const char* const gMtSceneIconEffectPaths[26]; // 25 paths followed by a 
 extern f64 acos(f64 value);
 void MT_Scene_StopShake(void);
 void MT_Scene_DrawEffectsSorted(Resrc* head);
-void func_0034fd70(Model* mdl, s32 type);
+void mdlEffectFlushInLayer(Model* mdl, s32 type);
 void MT_Scene_UpdateShake(void);
 void MT_Scene_ApplyCameraResource(ResrcType07* res);
 
@@ -437,7 +437,7 @@ u32 MT_Scene_ChangeResMotion(Resrc* res, u32 slot, u32 animId, u32 blendFrames, 
         mdlAnimSetSpeed(mdl, slot, speed);
         mdlAnimSet(mdl, slot, animId, blendFrames, animFlags);
         if (startFrame > 0) {
-            mdlAnim00318770(mdl, slot, (f32)startFrame);
+            mdlAnimSetFrame(mdl, slot, (f32)startFrame);
         }
         printf("motion change hModel=%x,groupno=%d minorno=%d\n", mdl, slot, animId);
     }
@@ -917,7 +917,7 @@ void MT_Scene_UpdateRes(Resrc* res)
             for (i = 0; i < 3; i++) {
                 void** slot = &character->effects[i];
                 if (*slot != NULL) {
-                    FUN_0034fd30(*slot);
+                    mdlEffectCommitAndAdvance(*slot);
                 }
             }
         } else if (type == 3) {
@@ -926,13 +926,13 @@ void MT_Scene_UpdateRes(Resrc* res)
             for (i = 0; i < 3; i++) {
                 void** slot = &character->effects[i];
                 if (*slot != NULL) {
-                    FUN_0034fd30(*slot);
+                    mdlEffectCommitAndAdvance(*slot);
                 }
             }
         } else if (type == 6) {
             ResrcEffect* effect = (ResrcEffect*)res;
             if (effect->handle != NULL) {
-                FUN_0034fd30(effect->handle);
+                mdlEffectCommitAndAdvance(effect->handle);
             }
         }
     }
@@ -1085,12 +1085,12 @@ u32 MT_Scene_SetModelIcon(Resrc* res, u32 iconIndex)
         u8 icon = iconIndex;
         if (icon == 10) {
             if (model->effects[2] != NULL) {
-                FUN_0034fd10(model->effects[2]);
+                mdlEffectStart(model->effects[2]);
                 printf("10ban icon reset\n");
             } else {
                 void* data = MT_Scene_FindIconEffectData(icon);
                 if (data != NULL) {
-                    void* effect = FUN_0034fcd0(data);
+                    void* effect = mdlEffectCreateFromResource(data);
                     model->effects[2] = effect;
                     K_ASSERT(effect != NULL, 0x69a);
                     printf("10ban icon create\n");
@@ -1113,7 +1113,7 @@ u32 MT_Scene_SetModelIcon(Resrc* res, u32 iconIndex)
             mtSceneQueueIconRelease(slot, previousEffect);
             data = MT_Scene_FindIconEffectData((u8)iconIndex);
             if (data != NULL) {
-                model->effects[newSlot] = FUN_0034fcd0(data);
+                model->effects[newSlot] = mdlEffectCreateFromResource(data);
                 K_ASSERT(model->effects[newSlot] != NULL, 0x6b3);
             }
             model->iconSlot = model->iconSlot == 0;
@@ -1123,12 +1123,12 @@ u32 MT_Scene_SetModelIcon(Resrc* res, u32 iconIndex)
         u8 icon = iconIndex;
         if (icon == 10) {
             if (model->effects[2] != NULL) {
-                FUN_0034fd10(model->effects[2]);
+                mdlEffectStart(model->effects[2]);
                 printf("10ban icon reset\n");
             } else {
                 void* data = MT_Scene_FindIconEffectData(icon);
                 if (data != NULL) {
-                    model->effects[2] = FUN_0034fcd0(data);
+                    model->effects[2] = mdlEffectCreateFromResource(data);
                     printf("10ban icon create\n");
                     K_ASSERT(model->effects[2] != NULL, 0x6c8);
                 }
@@ -1152,7 +1152,7 @@ u32 MT_Scene_SetModelIcon(Resrc* res, u32 iconIndex)
             mtSceneQueueIconRelease(slot, previousEffect);
             data = MT_Scene_FindIconEffectData((u8)iconIndex);
             if (data != NULL) {
-                model->effects[newSlot] = FUN_0034fcd0(data);
+                model->effects[newSlot] = mdlEffectCreateFromResource(data);
                 K_ASSERT(model->effects[newSlot] != NULL, 0x6e3);
             }
         }
@@ -2202,7 +2202,7 @@ int MT_Scene_CompareEffectDistance(const void* lhsSlot, const void* rhsSlot)
     return (int)(RwV3dLength(&lhsDelta) - RwV3dLength(&rhsDelta));
 }
 /* Collects the enabled mode-0 effect resources that have a handle, sorts them by distance to the main camera with
- * MT_Scene_CompareEffectDistance (qsort) and submits each one through func_0034fd70(handle, 3) in that order. */
+ * MT_Scene_CompareEffectDistance (qsort) and submits each one through mdlEffectFlushInLayer(handle, 3) in that order. */
 // Provisional name: the draw order (sorted by camera distance): the comparator direction was only read by the earlier lane
 // FUN_003BCEB0
 void MT_Scene_DrawEffectsSorted(Resrc* resListHead)
@@ -2236,7 +2236,7 @@ void MT_Scene_DrawEffectsSorted(Resrc* resListHead)
     }
     qsort(sorted, count, sizeof(ResrcEffect*), MT_Scene_CompareEffectDistance);
     for (i = 0; i < count; i++) {
-        func_0034fd70((Model*)sorted[i]->handle, 3);
+        mdlEffectFlushInLayer((Model*)sorted[i]->handle, 3);
     }
     RwFree(sorted);
 }
@@ -2260,7 +2260,7 @@ void* MT_SceneFunc_UpdateSceneMngDrawTask(KwlnTask* sceneMngDrawTask)
             case 0:
                 break;
             case 1:
-                func_0034fd70((Model*)effect->handle, 6);
+                mdlEffectFlushInLayer((Model*)effect->handle, 6);
                 break;
             default:
                 break;

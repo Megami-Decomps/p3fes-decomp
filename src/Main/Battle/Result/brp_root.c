@@ -54,7 +54,7 @@ void func_00275520(void)
     BrpRootWork *work;
     OP_MATCH_ASSERT(gBrpRootWork != NULL, 0x46);
     work = gBrpRootWork;
-    func_00276c30();
+    brpPersonaClearStateBit2();
     brpSeqShutdown();
     brResShutdown();
     func_00275a80();
@@ -99,7 +99,7 @@ void* brpRootUpdatePersonaGrowTask(KwlnTask* task)
     brpSeqUpdate();
     brpPersonaUpdate();
     brpParamUpdate();
-    if ((work->flags & 2) != 0 && func_00275370() == 0)
+    if ((work->flags & 2) != 0 && brpSeqIsPortraitPending() == 0)
     {
         brpSeqStartLevelUpMessage();
         work->flags &= ~2u;
@@ -176,7 +176,7 @@ void func_002758e0(struct KwlnTask *arg0, u16 arg1)
     void *persona;
     u16 *personaSkills;
     brpPersonaOpen(arg0, arg1);
-    func_00276ba0();
+    brpPersonaSetStateBit2();
     persona = datPersonaGetHeroPersonaById(arg1);
     count = (s32)datPersonaCountValidSkills(persona);
     personaSkills = datPersonaGetSkills(persona);

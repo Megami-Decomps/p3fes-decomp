@@ -23,6 +23,8 @@ typedef struct CampPersonaDispCtlWork
     char path[0x100];
 } CampPersonaDispCtlWork;
 
+/* Update of the persona display control task: requests camp/persona/pst_XXX.tmx for the persona, waits for the file
+ * and parses it into a texture (state machine over the cdvd request and the async parse). */
 // FUN_00133780
 void* h_campPersonaUpdateDispCtlDrawTask(KwlnTask* task)
 {
@@ -173,15 +175,16 @@ void h_campPersonaDispCtlDraw(KwlnTask* task)
                 work->slidePosition = 60.0f;
             }
         }
-        func_00114450(work->depth, work->tint, 0x4FA4FF19,
+        H_Maestro_DrawWideTexturedBand(work->depth, work->tint, 0x4FA4FF19,
                      work->slidePosition, work->y, 0x280, 0x280,
                      work->resource);
     }
 }
 #pragma pop
 
+// Provisional name: page-state wording is the lane's reading of the body and its callers (Set the alpha byte of the portrait tint of a persona display control ...)
 // FUN_00133B40
-void FUN_00133b40(KwlnTask* task, u32 mode)
+void h_campPersonaDispCtlSetAlpha(KwlnTask* task, u32 mode)
 {
     CampPersonaDispCtlWork* work;
 
@@ -189,8 +192,9 @@ void FUN_00133b40(KwlnTask* task, u32 mode)
     work->tint = (work->tint & 0xffffff00) | (mode & 0xff);
 }
 
+// Provisional name: page-state wording is the lane's reading of the body and its callers (Get the portrait tint word of a persona display control task)
 // FUN_00133B70
-u32 FUN_00133b70(KwlnTask* task)
+u32 h_campPersonaDispCtlGetTint(KwlnTask* task)
 {
     CampPersonaDispCtlWork* work;
 
@@ -350,14 +354,14 @@ void h_campStatusDrawPersonaListRecord(CampMainDrawItem* item, MaestroBlobNode* 
         }
         break;
     case 27:
-        func_001159f0(parent, atlas[0], 4, item->position.x, item->position.y, item->alpha, item->spriteScale);
+        campD8DrawSprite(parent, atlas[0], 4, item->position.x, item->position.y, item->alpha, item->spriteScale);
         break;
     case 28:
-        func_001159f0(parent, atlas[2], 0, item->position.x, item->position.y, item->alpha, item->spriteScale);
-        func_001159f0(parent, atlas[2], 1, (50.0f + item->position.x) - 34.0f, item->position.y, item->alpha, item->spriteScale);
-        func_001159f0(parent, gCampResources[13], 1, (f32)431 + item->position.x, item->position.y, item->alpha, item->spriteScale);
-        func_001159f0(parent, gCampResources[13], 3, (f32)527 + item->position.x, item->position.y, item->alpha, item->spriteScale);
-        func_001159f0(parent, gCampResources[13], 4, 336.0f + item->position.x, item->position.y, item->alpha, item->spriteScale);
+        campD8DrawSprite(parent, atlas[2], 0, item->position.x, item->position.y, item->alpha, item->spriteScale);
+        campD8DrawSprite(parent, atlas[2], 1, (50.0f + item->position.x) - 34.0f, item->position.y, item->alpha, item->spriteScale);
+        campD8DrawSprite(parent, gCampResources[13], 1, (f32)431 + item->position.x, item->position.y, item->alpha, item->spriteScale);
+        campD8DrawSprite(parent, gCampResources[13], 3, (f32)527 + item->position.x, item->position.y, item->alpha, item->spriteScale);
+        campD8DrawSprite(parent, gCampResources[13], 4, 336.0f + item->position.x, item->position.y, item->alpha, item->spriteScale);
         break;
     case 29:
         break;
@@ -376,25 +380,25 @@ void h_campStatusDrawPersonaListRecord(CampMainDrawItem* item, MaestroBlobNode* 
             s32 row = recordIndex - 14;
             DatPersonaWork* persona = datPersonaGetHeroPersona(personaIds[row]);
             if (row == selected) {
-                func_001159f0(parent, atlas[1], 8, 60.0f + item->position.x, 3.0f + item->position.y, item->alpha, item->spriteScale);
+                campD8DrawSprite(parent, atlas[1], 8, 60.0f + item->position.x, 3.0f + item->position.y, item->alpha, item->spriteScale);
                 if (persona->level >= 10) {
-                    func_001159f0(parent, H_Maestro_001120a0(1), persona->level / 10 + 0xb,
+                    campD8DrawSprite(parent, H_Maestro_GetCampFontSpritePack(1), persona->level / 10 + 0xb,
                                   88.0f + item->position.x, 1.0f + (11.0f + item->position.y), item->alpha, item->spriteScale);
                 }
-                func_001159f0(parent, H_Maestro_001120a0(1), persona->level % 10 + 0xb,
+                campD8DrawSprite(parent, H_Maestro_GetCampFontSpritePack(1), persona->level % 10 + 0xb,
                               104.0f + item->position.x, 1.0f + (11.0f + item->position.y), item->alpha, item->spriteScale);
             } else {
                 u16 id = persona->id;
                 if (id == datGetPersonaId(PC_HERO)) {
-                    func_001159f0(parent, atlas[0], 5, 60.0f + item->position.x, 3.0f + item->position.y, item->alpha, item->spriteScale);
+                    campD8DrawSprite(parent, atlas[0], 5, 60.0f + item->position.x, 3.0f + item->position.y, item->alpha, item->spriteScale);
                 } else {
-                    func_001159f0(parent, atlas[1], 7, 60.0f + item->position.x, 3.0f + item->position.y, item->alpha, item->spriteScale);
+                    campD8DrawSprite(parent, atlas[1], 7, 60.0f + item->position.x, 3.0f + item->position.y, item->alpha, item->spriteScale);
                 }
                 if (persona->level >= 10) {
-                    func_001159f0(parent, H_Maestro_001120a0(2), persona->level / 10 + 0xb,
+                    campD8DrawSprite(parent, H_Maestro_GetCampFontSpritePack(2), persona->level / 10 + 0xb,
                                   88.0f + item->position.x, 1.0f + (11.0f + item->position.y), item->alpha, item->spriteScale);
                 }
-                func_001159f0(parent, H_Maestro_001120a0(2), persona->level % 10 + 0xb,
+                campD8DrawSprite(parent, H_Maestro_GetCampFontSpritePack(2), persona->level % 10 + 0xb,
                               104.0f + item->position.x, 1.0f + (11.0f + item->position.y), item->alpha, item->spriteScale);
             }
         }
@@ -460,21 +464,21 @@ void h_campStatusDrawPersonaDetailRecord(CampMainDrawItem* item, MaestroBlobNode
         campDrawPersonaCard(item->position, item->spriteScale, persona, fade);
         break;
     case 2:
-        func_001159f0(inheritedParent, resources[0], 2, item->position.x, item->position.y, item->alpha, item->spriteScale);
+        campD8DrawSprite(inheritedParent, resources[0], 2, item->position.x, item->position.y, item->alpha, item->spriteScale);
         break;
     case 3:
-        func_001159f0(inheritedParent, resources[0], 3, item->position.x, item->position.y, item->alpha, item->spriteScale);
+        campD8DrawSprite(inheritedParent, resources[0], 3, item->position.x, item->position.y, item->alpha, item->spriteScale);
         break;
     case 4:
-        func_001159f0(inheritedParent, resources[0], 1, item->position.x, item->position.y, item->alpha, item->spriteScale);
+        campD8DrawSprite(inheritedParent, resources[0], 1, item->position.x, item->position.y, item->alpha, item->spriteScale);
         break;
     case 5:
-        func_001159f0(inheritedParent, resources[2], 0, item->position.x, item->position.y, item->alpha, item->spriteScale);
-        func_001159f0(inheritedParent, resources[2], 2, (50.0f + item->position.x) - 34.0f, item->position.y, item->alpha,
+        campD8DrawSprite(inheritedParent, resources[2], 0, item->position.x, item->position.y, item->alpha, item->spriteScale);
+        campD8DrawSprite(inheritedParent, resources[2], 2, (50.0f + item->position.x) - 34.0f, item->position.y, item->alpha,
                       item->spriteScale);
-        func_001159f0(inheritedParent, gCampResources[13], 2, (f32)433 + item->position.x, item->position.y, item->alpha,
+        campD8DrawSprite(inheritedParent, gCampResources[13], 2, (f32)433 + item->position.x, item->position.y, item->alpha,
                       item->spriteScale);
-        func_001159f0(inheritedParent, gCampResources[13], 3, ((f32)561 + item->position.x) - 34.0f, item->position.y, item->alpha,
+        campD8DrawSprite(inheritedParent, gCampResources[13], 3, ((f32)561 + item->position.x) - 34.0f, item->position.y, item->alpha,
                       item->spriteScale);
         break;
     }

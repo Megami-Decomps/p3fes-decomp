@@ -15,7 +15,7 @@ typedef struct EffTrackRecord {
 } EffTrackRecord;
 
 /* The ribbon set of a track: the camera origin, the ribbon strips and their head caps (two multipart
- * geometry blocks with one part per slot), and the per-slot live row counts. FUN_003330E0 allocates
+ * geometry blocks with one part per slot), and the per-slot live row counts. TrackCreateRibbons allocates
  * this 0x1C-byte header followed by one s16 per slot (sizeof is 0x20: the origin is 16-byte aligned). */
 struct EffMultipartBlock;
 typedef struct EffTrackRibbons {
@@ -41,7 +41,7 @@ typedef struct EffTrackInstance {
 
 /* Common emitter parameter prefix; unlike SwayParticleParameters this is used
  * across all track emitter kinds. Reads at +0x20/+0x24/+0xB8 select the count;
- * FUN_00332070 also uses +0xC0/+0xC4 when sizing its sample allocation. */
+ * mdlEffectAllocTrackPath also uses +0xC0/+0xC4 when sizing its sample allocation. */
 typedef struct EffTrackPathParameters {
     f32 position[4];
     f32 orientation[4];
@@ -66,7 +66,7 @@ typedef struct EffTrackSample {
     u8 pad1C[4];
 } EffTrackSample;
 
-/* FUN_00332070 allocates this 0x30-byte header followed by 0x20-byte samples,
+/* mdlEffectAllocTrackPath allocates this 0x30-byte header followed by 0x20-byte samples,
  * parameter copies and kind-specific work. +0x28 remembers the allocation. */
 typedef struct EffTrackPath {
     u16 kind;

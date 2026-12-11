@@ -55,7 +55,7 @@ typedef enum MdlEffectPrimitiveKind
 } MdlEffectPrimitiveKind;
 
 /* The columns of gEffectRecordCallbacks (MdlDispatch13): which hook of the kind's row a dispatcher calls. Both wave-6 effect lanes numbered the slots alike and named them
- * differently, so the vocabulary is chosen here from what the dispatchers (FUN_00324680 .. FUN_00324af0 and the tree walkers around 0x325c10) and the rows' own functions do:
+ * differently, so the vocabulary is chosen here from what the dispatchers (mdlEffectPrimitiveCreateRecord .. mdlEffectSetChildColor and the tree walkers around 0x325c10) and the rows' own functions do:
  *   0 / 5   CREATE builds the kind's payload from a spawn record (callbacks[0](record)), CLONE builds one from another payload (callbacks[5](source->payload)): the two names that
  *           say what the dispatcher does with the result (w6-eff's CREATE_FROM_SCRIPT / CREATE_FROM_RECORD name the argument instead);
  *   2 / 3   ADVANCE and UPDATE: the rows' own functions are exactly `advance(instance); age += 1` (ThunderInstanceAdvance, RingInstanceAdvance, LineNovaInstanceAdvance, the wind
@@ -116,7 +116,7 @@ typedef enum BtlEplFadePhase
     BTL_EPL_FADE_OUT = 2   /* count >= total - fadeOut: scale = (total - count) / fadeOut, the colour is blended back; the saved colour is taken at count == total - fadeOut */
 } BtlEplFadePhase;
 
-/* MdlEffectFrameAnim::flags (TlpSelectFrame). The 'Tlp' vocabulary is P4's (the P3 body lacks the TLP0 magic check), so the names stay close to what TlpSelectFrame does. */
+/* MdlEffectFrameAnim::flags (TlpSelectFrame). The 'Tlp' vocabulary is P4's effTLP.c module (its retail assert literal 'effTLP.c' is in the P4 executable, where TlpCreate and its three siblings use it, same series order as the P3 functions); the P3 body lacks the TLP0 magic check, so the flag names stay close to what TlpSelectFrame does. */
 #define TLP_FLAG_LOOP        0x1 /* the frame time wraps (frame % total), else it clamps to the last frame */
 #define TLP_FLAG_DOUBLE_SIZE 0x4 /* Provisional name: the P4 "Tlp" prefix cannot be checked in P3 (no TLP0 magic test); the effect (scale 2.0 instead of 1.0) is read. result->scale = 2.0f, else 1.0f */
 

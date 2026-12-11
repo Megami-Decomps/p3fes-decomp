@@ -449,7 +449,7 @@ u32 fclCmbEffUpdateLoad(FclCmbEffWork *work)
                 load->fileData = load->file->fileMemory;
             }
             item = fclCmbEffPoolAddItem(work->pool, request->key.id);
-            item->object = FUN_0034fcd0(load->fileData);
+            item->object = mdlEffectCreateFromResource(load->fileData);
             item->flags |= FCLCMBEFF_PASS_MAIN;
             if (load->file != NULL) {
                 H_Cdvd_Destroy(load->file);
@@ -629,7 +629,7 @@ s32 fclCmbEffItemCreateCallback(NmlistManager *manager, NmlistNode *node)
 }
 
 /* Pool callback that releases the payload of an effect item by its kind.
- * Node-free callback: releases the payload by kind (1 effect via FUN_0034fcf0, 2 mesh texture + mesh, 3 model, 4 free,
+ * Node-free callback: releases the payload by kind (1 effect via mdlEffectDestroy, 2 mesh texture + mesh, 3 model, 4 free,
  * 5 persona card resource, 6 panel data); installed by fclCmbEffPoolCreate */
 // FUN_00418230
 s32 fclCmbEffItemDestroyCallback(NmlistManager *manager, NmlistNode *node)
@@ -640,7 +640,7 @@ s32 fclCmbEffItemDestroyCallback(NmlistManager *manager, NmlistNode *node)
     item = node->data;
     switch (node->kind) {
     case FCLCMBEFF_ITEM_EFFECT:
-        FUN_0034fcf0(item->object);
+        mdlEffectDestroy(item->object);
         break;
     case FCLCMBEFF_ITEM_MESH:
         texture = fclCmbEffMeshDestroy(item->object);
@@ -699,7 +699,7 @@ u32 fclCmbEffCmdStartItem(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     cmd = node->cmd;
     switch (cmd->key.kind) {
     case FCLCMBEFF_ITEM_EFFECT:
-        FUN_0034fd10(item->object);
+        mdlEffectStart(item->object);
         break;
     case FCLCMBEFF_ITEM_MESH:
         if ((cmd->arg0 & 0x200) != 0) {
@@ -1530,7 +1530,7 @@ u32 fclCmbEffCmdPlaySpreadEffect(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     position.z = cameraMatrix->pos.z + direction.z;
     mdlEffectSetChildPositionVec(item->object, &position.x);
     if (node->frame == 0) {
-        FUN_0034fd10(item->object);
+        mdlEffectStart(item->object);
         item->flags |= FCLCMBEFF_ITEM_VISIBLE;
     }
     frame = ++node->frame;
@@ -1597,7 +1597,7 @@ u32 fclCmbEffCmdMusicAndSkip(FclCmbEffWork *work)
         H_Dbprt_FmtLog(DAT_007bb740);
     }
     if (((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS) != 0) && work->pool->frame < 0x15e) {
-        func_00109f60(3, 0);
+        H_Snd_StopChannelNow(3, 0);
         work->pool->frame = 0x563;
     }
     pool = work->pool;
@@ -1611,7 +1611,7 @@ u32 fclCmbEffCmdMusicAndSkip(FclCmbEffWork *work)
         return 1;
     }
     if (pool->frame == 400 || (pool->flags & FCLCMBEFF_POOL_FINISHED) != 0) {
-        func_00109f60(3, 0);
+        H_Snd_StopChannelNow(3, 0);
         return 1;
     }
     return 0;
@@ -1811,7 +1811,7 @@ u32 fclCmbEffDrawItems(FclCmbEffWork *work)
         if ((item->flags & FCLCMBEFF_PASS_MAIN) != 0 && (item->flags & FCLCMBEFF_ITEM_VISIBLE) != 0) {
             switch (item->key.kind) {
             case FCLCMBEFF_ITEM_EFFECT:
-                FUN_0034fdb0(item->object, 5);
+                mdlEffectAdvanceAndFlushInLayer(item->object, 5);
                 if (item->endFrame != 0) {
                     if (mdlEffectGetFrameCount(item->object) < item->endFrame) {
                         continue;
@@ -1851,7 +1851,7 @@ u32 fclCmbEffDrawItems3D(FclCmbEffWork *work)
         if ((item->flags & FCLCMBEFF_PASS_3D) != 0 && (item->flags & FCLCMBEFF_ITEM_VISIBLE) != 0) {
             switch (item->key.kind) {
             case FCLCMBEFF_ITEM_EFFECT:
-                FUN_0034fdb0(item->object, 2);
+                mdlEffectAdvanceAndFlushInLayer(item->object, 2);
                 if (item->endFrame != 0) {
                     if (!(mdlEffectGetFrameCount(item->object) < item->endFrame)) {
                         item->flags &= ~FCLCMBEFF_ITEM_VISIBLE;

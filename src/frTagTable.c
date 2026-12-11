@@ -24,7 +24,7 @@
 
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
 
-extern char D_007CD524[4]; /* "%d"; sized so it is gp-relative small data, as in retail */
+extern char sDecimalFormat[4]; /* "%d"; sized so it is gp-relative small data, as in retail */
 /* The four arguments of the tag being decoded: the decoders below store them, frTagTableGetArgument0..3 read them. */
 static u32 sTagArguments[4];
 #include "Main/Battle/Data/datCalc.h"
@@ -58,26 +58,26 @@ typedef u32 undefined3;
 void frFontSlotLoad(int slotId, int fontData, int resource);
 void frFontLoadDefaultFont(void);
 void frFontReleaseSlots(void);
-void FUN_003aff50(void);
-FrFontRasterRef* FUN_003b03a0(u32 width, u32 height, void* data, u32 mode);
+void frFontLoadClutStub(void);
+FrFontRasterRef* frFontAllocRasterRef(u32 width, u32 height, void* data, u32 mode);
 FrFontRasterRef * frFontGetGlyphRaster(FrFontGlyphData *glyph,u32 param_2);
 void frFontInitLine(FrFontLineLayout *line);
 FrFontGlyphData* frFontCreateGlyphNode(u16 character,u8 fontSlot,u8 palette,u8 effect);
 int frFontKerningOffset(FrFontGlyphData *glyph);
 void frFontSetListMode(FrFontLineLayout* line, u8 mode);
-void FUN_003b0c20(FrFontLineLayout* line, u16 nodeId);
+void frFontSetListRevealStep(FrFontLineLayout* line, u16 nodeId);
 void frFontEnableList(FrFontLineLayout *node);
 void frFontSetListSlot(FrFontLineLayout* line, u8 slot);
 int frFontStepNodeIntensity(FrFontLineLayout* line, FrFontGlyphData* glyph, u8 step, u8 speed);
 s32 frFontDrawList(FrFontLineLayout* list);
-u32 FUN_003b1a10(u32 glyphIndex);
-u32 FUN_003b1a40(u32 glyphIndex);
+u32 frFontGetFileGlyphWidth(u32 glyphIndex);
+u32 frFontGetFileGlyphHeight(u32 glyphIndex);
 void frFontResetLineSpacing(void);
 void frFontSetLineSpacing(s32 pending);
 int frFontCountRuns(FrFontLineLayout *line);
 int frFontListRowWidth(int row, FrFontLineLayout *line);
 void frFontListRowPosition(u32 *outPosition, int row, FrFontLineLayout *line);
-void FUN_003b1c40(int x, int y, FrFontLineLayout *line);
+void frFontMoveListTo(int x, int y, FrFontLineLayout *line);
 void frFontListCenterRows(int x, int y, FrFontLineLayout *line);
 void frFontLayoutSlotText(u32 glyph, ItfMesCmdCtx* ctx);
 void frFontLayoutText(const char* text, ItfMesCmdCtx* ctx);
@@ -95,11 +95,12 @@ u32 frFontMaskFlags(u32 value);
 int frFontNodeWidth(FrFontLineLayout *node);
 /* ---- end canonical prototypes ---- */
 
-/* measured: FUN_003ae420 nd 149 -> 0 with opt_common_subs off; the second argument re-reads the command cursor. */
+/* measured: itfMesCmdSetFarewellVariant nd 149 -> 0 with opt_common_subs off; the second argument re-reads the command cursor. */
 #pragma push
 #pragma opt_common_subs off
+// Provisional name: tag 0x2d is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), no message of the disc carries it (the lane's scan found 0 rows), so the in-game effect is not witnessed
 // FUN_003AE420
-u32 FUN_003ae420(u32 arg, ItfMesCmdCtx* ctx)
+u32 itfMesCmdSetFarewellVariant(u32 arg, ItfMesCmdCtx* ctx)
 {
     s32 first;
     s16 second;
@@ -152,6 +153,7 @@ u32 itfMesCmdInsertClubName(u32 arg, ItfMesCmdCtx* ctx)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Message tag handler: set the label (speaker name) text of the window from the tag arguments. */
 // FUN_003AE650
 
 
@@ -195,10 +197,12 @@ u32 itfMesCmdSetLabelText(u32 unused,ItfMesCmdCtx* ctx)
  * and propagation to keep the decoded-byte widths (nd 57 -> 0 with both). */
 #pragma push
 #pragma opt_propagation off
-/* Removing this loses FUN_003AE750 (MATCH nd0 -> MISMATCH nd90) - measured. */
+/* Removing this loses itfMesCmdAddItem (MATCH nd0 -> MISMATCH nd90) - measured. */
 #pragma opt_common_subs off
+/* Message tag 0x30: gives the hero N of an item. */
+// Provisional name: tag 0x30 is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), no message of the disc carries it (the lane's scan found 0 rows), so the in-game effect is not witnessed
 // FUN_003AE750
-u32 FUN_003ae750(u32 arg, ItfMesCmdCtx* ctx)
+u32 itfMesCmdAddItem(u32 arg, ItfMesCmdCtx* ctx)
 {
     u8* data;
     u8 low;
@@ -261,7 +265,7 @@ u32 itfMesCmdInsertCurrentMonth(u32 arg, ItfMesCmdCtx* ctx)
     char text[8];
 
     value = clndGetCurrentMonth();
-    sprintf(text, D_007CD524, value);
+    sprintf(text, sDecimalFormat, value);
     frFontFlushPendingLayout(ctx);
     frFontLayoutText(text, ctx);
     return 0;
@@ -274,14 +278,15 @@ u32 itfMesCmdInsertCurrentDay(u32 arg, ItfMesCmdCtx* ctx)
     char text[8];
 
     value = clndGetCurrentDay();
-    sprintf(text, D_007CD524, value);
+    sprintf(text, sDecimalFormat, value);
     frFontFlushPendingLayout(ctx);
     frFontLayoutText(text, ctx);
     return 0;
 }
 
+// Provisional name: tag 0x39 is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), no message of the disc carries it (the lane's scan found 0 rows), so the in-game effect is not witnessed
 // FUN_003AE930
-u32 FUN_003ae930(void)
+u32 itfMesCmdSetLinkReversed(void)
 {
     s16 id;
 
@@ -290,8 +295,9 @@ u32 FUN_003ae930(void)
     return 0;
 }
 
+// Provisional name: tag 0x3a is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), the in-game effect (clears the reversed state of the active social link) is read from the body, not seen
 // FUN_003AE970
-u32 FUN_003ae970(void)
+u32 itfMesCmdClearLinkReversed(void)
 {
     s16 id;
 
@@ -316,6 +322,7 @@ u32 itfMesCmdInsertWeekday(u32 arg, ItfMesCmdCtx* ctx)
 #pragma opt_lifetimes on
 /* measured: opt_common_subs off reloads the cursor per argument (92 edits without). */
 #pragma opt_common_subs off
+/* Message tag handler: start the motion slot of the scene resource named by the tag (MT_Scene_SetResMotionSlot). */
 // FUN_003AEA50
 u32 itfMesCmdSetResourceMotion(u32 arg, ItfMesCmdCtx* ctx)
 {
@@ -386,8 +393,9 @@ u32 itfMesCmdSetResourceMotion(u32 arg, ItfMesCmdCtx* ctx)
 
 /* Message tag 0x3d: inserts the two-byte element icon glyph of a skill, chosen from the skill's attribute through
  * a 19-entry table. */
+// Provisional name: tag 0x3d is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), no message of the disc carries it (the lane's scan found 0 rows), so the in-game effect is not witnessed
 // FUN_003AEC20
-u32 FUN_003aec20(u32 unused, ItfMesCmdCtx* ctx)
+u32 itfMesCmdInsertSkillElementIcon(u32 unused, ItfMesCmdCtx* ctx)
 {
     const u8* command;
     u8 low;
@@ -447,7 +455,7 @@ u32 itfMesCmdSetDefaultRevealSpeed(u32 arg, ItfMesCmdCtx* ctx)
  * 0x003AF080, which opt_common_subs off rebuilds: 1 edit), and a read through the converted context is not merged with the
  * typed one (matching-levers E.3a). */
 // FUN_003AEE20
-u32 itfMesCmdHideChoiceIf(u32 arg, void* context)
+u32 itfMesCmdHideChoiceIf(u32 arg, ItfMesCmdCtx* context)
 {
     ItfMesCmdCtx* ctx = context;
     u8* data;
@@ -570,6 +578,8 @@ u32 itfMesCmdHideChoiceIf(u32 arg, void* context)
 #pragma push
 /* Removing this loses itfMesCmdChoiceAction (MATCH nd0 -> MISMATCH nd321) - measured. */
 #pragma opt_common_subs off
+/* Message tag handler run when a choice is confirmed: apply its social link exp / flags (datAddSocialLinkExp,
+ * datSetFlag, reversed flag) from the tag data. */
 // FUN_003AF110
 u32 itfMesCmdChoiceAction(u32 arg, ItfMesCmdCtx* ctx)
 {
@@ -773,8 +783,9 @@ u32 frTagTableReadArguments23(u32 unused, ItfMesCmdCtx* ctx)
 }
 
 
+// Provisional name: tag 0x44 is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), no message of the disc carries it (the lane's scan found 0 rows), so the in-game effect is not witnessed
 // FUN_003AF520
-u32 FUN_003af520(void)
+u32 itfMesCmdSetLinkBroken(void)
 {
     s16 id;
 
@@ -783,8 +794,9 @@ u32 FUN_003af520(void)
     return 0;
 }
 
+// Provisional name: tag 0x45 is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), no message of the disc carries it (the lane's scan found 0 rows), so the in-game effect is not witnessed
 // FUN_003AF560
-u32 FUN_003af560(void)
+u32 itfMesCmdClearLinkBroken(void)
 {
     s16 id;
 
@@ -794,8 +806,9 @@ u32 FUN_003af560(void)
 }
 /* Message tag 0x46: records a timed wait (line command 0xf246, frames from the argument, clamped to >= 0) and sets
  * text state bit 0x80, which makes the page ignore buttons and advance by itself. */
+// Provisional name: tag 0x46 is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), the in-game effect (the page advances by itself after N frames (buttons ignored)) is read from the body, not seen
 // FUN_003AF5A0
-u32 FUN_003af5a0(u32 tagValue,ItfMesCmdCtx* ctx)
+u32 itfMesCmdAutoAdvanceFrames(u32 tagValue,ItfMesCmdCtx* ctx)
 {
   u8 lowByte;
   u8 highByte;
@@ -824,10 +837,12 @@ u32 FUN_003af5a0(u32 tagValue,ItfMesCmdCtx* ctx)
   gFrFontStateFlags = gFrFontStateFlags | FRFONT_STATE_AUTO_ADVANCE_TIMED;
   return 0;
 }
+/* Message tag 0x47: with the auto-advance option on, the page advances when the voice clip has ended. */
+// Provisional name: tag 0x47 is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), the in-game effect (with the auto-advance option on, the page advances when the ...) is read from the body, not seen
 // FUN_003AF660
 
 
-u32 FUN_003af660(u32 tagValue,ItfMesCmdCtx* ctx)
+u32 itfMesCmdAutoAdvanceAfterVoice(u32 tagValue,ItfMesCmdCtx* ctx)
 {
   u8 lowByte;
   u8 highByte;

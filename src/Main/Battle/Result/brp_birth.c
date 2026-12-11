@@ -45,8 +45,8 @@ extern void sflDataSetupLayoutPanel(void* frame);
 extern void pscModelSetPersonaSpriteId(void* frame, u16 value);
 extern void pscModelDraw(void* frame);
 extern void gcResRequestPersonaCardTexture(s32 value);
-extern void FUN_0034fcf0(void* resource);
-extern void func_0034fd70(void* resource, s32 layer);
+extern void mdlEffectDestroy(void* resource);
+extern void mdlEffectFlushInLayer(void* resource, s32 layer);
 extern KwlnTask* psModelCreateTask(KwlnTask* parent, s32 kind);
 extern u32 psModelSetPersona(KwlnTask* task, u16 personaId);
 extern void brpResRequestBirthArchive(void);
@@ -112,7 +112,7 @@ void func_0024a870(void)
     sflGround0023d240();
     work->orbitClock = 0;
     resource = brpRes0024bf20(0);
-    work->objects[2] = FUN_0034fcd0(resource);
+    work->objects[2] = mdlEffectCreateFromResource(resource);
     work->flags |= 0x40;
     color.r = 0xFF;
     color.g = 0xFF;
@@ -176,7 +176,7 @@ u32 brpBirth0024ac40(void)
 
 /* Shut down the persona birth scene.
  * Asserts the loading flag is clear, shuts down the ground and sfl resources (sflGround, sflResShutdown), the brp
- * resources, the objects (FUN_0034fcf0 when flags & 0x10) and the message task. */
+ * resources, the objects (mdlEffectDestroy when flags & 0x10) and the message task. */
 // FUN_0024AC90
 void func_0024ac90(void)
 {
@@ -191,19 +191,19 @@ void func_0024ac90(void)
     gcResShutdown();
     if ((work->flags & 0x10) != 0)
     {
-        FUN_0034fcf0(work->objects[0]);
+        mdlEffectDestroy(work->objects[0]);
     }
     if ((work->flags & 0x20) != 0)
     {
-        FUN_0034fcf0(work->objects[1]);
+        mdlEffectDestroy(work->objects[1]);
     }
     if ((work->flags & 0x40) != 0)
     {
-        FUN_0034fcf0(work->objects[2]);
+        mdlEffectDestroy(work->objects[2]);
     }
     if ((work->flags & 0x100) != 0)
     {
-        FUN_0034fcf0(work->objects[3]);
+        mdlEffectDestroy(work->objects[3]);
     }
     if ((work->flags & 4) != 0)
     {
@@ -307,7 +307,7 @@ void func_0024adf0(void)
                     work->state = 5;
                     break;
                 case 1:
-                    work->objects[1] = FUN_0034fcd0(brpRes0024bf20(1));
+                    work->objects[1] = mdlEffectCreateFromResource(brpRes0024bf20(1));
                     work->flags |= 0x20;
                     origin.x = 0.0f;
                     origin.y = 100.0f;
@@ -330,7 +330,7 @@ void func_0024adf0(void)
                 work->timer++;
             } else {
                 K_ASSERT(~work->flags & 0x10, 0x1bf);
-                work->objects[0] = FUN_0034fcd0(brpRes0024bf20(2));
+                work->objects[0] = mdlEffectCreateFromResource(brpRes0024bf20(2));
                 work->flags |= 0x10;
                 origin.x = 0.0f;
                 origin.y = 100.0f;
@@ -345,7 +345,7 @@ void func_0024adf0(void)
             if (work->timer == 30) {
                 psModelAddFlags(work->message, 1);
                 K_ASSERT(~work->flags & 0x100, 0x1d6);
-                work->objects[3] = FUN_0034fcd0(brpRes0024bf20(3));
+                work->objects[3] = mdlEffectCreateFromResource(brpRes0024bf20(3));
                 work->flags |= 0x100;
                 origin.x = 0.0f;
                 origin.y = -60.0f;
@@ -380,19 +380,19 @@ void func_0024adf0(void)
         case 8:
             if (H_Fade_IsFadeOutDone() != 0) {
                 if (work->flags & 0x10) {
-                    FUN_0034fcf0(work->objects[0]);
+                    mdlEffectDestroy(work->objects[0]);
                     work->flags &= ~0x10u;
                 }
                 if (work->flags & 0x100) {
-                    FUN_0034fcf0(work->objects[3]);
+                    mdlEffectDestroy(work->objects[3]);
                     work->flags &= ~0x100u;
                 }
                 if (work->flags & 0x20) {
-                    FUN_0034fcf0(work->objects[1]);
+                    mdlEffectDestroy(work->objects[1]);
                     work->flags &= ~0x20u;
                 }
                 if (work->flags & 0x40) {
-                    FUN_0034fcf0(work->objects[2]);
+                    mdlEffectDestroy(work->objects[2]);
                     work->flags &= ~0x40u;
                 }
                 work->flags &= ~1u;
@@ -496,24 +496,24 @@ void func_0024b8a0(void)
         }
         if ((work->flags & 0x10) != 0)
         {
-            FUN_0034fd30(work->objects[0]);
-            func_0034fd70(work->objects[0], 5);
+            mdlEffectCommitAndAdvance(work->objects[0]);
+            mdlEffectFlushInLayer(work->objects[0], 5);
         }
         if ((work->flags & 0x100) != 0)
         {
-            FUN_0034ff70(work->objects[3], 0.4f);
-            FUN_0034fd30(work->objects[3]);
-            func_0034fd70(work->objects[3], 5);
+            mdlEffectSetUniformScale(work->objects[3], 0.4f);
+            mdlEffectCommitAndAdvance(work->objects[3]);
+            mdlEffectFlushInLayer(work->objects[3], 5);
         }
         if ((work->flags & 0x20) != 0)
         {
-            FUN_0034fd30(work->objects[1]);
-            func_0034fd70(work->objects[1], 5);
+            mdlEffectCommitAndAdvance(work->objects[1]);
+            mdlEffectFlushInLayer(work->objects[1], 5);
         }
         if ((work->flags & 0x40) != 0)
         {
-            FUN_0034fd30(work->objects[2]);
-            func_0034fd70(work->objects[2], 5);
+            mdlEffectCommitAndAdvance(work->objects[2]);
+            mdlEffectFlushInLayer(work->objects[2], 5);
         }
     }
 }

@@ -275,7 +275,7 @@ u32 Y_Misc_ScrCmd_CALL_LMAP(void)
     u8 seqData[8];
 
     seqData[0] = scrGetIntPara(0);
-    func_00109f60(4, 0);
+    H_Snd_StopChannelNow(4, 0);
     adminiChangeSeq(ADMINI_SEQ_MAP, seqData, 5, 0);
     return 1;
 }
@@ -2705,13 +2705,13 @@ void Y_Misc_DrawSmapFloorPartyArrows(KwlnTask *task)
             RwV3dTransformPoint(&delta, &delta, matrix);
             sprite = campD8MakeSprite(NULL, gSmapMiniMapSprites, 7);
             sprite->depth = 2.0f;
-            sprite->x = (delta.x + (work->scroll.x + baseX)) - func_001126b0(sprite) / 2.0f;
-            sprite->y = (delta.z + (work->scroll.y + baseY)) - func_00112740(sprite) / 2.0f;
+            sprite->x = (delta.x + (work->scroll.x + baseX)) - campD8GetSpriteWidth(sprite) / 2.0f;
+            sprite->y = (delta.z + (work->scroll.y + baseY)) - campD8GetSpriteHeight(sprite) / 2.0f;
             sprite->alphaCutoff = 0xff;
-            if (work->scroll.x < 8.0f + ((delta.x + (work->scroll.x + baseX)) - func_001126b0(sprite) / 2.0f)) {
-                if (work->scroll.y < 8.0f + ((delta.z + (work->scroll.y + baseY)) - func_00112740(sprite) / 2.0f)) {
-                    if (!(126.0f + work->scroll.x <= 12.0f + ((delta.x + (work->scroll.x + baseX)) - func_001126b0(sprite) / 2.0f))) {
-                        if (!(126.0f + work->scroll.y <= 12.0f + ((delta.z + (work->scroll.y + baseY)) - func_00112740(sprite) / 2.0f))) {
+            if (work->scroll.x < 8.0f + ((delta.x + (work->scroll.x + baseX)) - campD8GetSpriteWidth(sprite) / 2.0f)) {
+                if (work->scroll.y < 8.0f + ((delta.z + (work->scroll.y + baseY)) - campD8GetSpriteHeight(sprite) / 2.0f)) {
+                    if (!(126.0f + work->scroll.x <= 12.0f + ((delta.x + (work->scroll.x + baseX)) - campD8GetSpriteWidth(sprite) / 2.0f))) {
+                        if (!(126.0f + work->scroll.y <= 12.0f + ((delta.z + (work->scroll.y + baseY)) - campD8GetSpriteHeight(sprite) / 2.0f))) {
                             sprite->alphaCutoff = 0;
                         }
                     }
@@ -2769,13 +2769,13 @@ void Y_Misc_DrawSmapFloorEnemyArrows(KwlnTask *task)
             RwV3dTransformPoint(&delta, &delta, matrix);
             sprite = campD8MakeSprite(NULL, gSmapMiniMapSprites, 0xb);
             sprite->depth = 2.0f;
-            sprite->x = (delta.x + (work->scroll.x + baseX)) - func_001126b0(sprite) / 2.0f;
-            sprite->y = (delta.z + (work->scroll.y + baseY)) - func_00112740(sprite) / 2.0f;
+            sprite->x = (delta.x + (work->scroll.x + baseX)) - campD8GetSpriteWidth(sprite) / 2.0f;
+            sprite->y = (delta.z + (work->scroll.y + baseY)) - campD8GetSpriteHeight(sprite) / 2.0f;
             sprite->alphaCutoff = 0xff;
-            if (work->scroll.x < 8.0f + ((delta.x + (work->scroll.x + baseX)) - func_001126b0(sprite) / 2.0f)) {
-                if (work->scroll.y < 8.0f + ((delta.z + (work->scroll.y + baseY)) - func_00112740(sprite) / 2.0f)) {
-                    if (!(126.0f + work->scroll.x <= 12.0f + ((delta.x + (work->scroll.x + baseX)) - func_001126b0(sprite) / 2.0f))) {
-                        if (!(126.0f + work->scroll.y <= 12.0f + ((delta.z + (work->scroll.y + baseY)) - func_00112740(sprite) / 2.0f))) {
+            if (work->scroll.x < 8.0f + ((delta.x + (work->scroll.x + baseX)) - campD8GetSpriteWidth(sprite) / 2.0f)) {
+                if (work->scroll.y < 8.0f + ((delta.z + (work->scroll.y + baseY)) - campD8GetSpriteHeight(sprite) / 2.0f)) {
+                    if (!(126.0f + work->scroll.x <= 12.0f + ((delta.x + (work->scroll.x + baseX)) - campD8GetSpriteWidth(sprite) / 2.0f))) {
+                        if (!(126.0f + work->scroll.y <= 12.0f + ((delta.z + (work->scroll.y + baseY)) - campD8GetSpriteHeight(sprite) / 2.0f))) {
                             sprite->alphaCutoff = 0;
                         }
                     }
@@ -3284,23 +3284,23 @@ void Y_Misc_DrawSmapObjects(KwlnTask *task, s16 column, s16 row, s32 x, s32 y)
                                (((work->scroll.x + (f32)(work->scale * x) + Y_Misc_GetSmapPartyCellOffsetX((f32)work->scale, 0)) -
                                  Y_Misc_GetSmapPosCellOffsetXExact((f32)work->scale, &gFldObjects[i].spawn.vec100)) -
                                 (f32)(work->scale * 2)) -
-                               func_001126b0(sprite) / 2.0f;
+                               campD8GetSpriteWidth(sprite) / 2.0f;
                     work->objectPos[i].y = (f32)(work->scale / 2) +
                                (((work->scroll.y + (f32)(work->scale * y) + Y_Misc_GetSmapPartyCellOffsetZ((f32)work->scale, 0)) -
                                  Y_Misc_GetSmapPosCellOffsetZExact((f32)work->scale, &gFldObjects[i].spawn.vec100)) -
                                 (f32)(work->scale * 2)) -
-                               func_00112740(sprite) / 2.0f;
+                               campD8GetSpriteHeight(sprite) / 2.0f;
                 } else {
                     work->objectPos[i].x = (f32)(work->scale / 2) +
                                (((work->scroll.x + (f32)(work->scale * x) + Y_Misc_GetSmapPosCellOffsetX((f32)work->scale, &work->position)) -
                                  Y_Misc_GetSmapPosCellOffsetXExact((f32)work->scale, &gFldObjects[i].spawn.vec100)) -
                                 (f32)(work->scale * 2)) -
-                               func_001126b0(sprite) / 2.0f;
+                               campD8GetSpriteWidth(sprite) / 2.0f;
                     work->objectPos[i].y = (f32)(work->scale / 2) +
                                (((work->scroll.y + (f32)(work->scale * y) + Y_Misc_GetSmapPosCellOffsetZ((f32)work->scale, &work->position)) -
                                  Y_Misc_GetSmapPosCellOffsetZExact((f32)work->scale, &gFldObjects[i].spawn.vec100)) -
                                 (f32)(work->scale * 2)) -
-                               func_00112740(sprite) / 2.0f;
+                               campD8GetSpriteHeight(sprite) / 2.0f;
                 }
                 sprite->depth = 3.0f;
                 sprite->x = work->objectPos[i].x;
@@ -3346,23 +3346,23 @@ void Y_Misc_DrawSmapTeleportMarker(KwlnTask *task, s16 column, s16 row, s32 x, s
                                (((work->scroll.x + (f32)(work->scale * x) + Y_Misc_GetSmapPartyCellOffsetX((f32)work->scale, 0)) -
                                  Y_Misc_GetSmapPosCellOffsetXExact((f32)work->scale, &gFldDungeonTeleport.spawn.vec100)) -
                                 (f32)(work->scale * 2)) -
-                               func_001126b0(sprite) / 2.0f;
+                               campD8GetSpriteWidth(sprite) / 2.0f;
                     work->markerPos.y = (f32)(work->scale / 2) +
                                (((work->scroll.y + (f32)(work->scale * y) + Y_Misc_GetSmapPartyCellOffsetZ((f32)work->scale, 0)) -
                                  Y_Misc_GetSmapPosCellOffsetZExact((f32)work->scale, &gFldDungeonTeleport.spawn.vec100)) -
                                 (f32)(work->scale * 2)) -
-                               func_00112740(sprite) / 2.0f;
+                               campD8GetSpriteHeight(sprite) / 2.0f;
                 } else {
                     work->markerPos.x = (f32)(work->scale / 2) +
                                (((work->scroll.x + (f32)(work->scale * x) + Y_Misc_GetSmapPosCellOffsetX((f32)work->scale, &work->position)) -
                                  Y_Misc_GetSmapPosCellOffsetXExact((f32)work->scale, &gFldDungeonTeleport.spawn.vec100)) -
                                 (f32)(work->scale * 2)) -
-                               func_001126b0(sprite) / 2.0f;
+                               campD8GetSpriteWidth(sprite) / 2.0f;
                     work->markerPos.y = (f32)(work->scale / 2) +
                                (((work->scroll.y + (f32)(work->scale * y) + Y_Misc_GetSmapPosCellOffsetZ((f32)work->scale, &work->position)) -
                                  Y_Misc_GetSmapPosCellOffsetZExact((f32)work->scale, &gFldDungeonTeleport.spawn.vec100)) -
                                 (f32)(work->scale * 2)) -
-                               func_00112740(sprite) / 2.0f;
+                               campD8GetSpriteHeight(sprite) / 2.0f;
                 }
                 sprite->depth = 3.0f;
                 sprite->x = work->markerPos.x;
@@ -3476,8 +3476,8 @@ void *Y_Misc_UpdateStaireDispProcTask(KwlnTask *task)
         return KWLNTASK_CONTINUE;
     }
     sprite = campD8MakeSprite(NULL, gSmapMiniMapSprites, 4);
-    work->width = (s32)func_001126b0(sprite);
-    work->height = (s32)func_00112740(sprite);
+    work->width = (s32)campD8GetSpriteWidth(sprite);
+    work->height = (s32)campD8GetSpriteHeight(sprite);
     sprite->depth = 4.0f;
     sprite->x = (f32)work->x;
     sprite->y = (f32)work->y;
@@ -3544,10 +3544,10 @@ void Y_Misc_LoadSmapTextures(void)
 
     file = H_Cdvd_Request("smap/i_mini_map01.spr", 0);
     H_Cdvd_ReadSync(file);
-    gSmapMiniMapSprites = func_00112370("smap/i_mini_map01.spr");
+    gSmapMiniMapSprites = campD8LoadSpritePack("smap/i_mini_map01.spr");
     do {
-        func_001120c0();
-    } while ((H_Maestro_00111f30((void *)gSmapMiniMapSprites) != 0) ^ 1);
+        campD8UpdateSpritePacks();
+    } while ((campD8IsSpritePackLoaded((void *)gSmapMiniMapSprites) != 0) ^ 1);
     H_Cdvd_Destroy(file);
     file = H_Cdvd_Request("smap/smap0.tmx", 0);
     H_Cdvd_ReadSync(file);
@@ -3646,13 +3646,13 @@ void Y_Misc_DrawSmapPartySparkle(f32 unusedNominalSize, YajimaVec2 position, s32
     sprite = campD8MakeSprite(NULL, gSmapMiniMapSprites, 13);
     sprite->depth = 1.0f;
     origin = &position;
-    extent = func_001126b0(sprite) / 2.0f;
+    extent = campD8GetSpriteWidth(sprite) / 2.0f;
     center = (0.0f + origin->x) - scale * extent;
-    center += func_001126b0(sprite) / 4.0f;
+    center += campD8GetSpriteWidth(sprite) / 4.0f;
     sprite->x = (f32)x + center;
-    extent = func_00112740(sprite) / 2.0f;
+    extent = campD8GetSpriteHeight(sprite) / 2.0f;
     center = (0.0f + origin->y) - scale * extent;
-    center += func_00112740(sprite) / 4.0f;
+    center += campD8GetSpriteHeight(sprite) / 4.0f;
     sprite->y = (f32)y + center;
     sprite->alphaCutoff = (u8)intensity;
     fixedScale = 4096.0f * scale;

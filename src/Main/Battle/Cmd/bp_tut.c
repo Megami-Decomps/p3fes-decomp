@@ -15,7 +15,7 @@
 /* Recovered battle-misc support prelude */
 void FUN_00251a20(void);
 
-u32 func_001114b0(KwlnTask* task);
+u32 H_Maestro_IsCutInLoaded(KwlnTask* task);
 u32 nmMesWindowCloseCurrent(s32 param_1);
 void nmMesWindowUpdateCurrent(s32 param_1);
 
@@ -60,7 +60,7 @@ void bpTutShutdown(void)
 
 /* Per-flip update of the battle tutorial (message window + movie).
  * While flags & 1 steps the tutorial phases: waits for bpRes0021c860, opens the tutorial message window and the movie
- * (func_001114b0/func_00111530 task), advances on pad input, closes with FUN_00251A20. */
+ * (H_Maestro_IsCutInLoaded/H_Maestro_StartCutIn task), advances on pad input, closes with FUN_00251A20. */
 // FUN_002510D0
 void bpTutUpdate(void)
 {
@@ -79,9 +79,9 @@ void bpTutUpdate(void)
         switch (work->phase) {
         case 0:
             if ((bpRes0021c860() == 0) &&
-                (func_001114b0(work->task) != 0)) {
+                (H_Maestro_IsCutInLoaded(work->task) != 0)) {
                 nmMesWindowOpenCurrent(func_0021c8b0(0));
-                func_00111530(work->task);
+                H_Maestro_StartCutIn(work->task);
                 switch (work->type) {
                 case 0:
                     nmMesWindowRequestCurrentMessage(0);
@@ -251,7 +251,7 @@ void bpTutUpdate(void)
                 nmMesWindowUpdateCurrent(1);
                 if (nmMesWindowCurrentOpenState() == 0) {
                     nmMesWindowCloseCurrent(1);
-                    func_00111500(work->task);
+                    H_Maestro_ReleaseCutInHold(work->task);
                     work->step = 7;
                 }
                 break;
@@ -260,7 +260,7 @@ void bpTutUpdate(void)
                 nmMesWindowUpdateCurrent(1);
                 if (nmMesWindowCurrentOpenState() == 0) {
                     nmMesWindowCloseCurrent(1);
-                    func_00111500(work->task);
+                    H_Maestro_ReleaseCutInHold(work->task);
                     fclDestroyMessage();
                     work->step = 4;
                 }
@@ -288,14 +288,14 @@ void bpTutUpdate(void)
                     dimensions.values[1] = 4;
                     dimensions.values[2] = 2;
                     dimensions.values[3] = 0;
-                    work->task = func_00110f80(NULL, dimensions);
+                    work->task = H_Maestro_CreateCutInPlayerTask(NULL, dimensions);
                     work->step = 6;
                 }
                 break;
 
             case 6:
-                if (func_001114b0(work->task) != 0) {
-                    func_00111530(work->task);
+                if (H_Maestro_IsCutInLoaded(work->task) != 0) {
+                    H_Maestro_StartCutIn(work->task);
                     work->step = 1;
                 }
                 break;
@@ -314,7 +314,7 @@ void bpTutUpdate(void)
 
 /* Start the battle tutorial of the given mode (0..3).
  * Sets the tutorial-seen flag 0x1307..0x130a by mode 0..3, bpResRequestTutorialArchive and starts the movie task
- * (func_00110f80). */
+ * (H_Maestro_CreateCutInPlayerTask). */
 // FUN_002518B0
 
 
@@ -346,7 +346,7 @@ void func_002518b0(s32 mode)
     dimensions.values[1] = 4;
     dimensions.values[2] = 2;
     dimensions.values[3] = 0;
-    work->task = func_00110f80(NULL, dimensions);
+    work->task = H_Maestro_CreateCutInPlayerTask(NULL, dimensions);
     work->phase = 0;
     work->flags |= 1;
     work->type = mode;

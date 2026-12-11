@@ -93,7 +93,7 @@ typedef struct MdlFrameDispatch {
     MdlMatAnimApplyFn apply;
 } MdlFrameDispatch;
 /* Four-entry per-channel callback table of the material animation nodes (0x0069bb10). */
-extern MdlFrameDispatch PTR_LAB_0069bb10[4];
+extern MdlFrameDispatch gMdlMatAnimChannelDispatch[4];
 /* Header of one material animation chunk: channel size, duration and stride, then the length of the
  * material name that follows it in the stream. */
 typedef struct MdlMatAnimChunkHeader {
@@ -116,7 +116,7 @@ void mdlSetWrapperValue(int wrapper,u32 value);
 void mdlClearWrapperHandle(MdlFileAttachment *wrapper);
 /* Dereferences the resource pointer then returns the first word of its payload. */ u32 mdlReadResourceHeaderWord(u32* resource);
 int mdlFileSelectCacheSlot(u16 type, u16 id);
-void FUN_0031e4d0(MdlCueOwner *owner, u16 type, u16 id);
+void mdlCueOwnerRequestFile(MdlCueOwner *owner, u16 type, u16 id);
 u32 mdlCueOwnerPoll(MdlCueOwner *owner);
 static s32 mdlFindTrackKeyIndex(MdlFileTrack *track, f32 sampleTime);
 u8 *mdlSampleTrackScalar(MdlFileTrack *track, f32 time);
@@ -131,10 +131,9 @@ u32 mdlMatAnimCollectorCreate(u16 param_1);
 void mdlReleaseU16Ref(int wrapper);
 u32 mdlRetainU16Ref(int wrapper);
 void mdlAppendU32Entry(MdlU32List *list, u32 value);
-extern u64 func_0010a240();
-/* Retail view (config/retail_view_allowlist.txt): func_0031dc80 hands its incoming word to func_0034fd70 unnarrowed. */
-extern void func_0034fd70(void *object, s32 row);
-extern u32 FUN_001a6400(u32 wrapper,u8 *value);
+extern u64 H_Snd_StartMemoryStream();
+/* Retail view (config/retail_view_allowlist.txt): mdlEffectListDrawInLayer hands its incoming word to mdlEffectFlushInLayer unnarrowed. */
+extern void mdlEffectFlushInLayer(void *object, s32 row);
 extern u32 AfPackCreate(u32 wrapper, u32 owner);
 extern void mdlDraw(Model* param_1);
 extern s32 func_0048ef30(RpUserDataArray *array);
@@ -149,6 +148,7 @@ extern MdlScalarSample gMdlScalarSample1; /* 0x007ce538: time, value */
 #include "h_cdvd.h"
 #include "Kosaka/Field/k_fldrc.h"
 #include "Kosaka/k_assert.h"
+#include "Kosaka/k_clump.h"
 #include "rw/rwResourceStream.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 extern void AfPackMarkDirty();
@@ -157,9 +157,9 @@ extern void AfPackSetColor();
 typedef struct MdlShortVec8 {
     short values[8];
 } MdlShortVec8;
-void mdl003196d0(Model* mdl, u16 wpnIdx, s32 value);
+void mdlAttachedWpnSetHelperId(Model* mdl, u16 wpnIdx, s32 value);
 /* "model/", the model directory. Unsized: retail takes its address absolutely (lui/addiu at 0031e5a8), not through gp. */
-extern char DAT_007cca10[];
+extern char gModelPathPrefix[];
 typedef struct MdlAnimResourceEntry
 {
     void* resource;
@@ -174,7 +174,7 @@ typedef struct MdlNpcModelRemap {
     u16 from;
     u16 to;
 } MdlNpcModelRemap;
-extern MdlNpcModelRemap DAT_0069aee0[4];
+extern MdlNpcModelRemap gMdlNpcModelRemaps[4];
 /* Ascending ids of the NPC models that have seasonal variants. */
 extern u16 DAT_0069af00[0xbe];
 void mdlFileFormatNpcModelPath(char* param_1,u16 param_2);
@@ -195,7 +195,7 @@ typedef struct MdlCacheSlot {
 } MdlCacheSlot;
 extern MdlCacheSlot gMdlCueCacheSlots[3];
 u32 mdlEffectListAddSharedNode(MdlEffectListNode **list, MdlEffectListNode *source, u16 matrixIndex);
-void FUN_0031f6d0(MdlCueOwner *owner, u16 a, u16 b, u16 c);
+void mdlCueOwnerStartStream(MdlCueOwner *owner, u16 a, u16 b, u16 c);
 
 
 /* measured: mdlFileFormatNpcModelPath nd 299 -> 0 with opt_loop_invariants on (the remap and table loops keep their bases in registers). */
@@ -208,8 +208,8 @@ static inline u16 mdlNpcRemapModel(u32 id)
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (datGetFlag(DAT_0069aee0[i].flag) == 1 && id == DAT_0069aee0[i].from) {
-            return DAT_0069aee0[i].to;
+        if (datGetFlag(gMdlNpcModelRemaps[i].flag) == 1 && id == gMdlNpcModelRemaps[i].from) {
+            return gMdlNpcModelRemaps[i].to;
         }
     }
     return id;
@@ -298,7 +298,7 @@ u32 mdlFileDecodePcModelId(int type, int id, int* category, int* variant)
  * gun). The party member models of type 1 (BTLCHAR: battle and field party) use mdlFileAttachBtlCharWeapons. A
  * missing model file is built from its path. */
 /* measured: mdlFileAttachPcNpcWeapons nd 34 -> 0 with opt_propagation off (the pair cases widen the weapon id once for the left-hand sum and again for the path
- * argument, as retail does). Old-style definition on purpose: a prototype in scope here changes func_0031be80's argument setup (see mdlFile.h). */
+ * argument, as retail does). Old-style definition on purpose: a prototype in scope here changes mdlFileAttachWeaponsForPcModel's argument setup (see mdlFile.h). */
 #pragma push
 #pragma opt_propagation off
 // FUN_0031B820
@@ -322,7 +322,7 @@ u32 pcId;
         weaponType = (u8)datCalcGetHeldWeaponType(datGetUnit(PC_HERO));
         if (weaponType != WEAPON_TYPE_FIST && weaponType != WEAPON_TYPE_GUN)
         {
-            func_00319490(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPONH, weaponModel, 0);
+            mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPONH, weaponModel, 0);
         }
         else
         {
@@ -336,11 +336,11 @@ u32 pcId;
                 {
                     sprintf(path, "%sweapon/wp%03X_R.RMD", MODEL_PATH, weaponModel);
                 }
-                func_003192a0(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, path, 0);
+                mdlCreateAttachedWpnFromPath(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, path, 0);
             }
             else
             {
-                func_00319490(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
+                mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
             }
             leftModel = weaponModel + 0x3e8;
             if (mdlSearch(MODEL_TYPE_WEAPON, leftModel, 0) == 0)
@@ -353,81 +353,81 @@ u32 pcId;
                 {
                     sprintf(path, "%sweapon/wp%03X_L.RMD", MODEL_PATH, weaponModel);
                 }
-                func_003192a0(mdl, MDL_WPN_SLOT_FLD_LEFT, MODEL_TYPE_WEAPON, leftModel, path, 0);
+                mdlCreateAttachedWpnFromPath(mdl, MDL_WPN_SLOT_FLD_LEFT, MODEL_TYPE_WEAPON, leftModel, path, 0);
                 hasLeft = 1;
             }
             else
             {
-                func_00319490(mdl, MDL_WPN_SLOT_FLD_LEFT, MODEL_TYPE_WEAPON, leftModel, 0);
+                mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_FLD_LEFT, MODEL_TYPE_WEAPON, leftModel, 0);
                 hasLeft = 1;
             }
         }
         hasMain = 1;
         break;
     case PC_YUKARI:
-        func_00319490(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
+        mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         hasMain = 1;
         break;
     case PC_AIGIS:
         if (mdlSearch(MODEL_TYPE_WEAPON, weaponModel, 0) == 0)
         {
             sprintf(path, "%sweapon/wp%03X_R.RMD", MODEL_PATH, weaponModel);
-            func_003192a0(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, path, 0);
+            mdlCreateAttachedWpnFromPath(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, path, 0);
         }
         else
         {
-            func_00319490(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
+            mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         }
         rightModel = weaponModel;
         leftModel = rightModel + 0x3e8;
         if (mdlSearch(MODEL_TYPE_WEAPON, leftModel, 0) == 0)
         {
             sprintf(path, "%sweapon/wp%03X_L.RMD", MODEL_PATH, weaponModel);
-            func_003192a0(mdl, MDL_WPN_SLOT_FLD_LEFT, MODEL_TYPE_WEAPON, leftModel, path, 0);
+            mdlCreateAttachedWpnFromPath(mdl, MDL_WPN_SLOT_FLD_LEFT, MODEL_TYPE_WEAPON, leftModel, path, 0);
             hasLeft = 1;
         }
         else
         {
-            func_00319490(mdl, MDL_WPN_SLOT_FLD_LEFT, MODEL_TYPE_WEAPON, leftModel, 0);
+            mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_FLD_LEFT, MODEL_TYPE_WEAPON, leftModel, 0);
             hasLeft = 1;
         }
         hasMain = 1;
         break;
     case PC_MITSURU:
-        func_00319490(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
+        mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         hasMain = 1;
         break;
     case PC_JUNPEI:
-        func_00319490(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
+        mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         hasMain = 1;
         break;
     case PC_AKIHIKO:
         if (mdlSearch(MODEL_TYPE_WEAPON, weaponModel, 0) == 0)
         {
             sprintf(path, "%sweapon/wp%03X_R.RMD", MODEL_PATH, weaponModel);
-            func_003192a0(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, path, 0);
+            mdlCreateAttachedWpnFromPath(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, path, 0);
         }
         else
         {
-            func_00319490(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
+            mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         }
         rightModel = weaponModel;
         leftModel = rightModel + 0x3e8;
         if (mdlSearch(MODEL_TYPE_WEAPON, leftModel, 0) == 0)
         {
             sprintf(path, "%sweapon/wp%03X_L.RMD", MODEL_PATH, weaponModel);
-            func_003192a0(mdl, MDL_WPN_SLOT_FLD_LEFT, MODEL_TYPE_WEAPON, leftModel, path, 0);
+            mdlCreateAttachedWpnFromPath(mdl, MDL_WPN_SLOT_FLD_LEFT, MODEL_TYPE_WEAPON, leftModel, path, 0);
             hasLeft = 1;
         }
         else
         {
-            func_00319490(mdl, MDL_WPN_SLOT_FLD_LEFT, MODEL_TYPE_WEAPON, leftModel, 0);
+            mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_FLD_LEFT, MODEL_TYPE_WEAPON, leftModel, 0);
             hasLeft = 1;
         }
         hasMain = 1;
         break;
     case PC_KEN:
-        func_00319490(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
+        mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         hasMain = 1;
         break;
     case PC_SHINJIRO_OR_METIS:
@@ -436,21 +436,21 @@ u32 pcId;
             if (mdlSearch(MODEL_TYPE_WEAPON, weaponModel, 0) == 0)
             {
                 sprintf(path, "%sweapon/wp%03X_f.RMD", MODEL_PATH, weaponModel);
-                func_003192a0(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, path, 0);
+                mdlCreateAttachedWpnFromPath(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, path, 0);
             }
             else
             {
-                func_00319490(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
+                mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
             }
         }
         else
         {
-            func_00319490(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
+            mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         }
         hasMain = 1;
         break;
     case PC_KOROMARU:
-        func_00319490(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
+        mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_FLD_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         hasMain = 1;
         break;
     default:
@@ -458,11 +458,11 @@ u32 pcId;
     }
     if (hasMain == 1)
     {
-        mdl003196d0(mdl, MDL_WPN_SLOT_FLD_RIGHT, MDL_HELPER_RIGHT_HAND);
+        mdlAttachedWpnSetHelperId(mdl, MDL_WPN_SLOT_FLD_RIGHT, MDL_HELPER_RIGHT_HAND);
     }
     if (hasLeft == 1)
     {
-        mdl003196d0(mdl, MDL_WPN_SLOT_FLD_LEFT, MDL_HELPER_LEFT_HAND);
+        mdlAttachedWpnSetHelperId(mdl, MDL_WPN_SLOT_FLD_LEFT, MDL_HELPER_LEFT_HAND);
     }
 }
 #pragma pop
@@ -471,7 +471,7 @@ u32 pcId;
 
 
 /* The weapon category of a type 5 model that the model tables do not list: its place in the ten listed ids
- * (46, 96, 146, 196, 246, 346, 396, 446, 497, 998; 0x0069b190), 9 for the last. Retail expands this into func_0031be80 and walks
+ * (46, 96, 146, 196, 246, 346, 396, 446, 497, 998; 0x0069b190), 9 for the last. Retail expands this into mdlFileAttachWeaponsForPcModel and walks
  * twenty entries of the ten: it copies the ten ids to its frame (sp+0x20, five word copies from 0x0069b190) and the loop reads sp+0x20+2*i for i < 20,
  * so entries 10..19 are the frame words behind the array (0x34 unused, variant at 0x38, category at 0x3c, the caller's frame from 0x40). An id the list does not
  * hold finds nothing unless such a word happens to equal it. The ten-entry array is the shape that matches, so it stays; a port must give the walk real
@@ -504,8 +504,9 @@ static inline u32 mdlFileFindListedCategory(Model* mdl, s32* category)
     return 0;
 }
 
+// Provisional name: the verb / noun is the lane's wording for: If the model is a party member's field model, attach its equipped ..., no P3 string names the step
 // FUN_0031BE80
-u32 func_0031be80(Model* mdl)
+u32 mdlFileAttachWeaponsForPcModel(Model* mdl)
 {
     s32 category;
     s32 variant;
@@ -602,7 +603,7 @@ u32 mdlFileAttachBtlCharWeapons(Model* mdl)
         weaponType = (u8)datCalcGetHeldWeaponType(datGetUnit(PC_HERO));
         if (weaponType != WEAPON_TYPE_FIST && weaponType != WEAPON_TYPE_GUN)
         {
-            func_00319490(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPONH, weaponModel, 0);
+            mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPONH, weaponModel, 0);
         }
         else
         {
@@ -616,11 +617,11 @@ u32 mdlFileAttachBtlCharWeapons(Model* mdl)
                 {
                     sprintf(path, "%sweapon/wp%03X_R.RMD", MODEL_PATH, weaponModel);
                 }
-                func_003192a0(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPONH, weaponModel, path, 0);
+                mdlCreateAttachedWpnFromPath(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPONH, weaponModel, path, 0);
             }
             else
             {
-                func_00319490(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPONH, weaponModel, 0);
+                mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPONH, weaponModel, 0);
             }
             rightId = weaponModel;
             leftModel = rightId + 0x3e8;
@@ -634,67 +635,67 @@ u32 mdlFileAttachBtlCharWeapons(Model* mdl)
                 {
                     sprintf(path, "%sweapon/wp%03X_L.RMD", MODEL_PATH, rightId);
                 }
-                func_003192a0(mdl, MDL_WPN_SLOT_BTL_LEFT, MODEL_TYPE_WEAPONH, leftModel, path, 0);
+                mdlCreateAttachedWpnFromPath(mdl, MDL_WPN_SLOT_BTL_LEFT, MODEL_TYPE_WEAPONH, leftModel, path, 0);
             }
             else
             {
-                func_00319490(mdl, MDL_WPN_SLOT_BTL_LEFT, MODEL_TYPE_WEAPONH, leftModel, 0);
+                mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_BTL_LEFT, MODEL_TYPE_WEAPONH, leftModel, 0);
             }
         }
         break;
     case 2:
-        func_00319490(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
+        mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         break;
     case 3:
         if (mdlSearch(MODEL_TYPE_WEAPON, weaponModel, 0) == 0)
         {
             sprintf(path, "%sweapon/wp%03X_R.RMD", MODEL_PATH, weaponModel);
-            func_003192a0(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, path, 0);
+            mdlCreateAttachedWpnFromPath(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, path, 0);
         }
         else
         {
-            func_00319490(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
+            mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         }
         leftModel = weaponModel + 0x3e8;
         if (mdlSearch(MODEL_TYPE_WEAPON, leftModel, 0) == 0)
         {
             sprintf(path, "%sweapon/wp%03X_L.RMD", MODEL_PATH, weaponModel);
-            func_003192a0(mdl, MDL_WPN_SLOT_BTL_LEFT, MODEL_TYPE_WEAPON, leftModel, path, 0);
+            mdlCreateAttachedWpnFromPath(mdl, MDL_WPN_SLOT_BTL_LEFT, MODEL_TYPE_WEAPON, leftModel, path, 0);
         }
         else
         {
-            func_00319490(mdl, MDL_WPN_SLOT_BTL_LEFT, MODEL_TYPE_WEAPON, leftModel, 0);
+            mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_BTL_LEFT, MODEL_TYPE_WEAPON, leftModel, 0);
         }
         break;
     case 4:
-        func_00319490(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
+        mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         break;
     case 5:
-        func_00319490(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
+        mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         break;
     case 7:
         if (mdlSearch(MODEL_TYPE_WEAPON, weaponModel, 0) == 0)
         {
             sprintf(path, "%sweapon/wp%03X_R.RMD", MODEL_PATH, weaponModel);
-            func_003192a0(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, path, 0);
+            mdlCreateAttachedWpnFromPath(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, path, 0);
         }
         else
         {
-            func_00319490(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
+            mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         }
         leftModel = weaponModel + 0x3e8;
         if (mdlSearch(MODEL_TYPE_WEAPON, leftModel, 0) == 0)
         {
             sprintf(path, "%sweapon/wp%03X_L.RMD", MODEL_PATH, weaponModel);
-            func_003192a0(mdl, MDL_WPN_SLOT_BTL_LEFT, MODEL_TYPE_WEAPON, leftModel, path, 0);
+            mdlCreateAttachedWpnFromPath(mdl, MDL_WPN_SLOT_BTL_LEFT, MODEL_TYPE_WEAPON, leftModel, path, 0);
         }
         else
         {
-            func_00319490(mdl, MDL_WPN_SLOT_BTL_LEFT, MODEL_TYPE_WEAPON, leftModel, 0);
+            mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_BTL_LEFT, MODEL_TYPE_WEAPON, leftModel, 0);
         }
         break;
     case 8:
-        func_00319490(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
+        mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         break;
     case 9:
         if (datGetScenarioMode() != 0)
@@ -702,24 +703,24 @@ u32 mdlFileAttachBtlCharWeapons(Model* mdl)
             if (mdlSearch(MODEL_TYPE_WEAPON, weaponModel, 0) == 0)
             {
                 sprintf(path, "%sweapon/wp%03X_f.RMD", MODEL_PATH, weaponModel);
-                func_003192a0(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, path, 0);
+                mdlCreateAttachedWpnFromPath(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, path, 0);
             }
             else
             {
-                func_00319490(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
+                mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
             }
         }
         else
         {
-            func_00319490(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
+            mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         }
         break;
     case 10:
-        func_00319490(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
+        mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         break;
     }
-    mdl003196d0(mdl, MDL_WPN_SLOT_BTL_RIGHT, MDL_HELPER_RIGHT_HAND);
-    mdl003196d0(mdl, MDL_WPN_SLOT_BTL_LEFT, MDL_HELPER_LEFT_HAND);
+    mdlAttachedWpnSetHelperId(mdl, MDL_WPN_SLOT_BTL_RIGHT, MDL_HELPER_RIGHT_HAND);
+    mdlAttachedWpnSetHelperId(mdl, MDL_WPN_SLOT_BTL_LEFT, MDL_HELPER_LEFT_HAND);
     return 1;
 }
 #pragma pop
@@ -763,10 +764,11 @@ u32 mdlFileAttachBtlCharWeapons(Model* mdl)
 /* mdlEffectUpdateScreenSprite is also called with its first argument passed through. */
 // Typed aliases preserve the floating-point ABI used by the particle update routine.
 
+// Provisional name: the verb / noun is the lane's wording for: Request the sound cue data (voice / SE bank) of a model, always ..., no P3 string names the step, never ran in the 96 traced runs
 // FUN_0031C7E0
-u32 func_0031c7e0(Model *model)
+u32 mdlFileRequestModelCue(Model *model)
 {
-    FUN_0031e4d0(&model->runtimeData.cueState.owner, model->type, model->id);
+    mdlCueOwnerRequestFile(&model->runtimeData.cueState.owner, model->type, model->id);
     return 1;
 }
 
@@ -824,7 +826,7 @@ u32 mdlFileFormatModelPath(u16 type, u16 id, char* dst)
             else
             {
                 weaponType = datCalcGetHeldWeaponType(datGetUnit(PC_HERO));
-                if (weaponType == WEAPON_TYPE_1H_SWORD && datGetFlag(0x15) == 0 && datGetFlag(0x1310) == 0 && FUN_0031e420(1, 1) == 0)
+                if (weaponType == WEAPON_TYPE_1H_SWORD && datGetFlag(0x15) == 0 && datGetFlag(0x1310) == 0 && mdlFileIsAltVariantUnlocked(1, 1) == 0)
                 {
                     sprintf(dst, "%splayer/bc001_wp0_c9.RMD", MODEL_PATH);
                 }
@@ -1139,7 +1141,7 @@ u32 mdlFileResolvePackPath(u16 type, u16 id, char* dst)
     }
     mdlFileFormatModelPath(type, id, path);
     len = strlen(path);
-    if (!FUN_0031e420(type, id))
+    if (!mdlFileIsAltVariantUnlocked(type, id))
     {
         path[len - 3] = 'p';
         path[len - 2] = 'a';
@@ -1310,12 +1312,13 @@ void mdlEffectListUpdatePoses(MdlEffectListNode** list, Model* model)
             rotated.pos = matrix.pos;
         }
         mdlEffectSetMatrixPose(node->handle, &rotated);
-        FUN_0034fd30(node->handle);
+        mdlEffectCommitAndAdvance(node->handle);
     }
 }
 
+// Provisional name: the verb / noun is the lane's wording for: Draw every effect of an effect list in the given effect layer, no P3 string names the step
 // FUN_0031DC80
-void func_0031dc80(u8 **list, s32 mode)
+void mdlEffectListDrawInLayer(u8 **list, s32 mode)
 {
     void *payload;
     MdlEffectListNode *node;
@@ -1324,7 +1327,7 @@ void func_0031dc80(u8 **list, s32 mode)
     while (node != NULL) {
         payload = node->handle;
         if (payload != 0) {
-            func_0034fd70(payload, mode);
+            mdlEffectFlushInLayer(payload, mode);
         }
         node = node->next;
     }
@@ -1339,7 +1342,7 @@ void mdlEffectListCallFlagged(u32 *list, s16 unusedIndex)
 
     if ((node->handle != 0) && ((node->data->flags & 1) != 0)) {
 
-      FUN_0034fd10(node->handle);
+      mdlEffectStart(node->handle);
     }
 
 
@@ -1377,7 +1380,7 @@ void mdlEffectListSetUniformScale(int *list, float scale[3])
     average = (scale[0] + scale[1] + scale[2]) / 3.0f;
     for (current = (MdlEffectListNode *)*list; current != 0; current = current->next) {
         if (current->handle != 0) {
-            FUN_0034ff70(current->handle, average);
+            mdlEffectSetUniformScale(current->handle, average);
         }
     }
 }
@@ -1416,14 +1419,14 @@ void mdlEffectListRefreshHandles(u32 *list)
             if (node->handle == node->data->handle) {
                 node->data->handle = 0;
             }
-            FUN_0034fcf0(node->handle);
+            mdlEffectDestroy(node->handle);
         }
         if (node->data->handle == 0) {
-            value = FUN_0034fcd0(node->data->payload);
+            value = mdlEffectCreateFromResource(node->data->payload);
             node->handle = value;
             node->data->handle = value;
         } else {
-            value = FUN_0034fd50(node->data->handle);
+            value = mdlEffectClone(node->data->handle);
             node->handle = value;
         }
     }
@@ -1439,7 +1442,7 @@ void mdlEffectListReleaseHandles(u32 *list)
             if (node->handle == node->data->handle) {
                 node->data->handle = 0;
             }
-            FUN_0034fcf0(node->handle);
+            mdlEffectDestroy(node->handle);
             node->handle = 0;
         }
     }
@@ -1528,9 +1531,10 @@ void mdlAttachmentMarkDirty(u8 *attachment, void *model)
 
 
 
+// Provisional name: 'OnLoop' rests on its single caller mdlAnimSlotLoopCallback (the loop-restart path), and the callee it calls (func_001ee220) is an empty reserved hook, so what an attachment does when its animation loops is not witnessed
 // FUN_0031E210
 /* All three retail callers pass the owning model, but this updater does not read it. */
-void func_0031e210(u8 *attachment, void *model)
+void mdlAttachmentOnLoop(u8 *attachment, void *model)
 {
     u8 *effect;
 
@@ -1636,8 +1640,9 @@ int mdlFileSelectCacheSlot(u16 type, u16 id)
 
 
 
+// Provisional name: 'AltVariant' is read from the second voice / model file names (bc%03Xa.acx, the *_c9 outfit) selected by this test and from the gMdlVoiceUnlockFlags table, the story meaning of the flags is not read
 // FUN_0031E420
-u32 FUN_0031e420(u16 type, u16 id)
+u32 mdlFileIsAltVariantUnlocked(u16 type, u16 id)
 {
     u32 available;
     s32 index;
@@ -1663,8 +1668,8 @@ u32 FUN_0031e420(u16 type, u16 id)
 
 
 /* Sound cues whose ids are streamed from their own bank and must never be replaced by a memory copy.
- * Retail inlines this into func_0031e8d0: the switch default and the type != 2 test share one exit that
- * yields 0, the shape of an inlined function's return paths. FUN_0031e4d0 carries the same id list as a flag. */
+ * Retail inlines this into mdlCueOwnerSetData: the switch default and the type != 2 test share one exit that
+ * yields 0, the shape of an inlined function's return paths. mdlCueOwnerRequestFile carries the same id list as a flag. */
 static inline s32 mdlCueIsStreamedOnly(u16 type, u16 id)
 {
     if (type == 2) {
@@ -1684,13 +1689,13 @@ static inline s32 mdlCueIsStreamedOnly(u16 type, u16 id)
     return 0;
 }
 
-/* measured: FUN_0031e4d0 nd 29 -> 0 with opt_lifetimes on (callee-saved colouring of the owner/type/id copies) */
+/* measured: mdlCueOwnerRequestFile nd 29 -> 0 with opt_lifetimes on (callee-saved colouring of the owner/type/id copies) */
 #pragma push
 #pragma opt_lifetimes on
 /* Start loading the sound cue file of a model (character voice .acx or enemy .se bank). Allocates the 0x20-byte
  * MdlCue (mode 1 for BTLCHAR voices, mode 2 for enemies) and starts the file request. */
 // FUN_0031E4D0
-void FUN_0031e4d0(MdlCueOwner *owner, u16 type, u16 id)
+void mdlCueOwnerRequestFile(MdlCueOwner *owner, u16 type, u16 id)
 {
     MdlCue *cue;
     char path[0x100];
@@ -1716,13 +1721,13 @@ void FUN_0031e4d0(MdlCueOwner *owner, u16 type, u16 id)
                 }
                 if (id == 1) {
                     if (datGetScenarioMode() != 0) {
-                        sprintf(path, "%splayer/bc%03Xf.acx", DAT_007cca10, 1);
+                        sprintf(path, "%splayer/bc%03Xf.acx", gModelPathPrefix, 1);
                     } else {
                         weaponType = datCalcGetHeldWeaponType(datGetUnit(PC_HERO));
-                        sprintf(path, "%splayer/bc%03X_wp%X.acx", DAT_007cca10, 1, weaponType);
+                        sprintf(path, "%splayer/bc%03X_wp%X.acx", gModelPathPrefix, 1, weaponType);
                     }
                 } else if (datGetScenarioMode() != 0 && id == 9) {
-                    sprintf(path, "%splayer/bc%03Xf.acx", DAT_007cca10, id);
+                    sprintf(path, "%splayer/bc%03Xf.acx", gModelPathPrefix, id);
                 } else {
                     if (type != 1) {
                         available = 0;
@@ -1739,9 +1744,9 @@ void FUN_0031e4d0(MdlCueOwner *owner, u16 type, u16 id)
                         }
                     }
                     if (available == 0) {
-                        sprintf(path, "%splayer/bc%03X.acx", DAT_007cca10, id);
+                        sprintf(path, "%splayer/bc%03X.acx", gModelPathPrefix, id);
                     } else {
-                        sprintf(path, "%splayer/bc%03Xa.acx", DAT_007cca10, id);
+                        sprintf(path, "%splayer/bc%03Xa.acx", gModelPathPrefix, id);
                     }
                 }
                 owner->cue->request = H_Cdvd_Request(path, 0);
@@ -1758,7 +1763,7 @@ void FUN_0031e4d0(MdlCueOwner *owner, u16 type, u16 id)
                     owner->cue = cue;
                 }
                 owner->cue->channel = mdlFileSelectCacheSlot(type, id);
-                sprintf(path, "%senemy/em%03X.se", DAT_007cca10, id);
+                sprintf(path, "%senemy/em%03X.se", gModelPathPrefix, id);
                 owner->cue->request = H_Cdvd_Request(path, 1);
                 owner->cue->flags |= 2;
                 break;
@@ -1777,12 +1782,13 @@ typedef struct MdlCueBankHeader {
     u8 unk_00[0xfc];
     s32 size; /* +0xfc */
 } MdlCueBankHeader;
-/* measured: func_0031e8d0 nd 38 -> 0 (retail's saved-register colouring of the parameters and the chunk walk) */
+/* measured: mdlCueOwnerSetData nd 38 -> 0 (retail's saved-register colouring of the parameters and the chunk walk) */
 #pragma push
 #pragma opt_lifetimes on
 /* Set a model's sound cue data from a loaded file (copy for voices, bank upload for enemy SE). */
+// Provisional name: the verb / noun is the lane's wording for: Set a model's sound cue data from a loaded file (copy for voices ..., no P3 string names the step
 // FUN_0031E8D0
-void func_0031e8d0(MdlCueOwner *owner, u16 type, u16 id, void *data, u32 size)
+void mdlCueOwnerSetData(MdlCueOwner *owner, u16 type, u16 id, void *data, u32 size)
 {
     MdlCue *cue;
     void *copy;
@@ -1979,11 +1985,12 @@ void mdlCueRelease(MdlCue **slot)
 
 /* Starts the sound and the ramp of an animation SLOT for the model's cue: the row comes from the weapon table (protagonist), the character table
  * or the enemy table, and DELAY frames postpone both. */
-/* measured: func_0031ef80 nd 802 -> 0 with opt_loop_invariants on (the -1 compared against the candidate ids stays in a register). */
+/* measured: mdlCueOwnerStartAnimCue nd 802 -> 0 with opt_loop_invariants on (the -1 compared against the candidate ids stays in a register). */
 #pragma push
 #pragma opt_loop_invariants on
+// Provisional name: the verb / noun is the lane's wording for: On an animation change, schedule the model's sound cue for that ..., no P3 string names the step
 // FUN_0031EF80
-void func_0031ef80(MdlCueOwner* owner, s16 slot, u16 delay)
+void mdlCueOwnerStartAnimCue(MdlCueOwner* owner, s16 slot, u16 delay)
 {
     MdlCue* cue;
     MdlCueRow* row;
@@ -2160,14 +2167,15 @@ void func_0031ef80(MdlCueOwner* owner, s16 slot, u16 delay)
 #pragma push
 #pragma opt_propagation off
 /* Per-frame update of a model's sound cue: finish loading, fire the delayed start and the ramp. */
+// Provisional name: the verb / noun is the lane's wording for: Per-frame update of a model's sound cue: finish loading, fire the ..., no P3 string names the step
 // FUN_0031F5C0
-void FUN_0031f5c0(MdlCueOwner *owner)
+void mdlCueOwnerUpdate(MdlCueOwner *owner)
 {
     mdlCueOwnerPoll(owner);
     if ((owner->cue != 0) && ((owner->cue->flags & 1) != 0)) {
         if (owner->startDelay >= 0) {
             if (owner->startDelay == 0) {
-                func_0010a240(owner->startType, owner->startData, owner->startId);
+                H_Snd_StartMemoryStream(owner->startType, owner->startData, owner->startId);
                 owner->startDelay = -1;
             } else {
                 owner->startDelay--;
@@ -2198,8 +2206,9 @@ void FUN_0031f5c0(MdlCueOwner *owner)
 
 
 
+// Provisional name: the verb / noun is the lane's wording for: Start the model cue's sound stream with the given parameters, no P3 string names the step, never ran in the 96 traced runs
 // FUN_0031F6D0
-void FUN_0031f6d0(MdlCueOwner *owner, u16 a, u16 b, u16 c)
+void mdlCueOwnerStartStream(MdlCueOwner *owner, u16 a, u16 b, u16 c)
 {
     MdlCue *cue;
 
@@ -2244,7 +2253,7 @@ static s32 mdlFindTrackKeyIndex(MdlFileTrack *track, f32 sampleTime)
 #pragma pop
 
 /* Samples a scalar track at `time` into gMdlScalarSample0 and returns that pair as an untyped pointer: this is the
- * `begin` slot of kind 0 in the material-animation dispatch table (row 0 of PTR_LAB_0069bb10 at 0x0069BB10, slot type
+ * `begin` slot of kind 0 in the material-animation dispatch table (row 0 of gMdlMatAnimChannelDispatch at 0x0069BB10, slot type
  * MdlMatAnimBeginFn), whose return is the slot's generic work pointer; each kind's blend functions convert it to their
  * own sample type.
  * measured: mdlBlendTrackSamples 80 edits -> 0 and mdlBlendTrackWithAlpha 41 -> 0 with auto_inline on and
@@ -2325,9 +2334,6 @@ void *mdlBlendTrackWithAlpha(float sampleTime,MdlFileTrack *track,float otherTim
     return out;
 }
 
-/* W409 measured FUN_0031faf0: NONMATCHING 204/224 nd74 -> MATCH 216/224 nd0. */
-extern u8 DAT_0069baf0_abs[];
-
 // FUN_0031FAF0
 void mdlApplyMaterialColorRow(void *row,void *material)
 {
@@ -2336,7 +2342,7 @@ void mdlApplyMaterialColorRow(void *row,void *material)
   u8 rgba[4];
   u32 alpha;
 
-  packedColor = FUN_001a6400((u32)material,DAT_0069baf0_abs);
+  packedColor = K_Clump_MatUsrDataGetInt(material,"per3modelMatColor");
 
   opacity = (1.0f - ((f32 *)row)[1]) * 255.0f;
 
@@ -2479,7 +2485,7 @@ void mdlStoreColorBytes(void *sample, void *material)
 
 
 // FUN_00320060
-u32 * FUN_00320060(void)
+u32 * mdlMatAnimChannel2BeginStub(void)
 {
   return (u32 *)&gMdlTrackSamples[2];
 }
@@ -2488,7 +2494,7 @@ u32 * FUN_00320060(void)
 
 
 // FUN_00320070
-void FUN_00320070(void)
+void mdlMatAnimChannel2ApplyNoop(void)
 {
 }
 
@@ -2514,20 +2520,20 @@ void mdlMatAnimBlendNode(MdlMatAnimNode *node, f32 scale1, MdlMatAnimNode *other
     if (collector == (MdlMatAnimCollector *)other->table) {
         entryCount = collector->count;
         for (channelIndex = 0; channelIndex < 4; channelIndex++) {
-            dispatch = &PTR_LAB_0069bb10[channelIndex];
+            dispatch = &gMdlMatAnimChannelDispatch[channelIndex];
             if (dispatch->apply != NULL) {
                 channel = &node->channels[channelIndex];
                 if (channel->data != NULL) {
                     otherChannel = &other->channels[channelIndex];
                     if (otherChannel->data != NULL) {
                         blendWork = dispatch->blend(channel, otherChannel, scale1, scale2, scale3);
-                        entry = &PTR_LAB_0069bb10[channelIndex];
+                        entry = &gMdlMatAnimChannelDispatch[channelIndex];
                         for (entryIndex = 0; entryIndex < entryCount; entryIndex++) {
                             entry->apply(blendWork, ((RpMaterial **)collector->entries)[entryIndex]);
                         }
                     } else {
                         createWork = dispatch->create(channel, scale1, &node->color, scale3);
-                        entry = &PTR_LAB_0069bb10[channelIndex];
+                        entry = &gMdlMatAnimChannelDispatch[channelIndex];
                         for (entryIndex = 0; entryIndex < entryCount; entryIndex++) {
                             entry->apply(createWork, ((RpMaterial **)collector->entries)[entryIndex]);
                         }
@@ -2609,7 +2615,7 @@ void mdlMatAnimApplyScaled(MdlMatAnimNode **list, f32 scale)
         collector = (MdlMatAnimCollector *)node->table;
         entryCount = collector->count;
         for (channelIndex = 0; channelIndex < 4; channelIndex++) {
-            dispatch = &PTR_LAB_0069bb10[channelIndex];
+            dispatch = &gMdlMatAnimChannelDispatch[channelIndex];
             if (dispatch->apply == NULL) {
                 continue;
             }
@@ -2618,7 +2624,7 @@ void mdlMatAnimApplyScaled(MdlMatAnimNode **list, f32 scale)
                 continue;
             }
             work = dispatch->begin(channel, scale);
-            entry = &PTR_LAB_0069bb10[channelIndex];
+            entry = &gMdlMatAnimChannelDispatch[channelIndex];
             for (entryIndex = 0; entryIndex < entryCount; entryIndex++) {
                 entry->apply(work, ((RpMaterial **)collector->entries)[entryIndex]);
             }
@@ -2642,8 +2648,9 @@ static inline MdlMatAnimNode *mdlMatAnimFindNodeByTable(MdlMatAnimNode **list, M
 }
 
 /* Apply the blend of two material-animation track lists to the model's materials. */
+// Provisional name: the verb / noun is the lane's wording for: Apply the blend of two material-animation track lists to the model's ..., no P3 string names the step
 // FUN_003204A0
-void func_003204a0(MdlMatAnimNode **list, f32 scale1, f32 scale2, f32 scale3)
+void mdlMatAnimBlendLists(MdlMatAnimNode **list, f32 scale1, f32 scale2, f32 scale3)
 {
     MdlMatAnimNode *node;
     MdlMatAnimNode *other;
@@ -2664,7 +2671,7 @@ void func_003204a0(MdlMatAnimNode **list, f32 scale1, f32 scale2, f32 scale3)
         } else {
             entryCount = collector->count;
             for (channelIndex = 0; channelIndex < 4; channelIndex++) {
-                dispatch = &PTR_LAB_0069bb10[channelIndex];
+                dispatch = &gMdlMatAnimChannelDispatch[channelIndex];
                 if (dispatch->apply != NULL) {
                     channel = &node->channels[channelIndex];
                     if (channel->data != NULL) {
@@ -2704,7 +2711,7 @@ void mdlMatAnimApplyWithPivot(MdlMatAnimNode **list, f32 scale1, f32 scale2)
         collector = (MdlMatAnimCollector *)node->table;
         entryCount = collector->count;
         for (channelIndex = 0; channelIndex < 4; channelIndex++) {
-            dispatch = &PTR_LAB_0069bb10[channelIndex];
+            dispatch = &gMdlMatAnimChannelDispatch[channelIndex];
             if (dispatch->apply == NULL) {
                 continue;
             }
@@ -2713,7 +2720,7 @@ void mdlMatAnimApplyWithPivot(MdlMatAnimNode **list, f32 scale1, f32 scale2)
                 continue;
             }
             work = dispatch->create(channel, scale1, &node->color, scale2);
-            entry = &PTR_LAB_0069bb10[channelIndex];
+            entry = &gMdlMatAnimChannelDispatch[channelIndex];
             for (entryIndex = 0; entryIndex < entryCount; entryIndex++) {
                 entry->apply(work, ((RpMaterial **)collector->entries)[entryIndex]);
             }
@@ -2791,7 +2798,7 @@ f32 mdlMatAnimMaxDuration(u8 **list)
  * (RMD chunk 0xf0f00080..0xf0f00083 = colour channel 0..3): a 0x14-byte header (name length, count, stride,
  * duration). */
 // FUN_00320880
-u32 mdlMatAnimReadChunk(RwStream *stream, MdlMatAnimNode **list, u32 chunkTag, void *clump)
+u32 mdlMatAnimReadChunk(RwStream *stream, MdlMatAnimNode **list, u32 chunkTag, RpClump* clump)
 {
     MdlMatAnimChunkHeader header;
     MdlMatAnimSearch search;

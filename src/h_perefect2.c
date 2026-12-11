@@ -22,7 +22,7 @@
 
 extern f32 sinf(f32 value);
 extern f32 cosf(f32 angle);
-extern void H_Maestro_00111c50(KwlnTask* hmaestroTask);
+extern void H_Maestro_Rewind(KwlnTask* hmaestroTask);
 
 /* Rt2dMaestro, partial: only the animation pointer is read here. */
 struct Rt2dMaestro
@@ -44,7 +44,6 @@ typedef struct MaestroFrameRecord
 
 
 
-extern MaestroRenderNode* DAT_007cdf3c_sda __attribute__((section(".sdata")));
 extern const char* H_Cdvd_ArchiveEntryName(HCdvd* cdvd, s32 entryIndex);
 extern void H_Cdvd_CacheAddArchiveEntries(const char* pathPrefix, const void* archiveData);
 extern const char gCampSystemMessageBmd[];
@@ -112,7 +111,7 @@ typedef enum PerEfect2State
 } PerEfect2State;
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 #define HSFD_TABLE(base, index) ((u8*)(base) + ((index) * 0x28))
-extern void func_00110650(void* view, s32 from, s32 to);
+extern void uttmxFitUvToBounds(void* view, s32 from, s32 to);
 #define HSFD_ENTRY_COUNT 256
 #define HSFD_QUEUE_COUNT 1
 #define HSFD_DECODE_SLOTS 6
@@ -225,7 +224,7 @@ typedef struct EeThreadStatus
 /* Decode a version-2 TMX0 buffer into a newly created image, converting its palette and pixel data.
  * Return NULL if the header or pixel format is unsupported. Indexed TMX palettes have four- or
  * eight-bit image depth. */
-/* Removing this worsens func_00111500 (nd2 -> nd4); loses func_00111580 (MATCH nd0 -> MISMATCH nd4) - measured W161. */
+/* Removing this worsens H_Maestro_ReleaseCutInHold (nd2 -> nd4); loses H_Maestro_SetCutInPosition (MATCH nd0 -> MISMATCH nd4) - measured W161. */
 
 
 
@@ -251,7 +250,7 @@ typedef struct EeThreadStatus
 
 
 
-// Same reconstruction pattern as func_001140d0 below: retail inlines the
+// Same reconstruction pattern as H_Maestro_DrawTexturedRect below: retail inlines the
 // state-set calls and per-vertex doubled-alpha color loop rather than
 // delegating to Maestro_SetPrimitiveStates/DrawQuad/NearReciprocal.
 /* ------------------------------------------------------------------------- */
@@ -272,43 +271,43 @@ typedef struct EeThreadStatus
 /* W419 mask-then-shift color extraction probe for both 00113A30/00113D80 worsened nd434,obj808 to nd549,obj816; reverted. */
 /* W420 mixed int/float parameter order: nd434,obj808/window848 (rate 0.537129) -> nd424,obj808/window848 (rate 0.524752); retained. */
 
-// Same reconstruction pattern as func_001140d0 below.
+// Same reconstruction pattern as H_Maestro_DrawTexturedRect below.
 /* W420 mixed int/float parameter order: nd434,obj808/window848 (rate 0.537129) -> nd424,obj808/window848 (rate 0.524752); retained. */
 
 /*
  * W414 signature contract: the true EE declaration order for both helpers is
  * (f32 depth, u32 color, f32 x, f32 y, s32 width, s32 height, texture).
  * Corrected declarations/call sites across all touched files:
- *   src/h_maestro.c: func_001140d0 and func_00114af0 definitions.
- *   src/datCalendar.c: func_001140d0 extern plus six calls each in
+ *   src/h_maestro.c: H_Maestro_DrawTexturedRect and H_Maestro_DrawTexturedRectWithRaster definitions.
+ *   src/datCalendar.c: H_Maestro_DrawTexturedRect extern plus six calls each in
  *       h_permixefcUpdateMixWord1DrawTask, h_permixefcUpdateMixWord2DrawTask, h_permixefcUpdateMixWord3DrawTask,
- *       h_permixefcUpdateMixWord4DrawTask, and h_permixefcUpdateMixWord5DrawTask; func_00114af0 extern plus two calls
+ *       h_permixefcUpdateMixWord4DrawTask, and h_permixefcUpdateMixWord5DrawTask; H_Maestro_DrawTexturedRectWithRaster extern plus two calls
  *       in h_permixefcUpdatePerEfcMixraidDrawTask.
- *   src/h_fade.c: func_001140d0 extern plus the H_Fade_Day call.
+ *   src/h_fade.c: H_Maestro_DrawTexturedRect extern plus the H_Fade_Day call.
  *   src/Camp/h_camp.c: hCampMainDrawQuad7/6 alias declarations, one
  *       hCampMainDrawQuad7 call in h_campComuDrawLinkRowPortrait, and four hCampMainDrawQuad6
  *       calls in h_campComuDrawDetailEntrance.
- *   src/Main/Game/game_support_late.c: func_00114af0 extern (no call site).
+ *   src/Main/Game/game_support_late.c: H_Maestro_DrawTexturedRectWithRaster extern (no call site).
  */
 
-/* Removing this worsens FUN_00114450 (nd988 -> nd1385) - measured W161. */
+/* Removing this worsens H_Maestro_DrawWideTexturedBand (nd988 -> nd1385) - measured W161. */
 /* W418 rejected color-width probes: s32 nd864,obj1680 -> nd932,obj1624; u32 -> nd948,obj1672; u16/u8 object2320 nd1708/1699; declaration/mask permutations were neutral. */
 
 /*
- * W414 signature contract: func_00114af0 uses the true EE declaration
+ * W414 signature contract: H_Maestro_DrawTexturedRectWithRaster uses the true EE declaration
  * order (f32 depth, u32 color, f32 x, f32 y, s32 width, s32 height,
- * texture), matching func_001140d0 above.
+ * texture), matching H_Maestro_DrawTexturedRect above.
  * Corrected declarations/call sites across all touched files:
- *   src/h_maestro.c: func_001140d0 and func_00114af0 definitions.
- *   src/datCalendar.c: func_001140d0 extern plus six calls each in
+ *   src/h_maestro.c: H_Maestro_DrawTexturedRect and H_Maestro_DrawTexturedRectWithRaster definitions.
+ *   src/datCalendar.c: H_Maestro_DrawTexturedRect extern plus six calls each in
  *       h_permixefcUpdateMixWord1DrawTask, h_permixefcUpdateMixWord2DrawTask, h_permixefcUpdateMixWord3DrawTask,
- *       h_permixefcUpdateMixWord4DrawTask, and h_permixefcUpdateMixWord5DrawTask; func_00114af0 extern plus two calls
+ *       h_permixefcUpdateMixWord4DrawTask, and h_permixefcUpdateMixWord5DrawTask; H_Maestro_DrawTexturedRectWithRaster extern plus two calls
  *       in h_permixefcUpdatePerEfcMixraidDrawTask.
- *   src/h_fade.c: func_001140d0 extern plus the H_Fade_Day call.
+ *   src/h_fade.c: H_Maestro_DrawTexturedRect extern plus the H_Fade_Day call.
  *   src/Camp/h_camp.c: hCampMainDrawQuad7/6 alias declarations, one
  *       hCampMainDrawQuad7 call in h_campComuDrawLinkRowPortrait, and four hCampMainDrawQuad6
  *       calls in h_campComuDrawDetailEntrance.
- *   src/Main/Game/game_support_late.c: func_00114af0 extern (no call site).
+ *   src/Main/Game/game_support_late.c: H_Maestro_DrawTexturedRectWithRaster extern (no call site).
  */
 /* W414: interleaving the integer color parameter between the float parameters, plus i = 0 before the absolute z load, reproduces the retail prologue and loop; nd22 -> 0 (obj 884/896). */
 
@@ -363,6 +362,8 @@ typedef struct EeThreadStatus
  * H_Maestro_UpdateCutInPlayerTask) so the inner loop counter pushes before the CSE row pointer (v71 -> $s3, task -> $s4). */
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Update of the "H_PerEfect2Draw" task: loads the per_efc2 archive and the persona's textures, creates the cut-in,
+ * runs the multi-state play (hold, slide, burst, end) and draws the gradient quads. */
 // FUN_00117540
 void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
 {
@@ -520,7 +521,7 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                                   work->recordData[i].colorOffset[1][j], work->recordData[i].colorOffset[2][j]);
                 }
             }
-            work->blob = func_00112420(H_Cdvd_ArchiveGetFile(work->cdvd[0], 0, &effectSize));
+            work->blob = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->cdvd[0], 0, &effectSize));
             if (datGetScenarioMode() != 0) {
                 switch (work->effectCount) {
                 case 0:
@@ -539,7 +540,7 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     dimensions.values[1] = 1;
                     dimensions.values[2] = 0xa;
                     dimensions.values[3] = 5;
-                    work->streamTask = func_00111380(task, 0x18c0, dimensions, &work->archive[0]);
+                    work->streamTask = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, 0x18c0, dimensions, &work->archive[0]);
                     break;
                 case 1:
                     if (work->effectIds[0] == 9) {
@@ -564,7 +565,7 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     dimensions.values[1] = 1;
                     dimensions.values[2] = 0xb;
                     dimensions.values[3] = 5;
-                    work->streamTask = func_00111380(task, 0x18c0, dimensions, &work->archive[0]);
+                    work->streamTask = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, 0x18c0, dimensions, &work->archive[0]);
                     break;
                 case 2:
                     if (work->effectIds[0] == 9) {
@@ -596,7 +597,7 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     dimensions.values[1] = 2;
                     dimensions.values[2] = 0xa;
                     dimensions.values[3] = 5;
-                    work->streamTask = func_00111380(task, 0x18c0, dimensions, &work->archive[0]);
+                    work->streamTask = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, 0x18c0, dimensions, &work->archive[0]);
                     break;
                 }
             } else {
@@ -613,7 +614,7 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     dimensions.values[1] = 1;
                     dimensions.values[2] = 0xa;
                     dimensions.values[3] = 0;
-                    work->streamTask = func_00111380(task, 0x18c0, dimensions, &work->archive[0]);
+                    work->streamTask = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, 0x18c0, dimensions, &work->archive[0]);
                     break;
                 case 1:
                     sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[0]);
@@ -630,7 +631,7 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     dimensions.values[1] = 1;
                     dimensions.values[2] = 0xb;
                     dimensions.values[3] = 0;
-                    work->streamTask = func_00111380(task, 0x18c0, dimensions, &work->archive[0]);
+                    work->streamTask = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, 0x18c0, dimensions, &work->archive[0]);
                     break;
                 case 2:
                     sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->effectIds[0]);
@@ -650,7 +651,7 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     dimensions.values[1] = 2;
                     dimensions.values[2] = 0xa;
                     dimensions.values[3] = 0;
-                    work->streamTask = func_00111380(task, 0x18c0, dimensions, &work->archive[0]);
+                    work->streamTask = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, 0x18c0, dimensions, &work->archive[0]);
                     break;
                 }
             }
@@ -659,7 +660,7 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
         break;
     case 2:
         ready = 1;
-        if (H_Maestro_00111f30(&work->blob->state) == 0) {
+        if (campD8IsSpritePackLoaded(&work->blob->state) == 0) {
             ready = 0;
         }
         for (i = 0; i < 6; i++) {
@@ -679,49 +680,49 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                 ready = 0;
             }
         }
-        if (ready != 0 && func_001114b0(work->streamTask) != 0) {
+        if (ready != 0 && H_Maestro_IsCutInLoaded(work->streamTask) != 0) {
             switch (work->effectCount) {
             case 0:
                 resource = work->loadedResources[0];
                 resource->flags = (resource->flags & ~0xff00) | 0x3300;
                 resource = work->loadedResources[1];
                 resource->flags = (resource->flags & ~0xff00) | 0x3300;
-                func_001105d0(work->resourceTasks[0], 0, work->loadedResources[1]);
-                func_001105d0(work->resourceTasks[0], 1, work->loadedResources[0]);
+                uttmxSetCutInRuntimeResource(work->resourceTasks[0], 0, work->loadedResources[1]);
+                uttmxSetCutInRuntimeResource(work->resourceTasks[0], 1, work->loadedResources[0]);
                 break;
             case 1:
                 resource = work->loadedResources[0];
                 resource->flags = (resource->flags & ~0xff00) | 0x3300;
                 resource = work->loadedResources[1];
                 resource->flags = (resource->flags & ~0xff00) | 0x3300;
-                func_001105d0(work->resourceTasks[0], 0, work->loadedResources[1]);
-                func_001105d0(work->resourceTasks[0], 1, work->loadedResources[0]);
+                uttmxSetCutInRuntimeResource(work->resourceTasks[0], 0, work->loadedResources[1]);
+                uttmxSetCutInRuntimeResource(work->resourceTasks[0], 1, work->loadedResources[0]);
                 resource = work->loadedResources[2];
                 resource->flags = (resource->flags & ~0xff00) | 0x3300;
                 resource = work->loadedResources[3];
                 resource->flags = (resource->flags & ~0xff00) | 0x3300;
-                func_001105d0(work->resourceTasks[1], 0, work->loadedResources[3]);
-                func_001105d0(work->resourceTasks[1], 1, work->loadedResources[2]);
+                uttmxSetCutInRuntimeResource(work->resourceTasks[1], 0, work->loadedResources[3]);
+                uttmxSetCutInRuntimeResource(work->resourceTasks[1], 1, work->loadedResources[2]);
                 break;
             case 2:
                 resource = work->loadedResources[0];
                 resource->flags = (resource->flags & ~0xff00) | 0x3300;
                 resource = work->loadedResources[1];
                 resource->flags = (resource->flags & ~0xff00) | 0x3300;
-                func_001105d0(work->resourceTasks[0], 0, work->loadedResources[1]);
-                func_001105d0(work->resourceTasks[0], 1, work->loadedResources[0]);
+                uttmxSetCutInRuntimeResource(work->resourceTasks[0], 0, work->loadedResources[1]);
+                uttmxSetCutInRuntimeResource(work->resourceTasks[0], 1, work->loadedResources[0]);
                 resource = work->loadedResources[2];
                 resource->flags = (resource->flags & ~0xff00) | 0x3300;
                 resource = work->loadedResources[3];
                 resource->flags = (resource->flags & ~0xff00) | 0x3300;
-                func_001105d0(work->resourceTasks[1], 0, work->loadedResources[3]);
-                func_001105d0(work->resourceTasks[1], 1, work->loadedResources[2]);
+                uttmxSetCutInRuntimeResource(work->resourceTasks[1], 0, work->loadedResources[3]);
+                uttmxSetCutInRuntimeResource(work->resourceTasks[1], 1, work->loadedResources[2]);
                 resource = work->loadedResources[4];
                 resource->flags = (resource->flags & ~0xff00) | 0x3300;
                 resource = work->loadedResources[5];
                 resource->flags = (resource->flags & ~0xff00) | 0x3300;
-                func_001105d0(work->resourceTasks[2], 0, work->loadedResources[5]);
-                func_001105d0(work->resourceTasks[2], 1, work->loadedResources[4]);
+                uttmxSetCutInRuntimeResource(work->resourceTasks[2], 0, work->loadedResources[5]);
+                uttmxSetCutInRuntimeResource(work->resourceTasks[2], 1, work->loadedResources[4]);
                 break;
             }
             work->state = PEREFECT2_READY;
@@ -744,7 +745,7 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
             uttmxStartCutIn(work->resourceTasks[2]);
             break;
         }
-        func_00111530(work->streamTask);
+        H_Maestro_StartCutIn(work->streamTask);
         h_perefect2CreateSMark2SprDrawTask(task, work->effectCount, work->blob);
         work->state = PEREFECT2_PLAYING;
         break;
@@ -757,7 +758,7 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                 } else {
                     alpha = 255;
                 }
-                func_00113a30(100.0f, alpha | 0x0f395600, 0.0f, 0.0f, 0x280, 0x1c0);
+                H_Maestro_DrawFilledRect(100.0f, alpha | 0x0f395600, 0.0f, 0.0f, 0x280, 0x1c0);
             } else {
                 age -= 30;
                 if (age > 40) {
@@ -781,7 +782,7 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                         points[j].x += 320.0f;
                         points[j].y += 224.0f;
                     }
-                    func_00115350(100.0f, 0x0f3956ff, points[0], points[1], points[2], points[3], 0xff, 0xff, 0xff, 0xff);
+                    H_Maestro_DrawGradientQuad(100.0f, 0x0f3956ff, points[0], points[1], points[2], points[3], 0xff, 0xff, 0xff, 0xff);
                 }
             }
         }
@@ -820,7 +821,7 @@ void h_perefect2DestroyPerEfect2DrawTask(KwlnTask* task)
     {
         H_Cdvd_CacheRemove(work->archive[0].fileMemory);
     }
-    func_001124b0(work->blob);
+    campD8FreeSpritePack(work->blob);
     {
         s32 i;
 
@@ -886,8 +887,9 @@ void h_perefect2StartPerEfect2(KwlnTask* perEfect2Task)
 {
     ((MaestroPerEffectWork*)perEfect2Task->workData)->state = PEREFECT2_START;
 }
+// Provisional name: role read from the body and the packet callers (Number of frames (40) the PerEfect2 battle packet counts after the ...)
 // FUN_001193C0
-u32 func_001193c0(KwlnTask* task)
+u32 h_perefect2GetPerEfect2WaitFrames(KwlnTask* task)
 {
     return 0x28;
 }
@@ -1102,6 +1104,8 @@ void h_perefect2SetCampResource(s32 resourceIndex, void* resource)
 #pragma push
 /* Removing this loses h_perefect2UpdateCampSprSetupFileTask (MATCH nd0 -> MISMATCH nd30) - measured W161. */
 #pragma opt_loop_invariants on
+/* Update of the camp sprite setup file task of PerEfect2: waits for the archive, creates the sprite packs from its
+ * entries and publishes them to the camp resource table. */
 // FUN_00119AA0
 void* h_perefect2UpdateCampSprSetupFileTask(KwlnTask* task)
 {
@@ -1116,20 +1120,20 @@ void* h_perefect2UpdateCampSprSetupFileTask(KwlnTask* task)
     case 0:
         if (H_Cdvd_IsFileLoaded(work->archive) != 0)
         {
-            work->resources[0] = func_00112420(H_Cdvd_ArchiveGetFile(work->archive, 0, &size));
-            work->resources[1] = func_00112420(H_Cdvd_ArchiveGetFile(work->archive, 1, &size));
-            work->resources[2] = func_00112420(H_Cdvd_ArchiveGetFile(work->archive, 2, &size));
-            work->resources[3] = func_00112420(H_Cdvd_ArchiveGetFile(work->archive, 3, &size));
-            work->resources[4] = func_00112420(H_Cdvd_ArchiveGetFile(work->archive, 4, &size));
-            work->resources[5] = func_00112420(H_Cdvd_ArchiveGetFile(work->archive, 5, &size));
-            work->resources[6] = func_00112420(H_Cdvd_ArchiveGetFile(work->archive, 6, &size));
-            work->resources[7] = func_00112420(H_Cdvd_ArchiveGetFile(work->archive, 7, &size));
-            work->resources[8] = func_00112420(H_Cdvd_ArchiveGetFile(work->archive, 8, &size));
-            work->resources[9] = func_00112420(H_Cdvd_ArchiveGetFile(work->archive, 9, &size));
-            work->resources[10] = func_00112420(H_Cdvd_ArchiveGetFile(work->archive, 10, &size));
-            work->resources[11] = func_00112420(H_Cdvd_ArchiveGetFile(work->archive, 11, &size));
-            work->resources[12] = func_00112420(H_Cdvd_ArchiveGetFile(work->archive, 12, &size));
-            work->resources[13] = func_00112420(H_Cdvd_ArchiveGetFile(work->archive, 13, &size));
+            work->resources[0] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 0, &size));
+            work->resources[1] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 1, &size));
+            work->resources[2] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 2, &size));
+            work->resources[3] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 3, &size));
+            work->resources[4] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 4, &size));
+            work->resources[5] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 5, &size));
+            work->resources[6] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 6, &size));
+            work->resources[7] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 7, &size));
+            work->resources[8] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 8, &size));
+            work->resources[9] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 9, &size));
+            work->resources[10] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 10, &size));
+            work->resources[11] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 11, &size));
+            work->resources[12] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 12, &size));
+            work->resources[13] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, 13, &size));
             work->ownerPool = h_permixefcAllocTransitions(0xc8);
             gCampTransitions = work->ownerPool;
             work->state = 1;
@@ -1140,7 +1144,7 @@ void* h_perefect2UpdateCampSprSetupFileTask(KwlnTask* task)
         for (i = 0; i < 14; i++)
         {
             if (work->resources[i] != NULL &&
-                H_Maestro_00111f30(work->resources[i]) == 0)
+                campD8IsSpritePackLoaded(work->resources[i]) == 0)
             {
                 ready = false;
             }
@@ -1192,7 +1196,7 @@ void h_perefect2DestroyCampSprSetupFileTask(KwlnTask* task)
         slot = &work->resources[i];
         if (*slot != NULL)
         {
-            func_001124b0(*slot);
+            campD8FreeSpritePack(*slot);
         }
         *slot = NULL;
     }

@@ -37,8 +37,8 @@ static const char *const sSflStatNames[6] = // 00684a10
     0,
 };
 extern void func_0034fe30(float, void*, float, float);
-extern void func_0034fd30(void*);
-extern void func_0034fd70(void*, u32);
+extern void mdlEffectCommitAndAdvance(void*);
+extern void mdlEffectFlushInLayer(void*, u32);
 #define datCreateEquipmentPlain datCreateEquipmentPlain
 #define datSetEquipmentRecord datSetEquipmentRecord
 #define FUN_0016da50 datSetEquipmentIdx
@@ -309,7 +309,7 @@ void brRewardUpdate(void)
             }
             nmMesWindowCloseCurrent(release);
             if (work->flags & 0x800) {
-                FUN_0034fcf0(work->activeEffect);
+                mdlEffectDestroy(work->activeEffect);
                 work->flags &= ~0x800;
             }
             work->nonPersonaCursor++;
@@ -1045,7 +1045,7 @@ void brRewardApplySuitCard(void)
         printf("rank %d\n", card->minorId);
         options = table[card->minorId].options;
         sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 6, 9);
-        work->activeEffect = FUN_0034fcd0(sflResGetBaseDataFile(1));
+        work->activeEffect = mdlEffectCreateFromResource(sflResGetBaseDataFile(1));
         work->flags |= 0x800;
         total = 0;
         for (option = 0; option < 13; option++) {
@@ -1513,7 +1513,7 @@ void brRewardApplySuitCard(void)
             nmMesWindowRequestCurrentMessage(0x1a);
         } else {
             nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
-            nmMesWindowSetCurrentString(1, h_camp_getAcademicLevelString(datGetAcademicLevel(datGetAcademicPoint(PC_HERO))));
+            nmMesWindowSetCurrentString(1, h_campGetAcademicLevelString(datGetAcademicLevel(datGetAcademicPoint(PC_HERO))));
             nmMesWindowRequestCurrentMessage(0x1d);
         }
         break;
@@ -1523,7 +1523,7 @@ void brRewardApplySuitCard(void)
             nmMesWindowRequestCurrentMessage(0x19);
         } else {
             nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
-            nmMesWindowSetCurrentString(1, h_camp_getCharmLevelString(datGetCharmLevel(datGetCharmPoint(PC_HERO))));
+            nmMesWindowSetCurrentString(1, h_campGetCharmLevelString(datGetCharmLevel(datGetCharmPoint(PC_HERO))));
             nmMesWindowRequestCurrentMessage(0x1c);
         }
         break;
@@ -1533,7 +1533,7 @@ void brRewardApplySuitCard(void)
             nmMesWindowRequestCurrentMessage(0x18);
         } else {
             nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
-            nmMesWindowSetCurrentString(1, h_camp_getCourageLevelString(datGetCourageLevel(datGetCouragePoint(PC_HERO))));
+            nmMesWindowSetCurrentString(1, h_campGetCourageLevelString(datGetCourageLevel(datGetCouragePoint(PC_HERO))));
             nmMesWindowRequestCurrentMessage(0x1b);
         }
         break;
@@ -1985,9 +1985,9 @@ void sflResult001f9c60(void)
     color.b = 0xff;
     color.a = 0xff;
     mdlEffectSetPackedColor(work->activeEffect, &color);
-    FUN_0034ff70(work->activeEffect, 1.2f);
+    mdlEffectSetUniformScale(work->activeEffect, 1.2f);
     mdlEffectSetChildPositionVec(work->activeEffect, &position.x);
     func_0034fe30(0.0f, work->activeEffect, 0.0f, 0.0f);
-    func_0034fd30(work->activeEffect);
-    func_0034fd70(work->activeEffect, 7);
+    mdlEffectCommitAndAdvance(work->activeEffect);
+    mdlEffectFlushInLayer(work->activeEffect, 7);
 }

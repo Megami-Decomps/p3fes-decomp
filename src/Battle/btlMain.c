@@ -368,7 +368,7 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
             btlUnitAnimate(unit, unit->idleAnimId, 0, unit->idleAnimSpeed, unit->idleAnimMode);
             btlUnitSetRandomAnimFrame(unit);
             if (unit->mdl->runtimeData.cueState.owner.cue == NULL) {
-                func_0031c7e0(unit->mdl);
+                mdlFileRequestModelCue(unit->mdl);
             }
             btlUnitApplyModelMode(unit, BTLUNIT_MODEL_CUE_HOLD);
             btlUnitShowModel(unit);

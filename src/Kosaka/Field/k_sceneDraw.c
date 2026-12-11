@@ -97,7 +97,7 @@ extern void* func_004d1170(void* manager, void* object);
 extern void* func_004d11f0(void);
 extern char* strcpy(char* destination, const char* source);
 extern int printf(const char* format, ...);
-extern void func_0034fd70(Model* mdl, s32 param);
+extern void mdlEffectFlushInLayer(Model* mdl, s32 param);
 s32 K_SceneDraw_DrawTransFldObjects(KwlnTask* task);
 s32 K_SceneDraw_DrawTransFldObjPreChar(KwlnTask* task);
 s32 K_SceneDraw_CompareCharCameraDistance(const void* charPtr1, const void* charPtr2);
@@ -278,8 +278,8 @@ void* K_SceneDraw_UpdateDrwOpcFldObjTask(KwlnTask* drwOpcFldObjTask)
     {
         if (modelFld2->base.flags & SCENEDRAW_RESRC_FLAG_VISIBLE)
         {
-            FUN_0034fd30(modelFld2->mdl);
-            func_0034fd70(modelFld2->mdl, 3);
+            mdlEffectCommitAndAdvance(modelFld2->mdl);
+            mdlEffectFlushInLayer(modelFld2->mdl, 3);
         }
 
         modelFld2 = (ResrcModelFld*)modelFld2->base.next;
@@ -613,7 +613,7 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
                         }
 
                         mdlEffectSetChildPositionVec(charList[index]->effects[slot], &position.x);
-                        func_0034fd70((Model*)charList[index]->effects[slot], 5);
+                        mdlEffectFlushInLayer((Model*)charList[index]->effects[slot], 5);
                     }
                 }
 
@@ -670,7 +670,7 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
                             }
 
                             mdlEffectSetChildPositionVec(npcRes->effects[slot], &position.x);
-                            func_0034fd70((Model*)npcRes->effects[slot], 5);
+                            mdlEffectFlushInLayer((Model*)npcRes->effects[slot], 5);
                         }
                     }
                 }
@@ -729,7 +729,7 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
                         }
 
                         mdlEffectSetChildPositionVec(customNpcRes->effects[slot], &position.x);
-                        func_0034fd70((Model*)customNpcRes->effects[slot], 5);
+                        mdlEffectFlushInLayer((Model*)customNpcRes->effects[slot], 5);
                     }
                 }
 
@@ -908,7 +908,7 @@ void* K_SceneDraw_UpdateDrwTrnsNpcSrtTask(KwlnTask* drwTrnsNpcSrtTask)
                         }
 
                         mdlEffectSetChildPositionVec(npcList[npcCount]->effects[slot], &position.x);
-                        func_0034fd70((Model*)npcList[npcCount]->effects[slot], 5);
+                        mdlEffectFlushInLayer((Model*)npcList[npcCount]->effects[slot], 5);
                     }
                 }
 

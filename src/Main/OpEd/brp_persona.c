@@ -94,8 +94,9 @@ void brpPersonaOpen(struct KwlnTask *statusTask, u16 personaId)
     work->flags |= 1;
 }
 
+// Provisional name: the birth / evolution step is read from the body and its callers (Sets the persona status window's state bit 0x10 while the birth scene ...), the function never ran in the traced routes
 // FUN_00276a80
-void func_00276a80(void)
+void brpPersonaSetStateBit10(void)
 {
     BrpPersonaWork *work;
     OP_MATCH_ASSERT(gBrpPersonaWork != NULL, 0x25);
@@ -105,8 +106,9 @@ void func_00276a80(void)
     work->flags |= 4;
 }
 
+// Provisional name: the birth / evolution step is read from the body and its callers (Sets the persona status window's state bit 8 (the normal preview ...), the function never ran in the traced routes
 // FUN_00276b10
-void func_00276b10(void)
+void brpPersonaSetStateBit8(void)
 {
     BrpPersonaWork *work;
     OP_MATCH_ASSERT(gBrpPersonaWork != NULL, 0x25);
@@ -116,8 +118,9 @@ void func_00276b10(void)
     work->flags &= ~4u;
 }
 
+// Provisional name: the birth / evolution step is read from the body and its callers (Sets the persona status window's state bit 2 (tracked in the ...), the function never ran in the traced routes
 // FUN_00276ba0
-void func_00276ba0(void)
+void brpPersonaSetStateBit2(void)
 {
     BrpPersonaWork *work;
     OP_MATCH_ASSERT(gBrpPersonaWork != NULL, 0x25);
@@ -127,8 +130,9 @@ void func_00276ba0(void)
     work->flags |= 2;
 }
 
+// Provisional name: the birth / evolution step is read from the body and its callers (Clears the persona status window's state bit 2), the function never ran in the traced routes
 // FUN_00276c30
-void func_00276c30(void)
+void brpPersonaClearStateBit2(void)
 {
     BrpPersonaWork *work;
     OP_MATCH_ASSERT(gBrpPersonaWork != NULL, 0x25);

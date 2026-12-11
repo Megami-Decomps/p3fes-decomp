@@ -38,7 +38,7 @@ void bpDialogShutdown(void)
 }
 
 /* Open the yes/no dialog with a title and two option message ids.
- * Creates the title, yes and no text lines from the battle message archive (FUN_003a52c0 with gBtl->mesHandleIdx and
+ * Creates the title, yes and no text lines from the battle message archive (itfMesMngBuildRecordTextWithSlots with gBtl->mesHandleIdx and
  * the three ids), picks layoutMode from the title's node type and starts the fade-in. */
 // FUN_0025be60
 void bpDialogOpen(u32 titleId, u32 yesId, u32 noId)
@@ -58,9 +58,9 @@ void bpDialogOpen(u32 titleId, u32 yesId, u32 noId)
         FUN_0025cd30();
     }
 
-    dialog->titleNode = FUN_003a52c0(100, 100, 0.0f, -1, 0, 6, btl->mesHandleIdx, titleId);
-    dialog->yesNode = FUN_003a52c0(100, 100, 0.0f, -1, 0, 0, btl->mesHandleIdx, yesId);
-    dialog->noNode = FUN_003a52c0(100, 100, 0.0f, -1, 0, 0, btl->mesHandleIdx, noId);
+    dialog->titleNode = itfMesMngBuildRecordTextWithSlots(100, 100, 0.0f, -1, 0, 6, btl->mesHandleIdx, titleId);
+    dialog->yesNode = itfMesMngBuildRecordTextWithSlots(100, 100, 0.0f, -1, 0, 0, btl->mesHandleIdx, yesId);
+    dialog->noNode = itfMesMngBuildRecordTextWithSlots(100, 100, 0.0f, -1, 0, 0, btl->mesHandleIdx, noId);
 
     nodeType = FUN_0025ceb0(dialog->titleNode);
     switch (nodeType)
@@ -396,7 +396,7 @@ void FUN_0025cdb0(FrFontLineLayout* node, f32 x, f32 y)
             lastNode = node;
         }
     }
-    FUN_003b1c40((s32)(x * 16.0f), (s32)(y * 8.0f), lastNode);
+    frFontMoveListTo((s32)(x * 16.0f), (s32)(y * 8.0f), lastNode);
 }
 
 // FUN_0025ce30

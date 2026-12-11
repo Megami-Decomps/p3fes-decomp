@@ -168,7 +168,7 @@ void nmListDestroyContext(NmContext* ctx);
 NmNode *nmListCursorToHead(NmContext *ctx, NmList *list);
 void* nmSeqGetExtra();
 NmNode* nmCmdListGetConfirmed(NmContext* ctx);
-void FUN_003c6f50(NmContext* ctx);
+void nmCmdListRequestCloseAndFinish(NmContext* ctx);
 void nmMesWindowQueueCurrentChoice(s32);
 
 NmContext* fclCombineGetContext(void);
@@ -480,7 +480,7 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
         } else if (nmCmdListIsCancelled(list) != 0) {
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             if (work->pickedCount != 0 || work->pickedCount == work->ingredientCount - 1) {
-                FUN_003c4df0(work->list, &work->list->list,
+                nmListSelectNodeByIndex(work->list, &work->list->list,
                              fclCombineListFindLastMaterialRow(work));
                 K_ASSERT(work != NULL, 0x408);
                 work->pickedCount--;
@@ -510,7 +510,7 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
                     fclCombineListPlayPanelGroup(work, 0xd, FCL_PANEL_ENTER);
                 }
             } else {
-                FUN_003c6f50(list);
+                nmCmdListRequestCloseAndFinish(list);
                 work->state = 2;
                 fclCombineListPlayPanelGroup(work, 0, FCL_PANEL_EXIT);
                 fclCombineListPlayPanelGroup(work, 1, FCL_PANEL_EXIT);
@@ -590,7 +590,7 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
             }
             fclCombineRollHeartItem(&work->fusion.persona);
             nmCmdListRequestClose(list);
-            FUN_003c6f50(list);
+            nmCmdListRequestCloseAndFinish(list);
             work->state = 2;
             work->flags |= FCL_LIST_CONFIRMED;
             break;
@@ -1782,7 +1782,7 @@ s32 fclCombineListUpdateRecipeList(FclList* work)
             fclCombineListPlayPanelGroup(work, 0x16, FCL_PANEL_EXIT);
         } else if (nmCmdListIsCancelled(task) != 0) {
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
-            FUN_003c6f50(task);
+            nmCmdListRequestCloseAndFinish(task);
             work->state = 2;
             fclCombineListPlayPanelGroup(work, 7, FCL_PANEL_EXIT);
             fclCombineListPlayPanelGroup(work, 8, FCL_PANEL_EXIT);
@@ -1821,7 +1821,7 @@ s32 fclCombineListUpdateRecipeList(FclList* work)
             }
             fclCombineRollHeartItem(&work->fusion.persona);
             nmCmdListRequestClose(task);
-            FUN_003c6f50(task);
+            nmCmdListRequestCloseAndFinish(task);
             work->state = 2;
             work->flags |= FCL_LIST_CONFIRMED;
             break;

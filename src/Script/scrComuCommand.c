@@ -41,9 +41,9 @@ short datGetCourageLevel(short);
 void datSetAcademicPoint(short, short);
 void datSetCharmPoint(short, short);
 void datSetCouragePoint(short, short);
-const char* h_camp_getAcademicLevelString(short);
-const char* h_camp_getCharmLevelString(short);
-const char* h_camp_getCourageLevelString(short);
+const char* h_campGetAcademicLevelString(short);
+const char* h_campGetCharmLevelString(short);
+const char* h_campGetCourageLevelString(short);
 void itfMesMngSetVariableValue(int param_1, ...);
 void itfMesMngSetVariable(int param_1, ...);
 ComuDayEvent* Comu_GetDayEvent(int eventId);
@@ -378,16 +378,16 @@ u32 scrComuAddSocialStatPoints(void)
     if (oldLevel != newLevel) {
         switch (statType) {
         case 2:
-            oldStr = h_camp_getCourageLevelString(oldLevel);
-            newStr = h_camp_getCourageLevelString(newLevel);
+            oldStr = h_campGetCourageLevelString(oldLevel);
+            newStr = h_campGetCourageLevelString(newLevel);
             break;
         case 0:
-            oldStr = h_camp_getAcademicLevelString(oldLevel);
-            newStr = h_camp_getAcademicLevelString(newLevel);
+            oldStr = h_campGetAcademicLevelString(oldLevel);
+            newStr = h_campGetAcademicLevelString(newLevel);
             break;
         case 1:
-            oldStr = h_camp_getCharmLevelString(oldLevel);
-            newStr = h_camp_getCharmLevelString(newLevel);
+            oldStr = h_campGetCharmLevelString(oldLevel);
+            newStr = h_campGetCharmLevelString(newLevel);
             break;
         }
         itfMesMngSetVariableText

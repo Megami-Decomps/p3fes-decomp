@@ -230,8 +230,8 @@ void opFadeOut()
     work->timer = work->duration;
 }
 
-extern void func_00276a80(void);
-extern void func_00276b10(void);
+extern void brpPersonaSetStateBit10(void);
+extern void brpPersonaSetStateBit8(void);
 extern void func_002798f0(void);
 #define brpSeqBytes() work
 #define brpSeqU32(offset) (*(u32*)(work + (offset)))
@@ -252,7 +252,7 @@ extern void func_002798f0(void);
 #undef brpSeqPutU32
 #undef brpSeqPutU16
 #undef brpSeqPutU8
-/* Removing this loses FUN_002741f0 (MATCH nd0 -> MISMATCH nd51) - measured W161. */
+/* Removing this loses brpSeqHasBirthReward (MATCH nd0 -> MISMATCH nd51) - measured W161. */
 #pragma opt_loop_invariants reset
 
 /* W418 cast probe: (u32)randomValue reduced nd689/1644B (0.4191) to nd688/1644B (0.4185); declaration move stayed nd689/1644B. */

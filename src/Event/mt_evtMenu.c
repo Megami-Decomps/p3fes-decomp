@@ -726,7 +726,7 @@ void evtMenuMotionChangeDrawRow(s32 column, s32 row, s32 page, EvtEventWork* wor
     }
     for (i = 0; i < 4; i++)
     {
-        if (mdlAnim003185b0(model, i) == 1)
+        if (mdlAnimSlotHasData(model, i) == 1)
         {
             count = count + 1;
         }
@@ -927,7 +927,7 @@ s32 evtMenuMotionChangePage(s32 column, s32 row, EvtEventWork* menu)
                     } else {
                         edited.bytes[0] = 0;
                     }
-                } while (mdlAnim003185b0(model, edited.bytes[0]) == 0);
+                } while (mdlAnimSlotHasData(model, edited.bytes[0]) == 0);
             } else if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT) {
                 do {
                     if (edited.bytes[0] > 0) {
@@ -935,7 +935,7 @@ s32 evtMenuMotionChangePage(s32 column, s32 row, EvtEventWork* menu)
                     } else {
                         edited.bytes[0] = 3;
                     }
-                } while (mdlAnim003185b0(model, edited.bytes[0]) == 0);
+                } while (mdlAnimSlotHasData(model, edited.bytes[0]) == 0);
             }
             group = (s8)edited.value;
             matches = evtMenuCountAnims(model, group);

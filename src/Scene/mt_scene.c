@@ -522,8 +522,8 @@ u16 MT_Scene_CreateResLightNpc(u16 resId)
 }
 extern const char sInvalidEffectDataMessage[];
 
-/* Creates an effect (type 6) resource from an effect source: instantiates it (FUN_0034fcd0), sets its mode, a child
- * position of (100, 0, 0) and a 1.5 factor (FUN_0034ff70); logs and returns 0 without a source. */
+/* Creates an effect (type 6) resource from an effect source: instantiates it (mdlEffectCreateFromResource), sets its mode, a child
+ * position of (100, 0, 0) and a 1.5 factor (mdlEffectSetUniformScale); logs and returns 0 without a source. */
 // FUN_003B64C0
 u16 MT_Scene_CreateResType06(u32 resId, const void* effectSrc, u8 mode)
 {
@@ -551,13 +551,13 @@ u16 MT_Scene_CreateResType06(u32 resId, const void* effectSrc, u8 mode)
         }
         else
         {
-            res->handle = FUN_0034fcd0(effectSrc);
+            res->handle = mdlEffectCreateFromResource(effectSrc);
             res->mode = mode;
             offset.x = 100.0f;
             offset.y = 0.0f;
             offset.z = 0.0f;
             mdlEffectSetChildPositionVec(res->handle, &offset.x);
-            FUN_0034ff70(res->handle, 1.5f);
+            mdlEffectSetUniformScale(res->handle, 1.5f);
         }
     }
 
@@ -929,7 +929,7 @@ void MT_Scene_DestroyRes(u16 resTypeId)
                 for (i = 0; i < 3; i++) {
                     effect = &chr->effects[i];
                     if (*effect != NULL) {
-                        FUN_0034fcf0(*effect);
+                        mdlEffectDestroy(*effect);
                         *effect = NULL;
                     }
                 }
@@ -962,7 +962,7 @@ void MT_Scene_DestroyRes(u16 resTypeId)
                 for (j = 0; j < 3; j++) {
                     effect = &npc->effects[j];
                     if (*effect != NULL) {
-                        FUN_0034fcf0(*effect);
+                        mdlEffectDestroy(*effect);
                         *effect = NULL;
                     }
                 }
@@ -986,7 +986,7 @@ void MT_Scene_DestroyRes(u16 resTypeId)
                 ResrcEffect* effect = (ResrcEffect*)res;
 
                 if (effect->handle != 0) {
-                    FUN_0034fcf0(effect->handle);
+                    mdlEffectDestroy(effect->handle);
                     effect->handle = 0;
                     printf("delete eff res =0x%x\n", res);
                 }
@@ -1013,7 +1013,7 @@ void MT_Scene_DestroyRes(u16 resTypeId)
                 ResrcEffect* effect = (ResrcEffect*)res;
 
                 if (effect->handle != 0) {
-                    FUN_0034fcf0(effect->handle);
+                    mdlEffectDestroy(effect->handle);
                     effect->handle = 0;
                     printf("delete field eff res =0x%x\n", res);
                 }
@@ -1336,7 +1336,7 @@ void* MT_Scene_UpdateIconEplDestroyDellTask(KwlnTask* task)
 
     timer = task->workData;
     if (--timer->framesLeft < 0) {
-        FUN_0034fcf0(timer->effect);
+        mdlEffectDestroy(timer->effect);
         timer->effect = NULL;
         return KWLNTASK_STOP;
     }
@@ -1349,7 +1349,7 @@ void MT_Scene_DestroyIconEplDestroyDellTask(KwlnTask* task)
 
     timer = task->workData;
     if (timer->effect != NULL) {
-        FUN_0034fcf0(timer->effect);
+        mdlEffectDestroy(timer->effect);
         timer->effect = NULL;
     }
     RwFree(timer);

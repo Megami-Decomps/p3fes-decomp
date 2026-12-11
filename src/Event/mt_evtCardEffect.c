@@ -448,7 +448,7 @@ void* evtCardEffectCreateEffTask(KwlnTask* task)
       data = H_Cdvd_CacheFindFile("event/sys/cardeff.bmd", &fileSize);
       work->data5c = data;
       evtMessageWindowOpenType0(window,data);
-      channel = func_001099a0();
+      channel = H_Snd_GetCurrentBgm();
       work->cueId = channel;
       evtMessageWindowSetLinkArcanaNameArg(window,0,(s16)work->eventNo);
       evtMessageWindowSetLinkTitleArg(window,2,(s16)work->eventNo);

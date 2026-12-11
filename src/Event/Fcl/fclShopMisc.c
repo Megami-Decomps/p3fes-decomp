@@ -18,7 +18,7 @@
 #include "hsndIds.h"
 #include "Event/Fcl/fclRound2Ids.h"
 
-void H_Maestro_00111c50(KwlnTask* hmaestroTask);
+void H_Maestro_Rewind(KwlnTask* hmaestroTask);
 
 
 extern s8 datGetSocialLinkLevel(s16 socialLink);
@@ -30,7 +30,7 @@ extern DatPersonaWork* FUN_00174a90(s16 slot);
 
 /* nmCmdList.c, included by this TU only as the prototypes it needs. */
 NmNode* nmCmdListGetConfirmed(NmContext* ctx);
-void FUN_003c6f50(NmContext* ctx);
+void nmCmdListRequestCloseAndFinish(NmContext* ctx);
 
 
 
@@ -7210,7 +7210,7 @@ u32 fclShopPartyListUpdate(FclShopPartyList *party)
                 fclPanelStreamStartShopPartyListPanel(next->result, 1, 0, 5);
                 nmCmdListRequestOpen(next->task);
                 list = next->task;
-                FUN_003c4df0(list, &list->list, index);
+                nmListSelectNodeByIndex(list, &list->list, index);
             }
         } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_R1) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_R1)) {
             if (selected != nmListStepCursorForward(owner, &owner->list)) {
@@ -7225,7 +7225,7 @@ u32 fclShopPartyListUpdate(FclShopPartyList *party)
                 fclPanelStreamStartShopPartyListPanel(next->result, 1, 0, 5);
                 nmCmdListRequestOpen(next->task);
                 list = next->task;
-                FUN_003c4df0(list, &list->list, index);
+                nmListSelectNodeByIndex(list, &list->list, index);
             }
         } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CIRCLE)) {
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 4);
@@ -8693,16 +8693,16 @@ int fclShopMiscBgManagerControlMaestro(FclShopBgManager* work, KwlnTask* maestro
   switch (phase) {
   case 1:
   case 3:
-    H_Maestro_00111c50(maestro);
+    H_Maestro_Rewind(maestro);
     H_Maestro_RequestDraw(maestro);
     break;
   case 0x24:
     H_Maestro_SetAlphaMult(maestro,0.0f);
-    H_Maestro_00111c50(maestro);
+    H_Maestro_Rewind(maestro);
     break;
   case 2:
   case 0x23:
-    H_Maestro_00111c50(maestro);
+    H_Maestro_Rewind(maestro);
     break;
   }
   return phase;
@@ -10987,7 +10987,7 @@ NmContext *fclShopCreateBookList(s32 shopMode, s32 mode)
       }
     }
   }
-  FUN_003c5d40(list,list->list.head,0);
+  nmCmdListSelectNodeAtRow(list,list->list.head,0);
   work->unk_24 = datGetCompendiumCompletionPercent();
   work->spriteList = fclPanelStreamCreate(0);
   if (mode == 0) {
@@ -11170,7 +11170,7 @@ void fclShopBookListSetSortMode(FclShopListOwner *owner, s32 mode)
     } else {
         nmCmdListSortItems(owner, fclShopCompareBookRows, 0);
     }
-    FUN_003c5d40(owner, selected, callbackSet);
+    nmCmdListSelectNodeAtRow(owner, selected, callbackSet);
     if (mode == 1) {
         work->flags |= 2;
     } else {
@@ -12702,7 +12702,7 @@ u32 fclSpritePackLoadSets(FclShopSpritePack *pack)
     do {
         index = pack->loaded;
         file = (u32)H_Cdvd_CacheFindFile(pack->file->name[index], (u32 *)fileSize);
-        set = func_00112420((void *)file);
+        set = campD8LoadSpritePackFromMemory((void *)file);
         pack->sets[index] = set;
         index = pack->loaded;
         pack->loaded = index + 1;
@@ -12717,7 +12717,7 @@ void fclSpritePackFree(FclShopSpritePack *pack)
 
     if (pack != 0) {
         for (i = 0; i < pack->file->count; i++) {
-            func_001124b0(pack->sets[i]);
+            campD8FreeSpritePack(pack->sets[i]);
         }
         RwFree(pack);
     }

@@ -92,15 +92,15 @@ void* H_Cdvd_CreateArchiveFileSystem(s32 count, void* slotSource, s32 slotStride
                      void* prefix, void* name);
 void H_Cdvd_InitFileSystems(void);
 void H_Cdvd_ParseArchive(void* requestData);
-void func_00102030(void* requestData, void* fileMemory, u32 fileSize,
+void H_Cdvd_CacheAddEntry(void* requestData, void* fileMemory, u32 fileSize,
                    const char* path);
 const char* H_Cdvd_ArchiveEntryName(HCdvd* cdvd, s32 entryIndex);
 void H_Cdvd_StartPlayback(void* handle, const char* path, s32 synchronous);
-void func_001024a0(void* source, const char* path, s32 flags, void* callback);
+void H_Cdvd_StartAfsLoad(void* source, const char* path, s32 flags, void* callback);
 void H_Cdvd_StreamOpenByPath(void* handle, const char* path);
 void H_Cdvd_StreamOpenHandle(void* handle, const char* path);
 void H_Cdvd_CacheAddArchiveEntries(const char* pathPrefix, const void* archiveData);
-void func_001028d0(void);
+void H_Cdvd_HddFileIsEof(void);
 /* The `flags` of H_Cdvd_HddFileOpen (the 'hdd:' file system's open callback maps them to the PS2 open flags). The mapping onto the PS2 fio flags (O_RDONLY 1, O_WRONLY 2, O_CREAT 0x200, O_TRUNC 0x400) is read in the function; no caller names the bits.
  * Names and evidence: the w6-sys enum proposals and their review (docs/notes/recovery-inventory-64.md). */
 #define RTFS_OPEN_READ        0x1 /* PS2 open flag 1; both read and write bits give 3 */

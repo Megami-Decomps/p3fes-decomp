@@ -355,8 +355,9 @@ NmNode* nmCmdListCursorDown(NmContext* ctx)
 }
 /* Pages forward by one window: advances the window top and the cursor by up to visibleRows nodes (stops at the
  * tail); returns the last cursor node. */
+// Provisional name: role read from the body and callers (Pages a command list's cursor and window forward by one window of ...), never ran in the traced routes
 // FUN_003C5C50
-NmNode* FUN_003c5c50(NmContext* ctx)
+NmNode* nmCmdListPageDown(NmContext* ctx)
 {
     NmManager* mgr;
     NmNode* result;
@@ -398,8 +399,9 @@ NmNode* FUN_003c5c50(NmContext* ctx)
 #pragma opt_loop_invariants on
 /* Selects `node` and places the window so that it sits at the given row of the visible rows (clamped at the head
  * and the tail). */
+// Provisional name: role read from the body and callers (Selects `node` and scrolls the window so it sits at the given row of ...)
 // FUN_003C5D40
-void FUN_003c5d40(NmContext* ctx, NmNode* node, s32 offset)
+void nmCmdListSelectNodeAtRow(NmContext* ctx, NmNode* node, s32 offset)
 {
     NmManager* mgr;
     NmNode* walker;

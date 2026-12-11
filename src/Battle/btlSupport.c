@@ -41,7 +41,7 @@ extern code gBtlVoiceSelectors[];
 
 extern u32 func_00524388(const char* text);
 extern u32 func_0053c268(s32 channel);
-extern void func_001024a0(void* source, const char* path, s32 flags, void* callback);
+extern void H_Cdvd_StartAfsLoad(void* source, const char* path, s32 flags, void* callback);
 extern s32 gBtlCharEventFlagIds[];
 extern s32 DAT_007CE4FC;
 extern s32 iGpffffb80c;
@@ -859,9 +859,9 @@ void btlSoundStopBattleBgm(void)
 {
     if ((gBtl->flags & BTL_FLAG_UNK40) != 0)
     {
-        func_00109f60(2, 0);
-        func_00109f60(3, 0);
-        func_00109f60(4, 0);
+        H_Snd_StopChannelNow(2, 0);
+        H_Snd_StopChannelNow(3, 0);
+        H_Snd_StopChannelNow(4, 0);
         H_Snd_StopBgm();
     }
 }
@@ -1112,7 +1112,7 @@ u32 btlSoundUpdateStreamCuePacket(void* workData)
     BtlSoundThreeCueWorkView* work = workData;
     s32 parameter = work->parameter;
 
-    func_0010a240(work->channel, work->streamData, parameter);
+    H_Snd_StartMemoryStream(work->channel, work->streamData, parameter);
     return 1;
 }
 
@@ -1141,7 +1141,7 @@ u32 btlSoundUpdateUnitCuePacket(void* workData)
     {
         return 1;
     }
-    FUN_0031f6d0(&unit->mdl->runtimeData.cueState.owner,
+    mdlCueOwnerStartStream(&unit->mdl->runtimeData.cueState.owner,
                  work->arg0, work->arg1, work->arg2);
     return 1;
 }
@@ -1227,33 +1227,33 @@ void btlVoiceLoadAfs(void)
     void* thirdMemory;
     memory = RwMalloc(0xacc, 0x40000);
     sprintf(path, "sound/v%03d%03d.afs", 0x1c2, 1);
-    func_001024a0((void*)(uintptr_t)3, path, 0, memory);
+    H_Cdvd_StartAfsLoad((void*)(uintptr_t)3, path, 0, memory);
     while ((state = func_0053c268(3)) != 3)
     {
         if (state == 4)
         {
-            func_001024a0((void*)(uintptr_t)3, path, 0, memory);
+            H_Cdvd_StartAfsLoad((void*)(uintptr_t)3, path, 0, memory);
         }
     }
     DAT_007CE4FC = 1;
     memory = RwMalloc(0x540, 0x40000);
     sprintf(path, "sound/v%03d%03d.afs", 0x1c3, 1);
-    func_001024a0((void*)(uintptr_t)4, path, 0, memory);
+    H_Cdvd_StartAfsLoad((void*)(uintptr_t)4, path, 0, memory);
     while ((state = func_0053c268(4)) != 3)
     {
         if (state == 4)
         {
-            func_001024a0((void*)(uintptr_t)4, path, 0, memory);
+            H_Cdvd_StartAfsLoad((void*)(uintptr_t)4, path, 0, memory);
         }
     }
     thirdMemory = RwMalloc(0xa0c, 0x40000);
     sprintf(path, "sound/v%03d%03d.afs", 0x1c4, 1);
-    func_001024a0((void*)(uintptr_t)5, path, 0, thirdMemory);
+    H_Cdvd_StartAfsLoad((void*)(uintptr_t)5, path, 0, thirdMemory);
     while ((state = func_0053c268(5)) != 3)
     {
         if (state == 4)
         {
-            func_001024a0((void*)(uintptr_t)5, path, 0, thirdMemory);
+            H_Cdvd_StartAfsLoad((void*)(uintptr_t)5, path, 0, thirdMemory);
         }
     }
     gBtlVoiceAfsLoaded = 1;
@@ -1262,7 +1262,7 @@ void btlVoiceLoadAfs(void)
 // FUN_002ddba0
 void func_002ddba0(u32 id)
 {
-    func_0010a2e0(gBtl->voicePlayback.bank, 4, (u16)id);
+    H_Snd_StartAfsTrack(gBtl->voicePlayback.bank, 4, (u16)id);
 }
 
 // FUN_002ddbe0
@@ -3980,7 +3980,7 @@ u32 btlVoiceUpdateRequestPacket(void* workData)
     if (voice == 0xffffffff) {
       return 1;
     }
-    func_0010a2e0(gBtl->voicePlayback.bank,4,(u16)voice);
+    H_Snd_StartAfsTrack(gBtl->voicePlayback.bank,4,(u16)voice);
     request->state = 1;
   }
   else {

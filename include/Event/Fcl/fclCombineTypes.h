@@ -143,7 +143,7 @@ typedef struct FclBankSlot {
 } FclBankSlot;
 
 typedef struct FclBankTable {
-    struct KwlnTask* task;    /* 0x00 the bank manager task (func_003b4ee0 stores it) */
+    struct KwlnTask* task;    /* 0x00 the bank manager task (fmGslContBootInitMessageSystems stores it) */
     FclBankSlot slots[3];     /* 0x04 */
 } FclBankTable;
 

@@ -697,7 +697,7 @@ u32 mtMiscPlayEventAdx(u32 handle,int id,s16 slot)
 {
     u8 name [32];
     if (id == 0) {
-        func_00109f60(slot,0);
+        H_Snd_StopChannelNow(slot,0);
     }
     else {
         FUN_00523ac8(name,"SOUND2/EVENT/EVE_%03d.ADX",id);
@@ -716,7 +716,7 @@ u32 mtMiscStopSoundChannel(s16 channel, int fadeFrames)
         H_Snd_StopChannelFade(channel, 0, fadeFrames);
     }
     else {
-        func_00109f60(channel, 0, fadeFrames);
+        H_Snd_StopChannelNow(channel, 0, fadeFrames);
     }
 
     return 0;
@@ -1437,11 +1437,11 @@ void* mtMiscUpdateKomaManagerTask(KwlnTask* task)
     slots = kwlnTaskGetWorkData(task);
     for (i = 0; i < 3; i = i + 1) {
         if ((slots[i].state == 1) &&
-            ((result = func_001114b0(slots[i].handle)) == 1)) {
+            ((result = H_Maestro_IsCutInLoaded(slots[i].handle)) == 1)) {
             slots[i].state = 2;
         }
         if ((slots[i].state == 2) && (slots[i].active == 1)) {
-            func_00111530(slots[i].handle);
+            H_Maestro_StartCutIn(slots[i].handle);
             slots[i].state = 3;
         }
         if ((slots[i].handle != 0) &&
@@ -1503,8 +1503,8 @@ s32 mtMiscStartKoma(s32 slot, s32 x, s32 y, s32 packA, s32 packB, s32 packC, s32
     color.values[2] = packC;
     color.values[3] = packD;
     table->entries[slot].state = 1;
-    table->entries[slot].data = func_00110f80(komaTask, color);
-    func_00111580(table->entries[slot].data, position);
+    table->entries[slot].data = H_Maestro_CreateCutInPlayerTask(komaTask, color);
+    H_Maestro_SetCutInPosition(table->entries[slot].data, position);
     table->entries[slot].visible = 0;
     fclBankManagerEndHidden();
     return 1;
@@ -1575,7 +1575,7 @@ void mtMiscEndKoma(s32 slot)
                 mtMiscDestroyKomaSlot(slot);
                 break;
             default:
-                func_00111500(*taskSlot);
+                H_Maestro_ReleaseCutInHold(*taskSlot);
                 entry->state = 0;
                 *taskSlot = NULL;
                 break;

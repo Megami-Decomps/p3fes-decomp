@@ -67,7 +67,7 @@ typedef struct EffectVuVector {
         "vmulx.xyzw $vf10, $vf10, $vf2x\n" \
         : : "r"(&(word)), "m"(word), "f"((scale) = (source)) : "$2", "$3", "$vf2", "$vf10")
 
-/* fixed-register idiom: the height lane of the child-placement callbacks (FUN_00325C10, mdlEffectSetChildScales):
+/* fixed-register idiom: the height lane of the child-placement callbacks (mdlEffectSetChildPositions, mdlEffectSetChildScales):
  * `mfc1 $2,$f; nop; qmtc2.ni $2,$vf2; vaddx.y $vf10,$vf0,$vf2x` sets vf10.y. Retail takes $v0 for it and
  * $v1 for the neighbouring scale transfers; a compiler-allocated transfer takes $v1 (measured nd 2 on both). */
 #define EFFECT_VU_SET_Y10_V0(value) \
@@ -78,9 +78,9 @@ typedef struct EffectVuVector {
         "vaddx.y $vf10, $vf0, $vf2x\n" \
         : : "f"(value) : "$2", "$vf2", "$vf10")
 
-/* fixed-register idiom: the quad copy of the tree-update callbacks (FUN_00325500's orientation restore):
+/* fixed-register idiom: the quad copy of the tree-update callbacks (mdlEffectFlushTreeFrame's orientation restore):
  * `lq $2,<src>; sq $2,<dst>` through $v0 with the source address formed in $v0 as well. A compiled
- * 16-byte struct copy takes $v1 for both (measured nd 3 on FUN_00325500). */
+ * 16-byte struct copy takes $v1 for both (measured nd 3 on mdlEffectFlushTreeFrame). */
 #define EFFECT_VU_COPY_QUAD_V0(dst, src) \
     __asm__ volatile( \
         "lq $2, %1\n" \
@@ -182,7 +182,7 @@ typedef struct EffectVuVector {
  * x lane of vf2 goes through $v0 (`qmfc2.ni $2,$vf2; mtc1 $2,<dot>`). */
 #define EFFECT_VU_DOT3_V0(dot)     __asm__ volatile(         "vmul.xyz $vf2, $vf10, $vf11\n"         "vaddy.x $vf2, $vf2, $vf2y\n"         "vaddz.x $vf2, $vf2, $vf2z\n"         "qmfc2.ni $2, $vf2\n"         "mtc1 $2, %0\n"         : "=f"(dot) : : "$2", "$vf2")
 
-/* fixed-register idiom: the unpack of the particle-stream colour (FUN_0034F910): the V0 unpack chain in $2
+/* fixed-register idiom: the unpack of the particle-stream colour (DistortParticleProjectRecords): the V0 unpack chain in $2
  * with the scale as a raw integer word (the float's bits, loaded before the chain) instead of a float
  * transfer: `nop; qmtc2.ni <bits>,$vf2`. The compiler-allocated unpack takes $a0 for the chain (measured
  * nd 11). */

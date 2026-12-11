@@ -6,7 +6,7 @@
 KwlnTask* h_perefect2CreatePerEfect2DrawTask(KwlnTask* parent, const u32* config);
 u32 h_perefect2IsPerEfect2Ready(KwlnTask* task);
 void h_perefect2StartPerEfect2(KwlnTask* task);
-u32 func_001193c0(KwlnTask* task);
+u32 h_perefect2GetPerEfect2WaitFrames(KwlnTask* task);
 void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task);
 void h_perefect2DestroyPerEfect2DrawTask(KwlnTask* task);
 void* h_perefect2UpdateSMark2SprDrawTask(KwlnTask* task);

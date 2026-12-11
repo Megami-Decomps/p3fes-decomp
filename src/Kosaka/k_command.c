@@ -1790,7 +1790,7 @@ u32 K_Cmd_PLAY_BATTLE_BANK_SE_8()
 // FUN_001c5460
 u32 K_Cmd_GET_BGM()
 {
-    scrSetIntReturnVal(func_001099a0());
+    scrSetIntReturnVal(H_Snd_GetCurrentBgm());
 
     return true;
 }
@@ -1801,7 +1801,7 @@ u32 K_Cmd_PLAY_BGM()
     s16 currBgm;
     s32 reqBgm;
 
-    currBgm = func_001099a0();
+    currBgm = H_Snd_GetCurrentBgm();
 
     if (currBgm != scrGetIntPara(0))
     {
@@ -2065,7 +2065,7 @@ u32 K_Cmd_END_STATUS_CHECK()
             }
             for (weapon = 0; weapon < 5; weapon++)
             {
-                if (mdl00319770(gFldUnitsPc[slot].mdl, weapon) == false)
+                if (mdlAttachedWpnIsLoaded(gFldUnitsPc[slot].mdl, weapon) == false)
                 {
                     valid = false;
                     break;
