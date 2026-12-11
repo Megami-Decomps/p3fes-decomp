@@ -371,6 +371,11 @@ def add_effect_texts(bmd):
 
 
 TIER = ("LOW", "MED", "HIGH")
+# Skill rows whose retail name text is a placeholder ('0x0B0') but whose role the code fixes: the weapon inflict effects
+# (datCalcRollInflictedBadStatus: EQUIP_EFFECT_INFLICT_POISON_MED / _HIGH and INFLICT_ALL_LOW / _MED / _HIGH) roll these rows;
+# SKILL.TBL rows 0xaf..0xb4 are the Poison low / med / high and the three all-ailment stand-ins (type 1 rate 20 / 30 mask 0x80,
+# type 3 mask 0xff rate 10 / 20 / 30). The Poison low row 0xaf carries a retail name and is the pattern.
+SKILL_ID_NAMES = {0xb0: "POISON_MED", 0xb1: "POISON_HIGH", 0xb2: "INFLICT_ALL_LOW", 0xb3: "INFLICT_ALL_MED", 0xb4: "INFLICT_ALL_HIGH"}
 EFFECT_STATS = {"Strength": "STRENGTH", "Endurance": "ENDURANCE", "Magic": "MAGIC", "Agility": "AGILITY", "Luck": "LUCK"}
 # The skill stand-ins keep the names of the skills they replace (btlMain.c / datCalc.c test `datCalcHasSkill(unit, SKILL_X) ||
 # <effect count>`): the help text says "Counter phys (low odds)" for Counter, Counterstrike and High Counter, and two of the
@@ -440,7 +445,11 @@ def build(tbl, g_data_path, elf=None, encount=None, script_funcs=None, add_effec
         ["Arcana index: DatPersonaTableEntry::arcana, gDatArcanaNames[], gDatSocialLinkArcana[]."],
         [(n, i, "") for i, n in enumerate(names)], [("ARCANA_COUNT", 32, "rows of the name table")])
 
-    names = unique(name_rows("SKILL", skills, range(624), 3))
+    names = name_rows("SKILL", skills, range(624), 3)
+    for i, core in SKILL_ID_NAMES.items():
+        assert names[i] == "SKILL_%03X" % i, (i, names[i])      # only unnamed rows are overridden
+        names[i] = "SKILL_" + core
+    names = unique(names)
     notes = {0: "", 0x1d0: "first passive skill: the rows below it are the ones gBtlSkillTable has a BtlSkillData for"}
     entries = [(n, "0x%03x" % i, notes.get(i, "")) for i, n in enumerate(names)]
     files["skillIds.h"] = emit_enum(

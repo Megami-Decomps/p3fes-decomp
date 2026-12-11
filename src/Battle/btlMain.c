@@ -41,6 +41,7 @@
 #include "GameIds/equipEffectIds.h"
 #include "g_flags.h"
 #include "Graphics/Model/mdlManager.h"
+#include "GameIds/itemIds.h"
 
 
 /* Result of the quaternion pair preparation FUN_004be310: the two endpoints, the angle between them
@@ -1030,7 +1031,7 @@ u32 btlMainUpdateStateRevival(BtlStateWork* work)
     action = gBtl->actionList.head;
     if (btlPacketFindFirstByActionUID(action->uid, 0x3FFFFFFFFFFFFFFF) == ((void*)0))
     {
-        revivalCount = datGetItemCount((s16)action->unit->datUnit->id, 0xfc8);
+        revivalCount = datGetItemCount((s16)action->unit->datUnit->id, ITEM_PLUME_OF_DUSK);
         datSetItemCount((s16)action->unit->datUnit->id, 0xfc8, revivalCount - 1);
         btlTimeLimitSetFrozen(0);
         btlOrderStart();
@@ -1190,7 +1191,7 @@ void btlMainInitStateCondition(BtlStateWork* work)
             pcId = id;
             partyCondition = datGetPhysicalCondition(pcId);
             if (datGetScenarioMode() == 0) {
-                if (partyCondition != PHYSICAL_CONDITION_SICK && partyCondition != PHYSICAL_CONDITION_UNK2 &&
+                if (partyCondition != PHYSICAL_CONDITION_SICK && partyCondition != PHYSICAL_CONDITION_SLIGHTLY_SICK &&
                     partyCondition != PHYSICAL_CONDITION_TIRED) {
                     datAddFatigueCounter(pcId, -1);
                 }
@@ -1210,8 +1211,8 @@ void btlMainInitStateCondition(BtlStateWork* work)
             if (datCalcIsDead(unit->datUnit, 0) == 0) {
                 condition = next;
                 switch (condition) {
+                case PHYSICAL_CONDITION_NORMAL:
                 case PHYSICAL_CONDITION_GOOD:
-                case PHYSICAL_CONDITION_UNK1:
                 case PHYSICAL_CONDITION_GREAT:
                     if (datGetFatigueCounter(memberId) == 0) {
                         next = PHYSICAL_CONDITION_TIRED;
@@ -1220,10 +1221,10 @@ void btlMainInitStateCondition(BtlStateWork* work)
                 case PHYSICAL_CONDITION_TIRED:
                     if (worsen != 0) {
                         switch (condition) {
-                        case PHYSICAL_CONDITION_GOOD:
+                        case PHYSICAL_CONDITION_NORMAL:
                             rate = 25;
                             break;
-                        case PHYSICAL_CONDITION_UNK1:
+                        case PHYSICAL_CONDITION_GOOD:
                             rate = 10;
                             break;
                         case PHYSICAL_CONDITION_GREAT:
@@ -1242,7 +1243,7 @@ void btlMainInitStateCondition(BtlStateWork* work)
                         }
                     }
                     break;
-                case PHYSICAL_CONDITION_UNK2:
+                case PHYSICAL_CONDITION_SLIGHTLY_SICK:
                     odds = 10;
                     odds += datGetTotalBtl();
                     if ((s32)datCalcRand(100) < odds && id != 3) {
@@ -1278,15 +1279,15 @@ void btlMainInitStateCondition(BtlStateWork* work)
             packet->parentUID = camera->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
             switch (next) {
+            case PHYSICAL_CONDITION_NORMAL:
             case PHYSICAL_CONDITION_GOOD:
-            case PHYSICAL_CONDITION_UNK1:
             case PHYSICAL_CONDITION_GREAT:
                 break;
             case PHYSICAL_CONDITION_TIRED:
                 message = 0x12;
                 cue = BTLVOICE_SELECT_CONDITION_TIRED;
                 break;
-            case PHYSICAL_CONDITION_UNK2:
+            case PHYSICAL_CONDITION_SLIGHTLY_SICK:
                 message = 0x10;
                 cue = BTLVOICE_SELECT_CONDITION_SICK;
                 break;

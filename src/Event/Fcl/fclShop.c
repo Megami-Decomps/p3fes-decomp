@@ -253,6 +253,8 @@ typedef struct {
 #include "g_flags.h"
 #include "hsndIds.h"
 #include "Event/Fcl/fclRound2Ids.h"
+#include "Main/admini.h"
+#include "nmMesWindow.h"
 
 typedef struct FclShopDelivery {
     u32 pad_00;
@@ -1476,7 +1478,7 @@ void fclShopStart(s32 mode)
     case FCL_SHOP_BE_BLUE_V:
     case FCL_SHOP_PHARMACY:
     case FCL_SHOP_ANTIQUES:
-        adminiChangeSeq(7, &arg, 4, 0);
+        adminiChangeSeq(ADMINI_SEQ_FACILITY, &arg, 4, 0);
         break;
     default:
         fclShopCreateTasks(mode);
@@ -1594,7 +1596,7 @@ void fclShopReleaseResources(NmContext* ctx)
         MT_Scene_Destroy();
         break;
     case FCL_SHOP_ELIZABETH:
-        nmMesWindowReleaseHandle(8);
+        nmMesWindowReleaseHandle(NM_HANDLE_QUEST_MESSAGES);
         nmMesWindowReleaseHandle(9);
         break;
     }

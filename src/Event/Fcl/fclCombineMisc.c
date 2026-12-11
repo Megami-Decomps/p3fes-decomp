@@ -9,6 +9,7 @@ u32 datGetScenarioMode(void);
 #include "pcId.h"
 #include "GameIds/personaIds.h"
 #include "Event/Fcl/fclCombineIds.h"
+#include "Main/Battle/Data/datPersonaTypes.h"
 
 void nmListDestroyContext(NmContext* ctx);
 
@@ -1338,7 +1339,7 @@ u32 fclCombineRollHeartItem(DatPersonaWork *persona)
         if (rate == -1) {
             rate = 0;
         }
-        persona->flags |= 4;
+        persona->flags |= PERSONA_FLAG_HEART_ITEM;
         if ((RpRandom() % 65535U * 1000) / 65535U >= rate) {
             persona->flags |= 8;
         }

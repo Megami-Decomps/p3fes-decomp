@@ -16,6 +16,7 @@
 #include "h_snd.h"
 #include "h_sfdply.h"
 #include "Main/Battle/Panel/op_title.h"
+#include "Event/Fcl/fclRound2Ids.h"
 void opRootStartLoadGame(void);
 void opRootStartConfigMenu(void);
 void opRootEnterMainMenu(void);
@@ -284,7 +285,7 @@ void opRootUpdateMode(void)
                     opWaitBeginOutro();
                     opTitleStartOutro();
                     work->selectedItem = 0;
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                     opRootEnterGameSelectMenu();
                 }
             }
@@ -316,7 +317,7 @@ void opRootUpdateMode(void)
             handled = 0;
             if (HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, HPAD_BTN_CROSS))
             {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 switch (work->selectedItem)
                 {
                 case OPROOT_ITEM_NEW_GAME:
@@ -370,7 +371,7 @@ void opRootUpdateMode(void)
                         {
                             work->selectedItem = 3;
                         }
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         func_0026da90(work->selectedItem);
                     }
                     else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN))
@@ -387,7 +388,7 @@ void opRootUpdateMode(void)
                         {
                             work->selectedItem = 0;
                         }
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         func_0026da90(work->selectedItem);
                     }
                 }
@@ -474,7 +475,7 @@ void opRootUpdateMode(void)
             handled = 0;
             if (HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, HPAD_BTN_CROSS))
             {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 handled = 1;
                 switch (work->selectedItem)
                 {
@@ -512,7 +513,7 @@ void opRootUpdateMode(void)
                         {
                             work->selectedItem = 1;
                         }
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         func_0026db30(work->selectedItem);
                     }
                     else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN))
@@ -529,7 +530,7 @@ void opRootUpdateMode(void)
                         {
                             work->selectedItem = 0;
                         }
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         func_0026db30(work->selectedItem);
                     }
                 }

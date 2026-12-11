@@ -47,6 +47,7 @@
 #include "GameIds/personaIds.h"
 #include "GameIds/btlCommandIds.h"
 #include "GameIds/encountIds.h"
+#include "Main/Battle/Data/datBuffIds.h"
 typedef struct
 {
   u32 result;
@@ -1292,7 +1293,7 @@ u32 btlSkillGetUnusableReasonCommand(BtlAction* action, s32 skillId, u32 value2)
         return 2;
     switch (gBtlSkillTable[skillId].specialRule)
     {
-    case 6:
+    case BTL_SKILL_RULE_TRAFURI:
         if (btlCond_ESCAPE(action, 0) == 0)
             return 6;
         break;
@@ -1318,7 +1319,7 @@ u32 btlSkillGetUnusableReasonTargets(BtlAction* action, u32 skillId, u32 value)
     if ((skill->flags & 8) == 0) {
         return 0;
     }
-    flags = skill->conditions;
+    flags = skill->buffMask;
     if (((flags & 0x3ffffff) != 0) && ((flags & 0xfc000000) == 0)) {
         for (i = 0; i < 0x20; i++) {
             bit = 1 << i;
@@ -1390,7 +1391,7 @@ u32 btlSkillGetUnusableReasonTargetsBuffed(BtlAction* action, s32 skillId, u32 o
     entry = &gBtlSkillTable[skillId];
     if ((entry->flags & 8) == 0)
         return 0;
-    flags = entry->conditions;
+    flags = entry->buffMask;
     if (((flags & 0x3ffffff) != 0) && ((flags & 0xfc000000) == 0))
     {
         for (i = 0; i < 0x20; i++)
@@ -1432,7 +1433,7 @@ u32 btlSkillGetUnusableReasonSelfBuffed(BtlAction* action, s32 skillId, u32 valu
     entry = &gBtlSkillTable[skillId];
     if ((entry->flags & 8) == 0)
         return 0;
-    flags = entry->conditions;
+    flags = entry->buffMask;
     if (((flags & 0x3ffffff) != 0) && ((flags & 0xfc000000) == 0))
     {
         for (i = 0; i < 0x20; i++)
@@ -7277,7 +7278,7 @@ u32 btlBoss1ACUpdateStartBuffPacket(void* data)
 u32 btlBoss1ACUpdateEndBuffPacket(void* data)
 {
   BtlUnit* unit = data;
-  datCalcClearBuff(unit->datUnit, 0xb);
+  datCalcClearBuff(unit->datUnit, DAT_BUFF_MOONLESS_GOWN);
   gBtl->bossSlots[3].value = 0;
   return 1;
 }
@@ -7299,7 +7300,7 @@ u32 btlBoss1ACFirstEnemyHasBuff0B(void)
 {
   s8 count;
 
-  count = datCalcGetBuffLevel(gBtl->unitLists[UNIT_GENUS_EC].head->datUnit, 0xb);
+  count = datCalcGetBuffLevel(gBtl->unitLists[UNIT_GENUS_EC].head->datUnit, DAT_BUFF_MOONLESS_GOWN);
   return 0 < count;
 }
 
@@ -7669,10 +7670,10 @@ u32 btlBossVoiceScene1ACFormUpdate(BtlAction* action)
     datCalcClearBadStatus(value,UNIT_BADSTATUS_ALL);
     datClearCharIdBit(value2);
     btlClearDatFlagBlock();
-    datCalcClearBuff(value,0xd);
-    datCalcClearBuff(value,0xe);
-    datCalcClearBuff(value,0xf);
-    datCalcClearBuff(value,0x10);
+    datCalcClearBuff(value,DAT_BUFF_FIRE_BREAK);
+    datCalcClearBuff(value,DAT_BUFF_ICE_BREAK);
+    datCalcClearBuff(value,DAT_BUFF_WIND_BREAK);
+    datCalcClearBuff(value,DAT_BUFF_ELEC_BREAK);
     btlUnitUpdateIdleAnimFromStatus(action->unit,6);
     gBtl->bossSlots[1].count = gBtl->bossSlots[1].count + 1;
     bpRootRebuildPartyPanels();

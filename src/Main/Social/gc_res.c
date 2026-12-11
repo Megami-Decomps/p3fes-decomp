@@ -7,6 +7,7 @@
 #include "Main/Social/gc_res.h"
 #include "rwEngineCalls.h"
 #include "Main/Social/sfl_suit.h"
+#include "Main/Battle/Data/datPersonaTypes.h"
 
 
 
@@ -293,7 +294,7 @@ void gcResShutdown(void)
     for (rosterIndex = 0; rosterIndex < 0x10; rosterIndex++)
     {
         GcResPersona* persona = &work->personas[rosterIndex];
-        if ((~persona->flags & 1) == 0)
+        if ((~persona->flags & PERSONA_FLAG_VALID) == 0)
         {
             K_ASSERT((persona->flags & 2) != 0, 0x138);
             func_004cde90(persona->raster);
@@ -407,7 +408,7 @@ void gcResReleasePersonaCardTexture(s16 personaId)
         K_ASSERT((persona->flags & 2) != 0, 0x197);
         func_004cde90(persona->raster);
         persona->flags &= ~2u;
-        persona->flags &= ~1u;
+        persona->flags &= ~PERSONA_FLAG_VALID;
     }
 }
 
@@ -526,7 +527,7 @@ void gcResRequestPersonaCardTexture(s16 id)
     }
     index = gcResFindFreePersonaSlot();
     persona = &work->personas[index];
-    persona->flags |= 1;
+    persona->flags |= PERSONA_FLAG_VALID;
     persona->id = id;
     persona->raster = NULL;
     persona->refs = 1;

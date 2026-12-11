@@ -3516,11 +3516,11 @@ void evtMenuDrawChildRow(s32 column, s32 row, s32 style, EvtChildNode* child, Ev
           break;
         case 2:
           evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, "G (%d)=%d", child->area.key, child->area.expected);
-          if (child->area.bank == 0) {
+          if (child->area.bank == EVT_FLAG_BANK_E) {
             evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " E");
-          } else if (child->area.bank == 1) {
+          } else if (child->area.bank == EVT_FLAG_BANK_C) {
             evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " C");
-          } else if (child->area.bank == 2) {
+          } else if (child->area.bank == EVT_FLAG_BANK_S) {
             evtMenuDrawText(column * 12, y, evtMenuLayerDepth(menu->layer), current, " S");
           }
           break;

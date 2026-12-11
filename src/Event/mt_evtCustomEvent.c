@@ -382,7 +382,7 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
     case 13:
         evtMessageWindowRequest(window, 0, 1, -1);
         condition = datGetPhysicalCondition(PC_HERO);
-        if (condition != 5 && condition != 4) {
+        if (condition != PHYSICAL_CONDITION_SICK && condition != PHYSICAL_CONDITION_SLIGHTLY_SICK) {
             evtMessageWindowSetHiddenMask(window, 4);
         }
         work->phase = 14;
@@ -526,7 +526,7 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
     case 33:
         evtMessageWindowRequest(window, 0, 1, -1);
         condition = datGetPhysicalCondition(PC_HERO);
-        if (condition != 5 && condition != 4) {
+        if (condition != PHYSICAL_CONDITION_SICK && condition != PHYSICAL_CONDITION_SLIGHTLY_SICK) {
             evtMessageWindowSetHiddenMask(window, 4);
         }
         work->phase = 34;
@@ -1294,7 +1294,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
   case 21: {
     const char* text;
 
-    if (datGetSocialLinkLevel((s16)work->socialLink) == 10) {
+    if (datGetSocialLinkLevel((s16)work->socialLink) == SOCIAL_LINK_MAX_LEVEL) {
       text = sPersonaVoiceFinished;
     } else {
       text = sPersonaVoiceMore;
@@ -1389,7 +1389,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
   case 29: {
     const char* text;
 
-    if (datGetSocialLinkLevel(work->activeLink) == 10) {
+    if (datGetSocialLinkLevel(work->activeLink) == SOCIAL_LINK_MAX_LEVEL) {
       text = sPersonaVoiceFinished;
     } else {
       text = sPersonaVoiceMore;
@@ -2551,7 +2551,7 @@ void* evtCustomEventUpdatePerukoeTask(KwlnTask* task)
         break;
     case 4: {
         const char* text;
-        if (datGetSocialLinkLevel(work->socialLink) == 10) {
+        if (datGetSocialLinkLevel(work->socialLink) == SOCIAL_LINK_MAX_LEVEL) {
             text = sPersonaVoiceFinished;
         } else {
             text = sPersonaVoiceMore;

@@ -7,6 +7,9 @@
 #include "frFontIds.h"
 #include "h_sfd_async.h"
 #include "Camp/DrawTransition.h"
+#include "nmCmdListIds.h"
+#include "nmMesWindow.h"
+#include "Event/Fcl/fclRound2Ids.h"
 /*
  * _h_camp_system.c: part of the h_camp.c translation unit, included by it (docs/tu_split.md).
  * One compile unit with one pooled-literal set: retail's pool holds one `__FILE__` literal per part,
@@ -202,8 +205,8 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         if (H_Cdvd_IsFileLoaded(work->disc[CAMP_SYSTEM_DISC_MENU]) != 0 &&
             H_Cdvd_IsFileLoaded(work->disc[CAMP_SYSTEM_DISC_STATUS]) != 0 &&
             H_Cdvd_IsFileLoaded(work->disc[CAMP_SYSTEM_DISC_DRAW]) != 0) {
-            nmMesWindowInstallHandle(0xc, work->disc[CAMP_SYSTEM_DISC_MENU]->fileMemory);
-            nmMesWindowInstallHandle(8, work->disc[CAMP_SYSTEM_DISC_STATUS]->fileMemory);
+            nmMesWindowInstallHandle(NM_HANDLE_MIXRAID_HELP, work->disc[CAMP_SYSTEM_DISC_MENU]->fileMemory);
+            nmMesWindowInstallHandle(NM_HANDLE_QUEST_MESSAGES, work->disc[CAMP_SYSTEM_DISC_STATUS]->fileMemory);
             work->drawResources[0] =
                 campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->disc[CAMP_SYSTEM_DISC_DRAW], 0, &fileSize));
             work->drawResources[1] =
@@ -224,7 +227,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
     case CAMP_SYSTEM_ROOT:
         if (work->entriesReady != 0) {
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 switch (work->selectedRow) {
                 case CAMP_SYSTEM_ROW_CALENDAR:
                     work->state = CAMP_SYSTEM_ENTER_CALENDAR;
@@ -249,42 +252,42 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                 }
             } else {
                 if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                     work->state = CAMP_SYSTEM_CLOSE_ROOT;
                 } else {
                     if (campDirectionRepeat(HPAD_BTN_UP)) {
                         if (datGetScenarioMode() != 0) {
                             if (work->selectedRow != CAMP_SYSTEM_ROW_CONFIG) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->selectedRow--;
                             } else if (campDirectionFirstPress(HPAD_BTN_UP)) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->selectedRow = CAMP_SYSTEM_ROW_BACK_TO_TITLE;
                             }
                         } else {
                             if (work->selectedRow != CAMP_SYSTEM_ROW_CALENDAR) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->selectedRow--;
                             } else if (campDirectionFirstPress(HPAD_BTN_UP)) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->selectedRow = CAMP_SYSTEM_ROW_BACK_TO_TITLE;
                             }
                         }
                     } else if (campDirectionRepeat(HPAD_BTN_DOWN)) {
                         if (datGetScenarioMode() != 0) {
                             if (work->selectedRow != CAMP_SYSTEM_ROW_BACK_TO_TITLE) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->selectedRow++;
                             } else if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->selectedRow = CAMP_SYSTEM_ROW_CONFIG;
                             }
                         } else {
                             if (work->selectedRow != CAMP_SYSTEM_ROW_BACK_TO_TITLE) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->selectedRow++;
                             } else if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->selectedRow = CAMP_SYSTEM_ROW_CALENDAR;
                             }
                         }
@@ -438,7 +441,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         if (work->entriesReady != 0) {
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
                 if (work->configRow == CAMP_CONFIG_ROW_CONFIRM) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                     for (index = 0; index < FLG_OPT_COUNT; index = index + 1) {
                         if (index == 2) { /* the option that only works with voice on (panel 1): off when voice is off */
                             if (work->optionValues[1] == 0) {
@@ -458,36 +461,36 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                 }
             } else {
                 if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                     work->state = CAMP_SYSTEM_LEAVE_CONFIG;
                 } else {
                     if (campDirectionRepeat(HPAD_BTN_UP)) {
                         if (work->configRow != 0) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->configRow = work->configRow - 1;
                         } else {
                             if (campDirectionFirstPress(HPAD_BTN_UP)) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->configRow = CAMP_CONFIG_ROW_CONFIRM;
                             }
                         }
                     } else if (campDirectionRepeat(HPAD_BTN_DOWN)) {
                         if (work->configRow != CAMP_CONFIG_ROW_CONFIRM) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->configRow++;
                         } else if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->configRow = 0;
                         }
                     } else if (campDirectionFirstPress(HPAD_BTN_RIGHT)) {
                         if (work->configRow != CAMP_CONFIG_ROW_CONFIRM && work->optionValues[work->configRow] != 0) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
                             work->optionValues[work->configRow] = 0;
                         }
                     } else if (campDirectionFirstPress(HPAD_BTN_LEFT)) {
                         if (work->configRow != CAMP_CONFIG_ROW_CONFIRM) {
                             if (work->optionValues[work->configRow] == 0) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
                             }
                             if (work->configRow == 0 && work->optionValues[0] == 0) {
                                 H_Pad_StartRumblePattern(10, 0x96, 10, 0);
@@ -615,7 +618,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
     case CAMP_SYSTEM_OLD_DOCUMENTS:
         if (work->entriesReady != 0) {
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 work->state = CAMP_SYSTEM_LEAVE_OLD_DOCUMENTS;
             } else {
                 if (campDirectionRepeat(HPAD_BTN_UP)) {
@@ -624,20 +627,20 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                         if ((campDirectionFirstPress(HPAD_BTN_UP)) &&
                             (work->unlockedCount != 0)) {
                             if (work->unlockedCount < 8) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->unlockedCursor = work->unlockedCount - 1;
                                 work->unlockedScroll = 0;
                             } else {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->unlockedCursor = 7;
                                 work->unlockedScroll = work->unlockedCount - 8;
                             }
                         }
                     } else if ((index == 1) && (work->unlockedScroll != 0)) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->unlockedScroll = work->unlockedScroll - 1;
                     } else if (index != 0) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->unlockedCursor = work->unlockedCursor - 1;
                     }
                 } else if (campDirectionRepeat(HPAD_BTN_DOWN)) {
@@ -646,15 +649,15 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                     row = work->unlockedCount;
                     if (firstVisible + cursor + 1 == row) {
                         if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->unlockedCursor = 0;
                             work->unlockedScroll = 0;
                         }
                     } else if ((cursor == 6) && (row - 1 > firstVisible + 7)) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->unlockedScroll = work->unlockedScroll + 1;
                     } else if ((cursor != 7) && (cursor < row - 1)) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->unlockedCursor = work->unlockedCursor + 1;
                     }
                 }
@@ -764,20 +767,20 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
     case CAMP_SYSTEM_FUSION_SPELLS:
         if (work->entriesReady != 0) {
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 work->state = CAMP_SYSTEM_LEAVE_FUSION_SPELLS;
             } else {
                 if (campDirectionRepeat(HPAD_BTN_UP)) {
                     if (work->fusionSpellScroll != 0 && work->fusionSpellCursor == 1) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->fusionSpellScroll = work->fusionSpellScroll - 1;
                     } else {
                         if (work->fusionSpellCursor != 0) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->fusionSpellCursor = work->fusionSpellCursor - 1;
                         } else {
                             if (campDirectionFirstPress(HPAD_BTN_UP)) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->fusionSpellCursor = 7;
                                 work->fusionSpellScroll = 10;
                             }
@@ -785,15 +788,15 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                     }
                 } else if (campDirectionRepeat(HPAD_BTN_DOWN)) {
                     if (work->fusionSpellScroll != 10 && work->fusionSpellCursor == 6) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->fusionSpellScroll = work->fusionSpellScroll + 1;
                     } else {
                         if (work->fusionSpellCursor != 7) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->fusionSpellCursor = work->fusionSpellCursor + 1;
                         } else {
                             if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->fusionSpellScroll = 0;
                                 work->fusionSpellCursor = 0;
                             }
@@ -937,27 +940,27 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
     case CAMP_SYSTEM_QUEST:
         if (work->entriesReady != 0) {
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 work->state = CAMP_SYSTEM_LEAVE_QUEST;
             } else {
                 if (campDirectionRepeat(HPAD_BTN_UP)) {
                     if (work->selectedQuest == 0) {
                         if (campDirectionFirstPress(HPAD_BTN_UP)) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->selectedQuest = 2;
                         }
                     } else {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->selectedQuest--;
                     }
                 } else if (campDirectionRepeat(HPAD_BTN_DOWN)) {
                     if (work->selectedQuest == 2) {
                         if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->selectedQuest = 0;
                         }
                     } else {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->selectedQuest++;
                     }
                 }
@@ -1148,12 +1151,12 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
             row = clndGetDaysSinceStartFromDate(work->calendarMonth, work->calendarDay);
             index = work->calendarMonth;
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 work->state = CAMP_SYSTEM_LEAVE_CALENDAR;
             } else {
                 if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_R1) != 0) {
                     if (index != CALENDAR_MONTH_MARCH) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         row = work->calendarMonth;
                         work->calendarMonth = row + 1;
                         if (row + 1 == 0xd) {
@@ -1169,7 +1172,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                 } else {
                     if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_L1) != 0) {
                         if (index != CALENDAR_DAY_THURSDAY) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             row = work->calendarMonth;
                             work->calendarMonth = row - 1;
                             if (row - 1 == 0) {
@@ -1186,11 +1189,11 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                         if (campDirectionRepeat(HPAD_BTN_UP)) {
                             if (row < 7) {
                                 if (row != 2) {
-                                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                     row = 2;
                                 }
                             } else {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 row = row - 7;
                                 if (row < 2) {
                                     row = 2;
@@ -1207,11 +1210,11 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                                     3, gNumOfDaysInMonths[CALENDAR_MONTH_MARCH - 1]);
                                 if (slot < row + 7) {
                                     if (slot != row) {
-                                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                         row = slot;
                                     }
                                 } else {
-                                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                     row += 7;
                                 }
                                 complete = clndGetMonthFromDaysSinceApr5(row);
@@ -1221,7 +1224,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                             } else {
                                 if (campDirectionRepeat(HPAD_BTN_LEFT)) {
                                     if (row != 2) {
-                                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                         row = row - 1;
                                     }
                                     complete = clndGetMonthFromDaysSinceApr5(row);
@@ -1234,7 +1237,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                                         slot = clndGetDaysSinceStartFromDate(
                                             3, gNumOfDaysInMonths[CALENDAR_MONTH_MARCH - 1]);
                                         if (row != slot) {
-                                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                             row = row + 1;
                                         }
                                         complete = clndGetMonthFromDaysSinceApr5(row);
@@ -1397,8 +1400,8 @@ void h_campSystemDestroyMenuDrawTask(KwlnTask* task)
         RwFree(work->entries);
     }
     work->entries = NULL;
-    nmMesWindowReleaseHandle(8);
-    nmMesWindowReleaseHandle(0xc);
+    nmMesWindowReleaseHandle(NM_HANDLE_QUEST_MESSAGES);
+    nmMesWindowReleaseHandle(NM_HANDLE_MIXRAID_HELP);
     for (i = 0; i < CAMP_SYSTEM_DISC_COUNT; i++) {
         slot = &work->disc[i];
         if (*slot != NULL) {
@@ -1905,7 +1908,7 @@ void h_campSystemDrawFusionSpellRecord(CampMenuDrawItem* item, MaestroBlobNode**
     case 2: {
         u32 color = 0xff - item->alpha;
         if (datGetFlag(FLG_FUSION_SPELL_FIRST + cursor + scroll) != 0) {
-            nmHelpMessageDraw((s32)item->x, (s32)item->y, item->scale, color | 0xffffff00u, 1, 10, 8, cursor + scroll);
+            nmHelpMessageDraw((s32)item->x, (s32)item->y, item->scale, color | 0xffffff00u, 1, 10, NM_HELP_MIXRAID_HELP, cursor + scroll);
         }
         break;
     }
@@ -2996,8 +2999,8 @@ void* h_campSystemUpdateConfigMenuDrawTask(KwlnTask* task)
         if (H_Cdvd_IsFileLoaded(work->disc[CAMP_SYSTEM_DISC_MENU]) != 0 &&
             H_Cdvd_IsFileLoaded(work->disc[CAMP_SYSTEM_DISC_STATUS]) != 0 &&
             H_Cdvd_IsFileLoaded(work->disc[CAMP_SYSTEM_DISC_DRAW]) != 0) {
-            nmMesWindowInstallHandle(0xc, work->disc[CAMP_SYSTEM_DISC_MENU]->fileMemory);
-            nmMesWindowInstallHandle(8, work->disc[CAMP_SYSTEM_DISC_STATUS]->fileMemory);
+            nmMesWindowInstallHandle(NM_HANDLE_MIXRAID_HELP, work->disc[CAMP_SYSTEM_DISC_MENU]->fileMemory);
+            nmMesWindowInstallHandle(NM_HANDLE_QUEST_MESSAGES, work->disc[CAMP_SYSTEM_DISC_STATUS]->fileMemory);
             work->drawResources[0] =
                 campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->disc[CAMP_SYSTEM_DISC_DRAW], 0, &fileSize));
             work->drawResources[1] =
@@ -3076,7 +3079,7 @@ void* h_campSystemUpdateConfigMenuDrawTask(KwlnTask* task)
         if (work->entriesReady != 0) {
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
                 if (work->configRow == CAMP_CONFIG_ROW_CONFIRM) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                     for (index = 0; index < FLG_OPT_COUNT; index = index + 1) {
                         if (index == 2) {
                             if (work->optionValues[1] == 0) {
@@ -3096,36 +3099,36 @@ void* h_campSystemUpdateConfigMenuDrawTask(KwlnTask* task)
                 }
             } else {
                 if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                     work->state = CAMP_SYSTEM_LEAVE_CONFIG;
                 } else {
                     if (campDirectionRepeat(HPAD_BTN_UP)) {
                         if (work->configRow != 0) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->configRow = work->configRow - 1;
                         } else {
                             if (campDirectionFirstPress(HPAD_BTN_UP)) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->configRow = CAMP_CONFIG_ROW_CONFIRM;
                             }
                         }
                     } else if (campDirectionRepeat(HPAD_BTN_DOWN)) {
                         if (work->configRow != CAMP_CONFIG_ROW_CONFIRM) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->configRow++;
                         } else if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->configRow = 0;
                         }
                     } else if (campDirectionFirstPress(HPAD_BTN_RIGHT)) {
                         if (work->configRow != CAMP_CONFIG_ROW_CONFIRM && work->optionValues[work->configRow] != 0) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
                             work->optionValues[work->configRow] = 0;
                         }
                     } else if (campDirectionFirstPress(HPAD_BTN_LEFT)) {
                         if (work->configRow != CAMP_CONFIG_ROW_CONFIRM) {
                             if (work->optionValues[work->configRow] == 0) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
                             }
                             if (work->configRow == 0 && work->optionValues[0] == 0) {
                                 H_Pad_StartRumblePattern(10, 0x96, 10, 0);
@@ -3532,7 +3535,7 @@ void h_campSkillDrawList(CampSystemPosition position, f32 depth, CampSkillEntryP
     }
     if (pool->items[pool->firstVisibleItem + pool->selectedItem].skillId != 0) {
         nmHelpMessageDraw((s32)(54.0f + position.x), (s32)(((210.0f + position.y) - 30.0f) - 20.0f), depth, 0xffffffffu, 1,
-                     10, 3, pool->items[pool->firstVisibleItem + pool->selectedItem].skillId);
+                     10, NM_HELP_SKILL, pool->items[pool->firstVisibleItem + pool->selectedItem].skillId);
     }
     if (pool->itemCount != 0) {
         f32 barX = (588.0f + position.x) - 247.0f;
@@ -4524,7 +4527,7 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
         }
         if (settled != 0) {
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 h_campSkillCloseListRecords(work);
                 work->state = 7;
             } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
@@ -4537,7 +4540,7 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
                     datPersonaSetEquippedHeroPersona((s16)pool->items[index].personaIndex);
                     if (datGetSkillAttrKind(skillId) != 2 && datGetPcSkillUsability(1, skillId) == 0 &&
                         datIsSkillUsableInCamp(skillId) == 1) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                         work->selectedKind = datGetSkillKind(skillId);
                         if (work->selectedKind != 3) {
                             if (work->selectedKind == 0) {
@@ -4548,7 +4551,7 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
                             work->state = 8;
                         }
                     } else {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
                     }
                     datPersonaSetEquippedHeroPersona(priorPersona);
                 }
@@ -4615,7 +4618,7 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
             s32 available;
             s32 oldCursor = work->cursor;
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 work->state = 10;
             } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
                 CampSkillEntryPool* pool = work->entryPool;
@@ -4628,7 +4631,7 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
                         h_campSkillUseSelectedOnTarget(work->entryPool, work->cursor);
                         work->state = 10;
                     } else {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
                     }
                 } else {
                     s32 memberIndex;
@@ -4647,25 +4650,25 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
                         h_campSkillUseSelectedOnTarget(work->entryPool, -2);
                         work->state = 10;
                     } else {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
                     }
                 }
             } else if (campDirectionRepeat(HPAD_BTN_UP)) {
                 if (oldCursor != -2) {
                     if (oldCursor != 0) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->cursor--;
                     } else if (campDirectionFirstPress(HPAD_BTN_UP)) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->cursor = work->partyCount - 1;
                     }
                 }
             } else if (campDirectionRepeat(HPAD_BTN_DOWN) && oldCursor != -2) {
                 if (oldCursor != work->partyCount - 1) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     work->cursor++;
                 } else if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     work->cursor = 0;
                 }
             }
@@ -5781,7 +5784,7 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
         const CampEquipmentWork* list = work->detailData;
         color |= 0xffffff00u;
         nmHelpMessageDraw((s32)record->position.valueF[0], (s32)record->position.valueF[1], record->depth,
-                     color, 1, 10, 1,
+                     color, 1, 10, NM_HELP_ITEM_WITH_EFFECT,
                      (u16)list->entries[list->selectedEntry + list->firstVisibleEntry].itemId |
                          ((list->entries[list->selectedEntry + list->firstVisibleEntry].effect << 16) & 0xffff0000u));
         break;

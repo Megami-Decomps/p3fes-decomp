@@ -6,6 +6,8 @@
 #include "Kosaka/k_assert.h"
 #include "pcId.h"
 #include "GameIds/personaIds.h"
+#include "Main/Battle/Data/datPersonaTypes.h"
+#include "g_flags.h"
 
 extern u32 datPersonaGetExpForLevel(DatPersonaWork* persona, u16 level);
 u32 datGetScenarioMode(void);
@@ -397,7 +399,7 @@ s8 datPersonaGetEquipmentStatBonus(DatPersonaWork* persona, u16 statId)
     }
     switch (statId)
     {
-    case 0:
+    case PERSONA_STAT_STRENGTH:
         total += personaEffectBonus(owner, 1, 1);
         total += personaEffectBonus(owner, 2, 2);
         total += personaEffectBonus(owner, 3, 3);
@@ -405,7 +407,7 @@ s8 datPersonaGetEquipmentStatBonus(DatPersonaWork* persona, u16 statId)
         total += personaEffectBonus(owner, 5, 5);
         total += personaEffectBonus(owner, 0x83, 10);
         break;
-    case 1:
+    case PERSONA_STAT_MAGIC:
         total += personaEffectBonus(owner, 0xB, 1);
         total += personaEffectBonus(owner, 0xC, 2);
         total += personaEffectBonus(owner, 0xD, 3);
@@ -413,7 +415,7 @@ s8 datPersonaGetEquipmentStatBonus(DatPersonaWork* persona, u16 statId)
         total += personaEffectBonus(owner, 0xF, 5);
         total += personaEffectBonus(owner, 0x85, 10);
         break;
-    case 2:
+    case PERSONA_STAT_ENDURANCE:
         total += personaEffectBonus(owner, 6, 1);
         total += personaEffectBonus(owner, 7, 2);
         total += personaEffectBonus(owner, 8, 3);
@@ -421,7 +423,7 @@ s8 datPersonaGetEquipmentStatBonus(DatPersonaWork* persona, u16 statId)
         total += personaEffectBonus(owner, 0xA, 5);
         total += personaEffectBonus(owner, 0x84, 10);
         break;
-    case 3:
+    case PERSONA_STAT_AGILITY:
         total += personaEffectBonus(owner, 0x10, 1);
         total += personaEffectBonus(owner, 0x11, 2);
         total += personaEffectBonus(owner, 0x12, 3);
@@ -429,7 +431,7 @@ s8 datPersonaGetEquipmentStatBonus(DatPersonaWork* persona, u16 statId)
         total += personaEffectBonus(owner, 0x14, 5);
         total += personaEffectBonus(owner, 0x86, 10);
         break;
-    case 4:
+    case PERSONA_STAT_LUCK:
         total += personaEffectBonus(owner, 0x15, 1);
         total += personaEffectBonus(owner, 0x16, 2);
         total += personaEffectBonus(owner, 0x17, 3);
@@ -598,23 +600,23 @@ static inline u16 datHeroPersonaMaxCount(void)
     u16 maxPersonaCount;
 
     modeFlags = gGlobalWork.flags[0x90];
-    if (modeFlags & 4)
+    if (modeFlags & FLG_MASK_PERSONA_STOCK_12)
     {
         maxPersonaCount = 0xc;
     }
-    else if (modeFlags & 2)
+    else if (modeFlags & FLG_MASK_PERSONA_STOCK_10)
     {
         maxPersonaCount = 10;
     }
-    else if (modeFlags & 1)
+    else if (modeFlags & FLG_MASK_PERSONA_STOCK_9)
     {
         maxPersonaCount = 9;
     }
-    else if (modeFlags & 0x2000)
+    else if (modeFlags & FLG_MASK_PERSONA_STOCK_8)
     {
         maxPersonaCount = 8;
     }
-    else if (modeFlags & 0x1000)
+    else if (modeFlags & FLG_MASK_PERSONA_STOCK_6)
     {
         maxPersonaCount = 6;
     }
@@ -849,23 +851,23 @@ u16 datPersonaGetHeroStockCapacity(void)
     u32 modeFlags;
 
     modeFlags = gGlobalWork.flags[0x90];
-    if (modeFlags & 4)
+    if (modeFlags & FLG_MASK_PERSONA_STOCK_12)
     {
         return 0xc;
     }
-    if (modeFlags & 2)
+    if (modeFlags & FLG_MASK_PERSONA_STOCK_10)
     {
         return 10;
     }
-    if (modeFlags & 1)
+    if (modeFlags & FLG_MASK_PERSONA_STOCK_9)
     {
         return 9;
     }
-    if (modeFlags & 0x2000)
+    if (modeFlags & FLG_MASK_PERSONA_STOCK_8)
     {
         return 8;
     }
-    if (modeFlags & 0x1000)
+    if (modeFlags & FLG_MASK_PERSONA_STOCK_6)
     {
         return 6;
     }
@@ -878,40 +880,40 @@ u16 datPersonaGetHeroStockCapacity(void)
 void datPersonaSetStockCapacityTier(u32 mode)
 {
 
-    gGlobalWork.flags[0x90] &= ~0x1000;
-    gGlobalWork.flags[0x90] &= ~0x2000;
-    gGlobalWork.flags[0x90] &= ~1;
-    gGlobalWork.flags[0x90] &= ~2;
-    gGlobalWork.flags[0x90] &= ~4;
+    gGlobalWork.flags[0x90] &= ~FLG_MASK_PERSONA_STOCK_6;
+    gGlobalWork.flags[0x90] &= ~FLG_MASK_PERSONA_STOCK_8;
+    gGlobalWork.flags[0x90] &= ~FLG_MASK_PERSONA_STOCK_9;
+    gGlobalWork.flags[0x90] &= ~FLG_MASK_PERSONA_STOCK_10;
+    gGlobalWork.flags[0x90] &= ~FLG_MASK_PERSONA_STOCK_12;
 
     switch (mode & 0xffff)
     {
         case 0:
             break;
         case 1:
-            gGlobalWork.flags[0x90] |= 0x1000;
+            gGlobalWork.flags[0x90] |= FLG_MASK_PERSONA_STOCK_6;
             break;
         case 2:
-            gGlobalWork.flags[0x90] |= 0x1000;
-            gGlobalWork.flags[0x90] |= 0x2000;
+            gGlobalWork.flags[0x90] |= FLG_MASK_PERSONA_STOCK_6;
+            gGlobalWork.flags[0x90] |= FLG_MASK_PERSONA_STOCK_8;
             break;
         case 3:
-            gGlobalWork.flags[0x90] |= 0x1000;
-            gGlobalWork.flags[0x90] |= 0x2000;
-            gGlobalWork.flags[0x90] |= 1;
+            gGlobalWork.flags[0x90] |= FLG_MASK_PERSONA_STOCK_6;
+            gGlobalWork.flags[0x90] |= FLG_MASK_PERSONA_STOCK_8;
+            gGlobalWork.flags[0x90] |= FLG_MASK_PERSONA_STOCK_9;
             break;
         case 4:
-            gGlobalWork.flags[0x90] |= 0x1000;
-            gGlobalWork.flags[0x90] |= 0x2000;
-            gGlobalWork.flags[0x90] |= 1;
-            gGlobalWork.flags[0x90] |= 2;
+            gGlobalWork.flags[0x90] |= FLG_MASK_PERSONA_STOCK_6;
+            gGlobalWork.flags[0x90] |= FLG_MASK_PERSONA_STOCK_8;
+            gGlobalWork.flags[0x90] |= FLG_MASK_PERSONA_STOCK_9;
+            gGlobalWork.flags[0x90] |= FLG_MASK_PERSONA_STOCK_10;
             break;
         case 5:
-            gGlobalWork.flags[0x90] |= 0x1000;
-            gGlobalWork.flags[0x90] |= 0x2000;
-            gGlobalWork.flags[0x90] |= 1;
-            gGlobalWork.flags[0x90] |= 2;
-            gGlobalWork.flags[0x90] |= 4;
+            gGlobalWork.flags[0x90] |= FLG_MASK_PERSONA_STOCK_6;
+            gGlobalWork.flags[0x90] |= FLG_MASK_PERSONA_STOCK_8;
+            gGlobalWork.flags[0x90] |= FLG_MASK_PERSONA_STOCK_9;
+            gGlobalWork.flags[0x90] |= FLG_MASK_PERSONA_STOCK_10;
+            gGlobalWork.flags[0x90] |= FLG_MASK_PERSONA_STOCK_12;
             break;
         default:
             K_ASSERT(false, 0x42a);
@@ -927,23 +929,23 @@ u32 datPersonaGetStockCapacityTier(void)
     u16 personaCount;
 
     modeFlags = gGlobalWork.flags[0x90];
-    if (modeFlags & 4)
+    if (modeFlags & FLG_MASK_PERSONA_STOCK_12)
     {
         personaCount = 0xc;
     }
-    else if (modeFlags & 2)
+    else if (modeFlags & FLG_MASK_PERSONA_STOCK_10)
     {
         personaCount = 10;
     }
-    else if (modeFlags & 1)
+    else if (modeFlags & FLG_MASK_PERSONA_STOCK_9)
     {
         personaCount = 9;
     }
-    else if (modeFlags & 0x2000)
+    else if (modeFlags & FLG_MASK_PERSONA_STOCK_8)
     {
         personaCount = 8;
     }
-    else if (modeFlags & 0x1000)
+    else if (modeFlags & FLG_MASK_PERSONA_STOCK_6)
     {
         personaCount = 6;
     }
@@ -988,23 +990,23 @@ u16 datPersonaCountHeroPersonas(void)
 
     validCount = 0;
     modeFlags = gGlobalWork.flags[0x90];
-    if (modeFlags & 4)
+    if (modeFlags & FLG_MASK_PERSONA_STOCK_12)
     {
         maxPersonaCount = 0xc;
     }
-    else if (modeFlags & 2)
+    else if (modeFlags & FLG_MASK_PERSONA_STOCK_10)
     {
         maxPersonaCount = 10;
     }
-    else if (modeFlags & 1)
+    else if (modeFlags & FLG_MASK_PERSONA_STOCK_9)
     {
         maxPersonaCount = 9;
     }
-    else if (modeFlags & 0x2000)
+    else if (modeFlags & FLG_MASK_PERSONA_STOCK_8)
     {
         maxPersonaCount = 8;
     }
-    else if (modeFlags & 0x1000)
+    else if (modeFlags & FLG_MASK_PERSONA_STOCK_6)
     {
         maxPersonaCount = 6;
     }

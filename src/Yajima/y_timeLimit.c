@@ -27,6 +27,7 @@
 #include "Main/Battle/Data/datPersona.h"
 #include "h_cutin.h"
 #include "fr_font_internal.h"
+#include "Event/Fcl/fclRound2Ids.h"
 
 /* Work of the name-entry launcher task (0x14 bytes). */
 typedef struct YNameEntryLauncher {
@@ -1051,7 +1052,7 @@ void yTimeLimitMoveGridCursor(KwlnTask *task)
         work->changedColumn = work->previousColumn;
         work->changedRow = work->previousRow;
         work->changedCellIndex = work->previousCellIndex;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
     }
 }
 #pragma pop
@@ -1145,7 +1146,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
         operation > 0) {
         work->state = 3;
         work->selectionFlash[5] = 1;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
         return;
     }
     work->slot[3].status = 0;
@@ -1240,7 +1241,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
         }
         if (operation > 0) {
             work->selectionFlash[0] = 1;
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             return;
         }
     }
@@ -1254,7 +1255,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
     if (nameEntryFirstPress(HPAD_BTN_CROSS) && canInsert > 0) {
         memcpy(character, gNameEntryRowText[work->cursorRow] + work->cursorColumn * 2, 2);
         yTimeLimitInsertGlyph(task, character);
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
         return;
     }
     slot = &work->slot[2];
@@ -1272,7 +1273,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
             yTimeLimitStartRowTransition((s32)task, 2);
         }
         work->selectionFlash[2] = 1;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
     }
     slot = &work->slot[4];
     slot->status = 0;
@@ -1289,7 +1290,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
             yTimeLimitStartRowTransition((s32)task, 1);
         }
         work->selectionFlash[4] = 1;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
     }
     yTimeLimitMoveGridCursor(task);
 }

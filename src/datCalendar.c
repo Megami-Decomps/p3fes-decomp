@@ -1603,15 +1603,15 @@ void clndApplyScheduledConditions(void)
             datSetFlag(FLG_HERO_FORCE_GREAT, false);
             datSetFlag(FLG_COND_HELP_GOOD_TO_GREAT, false);
             datSetFlag(FLG_COND_HELP_GREAT_TO_GOOD, false);
-            if (((CalendarDateRecord*)table->records)[i].condition == 5)
+            if (((CalendarDateRecord*)table->records)[i].condition == PHYSICAL_CONDITION_SICK)
             {
                 datSetFlag(FLG_COND_HELP_SCHEDULED_SICK, true);
             }
-            if (((CalendarDateRecord*)table->records)[i].condition == 3)
+            if (((CalendarDateRecord*)table->records)[i].condition == PHYSICAL_CONDITION_TIRED)
             {
                 datSetFlag(FLG_COND_HELP_SCHEDULED_TIRED, true);
             }
-            if (((CalendarDateRecord*)table->records)[i].condition == 2)
+            if (((CalendarDateRecord*)table->records)[i].condition == PHYSICAL_CONDITION_GREAT)
             {
                 datSetFlag(FLG_COND_HELP_GOOD_TO_GREAT, true);
             }
@@ -1680,7 +1680,7 @@ void clndUpdatePartyConditions(void)
             datSetAuxData(pcId + 0x19, datGetAuxData(pcId + 0x19));
             switch (condition)
             {
-            case PHYSICAL_CONDITION_GOOD:
+            case PHYSICAL_CONDITION_NORMAL:
                 break;
             case PHYSICAL_CONDITION_SICK:
                 tired = datGetAuxData(pcId + 0x19);
@@ -1720,11 +1720,11 @@ void clndUpdatePartyConditions(void)
                 datSetAuxData(pcId + 0xf, recovery);
                 if (recovery == 0)
                 {
-                    condition = PHYSICAL_CONDITION_GOOD;
+                    condition = PHYSICAL_CONDITION_NORMAL;
                 }
                 if (pcId == PC_HERO && datGetFlag(FLG_HERO_CURED) != 0)
                 {
-                    condition = PHYSICAL_CONDITION_GOOD;
+                    condition = PHYSICAL_CONDITION_NORMAL;
                 }
                 break;
             case PHYSICAL_CONDITION_TIRED:
@@ -1751,7 +1751,7 @@ void clndUpdatePartyConditions(void)
                         datSetAuxData(pcId + 0xf, recovery);
                         if (recovery == 0)
                         {
-                            condition = PHYSICAL_CONDITION_GOOD;
+                            condition = PHYSICAL_CONDITION_NORMAL;
                         }
                     }
                 }
@@ -1766,12 +1766,12 @@ void clndUpdatePartyConditions(void)
                     datSetAuxData(pcId + 0xf, recovery);
                     if (recovery == 0)
                     {
-                        condition = PHYSICAL_CONDITION_GOOD;
+                        condition = PHYSICAL_CONDITION_NORMAL;
                     }
                 }
                 if (pcId == PC_HERO && datGetFlag(FLG_HERO_CURED) != 0)
                 {
-                    condition = PHYSICAL_CONDITION_GOOD;
+                    condition = PHYSICAL_CONDITION_NORMAL;
                 }
                 break;
             case PHYSICAL_CONDITION_GREAT:
@@ -1783,7 +1783,7 @@ void clndUpdatePartyConditions(void)
                 datSetAuxData(pcId + 0xf, recovery);
                 if (recovery == 0)
                 {
-                    condition = PHYSICAL_CONDITION_GOOD;
+                    condition = PHYSICAL_CONDITION_NORMAL;
                 }
                 break;
             }
@@ -1813,7 +1813,7 @@ void clndUpdatePartyConditions(void)
                 {
                     switch (condition)
                     {
-                    case PHYSICAL_CONDITION_GOOD:
+                    case PHYSICAL_CONDITION_NORMAL:
                         switch (previousCondition)
                         {
                         case PHYSICAL_CONDITION_SICK:
@@ -1867,7 +1867,7 @@ void clndUpdatePartyConditions(void)
                     case PHYSICAL_CONDITION_GREAT:
                         switch (previousCondition)
                         {
-                        case PHYSICAL_CONDITION_GOOD:
+                        case PHYSICAL_CONDITION_NORMAL:
                             datSetFlag(FLG_COND_HELP_GOOD_TO_GREAT, 1);
                             break;
                         }
@@ -2592,7 +2592,7 @@ void* clndUpdateAigesCalendarTask(KwlnTask* task)
             }
 
         case CLND_AIGES_STATE_WAIT_ACTION:
-            if (adminiGetNowSeqId() == 3 || adminiGetNowSeqId() == 2)
+            if (adminiGetNowSeqId() == ADMINI_SEQ_FIELD2 || adminiGetNowSeqId() == ADMINI_SEQ_FIELD)
             {
                 work->state = CLND_AIGES_STATE_WAIT_FIELD;
             }
@@ -4367,7 +4367,7 @@ void clndDrawDayChgDayStrip(void* resource, CalendarPackedPosition position, s16
                 {
                     switch (clndGetWeekDay(date))
                     {
-                        case 6:
+                        case CALENDAR_DAY_SATURDAY:
                             red = 0xa8;
                             green = 0xaa;
                             blue = 0xff;
@@ -4392,7 +4392,7 @@ void clndDrawDayChgDayStrip(void* resource, CalendarPackedPosition position, s16
                 {
                     switch (clndGetWeekDay(date))
                     {
-                        case 6:
+                        case CALENDAR_DAY_SATURDAY:
                             red = 0x5c;
                             green = 0x72;
                             blue = 0x88;
@@ -4417,13 +4417,13 @@ void clndDrawDayChgDayStrip(void* resource, CalendarPackedPosition position, s16
             }
             switch (clndGetWeekDay(date))
             {
-                case 0: tile = 0x28; break;
-                case 1: tile = 0x22; break;
-                case 2: tile = 0x23; break;
-                case 3: tile = 0x24; break;
-                case 4: tile = 0x25; break;
-                case 5: tile = 0x26; break;
-                case 6: tile = 0x27; break;
+                case CALENDAR_DAY_SUNDAY: tile = 0x28; break;
+                case CALENDAR_DAY_MONDAY: tile = 0x22; break;
+                case CALENDAR_DAY_TUESDAY: tile = 0x23; break;
+                case CALENDAR_DAY_WEDNESDAY: tile = 0x24; break;
+                case CALENDAR_DAY_THURSDAY: tile = 0x25; break;
+                case CALENDAR_DAY_FRIDAY: tile = 0x26; break;
+                case CALENDAR_DAY_SATURDAY: tile = 0x27; break;
             }
             campD8DrawSpriteTinted(unused, resource, tile, 17.0f + x, 45.0f + baseY, cellAlpha, red, green, blue, 50.0f);
             campD8DrawSpriteTinted(unused, resource, clndGetMoonPhase(date) + 0x2f, 25.0f + x, 59.0f + baseY, cellAlpha, 0xff, 0xff, 0xff, 50.0f);
@@ -5494,6 +5494,28 @@ extern KwlnTask* sGameClearDrawTask;
 
 /* Task names live in the retail read-only data segment. */
 
+/* bootupCheckMemcardUpdateTask: GameSupportMemcardWork.state (one step per frame, the retry answer goes back to SHOW_CHECKING). */
+typedef enum BootupCheckMemcardState
+{
+    BOOTCHECK_STATE_CREATE_WINDOW = 0x0,
+    BOOTCHECK_STATE_SHOW_CHECKING = 0x1,
+    BOOTCHECK_STATE_WAIT_RESET = 0x2,
+    BOOTCHECK_STATE_POLL_CHECK = 0x3,
+    BOOTCHECK_STATE_SHOW_FAILURE = 0x4,
+    BOOTCHECK_STATE_WAIT_ANSWER = 0x5
+} BootupCheckMemcardState;
+
+/* clndUpdateGameClearDrawTask: GameSupportLoadWork.state (the New Game+ save flow after the game clear). */
+typedef enum GameClearDrawState
+{
+    GAMECLEAR_STATE_INIT = 0x0,
+    GAMECLEAR_STATE_SHOW_SAVE_PROMPT = 0x1,
+    GAMECLEAR_STATE_WAIT_SAVE_ANSWER = 0x2,
+    GAMECLEAR_STATE_WAIT_TITLE_ANSWER = 0x3,
+    GAMECLEAR_STATE_WAIT_NOTICE = 0x4,
+    GAMECLEAR_STATE_WAIT_SAVE_WINDOW = 0x5
+} GameClearDrawState;
+
 typedef struct GameSupportMemcardWork
 {
     u32 state;
@@ -5602,18 +5624,18 @@ void* bootupCheckMemcardUpdateTask(KwlnTask* task)
 
     switch (work->state)
     {
-        case 0:
+        case BOOTCHECK_STATE_CREATE_WINDOW:
             work->task = mcCreateWndProcTask(task, 1);
             work->state = 1;
             break;
 
-        case 1:
+        case BOOTCHECK_STATE_SHOW_CHECKING:
             mcShowMessage(work->task, MC_MSG_CHECKING_CARD);
             work->timer = 0x3c;
             work->state = 2;
             break;
 
-        case 2:
+        case BOOTCHECK_STATE_WAIT_RESET:
             work->timer--;
             if (work->timer == 0)
             {
@@ -5622,7 +5644,7 @@ void* bootupCheckMemcardUpdateTask(KwlnTask* task)
             }
             break;
 
-        case 3:
+        case BOOTCHECK_STATE_POLL_CHECK:
             status = (u32)H_Memcard_StepBootAreaCheck();
             work->result = (s32)status;
             if (status != H_MEMCARD_RESULT_BUSY)
@@ -5636,7 +5658,7 @@ void* bootupCheckMemcardUpdateTask(KwlnTask* task)
             }
             break;
 
-        case 4:
+        case BOOTCHECK_STATE_SHOW_FAILURE:
             if (work->result == H_MEMCARD_RESULT_NO_SPACE)
             {
                 mcShowMessage(work->task, MC_MSG_NO_SPACE_START_ANYWAY);
@@ -5648,14 +5670,14 @@ void* bootupCheckMemcardUpdateTask(KwlnTask* task)
             work->state = 5;
             break;
 
-        case 5:
+        case BOOTCHECK_STATE_WAIT_ANSWER:
             status = mcPollMessageAnswer(work->task);
-            if (status == 1)
+            if (status == MC_ANSWER_YES)
             {
                 mcCloseMessage(work->task);
                 return KWLNTASK_STOP;
             }
-            if (status == 2)
+            if (status == MC_ANSWER_NO)
             {
                 work->state = 1;
             }
@@ -5708,47 +5730,47 @@ void* clndUpdateGameClearDrawTask(KwlnTask* task)
 
     switch (work->state)
     {
-        case 0:
+        case GAMECLEAR_STATE_INIT:
             kwlnResetGameDataForNewCycle();
             work->task = mcCreateWndProcTask(task, 1);
             work->state = 1;
             break;
 
-        case 1:
+        case GAMECLEAR_STATE_SHOW_SAVE_PROMPT:
             mcShowMessage(work->task, MC_MSG_SAVE_NEW_CYCLE_PROMPT);
             work->state = 2;
             break;
 
-        case 2:
+        case GAMECLEAR_STATE_WAIT_SAVE_ANSWER:
             status = mcPollMessageAnswer(work->task);
-            if (status == 1)
+            if (status == MC_ANSWER_YES)
             {
                 mcShowMessage(work->task, MC_MSG_CYCLE_NOTICE);
                 work->state = 4;
             }
-            else if (status == 2)
+            else if (status == MC_ANSWER_NO)
             {
                 mcShowMessage(work->task, MC_MSG_RETURN_TO_TITLE_PROMPT);
                 work->state = 3;
             }
             break;
 
-        case 3:
+        case GAMECLEAR_STATE_WAIT_TITLE_ANSWER:
             status = mcPollMessageAnswer(work->task);
-            if (status == 1)
+            if (status == MC_ANSWER_YES)
             {
                 mcCloseMessage(work->task);
                 return KWLNTASK_STOP;
             }
-            if (status == 2)
+            if (status == MC_ANSWER_NO)
             {
                 work->state = 1;
             }
             break;
 
-        case 4:
+        case GAMECLEAR_STATE_WAIT_NOTICE:
             status = mcPollMessageAnswer(work->task);
-            if (status == 1)
+            if (status == MC_ANSWER_YES)
             {
                 mcCloseMessage(work->task);
                 gMcOtherGameSaveMode = 0;
@@ -5757,7 +5779,7 @@ void* clndUpdateGameClearDrawTask(KwlnTask* task)
             }
             break;
 
-        case 5:
+        case GAMECLEAR_STATE_WAIT_SAVE_WINDOW:
             status = kwlnTaskGetState(work->transitionTask);
             if (status == 3)
             {

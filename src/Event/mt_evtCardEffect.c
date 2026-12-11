@@ -15,6 +15,7 @@
 #include "Main/g_data.h"
 #include "h_sfd_async.h"
 #include "h_snd.h"
+#include "Main/datSocialLink.h"
 
 // Message work helpers defined in this unit.
 
@@ -112,7 +113,7 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
       switch (work->kind) {
       case 0:
       case 1:
-        if (datGetSocialLinkLevel(work->eventNo) == 10) {
+        if (datGetSocialLinkLevel(work->eventNo) == SOCIAL_LINK_MAX_LEVEL) {
           mtMiscPlayCue(0x2e);
         } else {
           mtMiscPlayCue(0x56);
@@ -370,7 +371,7 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
       evtMessageWindowRequest(window, 2, -1, -1);
       break;
     case 1:
-      if (datGetSocialLinkLevel(work->eventNo) == 10) {
+      if (datGetSocialLinkLevel(work->eventNo) == SOCIAL_LINK_MAX_LEVEL) {
         evtMessageWindowRequest(window, 4, -1, -1);
       } else {
         evtMessageWindowRequest(window, 3, -1, -1);

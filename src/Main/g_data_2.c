@@ -22,6 +22,7 @@
 #include "Scene/mt_scene.h"
 #include "Kosaka/Field/k_dungeon.h"
 #include "pcId.h"
+#include "Main/g_dataSaveIds.h"
 
 #define SOCIAL_DATA_POINTS_OFFSET 0xD2
 #define SOCIAL_DATA_COUNTER_OFFSET 0xD6
@@ -278,9 +279,9 @@ void* datBuildSaveImage(u32 saveType, s32* outSize)
     header.fldMinor = gMtScene->fldMinorId;
     header.level = datGetLevelFromExp_impl(gGlobalWork.heroStatus.exp);
     header.cycleCount = datGetNewGameCycle();
-    if (gGlobalWork.flags[152] & 0x02000000) {
+    if (gGlobalWork.flags[152] & FLG_MASK_DIFFICULTY_HARD) {
         header.difficulty = 2;
-    } else if (gGlobalWork.flags[152] & 0x20000) {
+    } else if (gGlobalWork.flags[152] & FLG_MASK_DIFFICULTY_EASY) {
         header.difficulty = 1;
     } else {
         header.difficulty = 0;
@@ -459,288 +460,288 @@ void datApplySaveChunk(u32 saveType, u32 id, u32 size, const void* data)
     /* Scalar records: retail bodies 0x179ad8..0x17a01c. */
     switch (id)
     {
-        case 1:
+        case SAVE_CHUNK_HERO_NAME:
             if (size == 0x24) memcpy(gGlobalWork.heroName, data, 0x24);
             break;
-        case 2:
+        case SAVE_CHUNK_HERO_UNIT:
             if (size == 0x50) memcpy(&gGlobalWork.heroUnit, data, 0x50);
             break;
-        case 3:
+        case SAVE_CHUNK_HERO_STATUS:
             if (size == 0x508) memcpy(&gGlobalWork.heroStatus.socialLink, data, 0x508);
             break;
-        case 4:
+        case SAVE_CHUNK_HERO_STATUS_UNK_51C:
             if (size == 0x10) memcpy(gGlobalWork.heroStatus.unk_51c, data, 0x10);
             break;
-        case 5:
+        case SAVE_CHUNK_HERO_EQUIPMENT_INDEX:
             if (size == 8) memcpy(gGlobalWork.heroEquip.equipmentsIdx, data, 8);
             break;
-        case 6:
+        case SAVE_CHUNK_HERO_EQUIPMENT:
             if (size == 6000) memcpy(gGlobalWork.heroEquip.equipments, data, size);
             break;
-        case 7:
+        case SAVE_CHUNK_HERO_ITEM_COUNTS:
             if (size == 600) memcpy(gGlobalWork.heroEquip.itemCounts, data, size);
             break;
-        case 8:
+        case SAVE_CHUNK_CALENDAR_DAYS:
             if (size == 2) memcpy(&gGlobalWork.calendarWork.daysSinceApr5, data, size);
             break;
-        case 9:
+        case SAVE_CHUNK_CALENDAR_TIME:
             if (size == 1) memcpy(&gGlobalWork.calendarWork.time, data, size);
             break;
-        case 10:
+        case SAVE_CHUNK_CALENDAR_SKIP_TO_TARGET:
             if (size == 4) memcpy(&gGlobalWork.calendarWork.skipToTarget, data, size);
             break;
-        case 11:
+        case SAVE_CHUNK_CALENDAR_DAYS_SKIP_TARGET:
             if (size == 2) memcpy(&gGlobalWork.calendarWork.daysSkipTarget, data, size);
             break;
-        case 12:
+        case SAVE_CHUNK_CALENDAR_TIME_SKIP_TARGET:
             if (size == 1) memcpy(&gGlobalWork.calendarWork.timeSkipTarget, data, size);
             break;
-        case 13:
+        case SAVE_CHUNK_CALENDAR_DATES:
             if (size == 0x400) memcpy(gGlobalWork.calendarWork.dates, data, size);
             break;
-        case 14:
+        case SAVE_CHUNK_HERO_PERSONA_EQUIPPED:
             if (size == 2) memcpy(&gGlobalWork.heroPersona.equippedPersona, data, size);
             break;
-        case 15:
+        case SAVE_CHUNK_HERO_PERSONAS:
             if (size == 0x270) memcpy(gGlobalWork.heroPersona.personas, data, size);
             break;
-        case 16:
+        case SAVE_CHUNK_COMPENDIUM:
             if (size == 0x3400) memcpy(gGlobalWork.compendium, data, size);
             break;
-        case 17:
+        case SAVE_CHUNK_FLAGS:
             if (size == 0x2c0) memcpy(gGlobalWork.flags, data, size);
             break;
-        case 18:
+        case SAVE_CHUNK_MONEY:
             if (size == 4) memcpy(&gGlobalWork.heroMoney, data, size);
             break;
-        case 19:
+        case SAVE_CHUNK_PARTY_IDS:
             if (size == 8) memcpy(gGlobalWork.partyIds, data, size);
             break;
-        case 20:
+        case SAVE_CHUNK_TOTAL_BATTLES:
             if (size == 4) memcpy(&gGlobalWork.totalBtl, data, size);
             break;
-        case 21:
+        case SAVE_CHUNK_FLD_MAJOR_ID:
             if (size == 4) memcpy(&gGlobalWork.savedFldMajorId, data, size);
             break;
-        case 22:
+        case SAVE_CHUNK_FLD_MINOR_ID:
             if (size == 4) memcpy(&gGlobalWork.savedFldMinorId, data, size);
             break;
-        case 23:
+        case SAVE_CHUNK_DUNGEON_FLOOR:
             if (size == 4) memcpy(&gGlobalWork.savedDungeonFloor, data, size);
             break;
-        case 24:
+        case SAVE_CHUNK_CHAR_ID_BITS:
             if (size == 0x2c) memcpy(gGlobalWork.charIdBits, data, size);
             break;
-        case 25:
+        case SAVE_CHUNK_AUX_DATA:
             if (size == 0x200) memcpy(gGlobalWork.auxData, data, size);
             break;
-        case 26:
+        case SAVE_CHUNK_SHOP_DELIVERY:
             if (size == 0x1c) memcpy(gGlobalWork.shopDelivery, data, size);
             break;
-        case 27:
+        case SAVE_CHUNK_REQUEST_SLOTS:
             if (size == 0x10) memcpy(gGlobalWork.requestSlots, data, size);
             break;
-        case 28:
+        case SAVE_CHUNK_FAREWELL_VARIANTS:
             if (size == 8) memcpy(gGlobalWork.farewellVariants, data, size);
             break;
-        case 29:
+        case SAVE_CHUNK_PAIR_COUNTER_SEQ:
             if (size == 4) memcpy(&gGlobalWork.pairCounterSeq, data, size);
             break;
-        case 30:
+        case SAVE_CHUNK_PAIR_COUNTERS:
             if (size == 0x100) memcpy(gGlobalWork.pairCounters, data, size);
             break;
-        case 31:
+        case SAVE_CHUNK_SHOP_STOCK_HISTORY:
             if (size == 0x90) memcpy(gGlobalWork.shopStockHistory, data, size);
             break;
-        case 32:
+        case SAVE_CHUNK_UNUSED_32:
             break;
-        case 33:
+        case SAVE_CHUNK_PERSONA_SLOT_BITS:
             if (size == 0x1a8) memcpy(gGlobalWork.personaSlotBits, data, size);
             break;
-        case 34:
+        case SAVE_CHUNK_CALENDAR_TIME_COPY:
             if (size == 1) memcpy(&gGlobalWork.calendarWork.time, data, size);
             break;
-        case 35:
+        case SAVE_CHUNK_NEW_GAME_CYCLES:
             if (size == 4) memcpy(gNewGameCycleCount, data, size);
             break;
-        case 36:
+        case SAVE_CHUNK_SCENARIO_INDEX:
             if (size == 4) memcpy(&gGlobalWork.scenarioIndex, data, size);
             break;
 
         /* Group bodies: retail 0x17a044..0x17a3b8. */
-        case 0x100:
-        case 0x200:
-        case 0x300:
-        case 0x400:
-        case 0x500:
-        case 0x600:
-        case 0x700:
-        case 0x800:
-        case 0x900:
-        case 0xa00:
+        case SAVE_CHUNK_PC1_UNK_00:
+        case SAVE_CHUNK_PC2_UNK_00:
+        case SAVE_CHUNK_PC3_UNK_00:
+        case SAVE_CHUNK_PC4_UNK_00:
+        case SAVE_CHUNK_PC5_UNK_00:
+        case SAVE_CHUNK_PC6_UNK_00:
+        case SAVE_CHUNK_PC7_UNK_00:
+        case SAVE_CHUNK_PC8_UNK_00:
+        case SAVE_CHUNK_PC9_UNK_00:
+        case SAVE_CHUNK_PC10_UNK_00:
             group = id >> 8;
             if (size == 4)
                 memcpy(&gPartyPcs[group - 1].unk_00, data, size);
             break;
-        case 0x101:
-        case 0x201:
-        case 0x301:
-        case 0x401:
-        case 0x501:
-        case 0x601:
-        case 0x701:
-        case 0x801:
-        case 0x901:
-        case 0xa01:
+        case SAVE_CHUNK_PC1_UNIT:
+        case SAVE_CHUNK_PC2_UNIT:
+        case SAVE_CHUNK_PC3_UNIT:
+        case SAVE_CHUNK_PC4_UNIT:
+        case SAVE_CHUNK_PC5_UNIT:
+        case SAVE_CHUNK_PC6_UNIT:
+        case SAVE_CHUNK_PC7_UNIT:
+        case SAVE_CHUNK_PC8_UNIT:
+        case SAVE_CHUNK_PC9_UNIT:
+        case SAVE_CHUNK_PC10_UNIT:
             group = id >> 8;
             if (size == 0x50)
                 memcpy(&gPartyPcs[group - 1].unit, data, size);
             break;
-        case 0x102:
-        case 0x202:
-        case 0x302:
-        case 0x402:
-        case 0x502:
-        case 0x602:
-        case 0x702:
-        case 0x802:
-        case 0x902:
-        case 0xa02:
+        case SAVE_CHUNK_PC1_EQUIPMENT_INDEX:
+        case SAVE_CHUNK_PC2_EQUIPMENT_INDEX:
+        case SAVE_CHUNK_PC3_EQUIPMENT_INDEX:
+        case SAVE_CHUNK_PC4_EQUIPMENT_INDEX:
+        case SAVE_CHUNK_PC5_EQUIPMENT_INDEX:
+        case SAVE_CHUNK_PC6_EQUIPMENT_INDEX:
+        case SAVE_CHUNK_PC7_EQUIPMENT_INDEX:
+        case SAVE_CHUNK_PC8_EQUIPMENT_INDEX:
+        case SAVE_CHUNK_PC9_EQUIPMENT_INDEX:
+        case SAVE_CHUNK_PC10_EQUIPMENT_INDEX:
             group = id >> 8;
             if (size == 8)
                 memcpy(gPartyPcs[group - 1].equipmentsIdx, data, size);
             break;
-        case 0x103:
-        case 0x203:
-        case 0x303:
-        case 0x403:
-        case 0x503:
-        case 0x603:
-        case 0x703:
-        case 0x803:
-        case 0x903:
-        case 0xa03:
+        case SAVE_CHUNK_PC1_EQUIPMENT:
+        case SAVE_CHUNK_PC2_EQUIPMENT:
+        case SAVE_CHUNK_PC3_EQUIPMENT:
+        case SAVE_CHUNK_PC4_EQUIPMENT:
+        case SAVE_CHUNK_PC5_EQUIPMENT:
+        case SAVE_CHUNK_PC6_EQUIPMENT:
+        case SAVE_CHUNK_PC7_EQUIPMENT:
+        case SAVE_CHUNK_PC8_EQUIPMENT:
+        case SAVE_CHUNK_PC9_EQUIPMENT:
+        case SAVE_CHUNK_PC10_EQUIPMENT:
             group = id >> 8;
             if (size == 0x50)
                 memcpy(gPartyPcs[group - 1].equipments, data, size);
             break;
-        case 0x104:
-        case 0x204:
-        case 0x304:
-        case 0x404:
-        case 0x504:
-        case 0x604:
-        case 0x704:
-        case 0x804:
-        case 0x904:
-        case 0xa04:
+        case SAVE_CHUNK_PC1_ITEM_SLOTS:
+        case SAVE_CHUNK_PC2_ITEM_SLOTS:
+        case SAVE_CHUNK_PC3_ITEM_SLOTS:
+        case SAVE_CHUNK_PC4_ITEM_SLOTS:
+        case SAVE_CHUNK_PC5_ITEM_SLOTS:
+        case SAVE_CHUNK_PC6_ITEM_SLOTS:
+        case SAVE_CHUNK_PC7_ITEM_SLOTS:
+        case SAVE_CHUNK_PC8_ITEM_SLOTS:
+        case SAVE_CHUNK_PC9_ITEM_SLOTS:
+        case SAVE_CHUNK_PC10_ITEM_SLOTS:
             group = id >> 8;
             if (size == 0x30)
                 memcpy(gPartyPcs[group - 1].itemSlots, data, size);
             break;
-        case 0x105:
-        case 0x205:
-        case 0x305:
-        case 0x405:
-        case 0x505:
-        case 0x605:
-        case 0x705:
-        case 0x805:
-        case 0x905:
-        case 0xa05:
+        case SAVE_CHUNK_PC1_PERSONA:
+        case SAVE_CHUNK_PC2_PERSONA:
+        case SAVE_CHUNK_PC3_PERSONA:
+        case SAVE_CHUNK_PC4_PERSONA:
+        case SAVE_CHUNK_PC5_PERSONA:
+        case SAVE_CHUNK_PC6_PERSONA:
+        case SAVE_CHUNK_PC7_PERSONA:
+        case SAVE_CHUNK_PC8_PERSONA:
+        case SAVE_CHUNK_PC9_PERSONA:
+        case SAVE_CHUNK_PC10_PERSONA:
             group = id >> 8;
             if (size == 0x34)
                 memcpy(&gPartyPcs[group - 1].persona, data, size);
             break;
-        case 0x106:
-        case 0x206:
-        case 0x306:
-        case 0x406:
-        case 0x506:
-        case 0x606:
-        case 0x706:
-        case 0x806:
-        case 0x906:
-        case 0xa06:
+        case SAVE_CHUNK_PC1_SLOT_FLAGS_A:
+        case SAVE_CHUNK_PC2_SLOT_FLAGS_A:
+        case SAVE_CHUNK_PC3_SLOT_FLAGS_A:
+        case SAVE_CHUNK_PC4_SLOT_FLAGS_A:
+        case SAVE_CHUNK_PC5_SLOT_FLAGS_A:
+        case SAVE_CHUNK_PC6_SLOT_FLAGS_A:
+        case SAVE_CHUNK_PC7_SLOT_FLAGS_A:
+        case SAVE_CHUNK_PC8_SLOT_FLAGS_A:
+        case SAVE_CHUNK_PC9_SLOT_FLAGS_A:
+        case SAVE_CHUNK_PC10_SLOT_FLAGS_A:
             group = id >> 8;
             if (size == 0x10)
                 memcpy(&gPartyPcs[group - 1].slotFlags[0], data, size);
             break;
-        case 0x107:
-        case 0x207:
-        case 0x307:
-        case 0x407:
-        case 0x507:
-        case 0x607:
-        case 0x707:
-        case 0x807:
-        case 0x907:
-        case 0xa07:
+        case SAVE_CHUNK_PC1_SLOT_FLAGS_B:
+        case SAVE_CHUNK_PC2_SLOT_FLAGS_B:
+        case SAVE_CHUNK_PC3_SLOT_FLAGS_B:
+        case SAVE_CHUNK_PC4_SLOT_FLAGS_B:
+        case SAVE_CHUNK_PC5_SLOT_FLAGS_B:
+        case SAVE_CHUNK_PC6_SLOT_FLAGS_B:
+        case SAVE_CHUNK_PC7_SLOT_FLAGS_B:
+        case SAVE_CHUNK_PC8_SLOT_FLAGS_B:
+        case SAVE_CHUNK_PC9_SLOT_FLAGS_B:
+        case SAVE_CHUNK_PC10_SLOT_FLAGS_B:
             group = id >> 8;
             if (size == 0x10)
                 memcpy(&gPartyPcs[group - 1].slotFlags[4], data, size);
             break;
-        case 0x108:
-        case 0x208:
-        case 0x308:
-        case 0x408:
-        case 0x508:
-        case 0x608:
-        case 0x708:
-        case 0x808:
-        case 0x908:
-        case 0xa08:
+        case SAVE_CHUNK_PC1_SAVED_EQUIPMENT:
+        case SAVE_CHUNK_PC2_SAVED_EQUIPMENT:
+        case SAVE_CHUNK_PC3_SAVED_EQUIPMENT:
+        case SAVE_CHUNK_PC4_SAVED_EQUIPMENT:
+        case SAVE_CHUNK_PC5_SAVED_EQUIPMENT:
+        case SAVE_CHUNK_PC6_SAVED_EQUIPMENT:
+        case SAVE_CHUNK_PC7_SAVED_EQUIPMENT:
+        case SAVE_CHUNK_PC8_SAVED_EQUIPMENT:
+        case SAVE_CHUNK_PC9_SAVED_EQUIPMENT:
+        case SAVE_CHUNK_PC10_SAVED_EQUIPMENT:
             group = id >> 8;
             if (size == 0x50)
                 memcpy(gPartyPcs[group - 1].savedEquipments, data, size);
             break;
-        case 0x109:
-        case 0x209:
-        case 0x309:
-        case 0x409:
-        case 0x509:
-        case 0x609:
-        case 0x709:
-        case 0x809:
-        case 0x909:
-        case 0xa09:
+        case SAVE_CHUNK_PC1_ALT_EQUIPMENT:
+        case SAVE_CHUNK_PC2_ALT_EQUIPMENT:
+        case SAVE_CHUNK_PC3_ALT_EQUIPMENT:
+        case SAVE_CHUNK_PC4_ALT_EQUIPMENT:
+        case SAVE_CHUNK_PC5_ALT_EQUIPMENT:
+        case SAVE_CHUNK_PC6_ALT_EQUIPMENT:
+        case SAVE_CHUNK_PC7_ALT_EQUIPMENT:
+        case SAVE_CHUNK_PC8_ALT_EQUIPMENT:
+        case SAVE_CHUNK_PC9_ALT_EQUIPMENT:
+        case SAVE_CHUNK_PC10_ALT_EQUIPMENT:
             group = id >> 8;
             if (size == 0x190)
                 memcpy(gPartyPcs[group - 1].altEquipments, data, size);
             break;
-        case 0x10a:
-        case 0x20a:
-        case 0x30a:
-        case 0x40a:
-        case 0x50a:
-        case 0x60a:
-        case 0x70a:
-        case 0x80a:
-        case 0x90a:
-        case 0xa0a:
+        case SAVE_CHUNK_PC1_EQUIP_PAIRS:
+        case SAVE_CHUNK_PC2_EQUIP_PAIRS:
+        case SAVE_CHUNK_PC3_EQUIP_PAIRS:
+        case SAVE_CHUNK_PC4_EQUIP_PAIRS:
+        case SAVE_CHUNK_PC5_EQUIP_PAIRS:
+        case SAVE_CHUNK_PC6_EQUIP_PAIRS:
+        case SAVE_CHUNK_PC7_EQUIP_PAIRS:
+        case SAVE_CHUNK_PC8_EQUIP_PAIRS:
+        case SAVE_CHUNK_PC9_EQUIP_PAIRS:
+        case SAVE_CHUNK_PC10_EQUIP_PAIRS:
             group = id >> 8;
             if (size == 0x50)
                 memcpy(gPartyPcs[group - 1].equipPairs, data, size);
             break;
-        case 0x10b:
-        case 0x20b:
-        case 0x30b:
-        case 0x40b:
-        case 0x50b:
-        case 0x60b:
-        case 0x70b:
-        case 0x80b:
-        case 0x90b:
-        case 0xa0b:
+        case SAVE_CHUNK_PC1_EQUIP_PRESET_LEVEL:
+        case SAVE_CHUNK_PC2_EQUIP_PRESET_LEVEL:
+        case SAVE_CHUNK_PC3_EQUIP_PRESET_LEVEL:
+        case SAVE_CHUNK_PC4_EQUIP_PRESET_LEVEL:
+        case SAVE_CHUNK_PC5_EQUIP_PRESET_LEVEL:
+        case SAVE_CHUNK_PC6_EQUIP_PRESET_LEVEL:
+        case SAVE_CHUNK_PC7_EQUIP_PRESET_LEVEL:
+        case SAVE_CHUNK_PC8_EQUIP_PRESET_LEVEL:
+        case SAVE_CHUNK_PC9_EQUIP_PRESET_LEVEL:
+        case SAVE_CHUNK_PC10_EQUIP_PRESET_LEVEL:
             group = id >> 8;
             if (size == 4)
                 memcpy(&gPartyPcs[group - 1].equipPresetLevel, data, size);
             break;
 
-        case 0x1000:
+        case SAVE_CHUNK_EQUIPMENT_STOCK:
             if (size == 400) memcpy(gEquipmentStock, data, size);
             break;
-        case 0x1001:
+        case SAVE_CHUNK_NAME_WORK:
             if (size == 600) memcpy(gDatNameWork.saveBlock, data, size);
             break;
         default:
@@ -757,176 +758,176 @@ void datApplySaveChunkToExternal(u32 saveType, u32 id, u32 size, const void* dat
     (void)saveType;
     switch (id)
     {
-        case 1: break;
-        case 2:
+        case SAVE_CHUNK_HERO_NAME: break;
+        case SAVE_CHUNK_HERO_UNIT:
             if (gDatChunkDestUnit != NULL && size == 0x50)
                 memcpy(gDatChunkDestUnit, data, 0x50);
             break;
-        case 3: break;
-        case 4: break;
-        case 5: break;
-        case 6: break;
-        case 7: break;
-        case 8: break;
-        case 9: break;
-        case 10: break;
-        case 11: break;
-        case 12: break;
-        case 13: break;
-        case 14: break;
-        case 15: break;
-        case 16:
+        case SAVE_CHUNK_HERO_STATUS: break;
+        case SAVE_CHUNK_HERO_STATUS_UNK_51C: break;
+        case SAVE_CHUNK_HERO_EQUIPMENT_INDEX: break;
+        case SAVE_CHUNK_HERO_EQUIPMENT: break;
+        case SAVE_CHUNK_HERO_ITEM_COUNTS: break;
+        case SAVE_CHUNK_CALENDAR_DAYS: break;
+        case SAVE_CHUNK_CALENDAR_TIME: break;
+        case SAVE_CHUNK_CALENDAR_SKIP_TO_TARGET: break;
+        case SAVE_CHUNK_CALENDAR_DAYS_SKIP_TARGET: break;
+        case SAVE_CHUNK_CALENDAR_TIME_SKIP_TARGET: break;
+        case SAVE_CHUNK_CALENDAR_DATES: break;
+        case SAVE_CHUNK_HERO_PERSONA_EQUIPPED: break;
+        case SAVE_CHUNK_HERO_PERSONAS: break;
+        case SAVE_CHUNK_COMPENDIUM:
             if (gDatChunkDestCompendium != NULL && size == 0x3400)
                 memcpy(gDatChunkDestCompendium, data, size);
             break;
-        case 17:
+        case SAVE_CHUNK_FLAGS:
             if (gDatChunkDestFlags != NULL && size == 0x2c0)
                 memcpy(gDatChunkDestFlags, data, size);
             break;
-        case 18: break;
-        case 19: break;
-        case 20: break;
-        case 21: break;
-        case 22: break;
-        case 23: break;
-        case 24:
+        case SAVE_CHUNK_MONEY: break;
+        case SAVE_CHUNK_PARTY_IDS: break;
+        case SAVE_CHUNK_TOTAL_BATTLES: break;
+        case SAVE_CHUNK_FLD_MAJOR_ID: break;
+        case SAVE_CHUNK_FLD_MINOR_ID: break;
+        case SAVE_CHUNK_DUNGEON_FLOOR: break;
+        case SAVE_CHUNK_CHAR_ID_BITS:
             if (size == 0x2c)
                 memcpy(gDatChunkDestCharIdBits, data, size);
             break;
-        case 25: break;
-        case 26: break;
-        case 27: break;
-        case 28: break;
-        case 29: break;
-        case 30: break;
-        case 31: break;
-        case 32: break;
-        case 33: break;
-        case 34: break;
-        case 35: break;
-        case 36: break;
-        case 0x100: break;
-        case 0x200: break;
-        case 0x300: break;
-        case 0x400: break;
-        case 0x500: break;
-        case 0x600: break;
-        case 0x700: break;
-        case 0x800: break;
-        case 0x900: break;
-        case 0xa00: break;
-        case 0x101: break;
-        case 0x201: break;
-        case 0x301: break;
-        case 0x401: break;
-        case 0x501: break;
-        case 0x601: break;
-        case 0x701: break;
-        case 0x801: break;
-        case 0x901: break;
-        case 0xa01: break;
-        case 0x102: break;
-        case 0x202: break;
-        case 0x302: break;
-        case 0x402: break;
-        case 0x502: break;
-        case 0x602: break;
-        case 0x702: break;
-        case 0x802: break;
-        case 0x902: break;
-        case 0xa02: break;
-        case 0x103: break;
-        case 0x203: break;
-        case 0x303: break;
-        case 0x403: break;
-        case 0x503: break;
-        case 0x603: break;
-        case 0x703: break;
-        case 0x803: break;
-        case 0x903: break;
-        case 0xa03: break;
-        case 0x104: break;
-        case 0x204: break;
-        case 0x304: break;
-        case 0x404: break;
-        case 0x504: break;
-        case 0x604: break;
-        case 0x704: break;
-        case 0x804: break;
-        case 0x904: break;
-        case 0xa04: break;
-        case 0x105: break;
-        case 0x205: break;
-        case 0x305: break;
-        case 0x405: break;
-        case 0x505: break;
-        case 0x605: break;
-        case 0x705: break;
-        case 0x805: break;
-        case 0x905: break;
-        case 0xa05: break;
-        case 0x106: break;
-        case 0x206: break;
-        case 0x306: break;
-        case 0x406: break;
-        case 0x506: break;
-        case 0x606: break;
-        case 0x706: break;
-        case 0x806: break;
-        case 0x906: break;
-        case 0xa06: break;
-        case 0x107: break;
-        case 0x207: break;
-        case 0x307: break;
-        case 0x407: break;
-        case 0x507: break;
-        case 0x607: break;
-        case 0x707: break;
-        case 0x807: break;
-        case 0x907: break;
-        case 0xa07: break;
-        case 0x108: break;
-        case 0x208: break;
-        case 0x308: break;
-        case 0x408: break;
-        case 0x508: break;
-        case 0x608: break;
-        case 0x708: break;
-        case 0x808: break;
-        case 0x908: break;
-        case 0xa08: break;
-        case 0x109: break;
-        case 0x209: break;
-        case 0x309: break;
-        case 0x409: break;
-        case 0x509: break;
-        case 0x609: break;
-        case 0x709: break;
-        case 0x809: break;
-        case 0x909: break;
-        case 0xa09: break;
-        case 0x10a: break;
-        case 0x20a: break;
-        case 0x30a: break;
-        case 0x40a: break;
-        case 0x50a: break;
-        case 0x60a: break;
-        case 0x70a: break;
-        case 0x80a: break;
-        case 0x90a: break;
-        case 0xa0a: break;
-        case 0x10b: break;
-        case 0x20b: break;
-        case 0x30b: break;
-        case 0x40b: break;
-        case 0x50b: break;
-        case 0x60b: break;
-        case 0x70b: break;
-        case 0x80b: break;
-        case 0x90b: break;
-        case 0xa0b: break;
-        case 0x1000: break;
-        case 0x1001: break;
+        case SAVE_CHUNK_AUX_DATA: break;
+        case SAVE_CHUNK_SHOP_DELIVERY: break;
+        case SAVE_CHUNK_REQUEST_SLOTS: break;
+        case SAVE_CHUNK_FAREWELL_VARIANTS: break;
+        case SAVE_CHUNK_PAIR_COUNTER_SEQ: break;
+        case SAVE_CHUNK_PAIR_COUNTERS: break;
+        case SAVE_CHUNK_SHOP_STOCK_HISTORY: break;
+        case SAVE_CHUNK_UNUSED_32: break;
+        case SAVE_CHUNK_PERSONA_SLOT_BITS: break;
+        case SAVE_CHUNK_CALENDAR_TIME_COPY: break;
+        case SAVE_CHUNK_NEW_GAME_CYCLES: break;
+        case SAVE_CHUNK_SCENARIO_INDEX: break;
+        case SAVE_CHUNK_PC1_UNK_00: break;
+        case SAVE_CHUNK_PC2_UNK_00: break;
+        case SAVE_CHUNK_PC3_UNK_00: break;
+        case SAVE_CHUNK_PC4_UNK_00: break;
+        case SAVE_CHUNK_PC5_UNK_00: break;
+        case SAVE_CHUNK_PC6_UNK_00: break;
+        case SAVE_CHUNK_PC7_UNK_00: break;
+        case SAVE_CHUNK_PC8_UNK_00: break;
+        case SAVE_CHUNK_PC9_UNK_00: break;
+        case SAVE_CHUNK_PC10_UNK_00: break;
+        case SAVE_CHUNK_PC1_UNIT: break;
+        case SAVE_CHUNK_PC2_UNIT: break;
+        case SAVE_CHUNK_PC3_UNIT: break;
+        case SAVE_CHUNK_PC4_UNIT: break;
+        case SAVE_CHUNK_PC5_UNIT: break;
+        case SAVE_CHUNK_PC6_UNIT: break;
+        case SAVE_CHUNK_PC7_UNIT: break;
+        case SAVE_CHUNK_PC8_UNIT: break;
+        case SAVE_CHUNK_PC9_UNIT: break;
+        case SAVE_CHUNK_PC10_UNIT: break;
+        case SAVE_CHUNK_PC1_EQUIPMENT_INDEX: break;
+        case SAVE_CHUNK_PC2_EQUIPMENT_INDEX: break;
+        case SAVE_CHUNK_PC3_EQUIPMENT_INDEX: break;
+        case SAVE_CHUNK_PC4_EQUIPMENT_INDEX: break;
+        case SAVE_CHUNK_PC5_EQUIPMENT_INDEX: break;
+        case SAVE_CHUNK_PC6_EQUIPMENT_INDEX: break;
+        case SAVE_CHUNK_PC7_EQUIPMENT_INDEX: break;
+        case SAVE_CHUNK_PC8_EQUIPMENT_INDEX: break;
+        case SAVE_CHUNK_PC9_EQUIPMENT_INDEX: break;
+        case SAVE_CHUNK_PC10_EQUIPMENT_INDEX: break;
+        case SAVE_CHUNK_PC1_EQUIPMENT: break;
+        case SAVE_CHUNK_PC2_EQUIPMENT: break;
+        case SAVE_CHUNK_PC3_EQUIPMENT: break;
+        case SAVE_CHUNK_PC4_EQUIPMENT: break;
+        case SAVE_CHUNK_PC5_EQUIPMENT: break;
+        case SAVE_CHUNK_PC6_EQUIPMENT: break;
+        case SAVE_CHUNK_PC7_EQUIPMENT: break;
+        case SAVE_CHUNK_PC8_EQUIPMENT: break;
+        case SAVE_CHUNK_PC9_EQUIPMENT: break;
+        case SAVE_CHUNK_PC10_EQUIPMENT: break;
+        case SAVE_CHUNK_PC1_ITEM_SLOTS: break;
+        case SAVE_CHUNK_PC2_ITEM_SLOTS: break;
+        case SAVE_CHUNK_PC3_ITEM_SLOTS: break;
+        case SAVE_CHUNK_PC4_ITEM_SLOTS: break;
+        case SAVE_CHUNK_PC5_ITEM_SLOTS: break;
+        case SAVE_CHUNK_PC6_ITEM_SLOTS: break;
+        case SAVE_CHUNK_PC7_ITEM_SLOTS: break;
+        case SAVE_CHUNK_PC8_ITEM_SLOTS: break;
+        case SAVE_CHUNK_PC9_ITEM_SLOTS: break;
+        case SAVE_CHUNK_PC10_ITEM_SLOTS: break;
+        case SAVE_CHUNK_PC1_PERSONA: break;
+        case SAVE_CHUNK_PC2_PERSONA: break;
+        case SAVE_CHUNK_PC3_PERSONA: break;
+        case SAVE_CHUNK_PC4_PERSONA: break;
+        case SAVE_CHUNK_PC5_PERSONA: break;
+        case SAVE_CHUNK_PC6_PERSONA: break;
+        case SAVE_CHUNK_PC7_PERSONA: break;
+        case SAVE_CHUNK_PC8_PERSONA: break;
+        case SAVE_CHUNK_PC9_PERSONA: break;
+        case SAVE_CHUNK_PC10_PERSONA: break;
+        case SAVE_CHUNK_PC1_SLOT_FLAGS_A: break;
+        case SAVE_CHUNK_PC2_SLOT_FLAGS_A: break;
+        case SAVE_CHUNK_PC3_SLOT_FLAGS_A: break;
+        case SAVE_CHUNK_PC4_SLOT_FLAGS_A: break;
+        case SAVE_CHUNK_PC5_SLOT_FLAGS_A: break;
+        case SAVE_CHUNK_PC6_SLOT_FLAGS_A: break;
+        case SAVE_CHUNK_PC7_SLOT_FLAGS_A: break;
+        case SAVE_CHUNK_PC8_SLOT_FLAGS_A: break;
+        case SAVE_CHUNK_PC9_SLOT_FLAGS_A: break;
+        case SAVE_CHUNK_PC10_SLOT_FLAGS_A: break;
+        case SAVE_CHUNK_PC1_SLOT_FLAGS_B: break;
+        case SAVE_CHUNK_PC2_SLOT_FLAGS_B: break;
+        case SAVE_CHUNK_PC3_SLOT_FLAGS_B: break;
+        case SAVE_CHUNK_PC4_SLOT_FLAGS_B: break;
+        case SAVE_CHUNK_PC5_SLOT_FLAGS_B: break;
+        case SAVE_CHUNK_PC6_SLOT_FLAGS_B: break;
+        case SAVE_CHUNK_PC7_SLOT_FLAGS_B: break;
+        case SAVE_CHUNK_PC8_SLOT_FLAGS_B: break;
+        case SAVE_CHUNK_PC9_SLOT_FLAGS_B: break;
+        case SAVE_CHUNK_PC10_SLOT_FLAGS_B: break;
+        case SAVE_CHUNK_PC1_SAVED_EQUIPMENT: break;
+        case SAVE_CHUNK_PC2_SAVED_EQUIPMENT: break;
+        case SAVE_CHUNK_PC3_SAVED_EQUIPMENT: break;
+        case SAVE_CHUNK_PC4_SAVED_EQUIPMENT: break;
+        case SAVE_CHUNK_PC5_SAVED_EQUIPMENT: break;
+        case SAVE_CHUNK_PC6_SAVED_EQUIPMENT: break;
+        case SAVE_CHUNK_PC7_SAVED_EQUIPMENT: break;
+        case SAVE_CHUNK_PC8_SAVED_EQUIPMENT: break;
+        case SAVE_CHUNK_PC9_SAVED_EQUIPMENT: break;
+        case SAVE_CHUNK_PC10_SAVED_EQUIPMENT: break;
+        case SAVE_CHUNK_PC1_ALT_EQUIPMENT: break;
+        case SAVE_CHUNK_PC2_ALT_EQUIPMENT: break;
+        case SAVE_CHUNK_PC3_ALT_EQUIPMENT: break;
+        case SAVE_CHUNK_PC4_ALT_EQUIPMENT: break;
+        case SAVE_CHUNK_PC5_ALT_EQUIPMENT: break;
+        case SAVE_CHUNK_PC6_ALT_EQUIPMENT: break;
+        case SAVE_CHUNK_PC7_ALT_EQUIPMENT: break;
+        case SAVE_CHUNK_PC8_ALT_EQUIPMENT: break;
+        case SAVE_CHUNK_PC9_ALT_EQUIPMENT: break;
+        case SAVE_CHUNK_PC10_ALT_EQUIPMENT: break;
+        case SAVE_CHUNK_PC1_EQUIP_PAIRS: break;
+        case SAVE_CHUNK_PC2_EQUIP_PAIRS: break;
+        case SAVE_CHUNK_PC3_EQUIP_PAIRS: break;
+        case SAVE_CHUNK_PC4_EQUIP_PAIRS: break;
+        case SAVE_CHUNK_PC5_EQUIP_PAIRS: break;
+        case SAVE_CHUNK_PC6_EQUIP_PAIRS: break;
+        case SAVE_CHUNK_PC7_EQUIP_PAIRS: break;
+        case SAVE_CHUNK_PC8_EQUIP_PAIRS: break;
+        case SAVE_CHUNK_PC9_EQUIP_PAIRS: break;
+        case SAVE_CHUNK_PC10_EQUIP_PAIRS: break;
+        case SAVE_CHUNK_PC1_EQUIP_PRESET_LEVEL: break;
+        case SAVE_CHUNK_PC2_EQUIP_PRESET_LEVEL: break;
+        case SAVE_CHUNK_PC3_EQUIP_PRESET_LEVEL: break;
+        case SAVE_CHUNK_PC4_EQUIP_PRESET_LEVEL: break;
+        case SAVE_CHUNK_PC5_EQUIP_PRESET_LEVEL: break;
+        case SAVE_CHUNK_PC6_EQUIP_PRESET_LEVEL: break;
+        case SAVE_CHUNK_PC7_EQUIP_PRESET_LEVEL: break;
+        case SAVE_CHUNK_PC8_EQUIP_PRESET_LEVEL: break;
+        case SAVE_CHUNK_PC9_EQUIP_PRESET_LEVEL: break;
+        case SAVE_CHUNK_PC10_EQUIP_PRESET_LEVEL: break;
+        case SAVE_CHUNK_EQUIPMENT_STOCK: break;
+        case SAVE_CHUNK_NAME_WORK: break;
         default: break;
     }
 }
@@ -1807,7 +1808,7 @@ s32 datComparePersonaToCompendium(DatPersonaWork* persona)
     id = persona->id;
     K_ASSERT(id >= 0 && id < 0x100, 0x1838);
     stored = &gGlobalWork.compendium[persona->id];
-    if (!(stored->flags & 1))
+    if (!(stored->flags & PERSONA_FLAG_VALID))
     {
         return -1;
     }

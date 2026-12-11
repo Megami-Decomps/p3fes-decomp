@@ -711,24 +711,24 @@ void sflRootShowPickedCardMessage(KwlnTask *task)
     switch (card->header.type) {
     case SFL_CARD_PERSONA:
         if (sflCardIsLevelLocked(card) != 0) {
-            nmMesWindowRequestCurrentMessage(2);
+            nmMesWindowRequestCurrentMessage(SFL_MSG_SHOW_AFTER_PERSONAIN);
             sdkSndStartStream(HSND_BANK_BATTLE_SE, 15, 6, 11);
         } else {
             nmMesWindowSetCurrentString(0, datPersonaGetRow(card->header.data.card.id));
             if (sflRootHasHeroPersona(card->header.data.card.id) != 0) {
-                nmMesWindowRequestCurrentMessage(3);
+                nmMesWindowRequestCurrentMessage(SFL_MSG_SHOW_AFTER_PERSONAIG);
             } else {
-                nmMesWindowRequestCurrentMessage(1);
+                nmMesWindowRequestCurrentMessage(SFL_MSG_SHOW_AFTER_PERSONA);
             }
         }
         break;
     case SFL_CARD_SUIT:
         func_003c7c20(0, card->header.data.blank.minorId, 0);
         nmMesWindowSetCurrentString(1, sSflSuitNames[card->header.data.blank.majorId]);
-        nmMesWindowRequestCurrentMessage(0);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_SHOW_AFTER_SARCANA);
         break;
     case SFL_CARD_BLANK:
-        nmMesWindowRequestCurrentMessage(4);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_SHOW_AFTER_WHITE);
         sdkSndStartStream(HSND_BANK_BATTLE_SE, 15, 6, 11);
         break;
     }
@@ -1019,7 +1019,7 @@ void sflRootShowCardWarning(void)
     BrCardWork *work;
     K_ASSERT(gBrCard != NULL, 0xfe);
     work = gBrCard;
-    nmMesWindowRequestCurrentMessage(0x32);
+    nmMesWindowRequestCurrentMessage(SFL_MSG_CURSE);
     sdkSndStartStream(HSND_BANK_BATTLE_SE, 15, 6, 12);
     work->state = 24;
 }

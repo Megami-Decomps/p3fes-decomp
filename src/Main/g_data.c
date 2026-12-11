@@ -1293,7 +1293,7 @@ void datSetPhysicalCondition(s16 pcId, u16 physicalCondition)
     {
         switch (physicalCondition)
         {
-            case PHYSICAL_CONDITION_GOOD:
+            case PHYSICAL_CONDITION_NORMAL:
                 datSetAuxData(pcId + 15, 0);
                 break;
             case PHYSICAL_CONDITION_GREAT:
@@ -2367,10 +2367,10 @@ void datClearFlagAll()
 // FUN_0016f320
 void datInitDefaultOptions(void)
 {
-    gGlobalWork.flags[12] |= 0x8;
-    gGlobalWork.flags[12] |= 0x10;
+    gGlobalWork.flags[12] |= FLG_MASK_OPT_VIBRATION;
+    gGlobalWork.flags[12] |= FLG_MASK_OPT_VOICE;
     gGlobalWork.flags[12] &= ~0x20;
-    gGlobalWork.flags[12] |= 0x40;
+    gGlobalWork.flags[12] |= FLG_MASK_OPT_BATTLE_COMMAND_MEMORY;
     gGlobalWork.flags[12] &= ~0x80;
     gGlobalWork.flags[12] &= ~0x100;
     gGlobalWork.flags[12] &= ~0x200;

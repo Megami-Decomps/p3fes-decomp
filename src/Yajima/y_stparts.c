@@ -37,6 +37,7 @@
 #include "Main/Social/gc_model.h"
 #include "GameIds/skillIds.h"
 #include "pcId.h"
+#include "Event/Fcl/fclRound2Ids.h"
 #include "h_cdvdFiles.h"
 /* Sprite cell table of the member screen: frame, then screen position (0x38 rows of 6 bytes). */
 typedef struct YMapSpriteCell {
@@ -1801,7 +1802,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                 work->grow[prevId].delay = 0;
                 work->grow[nextId].delay = 0;
             }
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
         } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) != 0 ||
                    (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN) != 0) {
             prevId = gYStratumCfg->entry[work->cursor + work->scroll].block - 1;
@@ -1829,7 +1830,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                 work->grow[prevId].delay = 0;
                 work->grow[nextId].delay = 0;
             }
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
         } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CROSS) != 0) {
             work->previousBlock = gYStratumCfg->selectedBlock;
             work->previousFloor = gYStratumCfg->selectedFloor;
@@ -1841,12 +1842,12 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             if (work->reuseCfg == 0) {
                 K_Scene_SetFieldResVisible(1, 0);
             }
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
         } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CIRCLE) != 0) {
             H_Fade_FadeOut(1);
             H_Fade_SetType(5);
             work->choiceMade = 1;
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             if (work->reuseCfg == 0) {
                 K_Scene_SetFieldResVisible(1, 0);
             }
@@ -1869,7 +1870,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                 work->grow[prevId].delay = 0;
                 work->grow[nextId].delay = 0;
             }
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
         } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_R1) != 0) {
             s8 oldScroll;
             oldScroll = work->scroll;
@@ -1888,7 +1889,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                 work->grow[prevId].delay = 0;
                 work->grow[nextId].delay = 0;
             }
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
         }
         break;
     }

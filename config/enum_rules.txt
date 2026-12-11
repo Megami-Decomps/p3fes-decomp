@@ -38,6 +38,584 @@
 # number of another domain (`--check` warns about an unguarded cmp / assign / flagbits rule). Nothing below this line is a rule yet: the first
 # R5 apply lane adds its records here.
 
+# ======================================================================================================================================
+# Round 5, lane r5-e3 (data / calendar / UI; reviewer r5erev-e3). HIGH constants only: the MEDIUM ones (r5erev-e3 M1..M24) are not declared, so their sites stay numbers.
+# The McMessageAnswer rule (datCalendar.c) is added after lane r5-e4's constant lands.
+# ======================================================================================================================================
+
+# R5-APPLY-e3-rules.txt: FINAL config/enum_rules.txt records of lane r5e-e3 (reviewer r5erev-e3, 12/11), in apply order.
+# Families point at the headers of the HEADERS group of <worktree> (create them first). Tested here by substituting every new header path by one scratch header with the same
+# constants (<worktree>) and running `python tools/enum_sites.py --rule-file this.txt --list RULE` on p3fes-complete 8c3b3f8729 (gate 586); site counts in the comment above each rule.
+# ORDER: (1) the PHYSICAL_CONDITION rename commit (g_data.h enum + every existing PHYSICAL_CONDITION_* identifier by value, ONE commit) (2) the headers (3) these records (4) --apply (5) `--check --rows <worktree>.
+# ------------------------------------------------------------------ save chunks (SaveChunkId: 38 global + 120 party chunks as plain enumerators)
+family r5e3-savechunk
+  enum: include/Main/g_dataSaveIds.h SaveChunkId
+  include: Main/g_dataSaveIds.h
+
+rule r5e3-savechunk-id
+  kind: cmp
+  family: r5e3-savechunk
+  names: id
+  files: Main/g_data_2\.c$
+  func: datApplySaveChunk
+  evidence: id of datApplySaveChunk is the chunk id datBuildSaveImage wrote with SAVE_CHUNK(id, &field, size) and the authentic save's chunk list confirms (id, size, order)
+
+rule r5e3-savechunk-id-ext
+  kind: cmp
+  family: r5e3-savechunk
+  names: id
+  files: Main/g_data_2\.c$
+  func: datApplySaveChunkToExternal
+  evidence: the other-game handler switches the same chunk ids (it keeps only chunks 2, 16, 17, 24 and ignores the rest with empty cases)
+
+# ------------------------------------------------------------------ buffs
+family r5e3-buffidx
+  enum: include/Main/Battle/Data/datBuffIds.h DatBuffIndex
+  include: Main/Battle/Data/datBuffIds.h
+  zero_ok: yes
+  skip: DAT_BUFF_FIRST_FLAG, DAT_BUFF_COUNT
+
+family r5e3-buffmask
+  defines: include/Main/Battle/Data/datBuffIds.h DAT_BUFFMASK_
+  include: Main/Battle/Data/datBuffIds.h
+  compose: yes
+
+rule r5e3-buffidx-call
+  kind: call
+  family: r5e3-buffidx
+  calls: datCalcGetPackedBuffLevel:1, datCalcSetPackedBuffLevel:1, datCalcSetPackedBuffTurns:1, datCalcAddBuffLevel:1, datCalcGetBuffLevelOrFlag:1, datCalcGetBuffMultiplier:1, datCalcGetBuffLevel:1, datCalcClearBuff:1
+  evidence: argument 1 of the packed buff accessors is the buff index 0..0x14 (K_ASSERT(index < 0x15)); each index is tied to a skill's conditions word in SKILL.TBL and to a retail jyokyohelp message
+
+rule r5e3-buffidx-multiplier
+  kind: cmp
+  family: r5e3-buffidx
+  names: index
+  files: Battle/Data/datCalc\.c$
+  func: datCalcGetBuffMultiplier
+  evidence: datCalcGetBuffMultiplier switches the buff index: 0 / 1 attack and magic attack (x1.9 with Power / Mind Charge), 2 evasion, 3 defense, 4 hit rate, 0x13 / 0x14 the charges
+
+rule r5e3-buffidx-expired
+  kind: cmp
+  family: r5e3-buffidx
+  names: index
+  files: Battle/Data/datCalc\.c$
+  func: datCalcFindExpiredBuff
+  evidence: datCalcFindExpiredBuff walks the buff indices: Infinity (8) and Valhalla (9) expire after one turn, Moonless Gown (0xb) is lifted elsewhere, the rest after 3 turns
+
+rule r5e3-buffmask-add
+  kind: mask
+  family: r5e3-buffmask
+  ands: mask
+  files: Battle/Data/datCalc\.c$
+  func: datCalcAddBuffLevelsByMask
+  evidence: mask is BtlSkillData.buffMask (SKILL.TBL +0x20): bit pairs up / down per stat index, single bits for the special buffs; every bit read from the skills that carry it
+
+rule r5e3-buffmask-has
+  kind: mask
+  family: r5e3-buffmask
+  ands: flags
+  files: Battle/Data/datCalc\.c$
+  func: datCalcHasBuffStates
+  evidence: flags is the same conditions mask tested against the unit's current packed buff levels (true when the unit already has the state the skill would give)
+
+# ------------------------------------------------------------------ datCalc existing families (the proposer's tested drafts, kept)
+family r5e3-affinity
+  defines: include/GameIds/elementIds.h AFFINITY_
+  include: GameIds/elementIds.h
+  compose: yes
+
+rule r5e3-affinity-passive
+  kind: orassign
+  family: r5e3-affinity
+  names: passiveFlags
+  files: Battle/Data/datCalc\.c$
+  func: datCalcGetUnitAffinity
+  evidence: passiveFlags of datCalcGetUnitAffinity collects AFFINITY_NULL / RESIST / REPEL / ABSORB from the Null / Resist / Repel / Absorb passive skills
+
+rule r5e3-affinity-passive-test
+  kind: mask
+  family: r5e3-affinity
+  ands: passiveFlags
+  files: Battle/Data/datCalc\.c$
+  func: datCalcGetUnitAffinity
+  evidence: the final merge of datCalcGetUnitAffinity tests the collected passiveFlags bits in the order resist, null, repel, absorb
+
+family r5e3-equipeffect
+  enum: include/GameIds/equipEffectIds.h EquipEffectId
+  include: GameIds/equipEffectIds.h
+
+rule r5e3-effect-inflict
+  kind: cmp
+  family: r5e3-equipeffect
+  names: effect
+  files: Battle/Data/datCalc\.c$
+  func: datCalcRollInflictedBadStatus
+  evidence: datCalcRollInflictedBadStatus switches the weapon's equipment effect (EQUIP_EFFECT_INFLICT_*) to the matching *_LOW/MED/HIGH skill
+
+family r5e3-element
+  enum: include/GameIds/elementIds.h ElementId
+  include: GameIds/elementIds.h
+  zero_ok: yes
+
+rule r5e3-element-badstatus
+  kind: cmp
+  family: r5e3-element
+  names: element
+  files: Battle/Data/datCalc\.c$
+  func: datCalcRollBadStatus
+  evidence: element = the skill attribute / status element switched against the *_BOOST passives in datCalcRollBadStatus
+
+rule r5e3-element-hitoutcome
+  kind: cmp
+  family: r5e3-element
+  names: element
+  files: Battle/Data/datCalc\.c$
+  func: datCalcRollHitOutcome
+  evidence: element = the skill attribute column in datCalcRollHitOutcome (physical 0..2 share the evade branch, 3..6 the magic ones)
+
+rule r5e3-element-calcdamage
+  kind: cmp
+  family: r5e3-element
+  names: element
+  files: Battle/Data/datCalc\.c$
+  func: datCalcCalcDamage
+  evidence: element = datCalcGetSkillAttribute in datCalcCalcDamage (Fire / Ice / Elec / Wind boost passives)
+
+family r5e3-badstatus
+  defines: include/Main/Battle/Data/datUnit.h UNIT_BADSTATUS_
+  include: Main/Battle/Data/datUnit.h
+
+rule r5e3-status-mask-case
+  kind: cmp
+  family: r5e3-badstatus
+  names: elementMask
+  files: Battle/Data/datCalc\.c$
+  func: datCalcBadStatusFlagToElement
+  evidence: datCalcBadStatusFlagToElement switches a one-bit status mask (UNIT_BADSTATUS_*) to the pseudo element of that status
+
+family r5e3-skill
+  enum: include/GameIds/skillIds.h SkillId
+  include: GameIds/skillIds.h
+
+rule r5e3-diamedia
+  kind: cmp
+  family: r5e3-skill
+  names: skillId
+  files: Battle/Data/datCalc\.c$
+  func: datCalcIsDiaOrMediaSkill
+  evidence: datCalcIsDiaOrMediaSkill is the Dia / Media family test (ids 0xc0..0xc5 = Dia .. Mediarahan in the retail name table)
+
+family r5e3-admini
+  enum: include/Main/admini.h AdminiSeqId
+  include: Main/admini.h
+
+rule r5e3-admini-change
+  kind: call
+  family: r5e3-admini
+  calls: adminiChangeSeq:0
+  evidence: first argument of adminiChangeSeq is the AdminiSeqId (FIELD 2, FIELD2 3, FACILITY 7)
+
+rule r5e3-admini-now
+  kind: getcmp
+  family: r5e3-admini
+  getters: adminiGetNowSeqId
+  evidence: adminiGetNowSeqId() returns the running AdminiSeqId (DUNGEON 5 test in MT_Scene_Destroy, FIELD / FIELD2 in the calendar Aiges task)
+
+family r5e3-personastat
+  enum: include/Main/Battle/Data/datPersonaTypes.h PersonaStats
+  include: Main/Battle/Data/datPersonaTypes.h
+  zero_ok: yes
+
+rule r5e3-evalterm-stat
+  kind: call
+  family: r5e3-personastat
+  calls: datScriptEvalTerm:1
+  files: Battle/Data/datCalc\.c$
+  argpat: 0 ^DATSCRIPT_TERM_(SOURCE|TARGET)_STAT$
+  evidence: parameter of DATSCRIPT_TERM_SOURCE_STAT / TARGET_STAT is the stat index (datCalcGetTotalStat, K_ASSERT(parameter < 5))
+
+family r5e3-arcana
+  enum: include/GameIds/arcanaIds.h ArcanaId
+  include: GameIds/arcanaIds.h
+
+rule r5e3-arcana-frame
+  kind: cmp
+  family: r5e3-arcana
+  names: arcana
+  files: Social/sfl_psel\.c$
+  func: sflPselGetArcanaFrame
+  evidence: sflPselGetArcanaFrame switches an arcana id to the card sprite frame, one case per arcana in ArcanaId order
+
+# PHYSICAL_CONDITION_*: run only AFTER the enum rename commit (NORMAL 0, GOOD 1, GREAT 2, TIRED 3, SLIGHTLY_SICK 4, SICK 5: names agreed with r5erev-e2)
+family r5e3-physcond
+  enum: include/Main/g_data.h CharacterPhysicalCondition
+  include: Main/g_data.h
+  zero_ok: yes
+
+rule r5e3-physcond-get
+  kind: getcmp
+  family: r5e3-physcond
+  getters: datGetPhysicalCondition
+  evidence: datGetPhysicalCondition() returns the CharacterPhysicalCondition of a party member (case labels / compares in camp, battle, shop code)
+
+rule r5e3-physcond-set
+  kind: call
+  family: r5e3-physcond
+  calls: datSetPhysicalCondition:1
+  evidence: second argument of datSetPhysicalCondition is the CharacterPhysicalCondition
+
+# ------------------------------------------------------------------ weapon / skill data
+family r5e3-weaponcat
+  defines: include/GameIds/equipTypes.h WEAPON_CATEGORY_
+  include: GameIds/equipTypes.h
+
+rule r5e3-weapon-category
+  kind: cmp
+  family: r5e3-weaponcat
+  names: category
+  files: Battle/Data/datCalc\.c$
+  func: datCalcGetHeldWeaponType
+  evidence: DatCalcWeapon.category (ITEMTBL.BIN weapon row +0x04) is one bit per weapon class (0x1 .. 0x80) and the same bit << 8 for the fused copies (the retail help text says A basic fused katana / rapier / club ...)
+
+rule r5e3-weapon-attr
+  kind: cmp
+  family: r5e3-element
+  names: attr
+  recv: weapon->$
+  files: Battle/Data/datCalc\.c$
+  func: datCalcGetAttackSkillId
+  evidence: DatCalcWeapon.attr is an ElementId: datCalcGetAttackSkillId maps it to the normal-attack skill 0x15a..0x15f named Ice / Wind / Elec / Fire / Pierce / Strike Attack in the retail table
+
+family r5e3-skillrule
+  defines: include/Battle/btlSkillData.h BTL_SKILL_RULE_
+  include: Battle/btlSkillData.h
+
+rule r5e3-specialrule
+  kind: cmp
+  family: r5e3-skillrule
+  names: specialRule
+  recv: gBtlSkillTable\[.*\]\.$
+  evidence: BtlSkillData.specialRule (SKILL.TBL +0x24) is non-zero for exactly 11 skills (Ghastly Wail .. Great Seal) and the damage / hit / voice code switches on it
+
+family r5e3-damagechannel
+  defines: include/Main/Battle/Data/datCalc.h DAT_DAMAGE_CHANNEL_
+  include: Main/Battle/Data/datCalc.h
+
+rule r5e3-damage-channel
+  kind: call
+  family: r5e3-damagechannel
+  calls: datCalcCalcDamage:7
+  evidence: datCalcCalcDamage(..., channel) switch: 1 reads power / effectKind / hp (HP channel), 2 reads spPower / spEffectKind / sp (SP channel)
+
+family r5e3-noeffect
+  defines: include/Main/Battle/Data/datCalc.h DAT_NOEFFECT_
+  include: Main/Battle/Data/datCalc.h
+  compose: yes
+
+rule r5e3-noeffect
+  kind: orassign
+  family: r5e3-noeffect
+  names: result
+  files: Battle/Data/datCalc\.c$
+  func: datCalcWouldSkillHaveEffect
+  evidence: result of datCalcWouldSkillHaveEffect collects 1 HP already full, 2 SP already full, 4 nothing to cure, 0xffff nothing at all
+
+family r5e3-unitflag
+  defines: include/Main/Battle/Data/datUnit.h UNIT_FLAG_
+  include: Main/Battle/Data/datUnit.h
+
+rule r5e3-unitflags
+  kind: flagbits
+  family: r5e3-unitflag
+  member: flags
+  recv: (?:unit|datUnit|target|source|attacker|recipient)->$
+  files: Battle/Data/datCalc\.c$|Battle/Data/datUnit\.c$|btlAICommand\.c$|btlAIScript\.c$|btlAction\.c$|btlMain\.c$
+  evidence: DatUnit.flags bits (UNIT_FLAG_*): the receiver must be a DatUnit; BtlUnit.flags / flags2 / flags3 and BtlCharRecord.flags are other words
+
+family r5e3-enemyflag
+  defines: include/Main/Battle/Data/datUnit.h BTL_ENEMY_FLAG_
+  include: Main/Battle/Data/datUnit.h
+
+rule r5e3-enemy-flags
+  kind: flagbits
+  family: r5e3-enemyflag
+  member: flags
+  recv: gBtlEnemyDataTable\[.*\]\.$
+  files: Battle/btlEfficacy\.c$|Battle/Data/datUnit\.c$|Battle/Data/datCalc\.c$
+  evidence: BtlEnemyData.flags bits read from UNIT.TBL (the table rows of all 336 enemies were joined with the enemy names)
+
+family r5e3-item
+  enum: include/GameIds/itemIds.h ItemId
+  include: GameIds/itemIds.h
+
+rule r5e3-itemcount
+  kind: call
+  family: r5e3-item
+  calls: datGetItemCount:1
+  evidence: second argument of datGetItemCount is the ItemId (Homunculus 0xfc7 blocks a light / dark instant kill, Plume of Dusk 0xfc8 is the party revival stock)
+
+# ------------------------------------------------------------------ message banks (one key, six banks: every rule is file / function scoped)
+family r5e3-sflmsg
+  enum: include/Main/Social/sfl_ids.h SflMessage
+  include: Main/Social/sfl_ids.h
+  zero_ok: yes
+
+rule r5e3-msg-sfl
+  kind: call
+  family: r5e3-sflmsg
+  calls: nmMesWindowRequestCurrentMessage:0
+  files: Social/sfl_result\.c$|Social/sfl_psel\.c$|Result/sfl_root\.c$
+  evidence: the Shuffle Time windows open the MSG1 bank of battle/shuffle/sfl_base.bin (51 rows, retail labels SFL_SHOW_AFTER_* / SFLRET_*)
+
+rule r5e3-msg-sfl-brroot
+  kind: call
+  family: r5e3-sflmsg
+  calls: nmMesWindowRequestCurrentMessage:0
+  files: Result/br_root\.c$
+  func: brRootUpdateShuffleRootTask
+  evidence: brRootUpdateShuffleRootTask is the Shuffle Time state machine of br_root.c (last chance 5, double up 6 / 7, 0 = the first card message) and uses the sfl_base.bin bank
+
+family r5e3-brpmsg
+  enum: include/Main/OpEd/brp_ids.h BrpMessage
+  include: Main/OpEd/brp_ids.h
+  zero_ok: yes
+
+rule r5e3-msg-brp
+  kind: call
+  family: r5e3-brpmsg
+  calls: nmMesWindowRequestCurrentMessage:0
+  files: OpEd/brp_seq\.c$
+  evidence: brp_seq.c shows the persona level-up / skill learn / shift messages of the 17-row bank brp_base.bin (labels BRP_START .. BRP_SKILLSHIFTCHANGE)
+
+family r5e3-bcmmsg
+  enum: include/Main/Battle/Cmd/bcm_ids.h BcmSupportMessage
+  include: Main/Battle/Cmd/bcm_ids.h
+  zero_ok: yes
+
+rule r5e3-msg-bcm
+  kind: call
+  family: r5e3-bcmmsg
+  calls: nmMesWindowRequestCurrentMessage:0
+  files: Cmd/bcm_main\.c$
+  evidence: bcm_main.c opens the 18-row support bank of snd_benc/panel/bp_all.bin +0x71200 (analyze / help / call / Oracle cancel prompts, retail labels BR_OPECMD_*)
+
+family r5e3-brlevelmsg
+  enum: include/Main/Battle/Result/br_ids.h BrLevelMessage
+  include: Main/Battle/Result/br_ids.h
+
+rule r5e3-msg-brlevel
+  kind: call
+  family: r5e3-brlevelmsg
+  calls: nmMesWindowRequestCurrentMessage:0
+  files: Result/br_root\.c$
+  func: brRootStartHeroLevelUp|brRootAdvanceLevelUpMessage|brRootStartLearnedSkillMessage|brRootUpdateBattleResultTask
+  evidence: the hero level-up and persona-change windows of br_root.c use the 8-row bank at br_level.bin +0x100 (BR_PERSONA_LVUP0, BR_PLAYER_LVUP, BR_PLAYER_BUFFADD0 / 1)
+
+family r5e3-brfukamsg
+  enum: include/Main/Battle/Result/br_ids.h BrFukaMessage
+  include: Main/Battle/Result/br_ids.h
+
+rule r5e3-msg-brfuka
+  kind: call
+  family: r5e3-brfukamsg
+  calls: nmMesWindowRequestCurrentMessage:0
+  files: Result/br_root\.c$
+  func: brRootUpdateBattleResultTask
+  evidence: the Fuuka support skill gain (the printf start huka path) uses the 9-row bank at br_level.bin +0x640 (BR_FUKA_GETSKILL_NOVOICE 5, _SYSTEM 6, the Aegis variants 7 / 8)
+
+# ------------------------------------------------------------------ nm* handles, help categories, camp, ps status
+family r5e3-nmhandle
+  enum: include/nmMesWindow.h NmMessageHandle
+  include: nmMesWindow.h
+  zero_ok: yes
+
+rule r5e3-nm-handle
+  kind: call
+  family: r5e3-nmhandle
+  calls: nmMesWindowInstallHandle:0, nmMesWindowReleaseHandle:0
+  files: Camp/_h_camp_system\.c$|Camp/_h_camp_comu\.c$|Fcl/fclShop\.c$
+  evidence: handle slots 0..7 are the eight help banks of datLoadHelpAndItemTables, 8 / 9 / 0xb / 0xc screen slots reused by the camp and shop files
+
+family r5e3-helpcat
+  enum: include/nmCmdListIds.h NmHelpCategory
+  include: nmCmdListIds.h
+  zero_ok: yes
+
+rule r5e3-help-category
+  kind: call
+  family: r5e3-helpcat
+  calls: nmHelpMessageDraw:6
+  evidence: nmHelpMessageDraw's 7th parameter is the category of nmHelpMessageDrawWithFlags (0 item, 1 item and effect, 2 equipped slot, 3 skill, 6 request, 7 comu help, 8 mix raid help)
+
+family r5e3-camprow
+  enum: src/Camp/_h_camp_status.c CampAffinityRow
+  include: -
+  zero_ok: yes
+
+rule r5e3-camp-affinity-row
+  kind: cmp
+  family: r5e3-camprow
+  names: i
+  files: Camp/_h_camp_status\.c$
+  func: h_campStatusDrawStatLabels
+  evidence: h_campStatusDrawStatLabels loops over the nine affinity rows of the camp status panel (Slash .. Wind, Light, Dark) and switches the display row, not an element id
+
+# ------------------------------------------------------------------ sounds (common SE bank only)
+family r5e3-uisound
+  enum: include/Event/Fcl/fclRound2Ids.h NmUiSound
+  include: Event/Fcl/fclRound2Ids.h
+  skip: NMUI_SOUND_CUE_3
+  zero_ok: yes
+
+rule r5e3-uisound
+  kind: call
+  family: r5e3-uisound
+  calls: sdkSndStartStream:3
+  argpat: 0 ^\s*HSND_BANK_COMMON_SE\s*$
+  argpat: 1 ^\s*0\s*$
+  argpat: 2 ^\s*0\s*$
+  evidence: (HSND_BANK_COMMON_SE, 0, 0, N): N is the UI sound id (cursor 0, confirm 1, cancel 2, page 5, error 8) already named at the fcl units; the same literal in a battle bank call is another sound
+
+family r5e3-bootcheck
+  enum: src/datCalendar.c BootupCheckMemcardState
+  include: -
+  zero_ok: yes
+
+rule r5e3-bootcheck-state
+  kind: cmp
+  family: r5e3-bootcheck
+  names: state
+  recv: work->$
+  files: datCalendar\.c$
+  func: bootupCheckMemcardUpdateTask
+  evidence: bootupCheckMemcardUpdateTask is the boot-time memory card check (wait reset 2, poll check 3, show failure 4, wait answer 5)
+
+family r5e3-gameclear
+  enum: src/datCalendar.c GameClearDrawState
+  include: -
+  zero_ok: yes
+
+rule r5e3-gameclear-state
+  kind: cmp
+  family: r5e3-gameclear
+  names: state
+  recv: work->$
+  files: datCalendar\.c$
+  func: clndUpdateGameClearDrawTask
+  evidence: clndUpdateGameClearDrawTask is the game clear save flow (save answer 2, title answer 3, cycle notice 4, save window 5)
+
+family r5e3-evtbank
+  enum: include/Event/mt_evtIds.h EvtFlagBank
+  include: Event/mt_evtIds.h
+  zero_ok: yes
+
+rule r5e3-evtbank-cmp
+  kind: cmp
+  family: r5e3-evtbank
+  names: bank
+  func: evtChildNodeCompFlagHolds|evtMenuDrawChildRow
+  evidence: EvtShortQuad.bank selects the flag bank offset 0 / 0x400 / 0x1000 (evtChildNodeCompFlagHolds) and the retail debug label E / C / S (evtMenuDrawChildRow)
+
+family r5e3-nmwinstate
+  enum: include/nmMesWindow.h NmMesWindowState
+  include: nmMesWindow.h
+
+rule r5e3-nmwin-openstate
+  kind: cmp
+  family: r5e3-nmwinstate
+  names: openState
+  func: fclMiscUpdateHandle|fclMiscHandleState
+  evidence: NmMesWindow.openState: 0 closed, 1 printing, 2 printed / choice active, 3 closing (nmMesWindow.h)
+
+family r5e3-calday
+  enum: include/datCalendar.h CalendarDays
+  include: datCalendar.h
+  zero_ok: yes
+
+rule r5e3-weekday
+  kind: switchexpr
+  family: r5e3-calday
+  switchexpr: clndGetWeekDay\(date\)
+  files: datCalendar\.c$
+  func: clndDrawDayChgDayStrip
+  evidence: clndDrawDayChgDayStrip switches clndGetWeekDay(date) (a CalendarDays value, 0 Sunday .. 6 Saturday) to the weekday strip tile and colour
+
+rule r5e3-datecond
+  kind: cmp
+  family: r5e3-physcond
+  names: condition
+  files: datCalendar\.c$
+  func: clndApplyScheduledConditions
+  evidence: CalendarDateRecord.condition (comuTable resource 0x6a rows {month, day, pcId, condition}) is passed to datSetPhysicalCondition
+
+# ------------------------------------------------------------------ flags, persona flags, social link, item category, skill range
+family r5e3-flgmask
+  defines: include/g_flags.h FLG_MASK_
+  include: g_flags.h
+
+rule r5e3-flg-modeflags
+  kind: mask
+  family: r5e3-flgmask
+  ands: modeFlags
+  files: Battle/Data/datPersona\.c$
+  func: datHeroPersonaMaxCount|datPersonaCountHeroPersonas|datPersonaGetHeroStockCapacity|datPersonaGetStockCapacityTier
+  evidence: modeFlags is gGlobalWork.flags[0x90] (the FLG_PERSONA_STOCK_* word) tested bit by bit
+
+family r5e3-personaflag
+  defines: include/Main/Battle/Data/datPersonaTypes.h PERSONA_FLAG_
+  include: Main/Battle/Data/datPersonaTypes.h
+  compose: yes
+
+rule r5e3-personaflags
+  kind: flagbits
+  family: r5e3-personaflag
+  member: flags
+  recv: (?:^|\W)(?:persona|source|resultPersona|personas\[.*\])(?:->|\.)$
+  files: Fcl/fclCombine\w*\.c$|Kernel/h_fileSetup\.c$|Social/gc_res\.c$|OpEd/brp_seq\.c$|Main/g_data\.c$|Data/datPersona\.c$|Kernel/hmalloc\w*\.c$
+  evidence: DatPersonaWork.flags: 1 valid, 4 Heart Item, 8 Heart Item rolled (bit 8 only appears with bit 4); the file guard keeps datCalc.c out (its `source` is a DatUnit: flags & 4 = UNIT_FLAG_ENEMY) and k_fldrc.c out (`resource->flags` is a resource word; an unanchored `source` matches the tail of `resource`)
+
+rule r5e3-equipstat
+  kind: cmp
+  family: r5e3-personastat
+  names: statId
+  func: datPersonaGetEquipmentStatBonus
+  evidence: statId indexes the five persona stats of the equipment bonus switch
+
+family r5e3-socialmax
+  defines: include/Main/datSocialLink.h SOCIAL_LINK_MAX_LEVEL
+  include: Main/datSocialLink.h
+
+rule r5e3-linkmax
+  kind: getcmp
+  family: r5e3-socialmax
+  getters: datGetSocialLinkLevel
+  evidence: datGetSocialLinkLevel(id) compared with 10 is the max rank test (camp link row, rank 10 comu events, Comu_ListArcanaPersonas)
+
+family r5e3-itemcategory
+  enum: include/Event/Fcl/fclRound2Ids.h FclShopItemCategory
+  include: Event/Fcl/fclRound2Ids.h
+  zero_ok: yes
+
+rule r5e3-itemcategory
+  kind: getcmp
+  family: r5e3-itemcategory
+  getters: datGetItemCategory
+  evidence: datGetItemCategory returns 0 weapon, 1 armor, 2 footwear, 3 accessory, 4 consumable / key item (id ranges 1000 / 2000 / 3000 / 4000)
+
+# McMessageAnswer (include/mc.h) is owned by lane r5-e4: this lane only runs the rule over the two memory card state machines of datCalendar.c
+# ------------------------------------------------------------------ calendar / comu / memory card state enums
+family r5e3-mcanswer
+  enum: include/mc.h McMessageAnswer
+  include: mc.h
+
+rule r5e3-mcanswer-status
+  kind: cmp
+  family: r5e3-mcanswer
+  names: status
+  files: datCalendar\.c$
+  func: clndUpdateGameClearDrawTask|bootupCheckMemcardUpdateTask
+  evidence: mcPollMessageAnswer returns 1 for the first (Yes) and 2 for the second (No) choice of a prompt; the local status of the game clear task also holds a task state at one site (KWLNTASK_STATE_DESTROY 3)
+
 # ===== R5 lane r5-e4 (engine, tier A): enum families and rules, reviewed by r5erev-e4 (docs/notes/recovery-inventory-82.md) =====
 # CampResourceSlot is owned by this lane in THREE rules: campresourceslot-call (H_Cdvd_ArchiveGetFile entries of camp_all.pak, h_perefect2.c), campresourceslot-accessor-call
 # (h_perefect2GetCampResource:0 AND h_perefect2SetCampResource:0: fclMisc.c, brp_param.c) and campresourceslot-index (gCampResources[N], src/Camp).

@@ -188,4 +188,13 @@ typedef enum EvtPm3Section {
 #define EVT_CUT_FLAG_FIRST_SCR_INT 200
 #define EVT_CUT_FLAG_COUNT 10
 
+/* EvtShortQuad.bank: flag offset 0 / 0x400 / 0x1000, retail debug labels E / C / S */
+typedef enum EvtFlagBank
+{
+    EVT_FLAG_BANK_E = 0x0,
+    EVT_FLAG_BANK_C = 0x1,
+    EVT_FLAG_BANK_S = 0x2,
+    EVT_FLAG_BANK_COUNT = 0x3
+} EvtFlagBank;
+
 #endif

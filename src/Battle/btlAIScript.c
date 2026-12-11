@@ -28,6 +28,7 @@
 #include "GameIds/aiActionWords.h"
 #include "Battle/btlSkillData.h"
 #include "Kosaka/k_assert.h"
+#include "Main/Battle/Data/datBuffIds.h"
 /* Old-style on purpose: the skill-slot count is the constant 8 (datCalc.c defines it with no parameter) and retail's call sites here still pass the
  * unit's DatUnit*, which a prototype rejects. */
 extern u32 datCalcGetUnitSkillSlotCount();
@@ -4135,10 +4136,10 @@ u32 btlAICommandScriptSwitchAffinity(void)
     if (gBtl->startInfo.enmUnits->encountId != BTLENCOUNT_EREBUS) {
         datClearCharIdBit(action->unit->charId);
     }
-    datCalcClearBuff(action->unit->datUnit, 0xd);
-    datCalcClearBuff(action->unit->datUnit, 0xe);
-    datCalcClearBuff(action->unit->datUnit, 0xf);
-    datCalcClearBuff(action->unit->datUnit, 0x10);
+    datCalcClearBuff(action->unit->datUnit, DAT_BUFF_FIRE_BREAK);
+    datCalcClearBuff(action->unit->datUnit, DAT_BUFF_ICE_BREAK);
+    datCalcClearBuff(action->unit->datUnit, DAT_BUFF_WIND_BREAK);
+    datCalcClearBuff(action->unit->datUnit, DAT_BUFF_ELEC_BREAK);
     action->unit->datUnit->id2 = value;
     return 1;
 }
@@ -4155,7 +4156,7 @@ u32 btlAICommandScriptSetUnitFlag10(void)
     value = scrGetIntPara(0);
     if (value == 0) {
         datUnit = action->unit->datUnit;
-        datUnit->flags = datUnit->flags | 0x10;
+        datUnit->flags = datUnit->flags | UNIT_FLAG_NO_KNOCKDOWN;
     } else {
         datUnit = action->unit->datUnit;
         datUnit->flags = datUnit->flags & 0xffef;
@@ -4175,7 +4176,7 @@ u32 btlAICommandScriptSetUnitFlag20(void)
     value = scrGetIntPara(0);
     if (value == 0) {
         datUnit = action->unit->datUnit;
-        datUnit->flags = datUnit->flags | 0x20;
+        datUnit->flags = datUnit->flags | UNIT_FLAG_NO_STUMBLE;
     } else {
         datUnit = action->unit->datUnit;
         datUnit->flags = datUnit->flags & 0xffdf;
@@ -4406,7 +4407,7 @@ u32 btlAICommandScriptWeaponWouldKill(void)
     action = scrGetUserData();
     actorId = scrGetIntPara(0);
     actor = btlActionFindById(actorId & 0xfffffff);
-    relation = datCalcCalcDamage(0, action->unit->datUnit, actor->unit->datUnit, 1, 1, 1, 0, 1);
+    relation = datCalcCalcDamage(0, action->unit->datUnit, actor->unit->datUnit, 1, 1, 1, 0, DAT_DAMAGE_CHANNEL_HP);
     datCalcClearBuffQueue(action->unit->datUnit);
     datCalcClearBuffQueue(actor->unit->datUnit);
     status = datCalcGetHp(actor->unit->datUnit);

@@ -353,7 +353,7 @@ void kwlnInitGameData()
         datSetAcademicPoint(i, 0);
         datSetCharmPoint(i, 0);
         datSetCouragePoint(i, 0);
-        datSetPhysicalCondition(i, 0);
+        datSetPhysicalCondition(i, PHYSICAL_CONDITION_NORMAL);
         datSetBadStatus(i, 0);
         datSetEquipmentIdx(i, EQUIPMENT_TYPE_WEAPON, -1);
         datSetEquipmentIdx(i, EQUIPMENT_TYPE_ARMOR, -1);
@@ -583,7 +583,7 @@ void kwlnResetGameDataForNewCycle(void)
     savedHeroPersona = datPersonaGetStockCapacityTier() & 0xffff;
     datInitPersona(PC_HERO);
     datPersonaSetPcPersona(1, sInitialPersonaIdsJourney[0]);
-    datSetPhysicalCondition(PC_HERO, 0);
+    datSetPhysicalCondition(PC_HERO, PHYSICAL_CONDITION_NORMAL);
     datSetBadStatus(PC_HERO, 0);
     datSetHp(PC_HERO, datGetMaxHp(PC_HERO));
     datSetSp(PC_HERO, datGetMaxSp(PC_HERO));
@@ -606,7 +606,7 @@ void kwlnResetGameDataForNewCycle(void)
         datSetAcademicPoint(i, 0);
         datSetCharmPoint(i, 0);
         datSetCouragePoint(i, 0);
-        datSetPhysicalCondition(i, 0);
+        datSetPhysicalCondition(i, PHYSICAL_CONDITION_NORMAL);
         datSetBadStatus(i, 0);
         datSetEquipmentIdx(i, EQUIPMENT_TYPE_WEAPON, (u16)-1);
         datSetEquipmentIdx(i, EQUIPMENT_TYPE_ARMOR, (u16)-1);

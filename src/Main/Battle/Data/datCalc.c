@@ -16,6 +16,10 @@
 #include "GameIds/equipEffectIds.h"
 #include "g_flags.h"
 #include "GameIds/arcanaIds.h"
+#include "Main/Battle/Data/datBuffIds.h"
+#include "Main/Battle/Data/datPersonaTypes.h"
+#include "GameIds/equipTypes.h"
+#include "GameIds/itemIds.h"
 
 extern f32 sqrtf(f32);
 extern void* datGetSkillCardRecord(s16 itemId);
@@ -717,13 +721,13 @@ u32 datCalcHasBarrierAgainstSkill(DatUnit* unit, u16 skillId)
   badStatus = datCalcGetElementBit(weaponKind);
   if ((badStatus & ELEMENT_MASK_NO_DAMAGE) == 0) {
     if ((badStatus & (UNIT_BADSTATUS_DISTRESS | UNIT_BADSTATUS_DIZZY | UNIT_BADSTATUS_FEAR)) != 0) {
-      buffLevel = datCalcGetBuffLevel(unit, 0x11);
+      buffLevel = datCalcGetBuffLevel(unit, DAT_BUFF_TETRAKARN);
       if ('\0' < buffLevel) {
         return 1;
       }
     }
     else if ((badStatus & UNIT_BADSTATUS_ORGIA) == 0) {
-      buffLevel = datCalcGetBuffLevel(unit, 0x12);
+      buffLevel = datCalcGetBuffLevel(unit, DAT_BUFF_MAKARAKARN);
       if ('\0' < buffLevel) {
         return 1;
       }
@@ -1030,41 +1034,41 @@ f32 datCalcGetBuffMultiplier(DatUnit* unit, u8 buffIndex, u16 skillId)
     result = 1.0f;
     switch (index)
     {
-    case 0:
+    case DAT_BUFF_PHYSICAL_ATTACK:
         rate = (&gDatBuffRateTable[enemy].rate[1])[level];
         result = (f32)rate / 100.0f;
-        if (datCalcGetBuffLevelOrFlag(unit, 0x13) > 0)
+        if (datCalcGetBuffLevelOrFlag(unit, DAT_BUFF_POWER_CHARGE) > 0)
         {
             result = result * 1.9f;
         }
         break;
-    case 1:
+    case DAT_BUFF_MAGIC_ATTACK:
         rate = (&gDatBuffRateTable[enemy].rate[1])[level];
         result = (f32)rate / 100.0f;
-        if (datCalcGetBuffLevelOrFlag(unit, 0x14) > 0)
+        if (datCalcGetBuffLevelOrFlag(unit, DAT_BUFF_MIND_CHARGE) > 0)
         {
             result = result * 1.9f;
         }
         break;
-    case 2:
+    case DAT_BUFF_EVASION:
         rate = (&gDatBuffRateTable[enemy + 2].rate[1])[-level];
         result = (f32)rate / 100.0f;
         break;
-    case 3:
+    case DAT_BUFF_DEFENSE:
         rate = (&gDatBuffRateTable[enemy].rate[1])[-level];
         result = (f32)rate / 100.0f;
         break;
-    case 4:
+    case DAT_BUFF_HIT_RATE:
         rate = (&gDatBuffRateTable[enemy + 2].rate[1])[level];
         result = (f32)rate / 100.0f;
         break;
-    case 0x13:
+    case DAT_BUFF_POWER_CHARGE:
         if (level > 0)
         {
             result = 1.9f;
         }
         break;
-    case 0x14:
+    case DAT_BUFF_MIND_CHARGE:
         if (level > 0)
         {
             result = 1.9f;
@@ -1092,113 +1096,113 @@ u32 datCalcHasBuffStates(DatUnit* unit, u32 flags)
     {
         result = false;
     }
-    else if (flags & 1)
+    else if (flags & DAT_BUFFMASK_PHYSICAL_ATTACK_UP)
     {
-        result = datCalcGetPackedBuffLevel(unit, 0) > 0;
+        result = datCalcGetPackedBuffLevel(unit, DAT_BUFF_PHYSICAL_ATTACK) > 0;
     }
-    else if (flags & 2)
+    else if (flags & DAT_BUFFMASK_PHYSICAL_ATTACK_DOWN)
     {
-        result = datCalcGetPackedBuffLevel(unit, 0) < 0;
+        result = datCalcGetPackedBuffLevel(unit, DAT_BUFF_PHYSICAL_ATTACK) < 0;
     }
-    else if (flags & 4)
+    else if (flags & DAT_BUFFMASK_MAGIC_ATTACK_UP)
     {
-        result = datCalcGetPackedBuffLevel(unit, 1) > 0;
+        result = datCalcGetPackedBuffLevel(unit, DAT_BUFF_MAGIC_ATTACK) > 0;
     }
-    else if (flags & 8)
+    else if (flags & DAT_BUFFMASK_MAGIC_ATTACK_DOWN)
     {
-        result = datCalcGetPackedBuffLevel(unit, 1) < 0;
+        result = datCalcGetPackedBuffLevel(unit, DAT_BUFF_MAGIC_ATTACK) < 0;
     }
-    else if (flags & 0x10)
+    else if (flags & DAT_BUFFMASK_EVASION_UP)
     {
-        result = datCalcGetPackedBuffLevel(unit, 2) > 0;
+        result = datCalcGetPackedBuffLevel(unit, DAT_BUFF_EVASION) > 0;
     }
-    else if (flags & 0x20)
+    else if (flags & DAT_BUFFMASK_EVASION_DOWN)
     {
-        result = datCalcGetPackedBuffLevel(unit, 2) < 0;
+        result = datCalcGetPackedBuffLevel(unit, DAT_BUFF_EVASION) < 0;
     }
-    else if (flags & 0x40)
+    else if (flags & DAT_BUFFMASK_DEFENSE_UP)
     {
-        result = datCalcGetPackedBuffLevel(unit, 3) > 0;
+        result = datCalcGetPackedBuffLevel(unit, DAT_BUFF_DEFENSE) > 0;
     }
-    else if (flags & 0x80)
+    else if (flags & DAT_BUFFMASK_DEFENSE_DOWN)
     {
-        result = datCalcGetPackedBuffLevel(unit, 3) < 0;
+        result = datCalcGetPackedBuffLevel(unit, DAT_BUFF_DEFENSE) < 0;
     }
-    else if (flags & 0x100)
+    else if (flags & DAT_BUFFMASK_HIT_RATE_UP)
     {
-        result = datCalcGetPackedBuffLevel(unit, 4) > 0;
+        result = datCalcGetPackedBuffLevel(unit, DAT_BUFF_HIT_RATE) > 0;
     }
-    else if (flags & 0x200)
+    else if (flags & DAT_BUFFMASK_HIT_RATE_DOWN)
     {
-        result = datCalcGetPackedBuffLevel(unit, 4) < 0;
+        result = datCalcGetPackedBuffLevel(unit, DAT_BUFF_HIT_RATE) < 0;
     }
-    else if (flags & 0x400)
+    else if (flags & DAT_BUFFMASK_POWER_CHARGE)
     {
-        result = datCalcGetBuffLevelOrFlag(unit, 0x13) != 0;
+        result = datCalcGetBuffLevelOrFlag(unit, DAT_BUFF_POWER_CHARGE) != 0;
     }
-    else if (flags & 0x800)
+    else if (flags & DAT_BUFFMASK_MIND_CHARGE)
     {
-        result = datCalcGetBuffLevelOrFlag(unit, 0x14) != 0;
+        result = datCalcGetBuffLevelOrFlag(unit, DAT_BUFF_MIND_CHARGE) != 0;
     }
-    else if (flags & 0x4000)
+    else if (flags & DAT_BUFFMASK_CRITICAL_UP)
     {
-        result = datCalcGetPackedBuffLevel(unit, 5) != 0;
+        result = datCalcGetPackedBuffLevel(unit, DAT_BUFF_CRITICAL_UP) != 0;
     }
-    else if (flags & 0x8000)
+    else if (flags & DAT_BUFFMASK_CRITICAL_WAY_UP)
     {
-        result = datCalcGetPackedBuffLevel(unit, 6) != 0;
+        result = datCalcGetPackedBuffLevel(unit, DAT_BUFF_CRITICAL_WAY_UP) != 0;
     }
-    else if (flags & 0x10000)
+    else if (flags & DAT_BUFFMASK_TETRAKARN)
     {
-        result = datCalcGetBuffLevelOrFlag(unit, 0x11) != 0;
+        result = datCalcGetBuffLevelOrFlag(unit, DAT_BUFF_TETRAKARN) != 0;
     }
-    else if (flags & 0x20000)
+    else if (flags & DAT_BUFFMASK_MAKARAKARN)
     {
-        result = datCalcGetBuffLevelOrFlag(unit, 0x12) != 0;
+        result = datCalcGetBuffLevelOrFlag(unit, DAT_BUFF_MAKARAKARN) != 0;
     }
-    else if (flags & 0x40000)
+    else if (flags & DAT_BUFFMASK_FIRE_BREAK)
     {
-        result = datCalcGetPackedBuffLevel(unit, 0xd) != 0;
+        result = datCalcGetPackedBuffLevel(unit, DAT_BUFF_FIRE_BREAK) != 0;
     }
-    else if (flags & 0x80000)
+    else if (flags & DAT_BUFFMASK_ICE_BREAK)
     {
-        result = datCalcGetPackedBuffLevel(unit, 0xe) != 0;
+        result = datCalcGetPackedBuffLevel(unit, DAT_BUFF_ICE_BREAK) != 0;
     }
-    else if (flags & 0x100000)
+    else if (flags & DAT_BUFFMASK_WIND_BREAK)
     {
-        result = datCalcGetPackedBuffLevel(unit, 0xf) != 0;
+        result = datCalcGetPackedBuffLevel(unit, DAT_BUFF_WIND_BREAK) != 0;
     }
-    else if (flags & 0x200000)
+    else if (flags & DAT_BUFFMASK_ELEC_BREAK)
     {
-        result = datCalcGetPackedBuffLevel(unit, 0x10) != 0;
+        result = datCalcGetPackedBuffLevel(unit, DAT_BUFF_ELEC_BREAK) != 0;
     }
-    else if (flags & 0x400000)
+    else if (flags & DAT_BUFFMASK_AILMENT_RATE_UP)
     {
-        result = datCalcGetPackedBuffLevel(unit, 7) != 0;
+        result = datCalcGetPackedBuffLevel(unit, DAT_BUFF_AILMENT_RATE_UP) != 0;
     }
-    else if (flags & 0x800000)
+    else if (flags & DAT_BUFFMASK_INFINITY)
     {
-        result = datCalcGetPackedBuffLevel(unit, 8) != 0;
+        result = datCalcGetPackedBuffLevel(unit, DAT_BUFF_INFINITY) != 0;
     }
-    else if (flags & 0x1000000)
+    else if (flags & DAT_BUFFMASK_VALHALLA)
     {
-        result = datCalcGetPackedBuffLevel(unit, 9) != 0;
+        result = datCalcGetPackedBuffLevel(unit, DAT_BUFF_VALHALLA) != 0;
     }
-    else if (flags & 0x2000000)
+    else if (flags & DAT_BUFFMASK_CADENZA)
     {
-        result = datCalcGetPackedBuffLevel(unit, 10) != 0;
+        result = datCalcGetPackedBuffLevel(unit, DAT_BUFF_CADENZA) != 0;
     }
-    else if (flags & 0x4000000)
+    else if (flags & DAT_BUFFMASK_MOONLESS_GOWN)
     {
-        result = datCalcGetPackedBuffLevel(unit, 0xb) != 0;
+        result = datCalcGetPackedBuffLevel(unit, DAT_BUFF_MOONLESS_GOWN) != 0;
     }
-    else if (flags & 0x1000)
+    else if (flags & DAT_BUFFMASK_CLEAR_BUFFS)
     {
-        if (datCalcGetPackedBuffLevel(unit, 0) > 0 ||
-            datCalcGetPackedBuffLevel(unit, 1) > 0 ||
-            datCalcGetPackedBuffLevel(unit, 2) > 0 ||
-            datCalcGetPackedBuffLevel(unit, 3) > 0 ||
-            datCalcGetPackedBuffLevel(unit, 4) > 0)
+        if (datCalcGetPackedBuffLevel(unit, DAT_BUFF_PHYSICAL_ATTACK) > 0 ||
+            datCalcGetPackedBuffLevel(unit, DAT_BUFF_MAGIC_ATTACK) > 0 ||
+            datCalcGetPackedBuffLevel(unit, DAT_BUFF_EVASION) > 0 ||
+            datCalcGetPackedBuffLevel(unit, DAT_BUFF_DEFENSE) > 0 ||
+            datCalcGetPackedBuffLevel(unit, DAT_BUFF_HIT_RATE) > 0)
         {
             result = false;
         }
@@ -1207,17 +1211,17 @@ u32 datCalcHasBuffStates(DatUnit* unit, u32 flags)
             result = true;
         }
     }
-    else if (flags & 0x2000)
+    else if (flags & DAT_BUFFMASK_CLEAR_DEBUFFS)
     {
-        if (datCalcGetPackedBuffLevel(unit, 0) < 0 ||
-            datCalcGetPackedBuffLevel(unit, 1) < 0 ||
-            datCalcGetPackedBuffLevel(unit, 2) < 0 ||
-            datCalcGetPackedBuffLevel(unit, 3) < 0 ||
-            datCalcGetPackedBuffLevel(unit, 4) < 0 ||
-            datCalcGetPackedBuffLevel(unit, 0xd) > 0 ||
-            datCalcGetPackedBuffLevel(unit, 0xe) > 0 ||
-            datCalcGetPackedBuffLevel(unit, 0xf) > 0 ||
-            datCalcGetPackedBuffLevel(unit, 0x10) > 0)
+        if (datCalcGetPackedBuffLevel(unit, DAT_BUFF_PHYSICAL_ATTACK) < 0 ||
+            datCalcGetPackedBuffLevel(unit, DAT_BUFF_MAGIC_ATTACK) < 0 ||
+            datCalcGetPackedBuffLevel(unit, DAT_BUFF_EVASION) < 0 ||
+            datCalcGetPackedBuffLevel(unit, DAT_BUFF_DEFENSE) < 0 ||
+            datCalcGetPackedBuffLevel(unit, DAT_BUFF_HIT_RATE) < 0 ||
+            datCalcGetPackedBuffLevel(unit, DAT_BUFF_FIRE_BREAK) > 0 ||
+            datCalcGetPackedBuffLevel(unit, DAT_BUFF_ICE_BREAK) > 0 ||
+            datCalcGetPackedBuffLevel(unit, DAT_BUFF_WIND_BREAK) > 0 ||
+            datCalcGetPackedBuffLevel(unit, DAT_BUFF_ELEC_BREAK) > 0)
         {
             result = false;
         }
@@ -1250,195 +1254,195 @@ void datCalcAddBuffLevelsByMask(DatUnit* unit, u32 mask, s8 delta)
     {
         return;
     }
-    if ((mask & 0x1) != 0)
+    if ((mask & DAT_BUFFMASK_PHYSICAL_ATTACK_UP) != 0)
     {
-        datCalcAddBuffLevel(unit, 0x0, delta);
+        datCalcAddBuffLevel(unit, DAT_BUFF_PHYSICAL_ATTACK, delta);
     }
-    if ((mask & 0x2) != 0)
+    if ((mask & DAT_BUFFMASK_PHYSICAL_ATTACK_DOWN) != 0)
     {
-        datCalcAddBuffLevel(unit, 0x0, -delta);
+        datCalcAddBuffLevel(unit, DAT_BUFF_PHYSICAL_ATTACK, -delta);
     }
-    if ((mask & 0x4) != 0)
+    if ((mask & DAT_BUFFMASK_MAGIC_ATTACK_UP) != 0)
     {
-        datCalcAddBuffLevel(unit, 0x1, delta);
+        datCalcAddBuffLevel(unit, DAT_BUFF_MAGIC_ATTACK, delta);
     }
-    if ((mask & 0x8) != 0)
+    if ((mask & DAT_BUFFMASK_MAGIC_ATTACK_DOWN) != 0)
     {
-        datCalcAddBuffLevel(unit, 0x1, -delta);
+        datCalcAddBuffLevel(unit, DAT_BUFF_MAGIC_ATTACK, -delta);
     }
-    if ((mask & 0x10) != 0)
+    if ((mask & DAT_BUFFMASK_EVASION_UP) != 0)
     {
-        datCalcAddBuffLevel(unit, 0x2, delta);
+        datCalcAddBuffLevel(unit, DAT_BUFF_EVASION, delta);
     }
-    if ((mask & 0x20) != 0)
+    if ((mask & DAT_BUFFMASK_EVASION_DOWN) != 0)
     {
-        datCalcAddBuffLevel(unit, 0x2, -delta);
+        datCalcAddBuffLevel(unit, DAT_BUFF_EVASION, -delta);
     }
-    if ((mask & 0x40) != 0)
+    if ((mask & DAT_BUFFMASK_DEFENSE_UP) != 0)
     {
-        datCalcAddBuffLevel(unit, 0x3, delta);
+        datCalcAddBuffLevel(unit, DAT_BUFF_DEFENSE, delta);
     }
-    if ((mask & 0x80) != 0)
+    if ((mask & DAT_BUFFMASK_DEFENSE_DOWN) != 0)
     {
-        datCalcAddBuffLevel(unit, 0x3, -delta);
+        datCalcAddBuffLevel(unit, DAT_BUFF_DEFENSE, -delta);
     }
-    if ((mask & 0x100) != 0)
+    if ((mask & DAT_BUFFMASK_HIT_RATE_UP) != 0)
     {
-        datCalcAddBuffLevel(unit, 0x4, delta);
+        datCalcAddBuffLevel(unit, DAT_BUFF_HIT_RATE, delta);
     }
-    if ((mask & 0x200) != 0)
+    if ((mask & DAT_BUFFMASK_HIT_RATE_DOWN) != 0)
     {
-        datCalcAddBuffLevel(unit, 0x4, -delta);
+        datCalcAddBuffLevel(unit, DAT_BUFF_HIT_RATE, -delta);
     }
-    if ((mask & 0x400) != 0)
+    if ((mask & DAT_BUFFMASK_POWER_CHARGE) != 0)
     {
-        datCalcAddBuffLevel(unit, 0x13, delta);
+        datCalcAddBuffLevel(unit, DAT_BUFF_POWER_CHARGE, delta);
     }
-    if ((mask & 0x800) != 0)
+    if ((mask & DAT_BUFFMASK_MIND_CHARGE) != 0)
     {
-        datCalcAddBuffLevel(unit, 0x14, delta);
+        datCalcAddBuffLevel(unit, DAT_BUFF_MIND_CHARGE, delta);
     }
-    if ((mask & 0x1000) != 0)
+    if ((mask & DAT_BUFFMASK_CLEAR_BUFFS) != 0)
     {
-        if (datCalcGetPackedBuffLevel(unit, 0x0) > 0)
+        if (datCalcGetPackedBuffLevel(unit, DAT_BUFF_PHYSICAL_ATTACK) > 0)
         {
-            datCalcSetPackedBuffLevel(unit, 0x0, 0);
-            datCalcSetPackedBuffTurns(unit, 0x0, 0);
+            datCalcSetPackedBuffLevel(unit, DAT_BUFF_PHYSICAL_ATTACK, 0);
+            datCalcSetPackedBuffTurns(unit, DAT_BUFF_PHYSICAL_ATTACK, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0x0);
         }
-        if (datCalcGetPackedBuffLevel(unit, 0x1) > 0)
+        if (datCalcGetPackedBuffLevel(unit, DAT_BUFF_MAGIC_ATTACK) > 0)
         {
-            datCalcSetPackedBuffLevel(unit, 0x1, 0);
-            datCalcSetPackedBuffTurns(unit, 0x1, 0);
+            datCalcSetPackedBuffLevel(unit, DAT_BUFF_MAGIC_ATTACK, 0);
+            datCalcSetPackedBuffTurns(unit, DAT_BUFF_MAGIC_ATTACK, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0x1);
         }
-        if (datCalcGetPackedBuffLevel(unit, 0x2) > 0)
+        if (datCalcGetPackedBuffLevel(unit, DAT_BUFF_EVASION) > 0)
         {
-            datCalcSetPackedBuffLevel(unit, 0x2, 0);
-            datCalcSetPackedBuffTurns(unit, 0x2, 0);
+            datCalcSetPackedBuffLevel(unit, DAT_BUFF_EVASION, 0);
+            datCalcSetPackedBuffTurns(unit, DAT_BUFF_EVASION, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0x2);
         }
-        if (datCalcGetPackedBuffLevel(unit, 0x3) > 0)
+        if (datCalcGetPackedBuffLevel(unit, DAT_BUFF_DEFENSE) > 0)
         {
-            datCalcSetPackedBuffLevel(unit, 0x3, 0);
-            datCalcSetPackedBuffTurns(unit, 0x3, 0);
+            datCalcSetPackedBuffLevel(unit, DAT_BUFF_DEFENSE, 0);
+            datCalcSetPackedBuffTurns(unit, DAT_BUFF_DEFENSE, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0x3);
         }
-        if (datCalcGetPackedBuffLevel(unit, 0x4) > 0)
+        if (datCalcGetPackedBuffLevel(unit, DAT_BUFF_HIT_RATE) > 0)
         {
-            datCalcSetPackedBuffLevel(unit, 0x4, 0);
-            datCalcSetPackedBuffTurns(unit, 0x4, 0);
+            datCalcSetPackedBuffLevel(unit, DAT_BUFF_HIT_RATE, 0);
+            datCalcSetPackedBuffTurns(unit, DAT_BUFF_HIT_RATE, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0x4);
         }
     }
-    if ((mask & 0x2000) != 0)
+    if ((mask & DAT_BUFFMASK_CLEAR_DEBUFFS) != 0)
     {
-        if (datCalcGetPackedBuffLevel(unit, 0x0) < 0)
+        if (datCalcGetPackedBuffLevel(unit, DAT_BUFF_PHYSICAL_ATTACK) < 0)
         {
-            datCalcSetPackedBuffLevel(unit, 0x0, 0);
-            datCalcSetPackedBuffTurns(unit, 0x0, 0);
+            datCalcSetPackedBuffLevel(unit, DAT_BUFF_PHYSICAL_ATTACK, 0);
+            datCalcSetPackedBuffTurns(unit, DAT_BUFF_PHYSICAL_ATTACK, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0x0);
         }
-        if (datCalcGetPackedBuffLevel(unit, 0x1) < 0)
+        if (datCalcGetPackedBuffLevel(unit, DAT_BUFF_MAGIC_ATTACK) < 0)
         {
-            datCalcSetPackedBuffLevel(unit, 0x1, 0);
-            datCalcSetPackedBuffTurns(unit, 0x1, 0);
+            datCalcSetPackedBuffLevel(unit, DAT_BUFF_MAGIC_ATTACK, 0);
+            datCalcSetPackedBuffTurns(unit, DAT_BUFF_MAGIC_ATTACK, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0x1);
         }
-        if (datCalcGetPackedBuffLevel(unit, 0x2) < 0)
+        if (datCalcGetPackedBuffLevel(unit, DAT_BUFF_EVASION) < 0)
         {
-            datCalcSetPackedBuffLevel(unit, 0x2, 0);
-            datCalcSetPackedBuffTurns(unit, 0x2, 0);
+            datCalcSetPackedBuffLevel(unit, DAT_BUFF_EVASION, 0);
+            datCalcSetPackedBuffTurns(unit, DAT_BUFF_EVASION, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0x2);
         }
-        if (datCalcGetPackedBuffLevel(unit, 0x3) < 0)
+        if (datCalcGetPackedBuffLevel(unit, DAT_BUFF_DEFENSE) < 0)
         {
-            datCalcSetPackedBuffLevel(unit, 0x3, 0);
-            datCalcSetPackedBuffTurns(unit, 0x3, 0);
+            datCalcSetPackedBuffLevel(unit, DAT_BUFF_DEFENSE, 0);
+            datCalcSetPackedBuffTurns(unit, DAT_BUFF_DEFENSE, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0x3);
         }
-        if (datCalcGetPackedBuffLevel(unit, 0x4) < 0)
+        if (datCalcGetPackedBuffLevel(unit, DAT_BUFF_HIT_RATE) < 0)
         {
-            datCalcSetPackedBuffLevel(unit, 0x4, 0);
-            datCalcSetPackedBuffTurns(unit, 0x4, 0);
+            datCalcSetPackedBuffLevel(unit, DAT_BUFF_HIT_RATE, 0);
+            datCalcSetPackedBuffTurns(unit, DAT_BUFF_HIT_RATE, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0x4);
         }
-        if (datCalcGetPackedBuffLevel(unit, 0xd) > 0)
+        if (datCalcGetPackedBuffLevel(unit, DAT_BUFF_FIRE_BREAK) > 0)
         {
-            datCalcSetPackedBuffLevel(unit, 0xd, 0);
-            datCalcSetPackedBuffTurns(unit, 0xd, 0);
+            datCalcSetPackedBuffLevel(unit, DAT_BUFF_FIRE_BREAK, 0);
+            datCalcSetPackedBuffTurns(unit, DAT_BUFF_FIRE_BREAK, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0xd);
         }
-        if (datCalcGetPackedBuffLevel(unit, 0xe) > 0)
+        if (datCalcGetPackedBuffLevel(unit, DAT_BUFF_ICE_BREAK) > 0)
         {
-            datCalcSetPackedBuffLevel(unit, 0xe, 0);
-            datCalcSetPackedBuffTurns(unit, 0xe, 0);
+            datCalcSetPackedBuffLevel(unit, DAT_BUFF_ICE_BREAK, 0);
+            datCalcSetPackedBuffTurns(unit, DAT_BUFF_ICE_BREAK, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0xe);
         }
-        if (datCalcGetPackedBuffLevel(unit, 0xf) > 0)
+        if (datCalcGetPackedBuffLevel(unit, DAT_BUFF_WIND_BREAK) > 0)
         {
-            datCalcSetPackedBuffLevel(unit, 0xf, 0);
-            datCalcSetPackedBuffTurns(unit, 0xf, 0);
+            datCalcSetPackedBuffLevel(unit, DAT_BUFF_WIND_BREAK, 0);
+            datCalcSetPackedBuffTurns(unit, DAT_BUFF_WIND_BREAK, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0xf);
         }
-        if (datCalcGetPackedBuffLevel(unit, 0x10) > 0)
+        if (datCalcGetPackedBuffLevel(unit, DAT_BUFF_ELEC_BREAK) > 0)
         {
-            datCalcSetPackedBuffLevel(unit, 0x10, 0);
-            datCalcSetPackedBuffTurns(unit, 0x10, 0);
+            datCalcSetPackedBuffLevel(unit, DAT_BUFF_ELEC_BREAK, 0);
+            datCalcSetPackedBuffTurns(unit, DAT_BUFF_ELEC_BREAK, 0);
             unit->buffFlags = unit->buffFlags & ~(1 << 0x10);
         }
     }
-    if ((mask & 0x4000) != 0)
+    if ((mask & DAT_BUFFMASK_CRITICAL_UP) != 0)
     {
-        datCalcAddBuffLevel(unit, 0x5, delta);
+        datCalcAddBuffLevel(unit, DAT_BUFF_CRITICAL_UP, delta);
     }
-    if ((mask & 0x8000) != 0)
+    if ((mask & DAT_BUFFMASK_CRITICAL_WAY_UP) != 0)
     {
-        datCalcAddBuffLevel(unit, 0x6, delta);
+        datCalcAddBuffLevel(unit, DAT_BUFF_CRITICAL_WAY_UP, delta);
     }
-    if ((mask & 0x10000) != 0)
+    if ((mask & DAT_BUFFMASK_TETRAKARN) != 0)
     {
-        datCalcAddBuffLevel(unit, 0x11, delta);
+        datCalcAddBuffLevel(unit, DAT_BUFF_TETRAKARN, delta);
     }
-    if ((mask & 0x20000) != 0)
+    if ((mask & DAT_BUFFMASK_MAKARAKARN) != 0)
     {
-        datCalcAddBuffLevel(unit, 0x12, delta);
+        datCalcAddBuffLevel(unit, DAT_BUFF_MAKARAKARN, delta);
     }
-    if ((mask & 0x40000) != 0)
+    if ((mask & DAT_BUFFMASK_FIRE_BREAK) != 0)
     {
-        datCalcAddBuffLevel(unit, 0xd, delta);
+        datCalcAddBuffLevel(unit, DAT_BUFF_FIRE_BREAK, delta);
     }
-    if ((mask & 0x80000) != 0)
+    if ((mask & DAT_BUFFMASK_ICE_BREAK) != 0)
     {
-        datCalcAddBuffLevel(unit, 0xe, delta);
+        datCalcAddBuffLevel(unit, DAT_BUFF_ICE_BREAK, delta);
     }
-    if ((mask & 0x100000) != 0)
+    if ((mask & DAT_BUFFMASK_WIND_BREAK) != 0)
     {
-        datCalcAddBuffLevel(unit, 0xf, delta);
+        datCalcAddBuffLevel(unit, DAT_BUFF_WIND_BREAK, delta);
     }
-    if ((mask & 0x200000) != 0)
+    if ((mask & DAT_BUFFMASK_ELEC_BREAK) != 0)
     {
-        datCalcAddBuffLevel(unit, 0x10, delta);
+        datCalcAddBuffLevel(unit, DAT_BUFF_ELEC_BREAK, delta);
     }
-    if ((mask & 0x400000) != 0)
+    if ((mask & DAT_BUFFMASK_AILMENT_RATE_UP) != 0)
     {
-        datCalcAddBuffLevel(unit, 0x7, delta);
+        datCalcAddBuffLevel(unit, DAT_BUFF_AILMENT_RATE_UP, delta);
     }
-    if ((mask & 0x800000) != 0)
+    if ((mask & DAT_BUFFMASK_INFINITY) != 0)
     {
-        datCalcAddBuffLevel(unit, 0x8, delta);
+        datCalcAddBuffLevel(unit, DAT_BUFF_INFINITY, delta);
     }
-    if ((mask & 0x1000000) != 0)
+    if ((mask & DAT_BUFFMASK_VALHALLA) != 0)
     {
-        datCalcAddBuffLevel(unit, 0x9, delta);
+        datCalcAddBuffLevel(unit, DAT_BUFF_VALHALLA, delta);
     }
-    if ((mask & 0x2000000) != 0)
+    if ((mask & DAT_BUFFMASK_CADENZA) != 0)
     {
-        datCalcAddBuffLevel(unit, 0xa, delta);
+        datCalcAddBuffLevel(unit, DAT_BUFF_CADENZA, delta);
     }
-    if ((mask & 0x4000000) != 0)
+    if ((mask & DAT_BUFFMASK_MOONLESS_GOWN) != 0)
     {
-        datCalcAddBuffLevel(unit, 0xb, delta);
+        datCalcAddBuffLevel(unit, DAT_BUFF_MOONLESS_GOWN, delta);
     }
 }
 
@@ -1571,14 +1575,14 @@ s8 datCalcFindExpiredBuff(DatUnit* unit)
             active = result;
         }
         level = datCalcGetBuffTurns(unit, index);
-        if (active != 0 && index != 0xb) {
+        if (active != 0 && index != DAT_BUFF_MOONLESS_GOWN) {
             switch (index) {
-            case 8:
+            case DAT_BUFF_INFINITY:
                 if (level > 0) {
                     return (s8)index;
                 }
                 break;
-            case 9:
+            case DAT_BUFF_VALHALLA:
                 if (level > 0) {
                     return (s8)index;
                 }
@@ -1857,14 +1861,14 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
         switch (gBtlSkillTable[skillId].damageClass)
         {
         case BTL_SKILL_DAMAGE_PHYSICAL:
-            attack = datCalcGetBuffMultiplier(source, 0, skillId);
-            defense = datCalcGetBuffMultiplier(target, 3, skillId);
-            source->buffClearFlags |= 0x80000;
+            attack = datCalcGetBuffMultiplier(source, DAT_BUFF_PHYSICAL_ATTACK, skillId);
+            defense = datCalcGetBuffMultiplier(target, DAT_BUFF_DEFENSE, skillId);
+            source->buffClearFlags |= DAT_BUFF_BIT(DAT_BUFF_POWER_CHARGE);
             break;
         case BTL_SKILL_DAMAGE_MAGIC:
-            attack = datCalcGetBuffMultiplier(source, 1, skillId);
-            defense = datCalcGetBuffMultiplier(target, 3, skillId);
-            source->buffClearFlags |= 0x100000;
+            attack = datCalcGetBuffMultiplier(source, DAT_BUFF_MAGIC_ATTACK, skillId);
+            defense = datCalcGetBuffMultiplier(target, DAT_BUFF_DEFENSE, skillId);
+            source->buffClearFlags |= DAT_BUFF_BIT(DAT_BUFF_MIND_CHARGE);
             break;
         default:
             K_Assert(__FILE__, 0x7a8);
@@ -1873,7 +1877,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
         element = (s16)rawElement;
         switch (element)
         {
-        case 3:
+        case ELEMENT_FIRE:
             if (datCalcHasSkill(source, SKILL_FIRE_BOOST) || (datCalcUnitCountEquipmentWithEffect(source, EQUIP_EFFECT_FIRE_BOOST) & 0xffff))
             {
                 passive *= 1.25f;
@@ -1883,7 +1887,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
                 passive *= 1.5f;
             }
             break;
-        case 4:
+        case ELEMENT_ICE:
             if (datCalcHasSkill(source, SKILL_ICE_BOOST) || (datCalcUnitCountEquipmentWithEffect(source, EQUIP_EFFECT_ICE_BOOST) & 0xffff))
             {
                 passive *= 1.25f;
@@ -1893,7 +1897,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
                 passive *= 1.5f;
             }
             break;
-        case 5:
+        case ELEMENT_ELEC:
             if (datCalcHasSkill(source, SKILL_ELEC_BOOST) || (datCalcUnitCountEquipmentWithEffect(source, EQUIP_EFFECT_ELEC_BOOST) & 0xffff))
             {
                 passive *= 1.25f;
@@ -1903,7 +1907,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
                 passive *= 1.5f;
             }
             break;
-        case 6:
+        case ELEMENT_WIND:
             if (datCalcHasSkill(source, SKILL_WIND_BOOST) || (datCalcUnitCountEquipmentWithEffect(source, EQUIP_EFFECT_WIND_BOOST) & 0xffff))
             {
                 passive *= 1.25f;
@@ -1919,7 +1923,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
             source->passiveTrigger = 0x121f;
             passive *= 2.0f;
         }
-        if (datCalcIsWeaponSkill(skillId) && !(source->flags & 4))
+        if (datCalcIsWeaponSkill(skillId) && !(source->flags & UNIT_FLAG_ENEMY))
         {
             switch (datCalcGetHeldWeaponType(source) & 0xff)
             {
@@ -1995,7 +1999,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
         }
         if (hitKind == BTL_HIT_KIND_CRITICAL)
         {
-            if (!(source->flags & 4))
+            if (!(source->flags & UNIT_FLAG_ENEMY))
             {
                 datGetFlag(FLG_DIFFICULTY_HARD);
                 attack *= 1.8f;
@@ -2035,7 +2039,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
             datGetScenarioMode();
             status *= 0.5f;
         }
-        if (source->flags & 4)
+        if (source->flags & UNIT_FLAG_ENEMY)
         {
             K_ASSERT(source->id < 0x150, 0x853);
             if (gBtlEnemyDataTable[source->id].flags & 0x20)
@@ -2061,7 +2065,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
         }
         switch (gBtlSkillTable[skillId].specialRule)
         {
-        case 2:
+        case BTL_SKILL_RULE_GETSU_EI:
         {
             u16 phase;
 
@@ -2070,7 +2074,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
             attack *= (f32)gDatGetsuEiPhasePowerRates[phase] / 100.0f;
             break;
         }
-        case 3:
+        case BTL_SKILL_RULE_ZAN_EI:
         {
             u16 phase;
 
@@ -2079,7 +2083,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
             attack *= (f32)gDatZanEiPhasePowerRates[phase] / 100.0f;
             break;
         }
-        case 4:
+        case BTL_SKILL_RULE_VORPAL_BLADE:
         {
             u16 condition;
 
@@ -2094,7 +2098,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
             }
             break;
         }
-        case 5:
+        case BTL_SKILL_RULE_WEARY_THRUST:
         {
             u16 condition;
 
@@ -2113,20 +2117,20 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
             }
             break;
         }
-        case 7:
+        case BTL_SKILL_RULE_HEARTBREAKER:
             if (datCalcChkBadStatus(target, UNIT_BADSTATUS_CHARM))
             {
                 attack *= 2.0f;
             }
             break;
-        case 8:
+        case BTL_SKILL_RULE_CRUEL_ATTACK:
             if (datCalcChkBadStatus(target, UNIT_BADSTATUS_DOWN))
             {
                 attack *= 2.0f;
             }
             break;
         }
-        if (datCalcIsWeaponSkill(skillId) && (target->flags & 4) && !(source->flags & 4))
+        if (datCalcIsWeaponSkill(skillId) && (target->flags & UNIT_FLAG_ENEMY) && !(source->flags & UNIT_FLAG_ENEMY))
         {
             K_ASSERT(target->id < 0x150, 0x89b);
             switch (gBtlEnemyDataTable[target->id].arcana)
@@ -2315,13 +2319,13 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
                 break;
             }
         }
-        if (!(target->flags & 4))
+        if (!(target->flags & UNIT_FLAG_ENEMY))
         {
             switch (element)
             {
-            case 0:
-            case 1:
-            case 2:
+            case ELEMENT_SLASH:
+            case ELEMENT_STRIKE:
+            case ELEMENT_PIERCE:
                 if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_PHYS_LOW))
                 {
                     attack *= 0.9f;
@@ -2338,10 +2342,10 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
             }
             switch (element)
             {
-            case 3:
-            case 4:
-            case 5:
-            case 6:
+            case ELEMENT_FIRE:
+            case ELEMENT_ICE:
+            case ELEMENT_ELEC:
+            case ELEMENT_WIND:
                 if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_MAGIC_LOW))
                 {
                     attack *= 0.9f;
@@ -2358,7 +2362,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
             }
             switch (element)
             {
-            case 0:
+            case ELEMENT_SLASH:
                 if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_SLASH_LOW))
                 {
                     attack *= 0.9f;
@@ -2372,7 +2376,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
                     attack *= 0.7f;
                 }
                 break;
-            case 1:
+            case ELEMENT_STRIKE:
                 if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_STRIKE_LOW))
                 {
                     attack *= 0.9f;
@@ -2386,7 +2390,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
                     attack *= 0.7f;
                 }
                 break;
-            case 2:
+            case ELEMENT_PIERCE:
                 if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_PIERCE_LOW))
                 {
                     attack *= 0.9f;
@@ -2400,7 +2404,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
                     attack *= 0.7f;
                 }
                 break;
-            case 3:
+            case ELEMENT_FIRE:
                 if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_FIRE_LOW))
                 {
                     attack *= 0.9f;
@@ -2414,7 +2418,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
                     attack *= 0.7f;
                 }
                 break;
-            case 4:
+            case ELEMENT_ICE:
                 if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_ICE_LOW))
                 {
                     attack *= 0.9f;
@@ -2428,7 +2432,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
                     attack *= 0.7f;
                 }
                 break;
-            case 5:
+            case ELEMENT_ELEC:
                 if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_ELEC_LOW))
                 {
                     attack *= 0.9f;
@@ -2442,7 +2446,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
                     attack *= 0.7f;
                 }
                 break;
-            case 6:
+            case ELEMENT_WIND:
                 if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_RESIST_WIND_LOW))
                 {
                     attack *= 0.9f;
@@ -2577,7 +2581,7 @@ u32 datCalcRollBadStatus(u16 skillId, DatUnit* source, DatUnit* target)
     {
         switch (gBtlSkillTable[skillId].specialRule)
         {
-        case 1:
+        case BTL_SKILL_RULE_GHASTLY_WAIL:
             if (datCalcChkBadStatus(target, UNIT_BADSTATUS_FEAR))
             {
                 return statuses;
@@ -2588,13 +2592,13 @@ u32 datCalcRollBadStatus(u16 skillId, DatUnit* source, DatUnit* target)
         resistance = datCalcGetUnitAffinity(target, element);
         switch ((s16)element)
         {
-        case 4:
+        case ELEMENT_ICE:
             if (datCalcHasSkill(target, SKILL_NULL_FREEZE))
             {
                 resistance |= 0x1000000;
             }
             break;
-        case 5:
+        case ELEMENT_ELEC:
             if (datCalcHasSkill(target, SKILL_NULL_SHOCK))
             {
                 resistance |= 0x1000000;
@@ -2611,7 +2615,7 @@ u32 datCalcRollBadStatus(u16 skillId, DatUnit* source, DatUnit* target)
             {
                 return 0;
             }
-            if (target->flags & 0x10)
+            if (target->flags & UNIT_FLAG_NO_KNOCKDOWN)
             {
                 return 0;
             }
@@ -2626,7 +2630,7 @@ u32 datCalcRollBadStatus(u16 skillId, DatUnit* source, DatUnit* target)
             {
                 multiplier *= datCalcFlagClear(FLG_DIFFICULTY_HARD) ? 2.0f : 2.5f;
             }
-            if (datCalcGetPackedBuffLevel(target, 7) > 0)
+            if (datCalcGetPackedBuffLevel(target, DAT_BUFF_AILMENT_RATE_UP) > 0)
             {
                 multiplier *= 1.5f;
             }
@@ -2634,49 +2638,49 @@ u32 datCalcRollBadStatus(u16 skillId, DatUnit* source, DatUnit* target)
         element = datCalcGetSkillAttribute(source, skillId);
         switch (element)
         {
-        case 10:
+        case ELEMENT_CHARM:
             if (datCalcHasSkill(source, SKILL_CHARM_BOOST))
             {
                 multiplier *= 1.25f;
             }
             break;
-        case 11:
+        case ELEMENT_POISON:
             if (datCalcHasSkill(source, SKILL_POISON_BOOST))
             {
                 multiplier *= 1.25f;
             }
             break;
-        case 12:
+        case ELEMENT_DISTRESS:
             if (datCalcHasSkill(source, SKILL_DISTRESS_BOOST))
             {
                 multiplier *= 1.25f;
             }
             break;
-        case 13:
+        case ELEMENT_PANIC:
             if (datCalcHasSkill(source, SKILL_PANIC_BOOST))
             {
                 multiplier *= 1.25f;
             }
             break;
-        case 14:
+        case ELEMENT_FEAR:
             if (datCalcHasSkill(source, SKILL_FEAR_BOOST))
             {
                 multiplier *= 1.25f;
             }
             break;
-        case 15:
+        case ELEMENT_RAGE:
             if (datCalcHasSkill(source, SKILL_RAGE_BOOST))
             {
                 multiplier *= 1.25f;
             }
             break;
-        case 8:
+        case ELEMENT_LIGHT:
             if (datCalcHasSkill(source, SKILL_HAMA_BOOST))
             {
                 multiplier *= 1.25f;
             }
             break;
-        case 9:
+        case ELEMENT_DARK:
             if (datCalcHasSkill(source, SKILL_MUDO_BOOST))
             {
                 multiplier *= 1.25f;
@@ -2760,48 +2764,48 @@ u32 datCalcRollInflictedBadStatus(u16 skillId, DatUnit* attackerUnit, DatUnit* t
             }
             switch (effect)
             {
-            case 0x31:
+            case EQUIP_EFFECT_INFLICT_CHARM_LOW:
                 return datCalcRollBadStatus(SKILL_CHARM_LOW, attackerUnit, targetUnit);
-            case 0x32:
+            case EQUIP_EFFECT_INFLICT_CHARM_MED:
                 return datCalcRollBadStatus(SKILL_CHARM_MED, attackerUnit, targetUnit);
-            case 0x33:
+            case EQUIP_EFFECT_INFLICT_CHARM_HIGH:
                 return datCalcRollBadStatus(SKILL_CHARM_HIGH, attackerUnit, targetUnit);
-            case 0x34:
+            case EQUIP_EFFECT_INFLICT_DISTRESS_LOW:
                 return datCalcRollBadStatus(SKILL_DISTRESS_LOW, attackerUnit, targetUnit);
-            case 0x35:
+            case EQUIP_EFFECT_INFLICT_DISTRESS_MED:
                 return datCalcRollBadStatus(SKILL_DISTRESS_MED, attackerUnit, targetUnit);
-            case 0x36:
+            case EQUIP_EFFECT_INFLICT_DISTRESS_HIGH:
                 return datCalcRollBadStatus(SKILL_DISTRESS_HIGH, attackerUnit, targetUnit);
-            case 0x37:
+            case EQUIP_EFFECT_INFLICT_PANIC_LOW:
                 return datCalcRollBadStatus(SKILL_PANIC_LOW, attackerUnit, targetUnit);
-            case 0x38:
+            case EQUIP_EFFECT_INFLICT_PANIC_MED:
                 return datCalcRollBadStatus(SKILL_PANIC_MED, attackerUnit, targetUnit);
-            case 0x39:
+            case EQUIP_EFFECT_INFLICT_PANIC_HIGH:
                 return datCalcRollBadStatus(SKILL_PANIC_HIGH, attackerUnit, targetUnit);
-            case 0x3a:
+            case EQUIP_EFFECT_INFLICT_FEAR_LOW:
                 return datCalcRollBadStatus(SKILL_FEAR_LOW, attackerUnit, targetUnit);
-            case 0x3b:
+            case EQUIP_EFFECT_INFLICT_FEAR_MED:
                 return datCalcRollBadStatus(SKILL_FEAR_MED, attackerUnit, targetUnit);
-            case 0x3c:
+            case EQUIP_EFFECT_INFLICT_FEAR_HIGH:
                 return datCalcRollBadStatus(SKILL_FEAR_HIGH, attackerUnit, targetUnit);
-            case 0x3d:
+            case EQUIP_EFFECT_INFLICT_RAGE_LOW:
                 return datCalcRollBadStatus(SKILL_RAGE_LOW, attackerUnit, targetUnit);
-            case 0x3e:
+            case EQUIP_EFFECT_INFLICT_RAGE_MED:
                 return datCalcRollBadStatus(SKILL_RAGE_MED, attackerUnit, targetUnit);
-            case 0x3f:
+            case EQUIP_EFFECT_INFLICT_RAGE_HIGH:
                 return datCalcRollBadStatus(SKILL_RAGE_HIGH, attackerUnit, targetUnit);
-            case 0x40:
+            case EQUIP_EFFECT_INFLICT_POISON_LOW:
                 return datCalcRollBadStatus(SKILL_POISON_LOW, attackerUnit, targetUnit);
-            case 0x41:
-                return datCalcRollBadStatus(0xb0, attackerUnit, targetUnit);
-            case 0x42:
-                return datCalcRollBadStatus(0xb1, attackerUnit, targetUnit);
-            case 0xaa:
-                return datCalcRollBadStatus(0xb2, attackerUnit, targetUnit);
-            case 0xab:
-                return datCalcRollBadStatus(0xb3, attackerUnit, targetUnit);
-            case 0xac:
-                return datCalcRollBadStatus(0xb4, attackerUnit, targetUnit);
+            case EQUIP_EFFECT_INFLICT_POISON_MED:
+                return datCalcRollBadStatus(SKILL_POISON_MED, attackerUnit, targetUnit);
+            case EQUIP_EFFECT_INFLICT_POISON_HIGH:
+                return datCalcRollBadStatus(SKILL_POISON_HIGH, attackerUnit, targetUnit);
+            case EQUIP_EFFECT_INFLICT_ALL_LOW:
+                return datCalcRollBadStatus(SKILL_INFLICT_ALL_LOW, attackerUnit, targetUnit);
+            case EQUIP_EFFECT_INFLICT_ALL_MED:
+                return datCalcRollBadStatus(SKILL_INFLICT_ALL_MED, attackerUnit, targetUnit);
+            case EQUIP_EFFECT_INFLICT_ALL_HIGH:
+                return datCalcRollBadStatus(SKILL_INFLICT_ALL_HIGH, attackerUnit, targetUnit);
             }
         }
         return 0;
@@ -2868,8 +2872,8 @@ u32 datCalcApplySkillOutsideBattle(u16 skillId, DatUnit* user, DatUnit* target, 
     if (user != NULL && target != NULL)
     {
         targetUnit = target;
-        firstHit = datCalcCalcDamage(skillId, user, target, 1, 1, 1, extra, 1);
-        secondHit = datCalcCalcDamage(skillId, user, target, 1, 1, 1, extra, 2);
+        firstHit = datCalcCalcDamage(skillId, user, target, 1, 1, 1, extra, DAT_DAMAGE_CHANNEL_HP);
+        secondHit = datCalcCalcDamage(skillId, user, target, 1, 1, 1, extra, DAT_DAMAGE_CHANNEL_SP);
         thirdHit = datCalcRollInflictedBadStatus(skillId, user, target, 1, 1, 0);
         specialFlags = datCalcRollCureBadStatus(skillId, user, target, 1, 0, 0);
         if (firstHit == 0 && secondHit == 0 && thirdHit == 0 && specialFlags == 0)
@@ -2927,8 +2931,8 @@ u32 datCalcWouldSkillHaveEffect(u16 skillId, DatUnit* user, DatUnit* target, u32
         userUnit = user;
         targetUnit = target;
 
-        firstHit = datCalcCalcDamage(skillId, user, target, 1, 1, 1, extra, 1);
-        secondHit = datCalcCalcDamage(skillId, user, target, 1, 1, 1, extra, 2);
+        firstHit = datCalcCalcDamage(skillId, user, target, 1, 1, 1, extra, DAT_DAMAGE_CHANNEL_HP);
+        secondHit = datCalcCalcDamage(skillId, user, target, 1, 1, 1, extra, DAT_DAMAGE_CHANNEL_SP);
         thirdHit = datCalcRollInflictedBadStatus(skillId, user, target, 1, 1, 0);
         specialFlags = datCalcRollCureBadStatus(skillId, user, target, 1, 0, 0);
 
@@ -2937,7 +2941,7 @@ u32 datCalcWouldSkillHaveEffect(u16 skillId, DatUnit* user, DatUnit* target, u32
         locked = datCalcChkBadStatus(targetUnit, UNIT_BADSTATUS_DEAD);
         if (firstHit == 0 && secondHit == 0 && thirdHit == 0 && specialFlags == 0)
         {
-            result |= 0xffff;
+            result |= DAT_NOEFFECT_ALL;
         }
         if (specialFlags != 0)
         {
@@ -3012,11 +3016,11 @@ u32 datCalcPreviewSkillEffect(u16 skillId, DatUnit* attacker, DatUnit* target, u
   }
   if (attacker != NULL && target != NULL) {
     if (outPhys != NULL) {
-      result = datCalcCalcDamage(skillId, attacker, target, 1, 1, 1, mode, 1);
+      result = datCalcCalcDamage(skillId, attacker, target, 1, 1, 1, mode, DAT_DAMAGE_CHANNEL_HP);
       *outPhys = result;
     }
     if (outMagic != NULL) {
-      result = datCalcCalcDamage(skillId, attacker, target, 1, 1, 1, mode, 2);
+      result = datCalcCalcDamage(skillId, attacker, target, 1, 1, 1, mode, DAT_DAMAGE_CHANNEL_SP);
       *outMagic = result;
     }
     if (outSpecial != NULL) {
@@ -3048,22 +3052,22 @@ u32 datCalcUnpackAffinity(u16 applyHardMode, u16 packedWord)
   lowScaled = (lowScaled & 0xffff00ff) * 5;
   result = highBits | lowScaled;
   if ((result & 0xffff) == 0) {
-    if ((result & 0x8000000) != 0) {
+    if ((result & AFFINITY_WEAK) != 0) {
       enabled = datGetFlag(FLG_DIFFICULTY_HARD);
       if (enabled == 0) {
-        result = result | 0x7d;
+        result = result | AFFINITY_RATE_WEAK;
       } else {
         if (applyHardMode == 0) {
-          highBits = 0x7d;
+          highBits = AFFINITY_RATE_WEAK;
         } else {
-          highBits = 0x96;
+          highBits = AFFINITY_RATE_WEAK_HARD;
         }
         result = result | highBits;
       }
-    } else if ((result & 0x27000000) != 0) {
-      result = result | 100;
-    } else if ((result & 0x10000000) != 0) {
-      result = result | 0x32;
+    } else if ((result & (AFFINITY_NULL | AFFINITY_REPEL | AFFINITY_ABSORB | AFFINITY_UNK_29)) != 0) {
+      result = result | AFFINITY_RATE_NEUTRAL;
+    } else if ((result & AFFINITY_RESIST) != 0) {
+      result = result | AFFINITY_RATE_RESIST;
     }
   }
   return result;
@@ -3109,7 +3113,7 @@ u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex)
     }
     K_ASSERT(unit != NULL, 0xd2b);
     K_ASSERT(element < ELEMENT_COUNT && element >= 0, 0xd2c);
-    if (!(unit->flags & 4))
+    if (!(unit->flags & UNIT_FLAG_ENEMY))
     {
         affinity = datPersonaGetAffinityByPcId(unit->id, (u16)elementIndex);
     }
@@ -3126,20 +3130,20 @@ u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex)
             {
                 if (datGetFlag(FLG_DIFFICULTY_HARD) == 0)
                 {
-                    affinity |= 0x7d;
+                    affinity |= AFFINITY_RATE_WEAK;
                 }
                 else
                 {
-                    affinity |= 0x96;
+                    affinity |= AFFINITY_RATE_WEAK_HARD;
                 }
             }
             else if (affinity & (AFFINITY_NULL | AFFINITY_REPEL | AFFINITY_ABSORB | AFFINITY_UNK_29))
             {
-                affinity |= 0x64;
+                affinity |= AFFINITY_RATE_NEUTRAL;
             }
             else if (affinity & AFFINITY_RESIST)
             {
-                affinity |= 0x32;
+                affinity |= AFFINITY_RATE_RESIST;
             }
         }
     }
@@ -3171,19 +3175,19 @@ u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex)
         case ELEMENT_SLASH:
             if (datCalcHasSkill(unit, SKILL_RESIST_SLASH))
             {
-                passiveFlags |= 0x10000000;
+                passiveFlags |= AFFINITY_RESIST;
             }
             if (datCalcHasSkill(unit, SKILL_NULL_SLASH))
             {
-                passiveFlags |= 0x1000000;
+                passiveFlags |= AFFINITY_NULL;
             }
             if (datCalcHasSkill(unit, SKILL_REPEL_SLASH))
             {
-                passiveFlags |= 0x2000000;
+                passiveFlags |= AFFINITY_REPEL;
             }
             if (datCalcHasSkill(unit, SKILL_ABSORB_SLASH))
             {
-                passiveFlags |= 0x4000000;
+                passiveFlags |= AFFINITY_ABSORB;
             }
             if (datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_SLASH_LOW) || datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_SLASH_MED) || datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_SLASH_HIGH))
             {
@@ -3193,19 +3197,19 @@ u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex)
         case ELEMENT_STRIKE:
             if (datCalcHasSkill(unit, SKILL_RESIST_STRIKE))
             {
-                passiveFlags |= 0x10000000;
+                passiveFlags |= AFFINITY_RESIST;
             }
             if (datCalcHasSkill(unit, SKILL_NULL_STRIKE))
             {
-                passiveFlags |= 0x1000000;
+                passiveFlags |= AFFINITY_NULL;
             }
             if (datCalcHasSkill(unit, SKILL_REPEL_STRIKE))
             {
-                passiveFlags |= 0x2000000;
+                passiveFlags |= AFFINITY_REPEL;
             }
             if (datCalcHasSkill(unit, SKILL_ABSORB_STRIKE))
             {
-                passiveFlags |= 0x4000000;
+                passiveFlags |= AFFINITY_ABSORB;
             }
             if (datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_STRIKE_LOW) || datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_STRIKE_MED) || datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_STRIKE_HIGH))
             {
@@ -3215,19 +3219,19 @@ u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex)
         case ELEMENT_PIERCE:
             if (datCalcHasSkill(unit, SKILL_RESIST_PIERCE))
             {
-                passiveFlags |= 0x10000000;
+                passiveFlags |= AFFINITY_RESIST;
             }
             if (datCalcHasSkill(unit, SKILL_NULL_PIERCE))
             {
-                passiveFlags |= 0x1000000;
+                passiveFlags |= AFFINITY_NULL;
             }
             if (datCalcHasSkill(unit, SKILL_REPEL_PIERCE))
             {
-                passiveFlags |= 0x2000000;
+                passiveFlags |= AFFINITY_REPEL;
             }
             if (datCalcHasSkill(unit, SKILL_ABSORB_PIERCE))
             {
-                passiveFlags |= 0x4000000;
+                passiveFlags |= AFFINITY_ABSORB;
             }
             if (datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_PIERCE_LOW) || datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_PIERCE_MED) || datCalcUnitHasEquipmentEffect(unit, EQUIP_EFFECT_RESIST_PIERCE_HIGH))
             {
@@ -3237,21 +3241,21 @@ u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex)
         case ELEMENT_FIRE:
             if (datCalcHasSkill(unit, SKILL_RESIST_FIRE))
             {
-                passiveFlags |= 0x10000000;
+                passiveFlags |= AFFINITY_RESIST;
             }
             if (datCalcHasSkill(unit, SKILL_NULL_FIRE))
             {
-                passiveFlags |= 0x1000000;
+                passiveFlags |= AFFINITY_NULL;
             }
             if (datCalcHasSkill(unit, SKILL_REPEL_FIRE))
             {
-                passiveFlags |= 0x2000000;
+                passiveFlags |= AFFINITY_REPEL;
             }
             if (datCalcHasSkill(unit, SKILL_ABSORB_FIRE))
             {
-                passiveFlags |= 0x4000000;
+                passiveFlags |= AFFINITY_ABSORB;
             }
-            if (datCalcGetPackedBuffLevel(unit, 0xd) > 0)
+            if (datCalcGetPackedBuffLevel(unit, DAT_BUFF_FIRE_BREAK) > 0)
             {
                 resist = 1;
             }
@@ -3263,21 +3267,21 @@ u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex)
         case ELEMENT_ICE:
             if (datCalcHasSkill(unit, SKILL_RESIST_ICE))
             {
-                passiveFlags |= 0x10000000;
+                passiveFlags |= AFFINITY_RESIST;
             }
             if (datCalcHasSkill(unit, SKILL_NULL_ICE))
             {
-                passiveFlags |= 0x1000000;
+                passiveFlags |= AFFINITY_NULL;
             }
             if (datCalcHasSkill(unit, SKILL_REPEL_ICE))
             {
-                passiveFlags |= 0x2000000;
+                passiveFlags |= AFFINITY_REPEL;
             }
             if (datCalcHasSkill(unit, SKILL_ABSORB_ICE))
             {
-                passiveFlags |= 0x4000000;
+                passiveFlags |= AFFINITY_ABSORB;
             }
-            if (datCalcGetPackedBuffLevel(unit, 0xe) > 0)
+            if (datCalcGetPackedBuffLevel(unit, DAT_BUFF_ICE_BREAK) > 0)
             {
                 resist = 1;
             }
@@ -3289,21 +3293,21 @@ u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex)
         case ELEMENT_ELEC:
             if (datCalcHasSkill(unit, SKILL_RESIST_ELEC))
             {
-                passiveFlags |= 0x10000000;
+                passiveFlags |= AFFINITY_RESIST;
             }
             if (datCalcHasSkill(unit, SKILL_NULL_ELEC))
             {
-                passiveFlags |= 0x1000000;
+                passiveFlags |= AFFINITY_NULL;
             }
             if (datCalcHasSkill(unit, SKILL_REPEL_ELEC))
             {
-                passiveFlags |= 0x2000000;
+                passiveFlags |= AFFINITY_REPEL;
             }
             if (datCalcHasSkill(unit, SKILL_ABSORB_ELEC))
             {
-                passiveFlags |= 0x4000000;
+                passiveFlags |= AFFINITY_ABSORB;
             }
-            if (datCalcGetPackedBuffLevel(unit, 0x10) > 0)
+            if (datCalcGetPackedBuffLevel(unit, DAT_BUFF_ELEC_BREAK) > 0)
             {
                 resist = 1;
             }
@@ -3315,21 +3319,21 @@ u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex)
         case ELEMENT_WIND:
             if (datCalcHasSkill(unit, SKILL_RESIST_WIND))
             {
-                passiveFlags |= 0x10000000;
+                passiveFlags |= AFFINITY_RESIST;
             }
             if (datCalcHasSkill(unit, SKILL_NULL_WIND))
             {
-                passiveFlags |= 0x1000000;
+                passiveFlags |= AFFINITY_NULL;
             }
             if (datCalcHasSkill(unit, SKILL_REPEL_WIND))
             {
-                passiveFlags |= 0x2000000;
+                passiveFlags |= AFFINITY_REPEL;
             }
             if (datCalcHasSkill(unit, SKILL_ABSORB_WIND))
             {
-                passiveFlags |= 0x4000000;
+                passiveFlags |= AFFINITY_ABSORB;
             }
-            if (datCalcGetPackedBuffLevel(unit, 0xf) > 0)
+            if (datCalcGetPackedBuffLevel(unit, DAT_BUFF_WIND_BREAK) > 0)
             {
                 resist = 1;
             }
@@ -3341,142 +3345,142 @@ u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex)
         case ELEMENT_LIGHT:
             if (datCalcHasSkill(unit, SKILL_RESIST_LIGHT))
             {
-                passiveFlags |= 0x10000000;
+                passiveFlags |= AFFINITY_RESIST;
             }
             if (datCalcHasSkill(unit, SKILL_NULL_LIGHT))
             {
-                passiveFlags |= 0x1000000;
+                passiveFlags |= AFFINITY_NULL;
             }
             if (datCalcHasSkill(unit, SKILL_REPEL_LIGHT))
             {
-                passiveFlags |= 0x2000000;
+                passiveFlags |= AFFINITY_REPEL;
             }
             break;
         case ELEMENT_DARK:
             if (datCalcHasSkill(unit, SKILL_RESIST_DARK))
             {
-                passiveFlags |= 0x10000000;
+                passiveFlags |= AFFINITY_RESIST;
             }
             if (datCalcHasSkill(unit, SKILL_NULL_DARK))
             {
-                passiveFlags |= 0x1000000;
+                passiveFlags |= AFFINITY_NULL;
             }
             if (datCalcHasSkill(unit, SKILL_REPEL_DARK))
             {
-                passiveFlags |= 0x2000000;
+                passiveFlags |= AFFINITY_REPEL;
             }
             break;
         case ELEMENT_CHARM:
             if (datCalcHasSkill(unit, SKILL_RESIST_CHARM) || (datCalcUnitCountEquipmentWithEffect(unit, EQUIP_EFFECT_RESIST_CHARM) & 0xffff))
             {
-                passiveFlags |= 0x10000000;
+                passiveFlags |= AFFINITY_RESIST;
             }
             if (datCalcHasSkill(unit, SKILL_NULL_CHARM))
             {
-                passiveFlags |= 0x1000000;
+                passiveFlags |= AFFINITY_NULL;
             }
             if (datCalcHasSkill(unit, SKILL_UNSHAKEN_WILL))
             {
-                passiveFlags |= 0x1000000;
+                passiveFlags |= AFFINITY_NULL;
             }
             break;
         case ELEMENT_POISON:
             if (datCalcHasSkill(unit, SKILL_RESIST_POISON) || (datCalcUnitCountEquipmentWithEffect(unit, EQUIP_EFFECT_RESIST_POISON) & 0xffff))
             {
-                passiveFlags |= 0x10000000;
+                passiveFlags |= AFFINITY_RESIST;
             }
             if (datCalcHasSkill(unit, SKILL_NULL_POISON))
             {
-                passiveFlags |= 0x1000000;
+                passiveFlags |= AFFINITY_NULL;
             }
             break;
         case ELEMENT_DISTRESS:
             if (datCalcHasSkill(unit, SKILL_RESIST_DISTRESS) || (datCalcUnitCountEquipmentWithEffect(unit, EQUIP_EFFECT_RESIST_DISTRESS) & 0xffff))
             {
-                passiveFlags |= 0x10000000;
+                passiveFlags |= AFFINITY_RESIST;
             }
             if (datCalcHasSkill(unit, SKILL_NULL_DISTRESS))
             {
-                passiveFlags |= 0x1000000;
+                passiveFlags |= AFFINITY_NULL;
             }
             if (datCalcHasSkill(unit, SKILL_UNSHAKEN_WILL))
             {
-                passiveFlags |= 0x1000000;
+                passiveFlags |= AFFINITY_NULL;
             }
             break;
         case ELEMENT_PANIC:
             if (datCalcHasSkill(unit, SKILL_RESIST_PANIC) || (datCalcUnitCountEquipmentWithEffect(unit, EQUIP_EFFECT_RESIST_PANIC) & 0xffff))
             {
-                passiveFlags |= 0x10000000;
+                passiveFlags |= AFFINITY_RESIST;
             }
             if (datCalcHasSkill(unit, SKILL_NULL_PANIC))
             {
-                passiveFlags |= 0x1000000;
+                passiveFlags |= AFFINITY_NULL;
             }
             if (datCalcHasSkill(unit, SKILL_UNSHAKEN_WILL))
             {
-                passiveFlags |= 0x1000000;
+                passiveFlags |= AFFINITY_NULL;
             }
             break;
         case ELEMENT_FEAR:
             if (datCalcHasSkill(unit, SKILL_RESIST_FEAR) || (datCalcUnitCountEquipmentWithEffect(unit, EQUIP_EFFECT_RESIST_FEAR) & 0xffff))
             {
-                passiveFlags |= 0x10000000;
+                passiveFlags |= AFFINITY_RESIST;
             }
             if (datCalcHasSkill(unit, SKILL_NULL_FEAR))
             {
-                passiveFlags |= 0x1000000;
+                passiveFlags |= AFFINITY_NULL;
             }
             if (datCalcHasSkill(unit, SKILL_UNSHAKEN_WILL))
             {
-                passiveFlags |= 0x1000000;
+                passiveFlags |= AFFINITY_NULL;
             }
             break;
         case ELEMENT_RAGE:
             if (datCalcHasSkill(unit, SKILL_RESIST_RAGE) || (datCalcUnitCountEquipmentWithEffect(unit, EQUIP_EFFECT_RESIST_RAGE) & 0xffff))
             {
-                passiveFlags |= 0x10000000;
+                passiveFlags |= AFFINITY_RESIST;
             }
             if (datCalcHasSkill(unit, SKILL_NULL_RAGE))
             {
-                passiveFlags |= 0x1000000;
+                passiveFlags |= AFFINITY_NULL;
             }
             if (datCalcHasSkill(unit, SKILL_UNSHAKEN_WILL))
             {
-                passiveFlags |= 0x1000000;
+                passiveFlags |= AFFINITY_NULL;
             }
             break;
         }
     if (element != ELEMENT_ALMIGHTY && datCalcHasSkill(unit, SKILL_MASAKADOS))
     {
-        passiveFlags |= 0x1000000;
+        passiveFlags |= AFFINITY_NULL;
     }
     if (equipFlag == 1 && (affinity & AFFINITY_WEAK))
     {
-        affinity = (affinity & 0xf7ff0000) | 0x64;
+        affinity = (affinity & 0xf7ff0000) | AFFINITY_RATE_NEUTRAL;
     }
     if (passiveFlags != 0)
     {
-        if ((passiveFlags & 0x10000000) && !(affinity & (AFFINITY_NULL | AFFINITY_REPEL | AFFINITY_ABSORB)))
+        if ((passiveFlags & AFFINITY_RESIST) && !(affinity & (AFFINITY_NULL | AFFINITY_REPEL | AFFINITY_ABSORB)))
         {
-            affinity = (((affinity & 0xf7ffffff) | 0x10000000) & 0xffff0000) | 0x32;
+            affinity = (((affinity & 0xf7ffffff) | 0x10000000) & 0xffff0000) | AFFINITY_RATE_RESIST;
         }
-        if ((passiveFlags & 0x1000000) && !(affinity & (AFFINITY_REPEL | AFFINITY_ABSORB)))
+        if ((passiveFlags & AFFINITY_NULL) && !(affinity & (AFFINITY_REPEL | AFFINITY_ABSORB)))
         {
-            affinity = (((affinity & 0xe7ffffff) | 0x1000000) & 0xffff0000) | 0x64;
+            affinity = (((affinity & 0xe7ffffff) | 0x1000000) & 0xffff0000) | AFFINITY_RATE_NEUTRAL;
         }
-        if ((passiveFlags & 0x2000000) && !(affinity & AFFINITY_ABSORB))
+        if ((passiveFlags & AFFINITY_REPEL) && !(affinity & AFFINITY_ABSORB))
         {
-            affinity = (((affinity & 0xe6ffffff) | 0x2000000) & 0xffff0000) | 0x64;
+            affinity = (((affinity & 0xe6ffffff) | 0x2000000) & 0xffff0000) | AFFINITY_RATE_NEUTRAL;
         }
-        if (passiveFlags & 0x4000000)
+        if (passiveFlags & AFFINITY_ABSORB)
         {
-            affinity = (((affinity & 0xe4ffffff) | 0x4000000) & 0xffff0000) | 0x64;
+            affinity = (((affinity & 0xe4ffffff) | 0x4000000) & 0xffff0000) | AFFINITY_RATE_NEUTRAL;
         }
     }
     if (resist != 0 && (affinity & (AFFINITY_NULL | AFFINITY_REPEL | AFFINITY_ABSORB | AFFINITY_RESIST)))
     {
-        affinity = (affinity & 0xe8ff0000) | 0x64;
+        affinity = (affinity & 0xe8ff0000) | AFFINITY_RATE_NEUTRAL;
     }
     return affinity;
 }
@@ -3512,43 +3516,43 @@ short datCalcBadStatusFlagToElement(short kind, int elementMask)
     return 8;
   }
   switch (elementMask) {
-  case 1:
+  case UNIT_BADSTATUS_CHARM:
     result = ELEMENT_CHARM;
     break;
-  case 2:
+  case UNIT_BADSTATUS_DISTRESS:
     result = ELEMENT_DISTRESS;
     break;
-  case 4:
+  case UNIT_BADSTATUS_DIZZY:
     result = ELEMENT_PANIC;
     break;
-  case 8:
+  case UNIT_BADSTATUS_FEAR:
     result = ELEMENT_FEAR;
     break;
-  case 0x10:
+  case UNIT_BADSTATUS_RAGE:
     result = ELEMENT_RAGE;
     break;
-  case 0x20:
+  case UNIT_BADSTATUS_FREEZE:
     result = ELEMENT_ICE;
     break;
-  case 0x40:
+  case UNIT_BADSTATUS_SHOCK:
     result = ELEMENT_ELEC;
     break;
-  case 0x80:
+  case UNIT_BADSTATUS_POISON:
     result = ELEMENT_POISON;
     break;
-  case 0x100:
+  case UNIT_BADSTATUS_ORGIA:
     result = ELEMENT_ALMIGHTY;
     break;
-  case 0x200:
+  case UNIT_BADSTATUS_OVERHEAT:
     result = ELEMENT_ALMIGHTY;
     break;
-  case 0x400:
+  case UNIT_BADSTATUS_ARMED_READY:
     result = ELEMENT_ALMIGHTY;
     break;
-  case 0x80000:
+  case UNIT_BADSTATUS_DEAD:
     result = ELEMENT_DARK;
     break;
-  case 0x100000:
+  case UNIT_BADSTATUS_DOWN:
     result = ELEMENT_ALMIGHTY;
     break;
   default:
@@ -3727,12 +3731,12 @@ u32 datCalcGetSkillUsability(DatUnit* unit, u16 skillId)
 u32 datCalcIsDiaOrMediaSkill(u16 skillId)
 {
     switch (skillId) {
-    case 0xc0:
-    case 0xc1:
-    case 0xc2:
-    case 0xc3:
-    case 0xc4:
-    case 0xc5:
+    case SKILL_DIA:
+    case SKILL_DIARAMA:
+    case SKILL_DIARAHAN:
+    case SKILL_MEDIA:
+    case SKILL_MEDIARAMA:
+    case SKILL_MEDIARAHAN:
         return 1;
     default:
         return 0;
@@ -3777,19 +3781,19 @@ u16 datCalcGetAttackSkillId(DatUnit* unit)
   weaponId = datGetEquipmentId((s16)unit->id, equipIdx);
   weapon = datGetWeaponRecord((s16)weaponId);
   switch (weapon->attr) {
-  case 0:
+  case ELEMENT_SLASH:
     return 0;
-  case 1:
+  case ELEMENT_STRIKE:
     return 0x15f;
-  case 2:
+  case ELEMENT_PIERCE:
     return 0x15e;
-  case 3:
+  case ELEMENT_FIRE:
     return 0x15d;
-  case 5:
+  case ELEMENT_ELEC:
     return 0x15c;
-  case 6:
+  case ELEMENT_WIND:
     return 0x15b;
-  case 4:
+  case ELEMENT_ICE:
     return 0x15a;
   default:
     return 0;
@@ -3904,29 +3908,29 @@ u32 datCalcGetHeldWeaponType(DatUnit* unit)
 
             switch (category)
             {
-                case 0x1:
-                case 0x100:
+                case WEAPON_CATEGORY_2H_SWORD:
+                case WEAPON_CATEGORY_FUSED_2H_SWORD:
                     return WEAPON_TYPE_2H_SWORD;
-                case 0x2:
-                case 0x200:
+                case WEAPON_CATEGORY_1H_SWORD:
+                case WEAPON_CATEGORY_FUSED_1H_SWORD:
                     return WEAPON_TYPE_1H_SWORD;
-                case 0x4:
-                case 0x400:
+                case WEAPON_CATEGORY_BOW:
+                case WEAPON_CATEGORY_FUSED_BOW:
                     return WEAPON_TYPE_BOW;
-                case 0x8:
-                case 0x800:
+                case WEAPON_CATEGORY_SPEAR:
+                case WEAPON_CATEGORY_FUSED_SPEAR:
                     return WEAPON_TYPE_SPEAR;
-                case 0x10:
-                case 0x1000:
+                case WEAPON_CATEGORY_AXE:
+                case WEAPON_CATEGORY_FUSED_AXE:
                     return WEAPON_TYPE_AXE;
-                case 0x20:
-                case 0x2000:
+                case WEAPON_CATEGORY_FIST:
+                case WEAPON_CATEGORY_FUSED_FIST:
                     return WEAPON_TYPE_FIST;
-                case 0x40:
-                case 0x4000:
+                case WEAPON_CATEGORY_GUN:
+                case WEAPON_CATEGORY_FUSED_GUN:
                     return WEAPON_TYPE_GUN;
-                case 0x80:
-                case 0x8000:
+                case WEAPON_CATEGORY_KNIFE:
+                case WEAPON_CATEGORY_FUSED_KNIFE:
                     return WEAPON_TYPE_KNIFE;
                 default:
                     K_ASSERT(false, 4237);
@@ -4176,7 +4180,7 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
     K_ASSERT(skillId < SKILL_ACTIVE_COUNT, 0x1175);
     switch (gBtlSkillTable[skillId].specialRule)
     {
-    case 1:
+    case BTL_SKILL_RULE_GHASTLY_WAIL:
         switch (datCalcChkBadStatus(target, UNIT_BADSTATUS_FEAR))
         {
         case 0:
@@ -4192,9 +4196,9 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
     {
         if (mask & ELEMENT_MASK_PHYSICAL)
         {
-            if (datCalcGetBuffLevelOrFlag(target, 0x11) > 0)
+            if (datCalcGetBuffLevelOrFlag(target, DAT_BUFF_TETRAKARN) > 0)
             {
-                target->buffClearFlags |= 0x20000;
+                target->buffClearFlags |= DAT_BUFF_BIT(DAT_BUFF_TETRAKARN);
                 return 0x200;
             }
             if (!(options & 2))
@@ -4222,20 +4226,20 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
                 }
             }
         }
-        else if (!(mask & ELEMENT_BIT(ELEMENT_ALMIGHTY)) && datCalcGetBuffLevelOrFlag(target, 0x12) > 0)
+        else if (!(mask & ELEMENT_BIT(ELEMENT_ALMIGHTY)) && datCalcGetBuffLevelOrFlag(target, DAT_BUFF_MAKARAKARN) > 0)
         {
-            target->buffClearFlags |= 0x40000;
+            target->buffClearFlags |= DAT_BUFF_BIT(DAT_BUFF_MAKARAKARN);
             return 0x200;
         }
-        if (datCalcGetPackedBuffLevel(target, 0xb) > 0)
+        if (datCalcGetPackedBuffLevel(target, DAT_BUFF_MOONLESS_GOWN) > 0)
         {
             return 0x200;
         }
-        if (datCalcGetPackedBuffLevel(target, 8) > 0)
+        if (datCalcGetPackedBuffLevel(target, DAT_BUFF_INFINITY) > 0)
         {
             return 0x100;
         }
-        if (datCalcGetPackedBuffLevel(target, 9) > 0)
+        if (datCalcGetPackedBuffLevel(target, DAT_BUFF_VALHALLA) > 0)
         {
             return 0x100;
         }
@@ -4277,8 +4281,8 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
     case UNIT_BADSTATUS_OVERHEAT:
         return 1;
     }
-    attackRate = datCalcGetBuffMultiplier(source, 4, skillId);
-    defenseRate = datCalcGetBuffMultiplier(target, 2, skillId);
+    attackRate = datCalcGetBuffMultiplier(source, DAT_BUFF_HIT_RATE, skillId);
+    defenseRate = datCalcGetBuffMultiplier(target, DAT_BUFF_EVASION, skillId);
     evadeMultiplier = 1.0f;
     hitMultiplier = 1.0f;
     evadeBonus = 0;
@@ -4302,7 +4306,7 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
     {
         switch (element)
         {
-        case 0:
+        case ELEMENT_SLASH:
             if (datCalcHasSkill(target, SKILL_EVADE_SLASH))
             {
                 hitMultiplier *= 0.6f;
@@ -4314,7 +4318,7 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
                 trigger = 0x11fc;
             }
             break;
-        case 1:
+        case ELEMENT_STRIKE:
             if (datCalcHasSkill(target, SKILL_EVADE_STRIKE))
             {
                 hitMultiplier *= 0.6f;
@@ -4326,7 +4330,7 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
                 trigger = 0x11fe;
             }
             break;
-        case 2:
+        case ELEMENT_PIERCE:
             if (datCalcHasSkill(target, SKILL_EVADE_PIERCE))
             {
                 hitMultiplier *= 0.6f;
@@ -4338,7 +4342,7 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
                 trigger = 0x1200;
             }
             break;
-        case 3:
+        case ELEMENT_FIRE:
             if (datCalcHasSkill(target, SKILL_EVADE_FIRE))
             {
                 hitMultiplier *= 0.6f;
@@ -4350,7 +4354,7 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
                 trigger = 0x1202;
             }
             break;
-        case 4:
+        case ELEMENT_ICE:
             if (datCalcHasSkill(target, SKILL_EVADE_ICE))
             {
                 hitMultiplier *= 0.6f;
@@ -4362,7 +4366,7 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
                 trigger = 0x1204;
             }
             break;
-        case 6:
+        case ELEMENT_WIND:
             if (datCalcHasSkill(target, SKILL_EVADE_WIND))
             {
                 hitMultiplier *= 0.6f;
@@ -4374,7 +4378,7 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
                 trigger = 0x1206;
             }
             break;
-        case 5:
+        case ELEMENT_ELEC:
             if (datCalcHasSkill(target, SKILL_EVADE_ELEC))
             {
                 hitMultiplier *= 0.6f;
@@ -4408,7 +4412,7 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
         {
             hitMultiplier *= 0.5f;
         }
-        if (datCalcGetPackedBuffLevel(target, 0xa) > 0)
+        if (datCalcGetPackedBuffLevel(target, DAT_BUFF_CADENZA) > 0)
         {
             hitMultiplier *= 0.7f;
         }
@@ -4419,13 +4423,13 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
         }
     }
     hit = datScriptRunFormula(4, source, target, skillId, 0);
-    if (!(target->flags & 4))
+    if (!(target->flags & UNIT_FLAG_ENEMY))
     {
         switch (element)
         {
-        case 0:
-        case 1:
-        case 2:
+        case ELEMENT_SLASH:
+        case ELEMENT_STRIKE:
+        case ELEMENT_PIERCE:
             if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_PHYS_LOW))
             {
                 evadeBonus += 5;
@@ -4442,10 +4446,10 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
         }
         switch (element)
         {
-        case 3:
-        case 4:
-        case 5:
-        case 6:
+        case ELEMENT_FIRE:
+        case ELEMENT_ICE:
+        case ELEMENT_ELEC:
+        case ELEMENT_WIND:
             if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_MAGIC_LOW))
             {
                 evadeBonus += 5;
@@ -4462,7 +4466,7 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
         }
         switch (element)
         {
-        case 0:
+        case ELEMENT_SLASH:
             if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_SLASH_LOW))
             {
                 evadeBonus += 5;
@@ -4476,7 +4480,7 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
                 evadeBonus += 0xf;
             }
             break;
-        case 1:
+        case ELEMENT_STRIKE:
             if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_STRIKE_LOW))
             {
                 evadeBonus += 5;
@@ -4490,7 +4494,7 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
                 evadeBonus += 0xf;
             }
             break;
-        case 2:
+        case ELEMENT_PIERCE:
             if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_PIERCE_LOW))
             {
                 evadeBonus += 5;
@@ -4504,7 +4508,7 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
                 evadeBonus += 0xf;
             }
             break;
-        case 3:
+        case ELEMENT_FIRE:
             if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_FIRE_LOW))
             {
                 evadeBonus += 5;
@@ -4518,7 +4522,7 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
                 evadeBonus += 0xf;
             }
             break;
-        case 4:
+        case ELEMENT_ICE:
             if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_ICE_LOW))
             {
                 evadeBonus += 5;
@@ -4532,7 +4536,7 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
                 evadeBonus += 0xf;
             }
             break;
-        case 5:
+        case ELEMENT_ELEC:
             if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_ELEC_LOW))
             {
                 evadeBonus += 5;
@@ -4546,7 +4550,7 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
                 evadeBonus += 0xf;
             }
             break;
-        case 6:
+        case ELEMENT_WIND:
             if (datCalcUnitHasEquipmentEffect(target, EQUIP_EFFECT_EVADE_WIND_LOW))
             {
                 evadeBonus += 5;
@@ -4702,11 +4706,11 @@ s32 datCalcRollHitKind(DatUnit* source, DatUnit* target, u16 skillId, u16 outcom
                 base += 15;
             }
         }
-        if (datCalcGetPackedBuffLevel(source, 5) > 0)
+        if (datCalcGetPackedBuffLevel(source, DAT_BUFF_CRITICAL_UP) > 0)
         {
             base += 7;
         }
-        if (datCalcGetPackedBuffLevel(source, 6) > 0)
+        if (datCalcGetPackedBuffLevel(source, DAT_BUFF_CRITICAL_WAY_UP) > 0)
         {
             base += 15;
         }
@@ -4733,7 +4737,7 @@ s32 datCalcRollHitKind(DatUnit* source, DatUnit* target, u16 skillId, u16 outcom
         }
         if (datCalcIsWeaponSkill(skillId))
         {
-            if (datCalcGetWeaponHitCount(source) >= 2 && !(source->flags & 4))
+            if (datCalcGetWeaponHitCount(source) >= 2 && !(source->flags & UNIT_FLAG_ENEMY))
             {
                 rate = (s32)(2.0f * (f32)total);
                 if (rate > 50)
@@ -4780,7 +4784,7 @@ u32 datCalcCanKnockDown(DatUnit* attacker, DatUnit* target, u16 skillId, u16 fla
     {
         return 0;
     }
-    if ((target->flags & 0x10) != 0)
+    if ((target->flags & UNIT_FLAG_NO_KNOCKDOWN) != 0)
     {
         return 0;
     }
@@ -4849,7 +4853,7 @@ u32 datCalcRollStumbleOnMiss(DatUnit* attacker, DatUnit* target, u16 skillId, u1
     {
         return 0;
     }
-    if ((attacker->flags & 0x20) != 0)
+    if ((attacker->flags & UNIT_FLAG_NO_STUMBLE) != 0)
     {
         return 0;
     }
@@ -5001,7 +5005,7 @@ s16 datCalcRollInstantKillGuard(DatUnit* unit, u16 skillId)
         }
         else
         {
-            hasItem = datGetItemCount(unit->id, 0xfc7) > 0;
+            hasItem = datGetItemCount(unit->id, ITEM_HOMUNCULUS) > 0;
         }
         if (hasItem != 0)
         {
@@ -5036,7 +5040,7 @@ s16 datCalcRollInstantKillGuard(DatUnit* unit, u16 skillId)
         }
         else
         {
-            hasItem = datGetItemCount(unit->id, 0xfc7) > 0;
+            hasItem = datGetItemCount(unit->id, ITEM_HOMUNCULUS) > 0;
         }
         if (hasItem != 0)
         {
@@ -5065,11 +5069,11 @@ s16 datCalcRollInstantKillGuard(DatUnit* unit, u16 skillId)
     }
     if (result == -1)
     {
-        if ((unit->flags & 0x400) == 0 && datCalcHasSkill(unit, SKILL_ENDURING_SOUL) != 0)
+        if ((unit->flags & UNIT_FLAG_ENDURING_SOUL_USED) == 0 && datCalcHasSkill(unit, SKILL_ENDURING_SOUL) != 0)
         {
             result = 0x23c;
         }
-        else if ((unit->flags & 8) == 0 && datCalcHasSkill(unit, SKILL_ENDURE) != 0)
+        else if ((unit->flags & UNIT_FLAG_ENDURE_USED) == 0 && datCalcHasSkill(unit, SKILL_ENDURE) != 0)
         {
             result = 0x23b;
         }
@@ -5193,7 +5197,7 @@ u16 datCalcRollEnemySpoils(DatUnit* unit, s32* outFlag)
     u16 weightRoll;
     f32 limitScale;
 
-    if ((unit->flags & 4) == 0)
+    if ((unit->flags & UNIT_FLAG_ENEMY) == 0)
     {
         K_Assert("datCalc.c", 0x167b);
     }
@@ -5437,18 +5441,18 @@ void datCalcFormulaPhysicalDamage(void)
 
   if (datScriptIsWeaponSkill() != 0) {
     if (datScriptIsSourcePc() != 0) {
-      value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) + (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+      value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE) + (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE);
       value = (((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) - 30.0f) * 30.0f) / (value * 5.0f);
-      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_STRENGTH) / 5.0f;
       value = sqrtf(value) * 10.0f;
       value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
       value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
     } else {
       value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_DEFENSE, 0) / 2.0f;
       value = gFloat0p8 *
-              ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) * 2.0f + value / 2.0f);
+              ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE) * 2.0f + value / 2.0f);
       value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
-      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_STRENGTH) / 5.0f;
       value = sqrtf(value) * 10.0f;
       value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
       product = value * (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
@@ -5456,18 +5460,18 @@ void datCalcFormulaPhysicalDamage(void)
     }
   } else {
     if (datScriptIsSourcePc() != 0) {
-      value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) + (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+      value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE) + (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE);
       value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
-      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_STRENGTH) / 5.0f;
       value = sqrtf(value) * 10.0f;
       value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
       value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
     } else {
       value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_DEFENSE, 0) / 2.0f;
       value = gFloat0p8 *
-              ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) * 2.0f + value / 2.0f);
+              ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE) * 2.0f + value / 2.0f);
       value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
-      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_STRENGTH) / 5.0f;
       value = sqrtf(value) * 10.0f;
       value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
       value *= 0.9f;
@@ -5492,10 +5496,10 @@ void datCalcFormulaMagicDamage(void)
   float factor;
 
   if (datScriptIsSourcePc() != 0) {
-    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
-    value += (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE);
+    value += (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE);
     value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
-    value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 1) / 5.0f;
+    value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_MAGIC) / 5.0f;
     result = sqrtf(value) * 10.0f;
     result *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
     factor = (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
@@ -5503,9 +5507,9 @@ void datCalcFormulaMagicDamage(void)
   } else {
     value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_DEFENSE, 0) / 2.0f;
     value = gFloat0p8 *
-            ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) * 2.0f + value / 2.0f);
+            ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE) * 2.0f + value / 2.0f);
     value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
-    value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 1) / 5.0f;
+    value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_MAGIC) / 5.0f;
     result = sqrtf(value) * 10.0f;
     factor = (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
     factor = result * factor + (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT1_TIER10_POWER, 0);
@@ -5558,13 +5562,13 @@ void datCalcFormulaHitRate(void)
   float output;
 
   if (datScriptIsSourcePc() != 0) {
-    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 3) + 200.0f;
-    value /= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 3) + 200.0f;
+    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_AGILITY) + 200.0f;
+    value /= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_AGILITY) + 200.0f;
     output = value * (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_HIT_RATE, 0);
   } else {
-    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 3) + 200.0f;
-    ratio = value / ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 3) + 200.0f);
-    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 3) + 200.0f;
+    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_AGILITY) + 200.0f;
+    ratio = value / ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_AGILITY) + 200.0f);
+    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_AGILITY) + 200.0f;
     value /= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_EVASION, 0) / 2.0f + 200.0f;
     output = ratio * value * (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_HIT_RATE, 0);
   }
@@ -5588,16 +5592,16 @@ void datCalcFormulaCriticalRate(void)
 
   hasBonus = datScriptIsSourcePc();
   if (hasBonus != 0) {
-    ratio = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,4) + 50.0f;
-    divisor = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,4) + 50.0f;
+    ratio = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,PERSONA_STAT_LUCK) + 50.0f;
+    divisor = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,PERSONA_STAT_LUCK) + 50.0f;
     ratio = ratio / divisor;
     product = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_CRIT_RATE,0);
     product = product * ratio;
     result = product;
   }
   else {
-    ratio = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,4) + 50.0f;
-    divisor = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,4) + 50.0f;
+    ratio = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,PERSONA_STAT_LUCK) + 50.0f;
+    divisor = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,PERSONA_STAT_LUCK) + 50.0f;
     ratio = ratio / divisor;
     product = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_CRIT_RATE,0);
     product = product * ratio;
@@ -5628,10 +5632,10 @@ void datCalcFormulaEscapeChance(void)
     f32 firstRatio;
     f32 result;
 
-    result = 100.0f + datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 3);
-    firstRatio = result / (100.0f + datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 3));
-    result = 100.0f + datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4);
-    result = 75.0f * (firstRatio * (result / (100.0f + datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 4))));
+    result = 100.0f + datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_AGILITY);
+    firstRatio = result / (100.0f + datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_AGILITY));
+    result = 100.0f + datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_LUCK);
+    result = 75.0f * (firstRatio * (result / (100.0f + datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_LUCK))));
     result += 5.0f * datScriptEvalTerm(DATSCRIPT_TERM_ESCAPE_ATTEMPTS, 0);
     datScriptSetCalculationResult(result);
 }
@@ -5648,7 +5652,7 @@ void datCalcFormulaCharmRecovery(void)
     result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
     result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 50.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
+        result = 50.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_LUCK) / result);
     } else {
         result = 1.0f;
     }
@@ -5666,7 +5670,7 @@ void datCalcFormulaDistressRecovery(void)
     result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
     result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 50.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
+        result = 50.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_LUCK) / result);
     } else {
         result = 1.0f;
     }
@@ -5685,7 +5689,7 @@ void datCalcFormulaDizzyRecovery(void)
     result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
     result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 50.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
+        result = 50.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_LUCK) / result);
     } else {
         result = 1.0f;
     }
@@ -5704,7 +5708,7 @@ void datCalcFormulaFearRecovery(void)
     result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
     result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 40.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
+        result = 40.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_LUCK) / result);
     } else {
         result = 1.0f;
     }
@@ -5723,7 +5727,7 @@ void datCalcFormulaRageRecovery(void)
     result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
     result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 30.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
+        result = 30.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_LUCK) / result);
     } else {
         result = 1.0f;
     }
@@ -5757,11 +5761,11 @@ void datCalcFormulaAllOutDamage(void)
 {
   float value;
 
-  value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
-  value += (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+  value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE);
+  value += (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE);
   value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) - 30.0f) * 30.0f /
           (value * 5.0f);
-  value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
+  value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_STRENGTH) / 5.0f;
   value = sqrtf(value) * 10.0f;
   value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
   value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
@@ -5788,15 +5792,15 @@ void datCalcFormulaAilmentRate(void)
   if (hasBonus != 0) {
     product = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_STATUS_RATE,0);
     product *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE,0);
-    product *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,4) + 100.0f;
-    ratio = product / ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,4) + 100.0f);
+    product *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,PERSONA_STAT_LUCK) + 100.0f;
+    ratio = product / ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,PERSONA_STAT_LUCK) + 100.0f);
     result = ratio;
   }
   else {
     product = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_STATUS_RATE,0);
     product *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE,0);
-    product *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,4) + 100.0f;
-    ratio = product / ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,4) + 100.0f);
+    product *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,PERSONA_STAT_LUCK) + 100.0f;
+    ratio = product / ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,PERSONA_STAT_LUCK) + 100.0f);
     result = gFloat0p8 * ratio;
   }
   datScriptSetCalculationResult((int)result);
@@ -5822,9 +5826,9 @@ void datCalcFormulaPhysicalDamageEasy(void)
 
   if (datScriptIsWeaponSkill() != 0) {
     if (datScriptIsSourcePc() != 0) {
-      value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) + (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+      value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE) + (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE);
       value = (((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) - 30.0f) * 30.0f) / (value * 5.0f);
-      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_STRENGTH) / 5.0f;
       value = sqrtf(value) * 10.0f;
       value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
       product = value * (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
@@ -5832,9 +5836,9 @@ void datCalcFormulaPhysicalDamageEasy(void)
     } else {
       value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_DEFENSE, 0) / 2.0f;
       value = gFloat0p8 *
-              ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) * 2.0f + value / 2.0f);
+              ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE) * 2.0f + value / 2.0f);
       value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
-      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_STRENGTH) / 5.0f;
       value = sqrtf(value) * 10.0f;
       value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
       product = value * (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
@@ -5842,9 +5846,9 @@ void datCalcFormulaPhysicalDamageEasy(void)
     }
   } else {
     if (datScriptIsSourcePc() != 0) {
-      value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) + (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+      value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE) + (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE);
       value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
-      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_STRENGTH) / 5.0f;
       value = sqrtf(value) * 10.0f;
       value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
       product = value * (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
@@ -5852,9 +5856,9 @@ void datCalcFormulaPhysicalDamageEasy(void)
     } else {
       value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_DEFENSE, 0) / 2.0f;
       value = gFloat0p8 *
-              ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) * 2.0f + value / 2.0f);
+              ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE) * 2.0f + value / 2.0f);
       value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
-      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_STRENGTH) / 5.0f;
       value = sqrtf(value) * 10.0f;
       value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
       value *= 0.6f;
@@ -5879,10 +5883,10 @@ void datCalcFormulaMagicDamageEasy(void)
   float factor;
 
   if (datScriptIsSourcePc() != 0) {
-    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
-    value += (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE);
+    value += (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE);
     value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
-    value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 1) / 5.0f;
+    value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_MAGIC) / 5.0f;
     result = sqrtf(value) * 10.0f;
     result *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
     factor = (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
@@ -5891,9 +5895,9 @@ void datCalcFormulaMagicDamageEasy(void)
   } else {
     value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_DEFENSE, 0) / 2.0f;
     value = gFloat0p8 *
-            ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) * 2.0f + value / 2.0f);
+            ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE) * 2.0f + value / 2.0f);
     value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
-    value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 1) / 5.0f;
+    value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_MAGIC) / 5.0f;
     result = sqrtf(value) * 10.0f;
     factor = (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
     factor = result * factor + (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT1_TIER10_POWER, 0);
@@ -5936,13 +5940,13 @@ void datCalcFormulaHitRateEasy(void)
   float output;
 
   if (datScriptIsSourcePc() != 0) {
-    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 3) + 200.0f;
-    value /= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 3) + 200.0f;
+    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_AGILITY) + 200.0f;
+    value /= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_AGILITY) + 200.0f;
     output = value * (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_HIT_RATE, 0);
   } else {
-    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 3) + 200.0f;
-    ratio = value / ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 3) + 200.0f);
-    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 3) + 200.0f;
+    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_AGILITY) + 200.0f;
+    ratio = value / ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_AGILITY) + 200.0f);
+    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_AGILITY) + 200.0f;
     value /= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_EVASION, 0) / 2.0f + 200.0f;
     output = ratio * value * (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_HIT_RATE, 0);
   }
@@ -5965,20 +5969,20 @@ void datCalcFormulaCriticalRateEasy(void)
 
   active = datScriptIsSourcePc();
   if (active != 0) {
-    term = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4);
+    term = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_LUCK);
     base = 50.0f;
     ratio = base + term;
-    term = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 4);
+    term = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_LUCK);
     base = 50.0f;
     base = base + term;
     ratio = ratio / base;
     base = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_CRIT_RATE, 0);
     base = base * ratio;
   } else {
-    term = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4);
+    term = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_LUCK);
     base = 50.0f;
     ratio = base + term;
-    term = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 4);
+    term = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_LUCK);
     base = 50.0f;
     base = base + term;
     ratio = ratio / base;
@@ -6013,17 +6017,17 @@ void datCalcFormulaEscapeChanceEasy(void)
   float value;
   float denominator;
   
-  value = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,3);
+  value = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,PERSONA_STAT_AGILITY);
   denominator = 60.0f;
   numerator = denominator + value;
-  value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,3);
+  value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,PERSONA_STAT_AGILITY);
   denominator = 60.0f;
   denominator = denominator + value;
   ratio = numerator / denominator;
-  value = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,4);
+  value = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,PERSONA_STAT_LUCK);
   denominator = 30.0f;
   numerator = denominator + value;
-  value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,4);
+  value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,PERSONA_STAT_LUCK);
   denominator = 30.0f;
   denominator = denominator + value;
   denominator = numerator / denominator;
@@ -6047,7 +6051,7 @@ void datCalcFormulaCharmRecoveryEasy(void)
     result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
     result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 50.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
+        result = 50.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_LUCK) / result);
     } else {
         result = 1.0f;
     }
@@ -6066,7 +6070,7 @@ void datCalcFormulaDistressRecoveryEasy(void)
     result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
     result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 50.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
+        result = 50.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_LUCK) / result);
     } else {
         result = 1.0f;
     }
@@ -6085,7 +6089,7 @@ void datCalcFormulaDizzyRecoveryEasy(void)
     result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
     result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 50.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
+        result = 50.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_LUCK) / result);
     } else {
         result = 1.0f;
     }
@@ -6104,7 +6108,7 @@ void datCalcFormulaFearRecoveryEasy(void)
     result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
     result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 40.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
+        result = 40.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_LUCK) / result);
     } else {
         result = 1.0f;
     }
@@ -6123,7 +6127,7 @@ void datCalcFormulaRageRecoveryEasy(void)
     result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
     result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 30.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
+        result = 30.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_LUCK) / result);
     } else {
         result = 1.0f;
     }
@@ -6158,11 +6162,11 @@ void datCalcFormulaAllOutDamageEasy(void)
   float value;
   float product;
 
-  value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
-  value += (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+  value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE);
+  value += (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE);
   value = (((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) - 30.0f) * 30.0f) /
           (value * 5.0f);
-  value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
+  value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_STRENGTH) / 5.0f;
   value = sqrtf(value) * 10.0f;
   value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
   product = value * (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
@@ -6192,17 +6196,17 @@ void datCalcFormulaAilmentRateEasy(void)
     termA = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_STATUS_RATE, 0);
     termB = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     termA = termA * termB;
-    numer = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4);
+    numer = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_LUCK);
     termA = termA * (numer + 100.0f);
-    numer = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 4);
+    numer = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_LUCK);
     numer = termA / (numer + 100.0f);
   } else {
     termA = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_STATUS_RATE, 0);
     termB = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     termA = termA * termB;
-    numer = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4);
+    numer = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_LUCK);
     termA = termA * (numer + 100.0f);
-    numer = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 4);
+    numer = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_LUCK);
     numer = termA / (numer + 100.0f);
     halfScale = 0.5f;
     termB = halfScale * numer;
@@ -6230,18 +6234,18 @@ void datCalcFormulaPhysicalDamageHard(void)
 
   if (datScriptIsWeaponSkill() != 0) {
     if (datScriptIsSourcePc() != 0) {
-      value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) + (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+      value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE) + (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE);
       value = (((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) - 30.0f) * 30.0f) / (value * 5.0f);
-      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_STRENGTH) / 5.0f;
       value = sqrtf(value) * 10.0f;
       value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
       value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
     } else {
       value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_DEFENSE, 0) / 2.0f;
       value = gFloat0p8 *
-              ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) * 2.0f + value / 2.0f);
+              ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE) * 2.0f + value / 2.0f);
       value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
-      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_STRENGTH) / 5.0f;
       value = sqrtf(value) * 10.0f;
       value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
       product = value * (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
@@ -6249,18 +6253,18 @@ void datCalcFormulaPhysicalDamageHard(void)
     }
   } else {
     if (datScriptIsSourcePc() != 0) {
-      value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) + (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+      value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE) + (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE);
       value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
-      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_STRENGTH) / 5.0f;
       value = sqrtf(value) * 10.0f;
       value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
       value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
     } else {
       value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_DEFENSE, 0) / 2.0f;
       value = gFloat0p8 *
-              ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) * 2.0f + value / 2.0f);
+              ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE) * 2.0f + value / 2.0f);
       value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
-      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
+      value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_STRENGTH) / 5.0f;
       value = sqrtf(value) * 10.0f;
       value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
       value *= 1.35f;
@@ -6285,10 +6289,10 @@ void datCalcFormulaMagicDamageHard(void)
   float factor;
 
   if (datScriptIsSourcePc() != 0) {
-    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
-    value += (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+    value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE);
+    value += (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE);
     value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
-    value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 1) / 5.0f;
+    value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_MAGIC) / 5.0f;
     result = sqrtf(value) * 10.0f;
     result *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
     factor = (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
@@ -6296,9 +6300,9 @@ void datCalcFormulaMagicDamageHard(void)
   } else {
     value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_DEFENSE, 0) / 2.0f;
     value = gFloat0p8 *
-            ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2) * 2.0f + value / 2.0f);
+            ((float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE) * 2.0f + value / 2.0f);
     value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) * 30.0f) / (value * 5.0f);
-    value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 1) / 5.0f;
+    value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_MAGIC) / 5.0f;
     result = sqrtf(value) * 10.0f;
     factor = (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
     factor = result * factor + (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT1_TIER10_POWER, 0);
@@ -6357,10 +6361,10 @@ void datCalcFormulaHitRateHard(void)
 
   active = datScriptIsSourcePc();
   if (active != 0) {
-    termA = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 3);
+    termA = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_AGILITY);
     base = 200.0f;
     ratioA = base + termA;
-    termA = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 3);
+    termA = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_AGILITY);
     base = 200.0f;
     base = base + termA;
     ratioA = ratioA / base;
@@ -6369,14 +6373,14 @@ void datCalcFormulaHitRateHard(void)
     statVal = base;
     result = statVal;
   } else {
-    termA = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 3);
+    termA = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_AGILITY);
     base = 200.0f;
     ratioA = base + termA;
-    termA = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 3);
+    termA = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_AGILITY);
     base = 200.0f;
     base = base + termA;
     termA = ratioA / base;
-    statVal = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 3);
+    statVal = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_AGILITY);
     base = 200.0f;
     ratioA = base + statVal;
     base = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_EVASION, 0);
@@ -6409,16 +6413,16 @@ void datCalcFormulaCriticalRateHard(void)
   
   hasBonus = datScriptIsSourcePc();
   if (hasBonus != 0) {
-    ratio = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,4) + 50.0f;
-    divisor = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,4) + 50.0f;
+    ratio = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,PERSONA_STAT_LUCK) + 50.0f;
+    divisor = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,PERSONA_STAT_LUCK) + 50.0f;
     ratio = ratio / divisor;
     product = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_CRIT_RATE,0);
     product = product * ratio;
     result = product;
   }
   else {
-    ratio = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,4) + 50.0f;
-    divisor = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,4) + 50.0f;
+    ratio = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,PERSONA_STAT_LUCK) + 50.0f;
+    divisor = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,PERSONA_STAT_LUCK) + 50.0f;
     ratio = ratio / divisor;
     product = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_CRIT_RATE,0);
     product = product * ratio;
@@ -6451,11 +6455,11 @@ void datCalcFormulaEscapeChanceHard(void)
   float denominator;
   float numerator;
   
-  numerator = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,3) + 150.0f;
-  denominator = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,3) + 150.0f;
+  numerator = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,PERSONA_STAT_AGILITY) + 150.0f;
+  denominator = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,PERSONA_STAT_AGILITY) + 150.0f;
   ratio = numerator / denominator;
-  numerator = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,4) + 150.0f;
-  denominator = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,4) + 150.0f;
+  numerator = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT,PERSONA_STAT_LUCK) + 150.0f;
+  denominator = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT,PERSONA_STAT_LUCK) + 150.0f;
   numerator = numerator / denominator;
   denominator = ratio * numerator * 30.0f;
   numerator = (float)datScriptEvalTerm(DATSCRIPT_TERM_ESCAPE_ATTEMPTS,0);
@@ -6475,7 +6479,7 @@ void datCalcFormulaCharmRecoveryHard(void)
     result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
     result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 50.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
+        result = 50.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_LUCK) / result);
     } else {
         result = 1.0f;
     }
@@ -6494,7 +6498,7 @@ void datCalcFormulaDistressRecoveryHard(void)
     result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
     result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 50.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
+        result = 50.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_LUCK) / result);
     } else {
         result = 1.0f;
     }
@@ -6513,7 +6517,7 @@ void datCalcFormulaDizzyRecoveryHard(void)
     result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
     result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 50.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
+        result = 50.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_LUCK) / result);
     } else {
         result = 1.0f;
     }
@@ -6532,7 +6536,7 @@ void datCalcFormulaFearRecoveryHard(void)
     result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
     result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 40.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
+        result = 40.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_LUCK) / result);
     } else {
         result = 1.0f;
     }
@@ -6551,7 +6555,7 @@ void datCalcFormulaRageRecoveryHard(void)
     result = 3.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_LEVEL, 0) - 1.0f) + 2.0f;
     result *= datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     if (result > 0.0f) {
-        result = 30.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4) / result);
+        result = 30.0f * (datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_LUCK) / result);
     } else {
         result = 1.0f;
     }
@@ -6585,11 +6589,11 @@ void datCalcFormulaAllOutDamageHard(void)
 {
   float value;
 
-  value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
-  value += (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 2);
+  value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE);
+  value += (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_ENDURANCE);
   value = ((float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_POWER, 0) - 30.0f) * 30.0f /
           (value * 5.0f);
-  value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 0) / 5.0f;
+  value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_STRENGTH) / 5.0f;
   value = sqrtf(value) * 10.0f;
   value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
   value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
@@ -6618,17 +6622,17 @@ void datCalcFormulaAilmentRateHard(void)
     termA = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_STATUS_RATE, 0);
     termB = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     termA = termA * termB;
-    numer = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4);
+    numer = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_LUCK);
     termA = termA * (numer + 100.0f);
-    numer = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 4);
+    numer = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_LUCK);
     numer = termA / (numer + 100.0f);
   } else {
     termA = (float)datScriptEvalTerm(DATSCRIPT_TERM_SKILL_STATUS_RATE, 0);
     termB = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_ELEMENT_RATE, 0);
     termA = termA * termB;
-    numer = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, 4);
+    numer = (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_LUCK);
     termA = termA * (numer + 100.0f);
-    numer = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, 4);
+    numer = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_STAT, PERSONA_STAT_LUCK);
     numer = termA / (numer + 100.0f);
     bonusScale = 1.5f;
     termB = bonusScale * numer;

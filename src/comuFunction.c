@@ -517,7 +517,7 @@ u32 Comu_GetLinkEventKind(s32 socialLink)
   s32 reached;
 
   maxLevel = datGetSocialLinkLevel((s16)socialLink);
-  if (maxLevel == 10) {
+  if (maxLevel == SOCIAL_LINK_MAX_LEVEL) {
     return COMU_EVENT_MAX_RANK;
   }
   reached = datIsSocialLinkBroken(socialLink);
@@ -827,7 +827,7 @@ u32 Comu_BuildLinkEventCandidate(s32 socialLink, ComuSasoiCandidate* candidate)
   }
 
   maxLevel = datGetSocialLinkLevel((s16)socialLink);
-  if (maxLevel == 10) {
+  if (maxLevel == SOCIAL_LINK_MAX_LEVEL) {
     kind = COMU_EVENT_MAX_RANK;
   }
   else {
@@ -1066,7 +1066,7 @@ s16* Comu_ListArcanaPersonas(s32 socialLink, s32* count)
             continue;
         }
         flags = gPersonaTable[i].flags;
-        if ((flags & 0x10) || (flags & 8) || ((flags & 0x40) && datGetSocialLinkLevel(socialLink) != 10)) {
+        if ((flags & 0x10) || (flags & 8) || ((flags & 0x40) && datGetSocialLinkLevel(socialLink) != SOCIAL_LINK_MAX_LEVEL)) {
             continue;
         }
         personaLevel = gPersonaTable[i].baseLevel;

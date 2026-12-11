@@ -64,6 +64,7 @@
 #include "g_flags.h"
 #include "datCalendar.h"
 #include "Camp/DrawTransition.h"
+#include "Event/Fcl/fclRound2Ids.h"
 #include "h_cdvdFiles.h"
 extern int sprintf(char* buffer, const char* format, ...);
 #include "Camp/_h_camp_status.h"
@@ -588,7 +589,7 @@ u32 h_campUpdatePagedCursor(u32 entryCount, u32 pageSize, s32* firstEntry, s32* 
     }
     if (up != 0) {
         if (selected == 1) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
             changed = 1;
             if (first != 0) {
                 first--;
@@ -602,19 +603,19 @@ u32 h_campUpdatePagedCursor(u32 entryCount, u32 pageSize, s32* firstEntry, s32* 
             }
             if (wrap != 0) {
                 if ((s32)pageSize < (s32)entryCount) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     changed = 1;
                     selected = pageSize - 1;
                     first = entryCount - pageSize;
                 } else if (entryCount != 0 && entryCount != 1) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     changed = 1;
                     selected = entryCount - 1;
                     first = 0;
                 }
             }
         } else if (entryCount != 0 && entryCount != 1) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
             changed = 1;
             selected--;
         }
@@ -626,11 +627,11 @@ u32 h_campUpdatePagedCursor(u32 entryCount, u32 pageSize, s32* firstEntry, s32* 
         if (down != 0) {
             if (selected == (s32)pageSize - 2) {
                 if (first + (s32)pageSize < (s32)entryCount) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     changed = 1;
                     first++;
                 } else if (first + ((s32)pageSize - 1) < (s32)entryCount) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     changed = 1;
                     selected++;
                 } else if ((s32)entryCount - 1 == first + selected) {
@@ -639,7 +640,7 @@ u32 h_campUpdatePagedCursor(u32 entryCount, u32 pageSize, s32* firstEntry, s32* 
                         wrap = (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_DOWN) != 0;
                     }
                     if (wrap && entryCount != 0 && entryCount != 1) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         changed = 1;
                         first = 0;
                         selected = 0;
@@ -651,24 +652,24 @@ u32 h_campUpdatePagedCursor(u32 entryCount, u32 pageSize, s32* firstEntry, s32* 
                     wrap = (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_DOWN) != 0;
                 }
                 if (wrap && entryCount != 0 && entryCount != 1) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     changed = 1;
                     first = 0;
                     selected = 0;
                 }
             } else if (entryCount != 0 && entryCount != 1) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                 changed = 1;
                 selected++;
             }
         } else if ((repeated & HPAD_BTN_L2) != 0) {
             if ((s32)pageSize < (s32)entryCount) {
                 if (first >= (s32)pageSize) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     changed = 1;
                     first -= pageSize;
                 } else if (first != 0) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     changed = 1;
                     first = 0;
                 }
@@ -678,13 +679,13 @@ u32 h_campUpdatePagedCursor(u32 entryCount, u32 pageSize, s32* firstEntry, s32* 
             }
         } else if ((repeated & HPAD_BTN_R2) != 0 && (s32)pageSize < (s32)entryCount) {
             if (first + (s32)pageSize + (s32)pageSize < (s32)entryCount) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                 changed = 1;
                 first += pageSize;
             } else {
                 s32 newFirst = entryCount - pageSize;
                 if (first != newFirst) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     changed = 1;
                     first = newFirst;
                 }
@@ -900,11 +901,11 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
     case 6:
         buttons = gPads[HPAD_PORT_1].btn.pressed;
         if ((buttons & HPAD_BTN_CIRCLE) != 0) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             work->selectedCommand = -2;
             work->state = 10;
         } else if ((buttons & HPAD_BTN_CROSS) != 0) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
             work->selectedCommand = work->selectedEntry;
             work->state = 10;
         } else if (work->selectionReady != 0) {
@@ -916,7 +917,7 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
             }
             if (moveDown) {
                 if (work->selectedEntry != 6) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     work->transitionKind = 5;
                     work->selectedEntry++;
                     if (datGetScenarioMode() != 0 && work->selectedEntry == 5) {
@@ -928,7 +929,7 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
                     wrap = HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, HPAD_BTN_DOWN) ||
                            (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_DOWN) != 0;
                     if (wrap) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         // The retail wrap writes entry zero at both 0011b7f8 and 0011b804.
                         work->selectedEntry = 0;
                         work->transitionKind = 5;
@@ -942,7 +943,7 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
                           (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_UP) != 0);
                 if (moveUp) {
                     if (work->selectedEntry != 0) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->transitionKind = 5;
                         work->timer = 1;
                         work->selectionReady = 0;
@@ -954,7 +955,7 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
                         wrap = HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, HPAD_BTN_UP) ||
                                (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_UP) != 0;
                         if (wrap) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->transitionKind = 5;
                             work->selectedEntry = 6;
                             work->timer = 1;
@@ -2662,7 +2663,7 @@ void h_campUpdateStatusDetailAnimation(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0x18;
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case 2:
         count = work->timer - 1;
@@ -2719,7 +2720,7 @@ void h_campUpdateStatusPersonaAnimation(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0x18;
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case 2:
         count = work->timer - 1;
@@ -2951,7 +2952,7 @@ void h_campUpdateItemDetailAnimation(KwlnTask* task)
         H_Maestro_RequestDraw(work->activeAnimation);
         H_Maestro_SetHoldAtEnd(work->activeAnimation, 1);
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case 2:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3042,7 +3043,7 @@ void h_campUpdateItemsToEquipmentAnimation(KwlnTask* task)
         H_Maestro_RequestDraw(work->activeAnimation);
         H_Maestro_SetHoldAtEnd(work->activeAnimation, 1);
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case 2:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3088,7 +3089,7 @@ void h_campUpdateEquipmentToItemsAnimation(KwlnTask* task)
         H_Maestro_SetHoldAtEnd(work->activeAnimation, 1);
         work->transitionComplete = 1;
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case 2:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3133,7 +3134,7 @@ void h_campUpdateItemsToKeyItemsAnimation(KwlnTask* task)
         H_Maestro_RequestDraw(work->activeAnimation);
         H_Maestro_SetHoldAtEnd(work->activeAnimation, 1);
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case 2:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3178,7 +3179,7 @@ void h_campUpdateKeyItemsToItemsAnimation(KwlnTask* task)
         H_Maestro_RequestDraw(work->activeAnimation);
         H_Maestro_SetHoldAtEnd(work->activeAnimation, 1);
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case 2:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3223,7 +3224,7 @@ void h_campUpdateEquipmentToKeyItemsAnimation(KwlnTask* task)
         H_Maestro_RequestDraw(work->activeAnimation);
         H_Maestro_SetHoldAtEnd(work->activeAnimation, 1);
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case 2:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3268,7 +3269,7 @@ void h_campUpdateKeyItemsToEquipmentAnimation(KwlnTask* task)
         H_Maestro_RequestDraw(work->activeAnimation);
         H_Maestro_SetHoldAtEnd(work->activeAnimation, 1);
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case 2:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3575,7 +3576,7 @@ void h_campUpdateSkillDetailAnimation(KwlnTask* task)
         H_Maestro_RequestDraw(work->activeAnimation);
         H_Maestro_SetHoldAtEnd(work->activeAnimation, 1);
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case 2:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3625,7 +3626,7 @@ void h_campUpdateEquipDetailAnimation(KwlnTask* task)
         H_Maestro_RequestDraw(work->activeAnimation);
         H_Maestro_SetHoldAtEnd(work->activeAnimation, 1);
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case 2:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3813,7 +3814,7 @@ void h_campUpdatePersonaDetailAnimation(KwlnTask* task)
         H_Maestro_RequestDraw(work->activeAnimation);
         H_Maestro_SetHoldAtEnd(work->activeAnimation, 1);
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case 2:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {

@@ -22,6 +22,7 @@
 #include "libm.h"
 #include "temporary.h"
 #include "Kosaka/Field/k_majorIds.h"
+#include "Event/Fcl/fclRound2Ids.h"
 #include "h_cdvdFiles.h"
 
 /* Yajima's lmap (map-of-the-labyrinth) support: the "y_lmap proc" loader task and the setters of the screen-sprite
@@ -756,7 +757,7 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
                     {
                         work->selected = work->count - 1;
                     }
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                 }
                 else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN) != 0)
                 {
@@ -768,7 +769,7 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
                     {
                         work->selected = 0;
                     }
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                 }
                 else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CROSS) != 0)
                 {
@@ -777,7 +778,7 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
                         work->entry[i].value = 0;
                     }
                     work->state = 6;
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 }
             }
             Y_Misc_PlaceLMapMenuSprites(task);

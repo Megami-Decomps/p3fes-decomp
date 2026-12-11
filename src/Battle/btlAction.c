@@ -45,6 +45,8 @@
 #include "GameIds/hitIds.h"
 #include "GameIds/btlCommandIds.h"
 #include "g_flags.h"
+#include "Main/Battle/Data/datBuffIds.h"
+#include "GameIds/itemIds.h"
 
 extern u32 btlSkillGetUnusableReasonCommand(BtlAction* action, s32 skillId, u32 value2);
 
@@ -2030,63 +2032,63 @@ void btlActionUpdateStateSupport(BtlAction* action)
         case 0:
         case 1:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x16 : 0x17;
-            datCalcClearBuff(unit->datUnit, 0);
-            datCalcClearBuff(unit->datUnit, 1);
+            datCalcClearBuff(unit->datUnit, DAT_BUFF_PHYSICAL_ATTACK);
+            datCalcClearBuff(unit->datUnit, DAT_BUFF_MAGIC_ATTACK);
             break;
         case 2:
         case 4:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x18 : 0x19;
-            datCalcClearBuff(unit->datUnit, 4);
-            datCalcClearBuff(unit->datUnit, 2);
+            datCalcClearBuff(unit->datUnit, DAT_BUFF_HIT_RATE);
+            datCalcClearBuff(unit->datUnit, DAT_BUFF_EVASION);
             break;
         case 3:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x1a : 0x1b;
-            datCalcClearBuff(unit->datUnit, 3);
+            datCalcClearBuff(unit->datUnit, DAT_BUFF_DEFENSE);
             break;
         case 5:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x1c : 0x1d;
-            datCalcClearBuff(unit->datUnit, 5);
+            datCalcClearBuff(unit->datUnit, DAT_BUFF_CRITICAL_UP);
             break;
         case 6:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x1e : 0x1f;
-            datCalcClearBuff(unit->datUnit, 6);
+            datCalcClearBuff(unit->datUnit, DAT_BUFF_CRITICAL_WAY_UP);
             break;
         case 7:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x20 : 0x21;
-            datCalcClearBuff(unit->datUnit, 7);
+            datCalcClearBuff(unit->datUnit, DAT_BUFF_AILMENT_RATE_UP);
             break;
         case 8:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x22 : 0x23;
-            datCalcClearBuff(unit->datUnit, 8);
+            datCalcClearBuff(unit->datUnit, DAT_BUFF_INFINITY);
             break;
         case 9:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x24 : 0x25;
-            datCalcClearBuff(unit->datUnit, 9);
+            datCalcClearBuff(unit->datUnit, DAT_BUFF_VALHALLA);
             drainOnExpiry = 1;
             break;
         case 10:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x26 : 0x27;
-            datCalcClearBuff(unit->datUnit, 10);
+            datCalcClearBuff(unit->datUnit, DAT_BUFF_CADENZA);
             break;
         case 11:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x46 : 0x47;
-            datCalcClearBuff(unit->datUnit, 11);
+            datCalcClearBuff(unit->datUnit, DAT_BUFF_MOONLESS_GOWN);
             break;
         case 13:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x5a : 0x5b;
-            datCalcClearBuff(unit->datUnit, 13);
+            datCalcClearBuff(unit->datUnit, DAT_BUFF_FIRE_BREAK);
             break;
         case 14:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x5c : 0x5d;
-            datCalcClearBuff(unit->datUnit, 14);
+            datCalcClearBuff(unit->datUnit, DAT_BUFF_ICE_BREAK);
             break;
         case 15:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x5e : 0x5f;
-            datCalcClearBuff(unit->datUnit, 15);
+            datCalcClearBuff(unit->datUnit, DAT_BUFF_WIND_BREAK);
             break;
         case 16:
             messageId = unit->genus == UNIT_GENUS_PC ? 0x60 : 0x61;
-            datCalcClearBuff(unit->datUnit, 16);
+            datCalcClearBuff(unit->datUnit, DAT_BUFF_ELEC_BREAK);
             break;
         default:
             messageId = 0;
@@ -2372,7 +2374,7 @@ void btlActionUpdateStateReady(BtlAction* action)
         /* fall through */
     case BTL_COMMAND_SUMMON:
         btlTargetCalcActionResults(action);
-        if (gBtlSkillTable[action->target.specificId].specialRule == 10) {
+        if (gBtlSkillTable[action->target.specificId].specialRule == BTL_SKILL_RULE_GREAT_SEAL) {
             btlActionSetState(action, BTLACTION_STATE_PACKET);
         } else if (action->unusableReason == 0) {
             if (btlActionShouldMoveToTarget(action) != 0) {
@@ -5589,10 +5591,10 @@ void btlActionInitStateEndure(BtlAction* action)
     switch (skillId)
     {
         case SKILL_ENDURE:
-            action->unit->datUnit->flags |= 8;
+            action->unit->datUnit->flags |= UNIT_FLAG_ENDURE_USED;
             break;
         case SKILL_ENDURING_SOUL:
-            action->unit->datUnit->flags |= 0x400;
+            action->unit->datUnit->flags |= UNIT_FLAG_ENDURING_SOUL_USED;
             break;
     }
 
@@ -5648,7 +5650,7 @@ void btlActionUpdateStateEndure(BtlAction* action)
     animUID = animPacket->uid;
     if (action->skillId == SKILL_HOMUNCULUS)
     {
-        count = datGetItemCount((s16)unit->datUnit->id, 0xfc7);
+        count = datGetItemCount((s16)unit->datUnit->id, ITEM_HOMUNCULUS);
         if (count > 0)
         {
             datSetItemCount((s16)unit->datUnit->id, 0xfc7, count - 1);

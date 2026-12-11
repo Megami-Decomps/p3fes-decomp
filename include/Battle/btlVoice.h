@@ -35,7 +35,7 @@ typedef enum
     BTLVOICE_SELECT_HIT_BLOCKED = 15, // Provisional name: The request site identifies the situation, but the selected voice lines are not decoded.
     BTLVOICE_SELECT_HEAL_OTHER = 16,
     BTLVOICE_SELECT_HEALED = 17,
-    BTLVOICE_SELECT_CONDITION_SICK = 18, // Provisional name: Also selected for PHYSICAL_CONDITION_UNK2; the shared line is not decoded.
+    BTLVOICE_SELECT_CONDITION_SICK = 18, // Provisional name: Also selected for PHYSICAL_CONDITION_SLIGHTLY_SICK; the shared line is not decoded.
     BTLVOICE_SELECT_CONDITION_TIRED = 19, // Provisional name: The tired condition requests it; the selected voice lines are not decoded.
     BTLVOICE_SELECT_REINFORCE = 20,
     BTLVOICE_SELECT_START_CAST = 21, // Provisional name: The request site identifies the situation, but the selected voice lines are not decoded.

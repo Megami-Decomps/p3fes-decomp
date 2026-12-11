@@ -361,7 +361,7 @@ void btlTargetAddEnemyRewards(BtlAction *action)
                         }
                     }
                 }
-                if ((gBtlEnemyDataTable[unit->charId].flags & 0x40) != 0)
+                if ((gBtlEnemyDataTable[unit->charId].flags & BTL_ENEMY_FLAG_TREASURE) != 0)
                     gBtl->result.flags |= 2;
                 switch (unit->datUnit->id)
                 {
@@ -2444,7 +2444,7 @@ s32 btlEfficacyGetResultIndexOnCommandIdle(BtlAction* action)
     }
     hasFlag = 0;
     for (enemy = gBtl->unitLists[UNIT_GENUS_EC].head; enemy != NULL; enemy = enemy->next) {
-        if ((gBtlEnemyDataTable[enemy->charId].flags & 0x40) != 0) {
+        if ((gBtlEnemyDataTable[enemy->charId].flags & BTL_ENEMY_FLAG_TREASURE) != 0) {
             hasFlag = 1;
         }
     }

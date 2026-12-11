@@ -21,6 +21,7 @@
 #include "Event/Fcl/fclShopDraw.h"
 #include "Main/g_data.h"
 #include "frFontIds.h"
+#include "Event/Fcl/fclRound2Ids.h"
 
 /* The memory-card window ("mcWNDProc" / "mcWNDProcDraw" tasks, "facility/mc.pak", the "MEMCARD_*" log lines): first-party code
  * of the module whose __FILE__ literal is "mc.c" (0x7cdaf0). It was filed as src/sce/mc.c, a vendor path, until its
@@ -781,11 +782,11 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
     nmCmdListUpdate(work->list);
     if (nmCmdListGetMovedDown(work->list) != 0 || nmCmdListGetMovedUp(work->list) != 0)
     {
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
     }
     if (nmCmdListWasPagedDown(work->list) != 0 || nmCmdListWasPagedUp(work->list) != 0)
     {
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
     }
     switch (work->phase)
     {
@@ -835,17 +836,17 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
                 {
                     work->phase = 7;
                     nmCmdListLockInput(work->list);
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 }
                 else if (mcIsCurrentSlotUsed(work) != 0)
                 {
                     work->phase = 12;
                     nmCmdListLockInput(work->list);
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 }
                 else
                 {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
                 }
             }
             else if (nmCmdListIsCancelled(work->list) != 0)
@@ -853,7 +854,7 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
                 mcPlayWindowPanelMotion(work, 6, 1);
                 mcPlayWindowPanelMotion(work, 4, 1);
                 work->phase = 1;
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 break;
             }
             status = H_Memcard_CheckCard();
@@ -1771,24 +1772,24 @@ s32 mcStepMessageNode(McListWork* work, McNodeWork* node)
                     if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS) != 0)
                     {
                         node->flags |= MC_NODE_FINISHING;
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                     }
                     break;
                 case MC_MSGKIND_YES_NO:
                     if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_LEFT) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_LEFT) != 0)
                     {
                         node->choice = 0;
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     }
                     else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_RIGHT) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_RIGHT) != 0)
                     {
                         node->choice = 1;
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     }
                     else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS) != 0)
                     {
                         node->flags |= MC_NODE_FINISHING;
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                     }
                     break;
             }

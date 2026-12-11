@@ -1547,22 +1547,22 @@ void evtMainPlayInstantChild(EvtNode* node, EvtChildNode* child, s32 frame, EvtE
             condition = datGetPhysicalCondition(PC_HERO) & 0xffff;
             value = -1;
             switch (condition) {
-            case 0:
+            case PHYSICAL_CONDITION_NORMAL:
                 value = child->payload.kindCondJump.half06;
                 break;
-            case 1:
+            case PHYSICAL_CONDITION_GOOD:
                 value = child->payload.kindCondJump.half08;
                 break;
-            case 2:
+            case PHYSICAL_CONDITION_GREAT:
                 value = child->payload.kindCondJump.half0a;
                 break;
-            case 3:
+            case PHYSICAL_CONDITION_TIRED:
                 value = child->payload.kindCondJump.half04;
                 break;
-            case 4:
+            case PHYSICAL_CONDITION_SLIGHTLY_SICK:
                 value = child->payload.kindCondJump.half02;
                 break;
-            case 5:
+            case PHYSICAL_CONDITION_SICK:
                 value = child->payload.kindCondJump.half00;
                 break;
             }
@@ -2041,31 +2041,31 @@ void evtMainPlayKeyedNode(EvtNode* node, EvtChildNode* next, EvtChildNode* activ
                 datSetPhysicalCondition(PC_HERO, work->physicalCondition);
             }
         } else if (frame == active->start) {
-            s32 pcId;
+            s32 condition;
 
-            pcId = -1;
+            condition = -1;
             switch (active->payload.kindCondOn.byte00) {
             case 0:
-                pcId = 5;
+                condition = 5;
                 break;
             case 1:
-                pcId = 4;
+                condition = 4;
                 break;
             case 2:
-                pcId = 3;
+                condition = 3;
                 break;
             case 3:
-                pcId = 0;
+                condition = 0;
                 break;
             case 4:
-                pcId = 1;
+                condition = 1;
                 break;
             case 5:
-                pcId = 2;
+                condition = 2;
                 break;
             }
-            if (pcId != -1) {
-                datSetHeroConditionAndFlag(pcId);
+            if (condition != -1) {
+                datSetHeroConditionAndFlag(condition);
             }
         }
         break;

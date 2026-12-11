@@ -42,6 +42,7 @@
 #include "GameIds/skillIds.h"
 #include "GameIds/btlCommandIds.h"
 #include "GameIds/encountIds.h"
+#include "Main/Battle/Data/datBuffIds.h"
 /* Old-style on purpose: the skill-slot count is the constant 8 (datCalc.c defines it with no parameter) and retail's call sites here still pass the
  * unit's DatUnit*, which a prototype rejects. */
 extern u32 datCalcGetUnitSkillSlotCount();
@@ -3057,8 +3058,8 @@ void btlTargetSelectionChooseDefault(BtlAction* action, BtlTargetSelection* sele
                         }
                     }
                 }
-                if (gBtlSkillTable[skillId].conditions != 0) {
-                    status = gBtlSkillTable[skillId].conditions;
+                if (gBtlSkillTable[skillId].buffMask != 0) {
+                    status = gBtlSkillTable[skillId].buffMask;
                     for (i = 0; i < selection->count; i++) {
                         if (datCalcHasBuffStates(selection->entries[i]->unit->datUnit, status) == 0) {
                             selection->selected = i;
@@ -3220,12 +3221,12 @@ u32 btlAICommandAnySideUnitMatches(BtlAction* action, u32 selector, u32 sideMask
                 elementFlags = datCalcGetElementBit((s16)selector);
                 if ((elementFlags & ELEMENT_MASK_NO_DAMAGE) == 0) {
                     if ((elementFlags & ELEMENT_MASK_PHYSICAL) != 0) {
-                        buff = datCalcGetBuffLevel(unit->datUnit, 0x11);
+                        buff = datCalcGetBuffLevel(unit->datUnit, DAT_BUFF_TETRAKARN);
                         if (buff > 0) {
                             continue;
                         }
                     } else if ((elementFlags & ELEMENT_BIT(ELEMENT_ALMIGHTY)) == 0) {
-                        buff = datCalcGetBuffLevel(unit->datUnit, 0x12);
+                        buff = datCalcGetBuffLevel(unit->datUnit, DAT_BUFF_MAKARAKARN);
                         if (buff > 0) {
                             continue;
                         }

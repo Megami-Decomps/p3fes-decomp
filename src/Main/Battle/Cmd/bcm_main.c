@@ -36,6 +36,7 @@
 #include "frFontIds.h"
 #include "Main/Battle/Cmd/bcm_ids.h"
 #include "GameIds/aiTactic.h"
+#include "Event/Fcl/fclRound2Ids.h"
 
 void basRequestAnalyze(u32 unitId);
 u32 basIsAnalyzePending(void);
@@ -429,7 +430,7 @@ void bcmUpdate(void)
                         work->flags |= BCM_FLAG_SUPPORT_SHORTCUT;
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
                     } else {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
                     }
                 } else if ((btlTargetCanToggleRush() != 0) && (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_TRIANGLE)) {
                     work->flags |= BCM_FLAG_ALL_OUT_REQUESTED;
@@ -554,7 +555,7 @@ void bcmUpdate(void)
                             } else {
                                 work->commandMessageIndex = BCM_WHEEL_ATTACK;
                             }
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
                             bcmPanelMoveCursorDown(work->commandMessageIndex);
                             refresh |= 1;
                         } else if (backward != 0) {
@@ -564,7 +565,7 @@ void bcmUpdate(void)
                             } else {
                                 work->commandMessageIndex = BCM_WHEEL_WAIT;
                             }
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 5);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
                             bcmPanelMoveCursorUp(work->commandMessageIndex);
                             refresh |= 1;
                         }
@@ -620,7 +621,7 @@ void bcmUpdate(void)
                     bcmSetPanelFadeOutRequest();
                     bppMainHideForCommand();
                     work->personaSubState = 1;
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 } else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
                     DatPersonaWork* current = datPersonaGetByPcId(PC_HERO);
                     if (work->personaRows[work->personaList.selected].id != current->id) {
@@ -628,7 +629,7 @@ void bcmUpdate(void)
                         bppMainShowForCommand();
                         work->flags |= BCM_FLAG_COMMAND_DECIDED;
                     } else {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
                     }
                 } else {
                     work->personaList.flags &= ~1u;
@@ -645,7 +646,7 @@ void bcmUpdate(void)
                     bpPersonaDestroy();
                     bcmClearPanelFadeOutRequest();
                     bppMainShowForCommand();
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                     personaCount = work->personaCount;
                     if (personaCount <= 4 || work->personaList.selected <= 1) {
                         work->personaList.scroll = 0;
@@ -664,7 +665,7 @@ void bcmUpdate(void)
                         bppMainShowForCommand();
                         work->flags |= BCM_FLAG_COMMAND_DECIDED;
                     } else {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
                     }
                 } else {
                     personaCount = work->personaCount;
@@ -676,7 +677,7 @@ void bcmUpdate(void)
                             work->personaList.selected = 0;
                         }
                         bpPersonaSetPersona(work->personaRows[work->personaList.selected].id);
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     } else if ((personaCount > 1) && (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_L1)) {
                         selected = work->personaList.selected;
                         if (selected > 0) {
@@ -685,7 +686,7 @@ void bcmUpdate(void)
                             work->personaList.selected = personaCount - 1;
                         }
                         bpPersonaSetPersona(work->personaRows[work->personaList.selected].id);
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     }
                 }
             }
@@ -858,15 +859,15 @@ void bcmUpdate(void)
                     work->flags &= ~BCM_FLAG_ANALYZE_MESSAGE;
                     switch (bpMiscGetSupportKind()) {
                     case 0:
-                        nmMesWindowRequestCurrentMessage(2);
+                        nmMesWindowRequestCurrentMessage(BCM_SUPPORT_MSG_ANALYZE_CANCEL_DONE_KIND0);
                         break;
                     case 1:
                         switch (btlGetEncountId()) {
                         case BTLENCOUNT_EMPRESS_EMPEROR:
-                            nmMesWindowRequestCurrentMessage(8);
+                            nmMesWindowRequestCurrentMessage(BCM_SUPPORT_MSG_ANALYZE_CANCEL_DONE_EMPRESS_EMPEROR);
                             break;
                         default:
-                            nmMesWindowRequestCurrentMessage(5);
+                            nmMesWindowRequestCurrentMessage(BCM_SUPPORT_MSG_ANALYZE_CANCEL_DONE_KIND1);
                             break;
                         }
                         break;
@@ -900,10 +901,10 @@ void bcmUpdate(void)
                     work->flags &= ~0x10000u;
                     switch (bpMiscGetSupportKind()) {
                     case 0:
-                        nmMesWindowRequestCurrentMessage(0xB);
+                        nmMesWindowRequestCurrentMessage(BCM_SUPPORT_MSG_HELP_CANCEL_DONE);
                         break;
                     case 1:
-                        nmMesWindowRequestCurrentMessage(0xE);
+                        nmMesWindowRequestCurrentMessage(BCM_SUPPORT_MSG_CALL_CANCEL_DONE);
                         break;
                     default:
                         K_ASSERT(0, 0x62a);
@@ -935,7 +936,7 @@ void bcmUpdate(void)
                     work->flags &= ~0x8000u;
                     switch (bpMiscGetSupportKind()) {
                     case 1:
-                        nmMesWindowRequestCurrentMessage(0x11);
+                        nmMesWindowRequestCurrentMessage(BCM_SUPPORT_MSG_ORACLE_CANCEL_DONE);
                         break;
                     default:
                     case 0:
@@ -3985,18 +3986,18 @@ void bcmConfirmSupportCommand(void)
             switch (bpMiscGetSupportKind())
             {
             case 0:
-                nmMesWindowRequestCurrentMessage(0);
+                nmMesWindowRequestCurrentMessage(BCM_SUPPORT_MSG_ANALYZE_CANCEL_ASK_KIND0);
                 nmMesWindowQueueCurrentChoice(1);
                 break;
             case 1:
                 switch (btlGetEncountId())
                 {
                 case BTLENCOUNT_EMPRESS_EMPEROR:
-                    nmMesWindowRequestCurrentMessage(6);
+                    nmMesWindowRequestCurrentMessage(BCM_SUPPORT_MSG_ANALYZE_CANCEL_ASK_EMPRESS_EMPEROR);
                     nmMesWindowQueueCurrentChoice(7);
                     break;
                 default:
-                    nmMesWindowRequestCurrentMessage(3);
+                    nmMesWindowRequestCurrentMessage(BCM_SUPPORT_MSG_ANALYZE_CANCEL_ASK_KIND1);
                     nmMesWindowQueueCurrentChoice(4);
                     break;
                 }
@@ -4043,11 +4044,11 @@ void bcmConfirmSupportCommand(void)
             switch (bpMiscGetSupportKind())
             {
             case 0:
-                nmMesWindowRequestCurrentMessage(9);
+                nmMesWindowRequestCurrentMessage(BCM_SUPPORT_MSG_HELP_CANCEL_ASK);
                 nmMesWindowQueueCurrentChoice(0xa);
                 break;
             case 1:
-                nmMesWindowRequestCurrentMessage(0xc);
+                nmMesWindowRequestCurrentMessage(BCM_SUPPORT_MSG_CALL_CANCEL_ASK);
                 nmMesWindowQueueCurrentChoice(0xd);
                 break;
             default:
@@ -4078,7 +4079,7 @@ void bcmConfirmSupportCommand(void)
             switch (bpMiscGetSupportKind())
             {
             case 1:
-                nmMesWindowRequestCurrentMessage(0xf);
+                nmMesWindowRequestCurrentMessage(BCM_SUPPORT_MSG_ORACLE_CANCEL_ASK);
                 nmMesWindowQueueCurrentChoice(0x10);
                 break;
             default:

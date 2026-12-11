@@ -21,6 +21,7 @@
 #include "Event/mt_evtCustomEvent.h"
 #include "pcId.h"
 #include "itfMesIds.h"
+#include "Event/mt_evtIds.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 
 
@@ -221,7 +222,7 @@ u32 scrComuStartEventSequence(int* startedFlag)
             req.variantId = entry->variantId;
             req.subVariantId = entry->flag;
             *startedFlag = 1;
-            adminiChangeSeq(3, &req, 0x1c, 0);
+            adminiChangeSeq(ADMINI_SEQ_FIELD2, &req, 0x1c, 0);
         }
     } else {
         return 0;
@@ -310,7 +311,7 @@ u32 scrComuEndActiveLink(void)
             req.eventId = c;
             req.variantId = b;
             req.subVariantId = a;
-            adminiChangeSeq(3, &req, 0x1c, 0);
+            adminiChangeSeq(ADMINI_SEQ_FIELD2, &req, 0x1c, 0);
         }
     } else {
         if (adminiGetNowSeqId() == 0 && adminiGetNextSeqId() == -1) {
@@ -949,13 +950,13 @@ s32 evtChildNodeCompFlagHolds(EvtChildNode* child)
             return 0;
         }
         switch (child->area.bank) {
-        case 0:
+        case EVT_FLAG_BANK_E:
             bankOffset = 0;
             break;
-        case 1:
+        case EVT_FLAG_BANK_C:
             bankOffset = 0x400;
             break;
-        case 2:
+        case EVT_FLAG_BANK_S:
             bankOffset = 0x1000;
             break;
         }

@@ -10,6 +10,7 @@
 #include "nmCmdListIds.h"
 #include "hsndIds.h"
 #include "Event/Fcl/fclRound2Ids.h"
+#include "Main/Battle/Data/datPersonaTypes.h"
 
 
 
@@ -964,7 +965,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
         }
         break;
     case FCL_SPREAD_STATE_HEART_ITEM_CHECK:
-        if (work->resultPersona.flags & 4) {
+        if (work->resultPersona.flags & PERSONA_FLAG_HEART_ITEM) {
             work->state = FCL_SPREAD_STATE_HEART_ITEM_MESSAGE;
         } else {
             work->state = FCL_SPREAD_STATE_ARRIVAL_MESSAGE;

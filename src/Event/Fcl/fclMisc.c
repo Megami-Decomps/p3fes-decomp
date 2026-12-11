@@ -621,7 +621,7 @@ s32 fclMiscHandleState(NmMesWindow *window)
     if (window->handle < 0) {
         result = 0;
     }
-    else if ((window->paused != 0) && (window->openState == 2)) {
+    else if ((window->paused != 0) && (window->openState == NMMESWIN_PRINTED)) {
         result = 0;
     }
     else {
@@ -644,12 +644,12 @@ void fclMiscUpdateHandle(NmMesWindow* handle)
   switch (handle->openState) {
   case 0:
     return;
-  case 1:
+  case NMMESWIN_PRINTING:
     if (itfMesMngGetRowState(state) < 0) {
       handle->openState = 2;
     }
     break;
-  case 2:
+  case NMMESWIN_PRINTED:
     if (handle->pendingChoiceRecord >= 0) {
       handle->pendingChoiceRecord = -1;
     }
@@ -657,7 +657,7 @@ void fclMiscUpdateHandle(NmMesWindow* handle)
       handle->openState = 3;
     }
     break;
-  case 3:
+  case NMMESWIN_CLOSING:
     fclMiscCloseHandle(handle);
     break;
   }
@@ -1906,6 +1906,7 @@ s32 psModelUpdateTask(KwlnTask *task)
 extern RwCamera* RwCameraSetViewOffset(RwCamera* camera, const RwV2d* offset);
 #include "Main/datPsModel.h"
 #include "libc.h"
+#include "nmMesWindow.h"
 /* Render the Persona model of a psModel task with its private camera view and lighting, then restore the shared camera/lights. */
 // FUN_003CEA50
 s32 psModelRender(FclMiscEffectWork *work)

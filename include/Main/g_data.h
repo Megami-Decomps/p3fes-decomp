@@ -34,13 +34,15 @@ typedef enum
 
 
 
+// Party member condition (datGetPhysicalCondition / datSetPhysicalCondition). Retail editor labels of the COND rows (mt_evtMenu.c):
+// TUUJOU normal 0, KOUTYOU good 1, ZEKKOUTYOU great 2, HIROU tired 3, KAZEGIMI a touch of a cold 4, KAZE sick 5.
 typedef enum
 {
+    PHYSICAL_CONDITION_NORMAL,
     PHYSICAL_CONDITION_GOOD,
-    PHYSICAL_CONDITION_UNK1, // not in final game 
     PHYSICAL_CONDITION_GREAT,
     PHYSICAL_CONDITION_TIRED,
-    PHYSICAL_CONDITION_UNK2, // not in final game 
+    PHYSICAL_CONDITION_SLIGHTLY_SICK,
     PHYSICAL_CONDITION_SICK
 } CharacterPhysicalCondition;
 

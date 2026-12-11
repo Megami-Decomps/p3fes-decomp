@@ -18,6 +18,9 @@
 #include "libc.h"
 #include "pcId.h"
 #include "frFontIds.h"
+#include "GameIds/arcanaIds.h"
+#include "Main/Social/sfl_ids.h"
+#include "Event/Fcl/fclRound2Ids.h"
 
 static SflPselWork* sSflPsel; // 007ce2f8
 extern char sSflPselNumberFormat[4]; /* "%d"; sized so it is gp-relative small data, as in retail */
@@ -252,7 +255,7 @@ void sflPselUpdate(void)
                         break;
                     }
                     if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_SQUARE) != 0) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                         entry = &work->entries[work->orderIndices[work->cursor.selected]];
                         sflPersonaLoad(entry->id);
                         work->subState = 1;
@@ -272,7 +275,7 @@ void sflPselUpdate(void)
                         sflPersonaStartExitTransition();
                         work->subState = 2;
                     } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CIRCLE) != 0) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                         work->confirmChoice = 1;
                         sflPersonaStartExitTransition();
                         work->subState = 2;
@@ -288,7 +291,7 @@ void sflPselUpdate(void)
                             work->cursor.scroll = 0;
                         }
                         refreshMask |= 3;
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         entry = &work->entries[work->orderIndices[work->cursor.selected]];
                         sflPersonaSetPersona(entry->id);
                     } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_L1) != 0) {
@@ -303,7 +306,7 @@ void sflPselUpdate(void)
                             work->cursor.scroll = work->cursor.total - work->cursor.shown;
                         }
                         refreshMask |= 3;
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         entry = &work->entries[work->orderIndices[work->cursor.selected]];
                         sflPersonaSetPersona(entry->id);
                     }
@@ -356,7 +359,7 @@ void sflPselUpdate(void)
                     entry->flags |= 1;
                     sflPselCreateRowTexts();
                     nmMesWindowSetCurrentString(0, datPersonaGetRow(entry->id));
-                    nmMesWindowRequestCurrentMessage(0x2f);
+                    nmMesWindowRequestCurrentMessage(SFL_MSG_PERSONRM);
                     work->state = 3;
                     break;
                 case 1:
@@ -840,28 +843,28 @@ void* sflPselGetArcanaFrame(u32 arcana)
     texture = sflResGetPersonaChangeSprite();
     switch (arcana)
     {
-    case 1: frame = 10; break;
-    case 2: frame = 0xb; break;
-    case 3: frame = 0xc; break;
-    case 4: frame = 0xd; break;
-    case 5: frame = 0xe; break;
-    case 6: frame = 0xf; break;
-    case 7: frame = 0x10; break;
-    case 8: frame = 0x11; break;
-    case 9: frame = 0x12; break;
-    case 10: frame = 0x13; break;
-    case 0xb: frame = 0x14; break;
-    case 0xc: frame = 0x15; break;
-    case 0xd: frame = 0; break;
-    case 0xe: frame = 1; break;
-    case 0xf: frame = 2; break;
-    case 0x10: frame = 3; break;
-    case 0x11: frame = 4; break;
-    case 0x12: frame = 5; break;
-    case 0x13: frame = 6; break;
-    case 0x14: frame = 7; break;
-    case 0x15: frame = 8; break;
-    case 0x16: frame = 9; break;
+    case ARCANA_FOOL: frame = 10; break;
+    case ARCANA_MAGICIAN: frame = 0xb; break;
+    case ARCANA_PRIESTESS: frame = 0xc; break;
+    case ARCANA_EMPRESS: frame = 0xd; break;
+    case ARCANA_EMPEROR: frame = 0xe; break;
+    case ARCANA_HIEROPHANT: frame = 0xf; break;
+    case ARCANA_LOVERS: frame = 0x10; break;
+    case ARCANA_CHARIOT: frame = 0x11; break;
+    case ARCANA_JUSTICE: frame = 0x12; break;
+    case ARCANA_HERMIT: frame = 0x13; break;
+    case ARCANA_FORTUNE: frame = 0x14; break;
+    case ARCANA_STRENGTH: frame = 0x15; break;
+    case ARCANA_HANGED_MAN: frame = 0; break;
+    case ARCANA_DEATH: frame = 1; break;
+    case ARCANA_TEMPERANCE: frame = 2; break;
+    case ARCANA_DEVIL: frame = 3; break;
+    case ARCANA_TOWER: frame = 4; break;
+    case ARCANA_STAR: frame = 5; break;
+    case ARCANA_MOON: frame = 6; break;
+    case ARCANA_SUN: frame = 7; break;
+    case ARCANA_JUDGMENT: frame = 8; break;
+    case ARCANA_AEON: frame = 9; break;
     default:
         K_Assert("sfl_psel.c", 0x604);
         break;
@@ -1381,12 +1384,12 @@ void sflPselConfirmEntry(void)
     entry = &work->entries[work->orderIndices[listIndex]];
     if ((entry->flags & 4) != 0)
     {
-        nmMesWindowRequestCurrentMessage(0x31);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_PERSONEQUIP);
         work->state = 4;
     }
     else
     {
-        nmMesWindowRequestCurrentMessage(0x2e);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_PERSONRMCHK);
         nmMesWindowQueueCurrentChoice(0x30);
         K_ASSERT(sSflPsel != NULL, 0xcb);
         resetWork = sSflPsel;
@@ -1396,5 +1399,5 @@ void sflPselConfirmEntry(void)
         sflPselOpenPreview();
         work->state = 1;
     }
-    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
 }

@@ -23,4 +23,22 @@ typedef enum
     WEAPON_TYPE_GUN
 } WeaponTypes;
 
+/* DatCalcWeapon.category: one bit per weapon class; the same bit << 8 is the fused copy (retail help text: A basic fused katana / rapier / club / spear / longbow / rifle / kunai). Not the WeaponTypes order. Class names follow datCalcGetHeldWeaponType (0x1 -> WEAPON_TYPE_2H_SWORD ...). */
+#define WEAPON_CATEGORY_2H_SWORD 0x1
+#define WEAPON_CATEGORY_1H_SWORD 0x2
+#define WEAPON_CATEGORY_BOW 0x4
+#define WEAPON_CATEGORY_SPEAR 0x8
+#define WEAPON_CATEGORY_AXE 0x10
+#define WEAPON_CATEGORY_FIST 0x20
+#define WEAPON_CATEGORY_GUN 0x40
+#define WEAPON_CATEGORY_KNIFE 0x80
+#define WEAPON_CATEGORY_FUSED_2H_SWORD 0x100
+#define WEAPON_CATEGORY_FUSED_1H_SWORD 0x200
+#define WEAPON_CATEGORY_FUSED_BOW 0x400
+#define WEAPON_CATEGORY_FUSED_SPEAR 0x800
+#define WEAPON_CATEGORY_FUSED_AXE 0x1000
+#define WEAPON_CATEGORY_FUSED_FIST 0x2000
+#define WEAPON_CATEGORY_FUSED_GUN 0x4000
+#define WEAPON_CATEGORY_FUSED_KNIFE 0x8000
+
 #endif

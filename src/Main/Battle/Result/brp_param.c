@@ -9,6 +9,7 @@
 #include "Main/Battle/Panel/bp_tex.h"
 #include "libm.h"
 #include "frFontIds.h"
+#include "nmCmdListIds.h"
 #include "h_cdvdFiles.h"
 
 static BrpParamWork* sBrpParam; // gBrpParamWork
@@ -632,7 +633,7 @@ void brpParamDraw(void)
         if ((work->flags & 0x20) != 0) {
             skill = gBrpCursorSkillId;
             if (skill != -1) {
-                nmHelpMessageDraw(0x13c, 0x100, 0.0f, -1, 1, 6, 3, skill);
+                nmHelpMessageDraw(0x13c, 0x100, 0.0f, -1, 1, 6, NM_HELP_SKILL, skill);
             }
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(res1, 0)));
             RpSkyRenderStateSet(3, (void*)0x71801);

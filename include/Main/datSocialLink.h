@@ -5,6 +5,9 @@
 #include "rw/std/stddef.h"
 #include "GameIds/socialLinkIds.h"
 
+/* The highest rank of a social link (datGetSocialLinkLevel returns 1..10; rank 10 is the maximum the camp link row, the rank 10 comu events and the shop checks test). */
+#define SOCIAL_LINK_MAX_LEVEL 10
+
 void datSubtractSocialLinkDaysToReverse(s32 socialLink, s32 amount);
 #include "comuSasoiData.h"
 

@@ -49,6 +49,7 @@
 #include "GameIds/itemIds.h"
 #include "pcId.h"
 #include "GameIds/encountIds.h"
+#include "Event/Fcl/fclRound2Ids.h"
 extern u32 K_Scene_IsBossFloor(void);
 extern void* K_FldFrame_StartEplSlot(void* task, const RwV3d* pos);
 extern void K_FldFrame_SetEplSlotStatus(void* task, void* handle, u32 value);
@@ -1523,7 +1524,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                     work->eventType = FLDEVENT_TYPE_ENEMY_STRIKE;
                 }
             } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_SQUARE) && K_FldEvent_AreOrdersAllowed() == 1) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                 work->objScrTask = scrCreateTaskFromHeader(0xa, gFldScrMemory, 2);
                 scrSetUserData(work->objScrTask, 0);
                 K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);

@@ -210,7 +210,7 @@ void MT_Scene_Destroy(void)
         gMtScene->resManager = NULL;
     }
 
-    if (adminiGetNowSeqId() != 5)
+    if (adminiGetNowSeqId() != ADMINI_SEQ_DUNGEON)
     {
         if (gDungeonTpMdl != NULL && K_FldDungeon_GetCurrentFloor() == 0)
         {

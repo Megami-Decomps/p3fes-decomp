@@ -12,6 +12,7 @@
 #include "Main/Social/sfl_cursor.h"
 #include "Battle/btlTarget.h"
 #include "Main/Social/sfl_ids.h"
+#include "Event/Fcl/fclRound2Ids.h"
 
 
 
@@ -323,7 +324,7 @@ void sflCardUpdate(void)
                     work->selectedIndex = work->nodeCount - 1;
                     sflCursorChangeSelection(work->selectedIndex);
                 }
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
             }
             else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_RIGHT))
             {
@@ -341,7 +342,7 @@ void sflCardUpdate(void)
                     work->selectedIndex = 0;
                     sflCursorChangeSelection(0);
                 }
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
             }
         }
         else if (work->flags & 0x10)
@@ -2413,7 +2414,7 @@ void sflCardSkipShuffle(void)
 
     K_ASSERT(gSflCard != NULL, 0xbc);
     work = gSflCard;
-    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
     work->timer = 0;
     work->cursorIndex = 0;
     work->state = SFL_CARD_STATE_SKIP;

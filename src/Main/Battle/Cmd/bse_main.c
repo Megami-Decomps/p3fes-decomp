@@ -4,6 +4,7 @@
 #include "Main/Battle/Cmd/bse_main.h"
 #include "h_snd.h"
 #include "Main/Battle/Panel/bp_root.h"
+#include "Event/Fcl/fclRound2Ids.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 
 
@@ -75,7 +76,7 @@ void bseCancelSelection(void)
 
     K_ASSERT(gBseMainWork != NULL, 0x1e);
     work = gBseMainWork;
-    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
     work->flags |= 2;
     work->flags &= ~1u;
 }

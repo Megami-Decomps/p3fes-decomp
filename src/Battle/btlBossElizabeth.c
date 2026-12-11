@@ -27,6 +27,7 @@
 #include "GameIds/charIds.h"
 #include "pcId.h"
 #include "GameIds/encountIds.h"
+#include "Main/Battle/Data/datBuffIds.h"
 
 
 /* Recovered battle-misc support prelude */
@@ -1529,14 +1530,14 @@ static inline s16 btlBoss1acGetAnimation(BtlUnit* unit, u16 id)
         case 0:
         case 3:
         case 0x11:
-            if ((s8)datCalcGetBuffLevel(unit->datUnit, 0xb) > 0)
+            if ((s8)datCalcGetBuffLevel(unit->datUnit, DAT_BUFF_MOONLESS_GOWN) > 0)
             {
                 gBtl->bossSlots[3].value = 1;
                 return 0xf;
             }
             break;
     }
-    if (datCalcGetBuffLevel(unit->datUnit, 0xb) == 0)
+    if (datCalcGetBuffLevel(unit->datUnit, DAT_BUFF_MOONLESS_GOWN) == 0)
     {
         gBtl->bossSlots[3].value = 0;
     }
@@ -2223,7 +2224,7 @@ struct BtlFormationState* btlBossGetAttackFormation(BtlAction* action)
                 caseResult = 0;
             else
             {
-                helperResult = (s8)datCalcGetBuffLevel(action->unit->datUnit, 0xb);
+                helperResult = (s8)datCalcGetBuffLevel(action->unit->datUnit, DAT_BUFF_MOONLESS_GOWN);
                 if (helperResult > 0)
                     caseResult = gBtl->bossSlots[0].formation;
                 else

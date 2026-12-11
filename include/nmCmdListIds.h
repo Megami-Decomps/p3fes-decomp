@@ -61,4 +61,16 @@ typedef enum NmCmdListDisplayState
 #define NMCMD_STATUS_ACCEPTS_INPUT 0x40000000
 #define NMCMD_STATUS_INPUT_LOCKED  0x80000000
 
+/* nmHelpMessageDraw category */
+typedef enum NmHelpCategory
+{
+    NM_HELP_ITEM = 0x0,
+    NM_HELP_ITEM_WITH_EFFECT = 0x1,
+    NM_HELP_EQUIPPED_SLOT = 0x2,
+    NM_HELP_SKILL = 0x3,
+    NM_HELP_REQUEST = 0x6,
+    NM_HELP_COMU_HELP = 0x7,
+    NM_HELP_MIXRAID_HELP = 0x8
+} NmHelpCategory;
+
 #endif

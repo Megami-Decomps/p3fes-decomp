@@ -78,7 +78,7 @@ typedef struct BtlSkillData
     u8 statusRate;  // 0x19. Base chance in percent of the bad status the skill inflicts: 100 or more always lands, otherwise datScriptRunFormula's formula decides (datCalcRollBadStatus; damage-formula term 18)
     u8 pad_001a[2];
     u32 badStatusMask; // 0x1c. Bad-status set as UNIT_BADSTATUS_* bits (low 24 bits): inflicted by type 1 skills (type 3 picks one bit at random), cured by type 2 skills; a type 1 skill with the DEAD bit is an instant-death skill (btlTargetCalcActionResults, datCalcCanKnockDown)
-    u32 conditions; // 0x20 bitmask checked against each target's resist flags
+    u32 buffMask; // 0x20. The buff mask of the skill: DAT_BUFFMASK_* bits (up / down pairs per stat, the special buffs, clear buffs / debuffs; Main/Battle/Data/datBuffIds.h), tested by datCalcAddBuffLevelsByMask / datCalcHasBuffStates
     u8 specialRule; // 0x24. Special rule selector the damage / voice / action code switches on (disc decode: 1 Ghastly Wail, 2 Getsu-ei, 3 Zan-ei, 4 Vorpal Blade family, 5 Weary Thrust family, 6 Trafuri, 7 Heartbreaker, 8 Cruel Attack / Vile Assault, 9 Giga Spark, 10 Great Seal; 0 = none)
     u8 critRate;    // 0x25. Percent chance of a critical: 0 never rolls one, 100 always (datCalcRollHitKind), damage term 20
     u8 formulaConstant;      // 0x26. Damage term 21 reads it // Provisional name: what the damage formulas do with term 21 is not known, a per-skill constant is only the reading of '5 on most skills'
@@ -98,5 +98,17 @@ typedef struct BtlWeaponTable
     u8 animation[8][3]; // 0x18
 } BtlWeaponTable;
 extern BtlWeaponTable* gBtlWeaponTable;
+
+/* BtlSkillData.specialRule (SKILL.TBL +0x24; 0 = none) */
+#define BTL_SKILL_RULE_GHASTLY_WAIL 0x1
+#define BTL_SKILL_RULE_GETSU_EI 0x2
+#define BTL_SKILL_RULE_ZAN_EI 0x3
+#define BTL_SKILL_RULE_VORPAL_BLADE 0x4
+#define BTL_SKILL_RULE_WEARY_THRUST 0x5
+#define BTL_SKILL_RULE_TRAFURI 0x6
+#define BTL_SKILL_RULE_HEARTBREAKER 0x7
+#define BTL_SKILL_RULE_CRUEL_ATTACK 0x8
+#define BTL_SKILL_RULE_GIGA_SPARK 0x9
+#define BTL_SKILL_RULE_GREAT_SEAL 0xa
 
 #endif

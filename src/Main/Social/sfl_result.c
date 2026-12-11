@@ -329,7 +329,7 @@ void brRewardUpdate(void)
             if (work->statPairCursor < work->statPairCount) {
                 nmMesWindowSetCurrentString(0, sSflStatNames[work->statPairs[work->statPairCursor].stat]);
                 nmMesWindowSetCurrentValue(1, work->statPairs[work->statPairCursor].amount, ITF_MES_VAR_NUMBER);
-                nmMesWindowRequestCurrentMessage(0x17);
+                nmMesWindowRequestCurrentMessage(SFL_MSG_UPPARAM51);
             } else {
                 work->nonPersonaCursor++;
                 if (work->nonPersonaCursor == work->nonPersonaCount) {
@@ -696,7 +696,7 @@ void brRewardAnimateCurrentEntry(void)
     }
     idx = work->personaIndices[work->personaCursor];
     nmMesWindowSetCurrentString(0, datPersonaGetRow(work->entries[idx].header.data.card.id));
-    nmMesWindowRequestCurrentMessage(9);
+    nmMesWindowRequestCurrentMessage(SFL_MSG_GETCARDPERSONA);
     if (work->personaCursor == work->personaCount - 1) {
         work->flags |= 0x40;
     }
@@ -712,7 +712,7 @@ void brRewardShowDismissedPersonaMessage(void)
     work = gBrReward;
     nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
     nmMesWindowSetCurrentString(1, datPersonaGetRow(work->dismissedIds[work->dismissedCursor]));
-    nmMesWindowRequestCurrentMessage(14);
+    nmMesWindowRequestCurrentMessage(SFL_MSG_RMPERSONA);
     work->state = 5;
 }
 
@@ -827,7 +827,7 @@ void brRewardShowObtainedPersonaMessage(void)
     work = gBrReward;
     nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
     nmMesWindowSetCurrentString(1, datPersonaGetRow(work->obtainedIds[work->obtainedCursor]));
-    nmMesWindowRequestCurrentMessage(16);
+    nmMesWindowRequestCurrentMessage(SFL_MSG_GETPERSONA);
     work->state = 6;
 }
 
@@ -1120,7 +1120,7 @@ void brRewardApplySuitCard(void)
                 brRootGetPartyIds(members, &memberCount);
                 for (weakMember = 0; weakMember < memberCount; weakMember++) {
                     u16 condition = datGetPhysicalCondition(members[weakMember]);
-                    if (condition == 3 || condition == 4 || condition == 5)
+                    if (condition == PHYSICAL_CONDITION_TIRED || condition == PHYSICAL_CONDITION_SLIGHTLY_SICK || condition == PHYSICAL_CONDITION_SICK)
                         break;
                 }
                 if (weakMember < memberCount) {
@@ -1131,7 +1131,7 @@ void brRewardApplySuitCard(void)
             }
             case 9: {
                 u16 condition = datGetPhysicalCondition(PC_HERO);
-                if (condition != 1 && condition != 2) {
+                if (condition != PHYSICAL_CONDITION_GOOD && condition != PHYSICAL_CONDITION_GREAT) {
                     *weight = options[option].weight;
                     total += *weight;
                 }
@@ -1141,7 +1141,7 @@ void brRewardApplySuitCard(void)
                 brRootGetPartyIds(members, &memberCount);
                 for (poorMember = 0; poorMember < memberCount; poorMember++) {
                     u16 condition = datGetPhysicalCondition(members[poorMember]);
-                    if (condition != 1 && condition != 2)
+                    if (condition != PHYSICAL_CONDITION_GOOD && condition != PHYSICAL_CONDITION_GREAT)
                         break;
                 }
                 if (poorMember < memberCount) {
@@ -1151,7 +1151,7 @@ void brRewardApplySuitCard(void)
                 break;
             }
             case 11: {
-                if (datGetPhysicalCondition(PC_HERO) != 2) {
+                if (datGetPhysicalCondition(PC_HERO) != PHYSICAL_CONDITION_GREAT) {
                     *weight = options[option].weight;
                     total += *weight;
                 }
@@ -1160,7 +1160,7 @@ void brRewardApplySuitCard(void)
             case 12: {
                 brRootGetPartyIds(members, &memberCount);
                 for (sickMember = 0; sickMember < memberCount; sickMember++) {
-                    if (datGetPhysicalCondition(members[sickMember]) != 2)
+                    if (datGetPhysicalCondition(members[sickMember]) != PHYSICAL_CONDITION_GREAT)
                         break;
                 }
                 if (sickMember < memberCount) {
@@ -1417,40 +1417,40 @@ void brRewardApplySuitCard(void)
         break;
     case 21: {
         datGetPhysicalCondition(PC_HERO);
-        datSetPhysicalCondition(PC_HERO, 0);
+        datSetPhysicalCondition(PC_HERO, PHYSICAL_CONDITION_NORMAL);
         break;
     }
     case 22: {
         s32 member;
         for (member = 0; member < memberCount; member++) {
             datGetPhysicalCondition(members[member]);
-            datSetPhysicalCondition(members[member], 0);
+            datSetPhysicalCondition(members[member], PHYSICAL_CONDITION_NORMAL);
         }
         break;
     }
     case 23: {
         datGetPhysicalCondition(PC_HERO);
-        datSetPhysicalCondition(PC_HERO, 1);
+        datSetPhysicalCondition(PC_HERO, PHYSICAL_CONDITION_GOOD);
         break;
     }
     case 24: {
         s32 member;
         for (member = 0; member < memberCount; member++) {
             datGetPhysicalCondition(members[member]);
-            datSetPhysicalCondition(members[member], 1);
+            datSetPhysicalCondition(members[member], PHYSICAL_CONDITION_GOOD);
         }
         break;
     }
     case 25: {
         datGetPhysicalCondition(PC_HERO);
-        datSetPhysicalCondition(PC_HERO, 2);
+        datSetPhysicalCondition(PC_HERO, PHYSICAL_CONDITION_GREAT);
         break;
     }
     case 26: {
         s32 member;
         for (member = 0; member < memberCount; member++) {
             datGetPhysicalCondition(members[member]);
-            datSetPhysicalCondition(members[member], 2);
+            datSetPhysicalCondition(members[member], PHYSICAL_CONDITION_GREAT);
         }
         break;
     }
@@ -1467,127 +1467,127 @@ void brRewardApplySuitCard(void)
     switch (selectedKind) {
     case 1:
         nmMesWindowSetCurrentString(0, datGetItemName((s16)selectedItem, (s16)equipmentRank));
-        nmMesWindowRequestCurrentMessage(0xa);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_GETCARD_ARCANA_GET_ITEM);
         break;
     case 2:
         nmMesWindowSetCurrentString(0, datGetItemName((s16)selectedItem, 0));
         nmMesWindowSetCurrentValue(1, itemCount, ITF_MES_VAR_NUMBER);
-        nmMesWindowRequestCurrentMessage(0xb);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_GETCARD_ARCANA_GET_ITEMS);
         break;
     case 3:
         nmMesWindowSetCurrentValue(0, money, ITF_MES_VAR_NUMBER);
-        nmMesWindowRequestCurrentMessage(0xc);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_GETCARD_ARCANA_GET_MONEY);
         break;
     case 4:
         nmMesWindowSetCurrentString(0, datPersonaGetRow(persona->id));
         nmMesWindowSetCurrentValue(1, amount, ITF_MES_VAR_NUMBER);
-        nmMesWindowRequestCurrentMessage(0x11);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_UPPARAM0);
         break;
     case 5:
         nmMesWindowSetCurrentString(0, datPersonaGetRow(persona->id));
         nmMesWindowSetCurrentValue(1, amount, ITF_MES_VAR_NUMBER);
-        nmMesWindowRequestCurrentMessage(0x14);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_UPPARAM3);
         break;
     case 6:
         nmMesWindowSetCurrentString(0, datPersonaGetRow(persona->id));
         nmMesWindowSetCurrentValue(1, amount, ITF_MES_VAR_NUMBER);
-        nmMesWindowRequestCurrentMessage(0x12);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_UPPARAM1);
         break;
     case 7:
         nmMesWindowSetCurrentString(0, datPersonaGetRow(persona->id));
         nmMesWindowSetCurrentValue(1, amount, ITF_MES_VAR_NUMBER);
-        nmMesWindowRequestCurrentMessage(0x13);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_UPPARAM2);
         break;
     case 8:
         nmMesWindowSetCurrentString(0, datPersonaGetRow(persona->id));
         nmMesWindowSetCurrentValue(1, amount, ITF_MES_VAR_NUMBER);
-        nmMesWindowRequestCurrentMessage(0x15);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_UPPARAM4);
         break;
     case 9:
         nmMesWindowSetCurrentString(0, datPersonaGetRow(persona->id));
-        nmMesWindowRequestCurrentMessage(0x16);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_UPPARAM50);
         break;
     case 10:
         if (~changedLevel & 1) {
             nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
-            nmMesWindowRequestCurrentMessage(0x1a);
+            nmMesWindowRequestCurrentMessage(SFL_MSG_UPPARAM8_ACADEMICS);
         } else {
             nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
             nmMesWindowSetCurrentString(1, h_campGetAcademicLevelString(datGetAcademicLevel(datGetAcademicPoint(PC_HERO))));
-            nmMesWindowRequestCurrentMessage(0x1d);
+            nmMesWindowRequestCurrentMessage(SFL_MSG_UPPARAM81_ACADEMICS_LEVEL);
         }
         break;
     case 11:
         if (~changedLevel & 1) {
             nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
-            nmMesWindowRequestCurrentMessage(0x19);
+            nmMesWindowRequestCurrentMessage(SFL_MSG_UPPARAM7_CHARM);
         } else {
             nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
             nmMesWindowSetCurrentString(1, h_campGetCharmLevelString(datGetCharmLevel(datGetCharmPoint(PC_HERO))));
-            nmMesWindowRequestCurrentMessage(0x1c);
+            nmMesWindowRequestCurrentMessage(SFL_MSG_UPPARAM71_CHARM_LEVEL);
         }
         break;
     case 12:
         if (~changedLevel & 1) {
             nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
-            nmMesWindowRequestCurrentMessage(0x18);
+            nmMesWindowRequestCurrentMessage(SFL_MSG_UPPARAM6_COURAGE);
         } else {
             nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
             nmMesWindowSetCurrentString(1, h_campGetCourageLevelString(datGetCourageLevel(datGetCouragePoint(PC_HERO))));
-            nmMesWindowRequestCurrentMessage(0x1b);
+            nmMesWindowRequestCurrentMessage(SFL_MSG_UPPARAM61_COURAGE_LEVEL);
         }
         break;
     case 13:
-        nmMesWindowRequestCurrentMessage(0x1e);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_UPPARAM9);
         break;
     case 14:
         nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
-        nmMesWindowRequestCurrentMessage(0x1f);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_CUREHP);
         break;
     case 15:
-        nmMesWindowRequestCurrentMessage(0x20);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_CUREHPALL);
         break;
     case 16:
         nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
-        nmMesWindowRequestCurrentMessage(0x21);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_CUREMP);
         break;
     case 17:
-        nmMesWindowRequestCurrentMessage(0x22);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_CUREMPALL);
         break;
     case 18:
         nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
-        nmMesWindowRequestCurrentMessage(0x23);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_CUREBAT);
         break;
     case 19:
-        nmMesWindowRequestCurrentMessage(0x24);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_CUREBATALL);
         break;
     case 20:
         nmMesWindowSetCurrentString(0, datPersonaGetRow(persona->id));
-        nmMesWindowRequestCurrentMessage(0x25);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_CUREBREAK);
         break;
     case 21:
         nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
-        nmMesWindowRequestCurrentMessage(0x26);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_CUREBATC);
         break;
     case 22:
-        nmMesWindowRequestCurrentMessage(0x27);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_CUREBATCALL);
         break;
     case 23:
         nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
-        nmMesWindowRequestCurrentMessage(0x28);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_ADDSTAT_FINE);
         break;
     case 24:
-        nmMesWindowRequestCurrentMessage(0x29);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_ADDSTATALL_FINE);
         break;
     case 25:
         nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
-        nmMesWindowRequestCurrentMessage(0x2a);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_ADDSTAT_GROOVE);
         break;
     case 26:
-        nmMesWindowRequestCurrentMessage(0x2b);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_ADDSTATALL_GROOVE);
         break;
     case 27:
-        nmMesWindowRequestCurrentMessage(0x2c);
+        nmMesWindowRequestCurrentMessage(SFL_MSG_NOEFFECT);
         break;
     }
     if (work->nonPersonaCursor != 0) {
@@ -1712,7 +1712,7 @@ u32 brRewardCupCardIsUseful(u32 rank)
             brRootGetPartyIds((u16*)members, &memberCount);
             for (j = 0; j < memberCount; j++) {
                 u16 condition = datGetPhysicalCondition(members[j]);
-                if (condition == 3 || condition == 4 || condition == 5) {
+                if (condition == PHYSICAL_CONDITION_TIRED || condition == PHYSICAL_CONDITION_SLIGHTLY_SICK || condition == PHYSICAL_CONDITION_SICK) {
                     break;
                 }
             }
@@ -1722,7 +1722,7 @@ u32 brRewardCupCardIsUseful(u32 rank)
             break;
         case 9: {
             u16 condition = datGetPhysicalCondition(PC_HERO);
-            if (condition != 1 && condition != 2) {
+            if (condition != PHYSICAL_CONDITION_GOOD && condition != PHYSICAL_CONDITION_GREAT) {
                 return 1;
             }
             break;
@@ -1731,7 +1731,7 @@ u32 brRewardCupCardIsUseful(u32 rank)
             brRootGetPartyIds((u16*)members, &memberCount);
             for (j = 0; j < memberCount; j++) {
                 u16 condition = datGetPhysicalCondition(members[j]);
-                if (condition != 1 && condition != 2) {
+                if (condition != PHYSICAL_CONDITION_GOOD && condition != PHYSICAL_CONDITION_GREAT) {
                     break;
                 }
             }
@@ -1740,14 +1740,14 @@ u32 brRewardCupCardIsUseful(u32 rank)
             }
             break;
         case 11:
-            if (datGetPhysicalCondition(PC_HERO) != 2) {
+            if (datGetPhysicalCondition(PC_HERO) != PHYSICAL_CONDITION_GREAT) {
                 return 1;
             }
             break;
         case 12:
             brRootGetPartyIds((u16*)members, &memberCount);
             for (j = 0; j < memberCount; j++) {
-                if (datGetPhysicalCondition(members[j]) != 2) {
+                if (datGetPhysicalCondition(members[j]) != PHYSICAL_CONDITION_GREAT) {
                     break;
                 }
             }

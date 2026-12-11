@@ -134,4 +134,16 @@ u16 datUnitUpdatePcFatigue(DatUnitGenusBase* genusBase);
 
 u32 datUnitInit(DatUnit* unit, u8 genus, u16 id);
 
+/* DatUnit.flags bits (UNIT_FLAG_ACTIVE and UNIT_FLAG_ENEMY are above). Bit 0x40 is not named: datCalcRollInstantKillGuard returns 0 at once when it is set. */
+#define UNIT_FLAG_ENDURE_USED 0x8
+#define UNIT_FLAG_NO_KNOCKDOWN 0x10
+#define UNIT_FLAG_NO_STUMBLE 0x20
+#define UNIT_FLAG_HAS_COUNTER 0x200
+#define UNIT_FLAG_ENDURING_SOUL_USED 0x400
+
+/* BtlEnemyData.flags bits (UNIT.TBL +0x00; the table rows of all 336 enemies were joined with the enemy names) */
+#define BTL_ENEMY_FLAG_NO_KNOCKDOWN 0x8
+#define BTL_ENEMY_FLAG_NO_STUMBLE 0x10
+#define BTL_ENEMY_FLAG_TREASURE 0x40
+
 #endif

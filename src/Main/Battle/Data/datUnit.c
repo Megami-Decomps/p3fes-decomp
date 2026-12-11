@@ -6,6 +6,7 @@
 #include "temporary.h"
 #include "Main/Battle/Data/datCalc.h"
 #include "GameIds/skillIds.h"
+#include "Main/Battle/Data/datUnit.h"
 
 
 // FUN_002ff340
@@ -181,8 +182,8 @@ u32 datUnitInit(DatUnit* unit, u8 genus, u16 id)
     case UNIT_GENUS_PC:
         if (id >= 0xB) K_Assert(__FILE__, 0xd3);
         unit->flags &= ~UNIT_FLAG_ENEMY;
-        unit->flags &= ~0x10;
-        unit->flags &= ~0x20;
+        unit->flags &= ~UNIT_FLAG_NO_KNOCKDOWN;
+        unit->flags &= ~UNIT_FLAG_NO_STUMBLE;
         break;
     case UNIT_GENUS_EC:
         if (id >= 0x150) K_Assert(__FILE__, 0xd9);
@@ -191,8 +192,8 @@ u32 datUnitInit(DatUnit* unit, u8 genus, u16 id)
         unit->hp = gBtlEnemyDataTable[id].hp;
         unit->sp = gBtlEnemyDataTable[id].sp;
         unit->bad = 0;
-        if (gBtlEnemyDataTable[id].flags & 8) unit->flags |= 0x10;
-        if (gBtlEnemyDataTable[id].flags & 0x10) unit->flags |= 0x20;
+        if (gBtlEnemyDataTable[id].flags & BTL_ENEMY_FLAG_NO_KNOCKDOWN) unit->flags |= UNIT_FLAG_NO_KNOCKDOWN;
+        if (gBtlEnemyDataTable[id].flags & BTL_ENEMY_FLAG_NO_STUMBLE) unit->flags |= UNIT_FLAG_NO_STUMBLE;
         if (gBtlEnemyDataTable[id].flags & 0x100) unit->flags |= 0x80;
         if (gBtlEnemyDataTable[id].flags & 0x200) unit->flags |= 0x100;
         for (i = 0; i < 8; i++)
@@ -203,7 +204,7 @@ u32 datUnitInit(DatUnit* unit, u8 genus, u16 id)
             case SKILL_COUNTER:
             case SKILL_COUNTERSTRIKE:
             case SKILL_HIGH_COUNTER:
-                unit->flags |= 0x200;
+                unit->flags |= UNIT_FLAG_HAS_COUNTER;
                 break;
             }
         }
@@ -238,10 +239,10 @@ u16 datUnitUpdatePcFatigue(DatUnitGenusBase* genusBase)
         {
             condition = datGetPhysicalCondition(pcId);
             switch (condition) {
-            case 0:
-            case 1:
-            case 2:
-                datSetPhysicalCondition(pcId, 3);
+            case PHYSICAL_CONDITION_NORMAL:
+            case PHYSICAL_CONDITION_GOOD:
+            case PHYSICAL_CONDITION_GREAT:
+                datSetPhysicalCondition(pcId, PHYSICAL_CONDITION_TIRED);
                 break;
             }
         }

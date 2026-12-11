@@ -797,7 +797,7 @@ u32 brDataApplyFieldAutoAttack(DatUnit* unit, DatUnit* target)
     u16 skill;
 
     skill = datCalcGetAttackSkillId(unit);
-    damage = datCalcCalcDamage(skill, unit, target, 1, 1, 1, 0, 1);
+    damage = datCalcCalcDamage(skill, unit, target, 1, 1, 1, 0, DAT_DAMAGE_CHANNEL_HP);
     if ((unit->flags & UNIT_FLAG_ENEMY) != 0)
     {
         damage = (s32)((f32)damage * 0.5f);

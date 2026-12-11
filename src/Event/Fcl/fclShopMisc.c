@@ -5003,27 +5003,27 @@ void fclShopDrawItemDescription(s32 x, s32 y, u32 alpha, NmContext *owner, NmNod
     FclShopListWork *work = nmContextManager(owner)->work;
 
     if (work->listKind == -1 && (entry->item.attrs & FCL_SHOP_ATTR_EQUIPMENT) != 0) {
-        nmHelpMessageDraw(x, y, 0.0f, alpha | 0xffffff00, 1, 5, 2, entry->item.slot);
+        nmHelpMessageDraw(x, y, 0.0f, alpha | 0xffffff00, 1, 5, NM_HELP_EQUIPPED_SLOT, entry->item.slot);
         return;
     }
     if ((entry->item.attrs & FCL_SHOP_ATTR_EQUIPMENT) != 0) {
         u8 effect = datGetFixedEffect(entry->item.id);
         switch (effect) {
         case 0xff:
-            nmHelpMessageDraw(x, y, 0.0f, alpha | 0xffffff00, 1, 5, 1,
+            nmHelpMessageDraw(x, y, 0.0f, alpha | 0xffffff00, 1, 5, NM_HELP_ITEM_WITH_EFFECT,
                          FCL_SHOP_PACK_WORD(entry->item.id, entry->item.effect));
             break;
         case 0:
-            nmHelpMessageDraw(x, y, 0.0f, alpha | 0xffffff00, 1, 5, 1,
+            nmHelpMessageDraw(x, y, 0.0f, alpha | 0xffffff00, 1, 5, NM_HELP_ITEM_WITH_EFFECT,
                          FCL_SHOP_PACK_WORD(entry->item.id, 0));
             break;
         default:
-            nmHelpMessageDraw(x, y, 0.0f, alpha | 0xffffff00, 1, 5, 1,
+            nmHelpMessageDraw(x, y, 0.0f, alpha | 0xffffff00, 1, 5, NM_HELP_ITEM_WITH_EFFECT,
                          FCL_SHOP_PACK_WORD(entry->item.id, effect));
             break;
         }
     } else {
-        nmHelpMessageDraw(x, y, 0.0f, alpha | 0xffffff00, 1, 5, 0, entry->item.id);
+        nmHelpMessageDraw(x, y, 0.0f, alpha | 0xffffff00, 1, 5, NM_HELP_ITEM, entry->item.id);
     }
 }
 
@@ -5035,13 +5035,13 @@ void fclShopDrawItemDescriptionAntique(s32 x, s32 y, u32 alpha, NmContext *owner
     FclShopListWork *work = nmContextManager(owner)->work;
 
     if (work->listKind == -1 && (entry->item.attrs & FCL_SHOP_ATTR_EQUIPMENT) != 0) {
-        nmHelpMessageDraw(x, y, 0.0f, alpha | 0xffffff00, 1, 5, 2, entry->item.slot);
+        nmHelpMessageDraw(x, y, 0.0f, alpha | 0xffffff00, 1, 5, NM_HELP_EQUIPPED_SLOT, entry->item.slot);
         return;
     }
     if ((entry->item.attrs & FCL_SHOP_ATTR_EQUIPMENT) != 0) {
-        nmHelpMessageDraw(x, y, 0.0f, alpha | 0xffffff00, 1, 5, 1, FCL_SHOP_PACK_WORD(entry->item.id, entry->item.effect));
+        nmHelpMessageDraw(x, y, 0.0f, alpha | 0xffffff00, 1, 5, NM_HELP_ITEM_WITH_EFFECT, FCL_SHOP_PACK_WORD(entry->item.id, entry->item.effect));
     } else {
-        nmHelpMessageDraw(x, y, 0.0f, alpha | 0xffffff00, 1, 5, 0, entry->item.id);
+        nmHelpMessageDraw(x, y, 0.0f, alpha | 0xffffff00, 1, 5, NM_HELP_ITEM, entry->item.id);
     }
 }
 
@@ -6864,13 +6864,13 @@ void fclShopEquipListDrawPanelWeapon(s32 unusedX, s32 unusedY, u32 alpha, void* 
     FclShopListWork *work = nmContextManager(owner)->work;
 
     if (work->listKind == -1 && (entry->item.attrs & FCL_SHOP_ATTR_EQUIPMENT) != 0) {
-        nmHelpMessageDraw(0x125, 0xe3, 0.0f, alpha | 0xffffff00, 1, 5, 2, entry->item.slot);
+        nmHelpMessageDraw(0x125, 0xe3, 0.0f, alpha | 0xffffff00, 1, 5, NM_HELP_EQUIPPED_SLOT, entry->item.slot);
         return;
     }
     if ((entry->item.attrs & FCL_SHOP_ATTR_EQUIPMENT) != 0) {
-        nmHelpMessageDraw(0x125, 0xe3, 0.0f, alpha | 0xffffff00, 1, 5, 1, FCL_SHOP_PACK_WORD(entry->item.id, entry->item.effect));
+        nmHelpMessageDraw(0x125, 0xe3, 0.0f, alpha | 0xffffff00, 1, 5, NM_HELP_ITEM_WITH_EFFECT, FCL_SHOP_PACK_WORD(entry->item.id, entry->item.effect));
     } else {
-        nmHelpMessageDraw(0x125, 0xe3, 0.0f, alpha | 0xffffff00, 1, 5, 0, entry->item.id);
+        nmHelpMessageDraw(0x125, 0xe3, 0.0f, alpha | 0xffffff00, 1, 5, NM_HELP_ITEM, entry->item.id);
     }
 }
 /* Draws the frame of one row of the weapon-mode party equipment list (highlight, slot icon, category parts).
@@ -6990,13 +6990,13 @@ void fclShopEquipListDrawPanelAccessory(s32 unusedX, s32 unusedY, u32 alpha, voi
     FclShopListWork *work = nmContextManager(owner)->work;
 
     if (work->listKind == -1 && (entry->item.attrs & FCL_SHOP_ATTR_EQUIPMENT) != 0) {
-        nmHelpMessageDraw(0x53, 0xfa, 0.0f, alpha | 0xffffff00, 1, 5, 2, entry->item.slot);
+        nmHelpMessageDraw(0x53, 0xfa, 0.0f, alpha | 0xffffff00, 1, 5, NM_HELP_EQUIPPED_SLOT, entry->item.slot);
         return;
     }
     if ((entry->item.attrs & FCL_SHOP_ATTR_EQUIPMENT) != 0) {
-        nmHelpMessageDraw(0x53, 0xfa, 0.0f, alpha | 0xffffff00, 1, 5, 1, FCL_SHOP_PACK_WORD(entry->item.id, entry->item.effect));
+        nmHelpMessageDraw(0x53, 0xfa, 0.0f, alpha | 0xffffff00, 1, 5, NM_HELP_ITEM_WITH_EFFECT, FCL_SHOP_PACK_WORD(entry->item.id, entry->item.effect));
     } else {
-        nmHelpMessageDraw(0x53, 0xfa, 0.0f, alpha | 0xffffff00, 1, 5, 0, entry->item.id);
+        nmHelpMessageDraw(0x53, 0xfa, 0.0f, alpha | 0xffffff00, 1, 5, NM_HELP_ITEM, entry->item.id);
     }
 }
 
@@ -9146,7 +9146,7 @@ u32 fclShopGiveEquipmentReward(int item,int quantity,u32 mode)
   u32 randomize;
   DatEquipment scratch;
 
-  if (datGetItemCategory((s16)(item & 0xffff)) != 4) {
+  if (datGetItemCategory((s16)(item & 0xffff)) != FCL_SHOP_CAT_ITEM) {
     available = datCountEquipments(PC_HERO);
     if (300 - available < quantity) {
       return 0;
@@ -9326,7 +9326,7 @@ void fclShopDrawRequestTitle(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 
     datSetFlag(FLG_MES_RW_ALLOC, 1);
     fclShopSetRequestMessageVariables(slot);
     datSetFlag(FLG_MES_RW_ALLOC, 0);
-    nmHelpMessageDraw(x, y, depth, color, style, effect, 6, fclShopGetRequestTitleMessageId(slot));
+    nmHelpMessageDraw(x, y, depth, color, style, effect, NM_HELP_REQUEST, fclShopGetRequestTitleMessageId(slot));
 }
 #pragma pop
 
@@ -9335,7 +9335,7 @@ void fclShopDrawRequestTitle(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 
 void fclShopDrawRequestDescription(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 effect, s32 slot)
 {
     fclShopSetRequestMessageVariables(slot);
-    nmHelpMessageDraw(x, y, depth, color, style, effect, 6, fclShopGetRequestDescriptionMessageId(slot));
+    nmHelpMessageDraw(x, y, depth, color, style, effect, NM_HELP_REQUEST, fclShopGetRequestDescriptionMessageId(slot));
 }
 
 // FUN_004032F0
@@ -10473,7 +10473,7 @@ void fclShopDrawRequestDetail(s32 x, s32 y, s32 alpha, FclShopListOwner *owner, 
         fclDrawPackSprite(x, y, 0.0f, alpha, 0x52, 0);
         slot = node->item.id;
         fclShopSetRequestMessageVariables(slot);
-        nmHelpMessageDraw(x + 0x3d, y + 0x127, 0.0f, (u8)(u32)(0.85f * (f32)alpha) | 0x1e225d00, 1, 6, 6, fclShopGetRequestDescriptionMessageId(slot));
+        nmHelpMessageDraw(x + 0x3d, y + 0x127, 0.0f, (u8)(u32)(0.85f * (f32)alpha) | 0x1e225d00, 1, 6, NM_HELP_REQUEST, fclShopGetRequestDescriptionMessageId(slot));
         fclDrawPackSprite(x, y, 0.0f, alpha, 0x53, 0);
         switch (reward->kind) {
         case 0:

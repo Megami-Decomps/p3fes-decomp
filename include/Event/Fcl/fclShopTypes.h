@@ -7,9 +7,10 @@
 #include "type.h"
 #include "Event/Fcl/fclCombineTypes.h"
 #include "Main/Battle/Data/datEquipment.h"
+#include "Main/datSocialLink.h"
 
 #define FCL_SHOP_COUNT 9
-#define FCL_SHOP_MAX_SOCIAL_LEVEL 10
+#define FCL_SHOP_MAX_SOCIAL_LEVEL SOCIAL_LINK_MAX_LEVEL /* the shop's own name for the maximum social link rank */
 
 /* Two-halfword rows of the shop level table. */
 typedef struct FclShopPairRow {

@@ -589,7 +589,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             {
                 break;
             }
-            adminiChangeSeq(2, &work->transitionMajorId, 0x1c, 0);
+            adminiChangeSeq(ADMINI_SEQ_FIELD, &work->transitionMajorId, 0x1c, 0);
             work->state++;
             break;
 

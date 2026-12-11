@@ -39,6 +39,7 @@
 #include "GameIds/btlCommandIds.h"
 #include "GameIds/encountIds.h"
 #include "g_flags.h"
+#include "Main/Battle/Data/datBuffIds.h"
 
 extern u16 btlTargetSelectionCollectForSkill(BtlAction* action, BtlTarget* target,
                          u16 commandId, u32 flags);
@@ -3249,7 +3250,7 @@ void btlTargetCalcActionResults(BtlAction* action)
         {
             hitKind = datCalcRollHitKind(user, recipient, skillId, outcome, flags);
         }
-        else if (datCalcGetBuffLevel(targetUnit, 0xb) > 0)
+        else if (datCalcGetBuffLevel(targetUnit, DAT_BUFF_MOONLESS_GOWN) > 0)
         {
             hitKind = BTL_HIT_KIND_REPEL;
         }
@@ -3319,7 +3320,7 @@ void btlTargetCalcActionResults(BtlAction* action)
         }
         if (outcome == BTL_HIT_OUTCOME_HIT && target->repelled == 0 && (u16)btlSkillGetUnusableReasonSelfBuffed(target, skillId, flags) == 0)
         {
-            baseValue = gBtlSkillTable[skillId].conditions;
+            baseValue = gBtlSkillTable[skillId].buffMask;
         }
         else
         {
@@ -3336,8 +3337,8 @@ void btlTargetCalcActionResults(BtlAction* action)
             target->results[hitIndex].flags = 0;
             target->results[hitIndex].drainHp = 0;
             target->results[hitIndex].drainSp = 0;
-            hpDelta = datCalcCalcDamage(skillId, user, recipient, 1, outcome, hitKind, flags, 1);
-            spDelta = datCalcCalcDamage(skillId, user, recipient, 1, outcome, hitKind, flags, 2);
+            hpDelta = datCalcCalcDamage(skillId, user, recipient, 1, outcome, hitKind, flags, DAT_DAMAGE_CHANNEL_HP);
+            spDelta = datCalcCalcDamage(skillId, user, recipient, 1, outcome, hitKind, flags, DAT_DAMAGE_CHANNEL_SP);
             hpDelta = (s32)((f32)hpDelta * rate);
             spDelta = (s32)((f32)spDelta * spRate);
             target->results[hitIndex].statusFlags = statusFlags;
@@ -3363,10 +3364,10 @@ void btlTargetCalcActionResults(BtlAction* action)
             totalDamage += hpDelta;
             switch (gBtlSkillTable[skillId].specialRule)
             {
-            case 6:
+            case BTL_SKILL_RULE_TRAFURI:
                 target->results[hitIndex].flags |= 0x20;
                 break;
-            case 9:
+            case BTL_SKILL_RULE_GIGA_SPARK:
                 target->results[hitIndex].flags |= 0x80;
                 break;
             }

@@ -11,6 +11,7 @@
 #include "frFont.h"
 #include "itfMesRecords.h"
 #include "h_snd.h"
+#include "Event/Fcl/fclRound2Ids.h"
 
 typedef struct BpDialogLayout
 {
@@ -172,13 +173,13 @@ void bpDialogUpdate(void)
                 {
                     dialog->selection = 0;
                     dialog->flags |= 2;
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 }
                 else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0)
                 {
                     dialog->selection = 1;
                     dialog->flags |= 2;
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 }
             }
         }

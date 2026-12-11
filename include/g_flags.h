@@ -177,4 +177,26 @@ void datSetFlagOn(s32 bit);
 void datClearFlag(s32 bit);
 s32 datIsFlagSet(s32 bit);
 
+/* The word and the bit of a flag inside gGlobalWork.flags (datGetFlag tests flags[bit >> 5] & (1 << (bit & 31))). The FLG_MASK_* constants name the bit of the
+ * flags that code tests as a whole word (`gGlobalWork.flags[word] & mask`), for example the option word 12, the hero persona stock word 144 (0x90) and the difficulty word 152. */
+#define FLG_WORD(flag) ((flag) >> 5)
+#define FLG_MASK(flag) (1 << ((flag) & 31))
+#define FLG_MASK_PERSONA_STOCK_9 (1 << 0)
+#define FLG_MASK_PERSONA_STOCK_10 (1 << 1)
+#define FLG_MASK_PERSONA_STOCK_12 (1 << 2)
+#define FLG_MASK_OPT_VIBRATION (1 << 3)
+#define FLG_MASK_OPT_VOICE (1 << 4)
+#define FLG_MASK_OPT_BATTLE_COMMAND_MEMORY (1 << 6)
+#define FLG_MASK_PERSONA_STOCK_6 (1 << 12)
+#define FLG_MASK_PERSONA_STOCK_8 (1 << 13)
+#define FLG_MASK_DIFFICULTY_EASY (1 << 17)
+#define FLG_MASK_DIFFICULTY_HARD (1 << 25)
+
+/* Each mask is the bit of its flag (a compile-time check: FLG_MASK_* and the FLG_* index agree). */
+typedef char FlgMaskCheck[(FLG_MASK_PERSONA_STOCK_9 == FLG_MASK(FLG_PERSONA_STOCK_9) && FLG_MASK_PERSONA_STOCK_10 == FLG_MASK(FLG_PERSONA_STOCK_10) &&
+                           FLG_MASK_PERSONA_STOCK_12 == FLG_MASK(FLG_PERSONA_STOCK_12) && FLG_MASK_OPT_VIBRATION == FLG_MASK(FLG_OPT_VIBRATION) &&
+                           FLG_MASK_OPT_VOICE == FLG_MASK(FLG_OPT_VOICE) && FLG_MASK_OPT_BATTLE_COMMAND_MEMORY == FLG_MASK(FLG_OPT_BATTLE_COMMAND_MEMORY) &&
+                           FLG_MASK_PERSONA_STOCK_6 == FLG_MASK(FLG_PERSONA_STOCK_6) && FLG_MASK_PERSONA_STOCK_8 == FLG_MASK(FLG_PERSONA_STOCK_8) &&
+                           FLG_MASK_DIFFICULTY_EASY == FLG_MASK(FLG_DIFFICULTY_EASY) && FLG_MASK_DIFFICULTY_HARD == FLG_MASK(FLG_DIFFICULTY_HARD)) ? 1 : -1];
+
 #endif

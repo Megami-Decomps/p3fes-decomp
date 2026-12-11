@@ -14,6 +14,7 @@
 #include "Main/g_data.h"
 #include "Script/scrTraceCode.h"
 #include "pcId.h"
+#include "Main/Battle/Data/datPersonaTypes.h"
 
 
 
@@ -353,10 +354,10 @@ static void hmallocApplyCarryOverImport(void)
     importedPersonas = sHmallocResourceB;
     for (j = 0; j < 0x100; j++) {
         const DatPersonaWork* source = &importedPersonas[j];
-        if (source->flags & 1) {
+        if (source->flags & PERSONA_FLAG_VALID) {
             memset(&persona, 0, sizeof(persona));
             datPersonaInit(&persona, source->id);
-            persona.flags |= 1;
+            persona.flags |= PERSONA_FLAG_VALID;
             datRegisterInCompendium(&persona);
         }
     }

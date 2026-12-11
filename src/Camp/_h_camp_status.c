@@ -10,6 +10,23 @@
 #include "h_sfd_async.h"
 #include "hsndIds.h"
 #include "Camp/DrawTransition.h"
+#include "nmCmdListIds.h"
+#include "Event/Fcl/fclRound2Ids.h"
+
+/* The nine rows of the affinity grid of the camp status panel (h_campStatusDrawStatLabels): the display row, not an ElementId (rows 7 / 8 pass the elements 8 / 9). */
+typedef enum CampAffinityRow
+{
+    CAMP_AFFINITY_ROW_SLASH = 0x0,
+    CAMP_AFFINITY_ROW_STRIKE = 0x1,
+    CAMP_AFFINITY_ROW_PIERCE = 0x2,
+    CAMP_AFFINITY_ROW_FIRE = 0x3,
+    CAMP_AFFINITY_ROW_ICE = 0x4,
+    CAMP_AFFINITY_ROW_ELEC = 0x5,
+    CAMP_AFFINITY_ROW_WIND = 0x6,
+    CAMP_AFFINITY_ROW_LIGHT = 0x7,
+    CAMP_AFFINITY_ROW_DARK = 0x8
+} CampAffinityRow;
+
 /*
  * _h_camp_status.c: part of the h_camp.c translation unit, included by it (docs/tu_split.md).
  * One compile unit with one pooled-literal set: retail's pool holds one `__FILE__` literal per part,
@@ -1242,13 +1259,13 @@ void* h_campStatusUpdatePartsTask(KwlnTask* task)
                 position.y = 0.0f;
                 fade = 0;
                 if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                     work->result = -1;
                 } else {
                     s32 goRight = (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_RIGHT) ||
                                   (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_RIGHT);
                     if (goRight) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->result = 1;
                     }
                 }
@@ -1282,13 +1299,13 @@ void* h_campStatusUpdatePartsTask(KwlnTask* task)
             position.y = 0.0f;
             h_campStatusDrawPanelFrame(PC_HERO, position, (s16)(255 - work->alpha));
             if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 work->result = -1;
             } else {
                 s32 goRight = (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_RIGHT) ||
                               (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_RIGHT);
                 if (goRight) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     work->result = 1;
                 }
             }
@@ -1575,13 +1592,13 @@ void* h_campStatusUpdatePanelTask(KwlnTask* task)
         }
         if (acceptsInput) {
             if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 work->result = -1;
             } else {
                 s32 goLeft = (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_LEFT) ||
                              (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_LEFT);
                 if (goLeft) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     work->result = 1;
                 }
             }
@@ -1779,31 +1796,31 @@ void h_campStatusDrawStatLabels(CampVec2 position, f32 scale, DatPersonaWork* pe
     y = position.y + 72.0f;
     for (i = 0; i < 9; i++) {
         switch (i) {
-        case 0:
+        case CAMP_AFFINITY_ROW_SLASH:
             value = datPersonaGetAffinity(persona, 0);
             break;
-        case 1:
+        case CAMP_AFFINITY_ROW_STRIKE:
             value = datPersonaGetAffinity(persona, 1);
             break;
-        case 2:
+        case CAMP_AFFINITY_ROW_PIERCE:
             value = datPersonaGetAffinity(persona, 2);
             break;
-        case 3:
+        case CAMP_AFFINITY_ROW_FIRE:
             value = datPersonaGetAffinity(persona, 3);
             break;
-        case 4:
+        case CAMP_AFFINITY_ROW_ICE:
             value = datPersonaGetAffinity(persona, 4);
             break;
-        case 5:
+        case CAMP_AFFINITY_ROW_ELEC:
             value = datPersonaGetAffinity(persona, 5);
             break;
-        case 6:
+        case CAMP_AFFINITY_ROW_WIND:
             value = datPersonaGetAffinity(persona, 6);
             break;
-        case 7:
+        case CAMP_AFFINITY_ROW_LIGHT:
             value = datPersonaGetAffinity(persona, 8);
             break;
-        case 8:
+        case CAMP_AFFINITY_ROW_DARK:
             value = datPersonaGetAffinity(persona, 9);
             break;
         }
@@ -1825,7 +1842,7 @@ void h_campStatusDrawStatLabels(CampVec2 position, f32 scale, DatPersonaWork* pe
         }
         campD8DrawSprite(parent, gCampResources[CAMP_RES_STATUS02], frame, x,
                                  y, (u8)alpha, scale);
-        if (i == 2) {
+        if (i == CAMP_AFFINITY_ROW_PIERCE) {
             x = 162.0f;
         }
         else {
@@ -3068,10 +3085,10 @@ void* h_campStatusUpdateSoubi1DrawTask(KwlnTask* task)
         if (work->ready != 0) {
             u16 released = gPads[HPAD_PORT_1].btn.justPressedRepeat;
             if ((released & HPAD_BTN_CROSS) != 0) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 work->state = CAMP_EQUIP_PREPARE_ITEMS;
             } else if ((released & HPAD_BTN_CIRCLE) != 0) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 work->state = CAMP_EQUIP_CLOSE_CATEGORIES;
             } else {
                 s32 up = (released & HPAD_BTN_UP) != 0;
@@ -3080,7 +3097,7 @@ void* h_campStatusUpdateSoubi1DrawTask(KwlnTask* task)
                 }
                 if (up != 0) {
                     if (work->selectedCategory != 0) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->selectedCategory--;
                     }
                 } else {
@@ -3090,7 +3107,7 @@ void* h_campStatusUpdateSoubi1DrawTask(KwlnTask* task)
                     }
                     if (down != 0) {
                         if (work->selectedCategory != 3) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->selectedCategory++;
                         }
                     }
@@ -3288,7 +3305,7 @@ void* h_campStatusUpdateSoubi1DrawTask(KwlnTask* task)
                 datSetSp(work->pcId, (s16)((oldSp * datGetMaxSp(work->pcId)) / oldMaxSp));
             }
         } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             work->state = CAMP_EQUIP_RETURN_TO_CATEGORIES;
         } else {
             h_campUpdatePagedCursor(work->entryCount, 5, &work->firstVisibleEntry, &work->selectedEntry);
@@ -3744,7 +3761,7 @@ void h_campEquipDrawCategoryRecord(CampEquipDrawWork* work, s32 recordIndex, Cam
 
         /* Item word for the message renderer: id in the low half, effect in the high half. The pack macro masks
          * both halves, which is what makes b210 call the id getter before the effect getter (nd 44 without the low mask). */
-        nmHelpMessageDraw((s32)record->x, (s32)record->y, record->scale, color | 0xffffff00u, 1, 10, 1,
+        nmHelpMessageDraw((s32)record->x, (s32)record->y, record->scale, color | 0xffffff00u, 1, 10, NM_HELP_ITEM_WITH_EFFECT,
                      FCL_SHOP_PACK_WORD(
                          datGetEquipmentId(work->pcId, datGetEquipmentIdx(work->pcId, work->selectedCategory)),
                          datGetEquipmentEffect(work->pcId, datGetEquipmentIdx(work->pcId, work->selectedCategory))));
@@ -4122,7 +4139,7 @@ void h_campEquipDrawItemRecord(CampEquipDrawWork* work, s32 recordIndex, CampMen
 
         /* Item word for the message renderer: id in the low half, effect in the high half. The pack macro masks
          * both halves, which is what makes b210 call the id getter before the effect getter (nd 44 without the low mask). */
-        nmHelpMessageDraw((s32)record->x, (s32)record->y, record->scale, color | 0xffffff00u, 1, 10, 1,
+        nmHelpMessageDraw((s32)record->x, (s32)record->y, record->scale, color | 0xffffff00u, 1, 10, NM_HELP_ITEM_WITH_EFFECT,
                      FCL_SHOP_PACK_WORD(
                          datGetEquipmentId(work->pcId,
                                            work->inventorySlots[work->selectedEntry + work->firstVisibleEntry]),
@@ -4390,13 +4407,13 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
             u16 pressed = gPads[HPAD_PORT_1].btn.justPressed;
 
             if (pressed & HPAD_BTN_CROSS) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 work->state = CAMP_PERSONA_DETAIL_OPEN;
             } else if (pressed & HPAD_BTN_SQUARE) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 work->state = CAMP_PERSONA_DISCARD_PROMPT;
             } else if (pressed & HPAD_BTN_CIRCLE) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 work->state = CAMP_PERSONA_LIST_CLOSE;
             } else {
                 u32 up = true;
@@ -4406,7 +4423,7 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
                 }
                 if (up) {
                     if (previous != 0) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->selected--;
                     } else {
                         u32 wrap = (pressed & HPAD_BTN_UP) != 0;
@@ -4414,7 +4431,7 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
                             wrap = (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_UP) != 0;
                         }
                         if (wrap && work->personaCount != 1) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->selected = work->personaCount - 1;
                         }
                     }
@@ -4426,7 +4443,7 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
                     if (down) {
                         s16 count = work->personaCount;
                         if (previous != count - 1) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->selected++;
                         } else {
                             u32 wrap = (pressed & HPAD_BTN_DOWN) != 0;
@@ -4434,7 +4451,7 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
                                 wrap = (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_DOWN) != 0;
                             }
                             if (wrap && count != 1) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->selected = 0;
                             }
                         }
@@ -4583,20 +4600,20 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
             work->previous = work->selected;
             pressed = gPads[HPAD_PORT_1].btn.justPressed;
             if (pressed & HPAD_BTN_CROSS) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 work->state = CAMP_PERSONA_EQUIP_PROMPT;
             } else if (pressed & HPAD_BTN_CIRCLE) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 work->state = CAMP_PERSONA_DETAIL_CLOSE;
             } else {
                 /* Both endpoint paths recheck the trigger (001324f0/00132580). */
                 u32 previousRequested = pressed & HPAD_BTN_L1;
                 if (previousRequested != 0) {
                     if (work->selected != 0) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->selected--;
                     } else if (previousRequested != 0 && work->personaCount != 1) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->selected = work->personaCount - 1;
                     }
                 } else {
@@ -4604,10 +4621,10 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
                     if (nextRequested != 0) {
                         s16 count = work->personaCount;
                         if (work->selected != count - 1) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->selected++;
                         } else if (nextRequested != 0 && count != 1) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->selected = 0;
                         }
                     }

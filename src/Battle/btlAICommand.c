@@ -23,6 +23,7 @@
 #include "GameIds/itemIds.h"
 #include "GameIds/aiPickIds.h"
 #include "GameIds/btlCommandIds.h"
+#include "Main/Battle/Data/datBuffIds.h"
 /* Old-style on purpose: the skill-slot count is the constant 8 (datCalc.c defines it with no parameter) and retail's call sites here still pass the
  * unit's DatUnit*, which a prototype rejects. */
 extern u32 datCalcGetUnitSkillSlotCount();
@@ -483,16 +484,16 @@ u32 btlAICommandNomalCheck(BtlAction* action, s32 element, int flag)
     elementFlags = datCalcGetElementBit(element);
     if (flag == 1 && (elementFlags & ELEMENT_MASK_NO_DAMAGE) == 0) {
         if ((elementFlags & ELEMENT_MASK_PHYSICAL) != 0) {
-            if ((s8)datCalcGetBuffLevel(unit->datUnit, 0x11) > 0) {
+            if ((s8)datCalcGetBuffLevel(unit->datUnit, DAT_BUFF_TETRAKARN) > 0) {
                 return 0;
             }
-        } else if ((elementFlags & ELEMENT_BIT(ELEMENT_ALMIGHTY)) == 0 && (s8)datCalcGetBuffLevel(unit->datUnit, 0x12) > 0) {
+        } else if ((elementFlags & ELEMENT_BIT(ELEMENT_ALMIGHTY)) == 0 && (s8)datCalcGetBuffLevel(unit->datUnit, DAT_BUFF_MAKARAKARN) > 0) {
             return 0;
         }
     }
     if ((elementFlags & ELEMENT_MASK_PHYSICAL) != 0) {
         if (unit->genus == UNIT_GENUS_EC) {
-            if ((unit->datUnit->flags & 0x200) != 0) {
+            if ((unit->datUnit->flags & UNIT_FLAG_HAS_COUNTER) != 0) {
                 return 0;
             }
         } else {
@@ -587,13 +588,13 @@ s32 btlCond_ANALYZE(BtlAction* action)
 // FUN_002C32C0
 u32 btlCond_DOWN(BtlAction* action)
 {
-    return !(action->unit->datUnit->flags & 0x10);
+    return !(action->unit->datUnit->flags & UNIT_FLAG_NO_KNOCKDOWN);
 }
 
 // FUN_002C32E0
 u32 btlCond_SLIP(BtlAction* action)
 {
-    return !(action->unit->datUnit->flags & 0x20);
+    return !(action->unit->datUnit->flags & UNIT_FLAG_NO_STUMBLE);
 }
 
 #pragma push
@@ -1222,7 +1223,7 @@ u32 btlAICommandPickSkillClosestToKill(BtlAction *self, BtlAction *target, u16 *
             skillTarget = gBtlSkillTable[skillId].kind;
         }
         if ((mode != 0 || skillTarget == 1) && (mode != 1 || skillTarget == 0)) {
-            score = datCalcCalcDamage(skillId, self->unit->datUnit, target->unit->datUnit, 1, 1, 1, 0, 1);
+            score = datCalcCalcDamage(skillId, self->unit->datUnit, target->unit->datUnit, 1, 1, 1, 0, DAT_DAMAGE_CHANNEL_HP);
             score = targetHp + score;
             if (score > 0 && bestScore > 0) {
                 if (score < bestScore) {
@@ -1271,7 +1272,7 @@ u32 btlAICommandPickItemClosestToKill(BtlAction* action, BtlAction* target, u16*
         if ((skill != 0) && (skill < SKILL_ACTIVE_COUNT)) {
             type = gBtlSkillTable[skill].kind;
             if (((mode != 0) || (type == 1)) && ((mode != 1 || (type == 0)))) {
-                relation = datCalcCalcDamage(skill, action->unit->datUnit, target->unit->datUnit, 1, 1, 1, 1, 1);
+                relation = datCalcCalcDamage(skill, action->unit->datUnit, target->unit->datUnit, 1, 1, 1, 1, DAT_DAMAGE_CHANNEL_HP);
                 sum = hp + relation;
                 if ((sum > 0) && (best > 0)) {
                     if (sum < best) {
@@ -1325,7 +1326,7 @@ u32 btlAICommandPickSkillClosestToFullHeal(BtlAction* action, BtlAction* target,
         if (id != 0 && id < 0x1d0) {
             type = gBtlSkillTable[id].kind;
             if ((mode != 0 || type == 1) && (mode != 1 || type == 0)) {
-                relation = datCalcCalcDamage(id, action->unit->datUnit, target->unit->datUnit, 1, 1, 1, 0, 1);
+                relation = datCalcCalcDamage(id, action->unit->datUnit, target->unit->datUnit, 1, 1, 1, 0, DAT_DAMAGE_CHANNEL_HP);
                 distance = abs((maxHp) - (hp + relation));
                 if (distance < best) {
                     bestSkill = skills[index];
@@ -1368,7 +1369,7 @@ u32 btlAICommandPickItemClosestToFullHeal(BtlAction* action, BtlAction* target, 
         if (id != 0 && id < 0x1d0) {
             type = gBtlSkillTable[id].kind;
             if ((modeArg != 0 || type == 1) && (modeArg != 1 || type == 0)) {
-                relation = datCalcCalcDamage(id, action->unit->datUnit, target->unit->datUnit, 1, 1, 1, 1, 1);
+                relation = datCalcCalcDamage(id, action->unit->datUnit, target->unit->datUnit, 1, 1, 1, 1, DAT_DAMAGE_CHANNEL_HP);
                 distance = abs((maxHp) - (hp + relation));
                 if (distance < best) {
                     bestSkill = *entry;

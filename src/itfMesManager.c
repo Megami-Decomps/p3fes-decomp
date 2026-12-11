@@ -25,6 +25,7 @@
 #include "itfPanelTypes.h"
 #include "frFontIds.h"
 #include "itfMesIds.h"
+#include "Event/Fcl/fclRound2Ids.h"
 
 typedef u32 undefined3;
 typedef u32 int3;
@@ -2568,7 +2569,7 @@ u32 itfMesUpdateChoiceInput(ItfMes* object)
         u32 hidden;
         s32 i;
 
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
         printf("ok button push\n");
         hidden = selection->hiddenMask;
         visibleIndex = selection->cursor;
@@ -2586,7 +2587,7 @@ u32 itfMesUpdateChoiceInput(ItfMes* object)
     if (selection->bindingCount > 0) {
         s32 index = itfMesFindBoundChoice(selection);
         if (index >= 0) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             if (index != selection->cursor) {
                 itfMesPaintChoiceRow(selection->list, selection->cursor, (s16)selection->count, 0);
                 itfMesPaintChoiceRow(selection->list, index, (s16)selection->count, 6);
@@ -2626,7 +2627,7 @@ void itfMesMoveChoiceCursor(ItfMesSelection* selection, int delta)
   }
   selection->cursor = next;
   selection->selected = next;
-  sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+  sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
 }
 #pragma push
 /* Removing this loses itfMesFindBoundChoice (MATCH nd0 -> MISMATCH nd21) - measured W161. */

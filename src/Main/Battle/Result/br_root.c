@@ -53,6 +53,7 @@
 #include "Main/Battle/Data/datPersonaTypes.h"
 #include "itfMesIds.h"
 #include "Main/Battle/Result/br_cardIds.h"
+#include "Main/Battle/Result/br_ids.h"
 typedef struct Model Model;
 #define MDL_READASYNC 0
 #define MODEL_TYPE_FLD 4
@@ -581,7 +582,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     }
                     else
                     {
-                        nmMesWindowRequestCurrentMessage(5);
+                        nmMesWindowRequestCurrentMessage(BR_FUKA_MSG_GETSKILL_NOVOICE);
                     }
                     printf("start huka\n");
                     work->subState38 = 1;
@@ -599,7 +600,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     nmMesWindowCloseCurrent(1);
                     value = work->sixthPersonaSkillIdx;
                     nmMesWindowSetCurrentValue(0, work->sixthPersonaSkills[value], ITF_MES_VAR_SKILL_NAME);
-                    nmMesWindowRequestCurrentMessage(6);
+                    nmMesWindowRequestCurrentMessage(BR_FUKA_MSG_GETSKILL_SYSTEM);
                     work->subState38 = 2;
                     break;
                 }
@@ -637,7 +638,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                         }
                         else
                         {
-                            nmMesWindowRequestCurrentMessage(5);
+                            nmMesWindowRequestCurrentMessage(BR_FUKA_MSG_GETSKILL_NOVOICE);
                         }
                         work->subState38 = 1;
                     }
@@ -762,7 +763,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     }
                     nmMesWindowCloseCurrent(0);
                     nmMesWindowSetCurrentValue(0, datPersonaGetHeroStockCapacity() & 0xffff, ITF_MES_VAR_NUMBER);
-                    nmMesWindowRequestCurrentMessage(4);
+                    nmMesWindowRequestCurrentMessage(BR_MSG_PLAYER_BUFFADD1);
                     sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 8, 0);
                     work->phase = 3;
                     break;
@@ -1253,7 +1254,7 @@ void brRootStartHeroLevelUp(void)
     BrRootWork *work = (BrRootWork *)brRootGetWork();
     u32 level = datGetLevel(PC_HERO);
     nmMesWindowSetCurrentValue(0, level, ITF_MES_VAR_NUMBER);
-    nmMesWindowRequestCurrentMessage(2);
+    nmMesWindowRequestCurrentMessage(BR_MSG_PLAYER_LVUP);
     brPanelStartSlideOut();
     work->flags &= ~0x200000u;
     work->flags &= ~0x80000u;
@@ -1269,7 +1270,7 @@ void brRootStartHeroLevelUp(void)
 void brRootAdvanceLevelUpMessage(void)
 {
     BrRootWork *work = (BrRootWork *)brRootGetWork();
-    nmMesWindowRequestCurrentMessage(3);
+    nmMesWindowRequestCurrentMessage(BR_MSG_PLAYER_BUFFADD0);
     work->phase = 2;
 }
 
@@ -1960,7 +1961,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             sdkSndStartStream(HSND_BANK_BATTLE_SE, 0xf, 6, 0xd);
             sflPanelStartLastChanceGlow();
             sflGroundStartLastChanceRibbons();
-            nmMesWindowRequestCurrentMessage(5);
+            nmMesWindowRequestCurrentMessage(SFL_MSG_SHOW_LASTCHK);
             nmMesWindowQueueCurrentChoice(8);
             work->state = 0xe;
             break;
@@ -2057,12 +2058,12 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             }
             if (datGetFlag(0x1416) == 0)
             {
-                nmMesWindowRequestCurrentMessage(7);
+                nmMesWindowRequestCurrentMessage(SFL_MSG_DOUBLE_TUTORIAL);
                 datSetFlag(0x1416, 1);
             }
             else
             {
-                nmMesWindowRequestCurrentMessage(6);
+                nmMesWindowRequestCurrentMessage(SFL_MSG_DOUBLE);
             }
             nmMesWindowQueueCurrentChoice(8);
             work->state = 0x14;
@@ -2161,7 +2162,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             }
             fclDestroyMessage();
             nmMesWindowOpenCurrent(sflResGetTutorialFile(0));
-            nmMesWindowRequestCurrentMessage(0);
+            nmMesWindowRequestCurrentMessage(SFL_MSG_SHOW_AFTER_SARCANA);
             work->state = 5;
             break;
 

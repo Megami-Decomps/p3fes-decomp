@@ -63,4 +63,10 @@ typedef enum ElementId
 #define AFFINITY_RESIST    0x10000000 /* rate 50 */
 #define AFFINITY_UNK_29    0x20000000 /* set on 25 enemy columns; datCalcGetUnitAffinity treats it like null/repel/absorb (rate 100) */
 
+/* Damage rate in percent in the low 16 bits of an affinity word (datCalcUnpackAffinity / datCalcGetUnitAffinity): resist 50, neutral 100, weak 125, and 150 once flag 0x1319 is set. */
+#define AFFINITY_RATE_RESIST    0x32
+#define AFFINITY_RATE_NEUTRAL   0x64
+#define AFFINITY_RATE_WEAK      0x7d
+#define AFFINITY_RATE_WEAK_HARD 0x96
+
 #endif

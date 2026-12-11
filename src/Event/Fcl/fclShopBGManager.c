@@ -1,4 +1,5 @@
 #include "Event/Fcl/fclRound2Ids.h"
+#include "nmCmdListIds.h"
 
 
 
@@ -2218,7 +2219,7 @@ void fclShopBgDrawComparisonDescription(FclShopBgManager* title, FclShopBgLayer*
     fade = 0.82f * (float)(int)alpha;
     fclDrawPackSprite(x + 0x126, y + 0xf5, (float)depth, (u8)fade, 0xf8, 0);
     fclDrawPackSprite(x + 0x126, y + 0xf5, (float)depth, (u8)fade, 0xf9, 0);
-    nmHelpMessageDraw(x + 0x148, y + 0xf9, 0.0f, alpha | 0xffffff00, 1, 5, 1,
+    nmHelpMessageDraw(x + 0x148, y + 0xf9, 0.0f, alpha | 0xffffff00, 1, 5, NM_HELP_ITEM_WITH_EFFECT,
                  FCL_SHOP_PACK_WORD(equipped->id, equipped->effect));
 }
 

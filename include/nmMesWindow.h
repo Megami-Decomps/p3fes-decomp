@@ -56,4 +56,21 @@ void nmMesWindowReleaseHandle(int index);
 /* Draw the item and effect text described by a category-specific item word. */
 void nmHelpMessageDraw(s32 x, s32 y, f32 scale, u32 color, u32 style, u32 effect, u32 category, u32 item);
 
+/* Handle slots of nmMesWindowInstallHandle / ReleaseHandle: 0..7 are the eight help banks datLoadHelpAndItemTables installs (g_data.c helpPaths order); 8, 0xb and 0xc are
+ * screen slots the camp files reuse (slot 9 is not named). */
+typedef enum NmMessageHandle
+{
+    NM_HANDLE_WEAPON_HELP = 0x0,
+    NM_HANDLE_ARMOR_HELP = 0x1,
+    NM_HANDLE_BOOTS_HELP = 0x2,
+    NM_HANDLE_ACCESSORY_HELP = 0x3,
+    NM_HANDLE_ADD_EFFECT_HELP = 0x4,
+    NM_HANDLE_ITEM_HELP = 0x5,
+    NM_HANDLE_EVENT_ITEM_HELP = 0x6,
+    NM_HANDLE_SKILL_HELP = 0x7,
+    NM_HANDLE_QUEST_MESSAGES = 0x8,
+    NM_HANDLE_COMU_HELP = 0xb,
+    NM_HANDLE_MIXRAID_HELP = 0xc
+} NmMessageHandle;
+
 #endif

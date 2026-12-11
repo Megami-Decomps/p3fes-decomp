@@ -26,6 +26,7 @@
 #include "pcId.h"
 #include "Main/Battle/Data/datUnit.h"
 #include "frFontIds.h"
+#include "Event/Fcl/fclRound2Ids.h"
 
 
 extern const char sBpcMainSourceFile[];
@@ -763,7 +764,7 @@ void bpcConfirmSelection(void)
 void bpcCancelSelection(void)
 
 {
-  sdkSndStartStream(HSND_BANK_COMMON_SE,0,0,2);
+  sdkSndStartStream(HSND_BANK_COMMON_SE,0,0,NMUI_SOUND_CANCEL);
   bpcApplySelection();
   return;
 }
@@ -891,7 +892,7 @@ void bpcSelectUnit(u32 unitId)
     work->descriptionLine = frFontCreateTextList(resource, 2, 6, 0, NULL);
     frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
     frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
-    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
 }
 
 // FUN_00244E10
