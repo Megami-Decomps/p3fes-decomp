@@ -163,7 +163,7 @@ u32 func_002d0b90(void)
   BtlAction* action = NULL;
   action = scrGetUserData();
   action->target.commandId = BTL_COMMAND_WAIT_08;
-  func_002f2450(action);
+  btlBoss1ACQueueSceneA(action);
   return 1;
 }
 // FUN_002d0bd0
@@ -172,7 +172,7 @@ u32 func_002d0bd0(void)
   BtlAction* action = NULL;
   action = scrGetUserData();
   action->target.commandId = BTL_COMMAND_WAIT_08;
-  func_002f2490(action);
+  btlBoss1ACQueueSceneB(action);
   return 1;
 }
 
@@ -184,18 +184,18 @@ u32 func_002d0c10(void)
     s32 value;
 
     action = scrGetUserData();
-    value = func_002f2510(action);
+    value = btlBoss1ACGetTurnsSinceMark(action);
     scrSetIntReturnVal(value);
     return 1;
 }
 // FUN_002d0c50
 
-u32 func_002d0c50(void)
+u32 btlScrCmdFirstEnemyHasBuff(void)
 
 {
   u32 result = 0;
   
-  result = func_002f24d0();
+  result = btlBoss1ACFirstEnemyHasBuff0B();
   scrSetIntReturnVal(result != 0);
   return 1;
 }
@@ -205,12 +205,12 @@ u32 func_002d0c50(void)
 u32 func_002d0c80(void)
 
 {
-  func_002f39b0(gBtl->actionList.head);
+  btlBoss1ADQueueScene(gBtl->actionList.head);
   return 1;
 }
 
 // FUN_002d0cb0
-u32 func_002d0cb0(void)
+u32 btlScrCmdGetEncounterFlag20(void)
 {
   scrSetIntReturnVal((gEncountTbl[gBtl->startInfo.enmUnits->encountId].flags & BTLENCOUNT_FLAG_20) != 0);
   return 1;
@@ -218,7 +218,7 @@ u32 func_002d0cb0(void)
 
 // FUN_002d0d00
 
-u32 func_002d0d00(void)
+u32 btlScrCmdSetCameraStateCommand(void)
 
 {
   BtlPacket* value = 0;
@@ -233,7 +233,7 @@ u32 func_002d0d00(void)
 
 // FUN_002d0d70
 
-u32 func_002d0d70(void)
+u32 btlScrCmdSetCameraStateAll(void)
 
 {
   BtlPacket* value = 0;
@@ -245,9 +245,11 @@ u32 func_002d0d70(void)
   btlPacketRegister(value,0);
   return 1;
 }
+/* Script command 434 (6 floats): resets the formation placement and queues a camera move packet to the
+ * position/look-at points given as six floats. */
 // FUN_002d0de0
 
-u32 func_002d0de0(void)
+u32 btlScrCmdMoveCameraToPoints(void)
 {
   RwV3d start;
   RwV3d startCopy;
@@ -276,7 +278,7 @@ u32 func_002d0de0(void)
 
 // FUN_002d0ef0
 
-u32 func_002d0ef0(void)
+u32 btlScrCmdSetCameraPointsFirst(void)
 {
   gBtlTargetCameraPoints[3].position.x = scrGetFloatPara(0);
   gBtlTargetCameraPoints[3].position.y = scrGetFloatPara(1);
@@ -290,7 +292,7 @@ u32 func_002d0ef0(void)
 
 // FUN_002d0f90
 
-u32 func_002d0f90(void)
+u32 btlScrCmdSetCameraPointsSecond(void)
 {
   gBtlTargetCameraPoints[2].position.x = scrGetFloatPara(0);
   gBtlTargetCameraPoints[2].position.y = scrGetFloatPara(1);
@@ -304,7 +306,7 @@ u32 func_002d0f90(void)
 
 // FUN_002d1030
 
-u32 func_002d1030(void)
+u32 btlScrCmdMoveCameraToStoredPoints(void)
 {
   BtlPacket* packet;
   s32 duration;
@@ -354,28 +356,30 @@ u32 btlTargetScriptEnqueueS32(void)
 }
 
 
+// Provisional name: 'Rush': bit 0x4000 of gBtl->flags is the Rush toggle only by the bpRush names; 'Enable' vs the proposer's 'Spinner'
 // FUN_002d11d0
 
-u32 func_002d11d0(void)
+u32 btlScrCmdEnableRushToggle(void)
 
 {
   s32 result = 0;
   
-  result = FUN_002d1a70();
+  result = btlTargetCanToggleRush();
   if (result == 1) {
     gBtl->flags = gBtl->flags | 0x4000;
   }
   return 1;
 }
 
+// Provisional name: 'Rush': see btlScrCmdEnableRushToggle
 // FUN_002d1210
 
-u32 func_002d1210(void)
+u32 btlScrCmdDisableRushToggle(void)
 
 {
   s32 result = 0;
   
-  result = FUN_002d1a70();
+  result = btlTargetCanToggleRush();
   if (result == 1) {
     gBtl->flags = gBtl->flags & 0xffffbfff;
     btlTargetStopRush();
@@ -390,7 +394,7 @@ u32 func_002d1260(void)
   s32 result = 0;
   
   FUN_001FF3B0();
-  result = FUN_002d1a70();
+  result = btlTargetCanToggleRush();
   if (result == 1) {
     bpRootClearRushSecondaryHideRequest();
   }
@@ -405,15 +409,16 @@ u32 func_002d12a0(void)
   s32 result = 0;
   
   FUN_001FF390();
-  result = FUN_002d1a70();
+  result = btlTargetCanToggleRush();
   if (result == 1) {
     bpRootRequestRushSecondaryHide();
   }
   return 1;
 }
 
+// Provisional name: 'IsPlayingActionUnit': genus argument 0 party / 1 enemy / else any read from the body; callers' scripts not decoded
 // FUN_002D12E0
-s32 func_002d12e0(void) {
+s32 btlScrCmdIsPlayingActionUnit(void) {
     u8 *action = (u8 *)btlOrderGetActionPlaying();
     u32 a = scrGetIntPara(0) & 0xFFFF;
     u32 unitId = scrGetIntPara(1) & 0xFFFF;
@@ -447,7 +452,7 @@ u32 btlTargetAIPickAction(void)
   action = scrGetUserData();
   selector = btlAICommandPickTableAction(action);
   entry = btlAISelectWeightedEntry(action,selector);
-  func_002c6a00(action,&action->target,entry->command);
+  btlAICommandSetCommandFromWord(action,&action->target,entry->command);
   actionWord = entry->targetCondition;
   result = gBtlAiPickTable[(actionWord & 0xff000000) >> 24].callback(action,actionWord & 0xffffff);
   if (result == 0) {
@@ -467,7 +472,7 @@ s32 btlScrCmd_AI_RND(void) {
 }
 
 // FUN_002d14d0
-u32 func_002d14d0(void)
+u32 btlScrCmdGetScriptVar(void)
 {
   u32 index;
   index = scrGetIntPara(0);
@@ -486,13 +491,13 @@ u32 func_002d14d0(void)
  * datGetBadStatusNoDown/datGetPhysicalCondition/datGetPartyId/datGetTotalBtl.
  * gBtl is the battle-work base (gBtl/gBtl alias); gBtlEnemyDataTable
  * is the enemy-data table (gBtlEnemyDataTable alias).  Retail ABI arguments omitted by
- * Ghidra are explicit in FUN_002d9d70: party slot, persona pc-id, and random-list
- * count.  FUN_002d8390 uses the retail slti/xori inversion (difference >= 4). */
-/* Narrow ABI aliases used by FUN_002d8110; the raw declarations above serve
+ * Ghidra are explicit in btlEfficacyGetResultIndexOnCommandIdle: party slot, persona pc-id, and random-list
+ * count.  btlEfficacyGetResultIndexOnBattleStart uses the retail slti/xori inversion (difference >= 4). */
+/* Narrow ABI aliases used by btlTargetUpdateCommandCostPacket; the raw declarations above serve
  * other decompiler-style callers in this translation unit. */
 
 // FUN_002d1510
-u32 func_002d1510(void)
+u32 btlScrCmdSetScriptVar(void)
 {
   u32 index = 0;
   u32 value = 0;
@@ -642,7 +647,7 @@ void btlTargetPickBadStatusCommand(BtlAction* action, BtlTarget* target, u32 sta
         }
     }
     /* The caller supplies a supported status; each weighted row has a positive weight. */
-    func_002c6a00(action, target, selected->command);
+    btlAICommandSetCommandFromWord(action, target, selected->command);
     if (gBtlAiPickTable[(selected->condition & 0xff000000) >> 24].callback(action, selected->condition & 0xffffff) == 0) {
         gBtlAiPickTable[BTLAI_PICK_AI].callback(action, 0);
     }
@@ -672,13 +677,14 @@ void btlTargetStopRush(void)
     }
 }
 
+// Provisional name: 'CanToggleRush': 'Rush' by the bpRush names; the three callers are Rush-related but the feature itself is not documented
 // FUN_002d1a70
-s32 FUN_002d1a70(void)
+s32 btlTargetCanToggleRush(void)
 {
     if ((gBtl->flags & BTL_FLAG_ENDING) != 0) {
         return 0;
     }
-    return FUN_002fd7c0() != 0;
+    return btlBossAllowsRush() != 0;
 }
 
 /* The input arms test the current mode; the transition then checks whether it needs to change. */
@@ -711,7 +717,7 @@ void btlTargetUpdateRushToggle(void)
 
     if ((gBtl->flags & BTL_FLAG_ENDING) != 0) {
         canToggle = 0;
-    } else if (FUN_002fd7c0() == 0) {
+    } else if (btlBossAllowsRush() == 0) {
         canToggle = 0;
     } else {
         canToggle = 1;
@@ -764,7 +770,7 @@ u32 btlTargetSpawnActionProc(void* data)
         }
         else
         {
-            task = (KwlnTask*)target->procedureTask;
+            task = target->procedureTask;
             if (task == NULL)
             {
                 result = 1;
@@ -794,7 +800,7 @@ u32 btlTargetSpawnActionProc(void* data)
 
 
 // FUN_002d1d00
-BtlPacket* FUN_002d1d00(BtlAction* action, u16 mode,
+BtlPacket* btlTargetCreateSpawnActionProcPacket(BtlAction* action, u16 mode,
                          const char* procedureName)
 {
     BtlPacket* packet = btlPacketCreate(0xd00, 0x10);
@@ -856,17 +862,17 @@ f32 btlTargetVectorDistance(const RwV3d* from, const RwV3d* to)
 
 
 // FUN_002d1f30
-f32 btlTargetQuatAngle(f32* left, f32* right)
+f32 btlTargetQuatAngle(const RtQuat* left, const RtQuat* right)
 {
-    f32 dot = left[0] * right[0] + left[1] * right[1] +
-              left[2] * right[2];
-    dot += left[3] * right[3];
+    f32 dot = left->imag.x * right->imag.x + left->imag.y * right->imag.y +
+              left->imag.z * right->imag.z;
+    dot += left->real * right->real;
 
     if (dot < 0.0f)
     {
-        dot = left[0] * -right[0] + left[1] * -right[1] +
-              left[2] * -right[2];
-        dot += left[3] * -right[3];
+        dot = left->imag.x * -right->imag.x + left->imag.y * -right->imag.y +
+              left->imag.z * -right->imag.z;
+        dot += left->real * -right->real;
     }
     return FUN_0052e9e8(dot) * 2.0f;
 }
@@ -900,6 +906,9 @@ f32 btlTargetPointLineDistance(RwV2d* a, RwV2d* b, RwV2d* point, RwV2d* projecte
     return fabsf(distance);
 }
 
+/* Projects a world point with the main camera's view matrix; returns 1 when it lies between the near and far plane
+ * and its projected x/y stay within one screen around the 640x448 area (writes the screen position to `screen`), else
+ * 0. */
 // FUN_002d20a0
 u32 btlTargetFindInRange(const RwV3d* projected, RwV2d* screen)
 {
@@ -994,8 +1003,9 @@ void btlTargetPositionToCell(s16* outX, s16* outZ, RwV3d* position)
 #pragma push
 #pragma opt_propagation off
 /* Fill a unit obstacle's four corner points from its tile and radius. */
+// Provisional name: 'UnitObstacleCorners': builds four obstacle corners from tile and radius; the 25-unit tile and -0x6d6 origin are constants read from the code
 // FUN_002d2340
-void FUN_002d2340(BtlUnit* unit, s16 tileX, s16 tileZ, f32 distance)
+void btlTargetSetUnitObstacleCorners(BtlUnit* unit, s16 tileX, s16 tileZ, f32 distance)
 {
     s16 tiles;
     s16 span;
@@ -1028,6 +1038,8 @@ void FUN_002d2340(BtlUnit* unit, s16 tileX, s16 tileZ, f32 distance)
 }
 #pragma pop
 
+/* True when `point` lies within `tolerance` of the segment a-b: projects the point onto the segment's axis and tests
+ * the projection against the end points. */
 // FUN_002d2470
 s32 btlTargetNearSegment(const f32* a, const f32* b, const f32* point, f32 tolerance)
 {
@@ -1060,8 +1072,9 @@ s32 btlTargetNearSegment(const f32* a, const f32* b, const f32* point, f32 toler
 /* Measured nd 30 -> 0: hoist the loop-invariant geometry constants. */
 #pragma push
 #pragma opt_loop_invariants on
+// Provisional name: 'LinkBlocked': near-synonym of btlTargetIsCornerLinkBlocked; the two should be applied together
 // FUN_002D25C0
-s32 FUN_002d25c0(const BtlTargetNode* first, const BtlTargetNode* second)
+s32 btlTargetIsLinkBlocked(const BtlTargetNode* first, const BtlTargetNode* second)
 {
     BtlTargetObstacle* obstacle;
     s32 blocked;
@@ -1184,6 +1197,8 @@ static s32 btlTargetCrossSign(const float *first, const float *second, const flo
     return -(cross < 0.0f);
 }
 
+/* True when the segment first-second (inflated by `margin`) crosses any obstacle quad: obstacles that contain an end
+ * point are skipped, then the four quad edges are tested. */
 // FUN_002D2A00
 int btlTargetSegmentHitsObstacle(float *first, float *second, float margin)
 {
@@ -1254,8 +1269,9 @@ static inline s32 btlTargetEdgesIntersect(const BtlTargetNode* edge, const BtlTa
     return 0;
 }
 
+// Provisional name: 'CornerLinkBlocked': distinguishes it from the other link test by the corner-first argument order only
 // FUN_002d2c10
-s32 FUN_002d2c10(const BtlTargetNode* first, const BtlTargetNode* second)
+s32 btlTargetIsCornerLinkBlocked(const BtlTargetNode* first, const BtlTargetNode* second)
 {
     const BtlTargetObstacle* obstacle;
     s32 i;
@@ -1348,6 +1364,8 @@ typedef BtlTargetNode BtlTargetRouteNode;
 // measured: btlTargetCollectNodeNeighbors nd 12 -> 0 with loop invariants enabled.
 #pragma push
 #pragma opt_loop_invariants on
+/* Fills a route node's neighbour list for the route search: every active obstacle corner with enough clearance whose
+ * link to the node is not blocked (btlTargetIsLinkBlocked), then the party nodes and the start / goal nodes. */
 // FUN_002D2F50
 u32 btlTargetCollectNodeNeighbors(BtlTargetNode *node, float threshold)
 {
@@ -1372,7 +1390,7 @@ u32 btlTargetCollectNodeNeighbors(BtlTargetNode *node, float threshold)
                 continue;
             if (obstacle->corners[index].clearance < threshold)
                 continue;
-            if (FUN_002d25c0(node, neighbor) != 0)
+            if (btlTargetIsLinkBlocked(node, neighbor) != 0)
                 continue;
             linkedDelta[0] = node->pos.x - obstacle->corners[index].pos.x;
             linkedDelta[1] = node->pos.y - obstacle->corners[index].pos.y;
@@ -1388,7 +1406,7 @@ u32 btlTargetCollectNodeNeighbors(BtlTargetNode *node, float threshold)
             continue;
         if (gBtl->partyNodes[index].active <= 0.0f)
             continue;
-        if (FUN_002d25c0(node, &gBtl->partyNodes[index]) != 0)
+        if (btlTargetIsLinkBlocked(node, &gBtl->partyNodes[index]) != 0)
             continue;
         {
             BtlTargetNode *candidate = &gBtl->partyNodes[index];
@@ -1400,7 +1418,7 @@ u32 btlTargetCollectNodeNeighbors(BtlTargetNode *node, float threshold)
         node->neighbors[(u16)count] = &gBtl->partyNodes[index];
         count = (u16)(count + 1);
     }
-    if (&gBtl->routeStart != node && FUN_002d25c0(node, &gBtl->routeStart) == 0) {
+    if (&gBtl->routeStart != node && btlTargetIsLinkBlocked(node, &gBtl->routeStart) == 0) {
         startDelta[0] = node->pos.x - gBtl->routeStart.pos.x;
         startDelta[1] = node->pos.y - gBtl->routeStart.pos.y;
         distance = FUN_004c6af0(startDelta);
@@ -1408,7 +1426,7 @@ u32 btlTargetCollectNodeNeighbors(BtlTargetNode *node, float threshold)
         node->neighbors[(u16)count] = &gBtl->routeStart;
         count = (u16)(count + 1);
     }
-    if (&gBtl->routeGoal != node && FUN_002d25c0(node, &gBtl->routeGoal) == 0) {
+    if (&gBtl->routeGoal != node && btlTargetIsLinkBlocked(node, &gBtl->routeGoal) == 0) {
         goalDelta[0] = node->pos.x - gBtl->routeGoal.pos.x;
         goalDelta[1] = node->pos.y - gBtl->routeGoal.pos.y;
         distance = FUN_004c6af0(goalDelta);
@@ -1433,7 +1451,7 @@ extern RwV2d DAT_006978c0[4];
 
 /* Builds the navigation graph for a mover of RADIUS: seats the four party nodes at the corners of the grid the obstacles span, links every
  * obstacle corner and party node to its nearest visible corner facing it, then lists the neighbours of every usable node. */
-/* measured: FUN_002d32b0 nd 2054 -> 29 with opt_loop_invariants on, 29 -> 0 with opt_lifetimes on and the counters and cursors shared across the loops
+/* measured: btlTargetBuildRouteGraph nd 2054 -> 29 with opt_loop_invariants on, 29 -> 0 with opt_lifetimes on and the counters and cursors shared across the loops
  * (`i` for the corner and party-link loops, `obstacle` for the extent scan and the obstacle loop, `best` for the nearest distance of both link passes):
  * a variable with several webs is numbered after the shared temporaries (matching-levers F.10/F.14), which puts the obstacle loop's index
  * before its group-address temporary and the party pass's nearest distance above the corner re-read as retail has it; separate locals stay
@@ -1444,7 +1462,7 @@ extern RwV2d DAT_006978c0[4];
 #pragma opt_lifetimes on
 /* Build the route graph (corner/party/start/goal neighbours) for one route request of the given unit radius. */
 // FUN_002D32B0
-void FUN_002d32b0(f32 radius)
+void btlTargetBuildRouteGraph(f32 radius)
 {
     RwV2d corner;
     RwV2d dir;
@@ -1585,7 +1603,7 @@ void FUN_002d32b0(f32 radius)
                         if (!(dir.x * DAT_006978c0[i].x + dir.y * DAT_006978c0[i].y <= -0.7f) && distance < best)
                         {
                             candidate = &other->corners[j];
-                            if (FUN_002d2c10(&obstacle->corners[i], candidate) == 0)
+                            if (btlTargetIsCornerLinkBlocked(&obstacle->corners[i], candidate) == 0)
                             {
                                 bestDir = dir;
                                 nearest = candidate;
@@ -1604,7 +1622,7 @@ void FUN_002d32b0(f32 radius)
                 delta.y = gBtl->partyNodes[j].corner.y - corner.y;
                 distance = RwV2dNormalize(&dir, &delta);
                 if (!(dir.x * DAT_006978c0[i].x + dir.y * DAT_006978c0[i].y <= -0.7f) && distance < best &&
-                    FUN_002d2c10(&obstacle->corners[i], &gBtl->partyNodes[j]) == 0)
+                    btlTargetIsCornerLinkBlocked(&obstacle->corners[i], &gBtl->partyNodes[j]) == 0)
                 {
                     bestDir = dir;
                     nearest = &gBtl->partyNodes[j];
@@ -1728,6 +1746,9 @@ void btlTargetResetRouteSearch(void)
     gBtl->partyNodes[3].corner.y = 1750.0f;
 }
 
+/* Registers a unit as an obstacle: converts its sphere centre to a tile, builds its corner points
+ * (btlTargetSetUnitObstacleCorners) from tile and radius, stores tile and radius in unit->obstacle and optionally
+ * returns the tile centre. */
 // FUN_002d3e00
 void btlTargetAddUnitObstacle(BtlUnit* unit, RwV3d* outPos)
 {
@@ -1738,7 +1759,7 @@ void btlTargetAddUnitObstacle(BtlUnit* unit, RwV3d* outPos)
     btlUnitGetSphereWorldCenter(unit, &center);
     radius = unit->sphereRadius * unit->scale;
     btlTargetWorldToTile(&tileX, &tileZ, &center);
-    FUN_002d2340(unit, tileX, tileZ, radius);
+    btlTargetSetUnitObstacleCorners(unit, tileX, tileZ, radius);
     if (outPos != NULL)
     {
         outPos->x = tileX * 0x19 - 0x6d6;
@@ -1789,6 +1810,8 @@ void btlTargetRemoveUnitObstacle(BtlUnit* unit)
     }
 }
 
+/* Re-registers a unit's obstacle when its tile or radius changed (only for units with flags3 bit 4); returns 1 when
+ * it updated. */
 // FUN_002d4040
 u32 btlTargetRefreshUnitObstacle(BtlUnit* unit)
 {
@@ -1807,7 +1830,7 @@ u32 btlTargetRefreshUnitObstacle(BtlUnit* unit)
         unit->obstacle.tileZ != tileZ ||
         unit->obstacle.radius != radius)
     {
-        FUN_002d2340(unit, tileX, tileZ, radius);
+        btlTargetSetUnitObstacleCorners(unit, tileX, tileZ, radius);
         unit->obstacle.tileX = tileX;
         unit->obstacle.tileZ = tileZ;
         unit->obstacle.radius = radius;
@@ -1819,7 +1842,7 @@ u32 btlTargetRefreshUnitObstacle(BtlUnit* unit)
 /* Turns the node chain of a found route (goal back to start, linked by parent) into the smoothed route: the chain is thinned to the nodes
  * that see the previous point, corners that turn sharply get an extra pair of rounding points, and every span between consecutive points
  * becomes four points of a cubic curve (the point, then three points blended from its neighbours with four-point interpolation weights). */
-/* measured: FUN_002d41c0 structural distance 58 -> 9 (register-blind edit count) with opt_loop_invariants on, which hoists the address of
+/* measured: btlTargetBuildSmoothedRoute structural distance 58 -> 9 (register-blind edit count) with opt_loop_invariants on, which hoists the address of
  * the last point and the first point's z out of the curve loop; 9 -> 0 with the goal node in its own local (`goal`, the Persona 4 twin's shape):
  * the copy `node = goal` at the head of the thinning loop is in the else arm while the jumps are chained, so the branch to that arm is not
  * threaded into the loop test and retail's separate `b` stays; the copy itself is coalesced away afterwards. `count` and `j` are declared in
@@ -1827,7 +1850,7 @@ u32 btlTargetRefreshUnitObstacle(BtlUnit* unit)
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_002D41C0
-u32 FUN_002d41c0(BtlTargetRoute* route, f32 radius)
+u32 btlTargetBuildSmoothedRoute(BtlTargetRoute* route, f32 radius)
 {
     RwV2d prevPoint;
     RwV2d tmp;
@@ -2115,7 +2138,7 @@ u32 btlTargetFindRoute(BtlTargetRoute* route, const RwV2d* start, const RwV2d* e
     z = end->y;
     battle->routeGoal.pos.x = x;
     battle->routeGoal.pos.y = z;
-    FUN_002d32b0(radius);
+    btlTargetBuildRouteGraph(radius);
     battle = gBtl;
     if (battle->routeStart.neighbors[0] == NULL || battle->routeGoal.neighbors[0] == NULL) {
         route->status = 3;
@@ -2187,7 +2210,7 @@ u32 btlTargetFindRoute(BtlTargetRoute* route, const RwV2d* start, const RwV2d* e
         gBtl->closedList = node;
     }
     if (found != 0) {
-        FUN_002d41c0(route, radius);
+        btlTargetBuildSmoothedRoute(route, radius);
         route->status = 2;
     } else {
         route->status = 3;
@@ -2197,9 +2220,9 @@ u32 btlTargetFindRoute(BtlTargetRoute* route, const RwV2d* start, const RwV2d* e
 #pragma pop
 
 // FUN_002d4cc0
-u32 FUN_002d4cc0(u16 index)
+u32 btlCommandGetHitSpacing(u16 index)
 {
-    u32 value = gBtlCommandRecords[index].pad_00[0];
+    u32 value = gBtlCommandRecords[index].hitSpacing;
 
     if (value == 0)
     {
@@ -2294,6 +2317,11 @@ u16 btlTargetCountUnitsWithoutBadStatus(u16 mask, u32 badStatus)
     return count;
 }
 
+/* Rolls whether the 'shuffle time' chance triggers for the action: Tartarus tutorial 3 always, Tartarus tutorial 4
+ * only while the hero owns no Fortuna persona; otherwise never when nobody has been killed yet (gBtl->killCount == 0)
+ * or the encounter row has flag 2, always when it has flag 4 or the action is the head action, else a percentage
+ * built from gBtlShuffleChances (one entry by min(killCount, 9), one by min(weaknessKillCount, 6)) rolled with
+ * datCalcRand(100). */
 // FUN_002d4ed0
 u32 btlTargetRollShuffleTime(BtlAction* action)
 {
@@ -2448,7 +2476,7 @@ u32 btlGetEncountId(void)
 
 /* Caveats:
  * - gBtl, (-0.7f), and DAT_006978c0 are raw retail globals; no stable named API was established.
- * - FUN_002d2470, FUN_002d25c0, and FUN_004C6B20 are raw helper declarations; FUN_004C6B20 is the retail 2-D normalize helper.
+ * - FUN_002d2470, btlTargetIsLinkBlocked, and FUN_004C6B20 are raw helper declarations; FUN_004C6B20 is the retail 2-D normalize helper.
  */
 // FUN_002D5570
 s32 btlSkillRollRandomVariant(s32 command)
@@ -2487,8 +2515,9 @@ s32 btlSkillRollRandomVariant(s32 command)
 }
 
 /* Message id shown for the result of a special skill (0 when it has none). */
+// Provisional name: 'ResultMessageId': skill id -> message id switch; the message text of the ids is not decoded
 // FUN_002d56a0
-u32 FUN_002d56a0(s32 first)
+u32 btlSkillGetResultMessageId(s32 first)
 {
     switch (first)
     {
@@ -2578,7 +2607,7 @@ s32 btlSkillPickRandomOracle(void)
 }
 
 // FUN_002d5bf0
-u32 FUN_002d5bf0(BtlUnit* unit)
+u32 btlTargetIsAnswerLeader(BtlUnit* unit)
 {
     if (datGetScenarioMode() == 0)
     {
@@ -2596,7 +2625,7 @@ u32 FUN_002d5bf0(BtlUnit* unit)
 }
 
 // FUN_002d5c70
-u32 FUN_002d5c70(BtlUnit* unit)
+u32 btlTargetIsAnswerMetis(BtlUnit* unit)
 {
     if (datGetScenarioMode() == 0)
     {
@@ -2613,6 +2642,7 @@ u32 FUN_002d5c70(BtlUnit* unit)
     return unit->genus == UNIT_GENUS_PC;
 }
 
+/* True for a party unit (party ids 2 and 4) that wears ARMOR_HIGH_CUT_ARMOR. */
 // FUN_002D5CF0
 u32 btlTargetIsHighCutArmorWearer(BtlUnit* unit)
 {
@@ -2645,7 +2675,7 @@ u32 btlTargetIsHighCutArmorWearer(BtlUnit* unit)
     return 0;
 }
 
-/* 0x1c bytes. The resolution record the callers clear with btlActionResolutionReset and btlTargetClearWork (the view of BtlAction fields from resultCount, 0xC8, that the clear touches). */
+/* 0x1c bytes. The resolution record the callers clear with btlTargetResultReset and btlTargetClearWork (the view of BtlAction fields from resultCount, 0xC8, that the clear touches). */
 typedef struct BtlActionResolution
 {
     u8 resultCount;     // 0x00
@@ -2665,7 +2695,7 @@ typedef struct BtlActionResolution
 typedef char BtlActionResolution_size_must_be_0x1c[sizeof(BtlActionResolution) == 0x1c ? 1 : -1];
 
 // FUN_002d5dc0
-void btlActionResolutionReset(void* first)
+void btlTargetResultReset(void* first)
 {
     BtlActionResolution* record = first;
 
@@ -2682,6 +2712,8 @@ void btlTargetClearWork(void* work)
 }
 
 #pragma opt_loop_invariants on
+/* True when any result of any target of the action carries the stumble flag (BtlTargetResult.flags bit 4: the
+ * attacker stumbles after missing). */
 // FUN_002d5e10
 u32 btlActionAnyTargetResultHasStumble(BtlAction* action)
 {
@@ -2715,6 +2747,7 @@ u32 btlActionAnyTargetResultHasStumble(BtlAction* action)
 
 /* Removing this loses btlActionAnyTargetResultHasDownStatus (MATCH nd0 -> MISMATCH nd66) - measured W161. */
 #pragma opt_loop_invariants on
+/* True when any result of any target of the action carries the DOWN status bit (0x100000). */
 // FUN_002d5eb0
 u32 btlActionAnyTargetResultHasDownStatus(BtlAction* action)
 {
@@ -2769,10 +2802,12 @@ u32 btlActionAnyTargetRepelled(BtlAction* action)
 
 #pragma opt_loop_invariants off
 
-/* Removing this loses FUN_002d5fb0 (MATCH nd0 -> MISMATCH nd156) - measured W161. */
+/* Removing this loses btlActionHealsOtherSameSide (MATCH nd0 -> MISMATCH nd156) - measured W161. */
 #pragma opt_loop_invariants on
+/* False if any other target has another genus; true when a target result heals (hpDelta > 0) or removes a status;
+ * used for the hero's heal voice lines. */
 // FUN_002D5FB0
-s32 FUN_002d5fb0(BtlAction* action)
+s32 btlActionHealsOtherSameSide(BtlAction* action)
 {
     BtlAction* target;
     s32 resultCount;
@@ -2814,10 +2849,12 @@ s32 FUN_002d5fb0(BtlAction* action)
 
 #pragma opt_loop_invariants off
 
-/* Removing this loses FUN_002d6090 (MATCH nd0 -> MISMATCH nd66) - measured W161. */
+/* Removing this loses btlActionAnyTargetRevived (MATCH nd0 -> MISMATCH nd66) - measured W161. */
 #pragma opt_loop_invariants on
+/* Does any target result of the action carry the DEAD bit (0x80000) in its other-status flags, i.e. does the action
+ * revive a target. */
 // FUN_002d6090
-u32 FUN_002d6090(BtlAction* action)
+u32 btlActionAnyTargetRevived(BtlAction* action)
 {
     BtlAction* target;
     s32 targetCount;
@@ -2849,11 +2886,11 @@ u32 FUN_002d6090(BtlAction* action)
 
 #pragma opt_loop_invariants off
 
-/* Removing this loses FUN_002d6130 (MATCH nd0 -> MISMATCH nd159) - measured W161. */
+/* Removing this loses btlActionDamagesUnblocked (MATCH nd0 -> MISMATCH nd159) - measured W161. */
 #pragma opt_loop_invariants on
 /* Does the action damage a target without any repel, nullify or absorb among its targets. */
 // FUN_002d6130
-s32 FUN_002d6130(BtlAction* action)
+s32 btlActionDamagesUnblocked(BtlAction* action)
 {
     BtlAction* target;
     s32 resultCount;
@@ -2929,7 +2966,7 @@ u32 btlActionHasNoTargetClass(BtlAction* action)
 }
 
 // FUN_002D62D0
-u32 FUN_002d62d0(BtlAction* action)
+u32 btlActionTargetsMultipleOwnSide(BtlAction* action)
 {
     s32 genus = action->unit->genus;
     s32 targetCount = action->target.targetedCount;
@@ -2958,7 +2995,7 @@ u32 FUN_002d62d0(BtlAction* action)
 u32 btlSkillIsPhysical(s16 skillId)
 {
     s32 id = skillId;
-    return gBtlSkillTable[id].unk_02 == BTL_SKILL_DAMAGE_PHYSICAL;
+    return gBtlSkillTable[id].damageClass == BTL_SKILL_DAMAGE_PHYSICAL;
 }
 // FUN_002d63b0
 u32 btlCommandIsMovement(BtlUnit* unit, s16 commandId, s32 third)
@@ -2967,7 +3004,7 @@ u32 btlCommandIsMovement(BtlUnit* unit, s16 commandId, s32 third)
     u8 commandType;
     s32 result;
 
-    commandType = gBtlSkillTable[id].unk_02;
+    commandType = gBtlSkillTable[id].damageClass;
     if (commandType != 1)
     {
         result = 0;
@@ -2984,6 +3021,10 @@ u32 btlCommandIsMovement(BtlUnit* unit, s16 commandId, s32 third)
     }
     return result;
 }
+/* Chooses the hit-reaction animation id for one result: 8 when the status flags down the target (0x100000), 2 for
+ * damage or status 0x80000, 10 when the other-status flags down it, -2 for other status changes, -1 otherwise; then
+ * overridden by the hit outcome (2 or 4: 0x16 or -4 by unit flag 0x80), the result's stumble flag (bit 4: 0x16 or
+ * -3), the fifth argument (0x12 or 2 by unit flag 0x20) and the revive-while-dead case (0x13). hitKind is not read. */
 // FUN_002d6460
 s32 btlTargetGetHitReactionAnimId(BtlAction* action, BtlTargetResult* hit, u16 outcome,
                  u16 hitKind, s32 fifth)
@@ -3045,6 +3086,9 @@ extern u32 btlSkillGetUnusableMessageId();
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Computes the results of an action: rolls a random skill variant, lets the AI pick the command, then for every
+ * target rolls hit outcome / kind / count, damage and status (datCalc*), fills BtlTargetResult rows and the action's
+ * summary fields (resultCount, hitClass, resultFlags, voiceEventId, messageId). */
 // FUN_002d6620
 void btlTargetCalcActionResults(BtlAction* action)
 {
@@ -3109,11 +3153,11 @@ void btlTargetCalcActionResults(BtlAction* action)
     action->hitOutcome = 0;
     action->unk_d0 = 0;
     action->repelled = 0;
-    action->unk_ca = 0;
+    action->resultFlags = 0;
     action->unk_c9 = 0;
     action->unk_d8 = 0;
     action->messageId = 0;
-    action->unk_de = -1;
+    action->voiceEventId = -1;
     if (!(flags & 1) && datCalcIsWeaponSkill(skillId) == 0)
     {
         switch (datCalcGetSkillUsability(user, skillId))
@@ -3135,7 +3179,7 @@ void btlTargetCalcActionResults(BtlAction* action)
     }
     if (action->unk_d8 == 1)
     {
-        action->unk_ca = 0;
+        action->resultFlags = 0;
         return;
     }
     if (action->target.targetedCount > 1)
@@ -3173,11 +3217,11 @@ void btlTargetCalcActionResults(BtlAction* action)
         target->hitOutcome = 0;
         target->unk_d0 = 0;
         target->repelled = 0;
-        target->unk_ca = 0;
+        target->resultFlags = 0;
         target->unk_c9 = 0;
         target->unk_d8 = 0;
         target->messageId = 0;
-        target->unk_de = -1;
+        target->voiceEventId = -1;
         outcome = datCalcRollHitOutcome(user, targetUnit, skillId, flags);
         if (outcome == BTL_HIT_OUTCOME_REPEL)
         {
@@ -3249,7 +3293,7 @@ void btlTargetCalcActionResults(BtlAction* action)
             stumbles = datCalcRollStumbleOnMiss(user, targetUnit, skillId, outcome, hitKind, flags);
             if (knockedDown != 1 && stumbles != 1)
             {
-                knockedDown = FUN_002fd220(action, target, skillId, outcome, hitKind, flags);
+                knockedDown = btlBossOverrideHitResult(action, target, skillId, outcome, hitKind, flags);
             }
         }
         else
@@ -3272,7 +3316,7 @@ void btlTargetCalcActionResults(BtlAction* action)
         {
             target->unk_d0 = 1;
         }
-        if (outcome == BTL_HIT_OUTCOME_HIT && target->repelled == 0 && (u16)func_002e4910(target, skillId, flags) == 0)
+        if (outcome == BTL_HIT_OUTCOME_HIT && target->repelled == 0 && (u16)btlSkillGetUnusableReasonSelfBuffed(target, skillId, flags) == 0)
         {
             baseValue = gBtlSkillTable[skillId].conditions;
         }
@@ -3406,7 +3450,7 @@ void btlTargetCalcActionResults(BtlAction* action)
         {
             passiveTrigger = targetUnit->passiveTrigger;
         }
-        text = FUN_002d56a0(skillId);
+        text = btlSkillGetResultMessageId(skillId);
         if (text != 0)
         {
             target->messageId = text;
@@ -3422,16 +3466,16 @@ void btlTargetCalcActionResults(BtlAction* action)
     {
         resultFlags |= 1;
     }
-    if (action->unk_de == -1)
+    if (action->voiceEventId == -1)
     {
-        action->unk_de = FUN_002d5b50(skillId);
+        action->voiceEventId = FUN_002d5b50(skillId);
     }
-    message = func_002e47a0(action, skillId, flags);
+    message = btlSkillGetUnusableReasonTargetsBuffed(action, skillId, flags);
     if (message != 0 && action->unk_d8 != 1)
     {
         action->messageId = btlSkillGetUnusableMessageId(message, action->unk_d8);
     }
-    action->unk_ca = resultFlags;
+    action->resultFlags = resultFlags;
 }
 #pragma pop
 /* W415: swapped mutually exclusive low-HP branch layout; final call census matches retail (nd 374 -> 373, object 1100/1104). */
@@ -3456,7 +3500,7 @@ void btlTargetCalcActionResults(BtlAction* action)
 /* Residual: retail places the second==1 result block between the case 0 block and the default block; structured control flow puts it after the switch (nd 2, branch targets only). */
 /* Required symbol/type notes:
  * - The canonical TU must provide gBtl (Battle work base), gEncountTbl
- *   (the 0x1c-byte effect-flag table base), and D_006978F0, an array of
+ *   (the 0x1c-byte effect-flag table base), and gBtlSoundEventSelectors, an array of
  *   four-argument effect callbacks returning signed 64-bit values.
  * - Existing headers provide BtlAction/BtlTarget/BtlUnit, datCalcRand,
  *   datCalcChkBadStatus, datCalcIsDead, datGetFlag, datGetScenarioMode, and
@@ -3464,9 +3508,9 @@ void btlTargetCalcActionResults(BtlAction* action)
  *   to FUN_002FFBC0, FUN_00300580, FUN_0030B5A0, FUN_0016F190,
  *   FUN_0017D800, and FUN_00289030 respectively.
  * - Unresolved retail helpers required by these bodies are btlTargetGetGenusMask,
- *   FUN_00308860, FUN_002db9f0, btlSoundStopRecord, btlGetPreloadTarget, FUN_002db650,
+ *   FUN_00308860, btlSoundArmRecordRequest, btlSoundStopRecord, btlGetPreloadTarget, FUN_002db650,
  *   datUnitIsGenusDefeated, btlGetEncountId, itfMesRecordCount, fclMiscSetBmdSource,
- *   fclMiscQueueRequest, fclMiscGetRecordCount, FUN_0029adf0, btlOrderAppendAction2,
+ *   fclMiscQueueRequest, fclMiscGetRecordCount, btlOrderContainsAction2, btlOrderAppendAction2,
  *   btlActionCreateWithUnit, FUN_001fdd40, and the recursive btlSoundRequestRecord/btlActionArmTurnTimer.
  * - btlActionArmTurnTimer intentionally leaves threshold unchanged when both 0x140
  *   and 0x141 are clear, matching retail's uninitialized saved-register path;
@@ -3514,7 +3558,7 @@ void btlTargetCalcActionResults(BtlAction* action)
 
 
 
-/* W322 probe: func_002ba0f0 with opt_common_subs off improved normalized_diff 389 -> 372 (object 680/688). */
+/* W322 probe: btlFormationGetEntryRotation with opt_common_subs off improved normalized_diff 389 -> 372 (object 680/688). */
 
 
 
@@ -3591,9 +3635,9 @@ void btlTargetCalcActionResults(BtlAction* action)
 
 
 
-/* Removing this loses FUN_002bde10 (MATCH nd0 -> MISMATCH nd119) - measured W161. */
+/* Removing this loses btlEffectListMenuCollectSkills (MATCH nd0 -> MISMATCH nd119) - measured W161. */
 
-/* W322 probe: func_002bdfb0 with opt_loop_invariants on improved normalized_diff 431 -> 373 (object 796/816). */
+/* W322 probe: btlEffectListMenuHandleInput with opt_loop_invariants on improved normalized_diff 431 -> 373 (object 796/816). */
 
 
 
@@ -3638,7 +3682,7 @@ void btlTargetCalcActionResults(BtlAction* action)
 
 /* W322 probe: btlTargetSelectionCollectUnits with opt_loop_invariants on improved normalized_diff 479 -> 446 (object 688/688). */
 
-/* W322 probe: func_002c0070 with opt_loop_invariants on improved normalized_diff 1574 -> 1570 (object 1988/2064). */
+/* W322 probe: btlTargetSelectionStepWithDpad with opt_loop_invariants on improved normalized_diff 1574 -> 1570 (object 1988/2064). */
 
 
 
@@ -3769,22 +3813,22 @@ void btlTargetCalcActionResults(BtlAction* action)
 
 
 
-/* W322 probe: func_002c48a0 with opt_loop_invariants on improved normalized_diff 206 -> 48 (object 484/496). */
+/* W322 probe: btlAICommandPickSkillClosestToKill with opt_loop_invariants on improved normalized_diff 206 -> 48 (object 484/496). */
 
-/* W322 probe: func_002c4a90 with opt_loop_invariants on improved normalized_diff 206 -> 56 (object 492/496). */
+/* W322 probe: btlAICommandPickItemClosestToKill with opt_loop_invariants on improved normalized_diff 206 -> 56 (object 492/496). */
 
-/* W322 probe: func_002c4c80 with opt_loop_invariants on improved normalized_diff 239 -> 19 (object 460/464). */
+/* W322 probe: btlAICommandPickSkillClosestToFullHeal with opt_loop_invariants on improved normalized_diff 239 -> 19 (object 460/464). */
 
-/* W322 probe: func_002c4e50 with opt_common_subs off improved normalized_diff 288 -> 210 (object 472/480). */
+/* W322 probe: btlAICommandPickItemClosestToFullHeal with opt_common_subs off improved normalized_diff 288 -> 210 (object 472/480). */
 
-/* W322 probe: func_002c5030 with opt_loop_invariants on improved normalized_diff 534 -> 533 (object 840/848). */
-
-
+/* W322 probe: btlAICommandPickAttackSkill with opt_loop_invariants on improved normalized_diff 534 -> 533 (object 840/848). */
 
 
-/* W322 probe: func_002c6300 with opt_common_subs off improved normalized_diff 457 -> 456 (object 664/720). */
 
-/* W322 rerun probe: func_002c65d0 with opt_loop_invariants on improved normalized_diff 191 -> 125 (object 1068/1072). */
+
+/* W322 probe: btlAICommandPickItemOfElement with opt_common_subs off improved normalized_diff 457 -> 456 (object 664/720). */
+
+/* W322 rerun probe: btlAICommandPickTargetByInjury with opt_loop_invariants on improved normalized_diff 191 -> 125 (object 1068/1072). */
 
 
 
@@ -3872,7 +3916,7 @@ void btlTargetCalcActionResults(BtlAction* action)
 /* Removing this loses btlAICommandOppSideIdQueryMyMp (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 /* Removing this loses btlAICommandOppSideIdQueryMyLvO (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 /* Removing this loses FUN_002ca7b0 (MATCH nd0 -> MISMATCH nd202) - measured W161. */
-/* Removing this loses FUN_002ca900 (MATCH nd0 -> MISMATCH nd113) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyHojo (MATCH nd0 -> MISMATCH nd113) - measured W161. */
 /* Removing this loses btlAICommandOppSideIdQueryMyHansya (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 /* Removing this loses btlAICommandOppSideIdQueryMyKyusyu (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 /* Removing this loses btlAICommandOppSideIdQueryMyMukou (MATCH nd0 -> MISMATCH nd158) - measured W161. */
@@ -3973,7 +4017,7 @@ void btlTargetCalcActionResults(BtlAction* action)
 
 
 
-/* Removing this loses FUN_002ced60 (MATCH nd0 -> MISMATCH nd263) - measured W161. */
+/* Removing this loses btlAICommandScriptFindHighestLevelOppUnitId (MATCH nd0 -> MISMATCH nd263) - measured W161. */
 
 
 
@@ -3994,7 +4038,7 @@ void btlTargetCalcActionResults(BtlAction* action)
 
 
 
-/* W322 probe: func_002d03e0 with opt_loop_invariants on improved normalized_diff 190 -> 188 (object 472/480). */
+/* W322 probe: btlAICommandScriptFindLowestHpPcInRangeUnitId with opt_loop_invariants on improved normalized_diff 190 -> 188 (object 472/480). */
 
 
 

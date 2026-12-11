@@ -528,7 +528,7 @@ static inline void effectVuStore10(EffectVuVector *value)
     __asm__ volatile("sqc2 $vf10, 0(%1)" : "=m"(*value) : "r"(value) : "memory");
 }
 
-/* fixed-register idiom: stores the constant vector $vf0 = (0, 0, 0, 1), the zero/identity result of retail's VU0 placement routines (btlFormation func_002ba0f0, the identity quads of the Effect state initialisers).
+/* fixed-register idiom: stores the constant vector $vf0 = (0, 0, 0, 1), the zero/identity result of retail's VU0 placement routines (btlFormation btlFormationGetEntryRotation, the identity quads of the Effect state initialisers).
  * $vf0 is hardwired, so no register is named in a C body. */
 static inline void effectVuStore0(EffectVuVector *value)
 {

@@ -68,72 +68,72 @@ typedef struct BtlVoiceBossForm
 
 extern const BtlVoiceBossForm gBtlVoiceBossForms[];
 
-u32 func_002e4520(BtlAction* action, u32 skillId, u32 mode);
+u32 btlSkillGetUnusableReasonTargets(BtlAction* action, u32 skillId, u32 mode);
 u32 btlAnalyzeIsElementKnown(BtlAction* action, s16 element);
-void func_002efc90(BtlAction* action);
-void func_002efcd0(BtlAction* action);
+void btlBoss1A8QueueSummonSceneA(BtlAction* action);
+void btlBoss1A8QueueSummonSceneB(BtlAction* action);
 BtlPacket* btlVoiceCreateRequestPacket(BtlAction* action, s32 index, s32 arg0, s32 arg1, s32 unused);
 BtlPacket* btlVoiceCreatePerEfect2EndPacket(void);
 BtlPacket* btlVoiceCreateIdPacket(u16 voiceId);
 void btlVoiceFreePlaybackBuffers(void);
-BtlPacket* func_002e30a0(u16 bank, u16 channel, u16 voiceId, u16 flags);
+BtlPacket* btlVoiceCreatePlayChannelPacket(u16 bank, u16 channel, u16 voiceId, u16 flags);
 void btlAnalyzeMarkElementKnown(BtlAction* action, BtlAction* target, u16 skillId);
 void btlBossCameraUpdateStateRoundup(BtlCamera* camera);
 void btlBossOnActionCreate1A4(BtlAction* action);
-u32 func_002eee20(BtlAction* action, f32* position);
-u32 func_002f1b60(BtlAction* action, f32* position);
-s16 func_002e33f0(BtlAction* action);
+u32 btlBossGetMovePosition1A7(BtlAction* action, f32* position);
+u32 btlBossGetMovePosition1AA(BtlAction* action, f32* position);
+s16 btlVoiceGetVoiceCharId(BtlAction* action);
 BtlPacket* btlVoiceCreatePerEfect0Packet(u16 arg0, u16 arg1);
-BtlPacket* func_002e3de0(u16 voiceId, u16 param);
+BtlPacket* btlVoiceCreateMixRaidPacket(u16 voiceId, u16 param);
 BtlPacket* btlVoiceCreatePerEfect0PlayPacket(void);
 BtlPacket* btlVoiceCreatePerEfect0EndPacket(void);
-BtlPacket* func_002e3f20(void);
+BtlPacket* btlVoiceCreateMixRaidPlayPacket(void);
 void btlBossOnActionCreate1AD(BtlAction* action);
 void btlBossPlaceUnits1AD(void);
-u32 func_002f6ab0(BtlAction* action);
+u32 btlBossVoiceScene1B4Update(BtlAction* action);
 void btlVoiceQueueScene(void (*initFunc)(BtlAction* action), u32 (*updateFunc)(BtlAction* action), BtlAction* action);
 u32 btlVoiceHasQueuedScene(void);
 /* The scene callbacks the boss encounters register with btlVoiceQueueScene (btlBossRegisterVoiceScene). */
 void btlBossVoiceScene1A1Init(BtlAction* action);
 u32 btlBossVoiceScene1A1Update(BtlAction* action);
-void func_002eabf0(BtlAction* unused);
-u32 func_002eb250(BtlAction* action);
-void func_002eba50(BtlAction* action);
-u32 func_002ebec0(BtlAction* action);
-void func_002ee640(BtlAction* action);
-u32 func_002eea10(BtlAction* action);
-void func_002ef000(BtlAction* action);
-u32 func_002ef250(BtlAction* action);
-void func_002f0ea0(BtlAction* action);
-u32 func_002f14a0(BtlAction* action);
-void func_002f2b90(BtlAction* action);
-u32 func_002f3190(BtlAction* action);
-void func_002f3320(BtlAction* action);
-u32 func_002f3520(BtlAction* action);
-void func_002f5660(BtlAction* action);
-u32 func_002f5870(BtlAction* action);
-void func_002f6840(BtlAction* action);
-u32 func_002f6bc0(void* workData);
-s32 func_002f6c50(u16 charId);
+void btlBossVoiceScene1A4Char115Init(BtlAction* unused);
+u32 btlBossVoiceScene1A4Char115Update(BtlAction* action);
+void btlBossVoiceScene1A4ChariotJusticeInit(BtlAction* action);
+u32 btlBossVoiceScene1A4ChariotJusticeUpdate(BtlAction* action);
+void btlBossVoiceScene1A6Init(BtlAction* action);
+u32 btlBossVoiceScene1A6Update(BtlAction* action);
+void btlBossVoiceScene1A7Init(BtlAction* action);
+u32 btlBossVoiceScene1A7Update(BtlAction* action);
+void btlBossVoiceScene1A8Init(BtlAction* action);
+u32 btlBossVoiceScene1A8Update(BtlAction* action);
+void btlBossVoiceScene1ACFormInit(BtlAction* action);
+u32 btlBossVoiceScene1ACFormUpdate(BtlAction* action);
+void btlBossVoiceScene1ACNoFormInit(BtlAction* action);
+u32 btlBossVoiceScene1ACNoFormUpdate(BtlAction* action);
+void btlBossVoiceScene1B1To1B3Init(BtlAction* action);
+u32 btlBossVoiceScene1B1To1B3Update(BtlAction* action);
+void btlBossVoiceScene1B4Init(BtlAction* action);
+u32 btlBossUpdateResetFadePacket1B4(void* workData);
+s32 btlBossGetAnimRecordIndex(u16 charId);
 void btlBossOnActionCreate1A7(BtlAction* action);
 void btlBossOnUnitLoad1A8(void);
-void func_002efb40(BtlUnit* unit);
+void btlBossUpdateUnit1A8(BtlUnit* unit);
 void btlBossEnemyDead1AD(void);
-void func_002f39b0(BtlAction* action);
+void btlBoss1ADQueueScene(BtlAction* action);
 void btlBossOnActionCreate1AF(BtlAction* action);
 void btlBossPlaceUnits1AF(void);
 void btlBossOnActionCreate1B0(BtlAction* action);
 void btlBossPlaceUnits1B0(void);
-void func_002ec190(BtlAction* source, BtlAction* target, BtlTargetResult* result);
-void func_002f5bf0(BtlAction* source, BtlAction* target, BtlTargetResult* result);
-void func_002faa50(BtlAction* source, BtlAction* target, BtlTargetResult* result);
-void btlVoice002e2f20(void);
+void btlBossAdjustResult1A5(BtlAction* source, BtlAction* target, BtlTargetResult* result);
+void btlBossAdjustResult1B4(BtlAction* source, BtlAction* target, BtlTargetResult* result);
+void btlBossAdjustResult(BtlAction* source, BtlAction* target, BtlTargetResult* result);
+void btlVoiceUpdateNoop(void);
 void btlVoiceInit(void);
 
 BtlPacket* btlVoiceCreatePerEfect1PlayPacket(void);
 BtlPacket* btlVoiceCreatePerEfect1EndPacket(void);
 BtlPacket* btlVoiceCreatePerEfect2Packet(u32 first, u32 second, u32 third);
-BtlPacket* func_002e3d10(void);
+BtlPacket* btlVoiceCreateEndMovie2Packet(void);
 void btlBossPlaceUnits1C8(void);
 void btlBossPlaceUnits1A0(void);
 void btlBossEnemyDead1A0(void);
@@ -164,43 +164,43 @@ void btlBossPlaceUnits1B1To1B3(void);
 void btlBossPlaceUnits1B4(void);
 void btlBossEnemyDead1B4(void);
 int btlBossCheck1A0(void);
-int func_002ef9d0(void);
+int btlBossCheck1A8(void);
 u32 btlGetBossFlag(void);
-u32 func_002f24d0(void);
+u32 btlBoss1ACFirstEnemyHasBuff0B(void);
 
 BtlPacket* btlVoiceCreatePerEfect1Packet(u16 voiceId);
 
-BtlPacket* func_002e3fe0(u16 voiceId);
+BtlPacket* btlVoiceCreateEscEfectPacket(u16 voiceId);
 
-BtlPacket* func_002e40d0(void);
+BtlPacket* btlVoiceCreateEscEfectPlayPacket(void);
 
-BtlPacket* func_002e41d0(void);
+BtlPacket* btlVoiceCreateEscEfectEndPacket(void);
 
-u32 func_002e42c0(void);
+u32 btlVoiceIsBattleStartEventRunning(void);
 
-u32 func_002e4310(void);
+u32 btlVoiceIsActionStartEventRunning(void);
 
 u32 btlVoiceUpdateActionEndEvent(void);
 
-void func_002ec4b0(BtlUnit* unit);
+void btlBossUpdateUnit1A5(BtlUnit* unit);
 
-void func_002ec990(BtlUnit* unit);
+void btlBossUpdateUnit1A6(BtlUnit* unit);
 
-void func_002f5d80(BtlUnit* unit);
+void btlBossUpdateUnit1B4(BtlUnit* unit);
 
 #endif
-u32 func_002e4910(BtlAction* action, s32 skillId, u32 value);
-u32 func_002e47a0(BtlAction* action, s32 skillId, u32 options);
-void func_002f2450(BtlAction* action);
-void func_002f2490(BtlAction* action);
-void func_002eab70(void);
-void func_002eabb0(void);
-void func_002ec560(u32 value);
-u32 func_002ec590(void);
-u32 func_002ecb30(BtlAction* action, s16 selection);
-int func_002f2510(BtlAction* action);
-void func_002f6bf0(u32 value);
-u32 func_002f6c20(void);
+u32 btlSkillGetUnusableReasonSelfBuffed(BtlAction* action, s32 skillId, u32 value);
+u32 btlSkillGetUnusableReasonTargetsBuffed(BtlAction* action, s32 skillId, u32 options);
+void btlBoss1ACQueueSceneA(BtlAction* action);
+void btlBoss1ACQueueSceneB(BtlAction* action);
+void btlBoss1A4QueueChar115Scene(void);
+void btlBoss1A4QueueSceneB(void);
+void btlBoss1A5SetSpecialState(u32 value);
+u32 btlBoss1A5GetSpecialState(void);
+u32 btlBoss1A6QueueAttackScene(BtlAction* action, s16 selection);
+int btlBoss1ACGetTurnsSinceMark(BtlAction* action);
+void btlBoss1B4SetSpecialState(u32 value);
+u32 btlBoss1B4GetSpecialState(void);
 void btlBossCameraInitStateMoveSet2(void);
 void btlBossCameraInitStateOwn(BtlCamera* camera);
 void btlBossCameraInitStateSkillReciteP(BtlCamera* camera);

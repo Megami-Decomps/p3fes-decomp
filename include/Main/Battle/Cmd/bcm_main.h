@@ -24,7 +24,7 @@ typedef struct BcmActionEntry
     u16 id;        // 0x0c
     u16 unk_0e;    // 0x0e
     s32 value;     // 0x10. The AI tactic id (type 1)
-    u32 selection; // 0x14. Selection result of the action (BcmWork.selectionResult, copied by FUN_002065A0 into the tactics row); passed as the second argument of func_002c0a50 with the unit at the end of the input
+    u32 selection; // 0x14. Selection result of the action (BcmWork.selectionResult, copied by FUN_002065A0 into the tactics row); passed as the second argument of btlTargetSelectionSetTargetByUnitId with the unit at the end of the input
 } BcmActionEntry;
 
 typedef struct BcmHandlePair

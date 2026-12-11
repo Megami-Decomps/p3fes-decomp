@@ -2067,7 +2067,7 @@ void func_0031ef80(MdlCueOwner* owner, s16 slot, u16 delay)
         case 2:
             if (cue->type == 2)
             {
-                s16 index = func_002f6c50(cue->id);
+                s16 index = btlBossGetAnimRecordIndex(cue->id);
                 if (index != -1)
                 {
                     row = &gMdlEnemyCueRows[index][slot];
@@ -2086,7 +2086,7 @@ void func_0031ef80(MdlCueOwner* owner, s16 slot, u16 delay)
                             owner->startType = 4;
                             owner->startDelay = row->delay + delay;
                             owner->startId = row->ids[datCalcRand(count)];
-                            owner->startData = func_002f8810();
+                            owner->startData = btlBossGetFirstPakFile();
                         }
                     }
                     if (row->flags != -1)

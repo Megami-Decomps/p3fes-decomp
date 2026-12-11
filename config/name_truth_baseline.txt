@@ -3,13 +3,7 @@
 # the gate; a line whose finding is gone is reported, `name_truth.py --prune-stale` deletes it).
 # The p4-* checks need the Persona 4 checkout; the gate skips them when it is absent.
 outlier K_ClumpLookAtBasis 001a1210
-outlier btlCameraSampleKeyframes 002a2ed0
-outlier btlCameraAdvanceKeyframes 002a3010
-outlier btlCameraSetCurveDuration 002a3110
 outlier btlUnitResourceClearFlag 002bbbc0
-outlier btlTargetSelectionCollectUnits 002bfcb0
-outlier btlTargetSelectionCollectForSkill 002bff60
-outlier btlTargetSelectionSelectByUid 002c0970
 outlier btlActionFindByCharIdAndStatus 002c0e30
 outlier btlAICommandAnySideUnitMatches 002c1080
 outlier effMiscMatrixToQuatVU 00329ed0

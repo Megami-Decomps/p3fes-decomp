@@ -106,7 +106,7 @@ typedef struct BtlCameraOrbit
 typedef struct B64CameraWork B64CameraWork;
 typedef struct B64CameraScript B64CameraScript;
 
-void FUN_002b6bf0(B64CameraWork* seq, BtlAction* owner, BtlAction* target, B64CameraScript* script, u16 mask);
+void btlCameraB64InitWork(B64CameraWork* seq, BtlAction* owner, BtlAction* target, B64CameraScript* script, u16 mask);
 
 struct B64CameraWork {
   BtlAction *firstAction;  // 0x00
@@ -203,7 +203,7 @@ typedef struct BtlCamera
             u16 unkData4;           // 0x112
         };
     };
-    s32 unk_114;                    // 0x114
+    s32 stationaryCast;             // 0x114
     BtlAction* attackShortTarget;   // 0x118. Target action btlCameraInitStateAttackShort framed (targetedActions[0]); the update state only re-frames while it is still the single target
     BtlAction* attackCombTarget;    // 0x11c. Target action btlCameraInitStateAttackComb framed (targetedActions[0]); the update state only re-frames while it is still the first target
     BtlUnit* animUnit;              // 0x120. Unit whose animation the camera waits on
@@ -252,7 +252,7 @@ typedef struct BtlCameraPacketMoveTo
 void btlCameraMain();
 void btlCameraDebugDraw();
 void btlCameraFreeze(void);
-void FUN_002b4db0(BtlCamera* camera, f32 scaleFactor);
+void btlCameraRoundupUpdateFrame(BtlCamera* camera, f32 scaleFactor);
 void btlCameraSetupActionGeometry(BtlAction* action, const RwV3d* first, const RwV3d* second, f32 radius, u16 mode);
 u32 btlCameraSelectMode(BtlCamera* camera);
 void btlCameraInitStateSkillExecPc(BtlCamera* camera);
@@ -277,17 +277,19 @@ void btlCameraClearActionRefs(BtlAction* action);
 u16 btlCameraGetState(void);
 void btlCameraFreeCurveSpline(void);
 void btlCameraLookAtQuat(void* out, const void* first, const void* second, const void* config);
-void FUN_002a4470(BtlCameraKeyFrame *destination, const BtlCameraKeyFrame *source);
-void FUN_002a44b0(BtlCameraKeyFrame *destination, const BtlCameraKeyFrame *source);
-void FUN_002a44f0(BtlCameraKeyFrame *destination, const BtlCameraKeyFrame *source);
+void btlCameraKeyFrameCopy(BtlCameraKeyFrame *destination, const BtlCameraKeyFrame *source);
+void btlCameraKeyFrameCopy2(BtlCameraKeyFrame *destination, const BtlCameraKeyFrame *source);
+void btlCameraKeyFrameCopy3(BtlCameraKeyFrame *destination, const BtlCameraKeyFrame *source);
 void btlCameraInitStateAttackShort(BtlCamera* camera);
+void btlCameraSetCurveDuration(BtlCamera* camera, f32 duration);
+void btlCameraSetCurveDurationLinear(BtlCamera* camera, f32 duration);
 void btlCameraUpdateStateAttackShort(int cameraAddress);
 void btlCameraInitStateAttackDownP(BtlCamera* camera);
-void FUN_002b0280(BtlCamera* camera, float angleLimit, s32 reverse, s32 preserveSide);
+void btlCameraAttackLongBuildFrames(BtlCamera* camera, float angleLimit, s32 reverse, s32 preserveSide);
 void btlCameraInitStateAttackDownE(BtlCamera *camera);
 void btlCameraUpdateStateAttackDownE(BtlCamera* camera);
 void btlCameraInitStateRoundup(int cameraAddress);
 void btlCameraInitStateTargetOnly(BtlCamera* camera);
-u8* FUN_002b6cd0(B64CameraWork* work);
+u8* btlCameraB64GetCurrentEntry(B64CameraWork* work);
 
 #endif

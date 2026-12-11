@@ -4,8 +4,8 @@
 #include "Utils.h"
 #include "Battle/battle.h"
 u32 btlAICommandPickAi(BtlAction* action, u32 selector);
-s32 func_002c5030(BtlAction* action, BtlAction* target, s32 mode, s32 flag);
-s32 func_002c5380(BtlAction* action, BtlAction* target, s32 element, s32 flag);
+s32 btlAICommandPickAttackSkill(BtlAction* action, BtlAction* target, s32 mode, s32 flag);
+s32 btlAICommandPickRecoverySkill(BtlAction* action, BtlAction* target, s32 element, s32 flag);
 s32 btlCond_ENWEAK_PAI(BtlAction *action, u32 value);
 s32 btlCond_ENWEAK_ST_PAI(BtlAction *action, u32 value);
 s32 btlCond_ENWEAK_DW_PAI(BtlAction* action, u32 value);
@@ -37,7 +37,7 @@ s32 btlAICommandPickNotMyWeakExcludingDown(BtlAction *formation, u32 flags);
 s32 btlAICommandPickMyHansyaRequireDown(BtlAction *formation, u32 flags);
 s32 btlAICommandPickMyKyusyuRequireDown(BtlAction *formation, u32 flags);
 s32 btlAICommandPickMyMukouRequireDown(BtlAction *formation, u32 flags);
-u32 func_002c48a0(BtlAction *self, BtlAction *target, u16 *skills, u16 skillCount, u16 mode);
+u32 btlAICommandPickSkillClosestToKill(BtlAction *self, BtlAction *target, u16 *skills, u16 skillCount, u16 mode);
 u32 btlCond_ENOVERLV(BtlAction *action, u32 levelGap);
 u32 btlAICommandPickHpMin(BtlAction* action);
 u32 btlAICommandPickLvMin(BtlAction* action);
@@ -52,10 +52,10 @@ u32 btlAICommandPickMyDown(BtlAction *action);
 u32 btlAICommandPickNotMyDown(BtlAction *action);
 u32 btlAICommandPickRnd(BtlAction* action);
 u32 btlAICommandPickNotHojo(BtlAction *action, u32 selector);
-u32 func_002c4a90(BtlAction* action, BtlAction* target, u16* skills, u16 count, u16 modeArg);
-u32 func_002c4c80(BtlAction* action, BtlAction* target, u16* skills, u16 count, u16 modeArg);
-u32 func_002c4e50(BtlAction* action, BtlAction* target, u16* skills, u16 count, u16 modeArg);
-s32 func_002c59d0(BtlAction* action, BtlAction* target, s16 category, s32 mode);
+u32 btlAICommandPickItemClosestToKill(BtlAction* action, BtlAction* target, u16* skills, u16 count, u16 modeArg);
+u32 btlAICommandPickSkillClosestToFullHeal(BtlAction* action, BtlAction* target, u16* skills, u16 count, u16 modeArg);
+u32 btlAICommandPickItemClosestToFullHeal(BtlAction* action, BtlAction* target, u16* skills, u16 count, u16 modeArg);
+s32 btlAICommandPickRecoveryItem(BtlAction* action, BtlAction* target, s16 category, s32 mode);
 s32 btlCond_MYABLESKIL(BtlAction* action, u32 option);
 u32 btlCond_MYATTRSKIL(BtlAction* action, u32 option);
 u32 btlCond_DOWN(BtlAction* action);

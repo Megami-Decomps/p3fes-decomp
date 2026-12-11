@@ -44,7 +44,7 @@ void btlActionArmTurnTimer(u16 slot);
 void btlSoundStopRecord(void);
 void btlActionDisarmTurnTimer(u32 slot);
 u32 FUN_002db480(void);
-u32 FUN_002db9f0(u16 first, u32 second);
+u32 btlSoundArmRecordRequest(u16 first, u32 second);
 u32 btlGetPreloadTarget(void);
 s32 btlSoundRequestRecord(BtlAction* action, u16 eventId, s32 eventArgument, s32 eventArgument2, s32 flags);
 u32 btlActionIsTurnTimerRunning(u32 slot);

@@ -110,7 +110,7 @@ void bppMainUpdate(void)
         action = btlOrderGetActionPlaying();
         if (action != NULL && (work->flags & 1) != 0 &&
             action->unit->id == work->selectedId &&
-            func_0029b0c0(action) == 0) {
+            btlOrderIsRegularTurn(action) == 0) {
             BtlUnit* unit = bpMiscFindUnitById(work->selectedId);
             switch (unit->genus) {
             case UNIT_GENUS_PC:
@@ -134,7 +134,7 @@ void bppMainUpdate(void)
                 work->flags &= ~4u;
             }
             work->flags &= ~1u;
-            if (func_0029b0c0(action) != 0) {
+            if (btlOrderIsRegularTurn(action) != 0) {
                 BtlUnit* actionUnit;
 
                 actionUnit = action->unit;
@@ -149,7 +149,7 @@ void bppMainUpdate(void)
                 work->flags |= 1;
             }
         } else if (action != NULL && (~work->flags & 1) != 0 &&
-                   func_0029b0c0(action) != 0) {
+                   btlOrderIsRegularTurn(action) != 0) {
             BtlUnit* actionUnit;
 
             actionUnit = action->unit;

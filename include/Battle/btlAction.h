@@ -8,14 +8,15 @@ typedef struct BtlUnit BtlUnit;
 // 28 bytes
 typedef struct BtlCommandRecord
 {
-    u8 pad_00[2];
-    u16 flags;       // 0x02
-    u32 tint;        // 0x04. Packed RGBA; alpha in the high byte, zero when unused
-    u32 fieldColorA; // 0x08. Replaces the field ambient color while set
-    u32 fieldColorB; // 0x0c
-    u32 charColorA;  // 0x10
-    u32 charColorB;  // 0x14
-    s32 unk_18;      // 0x18
+    u8 hitSpacing;    // 0x00. Frames between the hits of one attack, 0 = the default of 1 (btlCommandGetHitSpacing)
+    u8 pad_01;
+    u16 flags;        // 0x02
+    u32 lightColor;   // 0x04. Packed RGBA; alpha in the high byte, zero when unused
+    u32 fieldColorA;  // 0x08. Replaces the field ambient color while set
+    u32 fieldColorB;  // 0x0c
+    u32 charColorA;   // 0x10
+    u32 charColorB;   // 0x14
+    s32 charTint;     // 0x18
 } BtlCommandRecord;
 
 /* How long one hit of an attack animation lasts and how long the next waits (two entries per row: first and later hits). */
@@ -108,13 +109,13 @@ struct BtlAction
     u16 oldState;            // 0x10
     u16 pendingStateTimer;   // 0x12
     u16 state;              // 0x14
-    s16 queuedState;         // 0x16. State the action is switched to when the order reaches it in STANDBY (btlOrder0029ae40): REINFORCE, ASSIST or ANALYZE queued by the battle timers (btlActionUpdateTurnTimers), ROUNDUP queued by btlActionUpdateStateRoundUpMes
+    s16 queuedState;         // 0x16. State the action is switched to when the order reaches it in STANDBY (btlOrderUpdate): REINFORCE, ASSIST or ANALYZE queued by the battle timers (btlActionUpdateTurnTimers), ROUNDUP queued by btlActionUpdateStateRoundUpMes
     u16 flags;              // 0x18. See BtlActionFlag
     u16 unk_1a;              // 0x1a
     u32 stateTimer;          // 0x1c
     u32 turnCount;           // 0x20. Turns the unit has finished (btlActionUpdateStateEnd increments it); the AI conditions TURN and TURN_O compare it, SENSEI needs 0
     s32 idleWeaponAnimTimer; // 0x24
-    u8 unk_28;               // 0x28
+    u8 oneMoreCount;         // 0x28
     u8 unk_29;               // 0x29
     s32 unk_2c;              // 0x2c
     BtlUnit* unit;           // 0x30
@@ -124,7 +125,7 @@ struct BtlAction
     BtlTargetSelection selection; // 0x88
     u8 resultCount;          // 0xc8
     u8 unk_c9;               // 0xc9
-    u8 unk_ca;               // 0xca
+    u8 resultFlags;          // 0xca
     u8 unkData3b[0x01];
     u16 hitOutcome;          // 0xcc. Outcome of the hit test (datCalcRollHitOutcome), stored by btlTargetCalcActionResults: 1 hit, 4 miss, 0x100 block, 0x200 repel, 0x400 absorb (btlTargetCalcActionResults also tests 2, which datCalcRollHitOutcome does not return)
     u16 hitKind;             // 0xce. Kind of the hit (datCalcRollHitKind), stored by btlTargetCalcActionResults: 1 plain, 2 critical, 4 hit on the target's affinity bit 0x8000000, 8 weapon double strike, 0x10 on the repel branch; 2 and 4 knock the target down (datCalcCheckKnockDown)
@@ -132,7 +133,7 @@ struct BtlAction
     s32 repelled;            // 0xd4. 1 on the TARGET's action when it repelled the hit (outcome 0x200): btlTargetCalcActionResults then rerolls the hit against the attacker
     u32 unk_d8;              // 0xd8
     s16 messageId;           // 0xdc. Cast message id; low 12 bits of a 0x2000-class action command
-    s16 unk_de;              // 0xde. BtlSoundEvent for the action, or -1
+    s16 voiceEventId;        // 0xde. BtlSoundEvent for the action, or -1
     BtlTargetResult results[32]; // 0xe0
     u16 skillId;             // 0x460
     u8 badStatusTurns[0x18]; // 0x462. Turns each bad status has lasted, saturating at 0xff

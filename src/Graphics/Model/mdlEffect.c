@@ -242,11 +242,11 @@ void mdlEffectApplyPackedColor(MdlEffectRoot *root, u32 color);
 u_long128 mdlEffectGetPositionVec(void* object, u32 *output);
 u_long128 mdlEffectGetOrientationVec(void* object, u32 *output);
 u32 mdlEffectGetPackedColorWord(void* object);
-void mdlEffectCopyRecord(void *destination, const void *source);
+void mdlEffectCopyRecord(MdlEffectNode *destination, const void *source);
 MdlEffectNode *mdlEffectFindNodeById(const MdlEffectRoot *root, const u8 *primitive);
 MdlEffectNode *FUN_00326200(const MdlEffectRoot *root, s32 index);
 s32 FUN_00326240(const MdlEffectRoot *root, const MdlEffectNode *target);
-u_long128 mdlEffectResolveChildOrientation(MdlEffectState *effect,void *target,EffectVuVector *output);
+u_long128 mdlEffectResolveChildOrientation(MdlEffectState *effect,EffectVuVector *target,EffectVuVector *output);
 void *FUN_00326490(u32 param_1);
 void ParticleFree(void *object);
 void ParticleCopyModeFromSource(EffParticleInstance* destination, const EffParticleInstance* source);
@@ -3482,7 +3482,7 @@ MdlEffectRoot *FUN_00324bd0(void *resource)
 #pragma push
 #pragma opt_propagation off
 // FUN_003252A0
-void FUN_003252a0(u8 *effect)
+void FUN_003252a0(void *effect)
 {
     MdlEffectRoot *root = (MdlEffectRoot *)effect;
     struct {
@@ -4059,7 +4059,7 @@ u32 mdlEffectGetPackedColorWord(void* object)
 
 
 // FUN_00326190
-void mdlEffectCopyRecord(void *destination, const void *source)
+void mdlEffectCopyRecord(MdlEffectNode *destination, const void *source)
 {
   memcpy(destination, source, 0x90);
 }
@@ -4177,7 +4177,7 @@ u_long128 mdlEffectResolveChildOffset(MdlEffectState *state, const EffectVuVecto
 /* Resolve a child node's orientation quaternion from its flags and the target direction (fixed, facing the target,
  * ...); writes the VU quaternion. P4 twin mdlEffectResolveChildOrientation. */
 // FUN_003263B0
-u_long128 mdlEffectResolveChildOrientation(MdlEffectState *effect, void *target, EffectVuVector *output)
+u_long128 mdlEffectResolveChildOrientation(MdlEffectState *effect, EffectVuVector *target, EffectVuVector *output)
 {
     MdlEffectState *state;
     u32 flags;
@@ -27201,10 +27201,10 @@ void FUN_003569e0(const MdlEffectMotionRequest* request)
                 unit->animFlags |= 8;
                 if (!suppress) {
                     if (!command->skipReset)
-                        FUN_00287cf0(unit, BTLUNIT_MODEL_CUE_HOLD);
+                        btlUnitRestoreModelMode(unit, BTLUNIT_MODEL_CUE_HOLD);
                     btlUnitAnimate(unit, command->animation, command->blendFrames,
                                    command->speed, command->mode);
-                    FUN_00287b20(unit, BTLUNIT_MODEL_CUE_HOLD);
+                    btlUnitApplyModelMode(unit, BTLUNIT_MODEL_CUE_HOLD);
                 }
             }
         }
@@ -27302,7 +27302,7 @@ void btlEplStepUnitPlacement(BtlEplEffect *effect)
                     if (unit->datUnit != NULL &&
                         btlEplUnitIsSelected(unit, &params->selection) &&
                         !datCalcIsDead(unit->datUnit, 0)) {
-                        btlUnit0027f7c0(unit, &position, &rotation, NULL);
+                        btlUnitGetHomeAndFocus(unit, &position, &rotation, NULL);
                         btlUnitSetPos(unit, &position);
                         btlUnitSetRot(unit, &rotation);
                         btlUnitUpdateIdleAnimFromStatus(unit, 0);
@@ -27584,7 +27584,7 @@ void FUN_00357550(MdlEffectDarkEffect *effect)
         const BtlUnitList *list = &gBtl->unitLists[side];
         for (node = list->head; node != NULL; node = node->next) {
           if (node->datUnit != NULL && !datCalcIsDead(node->datUnit, 0)) {
-            btlUnit0027f7c0(node, &position, &rotation, NULL);
+            btlUnitGetHomeAndFocus(node, &position, &rotation, NULL);
             btlUnitSetPos(node, &position);
             btlUnitSetRot(node, &rotation);
             btlUnitUpdateIdleAnimFromStatus(node, 0);
@@ -27836,7 +27836,7 @@ void EffBattleSetScale(u8 *instance, f32 scale) {
  * are called with zero, one or two arguments (the K&R declarations above), so
  * their definitions sit after the last caller. */
 // FUN_00323860
-void mdlEffectQueueGeometryBlock(void *block, u32 slot) {
+void mdlEffectQueueGeometryBlock(struct EffGeometryBlock *block, u32 slot) {
     mdlEffectQueueCallback(block, slot);
 }
 

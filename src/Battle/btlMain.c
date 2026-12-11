@@ -80,7 +80,7 @@ typedef struct BtlMainTintFadeWork
 } BtlMainTintFadeWork;
 #define CONCAT13(a, b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
 u32 btlMainFieldColorFadePacketUpdate(void *workData);
-u32 FUN_0029f760(void* param_1);
+u32 btlMainUpdateFieldLightBlendPacket(void* param_1);
 u32 btlMainUpdateColorWorkPacket(void* workData);
 u32 btlMainUpdateFadePacket(void* workData);
 u32 btlMainUpdateTintPacket(void* workData);
@@ -159,7 +159,7 @@ void bpRoot001fec50();
 void btlMainInitLightSetsFromScene(void);
 extern s32 btlFadeIsActive(void);
 void btlBossOnUnitLoad();
-void FUN_0029b070();
+void btlOrderStop();
 u32 btlTargetRollShuffleTime();
 u32 btlCanReviveOnDefeat();
 void nmMesWindowOpenCurrent(void* param_1);
@@ -175,13 +175,13 @@ void FUN_0048d480(void* curve,s32 mode,f32 time,RwV3d* dst,void* aux);
 void btlSoundStopBgmFade(u16 param_1);
 void btlBossInitEncounter();
 u32 btlBossStart();
-u32 FUN_002dba60();
+u32 btlSoundIsRecordPlaying();
 void btlSoundStopBattleBgm();
-void FUN_0029e3c0(void);
-void func_002bfc50(s32 param_1);
+void btlMainDestroySceneAndDisableLights(void);
+void btlTimeLimitSetFrozen(s32 param_1);
 
 u32 btlVoiceStartBattleStartEvent(BtlAction* action);
-void FUN_0029b040();
+void btlOrderStart();
 void bpRoot001fdd20();
 void nmMesWindowUpdateCurrentAndRelease();
 void btlMainInitStateNon(BtlStateWork* work);
@@ -270,8 +270,8 @@ u32 btlMainUpdateStateNon(BtlStateWork* work)
 // FUN_0029b100
 void btlMainInitStateInit(BtlStateWork* work)
 {
-    btlSound002dcf80(3, 0);
-    btlSound002dcf80(4, 0);
+    btlSoundFadeOutChannel(3, 0);
+    btlSoundFadeOutChannel(4, 0);
     btlSoundStopBgmFade(0);
     btlBossInitEncounter();
     datAddBattleCount(1);
@@ -324,6 +324,9 @@ u32 btlMainUpdateStateSceneSet(BtlStateWork* work)
 #pragma opt_propagation off
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Init of the UNITCREATE state: creates an action and a BtlUnit for every party member and enemy of the start info
+ * (model, resource, formation slot), places the units, decides the opening side (btlTargetGetOpeningSide) and builds
+ * the first turn order (btlOrderRebuild or the genus-first sorts). */
 // FUN_0029B280
 void btlMainInitStateUnitCreate(BtlStateWork* work)
 {
@@ -360,14 +363,14 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
             unit->flags2 = flags | 8;
             unit->resTypeId = MT_Scene_CreateResModelCharDefault(id, unit->mdl);
             SceneDraw_SetDirectionalOnly(unit->resTypeId, 1);
-            FUN_00287b20(unit, BTLUNIT_MODEL_FULL_SHADOW);
+            btlUnitApplyModelMode(unit, BTLUNIT_MODEL_FULL_SHADOW);
             btlUnitUpdateIdleAnimFromStatus(unit, 0);
             btlUnitAnimate(unit, unit->idleAnimId, 0, unit->idleAnimSpeed, unit->idleAnimMode);
             btlUnitSetRandomAnimFrame(unit);
             if (unit->mdl->runtimeData.cueState.owner.cue == NULL) {
                 func_0031c7e0(unit->mdl);
             }
-            FUN_00287b20(unit, BTLUNIT_MODEL_CUE_HOLD);
+            btlUnitApplyModelMode(unit, BTLUNIT_MODEL_CUE_HOLD);
             btlUnitShowModel(unit);
         }
     }
@@ -390,19 +393,19 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
             if (flags & 0x10) {
                 btlOrderMoveGenusFirst(UNIT_GENUS_EC);
             } else {
-                func_002fac80();
+                btlBossReorderTurnOrder();
                 gBtl->openingSide = 0;
             }
         } else {
             gBtl->openingSide = btlTargetGetOpeningSide();
             switch (gBtl->openingSide) {
             case 0:
-                FUN_0029a750();
+                btlOrderRebuild();
                 if (gBtl->startInfo.openingFlags & 4) {
                     u16 rotations = datCalcRand(12);
                     u32 j;
                     for (j = 0; j < rotations; j++) {
-                        FUN_0029abe0(btlOrderGetActionPlaying());
+                        btlOrderFinishAction(btlOrderGetActionPlaying());
                     }
                 }
                 break;
@@ -477,7 +480,7 @@ u32 btlMainUpdateStateUnitCreate(BtlStateWork* work)
 
     if (btlPacketCount() == 0 && bpRoot001fec30() == 0) {
         btlSoundPlayBgm();
-        if (bpRootIsAnyTutorialPending() == 0 && FUN_002d1a70() == 1) {
+        if (bpRootIsAnyTutorialPending() == 0 && btlTargetCanToggleRush() == 1) {
             gBtl->flags |= 0x4000;
             bpRootClearRushSecondaryHideRequest();
         } else {
@@ -488,7 +491,7 @@ u32 btlMainUpdateStateUnitCreate(BtlStateWork* work)
             list = &gBtl->unitLists[genus];
             for (unit = list->head; unit != NULL; unit = unit->next) {
                 btlTargetAddUnitObstacle(unit, NULL);
-                btlUnit0027f7c0(unit, NULL, &facing, NULL);
+                btlUnitGetHomeAndFocus(unit, NULL, &facing, NULL);
                 btlUnitSetRot(unit, &facing);
             }
         }
@@ -505,7 +508,7 @@ u32 btlMainUpdateStateUnitCreate(BtlStateWork* work)
                 btlPacketRegister(btlUnitCreateSetAnimFramePacket(unit, btlUnitGetModelAnimFrameCount(unit, 0x12, 1.0f)), BTLPACKET_TYPE_1);
                 btlPacketRegister(btlSoundCreateSetCueFlag20Packet(unit), BTLPACKET_TYPE_1);
             } else if (gBtl->partyCount > 1 && (gBtl->scriptFlags & 1) == 0) {
-                btlUnit0027f7c0(unit, &gridPos, NULL, &targetPos);
+                btlUnitGetHomeAndFocus(unit, &gridPos, NULL, &targetPos);
                 center.y = gridPos.y;
                 start.x = gridPos.x - center.x;
                 start.y = gridPos.y - center.y;
@@ -580,8 +583,8 @@ u32 btlMainUpdateStateUnitCreate(BtlStateWork* work)
         if ((gBtl->scriptFlags & 1) == 0) {
             btlFadeStartImmediate();
         }
-        func_002bfc70(0);
-        func_002bfc50(0);
+        btlTimeLimitSetPaused(0);
+        btlTimeLimitSetFrozen(0);
         return BTL_STATE_UNITLOAD;
     }
     return BTL_STATE_NULL;
@@ -625,7 +628,7 @@ void btlMainInitStateUnitLoad(BtlStateWork* work)
         if (!(gBtl->scriptFlags & 1)) {
             BtlPacket* tintPacket;
 
-            formationPacket = func_002bb2f0(gBtlShadowFormations[0], unit, 0, 0, 0);
+            formationPacket = btlFormationCreateSelfEffectPacket(gBtlShadowFormations[0], unit, 0, 0, 0);
             formationPacket->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
             formationPacket->parentUID = modelPacket->uid;
             if (firstUnit == 1) {
@@ -727,12 +730,14 @@ void btlMainInitStateStart(BtlStateWork* work)
         btlBossStart();
     }
 }
+/* Update of the START state: when the panel, the packets and the battle-start event are idle, starts the battle-start
+ * voice event; if none runs it starts the turn order (btlOrderStart) and goes to the ACTION state. */
 // FUN_0029c290
 u32 btlMainUpdateStateStart(BtlStateWork* work)
 {
     u32 ret;
 
-    if (bpRoot001fecc0() == 0 && btlPacketCount() == 0 && func_002e42c0() == 0)
+    if (bpRoot001fecc0() == 0 && btlPacketCount() == 0 && btlVoiceIsBattleStartEventRunning() == 0)
     {
         if (btlVoiceStartBattleStartEvent(gBtl->actionList.head) != 0)
         {
@@ -740,7 +745,7 @@ u32 btlMainUpdateStateStart(BtlStateWork* work)
         }
         else
         {
-            FUN_0029b040();
+            btlOrderStart();
             bpRoot001fdd20();
             gBtl->flags |= 0x800;
             ret = BTL_STATE_ACTION;
@@ -768,7 +773,7 @@ u32 btlMainUpdateStateAction(BtlStateWork* work)
     u16 battleMode;
     if ((gBtl->flags & BTL_FLAG_ENDING) != 0)
     {
-        FUN_0029b070();
+        btlOrderStop();
         FUN_001FF390();
         bpRootRequestRushSecondaryHide();
         {
@@ -851,6 +856,8 @@ void btlMainInitStateRevivalMes(BtlStateWork* work)
     btlPacketRegister(packet, BTLPACKET_TYPE_0);
     btlPacketRegister(btlCameraCreateSetStatePacket(((void*)0), BTLCAMERA_STATE_NYXFEATHER), BTLPACKET_TYPE_0);
 }
+/* Update of the REVIVALMES state: updates the revival confirmation window; choice 0 (yes) goes to REVIVAL, any other
+ * choice clears gBtl->flags bit 0x800000 and returns to ACTION. */
 // FUN_0029c680
 u32 btlMainUpdateStateRevivalMes(BtlStateWork* work)
 {
@@ -921,12 +928,12 @@ void btlMainInitStateRevival(BtlStateWork* work)
     packet = btlMainCreateColorLerpPacket(ambientColor, fogColor, 16);
     packet->actionUID = action->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
-    lightColor = FUN_0029ec00(0x1b7);
+    lightColor = btlMainGetCommandLightColor(0x1b7);
     btlMainGetCommandCharColors(0x1b7, &ambientColor, &fogColor);
     packet = btlMainCreateColorWorkPacket(lightColor, ambientColor, fogColor, 16, 0);
     packet->actionUID = action->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
-    packet = btlMainCreateTintPacket(FUN_0029ec50(0x1b7), 16);
+    packet = btlMainCreateTintPacket(btlMainGetCommandCharTint(0x1b7), 16);
     packet->actionUID = action->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     leader = action->unit;
@@ -941,7 +948,7 @@ void btlMainInitStateRevival(BtlStateWork* work)
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     for (unit = gBtl->unitLists[UNIT_GENUS_PC].head; unit != NULL; unit = unit->next) {
         unitAction = btlActionFindByUnit(unit);
-        btlActionResolutionReset(&result);
+        btlTargetResultReset(&result);
         maxHp = datCalcGetMaxHp(unit->datUnit);
         maxSp = datCalcGetMaxSp(unit->datUnit);
         result.hpDelta = maxHp - datCalcGetHp(unit->datUnit);
@@ -1025,9 +1032,9 @@ u32 btlMainUpdateStateRevival(BtlStateWork* work)
     {
         revivalCount = datGetItemCount((s16)action->unit->datUnit->id, 0xfc8);
         datSetItemCount((s16)action->unit->datUnit->id, 0xfc8, revivalCount - 1);
-        func_002bfc50(0);
-        FUN_0029b040();
-        if (FUN_002fd7c0() == 1)
+        btlTimeLimitSetFrozen(0);
+        btlOrderStart();
+        if (btlBossAllowsRush() == 1)
         {
             bpRootClearRushSecondaryHideRequest();
         }
@@ -1113,6 +1120,8 @@ void btlMainInitStateWin(BtlStateWork* work)
     packet->actionUID = winner->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_0);
 }
+/* Update of the WIN state: after the win packets' frames it waits for Triangle or Cross on pad 1 (real or virtual)
+ * before leaving the state. */
 // FUN_0029d0d0
 u32 btlMainUpdateStateWin(BtlStateWork* work)
 {
@@ -1256,7 +1265,7 @@ void btlMainInitStateCondition(BtlStateWork* work)
             camera->actionUID = action->uid;
             camera->preUpdateDelay = 8;
             btlPacketRegister(camera, BTLPACKET_TYPE_0);
-            packet = btlEffectCreateReleasePacket(8);
+            packet = btlEffectCreateCrossfadePacket(BTL_CROSSFADE_SLOT);
             packet->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING;
             packet->parentUID = camera->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -1458,7 +1467,7 @@ void btlMainInitStateEnd(BtlStateWork* work)
             btlActionSetState(action, BTLACTION_STATE_EXIT);
         }
     }
-    btlPacket0027e4d0();
+    btlPacketRequestDestroyAutoDestroy();
 }
 
 // FUN_0029db60
@@ -1468,9 +1477,9 @@ u32 btlMainUpdateStateEnd(BtlStateWork* work)
     {
         return BTL_STATE_NULL;
     }
-    FUN_0029e3c0();
+    btlMainDestroySceneAndDisableLights();
     kwlnTaskDestroyWithHierarchy(gBtl->btlPanelTask);
-    func_002bfc50(1);
+    btlTimeLimitSetFrozen(1);
     if ((gBtl->flags & 0x400) && gBtl->endMode != 2)
     {
         return BTL_STATE_RESULT;
@@ -1507,7 +1516,7 @@ u32 btlMainUpdateStateResult(BtlStateWork* work)
 // FUN_0029dcf0
 void btlMainInitStateExit(BtlStateWork* work)
 {
-    btlPacket0027e4d0();
+    btlPacketRequestDestroyAutoDestroy();
     if (!(gBtl->flags & (1 << 27)))
     {
         K_Fldrc_RequestArchives();
@@ -1517,7 +1526,7 @@ void btlMainInitStateExit(BtlStateWork* work)
 // FUN_0029dd50
 u32 btlMainUpdateStateExit(BtlStateWork* work)
 {
-    if (btlPacketCount() == 0 && FUN_002dba60() == 0)
+    if (btlPacketCount() == 0 && btlSoundIsRecordPlaying() == 0)
     {
         btlSoundStopBattleBgm();
         gBtl->flags &= ~(1 << 0);
@@ -1632,7 +1641,7 @@ void btlMainInitLightSetsFromScene(void)
 
 
 // FUN_0029e370
-void btlMain0029e370(void)
+void btlMainDestroyScene(void)
 {
     MT_Scene_Destroy();
 }
@@ -1643,7 +1652,7 @@ void btlMainLoadScene()
     MT_Scene_Load(gBtl->fldMajorId, gBtl->fldMinorId);
 }
 // FUN_0029e3c0
-void FUN_0029e3c0(void)
+void btlMainDestroySceneAndDisableLights(void)
 {
     gBtl->flags &= ~BTL_FLAG_LIGHT_OVERRIDE;
     MT_Scene_Destroy();
@@ -1781,13 +1790,13 @@ void btlMainGetCommandFieldColors(u16 index, u32* colorA, u32* colorB)
 }
 
 // FUN_0029ec00
-u32 FUN_0029ec00(u16 index)
+u32 btlMainGetCommandLightColor(u16 index)
 {
     u32 value;
 
-    if ((gBtlCommandRecords[index].tint & 0xff000000) != 0)
+    if ((gBtlCommandRecords[index].lightColor & 0xff000000) != 0)
     {
-        value = (gBtlCommandRecords[index].tint & 0xffffff) | 0xff000000;
+        value = (gBtlCommandRecords[index].lightColor & 0xffffff) | 0xff000000;
     }
     else
     {
@@ -1797,13 +1806,15 @@ u32 FUN_0029ec00(u16 index)
 }
 
 // FUN_0029EC50
-u32 FUN_0029ec50(u16 index)
+u32 btlMainGetCommandCharTint(u16 index)
 {
     BtlCommandRecord* record;
     record = (BtlCommandRecord*)gBtlCommandRecords;
-    return record[index].unk_18;
+    return record[index].charTint;
 }
 
+/* Reads the command record's two character colours; when a colour's alpha byte is 0 it is replaced by the scene's
+ * character light set ambient (lightSets[2]) colour. */
 // FUN_0029EC80
 void btlMainGetCommandCharColors(u16 index, u32* colorA, u32* colorB)
 {
@@ -1840,8 +1851,13 @@ void btlMainGetCommandCharColors(u16 index, u32* colorA, u32* colorB)
 /* measured: retail keeps values in their own registers instead of propagating copies. */
 #pragma push
 #pragma opt_propagation off
+/* Per flip, for one unit while the battle light override is on (gBtl->flags bit 2) and the unit has a scene resource:
+ * builds the unit's own directional light matrix (position lightPos clamped to 5 units above its sphere centre, at =
+ * toward the centre, right/up from the world Y axis) and writes it with unit->lightColor into the character light
+ * resource (party/enemy), or, for genus 2 units, sets the fixed ambient and directional light of the scene resource
+ * from gBtlUnitLightColorA / gBtlUnitLightColorB. */
 // FUN_0029EE20
-void func_0029ee20(BtlUnit* unit)
+void btlMainUpdateUnitLight(BtlUnit* unit)
 {
     RwMatrix light;
     RwV3d at;
@@ -2054,8 +2070,12 @@ BtlPacket* btlMainCreateColorLerpPacket(u32 startColor, u32 targetColor, u32 dur
 #pragma push
 /* measured: retail keeps values in their own registers instead of propagating copies. */
 #pragma opt_propagation off
+/* Update of the timing packet created by btlCreateTimingPacket: while gBtl->flags bit 2 is set it lerps the field
+ * ambient and directional light colours (K_Scene_GetFldAmbLightColor / DirLightColor) from the packet's saved start
+ * colours to the target over totalFrames, then ends. */
+// Provisional name: 'FieldLightBlend': the creator btlCreateTimingPacket is itself only MEDIUM; the light roles are from colour-getter names
 // FUN_0029F760
-u32 FUN_0029f760(void* work)
+u32 btlMainUpdateFieldLightBlendPacket(void* work)
 {
     BtlMainLerpWork* lerpWork;
     u32 flags;
@@ -2139,7 +2159,7 @@ BtlPacket* btlCreateTimingPacket(u32 value)
     BtlPacket* packet;
 
     packet = btlPacketCreate(0x601, (s32)0x28);
-    packet->updateFunc = FUN_0029f760;
+    packet->updateFunc = btlMainUpdateFieldLightBlendPacket;
     ((BtlMainLerpWork *)packet->workData)->totalFrames = value;
     return packet;
 }
@@ -2150,6 +2170,9 @@ BtlPacket* btlCreateTimingPacket(u32 value)
 #pragma opt_loop_invariants on
 #pragma opt_propagation off
 #pragma opt_pulloutconstants off
+/* Update of the colour-work packet: blends the field tint, the character ambient/directional lights and the unit
+ * light colours toward their targets over totalFrames while the battle light override (gBtl->flags bit 2) is on; at
+ * the end writes the targets and, unless flagged, resets the unit tints and shadow settings. */
 // FUN_0029FAA0
 u32 btlMainUpdateColorWorkPacket(void* workData)
 {
@@ -2989,6 +3012,8 @@ void btlMainCurveReset(BtlCameraCurve* curve, BtlCameraKeyFrame* pose)
 
 extern f32 gBtlCurveStartBlend;
 
+/* Resets a camera curve and fills it with the key frames first, a blend of first and last, and last (four-key ring
+ * buffer) for the given mode. */
 // FUN_002A2290
 void btlMainCurveSetPoses(BtlCameraCurve* curve, BtlCameraKeyFrame* first, BtlCameraKeyFrame* last, u16 mode)
 {
@@ -3122,6 +3147,8 @@ void btlMainEvalBezierPosition(BtlCameraCurve* curve, f32* outPos, f32 t)
 
 
 
+/* Evaluates the camera curve's position at time t by linear interpolation between two neighbouring keys of the
+ * four-key ring buffer. */
 // FUN_002A2B50
 void btlMainEvalLinearPosition(BtlCameraCurve* curve, RwV3d* outPos, f32 t)
 {
@@ -3376,7 +3403,7 @@ void btlCameraSetCurveDuration(BtlCamera* camera, float duration)
 }
 
 // FUN_002A3160
-void FUN_002a3160(BtlCamera* camera, float duration)
+void btlCameraSetCurveDurationLinear(BtlCamera* camera, float duration)
 {
     camera->curve.speed = (duration * 60.0f) / 2.0f;
     camera->curve.flags = camera->curve.flags & 0xfffd;

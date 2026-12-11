@@ -12,9 +12,9 @@
 
 /* Battle helpers whose prototype agrees with the owner's definition (btlMain.c may include this header). */
 
-BtlPacket* func_002bc7e0(u16 type);
+BtlPacket* btlEffectCreateCrossfadePacket(u16 type);
 
-BtlPacket* FUN_002d1d00(BtlAction*, u16, const char*);
+BtlPacket* btlTargetCreateSpawnActionProcPacket(BtlAction*, u16, const char*);
 
 BtlPacket* FUN_002dd690(u16 channel, const char* streamName);
 
@@ -32,7 +32,7 @@ BtlPacket* btlMainCreateTintPacket(u32 color, u32 duration);
 s8 datCalcGetBuffLevel(DatUnit* unit, u32 buffIndex);
 
 u32 btlOrderAppendAction2(BtlAction* action);
-u32 FUN_0029adf0(BtlAction* action);
+u32 btlOrderContainsAction2(BtlAction* action);
 
 BtlPacket* btlTargetCreateEmptyPacket(void);
 

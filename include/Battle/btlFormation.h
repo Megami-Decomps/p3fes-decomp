@@ -61,8 +61,8 @@ typedef struct BtlFormationPlacement
 {
     u8 unk_00[0x20];
     RwV3d offset;      // 0x20
-    f32 height;        // 0x2c. Height of the unit the placement follows (func_002b99d0 uses half of it, scaled, as the vertical half extent); same retail layout as BtlFormationWork
-    f32 radius;        // 0x30. Sphere radius of that unit (scaled by the unit's scale in func_002b99d0)
+    f32 height;        // 0x2c. Height of the unit the placement follows (btlFormationPlaceAroundUnit uses half of it, scaled, as the vertical half extent); same retail layout as BtlFormationWork
+    f32 radius;        // 0x30. Sphere radius of that unit (scaled by the unit's scale in btlFormationPlaceAroundUnit)
     RwV3d position;    // 0x34
     RtQuat rotation;   // 0x40
     f32 scale;         // 0x50
@@ -109,7 +109,7 @@ typedef struct BtlEffectNode
     u8 pad_09[3];
     u32 counter;   // 0x0c
     u8* formation; // 0x10
-    u8* effect;    // 0x14
+    struct MdlEffectRoot* effect; // 0x14
     struct Model* model; // 0x18
     struct BtlEffectNode* previous; // 0x1c
     struct BtlEffectNode* next;     // 0x20
@@ -133,14 +133,14 @@ struct BtlEffectHandle* btlEffectCreateHandle(BtlUnit* owner);
 struct BtlFormationState* btlFormationAllocState(u16 kind);
 void btlFormationReleaseState(struct BtlFormationState* state);
 void btlFormationCopyDefault(struct BtlFormationState* state);
-void btlFormationCopyRecord(struct BtlFormationState* state, const void* source);
+void btlFormationCopyRecord(struct BtlFormationState* state, u8* source);
 void btlFormationSetSlot(struct BtlFormationState* state, void* resource);
 BtlPacket* btlFormationCreatePacket(struct BtlFormationState* formation, BtlUnit* source, BtlUnit* target, u16 side, u32 flags);
 BtlPacket* btlFormationCreateMovePacket(BtlUnit* source, BtlUnit* target, f32 distance, u16 flags);
 BtlPacket* btlFormationCreateStepPacket(struct BtlAction* action, u32 moveActor, u32 rotateTargets);
 BtlPacket* btlFormationCreateTurnPacket(BtlUnit* actor, struct BtlAction* targetAction, struct BtlAction* partnerAction, u16 action);
 u32 btlFormationCreateWork(struct BtlFormationState* state, u16 listIndex, BtlUnit* source, BtlUnit* target, u32 flags);
-struct BtlFormationState* FUN_002fcf50(struct BtlAction* action);
+struct BtlFormationState* btlBossGetPersonaFormation(struct BtlAction* action);
 
 u32 btlFormationIsReady(void* workData);
 
@@ -148,7 +148,7 @@ BtlPacket* btlFormationCreateResetPacket(s32 param_1, u32 flags);
 f32 btlFormationGetScale(BtlUnit* unit);
 struct BtlFormationDescriptor;
 u32 btlFormationGetFlags(struct BtlFormationDescriptor* record);
-BtlPacket* btlFormation002b8f40(s32 param_1);
+BtlPacket* btlFormationCreateReformPacket(s32 param_1);
 
 void btlFormationCountEnemySizes(u16* counts);
 u16 btlFormationFindEntryIndex(u16* counts);
@@ -156,13 +156,13 @@ void btlFormationSetSlotOccupancy(BtlUnit* unit, u16 slot, s32 value);
 void btlFormationPlaceUnits(void);
 void btlFormationVuTransform(f32 distance, f32 height, const RwV3d* center, const RtQuat* rotation, const BtlFormationAnchor* anchor, RwV4d* position);
 void btlFormationSetDrawMatrix(RwMatrix* matrix);
-void func_002b99d0(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out);
-void func_002b9b00(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out);
-void func_002b9c00(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out);
-void func_002b9d40(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out);
-void func_002b9e80(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out);
-void func_002b9f30(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out);
-void func_002ba000(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out);
+void btlFormationPlaceAroundUnit(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out);
+void btlFormationPlaceAtHelper(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out);
+void btlFormationPlaceAtWeaponHelper1(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out);
+void btlFormationPlaceAtWeaponHelper0(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out);
+void btlFormationPlaceAroundAllUnits(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out);
+void btlFormationPlaceAroundOwnSide(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out);
+void btlFormationPlaceAroundOpposingSide(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out);
 u32 btlFormationUpdateNamedPacket(void* workData);
 void btlFormationInitPacket(void* workData);
 void btlFormationRelease(void* workData);

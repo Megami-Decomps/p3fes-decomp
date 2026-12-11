@@ -35,15 +35,15 @@ BtlAction* btlOrderGetActionPlaying();
 BtlAction* btlOrderGetPrevActionPlaying(void);
 BtlAction* btlOrderGetActionByIdx(u16 idx);
 BtlUnit* btlOrderGetUnitByIdx(u16 idx);
-void btlOrder0029ae40(void);
+void btlOrderUpdate(void);
 u32 btlOrderMoveActionToFront(BtlAction* action);
 void btlOrderMoveGenusFirst(u16 genus);
-void FUN_0029a750(void);
-void FUN_0029abe0(BtlAction* action);
+void btlOrderRebuild(void);
+void btlOrderFinishAction(BtlAction* action);
 u32 btlOrderRemoveActionAll(BtlAction* action);
-u32 FUN_0029a3e0(BtlAction* action);
-void FUN_0029ac70(BtlAction* action);
+u32 btlOrderActionSkipsStartHome(BtlAction* action);
+void btlOrderFinishInterruptAction(BtlAction* action);
 
-u32 func_0029b0c0(BtlAction* action);
+u32 btlOrderIsRegularTurn(BtlAction* action);
 
 #endif

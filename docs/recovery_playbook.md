@@ -378,7 +378,7 @@ One unit keeps its own `extern u32 FUN_0016c5f0(s16 pcId);`:
   the call is found that drops it.
 
 Same cause, NONMATCHING only (landed, floor moved): `func_001d3ce0` in `k_unit.c` nd 567 -> 580;
-`FUN_002d9d70` in `btlEfficacy.c` nd 1981 -> 1978.
+`btlEfficacyGetResultIndexOnCommandIdle` in `btlEfficacy.c` nd 1981 -> 1978.
 
 ## Deferred ABI migration: message-frame trim draw (`003B4D10`)
 
@@ -495,7 +495,7 @@ differing words of the first broken caller, from `tools/fndiff.py`).
 - `00269ca0` `opTitle00269ca0` (13 TUs): `FUN_0044a790` (Yajima/y_stparts.c) MATCH -> MISMATCH; 340 ! 2d204000 move $a0, $v0 6043033c lui $v1, 0x4360 // 348 ! 00000000 nop 00088044 mtc1 $zero, $f1
 - `003082f0` `FUN_003082f0` (16 TUs): `FUN_003aec20` nd 7 -> 93
 - `0030b5a0` `datCalcIsDead` (18 TUs): `func_002ce4e0` (Battle/btlAICommand.c) MATCH -> MISMATCH; 40 ! 20000010 b 0x2ce58c 1e000010 b 0x2ce584 // 56 ! 1b004010 beqz $v0, 0x2ce588 19004010 beqz $v0, 0x2ce580 | `func_002cfa40` (Battle/btlAICommand.c) MATCH -> MISMATCH; 40 ! 1f000010 b 0x2cfae8 1d000010 b 0x2cfae0 // 56 ! 1a004010 beqz $v0, 0x2cfae4 18004010 beqz $v0, 0x2cfadc
-- `00321120` `FUN_00321120` (114 TUs): `func_002ba900` (Battle/btlFormation.c) MATCH -> MISMATCH; 44 ! 54009194 lhu $s1, 0x54($a0) 54009294 lhu $s2, 0x54($a0) // 60 ! 2d900000 move $s2, $zero 2d980000 move $s3, $zero
+- `00321120` `FUN_00321120` (114 TUs): `btlFormationDrawEntries` (Battle/btlFormation.c) MATCH -> MISMATCH; 44 ! 54009194 lhu $s1, 0x54($a0) 54009294 lhu $s2, 0x54($a0) // 60 ! 2d900000 move $s2, $zero 2d980000 move $s3, $zero
 - `003a25f0` `FUN_003a25f0` (2 TUs): `evtMessageWindowUpdate` (Event/mt_evtMessage.c) MATCH -> MISMATCH; 28 ! a900c010 beqz $a2, 0x39f6d4 a500c010 beqz $a2, 0x39f6c4 // 48 ! a4002010 beqz $at, 0x39f6d4 a0002010 beqz $at, 0x39f6c4
 - `003b2c60` `frFontSetTextScale` (15 TUs): `FUN_002024B0` (Main/Battle/Cmd/bcm_main.c) MATCH -> MISMATCH; 172 ! 2d204002 move $a0, $s2 00608044 mtc1 $zero, $f12 // 176 ! 2d280000 move $a1, $zero 2d204002 move $a0, $s2 | `FUN_00203030` (Main/Battle/Cmd/bcm_main.c) MATCH -> MISMATCH; 272 ! 2d200002 move $a0, $s0 00608044 mtc1 $zero, $f12 // 276 ! 2d280000 move $a1, $zero 2d200002 move $a0, $s0 | `FUN_00203410` (Main/Battle/Cmd/bcm_main.c) MATCH -> MISMATCH; 428 ! 2d200002 move $a0, $s0 00608044 mtc1 $zero, $f12 // 432 ! 2d280000 move $a1, $zero 2d200002 move $a0, $s0
 - `003b2cb0` `FUN_003b2cb0` (13 TUs): `K_FldEvent_UpdateDrawCmdTask` (Kosaka/Field/k_event.c) MATCH -> MISMATCH; 8 ! 6043023c lui $v0, 0x4360 00608044 mtc1 $zero, $f12 // 12 ! 00608244 mtc1 $v0, $f12 3c00828c lw $v0, 0x3c($a0) | `FUN_003c6120` (nmCmdList.c) MATCH -> MISMATCH; 72 ! 37000010 b 0x3c6248 36000010 b 0x3c6244 // 104 ! 2f000010 b 0x3c6248 2e000010 b 0x3c6244

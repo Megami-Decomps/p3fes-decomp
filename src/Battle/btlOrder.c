@@ -4,9 +4,11 @@
 #include "Battle/btlUnit.h"
 #include "temporary.h"
 #include "Main/Battle/Data/datCalc.h"
-extern u8 gp0xffff9918[8];
+extern u8 gBtlOrderPartyLotWeights[8];
 extern u32 datCalcGetTotalStat(DatUnit* unit, u32 field);
 
+/* Removes `action` from the first arrSize entries of the list, shifts the following entries down and NULL-fills the
+ * tail; returns 1 when it was found. */
 // FUN_0029a250
 static u32 btlOrderRemoveAction(BtlAction** actions, u32 arrSize, BtlAction* action)
 {
@@ -42,6 +44,7 @@ static u32 btlOrderRemoveAction(BtlAction** actions, u32 arrSize, BtlAction* act
     return true;
 }
 
+/* Appends `action` to the first free slot of order.actions; returns 0 when the list is full. */
 // FUN_0029a2c0
 u32 btlOrderAddAction(BtlAction* action)
 {
@@ -87,6 +90,7 @@ u32 btlOrderRemoveActionAll(BtlAction* action)
     return removed;
 }
 
+/* Appends `action` to the first free slot of order.actions2 (the queued interrupt actions); returns 0 when full. */
 // FUN_0029a380
 u32 btlOrderAppendAction2(BtlAction* action)
 {
@@ -113,10 +117,11 @@ u32 btlOrderAppendAction2(BtlAction* action)
     *actions = action;
     return 1;
 }
+// Provisional name: 'SkipsStartHome' rests on its single caller (btlActionInitStateStartHome, where the homePos local confirms 'home'); the meaning of BtlAction.unk_29 and the Battle.flags 0x08 bit is open
 // FUN_0029a3e0
-u32 FUN_0029a3e0(BtlAction* action)
+u32 btlOrderActionSkipsStartHome(BtlAction* action)
 {
-    if (action->unk_28 != 0 || action->unk_29 != 0)
+    if (action->oneMoreCount != 0 || action->unk_29 != 0)
     {
         return 1;
     }
@@ -136,6 +141,8 @@ u32 FUN_0029a3e0(BtlAction* action)
     return gBtl->order.actions[1] == action;
 }
 
+/* Moves `action` to slot 0 of order.actions (everything before it shifts up one); returns 0 when it is not in the
+ * list. */
 // FUN_0029a470
 u32 btlOrderMoveActionToFront(BtlAction* action)
 {
@@ -170,8 +177,10 @@ u32 btlOrderMoveActionToFront(BtlAction* action)
     return 1;
 }
 
+/* Moves an action to the last occupied slot of order.actions (finds it, shifts every later non-NULL entry down by
+ * one, stores it behind them); returns 0 when it is not in the list. Sibling of btlOrderMoveActionToFront. */
 // FUN_0029a4f0
-u32 FUN_0029a4f0(BtlAction* action)
+u32 btlOrderMoveActionToBack(BtlAction* action)
 {
     BtlAction** actions;
     u32 i;
@@ -208,6 +217,7 @@ u32 FUN_0029a4f0(BtlAction* action)
     return 1;
 }
 
+/* Bubble-sorts the order by the agility stat (datCalcGetTotalStat(.., 3)) of each action's unit, highest first. */
 // FUN_0029a570
 void btlOrderSortByAgility(void)
 {
@@ -342,7 +352,7 @@ static inline u16 btlOrderPlayerChance(u16 turn)
     return (turn == 0) ? 0x32 : btlOrderAlternateChance(turn);
 }
 
-/* measured: FUN_0029a750 is 115 edits against retail without opt_lifetimes on and 141 without opt_loop_invariants on, 0
+/* measured: btlOrderRebuild is 115 edits against retail without opt_lifetimes on and 141 without opt_loop_invariants on, 0
  * with both. One `i` counts all five loops and the two `...Ordered` cursors are reused by the merge: opt_lifetimes
  * gives each of their live ranges its own register, as retail has it (i: $a2, $s5, $s3, $s3, $a0). */
 #pragma push
@@ -352,7 +362,7 @@ static inline u16 btlOrderPlayerChance(u16 turn)
 /* Rebuilds the turn order: sorts the list (btlOrderSortByAgility), splits the waiting actions into party and enemy lots
  * (party weights from the table, enemies 10 each), draws each side into a random order by weight and merges the two
  * orders slot by slot behind the action in progress. */
-void FUN_0029a750(void)
+void btlOrderRebuild(void)
 {
     BtlAction** actions;
     BtlUnit* unit;
@@ -394,7 +404,7 @@ void FUN_0029a750(void)
             {
             case UNIT_GENUS_PC:
                 playerActions[playerCount].action = action;
-                playerActions[playerCount].weight = gp0xffff9918[playerCount];
+                playerActions[playerCount].weight = gBtlOrderPartyLotWeights[playerCount];
                 playerWeightTotal += playerActions[playerCount].weight;
                 playerCount++;
                 break;
@@ -496,7 +506,7 @@ void FUN_0029a750(void)
     }
 }
 #pragma pop
-static inline void btlOrderFinishAction(BtlAction* action)
+static inline void btlOrderFinishActionBody(BtlAction* action)
 {
     if ((action->flags & BTLACTION_FLAG_INTERRUPT) != 0)
     {
@@ -506,24 +516,25 @@ static inline void btlOrderFinishAction(BtlAction* action)
     else if ((gBtl->flags & BTL_FLAG2_UNK08) != 0)
     {
         gBtl->order.prevActionPlaying = action;
-        FUN_0029a4f0(action);
+        btlOrderMoveActionToBack(action);
     }
 
     gBtl->order.flags |= BTLORDER_FLAG_READY;
 }
 
 // FUN_0029abe0
-void FUN_0029abe0(BtlAction* action)
+void btlOrderFinishAction(BtlAction* action)
 {
-    btlOrderFinishAction(action);
+    btlOrderFinishActionBody(action);
 }
 
+// Provisional name: 'Interrupt': BtlAction.flags bit 4 is read as 'running from the queued-interrupt list (actions2)' from the order code only
 // FUN_0029ac70
-void FUN_0029ac70(BtlAction* action)
+void btlOrderFinishInterruptAction(BtlAction* action)
 {
     if ((action->flags & BTLACTION_FLAG_INTERRUPT) != 0)
     {
-        btlOrderFinishAction(action);
+        btlOrderFinishActionBody(action);
     }
     else
     {
@@ -584,7 +595,7 @@ BtlUnit* btlOrderGetUnitByIdx(u16 idx)
 }
 
 // FUN_0029adf0
-u32 FUN_0029adf0(BtlAction* action)
+u32 btlOrderContainsAction2(BtlAction* action)
 {
     BtlAction** actions;
     u32 i;
@@ -602,8 +613,13 @@ u32 FUN_0029adf0(BtlAction* action)
     return 0;
 }
 
+/* Per-flip turn-order driver (called from btlUpdateTask): when the order is on (bit 1), not blocked (gBtl->flags
+ * 0x80000) and ready (bit 8) it first starts a queued interrupt action (actions2[0] in STANDBY, queuedState) or else
+ * starts actions[0] in STANDBY: re-rolls the order once for a surprise opening (order.flags 2/4), sets the follow-up
+ * state (AUTO 9 with auto-battle, COMMAND 5 for the lead party action, 8 for the other party members and every
+ * enemy), then enters START, clears the ready bit (order.flags 8) and counts the turn. */
 // FUN_0029ae40
-void btlOrder0029ae40(void)
+void btlOrderUpdate(void)
 {
     u16 flags;
     BtlAction** actions;
@@ -642,7 +658,7 @@ void btlOrder0029ae40(void)
             if ((flags & BTLORDER_FLAG_REROLL_AT_ENEMY_TURN) != 0 &&
                 actions[0]->unit->genus == UNIT_GENUS_EC)
             {
-                FUN_0029a750();
+                btlOrderRebuild();
                 actions = gBtl->order.actions;
                 gBtl->order.flags &= ~BTLORDER_FLAG_REROLL_AT_ENEMY_TURN;
             }
@@ -650,7 +666,7 @@ void btlOrder0029ae40(void)
             if ((gBtl->order.flags & BTLORDER_FLAG_REROLL_AT_PARTY_TURN) != 0 &&
                 actions[0]->unit->genus == UNIT_GENUS_PC)
             {
-                FUN_0029a750();
+                btlOrderRebuild();
                 actions = gBtl->order.actions;
                 gBtl->order.flags &= ~BTLORDER_FLAG_REROLL_AT_PARTY_TURN;
             }
@@ -693,14 +709,14 @@ void btlOrder0029ae40(void)
 }
 
 // FUN_0029b040
-void FUN_0029b040(void)
+void btlOrderStart(void)
 {
     gBtl->order.flags |= BTLORDER_FLAG_READY;
     gBtl->order.flags |= BTLORDER_FLAG_ENABLED;
 }
 
 // FUN_0029b070
-void FUN_0029b070(void)
+void btlOrderStop(void)
 {
     gBtl->order.flags &= ~BTLORDER_FLAG_ENABLED;
 }
@@ -711,7 +727,7 @@ void btlOrderInit()
     memset(&gBtl->order, 0, sizeof(BtlOrder));
 }
 // FUN_0029b0c0
-u32 func_0029b0c0(BtlAction* action)
+u32 btlOrderIsRegularTurn(BtlAction* action)
 {
     return !((action->flags & BTLACTION_FLAG_INTERRUPT) != 0);
 }

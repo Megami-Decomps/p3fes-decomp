@@ -38,7 +38,7 @@
 
 void btlSupportClearBadStatusTurns(BtlAction* action, u32 flags);
 typedef s32 (*BtlTargetEffectFn)(BtlAction*, s32, s32, s32);
-extern BtlTargetEffectFn D_006978F0[];
+extern BtlTargetEffectFn gBtlSoundEventSelectors[];
 extern void fclMiscSetDoneFlag(void);
 extern void fclMiscPruneRequests(void);
 extern void fclMiscCancelActiveMessage(void);
@@ -180,9 +180,9 @@ typedef struct BtlTargetActionPacketWork
  * datGetBadStatusNoDown/datGetPhysicalCondition/datGetPartyId/datGetTotalBtl.
  * gBtl is the battle-work base (gBtl/gBtl alias); gBtlEnemyDataTable
  * is the enemy-data table (gBtlEnemyDataTable alias).  Retail ABI arguments omitted by
- * Ghidra are explicit in FUN_002d9d70: party slot, persona pc-id, and random-list
- * count.  FUN_002d8390 uses the retail slti/xori inversion (difference >= 4). */
-/* Narrow ABI aliases used by FUN_002d8110; the raw declarations above serve
+ * Ghidra are explicit in btlEfficacyGetResultIndexOnCommandIdle: party slot, persona pc-id, and random-list
+ * count.  btlEfficacyGetResultIndexOnBattleStart uses the retail slti/xori inversion (difference >= 4). */
+/* Narrow ABI aliases used by btlTargetUpdateCommandCostPacket; the raw declarations above serve
  * other decompiler-style callers in this translation unit. */
 
 #pragma opt_loop_invariants on
@@ -199,7 +199,7 @@ typedef struct BtlTargetActionPacketWork
 
 /* NONMATCHING: typed obstacle->corners[i] accesses swap the commutative addu operand order and retail keeps one more saved
  * register (frame 0xb0 vs 0xa0) for the per-corner pointers. */
-/* W419 negative: split/reordered the second-loop index declaration in FUN_002d2c10; nd15 -> 22/23 at object 712/720. */
+/* W419 negative: split/reordered the second-loop index declaration in btlTargetIsCornerLinkBlocked; nd15 -> 22/23 at object 712/720. */
 /* W421 classification: baseline verify nd15 at 712/720 (rate 0.021067).
  * The second-loop residual is saved-register role coloring, not argument
  * setup or a commutative swap: +376 ours lw $s5,0x2cc($v0) versus retail
@@ -255,7 +255,7 @@ typedef struct BtlTargetNeighborWorld {
 
 /* Caveats:
  * - gBtl, (-0.7f), and DAT_006978c0 are raw retail globals; no stable named API was established.
- * - FUN_002d2470, FUN_002d25c0, and FUN_004C6B20 are raw helper declarations; FUN_004C6B20 is the retail 2-D normalize helper.
+ * - FUN_002d2470, btlTargetIsLinkBlocked, and FUN_004C6B20 are raw helper declarations; FUN_004C6B20 is the retail 2-D normalize helper.
  */
 /* View of the BtlAction fields from resultCount (0xC8) that the resolution clear touches. */
 #pragma opt_loop_invariants on
@@ -269,16 +269,16 @@ typedef struct BtlTargetNeighborWorld {
 #pragma opt_loop_invariants on
 #pragma opt_loop_invariants off
 
-/* Removing this loses FUN_002d5fb0 (MATCH nd0 -> MISMATCH nd156) - measured W161. */
+/* Removing this loses btlActionHealsOtherSameSide (MATCH nd0 -> MISMATCH nd156) - measured W161. */
 #pragma opt_loop_invariants on
 /* Residual: retail addresses both result fields from the record base (target plus the scaled index) and folds the 0xe0 array offset into each displacement; the typed element address folds it into the base first (nd 77). */
 #pragma opt_loop_invariants off
 
-/* Removing this loses FUN_002d6090 (MATCH nd0 -> MISMATCH nd66) - measured W161. */
+/* Removing this loses btlActionAnyTargetRevived (MATCH nd0 -> MISMATCH nd66) - measured W161. */
 #pragma opt_loop_invariants on
 #pragma opt_loop_invariants off
 
-/* Removing this loses FUN_002d6130 (MATCH nd0 -> MISMATCH nd159) - measured W161. */
+/* Removing this loses btlActionDamagesUnblocked (MATCH nd0 -> MISMATCH nd159) - measured W161. */
 #pragma opt_loop_invariants on
 #pragma opt_loop_invariants off
 
@@ -366,6 +366,9 @@ void btlTargetAddEnemyRewards(BtlAction *action)
     }
 }
 #pragma pop
+/* Applies a death to the acting unit's action: registers the boss death scene (btlBossRegisterVoiceScene); with mode
+ * 1 the unit endures at 1 HP (not for SKILL_HOMUNCULUS) with DEAD cleared and flags3 0x10 set, otherwise HP is set to
+ * 0 and the unit is marked dead. */
 // FUN_002d7890
 void btlTargetKillOrEndureUnit(BtlAction* action, u32 mode)
 {
@@ -482,7 +485,7 @@ u32 btlTargetUpdateResultPacket(void *packetWork)
             }
         }
     }
-    func_002faa50(work->source, action, &work->result);
+    btlBossAdjustResult(work->source, action, &work->result);
     btlUnitUpdateIdleAnimFromStatus(unit, 6);
     return 1;
 }
@@ -518,6 +521,8 @@ void btlTargetActionPacketAddUnitRef(void* arg)
     BtlTargetStatePacketWork* work = (BtlTargetStatePacketWork*)arg;
     work->action->unit->packetCount++;
 }
+/* Update of the target state packet: flags & 2 clears the action's oneMoreCount, flags & 1 increments it, otherwise
+ * it steps down by one to 0; ends. */
 // FUN_002d7f10
 u32 btlTargetStatePacketUpdate(void* arg)
 {
@@ -526,22 +531,22 @@ u32 btlTargetStatePacketUpdate(void* arg)
 
     if ((work->flags & 2) != 0)
     {
-        work->action->unk_28 = 0;
+        work->action->oneMoreCount = 0;
     }
     else if ((work->flags & 1) != 0)
     {
-        work->action->unk_28++;
+        work->action->oneMoreCount++;
     }
     else
     {
-        value = work->action->unk_28;
+        value = work->action->oneMoreCount;
         if (value > 0)
         {
             if (value > 1)
             {
                 value = 1;
             }
-            work->action->unk_28 = value - 1;
+            work->action->oneMoreCount = value - 1;
         }
     }
     return 1;
@@ -619,8 +624,9 @@ BtlPacket* btlTargetCreateRecordPacket(BtlAction* action)
     return packet;
 }
 
+// Provisional name: verdict rests on the packet/camera family stem and the skimmed body, not on an independent kind
 // FUN_002d80f0
-void btlTargetHitPacketAddUnitRef(void* arg)
+void btlTargetCommandCostPacketAddUnitRef(void* arg)
 {
     BtlTargetActionPacketWork* work = (BtlTargetActionPacketWork*)arg;
     work->action->unit->packetCount++;
@@ -629,7 +635,7 @@ void btlTargetHitPacketAddUnitRef(void* arg)
 /* Update of the 0x702 packet: pays the cost of the action's command (skill cost as HP or SP by cost type; the item is
  * taken from the inventory). */
 // FUN_002d8110
-u32 FUN_002d8110(void* workData)
+u32 btlTargetUpdateCommandCostPacket(void* workData)
 {
     BtlAction ** first = workData;
     BtlAction *action;
@@ -701,23 +707,25 @@ u32 FUN_002d8110(void* workData)
     return 1;
 }
 
+// Provisional name: verdict rests on the packet/camera family stem and the skimmed body, not on an independent kind
 // FUN_002d8310
-void btlTargetHitPacketReleaseUnitRef(void* arg)
+void btlTargetCommandCostPacketReleaseUnitRef(void* arg)
 {
     BtlTargetActionPacketWork* work = (BtlTargetActionPacketWork*)arg;
     work->action->unit->packetCount--;
 }
 
+// Provisional name: verdict rests on the packet/camera family stem and the skimmed body, not on an independent kind
 // FUN_002d8330
 
-BtlPacket* btlTargetCreateHitPacket(BtlAction* action)
+BtlPacket* btlTargetCreateCommandCostPacket(BtlAction* action)
 {
     BtlPacket* packet = btlPacketCreate(0x702, sizeof(BtlTargetActionPacketWork));
     BtlTargetActionPacketWork* work;
 
-    packet->initFunc = btlTargetHitPacketAddUnitRef;
-    packet->updateFunc = FUN_002d8110;
-    packet->destroyFunc = btlTargetHitPacketReleaseUnitRef;
+    packet->initFunc = btlTargetCommandCostPacketAddUnitRef;
+    packet->updateFunc = btlTargetUpdateCommandCostPacket;
+    packet->destroyFunc = btlTargetCommandCostPacketReleaseUnitRef;
     work = (BtlTargetActionPacketWork*)packet->workData;
     work->action = action;
     return packet;
@@ -728,7 +736,7 @@ BtlPacket* btlTargetCreateHitPacket(BtlAction* action)
 #pragma opt_propagation off
 /* Record to request when the battle opens (by enemy count and level difference). */
 // FUN_002d8390
-int FUN_002d8390(void)
+int btlEfficacyGetResultIndexOnBattleStart(void)
 {
   u16 selector;
   u32 comparison;
@@ -810,7 +818,7 @@ int FUN_002d8390(void)
 
 
 // FUN_002D8610
-u32 FUN_002d8610(void)
+u32 btlEfficacyGetResultIndexOnAuto(void)
 {
   u16 count;
   u32 result;
@@ -830,8 +838,9 @@ u32 FUN_002d8610(void)
 }
 
 /* Residual: retail places the second==1 result block between the case 0 block and the default block; structured control flow puts it after the switch (nd 2, branch targets only). */
+// Provisional name: the only requester of event 2 (btlAction.c:6129) sits in btlActionUpdateStateEscape's `retreat != 0` branch, which is the FAILED-escape path (datCalcRollEscape rolled failure, not all enemies down, the party did not open the battle; the other party members then lose their turn); the selector returns record 0x5f for argument 0 and none otherwise, and what the record says is not decoded
 // FUN_002D8680
-int func_002D8680(u32 first, int second)
+int btlEfficacyGetResultIndexOnEscapeFailed(u32 first, int second)
 {
     int result;
 
@@ -909,7 +918,7 @@ int btlEfficacyGetResultIndexForTwoToFiveEnemies(void)
 
 /* Record to request when the reinforcement unit arrives (per character). */
 // FUN_002d8850
-s32 FUN_002d8850(BtlAction* action)
+s32 btlEfficacyGetResultIndexOnReinforce(BtlAction* action)
 {
     bool noRandom;
     if (action->unit->genus != UNIT_GENUS_PC) {
@@ -948,7 +957,7 @@ s32 FUN_002d8850(BtlAction* action)
 
 /* Record to request when the reinforce timer picks an extra unit (by its unit id). */
 // FUN_002d89e0 MATCHING
-s32 func_002d89e0(u32 first, s32 second)
+s32 btlEfficacyGetResultIndexOnReinforcePick(u32 first, s32 second)
 {
     (void)first;
     switch (second)
@@ -1007,32 +1016,32 @@ s32 func_002d8ac0(void)
 }
 
 // FUN_002d8b00 MATCHING
-s32 func_002d8b00(void)
+s32 btlEfficacyGetResultIndexOnAnalyze(void)
 {
     return 0x8f;
 }
 
 // FUN_002d8b10 MATCHING
-s32 func_002d8b10(void)
+s32 btlEfficacyGetResultIndexOnAssist(void)
 {
     return 0xb6;
 }
 
 // FUN_002d8b20 MATCHING
-s32 func_002d8b20(void)
+s32 btlEfficacyGetResultIndexOnOracleA(void)
 {
     return 0xb1;
 }
 
 // FUN_002d8b30 MATCHING
-s32 func_002d8b30(void)
+s32 btlEfficacyGetResultIndexOnOracleB(void)
 {
     return 0xb2;
 }
 
 /* Record to request for the victory line of the winner. */
 // FUN_002D8B40
-s32 FUN_002d8b40(BtlAction* action)
+s32 btlEfficacyGetResultIndexOnWin(BtlAction* action)
 {
     DatUnit* datUnit;
     u16 hp;
@@ -1163,6 +1172,9 @@ s32 func_002d8dc0(BtlAction* action)
     }
 }
 
+/* Selector for sound event 19 (retail table 0x006978f0): record 0xe8 when mode is non-zero, 0xe9 when the action has
+ * flags 0x1800, otherwise 0xe6 or 0xe7 by btlSupportIsCharEventFlagSet(6); the record does not depend on the
+ * character. */
 // FUN_002d8e80
 
 s32 btlEfficacyGetResultIndexOnLeaderDown(BtlAction* action, s32 mode)
@@ -1198,7 +1210,7 @@ s32 btlEfficacyGetResultIndexOnLeaderDown(BtlAction* action, s32 mode)
 
 /* Required symbol/type notes:
  * - The canonical TU must provide gBtl (Battle work base), gEncountTbl
- *   (the 0x1c-byte effect-flag table base), and D_006978F0, an array of
+ *   (the 0x1c-byte effect-flag table base), and gBtlSoundEventSelectors, an array of
  *   four-argument effect callbacks returning signed 64-bit values.
  * - Existing headers provide BtlAction/BtlTarget/BtlUnit, datCalcRand,
  *   datCalcChkBadStatus, datCalcIsDead, datGetFlag, datGetScenarioMode, and
@@ -1206,9 +1218,9 @@ s32 btlEfficacyGetResultIndexOnLeaderDown(BtlAction* action, s32 mode)
  *   to FUN_002FFBC0, FUN_00300580, FUN_0030B5A0, FUN_0016F190,
  *   FUN_0017D800, and FUN_00289030 respectively.
  * - Unresolved retail helpers required by these bodies are btlTargetGetGenusMask,
- *   FUN_00308860, FUN_002db9f0, btlSoundStopRecord, btlGetPreloadTarget, FUN_002db650,
+ *   FUN_00308860, btlSoundArmRecordRequest, btlSoundStopRecord, btlGetPreloadTarget, FUN_002db650,
  *   datUnitIsGenusDefeated, btlGetEncountId, itfMesRecordCount, fclMiscSetBmdSource,
- *   fclMiscQueueRequest, fclMiscGetRecordCount, FUN_0029adf0, btlOrderAppendAction2,
+ *   fclMiscQueueRequest, fclMiscGetRecordCount, btlOrderContainsAction2, btlOrderAppendAction2,
  *   btlActionCreateWithUnit, bpRoot001fdd40, and the recursive btlSoundRequestRecord/btlActionArmTurnTimer.
  * - btlActionArmTurnTimer intentionally leaves threshold unchanged when both 0x140
  *   and 0x141 are clear, matching retail's uninitialized saved-register path;
@@ -1243,7 +1255,7 @@ s32 btlEfficacyGetResultIndexOnBad(BtlAction* action)
 
 
 // FUN_002d8f40
-s32 FUN_002d8f40(BtlAction* action)
+s32 btlEfficacyGetResultIndexOnBadLeader(BtlAction* action)
 {
     s32 result;
 
@@ -1261,7 +1273,7 @@ s32 FUN_002d8f40(BtlAction* action)
 
 /* Record to request on a counter hit (per character). */
 // FUN_002D8F70
-s32 FUN_002d8f70(BtlAction* action)
+s32 btlEfficacyGetResultIndexOnEnemiesLeft(BtlAction* action)
 {
     s32 count;
     s32 wasSet;
@@ -1275,7 +1287,7 @@ s32 FUN_002d8f70(BtlAction* action)
     action->unk_1a |= 0x40;
     switch (action->unit->charId) {
     case PC_HERO:
-        level = action->unk_28;
+        level = action->oneMoreCount;
         if (level <= 1 || !wasSet) {
             if (count >= 5 || count == 0) {
                 return -1;
@@ -1302,7 +1314,7 @@ s32 FUN_002d8f70(BtlAction* action)
         }
         return -1;
     case PC_YUKARI:
-        level = action->unk_28;
+        level = action->oneMoreCount;
         if (level < 2) {
             if (count >= 5 || count == 0) {
                 return -1;
@@ -1335,7 +1347,7 @@ s32 FUN_002d8f70(BtlAction* action)
         }
         return -1;
     case PC_AIGIS:
-        level = action->unk_28;
+        level = action->oneMoreCount;
         if (level < 2) {
             if (count >= 5 || count == 0) {
                 return -1;
@@ -1368,7 +1380,7 @@ s32 FUN_002d8f70(BtlAction* action)
         }
         return -1;
     case PC_MITSURU:
-        level = action->unk_28;
+        level = action->oneMoreCount;
         if (level < 2) {
             if (count >= 5 || count == 0) {
                 return -1;
@@ -1401,7 +1413,7 @@ s32 FUN_002d8f70(BtlAction* action)
         }
         return -1;
     case PC_JUNPEI:
-        level = action->unk_28;
+        level = action->oneMoreCount;
         if (level < 2) {
             if (count >= 5 || count == 0) {
                 return -1;
@@ -1434,7 +1446,7 @@ s32 FUN_002d8f70(BtlAction* action)
         }
         return -1;
     case PC_AKIHIKO:
-        level = action->unk_28;
+        level = action->oneMoreCount;
         if (level < 2) {
             if (count >= 5 || count == 0) {
                 return -1;
@@ -1467,7 +1479,7 @@ s32 FUN_002d8f70(BtlAction* action)
         }
         return -1;
     case PC_KEN:
-        level = action->unk_28;
+        level = action->oneMoreCount;
         if (level < 2) {
             if (count >= 5 || count == 0) {
                 return -1;
@@ -1500,7 +1512,7 @@ s32 FUN_002d8f70(BtlAction* action)
         }
         return -1;
     case PC_SHINJIRO_OR_METIS:
-        level = action->unk_28;
+        level = action->oneMoreCount;
         if (level < 2) {
             if (count >= 5 || count == 0) {
                 return -1;
@@ -1533,7 +1545,7 @@ s32 FUN_002d8f70(BtlAction* action)
         }
         return -1;
     case PC_KOROMARU:
-        level = action->unk_28;
+        level = action->oneMoreCount;
         if (level < 2) {
             if (count >= 5 || count == 0) {
                 return -1;
@@ -1572,7 +1584,7 @@ s32 FUN_002d8f70(BtlAction* action)
 
 
 // FUN_002d9aa0
-s32 FUN_002d9aa0(BtlAction* action, u32 flags)
+s32 btlEfficacyGetResultIndexOnKnockDown(BtlAction* action, u32 flags)
 {
     if (action->unit->genus != UNIT_GENUS_PC)
     {
@@ -1642,7 +1654,7 @@ s32 FUN_002d9aa0(BtlAction* action, u32 flags)
 
 
 
-/* W322 probe: func_002ba0f0 with opt_common_subs off improved normalized_diff 389 -> 372 (object 680/688). */
+/* W322 probe: btlFormationGetEntryRotation with opt_common_subs off improved normalized_diff 389 -> 372 (object 680/688). */
 
 
 
@@ -1719,9 +1731,9 @@ s32 FUN_002d9aa0(BtlAction* action, u32 flags)
 
 
 
-/* Removing this loses FUN_002bde10 (MATCH nd0 -> MISMATCH nd119) - measured W161. */
+/* Removing this loses btlEffectListMenuCollectSkills (MATCH nd0 -> MISMATCH nd119) - measured W161. */
 
-/* W322 probe: func_002bdfb0 with opt_loop_invariants on improved normalized_diff 431 -> 373 (object 796/816). */
+/* W322 probe: btlEffectListMenuHandleInput with opt_loop_invariants on improved normalized_diff 431 -> 373 (object 796/816). */
 
 
 
@@ -1766,7 +1778,7 @@ s32 FUN_002d9aa0(BtlAction* action, u32 flags)
 
 /* W322 probe: btlTargetSelectionCollectUnits with opt_loop_invariants on improved normalized_diff 479 -> 446 (object 688/688). */
 
-/* W322 probe: func_002c0070 with opt_loop_invariants on improved normalized_diff 1574 -> 1570 (object 1988/2064). */
+/* W322 probe: btlTargetSelectionStepWithDpad with opt_loop_invariants on improved normalized_diff 1574 -> 1570 (object 1988/2064). */
 
 
 
@@ -1897,22 +1909,22 @@ s32 FUN_002d9aa0(BtlAction* action, u32 flags)
 
 
 
-/* W322 probe: func_002c48a0 with opt_loop_invariants on improved normalized_diff 206 -> 48 (object 484/496). */
+/* W322 probe: btlAICommandPickSkillClosestToKill with opt_loop_invariants on improved normalized_diff 206 -> 48 (object 484/496). */
 
-/* W322 probe: func_002c4a90 with opt_loop_invariants on improved normalized_diff 206 -> 56 (object 492/496). */
+/* W322 probe: btlAICommandPickItemClosestToKill with opt_loop_invariants on improved normalized_diff 206 -> 56 (object 492/496). */
 
-/* W322 probe: func_002c4c80 with opt_loop_invariants on improved normalized_diff 239 -> 19 (object 460/464). */
+/* W322 probe: btlAICommandPickSkillClosestToFullHeal with opt_loop_invariants on improved normalized_diff 239 -> 19 (object 460/464). */
 
-/* W322 probe: func_002c4e50 with opt_common_subs off improved normalized_diff 288 -> 210 (object 472/480). */
+/* W322 probe: btlAICommandPickItemClosestToFullHeal with opt_common_subs off improved normalized_diff 288 -> 210 (object 472/480). */
 
-/* W322 probe: func_002c5030 with opt_loop_invariants on improved normalized_diff 534 -> 533 (object 840/848). */
-
-
+/* W322 probe: btlAICommandPickAttackSkill with opt_loop_invariants on improved normalized_diff 534 -> 533 (object 840/848). */
 
 
-/* W322 probe: func_002c6300 with opt_common_subs off improved normalized_diff 457 -> 456 (object 664/720). */
 
-/* W322 rerun probe: func_002c65d0 with opt_loop_invariants on improved normalized_diff 191 -> 125 (object 1068/1072). */
+
+/* W322 probe: btlAICommandPickItemOfElement with opt_common_subs off improved normalized_diff 457 -> 456 (object 664/720). */
+
+/* W322 rerun probe: btlAICommandPickTargetByInjury with opt_loop_invariants on improved normalized_diff 191 -> 125 (object 1068/1072). */
 
 
 
@@ -2000,7 +2012,7 @@ s32 FUN_002d9aa0(BtlAction* action, u32 flags)
 /* Removing this loses btlAICommandOppSideIdQueryMyMp (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 /* Removing this loses btlAICommandOppSideIdQueryMyLvO (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 /* Removing this loses FUN_002ca7b0 (MATCH nd0 -> MISMATCH nd202) - measured W161. */
-/* Removing this loses FUN_002ca900 (MATCH nd0 -> MISMATCH nd113) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyHojo (MATCH nd0 -> MISMATCH nd113) - measured W161. */
 /* Removing this loses btlAICommandOppSideIdQueryMyHansya (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 /* Removing this loses btlAICommandOppSideIdQueryMyKyusyu (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 /* Removing this loses btlAICommandOppSideIdQueryMyMukou (MATCH nd0 -> MISMATCH nd158) - measured W161. */
@@ -2101,7 +2113,7 @@ s32 FUN_002d9aa0(BtlAction* action, u32 flags)
 
 
 
-/* Removing this loses FUN_002ced60 (MATCH nd0 -> MISMATCH nd263) - measured W161. */
+/* Removing this loses btlAICommandScriptFindHighestLevelOppUnitId (MATCH nd0 -> MISMATCH nd263) - measured W161. */
 #pragma opt_rebuildconditionals off
 #pragma opt_rebuildconditionals reset
 
@@ -2124,7 +2136,7 @@ s32 FUN_002d9aa0(BtlAction* action, u32 flags)
 
 
 
-/* W322 probe: func_002d03e0 with opt_loop_invariants on improved normalized_diff 190 -> 188 (object 472/480). */
+/* W322 probe: btlAICommandScriptFindLowestHpPcInRangeUnitId with opt_loop_invariants on improved normalized_diff 190 -> 188 (object 472/480). */
 
 
 
@@ -2135,8 +2147,10 @@ s32 FUN_002d9aa0(BtlAction* action, u32 flags)
 
 
 
+/* Selector for event 24: per party character (not Fuuka) records 0x151..0x159; the caller passes the target's action,
+ * so it is the dodging party member's line. */
 // FUN_002d9b20
-s32 FUN_002d9b20(BtlAction* action)
+s32 btlEfficacyGetResultIndexOnMiss(BtlAction* action)
 {
     if (action->unit->genus != UNIT_GENUS_PC)
     {
@@ -2171,7 +2185,7 @@ s32 FUN_002d9b20(BtlAction* action)
 
 /* Record to request when a party unit drops to low HP. */
 // FUN_002d9be0
-s32 FUN_002d9be0(BtlAction* action)
+s32 btlEfficacyGetResultIndexOnLowHp(BtlAction* action)
 {
     if (action->unit->genus != UNIT_GENUS_PC)
     {
@@ -2206,7 +2220,7 @@ s32 FUN_002d9be0(BtlAction* action)
 
 /* Record to request when a party member other than the leader dies. */
 // FUN_002d9ca0
-s32 FUN_002d9ca0(BtlAction* action)
+s32 btlEfficacyGetResultIndexOnPartyDeath(BtlAction* action)
 {
     if (action->unit->genus != UNIT_GENUS_PC)
     {
@@ -2240,7 +2254,7 @@ s32 FUN_002d9ca0(BtlAction* action)
 }
 
 // FUN_002d9d60
-s32 FUN_002d9d60(BtlAction* action)
+s32 btlEfficacyGetResultIndexOnOverheat(BtlAction* action)
 {
     return -1;
 }
@@ -2252,14 +2266,15 @@ typedef struct BtlVoiceCandidate {
 } BtlVoiceCandidate;
 
 /* Idle party voice picker: collects the candidate lines (low HP, bad statuses, absent party members, boss flags, skill
- * flags) and picks one at random. measured: FUN_002d9d70 nd 1845 -> 0 with opt_loop_invariants on (the gBtl load is
+ * flags) and picks one at random. measured: btlEfficacyGetResultIndexOnCommandIdle nd 1845 -> 0 with opt_loop_invariants on (the gBtl load is
  * hoisted ahead of the party and enemy scans); the id is read through the picked entry and the char id by re-indexing
  * the list (nd 10 with the entry pointer for both). */
 #pragma push
 #pragma opt_loop_invariants on
 /* Pick a random idle party remark when the command menu opens. */
+// Provisional name: 'CommandIdle': random idle remark when the command menu opens; the 244-line body was not re-read
 // FUN_002D9D70
-s32 FUN_002d9d70(BtlAction* action)
+s32 btlEfficacyGetResultIndexOnCommandIdle(BtlAction* action)
 {
     BtlVoiceCandidate list[64];
     BtlVoiceCandidate* entry;
@@ -2546,6 +2561,8 @@ s32 btlEfficacyGetResultIndexOnCharm(BtlAction* action)
     return -1;
 }
 
+/* Selector for event 31 (0x1f): sets gBtl->soundBank (2..10) for the nine command ids 0x1cf-0x1d7 and returns the
+ * command id itself as the record index. */
 // FUN_002da930
 u32 FUN_002da930(u32 first, u32 command, u32 third, u32 fourth)
 {
@@ -2643,7 +2660,7 @@ s32 btlSoundRequestRecord(BtlAction* action, u16 eventId, s32 eventArgument, s32
         }
     }
 
-    effect = D_006978F0[eventId];
+    effect = gBtlSoundEventSelectors[eventId];
     if (effect == NULL)
     {
         return 1;
@@ -2692,7 +2709,7 @@ s32 btlSoundRequestRecord(BtlAction* action, u16 eventId, s32 eventArgument, s32
         gBtl->preloadSlots[2].delayFrames = 0;
     }
 
-    return FUN_002db9f0(eventId, result);
+    return btlSoundArmRecordRequest(eventId, result);
 }
 
 // FUN_002DAD00
@@ -2766,7 +2783,7 @@ void btlActionUpdateTurnTimers(u32 advance)
             case 1:
                 /* Select an unused extra unit for the assist. */
                 if (gBtl->reinforceUnit == NULL &&
-                    FUN_0029adf0(gBtl->actionList.head) == 0)
+                    btlOrderContainsAction2(gBtl->actionList.head) == 0)
                 {
                     DatUnitPc* candidates[3];
                     candidateCount = 0;
@@ -2838,8 +2855,8 @@ void btlActionUpdateTurnTimers(u32 advance)
                     switch (timerMask)
                     {
                     case 1:
-                        if ((gBtl->unk_a06 & 1) == 0 &&
-                            FUN_0029adf0(gBtl->actionList.head) == 0)
+                        if ((gBtl->reinforceQueued & 1) == 0 &&
+                            btlOrderContainsAction2(gBtl->actionList.head) == 0)
                         {
                             DatUnitPc* selected;
                             if ((u16)FUN_002db480() != 0 || (selected = gBtl->reinforceUnit) == NULL)
@@ -2854,14 +2871,14 @@ void btlActionUpdateTurnTimers(u32 advance)
                                 bpRoot001fdd40();
                                 action->queuedState = BTLACTION_STATE_REINFORCE;
                                 btlOrderAppendAction2(action);
-                                gBtl->unk_a06 |= 1;
+                                gBtl->reinforceQueued |= 1;
                                 queuedAction = 1;
                                 btlActionArmTurnTimer(0);
                             }
                         }
                         break;
                     case 2:
-                        if (FUN_0029adf0(gBtl->actionList.head) == 0)
+                        if (btlOrderContainsAction2(gBtl->actionList.head) == 0)
                         {
                             gBtl->actionList.head->queuedState = BTLACTION_STATE_ASSIST;
                             btlOrderAppendAction2(gBtl->actionList.head);
@@ -2870,7 +2887,7 @@ void btlActionUpdateTurnTimers(u32 advance)
                         }
                         break;
                     case 4:
-                        if (FUN_0029adf0(gBtl->actionList.head) == 0)
+                        if (btlOrderContainsAction2(gBtl->actionList.head) == 0)
                         {
                             gBtl->actionList.head->queuedState = BTLACTION_STATE_ANALYZE;
                             btlOrderAppendAction2(gBtl->actionList.head);
@@ -3073,7 +3090,7 @@ BtlPacket* btlTargetCreateTargetPacket(BtlAction* action, u16 eventId, u32 argum
 u32 btlTargetSimpleCommand(void* data)
 {
     BtlTargetSimpleWork* work = (BtlTargetSimpleWork*)data;
-    FUN_002db9f0(work->command, work->param);
+    btlSoundArmRecordRequest(work->command, work->param);
     return 1;
 }
 
@@ -3090,8 +3107,9 @@ BtlPacket* btlTargetCreateSimplePacket(u16 command, u32 param)
     return packet;
 }
 
+// Provisional name: 'Empty': the packet's creator is btlTargetCreateEmptyPacket; the update only stops the sound record
 // FUN_002DB860
-u32 FUN_002db860(void* work)
+u32 btlTargetUpdateEmptyPacket(void* work)
 {
     btlSoundStopRecord();
     return 1;
@@ -3101,7 +3119,7 @@ u32 FUN_002db860(void* work)
 BtlPacket* btlTargetCreateEmptyPacket(void)
 {
     BtlPacket* packet = btlPacketCreate(0x802, 0);
-    packet->updateFunc = FUN_002db860;
+    packet->updateFunc = btlTargetUpdateEmptyPacket;
     return packet;
 }
 
@@ -3146,7 +3164,7 @@ void btlReleaseSoundBank(void)
 }
 
 // FUN_002DB9F0
-u32 FUN_002db9f0(u16 first, u32 second)
+u32 btlSoundArmRecordRequest(u16 first, u32 second)
 {
     u32 result;
     Battle* btl = gBtl;
@@ -3170,7 +3188,7 @@ u32 FUN_002db9f0(u16 first, u32 second)
 }
 
 // FUN_002dba60
-u32 FUN_002dba60(void)
+u32 btlSoundIsRecordPlaying(void)
 {
     return (gBtl->preloadFlags & 1) != 0;
 }

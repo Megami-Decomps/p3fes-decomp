@@ -67,14 +67,14 @@ typedef struct BtlFormationWork {
   BtlUnit* source;
   BtlUnit* target;
   RwV3d offset;            // 0x20. Anchor sphere centre
-  f32 height;              // 0x2c. Height of the effect's source unit (or of its actor geometry), copied by func_002ba3a0
+  f32 height;              // 0x2c. Height of the effect's source unit (or of its actor geometry), copied by btlFormationUpdateEntryEffects
   f32 radius;              // 0x30. Sphere radius of the source unit (or of its actor geometry)
   RwV3d position;          // 0x34
   RtQuat rotation;         // 0x40
   f32 scale;               // 0x50
   u16 count;
   u16 padding56;
-  u32* items;
+  struct MdlEffectRoot** items;
 } BtlFormationWork;
 #define CONCAT44(hi, lo) ((((u64)(hi)) << 32) | (u32)(lo))
 extern const char* datGetItemName(s16 id, s16 rank);
@@ -88,11 +88,10 @@ typedef struct FormationUpdateResult {
   u32 value4;
 } FormationUpdateResult;
 extern void mdlDraw(Model* param_1);
-u32 func_00324bd0(u32 resource);
-/* Old-style on purpose: the callers below hold the effect root as a u32 item handle, which the MdlEffectRoot* prototype rejects. */
-extern void func_00325500();
-void func_003257e0(u32 effect);
-u32 func_00325920(u32 effect);
+/* The five effect-tree functions r2-engui renames (mdlEffect.h declares them under their FUN_ spelling with other parameter types): the item handles are MdlEffectRoot* now. */
+struct MdlEffectRoot* func_00324bd0(void* resource);
+void func_003257e0(struct MdlEffectRoot* effect);
+struct MdlEffectRoot* func_00325920(struct MdlEffectRoot* effect);
 extern char* strcpy(char* destination, const char* source);
 extern u32 strlen(const char* string);
 extern RwMatrix gBtlFormationDrawMatrix;
@@ -102,9 +101,9 @@ extern u32 btlFormationGetIndex(BtlFormationState* state, u16 side);
 u32 btlFormationGetEntry(BtlFormationState* formation, u32 index);
 void btlFormationInitNamedPacket(void* workData);
 extern u32 btlFormationHasEntry(void* workData);
-void func_002bb050(void* workData);
-extern u32 func_002bb0b0(void* workData);
-void func_002bb290(void* workData);
+void btlFormationInitSelfEffectPacket(void* workData);
+extern u32 btlFormationUpdateSelfEffectPacket(void* workData);
+void btlFormationDestroySelfEffectPacket(void* workData);
 extern BtlEffectNode* btlEffectAllocEntry(int resource);
 extern u32 btlEffectFreeEntry(int resource, BtlEffectNode* node);
 typedef u32 (*FormationPredicate)(int unit,u32 selector);
@@ -186,8 +185,8 @@ typedef u16 undefined2;
 typedef u64 undefined8;
 typedef void undefined;
 #define CONCAT44(hi, lo) ((((u64)(hi)) << 32) | (u32)(lo))
-void LAB_002b8970(void* workData);
-void LAB_002b8b50(void* packetWork);
+void btlFormationInitTurnPacket(void* workData);
+void btlFormationDestroyTurnPacket(void* packetWork);
 extern BtlFormationEntry D_00694F10[];
 
 /* The formation row of an entry index; the index is unsigned wherever it comes from (the s16 selection is converted at the call). */
@@ -363,7 +362,7 @@ typedef struct BtlCameraFramingWork {
 
 
 /* btlFormationCountEnemySizes, btlFormationFindEntryIndex and btlFormationSetSlotOccupancy (0x2b6de0..0x2b7060) are standalone functions of this unit: MWCC inlines only definitions of its
-   own translation unit, and retail expands btlFormationSetSlotOccupancy into btlFormationPlaceUnits (twice) and func_002b77c0, btlFormationFindEntryIndex into btlFormationSelectEnemyEntry, while
+   own translation unit, and retail expands btlFormationSetSlotOccupancy into btlFormationPlaceUnits (twice) and btlFormationPlaceNewUnit, btlFormationFindEntryIndex into btlFormationSelectEnemyEntry, while
    btlUnit.c still calls btlFormationSetSlotOccupancy and btlFormationPlaceUnits calls btlFormationFindEntryIndex (tu_pools shows no boundary between 0x2b6de0 and 0x2b7060). */
 // FUN_002B6DE0
 void btlFormationCountEnemySizes(u16* counts)
@@ -439,7 +438,7 @@ u16 btlFormationFindEntryIndex(u16* counts)
 #pragma opt_loop_invariants reset
 #pragma pop
 
-/* measured: auto_inline on makes retail's expansion of the occupancy store in btlFormationPlaceUnits (twice) and func_002b77c0 (hand-expanded switches
+/* measured: auto_inline on makes retail's expansion of the occupancy store in btlFormationPlaceUnits (twice) and btlFormationPlaceNewUnit (hand-expanded switches
    before); the standalone body stays for btlUnit.c. */
 #pragma push
 #pragma auto_inline on
@@ -504,6 +503,9 @@ s16 btlFormationSelectEnemyEntry(void)
 
 #pragma push
 #pragma opt_loop_invariants on
+/* Places all units for the battle: boss encounters use btlBossPlaceUnits, otherwise the enemy sizes are counted
+ * (large/medium/small) and a formation entry is chosen (printing a FORM: debug line when the combination is too big)
+ * and every unit is put on its slot. */
 // FUN_002B71E0
 void btlFormationPlaceUnits(void)
 {
@@ -664,7 +666,7 @@ static inline s32 btlFormationGetOccupancy(const Battle* battle, u8 genus, u16 s
 }
 
 // FUN_002B77C0
-void func_002b77c0(BtlUnit* unit)
+void btlFormationPlaceNewUnit(BtlUnit* unit)
 {
     if (unit->formationSlot < 0) {
         Battle* battle = gBtl;
@@ -719,7 +721,7 @@ u32 btlFormationUpdateMovePacket(void* workData)
   RwV3d out;
   source = work->source;
   target = work->target;
-  func_00280390(target,source,&out);
+  btlUnitGetGeometry9CenterTowardTarget(target,source,&out);
   diff.x = source->pos.x - out.x;
   diff.y = 0.0f;
   diff.z = source->pos.z - out.z;
@@ -1060,7 +1062,7 @@ u32 btlFormationUpdateStepPacket(void* workData)
                 {
                     if ((partyUnit->flags3 & 8) != 0)
                     {
-                        btlUnit0027f7c0(partyUnit, &position, NULL, NULL);
+                        btlUnitGetHomeAndFocus(partyUnit, &position, NULL, NULL);
                         position.z = position.z + 200.0f;
                         btlUnitSetPos(partyUnit, &position);
                     }
@@ -1162,7 +1164,7 @@ BtlPacket* btlFormationCreateStepPacket(BtlAction* action, u32 moveActor, u32 ro
 }
 
 // FUN_002B8970
-void LAB_002b8970(void* workData)
+void btlFormationInitTurnPacket(void* workData)
 {
     u8 * context = workData;
     ((BtlUnit *)*(u8 **)context)->packetCount = ((BtlUnit *)*(u8 **)context)->packetCount + 1;
@@ -1233,7 +1235,7 @@ u32 btlFormationPlaceStep(void* workData)
 
 
 // FUN_002B8B50
-void LAB_002b8b50(void* packetWork)
+void btlFormationDestroyTurnPacket(void* packetWork)
 {
     ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->packetCount = ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->packetCount + -1;
 }
@@ -1245,9 +1247,9 @@ BtlPacket* btlFormationCreateTurnPacket(BtlUnit* actor, BtlAction* targetAction,
     BtlPacket* packet;
 
     packet = btlPacketCreate(0xb02, 0x10);
-    packet->initFunc = LAB_002b8970;
+    packet->initFunc = btlFormationInitTurnPacket;
     packet->updateFunc = btlFormationPlaceStep;
-    packet->destroyFunc = LAB_002b8b50;
+    packet->destroyFunc = btlFormationDestroyTurnPacket;
     work = packet->workData;
     work->actor = actor;
     work->targetAction = targetAction;
@@ -1283,7 +1285,7 @@ u32 btlFormationUpdateResetPacket(BtlFormationPacket002b8d60* work)
       for (unit = list->head; unit != NULL; unit = unit->next) {
         if (((unit->flags3 & 4) != 0) &&
            ((skipFlag == 0) || (btlUnitIsMoving(unit) == 0))) {
-          btlUnit0027f7c0(unit,&position,&rotation,0);
+          btlUnitGetHomeAndFocus(unit,&position,&rotation,0);
           if (movePos != 0) {
             btlUnitSetPos(unit,&position);
             btlUnitStopMoving(unit);
@@ -1320,8 +1322,9 @@ BtlPacket* btlFormationCreateResetPacket(s32 genusMask, u32 flags)
 }
 
 /* Update of the formation re-placement packet. */
+// Provisional name: 'Reform': the packet (0xb04) re-runs btlFormationPlaceUnits and pushes party units away from the focus point; 'reform' is a gloss for the ChangeFormation state
 // FUN_002b8dc0
-u32 func_002b8dc0(BtlFormationPacket002b8f40* work)
+u32 btlFormationUpdateReformPacket(BtlFormationPacket002b8f40* work)
 {
   BtlAction* currentAction;
   BtlUnit* unit;
@@ -1341,7 +1344,7 @@ u32 func_002b8dc0(BtlFormationPacket002b8f40* work)
         } else {
           distance = 350.0f;
         }
-        btlUnit0027f7c0(unit, &position, NULL, &reference);
+        btlUnitGetHomeAndFocus(unit, &position, NULL, &reference);
         reference.y = position.y;
         direction.x = position.x - reference.x;
         direction.y = position.y - reference.y;
@@ -1360,8 +1363,9 @@ u32 func_002b8dc0(BtlFormationPacket002b8f40* work)
   return 1;
 }
 
+// Provisional name: 'Reform': same gloss as btlFormationUpdateReformPacket (packet 0xb04); only the callers' state names support it
 // FUN_002b8f40
-BtlPacket* btlFormation002b8f40(s32 flags)
+BtlPacket* btlFormationCreateReformPacket(s32 flags)
 {
     BtlPacket* packet;
     BtlFormationPacket002b8f40* work;
@@ -1416,7 +1420,7 @@ void btlFormationReleaseState(BtlFormationState* state)
 
 /* Copy a formation record (0x630 bytes) into a formation state and resolve its resource references. */
 // FUN_002b90d0
-void btlFormationCopyRecord(BtlFormationState* destination, const void* source)
+void btlFormationCopyRecord(BtlFormationState* destination, u8* source)
 {
   u16 outer;
   u16 index;
@@ -1425,7 +1429,7 @@ void btlFormationCopyRecord(BtlFormationState* destination, const void* source)
   BtlFormationResourceEntry* entry;
   BtlFormationResourceEntry* referencedEntry;
   u32 packed;
-  u32 resource;
+  struct MdlEffectRoot* resource;
 
   memcpy(destination, source, 0x630);
   for (outer = 0; outer < 2; outer++) {
@@ -1435,14 +1439,14 @@ void btlFormationCopyRecord(BtlFormationState* destination, const void* source)
     for (index = 0; index < count; index++) {
       if (entry->kind != 0xfe) {
         if (entry->kind == 0xff) {
-          packed = entry->resource;
+          packed = entry->resource.reference;
           referencedEntry = &destination->blocks[packed >> 5].entries[packed & 0x1f];
-          resource = func_00325920(referencedEntry->resource);
+          resource = func_00325920(referencedEntry->resource.effect);
           entry->kind = referencedEntry->kind;
         } else {
-          resource = func_00324bd0((u32)((const u8*)source + entry->resource));
+          resource = func_00324bd0(source + entry->resource.offset);
         }
-        entry->resource = resource;
+        entry->resource.effect = resource;
       }
       entry++;
     }
@@ -1466,7 +1470,7 @@ void btlFormationSetState(BtlFormationState* state)
     index = 0;
     while (index < count) {
       if (entry->kind != 0xfe && entry->kind != 0xfd) {
-        func_003257e0(entry->resource);
+        func_003257e0(entry->resource.effect);
       }
       entry++;
       index++;
@@ -1527,7 +1531,7 @@ u32 btlFormationCreateWork(BtlFormationState* state,u16 listIndex,BtlUnit* sourc
   work->state = state;
   work->list = &state->lists[listIndex];
   work->count = work->list->count;
-  work->items = (u32*)(work + 1);
+  work->items = (struct MdlEffectRoot**)(work + 1);
   work->sentinel = -1;
   work->source = source;
   work->target = target;
@@ -1540,14 +1544,14 @@ u32 btlFormationCreateWork(BtlFormationState* state,u16 listIndex,BtlUnit* sourc
 }
 
 
-/* W322 probe: func_002ba0f0 with opt_common_subs off improved normalized_diff 389 -> 372 (object 680/688). */
+/* W322 probe: btlFormationGetEntryRotation with opt_common_subs off improved normalized_diff 389 -> 372 (object 680/688). */
 // FUN_002b94f0
 
 void btlFormationResetState(BtlFormationWork *work)
 {
   s32 count;
   u16 index;
-  u32 *items;
+  struct MdlEffectRoot **items;
 
   count = work->count;
   items = work->items;
@@ -1738,7 +1742,7 @@ void btlFormationVuTransform(f32 distance, f32 height, const RwV3d* center,
 
 /* Placement type 0: position around the unit (radius and half height). */
 // FUN_002b99d0
-void func_002b99d0(BtlFormationPlacement* placement,BtlUnit* unit,BtlFormationAnchor* anchor,RwV4d* out)
+void btlFormationPlaceAroundUnit(BtlFormationPlacement* placement,BtlUnit* unit,BtlFormationAnchor* anchor,RwV4d* out)
 {
   s32 value;
   f32 radius;
@@ -1768,7 +1772,7 @@ void func_002b99d0(BtlFormationPlacement* placement,BtlUnit* unit,BtlFormationAn
 
 /* Placement types 1 and 7: position of a model helper bone of the unit. */
 // FUN_002b9b00
-void func_002b9b00(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out)
+void btlFormationPlaceAtHelper(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out)
 {
   s32 result;
   u16 index;
@@ -1799,7 +1803,7 @@ void func_002b9b00(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormation
 
 /* Placement types 8 and 10: helper bone of the second attached weapon. */
 // FUN_002b9c00
-void func_002b9c00(BtlFormationPlacement* placement,BtlUnit* unit,BtlFormationAnchor* anchor,RwV4d* out)
+void btlFormationPlaceAtWeaponHelper1(BtlFormationPlacement* placement,BtlUnit* unit,BtlFormationAnchor* anchor,RwV4d* out)
 {
   s32 result;
   u16 index;
@@ -1838,7 +1842,7 @@ void func_002b9c00(BtlFormationPlacement* placement,BtlUnit* unit,BtlFormationAn
 
 /* Placement types 9 and 11: helper bone of the first attached weapon. */
 // FUN_002b9d40
-void func_002b9d40(BtlFormationPlacement* placement,BtlUnit* unit,BtlFormationAnchor* anchor,RwV4d* out)
+void btlFormationPlaceAtWeaponHelper0(BtlFormationPlacement* placement,BtlUnit* unit,BtlFormationAnchor* anchor,RwV4d* out)
 {
   s32 result;
   u16 index;
@@ -1877,7 +1881,7 @@ void func_002b9d40(BtlFormationPlacement* placement,BtlUnit* unit,BtlFormationAn
 
 // FUN_002b9e80
 
-void func_002b9e80(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out)
+void btlFormationPlaceAroundAllUnits(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out)
 
 {
   s32 extent;
@@ -1898,9 +1902,10 @@ void func_002b9e80(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormation
 
 
 
+/* Placement type 2: around the group bounds of the user's own side. */
 // FUN_002b9f30
 
-void func_002b9f30(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out)
+void btlFormationPlaceAroundOwnSide(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out)
 
 {
   s32 extent;
@@ -1927,9 +1932,10 @@ void func_002b9f30(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormation
 }
 
 
+/* Placement type 3: around the group bounds of the opposing side. */
 // FUN_002ba000
 
-void func_002ba000(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out)
+void btlFormationPlaceAroundOpposingSide(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out)
 
 {
   s32 extent;
@@ -1966,8 +1972,11 @@ void btlFormationClearAttachVector(BtlFormationPlacement* placement, BtlUnit* un
   vector->w = 0.0f;
 }
 
+/* Computes the rotation quaternion of one effect entry by its placement type (helper matrix of the unit or weapon via
+ * effMiscMatrixToQuatVU, or a yaw from the work's rotation via effMiscEulerToQuatVU) into an EffectVuVector; the
+ * caller hands it to the effect's child-rotation setter. */
 // FUN_002BA0F0
-void func_002ba0f0(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffectParams* params, EffectVuVector* out)
+void btlFormationGetEntryRotation(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffectParams* params, EffectVuVector* out)
 {
     RwV3d forward;
     EffectVuVector rows[4];
@@ -2116,9 +2125,9 @@ void func_002ba0f0(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffe
 
 
 
-/* Removing this loses FUN_002bde10 (MATCH nd0 -> MISMATCH nd119) - measured W161. */
+/* Removing this loses btlEffectListMenuCollectSkills (MATCH nd0 -> MISMATCH nd119) - measured W161. */
 
-/* W322 probe: func_002bdfb0 with opt_loop_invariants on improved normalized_diff 431 -> 373 (object 796/816). */
+/* W322 probe: btlEffectListMenuHandleInput with opt_loop_invariants on improved normalized_diff 431 -> 373 (object 796/816). */
 
 
 
@@ -2163,7 +2172,7 @@ void func_002ba0f0(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffe
 
 /* W322 probe: btlTargetSelectionCollectUnits with opt_loop_invariants on improved normalized_diff 479 -> 446 (object 688/688). */
 
-/* W322 probe: func_002c0070 with opt_loop_invariants on improved normalized_diff 1574 -> 1570 (object 1988/2064). */
+/* W322 probe: btlTargetSelectionStepWithDpad with opt_loop_invariants on improved normalized_diff 1574 -> 1570 (object 1988/2064). */
 
 
 
@@ -2294,22 +2303,22 @@ void func_002ba0f0(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffe
 
 
 
-/* W322 probe: func_002c48a0 with opt_loop_invariants on improved normalized_diff 206 -> 48 (object 484/496). */
+/* W322 probe: btlAICommandPickSkillClosestToKill with opt_loop_invariants on improved normalized_diff 206 -> 48 (object 484/496). */
 
-/* W322 probe: func_002c4a90 with opt_loop_invariants on improved normalized_diff 206 -> 56 (object 492/496). */
+/* W322 probe: btlAICommandPickItemClosestToKill with opt_loop_invariants on improved normalized_diff 206 -> 56 (object 492/496). */
 
-/* W322 probe: func_002c4c80 with opt_loop_invariants on improved normalized_diff 239 -> 19 (object 460/464). */
+/* W322 probe: btlAICommandPickSkillClosestToFullHeal with opt_loop_invariants on improved normalized_diff 239 -> 19 (object 460/464). */
 
-/* W322 probe: func_002c4e50 with opt_common_subs off improved normalized_diff 288 -> 210 (object 472/480). */
+/* W322 probe: btlAICommandPickItemClosestToFullHeal with opt_common_subs off improved normalized_diff 288 -> 210 (object 472/480). */
 
-/* W322 probe: func_002c5030 with opt_loop_invariants on improved normalized_diff 534 -> 533 (object 840/848). */
-
-
+/* W322 probe: btlAICommandPickAttackSkill with opt_loop_invariants on improved normalized_diff 534 -> 533 (object 840/848). */
 
 
-/* W322 probe: func_002c6300 with opt_common_subs off improved normalized_diff 457 -> 456 (object 664/720). */
 
-/* W322 rerun probe: func_002c65d0 with opt_loop_invariants on improved normalized_diff 191 -> 125 (object 1068/1072). */
+
+/* W322 probe: btlAICommandPickItemOfElement with opt_common_subs off improved normalized_diff 457 -> 456 (object 664/720). */
+
+/* W322 rerun probe: btlAICommandPickTargetByInjury with opt_loop_invariants on improved normalized_diff 191 -> 125 (object 1068/1072). */
 
 
 
@@ -2397,7 +2406,7 @@ void func_002ba0f0(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffe
 /* Removing this loses btlAICommandOppSideIdQueryMyMp (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 /* Removing this loses btlAICommandOppSideIdQueryMyLvO (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 /* Removing this loses FUN_002ca7b0 (MATCH nd0 -> MISMATCH nd202) - measured W161. */
-/* Removing this loses FUN_002ca900 (MATCH nd0 -> MISMATCH nd113) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyHojo (MATCH nd0 -> MISMATCH nd113) - measured W161. */
 /* Removing this loses btlAICommandOppSideIdQueryMyHansya (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 /* Removing this loses btlAICommandOppSideIdQueryMyKyusyu (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 /* Removing this loses btlAICommandOppSideIdQueryMyMukou (MATCH nd0 -> MISMATCH nd158) - measured W161. */
@@ -2498,7 +2507,7 @@ void func_002ba0f0(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffe
 
 
 
-/* Removing this loses FUN_002ced60 (MATCH nd0 -> MISMATCH nd263) - measured W161. */
+/* Removing this loses btlAICommandScriptFindHighestLevelOppUnitId (MATCH nd0 -> MISMATCH nd263) - measured W161. */
 
 
 
@@ -2519,7 +2528,7 @@ void func_002ba0f0(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffe
 
 
 
-/* W322 probe: func_002d03e0 with opt_loop_invariants on improved normalized_diff 190 -> 188 (object 472/480). */
+/* W322 probe: btlAICommandScriptFindLowestHpPcInRangeUnitId with opt_loop_invariants on improved normalized_diff 190 -> 188 (object 472/480). */
 
 
 
@@ -2706,12 +2715,9 @@ void func_002ba0f0(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffe
 typedef void (*BtlFormationPlaceFunc)(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffectParams* params, EffectVuVector* out);
 extern BtlFormationPlaceFunc D_00696490[];
 void mdlEffectSetSelectedUnitsPair(BtlUnit* source, BtlUnit* target);
-void func_00325c10(u32 effect, const EffectVuVector* placement);
-void func_00325d60(u32 effect, const EffectVuVector* direction);
-void mdlEffectSetChildScales(u32 effect, u8 mode, f32 scale);
-void mdlEffectApplyPackedColor(u32 effect, u32 color);
-void func_003252a0(u32 effect);
-void func_002ba0f0(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffectParams* params, EffectVuVector* out);
+void func_00325c10(struct MdlEffectRoot* effect, const EffectVuVector* placement);
+void func_00325d60(struct MdlEffectRoot* effect, const EffectVuVector* direction);
+void btlFormationGetEntryRotation(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffectParams* params, EffectVuVector* out);
 void func_002d1de0(RtQuat* rotation, const RwV3d* from, const RwV3d* to);
 
 /* Fade scale of an effect that follows a unit: the unit's reach, clamped to 0.8 .. 2.5. */
@@ -2733,12 +2739,12 @@ static inline f32 btlFormationEffectScale(const BtlUnit* unit)
  * compared with. Measured: u32 counter with `now` 8 edits, s32 counter without `now` 8, both 0. */
 /* Create or update the effect entries of a formation work. */
 // FUN_002BA3A0
-void func_002ba3a0(BtlFormationWork* work)
+void btlFormationUpdateEntryEffects(BtlFormationWork* work)
 {
     s32 counter;
     u32 now;
     u16 i;
-    u32* effect;
+    struct MdlEffectRoot** effect;
     u32 color;
     RwV3d sourceCenter;
     u32 flags;
@@ -2759,7 +2765,7 @@ void func_002ba3a0(BtlFormationWork* work)
     if (!(flags & 0x800) && (color & 0xff000000)) {
         counter = work->counter;
         if (counter == 0 || ((flags & 0x1000) && counter == work->state->blocks[1].duration) || (flags & 0x100)) {
-            geometry = func_002fc520(source);
+            geometry = btlBossGetAnimRecordBounds(source);
             if (geometry != NULL) {
                 work->offset.x = geometry->center[0];
                 work->offset.y = geometry->center[1];
@@ -2797,11 +2803,11 @@ void func_002ba3a0(BtlFormationWork* work)
             }
             if (*effect == 0) {
                 if ((work->state->flags & 4) && entry->kind != 0xfd) {
-                    *effect = entry->resource;
+                    *effect = entry->resource.effect;
                     created = 0;
                     entry->kind = 0xfd;
                 } else {
-                    *effect = func_00325920(entry->resource);
+                    *effect = func_00325920(entry->resource.effect);
                     created = 1;
                 }
                 fadeMode = work->list->fadeMode;
@@ -2819,7 +2825,7 @@ void func_002ba3a0(BtlFormationWork* work)
                             fadeScale = btlFormationEffectScale(work->target);
                             break;
                         }
-                        mdlEffectSetChildScales(*effect, fadeMode, fadeScale);
+                        mdlEffectSetChildScales(*effect, fadeScale);
                         break;
                     }
                 }
@@ -2830,10 +2836,10 @@ void func_002ba3a0(BtlFormationWork* work)
             if (entry->params.unk_06 == 0 || (!(work->argument5 & 0x1e) && work->random >= 0x32)) {
                 D_00696490[entry->params.type](work, source, &entry->params, &placement);
                 func_00325c10(*effect, &placement);
-                func_002ba0f0(work, source, &entry->params, &direction);
+                btlFormationGetEntryRotation(work, source, &entry->params, &direction);
                 func_00325d60(*effect, &direction);
                 mdlEffectApplyPackedColor(*effect, color);
-                func_003252a0(*effect);
+                FUN_003252a0(*effect);
             }
         }
         work->counter++;
@@ -2841,11 +2847,11 @@ void func_002ba3a0(BtlFormationWork* work)
 }
 /* Draw the effect entries of a formation work. */
 // FUN_002ba900
-void func_002ba900(BtlFormationWork* work)
+void btlFormationDrawEntries(BtlFormationWork* work)
 {
   u16 count;
   u16 savedState;
-  u32 *entries;
+  struct MdlEffectRoot **entries;
   s32 limit;
   if ((work->argument5 & 0x400) == 0) {
     entries = work->items;
@@ -2855,7 +2861,7 @@ void func_002ba900(BtlFormationWork* work)
       index = 0;
       limit = count;
       while (index < limit) {
-        if (*entries != 0) func_00325500(*entries);
+        if (*entries != 0) FUN_00325500(*entries);
         index++;
         entries++;
       }
@@ -2867,7 +2873,7 @@ void func_002ba900(BtlFormationWork* work)
       index = 0;
       limit = count;
       while (index < limit) {
-        if (*entries != 0) func_00325500(*entries);
+        if (*entries != 0) FUN_00325500(*entries);
         index++;
         entries++;
       }
@@ -2976,6 +2982,8 @@ void btlFormationInitPacket(void* workData)
 /* measured: propagation off keeps retail's order of loading the index argument before the
  * value argument. */
 #pragma opt_propagation off
+/* Update predicate of formation packet 0x301: waits until the formation is loaded, ends at once when the effect
+ * node's alpha is 0, and otherwise lets the node run until the formation's duration (or flag) passes. */
 // FUN_002bad60
 u32 btlFormationIsReady(void* workData)
 {
@@ -3075,8 +3083,9 @@ BtlPacket* btlFormationCreatePacket(BtlFormationState* formation, BtlUnit* sourc
 }
 
 #pragma opt_propagation reset
+// Provisional name: 'SelfEffect': the packet's formation work has source == target == the unit (btlFormationCreateWork(formation,0,unit,unit,flags)); the word is read from the work fields, no run decides it
 // FUN_002bb050
-void func_002bb050(void* workData)
+void btlFormationInitSelfEffectPacket(void* workData)
 {
     BtlFormationHoldWork* work = workData;
   work->elapsed = 0;
@@ -3087,8 +3096,9 @@ void func_002bb050(void* workData)
 }
 
 /* Update of the formation hold packet. */
+// Provisional name: 'SelfEffect': see btlFormationInitSelfEffectPacket (packet 0x302, source == target == unit)
 // FUN_002bb0b0
-u32 func_002bb0b0(void* workData)
+u32 btlFormationUpdateSelfEffectPacket(void* workData)
 {
     BtlFormationHoldWork* work = workData;
   BtlEffectNode* node;
@@ -3132,8 +3142,9 @@ u32 func_002bb0b0(void* workData)
   return 0;
 }
 
+// Provisional name: 'SelfEffect': see btlFormationInitSelfEffectPacket (packet 0x302, source == target == unit)
 // FUN_002bb290
-void func_002bb290(void* workData)
+void btlFormationDestroySelfEffectPacket(void* workData)
 {
     BtlFormationHoldWork* work = workData;
   btlEffectFreeEntry((u32)work->unit->effectPool,work->effect);
@@ -3142,16 +3153,17 @@ void func_002bb290(void* workData)
   return;
 }
 
+// Provisional name: 'SelfEffect': see btlFormationInitSelfEffectPacket (packet 0x302, source == target == unit)
 // FUN_002bb2f0
-BtlPacket* func_002bb2f0(BtlFormationState* formation, BtlUnit* unit, u32 duration, u64 waitUID, u16 flags)
+BtlPacket* btlFormationCreateSelfEffectPacket(BtlFormationState* formation, BtlUnit* unit, u32 duration, u64 waitUID, u16 flags)
 {
   BtlFormationHoldWork *work;
   BtlPacket* packet;
   packet = btlPacketCreate(0x302,0x28);
   packet->flags = packet->flags & 0xef;
-  packet->initFunc = func_002bb050;
-  packet->updateFunc = func_002bb0b0;
-  packet->destroyFunc = func_002bb290;
+  packet->initFunc = btlFormationInitSelfEffectPacket;
+  packet->updateFunc = btlFormationUpdateSelfEffectPacket;
+  packet->destroyFunc = btlFormationDestroySelfEffectPacket;
   work = (BtlFormationHoldWork*)packet->workData;
   work->formation = formation;
   work->unit = unit;

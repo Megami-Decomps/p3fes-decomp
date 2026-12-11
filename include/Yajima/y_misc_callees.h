@@ -34,7 +34,7 @@ void K_FldFrame_SetMovePoint(void *task, s32 index, const void *point);
 void K_FldFrame_SetMoverUpdateMode(KwlnTask* task, s32 mode);
 s32 K_FldFrame_GetMovePointCount(KwlnTask* task);
 
-KwlnTask* func_001d8d80(struct FldUnit* unit);
+KwlnTask* K_Encount_FindTaskOfUnit(struct FldUnit* unit);
 f32 func_00269c80(f32 value);
 f32 func_00269ca0(f32 value);
 void FUN_00269a10(void *, void *);
@@ -77,9 +77,9 @@ u32 Y_Misc_GetFieldUnitHp(char slot);
 /* Map cell helpers (y_misc.c): the dungeon cell anchor index of a cell, and the tile sprite of a party slot. */
 void Y_Misc_RevealSmapCells(KwlnTask *task, s32 slot, s8 column, s8 row);
 
-/* Encounter start between a player unit and an enemy row (func_001d8b00 creates the task, func_001d8e60 joins an existing one). */
-KwlnTask *func_001d8b00(KwlnTask *parent, struct FldUnit *pc, struct FldUnit *ec);
-u32 func_001d8e60(KwlnTask *owner, struct FldUnit *pc, struct FldUnit *ec);
+/* Encounter start between a player unit and an enemy row (K_Battle_CreateBattleTask creates the task, K_Encount_JoinBattleTask joins an existing one). */
+KwlnTask *K_Battle_CreateBattleTask(KwlnTask *parent, struct FldUnit *pc, struct FldUnit *ec);
+u32 K_Encount_JoinBattleTask(KwlnTask *owner, struct FldUnit *pc, struct FldUnit *ec);
 
 /* Field unit work (defined in y_misc.c and y_stparts.c). The slot is a K&R `char` parameter in the definitions, so
  * callers pass it as an int; Y_StParts_RequestEneEngageFollower stores its value byte signed. */

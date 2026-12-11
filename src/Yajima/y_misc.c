@@ -6571,8 +6571,8 @@ void Y_Misc_UpdateFollowerSoloBattleMode(KwlnTask *task)
             work->soloBattleState = 1;
             return;
         }
-        if (func_001d8d80(near) == 0) {
-            work->battleTask = func_001d8b00(task, work->body, near);
+        if (K_Encount_FindTaskOfUnit(near) == 0) {
+            work->battleTask = K_Battle_CreateBattleTask(task, work->body, near);
             work->soloBattleState = 3;
             FUN_00453490(near->thinkTask);
             if (near->enemyKind == FLDENEMY_KIND_REAPER) {
@@ -6590,8 +6590,8 @@ void Y_Misc_UpdateFollowerSoloBattleMode(KwlnTask *task)
             work->unk_121a = datGetLevel(gFldUnitsPc[work->unitIndex].charId);
             return;
         }
-        func_001d8e60(func_001d8d80(near), work->body, 0);
-        work->battleTask = func_001d8d80(near);
+        K_Encount_JoinBattleTask(K_Encount_FindTaskOfUnit(near), work->body, 0);
+        work->battleTask = K_Encount_FindTaskOfUnit(near);
         FUN_00453490(near->thinkTask);
         work->soloBattleState = 3;
         work->unk_121a = datGetLevel(gFldUnitsPc[work->unitIndex].charId);
@@ -6644,7 +6644,7 @@ void Y_Misc_UpdateFollowerSoloBattleMode(KwlnTask *task)
         }
         break;
     case 5:
-        battle = func_001d8d80(&gFldUnitsEc[work->unk_1219]);
+        battle = K_Encount_FindTaskOfUnit(&gFldUnitsEc[work->unk_1219]);
         work->battleTask = battle;
         if (battle != 0) {
             work->soloBattleState = 6;
@@ -6700,7 +6700,7 @@ void Y_Misc_UpdateFollowerSoloBattleMode(KwlnTask *task)
 /* True when the follower sees a foe it is allowed to engage. Nearest unit around the follower (K_FldEvent_FindNearestVisibleEnemy with
  * sightDist) in line of sight (FldEvent_HasLineOfSight with the follower's model, the unit's position and the
  * sight fov / distance); with the stance value 0 any such unit counts, otherwise only a unit already in a battle
- * (func_001d8d80). */
+ * (K_Encount_FindTaskOfUnit). */
 // FUN_00439F60
 u32 Y_Misc_FollowerSeesFoe(void *unused, char slot)
 {
@@ -6724,7 +6724,7 @@ u32 Y_Misc_FollowerSeesFoe(void *unused, char slot)
             if (FldEvent_HasLineOfSight(mdlGetMatrix(work->body->mdl),
                              &mdlGetMatrix(other->mdl)->pos, radius->sightFov,
                              radius->sightDist) == 1) {
-                if (func_001d8d80(other) != 0) {
+                if (K_Encount_FindTaskOfUnit(other) != 0) {
                     return 1;
                 }
             }

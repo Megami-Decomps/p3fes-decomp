@@ -94,7 +94,7 @@ typedef struct DatCalcRecipeRow
     u16 first;  // 0x02
     u16 second; // 0x04
 } DatCalcRecipeRow;
-extern DatCalcRecipeRow* gDatFusionSpellRecipes; // 007ce3fc. Not const, measured: a const pointee costs func_002e3d50 16 edit words
+extern DatCalcRecipeRow* gDatFusionSpellRecipes; // 007ce3fc. Not const, measured: a const pointee costs btlVoiceInitMixRaidPacket 16 edit words
 const DatCalcRecipeRow* datCalcGetFusionSpellRecipe(u16 skillId);
 u32 datCalcCanKnockDown(DatUnit* attacker, DatUnit* target, u16 skillId, u16 flags, u16 mode);
 u32 datCalcCheckKnockDown(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outcome, u16 hitKind, u32 options);

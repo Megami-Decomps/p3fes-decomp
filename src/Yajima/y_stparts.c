@@ -4542,25 +4542,25 @@ void Y_StParts_UpdateEneEngageMode(KwlnTask *task)
             work->battleTask = NULL;
         }
         if (K_FldEvent_IsUnitHero(&gFldUnitsPc[work->targetPc]) == 1) {
-            if (func_001d8d80(&gFldUnitsPc[work->targetPc]) == 0) {
+            if (K_Encount_FindTaskOfUnit(&gFldUnitsPc[work->targetPc]) == 0) {
                 gYEngagingEnemyRow = work->unitIndex;
                 gYEngagingTargetPc = work->targetPc;
                 work->engageState = 1;
                 Y_StParts_SetEnemiesPaused(1);
                 Y_Misc_SetFollowersPaused(1);
             }
-        } else if (func_001d8d80(&gFldUnitsPc[work->targetPc]) == 0) {
+        } else if (K_Encount_FindTaskOfUnit(&gFldUnitsPc[work->targetPc]) == 0) {
             if (datUnitIsGenusDefeated(gFldUnitsPc[work->targetPc].genusBase) == 1) {
                 Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_WANDER);
                 gUnitCtlState[work->unitIndex] = 0;
             } else {
-                work->battleTask = func_001d8b00(task, &gFldUnitsPc[work->targetPc], &gFldUnitsEc[work->unitIndex]);
+                work->battleTask = K_Battle_CreateBattleTask(task, &gFldUnitsPc[work->targetPc], &gFldUnitsEc[work->unitIndex]);
                 work->engageState = 1;
                 Y_Misc_RequestFollowerSoloBattle(work->targetPc, work->unitIndex);
             }
         } else {
-            func_001d8e60(func_001d8d80(&gFldUnitsPc[work->targetPc]), NULL, &gFldUnitsEc[work->unitIndex]);
-            work->battleTask = func_001d8d80(&gFldUnitsPc[work->targetPc]);
+            K_Encount_JoinBattleTask(K_Encount_FindTaskOfUnit(&gFldUnitsPc[work->targetPc]), NULL, &gFldUnitsEc[work->unitIndex]);
+            work->battleTask = K_Encount_FindTaskOfUnit(&gFldUnitsPc[work->targetPc]);
             work->engageState = 1;
         }
         break;
@@ -4584,7 +4584,7 @@ void Y_StParts_UpdateEneEngageMode(KwlnTask *task)
         if (work->battleTask != NULL) {
             work->battleTask = NULL;
         }
-        battle = func_001d8d80(&gFldUnitsPc[work->targetPc]);
+        battle = K_Encount_FindTaskOfUnit(&gFldUnitsPc[work->targetPc]);
         work->battleTask = battle;
         if (battle != NULL) {
             work->engageState = 3;

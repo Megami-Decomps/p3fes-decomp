@@ -254,7 +254,7 @@ unit. The pooled-literal evidence separates them:
 **Outcome (boundary-1).** The source files were named the wrong way round, not cut in the wrong place. `src/Battle/btlAIScript.c` held `0x2c2b20..0x2c5fc0` (62 functions, 66 uses of the
 `btlAICommand.c` literal) and `src/Battle/btlAICommand.c` held `0x2c6300..0x2d09d0` (219 functions, 218 of them AI script bindings that call `scrGetIntPara` / `scrSetIntReturnVal` / `scrGetUserData`,
 the way the three functions at `0x2d0a30`, `0x2d0ac0`, `0x2d0af0` do; those three use the `btlAIScript.c` literal and sat at the end of the other file). Merging the two files into one unit was tried:
-with the two typed-alias declarations of `btlAICommandNomalCheck` and `func_002c5fc0` unified, 283 of 284 functions match and `func_002c6300` (the first function of the second half) does not, which fits
+with the two typed-alias declarations of `btlAICommandNomalCheck` and `btlAICommandPickSkillOfElement` unified, 283 of 284 functions match and `btlAICommandPickItemOfElement` (the first function of the second half) does not, which fits
 the shared-literal span above: the second half and the `btlAIScript.c` literal are one TU, the first half (the `btlAICommand.c` literal) another. The files and their headers (`btlAICommand.h` held
 the second half's declarations, `btlAIScript.h` the first half's) were renamed with `git mv` so that each carries the name of the retail unit it holds, and the three `btlAIScript.c` functions moved to the end
 of the second half. Names are untouched: the second half's functions are still spelled `btlAICommand*` (`btlAICommandScriptQuery*`, `btlAICommandSideIdQuery*`), a naming follow-up.
@@ -304,7 +304,7 @@ unit's reach are a boundary**. After matching a function that reads a pooled flo
 `tools/tu_pools.py 0x2b6000 0x2b8000` finds one file-name literal (`"btlFormation.c"`, first user `0x2b7060`) and no shared literal across
 `0x2b6de0..0x2b7060`, so by section 1 the cut between `btlCamera.c` and `btlFormation.c` could sit anywhere in that gap. The inlining
 decides it: MWCC inlines only a callee whose definition is in the caller's translation unit, and retail expands `func_002b7000` (the occupancy
-store, a standalone function that `btlUnit.c` calls with `jal`) into `btlFormationPlaceUnits` (twice) and `func_002b77c0`, and `btlFormationFindEntryIndex` (the row
+store, a standalone function that `btlUnit.c` calls with `jal`) into `btlFormationPlaceUnits` (twice) and `btlFormationPlaceNewUnit`, and `btlFormationFindEntryIndex` (the row
 search) into `btlFormationSelectEnemyEntry`, while `btlFormationPlaceUnits` calls `btlFormationFindEntryIndex` with `jal`. Both callees were hand-expanded in `btlFormation.c` while
 their definitions sat in `btlCamera.c` (`slot & 0xffff` masks for the narrow parameter). `btlFormationCountEnemySizes`, `btlFormationFindEntryIndex` and `func_002b7000`
 moved to `src/Battle/btlFormation.c` (splat: `Battle/btlFormation` now starts at `0x1B6DE0`; prototypes moved from `btlCamera.h` to
@@ -317,8 +317,8 @@ statement-scoped `dont_inline`). `btlFormationSelectEnemyEntry` keeps one `stati
 
 ## 11. Measured: the duplicate float slots in `btlCamera.c` are interleaved, not a boundary
 
-`FUN_002a4c70` and `FUN_002b0280` both read pi/180 (`0x3C8EFA35`). Retail holds it in three slots of this unit's reach: `0x007CADD8` (read only by
-`btlCameraFrameAction`, `0x002A54F0`), `0x007CADF4` (`FUN_002b0280`) and `0x007CAE1C` (`FUN_002a4c70`). With the literal spelled in both,
+`FUN_002a4c70` and `btlCameraAttackLongBuildFrames` both read pi/180 (`0x3C8EFA35`). Retail holds it in three slots of this unit's reach: `0x007CADD8` (read only by
+`btlCameraFrameAction`, `0x002A54F0`), `0x007CADF4` (`btlCameraAttackLongBuildFrames`) and `0x007CAE1C` (`FUN_002a4c70`). With the literal spelled in both,
 `link_report` demoted both ("static section `.lit4__27`: its references imply different retail addresses"). Section 9 reads two slots of one value
 as a unit boundary, so every gp-relative float slot read by a function of this unit was listed (`lwc1 off($gp)`, `_gp` = `0x7D2CF0`) and grouped
 by the functions that share a copy:

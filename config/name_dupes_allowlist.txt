@@ -12,7 +12,7 @@
 include/Event/Fcl/fclMiscTypes.h FUN_00194b20 kwlnTaskCreate legacy declaration kept for the unit(s) that still spell it: fclFacility.c, mt_misc.c
 include/Event/mt_evtMiscTwinTypes.h FUN_00198590 kwlnGetMainCamera legacy declaration kept for the unit(s) that still spell it: mdlEffect.c
 include/Yajima/y_misc_callees.h FUN_00521250 memcpy legacy declaration kept for the unit(s) that still spell it: mt_misc.c, cri_adx.c, frFontRaster.c, frTagTable.c ...
-src/Battle/btlFormation.c func_002b8dc0 btlFormation002b8dc0 the real prototype of btlFormation002b8dc0 rejects the unit's call sites (1990: if ((work->flags & 1) != 0) { | not a struct/union/class)
+src/Battle/btlFormation.c btlFormationUpdateReformPacket btlFormation002b8dc0 the real prototype of btlFormation002b8dc0 rejects the unit's call sites (1990: if ((work->flags & 1) != 0) { | not a struct/union/class)
 src/Event/Fcl/fclBankManager.c FUN_00194b20 kwlnTaskCreate Fcl lane, pure renames only: the real prototype of kwlnTaskCreate rejects the unit's call sites (406: kwlnTaskCreate(0, DAT_006a3f60, 0x18bf, fclMiscUpdateMsgAssistTask, 0, 0); | illegal implicit co...)
 src/Event/Fcl/fclMisc.c FUN_0017d800 datGetScenarioMode Fcl lane, pure renames only: the unit declares datGetScenarioMode as `unsigned int ()`, the real prototype is `int ()`
 src/Event/Fcl/fclMisc.c FUN_00194b20 kwlnTaskCreate Fcl lane, pure renames only: the real prototype of kwlnTaskCreate rejects the unit's call sites (406: kwlnTaskCreate(0, DAT_006a3f60, 0x18bf, fclMiscUpdateMsgAssistTask, 0, 0); | illegal implicit co...)

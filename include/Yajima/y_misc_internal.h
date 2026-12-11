@@ -28,7 +28,7 @@ typedef enum FldPartySpread {
 
 typedef enum FldPartyCombat {
     FLD_PARTY_SEEK_COMBAT = 0,  /* Y_Misc_FollowerSeesFoe engages anything in sight when combatOrder is 0 */
-    FLD_PARTY_AVOID_COMBAT = 1  /* the sight test additionally requires func_001d8d80(other) */
+    FLD_PARTY_AVOID_COMBAT = 1  /* the sight test additionally requires K_Encount_FindTaskOfUnit(other) */
 } FldPartyCombat;
 
 /* The follower's mode (the byte at 0x01 of the follower's YUnitWork, `mode`): Y_Misc_UpdateNpcThinkProcTask switches on it, Y_Misc_SetFollowerMode (set mode)

@@ -276,7 +276,7 @@ void bcmEndCommandInput(void)
                     {
                         BtlUnit* target;
                         target = bpMiscFindUnitById(action->icon);
-                        func_002c0a50(target, action->selection);
+                        btlTargetSelectionSetTargetByUnitId(target, action->selection);
                     }
                     break;
             }
@@ -431,7 +431,7 @@ void bcmUpdate(void)
                     } else {
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
                     }
-                } else if ((FUN_002d1a70() != 0) && (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_TRIANGLE)) {
+                } else if ((btlTargetCanToggleRush() != 0) && (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_TRIANGLE)) {
                     work->flags |= BCM_FLAG_ALL_OUT_REQUESTED;
                     work->flags |= BCM_FLAG_COMMAND_DECIDED;
                 } else {
@@ -443,7 +443,7 @@ void bcmUpdate(void)
                         switch (work->commandMessageIndex) {
                         case BCM_WHEEL_ATTACK:
                             if (~commands & 0x20) {
-                                func_002bf850();
+                                btlEffectShowBlockedMessageAttack();
                             } else {
                                 bcmDestroyOwnedResourceCallback();
                                 printf("");
@@ -455,7 +455,7 @@ void bcmUpdate(void)
                                 if (work->flags & BCM_FLAG_NO_SKILL_USABLE) {
                                     bpRoot001fea10(battle->mesHandleIdx, 0xCF);
                                 } else {
-                                    func_002bf8b0();
+                                    btlEffectShowBlockedMessageSkill();
                                 }
                             } else {
                                 bcmDestroyOwnedResourceCallback();
@@ -468,7 +468,7 @@ void bcmUpdate(void)
                                 if (work->flags & BCM_FLAG_NO_ITEM_USABLE) {
                                     bpRoot001fea10(battle->mesHandleIdx, 0xD2);
                                 } else {
-                                    func_002bf8e0();
+                                    btlEffectShowBlockedMessageItem();
                                 }
                             } else {
                                 bcmDestroyOwnedResourceCallback();
@@ -497,7 +497,7 @@ void bcmUpdate(void)
                                 if (work->flags & BCM_FLAG_NO_PERSONA_SWITCH) {
                                     bpRoot001fea10(battle->mesHandleIdx, 0xD5);
                                 } else {
-                                    func_002bf910();
+                                    btlEffectShowBlockedMessagePersona();
                                 }
                             } else {
                                 bcmDestroyOwnedResourceCallback();
@@ -507,7 +507,7 @@ void bcmUpdate(void)
                             break;
                         case BCM_WHEEL_ESCAPE:
                             if (~commands & 0x10) {
-                                func_002bf880();
+                                btlEffectShowBlockedMessageEscape();
                             } else {
                                 bcmDestroyOwnedResourceCallback();
                                 printf("");
@@ -516,7 +516,7 @@ void bcmUpdate(void)
                             break;
                         case BCM_WHEEL_WAIT:
                             if (~commands & 0x40) {
-                                func_002bf940();
+                                btlEffectShowBlockedMessageWait();
                             } else {
                                 bcmDestroyOwnedResourceCallback();
                                 printf("");
@@ -821,10 +821,10 @@ void bcmUpdate(void)
                         FUN_002dbac0();
                         switch (btlGetEncountId()) {
                         case BTLENCOUNT_EMPRESS_EMPEROR:
-                            FUN_002db9f0(0x20, 0x88);
+                            btlSoundArmRecordRequest(0x20, 0x88);
                             break;
                         default:
-                            FUN_002db9f0(0x20, 0x87);
+                            btlSoundArmRecordRequest(0x20, 0x87);
                             break;
                         }
                         flags = work->flags;
@@ -2767,7 +2767,7 @@ void FUN_00204760(void)
 #pragma pop
 
 /* Write the tactics chosen in the Operation list back to the party members' AI tactic.
- * For every type-1 action row calls datSetAiTactic(id, value) (and func_002c0a50(unit, selection) when the tactic is
+ * For every type-1 action row calls datSetAiTactic(id, value) (and btlTargetSelectionSetTargetByUnitId(unit, selection) when the tactic is
  * 7, 'Assign Target'), then pendingDestroy |= 4 so bcmUpdate runs FUN_00204BE0 once the panel transition ends. */
 // FUN_00204AF0
 void FUN_00204AF0(void)
@@ -2787,7 +2787,7 @@ void FUN_00204AF0(void)
             datSetAiTactic(entry->id, entry->value);
             if (entry->value == AI_TACTIC_ASSIGN_TARGET)
             {
-                func_002c0a50(
+                btlTargetSelectionSetTargetByUnitId(
                     bpMiscFindUnitById(entry->icon),
                     entry->selection);
             }
@@ -3958,7 +3958,7 @@ void FUN_00207010(void)
 }
 /* Execute the highlighted entry of the Support list.
  * Switch on supportTypes[targetList.selected]: Analyze -> bseRequestSelection(1) (or a message window when flag
- * 0x4000), Request Help -> FUN_002db9f0 messages (0xbc/0xbd...), Oracle -> messages; stores the choice with
+ * 0x4000), Request Help -> btlSoundArmRecordRequest messages (0xbc/0xbd...), Oracle -> messages; stores the choice with
  * datSetAuxData. */
 // FUN_00207340
 void FUN_00207340(void)
@@ -4014,15 +4014,15 @@ void FUN_00207340(void)
             {
             case 1:
                 btlSoundStopRecord();
-                FUN_002db9f0(0x20, 0xbc);
+                btlSoundArmRecordRequest(0x20, 0xbc);
                 break;
             case 2:
                 btlSoundStopRecord();
-                FUN_002db9f0(0x20, 0xbd);
+                btlSoundArmRecordRequest(0x20, 0xbd);
                 break;
             case 3:
                 btlSoundStopRecord();
-                FUN_002db9f0(0x20, 0xbe);
+                btlSoundArmRecordRequest(0x20, 0xbe);
                 break;
             default:
                 K_ASSERT(0, 0x126e);
@@ -4053,7 +4053,7 @@ void FUN_00207340(void)
         else
         {
             btlSoundStopRecord();
-            FUN_002db9f0(0x20, 0xb8);
+            btlSoundArmRecordRequest(0x20, 0xb8);
             work->flags |= 0x10000;
             FUN_00206E40();
         }
@@ -4062,7 +4062,7 @@ void FUN_00207340(void)
         if (work->flags & 0x100000)
         {
             btlSoundStopRecord();
-            FUN_002db9f0(0x20, 0xb0);
+            btlSoundArmRecordRequest(0x20, 0xb0);
             FUN_00206E40();
         }
         else if (work->flags & 0x8000)
@@ -4085,7 +4085,7 @@ void FUN_00207340(void)
         else
         {
             btlSoundStopRecord();
-            FUN_002db9f0(0x20, 0xaf);
+            btlSoundArmRecordRequest(0x20, 0xaf);
             work->flags |= 0x8000;
             FUN_00206E40();
         }

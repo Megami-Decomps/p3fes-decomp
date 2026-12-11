@@ -8,7 +8,7 @@ struct BtlFormationState;
 BtlPacket* btlEffectCreateSkillNameMessagePacket(BtlUnit* unit, u16 id);
 BtlPacket* btlEffectCreateTextMessagePacket(BtlUnit* unit, u16 id);
 BtlPacket* btlEffectCreateCommandNameMessagePacket(BtlUnit* unit, u16 id);
-BtlPacket* func_002bb2f0(struct BtlFormationState* formation, BtlUnit* unit, u32 duration, u64 waitUID, u16 flags);
+BtlPacket* btlFormationCreateSelfEffectPacket(struct BtlFormationState* formation, BtlUnit* unit, u32 duration, u64 waitUID, u16 flags);
 BtlPacket* btlEffectCreateLoadPacket(void);
 BtlPacket* btlEffectCreateBattlePanelLoadPacket(void);
 BtlPacket* btlUnitCreateColorFadePacket(BtlUnit* unit, u32 targetColor, s16 startFrame, s16 duration, u8 mode, u8 flags);

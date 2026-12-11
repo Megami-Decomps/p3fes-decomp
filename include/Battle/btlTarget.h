@@ -17,7 +17,7 @@ typedef struct BtlTarget
     u16 targetedCount;              // 0x32
     u16 commandId;                  // 0x34. Current command in target mode (attack, skills, ...). See enum 'BtlCommandId'
     u16 specificId;                 // 0x36. Id depending on the current command: the skill id for the attack, skill and item commands (for the item command it is the skill of the item card, datCalcGetSkillCardSkillId(itemId); the item itself is in itemId)
-    u16 itemId;                     // 0x38. Item id of the item command (the menu stores selectedEntry + 0xfa1, the AI script its parameter); specificId then holds the item's skill. The action's record packet (FUN_002d8110) takes one of this item from the inventory
+    u16 itemId;                     // 0x38. Item id of the item command (the menu stores selectedEntry + 0xfa1, the AI script its parameter); specificId then holds the item's skill. The action's record packet (btlTargetUpdateCommandCostPacket) takes one of this item from the inventory
     u16 originalSpecificId;          // 0x3a
     u16 personaId;                  // 0x3c. Persona id for the persona command (the command result's value2; passed to btlUnitInitPersona)
     u16 summonIds[3];               // 0x3e. Unit ids the summon action creates, up to three, 0 ends the list (btlActionUpdateStateSummon)
@@ -26,7 +26,7 @@ typedef struct BtlTarget
     u16 rewardPersonaId;            // 0x48
     u8 rewardPersonaChance;         // 0x4a
     u8 unk_4b;
-    void* procedureTask;            // 0x4c. Task of the running action procedure
+    struct KwlnTask* procedureTask; // 0x4c. Task of the running action procedure
 } BtlTarget;
 
 typedef struct BtlTargetResult
@@ -106,50 +106,52 @@ u32 btlSkillIsPhysical(s16 skillId);
 u32 btlActionHasNoTargetClass(BtlAction* action);
 void btlTargetCalcActionResults(BtlAction* action);
 f32 btlTargetPointLineDistance(RwV2d* a, RwV2d* b, RwV2d* point, RwV2d* projected);
+struct RtQuat;
+f32 btlTargetQuatAngle(const struct RtQuat* left, const struct RtQuat* right);
 u16 btlTargetCountUnitsWithoutBadStatus(u16 mask, u32 badStatus);
-u32 FUN_002d4cc0(u16 index);
-u32 FUN_002d5c70(struct BtlUnit* unit);
+u32 btlCommandGetHitSpacing(u16 index);
+u32 btlTargetIsAnswerMetis(struct BtlUnit* unit);
 u32 btlActionAnyTargetResultHasDownStatus(BtlAction* action);
 u32 btlActionAnyTargetRepelled(BtlAction* action);
-s32 FUN_002d5fb0(BtlAction* action);
-u32 FUN_002d6090(BtlAction* action);
-s32 FUN_002d6130(BtlAction* action);
+s32 btlActionHealsOtherSameSide(BtlAction* action);
+u32 btlActionAnyTargetRevived(BtlAction* action);
+s32 btlActionDamagesUnblocked(BtlAction* action);
 u32 btlActionAnyTargetNullifiedAbsorbedOrRepelled(BtlAction* action);
 void btlTargetClearWork(void* work);
 void btlTargetStopRush(void);
-s32 FUN_002d1a70(void);
+s32 btlTargetCanToggleRush(void);
 u32 func_002d0b90(void);
 u32 func_002d0bd0(void);
 u32 func_002d0c10(void);
-u32 func_002d0c50(void);
+u32 btlScrCmdFirstEnemyHasBuff(void);
 u32 func_002d0c80(void);
-u32 func_002d0cb0(void);
-u32 func_002d0d00(void);
-u32 func_002d0d70(void);
-u32 func_002d0de0(void);
-u32 func_002d0ef0(void);
-u32 func_002d0f90(void);
-u32 func_002d1030(void);
+u32 btlScrCmdGetEncounterFlag20(void);
+u32 btlScrCmdSetCameraStateCommand(void);
+u32 btlScrCmdSetCameraStateAll(void);
+u32 btlScrCmdMoveCameraToPoints(void);
+u32 btlScrCmdSetCameraPointsFirst(void);
+u32 btlScrCmdSetCameraPointsSecond(void);
+u32 btlScrCmdMoveCameraToStoredPoints(void);
 u32 btlTargetScriptEnqueue(void);
 u32 btlTargetScriptEnqueueS32(void);
-u32 func_002d11d0(void);
-u32 func_002d1210(void);
+u32 btlScrCmdEnableRushToggle(void);
+u32 btlScrCmdDisableRushToggle(void);
 u32 func_002d1260(void);
 u32 func_002d12a0(void);
-s32 func_002d12e0(void);
+s32 btlScrCmdIsPlayingActionUnit(void);
 u32 btlTargetAIPickAction(void);
 s32 btlScrCmd_AI_RND(void);
-u32 func_002d14d0(void);
-u32 func_002d1510(void);
-void btlActionResolutionReset(void* first);
+u32 btlScrCmdGetScriptVar(void);
+u32 btlScrCmdSetScriptVar(void);
+void btlTargetResultReset(void* first);
 s32 btlTargetNearSegment(const f32* a, const f32* b, const f32* point, f32 tolerance);
 u32 btlActionAnyTargetResultHasStumble(BtlAction* action);
-u32 FUN_002d62d0(BtlAction* action);
+u32 btlActionTargetsMultipleOwnSide(BtlAction* action);
 f32 btlTargetSmoothStep(f32 value, f32* motion);
 u32 btlGetEncountId(void);
 s32 btlSkillPickRandomOracle(void);
 
 typedef struct BtlUnit BtlUnit;
-u32 FUN_002d5bf0(BtlUnit* unit);
+u32 btlTargetIsAnswerLeader(BtlUnit* unit);
 
 #endif

@@ -99,7 +99,7 @@ struct BtlPacket
     s16 preUpdateDelay;                       // 0x48
     s16 postUpdateDelay;                      // 0x4a
     s32 frameCount;                           // 0x4c. Updates since btlPacketRegister: btlPacketUpdate adds 1 per tick and hands the old value to the wait checks (BTLPACKET_WAIT_FRAME_REACHED)
-    s32 unk_50;                               // 0x50. Failed update count.
+    s32 elapsed;                              // 0x50. Failed update count.
     s32 unk_54;                               // 0x54
     u64 uid;                                  // 0x58
     u64 actionUID;                            // 0x60
@@ -116,7 +116,7 @@ struct BtlPacket
 BtlPacket* btlPacketFindFirstByActionUID(u64 actionUID, u64 mask);
 u32 btlPacketCount();
 u32 btlPacketCountById(u32 id);
-void btlPacket0027e4d0();
+void btlPacketRequestDestroyAutoDestroy();
 BtlPacket* btlPacketCreate(u32 id, s32 workDataSize);
 BtlPacket* btlPacketCreateCallbackPacket(BtlPacketUpdateFunc callback, void* data);
 BtlPacket* btlPacketCreatePostUpdatePacket(void);
@@ -126,6 +126,6 @@ void btlPacketUpdate(BtlPacket* packet);
 void btlPacketUpdateList(u8 type);
 // Retail teardown starts at each queue head and follows prev links.
 void btlPacketDestroyAll();
-void btlPacket0027edf0(void);
+void btlPacketInitNoop(void);
 
 #endif

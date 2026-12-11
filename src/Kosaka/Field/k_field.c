@@ -42,7 +42,7 @@ extern u32 gDungeonSequenceFlag;
 #include "rwEngineCalls.h"
 extern void func_00109e30();
 
-extern void func_001d8cb0(void);
+extern void K_Encount_ClearTasksAndFollowerState(void);
 static u32 sFieldScriptPhase; // 007ce24c. Script phase of the field root: states 3 / 5 / 8 / 11 / 15 of K_Field_UpdateRootTask write 0 / 3 / 1 / 2 / 1; read by K_Field_GetScriptPhase (script command 215)
 
 
@@ -734,7 +734,7 @@ KwlnTask* K_Field_CreateRootTask(KwlnTask* parentTask, u16 majorId, u16 minorId,
     RwMatrixOptimize(matrix, &tolerance);
     camera = kwlnGetMainCamera();
     RwFrameUpdateObjects(camera->object.object.parent);
-    func_001d8cb0();
+    K_Encount_ClearTasksAndFollowerState();
     sField.effectSoundTask = K_FldFrame_CreateEplDelayTask(fldRootTask);
     return fldRootTask;
 }

@@ -392,7 +392,7 @@ s32 adminiSeqCheckTest()
 void adminiSeqCallBtl(s32 isRestored, void* seqData)
 {
     btlStart((BtlStartInfo*)seqData);
-    btl0027d8b0();
+    btlSetOwnsStartInfoUnits();
 }
 
 // FUN_0027caa0

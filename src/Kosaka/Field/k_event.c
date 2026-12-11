@@ -842,9 +842,9 @@ ResrcModelNpc* K_FldEvent_FindInteractableNpc()
     return interactableNpc;
 }
 
-extern KwlnTask* func_001d8d80(FldUnit* unit);
-extern u32 func_001d8d50(KwlnTask* task);
-extern FldUnit* func_001d8d60(KwlnTask* task, s32 index);
+extern KwlnTask* K_Encount_FindTaskOfUnit(FldUnit* unit);
+extern u32 K_Encount_GetPartyCount(KwlnTask* task);
+extern FldUnit* K_Encount_GetPartyUnit(KwlnTask* task, s32 index);
 
 #pragma push
 #pragma opt_loop_invariants on /* measured: K_FldEvent_FillBtlStartInfo nd 21 -> 0 */
@@ -861,7 +861,7 @@ void K_FldEvent_FillBtlStartInfo(BtlStartInfo* info, FldUnit* leader)
     s32 inEncounter;
     FldUnit* candidate;
 
-    encounter = func_001d8d80(leader);
+    encounter = K_Encount_FindTaskOfUnit(leader);
     memset(info, 0, sizeof(BtlStartInfo));
     info->partyUnits[0] = (DatUnitPc*)gFldUnitsPc[0].genusBase;
     info->enmUnits = (DatUnitEc*)leader->genusBase;
@@ -877,9 +877,9 @@ void K_FldEvent_FillBtlStartInfo(BtlStartInfo* info, FldUnit* leader)
         inEncounter = 0;
         if (encounter != NULL)
         {
-            for (j = 0; j < func_001d8d50(encounter); j++)
+            for (j = 0; j < K_Encount_GetPartyCount(encounter); j++)
             {
-                if (func_001d8d60(encounter, j) == candidate)
+                if (K_Encount_GetPartyUnit(encounter, j) == candidate)
                 {
                     inEncounter = 1;
                     break;
@@ -2197,7 +2197,7 @@ swing:
                     if (kind == 3 || kind == 5) {
                         work->startInfo.openingFlags |= 2;
                     }
-                    if (func_001d8d80(work->target) != NULL) {
+                    if (K_Encount_FindTaskOfUnit(work->target) != NULL) {
                         work->startInfo.openingFlags |= 4;
                     }
                     if (K_FldEvent_WillEnemyEngage(work->target) == 0) {

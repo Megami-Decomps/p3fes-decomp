@@ -22,7 +22,7 @@
 
 
 /* Recovered battle-misc support prelude */
-extern void func_0029ee20(BtlUnit* unit);
+extern void btlMainUpdateUnitLight(BtlUnit* unit);
 
 
 
@@ -280,7 +280,7 @@ u32 btlPacketCountById(u32 id)
 }
 
 // FUN_0027e4d0
-void btlPacket0027e4d0()
+void btlPacketRequestDestroyAutoDestroy()
 {
     BtlPacketList* currList;
     BtlPacket* curr;
@@ -538,7 +538,7 @@ u64 btlPacketRegister(BtlPacket* packet, u8 type)
 {
     packet->uid = btlGetUID();
     packet->frameCount = 0;
-    packet->unk_50 = 0;
+    packet->elapsed = 0;
     packet->state = BTLPACKET_STATE_PRE_UPDATE_CONDITIONS;
     packet->type = type;
     packet->flags = packet->flags | BTLPACKET_FLAG_REGISTERED;
@@ -563,8 +563,9 @@ u64 btlPacketRegister(BtlPacket* packet, u8 type)
 
     return packet->uid;
 }
+// Provisional name: module word 'btlPacket': empty stub named by call position only
 // FUN_0027edf0
-void btlPacket0027edf0(void)
+void btlPacketInitNoop(void)
 {
 }
 
@@ -664,7 +665,7 @@ void btlPacketUpdate(BtlPacket* packet)
         }
         else
         {
-            packet->unk_50++;
+            packet->elapsed++;
             return;
         }
         /* fall through */
@@ -758,7 +759,7 @@ void btlPacketDestroyAll()
 }
 #pragma pop
 // FUN_0027f2e0
-u32 btlPacket0027f2e0()
+u32 btlPacketUpdatePostUpdatePacket()
 {
     return 1;
 }
@@ -790,7 +791,7 @@ BtlPacket* btlPacketCreatePostUpdatePacket(void)
     packet->flags |= BTLPACKET_FLAG_AUTO_DESTROY |
                       BTLPACKET_FLAG_10 |
                       BTLPACKET_FLAG_WAIT_TARGET;
-    packet->updateFunc = btlPacket0027f2e0;
+    packet->updateFunc = btlPacketUpdatePostUpdatePacket;
     return packet;
 }
 #pragma opt_loop_invariants off

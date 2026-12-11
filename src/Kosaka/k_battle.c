@@ -62,8 +62,12 @@ static inline s32 findFreeEncounterSlot(void)
     return -1;
 }
 
+/* Creates the field-side skirmish task "battle(kosaka)" (callbacks K_Encount_UpdateBattleTask /
+ * K_Encount_DestroyBattleTask) for one party unit and one enemy unit: allocates its work, files it in the first free
+ * gFldEncounterTasks slot (assert when none), sets a 0x78-frame duration and the reaper flag for the Reaper
+ * encounter. */
 // FUN_001d8b00
-KwlnTask* func_001d8b00(KwlnTask* parent, FldUnit* pc, FldUnit* ec)
+KwlnTask* K_Battle_CreateBattleTask(KwlnTask* parent, FldUnit* pc, FldUnit* ec)
 {
     KwlnTask* task;
     EncounterWork* work;
@@ -112,7 +116,7 @@ void K_Encount_SetPaused(u32 paused)
 }
 
 // FUN_001d8cb0
-void func_001d8cb0(void)
+void K_Encount_ClearTasksAndFollowerState(void)
 {
     memset(gFldEncounterTasks, 0, sizeof(KwlnTask*) * 3);
     Y_Misc_ResetFollowerAndSmapState();
@@ -132,13 +136,13 @@ void K_Encount_DestroyTasks(void)
 }
 
 // FUN_001d8d50
-u32 func_001d8d50(KwlnTask* task)
+u32 K_Encount_GetPartyCount(KwlnTask* task)
 {
     return ((EncounterWork*)task->workData)->pcCount;
 }
 
 // FUN_001d8d60
-FldUnit* func_001d8d60(KwlnTask* task, s32 index)
+FldUnit* K_Encount_GetPartyUnit(KwlnTask* task, s32 index)
 {
     EncounterWork* work;
 
@@ -146,8 +150,10 @@ FldUnit* func_001d8d60(KwlnTask* task, s32 index)
     return work->pc[index];
 }
 
+/* Returns the skirmish task whose party or enemy list contains the field unit, or NULL (also for a NULL unit); used
+ * as 'is this unit in a skirmish' by the follower/enemy think code. */
 // FUN_001d8d80
-KwlnTask* func_001d8d80(FldUnit* unit)
+KwlnTask* K_Encount_FindTaskOfUnit(FldUnit* unit)
 {
     KwlnTask** tasks;
     s32 i;
@@ -201,8 +207,9 @@ KwlnTask* func_001d8d80(FldUnit* unit)
 
 // Retail offsets 0x00-0x4a8 reconstruct unit registration, facing rotation,
 // field updates, and active-count aggregation; 1196 of 1200 bytes are implemented.
+// Provisional name: 'Join': the body appends party/enemy units to an existing skirmish task but never ran; the role of the owner task is read from callers only
 // FUN_001d8e60
-u32 func_001d8e60(KwlnTask* owner, FldUnit* pc, FldUnit* ec)
+u32 K_Encount_JoinBattleTask(KwlnTask* owner, FldUnit* pc, FldUnit* ec)
 {
     EncounterWork* work;
     RwV3d delta;
@@ -368,10 +375,10 @@ s32 K_Encount_ListPartyBelow30PercentHp(EncounterRecord* record)
 #pragma pop
 
 #pragma push
-#pragma opt_loop_invariants on /* measured: func_001d94d0 0 edits with opt_loop_invariants on, 25 without (the element address is formed first and the member offset added to it) */
+#pragma opt_loop_invariants on /* measured: K_Encount_ListPoisonedPartyAbove30PercentHp 0 edits with opt_loop_invariants on, 25 without (the element address is formed first and the member offset added to it) */
 // FUN_001d94d0
 /* Lists the active party members with status bit 0x80 set that still have at least 30% of their hit points. */
-s32 func_001d94d0(EncounterRecord* record)
+s32 K_Encount_ListPoisonedPartyAbove30PercentHp(EncounterRecord* record)
 {
     s32 i;
     s32 found;

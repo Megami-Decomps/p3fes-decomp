@@ -57,7 +57,7 @@ typedef struct BtlSkillData
 {
     u8 flags;       // 0x00 bit 1: physical (the user swings its weapon and moves to the target), bit 3: usable in battle, bit 5: ...
     u8 flags2;      // 0x01
-    u8 unk_02;      // 0x02. 1: a movement command (btlCommandIsMovement)
+    u8 damageClass; // 0x02. 1: a movement command (btlCommandIsMovement)
     u8 costType;    // 0x03. 1 = costs HP, 2 = costs SP
     u16 costRate;   // 0x04 percent of max HP/SP, or the flat cost when bit 4 of flags is clear
     u16 costBase;   // 0x06 flat amount added to the percentage

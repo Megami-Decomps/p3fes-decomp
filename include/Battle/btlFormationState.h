@@ -3,6 +3,7 @@
 
 #include "Utils.h"
 
+struct MdlEffectRoot;
 // Placement dispatch at 0x00696490. Trace slots 5 and 6 to learn their placement roles;
 // the entry update groups 6 with the unit-following modes.
 typedef enum
@@ -33,7 +34,11 @@ typedef struct BtlFormationEffectParams BtlFormationEffectParams;
 struct BtlFormationResourceEntry {
     u8 kind;                    /* FE absent, FF reference, FD non-owning */
     u8 pad01[3];
-    u32 resource;              /* file-relative offset, then an effect pointer */
+    union { /* tagged: kind */
+        u32 offset;                   /* file-relative offset of the effect data in the formation record, until btlFormationCopyRecord resolves it */
+        u32 reference;                /* kind FF: block << 5 | entry of the entry whose effect tree is cloned */
+        struct MdlEffectRoot* effect; /* the effect tree btlFormationCopyRecord built from either */
+    } resource;
     BtlFormationEffectParams params; /* 0x08 */
 };
 typedef struct BtlFormationResourceEntry BtlFormationResourceEntry;
@@ -67,7 +72,7 @@ typedef char BtlFormationListSizeCheck[(sizeof(BtlFormationList) == 0x314) ? 1 :
  * (2: effects instantiated, 8: reload on the first extra reference), the reference count and the
  * address of the file the blocks were copied from. */
 typedef struct BtlFormationState {
-  union {
+  union { /* tagged: flags */
     BtlFormationResourceBlock blocks[2];  // 0x00
     struct {
       u8 unk_00[8];

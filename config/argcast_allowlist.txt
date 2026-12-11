@@ -4,9 +4,7 @@
 # parameter, the local, the field or the callee so that the cast is not needed. Never grandfathered; a line whose cast is gone fails the gate and the
 # list may only shrink.
 #     file | FUN address or inline:file:name | cast expression as written | reason
-src/Battle/btlAIScript.c | 002c6e30 | return (BtlAiWeightedCommand*)&DAT_007cc740 | removing the cast: illegal implicit conversion from 'unsigned char *' to 'struct BtlAiWeightedCommand *'
-src/Battle/btlAIScript.c | 002cd4e0 | (int)destination | removing the cast: illegal implicit conversion from 'struct BtlTargetSelection *' to 'int'
-src/Battle/btlAIScript.c | 002cd4e0 | (int)source | removing the cast: illegal implicit conversion from 'struct BtlTargetSelection *' to 'int'
+src/Battle/btlAIScript.c | 002c6e30 | return (BtlAiWeightedCommand*)&gBtlAiDefaultCommand | removing the cast: illegal implicit conversion from 'unsigned char *' to 'struct BtlAiWeightedCommand *'
 src/Battle/btlAIScript.c | 002ce170 | (u32)target | removing the cast: illegal implicit conversion from 'struct BtlAction *' to 'unsigned int'
 src/Battle/btlAIScript.c | 002ce170 | (u32)unit | removing the cast: illegal implicit conversion from 'struct BtlAction *' to 'unsigned int'
 src/Battle/btlAIScript.c | 002cf7e0 | (u32)target | removing the cast: illegal implicit conversion from 'struct BtlAction *' to 'unsigned int'
@@ -18,7 +16,6 @@ src/Battle/btlCamera.c | 002a3ba0 | (f32*)&frames.end | removing the cast: illeg
 src/Battle/btlCamera.c | 002a3ba0 | (f32*)&frames.start | removing the cast: illegal implicit conversion from 'struct BtlCameraKeyFrame *' to 'float *'
 src/Battle/btlCamera.c | 002a4690 | (RwMatrix*)matrix | removing the cast: illegal implicit conversion from 'unsigned char[64]' to 'struct RwMatrixTag *'
 src/Battle/btlCamera.c | 002a4690 | (const RwMatrix*)matrix | removing the cast: illegal implicit conversion from 'unsigned char[64]' to 'const struct RwMatrixTag *'
-src/Battle/btlCamera.c | 002a7830 | (int)camera | removing the cast: illegal implicit conversion from 'struct BtlCamera *' to 'int'
 src/Battle/btlCamera.c | 002a8d20 | (BtlCameraKeyFrame*)(work+7) | removing the cast: illegal implicit conversion from 'float[14]' to 'struct BtlCameraKeyFrame *'
 src/Battle/btlCamera.c | 002a8d20 | (BtlCameraKeyFrame*)work | removing the cast: illegal implicit conversion from 'float[14]' to 'struct BtlCameraKeyFrame *'
 src/Battle/btlCamera.c | 002ac6e0 | (const RwV3d*)camera->unkData7 | removing the cast: illegal implicit conversion from 'unsigned char[4]' to 'const struct RwV3d *'
@@ -26,7 +23,6 @@ src/Battle/btlCamera.c | 002ae260 | (BtlCameraKeyFrame*)&work.eye | removing the
 src/Battle/btlCamera.c | 002ae260 | (BtlCameraKeyFrame*)&work.position | removing the cast: illegal implicit conversion from 'struct RwV3d *' to 'struct BtlCameraKeyFrame *'
 src/Battle/btlCamera.c | 002ae4d0 | (BtlCameraKeyFrame*)&work.eye | removing the cast: illegal implicit conversion from 'struct RwV3d *' to 'struct BtlCameraKeyFrame *'
 src/Battle/btlCamera.c | 002ae4d0 | (BtlCameraKeyFrame*)&work.position | removing the cast: illegal implicit conversion from 'struct RwV3d *' to 'struct BtlCameraKeyFrame *'
-src/Battle/btlCamera.c | 002b0280 | (int)camera | removing the cast: illegal implicit conversion from 'struct BtlCamera *' to 'int'
 src/Battle/btlCamera.c | 002b32c0 | (BtlCameraCurveFrame*)scratch.second | removing the cast: illegal implicit conversion from 'unsigned char[36]' to 'struct BtlCameraCurveFrame *'
 src/Battle/btlCamera.c | 002b32c0 | (BtlCameraKeyFrame*)scratch.second | removing the cast: illegal implicit conversion from 'unsigned char[36]' to 'struct BtlCameraKeyFrame *'
 src/Battle/btlCamera.c | 002b3340 | (RwV3d*)&scratch.diff.x | removing the cast: illegal implicit conversion from 'float *' to 'struct RwV3d *'
@@ -66,8 +62,6 @@ src/Battle/btlEffect.c | 002bb9c0 | (BtlFormationWork*)((BtlEffectNode*)(entry))
 src/Battle/btlEffect.c | 002bbac0 | (BtlFormationWork*)((BtlEffectNode*)(entry))->formation | removing the cast: illegal implicit conversion from 'unsigned char *' to 'struct BtlFormationWork *'
 src/Battle/btlEffect.c | 002bbd00 | (u16*)node | removing the cast: illegal implicit conversion from 'struct BtlEffectNode *' to 'unsigned short *'
 src/Battle/btlEffect.c | 002bbe00 | (BtlFormationWork*)node->formation | removing the cast: illegal implicit conversion from 'unsigned char *' to 'struct BtlFormationWork *'
-src/Battle/btlEffect.c | 002bc890 | return (BtlPacket*)packet | removing the cast: illegal implicit conversion from 'int' to 'struct BtlPacket *'
-src/Battle/btlFormation.c | 002b90d0 | (u32)((const u8*)source+entry->resource) | removing the cast: illegal implicit conversion from 'const unsigned char *' to 'unsigned int'
 src/Battle/btlFormation.c | 002b93e0 | return (u32)work | removing the cast: illegal implicit conversion from 'struct BtlFormationWork *' to 'unsigned int'
 src/Battle/btlFormation.c | 002bb050 | (u32)work->unit->effectPool | removing the cast: illegal implicit conversion from 'struct BtlEffectPool *' to 'int'
 src/Battle/btlFormation.c | 002bb290 | (u32)work->unit->effectPool | removing the cast: illegal implicit conversion from 'struct BtlEffectPool *' to 'int'

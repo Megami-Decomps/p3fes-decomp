@@ -53,7 +53,7 @@ Battle* gBtl;                 // 007ce3ec. NULL when not in a battle
 
 u32 btlDestroy();
 void btlMain0029dfb0(void);
-void btlMain0029e370(void);
+void btlMainDestroyScene(void);
 void btlUnitReleaseAll(void);
 void btlEffectReleaseAllNodes(void);
 void btlReleaseSoundBank(void);
@@ -89,7 +89,7 @@ extern BtlFatigueRange* DAT_007ce490;
 extern u32 btlLoadResourceDesc(const BtlResDesc* descriptor, u32 synchronous);
 extern void btlInitAnswerPlayerRecord(void);
 extern void* btlUpdateTableReloadTask(KwlnTask* task);
-extern void func_002b6490(void);
+extern void btlCameraRestoreSeqTable(void);
 extern void btlEffectLoadShadowFormations(void);
 extern void btlVoiceLoadAfs(void);
 extern void datPersonaNoOp(void);
@@ -133,13 +133,13 @@ void* btlUpdateTask(KwlnTask* btlTask)
         btlPacketUpdateList(BTLPACKET_TYPE_0);
         btlMainUpdateState();
         btlActionUpdateAll();
-        btlOrder0029ae40();
+        btlOrderUpdate();
         btlMainUpdateSceneLights();
         btlUnitUpdateAll();
         btlSoundUpdateRecords();
-        btlFormation002bf990();
+        btlEffectUpdateNoop();
         btlCameraMain();
-        btlVoice002e2f20();
+        btlVoiceUpdateNoop();
         btlSoundUpdate();
         btlPacketUpdateList(BTLPACKET_TYPE_1);
     }
@@ -182,7 +182,7 @@ void* btlUpdateDraw2DTask(KwlnTask* btlDraw2DTask)
     kwlnSetDrawLayer(MDL_EFFECT_LAYER_2D);
     btlPacketUpdateList(BTLPACKET_TYPE_2D);
     btlMainDrawColorOverlay();
-    btlFormation002bf9a0();
+    btlEffectDrawNoop();
 
     return KWLNTASK_CONTINUE;
 }
@@ -203,7 +203,7 @@ void btlStop()
 }
 
 // FUN_0027CE50
-void func_0027ce50(void)
+void btlClearDatFlagBlock(void)
 {
     s32 i;
 
@@ -241,15 +241,15 @@ void btlCreate()
     }
 
     btlTargetResetRouteSearch();
-    btlPacket0027edf0();
+    btlPacketInitNoop();
     btlCameraInit();
     btlSoundReset();
     btlVoiceInit();
-    btlFormation002bb760();
+    btlEffectCreateNoop();
     btlOrderInit();
     btlMainSetStateNon();
     btlEfficacyReset();
-    btlFormation002bf970();
+    btlEffectInitNoop();
     datSetFlag(FLG_HIDE_DATE_HUD, true);
 
     gBtl->flags |= 0x481077c;
@@ -269,14 +269,14 @@ u32 btlDestroy()
 
     btlActionDestroyAll();
     btlUnitReleaseAll();
-    btlMain0029e370();
+    btlMainDestroyScene();
     btlMain0029dfb0();
     btlEffectReleaseAllNodes();
     btlVoiceFreePlaybackBuffers();
     func_002dcd20();
     btlCameraFreeCurveSpline();
     btlReleaseSoundBank();
-    func_002bf980();
+    btlEffectDestroyNoop();
     btlBossReleasePak();
     btlPacketDestroyAll();
     itfMesMngDestroyHandle(gBtl->mesHandleIdx);
@@ -413,7 +413,7 @@ u32 btlCheckBattleEnd(void)
     deadCount = 0;
     heroAlive = 1;
 
-    if (func_002bfc90() == 0)
+    if (btlTimeLimitGetSeconds() == 0)
     {
         gBtl->endMode = 2;
         return true;
@@ -459,7 +459,7 @@ u32 btlCheckBattleEnd(void)
         return true;
     }
 
-    if (FUN_002fd660() != 0)
+    if (btlBossCheckDefeat() != 0)
     {
         gBtl->endMode = 1;
         return true;
@@ -480,7 +480,7 @@ u32 btlCanReviveOnDefeat(void)
     {
         return false;
     }
-    if (func_002bfc90() == 0)
+    if (btlTimeLimitGetSeconds() == 0)
     {
         return false;
     }
@@ -603,7 +603,7 @@ KwlnTask* btlGetTask()
     return NULL;
 }
 // FUN_0027d8b0
-void btl0027d8b0()
+void btlSetOwnsStartInfoUnits()
 {
     gBtl->flags |= BTL_FLAG_UNK8000;
 }
@@ -837,7 +837,7 @@ void btlInitAnswerPlayerRecord(void)
 
         memcpy(&gBtlPartyActorRecords[9], &gBtlPartyActorRecords[0], sizeof(BtlPartyActorRecord));
         memcpy(gBtlPartyAttackTimings[7], gBtlWeaponAttackTimings[5], sizeof(*gBtlPartyAttackTimings));
-        func_002b6490();
+        btlCameraRestoreSeqTable();
 
         for (i = 0; i < 0x17; i++)
         {
@@ -898,7 +898,7 @@ KwlnTask* btlCreateTableReloadTask(KwlnTask* parent)
 }
 
 // FUN_0027E2C0
-KwlnTask* func_0027e2c0(KwlnTask* parent)
+KwlnTask* btlCreateAnswerTableReloadTask(KwlnTask* parent)
 {
     gBtlResPoolUsed = 0;
     gBtlResCdvd = NULL;

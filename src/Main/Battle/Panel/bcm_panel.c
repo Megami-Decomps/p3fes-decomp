@@ -93,7 +93,7 @@ void func_0021f150(u32 selection)
     texture = bpResGetTexture(0);
     K_ASSERT((~panel->flags) & 1, 0x103);
     panel->flags &= ~0x10;
-    if (FUN_002d1a70() == 0)
+    if (btlTargetCanToggleRush() == 0)
     {
         panel->flags |= 0x10;
     }

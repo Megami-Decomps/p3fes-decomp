@@ -1736,7 +1736,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
         }
         break;
     case BTL_SKILL_EFFECT_HEAL_FORMULA:
-        switch (gBtlSkillTable[skillId].unk_02)
+        switch (gBtlSkillTable[skillId].damageClass)
         {
         case BTL_SKILL_DAMAGE_PHYSICAL:
             healing = datScriptRunFormula(1, source, target, skillId, channel);
@@ -1792,7 +1792,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
     case BTL_SKILL_EFFECT_DAMAGE_FORMULA:
     case BTL_SKILL_EFFECT_DRAIN_FORMULA:
     case BTL_SKILL_EFFECT_DAMAGE_SPLIT:
-        switch (gBtlSkillTable[skillId].unk_02)
+        switch (gBtlSkillTable[skillId].damageClass)
         {
         case BTL_SKILL_DAMAGE_PHYSICAL:
             damage = datScriptRunFormula(1, source, target, skillId, channel);
@@ -1855,7 +1855,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
     if (fixed == 0 && damage > 0 && !(options & 1))
     {
         rawElement = datCalcGetSkillAttribute(source, skillId);
-        switch (gBtlSkillTable[skillId].unk_02)
+        switch (gBtlSkillTable[skillId].damageClass)
         {
         case BTL_SKILL_DAMAGE_PHYSICAL:
             attack = datCalcGetBuffMultiplier(source, 0, skillId);
@@ -1966,7 +1966,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
         }
         if (!datCalcIsWeaponSkill(skillId))
         {
-            switch (gBtlSkillTable[skillId].unk_02)
+            switch (gBtlSkillTable[skillId].damageClass)
             {
             case BTL_SKILL_DAMAGE_PHYSICAL:
                 if (datCalcHasSkill(source, SKILL_PHYS_SKILL_UP))
@@ -4614,7 +4614,7 @@ s32 datCalcRollHitKind(DatUnit* source, DatUnit* target, u16 skillId, u16 outcom
         return 1;
     }
     affinity = datCalcGetUnitElementAffinity(target, element);
-    if (!(mask & ELEMENT_MASK_PHYSICAL) && (!(mask & ELEMENT_BIT(ELEMENT_ALMIGHTY)) || gBtlSkillTable[skillId].unk_02 != BTL_SKILL_DAMAGE_PHYSICAL))
+    if (!(mask & ELEMENT_MASK_PHYSICAL) && (!(mask & ELEMENT_BIT(ELEMENT_ALMIGHTY)) || gBtlSkillTable[skillId].damageClass != BTL_SKILL_DAMAGE_PHYSICAL))
     {
         if (affinity & AFFINITY_WEAK)
         {
@@ -4642,7 +4642,7 @@ s32 datCalcRollHitKind(DatUnit* source, DatUnit* target, u16 skillId, u16 outcom
         bonus = 100;
         threshold = 100;
     }
-    switch (gBtlSkillTable[skillId].unk_02)
+    switch (gBtlSkillTable[skillId].damageClass)
     {
     case BTL_SKILL_DAMAGE_PHYSICAL:
         if (bonus == 0)

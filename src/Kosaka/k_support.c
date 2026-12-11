@@ -224,7 +224,7 @@ void* K_Support_UpdateSupporterProcTask(KwlnTask* task)
                 work->state = 3;
             }
             slot = PeriodicFindFreeSlot(work);
-            if (func_001d94d0(&work->records[slot]) != 0)
+            if (K_Encount_ListPoisonedPartyAbove30PercentHp(&work->records[slot]) != 0)
             {
                 work->scriptTask[slot] = scrCreateTaskFromHeader(10, gFldFukaScript, 5);
                 scrSetUserData(work->scriptTask[slot], &work->records[slot]);

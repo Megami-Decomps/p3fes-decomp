@@ -128,7 +128,7 @@ extern u8 gBtlAiCandidateRankWeights[];
 
 
 
-/* W322 probe: func_002ba0f0 with opt_common_subs off improved normalized_diff 389 -> 372 (object 680/688). */
+/* W322 probe: btlFormationGetEntryRotation with opt_common_subs off improved normalized_diff 389 -> 372 (object 680/688). */
 
 
 
@@ -192,25 +192,25 @@ static inline f32 btlEffectAddFloatFirst(f32 left, f32 right)
 }
 
 #pragma opt_lifetimes off
-/* Removing this loses FUN_002bde10 (MATCH nd0 -> MISMATCH nd119) - measured W161. */
+/* Removing this loses btlEffectListMenuCollectSkills (MATCH nd0 -> MISMATCH nd119) - measured W161. */
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 #pragma opt_lifetimes off
 #pragma opt_loop_invariants off
 
 /* W416 triage: retail offset 0x240 has a 0x10 extension pair already present at ours 0x230; layout-only, no width edit retained. */
-/* W322 probe: func_002bdfb0 with opt_loop_invariants on improved normalized_diff 431 -> 373 (object 796/816). */
+/* W322 probe: btlEffectListMenuHandleInput with opt_loop_invariants on improved normalized_diff 431 -> 373 (object 796/816). */
 #pragma opt_loop_invariants on
-/* W357 measured func_002bdfb0: opt_lifetimes on stacked with existing opt_loop_invariants on, nd373/796B -> nd360/796B; window 816B. */
+/* W357 measured btlEffectListMenuHandleInput: opt_lifetimes on stacked with existing opt_loop_invariants on, nd373/796B -> nd360/796B; window 816B. */
 #pragma opt_lifetimes on
 #pragma opt_lifetimes off
 #pragma opt_loop_invariants off
 
 /* W416 triage: retail offsets 0xD0/0xD4 and ours 0xC8/0xCC use the same 0x10 extension; s16-parameter probe nd272/object500 exceeded the 496-byte window (single-parameter nd343/object496), reverted. */
-/* W357 measured func_002be390: opt_propagation off nd299/492B -> nd298/492B; window 496B. */
+/* W357 measured btlEffectListMenuRootOnDraw: opt_propagation off nd299/492B -> nd298/492B; window 496B. */
 #pragma opt_propagation off
 #pragma opt_propagation on
-/* W357 measured func_002be720: opt_propagation off nd415/684B -> nd402/684B; window 688B. */
+/* W357 measured btlEffectListMenuSkillOnDraw: opt_propagation off nd415/684B -> nd402/684B; window 688B. */
 #pragma opt_propagation off
 #pragma opt_propagation reset
 
@@ -220,9 +220,9 @@ static inline f32 btlEffectAddFloatFirst(f32 left, f32 right)
 /* Candidate list of the target selection (P3 layout): entry pointers, then counters. */
 /* NONMATCHING (nd 327): retail reaches one shared store block from two places with fewer live values (frame 0xb0, 172
  * instructions); the selected-flag form needs frame 0xc0 and 180 instructions. */
-/* W322 probe: func_002c0070 with opt_loop_invariants on improved normalized_diff 1574 -> 1570 (object 1988/2064). */
+/* W322 probe: btlTargetSelectionStepWithDpad with opt_loop_invariants on improved normalized_diff 1574 -> 1570 (object 1988/2064). */
 #pragma opt_loop_invariants on
-/* W357 measured func_002c0070: opt_lifetimes on stacked with existing opt_loop_invariants on, nd1570/1988B -> nd1565/1988B; window 2064B. */
+/* W357 measured btlTargetSelectionStepWithDpad: opt_lifetimes on stacked with existing opt_loop_invariants on, nd1570/1988B -> nd1565/1988B; window 2064B. */
 #pragma opt_lifetimes on
 /* BtlCore2 W419 negative: absolute aliases for c0070 DAT_007e095{2,4,8,a} worsened nd1565->1604 and grew 1988->2028B (window2064); per-symbol probes also worsened nd1577-1588. */
 #pragma opt_lifetimes off
@@ -234,7 +234,7 @@ static inline f32 btlEffectAddFloatFirst(f32 left, f32 right)
 
 #pragma opt_loop_invariants off
 
-/* W357 measured func_002c0ac0: opt_lifetimes on nd574/824B -> nd572/824B; window 880B. */
+/* W357 measured btlTargetSelectionChooseDefault: opt_lifetimes on nd574/824B -> nd572/824B; window 880B. */
 #pragma opt_lifetimes on
 #pragma opt_lifetimes off
 
@@ -407,6 +407,8 @@ s32 btlCond_ENWEAK_DW_PAI(BtlAction* action, u32 value)
 }
 #pragma pop
 
+/* AI condition MYATTRSKIL: true when the unit's weapon attack or any usable skill has the attribute `option` (checks
+ * the weapon attribute first, then each skill the unit can use). */
 // FUN_002C2D00
 u32 btlCond_MYATTRSKIL(BtlAction* action, u32 option)
 {
@@ -637,6 +639,10 @@ u32 btlCond_MYHOJO(BtlAction* action, u32 selector)
   return datCalcHasBuffStates(action->unit->datUnit) != 0;
 }
 
+/* Gathers the candidate targets of an AI pick into action->selection: bit 0x20 of `options` collects every unit of
+ * side 2, otherwise the targets of the current skill (btlTargetSelectionCollectForSkill); each candidate is then
+ * filtered by `predicate`, `excludedFlags` and the other option bits; returns 1 when at least one candidate is left,
+ * `rejectedResult` otherwise. */
 // FUN_002C3430
 u32 btlAICommandSelectCandidates(BtlAction *action, u32 selector, u32 excludedFlags, u16 options, int rejectedResult,
     FormationPredicate predicate)
@@ -684,7 +690,7 @@ u32 btlAICommandSelectCandidates(BtlAction *action, u32 selector, u32 excludedFl
                   (requireActive == 0 || unit->genus != UNIT_GENUS_EC ||
                    btlAnalyzeIsElementKnown(candidate, (s16)selector) != 0 ||
                    datIsCharIdBitSet(unit->charId) != 0) &&
-                  (requireOrder == 0 || func_002c5030(action, candidate, 0, 0) >= 0))) &&
+                  (requireOrder == 0 || btlAICommandPickAttackSkill(action, candidate, 0, 0) >= 0))) &&
                 datCalcChkBadStatus(unit->datUnit, excludedFlags) == 0 &&
                 predicate(candidate, selector) != rejectedResult) {
                 candidates[candidateCount] = candidate;
@@ -1186,11 +1192,15 @@ u32 btlAICommandPickNotHojo(BtlAction *action, u32 selector)
     return btlAICommandSelectCandidates(action, selector, 0, 0, 1, btlCond_MYHOJO);
 }
 
-/* W322 probe: func_002c48a0 with opt_loop_invariants on improved normalized_diff 206 -> 48 (object 484/496). */
-/* BtlCore2 W419 negative: swapping the bestSkill/bestScore declarations worsened func_002c48a0 nd39->42 (484/496B); retain baseline. */
+/* W322 probe: btlAICommandPickSkillClosestToKill with opt_loop_invariants on improved normalized_diff 206 -> 48 (object 484/496). */
+/* BtlCore2 W419 negative: swapping the bestSkill/bestScore declarations worsened btlAICommandPickSkillClosestToKill nd39->42 (484/496B); retain baseline. */
 #pragma opt_loop_invariants on
+/* From a list of skill ids returns the one whose simulated damage (datCalcCalcDamage on the target) comes closest to
+ * finishing the target without wasted overkill: lethal skills beat non-lethal ones and the smallest overkill wins,
+ * otherwise the smallest remaining HP; skills are filtered by BtlSkillData.kind (kindFilter 0 keeps kind 1, 1 keeps
+ * kind 0, anything else keeps all); returns -1 when nothing qualifies and clears both units' buff queues afterwards. */
 // FUN_002C48A0
-u32 func_002c48a0(BtlAction *self, BtlAction *target, u16 *skills, u16 skillCount, u16 mode)
+u32 btlAICommandPickSkillClosestToKill(BtlAction *self, BtlAction *target, u16 *skills, u16 skillCount, u16 mode)
 {
     u32 targetHp;
     s32 bestScore;
@@ -1231,10 +1241,13 @@ u32 func_002c48a0(BtlAction *self, BtlAction *target, u16 *skills, u16 skillCoun
 }
 #pragma opt_loop_invariants off
 
-/* W322 probe: func_002c4a90 with opt_loop_invariants on improved normalized_diff 206 -> 56 (object 492/496). */
+/* W322 probe: btlAICommandPickItemClosestToKill with opt_loop_invariants on improved normalized_diff 206 -> 56 (object 492/496). */
 #pragma opt_loop_invariants on
+/* Item counterpart of btlAICommandPickSkillClosestToKill: maps each item id of the list to its skill
+ * (datCalcGetSkillCardSkillId, ids below SKILL_ACTIVE_COUNT), simulates the damage on the target and returns the item
+ * whose result is closest to a kill without overkill (-1 when none); same kind filter. */
 // FUN_002C4A90
-u32 func_002c4a90(BtlAction* action, BtlAction* target, u16* skills, u16 count, u16 modeArg)
+u32 btlAICommandPickItemClosestToKill(BtlAction* action, BtlAction* target, u16* skills, u16 count, u16 modeArg)
 {
     u8 type;
     u32 hp;
@@ -1278,12 +1291,15 @@ u32 func_002c4a90(BtlAction* action, BtlAction* target, u16* skills, u16 count, 
 }
 #pragma opt_loop_invariants off
 
-/* W322 probe: func_002c4c80 with opt_loop_invariants on improved normalized_diff 239 -> 19 (object 460/464). */
+/* W322 probe: btlAICommandPickSkillClosestToFullHeal with opt_loop_invariants on improved normalized_diff 239 -> 19 (object 460/464). */
 #pragma opt_loop_invariants on
-/* W357 measured func_002c4c80: opt_propagation off stacked with existing opt_loop_invariants on, nd19/460B -> nd10/460B; window 464B. */
+/* W357 measured btlAICommandPickSkillClosestToFullHeal: opt_propagation off stacked with existing opt_loop_invariants on, nd19/460B -> nd10/460B; window 464B. */
 #pragma opt_propagation off
+/* From a list of healing skill ids returns the one whose simulated heal (datCalcCalcDamage) leaves the target's HP
+ * closest to its maximum (smallest |maxHp - (hp + effect)|); same kind filter as the kill pickers; -1 when none;
+ * clears both buff queues. */
 // FUN_002C4C80
-u32 func_002c4c80(BtlAction* action, BtlAction* target, u16* skills, u16 count, u16 modeArg)
+u32 btlAICommandPickSkillClosestToFullHeal(BtlAction* action, BtlAction* target, u16* skills, u16 count, u16 modeArg)
 {
     u8 type;
     u16 id;
@@ -1327,9 +1343,9 @@ u32 func_002c4c80(BtlAction* action, BtlAction* target, u16* skills, u16 count, 
 
 #pragma push
 #pragma opt_loop_invariants on
-/* measured: func_002c4e50 nd 181 -> 0 with loop invariants on (the loop keeps the skill pointer and the two HP terms in saved registers). */
+/* measured: btlAICommandPickItemClosestToFullHeal nd 181 -> 0 with loop invariants on (the loop keeps the skill pointer and the two HP terms in saved registers). */
 // FUN_002C4E50
-u32 func_002c4e50(BtlAction* action, BtlAction* target, u16* skills, u16 count, u16 modeArg)
+u32 btlAICommandPickItemClosestToFullHeal(BtlAction* action, BtlAction* target, u16* skills, u16 count, u16 modeArg)
 {
     u8 type;
     u16 id;
@@ -1369,7 +1385,7 @@ u32 func_002c4e50(BtlAction* action, BtlAction* target, u16* skills, u16 count, 
 
 /* Choose the attack (weapon or damaging skill) the acting unit should use on the target, or -1 when none works. */
 // FUN_002C5030
-s32 func_002c5030(BtlAction* action, BtlAction* target, s32 mode, s32 flag)
+s32 btlAICommandPickAttackSkill(BtlAction* action, BtlAction* target, s32 mode, s32 flag)
 {
     u16 candidates[8];
     u16 index;
@@ -1431,19 +1447,19 @@ s32 func_002c5030(BtlAction* action, BtlAction* target, s32 mode, s32 flag)
     if (count > 0) {
         switch (mode) {
         case 0:
-            result = func_002c48a0(action, target, candidates, count, 0);
+            result = btlAICommandPickSkillClosestToKill(action, target, candidates, count, 0);
             if (result < 0) {
-                result = func_002c48a0(action, target, candidates, count, 1);
+                result = btlAICommandPickSkillClosestToKill(action, target, candidates, count, 1);
             }
             break;
         case 1:
-            result = func_002c48a0(action, target, candidates, count, 1);
+            result = btlAICommandPickSkillClosestToKill(action, target, candidates, count, 1);
             if (result < 0) {
-                result = func_002c48a0(action, target, candidates, count, 0);
+                result = btlAICommandPickSkillClosestToKill(action, target, candidates, count, 0);
             }
             break;
         default:
-            result = func_002c48a0(action, target, candidates, count, 0xffff);
+            result = btlAICommandPickSkillClosestToKill(action, target, candidates, count, 0xffff);
             break;
         }
         return result;
@@ -1451,8 +1467,12 @@ s32 func_002c5030(BtlAction* action, BtlAction* target, s32 mode, s32 flag)
     return -1;
 }
 
+/* Chooses a recovery skill for the target: Recarm/Samarecarm if the target is dead,
+ * Dia/Media/Diarama/Mediarama/Diarahan/Mediarahan/Salvation (via btlAICommandPickSkillClosestToFullHeal) if its HP is
+ * at most 60 percent or below maximum, Patra/Me Patra if it has distress/dizzy/fear; otherwise a random candidate; -1
+ * when the unit has no usable skill of that kind. */
 // FUN_002C5380
-s32 func_002c5380(BtlAction* action, BtlAction* target, s32 element, s32 flag)
+s32 btlAICommandPickRecoverySkill(BtlAction* action, BtlAction* target, s32 element, s32 flag)
 {
     BtlUnit* unit;
     u16 candidates[8];
@@ -1579,19 +1599,19 @@ s32 func_002c5380(BtlAction* action, BtlAction* target, s32 element, s32 flag)
         if (count > 0) {
             switch (flag) {
             case 0:
-                result = func_002c4c80(action, target, candidates, count, 0);
+                result = btlAICommandPickSkillClosestToFullHeal(action, target, candidates, count, 0);
                 if (result < 0) {
-                    result = func_002c4c80(action, target, candidates, count, 1);
+                    result = btlAICommandPickSkillClosestToFullHeal(action, target, candidates, count, 1);
                 }
                 break;
             case 1:
-                result = func_002c4c80(action, target, candidates, count, 1);
+                result = btlAICommandPickSkillClosestToFullHeal(action, target, candidates, count, 1);
                 if (result < 0) {
-                    result = func_002c4c80(action, target, candidates, count, 0);
+                    result = btlAICommandPickSkillClosestToFullHeal(action, target, candidates, count, 0);
                 }
                 break;
             default:
-                result = func_002c4c80(action, target, candidates, count, 0xffff);
+                result = btlAICommandPickSkillClosestToFullHeal(action, target, candidates, count, 0xffff);
                 break;
             }
             return result;
@@ -1648,13 +1668,13 @@ s32 func_002c5380(BtlAction* action, BtlAction* target, s32 element, s32 flag)
     return -1;
 }
 
-/* measured: func_002c59d0 nd 1090 -> 0 with opt_loop_invariants on (hoists the (s16) conversions of the persona id and the slot out of the three slot loops) and opt_lifetimes on, the three loops sharing one counter: with a counter per loop the id and the state exchange $s1/$s2 (29 edits). */
+/* measured: btlAICommandPickRecoveryItem nd 1090 -> 0 with opt_loop_invariants on (hoists the (s16) conversions of the persona id and the slot out of the three slot loops) and opt_lifetimes on, the three loops sharing one counter: with a counter per loop the id and the state exchange $s1/$s2 (29 edits). */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 /* Choose the recovery item (revive, heal or cure) a party unit should use on the target, or -1. */
 // FUN_002C59D0
-s32 func_002c59d0(BtlAction* action, BtlAction* target, s16 category, s32 mode)
+s32 btlAICommandPickRecoveryItem(BtlAction* action, BtlAction* target, s16 category, s32 mode)
 {
     s32 result;
     s16 state;
@@ -1728,19 +1748,19 @@ s32 func_002c59d0(BtlAction* action, BtlAction* target, s16 category, s32 mode)
         if (count > 0) {
             switch (mode) {
             case 0:
-                result = func_002c4e50(action, target, candidates, count, 0);
+                result = btlAICommandPickItemClosestToFullHeal(action, target, candidates, count, 0);
                 if (result < 0) {
-                    result = func_002c4e50(action, target, candidates, count, 1);
+                    result = btlAICommandPickItemClosestToFullHeal(action, target, candidates, count, 1);
                 }
                 break;
             case 1:
-                result = func_002c4e50(action, target, candidates, count, 1);
+                result = btlAICommandPickItemClosestToFullHeal(action, target, candidates, count, 1);
                 if (result < 0) {
-                    result = func_002c4e50(action, target, candidates, count, 0);
+                    result = btlAICommandPickItemClosestToFullHeal(action, target, candidates, count, 0);
                 }
                 break;
             default:
-                result = func_002c4e50(action, target, candidates, count, 0xffff);
+                result = btlAICommandPickItemClosestToFullHeal(action, target, candidates, count, 0xffff);
                 break;
             }
             return result;
@@ -1787,8 +1807,11 @@ s32 func_002c59d0(BtlAction* action, BtlAction* target, s16 category, s32 mode)
 }
 #pragma pop
 
+/* Chooses a skill of the wanted element (0x10 forwards to btlAICommandPickRecoverySkill): candidate 0 is the plain
+ * weapon attack when its element matches, plus every usable skill whose element equals the wanted one and the target
+ * is not immune to; the choice is btlAICommandPickSkillClosestToKill; -1 when no candidate. */
 // FUN_002C5FC0
-s32 func_002c5fc0(BtlAction* action, BtlAction* target, s32 element, s32 flag)
+s32 btlAICommandPickSkillOfElement(BtlAction* action, BtlAction* target, s32 element, s32 flag)
 {
     u16 candidates[8];
     u16 index;
@@ -1806,7 +1829,7 @@ s32 func_002c5fc0(BtlAction* action, BtlAction* target, s32 element, s32 flag)
 
     wanted = (s16)element;
     if (wanted == 0x10) {
-        return func_002c5380(action, target, element, flag);
+        return btlAICommandPickRecoverySkill(action, target, element, flag);
     }
     count = 0;
     unit = action->unit;
@@ -1850,19 +1873,19 @@ s32 func_002c5fc0(BtlAction* action, BtlAction* target, s32 element, s32 flag)
     if (count > 0) {
         switch (flag) {
         case 0:
-            result = func_002c48a0(action, target, candidates, count, 0);
+            result = btlAICommandPickSkillClosestToKill(action, target, candidates, count, 0);
             if (result < 0) {
-                result = func_002c48a0(action, target, candidates, count, 1);
+                result = btlAICommandPickSkillClosestToKill(action, target, candidates, count, 1);
             }
             break;
         case 1:
-            result = func_002c48a0(action, target, candidates, count, 1);
+            result = btlAICommandPickSkillClosestToKill(action, target, candidates, count, 1);
             if (result < 0) {
-                result = func_002c48a0(action, target, candidates, count, 0);
+                result = btlAICommandPickSkillClosestToKill(action, target, candidates, count, 0);
             }
             break;
         default:
-            result = func_002c48a0(action, target, candidates, count, 0xffff);
+            result = btlAICommandPickSkillClosestToKill(action, target, candidates, count, 0xffff);
             break;
         }
     } else {

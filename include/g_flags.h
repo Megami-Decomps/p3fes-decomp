@@ -117,14 +117,14 @@
 #define FLG_NAVI_DISABLED                       4887 // idx 152 (1 << 23). no battle navigator (bpMiscGetSupportKind 2)
 #define FLG_SHUFFLE_DOUBLE_DRAW                 4888 // idx 152 (1 << 24). shuffle time: the card draw may double (gBrCardDoubleDrawChance)
 #define FLG_DIFFICULTY_HARD                     4889 // idx 152 (1 << 25). difficulty Hard: second formula table, larger damage / ailment / evade multipliers
-#define FLG_BTL_FIRST_VOICE_YUKARI              4951 // idx 154 (1 << 23). Yukari's first battle voice line of FUN_002e0620 was played
-#define FLG_BTL_FIRST_VOICE_AIGIS               4952 // idx 154 (1 << 24). Aigis's first battle voice line of FUN_002e0620 was played
-#define FLG_BTL_FIRST_VOICE_MITSURU             4953 // idx 154 (1 << 25). Mitsuru's first battle voice line of FUN_002e0620 was played
-#define FLG_BTL_FIRST_VOICE_JUNPEI              4954 // idx 154 (1 << 26). Junpei's first battle voice line of FUN_002e0620 was played
-#define FLG_BTL_FIRST_VOICE_AKIHIKO             4955 // idx 154 (1 << 27). Akihiko's first battle voice line of FUN_002e0620 was played
-#define FLG_BTL_FIRST_VOICE_KEN                 4956 // idx 154 (1 << 28). Ken's first battle voice line of FUN_002e0620 was played
-#define FLG_BTL_FIRST_VOICE_SHINJIRO_OR_METIS   4957 // idx 154 (1 << 29). Shinjiro/Metis's first battle voice line of FUN_002e0620 was played
-#define FLG_BTL_FIRST_VOICE_KOROMARU            4958 // idx 154 (1 << 30). Koromaru's first battle voice line of FUN_002e0620 was played
+#define FLG_BTL_FIRST_VOICE_YUKARI              4951 // idx 154 (1 << 23). Yukari's first battle voice line of btlVoiceSelectPersonaSummon was played
+#define FLG_BTL_FIRST_VOICE_AIGIS               4952 // idx 154 (1 << 24). Aigis's first battle voice line of btlVoiceSelectPersonaSummon was played
+#define FLG_BTL_FIRST_VOICE_MITSURU             4953 // idx 154 (1 << 25). Mitsuru's first battle voice line of btlVoiceSelectPersonaSummon was played
+#define FLG_BTL_FIRST_VOICE_JUNPEI              4954 // idx 154 (1 << 26). Junpei's first battle voice line of btlVoiceSelectPersonaSummon was played
+#define FLG_BTL_FIRST_VOICE_AKIHIKO             4955 // idx 154 (1 << 27). Akihiko's first battle voice line of btlVoiceSelectPersonaSummon was played
+#define FLG_BTL_FIRST_VOICE_KEN                 4956 // idx 154 (1 << 28). Ken's first battle voice line of btlVoiceSelectPersonaSummon was played
+#define FLG_BTL_FIRST_VOICE_SHINJIRO_OR_METIS   4957 // idx 154 (1 << 29). Shinjiro/Metis's first battle voice line of btlVoiceSelectPersonaSummon was played
+#define FLG_BTL_FIRST_VOICE_KOROMARU            4958 // idx 154 (1 << 30). Koromaru's first battle voice line of btlVoiceSelectPersonaSummon was played
 #define FLG_CLND_MORNING_ROLL_DONE              5122 // idx 160 (1 << 2). the morning sequence's fatigue roll was done today (cleared by clndResetDailyGuards at the day change)
 #define FLG_CLND_SKIP_TARGET_SET                5123 // idx 160 (1 << 3). today's skip-to-time target was recorded
 #define FLG_CLND_SCHEDULED_CONDITION_DONE       5125 // idx 160 (1 << 5). the calendar's scheduled condition changes of today were applied (clndApplyScheduledConditions)

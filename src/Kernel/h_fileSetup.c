@@ -129,12 +129,12 @@ static void* hmallocCreateHonpenFileSetupTask(void)
 }
 
 /* Steps the Answer's (Gojitudan) file setup: the same sequence as the Honpen one with the Answer's item table read
- * task, func_0027e2c0 and K_Data_CreateReadStartupDataAnswerTask. */
+ * task, btlCreateAnswerTableReloadTask and K_Data_CreateReadStartupDataAnswerTask. */
 // FUN_00192980
 static void* hmallocUpdateGojitudanFileSetupTask(KwlnTask* task)
 {
     HFileSetupStepWork* work = (HFileSetupStepWork*)task->workData;
-    HmallocStepCallback callbacks[4] = {hmallocCreateGojitudanItemTblDataReadTask, func_0027e2c0, K_Data_CreateReadStartupDataAnswerTask, NULL};
+    HmallocStepCallback callbacks[4] = {hmallocCreateGojitudanItemTblDataReadTask, btlCreateAnswerTableReloadTask, K_Data_CreateReadStartupDataAnswerTask, NULL};
 
     switch (work->state)
     {

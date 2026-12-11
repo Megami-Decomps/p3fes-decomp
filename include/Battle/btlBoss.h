@@ -19,16 +19,17 @@ typedef enum
 
 const BtlCameraStateEntry* btlBossGetCameraStateEntry(u16 cameraState);
 
-s16 func_002f9560(BtlUnit* unit, u16* flags);
-void func_002fac80(void);
-u32 FUN_002fd220(BtlAction* action, BtlAction* target, u16 skillId, u16 outcome, u16 hitKind, u32 options);
-u32 FUN_002fde40(BtlAction* action, f32* position);
-u32 FUN_002fdfe0(int camera);
+s16 btlBossGetStateAnimation(BtlUnit* unit, u16* flags);
+void btlBossReorderTurnOrder(void);
+u32 btlBossOverrideHitResult(BtlAction* action, BtlAction* target, u16 skillId, u16 outcome, u16 hitKind, u32 options);
+u32 btlBossGetMovePosition(BtlAction* action, f32* position);
+struct BtlCamera;
+u32 btlBossIsErebusSingleTargetSpecial(struct BtlCamera* camera);
 u32 btlBossUnitsSameGenus(BtlUnit* first, BtlUnit* second);
-void FUN_002fddb0(BtlUnit* unit, RwV3d* position);
-BtlActorGeometry* func_002fc410(BtlUnit* unit);
-BtlActorGeometry* func_002fc520(BtlUnit* unit);
-void* func_002f8810();
+void btlBossGetFrontPosition(BtlUnit* unit, RwV3d* position);
+BtlActorGeometry* btlBossGetUnitGeometryOverride(BtlUnit* unit);
+BtlActorGeometry* btlBossGetAnimRecordBounds(BtlUnit* unit);
+void* btlBossGetFirstPakFile();
 void* btlBossGetPakFile(u16 index);
 void btlBossInitEncounterResources();
 

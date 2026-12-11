@@ -79,9 +79,9 @@ typedef struct BtlUnitGauge
 // 10 bytes. One animation entry in a per-actor model table.
 typedef struct BtlUnitAnimInfo
 {
-    s16 frameCount; // 0x00. Animation length in frames: btlUnitGetAnimFrameCount divides it by scale * speedPercent / 100; the hold-at-end animations (animFlags 4) copy it to unk_9da
+    s16 frameCount; // 0x00. Animation length in frames: btlUnitGetAnimFrameCount divides it by scale * speedPercent / 100; the hold-at-end animations (animFlags 4) copy it to holdStartFrame
     s16 speedPercent;
-    s16 unk_4;
+    s16 holdFrames;
     s16 unk_6;
     s16 blendFrames;
 } BtlUnitAnimInfo;
@@ -102,7 +102,7 @@ struct BtlUnit
     u16 fadeFrames;               // 0x4c. Frames left, counted down from 8
     RwRGBA drawColor;             // 0x4e. Colour the unit was last drawn with
     u8 pad52[0x02];
-    RwV3d lightPos;               // 0x54. Position of the battle effect light on this unit: btlEplStepUnitFadeInOut stores the helper-bone or effect position, btlPacketResetUnit clears it, func_0029ee20 aims the light from it
+    RwV3d lightPos;               // 0x54. Position of the battle effect light on this unit: btlEplStepUnitFadeInOut stores the helper-bone or effect position, btlPacketResetUnit clears it, btlMainUpdateUnitLight aims the light from it
     RwRGBAReal startLightColor;   // 0x60. Light colour a battle effect fade started from
     union
     {
@@ -123,7 +123,7 @@ struct BtlUnit
     union
     {
         s32 unk_ac;               // 0xac
-        u8 childValue;            // 0xac. Genus 2 only: the unit keeps one byte here
+        u8 personaDrawFlag;       // 0xac. Genus 2 only: the unit keeps one byte here
     };
     u16 lookAtMode;               // 0xb0. See enum 'BtlUnitLookAtMode'
     u32 lookAtTargetId;           // 0xb4
@@ -143,13 +143,13 @@ struct BtlUnit
     f32 turnDivisor;              // 0x4f4. Fractional rotation step divisor
     s32 unk_4f8;                  // 0x4f8
     BtlTargetObstacle obstacle;   // 0x4fc. Footprint used by the party path search
-    u16 animFlags;                // 0x9cc. Animation flags: 1 set while the resistance-nullified animation packet runs, 2 freeze (speed 0), 4 hold at the end frame btlUnitAnimate sets up for animations 7 and 15 (unk_9da/unk_9dc), 8 skip the automatic move animation this frame
+    u16 animFlags;                // 0x9cc. Animation flags: 1 set while the resistance-nullified animation packet runs, 2 freeze (speed 0), 4 hold at the end frame btlUnitAnimate sets up for animations 7 and 15 (holdStartFrame / holdFramesLeft), 8 skip the automatic move animation this frame
     u16 currentAnimId;            // 0x9ce. Logical animation ID, before model-slot mapping
     u16 animMode;                 // 0x9d0. Mode of the last btlUnitAnimate call; btlUnitUpdateAnimation switches on it: 0 back to idleAnimId when the animation ends, 3 hold the last frame, 4 to 7 chain to animation 13, 15, 24 or 25
     f32 animSpeed;                // 0x9d4. Playback speed of the current animation (btlUnitAnimate: speed * the table entry's speedPercent / 100)
     u16 animCount;                // 0x9d8. Entries of the animations table, the bound of every animations[] access (0x1a party leader, 0x17 party, 0x13 enemy, 6 persona; btlUnitInitFromCharId)
-    s16 unk_9da;                  // 0x9da
-    s16 unk_9dc;                  // 0x9dc
+    s16 holdStartFrame;           // 0x9da
+    s16 holdFramesLeft;           // 0x9dc
     u8 unkData6b[0x02];
     s16 idleAnimId;               // 0x9e0. Animation the unit returns to when a one-shot animation ends; btlUnitUpdateIdleAnimFromStatus picks it from the unit's state (0 normal, 3 bad status, 9 down, 0x11 low HP, 0x12 dead)
     s16 unk_9e2;                  // 0x9e2
@@ -306,7 +306,7 @@ typedef struct BtlCharRecord
     s16 placement[2][3];     // 0x0c. Placement offsets (x, y, z) for the two approach modes
     u16 scale;               // 0x18
     BtlUnitAnimInfo table[6]; // 0x1a
-    u8 unk_56;               // 0x56
+    u8 personaAlpha;          // 0x56
     u8 unk_57;
 } BtlCharRecord;
 /* Per-character battle records (0x58 bytes each), indexed by BtlUnit.charId. */
@@ -322,10 +322,10 @@ void btlUnitSetScale(BtlUnit* unit, f32 scale);
 void btlUnitSetColor(BtlUnit* unit, RwRGBA col);
 void btlUnitSetFlags(BtlUnit* unit, u16 flags);
 void btlUnitClearFlags(BtlUnit* unit, u16 flags);
-void btlUnit0027f7c0(BtlUnit* unit, RwV3d* outGridPos, RtQuat* outFacing, RwV3d* outTargetPos);
+void btlUnitGetHomeAndFocus(BtlUnit* unit, RwV3d* outGridPos, RtQuat* outFacing, RwV3d* outTargetPos);
 void btlUnitGetSphereWorldCenter(BtlUnit* unit, RwV3d* dst);
 void btlUnitFaceTarget(BtlUnit* unit, const RwV3d* target);
-void btlUnit002880e0(BtlUnit* unit, u16 value);
+void btlUnitSetPersonaDrawFlag(BtlUnit* unit, u16 value);
 void btlUnitGetGridSphereCenter(BtlUnit* unit, RwV3d* dst);
 s16 btlUnitGetCurrentAnimId(BtlUnit* unit);
 f32 btlUnitGetGroupBounds(u32 genusMask, u32 excludedFlags3, RwV3d* outCenter, f32* outTop, f32* outBottom, u32 options);
@@ -340,14 +340,14 @@ void btlUnitUpdateIdleAnimFromStatus(BtlUnit* unit, u16 blendFrameCount);
 void btlUnitSetRandomAnimFrame(BtlUnit* unit);
 void btlUnitShowModel(BtlUnit* unit);
 void btlUnitRelease(BtlUnit* unit);
-void FUN_00287b20(BtlUnit* unit, u16 event);
-struct BtlAction* btlActionCreateWithUnit(u16 kind, u16 charId, void* datUnit);
+void btlUnitApplyModelMode(BtlUnit* unit, u16 event);
+struct BtlAction* btlActionCreateWithUnit(u16 kind, u16 charId, struct DatUnit* datUnit);
 s16 btlUnitGetAnimFrame(BtlUnit* unit);
 s16 btlBossGetUnitAnimation(BtlUnit* unit, u16 id);
 s16 btlUnitGetAnimFrameCount(BtlUnit* unit, u16 id, f32 scale);
 u32 btlUnitGetPersonaAlphaColor(BtlUnit* unit);
 s16 btlUnitGetAnimBlendFrames(BtlUnit* unit, u16 id);
-s16 func_00283750(BtlUnit* unit, u16 id, f32 scale);
+s16 btlUnitGetAnimHoldFrames(BtlUnit* unit, u16 id, f32 scale);
 s16 btlUnitGetModelAnimFrameCount(BtlUnit* unit, u16 id, f32 scale);
 BtlPacket* btlUnitCreateSetAnimFramePacket(BtlUnit* unit, s16 frame);
 void btlUnitInitFromCharId(BtlUnit* unit, u32 id);
@@ -357,7 +357,7 @@ BtlUnit* btlUnitFindFromId(u16 id);
 
 BtlPacket* btlUnitCreateAnimPacket(BtlUnit* unit, s16 id, u16 blendFrameCount, f32 speed, u16 mode);
 BtlPacket* btlUnitCreateWaitIdleAnimPacket(BtlUnit* unit);
-BtlPacket* btlUnitCreateResourceLoadPacket(BtlUnit* unit, u16 id, u16 flags);
+BtlPacket* btlUnitCreateCueLoadPacket(BtlUnit* unit, u16 id, u16 flags);
 BtlPacket* btlUnitCreateShowPacket(BtlUnit* unit);
 BtlPacket* btlUnitCreateHidePacket(BtlUnit* unit);
 BtlPacket* btlUnitCreateMovePacket(BtlUnit* unit, const RwV3d* targetPos, f32 speed, u32 flags);
@@ -384,10 +384,10 @@ void btlUnitGetGridSphereCenterTowardTarget(BtlUnit* unit, BtlUnit* target, RwV3
 f32 btlUnitGetAnimReach(BtlUnit* unit, BtlUnit* target, u16 id);
 void btlUnitModelOffsetToWorld(BtlUnit* unit, const s16* offset, RwV3d* out);
 BtlPacket* btlUnitCreateBackstepPacket(BtlUnit* unit, u16 blendFrameCount);
-void FUN_00287cf0(BtlUnit* unit, u16 mode);
+void btlUnitRestoreModelMode(BtlUnit* unit, u16 mode);
 const BtlActorGeometry* btlUnitGetActorGeometry(BtlUnit* unit, u16 mode);
 u32 btlUnitIsModelShown(BtlUnit* unit);
-void func_00280390(BtlUnit* unit, BtlUnit* target, RwV3d* out);
+void btlUnitGetGeometry9CenterTowardTarget(BtlUnit* unit, BtlUnit* target, RwV3d* out);
 void btlUnitGetAnimBoundsWorldCenter(BtlUnit* unit, RwV3d* outPosition);
 
 BtlPacket* btlUnitCreateReturnToIdleAnimPacket(BtlUnit* unit, u16 frame);

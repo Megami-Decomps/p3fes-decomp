@@ -75,9 +75,9 @@ void* btlFadeUpdate(KwlnTask* task)
             edgeColor.g = 255;
             edgeColor.b = 255;
             edgeColor.a = fadeColor.a;
-            FUN_002fe780((f32)(u32)sBtlFadeWork.timer / 10.0f, &centerColor, &edgeColor, 0x44, 0x31801);
+            btlScreenFadeDrawFan((f32)(u32)sBtlFadeWork.timer / 10.0f, &centerColor, &edgeColor, 0x44, 0x31801);
             mdlFileRestoreFrame1Packet();
-            FUN_002fe0b0(1.0f, &gBtlWhite, 0x54, 0x31801, rwFILTERNEAREST);
+            btlScreenFadeDrawQuad(1.0f, &gBtlWhite, 0x54, 0x31801, rwFILTERNEAREST);
             if (sBtlFadeWork.timer >= 0x14)
             {
                 work->state = 3;
@@ -87,15 +87,15 @@ void* btlFadeUpdate(KwlnTask* task)
         // Still waiting: count the delay down and draw as state 2 does.
         sBtlFadeWork.delay--;
     case 2:
-        FUN_002fe0b0(1.0f, &gBtlWhite, 0x44, 0x31801, rwFILTERNEAREST);
+        btlScreenFadeDrawQuad(1.0f, &gBtlWhite, 0x44, 0x31801, rwFILTERNEAREST);
         scale = (work->fadeType == 1) ? 1.01f : 1.025f;
         fadeColor.r = 255;
         fadeColor.g = 255;
         fadeColor.b = 255;
         fadeColor.a = (work->fadeType == 1) ? 0x10 : 0x18;
-        FUN_002fe0b0(scale, &fadeColor, 0x44, 0x31801, rwFILTERLINEAR);
+        btlScreenFadeDrawQuad(scale, &fadeColor, 0x44, 0x31801, rwFILTERLINEAR);
         fadeColor.a = 5;
-        FUN_002fe0b0(scale, &fadeColor, 0x48, 0x31801, rwFILTERLINEAR);
+        btlScreenFadeDrawQuad(scale, &fadeColor, 0x48, 0x31801, rwFILTERLINEAR);
         break;
     case 3:
         if (H_Fade_IsFadeOutDone() != 0)

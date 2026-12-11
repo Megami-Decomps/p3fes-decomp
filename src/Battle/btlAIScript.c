@@ -85,7 +85,7 @@ typedef struct FormationUpdateResult {
 #pragma ali08860
 extern s32 gBtlAiInjuryRankWeights[];
 extern BtlAction* func_0029a210(u32);
-extern u8 DAT_007cc740;
+extern u8 gBtlAiDefaultCommand;
 extern BtlAiRecord* gBtlAiRecords;
 
 
@@ -103,7 +103,7 @@ extern u16 btlTargetSelectionCollectForSkill(BtlAction* action, BtlTargetSelecti
 extern u32 btlCond_MYHP(BtlAction* action, u32 percent);
 extern s32 btlAICommandNomalCheck(BtlAction* action, s16 skillCategory, s32 flag);
 extern u32 btlCond_MYHOJO(BtlAction* action, u32 selector);
-extern s32 func_002c5fc0(u32 action, u32 target, short element, int flag);
+extern s32 btlAICommandPickSkillOfElement(u32 action, u32 target, short element, int flag);
 
 
 
@@ -129,7 +129,7 @@ extern s32 func_002c5fc0(u32 action, u32 target, short element, int flag);
 
 
 
-/* W322 probe: func_002ba0f0 with opt_common_subs off improved normalized_diff 389 -> 372 (object 680/688). */
+/* W322 probe: btlFormationGetEntryRotation with opt_common_subs off improved normalized_diff 389 -> 372 (object 680/688). */
 
 
 
@@ -193,25 +193,25 @@ static inline f32 btlEffectAddFloatFirst(f32 left, f32 right)
 }
 
 #pragma opt_lifetimes off
-/* Removing this loses FUN_002bde10 (MATCH nd0 -> MISMATCH nd119) - measured W161. */
+/* Removing this loses btlEffectListMenuCollectSkills (MATCH nd0 -> MISMATCH nd119) - measured W161. */
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 #pragma opt_lifetimes off
 #pragma opt_loop_invariants off
 
 /* W416 triage: retail offset 0x240 has a 0x10 extension pair already present at ours 0x230; layout-only, no width edit retained. */
-/* W322 probe: func_002bdfb0 with opt_loop_invariants on improved normalized_diff 431 -> 373 (object 796/816). */
+/* W322 probe: btlEffectListMenuHandleInput with opt_loop_invariants on improved normalized_diff 431 -> 373 (object 796/816). */
 #pragma opt_loop_invariants on
-/* W357 measured func_002bdfb0: opt_lifetimes on stacked with existing opt_loop_invariants on, nd373/796B -> nd360/796B; window 816B. */
+/* W357 measured btlEffectListMenuHandleInput: opt_lifetimes on stacked with existing opt_loop_invariants on, nd373/796B -> nd360/796B; window 816B. */
 #pragma opt_lifetimes on
 #pragma opt_lifetimes off
 #pragma opt_loop_invariants off
 
 /* W416 triage: retail offsets 0xD0/0xD4 and ours 0xC8/0xCC use the same 0x10 extension; s16-parameter probe nd272/object500 exceeded the 496-byte window (single-parameter nd343/object496), reverted. */
-/* W357 measured func_002be390: opt_propagation off nd299/492B -> nd298/492B; window 496B. */
+/* W357 measured btlEffectListMenuRootOnDraw: opt_propagation off nd299/492B -> nd298/492B; window 496B. */
 #pragma opt_propagation off
 #pragma opt_propagation on
-/* W357 measured func_002be720: opt_propagation off nd415/684B -> nd402/684B; window 688B. */
+/* W357 measured btlEffectListMenuSkillOnDraw: opt_propagation off nd415/684B -> nd402/684B; window 688B. */
 #pragma opt_propagation off
 #pragma opt_propagation reset
 
@@ -221,9 +221,9 @@ static inline f32 btlEffectAddFloatFirst(f32 left, f32 right)
 /* Candidate list of the target selection (P3 layout): entry pointers, then counters. */
 /* NONMATCHING (nd 327): retail reaches one shared store block from two places with fewer live values (frame 0xb0, 172
  * instructions); the selected-flag form needs frame 0xc0 and 180 instructions. */
-/* W322 probe: func_002c0070 with opt_loop_invariants on improved normalized_diff 1574 -> 1570 (object 1988/2064). */
+/* W322 probe: btlTargetSelectionStepWithDpad with opt_loop_invariants on improved normalized_diff 1574 -> 1570 (object 1988/2064). */
 #pragma opt_loop_invariants on
-/* W357 measured func_002c0070: opt_lifetimes on stacked with existing opt_loop_invariants on, nd1570/1988B -> nd1565/1988B; window 2064B. */
+/* W357 measured btlTargetSelectionStepWithDpad: opt_lifetimes on stacked with existing opt_loop_invariants on, nd1570/1988B -> nd1565/1988B; window 2064B. */
 #pragma opt_lifetimes on
 /* BtlCore2 W419 negative: absolute aliases for c0070 DAT_007e095{2,4,8,a} worsened nd1565->1604 and grew 1988->2028B (window2064); per-symbol probes also worsened nd1577-1588. */
 #pragma opt_lifetimes off
@@ -235,7 +235,7 @@ static inline f32 btlEffectAddFloatFirst(f32 left, f32 right)
 
 #pragma opt_loop_invariants off
 
-/* W357 measured func_002c0ac0: opt_lifetimes on nd574/824B -> nd572/824B; window 880B. */
+/* W357 measured btlTargetSelectionChooseDefault: opt_lifetimes on nd574/824B -> nd572/824B; window 880B. */
 #pragma opt_lifetimes on
 #pragma opt_lifetimes off
 
@@ -341,11 +341,12 @@ static inline f32 btlEffectAddFloatFirst(f32 left, f32 right)
 #pragma opt_rebuildconditionals off
 #pragma pop
 
-/* measured: func_002c6300 nd 411 -> 0 (retail hoists the (s16) conversions of the persona id out of the slot loop) */
+/* measured: btlAICommandPickItemOfElement nd 411 -> 0 (retail hoists the (s16) conversions of the persona id out of the slot loop) */
 #pragma push
 #pragma opt_loop_invariants on
+/* Choose an item of the given element for a party unit to use on the target, or -1. */
 // FUN_002c6300
-s32 func_002c6300(BtlAction* action, BtlAction* target, s16 category, s32 mode)
+s32 btlAICommandPickItemOfElement(BtlAction* action, BtlAction* target, s16 category, s32 mode)
 {
     BtlUnit* unit;
     u16 candidates[12];
@@ -359,7 +360,7 @@ s32 func_002c6300(BtlAction* action, BtlAction* target, s16 category, s32 mode)
 
     if (category == 0x10)
     {
-        result = func_002c59d0(action, target, category, mode);
+        result = btlAICommandPickRecoveryItem(action, target, category, mode);
     }
     else
     {
@@ -403,21 +404,21 @@ s32 func_002c6300(BtlAction* action, BtlAction* target, s16 category, s32 mode)
                     switch (mode)
                     {
                     case 0:
-                        result = func_002c4a90(action, target, candidates, count, 0);
+                        result = btlAICommandPickItemClosestToKill(action, target, candidates, count, 0);
                         if (result < 0)
                         {
-                            result = func_002c4a90(action, target, candidates, count, 1);
+                            result = btlAICommandPickItemClosestToKill(action, target, candidates, count, 1);
                         }
                         break;
                     case 1:
-                        result = func_002c4a90(action, target, candidates, count, 1);
+                        result = btlAICommandPickItemClosestToKill(action, target, candidates, count, 1);
                         if (result < 0)
                         {
-                            result = func_002c4a90(action, target, candidates, count, 0);
+                            result = btlAICommandPickItemClosestToKill(action, target, candidates, count, 0);
                         }
                         break;
                     default:
-                        result = func_002c4a90(action, target, candidates, count, 0xffff);
+                        result = btlAICommandPickItemClosestToKill(action, target, candidates, count, 0xffff);
                         break;
                     }
                 }
@@ -433,13 +434,13 @@ s32 func_002c6300(BtlAction* action, BtlAction* target, s16 category, s32 mode)
 #pragma pop
 #pragma opt_common_subs reset
 
-/* W322 rerun probe: func_002c65d0 with opt_loop_invariants on improved normalized_diff 191 -> 125 (object 1068/1072). */
+/* W322 rerun probe: btlAICommandPickTargetByInjury with opt_loop_invariants on improved normalized_diff 191 -> 125 (object 1068/1072). */
 #pragma opt_loop_invariants on
-/* W357 measured func_002c65d0: opt_lifetimes on stacked with existing opt_loop_invariants on, nd125/1068B -> nd118/1068B; window 1072B. */
+/* W357 measured btlAICommandPickTargetByInjury: opt_lifetimes on stacked with existing opt_loop_invariants on, nd125/1068B -> nd118/1068B; window 1072B. */
 #pragma opt_lifetimes on
 /* Choose one target from the current selection, weighted toward the most injured / afflicted units. */
 // FUN_002C65D0
-BtlAction *func_002c65d0(BtlAction *action)
+BtlAction *btlAICommandPickTargetByInjury(BtlAction *action)
 {
     s16 scores[16];
     s16 below;
@@ -519,8 +520,10 @@ BtlAction *func_002c65d0(BtlAction *action)
 #pragma opt_lifetimes reset
 #pragma opt_loop_invariants off
 
+/* Decode an AI command word (table action or script constant) into the action's target.commandId / specificId /
+ * summon ids / message id. */
 // FUN_002c6a00
-void func_002c6a00(BtlAction *action, BtlTarget *target, u16 command)
+void btlAICommandSetCommandFromWord(BtlAction *action, BtlTarget *target, u16 command)
 {
     u16 value;
     u16 dispatch;
@@ -648,7 +651,7 @@ BtlAiWeightedCommand* btlAISelectWeightedEntry(BtlAction* action, u16 group)
     sum += record->commands[group][i].weight;
   }
   if (sum == 0) {
-    return (BtlAiWeightedCommand*)&DAT_007cc740;
+    return (BtlAiWeightedCommand*)&gBtlAiDefaultCommand;
   }
   random = datCalcRand(sum) & 0xffff;
   total = 0;
@@ -740,7 +743,7 @@ void btlAICommandSetUnitAction(BtlAction *action, BtlTarget *target)
     } else {
         actionId = btlAICommandPickTableAction(action);
         entry = btlAISelectWeightedEntry(action, actionId);
-        func_002c6a00(action, target, entry->command);
+        btlAICommandSetCommandFromWord(action, target, entry->command);
         actionWord = entry->targetCondition;
         result = gBtlAiPickTable[(actionWord & 0xff000000) >> 24].callback(action, actionWord & 0xffffff);
         if (result == 0) {
@@ -750,7 +753,7 @@ void btlAICommandSetUnitAction(BtlAction *action, BtlTarget *target)
 }
 
 // FUN_002C7250
-u32 func_002c7250(void* object)
+u32 btlAICommandHasProcedure(void* object)
 {
     if (((BtlAiCommandWork *)object)->procedureActive != 0)
     {
@@ -782,7 +785,7 @@ u32 btlAICommandScriptSetDefaultAction(void)
     BtlAction *action;
 
     action = scrGetUserData();
-    func_002c6a00(action, &action->target, BTLAI_ACTION_ATTACK);
+    btlAICommandSetCommandFromWord(action, &action->target, BTLAI_ACTION_ATTACK);
     return 1;
 }
 
@@ -796,13 +799,13 @@ u32 btlAICommandScriptSetActionParam(void)
   action = scrGetUserData();
   selection = scrGetIntPara(0);
   if (selection == 0) {
-    func_002c6a00(action,&action->target,BTLAI_ACTION_ATTACK);
+    btlAICommandSetCommandFromWord(action,&action->target,BTLAI_ACTION_ATTACK);
   }
   else if (selection > 0) {
-    func_002c6a00(action,&action->target,(u16)selection);
+    btlAICommandSetCommandFromWord(action,&action->target,(u16)selection);
   }
   else {
-    func_002c6a00(action,&action->target,BTLAI_ACTION_WAIT);
+    btlAICommandSetCommandFromWord(action,&action->target,BTLAI_ACTION_WAIT);
   }
   return 1;
 }
@@ -819,7 +822,7 @@ u32 btlAICommandScriptSetItemAction(void)
         action->target.itemId = skillId;
         action->target.specificId = datCalcGetSkillCardSkillId((u16)skillId);
     } else {
-        func_002c6a00(action, &action->target, BTLAI_ACTION_WAIT);
+        btlAICommandSetCommandFromWord(action, &action->target, BTLAI_ACTION_WAIT);
     }
     return 1;
 }
@@ -830,7 +833,7 @@ u32 btlAICommandScriptSetAction8001(void)
     BtlAction *action;
 
     action = scrGetUserData();
-    func_002c6a00(action, &action->target, BTLAI_ACTION_ESCAPE);
+    btlAICommandSetCommandFromWord(action, &action->target, BTLAI_ACTION_ESCAPE);
     return 1;
 }
 
@@ -840,12 +843,12 @@ u32 btlAICommandScriptSetAction8002(void)
     BtlAction *action;
 
     action = scrGetUserData();
-    func_002c6a00(action, &action->target, BTLAI_ACTION_WAIT);
+    btlAICommandSetCommandFromWord(action, &action->target, BTLAI_ACTION_WAIT);
     return 1;
 }
 
 // FUN_002C74E0
-u32 func_002c74e0(void)
+u32 btlAICommandScriptSetWaitMessage(void)
 {
     BtlAction *action;
     u16 value;
@@ -853,12 +856,12 @@ u32 func_002c74e0(void)
     action = scrGetUserData();
     value = scrGetIntPara(0);
     action->messageId = value;
-    func_002c6a00(action, &action->target, BTLAI_ACTION_WAIT);
+    btlAICommandSetCommandFromWord(action, &action->target, BTLAI_ACTION_WAIT);
     return 1;
 }
 
 // FUN_002C7540
-u32 func_002c7540(void)
+u32 btlAICommandScriptSetSummonAction(void)
 {
     BtlAction* action;
     s32 result;
@@ -875,7 +878,7 @@ u32 func_002c7540(void)
 }
 
 // FUN_002C75D0
-u32 func_002c75d0(void)
+u32 btlAICommandScriptSetSummonAction2(void)
 {
     BtlAction* action;
     s32 result;
@@ -898,7 +901,7 @@ u32 btlAICommandScriptSetAction8007(void)
     BtlAction *action;
 
     action = scrGetUserData();
-    func_002c6a00(action, &action->target, BTLAI_ACTION_WAIT_08);
+    btlAICommandSetCommandFromWord(action, &action->target, BTLAI_ACTION_WAIT_08);
     return 1;
 }
 
@@ -2153,7 +2156,7 @@ u32 btlAICommandSideIdQueryMyBad(void)
 /* AI script command: whether the same-side unit with the given character id has the given buff/debuff (MYHOJO test,
  * argument = flag mask). */
 // FUN_002C9CE0 MATCHING
-u32 func_002c9ce0(void)
+u32 btlAICommandSideIdQueryMyHojo(void)
 {
     BtlAction* action;
     u16 id;
@@ -2407,6 +2410,9 @@ s32 btlAICommandSideIdQueryMyHrec(void) {
 #pragma push
 /* Removing this loses FUN_002ca480 (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 #pragma opt_rebuildconditionals off
+/* Script command: tests the retail AI condition MYHP (gBtlAiConditionTable[BTLAI_COND_MYHP]) on the living unit of
+ * character id param0 on the OPPOSING side of the acting unit, with param1 as the condition argument, and returns the
+ * result with scrSetIntReturnVal. */
 // FUN_002CA480
 u32 btlAICommandOppSideIdQueryMyHp(void)
 {
@@ -2449,6 +2455,9 @@ u32 btlAICommandOppSideIdQueryMyHp(void)
 #pragma push
 /* Removing this loses btlAICommandOppSideIdQueryMyMp (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 #pragma opt_rebuildconditionals off
+/* Script command: tests the retail AI condition MYMP (gBtlAiConditionTable[BTLAI_COND_MYMP]) on the living unit of
+ * character id param0 on the OPPOSING side of the acting unit, with param1 as the condition argument, and returns the
+ * result with scrSetIntReturnVal. */
 // FUN_002CA590
 u32 btlAICommandOppSideIdQueryMyMp(void)
 {
@@ -2491,6 +2500,9 @@ u32 btlAICommandOppSideIdQueryMyMp(void)
 #pragma push
 /* Removing this loses btlAICommandOppSideIdQueryMyLvO (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 #pragma opt_rebuildconditionals off
+/* Script command: tests the retail AI condition MYLVO (gBtlAiConditionTable[BTLAI_COND_MYLVO]) on the living unit of
+ * character id param0 on the OPPOSING side of the acting unit, with param1 as the condition argument, and returns the
+ * result with scrSetIntReturnVal. */
 // FUN_002CA6A0
 u32 btlAICommandOppSideIdQueryMyLvO(void)
 {
@@ -2533,6 +2545,9 @@ u32 btlAICommandOppSideIdQueryMyLvO(void)
 #pragma push
 /* Removing this loses FUN_002ca7b0 (MATCH nd0 -> MISMATCH nd202) - measured W161. */
 #pragma opt_rebuildconditionals off
+/* Script command: tests the retail AI condition MYBAD (gBtlAiConditionTable[BTLAI_COND_MYBAD]) on the living unit of
+ * character id param0 on the OPPOSING side of the acting unit, with param1 as the condition argument, and returns the
+ * result with scrSetIntReturnVal. */
 // FUN_002CA7B0
 u32 btlAICommandOppSideIdQueryMyBad(void)
 {
@@ -2579,10 +2594,12 @@ u32 btlAICommandOppSideIdQueryMyBad(void)
 #pragma pop
 
 #pragma push
-/* Removing this loses FUN_002ca900 (MATCH nd0 -> MISMATCH nd113) - measured W161. */
+/* Removing this loses btlAICommandOppSideIdQueryMyHojo (MATCH nd0 -> MISMATCH nd113) - measured W161. */
 #pragma opt_rebuildconditionals off
+/* AI script command: whether the opposing-side unit with the given character id has the given buff/debuff (MYHOJO
+ * test). */
 // FUN_002CA900
-u32 func_002ca900(void)
+u32 btlAICommandOppSideIdQueryMyHojo(void)
 {
     BtlAction *action;
     u32 shift;
@@ -2617,6 +2634,9 @@ u32 func_002ca900(void)
 #pragma push
 /* Removing this loses btlAICommandOppSideIdQueryMyHansya (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 #pragma opt_rebuildconditionals off
+/* Script command: tests the retail AI condition MYHANSYA (gBtlAiConditionTable[BTLAI_COND_MYHANSYA]) on the living
+ * unit of character id param0 on the OPPOSING side of the acting unit, with param1 as the condition argument, and
+ * returns the result with scrSetIntReturnVal. */
 // FUN_002CA9D0
 u32 btlAICommandOppSideIdQueryMyHansya(void)
 {
@@ -2659,6 +2679,9 @@ u32 btlAICommandOppSideIdQueryMyHansya(void)
 #pragma push
 /* Removing this loses btlAICommandOppSideIdQueryMyKyusyu (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 #pragma opt_rebuildconditionals off
+/* Script command: tests the retail AI condition MYKYUSYU (gBtlAiConditionTable[BTLAI_COND_MYKYUSYU]) on the living
+ * unit of character id param0 on the OPPOSING side of the acting unit, with param1 as the condition argument, and
+ * returns the result with scrSetIntReturnVal. */
 // FUN_002CAAE0
 u32 btlAICommandOppSideIdQueryMyKyusyu(void)
 {
@@ -2701,6 +2724,9 @@ u32 btlAICommandOppSideIdQueryMyKyusyu(void)
 #pragma push
 /* Removing this loses btlAICommandOppSideIdQueryMyMukou (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 #pragma opt_rebuildconditionals off
+/* Script command: tests the retail AI condition MYMUKOU (gBtlAiConditionTable[BTLAI_COND_MYMUKOU]) on the living unit
+ * of character id param0 on the OPPOSING side of the acting unit, with param1 as the condition argument, and returns
+ * the result with scrSetIntReturnVal. */
 // FUN_002CABF0
 u32 btlAICommandOppSideIdQueryMyMukou(void)
 {
@@ -2743,6 +2769,9 @@ u32 btlAICommandOppSideIdQueryMyMukou(void)
 #pragma push
 /* Removing this loses btlAICommandOppSideIdQueryMyWeak (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 #pragma opt_rebuildconditionals off
+/* Script command: tests the retail AI condition MYWEAK (gBtlAiConditionTable[BTLAI_COND_MYWEAK]) on the living unit
+ * of character id param0 on the OPPOSING side of the acting unit, with param1 as the condition argument, and returns
+ * the result with scrSetIntReturnVal. */
 // FUN_002CAD00
 u32 btlAICommandOppSideIdQueryMyWeak(void)
 {
@@ -2785,6 +2814,9 @@ u32 btlAICommandOppSideIdQueryMyWeak(void)
 #pragma push
 /* Removing this loses btlAICommandOppSideIdQueryMyUseAttr (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 #pragma opt_rebuildconditionals off
+/* Script command: tests the retail AI condition MYUSEATTR (gBtlAiConditionTable[BTLAI_COND_MYUSEATTR]) on the living
+ * unit of character id param0 on the OPPOSING side of the acting unit, with param1 as the condition argument, and
+ * returns the result with scrSetIntReturnVal. */
 // FUN_002CAE10
 u32 btlAICommandOppSideIdQueryMyUseAttr(void)
 {
@@ -2827,6 +2859,9 @@ u32 btlAICommandOppSideIdQueryMyUseAttr(void)
 #pragma push
 /* Removing this loses btlAICommandOppSideIdQueryMyUseSkil (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 #pragma opt_rebuildconditionals off
+/* Script command: tests the retail AI condition MYUSESKIL (gBtlAiConditionTable[BTLAI_COND_MYUSESKIL]) on the living
+ * unit of character id param0 on the OPPOSING side of the acting unit, with param1 as the condition argument, and
+ * returns the result with scrSetIntReturnVal. */
 // FUN_002CAF20
 u32 btlAICommandOppSideIdQueryMyUseSkil(void)
 {
@@ -3522,7 +3557,7 @@ u32 btlAICommandSideIdQueryMyAttrSkil(void)
 }
 
 // FUN_002CC330
-u32 func_002cc330(void)
+u32 btlAICommandScriptQueryIsInTurnOrder(void)
 {
     BtlAction* current;
     u32 found;
@@ -4001,7 +4036,7 @@ u32 btlAICommandScriptPickNotMyWeakExcludingDown(void) {
 }
 
 // FUN_002CD4E0
-u32 func_002cd4e0(void)
+u32 btlAICommandScriptPickAppointFromHead(void)
 {
     BtlAction* actor;
     s32 result;
@@ -4012,7 +4047,7 @@ u32 func_002cd4e0(void)
     if (gBtl->actionList.head != NULL) {
         destination = btlActionSelection(actor);
         source = btlActionSelection(gBtl->actionList.head);
-        btlFormationEntryCopySelected((int)destination, (int)source);
+        btlFormationEntryCopySelected(destination, source);
         result = gBtlAiPickTable[BTLAI_PICK_APPOINT].callback(actor, 0);
         if (result == 0) {
             gBtlAiPickTable[BTLAI_PICK_AI].callback(actor, 0);
@@ -4090,7 +4125,7 @@ u32 btlAICommandScriptPickNotHojo(void) {
 }
 
 // FUN_002CD7F0
-u32 func_002cd7f0(void)
+u32 btlAICommandScriptSwitchAffinity(void)
 {
     u16 value;
     BtlAction* action;
@@ -4108,8 +4143,9 @@ u32 func_002cd7f0(void)
     return 1;
 }
 
+// Provisional name: 'Set': value 0 sets and any other value clears bit 0x10 of DatUnit.flags; the bit's meaning is unknown
 // FUN_002CD8C0
-u32 func_002cd8c0(void)
+u32 btlAICommandScriptSetUnitFlag10(void)
 {
     DatUnit* datUnit;
     u16 value;
@@ -4127,8 +4163,9 @@ u32 func_002cd8c0(void)
     return 1;
 }
 
+// Provisional name: 'Set': value 0 sets and any other clears bit 0x20 of DatUnit.flags; the bit's meaning is unknown
 // FUN_002CD940
-u32 func_002cd940(void)
+u32 btlAICommandScriptSetUnitFlag20(void)
 {
     DatUnit* datUnit;
     u16 value;
@@ -4157,8 +4194,9 @@ u32 btlAICommandScriptSetCommandOverride(void)
     return 1;
 }
 
+// Provisional name: 'AffinityId': datUnit->id2 is the row index of the element-affinity table (datCalc.c:3110 iGpffffb724[unit->id2]) and is written by btlAICommandScriptSwitchAffinity; but btlVoice also uses id2 as the voice character id
 // FUN_002CDA10
-u32 func_002cda10(void)
+u32 btlAICommandScriptGetAffinityId(void)
 {
     BtlAction* action;
 
@@ -4202,7 +4240,7 @@ u32 btlAICommandScriptCountOwnHojo(void)
     u16 count;
 
     action = scrGetUserData();
-    count = func_002c0f40(action, scrGetIntPara(0), 0x80000, 1, 0, btlCond_MYHOJO, 0);
+    count = btlCondCollectSideUnits(action, scrGetIntPara(0), 0x80000, 1, 0, btlCond_MYHOJO, 0);
     scrSetIntReturnVal(count);
     return 1;
 }
@@ -4214,7 +4252,7 @@ u32 btlAICommandScriptCountOwnNotHojo(void)
     u16 count;
 
     action = scrGetUserData();
-    count = func_002c0f40(action, scrGetIntPara(0), 0x80000, 1, 1, btlCond_MYHOJO, 0);
+    count = btlCondCollectSideUnits(action, scrGetIntPara(0), 0x80000, 1, 1, btlCond_MYHOJO, 0);
     scrSetIntReturnVal(count);
     return 1;
 }
@@ -4226,7 +4264,7 @@ u32 btlAICommandScriptCountOwnBad(void)
     u16 count;
 
     action = scrGetUserData();
-    count = func_002c0f40(action, scrGetIntPara(0), 0x80000, 1, 0, btlCond_MYBAD, 0);
+    count = btlCondCollectSideUnits(action, scrGetIntPara(0), 0x80000, 1, 0, btlCond_MYBAD, 0);
     scrSetIntReturnVal(count);
     return 1;
 }
@@ -4238,7 +4276,7 @@ u32 btlAICommandScriptCountOppHojo(void)
     u16 count;
 
     action = scrGetUserData();
-    count = func_002c0f40(action, scrGetIntPara(0), 0x80000, 2, 0, btlCond_MYHOJO, 0);
+    count = btlCondCollectSideUnits(action, scrGetIntPara(0), 0x80000, 2, 0, btlCond_MYHOJO, 0);
     scrSetIntReturnVal(count);
     return 1;
 }
@@ -4250,7 +4288,7 @@ u32 btlAICommandScriptCountOppNotHojo(void)
     u16 count;
 
     action = scrGetUserData();
-    count = func_002c0f40(action, scrGetIntPara(0), 0x80000, 2, 1, btlCond_MYHOJO, 0);
+    count = btlCondCollectSideUnits(action, scrGetIntPara(0), 0x80000, 2, 1, btlCond_MYHOJO, 0);
     scrSetIntReturnVal(count);
     return 1;
 }
@@ -4262,7 +4300,7 @@ u32 btlAICommandScriptCountOwnHp(void)
     u16 count;
 
     action = scrGetUserData();
-    count = func_002c0f40(action, scrGetIntPara(0), 0x80000, 1, 0, btlCond_MYHP, 0);
+    count = btlCondCollectSideUnits(action, scrGetIntPara(0), 0x80000, 1, 0, btlCond_MYHP, 0);
     scrSetIntReturnVal(count);
     return 1;
 }
@@ -4294,8 +4332,9 @@ s32 btlAICommandScriptAverageOppLevel(void) {
 }
 #pragma pop
 
+// Provisional name: 'SkillElement': returns datCalcGetSkillAttribute; whether the attribute is exactly the element enum is read from the callee name
 // FUN_002CDED0
-u32 func_002cded0(void)
+u32 btlAICommandScriptGetSkillElement(void)
 {
     s16 id;
     s16 result;
@@ -4340,7 +4379,7 @@ u32 btlAICommandActorQueryMyHp(void)
 }
 
 // FUN_002CE010
-u32 func_002ce010(void)
+u32 btlAICommandActorQueryMyHojo(void)
 {
     BtlAction* actor;
     u32 actorId;
@@ -4356,7 +4395,7 @@ u32 func_002ce010(void)
 }
 
 // FUN_002CE090
-u32 func_002ce090(void)
+u32 btlAICommandScriptWeaponWouldKill(void)
 {
     BtlAction* action;
     BtlAction* actor;
@@ -4377,7 +4416,7 @@ u32 func_002ce090(void)
 
 // FUN_002ce170
 
-u32 func_002ce170(void)
+u32 btlAICommandScriptHasSkillOfElement(void)
 
 {
   BtlAction* unit;
@@ -4390,7 +4429,7 @@ u32 func_002ce170(void)
   actorId = scrGetIntPara(0);
   actionId = scrGetIntPara(1);
   target = func_0029a210(actorId & 0xfffffff);
-  result = func_002c5fc0((u32)unit,(u32)target,(s16)actionId,0);
+  result = btlAICommandPickSkillOfElement((u32)unit,(u32)target,(s16)actionId,0);
   scrSetIntReturnVal(result != -1);
   return 1;
 }
@@ -4404,7 +4443,7 @@ s32 btlAICommandScriptHasCommandOfType(void) {
     action = scrGetUserData();
     targetId = (u32)scrGetIntPara(0);
     element = (u32)scrGetIntPara(1);
-    scrSetIntReturnVal((s32)(~func_002c6300(action, btlActionFindById(targetId & 0xFFFFFFF), element, 0) != 0));
+    scrSetIntReturnVal((s32)(~btlAICommandPickItemOfElement(action, btlActionFindById(targetId & 0xFFFFFFF), element, 0) != 0));
     return 1;
 }
 
@@ -4458,8 +4497,9 @@ u32 btlAICommandSetTarget(void)
     return 1;
 }
 
+// Provisional name: 'BySide': side 0/1 mapped to masks 1/2 of btlActionFindByCharIdAndStatus (absolute genus bits); the unit id returned is the action id
 // FUN_002CE440
-u32 func_002ce440(void)
+u32 btlAICommandScriptGetUnitIdBySide(void)
 {
     u16 side;
     u16 id;
@@ -4508,7 +4548,7 @@ u32 btlAICommandScriptPickLowestHpEc(void)
 /* AI script command: return the unit id of a unit weak to the given element (weighted toward injured units for
  * physical elements), -1 if none. */
 // FUN_002CE5C0
-u32 func_002ce5c0(void)
+u32 btlAICommandScriptFindWeakUnitId(void)
 {
     BtlAction* action;
     u32 selector;
@@ -4522,7 +4562,7 @@ u32 func_002ce5c0(void)
             scrSetIntReturnVal(action->target.targetedActions[0]->id | 0x80000000);
         } else {
             if ((selector & 0xe) != 0) {
-                selectedUnit = func_002c65d0(action);
+                selectedUnit = btlAICommandPickTargetByInjury(action);
             } else {
                 offset = datCalcRand(action->target.targetedCount);
                 selectedUnit = action->target.targetedActions[offset];
@@ -4647,7 +4687,7 @@ u32 btlAICommandPickNormalCandidateAlt(void)
 
 /* AI script command: return the unit id of a same-side unit that lacks the given buff/debuff. */
 // FUN_002CEB20
-u32 func_002ceb20(void)
+u32 btlAICommandScriptFindAllyWithoutHojoUnitId(void)
 {
     Battle* formation;
     u16 count;
@@ -4659,7 +4699,7 @@ u32 func_002ceb20(void)
 
     action = scrGetUserData();
     selector = scrGetIntPara(0);
-    count = func_002c0f40(action, selector, 0x80000, 1, 1, btlCond_MYHOJO, candidates);
+    count = btlCondCollectSideUnits(action, selector, 0x80000, 1, 1, btlCond_MYHOJO, candidates);
     if (count > 0) {
         index = 0;
         formation = gBtl;
@@ -4681,8 +4721,9 @@ u32 func_002ceb20(void)
     return 1;
 }
 
+/* AI script command: return the unit id of an opposing-side unit that lacks the given buff/debuff. */
 // FUN_002CEC30
-u32 func_002cec30(void)
+u32 btlAICommandScriptFindOppWithoutHojoUnitId(void)
 {
     BtlAction* action;
     u32 selector;
@@ -4694,7 +4735,7 @@ u32 func_002cec30(void)
 
     action = scrGetUserData();
     selector = scrGetIntPara(0);
-    count = func_002c0f40(action, selector, 0x80000, 2, 1, btlCond_MYHOJO, candidates);
+    count = btlCondCollectSideUnits(action, selector, 0x80000, 2, 1, btlCond_MYHOJO, candidates);
     if (count > 0) {
         selected = NULL;
         for (index = 0; index < count; index++) {
@@ -4714,7 +4755,7 @@ u32 func_002cec30(void)
 }
 
 #pragma push
-/* Removing this loses FUN_002ced60 (MATCH nd0 -> MISMATCH nd263) - measured W161. */
+/* Removing this loses btlAICommandScriptFindHighestLevelOppUnitId (MATCH nd0 -> MISMATCH nd263) - measured W161. */
 #pragma opt_rebuildconditionals off
 static inline u16 btlFormationGetOpposingGenus(BtlAction* action)
 {
@@ -4729,7 +4770,7 @@ static inline u16 btlFormationGetOpposingGenus(BtlAction* action)
 }
 /* AI script command: return the unit id of the highest-level living opposing unit (random among ties). */
 // FUN_002CED60
-u32 func_002ced60(void)
+u32 btlAICommandScriptFindHighestLevelOppUnitId(void)
 {
     BtlTargetSelection candidates;
     BtlAction* selected[12];
@@ -4778,7 +4819,7 @@ u32 func_002ced60(void)
 
 /* AI script command: return the unit id of the highest-level unit that takes the given element normally. */
 // FUN_002CEF10
-u32 func_002cef10(void)
+u32 btlAICommandScriptFindHighestLevelNomalUnitId(void)
 {
     BtlAction* action;
     u32 selector;
@@ -4823,7 +4864,7 @@ u32 func_002cef10(void)
 
 /* AI script command: return a random unit id among the units that take the element normally and have no bad status. */
 // FUN_002CF070
-u32 func_002cf070(void)
+u32 btlAICommandScriptFindRandomHealthyNomalUnitId(void)
 {
     BtlAction* action;
     u32 selector;
@@ -4859,7 +4900,7 @@ u32 func_002cf070(void)
 
 /* AI script command: return the unit id of the highest-level unit that nulls, repels or absorbs the given element. */
 // FUN_002CF1D0
-u32 func_002cf1d0(void)
+u32 btlAICommandScriptFindHighestLevelImmuneUnitId(void)
 {
     BtlAction* action;
     u32 selector;
@@ -4905,7 +4946,7 @@ u32 func_002cf1d0(void)
 }
 
 // FUN_002CF340
-u32 func_002cf340(void)
+u32 btlAICommandScriptCountHealthyNomalUnits(void)
 {
     BtlAction* action;
     u16 index;
@@ -4929,7 +4970,7 @@ u32 func_002cf340(void)
 
 /* AI script command: return the unit id of the lowest-HP unit weak to the given element (-1 if none). */
 // FUN_002CF450
-u32 func_002cf450(void)
+u32 btlAICommandScriptFindLowestHpWeakUnitId(void)
 {
     BtlAction* action;
     u32 selector;
@@ -4965,10 +5006,10 @@ u32 func_002cf450(void)
     return 1;
 }
 
-/* AI script command: as func_002cf450 (the lowest-HP unit weak to the given element) but only standing (not down)
+/* AI script command: as btlAICommandScriptFindLowestHpWeakUnitId (the lowest-HP unit weak to the given element) but only standing (not down)
  * units. */
 // FUN_002CF580
-u32 func_002cf580(void)
+u32 btlAICommandScriptFindLowestHpWeakStUnitId(void)
 {
     BtlAction* action;
     u32 selector;
@@ -5004,9 +5045,9 @@ u32 func_002cf580(void)
     return 1;
 }
 
-/* AI script command: as func_002cf450 (the lowest-HP unit weak to the given element) but only units that are down. */
+/* AI script command: as btlAICommandScriptFindLowestHpWeakUnitId (the lowest-HP unit weak to the given element) but only units that are down. */
 // FUN_002CF6B0
-u32 func_002cf6b0(void)
+u32 btlAICommandScriptFindLowestHpWeakDwUnitId(void)
 {
     BtlAction* action;
     u32 selector;
@@ -5058,7 +5099,7 @@ u32 btlAICommandScriptFindSkillOfElement(void)
   actionId = scrGetIntPara(1);
   mode = scrGetIntPara(2);
   target = func_0029a210(selector & 0xfffffff);
-  result = func_002c5fc0((u32)unit,(u32)target,(s16)actionId,mode);
+  result = btlAICommandPickSkillOfElement((u32)unit,(u32)target,(s16)actionId,mode);
   scrSetIntReturnVal(result);
   return 1;
 }
@@ -5079,7 +5120,7 @@ u32 btlAICommandScriptFindItemOfElement(void)
   actionId = scrGetIntPara(1);
   mode = scrGetIntPara(2);
   target = func_0029a210(selector & 0xfffffff);
-  result = func_002c6300(unit, target, actionId, mode);
+  result = btlAICommandPickItemOfElement(unit, target, actionId, mode);
   scrSetIntReturnVal(result);
   return 1;
 }
@@ -5100,7 +5141,7 @@ u32 btlAICommandScriptCollectSkills(void)
   actionId = scrGetIntPara(1);
   mode = scrGetIntPara(2);
   target = func_0029a210(selector & 0xfffffff);
-  result = func_002c5030(unit,target,actionId,mode);
+  result = btlAICommandPickAttackSkill(unit,target,actionId,mode);
   scrSetIntReturnVal(result);
   return 1;
 }
@@ -5144,7 +5185,7 @@ u32 btlAICommandScriptPickLowestHpPc(void)
 
 /* AI script command: return the unit id of the lowest-HP unit that takes the given element normally (-1 if none). */
 // FUN_002CFB20
-u32 func_002cfb20(void)
+u32 btlAICommandScriptFindLowestHpNomalUnitId(void)
 {
     BtlAction* action;
     u32 selector;
@@ -5180,10 +5221,10 @@ u32 func_002cfb20(void)
     return 1;
 }
 
-/* AI script command: as func_002cfb20 (the lowest-HP unit that takes the given element normally) but only standing
+/* AI script command: as btlAICommandScriptFindLowestHpNomalUnitId (the lowest-HP unit that takes the given element normally) but only standing
  * units. */
 // FUN_002CFC50
-u32 func_002cfc50(void)
+u32 btlAICommandScriptFindLowestHpNomalStUnitId(void)
 {
     BtlAction* action;
     u32 selector;
@@ -5219,10 +5260,10 @@ u32 func_002cfc50(void)
     return 1;
 }
 
-/* AI script command: as func_002cfb20 (the lowest-HP unit that takes the given element normally) but only units that
+/* AI script command: as btlAICommandScriptFindLowestHpNomalUnitId (the lowest-HP unit that takes the given element normally) but only units that
  * are down. */
 // FUN_002CFD80
-u32 func_002cfd80(void)
+u32 btlAICommandScriptFindLowestHpNomalDwUnitId(void)
 {
     BtlAction* action;
     u32 selector;
@@ -5260,8 +5301,9 @@ u32 func_002cfd80(void)
 
 /* AI script command: return the unit id of the selected target if it is an enemy unit, else a random living enemy
  * unit. */
+// Provisional name: 'SelectedOrRandom': the selected target of the head action vs a random enemy; never ran, read from the body
 // FUN_002CFEB0
-u32 func_002cfeb0(void)
+u32 btlAICommandScriptFindSelectedOrRandomEcUnitId(void)
 {
     BtlAction* selected;
     BtlAction* candidate;
@@ -5269,7 +5311,7 @@ u32 func_002cfeb0(void)
     u16 selectedCount;
     BtlAction* candidates[12];
 
-    selected = func_002c08c0(btlActionSelection(scrGetUserData()));
+    selected = btlTargetSelectionFindActionByUid(btlActionSelection(scrGetUserData()));
     if ((selected == NULL) || (selected->unit->genus != UNIT_GENUS_EC)) {
         selectedCount = 0;
         for (candidate = gBtl->actionList.tail; candidate != NULL; candidate = candidate->prev) {
@@ -5291,7 +5333,7 @@ u32 func_002cfeb0(void)
 /* AI script command: return the first element of the acting unit's weapon/skills that the given unit is weak to (-1
  * if none). */
 // FUN_002CFFC0
-u32 func_002cffc0(void)
+u32 btlAICommandScriptFindElementTargetIsWeakTo(void)
 {
     BtlAction* target;
     BtlAction* actorAction;
@@ -5331,10 +5373,10 @@ u32 func_002cffc0(void)
     return 1;
 }
 
-/* AI script command: as func_002cfeb0 (the selected target if it is an enemy unit, else a random living enemy unit)
+/* AI script command: as btlAICommandScriptFindSelectedOrRandomEcUnitId (the selected target if it is an enemy unit, else a random living enemy unit)
  * for the current head action's selection. */
 // FUN_002D0150
-u32 func_002d0150(void)
+u32 btlAICommandScriptFindHeadSelectedOrRandomEcUnitId(void)
 {
     BtlAction* selected;
     BtlAction* candidate;
@@ -5343,7 +5385,7 @@ u32 func_002d0150(void)
     BtlAction* candidates[12];
 
     scrGetUserData();
-    selected = func_002c08c0(btlActionSelection(gBtl->actionList.head));
+    selected = btlTargetSelectionFindActionByUid(btlActionSelection(gBtl->actionList.head));
     if ((selected == NULL) || (selected->unit->genus != UNIT_GENUS_EC)) {
         selectedCount = 0;
         for (candidate = gBtl->actionList.tail; candidate != NULL; candidate = candidate->prev) {
@@ -5365,7 +5407,7 @@ u32 func_002d0150(void)
 /* AI script command: return the unit id of the lowest-HP enemy unit the acting unit has an attack for (else the
  * lowest-HP enemy). */
 // FUN_002D0270
-u32 func_002d0270(void)
+u32 btlAICommandScriptFindLowestHpEcWithAttackUnitId(void)
 {
     BtlAction* context;
     BtlAction* candidate;
@@ -5386,7 +5428,7 @@ u32 func_002d0270(void)
             unit = candidate->unit;
             if ((unit->genus == UNIT_GENUS_EC) && (datCalcIsDead(unit->datUnit, 0) == 0)) {
                 hp = datCalcGetHp(unit->datUnit) & 0xffff;
-                if ((hp < preferredLowest) && (func_002c5030(context, candidate, 0, 0) >= 0)) {
+                if ((hp < preferredLowest) && (btlAICommandPickAttackSkill(context, candidate, 0, 0) >= 0)) {
                     preferredSelected = candidate;
                     preferredLowest = hp;
                 }
@@ -5406,8 +5448,9 @@ u32 func_002d0270(void)
 
 /* AI script command: return the unit id of the lowest-HP party unit within an HP range and with the given status (-1
  * if none). */
+// Provisional name: 'InRange': the HP range test and the 3 parameters are read from the body only; never ran
 // FUN_002D03E0
-u32 func_002d03e0(void)
+u32 btlAICommandScriptFindLowestHpPcInRangeUnitId(void)
 {
   u32 storedHp;
   u32 maximumHp;
@@ -5464,7 +5507,7 @@ u32 func_002d03e0(void)
 
 /* AI script command: use the given summon skill with up to three summon ids. */
 // FUN_002D05C0
-u32 func_002d05c0(void)
+u32 btlAICommandScriptSetSummonSkillAction(void)
 {
     BtlAction* action;
     u16 skillId;
@@ -5477,11 +5520,11 @@ u32 func_002d05c0(void)
     case SKILL_SUMMON_132:
     case SKILL_SUMMON:
         action->target.commandId = BTL_COMMAND_WAIT_08;
-        func_002efc90(action);
+        btlBoss1A8QueueSummonSceneA(action);
         break;
     case SKILL_SUMMON_133:
         action->target.commandId = BTL_COMMAND_WAIT_08;
-        func_002efcd0(action);
+        btlBoss1A8QueueSummonSceneB(action);
         break;
     default:
         action->target.commandId = BTL_COMMAND_SUMMON;
@@ -5497,23 +5540,24 @@ u32 func_002d05c0(void)
     return 1;
 }
 
+// Provisional name: queues the Chariot + Justice extra-unit (char 0x115) voice scene (the pair btlBossElizabeth.c queues for that unit) and sets commandId WAIT_08; which boss script uses command 329 is unknown and it never ran
 // FUN_002D06E0
-u32 func_002d06e0(void)
+u32 btlAICommandScriptQueueBoss1A4Char115Scene(void)
 {
     BtlAction* action;
 
-    func_002eab70();
+    btlBoss1A4QueueChar115Scene();
     action = scrGetUserData();
     action->target.commandId = BTL_COMMAND_WAIT_08;
     return 1;
 }
 
 // FUN_002D0720
-u32 func_002d0720(void)
+u32 btlAICommandScriptQueueBoss1A4SceneB(void)
 {
     BtlAction* action;
 
-    func_002eabb0();
+    btlBoss1A4QueueSceneB();
     action = scrGetUserData();
     action->target.commandId = BTL_COMMAND_WAIT_08;
     return 1;
@@ -5521,8 +5565,9 @@ u32 func_002d0720(void)
 
 /* AI script command: boss-specific action word (0x16b Hermit / 0x126 Erebus) with the script argument, then MYAI
  * pick. */
+// Provisional name: per-encounter action word (Hermit 0x1a5: SKILL_CHARGE + btlBoss1A5SetSpecialState(selector); Erebus 0x1b4: SKILL_DARK_EMBRACE + btlBoss1B4SetSpecialState(selector)) then the MYAI pick; what the selector argument and the paired readiness query (QueryBossActionReady) mean is not decoded
 // FUN_002D0760
-u32 func_002d0760(void)
+u32 btlAICommandScriptSetBossSpecialAction(void)
 {
     BtlAction* action;
     u32 selector;
@@ -5534,12 +5579,12 @@ u32 func_002d0760(void)
     encounterId = gBtl->startInfo.enmUnits->encountId;
     switch (encounterId) {
     case BTLENCOUNT_HERMIT:
-        func_002c6a00(action, &action->target, SKILL_CHARGE);
-        func_002ec560(selector);
+        btlAICommandSetCommandFromWord(action, &action->target, SKILL_CHARGE);
+        btlBoss1A5SetSpecialState(selector);
         break;
     case BTLENCOUNT_EREBUS:
-        func_002c6a00(action, &action->target, SKILL_DARK_EMBRACE);
-        func_002f6bf0(selector);
+        btlAICommandSetCommandFromWord(action, &action->target, SKILL_DARK_EMBRACE);
+        btlBoss1B4SetSpecialState(selector);
         break;
     }
     result = gBtlAiPickTable[BTLAI_PICK_MYAI].callback(action, 0);
@@ -5550,17 +5595,17 @@ u32 func_002d0760(void)
 }
 
 // FUN_002D0860
-u32 func_002d0860(void)
+u32 btlAICommandScriptQueryBossActionReady(void)
 {
     u16 encounterId;
 
     encounterId = gBtl->startInfo.enmUnits->encountId;
     switch (encounterId) {
     case BTLENCOUNT_HERMIT:
-        scrSetIntReturnVal(func_002ec590() != 0);
+        scrSetIntReturnVal(btlBoss1A5GetSpecialState() != 0);
         break;
     case BTLENCOUNT_EREBUS:
-        scrSetIntReturnVal(func_002f6c20() != 0);
+        scrSetIntReturnVal(btlBoss1B4GetSpecialState() != 0);
         break;
     }
     return 1;
@@ -5577,30 +5622,32 @@ u32 btlAICommandScriptSpawnChild(void)
     childKey = scrGetIntPara(0);
     actionCode = scrGetIntPara(1);
     btlUnitInitPersona(action->unit, childKey);
-    func_002c6a00(action, &action->target, (u16)actionCode);
+    btlAICommandSetCommandFromWord(action, &action->target, (u16)actionCode);
     return 1;
 }
 
 
+// Provisional name: 'BossVoiceCueId': returns the 1B0 cue id or 7; the other encounters' value 7 is unexplained
 // FUN_002D0970
-u32 func_002d0970(void)
+u32 btlAICommandScriptGetBossVoiceCueId(void)
 {
     if (gBtl->startInfo.enmUnits->encountId == BTLENCOUNT_UNKNOWN_1B0) {
-        scrSetIntReturnVal(func_002f5320());
+        scrSetIntReturnVal(btlBoss1B0GetVoiceCueId());
     } else {
         scrSetIntReturnVal(7);
     }
     return 1;
 }
 
+// Provisional name: 'BossPersonaChange': picks the least-used party unit then commandId 5 (Persona changed); only encounter 0x1b0
 // FUN_002D09D0
-u32 func_002d09d0(void)
+u32 btlAICommandScriptSetBossPersonaChangeAction(void)
 {
     BtlAction* action;
 
     action = scrGetUserData();
     if (gBtl->startInfo.enmUnits->encountId == BTLENCOUNT_UNKNOWN_1B0) {
-        func_002f5030(action);
+        btlBoss1B0PickLeastUsedPc(action);
     }
     action->target.commandId = BTL_COMMAND_PERSONA_CHANGED;
     return 1;
@@ -5638,7 +5685,7 @@ u32 func_002d09d0(void)
 #pragma push
 #pragma opt_loop_invariants off
 // FUN_002d0a30
-u32 func_002d0a30(void)
+u32 btlAIScriptSetAttackSkill(void)
 {
   BtlAction* action;
   u32 index = 0;
@@ -5656,7 +5703,7 @@ u32 func_002d0a30(void)
 
 // FUN_002d0ac0
 
-u32 func_002d0ac0(void)
+u32 btlAICommandScriptQueryBossFlag(void)
 
 {
   u32 result = 0;
@@ -5671,14 +5718,14 @@ u32 func_002d0ac0(void)
 
 
 // FUN_002d0af0
-u32 func_002d0af0(void)
+u32 btlAICommandScriptSetBossSkillAction(void)
 {
   BtlAction* unit;
   s16 selector;
   s32 result;
   unit = scrGetUserData();
   selector = scrGetIntPara(0);
-  result = func_002ecb30(unit,selector);
+  result = btlBoss1A6QueueAttackScene(unit,selector);
   if (result != 0) {
     unit->target.commandId = BTL_COMMAND_WAIT_08;
     result = gBtlAiPickTable[BTLAI_PICK_MYAI].callback(unit, 0);

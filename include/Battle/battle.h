@@ -114,7 +114,7 @@ typedef union BtlBossSlot /* tagged: startInfo */
     u16 count;
     s16 shortValue;
     BtlUnit* unit; // Slot 1 in the boss voice scenes: the unit they follow
-    struct BtlFormationState* formation; // Slots 0-2 of the Elizabeth/Margaret encounters: the boss formations (func_002fcaa0 copies all three out)
+    struct BtlFormationState* formation; // Slots 0-2 of the Elizabeth/Margaret encounters: the boss formations (btlBossGetSkillFormationSlots copies all three out)
 } BtlBossSlot;
 
 // 8 bytes. Slots 0 and 1 of Battle.preloadSlots hold a sound-bank record request (the names fit those two; slot 2 is reused, see there)
@@ -237,7 +237,7 @@ typedef struct Battle
     BtlTargetNode* closedList;                     // 0x9f4. Linked through closedNext
     BtlTimerSlot turnTimers[3];                    // 0x9f8. Elapsed/threshold counters of the three battle timers (btlActionUpdateTurnTimers, in finished unit turns): slot 0 queues the reinforce action, slot 1 the assist action, slot 2 the analyze action
     u16 turnTimerMask;                             // 0xa04. Bit per timer slot that is running (bit 0 reinforce, 1 assist, 2 analyze)
-    u16 unk_a06;                                   // 0xa06. Only bit 0 is used: a reinforce action queued by timer slot 0 has not started yet (set when btlActionUpdateTurnTimers queues it, cleared by btlActionInitStateReinforce)
+    u16 reinforceQueued;                           // 0xa06. Only bit 0 is used: a reinforce action queued by timer slot 0 has not started yet (set when btlActionUpdateTurnTimers queues it, cleared by btlActionInitStateReinforce)
     u32 preloadTarget;                             // 0xa08
     u16 preloadCharId;                             // 0xa0c
     u16 unk_a0e;                                   // 0xa0e
@@ -311,11 +311,11 @@ typedef struct Battle
                     s32 encounter;                 // 0xb5c
                     s32 unk_b60w;                  // 0xb60
                 };
-                u16 voiceUses[11];                 // 0xb5c. Times each character has been picked to speak (FUN_002f5030)
+                u16 voiceUses[11];                 // 0xb5c. Times each character has been picked to speak (btlBoss1B0PickLeastUsedPc)
                 u32 unk_b5cw;
             };
         };
-        u32 bossFadeIn[2];                         // 0xb58. Encounter 0x1a8, one word per boss unit (charId 0x119, then 0x127): btlBossOnUnitLoad1A8 clears them, func_002efb40 sets one while the unit has bad status 0x400 and the unit fades in; the voice code of other encounters uses these words as scalars
+        u32 bossFadeIn[2];                         // 0xb58. Encounter 0x1a8, one word per boss unit (charId 0x119, then 0x127): btlBossOnUnitLoad1A8 clears them, btlBossUpdateUnit1A8 sets one while the unit has bad status 0x400 and the unit fades in; the voice code of other encounters uses these words as scalars
     };
     BtlAction* targetedAction;                     // 0xb74
     u16 unk_b78;                                   // 0xb78
@@ -397,7 +397,7 @@ u32 btlScrCmd_CALL_BATTLE();
 u32 btlScrCmd_CHK_HERO_DIED_TARTAROS();
 u32 btlScrCommand_ENCOUNT_FADE();
 KwlnTask* btlGetTask();
-void btl0027d8b0();
+void btlSetOwnsStartInfoUnits();
 BtlPacket* btlCreateSetFlagsPacket(u32 flags);
 BtlPacket* btlCreateRemoveFlagsPacket(u32 flags);
 
@@ -429,9 +429,9 @@ extern RwV3d gBtlAxisNegZ;
 u32 btlCheckBattleEnd(void);
 /* The two battle-table reload tasks (scenario mode 0 and 1); h_fileSetup's step tables start them. */
 KwlnTask* btlCreateTableReloadTask(KwlnTask* parent);
-KwlnTask* func_0027e2c0(KwlnTask* parent);
+KwlnTask* btlCreateAnswerTableReloadTask(KwlnTask* parent);
 BtlPacket* btlPacketFindWaitingByUid(u64 uid, u64 mask);
-void func_0027ce50(void);
+void btlClearDatFlagBlock(void);
 
 extern RwRGBA gBtlWhite;
 

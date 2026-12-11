@@ -18,7 +18,6 @@
 
 
 /* Recovered battle-misc support prelude */
-u32 FUN_002fdfe0(int cameraAddress);
 /* Single-precision. Left implicitly declared these promoted their float
    argument to double, emitting fptodp calls retail does not make. */
 /* Retail DATA table loads span 0x002fb8e4-0x002fc3ec; keep each table as a
@@ -170,8 +169,8 @@ static inline u16 btlBossGetEncounterId()
 }
 
 /* Defeat checks for encounters 0x1a4 and 0x1b4: 0 once one of the listed boss units is down (FUN_0030b5a0 == 0).
- * Encounters 0x1a0 and 0x1a8 call the out-of-line counterparts btlBossCheck1A0 / func_002ef9d0; these two are inlined
- * into FUN_002fd660, whose early "return 0" jumps to the shared copy-to-result block (docs/matching-levers.md C.5). */
+ * Encounters 0x1a0 and 0x1a8 call the out-of-line counterparts btlBossCheck1A0 / btlBossCheck1A8; these two are inlined
+ * into btlBossCheckDefeat, whose early "return 0" jumps to the shared copy-to-result block (docs/matching-levers.md C.5). */
 
 
 // FUN_002f7dc0
@@ -399,8 +398,9 @@ void* btlBossGetPakFile(u16 index)
     return H_Cdvd_ArchiveGetFile(gBtl->bossPakCdvd, index, &fileSize);
 }
 
+// Provisional name: 'FirstPakFile': returns file 0 of the loaded boss archive; its role (sound stream data of every boss scene) is only read from callers
 // FUN_002f8810
-void* func_002f8810()
+void* btlBossGetFirstPakFile()
 {
     u32 fileSize;
 
@@ -432,7 +432,7 @@ const BtlCameraStateEntry* btlBossGetCameraStateEntry(u16 cameraState)
     return entry;
 }
 
-/* measured: func_002f88c0 nd 83 -> 0 with opt_loop_invariants on; btlBossUnitIsBoss and func_002f8ea0 are unchanged without it. */
+/* measured: btlBossHasPartnerUnit nd 83 -> 0 with opt_loop_invariants on; btlBossUnitIsBoss and btlBossGetUnitPositionOverride are unchanged without it. */
 #pragma push
 #pragma opt_loop_invariants on
 
@@ -486,8 +486,9 @@ static inline u8 btlBossEc1a4HasPartnerUnit()
     return 0;
 }
 
+// Provisional name: the Fortune/Strength (1A6) and Hanged Man branches are read as 'partner' by analogy with btlBossEc1a0HasPartnerUnit / btlBossEc1a4HasPartnerUnit; the boss camera is the only caller
 // FUN_002f88c0
-u8 func_002f88c0(void)
+u8 btlBossHasPartnerUnit(void)
 {
     u16 encounterId;
 
@@ -731,8 +732,9 @@ u32 btlBossUnitIsBoss(BtlUnit* unit)
     return result;
 }
 
+// Provisional name: a retail stub returning 0: the 'unit position override' role word is the caller's (btlUnitGetHomeAndFocus tests `!= 1`)
 // FUN_002f8ea0
-u32 func_002f8ea0(BtlUnit* unit, RwV3d* target)
+u32 btlBossGetUnitPositionOverride(BtlUnit* unit, RwV3d* target)
 {
     (void)unit;
     (void)target;
