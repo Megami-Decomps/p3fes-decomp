@@ -19,13 +19,13 @@ typedef struct MdlAnimResourceEntry
 {
     void* resource;
     u8 flags;
-    u8 unk_05[3];
+    u8 pad_0005[3];
 } MdlAnimResourceEntry;
 
 /* Animation resource table shared by the controls that reference it. */
 typedef struct MdlAnimResource {
     MdlAnimResourceEntry* entries;
-    u32 unknown04;
+    u32 dictionary; // Provisional name: copy-only at the view level: nothing reads it through MdlAnimResource
     void* uvMaterials;
     u16 count;
     u16 references;
@@ -34,14 +34,14 @@ typedef struct MdlAnimResource {
 typedef struct MdlAnimControl {
     u16 flags;
     u8 mode;
-    u8 unknown03;
+    u8 pad_0003;
     s16 index;
-    u16 unknown06;
+    u16 pad_0006;
     f32 speed;
     f32 primaryTime;
     f32 secondaryTime;
     u16 ticks;
-    u16 unknown16;
+    u16 pad_0016;
     MdlAnimResource* resource;
 } MdlAnimControl;
 

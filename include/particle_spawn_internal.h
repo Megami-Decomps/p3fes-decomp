@@ -18,6 +18,50 @@ typedef struct SpawnParticle {
     f32 size, angle;
 } SpawnParticle;
 
+typedef struct EffectPackedColorKeys {
+    u8 mode;
+    u8 pad01[3];
+    u32 startColor;
+    u32 endColor;
+    u32 firstMiddleColor;
+    f32 firstFraction;
+    u32 secondMiddleColor;
+    f32 secondFraction;
+} EffectPackedColorKeys;
+typedef struct EffectPackedOpacityKeys {
+    u32 alpha;
+    union {
+        s32 signedValue;
+        u16 half[2];
+    } resourceId; /* +0x04: the geometry resource the colour callbacks bind; the sampler never reads it */
+    f32 fadeInFraction;
+    f32 fadeOutFraction;
+} EffectPackedOpacityKeys;
+
+/* Head of the colour-keyed effect parameter blocks (flash, ring, blur): the colour keys, then the
+ * opacity keys at +0x24; the last frame follows at +0x34. */
+typedef struct EffectTintKeys {
+    EffectPackedColorKeys color;
+    u8 pad1C[8];
+    EffectPackedOpacityKeys opacity;
+} EffectTintKeys;
+
+typedef struct MdlEffectScalarKeys {
+    u8 mode;
+    u8 pad1[3];
+    f32 start, end;
+    f32 variation; /* +0x0C: the emitter size and angle keys keep their random variation here */
+    u8 option; /* +0x10: the sprite size keys restart instead of ending; the emitter angle keys' mode */
+    u8 pad11[3];
+    f32 firstMiddle, firstFraction, secondMiddle, secondFraction;
+} MdlEffectScalarKeys;
+/* A scalar key track of a colour-keyed effect's parameters: the keys are followed by eight bytes the
+ * samplers never read. */
+typedef struct EffectScalarTrack {
+    MdlEffectScalarKeys keys;
+    u8 pad24[8];
+} EffectScalarTrack;
+
 typedef struct WaveSpawnState {
     f32 direction[3];
     f32 waveDirection[3];
@@ -30,21 +74,11 @@ typedef struct WaveSpawnParameters {
     s32 emissionDuration;
     u32 emissionRate;
     f32 emissionVariation;
-    union {
-        u32 unknown2c[16];
-        struct {
-            u8 pad2C[0x24];
-            u32 alphaDivisor; /* +0x50: the distort particle draw divides the source alpha by this value */
-            u16 resourceId; /* +0x54: geometry resource and output-node slot selector */
-            u8 pad56[0x16];
-        };
-    };
-    f32 sizeVariation;
-    u32 unknown70[10];
-    f32 angleVariation;
-    u8 angleMode, unknown9d[27];
+    EffectTintKeys tint; /* +0x2C: the colour keys, then the opacity keys at +0x50: alpha = the divisor of the distort particle draw, resourceId = geometry resource and output-node slot selector */
+    EffectScalarTrack size; /* +0x60 */
+    EffectScalarTrack angle; /* +0x8C */
     s32 lifetime;
-    u8 unknownbc, preroll, unknownbe[2];
+    u8 unused00bc, preroll, pad_00be[2]; /* authored 0/1 flag, no reader */
     s32 trailCount, trailWidth;
     f32 spread, speed, speedVariation, gravity;
     f32 initialAmplitude, initialAmplitudeVariation;
@@ -53,7 +87,7 @@ typedef struct WaveSpawnParameters {
 } WaveSpawnParameters;
 
 typedef struct WaveSpawnEmitter {
-    u16 kind, unknown02;
+    u16 kind, pad_0002;
     u32 primaryCount;
     u32 totalCount;
     u32 flags;
@@ -62,8 +96,9 @@ typedef struct WaveSpawnEmitter {
     SpawnParticle *particles;
     WaveSpawnState *state;
     WaveSpawnParameters *parameters;
-    void *originalParameters, *allocation;
-    u32 unknown2c;
+    WaveSpawnParameters *originalParameters;
+    void *allocation;
+    u32 pad_002c;
 } WaveSpawnEmitter;
 
 /* VF28..30 contain the basis established by effMiscBuildRotationVU. The W lane is

@@ -12879,7 +12879,6 @@ func_00780828 = 0x00780828; // type:func
 uGpffffaed4 = 0x007CDBC4; // type:u32
 D_007CDDD0 = 0x007CDDD0; // type:u32
 gBcmWork = 0x007CE2E8; // type:u32
-D_007CE9F4 = 0x007CE9F4; // type:u32
 D_007CEA40 = 0x007CEA40; // type:u64
 D_007CEA68 = 0x007CEA68; // type:u64
 D_007CEAB0 = 0x007CEAB0; // type:u32

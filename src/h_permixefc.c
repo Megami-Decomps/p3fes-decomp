@@ -191,7 +191,7 @@ static void* sMixResource;
 
 typedef struct GsCdvdWork
 {
-    u32 reserved00;
+    u32 pad_0000;
     HCdvd* cdvd;
 } GsCdvdWork;
 struct PartyPnlSubWork
@@ -228,7 +228,7 @@ typedef struct PerEfcMixraidHeader
     u32 state;                 // 0x00
     u32 arg;                   // 0x04
     s32 index;                 // 0x08
-    u8 reserved0c[8];
+    u8 unused000c[8]; /* part of a whole-struct copy; no code reads it */
     KwlnTask* tasks[3];        // 0x14
     void* streams[4];          // 0x20
     void* resources[4];        // 0x30
@@ -241,16 +241,16 @@ typedef struct PerEfcMixraidEntry
     PerEfcMixraidHeader header;       // 0x00 (meaningful in entries[0] only)
     u8 archive[0x110];         // 0x44. Archive record handed to H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority (entries[0..2])
     void* cache;               // 0x154
-    u8 reserved158[4];
+    u8 pad_0158[4];
     u32 cacheSize;             // 0x15c
-    u8 reserved160[0x204];
+    u8 pad_0160[0x204];
 } PerEfcMixraidEntry;
 
 // 0xa74 bytes. Work of the "H_PerEfcMixraidDraw" task (the fusion-spell cut-in): the task header is entries[0].header.
 typedef struct PerEfcMixraidWork
 {
     PerEfcMixraidEntry entries[3];
-    u8 reservedA2C[0x44];
+    u8 pad_0a2c[0x44];
     s32 timer;                 // 0xa70
 } PerEfcMixraidWork;
 typedef char PerEfcMixraidWorkSizeCheck[(sizeof(PerEfcMixraidWork) == 0xa74) ? 1 : -1];
@@ -258,7 +258,7 @@ typedef char PerEfcMixraidWorkSizeCheck[(sizeof(PerEfcMixraidWork) == 0xa74) ? 1
 typedef struct PartyPanelWork
 {
     u32 state;
-    u32 reserved04;
+    u32 pad_0004;
     s32 argument;
     KwlnTask* tasks[4];
     void* resources[0x12];
@@ -278,13 +278,13 @@ typedef struct BtlEscEfectWork
     u32 mode;                  // 0x00
     u32 arg;                   // 0x04
     KwlnTask* childTask;       // 0x08
-    u8 reserved0c[0x14];
+    u8 pad_000c[0x14];
     HCdvd* cdvd;               // 0x20. Only the destroy callback reads it (nothing in this unit sets it)
-    u8 reserved24[0x3c];
+    u8 pad_0024[0x3c];
     s32 frame;                 // 0x60
-    u32 reserved64;            // 0x64
+    u32 pad_0064;            // 0x64
     u32 release;               // 0x68
-    u8 reserved6c[0x364];
+    u8 pad_006c[0x364];
 } BtlEscEfectWork;
 typedef char BtlEscEfectWorkSizeCheck[(sizeof(BtlEscEfectWork) == 0x3d0) ? 1 : -1];
 
@@ -301,17 +301,17 @@ typedef char BtlEscEfectWorkSizeCheck[(sizeof(BtlEscEfectWork) == 0x3d0) ? 1 : -
 // 0x74 bytes. Calendar drawing task work block.
 typedef struct GsDrawWork
 {
-    u8 reserved00[0x0c];
+    u8 pad_0000[0x0c];
     s32 mode;                  // 0x0c
     s32 activeMode;            // 0x10
     s16 pcId;                  // 0x14
-    u8 reserved16[2];
+    u8 pad_0016[2];
     s32 frame;                 // 0x18
     u32 timer;                 // 0x20
-    u8 reserved24[8];
+    u8 pad_0020[8];
     void* baseAtlas;           // 0x2c
     void* effectAtlas;         // 0x30
-    u8 reserved34[4];
+    u8 pad_0030[4];
     void* burstAtlas;          // 0x38
     void* pcAtlases[13];       // 0x3c
     GsTransition* transition;  // 0x70
@@ -321,11 +321,11 @@ typedef struct GsDrawWork
 
 typedef struct GsSprite
 {
-    u8 reserved00[0x10];
+    u8 pad_0000[0x10];
     f32 x;
     f32 y;
     u8 alpha;
-    u8 reserved19[7];
+    u8 pad_0019[7];
     f32 angle;
     s16 centerX;
     s16 centerY;

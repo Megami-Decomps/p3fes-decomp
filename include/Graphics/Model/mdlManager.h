@@ -164,8 +164,8 @@ typedef struct MdlAnim
     MdlAnimResourceSet* resources;  // 0x30. Per-animation cloned resources
     u32 keyframeIdx;                // 0x34. Unknown purpose
     RwV3d keyframeVec;              // 0x38. Unknown purpose. Used in a RtAnimKeyFrameApplyCallBack func
-    f32 unk_44;                     // 0x44
-    f32 unk_48;                     // 0x48
+    f32 scaleChunkX;                     // 0x44 // Provisional name: three struct views (MdlAnim, MdlAnimKeyState, MdlHierarchyScaleState) alias the word under different names
+    f32 scaleChunkY;                     // 0x48 // Provisional name: three struct views alias the word under different names
 } MdlAnim;
 // Variable-sized resource tables retained by an animation slot, plus its pending effect list
 // and attachment (swapped in by mdlAnimResourceSetUpdate once the slot's delay has expired).
@@ -310,7 +310,7 @@ typedef struct MdlBlendTrack
 {
     MdlTrackEntry* entries; // 0x00. Laid out right after the header, one per animation
     void* dictionary;    // 0x04. Texture dictionary the blend animations came from
-    u32 sequence;        // 0x08
+    u32 uvMaterials;        // 0x08 // Provisional name: MdlBlendTrack.sequence and MdlAnimResource.objects are one word under two names
     u16 count;           // 0x0c
     u16 references;      // 0x0e
 } MdlBlendTrack;
@@ -329,9 +329,9 @@ typedef struct MdlTrackAnim
     u8 pad14[4];
     MdlBlendTrack* blendTrack; // 0x18
     u16 unk_1c;        // 0x1c
-    u8 unk_1e;         // 0x1e. Set to 1 by mdlInit
+    u8 unused001e;         // 0x1e. Set to 1 by mdlInit
     u8 pad1f;
-    f32 unk_20;        // 0x20. Set to 1.0f by mdlInit
+    f32 unused0020;        // 0x20. Set to 1.0f by mdlInit
 } MdlTrackAnim;
 
 // 1072 bytes

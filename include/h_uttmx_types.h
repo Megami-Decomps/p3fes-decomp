@@ -13,7 +13,7 @@ typedef struct HSfdAsyncEntry HSfdAsyncEntry;
 /* Partial 2D brush: only the texture is read here. */
 typedef struct MaestroBrush
 {
-    u8 unk_00[0x68];
+    u8 pad_0000[0x68];
     struct RwTexture* texture;  /* 0x68 */
 } MaestroBrush;
 typedef struct MaestroBounds
@@ -33,11 +33,11 @@ typedef struct MaestroResourceWork
     s32 recordIndices[40];
     s32 renderStates[40];
     MaestroRuntimeResource* runtimeResources[40];
-    u8 reserved1[0x10];
+    u8 pad_03c8[0x10];
     RwV2d position;
-    u8 reserved2[8];
+    u8 pad_03e0[8];
     s32 completedRecords;
-    u8 reserved3[4];
+    u8 pad_03ec[4];
     s16 colorOffsetRed[40];
     s16 colorOffsetGreen[40];
     s16 colorOffsetBlue[40];
@@ -81,13 +81,13 @@ typedef struct HSfdQueueEntry
 {
     HSfdAsyncEntry* next;
     HSfdQueueSlot* queue;
-    u8 reserved08[0x1d0];
+    u8 pad_0008[0x1d0];
 } HSfdQueueEntry;
 typedef struct HSfdCueEntry
 {
     s32 active;
     s16 bank;
-    s16 reserved6;
+    s16 pad_0006;
     s32 param;
 } HSfdCueEntry;
 typedef struct HSfdDmaDescriptor
@@ -100,7 +100,7 @@ typedef struct HSfdDmaDescriptor
 typedef struct EeThreadStatus
 {
     s32 status;
-    u8 reserved4[0x2C];
+    u8 unused0004[0x2C]; /* part of a whole-struct copy; no code reads it */
 } EeThreadStatus;
 
 #endif

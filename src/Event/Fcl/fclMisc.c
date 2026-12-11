@@ -1229,7 +1229,7 @@ void psStatusDrawComparePreview(FclMiscScreenWork *work)
         s16 duration = work->slideFrames;
         f32 length = duration;
         s32 delay = (s32)(0.3f * length);
-        s32 fadeFrames = (s32)(gUnk_007cadd0 * length);
+        s32 fadeFrames = (s32)(gFloat0p7 * length);
         CampStatPreview *preview;
         if (work->index == 0) {
             frame = (s16)duration - frame;

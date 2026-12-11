@@ -68,16 +68,16 @@ typedef struct MdlAnimationCursor {
     int animation[1];
 } MdlAnimationCursor;
 typedef struct MdlFileResource {
-    u8 unk_00[4];
+    u8 unused0000[4]; /* part of a whole-struct copy; no code reads it */
     int child;
-    u8 unk_08[0x58];
-    u32 unk_60;
-    u32 unk_64;
+    u8 unused0008[0x58]; /* part of a whole-struct copy; no code reads it */
+    u32 unused0060; /* part of a whole-struct copy; no code reads it */
+    u32 unused0064; /* part of a whole-struct copy; no code reads it */
 } MdlFileResource;
 typedef struct MdlRuntimeState {
-    u8 unk_00[0x38];
+    u8 unused0000[0x38]; /* part of a whole-struct copy; no code reads it */
     s32 allocationCount;
-    u8 unk_3c[0x50];
+    u8 unused003c[0x50]; /* part of a whole-struct copy; no code reads it */
     u32 minimumMode;
 } MdlRuntimeState;
 typedef u8 *(*MdlMatAnimBeginFn)(MdlMatAnimChannel *channel, f32 scale);
@@ -101,7 +101,7 @@ typedef struct MdlMatAnimChunkHeader {
     f32 duration;
     u32 stride;
     u32 nameLength;
-    u32 unk10;
+    u32 unused0010; /* part of a whole-struct copy; no code reads it */
 } MdlMatAnimChunkHeader;
 /* Context of mdlMatAnimFlagClumpMatches: the collector to fill and the name to look for. */
 typedef struct MdlMatAnimSearch {
@@ -164,7 +164,7 @@ typedef struct MdlAnimResourceEntry
 {
     void* resource;
     u8 flags;
-    u8 unk_05[3];
+    u8 pad_0005[3];
 } MdlAnimResourceEntry;
 typedef int (*code)(...);
 typedef u8 bool;
@@ -176,7 +176,8 @@ typedef struct MdlNpcModelRemap {
 } MdlNpcModelRemap;
 extern MdlNpcModelRemap gMdlNpcModelRemaps[4];
 /* Ascending ids of the NPC models that have seasonal variants. */
-extern u16 DAT_0069af00[0xbe];
+// Provisional name: the name states the content (NPC model ids); an earlier proposal named the role instead (the ids that have a seasonal pair of files)
+extern u16 gMdlNpcModelIds[0xbe];
 void mdlFileFormatNpcModelPath(char* param_1,u16 param_2);
 u32 mdlFileDecodePcModelId(int param_1,int param_2,int *param_3,int *param_4);
 void mdlFileResolveNpcModelPath(char* param_1,u16 param_2);
@@ -187,7 +188,8 @@ extern void *uttmxCreateRasterFromTmx(const TmxHeader *image);
 extern void sdkSndStartStream(s16 bank, s16 cue, s16 variant, s16 pan);
 extern s32 H_Snd_IsChannelPlaying(s16 channel);
 extern void H_Snd_StopSeCue(s16 bankSlot, s16 cueSlot);
-extern const u16 DAT_0069b0d0[];
+// Provisional name: an earlier proposal called it gMdlPcNpcModelIds (the NPC model id of each party member): category vs party member wording
+extern const u16 gMdlNpcCategoryModelIds[];
 typedef struct MdlCacheSlot {
     u32 lastUse; /* +0x0 */
     u16 type; /* +0x4 */
@@ -228,11 +230,11 @@ void mdlFileFormatNpcModelPath(char* dst, u16 id)
     seasonal = 0;
     modelId = mdlNpcRemapModel(id);
     for (index = 0; index < 0xbe; index++) {
-        if (modelId == DAT_0069af00[index]) {
+        if (modelId == gMdlNpcModelIds[index]) {
             seasonal = 1;
             break;
         }
-        if (DAT_0069af00[index] > modelId) {
+        if (gMdlNpcModelIds[index] > modelId) {
             break;
         }
     }
@@ -570,7 +572,7 @@ void mdlFileResolveNpcModelPath(char *dst, u16 id)
         } else if ((category == 9) && (datGetScenarioMode() != 0)) {
             modelId = 0x3e6;
         } else {
-            modelId = DAT_0069b0d0[category];
+            modelId = gMdlNpcCategoryModelIds[category];
         }
     }
     mdlFileFormatNpcModelPath(dst, modelId);
@@ -780,7 +782,8 @@ typedef struct MdlPathTable
     const char* const* names;
     s32 count;
 } MdlPathTable;
-extern MdlPathTable DAT_0069ae80[];
+// Provisional name: an earlier proposal called it gMdlTypeNameTables: whether it is a path table or a table of type-name lists is a wording choice
+extern MdlPathTable gMdlPathTables[];
 
 /* Builds the model file path of a model type and id (the battle character files also select the outfit variant from the equipped weapon,
  * and the scenario mode picks the form without equipment). Types without a case read the name table. */
@@ -1087,7 +1090,7 @@ u32 mdlFileFormatModelPath(u16 type, u16 id, char* dst)
         sprintf(dst, "%sfacilityp/fp%03X.RMD", MODEL_PATH, id);
         break;
     default:
-        sprintf(dst, "%s%s", MODEL_PATH, DAT_0069ae80[type].names[id]);
+        sprintf(dst, "%s%s", MODEL_PATH, gMdlPathTables[type].names[id]);
         break;
     }
     return 1;
@@ -1779,7 +1782,7 @@ void mdlCueOwnerRequestFile(MdlCueOwner *owner, u16 type, u16 id)
 /* 0x100-byte header in front of each of the three sound banks of a streamed cue; the last word is the
  * size of the bank that follows (banks are aligned to 0x40). */
 typedef struct MdlCueBankHeader {
-    u8 unk_00[0xfc];
+    u8 unused0000[0xfc]; /* part of a whole-struct copy; no code reads it */
     s32 size; /* +0xfc */
 } MdlCueBankHeader;
 /* measured: mdlCueOwnerSetData nd 38 -> 0 (retail's saved-register colouring of the parameters and the chunk walk) */

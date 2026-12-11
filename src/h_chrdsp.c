@@ -15,7 +15,7 @@
 typedef struct HChrdspTexture
 {
     RwRaster* raster;
-    u8 reserved04[0x4c];
+    u8 pad_0004[0x4c];
     u32 renderFlags;
 } HChrdspTexture;
 extern HChrdspWork gHChrdspWorkTable[HCHRDP_WORK_COUNT];
@@ -883,7 +883,7 @@ void H_Chrdsp_StartDraw(s16 index, s16 value)
     {
         gHChrdspWorkTable[index].state = HCHRDP_STATE_DRAW;
     }
-    gHChrdspWorkTable[index].reserved02 = value;
+    gHChrdspWorkTable[index].unused0002 = value;
 }
 
 // Previous body omitted retail's debug-name checks (two kwlnTaskGetUpdating

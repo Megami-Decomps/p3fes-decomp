@@ -71,7 +71,7 @@ void kwlnTaskRemoveFromList(KwlnTask* task)
     if (task->next != NULL)
     {
         prev = task->prev;
-        task->next->unk_48 = prev;
+        task->next->prevCopy = prev;
         
         next = task->next;
         next->prev = prev;
@@ -135,7 +135,7 @@ void kwlnTaskAddToList(KwlnTask* task)
                 break;
         }
 
-        task->unk_48 = NULL;
+        task->prevCopy = NULL;
         task->prev = NULL;
         task->next = NULL;
     }
@@ -148,9 +148,9 @@ void kwlnTaskAddToList(KwlnTask* task)
                 if (list->prev != NULL)
                 {
                     list->prev->next = task;
-                    task->prev = task->unk_48 = list->prev;
+                    task->prev = task->prevCopy = list->prev;
                     task->next = list;
-                    list->unk_48 = task;
+                    list->prevCopy = task;
                     list->prev = task;
                 }
                 else
@@ -164,7 +164,7 @@ void kwlnTaskAddToList(KwlnTask* task)
 
                     task->prev = NULL;
                     task->next = list;
-                    list->unk_48 = task;
+                    list->prevCopy = task;
                     list->prev = task;
                 }
 
@@ -181,19 +181,19 @@ void kwlnTaskAddToList(KwlnTask* task)
             {
                 case KWLNTASK_STATE_STAGED: 
                     sStagedTaskTail->next = task;
-                    task->prev = task->unk_48 = sStagedTaskTail;
+                    task->prev = task->prevCopy = sStagedTaskTail;
                     sStagedTaskTail = task;
                     break;
 
                 case KWLNTASK_STATE_RUNNING: 
                     sRunningTaskTail->next = task;
-                    task->prev = task->unk_48 = sRunningTaskTail;
+                    task->prev = task->prevCopy = sRunningTaskTail;
                     sRunningTaskTail = task;
                     break;
 
                 case KWLNTASK_STATE_DESTROY: 
                     sDestroyTaskTail->next = task;
-                    task->prev = task->unk_48 = sDestroyTaskTail;
+                    task->prev = task->prevCopy = sDestroyTaskTail;
                     sDestroyTaskTail = task;
                     break;
             }
@@ -337,7 +337,7 @@ void kwlnTaskUpdateAll()
                     if (prev->prev != NULL) {
                         prev = prev->prev;
                     } else {
-                        prev = prev->unk_48;
+                        prev = prev->prevCopy;
                         break;
                     }
                 }
@@ -712,7 +712,7 @@ u32 kwlnTaskMain(void)
             KWLNTASK_SET_STATE(currTask, KWLNTASK_STATE_RUNNING);
             kwlnTaskAddToList(currTask);
 
-            currTask->unk_24 = 0;
+            currTask->unused0024 = 0;
             currTask->timer = 0;
         }
     }
@@ -849,7 +849,7 @@ KwlnTask* kwlnTaskInit(const char* name,
     task->stateAndFlags = KWLNTASK_STATE_NULL;
     task->stateAndFlags |= KWLNTASK_STATE_STAGED;
     task->priority = priority;
-    task->unk_24 = 0;
+    task->unused0024 = 0;
     task->timer = 0;
     task->runningDelay = 0;
     task->destroyDelay = 2;
@@ -858,14 +858,14 @@ KwlnTask* kwlnTaskInit(const char* name,
     task->workData = workData;
     task->next = NULL;
     task->prev = NULL;
-    task->unk_48 = NULL;
+    task->prevCopy = NULL;
     task->parent = NULL;
     task->child = NULL;
     task->sibling = NULL;
-    task->unk_58 = 0;
-    task->unk_5c = 0;
-    task->unk_60 = 0;
-    task->unk_64 = 0;
+    task->unused0058 = 0;
+    task->unused005c = 0;
+    task->unused0060 = 0;
+    task->unused0064 = 0;
     
     kwlnTaskAddToList(task);
 
@@ -875,7 +875,7 @@ KwlnTask* kwlnTaskInit(const char* name,
         KWLNTASK_SET_STATE(task, KWLNTASK_STATE_RUNNING);
         kwlnTaskAddToList(task);
 
-        task->unk_24 = 0;
+        task->unused0024 = 0;
         task->timer = 0;
     }
 
@@ -917,7 +917,7 @@ KwlnTask* kwlnTaskInitEx(const char* name,
     task->stateAndFlags = KWLNTASK_STATE_NULL;
     task->stateAndFlags |= KWLNTASK_STATE_STAGED;
     task->priority = priority;
-    task->unk_24 = 0;
+    task->unused0024 = 0;
     task->timer = 0;
     task->runningDelay = runningDelay;
     task->destroyDelay = destroyDelay;
@@ -926,14 +926,14 @@ KwlnTask* kwlnTaskInitEx(const char* name,
     task->workData = workData;
     task->next = NULL;
     task->prev = NULL;
-    task->unk_48 = NULL;
+    task->prevCopy = NULL;
     task->parent = NULL;
     task->child = NULL;
     task->sibling = NULL;
-    task->unk_58 = 0;
-    task->unk_5c = 0;
-    task->unk_60 = 0;
-    task->unk_64 = 0;
+    task->unused0058 = 0;
+    task->unused005c = 0;
+    task->unused0060 = 0;
+    task->unused0064 = 0;
     
     kwlnTaskAddToList(task);
 
@@ -943,7 +943,7 @@ KwlnTask* kwlnTaskInitEx(const char* name,
         KWLNTASK_SET_STATE(task, KWLNTASK_STATE_RUNNING);
         kwlnTaskAddToList(task);
 
-        task->unk_24 = 0;
+        task->unused0024 = 0;
         task->timer = 0;
     }
 

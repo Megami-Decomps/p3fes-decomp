@@ -45,7 +45,7 @@ void gmRootUpdate()
         if ((flags & GMROOT_FLAG_UNK2) &&
             kwlnTaskExists(work->openingTask) == 0)
         {
-            work->unk_14 = sResult;
+            work->openingResult = sResult;
             work->flags &= ~GMROOT_FLAG_UNK2;
         }
         if ((work->flags & GMROOT_FLAG_UNK4) &&
@@ -54,7 +54,7 @@ void gmRootUpdate()
             work->flags &= ~GMROOT_FLAG_UNK4;
         }
 
-        switch (work->unk_04)
+        switch (work->state)
         {
             case 0:
                 if (kwlnTaskExists(work->chkMemcardTask) == 0)
@@ -66,7 +66,7 @@ void gmRootUpdate()
             case 1:
                 if (!(work->flags & GMROOT_FLAG_UNK2))
                 {
-                    result = work->unk_14;
+                    result = work->openingResult;
                     switch (result)
                     {
                         case 0:
@@ -96,7 +96,7 @@ void gmRootUpdate()
                             break;
                     }
                     work->flags |= GMROOT_FLAG_UNK4;
-                    work->unk_04 = 2;
+                    work->state = 2;
                     return;
                 }
                 break;
@@ -155,7 +155,7 @@ void gmRootStartOpeningTask(void)
     kwlnInitGameData();
     work->openingTask = opRootCreateTask(work->task);
     work->flags |= GMROOT_FLAG_UNK2;
-    work->unk_04 = 1;
+    work->state = 1;
 }
 
 // FUN_00266430
@@ -169,7 +169,7 @@ void gmRootStartCalendarTask(void)
     clndBeforeGameOverCalendarRestartStub();
     work->calendarTask = clndCreateTask();
     work->flags |= GMROOT_FLAG_UNK4;
-    work->unk_04 = 2;
+    work->state = 2;
 }
 
 // FUN_002664c0
@@ -184,7 +184,7 @@ KwlnTask* gmRootCreateTask(KwlnTask* parent)
 
     work = sWork;
     work->chkMemcardTask = bootupCheckMemcardCreateTask(work->task);
-    work->unk_04 = 0;
+    work->state = 0;
     work->flags |= GMROOT_FLAG_ACTIVE;
 
     return task;

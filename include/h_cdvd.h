@@ -33,9 +33,9 @@ struct HCdvd
     void* fileMemory;               // 0x110. 64-byte aligned loaded file buffer
     void* unalignedFileMemory;      // 0x114. Allocation to pass to RwFree
     u32 fileSize;                   // 0x118. Exact file size in bytes
-    u8 unk_11c[8];                  // 0x11c
+    u8 unused011c[8];                  // 0x11c
     u32 readByteSize;               // 0x124. Exact byte size reported by ADXFS
-    u8 unk_128[0x28];               // 0x128
+    u8 unused0128[0x28];               // 0x128
     u32 fileMode;                   // 0x150. See HCDVD_FILE*
     ADXF adxf;                      // 0x154
     char fileName[256];             // 0x158
@@ -44,7 +44,7 @@ struct HCdvd
     s16 refCount;                   // 0x35a
     s16 pendingDestroyCount;        // 0x35c
     s16 readPollCount;              // 0x35e
-    u8 unk_360[4];                  // 0x360
+    u8 unused0360[4];                  // 0x360
 };
 
 // 256 bytes. Header for an entry in an archive file (.PAC, .PAK or .BIN)

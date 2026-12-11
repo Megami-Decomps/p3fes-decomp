@@ -7,7 +7,7 @@
  * records. Kind-specific state has its own stride in each update routine. */
 typedef struct MdlEffectEmitter {
     u16 kind;
-    u16 unk2;
+    u16 pad_0002;
     u32 primaryCount;
     u32 totalCount;
     u32 flags;
@@ -18,52 +18,8 @@ typedef struct MdlEffectEmitter {
     u8 *parameters;
     u8 *originalParameters;
     void *allocation;
-    u32 unk2C;
+    u32 pad_002c;
 } MdlEffectEmitter;
-
-typedef struct EffectPackedColorKeys {
-    u8 mode;
-    u8 pad01[3];
-    u32 startColor;
-    u32 endColor;
-    u32 firstMiddleColor;
-    f32 firstFraction;
-    u32 secondMiddleColor;
-    f32 secondFraction;
-} EffectPackedColorKeys;
-typedef struct EffectPackedOpacityKeys {
-    u32 alpha;
-    union {
-        s32 signedValue;
-        u16 half[2];
-    } resourceId; /* +0x04: the geometry resource the colour callbacks bind; the sampler never reads it */
-    f32 fadeInFraction;
-    f32 fadeOutFraction;
-} EffectPackedOpacityKeys;
-
-/* Head of the colour-keyed effect parameter blocks (flash, ring, blur): the colour keys, then the
- * opacity keys at +0x24; the last frame follows at +0x34. */
-typedef struct EffectTintKeys {
-    EffectPackedColorKeys color;
-    u8 pad1C[8];
-    EffectPackedOpacityKeys opacity;
-} EffectTintKeys;
-
-typedef struct MdlEffectScalarKeys {
-    u8 mode;
-    u8 pad1[3];
-    f32 start, end;
-    f32 variation; /* +0x0C: the emitter size and angle keys keep their random variation here */
-    u8 option; /* +0x10: the sprite size keys restart instead of ending; the emitter angle keys' mode */
-    u8 pad11[3];
-    f32 firstMiddle, firstFraction, secondMiddle, secondFraction;
-} MdlEffectScalarKeys;
-/* A scalar key track of a colour-keyed effect's parameters: the keys are followed by eight bytes the
- * samplers never read. */
-typedef struct EffectScalarTrack {
-    MdlEffectScalarKeys keys;
-    u8 pad24[8];
-} EffectScalarTrack;
 
 /* All controller readers agree on this common 0xC8-byte parameter prefix.
  * Key-block boundaries follow the sample calls, not guessed field meanings. */
@@ -77,7 +33,7 @@ typedef struct MdlEffectEmitterParameters {
     EffectScalarTrack size; /* +0x60 */
     EffectScalarTrack angle; /* +0x8C */
     s32 lifetime;
-    u8 unkBC;
+    u8 unused00bc; /* authored 0/1 flag, no reader */
     u8 preroll;
     u8 padBE[2];
     s32 trailCount;
@@ -124,15 +80,16 @@ typedef struct MdlEffectBoundState {
 } MdlEffectBoundState;
 /* The bounded emitter's record: the shared 0x30-byte prefix with its particle array, state and parameters typed. */
 typedef struct MdlEffectBoundEmitter {
-    u16 kind, unk2;
+    u16 kind, pad_0002;
     u32 primaryCount, totalCount, flags;
     s32 ticks;
     f32 emissionAccumulator;
     SpawnParticle *particles;
     MdlEffectBoundState *state;
     MdlEffectBoundParameters *parameters;
-    void *originalParameters, *allocation;
-    u32 unk2C;
+    MdlEffectBoundParameters *originalParameters;
+    void *allocation;
+    u32 pad_002c;
 } MdlEffectBoundEmitter;
 
 /* Swirl emitter parameters (mdlEffectUpdateSwirlEmitter 00330C40): the common prefix, then the radius range, the
@@ -143,6 +100,7 @@ typedef struct MdlEffectSwirlParameters {
     f32 angularSpeed, angularVariation, angularAcceleration, gravity;
     f32 angleSpan;
     u8 alternateDirection;
+    u8 unused00e5[0x13]; /* 3 alignment bytes and the 0x10-byte tail of the 0xF8-byte record; no code touches them */
 } MdlEffectSwirlParameters;
 typedef struct MdlEffectSwirlState {
     f32 radius, radiusStep, angularSpeed, phase, height, heightStep;
@@ -205,92 +163,100 @@ typedef struct MdlEffectHelixState {
 /* Typed emitter records: the shared 0x30-byte prefix of MdlEffectEmitter with the kind's own particle array, state and
  * parameters, as the update routine of each kind reads them. */
 typedef struct MdlEffectTrailEmitter {
-    u16 kind, unk2;
+    u16 kind, pad_0002;
     u32 primaryCount, totalCount, flags;
     s32 ticks;
     f32 emissionAccumulator;
     SpawnParticle *particles;
     void *state;
     MdlEffectEmitterParameters *parameters;
-    void *originalParameters, *allocation;
-    u32 unk2C;
+    MdlEffectEmitterParameters *originalParameters;
+    void *allocation;
+    u32 pad_002c;
 } MdlEffectTrailEmitter;
 typedef struct MdlEffectMotionEmitter {
-    u16 kind, unk2;
+    u16 kind, pad_0002;
     u32 primaryCount, totalCount, flags;
     s32 ticks;
     f32 emissionAccumulator;
     SpawnParticle *particles;
     MdlEffectMotionState *state;
     MdlEffectMotionParameters *parameters;
-    void *originalParameters, *allocation;
-    u32 unk2C;
+    MdlEffectMotionParameters *originalParameters;
+    void *allocation;
+    u32 pad_002c;
 } MdlEffectMotionEmitter;
 typedef struct MdlEffectConeEmitter {
-    u16 kind, unk2;
+    u16 kind, pad_0002;
     u32 primaryCount, totalCount, flags;
     s32 ticks;
     f32 emissionAccumulator;
     SpawnParticle *particles;
     MdlEffectMotionState *state;
     MdlEffectConeParameters *parameters;
-    void *originalParameters, *allocation;
-    u32 unk2C;
+    MdlEffectConeParameters *originalParameters;
+    void *allocation;
+    u32 pad_002c;
 } MdlEffectConeEmitter;
 typedef struct MdlEffectOrbitEmitter {
-    u16 kind, unk2;
+    u16 kind, pad_0002;
     u32 primaryCount, totalCount, flags;
     s32 ticks;
     f32 emissionAccumulator;
     SpawnParticle *particles;
     MdlEffectOrbitState *state;
     MdlEffectOrbitParameters *parameters;
-    void *originalParameters, *allocation;
-    u32 unk2C;
+    MdlEffectOrbitParameters *originalParameters;
+    void *allocation;
+    u32 pad_002c;
 } MdlEffectOrbitEmitter;
 typedef struct MdlEffectHelixEmitter {
-    u16 kind, unk2;
+    u16 kind, pad_0002;
     u32 primaryCount, totalCount, flags;
     s32 ticks;
     f32 emissionAccumulator;
     SpawnParticle *particles;
     MdlEffectHelixState *state;
     MdlEffectHelixParameters *parameters;
-    void *originalParameters, *allocation;
-    u32 unk2C;
+    MdlEffectHelixParameters *originalParameters;
+    void *allocation;
+    u32 pad_002c;
 } MdlEffectHelixEmitter;
 typedef struct MdlEffectFloorEmitter {
-    u16 kind, unk2;
+    u16 kind, pad_0002;
     u32 primaryCount, totalCount, flags;
     s32 ticks;
     f32 emissionAccumulator;
     SpawnParticle *particles;
     MdlEffectFloorState *state;
     MdlEffectFloorParameters *parameters;
-    void *originalParameters, *allocation;
-    u32 unk2C;
+    MdlEffectFloorParameters *originalParameters;
+    void *allocation;
+    u32 pad_002c;
 } MdlEffectFloorEmitter;
 typedef struct MdlEffectSwirlEmitter {
-    u16 kind, unk2;
+    u16 kind, pad_0002;
     u32 primaryCount, totalCount, flags;
     s32 ticks;
     f32 emissionAccumulator;
     SpawnParticle *particles;
     MdlEffectSwirlState *state;
     MdlEffectSwirlParameters *parameters;
-    void *originalParameters, *allocation;
-    u32 unk2C;
+    MdlEffectSwirlParameters *originalParameters;
+    void *allocation;
+    u32 pad_002c;
 } MdlEffectSwirlEmitter;
 typedef struct MdlEffectBezierEmitter {
-    u16 kind, unk2;
+    u16 kind, pad_0002;
     u32 primaryCount, totalCount, flags;
     s32 ticks;
     f32 emissionAccumulator;
     SpawnParticle *particles;
     MdlEffectBezierState *state;
     MdlEffectBezierParameters *parameters;
-    void *originalParameters, *allocation;
-    u32 unk2C;
+    MdlEffectBezierParameters *originalParameters;
+    void *allocation;
+    u32 pad_002c;
 } MdlEffectBezierEmitter;
 
 #endif

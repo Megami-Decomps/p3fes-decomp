@@ -3,6 +3,7 @@
 
 #include "type.h"
 #include "member_access.h"
+#include "PackedRgba.h"
 
 /* Layouts recovered from the Persona 4 twins of the mdlEffect.c effect
  * functions (identical retail bytes); see the P4 mdl_effect_*_internal.h,
@@ -133,7 +134,7 @@ typedef struct MdlEffectFunnelParameters {
     f32 riseStartVariation; /* +0xD0 */
     f32 riseEnd; /* +0xD4 */
     f32 riseEndVariation; /* +0xD8 */
-    f32 unkDC; /* +0xDC */
+    f32 unused00dc; /* +0xDC */
     f32 swellVariation; /* +0xE0 */
     f32 centre; /* +0xE4: ring sample where the swell is zero */
     f32 swell; /* +0xE8 */
@@ -273,17 +274,17 @@ typedef struct MdlEffectSpiralParticle {
 /* Native Im2D vertex stride is 0x40. */
 typedef struct MdlEffectScreenVertex {
     f32 x, y, z;
-    u32 unkC;
+    u32 camVertex_z;
     f32 u, v;
     f32 reciprocalDepth;
-    u32 unk1C;
+    u32 pad_001c;
     f32 red, green, blue, alpha;
     u8 pad30[0x10];
 } MdlEffectScreenVertex;
 
 typedef struct MdlEffectBillboardParameters {
-    u8 color[4]; /* +0x0 */
-    u8 pad4[0x4];
+    PackedRgba color; /* +0x0 */
+    s32 unused0004; /* +0x4: the resource id copy the blur slots store here; no reader */
     f32 angle; /* +0x8 */
     f32 scale; /* +0xC */
     f32 centerX; /* +0x10 */
@@ -305,31 +306,30 @@ typedef struct SwayParticleParameters {
     s32 emissionDuration;
     u32 emissionRate;
     f32 emissionVariation;
-    u32 unknown2c[16];
-    f32 sizeVariation;
-    u32 unknown70[10];
-    f32 angleVariation;
-    u8 angleMode, unknown9d[27];
+    EffectTintKeys tint; /* +0x2C */
+    EffectScalarTrack size; /* +0x60 */
+    EffectScalarTrack angle; /* +0x8C */
     s32 lifetime;
-    u8 localSpace, preroll, unknownbe[2];
+    u8 unused00bc, preroll, pad_00be[2]; /* +0xBC: an authored 0 / 1 flag nobody reads (the old name localSpace claimed a role) */
     s32 trailCount, trailWidth;
     f32 spread, speed, speedVariation, deceleration;
     f32 initialAmplitude, initialAmplitudeVariation;
     f32 finalAmplitude, finalAmplitudeVariation;
     f32 phaseStep, phaseVariation, floorHeight;
     f32 bounce, bounceVariation, bounceDecay;
-    u32 unknown100[4];
+    u32 unused0100[4]; /* part of a whole-struct copy; no code reads it */
 } SwayParticleParameters;
 typedef struct SwayParticleEmitter {
-    u16 kind, unknown02;
+    u16 kind, pad_0002;
     u32 primaryCount, totalCount, flags;
     s32 ticks;
     f32 emissionAccumulator;
     SpawnParticle *particles;
     SwayParticleState *state;
     SwayParticleParameters *parameters;
-    void *originalParameters, *allocation;
-    u32 unknown2c;
+    SwayParticleParameters *originalParameters;
+    void *allocation;
+    u32 pad_002c;
 } SwayParticleEmitter;
 
 #endif

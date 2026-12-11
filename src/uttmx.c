@@ -33,7 +33,7 @@ extern void* RwStreamClose(RwStream* stream, void* param_2);
 /* Rt2dMaestro, partial: only the animation pointer is read here. */
 struct Rt2dMaestro
 {
-    u8 unk_00[8];
+    u8 unused0000[8]; /* part of a whole-struct copy; no code reads it */
     void* animation;    /* 0x08 */
 };
 
@@ -111,11 +111,11 @@ struct HSfdAsyncEntry
     HSfdQueueSlot* queue;
     RwStream* source;
     void* clump;
-    void* resultD;
+    void* world; // Provisional name: the vendor reader func_00490050 is not named, so `world` rests on the callers
     void* resultE;
     void* resultF;
     void* resultG;
-    u8 reserved20[4];
+    u8 resultH[4];
     char name[128];
     char path[128];
     char cacheName[128];
@@ -127,10 +127,10 @@ struct HSfdAsyncEntry
     void* result1;
     s32 byteCount;
     void* buffer;
-    void* result2;
+    void* animation; // Provisional name: the vendor function func_004b79d0 is not named, so `animation` rests on the requesters
     void* result3;
     void* textureDictionary;
-    s16 age;
+    s16 waitFrames; // Provisional name: a counter nothing reads: the unit (frames) is read from the increment
     u16 padding1D2;
     void* result5;
     u32 padding1D8;
@@ -191,7 +191,7 @@ void* uttmxCreateRasterFromTmx(const TmxHeader* tmx)
     {
         K_Assert(sMaestroSourceName, 0x458);
     }
-    if (tmx->unk01 != 0)
+    if (tmx->mustBeZero != 0)
     {
         K_Assert(sMaestroSourceName, 0x459);
     }

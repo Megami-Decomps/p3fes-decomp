@@ -6,6 +6,7 @@
 #include "mdl_effect_emitter_internal.h"
 #include "Graphics/Model/mdlEffectTypes.h"
 #include "PackedRgba.h"
+#include "Graphics/Model/mdlEffectEffTypes.h"
 
 /* Effect-instance, particle and helper layouts recovered from the shared P4 sources. */
 
@@ -46,52 +47,129 @@ typedef struct BlurFilterNode {
     u8 pad4C[0x14];
 } BlurFilterNode;
 
-/* Layouts follow the node constructors (0x60 bytes), slot stride (0x34)
- * and configuration readers. Mode-dependent integer, float and alpha-byte
- * representations share unions; unknown resource spans stay uninterpreted. */
-typedef struct BlurFilterParameters {
-    union { /* packed: sw .signedValue at 0x3499a0; sb .signedByte[3] at 0x349a00 (effBlurFilterUpdateScreenRect) */
-        s32 signedValue;
-        s8 signedByte[4];
-    } unk00; /* +0x00 */
-    union {
-        f32 scalar;
-        u32 unsignedValue;
-        PackedRgba colour;
-    } unk04; /* +0x04 */
-    union {
-        f32 scalar;
-        s32 signedValue;
-    } unk08; /* +0x08 */
-    union {
-        f32 scalar;
-        PackedRgba colour;
-    } unk0C; /* +0x0C */
-    union {
-        f32 scalar;
-        s32 signedValue;
-    } unk10; /* +0x10 */
-    union {
-        f32 scalar;
-        s32 signedValue;
-    } unk14; /* +0x14 */
-    union {
-        f32 scalar;
-        s32 signedValue;
-    } unk18; /* +0x18 */
-    f32 unk1C; /* +0x1C */
-    f32 unk20; /* +0x20 */
-    f32 unk24; /* +0x24 */
-    union {
-        f32 scalar;
-        s32 signedValue;
-    } unk28; /* +0x28 */
-    f32 unk2C; /* +0x2C */
-    f32 unk30; /* +0x30 */
-} BlurFilterParameters;
+/* The live parameter block at BlurFilterConfiguration+0xC0 is one of these per-kind views. The kind rows of
+ * gEffBlurFilterKindsA (rows 1..5 and 7: A1..A5, A7) and gEffBlurFilterKindsB (rows 1 and 2: B1, B2) give the
+ * payload size as 0xC0 + the view size; each kind's update, slot and draw functions read only its own view.
+ * Mode-dependent integer and float words share unions. */
+
+/* A1: full-screen zoom / rotate of the captured screen (effBlurFilterUpdateScreenRect, drawn by DrawSlotPass). */
+typedef struct BlurFilterParamsA1 {
+    PackedRgba color; /* +0x00 */
+    u32 unused0004; /* +0x04: the resource id copy effBlurFilterUpdateScreenRect writes; no reader */
+    f32 angle; /* +0x08 */
+    f32 scale; /* +0x0C */
+    f32 centerX; /* +0x10 */
+    f32 centerY; /* +0x14 */
+    f32 left; /* +0x18 */
+    f32 top; /* +0x1C */
+    f32 right; /* +0x20 */
+    f32 bottom; /* +0x24 */
+} BlurFilterParamsA1;
+
+/* A2: rectangle anchored at the projected effect position (effBlurFilterUpdateRectFromScale, drawn by DrawRefPass). */
+typedef struct BlurFilterParamsA2 {
+    u32 unused0000; /* +0x00: part of the file record's copy, zero in every disc record */
+    PackedRgba color; /* +0x04 */
+    s32 unused0008; /* +0x08: the resource id copy effBlurFilterUpdateRectFromScale writes; no reader */
+    f32 angle; /* +0x0C */
+    f32 scale; /* +0x10 */
+    f32 centerX; /* +0x14 */
+    f32 centerY; /* +0x18 */
+    f32 left; /* +0x1C */
+    f32 top; /* +0x20 */
+    f32 right; /* +0x24 */
+    f32 bottom; /* +0x28 */
+} BlurFilterParamsA2;
+
+/* A3: randomly placed quads, the slot table of effBlurFilterAllocSlots / StepSlotsA / TickSlotsA.
+ * The disc records hold stale values in words the update rewrites every step (A3 +0x14 0.005, +0x18 0.13, +0x24 0x100; A4 +0x14 0.025,
+ * +0x1C -2.4 / 7.0, +0x28 0x100); only +0, +4, +8, +0x28 (A3) and +0, +4, +8, +0x18 (A4) are authored. */
+typedef struct BlurFilterParamsA3 {
+    u32 slotCount; /* +0x00 */
+    u32 frameRange; /* +0x04 */
+    f32 phaseStep; /* +0x08 */ // Provisional name: phase vs progress wording: the value drives both the sine wobble and the alpha ramp
+    PackedRgba color; /* +0x0C */
+    s32 resourceId; /* +0x10 */ // Provisional name: this word is a copy of tint.opacity.resourceId that nothing reads after the update writes it; the name states the source key, not a use
+    f32 angle; /* +0x14 */ // Provisional name: the template field is only checked through the slot copy
+    f32 scaleAmplitude; /* +0x18 */
+    f32 centerX; /* +0x1C */
+    f32 centerY; /* +0x20 */
+    f32 spread; /* +0x24 */ // Provisional name: in A7 the word is dead; file value 0x100 in the only A3 record is overwritten before use
+    s32 size; /* +0x28 */
+} BlurFilterParamsA3;
+
+/* A4: ring of quads, the slot table of effBlurFilterAllocSlotsSmall / StepSlotsC / AdvanceSlots (stale disc words: see A3). */
+typedef struct BlurFilterParamsA4 {
+    u32 slotCount; /* +0x00 */
+    f32 progressStep; /* +0x04 */ // Provisional name: the unit (fraction of life per frame) is read from the arithmetic
+    f32 spacing; /* +0x08 */ // Provisional name: none of the ring slots reads it after allocation
+    PackedRgba color; /* +0x0C */
+    s32 resourceId; /* +0x10 */ // Provisional name: this word is a copy of tint.opacity.resourceId that nothing reads after the update writes it; the name states the source key, not a use
+    f32 angle; /* +0x14 */ // Provisional name: existing name `scale` conflicts
+    f32 scaleAmplitude; /* +0x18 */ // Provisional name: amplitude of a decaying wobble
+    f32 phaseStep; /* +0x1C */ // Provisional name: intensity key drives the wobble speed here but the scale amplitude in A3/A7
+    f32 centerX; /* +0x20 */
+    f32 centerY; /* +0x24 */
+    s32 radius; /* +0x28: written as (s32)extent, read as (f32)s32 */
+} BlurFilterParamsA4;
+
+/* A5: offset overlay (effBlurFilterUpdateScreenRectSimple, drawn by DrawOverlay through mdlEffectBuildOffsetQuad). */
+typedef struct BlurFilterParamsA5 {
+    PackedRgba color; /* +0x00 */
+    u32 unused0004; /* +0x04: the resource id copy effBlurFilterUpdateScreenRectSimple writes; no reader */
+    f32 angle; /* +0x08 */ // Provisional name: in A5 the word is the offset direction in degrees (mdlEffectBuildOffsetQuad multiplies by gEffectDegToRad), in A1/A2/A3/A7/A4 an angle in radians
+    f32 scale; /* +0x0C */ // Provisional name: in A5 the value is a pixel offset distance (1 + the intensity key), not a zoom factor
+    f32 unused0010; /* +0x10: the centre x effBlurFilterUpdateScreenRectSimple writes (320.0f); no builder reads it */
+    f32 unused0014; /* +0x14: the centre y written there (224.0f); no reader */
+    f32 left; /* +0x18 */
+    f32 top; /* +0x1C */
+    f32 right; /* +0x20 */
+    f32 bottom; /* +0x24 */
+} BlurFilterParamsA5;
+
+/* A7: spawned quads, the slot table of effBlurFilterAllocSpawnSlots / StepSlotsB / TickSlotsB / SpawnSlot. */
+typedef struct BlurFilterParamsA7 {
+    u32 slotCount; /* +0x00 */
+    u32 frameRange; /* +0x04 */
+    f32 phaseStep; /* +0x08 */ // Provisional name: phase vs progress wording: the value drives both the sine wobble and the alpha ramp
+    PackedRgba color; /* +0x0C */
+    s32 resourceId; /* +0x10 */ // Provisional name: this word is a copy of tint.opacity.resourceId that nothing reads after the update writes it; the name states the source key, not a use
+    f32 angle; /* +0x14 */ // Provisional name: the template field is only checked through the slot copy
+    f32 scaleAmplitude; /* +0x18 */
+    f32 centerX; /* +0x1C */
+    f32 centerY; /* +0x20 */
+    f32 unused0024; /* +0x24: the extent effBlurFilterStepSlotsB writes where A3 keeps its spread; no A7 reader */
+    s32 size; /* +0x28 */
+    f32 minSpanY; /* +0x2C */ // Provisional name: which axis/extent wording is right (min diameter vs min offset); 650 and 810 are screen-size literals
+    f32 minSpanX; /* +0x30 */ // Provisional name: same wording doubt as minSpanY
+    u8 unused0034[0x40]; /* +0x34: resource tail, never touched */
+} BlurFilterParamsA7;
+
+/* B1: full-screen untextured colour quad (effBlurFilterUpdateScreenRectFlagged, drawn by DrawAux). */
+typedef struct BlurFilterParamsB1 {
+    PackedRgba color; /* +0x00 */
+    u32 unused0004; /* +0x04: the resource id copy effBlurFilterUpdateScreenRectFlagged writes; no reader */
+    f32 left; /* +0x08 */
+    f32 top; /* +0x0C */
+    f32 right; /* +0x10 */
+    f32 bottom; /* +0x14 */
+} BlurFilterParamsB1;
+
+/* B2: rectangle anchored at the projected effect position (effBlurFilterUpdateRectFromScaleAux, drawn by DrawPassB). */
+typedef struct BlurFilterParamsB2 {
+    u32 unused0000; /* +0x00: part of the file record's copy, zero in every disc record */
+    f32 unused0004; /* +0x04: the centre x effBlurFilterUpdateRectFromScaleAux writes; no builder reads it */
+    f32 unused0008; /* +0x08: the centre y written there; no reader */
+    PackedRgba color; /* +0x0C */
+    s32 unused0010; /* +0x10: the resource id copy written there; no reader */
+    f32 left; /* +0x14 */
+    f32 top; /* +0x18 */
+    f32 right; /* +0x1C */
+    f32 bottom; /* +0x20 */
+} BlurFilterParamsB2;
 
 /* The configuration is the effect's parameter block: colour and opacity keys, three scalar tracks, the
- * duration and screen-space flag, then the 0xC0-byte live parameter block the callbacks refresh. */
+ * duration and screen-space flag, then the 0xC0-byte live parameter block the callbacks refresh (the kind's view). */
 typedef struct BlurFilterConfiguration {
     EffectTintKeys tint; /* +0x00 */
     EffectScalarTrack intensity; /* +0x34 */
@@ -100,49 +178,43 @@ typedef struct BlurFilterConfiguration {
     s32 duration; /* +0xB8 */
     u8 screenSpace; /* +0xBC */
     u8 padBD[0x3];
-    BlurFilterParameters params; /* +0xC0 */
+    union { /* union of the per-kind parameter views: kind table row -> view (gEffBlurFilterKindsA rows 1..5,7 = A1,A2,A3,A4,A5,A7; gEffBlurFilterKindsB rows 1,2 = B1,B2); the kind table size column is 0xC0 + the view size */
+        BlurFilterParamsA1 a1;
+        BlurFilterParamsA2 a2;
+        BlurFilterParamsA3 a3;
+        BlurFilterParamsA4 a4;
+        BlurFilterParamsA5 a5;
+        BlurFilterParamsA7 a7;
+        BlurFilterParamsB1 b1;
+        BlurFilterParamsB2 b2;
+    } params; /* +0xC0 */
 } BlurFilterConfiguration;
 
-typedef struct BlurFilterQuad {
-    u8 pad00[0x14];
-    f32 unk14; /* +0x14 */
-    f32 unk18; /* +0x18 */
-    f32 unk1C; /* +0x1C */
-    f32 unk20; /* +0x20 */
-    f32 unk24; /* +0x24 */
-    f32 unk28; /* +0x28 */
-} BlurFilterQuad;
+/* What the draw code of a blur slot gets: pad_0000 is slot +0x08, the billboard (colour, screen rectangle) starts at slot +0x0C. */
+typedef struct MdlEffectChainBody {
+    u8 pad_0000[4];
+    MdlEffectBillboardParameters billboard; /* +0x04 */
+} MdlEffectChainBody;
+
+/* A3 / A7 slot (0x34): frames of delay, the reseed phase, then the body handed to the draw code. */
+typedef struct BlurFilterRandomSlot {
+    u32 delay; /* +0x00: random start delay in frames, counted down by TickSlotsA / TickSlotsB */
+    f32 phase; /* +0x04: starts at -pi, the reseed marker is pi + 1, sin(phase) drives the scale */
+    MdlEffectChainBody body; /* +0x08 */
+} BlurFilterRandomSlot;
+
+/* A4 slot (0x34): the fraction of the life elapsed (negative while the slot waits), the wobble phase, the body. */
+typedef struct BlurFilterRingSlot {
+    f32 progress; /* +0x00 */
+    f32 phase; /* +0x04 */
+    MdlEffectChainBody body; /* +0x08 */
+} BlurFilterRingSlot;
 
 typedef struct BlurFilterRef {
     s32 kind; /* +0x00 */
     s32 references; /* +0x04 */
     u8 * resource; /* +0x08 */
 } BlurFilterRef;
-
-typedef struct BlurFilterSlot {
-    union {
-        f32 scalar;
-        u32 unsignedValue;
-    } unk00; /* +0x00 */
-    union {
-        f32 scalar;
-        s32 signedValue;
-    } unk04; /* +0x04 */
-    u8 pad08[0x4];
-    union { /* packed: lw/sw .signedValue (+0xc) at 0x348f94/0x348f98; sb .byte[3] at 0x3491f4 (mdlEffectInitRandomQuad, effBlurFilterTickSlotsA) */
-        s32 signedValue;
-        u8 byte[4];
-    } unk0C; /* +0x0C */
-    s32 unk10; /* +0x10 */
-    f32 unk14; /* +0x14 */
-    f32 unk18; /* +0x18 */
-    f32 unk1C; /* +0x1C */
-    f32 unk20; /* +0x20 */
-    f32 unk24; /* +0x24 */
-    f32 unk28; /* +0x28 */
-    f32 unk2C; /* +0x2C */
-    f32 unk30; /* +0x30 */
-} BlurFilterSlot;
 
 typedef struct RwMatrixTag RwMatrixTag;
 
@@ -178,8 +250,8 @@ typedef struct DistortParticleSourceRecord {
 
 typedef struct EffGeometryRaster {
     u8 pad00[0xC];
-    u32 unk0C; /* +0x0C */
-    u32 unk10; /* +0x10 */
+    u32 width; /* +0x0C */
+    u32 height; /* +0x10 */
 } EffGeometryRaster;
 
 typedef struct EffHlpData
@@ -274,7 +346,7 @@ typedef struct MdlEffectFramePosition {
 } MdlEffectFramePosition;
 
 typedef struct MdlEffectCamera {
-    u32 unk0;
+    u32 pad_0000;
     u8 *frame;
     u8 pad8[0x18];
     u8 viewMatrix[0x40]; /* +0x20 */
@@ -299,20 +371,20 @@ typedef struct MdlEffectCameraTexture {
  * callbacks. Payload layouts differ by callback, so the pointer stays opaque. */
 typedef struct MdlEffectCommand {
     f32 position[3];
-    u32 unkC;
+    u32 pad_000c;
     f32 orientation[4];
     f32 scale;
-    u32 unk24;
+    u32 pad_0024;
     u32 counter;
-    u32 unk2C;
+    u32 pad_002c;
     u8 *object;
-    u32 unk34;
+    u32 pad_0034;
     u8 *parameters;
 } MdlEffectCommand;
 
 typedef struct MdlEffectDelayParameters { u8 pad0[0x38]; u32 entryCount; } MdlEffectDelayParameters;
 
-typedef struct MdlEffectDelayedEntry { u32 unk0; s32 age; u8 pad8[8]; } MdlEffectDelayedEntry;
+typedef struct MdlEffectDelayedEntry { u32 pad_0000; s32 age; u8 pad8[8]; } MdlEffectDelayedEntry;
 
 /* One lens-flare element: 13 per variant, each a textured quad at a fraction of the way from the anchor to the
  * screen centre. */
@@ -385,59 +457,19 @@ typedef struct MdlEffectObject {
     u32 frameCount;
 } MdlEffectObject;
 
-typedef struct MdlEffectQuadState {
-    u32 unk0;
-    s32 unk4;
-    s32 unk8;
-    f32 unkC;
-    u32 unk10;
-    f32 centerX, centerY;
-    f32 left, top, right, bottom;
-} MdlEffectQuadState;
-
-typedef struct MdlEffectQuadEntry {
-    u32 frame;
-    f32 progress;
-    MdlEffectQuadState state;
-} MdlEffectQuadEntry;
-
-/* Randomized quad initializer: source +0x28 is the full side length;
- * generated bounds are centered on the independently jittered X/Y values. */
-typedef struct MdlEffectQuadParameters {
-    u32 unk0;
-    s32 frameRange;
-    u32 unk8;
-    s32 unkC;
-    s32 unk10;
-    f32 unk14;
-    u32 unk18;
-    f32 centerX, centerY, spread;
-    s32 size;
-} MdlEffectQuadParameters;
-
 /* Common fields read by the kind-specific scale appliers. Parameter meaning
  * beyond the common multiplier operation is not established. Three 8-byte
  * entries begin at +0x74; only the first float of each entry is scaled. */
-typedef struct MdlEffectScalePair { f32 value; u32 unk4; } MdlEffectScalePair;
+/* Pairs [0] and [1] overlay size.firstMiddle/firstFraction and secondMiddle/secondFraction; pair [2] overlays EffectScalarTrack.pad24,
+ * which the key sampler never reads. */
+typedef struct MdlEffectScalePair { f32 value; f32 fraction; } MdlEffectScalePair;
 
 typedef struct MdlEffectScaleParameters {
-    u8 pad0[0x64];
-    f32 unk64;
-    f32 unk68;
-    u8 pad6C[8];
-    MdlEffectScalePair components[3];
-    u8 pad8C[0x3C];
-    f32 unkC8;
-    f32 unkCC;
-    f32 unkD0;
-    f32 unkD4;
-    f32 unkD8;
-    f32 unkDC;
-    f32 unkE0;
-    f32 unkE4;
-    f32 unkE8;
-    f32 unkEC;
-    f32 unkF0;
+    u8 pad_0000[0x64];
+    f32 sizeStart; /* +0x64: common.size.keys.start */
+    f32 sizeEnd; /* +0x68: common.size.keys.end */
+    u8 pad_006c[8];
+    MdlEffectScalePair middles[3]; /* +0x74 */
 } MdlEffectScaleParameters;
 
 typedef struct MdlEffectShakeRecord {
@@ -464,7 +496,7 @@ typedef struct MdlEffectSource {
     u8 *parameters;
     s32 count;
     u8 *allocation;
-    u32 unk1C;
+    u32 pad_001c;
     u8 *secondaryParameters;
     s32 secondaryCount;
     u8 *secondaryAllocation;
@@ -473,17 +505,17 @@ typedef struct MdlEffectSource {
 typedef struct MdlEffectRumbleParams
 {
     s16 duration;   // 0x00
-    u8 unk_02[2];
+    u8 pad_0002[2];
     s16 intensity;  // 0x04
-    u8 unk_06[2];
+    u8 pad_0006[2];
     s16 onFrames;   // 0x08
-    u8 unk_0a[2];
+    u8 pad_000a[2];
     s16 offFrames;  // 0x0c
 } MdlEffectRumbleParams;
 
 typedef struct WindEffect {
     u8 pad0[0x20];
-    u_long128 unk20; /* +0x20 */
+    u_long128 pad_0020; /* +0x20 */
     s32 tint; /* +0x30 */
     u32 elapsed; /* +0x34 */
     u32 kind; /* +0x38 */

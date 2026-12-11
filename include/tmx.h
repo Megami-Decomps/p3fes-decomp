@@ -23,7 +23,7 @@ typedef enum TmxPixelFormat
 typedef struct TmxHeader
 {
     u8 version;
-    u8 unk01;
+    u8 mustBeZero;
     u8 pad02[2];
     s32 fileSize;
     u8 magic[4];

@@ -1396,7 +1396,7 @@ void btlActionInitStateChangeFormation(BtlAction* action)
 
         if (!hasBadStatus && !datCalcIsDead(currUnit->datUnit, 0))
         {
-            unitMovePacket = btlUnitCreateMovePacket(currUnit, NULL, gUnk_007cadd0, 0x18);
+            unitMovePacket = btlUnitCreateMovePacket(currUnit, NULL, gFloat0p7, 0x18);
             unitMovePacket->waitType = 4;
             unitMovePacket->parentUID = formPacket1->uid;
             unitMovePacket->actionUID = action->uid;
@@ -6444,7 +6444,7 @@ void btlActionInitStateRoundUpMes(BtlAction* action)
         {
             if (!datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_DOWN | UNIT_BADSTATUS_DEAD) && !datCalcIsDead(unit->datUnit, 0))
             {
-                movePacket = btlUnitCreateMovePacket(unit, NULL, gUnk_007cadd0, 0x18);
+                movePacket = btlUnitCreateMovePacket(unit, NULL, gFloat0p7, 0x18);
                 movePacket->waitType = 4;
                 movePacket->parentUID = formPacket->uid;
                 movePacket->actionUID = action->uid;

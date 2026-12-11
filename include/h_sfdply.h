@@ -86,8 +86,8 @@ typedef struct HSfdPlayerParam
     s32 workSize;       // 0x1C
     s32 component;      // 0x20
     s32 bufferFormat;   // 0x24
-    s32 reserved28;     // 0x28
-    s32 reserved2C;     // 0x2C
+    s32 pad_0028;     // 0x28
+    s32 pad_002c;     // 0x2C
 } HSfdPlayerParam;
 
 // 144 bytes. The decoded frame record the player hands out (mwPlyGetCurFrm).
@@ -125,21 +125,21 @@ typedef struct HSfd
     void* decoder;                  // 0x004. The Sofdec player handle
     HSfdPlayerParam params;         // 0x008
     s32 playerStatus;               // 0x038
-    u8 reserved3C[0x04];            // 0x03C
+    u8 pad_003c[0x04];            // 0x03C
     HSfdFrame frame;                // 0x040
     void* renderTarget;             // 0x0D0
     void* streamDescriptor;         // 0x0D4. The decoder work memory again
     s32 usesLoopPlayer;             // 0x0D8
-    u8 reservedDC[0x04];            // 0x0DC
+    u8 pad_00dc[0x04];            // 0x0DC
     RwIm2DVertex quads[4];          // 0x0E0
     void* decoderWork;              // 0x1E0
     s16 state;                      // 0x1E4. See enum 'HSfdState'.
     s16 fadeOutFrames;              // 0x1E6. The movie's fade-out length when it has a fade
-    s16 unknown1E8;                 // 0x1E8
+    s16 unused01e8;                 // 0x1E8
     s16 id;                         // 0x1EA. See enum 'HSfdId'.
-    s16 unknown1EC;                 // 0x1EC
+    s16 pad_01ec;                 // 0x1EC
     s16 stateTimer;                 // 0x1EE
-    u8 reserved1F0[0x04];           // 0x1F0
+    u8 pad_01f0[0x04];           // 0x1F0
     u32 isStart;                    // 0x1F4
     s32 decodeResult;               // 0x1F8
     u32 ownsCamera;                 // 0x1FC

@@ -164,8 +164,8 @@ u32 mdlFileAttachWeaponsForPcModel(Model *mdl);
 typedef struct MdlAnimKeyState {
     u32 keyframeIdx; // 0x00
     RwV3d vec;       // 0x04
-    f32 unk_10;      // 0x10
-    f32 unk_14;      // 0x14
+    f32 scaleX;      // 0x10 // Provisional name: overlay name of MdlAnim.scaleChunkX: three struct views alias the word
+    f32 scaleYZRatio;      // 0x14 // Provisional name: overlay name of MdlAnim.scaleChunkY: three struct views alias the word
 } MdlAnimKeyState;
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 void mdlKeyFrameBlendCopy(void* destination, void* source, void* second, RwReal alpha);
@@ -182,8 +182,8 @@ typedef struct MdlHierarchyScaleState {
     s32 scaleKeyFrame;                       // 0x04. Keyframe whose matrix is scaled after the callback
     s32 translateKeyFrame;                   // 0x08. Keyframe whose translation is scaled first; 0 when the slot is paused
     RwV3d* scale;                            // 0x0c. MdlAnimKeyState.vec
-    f32 unk_10;                              // 0x10. MdlAnimKeyState.unk_10
-    f32 unk_14;                              // 0x14. MdlAnimKeyState.unk_14
+    f32 scaleX;                              // 0x10. MdlAnimKeyState.unk_10 // Provisional name: three struct views alias the word under different names (chunk scale vs key scale)
+    f32 scaleYZRatio;                              // 0x14. MdlAnimKeyState.unk_14 // Provisional name: three struct views alias the word under different names (chunk scale vs ratio)
 } MdlHierarchyScaleState;
 extern MdlHierarchyScaleState gMdlHierarchyScale;
 
@@ -458,8 +458,8 @@ u32 mdlHierarchyUpdateWithLookAt(RpHAnimHierarchy* hierarchy, MdlAnimSlot* slot,
             workingVector.y = 1.0f / lookAt->targetScale.y;
             workingVector.z = 1.0f / lookAt->targetScale.z;
             if ((slot->anim.flags & MDLANIM_FLAG_SCALE_KEY) != 0) {
-                workingVector.x = workingVector.x * (1.0f / gMdlHierarchyScale.unk_10);
-                angle = (1.0f / gMdlHierarchyScale.unk_10) * gMdlHierarchyScale.unk_14;
+                workingVector.x = workingVector.x * (1.0f / gMdlHierarchyScale.scaleX);
+                angle = (1.0f / gMdlHierarchyScale.scaleX) * gMdlHierarchyScale.scaleYZRatio;
                 workingVector.y = workingVector.y * angle;
                 workingVector.z = workingVector.z * angle;
             }
@@ -751,8 +751,8 @@ u32 mdlHierarchyUpdateWithLookAt(RpHAnimHierarchy* hierarchy, MdlAnimSlot* slot,
                 RtQuatConvertToMatrix(&lookAt->rot, outputMatrix);
                 workingVector = lookAt->targetScale;
                 if ((slot->anim.flags & MDLANIM_FLAG_SCALE_KEY) != 0) {
-                    workingVector.x = workingVector.x * gMdlHierarchyScale.unk_10;
-                    angle = gMdlHierarchyScale.unk_10 * gMdlHierarchyScale.unk_14;
+                    workingVector.x = workingVector.x * gMdlHierarchyScale.scaleX;
+                    angle = gMdlHierarchyScale.scaleX * gMdlHierarchyScale.scaleYZRatio;
                     workingVector.y = workingVector.y * angle;
                     workingVector.z = workingVector.z * angle;
                 }
@@ -762,8 +762,8 @@ u32 mdlHierarchyUpdateWithLookAt(RpHAnimHierarchy* hierarchy, MdlAnimSlot* slot,
                 RtQuatConvertToMatrix(&lookAt->rot, &localMatrix);
                 workingVector = lookAt->targetScale;
                 if ((slot->anim.flags & MDLANIM_FLAG_SCALE_KEY) != 0) {
-                    workingVector.x = workingVector.x * gMdlHierarchyScale.unk_10;
-                    angle = gMdlHierarchyScale.unk_10 * gMdlHierarchyScale.unk_14;
+                    workingVector.x = workingVector.x * gMdlHierarchyScale.scaleX;
+                    angle = gMdlHierarchyScale.scaleX * gMdlHierarchyScale.scaleYZRatio;
                     workingVector.y = workingVector.y * angle;
                     workingVector.z = workingVector.z * angle;
                 }
@@ -936,8 +936,8 @@ void mdlHierarchyUpdateWithScaleKey(RpHAnimHierarchy *hierarchy, MdlAnimSlot *sl
             gMdlHierarchyScale.translateKeyFrame = 0;
         }
         gMdlHierarchyScale.scale = &key->vec;
-        gMdlHierarchyScale.unk_10 = key->unk_10;
-        gMdlHierarchyScale.unk_14 = key->unk_14;
+        gMdlHierarchyScale.scaleX = key->scaleX;
+        gMdlHierarchyScale.scaleYZRatio = key->scaleYZRatio;
         if ((slot->lookAt.flags & MDLLOOKAT_FLAG_MODE_MASK) != 0) {
             mdlHierarchyUpdateWithLookAt(hierarchy, slot, &slot->lookAt, NULL);
             slot->lookAt.flags = slot->lookAt.flags | MDLLOOKAT_FLAG_POSE_BUILT_WITH_LOOKAT;
@@ -1381,8 +1381,8 @@ void mdlReleaseBlendTrack(MdlAnimResource* table)
         if (table->uvMaterials != 0) {
             func_004c20b0(table->uvMaterials);
         }
-        if (table->unknown04 != 0) {
-            func_004b78b0(table->unknown04);
+        if (table->dictionary != 0) {
+            func_004b78b0(table->dictionary);
         }
         for (entryIndex = 0; (entryIndex & 0xffff) < table->count; entryIndex = entryIndex + 1 & 0xffff) {
             entry = table->entries;
@@ -1688,10 +1688,10 @@ void mdlUvAnimSetTime(MdlTrackAnim* state, f32 frame)
     s32 kind;
     RtAnimInterpolator* interp;
 
-    if ((state->blendTrack != NULL) && (state->blendTrack->sequence != 0)) {
+    if ((state->blendTrack != NULL) && (state->blendTrack->uvMaterials != 0)) {
         state->currTime = frame;
         state->timeCopy = frame;
-        sequence = state->blendTrack->sequence;
+        sequence = state->blendTrack->uvMaterials;
         for (item = (u32*)func_004c21d0(sequence); item != (u32*)func_004c21e0(sequence); item++) {
             kind = func_00469030(*item);
             switch (kind) {
@@ -1919,12 +1919,12 @@ typedef struct MdlMatrixEntry {
     RwMatrix matrix;
     s32 id;
     s32 frameId;
-    u8 unknown[8];
+    u8 pad_0048[8];
 } MdlMatrixEntry;
 
 typedef struct MdlMatrixTable {
     u16 count;
-    u16 unknown;
+    u16 pad_0002;
     MdlMatrixEntry* entries;
 } MdlMatrixTable;
 
@@ -2468,8 +2468,8 @@ void mdlApplyScaleChunk(Model* mdl, const MdlScaleChunk* chunk)
                 anim->keyframeVec.x = xScale;
                 anim->keyframeVec.y = yScale;
                 anim->keyframeVec.z = yScale;
-                anim->unk_44 = chunk->scaleX;
-                anim->unk_48 = chunk->scaleY;
+                anim->scaleChunkX = chunk->scaleX;
+                anim->scaleChunkY = chunk->scaleY;
                 anim->keyframeIdx = chunk->keyframe[track];
                 anim->flags |= MDLANIM_FLAG_SCALE_KEY;
             }
@@ -2543,8 +2543,8 @@ Model* mdlInit(u16 type, u16 id)
     mdl->trackAnim.id = -1;
     mdl->trackAnim.speed = 1.0f;
     memset(&mdl->trackAnim.unk_1c, 0, 8);
-    mdl->trackAnim.unk_1e = 1;
-    mdl->trackAnim.unk_20 = 1.0f;
+    mdl->trackAnim.unused001e = 1;
+    mdl->trackAnim.unused0020 = 1.0f;
     mdl->shadowFlags = 0;
     mdl->shadowMinDirY = 0;
     mdl->shadowMinDirYTarget = 0;
@@ -4345,7 +4345,7 @@ typedef struct MdlEffectChunk {
     u32 length;
     u32 skip;
     u32 flags;
-    u32 unknown10;
+    u32 unused0010; /* part of a whole-struct copy; no code reads it */
 } MdlEffectChunk;
 extern RtAnimAnimation* func_004b6a40(RwStream* stream);
 extern void* func_004b79d0(void* list, RwStream* stream);

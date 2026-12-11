@@ -29,7 +29,7 @@ struct Rt2dAnim
     RwSList* keyframes;               // 0x00
     f32 duration;                    // 0x04
     f32 currentTime;                 // 0x08
-    u8 unk_0c[4];
+    u8 unused000c[4]; /* part of a whole-struct copy; no code reads it */
     Rt2dKeyFrameList* previous;       // 0x10
     Rt2dKeyFrameList* next;           // 0x14
     Rt2dKeyFrameList* last;           // 0x18
@@ -38,14 +38,14 @@ struct Rt2dAnim
 struct Rt2dAnimProps
 {
     Rt2dObject* scene;                // 0x00
-    u8 unk_04[8];
+    u8 unused0004[8]; /* part of a whole-struct copy; no code reads it */
     RwSList* objectUpdates;           // 0x0c
-    u8 unk_10[8];
+    u8 unused0010[8]; /* part of a whole-struct copy; no code reads it */
 };
 
 typedef struct MaestroAnimationRecord
 {
-    u32 unk_00;
+    u32 unused0000; /* part of a whole-struct copy; no code reads it */
     Rt2dAnim animation;              // 0x04
     Rt2dAnimProps properties;        // 0x20
 } MaestroAnimationRecord;
@@ -77,7 +77,7 @@ extern void* RwStreamClose(RwStream* stream, void* param_2);
 
 typedef struct MaestroStreamArchiveHeader
 {
-    u8 reserved[6];
+    u8 unused0000[6]; /* part of a whole-struct copy; no code reads it */
     s16 stopFrame;
     s16 resourceCount;
     s16 colorOffset[3][4];
@@ -213,9 +213,9 @@ typedef struct MaestroSceneWork
     s32 param;                      // 0x04
     s32 param2;                     // 0x08
     KwlnTask* streams[3];           // 0x0c
-    u8 reserved18[0x0c];
+    u8 pad_0018[0x0c];
     HCdvd* file;                    // 0x24
-    u8 reserved28[0x40];
+    u8 pad_0028[0x40];
     s32 slot[4];                    // 0x68
     s32 requestEnd;                 // 0x78
     s32 ending;                     // 0x7c
@@ -227,14 +227,14 @@ typedef struct MaestroPartWork
     s32 state;                      // 0x00. See MaestroSceneState.
     s32 param;                      // 0x04
     KwlnTask* streamTask;            // 0x08
-    u8 reserved0C[4];
+    u8 pad_000c[4];
     KwlnTask* subTask;              // 0x10
-    u8 reserved14[8];
+    u8 pad_0014[8];
     void* rasters[2];               // 0x1c released with RwTextureDestroy
     HCdvd* files[3];                 // 0x24 released with H_Cdvd_Destroy
-    u8 reserved30[0x34];
+    u8 pad_0030[0x34];
     s32 frame;                      // 0x64
-    s32 unk_68;                     // 0x68
+    s32 pad_0068;                     // 0x68
     s32 endRequested;               // 0x6c. 1 once the btlVoice end request arrived (H_Maestro_RequestEndPerEfect1); state 5 then releases the cut-in hold
     HCdvd archive[2];               // 0x70 embedded archives, fileMemory released with H_Cdvd_CacheRemove
     MaestroBlobNode* overlay;                  // 0x738
@@ -243,7 +243,7 @@ typedef struct MaestroBlobTaskWork
 {
     s32 state;                      // 0x00
     s32 frame;                      // 0x04
-    u8 reserved08[4];
+    u8 pad_0008[4];
     u32 endRequested;               // 0x0c. 1 once the end was requested (H_Maestro_RequestEndMarkSprDraw); state 3 then starts the fade-out
     void* blob;                     // 0x10
     GsTransition transition;        // 0x14

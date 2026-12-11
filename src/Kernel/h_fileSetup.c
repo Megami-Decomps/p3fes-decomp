@@ -36,11 +36,11 @@ typedef KwlnTask* (*HmallocStepCallback)();
 
 typedef struct HmallocImportedSocialStats
 {
-    u8 unk_00[0x3c];
+    u8 unused0000[0x3c]; /* part of a whole-struct copy; no code reads it */
     s16 academics;
     s16 charm;
     s16 courage;
-    u8 unk_42[0x0e];
+    u8 unused0042[0x0e]; /* part of a whole-struct copy; no code reads it */
 } HmallocImportedSocialStats;
 
 static HmallocImportedSocialStats* sHmallocResourceA;

@@ -985,7 +985,7 @@ void fclCombineListDrawStockRow(s32 x, s32 y, s32 alpha, NmContext *owner, FclTa
                 frFontDrawTextWidthScaled(textX, textY, depth, color, font, 1, gDatPersonaNames[id].text, FRFONT_ALIGN_MIDDLE, 0x6e);
                 fclDrawNumber(x + 0x145, y + 0x7f, 0.0f, alpha, numberFonts[selected], text, 1);
             } else {
-                f32 dimmed = gUnk_007cadd0 * (f32)alpha;
+                f32 dimmed = gFloat0p7 * (f32)alpha;
                 u32 color = (u8)(s32)dimmed | 0xffffff00;
                 frFontDrawTextWidthScaled(x + 0x76, y + 0x7e, 0.0f, color, (s8)nameFonts[0], 1, gDatPersonaNames[id].text, FRFONT_ALIGN_MIDDLE, 0x6e);
                 fclDrawNumber(x + 0x145, y + 0x7f, 0.0f, (u8)dimmed, numberFonts[0], text, 1);
@@ -1031,7 +1031,7 @@ void fclCombineListDrawRecipeRow(s32 x, s32 y, s32 alpha, NmContext *owner, FclT
     u8 opacity = alpha;
     u32 color = opacity | 0xffffff00;
     const s16 *numberFont = &numberFonts[selected];
-    u32 mutedColor = (u8)(s32)(gUnk_007cadd0 * (f32)alpha) | 0xffffff00;
+    u32 mutedColor = (u8)(s32)(gFloat0p7 * (f32)alpha) | 0xffffff00;
 
     for (; i < work->ingredientCount; i++) {
         /* Form the slot address first: retail uses the base-first sum at 003DC7D8 (E.5). */

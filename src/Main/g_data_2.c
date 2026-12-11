@@ -208,9 +208,9 @@ typedef struct DatSaveHeader
     s8 level;       // 0x08
     s8 difficulty;  // 0x09. 0 normal, 1 easy (FLG_DIFFICULTY_EASY), 2 hard (FLG_DIFFICULTY_HARD)
     s8 cycleCount;  // 0x0a. New Game+ cycle count
-    u8 pad_0b;      // 0x0b
-    s8 name1[0x12]; // 0x0c
-    s8 name2[0x12]; // 0x1e
+    u8 unused000b;      // 0x0b. Nothing writes it (non-zero in 1 of 24 retail saves)
+    s8 firstName[0x12]; // 0x0c
+    s8 secondName[0x12]; // 0x1e
     s8 fldMajor;    // 0x30
     s8 fldMinor;    // 0x31
     s16 checksum;   // 0x32. Byte sum of the first 0x32 bytes
@@ -269,10 +269,10 @@ void* datBuildSaveImage(u32 saveType, s32* outSize)
     header.days = gGlobalWork.calendarWork.daysSinceApr5;
     header.time = gGlobalWork.calendarWork.time;
     for (charIndex = 0; charIndex < 0x12; charIndex++) {
-        header.name1[charIndex] = gGlobalWork.heroName[charIndex];
+        header.firstName[charIndex] = gGlobalWork.heroName[charIndex];
     }
     for (charIndex = 0; charIndex < 0x12; charIndex++) {
-        header.name2[charIndex] = gGlobalWork.heroName[charIndex + 0x12];
+        header.secondName[charIndex] = gGlobalWork.heroName[charIndex + 0x12];
     }
     header.fldMajor = gMtScene->fldMajorId;
     header.fldMinor = gMtScene->fldMinorId;

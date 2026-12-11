@@ -112,20 +112,20 @@ static inline s32 mcMenuRowFlag(u32 index)
 typedef struct McPosePayload
 {
     s16 frame;                      /* 0x00 */
-    s16 unk_02;                     /* 0x02 */
-    s16 unk_04;                     /* 0x04 */
+    s16 headFadeFrames;                     /* 0x02 */ // Provisional name: the same halfword is reused by mcDrawPanelNode (kind 4) as a wrap-at-50 counter nothing reads, so the field needs a per-node-kind union spelling
+    s16 tailFadeFrames;                     /* 0x04 */ // Provisional name: wording only: which end the arrow marks
 } McPosePayload;
 
 /* Work object of the window's list context, created by nmListAllocContext with a work size of 0x28. */
 typedef struct McListWork
 {
     NmContext* context;             /* 0x00 the context that owns this work */
-    u8 reserved04[8];               /* 0x04 */
+    u8 pad_0004[8];               /* 0x04 */
     s32 mode;                       /* 0x0c argument of the creator */
     KwlnTask* drawTask;             /* 0x10 the "mcWNDProcDraw" task */
     FclPanelStream* resultStream;  /* 0x14 */
     McNodeWork* current;            /* 0x18 the node being shown, NULL for none */
-    u8 reserved1c[0xc];             /* 0x1c */
+    u8 pad_001c[0xc];             /* 0x1c */
 } McListWork;
 
 /* The save image the window writes: its size, a pointer to the bytes and the bytes (0x20008 bytes with the header). */
@@ -145,11 +145,12 @@ typedef struct McSaveSlot
     u8 level;                       /* 0x08 */
     u8 difficulty;                  /* 0x09 0 normal, 1 easy, 2 hard (the mark sprite 0x2f / 0x30 / 0x3b) */
     u8 cycleCount;                  /* 0x0a New Game+ cycle count; the mark sprite 0x32 when non-zero */
-    u8 reserved0b[0x13];            /* 0x0b */
-    u8 name[0x12];                  /* 0x1e */
+    u8 unused000b;                  /* 0x0b: the DatSaveHeader byte nothing writes (non-zero in 1 of 24 retail saves) */
+    u8 firstName[0x12];             /* 0x0c: DatSaveHeader.firstName, the first half of the hero's name (no slot draw reads it) */
+    u8 secondName[0x12];                  /* 0x1e */ // Provisional name: existing name `name` is not wrong; which vocabulary wins belongs to the persona-data lane
     u8 fldMajor;                    /* 0x30 field major id of the saved place (McLocationRow.major) */
     u8 fldMinor;                    /* 0x31 field minor id (McLocationRow.minor) */
-    u8 reserved32[2];               /* 0x32 */
+    s16 checksum;                   /* 0x32 byte sum of the first 0x32 bytes of the record (DatSaveHeader.checksum) */
 } McSaveSlot;
 
 /* The sixteen slots of the list and the flag of each that holds a save: one block, cleared whole. */
@@ -1111,29 +1112,29 @@ void mcDrawListArrows(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode*
     edge = work->list->list.head;
     if (work->list->list.cursor == edge)
     {
-        if (payload->unk_02 > 0)
+        if (payload->headFadeFrames > 0)
         {
-            payload->unk_02 = payload->unk_02 - 1;
+            payload->headFadeFrames = payload->headFadeFrames - 1;
         }
-        left = 0.2f * (f32)alpha * (f32)payload->unk_02 / 10.0f;
+        left = 0.2f * (f32)alpha * (f32)payload->headFadeFrames / 10.0f;
     }
     else
     {
-        payload->unk_02 = 10;
+        payload->headFadeFrames = 10;
         left = right;
     }
     edge = work->list->list.tail;
     if (work->list->list.cursor == edge)
     {
-        if (payload->unk_04 > 0)
+        if (payload->tailFadeFrames > 0)
         {
-            payload->unk_04 = payload->unk_04 - 1;
+            payload->tailFadeFrames = payload->tailFadeFrames - 1;
         }
-        right = 0.2f * (f32)alpha * (f32)payload->unk_04 / 10.0f;
+        right = 0.2f * (f32)alpha * (f32)payload->tailFadeFrames / 10.0f;
     }
     else
     {
-        payload->unk_04 = 10;
+        payload->tailFadeFrames = 10;
     }
     fclDrawPackSprite(0, 0, 0.0f, alpha, 6, 0);
     fclDrawPackSprite(0, 0, 0.0f, alpha, 7, 0);
@@ -1298,7 +1299,7 @@ located:
     sprintf(text, "%d", slot->level);
     color = (shade & 0xff) | 0xffffff00;
     fclDrawNumberWithGlyphCallback(x + 0x9b, y + 0x2d, 0.0f, color, 0, text, 2, 0x10, (FclShopFontCallback)mcDrawSlotNumberGlyph);
-    frFontDrawTextSpaced(x + 0xbc, y + 0x1f, 0.0f, nameColor, 5, 0, slot->name, 1, -1);
+    frFontDrawTextSpaced(x + 0xbc, y + 0x1f, 0.0f, nameColor, 5, 0, slot->secondName, 1, -1);
     fclDrawPackSprite(x, y, 0.0f, shade, 0x2c, 0);
     fclDrawPackSprite(x, y, 0.0f, shade, 0x2d, 0);
     sprintf(text, "%d", hours);
@@ -1474,10 +1475,11 @@ void mcDrawPanelNode(FclPanelStream* stream, void* nodeArg, void* context)
                 if ((work->flags & MC_WIN_BACK_PASS) == 0)
                 {
                     payload = node->value_storage;
-                    payload->unk_02 = payload->unk_02 + 1;
-                    if (payload->unk_02 >= 0x32)
+                    /* kind 4 reuses the halfword of headFadeFrames as a wrap-at-50 counter nothing reads */
+                    payload->headFadeFrames = payload->headFadeFrames + 1;
+                    if (payload->headFadeFrames >= 0x32)
                     {
-                        payload->unk_02 = 0;
+                        payload->headFadeFrames = 0;
                     }
                     if ((work->flags & MC_WIN_SAVE_MODE) != 0)
                     {

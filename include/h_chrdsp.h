@@ -19,9 +19,9 @@ typedef enum HChrdspState
 typedef struct HChrdspWork
 {
     s16 state;                       // 0x000: HChrdspState
-    s16 reserved02;                  // 0x002
+    s16 unused0002;                  // 0x002
     s16 characterId;                 // 0x004
-    s16 reserved06;                  // 0x006
+    s16 pad_0006;                  // 0x006
     s16 layer;                       // 0x008: HCHRDP_LAYER_* the bustup is shown in
     s16 variant;                     // 0x00a
     RwV2d position;                  // 0x00c
@@ -32,7 +32,7 @@ typedef struct HChrdspWork
     HCdvd* archive;                  // 0x528
     f32 layerWidth;                  // 0x52c
     f32 layerHeight;                 // 0x530
-    u8 reserved534[0x14];            // 0x534
+    u8 pad_0534[0x14];            // 0x534
     void* asyncRequest;              // 0x548
     s32 resourceIndex;               // 0x54c
     u32 drawMiddleLayer;             // 0x550

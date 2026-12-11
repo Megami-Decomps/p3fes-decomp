@@ -100,9 +100,9 @@ typedef struct RuntimeTransitionWork
     u32 state;
     void* windowTask;
     u32 flags;
-    u32 reserved0c;
+    u32 pad_000c;
     u16 resourceId;
-    u8 reserved12[2];
+    u8 pad_0012[2];
     void* positionTask;
 } RuntimeTransitionWork;
 typedef struct RuntimeFieldEditorWork
@@ -151,7 +151,7 @@ typedef struct RuntimeMatrix
 } RuntimeMatrix;
 typedef struct RuntimeTransitionAngles
 {
-    u8 reserved[0x24];
+    u8 pad_0000[0x24];
     RuntimeVec3 value;
 } RuntimeTransitionAngles;
 typedef struct RuntimeResetWork
@@ -159,7 +159,7 @@ typedef struct RuntimeResetWork
     u32 flags;
     u32 value;
     u32 completedFlags;
-    u32 reserved;
+    u32 pad_000c;
     void* work;
 } RuntimeResetWork;
 typedef struct RuntimePathWork
@@ -177,9 +177,9 @@ typedef struct RuntimePathWork
 typedef struct RuntimeDistanceWork
 {
     void** config;
-    u8 reserved04[4];
+    u8 pad_0004[4];
     s32 count;
-    u8 reserved0c[4];
+    u8 pad_000c[4];
     RuntimeVec3* firstVectors;
     RuntimeVec3* secondVectors;
 } RuntimeDistanceWork;
@@ -187,11 +187,11 @@ typedef struct RuntimeCommandWork
 {
     u32 flags;
     u16* cursor;
-    u8 reserved08[8];
+    u8 pad_0008[8];
     RuntimeWork* target;
     u32 elapsed;
     u16 delay;
-    u16 reserved1a;
+    u16 pad_001a;
     u32 duration;
 } RuntimeCommandWork;
 extern HCdvd* K_Fldrc_GetFldPacCdvd(void);

@@ -32,8 +32,8 @@ typedef struct RuntimeRibbonParam
     f32 tailPrev;     // 0x18
     f32 width[2];     // 0x1c
     f32 alpha[2];     // 0x24
-    f32 lengthScale;  // 0x2c
-    f32 unk_30;       // 0x30
+    f32 unused002c;  // 0x2c
+    f32 unused0030;       // 0x30
 } RuntimeRibbonParam;
 
 typedef char RuntimeRibbonParam_size_must_be_0x34[sizeof(RuntimeRibbonParam) == 0x34 ? 1 : -1];
@@ -58,7 +58,7 @@ typedef struct AfPack
     s16 sectionCount;              // 0x04
     u16 parameterCount;            // 0x06
     u16 materialCount;             // 0x08
-    u8 reserved0a[2];              // 0x0a
+    u8 pad_000a[2];              // 0x0a
     RuntimeRibbonConfig* sections; // 0x0c. sectionCount configurations
     RuntimeRibbonParam* parameters; // 0x10
     RuntimeRibbonMaterial* materials; // 0x14
@@ -75,7 +75,7 @@ typedef struct RuntimeRenderBinding
     u32 flags;               // 0x00
     AfPack* config;     // 0x04
     void* renderObjects;     // 0x08
-    u32 reserved;            // 0x0c
+    u32 pad_000c;            // 0x0c
     void* entries;           // 0x10. count reset records, 0x20 bytes each
 } RuntimeRenderBinding;
 
@@ -112,7 +112,7 @@ typedef char RuntimeRenderObjectSlot_size_must_be_0x08[sizeof(RuntimeRenderObjec
 typedef struct RuntimeRenderEntry
 {
     RuntimeRibbonConfig* config; // 0x00
-    u8 reserved04[0x48];         // 0x04
+    u8 pad_0004[0x48];         // 0x04
 } RuntimeRenderEntry;
 
 typedef char RuntimeRenderEntry_size_must_be_0x4c[sizeof(RuntimeRenderEntry) == 0x4c ? 1 : -1];
@@ -123,9 +123,9 @@ typedef struct RuntimeResetEntry
     u32 flags;            // 0x00
     u32 value;            // 0x04
     u8* commands;         // 0x08. The command stream of the pack section this record runs (AfPack::commands)
-    u32 reserved0c;       // 0x0c
+    u32 pad_000c;       // 0x0c
     void* work;           // 0x10
-    u8 reserved14[0x0c];  // 0x14
+    u8 pad_0014[0x0c];  // 0x14
 } RuntimeResetEntry;
 
 typedef char RuntimeResetEntry_size_must_be_0x20[sizeof(RuntimeResetEntry) == 0x20 ? 1 : -1];
@@ -148,7 +148,7 @@ typedef struct RuntimeRenderNode
     RuntimeRenderObjectSlot* renderObjects; // 0x0c. count atomic/material slots
     RuntimeResetEntry* resets;              // 0x10. count command records, 0x20 bytes each
     RuntimeRenderVectors* vectors;          // 0x14. count world-space samples, 0x18 bytes each
-    u8 reserved18[8];                       // 0x18
+    u8 pad_0018[8];                       // 0x18
     RwRGBA color;                           // 0x20. Default render colour
 } RuntimeRenderNode;
 

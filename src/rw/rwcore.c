@@ -17,7 +17,7 @@ extern void FUN_004ff7c8_typed(int param_1);
 extern u32 DAT_007cea80;
 extern u32 *DAT_007ce9c8;
 extern u32 *DAT_007ce9f0;
-extern u32 *DAT_007ce9f4;
+extern u32 *gSkyDmaPacketCursor;
 extern u32 *DAT_007ce9f8;
 extern u32 DAT_007cea08;
 extern int DAT_0077f204;
@@ -872,7 +872,7 @@ extern int iGpffffbe48;
 extern int iGpffffbe4c;
 extern u32* piGpffffbd00;
 extern u32* puGpffffbc58;
-extern u32* puGpffffbd04;
+extern u32* gSkyDmaPacketCursor;
 extern u32* puGpffffbd20;
 extern u32 uGpffffb0b8;
 extern u32 uGpffffb100;
@@ -1123,7 +1123,7 @@ RwBool RpSkyRenderStateSet(RpSkyRenderState nState, void* pParam)
             return false;
         }
 
-        packet = DAT_007ce9f4;
+        packet = gSkyDmaPacketCursor;
         packet[0] = 0x0e;
         packet[1] = 0;
         packet[2] = 0x8001;
@@ -1133,7 +1133,7 @@ RwBool RpSkyRenderStateSet(RpSkyRenderState nState, void* pParam)
         packet[5] = (u32)(*(u64*)&DAT_007cea40 >> 32);
         packet[6] = 0x47;
         packet[7] = 0;
-        DAT_007ce9f4 = packet + 8;
+        gSkyDmaPacketCursor = packet + 8;
     }
     else if (nState == rpSKYRENDERSTATEALPHA_1)
     {
@@ -1142,7 +1142,7 @@ RwBool RpSkyRenderStateSet(RpSkyRenderState nState, void* pParam)
             return false;
         }
 
-        packet = DAT_007ce9f4;
+        packet = gSkyDmaPacketCursor;
         packet[0] = 0x0e;
         packet[1] = 0;
         packet[2] = 0x8001;
@@ -1152,7 +1152,7 @@ RwBool RpSkyRenderStateSet(RpSkyRenderState nState, void* pParam)
         packet[5] = (u32)(*(u64*)&DAT_007cea68 >> 32);
         packet[6] = 0x42;
         packet[7] = 0;
-        DAT_007ce9f4 = packet + 8;
+        gSkyDmaPacketCursor = packet + 8;
     }
     else if (nState == rpSKYRENDERSTATEDITHER)
     {
@@ -1161,7 +1161,7 @@ RwBool RpSkyRenderStateSet(RpSkyRenderState nState, void* pParam)
             return false;
         }
 
-        packet = DAT_007ce9f4;
+        packet = gSkyDmaPacketCursor;
         packet[0] = 0x0e;
         packet[1] = 0;
         packet[2] = 0x8001;
@@ -1185,7 +1185,7 @@ RwBool RpSkyRenderStateSet(RpSkyRenderState nState, void* pParam)
         packet[5] = (u32)(value >> 32);
         packet[6] = 0x44;
         packet[7] = 0;
-        DAT_007ce9f4 = packet + 8;
+        gSkyDmaPacketCursor = packet + 8;
     }
     else
     {
@@ -4871,8 +4871,8 @@ void FUN_004d4a60(void)
   }
   else {
     if ((auVar18._0_8_ & 0xffffffff80000000) != 0) {
-      auVar18._0_8_ = (ulong)(int)DAT_007ce9f4;
-      uVar22 = ((int)DAT_007ce9f4 + ((DAT_007cea08 - DAT_007ce9bc) - (int)DAT_007cea0c) >> 4) - 1;
+      auVar18._0_8_ = (ulong)(int)gSkyDmaPacketCursor;
+      uVar22 = ((int)gSkyDmaPacketCursor + ((DAT_007cea08 - DAT_007ce9bc) - (int)DAT_007cea0c) >> 4) - 1;
       if (uVar22 == 0) {
         DAT_007cea08 = DAT_007cea08 + -0x10;
       }
@@ -4891,18 +4891,18 @@ void FUN_004d4a60(void)
       DAT_007ce9bc = 0;
       DAT_007ce9b4 = (uint)((ulong)((long)(int)DAT_007ce9b4 << 0x21) >> 0x21);
     }
-    puVar8 = DAT_007ce9f4;
+    puVar8 = gSkyDmaPacketCursor;
     auVar21._8_8_ = auVar18._8_8_;
     if (DAT_007ce9f0 == (undefined4 *)0x0) {
       auVar21._0_8_ = 0x6000000;
       auVar16._8_8_ = in_v1_udw;
       auVar16._0_8_ = 0x70000000;
       auVar18 = _pcpyld(auVar21,auVar16);
-      *DAT_007ce9f4 = auVar18._0_4_;
+      *gSkyDmaPacketCursor = auVar18._0_4_;
       puVar8[1] = auVar18._4_4_;
       puVar8[2] = auVar18._8_4_;
       puVar8[3] = auVar18._12_4_;
-      puVar8 = DAT_007ce9f4 + 4;
+      puVar8 = gSkyDmaPacketCursor + 4;
     }
     else if (DAT_007ce9b4 == 0x102) {
       auVar5._8_8_ = 0;
@@ -4910,11 +4910,11 @@ void FUN_004d4a60(void)
       auVar15._8_8_ = in_v1_udw;
       auVar15._0_8_ = 0x70000000;
       auVar18 = _pcpyld(auVar5 << 0x40,auVar15);
-      *DAT_007ce9f4 = auVar18._0_4_;
+      *gSkyDmaPacketCursor = auVar18._0_4_;
       puVar8[1] = auVar18._4_4_;
       puVar8[2] = auVar18._8_4_;
       puVar8[3] = auVar18._12_4_;
-      puVar8 = DAT_007ce9f4 + 4;
+      puVar8 = gSkyDmaPacketCursor + 4;
     }
     else {
       auVar3._8_8_ = 0;
@@ -4926,7 +4926,7 @@ void FUN_004d4a60(void)
       DAT_007ce9f0[1] = auVar18._4_4_;
       DAT_007ce9f0[2] = auVar18._8_4_;
       DAT_007ce9f0[3] = auVar18._12_4_;
-      puVar8 = DAT_007ce9f4;
+      puVar8 = gSkyDmaPacketCursor;
       auVar11._8_8_ = in_v1_udw;
       auVar11._0_8_ = 0x70000003;
       auVar19._8_8_ = auVar18._8_8_;
@@ -4934,7 +4934,7 @@ void FUN_004d4a60(void)
       auVar18 = _pcpyld(auVar19,auVar11);
       auVar12._8_8_ = in_v1_udw;
       auVar12._0_8_ = 0x1000000000008001;
-      *DAT_007ce9f4 = auVar18._0_4_;
+      *gSkyDmaPacketCursor = auVar18._0_4_;
       puVar8[1] = auVar18._4_4_;
       puVar8[2] = auVar18._8_4_;
       puVar8[3] = auVar18._12_4_;
@@ -4963,7 +4963,7 @@ void FUN_004d4a60(void)
       puVar8[0xd] = auVar18._4_4_;
       puVar8[0xe] = auVar18._8_4_;
       puVar8[0xf] = auVar18._12_4_;
-      puVar8 = DAT_007ce9f4 + 0x10;
+      puVar8 = gSkyDmaPacketCursor + 0x10;
     }
     uVar22 = 0;
     if (puVar8 != (undefined4 *)0x0) {
@@ -5014,7 +5014,7 @@ void FUN_004d4a60(void)
     }
     DAT_007ce9c8 = puVar7;
     DAT_007ce9f0 = (undefined4 *)0x0;
-    DAT_007ce9f4 = (undefined4 *)0x0;
+    gSkyDmaPacketCursor = (undefined4 *)0x0;
     DAT_007ce9c4 = 0;
     DAT_007ce9c0 = 0;
     DAT_007ce9b4 = 0;
@@ -5078,7 +5078,7 @@ void FUN_004d4df0(void)
   DAT_007ce9a0 = (&DAT_007ce9e8)[DAT_007ce9e0];
   EI();
   DAT_007ce9e0 = DAT_007ce9e0 ^ 1;
-  DAT_007ce9f4 = 0;
+  gSkyDmaPacketCursor = 0;
   DAT_007ce9f0 = 0;
   DAT_007ce9c8 = (&DAT_007ce9e8)[DAT_007ce9e0];
   DAT_007ce9d0 = DAT_007ce9c8 + 0x80;
@@ -5104,7 +5104,7 @@ void func_004d5000(undefined4 param_1,undefined4 param_2)
   undefined4 *puVar3;
   uint uVar4;
   
-  if (DAT_007ce9f4 != 0 || DAT_007ce9f0 != 0) {
+  if (gSkyDmaPacketCursor != 0 || DAT_007ce9f0 != 0) {
     FUN_004d4a60();
   }
   if (DAT_007ce9fc != 0) {
@@ -5216,67 +5216,67 @@ void FUN_004d5270(undefined4 param_1,ulong param_2)
   auVar13._8_8_ = in_a0_udw;
   auVar13._0_8_ = 0x5000000211000000;
   auVar13 = _pcpyld(auVar13,auVar7);
-  *DAT_007ce9f4 = auVar13._0_4_;
-  DAT_007ce9f4[1] = auVar13._4_4_;
-  DAT_007ce9f4[2] = auVar13._8_4_;
-  DAT_007ce9f4[3] = auVar13._12_4_;
+  *gSkyDmaPacketCursor = auVar13._0_4_;
+  gSkyDmaPacketCursor[1] = auVar13._4_4_;
+  gSkyDmaPacketCursor[2] = auVar13._8_4_;
+  gSkyDmaPacketCursor[3] = auVar13._12_4_;
   auVar3._8_8_ = extraout_v0_udw;
   auVar3._0_8_ = 0x1000000000008001;
   auVar1._8_8_ = in_a0_udw;
   auVar1._0_8_ = 0xe;
   auVar13 = _pcpyld(auVar1,auVar3);
-  DAT_007ce9f4[4] = auVar13._0_4_;
-  DAT_007ce9f4[5] = auVar13._4_4_;
-  DAT_007ce9f4[6] = auVar13._8_4_;
-  DAT_007ce9f4[7] = auVar13._12_4_;
+  gSkyDmaPacketCursor[4] = auVar13._0_4_;
+  gSkyDmaPacketCursor[5] = auVar13._4_4_;
+  gSkyDmaPacketCursor[6] = auVar13._8_4_;
+  gSkyDmaPacketCursor[7] = auVar13._12_4_;
   auVar8._8_8_ = auVar8._0_8_;
   auVar8._0_8_ = 0;
   auVar4._8_8_ = auVar13._8_8_;
   auVar4._0_8_ = 0x7f;
   auVar13 = _pcpyld(auVar4,auVar8);
-  DAT_007ce9f4[8] = auVar13._0_4_;
-  DAT_007ce9f4[9] = auVar13._4_4_;
-  DAT_007ce9f4[10] = auVar13._8_4_;
-  DAT_007ce9f4[0xb] = auVar13._12_4_;
+  gSkyDmaPacketCursor[8] = auVar13._0_4_;
+  gSkyDmaPacketCursor[9] = auVar13._4_4_;
+  gSkyDmaPacketCursor[10] = auVar13._8_4_;
+  gSkyDmaPacketCursor[0xb] = auVar13._12_4_;
   auVar5._8_8_ = auVar13._8_8_;
   auVar5._0_8_ = 0x13000000;
   auVar13 = _pcpyld(auVar5,auVar8);
-  DAT_007ce9f4[0xc] = auVar13._0_4_;
-  DAT_007ce9f4[0xd] = auVar13._4_4_;
-  DAT_007ce9f4[0xe] = auVar13._8_4_;
-  DAT_007ce9f4[0xf] = auVar13._12_4_;
-  DAT_007ce9f4 = DAT_007ce9f4 + 0x10;
+  gSkyDmaPacketCursor[0xc] = auVar13._0_4_;
+  gSkyDmaPacketCursor[0xd] = auVar13._4_4_;
+  gSkyDmaPacketCursor[0xe] = auVar13._8_4_;
+  gSkyDmaPacketCursor[0xf] = auVar13._12_4_;
+  gSkyDmaPacketCursor = gSkyDmaPacketCursor + 0x10;
   auVar2._8_8_ = 0;
   auVar2._0_8_ = auVar13._8_8_;
   auVar13 = _pcpyld(auVar8,auVar2 << 0x40);
   uVar12 = 0;
   do {
     uVar6 = auVar13._0_4_;
-    *DAT_007ce9f4 = uVar6;
+    *gSkyDmaPacketCursor = uVar6;
     uVar9 = auVar13._4_4_;
-    DAT_007ce9f4[1] = uVar9;
+    gSkyDmaPacketCursor[1] = uVar9;
     uVar10 = auVar13._8_4_;
-    DAT_007ce9f4[2] = uVar10;
+    gSkyDmaPacketCursor[2] = uVar10;
     uVar11 = auVar13._12_4_;
-    DAT_007ce9f4[3] = uVar11;
+    gSkyDmaPacketCursor[3] = uVar11;
     uVar12 = uVar12 + 5;
-    DAT_007ce9f4[4] = uVar6;
-    DAT_007ce9f4[5] = uVar9;
-    DAT_007ce9f4[6] = uVar10;
-    DAT_007ce9f4[7] = uVar11;
-    DAT_007ce9f4[8] = uVar6;
-    DAT_007ce9f4[9] = uVar9;
-    DAT_007ce9f4[10] = uVar10;
-    DAT_007ce9f4[0xb] = uVar11;
-    DAT_007ce9f4[0xc] = uVar6;
-    DAT_007ce9f4[0xd] = uVar9;
-    DAT_007ce9f4[0xe] = uVar10;
-    DAT_007ce9f4[0xf] = uVar11;
-    DAT_007ce9f4[0x10] = uVar6;
-    DAT_007ce9f4[0x11] = uVar9;
-    DAT_007ce9f4[0x12] = uVar10;
-    DAT_007ce9f4[0x13] = uVar11;
-    DAT_007ce9f4 = DAT_007ce9f4 + 0x14;
+    gSkyDmaPacketCursor[4] = uVar6;
+    gSkyDmaPacketCursor[5] = uVar9;
+    gSkyDmaPacketCursor[6] = uVar10;
+    gSkyDmaPacketCursor[7] = uVar11;
+    gSkyDmaPacketCursor[8] = uVar6;
+    gSkyDmaPacketCursor[9] = uVar9;
+    gSkyDmaPacketCursor[10] = uVar10;
+    gSkyDmaPacketCursor[0xb] = uVar11;
+    gSkyDmaPacketCursor[0xc] = uVar6;
+    gSkyDmaPacketCursor[0xd] = uVar9;
+    gSkyDmaPacketCursor[0xe] = uVar10;
+    gSkyDmaPacketCursor[0xf] = uVar11;
+    gSkyDmaPacketCursor[0x10] = uVar6;
+    gSkyDmaPacketCursor[0x11] = uVar9;
+    gSkyDmaPacketCursor[0x12] = uVar10;
+    gSkyDmaPacketCursor[0x13] = uVar11;
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 0x14;
   } while (uVar12 < 0x14);
   if (DAT_007ce98c != '\0') {
     FUN_004d4df0();
@@ -5357,11 +5357,11 @@ undefined8 FUN_004d54e0(int param_1)
   if (DAT_007ce9b4 != 0) {
     if (DAT_007ce9b4 == 0x102) {
       iVar7 = (param_1 + 1) * 0x10;
-      uVar17 = (int)DAT_007ce9f4 - (int)DAT_007cea0c;
+      uVar17 = (int)gSkyDmaPacketCursor - (int)DAT_007cea0c;
       if ((undefined4 *)(iVar7 + DAT_007cea08 + uVar17) < DAT_007ce9d4) {
         if (0x2000 < iVar7 + uVar17) {
           uVar4 = 0;
-          if (DAT_007ce9f4 != (undefined4 *)0x0) {
+          if (gSkyDmaPacketCursor != (undefined4 *)0x0) {
             uVar4 = uVar17;
           }
           if (uVar4 != 0) {
@@ -5385,25 +5385,25 @@ undefined8 FUN_004d54e0(int param_1)
               DAT_007ce9b8 = (u32 *)(DAT_007cea08 + ((u32)DAT_007ce9b8 - DAT_007cea0c) | 0x20000000);
             }
             DAT_007cea08 = DAT_007cea08 + uVar4;
-            DAT_007ce9f4 = (u32 *)(DAT_007cea0c ^ 0x2000);
-            DAT_007cea0c = (u32)DAT_007ce9f4;
+            gSkyDmaPacketCursor = (u32 *)(DAT_007cea0c ^ 0x2000);
+            DAT_007cea0c = (u32)gSkyDmaPacketCursor;
           }
         }
-        DAT_007ce9d0 = (u32 *)((int)DAT_007ce9f4 + ((DAT_007cea08 + iVar7) - (int)DAT_007cea0c));
+        DAT_007ce9d0 = (u32 *)((int)gSkyDmaPacketCursor + ((DAT_007cea08 + iVar7) - (int)DAT_007cea0c));
         return 1;
       }
     }
     if (DAT_007ce9f0 != (undefined4 *)0x0) {
       iVar7 = (param_1 + 1) * 0x10;
       auVar20._0_8_ =
-           (ulong)(int)(iVar7 + ((int)DAT_007ce9f4 + (DAT_007cea08 - (int)DAT_007cea0c) + 0xff &
+           (ulong)(int)(iVar7 + ((int)gSkyDmaPacketCursor + (DAT_007cea08 - (int)DAT_007cea0c) + 0xff &
                                 0xffffff80));
       auVar20._8_8_ = in_a2_udw;
       if (auVar20._0_8_ <= (ulong)(long)(int)DAT_007ce9d4) {
         auVar13._8_8_ = in_a1_udw;
         auVar13._0_8_ = 0xffffffff80000000;
         if ((DAT_007ce9b4 & 0x80000000) != 0) {
-          uVar17 = ((int)DAT_007ce9f4 + ((DAT_007cea08 - DAT_007ce9bc) - (int)DAT_007cea0c) >> 4) -
+          uVar17 = ((int)gSkyDmaPacketCursor + ((DAT_007cea08 - DAT_007ce9bc) - (int)DAT_007cea0c) >> 4) -
                    1;
           auVar20._0_8_ = (ulong)(int)uVar17;
           if (auVar20._0_8_ == 0) {
@@ -5422,7 +5422,7 @@ undefined8 FUN_004d54e0(int param_1)
           }
           DAT_007ce9bc = 0;
         }
-        puVar9 = (u32 *)(DAT_007ce9f4);
+        puVar9 = (u32 *)(gSkyDmaPacketCursor);
         auVar14._8_8_ = auVar13._8_8_;
         auVar18._8_8_ = auVar20._8_8_;
         auVar14._0_8_ = 0x5000000211000000;
@@ -5430,7 +5430,7 @@ undefined8 FUN_004d54e0(int param_1)
         auVar10._0_8_ = 0x70000003;
         auVar20 = _pcpyld(auVar14,auVar10);
         auVar18._0_8_ = 0xe;
-        *DAT_007ce9f4 = auVar20._0_4_;
+        *gSkyDmaPacketCursor = auVar20._0_4_;
         puVar9[1] = auVar20._4_4_;
         puVar9[2] = auVar20._8_4_;
         puVar9[3] = auVar20._12_4_;
@@ -5461,8 +5461,8 @@ undefined8 FUN_004d54e0(int param_1)
         puVar9[0xf] = auVar20._12_4_;
         puVar9 = (u32 *)(DAT_007ce9f0);
         uVar17 = 0;
-        if (DAT_007ce9f4 + 0x10 != (undefined4 *)0x0) {
-          uVar17 = (int)(DAT_007ce9f4 + 0x10) - (int)puVar5;
+        if (gSkyDmaPacketCursor + 0x10 != (undefined4 *)0x0) {
+          uVar17 = (int)(gSkyDmaPacketCursor + 0x10) - (int)puVar5;
         }
         if (uVar17 != 0) {
           uVar4 = REG_DMAC_8_SPR_FROM_CHCR;
@@ -5485,7 +5485,7 @@ undefined8 FUN_004d54e0(int param_1)
             DAT_007ce9b8 = (u32 *)(DAT_007cea08 + ((u32)DAT_007ce9b8 - DAT_007cea0c) | 0x20000000);
           }
           DAT_007cea08 = DAT_007cea08 + uVar17;
-          DAT_007cea0c = (u32)DAT_007ce9f4 ^ 0x2000;
+          DAT_007cea0c = (u32)gSkyDmaPacketCursor ^ 0x2000;
         }
         DAT_007cea08 = (DAT_007cea08 + 0xcf & 0xffffff80) - 0x10;
         DAT_007ce9d0 = (u32 *)(DAT_007cea08 + iVar7);
@@ -5499,7 +5499,7 @@ undefined8 FUN_004d54e0(int param_1)
         puVar9[2] = auVar20._8_4_;
         puVar9[3] = auVar20._12_4_;
         DAT_007ce9b4 = 0x102;
-        DAT_007ce9f4 = (u32 *)DAT_007cea0c;
+        gSkyDmaPacketCursor = (u32 *)DAT_007cea0c;
         return 1;
       }
     }
@@ -5536,7 +5536,7 @@ undefined8 FUN_004d54e0(int param_1)
     DAT_007ce9d0 = (u32 *)(DAT_007ce9c4 + (param_1 + 1) * 0x10);
     DAT_007ce9b4 = 0x102;
     uVar6 = 1;
-    DAT_007ce9f4 = (u32 *)DAT_007cea0c;
+    gSkyDmaPacketCursor = (u32 *)DAT_007cea0c;
     DAT_007cea08 = DAT_007ce9c4;
   }
   return uVar6;
@@ -5568,11 +5568,11 @@ undefined8 FUN_004d59d0(uint param_1,int param_2)
   if (DAT_007ce9b4 != 0) {
     if ((DAT_007ce9b4 & 0x7fffffff) == 0x1101) {
       iVar4 = iVar11 * 0x10;
-      uVar9 = (u32)(DAT_007ce9f4 - DAT_007cea0c);
+      uVar9 = (u32)(gSkyDmaPacketCursor - DAT_007cea0c);
       if ((undefined4 *)(iVar4 + DAT_007cea08 + uVar9) < DAT_007ce9d4) {
         if (0x2000 < iVar4 + uVar9) {
           uVar2 = 0;
-          if (DAT_007ce9f4 != 0) {
+          if (gSkyDmaPacketCursor != 0) {
             uVar2 = uVar9;
           }
           if (uVar2 != 0) {
@@ -5596,16 +5596,16 @@ undefined8 FUN_004d59d0(uint param_1,int param_2)
               DAT_007ce9b8 = (u32 *)(DAT_007cea08 + ((u32)DAT_007ce9b8 - DAT_007cea0c) | 0x20000000);
             }
             DAT_007cea08 = DAT_007cea08 + uVar2;
-            DAT_007ce9f4 = (u32 *)(DAT_007cea0c ^ 0x2000);
-            DAT_007cea0c = (u32)DAT_007ce9f4;
+            gSkyDmaPacketCursor = (u32 *)(DAT_007cea0c ^ 0x2000);
+            DAT_007cea0c = (u32)gSkyDmaPacketCursor;
           }
         }
         uVar9 = DAT_007cea0c;
-        uVar2 = (u32)DAT_007ce9f4;
-        DAT_007ce9d0 = (u32 *)(DAT_007ce9f4 + DAT_007cea08 + iVar4 - DAT_007cea0c);
+        uVar2 = (u32)gSkyDmaPacketCursor;
+        DAT_007ce9d0 = (u32 *)(gSkyDmaPacketCursor + DAT_007cea08 + iVar4 - DAT_007cea0c);
         if ((DAT_007ce9b4 & 0x80000000) != param_1) {
           if ((DAT_007ce9b4 & 0x80000000 & ~param_1) != 0) {
-            uVar10 = ((DAT_007cea08 - DAT_007ce9bc) + ((u32)DAT_007ce9f4 - DAT_007cea0c) >> 4) - 1;
+            uVar10 = ((DAT_007cea08 - DAT_007ce9bc) + ((u32)gSkyDmaPacketCursor - DAT_007cea0c) >> 4) - 1;
             if (uVar10 == 0) {
               DAT_007cea08 = DAT_007cea08 - 0x10;
             }
@@ -5650,8 +5650,8 @@ undefined8 FUN_004d59d0(uint param_1,int param_2)
                 DAT_007ce9b8 = (u32 *)(DAT_007cea08 + ((u32)DAT_007ce9b8 - DAT_007cea0c) | 0x20000000);
               }
               DAT_007cea08 = DAT_007cea08 + uVar10;
-              DAT_007ce9f4 = (u32 *)(DAT_007cea0c ^ 0x2000);
-              DAT_007cea0c = (u32)DAT_007ce9f4;
+              gSkyDmaPacketCursor = (u32 *)(DAT_007cea0c ^ 0x2000);
+              DAT_007cea0c = (u32)gSkyDmaPacketCursor;
             }
             DAT_007ce9bc = DAT_007cea08;
             DAT_007cea08 = DAT_007cea08 + 0x10;
@@ -5698,7 +5698,7 @@ undefined8 FUN_004d59d0(uint param_1,int param_2)
       }
       DAT_007ce9c4 = uVar2;
       DAT_007ce9d0 = (u32 *)puVar5;
-      DAT_007ce9f4 = (u32 *)DAT_007cea0c;
+      gSkyDmaPacketCursor = (u32 *)DAT_007cea0c;
       return 1;
     }
   }
@@ -5724,8 +5724,8 @@ void FUN_004d5e90(void)
   uint uVar3;
   
   uVar3 = 0;
-  if (DAT_007ce9f4 != 0) {
-    uVar3 = (u32)(DAT_007ce9f4 - DAT_007cea0c);
+  if (gSkyDmaPacketCursor != 0) {
+    uVar3 = (u32)(gSkyDmaPacketCursor - DAT_007cea0c);
   }
   if (uVar3 != 0) {
     uVar2 = REG_DMAC_8_SPR_FROM_CHCR;
@@ -5748,8 +5748,8 @@ void FUN_004d5e90(void)
       DAT_007ce9b8 = (u32 *)(DAT_007cea08 + ((u32)DAT_007ce9b8 - DAT_007cea0c) | 0x20000000);
     }
     DAT_007cea08 = DAT_007cea08 + uVar3;
-    DAT_007ce9f4 = (u32 *)(DAT_007cea0c ^ 0x2000);
-    DAT_007cea0c = (u32)DAT_007ce9f4;
+    gSkyDmaPacketCursor = (u32 *)(DAT_007cea0c ^ 0x2000);
+    DAT_007cea0c = (u32)gSkyDmaPacketCursor;
   }
   uVar3 = REG_DMAC_8_SPR_FROM_CHCR;
   if ((uVar3 & 0x100) != 0) {
@@ -5775,8 +5775,8 @@ uint FUN_004d5fe0(ulong param_1,long param_2)
   uVar2 = DAT_007ce9b4;
   if (param_2 != 0) {
     uVar3 = 0;
-    if (DAT_007ce9f4 != 0) {
-      uVar3 = (u32)(DAT_007ce9f4 - DAT_007cea0c);
+    if (gSkyDmaPacketCursor != 0) {
+      uVar3 = (u32)(gSkyDmaPacketCursor - DAT_007cea0c);
     }
     if (uVar3 != 0) {
       uVar4 = REG_DMAC_8_SPR_FROM_CHCR;
@@ -5799,8 +5799,8 @@ uint FUN_004d5fe0(ulong param_1,long param_2)
         DAT_007ce9b8 = (u32 *)(DAT_007cea08 + ((u32)DAT_007ce9b8 - DAT_007cea0c) | 0x20000000);
       }
       DAT_007cea08 = DAT_007cea08 + uVar3;
-      DAT_007ce9f4 = (u32 *)(DAT_007cea0c ^ 0x2000);
-      DAT_007cea0c = (u32)DAT_007ce9f4;
+      gSkyDmaPacketCursor = (u32 *)(DAT_007cea0c ^ 0x2000);
+      DAT_007cea0c = (u32)gSkyDmaPacketCursor;
     }
     uVar3 = REG_DMAC_8_SPR_FROM_CHCR;
     if ((uVar3 & 0x100) != 0) {
@@ -5924,14 +5924,14 @@ undefined4 FUN_004d6250(long param_1,int param_2)
     uVar7 = DAT_00964d7c;
     uVar6 = DAT_00964d78;
     uVar11 = DAT_00964d74;
-    puVar5 = (u32 *)(DAT_007ce9f4);
+    puVar5 = (u32 *)(gSkyDmaPacketCursor);
     DAT_007ce9f0 = (undefined4 *)((uint)uVar13 | 0x30000000);
     if ((param_1 == 0) || (DAT_007ce9b8 == (undefined4 *)0x0)) {
-      *DAT_007ce9f4 = DAT_00964d70;
+      *gSkyDmaPacketCursor = DAT_00964d70;
       puVar5[1] = uVar11;
       puVar5[2] = uVar6;
       puVar5[3] = uVar7;
-      puVar5 = (u32 *)(DAT_007ce9f4);
+      puVar5 = (u32 *)(gSkyDmaPacketCursor);
     }
     else {
       if ((((u32)DAT_007ce9b8 & 0xffffc000) != 0x70000000) &&
@@ -5950,24 +5950,24 @@ undefined4 FUN_004d6250(long param_1,int param_2)
       uVar7 = DAT_00964d8c;
       uVar6 = DAT_00964d88;
       uVar11 = DAT_00964d84;
-      puVar5 = (u32 *)(DAT_007ce9f4);
-      *DAT_007ce9f4 = DAT_00964d80;
+      puVar5 = (u32 *)(gSkyDmaPacketCursor);
+      *gSkyDmaPacketCursor = DAT_00964d80;
       puVar5[1] = uVar11;
       puVar5[2] = uVar6;
       puVar5[3] = uVar7;
-      puVar5 = (u32 *)(DAT_007ce9f4);
+      puVar5 = (u32 *)(gSkyDmaPacketCursor);
     }
     uVar7 = DAT_00964d6c;
     uVar6 = DAT_00964d68;
     uVar11 = DAT_00964d64;
     DAT_007ce9b8 = puVar5 + 4;
-    DAT_007ce9f4 = DAT_007ce9b8;
+    gSkyDmaPacketCursor = DAT_007ce9b8;
     *DAT_007ce9b8 = DAT_00964d60;
     puVar5[5] = uVar11;
     puVar5[6] = uVar6;
     puVar5[7] = uVar7;
     uVar11 = 1;
-    DAT_007ce9f4 = DAT_007ce9f4 + 4;
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
   }
   return uVar11;
 }
@@ -6171,7 +6171,7 @@ undefined8 FUN_004d67b0(void)
     DAT_007ce9e0 = 0;
     DAT_007ce980 = 0;
     DAT_007ce97c = 0;
-    DAT_007ce9f4 = 0;
+    gSkyDmaPacketCursor = 0;
     DAT_007ce9f0 = 0;
     DAT_007ce9c4 = 0;
     DAT_007ce9bc = 0;
@@ -6506,13 +6506,13 @@ undefined8 FUN_004d6b90(long param_1,ulong param_2)
     DAT_007cea40 = DAT_007cea40 & 0xfffffffffffff00f |
                    (long)((int)((float)(int)uVar42 * 0.50196123) << 4);
     FUN_004d59d0(0x80000000,2);
-    puVar19 = (u32 *)(DAT_007ce9f4);
+    puVar19 = (u32 *)(gSkyDmaPacketCursor);
     auVar40._8_8_ = extraout_v0_udw_07;
     auVar40._0_8_ = 0x1000000000008001;
     auVar18._8_8_ = in_a1_udw;
     auVar18._0_8_ = 0xe;
     auVar23 = _pcpyld(auVar18,auVar40);
-    *DAT_007ce9f4 = auVar23._0_4_;
+    *gSkyDmaPacketCursor = auVar23._0_4_;
     puVar19[1] = auVar23._4_4_;
     puVar19[2] = auVar23._8_4_;
     puVar19[3] = auVar23._12_4_;
@@ -6525,7 +6525,7 @@ undefined8 FUN_004d6b90(long param_1,ulong param_2)
     puVar19[5] = auVar23._4_4_;
     puVar19[6] = auVar23._8_4_;
     puVar19[7] = auVar23._12_4_;
-    DAT_007ce9f4 = DAT_007ce9f4 + 8;
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 8;
   }
   else {
     if (param_1 == 0x1d) {
@@ -6554,7 +6554,7 @@ undefined8 FUN_004d6b90(long param_1,ulong param_2)
     }
     else if (param_1 == 0xf) {
       FUN_004d59d0(0x80000000,2);
-      puVar19 = (u32 *)(DAT_007ce9f4);
+      puVar19 = (u32 *)(gSkyDmaPacketCursor);
       DAT_007cea50 = (ulong)((uVar42 & 0xff) << 0x10 | (uVar42 & 0xff0000) >> 0x10 | uVar42 & 0xff00
                             );
       auVar38._8_8_ = extraout_v0_udw_06;
@@ -6562,7 +6562,7 @@ undefined8 FUN_004d6b90(long param_1,ulong param_2)
       auVar17._8_8_ = in_a1_udw;
       auVar17._0_8_ = 0xe;
       auVar23 = _pcpyld(auVar17,auVar38);
-      *DAT_007ce9f4 = auVar23._0_4_;
+      *gSkyDmaPacketCursor = auVar23._0_4_;
       puVar19[1] = auVar23._4_4_;
       puVar19[2] = auVar23._8_4_;
       puVar19[3] = auVar23._12_4_;
@@ -6575,7 +6575,7 @@ undefined8 FUN_004d6b90(long param_1,ulong param_2)
       puVar19[5] = auVar23._4_4_;
       puVar19[6] = auVar23._8_4_;
       puVar19[7] = auVar23._12_4_;
-      DAT_007ce9f4 = DAT_007ce9f4 + 8;
+      gSkyDmaPacketCursor = gSkyDmaPacketCursor + 8;
     }
     else if (param_1 == 0xe) {
       if (param_2 == 0) {
@@ -6635,13 +6635,13 @@ undefined8 FUN_004d6b90(long param_1,ulong param_2)
           }
         }
         FUN_004d59d0(0x80000000,3);
-        puVar19 = (u32 *)(DAT_007ce9f4);
+        puVar19 = (u32 *)(gSkyDmaPacketCursor);
         auVar35._8_8_ = extraout_v0_udw_05;
         auVar35._0_8_ = 0x1000000000008002;
         auVar9._8_8_ = in_a0_udw;
         auVar9._0_8_ = 0xe;
         auVar23 = _pcpyld(auVar9,auVar35);
-        *DAT_007ce9f4 = auVar23._0_4_;
+        *gSkyDmaPacketCursor = auVar23._0_4_;
         puVar19[1] = auVar23._4_4_;
         puVar19[2] = auVar23._8_4_;
         puVar19[3] = auVar23._12_4_;
@@ -6663,7 +6663,7 @@ undefined8 FUN_004d6b90(long param_1,ulong param_2)
         puVar19[9] = auVar23._4_4_;
         puVar19[10] = auVar23._8_4_;
         puVar19[0xb] = auVar23._12_4_;
-        DAT_007ce9f4 = DAT_007ce9f4 + 0xc;
+        gSkyDmaPacketCursor = gSkyDmaPacketCursor + 0xc;
       }
       else if (param_1 == 7) {
         if (param_2 == 1) {
@@ -6684,13 +6684,13 @@ undefined8 FUN_004d6b90(long param_1,ulong param_2)
           DAT_007cea40 = DAT_007cea40 & 0xfffffffffff8ffff | 0x50000;
         }
         FUN_004d59d0(0x80000000,2);
-        puVar19 = (u32 *)(DAT_007ce9f4);
+        puVar19 = (u32 *)(gSkyDmaPacketCursor);
         auVar33._8_8_ = extraout_v0_udw_04;
         auVar33._0_8_ = 0x1000000000008001;
         auVar16._8_8_ = in_a1_udw;
         auVar16._0_8_ = 0xe;
         auVar23 = _pcpyld(auVar16,auVar33);
-        *DAT_007ce9f4 = auVar23._0_4_;
+        *gSkyDmaPacketCursor = auVar23._0_4_;
         puVar19[1] = auVar23._4_4_;
         puVar19[2] = auVar23._8_4_;
         puVar19[3] = auVar23._12_4_;
@@ -6703,7 +6703,7 @@ undefined8 FUN_004d6b90(long param_1,ulong param_2)
         puVar19[5] = auVar23._4_4_;
         puVar19[6] = auVar23._8_4_;
         puVar19[7] = auVar23._12_4_;
-        DAT_007ce9f4 = DAT_007ce9f4 + 8;
+        gSkyDmaPacketCursor = gSkyDmaPacketCursor + 8;
       }
       else if (param_1 == 5) {
         if (param_2 == 0) {
@@ -6725,13 +6725,13 @@ undefined8 FUN_004d6b90(long param_1,ulong param_2)
           DAT_007cea58 = DAT_007cea58 & 0xfffffffffffffff3;
         }
         FUN_004d59d0(0x80000000,2);
-        puVar19 = (u32 *)(DAT_007ce9f4);
+        puVar19 = (u32 *)(gSkyDmaPacketCursor);
         auVar31._8_8_ = extraout_v0_udw_03;
         auVar31._0_8_ = 0x1000000000008001;
         auVar15._8_8_ = in_a1_udw;
         auVar15._0_8_ = 0xe;
         auVar23 = _pcpyld(auVar15,auVar31);
-        *DAT_007ce9f4 = auVar23._0_4_;
+        *gSkyDmaPacketCursor = auVar23._0_4_;
         puVar19[1] = auVar23._4_4_;
         puVar19[2] = auVar23._8_4_;
         puVar19[3] = auVar23._12_4_;
@@ -6744,7 +6744,7 @@ undefined8 FUN_004d6b90(long param_1,ulong param_2)
         puVar19[5] = auVar23._4_4_;
         puVar19[6] = auVar23._8_4_;
         puVar19[7] = auVar23._12_4_;
-        DAT_007ce9f4 = DAT_007ce9f4 + 8;
+        gSkyDmaPacketCursor = gSkyDmaPacketCursor + 8;
       }
       else if (param_1 == 3) {
         if ((param_2 == 4) || (param_2 == 2)) {
@@ -6760,13 +6760,13 @@ undefined8 FUN_004d6b90(long param_1,ulong param_2)
           DAT_007cea58 = DAT_007cea58 & 0xfffffffffffffffc;
         }
         FUN_004d59d0(0x80000000,2);
-        puVar19 = (u32 *)(DAT_007ce9f4);
+        puVar19 = (u32 *)(gSkyDmaPacketCursor);
         auVar29._8_8_ = extraout_v0_udw_02;
         auVar29._0_8_ = 0x1000000000008001;
         auVar14._8_8_ = in_a1_udw;
         auVar14._0_8_ = 0xe;
         auVar23 = _pcpyld(auVar14,auVar29);
-        *DAT_007ce9f4 = auVar23._0_4_;
+        *gSkyDmaPacketCursor = auVar23._0_4_;
         puVar19[1] = auVar23._4_4_;
         puVar19[2] = auVar23._8_4_;
         puVar19[3] = auVar23._12_4_;
@@ -6779,7 +6779,7 @@ undefined8 FUN_004d6b90(long param_1,ulong param_2)
         puVar19[5] = auVar23._4_4_;
         puVar19[6] = auVar23._8_4_;
         puVar19[7] = auVar23._12_4_;
-        DAT_007ce9f4 = DAT_007ce9f4 + 8;
+        gSkyDmaPacketCursor = gSkyDmaPacketCursor + 8;
       }
       else {
         if (param_1 != 2) {
@@ -6825,13 +6825,13 @@ undefined8 FUN_004d6b90(long param_1,ulong param_2)
             if ((DAT_007cea40 & 1) != 0) {
               DAT_007cea40 = DAT_007cea40 & 0xfffffffffffffffe;
               FUN_004d59d0(0x80000000,2);
-              puVar19 = (u32 *)(DAT_007ce9f4);
+              puVar19 = (u32 *)(gSkyDmaPacketCursor);
               auVar25._8_8_ = extraout_v0_udw_00;
               auVar25._0_8_ = 0x1000000000008001;
               auVar12._8_8_ = in_a1_udw;
               auVar12._0_8_ = 0xe;
               auVar23 = _pcpyld(auVar12,auVar25);
-              *DAT_007ce9f4 = auVar23._0_4_;
+              *gSkyDmaPacketCursor = auVar23._0_4_;
               puVar19[1] = auVar23._4_4_;
               puVar19[2] = auVar23._8_4_;
               puVar19[3] = auVar23._12_4_;
@@ -6844,7 +6844,7 @@ undefined8 FUN_004d6b90(long param_1,ulong param_2)
               puVar19[5] = auVar23._4_4_;
               puVar19[6] = auVar23._8_4_;
               puVar19[7] = auVar23._12_4_;
-              DAT_007ce9f4 = DAT_007ce9f4 + 8;
+              gSkyDmaPacketCursor = gSkyDmaPacketCursor + 8;
               return uVar43;
             }
             return uVar43;
@@ -6852,13 +6852,13 @@ undefined8 FUN_004d6b90(long param_1,ulong param_2)
           if ((DAT_007cea40 & 1) == 0) {
             DAT_007cea40 = DAT_007cea40 | 1;
             FUN_004d59d0(0x80000000,2);
-            puVar19 = (u32 *)(DAT_007ce9f4);
+            puVar19 = (u32 *)(gSkyDmaPacketCursor);
             auVar22._8_8_ = extraout_v0_udw;
             auVar22._0_8_ = 0x1000000000008001;
             auVar11._8_8_ = in_a1_udw;
             auVar11._0_8_ = 0xe;
             auVar23 = _pcpyld(auVar11,auVar22);
-            *DAT_007ce9f4 = auVar23._0_4_;
+            *gSkyDmaPacketCursor = auVar23._0_4_;
             puVar19[1] = auVar23._4_4_;
             puVar19[2] = auVar23._8_4_;
             puVar19[3] = auVar23._12_4_;
@@ -6871,7 +6871,7 @@ undefined8 FUN_004d6b90(long param_1,ulong param_2)
             puVar19[5] = auVar23._4_4_;
             puVar19[6] = auVar23._8_4_;
             puVar19[7] = auVar23._12_4_;
-            DAT_007ce9f4 = DAT_007ce9f4 + 8;
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 8;
             return uVar43;
           }
           return uVar43;
@@ -6889,13 +6889,13 @@ undefined8 FUN_004d6b90(long param_1,ulong param_2)
           DAT_007cea58 = 0;
         }
         FUN_004d59d0(0x80000000,2);
-        puVar19 = (u32 *)(DAT_007ce9f4);
+        puVar19 = (u32 *)(gSkyDmaPacketCursor);
         auVar27._8_8_ = extraout_v0_udw_01;
         auVar27._0_8_ = 0x1000000000008001;
         auVar13._8_8_ = in_a1_udw;
         auVar13._0_8_ = 0xe;
         auVar23 = _pcpyld(auVar13,auVar27);
-        *DAT_007ce9f4 = auVar23._0_4_;
+        *gSkyDmaPacketCursor = auVar23._0_4_;
         puVar19[1] = auVar23._4_4_;
         puVar19[2] = auVar23._8_4_;
         puVar19[3] = auVar23._12_4_;
@@ -6908,7 +6908,7 @@ undefined8 FUN_004d6b90(long param_1,ulong param_2)
         puVar19[5] = auVar23._4_4_;
         puVar19[6] = auVar23._8_4_;
         puVar19[7] = auVar23._12_4_;
-        DAT_007ce9f4 = DAT_007ce9f4 + 8;
+        gSkyDmaPacketCursor = gSkyDmaPacketCursor + 8;
       }
     }
   }
@@ -7387,18 +7387,18 @@ undefined8 FUN_004d84c0(undefined8 param_1,int param_2)
       DAT_007cea94 = 0;
     }
     FUN_004d59d0(0xffffffff80000000,10);
-    puVar17 = (u32 *)(DAT_007ce9f4);
+    puVar17 = (u32 *)(gSkyDmaPacketCursor);
     auVar23._8_8_ = in_a0_udw;
     auVar23._0_8_ = 0xe;
     auVar15._8_8_ = in_v1_udw;
     auVar15._0_8_ = 0x1000000000008009;
     auVar15 = _pcpyld(auVar23,auVar15);
-    *DAT_007ce9f4 = auVar15._0_4_;
+    *gSkyDmaPacketCursor = auVar15._0_4_;
     puVar17[1] = auVar15._4_4_;
     puVar17[2] = auVar15._8_4_;
     puVar17[3] = auVar15._12_4_;
-    puVar17 = (u32 *)(DAT_007ce9f4);
-    DAT_007ce9f4 = DAT_007ce9f4 + 4;
+    puVar17 = (u32 *)(gSkyDmaPacketCursor);
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
     auVar16._8_8_ = auVar15._8_8_;
     if ((*(byte *)(*(int *)(param_2 + 0x60) + 0x20) & 7) == 5) {
       DAT_007cea48 = 0;
@@ -7438,7 +7438,7 @@ undefined8 FUN_004d84c0(undefined8 param_1,int param_2)
     auVar5._8_8_ = in_t1_udw;
     auVar5._0_8_ = DAT_007cea48;
     auVar15 = _pcpyld(auVar7,auVar5);
-    *DAT_007ce9f4 = auVar23._0_4_;
+    *gSkyDmaPacketCursor = auVar23._0_4_;
     puVar17[5] = auVar23._4_4_;
     puVar17[6] = auVar23._8_4_;
     puVar17[7] = auVar23._12_4_;
@@ -7446,9 +7446,9 @@ undefined8 FUN_004d84c0(undefined8 param_1,int param_2)
     puVar17[9] = auVar15._4_4_;
     puVar17[10] = auVar15._8_4_;
     puVar17[0xb] = auVar15._12_4_;
-    puVar17 = (u32 *)(DAT_007ce9f4);
+    puVar17 = (u32 *)(gSkyDmaPacketCursor);
     auVar8._8_8_ = auVar15._8_8_;
-    DAT_007ce9f4 = DAT_007ce9f4 + 8;
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 8;
     iVar11 = *(int *)(param_2 + 0x60);
     auVar8._0_8_ = ((long)*(short *)(iVar11 + 0x1e) & 0x7ffU) << 0x20 |
                    (long)*(short *)(iVar11 + 0x1c) & 0x7ffU |
@@ -7458,7 +7458,7 @@ undefined8 FUN_004d84c0(undefined8 param_1,int param_2)
     auVar3._8_8_ = in_a2_udw;
     auVar3._0_8_ = 0x41;
     auVar15 = _pcpyld(auVar3,auVar8);
-    *DAT_007ce9f4 = auVar23._0_4_;
+    *gSkyDmaPacketCursor = auVar23._0_4_;
     puVar17[9] = auVar23._4_4_;
     puVar17[10] = auVar23._8_4_;
     puVar17[0xb] = auVar23._12_4_;
@@ -7478,16 +7478,16 @@ undefined8 FUN_004d84c0(undefined8 param_1,int param_2)
     puVar17[0x15] = auVar15._4_4_;
     puVar17[0x16] = auVar15._8_4_;
     puVar17[0x17] = auVar15._12_4_;
-    puVar17 = (u32 *)(DAT_007ce9f4);
+    puVar17 = (u32 *)(gSkyDmaPacketCursor);
     auVar10._8_8_ = auVar15._8_8_;
-    DAT_007ce9f4 = DAT_007ce9f4 + 0x10;
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 0x10;
     auVar16._0_8_ = 0x45;
     auVar13._0_8_ = (u64)(*(uint *)(*(int *)(param_2 + 0x60) + 0x14) < 0x18);
     auVar13._8_8_ = in_v1_udw;
     auVar15 = _pcpyld(auVar16,auVar13);
     auVar14._8_8_ = in_v1_udw;
     auVar14._0_8_ = 0x4c;
-    *DAT_007ce9f4 = auVar15._0_4_;
+    *gSkyDmaPacketCursor = auVar15._0_4_;
     puVar17[0x11] = auVar15._4_4_;
     puVar17[0x12] = auVar15._8_4_;
     puVar17[0x13] = auVar15._12_4_;
@@ -7504,7 +7504,7 @@ undefined8 FUN_004d84c0(undefined8 param_1,int param_2)
     puVar17[0x19] = auVar15._4_4_;
     puVar17[0x1a] = auVar15._8_4_;
     puVar17[0x1b] = auVar15._12_4_;
-    DAT_007ce9f4 = DAT_007ce9f4 + 0xc;
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 0xc;
     FUN_004eec20(param_2);
     fVar33 = *(float *)(param_2 + 0x144);
     fVar31 = (float)(*(int *)(*(int *)(param_2 + 0x60) + 0x10) >> 1);
@@ -7670,15 +7670,15 @@ undefined8 FUN_004d8e80(undefined8 param_1,int param_2)
     auVar1._8_8_ = in_v0_udw;
     auVar1._0_8_ = 0x3f;
     auVar3 = _pcpyld(auVar1,auVar2 << 0x40);
-    *puGpffffbd04 = auVar4._0_4_;
-    puGpffffbd04[1] = auVar4._4_4_;
-    puGpffffbd04[2] = auVar4._8_4_;
-    puGpffffbd04[3] = auVar4._12_4_;
-    puGpffffbd04[4] = auVar3._0_4_;
-    puGpffffbd04[5] = auVar3._4_4_;
-    puGpffffbd04[6] = auVar3._8_4_;
-    puGpffffbd04[7] = auVar3._12_4_;
-    puGpffffbd04 = puGpffffbd04 + 8;
+    *gSkyDmaPacketCursor = auVar4._0_4_;
+    gSkyDmaPacketCursor[1] = auVar4._4_4_;
+    gSkyDmaPacketCursor[2] = auVar4._8_4_;
+    gSkyDmaPacketCursor[3] = auVar4._12_4_;
+    gSkyDmaPacketCursor[4] = auVar3._0_4_;
+    gSkyDmaPacketCursor[5] = auVar3._4_4_;
+    gSkyDmaPacketCursor[6] = auVar3._8_4_;
+    gSkyDmaPacketCursor[7] = auVar3._12_4_;
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 8;
     if ((*(byte *)(*(int *)(param_2 + 0x60) + 0x23) & 0x90) == 0x90) {
       FUN_004e3640(param_2);
     }
@@ -7775,10 +7775,10 @@ undefined8 FUN_004d8f40(int param_1,byte *param_2,uint param_3)
   auVar10._8_8_ = extraout_v0_udw;
   auVar10._0_8_ = 0xe;
   auVar10 = _pcpyld(auVar10,auVar23);
-  *puGpffffbd04 = auVar10._0_4_;
-  puGpffffbd04[1] = auVar10._4_4_;
-  puGpffffbd04[2] = auVar10._8_4_;
-  puGpffffbd04[3] = auVar10._12_4_;
+  *gSkyDmaPacketCursor = auVar10._0_4_;
+  gSkyDmaPacketCursor[1] = auVar10._4_4_;
+  gSkyDmaPacketCursor[2] = auVar10._8_4_;
+  gSkyDmaPacketCursor[3] = auVar10._12_4_;
   auVar44._8_8_ = auVar10._8_8_;
   if ((param_3 & 1) == 0) {
     auVar11._8_8_ = auVar44._8_8_;
@@ -7789,10 +7789,10 @@ undefined8 FUN_004d8f40(int param_1,byte *param_2,uint param_3)
     auVar12._8_8_ = auVar10._8_8_;
     auVar12._0_8_ = uGpffffbd48 | auVar10._0_8_;
     auVar10 = _pcpyld(auVar25,auVar12);
-    puGpffffbd04[4] = auVar10._0_4_;
-    puGpffffbd04[5] = auVar10._4_4_;
-    puGpffffbd04[6] = auVar10._8_4_;
-    puGpffffbd04[7] = auVar10._12_4_;
+    gSkyDmaPacketCursor[4] = auVar10._0_4_;
+    gSkyDmaPacketCursor[5] = auVar10._4_4_;
+    gSkyDmaPacketCursor[6] = auVar10._8_4_;
+    gSkyDmaPacketCursor[7] = auVar10._12_4_;
     uVar21 = auVar10._8_8_;
   }
   else {
@@ -7800,10 +7800,10 @@ undefined8 FUN_004d8f40(int param_1,byte *param_2,uint param_3)
     auVar24._0_8_ = 0x4c;
     auVar44._0_8_ = uGpffffbd48 & 0xffffffff;
     auVar10 = _pcpyld(auVar24,auVar44);
-    puGpffffbd04[4] = auVar10._0_4_;
-    puGpffffbd04[5] = auVar10._4_4_;
-    puGpffffbd04[6] = auVar10._8_4_;
-    puGpffffbd04[7] = auVar10._12_4_;
+    gSkyDmaPacketCursor[4] = auVar10._0_4_;
+    gSkyDmaPacketCursor[5] = auVar10._4_4_;
+    gSkyDmaPacketCursor[6] = auVar10._8_4_;
+    gSkyDmaPacketCursor[7] = auVar10._12_4_;
     uVar21 = auVar10._8_8_;
   }
   if ((param_3 & 2) == 0) {
@@ -7812,10 +7812,10 @@ undefined8 FUN_004d8f40(int param_1,byte *param_2,uint param_3)
     auVar5._8_8_ = in_a3_udw;
     auVar5._0_8_ = 0x4e;
     auVar10 = _pcpyld(auVar5,auVar28);
-    puGpffffbd04[8] = auVar10._0_4_;
-    puGpffffbd04[9] = auVar10._4_4_;
-    puGpffffbd04[10] = auVar10._8_4_;
-    puGpffffbd04[0xb] = auVar10._12_4_;
+    gSkyDmaPacketCursor[8] = auVar10._0_4_;
+    gSkyDmaPacketCursor[9] = auVar10._4_4_;
+    gSkyDmaPacketCursor[10] = auVar10._8_4_;
+    gSkyDmaPacketCursor[0xb] = auVar10._12_4_;
   }
   else {
     auVar37._8_8_ = in_t1_udw;
@@ -7826,10 +7826,10 @@ undefined8 FUN_004d8f40(int param_1,byte *param_2,uint param_3)
     auVar27._8_8_ = auVar10._8_8_;
     auVar27._0_8_ = uGpffffbd40 & auVar10._0_8_;
     auVar10 = _pcpyld(auVar37,auVar27);
-    puGpffffbd04[8] = auVar10._0_4_;
-    puGpffffbd04[9] = auVar10._4_4_;
-    puGpffffbd04[10] = auVar10._8_4_;
-    puGpffffbd04[0xb] = auVar10._12_4_;
+    gSkyDmaPacketCursor[8] = auVar10._0_4_;
+    gSkyDmaPacketCursor[9] = auVar10._4_4_;
+    gSkyDmaPacketCursor[10] = auVar10._8_4_;
+    gSkyDmaPacketCursor[0xb] = auVar10._12_4_;
   }
   auVar32._8_8_ = in_a1_udw;
   auVar32._0_8_ = uGpffffbd40;
@@ -7849,10 +7849,10 @@ undefined8 FUN_004d8f40(int param_1,byte *param_2,uint param_3)
   auVar10 = _pcpyld(auVar29,auVar13);
   auVar8._8_8_ = 0;
   auVar8._0_8_ = auVar29._8_8_;
-  puGpffffbd04[0xc] = auVar10._0_4_;
-  puGpffffbd04[0xd] = auVar10._4_4_;
-  puGpffffbd04[0xe] = auVar10._8_4_;
-  puGpffffbd04[0xf] = auVar10._12_4_;
+  gSkyDmaPacketCursor[0xc] = auVar10._0_4_;
+  gSkyDmaPacketCursor[0xd] = auVar10._4_4_;
+  gSkyDmaPacketCursor[0xe] = auVar10._8_4_;
+  gSkyDmaPacketCursor[0xf] = auVar10._12_4_;
   auVar14._8_8_ = auVar10._8_8_;
   auVar14._0_8_ = 0xfffffffffffabffe;
   auVar10 = _pcpyld(in_zero_qw,auVar14);
@@ -7868,29 +7868,29 @@ undefined8 FUN_004d8f40(int param_1,byte *param_2,uint param_3)
   auVar4._8_8_ = in_a3_udw;
   auVar4._0_8_ = 0x40;
   auVar30 = _pcpyld(auVar4,auVar16);
-  puGpffffbd04[0x10] = auVar10._0_4_;
-  puGpffffbd04[0x11] = auVar10._4_4_;
-  puGpffffbd04[0x12] = auVar10._8_4_;
-  puGpffffbd04[0x13] = auVar10._12_4_;
-  puGpffffbd04[0x14] = auVar44._0_4_;
-  puGpffffbd04[0x15] = auVar44._4_4_;
-  puGpffffbd04[0x16] = auVar44._8_4_;
-  puGpffffbd04[0x17] = auVar44._12_4_;
+  gSkyDmaPacketCursor[0x10] = auVar10._0_4_;
+  gSkyDmaPacketCursor[0x11] = auVar10._4_4_;
+  gSkyDmaPacketCursor[0x12] = auVar10._8_4_;
+  gSkyDmaPacketCursor[0x13] = auVar10._12_4_;
+  gSkyDmaPacketCursor[0x14] = auVar44._0_4_;
+  gSkyDmaPacketCursor[0x15] = auVar44._4_4_;
+  gSkyDmaPacketCursor[0x16] = auVar44._8_4_;
+  gSkyDmaPacketCursor[0x17] = auVar44._12_4_;
   auVar17._8_8_ = auVar14._8_8_;
   auVar17._0_8_ = 6;
   auVar9._8_8_ = 0;
   auVar9._0_8_ = in_t5_udw;
   auVar10 = _pcpyld(auVar9 << 0x40,auVar17);
-  puGpffffbd04[0x18] = auVar30._0_4_;
-  puGpffffbd04[0x19] = auVar30._4_4_;
-  puGpffffbd04[0x1a] = auVar30._8_4_;
-  puGpffffbd04[0x1b] = auVar30._12_4_;
-  puGpffffbd04[0x1c] = auVar10._0_4_;
-  puGpffffbd04[0x1d] = auVar10._4_4_;
-  puGpffffbd04[0x1e] = auVar10._8_4_;
-  puGpffffbd04[0x1f] = auVar10._12_4_;
+  gSkyDmaPacketCursor[0x18] = auVar30._0_4_;
+  gSkyDmaPacketCursor[0x19] = auVar30._4_4_;
+  gSkyDmaPacketCursor[0x1a] = auVar30._8_4_;
+  gSkyDmaPacketCursor[0x1b] = auVar30._12_4_;
+  gSkyDmaPacketCursor[0x1c] = auVar10._0_4_;
+  gSkyDmaPacketCursor[0x1d] = auVar10._4_4_;
+  gSkyDmaPacketCursor[0x1e] = auVar10._8_4_;
+  gSkyDmaPacketCursor[0x1f] = auVar10._12_4_;
   auVar18._8_8_ = auVar10._8_8_;
-  puGpffffbd04 = puGpffffbd04 + 0x20;
+  gSkyDmaPacketCursor = gSkyDmaPacketCursor + 0x20;
   iVar22 = *(int *)(param_1 + 0x60);
   uVar34 = (uint)*(short *)(iVar22 + 0x1c);
   iVar43 = (int)(*(short *)(iVar22 + 0x1c) >> 0xf);
@@ -7904,10 +7904,10 @@ undefined8 FUN_004d8f40(int param_1,byte *param_2,uint param_3)
         auVar38._0_8_ = (long)(int)((int)*(short *)(iVar22 + 0x1e) << 0x14 | uVar34 << 4);
         auVar38._8_8_ = uVar41;
         auVar10 = _pcpyld(auVar30,auVar38);
-        *puGpffffbd04 = auVar10._0_4_;
-        puGpffffbd04[1] = auVar10._4_4_;
-        puGpffffbd04[2] = auVar10._8_4_;
-        puGpffffbd04[3] = auVar10._12_4_;
+        *gSkyDmaPacketCursor = auVar10._0_4_;
+        gSkyDmaPacketCursor[1] = auVar10._4_4_;
+        gSkyDmaPacketCursor[2] = auVar10._8_4_;
+        gSkyDmaPacketCursor[3] = auVar10._12_4_;
         auVar39._8_8_ = auVar10._8_8_;
         if ((param_3 & 1) == 0) {
           auVar39._8_8_ = auVar6._0_8_;
@@ -7921,10 +7921,10 @@ undefined8 FUN_004d8f40(int param_1,byte *param_2,uint param_3)
         }
         auVar10 = _pcpyld(auVar18,auVar39);
         auVar40._8_8_ = auVar39._8_8_;
-        puGpffffbd04[4] = auVar10._0_4_;
-        puGpffffbd04[5] = auVar10._4_4_;
-        puGpffffbd04[6] = auVar10._8_4_;
-        puGpffffbd04[7] = auVar10._12_4_;
+        gSkyDmaPacketCursor[4] = auVar10._0_4_;
+        gSkyDmaPacketCursor[5] = auVar10._4_4_;
+        gSkyDmaPacketCursor[6] = auVar10._8_4_;
+        gSkyDmaPacketCursor[7] = auVar10._12_4_;
         iVar22 = *(int *)(param_1 + 0x60);
         iVar43 = *(int *)(iVar22 + 0xc) + (int)*(short *)(iVar22 + 0x1c);
         if ((int)(uVar34 + 0x20) <= iVar43) {
@@ -7935,11 +7935,11 @@ undefined8 FUN_004d8f40(int param_1,byte *param_2,uint param_3)
                    iVar43 << 4);
         uVar34 = uVar34 + 0x20 & 0xffffffe0;
         auVar10 = _pcpyld(auVar30,auVar40);
-        puGpffffbd04[8] = auVar10._0_4_;
-        puGpffffbd04[9] = auVar10._4_4_;
-        puGpffffbd04[10] = auVar10._8_4_;
-        puGpffffbd04[0xb] = auVar10._12_4_;
-        puGpffffbd04 = puGpffffbd04 + 0xc;
+        gSkyDmaPacketCursor[8] = auVar10._0_4_;
+        gSkyDmaPacketCursor[9] = auVar10._4_4_;
+        gSkyDmaPacketCursor[10] = auVar10._8_4_;
+        gSkyDmaPacketCursor[0xb] = auVar10._12_4_;
+        gSkyDmaPacketCursor = gSkyDmaPacketCursor + 0xc;
         iVar22 = *(int *)(param_1 + 0x60);
         uVar41 = auVar10._8_8_;
       } while ((int)uVar34 < *(int *)(iVar22 + 0xc) + (int)*(short *)(iVar22 + 0x1c));
@@ -7951,17 +7951,17 @@ undefined8 FUN_004d8f40(int param_1,byte *param_2,uint param_3)
   auVar1._8_8_ = in_a2_udw;
   auVar1._0_8_ = uGpffffbd48;
   auVar10 = _pcpyld(auVar19,auVar1);
-  *puGpffffbd04 = auVar10._0_4_;
-  puGpffffbd04[1] = auVar10._4_4_;
-  puGpffffbd04[2] = auVar10._8_4_;
-  puGpffffbd04[3] = auVar10._12_4_;
+  *gSkyDmaPacketCursor = auVar10._0_4_;
+  gSkyDmaPacketCursor[1] = auVar10._4_4_;
+  gSkyDmaPacketCursor[2] = auVar10._8_4_;
+  gSkyDmaPacketCursor[3] = auVar10._12_4_;
   auVar20._8_8_ = auVar10._8_8_;
   auVar20._0_8_ = 0x4e;
   auVar10 = _pcpyld(auVar20,auVar32);
-  puGpffffbd04[4] = auVar10._0_4_;
-  puGpffffbd04[5] = auVar10._4_4_;
-  puGpffffbd04[6] = auVar10._8_4_;
-  puGpffffbd04[7] = auVar10._12_4_;
+  gSkyDmaPacketCursor[4] = auVar10._0_4_;
+  gSkyDmaPacketCursor[5] = auVar10._4_4_;
+  gSkyDmaPacketCursor[6] = auVar10._8_4_;
+  gSkyDmaPacketCursor[7] = auVar10._12_4_;
   if (cGpffffbca8 == '\0') {
     lVar36 = 0;
   }
@@ -7983,15 +7983,15 @@ undefined8 FUN_004d8f40(int param_1,byte *param_2,uint param_3)
   auVar3._8_8_ = in_a2_udw;
   auVar3._0_8_ = uVar21;
   auVar10 = _pcpyld(auVar31,auVar3);
-  puGpffffbd04[8] = auVar44._0_4_;
-  puGpffffbd04[9] = auVar44._4_4_;
-  puGpffffbd04[10] = auVar44._8_4_;
-  puGpffffbd04[0xb] = auVar44._12_4_;
-  puGpffffbd04[0xc] = auVar10._0_4_;
-  puGpffffbd04[0xd] = auVar10._4_4_;
-  puGpffffbd04[0xe] = auVar10._8_4_;
-  puGpffffbd04[0xf] = auVar10._12_4_;
-  puGpffffbd04 = puGpffffbd04 + 0x10;
+  gSkyDmaPacketCursor[8] = auVar44._0_4_;
+  gSkyDmaPacketCursor[9] = auVar44._4_4_;
+  gSkyDmaPacketCursor[10] = auVar44._8_4_;
+  gSkyDmaPacketCursor[0xb] = auVar44._12_4_;
+  gSkyDmaPacketCursor[0xc] = auVar10._0_4_;
+  gSkyDmaPacketCursor[0xd] = auVar10._4_4_;
+  gSkyDmaPacketCursor[0xe] = auVar10._8_4_;
+  gSkyDmaPacketCursor[0xf] = auVar10._12_4_;
+  gSkyDmaPacketCursor = gSkyDmaPacketCursor + 0x10;
   return 1;
 }
 
@@ -11685,8 +11685,8 @@ void FUN_004dfdd0(void)
   auVar2._0_8_ = 1;
   auVar16 = _pcpyld(auVar16,auVar2);
   FUN_004d59d0(0x80000000,7);
-  puVar9 = (u32 *)(DAT_007ce9f4);
-  *DAT_007ce9f4 = auVar14._0_4_;
+  puVar9 = (u32 *)(gSkyDmaPacketCursor);
+  *gSkyDmaPacketCursor = auVar14._0_4_;
   puVar9[1] = auVar14._4_4_;
   puVar9[2] = auVar14._8_4_;
   puVar9[3] = auVar14._12_4_;
@@ -11714,7 +11714,7 @@ void FUN_004dfdd0(void)
   puVar9[0x19] = auVar16._4_4_;
   puVar9[0x1a] = auVar16._8_4_;
   puVar9[0x1b] = auVar16._12_4_;
-  DAT_007ce9f4 = DAT_007ce9f4 + 0x1c;
+  gSkyDmaPacketCursor = gSkyDmaPacketCursor + 0x1c;
   FUN_004d6b90(6,1);
   FUN_004d6b90(8,1);
   return;
@@ -13196,7 +13196,7 @@ void FUN_004e3640(int param_1)
       iVar50 = iVar50 + ((uVar30 >> 6) - 1) * 4;
     }
     FUN_004d59d0(0xffffffff80000000,(iVar26 + 1) * 9 + iVar50);
-    puVar4 = (u32 *)(DAT_007ce9f4);
+    puVar4 = (u32 *)(gSkyDmaPacketCursor);
     auVar43._8_8_ = in_t2_udw;
     auVar43._0_8_ = 0xe;
     auVar42._8_8_ = in_a0_udw;
@@ -13216,7 +13216,7 @@ void FUN_004e3640(int param_1)
          (long)(iVar50 + ((int)(uint)*(byte *)(iVar48 + 0x16) >> 2) * 9 + 8) | 0x108b400000008000;
     auVar45._8_8_ = in_t3_udw;
     auVar44 = _pcpyld(auVar43,auVar45);
-    *DAT_007ce9f4 = auVar44._0_4_;
+    *gSkyDmaPacketCursor = auVar44._0_4_;
     puVar4[1] = auVar44._4_4_;
     puVar4[2] = auVar44._8_4_;
     puVar4[3] = auVar44._12_4_;
@@ -13254,7 +13254,7 @@ void FUN_004e3640(int param_1)
     puVar4[0x16] = auVar44._8_4_;
     puVar4[0x17] = auVar44._12_4_;
     uVar14 = auVar6._8_8_;
-    DAT_007ce9f4 = DAT_007ce9f4 + 0x18;
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 0x18;
     auVar28._8_8_ = auVar44._8_8_;
     uVar30 = *(uint *)(param_1 + 0xc);
     uVar52 = *(uint *)(param_1 + 0x10);
@@ -13275,7 +13275,7 @@ void FUN_004e3640(int param_1)
         auVar51 = _pcpyld(auVar35,auVar3 << 0x40);
         auVar18._0_8_ = 0x34000000;
         do {
-          puVar4 = (u32 *)(DAT_007ce9f4);
+          puVar4 = (u32 *)(gSkyDmaPacketCursor);
           auVar21._8_8_ = auVar18._8_8_;
           auVar21._0_8_ =
                (ulong)*(uint *)(iVar48 + 8) |
@@ -13311,14 +13311,14 @@ void FUN_004e3640(int param_1)
           auVar29._8_8_ = auVar28._8_8_;
           auVar29._0_8_ = 6;
           auVar32 = _pcpyld(auVar29,auVar21);
-          *DAT_007ce9f4 = auVar32._0_4_;
+          *gSkyDmaPacketCursor = auVar32._0_4_;
           puVar4[1] = auVar32._4_4_;
           puVar4[2] = auVar32._8_4_;
           puVar4[3] = auVar32._12_4_;
-          puVar4 = (u32 *)(DAT_007ce9f4);
+          puVar4 = (u32 *)(gSkyDmaPacketCursor);
           auVar22._8_8_ = auVar21._8_8_;
           auVar22._0_8_ = (auVar21._0_8_ & 0x3f00000) << 4;
-          DAT_007ce9f4 = DAT_007ce9f4 + 4;
+          gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
           switch(iVar40) {
           case 0:
             uVar46 = *(uint *)(iVar48 + 0x18) + uVar17;
@@ -13363,7 +13363,7 @@ void FUN_004e3640(int param_1)
           auVar33._8_8_ = auVar32._8_8_;
           auVar33._0_8_ = 0x4c;
           auVar23 = _pcpyld(auVar33,auVar22);
-          *DAT_007ce9f4 = auVar23._0_4_;
+          *gSkyDmaPacketCursor = auVar23._0_4_;
           puVar4[5] = auVar23._4_4_;
           puVar4[6] = auVar23._8_4_;
           puVar4[7] = auVar23._12_4_;
@@ -13402,18 +13402,18 @@ void FUN_004e3640(int param_1)
           puVar4[9] = auVar35._4_4_;
           puVar4[10] = auVar35._8_4_;
           puVar4[0xb] = auVar35._12_4_;
-          DAT_007ce9f4 = DAT_007ce9f4 + 8;
+          gSkyDmaPacketCursor = gSkyDmaPacketCursor + 8;
           if ((uVar30 != 0) && (uVar30 != 0)) {
             iVar53 = 0;
             do {
-              puVar4 = (u32 *)(DAT_007ce9f4);
+              puVar4 = (u32 *)(gSkyDmaPacketCursor);
               iVar16 = iVar50 + iVar53;
               auVar36._8_8_ = auVar35._8_8_;
               auVar36._0_8_ = (ulong)((uVar47 + 1) * 0x10) | 0x100000;
               auVar8._8_8_ = uVar14;
               auVar8._0_8_ = 3;
               auVar23 = _pcpyld(auVar8,auVar36);
-              *DAT_007ce9f4 = auVar23._0_4_;
+              *gSkyDmaPacketCursor = auVar23._0_4_;
               puVar4[1] = auVar23._4_4_;
               puVar4[2] = auVar23._8_4_;
               puVar4[3] = auVar23._12_4_;
@@ -13458,13 +13458,13 @@ void FUN_004e3640(int param_1)
               puVar4[0xe] = auVar23._8_4_;
               puVar4[0xf] = auVar23._12_4_;
               uVar14 = auVar23._8_8_;
-              DAT_007ce9f4 = DAT_007ce9f4 + 0x10;
+              gSkyDmaPacketCursor = gSkyDmaPacketCursor + 0x10;
             } while (uVar47 < uVar30);
           }
-          puVar4 = (u32 *)(DAT_007ce9f4);
+          puVar4 = (u32 *)(gSkyDmaPacketCursor);
           iVar40 = iVar40 + 1;
           uVar30 = uVar30 >> 1;
-          *DAT_007ce9f4 = auVar51._0_4_;
+          *gSkyDmaPacketCursor = auVar51._0_4_;
           puVar4[1] = auVar51._4_4_;
           puVar4[2] = auVar51._8_4_;
           puVar4[3] = auVar51._12_4_;
@@ -13472,13 +13472,13 @@ void FUN_004e3640(int param_1)
           puVar4[5] = auVar44._4_4_;
           puVar4[6] = auVar44._8_4_;
           puVar4[7] = auVar44._12_4_;
-          DAT_007ce9f4 = DAT_007ce9f4 + 8;
+          gSkyDmaPacketCursor = gSkyDmaPacketCursor + 8;
           auVar18._0_8_ = CONCAT71(0,iVar40 < (int)(uint)*(byte *)(iVar48 + 0x16) >> 2);
           uVar52 = uVar52 >> 1;
         } while (auVar18._0_8_ != 0);
       }
     }
-    puVar4 = (u32 *)(DAT_007ce9f4);
+    puVar4 = (u32 *)(gSkyDmaPacketCursor);
     auVar39._8_8_ = auVar35._8_8_;
     auVar39._0_8_ = DAT_007cea40;
     auVar24._8_8_ = auVar18._8_8_;
@@ -13492,7 +13492,7 @@ void FUN_004e3640(int param_1)
     auVar13._8_8_ = uVar14;
     auVar13._0_8_ = 8;
     auVar6 = _pcpyld(auVar24,auVar39);
-    *DAT_007ce9f4 = auVar6._0_4_;
+    *gSkyDmaPacketCursor = auVar6._0_4_;
     puVar4[1] = auVar6._4_4_;
     puVar4[2] = auVar6._8_4_;
     puVar4[3] = auVar6._12_4_;
@@ -13507,7 +13507,7 @@ void FUN_004e3640(int param_1)
     puVar4[9] = auVar6._4_4_;
     puVar4[10] = auVar6._8_4_;
     puVar4[0xb] = auVar6._12_4_;
-    DAT_007ce9f4 = DAT_007ce9f4 + 0xc;
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 0xc;
   }
   return;
 }
@@ -13607,17 +13607,17 @@ void FUN_004e4180(long param_1)
     DAT_007cea38 = DAT_009649f0;
   }
   FUN_004d59d0(0xffffffff80000000,0x20);
-  puVar12 = (u32 *)(DAT_007ce9f4);
+  puVar12 = (u32 *)(gSkyDmaPacketCursor);
   auVar22._8_8_ = in_a1_udw;
   auVar22._0_8_ = 0xe;
   auVar17._8_8_ = in_v1_udw;
   auVar17._0_8_ = 0x1000000000008006;
   auVar17 = _pcpyld(auVar22,auVar17);
-  *DAT_007ce9f4 = auVar17._0_4_;
+  *gSkyDmaPacketCursor = auVar17._0_4_;
   puVar12[1] = auVar17._4_4_;
   puVar12[2] = auVar17._8_4_;
   puVar12[3] = auVar17._12_4_;
-  puVar12 = (u32 *)(DAT_007ce9f4);
+  puVar12 = (u32 *)(gSkyDmaPacketCursor);
   auVar26._8_8_ = auVar17._8_8_;
   if (param_1 == 2) {
     auVar26._0_8_ = 0xfffffffffffabffe;
@@ -13628,7 +13628,7 @@ void FUN_004e4180(long param_1)
     auVar2._8_8_ = in_t2_udw;
     auVar2._0_8_ = 0x4c;
     auVar22 = _pcpyld(auVar2,auVar21);
-    DAT_007ce9f4[4] = auVar22._0_4_;
+    gSkyDmaPacketCursor[4] = auVar22._0_4_;
     puVar12[5] = auVar22._4_4_;
     puVar12[6] = auVar22._8_4_;
     puVar12[7] = auVar22._12_4_;
@@ -13651,17 +13651,17 @@ void FUN_004e4180(long param_1)
     puVar12[0xd] = auVar17._4_4_;
     puVar12[0xe] = auVar17._8_4_;
     puVar12[0xf] = auVar17._12_4_;
-    puVar12 = (u32 *)(DAT_007ce9f4);
+    puVar12 = (u32 *)(gSkyDmaPacketCursor);
     uVar16 = auVar17._8_8_;
-    DAT_007ce9f4 = DAT_007ce9f4 + 0x10;
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 0x10;
     auVar4._0_8_ = (u64)(*(uint *)(DAT_007ceaf0 + 0x14) < 0x18);
     auVar4._8_8_ = in_v1_udw;
     auVar22 = _pcpyld(auVar23,auVar4);
-    *DAT_007ce9f4 = auVar22._0_4_;
+    *gSkyDmaPacketCursor = auVar22._0_4_;
     puVar12[0x11] = auVar22._4_4_;
     puVar12[0x12] = auVar22._8_4_;
     puVar12[0x13] = auVar22._12_4_;
-    puVar12 = (u32 *)(DAT_007ce9f4 + 4);
+    puVar12 = (u32 *)(gSkyDmaPacketCursor + 4);
   }
   else {
     auVar18._8_8_ = auVar26._8_8_;
@@ -13679,7 +13679,7 @@ void FUN_004e4180(long param_1)
     auVar24._8_8_ = in_a2_udw;
     auVar24._0_8_ = 0x47;
     auVar17 = _pcpyld(auVar18,auVar14);
-    DAT_007ce9f4[4] = auVar17._0_4_;
+    gSkyDmaPacketCursor[4] = auVar17._0_4_;
     puVar12[5] = auVar17._4_4_;
     puVar12[6] = auVar17._8_4_;
     puVar12[7] = auVar17._12_4_;
@@ -13711,21 +13711,21 @@ void FUN_004e4180(long param_1)
     puVar12[0x12] = auVar29._8_4_;
     puVar12[0x13] = auVar29._12_4_;
     in_v1_udw = auVar17._8_8_;
-    puVar12 = (u32 *)(DAT_007ce9f4 + 0x14);
+    puVar12 = (u32 *)(gSkyDmaPacketCursor + 0x14);
   }
   auVar19._8_8_ = auVar22._8_8_;
   auVar19._0_8_ = 0x42;
   auVar11._8_8_ = in_v1_udw;
   auVar11._0_8_ = 0x44;
   auVar17 = _pcpyld(auVar19,auVar11);
-  DAT_007ce9f4 = (puVar12);
+  gSkyDmaPacketCursor = (puVar12);
   *puVar12 = auVar17._0_4_;
   puVar12[1] = auVar17._4_4_;
   puVar12[2] = auVar17._8_4_;
   puVar12[3] = auVar17._12_4_;
-  puVar12 = (u32 *)(DAT_007ce9f4);
+  puVar12 = (u32 *)(gSkyDmaPacketCursor);
   DAT_007cead8 = DAT_007cea60;
-  DAT_007ce9f4 = DAT_007ce9f4 + 4;
+  gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
   DAT_007cea60 = DAT_007cea60 & 0xfffffffffffffe1f | 0x60;
   if (DAT_007ce998 == '\0') {
     lVar3 = 0;
@@ -13745,11 +13745,11 @@ void FUN_004e4180(long param_1)
        ((long)*(short *)(DAT_007ceaf0 + 0x1e) & 0xfffU) << 0x24 | lVar3 << 0x23;
   auVar15._8_8_ = uVar16;
   auVar17 = _pcpyld(auVar20,auVar15);
-  *DAT_007ce9f4 = auVar17._0_4_;
+  *gSkyDmaPacketCursor = auVar17._0_4_;
   puVar12[5] = auVar17._4_4_;
   puVar12[6] = auVar17._8_4_;
   puVar12[7] = auVar17._12_4_;
-  DAT_007ce9f4 = DAT_007ce9f4 + 4;
+  gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
   return;
 }
 
@@ -13780,17 +13780,17 @@ void FUN_004e4420(int param_1,int param_2,int param_3,int param_4,ulong param_5,
   undefined8 in_t1_udw;
   
   FUN_004d59d0(0xffffffff80000000,0x20);
-  puVar7 = (u32 *)(DAT_007ce9f4);
+  puVar7 = (u32 *)(gSkyDmaPacketCursor);
   auVar11._8_8_ = in_a1_udw;
   auVar11._0_8_ = 0xe;
   auVar12._8_8_ = in_v1_udw;
   auVar12._0_8_ = 0x1000000000008004;
   auVar12 = _pcpyld(auVar11,auVar12);
-  *DAT_007ce9f4 = auVar12._0_4_;
+  *gSkyDmaPacketCursor = auVar12._0_4_;
   puVar7[1] = auVar12._4_4_;
   puVar7[2] = auVar12._8_4_;
   puVar7[3] = auVar12._12_4_;
-  puVar7 = (u32 *)(DAT_007ce9f4);
+  puVar7 = (u32 *)(gSkyDmaPacketCursor);
   if (param_10 == 0) {
     auVar6._8_8_ = 0;
     auVar6._0_8_ = in_a0_udw;
@@ -13809,7 +13809,7 @@ void FUN_004e4420(int param_1,int param_2,int param_3,int param_4,ulong param_5,
   auVar14._8_8_ = in_t0_udw;
   auVar14._0_8_ = 1;
   auVar9._8_8_ = auVar8._8_8_;
-  DAT_007ce9f4[4] = auVar11._0_4_;
+  gSkyDmaPacketCursor[4] = auVar11._0_4_;
   puVar7[5] = auVar11._4_4_;
   puVar7[6] = auVar11._8_4_;
   puVar7[7] = auVar11._12_4_;
@@ -13839,7 +13839,7 @@ void FUN_004e4420(int param_1,int param_2,int param_3,int param_4,ulong param_5,
   puVar7[0x11] = auVar12._4_4_;
   puVar7[0x12] = auVar12._8_4_;
   puVar7[0x13] = auVar12._12_4_;
-  DAT_007ce9f4 = DAT_007ce9f4 + 0x14;
+  gSkyDmaPacketCursor = gSkyDmaPacketCursor + 0x14;
   return;
 }
 
@@ -13872,17 +13872,17 @@ void FUN_004e4560(int param_1,int param_2,int param_3,int param_4,uint param_5,i
   Vec128 auVar16;
   
   FUN_004d59d0(0xffffffff80000000,0x20);
-  puVar5 = (u32 *)(DAT_007ce9f4);
+  puVar5 = (u32 *)(gSkyDmaPacketCursor);
   auVar7._8_8_ = in_a1_udw;
   auVar7._0_8_ = 0xe;
   auVar12._8_8_ = in_v1_udw;
   auVar12._0_8_ = 0x1000000000008006;
   auVar12 = _pcpyld(auVar7,auVar12);
-  *DAT_007ce9f4 = auVar12._0_4_;
+  *gSkyDmaPacketCursor = auVar12._0_4_;
   puVar5[1] = auVar12._4_4_;
   puVar5[2] = auVar12._8_4_;
   puVar5[3] = auVar12._12_4_;
-  puVar5 = (u32 *)(DAT_007ce9f4);
+  puVar5 = (u32 *)(gSkyDmaPacketCursor);
   if (param_9 == 0) {
     auVar10._8_8_ = auVar4._0_8_;
     auVar10._0_8_ = 0;
@@ -13903,7 +13903,7 @@ void FUN_004e4560(int param_1,int param_2,int param_3,int param_4,uint param_5,i
   auVar16._8_8_ = in_t0_udw;
   auVar15._0_8_ = (long)(param_2 << 0x14 | param_1 << 4);
   auVar15._8_8_ = in_a3_udw;
-  DAT_007ce9f4[4] = auVar7._0_4_;
+  gSkyDmaPacketCursor[4] = auVar7._0_4_;
   puVar5[5] = auVar7._4_4_;
   puVar5[6] = auVar7._8_4_;
   puVar5[7] = auVar7._12_4_;
@@ -13944,7 +13944,7 @@ void FUN_004e4560(int param_1,int param_2,int param_3,int param_4,uint param_5,i
   puVar5[0x19] = auVar12._4_4_;
   puVar5[0x1a] = auVar12._8_4_;
   puVar5[0x1b] = auVar12._12_4_;
-  DAT_007ce9f4 = DAT_007ce9f4 + 0x1c;
+  gSkyDmaPacketCursor = gSkyDmaPacketCursor + 0x1c;
   return;
 }
 
@@ -13971,7 +13971,7 @@ void FUN_004e46c0(void)
   Vec128 auVar13;
   
   FUN_004d59d0(0x80000000,0x20);
-  puVar1 = (u32 *)(DAT_007ce9f4);
+  puVar1 = (u32 *)(gSkyDmaPacketCursor);
   auVar6._8_8_ = in_a1_udw;
   auVar6._0_8_ = 0xe;
   auVar9._8_8_ = in_a2_udw;
@@ -13981,7 +13981,7 @@ void FUN_004e46c0(void)
   auVar12 = _pcpyld(auVar6,auVar8);
   auVar3._8_8_ = in_v1_udw;
   auVar3._0_8_ = 0x4e;
-  *DAT_007ce9f4 = auVar12._0_4_;
+  *gSkyDmaPacketCursor = auVar12._0_4_;
   puVar1[1] = auVar12._4_4_;
   puVar1[2] = auVar12._8_4_;
   puVar1[3] = auVar12._12_4_;
@@ -14008,7 +14008,7 @@ void FUN_004e46c0(void)
   puVar1[0xd] = auVar12._4_4_;
   puVar1[0xe] = auVar12._8_4_;
   puVar1[0xf] = auVar12._12_4_;
-  puVar1 = (u32 *)(DAT_007ce9f4);
+  puVar1 = (u32 *)(gSkyDmaPacketCursor);
   auVar5._8_8_ = auVar12._8_8_;
   DAT_007cea60 = CONCAT44((int)((DAT_007cea60 & 0xfffffffffffffe1f) >> 0x20),
                           (uint)(DAT_007cea60 & 0xfffffffffffffe1f) | (uint)DAT_007cead8 & 0x1e0);
@@ -14030,7 +14030,7 @@ void FUN_004e46c0(void)
   auVar11._8_8_ = auVar10._8_8_;
   auVar8 = _pcpyld(auVar7,auVar11);
   auVar12 = _pcpyld(auVar5,auVar11);
-  DAT_007ce9f4[0x10] = auVar8._0_4_;
+  gSkyDmaPacketCursor[0x10] = auVar8._0_4_;
   puVar1[0x11] = auVar8._4_4_;
   puVar1[0x12] = auVar8._8_4_;
   puVar1[0x13] = auVar8._12_4_;
@@ -14039,7 +14039,7 @@ void FUN_004e46c0(void)
   puVar1[0x16] = auVar12._8_4_;
   puVar1[0x17] = auVar12._12_4_;
   DAT_007ceabc = 0;
-  DAT_007ce9f4 = DAT_007ce9f4 + 0x18;
+  gSkyDmaPacketCursor = gSkyDmaPacketCursor + 0x18;
   return;
 }
 
@@ -17626,10 +17626,10 @@ undefined8 FUN_004ec100(int param_1,int param_2,int param_3,uint param_4,long pa
   uVar6 = DAT_0096588c;
   uVar5 = DAT_00965888;
   uVar4 = DAT_00965884;
-  puVar2 = (u32 *)(DAT_007ce9f4);
+  puVar2 = (u32 *)(gSkyDmaPacketCursor);
   auVar10._8_8_ = extraout_v0_udw;
   auVar10._0_8_ = 0x1000404;
-  *DAT_007ce9f4 = DAT_00965880;
+  *gSkyDmaPacketCursor = DAT_00965880;
   puVar2[1] = uVar4;
   puVar2[2] = uVar5;
   puVar2[3] = uVar6;
@@ -17657,10 +17657,10 @@ undefined8 FUN_004ec100(int param_1,int param_2,int param_3,uint param_4,long pa
   puVar2[0xf] = uVar6;
   uVar5 = DAT_009658ac;
   uVar4 = DAT_009658a8;
-  puVar3 = (u32 *)(DAT_007ce9f4);
+  puVar3 = (u32 *)(gSkyDmaPacketCursor);
   uVar12 = (*(u32*)((u8*)&DAT_009658a0 + 4)) & 0xfc007fff | (((uint)DAT_007cddc0 | param_4) & 0x7ff) << 0xf;
-  puVar2 = (u32 *)(DAT_007ce9f4 + 0x10);
-  DAT_007ce9f4 = DAT_007ce9f4 + 0x10;
+  puVar2 = (u32 *)(gSkyDmaPacketCursor + 0x10);
+  gSkyDmaPacketCursor = gSkyDmaPacketCursor + 0x10;
   (*(u32*)((u8*)&DAT_009658a0 + 4)) = uVar12;
   *puVar2 = (undefined4)DAT_009658a0;
   puVar3[0x11] = uVar12;
@@ -17677,20 +17677,20 @@ undefined8 FUN_004ec100(int param_1,int param_2,int param_3,uint param_4,long pa
     puVar3[0x15] = uVar4;
     puVar3[0x16] = uVar5;
     puVar3[0x17] = uVar6;
-    puVar2 = (u32 *)(DAT_007ce9f4);
+    puVar2 = (u32 *)(gSkyDmaPacketCursor);
   }
   else {
     puVar3[0x14] = DAT_009659f0;
     puVar3[0x15] = uVar7;
     puVar3[0x16] = uVar8;
     puVar3[0x17] = uVar9;
-    puVar2 = (u32 *)(DAT_007ce9f4);
+    puVar2 = (u32 *)(gSkyDmaPacketCursor);
   }
   uVar6 = DAT_0096588c;
   uVar5 = DAT_00965888;
   uVar4 = DAT_00965884;
-  DAT_007ce9f4 = (puVar2 + 8);
-  *DAT_007ce9f4 = DAT_00965880;
+  gSkyDmaPacketCursor = (puVar2 + 8);
+  *gSkyDmaPacketCursor = DAT_00965880;
   puVar2[9] = uVar4;
   puVar2[10] = uVar5;
   puVar2[0xb] = uVar6;
@@ -17698,20 +17698,20 @@ undefined8 FUN_004ec100(int param_1,int param_2,int param_3,uint param_4,long pa
   puVar2[0xd] = DAT_009659b4;
   puVar2[0xe] = DAT_009659b8;
   puVar2[0xf] = DAT_009659bc;
-  puVar2 = (u32 *)(DAT_007ce9f4);
+  puVar2 = (u32 *)(gSkyDmaPacketCursor);
   auVar11._8_8_ = CONCAT44(DAT_009659bc,DAT_009659b8);
-  DAT_007ce9f4 = DAT_007ce9f4 + 8;
+  gSkyDmaPacketCursor = gSkyDmaPacketCursor + 8;
   if (DAT_007ceaf8 != param_5) {
     DAT_007ceaf8 = (int)param_5;
     auVar11._0_8_ = param_5 << 0x20 | 0x50000000;
     auVar1._8_8_ = 0;
     auVar1._0_8_ = in_a1_udw;
     auVar14 = _pcpyld(auVar1 << 0x40,auVar11);
-    *DAT_007ce9f4 = auVar14._0_4_;
+    *gSkyDmaPacketCursor = auVar14._0_4_;
     puVar2[9] = auVar14._4_4_;
     puVar2[10] = auVar14._8_4_;
     puVar2[0xb] = auVar14._12_4_;
-    DAT_007ce9f4 = DAT_007ce9f4 + 4;
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
   }
   return 1;
 }
@@ -17775,10 +17775,10 @@ undefined8 FUN_004ec2b0(long param_1,undefined8 *param_2,long param_3)
   auVar13._8_8_ = in_v0_udw;
   auVar13._0_8_ = (ulong)uVar22 | 0x10000000;
   auVar19 = _pcpyld(auVar19 << 0x40,auVar13);
-  *DAT_007ce9f4 = auVar19._0_4_;
-  DAT_007ce9f4[1] = auVar19._4_4_;
-  DAT_007ce9f4[2] = auVar19._8_4_;
-  DAT_007ce9f4[3] = auVar19._12_4_;
+  *gSkyDmaPacketCursor = auVar19._0_4_;
+  gSkyDmaPacketCursor[1] = auVar19._4_4_;
+  gSkyDmaPacketCursor[2] = auVar19._8_4_;
+  gSkyDmaPacketCursor[3] = auVar19._12_4_;
   uVar16 = DAT_009659cc;
   uVar15 = DAT_009659c8;
   uVar8 = _DAT_009659c0;
@@ -17787,15 +17787,15 @@ undefined8 FUN_004ec2b0(long param_1,undefined8 *param_2,long param_3)
   auVar9._8_8_ = 0;
   auVar9._0_8_ = in_a1_udw;
   auVar13 = _pcpyld(auVar12,auVar9 << 0x40);
-  DAT_007ce9f4[4] = (int)_DAT_009659c0;
-  DAT_007ce9f4[5] = (int)((ulong)uVar8 >> 0x20);
-  DAT_007ce9f4[6] = uVar15;
-  DAT_007ce9f4[7] = uVar16;
-  puVar11 = (u32 *)(DAT_007ce9f4 + 0xc);
-  DAT_007ce9f4[8] = auVar13._0_4_;
-  DAT_007ce9f4[9] = auVar13._4_4_;
-  DAT_007ce9f4[10] = auVar13._8_4_;
-  DAT_007ce9f4[0xb] = auVar13._12_4_;
+  gSkyDmaPacketCursor[4] = (int)_DAT_009659c0;
+  gSkyDmaPacketCursor[5] = (int)((ulong)uVar8 >> 0x20);
+  gSkyDmaPacketCursor[6] = uVar15;
+  gSkyDmaPacketCursor[7] = uVar16;
+  puVar11 = (u32 *)(gSkyDmaPacketCursor + 0xc);
+  gSkyDmaPacketCursor[8] = auVar13._0_4_;
+  gSkyDmaPacketCursor[9] = auVar13._4_4_;
+  gSkyDmaPacketCursor[10] = auVar13._8_4_;
+  gSkyDmaPacketCursor[0xb] = auVar13._12_4_;
   if (param_1 != 0) {
     puVar24 = (undefined8 *)param_1;
     auVar14._8_8_ = auVar13._8_8_;
@@ -17813,9 +17813,9 @@ undefined8 FUN_004ec2b0(long param_1,undefined8 *param_2,long param_3)
     auVar13 = _pcpyld(auVar21,auVar5);
     uVar22 = *(uint *)(puVar24 + 6);
     *puVar11 = auVar13._0_4_;
-    DAT_007ce9f4[0xd] = auVar13._4_4_;
-    DAT_007ce9f4[0xe] = auVar13._8_4_;
-    DAT_007ce9f4[0xf] = auVar13._12_4_;
+    gSkyDmaPacketCursor[0xd] = auVar13._4_4_;
+    gSkyDmaPacketCursor[0xe] = auVar13._8_4_;
+    gSkyDmaPacketCursor[0xf] = auVar13._12_4_;
     auVar3._4_4_ = uVar15;
     auVar3._0_4_ = uVar15;
     auVar3._8_4_ = in_t0_udw;
@@ -17823,10 +17823,10 @@ undefined8 FUN_004ec2b0(long param_1,undefined8 *param_2,long param_3)
     auVar4._8_8_ = in_t1_udw;
     auVar4._0_8_ = uVar8;
     auVar13 = _pcpyld(auVar3,auVar4);
-    DAT_007ce9f4[0x10] = auVar13._0_4_;
-    DAT_007ce9f4[0x11] = auVar13._4_4_;
-    DAT_007ce9f4[0x12] = auVar13._8_4_;
-    DAT_007ce9f4[0x13] = auVar13._12_4_;
+    gSkyDmaPacketCursor[0x10] = auVar13._0_4_;
+    gSkyDmaPacketCursor[0x11] = auVar13._4_4_;
+    gSkyDmaPacketCursor[0x12] = auVar13._8_4_;
+    gSkyDmaPacketCursor[0x13] = auVar13._12_4_;
     auVar17._8_8_ = auVar13._8_8_;
     auVar18._4_4_ = uVar16;
     auVar18._0_4_ = uVar16;
@@ -17836,27 +17836,27 @@ undefined8 FUN_004ec2b0(long param_1,undefined8 *param_2,long param_3)
     uVar2 = *(uint *)(puVar24 + 7);
     (*(u64*)((u8*)&auVar17 + 0)) = (ulong)uVar22 | (*(u64*)((u8*)&auVar6 + 0)) << 0x20;
     auVar13 = _pcpyld(auVar18,auVar20);
-    DAT_007ce9f4[0x14] = auVar13._0_4_;
-    DAT_007ce9f4[0x15] = auVar13._4_4_;
-    DAT_007ce9f4[0x16] = auVar13._8_4_;
-    DAT_007ce9f4[0x17] = auVar13._12_4_;
+    gSkyDmaPacketCursor[0x14] = auVar13._0_4_;
+    gSkyDmaPacketCursor[0x15] = auVar13._4_4_;
+    gSkyDmaPacketCursor[0x16] = auVar13._8_4_;
+    gSkyDmaPacketCursor[0x17] = auVar13._12_4_;
     (*(u64*)((u8*)&auVar7 + 4)) = (*(u64*)((u8*)&auVar14 + 8));
     (*(u32*)((u8*)&auVar7 + 0)) = uVar2;
     (*(u64*)((u8*)&auVar14 + 0)) = (ulong)uVar2 | (*(u64*)((u8*)&auVar7 + 0)) << 0x20;
     auVar13 = _pcpyld(auVar14,auVar17);
-    DAT_007ce9f4[0x18] = auVar13._0_4_;
-    DAT_007ce9f4[0x19] = auVar13._4_4_;
-    DAT_007ce9f4[0x1a] = auVar13._8_4_;
-    DAT_007ce9f4[0x1b] = auVar13._12_4_;
-    DAT_007ce9f4[0x1c] = in_zero_lo;
-    DAT_007ce9f4[0x1d] = in_zero_hi;
-    DAT_007ce9f4[0x1e] = in_zero_udw;
-    DAT_007ce9f4[0x1f] = in_register_0000000c;
-    DAT_007ce9f4[0x20] = in_zero_lo;
-    DAT_007ce9f4[0x21] = in_zero_hi;
-    DAT_007ce9f4[0x22] = in_zero_udw;
-    DAT_007ce9f4[0x23] = in_register_0000000c;
-    puVar11 = (u32 *)(DAT_007ce9f4 + 0x24);
+    gSkyDmaPacketCursor[0x18] = auVar13._0_4_;
+    gSkyDmaPacketCursor[0x19] = auVar13._4_4_;
+    gSkyDmaPacketCursor[0x1a] = auVar13._8_4_;
+    gSkyDmaPacketCursor[0x1b] = auVar13._12_4_;
+    gSkyDmaPacketCursor[0x1c] = in_zero_lo;
+    gSkyDmaPacketCursor[0x1d] = in_zero_hi;
+    gSkyDmaPacketCursor[0x1e] = in_zero_udw;
+    gSkyDmaPacketCursor[0x1f] = in_register_0000000c;
+    gSkyDmaPacketCursor[0x20] = in_zero_lo;
+    gSkyDmaPacketCursor[0x21] = in_zero_hi;
+    gSkyDmaPacketCursor[0x22] = in_zero_udw;
+    gSkyDmaPacketCursor[0x23] = in_register_0000000c;
+    puVar11 = (u32 *)(gSkyDmaPacketCursor + 0x24);
   }
   uVar1 = DAT_0096597c;
   uVar16 = DAT_00965978;
@@ -17890,19 +17890,19 @@ undefined8 FUN_004ec2b0(long param_1,undefined8 *param_2,long param_3)
   puVar11[0x11] = DAT_009659b4;
   puVar11[0x12] = DAT_009659b8;
   puVar11[0x13] = DAT_009659bc;
-  DAT_007ce9f4 = (puVar11 + 0x14);
+  gSkyDmaPacketCursor = (puVar11 + 0x14);
   if (param_3 != 0) {
     do {
       iVar23 = iVar23 + -1;
       uVar8 = *param_2;
       uVar15 = *(undefined4 *)(param_2 + 1);
       uVar16 = *(undefined4 *)((int)param_2 + 0xc);
-      *DAT_007ce9f4 = (int)uVar8;
-      DAT_007ce9f4[1] = (int)((ulong)uVar8 >> 0x20);
-      DAT_007ce9f4[2] = uVar15;
-      DAT_007ce9f4[3] = uVar16;
+      *gSkyDmaPacketCursor = (int)uVar8;
+      gSkyDmaPacketCursor[1] = (int)((ulong)uVar8 >> 0x20);
+      gSkyDmaPacketCursor[2] = uVar15;
+      gSkyDmaPacketCursor[3] = uVar16;
       param_2 = param_2 + 2;
-      DAT_007ce9f4 = DAT_007ce9f4 + 4;
+      gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
     } while (iVar23 != 0);
   }
   return 1;
@@ -17914,7 +17914,7 @@ void FUN_004ec4c0(void)
   Vec128 *puVar2;
   Vec128 auVar1;
 
-  puVar2 = (Vec128 *)DAT_007ce9f4;
+  puVar2 = (Vec128 *)gSkyDmaPacketCursor;
   puVar2[0] = *(Vec128 *)&DAT_00965880;
   auVar1._0_4_ = 0x11000000;
   auVar1._4_4_ = 0;
@@ -17922,7 +17922,7 @@ void FUN_004ec4c0(void)
   puVar2[1] = auVar1;
   puVar2[2] = *(Vec128 *)&DAT_00965870;
   puVar2[3] = *(Vec128 *)&DAT_009658f0;
-  DAT_007ce9f4 = (u32 *)(puVar2 + 4);
+  gSkyDmaPacketCursor = (u32 *)(puVar2 + 4);
 }
 
 // FUN_004EC510 NONMATCHING
@@ -18176,7 +18176,7 @@ void FUN_004ec8a0(code *param_1,undefined8 param_2,undefined8 *param_3,undefined
   
   bVar2 = DAT_007ceb08 != 0;
   lVar6 = (*(code *)*param_1)(3,8,bVar2,1,param_1[1],param_2);
-  puVar1 = (u32 *)(DAT_007ce9f4);
+  puVar1 = (u32 *)(gSkyDmaPacketCursor);
   if (lVar6 != 0 && bVar2) {
     auVar7._8_8_ = in_a0_udw;
     auVar7._0_8_ = 0x100040404000001;
@@ -18184,7 +18184,7 @@ void FUN_004ec8a0(code *param_1,undefined8 param_2,undefined8 *param_3,undefined
     auVar12._0_8_ = 0x1000000a;
     auVar12._12_4_ = in_register_0000003c;
     auVar12 = _pcpyld(auVar7,auVar12);
-    *DAT_007ce9f4 = auVar12._0_4_;
+    *gSkyDmaPacketCursor = auVar12._0_4_;
     puVar1[1] = auVar12._4_4_;
     puVar1[2] = auVar12._8_4_;
     puVar1[3] = auVar12._12_4_;
@@ -18198,75 +18198,75 @@ void FUN_004ec8a0(code *param_1,undefined8 param_2,undefined8 *param_3,undefined
     puVar1[5] = auVar12._4_4_;
     puVar1[6] = auVar12._8_4_;
     puVar1[7] = auVar12._12_4_;
-    puVar1 = (u32 *)(DAT_007ce9f4);
-    DAT_007ce9f4 = DAT_007ce9f4 + 8;
+    puVar1 = (u32 *)(gSkyDmaPacketCursor);
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 8;
     uVar4 = *param_3;
     uVar9 = *(undefined4 *)(param_3 + 1);
     uVar10 = *(undefined4 *)((int)param_3 + 0xc);
-    *DAT_007ce9f4 = (int)uVar4;
+    *gSkyDmaPacketCursor = (int)uVar4;
     puVar1[9] = (int)((ulong)uVar4 >> 0x20);
     puVar1[10] = uVar9;
     puVar1[0xb] = uVar10;
-    puVar1 = (u32 *)(DAT_007ce9f4);
-    DAT_007ce9f4 = DAT_007ce9f4 + 4;
+    puVar1 = (u32 *)(gSkyDmaPacketCursor);
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
     uVar4 = param_3[2];
     uVar9 = *(undefined4 *)(param_3 + 3);
     uVar10 = *(undefined4 *)((int)param_3 + 0x1c);
-    *DAT_007ce9f4 = (int)uVar4;
+    *gSkyDmaPacketCursor = (int)uVar4;
     puVar1[5] = (int)((ulong)uVar4 >> 0x20);
     puVar1[6] = uVar9;
     puVar1[7] = uVar10;
-    puVar1 = (u32 *)(DAT_007ce9f4);
-    DAT_007ce9f4 = DAT_007ce9f4 + 4;
+    puVar1 = (u32 *)(gSkyDmaPacketCursor);
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
     uVar9 = *(undefined4 *)((int)param_3 + 0x24);
     uVar10 = *(undefined4 *)(param_3 + 5);
     uVar11 = *(undefined4 *)((int)param_3 + 0x2c);
-    *DAT_007ce9f4 = *(undefined4 *)(param_3 + 4);
+    *gSkyDmaPacketCursor = *(undefined4 *)(param_3 + 4);
     puVar1[5] = uVar9;
     puVar1[6] = uVar10;
     puVar1[7] = uVar11;
-    puVar1 = (u32 *)(DAT_007ce9f4);
-    DAT_007ce9f4 = DAT_007ce9f4 + 4;
+    puVar1 = (u32 *)(gSkyDmaPacketCursor);
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
     uVar4 = param_3[6];
     uVar9 = *(undefined4 *)(param_3 + 7);
     uVar10 = *(undefined4 *)((int)param_3 + 0x3c);
-    *DAT_007ce9f4 = (int)uVar4;
+    *gSkyDmaPacketCursor = (int)uVar4;
     puVar1[5] = (int)((ulong)uVar4 >> 0x20);
     puVar1[6] = uVar9;
     puVar1[7] = uVar10;
-    puVar1 = (u32 *)(DAT_007ce9f4);
-    DAT_007ce9f4 = DAT_007ce9f4 + 4;
+    puVar1 = (u32 *)(gSkyDmaPacketCursor);
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
     uVar4 = *param_4;
     uVar9 = *(undefined4 *)(param_4 + 1);
     uVar10 = *(undefined4 *)((int)param_4 + 0xc);
-    *DAT_007ce9f4 = (int)uVar4;
+    *gSkyDmaPacketCursor = (int)uVar4;
     puVar1[5] = (int)((ulong)uVar4 >> 0x20);
     puVar1[6] = uVar9;
     puVar1[7] = uVar10;
-    puVar1 = (u32 *)(DAT_007ce9f4);
-    DAT_007ce9f4 = DAT_007ce9f4 + 4;
+    puVar1 = (u32 *)(gSkyDmaPacketCursor);
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
     uVar4 = param_4[2];
     uVar9 = *(undefined4 *)(param_4 + 3);
     uVar10 = *(undefined4 *)((int)param_4 + 0x1c);
-    *DAT_007ce9f4 = (int)uVar4;
+    *gSkyDmaPacketCursor = (int)uVar4;
     puVar1[5] = (int)((ulong)uVar4 >> 0x20);
     puVar1[6] = uVar9;
     puVar1[7] = uVar10;
-    puVar1 = (u32 *)(DAT_007ce9f4);
-    DAT_007ce9f4 = DAT_007ce9f4 + 4;
+    puVar1 = (u32 *)(gSkyDmaPacketCursor);
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
     uVar9 = *(undefined4 *)((int)param_4 + 0x24);
     uVar10 = *(undefined4 *)(param_4 + 5);
     uVar11 = *(undefined4 *)((int)param_4 + 0x2c);
-    *DAT_007ce9f4 = *(undefined4 *)(param_4 + 4);
+    *gSkyDmaPacketCursor = *(undefined4 *)(param_4 + 4);
     puVar1[5] = uVar9;
     puVar1[6] = uVar10;
     puVar1[7] = uVar11;
-    puVar5 = (u32 *)(DAT_007ce9f4);
+    puVar5 = (u32 *)(gSkyDmaPacketCursor);
     uVar9 = *(undefined4 *)((int)param_4 + 0x34);
     uVar10 = *(undefined4 *)(param_4 + 7);
     uVar11 = *(undefined4 *)((int)param_4 + 0x3c);
-    puVar1 = (u32 *)(DAT_007ce9f4 + 4);
-    DAT_007ce9f4 = DAT_007ce9f4 + 4;
+    puVar1 = (u32 *)(gSkyDmaPacketCursor + 4);
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
     *puVar1 = *(undefined4 *)(param_4 + 6);
     puVar5[5] = uVar9;
     puVar5[6] = uVar10;
@@ -18278,7 +18278,7 @@ void FUN_004ec8a0(code *param_1,undefined8 param_2,undefined8 *param_3,undefined
     puVar5[9] = uVar9;
     puVar5[10] = uVar10;
     puVar5[0xb] = uVar11;
-    DAT_007ce9f4 = DAT_007ce9f4 + 8;
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 8;
     FUN_004ec4c0();
   }
   return;
@@ -18326,7 +18326,7 @@ void FUN_004ecac0(code *param_1,undefined8 param_2,undefined8 *param_3,undefined
   
   bVar2 = DAT_007ceb0c != 0;
   lVar6 = (*(code *)*param_1)(3,0xc,bVar2,5,param_1[2],param_2);
-  puVar1 = (u32 *)(DAT_007ce9f4);
+  puVar1 = (u32 *)(gSkyDmaPacketCursor);
   if (lVar6 != 0 && bVar2) {
     auVar7._8_8_ = in_a0_udw;
     auVar7._0_8_ = 0x100040404000001;
@@ -18334,7 +18334,7 @@ void FUN_004ecac0(code *param_1,undefined8 param_2,undefined8 *param_3,undefined
     auVar12._0_8_ = 0x1000000e;
     auVar12._12_4_ = in_register_0000003c;
     auVar12 = _pcpyld(auVar7,auVar12);
-    *DAT_007ce9f4 = auVar12._0_4_;
+    *gSkyDmaPacketCursor = auVar12._0_4_;
     puVar1[1] = auVar12._4_4_;
     puVar1[2] = auVar12._8_4_;
     puVar1[3] = auVar12._12_4_;
@@ -18348,111 +18348,111 @@ void FUN_004ecac0(code *param_1,undefined8 param_2,undefined8 *param_3,undefined
     puVar1[5] = auVar12._4_4_;
     puVar1[6] = auVar12._8_4_;
     puVar1[7] = auVar12._12_4_;
-    puVar1 = (u32 *)(DAT_007ce9f4);
-    DAT_007ce9f4 = DAT_007ce9f4 + 8;
+    puVar1 = (u32 *)(gSkyDmaPacketCursor);
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 8;
     uVar4 = *param_3;
     uVar9 = *(undefined4 *)(param_3 + 1);
     uVar10 = *(undefined4 *)((int)param_3 + 0xc);
-    *DAT_007ce9f4 = (int)uVar4;
+    *gSkyDmaPacketCursor = (int)uVar4;
     puVar1[9] = (int)((ulong)uVar4 >> 0x20);
     puVar1[10] = uVar9;
     puVar1[0xb] = uVar10;
-    puVar1 = (u32 *)(DAT_007ce9f4);
-    DAT_007ce9f4 = DAT_007ce9f4 + 4;
+    puVar1 = (u32 *)(gSkyDmaPacketCursor);
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
     uVar4 = param_3[2];
     uVar9 = *(undefined4 *)(param_3 + 3);
     uVar10 = *(undefined4 *)((int)param_3 + 0x1c);
-    *DAT_007ce9f4 = (int)uVar4;
+    *gSkyDmaPacketCursor = (int)uVar4;
     puVar1[5] = (int)((ulong)uVar4 >> 0x20);
     puVar1[6] = uVar9;
     puVar1[7] = uVar10;
-    puVar1 = (u32 *)(DAT_007ce9f4);
-    DAT_007ce9f4 = DAT_007ce9f4 + 4;
+    puVar1 = (u32 *)(gSkyDmaPacketCursor);
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
     uVar9 = *(undefined4 *)((int)param_3 + 0x24);
     uVar10 = *(undefined4 *)(param_3 + 5);
     uVar11 = *(undefined4 *)((int)param_3 + 0x2c);
-    *DAT_007ce9f4 = *(undefined4 *)(param_3 + 4);
+    *gSkyDmaPacketCursor = *(undefined4 *)(param_3 + 4);
     puVar1[5] = uVar9;
     puVar1[6] = uVar10;
     puVar1[7] = uVar11;
-    puVar1 = (u32 *)(DAT_007ce9f4);
-    DAT_007ce9f4 = DAT_007ce9f4 + 4;
+    puVar1 = (u32 *)(gSkyDmaPacketCursor);
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
     uVar4 = param_3[6];
     uVar9 = *(undefined4 *)(param_3 + 7);
     uVar10 = *(undefined4 *)((int)param_3 + 0x3c);
-    *DAT_007ce9f4 = (int)uVar4;
+    *gSkyDmaPacketCursor = (int)uVar4;
     puVar1[5] = (int)((ulong)uVar4 >> 0x20);
     puVar1[6] = uVar9;
     puVar1[7] = uVar10;
-    puVar1 = (u32 *)(DAT_007ce9f4);
-    DAT_007ce9f4 = DAT_007ce9f4 + 4;
+    puVar1 = (u32 *)(gSkyDmaPacketCursor);
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
     uVar4 = *param_4;
     uVar9 = *(undefined4 *)(param_4 + 1);
     uVar10 = *(undefined4 *)((int)param_4 + 0xc);
-    *DAT_007ce9f4 = (int)uVar4;
+    *gSkyDmaPacketCursor = (int)uVar4;
     puVar1[5] = (int)((ulong)uVar4 >> 0x20);
     puVar1[6] = uVar9;
     puVar1[7] = uVar10;
-    puVar1 = (u32 *)(DAT_007ce9f4);
-    DAT_007ce9f4 = DAT_007ce9f4 + 4;
+    puVar1 = (u32 *)(gSkyDmaPacketCursor);
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
     uVar4 = param_4[2];
     uVar9 = *(undefined4 *)(param_4 + 3);
     uVar10 = *(undefined4 *)((int)param_4 + 0x1c);
-    *DAT_007ce9f4 = (int)uVar4;
+    *gSkyDmaPacketCursor = (int)uVar4;
     puVar1[5] = (int)((ulong)uVar4 >> 0x20);
     puVar1[6] = uVar9;
     puVar1[7] = uVar10;
-    puVar1 = (u32 *)(DAT_007ce9f4);
-    DAT_007ce9f4 = DAT_007ce9f4 + 4;
+    puVar1 = (u32 *)(gSkyDmaPacketCursor);
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
     uVar9 = *(undefined4 *)((int)param_4 + 0x24);
     uVar10 = *(undefined4 *)(param_4 + 5);
     uVar11 = *(undefined4 *)((int)param_4 + 0x2c);
-    *DAT_007ce9f4 = *(undefined4 *)(param_4 + 4);
+    *gSkyDmaPacketCursor = *(undefined4 *)(param_4 + 4);
     puVar1[5] = uVar9;
     puVar1[6] = uVar10;
     puVar1[7] = uVar11;
-    puVar1 = (u32 *)(DAT_007ce9f4);
-    DAT_007ce9f4 = DAT_007ce9f4 + 4;
+    puVar1 = (u32 *)(gSkyDmaPacketCursor);
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
     uVar4 = param_4[6];
     uVar9 = *(undefined4 *)(param_4 + 7);
     uVar10 = *(undefined4 *)((int)param_4 + 0x3c);
-    *DAT_007ce9f4 = (int)uVar4;
+    *gSkyDmaPacketCursor = (int)uVar4;
     puVar1[5] = (int)((ulong)uVar4 >> 0x20);
     puVar1[6] = uVar9;
     puVar1[7] = uVar10;
-    puVar1 = (u32 *)(DAT_007ce9f4);
-    DAT_007ce9f4 = DAT_007ce9f4 + 4;
+    puVar1 = (u32 *)(gSkyDmaPacketCursor);
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
     uVar4 = *param_5;
     uVar9 = *(undefined4 *)(param_5 + 1);
     uVar10 = *(undefined4 *)((int)param_5 + 0xc);
-    *DAT_007ce9f4 = (int)uVar4;
+    *gSkyDmaPacketCursor = (int)uVar4;
     puVar1[5] = (int)((ulong)uVar4 >> 0x20);
     puVar1[6] = uVar9;
     puVar1[7] = uVar10;
-    puVar1 = (u32 *)(DAT_007ce9f4);
-    DAT_007ce9f4 = DAT_007ce9f4 + 4;
+    puVar1 = (u32 *)(gSkyDmaPacketCursor);
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
     uVar4 = param_5[2];
     uVar9 = *(undefined4 *)(param_5 + 3);
     uVar10 = *(undefined4 *)((int)param_5 + 0x1c);
-    *DAT_007ce9f4 = (int)uVar4;
+    *gSkyDmaPacketCursor = (int)uVar4;
     puVar1[5] = (int)((ulong)uVar4 >> 0x20);
     puVar1[6] = uVar9;
     puVar1[7] = uVar10;
-    puVar1 = (u32 *)(DAT_007ce9f4);
-    DAT_007ce9f4 = DAT_007ce9f4 + 4;
+    puVar1 = (u32 *)(gSkyDmaPacketCursor);
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
     uVar4 = param_5[4];
     uVar9 = *(undefined4 *)(param_5 + 5);
     uVar10 = *(undefined4 *)((int)param_5 + 0x2c);
-    *DAT_007ce9f4 = (int)uVar4;
+    *gSkyDmaPacketCursor = (int)uVar4;
     puVar1[5] = (int)((ulong)uVar4 >> 0x20);
     puVar1[6] = uVar9;
     puVar1[7] = uVar10;
-    puVar5 = (u32 *)(DAT_007ce9f4);
+    puVar5 = (u32 *)(gSkyDmaPacketCursor);
     uVar9 = *(undefined4 *)((int)param_5 + 0x34);
     uVar10 = *(undefined4 *)(param_5 + 7);
     uVar11 = *(undefined4 *)((int)param_5 + 0x3c);
-    puVar1 = (u32 *)(DAT_007ce9f4 + 4);
-    DAT_007ce9f4 = DAT_007ce9f4 + 4;
+    puVar1 = (u32 *)(gSkyDmaPacketCursor + 4);
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
     *puVar1 = *(undefined4 *)(param_5 + 6);
     puVar5[5] = uVar9;
     puVar5[6] = uVar10;
@@ -18464,7 +18464,7 @@ void FUN_004ecac0(code *param_1,undefined8 param_2,undefined8 *param_3,undefined
     puVar5[9] = uVar9;
     puVar5[10] = uVar10;
     puVar5[0xb] = uVar11;
-    DAT_007ce9f4 = DAT_007ce9f4 + 8;
+    gSkyDmaPacketCursor = gSkyDmaPacketCursor + 8;
     FUN_004ec4c0();
   }
   return;
@@ -18540,7 +18540,7 @@ LAB_004ecfa0:
       uVar6 = DAT_009658e8;
       uVar7 = DAT_009658ec;
       do {
-        puVar8 = (u32 *)(DAT_007ce9f4);
+        puVar8 = (u32 *)(gSkyDmaPacketCursor);
         uVar4 = uVar15;
         if (0x10 < uVar15) {
           uVar4 = 0x10;
@@ -18554,7 +18554,7 @@ LAB_004ecfa0:
         in_t5_qw = _pcpyld(auVar13,auVar10);
         auVar9._0_8_ = ((ulong)(uint)(iVar3 << 0x13) | 0x7c008000) << 0x20;
         auVar9._8_8_ = in_t2_udw;
-        *DAT_007ce9f4 = in_t5_qw._0_4_;
+        *gSkyDmaPacketCursor = in_t5_qw._0_4_;
         puVar8[1] = (*(u32*)((u8*)&in_t5_qw + 4));
         puVar8[2] = (*(u32*)((u8*)&in_t5_qw + 8));
         puVar8[3] = (*(u32*)((u8*)&in_t5_qw + 12));
@@ -18564,92 +18564,92 @@ LAB_004ecfa0:
         puVar8[6] = auVar10._8_4_;
         puVar8[7] = auVar10._12_4_;
         in_t2_udw = auVar10._8_8_;
-        puVar8 = (u32 *)(DAT_007ce9f4 + 8);
+        puVar8 = (u32 *)(gSkyDmaPacketCursor + 8);
         if (uVar4 != 0) {
           do {
             iVar3 = iVar3 + -1;
             uVar1 = *param_3;
             uVar11 = *(undefined4 *)(param_3 + 1);
             uVar12 = *(undefined4 *)((int)param_3 + 0xc);
-            DAT_007ce9f4 = (puVar8);
+            gSkyDmaPacketCursor = (puVar8);
             *puVar8 = (int)uVar1;
             puVar8[1] = (int)((ulong)uVar1 >> 0x20);
             puVar8[2] = uVar11;
             puVar8[3] = uVar12;
-            puVar8 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar8 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar1 = param_3[2];
             uVar11 = *(undefined4 *)(param_3 + 3);
             uVar12 = *(undefined4 *)((int)param_3 + 0x1c);
-            *DAT_007ce9f4 = (int)uVar1;
+            *gSkyDmaPacketCursor = (int)uVar1;
             puVar8[5] = (int)((ulong)uVar1 >> 0x20);
             puVar8[6] = uVar11;
             puVar8[7] = uVar12;
-            puVar8 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar8 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar1 = param_3[4];
             uVar11 = *(undefined4 *)(param_3 + 5);
             uVar12 = *(undefined4 *)((int)param_3 + 0x2c);
-            *DAT_007ce9f4 = (int)uVar1;
+            *gSkyDmaPacketCursor = (int)uVar1;
             puVar8[5] = (int)((ulong)uVar1 >> 0x20);
             puVar8[6] = uVar11;
             puVar8[7] = uVar12;
-            puVar8 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar8 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar1 = param_3[6];
             uVar11 = *(undefined4 *)(param_3 + 7);
             uVar12 = *(undefined4 *)((int)param_3 + 0x3c);
-            *DAT_007ce9f4 = (int)uVar1;
+            *gSkyDmaPacketCursor = (int)uVar1;
             puVar8[5] = (int)((ulong)uVar1 >> 0x20);
             puVar8[6] = uVar11;
             puVar8[7] = uVar12;
-            puVar8 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar8 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar1 = param_3[8];
             uVar11 = *(undefined4 *)(param_3 + 9);
             uVar12 = *(undefined4 *)((int)param_3 + 0x4c);
-            *DAT_007ce9f4 = (int)uVar1;
+            *gSkyDmaPacketCursor = (int)uVar1;
             puVar8[5] = (int)((ulong)uVar1 >> 0x20);
             puVar8[6] = uVar11;
             puVar8[7] = uVar12;
-            puVar8 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar8 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar1 = param_3[10];
             uVar11 = *(undefined4 *)(param_3 + 0xb);
             uVar12 = *(undefined4 *)((int)param_3 + 0x5c);
-            *DAT_007ce9f4 = (int)uVar1;
+            *gSkyDmaPacketCursor = (int)uVar1;
             puVar8[5] = (int)((ulong)uVar1 >> 0x20);
             puVar8[6] = uVar11;
             puVar8[7] = uVar12;
-            puVar8 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar8 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar1 = param_3[0xc];
             uVar11 = *(undefined4 *)(param_3 + 0xd);
             uVar12 = *(undefined4 *)((int)param_3 + 0x6c);
-            *DAT_007ce9f4 = (int)uVar1;
+            *gSkyDmaPacketCursor = (int)uVar1;
             puVar8[5] = (int)((ulong)uVar1 >> 0x20);
             puVar8[6] = uVar11;
             puVar8[7] = uVar12;
-            puVar8 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar8 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar1 = param_3[0xe];
             uVar11 = *(undefined4 *)(param_3 + 0xf);
             uVar12 = *(undefined4 *)((int)param_3 + 0x7c);
             param_3 = param_3 + 0x10;
-            *DAT_007ce9f4 = (int)uVar1;
+            *gSkyDmaPacketCursor = (int)uVar1;
             puVar8[5] = (int)((ulong)uVar1 >> 0x20);
             puVar8[6] = uVar11;
             puVar8[7] = uVar12;
-            puVar8 = (u32 *)(DAT_007ce9f4 + 4);
+            puVar8 = (u32 *)(gSkyDmaPacketCursor + 4);
           } while (iVar3 != 0);
         }
-        DAT_007ce9f4 = (puVar8);
+        gSkyDmaPacketCursor = (puVar8);
         *puVar8 = (int)uVar5;
         puVar8[1] = (int)((ulong)uVar5 >> 0x20);
         puVar8[2] = uVar6;
         puVar8[3] = uVar7;
         uVar5 = CONCAT44(DAT_00965854,DAT_00965850);
-        DAT_007ce9f4 = DAT_007ce9f4 + 4;
+        gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
         uVar6 = DAT_00965858;
         uVar7 = DAT_0096585c;
       } while (uVar15 != 0);
@@ -18711,7 +18711,7 @@ LAB_004ed230:
       uVar8 = DAT_009658e8;
       uVar9 = DAT_009658ec;
       do {
-        puVar16 = (u32 *)(DAT_007ce9f4);
+        puVar16 = (u32 *)(gSkyDmaPacketCursor);
         uVar6 = uVar15;
         if (0x10 < uVar15) {
           uVar6 = 0x10;
@@ -18725,7 +18725,7 @@ LAB_004ed230:
         uVar15 = (ulong)((int)uVar15 - iVar5);
         auVar11._0_8_ = ((ulong)(uint)(iVar5 << 0x13) | 0x7c008000) << 0x20;
         auVar11._8_8_ = in_t3_udw;
-        *DAT_007ce9f4 = in_t5_qw._0_4_;
+        *gSkyDmaPacketCursor = in_t5_qw._0_4_;
         puVar16[1] = (*(u32*)((u8*)&in_t5_qw + 4));
         puVar16[2] = (*(u32*)((u8*)&in_t5_qw + 8));
         puVar16[3] = (*(u32*)((u8*)&in_t5_qw + 12));
@@ -18735,7 +18735,7 @@ LAB_004ed230:
         puVar16[6] = auVar12._8_4_;
         puVar16[7] = auVar12._12_4_;
         in_t3_udw = auVar12._8_8_;
-        puVar10 = (u32 *)(DAT_007ce9f4 + 8);
+        puVar10 = (u32 *)(gSkyDmaPacketCursor + 8);
         puVar16 = param_3;
         if (uVar6 != 0) {
           do {
@@ -18744,82 +18744,82 @@ LAB_004ed230:
             uVar2 = puVar16[2];
             uVar3 = puVar16[3];
             param_3 = puVar16 + 0x10;
-            DAT_007ce9f4 = (puVar10);
+            gSkyDmaPacketCursor = (puVar10);
             *puVar10 = *puVar16;
             puVar10[1] = uVar1;
             puVar10[2] = uVar2;
             puVar10[3] = uVar3;
-            puVar10 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar10 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar1 = puVar16[5];
             uVar2 = puVar16[6];
             uVar3 = puVar16[7];
-            *DAT_007ce9f4 = puVar16[4];
+            *gSkyDmaPacketCursor = puVar16[4];
             puVar10[5] = uVar1;
             puVar10[6] = uVar2;
             puVar10[7] = uVar3;
-            puVar10 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar10 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar1 = puVar16[9];
             uVar2 = puVar16[10];
             uVar3 = puVar16[0xb];
-            *DAT_007ce9f4 = puVar16[8];
+            *gSkyDmaPacketCursor = puVar16[8];
             puVar10[5] = uVar1;
             puVar10[6] = uVar2;
             puVar10[7] = uVar3;
-            puVar10 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar10 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar1 = puVar16[0xd];
             uVar2 = puVar16[0xe];
             uVar3 = puVar16[0xf];
-            *DAT_007ce9f4 = puVar16[0xc];
+            *gSkyDmaPacketCursor = puVar16[0xc];
             puVar10[5] = uVar1;
             puVar10[6] = uVar2;
             puVar10[7] = uVar3;
-            puVar10 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar10 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar1 = puVar16[0x11];
             uVar2 = puVar16[0x12];
             uVar3 = puVar16[0x13];
-            *DAT_007ce9f4 = puVar16[0x10];
+            *gSkyDmaPacketCursor = puVar16[0x10];
             puVar10[5] = uVar1;
             puVar10[6] = uVar2;
             puVar10[7] = uVar3;
-            puVar10 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar10 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar1 = puVar16[0x15];
             uVar2 = puVar16[0x16];
             uVar3 = puVar16[0x17];
-            *DAT_007ce9f4 = puVar16[0x14];
+            *gSkyDmaPacketCursor = puVar16[0x14];
             puVar10[5] = uVar1;
             puVar10[6] = uVar2;
             puVar10[7] = uVar3;
-            puVar10 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar10 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar1 = puVar16[0x19];
             uVar2 = puVar16[0x1a];
             uVar3 = puVar16[0x1b];
-            *DAT_007ce9f4 = puVar16[0x18];
+            *gSkyDmaPacketCursor = puVar16[0x18];
             puVar10[5] = uVar1;
             puVar10[6] = uVar2;
             puVar10[7] = uVar3;
-            puVar10 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
-            *DAT_007ce9f4 = puVar16[0x1c];
+            puVar10 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
+            *gSkyDmaPacketCursor = puVar16[0x1c];
             puVar10[5] = puVar16[0x1d];
             puVar10[6] = puVar16[0x1e];
             puVar10[7] = puVar16[0x1f];
-            puVar10 = (u32 *)(DAT_007ce9f4 + 4);
+            puVar10 = (u32 *)(gSkyDmaPacketCursor + 4);
             puVar16 = param_3;
           } while (iVar5 != 0);
         }
-        DAT_007ce9f4 = (puVar10);
+        gSkyDmaPacketCursor = (puVar10);
         *puVar10 = (int)uVar7;
         puVar10[1] = (int)((ulong)uVar7 >> 0x20);
         puVar10[2] = uVar8;
         puVar10[3] = uVar9;
         uVar7 = CONCAT44(DAT_00965854,DAT_00965850);
-        DAT_007ce9f4 = DAT_007ce9f4 + 4;
+        gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
         uVar8 = DAT_00965858;
         uVar9 = DAT_0096585c;
       } while (uVar15 != 0);
@@ -18882,7 +18882,7 @@ LAB_004ed538:
       uVar10 = DAT_009658e8;
       uVar11 = DAT_009658ec;
       do {
-        puVar6 = (u32 *)(DAT_007ce9f4);
+        puVar6 = (u32 *)(gSkyDmaPacketCursor);
         uVar8 = uVar16;
         if (0x10 < uVar16) {
           uVar8 = 0x10;
@@ -18898,7 +18898,7 @@ LAB_004ed538:
         auVar1._0_4_ = iVar7 * 0xc0000 | 0x7c008000;
         auVar1._12_4_ = 0;
         in_t4_qw = _pcpyld(auVar1 << 0x20,auVar14);
-        *DAT_007ce9f4 = auVar13._0_4_;
+        *gSkyDmaPacketCursor = auVar13._0_4_;
         puVar6[1] = auVar13._4_4_;
         puVar6[2] = auVar13._8_4_;
         puVar6[3] = auVar13._12_4_;
@@ -18906,125 +18906,125 @@ LAB_004ed538:
         puVar6[5] = (*(u32*)((u8*)&in_t4_qw + 4));
         puVar6[6] = (*(u32*)((u8*)&in_t4_qw + 8));
         puVar6[7] = (*(u32*)((u8*)&in_t4_qw + 12));
-        puVar6 = (u32 *)(DAT_007ce9f4 + 8);
+        puVar6 = (u32 *)(gSkyDmaPacketCursor + 8);
         if (uVar8 != 0) {
           do {
             iVar7 = iVar7 + -1;
             uVar2 = param_3[1];
             uVar3 = param_3[2];
             uVar4 = param_3[3];
-            DAT_007ce9f4 = (puVar6);
+            gSkyDmaPacketCursor = (puVar6);
             *puVar6 = *param_3;
             puVar6[1] = uVar2;
             puVar6[2] = uVar3;
             puVar6[3] = uVar4;
-            puVar6 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar6 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar2 = param_3[5];
             uVar3 = param_3[6];
             uVar4 = param_3[7];
-            *DAT_007ce9f4 = param_3[4];
+            *gSkyDmaPacketCursor = param_3[4];
             puVar6[5] = uVar2;
             puVar6[6] = uVar3;
             puVar6[7] = uVar4;
-            puVar6 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar6 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar2 = param_3[9];
             uVar3 = param_3[10];
             uVar4 = param_3[0xb];
-            *DAT_007ce9f4 = param_3[8];
+            *gSkyDmaPacketCursor = param_3[8];
             puVar6[5] = uVar2;
             puVar6[6] = uVar3;
             puVar6[7] = uVar4;
-            puVar6 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar6 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar2 = param_3[0xd];
             uVar3 = param_3[0xe];
             uVar4 = param_3[0xf];
-            *DAT_007ce9f4 = param_3[0xc];
+            *gSkyDmaPacketCursor = param_3[0xc];
             puVar6[5] = uVar2;
             puVar6[6] = uVar3;
             puVar6[7] = uVar4;
-            puVar6 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar6 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar2 = param_3[0x11];
             uVar3 = param_3[0x12];
             uVar4 = param_3[0x13];
-            *DAT_007ce9f4 = param_3[0x10];
+            *gSkyDmaPacketCursor = param_3[0x10];
             puVar6[5] = uVar2;
             puVar6[6] = uVar3;
             puVar6[7] = uVar4;
-            puVar6 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar6 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar2 = param_3[0x15];
             uVar3 = param_3[0x16];
             uVar4 = param_3[0x17];
-            *DAT_007ce9f4 = param_3[0x14];
+            *gSkyDmaPacketCursor = param_3[0x14];
             puVar6[5] = uVar2;
             puVar6[6] = uVar3;
             puVar6[7] = uVar4;
-            puVar6 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar6 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar2 = param_3[0x19];
             uVar3 = param_3[0x1a];
             uVar4 = param_3[0x1b];
-            *DAT_007ce9f4 = param_3[0x18];
+            *gSkyDmaPacketCursor = param_3[0x18];
             puVar6[5] = uVar2;
             puVar6[6] = uVar3;
             puVar6[7] = uVar4;
-            puVar6 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar6 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar2 = param_3[0x1d];
             uVar3 = param_3[0x1e];
             uVar4 = param_3[0x1f];
-            *DAT_007ce9f4 = param_3[0x1c];
+            *gSkyDmaPacketCursor = param_3[0x1c];
             puVar6[5] = uVar2;
             puVar6[6] = uVar3;
             puVar6[7] = uVar4;
-            puVar6 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar6 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar2 = param_3[0x21];
             uVar3 = param_3[0x22];
             uVar4 = param_3[0x23];
-            *DAT_007ce9f4 = param_3[0x20];
+            *gSkyDmaPacketCursor = param_3[0x20];
             puVar6[5] = uVar2;
             puVar6[6] = uVar3;
             puVar6[7] = uVar4;
-            puVar6 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar6 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar2 = param_3[0x25];
             uVar3 = param_3[0x26];
             uVar4 = param_3[0x27];
-            *DAT_007ce9f4 = param_3[0x24];
+            *gSkyDmaPacketCursor = param_3[0x24];
             puVar6[5] = uVar2;
             puVar6[6] = uVar3;
             puVar6[7] = uVar4;
-            puVar6 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar6 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar2 = param_3[0x29];
             uVar3 = param_3[0x2a];
             uVar4 = param_3[0x2b];
-            *DAT_007ce9f4 = param_3[0x28];
+            *gSkyDmaPacketCursor = param_3[0x28];
             puVar6[5] = uVar2;
             puVar6[6] = uVar3;
             puVar6[7] = uVar4;
-            puVar6 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
-            *DAT_007ce9f4 = param_3[0x2c];
+            puVar6 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
+            *gSkyDmaPacketCursor = param_3[0x2c];
             puVar6[5] = param_3[0x2d];
             puVar6[6] = param_3[0x2e];
             puVar6[7] = param_3[0x2f];
             param_3 = param_3 + 0x30;
-            puVar6 = (u32 *)(DAT_007ce9f4 + 4);
+            puVar6 = (u32 *)(gSkyDmaPacketCursor + 4);
           } while (iVar7 != 0);
         }
-        DAT_007ce9f4 = (puVar6);
+        gSkyDmaPacketCursor = (puVar6);
         *puVar6 = (int)uVar9;
         puVar6[1] = (int)((ulong)uVar9 >> 0x20);
         puVar6[2] = uVar10;
         puVar6[3] = uVar11;
         uVar9 = CONCAT44(DAT_00965854,DAT_00965850);
-        DAT_007ce9f4 = DAT_007ce9f4 + 4;
+        gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
         uVar10 = DAT_00965858;
         uVar11 = DAT_0096585c;
       } while (uVar16 != 0);
@@ -19102,7 +19102,7 @@ LAB_004ed860:
       uVar12 = DAT_009658e8;
       uVar13 = DAT_009658ec;
       do {
-        puVar14 = (u32 *)(DAT_007ce9f4);
+        puVar14 = (u32 *)(gSkyDmaPacketCursor);
         uVar9 = uVar20;
         if (0x10 < uVar20) {
           uVar9 = 0x10;
@@ -19118,7 +19118,7 @@ LAB_004ed860:
         auVar6._0_8_ = ((ulong)(uint)(iVar8 * 0xc0000) | 0x7c008000) << 0x20;
         uVar20 = (ulong)((int)uVar20 - iVar8);
         auVar7 = _pcpyld(auVar6,auVar19);
-        *DAT_007ce9f4 = auVar15._0_4_;
+        *gSkyDmaPacketCursor = auVar15._0_4_;
         puVar14[1] = auVar15._4_4_;
         puVar14[2] = auVar15._8_4_;
         puVar14[3] = auVar15._12_4_;
@@ -19126,8 +19126,8 @@ LAB_004ed860:
         puVar14[5] = auVar7._4_4_;
         puVar14[6] = auVar7._8_4_;
         puVar14[7] = auVar7._12_4_;
-        auVar7._0_8_ = (long)(int)DAT_007ce9f4;
-        puVar14 = (u32 *)(DAT_007ce9f4 + 8);
+        auVar7._0_8_ = (long)(int)gSkyDmaPacketCursor;
+        puVar14 = (u32 *)(gSkyDmaPacketCursor + 8);
         if (uVar9 != 0) {
           do {
             iVar8 = iVar8 + -1;
@@ -19137,118 +19137,118 @@ LAB_004ed860:
             puVar5 = param_3 + uVar21 * 0x10;
             uVar21 = uVar21 ^ 3;
             puVar4 = param_3 + uVar21 * 0x10;
-            DAT_007ce9f4 = (puVar14);
+            gSkyDmaPacketCursor = (puVar14);
             *puVar14 = *param_3;
             puVar14[1] = uVar16;
             puVar14[2] = uVar17;
             puVar14[3] = uVar18;
-            puVar14 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar14 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar16 = param_3[5];
             uVar17 = param_3[6];
             uVar18 = param_3[7];
-            *DAT_007ce9f4 = param_3[4];
+            *gSkyDmaPacketCursor = param_3[4];
             puVar14[5] = uVar16;
             puVar14[6] = uVar17;
             puVar14[7] = uVar18;
-            puVar14 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar14 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar16 = param_3[9];
             uVar17 = param_3[10];
             uVar18 = param_3[0xb];
-            *DAT_007ce9f4 = param_3[8];
+            *gSkyDmaPacketCursor = param_3[8];
             puVar14[5] = uVar16;
             puVar14[6] = uVar17;
             puVar14[7] = uVar18;
-            puVar2 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar2 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             puVar14 = param_3 + 0xc;
             uVar16 = param_3[0xd];
             uVar17 = param_3[0xe];
             uVar18 = param_3[0xf];
             param_3 = param_3 + 0x10;
-            *DAT_007ce9f4 = *puVar14;
+            *gSkyDmaPacketCursor = *puVar14;
             puVar2[5] = uVar16;
             puVar2[6] = uVar17;
             puVar2[7] = uVar18;
-            puVar14 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar14 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar16 = puVar5[1];
             uVar17 = puVar5[2];
             uVar18 = puVar5[3];
-            *DAT_007ce9f4 = *puVar5;
+            *gSkyDmaPacketCursor = *puVar5;
             puVar14[5] = uVar16;
             puVar14[6] = uVar17;
             puVar14[7] = uVar18;
-            puVar14 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar14 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar16 = puVar5[5];
             uVar17 = puVar5[6];
             uVar18 = puVar5[7];
-            *DAT_007ce9f4 = puVar5[4];
+            *gSkyDmaPacketCursor = puVar5[4];
             puVar14[5] = uVar16;
             puVar14[6] = uVar17;
             puVar14[7] = uVar18;
-            puVar14 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar14 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar16 = puVar5[9];
             uVar17 = puVar5[10];
             uVar18 = puVar5[0xb];
-            *DAT_007ce9f4 = puVar5[8];
+            *gSkyDmaPacketCursor = puVar5[8];
             puVar14[5] = uVar16;
             puVar14[6] = uVar17;
             puVar14[7] = uVar18;
-            puVar14 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar14 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar16 = puVar5[0xd];
             uVar17 = puVar5[0xe];
             uVar18 = puVar5[0xf];
-            *DAT_007ce9f4 = puVar5[0xc];
+            *gSkyDmaPacketCursor = puVar5[0xc];
             puVar14[5] = uVar16;
             puVar14[6] = uVar17;
             puVar14[7] = uVar18;
-            puVar14 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar14 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar16 = puVar4[1];
             uVar17 = puVar4[2];
             uVar18 = puVar4[3];
-            *DAT_007ce9f4 = *puVar4;
+            *gSkyDmaPacketCursor = *puVar4;
             puVar14[5] = uVar16;
             puVar14[6] = uVar17;
             puVar14[7] = uVar18;
-            puVar14 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar14 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar16 = puVar4[5];
             uVar17 = puVar4[6];
             uVar18 = puVar4[7];
-            *DAT_007ce9f4 = puVar4[4];
+            *gSkyDmaPacketCursor = puVar4[4];
             puVar14[5] = uVar16;
             puVar14[6] = uVar17;
             puVar14[7] = uVar18;
-            puVar14 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar14 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar16 = puVar4[9];
             in_t4_udw = puVar4[10];
             in_register_000000cc = puVar4[0xb];
-            *DAT_007ce9f4 = puVar4[8];
+            *gSkyDmaPacketCursor = puVar4[8];
             puVar14[5] = uVar16;
             puVar14[6] = in_t4_udw;
             puVar14[7] = in_register_000000cc;
-            puVar14 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
-            *DAT_007ce9f4 = puVar4[0xc];
+            puVar14 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
+            *gSkyDmaPacketCursor = puVar4[0xc];
             puVar14[5] = puVar4[0xd];
             puVar14[6] = puVar4[0xe];
             puVar14[7] = puVar4[0xf];
-            puVar14 = (u32 *)(DAT_007ce9f4 + 4);
+            puVar14 = (u32 *)(gSkyDmaPacketCursor + 4);
           } while (iVar8 != 0);
         }
-        DAT_007ce9f4 = (puVar14);
+        gSkyDmaPacketCursor = (puVar14);
         *puVar14 = uVar10;
         puVar14[1] = uVar11;
         puVar14[2] = uVar12;
         puVar14[3] = uVar13;
-        DAT_007ce9f4 = DAT_007ce9f4 + 4;
+        gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
         uVar10 = DAT_00965850;
         uVar11 = DAT_00965854;
         uVar12 = DAT_00965858;
@@ -19321,7 +19321,7 @@ LAB_004edb70:
       uVar8 = DAT_009658e8;
       uVar9 = DAT_009658ec;
       do {
-        puVar19 = (u32 *)(DAT_007ce9f4);
+        puVar19 = (u32 *)(gSkyDmaPacketCursor);
         uVar6 = uVar16;
         if (0x10 < uVar16) {
           uVar6 = 0x10;
@@ -19336,7 +19336,7 @@ LAB_004edb70:
         auVar11._8_8_ = in_t3_udw;
         uVar16 = (ulong)((int)uVar16 - iVar5);
         auVar12 = _pcpyld(auVar11,auVar15);
-        *DAT_007ce9f4 = auVar13._0_4_;
+        *gSkyDmaPacketCursor = auVar13._0_4_;
         puVar19[1] = auVar13._4_4_;
         puVar19[2] = auVar13._8_4_;
         puVar19[3] = auVar13._12_4_;
@@ -19345,7 +19345,7 @@ LAB_004edb70:
         puVar19[6] = auVar12._8_4_;
         puVar19[7] = auVar12._12_4_;
         in_t3_udw = auVar12._8_8_;
-        puVar10 = (u32 *)(DAT_007ce9f4 + 8);
+        puVar10 = (u32 *)(gSkyDmaPacketCursor + 8);
         puVar19 = puVar18;
         if (uVar6 != 0) {
           do {
@@ -19354,119 +19354,119 @@ LAB_004edb70:
             uVar2 = param_3[2];
             uVar3 = param_3[3];
             puVar18 = puVar19 + 0x10;
-            DAT_007ce9f4 = (puVar10);
+            gSkyDmaPacketCursor = (puVar10);
             *puVar10 = *param_3;
             puVar10[1] = uVar14;
             puVar10[2] = uVar2;
             puVar10[3] = uVar3;
-            puVar10 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar10 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar14 = param_3[5];
             uVar2 = param_3[6];
             uVar3 = param_3[7];
-            *DAT_007ce9f4 = param_3[4];
+            *gSkyDmaPacketCursor = param_3[4];
             puVar10[5] = uVar14;
             puVar10[6] = uVar2;
             puVar10[7] = uVar3;
-            puVar10 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar10 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar14 = param_3[0xb];
-            *DAT_007ce9f4 = param_3[8];
+            *gSkyDmaPacketCursor = param_3[8];
             puVar10[5] = param_3[9];
             puVar10[6] = param_3[10];
             puVar10[7] = uVar14;
-            puVar10 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar10 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar14 = param_3[0xd];
             uVar2 = param_3[0xe];
             uVar3 = param_3[0xf];
-            *DAT_007ce9f4 = param_3[0xc];
+            *gSkyDmaPacketCursor = param_3[0xc];
             puVar10[5] = uVar14;
             puVar10[6] = uVar2;
             puVar10[7] = uVar3;
-            puVar10 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar10 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar14 = puVar19[0x11];
             uVar2 = puVar19[0x12];
             uVar3 = puVar19[0x13];
-            *DAT_007ce9f4 = puVar19[0x10];
+            *gSkyDmaPacketCursor = puVar19[0x10];
             puVar10[5] = uVar14;
             puVar10[6] = uVar2;
             puVar10[7] = uVar3;
-            puVar10 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar10 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar14 = puVar19[0x15];
             uVar2 = puVar19[0x16];
             uVar3 = puVar19[0x17];
-            *DAT_007ce9f4 = puVar19[0x14];
+            *gSkyDmaPacketCursor = puVar19[0x14];
             puVar10[5] = uVar14;
             puVar10[6] = uVar2;
             puVar10[7] = uVar3;
-            puVar10 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar10 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar14 = puVar19[0x19];
             uVar2 = puVar19[0x1a];
             uVar3 = puVar19[0x1b];
-            *DAT_007ce9f4 = puVar19[0x18];
+            *gSkyDmaPacketCursor = puVar19[0x18];
             puVar10[5] = uVar14;
             puVar10[6] = uVar2;
             puVar10[7] = uVar3;
-            puVar10 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar10 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar14 = puVar19[0x1d];
             uVar2 = puVar19[0x1e];
             uVar3 = puVar19[0x1f];
-            *DAT_007ce9f4 = puVar19[0x1c];
+            *gSkyDmaPacketCursor = puVar19[0x1c];
             puVar10[5] = uVar14;
             puVar10[6] = uVar2;
             puVar10[7] = uVar3;
-            puVar10 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar10 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar14 = puVar19[0x21];
             uVar2 = puVar19[0x22];
             uVar3 = puVar19[0x23];
-            *DAT_007ce9f4 = puVar19[0x20];
+            *gSkyDmaPacketCursor = puVar19[0x20];
             puVar10[5] = uVar14;
             puVar10[6] = uVar2;
             puVar10[7] = uVar3;
-            puVar10 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar10 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar14 = puVar19[0x25];
             uVar2 = puVar19[0x26];
             uVar3 = puVar19[0x27];
-            *DAT_007ce9f4 = puVar19[0x24];
+            *gSkyDmaPacketCursor = puVar19[0x24];
             puVar10[5] = uVar14;
             puVar10[6] = uVar2;
             puVar10[7] = uVar3;
-            puVar10 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar10 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar14 = puVar19[0x29];
             uVar2 = puVar19[0x2a];
             uVar3 = puVar19[0x2b];
-            *DAT_007ce9f4 = puVar19[0x28];
+            *gSkyDmaPacketCursor = puVar19[0x28];
             puVar10[5] = uVar14;
             puVar10[6] = uVar2;
             puVar10[7] = uVar3;
-            puVar10 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar10 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar14 = puVar19[0x2d];
             uVar2 = puVar19[0x2e];
             uVar3 = puVar19[0x2f];
-            *DAT_007ce9f4 = puVar19[0x2c];
+            *gSkyDmaPacketCursor = puVar19[0x2c];
             puVar10[5] = uVar14;
             puVar10[6] = uVar2;
             puVar10[7] = uVar3;
-            puVar10 = (u32 *)(DAT_007ce9f4 + 4);
+            puVar10 = (u32 *)(gSkyDmaPacketCursor + 4);
             puVar19 = puVar18;
           } while (iVar5 != 0);
         }
-        DAT_007ce9f4 = (puVar10);
+        gSkyDmaPacketCursor = (puVar10);
         *puVar10 = (int)uVar7;
         puVar10[1] = (int)((ulong)uVar7 >> 0x20);
         puVar10[2] = uVar8;
         puVar10[3] = uVar9;
         uVar7 = CONCAT44(DAT_00965854,DAT_00965850);
-        DAT_007ce9f4 = DAT_007ce9f4 + 4;
+        gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
         uVar8 = DAT_00965858;
         uVar9 = DAT_0096585c;
       } while (uVar16 != 0);
@@ -19553,7 +19553,7 @@ LAB_004edea0:
       uVar12 = DAT_009658e8;
       uVar13 = DAT_009658ec;
       do {
-        puVar14 = (u32 *)(DAT_007ce9f4);
+        puVar14 = (u32 *)(gSkyDmaPacketCursor);
         uVar9 = uVar20;
         if (0x10 < uVar20) {
           uVar9 = 0x10;
@@ -19567,7 +19567,7 @@ LAB_004edea0:
         uVar20 = (ulong)((int)uVar20 - iVar8);
         auVar6._0_8_ = ((ulong)(uint)(iVar8 << 0x13) | 0x7c008000) << 0x20;
         auVar6._8_8_ = auVar5._8_8_;
-        *DAT_007ce9f4 = in_t5_qw._0_4_;
+        *gSkyDmaPacketCursor = in_t5_qw._0_4_;
         puVar14[1] = (*(u32*)((u8*)&in_t5_qw + 4));
         puVar14[2] = (*(u32*)((u8*)&in_t5_qw + 8));
         puVar14[3] = (*(u32*)((u8*)&in_t5_qw + 12));
@@ -19576,9 +19576,9 @@ LAB_004edea0:
         puVar14[5] = auVar7._4_4_;
         puVar14[6] = auVar7._8_4_;
         puVar14[7] = auVar7._12_4_;
-        auVar7._0_8_ = (long)(int)DAT_007ce9f4;
-        puVar14 = (u32 *)(DAT_007ce9f4 + 8);
-        while (DAT_007ce9f4 = puVar14, uVar9 != 0) {
+        auVar7._0_8_ = (long)(int)gSkyDmaPacketCursor;
+        puVar14 = (u32 *)(gSkyDmaPacketCursor + 8);
+        while (gSkyDmaPacketCursor = puVar14, uVar9 != 0) {
           iVar8 = iVar8 + -1;
           uVar9 = (ulong)iVar8;
           (*(u64*)((u8*)&in_t5_qw + 0)) = uVar9;
@@ -19592,73 +19592,73 @@ LAB_004edea0:
           puVar14[1] = uVar16;
           puVar14[2] = uVar17;
           puVar14[3] = uVar18;
-          puVar14 = (u32 *)(DAT_007ce9f4);
-          DAT_007ce9f4 = DAT_007ce9f4 + 4;
+          puVar14 = (u32 *)(gSkyDmaPacketCursor);
+          gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
           uVar16 = puVar4[5];
           uVar17 = puVar4[6];
           uVar18 = puVar4[7];
-          *DAT_007ce9f4 = puVar4[4];
+          *gSkyDmaPacketCursor = puVar4[4];
           puVar14[5] = uVar16;
           puVar14[6] = uVar17;
           puVar14[7] = uVar18;
-          puVar14 = (u32 *)(DAT_007ce9f4);
-          DAT_007ce9f4 = DAT_007ce9f4 + 4;
+          puVar14 = (u32 *)(gSkyDmaPacketCursor);
+          gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
           uVar16 = puVar4[9];
           uVar17 = puVar4[10];
           uVar18 = puVar4[0xb];
-          *DAT_007ce9f4 = puVar4[8];
+          *gSkyDmaPacketCursor = puVar4[8];
           puVar14[5] = uVar16;
           puVar14[6] = uVar17;
           puVar14[7] = uVar18;
-          puVar14 = (u32 *)(DAT_007ce9f4);
-          DAT_007ce9f4 = DAT_007ce9f4 + 4;
+          puVar14 = (u32 *)(gSkyDmaPacketCursor);
+          gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
           uVar1 = *(undefined8 *)(puVar4 + 0xc);
           uVar16 = puVar4[0xe];
           uVar17 = puVar4[0xf];
-          *DAT_007ce9f4 = (int)uVar1;
+          *gSkyDmaPacketCursor = (int)uVar1;
           puVar14[5] = (int)((ulong)uVar1 >> 0x20);
           puVar14[6] = uVar16;
           puVar14[7] = uVar17;
-          puVar14 = (u32 *)(DAT_007ce9f4);
-          DAT_007ce9f4 = DAT_007ce9f4 + 4;
+          puVar14 = (u32 *)(gSkyDmaPacketCursor);
+          gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
           uVar1 = *puVar3;
           uVar16 = *(undefined4 *)(puVar3 + 1);
           uVar17 = *(undefined4 *)((int)puVar3 + 0xc);
-          *DAT_007ce9f4 = (int)uVar1;
+          *gSkyDmaPacketCursor = (int)uVar1;
           puVar14[5] = (int)((ulong)uVar1 >> 0x20);
           puVar14[6] = uVar16;
           puVar14[7] = uVar17;
-          puVar14 = (u32 *)(DAT_007ce9f4);
-          DAT_007ce9f4 = DAT_007ce9f4 + 4;
+          puVar14 = (u32 *)(gSkyDmaPacketCursor);
+          gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
           uVar1 = puVar3[2];
           uVar16 = *(undefined4 *)(puVar3 + 3);
           uVar17 = *(undefined4 *)((int)puVar3 + 0x1c);
-          *DAT_007ce9f4 = (int)uVar1;
+          *gSkyDmaPacketCursor = (int)uVar1;
           puVar14[5] = (int)((ulong)uVar1 >> 0x20);
           puVar14[6] = uVar16;
           puVar14[7] = uVar17;
-          puVar14 = (u32 *)(DAT_007ce9f4);
-          DAT_007ce9f4 = DAT_007ce9f4 + 4;
+          puVar14 = (u32 *)(gSkyDmaPacketCursor);
+          gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
           uVar1 = puVar3[4];
           uVar16 = *(undefined4 *)(puVar3 + 5);
           uVar17 = *(undefined4 *)((int)puVar3 + 0x2c);
-          *DAT_007ce9f4 = (int)uVar1;
+          *gSkyDmaPacketCursor = (int)uVar1;
           puVar14[5] = (int)((ulong)uVar1 >> 0x20);
           puVar14[6] = uVar16;
           puVar14[7] = uVar17;
-          puVar14 = (u32 *)(DAT_007ce9f4);
-          DAT_007ce9f4 = DAT_007ce9f4 + 4;
-          *DAT_007ce9f4 = puVar3[6];
+          puVar14 = (u32 *)(gSkyDmaPacketCursor);
+          gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
+          *gSkyDmaPacketCursor = puVar3[6];
           puVar14[5] = puVar3[7];
           puVar14[6] = puVar3[8];
           puVar14[7] = puVar3[9];
-          puVar14 = (u32 *)(DAT_007ce9f4 + 4);
+          puVar14 = (u32 *)(gSkyDmaPacketCursor + 4);
         }
         *puVar14 = uVar10;
         puVar14[1] = uVar11;
         puVar14[2] = uVar12;
         puVar14[3] = uVar13;
-        DAT_007ce9f4 = DAT_007ce9f4 + 4;
+        gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
         uVar10 = DAT_00965850;
         uVar11 = DAT_00965854;
         uVar12 = DAT_00965858;
@@ -19729,7 +19729,7 @@ LAB_004ee150:
       uVar12 = DAT_009658e8;
       uVar13 = DAT_009658ec;
       do {
-        puVar14 = (u32 *)(DAT_007ce9f4);
+        puVar14 = (u32 *)(gSkyDmaPacketCursor);
         uVar9 = uVar20;
         if (0x10 < uVar20) {
           uVar9 = 0x10;
@@ -19743,7 +19743,7 @@ LAB_004ee150:
         uVar20 = (ulong)((int)uVar20 - iVar8);
         auVar6._0_8_ = ((ulong)(uint)(iVar8 << 0x13) | 0x7c008000) << 0x20;
         auVar6._8_8_ = auVar5._8_8_;
-        *DAT_007ce9f4 = in_t5_qw._0_4_;
+        *gSkyDmaPacketCursor = in_t5_qw._0_4_;
         puVar14[1] = (*(u32*)((u8*)&in_t5_qw + 4));
         puVar14[2] = (*(u32*)((u8*)&in_t5_qw + 8));
         puVar14[3] = (*(u32*)((u8*)&in_t5_qw + 12));
@@ -19752,9 +19752,9 @@ LAB_004ee150:
         puVar14[5] = auVar7._4_4_;
         puVar14[6] = auVar7._8_4_;
         puVar14[7] = auVar7._12_4_;
-        auVar7._0_8_ = (long)(int)DAT_007ce9f4;
-        puVar14 = (u32 *)(DAT_007ce9f4 + 8);
-        while (DAT_007ce9f4 = puVar14, uVar9 != 0) {
+        auVar7._0_8_ = (long)(int)gSkyDmaPacketCursor;
+        puVar14 = (u32 *)(gSkyDmaPacketCursor + 8);
+        while (gSkyDmaPacketCursor = puVar14, uVar9 != 0) {
           iVar8 = iVar8 + -1;
           uVar9 = (ulong)iVar8;
           (*(u64*)((u8*)&in_t5_qw + 0)) = uVar9;
@@ -19768,73 +19768,73 @@ LAB_004ee150:
           puVar14[1] = uVar16;
           puVar14[2] = uVar17;
           puVar14[3] = uVar18;
-          puVar14 = (u32 *)(DAT_007ce9f4);
-          DAT_007ce9f4 = DAT_007ce9f4 + 4;
+          puVar14 = (u32 *)(gSkyDmaPacketCursor);
+          gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
           uVar16 = puVar4[5];
           uVar17 = puVar4[6];
           uVar18 = puVar4[7];
-          *DAT_007ce9f4 = puVar4[4];
+          *gSkyDmaPacketCursor = puVar4[4];
           puVar14[5] = uVar16;
           puVar14[6] = uVar17;
           puVar14[7] = uVar18;
-          puVar14 = (u32 *)(DAT_007ce9f4);
-          DAT_007ce9f4 = DAT_007ce9f4 + 4;
+          puVar14 = (u32 *)(gSkyDmaPacketCursor);
+          gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
           uVar16 = puVar4[9];
           uVar17 = puVar4[10];
           uVar18 = puVar4[0xb];
-          *DAT_007ce9f4 = puVar4[8];
+          *gSkyDmaPacketCursor = puVar4[8];
           puVar14[5] = uVar16;
           puVar14[6] = uVar17;
           puVar14[7] = uVar18;
-          puVar14 = (u32 *)(DAT_007ce9f4);
-          DAT_007ce9f4 = DAT_007ce9f4 + 4;
+          puVar14 = (u32 *)(gSkyDmaPacketCursor);
+          gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
           uVar1 = *(undefined8 *)(puVar4 + 0xc);
           uVar16 = puVar4[0xe];
           uVar17 = puVar4[0xf];
-          *DAT_007ce9f4 = (int)uVar1;
+          *gSkyDmaPacketCursor = (int)uVar1;
           puVar14[5] = (int)((ulong)uVar1 >> 0x20);
           puVar14[6] = uVar16;
           puVar14[7] = uVar17;
-          puVar14 = (u32 *)(DAT_007ce9f4);
-          DAT_007ce9f4 = DAT_007ce9f4 + 4;
+          puVar14 = (u32 *)(gSkyDmaPacketCursor);
+          gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
           uVar1 = *puVar3;
           uVar16 = *(undefined4 *)(puVar3 + 1);
           uVar17 = *(undefined4 *)((int)puVar3 + 0xc);
-          *DAT_007ce9f4 = (int)uVar1;
+          *gSkyDmaPacketCursor = (int)uVar1;
           puVar14[5] = (int)((ulong)uVar1 >> 0x20);
           puVar14[6] = uVar16;
           puVar14[7] = uVar17;
-          puVar14 = (u32 *)(DAT_007ce9f4);
-          DAT_007ce9f4 = DAT_007ce9f4 + 4;
+          puVar14 = (u32 *)(gSkyDmaPacketCursor);
+          gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
           uVar1 = puVar3[2];
           uVar16 = *(undefined4 *)(puVar3 + 3);
           uVar17 = *(undefined4 *)((int)puVar3 + 0x1c);
-          *DAT_007ce9f4 = (int)uVar1;
+          *gSkyDmaPacketCursor = (int)uVar1;
           puVar14[5] = (int)((ulong)uVar1 >> 0x20);
           puVar14[6] = uVar16;
           puVar14[7] = uVar17;
-          puVar14 = (u32 *)(DAT_007ce9f4);
-          DAT_007ce9f4 = DAT_007ce9f4 + 4;
+          puVar14 = (u32 *)(gSkyDmaPacketCursor);
+          gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
           uVar1 = puVar3[4];
           uVar16 = *(undefined4 *)(puVar3 + 5);
           uVar17 = *(undefined4 *)((int)puVar3 + 0x2c);
-          *DAT_007ce9f4 = (int)uVar1;
+          *gSkyDmaPacketCursor = (int)uVar1;
           puVar14[5] = (int)((ulong)uVar1 >> 0x20);
           puVar14[6] = uVar16;
           puVar14[7] = uVar17;
-          puVar14 = (u32 *)(DAT_007ce9f4);
-          DAT_007ce9f4 = DAT_007ce9f4 + 4;
-          *DAT_007ce9f4 = puVar3[6];
+          puVar14 = (u32 *)(gSkyDmaPacketCursor);
+          gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
+          *gSkyDmaPacketCursor = puVar3[6];
           puVar14[5] = puVar3[7];
           puVar14[6] = puVar3[8];
           puVar14[7] = puVar3[9];
-          puVar14 = (u32 *)(DAT_007ce9f4 + 4);
+          puVar14 = (u32 *)(gSkyDmaPacketCursor + 4);
         }
         *puVar14 = uVar10;
         puVar14[1] = uVar11;
         puVar14[2] = uVar12;
         puVar14[3] = uVar13;
-        DAT_007ce9f4 = DAT_007ce9f4 + 4;
+        gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
         uVar10 = DAT_00965850;
         uVar11 = DAT_00965854;
         uVar12 = DAT_00965858;
@@ -19907,7 +19907,7 @@ LAB_004ee480:
       uVar12 = DAT_009658e8;
       uVar13 = DAT_009658ec;
       do {
-        puVar14 = (u32 *)(DAT_007ce9f4);
+        puVar14 = (u32 *)(gSkyDmaPacketCursor);
         uVar9 = uVar21;
         if (0x10 < uVar21) {
           uVar9 = 0x10;
@@ -19923,7 +19923,7 @@ LAB_004ee480:
         auVar5._0_8_ = ((ulong)(uint)(iVar8 * 0xc0000) | 0x7c008000) << 0x20;
         uVar21 = (ulong)((int)uVar21 - iVar8);
         auVar6 = _pcpyld(auVar5,auVar19);
-        *DAT_007ce9f4 = auVar15._0_4_;
+        *gSkyDmaPacketCursor = auVar15._0_4_;
         puVar14[1] = auVar15._4_4_;
         puVar14[2] = auVar15._8_4_;
         puVar14[3] = auVar15._12_4_;
@@ -19931,8 +19931,8 @@ LAB_004ee480:
         puVar14[5] = auVar6._4_4_;
         puVar14[6] = auVar6._8_4_;
         puVar14[7] = auVar6._12_4_;
-        auVar6._0_8_ = (long)(int)DAT_007ce9f4;
-        puVar14 = (u32 *)(DAT_007ce9f4 + 8);
+        auVar6._0_8_ = (long)(int)gSkyDmaPacketCursor;
+        puVar14 = (u32 *)(gSkyDmaPacketCursor + 8);
         if (uVar9 != 0) {
           do {
             iVar8 = iVar8 + -1;
@@ -19943,113 +19943,113 @@ LAB_004ee480:
             puVar4 = (undefined4 *)(param_3 + (uint)param_4[1] * 0x40);
             puVar3 = (undefined4 *)(param_3 + (uint)param_4[2] * 0x40);
             param_4 = param_4 + 3;
-            DAT_007ce9f4 = (puVar14);
+            gSkyDmaPacketCursor = (puVar14);
             *puVar14 = *puVar7;
             puVar14[1] = uVar16;
             puVar14[2] = uVar17;
             puVar14[3] = uVar18;
-            puVar14 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar14 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar16 = puVar7[5];
             uVar17 = puVar7[6];
             uVar18 = puVar7[7];
-            *DAT_007ce9f4 = puVar7[4];
+            *gSkyDmaPacketCursor = puVar7[4];
             puVar14[5] = uVar16;
             puVar14[6] = uVar17;
             puVar14[7] = uVar18;
-            puVar14 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar14 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar16 = puVar7[9];
             uVar17 = puVar7[10];
             uVar18 = puVar7[0xb];
-            *DAT_007ce9f4 = puVar7[8];
+            *gSkyDmaPacketCursor = puVar7[8];
             puVar14[5] = uVar16;
             puVar14[6] = uVar17;
             puVar14[7] = uVar18;
-            puVar14 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar14 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar16 = puVar7[0xd];
             uVar17 = puVar7[0xe];
             uVar18 = puVar7[0xf];
-            *DAT_007ce9f4 = puVar7[0xc];
+            *gSkyDmaPacketCursor = puVar7[0xc];
             puVar14[5] = uVar16;
             puVar14[6] = uVar17;
             puVar14[7] = uVar18;
-            puVar14 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar14 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar16 = puVar4[1];
             uVar17 = puVar4[2];
             uVar18 = puVar4[3];
-            *DAT_007ce9f4 = *puVar4;
+            *gSkyDmaPacketCursor = *puVar4;
             puVar14[5] = uVar16;
             puVar14[6] = uVar17;
             puVar14[7] = uVar18;
-            puVar14 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar14 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar16 = puVar4[5];
             uVar17 = puVar4[6];
             uVar18 = puVar4[7];
-            *DAT_007ce9f4 = puVar4[4];
+            *gSkyDmaPacketCursor = puVar4[4];
             puVar14[5] = uVar16;
             puVar14[6] = uVar17;
             puVar14[7] = uVar18;
-            puVar14 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
-            *DAT_007ce9f4 = puVar4[8];
+            puVar14 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
+            *gSkyDmaPacketCursor = puVar4[8];
             puVar14[5] = puVar4[9];
             puVar14[6] = puVar4[10];
             puVar14[7] = puVar4[0xb];
-            puVar14 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar14 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar16 = puVar4[0xd];
             uVar17 = puVar4[0xe];
             uVar18 = puVar4[0xf];
-            *DAT_007ce9f4 = puVar4[0xc];
+            *gSkyDmaPacketCursor = puVar4[0xc];
             puVar14[5] = uVar16;
             puVar14[6] = uVar17;
             puVar14[7] = uVar18;
-            puVar14 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar14 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar16 = puVar3[1];
             uVar17 = puVar3[2];
             uVar18 = puVar3[3];
-            *DAT_007ce9f4 = *puVar3;
+            *gSkyDmaPacketCursor = *puVar3;
             puVar14[5] = uVar16;
             puVar14[6] = uVar17;
             puVar14[7] = uVar18;
-            puVar14 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar14 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar16 = puVar3[5];
             uVar17 = puVar3[6];
             uVar18 = puVar3[7];
-            *DAT_007ce9f4 = puVar3[4];
+            *gSkyDmaPacketCursor = puVar3[4];
             puVar14[5] = uVar16;
             puVar14[6] = uVar17;
             puVar14[7] = uVar18;
-            puVar14 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar14 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar16 = puVar3[9];
             in_a1_udw = puVar3[10];
             in_register_0000005c = puVar3[0xb];
-            *DAT_007ce9f4 = puVar3[8];
+            *gSkyDmaPacketCursor = puVar3[8];
             puVar14[5] = uVar16;
             puVar14[6] = in_a1_udw;
             puVar14[7] = in_register_0000005c;
-            puVar14 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
-            *DAT_007ce9f4 = puVar3[0xc];
+            puVar14 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
+            *gSkyDmaPacketCursor = puVar3[0xc];
             puVar14[5] = puVar3[0xd];
             puVar14[6] = puVar3[0xe];
             puVar14[7] = puVar3[0xf];
-            puVar14 = (u32 *)(DAT_007ce9f4 + 4);
+            puVar14 = (u32 *)(gSkyDmaPacketCursor + 4);
           } while (iVar8 != 0);
         }
-        DAT_007ce9f4 = (puVar14);
+        gSkyDmaPacketCursor = (puVar14);
         *puVar14 = uVar10;
         puVar14[1] = uVar11;
         puVar14[2] = uVar12;
         puVar14[3] = uVar13;
-        DAT_007ce9f4 = DAT_007ce9f4 + 4;
+        gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
         uVar10 = DAT_00965850;
         uVar11 = DAT_00965854;
         uVar12 = DAT_00965858;
@@ -20129,7 +20129,7 @@ LAB_004ee7d0:
       uVar15 = DAT_009658e8;
       uVar16 = DAT_009658ec;
       do {
-        puVar17 = (u32 *)(DAT_007ce9f4);
+        puVar17 = (u32 *)(gSkyDmaPacketCursor);
         uVar12 = uVar24;
         if (0x10 < uVar24) {
           uVar12 = 0x10;
@@ -20144,7 +20144,7 @@ LAB_004ee7d0:
         auVar9._8_8_ = in_a0_udw;
         uVar24 = (ulong)((int)uVar24 - iVar11);
         auVar10 = _pcpyld(auVar9,auVar23);
-        *DAT_007ce9f4 = auVar18._0_4_;
+        *gSkyDmaPacketCursor = auVar18._0_4_;
         puVar17[1] = auVar18._4_4_;
         puVar17[2] = auVar18._8_4_;
         puVar17[3] = auVar18._12_4_;
@@ -20153,7 +20153,7 @@ LAB_004ee7d0:
         puVar17[6] = auVar10._8_4_;
         puVar17[7] = auVar10._12_4_;
         in_a0_udw = auVar10._8_8_;
-        puVar17 = (u32 *)(DAT_007ce9f4 + 8);
+        puVar17 = (u32 *)(gSkyDmaPacketCursor + 8);
         uVar26 = uVar25;
         if (uVar12 != 0) {
           do {
@@ -20169,112 +20169,112 @@ LAB_004ee7d0:
             uVar21 = *(undefined4 *)((int)puVar8 + 0xc);
             puVar7 = (undefined4 *)(param_3 + (uint)*puVar6 * 0x40);
             puVar22 = (undefined4 *)(param_3 + (uint)*puVar19 * 0x40);
-            DAT_007ce9f4 = (puVar17);
+            gSkyDmaPacketCursor = (puVar17);
             *puVar17 = (int)uVar2;
             puVar17[1] = (int)((ulong)uVar2 >> 0x20);
             puVar17[2] = uVar20;
             puVar17[3] = uVar21;
-            puVar17 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar17 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar2 = puVar8[2];
             uVar20 = *(undefined4 *)(puVar8 + 3);
             uVar21 = *(undefined4 *)((int)puVar8 + 0x1c);
-            *DAT_007ce9f4 = (int)uVar2;
+            *gSkyDmaPacketCursor = (int)uVar2;
             puVar17[5] = (int)((ulong)uVar2 >> 0x20);
             puVar17[6] = uVar20;
             puVar17[7] = uVar21;
-            puVar17 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar17 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar2 = puVar8[4];
             uVar20 = *(undefined4 *)(puVar8 + 5);
             uVar21 = *(undefined4 *)((int)puVar8 + 0x2c);
-            *DAT_007ce9f4 = (int)uVar2;
+            *gSkyDmaPacketCursor = (int)uVar2;
             puVar17[5] = (int)((ulong)uVar2 >> 0x20);
             puVar17[6] = uVar20;
             puVar17[7] = uVar21;
-            puVar17 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar17 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar20 = *(undefined4 *)((int)puVar8 + 0x34);
             uVar21 = *(undefined4 *)(puVar8 + 7);
             uVar4 = *(undefined4 *)((int)puVar8 + 0x3c);
-            *DAT_007ce9f4 = *(undefined4 *)(puVar8 + 6);
+            *gSkyDmaPacketCursor = *(undefined4 *)(puVar8 + 6);
             puVar17[5] = uVar20;
             puVar17[6] = uVar21;
             puVar17[7] = uVar4;
-            puVar17 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar17 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar20 = puVar7[1];
             uVar21 = puVar7[2];
             uVar4 = puVar7[3];
-            *DAT_007ce9f4 = *puVar7;
+            *gSkyDmaPacketCursor = *puVar7;
             puVar17[5] = uVar20;
             puVar17[6] = uVar21;
             puVar17[7] = uVar4;
-            puVar17 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar17 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar20 = puVar7[5];
             uVar21 = puVar7[6];
             uVar4 = puVar7[7];
-            *DAT_007ce9f4 = puVar7[4];
+            *gSkyDmaPacketCursor = puVar7[4];
             puVar17[5] = uVar20;
             puVar17[6] = uVar21;
             puVar17[7] = uVar4;
-            puVar17 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
-            *DAT_007ce9f4 = puVar7[8];
+            puVar17 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
+            *gSkyDmaPacketCursor = puVar7[8];
             puVar17[5] = puVar7[9];
             puVar17[6] = puVar7[10];
             puVar17[7] = puVar7[0xb];
-            puVar17 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar17 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar20 = puVar7[0xd];
             uVar21 = puVar7[0xe];
             uVar4 = puVar7[0xf];
-            *DAT_007ce9f4 = puVar7[0xc];
+            *gSkyDmaPacketCursor = puVar7[0xc];
             puVar17[5] = uVar20;
             puVar17[6] = uVar21;
             puVar17[7] = uVar4;
-            puVar17 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar17 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar20 = puVar22[1];
             uVar21 = puVar22[2];
             uVar4 = puVar22[3];
-            *DAT_007ce9f4 = *puVar22;
+            *gSkyDmaPacketCursor = *puVar22;
             puVar17[5] = uVar20;
             puVar17[6] = uVar21;
             puVar17[7] = uVar4;
-            puVar17 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar17 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar20 = puVar22[7];
-            *DAT_007ce9f4 = puVar22[4];
+            *gSkyDmaPacketCursor = puVar22[4];
             puVar17[5] = puVar22[5];
             puVar17[6] = puVar22[6];
             puVar17[7] = uVar20;
-            puVar17 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar17 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar20 = puVar22[0xb];
-            *DAT_007ce9f4 = puVar22[8];
+            *gSkyDmaPacketCursor = puVar22[8];
             puVar17[5] = puVar22[9];
             puVar17[6] = puVar22[10];
             puVar17[7] = uVar20;
-            puVar17 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar17 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar20 = puVar22[0xf];
             in_a0_udw = *(undefined8 *)(puVar22 + 0xe);
-            *DAT_007ce9f4 = puVar22[0xc];
+            *gSkyDmaPacketCursor = puVar22[0xc];
             puVar17[5] = puVar22[0xd];
             puVar17[6] = puVar22[0xe];
             puVar17[7] = uVar20;
-            puVar17 = (u32 *)(DAT_007ce9f4 + 4);
+            puVar17 = (u32 *)(gSkyDmaPacketCursor + 4);
             uVar26 = uVar25;
           } while (iVar11 != 0);
         }
-        DAT_007ce9f4 = (puVar17);
+        gSkyDmaPacketCursor = (puVar17);
         *puVar17 = uVar13;
         puVar17[1] = uVar14;
         puVar17[2] = uVar15;
         puVar17[3] = uVar16;
-        DAT_007ce9f4 = DAT_007ce9f4 + 4;
+        gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
         uVar13 = DAT_00965850;
         uVar14 = DAT_00965854;
         uVar15 = DAT_00965858;
@@ -20355,7 +20355,7 @@ LAB_004eeb18:
       uVar13 = DAT_009658e8;
       uVar14 = DAT_009658ec;
       do {
-        puVar15 = (u32 *)(DAT_007ce9f4);
+        puVar15 = (u32 *)(gSkyDmaPacketCursor);
         uVar10 = uVar22;
         if (0x10 < uVar22) {
           uVar10 = 0x10;
@@ -20371,7 +20371,7 @@ LAB_004eeb18:
         auVar7._0_8_ = ((ulong)(uint)(iVar9 * 0xc0000) | 0x7c008000) << 0x20;
         uVar22 = (ulong)((int)uVar22 - iVar9);
         auVar8 = _pcpyld(auVar7,auVar20);
-        *DAT_007ce9f4 = auVar19._0_4_;
+        *gSkyDmaPacketCursor = auVar19._0_4_;
         puVar15[1] = auVar19._4_4_;
         puVar15[2] = auVar19._8_4_;
         puVar15[3] = auVar19._12_4_;
@@ -20379,8 +20379,8 @@ LAB_004eeb18:
         puVar15[5] = auVar8._4_4_;
         puVar15[6] = auVar8._8_4_;
         puVar15[7] = auVar8._12_4_;
-        auVar8._0_8_ = (long)(int)DAT_007ce9f4;
-        puVar15 = (u32 *)(DAT_007ce9f4 + 8);
+        auVar8._0_8_ = (long)(int)gSkyDmaPacketCursor;
+        puVar15 = (u32 *)(gSkyDmaPacketCursor + 8);
         if (uVar10 != 0) {
           do {
             iVar9 = iVar9 + -1;
@@ -20389,118 +20389,118 @@ LAB_004eeb18:
             uVar17 = puVar21[2];
             uVar18 = puVar21[3];
             puVar6 = (undefined8 *)(param_3 + (uint)param_4[1] * 0x40);
-            DAT_007ce9f4 = (puVar15);
+            gSkyDmaPacketCursor = (puVar15);
             *puVar15 = *puVar21;
             puVar15[1] = uVar16;
             puVar15[2] = uVar17;
             puVar15[3] = uVar18;
-            puVar15 = (u32 *)(DAT_007ce9f4);
+            puVar15 = (u32 *)(gSkyDmaPacketCursor);
             param_4 = param_4 + 1;
             puVar5 = (undefined4 *)(param_3 + (uint)uVar1 * 0x40);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar16 = puVar21[5];
             uVar17 = puVar21[6];
             uVar18 = puVar21[7];
-            *DAT_007ce9f4 = puVar21[4];
+            *gSkyDmaPacketCursor = puVar21[4];
             puVar15[5] = uVar16;
             puVar15[6] = uVar17;
             puVar15[7] = uVar18;
-            puVar15 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar15 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar16 = puVar21[9];
             uVar17 = puVar21[10];
             uVar18 = puVar21[0xb];
-            *DAT_007ce9f4 = puVar21[8];
+            *gSkyDmaPacketCursor = puVar21[8];
             puVar15[5] = uVar16;
             puVar15[6] = uVar17;
             puVar15[7] = uVar18;
-            puVar15 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar15 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar16 = puVar21[0xd];
             uVar17 = puVar21[0xe];
             uVar18 = puVar21[0xf];
-            *DAT_007ce9f4 = puVar21[0xc];
+            *gSkyDmaPacketCursor = puVar21[0xc];
             puVar15[5] = uVar16;
             puVar15[6] = uVar17;
             puVar15[7] = uVar18;
-            puVar15 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar15 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar3 = *puVar6;
             uVar16 = *(undefined4 *)(puVar6 + 1);
             uVar17 = *(undefined4 *)((int)puVar6 + 0xc);
-            *DAT_007ce9f4 = (int)uVar3;
+            *gSkyDmaPacketCursor = (int)uVar3;
             puVar15[5] = (int)((ulong)uVar3 >> 0x20);
             puVar15[6] = uVar16;
             puVar15[7] = uVar17;
-            puVar15 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar15 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar3 = puVar6[2];
             uVar16 = *(undefined4 *)(puVar6 + 3);
             uVar17 = *(undefined4 *)((int)puVar6 + 0x1c);
-            *DAT_007ce9f4 = (int)uVar3;
+            *gSkyDmaPacketCursor = (int)uVar3;
             puVar15[5] = (int)((ulong)uVar3 >> 0x20);
             puVar15[6] = uVar16;
             puVar15[7] = uVar17;
-            puVar15 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar15 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar3 = puVar6[4];
             uVar16 = *(undefined4 *)(puVar6 + 5);
             uVar17 = *(undefined4 *)((int)puVar6 + 0x2c);
-            *DAT_007ce9f4 = (int)uVar3;
+            *gSkyDmaPacketCursor = (int)uVar3;
             puVar15[5] = (int)((ulong)uVar3 >> 0x20);
             puVar15[6] = uVar16;
             puVar15[7] = uVar17;
-            puVar15 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar15 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar16 = *(undefined4 *)((int)puVar6 + 0x34);
             uVar17 = *(undefined4 *)(puVar6 + 7);
             uVar18 = *(undefined4 *)((int)puVar6 + 0x3c);
-            *DAT_007ce9f4 = *(undefined4 *)(puVar6 + 6);
+            *gSkyDmaPacketCursor = *(undefined4 *)(puVar6 + 6);
             puVar15[5] = uVar16;
             puVar15[6] = uVar17;
             puVar15[7] = uVar18;
-            puVar15 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar15 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar16 = puVar5[1];
             uVar17 = puVar5[2];
             uVar18 = puVar5[3];
-            *DAT_007ce9f4 = *puVar5;
+            *gSkyDmaPacketCursor = *puVar5;
             puVar15[5] = uVar16;
             puVar15[6] = uVar17;
             puVar15[7] = uVar18;
-            puVar15 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar15 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar16 = puVar5[5];
             uVar17 = puVar5[6];
             uVar18 = puVar5[7];
-            *DAT_007ce9f4 = puVar5[4];
+            *gSkyDmaPacketCursor = puVar5[4];
             puVar15[5] = uVar16;
             puVar15[6] = uVar17;
             puVar15[7] = uVar18;
-            puVar15 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
+            puVar15 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
             uVar16 = puVar5[9];
             in_t4_udw = puVar5[10];
             in_register_000000cc = puVar5[0xb];
-            *DAT_007ce9f4 = puVar5[8];
+            *gSkyDmaPacketCursor = puVar5[8];
             puVar15[5] = uVar16;
             puVar15[6] = in_t4_udw;
             puVar15[7] = in_register_000000cc;
-            puVar15 = (u32 *)(DAT_007ce9f4);
-            DAT_007ce9f4 = DAT_007ce9f4 + 4;
-            *DAT_007ce9f4 = puVar5[0xc];
+            puVar15 = (u32 *)(gSkyDmaPacketCursor);
+            gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
+            *gSkyDmaPacketCursor = puVar5[0xc];
             puVar15[5] = puVar5[0xd];
             puVar15[6] = puVar5[0xe];
             puVar15[7] = puVar5[0xf];
-            puVar15 = (u32 *)(DAT_007ce9f4 + 4);
+            puVar15 = (u32 *)(gSkyDmaPacketCursor + 4);
           } while (iVar9 != 0);
         }
-        DAT_007ce9f4 = (puVar15);
+        gSkyDmaPacketCursor = (puVar15);
         *puVar15 = uVar11;
         puVar15[1] = uVar12;
         puVar15[2] = uVar13;
         puVar15[3] = uVar14;
-        DAT_007ce9f4 = DAT_007ce9f4 + 4;
+        gSkyDmaPacketCursor = gSkyDmaPacketCursor + 4;
         uVar11 = DAT_00965850;
         uVar12 = DAT_00965854;
         uVar13 = DAT_00965858;
@@ -20880,7 +20880,7 @@ void FUN_004ef540(uint param_1,long param_2,ulong param_3,long param_4,uint para
   
   if (param_7 == 0) {
     FUN_004d54e0(10);
-    puVar6 = (u32 *)(DAT_007ce9f4);
+    puVar6 = (u32 *)(gSkyDmaPacketCursor);
     auVar16._8_8_ = in_v1_udw;
     auVar16._0_8_ = ((ulong)(param_6 + 0x3f) & 0xffffffc0) << 0x20 | 0x50000006;
     auVar5._4_4_ = in_register_0000004c;
@@ -20897,7 +20897,7 @@ void FUN_004ef540(uint param_1,long param_2,ulong param_3,long param_4,uint para
     auVar15 = _pcpyld(auVar12,auVar15);
     auVar13._8_8_ = in_a3_udw;
     auVar13._0_8_ = 0x52;
-    *DAT_007ce9f4 = auVar16._0_4_;
+    *gSkyDmaPacketCursor = auVar16._0_4_;
     puVar6[1] = auVar16._4_4_;
     puVar6[2] = auVar16._8_4_;
     puVar6[3] = auVar16._12_4_;
@@ -20943,7 +20943,7 @@ void FUN_004ef540(uint param_1,long param_2,ulong param_3,long param_4,uint para
   }
   else {
     FUN_004d54e0(10);
-    puVar6 = (u32 *)(DAT_007ce9f4);
+    puVar6 = (u32 *)(gSkyDmaPacketCursor);
     auVar1._8_8_ = in_v1_udw;
     auVar1._0_8_ = ((ulong)(param_6 + 0x3f) & 0xffffffc0) << 0x20 | 0x50000006;
     auVar4._4_4_ = in_register_0000004c;
@@ -20959,7 +20959,7 @@ void FUN_004ef540(uint param_1,long param_2,ulong param_3,long param_4,uint para
     auVar14 = _pcpyld(auVar10,auVar3);
     auVar11._8_8_ = in_a3_udw;
     auVar11._0_8_ = 0x52;
-    *DAT_007ce9f4 = auVar16._0_4_;
+    *gSkyDmaPacketCursor = auVar16._0_4_;
     puVar6[1] = auVar16._4_4_;
     puVar6[2] = auVar16._8_4_;
     puVar6[3] = auVar16._12_4_;
@@ -21003,7 +21003,7 @@ void FUN_004ef540(uint param_1,long param_2,ulong param_3,long param_4,uint para
     puVar6[0x1a] = uVar8;
     puVar6[0x1b] = uVar9;
   }
-  DAT_007ce9f4 = DAT_007ce9f4 + 0x1c;
+  gSkyDmaPacketCursor = gSkyDmaPacketCursor + 0x1c;
   return;
 }
 
@@ -21060,7 +21060,7 @@ void FUN_004ef770(int param_1,ulong param_2,uint param_3,ulong param_4,long para
   uVar17 = auVar15._8_8_;
   lVar9 = FUN_004d5fe0(((int)param_2 + 1) * 0x30,0);
   FUN_004d54e0(10);
-  puVar7 = (u32 *)(DAT_007ce9f4);
+  puVar7 = (u32 *)(gSkyDmaPacketCursor);
   auVar20._8_8_ = in_a2_udw;
   auVar20._0_8_ = 0x960000;
   auVar12._0_8_ = lVar9 << 0x20 | 0x50000006;
@@ -21068,7 +21068,7 @@ void FUN_004ef770(int param_1,ulong param_2,uint param_3,ulong param_4,long para
   auVar3._8_8_ = 0;
   auVar3._0_8_ = in_a0_udw;
   auVar13 = _pcpyld(auVar3 << 0x40,auVar12);
-  *DAT_007ce9f4 = auVar13._0_4_;
+  *gSkyDmaPacketCursor = auVar13._0_4_;
   puVar7[1] = auVar13._4_4_;
   puVar7[2] = auVar13._8_4_;
   puVar7[3] = auVar13._12_4_;
@@ -21124,7 +21124,7 @@ void FUN_004ef770(int param_1,ulong param_2,uint param_3,ulong param_4,long para
   puVar7[0x1a] = auVar13._8_4_;
   puVar7[0x1b] = auVar13._12_4_;
   auVar18._8_8_ = auVar13._8_8_;
-  DAT_007ce9f4 = DAT_007ce9f4 + 0x1c;
+  gSkyDmaPacketCursor = gSkyDmaPacketCursor + 0x1c;
   lVar11 = lVar9;
   if ((param_2 != 0) && (auVar23._0_8_ = (uVar8 | 0x50000000) << 0x20, param_2 != 0)) {
     auVar18._0_8_ = uVar8 | 0x800000000000000;
@@ -22081,14 +22081,14 @@ undefined4 FUN_004f0c70(int param_1)
         auVar2._8_8_ = in_v0_udw;
         auVar2._0_8_ = 0x3f;
         auVar12 = _pcpyld(auVar2,auVar7 << 0x40);
-        *puGpffffbd04 = auVar27._0_4_;
-        puGpffffbd04[1] = auVar27._4_4_;
-        puGpffffbd04[2] = auVar27._8_4_;
-        puGpffffbd04[3] = auVar27._12_4_;
-        puGpffffbd04[4] = auVar12._0_4_;
-        puGpffffbd04[5] = auVar12._4_4_;
-        puGpffffbd04[6] = auVar12._8_4_;
-        puGpffffbd04[7] = auVar12._12_4_;
+        *gSkyDmaPacketCursor = auVar27._0_4_;
+        gSkyDmaPacketCursor[1] = auVar27._4_4_;
+        gSkyDmaPacketCursor[2] = auVar27._8_4_;
+        gSkyDmaPacketCursor[3] = auVar27._12_4_;
+        gSkyDmaPacketCursor[4] = auVar12._0_4_;
+        gSkyDmaPacketCursor[5] = auVar12._4_4_;
+        gSkyDmaPacketCursor[6] = auVar12._8_4_;
+        gSkyDmaPacketCursor[7] = auVar12._12_4_;
         iVar17 = 7;
         if (DAT_0077f228 == 0) {
           iVar17 = 6;
@@ -22098,11 +22098,11 @@ undefined4 FUN_004f0c70(int param_1)
         auVar22._8_8_ = uVar23;
         auVar22._0_8_ = *(undefined8 *)(iVar29 + 8);
         auVar12 = _pcpyld(auVar14,auVar22);
-        puGpffffbd04[8] = auVar12._0_4_;
-        puGpffffbd04[9] = auVar12._4_4_;
-        puGpffffbd04[10] = auVar12._8_4_;
-        puGpffffbd04[0xb] = auVar12._12_4_;
-        puGpffffbd04 = puGpffffbd04 + 0xc;
+        gSkyDmaPacketCursor[8] = auVar12._0_4_;
+        gSkyDmaPacketCursor[9] = auVar12._4_4_;
+        gSkyDmaPacketCursor[10] = auVar12._8_4_;
+        gSkyDmaPacketCursor[0xb] = auVar12._12_4_;
+        gSkyDmaPacketCursor = gSkyDmaPacketCursor + 0xc;
       }
     }
     uVar10 = 1;
@@ -22228,14 +22228,14 @@ undefined8 FUN_004f1020(int *param_1,int param_2)
       auVar22._8_8_ = 0;
       auVar22._0_8_ = in_a0_udw;
       auVar22 = _pcpyld(auVar11,auVar22 << 0x40);
-      *puGpffffbd04 = auVar29._0_4_;
-      puGpffffbd04[1] = auVar29._4_4_;
-      puGpffffbd04[2] = auVar29._8_4_;
-      puGpffffbd04[3] = auVar29._12_4_;
-      puGpffffbd04[4] = auVar22._0_4_;
-      puGpffffbd04[5] = auVar22._4_4_;
-      puGpffffbd04[6] = auVar22._8_4_;
-      puGpffffbd04[7] = auVar22._12_4_;
+      *gSkyDmaPacketCursor = auVar29._0_4_;
+      gSkyDmaPacketCursor[1] = auVar29._4_4_;
+      gSkyDmaPacketCursor[2] = auVar29._8_4_;
+      gSkyDmaPacketCursor[3] = auVar29._12_4_;
+      gSkyDmaPacketCursor[4] = auVar22._0_4_;
+      gSkyDmaPacketCursor[5] = auVar22._4_4_;
+      gSkyDmaPacketCursor[6] = auVar22._8_4_;
+      gSkyDmaPacketCursor[7] = auVar22._12_4_;
       puVar1 = (ulong *)((int)param_1 + iVar8 + 8);
       auVar26._8_8_ = auVar22._8_8_;
       uVar10 = *puVar1;
@@ -22266,11 +22266,11 @@ undefined8 FUN_004f1020(int *param_1,int param_2)
       auVar3._0_4_ = uVar27;
       auVar3._8_8_ = in_a2_udw;
       auVar22 = _pcpyld(auVar16,auVar3);
-      puGpffffbd04[8] = auVar22._0_4_;
-      puGpffffbd04[9] = auVar22._4_4_;
-      puGpffffbd04[10] = auVar22._8_4_;
-      puGpffffbd04[0xb] = auVar22._12_4_;
-      puVar15 = puGpffffbd04 + 0xc;
+      gSkyDmaPacketCursor[8] = auVar22._0_4_;
+      gSkyDmaPacketCursor[9] = auVar22._4_4_;
+      gSkyDmaPacketCursor[10] = auVar22._8_4_;
+      gSkyDmaPacketCursor[0xb] = auVar22._12_4_;
+      puVar15 = gSkyDmaPacketCursor + 0xc;
       auVar17._8_8_ = auVar22._8_8_;
       if (param_2 == 0) {
         auVar25._8_8_ = auVar26._8_8_;
@@ -22284,10 +22284,10 @@ undefined8 FUN_004f1020(int *param_1,int param_2)
         auVar19._8_8_ = auVar17._8_8_;
         auVar26 = _pcpyld(auVar25,auVar19);
         *puVar15 = auVar26._0_4_;
-        puGpffffbd04[0xd] = auVar26._4_4_;
-        puGpffffbd04[0xe] = auVar26._8_4_;
-        puGpffffbd04[0xf] = auVar26._12_4_;
-        puVar15 = puGpffffbd04 + 0x10;
+        gSkyDmaPacketCursor[0xd] = auVar26._4_4_;
+        gSkyDmaPacketCursor[0xe] = auVar26._8_4_;
+        gSkyDmaPacketCursor[0xf] = auVar26._12_4_;
+        puVar15 = gSkyDmaPacketCursor + 0x10;
         uGpffffbd70 = auVar19._0_8_;
       }
       auVar23._8_8_ = auVar26._8_8_;
@@ -22352,7 +22352,7 @@ undefined8 FUN_004f1020(int *param_1,int param_2)
         puVar15[6] = auVar22._8_4_;
         puVar15[7] = auVar22._12_4_;
       }
-      puGpffffbd04 = puVar15 + 8;
+      gSkyDmaPacketCursor = puVar15 + 8;
       iGpffffbe28 = 0;
     }
     uVar28 = 1;
@@ -22548,10 +22548,10 @@ void FUN_004f1b30(void)
     auVar16 = _pcpyld(auVar15,auVar16);
     auVar11._8_8_ = in_a0_udw;
     auVar11._0_8_ = 2;
-    *puGpffffbd04 = auVar16._0_4_;
-    puGpffffbd04[1] = auVar16._4_4_;
-    puGpffffbd04[2] = auVar16._8_4_;
-    puGpffffbd04[3] = auVar16._12_4_;
+    *gSkyDmaPacketCursor = auVar16._0_4_;
+    gSkyDmaPacketCursor[1] = auVar16._4_4_;
+    gSkyDmaPacketCursor[2] = auVar16._8_4_;
+    gSkyDmaPacketCursor[3] = auVar16._12_4_;
     auVar17._8_8_ = auVar16._8_8_;
     uVar5 = *(ulong *)(iVar24 + 8);
     if ((*(byte *)(iVar19 + 0x20) & 7) == 2) {
@@ -22575,10 +22575,10 @@ void FUN_004f1b30(void)
     auVar20._0_8_ = (long)iVar19;
     auVar20._8_8_ = in_a2_udw;
     auVar16 = _pcpyld(auVar20,auVar6);
-    puGpffffbd04[4] = auVar16._0_4_;
-    puGpffffbd04[5] = auVar16._4_4_;
-    puGpffffbd04[6] = auVar16._8_4_;
-    puGpffffbd04[7] = auVar16._12_4_;
+    gSkyDmaPacketCursor[4] = auVar16._0_4_;
+    gSkyDmaPacketCursor[5] = auVar16._4_4_;
+    gSkyDmaPacketCursor[6] = auVar16._8_4_;
+    gSkyDmaPacketCursor[7] = auVar16._12_4_;
     auVar7._8_8_ = auVar16._8_8_;
     iVar19 = 0x15;
     if (iVar4 == 0) {
@@ -22592,10 +22592,10 @@ void FUN_004f1b30(void)
          (long)(int)(uint)*(byte *)(iVar24 + 0x16) |
          (long)(int)(*(ushort *)(iVar24 + 0x14) & 0xfff) << 0x20;
     auVar16 = _pcpyld(auVar21,auVar17);
-    puGpffffbd04[8] = auVar16._0_4_;
-    puGpffffbd04[9] = auVar16._4_4_;
-    puGpffffbd04[10] = auVar16._8_4_;
-    puGpffffbd04[0xb] = auVar16._12_4_;
+    gSkyDmaPacketCursor[8] = auVar16._0_4_;
+    gSkyDmaPacketCursor[9] = auVar16._4_4_;
+    gSkyDmaPacketCursor[10] = auVar16._8_4_;
+    gSkyDmaPacketCursor[0xb] = auVar16._12_4_;
     uVar5 = (long)*(int *)(iVar24 + 8) & 0x3fff;
     auVar22._8_8_ = auVar16._8_8_;
     uVar5 = uVar5 << 0x28 | uVar5 | uVar5 << 0x14;
@@ -22618,18 +22618,18 @@ void FUN_004f1b30(void)
       auVar13._0_8_ = (long)iVar19;
       auVar13._8_8_ = auVar12._8_8_;
       auVar16 = _pcpyld(auVar23,auVar8);
-      puGpffffbd04[0xc] = auVar16._0_4_;
-      puGpffffbd04[0xd] = auVar16._4_4_;
-      puGpffffbd04[0xe] = auVar16._8_4_;
-      puGpffffbd04[0xf] = auVar16._12_4_;
+      gSkyDmaPacketCursor[0xc] = auVar16._0_4_;
+      gSkyDmaPacketCursor[0xd] = auVar16._4_4_;
+      gSkyDmaPacketCursor[0xe] = auVar16._8_4_;
+      gSkyDmaPacketCursor[0xf] = auVar16._12_4_;
       auVar18._8_8_ = auVar17._8_8_;
       auVar18._0_8_ = *(undefined8 *)(iVar24 + 0x20);
       auVar16 = _pcpyld(auVar13,auVar18);
-      puGpffffbd04[0x10] = auVar16._0_4_;
-      puGpffffbd04[0x11] = auVar16._4_4_;
-      puGpffffbd04[0x12] = auVar16._8_4_;
-      puGpffffbd04[0x13] = auVar16._12_4_;
-      puGpffffbd04 = puGpffffbd04 + 0x14;
+      gSkyDmaPacketCursor[0x10] = auVar16._0_4_;
+      gSkyDmaPacketCursor[0x11] = auVar16._4_4_;
+      gSkyDmaPacketCursor[0x12] = auVar16._8_4_;
+      gSkyDmaPacketCursor[0x13] = auVar16._12_4_;
+      gSkyDmaPacketCursor = gSkyDmaPacketCursor + 0x14;
     }
     else {
       iVar19 = 0x35;
@@ -22647,17 +22647,17 @@ void FUN_004f1b30(void)
       auVar1._8_8_ = in_t0_udw;
       auVar1._0_8_ = (long)iVar19;
       auVar16 = _pcpyld(auVar1,auVar12);
-      puGpffffbd04[0xc] = auVar16._0_4_;
-      puGpffffbd04[0xd] = auVar16._4_4_;
-      puGpffffbd04[0xe] = auVar16._8_4_;
-      puGpffffbd04[0xf] = auVar16._12_4_;
+      gSkyDmaPacketCursor[0xc] = auVar16._0_4_;
+      gSkyDmaPacketCursor[0xd] = auVar16._4_4_;
+      gSkyDmaPacketCursor[0xe] = auVar16._8_4_;
+      gSkyDmaPacketCursor[0xf] = auVar16._12_4_;
       auVar7._0_8_ = *(long *)(iVar24 + 0x20) + uVar5;
       auVar16 = _pcpyld(auVar22,auVar7);
-      puGpffffbd04[0x10] = auVar16._0_4_;
-      puGpffffbd04[0x11] = auVar16._4_4_;
-      puGpffffbd04[0x12] = auVar16._8_4_;
-      puGpffffbd04[0x13] = auVar16._12_4_;
-      puGpffffbd04 = puGpffffbd04 + 0x14;
+      gSkyDmaPacketCursor[0x10] = auVar16._0_4_;
+      gSkyDmaPacketCursor[0x11] = auVar16._4_4_;
+      gSkyDmaPacketCursor[0x12] = auVar16._8_4_;
+      gSkyDmaPacketCursor[0x13] = auVar16._12_4_;
+      gSkyDmaPacketCursor = gSkyDmaPacketCursor + 0x14;
     }
   }
   return;

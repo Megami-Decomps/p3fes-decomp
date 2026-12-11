@@ -79,7 +79,7 @@ typedef struct HPad
     u16 mainMode;                    // 0x00: last requested pad main mode
     u16 state;                       // 0x02: HPadState
     u16 requestedMainMode;           // 0x04
-    u16 unknown06;                   // 0x06
+    u16 pad_0006;                   // 0x06
     u16 port;                        // 0x08
     u16 slot;                        // 0x0a
     HPadButtons btn;                 // 0x0c: raw button state

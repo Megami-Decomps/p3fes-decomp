@@ -49,7 +49,7 @@ typedef struct MdlEffectTrackOutput {
 } MdlEffectTrackOutput;
 
 typedef struct MdlEffectTrack {
-    u32 unk0;
+    u32 pad_0000;
     u32 frame;
     s32 active; /* Frame-delay countdown in the resource playback path. */
     const MdlEffectResourceEntry *resource;
@@ -84,8 +84,8 @@ typedef struct MdlEffectState {
     f32 scale;
     u32 packedColor;
     u32 flags;
-    u32 unk6C;
-    u32 unk70;
+    u32 unused006c; /* part of a whole-struct copy; no code reads it */
+    u32 unused0070; /* part of a whole-struct copy; no code reads it */
     f32 multiplier;
     u8 pad78[8];
 } MdlEffectState;
@@ -123,7 +123,7 @@ typedef struct MdlEffectDelayedObject {
 /* Callback object whose word at offset four is written by FUN_00329490. */
 typedef struct MdlCallbackObject {
     u8 pad0[4];
-    u32 unk04;
+    u32 packedColor;
 } MdlCallbackObject;
 
 /* Source resources concatenate the copied 0x1C-byte track record and emitter parameters. */
@@ -146,7 +146,7 @@ typedef struct MdlEffectObjectParticle {
     u16 kind;          /* +0x0C */
     u8 pad0E[2];
     u8 header[0x44];   /* +0x10: copied source header */
-    u8 unk54[4];
+    u8 clump[4];
     MdlEffectRecordList *list; /* +0x58 */
     u8 pad5C[0xC];
 } MdlEffectObjectParticle;
@@ -157,8 +157,8 @@ typedef struct MdlEffectDistortParticle {
     s32 packedColor;   /* +0x04 */
     f32 scale;         /* +0x08 */
     u8 header[0x48];   /* +0x0C: copied source header */
-    u32 unk54;         /* +0x54 */
-    u32 unk58;         /* +0x58 */
+    u32 xScroll;         /* +0x54 */
+    u32 yScroll;         /* +0x58 */
     MdlEffectRecordList *list; /* +0x5C */
     u8 pad60[0x10];
 } MdlEffectDistortParticle;

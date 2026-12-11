@@ -21,7 +21,7 @@
 // The 2D resource list the movie borrows while it plays; the Sofdec P4 twin names it MovieResourceList.
 typedef struct HSfdResourceList
 {
-    u8 reserved00[0x10];
+    u8 pad_0000[0x10];
     void* entries;          // 0x10
     s32 count;              // 0x14
 } HSfdResourceList;
@@ -102,7 +102,7 @@ struct HSfdAsyncEntry
     HSfdAsyncEntry** queue; // 0x04. The link that points at this entry
     RwStream* source;
     RpClump* clump;
-    void* resultD;
+    void* world; // Provisional name: the vendor reader func_00490050 is not named, so `world` rests on the callers
     void* resultE;
     void* resultF;
     void* resultG;
@@ -118,10 +118,10 @@ struct HSfdAsyncEntry
     void* result1;
     u32 byteCount;
     void* buffer;
-    void* result2;
+    void* animation; // Provisional name: the vendor function func_004b79d0 is not named, so `animation` rests on the requesters
     void* result3;
     void* textureDictionary;
-    s16 age;
+    s16 waitFrames; // Provisional name: a counter nothing reads: the unit (frames) is read from the increment
     u16 padding1D2;
     void* result5;
 };
@@ -134,7 +134,7 @@ typedef struct HSfdQueueEntry
 {
     HSfdAsyncEntry* next;
     HSfdAsyncEntry** queue;
-    u8 reserved08[0x1d0];
+    u8 pad_0008[0x1d0];
 } HSfdQueueEntry;
 
 typedef struct HSfdRenderFrame
@@ -156,16 +156,16 @@ typedef struct HSfdRenderView
     s32 type;
     void* commandSource;
     HSfdRenderFrame* frames;
-    u8 reserved0C[0x9C];
+    u8 pad_000c[0x9C];
     void* texture;
-    u8 reservedAC[0x13C];
+    u8 pad_00ac[0x13C];
     s32 frameIndex;
-    u8 reserved1EC[0x1EC];
+    u8 pad_01ec[0x1EC];
     s32 currentCommand;
-    u8 reserved28C[0x14C];
+    u8 pad_03dc[0x14C];
     float originX;
     float originY;
-    u8 reserved3E0[0x100];
+    u8 pad_0530[0x100];
     s32 elementCount;
     s32 skyMode;
 } HSfdRenderView;
@@ -174,25 +174,25 @@ typedef struct HSfdRenderView
 typedef struct HSfdMovieDef
 {
     s16 rasterKind;         // 0x00. 5: full 640x448 frame, 6: 640x368 letterbox
-    u8 reserved02[0x02];
+    u8 pad_0002[0x02];
     const char* path;       // 0x04
-    u8 reserved08[0x04];
+    u8 unused0008[0x04]; /* 33 in row 0 (the test\tohyam\staff000.sfd debug entry), 0 elsewhere; never read. */
     s32 maxWidth;           // 0x0C
     s32 maxHeight;          // 0x10
     s32 usesLoopPlayer;     // 0x14
-    u8 reserved18[0x04];
+    u8 unused0018[0x04]; /* authored column: 20/30/45/60 on the 10 movies P3CT002/003/004/008/010/019_01/021/029/030_02/002_00; no code reads it (H_SfdPlay_UpdateTask only reads rasterKind, path, maxWidth/Height, usesLoopPlayer, fadeEnabled, fadeStartFrame, fadeOutFrames, fadeInFrames). */
     s32 fadeEnabled;        // 0x1C
     s16 fadeStartFrame;     // 0x20. Frame at which the fade-out starts
     s16 fadeOutFrames;      // 0x22
     s16 fadeInFrames;       // 0x24
-    s16 reserved26;
+    s16 pad_0026;
 } HSfdMovieDef;
 
 extern HSfdMovieDef gSfdMovieTable[44];
 
 static s16 sSfdLastMovieId;
 static void* sSfdFrameImage;
-extern s32 DAT_00833698[];
+extern s32 gSfdUnusedWord[]; /* write-only: func_0010cac0 stores 0 in element 0 (sw 0x10cc08), nothing reads it */
 static KwlnTask* sSfdPlayTask;
 static s16 sSfdPendingMovieId;
 static s32 sSfdFrameRows;
@@ -207,7 +207,7 @@ typedef struct HSfdCueEntry
 {
     s32 active;
     s16 bank;
-    s16 reserved6;
+    s16 pad_0006;
     s32 param;
 } HSfdCueEntry;
 
@@ -240,7 +240,7 @@ extern void FUN_004b7630(void* param1);
 typedef struct EeThreadStatus
 {
     s32 status;
-    u8 reserved4[0x2C];
+    u8 unused0004[0x2C]; /* part of a whole-struct copy; no code reads it */
 } EeThreadStatus;
 
 extern void func_00503060(s32 threadId, EeThreadStatus* status);
@@ -469,7 +469,7 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
                     work->quads[i].u.els.color.b = 255.0f;
                     work->quads[i].u.els.color.a = 0.0f;
                     work->fadeOutFrames = gSfdMovieTable[work->id].fadeOutFrames;
-                    work->unknown1E8 = 0;
+                    work->unused01e8 = 0;
                     work->state = HSFD_STATE_FADE_IN;
                 }
                 else
@@ -940,7 +940,8 @@ void hsfdAsyncResumeWorker(void)
     }
 }
 
-extern s32 uGpffffb234;
+// Provisional name: the name states the writer's meaning; no reader confirms that the word is a ready flag
+extern s32 sHsfdAsyncInitialized;
 
 /* Initialises the async resource loader: clears the 256 request entries and creates and starts the worker thread of
  * the queue. */
@@ -989,7 +990,7 @@ void hsfdAsyncInit(void)
         *threadIdSlot = func_00502f60(&thread);
         func_005042a0(*threadIdSlot, &sSfdQueue[queueIndex]);
     }
-    uGpffffb234 = 1;
+    sHsfdAsyncInitialized = 1;
 }
 
 /* Takes a free slot of the async-entry pool, or NULL when every slot is in use. */
@@ -1052,7 +1053,7 @@ HSfdAsyncEntry* hsfdAsyncRequest(s32 kind, const char* resourceName, const char*
             entry->cacheName[0] = '\0';
             entry->resultH = animationParam;
             entry->result3 = result3;
-            entry->age = 0;
+            entry->waitFrames = 0;
             if (cacheName != NULL)
             {
                 strcpy(entry->cacheName, cacheName);
@@ -1102,7 +1103,7 @@ void* hsfdAsyncTakeResult(HSfdAsyncEntry* entry, u32* wasReady, RwStream** sourc
                 result = entry->texture;
                 break;
             case HSFD_ASYNC_WORLD:
-                result = entry->resultD;
+                result = entry->world;
                 *sourceStream = entry->source;
                 break;
             case HSFD_ASYNC_CLUMP:
@@ -1128,7 +1129,7 @@ void* hsfdAsyncTakeResult(HSfdAsyncEntry* entry, u32* wasReady, RwStream** sourc
                 result = entry->resultG;
                 break;
             case HSFD_ASYNC_ANIMATION:
-                result = entry->result2;
+                result = entry->animation;
                 if (sourceStream != NULL)
                     *sourceStream = entry->source;
                 break;
@@ -1226,7 +1227,7 @@ void hsfdAsyncStepQueue(void)
                         }
                         break;
                     case HSFD_ASYNC_STATE_WORKER:
-                        entry->age++;
+                        entry->waitFrames++;
                         break;
                     case HSFD_ASYNC_STATE_DONE:
                         entry = entry->next;
@@ -1274,7 +1275,7 @@ void hsfdAsyncWorkerMain(HSfdQueueSlot* queueSlot)
                     case HSFD_ASYNC_WORLD:
                         if (queueSlot->entry->cacheName[0] != '\0')
                             func_004cc5c0(queueSlot->entry->cacheName);
-                        queueSlot->entry->resultD = func_00490050(queueSlot->entry->source);
+                        queueSlot->entry->world = func_00490050(queueSlot->entry->source);
                         func_004cc5c0("");
                         break;
                     case HSFD_ASYNC_CLUMP:
@@ -1300,7 +1301,7 @@ void hsfdAsyncWorkerMain(HSfdQueueSlot* queueSlot)
                         queueSlot->entry->resultG = func_0048d960(queueSlot->entry->name);
                         break;
                     case HSFD_ASYNC_ANIMATION:
-                        queueSlot->entry->result2 = func_004b79d0((u32)queueSlot->entry->resultH,
+                        queueSlot->entry->animation = func_004b79d0((u32)queueSlot->entry->resultH,
                                                        queueSlot->entry->source);
                         break;
                     case HSFD_ASYNC_TEXTURE_DICTIONARY:
@@ -1372,7 +1373,7 @@ void func_0010cac0(void)
         sSfdDecodeSlots[i].index = i;
     }
     j = 0;
-    DAT_00833698[0] = 0;
+    gSfdUnusedWord[0] = 0;
     for (; j < 16; j++)
         ;
 

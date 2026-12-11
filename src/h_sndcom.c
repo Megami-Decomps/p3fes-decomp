@@ -22,7 +22,7 @@ extern void FUN_004d5e90(void);
 /* Rt2dMaestro, partial: only the animation pointer is read here. */
 struct Rt2dMaestro
 {
-    u8 unk_00[8];
+    u8 unused0000[8]; /* part of a whole-struct copy; no code reads it */
     void* animation;    /* 0x08 */
 };
 
@@ -108,11 +108,11 @@ struct HSfdAsyncEntry
     HSfdQueueSlot* queue;
     RwStream* source;
     void* clump;
-    void* resultD;
+    void* world; // Provisional name: the vendor reader func_00490050 is not named, so `world` rests on the callers
     void* resultE;
     void* resultF;
     void* resultG;
-    u8 reserved20[4];
+    u8 resultH[4];
     char name[128];
     char path[128];
     char cacheName[128];
@@ -124,10 +124,10 @@ struct HSfdAsyncEntry
     void* result1;
     s32 byteCount;
     void* buffer;
-    void* result2;
+    void* animation; // Provisional name: the vendor function func_004b79d0 is not named, so `animation` rests on the requesters
     void* result3;
     void* textureDictionary;
-    s16 age;
+    s16 waitFrames; // Provisional name: a counter nothing reads: the unit (frames) is read from the increment
     u16 padding1D2;
     void* result5;
     u32 padding1D8;
@@ -136,14 +136,14 @@ typedef struct HSfdQueueEntry
 {
     HSfdAsyncEntry* next;
     HSfdQueueSlot* queue;
-    u8 reserved08[0x1d0];
+    u8 pad_0008[0x1d0];
 } HSfdQueueEntry;
 static HSfdDecodeSlot sSfdDecodeSlots[HSFD_DECODE_SLOTS];
 typedef struct HSfdCueEntry
 {
     s32 active;
     s16 bank;
-    s16 reserved6;
+    s16 pad_0006;
     s32 param;
 } HSfdCueEntry;
 /* 16 cues of 12 bytes at 0x00833650 (sSndCueTable; sSfdDecodeSlots starts 0xC0 later at 0x00833710): H_SndCom_StopCue / H_SndCom_PlayCue take the
@@ -170,7 +170,7 @@ extern void FUN_0051dd48(u32 channel, void* handle);
 typedef struct EeThreadStatus
 {
     s32 status;
-    u8 reserved4[0x2C];
+    u8 unused0004[0x2C]; /* part of a whole-struct copy; no code reads it */
 } EeThreadStatus;
 extern void* RwStreamOpen(s32 source, s32 mode, void* stream);
 extern s32 RwStreamRead(void* stream, void* dst, u32 bytes);

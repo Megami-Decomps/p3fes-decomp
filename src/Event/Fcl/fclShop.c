@@ -2196,7 +2196,7 @@ void fclShopDrawParticles(FclParticleDraw* draw)
         if (set->spawnDirection >= 25) {
             scale = 30;
         }
-        fclShopSpawnParticles(set, 0, set->spawnDirection, (s32)(gUnk_007cadd0 * (f32)scale), 0x28);
+        fclShopSpawnParticles(set, 0, set->spawnDirection, (s32)(gFloat0p7 * (f32)scale), 0x28);
         if (set->spawnDirection == 28) {
             fclShopSpawnParticles(set, 1, (s8)((f32)set->spawnDirection * 0.5f), scale, 0x28);
         } else {

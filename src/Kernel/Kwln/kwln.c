@@ -79,7 +79,7 @@ static u64 sT0Count64;             // 007ce098
 f32 g18deg = 3.14159274 / 10;               // 007caf00
 f32 gRadToDegFactor = 180.0f / 3.14159274;  // 007caea8
 f32 gPI = 3.14159274;                       // 007cae58
-f32 gUnk_007cadd0 = 0.7f;                   // 007cadd0. 0.69999999f
+f32 gFloat0p7 = 0.7f;                   // 007cadd0. 0.69999999f
 f32 gRadToDegFactor2 = 180.0f / 3.14159274;
 f32 gAspectRatio = 4.0f / 3.0f;             // 007cad1c
 
@@ -112,7 +112,7 @@ typedef struct KwlnRendererLocals
 {
     KwlnCameraView cameraView;
     RwVideoMode videoMode;
-    u32 gap[2];
+    u32 pad_0028[2];
     KwlnWorldBounds bounds;
 } KwlnRendererLocals;
 
@@ -120,18 +120,20 @@ typedef void* (*KwlnAllocateFunc)(u32 size, u32 hint);
 /* RenderWare's scratch buffer/count (0x0095f57c/0x0095f580) are in the
  * zero-filled tail of retail's flattened LOAD, outside the signed 16-bit
  * small-data window around .reginfo's _gp (0x007d2cf0). Use .bss here. */
-extern s32* DAT_0095f57c __attribute__((section(".bss")));
-extern u32 DAT_0095f580 __attribute__((section(".bss")));
+// Provisional name: the owning RenderWare routine is vendor code; the exact RW name is unknown
+extern s32* gTriangulationIndexScratch __attribute__((section(".bss")));
+// Provisional name: same vendor-name doubt
+extern u32 gTriangulationIndexScratchWords __attribute__((section(".bss")));
 
 #define KWLN_U32_AT(address) (*(u32*)(address))
 /* Video-mode block the movie subsystem is initialised with (0x00847f30, 0x20 bytes). */
 typedef struct KwlnVideoMode
 {
     f32 vfreq;   // 0x00. MWSFD_INIT_PRM.vfreq, the video refresh rate (59.94 from the ELF table next to gAspectRatio)
-    u32 unk_04;   // 0x04. Set to 1 before the subsystem starts
-    u32 unk_08;   // 0x08. Set to 1 before the subsystem starts
-    u32 unk_0c;   // 0x0c
-    u8 unk_10[0x10]; // 0x10
+    u32 x04;   // 0x04. Set to 1 before the subsystem starts // Provisional name: positional vendor name: the role is unknown
+    u32 nfrm_pool;   // 0x08. Set to 1 before the subsystem starts
+    u32 x0c;   // 0x0c // Provisional name: positional vendor name: the role is unknown
+    u8 unused0010[0x10]; // 0x10. x10..x1c of the record: no code touches them (bss zero)
 } KwlnVideoMode;
 extern KwlnVideoMode gKwlnVideoMode;
 
@@ -140,11 +142,13 @@ extern KwlnVideoMode gKwlnVideoMode;
 extern void* sImageFormatBmp;
 extern void* sImageFormatTmx;
 extern const RwRGBAReal D_006784C0;
-extern const RwV3d D_006784D0;
-extern const RwV3d D_006784E0;
+// Provisional name: a shared unit-vector constant: the name is the value, other units may use it for another role
+extern const RwV3d gRotationAxisX;
+// Provisional name: a shared unit-vector constant: the name is the value, other units may use it for another role
+extern const RwV3d gRotationAxisY;
 extern const RwRGBAReal D_006784F0;
 extern const RwRGBAReal D_00678500;
-extern void* DAT_007ce0c4;
+extern void* gKwlnUnusedRwGlobals; /* write-only: kwlnUpdate stores &rwGlobals when the timer-reprogram flag (0x7cc134) is set, nothing reads it */
 extern u8 kKwlnPluginData00[];
 extern u8 kKwlnPluginData01[];
 extern u8 kKwlnPluginData02[];
@@ -189,7 +193,8 @@ extern const void gCvmDirectoryDataVol[];
 extern const void gCvmDirectoryDataBgm[];
 extern const void gCvmDirectoryDataBtl[];
 extern u32 sNewCycleCarryOverFlagIds[]; // 005e4f60
-extern const u16 D_005E4F40[];
+// Provisional name: the unit-slot roles in the scenario branch were not decoded, so the name states the branch, not the party layout
+extern const u16 sInitialPersonaIdsScenario[];
 extern const u16 sInitialPersonaIdsJourney[]; // 005e4f20
 
 u32 datGetNewGameCycle(void);
@@ -358,7 +363,7 @@ void kwlnInitGameData()
         if (datGetScenarioMode() != 0)
         {
             unitId = (u16)i;
-            personaTable = D_005E4F40 + i;
+            personaTable = sInitialPersonaIdsScenario + i;
             datPersonaSetPcPersona(unitId, personaTable[-1]);
         }
         else
@@ -787,8 +792,8 @@ static inline RpLight* kwlnCreateDirectionalLight(const RwRGBAReal* color, s32 u
             light->object.object.flags = 1;
             if (useRotation)
             {
-                RwFrameRotate(frame, &D_006784D0, 25.0f, rwCOMBINEREPLACE);
-                RwFrameRotate(frame, &D_006784E0, 170.0f, rwCOMBINEPOSTCONCAT);
+                RwFrameRotate(frame, &gRotationAxisX, 25.0f, rwCOMBINEREPLACE);
+                RwFrameRotate(frame, &gRotationAxisY, 170.0f, rwCOMBINEPOSTCONCAT);
             }
             else
             {
@@ -947,8 +952,8 @@ void kwlnInitRenderer(void)
     func_004a9f20(0.0f, 0.0f, 640.0f, 448.0f);
     func_004b6350();
 
-    DAT_0095f57c = RwMalloc(0xc000, 0x40000);
-    DAT_0095f580 = 0x3000;
+    gTriangulationIndexScratch = RwMalloc(0xc000, 0x40000);
+    gTriangulationIndexScratchWords = 0x3000;
     H_Malloc_Init(RwMalloc(0xa0000, 0x40000), 0xa0000);
 
     if (func_004ccd50(&sImageFormatBmp, func_004ba2a0, func_004bad50) == 0)
@@ -1039,9 +1044,9 @@ void kwlnInitSubsystems()
 
     memset(&gKwlnVideoMode, 0, 0x20);
     gKwlnVideoMode.vfreq = *((f32*)&gAspectRatio + 4);
-    gKwlnVideoMode.unk_04 = 1;
-    gKwlnVideoMode.unk_08 = 1;
-    gKwlnVideoMode.unk_0c = 0;
+    gKwlnVideoMode.x04 = 1;
+    gKwlnVideoMode.nfrm_pool = 1;
+    gKwlnVideoMode.x0c = 0;
     func_0057f768(&gKwlnVideoMode);
     func_00540570(kwlnPrintStreamError, NULL);
 
@@ -1084,19 +1089,20 @@ void kwlnInitSubsystems()
     bsRootInit();
 }
 
-extern u32 DAT_007cc134;
+// Provisional name: the word is set at boot and cleared once, so `pending` may be better read as `first frame`
+extern u32 gKwlnTimerReprogramPending;
 
-/* Runs one frame of the game: when DAT_007cc134 is set it only clears it and reprograms the T0 timer registers;
+/* Runs one frame of the game: when gKwlnTimerReprogramPending is set it only clears it and reprograms the T0 timer registers;
  * otherwise it reads the T0 counter, steps cdvd reads, the sound update and the pad, clears the draw-error flag and
  * runs the task scheduler (Pad 2 L1 + Select + Start runs K_VPad_CaptureScreenshotToHost instead of it), then suspends the async
  * worker and calls func_004c7cf0(1); returns false when the scheduler asks to stop. */
 // FUN_001983a0
 u8 kwlnUpdate()
 {
-    if (DAT_007cc134 != 0)
+    if (gKwlnTimerReprogramPending != 0)
     {
-        DAT_007ce0c4 = &rwGlobals;
-        DAT_007cc134 = 0;
+        gKwlnUnusedRwGlobals = &rwGlobals;
+        gKwlnTimerReprogramPending = 0;
         KWLN_U32_AT(0x10000000) = 0;
         KWLN_U32_AT(0x10000010) = 0x83;
     }

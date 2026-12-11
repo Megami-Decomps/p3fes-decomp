@@ -55,7 +55,7 @@ extern f32 gPI;
 extern f32 gPI2;   /* a second pooled pi, 0x007caf38, read by code retail compiled in other units */
 extern f32 gTwoPi; /* 0x007caee8 */
 extern f32 gHalfPi; /* 0x007cae00, pi / 2 */
-extern f32 gUnk_007cadd0;
+extern f32 gFloat0p7;
 extern f32 gRadToDegFactor2;
 extern f32 gAspectRatio;
 

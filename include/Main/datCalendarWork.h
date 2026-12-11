@@ -10,7 +10,7 @@ typedef struct DatSocialLinkDate
     u8 month;      // 0x00
     u8 day;        // 0x01
     u8 linkId;     // 0x02
-    u8 reserved03; // 0x03
+    u8 unused0003; // 0x03
 } DatSocialLinkDate;
 
 // 0x40c bytes at gGlobalWork + 0x59c. The date list has no alignment, so it starts right after timeSkipTarget (+0xb).

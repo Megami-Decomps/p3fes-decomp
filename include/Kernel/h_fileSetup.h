@@ -30,11 +30,11 @@ typedef struct HFileSetupSaveWork
 {
     u32 state;          // 0x0000
     u32 entryCount;     // 0x0004
-    u8 unk_0008[0x08];  // 0x0008
+    u8 unused0008[0x08];  // 0x0008
     u32 busy;           // 0x0010
     u32 found;          // 0x0014
     u32 pending;        // 0x0018
-    u8 unk_001c[0x1400];// 0x001c
+    u8 unused001c[0x1400];// 0x001c
     KwlnTask* handle;   // 0x141c. The memory-card window task (mcCreateWndProcTask)
 } HFileSetupSaveWork;
 

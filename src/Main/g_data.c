@@ -1526,7 +1526,7 @@ void datIncrementEventCounter(s32 index)
     u8* counters;
 
     K_ASSERT(index < 8 && index >= 0, 1257);
-    counters = SOCIAL_LINK_BLOCK->extraCounters;
+    counters = SOCIAL_LINK_BLOCK->eventCounters;
     if (counters[index] < 200)
     {
         counters[index] += 1;
@@ -1542,7 +1542,7 @@ u8 datGetEventCounter(s32 index)
 {
     K_ASSERT(index < 8 && index >= 0, 1290);
 
-    return gGlobalWork.heroStatus.socialLink.extraCounters[index];
+    return gGlobalWork.heroStatus.socialLink.eventCounters[index];
 }
 
 // FUN_0016deb0
@@ -5049,7 +5049,7 @@ void datScheduleComuEvent(s32 month, s32 day, const ComuSasoiCandidate* values, 
     packed.day = day;
     packed.linkId = values->comuId;
     /* retail reads the low byte of the first prompt directly (lbu 0x1e($s1) at 0x00172c1c); ComuSasoiCandidate has no byte member there, prompts[0].placeId is an s16 and (u8)placeId measures lh */
-    packed.reserved03 = ((const u8*)values)[0x1E];
+    packed.unused0003 = ((const u8*)values)[0x1E];
     datAddSocialLinkDate(packed);
 }
 

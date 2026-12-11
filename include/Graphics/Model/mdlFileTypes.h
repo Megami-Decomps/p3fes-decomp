@@ -90,7 +90,7 @@ typedef struct MdlMatAnimCollector {
     u16 count;
     u16 capacity;
     u16 references;
-    u16 unk0A;
+    u16 pad_000a;
 } MdlMatAnimCollector;
 
 typedef struct MdlMatAnimMatchCount {

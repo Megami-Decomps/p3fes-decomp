@@ -52,7 +52,7 @@ extern s32 func_004c3880(void* matrix);
 typedef struct RuntimeSurfaceQueue
 {
     RuntimeRibbonConfig* config; // 0x00
-    u32 reserved;
+    u32 pad_0004;
     s32 count;
     s32 cursor;
     RwV3d* vectors[2];    // 0x10. Sampled positions and normals
@@ -91,7 +91,7 @@ RuntimePathWork* effAfterCreatePathWork(u32 columns, u32 rows)
 
     work->matrix = RwMatrixCreate();
     work->flags = 0;
-    work->reserved = 0;
+    work->unused001c = 0;
     work->columnCount = columns;
     work->rowCount = rows;
     work->color[0] = 0xff;
@@ -1032,7 +1032,7 @@ void effAfterInitTrail(void* queue, const void* sectionConfig)
 {
     typedef struct RuntimePathConfig
     {
-        u8 reserved0[8];
+        u8 unused0000[8]; /* part of a whole-struct copy; no code reads it */
         u32 firstCount;
         u32 secondCount;
         u32 value;
@@ -1048,7 +1048,7 @@ void effAfterInitTrail(void* queue, const void* sectionConfig)
         RuntimePathWork* secondPath;
         void* extraData;
         RwMatrix* matrix;
-        u8 reserved38[0x10];
+        u8 pad_0038[0x10];
         s16 value;
     } RuntimePathObject;
 
@@ -1784,13 +1784,13 @@ void effAfterQueuePush(void* data, const RwV3d* pointA, const RwV3d* pointB)
 {
     typedef struct RuntimeSampleConfig
     {
-        u8 reserved0[8];
+        u8 unused0000[8]; /* part of a whole-struct copy; no code reads it */
         s32 capacity; // 0x08
     } RuntimeSampleConfig;
     typedef struct RuntimeSampleQueue
     {
         RuntimeSampleConfig* config;
-        u32 reserved;
+        u32 pad_0004;
         s32 count;
         s32 writeIndex;
         RwV3d* positions;
@@ -2376,7 +2376,7 @@ f32 effAfterSideSegmentLength(void* queue, s32 section, s32 side)
 {
     typedef struct RuntimeVectorHistory
     {
-        u32 reserved[2];
+        u32 pad_0000[2];
         s32 count;
         s32 current;
         RwV3d* vectors[2];
@@ -2416,7 +2416,7 @@ f32 effAfterSectionTurnFactor(void* queue, s32 section)
 {
     typedef struct RuntimeVectorHistory
     {
-        u32 reserved[2];
+        u32 pad_0000[2];
         s32 count;
         s32 current;
         RwV3d* positions;

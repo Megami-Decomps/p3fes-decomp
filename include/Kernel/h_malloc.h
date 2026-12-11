@@ -20,7 +20,7 @@ typedef struct HmallocLoadWork
 {
     u32 state;          // 0x00
     HCdvd* resourceA;   // 0x04. CDVD request of the item table (the Answer's item table in the paired task)
-    HCdvd* resourceB;   // 0x08. Second request for the paired load task
+    HCdvd* secondRequest;   // 0x08. Second request for the paired load task // Provisional name: `secondRequest` is a positional word; whether the pair has a better role name (archive / payload) is open
 } HmallocLoadWork;
 
 typedef char HmallocLoadWork_size_must_be_0x0c[sizeof(HmallocLoadWork) == 0x0c ? 1 : -1];

@@ -18,7 +18,7 @@ typedef struct RuntimeDistanceWork RuntimeDistanceWork;
 typedef struct RuntimeCommandWork RuntimeCommandWork;
 struct RuntimeSampleObject
 {
-    u8 reserved[0x2c];
+    u8 pad_0000[0x2c];
     u8* entries;
 };
 struct RuntimeWork
@@ -52,21 +52,21 @@ typedef struct RuntimeInterpolation
     RwV3d* offsets[2][2]; // 0x18. Per vector set, the two offset rings
     RuntimePathWork* firstPath;  // 0x28. Sampled path storage (effAfterInitTrail: firstCount - 1 columns, 0x40 rows)
     RuntimePathWork* secondPath; // 0x2c. The second one, same shape
-    u8 unk_30[4];
+    u8 pad_0030[4];
     RwMatrix* matrix;   // 0x34. Created by effAfterInitTrail (RwMatrixCreate)
     u32 phase;          // 0x38
     f32 time;           // 0x3c
     f32 from;           // 0x40
     f32 to;             // 0x44
     s16 mode;           // 0x48. Ribbon layout
-    u8 unk_4a[2];
+    u8 pad_004a[2];
 } RuntimeInterpolation;
 typedef struct RuntimeResetWork
 {
     u32 flags;
     u32 value;
     u32 completedFlags;
-    u32 reserved;
+    u32 pad_000c;
     void* work;
 } RuntimeResetWork;
 typedef struct RuntimePathWork
@@ -78,7 +78,7 @@ typedef struct RuntimePathWork
     RwMatrix* matrix;
     u32 rowCount;
     u32 columnCount;
-    u32 reserved;
+    u32 unused001c; /* effAfterCreatePathWork (eff_after.c:94) stores 0 */
     u8 color[4];
 } RuntimePathWork;
 /* One entry of the pair table: two frame keys of the owner model. */
@@ -91,7 +91,7 @@ typedef struct RuntimeSelectionEntry
  * owner model the frame matrices are read from at 0x20. */
 typedef struct RuntimeSelectionList
 {
-    u32 reserved00;
+    u32 pad_0000;
     s16 count;            /* 0x04 */
     u8 pad06[0x12];
     RuntimeSelectionEntry* entries; /* 0x18 */
@@ -131,15 +131,15 @@ struct RuntimeListNode
 };
 typedef struct RuntimeDistanceConfig
 {
-    u8 reserved00[0x2c];
+    u8 unused0000[0x2c]; /* part of a whole-struct copy; no code reads it */
     f32 scale;         /* 0x2c. Distance-to-length factor */
 } RuntimeDistanceConfig;
 typedef struct RuntimeDistanceWork
 {
     RuntimeDistanceConfig** config;
-    u8 reserved04[4];
+    u8 pad_0004[4];
     s32 count;
-    u8 reserved0c[4];
+    u8 pad_000c[4];
     RwV3d* firstVectors;
     RwV3d* secondVectors;
 } RuntimeDistanceWork;
@@ -147,11 +147,11 @@ typedef struct RuntimeCommandWork
 {
     u32 flags;
     u16* cursor;
-    u8 reserved08[8];
+    u8 pad_0008[8];
     RuntimeWork* target;
     u32 elapsed;
     u16 delay;
-    u16 reserved1a;
+    u16 pad_001a;
     u32 duration;
 } RuntimeCommandWork;
 typedef struct Model Model;

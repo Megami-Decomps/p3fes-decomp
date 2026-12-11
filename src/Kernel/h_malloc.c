@@ -207,7 +207,8 @@ typedef void* (*HmallocAllocator)(u32, u32, u32);
 typedef void (*HmallocReleaser)(void*);
 typedef s32 (*HmallocStepCallback)(void);
 
-extern u8 D_00846F00[];
+// Provisional name: size and exact packet layout (head + one block per 16-pixel column + end tag)
+extern u8 gMovieUploadDmaChain[];
 #define HMALLOC_ENGINE_ALLOC(count, size, flags) \
     RwCalloc((count), (size), (flags))
 #define HMALLOC_ENGINE_FREE(memory) \
@@ -254,7 +255,7 @@ static void gsPackTrxReg(u32* out, u32 width, u32 height);
 static void gsPackTrxDir(u32* out, u32 direction);
 
 /* Uploads the decoded movie frame to the render target's GS texture: reads the raster's TEX0 base, builds the DMA
- * chain for columns x rows blocks of 16 pixels (at most 448 lines) in D_00846F00 and sends it. */
+ * chain for columns x rows blocks of 16 pixels (at most 448 lines) in gMovieUploadDmaChain and sends it. */
 // FUN_00191D70
 void gsUploadRasterTiles(RwRaster* raster, void* pixels, s32 columns, s32 rows)
 {
@@ -268,18 +269,18 @@ void gsUploadRasterTiles(RwRaster* raster, void* pixels, s32 columns, s32 rows)
     tileBytes = rows * 0x10;
     if (tileBytes < 0x1c1)
     {
-        gsBuildTextureUploadFixedStride(textureBase, &D_00846F00, pixels, 0, 0,
+        gsBuildTextureUploadFixedStride(textureBase, &gMovieUploadDmaChain, pixels, 0, 0,
                                 columns << 4, tileBytes, 0, 0, 0);
     }
     else
     {
-        gsBuildTextureUploadFixedStride(textureBase, &D_00846F00, pixels, 0, 0,
+        gsBuildTextureUploadFixedStride(textureBase, &gMovieUploadDmaChain, pixels, 0, 0,
                                 columns << 4, 0x1c0, 0, 0,
                                 tileBytes - 0x1c0);
     }
-    if (&D_00846F00 != NULL)
+    if (&gMovieUploadDmaChain != NULL)
     {
-        func_004d5000(&D_00846F00, 0x102);
+        func_004d5000(&gMovieUploadDmaChain, 0x102);
     }
 }
 
@@ -495,25 +496,25 @@ static void* hmallocUpdateGojitudanItemTblDataReadTask(KwlnTask* task)
     {
         case 0:
             work->resourceA = H_Cdvd_Request((void*)"event/AEGIS_itemtbl.bin", 0);
-            work->resourceB = H_Cdvd_Request((void*)"event/AEGIS_seq.bin", 0);
+            work->secondRequest = H_Cdvd_Request((void*)"event/AEGIS_seq.bin", 0);
             work->state += 1;
             break;
         case 1:
             if (H_Cdvd_IsFileLoaded(work->resourceA) == 1 &&
-                H_Cdvd_IsFileLoaded(work->resourceB) == 1)
+                H_Cdvd_IsFileLoaded(work->secondRequest) == 1)
             {
                 resource = work->resourceA;
                 fileSize = resource->fileSize;
                 destination = gItemTblFile;
                 memcpy(destination, resource->fileMemory, fileSize);
-                resource = work->resourceB;
+                resource = work->secondRequest;
                 fileSize = resource->fileSize;
                 destination = &gCalendarScenarioTable;
                 memcpy(destination, resource->fileMemory, fileSize);
                 H_Cdvd_Destroy(work->resourceA);
                 work->resourceA = NULL;
-                H_Cdvd_Destroy(work->resourceB);
-                work->resourceB = NULL;
+                H_Cdvd_Destroy(work->secondRequest);
+                work->secondRequest = NULL;
                 datParseItemTblFile();
                 return KWLNTASK_STOP;
             }
@@ -534,10 +535,10 @@ static void hmallocDestroyGojitudanItemTblDataReadTask(KwlnTask* task)
         H_Cdvd_Destroy(work->resourceA);
         work->resourceA = NULL;
     }
-    if (work->resourceB != NULL)
+    if (work->secondRequest != NULL)
     {
-        H_Cdvd_Destroy(work->resourceB);
-        work->resourceB = NULL;
+        H_Cdvd_Destroy(work->secondRequest);
+        work->secondRequest = NULL;
     }
     HMALLOC_ENGINE_FREE(work);
 }

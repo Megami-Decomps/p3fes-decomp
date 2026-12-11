@@ -18,7 +18,6 @@ extern s32 scePadGetReqState(s32 port, s32 slot);
 extern s32 scePadRead(s32 port, s32 slot, u8* data);
 extern s32 scePadSetActDirect(s32 port, s32 slot, u8* data);
 extern s32 printf(const char* format, ...);
-extern const char D_005CEAE0_sda[] __attribute__((section(".sdata")));
 
 HPad gWorkPads[HPAD_PORT_MAX]; // 007e09b0
 HPad gPads[HPAD_PORT_MAX];     // 007e0940

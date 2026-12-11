@@ -43,12 +43,12 @@ struct FmGslContNode
 
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
 
-extern u32 DAT_007ce650;
+extern u32 gFmGslContUnusedDecodedLength; /* write-only: fmGslContDecodeRun stores the cell count of the decoded run, nothing reads it */
 extern RwIm2DVertex sGouraudQuadVertices[4];
-extern u8 DAT_007cd52c;
-extern u8 DAT_006a2a28[];
-extern u8 DAT_006a2a2c[];
-extern u8 DAT_006a2a30[];
+extern u8 sGouraudQuadPositionIndices;
+extern u8 sFadeBarLeftColorIndices[];
+extern u8 sFadeBarMiddleColorIndices[];
+extern u8 sFadeBarRightColorIndices[];
 
 #ifndef CONCAT44
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
@@ -320,7 +320,7 @@ int fmGslContDecodeRun(u8* out, int runIndex, void* stream, const FmGslContCodeD
     }
   } while (--count);
 
-  DAT_007ce650 = written;
+  gFmGslContUnusedDecodedLength = written;
   return written;
 }
 
@@ -542,17 +542,17 @@ void fmGslContDrawFadeBars(s32* rect, ItfMesRgba* color, u32 frameColor, s32 edg
   positions[5] = rect[3];
   positions[6] = positions[0];
   positions[7] = positions[5];
-  fmGslContDrawGouraudQuad(positions, colors, &DAT_007cd52c, DAT_006a2a28, frameColor, mode);
+  fmGslContDrawGouraudQuad(positions, colors, &sGouraudQuadPositionIndices, sFadeBarLeftColorIndices, frameColor, mode);
   positions[0] = positions[0] + edge;
   positions[2] = positions[2] + inner;
   positions[4] = positions[4] + inner;
   positions[6] = positions[6] + edge;
-  fmGslContDrawGouraudQuad(positions, colors, &DAT_007cd52c, DAT_006a2a2c, frameColor, mode);
+  fmGslContDrawGouraudQuad(positions, colors, &sGouraudQuadPositionIndices, sFadeBarMiddleColorIndices, frameColor, mode);
   positions[0] = positions[0] + inner;
   positions[2] = positions[2] + edge;
   positions[4] = positions[4] + edge;
   positions[6] = positions[6] + inner;
-  fmGslContDrawGouraudQuad(positions, colors, &DAT_007cd52c, DAT_006a2a30, frameColor, mode);
+  fmGslContDrawGouraudQuad(positions, colors, &sGouraudQuadPositionIndices, sFadeBarRightColorIndices, frameColor, mode);
 }
 // Provisional name: role read from the body and callers (Empty function where the message-window frame draws its textured ...), no retail string names it, never executed in the 96 traced runs
 // FUN_003B4E90

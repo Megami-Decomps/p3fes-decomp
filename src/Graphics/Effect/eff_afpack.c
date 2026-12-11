@@ -70,9 +70,9 @@ typedef struct RuntimeTransitionWork
     u32 state;
     void* windowTask;
     u32 flags;
-    u32 reserved0c;
+    u32 pad_000c;
     u16 resourceId;
-    u8 reserved12[2];
+    u8 pad_0012[2];
     void* positionTask;
 } RuntimeTransitionWork;
 
@@ -114,7 +114,7 @@ struct RuntimeListNode
     RuntimeRenderEntry* vertices;          /* 0x08 */
     RuntimeRenderObjectSlot* renderObjects; /* 0x0c */
     RuntimeResetEntry* entries;            /* 0x10 */
-    u8 reserved[4];
+    u8 pad_0014[4];
     RuntimeListNode* previous;
     RuntimeListNode* next;
 };
@@ -124,7 +124,7 @@ typedef struct RuntimeMatrix
 } RuntimeMatrix;
 typedef struct RuntimeTransitionAngles
 {
-    u8 reserved[0x24];
+    u8 pad_0000[0x24];
     RuntimeVec3 value;
 } RuntimeTransitionAngles;
 
@@ -133,7 +133,7 @@ typedef struct RuntimeResetWork
     u32 flags;
     u32 value;
     u32 completedFlags;
-    u32 reserved;
+    u32 pad_000c;
     void* work;
 } RuntimeResetWork;
 
@@ -146,16 +146,16 @@ typedef struct RuntimePathWork
     RuntimeMatrix* matrix;
     u32 rowCount;
     u32 columnCount;
-    u32 reserved;
+    u32 unused001c; /* effAfterCreatePathWork (eff_after.c:94) stores 0 */
     u8 color[4];
 } RuntimePathWork;
 
 typedef struct RuntimeDistanceWork
 {
     void** config;
-    u8 reserved04[4];
+    u8 pad_0004[4];
     s32 count;
-    u8 reserved0c[4];
+    u8 pad_000c[4];
     RuntimeVec3* firstVectors;
     RuntimeVec3* secondVectors;
 } RuntimeDistanceWork;
@@ -164,11 +164,11 @@ typedef struct RuntimeCommandWork
 {
     u32 flags;
     u16* cursor;
-    u8 reserved08[8];
+    u8 pad_0008[8];
     RuntimeWork* target;
     u32 elapsed;
     u16 delay;
-    u16 reserved1a;
+    u16 pad_001a;
     u32 duration;
 } RuntimeCommandWork;
 
@@ -303,13 +303,13 @@ typedef struct AfPackHeader
     u16 sectionCount;     // 0x08
     u16 parameterCount;   // 0x0a
     u16 materialCount;    // 0x0c
-    u8 reserved0e[2];
+    u8 pad_000e[2];
 } AfPackHeader;
 // 0x38 bytes. A parameter id and the parameter values
 typedef struct AfPackParameterRecord
 {
     u16 id;               // 0x00
-    u8 reserved02[2];
+    u8 pad_0002[2];
     f32 values[13];       // 0x04
 } AfPackParameterRecord;
 // 8 bytes. Material record; a texture word (kind 0: 4 bytes) and a colour block (kind 0: 0x10 bytes) follow it
@@ -326,7 +326,7 @@ typedef struct AfPackSectionRecord
     u16 id;               // 0x00
     u16 parameter;        // 0x02
     u16 material;         // 0x04
-    u8 reserved06[2];
+    u8 pad_0006[2];
     s32 start;            // 0x08
     s32 end;              // 0x0c
     u16 capacity;         // 0x10
@@ -343,7 +343,7 @@ typedef struct AfPackSectionRecord65
 {
     AfPackSectionRecord base;
     u16 mode;             // 0x14
-    u8 reserved16[2];
+    u8 pad_0016[2];
     f32 width;            // 0x18
     u32 commandBytes;     // 0x1c
 } AfPackSectionRecord65;
@@ -509,8 +509,8 @@ RuntimeWork* AfPackBindResource(const void* resourceData)
         dst->alpha[0] = src->values[8];
         dst->width[1] = src->values[9];
         dst->alpha[1] = src->values[10];
-        dst->lengthScale = src->values[11];
-        dst->unk_30 = src->values[12];
+        dst->unused002c = src->values[11];
+        dst->unused0030 = src->values[12];
     }
     for (materialIndex = 0; materialIndex < header->materialCount; materialIndex++)
     {

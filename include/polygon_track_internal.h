@@ -81,7 +81,7 @@ typedef struct EffTrackPath {
     u8 *parameters;
     u8 *originalParameters;
     void *allocation;
-    u32 unk2C;
+    u32 pad_002c;
 } EffTrackPath;
 
 #endif

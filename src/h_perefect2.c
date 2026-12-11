@@ -27,16 +27,16 @@ extern void H_Maestro_Rewind(KwlnTask* hmaestroTask);
 /* Rt2dMaestro, partial: only the animation pointer is read here. */
 struct Rt2dMaestro
 {
-    u8 unk_00[8];
+    u8 unused0000[8]; /* part of a whole-struct copy; no code reads it */
     void* animation;    /* 0x08 */
 };
 
 /* One 0x12-byte frame record of a Maestro effect archive; type -1 ends an effect, -2 ends the table. */
 typedef struct MaestroFrameRecord
 {
-    s8 unk_00;      /* 0x00 */
+    s8 mode;      /* 0x00 */
     s8 type;        /* 0x01 */
-    u8 unk_02[0x10];
+    u8 color[0x10];
 } MaestroFrameRecord;
 
 
@@ -53,17 +53,17 @@ typedef struct MaestroMarkSpriteWork
     s32 state;
     s32 mode;
     s32 frame;
-    u32 reserved0c;
+    u32 pad_000c;
     GsTransition animation;
     MaestroBlobNode* blob;
 } MaestroMarkSpriteWork;
 /* 0x2a bytes. Per-effect header at the start of each effect archive file. */
 typedef struct MaestroArchiveHeader
 {
-    u8 unk_00[8];                    /* 0x00 */
+    u8 unused0000[8];                    /* 0x00 */
     s16 resourceCount;               /* 0x08 */
     s16 colorOffset[3][4];            /* 0x0a colour offsets [red, green, blue][resource] */
-    u8 unk_22[8];                    /* 0x22 */
+    u8 unused0022[8];                    /* 0x22 */
 } MaestroArchiveHeader;
 typedef struct MaestroPerEffectWork
 {
@@ -71,20 +71,20 @@ typedef struct MaestroPerEffectWork
     s32 effectCount;                 /* +0x004 */
     u32 effectIds[3];                 /* +0x008 */
     KwlnTask* streamTask;            /* +0x014 */
-    u32 reserved018;
+    u32 pad_0018;
     KwlnTask* resourceTasks[3];      /* +0x01c */
     void* streams[6];                 /* +0x028 */
     void* loadedResources[6];         /* +0x040 */
     HCdvd* cdvd[9];                  /* +0x058 */
     void* recordPointers[3];         /* +0x07c */
     MaestroArchiveHeader recordData[3]; /* +0x088 */
-    u8 reserved104[2];
+    u8 pad_0106[2];
     s32 completionCounts[3];          /* +0x108 */
     s32 frame;                        /* +0x114 */
-    u8 reserved118[0xc];
+    u8 pad_0118[0xc];
     HCdvd archive[2];                 /* +0x124 archives handed to the stream tasks */
     MaestroBlobNode* blob;            /* +0x7ec */
-    u8 reserved7f0[0x44];             /* +0x7f0, retail sizeof 0x834 */
+    u8 pad_07f0[0x44];             /* +0x7f0, retail sizeof 0x834 */
 } MaestroPerEffectWork;
 typedef struct MaestroCampSpriteSetupWork
 {
@@ -161,11 +161,11 @@ struct HSfdAsyncEntry
     HSfdQueueSlot* queue;
     RwStream* source;
     void* clump;
-    void* resultD;
+    void* world; // Provisional name: the vendor reader func_00490050 is not named, so `world` rests on the callers
     void* resultE;
     void* resultF;
     void* resultG;
-    u8 reserved20[4];
+    u8 resultH[4];
     char name[128];
     char path[128];
     char cacheName[128];
@@ -177,10 +177,10 @@ struct HSfdAsyncEntry
     void* result1;
     s32 byteCount;
     void* buffer;
-    void* result2;
+    void* animation; // Provisional name: the vendor function func_004b79d0 is not named, so `animation` rests on the requesters
     void* result3;
     void* textureDictionary;
-    s16 age;
+    s16 waitFrames; // Provisional name: a counter nothing reads: the unit (frames) is read from the increment
     u16 padding1D2;
     void* result5;
     u32 padding1D8;
@@ -189,13 +189,13 @@ typedef struct HSfdQueueEntry
 {
     HSfdAsyncEntry* next;
     HSfdQueueSlot* queue;
-    u8 reserved08[0x1d0];
+    u8 pad_0008[0x1d0];
 } HSfdQueueEntry;
 typedef struct HSfdCueEntry
 {
     s32 active;
     s16 bank;
-    s16 reserved6;
+    s16 pad_0006;
     s32 param;
 } HSfdCueEntry;
 typedef struct HSfdDmaDescriptor
@@ -208,7 +208,7 @@ typedef struct HSfdDmaDescriptor
 typedef struct EeThreadStatus
 {
     s32 status;
-    u8 reserved4[0x2C];
+    u8 unused0004[0x2C]; /* part of a whole-struct copy; no code reads it */
 } EeThreadStatus;
 
 

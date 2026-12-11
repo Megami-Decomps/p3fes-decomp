@@ -11,46 +11,46 @@ typedef struct HCdvdFileContext HCdvdFileContext;
 /* The 'hdd:' RtFileSystem record (0x5c bytes, vendor rtfsyst.h): the callback slots carry the vendor names. HCdvdStreamContext is the same record seen by the 'pak:' file system. */
 struct HCdvdFileContext
 {
-    u32 reserved00;
+    u32 unused0000; /* part of a whole-struct copy; no code reads it */
     u32 count;
-    u8 reserved08[0x0c];
+    u8 unused0008[0x0c]; /* part of a whole-struct copy; no code reads it */
     void* fsGetObject;
     void* fsClose;
-    u8 reserved1c[0x0c];
+    u8 unused001c[0x0c]; /* part of a whole-struct copy; no code reads it */
     void* open;
     void* close;
     void* read;
     void* write;
     void* setPosition;
-    u8 reserved3c[8];
+    u8 unused003c[8]; /* part of a whole-struct copy; no code reads it */
     void* isEOF;
-    u8 reserved48[4];
+    u8 unused0048[4]; /* part of a whole-struct copy; no code reads it */
     void* fExists;
-    u8 reserved50[8];
+    u8 unused0050[8]; /* part of a whole-struct copy; no code reads it */
     u8* slots;
 };
 typedef struct
 {
-    u8 reserved00[0x38];
+    u8 unused0000[0x38]; /* part of a whole-struct copy; no code reads it */
     u32 closeRequested;    // 0x38. Set to 1 by the close callback (H_Cdvd_HddFileClose)
-    u8 reserved3c[0x14];
+    u8 unused003c[0x14]; /* part of a whole-struct copy; no code reads it */
     HCdvdFileContext* context;
-    u8 reserved54[0x14];
+    u8 unused0054[0x14]; /* part of a whole-struct copy; no code reads it */
     u8* source;
     u32 sourceStride;
-    u8 reserved70[0x04];
+    u8 unused0070[0x04]; /* part of a whole-struct copy; no code reads it */
     s32 fd;                 // 0x74. File descriptor of the open file
-    u8 reserved78[0x18];
+    u8 unused0078[0x18]; /* part of a whole-struct copy; no code reads it */
 } HCdvdFileSlot;
 typedef struct
 {
-    u8 reserved00[0x10];
+    u8 unused0000[0x10]; /* part of a whole-struct copy; no code reads it */
     s64 position;
-    u8 reserved18[0x18];
+    u8 unused0018[0x18]; /* part of a whole-struct copy; no code reads it */
     u32 state30;
-    u8 reserved34[8];
+    u8 unused0034[8]; /* part of a whole-struct copy; no code reads it */
     u32 state3c;
-    u8 reserved40[0x34];
+    u8 unused0040[0x34]; /* part of a whole-struct copy; no code reads it */
     s32 fd;
 } HCdvdOpenSlot;
 
@@ -68,22 +68,22 @@ typedef struct HCdvdStreamPosition HCdvdStreamPosition;
  */
 struct HCdvdStreamContext
 {
-    u32 reserved00;
+    u32 unused0000; /* part of a whole-struct copy; no code reads it */
     u32 count; // 0x04
-    u8 reserved08[0x0c];
+    u8 unused0008[0x0c]; /* part of a whole-struct copy; no code reads it */
     void* fsGetObject;
     void* fsClose;
-    u8 reserved1c[0x0c];
+    u8 unused001c[0x0c]; /* part of a whole-struct copy; no code reads it */
     void* open;
     void* close;
     void* read;
     void* write;
     void* setPosition;
-    u8 reserved3c[8];
+    u8 unused003c[8]; /* part of a whole-struct copy; no code reads it */
     void* isEOF;
-    u8 reserved48[4];
+    u8 unused0048[4]; /* part of a whole-struct copy; no code reads it */
     void* fExists;
-    u8 reserved50[8];
+    u8 unused0050[8]; /* part of a whole-struct copy; no code reads it */
     HCdvdStreamSlot* slots; // 0x58
 };
 
@@ -96,18 +96,18 @@ struct HCdvdStreamPosition
 struct HCdvdStreamSlot
 {
     u64 length;                  // 0x00. Memory-slot byte count
-    u8 reserved08[0x08];
+    u8 unused0008[0x08]; /* part of a whole-struct copy; no code reads it */
     HCdvdStreamPosition position; // 0x10. Stream position record
                                  // 0x18. (spare half of the record)
-    u64 unk20;                   // 0x20
-    u8 reserved28[0x08];
-    u32 unk30;                   // 0x30
-    u32 unk34;                   // 0x34
+    u64 unused0020;                   // 0x20
+    u8 unused0028[0x08]; /* part of a whole-struct copy; no code reads it */
+    u32 unused0030;                   // 0x30
+    u32 unused0034;                   // 0x34
     u32 operation;               // 0x38
     u32 active;                  // 0x3c
-    u8 reserved40[0x10];
+    u8 unused0040[0x10]; /* part of a whole-struct copy; no code reads it */
     HCdvdStreamContext* context; // 0x50
-    u8 reserved54[0x14];
+    u8 unused0054[0x14]; /* part of a whole-struct copy; no code reads it */
     u8* source;                  // 0x68
     u32 sourceStride;            // 0x6c
     union /* tagged: operation */
@@ -119,7 +119,7 @@ struct HCdvdStreamSlot
             s32 descriptor;      // 0x74. HDD file-slot view (operation 3)
         } file;
     } data;
-    u8 reserved104[0x0c];
+    u8 unused0104[0x0c]; /* part of a whole-struct copy; no code reads it */
 };
 
 typedef struct HCdvdRequestView
@@ -128,11 +128,11 @@ typedef struct HCdvdRequestView
     u32 readState;
     char path[0x100];
     u8* fileMemory;
-    u8 reserved10c[0x10];
+    u8 unused010c[0x10]; /* part of a whole-struct copy; no code reads it */
     u32 readByteSize;
-    u8 reserved120[0x28];
+    u8 unused0120[0x28]; /* part of a whole-struct copy; no code reads it */
     u32 fileMode;
-    u8 reserved14c[0x204];
+    u8 unused014c[0x204]; /* part of a whole-struct copy; no code reads it */
     s16 archiveFileCount;
 } HCdvdRequestView;
 
@@ -200,6 +200,8 @@ extern void* func_0054d390(void);
 extern void func_0054b2e8(void* handle, const char* name);
 extern void func_0054d0a0(void* handle, const char* name);
 extern void* func_0053b868(void* source, const char* name, const char* table, void* callback);
+// Provisional name: the blob is read as a CVM-style directory image: the exact format and size are not decoded
+extern const char gCvmDirectoryDataAfs[];
 /* Called both with (path, mode, flags) and, by the delete callback, with only
  * (path, mode); keep the declaration unprototyped. */
 extern s32 func_00508670();
@@ -907,9 +909,9 @@ s32 H_Cdvd_StreamAttachCacheEntry(void* unused, void* slotData, uintptr_t pathOr
             memcpy(&slot->data.cache, &sCdvdCache[i], sizeof(HCdvdCache));
             slot->data.cache.fileOffset = 0;
             slot->length = (s32)slot->data.cache.fileSize;
-            slot->unk20 = 0;
+            slot->unused0020 = 0;
             slot->position.position = 0;
-            slot->unk30 = 0;
+            slot->unused0030 = 0;
             slot->operation = 2;
             slot->active = 1;
             return 1;
@@ -1409,11 +1411,10 @@ void H_Cdvd_StartAfsLoad(void* source, const char* path, s32 flags, void* callba
     static char uppercasePath[256];
     static char fileName[256];
     static char directory[256];
-    extern const char D_00638320[];
 
     H_Cdvd_BuildPathUppercase(path, uppercasePath);
     H_Cdvd_SplitPath(uppercasePath, fileName, directory);
-    func_0053b868(source, fileName, D_00638320, callback);
+    func_0053b868(source, fileName, gCvmDirectoryDataAfs, callback);
     (void)flags;
 }
 

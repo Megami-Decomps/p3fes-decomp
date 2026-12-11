@@ -33,8 +33,8 @@ KwlnTask* kwlnRootCreateDrawBustupTask();
 KwlnTask* kwlnRootCreateEtcDrawBeginTask();
 KwlnTask* kwlnRootCreateEtcDrawEndTask();
 KwlnTask* kwlnRootCreateShowRasterTask();
-extern u32 DAT_007ce12c;
-extern u32 DAT_007ce114;
+extern u32 gKwlnRootUnused12c; /* write-only: kwlnRootUpdateTask state 1 stores 0, nothing reads it */
+extern u32 gKwlnRootUnused114; /* write-only: kwlnRootUpdateTask state 2 stores 1 before gmRootCreateTask, nothing reads it */
 extern RwGlobals rwGlobals;
 
 #define KWLN_ALLOC2(size, flags) RwMalloc((size), (flags))
@@ -95,14 +95,14 @@ void* kwlnRootUpdateTask(KwlnTask* rootTask)
             break;
         case 1:
             H_Pad_Update();
-            DAT_007ce12c = 0;
+            gKwlnRootUnused12c = 0;
             work->state++;
             break;
         case 2:
             if (work->hmallocTask == NULL)
             {
                 kwlnSetFlags(KWLN_FLAG_HOLD_DRAW_TASKS, 0);
-                DAT_007ce114 = 1;
+                gKwlnRootUnused114 = 1;
                 gmRootCreateTask(rootTask);
             }
             work->state = 3;

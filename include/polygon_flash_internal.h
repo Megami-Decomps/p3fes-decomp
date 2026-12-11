@@ -188,21 +188,21 @@ typedef struct FlashRotatingState {
     FlashRotatingParticle *particles;
     EffGeometryBlock *geometryOwner;
     void *allocation;
-    u8 reserved[4];
+    u8 pad_000c[4];
 } FlashRotatingState;
 
 typedef struct FlashRotatingConfig {
     u8 prefix[0x34];
     u32 lastFrame;
     s32 count;
-    u8 reserved3c[8];
+    u8 unused003c[8]; /* part of a whole-struct copy; no code reads it */
     f32 fadeIn;
     f32 fadeOut;
     s32 life;
     s32 births;
     u8 recycle;
     u8 burst;
-    u8 reserved56[2];
+    u8 pad_0056[2];
     u32 innerColor;
     u32 outerColor;
     f32 width;
@@ -239,21 +239,21 @@ typedef struct FlashRadialState {
     FlashRadialParticle *particles;
     EffGeometryBlock *geometryOwner;
     void *allocation;
-    u8 reserved[4];
+    u8 pad_000c[4];
 } FlashRadialState;
 
 typedef struct FlashRadialConfig {
     u8 prefix[0x34];
     u32 lastFrame;
     s32 count;
-    u8 reserved3c[8];
+    u8 unused003c[8]; /* part of a whole-struct copy; no code reads it */
     f32 fadeIn;
     f32 fadeOut;
     s32 life;
     s32 births;
     u8 recycle;
     u8 burst;
-    u8 reserved56[2];
+    u8 pad_0056[2];
     u32 innerColor;
     u32 outerColor;
     f32 width;
@@ -267,7 +267,7 @@ typedef struct FlashRadialConfig {
     f32 velocityRandomness;
     f32 acceleration;
     u8 reverse;
-    u8 reserved89[3];
+    u8 pad_0089[3];
 } FlashRadialConfig;
 
 typedef char FlashRadialStateSize[(sizeof(FlashRadialState) == 0x10) ? 1 : -1];
@@ -278,23 +278,23 @@ typedef struct FlashEvolvingRadialParticle {
     s32 age;
     f32 angularVelocity, verticalVelocity, angle;
     f32 firstRadius, secondRadius, baseRadius, radiusStep, width;
-    u8 reserved24[8];
+    u8 pad_0024[8];
 } FlashEvolvingRadialParticle;
 typedef struct FlashEvolvingRadialState {
     FlashEvolvingRadialParticle *particles;
     EffGeometryBlock *geometryOwner;
     void *allocation;
-    u8 reserved[4];
+    u8 pad_000c[4];
 } FlashEvolvingRadialState;
 typedef struct FlashEvolvingRadialConfig {
     u8 prefix[0x34];
     u32 lastFrame;
     s32 count;
-    u8 reserved3c[8];
+    u8 unused003c[8]; /* part of a whole-struct copy; no code reads it */
     f32 fadeIn, fadeOut;
     s32 life, births;
     u8 recycle, burst;
-    u8 reserved56[2];
+    u8 pad_0056[2];
     u32 innerColor, outerColor;
     f32 width, unused64, sizeRandomness;
     f32 radius, radiusRandomness;
@@ -318,7 +318,7 @@ typedef struct FlashTexturedDirectionalState {
     FlashTexturedDirectionalParticle *particles;
     EffGeometryBlock *geometry;
     void *allocation;
-    u8 reserved[4];
+    u8 pad_000c[4];
 } FlashTexturedDirectionalState;
 
 typedef struct FlashTexturedDirectionalAllocation {
@@ -343,7 +343,7 @@ typedef struct FlashCenteredStripState {
     FlashCenteredStripParticle *particles;
     EffGeometryBlock *geometry;
     void *allocation;
-    u8 reserved[4];
+    u8 pad_000c[4];
 } FlashCenteredStripState;
 
 typedef struct FlashCenteredStripAllocation {
@@ -369,7 +369,7 @@ typedef struct FlashBoxState {
     FlashBoxParticle *particles;
     EffGeometryBlock *geometry;
     void *allocation;
-    u8 reserved[4];
+    u8 pad_000c[4];
 } FlashBoxState;
 
 typedef struct FlashBoxAllocation {
@@ -392,7 +392,7 @@ typedef struct FlashAgedBoxState {
     FlashAgedBoxParticle *particles;
     EffGeometryBlock *geometry;
     void *allocation;
-    u8 reserved[4];
+    u8 pad_000c[4];
 } FlashAgedBoxState;
 
 typedef struct FlashAgedBoxAllocation {

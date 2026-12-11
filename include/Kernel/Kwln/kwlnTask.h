@@ -75,7 +75,7 @@ struct KwlnTask
     u32 nameHash;                 // 0x18. Sum of each char of the name
     u32 stateAndFlags;            // 0x1c. bits 0 to 3 are for state, bits 4 to 31 are maybe for flags. See enum 'KwlnTaskState'
     u32 priority;                 // 0x20
-    u32 unk_24;                   // 0x24
+    u32 unused0024;                   // 0x24. kwlnTaskInit, kwlnTaskInitEx and kwlnTaskMain store 0; nothing reads it
     u32 timer;                    // 0x28. Number of frames since the creation of the task
     s32 runningDelay;             // 0x2c. Number of frames until the task can transition from state 'CREATED' to 'RUNNING'
     s32 destroyDelay;             // 0x30. Number of frames until task can be destroyed
@@ -84,14 +84,14 @@ struct KwlnTask
     void* workData;               // 0x3c. Pointer to data specific to the current task
     KwlnTask* next;               // 0x40
     KwlnTask* prev;               // 0x44
-    KwlnTask* unk_48;             // 0x48
+    KwlnTask* prevCopy;             // 0x48 // Provisional name: the exact intent (re-walk after a task destroyed itself) is inferred; the name says only that it is a stale copy of prev
     KwlnTask* parent;             // 0x4c
     KwlnTask* child;              // 0x50. First child of the task
     KwlnTask* sibling;            // 0x54. Next task sharing the same parent
-    s32 unk_58;                   // 0x58
-    s32 unk_5c;                   // 0x5c
-    s32 unk_60;                   // 0x60
-    s32 unk_64;                   // 0x64
+    s32 unused0058;                   // 0x58. kwlnTaskInit / kwlnTaskInitEx store 0; nothing reads it
+    s32 unused005c;                   // 0x5c. kwlnTaskInit / kwlnTaskInitEx store 0; nothing reads it
+    s32 unused0060;                   // 0x60. kwlnTaskInit / kwlnTaskInitEx store 0; nothing reads it
+    s32 unused0064;                   // 0x64. kwlnTaskInit / kwlnTaskInitEx store 0; nothing reads it
 };
 
 u32 kwlnTaskMain(void);

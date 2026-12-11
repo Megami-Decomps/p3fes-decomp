@@ -148,9 +148,9 @@ static const char* const sBgmAdxStrings[116][3] =
 typedef struct HsndInitParams
 {
     f32 vfreq;        // 0x00. MWSFD_INIT_PRM.vfreq: 29.97f
-    u32 enabled;
-    u32 initialized;
-    u32 reserved;
+    u32 x04; // Provisional name: positional vendor name: the role is unknown
+    u32 nfrm_pool;
+    u32 x0c; // Provisional name: positional vendor name (RE4 mwsfd.h): the role is unknown
     u8 pad10[0x10];   // 0x10. x10..x1c of the record, zero (bss) in retail
 } HsndInitParams;
 
@@ -196,7 +196,8 @@ extern void H_Cdvd_StreamOpenHandle(void* handle, const char* name);
 extern void H_Cdvd_StartAfsLoad(void* source, const char* name, s32 flags, void* callback);
 extern s32 func_0053c268(void* source);
 extern void H_SndCom_PlayCue(s32 bankSlot, s32 cueSlot, s32 variant, s32 pan);
-extern char D_007E39F0[];
+// Provisional name: the callee func_0053b868 is a CRI AFS loader whose first argument is a partition id (btlSupport passes 3/4/5): the 4th argument may be the partition-information work area rather than the data destination, and the object size is unknown
+extern char gSndAfsDefaultLoadBuffer[];
 #define HSND_ALLOC(count, size, flags) RwCalloc(count, size, flags)
 
 
@@ -217,9 +218,9 @@ void H_Snd_Init(void)
     HsndSlotWork* slotWork;
 
     sSndInitParams.vfreq = 29.97f;
-    sSndInitParams.enabled = true;
-    sSndInitParams.initialized = true;
-    sSndInitParams.reserved = 0;
+    sSndInitParams.x04 = true;
+    sSndInitParams.nfrm_pool = true;
+    sSndInitParams.x0c = 0;
     func_0057f768(&sSndInitParams);
     func_0054cfe8();
     func_0054d468();
@@ -1094,7 +1095,7 @@ void* H_Snd_StreamTaskUpdate(KwlnTask* task)
             sprintf(filename, "sound/v%03d%03d.afs", work->namePart0, work->namePart1);
             if (work->callback == NULL)
             {
-                H_Cdvd_StartAfsLoad(work->source, filename, false, D_007E39F0);
+                H_Cdvd_StartAfsLoad(work->source, filename, false, gSndAfsDefaultLoadBuffer);
             }
             else
             {

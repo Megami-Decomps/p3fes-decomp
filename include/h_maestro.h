@@ -21,19 +21,19 @@ typedef struct Rt2dObject Rt2dObject;   // TODO: create 'rt2d.h' file
 // 0x80 bytes. Frame/sprite output record inside a Maestro blob.
 typedef struct MaestroOutputRecord
 {
-    u8 reserved0[0x14];    // 0x00
+    u8 pad_0000[0x14];    // 0x00
     s32 resourceIndex;     // 0x14
     u32 flags;             // 0x18 bit 0: flip U, bit 1: flip V
-    u8 reserved1[0x10];    // 0x1c
+    u8 pad_001c[0x10];    // 0x1c
     u32 renderStateFlags;  // 0x2c
-    u8 reserved30[4];      // 0x30
+    u8 pad_0030[4];      // 0x30
     s32 topExtension;      // 0x34
     s32 bottomExtension;   // 0x38
     s32 leftExtension;     // 0x3c
     s32 rightExtension;    // 0x40
     s32 x;                 // 0x44
     s32 y;                 // 0x48
-    u8 reserved2[8];       // 0x4c
+    u8 pad_004c[8];       // 0x4c
     s32 left;              // 0x54
     s32 top;               // 0x58
     s32 right;             // 0x5c
@@ -41,29 +41,29 @@ typedef struct MaestroOutputRecord
     u32 colors[4];         // 0x64
     s16 overrideX;         // 0x74
     s16 overrideY;         // 0x76
-    u8 reserved78[8];      // 0x78
+    u8 pad_0078[8];      // 0x78
 } MaestroOutputRecord;
 
 // 0x20 bytes. Header copied from the start of a Maestro blob.
 typedef struct MaestroBlobHeader
 {
-    u8 unk_00[0x14];      // 0x00
+    u8 unused0000[0x14];      // 0x00
     u16 resourceCount;    // 0x14 number of raster resources
     u16 outputCount;      // 0x16 number of output records
-    u8 unk_18[8];         // 0x18
+    u8 unused0018[8];         // 0x18
 } MaestroBlobHeader;
 
 // 0x8 bytes. Entry of the offset table that follows the header.
 typedef struct MaestroBlobEntry
 {
-    u32 unk_00;           // 0x00
+    u32 unused0000;           // 0x00
     u32 offset;           // 0x04 offset of the data in the blob
 } MaestroBlobEntry;
 
 // Runtime resource of a Maestro effect (partial): the mode byte sits in bits 8..15 of flags
 typedef struct MaestroRuntimeResource
 {
-    u8 unk_00[0x50];
+    u8 pad_0000[0x50];
     u32 flags; // 0x50
 } MaestroRuntimeResource;
 
@@ -115,7 +115,7 @@ typedef struct MaestroRenderNode
     f32 y;                          // 0x14
     u8 alphaCutoff;                 // 0x18
     u8 alphaLoss;                   // 0x19
-    u8 reserved1A[2];               // 0x1a
+    u8 pad_001a[2];               // 0x1a
     s16 extraWidth;                 // 0x1c
     s16 extraHeight;                // 0x1e
     f32 angle;                      // 0x20
@@ -166,7 +166,7 @@ typedef struct HMaestro
     u32 rewindAtEnd;      // 0x124. Nonzero: at the end the animation is rewound (H_Maestro_Rewind) instead of ending the task (H_Maestro_SetRewindAtEnd)
     f32 alphaMult;        // 0x128
     u32 useCdvd;          // 0x12c. Request cdvd or not
-    s32 unk_130;          // 0x130
+    s32 pad_0130;          // 0x130
 } HMaestro;
 
 void uttmxDestroyCutInDrawTask(KwlnTask* task);
