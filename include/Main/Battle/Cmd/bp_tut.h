@@ -21,6 +21,6 @@ void bpTutShutdown(void);
 /* bp_tut's work: gc_pose.c's init stores it, bp_tut.c's functions work on it */
 extern BpTutWork* gBpTutWork;                  // 007ce344
 
-void func_002518b0(s32 mode);
+void bpTutStart(s32 mode);
 
 #endif

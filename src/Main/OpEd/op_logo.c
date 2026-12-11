@@ -181,7 +181,7 @@ void opLogoStartRaster(void)
     layout[1] = 0.0f;
     layout[2] = 0.625f;
     layout[3] = 0.875f;
-    func_0021eae0(work->render, layout);
+    bpTexSetQuadUvCorners(work->render, layout);
     layout[0] = 0.0f;
     layout[1] = 0.0f;
     layout[2] = 640.0f;

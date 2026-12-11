@@ -2,6 +2,7 @@
 #define OP_FADE_MID_H
 
 #include "Utils.h"
+#include "Main/Battle/Result/brp_resource.h"
 #include "rw/rwplcore.h"
 #include "Main/Battle/Panel/bp_panelWork.h"
 #include "Main/Battle/Data/datEquipment.h"
@@ -50,15 +51,15 @@ typedef enum BrpSeqState
 #define BRPSEQ_FLAG_GIFT_PENDING     0x8      /* set when the gift is accepted (rewardKind 1); brpSeqApplyReward adds the item and clears it */
 #define BRPSEQ_FLAG_BIRTH_REWARD     0x10     /* medium: set by brpSeqStart from brpSeqHasBirthReward; brpSeqNextStage stage 4 starts the prompt and clears it */
 #define BRPSEQ_FLAG_SKILL_CHANGE     0x20     /* set by brpSeqRollSkillChange; stage 3 starts the change prompt and clears it */
-#define BRPSEQ_FLAG_BIRTH_SCENE      0x40     /* set around the evolve / gift scene (state 5); brpSeqDrawBirthScene calls func_0024b8a0 (the BrpBirthWork draw) and the update func_0024adf0 (its update) only while set */
+#define BRPSEQ_FLAG_BIRTH_SCENE      0x40     /* set around the evolve / gift scene (state 5); brpSeqDrawBirthScene calls brpBirthDraw (the BrpBirthWork draw) and the update brpBirthUpdate (its update) only while set */
 #define BRPSEQ_FLAG_WINDOW_OPEN      0x80     /* nmMesWindowOpenCurrent called by brpSeqStart; brpSeqShutdown destroys the window when set */
 #define BRPSEQ_FLAG_PORTRAIT_PENDING 0x100    /* medium: set at the end of brpSeqStart, cleared by state 0 once the portrait finished loading (brpSeqIsPortraitPending reads it; w5rev-op renamed the flag from PANEL_INTRO) */
 
 /* BrpSeqWork::rewardKind: what the birth stage gives. */
 typedef enum BrpSeqReward
 {
-    BRPSEQ_REWARD_EVOLVE = 0, /* brpSeqUpdate state 5: `if (~persona->flags & 8)`: evolvePersonaId = func_001fb560(personaId), 'shift %d' */
-    BRPSEQ_REWARD_GIFT   = 1 /* else: giftItemId = func_001fba70(personaId), 'get item %d' */
+    BRPSEQ_REWARD_EVOLVE = 0, /* brpSeqUpdate state 5: `if (~persona->flags & 8)`: evolvePersonaId = brDataChooseShiftPersona(personaId), 'shift %d' */
+    BRPSEQ_REWARD_GIFT   = 1 /* else: giftItemId = brDataRollGiftItem(personaId), 'get item %d' */
 } BrpSeqReward;
 
 typedef struct BrpSeqWork
@@ -159,18 +160,18 @@ DatPersonaLearnEntry* brpSeqGetLearnEntry(s32 index);
 u32 brpSeqIsPortraitPending(void);
 void brpSeqStartLevelUpMessage(void);
 void brpCreatePersonaGrowTasks(void);
-void func_00275520(void);
+void brpRootDestroy(void);
 u32 func_00275670(void);
 void* brpRootUpdatePersonaGrowTask(KwlnTask* task);
 void* brpRootUpdatePersonaGrowDrawTask(KwlnTask* task);
-void func_002757e0(void *resource);
-void func_002758e0(struct KwlnTask *arg0, u16 arg1);
+void brpRootLoadResources(BrpResourceHeader* resource);
+void brpRootSetupPersonaDisplay(struct KwlnTask *arg0, u16 arg1);
 void brLvpnlInit(BrLvpnlWork *work);
-void func_00275a80(void);
-void func_00275a90(void);
+void brLvpnlShutdown(void);
+void brLvpnlCreate(void);
 void brLvpnlUpdate(void);
 void brLvpnlDraw(void);
-void func_002760f0(void);
+void brLvpnlLayout(void);
 void brLvpnlDisableDrawing(void);
 void brLvpnlEnableDrawing(void);
 void brpPersonaInit(BrpPersonaWork *work);
@@ -182,12 +183,12 @@ void brpPersonaSetStateBit8(void);
 void brpPersonaSetStateBit2(void);
 void brpPersonaClearStateBit2(void);
 u32 brpPersonaIsLoading(void);
-void func_00276d10(struct BrpParamWork *work);
+void brpParamInit(struct BrpParamWork *work);
 void brpParamShutdown(void);
-void func_00276d90(void);
-void func_00277070(void);
+void brpParamCreate(void);
+void brpParamReleaseTexts(void);
 void brpParamUpdate(void);
-void func_002771f0(void);
+void brpParamLayout(void);
 void brpParamDraw(void);
 
 #endif

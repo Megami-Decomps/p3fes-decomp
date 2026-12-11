@@ -152,7 +152,7 @@ void K_Scene_SetFieldColorScale(const RwRGBAReal* color);
 extern char DAT_006935c0[];
 
 DatUnit* FUN_0016cd60(s16 pcId);
-void bpRoot001fec50();
+void bpRootStartIntroEffect();
 
 
 
@@ -182,7 +182,7 @@ void btlTimeLimitSetFrozen(s32 param_1);
 
 u32 btlVoiceStartBattleStartEvent(BtlAction* action);
 void btlOrderStart();
-void bpRoot001fdd20();
+void bpRootCreatePartyPanels();
 void nmMesWindowUpdateCurrentAndRelease();
 void btlMainInitStateNon(BtlStateWork* work);
 u32 btlMainUpdateStateNon(BtlStateWork* work);
@@ -414,7 +414,7 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
                 btlOrderMoveActionToFront(gBtl->actionList.head);
                 gBtl->order.flags |= BTLORDER_FLAG_REROLL_AT_ENEMY_TURN;
                 if (!(encounter->flags & BTLENCOUNT_FLAG_200)) {
-                    bpRoot001febf0(0);
+                    bpRootSetIntroMode(0);
                     gBtl->flags |= 0x100000;
                 }
                 applyDistress = 1;
@@ -423,7 +423,7 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
                 btlOrderMoveGenusFirst(UNIT_GENUS_EC);
                 gBtl->order.flags |= BTLORDER_FLAG_REROLL_AT_PARTY_TURN;
                 if (!(encounter->flags & BTLENCOUNT_FLAG_200)) {
-                    bpRoot001febf0(1);
+                    bpRootSetIntroMode(1);
                     gBtl->flags |= 0x100000;
                 }
                 break;
@@ -691,7 +691,7 @@ u32 btlMainUpdateStateUnitLoad(BtlStateWork* work)
     u32 state;
     if ((gBtl->flags & 0x100000) != 0 && btlFadeIsActive() != 1)
     {
-        bpRoot001fec50();
+        bpRootStartIntroEffect();
         gBtl->flags &= ~0x100000;
     }
     if (btlPacketCount() == 0 && (gBtl->flags & 0x100000) == 0)
@@ -737,7 +737,7 @@ u32 btlMainUpdateStateStart(BtlStateWork* work)
 {
     u32 ret;
 
-    if (bpRoot001fecc0() == 0 && btlPacketCount() == 0 && btlVoiceIsBattleStartEventRunning() == 0)
+    if (bpRootIsIntroEffectActive() == 0 && btlPacketCount() == 0 && btlVoiceIsBattleStartEventRunning() == 0)
     {
         if (btlVoiceStartBattleStartEvent(gBtl->actionList.head) != 0)
         {
@@ -746,7 +746,7 @@ u32 btlMainUpdateStateStart(BtlStateWork* work)
         else
         {
             btlOrderStart();
-            bpRoot001fdd20();
+            bpRootCreatePartyPanels();
             gBtl->flags |= 0x800;
             ret = BTL_STATE_ACTION;
         }
@@ -774,7 +774,7 @@ u32 btlMainUpdateStateAction(BtlStateWork* work)
     if ((gBtl->flags & BTL_FLAG_ENDING) != 0)
     {
         btlOrderStop();
-        FUN_001FF390();
+        bpRootHidePartyPanelsForAction();
         bpRootRequestRushSecondaryHide();
         {
             battleMode = gBtl->endMode;
@@ -868,7 +868,7 @@ u32 btlMainUpdateStateRevivalMes(BtlStateWork* work)
     {
         if (nmMesWindowGetCurrentChoice() == 0)
         {
-            FUN_001FF3B0();
+            bpRootShowPartyPanelsAfterAction();
             ret = BTL_STATE_REVIVAL;
         }
         else
@@ -1340,7 +1340,7 @@ void btlMainInitStateFadeOut(BtlStateWork* work)
     {
         if (gBtl->flags & 0x400)
         {
-            func_001f1b20(gBtl->resultHandle);
+            brRootBeginFadeOut(gBtl->resultHandle);
         }
     }
     else
@@ -1356,7 +1356,7 @@ u32 btlMainUpdateStateFadeOut(BtlStateWork* work)
 {
     if (gBtl->endMode != 2)
     {
-        if (func_001f1b40(gBtl->resultHandle) == 0)
+        if (brRootIsFadeOutPending(gBtl->resultHandle) == 0)
         {
             return BTL_STATE_END;
         }
@@ -1504,7 +1504,7 @@ u32 btlMainUpdateStateResult(BtlStateWork* work)
     {
         return BTL_STATE_NULL;
     }
-    func_001f1c20(gBtl->resultHandle);
+    brRootDestroyBattleResult(gBtl->resultHandle);
     gBtl->resultHandle = ((void*)0);
     if (gBtl->hasNoStartInfo == 1 && (gBtl->flags & 0x400))
     {

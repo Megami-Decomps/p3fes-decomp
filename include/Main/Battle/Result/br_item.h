@@ -26,8 +26,8 @@ typedef struct BrItemWork
 
 typedef char BrItemWork_size_must_be_0x8d0[sizeof(BrItemWork) == 0x8d0 ? 1 : -1];
 
-void func_0025f5d0(RwIm2DVertex* vertices, MaestroBlobNode* sprite, s32 frameIndex);
-void func_0025fc50(RwIm2DVertex* vertices, MaestroBlobNode* sprite, s32 frameIndex, u32 mode);
+void maestroBlobSetQuad(RwIm2DVertex* vertices, MaestroBlobNode* sprite, s32 frameIndex);
+void maestroBlobSetQuadEdge(RwIm2DVertex* vertices, MaestroBlobNode* sprite, s32 frameIndex, u32 mode);
 s32 sflPsel00260900(MaestroBlobNode* sprite, s32 index);
 s32 sflPsel00260920(MaestroBlobNode* sprite, s32 index);
 RwRaster* sflPsel00260940(MaestroBlobNode* sprite, s32 index);

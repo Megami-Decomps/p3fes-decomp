@@ -48,14 +48,14 @@ typedef struct BrpBirthWork
     u8  tail[0xc];                   // 0xc564
 } BrpBirthWork;                      // 0xc570
 
-/* The birth scene's work: bas_main.c's func_0024a7f0 allocates and stores it, brp_birth.c's functions work on it. */
+/* The birth scene's work: bas_main.c's brpBirthCreate allocates and stores it, brp_birth.c's functions work on it. */
 extern BrpBirthWork* gBrpBirthWork;         // 007ce330
 
 void brpBirth0024aa90(void);
-void func_0024ab10(s32 date);
-void brpBirth0024abd0(void);
-u32 brpBirth0024ac40(void);
-void func_0024adf0(void);
+void brpBirthStartPersona(s32 date);
+void brpBirthStartSuitCard(void);
+u32 brpBirthIsLoading(void);
+void brpBirthUpdate(void);
 u32 brpBirth0024b9e0(void);
 
 #endif

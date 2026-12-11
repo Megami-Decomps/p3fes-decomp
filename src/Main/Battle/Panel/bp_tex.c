@@ -68,18 +68,19 @@ typedef struct BpTexSprFrame
 
 
 
-/* measured: bpTex0021c9f0 nd 146 -> 0 with opt_rotateloops off, preserving the entry jump of the four-color loop.
+/* measured: bpTexCreateFromSpr nd 146 -> 0 with opt_rotateloops off, preserving the entry jump of the four-color loop.
  * On this typed body, optimization_level 2 instead of 3 gives nd 122; schedule on gives nd 366. */
 #pragma push
 #pragma optimization_level 3
-/* Removing this loses FUN_0021C9F0 (MATCH nd0 -> MISMATCH nd366) - measured. */
+/* Removing this loses bpTexCreateFromSpr (MATCH nd0 -> MISMATCH nd366) - measured. */
 #pragma schedule off
 #pragma opt_rotateloops off
 /* Build a sprite-sheet texture (frames + rasters) from SPR file data.
  * From an SPR file image (BpTexSprHeader) allocates a BpTexTexture of 0x14 + frameCount * sizeof(BpTexFrameData)
  * bytes, fills the frames and creates each raster (bpTexCreateTmxRaster). */
+// Provisional name: 'Spr' is the tree's own name for the sprite container (BpTexSprHeader); the file format is not named by a retail string
 // FUN_0021C9F0
-void* bpTex0021c9f0(void* sprMemory)
+void* bpTexCreateFromSpr(void* sprMemory)
 {
     u8* file;
     const BpTexSprHeader* source;
@@ -153,8 +154,9 @@ void* bpTex0021c9f0(void* sprMemory)
 #pragma opt_common_subs on
 
 
+// Provisional name: never ran in the counter runs; frees the rasters and the BpTexTexture; the 'Spr' reading is as for Create
 // FUN_0021CC20
-void func_0021cc20(void* textureData)
+void bpTexDestroy(void* textureData)
 {
     BpTexTexture* texture = (BpTexTexture*)textureData;
     s32 i;
@@ -242,8 +244,9 @@ void bpTexGetFrameUv(void* frameData, f32* uv)
 
 /* UV rectangle of a frame for a draw mode.
  * Like bpTexGetFrameUv with a mode argument that flips/swaps the rectangle. */
+// Provisional name: the 8 modes (flip/rotate selectors) are not named
 // FUN_0021cec0
-void func_0021cec0(void* frameData, f32* uv, u32 mode)
+void bpTexGetFrameUvMode(void* frameData, f32* uv, u32 mode)
 {
     BpTexFrameData* frame;
     BpTexTexture* texture;
@@ -516,13 +519,14 @@ void bpTexSetQuadCornerColors(void* destination, const BpTexColor* colors)
 }
 
 #pragma push
-#pragma opt_propagation off /* measured: func_0021e170 nd 11 -> 0 together with opt_pulloutconstants off (neither alone) */
+#pragma opt_propagation off /* measured: bpTexSetQuadRotated nd 11 -> 0 together with opt_pulloutconstants off (neither alone) */
 #pragma opt_pulloutconstants off
 /* Place a quad around a centre, rotated to a direction vector.
  * Rotates the quad corners (sine/cosine of the angle of the direction vector, atan via x0052ea18) around the centre
  * with the given size. */
+// Provisional name: rotation by the direction vector's angle (atan, sin, cos) around a centre
 // FUN_0021e170
-void func_0021e170(void* destination,
+void bpTexSetQuadRotated(void* destination,
                    const f32* center,
                    const f32* direction,
                    const f32* size)
@@ -593,9 +597,10 @@ void func_0021e170(void* destination,
 #pragma pop
 
 /* Initialise a quad from a frame with a flip/orientation mode.
- * Like bpTexSetQuadFrame with a mode that selects flipped UV orders and colours (via func_0021cec0). */
+ * Like bpTexSetQuadFrame with a mode that selects flipped UV orders and colours (via bpTexGetFrameUvMode). */
+// Provisional name: the mode argument (0..7: mirrored UV/colour orders) is not named
 // FUN_0021e380
-void func_0021e380(void* destination, void* frameData, u32 mode)
+void bpTexSetQuadFrameMode(void* destination, void* frameData, u32 mode)
 {
     BpTexVertex* quad = (BpTexVertex*)destination;
     BpTexFrameData* frame;
@@ -613,56 +618,56 @@ void func_0021e380(void* destination, void* frameData, u32 mode)
     switch (mode)
     {
         case 0:
-            func_0021cec0(frame, uv, 0);
+            bpTexGetFrameUvMode(frame, uv, 0);
             firstColor = &frame->corners[0];
             secondColor = &frame->corners[1];
             thirdColor = &frame->corners[1];
             fourthColor = &frame->corners[0];
             break;
         case 1:
-            func_0021cec0(frame, uv, 1);
+            bpTexGetFrameUvMode(frame, uv, 1);
             firstColor = &frame->corners[1];
             secondColor = &frame->corners[1];
             thirdColor = &frame->corners[2];
             fourthColor = &frame->corners[2];
             break;
         case 2:
-            func_0021cec0(frame, uv, 2);
+            bpTexGetFrameUvMode(frame, uv, 2);
             firstColor = &frame->corners[3];
             secondColor = &frame->corners[2];
             thirdColor = &frame->corners[2];
             fourthColor = &frame->corners[3];
             break;
         case 3:
-            func_0021cec0(frame, uv, 3);
+            bpTexGetFrameUvMode(frame, uv, 3);
             firstColor = &frame->corners[0];
             secondColor = &frame->corners[0];
             thirdColor = &frame->corners[3];
             fourthColor = &frame->corners[3];
             break;
         case 4:
-            func_0021cec0(frame, uv, 4);
+            bpTexGetFrameUvMode(frame, uv, 4);
             firstColor = &frame->corners[1];
             secondColor = &frame->corners[1];
             thirdColor = &frame->corners[1];
             fourthColor = &frame->corners[1];
             break;
         case 5:
-            func_0021cec0(frame, uv, 5);
+            bpTexGetFrameUvMode(frame, uv, 5);
             firstColor = &frame->corners[2];
             secondColor = &frame->corners[2];
             thirdColor = &frame->corners[2];
             fourthColor = &frame->corners[2];
             break;
         case 6:
-            func_0021cec0(frame, uv, 6);
+            bpTexGetFrameUvMode(frame, uv, 6);
             firstColor = &frame->corners[3];
             secondColor = &frame->corners[3];
             thirdColor = &frame->corners[3];
             fourthColor = &frame->corners[3];
             break;
         case 7:
-            func_0021cec0(frame, uv, 7);
+            bpTexGetFrameUvMode(frame, uv, 7);
             firstColor = &frame->corners[0];
             secondColor = &frame->corners[0];
             thirdColor = &frame->corners[0];
@@ -703,8 +708,9 @@ void func_0021e380(void* destination, void* frameData, u32 mode)
     quad[3].color[3] = (f32)fourthColor->alpha;
 }
 
+// Provisional name: maps a draw-order integer (0..65535) to a depth between the main camera's near and far planes; 'Depth' vs 'Order depth'
 // FUN_0021ea00
-f32 func_0021ea00(s32 duration)
+f32 bpTexGetDepth(s32 duration)
 {
     RwCamera* camera;
     f32 nearPlane;
@@ -736,8 +742,9 @@ void bpTexSetQuadDepth(void* destination, f32 value)
     quad[3].depth = value;
 }
 
+// Provisional name: argument is (u0, v0, u1, v1): 'Corners' vs 'Rect' wording
 // FUN_0021EAE0
-void func_0021eae0(void* destination, const f32* rect)
+void bpTexSetQuadUvCorners(void* destination, const f32* rect)
 {
     BpTexVertex* quad = (BpTexVertex*)destination;
     RwCamera* camera;
@@ -761,8 +768,9 @@ void func_0021eae0(void* destination, const f32* rect)
 
 /* Set the UV rectangle (u, v, w, h) of a quad.
  * u/v of the four vertices from rect = (u, v, width, height) plus reciprocalDepth. */
+// Provisional name: argument is (u, v, w, h)
 // FUN_0021EB80
-void func_0021eb80(void* destination, const f32* rect)
+void bpTexSetQuadUvRect(void* destination, const f32* rect)
 {
     BpTexVertex* quad = (BpTexVertex*)destination;
     RwCamera* camera;
@@ -1011,11 +1019,11 @@ RwRaster* bpTexCreateTmxRaster(void* tmxMemory)
 // sequence/offsets/constants. Residual is that MWCC does not allocate a
 // persistent register to the rwGlobals.device.setRenderState/fpIm2DRenderTriangle casts at any
 // of the 4 sites here (recomputes transiently in $v0 instead), unlike
-// the otherwise-identical pattern in FUN_00224150 above - 6 declaration/
+// the otherwise-identical pattern in bcmPanelDrawOperationTexts above - 6 declaration/
 // statement-reorder attempts confirmed this is unfixable from C source.
 #pragma optimization_level 2
 
-/* W357 measured FUN_00223290: opt_propagation off nd2166/3392B -> nd2127/3224B,
+/* W357 measured bcmPanelDrawOperationList: opt_propagation off nd2166/3392B -> nd2127/3224B,
  * window 3776B. W419 coordinate-store recovery: nd2127/3224B ->
  * nd2128/3240B, window 3776B, rate 0.659739 -> 0.656790. Moving
  * coordinates plus colours before the frame call was rejected: nd2148/3268B,
@@ -1044,7 +1052,7 @@ RwRaster* bpTexCreateTmxRaster(void* tmxMemory)
  * operation differs. */
 // Previous body used bcm_panel_read/write's wrong work-relative base for
 // the 0x55c/0x550 count/progress fields (should be overlay0-relative,
-// same bug class as FUN_00224150/FUN_00225040) and fabricated the
+// same bug class as bcmPanelDrawOperationTexts/bcmPanelDrawPersonaTexts) and fabricated the
 // interpolated y-offset via raw integer bit-pattern arithmetic instead
 // of retail's genuine float divide. The enlarged local rectangle preserves
 // retail's 0x70-byte frame, while explicit temporaries preserve mul ordering.
@@ -1067,7 +1075,7 @@ RwRaster* bpTexCreateTmxRaster(void* tmxMemory)
 // Previous body was a wrong-helper stub (232B) unrelated to retail (1296B
 // window). Rewritten from disasm: retail does a 9-entry jump-table
 // resource dispatch + per-slot rwGlobals.device.setRenderState/fpIm2DRenderTriangle indirect-vtable
-// quad-draw calls (matching FUN_00229B40's style), not the guessed
+// quad-draw calls (matching bcmPanelDrawSkillTexts's style), not the guessed
 // bcm_panel_* helpers. obj now 1292B/1296B; residual is a single
 // register-bank choice (retail s3/mine s4 for `work`) cascading through
 // the whole body - 2 declaration-order attempts had no effect (floor).
@@ -1110,7 +1118,7 @@ RwRaster* bpTexCreateTmxRaster(void* tmxMemory)
 // Previous body was a wrong-helper stub unrelated to retail (624B window).
 // Rewritten from disasm: retail loops 3 quad-setter calls, then computes a
 // flag from state fields 0x463c/0x4644, gating frFontDrawListEx + a resource
-// draw, matching FUN_0022C5A0's rwGlobals.device.setRenderState/fpIm2DRenderTriangle style.
+// draw, matching bcmPanelDrawConfirmedPanel's rwGlobals.device.setRenderState/fpIm2DRenderTriangle style.
 // nd 89->7 (obj 612B/624B); residual is the state-1 loop's register-bank
 // Fixed: swapping i and record declaration order resolved the s3/s4 register coloring.
 #pragma push

@@ -29,24 +29,24 @@ typedef struct BpResWork
 typedef char BpResWork_size_must_be_0x88[sizeof(BpResWork) == 0x88 ? 1 : -1];
 
 void bpResRequestPanelArchive(void);
-u32 bpRes0021bab0(void);
+u32 bpResIsLoading(void);
 void bpRes0021bb00(u32 value);
 u32 func_0021bb50(void);
 void bpResShutdown(void);
 void bpResUpdate(void);
 void* bpResGetTexture(s32 index);
-void* func_0021c450(u32 partyId);
-void* func_0021c550(s32 index);
+void* bpResGetPartyTexture(u32 partyId);
+void* bpResGetFusionSpellMessage(s32 index);
 void* bpResGetTacticsMessage(void);
-void* func_0021c640(void);
-void* func_0021c6b0(void);
-void* func_0021c720(void);
-RwRaster* func_0021c790(u32 id);
-void func_0021c7e0(void);
+void* bpResGetCommandMessage(void);
+void* bpResGetActionMessage(void);
+void* bpResGetSupportMessage(void);
+RwRaster* bpResGetIntroRaster(u32 id);
+void bpResNoOp(void);
 void bpResRequestTutorialArchive(void);
-u32 bpRes0021c860(void);
-void* func_0021c8b0(s32 index);
-void bpRes0021c930(void);
+u32 bpResIsTutorialArchiveLoading(void);
+void* bpResGetTutorialBuffer(s32 index);
+void bpResFreeTutorialBuffers(void);
 
 /* bp_res's work: bp_res.c's functions work on it, bse_main.c's init bpResInit clears two words of it and stores it. */
 extern BpResWork* gBpResWork;               // 007ce304

@@ -1221,7 +1221,7 @@ s32 btlEfficacyGetResultIndexOnLeaderDown(BtlAction* action, s32 mode)
  *   FUN_00308860, btlSoundArmRecordRequest, btlSoundStopRecord, btlGetPreloadTarget, FUN_002db650,
  *   datUnitIsGenusDefeated, btlGetEncountId, itfMesRecordCount, fclMiscSetBmdSource,
  *   fclMiscQueueRequest, fclMiscGetRecordCount, btlOrderContainsAction2, btlOrderAppendAction2,
- *   btlActionCreateWithUnit, bpRoot001fdd40, and the recursive btlSoundRequestRecord/btlActionArmTurnTimer.
+ *   btlActionCreateWithUnit, bpRootRebuildPartyPanels, and the recursive btlSoundRequestRecord/btlActionArmTurnTimer.
  * - btlActionArmTurnTimer intentionally leaves threshold unchanged when both 0x140
  *   and 0x141 are clear, matching retail's uninitialized saved-register path;
  *   normal retail call paths select one of those flags.
@@ -2868,7 +2868,7 @@ void btlActionUpdateTurnTimers(u32 advance)
                                 DatUnit* data = selected->base.unit;
                                 BtlAction* action = btlActionCreateWithUnit(0, data->id, data);
                                 selected->unk_0a |= 1;
-                                bpRoot001fdd40();
+                                bpRootRebuildPartyPanels();
                                 action->queuedState = BTLACTION_STATE_REINFORCE;
                                 btlOrderAppendAction2(action);
                                 gBtl->reinforceQueued |= 1;

@@ -282,7 +282,7 @@ Three groups first came back with `COMPILE_ERROR` (the prototype fixes of "What 
 | 001fe8d0 | `bpRoot001fe8d0` | `bpRootConfirmTargetSelection` | `Panel/bp_root.c` |
 | 001fe970 | `bpRoot001fe970` | `bpRootSelectTargetUnit` | `Panel/bp_root.c` |
 | 001fe990 | `bpRoot001fe990` | `bpRootGetSelectedTargetUnitId` | `Panel/bp_root.c` |
-| 001fea90 | `bpRoot001fea90` | `bpRootIsCurrentUnitTutorialPending` | `Panel/bp_root.c` |
+| 001fea90 | `bpRoot001fea90` | `bpRootIsFusionSpellMessagePending` (r2-btlb; was `bpRootIsCurrentUnitTutorialPending`) | `Panel/bp_root.c` |
 | 001fece0 | `bpRoot001fece0` | `bpRootDisableAttackCommand` | `Panel/bp_root.c` |
 | 001fed00 | `bpRoot001fed00` | `bpRootEnableAttackCommand` | `Panel/bp_root.c` |
 | 001fed20 | `bpRoot001fed20` | `bpRootDisableSkillCommand` | `Panel/bp_root.c` |

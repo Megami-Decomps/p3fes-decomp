@@ -90,7 +90,7 @@ typedef struct BpeIconWork
     SflGroundColor color;   /* 0x614 */
 } BpeIconWork;
 
-extern void* func_0021c550(s32 index);
+extern void* bpResGetFusionSpellMessage(s32 index);
 extern void nmMesWindowOpenCurrent(void* resource);
 extern void nmMesWindowCloseCurrent(s32 mode);
 extern void nmMesWindowUpdateCurrent(s32 mode);
@@ -190,7 +190,7 @@ void bpeUpdate(void)
     K_ASSERT(gBpeWork != NULL, 0x37);
     work = gBpeWork;
     if (!(~work->flags & 1u)) {
-        cursor = func_0021c550(1);
+        cursor = bpResGetFusionSpellMessage(1);
         mode = work->mode;
         switch (mode) {
         case 0:
@@ -225,7 +225,7 @@ void bpeUpdate(void)
  * Opens the first message (hero's name) the first time (datGetFlag(0x1301) clear) else the second with the
  * actor/target/result texts, and sets the 'seen' flags datSetFlag(unit + 0x12c0) and 0x1301; flags |= 1. */
 // FUN_00249420
-void func_00249420(u16 result, u16 actor, u16 target)
+void bpeStartFusionSpellMessage(u16 result, u16 actor, u16 target)
 {
     BpeWork* work;
     void* first;
@@ -235,8 +235,8 @@ void func_00249420(u16 result, u16 actor, u16 target)
 
     K_ASSERT(gBpeWork != NULL, 0x37);
     work = gBpeWork;
-    first = func_0021c550(0);
-    second = func_0021c550(1);
+    first = bpResGetFusionSpellMessage(0);
+    second = bpResGetFusionSpellMessage(1);
     firstMessage = !(datGetFlag(0x1301) != 0);
     unit = datCalcGetAvailableFusionSpell();
     K_ASSERT(unit != NULL, 0x8c);
@@ -269,21 +269,23 @@ u32 bpeIsActive(void)
 }
 
 // FUN_00249650
-u32 func_00249650(u32 flag)
+u32 bpeIsFusionSpellMessagePending(u32 flag)
 {
     return !datGetFlag((s32)(flag & 0xffffu) + 0x12c0);
 }
 
-/* Removing this worsens FUN_002496e0 (nd110 -> nd136) - measured W161. */
+/* Removing this worsens sflEffIconBuild (nd110 -> nd136) - measured W161. */
+// Provisional name: 'Icon' is the tree's type word (BpeIconWork) for a 128-particle sprite cloud around the camera; the module word sfl_eff is a retail debug string ('sfl_eff: max %d'); the code sits in bpe_main.c's address range
 // FUN_00249680
-void func_00249680(void* work)
+void sflEffIconInit(void* work)
 {
     ((BpeIconWork*)work)->flags = 0;
 }
 /* Free the icon effect object.
  * When flags & 1 frees the icon object (FUN_004caf80/func_00474630). */
+// Provisional name: 'Icon' is the tree's type word (BpeIconWork) for the 128-particle sprite cloud; the module word sfl_eff is a retail debug string; frees the object when flag 1 is set
 // FUN_00249690
-void FUN_00249690(void* work)
+void sflEffIconDestroy(void* work)
 {
     BpeIconWork* icon;
 
@@ -311,11 +313,14 @@ void FUN_00249690(void* work)
 
 
 
-/* Build the icon effect quads (sfl_eff).
- * Builds the icon quad buffers (positions/colours) with the texture of mdlEffectGetTexture. */
+/* Build the Shuffle Time ground effect's particle sprites (sflEffIconBuild: a 128-sprite atomic, positions random in
+ * a +-150 cube around the camera, white colours, texture mdlEffectGetTexture(1)); prints 'sfl_eff: max %d' (retail
+ * debug string; the value is a field of the plugin node).
+ * r2 attack run: runs once at flip 3257, with the card scene's setup. */
+// Provisional name: builds the 128-sprite particle atomic (positions random in a +-150 cube, texture mdlEffectGetTexture(1)); 'Icon' wording; the string 'sfl_eff: max %d' is retail
 // FUN_002496E0
 #pragma opt_loop_invariants on
-void func_002496e0(void* work)
+void sflEffIconBuild(void* work)
 {
     struct Buffer {
         u8* data;
@@ -447,9 +452,10 @@ void func_002496e0(void* work)
     icon->center = local.world;
     icon->flags |= 1;
 }
-/* measured: func_00249c10 9 -> 0 edits with opt_loop_invariants on (the file-scope `on` above applies; a preceding `off` had been turned on for it by mistake). */
+/* measured: sflEffIconUpdate 9 -> 0 edits with opt_loop_invariants on (the file-scope `on` above applies; a preceding `off` had been turned on for it by mistake). */
+// Provisional name: moves the particles with the main camera and fades them by distance (wraps at +-150); 'Icon' wording
 // FUN_00249C10
-void func_00249c10(void* work)
+void sflEffIconUpdate(void* work)
 {
     BpeVec3* position;
     u8* positionData;
@@ -577,8 +583,9 @@ void func_00249c10(void* work)
 
 
 
+// Provisional name: sets the render states and calls the object's render when flag 1 is set; 'Icon' wording
 // FUN_0024A180
-void func_0024a180(BpeIconWork* work)
+void sflEffIconDraw(BpeIconWork* work)
 {
     BpeIconObject* owner;
 
@@ -597,8 +604,9 @@ void func_0024a180(BpeIconWork* work)
 }
 /* Set the colour of the icon effect.
  * icon->color = *color. */
+// Provisional name: stores an RGBA colour in the effect work; 'Icon' wording
 // FUN_0024A230
-void func_0024a230(void* work, const SflGroundColor* color)
+void sflEffIconSetColor(void* work, const SflGroundColor* color)
 {
     BpeIconWork* icon = (BpeIconWork*)work;
 

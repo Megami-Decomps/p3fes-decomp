@@ -24,8 +24,8 @@ Categories (the key is what `--gate` ratchets; every one is a count of sites unl
    fn_provisional    function definitions whose registry class is `provisional` (docs/naming.md): a reviewed MEDIUM name, applied for
                      readability, with its doubt in the registry, in a `// Provisional name:` tag and in the ledger. They are real names
                      (counted in `fn_named`, no longer in `fn_placeholder`) but not settled ones. RATCHET: unlike every other category the
-                     count may RISE, only by converting placeholders (it may not exceed the baseline plus the placeholders that left
-                     `fn_placeholder` in the same total / area / unit), and it falls when a later lane promotes a name to HIGH
+                     count may RISE, only by converting placeholders or address-named functions (it may not exceed the baseline plus the functions that left
+                     `fn_placeholder` and `fn_addr_named` in the same total / area / unit), and it falls when a later lane promotes a name to HIGH
                      (tools/provisional.py promote: registry class change + tag removal). `fn_placeholder` itself may only fall.
    fn_addr_named     function definitions named <module words><own 8 hex digit address> (`bpRoot001ff350`): a module claim, no meaning
    fn_ph_refs        references (calls, address-of) to a placeholder function
@@ -1422,34 +1422,36 @@ def read_baseline():
     return json.loads(BASELINE.read_text(encoding="utf-8"))
 
 
-#: Ratcheted categories that may RISE, and only by converting another category: {category: the category it converts}.
-#: A provisional name replaces a placeholder (docs/naming.md): `fn_provisional` may not exceed its baseline plus the number of
-#: placeholders that left `fn_placeholder` (in the same total, area or unit), and it falls when a name is promoted to HIGH.
-CONVERTS = {"fn_provisional": "fn_placeholder"}
+#: Ratcheted categories that may RISE, and only by converting other categories: {category: the categories it converts}.
+#: A provisional name replaces a placeholder (`FUN_` / `func_`) or an address-named function (`bpRoot001ff350`) (docs/naming.md):
+#: `fn_provisional` may not exceed its baseline plus the number of functions that left `fn_placeholder` and `fn_addr_named` (in the same
+#: total, area or unit), and it falls when a name is promoted to HIGH.
+CONVERTS = {"fn_provisional": ("fn_placeholder", "fn_addr_named")}
+
+
+def _converted(key, base_row, snap_row):
+    """{source category: how many left it since the baseline} of a converting category."""
+    return {src: max(0, base_row.get(src, 0) - snap_row.get(src, 0)) for src in CONVERTS.get(key, ())}
 
 
 def _cap(key, base_row, snap_row):
     """The highest count `key` may have in a row (total / area / unit): its baseline, plus, for a converting category, the placeholders
-    this row lost since the baseline."""
-    cap = base_row.get(key, 0)
-    src = CONVERTS.get(key)
-    if src:
-        cap += max(0, base_row.get(src, 0) - snap_row.get(src, 0))
-    return cap
+    and address-named functions this row lost since the baseline."""
+    return base_row.get(key, 0) + sum(_converted(key, base_row, snap_row).values())
 
 
 def _rise_text(key, v, base_row, snap_row):
-    src = CONVERTS.get(key)
-    if not src:
+    if key not in CONVERTS:
         return "%d > baseline %d" % (v, base_row.get(key, 0))
-    return "%d > baseline %d + %d %s converted (a provisional name may only replace a placeholder)" % (
-        v, base_row.get(key, 0), max(0, base_row.get(src, 0) - snap_row.get(src, 0)), src)
+    conv = _converted(key, base_row, snap_row)
+    return "%d > baseline %d + %d converted (%s; a provisional name may only replace a placeholder or an address-named function)" % (
+        v, base_row.get(key, 0), sum(conv.values()), " + ".join("%d %s" % (n, src) for src, n in conv.items()))
 
 
 def compare(snap, base):
     """-> (failures, warnings, improvements): lists of text lines.
 
-    A count may only fall, except a CONVERTS category (`fn_provisional`), which may rise by as many as its source category fell."""
+    A count may only fall, except a CONVERTS category (`fn_provisional`), which may rise by as many as its source categories fell."""
     fails, warns, better = [], [], []
     for k, v in sorted(snap["totals"].items()):
         b = base["totals"].get(k, 0)

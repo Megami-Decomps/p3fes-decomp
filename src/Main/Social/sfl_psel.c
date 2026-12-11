@@ -135,15 +135,15 @@ void sflPselOpen(void)
         entry->arcana = datPersonaGetArcana(entry->id);
     }
     bpTexSetQuadFrame(&work->header[0], bpTexGetFrame(sprite, 0x31));
-    bpTexSetQuadDepth(&work->header[0], func_0021ea00(0x28));
+    bpTexSetQuadDepth(&work->header[0], bpTexGetDepth(0x28));
     bpTexSetQuadFrame(&work->header[1], bpTexGetFrame(sprite, 0x32));
-    bpTexSetQuadDepth(&work->header[1], func_0021ea00(0x28));
+    bpTexSetQuadDepth(&work->header[1], bpTexGetDepth(0x28));
     bpTexSetQuadFrame(&work->footer[0], bpTexGetFrame(sprite, 0x38));
-    bpTexSetQuadDepth(&work->footer[0], func_0021ea00(0x28));
+    bpTexSetQuadDepth(&work->footer[0], bpTexGetDepth(0x28));
     bpTexSetQuadFrame(&work->footer[1], bpTexGetFrame(sprite, 0x39));
-    bpTexSetQuadDepth(&work->footer[1], func_0021ea00(0x28));
+    bpTexSetQuadDepth(&work->footer[1], bpTexGetDepth(0x28));
     bpTexSetQuadFrame(&work->countFrame, bpTexGetFrame(sprite, 0x33));
-    bpTexSetQuadDepth(&work->countFrame, func_0021ea00(0x28));
+    bpTexSetQuadDepth(&work->countFrame, bpTexGetDepth(0x28));
     work->cursor.flags = 0;
     work->cursor.selected = 0;
     work->cursor.scroll = 0;
@@ -169,14 +169,14 @@ void sflPselOpen(void)
     sflPselOverlayOpen();
     sflPselStartListFadeIn();
     bpTexSetQuadFrame(&work->scrollBarThumb, bpTexGetFrame(sprite, 0x1d));
-    bpTexSetQuadDepth(&work->scrollBarThumb, func_0021ea00(0x28));
+    bpTexSetQuadDepth(&work->scrollBarThumb, bpTexGetDepth(0x28));
     frame = bpTexGetFrame(sprite, 0x1e);
     bpTexSetQuadFrame(&work->scrollBarTop, frame);
-    bpTexSetQuadDepth(&work->scrollBarTop, func_0021ea00(0x28));
-    func_0021e380(&work->scrollBarMid, frame, 2);
-    bpTexSetQuadDepth(&work->scrollBarMid, func_0021ea00(0x28));
+    bpTexSetQuadDepth(&work->scrollBarTop, bpTexGetDepth(0x28));
+    bpTexSetQuadFrameMode(&work->scrollBarMid, frame, 2);
+    bpTexSetQuadDepth(&work->scrollBarMid, bpTexGetDepth(0x28));
     bpTexSetQuadFrame(&work->scrollBarBottom, bpTexGetFrame(sprite, 0x1f));
-    bpTexSetQuadDepth(&work->scrollBarBottom, func_0021ea00(0x28));
+    bpTexSetQuadDepth(&work->scrollBarBottom, bpTexGetDepth(0x28));
     work->state = 0;
     work->subState = 0;
     work->flags |= 0x20;
@@ -564,7 +564,7 @@ void sflPselCreateRowTexts(void)
         handle = frFontCreateTextList(datPersonaGetRow(entry->id), 1,
                                (s8)group, 0, NULL);
         gFrFontWidthScale = 0;
-        frFontSetListDepth(handle, RwIm2DGetNearScreenZ() - func_0021ea00(0x28));
+        frFontSetListDepth(handle, RwIm2DGetNearScreenZ() - bpTexGetDepth(0x28));
         panel->fontHandle = handle;
     }
     frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
@@ -697,12 +697,12 @@ void sflPselRefreshRows(void)
     sflPselSetDigitFrames(work->activeCountDigits, 2, work->activeCount + 1);
     for (i = 0; i < 2; i++)
     {
-        bpTexSetQuadDepth(&work->activeCountDigits[i], func_0021ea00(0x28));
+        bpTexSetQuadDepth(&work->activeCountDigits[i], bpTexGetDepth(0x28));
     }
     sflPselSetDigitFrames(work->totalCountDigits, 2, work->totalPersonaCount);
     for (i = 0; i < 2; i++)
     {
-        bpTexSetQuadDepth(&work->totalCountDigits[i], func_0021ea00(0x28));
+        bpTexSetQuadDepth(&work->totalCountDigits[i], bpTexGetDepth(0x28));
     }
 }
 /* Draws the persona list: the visible panels, the header and footer frames, the page counts, the preview panel and the scroll bar. */
@@ -1021,11 +1021,11 @@ void sflPselBuildPanel(SflPselPanel* panel, const SflPselEntry* entry, s32 selec
     }
     frame = bpTexGetFrame(texture, frameIndex);
     bpTexSetQuadFrame(destination, frame);
-    bpTexSetQuadDepth(destination, func_0021ea00(0x28));
-    func_0021e380(destination + 0x100, frame, 1);
-    bpTexSetQuadDepth(destination + 0x100, func_0021ea00(0x28));
+    bpTexSetQuadDepth(destination, bpTexGetDepth(0x28));
+    bpTexSetQuadFrameMode(destination + 0x100, frame, 1);
+    bpTexSetQuadDepth(destination + 0x100, bpTexGetDepth(0x28));
     bpTexSetQuadFrame(destination + 0x200, bpTexGetFrame(texture, value));
-    bpTexSetQuadDepth(destination + 0x200, func_0021ea00(0x28));
+    bpTexSetQuadDepth(destination + 0x200, bpTexGetDepth(0x28));
     if (selected != 0)
     {
         if ((entry->flags & 2) != 0)
@@ -1038,20 +1038,20 @@ void sflPselBuildPanel(SflPselPanel* panel, const SflPselEntry* entry, s32 selec
         frameIndex = 0x17;
     }
     bpTexSetQuadFrame(destination + 0x300, bpTexGetFrame(texture, frameIndex));
-    bpTexSetQuadDepth(destination + 0x300, func_0021ea00(0x28));
+    bpTexSetQuadDepth(destination + 0x300, bpTexGetDepth(0x28));
     bpTexSetQuadFrame(destination + 0x400, sflPselGetArcanaFrame(entry->arcana));
-    bpTexSetQuadDepth(destination + 0x400, func_0021ea00(0x28));
+    bpTexSetQuadDepth(destination + 0x400, bpTexGetDepth(0x28));
     if ((entry->flags & 2) != 0)
     {
         bpTexSetQuadFrame(destination + 0x500, bpTexGetFrame(texture, 0x25));
-        bpTexSetQuadDepth(destination + 0x500, func_0021ea00(0x28));
+        bpTexSetQuadDepth(destination + 0x500, bpTexGetDepth(0x28));
     }
     frameIndex = selected != 0 ? 0x1a : 0x19;
     bpTexSetQuadFrame(destination + 0x600, bpTexGetFrame(texture, frameIndex));
-    bpTexSetQuadDepth(destination + 0x600, func_0021ea00(0x28));
+    bpTexSetQuadDepth(destination + 0x600, bpTexGetDepth(0x28));
     bpIFontSetNumber(destination + 0x700, 2, entry->level, selected != 0 ? 1 : 2);
-    bpTexSetQuadDepth(destination + 0x700, func_0021ea00(0x28));
-    bpTexSetQuadDepth(destination + 0x800, func_0021ea00(0x28));
+    bpTexSetQuadDepth(destination + 0x700, bpTexGetDepth(0x28));
+    bpTexSetQuadDepth(destination + 0x800, bpTexGetDepth(0x28));
 }
 
 #pragma optimization_level 2
@@ -1192,7 +1192,7 @@ void sflPselPlacePanel(SflPselPanel* panel, const SflPselEntry* entry, s32 selec
     }
     rect[0] = x + 514.0f;
     rect[1] = y + 105.0f;
-    bpIFont00238dc0(destination->levelDigits, 2, item->level, mode, rect);
+    bpIFontLayoutNumberCentered(destination->levelDigits, 2, item->level, mode, rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
@@ -1287,7 +1287,7 @@ void sflPselDrawPanel(SflPselPanel* panel, const SflPselEntry* entry, s32 select
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
     RwIm2DRenderTriangle(panel->lvLabel.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(panel->lvLabel.vertices, 4, 0, 2, 3);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_00239140(selected != 0 ? 1 : 2));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetTexture(selected != 0 ? 1 : 2));
     for (i = 0; i < 2; i++) {
         SflPselSprite* digit = &panel->levelDigits[i];
 
@@ -1329,7 +1329,7 @@ void sflPselOpenPreview(void)
     gFrFontWidthScale = 0;
     frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
     frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
-    frFontSetListDepth(handle, RwIm2DGetNearScreenZ() - func_0021ea00(0x28));
+    frFontSetListDepth(handle, RwIm2DGetNearScreenZ() - bpTexGetDepth(0x28));
     work->previewPanel.fontHandle = handle;
     sflPselBuildPanel(&work->previewPanel,
                   &work->entries[work->previewEntryIndex], 0);

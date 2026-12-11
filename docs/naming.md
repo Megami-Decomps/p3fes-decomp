@@ -144,9 +144,9 @@ How the other tools read it:
   the class, and the `reason` check reads the `why` part as the reason. Its report counts them.
 * `tools/readability.py` counts the enumerator and constant tags apart (`provisional_decl_tags`, informational) and a provisional function in `fn_provisional` (a subset of `fn_named`: it is a real name, no longer a placeholder, not yet
   a settled one; `docs/readability.md` shows the column) and never as `fn_placeholder`; the tag is not a comment about the function (it does not make a
-  function "documented"). The ratchet: **`fn_placeholder` may only fall; `fn_provisional` may rise only by converting placeholders** (it may not exceed
-  its baseline plus the placeholders that left `fn_placeholder` in the same total, directory or unit) **and falls when a later lane promotes a name**.
-  `python tools/readability.py --update` lowers `fn_placeholder` and lets `fn_provisional` follow the placeholders it replaced. An `inferred` name cannot
+  function "documented"). The ratchet: **`fn_placeholder` may only fall; `fn_provisional` may rise only by converting placeholders or address-named functions** (it may not exceed
+  its baseline plus the functions that left `fn_placeholder` and `fn_addr_named` in the same total, directory or unit) **and falls when a later lane promotes a name**.
+  `python tools/readability.py --update` lowers `fn_placeholder` and lets `fn_provisional` follow the placeholders / address-named functions it replaced. An `inferred` name cannot
   be turned into a provisional one through the ratchet; a reviewer who doubts one records `partly`/`wrong` in the ledger as before.
 * `tools/name_audit.py --list provisional` lists them; `python tools/provisional.py list` prints why / unsure / missing; `name_audit.py` also reports a
   provisional name that now classifies stronger than `inferred` (a P4 twin pair, a retail string or the map has appeared): a hint for review, never

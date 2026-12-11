@@ -287,7 +287,7 @@ void sflPanelUpdateQuads(void)
             center[1] = 224.0f;
             size[0] = (f32)0x2B2 * ramp;
             size[1] = 488.0f * ramp;
-            func_0021e170(&panel->effect[i], center, dir, size);
+            bpTexSetQuadRotated(&panel->effect[i], center, dir, size);
             color[0] = 0xff;
             color[1] = 0xff;
             color[2] = 0xff;
@@ -323,7 +323,7 @@ void sflPanelUpdateQuads(void)
         }
         size[0] = glowW * ramp;
         size[1] = glowH * ramp;
-        func_0021e170(&panel->glow[0], center, dir, size);
+        bpTexSetQuadRotated(&panel->glow[0], center, dir, size);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
@@ -345,7 +345,7 @@ void sflPanelUpdateQuads(void)
         glowScale = 1.0f;
         size[0] = glowW * glowScale;
         size[1] = glowH * glowScale;
-        func_0021e170(&panel->glow[1], center, dir, size);
+        bpTexSetQuadRotated(&panel->glow[1], center, dir, size);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
@@ -377,7 +377,7 @@ void sflPanelUpdateQuads(void)
         }
         size[0] = glowW * glowScale;
         size[1] = glowH * glowScale;
-        func_0021e170(&panel->glow[2], center, dir, size);
+        bpTexSetQuadRotated(&panel->glow[2], center, dir, size);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
@@ -492,7 +492,7 @@ void sflPanelStartOpening(void)
     uv[1] = 0.0f / height;
     uv[2] = width / width;
     uv[3] = height / height;
-    func_0021eb80(&work->secondary, uv);
+    bpTexSetQuadUvRect(&work->secondary, uv);
 
     image = sflResGetBaseRaster(0);
     width = (float)image[3];
@@ -501,7 +501,7 @@ void sflPanelStartOpening(void)
     uv[1] = 0.0f / height;
     uv[2] = 174.0f / width;
     uv[3] = 32.0f / height;
-    func_0021eb80(&work->base, uv);
+    bpTexSetQuadUvRect(&work->base, uv);
 
     work->frame = 0;
     work->mode = SFL_PANEL_MODE_OPENING;
@@ -544,7 +544,7 @@ void sflPanelStartDoubleUpGlow(void)
             uv[1] = v0;
             uv[2] = u1;
             uv[3] = v1;
-            func_0021eb80(&work->effect[i], uv);
+            bpTexSetQuadUvRect(&work->effect[i], uv);
             i++;
         }
     }
@@ -568,7 +568,7 @@ void sflPanelStartDoubleUpGlow(void)
             uv[1] = v0;
             uv[2] = u1;
             uv[3] = v1;
-            func_0021eb80(&work->glow[i], uv);
+            bpTexSetQuadUvRect(&work->glow[i], uv);
             i++;
         }
     }
@@ -610,7 +610,7 @@ void sflPanelStartLastChanceGlow(void)
         uv[1] = v0;
         uv[2] = u1;
         uv[3] = v1;
-        func_0021eb80(&work->effect[i], uv);
+        bpTexSetQuadUvRect(&work->effect[i], uv);
         i++;
     }
 
@@ -627,7 +627,7 @@ void sflPanelStartLastChanceGlow(void)
         uv[1] = v0;
         uv[2] = u1;
         uv[3] = v1;
-        func_0021eb80(&work->glow[i], uv);
+        bpTexSetQuadUvRect(&work->glow[i], uv);
         i++;
     }
 

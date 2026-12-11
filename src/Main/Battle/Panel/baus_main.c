@@ -349,8 +349,8 @@ static const SflRewardEquipmentRow sSflRewardEquipmentRowsAnswer[33] = // 006871
     { 0 },
     { 0 },
 };
-extern const SflRewardPaymentRow D_006892C0[];
-extern const SflRewardPaymentRow D_0068AB80[];
+extern const SflRewardPaymentRow gSflRewardPaymentRowsJourney[];
+extern const SflRewardPaymentRow gSflRewardPaymentRowsAnswer[];
 static const SflRewardStatRow sSflRewardStatRowsJourney[33] = // 0068c440
 {
     { 0 },
@@ -595,7 +595,7 @@ static const SflRewardConditionRow sSflRewardConditionRowsAnswer[33] = // 0068cd
     { 0 },
     { 0 },
 };
-extern void func_00209ba0(void* destination, s32 digit);
+extern void bausSetDigitSprite(void* destination, s32 digit);
 
 
 
@@ -624,8 +624,8 @@ struct BattlePanelWork
     BausPanelRow rows[10]; // 0x0010
     s32 rowCount;          // 0x2950
 };
-extern void func_00208f60(void);
-extern void func_00209a00(void* dst, s32 capacity, s32 value, const f32* origin, f32 scale);
+extern void bausLayoutRows(void);
+extern void bausLayoutNumber(void* dst, s32 capacity, s32 value, const f32* origin, f32 scale);
 
 /* 0x14 bytes. Frame info of an atlas entry (bpTexGetFrame result). */
 typedef struct BausFrame
@@ -636,8 +636,8 @@ typedef struct BausFrame
     s32 width;  // 0x0c
     s32 height; // 0x10
 } BausFrame;
-extern void func_00209940(void* dst, s32 capacity, s32 value);
-extern RwRaster* func_00209c00(void);
+extern void bausSetNumber(void* dst, s32 capacity, s32 value);
+extern RwRaster* bausGetDigitRaster(void);
 
 // FUN_00208ad0
 void bausInit(void* work)
@@ -657,9 +657,9 @@ void bausShutdown(void)
 #pragma opt_loop_invariants on
 /* Build the rows of the baus panel (one per unit of the battle order).
  * Lists the units of the battle order (btlOrderGetUnitByIdx) and, per living unit, creates a row with the HP bar
- * (datCalcGetHp/datCalcGetMaxHp) and turn digits, then func_00208f60. */
+ * (datCalcGetHp/datCalcGetMaxHp) and turn digits, then bausLayoutRows. */
 // FUN_00208B30
-void func_00208b30(void)
+void bausBuildRows(void)
 {
     BattlePanelWork* work;
     Battle* battle;
@@ -732,17 +732,17 @@ void func_00208b30(void)
         for (j = 0; j < row->count; j++) {
             s32 turn = row->values[j];
             if (turn == -1) {
-                func_00209940(&row->cells[j], 1, 1 - j);
+                bausSetNumber(&row->cells[j], 1, 1 - j);
             } else if (turn == 0) {
                 bpTexSetQuadFrame(&row->cells[j], bpTexGetFrame(turnAtlas, 0x46));
             } else {
-                func_00209940(&row->cells[j], 1, turn + 1);
+                bausSetNumber(&row->cells[j], 1, turn + 1);
             }
         }
         bpTexSetQuadFrame(&row->quadB, bpTexGetFrame(turnAtlas, 1));
         bpTexSetQuadFrame(&row->quadA, bpTexGetFrame(hpAtlas, 4));
     }
-    func_00208f60();
+    bausLayoutRows();
     work->flags |= 1;
 }
 #pragma pop
@@ -750,7 +750,7 @@ void func_00208b30(void)
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_00208F60
-void func_00208f60(void)
+void bausLayoutRows(void)
 {
     BattlePanelWork* work;
     void* turnAtlas;
@@ -823,9 +823,9 @@ void func_00208f60(void)
                         break;
                     }
                     if (row->values[j] == -1) {
-                        func_00209a00(&row->cells[j], 1, 1 - j, origin, 1.0f);
+                        bausLayoutNumber(&row->cells[j], 1, 1 - j, origin, 1.0f);
                     } else {
-                        func_00209a00(&row->cells[j], 1, row->values[j] + 1, origin, scale);
+                        bausLayoutNumber(&row->cells[j], 1, row->values[j] + 1, origin, scale);
                     }
                     bpTexSetQuadColor(&row->cells[j], color);
                 }
@@ -850,7 +850,7 @@ void func_00208f60(void)
             rect[1] = uv[1];
             rect[2] = span;
             rect[3] = uv[3] - uv[1];
-            func_0021eb80(&row->quadA, rect);
+            bpTexSetQuadUvRect(&row->quadA, rect);
             rect[0] = 55.0f + (8.0f + x);
             rect[1] = 55.0f + (4.0f + y);
             rect[2] = (f32)frame->width * ratio;
@@ -867,14 +867,14 @@ void func_00208f60(void)
 #pragma pop
 
 // FUN_002094f0
-void func_002094f0(void)
+void bausHide(void)
 {
     K_ASSERT(gBattlePanelWork != NULL, 0x47);
     *(u32*)gBattlePanelWork &= ~1u;
 }
 
 // FUN_00209540
-void func_00209540(void)
+void bausUpdate(void)
 {
     BattlePanelWork* work;
 
@@ -883,14 +883,14 @@ void func_00209540(void)
     if ((~work->flags & 1) != 0) {
         return;
     } else {
-        func_00208f60();
+        bausLayoutRows();
     }
 }
 
 /* Draw the baus panel rows.
  * Sets the render states and draws each row (frame 1 background, digits, bars) when flags & 1. */
 // FUN_002095a0
-void func_002095a0(void)
+void bausDraw(void)
 {
     BattlePanelWork* work;
     BausPanelRow* row;
@@ -941,7 +941,7 @@ void func_002095a0(void)
                     RwRenderStateSet(
                         rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(texture1, 0x46)));
                 } else {
-                    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_00209c00());
+                    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bausGetDigitRaster());
                 }
                 quad = &row->cells[j];
                 RwIm2DRenderTriangle(quad->vertices, 4, 0, 1, 2);
@@ -952,9 +952,9 @@ void func_002095a0(void)
 }
 
 /* Set the digit sprites of a number.
- * sprintf("%d"), asserts capacity >= length and sets one digit sprite per character through func_00209ba0. */
+ * sprintf("%d"), asserts capacity >= length and sets one digit sprite per character through bausSetDigitSprite. */
 // FUN_00209940
-void func_00209940(void* destination, s32 capacity, s32 value)
+void bausSetNumber(void* destination, s32 capacity, s32 value)
 {
     char digits[256];
     s32 length;
@@ -964,7 +964,7 @@ void func_00209940(void* destination, s32 capacity, s32 value)
     length = strlen(digits);
     K_ASSERT(capacity >= length, 0x1c8);
     for (i = 0; i < length; i++) {
-        func_00209ba0((u8*)destination + (i << 8), digits[length - 1 - i] - 0x30);
+        bausSetDigitSprite((u8*)destination + (i << 8), digits[length - 1 - i] - 0x30);
     }
 }
 
@@ -1011,7 +1011,7 @@ void func_00209940(void* destination, s32 capacity, s32 value)
  * sprintf("%d"), per digit layout rect origin.x + (length - 1 - i) * 15 with the digit frame (value + 0x2e) scaled,
  * zero-size rects for the unused slots. */
 // FUN_00209a00
-void func_00209a00(void* destination, s32 capacity, s32 value, const f32* origin, f32 scale)
+void bausLayoutNumber(void* destination, s32 capacity, s32 value, const f32* origin, f32 scale)
 {
     f32 layout[4];
     char digits[256];
@@ -1042,7 +1042,7 @@ void func_00209a00(void* destination, s32 capacity, s32 value, const f32* origin
 }
 
 // FUN_00209ba0
-void func_00209ba0(void* destination, s32 digit)
+void bausSetDigitSprite(void* destination, s32 digit)
 {
     void* texture;
     void* frame;
@@ -1058,30 +1058,34 @@ void func_00209ba0(void* destination, s32 digit)
  * rendering and animation updates consume only these slots.
  */
 // FUN_00209c00
-RwRaster* func_00209c00(void)
+RwRaster* bausGetDigitRaster(void)
 {
     return bpTexGetFrameRaster(bpTexGetFrame(bpResGetTexture(1), 0x2e));
 }
 
+// Provisional name: only a scenario-selected table accessor (Answer/Journey); the reward table's meaning (equipment) comes from the tree's table names
 // FUN_00209c40
-const SflRewardEquipmentRow* func_00209c40(void)
+const SflRewardEquipmentRow* sflRewardGetEquipmentRows(void)
 {
     return datGetScenarioMode() ? sSflRewardEquipmentRowsAnswer : sSflRewardEquipmentRowsJourney;
 }
+// Provisional name: the tables (gSflRewardPaymentRowsJourney / gSflRewardPaymentRowsAnswer): 'Payment' comes from the data proposal, not from a reader of the columns
 // FUN_00209c80
-const SflRewardPaymentRow* func_00209c80(void)
+const SflRewardPaymentRow* sflRewardGetPaymentRows(void)
 {
-    return datGetScenarioMode() ? D_0068AB80 : D_006892C0;
+    return datGetScenarioMode() ? gSflRewardPaymentRowsAnswer : gSflRewardPaymentRowsJourney;
 }
 
+// Provisional name: accessor of the Answer/Journey stat reward rows; meaning from the tree's table names
 // FUN_00209cc0
-const SflRewardStatRow* func_00209cc0(void)
+const SflRewardStatRow* sflRewardGetStatRows(void)
 {
     return datGetScenarioMode() ? sSflRewardStatRowsAnswer : sSflRewardStatRowsJourney;
 }
 
+// Provisional name: accessor of the Answer/Journey condition reward rows; meaning from the tree's table names
 // FUN_00209d00
-const SflRewardConditionRow* func_00209d00(void)
+const SflRewardConditionRow* sflRewardGetConditionRows(void)
 {
     return datGetScenarioMode() ? sSflRewardConditionRowsAnswer : sSflRewardConditionRowsJourney;
 }

@@ -52,35 +52,35 @@ static const char *const sBcmTacticNames[10] = // 00684f00
     "Stand By",
     "Orgia Mode",
 };
-u32 FUN_002055F0(u32 id);
+u32 bcmIsSkillUsableInBattle(u32 id);
 void func_00208570(void* descriptor);
 void bcmDestroyCommandResources(void);
 u32 bcmIsItemUsable(u32 id);
 void datSetAiTactic(s16, s16);
 int printf(const char*, ...);
 void bcmPanelDestroy(void);
-void func_0021f150(u32);
+void bcmPanelOpen(u32);
 void bcmStoreOwnedResource(FrFontLineLayout*);
 void func_00208570(void*);
 static const char *sBcmLabelRequestHelp = "Request Help"; // 007cc418
 static const char *sBcmLabelAllMembers = "All Members"; // 007cc414
 static const char *sBcmLabelSupport = "Support"; // 007cc410
 const char* datGetItemName(s16, s16);
-void FUN_001FEF90(u32);
+void bpRootShowRoundUpDialog(u32);
 void bppMainEnable(void);
 void bpcAddSelectedUnit(u32 param_1);
 void bpResUpdate(void);
-u32 bpRes0021bab0(void);
+u32 bpResIsLoading(void);
 void bppMainUpdate(void);
-void func_0021c7e0(void);
+void bpResNoOp(void);
 #include "Battle/battle.h"
 #include "h_pad.h"
 #include "Main/Battle/Cmd/bp_tut.h"
 extern void bpTutaStart(void);
-extern u32 bpMisc001ff7f0(u32 id);
+extern u32 bpMiscHasPartyMember(u32 id);
 extern void bcmPanelCloseList(void);
 extern void func_002ddba0(u32 id);
-static void func_00208860(u32 unitId);
+static void bcmPlayPartyVoiceForUnit(u32 unitId);
 typedef struct BcmCommandEntry
 {
     u32 flags;
@@ -104,53 +104,53 @@ typedef struct PanelSkillRow
 
 BcmWork* gBcmWork; // 007ce2e8
 
-void FUN_00201A50(void);
-u32 FUN_00201AF0(void);
+void bcmOpenCommandWheel(void);
+u32 bcmIsInputLocked(void);
 void bcmCheckSkillCommandUsable(void);
 void bcmCreateSkillList(void);
 void bcmConfirmSkill(void);
 void itfMesMngDestroyHandle(s32);
-void func_0021f3c0(void);
-void FUN_00201880(void);
+void bcmPanelClose(void);
+void bcmRefreshCommandWheel(void);
 void bcmCreateSkillRowTexts(void);
-void FUN_002025E0(void);
-void FUN_00202A10(void);
+void bcmUpdateSkillListPanel(void);
+void bcmRefreshSkillRowTexts(void);
 void bcmCreateItemRowTexts(void);
-void FUN_002031C0(void);
-void FUN_00203410(void);
+void bcmUpdateItemListPanel(void);
+void bcmRefreshItemRowTexts(void);
 void bcmCreatePersonaRowTexts(void);
-void FUN_00203C30(void);
-void FUN_00203DE0(void);
-void FUN_00204760(void);
-void FUN_00205000(void);
-void FUN_00205D60(void);
-void FUN_00206170(void);
-void FUN_00206310(void);
-void FUN_00206E40(void);
-void FUN_00206EB0(void);
-void FUN_00206F70(void);
-void FUN_00207010(void);
-void FUN_002078A0(void);
-u32 FUN_00207960(u32 id);
+void bcmUpdatePersonaListPanel(void);
+void bcmRefreshPersonaRowTexts(void);
+void bcmCreateOperationRowTexts(void);
+void bcmRefreshOperationRowTexts(void);
+void bcmReturnToOperationList(void);
+void bcmRefreshTacticsRowTexts(void);
+void bcmDestroyTacticsList(void);
+void bcmCloseSupportList(void);
+void bcmDestroySupportList(void);
+void bcmUpdateSupportListPanel(void);
+void bcmRefreshSupportRowTexts(void);
+void bcmStartFusionSpellMessage(void);
+u32 bcmGetSkillIconIndex(u32 id);
 void bcmDestroySkillList(void);
-void FUN_00202C90(void);
+void bcmCheckItemCommandUsable(void);
 void bcmCreateItemList(void);
 void bcmConfirmItem(void);
 void bcmCheckPersonaCommandUsable(void);
 void bcmCreatePersonaList(void);
-void FUN_00203B70(void);
+void bcmDestroyPersonaList(void);
 void bcmBuildOperationRows(void);
-void FUN_00204480(void);
-void FUN_00204AF0(void);
-void FUN_00204BE0(void);
-void FUN_00204CC0(void);
+void bcmCreateOperationList(void);
+void bcmCommitTactics(void);
+void bcmDestroyOperationList(void);
+void bcmUpdateOperationListPanel(void);
 u32 FUN_00205650(s32 id);
-void FUN_002056A0(void);
-void FUN_00205700(void);
-void FUN_00205760(void);
-void FUN_002060B0(void);
-void FUN_002063F0(void);
-void FUN_002065A0(void);
+void bcmCheckAttackCommandUsable(void);
+void bcmCheckEscapeCommandUsable(void);
+void bcmCheckWaitCommandUsable(void);
+void bcmUpdateTacticsListPanel(void);
+void bcmConfirmTactic(void);
+void bcmConfirmTacticTarget(void);
 
 // Retail state-3 persona selection also handles input-driven left/right
 // navigation and invokes bpPersona00267070 before the transition effect.
@@ -217,20 +217,20 @@ void bcmBeginCommandInput(void)
     }
     message = bpResGetTacticsMessage();
     work->tacticsArchive = itfMesMngInitialize(message);
-    message = func_0021c640();
+    message = bpResGetCommandMessage();
     work->commandArchive = itfMesMngInitialize(message);
-    message = func_0021c6b0();
+    message = bpResGetActionMessage();
     work->actionArchive = itfMesMngInitialize(message);
     work->panelFadeFrame = 0;
-    FUN_002056A0();
+    bcmCheckAttackCommandUsable();
     bcmCheckSkillCommandUsable();
-    FUN_00202C90();
+    bcmCheckItemCommandUsable();
     bcmBuildOperationRows();
     bcmCheckPersonaCommandUsable();
-    FUN_00205700();
-    FUN_00205760();
+    bcmCheckEscapeCommandUsable();
+    bcmCheckWaitCommandUsable();
     work->tutorialFlags = 0;
-    if (bcmIsCurrentUnitTutorialPending()) work->tutorialFlags |= 1;
+    if (bcmIsFusionSpellMessagePending()) work->tutorialFlags |= 1;
     if (bcmIsTacticsTutorialPending()) work->tutorialFlags |= 2;
     if (bcmCanStartBasicTutorial()) work->tutorialFlags |= 4;
     if (work->tutorialFlags & 2)
@@ -243,11 +243,11 @@ void bcmBeginCommandInput(void)
     }
     else if (work->tutorialFlags & 1)
     {
-        FUN_002078A0();
+        bcmStartFusionSpellMessage();
     }
     else
     {
-        FUN_00201A50();
+        bcmOpenCommandWheel();
     }
     bpRushRequestHide();
 }
@@ -267,7 +267,7 @@ void bcmEndCommandInput(void)
         if (!(~action->flags & 1))
         {
             /* only AI-tactic entries (type 1) need undoing; the same type field is switched over all its
-             * values in FUN_00204760, FUN_00204CC0 and FUN_00205000 */
+             * values in bcmCreateOperationRowTexts, bcmUpdateOperationListPanel and bcmRefreshOperationRowTexts */
             switch (action->type)
             {
                 case BCM_ROW_MEMBER:
@@ -291,7 +291,7 @@ void bcmEndCommandInput(void)
     }
     else if (work->flags & BCM_FLAG_ANALYZE_MESSAGE)
     {
-        FUN_002db650(work->unk_7654);
+        FUN_002db650(work->analyzeTargetUnitId);
         btlActionArmTurnTimer(2);
     }
     if (work->flags & 0x40000)
@@ -305,31 +305,31 @@ void bcmEndCommandInput(void)
     }
     else if (work->flags & 0x10000) btlActionArmTurnTimer(0);
     if (work->flags & BCM_FLAG_OWNED_RESOURCE) bcmDestroyOwnedResourceImpl();
-    if (work->flags & BCM_FLAG_SUPPORT_LIST) FUN_00206EB0();
-    if (work->flags & BCM_FLAG_TACTICS_LIST) FUN_00206310();
+    if (work->flags & BCM_FLAG_SUPPORT_LIST) bcmDestroySupportList();
+    if (work->flags & BCM_FLAG_TACTICS_LIST) bcmDestroyTacticsList();
     if (work->flags & BCM_FLAG_SKILL_LIST) bcmDestroySkillList();
     if (work->flags & BCM_FLAG_ITEM_LIST) bcmDestroyCommandResources();
-    if (work->flags & BCM_FLAG_PERSONA_LIST) FUN_00203B70();
-    if (work->flags & BCM_FLAG_OPERATION_LIST) FUN_00204BE0();
+    if (work->flags & BCM_FLAG_PERSONA_LIST) bcmDestroyPersonaList();
+    if (work->flags & BCM_FLAG_OPERATION_LIST) bcmDestroyOperationList();
     itfMesMngDestroyHandle(work->commandArchive);
     itfMesMngDestroyHandle(work->tacticsArchive);
     itfMesMngDestroyHandle(work->actionArchive);
-    func_0021f3c0();
+    bcmPanelClose();
     bpRushClearHideRequest();
 }
 
 
 void bcmCreateTacticsList(void);
 void bcmCreateSupportList(void);
-void FUN_00207340(void);
-u32 FUN_002519d0(void);
+void bcmConfirmSupportCommand(void);
+u32 bpTutIsActive(void);
 u32 bpTutaIsActive(void);
 u32 bpeIsActive(void);
 u32 bcmPanelIsTransitioning(void);
-u32 bcmPanel0022b530(void);
+u32 bcmPanelIsOverlayAnimating(void);
 void bcmPanelMoveCursorDown(u32 sel);
 void bcmPanelMoveCursorUp(u32 sel);
-void bcmPanel00222870(void);
+void bcmPanelResetCursor(void);
 void FUN_002dbac0(void);
 u32 bseIsSelectionPending(void);
 u32 bseWasSelectionCancelled(void);
@@ -384,40 +384,40 @@ void bcmUpdate(void)
         work->pendingDestroy &= ~2;
     }
     if ((work->pendingDestroy & 4) && (bcmPanelIsTransitioning() == 0)) {
-        FUN_00204BE0();
+        bcmDestroyOperationList();
         work->pendingDestroy &= ~4;
     }
     switch (work->state) {
     case BCM_STATE_TACTICS_TUTORIAL:
-        if (FUN_002519d0() == 0) {
-            bppMain0020fc90();
+        if (bpTutIsActive() == 0) {
+            bppMainShowForCommand();
             tutorialFlags = work->tutorialFlags;
             if (tutorialFlags & 4) {
                 bcmStartBasicTutorial();
             } else if (tutorialFlags & 1) {
-                FUN_002078A0();
+                bcmStartFusionSpellMessage();
             } else {
-                FUN_00201A50();
+                bcmOpenCommandWheel();
             }
         }
         break;
     case BCM_STATE_BASIC_TUTORIAL:
         if (bpTutaIsActive() == 0) {
-            bppMain0020fc90();
+            bppMainShowForCommand();
             if (work->tutorialFlags & 1) {
-                FUN_002078A0();
+                bcmStartFusionSpellMessage();
             } else {
-                FUN_00201A50();
+                bcmOpenCommandWheel();
             }
         }
         break;
     case BCM_STATE_FUSION_SPELL_MESSAGE:
         if (bpeIsActive() == 0) {
-            FUN_00201A50();
+            bcmOpenCommandWheel();
         }
         break;
     case BCM_STATE_WHEEL:
-        if (FUN_00201AF0() == 0) {
+        if (bcmIsInputLocked() == 0) {
             flags = work->flags;
             if (!(flags & BCM_FLAG_REFRESHED) && (work->pendingDestroy == 0)) {
                 K_ASSERT((~flags & BCM_FLAG_SKILL_LIST) != 0, 0x2b5);
@@ -425,7 +425,7 @@ void bcmUpdate(void)
                     if ((work->availableCommands & 4) && (bpMiscGetSupportKind() != 2)) {
                         bseRequestSelection(1);
                         work->state = BCM_STATE_SUPPORT_LIST;
-                        work->unk_0018 = 1U;
+                        work->supportSubState = 1U;
                         work->flags |= BCM_FLAG_SUPPORT_SHORTCUT;
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
                     } else {
@@ -453,7 +453,7 @@ void bcmUpdate(void)
                         case BCM_WHEEL_SKILL:
                             if (~commands & 1) {
                                 if (work->flags & BCM_FLAG_NO_SKILL_USABLE) {
-                                    bpRoot001fea10(battle->mesHandleIdx, 0xCF);
+                                    bpRootShowActionNameBannerFromArchive(battle->mesHandleIdx, 0xCF);
                                 } else {
                                     btlEffectShowBlockedMessageSkill();
                                 }
@@ -466,7 +466,7 @@ void bcmUpdate(void)
                         case BCM_WHEEL_ITEM:
                             if (~commands & 2) {
                                 if (work->flags & BCM_FLAG_NO_ITEM_USABLE) {
-                                    bpRoot001fea10(battle->mesHandleIdx, 0xD2);
+                                    bpRootShowActionNameBannerFromArchive(battle->mesHandleIdx, 0xD2);
                                 } else {
                                     btlEffectShowBlockedMessageItem();
                                 }
@@ -484,18 +484,18 @@ void bcmUpdate(void)
                                     } else {
                                         line = 0xD3;
                                     }
-                                    bpRoot001fea10(battle->mesHandleIdx, line);
+                                    bpRootShowActionNameBannerFromArchive(battle->mesHandleIdx, line);
                                 }
                             } else {
                                 bcmDestroyOwnedResourceCallback();
-                                FUN_00204480();
+                                bcmCreateOperationList();
                                 refresh |= 0x11;
                             }
                             break;
                         case BCM_WHEEL_PERSONA:
                             if (~commands & 8) {
                                 if (work->flags & BCM_FLAG_NO_PERSONA_SWITCH) {
-                                    bpRoot001fea10(battle->mesHandleIdx, 0xD5);
+                                    bpRootShowActionNameBannerFromArchive(battle->mesHandleIdx, 0xD5);
                                 } else {
                                     btlEffectShowBlockedMessagePersona();
                                 }
@@ -527,7 +527,7 @@ void bcmUpdate(void)
                         datSetAuxData(0x30, work->commandMessageIndex);
                     } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CIRCLE) && (work->commandMessageIndex != BCM_WHEEL_ATTACK)) {
                         work->commandMessageIndex = BCM_WHEEL_ATTACK;
-                        bcmPanel00222870();
+                        bcmPanelResetCursor();
                         refresh |= 1;
                     } else {
                         forward = 0;
@@ -574,7 +574,7 @@ void bcmUpdate(void)
         }
         break;
     case BCM_STATE_SKILL_LIST:
-        if ((FUN_00201AF0() == 0) && !(work->flags & BCM_FLAG_REFRESHED)) {
+        if ((bcmIsInputLocked() == 0) && !(work->flags & BCM_FLAG_REFRESHED)) {
             if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
                 bcmFinishPanelTransition();
                 refresh |= 1;
@@ -592,7 +592,7 @@ void bcmUpdate(void)
         }
         break;
     case BCM_STATE_ITEM_LIST:
-        if ((FUN_00201AF0() == 0) && !(work->flags & BCM_FLAG_REFRESHED)) {
+        if ((bcmIsInputLocked() == 0) && !(work->flags & BCM_FLAG_REFRESHED)) {
             if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
                 bcmFinishPanelTransition();
                 refresh |= 1;
@@ -608,24 +608,24 @@ void bcmUpdate(void)
         }
         break;
     case BCM_STATE_PERSONA_LIST:
-        switch (work->unk_0014) {
+        switch (work->personaSubState) {
         case 0:
             if (!(work->flags & BCM_FLAG_REFRESHED)) {
                 if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
-                    FUN_00203B70();
+                    bcmDestroyPersonaList();
                     bcmFinishPanelTransition();
                     refresh |= 1;
                 } else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_SQUARE) {
                     bpPersonaLoad(work->personaRows[work->personaList.selected].id);
-                    func_002085e0();
-                    bppMain0020fc40();
-                    work->unk_0014 = 1;
+                    bcmSetPanelFadeOutRequest();
+                    bppMainHideForCommand();
+                    work->personaSubState = 1;
                     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                 } else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
                     DatPersonaWork* current = datPersonaGetByPcId(PC_HERO);
                     if (work->personaRows[work->personaList.selected].id != current->id) {
-                        func_00208630();
-                        bppMain0020fc90();
+                        bcmClearPanelFadeOutRequest();
+                        bppMainShowForCommand();
                         work->flags |= BCM_FLAG_COMMAND_DECIDED;
                     } else {
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
@@ -640,11 +640,11 @@ void bcmUpdate(void)
             }
             break;
         case 1:
-            if ((FUN_00201AF0() == 0) && (bpPersonaIsLoading() == 0)) {
+            if ((bcmIsInputLocked() == 0) && (bpPersonaIsLoading() == 0)) {
                 if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
                     bpPersonaDestroy();
-                    func_00208630();
-                    bppMain0020fc90();
+                    bcmClearPanelFadeOutRequest();
+                    bppMainShowForCommand();
                     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 2);
                     personaCount = work->personaCount;
                     if (personaCount <= 4 || work->personaList.selected <= 1) {
@@ -655,13 +655,13 @@ void bcmUpdate(void)
                         work->personaList.scroll = work->personaList.selected - 2;
                     }
                     refresh |= 8;
-                    work->unk_0014 = 0;
+                    work->personaSubState = 0;
                 } else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
                     DatPersonaWork* current = datPersonaGetByPcId(PC_HERO);
                     if (work->personaRows[work->personaList.selected].id != current->id) {
                         bpPersonaDestroy();
-                        func_00208630();
-                        bppMain0020fc90();
+                        bcmClearPanelFadeOutRequest();
+                        bppMainShowForCommand();
                         work->flags |= BCM_FLAG_COMMAND_DECIDED;
                     } else {
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 8);
@@ -693,7 +693,7 @@ void bcmUpdate(void)
         }
         break;
     case BCM_STATE_OPERATION_LIST:
-        if ((FUN_00201AF0() == 0) && !(work->flags & BCM_FLAG_REFRESHED) && (work->pendingDestroy == 0)) {
+        if ((bcmIsInputLocked() == 0) && !(work->flags & BCM_FLAG_REFRESHED) && (work->pendingDestroy == 0)) {
             if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
                 selected = work->actionList.selected;
                 action = &work->actions[selected];
@@ -724,7 +724,7 @@ void bcmUpdate(void)
                 }
             } else {
                 if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
-                    FUN_00204AF0();
+                    bcmCommitTactics();
                     bcmFinishPanelTransition();
                     refresh |= 1;
                 }
@@ -737,12 +737,12 @@ void bcmUpdate(void)
         }
         break;
     case BCM_STATE_TACTICS_LIST:
-        switch (work->unk_001C) {
+        switch (work->tacticsSubState) {
         case 0:
             if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CIRCLE) {
-                FUN_00205D60();
+                bcmReturnToOperationList();
             } else if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CROSS) {
-                FUN_002063F0();
+                bcmConfirmTactic();
                 refresh |= 0x10;
             } else {
                 work->tacticsList.flags &= ~1u;
@@ -753,33 +753,33 @@ void bcmUpdate(void)
             }
             break;
         case 2:
-            if (bcmPanel0022b530() == 0) {
-                FUN_00206310();
+            if (bcmPanelIsOverlayAnimating() == 0) {
+                bcmDestroyTacticsList();
                 work->state = BCM_STATE_OPERATION_LIST;
             }
             break;
         case 1:
             if (bseIsSelectionPending() == 0) {
-                func_00208630();
+                bcmClearPanelFadeOutRequest();
                 if (bseWasSelectionCancelled() != 0) {
-                    work->unk_001C = 0;
+                    work->tacticsSubState = 0;
                 } else {
                     work->selectionResult = bseGetSelectionResult();
-                    FUN_002065A0();
+                    bcmConfirmTacticTarget();
                     refresh |= 0x10;
-                    FUN_00205D60();
+                    bcmReturnToOperationList();
                 }
             }
             break;
         }
         break;
     case BCM_STATE_SUPPORT_LIST:
-        switch (work->unk_0018) {
+        switch (work->supportSubState) {
         case 0:
             if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CIRCLE) {
-                FUN_00206E40();
+                bcmCloseSupportList();
             } else if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CROSS) {
-                FUN_00207340();
+                bcmConfirmSupportCommand();
             } else {
                 work->targetList.flags &= ~1u;
                 bpListUpdate(&work->targetList);
@@ -789,8 +789,8 @@ void bcmUpdate(void)
             }
             break;
         case 9:
-            if (bcmPanel0022b530() == 0) {
-                FUN_00206EB0();
+            if (bcmPanelIsOverlayAnimating() == 0) {
+                bcmDestroySupportList();
                 work->state = BCM_STATE_OPERATION_LIST;
             }
             break;
@@ -798,21 +798,21 @@ void bcmUpdate(void)
             if (bseIsSelectionPending() == 0) {
                 if (bseWasSelectionCancelled() != 0) {
                     if (!(work->flags & BCM_FLAG_SUPPORT_SHORTCUT)) {
-                        work->unk_0018 = 0U;
+                        work->supportSubState = 0U;
                     } else {
                         work->state = BCM_STATE_WHEEL;
                         work->flags &= ~BCM_FLAG_SUPPORT_SHORTCUT;
                     }
                 } else {
                     targetIndex = bseGetSelectionResult();
-                    work->unk_7654 = targetIndex;
+                    work->analyzeTargetUnitId = targetIndex;
                     target = bpMiscFindUnitById(targetIndex);
                     if (datIsCharIdBitSet(target->datUnit->id) != 0) {
                         printf("enemy   : %d\n", target->datUnit->id);
                         printf("analyze : ON\n");
-                        basRequestAnalyze(work->unk_7654);
+                        basRequestAnalyze(work->analyzeTargetUnitId);
                         work->flags &= ~BCM_FLAG_ANALYZE_MESSAGE;
-                        work->unk_0018 = 2U;
+                        work->supportSubState = 2U;
                     } else {
                         printf("enemy   : %d\n", target->datUnit->id);
                         printf("analyze : OFF\n");
@@ -829,7 +829,7 @@ void bcmUpdate(void)
                         }
                         flags = work->flags;
                         if (!(flags & BCM_FLAG_SUPPORT_SHORTCUT)) {
-                            FUN_00206E40();
+                            bcmCloseSupportList();
                         } else {
                             work->state = BCM_STATE_WHEEL;
                             work->flags &= ~BCM_FLAG_SUPPORT_SHORTCUT;
@@ -842,7 +842,7 @@ void bcmUpdate(void)
             if (basIsAnalyzePending() == 0) {
                 flags = work->flags;
                 if (!(flags & BCM_FLAG_SUPPORT_SHORTCUT)) {
-                    FUN_00206E40();
+                    bcmCloseSupportList();
                 } else {
                     work->state = BCM_STATE_WHEEL;
                     work->flags &= ~BCM_FLAG_SUPPORT_SHORTCUT;
@@ -874,11 +874,11 @@ void bcmUpdate(void)
                         K_ASSERT(0, 0x5f1);
                         break;
                     }
-                    work->unk_0018 = 4U;
+                    work->supportSubState = 4U;
                     break;
                 case 1:
                     fclDestroyMessage();
-                    FUN_00206E40();
+                    bcmCloseSupportList();
                     break;
                 }
             }
@@ -888,7 +888,7 @@ void bcmUpdate(void)
             if (nmMesWindowCurrentOpenState() == 0) {
                 nmMesWindowCloseCurrent(1);
                 fclDestroyMessage();
-                FUN_00206E40();
+                bcmCloseSupportList();
             }
             break;
         case 5:
@@ -909,11 +909,11 @@ void bcmUpdate(void)
                         K_ASSERT(0, 0x62a);
                         break;
                     }
-                    work->unk_0018 = 6U;
+                    work->supportSubState = 6U;
                     break;
                 case 1:
                     fclDestroyMessage();
-                    FUN_00206E40();
+                    bcmCloseSupportList();
                     break;
                 }
             }
@@ -923,7 +923,7 @@ void bcmUpdate(void)
             if (nmMesWindowCurrentOpenState() == 0) {
                 nmMesWindowCloseCurrent(1);
                 fclDestroyMessage();
-                FUN_00206E40();
+                bcmCloseSupportList();
             }
             break;
         case 7:
@@ -942,11 +942,11 @@ void bcmUpdate(void)
                         K_ASSERT(0, 0x660);
                         break;
                     }
-                    work->unk_0018 = 8U;
+                    work->supportSubState = 8U;
                     break;
                 case 1:
                     fclDestroyMessage();
-                    FUN_00206E40();
+                    bcmCloseSupportList();
                     break;
                 }
             }
@@ -956,7 +956,7 @@ void bcmUpdate(void)
             if (nmMesWindowCurrentOpenState() == 0) {
                 nmMesWindowCloseCurrent(1);
                 fclDestroyMessage();
-                FUN_00206E40();
+                bcmCloseSupportList();
             }
             break;
         }
@@ -964,25 +964,25 @@ void bcmUpdate(void)
     }
 
     if (refresh & 1) {
-        FUN_00201880();
+        bcmRefreshCommandWheel();
     }
     if (refresh & 2) {
-        FUN_002025E0();
+        bcmUpdateSkillListPanel();
     }
     if (refresh & 4) {
-        FUN_002031C0();
+        bcmUpdateItemListPanel();
     }
     if (refresh & 8) {
-        FUN_00203C30();
+        bcmUpdatePersonaListPanel();
     }
     if (refresh & 0x10) {
-        FUN_00204CC0();
+        bcmUpdateOperationListPanel();
     }
     if (refresh & 0x20) {
-        FUN_002060B0();
+        bcmUpdateTacticsListPanel();
     }
     if (refresh & 0x40) {
-        FUN_00206F70();
+        bcmUpdateSupportListPanel();
     }
     flags = work->flags;
     if (flags & BCM_FLAG_REFRESHED) {
@@ -1012,7 +1012,7 @@ void bcmDraw(void)
         return;
     }
     bcmPanelDraw();
-    func_00221b60();
+    bcmPanelDrawTexts();
 }
 
 // FUN_00201730
@@ -1032,6 +1032,10 @@ void bcmInit(void* work)
 
 
 
+/* Tear the command menu down: release the owned description text (flag 0x800000) and every list that is still open
+ * (flags 0x2000 support, 0x1000 tactics, 2 skill, 4 item, 8 persona, 0x10 operation), destroy the panel and clear
+ * gBcmWork.
+ * Each list's own destroy function asserts its flag, so the flag tests decide which ones run. */
 // FUN_00201780
 void bcmDestroy(void)
 {
@@ -1045,11 +1049,11 @@ void bcmDestroy(void)
     }
     if (work->flags & BCM_FLAG_SUPPORT_LIST)
     {
-        FUN_00206EB0();
+        bcmDestroySupportList();
     }
     if (work->flags & BCM_FLAG_TACTICS_LIST)
     {
-        FUN_00206310();
+        bcmDestroyTacticsList();
     }
     if (work->flags & BCM_FLAG_SKILL_LIST)
     {
@@ -1061,11 +1065,11 @@ void bcmDestroy(void)
     }
     if (work->flags & BCM_FLAG_PERSONA_LIST)
     {
-        FUN_00203B70();
+        bcmDestroyPersonaList();
     }
     if (work->flags & BCM_FLAG_OPERATION_LIST)
     {
-        FUN_00204BE0();
+        bcmDestroyOperationList();
     }
     bcmPanelDestroy();
     gBcmWork = NULL;
@@ -1078,7 +1082,7 @@ void bcmDestroy(void)
  * available mask), then rebuilds the highlighted command's help text with itfMesMngBuildRecordTextSimple(commandArchive,
  * commandMessageIndex) and stores it with ... */
 // FUN_00201880
-void FUN_00201880(void)
+void bcmRefreshCommandWheel(void)
 {
     s32 i;
     FrFontLineLayout* request;
@@ -1138,15 +1142,15 @@ void FUN_00201880(void)
 #pragma opt_loop_invariants off
 
 // FUN_00201A50
-void FUN_00201A50(void)
+void bcmOpenCommandWheel(void)
 {
     BcmWork* work;
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    FUN_00201880();
+    bcmRefreshCommandWheel();
     work->flags |= BCM_FLAG_REFRESHED;
-    func_0021f150(work->commandMessageIndex);
+    bcmPanelOpen(work->commandMessageIndex);
     sdkSndStartStream(HSND_BANK_BATTLE_SE, 0xf, 2, 0x11);
     work->state = BCM_STATE_WHEEL;
 }
@@ -1160,7 +1164,7 @@ void bcmDestroyOwnedResourceCallback(void)
 
 
 // FUN_00201AF0
-u32 FUN_00201AF0(void)
+u32 bcmIsInputLocked(void)
 {
     u32 flags;
 
@@ -1179,18 +1183,18 @@ void bcmLockCommandInput(void)
     gBcmWork->flags |= BCM_FLAG_INPUT_LOCKED;
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    FUN_00201880();
-    if (work->flags & BCM_FLAG_SKILL_LIST) FUN_002025E0();
-    if (work->flags & BCM_FLAG_ITEM_LIST) FUN_002031C0();
-    if (work->flags & BCM_FLAG_PERSONA_LIST) FUN_00203C30();
-    if (work->flags & BCM_FLAG_OPERATION_LIST) FUN_00204CC0();
+    bcmRefreshCommandWheel();
+    if (work->flags & BCM_FLAG_SKILL_LIST) bcmUpdateSkillListPanel();
+    if (work->flags & BCM_FLAG_ITEM_LIST) bcmUpdateItemListPanel();
+    if (work->flags & BCM_FLAG_PERSONA_LIST) bcmUpdatePersonaListPanel();
+    if (work->flags & BCM_FLAG_OPERATION_LIST) bcmUpdateOperationListPanel();
 }
 
 
 /* Lock the command menu for an overlay state (flag 0x20000000) and redraw the open lists.
- * Flags |= 0x20000000 (also read by FUN_00201AF0) then the same refresh as bcmLockCommandInput. */
+ * Flags |= 0x20000000 (also read by bcmIsInputLocked) then the same refresh as bcmLockCommandInput. */
 // FUN_00201C30
-void FUN_00201C30(void)
+void bcmSuspendCommandInput(void)
 {
     BcmWork* work;
 
@@ -1198,11 +1202,11 @@ void FUN_00201C30(void)
     gBcmWork->flags |= BCM_FLAG_SUSPENDED;
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    FUN_00201880();
-    if (work->flags & BCM_FLAG_SKILL_LIST) FUN_002025E0();
-    if (work->flags & BCM_FLAG_ITEM_LIST) FUN_002031C0();
-    if (work->flags & BCM_FLAG_PERSONA_LIST) FUN_00203C30();
-    if (work->flags & BCM_FLAG_OPERATION_LIST) FUN_00204CC0();
+    bcmRefreshCommandWheel();
+    if (work->flags & BCM_FLAG_SKILL_LIST) bcmUpdateSkillListPanel();
+    if (work->flags & BCM_FLAG_ITEM_LIST) bcmUpdateItemListPanel();
+    if (work->flags & BCM_FLAG_PERSONA_LIST) bcmUpdatePersonaListPanel();
+    if (work->flags & BCM_FLAG_OPERATION_LIST) bcmUpdateOperationListPanel();
 }
 
 
@@ -1336,7 +1340,7 @@ void FUN_00201C30(void)
 
 
 // FUN_00201D10
-void FUN_00201D10(void)
+void bcmUnlockCommandInput(void)
 {
     BcmWork* work;
 
@@ -1346,16 +1350,16 @@ void FUN_00201D10(void)
     work->flags |= BCM_FLAG_REFRESHED;
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    FUN_00201880();
-    if (work->flags & BCM_FLAG_SKILL_LIST) FUN_002025E0();
-    if (work->flags & BCM_FLAG_ITEM_LIST) FUN_002031C0();
-    if (work->flags & BCM_FLAG_PERSONA_LIST) FUN_00203C30();
-    if (work->flags & BCM_FLAG_OPERATION_LIST) FUN_00204CC0();
+    bcmRefreshCommandWheel();
+    if (work->flags & BCM_FLAG_SKILL_LIST) bcmUpdateSkillListPanel();
+    if (work->flags & BCM_FLAG_ITEM_LIST) bcmUpdateItemListPanel();
+    if (work->flags & BCM_FLAG_PERSONA_LIST) bcmUpdatePersonaListPanel();
+    if (work->flags & BCM_FLAG_OPERATION_LIST) bcmUpdateOperationListPanel();
 }
 
-/* Removing this loses FUN_00201880 (MATCH nd0 -> MISMATCH nd307) - measured W161. */
+/* Removing this loses bcmRefreshCommandWheel (MATCH nd0 -> MISMATCH nd307) - measured W161. */
 // FUN_00201E00
-void FUN_00201E00(void)
+void bcmResumeCommandInput(void)
 {
     BcmWork* work;
 
@@ -1365,14 +1369,14 @@ void FUN_00201E00(void)
     work->flags |= BCM_FLAG_REFRESHED;
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    FUN_00201880();
-    if (work->flags & BCM_FLAG_SKILL_LIST) FUN_002025E0();
-    if (work->flags & BCM_FLAG_ITEM_LIST) FUN_002031C0();
-    if (work->flags & BCM_FLAG_PERSONA_LIST) FUN_00203C30();
-    if (work->flags & BCM_FLAG_OPERATION_LIST) FUN_00204CC0();
+    bcmRefreshCommandWheel();
+    if (work->flags & BCM_FLAG_SKILL_LIST) bcmUpdateSkillListPanel();
+    if (work->flags & BCM_FLAG_ITEM_LIST) bcmUpdateItemListPanel();
+    if (work->flags & BCM_FLAG_PERSONA_LIST) bcmUpdatePersonaListPanel();
+    if (work->flags & BCM_FLAG_OPERATION_LIST) bcmUpdateOperationListPanel();
 }
 /* Decide whether the Skill command is selectable this turn (any usable skill).
- * Counts the hero persona's skills (datPersonaCountValidSkills/datPersonaGetSkills) and looks for one FUN_002055F0
+ * Counts the hero persona's skills (datPersonaCountValidSkills/datPersonaGetSkills) and looks for one bcmIsSkillUsableInBattle
  * accepts (skill record flags2 & 2) or for a special datCalcGetAvailableFusionSpell entry; none -> flags |= 0x80,
  * else if panelFlags & 2 (Skill disabled) is clear ... */
 // FUN_00201EF0
@@ -1393,7 +1397,7 @@ void bcmCheckSkillCommandUsable(void)
     skills = datPersonaGetSkills(persona);
     for (i = 0; i < count; i++)
     {
-        if (FUN_002055F0(skills[i]))
+        if (bcmIsSkillUsableInBattle(skills[i]))
         {
             break;
         }
@@ -1453,7 +1457,7 @@ void bcmCreateSkillList(void)
     }
     for (i = 0; i < count; i++)
     {
-        if (!FUN_002055F0(skills[i]))
+        if (!bcmIsSkillUsableInBattle(skills[i]))
         {
             continue;
         }
@@ -1541,14 +1545,14 @@ void bcmCreateSkillList(void)
     {
         u16* skill;
         row = rowBase + i;
-        row->unk_00 = 0;
+        row->flags = 0;
         if (p->rows[i].flags & 1)
         {
-            row->unk_00 |= 1;
+            row->flags |= 1;
         }
         if (p->rows[i].flags & 2)
         {
-            row->unk_00 |= 2;
+            row->flags |= 2;
         }
         row->label = p->rowHandles[i];
         skill = &p->rows[i].id;
@@ -1569,7 +1573,7 @@ void bcmCreateSkillList(void)
     p->panel.listSelected = p->rowList.selected;
     p->panel.listScroll = p->rowList.scroll;
     p->panel.listTotal = p->rowTotal;
-    p->panel.unk_68f4 = 0;
+    p->panel.skillIconIndex = 0;
     p->panel.unk_68f8 = 1;
     bcmPanelOpenSkillList();
     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
@@ -1623,7 +1627,7 @@ void bcmCreateSkillRowTexts(void)
 
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
 // FUN_002025E0
-void FUN_002025E0(void)
+void bcmUpdateSkillListPanel(void)
 {
     BcmWork* work;
     BcmPanelRecordA* rowBase;
@@ -1638,20 +1642,20 @@ void FUN_002025E0(void)
     rowBase = work->panel.records.a;
     K_ASSERT((work->flags & BCM_FLAG_SKILL_LIST) != 0, 0x87c);
     unit = (BtlUnit*)bpMiscFindPartyUnitByCharId(1);
-    FUN_00202A10();
+    bcmRefreshSkillRowTexts();
     for (i = 0; i < work->rowShown; i++)
     {
         row = rowBase + i;
-        row->unk_00 = 0;
+        row->flags = 0;
         handle = &work->rowHandles[i];
         row->label = *handle;
         if (bcmListRow(work, i + work->rowList.scroll)->flags & 1)
         {
-            row->unk_00 |= 1;
+            row->flags |= 1;
         }
         if (bcmListRow(work, i + work->rowList.scroll)->flags & 2)
         {
-            row->unk_00 |= 2;
+            row->flags |= 2;
         }
         record = &gBtlSkillTable[(u16)bcmListRow(work, i + work->rowList.scroll)->id];
         switch (record->costType)
@@ -1676,7 +1680,7 @@ void FUN_002025E0(void)
     if (bcmIsItemUsable(work->rows[work->rowList.selected].id))
     {
         work->panel.unk_68f8 = 1;
-        work->panel.unk_68f4 = FUN_00207960(work->rows[work->rowList.selected].id);
+        work->panel.skillIconIndex = bcmGetSkillIconIndex(work->rows[work->rowList.selected].id);
     }
     bcmPanelRefreshSkillRows();
 }
@@ -1701,12 +1705,12 @@ void bcmConfirmSkill(void)
     frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
     frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     output = &work->panel.single.a;
-    output->unk_00 = 0;
+    output->flags = 0;
     output->label = work->rowHandles[4];
     if (work->rows[work->rowList.selected].flags & 1)
-        output->unk_00 |= 1;
+        output->flags |= 1;
     if (work->rows[work->rowList.selected].flags & 2)
-        output->unk_00 |= 2;
+        output->flags |= 2;
     switch (gBtlSkillTable[(u16)work->rows[work->rowList.selected].id].costType)
     {
     case 1:
@@ -1727,7 +1731,7 @@ void bcmConfirmSkill(void)
 
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
 // FUN_00202A10
-void FUN_00202A10(void)
+void bcmRefreshSkillRowTexts(void)
 {
     s32 destroyIndex;
     s32 rowIndex;
@@ -1802,7 +1806,7 @@ void bcmDestroySkillList(void)
  * count) for one usable; none -> flags |= 0x100 else if panelFlags & 4 (Item disabled) is clear availableCommands |=
  * 2: the Item twin of ... */
 // FUN_00202C90
-void FUN_00202C90(void)
+void bcmCheckItemCommandUsable(void)
 {
     BcmWork* p;
     s32 i;
@@ -1982,11 +1986,11 @@ void bcmCreateItemRowTexts(void)
 }
 
 /* Refresh the on-screen Item list panel from the item rows.
- * Asserts flags & 4, FUN_00203410 (rebuild texts), copies label + owned count (datGetItemCount(PC_HERO,id)) of up to 4
+ * Asserts flags & 4, bcmRefreshItemRowTexts (rebuild texts), copies label + owned count (datGetItemCount(PC_HERO,id)) of up to 4
  * rows into panel.records.b and listSelected/listScroll/listTotal, then bcmPanelRefreshItemRows (panel refresh): the
- * twin of FUN_002025E0 for items. */
+ * twin of bcmUpdateSkillListPanel for items. */
 // FUN_002031C0
-void FUN_002031C0(void)
+void bcmUpdateItemListPanel(void)
 {
     BcmWork* work;
     BcmPanelRecordB* rows;
@@ -2001,7 +2005,7 @@ void FUN_002031C0(void)
     work = gBcmWork;
     rows = work->panel.records.b;
     K_ASSERT((work->flags & BCM_FLAG_ITEM_LIST) != 0, 0x9e0);
-    FUN_00203410();
+    bcmRefreshItemRowTexts();
     visible = work->itemTotal;
     if (visible > 4)
     {
@@ -2025,7 +2029,7 @@ void FUN_002031C0(void)
     if (bcmIsItemUsable(datCalcGetSkillCardSkillId(work->itemIds[work->itemList.selected])))
     {
         work->panel.unk_68f8 = 1;
-        work->panel.unk_68f4 = FUN_00207960(
+        work->panel.skillIconIndex = bcmGetSkillIconIndex(
             datCalcGetSkillCardSkillId(work->itemIds[work->itemList.selected]));
     }
     bcmPanelRefreshItemRows();
@@ -2053,7 +2057,7 @@ void bcmDestroyCommandResources(void)
 
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
 // FUN_00203410
-void FUN_00203410(void)
+void bcmRefreshItemRowTexts(void)
 {
     BcmWork* work;
     s32 destroyIndex;
@@ -2132,7 +2136,7 @@ void bcmConfirmItem(void)
     output->label = work->handle264;
     selectedId = work->itemIds[work->itemList.selected];
     output->itemCount = datGetItemCount(PC_HERO, selectedId);
-    FUN_0022C0E0();
+    bcmPanelShowConfirmedItem();
     printf("");
     datSetAuxData(0x32, (u16)work->itemIds[work->itemList.selected]);
 }
@@ -2208,7 +2212,7 @@ void bcmCreatePersonaList(void)
     work->panel.listTotal = work->personaCount;
     bcmPanelOpenPersonaList();
     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
-    work->unk_0014 = 0;
+    work->personaSubState = 0;
     work->state = BCM_STATE_PERSONA_LIST;
 }
 
@@ -2272,7 +2276,7 @@ void bcmCreatePersonaRowTexts(void)
 
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
 // FUN_00203B70
-void FUN_00203B70(void)
+void bcmDestroyPersonaList(void)
 {
     BcmWork* p;
     s32 i;
@@ -2291,7 +2295,7 @@ void FUN_00203B70(void)
 
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
 // FUN_00203C30
-void FUN_00203C30(void)
+void bcmUpdatePersonaListPanel(void)
 {
     BcmWork* work;
     BcmPanelRecordD* rows;
@@ -2305,7 +2309,7 @@ void FUN_00203C30(void)
     work = gBcmWork;
     rows = work->panel.records.d;
     K_ASSERT((work->flags & BCM_FLAG_PERSONA_LIST) != 0, 0xb07);
-    FUN_00203DE0();
+    bcmRefreshPersonaRowTexts();
     for (i = 0; i < work->personaShown; i++)
     {
         if (i == work->personaList.selected -
@@ -2338,7 +2342,7 @@ void FUN_00203C30(void)
 
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
 // FUN_00203DE0
-void FUN_00203DE0(void)
+void bcmRefreshPersonaRowTexts(void)
 {
     BcmWork* work;
     u32 heroId;
@@ -2539,10 +2543,10 @@ void bcmBuildOperationRows(void)
 #pragma opt_loop_invariants on
 /* Open the Operation (Tactics) member list.
  * Initialises actionList (shown = handlePairCount, total = actionCount), restores the last row with
- * datGetAuxData(0x33) when datGetFlag(0x186), FUN_00204760 builds the row texts, bcmPanel00222fa0 and sound: the
+ * datGetAuxData(0x33) when datGetFlag(0x186), bcmCreateOperationRowTexts builds the row texts, bcmPanelOpenOperationList and sound: the
  * Operation twin of ... */
 // FUN_00204480
-void FUN_00204480(void)
+void bcmCreateOperationList(void)
 {
     BcmWork* work;
     BcmPanelRecordC* rows;
@@ -2614,7 +2618,7 @@ void FUN_00204480(void)
         work->actionList.selected = 0;
         work->actionList.scroll = 0;
     }
-    FUN_00204760();
+    bcmCreateOperationRowTexts();
     for (j = 0; j < work->handlePairCount; j++)
     {
         action = &work->actions[j];
@@ -2651,14 +2655,14 @@ void FUN_00204480(void)
     work->panel.listSelected = work->actionList.selected;
     work->panel.listScroll = work->actionList.scroll;
     work->panel.listTotal = work->actionCount;
-    bcmPanel00222fa0();
+    bcmPanelOpenOperationList();
     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
     work->state = BCM_STATE_OPERATION_LIST;
 }
 
 #pragma opt_loop_invariants off
 
-// W418 negative probe: FUN_00204760 i s16 nd390/876B -> 532/900B (reverted).
+// W418 negative probe: bcmCreateOperationRowTexts i s16 nd390/876B -> 532/900B (reverted).
 /* measured: opt_loop_invariants on keeps the shared base of the two handle stores.
  * opt_dead_assignments off takes nd 21 -> 0: every assignment is live;
  * preserve scheduling of the palette narrowing and description load. */
@@ -2666,7 +2670,7 @@ void FUN_00204480(void)
 #pragma opt_loop_invariants on
 #pragma opt_dead_assignments off
 // FUN_00204760
-void FUN_00204760(void)
+void bcmCreateOperationRowTexts(void)
 {
     BcmWork* work;
     BcmActionEntry* action;
@@ -2768,9 +2772,9 @@ void FUN_00204760(void)
 
 /* Write the tactics chosen in the Operation list back to the party members' AI tactic.
  * For every type-1 action row calls datSetAiTactic(id, value) (and btlTargetSelectionSetTargetByUnitId(unit, selection) when the tactic is
- * 7, 'Assign Target'), then pendingDestroy |= 4 so bcmUpdate runs FUN_00204BE0 once the panel transition ends. */
+ * 7, 'Assign Target'), then pendingDestroy |= 4 so bcmUpdate runs bcmDestroyOperationList once the panel transition ends. */
 // FUN_00204AF0
-void FUN_00204AF0(void)
+void bcmCommitTactics(void)
 {
     BcmWork* work;
     BcmActionEntry* entry;
@@ -2804,7 +2808,7 @@ void FUN_00204AF0(void)
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_00204BE0
-void FUN_00204BE0(void)
+void bcmDestroyOperationList(void)
 {
     BcmWork* work;
     s32 i;
@@ -2822,15 +2826,15 @@ void FUN_00204BE0(void)
     work->flags &= ~BCM_FLAG_OPERATION_LIST;
 }
 #pragma pop
-/* measured: FUN_00204CC0 nd 12 with opt_loop_invariants on (case constants 1/2 held in $a2/$a3), -> 0 with opt_lifetimes on as well */
+/* measured: bcmUpdateOperationListPanel nd 12 with opt_loop_invariants on (case constants 1/2 held in $a2/$a3), -> 0 with opt_lifetimes on as well */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 /* Refresh the on-screen Operation list panel.
- * Asserts flag 0x10, FUN_00205000 (rebuild texts), positions the labels (second label at x 0xf50) and colours the
- * selected row by FUN_00201AF0, then fills panel.records.c rows (type 1 All Members / member rows). */
+ * Asserts flag 0x10, bcmRefreshOperationRowTexts (rebuild texts), positions the labels (second label at x 0xf50) and colours the
+ * selected row by bcmIsInputLocked, then fills panel.records.c rows (type 1 All Members / member rows). */
 // FUN_00204CC0
-void FUN_00204CC0(void)
+void bcmUpdateOperationListPanel(void)
 {
     BcmWork* work;
     BcmPanelRecordC* row;
@@ -2845,13 +2849,13 @@ void FUN_00204CC0(void)
     work = gBcmWork;
     rows = work->panel.records.c;
     K_ASSERT((work->flags & BCM_FLAG_OPERATION_LIST) != 0, 0xd47);
-    FUN_00205000();
+    bcmRefreshOperationRowTexts();
     for (i = 0; i < work->handlePairCount; i++)
     {
         action = &work->actions[i + work->actionList.scroll];
         if (i == work->actionList.selected)
         {
-            if (FUN_00201AF0())
+            if (bcmIsInputLocked())
                 color = 0xffff;
             else
                 color = (s32)0x8080ffff;
@@ -2912,7 +2916,7 @@ void FUN_00204CC0(void)
 #pragma pop
 
 
-/* Removing this loses FUN_00204480 (MATCH nd0 -> MISMATCH nd341) - measured W308. */
+/* Removing this loses bcmCreateOperationList (MATCH nd0 -> MISMATCH nd341) - measured W308. */
 /* measured: opt_loop_invariants on keeps the shared base of the two handle stores.
  * opt_dead_assignments off takes nd 21 -> 0: every assignment is live;
  * preserve scheduling of the palette narrowing and description load. */
@@ -2920,7 +2924,7 @@ void FUN_00204CC0(void)
 #pragma opt_loop_invariants on
 #pragma opt_dead_assignments off
 // FUN_00205000
-void FUN_00205000(void)
+void bcmRefreshOperationRowTexts(void)
 {
     BcmWork* work;
     BcmActionEntry* action;
@@ -3038,7 +3042,7 @@ u32 bcmIsCommandDecided(void)
 }
 
 // FUN_00205410
-void FUN_00205410(void)
+void bcmCancelConfirmedCommand(void)
 {
     BcmWork* work;
     u32 state;
@@ -3049,11 +3053,11 @@ void FUN_00205410(void)
     {
     case BCM_STATE_SKILL_LIST:
         frFontListReleaseWhenFaded(work->rowHandles[4]);
-        FUN_0022C0A0();
+        bcmPanelHideConfirmedSkill();
         break;
     case BCM_STATE_ITEM_LIST:
         frFontListReleaseWhenFaded(work->handle264);
-        FUN_0022C1D0();
+        bcmPanelHideConfirmedItem();
         break;
     default:
         break;
@@ -3097,8 +3101,9 @@ u16 bcmGetSelectedPersonaId(void)
     work = gBcmWork;
     return work->personaRows[work->personaList.selected].id;
 }
+// Provisional name: skill flags2 bit 2 may mean 'selectable from the list' or 'AI-eligible' rather than 'usable in battle' (btlEffect 0x002bde10 reads the same bit for a unit's skill list; BtlSkillData.flags bit 3 already says usable in battle)
 // FUN_002055F0
-u32 FUN_002055F0(u32 id)
+u32 bcmIsSkillUsableInBattle(u32 id)
 {
     BtlSkillData* record;
 
@@ -3133,7 +3138,7 @@ u32 FUN_00205650(s32 id)
 }
 
 // FUN_002056A0
-void FUN_002056A0(void)
+void bcmCheckAttackCommandUsable(void)
 {
     K_ASSERT(gBcmWork != NULL, 0x164);
     if ((gBcmWork->panelFlags & 1) == 0)
@@ -3141,7 +3146,7 @@ void FUN_002056A0(void)
 }
 
 // FUN_00205700
-void FUN_00205700(void)
+void bcmCheckEscapeCommandUsable(void)
 {
     K_ASSERT(gBcmWork != NULL, 0x164);
     if ((gBcmWork->panelFlags & 0x10) == 0)
@@ -3149,7 +3154,7 @@ void FUN_00205700(void)
 }
 
 // FUN_00205760
-void FUN_00205760(void)
+void bcmCheckWaitCommandUsable(void)
 {
     K_ASSERT(gBcmWork != NULL, 0x164);
     if ((gBcmWork->panelFlags & 0x20) == 0)
@@ -3298,25 +3303,25 @@ void bcmCreateTacticsList(void)
     work->panel.overlay.detailLabel = work->detailLabel;
     work->panel.overlay.detailDescription = work->detailDescription;
     work->panel.unk_68f8 = 0;
-    FUN_002254A0();
+    bcmPanelOpenOverlay();
     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
     printf("start command operation ----------+\n");
     work->flags |= BCM_FLAG_TACTICS_LIST;
-    work->unk_001C = 0;
+    work->tacticsSubState = 0;
     work->state = BCM_STATE_TACTICS_LIST;
 }
 #pragma pop
 
 // W418 negative probe: narrowing i to s16 regressed nd545/812B -> nd604/868B (over the 848B window); reverted.
-/* measured: FUN_00205D60 nd 354 -> 16 with opt_loop_invariants on, -> 0 with opt_lifetimes on as well (retail keeps the row index and the colour in separate saved registers) */
+/* measured: bcmReturnToOperationList nd 354 -> 16 with opt_loop_invariants on, -> 0 with opt_lifetimes on as well (retail keeps the row index and the colour in separate saved registers) */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 /* Show the Operation member list again after a tactic was picked.
- * Like FUN_00204CC0 without the text rebuild: repositions/colours the handlePairs labels and fills panel.records.c,
- * then FUN_002255F0 + sound. */
+ * Like bcmUpdateOperationListPanel without the text rebuild: repositions/colours the handlePairs labels and fills panel.records.c,
+ * then bcmPanelCloseOverlay + sound. */
 // FUN_00205D60
-void FUN_00205D60(void)
+void bcmReturnToOperationList(void)
 {
     BcmWork* work;
     BcmPanelRecords* records;
@@ -3336,7 +3341,7 @@ void FUN_00205D60(void)
         action = &work->actions[i + work->actionList.scroll];
         if (work->actionList.selected == i + work->actionList.scroll)
         {
-            if (FUN_00201AF0())
+            if (bcmIsInputLocked())
                 color = 0xffff;
             else
                 color = (s32)0x8080ffff;
@@ -3396,22 +3401,22 @@ void FUN_00205D60(void)
     work->panel.listScroll = work->actionList.scroll;
     work->panel.listTotal = work->actionCount;
     bcmPanelRefreshOperationRows();
-    FUN_002255F0();
+    bcmPanelCloseOverlay();
     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 4);
-    work->unk_001C = 2;
+    work->tacticsSubState = 2;
 }
 #pragma pop
 
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
 // FUN_002060B0
-void FUN_002060B0(void)
+void bcmUpdateTacticsListPanel(void)
 {
     BcmWork* work;
     s32 i;
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    FUN_00206170();
+    bcmRefreshTacticsRowTexts();
     for (i = 0; i < work->tacticsShown; i++)
     {
         BcmPanelOverlayEntry* entry = &work->panel.overlay.entries[i];
@@ -3425,12 +3430,12 @@ void FUN_002060B0(void)
     work->panel.overlay.offset = work->tacticsList.scroll;
     work->panel.overlay.count = work->tacticsShown;
     work->panel.unk_68f8 = 0;
-    FUN_00225670();
+    bcmPanelRefreshOverlay();
 }
 
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
 // FUN_00206170
-void FUN_00206170(void)
+void bcmRefreshTacticsRowTexts(void)
 {
     BcmWork* work;
     s32 destroyIndex;
@@ -3477,7 +3482,7 @@ void FUN_00206170(void)
 
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
 // FUN_00206310
-void FUN_00206310(void)
+void bcmDestroyTacticsList(void)
 {
     BcmWork* work;
     s32 i;
@@ -3498,11 +3503,11 @@ void FUN_00206310(void)
 }
 #pragma opt_loop_invariants on
 /* Apply the tactic highlighted in the tactics list (asks for a target first for 'Assign Target').
- * Reads the tactic id tacticIds[tacticsList.selected]; id 7 ('Assign Target') -> bseRequestSelection(0) and unk_001C
+ * Reads the tactic id tacticIds[tacticsList.selected]; id 7 ('Assign Target') -> bseRequestSelection(0) and tacticsSubState
  * = 1; otherwise stores it as the row's value (type 1) or in every non-locked type-1 row (type 0 = All Members),
  * plays a party voice ... */
 // FUN_002063F0
-void FUN_002063F0(void)
+void bcmConfirmTactic(void)
 {
     BcmWork* work;
     BcmActionEntry* dispatchRow;
@@ -3519,8 +3524,8 @@ void FUN_002063F0(void)
     case AI_TACTIC_ASSIGN_TARGET:
         printf("");
         bseRequestSelection(0);
-        func_002085e0();
-        work->unk_001C = 1;
+        bcmSetPanelFadeOutRequest();
+        work->tacticsSubState = 1;
         break;
     default:
         dispatchRow = &work->actions[work->actionList.selected];
@@ -3548,7 +3553,7 @@ void FUN_002063F0(void)
         case BCM_ROW_MEMBER:
             dispatchRow->value = id;
             dispatchRow->flags |= 1;
-            func_00208860(dispatchRow->id);
+            bcmPlayPartyVoiceForUnit(dispatchRow->id);
             break;
         case BCM_ROW_SUPPORT:
             K_ASSERT(0, 0x104e);
@@ -3556,20 +3561,21 @@ void FUN_002063F0(void)
         default:
             break;
         }
-        FUN_00205D60();
+        bcmReturnToOperationList();
         break;
     }
 }
 
 #pragma opt_loop_invariants off
 
-/* Removing this loses FUN_002065A0 (MATCH nd0 -> MISMATCH nd159) - measured W308. */
+/* Removing this loses bcmConfirmTacticTarget (MATCH nd0 -> MISMATCH nd159) - measured W308. */
 #pragma opt_loop_invariants on
 /* Finish 'Assign Target': store the tactic and the selected target in the tactic row(s).
  * Asserts the selected tactic id is 7 and stores it with selection = selectionResult (the target chosen through bse)
- * in the row (or all non-locked rows) then FUN_00205D60. */
+ * in the row (or all non-locked rows) then bcmReturnToOperationList. */
+// Provisional name: never ran; role rests on the assert that tactic 7 ('Assign Target') is selected and on selectionResult being stored in the rows
 // FUN_002065A0
-void FUN_002065A0(void)
+void bcmConfirmTacticTarget(void)
 {
     BcmWork* work;
     BcmActionEntry* dispatchRow;
@@ -3607,7 +3613,7 @@ void FUN_002065A0(void)
         dispatchRow->value = work->tacticIds[work->tacticsList.selected];
         dispatchRow->selection = work->selectionResult;
         dispatchRow->flags |= 1;
-        func_00208860(dispatchRow->id);
+        bcmPlayPartyVoiceForUnit(dispatchRow->id);
         break;
     case BCM_ROW_SUPPORT:
         K_ASSERT(0, 0x108b);
@@ -3615,7 +3621,7 @@ void FUN_002065A0(void)
     default:
         break;
     }
-    FUN_00205D60();
+    bcmReturnToOperationList();
 }
 #pragma opt_loop_invariants reset
 
@@ -3807,28 +3813,28 @@ void bcmCreateSupportList(void)
     work->panel.overlay.offset = work->targetList.scroll;
     work->panel.overlay.detailLabel = work->detailLabel;
     work->panel.overlay.detailDescription = NULL;
-    FUN_002254A0();
+    bcmPanelOpenOverlay();
     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
-    work->unk_0018 = 0;
+    work->supportSubState = 0;
     work->state = BCM_STATE_SUPPORT_LIST;
 }
 #pragma pop
 
 // FUN_00206E40
-void FUN_00206E40(void)
+void bcmCloseSupportList(void)
 {
     BcmWork* work;
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    FUN_002255F0();
+    bcmPanelCloseOverlay();
     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 4);
-    work->unk_0018 = 9;
+    work->supportSubState = 9;
 }
 
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
 // FUN_00206EB0
-void FUN_00206EB0(void)
+void bcmDestroySupportList(void)
 {
     s32 i;
     BcmWork* work;
@@ -3846,17 +3852,17 @@ void FUN_00206EB0(void)
     work->flags &= ~BCM_FLAG_SUPPORT_LIST;
 }
 
-/* Removing this loses FUN_002063F0 (MATCH nd0 -> MISMATCH nd128) - measured W308. */
+/* Removing this loses bcmConfirmTactic (MATCH nd0 -> MISMATCH nd128) - measured W308. */
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
 // FUN_00206F70
-void FUN_00206F70(void)
+void bcmUpdateSupportListPanel(void)
 {
     BcmWork* p;
     s32 i;
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     p = gBcmWork;
-    FUN_00207010();
+    bcmRefreshSupportRowTexts();
     for (i = 0; i < p->panel.overlay.count; i++)
     {
         FrFontLineLayout** label = &p->overlayActionLabels[i];
@@ -3866,11 +3872,11 @@ void FUN_00206F70(void)
     }
     p->panel.overlay.selected = p->targetList.selected;
     p->panel.overlay.offset = 0;
-    FUN_00225670();
+    bcmPanelRefreshOverlay();
 }
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
 // FUN_00207010
-void FUN_00207010(void)
+void bcmRefreshSupportRowTexts(void)
 {
     s32 alpha;
     BcmWork* work;
@@ -3961,7 +3967,7 @@ void FUN_00207010(void)
  * 0x4000), Request Help -> btlSoundArmRecordRequest messages (0xbc/0xbd...), Oracle -> messages; stores the choice with
  * datSetAuxData. */
 // FUN_00207340
-void FUN_00207340(void)
+void bcmConfirmSupportCommand(void)
 {
     BcmWork* work;
     s32* typeEntry;
@@ -3975,7 +3981,7 @@ void FUN_00207340(void)
         if (work->flags & BCM_FLAG_ANALYZE_MESSAGE)
         {
             btlSoundStopRecord();
-            nmMesWindowOpenCurrent(func_0021c720());
+            nmMesWindowOpenCurrent(bpResGetSupportMessage());
             switch (bpMiscGetSupportKind())
             {
             case 0:
@@ -3999,12 +4005,12 @@ void FUN_00207340(void)
                 K_ASSERT(0, 0x1246);
                 break;
             }
-            work->unk_0018 = 3;
+            work->supportSubState = 3;
         }
         else
         {
             bseRequestSelection(1);
-            work->unk_0018 = 1;
+            work->supportSubState = 1;
         }
         break;
     case BCM_SUPPORT_REQUEST_HELP:
@@ -4028,12 +4034,12 @@ void FUN_00207340(void)
                 K_ASSERT(0, 0x126e);
                 break;
             }
-            FUN_00206E40();
+            bcmCloseSupportList();
         }
         else if (work->flags & 0x10000)
         {
             btlSoundStopRecord();
-            nmMesWindowOpenCurrent(func_0021c720());
+            nmMesWindowOpenCurrent(bpResGetSupportMessage());
             switch (bpMiscGetSupportKind())
             {
             case 0:
@@ -4048,14 +4054,14 @@ void FUN_00207340(void)
                 K_ASSERT(0, 0x1288);
                 break;
             }
-            work->unk_0018 = 5;
+            work->supportSubState = 5;
         }
         else
         {
             btlSoundStopRecord();
             btlSoundArmRecordRequest(0x20, 0xb8);
             work->flags |= 0x10000;
-            FUN_00206E40();
+            bcmCloseSupportList();
         }
         break;
     case BCM_SUPPORT_ROW_2:
@@ -4063,12 +4069,12 @@ void FUN_00207340(void)
         {
             btlSoundStopRecord();
             btlSoundArmRecordRequest(0x20, 0xb0);
-            FUN_00206E40();
+            bcmCloseSupportList();
         }
         else if (work->flags & 0x8000)
         {
             btlSoundStopRecord();
-            nmMesWindowOpenCurrent(func_0021c720());
+            nmMesWindowOpenCurrent(bpResGetSupportMessage());
             switch (bpMiscGetSupportKind())
             {
             case 1:
@@ -4080,14 +4086,14 @@ void FUN_00207340(void)
                 K_ASSERT(0, 0x12b3);
                 break;
             }
-            work->unk_0018 = 7;
+            work->supportSubState = 7;
         }
         else
         {
             btlSoundStopRecord();
             btlSoundArmRecordRequest(0x20, 0xaf);
             work->flags |= 0x8000;
-            FUN_00206E40();
+            bcmCloseSupportList();
         }
         break;
     }
@@ -4095,7 +4101,7 @@ void FUN_00207340(void)
 }
 
 // FUN_002078A0
-void FUN_002078A0(void)
+void bcmStartFusionSpellMessage(void)
 {
     u16* values;
     BcmWork* work;
@@ -4104,7 +4110,7 @@ void FUN_002078A0(void)
     work = gBcmWork;
     values = (u16*)datCalcGetAvailableFusionSpell();
     K_ASSERT(values != NULL, 0x12d0);
-    func_00249420(values[0], values[1], values[2]);
+    bpeStartFusionSpellMessage(values[0], values[1], values[2]);
     work->state = BCM_STATE_FUSION_SPELL_MESSAGE;
 }
 
@@ -4119,7 +4125,7 @@ u32 bcmIsItemUsable(u32 id)
  * Retail masks each argument separately at 00207970 and 002079A0 (nd 0 with CSE off). */
 #pragma opt_common_subs off
 // FUN_00207960
-u32 FUN_00207960(u32 id)
+u32 bcmGetSkillIconIndex(u32 id)
 {
     u32 status;
     u32 valid;
@@ -4273,6 +4279,9 @@ void bcmEnableOperationCommand(void)
     work->panelFlags &= ~0x40u;
 }
 
+/* Start the Tactics tutorial of the current Tartarus tutorial fight: the encounter id
+ * (BTLENCOUNT_TARTARUS_TUTORIAL_1..4) selects tutorial mode 0..3 for bpTutStart, the party panels are slid out
+ * (bppMainHideForCommand) and the menu state becomes 10 (tutorial running: bcmUpdate waits for bpTutIsActive). */
 // FUN_00207e20
 void bcmStartTacticsTutorial(void)
 {
@@ -4300,8 +4309,8 @@ void bcmStartTacticsTutorial(void)
         K_ASSERT(0, 0x1365);
         break;
     }
-    func_002518b0(mode);
-    bppMain0020fc40();
+    bpTutStart(mode);
+    bppMainHideForCommand();
     work->state = BCM_STATE_TACTICS_TUTORIAL;
 }
 
@@ -4313,12 +4322,12 @@ void bcmStartBasicTutorial(void)
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
     bpTutaStart();
-    bppMain0020fc40();
+    bppMainHideForCommand();
     work->state = BCM_STATE_BASIC_TUTORIAL;
 }
 
 // FUN_00207F70
-u32 func_00207f70(void)
+u32 bcmIsAllOutAttackRequested(void)
 {
     BcmWork* work;
 
@@ -4328,7 +4337,7 @@ u32 func_00207f70(void)
 }
 
 // FUN_00207FC0
-u32 func_00207fc0(void)
+u32 bcmIsWaitRequested(void)
 {
     BcmWork* work;
 
@@ -4338,17 +4347,20 @@ u32 func_00207fc0(void)
 }
 
 // FUN_00208010
-u32 bcmIsCurrentUnitTutorialPending(void)
+u32 bcmIsFusionSpellMessagePending(void)
 {
     void* unit;
 
     unit = datCalcGetAvailableFusionSpell();
     if (unit != NULL) {
-        return func_00249650(*(u16*)unit);
+        return bpeIsFusionSpellMessagePending(*(u16*)unit);
     }
     return 0;
 }
 
+/* True when the current encounter is one of the four Tartarus tutorial fights and its 'seen' flag
+ * (FLG_BATTLE_TUTORIAL_1..4_SEEN) is still clear.
+ * bcmBeginCommandInput stores the result as bit 2 of tutorialFlags. */
 // FUN_00208050
 u32 bcmIsTacticsTutorialPending(void)
 {
@@ -4380,17 +4392,21 @@ u32 bcmIsTacticsTutorialPending(void)
     return 0;
 }
 
+/* True when the basic battle tutorial may open: party member 3 (9 in The Answer) is in the party
+ * (bpMiscHasPartyMember), flag 0xdf is clear (The Journey), FLG_BATTLE_TUTORIAL_BASIC_SEEN is clear, the battle is
+ * not flagged 0x200000 and Aigis (Shinjiro/Metis in The Answer) has none of the listed ailments.
+ * bcmBeginCommandInput stores the result as bit 4 of tutorialFlags. */
 // FUN_00208130
 u32 bcmCanStartBasicTutorial(void)
 {
     u64 status;
 
     if (datGetScenarioMode() == 0) {
-        if (bpMisc001ff7f0(3) == 0) {
+        if (bpMiscHasPartyMember(3) == 0) {
             return 0;
         }
     } else {
-        if (bpMisc001ff7f0(9) == 0) {
+        if (bpMiscHasPartyMember(9) == 0) {
             return 0;
         }
     }
@@ -4452,6 +4468,10 @@ void bcmDestroyOwnedResourceImpl(void)
     work->flags &= ~BCM_FLAG_OWNED_RESOURCE;
 }
 
+/* Close the open list when its panel transition ends: states 1 and 2 (skill, item list) also queue the list's
+ * teardown in pendingDestroy (bit 1 / 2), states 3 and 4 (persona, operation list) only close the panel; sound 4 and
+ * state 0 (the wheel).
+ * Any other state asserts. */
 // FUN_00208460
 void bcmFinishPanelTransition(void)
 {
@@ -4521,8 +4541,9 @@ void bcmInitCommandPanelEntries(BcmCommandPanel* panel)
     panel->entries[6].unk_03 = 5;
 }
 
+// Provisional name: 'Request' vs 'Hold' is wording only: bcmUpdate ORs bits 0x08000000 and 0x10000000 identically (panelFadeFrame counts down while either is set); they differ only in who sets them (this one: order-view suspend and the Assign Target selection)
 // FUN_002085E0
-void func_002085e0(void)
+void bcmSetPanelFadeOutRequest(void)
 {
     BcmWork* work;
 
@@ -4531,8 +4552,9 @@ void func_002085e0(void)
     work->flags |= BCM_FLAG_PANEL_FADE_OUT_REQUEST;
 }
 
+// Provisional name: same as bcmSetPanelFadeOutRequest: 'Request' vs 'Hold' split of the two fade-out bits is wording
 // FUN_00208630
-void func_00208630(void)
+void bcmClearPanelFadeOutRequest(void)
 {
     BcmWork* work;
 
@@ -4541,8 +4563,9 @@ void func_00208630(void)
     work->flags &= ~BCM_FLAG_PANEL_FADE_OUT_REQUEST;
 }
 
+// Provisional name: 'Hold' vs 'Request': bcmUpdate counts both bits the same; this bit is set by the battle target selection and the Analyze flows
 // FUN_00208680
-void func_00208680(void)
+void bcmSetPanelFadeOutHold(void)
 {
     BcmWork* work;
 
@@ -4551,8 +4574,9 @@ void func_00208680(void)
     work->flags |= BCM_FLAG_PANEL_FADE_OUT_HOLD;
 }
 
+// Provisional name: same as bcmSetPanelFadeOutHold
 // FUN_002086D0
-void func_002086d0(void)
+void bcmClearPanelFadeOutHold(void)
 {
     BcmWork* work;
 
@@ -4574,6 +4598,8 @@ u32 bcmIsCommandInputReady(void)
     return 0;
 }
 
+/* Collect the party ids of the type-1 rows of the action list (the party members the Tactics list shows) and play the
+ * confirmation voice of one chosen at random through bcmPlayPartyVoiceForUnit. */
 /* Removing the schedule pragma below loses FUN_00208790 (MATCH nd0 -> MISMATCH nd117) - measured W161. */
 // FUN_00208790
 #pragma push
@@ -4602,15 +4628,16 @@ void bcmPlayRandomPartyVoice(void)
         }
         i++;
     }
-    func_00208860((u16)ids[RpRandom() % count]);
+    bcmPlayPartyVoiceForUnit((u16)ids[RpRandom() % count]);
 }
 #pragma pop
 
 /* Play the confirmation voice line of a party member.
  * Returns when the unit has a status of mask 0x80371 (datGetBadStatusNoDown), else per party id plays voice
  * func_002ddba0(id) choosing between two voice ids by btlSupportIsCharEventFlagSet. */
+// Provisional name: 0x002ddba0 plays a voice id on channel 4 (checked) but whether these are tactic-confirmation lines is read from the callers only
 // FUN_00208860
-void func_00208860(u32 unitId)
+void bcmPlayPartyVoiceForUnit(u32 unitId)
 {
     u32 status;
     u32 id;

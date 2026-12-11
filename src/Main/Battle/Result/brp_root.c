@@ -48,8 +48,9 @@ extern void brLvpnlEnableDrawing(void);
 
 
 
+// Provisional name: never ran; shuts down the level panel, brp resources, brRes, brpPersona and brpParam and destroys the grow and grow-draw tasks; 'persona grow' = the display after a Velvet Room fusion
 // FUN_00275520
-void func_00275520(void)
+void brpRootDestroy(void)
 {
     BrpRootWork *work;
     OP_MATCH_ASSERT(gBrpRootWork != NULL, 0x46);
@@ -57,7 +58,7 @@ void func_00275520(void)
     brpPersonaClearStateBit2();
     brpSeqShutdown();
     brResShutdown();
-    func_00275a80();
+    brLvpnlShutdown();
     brpPersonaShutdown();
     brpParamShutdown();
     kwlnTaskDestroyWithHierarchy(work->growTask);
@@ -66,16 +67,17 @@ void func_00275520(void)
     gBrpRootWork = NULL;
 }
 
+// Provisional name: never ran; creates the level panel, runs brpSeqStart, creates the param panel and plays EVE_530.ADX; 'persona grow' driver reading
 // FUN_002755d0
-void func_002755d0(const BrpSeqParam *param)
+void brpRootStart(const BrpSeqParam *param)
 {
     BrpRootWork *work;
     OP_MATCH_ASSERT(gBrpRootWork != NULL, 0x46);
     work = gBrpRootWork;
-    func_00275a90();
-    func_00277070();
+    brLvpnlCreate();
+    brpParamReleaseTexts();
     brpSeqStart(param);
-    func_00276d90();
+    brpParamCreate();
     H_Snd_PlayFile(3, "SOUND2\\EVENT\\EVE_530.ADX");
     work->flags |= 2;
     work->flags |= 1;
@@ -119,28 +121,17 @@ void* brpRootUpdatePersonaGrowDrawTask(KwlnTask* task)
     return KWLNTASK_CONTINUE;
 }
 
-typedef struct
-{
-    u32 offset;
-    u32 size;
-} BrpResourceEntry;
-
-typedef struct
-{
-    u8 unk0[4];
-    u16 count;
-    u16 pad6;
-    BrpResourceEntry entries[3];
-} BrpResourceHeader;
-
+/* Validate a persona-grow resource pack (count must be 3) and hand its entries to the result resource module: entry 0
+ * is copied (brResCopyData), entries 1 and 2 are the two icon textures (brResSetIconTexture slot 0 / 1). */
+// Provisional name: hands the three entries of a resource pack to brResCopyData / brResSetIconTexture; 'persona grow' driver reading; ran in vfuse/vspec only
 // FUN_002757e0
-void func_002757e0(void *resource)
+void brpRootLoadResources(BrpResourceHeader* resource)
 {
     BrpResourceHeader *header;
     u8 *data;
     s32 i;
     header = resource;
-    data = resource;
+    data = (u8*)resource;
     OP_MATCH_ASSERT(header->count == 3, 0xc9);
     for (i = 0; i < 3; i++)
     {
@@ -150,25 +141,29 @@ void func_002757e0(void *resource)
         {
             BrpResourceEntry *entry = header->entries;
             entry += i;
-            brRes00234710(data + entry->offset, entry->size);
+            brResCopyData(data + entry->offset, entry->size);
             break;
         }
         case 1:
         {
-            brRes00234690(0, data + header->entries[i].offset);
+            brResSetIconTexture(0, data + header->entries[i].offset);
             break;
         }
         case 2:
         {
-            brRes00234690(1, data + header->entries[i].offset);
+            brResSetIconTexture(1, data + header->entries[i].offset);
             break;
         }
         }
     }
 }
 
+/* Set up the persona-grow display for persona `arg1` under task `arg0`: open the persona model, add the persona's
+ * skills to the skill list, show the next unknown skill and the level it unlocks at, set the five stats (value,
+ * number, gain 0) and build the parameter panel. */
+// Provisional name: opens the persona display for a persona id (model, skill texts, next unlockable skill, five stats); ran in vfuse/vspec only
 // FUN_002758e0
-void func_002758e0(struct KwlnTask *arg0, u16 arg1)
+void brpRootSetupPersonaDisplay(struct KwlnTask *arg0, u16 arg1)
 {
     u16 skills[14];
     s32 count;
@@ -181,12 +176,12 @@ void func_002758e0(struct KwlnTask *arg0, u16 arg1)
     count = (s32)datPersonaCountValidSkills(persona);
     personaSkills = datPersonaGetSkills(persona);
     for (i = 0; i < count; i++)
-        func_002791b0(personaSkills[i]);
-    func_001fb1f0(persona, skills, &count);
-    if (func_001fc230(persona) != 0)
+        brpParamAddSkillText(personaSkills[i]);
+    brDataGetUpcomingSkills(persona, skills, &count);
+    if (brDataHasUpcomingSkill(persona) != 0)
     {
-        func_00279330(skills[0]);
-        brpParamSetUnlockedSkillLevel(func_001fc3c0(persona));
+        brpParamSetLabel(skills[0]);
+        brpParamSetUnlockedSkillLevel(brDataGetNextSkillLevel(persona));
     }
     if (count > 1)
         brpParamSetUnlockedSkillIndex((u32)(count - 1));
@@ -203,7 +198,7 @@ void func_002758e0(struct KwlnTask *arg0, u16 arg1)
             brpParamSetStatGain(statIndex, 0);
         }
     }
-    func_00276d90();
+    brpParamCreate();
 }
 
 

@@ -33,12 +33,12 @@ void bpDialogShutdown(void);
 void bpDialogOpen(u32 titleId, u32 yesId, u32 noId);
 void bpDialogClose(void);
 u32 bpDialogIsAnswered(void);
-u32 bpDialog0025c1e0(void);
+u32 bpDialogGetSelection(void);
 void bpDialogUpdate(void);
 void bpDialogDraw(void);
-void FUN_0025cd30(void);
-void FUN_0025cdb0(FrFontLineLayout* node, f32 x, f32 y);
-void FUN_0025ce30(f32 x, f32 y, FrFontLineLayout* node);
-s32 FUN_0025ceb0(FrFontLineLayout* node);
+void bpDialogReleaseTexts(void);
+void bpDialogSetLinePosition(FrFontLineLayout* node, f32 x, f32 y);
+void bpDialogSetLineCenter(f32 x, f32 y, FrFontLineLayout* node);
+s32 bpDialogCountTitleRows(FrFontLineLayout* node);
 
 #endif

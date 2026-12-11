@@ -39,13 +39,13 @@ void brHeroShutdown(void)
     sBrHero = NULL;
 }
 
-/* measured: brHero00262790 nd 48 -> 0 with opt_dead_assignments off.
+/* measured: brHeroCreate nd 48 -> 0 with opt_dead_assignments off.
  * Every staged value is a live formatter input. The pragma preserves
  * the retail order: glyph base and array capacity, then the health load. */
 #pragma push
 #pragma opt_dead_assignments off
 // FUN_00262790
-void brHero00262790(void)
+void brHeroCreate(void)
 {
     BrHeroWork* work;
     void* value;
@@ -63,8 +63,8 @@ void brHero00262790(void)
 
     K_ASSERT(sBrHero != NULL, 0x53);
     work = sBrHero;
-    text0 = brRes00233d70(0);
-    text1 = brRes00233d70(1);
+    text0 = brResGetPanelTexture(0);
+    text1 = brResGetPanelTexture(1);
     level = datGetLevel(PC_HERO) & 0xff;
     datGetExp(PC_HERO);
     status = datGetBadStatusNoDown(PC_HERO);
@@ -116,7 +116,7 @@ void brHero00262790(void)
     color[3] = 0xff;
     for (i = 0; i < 2; i++)
     {
-        func_0021eb80(&work->scrollPanels[i], rect);
+        bpTexSetQuadUvRect(&work->scrollPanels[i], rect);
         bpTexSetQuadDepth(&work->scrollPanels[i], 0);
         bpTexSetQuadColor(&work->scrollPanels[i], color);
     }
@@ -124,7 +124,7 @@ void brHero00262790(void)
     rect[1] = 0.0f;
     rect[2] = 1.0f;
     rect[3] = 1.0f;
-    func_0021eb80(&work->detailBackdrop, rect);
+    bpTexSetQuadUvRect(&work->detailBackdrop, rect);
     bpTexSetQuadDepth(&work->detailBackdrop, 0);
     bpTexSetQuadColor(&work->detailBackdrop, color);
 
@@ -150,7 +150,7 @@ void brHero00262790(void)
     color[2] = 0xff;
     color[3] = 0xff;
     bpTexSetQuadDepth(&work->hpBar, 0);
-    func_0021eae0(&work->hpBar, rect);
+    bpTexSetQuadUvCorners(&work->hpBar, rect);
     bpTexSetQuadColor(&work->hpBar, color);
     {
         BrHeroQuad* spGlyphs = work->spDigits;
@@ -173,7 +173,7 @@ void brHero00262790(void)
     color[2] = 0xff;
     color[3] = 0xff;
     bpTexSetQuadDepth(&work->spBar, 0);
-    func_0021eae0(&work->spBar, rect);
+    bpTexSetQuadUvCorners(&work->spBar, rect);
     bpTexSetQuadColor(&work->spBar, color);
 
     rect[0] = 0.0f;
@@ -184,7 +184,7 @@ void brHero00262790(void)
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = 0xff;
-    func_0021eb80(&work->portraitBackdrop, rect);
+    bpTexSetQuadUvRect(&work->portraitBackdrop, rect);
     bpTexSetQuadDepth(&work->portraitBackdrop, 0);
     bpTexSetQuadColor(&work->portraitBackdrop, color);
     value = brHeroGetPortraitFrame(work->condition);
@@ -229,7 +229,7 @@ void brHero00262790(void)
     frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     tailValue = bpTexGetFrame(text1, 0x11);
     bpTexSetQuadFrame(&work->expLabel, tailValue);
-    func_0021e380(&work->expBar, tailValue, 1);
+    bpTexSetQuadFrameMode(&work->expBar, tailValue, 1);
     bpTexSetQuadFrame(&work->expIcon, bpTexGetFrame(text1, 0x22));
     bpIFontSetNumber(&work->expDigits[0], 5, work->experience, 2);
 
@@ -251,9 +251,9 @@ void brHeroRelease(void)
 }
 
 /* Per-flip update of the hero panel.
- * per-flip scroll/fade of the hero panel and number layout (bpIFont00238dc0/Right). */
+ * per-flip scroll/fade of the hero panel and number layout (bpIFontLayoutNumberCentered/Right). */
 // FUN_00263170
-void brHero00263170(void)
+void brHeroUpdate(void)
 {
     f32 scroll;
     const BpTexFrameData* frame;
@@ -282,8 +282,8 @@ void brHero00263170(void)
         work->scrollFrame = 0;
     }
 
-    commandAtlas = brRes00233d70(0);
-    statAtlas = brRes00233d70(1);
+    commandAtlas = brResGetPanelTexture(0);
+    statAtlas = brResGetPanelTexture(1);
 
     frame = bpTexGetFrame(commandAtlas, 0x16);
     rect[0] = 21.0f;
@@ -410,7 +410,7 @@ void brHero00263170(void)
     rect[3] = (f32)frame->height;
     bpTexSetQuadRect(&work->rankBadges[2], rect);
 
-    scrollRaster = brRes00233df0(1);
+    scrollRaster = brResGetPanelRaster(1);
     width4 = scrollRaster->width * 4;
     offset = (f32)width4 + 30.0f;
     scroll = ((f32)work->scrollFrame / 1050.0f) * -offset;
@@ -440,13 +440,13 @@ void brHero00263170(void)
     bpTexSetQuadRect(&work->statistics, rect);
     rect[0] = 118.0f;
     rect[1] = 218.0f;
-    bpIFont00238dc0(&work->levelDigits[0], 2, work->level, 2, rect);
+    bpIFontLayoutNumberCentered(&work->levelDigits[0], 2, work->level, 2, rect);
     rect[0] = 109.0f;
     rect[1] = 236.0f;
-    bpIFont00238bf0(&work->hpDigits[0], 3, work->hp, 2, rect);
+    bpIFontLayoutNumberRight(&work->hpDigits[0], 3, work->hp, 2, rect);
     rect[0] = 168.0f;
     rect[1] = 236.0f;
-    bpIFont00238bf0(&work->maxHpDigits[0], 3, work->maxHp, 2, rect);
+    bpIFontLayoutNumberRight(&work->maxHpDigits[0], 3, work->maxHp, 2, rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
@@ -463,10 +463,10 @@ void brHero00263170(void)
     bpTexSetQuadRect(&work->hpBar, rect);
     rect[0] = 109.0f;
     rect[1] = 252.0f;
-    bpIFont00238bf0(&work->spDigits[0], 3, work->sp, 2, rect);
+    bpIFontLayoutNumberRight(&work->spDigits[0], 3, work->sp, 2, rect);
     rect[0] = 168.0f;
     rect[1] = 252.0f;
-    bpIFont00238bf0(&work->maxSpDigits[0], 3, work->maxSp, 2, rect);
+    bpIFontLayoutNumberRight(&work->maxSpDigits[0], 3, work->maxSp, 2, rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
@@ -482,7 +482,7 @@ void brHero00263170(void)
     rect[3] = (f32)frame->height;
     bpTexSetQuadRect(&work->spBar, rect);
 
-    brRes00233df0(0);
+    brResGetPanelRaster(0);
     rect[0] = 50.0f;
     rect[1] = 0.0f;
     rect[2] = 353.0f;
@@ -519,7 +519,7 @@ void brHero00263170(void)
     bpTexSetQuadRect(&work->expIcon, rect);
     rect[0] = 217.0f;
     rect[1] = 301.0f;
-    bpIFont00238dc0(&work->expDigits[0], 5, work->experience, 2, rect);
+    bpIFontLayoutNumberCentered(&work->expDigits[0], 5, work->experience, 2, rect);
 }
 
 /* measured: brHeroDraw opt_lifetimes on, nd 36 -> 0.
@@ -543,9 +543,9 @@ void brHeroDraw(void)
     work = sBrHero;
     if ((~work->flags & 1) != 0)
         return;
-    commandAtlas = brRes00233d70(0);
-    statAtlas = brRes00233d70(1);
-    backdropAtlas = brRes00233d70(3);
+    commandAtlas = brResGetPanelTexture(0);
+    statAtlas = brResGetPanelTexture(1);
+    backdropAtlas = brResGetPanelTexture(3);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
@@ -617,10 +617,10 @@ void brHeroDraw(void)
     (*setAtlasState)(rwRENDERSTATETEXTURERASTER, raster);
     RwIm2DRenderTriangle(work->rankBadges[2].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->rankBadges[2].vertices, 4, 0, 2, 3);
-    (*setAtlasState)(rwRENDERSTATETEXTURERASTER, brRes00233df0(0));
+    (*setAtlasState)(rwRENDERSTATETEXTURERASTER, brResGetPanelRaster(0));
     RwIm2DRenderTriangle(work->portraitBackdrop.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->portraitBackdrop.vertices, 4, 0, 2, 3);
-    (*setAtlasState)(rwRENDERSTATETEXTURERASTER, brRes00233df0(1));
+    (*setAtlasState)(rwRENDERSTATETEXTURERASTER, brResGetPanelRaster(1));
     for (i = 0; i < 2; i++)
     {
         RwIm2DVertex* vertices = work->scrollPanels[i].vertices;
@@ -637,7 +637,7 @@ void brHeroDraw(void)
     (*setAtlasState)(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(statAtlas, 0)));
     RwIm2DRenderTriangle(work->statistics.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->statistics.vertices, 4, 0, 2, 3);
-    (*setAtlasState)(rwRENDERSTATETEXTURERASTER, func_00239140(2));
+    (*setAtlasState)(rwRENDERSTATETEXTURERASTER, bpIFontGetTexture(2));
     for (i = 0; i < 2; i++)
     {
         RwIm2DVertex* vertices = work->levelDigits[i].vertices;
@@ -645,7 +645,7 @@ void brHeroDraw(void)
         RwIm2DRenderTriangle(vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(vertices, 4, 0, 2, 3);
     }
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_00239140(2));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetTexture(2));
     for (i = 0; i < 3; i++)
     {
         RwIm2DVertex* vertices = work->hpDigits[i].vertices;
@@ -653,7 +653,7 @@ void brHeroDraw(void)
         RwIm2DRenderTriangle(vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(vertices, 4, 0, 2, 3);
     }
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_00239140(2));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetTexture(2));
     for (i = 0; i < 3; i++)
     {
         RwIm2DVertex* vertices = work->maxHpDigits[i].vertices;
@@ -667,7 +667,7 @@ void brHeroDraw(void)
     (*setAtlasState)(rwRENDERSTATETEXTURERASTER, raster);
     RwIm2DRenderTriangle(work->hpBar.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->hpBar.vertices, 4, 0, 2, 3);
-    (*setAtlasState)(rwRENDERSTATETEXTURERASTER, func_00239140(2));
+    (*setAtlasState)(rwRENDERSTATETEXTURERASTER, bpIFontGetTexture(2));
     for (i = 0; i < 3; i++)
     {
         RwIm2DVertex* vertices = work->spDigits[i].vertices;
@@ -675,7 +675,7 @@ void brHeroDraw(void)
         RwIm2DRenderTriangle(vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(vertices, 4, 0, 2, 3);
     }
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_00239140(2));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetTexture(2));
     for (i = 0; i < 3; i++)
     {
         RwIm2DVertex* vertices = work->maxSpDigits[i].vertices;
@@ -701,7 +701,7 @@ void brHeroDraw(void)
     (*setAtlasState)(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(statAtlas, 0x22)));
     RwIm2DRenderTriangle(work->expIcon.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->expIcon.vertices, 4, 0, 2, 3);
-    (*setAtlasState)(rwRENDERSTATETEXTURERASTER, func_00239140(2));
+    (*setAtlasState)(rwRENDERSTATETEXTURERASTER, bpIFontGetTexture(2));
     for (i = 0; i < 5; i++)
     {
         RwIm2DVertex* vertices = work->expDigits[i].vertices;
@@ -728,7 +728,7 @@ void* brHeroGetPortraitFrame(u32 personaId)
     void* texture;
     s32 resource;
 
-    texture = brRes00233d70(1);
+    texture = brResGetPanelTexture(1);
     switch (personaId)
     {
         case 0: resource = 0x0b; break;

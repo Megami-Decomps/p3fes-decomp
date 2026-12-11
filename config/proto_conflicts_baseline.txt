@@ -64,9 +64,11 @@ RwV2dNormalize | 1
 RwV3dTransformPoint | 3
 biMainInit | 1
 bpDialogInit | 1
-bpRoot001fe9b0 | 1
+bpRootShowActionNameBanner | 1
 bpSelectInit | 1
 bpTexSetQuadColor | 1
+bpTexSetQuadRotated | 1
+brDataFindLearnRange | 1
 btlAICommandPickSkillOfElement | 1
 btlActionFindByUnit | 2
 btlCameraAdvanceKeyframes | 1
@@ -109,10 +111,7 @@ frFontSetListRevealStep | 1
 frFontSetListSlot | 1
 func_001720c0 | 1
 func_001a5aa0 | 2
-func_001fb4b0 | 1
-func_0020ac90 | 2
 func_0020cc80 | 1
-func_0021e170 | 1
 func_002d1de0 | 1
 func_003952c0 | 1
 func_0039f350 | 1
@@ -207,6 +206,7 @@ sflCameraRegisterNode | 1
 sflCameraSetCamera | 1
 sflCameraSetPositionPose | 1
 sflCameraSetTargetPose | 1
+sflDataUpdatePanelModel | 2
 sprintf | 2
 strlen | 1
 strncmp | 1

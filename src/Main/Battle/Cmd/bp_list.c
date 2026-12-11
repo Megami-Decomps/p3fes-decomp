@@ -7,14 +7,16 @@
 #include "h_snd.h"
 #include "Main/Battle/Cmd/bp_list.h"
 
-void func_0024a630(BpListWork* state, s32 mode);
+void bpListPlaySound(BpListWork* state, s32 mode);
 
 
  // bp_root.c
 
-/* Per-flip d-pad navigation of a scrolling list (selected / scroll / total).
- * BpListWork update: reads d-pad up/down (0x1000/0x4000 masks, with hold repeat) and moves selected/scroll within
- * total, plays the list sound (func_0024a630). */
+/* Cursor logic shared by the command lists (BpListWork): Down/Up with auto-repeat move `selected` and wrap from the
+ * last row to the first and the reverse, R2 / L2 jump one page, `scroll` is kept so the cursor stays inside the
+ * `shown` rows, the cursor sound is played (bpListPlaySound: 0 down, 1 up, 3 R2, 7 L2, 4 / 5 wrap down / up) and flag
+ * 1 is set when the selection changed; flag 2 is set when the cursor lands on the first or last row and ignores the
+ * d-pad until it is released, so a held direction stops at the list end instead of wrapping. */
 // FUN_0024A260
 #pragma tailcall off
 void bpListUpdate(BpListWork* state)
@@ -54,13 +56,13 @@ void bpListUpdate(BpListWork* state)
                 {
                     state->scroll = scroll + 1;
                 }
-                func_0024a630(state, 0);
+                bpListPlaySound(state, 0);
             }
             else
             {
                 state_p->selected = 0;
                 state_p->scroll = 0;
-                func_0024a630(state_p, 4);
+                bpListPlaySound(state_p, 4);
             }
             if (state->selected == state->total - 1)
             {
@@ -83,13 +85,13 @@ void bpListUpdate(BpListWork* state)
                 {
                     state->scroll = scroll - 1;
                 }
-                func_0024a630(state, 1);
+                bpListPlaySound(state, 1);
             }
             else
             {
                 state_p->selected = count - 1;
                 state->scroll = state->total - state_p->shown;
-                func_0024a630(state_p, 5);
+                bpListPlaySound(state_p, 5);
             }
             if (state->selected == 0)
             {
@@ -119,7 +121,7 @@ void bpListUpdate(BpListWork* state)
                     state_p->selected = selection;
                     state_p->scroll = state->total - state_p->shown;
                 }
-                func_0024a630(state_p, 3);
+                bpListPlaySound(state_p, 3);
                 if (state->selected == state_p->total - 1)
                 {
                     state->flags = state->flags | (2);
@@ -144,7 +146,7 @@ void bpListUpdate(BpListWork* state)
                 state_p->selected = 0;
                 state_p->scroll = 0;
             }
-            func_0024a630(state_p, 7);
+            bpListPlaySound(state_p, 7);
             if (state->selected == 0)
             {
                 state->flags |= 2;
@@ -157,7 +159,7 @@ void bpListUpdate(BpListWork* state)
 /* Play the cursor sound of a list.
  * Plays sounds[mode] through sdkSndStartStream (bank 0/1) when flags & 4. */
 // FUN_0024A630
-void func_0024a630(BpListWork* state, s32 mode)
+void bpListPlaySound(BpListWork* state, s32 mode)
 {
     BpListSound* sound;
 

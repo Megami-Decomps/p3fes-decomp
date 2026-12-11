@@ -35,8 +35,8 @@ void K_FldFrame_SetMoverUpdateMode(KwlnTask* task, s32 mode);
 s32 K_FldFrame_GetMovePointCount(KwlnTask* task);
 
 KwlnTask* K_Encount_FindTaskOfUnit(struct FldUnit* unit);
-f32 func_00269c80(f32 value);
-f32 func_00269ca0(f32 value);
+f32 opTitleSinf(f32 value);
+f32 opTitleCosf(f32 value);
 void FUN_00269a10(void *, void *);
 void MT_Scene_DestroyRes(u16 resTypeId);
 int FUN_00524670(u64, u8 (*)[16], u32);

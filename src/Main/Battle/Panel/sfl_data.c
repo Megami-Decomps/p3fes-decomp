@@ -516,50 +516,58 @@ s32 func_00209d40(const s16* value)
     }
 }
 
+// Provisional name: only a table accessor: the name echoes the tree's own table name sSflCardRankRows, what the rows mean is not read
 // FUN_00209dc0
-const SflCardRank* func_00209dc0(void)
+const SflCardRank* sflDataGetCardRankRows(void)
 {
     return sSflCardRankRows;
 }
 
+// Provisional name: only a table accessor: the name echoes the tree's own table name sSflCardRangesAnswer/Journey, what the rows mean is not read
 // FUN_00209dd0
-const SflCardRange* func_00209dd0(void)
+const SflCardRange* sflDataGetCardRanges(void)
 {
     return datGetScenarioMode() ? sSflCardRangesAnswer : sSflCardRangesJourney;
 }
 
+// Provisional name: only a table accessor: the name echoes the tree's own table name sSflRewardRows, what the rows mean is not read
 // FUN_00209e10
-const SflRewardRow* func_00209e10(void)
+const SflRewardRow* sflDataGetRewardRows(void)
 {
     return sSflRewardRows;
 }
 
+// Provisional name: only a table accessor: the name echoes the tree's own table name sSflBlankRangesAnswer/Journey, what the rows mean is not read
 // FUN_00209e20
-const SflBlankRanges* func_00209e20(void)
+const SflBlankRanges* sflDataGetBlankRanges(void)
 {
     return datGetScenarioMode() ? sSflBlankRangesAnswer : sSflBlankRangesJourney;
 }
 
+// Provisional name: only a table accessor: the name echoes the tree's own table name sSflSpanWeights, what the rows mean is not read
 // FUN_00209e60
-const SflSpanWeights* func_00209e60(void)
+const SflSpanWeights* sflDataGetSpanWeights(void)
 {
     return sSflSpanWeights;
 }
 
+// Provisional name: only a table accessor: the name echoes the tree's own table name sSflActionRows, what the rows mean is not read
 // FUN_00209e70
-const SflActionRow* func_00209e70(void)
+const SflActionRow* sflDataGetActionRows(void)
 {
     return sSflActionRows;
 }
 
+// Provisional name: only a table accessor: the name echoes the tree's own table name sSflShuffleRates, what the rows mean is not read
 // FUN_00209e80
-const SflShuffleRates* func_00209e80(void)
+const SflShuffleRates* sflDataGetShuffleRates(void)
 {
     return sSflShuffleRates;
 }
 
+// Provisional name: only a table accessor: the name echoes the tree's own table name sSflShuffleSpeeds, what the rows mean is not read
 // FUN_00209e90
-const SflShuffleSpeed* func_00209e90(void)
+const SflShuffleSpeed* sflDataGetShuffleSpeeds(void)
 {
     return sSflShuffleSpeeds;
 }
@@ -1217,8 +1225,9 @@ void sflDataSetupQuadPanel(void* work)
     ((PscModel *)panel)->u.w170[3].f20 = 0.63671875f;
 }
 
+// Provisional name: never ran; empty body (only (void)work), registered as a callback by two unit loaders
 // FUN_0020ac80
-void func_0020ac80(void* work)
+void sflDataNoOp(void* work)
 {
     (void)work;
 }
@@ -1227,14 +1236,15 @@ void func_0020ac80(void* work)
 // Reconstructed state interpolation, UV projection, and corner rotation from retail control flow.
 // Remaining excess is retained pending MWCCPS2 register-allocation and scheduling convergence.
 
-/* measured: func_0020ac90 edit instructions 38 -> 0 with opt_loop_invariants on (the 0.5f corner constants leave the loops). */
+/* measured: sflDataUpdatePanelModel edit instructions 38 -> 0 with opt_loop_invariants on (the 0.5f corner constants leave the loops). */
 #pragma push
 #pragma opt_loop_invariants on
 /* Update one animated panel model (phases, tile vertices) of the Shuffle Time scene.
  * per-flip animation of a PscModel panel from elapsed cycles (fast, slow, pulse and bob phases) building its tile
  * vertices with pscModelBuildTileVertices. */
+// Provisional name: 'panel model' = PscModel behind a Shuffle Time card panel; the fast/slow/pulse/bob phases are not named
 // FUN_0020ac90
-void func_0020ac90(PscModel* model)
+void sflDataUpdatePanelModel(PscModel* model)
 {
     s32 mode;
     f32 elapsedCycles;

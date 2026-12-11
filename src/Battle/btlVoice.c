@@ -220,8 +220,8 @@ extern u32 H_Maestro_IsPerEfect1PlayDone(KwlnTask* task);
 extern void H_Maestro_RequestEndPerEfect1(KwlnTask* task);
 extern u32 h_permixefcIsBtlEscEfectHeld(KwlnTask* task);
 extern void h_permixefcReleaseBtlEscEfect(KwlnTask* task);
-/* Old-style on purpose: retail passes the position array (stack.floats3) to FUN_001FF410, which bp_root.c defines with no parameter. */
-extern void FUN_001FF410();
+/* Old-style on purpose: retail passes the position array (stack.floats3) to bpRootSetSelectCursorPosition, which bp_root.c defines with no parameter. */
+extern void bpRootSetSelectCursorPosition();
 extern u32 btlActionShouldMoveToTarget(BtlAction* action);
 extern BtlAction* FUN_0029a1d0();
 extern u32 btlOrderRemoveActionAll(BtlAction* action);
@@ -4078,7 +4078,7 @@ void btlBossVoiceScene1A4Char115Init(BtlAction* unused)
             }
         }
     }
-    bpRoot001fdd40();
+    bpRootRebuildPartyPanels();
     hp = datCalcGetHp(merged->unit->datUnit);
     if (hp == 0) {
         hp = 1;
@@ -4251,7 +4251,7 @@ void btlBossVoiceScene1A4BInit(BtlAction* unused)
             }
         }
     }
-    bpRoot001fdd40();
+    bpRootRebuildPartyPanels();
     hpA = datCalcGetHp(units[0]->datUnit);
     total = hpA + datCalcGetHp(units[1]->datUnit);
     hp = total / 2;
@@ -5088,8 +5088,8 @@ u32 btlBossVoiceScene1A6AttackStep(void* data)
     gBtl->unk_b64w = 0;
     stack.floats3[0] = 405;
     stack.floats3[1] = 347;
-    FUN_001FF3D0();
-    FUN_001FF410(stack.floats3);
+    bpRootShowSelectCursor();
+    bpRootSetSelectCursorPosition(stack.floats3);
     break;
   case 1:
     if (gBtl->voiceTimer < 3.0f) {
@@ -5109,7 +5109,7 @@ u32 btlBossVoiceScene1A6AttackStep(void* data)
   case 2:
     if (((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) || ((gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS) != 0)) {
       gBtl->voiceFadeDuration = 3;
-      FUN_001FF3F0();
+      bpRootHideSelectCursor();
       packet = btlSoundCreateCueQueuePacket(1);
       btlPacketRegister(packet, 1);
     }
@@ -6435,7 +6435,7 @@ void btlBoss1A8SummonSceneAInit(BtlAction* action)
             btlPacketRegister(packet, BTLPACKET_TYPE_0);
         }
     }
-    bpRoot001fdd40();
+    bpRootRebuildPartyPanels();
     packet = btlCreateTimingPacket(0x10);
     packet->waitType = 4;
     packet->parentUID = formPacket->uid;
@@ -6643,7 +6643,7 @@ void btlBoss1A8SummonSceneBInit(BtlAction* action)
             btlPacketRegister(packet, BTLPACKET_TYPE_0);
         }
     }
-    bpRoot001fdd40();
+    bpRootRebuildPartyPanels();
     packet = btlCreateTimingPacket(0x10);
     packet->waitType = 4;
     packet->parentUID = formPacket->uid;
@@ -7673,7 +7673,7 @@ u32 btlBossVoiceScene1ACFormUpdate(BtlAction* action)
     datCalcClearBuff(value,0x10);
     btlUnitUpdateIdleAnimFromStatus(action->unit,6);
     gBtl->bossSlots[1].count = gBtl->bossSlots[1].count + 1;
-    bpRoot001fdd40();
+    bpRootRebuildPartyPanels();
     return 0;
   }
   return 1;

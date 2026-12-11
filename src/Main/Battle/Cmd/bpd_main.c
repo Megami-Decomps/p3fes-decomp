@@ -189,8 +189,9 @@ void bpdDraw(void)
     }
 }
 
+// Provisional name: 'slots' = the ten down-marker quads (atlas 1 frame 0x4c): sets them once the panel archive is loaded; the word 'Load' is the call site's (after the archive finished)
 // FUN_00253410
-void bpd00253410(void)
+void bpdLoadSlots(void)
 {
     BpdPanelWork* work;
     BpdFrameInfo* frame;

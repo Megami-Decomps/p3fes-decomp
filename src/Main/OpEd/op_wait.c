@@ -268,19 +268,19 @@ void opWaitStart(void)
     layout[1] = 0.0f;
     layout[2] = 1.0f;
     layout[3] = 1.0f;
-    func_0021eae0(work->quads[0].vertices, layout);
+    bpTexSetQuadUvCorners(work->quads[0].vertices, layout);
     bpTexSetQuadDepth(work->quads[0].vertices, 0.0f);
     layout[0] = 0.0f;
     layout[1] = 0.0f;
     layout[2] = 1.0f;
     layout[3] = 1.0f;
-    func_0021eae0(work->quads[1].vertices, layout);
+    bpTexSetQuadUvCorners(work->quads[1].vertices, layout);
     bpTexSetQuadDepth(work->quads[1].vertices, 0.0f);
     layout[0] = 0.0f;
     layout[1] = 0.0f;
     layout[2] = 1.0f;
     layout[3] = 1.0f;
-    func_0021eae0(work->quads[2].vertices, layout);
+    bpTexSetQuadUvCorners(work->quads[2].vertices, layout);
     bpTexSetQuadDepth(work->quads[2].vertices, 0.0f);
     layout[0] = 0.0f;
     layout[1] = 0.0f;
@@ -307,7 +307,7 @@ void opWaitStart(void)
         OpWaitPart* part = &work->parts[k];
 
         part->startFrame = order[k] * 100 + 0x3c;
-        func_0021eae0(part->quad.vertices, layout);
+        bpTexSetQuadUvCorners(part->quad.vertices, layout);
         bpTexSetQuadDepth(part->quad.vertices, 0.0f);
     }
     frame = opResGetTitleRaster(0xc);
@@ -317,19 +317,19 @@ void opWaitStart(void)
     layout[1] = 2.0f / (f32)height;
     layout[2] = 640.0f / (f32)width;
     layout[3] = 448.0f / (f32)height;
-    func_0021eb80(work->quads[3].vertices, layout);
+    bpTexSetQuadUvRect(work->quads[3].vertices, layout);
     bpTexSetQuadDepth(work->quads[3].vertices, 0.0f);
     layout[0] = 651.0f / (f32)width;
     layout[1] = 2.0f / (f32)height;
     layout[2] = 232.0f / (f32)width;
     layout[3] = 416.0f / (f32)height;
-    func_0021eb80(work->quads[4].vertices, layout);
+    bpTexSetQuadUvRect(work->quads[4].vertices, layout);
     bpTexSetQuadDepth(work->quads[4].vertices, 0.0f);
     layout[0] = 0.0f;
     layout[1] = 0.0f;
     layout[2] = 1.0f;
     layout[3] = 1.0f;
-    func_0021eb80(work->quads[8].vertices, layout);
+    bpTexSetQuadUvRect(work->quads[8].vertices, layout);
     bpTexSetQuadDepth(work->quads[8].vertices, 0.0f);
     frame = bpTexGetFrame(atlas, 0x13);
     bpTexSetQuadFrame(work->quads[9].vertices, frame);
@@ -737,7 +737,7 @@ void opWaitUpdateQuads(void)
     geometry[1] = geometry[0];
     geometry[2] = 0.3f + (0.5f + inv);
     geometry[3] = geometry[2];
-    func_0021eae0(&work->quads[7], geometry);
+    bpTexSetQuadUvCorners(&work->quads[7], geometry);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
@@ -1103,13 +1103,13 @@ void opWaitMeshWarpVertex(OpTitleMeshArgs* meshArgs)
     dy = y - 100.0f;
     theta = atan2f(dy, dx);
     radius = sqrtf(dx * dx + dy * dy);
-    wave = 20.0f * opTitle00269c80(3.1415927f * (2.0f * (-primaryClock + radius / 1200.0f)));
+    wave = 20.0f * opTitleSinf(3.1415927f * (2.0f * (-primaryClock + radius / 1200.0f)));
     if (wave > 0.0f)
         wave *= -1.0f;
     warpedRadius = radius + wave * (radius / 400.0f);
-    warpAngle = theta + 0.0f * opTitle00269c80(3.1415927f * (2.0f * (-secondaryClock + radius / 640.0f)));
-    transformedX = 100.0f + warpedRadius * opTitle00269ca0(warpAngle);
-    transformedY = 100.0f + warpedRadius * opTitle00269c80(warpAngle);
+    warpAngle = theta + 0.0f * opTitleSinf(3.1415927f * (2.0f * (-secondaryClock + radius / 640.0f)));
+    transformedX = 100.0f + warpedRadius * opTitleCosf(warpAngle);
+    transformedY = 100.0f + warpedRadius * opTitleSinf(warpAngle);
 
     x = 640.0f * meshArgs->u;
     y = 448.0f * meshArgs->v;
@@ -1117,9 +1117,9 @@ void opWaitMeshWarpVertex(OpTitleMeshArgs* meshArgs)
     shimmerDy = y - 100.0f;
     shimmerTheta = atan2f(shimmerDy, shimmerDx);
     shimmerRadius = sqrtf(shimmerDx * shimmerDx + shimmerDy * shimmerDy);
-    opTitle00269c80(shimmerTheta + 3.1415927f * (2.0f * (-shimmerClock + shimmerRadius / 300.0f)));
-    wave2 = opTitle00269c80(3.0f * ((f32)work->counters[9] / 30.0f) - shimmerRadius / 100.0f);
-    wave = opTitle00269c80(3.1415927f * (2.0f * (shimmerRadius / 1200.0f + shimmerTheta / 6.2831855f + 0.2f * wave2)));
+    opTitleSinf(shimmerTheta + 3.1415927f * (2.0f * (-shimmerClock + shimmerRadius / 300.0f)));
+    wave2 = opTitleSinf(3.0f * ((f32)work->counters[9] / 30.0f) - shimmerRadius / 100.0f);
+    wave = opTitleSinf(3.1415927f * (2.0f * (shimmerRadius / 1200.0f + shimmerTheta / 6.2831855f + 0.2f * wave2)));
     opacity = 0.5f + 0.5f * wave;
     opacity = 0.2f + 0.8f * (1.0f - opacity);
 
@@ -1186,13 +1186,13 @@ void opWaitMeshShadeVertex(OpTitleMeshArgs* meshArgs)
     radius = sqrtf(dx * dx + dy * dy);
     /* copy of opWaitMeshWarpVertex's warp; results unused in retail, the calls at 0x002717DC, 0x00271834 and 0x00271840 remain.
      * The dead `if` also splits the frontend flow graph, which keeps the final x below from being propagated into its store. */
-    wave = 20.0f * opTitle00269c80(3.1415927f * (2.0f * (0.05f + (-primaryClock + radius / 1200.0f))));
+    wave = 20.0f * opTitleSinf(3.1415927f * (2.0f * (0.05f + (-primaryClock + radius / 1200.0f))));
     if (wave > 0.0f)
         wave *= -1.0f;
     warpedRadius = radius + wave * (radius / 400.0f);
-    warpAngle = theta + 0.01f * opTitle00269c80(3.1415927f * (2.0f * (-secondaryClock + radius / 640.0f)));
-    transformedX = 100.0f + warpedRadius * opTitle00269ca0(warpAngle);
-    transformedY = 100.0f + warpedRadius * opTitle00269c80(warpAngle);
+    warpAngle = theta + 0.01f * opTitleSinf(3.1415927f * (2.0f * (-secondaryClock + radius / 640.0f)));
+    transformedX = 100.0f + warpedRadius * opTitleCosf(warpAngle);
+    transformedY = 100.0f + warpedRadius * opTitleSinf(warpAngle);
     texU = x / 640.0f;
     texV = y / 448.0f;
     centerX = 0.0f;
@@ -1202,8 +1202,8 @@ void opWaitMeshShadeVertex(OpTitleMeshArgs* meshArgs)
     dx = x - centerX;
     dy = y - centerY;
     radius = sqrtf(dx * dx + dy * dy);
-    wave = opTitle00269c80(3.0f * ((f32)work->counters[9] / 30.0f) - radius / 100.0f);
-    wave = opTitle00269c80(3.1415927f * (2.0f * (radius / 1200.0f + theta / 6.2831855f + 0.2f * wave)));
+    wave = opTitleSinf(3.0f * ((f32)work->counters[9] / 30.0f) - radius / 100.0f);
+    wave = opTitleSinf(3.1415927f * (2.0f * (radius / 1200.0f + theta / 6.2831855f + 0.2f * wave)));
     opacity = 0.8f + 0.2f * wave;
 
     vertex = &meshArgs->mesh->vertices[meshArgs->index];

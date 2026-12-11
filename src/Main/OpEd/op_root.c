@@ -132,16 +132,16 @@ extern KwlnTask* func_00192aa0(void);
 void func_0026a0f0(void);
 u32 opLogoIsRunning(void);
 void opRes00266dc0(void);
-void func_002692d0(void);
+void opTitleSetup(void);
 void opWaitStart(void);
 u32 opWaitIsIntroRunning(void);
 u32 opTitleIsReady(void);
 u32 opWaitIsTimerRunning(void);
 void opWaitSkipIntro(void);
-void opTitle002695b0(void);
+void opTitleSkipIntro(void);
 void opMenuStart(void);
 void opWaitBeginOutro(void);
-void opTitle00269550(void);
+void opTitleStartOutro(void);
 void gmRootSetResult(u32 result);
 u32 opMenuIsIntroPlaying(void);
 void opMenuShowGameList(void);
@@ -244,7 +244,7 @@ void opRootUpdateMode(void)
             if (opResCheckRequestTitle() == 0)
             {
                 opFadeOut();
-                func_002692d0();
+                opTitleSetup();
                 opWaitStart();
                 H_Snd_PlayBgm(0x73, 1);
                 work->idleFrames = 0;
@@ -257,7 +257,7 @@ void opRootUpdateMode(void)
                 if (HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, OPROOT_TITLE_BUTTONS))
                 {
                     opWaitSkipIntro();
-                    opTitle002695b0();
+                    opTitleSkipIntro();
                 }
             }
             else
@@ -282,7 +282,7 @@ void opRootUpdateMode(void)
                 {
                     opMenuStart();
                     opWaitBeginOutro();
-                    opTitle00269550();
+                    opTitleStartOutro();
                     work->selectedItem = 0;
                     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 1);
                     opRootEnterGameSelectMenu();

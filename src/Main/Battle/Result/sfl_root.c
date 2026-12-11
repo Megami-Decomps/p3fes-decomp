@@ -38,10 +38,10 @@
 extern void brPanelDraw(void);
 extern void brpParamDraw(void);
 extern void brLvpnlDraw(void);
-extern void func_00275a80(void);
+extern void brLvpnlShutdown(void);
 extern void brpPersonaShutdown(void);
 extern void brpParamShutdown(void);
-extern void func_00275a90(void);
+extern void brLvpnlCreate(void);
 
 extern void sflPselUpdate(void);
 extern u32 sflCountIsActive(void);
@@ -120,10 +120,11 @@ static const s16 sCardLevels[9] = { 2, 2, 2, 3, 4, 5, 5, 6, 6 };
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 /* Build the card list (ranges, blanks, spans, rewards) for the Shuffle Time of this battle.
- * 535-line setup: reads the card tables (func_00209dd0, blank ranges, span weights, action rows, rank table, reward
+ * 535-line setup: reads the card tables (sflDataGetCardRanges, blank ranges, span weights, action rows, rank table, reward
  * rows) and builds the list of cards of this battle by level range, scenario and flags. */
+// Provisional name: 'CardList' = builds the Shuffle Time card entries from the range/blank/span/action/rank tables by enemy level and scenario (533 lines; tree note: keeps the card ranges whose min..max contain the enemy level)
 // FUN_001f3270
-void func_001f3270(KwlnTask* task)
+void sflRootBuildCardList(KwlnTask* task)
 {
     BrCardWork* work;
     const SflBlankRanges* blankRanges;
@@ -187,11 +188,11 @@ void func_001f3270(KwlnTask* task)
     u16 cardId;
 
     work = task->workData;
-    rewardRows = func_00209e10();
-    blankRanges = func_00209e20();
-    spanWeights = func_00209e60();
-    actionRows = func_00209e70();
-    func_00209dd0();
+    rewardRows = sflDataGetRewardRows();
+    blankRanges = sflDataGetBlankRanges();
+    spanWeights = sflDataGetSpanWeights();
+    actionRows = sflDataGetActionRows();
+    sflDataGetCardRanges();
     candidateCount = 0;
     playerLevel = (s16)(datGetLevel(PC_HERO) & 0xff);
     if (datGetScenarioMode() != 0) {
@@ -255,8 +256,8 @@ void func_001f3270(KwlnTask* task)
     slots[5].weight = 0;
     work->unk_18 = 0;
     encount = &gEncountTbl[work->requestCode];
-    rankTable = func_00209dc0();
-    cardRanges = func_00209dd0();
+    rankTable = sflDataGetCardRankRows();
+    cardRanges = sflDataGetCardRanges();
     resultFlags = 0;
     if (encount->rewardRank == 0) {
         K_Assert("sfl_root.c", 0x4cf);
@@ -661,8 +662,9 @@ void func_001f3270(KwlnTask* task)
 /* Store the card setup parameters of the battle in the Shuffle Time work.
  * Copies BrCardSetupParams into BrCardWork (level, enemyLevel, requestCode, killCount, flags) and counts the hero's
  * personas (datPersonaCountHeroPersonas). */
+// Provisional name: 'SetupParams' = copies BrCardSetupParams (level, enemyLevel, requestCode, killCount, flags) and counts the hero personas
 // FUN_001f4650
-void func_001f4650(KwlnTask *task, const BrCardSetupParams *params)
+void sflRootStoreSetupParams(KwlnTask *task, const BrCardSetupParams *params)
 {
     BrCardWork *work;
     DatPersonaWork *persona;
@@ -697,8 +699,11 @@ void func_001f4650(KwlnTask *task, const BrCardSetupParams *params)
     }
 }
 
+/* Open the message window for the card the player picked: a Persona card (message 2 and a sound when sflCard002561c0,
+ * else the persona name and message 3 when the hero already owns it, 1 for a new one), a Suit card (message 0 with
+ * the suit's name), a Blank card (message 4 and a sound); sets flag 0x40 and state 0x11. */
 // FUN_001f4750
-void func_001f4750(KwlnTask *task)
+void sflRootShowPickedCardMessage(KwlnTask *task)
 {
     BrCardWork *work = task->workData;
     SflCardNode *card = sflCardGetCurrentNode();
@@ -710,7 +715,7 @@ void func_001f4750(KwlnTask *task)
             sdkSndStartStream(HSND_BANK_BATTLE_SE, 15, 6, 11);
         } else {
             nmMesWindowSetCurrentString(0, datPersonaGetRow(card->header.data.card.id));
-            if (func_001f5760(card->header.data.card.id) != 0) {
+            if (sflRootHasHeroPersona(card->header.data.card.id) != 0) {
                 nmMesWindowRequestCurrentMessage(3);
             } else {
                 nmMesWindowRequestCurrentMessage(1);
@@ -740,13 +745,13 @@ void sflRootRequestGroundArchive(KwlnTask *task)
 }
 
 // FUN_001f4910
-u32 func_001f4910(KwlnTask *task)
+u32 sflRootIsCardLoading(KwlnTask *task)
 {
     return ((BrCardWork *)task->workData)->flags & BR_CARD_FLAG_LOADING;
 }
 
 // FUN_001f4930
-void func_001f4930(KwlnTask *task)
+void sflRootBeginCardFadeOut(KwlnTask *task)
 {
     BrCardWork *work = task->workData;
     sflGroundStartBanners();
@@ -754,13 +759,13 @@ void func_001f4930(KwlnTask *task)
 }
 
 // FUN_001f4970
-u32 func_001f4970(KwlnTask *task)
+u32 sflRootIsCardFadeOutPending(KwlnTask *task)
 {
     return ((BrCardWork *)task->workData)->flags & BR_CARD_FLAG_FADING_OUT;
 }
 
 // FUN_001f4990
-u32 func_001f4990(void)
+u32 sflRootIsTutorialPending(void)
 {
     K_ASSERT(gBrCard != NULL, 0xfe);
     if (gBrCard->requestCode != 0x1d4) {
@@ -774,7 +779,7 @@ u32 func_001f4990(void)
 #pragma push
 #pragma opt_lifetimes on
 /* Create the shuffle command (the card shuffle sequence) of Shuffle Time.
- * Reads the shuffle rates and speeds (func_00209e80/Speeds), the hero persona's level and stats and builds the
+ * Reads the shuffle rates and speeds (sflDataGetShuffleRates/Speeds), the hero persona's level and stats and builds the
  * shuffle command buffer with sflScriptConfigureCommandBuffer. */
 // FUN_001f4a00
 void sflRootCreateShuffleCommand(void)
@@ -813,9 +818,9 @@ void sflRootCreateShuffleCommand(void)
 
     K_ASSERT(gBrCard != NULL, 0xfe);
     work = gBrCard;
-    func_00209e10();
-    rates = func_00209e80();
-    speed = func_00209e90();
+    sflDataGetRewardRows();
+    rates = sflDataGetShuffleRates();
+    speed = sflDataGetShuffleSpeeds();
     work->flags |= BR_CARD_FLAG_SHUFFLING;
     persona = datPersonaGetByPcId(PC_HERO);
     datPersonaGetStatWithEquipment(persona, 4);
@@ -973,8 +978,10 @@ void sflRootCreateShuffleCommand(void)
 }
 #pragma pop
 
+/* After the picked card was shown (state 17 or 21): when BrCardWork flag 0x1000 is set show the warning message
+ * (sflRootShowCardWarning), otherwise start the reward display (brRewardStart) and go to state 22. */
 // FUN_001f53a0
-void func_001f53a0(void)
+void sflRootBeginReward(void)
 {
     BrCardWork *work;
     u32 state;
@@ -987,7 +994,7 @@ void func_001f53a0(void)
         case 21:
         case BR_CARD_STATE_CARD_PICKED:
             if ((work->flags & BR_CARD_FLAG_SHORTEN_REAPER) != 0) {
-                func_001f54a0();
+                sflRootShowCardWarning();
                 return;
             }
             state = 24;
@@ -1005,8 +1012,9 @@ void func_001f53a0(void)
     }
 }
 
+// Provisional name: 'Warning': the card behind BrCardWork flag 0x1000 (a pick that ends by shortening the Reaper limit) is not identified; message 0x32 text unread
 // FUN_001f54a0
-void func_001f54a0(void)
+void sflRootShowCardWarning(void)
 {
     BrCardWork *work;
     K_ASSERT(gBrCard != NULL, 0xfe);
@@ -1017,7 +1025,7 @@ void func_001f54a0(void)
 }
 
 // FUN_001f5510
-void func_001f5510(void)
+void sflRootEndShuffle(void)
 {
     BrCardWork* work;
     u16 ids[14];
@@ -1038,7 +1046,7 @@ void func_001f5510(void)
 }
 
 // FUN_001f55e0
-void func_001f55e0(void)
+void sflRootStartCardSelection(void)
 {
     BrCardWork *work;
     K_ASSERT(gBrCard != NULL, 0xfe);
@@ -1060,8 +1068,9 @@ void func_001f5650(void)
     work->state = 25;
 }
 
+// Provisional name: what the 24..28 limit counts (picks) and what happens at the limit (aux data 0x38/0x39 are unnamed)
 // FUN_001f56b0
-void func_001f56b0(void)
+void sflRootAdvancePickCounter(void)
 {
     u32 current = datGetAuxData(0x39);
     u32 limit = datGetAuxData(0x38);
@@ -1076,7 +1085,7 @@ void func_001f56b0(void)
 }
 
 // FUN_001f5760
-u32 func_001f5760(u16 personaId)
+u32 sflRootHasHeroPersona(u16 personaId)
 {
     s32 i;
     s32 count = datPersonaCountHeroPersonas() & 0xffff;
@@ -1093,8 +1102,9 @@ u32 func_001f5760(u16 personaId)
     return i < count;
 }
 
+// Provisional name: 'idle' = no loading (flag 0x80), state 1, base/effect/persona-change archive pending or card activity; sflCardIsReady's meaning is odd
 // FUN_001f5810
-u32 func_001f5810(KwlnTask* task)
+u32 sflRootIsCardSceneIdle(KwlnTask* task)
 {
     BrCardWork* card;
     u32 result;

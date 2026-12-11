@@ -14,7 +14,7 @@
 
 
 
-void bppMain0020f680(void);
+void bppMainDestroyEntries(void);
 
 extern s32 bpMiscCountPartyUnits(void);
 extern u16 datGetPhysicalCondition(s16 pcId);
@@ -63,7 +63,7 @@ void bppMainEnable(void)
 // FUN_0020edc0
 void bppMainShutdown(void)
 {
-    bppMain0020f680();
+    bppMainDestroyEntries();
     gBppMainWork = NULL;
 }
 
@@ -222,8 +222,8 @@ void bppMainDraw(void)
         }
         bppPanelSetPrimaryAnimation(alpha, &entry->panel);
         bppPanelSetSecondaryAnimation(1.0f, &entry->panel);
-        func_0022c8a0(&entry->panel);
-        func_0022df10(&entry->panel);
+        bppPanelUpdateLayout(&entry->panel);
+        bppPanelRenderQuads(&entry->panel);
     }
 }
 
@@ -245,7 +245,7 @@ void bppMainCreateEntries(void)
     for (i = 0; i < count; i++) {
         entry = &work->entries[i];
         entry->flags = 0;
-        entry->pcId = FUN_001FF630(i);
+        entry->pcId = bpMiscGetPartyUnitCharId(i);
         entry->lastHp = 0xffffffff;
         entry->lastSp = 0xffffffff;
         entry->lastBadStatus = 0xffffffff;
@@ -275,7 +275,7 @@ void bppMainCreateEntries(void)
 }
 
 /* Rebuild the party panels and restore the open detail panel.
- * bppMain0020f680 (destroy), bppMainCreateEntries (create), then re-shows the detail of the selected party member if
+ * bppMainDestroyEntries (destroy), bppMainCreateEntries (create), then re-shows the detail of the selected party member if
  * still present. */
 // FUN_0020f570
 void bppMainRebuildEntries(void)
@@ -286,12 +286,12 @@ void bppMainRebuildEntries(void)
 
     K_ASSERT(gBppMainWork != NULL, 0x43);
     work = gBppMainWork;
-    bppMain0020f680();
+    bppMainDestroyEntries();
     bppMainCreateEntries();
     if ((work->flags & 4) != 0) {
         count = bpMiscCountPartyUnits();
         for (i = 0; i < count; i++) {
-            if (work->selectedDatId == (u16)FUN_001FF630(i)) {
+            if (work->selectedDatId == (u16)bpMiscGetPartyUnitCharId(i)) {
                 break;
             }
         }
@@ -305,7 +305,7 @@ void bppMainRebuildEntries(void)
 }
 
 // FUN_0020f680
-void bppMain0020f680(void)
+void bppMainDestroyEntries(void)
 {
     BppMainWork* work;
     s32 i;
@@ -399,42 +399,46 @@ void bppMainDisableActionOverlay(u16 pcId)
 #pragma pop
 
 
+// Provisional name: bit 0x10 of BppMainWork.flags slides the panels out; 'ForCommand' covers three different callers (R1 order view, the two command tutorials, bcmUpdate) and no field trace caught the bit change
 // FUN_0020fc40
-void bppMain0020fc40(void)
+void bppMainHideForCommand(void)
 {
     K_ASSERT(gBppMainWork != NULL, 0x43);
     gBppMainWork->flags |= BPP_MAIN_FLAG_HIDE_FOR_COMMAND;
 }
 
+// Provisional name: 'ForCommand' = flag 0x10 reading: three different callers (R1 order view, the two command tutorials, bcmUpdate) and no field trace caught the bit change
 // FUN_0020fc90
-void bppMain0020fc90(void)
+void bppMainShowForCommand(void)
 {
     K_ASSERT(gBppMainWork != NULL, 0x43);
     gBppMainWork->flags &= ~BPP_MAIN_FLAG_HIDE_FOR_COMMAND;
 }
+// Provisional name: never ran; 'Analyze' reading of flag 0x20 comes from its callers bpRootBeginAnalyze/BeginFullAnalysis
 // FUN_0020fce0
-void bppMain0020fce0(void)
+void bppMainHideForAnalyze(void)
 {
     K_ASSERT(gBppMainWork != NULL, 0x43);
     gBppMainWork->flags |= BPP_MAIN_FLAG_HIDE_FOR_ANALYZE;
 }
 
+// Provisional name: never ran; mirror
 // FUN_0020fd30
-void bppMain0020fd30(void)
+void bppMainShowForAnalyze(void)
 {
     K_ASSERT(gBppMainWork != NULL, 0x43);
     gBppMainWork->flags &= ~BPP_MAIN_FLAG_HIDE_FOR_ANALYZE;
 }
 
 // FUN_0020fd80
-void bppMain0020fd80(void)
+void bppMainHideForAction(void)
 {
     K_ASSERT(gBppMainWork != NULL, 0x43);
     gBppMainWork->flags |= BPP_MAIN_FLAG_HIDE_FOR_ACTION;
 }
 
 // FUN_0020fdd0
-void bppMain0020fdd0(void)
+void bppMainShowForAction(void)
 {
     K_ASSERT(gBppMainWork != NULL, 0x43);
     gBppMainWork->flags &= ~BPP_MAIN_FLAG_HIDE_FOR_ACTION;

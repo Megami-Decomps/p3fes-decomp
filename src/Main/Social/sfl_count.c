@@ -72,8 +72,8 @@ void sflCountStart(void)
         transform[1] = 0.0f / height;
         transform[2] = width / width;
         transform[3] = height / height;
-        func_0021eb80(&work->animatedSlots[i], transform);
-        func_0021eb80(&work->fixedSlots[i], transform);
+        bpTexSetQuadUvRect(&work->animatedSlots[i], transform);
+        bpTexSetQuadUvRect(&work->fixedSlots[i], transform);
     }
     work->lifeFrames = 0;
     work->fadeFrames = 0;

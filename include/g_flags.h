@@ -131,7 +131,7 @@
 #define FLG_CLND_CONDITION_UPDATE_DONE          5126 // idx 160 (1 << 6). the daily physical condition update ran today (clndUpdatePartyConditions)
 #define FLG_HIDE_DATE_HUD                       5127 // idx 160 (1 << 7)
 #define FLG_CLND_ACTION_RUNNING                 5136 // idx 160 (1 << 16). a calendar time action runs (the field root update waits)
-#define FLG_FIELD_SHORTEN_REAPER_LIMIT          5137 // idx 160 (1 << 17). medium: after a battle K_FldEvent_UpdateFldEventTask shortens the Reaper's limit (K_FldUnit_ShortenReaperLimit(task, 2)) and clears it; K_Field_UpdateRootTask clears it at every field load; the Shuffle Time result sets it when the card work's flag 0x1000 is set (sfl_root.c func_001f5510)
+#define FLG_FIELD_SHORTEN_REAPER_LIMIT          5137 // idx 160 (1 << 17). medium: after a battle K_FldEvent_UpdateFldEventTask shortens the Reaper's limit (K_FldUnit_ShortenReaperLimit(task, 2)) and clears it; K_Field_UpdateRootTask clears it at every field load; the Shuffle Time result sets it when the card work's flag 0x1000 is set (sfl_root.c sflRootEndShuffle)
 #define FLG_EVENT_GAMEOVER_CHOICE               5139 // idx 160 (1 << 19). medium: the player's answer on the Game Over screen: "CustomEvent GameOver" (evtCustomEventUpdateGameOverTask) clears it for the first choice and sets it for the second; gmRootUpdate (state 2) restarts the calendar when it is set and the opening when it is clear
 #define FLG_FIELD_ENEMY_SPAWN_OFF               5141 // idx 160 (1 << 21). no random field enemies and no Reaper while set
 #define FLG_CAMP_PORTAL_ITEM_USED               5143 // idx 160 (1 << 23). a portal item (consumable effect 0xe9) was used from the camp: the camp closes and the field runs a script

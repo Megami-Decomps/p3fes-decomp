@@ -147,9 +147,9 @@ void sflCameraActivateNode(s32 id)
     work->flags |= 2;
     switch (node->type) {
     case 1:
-        gcPose0024f090(&node->targetOffsetPose);
+        gcPoseStart(&node->targetOffsetPose);
         gcPose002503f0((GcPoseController*)&node->positionPose, 0, node->posPose);
-        gcPose0024f090(&node->positionPose);
+        gcPoseStart(&node->positionPose);
         break;
     }
 }

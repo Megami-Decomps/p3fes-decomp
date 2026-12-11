@@ -86,8 +86,8 @@ typedef struct BsaWork
 
 typedef char BsaWorkSizeCheck[(sizeof(BsaWork) == 0xa6d0) ? 1 : -1];
 
-void bsaMain0020fe20(BsaWork* work);
-void bsaMain00210d60(BsaWork* work);
+void bsaMainInit(BsaWork* work);
+void bsaMainBeginClose(BsaWork* work);
 void bsaMainUpdate(BsaWork* work);
 void bsaMainDraw(BsaWork* work);
 void bsaMainReleaseVoiceResource(BsaWork* work);

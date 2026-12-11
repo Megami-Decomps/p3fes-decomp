@@ -55,7 +55,7 @@ extern void brLvpnlEnableDrawing(void);
 
 
 // FUN_00276D10
-void func_00276d10(BrpParamWork *work)
+void brpParamInit(BrpParamWork *work)
 {
     work->flags = 0;
     work->unlockedSkillIndex = 0;
@@ -69,15 +69,16 @@ void brpParamShutdown(void)
 {
     OP_MATCH_ASSERT(gBrpParamWork != NULL, 0x61);
     if ((gBrpParamWork->flags & 1) != 0)
-        func_00277070();
+        brpParamReleaseTexts();
     gBrpParamWork = NULL;
 }
 
 /* Create the parameter panel (quads, numbers) and lay it out.
  * Builds the panel from the maestro blob resources (res 1, 8, 10), the entries' number sprites (bpIFontSetNumber) and
- * runs func_002771f0. */
+ * runs brpParamLayout. */
+// Provisional name: 'Param' = the persona parameter panel (stats + skills); builds quads from three maestro blob resources and runs the layout
 // FUN_00276d90
-void func_00276d90(void)
+void brpParamCreate(void)
 {
     BrpParamWork* work;
     MaestroBlobNode* res8;
@@ -92,9 +93,9 @@ void func_00276d90(void)
     res1 = brResGetIcon(1);
     OP_MATCH_ASSERT((~work->flags & 1) != 0, 0x84);
 
-    func_0025f5d0(work->panel15, res8, 0x15);
-    func_0025fc50(work->panel15Alt, res8, 0x15, 1);
-    func_0025f5d0(work->panel17, res8, 0x17);
+    maestroBlobSetQuad(work->panel15, res8, 0x15);
+    maestroBlobSetQuadEdge(work->panel15Alt, res8, 0x15, 1);
+    maestroBlobSetQuad(work->panel17, res8, 0x17);
     bpTexSetQuadFrame(work->texture1, bpTexGetFrame(res1, 1));
     bpTexSetQuadFrame(work->texture0, bpTexGetFrame(res1, 0));
     bpTexSetQuadFrame(work->texture0Alt, bpTexGetFrame(res1, 0));
@@ -102,24 +103,24 @@ void func_00276d90(void)
     for (i = 0; i < 5; i++)
     {
         BrpParamEntry* entry = &work->entries[i];
-        func_0025f5d0(entry->panel14, res10, 0x14);
-        func_0025fc50(entry->panel14Alt, res10, 0x14, 1);
-        func_0025f5d0(entry->panel15, res10, 0x15);
+        maestroBlobSetQuad(entry->panel14, res10, 0x14);
+        maestroBlobSetQuadEdge(entry->panel14Alt, res10, 0x14, 1);
+        maestroBlobSetQuad(entry->panel15, res10, 0x15);
         bpIFontSetNumber(entry->draw, 2, entry->statNumber, 2);
-        func_0025f5d0(entry->panel18, res10, 0x18);
-        func_0025f5d0(entry->panel1b, res10, 0x1b);
+        maestroBlobSetQuad(entry->panel18, res10, 0x18);
+        maestroBlobSetQuad(entry->panel1b, res10, 0x1b);
     }
 
     for (i = 0; i < 8; i++)
-        func_0025f5d0(work->list12[i].quad, res8, 0x12);
-    func_0025f5d0(work->panel13, res8, 0x13);
+        maestroBlobSetQuad(work->list12[i].quad, res8, 0x12);
+    maestroBlobSetQuad(work->panel13, res8, 0x13);
     for (i = 0; i < 7; i++)
-        func_0025f5d0(work->list14[i], res8, 0x14);
+        maestroBlobSetQuad(work->list14[i], res8, 0x14);
 
     bpIFontSetNumber(work->draw, 2, work->unlockedSkillLevel, 2);
     work->state = 0;
     work->frame = 0;
-    func_002771f0();
+    brpParamLayout();
     work->flags &= ~0x40u;
     work->flags |= 1;
 }
@@ -129,21 +130,22 @@ void func_00276d90(void)
 
 
 
+// Provisional name: same 'Param' reading; releases the skill texts and the label
 // FUN_00277070
-void func_00277070(void)
+void brpParamReleaseTexts(void)
 {
     BrpParamWork* work;
     OP_MATCH_ASSERT(gBrpParamWork != NULL, 0x61);
     work = (BrpParamWork*)gBrpParamWork;
     if (work->fontCount != 0)
-        func_00279120();
+        brpParamReleaseSkillTexts();
     if ((work->flags & 2) != 0)
-        func_002792c0();
+        brpParamReleaseLabel();
     work->flags &= ~1u;
 }
 
 /* Per-flip update of the parameter (stat bars) panel.
- * When flags & 1 advances the panel animation and runs the layout func_002771f0. */
+ * When flags & 1 advances the panel animation and runs the layout brpParamLayout. */
 // FUN_002770f0
 void brpParamUpdate(void)
 {
@@ -173,22 +175,23 @@ void brpParamUpdate(void)
         else
             work->flags &= ~0x10u;
     }
-    func_002771f0();
+    brpParamLayout();
 }
 
-/* Blend of one colour channel between its two end values. Retail inlines it four times in func_002771f0: the label colour fades from
+/* Blend of one colour channel between its two end values. Retail inlines it four times in brpParamLayout: the label colour fades from
  * (199, 185, 255, 255) to (254, 255, 160, 255), and the alpha channel keeps its unfolded `t * 0.0f` delta, which only an inline parameter leaves. */
 static inline u8 brpParamLerpByte(f32 from, f32 to, f32 t)
 {
     return (u8)(from + (to - from) * t);
 }
 
-/* measured: func_002771f0 fnalign edit instructions 82 -> 0 with opt_lifetimes (the loop counters and the fade variables share registers). */
+/* measured: brpParamLayout fnalign edit instructions 82 -> 0 with opt_lifetimes (the loop counters and the fade variables share registers). */
 #pragma push
 #pragma opt_lifetimes on
 /* Draws the result parameter panel: the stat list, the label fade, the entry bars and the cursor. */
+// Provisional name: 'Param' reading; per-flip layout of list items and the five stat entries; the 294-line body also writes quads (layout pass)
 // FUN_002771F0
-void func_002771f0(void)
+void brpParamLayout(void)
 {
     BrpParamWork* work;
     MaestroBlobNode* res8;
@@ -354,7 +357,7 @@ void func_002771f0(void)
     }
     rect[0] = (f32)526;
     rect[1] = 328.0f;
-    bpIFont00238dc0(work->draw, 2, work->unlockedSkillLevel, 2, rect);
+    bpIFontLayoutNumberCentered(work->draw, 2, work->unlockedSkillLevel, 2, rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
@@ -394,7 +397,7 @@ void func_002771f0(void)
         bpTexSetQuadColor(entry->panel15, color);
         rect[0] = 69.0f;
         rect[1] = (131.0f + rowOffset) - 25.0f;
-        bpIFont00238dc0(entry->draw, 2, entry->statNumber, 2, rect);
+        bpIFontLayoutNumberCentered(entry->draw, 2, entry->statNumber, 2, rect);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
@@ -585,7 +588,7 @@ void brpParamDraw(void)
             }
             RpSkyRenderStateSet(3, (void*)0x717fb);
             RpSkyRenderStateSet(2, (void*)0x44);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_00239140(2));
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetTexture(2));
             for (i = 0; i < 2; i++) {
                 RwIm2DRenderTriangle(work->draw[i], 4, 0, 1, 2);
                 RwIm2DRenderTriangle(work->draw[i], 4, 0, 2, 3);
@@ -606,7 +609,7 @@ void brpParamDraw(void)
             RwIm2DRenderTriangle(entry->panel15, 4, 0, 2, 3);
             RpSkyRenderStateSet(3, (void*)0x717fb);
             RpSkyRenderStateSet(2, (void*)0x44);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_00239140(2));
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetTexture(2));
             for (j = 0; j < 2; j++) {
                 item = entry->draw[j];
                 RwIm2DRenderTriangle(item, 4, 0, 1, 2);
@@ -641,8 +644,9 @@ void brpParamDraw(void)
 #pragma opt_lifetimes reset
 #pragma pop
 
+// Provisional name: 'SkillText' = the font lists of list12 (the skill rows)
 // FUN_00279120
-void func_00279120(void)
+void brpParamReleaseSkillTexts(void)
 {
     s32 i;
     BrpParamWork* work;
@@ -656,8 +660,9 @@ void func_00279120(void)
     work->fontCount = 0;
 }
 
+// Provisional name: appends a skill-name text line at list12[fontCount]
 // FUN_002791b0
-void func_002791b0(u32 id)
+void brpParamAddSkillText(u32 id)
 {
     BrpParamWork* root;
     BrpParamListItem* item;
@@ -678,8 +683,9 @@ void func_002791b0(u32 id)
     root->fontCount++;
 }
 
+// Provisional name: 'Label' = labelFontHandle (flag 2): a skill-name text line created by brpParamSetLabel
 // FUN_002792c0
-void func_002792c0(void)
+void brpParamReleaseLabel(void)
 {
     BrpParamWork* work;
 
@@ -691,8 +697,9 @@ void func_002792c0(void)
     work->flags &= ~2u;
 }
 
+// Provisional name: creates the label text of one skill id and sets flag 2
 // FUN_00279330
-void func_00279330(u32 id)
+void brpParamSetLabel(u32 id)
 {
     BrpParamWork* work;
     FrFontLineLayout* handle;
@@ -786,8 +793,9 @@ u32 func_00279700(void)
     K_ASSERT(gBrpParamWork != NULL, 0x61);
     return gBrpParamWork->flags & 4;
 }
+// Provisional name: the 30-flip timer of flag 0x10 blends the entries (timer < 5 / < 10 ramps); 'skill timer' reading from its two callers (skill-learn start/finish)
 // FUN_00279750
-void func_00279750(void)
+void brpParamStartSkillTimer(void)
 {
     BrpParamWork* work;
 
@@ -797,29 +805,33 @@ void func_00279750(void)
     work->flags |= 0x10;
 }
 
+// Provisional name: polls flag 0x10 of the 30-flip timer from brpSeqUpdate
 // FUN_002797a0
-u32 func_002797a0(void)
+u32 brpParamIsSkillTimerRunning(void)
 {
     K_ASSERT(gBrpParamWork != NULL, 0x61);
     return gBrpParamWork->flags & 0x10;
 }
 
+// Provisional name: flag 0x20 makes the draw show the skill cursor quad and the skill help text; seen in vfuse/vspec only
 // FUN_002797f0
-void func_002797f0(void)
+void brpParamEnableSkillCursor(void)
 {
     K_ASSERT(gBrpParamWork != NULL, 0x61);
     gBrpParamWork->flags |= 0x20;
 }
 
+// Provisional name: inverse of the Enable row
 // FUN_00279840
-void func_00279840(void)
+void brpParamDisableSkillCursor(void)
 {
     K_ASSERT(gBrpParamWork != NULL, 0x61);
     gBrpParamWork->flags &= ~0x20u;
 }
 
+// Provisional name: never ran; stores cursorCol/cursorRow (the tree's field names) of the cursor cell
 // FUN_00279890
-void func_00279890(u32 a, u32 b)
+void brpParamSetCursor(u32 a, u32 b)
 {
     BrpParamWork* work;
 
@@ -829,8 +841,9 @@ void func_00279890(u32 a, u32 b)
     work->cursorRow = b;
 }
 
+// Provisional name: never ran; flag 0x40 makes the draw skip everything
 // FUN_002798f0
-void func_002798f0(void)
+void brpParamHide(void)
 {
     K_ASSERT(gBrpParamWork != NULL, 0x61);
     gBrpParamWork->flags |= 0x40;

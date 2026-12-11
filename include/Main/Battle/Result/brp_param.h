@@ -16,7 +16,7 @@ typedef struct BrpParamListItem
 // 0x720 bytes. Per-character parameter bar entry.
 typedef struct BrpParamEntry
 {
-    u32 statNumber;             // 0x000. The stat number the entry displays (brpParamSetStatNumber; the callers pass datPersonaGetTotalStat), the value argument of the number layout calls bpIFontSetNumber / bpIFont00238dc0
+    u32 statNumber;             // 0x000. The stat number the entry displays (brpParamSetStatNumber; the callers pass datPersonaGetTotalStat), the value argument of the number layout calls bpIFontSetNumber / bpIFontLayoutNumberCentered
     u8 pad_004[0x0c];           // 0x004
     RwIm2DVertex draw[2][4];    // 0x010
     s32 statValue;              // 0x210. Stat value 0..99 of the bar (brpParamSetStatValue, datPersonaGetTotalStat): width 2 + 225 * value / 98 px, 0 empty, 99 full
@@ -104,24 +104,24 @@ typedef struct EdScrollWork
 
 typedef char EdScrollRecord_size_must_be_0x90[sizeof(EdScrollRecord) == 0x90 ? 1 : -1];
 typedef char EdScrollWork_size_must_be_0x1230[sizeof(EdScrollWork) == 0x1230 ? 1 : -1];
-void func_00279750(void);
+void brpParamStartSkillTimer(void);
 void func_002796b0(void);
 u32 func_00279700(void);
-u32 func_002797a0(void);
-void func_002797f0(void);
-void func_00279890(u32 a, u32 b);
-void func_002798f0(void);
-void func_00279120(void);
-void func_002791b0(u32 id);
-void func_002792c0(void);
-void func_00279330(u32 id);
+u32 brpParamIsSkillTimerRunning(void);
+void brpParamEnableSkillCursor(void);
+void brpParamSetCursor(u32 a, u32 b);
+void brpParamHide(void);
+void brpParamReleaseSkillTexts(void);
+void brpParamAddSkillText(u32 id);
+void brpParamReleaseLabel(void);
+void brpParamSetLabel(u32 id);
 void brpParamSetUnlockedSkillLevel(u32 level);
 void brpParamSetUnlockedSkillIndex(u32 index);
 void brpParamSetStatNumber(s32 index, u32 value);
 void brpParamSetStatValue(s32 index, u32 value);
 void brpParamSetStatGain(s32 index, u32 value);
 void func_00279660(void);
-void func_00279840(void);
+void brpParamDisableSkillCursor(void);
 
 /* The skill the cursor of the persona birth screen is on, -1 for none (brp_seq writes it, brp_param reads it) */
 extern s32 gBrpCursorSkillId; // 007cc4dc

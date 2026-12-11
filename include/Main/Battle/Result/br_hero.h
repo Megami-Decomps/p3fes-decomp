@@ -53,10 +53,10 @@ typedef struct BrHeroWork {
 typedef char BrHeroWork_size_must_be_0x3970[sizeof(BrHeroWork) == 0x3970 ? 1 : -1];
 
 void brHeroInit(BrHeroWork* work);
-void brHero00262790(void);
+void brHeroCreate(void);
 void brHeroShutdown(void);
 void brHeroRelease(void);
-void brHero00263170(void);
+void brHeroUpdate(void);
 void brHeroDraw(void);
 
 #endif

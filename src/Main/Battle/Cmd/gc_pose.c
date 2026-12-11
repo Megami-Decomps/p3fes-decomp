@@ -9,16 +9,16 @@
 #include "rw/rwplcore.h"
 #include "rw/rtquat.h"
 
-static void gcPose0024f350(GcPoseController* pose);
+static void gcPoseInitRandomPositionDefaults(GcPoseController* pose);
 static void gcPose0024f410(GcPoseController* pose);
-static void gcPose0024f780(GcPoseController* pose);
+static void gcPoseInitTranslationPosition(GcPoseController* pose);
 static void gcPose0024f7f0(GcPoseController* pose, const RwV3d* offset);
-static void gcPose0024fe40(GcPoseController* pose);
+static void gcPoseInitRandomRotationDefaults(GcPoseController* pose);
 static void gcPose0024ff10(GcPoseController* pose);
 static void gcPose00250280(GcPoseController* pose, const RwV3d* offset);
 
 
-void gcPose00251010(GcPoseController* pose, s32 delta);
+void gcPoseAdvance(GcPoseController* pose, s32 delta);
 
 
 
@@ -95,23 +95,25 @@ void gcPoseUnregister(void* node)
     }
 }
 
+// Provisional name: 'Advance' vs 'Update' split between the manager loop and the per-controller step; adds 0x10000 (one frame in 16.16) to every started controller's time
 // FUN_0024DB90
-void func_0024db90(void)
+void gcPoseAdvanceAll(void)
 {
     GcPoseController* pose = gcPoseGetManager()->head;
 
     while (pose != NULL) {
         if ((~pose->flags & 1u) == 0) {
-            gcPose00251010(pose, 0x10000);
+            gcPoseAdvance(pose, 0x10000);
         }
         pose = pose->next;
     }
 }
 
 /* Update every pose controller.
- * queueCount = 0 and func_0024dc90 (func_0024dc90) for every controller of the list. */
+ * queueCount = 0 and gcPoseUpdate (gcPoseUpdate) for every controller of the list. */
+// Provisional name: same split as gcPoseAdvanceAll
 // FUN_0024DC10
-void func_0024dc10(void)
+void gcPoseUpdateAll(void)
 {
     GcPoseManager* list = gcPoseGetManager();
     GcPoseController* pose;
@@ -119,7 +121,7 @@ void func_0024dc10(void)
     list->queueCount = 0;
     pose = list->head;
     while (pose != NULL) {
-        func_0024dc90(pose);
+        gcPoseUpdate(pose);
         pose = pose->next;
     }
 }
@@ -133,7 +135,7 @@ static inline f32 gcPoseRandomExtent(f32 extent)
 /*
  * Resolves the pose controllers queued in `queue` (a stack, dependants pushed on top): a controller
  * whose inputs are all up to date computes its value, clears its dirty flag (2) and is popped.
- * measured: func_0024dc90 with neither pragma 162 edit instructions, opt_loop_invariants on (hoists up.y and
+ * measured: gcPoseUpdate with neither pragma 162 edit instructions, opt_loop_invariants on (hoists up.y and
  * up.z into $f21/$f20) 161, opt_lifetimes on (the shared counter `i` gets one register per loop) 88, both -> 4;
  * a `motion` pointer in the two case-3 arms (its `&motion->target` argument is computed first) -> 0.
  */
@@ -144,8 +146,9 @@ static inline f32 gcPoseRandomExtent(f32 extent)
  * Evaluates one controller each flip: interpolates the position (fixed, random segment, follow, translation) and
  * rotation (value, follow, motion, random) with gcPose0024f7f0 / gcPoseGetPosition / gcPose0024faa0 /
  * gcPoseGetRotation / gcPose00250280 and the ... */
+// Provisional name: evaluates one controller (position modes 0..3, type-1 difference, rotation modes 0..4) via a queue of source controllers; the kind names are read from the bodies
 // FUN_0024DC90
-void func_0024dc90(void* camera)
+void gcPoseUpdate(void* camera)
 {
     GcPoseManager* list = gcPoseGetManager();
     s32 queued;
@@ -533,10 +536,11 @@ void func_0024dc90(void* camera)
 #pragma pop
 
 /* Start a pose controller (set the started flag and initialise its mode).
- * Flags |= 1 and by type/mode runs the defaults of the mode (random position gcPose0024f350, translation
- * gcPose0024f780, random rotation gcPose0024fe40). */
+ * Flags |= 1 and by type/mode runs the defaults of the mode (random position gcPoseInitRandomPositionDefaults, translation
+ * gcPoseInitTranslationPosition, random rotation gcPoseInitRandomRotationDefaults). */
+// Provisional name: sets flag 1 and runs the per-mode defaults; 'Start' = registers the pose for the card scene's first update
 // FUN_0024F090
-void gcPose0024f090(void* node)
+void gcPoseStart(void* node)
 {
     GcPoseController* pose = node;
     u32 mode;
@@ -547,13 +551,13 @@ void gcPose0024f090(void* node)
             mode = pose->state.position.mode;
             switch (mode) {
                 case 1:
-                    gcPose0024f350(pose);
+                    gcPoseInitRandomPositionDefaults(pose);
                     break;
                 case 0:
                 case 2:
                     break;
                 case 3:
-                    gcPose0024f780(pose);
+                    gcPoseInitTranslationPosition(pose);
                     break;
                 default:
                     K_ASSERT(0, 0x2d4);
@@ -582,7 +586,7 @@ void gcPose0024f090(void* node)
                     pose->state.rotation.data.motion.flags = 0;
                     break;
                 case 4:
-                    gcPose0024fe40(pose);
+                    gcPoseInitRandomRotationDefaults(pose);
                     break;
                 default:
                     K_ASSERT(0, 0x2fb);
@@ -618,8 +622,9 @@ void gcPose0024f2c0(GcPoseController* pose, f32 value)
 
 
 
+// Provisional name: which defaults (extent, segment frames, scales) are set and the first sample
 // FUN_0024F350
-static void gcPose0024f350(GcPoseController* pose)
+static void gcPoseInitRandomPositionDefaults(GcPoseController* pose)
 {
     RwV3d offset;
     GcPosePositionRandomData *poseData;
@@ -661,8 +666,9 @@ static void gcPose0024f410(GcPoseController* pose)
     poseData->anchor = value;
 }
 
+// Provisional name: only a flag clear is witnessed; 'Init'
 // FUN_0024F780
-static void gcPose0024f780(GcPoseController* pose)
+static void gcPoseInitTranslationPosition(GcPoseController* pose)
 {
     K_ASSERT(pose->type == 0, 0x355);
     K_ASSERT(pose->state.position.mode == 3, 0x356);
@@ -846,8 +852,9 @@ void gcPose0024fdc0(GcPoseController* pose)
     }
 }
 
+// Provisional name: 'motion' = the tree's GcPoseRotationMotionData (angle lerp or kinematics about an axis)
 // FUN_0024FE00
-void gcPose0024fe00(GcPoseController* pose)
+void gcPoseSetMotionRotationMode(GcPoseController* pose)
 {
     pose->type = 2;
     pose->state.rotation.mode = 3;
@@ -860,8 +867,9 @@ void gcPose0024fe20(GcPoseController* pose)
     pose->state.rotation.mode = 4;
 }
 
+// Provisional name: which defaults (extents 5/15/15, segmentFrames 0xb4, scales 1) are set and the first sample
 // FUN_0024FE40
-static void gcPose0024fe40(GcPoseController* pose)
+static void gcPoseInitRandomRotationDefaults(GcPoseController* pose)
 {
     RwV3d offset;
     GcPoseRotationRandomData* poseData;
@@ -958,16 +966,18 @@ void gcPose002503f0(GcPoseController* pose, s32 index, GcPoseController* value)
 }
 
 /* Recovered battle-misc harvest: 0x002505B0-0x00250F80 */
+// Provisional name: 'Translation' = position mode 3 motion; clears flags bit 0 of the translation data
 // FUN_00250480
-void gcPose00250480(GcPosePositionController *pose)
+void gcPoseStopTranslation(GcPosePositionController *pose)
 {
     K_ASSERT(pose->type == 0, 0x466);
     K_ASSERT(pose->mode == 3, 0x467);
     pose->data.translation.flags &= 0xfffffffe;
 }
 
+// Provisional name: mode 3 'active 0' is a straight lerp from the current value to the point passed in the (mis-named) acceleration parameter over frames<<16; siblings gcPoseStartEaseOut/EaseIn/DirectedTranslation are the other kinds
 // FUN_00250500
-void gcPose00250500(GcPosePositionController *pose, RwV3d *acceleration, int frames)
+void gcPoseStartLinearTranslation(GcPosePositionController *pose, RwV3d *acceleration, int frames)
 {
     K_ASSERT(pose->mode == 3, 0x471);
     pose->data.translation.active = 0;
@@ -978,6 +988,10 @@ void gcPose00250500(GcPosePositionController *pose, RwV3d *acceleration, int fra
     pose->data.translation.flags |= 1;
 }
 
+/* Start a position translation (type 0, mode 3 required) from the controller's current value to `target` in `frames`
+ * frames (frames << 16 over 1966080 = 30 * 65536: seconds at 30 fps) with the initial velocity `direction`: the
+ * acceleration is derived from the delta to the target, the unit vectors and their dot product (the translation
+ * update then moves start + (direction + acceleration * t / 2) * t); asserts type 0 / mode 3. */
 // FUN_002505B0
 
 
@@ -1068,6 +1082,8 @@ void gcPoseStartDirectedTranslation(GcPosePositionController *work, const RwV3d 
     state->flags |= 1;
 }
 
+/* Start a position translation that eases out: constant deceleration of 2 * delta / duration^2 (acceleration =
+ * -factor * delta, initial speed factor * delta * duration) from the current value to `target` over `frames` frames. */
 // FUN_002508C0
 
 
@@ -1113,6 +1129,8 @@ void gcPoseStartEaseOutTranslation(GcPosePositionController* work, RwV3d* target
     work->data.translation.flags |= 1;
 }
 
+/* Start a position translation that eases in: constant acceleration of 2 * delta / duration^2 from rest, from the
+ * current value to `target` over `frames` frames. */
 // FUN_00250A30
 
 
@@ -1156,8 +1174,9 @@ void gcPoseStartEaseInTranslation(GcPosePositionController* work, RwV3d* target,
 
 /* True while a translation pose is moving.
  * Asserts mode 3 and returns data.translation.flags & 1. */
+// Provisional name: data.translation.flags & 1 is 'translating'
 // FUN_00250b90
-u32 gcPose00250b90(GcPosePositionController *pose)
+u32 gcPoseIsTranslating(GcPosePositionController *pose)
 {
     K_ASSERT(pose->mode == 3, 0x512);
     return pose->data.translation.flags & 1;
@@ -1193,14 +1212,18 @@ void gcPoseSetRotationVectorElement(GcPoseController* pose, s32 element, GcPoseC
     pose->state.rotation.data.vector.values[element] = value;
 }
 
+// Provisional name: 'Motion' = rotation mode 3; clears flags bit 0 of the motion data
 // FUN_00250c70
-void gcPose00250c70(GcPoseController *pose)
+void gcPoseStopMotion(GcPoseController *pose)
 {
     K_ASSERT(pose->type == 2, 0x539);
     K_ASSERT(pose->state.rotation.mode == 3, 0x53a);
     pose->state.rotation.data.motion.flags &= 0xfffffffe;
 }
 
+/* Start a rotation motion (type 2, mode 3 required) about `target` from startAngle to endAngle (radians) over
+ * `frames` frames: sets the quaternion to the start angle and computes the constant angular acceleration and initial
+ * velocity. */
 // FUN_00250CF0
 
 
@@ -1233,16 +1256,18 @@ void gcPoseStartRotation(GcPoseController* work, RwV3d* target, f32 startAngle, 
     state->flags |= 1;
 }
 
+// Provisional name: data.motion.flags & 1 is 'moving' (the rotation counterpart of gcPoseIsTranslating)
 // FUN_00250e70
-u32 gcPose00250e70(GcPoseController *pose)
+u32 gcPoseIsMoving(GcPoseController *pose)
 {
     K_ASSERT(pose->type == 2, 0x57d);
     K_ASSERT(pose->state.rotation.mode == 3, 0x57e);
     return pose->state.rotation.data.motion.flags & 1;
 }
 
+// Provisional name: which scale (segment offset) the argument sets
 // FUN_00250ef0
-void gcPose00250ef0(GcPoseController *pose, float scale)
+void gcPoseSetRandomRotationScale(GcPoseController *pose, float scale)
 {
     K_ASSERT(pose->type == 2, 0x588);
     K_ASSERT(pose->state.rotation.mode == 4, 0x589);
@@ -1275,8 +1300,9 @@ void gcPoseProjectToScreen(float* output, const RwV3d* input)
 
 
 
+// Provisional name: adds a step to one controller's time and marks it changed; 'Advance' vs 'Update' split
 // FUN_00251010
-void gcPose00251010(GcPoseController* pose, s32 delta)
+void gcPoseAdvance(GcPoseController* pose, s32 delta)
 {
     pose->field_0x10 += delta;
     pose->flags |= 2;

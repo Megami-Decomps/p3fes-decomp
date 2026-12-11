@@ -3676,8 +3676,8 @@ void Y_StParts_WaveVertexCallback(YParticleArg *particleArg)
     angle = FUN_0052ea18(scaledX - 320.0f, scaledY - 224.0f);
     waveOffset = FUN_0052e878(gPI2 * ((distanceFromCentre / 200.0f - wavePhase) * 2.0f));
     warpedRadius = waveOffset * 20.0f + distanceFromCentre + 0.0f;
-    x = warpedRadius * func_00269c80(angle) + 320.0f;
-    y = warpedRadius * func_00269ca0(angle) + 224.0f;
+    x = warpedRadius * opTitleSinf(angle) + 320.0f;
+    y = warpedRadius * opTitleCosf(angle) + 224.0f;
     vertex->lane[0] = scaledX;
     vertex->lane[1] = scaledY;
     vertex->lane[4] = x / 640.0f;

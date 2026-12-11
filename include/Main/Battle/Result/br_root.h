@@ -30,7 +30,7 @@ typedef struct BrRootPersonaEntry
 } BrRootPersonaEntry;
 
 /* Parameters the result card task is created with: BrRootWork.cardParams, filled by brRootInitFromBattleResult from the setup block and
- * forwarded by brRootCreateShuffleRootTask to func_001f4650. */
+ * forwarded by brRootCreateShuffleRootTask to sflRootStoreSetupParams. */
 typedef struct BrCardSetupParams
 {
     u32 flags;                       // 0x00. Bit 0 set when the setup asked for the editor flow
@@ -92,7 +92,7 @@ typedef struct BrRootWork
     BrLvpnlWork lvpnl;            // 0x63e0 (brLvpnlInit)
     BrpPersonaWork personaWindow; // 0x6a00 (brpPersonaInit)
     u8 pad_6a0c[4];               // 0x6a0c
-    BrpParamWork param;           // 0x6a10 (func_00276d10)
+    BrpParamWork param;           // 0x6a10 (brpParamInit)
     u32 nextMode;                 // 0xa680
     u8 unk_a684[0x0c];            // 0xa684
     RwIm2DVertex drawQuad[4];     // 0xa690
@@ -116,37 +116,37 @@ void* brRootUpdateBattleResultDraw0Task(KwlnTask* task);
 void* brRootUpdateBattleResultDraw1Task(KwlnTask* task);
 void* brRootUpdateBattleResultDraw2Task(KwlnTask* task);
 void* brRootUpdateBattleResultDraw3Task(KwlnTask *task);
-void func_001f1c90(KwlnTask* task);
-void func_001f1aa0(KwlnTask* task);
-void func_001f0a60(KwlnTask* task);
-void func_001f0ab0(KwlnTask* task);
+void brRootShowRewardPanel(KwlnTask* task);
+void brRootReadShuffleResult(KwlnTask* task);
+void brRootDestroyCardTask(KwlnTask* task);
+void brRootStartRewardPhase(KwlnTask* task);
 void func_001f0d70(KwlnTask* task);
 void func_001f0fd0(KwlnTask* task);
 void func_001f0eb0(KwlnTask* task);
 void* func_001f1210(KwlnTask* task);
 void brRootDestroyBattleResultTask(KwlnTask* task);
 void brRootStartHeroLevelUp(void);
-u32 func_001f30b0(KwlnTask* task);
+u32 brRootIsCardActive(KwlnTask* task);
 void brRootGetPartyIds(u16* outIds, s32* count);
 void brRootShutdownSubsystems(KwlnTask *task);
 void func_001f0f40(KwlnTask *task);
-void func_001f1140(KwlnTask *task);
-BrRootWork* brRoot001f1c50(void);
+void brRootStartLearnedSkillMessage(KwlnTask *task);
+BrRootWork* brRootGetWork(void);
 void brRoot001f1e90(KwlnTask *task);
 void* brRootUpdateShuffleRootDraw0Task(KwlnTask *task);
 void* brRootUpdateShuffleRootDraw1Task(KwlnTask *task);
 void brRootShutdownShuffleSubsystems(KwlnTask *task);
-void func_001f30d0(KwlnTask *task);
-void func_001f30f0(KwlnTask* task);
-void func_001f1c20(KwlnTask *task);
-void func_001f10b0(void);
-void func_001f10f0(void);
+void brRootDestroyTaskHierarchy(KwlnTask *task);
+void brRootInitShuffleCamera(KwlnTask* task);
+void brRootDestroyBattleResult(KwlnTask *task);
+void brRootAdvanceLevelUpMessage(void);
+void brRootFadeOutLevelUp(void);
 
 u32 brRootIsResultActive(KwlnTask* task);
 
-void func_001f1b20(KwlnTask* task);
+void brRootBeginFadeOut(KwlnTask* task);
 
-u32 func_001f1b40(KwlnTask* task);
+u32 brRootIsFadeOutPending(KwlnTask* task);
 
 void brRootBeginResult(KwlnTask* task);
 

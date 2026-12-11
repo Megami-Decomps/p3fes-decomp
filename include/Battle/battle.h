@@ -382,7 +382,7 @@ typedef struct BtlEncountTable
     u16 fldMajorId;    // 0x12
     u16 fldMinorId;    // 0x14
     u16 bgm;           // 0x16. See enum 'BtlEncountBgm'
-    u32 rewardRank;    // 0x18. Row of the result card rank table (func_00209dc0), 0 is invalid
+    u32 rewardRank;    // 0x18. Row of the result card rank table (sflDataGetCardRankRows), 0 is invalid
 } BtlEncountTable;
 
 extern BtlEncountTable* gEncountTbl;

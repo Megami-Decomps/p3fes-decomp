@@ -332,9 +332,27 @@ class RatchetTests(unittest.TestCase):
         # 4 would exceed it
         cur = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 2, "fn_provisional": 4}}))
         fails, warns, _better = R.compare(cur, base)
-        self.assertTrue(any("total fn_provisional" in f and "3 fn_placeholder converted" in f for f in fails), fails)
+        self.assertTrue(any("total fn_provisional" in f and "3 fn_placeholder" in f for f in fails), fails)
         self.assertTrue(any("area Battle fn_provisional" in f for f in fails), fails)
         self.assertTrue(any("unit src/Battle/a.c fn_provisional" in w for w in warns), warns)
+
+    def test_an_address_named_function_may_become_provisional(self):
+        # `bpRoot001ff350` style names are converted too: 2 address-named functions became provisional names, 1 placeholder as well
+        base = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 4, "fn_addr_named": 3}}))
+        cur = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 3, "fn_addr_named": 1, "fn_provisional": 3}}))
+        fails, warns, _better = R.compare(cur, base)
+        self.assertEqual((fails, warns), ([], []))
+        # a fourth provisional name would exceed the 3 functions that left the two categories
+        cur = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 3, "fn_addr_named": 1, "fn_provisional": 4}}))
+        fails, warns, _better = R.compare(cur, base)
+        self.assertTrue(any("total fn_provisional" in f and "1 fn_placeholder + 2 fn_addr_named" in f for f in fails), fails)
+        self.assertTrue(any("area Battle fn_provisional" in f for f in fails), fails)
+        # the area is judged on its own rows: the address-named functions left Camp, the provisional names appeared in Battle
+        base = R.snapshot(self.res({"src/Battle/a.c": {"fn_addr_named": 2}, "src/Camp/c.c": {"fn_addr_named": 2}}))
+        cur = R.snapshot(self.res({"src/Battle/a.c": {"fn_addr_named": 2, "fn_provisional": 2}, "src/Camp/c.c": {}}))
+        fails, _w, _b = R.compare(cur, base)
+        self.assertEqual([f for f in fails if "total" in f], [])
+        self.assertTrue(any("area Battle fn_provisional" in f for f in fails), fails)
 
     def test_a_name_that_was_not_a_placeholder_cannot_become_provisional(self):
         base = R.snapshot(self.res({"src/Battle/a.c": {"fn_placeholder": 5}}))
@@ -396,7 +414,7 @@ class RatchetTests(unittest.TestCase):
     def test_fn_provisional_is_a_ratcheted_category_with_a_baseline_entry(self):
         self.assertIn("fn_provisional", {k for k, _g, _l, ratch in R.CATEGORIES if ratch})
         self.assertIn("fn_provisional", R.WEIGHT_MIN)
-        self.assertEqual(R.CONVERTS, {"fn_provisional": "fn_placeholder"})
+        self.assertEqual(R.CONVERTS, {"fn_provisional": ("fn_placeholder", "fn_addr_named")})
         base = R.read_baseline()
         if base is not None:
             self.assertEqual(base["totals"]["fn_provisional"], sum(c.get("fn_provisional", 0) for c in base["areas"].values()))

@@ -1784,9 +1784,9 @@ void h_campTradeDrawEquipmentList(s16 sourceId, CampPair position, CampEquipment
     panel.x = 40.0f + origin->x;
     panel.y = 50.0f + origin->y;
     near = &RwIm2DGetNearScreenZ();
-    depth = func_0021ea00(41);
+    depth = bpTexGetDepth(41);
     H_Maestro_DrawFilledRect(*near - depth, 0x20808000U | inverseFade, 0.0f, 0.0f, 640, 448);
-    depth = func_0021ea00(40);
+    depth = bpTexGetDepth(40);
     h_campTradeDrawEquipmentRows(panel, *near - depth, work, fade);
 }
 #pragma pop
@@ -1804,7 +1804,7 @@ void h_campTradeDrawEquipmentSwap(s16 sourceId, CampPair position, CampEquipment
     f32 depth;
     f32 x;
 
-    depth = func_0021ea00(41);
+    depth = bpTexGetDepth(41);
     H_Maestro_DrawFilledRect(*near - depth, 0x20808000U | inverseFade, 0.0f, 0.0f, 640, 448);
     {
         const CampPair* origin = &position;
@@ -1812,11 +1812,11 @@ void h_campTradeDrawEquipmentSwap(s16 sourceId, CampPair position, CampEquipment
     }
     panel.x = x;
     panel.y = 50.0f + y;
-    depth = func_0021ea00(40);
+    depth = bpTexGetDepth(40);
     h_campTradeDrawEquipmentDetail(panel, *near - depth, primary, fade);
     panel.x = x;
     panel.y = 80.0f + y;
-    depth = func_0021ea00(40);
+    depth = bpTexGetDepth(40);
     h_campTradeDrawEquipmentRows(panel, *near - depth, other, fade);
 }
 #pragma pop
@@ -2073,38 +2073,38 @@ void h_campTradeDrawItemDiscard(MaestroBlobNode** resources, CampPair position, 
     y = position.y;
     panel.x = position.x;
     panel.y = y;
-    h_campTradeDrawDiscardList(resources, panel, RwIm2DGetNearScreenZ() - func_0021ea00(40), list, fade);
+    h_campTradeDrawDiscardList(resources, panel, RwIm2DGetNearScreenZ() - bpTexGetDepth(40), list, fade);
     panel.x = position.x;
     panel.y = y;
-    h_campTradeDrawDiscardDetail(resources, panel, RwIm2DGetNearScreenZ() - func_0021ea00(40), list, fade);
+    h_campTradeDrawDiscardDetail(resources, panel, RwIm2DGetNearScreenZ() - bpTexGetDepth(40), list, fade);
     campD8DrawSprite(inheritedParent, resources[1], 0x31, 240.0f + position.x, 18.0f + y, fade,
-                  RwIm2DGetNearScreenZ() - func_0021ea00(40));
+                  RwIm2DGetNearScreenZ() - bpTexGetDepth(40));
     campD8DrawSprite(inheritedParent, resources[1], 0x32, 416.0f + position.x, 18.0f + y, fade,
-                  RwIm2DGetNearScreenZ() - func_0021ea00(40));
+                  RwIm2DGetNearScreenZ() - bpTexGetDepth(40));
     campD8DrawSprite(inheritedParent, resources[1], 0x38, 468.0f + position.x, 408.0f + y, fade,
-                  RwIm2DGetNearScreenZ() - func_0021ea00(40));
+                  RwIm2DGetNearScreenZ() - bpTexGetDepth(40));
     campD8DrawSprite(inheritedParent, resources[1], 0x33, 386.0f + position.x, (f32)379 + y, fade,
-                  RwIm2DGetNearScreenZ() - func_0021ea00(40));
+                  RwIm2DGetNearScreenZ() - bpTexGetDepth(40));
     count = list->entryCount;
     drewHundreds = 0;
     if (count >= 100) {
         drewHundreds = 1;
         campD8DrawSpriteTinted(inheritedParent, resources[1], count / 100 + 0x27, 468.0f + position.x, 384.0f + y, fade, 0x62,
-                      0xae, 0xff, RwIm2DGetNearScreenZ() - func_0021ea00(40));
+                      0xae, 0xff, RwIm2DGetNearScreenZ() - bpTexGetDepth(40));
         count %= 100;
     }
     if (drewHundreds != 0 || count >= 10) {
         campD8DrawSpriteTinted(inheritedParent, resources[1], count / 10 + 0x27, (f32)495 + position.x, 384.0f + y, fade, 0x62,
-                      0xae, 0xff, RwIm2DGetNearScreenZ() - func_0021ea00(40));
+                      0xae, 0xff, RwIm2DGetNearScreenZ() - bpTexGetDepth(40));
     }
     campD8DrawSpriteTinted(inheritedParent, resources[1], count % 10 + 0x27, (f32)522 + position.x, 384.0f + y, fade, 0x62, 0xae,
-                  0xff, RwIm2DGetNearScreenZ() - func_0021ea00(40));
+                  0xff, RwIm2DGetNearScreenZ() - bpTexGetDepth(40));
     campD8DrawSpriteTintedScaled(inheritedParent, resources[1], 0x2a, (f32)565 + position.x, 404.0f + y, 0xbae, fade, 4, 0x2a, 0x46,
-                  RwIm2DGetNearScreenZ() - func_0021ea00(40));
+                  RwIm2DGetNearScreenZ() - bpTexGetDepth(40));
     campD8DrawSpriteTintedScaled(inheritedParent, resources[1], 0x27, 584.0f + position.x, 404.0f + y, 0xbae, fade, 4, 0x2a, 0x46,
-                  RwIm2DGetNearScreenZ() - func_0021ea00(40));
+                  RwIm2DGetNearScreenZ() - bpTexGetDepth(40));
     campD8DrawSpriteTintedScaled(inheritedParent, resources[1], 0x27, (f32)603 + position.x, 404.0f + y, 0xbae, fade, 4, 0x2a, 0x46,
-                  RwIm2DGetNearScreenZ() - func_0021ea00(40));
+                  RwIm2DGetNearScreenZ() - bpTexGetDepth(40));
 }
 /* measured: h_campScrCmd_TRANSFER_MEMBER_COLLECTED_ITEMS opt_lifetimes off 57 edits -> on 0 (retail splits the shared loop counter and the count). */
 #pragma push

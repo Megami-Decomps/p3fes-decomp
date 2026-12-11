@@ -49,14 +49,16 @@ void brLvpnlInit(BrLvpnlWork *work)
     work->flags = 0;
     gBrLvpnlWork = work;
 }
+// Provisional name: never ran; gBrLvpnlWork = NULL only; 'Lvpnl' = the br_lvpnl module word (level panel)
 // FUN_00275A80
-void func_00275a80(void)
+void brLvpnlShutdown(void)
 {
     gBrLvpnlWork = NULL;
 }
 
+// Provisional name: sets the six quads from brResGetIcon(0) frames and lays them out; 'Create' vs 'Setup' (the work area already exists); 'Lvpnl' = level panel word of br_lvpnl.c
 // FUN_00275a90
-void func_00275a90(void)
+void brLvpnlCreate(void)
 {
     BrLvpnlWork *work;
     void *resource;
@@ -69,13 +71,13 @@ void func_00275a90(void)
     bpTexSetQuadFrame(work->vertices[3], bpTexGetFrame(resource, 3));
     resource = bpTexGetFrame(resource, 0xb);
     bpTexSetQuadFrame(work->vertices[4], resource);
-    func_0021e380(work->vertices[5], resource, 1);
-    func_002760f0();
+    bpTexSetQuadFrameMode(work->vertices[5], resource, 1);
+    brLvpnlLayout();
     work->flags |= 1;
 }
 
 /* Per-flip update of the level panel.
- * When flags & 1 advances the entrance animation and func_002760f0. */
+ * When flags & 1 advances the entrance animation and brLvpnlLayout. */
 // FUN_00275bc0
 void brLvpnlUpdate(void)
 {
@@ -104,7 +106,7 @@ void brLvpnlUpdate(void)
             break;
         }
     }
-    func_002760f0();
+    brLvpnlLayout();
 }
 
 /* Draw the level panel.
@@ -176,8 +178,9 @@ void brLvpnlDraw(void)
 
 
 /* The level-up panel layout: the four sliding frames, the title strip and its mirrored half, with the fade ladders of the two animation modes. */
+// Provisional name: lays out the sliding frames and title strip with the two animation-mode fade ladders (note: one ladder has a dead timer < 6 test)
 // FUN_002760F0
-void func_002760f0(void)
+void brLvpnlLayout(void)
 {
     BrLvpnlWork* work;
     void* resource;

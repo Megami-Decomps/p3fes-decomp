@@ -9,7 +9,7 @@
 #include "rw/rwplcore.h"
 #include "libc.h"
 
-void func_0021c7e0(void);
+void bpResNoOp(void);
 
 // FUN_0021B920
 void bpResInit(BpResWork* work)
@@ -70,8 +70,9 @@ void bpResRequestPanelArchive(void)
 }
 #pragma pop
 
+// Provisional name: requestFlags bit 1 = which archive request is pending ('panel archive') is read from the caller only
 // FUN_0021bab0
-u32 bpRes0021bab0(void)
+u32 bpResIsLoading(void)
 {
     K_ASSERT(gBpResWork != NULL, 0x59);
     return gBpResWork->requestFlags & 1;
@@ -91,7 +92,7 @@ u32 func_0021bb50(void)
 }
 
 /* Free the panel resources.
- * Frees the 7 textures and 6 buffers when destroyFlags & 1, runs func_0021c7e0 when 0x80 and bpRes0021c930 when
+ * Frees the 7 textures and 6 buffers when destroyFlags & 1, runs bpResNoOp when 0x80 and bpResFreeTutorialBuffers when
  * 0x100. */
 // FUN_0021bb60
 void bpResShutdown(void)
@@ -106,7 +107,7 @@ void bpResShutdown(void)
         for (i = 0; i < 7; i++)
         {
             void** tex = &work->textures[i];
-            func_0021cc20(*tex);
+            bpTexDestroy(*tex);
         }
         for (i = 0; i < 6; i++)
         {
@@ -116,23 +117,23 @@ void bpResShutdown(void)
     }
     if ((work->destroyFlags & 0x80) != 0)
     {
-        func_0021c7e0();
+        bpResNoOp();
     }
     if ((work->destroyFlags & 0x100) != 0)
     {
-        bpRes0021c930();
+        bpResFreeTutorialBuffers();
     }
     if ((work->destroyFlags & 0x10) != 0)
     {
-        func_0021cc20(work->partyTextures[0]);
+        bpTexDestroy(work->partyTextures[0]);
     }
     if ((work->destroyFlags & 0x20) != 0)
     {
-        func_0021cc20(work->partyTextures[1]);
+        bpTexDestroy(work->partyTextures[1]);
     }
     if ((work->destroyFlags & 0x40) != 0)
     {
-        func_0021cc20(work->partyTextures[2]);
+        bpTexDestroy(work->partyTextures[2]);
     }
     gBpResWork = NULL;
 }
@@ -170,23 +171,23 @@ void bpResUpdate(void)
                 switch (i)
                 {
                 case 0:
-                    work->textures[0] = bpTex0021c9f0(
+                    work->textures[0] = bpTexCreateFromSpr(
                         H_Cdvd_ArchiveGetFile(work->bpAllCdvd, i, &fileSize));
                     break;
                 case 1:
-                    work->textures[3] = bpTex0021c9f0(
+                    work->textures[3] = bpTexCreateFromSpr(
                         H_Cdvd_ArchiveGetFile(work->bpAllCdvd, i, &fileSize));
                     break;
                 case 2:
-                    work->textures[4] = bpTex0021c9f0(
+                    work->textures[4] = bpTexCreateFromSpr(
                         H_Cdvd_ArchiveGetFile(work->bpAllCdvd, i, &fileSize));
                     break;
                 case 3:
-                    work->textures[5] = bpTex0021c9f0(
+                    work->textures[5] = bpTexCreateFromSpr(
                         H_Cdvd_ArchiveGetFile(work->bpAllCdvd, i, &fileSize));
                     break;
                 case 4:
-                    work->textures[1] = bpTex0021c9f0(
+                    work->textures[1] = bpTexCreateFromSpr(
                         H_Cdvd_ArchiveGetFile(work->bpAllCdvd, i, &fileSize));
                     break;
                 case 5:
@@ -211,7 +212,7 @@ void bpResUpdate(void)
                     memcpy(memory, data, copySize);
                     break;
                 case 8:
-                    work->textures[6] = bpTex0021c9f0(
+                    work->textures[6] = bpTexCreateFromSpr(
                         H_Cdvd_ArchiveGetFile(work->bpAllCdvd, i, &fileSize));
                     break;
                 case 9:
@@ -222,7 +223,7 @@ void bpResUpdate(void)
                     memcpy(memory, data, copySize);
                     break;
                 case 10:
-                    work->textures[2] = bpTex0021c9f0(
+                    work->textures[2] = bpTexCreateFromSpr(
                         H_Cdvd_ArchiveGetFile(work->bpAllCdvd, i, &fileSize));
                     break;
                 case 11:
@@ -260,7 +261,7 @@ void bpResUpdate(void)
                         data = H_Cdvd_ArchiveGetFile(
                             work->bpAllCdvd, archiveIndex + 10, &fileSize);
                     }
-                    work->partyTextures[index] = bpTex0021c9f0(data);
+                    work->partyTextures[index] = bpTexCreateFromSpr(data);
                     work->destroyFlags |= flags;
                 }
             }
@@ -352,8 +353,9 @@ void* bpResGetTexture(s32 index)
 
 /* Portrait texture of a party member for the party panels.
  * textures[5] for party id 1 (hero) else the texture of the party slot whose partyIds[] entry equals the id. */
+// Provisional name: 'portrait' texture reading of textures[5] / partyTextures[i] (frames 0 and 1 are used as frame and portrait by the party panel)
 // FUN_0021c450
-void* func_0021c450(u32 partyId)
+void* bpResGetPartyTexture(u32 partyId)
 {
     BpResWork* work;
     void* result;
@@ -388,8 +390,9 @@ void* func_0021c450(u32 partyId)
     }
     return result;
 }
+// Provisional name: message text of buffers[3]/[4] not read: both callers (bpeUpdate, bpeStartFusionSpellMessage) are the fusion-spell message unit, whose windows take actor/target persona names and the result skill name
 // FUN_0021c550
-void* func_0021c550(s32 index)
+void* bpResGetFusionSpellMessage(s32 index)
 {
     BpResWork* work;
 
@@ -410,8 +413,9 @@ void* bpResGetTacticsMessage(void)
     return work->buffers[1];
 }
 
+// Provisional name: rests on one use (the wheel help text, BcmWork.commandArchive)
 // FUN_0021c640
-void* func_0021c640(void)
+void* bpResGetCommandMessage(void)
 {
     BpResWork* work;
 
@@ -421,8 +425,9 @@ void* func_0021c640(void)
     return work->buffers[0];
 }
 
+// Provisional name: rests on one use (BcmWork.actionArchive: support row descriptions)
 // FUN_0021c6b0
-void* func_0021c6b0(void)
+void* bpResGetActionMessage(void)
 {
     BpResWork* work;
 
@@ -432,8 +437,9 @@ void* func_0021c6b0(void)
     return work->buffers[2];
 }
 
+// Provisional name: buffers[5] is only witnessed as the Analyze-row message window (flag 0x4000 branch); Request Help / Oracle messages also open it
 // FUN_0021c720
-void* func_0021c720(void)
+void* bpResGetSupportMessage(void)
 {
     BpResWork* work;
 
@@ -443,15 +449,17 @@ void* func_0021c720(void)
     return work->buffers[5];
 }
 
+// Provisional name: forwards to bsRootGetRaster (the sRasters table of bp_persona.c); 'intro' is the bai effect's reading
 // FUN_0021c790
-RwRaster* func_0021c790(u32 id)
+RwRaster* bpResGetIntroRaster(u32 id)
 {
     K_ASSERT(gBpResWork != NULL, 0x59);
     return bsRootGetRaster(id);
 }
 
+// Provisional name: only that the body is empty
 // FUN_0021c7e0
-void func_0021c7e0(void)
+void bpResNoOp(void)
 {
 }
 
@@ -467,15 +475,17 @@ void bpResRequestTutorialArchive(void)
     work->requestFlags |= 4;
 }
 
+// Provisional name: never ran; requestFlags bit 4 is set by the tutorial-archive request (bp_tutorial.bin)
 // FUN_0021c860
-u32 bpRes0021c860(void)
+u32 bpResIsTutorialArchiveLoading(void)
 {
     K_ASSERT(gBpResWork != NULL, 0x59);
     return gBpResWork->requestFlags & 4;
 }
 
+// Provisional name: never ran; returns subBuffers[index] of the bp_tutorial.bin load
 // FUN_0021c8b0
-void* func_0021c8b0(s32 index)
+void* bpResGetTutorialBuffer(s32 index)
 {
     BpResWork* work;
 
@@ -485,8 +495,9 @@ void* func_0021c8b0(s32 index)
     return work->subBuffers[index];
 }
 
+// Provisional name: never ran; frees the three sub buffers of the tutorial archive
 // FUN_0021c930
-void bpRes0021c930(void)
+void bpResFreeTutorialBuffers(void)
 {
     BpResWork* work;
     s32 i;

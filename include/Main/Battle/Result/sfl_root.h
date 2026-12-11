@@ -5,21 +5,21 @@
 #include "datCalendar.h"
 #include "Main/Battle/Result/br_card.h"
 void sflRootRequestGroundArchive(KwlnTask *task);
-u32 func_001f4910(KwlnTask *task);
-void func_001f4930(KwlnTask *task);
-u32 func_001f4970(KwlnTask *task);
-void func_001f54a0(void);
-u32 func_001f5810(KwlnTask* task);
-void func_001f4650(KwlnTask *task, const BrCardSetupParams *params);
-void func_001f4750(KwlnTask *task);
-void func_001f3270(KwlnTask *task);
+u32 sflRootIsCardLoading(KwlnTask *task);
+void sflRootBeginCardFadeOut(KwlnTask *task);
+u32 sflRootIsCardFadeOutPending(KwlnTask *task);
+void sflRootShowCardWarning(void);
+u32 sflRootIsCardSceneIdle(KwlnTask* task);
+void sflRootStoreSetupParams(KwlnTask *task, const BrCardSetupParams *params);
+void sflRootShowPickedCardMessage(KwlnTask *task);
+void sflRootBuildCardList(KwlnTask *task);
 void sflRootCreateShuffleCommand(void);
-u32 func_001f4990(void);
-void func_001f53a0(void);
-void func_001f5510(void);
-void func_001f55e0(void);
+u32 sflRootIsTutorialPending(void);
+void sflRootBeginReward(void);
+void sflRootEndShuffle(void);
+void sflRootStartCardSelection(void);
 void func_001f5650(void);
-void func_001f56b0(void);
-u32 func_001f5760(u16 personaId);
+void sflRootAdvancePickCounter(void);
+u32 sflRootHasHeroPersona(u16 personaId);
 
 #endif

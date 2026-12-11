@@ -659,7 +659,7 @@ s32 fclCmbEffItemDestroyCallback(NmlistManager *manager, NmlistNode *node)
         RwFree(item->object);
         break;
     case FCLCMBEFF_ITEM_PANEL:
-        func_0020ac80(item->object);
+        sflDataNoOp(item->object);
         RwFree(item->object);
         break;
     case 7:
@@ -1823,7 +1823,7 @@ u32 fclCmbEffDrawItems(FclCmbEffWork *work)
                 fclCmbEffMeshDraw(item->object);
                 break;
             case FCLCMBEFF_ITEM_PANEL:
-                func_0020ac90(item->object);
+                sflDataUpdatePanelModel(item->object);
                 pscModelDraw(item->object);
                 break;
             case FCLCMBEFF_ITEM_MODEL:
@@ -1920,7 +1920,7 @@ u32 fclCmbEffDrawItemsSP(FclCmbEffWork *work)
                 mdlDraw(item->object);
                 break;
             case FCLCMBEFF_ITEM_PANEL:
-                func_0020ac90(item->object);
+                sflDataUpdatePanelModel(item->object);
                 pscModelDraw(item->object);
                 break;
             case FCLCMBEFF_ITEM_MESH:

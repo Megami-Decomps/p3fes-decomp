@@ -239,12 +239,12 @@ void sflCursorStart(void)
         rect[1] = 0.0f / height;
         rect[2] = 117.0f / width;
         rect[3] = 32.0f / height;
-        func_0021eb80(work->primary, rect);
+        bpTexSetQuadUvRect(work->primary, rect);
         rect[0] = 1.0f / width;
         rect[1] = 32.0f / height;
         rect[2] = 117.0f / width;
         rect[3] = 32.0f / height;
-        func_0021eb80(work->secondary, rect);
+        bpTexSetQuadUvRect(work->secondary, rect);
     }
     {
         SflCursorTexture* tex = sflResGetGroundRaster(2);
@@ -254,7 +254,7 @@ void sflCursorStart(void)
         rect[1] = 84.0f / height;
         rect[2] = 63.0f / width;
         rect[3] = 20.0f / height;
-        func_0021eb80(work->tertiary, rect);
+        bpTexSetQuadUvRect(work->tertiary, rect);
     }
     sflCardSetNodePos(0, &work->location);
     for (i = 0; i < 6; i++) {
@@ -269,7 +269,7 @@ void sflCursorStart(void)
             rect[1] = 0.0f / height;
             rect[2] = width / width;
             rect[3] = height / height;
-            func_0021eb80(entry->highlight, rect);
+            bpTexSetQuadUvRect(entry->highlight, rect);
         }
         {
             SflCursorTexture* tex = sflResGetBaseRaster(1);
@@ -279,7 +279,7 @@ void sflCursorStart(void)
             rect[1] = 0.0f / height;
             rect[2] = width / width;
             rect[3] = height / height;
-            func_0021eb80(entry->overlay, rect);
+            bpTexSetQuadUvRect(entry->overlay, rect);
         }
     }
     sflCursorLayout();

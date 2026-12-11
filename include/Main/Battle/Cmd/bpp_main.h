@@ -42,19 +42,19 @@ void bppMainUpdate(void);
 void bppMainDraw(void);
 void bppMainCreateEntries(void);
 void bppMainRebuildEntries(void);
-void bppMain0020f680(void);
+void bppMainDestroyEntries(void);
 BppMainEntry* bppMainGetEntry(u16 pcId);
 void bppMainRequestStatusRefresh(u16 pcId);
 void bppMainCancelStatusRefresh(u16 pcId);
 void bppMainRequestHide(s16 pcId);
 void bppMainEnableActionOverlay(u16 pcId);
 void bppMainDisableActionOverlay(u16 pcId);
-void bppMain0020fc40(void);
-void bppMain0020fc90(void);
-void bppMain0020fce0(void);
-void bppMain0020fd30(void);
-void bppMain0020fd80(void);
-void bppMain0020fdd0(void);
+void bppMainHideForCommand(void);
+void bppMainShowForCommand(void);
+void bppMainHideForAnalyze(void);
+void bppMainShowForAnalyze(void);
+void bppMainHideForAction(void);
+void bppMainShowForAction(void);
 
 /* bpp_main's work: sfl_res.c's init stores it, bpp_main.c's functions work on it */
 extern BppMainWork* gBppMainWork;                // 007ce2f4

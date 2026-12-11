@@ -285,7 +285,7 @@ u32 btlDestroy()
     unkTask = gBtl->resultHandle;
     if (unkTask != NULL)
     {
-        func_001f1c20(unkTask);
+        brRootDestroyBattleResult(unkTask);
     }
 
     if (gBtl->flags & BTL_FLAG_UNK8000)

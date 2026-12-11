@@ -6,8 +6,8 @@
 void bpmInit(BpcPanelWork* work);
 void bpmShutdown(void);
 void bpmDraw(void);
-void bpmUpdate(void);
+void bpmHide(void);
 
-void func_00248580(s32 handle, s32 recordIndex);
+void bpmShowArchiveMessage(s32 handle, s32 recordIndex);
 
 #endif

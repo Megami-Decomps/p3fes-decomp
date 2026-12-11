@@ -80,8 +80,9 @@ int bpMiscCountPartyUnits(void)
 /* Character id of the party member at a display index (the list is read from its tail).
  * Counts the party units, then returns charId of the unit at position (count - 1 - index) from the list head (the
  * list is walked with a descending counter), K_ASSERT(0) otherwise. */
+// Provisional name: reads units of the PC list whose flags3 bit 8 is set from the tail (flags3 bit 8 unnamed: 'party unit' is the list's name); returns BtlUnit.charId
 // FUN_001FF630
-u32 FUN_001FF630(u32 index)
+u32 bpMiscGetPartyUnitCharId(u32 index)
 {
     Battle* base;
     Battle* scan;
@@ -153,8 +154,9 @@ u32 bpMiscGetSupportKind(void)
     return mode;
 }
 
+// Provisional name: compares datUnit->id (not BtlUnit.charId, which its sibling returns) with the argument among flags3-bit-8 units of the PC list
 // FUN_001ff7f0
-u32 bpMisc001ff7f0(u32 id)
+u32 bpMiscHasPartyMember(u32 id)
 {
     Battle* base;
     BtlUnit* node;

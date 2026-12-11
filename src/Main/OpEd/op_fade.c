@@ -20,9 +20,9 @@ extern f32 sqrtf(f32 value);
 #include "Main/g_data.h"
 extern void func_002796b0(void);
 extern u32 func_00279700(void);
-extern u32 func_002797a0(void);
-extern void func_002797f0(void);
-extern void func_00279890(u32 mode, u32 page);
+extern u32 brpParamIsSkillTimerRunning(void);
+extern void brpParamEnableSkillCursor(void);
+extern void brpParamSetCursor(u32 mode, u32 page);
 extern u32 brpPersonaIsLoading(void);
 extern void brLvpnlDisableDrawing(void);
 extern void brLvpnlEnableDrawing(void);
@@ -59,7 +59,7 @@ void opFadeInit(OpFadeWork* work)
     layout[1] = 0.0f;
     layout[2] = 0.0f;
     layout[3] = 0.0f;
-    func_0021eb80(&work->vertices[0], layout);
+    bpTexSetQuadUvRect(&work->vertices[0], layout);
     layout[0] = 0.0f;
     layout[1] = 0.0f;
     layout[2] = 640.0f;
@@ -232,7 +232,7 @@ void opFadeOut()
 
 extern void brpPersonaSetStateBit10(void);
 extern void brpPersonaSetStateBit8(void);
-extern void func_002798f0(void);
+extern void brpParamHide(void);
 #define brpSeqBytes() work
 #define brpSeqU32(offset) (*(u32*)(work + (offset)))
 #define brpSeqS32(offset) (*(s32*)(work + (offset)))

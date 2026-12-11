@@ -34,7 +34,7 @@ extern f32 sqrtf(f32 value);
 
 
 
-/* W357 measured bpTex0021c9f0: optimization_level 3 nd121/556B -> nd0/556B. */
+/* W357 measured bpTexCreateFromSpr: optimization_level 3 nd121/556B -> nd0/556B. */
 
 #pragma optimization_level 3
 #pragma push
@@ -52,14 +52,14 @@ extern f32 sqrtf(f32 value);
  * format-specific row-major pixel copies. */
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
 // FUN_0021F0C0
-void bcmPanelInit(void* work)
+void bcmPanelInit(BcmPanel* work)
 {
     BcmPanel* panel;
     s32 i;
     u32* itemFlag;
 
     K_ASSERT(sBcmPanel == NULL, 0xee);
-    panel = (BcmPanel*)work;
+    panel = work;
     panel->flags = 0;
     panel->flags2 = 0;
     for (i = 0; i < 7; i++)
@@ -80,7 +80,7 @@ void bcmPanelDestroy(void)
 
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
 // FUN_0021F150
-void func_0021f150(u32 selection)
+void bcmPanelOpen(u32 selection)
 {
     BcmPanel* panel;
     void* texture;
@@ -127,7 +127,7 @@ void func_0021f150(u32 selection)
         frame = bpTexGetFrame(texture, i + 0x14);
         bpTexSetQuadFrame(&panel->slotsG[i], frame);
     }
-    bcmPanel0022b580();
+    bcmPanelInitHintIconQuads();
     panel->curSel = selection;
     panel->prevSel = 0xffffffff;
     panel->curTab = 0;
@@ -137,7 +137,7 @@ void func_0021f150(u32 selection)
 }
 
 // FUN_0021f3c0
-void func_0021f3c0(void)
+void bcmPanelClose(void)
 {
     u32* words;
 
@@ -146,9 +146,9 @@ void func_0021f3c0(void)
     words[0] &= ~1;
 }
 
-extern void func_002265d0(void);
-extern void func_00227f30(void);
-extern void func_0022c2d0(void);
+extern void bcmPanelDrawListFrame(void);
+extern void bcmPanelDrawOverlayFrame(void);
+extern void bcmPanelDrawConfirmedPanelLayout(void);
 
 /* measured: opt_loop_invariants on, nd 4439 -> 0, retains the shared slot
  * base per orbit entry. opt_lifetimes on, nd 4 -> 0, gives the rotation
@@ -198,7 +198,7 @@ void bcmPanelDraw(void)
     atlas = bpResGetTexture(0);
     K_ASSERT((panel->flags & 1) != 0, 0x151);
     opacity = panel->weight;
-    FUN_0022B630();
+    bcmPanelDrawHints();
     switch (panel->mode) {
     case 1:
     case 2:
@@ -219,11 +219,11 @@ void bcmPanelDraw(void)
         break;
     case 4:
     case 5:
-        timer = panel->unk_4658;
+        timer = panel->overlayFrame;
         if ((s32) timer < 6) {
-            panel->unk_4658 = timer + 1;
+            panel->overlayFrame = timer + 1;
         }
-        if (panel->unk_4658 == 6) {
+        if (panel->overlayFrame == 6) {
             panel->flags &= ~8;
         }
         break;
@@ -857,7 +857,7 @@ void bcmPanelDraw(void)
     case 1:
     case 3:
     case 4:
-        func_002265d0();
+        bcmPanelDrawListFrame();
         break;
     case 0:
         tab = panel->prevTab;
@@ -870,7 +870,7 @@ void bcmPanelDraw(void)
         case 1:
         case 2:
             if (panel->transitionFrame != 3) {
-                func_002265d0();
+                bcmPanelDrawListFrame();
             }
             break;
         }
@@ -878,13 +878,13 @@ void bcmPanelDraw(void)
     }
     switch (panel->curTab) {
     case 3:
-        switch (panel->unk_4644) {
+        switch (panel->overlayKind) {
         case 1:
-            func_00227f30();
+            bcmPanelDrawOverlayFrame();
             break;
         case 0:
-            if ((panel->unk_4648 == 1) && (panel->unk_4658 != 6)) {
-                func_00227f30();
+            if ((panel->unk_4648 == 1) && (panel->overlayFrame != 6)) {
+                bcmPanelDrawOverlayFrame();
             }
             break;
         }
@@ -893,28 +893,28 @@ void bcmPanelDraw(void)
     switch (panel->curTab) {
     case 2:
     case 1:
-        switch (panel->unk_4644) {
+        switch (panel->overlayKind) {
         case 0:
         case 3:
         case 4:
-            func_0022c2d0();
+            bcmPanelDrawConfirmedPanelLayout();
             break;
         }
         break;
     }
     tab = panel->curTab;
     if ((tab == 2) || ((tab == 0) && (panel->prevTab == 2) && ((s32) panel->transitionFrame < 3))) {
-        func_00228e40();
+        bcmPanelDrawSkillList();
     } else if ((tab == 1) || ((tab == 0) && (panel->prevTab == 1) && ((s32) panel->transitionFrame < 3))) {
-        func_0022a2b0();
+        bcmPanelDrawItemList();
     } else if ((tab == 4) || ((tab == 0) && (panel->prevTab == 4) && ((s32) panel->transitionFrame < 3))) {
-        func_00224940();
+        bcmPanelDrawPersonaList();
     } else if ((tab == 3) || ((tab == 0) && (panel->prevTab == 3) && ((s32) panel->transitionFrame < 3))) {
-        func_00223290();
+        bcmPanelDrawOperationList();
     }
     switch (panel->curTab) {
     case 3:
-        switch (panel->unk_4644) {
+        switch (panel->overlayKind) {
         case 0:
             tab = panel->unk_4648;
             switch (tab) {
@@ -923,15 +923,15 @@ void bcmPanelDraw(void)
                     break;
                 }
             case 1:
-                if ((s32)panel->unk_4658 < 6) {
-                    FUN_002257F0();
+                if ((s32)panel->overlayFrame < 6) {
+                    bcmPanelDrawOverlayList();
                 }
                 break;
             }
             break;
         case 1:
         case 2:
-            FUN_002257F0();
+            bcmPanelDrawOverlayList();
             break;
         }
         break;
@@ -940,10 +940,11 @@ void bcmPanelDraw(void)
 #pragma pop
 
 /* Draw the texts of the command panel (the pass after bcmPanelDraw's quads).
- * Text pass of the panel: per flags2 layout calls the label/number drawing helpers (FUN_00227800, FUN_0022BCF0,
- * func_00229b40, func_0022ae80, FUN_00225040, func_00224150). */
+ * Text pass of the panel: per flags2 layout calls the label/number drawing helpers (bcmPanelDrawListFrameQuads, bcmPanelDrawHintTexts,
+ * bcmPanelDrawSkillTexts, bcmPanelDrawItemTexts, bcmPanelDrawPersonaTexts, bcmPanelDrawOperationTexts). */
+// Provisional name: the pass also draws quads (name says Texts only; it is the render pass after bcmPanelDraw's layout pass)
 // FUN_00221B60
-void func_00221b60(void)
+void bcmPanelDrawTexts(void)
 {
     BcmPanel* work;
     void* texture;
@@ -968,7 +969,7 @@ void func_00221b60(void)
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (1));
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (0));
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (1));
-    FUN_0022BCF0();
+    bcmPanelDrawHintTexts();
 
     {
         frame = bpTexGetFrame(texture, 0x10);
@@ -1128,12 +1129,12 @@ void func_00221b60(void)
     {
     case 3:
     case 4:
-        FUN_00227800();
+        bcmPanelDrawListFrameQuads();
         break;
     case 0:
         if ((work->prevTab == 4 || work->prevTab == 3) && work->transitionFrame != 3)
         {
-            FUN_00227800();
+            bcmPanelDrawListFrameQuads();
         }
         break;
     }
@@ -1142,57 +1143,57 @@ void func_00221b60(void)
         (sub == 0 && work->prevTab == 2 &&
          (s32)work->transitionFrame < 3))
     {
-        switch (work->unk_4644)
+        switch (work->overlayKind)
         {
         case 0:
-            FUN_00227800();
+            bcmPanelDrawListFrameQuads();
             break;
         case 3:
-            FUN_0022C5A0();
+            bcmPanelDrawConfirmedPanel();
             break;
         }
-        func_00229b40();
+        bcmPanelDrawSkillTexts();
     }
     else if (sub == 1 ||
              (sub == 0 && work->prevTab == 1 &&
               (s32)work->transitionFrame < 3))
     {
-        switch (work->unk_4644)
+        switch (work->overlayKind)
         {
         case 0:
-            FUN_00227800();
+            bcmPanelDrawListFrameQuads();
             break;
         case 4:
-            FUN_0022C5A0();
+            bcmPanelDrawConfirmedPanel();
             break;
         }
-        func_0022ae80();
+        bcmPanelDrawItemTexts();
     }
     else if (sub == 4 ||
              (sub == 0 && work->prevTab == 4 &&
               (s32)work->transitionFrame < 3))
     {
-        FUN_00225040();
+        bcmPanelDrawPersonaTexts();
     }
     sub = work->curTab;
     if (sub == 3 ||
         (sub == 0 && work->prevTab == 3 && (s32)work->transitionFrame < 3))
     {
-        func_00224150();
+        bcmPanelDrawOperationTexts();
     }
     switch (work->curTab)
     {
     case 3:
-        switch (work->unk_4644)
+        switch (work->overlayKind)
         {
         case 1:
-            FUN_002289B0();
+            bcmPanelDrawOverlayFrameQuads();
             break;
         case 0:
             if (work->unk_4648 == 1 &&
-                work->unk_4658 != 6)
+                work->overlayFrame != 6)
             {
-                FUN_002289B0();
+                bcmPanelDrawOverlayFrameQuads();
             }
             break;
         }
@@ -1201,18 +1202,18 @@ void func_00221b60(void)
     switch (work->curTab)
     {
     case 3:
-        switch (work->unk_4644)
+        switch (work->overlayKind)
         {
         case 0:
             if ((work->unk_4648 == 1 || work->unk_4648 == 2) &&
-                (s32)work->unk_4658 < 6)
+                (s32)work->overlayFrame < 6)
             {
-                FUN_00226040();
+                bcmPanelDrawOverlayTexts();
             }
             break;
         case 1:
         case 2:
-            FUN_00226040();
+            bcmPanelDrawOverlayTexts();
             break;
         }
         break;
@@ -1280,8 +1281,9 @@ void bcmPanelMoveCursorUp(u32 sel)
     bpTexSetQuadFrame(&panel->slotB, frame);
 }
 
+// Provisional name: never ran in the hook runs; 'Reset' vs an animated jump of the cursor to entry 0 (mode 8)
 // FUN_00222870
-void bcmPanel00222870(void)
+void bcmPanelResetCursor(void)
 {
     BcmPanel* panel;
     void*table;
@@ -1320,16 +1322,16 @@ void bcmPanelOpenItemList(void)
     panel->prevTab = panel->curTab;
     panel->curTab = 1;
     panel->transitionFrame = 0;
-    panel->unk_4644 = 0;
+    panel->overlayKind = 0;
     frame = bpTexGetFrame(table, panel->curSel);
     bpTexSetQuadFrame(&panel->slotA, frame);
     frame = bpTexGetFrame(table, panel->curSel + 7);
     bpTexSetQuadFrame(&panel->slotB, frame);
-    FUN_00226320();
+    bcmPanelInitListFrameQuads();
     frame = bpTexGetFrame(table, 0x23);
     bpTexSetQuadFrame(&panel->slotC, frame);
     frame = bpTexGetFrame(table, 0x23);
-    func_0021e380(&panel->slotD, frame, 1);
+    bpTexSetQuadFrameMode(&panel->slotD, frame, 1);
     bcmPanelRefreshItemRows();
 }
 /* Start the tab transition that opens the Skill list (flags2 = 2).
@@ -1351,16 +1353,16 @@ void bcmPanelOpenSkillList(void)
     panel->prevTab = panel->curTab;
     panel->curTab = 2;
     panel->transitionFrame = 0;
-    panel->unk_4644 = 0;
+    panel->overlayKind = 0;
     frame = bpTexGetFrame(table, panel->curSel);
     bpTexSetQuadFrame(&panel->slotA, frame);
     frame = bpTexGetFrame(table, panel->curSel + 7);
     bpTexSetQuadFrame(&panel->slotB, frame);
-    FUN_00226320();
+    bcmPanelInitListFrameQuads();
     frame = bpTexGetFrame(table, 0x23);
     bpTexSetQuadFrame(&panel->slotC, frame);
     frame = bpTexGetFrame(table, 0x23);
-    func_0021e380(&panel->slotD, frame, 1);
+    bpTexSetQuadFrameMode(&panel->slotD, frame, 1);
     bcmPanelRefreshSkillRows();
 }
 
@@ -1420,7 +1422,7 @@ void bcmPanelRefreshSkillRows(void)
         i++;
     }
     if (work->unk_68f8 != 0) {
-        resource = bpTexGetFrame(table6, work->unk_68f4 + 0x20);
+        resource = bpTexGetFrame(table6, work->skillIconIndex + 0x20);
         bpTexSetQuadFrame(&work->slot6900, resource);
     }
 }
@@ -1462,7 +1464,7 @@ void bcmPanelRefreshItemRows(void)
     }
     if (work->unk_68f8 != 0) {
         bpTexSetQuadFrame(&work->slot6900,
-                     bpTexGetFrame(table6, work->unk_68f4 + 0x20));
+                     bpTexGetFrame(table6, work->skillIconIndex + 0x20));
     }
 }
 #pragma pop
@@ -1490,7 +1492,7 @@ void bcmPanelCloseList(void)
 
 /* W389 measured opt_dead_assignments off: nd1212/1760B -> nd1211/1748B (window 1792B). */
 // FUN_00222FA0
-void bcmPanel00222fa0(void)
+void bcmPanelOpenOperationList(void)
 {
     BcmPanel* panel;
     void*table;
@@ -1505,22 +1507,25 @@ void bcmPanel00222fa0(void)
     panel->mode = 3;
     panel->prevTab = panel->curTab;
     panel->curTab = 3;
-    panel->unk_4644 = 0;
+    panel->overlayKind = 0;
     panel->unk_4648 = 0xffffffff;
     panel->transitionFrame = 0;
-    panel->unk_4658 = 0;
+    panel->overlayFrame = 0;
     frame = bpTexGetFrame(table, panel->curSel);
     bpTexSetQuadFrame(&panel->slotA, frame);
     frame = bpTexGetFrame(table, panel->curSel + 7);
     bpTexSetQuadFrame(&panel->slotB, frame);
-    FUN_00226320();
+    bcmPanelInitListFrameQuads();
     frame = bpTexGetFrame(table, 0x24);
     bpTexSetQuadFrame(&panel->slotC, frame);
     frame = bpTexGetFrame(table, 0x24);
-    func_0021e380(&panel->slotD, frame, 1);
+    bpTexSetQuadFrameMode(&panel->slotD, frame, 1);
     bcmPanelRefreshOperationRows();
 }
 
+/* Refresh the Tactics/operation list's quads from panel.records.c: per record the frame by type (types 0 and 2: atlas
+ * 0 frame 0x2f on the first slot; type 1, the All Members row: frame 0x29 on slots 0-1 and 0x2a on slots 2-3);
+ * asserts flags2 bit 4 (operation list). */
 // Previous body was a wrong-helper stub unrelated to retail (1120B window).
 // Rewritten from disasm: retail draws each record's icon then 2 status
 // quads (state==1 draws 4), then a table3 and table1 resource pair,
@@ -1532,7 +1537,7 @@ void bcmPanel00222fa0(void)
 // sequence/offsets/constants. Residual is that MWCC does not allocate a
 // persistent register to the rwGlobals.device.setRenderState/fpIm2DRenderTriangle casts at any
 // of the 4 sites here (recomputes transiently in $v0 instead), unlike
-// the otherwise-identical pattern in FUN_00224150 above - 6 declaration/
+// the otherwise-identical pattern in bcmPanelDrawOperationTexts above - 6 declaration/
 // statement-reorder attempts confirmed this is unfixable from C source.
 /* measured: bcmPanelRefreshOperationRows nd 19 -> 0 */
 // FUN_002230E0
@@ -1588,7 +1593,7 @@ void bcmPanelRefreshOperationRows(void)
 #pragma opt_pulloutconstants off
 #pragma opt_propagation off
 // FUN_00223290
-void func_00223290(void)
+void bcmPanelDrawOperationList(void)
 {
     BcmPanel* work;
     BcmPanelRecords* records;
@@ -1614,17 +1619,17 @@ void func_00223290(void)
     weight = work->weight;
     switch (work->curTab) {
     case 3:
-        switch (work->unk_4644) {
+        switch (work->overlayKind) {
         case 0:
-            if ((work->unk_4648 == 1 || work->unk_4648 == 2) && (s32)work->unk_4658 < 6) {
-                fade = (f32)(s32)work->unk_4658 / 6.0f;
+            if ((work->unk_4648 == 1 || work->unk_4648 == 2) && (s32)work->overlayFrame < 6) {
+                fade = (f32)(s32)work->overlayFrame / 6.0f;
             } else {
                 fade = (f32)(s32)work->transitionFrame / 3.0f;
             }
             break;
         case 1:
         case 2:
-            fade = (f32)((6 - (s32)work->unk_4658) / 6);
+            fade = (f32)((6 - (s32)work->overlayFrame) / 6);
             break;
         }
         break;
@@ -1664,9 +1669,9 @@ void func_00223290(void)
     work->flags &= ~4u;
     switch (work->curTab) {
     case 3:
-        switch (work->unk_4644) {
+        switch (work->overlayKind) {
         case 0:
-            if ((work->unk_4648 == 1 || work->unk_4648 == 2) && (s32)work->unk_4658 < 6) {
+            if ((work->unk_4648 == 1 || work->unk_4648 == 2) && (s32)work->overlayFrame < 6) {
                 K_ASSERT((work->flags2 & BCM_PANEL_LIST_OPERATION) != 0, 0x711);
                 {
                     BcmPanelRecordC* selected;
@@ -1875,7 +1880,7 @@ void func_00223290(void)
 /* Draw the command backdrop, selected record detail, and visible command rows. */
 #pragma optimization_level 2
 // FUN_00224150
-void func_00224150(void)
+void bcmPanelDrawOperationTexts(void)
 {
     BcmPanel *work;
     BcmPanelRecords *records;
@@ -1982,7 +1987,7 @@ void func_00224150(void)
 
 // Previous body used bcm_panel_read/write's wrong work-relative base for
 // the 0x55c/0x550 count/progress fields (should be overlay0-relative,
-// same bug class as FUN_00224150/FUN_00225040) and fabricated the
+// same bug class as bcmPanelDrawOperationTexts/bcmPanelDrawPersonaTexts) and fabricated the
 // interpolated y-offset via raw integer bit-pattern arithmetic instead
 // of retail's genuine float divide. The enlarged local rectangle preserves
 // retail's 0x70-byte frame, while explicit temporaries preserve mul ordering.
@@ -2009,13 +2014,13 @@ void bcmPanelOpenPersonaList(void)
     work->prevTab = work->curTab;
     work->curTab = 4;
     work->transitionFrame = 0;
-    FUN_00226320();
+    bcmPanelInitListFrameQuads();
     bpTexSetQuadFrame(&work->slotA,
                  bpTexGetFrame(table0, work->curSel));
     bpTexSetQuadFrame(&work->slotB,
                  bpTexGetFrame(table0, work->curSel + 7));
     bpTexSetQuadFrame(&work->slotC, bpTexGetFrame(table0, 0x24));
-    func_0021e380(&work->slotD, bpTexGetFrame(table0, 0x24), 1);
+    bpTexSetQuadFrameMode(&work->slotD, bpTexGetFrame(table0, 0x24), 1);
     bpTexSetQuadFrame(&records[5].icon, bpTexGetFrame(table3, 0x13));
     bpTexSetQuadFrame(&records[5].text, bpTexGetFrame(table1, 0x4b));
     i = 0;
@@ -2057,7 +2062,7 @@ void bcmPanelRefreshPersonaRows(void)
 }
 
 // FUN_00224940
-void func_00224940(void)
+void bcmPanelDrawPersonaList(void)
 {
     BcmPanel* work;
     BcmPanelRecordD* records;
@@ -2164,7 +2169,7 @@ void func_00224940(void)
 
         rect[0] = 95.0f + origin->x;
         rect[1] = 30.0f + origin->y + (f32)rowY;
-        bpIFont00238dc0(&row->text, 2, row->level, 1, rect);
+        bpIFontLayoutNumberCentered(&row->text, 2, row->level, 1, rect);
         if (rowIndex == work->listSelected - work->listScroll) {
             color[0] = 255;
             color[1] = 255;
@@ -2208,10 +2213,10 @@ void func_00224940(void)
 
 /* measured: retail takes `&rwGlobals.device.setRenderState` / `.fpIm2DRenderTriangle` into a saved register for each draw group
  * (lui/addiu per group, `lw 0($s)` per call). The plain RwRenderStateSet / RwIm2DRenderTriangle macro form reloads through
- * rwGlobals with a displacement at every call (FUN_00225040 nd 578), so the slot addresses are held in locals: one pair for the
+ * rwGlobals with a displacement at every call (bcmPanelDrawPersonaTexts nd 578), so the slot addresses are held in locals: one pair for the
  * top and tail groups (both in the function block), one pair per record in the loop body, one per slot in the inner loop. */
 // FUN_00225040
-void FUN_00225040(void)
+void bcmPanelDrawPersonaTexts(void)
 {
     BcmPanel* work;
     BcmPanelRecordD* records;
@@ -2261,7 +2266,7 @@ void FUN_00225040(void)
         RwIm2DRenderTriangle(record->icon.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(record->icon.vertices, 4, 0, 2, 3);
 
-        texture = func_00239140(1);
+        texture = bpIFontGetTexture(1);
         (*setRecordState)(rwRENDERSTATETEXTURERASTER, texture);
         RpSkyRenderStateSet(3, (void*)0x717fb);
         RpSkyRenderStateSet(2, (void*)0x44);
@@ -2294,9 +2299,9 @@ void FUN_00225040(void)
 }
 
 /* Open the overlay list (tactics or support) above the Operation rows.
- * Asserts flags2 & 4, builds the overlay entries (atlas 0 frames) and FUN_00225670. */
+ * Asserts flags2 & 4, builds the overlay entries (atlas 0 frames) and bcmPanelRefreshOverlay. */
 // FUN_002254A0
-void FUN_002254A0(void)
+void bcmPanelOpenOverlay(void)
 {
     BcmPanel* work;
     BcmPanelRecords* records;
@@ -2315,29 +2320,29 @@ void FUN_002254A0(void)
     row = records->c + current;
     records->tail.description = row->description;
     work->mode = 4;
-    work->unk_4658 = 0;
+    work->overlayFrame = 0;
     work->flags |= 8;
-    work->unk_4644 = 1;
-    FUN_00227D10();
+    work->overlayKind = 1;
+    bcmPanelInitOverlayFrameQuads();
     resource = bpTexGetFrame(table0, 0x25);
     bpTexSetQuadFrame(&work->slot4430, resource);
     resource = bpTexGetFrame(table0, 0x25);
-    func_0021e380(&work->slot4530, resource, 1);
+    bpTexSetQuadFrameMode(&work->slot4530, resource, 1);
     resource = bpTexGetFrame(table0, 0x2f);
     bpTexSetQuadFrame(&records->tail.slot, resource);
-    FUN_00225670();
+    bcmPanelRefreshOverlay();
 }
 
 // Previous body was a wrong-helper stub (232B) unrelated to retail (1296B
 // window). Rewritten from disasm: retail does a 9-entry jump-table
 // resource dispatch + per-slot rwGlobals.device.setRenderState/fpIm2DRenderTriangle indirect-vtable
-// quad-draw calls (matching FUN_00229B40's style), not the guessed
+// quad-draw calls (matching bcmPanelDrawSkillTexts's style), not the guessed
 // bcm_panel_* helpers. obj now 1292B/1296B; residual is a single
 // register-bank choice (retail s3/mine s4 for `work`) cascading through
 // the whole body - 2 declaration-order attempts had no effect (floor).
 /* W389 measured opt_lifetimes on: nd562/1296B -> nd217/1280B (window 1296B). */
 // FUN_002255F0
-void FUN_002255F0(void)
+void bcmPanelCloseOverlay(void)
 {
     BcmPanel* panel;
     void*table;
@@ -2346,23 +2351,23 @@ void FUN_002255F0(void)
     panel = sBcmPanel;
     table = bpResGetTexture(0);
     panel->mode = 5;
-    panel->unk_4658 = 0;
+    panel->overlayFrame = 0;
     panel->flags |= 8;
-    panel->unk_4644 = 0;
+    panel->overlayKind = 0;
     panel->unk_4648 = 1;
 }
 
 /* Refresh the quads of the overlay list.
  * Places each overlay entry's quad (rect, scale) from overlay.selected/offset/count. */
 // FUN_00225670 MATCHING
-void FUN_00225670(void)
+void bcmPanelRefreshOverlay(void)
 {
     BcmPanel* work;
     BcmPanelOverlay* overlay0;
     BcmPanelOverlayEntry* overlayI;
     void*table0;
     void*resource;
-    void* frame;
+    BpTexFrameData* frame;
     BpTexGeometry rect;
     f32 scale;
     f32 value;
@@ -2378,7 +2383,7 @@ void FUN_00225670(void)
         overlayI = overlay0->entries + i;
         bpTexSetQuadFrame(&overlayI->slot, resource);
     }
-    frame = (void*)bpTexGetFrame(table0, 0x1d);
+    frame = bpTexGetFrame(table0, 0x1d);
     {
         s32 count = overlay0->count;
         s32 progress = overlay0->progress;
@@ -2392,17 +2397,17 @@ void FUN_00225670(void)
     }
     rect[0] = 60.0f;
     rect[1] = 237.0f + offsetY;
-    rect[2] = (f32)((BpTexFrameData*)frame)->width;
-    rect[3] = (f32)((BpTexFrameData*)frame)->height;
+    rect[2] = (f32)frame->width;
+    rect[3] = (f32)frame->height;
     bpTexSetQuadRect(&work->slot3730, rect);
 }
 
-/* measured: FUN_002257F0 opt_loop_invariants on, nd 1036 -> 0.
+/* measured: bcmPanelDrawOverlayList opt_loop_invariants on, nd 1036 -> 0.
  * Row colour packing is invariant; detail labels pack their own colours. */
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_002257F0
-void FUN_002257F0(void)
+void bcmPanelDrawOverlayList(void)
 {
     BcmPanel* work;
     BcmPanelOverlay* overlay;
@@ -2436,14 +2441,14 @@ void FUN_002257F0(void)
     rowOrigin = &work->rowOrigin;
     detailOrigin = &work->detailOrigin;
 
-    mode = work->unk_4644;
+    mode = work->overlayKind;
     switch (mode) {
     case 1:
     case 2:
-        fade = (f32)(s32)work->unk_4658 / 6.0f;
+        fade = (f32)(s32)work->overlayFrame / 6.0f;
         break;
     case 0:
-        fade = (f32)(6 - (s32)work->unk_4658) / 6.0f;
+        fade = (f32)(6 - (s32)work->overlayFrame) / 6.0f;
         break;
     default:
         K_ASSERT(0, 0x9e0);
@@ -2530,11 +2535,11 @@ void FUN_002257F0(void)
 
     switch (work->curTab) {
     case 3:
-        mode = work->unk_4644;
+        mode = work->overlayKind;
         switch (mode) {
         case 0:
             if (work->unk_4648 == 1 || work->unk_4648 == 2) {
-                if ((s32)work->unk_4658 < 6) {
+                if ((s32)work->overlayFrame < 6) {
                     K_ASSERT((work->flags2 & BCM_PANEL_LIST_OPERATION) != 0, 0xa38);
 
                     detailLabel = overlay->detailLabel;
@@ -2588,7 +2593,7 @@ void FUN_002257F0(void)
  * and does not match, so the slot addresses are held in locals: `setState` and `setQuad` for the function block (strip, quads, final pair),
  * one `setRecordQuad` per overlay entry in the loop body. */
 // FUN_00226040
-void FUN_00226040(void)
+void bcmPanelDrawOverlayTexts(void)
 {
     BcmPanel* work;
     BcmPanelOverlay* overlay0;
@@ -2641,8 +2646,12 @@ void FUN_00226040(void)
     }
 }
 
+/* Set the atlas frames of the open list's chrome quads when a list opens: slots1530[0..8] frames 0x1e, 0x1f, 0x20,
+ * 0x21, 0x1e, 0x1f, 0x1f, 0x21, 0x1f (the last five through bpTexSetQuadFrameMode with draw modes 1, 1, 0, 0, 4),
+ * slot2130 frame 0x1d (scroll arrow), slots1e30 frames 0x26, 0x27, 0x26 (the last with mode 2), and the six row pairs
+ * (frame 0x2c, the second quad with mode 1). */
 // FUN_00226320
-void FUN_00226320(void)
+void bcmPanelInitListFrameQuads(void)
 {
     void*table;
     BcmPanel* base;
@@ -2662,26 +2671,26 @@ void FUN_00226320(void)
         bpTexSetQuadFrame(&base->slots1530[1], bpTexGetFrame(table, 0x1f));
         bpTexSetQuadFrame(&base->slots1530[2], bpTexGetFrame(table, 0x20));
         bpTexSetQuadFrame(&base->slots1530[3], bpTexGetFrame(table, 0x21));
-        func_0021e380(&base->slots1530[4], bpTexGetFrame(table, 0x1e), 1);
-        func_0021e380(&base->slots1530[5], bpTexGetFrame(table, 0x1f), 1);
-        func_0021e380(&base->slots1530[6], bpTexGetFrame(table, 0x1f), 0);
-        func_0021e380(&base->slots1530[7], bpTexGetFrame(table, 0x21), 0);
-        func_0021e380(&base->slots1530[8], bpTexGetFrame(table, 0x1f), 4);
+        bpTexSetQuadFrameMode(&base->slots1530[4], bpTexGetFrame(table, 0x1e), 1);
+        bpTexSetQuadFrameMode(&base->slots1530[5], bpTexGetFrame(table, 0x1f), 1);
+        bpTexSetQuadFrameMode(&base->slots1530[6], bpTexGetFrame(table, 0x1f), 0);
+        bpTexSetQuadFrameMode(&base->slots1530[7], bpTexGetFrame(table, 0x21), 0);
+        bpTexSetQuadFrameMode(&base->slots1530[8], bpTexGetFrame(table, 0x1f), 4);
         break;
     }
     bpTexSetQuadFrame(&base->slot2130, bpTexGetFrame(table, 0x1d));
     bpTexSetQuadFrame(&base->slots1e30[0], bpTexGetFrame(table, 0x26));
     bpTexSetQuadFrame(&base->slots1e30[1], bpTexGetFrame(table, 0x27));
-    func_0021e380(&base->slots1e30[2], bpTexGetFrame(table, 0x26), 2);
+    bpTexSetQuadFrameMode(&base->slots1e30[2], bpTexGetFrame(table, 0x26), 2);
     resource = bpTexGetFrame(table, 0x2c);
     for (i = 0; i < 6; ++i) {
         bpTexSetQuadFrame(&base->pairs[i].a, resource);
-        func_0021e380(&base->pairs[i].b, resource, 1);
+        bpTexSetQuadFrameMode(&base->pairs[i].b, resource, 1);
     }
 }
 
 
-/* measured: func_002265d0 fnalign edit instructions 300 -> 0: the frame block's y is the row loop's y (a second web numbered after the reloaded origin.y), opt_lifetimes + opt_foldconstants off (retail keeps `75.0f + shiftDown` and the
+/* measured: bcmPanelDrawListFrame fnalign edit instructions 300 -> 0: the frame block's y is the row loop's y (a second web numbered after the reloaded origin.y), opt_lifetimes + opt_foldconstants off (retail keeps `75.0f + shiftDown` and the
  * `237.0f`-style sums as runtime adds) + opt_loop_invariants on (retail's `i = 0` / `j = 0` come before the hoisted `75.0f + shiftDown`, `47.0f + origin.x` and
  * `43.0f + baseY`; these stay inside the loops, with `y += rowOffset` so the `baseY +` add is not hoisted with them), the declaration order of the float locals
  * (slide, fade, shiftUp, shiftDown, weight: found by permutation search), `y = baseY; y += 4.0f` (a constant-first `baseY + 4.0f` flips the add.s operands), one
@@ -2692,7 +2701,7 @@ void FUN_00226320(void)
 #pragma opt_foldconstants off
 #pragma opt_loop_invariants on
 // FUN_002265D0
-void func_002265d0(void)
+void bcmPanelDrawListFrame(void)
 {
     BcmPanel* panel;
     void* atlas;
@@ -2737,16 +2746,16 @@ void func_002265d0(void)
         origin.y = 237.0f + ((40.0f * (f32)(s32)panel->transitionFrame) / 3.0f);
         break;
     case 3:
-        switch (panel->unk_4644) {
+        switch (panel->overlayKind) {
         case 1:
         case 2:
-            slide = (f32)(s32)panel->unk_4658 / 6.0f;
+            slide = (f32)(s32)panel->overlayFrame / 6.0f;
             origin.x = 38.0f + (-191.0f * slide);
             origin.y = 237.0f + (-66.0f * slide);
             break;
         case 0:
-            if (((panel->unk_4648 == 1) || (panel->unk_4648 == 2)) && ((s32)panel->unk_4658 < 6)) {
-                slide = (f32)(s32)panel->unk_4658 / 6.0f;
+            if (((panel->unk_4648 == 1) || (panel->unk_4648 == 2)) && ((s32)panel->overlayFrame < 6)) {
+                slide = (f32)(s32)panel->overlayFrame / 6.0f;
                 origin.x = -153.0f + (191.0f * slide);
                 origin.y = 171.0f + (66.0f * slide);
             } else {
@@ -2770,21 +2779,21 @@ void func_002265d0(void)
         fade = (f32)(s32)panel->transitionFrame / 3.0f;
         /* Retail keeps this state test at 002269A4 (`beqz; beq 2; addiu 1` falling into the next statement). b210 deletes the store
          * because fade already holds the value, and the compares stay. */
-        if (panel->unk_4644 == 0 || panel->unk_4644 == 2 || panel->unk_4644 == 1) {
+        if (panel->overlayKind == 0 || panel->overlayKind == 2 || panel->overlayKind == 1) {
             fade = (f32)(s32)panel->transitionFrame / 3.0f;
         }
         break;
     }
     switch (panel->curTab) {
     case 3:
-        switch (panel->unk_4644) {
+        switch (panel->overlayKind) {
         case 1:
         case 2:
-            slide = (f32)(6 - (s32)panel->unk_4658) / 6.0f;
+            slide = (f32)(6 - (s32)panel->overlayFrame) / 6.0f;
             break;
         case 0:
-            if (((panel->unk_4648 == 1) || (panel->unk_4648 == 2)) && ((s32)panel->unk_4658 < 6)) {
-                slide = (f32)(s32)panel->unk_4658 / 6.0f;
+            if (((panel->unk_4648 == 1) || (panel->unk_4648 == 2)) && ((s32)panel->overlayFrame < 6)) {
+                slide = (f32)(s32)panel->overlayFrame / 6.0f;
             } else {
                 slide = 1.0f;
             }
@@ -2888,14 +2897,14 @@ void func_002265d0(void)
     }
     switch (panel->curTab) {
     case 3:
-        switch (panel->unk_4644) {
+        switch (panel->overlayKind) {
         case 1:
         case 2:
-            slide = (f32)(6 - (s32)panel->unk_4658) / 6.0f;
+            slide = (f32)(6 - (s32)panel->overlayFrame) / 6.0f;
             break;
         case 0:
-            if (((panel->unk_4648 == 1) || (panel->unk_4648 == 2)) && ((s32)panel->unk_4658 < 6)) {
-                slide = (f32)(s32)panel->unk_4658 / 6.0f;
+            if (((panel->unk_4648 == 1) || (panel->unk_4648 == 2)) && ((s32)panel->overlayFrame < 6)) {
+                slide = (f32)(s32)panel->overlayFrame / 6.0f;
             } else {
                 slide = 1.0f;
             }
@@ -2975,14 +2984,14 @@ void func_002265d0(void)
     case 0:
         break;
     case 3:
-        switch (panel->unk_4644) {
+        switch (panel->overlayKind) {
         case 1:
         case 2:
-            slide = (f32)(6 - (s32)panel->unk_4658) / 6.0f;
+            slide = (f32)(6 - (s32)panel->overlayFrame) / 6.0f;
             break;
         case 0:
-            if (((panel->unk_4648 == 1) || (panel->unk_4648 == 2)) && ((s32)panel->unk_4658 < 6)) {
-                slide = (f32)(s32)panel->unk_4658 / 6.0f;
+            if (((panel->unk_4648 == 1) || (panel->unk_4648 == 2)) && ((s32)panel->overlayFrame < 6)) {
+                slide = (f32)(s32)panel->overlayFrame / 6.0f;
             } else {
                 slide = 1.0f;
             }
@@ -3014,8 +3023,11 @@ void func_002265d0(void)
 /* W389 measured opt_loop_invariants on: nd1997/2852B -> nd1941/2732B (window 3024B). */
 #pragma push
 #pragma opt_lifetimes on
+/* Render the open list's chrome quads: slots1530[0..8] (frames 0x1e, 0x1f, 0x20, 0x21, 0x1e, 0x1f, 0x1f, 0x21, 0x1f),
+ * slots1e30[0..2] (frames 0x26, 0x27, 0x26), slot2130 (frame 0x1d) when the list has more than 4 rows (and is not tab
+ * 3), then 4, 5 or 6 row pairs by unk_7210. */
 // FUN_00227800
-void FUN_00227800(void)
+void bcmPanelDrawListFrameQuads(void)
 {
     void*table0;
     BcmPanel* work;
@@ -3108,8 +3120,11 @@ void FUN_00227800(void)
 #pragma opt_lifetimes reset
 
 
+/* Set the frames of the overlay list's chrome quads when the overlay opens (the +0x2e30.. slots with atlas frames
+ * 0x1e, 0x1f, 0x20, 0x21 and mirrored copies of 0x1e/0x1f, the scroll pieces 0x26, 0x27, 0x26 at +0x3430.., the arrow
+ * 0x1d at +0x3730 and five row pairs of frame 0x2c at +0x3830). */
 // FUN_00227D10
-void FUN_00227D10(void)
+void bcmPanelInitOverlayFrameQuads(void)
 {
     s32 i;
     u8* base;
@@ -3123,17 +3138,17 @@ void FUN_00227D10(void)
     bpTexSetQuadFrame(base + 0x2f30, bpTexGetFrame(table, 0x1f));
     bpTexSetQuadFrame(base + 0x3030, bpTexGetFrame(table, 0x20));
     bpTexSetQuadFrame(base + 0x3130, bpTexGetFrame(table, 0x21));
-    func_0021e380(base + 0x3230, bpTexGetFrame(table, 0x1e), 1);
-    func_0021e380(base + 0x3330, bpTexGetFrame(table, 0x1f), 1);
+    bpTexSetQuadFrameMode(base + 0x3230, bpTexGetFrame(table, 0x1e), 1);
+    bpTexSetQuadFrameMode(base + 0x3330, bpTexGetFrame(table, 0x1f), 1);
     bpTexSetQuadFrame(base + 0x3730, bpTexGetFrame(table, 0x1d));
     bpTexSetQuadFrame(base + 0x3430, bpTexGetFrame(table, 0x26));
     bpTexSetQuadFrame(base + 0x3530, bpTexGetFrame(table, 0x27));
-    func_0021e380(base + 0x3630, bpTexGetFrame(table, 0x26), 2);
+    bpTexSetQuadFrameMode(base + 0x3630, bpTexGetFrame(table, 0x26), 2);
     resource = bpTexGetFrame(table, 0x2c);
     for (i = 0; i < 5; ++i) {
         u8* record = base + (i << 9);
         bpTexSetQuadFrame(record + 0x3830, resource);
-        func_0021e380(record + 0x3930, resource, 1);
+        bpTexSetQuadFrameMode(record + 0x3930, resource, 1);
     }
 }
 
@@ -3164,7 +3179,7 @@ void FUN_00227D10(void)
 
 
 
-/* measured: func_00227f30 fnalign edit instructions 163 -> 66 -> 0: opt_lifetimes keeps the loop counters and the fade in their own registers, opt_foldconstants off
+/* measured: bcmPanelDrawOverlayFrame fnalign edit instructions 163 -> 66 -> 0: opt_lifetimes keeps the loop counters and the fade in their own registers, opt_foldconstants off
  * keeps `237.0f + 4.0f` as the runtime add retail has, opt_loop_invariants on hoists the list rows' `47.0f + origin.x` and `43.0f + rowY` after `j = 0`.
  * rowY is read back from the origin it was stored into (`origin.y = 237.0f; rowY = origin.y`): b210 forwards the stored word as `mtc1`, so the value is
  * not a rematerialisable constant and lives in $f23 across the calls. */
@@ -3174,7 +3189,7 @@ void FUN_00227D10(void)
 #pragma opt_loop_invariants on
 /* Lays out the list panel: the six corner slots, the frame, the scroll bar and the four two-part rows, with the state's fade. */
 // FUN_00227F30
-void func_00227f30(void)
+void bcmPanelDrawOverlayFrame(void)
 {
     BcmPanel* panel;
     void* atlas;
@@ -3275,33 +3290,33 @@ void func_00227f30(void)
         fade = (f32)(3 - (s32)panel->transitionFrame) / 3.0f;
         break;
     case 3:
-        switch (panel->unk_4644) {
+        switch (panel->overlayKind) {
         case 1:
         case 2:
-            fade = (f32)(s32)panel->unk_4658 / 6.0f;
+            fade = (f32)(s32)panel->overlayFrame / 6.0f;
             break;
         case 0:
-            if (panel->unk_4658 == 6) {
+            if (panel->overlayFrame == 6) {
                 fade = 1.0f;
             } else {
-                fade = (f32)(6 - (s32)panel->unk_4658) / 6.0f;
+                fade = (f32)(6 - (s32)panel->overlayFrame) / 6.0f;
             }
             break;
         }
         break;
     }
     alpha = (u8)(255.0f * fade * weight);
-    switch (panel->unk_4644) {
+    switch (panel->overlayKind) {
     case 1:
     case 2:
-        color[0] = (6 - (s32)panel->unk_4658) * 255 / 6;
-        color[1] = (6 - (s32)panel->unk_4658) * 255 / 6;
-        color[2] = (6 - (s32)panel->unk_4658) * 255 / 6;
+        color[0] = (6 - (s32)panel->overlayFrame) * 255 / 6;
+        color[1] = (6 - (s32)panel->overlayFrame) * 255 / 6;
+        color[2] = (6 - (s32)panel->overlayFrame) * 255 / 6;
         break;
     case 0:
-        color[0] = (s32)panel->unk_4658 * 255 / 6;
-        color[1] = (s32)panel->unk_4658 * 255 / 6;
-        color[2] = (s32)panel->unk_4658 * 255 / 6;
+        color[0] = (s32)panel->overlayFrame * 255 / 6;
+        color[1] = (s32)panel->overlayFrame * 255 / 6;
+        color[2] = (s32)panel->overlayFrame * 255 / 6;
         break;
     }
     color[0] = 0xff;
@@ -3397,8 +3412,11 @@ void func_00227f30(void)
 }
 #pragma pop
 
+/* Render the overlay list's chrome quads: six frame pieces (+0x2e30.., atlas frames 0x1e, 0x1f, 0x20, 0x21, 0x1e,
+ * 0x1f), the three scroll quads (frames 0x26, 0x27, 0x26), four row pairs (frame 0x2c) and the two frame-0x23 quads,
+ * with the texture filter set to 2 and the sky render states. */
 // FUN_002289B0
-void FUN_002289B0(void)
+void bcmPanelDrawOverlayFrameQuads(void)
 {
     u8* work;
     u8* base;
@@ -3487,7 +3505,7 @@ void FUN_002289B0(void)
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 // FUN_00228E40
-void func_00228e40(void)
+void bcmPanelDrawSkillList(void)
 {
     BcmPanel* work;
     BcmPanelRecordA* records;
@@ -3536,7 +3554,7 @@ void func_00228e40(void)
         break;
     }
 
-    switch (work->unk_4644) {
+    switch (work->overlayKind) {
     case 0:
         rowVisibility = 1.0f;
         break;
@@ -3589,7 +3607,7 @@ void func_00228e40(void)
         rect[1] = 19.0f + origin->y + (f32)labelY;
         frFontSetLinePosition(label, (s32)rect[0] * 16, (s32)rect[1] * 8);
 
-        if (record->unk_00 & 1) {
+        if (record->flags & 1) {
             textColor = dimmedColor;
         } else if (rowIndex == work->listSelected - work->listScroll) {
             textColor = selectedColor;
@@ -3622,7 +3640,7 @@ void func_00228e40(void)
 
         rect[0] = (f32)281 + origin->x;
         rect[1] = 30.0f + origin->y + (f32)iconY;
-        bpIFont00238bf0(&record->cost[0], 3, record->costValue, 1, rect);
+        bpIFontLayoutNumberRight(&record->cost[0], 3, record->costValue, 1, rect);
 
         current = work->listSelected - work->listScroll;
         if (rowIndex == current) {
@@ -3660,7 +3678,7 @@ void func_00228e40(void)
         bpTexSetQuadColor(&record->badge, color);
     }
 
-    switch (work->unk_4644) {
+    switch (work->overlayKind) {
     case 3: {
         f32 baseY;
 
@@ -3707,7 +3725,7 @@ void func_00228e40(void)
         baseY = 31.0f + origin->y;
         baseY += 77.0f;
         rect[1] = baseY;
-        bpIFont00238bf0(&detail->cost[0], 3, detail->costValue, 1, rect);
+        bpIFontLayoutNumberRight(&detail->cost[0], 3, detail->costValue, 1, rect);
 
         color[0] = 0xff;
         color[1] = 0xff;
@@ -3738,7 +3756,7 @@ void func_00228e40(void)
 #pragma pop
 
 // FUN_00229B40
-void func_00229b40(void)
+void bcmPanelDrawSkillTexts(void)
 {
     BcmPanel* work;
     BcmPanelRecordA* records;
@@ -3788,7 +3806,7 @@ void func_00229b40(void)
         }
         RwIm2DRenderTriangle(record->icon.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(record->icon.vertices, 4, 0, 2, 3);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_00239140(1));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetTexture(1));
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RwIm2DRenderTriangle(record->cost[0].vertices, 4, 0, 1, 2);
@@ -3806,7 +3824,7 @@ void func_00229b40(void)
     }
 
     /* The separate selected entry is only visible in detail mode. */
-    switch (work->unk_4644) {
+    switch (work->overlayKind) {
     case 3:
         record = &work->single.a;
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
@@ -3826,7 +3844,7 @@ void func_00229b40(void)
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
         RwIm2DRenderTriangle(record->icon.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(record->icon.vertices, 4, 0, 2, 3);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_00239140(1));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetTexture(1));
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RwIm2DRenderTriangle(record->cost[0].vertices, 4, 0, 1, 2);
@@ -3848,7 +3866,7 @@ void func_00229b40(void)
 // Previous body was a wrong-helper stub unrelated to retail (624B window).
 // Rewritten from disasm: retail loops 3 quad-setter calls, then computes a
 // flag from state fields 0x463c/0x4644, gating frFontDrawListEx + a resource
-// draw, matching FUN_0022C5A0's rwGlobals.device.setRenderState/fpIm2DRenderTriangle style.
+// draw, matching bcmPanelDrawConfirmedPanel's rwGlobals.device.setRenderState/fpIm2DRenderTriangle style.
 // nd 89->7 (obj 612B/624B); residual is the state-1 loop's register-bank
 // Fixed: swapping i and record declaration order resolved the s3/s4 register coloring.
 /* measured: 0022A2B0 nd 1232 without loop invariants, nd 14 without
@@ -3858,7 +3876,7 @@ void func_00229b40(void)
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 // FUN_0022A2B0
-void func_0022a2b0(void)
+void bcmPanelDrawItemList(void)
 {
     BcmPanel* work;
     BcmPanelRecordB* records;
@@ -3905,7 +3923,7 @@ void func_0022a2b0(void)
         break;
     }
 
-    switch (work->unk_4644) {
+    switch (work->overlayKind) {
     case 0:
         rowVisibility = 1.0f;
         break;
@@ -3979,7 +3997,7 @@ void func_0022a2b0(void)
 
         rect[0] = (f32)315 + origin->x;
         rect[1] = 29.0f + origin->y + (f32)iconY;
-        bpIFont00238bf0(&record->text, 2, record->itemCount, 1, rect);
+        bpIFontLayoutNumberRight(&record->text, 2, record->itemCount, 1, rect);
 
         current = work->listSelected - work->listScroll;
         if (rowIndex == current) {
@@ -4017,7 +4035,7 @@ void func_0022a2b0(void)
         bpTexSetQuadColor(&record->badge, color);
     }
 
-    switch (work->unk_4644) {
+    switch (work->overlayKind) {
     case 4: {
         BcmPanelRecordB* detail;
         f32 baseY;
@@ -4054,7 +4072,7 @@ void func_0022a2b0(void)
         baseY = 31.0f + origin->y;
         baseY += 77.0f;
         rect[1] = baseY;
-        bpIFont00238bf0(&detail->text, 2, detail->itemCount, 1, rect);
+        bpIFontLayoutNumberRight(&detail->text, 2, detail->itemCount, 1, rect);
 
         color[0] = 0xff;
         color[1] = 0xff;
@@ -4090,7 +4108,7 @@ void func_0022a2b0(void)
 #pragma push
 #pragma opt_propagation off
 // FUN_0022AE80
-void func_0022ae80(void)
+void bcmPanelDrawItemTexts(void)
 {
     BcmPanel *work;
     BcmPanelRecordB *records;
@@ -4135,7 +4153,7 @@ void func_0022ae80(void)
 
         /* The numeric atlas reuses the slot acquired for this row's icon. */
         setNumberTexture = setRowTexture;
-        texture = func_00239140(1);
+        texture = bpIFontGetTexture(1);
         (*setNumberTexture)(rwRENDERSTATETEXTURERASTER, texture);
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
@@ -4156,7 +4174,7 @@ void func_0022ae80(void)
         RwIm2DRenderTriangle(record->badge.vertices, 4, 0, 2, 3);
     }
 
-    switch (work->unk_4644) {
+    switch (work->overlayKind) {
     case 4:
         detail = &work->single.b;
         frFontDrawListEx(work->single.b.label, 1, 0);
@@ -4170,7 +4188,7 @@ void func_0022ae80(void)
         RwIm2DRenderTriangle(detail->icon.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(detail->icon.vertices, 4, 0, 2, 3);
 
-        texture = func_00239140(1);
+        texture = bpIFontGetTexture(1);
         (*setDetailTexture)(rwRENDERSTATETEXTURERASTER, texture);
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
@@ -4201,14 +4219,15 @@ u32 bcmPanelIsTransitioning(void)
 }
 
 // FUN_0022b530
-u32 bcmPanel0022b530(void)
+u32 bcmPanelIsOverlayAnimating(void)
 {
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     return sBcmPanel->flags & 8;
 }
 
+// Provisional name: 'hint icon' reading of atlas frames 0x3e..0x40 (button hints) is from pictures only
 // FUN_0022B580
-void bcmPanel0022b580(void)
+void bcmPanelInitHintIconQuads(void)
 {
     BcmPanel* panel;
     void*table;
@@ -4226,8 +4245,9 @@ void bcmPanel0022b580(void)
 
 #pragma push
 #pragma opt_loop_invariants on
+// Provisional name: 'Hints' = the three bottom icons are button hints (also lays out the description label)
 // FUN_0022B630
-void FUN_0022B630(void)
+void bcmPanelDrawHints(void)
 {
     BcmPanel* work;
     void* commandAtlas;
@@ -4349,7 +4369,7 @@ void FUN_0022B630(void)
         if (work->unk_68f8 != 0) {
             u32 frameId;
             const BpTexFrameData* frame;
-            frameId = work->unk_68f4 + 0x20;
+            frameId = work->skillIconIndex + 0x20;
             frame = bpTexGetFrame(skillAtlas, frameId);
             rect[0] = 161.0f;
             rect[1] = 380.0f;
@@ -4364,7 +4384,7 @@ void FUN_0022B630(void)
         }
         break;
     case 3:
-        overlayMode = work->unk_4644;
+        overlayMode = work->overlayKind;
         switch (overlayMode) {
         case 1:
         case 2:
@@ -4391,8 +4411,9 @@ void FUN_0022B630(void)
 // Previous body was a wrong-helper stub unrelated to retail (720B window).
 // Rewritten from disasm: retail draws 3 rects (2 sharing a resource fetch)
 // with a shared alpha255=255*weight computed once and reused, matching
+// Provisional name: 'HintTexts': one pass that renders the hint icons, the description label and the skill icon
 // FUN_0022BCF0
-void FUN_0022BCF0(void)
+void bcmPanelDrawHintTexts(void)
 {
     BcmPanel* work;
     void*table6;
@@ -4427,7 +4448,7 @@ void FUN_0022BCF0(void)
         flag = 1;
         break;
     case 3:
-        state2 = work->unk_4644;
+        state2 = work->overlayKind;
         switch (state2) {
         case 1:
             flag = 1;
@@ -4439,7 +4460,7 @@ void FUN_0022BCF0(void)
     if (flag != 0) {
         frFontDrawListEx(work->ownedLayout, 1, 0);
         if (work->unk_68f8 != 0) {
-            resource = bpTexGetFrame(table6, work->unk_68f4 + 0x20);
+            resource = bpTexGetFrame(table6, work->skillIconIndex + 0x20);
             texture = bpTexGetFrameRaster(resource);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texture);
             RpSkyRenderStateSet(3, (void*)0x717fb);
@@ -4470,7 +4491,7 @@ void bcmPanelShowConfirmedSkill(void)
     base = sBcmPanel;
     table0 = bpResGetTexture(0);
     table6 = bpResGetTexture(6);
-    FUN_0022C210();
+    bcmPanelInitConfirmedQuads();
     slot = &base->single.a;
     switch (slot->state) {
     case 0:
@@ -4488,17 +4509,17 @@ void bcmPanelShowConfirmedSkill(void)
     }
     resource = bpTexGetFrame(table6, 0x2b);
     bpTexSetQuadFrame(&slot->badge, resource);
-    base->unk_4644 = 3;
+    base->overlayKind = 3;
 }
 #pragma pop
 
 /* Hide the confirmed skill's panel (clears the single-record tag).
- * sBcmPanel->unk_4644 = 0 (the tag of the 'single' record union). */
+ * sBcmPanel->overlayKind = 0 (the tag of the 'single' record union). */
 // FUN_0022C0A0
-void FUN_0022C0A0(void)
+void bcmPanelHideConfirmedSkill(void)
 {
     K_ASSERT(sBcmPanel != NULL, 0xe6);
-    (sBcmPanel)->unk_4644 = 0;
+    (sBcmPanel)->overlayKind = 0;
 }
 
 
@@ -4568,8 +4589,9 @@ void FUN_0022C0A0(void)
 #pragma opt_dead_assignments off
 /* Show the confirmed item's panel (single record, layout b).
  * The same for the confirmed item (single record, layout b with the item count). */
+// Provisional name: never ran; the item bar is read as the skill bar's mirror (layout b with owned count, unk_4644 = 4)
 // FUN_0022C0E0
-void FUN_0022C0E0(void)
+void bcmPanelShowConfirmedItem(void)
 {
     BcmPanel* base;
     BcmPanelRecordB* slot;
@@ -4580,7 +4602,7 @@ void FUN_0022C0E0(void)
     base = sBcmPanel;
     table0 = bpResGetTexture(0);
     table6 = bpResGetTexture(6);
-    FUN_0022C210();
+    bcmPanelInitConfirmedQuads();
     slot = &base->single.b;
     bpTexSetQuadFrame(&slot->icon,
                  bpTexGetFrame(table0, 0x28));
@@ -4591,19 +4613,20 @@ void FUN_0022C0E0(void)
     }
     bpTexSetQuadFrame(&slot->badge,
                  bpTexGetFrame(table6, 0x1a));
-    base->unk_4644 = 4;
+    base->overlayKind = 4;
 }
 #pragma pop
 
+// Provisional name: never ran; the body (unk_4644 = 0) is identical to the skill version, the item meaning comes only from the caller's state 2
 // FUN_0022C1D0
-void FUN_0022C1D0(void)
+void bcmPanelHideConfirmedItem(void)
 {
     K_ASSERT(sBcmPanel != NULL, 0xe6);
-    (sBcmPanel)->unk_4644 = 0;
+    (sBcmPanel)->overlayKind = 0;
 }
 
 // FUN_0022C210
-void FUN_0022C210(void)
+void bcmPanelInitConfirmedQuads(void)
 {
     u8* base;
     void*table;
@@ -4614,13 +4637,15 @@ void FUN_0022C210(void)
     table = bpResGetTexture(0);
     resource = bpTexGetFrame(table, 0x42);
     bpTexSetQuadFrame(base + 0x6a00, resource);
-    func_0021e380(base + 0x6b00, resource, 1);
+    bpTexSetQuadFrameMode(base + 0x6b00, resource, 1);
     bpTexSetQuadFrame(base + 0x6c00,
                  bpTexGetFrame(table, 0x43));
 }
 
+/* Lay out the three quads of the confirmed-command bar at y 317: left cap (atlas 0 frame 0x42) at x 57, the middle
+ * piece (133 wide) after it and the right cap (frame 0x43) at x 400, each with alpha 255 * the panel's fade weight. */
 // FUN_0022C2D0
-void func_0022c2d0(void)
+void bcmPanelDrawConfirmedPanelLayout(void)
 {
     BcmPanel* work;
     void*table0;
@@ -4680,7 +4705,7 @@ void func_0022c2d0(void)
 
 
 // FUN_0022C5A0
-void FUN_0022C5A0(void)
+void bcmPanelDrawConfirmedPanel(void)
 {
     u8* base;
     void*resource;

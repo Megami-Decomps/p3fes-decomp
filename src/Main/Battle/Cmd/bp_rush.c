@@ -45,7 +45,7 @@ void bpRushShutdown(void)
  * Asserts gBpRushWork (retail assert file bp_rush.c), sets the main quad and the 7 spinner quads to rush raster
  * frames 0/1 (bsRootGetRushRaster), visibilities and spinFrame to 0, bpRushUpdateGeometry. */
 // FUN_0025CF20
-void FUN_0025cf20(void)
+void bpRushSetup(void)
 {
     u32 flags;
     BpRushWork* dialog;
@@ -76,6 +76,8 @@ void FUN_0025cf20(void)
     dialog->flags |= 1;
 }
 
+/* Per-flip update of the All-Out Attack ('rush') prompt: spinFrame cycles 0..9, mainVisibility fades 0..16 (down
+ * while flags 0x10 or 0x20 is set) and spinnerVisibility 0..10 (up while flag 0x40), then bpRushUpdateGeometry. */
 // FUN_0025d020
 void bpRushUpdate(void)
 {
@@ -110,6 +112,9 @@ void bpRushUpdate(void)
     }
 }
 
+/* Place the rush prompt's quads: the main quad at (41, 379) with alpha from mainVisibility, and seven spinner quads
+ * on a circle (radius 20 * the two visibilities) that rotates with spinFrame / 10 turns; sine/cosine through
+ * FUN_0052e878 / FUN_0052e6d8. */
 // FUN_0025D130
 void bpRushUpdateGeometry(void)
 {
@@ -185,6 +190,8 @@ void bpRushUpdateGeometry(void)
 /* measured: bpRushDraw nd 377 -> 0 with opt_propagation off (the callback table addresses stay in saved registers). */
 #pragma push
 #pragma opt_propagation off
+/* Draw the rush prompt while its flag 1 is set: the seven spinner quads (rush raster frame 1) with a different
+ * alpha-test state, then the main quad (frame 0). */
 // FUN_0025D470
 void bpRushDraw(void)
 {

@@ -134,7 +134,7 @@ void func_0024fd80(void* pose);
 void brRewardAdvanceState(void);
 u32 gcResHasPendingRequests(void);
 u32 sflCardIsExiting(void);
-void func_0020ac90(void* panel);
+void sflDataUpdatePanelModel(void* panel);
 void brRewardAnimateCurrentEntry(void);
 void brRewardReleaseResources(void);
 u32 brRewardHasEntry(const SflResultEntryHeader* request);

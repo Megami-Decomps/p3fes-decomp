@@ -59,12 +59,12 @@ static const f32 sPbLevelDiffRates[21] = // 00684d70
 
 
 
-/* Removing this loses func_001fb4b0 (MATCH nd0 -> MISMATCH nd118) - measured W161. */
+/* Removing this loses brDataFindLearnRange (MATCH nd0 -> MISMATCH nd118) - measured W161. */
 
 
 
 
-/* Removing this loses FUN_001fc230 (MATCH nd0 -> MISMATCH nd78) - measured W161. */
+/* Removing this loses brDataHasUpcomingSkill (MATCH nd0 -> MISMATCH nd78) - measured W161. */
 
 // Retail uses separate 12-entry effect/skill result arrays and passes their counts to the selected dispatcher.
 /* Field auto-heal decision of a party member (a follower in the field brawl): collects its usable healing skills

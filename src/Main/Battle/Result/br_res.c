@@ -134,8 +134,9 @@ u32 brResIsLvhArchiveLoading(void)
 }
 
 
+// Provisional name: 'panel' = the sprite sheets the hero status panel (brHero*) draws from (asserts readyMask & 0x10); the array's role is read from its callers
 // FUN_00233d70
-void* brRes00233d70(s32 index)
+void* brResGetPanelTexture(s32 index)
 {
     BrRes* res;
 
@@ -146,8 +147,9 @@ void* brRes00233d70(s32 index)
 }
 
 
+// Provisional name: 'panel' = the sprite sheets of the hero status panel (asserts readyMask & 0x10); the array's role is read from its callers
 // FUN_00233df0
-RwRaster* brRes00233df0(s32 index)
+RwRaster* brResGetPanelRaster(s32 index)
 {
     BrRes* res;
 
@@ -159,7 +161,7 @@ RwRaster* brRes00233df0(s32 index)
 
 
 /* Free the battle result resources.
- * Frees each loaded texture (func_0021cc20), rasters and buffers by readyMask bit, clears 0x10. */
+ * Frees each loaded texture (bpTexDestroy), rasters and buffers by readyMask bit, clears 0x10. */
 // FUN_00233e70
 void brResShutdown(void)
 {
@@ -172,10 +174,10 @@ void brResShutdown(void)
     K_ASSERT(sBrRes != NULL, 0x52);
     res = sBrRes;
     if (res->readyMask & 1) {
-        func_0021cc20(res->texture[0]);
+        bpTexDestroy(res->texture[0]);
     }
     if (res->readyMask & 2) {
-        func_0021cc20(res->texture[1]);
+        bpTexDestroy(res->texture[1]);
     }
     if (res->readyMask & 4) {
         for (i = 0; i < 2; i++) {
@@ -186,7 +188,7 @@ void brResShutdown(void)
     if (res->readyMask & 0x40) {
         for (i = 0; i < 2; i++) {
             slot = &res->icon[i];
-            func_0021cc20(*slot);
+            bpTexDestroy(*slot);
         }
     }
     if (res->readyMask & 0x20) {
@@ -198,7 +200,7 @@ void brResShutdown(void)
         K_ASSERT(res->readyMask & 0x10, 0xa5);
         for (i = 0; i < 4; i++) {
             slot = &res->panel[i];
-            func_0021cc20(*slot);
+            bpTexDestroy(*slot);
         }
         for (i = 0; i < 2; i++) {
             rasterSlot = &res->raster[i];
@@ -211,7 +213,7 @@ void brResShutdown(void)
 
 
 /* Per-flip loader of the result archives.
- * When loadMask bits are set and H_Cdvd_IsFileLoaded, unpacks the archives (bpTex0021c9f0 textures, TMX rasters,
+ * When loadMask bits are set and H_Cdvd_IsFileLoaded, unpacks the archives (bpTexCreateFromSpr textures, TMX rasters,
  * buffers) into BrRes, sets readyMask and clears loadMask. */
 // FUN_00234070
 void brResUpdate(void)
@@ -232,11 +234,11 @@ void brResUpdate(void)
                 for (i = 0; i < 2; i++) {
                     switch (i) {
                     case 0:
-                        work->texture[0] = bpTex0021c9f0(H_Cdvd_ArchiveGetFile(work->request[0], i, &size));
+                        work->texture[0] = bpTexCreateFromSpr(H_Cdvd_ArchiveGetFile(work->request[0], i, &size));
                         work->readyMask |= 1;
                         break;
                     case 1:
-                        work->texture[1] = bpTex0021c9f0(H_Cdvd_ArchiveGetFile(work->request[0], i, &size));
+                        work->texture[1] = bpTexCreateFromSpr(H_Cdvd_ArchiveGetFile(work->request[0], i, &size));
                         work->readyMask |= 2;
                         break;
                     default:
@@ -283,14 +285,14 @@ void brResUpdate(void)
                 s32 entrySize;
                 file = H_Cdvd_ArchiveGetFile(work->request[1], i, &size);
                 entrySize = size;
-                brRes00234710(file, entrySize);
+                brResCopyData(file, entrySize);
                 break;
             }
             case 3:
-                brRes00234690(0, H_Cdvd_ArchiveGetFile(work->request[1], i, &size));
+                brResSetIconTexture(0, H_Cdvd_ArchiveGetFile(work->request[1], i, &size));
                 break;
             case 4:
-                brRes00234690(1, H_Cdvd_ArchiveGetFile(work->request[1], i, &size));
+                brResSetIconTexture(1, H_Cdvd_ArchiveGetFile(work->request[1], i, &size));
                 break;
             default:
                 K_ASSERT(0, 0x132);
@@ -306,7 +308,7 @@ void brResUpdate(void)
             archiveData = H_Cdvd_ArchiveGetFile(work->request[2], i, &size);
             switch (i) {
             case 0:
-                work->panel[0] = bpTex0021c9f0(archiveData);
+                work->panel[0] = bpTexCreateFromSpr(archiveData);
                 break;
             case 1:
                 work->raster[0] = bpTexCreateTmxRaster(archiveData);
@@ -315,13 +317,13 @@ void brResUpdate(void)
                 work->raster[1] = bpTexCreateTmxRaster(archiveData);
                 break;
             case 4:
-                work->panel[1] = bpTex0021c9f0(archiveData);
+                work->panel[1] = bpTexCreateFromSpr(archiveData);
                 break;
             case 5:
-                work->panel[2] = bpTex0021c9f0(archiveData);
+                work->panel[2] = bpTexCreateFromSpr(archiveData);
                 break;
             case 3:
-                work->panel[3] = bpTex0021c9f0(archiveData);
+                work->panel[3] = bpTexCreateFromSpr(archiveData);
                 break;
             default:
                 K_ASSERT(0, 0x159);
@@ -340,8 +342,9 @@ void* brResGetTexture(s32 index)
     return sBrRes->texture[index];
 }
 
+// Provisional name: 'level archive buffer by index' read from its single caller
 // FUN_002345d0
-void* brRes002345d0(s32 index)
+void* brResGetBuffer(s32 index)
 {
     K_ASSERT(sBrRes != NULL, 0x52);
     return sBrRes->buffer[index];
@@ -354,21 +357,23 @@ void* brResGetIcon(s32 index)
     return sBrRes->icon[index];
 }
 
+// Provisional name: never ran; stores a sprite-sheet texture built by bpTexCreateFromSpr in icon[index] (readyMask 0x40)
 // FUN_00234690
-void brRes00234690(s32 index, void* data)
+void brResSetIconTexture(s32 index, void* data)
 {
     BrRes* work;
     void* texture;
 
     K_ASSERT(sBrRes != NULL, 0x52);
     work = sBrRes;
-    texture = bpTex0021c9f0(data);
+    texture = bpTexCreateFromSpr(data);
     work->icon[index] = texture;
     work->readyMask |= 0x40;
 }
 
+// Provisional name: keeps a heap copy of a data block (readyMask 0x20); what the block is (persona birth data) is read from the getter's callers
 // FUN_00234710
-void brRes00234710(void* data, u32 size)
+void brResCopyData(void* data, u32 size)
 {
     BrRes* work;
     void* copy;
@@ -382,8 +387,9 @@ void brRes00234710(void* data, u32 size)
     work->readyMask |= 0x20;
 }
 
+// Provisional name: returns the copy made by brResCopyData; callers are the persona birth sequence
 // FUN_002347e0
-u32 brRes002347e0(void)
+u32 brResGetData(void)
 {
     K_ASSERT(sBrRes != NULL, 0x52);
     return (u32)sBrRes->data;
@@ -414,7 +420,7 @@ u32 brRes002347e0(void)
 #define BR_PANEL_SET_VERTICES(dst) \
     do { bpTexSetQuadCorners((dst), rect); } while (0)
 #define BR_PANEL_ANIMATE(dst, duration) \
-    do { anim = func_0021ea00((duration)); \
+    do { anim = bpTexGetDepth((duration)); \
          bpTexSetQuadDepth((dst), anim); } while (0)
 #define BR_PANEL_SET_COLOR(dst, alpha) \
     do { \

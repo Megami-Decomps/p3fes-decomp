@@ -452,11 +452,11 @@ void sflCardUpdate(void)
                     fade = (f32)work->timer / 10.0f;
                     node = sflCardFindNodeByIndex(work->selectedIndex);
                     func_0024f2c0(&node->posRandom, 1.0f - fade);
-                    gcPose00250ef0(&node->rotRandom, 1.0f - fade);
+                    gcPoseSetRandomRotationScale(&node->rotRandom, 1.0f - fade);
                     gcPose00251030(&node->posSum);
-                    func_0024dc90(&node->posSum);
+                    gcPoseUpdate(&node->posSum);
                     gcPose00251030(&node->rotSum);
-                    func_0024dc90(&node->rotSum);
+                    gcPoseUpdate(&node->rotSum);
                     break;
                 }
                 break;
@@ -534,7 +534,7 @@ void sflCardUpdate(void)
                     sflCardBuildFixedPosition(&position.x, &node->panel);
                     gcPoseSetPosition(&node->posTarget, &position);
                     func_0024f2c0(&node->posRandom, 0.0f);
-                    gcPose00250ef0(&node->rotRandom, 0.0f);
+                    gcPoseSetRandomRotationScale(&node->rotRandom, 0.0f);
                 }
                 node = sflCardFindNodeByIndex(work->selectedIndex);
                 gcPoseGetRotation(&work->globalRotPose, &rotation);
@@ -545,9 +545,9 @@ void sflCardUpdate(void)
                     work->flags &= ~0x1000;
                 }
                 gcPose00251030(&node->posSum);
-                func_0024dc90(&node->posSum);
+                gcPoseUpdate(&node->posSum);
                 gcPose00251030(&node->rotSum);
-                func_0024dc90(&node->rotSum);
+                gcPoseUpdate(&node->rotSum);
                 break;
             }
         }
@@ -563,7 +563,7 @@ void sflCardUpdate(void)
             case SFL_CARD_STATE_IDLE:
                 for (i = 0; i < (s32)work->nodeCount; i++)
                 {
-                    if (gcPose00250e70(&sflCardFindNodeByIndex(i)->rotMotion) != 0)
+                    if (gcPoseIsMoving(&sflCardFindNodeByIndex(i)->rotMotion) != 0)
                     {
                         break;
                     }
@@ -578,7 +578,7 @@ void sflCardUpdate(void)
                 switch (work->subState)
                 {
                 case 0:
-                    if (gcPose00250e70(&sflCardFindNodeByIndex(work->selectedIndex)->rotMotion) == 0)
+                    if (gcPoseIsMoving(&sflCardFindNodeByIndex(work->selectedIndex)->rotMotion) == 0)
                     {
                         for (i = 0; i < (s32)work->nodeCount; i++)
                         {
@@ -599,7 +599,7 @@ void sflCardUpdate(void)
                 case 1:
                     for (i = 0; i < (s32)work->nodeCount; i++)
                     {
-                        if (i != (s32)work->selectedIndex && gcPose00250e70(&sflCardFindNodeByIndex(i)->rotMotion) != 0)
+                        if (i != (s32)work->selectedIndex && gcPoseIsMoving(&sflCardFindNodeByIndex(i)->rotMotion) != 0)
                         {
                             break;
                         }
@@ -611,7 +611,7 @@ void sflCardUpdate(void)
                         screen[1] = 184.0f;
                         pscModelScreenPosHalfPixel(&node->panel, screen, pscModelPanelScale(&node->panel, 200.0f), &position.x);
                         position.y += 100.0f;
-                        gcPose00250500(&node->posTarget, &position, 0xa);
+                        gcPoseStartLinearTranslation(&node->posTarget, &position, 0xa);
                         if (~work->flags & 0x2000)
                         {
                             sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 6, 0xf);
@@ -622,7 +622,7 @@ void sflCardUpdate(void)
                     }
                     break;
                 case 2:
-                    if (gcPose00250b90(&node->posTarget) == 0)
+                    if (gcPoseIsTranslating(&node->posTarget) == 0)
                     {
                         work->flags &= ~0x40;
                     }
@@ -792,10 +792,10 @@ void sflCardBeginRender(void)
         func_0024faf0(&work->globalPosPose, &origin);
     }
     gcPoseRegister(&work->globalPosPose);
-    gcPose0024f090(&work->globalPosPose);
-    gcPose0024fe00(&work->globalRotPose);
+    gcPoseStart(&work->globalPosPose);
+    gcPoseSetMotionRotationMode(&work->globalRotPose);
     gcPoseRegister(&work->globalRotPose);
-    gcPose0024f090(&work->globalRotPose);
+    gcPoseStart(&work->globalRotPose);
     work->flags |= 1;
 }
 
@@ -1299,7 +1299,7 @@ u32 sflCardHasPendingNode(void)
 
 
 
-/* W357 measured bpTex0021c9f0: optimization_level 3 nd121/556B -> nd0/556B. */
+/* W357 measured bpTexCreateFromSpr: optimization_level 3 nd121/556B -> nd0/556B. */
 
 
 
@@ -1378,14 +1378,14 @@ u32 sflCardHasPendingNode(void)
 // sequence/offsets/constants. Residual is that MWCC does not allocate a
 // persistent register to the D_00960090/DAT_0096009c casts at any
 // of the 4 sites here (recomputes transiently in $v0 instead), unlike
-// the otherwise-identical pattern in FUN_00224150 above - 6 declaration/
+// the otherwise-identical pattern in bcmPanelDrawOperationTexts above - 6 declaration/
 // statement-reorder attempts confirmed this is unfixable from C source.
 
 
 
 // Previous body used bcm_panel_read/write's wrong work-relative base for
 // the 0x55c/0x550 count/progress fields (should be overlay0-relative,
-// same bug class as FUN_00224150/FUN_00225040) and fabricated the
+// same bug class as bcmPanelDrawOperationTexts/bcmPanelDrawPersonaTexts) and fabricated the
 // interpolated y-offset via raw integer bit-pattern arithmetic instead
 // of retail's genuine float divide. The enlarged local rectangle preserves
 // retail's 0x70-byte frame, while explicit temporaries preserve mul ordering.
@@ -1408,7 +1408,7 @@ u32 sflCardHasPendingNode(void)
 // Previous body was a wrong-helper stub (232B) unrelated to retail (1296B
 // window). Rewritten from disasm: retail does a 9-entry jump-table
 // resource dispatch + per-slot D_00960090/D_0096009C_u32 indirect-vtable
-// quad-draw calls (matching FUN_00229B40's style), not the guessed
+// quad-draw calls (matching bcmPanelDrawSkillTexts's style), not the guessed
 // bcm_panel_* helpers. obj now 1292B/1296B; residual is a single
 // register-bank choice (retail s3/mine s4 for `work`) cascading through
 // the whole body - 2 declaration-order attempts had no effect (floor).
@@ -1467,7 +1467,7 @@ u32 sflCardHasPendingNode(void)
 // Previous body was a wrong-helper stub unrelated to retail (624B window).
 // Rewritten from disasm: retail loops 3 quad-setter calls, then computes a
 // flag from state fields 0x463c/0x4644, gating frFontDrawListEx + a resource
-// draw, matching FUN_0022C5A0's D_00960090/DAT_0096009c style.
+// draw, matching bcmPanelDrawConfirmedPanel's D_00960090/DAT_0096009c style.
 // nd 89->7 (obj 612B/624B); residual is the state-1 loop's register-bank
 // Fixed: swapping i and record declaration order resolved the s3/s4 register coloring.
 
@@ -1563,21 +1563,21 @@ void sflCardUpdateNode(SflCardNode* node)
             {
                 child = leaves[i];
                 func_0024f2c0(&child->posRandom, ratio);
-                gcPose00250ef0(&child->rotRandom, ratio);
+                gcPoseSetRandomRotationScale(&child->rotRandom, ratio);
                 gcPose00251030(&child->posSum);
-                func_0024dc90(&child->posSum);
+                gcPoseUpdate(&child->posSum);
                 gcPose00251030(&child->rotSum);
-                func_0024dc90(&child->rotSum);
+                gcPoseUpdate(&child->rotSum);
             }
             break;
         case 1:
             ratio = (f32)node->animTimer / (f32)node->animDuration;
             func_0024f2c0(&node->posRandom, ratio);
-            gcPose00250ef0(&node->rotRandom, ratio);
+            gcPoseSetRandomRotationScale(&node->rotRandom, ratio);
             gcPose00251030(&node->posSum);
-            func_0024dc90(&node->posSum);
+            gcPoseUpdate(&node->posSum);
             gcPose00251030(&node->rotSum);
-            func_0024dc90(&node->rotSum);
+            gcPoseUpdate(&node->rotSum);
             break;
         case 2:
             ratio = (f32)node->animTimer / (f32)node->animDuration;
@@ -1595,14 +1595,14 @@ void sflCardUpdateNode(SflCardNode* node)
     }
     if ((~node->flags & 8) != 0)
     {
-        if ((node->flags & 0x20) && gcPose00250b90(&node->posTarget) == 0)
+        if ((node->flags & 0x20) && gcPoseIsTranslating(&node->posTarget) == 0)
         {
             node->flags &= ~0x20;
         }
         gcPoseGetPosition(&node->posSum, &node->panel.position);
         gcPoseGetRotation(&node->rotSum, &rotation);
         node->panel.rotation = rotation;
-        func_0020ac90(&node->panel);
+        sflDataUpdatePanelModel(&node->panel);
     }
     else
     {
@@ -1613,7 +1613,7 @@ void sflCardUpdateNode(SflCardNode* node)
             for (j = 0; j < childCount; j++)
             {
                 leaf = leaves[j];
-                if ((leaf->flags & 0x20) && gcPose00250b90(&leaf->posTarget) == 0)
+                if ((leaf->flags & 0x20) && gcPoseIsTranslating(&leaf->posTarget) == 0)
                 {
                     leaf->flags &= ~0x20;
                 }
@@ -1631,7 +1631,7 @@ void sflCardUpdateNode(SflCardNode* node)
                 node->flags &= ~0x20;
             }
         }
-        else if ((node->flags & 0x20) && gcPose00250b90(&node->posTarget) == 0)
+        else if ((node->flags & 0x20) && gcPoseIsTranslating(&node->posTarget) == 0)
         {
             node->flags &= ~0x20;
         }
@@ -1646,7 +1646,7 @@ void sflCardUpdateNode(SflCardNode* node)
                 gcPoseGetPosition(&owner->posSum, &child->panel.position);
                 gcPoseGetRotation(&owner->rotSum, &rotation);
                 child->panel.rotation = rotation;
-                func_0020ac90(&child->panel);
+                sflDataUpdatePanelModel(&child->panel);
             }
         }
         else
@@ -1657,7 +1657,7 @@ void sflCardUpdateNode(SflCardNode* node)
                 gcPoseGetPosition(&node->posSum, &child->panel.position);
                 gcPoseGetRotation(&node->rotSum, &rotation);
                 child->panel.rotation = rotation;
-                func_0020ac90(&child->panel);
+                sflDataUpdatePanelModel(&child->panel);
             }
         }
     }
@@ -2377,27 +2377,27 @@ void sflCardInitNodePose(SflCardNode *node)
     func_0024fd80(&node->posTarget);
     gcPoseSetPosition(&node->posTarget, local.rect);
     gcPoseRegister(&node->posTarget);
-    gcPose0024f090(&node->posTarget);
+    gcPoseStart(&node->posTarget);
     func_0024fd20(&node->posRandom);
     func_0024f210(&node->posRandom, 3.0f, 0x3c, 6.0f);
     gcPoseRegister(&node->posRandom);
-    gcPose0024f090(&node->posRandom);
+    gcPoseStart(&node->posRandom);
     func_0024fd40(&node->posSum);
     func_002503f0(&node->posSum, 0, &node->posTarget);
     func_002503f0(&node->posSum, 1, &node->posRandom);
     gcPoseRegister(&node->posSum);
-    gcPose0024f090(&node->posSum);
-    gcPose0024fe00(&node->rotMotion);
+    gcPoseStart(&node->posSum);
+    gcPoseSetMotionRotationMode(&node->rotMotion);
     FUN_004bdde0(180.0f, &local.transformed, local.origin, 0);
     gcPoseSetRotation(&node->rotMotion, &local.transformed);
     gcPoseRegister(&node->rotMotion);
-    gcPose0024f090(&node->rotMotion);
+    gcPoseStart(&node->rotMotion);
     func_0024fe20(&node->rotRandom);
     gcPoseRegister(&node->rotRandom);
-    gcPose0024f090(&node->rotRandom);
+    gcPoseStart(&node->rotRandom);
     func_0024fdc0(&node->rotSum);
     gcPoseRegister(&node->rotSum);
-    gcPose0024f090(&node->rotSum);
+    gcPoseStart(&node->rotSum);
     func_00250be0(&node->rotSum, 0, &node->rotMotion);
     func_00250be0(&node->rotSum, 1, &node->rotRandom);
     if ((node->flags & 0x80) != 0)
@@ -2543,13 +2543,13 @@ void sflCardShuffleCards(void)
         pscModelScreenPosHalfPixel(&nodes[0]->panel, (const f32 *)&origin, panelScale, &transformed);
         transformed.y += 100.0f;
 
-        gcPose00250480(&targetNode->posTarget);
+        gcPoseStopTranslation(&targetNode->posTarget);
         gcPoseSetPosition(&targetNode->posTarget, &transformed);
-        gcPose00250c70(&targetNode->rotMotion);
+        gcPoseStopMotion(&targetNode->rotMotion);
         func_0024f410(&targetNode->posRandom);
         func_0024ff10(&targetNode->rotRandom);
         func_0024f2c0(&targetNode->posRandom, 1.0f);
-        gcPose00250ef0(&targetNode->rotRandom, 1.0f);
+        gcPoseSetRandomRotationScale(&targetNode->rotRandom, 1.0f);
     }
 }
 

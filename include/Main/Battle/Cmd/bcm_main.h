@@ -24,7 +24,7 @@ typedef struct BcmActionEntry
     u16 id;        // 0x0c
     u16 unk_0e;    // 0x0e
     s32 value;     // 0x10. The AI tactic id (type 1)
-    u32 selection; // 0x14. Selection result of the action (BcmWork.selectionResult, copied by FUN_002065A0 into the tactics row); passed as the second argument of btlTargetSelectionSetTargetByUnitId with the unit at the end of the input
+    u32 selection; // 0x14. Selection result of the action (BcmWork.selectionResult, copied by bcmConfirmTacticTarget into the tactics row); passed as the second argument of btlTargetSelectionSetTargetByUnitId with the unit at the end of the input
 } BcmActionEntry;
 
 typedef struct BcmHandlePair
@@ -45,13 +45,13 @@ typedef struct BcmPersonaRow
 typedef struct BcmWork
 {
     u32 flags;                     // 0x0000
-    u32 pendingDestroy;            // 0x0004. Teardowns waiting for the panel transition to end: bit 1 skill list (bcmDestroySkillList), 2 command resources (bcmDestroyCommandResources), 4 FUN_00204BE0; set by bcmFinishPanelTransition / FUN_00204AF0, bcmUpdate acts on each bit and clears it once bcmPanelIsTransitioning() is 0; the input state waits for 0
-    u32 tutorialFlags;             // 0x0008. Tutorials pending when the command input begins (bcmBeginCommandInput): 1 current unit (bcmIsCurrentUnitTutorialPending), 2 tactics (bcmIsTacticsTutorialPending), 4 basic (bcmCanStartBasicTutorial); bcmUpdate reads it again when a tutorial ends
-    u32 availableCommands;          // 0x000C. Bit mask of the command buttons the wheel offers this turn, one bit per button (0x20 attack, 1 skill, 2 item, 4 persona, 8, 0x10 escape, 0x40 wait); set while the command's panelFlags bit is clear (FUN_002056A0, FUN_00205700, FUN_00205760 and the list builders), read by the button loop in bcmUpdate and by the L1 (needs 4) and Square (needs 0x40) shortcuts
+    u32 pendingDestroy;            // 0x0004. Teardowns waiting for the panel transition to end: bit 1 skill list (bcmDestroySkillList), 2 command resources (bcmDestroyCommandResources), 4 bcmDestroyOperationList; set by bcmFinishPanelTransition / bcmCommitTactics, bcmUpdate acts on each bit and clears it once bcmPanelIsTransitioning() is 0; the input state waits for 0
+    u32 tutorialFlags;             // 0x0008. Tutorials pending when the command input begins (bcmBeginCommandInput): 1 a fusion spell message is to be shown (bcmIsFusionSpellMessagePending), 2 tactics (bcmIsTacticsTutorialPending), 4 basic (bcmCanStartBasicTutorial); bcmUpdate reads it again when a tutorial ends
+    u32 availableCommands;          // 0x000C. Bit mask of the command buttons the wheel offers this turn, one bit per button (0x20 attack, 1 skill, 2 item, 4 persona, 8, 0x10 escape, 0x40 wait); set while the command's panelFlags bit is clear (bcmCheckAttackCommandUsable, bcmCheckEscapeCommandUsable, bcmCheckWaitCommandUsable and the list builders), read by the button loop in bcmUpdate and by the L1 (needs 4) and Square (needs 0x40) shortcuts
     u32 state;                     // 0x0010
-    u32 unk_0014;                  // 0x0014
-    u32 unk_0018;                  // 0x0018
-    u32 unk_001C;                  // 0x001C
+    u32 personaSubState;           // 0x0014. Sub-state of the persona list (menu state 3): 0 the list, 1 the persona's detail page.
+    u32 supportSubState;           // 0x0018. Sub-state of the Support list (menu state 6): 0 choosing, 1 waiting for the Analyze target selection, 2 analysis requested, 3..8 message phases, 9 closing (bcmCloseSupportList sets it).
+    u32 tacticsSubState;           // 0x001C. Sub-state of the tactics overlay (menu state 5): 0 choosing, 1 waiting for an Assign Target selection, 2 closing.
     u32 supportKind;                // 0x0020. Kind of the support character, bpMiscGetSupportKind(): 0 and 1 are the two support characters (flags 0x141 / 0x140), 2 none (no Support list); 1 adds the Oracle row to the Support list
     s32 commandMessageIndex;                  // 0x0024
     BcmRow rows[8];                // 0x0028
@@ -81,11 +81,11 @@ typedef struct BcmWork
     struct FrFontLineLayout* overlayActionLabels[3];  // 0x0414
     s32 targetTotal;               // 0x0420. Targets in total (bcmCreateSupportList; targetList.total)
     s32 targetShown;               // 0x0424. Target rows shown, min(targetTotal, 4) (targetList.shown)
-    u32 selectionResult;           // 0x0428. Result of the selection (bseGetSelectionResult once bseIsSelectionPending() is 0); FUN_002065A0 copies it into BcmActionEntry.selection
+    u32 selectionResult;           // 0x0428. Result of the selection (bseGetSelectionResult once bseIsSelectionPending() is 0); bcmConfirmTacticTarget copies it into BcmActionEntry.selection
     u8 unk_042C[4];                // 0x042C
     BcmPanel panel;                // 0x0430
     u8 unk_7648[0xC];              // 0x7648
-    u32 unk_7654;                  // 0x7654
+    u32 analyzeTargetUnitId;       // 0x7654. Unit id the player picked as the Analyze target (bcmUpdate state 6 stores it, basRequestAnalyze and bcmEndCommandInput read it).
     BpListWork rowList;           // 0x7658
     BpListWork itemList;           // 0x768C
     BpListWork personaList;           // 0x76C0
@@ -117,10 +117,10 @@ void bcmStartBasicTutorial(void);
 void bcmDestroyOwnedResourceImpl(void);
 void bcmPlayRandomPartyVoice(void);
 void bcmDestroy(void);
-void FUN_00201C30(void);
-void FUN_00201D10(void);
-void FUN_00201E00(void);
-void FUN_00205410(void);
+void bcmSuspendCommandInput(void);
+void bcmUnlockCommandInput(void);
+void bcmResumeCommandInput(void);
+void bcmCancelConfirmedCommand(void);
 void bcmDisableAttackCommand(void);
 void bcmDisableItemCommand(void);
 void bcmDisablePersonaCommand(void);
@@ -133,14 +133,14 @@ void bcmEnablePersonaCommand(void);
 void bcmEnableEscapeCommand(void);
 void bcmEnableWaitCommand(void);
 void bcmEnableOperationCommand(void);
-u32 bcmIsCurrentUnitTutorialPending(void);
+u32 bcmIsFusionSpellMessagePending(void);
 u32 bcmIsTacticsTutorialPending(void);
 u32 bcmCanStartBasicTutorial(void);
 void bcmDestroyOwnedResource(void);
-void func_002085e0(void);
-void func_00208630(void);
-void func_00208680(void);
-void func_002086d0(void);
+void bcmSetPanelFadeOutRequest(void);
+void bcmClearPanelFadeOutRequest(void);
+void bcmSetPanelFadeOutHold(void);
+void bcmClearPanelFadeOutHold(void);
 u32 bcmIsCommandInputReady(void);
 void bcmDraw(void);
 

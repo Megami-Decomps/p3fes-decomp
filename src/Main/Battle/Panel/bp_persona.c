@@ -54,7 +54,7 @@ DatPersonaWork* datPersonaGetHeroPersonaById(u32 personaId);
 
 #define BSROOT_INIT_TMXCOUNT 2
 
-// `bpTex0021c9f0` returns an opaque rush-panel sprite resource.
+// `bpTexCreateFromSpr` returns an opaque rush-panel sprite resource.
 static void* sRushRaster;                        // 007ce3a8
 static RwRaster* sRasters[BSROOT_INIT_TMXCOUNT]; // 007ce3a0
 
@@ -181,7 +181,7 @@ void bsRootInit(void)
                 break;
 
             case BSROOT_INIT_RUSH:
-                sRushRaster = bpTex0021c9f0(file);
+                sRushRaster = bpTexCreateFromSpr(file);
                 break;
         }
     }

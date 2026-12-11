@@ -1099,8 +1099,8 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
             work->brpBaseRequest = bank->brpBaseRequest;
             work->brpBaseData = bank->brpBaseData;
             brpCreatePersonaGrowTasks();
-            func_002757e0(work->brpBaseData);
-            func_002758e0(bank->personaPanel, work->resultPersona.id);
+            brpRootLoadResources(work->brpBaseData);
+            brpRootSetupPersonaDisplay(bank->personaPanel, work->resultPersona.id);
             levelUpShade = sFclLevelUpShade;
             psModelFadeColor((KwlnTask *)fclCmbEffGetModelTask(work->effectTask), &levelUpShade, 5);
             work->initialBonusExp = work->bonusExp;
@@ -1167,13 +1167,13 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
             psStatusSetLabelMode(bank->personaPanel, 0);
             psStatusSetFadeInFrames(bank->personaPanel, 0);
             psStatusSetFadeOutFrames(bank->personaPanel, 0);
-            func_002755d0(&levelUpScene.param);
+            brpRootStart(&levelUpScene.param);
             work->state = FCL_SPREAD_STATE_LEVEL_UP_SCENE;
         } else if (work->bonusExp == 0) {
             H_Snd_StopSeCue(HSND_BANK_COMMON_SE, 0);
             psStatusSetFadeInFrames(bank->personaPanel, 5);
             psStatusSetFadeOutFrames(bank->personaPanel, 5);
-            func_00275520();
+            brpRootDestroy();
             work->brpBaseRequest = NULL;
             work->state = FCL_SPREAD_STATE_FADE_OUT;
             nmMesWindowOpenCurrent(bank->message);

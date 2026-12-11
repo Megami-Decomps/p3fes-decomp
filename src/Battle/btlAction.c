@@ -989,7 +989,7 @@ void btlActionInitStateStart(BtlAction* action)
     {
         if (!(gBtl->scriptFlags & 0x20))
         {
-            bpRoot001fef30(action->unit->genus != UNIT_GENUS_PC);
+            bpRootStartTurnPopup(action->unit->genus != UNIT_GENUS_PC);
             btlPacketRegister(btlVoiceCreateRequestPacket(action, BTLVOICE_SELECT_ONE_MORE, 0, 0, 0), BTLPACKET_TYPE_1);
         }
     }
@@ -1510,11 +1510,11 @@ void btlActionInitStateCommand(BtlAction* action)
     action->unk_488 = 0;
 }
 
-void bpRoot001fef50(void);
-void bpRoot001fe1a0(void);
-void bpRoot001fe120(void);
-void bpRoot001fef70(void);
-void bpRoot001fea70(void);
+void bpRootEnableDownMarkers(void);
+void bpRootResumeCommandPanels(void);
+void bpRootSuspendCommandPanels(void);
+void bpRootDisableDownMarkers(void);
+void bpRootHideActionNameBanner(void);
 u32 btlSkillGetUnusableReasonCommand(BtlAction* action, s32 skillId, u32 mode);
 u32 btlSkillGetUnusableMessageId(u16 id);
 void btlTargetStartRush(void);
@@ -1529,7 +1529,7 @@ void btlActionUpdateStateCommand(BtlAction* action)
     BtlAction* iter;
 
     btlActionUpdateIdlePartyMovement(action);
-    bpRoot001fef50();
+    bpRootEnableDownMarkers();
     if (action->unk_488 == 1)
     {
         if (action->commandTimer == 0)
@@ -1545,11 +1545,11 @@ void btlActionUpdateStateCommand(BtlAction* action)
     }
     if ((gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_R1) != 0 || (gPads[HPAD_PORT_1].virtualBtn.pressed & HPAD_BTN_R1) != 0)
     {
-        if (FUN_001FE220())
+        if (bpRootIsInputReady())
         {
             if ((gBtl->flags & 0x20000) == 0)
             {
-                bpRoot001fe120();
+                bpRootSuspendCommandPanels();
                 gBtl->flags |= 0x20000;
                 packet = btlCameraCreateSetStatePacket(action, BTLCAMERA_STATE_ORDER);
                 packet->actionUID = action->uid;
@@ -1560,7 +1560,7 @@ void btlActionUpdateStateCommand(BtlAction* action)
     }
     else if (gBtl->flags & 0x20000)
     {
-        bpRoot001fe1a0();
+        bpRootResumeCommandPanels();
         gBtl->flags &= ~0x20000;
         packet = btlCameraCreateSetStatePacket(action, BTLCAMERA_STATE_COMMAND);
         packet->actionUID = action->uid;
@@ -1598,8 +1598,8 @@ void btlActionUpdateStateCommand(BtlAction* action)
         break;
     case 5:
         action->flags |= 2;
-        bpRoot001fef70();
-        bpRoot001fea70();
+        bpRootDisableDownMarkers();
+        bpRootHideActionNameBanner();
         btlEffectDestroyBattleCommandCalcTaskByName();
         /* Retail retains the empty traversals at 0028c238 and 0028c2c0. */
         for (iter = gBtl->actionList.tail; iter != NULL; iter = iter->prev)
@@ -1613,8 +1613,8 @@ void btlActionUpdateStateCommand(BtlAction* action)
         break;
     case 8:
         btlTargetStartRush();
-        bpRoot001fef70();
-        bpRoot001fea70();
+        bpRootDisableDownMarkers();
+        bpRootHideActionNameBanner();
         btlEffectDestroyBattleCommandCalcTaskByName();
         for (iter = gBtl->actionList.tail; iter != NULL; iter = iter->prev)
         {
@@ -1681,7 +1681,7 @@ void btlActionInitStateTarget(BtlAction* action)
     packet = btlCameraCreateSetStatePacket(action, BTLCAMERA_STATE_TARGET);
     packet->actionUID = action->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_0);
-    bpRoot001fef50();
+    bpRootEnableDownMarkers();
     btlActionLookAtIdleUnits(action);
     if (selected != NULL) {
         btlPacketRegister(btlUnitCreateLookAtUnitPacket(NULL, selected->unit, BTLUNIT_LOOKAT_FLAG_ALLPLAYER), BTLPACKET_TYPE_1);
@@ -1708,9 +1708,9 @@ void btlActionUpdateStateTarget(BtlAction* action)
 
     btlActionUpdateIdlePartyMovement(action);
     if ((gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_R1) != 0 || (gPads[HPAD_PORT_1].virtualBtn.pressed & HPAD_BTN_R1) != 0) {
-        if (FUN_001FE220()) {
+        if (bpRootIsInputReady()) {
             if ((gBtl->flags & 0x20000) == 0) {
-                bpRoot001fe120();
+                bpRootSuspendCommandPanels();
                 gBtl->flags |= 0x20000;
                 packet = btlCameraCreateSetStatePacket(action, BTLCAMERA_STATE_ORDER);
                 packet->actionUID = action->uid;
@@ -1719,7 +1719,7 @@ void btlActionUpdateStateTarget(BtlAction* action)
             return;
         }
     } else if (gBtl->flags & 0x20000) {
-        bpRoot001fe1a0();
+        bpRootResumeCommandPanels();
         gBtl->flags &= ~0x20000;
         packet = btlCameraCreateSetStatePacket(action, BTLCAMERA_STATE_TARGET);
         packet->actionUID = action->uid;
@@ -1753,7 +1753,7 @@ void btlActionUpdateStateTarget(BtlAction* action)
     if ((buttons & HPAD_BTN_CIRCLE) != 0 ||
         ((emulatedButtons = gPads[HPAD_PORT_1].virtualBtn.justPressed) & HPAD_BTN_CIRCLE) != 0) {
         btlPacketRegister(btlUnitCreateLookAtDeactivatePacket(NULL, BTLUNIT_LOOKAT_FLAG_ALLPLAYER), BTLPACKET_TYPE_1);
-        bpRoot001fe920();
+        bpRootCancelTargetSelection();
         btlEffectReturnToCommandInput();
         btlActionSetState(action, BTLACTION_STATE_COMMAND);
         return;
@@ -1788,8 +1788,8 @@ void btlActionUpdateStateTarget(BtlAction* action)
         break;
     default:
         action->flags |= 2;
-        bpRoot001fef70();
-        bpRoot001fea70();
+        bpRootDisableDownMarkers();
+        bpRootHideActionNameBanner();
         bpRootConfirmTargetSelection();
         btlEffectDestroyBattleCommandCalcTaskByName();
         /* Retail keeps this list traversal at 0028c990..0028c9b8. */
@@ -1835,11 +1835,11 @@ void btlActionUpdateStateAnalyze(BtlAction* action)
             {
                 if (datGetFlag(FLG_NAVI_FUUKA) != 0)
                 {
-                    bpRoot001fe2e0(unitId);
+                    bpRootBeginFullAnalysis(unitId);
                 }
                 else if (datGetFlag(FLG_NAVI_MITSURU) != 0)
                 {
-                    bpRoot001fe270(unitId);
+                    bpRootBeginAnalyze(unitId);
                 }
 
                 targetAction = btlActionFindByUnit(unit);
@@ -1866,7 +1866,7 @@ void btlActionUpdateStateAnalyze(BtlAction* action)
             }
             break;
         case 2:
-            if (bpRoot001febb0() == 0)
+            if (bpRootIsAnalyzeTransitioning() == 0)
             {
                 unit2 = btlUnitFindFromId(btlGetPreloadTarget());
                 if (unit2 != NULL)
@@ -1888,7 +1888,7 @@ void btlActionUpdateStateAnalyze(BtlAction* action)
                 (justPressed & HPAD_BTN_CIRCLE) ||
                 (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CIRCLE))
             {
-                bpRoot001fe350();
+                bpRootEndAnalyze();
                 if (btlTargetCanToggleRush() == 1)
                 {
                     gBtl->flags |= 0x4000;
@@ -1904,7 +1904,7 @@ void btlActionUpdateStateAnalyze(BtlAction* action)
             action->analyzeStep = 6;
             break;
         case 5:
-            if (bpRoot001febb0() == 0 && bpRoot001feb70() == 0)
+            if (bpRootIsAnalyzeTransitioning() == 0 && bpRootIsAnalyzeActive() == 0)
             {
                 action->analyzeStep = 6;
             }
@@ -5379,7 +5379,7 @@ void btlActionUpdateStateSummon(BtlAction* action)
     packet->waitType = 0xb;
     packet->parentUID = lastMove->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
-    bpRoot001fdd40();
+    bpRootRebuildPartyPanels();
     lightPacket = btlCreateTimingPacket(0x10);
     lightPacket->waitType = 4;
     lightPacket->parentUID = animPacket->uid;
@@ -6588,7 +6588,7 @@ void btlActionUpdateStateRoundUpMes(BtlAction* action)
     if (action->unk_488 == 1) {
         s16 timer = action->roundUpTimer;
         if (timer == 0) {
-            FUN_001FEF90(action->roundUpLead->unit->charId);
+            bpRootShowRoundUpDialog(action->roundUpLead->unit->charId);
             action->roundUpTimer = -1;
         } else if (timer > 0) {
             action->roundUpTimer = timer - 1;
@@ -6596,9 +6596,9 @@ void btlActionUpdateStateRoundUpMes(BtlAction* action)
     }
     if (btlPacketFindFirstByActionUID(action->uid, BTL_UIDMAX) == NULL) {
         if (action->unk_48c == 0) {
-            if (bpRoot001ff100() != 0) {
+            if (bpRootIsRoundUpDialogAnswered() != 0) {
                 s32 special;
-                if (bpRoot001ff120() == 0) {
+                if (bpRootGetRoundUpDialogSelection() == 0) {
                     packet = btlTargetCreateActionPacket(action, 2);
                     packet->actionUID = action->uid;
                     btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -6615,7 +6615,7 @@ void btlActionUpdateStateRoundUpMes(BtlAction* action)
                     btlPacketRegister(packet, BTLPACKET_TYPE_1);
                     special = 1;
                 }
-                bpRoot001ff140();
+                bpRootCloseRoundUpDialog();
                 {
                     BtlPacket* stopVoice = btlVoiceCreatePerEfect1EndPacket();
                     if (special != 0) {
@@ -7240,7 +7240,7 @@ void btlActionInitStateDead(BtlAction* action)
         if ((flags & 0x40) == 0 && (flags & 8) != 0)
         {
             unit->flags3 = flags & ~8;
-            bpRoot001fdd40();
+            bpRootRebuildPartyPanels();
         }
         break;
     }
@@ -7291,7 +7291,7 @@ void btlActionInitStateExit(BtlAction* action)
         if (action->unit->flags3 & BTLUNIT_FLAG3_UNK08)
         {
             action->unit->flags3 &= ~BTLUNIT_FLAG3_UNK08;
-            bpRoot001fdd40();
+            bpRootRebuildPartyPanels();
         }
     }
 }
@@ -7354,7 +7354,7 @@ void btlActionUpdateStateExit(BtlAction* action)
         btlUnitRelease(action->unit);
         action->unit = NULL;
         action->unk_1a &= ~1;
-        bpRoot001fdd40();
+        bpRootRebuildPartyPanels();
     }
     btlActionDisableUpdate(action);
     btlCameraClearActionRefs(action);

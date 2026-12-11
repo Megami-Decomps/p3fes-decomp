@@ -12,7 +12,7 @@
 #include "Main/Social/gc_res.h"
 #include "libc.h"
 #include "rwEngineCalls.h"
-void bppMain0020f680(void);
+void bppMainDestroyEntries(void);
 extern u16 datGetPhysicalCondition(s16 pcId);
 #define BPP_MAIN_ENTRY_STRIDE 0x1690
 #define BPP_MAIN_ENTRY_BASE 0x10
@@ -254,7 +254,7 @@ void sflResUpdate(void)
     }
     if ((work->requestFlags & 0x10) != 0 &&
         H_Cdvd_IsFileLoaded(work->personaChangeRequest) != 0) {
-        work->personaChangeSprite = bpTex0021c9f0(
+        work->personaChangeSprite = bpTexCreateFromSpr(
             work->personaChangeRequest->fileMemory);
         H_Cdvd_Destroy(work->personaChangeRequest);
         work->loadedFlags |= 0x10;
@@ -563,6 +563,6 @@ void sflResDestroyPersonaChangeSprite(void)
     K_ASSERT(sSflRes != NULL, 0x65);
     work = sSflRes;
     K_ASSERT(work->loadedFlags & 0x10, 0x232);
-    func_0021cc20(work->personaChangeSprite);
+    bpTexDestroy(work->personaChangeSprite);
     work->loadedFlags &= 0xffffffef;
 }

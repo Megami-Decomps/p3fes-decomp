@@ -3,8 +3,8 @@
 
 #include "Utils.h"
 void bausShutdown(void);
-void func_00208b30(void);
-void func_002094f0(void);
+void bausBuildRows(void);
+void bausHide(void);
 
 void bausInit(void* work);
 

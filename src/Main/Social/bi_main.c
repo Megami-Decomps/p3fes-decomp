@@ -1128,10 +1128,10 @@ void func_00242540(void* work)
     origin[1] = 0.0f;
     origin[2] = 0.0f;
     origin[3] = 0.0f;
-    func_0021eae0(&slot->effects[0], origin);
+    bpTexSetQuadUvCorners(&slot->effects[0], origin);
     bpTexSetQuadColor(&slot->effects[0], (const u8*)&color);
     bpTexSetQuadDepth(&slot->effects[0], 0.0f);
-    func_0021eae0(&slot->effects[1], origin);
+    bpTexSetQuadUvCorners(&slot->effects[1], origin);
     bpTexSetQuadColor(&slot->effects[1], (const u8*)&color);
     bpTexSetQuadDepth(&slot->effects[1], 0.0f);
     slot->age = 0;

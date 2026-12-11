@@ -64,15 +64,16 @@ void basClearAnalyzePending(void)
 #define BRP_BIRTH_ALLOC(size, flags) \
     RwMalloc((size), (flags))
 
+// Provisional name: never ran; whether the scene is the persona-birth scene (BrpBirthWork) and whether 'Create' is the unit's verb
 // FUN_0024A7F0
-void func_0024a7f0(void)
+void brpBirthCreate(void)
 {
     BrpBirthWork* work;
 
     work = (BrpBirthWork*)BRP_BIRTH_ALLOC(0xC570, 0x40000);
     gcResInit(work->cameraWork);
     sflResInit(&work->sflResources);
-    brpRes0024ba30(&work->resourceWork);
+    brpResInit(&work->resourceWork);
     sflGroundInit(work->renderWork);
     work->flags = 0;
     work->state = 0;

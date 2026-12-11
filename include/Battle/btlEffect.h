@@ -151,7 +151,7 @@ u32 btlEffectUpdateLoadPacket(void* workData);
 void btlEffectLoadShadowFormations(void);
 u32 btlEffectUpdateFadeOutPacket(void* arg);
 const char* func_00173220(u16 id);
-void func_001fe9b0(const char* text);
+void bpRootShowActionNameBanner(const char* text);
 void btlEffectShowSkillCastMessage(BtlUnit* unit, u32 skill);
 void btlEffectInitUnitGauges(BtlUnit* unit, BtlUnitGauge* gauges);
 u32 btlPacketUpdateUnitCounter(void* workData);

@@ -477,8 +477,8 @@ void kwlnInitGameData()
         datSetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_ACCESSORY, 3);
     }
 
-    func_001fa0d0();
-    func_001fc1f0();
+    brfInitFriendEquipment();
+    brDataGiveHeroStartExp();
     datSetPartyId(0, 0);
     datSetPartyId(1, 0);
     datSetPartyId(2, 0);
@@ -667,8 +667,8 @@ void kwlnResetGameDataForNewCycle(void)
     }
 
     datClearPartySavedEquipments();
-    func_001fa0d0();
-    func_001fc1f0();
+    brfInitFriendEquipment();
+    brDataGiveHeroStartExp();
     datSetPartyId(0, 0);
     datSetPartyId(1, 0);
     datSetPartyId(2, 0);

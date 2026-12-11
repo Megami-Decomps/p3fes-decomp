@@ -59,10 +59,10 @@ extern void mdlEffectFlushInLayer(void*, u32);
 extern void brPanelDraw(void);
 extern void brpParamDraw(void);
 extern void brLvpnlDraw(void);
-extern void func_00275a80(void);
+extern void brLvpnlShutdown(void);
 extern void brpPersonaShutdown(void);
 extern void brpParamShutdown(void);
-extern void func_00275a90(void);
+extern void brLvpnlCreate(void);
 extern void sflPselUpdate(void);
 extern u32 sflCountIsActive(void);
 extern void sflCountFadeOut(void);
@@ -388,7 +388,7 @@ void brRewardUpdate(void)
             pscPanelSetColor(&entry->panel, &color);
             gcPoseGetPosition(&entry->pose, &position);
             pscModelSetSpritePosition(&entry->panel, &position.x);
-            func_0020ac90(&entry->panel);
+            sflDataUpdatePanelModel(&entry->panel);
         }
         for (i = 0; i < work->nonPersonaCount; i++) {
             u32* indexPtr = &work->nonPersonaIndices[i];
@@ -401,7 +401,7 @@ void brRewardUpdate(void)
             pscPanelSetColor(&entry->panel, &color);
             gcPoseGetPosition(&entry->pose, &position);
             pscModelSetSpritePosition(&entry->panel, &position.x);
-            func_0020ac90(&entry->panel);
+            sflDataUpdatePanelModel(&entry->panel);
         }
         break;
     }
@@ -518,7 +518,7 @@ void brRewardPrepareEntries(void)
             pscModelSetSpriteRotation(&entry->panel, &rotation.imag.x);
             func_0024fd80(&entry->pose);
             gcPoseRegister(&entry->pose);
-            gcPose0024f090(&entry->pose);
+            gcPoseStart(&entry->pose);
         }
         for (i = 0; i < work->personaCount; i++) {
             entry = &work->entries[work->personaIndices[i]];
@@ -728,7 +728,7 @@ void brRewardShowDismissedPersonaMessage(void)
 
 
 // W389 residual nd2: the sole differing instruction is commutative mul.s operand order (retail f0*f1 vs. ours f1*f0); this is a documented compiler floor.
-/* W389 measured func_001fbfa0 opt_dead_assignments off: nd 260 -> 219; object 580/592 -> 584/592. */
+/* W389 measured brDataAdjustPersonaExperience opt_dead_assignments off: nd 260 -> 219; object 580/592 -> 584/592. */
 
 
 
@@ -899,7 +899,7 @@ void brRewardApplySuitCard(void)
 
         printf("sword\n");
         sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 6, 6);
-        table = func_00209c40();
+        table = sflRewardGetEquipmentRows();
         printf("rank %d\n", card->minorId);
         options = table[card->minorId].options;
         for (optionCount = 0; optionCount < 32; optionCount++) {
@@ -934,7 +934,7 @@ void brRewardApplySuitCard(void)
 
         printf("coin\n");
         sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 6, 7);
-        table = func_00209c80();
+        table = sflRewardGetPaymentRows();
         printf("rank %d\n", card->minorId);
         options = table[card->minorId].options;
         for (optionCount = 0; optionCount < 16; optionCount++) {
@@ -976,7 +976,7 @@ void brRewardApplySuitCard(void)
 
         printf("wand\n");
         sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 6, 8);
-        table = func_00209cc0();
+        table = sflRewardGetStatRows();
         printf("rank %d\n", card->minorId);
         options = table[card->minorId].options;
         draw = (s32)RpRandom() % 100;
@@ -1041,7 +1041,7 @@ void brRewardApplySuitCard(void)
         s32 option;
 
         printf("cup\n");
-        table = func_00209d00();
+        table = sflRewardGetConditionRows();
         printf("rank %d\n", card->minorId);
         options = table[card->minorId].options;
         sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 6, 9);
@@ -1644,7 +1644,7 @@ u32 brRewardCupCardIsUseful(u32 rank)
     s32 i;
     s16 members[6];
     s32 memberCount;
-    options = func_00209d00()[rank].options;
+    options = sflRewardGetConditionRows()[rank].options;
     i = 0;
     for (; i < 0xd; i++) {
         if (options[i].weight == 0) {

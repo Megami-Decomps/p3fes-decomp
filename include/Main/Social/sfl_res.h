@@ -23,7 +23,7 @@ typedef struct SflResourceManager
     struct HCdvd* tutorialRequest; // 0x70
     struct HCdvd* personaChangeRequest; // 0x74
     void* baseDataFiles[2]; // 0x78
-    void* personaChangeSprite;         // 0x80 bp_tex handle (bpTex0021c9f0)
+    void* personaChangeSprite;         // 0x80 bp_tex handle (bpTexCreateFromSpr)
 } SflResourceManager;
 
 typedef char SflResourceManager_size_must_be_0x84[

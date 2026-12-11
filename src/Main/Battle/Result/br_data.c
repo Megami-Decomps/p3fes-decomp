@@ -68,8 +68,10 @@ extern u8* iGpffffb7ac;
 /* W389 measured brfEvolvePartyPersonaCommand opt_common_subs off: nd 325 -> 303; object 652/656 -> 656/656. */
 
 
+/* Collect up to 8 skill ids the persona will still learn (learn-table entries above its level up to 99 that it does
+ * not know), count in *outputCount; party personas use the party learn table (id - 0xc0), the others the normal one. */
 // FUN_001FB1F0
-void func_001fb1f0(DatPersonaWork* persona, u16* output, s32* outputCount)
+void brDataGetUpcomingSkills(DatPersonaWork* persona, u16* output, s32* outputCount)
 {
     u16* skills;
     s32 skillCount;
@@ -87,14 +89,14 @@ void func_001fb1f0(DatPersonaWork* persona, u16* output, s32* outputCount)
     {
         BrDataPartyLearnTable* partyLearn = gDatPersonaPartyLearnTable;
         entries = partyLearn[persona->id - 0xc0].skills;
-        func_001fb4b0(entries, 0x20, persona->level,
+        brDataFindLearnRange(entries, 0x20, persona->level,
                       99 - persona->level, &firstIndex, &indexCount);
     }
     else
     {
         const DatPersonaTableEntry* personaInfo = gPersonaTable;
         entries = gDatPersonaLearnTable[persona->id].skills;
-        func_001fb4b0(entries, 0x10,
+        brDataFindLearnRange(entries, 0x10,
                       persona->level - personaInfo[persona->id].baseLevel,
                       99 - persona->level, &firstIndex, &indexCount);
     }
@@ -127,12 +129,13 @@ void func_001fb1f0(DatPersonaWork* persona, u16* output, s32* outputCount)
     *outputCount = outputSize;
 }
 
-/* Index range of the equipment presets within a level interval.
- * The same search over BrDataEquipmentPreset rows by level. */
+/* In a member's level-sorted equipment preset table (BrDataEquipmentPreset, terminated by an all-zero record) find
+ * the first index and the count of entries whose level is in (lowerBound, lowerBound + range]. */
+// Provisional name: 'Range' = first index + count of presets whose level lies in (lower, lower+range]; ran once (date 5/10)
 // FUN_001FB3F0
 #pragma optimization_level 2
 #pragma opt_loop_invariants on
-void func_001fb3f0(const BrDataEquipmentPreset* entries, s32 lowerBound, s32 range,
+void brDataFindEquipmentPresetRange(const BrDataEquipmentPreset* entries, s32 lowerBound, s32 range,
                    s32* firstIndex, s32* indexCount)
 {
     s32 first;
@@ -177,12 +180,12 @@ void func_001fb3f0(const BrDataEquipmentPreset* entries, s32 lowerBound, s32 ran
 }
 #pragma opt_loop_invariants off
 #pragma optimization_level 2
-/* Index range of the persona skill-learn entries within a level interval.
- * In a level-sorted DatPersonaLearnEntry table finds the first index and the count of entries whose level lies in
- * [lowerBound, lowerBound + range) (outputs firstIndex / indexCount). */
+/* Same search over a persona's learn table (DatPersonaLearnEntry, `capacity` entries, type 0 terminates): first index
+ * and count of the entries whose level is in (lowerBound, lowerBound + range]. */
+// Provisional name: 'Range' = first index + count of learn entries whose level lies in (lower, lower+range] (note: the in-tree comment says [lower, lower+range))
 // FUN_001FB4B0
 #pragma opt_loop_invariants on
-void func_001fb4b0(DatPersonaLearnEntry* entries, s32 capacity, s32 lowerBound,
+void brDataFindLearnRange(DatPersonaLearnEntry* entries, s32 capacity, s32 lowerBound,
                    s32 range, s32* firstIndex, s32* indexCount)
 {
     s32 upperBound;
@@ -247,7 +250,7 @@ typedef char BrDataPersonaEvolution_size_must_be_6[sizeof(BrDataPersonaEvolution
 extern const BrDataPersonaEvolution* sBrDataPersonaEvolutions;
 extern const u16* sBrDataPersonaFallbacks;
 
-/* measured: FUN_001FB560 nd 756 -> 0 with level 2, loop invariants and lifetimes. */
+/* measured: brDataChooseShiftPersona nd 756 -> 0 with level 2, loop invariants and lifetimes. */
 #pragma push
 #pragma optimization_level 2
 #pragma opt_loop_invariants on
@@ -255,8 +258,9 @@ extern const u16* sBrDataPersonaFallbacks;
 /* Pick the persona a birth/shift entry turns into (evolution list check).
  * Walks the evolution table (BrDataPersonaEvolution) for the entry's persona against the player level and owned
  * personas and returns the persona id to shift to. */
+// Provisional name: never ran; the retail strings say 'shift' ('get shift id:%x') while the tree's table is called an evolution table: the function rolls the evolution table first, then falls back to a random unowned persona within +10 levels of the base: it is not only an evolution
 // FUN_001FB560
-u16 func_001fb560(s16 entryId)
+u16 brDataChooseShiftPersona(s16 entryId)
 {
     enum { EVOLUTION_SELECTED = 1 };
     u16 candidates[256];
@@ -395,11 +399,11 @@ u16 func_001fb560(s16 entryId)
 }
 #pragma pop
 #pragma optimization_level 2
-/* measured: func_001fba70 nd 46 -> 0 by hoisting the persona ID from the first scan. */
+/* measured: brDataRollGiftItem nd 46 -> 0 by hoisting the persona ID from the first scan. */
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_001FBA70
-u32 func_001fba70(s16 personaId)
+u32 brDataRollGiftItem(s16 personaId)
 {
     enum { PERSONA_LOTTERY_SELECTED = 1 };  /* Retail records a hit in bit 0 before the fallback check. */
     const BrDataSkillLottery* cursor;
@@ -449,18 +453,21 @@ u32 func_001fba70(s16 personaId)
         return skillId;
 
     printf("through\n");
-    itemCount = func_001fbca0(persona->level);
+    itemCount = brDataCountGiftItemPool(persona->level);
     printf("item num %d\n", itemCount);
     K_ASSERT(itemCount != 0, 0x1b3);
     roll = RpRandom() % itemCount;
     printf("rand %d\n", roll);
-    return func_001fbd50(persona->level, roll)->data;
+    return brDataGetGiftItemPoolEntry(persona->level, roll)->data;
 }
 
 #pragma pop
 
+/* Count the {minVal, maxVal, data} range-table entries (table at pbGpffffb758, terminated by an all-zero record)
+ * whose range contains the given level; prints each match ('%d <= %d < %d'). */
+// Provisional name: never ran; 'pool' wording: counts the {minVal,maxVal,data} entries whose level range contains the persona level and prints '%d <= %d < %d'; the caller prints it as 'item num %d'
 // FUN_001fbca0
-s32 func_001fbca0(u16 id)
+s32 brDataCountGiftItemPool(u16 id)
 {
     BrDataArcanaRangeEntry* entry;
     s32 count;
@@ -488,8 +495,10 @@ s32 func_001fbca0(u16 id)
 }
 
 
+/* Return the index-th range-table entry whose range contains the given level (asserts when there are fewer). */
+// Provisional name: never ran; returns the index-th range entry whose level range holds the persona level (the data field is the gift item id)
 // FUN_001fbd50
-BrDataArcanaRangeEntry* func_001fbd50(u16 id, s32 index)
+BrDataArcanaRangeEntry* brDataGetGiftItemPoolEntry(u16 id, s32 index)
 {
     BrDataArcanaRangeEntry* entry;
     s32 matchIndex;
@@ -578,8 +587,9 @@ s32 brDataAdjustExperience(s32 start, s32 end, s32 amount, s32 category, s32 sca
 /* Level-adjusted experience of the battle for a persona, boosted by Growth skills.
  * Like brDataAdjustExperience for a persona level with the growth skills (enum GROWTH_1..3 = 0x229..0x22b) boosting
  * the rate. */
+// Provisional name: never ran; 'Adjust' = the 68-line level/growth-skill scaling (sibling of brDataAdjustExperience)
 // FUN_001FBFA0
-s32 func_001fbfa0(s32 personaLevel, s32 enemyLevel, s32 amount, u16 growthSkill, s32 category, s32 scaleMode)
+s32 brDataAdjustPersonaExperience(s32 personaLevel, s32 enemyLevel, s32 amount, u16 growthSkill, s32 category, s32 scaleMode)
 {
     enum { GROWTH_1 = 0x229, GROWTH_2, GROWTH_3 };
     const BtlEncountTable* entry;
@@ -648,10 +658,11 @@ s32 func_001fbfa0(s32 personaLevel, s32 enemyLevel, s32 amount, u16 growthSkill,
     return result;
 }
 
+// Provisional name: called at game initialisation with 0x18; 'start exp' reading
 // FUN_001FC1F0
 
 
-void func_001fc1f0(void)
+void brDataGiveHeroStartExp(void)
 {
     DatPersonaWork* persona;
 
@@ -659,10 +670,11 @@ void func_001fc1f0(void)
     datPersonaAddExp(persona, 0x18);
 }
 #pragma optimization_level 2
-/* Removing this loses FUN_001fc230 (MATCH nd0 -> MISMATCH nd78) - measured W161. */
+/* Removing this loses brDataHasUpcomingSkill (MATCH nd0 -> MISMATCH nd78) - measured W161. */
 #pragma opt_loop_invariants on
+/* True when the persona has a skill left to learn above its level (the same learn-table scan as brDataGetUpcomingSkills). */
 // FUN_001FC230
-u32 func_001fc230(DatPersonaWork* persona)
+u32 brDataHasUpcomingSkill(DatPersonaWork* persona)
 {
     u16* skills;
     s32 count;
@@ -679,14 +691,14 @@ u32 func_001fc230(DatPersonaWork* persona)
     {
         BrDataPartyLearnTable* partyLearn = gDatPersonaPartyLearnTable;
         entries = partyLearn[persona->id - 0xc0].skills;
-        func_001fb4b0(entries, 0x20, persona->level,
+        brDataFindLearnRange(entries, 0x20, persona->level,
                       99 - persona->level, &firstIndex, &indexCount);
     }
     else
     {
         const DatPersonaTableEntry* personaInfo = gPersonaTable;
         entries = gDatPersonaLearnTable[persona->id].skills;
-        func_001fb4b0(entries, 0x10,
+        brDataFindLearnRange(entries, 0x10,
                       persona->level - personaInfo[persona->id].baseLevel,
                       99 - persona->level, &firstIndex, &indexCount);
     }
@@ -709,8 +721,10 @@ u32 func_001fc230(DatPersonaWork* persona)
     }
     return i < indexCount;
 }
+/* Level at which the persona learns its next unknown skill (the level of the first unknown learn-table entry; plus
+ * the persona's base level for non-party personas). */
 // FUN_001FC3C0
-u32 func_001fc3c0(DatPersonaWork* persona)
+u32 brDataGetNextSkillLevel(DatPersonaWork* persona)
 {
     u16* skills;
     s32 count;
@@ -728,14 +742,14 @@ u32 func_001fc3c0(DatPersonaWork* persona)
     {
         BrDataPartyLearnTable* partyLearn = gDatPersonaPartyLearnTable;
         entries = partyLearn[persona->id - 0xc0].skills;
-        func_001fb4b0(entries, 0x20, persona->level,
+        brDataFindLearnRange(entries, 0x20, persona->level,
                       99 - persona->level, &firstIndex, &indexCount);
     }
     else
     {
         const DatPersonaTableEntry* personaInfo = gPersonaTable;
         entries = gDatPersonaLearnTable[persona->id].skills;
-        func_001fb4b0(entries, 0x10,
+        brDataFindLearnRange(entries, 0x10,
                       persona->level - personaInfo[persona->id].baseLevel,
                       99 - persona->level, &firstIndex, &indexCount);
     }
@@ -770,6 +784,9 @@ u32 func_001fc3c0(DatPersonaWork* persona)
 }
 #pragma opt_loop_invariants reset
 
+/* One simulated hit between two field combatants: damage = datCalcCalcDamage with the attacker's attack skill, enemy
+ * attackers x0.5 with a 20% chance of 0, party attackers x1.5 with a 20% chance of x3 (RpRandom() % 500 < 100); the
+ * HP is applied, a dead target gets the Dead status (Poison cleared) and a party attacker's kill calls func_001fc870. */
 // FUN_001FC590
 u32 func_001fc590(DatUnit* unit, DatUnit* target)
 {

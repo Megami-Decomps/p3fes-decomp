@@ -47,10 +47,10 @@ extern s32 printf(const char *, ...);
 extern void brPanelDraw(void);
 extern void brpParamDraw(void);
 extern void brLvpnlDraw(void);
-extern void func_00275a80(void);
+extern void brLvpnlShutdown(void);
 extern void brpPersonaShutdown(void);
 extern void brpParamShutdown(void);
-extern void func_00275a90(void);
+extern void brLvpnlCreate(void);
 extern void sflPselUpdate(void);
 extern u32 sflCountIsActive(void);
 extern void sflCountFadeOut(void);
@@ -63,7 +63,7 @@ extern void pscModelSetSuitSpriteId(void *, u32, u32);
 extern void func_0024fd80(void *);
 extern void pscModelSetSpriteScale(void *, const f32 *);
 extern void pscModelSetSpriteRotation(void *, const f32 *);
-extern void func_0020ac90(void *);
+extern void sflDataUpdatePanelModel(void *);
 extern void *sflResGetBaseSpriteData(void);
 extern void sflPselAddIncomingPersona(u16);
 extern void sflPselOpen(void);
@@ -73,7 +73,7 @@ extern void *sflResGetBaseDataFile(s32);
 extern void datSetMoney(u32);
 extern u32 sflCardIsExiting(void);
 extern void sflResRequestTutorialArchive(void);
-/* Retail's calls in this unit (func_001fb130, func_001fb1b0, brfAddFriendExperience) hand datPersonaGetByPcId the caller's
+/* Retail's calls in this unit (brfEvolvePartyPersona, func_001fb1b0, brfAddFriendExperience) hand datPersonaGetByPcId the caller's
  * register at full width: no `andi $a0, $a0, 0xffff` before the jal, and some pass no argument at all (a0 is still the
  * caller's pcId). Against a u16 prototype every call site narrows (g_data.c and btlUnit.c show that form), so br_friend
  * is the one unit that never saw the prototype: an old-style declaration under the canonical name, and this file must
@@ -81,8 +81,9 @@ extern void sflResRequestTutorialArchive(void);
 DatPersonaWork* datPersonaGetByPcId();
 void brRewardAdvanceState(void);
 void *brRootUpdateShuffleRootTask(KwlnTask *);
+// Provisional name: never ran; the meaning of flags 0x1211..0x1219 (unnamed in g_flags.h) as 'equipment changed' rests on its single caller brfApplyEquipmentPresets (called when changedSlots != 0)
 // FUN_001f9d70
-void brf001f9d70(u32 pcId)
+void brfFlagEquipmentChanged(u32 pcId)
 {
     switch ((u16)pcId) {
     case PC_YUKARI: datSetFlag(0x1211, 1); break;
@@ -140,7 +141,7 @@ void brfAddFriendExperience(s32 pcId, s32 exp)
         datPersonaRollLevelUps(persona, &result);
         partyLearn = gDatPersonaPartyLearnTable;
         row = &partyLearn[persona->id - 0xc0];
-        func_001fb4b0(row->skills, 0x20, persona->level, result.levelsGained,
+        brDataFindLearnRange(row->skills, 0x20, persona->level, result.levelsGained,
                        &firstSkill, &skillCount);
         skills = &row->skills[firstSkill];
         datPersonaApplyLevelUps(persona, &result);
@@ -160,8 +161,9 @@ void brfAddFriendExperience(s32 pcId, s32 exp)
     }
 }
 
+// Provisional name: 'friend' = party member (the module word); body gives each member the first preset at game init/new cycle
 // FUN_001FA0D0
-void func_001fa0d0(void)
+void brfInitFriendEquipment(void)
 {
     DatEquipment equipment;
     s32 pcId;
@@ -256,22 +258,22 @@ void brfUpdateFriendEquip(void)
     busy = datGetScenarioMode();
     if (busy == 0) {
         printf("brfUpdateFriendEquip\n");
-        func_001fa4f0(PC_YUKARI);
-        func_001fa4f0(PC_AIGIS);
-        func_001fa4f0(PC_MITSURU);
-        func_001fa4f0(PC_JUNPEI);
-        func_001fa4f0(PC_AKIHIKO);
-        func_001fa4f0(PC_KEN);
-        func_001fa4f0(PC_SHINJIRO_OR_METIS);
-        func_001fa4f0(PC_KOROMARU);
+        brfApplyEquipmentPresets(PC_YUKARI);
+        brfApplyEquipmentPresets(PC_AIGIS);
+        brfApplyEquipmentPresets(PC_MITSURU);
+        brfApplyEquipmentPresets(PC_JUNPEI);
+        brfApplyEquipmentPresets(PC_AKIHIKO);
+        brfApplyEquipmentPresets(PC_KEN);
+        brfApplyEquipmentPresets(PC_SHINJIRO_OR_METIS);
+        brfApplyEquipmentPresets(PC_KOROMARU);
     }
 }
-/* measured: func_001fa4f0 nd 746 -> 0 with scoped propagation disabled; preserve
+/* measured: brfApplyEquipmentPresets nd 746 -> 0 with scoped propagation disabled; preserve
  * the separate original and working slot masks and the narrow free-slot scans. */
 #pragma push
 #pragma opt_propagation off
 // FUN_001FA4F0
-void func_001fa4f0(u32 pcId)
+void brfApplyEquipmentPresets(u32 pcId)
 {
     s32 firstIndex;
     s32 indexCount;
@@ -344,7 +346,7 @@ void func_001fa4f0(u32 pcId)
             presets = NULL;
             break;
         }
-        func_001fb3f0(presets, previousLevel, level - previousLevel, &firstIndex, &indexCount);
+        brDataFindEquipmentPresetRange(presets, previousLevel, level - previousLevel, &firstIndex, &indexCount);
         preset = &presets[firstIndex];
         originalSlots = 0;
         changedSlots = 0;
@@ -538,7 +540,7 @@ void func_001fa4f0(u32 pcId)
             }
         }
         if (changedSlots != 0) {
-            brf001f9d70(pcId);
+            brfFlagEquipmentChanged(pcId);
         }
         datSetEquipPresetLevel(partyIndex, level);
     }
@@ -572,37 +574,37 @@ u32 brfEvolvePartyPersonaCommand(void)
         break;
     case PC_YUKARI:
         if (original->id == PERSONA_IO) {
-            func_001fb130(pcId, 0xc1);
+            brfEvolvePartyPersona(pcId, 0xc1);
         }
         break;
     case PC_AIGIS:
         if (original->id == PERSONA_PALLADION) {
-            func_001fb130(pcId, 0xc3);
+            brfEvolvePartyPersona(pcId, 0xc3);
         }
         break;
     case PC_MITSURU:
         if (original->id == PERSONA_PENTHESILEA) {
-            func_001fb130(pcId, 0xc5);
+            brfEvolvePartyPersona(pcId, 0xc5);
         }
         break;
     case PC_JUNPEI:
         if (original->id == PERSONA_HERMES) {
-            func_001fb130(pcId, 0xc7);
+            brfEvolvePartyPersona(pcId, 0xc7);
         }
         break;
     case PC_FUUKA:
         if (original->id == PERSONA_LUCIA) {
-            func_001fb130(pcId, 0xc9);
+            brfEvolvePartyPersona(pcId, 0xc9);
         }
         break;
     case PC_AKIHIKO:
         if (original->id == PERSONA_POLYDEUCES) {
-            func_001fb130(pcId, 0xcb);
+            brfEvolvePartyPersona(pcId, 0xcb);
         }
         break;
     case PC_KEN:
         if (original->id == PERSONA_NEMESIS) {
-            func_001fb130(pcId, 0xcd);
+            brfEvolvePartyPersona(pcId, 0xcd);
         }
         break;
     default:
@@ -624,8 +626,9 @@ u32 brfEvolvePartyPersonaCommand(void)
 #pragma pop
 
 
+// Provisional name: never ran; 'Evolve' = switch a party member to a new persona id keeping the level (caller brfEvolvePartyPersonaCommand)
 // FUN_001fb130
-void func_001fb130(s32 pcId, s32 personaId)
+void brfEvolvePartyPersona(s32 pcId, s32 personaId)
 {
     DatPersonaWork* persona;
     u32 skill;
@@ -651,7 +654,7 @@ s32 func_001fb1b0(u32 source, u32 amount)
 }
 
 // W389 residual nd2: the sole differing instruction is commutative mul.s operand order (retail f0*f1 vs. ours f1*f0); this is a documented compiler floor.
-/* W389 measured func_001fbfa0 opt_dead_assignments off: nd 260 -> 219; object 580/592 -> 584/592. */
+/* W389 measured brDataAdjustPersonaExperience opt_dead_assignments off: nd 260 -> 219; object 580/592 -> 584/592. */
 
 
 

@@ -19,13 +19,13 @@ typedef struct BrpResWork
 
 typedef char BrpResWork_size_must_be_0x28[sizeof(BrpResWork) == 0x28 ? 1 : -1];
 
-/* The birth scene's resource work: brp_res.c's functions work on it, brpRes0024ba30 (brp_birth.c) stores it. */
+/* The birth scene's resource work: brp_res.c's functions work on it, brpResInit (brp_birth.c) stores it. */
 extern BrpResWork* gBrpResWork;             // 007ce334
 
-void brpRes0024ba30(BrpResWork* work);
-u32 brpRes0024bed0(void);
-void* brpRes0024bf20(s32 index);
-u32 brpRes0024c040(void);
-struct BmdHeader* brpRes0024c090(void);
+void brpResInit(BrpResWork* work);
+u32 brpResIsBirthArchiveLoading(void);
+void* brpResGetArchiveData(s32 index);
+u32 brpResIsCombineMessagesLoading(void);
+struct BmdHeader* brpResGetCombineMessages(void);
 
 #endif

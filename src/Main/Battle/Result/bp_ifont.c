@@ -72,15 +72,16 @@ void bpIFontSetNumber(void* glyphs, s32 capacity, u32 value, s32 style)
     length = (s32)strlen(digits);
     K_ASSERT(capacity >= length, 0x25);
     for (i = 0; i < length; i++) {
-        bpIFont00238fd0(&quads[i], digits[length - 1 - i] - '0', style);
+        bpIFontSetDigitQuad(&quads[i], digits[length - 1 - i] - '0', style);
     }
 }
 
 /* Lay out a number's digit quads from an origin (left aligned).
  * Positions the digit quads of the number from origin with a 15 px advance using the glyph rects of
  * H_Maestro_GetCampFontSpritePack(font) (left aligned). */
+// Provisional name: 'IFont' = the tree's existing prefix of the number-font quad helpers (bpIFontSetNumber); left-aligned layout with a 15 px advance
 // FUN_00238a50
-void bpIFont00238a50(void* glyphs, s32 capacity, s32 value, s32 font, const float* origin)
+void bpIFontLayoutNumber(void* glyphs, s32 capacity, s32 value, s32 font, const float* origin)
 {
     BpFontQuad* quads;
     float rect[4];
@@ -115,8 +116,9 @@ void bpIFont00238a50(void* glyphs, s32 capacity, s32 value, s32 font, const floa
 
 /* Lay out a number's digit quads right aligned in a field of capacity digits.
  * As above with offset = (capacity - length) * 15 (right aligned in the field). */
+// Provisional name: 'IFont' = the tree's existing prefix of the number-font quad helpers (bpIFontSetNumber); right alignment inside a field of capacity digits
 // FUN_00238bf0
-void bpIFont00238bf0(void* glyphs, s32 capacity, s32 value, s32 font, const float* origin)
+void bpIFontLayoutNumberRight(void* glyphs, s32 capacity, s32 value, s32 font, const float* origin)
 {
     BpFontQuad* quads;
     float rect[4];
@@ -156,8 +158,9 @@ void bpIFont00238bf0(void* glyphs, s32 capacity, s32 value, s32 font, const floa
 
 /* Lay out a number's digit quads centred in a field of capacity digits.
  * As above centred (capacity * 15 / 2 - length * 15 / 2). */
+// Provisional name: 'IFont' = the tree's existing prefix of the number-font quad helpers; centring inside a field of capacity digits
 // FUN_00238dc0
-void bpIFont00238dc0(void* glyphs, s32 capacity, u32 value, s32 font, const float* origin)
+void bpIFontLayoutNumberCentered(void* glyphs, s32 capacity, u32 value, s32 font, const float* origin)
 {
     BpFontQuad* quads;
     float rect[4];
@@ -197,8 +200,9 @@ void bpIFont00238dc0(void* glyphs, s32 capacity, u32 value, s32 font, const floa
 
 /* Set the UVs of one digit quad from the font glyph table.
  * Sets one quad's UVs from the glyph (character + 0xb) of the font, texture size and camera reciprocalDepth. */
+// Provisional name: sets one quad's UVs from glyph (character + 0xb) of the font; the +0xb glyph offset is unnamed
 // FUN_00238fd0
-void bpIFont00238fd0(void* glyph, s32 character, s32 style)
+void bpIFontSetDigitQuad(void* glyph, s32 character, s32 style)
 {
     BpFontQuad* quad;
     RwCamera* camera;
@@ -255,8 +259,9 @@ void bpIFont00238fd0(void* glyph, s32 character, s32 style)
     quad->vertex[3].color[3] = 255.0f;
 }
 
+// Provisional name: returns the font's texture[0] raster (fontData->texture[0]); 'texture' vs raster wording
 // FUN_00239140
-void* func_00239140(s32 font)
+void* bpIFontGetTexture(s32 font)
 {
     return ((BpFont*)H_Maestro_GetCampFontSpritePack(font))->texture[0];
 }

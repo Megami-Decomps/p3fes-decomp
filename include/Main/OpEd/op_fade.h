@@ -38,7 +38,7 @@ typedef struct BrpRootWork
     BrLvpnlWork lvpnl;    // 0x0260
     BrpPersonaWork persona; // 0x0880
     u8 pad_088c[4];       // 0x088c
-    BrpParamWork brpParam; // 0x0890. Battle-result parameter panel work (func_00276d10 initialises it)
+    BrpParamWork brpParam; // 0x0890. Battle-result parameter panel work (brpParamInit initialises it)
     u32 flags;            // 0x4500. 1 the grow flow runs, 2 its pending start
     KwlnTask* growTask;   // 0x4504. "persona grow", its update is brpRootUpdatePersonaGrowTask
     KwlnTask* growDrawTask; // 0x4508. "persona grow draw"

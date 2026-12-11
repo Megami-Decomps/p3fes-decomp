@@ -31,6 +31,9 @@ void bpTutaInit(BpTutaWork* work)
     gBpTutaWork = work;
 }
 
+/* Per-flip state machine of the second battle tutorial window (BpTutaWork phases): waits for the tutorial archive,
+ * opens message 0 (5 in The Answer) with a one-choice prompt, then steps through the pages by the player's answer
+ * until the window closes and the buffers are freed. */
 /* Recovered battle-misc harvest: 0x00251A80-0x00251ED0 */
 // FUN_00251A80
 
@@ -50,9 +53,9 @@ void bpTutaUpdate(void)
     if ((~gBpTutaWork->flags & 1) == 0) {
         switch (gBpTutaWork->phase) {
         case 0:
-            if (bpRes0021c860() == 0) {
+            if (bpResIsTutorialArchiveLoading() == 0) {
                 work->phase = 1;
-                nmMesWindowOpenCurrent(func_0021c8b0(2));
+                nmMesWindowOpenCurrent(bpResGetTutorialBuffer(2));
                 result = datGetScenarioMode();
                 if (result != 0) {
                     selection = 5;
@@ -142,7 +145,7 @@ void bpTutaUpdate(void)
                         bpTutaClose();
                         work->flags &= ~1;
                     } else {
-                        fclMiscCreatePopupWindow(func_0021c8b0(2));
+                        fclMiscCreatePopupWindow(bpResGetTutorialBuffer(2));
                         fclMiscShowMessage(8);
                         work->step = 3;
                     }
@@ -201,7 +204,7 @@ void bpTutaClose(void)
         K_Assert("bp_tuta.c", 0x31);
     }
     fclDestroyMessage();
-    bpRes0021c930();
+    bpResFreeTutorialBuffers();
 }
 
 

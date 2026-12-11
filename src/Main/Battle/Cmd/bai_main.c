@@ -10,7 +10,7 @@
 #include "Main/Battle/Cmd/bp_res.h"
 #include "h_snd.h"
 
-/* 0x14 bytes. Frame info of an atlas entry (func_0021c790 result). */
+/* 0x14 bytes. Frame info of an atlas entry (bpResGetIntroRaster result). */
 typedef struct BaiEffectFrame
 {
     u32 unk_00; // 0x00
@@ -35,8 +35,9 @@ typedef struct
 
 static BaiMainWork* sBaiMain; // DAT_007ce338
 
+// Provisional name: the module word 'bai' (the unit's effect is read as the battle intro effect; the header calls BaiEffectWork a result-effect panel)
 // FUN_0024C100
-void FUN_0024c100(BaiEffectWork* work)
+void baiMainInit(BaiEffectWork* work)
 {
     work->flags = 0;
     gBaiEffectWork = work;
@@ -262,13 +263,13 @@ void baiMainUpdate(void)
 
 
 
-/* gBaiEffectWork: panel effect work installed by FUN_0024C100. */
+/* gBaiEffectWork: panel effect work installed by baiMainInit. */
 
 
 
 
 /* Draw the battle intro effect.
- * Draws slot0..slot3 quads with untextured and func_0021c790(mode) rasters when flags & 1. */
+ * Draws slot0..slot3 quads with untextured and bpResGetIntroRaster(mode) rasters when flags & 1. */
 // FUN_0024CCA0
 void baiMainDraw(void)
 {
@@ -292,13 +293,13 @@ void baiMainDraw(void)
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
     RwIm2DRenderTriangle(work->slot3, 3, 0, 1, 2);
 
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021c790(work->mode));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpResGetIntroRaster(work->mode));
     RpSkyRenderStateSet(3, (void*)0x717fb);
     RpSkyRenderStateSet(2, (void*)0x44);
     RwIm2DRenderTriangle(work->slot1.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->slot1.vertices, 4, 0, 2, 3);
 
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, func_0021c790(work->mode));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpResGetIntroRaster(work->mode));
     RpSkyRenderStateSet(3, (void*)0x71801);
     RpSkyRenderStateSet(2, (void*)0x48);
     RwIm2DRenderTriangle(work->slot2.vertices, 4, 0, 1, 2);
@@ -306,9 +307,10 @@ void baiMainDraw(void)
 }
 
 /* Begin the battle intro effect for a mode.
- * Sets up the effect quads for mode 0 (417x250 raster layout) or 1 (428x256) from func_0021c790(mode). */
+ * Sets up the effect quads for mode 0 (417x250 raster layout) or 1 (428x256) from bpResGetIntroRaster(mode). */
+// Provisional name: 'intro effect' reading of the bai unit and what modes 0/1 mean (417x250 vs 428x256 layout)
 // FUN_0024CF00
-void FUN_0024cf00(s32 mode)
+void baiMainBegin(s32 mode)
 {
     BaiEffectWork* work;
     RwRaster* metrics;
@@ -318,7 +320,7 @@ void FUN_0024cf00(s32 mode)
 
     K_ASSERT(gBaiEffectWork != NULL, 0x37);
     work = gBaiEffectWork;
-    metrics = func_0021c790(mode);
+    metrics = bpResGetIntroRaster(mode);
     width = metrics->width;
     height = metrics->height;
 
@@ -337,9 +339,9 @@ void FUN_0024cf00(s32 mode)
         layout[3] = 256.0f / height;
         break;
     }
-    func_0021eb80(&work->slot1, layout);
+    bpTexSetQuadUvRect(&work->slot1, layout);
     bpTexSetQuadDepth(&work->slot1, 0.0f);
-    func_0021eb80(&work->slot2, layout);
+    bpTexSetQuadUvRect(&work->slot2, layout);
     bpTexSetQuadDepth(&work->slot2, 0.0f);
     bpTexSetQuadDepth(&work->slot0, 0.0f);
     work->slot3[0].u.els.scrVertex.z = 0.0f;

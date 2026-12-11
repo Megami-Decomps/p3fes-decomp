@@ -246,12 +246,13 @@ void bpcUpdate(void)
 
 
 
-/* measured: func_00243150 nd 1835 -> 0 with opt_lifetimes on; opt_loop_invariants must stay off (it hoists the
+/* measured: bpcDrawEntries nd 1835 -> 0 with opt_lifetimes on; opt_loop_invariants must stay off (it hoists the
  * modifier loop's triangle hook, which retail reloads each iteration: nd 162 -> 0 without it). */
 #pragma push
 #pragma opt_lifetimes on
+// Provisional name: render pass of the target cursor panel (it calls bpcDraw first, then draws each BpcUnitEntry's status marker, cursor and affinity sprites per mode); which sprite is which per mode is not named
 // FUN_00243150
-void func_00243150(void)
+void bpcDrawEntries(void)
 {
     BpcWork* work;
     void* orderAtlas;
@@ -527,7 +528,7 @@ void bpcAddSelectedUnit(u32 unitId)
  * SKILL_ANALYZE else the argument, reads Fuuka's skills (SKILL_SUPPORT_SCAN, SKILL_THIRD_EYE) for flags 4/8, creates
  * the skill description line, ... */
 // FUN_002441B0
-void func_002441b0(u32 mode)
+void bpcStartSelection(u32 mode)
 {
     BpcWork* work;
     void* statusAtlas;
@@ -605,7 +606,7 @@ void func_002441b0(u32 mode)
         frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
         frame = bpTexGetFrame(statusAtlas, 0x43);
         bpTexSetQuadFrame(&work->descriptionSprites[0], frame);
-        func_0021e380(&work->descriptionSprites[1], frame, 1);
+        bpTexSetQuadFrameMode(&work->descriptionSprites[1], frame, 1);
         bpTexSetQuadFrame(&work->descriptionSprites[2], bpTexGetFrame(statusAtlas, 0x44));
         bpTexSetQuadFrame(&work->descriptionSprites[3], bpTexGetFrame(statusAtlas, 0));
         frame = bpTexGetFrame(statusAtlas, 0x42);
@@ -631,7 +632,7 @@ void func_002441b0(u32 mode)
             count = bpMiscCountPartyUnits();
             for (j = 0; j < count; j++)
             {
-                u16 charId = (u16)FUN_001FF630(j);
+                u16 charId = (u16)bpMiscGetPartyUnitCharId(j);
 
                 if (charId != unit->datUnit->id)
                     bppMainEnableActionOverlay(charId);
@@ -666,6 +667,10 @@ void func_002441b0(u32 mode)
 /* measured: default nd 117 -> nd 0 with opt_loop_invariants on. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Leave the target selection: release the description text (flag 2), cancel the status refresh of every selected
+ * party unit, switch off the action overlay of the other party members when a single party unit was selected, start
+ * the exit animation of the selected entries (mode 0/1: the selected ids, mode 2: every entry) and clear flags 1 and
+ * 2 and the selection count, flag 0x20 set. */
 // FUN_00244770
 void bpcApplySelection(void)
 {
@@ -705,7 +710,7 @@ void bpcApplySelection(void)
             count = bpMiscCountPartyUnits();
             for (j = 0; j < count; j++)
             {
-                charId = (u16)FUN_001FF630(j);
+                charId = (u16)bpMiscGetPartyUnitCharId(j);
                 if (charId != unit->datUnit->id)
                 {
                     bppMainDisableActionOverlay(charId);
@@ -755,7 +760,7 @@ void bpcConfirmSelection(void)
 
 
 // FUN_00244A00
-void FUN_00244a00(void)
+void bpcCancelSelection(void)
 
 {
   sdkSndStartStream(HSND_BANK_COMMON_SE,0,0,2);
@@ -765,6 +770,10 @@ void FUN_00244a00(void)
 
 
 
+/* Move the target cursor to another unit (single-target selection, flag 2): swap the party panels' action overlay and
+ * status refresh from the old unit to the new one, re-enter/select the entry sprites for the selection mode (0/1
+ * enter, 2 classify first), refresh the affinity sprites when flag 4 is set, rebuild the unit-name description line
+ * (party full name or gDatCharNames text) and play sound 0. */
 // FUN_00244A40
 void bpcSelectUnit(u32 unitId)
 {
@@ -902,6 +911,9 @@ u32 bpcGetSelectedUnitId(void)
     return work->selectedIds[0];
 }
 
+/* For the single selected unit read its affinity classes (FUN_00301ca0 with the element masks 5, 10, 0x40 ...) and
+ * store the per-element sprite state (0 none, 1 and 2 = the two marker kinds) in affinityStates[]; asserts flag 2 and
+ * a selection count of 1. */
 // FUN_00244E80
 void bpcUpdateAffinitySprites(void)
 {
@@ -1049,6 +1061,11 @@ void bpcSetSkillId(u16 skillId)
 #pragma push
 #pragma opt_dead_assignments off
 #pragma opt_propagation off
+/* Fill one BpcUnitEntry for a unit: hp/maxHp, the unit's screen position (btlTargetFindInRange; flag 0x40 when it is
+ * off screen, +20 y), flag 0x400 for the first selected unit, and per selection mode: mode 0 flags for a unit the
+ * skill applies to (FUN_00300e90) and an affinity hint from the unit's affinity to the skill's element
+ * (null/repel/absorb); mode 2 the selectable flag 0x80 and the slot kind/timers; then the status, order and cursor
+ * atlas frames of the entry's sprites. */
 // FUN_00245420
 void bpcInitEntry(BpcUnitEntry* entry, u32 unitId)
 {
@@ -1192,6 +1209,8 @@ void bpcSetEntrySelect(BpcUnitEntry *entry)
     entry->flags |= 0x200;
 }
 
+/* Build the entry list: modes 0 and 1 take every party unit and then every enemy whose flags3 bit 8 is set, mode 2
+ * only the enemies whose current action has bit 8 in unk_1a; entryCount is the result. */
 // FUN_00245A00
 void bpcPopulateEntries(void)
 {
@@ -1252,6 +1271,7 @@ void bpcPopulateEntries(void)
     work->entryCount = count;
 }
 
+/* Return the entry of a unit id in the entry list (asserts when absent). */
 // FUN_00245BF0
 BpcUnitEntry *bpcFindEntryByUnitId(u32 unitId)
 {
@@ -1283,6 +1303,8 @@ BpcUnitEntry *bpcFindEntryByUnitId(u32 unitId)
     return &work->entries[i];
 }
 
+/* Mark the selectable entries (flag 0x80) relative to the selected unit: slotKind 0 the selected unit itself, 1
+ * another unit with the same character id, 2 any other unit. */
 // FUN_00245CD0
 void bpcClassifyEntries(void)
 {
@@ -1324,8 +1346,9 @@ void bpcClassifyEntries(void)
     }
 }
 
+// Provisional name: never ran; flag 0x80 of BpcWork is unnamed (set while the action banner shows during a target display); the setter mirrors the existing bpcClearFlag80
 // FUN_00245E00
-void FUN_00245e00(void)
+void bpcSetFlag80(void)
 
 {
   if (gBpcWork == NULL) {
@@ -1850,7 +1873,7 @@ void bpcDraw(void)
                 corners[0].y = bounds[0].y;
                 corners[1].x = fillWidth;
                 corners[1].y = bounds[1].y - bounds[0].y;
-                func_0021eb80(&entry->sprites[3], &corners[0].x);
+                bpTexSetQuadUvRect(&entry->sprites[3], &corners[0].x);
                 corners[0].x = entryX + 8.0f + opacity;
                 corners[0].y = entryY + 4.0f;
                 corners[1].x = (f32)frame->width * hpRatio;

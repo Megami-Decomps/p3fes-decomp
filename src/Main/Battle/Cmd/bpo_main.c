@@ -20,10 +20,10 @@
 
 
 /* Recovered battle-misc support prelude */
-void func_00252340(void);
+void bpoAnimateQuads(void);
 
 
-void func_00252340(void);
+void bpoAnimateQuads(void);
 
 
 
@@ -40,13 +40,13 @@ void bpoShutdown(void)
     gBpoMainWork = NULL;
 }
 
-/* Start the 30-flip popup of mode 0 (party member) or 1 (other).
- * Flags = 0, mode, quads set to atlas frame 0x39 (mode 0) or 0x3a (mode 1), stream sound (1,0xf,2,0xf), timer = 0,
- * flags |= 3; the popup runs 30 flips in bpoUpdate. */
+/* Start the 30-flip turn popup: quads get atlas frame 0x39 (mode 0) or 0x3a (mode 1), stream sound (1, 0xf, 2, 0xf),
+ * timer 0, flags |= 3.
+ * r2 attack run: bpoAnimateQuads runs the 31 flips after it. */
 // FUN_00251F40
 
 
-void FUN_00251f40(s32 mode)
+void bpoStartTurnPopup(s32 mode)
 {
     u32 flags;
     BpoVoiceWork* work;
@@ -94,7 +94,7 @@ void bpoUpdate(void)
         {
             p->flags &= 0xfffffffe;
         }
-        func_00252340();
+        bpoAnimateQuads();
     }
 }
 
@@ -112,7 +112,7 @@ void bpoDraw(void)
     flags = work->flags;
     if ((~flags & 1) == 0) {
         if ((flags & 2) != 0) {
-            func_00252340();
+            bpoAnimateQuads();
         }
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, 2);
         RwRenderStateSet(rwRENDERSTATECULLMODE, 2);
@@ -140,7 +140,7 @@ void bpoDraw(void)
 }
 
 /* Draws the voice cut-in panels: the name plate, the rotated band behind it and the portrait that pops in.
- * measured: func_00252340 nd 220 -> 129 -> 0 with opt_loop_invariants on: retail hoists the 127/61 and 133/146 corner offsets out of
+ * measured: bpoAnimateQuads nd 220 -> 129 -> 0 with opt_loop_invariants on: retail hoists the 127/61 and 133/146 corner offsets out of
  * the four call-free corner loops. What closed the rest (43 edits):
  * - the timer ratio of the three eased scales is held in `t` before the sum, so the constant factor is loaded ahead of `1.0 - t`
  *   (0x00252624, 0x00252C0C, 0x00252C80); one `t` for all three (a ratio local with a single definition is sunk back into its use);
@@ -151,7 +151,7 @@ void bpoDraw(void)
 /* Animate the corners and alpha of the popup quads.
  * Computes scale/rotation/alpha of the three quads from the timer (pop-in, angle, fade) and writes their vertices. */
 // FUN_00252340
-void func_00252340(void)
+void bpoAnimateQuads(void)
 {
     BpoVoiceWork* work;
     void* texture;

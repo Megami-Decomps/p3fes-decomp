@@ -393,7 +393,7 @@ u32 func_002d1260(void)
 {
   s32 result = 0;
   
-  FUN_001FF3B0();
+  bpRootShowPartyPanelsAfterAction();
   result = btlTargetCanToggleRush();
   if (result == 1) {
     bpRootClearRushSecondaryHideRequest();
@@ -408,7 +408,7 @@ u32 func_002d12a0(void)
 {
   s32 result = 0;
   
-  FUN_001FF390();
+  bpRootHidePartyPanelsForAction();
   result = btlTargetCanToggleRush();
   if (result == 1) {
     bpRootRequestRushSecondaryHide();
@@ -663,7 +663,7 @@ void btlTargetStartRush(void)
     if ((gBtl->flags & BTL_FLAG_AUTO_BATTLE) == 0) {
         gBtl->flags |= BTL_FLAG_AUTO_BATTLE;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0x0F, 0, 3);
-        bpRoot001ff310();
+        bpRootShowRushSpinner();
     }
 }
 
@@ -673,7 +673,7 @@ void btlTargetStopRush(void)
     if ((gBtl->flags & BTL_FLAG_AUTO_BATTLE) != 0) {
         gBtl->flags &= ~(u32)BTL_FLAG_AUTO_BATTLE;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0x0F, 0, 4);
-        bpRoot001ff330();
+        bpRootHideRushSpinner();
     }
 }
 
@@ -694,13 +694,13 @@ static inline void btlTargetSetRushMode(u32* flags, u32 currentMode, u32 enabled
         if (currentMode == 0) {
             *flags |= BTL_FLAG_AUTO_BATTLE;
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0x0f, 0, 3);
-            bpRoot001ff310();
+            bpRootShowRushSpinner();
         }
     } else {
         if (currentMode != 0) {
             *flags &= ~(u32)BTL_FLAG_AUTO_BATTLE;
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0x0f, 0, 4);
-            bpRoot001ff330();
+            bpRootHideRushSpinner();
         }
     }
 }
@@ -3511,7 +3511,7 @@ void btlTargetCalcActionResults(BtlAction* action)
  *   FUN_00308860, btlSoundArmRecordRequest, btlSoundStopRecord, btlGetPreloadTarget, FUN_002db650,
  *   datUnitIsGenusDefeated, btlGetEncountId, itfMesRecordCount, fclMiscSetBmdSource,
  *   fclMiscQueueRequest, fclMiscGetRecordCount, btlOrderContainsAction2, btlOrderAppendAction2,
- *   btlActionCreateWithUnit, FUN_001fdd40, and the recursive btlSoundRequestRecord/btlActionArmTurnTimer.
+ *   btlActionCreateWithUnit, bpRootRebuildPartyPanels, and the recursive btlSoundRequestRecord/btlActionArmTurnTimer.
  * - btlActionArmTurnTimer intentionally leaves threshold unchanged when both 0x140
  *   and 0x141 are clear, matching retail's uninitialized saved-register path;
  *   normal retail call paths select one of those flags.

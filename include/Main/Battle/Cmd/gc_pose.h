@@ -166,16 +166,16 @@ typedef char GcPoseController_size_must_be_0x70[
     sizeof(GcPoseController) == 0x70 ? 1 : -1];
 /* Callers hold the vectors as float[3], RwV3d or raw bytes, and pass the position or the rotation controller alike. */
 void gcPoseGetPosition(void* pose, void* output);
-void gcPose0024f090(void* node);
+void gcPoseStart(void* node);
 void gcPoseSetPosition(void* node, const void* source);
 void gcPoseRegister(void* node);
 RwV3d* gcPose0024faa0(void* pose);
 void gcPoseGetRotation(GcPoseController *pose, RtQuat *rotation);
-void func_0024db90(void);
-void func_0024dc10(void);
+void gcPoseAdvanceAll(void);
+void gcPoseUpdateAll(void);
 void gcPoseShutdown(void);
-void gcPose0024fe00(GcPoseController* pose);
-void gcPose00250ef0(GcPoseController *pose, float scale);
+void gcPoseSetMotionRotationMode(GcPoseController* pose);
+void gcPoseSetRandomRotationScale(GcPoseController *pose, float scale);
 void gcPoseProjectToScreen(float* output, const RwV3d* input);
 void gcPose0024fd10(GcPoseController* pose);
 void gcPose0024f2c0(GcPoseController* pose, f32 value);
@@ -197,13 +197,13 @@ extern GcPoseManager* gGcPoseManager;    // 007ce340
  * position-only starters take the GcPosePositionController. */
 void gcPoseUnregister(void* node);
 void gcPose00251030(void* node);
-void func_0024dc90(void* camera);
-void gcPose00250480(GcPosePositionController* pose);
-void gcPose00250500(GcPosePositionController* pose, RwV3d* acceleration, int frames);
-u32 gcPose00250b90(GcPosePositionController* pose);
+void gcPoseUpdate(void* camera);
+void gcPoseStopTranslation(GcPosePositionController* pose);
+void gcPoseStartLinearTranslation(GcPosePositionController* pose, RwV3d* acceleration, int frames);
+u32 gcPoseIsTranslating(GcPosePositionController* pose);
 
-void gcPose00250c70(GcPoseController *pose);
+void gcPoseStopMotion(GcPoseController *pose);
 
-u32 gcPose00250e70(GcPoseController *pose);
+u32 gcPoseIsMoving(GcPoseController *pose);
 
 #endif

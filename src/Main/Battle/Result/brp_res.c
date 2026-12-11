@@ -25,8 +25,9 @@ static const char sBrpCombineMessagePath[] = "facility/msg/msg_combine.bmd";
 #define BRP_RES_ALLOC(size, flags) \
     RwMalloc((size), (flags))
 
+// Provisional name: never ran; init pattern (flags = loaded = 0, gBrpResWork = work); 'persona birth' reading of the unit (callers are brp_birth)
 // FUN_0024BA30
-void brpRes0024ba30(BrpResWork* work)
+void brpResInit(BrpResWork* work)
 {
     work->flags = 0;
     work->loaded = 0;
@@ -35,8 +36,9 @@ void brpRes0024ba30(BrpResWork* work)
 
 /* Free the brp resources.
  * Asserts gBrpResWork and frees the four archiveData blocks when loaded & 1. */
+// Provisional name: never ran; frees the archive blocks (loaded & 1), the message data (loaded & 2), unk_24
 // FUN_0024BA50
-void func_0024ba50(void)
+void brpResShutdown(void)
 {
     BrpResWork* work;
     s32 i;
@@ -67,8 +69,9 @@ void func_0024ba50(void)
 /* Per-flip loader of the persona birth archive.
  * When the archive request (flags & 1) is loaded (H_Cdvd_IsFileLoaded) unpacks its 6 files into archiveData / ground
  * rasters (sflResLoadGroundRasters) and frees the request. */
+// Provisional name: never ran; per-flip loader: unpacks the 6 archive files (ground rasters, sfl, four data blocks) and copies the combine message file when each request finished
 // FUN_0024BB30
-void func_0024bb30(void)
+void brpResUpdate(void)
 {
     void* file;
     s32 i;
@@ -148,16 +151,18 @@ void brpResRequestBirthArchive(void)
     work->flags |= 1;
 }
 
+// Provisional name: never ran; returns flags & 1, which brpResRequestBirthArchive sets and brpResUpdate clears after the load: it is true while LOADING; brpBirthUpdate waits for it to become 0 before clearing its own loading flag
 // FUN_0024bed0
-u32 brpRes0024bed0(void)
+u32 brpResIsBirthArchiveLoading(void)
 {
     K_ASSERT(gBrpResWork != NULL, 0x39);
     return gBrpResWork->flags & 1;
 }
 
 
+// Provisional name: never ran; returns archiveData[index] of the birth archive
 // FUN_0024bf20
-void* brpRes0024bf20(s32 index)
+void* brpResGetArchiveData(s32 index)
 {
     BrpResWork* work;
 
@@ -167,7 +172,7 @@ void* brpRes0024bf20(s32 index)
 }
 
 // FUN_0024BF80
-void func_0024bf80(void)
+void brpResRequestCombineMessages(void)
 {
     BrpResWork* work;
 
@@ -180,15 +185,16 @@ void func_0024bf80(void)
     work->flags |= 2;
 }
 
+// Provisional name: never ran; returns flags & 2, set by the request and cleared by brpResUpdate when the file is copied: true while LOADING (brpBirthUpdate state 10 opens the window when it is 0)
 // FUN_0024c040
-u32 brpRes0024c040(void)
+u32 brpResIsCombineMessagesLoading(void)
 {
     K_ASSERT(gBrpResWork != NULL, 0x39);
     return gBrpResWork->flags & 2;
 }
 
 // FUN_0024c090
-struct BmdHeader* brpRes0024c090(void)
+struct BmdHeader* brpResGetCombineMessages(void)
 {
     BrpResWork* work;
 
@@ -200,7 +206,7 @@ struct BmdHeader* brpRes0024c090(void)
 
 
 
-/* gBaiEffectWork: panel effect work installed by FUN_0024C100. */
+/* gBaiEffectWork: panel effect work installed by baiMainInit. */
 
 
 

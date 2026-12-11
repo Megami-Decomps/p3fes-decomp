@@ -120,9 +120,9 @@ typedef void (*SflGroundRenderQuadCallback)(void* vertices, u32 count,
 
 extern const u32 DAT_0096009c[];
 
-void FUN_00249690(void* work);
-void func_0024a180();
-void func_00249680(void* work);
+void sflEffIconDestroy(void* work);
+void sflEffIconDraw();
+void sflEffIconInit(void* work);
 
 
 /* Initialises the Shuffle Time background ('ground'): work block, grid indices, quads. */
@@ -161,18 +161,18 @@ void sflGroundInit(void* memory)
         }
         vertex++;
     }
-    func_00249680(work + 1);
+    sflEffIconInit(work + 1);
     sSflGround = work;
 }
 #else
 INCLUDE_ASM("Main/Social/sfl_ground", sflGroundInit);
 #endif
 
-void func_002496e0(void* work);
+void sflEffIconBuild(void* work);
 void bpTexSetQuadColor(void* destination, const void* color);
-void func_0021e170(void* destination, const void* center,
+void bpTexSetQuadRotated(void* destination, const void* center,
                    const void* direction, const void* size);
-void func_0021eb80(void* destination, const f32* layout);
+void bpTexSetQuadUvRect(void* destination, const f32* layout);
 void sflGroundSetBannerColor();
 
 
@@ -188,21 +188,21 @@ void sflGroundSetBannerColor();
 void sflGroundShutdown(void)
 {
     K_ASSERT(sSflGround != NULL, 0x87);
-    FUN_00249690(sSflGround + 1);
+    sflEffIconDestroy(sSflGround + 1);
     sSflGround = NULL;
 }
 
 extern f32 sqrtf(f32 value);
-extern f32 func_00269c80(f32 angle);
-extern f32 func_00269ca0(f32 angle);
+extern f32 opTitleSinf(f32 angle);
+extern f32 opTitleCosf(f32 angle);
 extern f32 func_0052ea18(f32 y, f32 x);
 extern f32 sinf(f32 angle);
 extern f32 cosf(f32 angle);
 extern void bpTexSetQuadRect(void* destination, const f32* rect);
 extern void sflGroundPlaceBanner(SflGroundBanner* banner, const SflGroundVec2* position,
                          const SflGroundVec2* direction, const SflGroundVec2* scale);
-extern void func_0024a230(void* work, const SflGroundColor* color);
-extern void func_00249c10(void* work);
+extern void sflEffIconSetColor(void* work, const SflGroundColor* color);
+extern void sflEffIconUpdate(void* work);
 
 
 /* measured: sflGroundUpdate nd 667 -> 0 (opt_loop_invariants alone 182, opt_lifetimes alone 643): the grid loop's
@@ -369,17 +369,17 @@ void sflGroundUpdate(void)
             angle = func_0052ea18(dx, dy);
             rwSqrt(&diagonal, 640.0f * 640.0f + 448.0f * 448.0f);
             phase = distance / diagonal;
-            wave = 90.0f + 90.0f * (-1.0f + func_00269c80(3.1415927f * (2.0f * (0.8f * phase)) - 3.1415927f * (2.0f * doublePhase)));
+            wave = 90.0f + 90.0f * (-1.0f + opTitleSinf(3.1415927f * (2.0f * (0.8f * phase)) - 3.1415927f * (2.0f * doublePhase)));
             if (!(wave <= 0.0f)) {
                 wave *= -1.0f;
             }
             /* wave is the radial offset, then the displaced radius, then the vertex's screen y (reused in place) */
             wave = 4.0f * (distance + wave) / 5.0f;
-            wave2 = func_00269c80(3.1415927f * (2.0f * (3.0f * phase)) - 3.1415927f * (2.0f * normalPhase));
+            wave2 = opTitleSinf(3.1415927f * (2.0f * (3.0f * phase)) - 3.1415927f * (2.0f * normalPhase));
             wave2 *= 3.1415927f * (2.0f * (12.0f * phase / 100.0f));
             angle += wave2;
-            radialX = 320.0f + wave * func_00269c80(angle);
-            wave = 224.0f + wave * func_00269ca0(angle);
+            radialX = 320.0f + wave * opTitleSinf(angle);
+            wave = 224.0f + wave * opTitleCosf(angle);
             tile->u.els.u = radialX / 640.0f;
             tile->u.els.v = wave / 448.0f;
         }
@@ -687,7 +687,7 @@ void sflGroundUpdate(void)
         center.y = particle->start.y + progress * deltaY;
         direction.x = particle->end.x - particle->start.x;
         direction.y = particle->end.y - particle->start.y;
-        func_0021e170(&particle->quad, &center, &direction, &scale);
+        bpTexSetQuadRotated(&particle->quad, &center, &direction, &scale);
         color.r = 255;
         color.g = 255;
         color.b = 255;
@@ -733,7 +733,7 @@ void sflGroundUpdate(void)
                     ribbonPhase = 1.0f - ribbonPhase;
                 }
                 center.y = -96.0f + 640.0f * ribbonPhase;
-                func_0021e170(&ribbon->quad[j], &center, &direction, &scale);
+                bpTexSetQuadRotated(&ribbon->quad[j], &center, &direction, &scale);
                 color.r = 255;
                 color.g = 255;
                 color.b = 255;
@@ -861,8 +861,8 @@ void sflGroundUpdate(void)
     color.g = 255;
     color.b = 255;
     color.a = (u8)(128.0f * backgroundFade);
-    func_0024a230(work + 1, &color);
-    func_00249c10(work + 1);
+    sflEffIconSetColor(work + 1, &color);
+    sflEffIconUpdate(work + 1);
 }
 #pragma pop
 
@@ -954,7 +954,7 @@ void sflGroundDraw(void)
         }
         break;
     }
-    func_0024a180(work + 1);
+    sflEffIconDraw(work + 1);
     switch (work->mode) {
     case SFL_GROUND_MODE_FLASH:
     case SFL_GROUND_MODE_DOUBLE_UP_RIBBONS:
@@ -1058,12 +1058,12 @@ void sflGroundInitBanner(SflGroundBanner* banner)
     rect[1] = 1.0f / height;
     rect[2] = 253.0f / width;
     rect[3] = 51.0f / height;
-    func_0021eb80(&banner->quad[0], rect);
+    bpTexSetQuadUvRect(&banner->quad[0], rect);
     rect[0] = invWidth;
     rect[1] = 52.0f / height;
     rect[2] = 182.0f / width;
     rect[3] = 75.0f / height;
-    func_0021eb80(&banner->quad[1], rect);
+    bpTexSetQuadUvRect(&banner->quad[1], rect);
     for (i = 0; i < 2; i++) {
         j = 0;
         quad = &banner->quad[i];
@@ -1208,7 +1208,7 @@ void sflGroundStartDoubleUpRibbons(void)
     rect[1] = 0.0f / height;
     rect[2] = width / width;
     rect[3] = height / height;
-    func_0021eb80(&work->flashB, rect);
+    bpTexSetQuadUvRect(&work->flashB, rect);
     raster = sflResGetEffectRaster(4);
     width = (f32)raster->width;
     height = (f32)raster->height;
@@ -1219,7 +1219,7 @@ void sflGroundStartDoubleUpRibbons(void)
     for (ribbonIndex = 0; ribbonIndex < 7; ribbonIndex++) {
         ribbon = &work->ribbon[ribbonIndex];
         for (quadIndex = 0; quadIndex < 4; quadIndex++) {
-            func_0021eb80(&ribbon->quad[quadIndex], rect);
+            bpTexSetQuadUvRect(&ribbon->quad[quadIndex], rect);
         }
     }
     for (quadIndex = 0; quadIndex < 7; quadIndex++) {
@@ -1236,7 +1236,7 @@ void sflGroundStartDoubleUpRibbons(void)
     rect[2] = 503.0f / width;
     rect[3] = 44.0f / height;
     for (stripIndex = 0; stripIndex < 6; stripIndex++) {
-        func_0021eb80(&work->strip[stripIndex], rect);
+        bpTexSetQuadUvRect(&work->strip[stripIndex], rect);
         work->strip[stripIndex].vertex[0].u.els.scrVertex.z = RwIm2DGetNearScreenZ();
         work->strip[stripIndex].vertex[0].u.els.recipZ = cameraScale;
     }
@@ -1284,7 +1284,7 @@ void sflGroundStartLastChanceRibbons(void)
     rect[1] = 0.0f / height;
     rect[2] = width / width;
     rect[3] = height / height;
-    func_0021eb80(&work->flashB, rect);
+    bpTexSetQuadUvRect(&work->flashB, rect);
     raster = sflResGetEffectRaster(4);
     width = (f32)raster->width;
     height = (f32)raster->height;
@@ -1295,7 +1295,7 @@ void sflGroundStartLastChanceRibbons(void)
     for (ribbonIndex = 0; ribbonIndex < 7; ribbonIndex++) {
         ribbon = &work->ribbon[ribbonIndex];
         for (quadIndex = 0; quadIndex < 4; quadIndex++) {
-            func_0021eb80(&ribbon->quad[quadIndex], rect);
+            bpTexSetQuadUvRect(&ribbon->quad[quadIndex], rect);
         }
     }
     for (quadIndex = 0; quadIndex < 7; quadIndex++) {
@@ -1312,7 +1312,7 @@ void sflGroundStartLastChanceRibbons(void)
     rect[2] = 511.0f / width;
     rect[3] = 44.0f / height;
     for (stripIndex = 0; stripIndex < 6; stripIndex++) {
-        func_0021eb80(&work->strip[stripIndex], rect);
+        bpTexSetQuadUvRect(&work->strip[stripIndex], rect);
         work->strip[stripIndex].vertex[0].u.els.scrVertex.z = RwIm2DGetNearScreenZ();
         work->strip[stripIndex].vertex[0].u.els.recipZ = cameraScale;
     }
@@ -1350,8 +1350,8 @@ void sflGroundStartFlash(void)
     rect[1] = 0.0f / height;
     rect[2] = width / width;
     rect[3] = height / height;
-    func_0021eb80(&work->flashA, rect);
-    func_002496e0(&work[1]);
+    bpTexSetQuadUvRect(&work->flashA, rect);
+    sflEffIconBuild(&work[1]);
     work->timer = 0;
     work->flags |= 4;
     work->mode = SFL_GROUND_MODE_FLASH;
@@ -1410,7 +1410,7 @@ void sflGroundInitParticles(void)
         rect[1] = rect1;
         rect[2] = rect2;
         rect[3] = rect3;
-        func_0021eb80(&particle->quad, rect);
+        bpTexSetQuadUvRect(&particle->quad, rect);
     }
     for (j = 0; j < 48; j++) {
         particle = &work->particle[j];
@@ -1451,7 +1451,7 @@ void sflGroundInitBackground(void)
     rect[1] = 1.0f / height;
     rect[2] = (width - 2.0f) / width;
     rect[3] = (height - 2.0f) / height;
-    func_0021eb80(&work->background, rect);
+    bpTexSetQuadUvRect(&work->background, rect);
     white = 255.0f;
     row = 0;
     for (; row < 9; row++) {

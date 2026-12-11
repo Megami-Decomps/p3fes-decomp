@@ -12,7 +12,7 @@ typedef struct BrRes {
     u32 unk_08;         // 0x08
     HCdvd* request[3];     // 0x0c. cdvd requests
     u32 unk_18;         // 0x18
-    void* texture[2];   // 0x1c. bp_tex handles (bpTex0021c9f0)
+    void* texture[2];   // 0x1c. bp_tex handles (bpTexCreateFromSpr)
     void* buffer[2];    // 0x24
     void* data;         // 0x2c
     void* icon[2];      // 0x30. bp_tex handles
@@ -27,15 +27,15 @@ void brResRequestLevelArchive(void);
 u32 brResIsLevelArchiveLoading(void);
 void brResRequestLvhArchive(void);
 u32 brResIsLvhArchiveLoading(void);
-void* brRes00233d70(s32 index);
-RwRaster* brRes00233df0(s32 index);
+void* brResGetPanelTexture(s32 index);
+RwRaster* brResGetPanelRaster(s32 index);
 void brResShutdown(void);
 void brResUpdate(void);
 void* brResGetTexture(s32 index);
-void* brRes002345d0(s32 index);
+void* brResGetBuffer(s32 index);
 void* brResGetIcon(s32 index);
-void brRes00234690(s32 index, void* data);
-void brRes00234710(void* data, u32 size);
-u32 brRes002347e0(void);
+void brResSetIconTexture(s32 index, void* data);
+void brResCopyData(void* data, u32 size);
+u32 brResGetData(void);
 
 #endif

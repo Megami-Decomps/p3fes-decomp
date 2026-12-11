@@ -48,21 +48,21 @@ void sflPselOverlayOpen(void)
     texture = sflResGetPersonaChangeSprite();
     frame = bpTexGetFrame(texture, 0x34);
     bpTexSetQuadFrame(work->quad34, frame);
-    timer = func_0021ea00(0x1e);
+    timer = bpTexGetDepth(0x1e);
     bpTexSetQuadDepth(work->quad34, timer);
     frame = bpTexGetFrame(texture, 0x35);
     bpTexSetQuadFrame(work->quad35, frame);
-    timer = func_0021ea00(0x1e);
+    timer = bpTexGetDepth(0x1e);
     bpTexSetQuadDepth(work->quad35, timer);
     frame = bpTexGetFrame(texture, 0x36);
     bpTexSetQuadFrame(work->quad36, frame);
-    timer = func_0021ea00(0x1e);
+    timer = bpTexGetDepth(0x1e);
     bpTexSetQuadDepth(work->quad36, timer);
     frame = bpTexGetFrame(texture, 0x3a);
     bpTexSetQuadFrame(work->quad3a, frame);
-    timer = func_0021ea00(0x32);
+    timer = bpTexGetDepth(0x32);
     bpTexSetQuadDepth(work->quad3a, timer);
-    timer = func_0021ea00(0x32);
+    timer = bpTexGetDepth(0x32);
     /* Initialize the three overlay vertices to the same depth. */
     work->tri[0].u.els.scrVertex.z = timer;
     work->tri[1].u.els.scrVertex.z = timer;
@@ -441,7 +441,7 @@ void sflPselDrawFrame(void)
         break;
     }
     bpTexSetQuadCorners(work->bg0, rect);
-    bpTexSetQuadDepth(work->bg0, func_0021ea00(0x32));
+    bpTexSetQuadDepth(work->bg0, bpTexGetDepth(0x32));
     color[0] = 0;
     color[1] = 0;
     color[2] = 0;
@@ -493,7 +493,7 @@ void sflPselDrawFrame(void)
         break;
     }
     bpTexSetQuadCorners(work->bg1, rect);
-    bpTexSetQuadDepth(work->bg1, func_0021ea00(0x23));
+    bpTexSetQuadDepth(work->bg1, bpTexGetDepth(0x23));
     color[0] = 4;
     color[1] = 0x29;
     color[2] = 0x46;
@@ -530,7 +530,7 @@ void sflPselDrawFrame(void)
         break;
     }
     bpTexSetQuadCorners(work->bg2, rect);
-    bpTexSetQuadDepth(work->bg2, func_0021ea00(0x23));
+    bpTexSetQuadDepth(work->bg2, bpTexGetDepth(0x23));
     color[0] = 0x4f;
     color[1] = 0xa4;
     color[2] = 0xff;

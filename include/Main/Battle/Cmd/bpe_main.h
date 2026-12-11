@@ -20,8 +20,8 @@ extern BpeWork* gBpeWork; // 007ce328
 void bpeInit(BpeWork* work);
 void bpeShutdown(void);
 
-void func_00249420(u16 result, u16 actor, u16 target);
+void bpeStartFusionSpellMessage(u16 result, u16 actor, u16 target);
 
-u32 func_00249650(u32 flag);
+u32 bpeIsFusionSpellMessagePending(u32 flag);
 
 #endif

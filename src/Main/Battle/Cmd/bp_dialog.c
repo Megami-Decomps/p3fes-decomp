@@ -55,14 +55,14 @@ void bpDialogOpen(u32 titleId, u32 yesId, u32 noId)
     tex0 = bpResGetTexture(0);
     if ((dialog->flags & 4) != 0)
     {
-        FUN_0025cd30();
+        bpDialogReleaseTexts();
     }
 
     dialog->titleNode = itfMesMngBuildRecordTextWithSlots(100, 100, 0.0f, -1, 0, 6, btl->mesHandleIdx, titleId);
     dialog->yesNode = itfMesMngBuildRecordTextWithSlots(100, 100, 0.0f, -1, 0, 0, btl->mesHandleIdx, yesId);
     dialog->noNode = itfMesMngBuildRecordTextWithSlots(100, 100, 0.0f, -1, 0, 0, btl->mesHandleIdx, noId);
 
-    nodeType = FUN_0025ceb0(dialog->titleNode);
+    nodeType = bpDialogCountTitleRows(dialog->titleNode);
     switch (nodeType)
     {
     case 1:
@@ -91,7 +91,7 @@ void bpDialogOpen(u32 titleId, u32 yesId, u32 noId)
     frame = bpTexGetFrame(tex0, dialog->bgLeftFrameId);
     bpTexSetQuadFrame(&dialog->bgSlots[0], frame);
     frame = bpTexGetFrame(tex0, dialog->bgLeftFrameId);
-    func_0021e380(&dialog->bgSlots[1], frame, 1);
+    bpTexSetQuadFrameMode(&dialog->bgSlots[1], frame, 1);
     frame = bpTexGetFrame(tex0, dialog->bgRightFrameId);
     bpTexSetQuadFrame(&dialog->bgSlots[2], frame);
     frame = bpTexGetFrame(tex0, 0x59);
@@ -126,7 +126,7 @@ u32 bpDialogIsAnswered(void)
 }
 
 // FUN_0025c1e0
-u32 bpDialog0025c1e0(void)
+u32 bpDialogGetSelection(void)
 {
     K_ASSERT(gBpDialogWork != NULL, 0x3c);
     return gBpDialogWork->selection;
@@ -196,7 +196,7 @@ void bpDialogUpdate(void)
             dialog->fadeOutTimer = fadeOut;
             if (fadeOut == 4)
             {
-                FUN_0025cd30();
+                bpDialogReleaseTexts();
                 dialog->flags &= ~1u;
             }
         }
@@ -244,11 +244,11 @@ void bpDialogUpdate(void)
             optionFade = 1.0f;
         }
 
-        FUN_0025ce30(252.0f, 302.0f, dialog->titleNode);
+        bpDialogSetLineCenter(252.0f, 302.0f, dialog->titleNode);
         textStartX = cursorX + 30.0f;
-        FUN_0025cdb0(dialog->yesNode, textStartX, cursorY - 5.0f);
+        bpDialogSetLinePosition(dialog->yesNode, textStartX, cursorY - 5.0f);
         yesWidth = frFontNodeWidth(dialog->yesNode);
-        FUN_0025cdb0(dialog->noNode, 30.0f + (25.0f + (textStartX + (f32)yesWidth)),
+        bpDialogSetLinePosition(dialog->noNode, 30.0f + (25.0f + (textStartX + (f32)yesWidth)),
                      cursorY - 5.0f);
         titleAlpha = 255.0f * titleAlpha * fadeOutAlpha;
         yesColor = (u8)titleAlpha;
@@ -371,7 +371,7 @@ void bpDialogDraw(void)
 }
 
 // FUN_0025cd30
-void FUN_0025cd30(void)
+void bpDialogReleaseTexts(void)
 {
     BpDialogWork* dialog;
 
@@ -384,7 +384,7 @@ void FUN_0025cd30(void)
 }
 
 // FUN_0025cdb0
-void FUN_0025cdb0(FrFontLineLayout* node, f32 x, f32 y)
+void bpDialogSetLinePosition(FrFontLineLayout* node, f32 x, f32 y)
 {
     FrFontLineLayout* lastNode;
 
@@ -400,7 +400,7 @@ void FUN_0025cdb0(FrFontLineLayout* node, f32 x, f32 y)
 }
 
 // FUN_0025ce30
-void FUN_0025ce30(f32 x, f32 y, FrFontLineLayout* node)
+void bpDialogSetLineCenter(f32 x, f32 y, FrFontLineLayout* node)
 {
     FrFontLineLayout* lastNode;
 
@@ -416,7 +416,7 @@ void FUN_0025ce30(f32 x, f32 y, FrFontLineLayout* node)
 }
 
 // FUN_0025ceb0
-s32 FUN_0025ceb0(FrFontLineLayout* node)
+s32 bpDialogCountTitleRows(FrFontLineLayout* node)
 {
     FrFontLineLayout* lastNode;
 

@@ -11,7 +11,7 @@
 #include "rw/rprandom.h"
 extern void* opResGetTitleSprite(u32 id);
 #include "libm.h"
-void opTitle00269500(void);
+void opTitleStartIntro(void);
 typedef struct OpTitleSlot
 {
     u32 flag;           /* 0x000 */
@@ -57,7 +57,7 @@ typedef struct BpPersonaWork
 
 #define BSROOT_INIT_TMXCOUNT 2
 
-// `bpTex0021c9f0` returns an opaque rush-panel sprite resource.
+// `bpTexCreateFromSpr` returns an opaque rush-panel sprite resource.
 
 static inline void opTitleSetPoly(void* destination, f32* layout, f32 scaleX, f32 scaleY)
 {
@@ -786,8 +786,12 @@ void opTitleDraw(void)
     }
 }
 
+/* Set up the title screen when its resources arrived: six main quads (atlas frames 0xe, 0xd, 0x25, 0x24, 0x25, 0x11),
+ * nine sparkle slots (frame 0xf) cleared, three stars with delay 0 and a random start value (RpRandom & 7), then
+ * start the intro mode (opTitleStartIntro). */
+// Provisional name: 'Setup' vs 'Init': builds the six title quads, nine sparkle slots, three stars and starts mode 0 once the title resources are in; the title scene's role (not a menu) is read from the caller opRootUpdateMode TITLE_LOAD
 // FUN_002692D0
-void opTitle002692d0(void)
+void opTitleSetup(void)
 {
     OpTitleWork* work;
     void* resource;
@@ -826,7 +830,7 @@ void opTitle002692d0(void)
         random = RpRandom();
         star->value = random & 7;
     }
-    opTitle00269500();
+    opTitleStartIntro();
     work->flags |= 1;
 }
 
@@ -839,7 +843,7 @@ void opTitle002694b0(void)
 
 
 // FUN_00269500
-void opTitle00269500(void)
+void opTitleStartIntro(void)
 {
     OpTitleWork* work;
 
@@ -851,7 +855,7 @@ void opTitle00269500(void)
 }
 
 // FUN_00269550
-void opTitle00269550(void)
+void opTitleStartOutro(void)
 {
     OpTitleWork* work;
 
@@ -863,7 +867,7 @@ void opTitle00269550(void)
 }
 
 // FUN_002695B0
-void opTitle002695b0(void)
+void opTitleSkipIntro(void)
 {
     OpTitleWork* work;
 
@@ -1100,15 +1104,17 @@ void opTitle00269a10(OpTitleMesh* mesh, OpTitleMeshCallback* callback)
     }
 }
 
+// Provisional name: a 4-line sinf wrapper whose callers are shuffle/persona code too: the 'opTitle' prefix is only the unit's address family, not a title-screen role
 // FUN_00269C80
-f32 opTitle00269c80(f32 value)
+f32 opTitleSinf(f32 value)
 {
     return sinf(value);
 }
 
 
+// Provisional name: a 4-line cosf wrapper whose callers are shuffle/persona code too: the opTitle prefix is only the unit's address family
 // FUN_00269CA0
-f32 opTitle00269ca0(f32 value)
+f32 opTitleCosf(f32 value)
 {
     return cosf(value);
 }

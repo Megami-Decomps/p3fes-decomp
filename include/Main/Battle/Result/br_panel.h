@@ -61,14 +61,14 @@ typedef struct BrPanelResultWork
 
 void brPanelInit(BrPanelResultWork* work);
 void brPanelShutdown(void);
-void brPanel00234a00(u32* params);
-void brPanel00235010(void);
+void brPanelSetRewards(u32* params);
+void brPanelUpdate(void);
 void brPanelDraw(void);
-void brPanel00235f30(void* glyphs, s32 capacity, s32 value, s32 style);
-void brPanel00235ff0(void* glyphs, s32 capacity, s32 value, s32 style, const float* origin);
-void brPanel00236280(void);
-void brPanel002362e0(void);
-u32 brPanel00236340(void);
+void brPanelSetNumber(BrPanelSlot* glyphs, s32 capacity, s32 value, s32 style);
+void brPanelLayoutNumber(BrPanelSlot* glyphs, s32 capacity, s32 value, s32 style, const float* origin);
+void brPanelStartSlideIn(void);
+void brPanelStartSlideOut(void);
+u32 brPanelIsSliding(void);
 void brPanel00236390(void);
 
 /* br_panel's work: br_res.c's init stores it, br_panel.c's functions work on it */

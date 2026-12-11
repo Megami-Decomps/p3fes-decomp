@@ -10,6 +10,6 @@ typedef struct BrpSeqParam {
 } BrpSeqParam;
 
 void brpSeqStart(const BrpSeqParam *param);
-void func_002755d0(const BrpSeqParam *param);
+void brpRootStart(const BrpSeqParam *param);
 
 #endif

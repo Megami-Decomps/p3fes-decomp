@@ -28,7 +28,7 @@ typedef struct BcmPanelSlotPair
 // 0x510 bytes. Command panel record of the first layout
 typedef struct BcmPanelRecordA
 {
-    u32 unk_00;            // 0x000
+    u32 flags;             // 0x000. Row flags copied from BcmRow.flags: bit 1 cannot be used, bit 2 not available; the Skill list draw reads bit 1.
     struct FrFontLineLayout* label;            // 0x004
     u32 state;             // 0x008
     s32 costValue;         // 0x00c
@@ -126,7 +126,7 @@ typedef union BcmPanelRecords /* tagged: BcmPanel.flags2 */
 typedef char BcmPanelRecordsSizeCheck[(sizeof(BcmPanelRecords) == 0x19f0) ? 1 : -1];
 
 // The single detail uses layout a at state 3 and b at state 4.
-typedef union BcmPanelSingle /* tagged: BcmPanel.unk_4644 */
+typedef union BcmPanelSingle /* tagged: BcmPanel.overlayKind */
 {
     BcmPanelRecordA a;
     BcmPanelRecordB b;
@@ -166,12 +166,12 @@ typedef struct BcmPanel
     s32 prevSel;           // 0x4638
     u32 curTab;            // 0x463c
     u32 prevTab;           // 0x4640
-    u32 unk_4644;          // 0x4644
+    u32 overlayKind;       // 0x4644. Kind of the extra panel drawn over the list: 0 none (or the overlay closing), 1 overlay list (tactics / support), 3 confirmed skill bar, 4 confirmed item bar; the value 2 is only compared, never stored; it is also the tag of the BcmPanelSingle union.
     u32 unk_4648;          // 0x4648
     u32 cursorFrame;       // 0x464c. Frame of the selection cursor move (modes 1, 2 and 8): bcmPanelDraw counts it up to 4, the cursor moves (bcmPanelMoveCursorDown / 002227b0 / 00222870) reset it to 0; motion = frame / 4
     u32 transitionFrame;   // 0x4650. Frame of a tab/panel transition (mode 3): bcmPanelDraw counts it up to 3, every transition start (bcmPanelOpenItemList / 00222a60 / 00222ed0 / 00222fa0 / 00224660) resets it to 0; fade = frame / 3
     u32 unk_4654;          // 0x4654
-    u32 unk_4658;          // 0x4658
+    u32 overlayFrame;      // 0x4658. Frame counter 0..6 of the overlay's open/close animation (bcmPanelDraw counts it up and clears flag 8 at 6).
     u8 unk_465c[4];        // 0x465c
     BcmPanelRecords records; // 0x4660
     RwV2d detailOrigin;    // 0x6050
@@ -185,7 +185,7 @@ typedef struct BcmPanel
     BcmPanelOverlay overlay; // 0x6080
     BcmPanelSlot slotsE[3]; // 0x65f0
     struct FrFontLineLayout* ownedLayout;          // 0x68f0
-    u32 unk_68f4;          // 0x68f4
+    u32 skillIconIndex;    // 0x68f4. Index returned by datGetSkillIconIndex for the highlighted usable skill / skill-card row; the draw uses atlas 6 frame (index + 0x20).
     u32 unk_68f8;          // 0x68f8
     u8 unk_68fc[4];        // 0x68fc
     BcmPanelSlot slot6900; // 0x6900

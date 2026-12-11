@@ -1035,9 +1035,9 @@ void btlEffectShowSkillCastMessage(BtlUnit* unit, u32 skill)
         itfMesMngSetVariableText(gBtl->mesHandleIdx, 0, name);
     }
     if (skill < 0x1000)
-        bpRoot001fea10(gBtl->mesHandleIdx, skill);
+        bpRootShowActionNameBannerFromArchive(gBtl->mesHandleIdx, skill);
     else
-        func_001fe9b0(gSkillNameTable[(skill - 0x1000) & 0xffff]);
+        bpRootShowActionNameBanner(gSkillNameTable[(skill - 0x1000) & 0xffff]);
 }
 
 // FUN_002BCDE0
@@ -1233,7 +1233,7 @@ u32 btlEffectUpdateSkillNameMessagePacket(void* workData)
         done = 1;
     } else {
         if (work->frame == 0) {
-            func_001fe9b0(gSkillNameTable[work->id]);
+            bpRootShowActionNameBanner(gSkillNameTable[work->id]);
         }
         frame = work->frame + 1;
         work->frame = frame;
@@ -1276,7 +1276,7 @@ u32 btlEffectUpdateTextMessagePacket(void* workData)
     } else {
         if (work->frame == 0) {
             text = datGetItemName(work->id, 0);
-            func_001fe9b0(text);
+            bpRootShowActionNameBanner(text);
         }
         frame = work->frame + 1;
         work->frame = frame;
@@ -1317,7 +1317,7 @@ u32 btlEffectUpdateCommandNameMessagePacket(void* workData)
                 result = 1;
                 break;
             }
-            func_001fe9b0(gBtlCommandNames[work->id]);
+            bpRootShowActionNameBanner(gBtlCommandNames[work->id]);
         }
         frame = work->frame + 1;
         work->frame = frame;
@@ -1524,7 +1524,7 @@ u32 btlEffectUpdateFusionSpellMessagePacket(void* workData)
 
     switch (*state) {
     case 0:
-        result = bpRootIsCurrentUnitTutorialPending();
+        result = bpRootIsFusionSpellMessagePending();
         if (result == 0) {
             return 1;
         }
@@ -1533,11 +1533,11 @@ u32 btlEffectUpdateFusionSpellMessagePacket(void* workData)
             btlTargetStopRush();
             bpRootRequestRushSecondaryHide();
         }
-        FUN_001FEAB0();
+        bpRootStartFusionSpellMessage();
         *state = 1;
         break;
     case 1:
-        result = bpRoot001feb30();
+        result = bpRootIsFusionSpellMessageActive();
         if (result != 0) {
             break;
         }
@@ -2002,10 +2002,10 @@ void btlEffectReturnToCommandInput(void)
     } else {
         switch (work->action->target.commandId) {
         case BTL_COMMAND_TACTICS:
-            bpRoot001fe430();
+            bpRootCancelSelection();
             break;
         default:
-            bpRoot001fdec0();
+            bpRootCancelCommandDecision();
             break;
         }
         work->state = 2;
@@ -2030,10 +2030,10 @@ void btlEffectReturnToCommandInputFromTarget(BtlAction* action)
             } else {
                 switch (work->action->target.commandId) {
                 case BTL_COMMAND_TACTICS:
-                    bpRoot001fe430();
+                    bpRootCancelSelection();
                     break;
                 default:
-                    bpRoot001fdec0();
+                    bpRootCancelCommandDecision();
                     break;
                 }
                 work->state = 2;
@@ -2044,7 +2044,7 @@ void btlEffectReturnToCommandInputFromTarget(BtlAction* action)
             work = kwlnTaskGetWorkData(task);
             switch (work->action->target.commandId) {
             case BTL_COMMAND_TACTICS:
-                bpRoot001fe3b0(action->unit->id);
+                bpRootCompleteSelection(action->unit->id);
                 break;
             default:
                 break;
@@ -2127,20 +2127,20 @@ void* btlEffectUpdateBattleCommandCalcTask(KwlnTask* task)
             bpRootGetCommandResult(&result);
             action->target.commandId = result.state;
             switch (result.state) {
-            case 1:
+            case BTL_COMMAND_ATTACK:
                 action->target.specificId = datCalcGetAttackSkillId(action->unit->datUnit);
                 work->state = 3;
                 break;
-            case 2:
+            case BTL_COMMAND_SKILL:
                 action->target.specificId = result.value1;
                 work->state = 3;
                 break;
-            case 3:
+            case BTL_COMMAND_ITEM:
                 action->target.itemId = result.value0;
                 action->target.specificId = datCalcGetSkillCardSkillId(result.value0);
                 work->state = 3;
                 break;
-            case 4:
+            case BTL_COMMAND_TACTICS:
                 if ((result.flags & 1) != 0 || (result.flags & 2) != 0) {
                     action->target.specificId = result.value1;
                     work->state = 3;
@@ -2148,19 +2148,19 @@ void* btlEffectUpdateBattleCommandCalcTask(KwlnTask* task)
                     work->state = 5;
                 }
                 break;
-            case 5:
+            case BTL_COMMAND_PERSONA_CHANGED:
                 action->target.personaId = result.value2;
                 work->state = 5;
                 break;
-            case 10:
+            case BTL_COMMAND_ANALYZE:
                 FUN_002db650(result.value4);
                 work->state = 7;
                 break;
-            case 6:
-            case 7:
+            case BTL_COMMAND_ESCAPE:
+            case BTL_COMMAND_WAIT:
                 work->state = 5;
                 break;
-            case 13:
+            case BTL_COMMAND_RUSH:
                 work->state = 8;
                 break;
             }
@@ -2340,7 +2340,7 @@ void btlEffectShowBlockedMessage(u16 id)
         break;
     }
     if (line != 0) {
-        bpRoot001fea10(gBtl->mesHandleIdx, line);
+        bpRootShowActionNameBannerFromArchive(gBtl->mesHandleIdx, line);
     }
 }
 
@@ -2473,7 +2473,7 @@ void btlEffectDrawAllUnitHpGauges(void)
 
 u32 btlEffectUpdateFinishEffectPacket(void* workData)
 {
-  FUN_001FF3B0();
+  bpRootShowPartyPanelsAfterAction();
   return 1;
 }
 
@@ -2494,7 +2494,7 @@ BtlPacket* btlEffectCreateFinishEffectPacket(void)
 
 u32 btlEffectUpdateDefaultPacket(void* workData)
 {
-  FUN_001FF390();
+  bpRootHidePartyPanelsForAction();
   return 1;
 }
 

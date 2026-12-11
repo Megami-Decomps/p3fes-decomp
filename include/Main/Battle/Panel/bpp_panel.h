@@ -131,7 +131,7 @@ typedef struct BppParamLayout9
     BppGaugeQuad quads[1];
 } BppParamLayout9;
 
-/* The variant is selected by BppPanelWork.layout, the field bppPanelDrawParameterLayout and FUN_0022f3b0 switch on (0..10; 10 shares the layout 4 variant). */
+/* The variant is selected by BppPanelWork.layout, the field bppPanelDrawParameterLayout and bppPanelBuildParameterLayout switch on (0..10; 10 shares the layout 4 variant). */
 typedef union BppParameterLayout /* tagged: BppPanelWork.layout */
 {
     BppParamLayout0 layout0;
@@ -192,8 +192,8 @@ enum {
 };
 
 void bppPanelDestroy(BppPanelWork* object);
-void func_0022c8a0(BppPanelWork* work);
-void func_0022df10(BppPanelWork* work);
+void bppPanelUpdateLayout(BppPanelWork* work);
+void bppPanelRenderQuads(BppPanelWork* work);
 void bppPanelSetHp(BppPanelWork* work, s32 value);
 void bppPanelSetSp(BppPanelWork* work, s32 value);
 void bppPanelSetBadStatus(BppPanelWork* work, u32 event);

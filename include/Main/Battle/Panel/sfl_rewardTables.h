@@ -55,10 +55,10 @@ typedef char SflRewardPaymentRow_size_must_be_0xc0[sizeof(SflRewardPaymentRow) =
 typedef char SflRewardStatRow_size_must_be_0x18[sizeof(SflRewardStatRow) == 0x18 ? 1 : -1];
 typedef char SflRewardConditionRow_size_must_be_0x1a[sizeof(SflRewardConditionRow) == 0x1a ? 1 : -1];
 
-const SflRewardEquipmentRow* func_00209c40(void);
-const SflRewardPaymentRow* func_00209c80(void);
-const SflRewardStatRow* func_00209cc0(void);
-const SflRewardConditionRow* func_00209d00(void);
+const SflRewardEquipmentRow* sflRewardGetEquipmentRows(void);
+const SflRewardPaymentRow* sflRewardGetPaymentRows(void);
+const SflRewardStatRow* sflRewardGetStatRows(void);
+const SflRewardConditionRow* sflRewardGetConditionRows(void);
 s32 func_00209d40(const s16* value);
 
 #endif

@@ -40,8 +40,8 @@ OpTitleMesh* opTitleCreateMesh(s32 mode, s32 columns, s32 rows);
 void opTitleFreeMesh(void* memory);
 void opTitleDrawMesh(OpTitleMesh* mesh);
 void opTitle00269a10(OpTitleMesh* mesh, OpTitleMeshCallback* callback);
-f32 opTitle00269c80(f32 value);
-f32 opTitle00269ca0(f32 value);
+f32 opTitleSinf(f32 value);
+f32 opTitleCosf(f32 value);
 
 typedef struct OpTitleWork OpTitleWork;
 void opTitleInit(OpTitleWork* work);

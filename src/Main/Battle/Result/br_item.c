@@ -25,7 +25,7 @@ typedef void (*SflPselDrawCallback)(void* quad, u32 layer, u32 group, u32 pass, 
 /* Recovered battle-misc support prelude */
 void FUN_0025da30(void);
 void FUN_0025ed40(void);
-void FUN_0025fb60(MaestroBlobNode* sprite, s32 entryIndex, f32* uv);
+void maestroBlobGetEntryUvRect(MaestroBlobNode* sprite, s32 entryIndex, f32* uv);
 
 static BrItemWork* sBrItem; // DAT_007ce370
 static u32 sBrItem374; // DAT_007ce374
@@ -34,9 +34,10 @@ void FUN_0025d9e0();
 
 /* Set up the quads of the item stock overflow overlay from its sprite blob.
  * Stores the sprite blob, sets the item, text, number and icon quads from blob frames 0x34, 0x35, 0x36, 0x3a
- * (func_0025f5d0) with draw depths, the triangle depth, starts the intro (brItem0025d9e0) and flags |= 1. */
+ * (maestroBlobSetQuad) with draw depths, the triangle depth, starts the intro (brItem0025d9e0) and flags |= 1. */
+// Provisional name: never ran; 'stock overflow overlay' reading of the br_item unit (callers: the camp trade discard task and the item stock code)
 // FUN_0025d8a0
-void brItem0025d8a0(MaestroBlobNode* sprite)
+void brItemSetupQuads(MaestroBlobNode* sprite)
 {
     BrItemWork* work;
     f32 depth;
@@ -45,19 +46,19 @@ void brItem0025d8a0(MaestroBlobNode* sprite)
     K_ASSERT(sBrItem != NULL, 0x75);
     work = sBrItem;
     work->sprite = sprite;
-    func_0025f5d0(work->itemQuad, sprite, 0x34);
-    depth = func_0021ea00(0x1e);
+    maestroBlobSetQuad(work->itemQuad, sprite, 0x34);
+    depth = bpTexGetDepth(0x1e);
     bpTexSetQuadDepth(work->itemQuad, depth);
-    func_0025f5d0(work->textQuad, work->sprite, 0x35);
-    depth = func_0021ea00(0x1e);
+    maestroBlobSetQuad(work->textQuad, work->sprite, 0x35);
+    depth = bpTexGetDepth(0x1e);
     bpTexSetQuadDepth(work->textQuad, depth);
-    func_0025f5d0(work->numQuad, work->sprite, 0x36);
-    depth = func_0021ea00(0x1e);
+    maestroBlobSetQuad(work->numQuad, work->sprite, 0x36);
+    depth = bpTexGetDepth(0x1e);
     bpTexSetQuadDepth(work->numQuad, depth);
-    func_0025f5d0(work->iconQuad, work->sprite, 0x3a);
-    depth = func_0021ea00(0x32);
+    maestroBlobSetQuad(work->iconQuad, work->sprite, 0x3a);
+    depth = bpTexGetDepth(0x32);
     bpTexSetQuadDepth(work->iconQuad, depth);
-    triDepth = func_0021ea00(0x32);
+    triDepth = bpTexGetDepth(0x32);
     work->tri[0].u.els.scrVertex.z = triDepth;
     work->tri[1].u.els.scrVertex.z = triDepth;
     work->tri[2].u.els.scrVertex.z = triDepth;
@@ -300,7 +301,7 @@ void FUN_0025da30(void)
         break;
     }
     bpTexSetQuadCorners(&work->bg0, rect);
-    bpTexSetQuadDepth(&work->bg0, func_0021ea00(0x32));
+    bpTexSetQuadDepth(&work->bg0, bpTexGetDepth(0x32));
     color[0] = 0;
     color[1] = 0;
     color[2] = 0;
@@ -352,7 +353,7 @@ void FUN_0025da30(void)
         break;
     }
     bpTexSetQuadCorners(&work->bg1, rect);
-    bpTexSetQuadDepth(&work->bg1, func_0021ea00(0x23));
+    bpTexSetQuadDepth(&work->bg1, bpTexGetDepth(0x23));
     color[0] = 4;
     color[1] = 0x29;
     color[2] = 0x46;
@@ -389,7 +390,7 @@ void FUN_0025da30(void)
         break;
     }
     bpTexSetQuadCorners(&work->bg2, rect);
-    bpTexSetQuadDepth(&work->bg2, func_0021ea00(0x23));
+    bpTexSetQuadDepth(&work->bg2, bpTexGetDepth(0x23));
     color[0] = 0x4F;
     color[1] = 0xA4;
     color[2] = 0xFF;
@@ -517,6 +518,9 @@ void FUN_0025ed40(void)
     }
 }
 
+/* Create the 'stock over bg' task of the item-stock-overflow overlay: allocate the BrItemWork, register the task
+ * (priority 0x18b5, update/destroy callbacks) as a child of `parent` and place the full-screen (640 x 448) fade quad
+ * with depth order 10 and its colour. */
 // FUN_0025F370
 
 
@@ -539,7 +543,7 @@ KwlnTask* brItemCreateStockOverBgTask(KwlnTask* parent, void* battle_data)
     rect[2] = 640.0f;
     rect[3] = 448.0f;
     bpTexSetQuadRect(work->fadeQuad, rect);
-    bpTexSetQuadDepth(work->fadeQuad, func_0021ea00(10));
+    bpTexSetQuadDepth(work->fadeQuad, bpTexGetDepth(10));
 
     color[0] = 0xff;
     color[1] = 0xff;
@@ -548,7 +552,7 @@ KwlnTask* brItemCreateStockOverBgTask(KwlnTask* parent, void* battle_data)
     bpTexSetQuadColor(work->fadeQuad, color);
 
     sBrItem = work;
-    brItem0025d8a0(battle_data);
+    brItemSetupQuads(battle_data);
     sBrItem374 = (u32)task;
     return task;
 }
@@ -664,8 +668,9 @@ void brItem0025f570(void)
  * The expanded switch/tail reconstruction is intentional despite residual codegen differences.
 */
 /* W331: opt_propagation off shrinks FUN_0025DA30 4912 -> 4856 (window 4880); retained for window. */
+// Provisional name: 'Maestro blob' is the tree's own type name (MaestroBlobNode / MaestroOutputRecord): the record format is the tree's reading; ran 152 calls in the persona status screens
 // FUN_0025F5D0
-void func_0025f5d0(RwIm2DVertex* vertices, MaestroBlobNode* sprite, s32 frameIndex)
+void maestroBlobSetQuad(RwIm2DVertex* vertices, MaestroBlobNode* sprite, s32 frameIndex)
 {
     MaestroOutputRecord* record;
     RwCamera* camera;
@@ -677,7 +682,7 @@ void func_0025f5d0(RwIm2DVertex* vertices, MaestroBlobNode* sprite, s32 frameInd
     record = &((MaestroOutputRecord*)sprite->output)[frameIndex];
     camera = (RwCamera*)kwlnGetMainCamera();
     recipZ = 1.0f / camera->nearPlane;
-    FUN_0025fb60(sprite, frameIndex, uv);
+    maestroBlobGetEntryUvRect(sprite, frameIndex, uv);
     for (i = 0; i < 4; i++) {
         /* E.5: element pointers keep retail's base-first addu for record->colors[i] and colors[i]. */
         u32* colorSrc = &record->colors[i];
@@ -726,8 +731,11 @@ void func_0025f5d0(RwIm2DVertex* vertices, MaestroBlobNode* sprite, s32 frameInd
     vertices[3].u.els.color.a = (f32)colors[3][3];
 }
 
+/* UV rectangle of one output record of a Maestro sprite blob: (left, right) over the raster width and (top, bottom)
+ * over the raster height of resources[entry->resourceIndex]. */
+// Provisional name: never ran in the hook runs (the caller's branch using it is not taken); 'blob' as above
 // FUN_0025FB60
-void FUN_0025fb60(MaestroBlobNode* sprite, s32 entryIndex, f32* uv)
+void maestroBlobGetEntryUvRect(MaestroBlobNode* sprite, s32 entryIndex, f32* uv)
 {
     MaestroOutputRecord* entry;
     RwRaster* raster;
@@ -809,8 +817,9 @@ static inline f32 sflPselScaleAtlasChannel(u32 channel)
     return (f32)(u32)(u8)((u32)channel * 0xffu >> 7);
 }
 
+// Provisional name: the eight edge selectors (mode 0..7) are not named; ran in the persona status screens
 // FUN_0025FC50
-void func_0025fc50(RwIm2DVertex* vertices, MaestroBlobNode* sprite, s32 frameIndex, u32 mode)
+void maestroBlobSetQuadEdge(RwIm2DVertex* vertices, MaestroBlobNode* sprite, s32 frameIndex, u32 mode)
 {
     MaestroOutputRecord* entry;
     f32 recipZ;
@@ -1048,7 +1057,7 @@ RwRaster* sflPsel00260940(MaestroBlobNode* sprite, s32 index)
 }
 
 /* Initialise the Shuffle Time overlay work (full-screen quad).
- * SflPselOverlayWork flags = 0, a full-screen quad rect, depth func_0021ea00 and colour. */
+ * SflPselOverlayWork flags = 0, a full-screen quad rect, depth bpTexGetDepth and colour. */
 // FUN_00260970
 void sflPselOverlayInit(SflPselOverlayWork* work)
 {
@@ -1061,7 +1070,7 @@ void sflPselOverlayInit(SflPselOverlayWork* work)
     frame[2] = 640.0f;
     frame[3] = 448.0f;
     bpTexSetQuadRect(work->fadeQuad, frame);
-    bpTexSetQuadDepth(work->fadeQuad, func_0021ea00(10));
+    bpTexSetQuadDepth(work->fadeQuad, bpTexGetDepth(10));
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;

@@ -6,6 +6,7 @@
 typedef struct RwRaster RwRaster;
 struct SflCardNode;
 struct SflResultPanel;
+struct BcmPanel;
 
 typedef struct BpTexColor {
     u8 red;
@@ -47,25 +48,25 @@ typedef struct BpTexVertex
  * bpTexSetQuadRect reads the first two pairs as the origin and extent. */
 typedef f32 BpTexGeometry[8];
 
-void* bpTex0021c9f0(void* sprMemory);
+void* bpTexCreateFromSpr(void* sprMemory);
 RwRaster* bpTexCreateTmxRaster(void* tmxMemory);
 
-void func_0021cc20(void* textureData);
+void bpTexDestroy(void* textureData);
 void* bpTexGetFrame(void* textureData, s32 index);
 RwRaster* bpTexGetFrameRaster(void* frameData);
 void bpTexGetFrameUv(void* frameData, f32* uv);
-void func_0021cec0(void* frame, f32* uv, u32 mode);
+void bpTexGetFrameUvMode(void* frame, f32* uv, u32 mode);
 void bpTexSetQuadFrame(void* destination, void* frameData);
 void bpTexSetQuadCorners(void* destination, const f32* vertices);
 void bpTexSetQuadRect(void* destination, const f32* rect);
 void bpTexSetQuadColor(void* destination, const u8* color);
 void bpTexSetQuadCornerColors(void* destination, const BpTexColor* colors);
-void func_0021e170(void* destination, const f32* center, const f32* direction, const f32* size);
-void func_0021e380(void* destination, void* frameData, u32 mode);
-f32 func_0021ea00(s32 duration);
+void bpTexSetQuadRotated(void* destination, const f32* center, const f32* direction, const f32* size);
+void bpTexSetQuadFrameMode(void* destination, void* frameData, u32 mode);
+f32 bpTexGetDepth(s32 duration);
 void bpTexSetQuadDepth(void* destination, f32 value);
-void func_0021eae0(void* destination, const f32* rect);
-void func_0021eb80(void* destination, const f32* rect);
+void bpTexSetQuadUvCorners(void* destination, const f32* rect);
+void bpTexSetQuadUvRect(void* destination, const f32* rect);
 
 void sflCardDraw(void);
 void sflCardBeginRender(void);
@@ -87,11 +88,11 @@ void sflCardCollectLeafPos(struct SflCardNode* node, struct SflResultPanel** pan
 void sflCardCollectLeaves(struct SflCardNode* node, struct SflCardNode** leaves, s32* count);
 void sflCardBuildPosition(f32* output, u32 index, void* source, u32 count);
 void sflCardBuildFixedPosition(f32* output, void* source);
-void bcmPanelInit(void* work);
+void bcmPanelInit(struct BcmPanel* work);
 void bcmPanelDestroy(void);
-void func_0021f150(u32 selection);
-void func_0021f3c0(void);
+void bcmPanelOpen(u32 selection);
+void bcmPanelClose(void);
 void bcmPanelDraw(void);
-void func_00221b60(void);
+void bcmPanelDrawTexts(void);
 #endif
 

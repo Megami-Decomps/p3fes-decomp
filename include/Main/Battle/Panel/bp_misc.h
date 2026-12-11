@@ -7,7 +7,7 @@ struct BtlUnit;
 
 struct BtlUnit* bpMiscFindUnitById(u32 id);
 struct BtlUnit* bpMiscFindPartyUnitByCharId(u32 id);
-u32 FUN_001FF630(u32 index);
+u32 bpMiscGetPartyUnitCharId(u32 index);
 int bpMiscCountPartyUnits(void);
 u32 bpMiscGetSupportKind(void);
 

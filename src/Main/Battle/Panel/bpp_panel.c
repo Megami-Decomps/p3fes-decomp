@@ -10,21 +10,21 @@
 #include "libm.h"
 #include "libc.h"
 
-void FUN_0022fa80(BppPanelWork*);
-void FUN_0022ea40(BppDigit*, u32);
+void bppPanelAnimateParameterLayout(BppPanelWork*);
+void bppPanelSetDigits(BppDigit*, u32);
 void bppPanelSetGaugeFill(BppGaugeQuad*, BppFrame*, f32);
-u32 FUN_0022e850(u32);
-void FUN_0022eb30(BppDigit* digits, u32 value, const f32* origin);
+u32 bppPanelGetConditionFrame(u32);
+void bppPanelLayoutDigits(BppDigit* digits, u32 value, const f32* origin);
 
 
 extern s32 sprintf(char* buffer, const char* format, ...);
-void FUN_0022f3b0(BppPanelWork*);
+void bppPanelBuildParameterLayout(BppPanelWork*);
 
 
 
 
 /* Initialise a party member's status panel (quads, origin 100,100, party id).
- * Flags = 0, originX = originY = 100, partyId = the pc id, portrait frames of func_0021c450(pcId) set into
+ * Flags = 0, originX = originY = 100, partyId = the pc id, portrait frames of bpResGetPartyTexture(pcId) set into
  * frameQuad[], condition/HP/SP quads. */
 // FUN_0022c720
 void bppPanelInit(BppPanelWork* object, u32 style)
@@ -37,7 +37,7 @@ void bppPanelInit(BppPanelWork* object, u32 style)
     object->originX = 100.0f;
     object->originY = 100.0f;
     object->partyId = (u16)style;
-    resource = func_0021c450(style);
+    resource = bpResGetPartyTexture(style);
     bpTexSetQuadFrame(&object->frameQuad[0],
                  bpTexGetFrame(resource, 0));
     resource = bpTexGetFrame(resource, 1);
@@ -71,8 +71,9 @@ static inline f32 bppPanelEaseOut(f32 amount, f32 t)
     return amount * 2.0f * t - t * (amount * t);
 }
 
+// Provisional name: splits the per-flip step from the render pass only by structure: it advances the transition/detail/refresh timers, computes slide and pop offsets, colours and lays out every quad (digits, gauges, condition icon) and calls the parameter-overlay animation; it issues no render call
 // FUN_0022C8A0
-void func_0022c8a0(BppPanelWork* work)
+void bppPanelUpdateLayout(BppPanelWork* work)
 {
     f32 posX;
     f32 posY;
@@ -110,7 +111,7 @@ void func_0022c8a0(BppPanelWork* work)
     K_ASSERT((work->flags & 1) != 0, 0x1cd);
     table3 = bpResGetTexture(3);
     table5 = bpResGetTexture(5);
-    party = func_0021c450(work->partyId);
+    party = bpResGetPartyTexture(work->partyId);
     if ((work->flags & BPP_PANEL_FLAG_SECONDARY_LAYOUT) != 0)
     {
         if (work->transitionTimer < 0x10)
@@ -406,7 +407,7 @@ void func_0022c8a0(BppPanelWork* work)
     digitY = 72.0f + posY;
     rect[1] = digitY;
     digits = work->hpDigits;
-    FUN_0022eb30(digits, work->hp, rect);
+    bppPanelLayoutDigits(digits, work->hp, rect);
     if ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) != 0 && work->layout == 8)
     {
         color.rgba[0] = 0x78;
@@ -428,7 +429,7 @@ void func_0022c8a0(BppPanelWork* work)
     rect[0] = digitX;
     rect[1] = 14.0f + digitY;
     digits = work->spDigits;
-    FUN_0022eb30(digits, work->sp, rect);
+    bppPanelLayoutDigits(digits, work->sp, rect);
     if ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) != 0 && work->layout == 8)
     {
         color.rgba[0] = 0x78;
@@ -477,7 +478,7 @@ void func_0022c8a0(BppPanelWork* work)
     bpTexSetQuadColor(&work->spGauge, color.rgba);
     if ((work->flags & 2) != 0)
     {
-        frame = bpTexGetFrame(table3, FUN_0022e850(work->condition));
+        frame = bpTexGetFrame(table3, bppPanelGetConditionFrame(work->condition));
         rect[0] = 116.0f + posX;
         rect[1] = 43.0f + posY;
         rect[2] = (f32)frame->width;
@@ -527,15 +528,15 @@ void func_0022c8a0(BppPanelWork* work)
     }
     if ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) != 0)
     {
-        FUN_0022fa80(work);
+        bppPanelAnimateParameterLayout(work);
     }
 }
 
 /* Draw a party member's portrait and the status layout.
- * Sets the render states, draws the party texture frame 1 (func_0021c450(partyId): portrait) and then
+ * Sets the render states, draws the party texture frame 1 (bpResGetPartyTexture(partyId): portrait) and then
  * bppPanelDrawParameterLayout. */
 // FUN_0022DF10
-void func_0022df10(BppPanelWork* work)
+void bppPanelRenderQuads(BppPanelWork* work)
 {
     void* table3;
     void* table5;
@@ -545,7 +546,7 @@ void func_0022df10(BppPanelWork* work)
     K_ASSERT((work->flags & 1) != 0, 0x390);
     table3 = bpResGetTexture(3);
     table5 = bpResGetTexture(5);
-    party = func_0021c450(work->partyId);
+    party = bpResGetPartyTexture(work->partyId);
     RwRenderStateSet(rwRENDERSTATECULLMODE, 2);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
@@ -622,7 +623,7 @@ void func_0022df10(BppPanelWork* work)
     RwIm2DRenderTriangle(work->spGauge.vertex, 4, 0, 2, 3);
     if ((work->flags & 2) != 0)
     {
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(table3, FUN_0022e850(work->condition))));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(table3, bppPanelGetConditionFrame(work->condition))));
         RwIm2DRenderTriangle(work->conditionQuad.vertex, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->conditionQuad.vertex, 4, 0, 2, 3);
     }
@@ -633,7 +634,7 @@ void func_0022df10(BppPanelWork* work)
 }
 
 /* Show the physical-condition icon (1..5, 0 none) of a party panel.
- * Stores the value in BppPanelWork.condition, clears flag 2 for 0 and selects the icon frame FUN_0022E850 maps from
+ * Stores the value in BppPanelWork.condition, clears flag 2 for 0 and selects the icon frame bppPanelGetConditionFrame maps from
  * 1..5. */
 // FUN_0022E780
 void bppPanelSetCondition(BppPanelWork* panel, u32 command)
@@ -654,7 +655,7 @@ void bppPanelSetCondition(BppPanelWork* panel, u32 command)
     case 3:
     case 4:
     case 5:
-        mapped = FUN_0022e850(panel->condition);
+        mapped = bppPanelGetConditionFrame(panel->condition);
         bpTexSetQuadFrame(&panel->conditionQuad,
                      bpTexGetFrame(table, mapped));
         panel->flags |= 2;
@@ -663,7 +664,7 @@ void bppPanelSetCondition(BppPanelWork* panel, u32 command)
 }
 
 // FUN_0022E850
-u32 FUN_0022e850(u32 command)
+u32 bppPanelGetConditionFrame(u32 command)
 {
     switch (command) {
     case 1:
@@ -691,7 +692,7 @@ void bppPanelSetHp(BppPanelWork* work, s32 value)
 
     resource = (BppFrame*)bpTexGetFrame(bpResGetTexture(5), 2);
     work->hp = value;
-    FUN_0022ea40(work->hpDigits, value);
+    bppPanelSetDigits(work->hpDigits, value);
     denominator = (f32)work->maxHp;
     scale = (f32)value / denominator;
     bppPanelSetGaugeFill(&work->hpGauge, resource, scale);
@@ -706,14 +707,14 @@ void bppPanelSetSp(BppPanelWork* work, s32 value)
 
     resource = (BppFrame*)bpTexGetFrame(bpResGetTexture(5), 3);
     work->sp = value;
-    FUN_0022ea40(work->spDigits, value);
+    bppPanelSetDigits(work->spDigits, value);
     denominator = (f32)work->maxSp;
     scale = (f32)value / denominator;
     bppPanelSetGaugeFill(&work->spGauge, resource, scale);
 }
 
 // FUN_0022EA40
-void FUN_0022ea40(BppDigit* digits, u32 value)
+void bppPanelSetDigits(BppDigit* digits, u32 value)
 {
     char text[0x100];
     void*table;
@@ -737,7 +738,7 @@ void FUN_0022ea40(BppDigit* digits, u32 value)
 /* Lay out the digit quads of an HP/SP number.
  * sprintf('%d'), asserts at most 3 digits, positions the digit quads from the origin. */
 // FUN_0022EB30
-void FUN_0022eb30(BppDigit* digits, u32 value, const f32* origin)
+void bppPanelLayoutDigits(BppDigit* digits, u32 value, const f32* origin)
 {
     f32 rect[4];
     char text[0x100];
@@ -818,7 +819,7 @@ void bppPanelSetGaugeFill(BppGaugeQuad* quad, BppFrame* frame, f32 scale)
 
 /* Show the bad-status layout (ailment icons) of a party panel.
  * Maps the bad-status word to a parameter layout (layout = 8 for bit 0x80000, else by the low 20 bits) and rebuilds
- * it with FUN_0022F3B0. */
+ * it with bppPanelBuildParameterLayout. */
 // FUN_0022F1C0
 void bppPanelSetBadStatus(BppPanelWork* work, u32 event)
 {
@@ -874,16 +875,17 @@ void bppPanelSetBadStatus(BppPanelWork* work, u32 event)
         }
     }
     if ((work->flags & 4) != 0) {
-        FUN_0022f3b0(work);
+        bppPanelBuildParameterLayout(work);
     }
 }
 
-/* measured: opt_loop_invariants on + opt_lifetimes on take FUN_0022f3b0 from 153 to 74 edits against retail (neither alone). */
+/* measured: opt_loop_invariants on + opt_lifetimes on take bppPanelBuildParameterLayout from 153 to 74 edits against retail (neither alone). */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+// Provisional name: 'parameter layout' = the bad-status overlay's 10 layouts (kinds not named); the tree already uses the 'ParameterLayout' word in bppPanelDrawParameterLayout
 // FUN_0022F3B0
-void FUN_0022f3b0(BppPanelWork* work)
+void bppPanelBuildParameterLayout(BppPanelWork* work)
 {
     void* frame;
     void* table;
@@ -965,7 +967,7 @@ void FUN_0022f3b0(BppPanelWork* work)
             uv[0] = uv[2];
             uv[2] = swap;
         }
-        func_0021eae0(&layout->quads[1], uv);
+        bpTexSetQuadUvCorners(&layout->quads[1], uv);
         layout->timer = RpRandom() % 30;
         for (i = 0; i < 2; i++)
         {
@@ -1061,7 +1063,7 @@ void FUN_0022f3b0(BppPanelWork* work)
 }
 #pragma pop
 
-/* Tables of the parameter overlay animation (FUN_0022fa80). They are declared without `const`: retail reads every
+/* Tables of the parameter overlay animation (bppPanelAnimateParameterLayout). They are declared without `const`: retail reads every
  * path and key value again after each call, and MWCC keeps a value loaded from a `const` object across calls. */
 /* The cubic Bezier a layout 0 spark follows: its end points and the offsets of the two inner control points. */
 extern BppVec2Pair gBppPanelSparkEnds[3];
@@ -1160,16 +1162,16 @@ static inline f32 bppPanelBezier(const f32* p0, const f32* p1, const f32* p2, co
     return *p0 * u * u * u + 3.0f * *p1 * t * u * u + 3.0f * *p2 * t * t * u + *p3 * t * t * t;
 }
 
-/* Animates the parameter overlay of the panel (the counterpart of FUN_0022f3b0 and bppPanelDrawParameterLayout): steps
+/* Animates the parameter overlay of the panel (the counterpart of bppPanelBuildParameterLayout and bppPanelDrawParameterLayout): steps
  * the layout's timers, re-rolls the sprites whose cycle ended and places and fades every quad around the panel position. */
-/* measured: FUN_0022fa80 is 1,064 edits against retail without opt_lifetimes on and 932 without opt_loop_invariants on,
+/* measured: bppPanelAnimateParameterLayout is 1,064 edits against retail without opt_lifetimes on and 932 without opt_loop_invariants on,
  * 0 with both. opt_lifetimes gives every live range of a local its own register (retail's loop counters and coordinates
  * change register from loop to loop), opt_loop_invariants hoists the `66.0f + posX` anchors and the loop constants. */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 // FUN_0022FA80
-void FUN_0022fa80(BppPanelWork* work)
+void bppPanelAnimateParameterLayout(BppPanelWork* work)
 {
     BppColor color;
     f32 direction[2];
@@ -1286,7 +1288,7 @@ void FUN_0022fa80(BppPanelWork* work)
             size[1] = frame->height * scale;
             direction[0] = aimX - cx;
             direction[1] = aimY - cy;
-            func_0021e170(&layout->quads[i], centre, direction, size);
+            bpTexSetQuadRotated(&layout->quads[i], centre, direction, size);
         }
         break;
     }
@@ -1338,7 +1340,7 @@ void FUN_0022fa80(BppPanelWork* work)
             direction[0] = aimX * cosf(-1.2566371f) - aimY * sinf(-1.2566371f);
             direction[1] = aimX * sinf(-1.2566371f) + aimY * cosf(-1.2566371f);
             pair = &layout->quads[i * 2];
-            func_0021e170(pair, centre, direction, size);
+            bpTexSetQuadRotated(pair, centre, direction, size);
             t = (f32)(layout->offset[i] + 1) / 10.0f;
             if (t < gBppPanelBlinkKeys[1].riseStart)
             {
@@ -1363,7 +1365,7 @@ void FUN_0022fa80(BppPanelWork* work)
             aimY = bppPanelDelta(&gBppPanelBlinkPath[i].b.y, &gBppPanelBlinkPath[i].a.y);
             direction[0] = aimX * cosf(-1.2566371f) - aimY * sinf(-1.2566371f);
             direction[1] = aimX * sinf(-1.2566371f) + aimY * cosf(-1.2566371f);
-            func_0021e170(pair + 1, centre, direction, size);
+            bpTexSetQuadRotated(pair + 1, centre, direction, size);
         }
         break;
     }
@@ -1468,7 +1470,7 @@ void FUN_0022fa80(BppPanelWork* work)
             aimY = bppPanelDelta(&gBppPanelDriftPath[slot].b.y, &gBppPanelDriftPath[slot].a.y);
             direction[0] = aimX * cosf(0.0f) - aimY * sinf(0.0f);
             direction[1] = aimX * sinf(0.0f) + aimY * cosf(0.0f);
-            func_0021e170(&layout->quads[i], centre, direction, size);
+            bpTexSetQuadRotated(&layout->quads[i], centre, direction, size);
         }
         break;
     }
@@ -1682,7 +1684,7 @@ void FUN_0022fa80(BppPanelWork* work)
             }
             direction[0] = aimX * cosf(angle) - aimY * sinf(angle);
             direction[1] = aimX * sinf(angle) + aimY * cosf(angle);
-            func_0021e170(&layout->quads[i], centre, direction, size);
+            bpTexSetQuadRotated(&layout->quads[i], centre, direction, size);
         }
         break;
     }
@@ -1765,7 +1767,7 @@ void FUN_0022fa80(BppPanelWork* work)
             aimY = bppPanelDelta(&gBppPanelTwinklePath[slot].b.y, &gBppPanelTwinklePath[slot].a.y);
             direction[0] = aimX * cosf(0.0f) - aimY * sinf(0.0f);
             direction[1] = aimX * sinf(0.0f) + aimY * cosf(0.0f);
-            func_0021e170(&layout->quads[i] + 2, centre, direction, size);
+            bpTexSetQuadRotated(&layout->quads[i] + 2, centre, direction, size);
         }
         break;
     }
@@ -2089,7 +2091,7 @@ void FUN_0022fa80(BppPanelWork* work)
             aimY = bppPanelDelta(&gBppPanelSwirlPath[i].b.y, &gBppPanelSwirlPath[i].a.y);
             direction[0] = aimX * cosf(angle) - aimY * sinf(angle);
             direction[1] = aimX * sinf(angle) + aimY * cosf(angle);
-            func_0021e170(&layout->quads[i], centre, direction, size);
+            bpTexSetQuadRotated(&layout->quads[i], centre, direction, size);
         }
         break;
     }
@@ -2123,6 +2125,9 @@ void FUN_0022fa80(BppPanelWork* work)
 }
 #pragma pop
 
+/* Render the party panel's parameter overlay for work->layout 0..10: set the overlay atlas (4) and per-layout render
+ * states, then draw the quads of that layout (three spark quads for layout 0).
+ * Counterpart of bppPanelAnimateParameterLayout (the animation) and bppPanelBuildParameterLayout (the build). */
 // FUN_00232EA0
 void bppPanelDrawParameterLayout(BppPanelWork* work)
 {

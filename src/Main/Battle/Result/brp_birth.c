@@ -50,12 +50,15 @@ extern void mdlEffectFlushInLayer(void* resource, s32 layer);
 extern KwlnTask* psModelCreateTask(KwlnTask* parent, s32 kind);
 extern u32 psModelSetPersona(KwlnTask* task, u16 personaId);
 extern void brpResRequestBirthArchive(void);
-extern void func_0024ba50(void);
+extern void brpResShutdown(void);
 
 #define BRP_BIRTH_ALLOC(size, flags) \
     RwMalloc((size), (flags))
 
 
+/* Start the persona birth scene when its archive is loaded: camera near 100 / far 1000, rotated 180 degrees about the
+ * camera axis, mode 0 builds the layout panel with the date and mode 1 the frame panel of a suit card, panel at (0,
+ * 100, 0) scaled 10, fade in, ground, the effect object from the birth archive in white, flags |= 1, state 1. */
 // FUN_0024A870
 void func_0024a870(void)
 {
@@ -111,7 +114,7 @@ void func_0024a870(void)
     H_Fade_FadeIn();
     sflGround0023d240();
     work->orbitClock = 0;
-    resource = brpRes0024bf20(0);
+    resource = brpResGetArchiveData(0);
     work->objects[2] = mdlEffectCreateFromResource(resource);
     work->flags |= 0x40;
     color.r = 0xFF;
@@ -137,8 +140,9 @@ void brpBirth0024aa90(void)
     work->state = 8;
 }
 
+// Provisional name: never ran; the argument 'date' is a persona id (psModelSetPersona, gcResRequestPersonaCardTexture): the persona-card variant (mode 0) of the birth scene
 // FUN_0024AB10
-void func_0024ab10(s32 date)
+void brpBirthStartPersona(s32 date)
 {
     BrpBirthWork* work;
 
@@ -154,8 +158,9 @@ void func_0024ab10(s32 date)
     work->flags |= 2;
 }
 
+// Provisional name: never ran; named after its callee gcResRequestSuitCardTexture(0, 0xe) and mode = 1 (the gift branch of brpSeqUpdate calls it)
 // FUN_0024abd0
-void brpBirth0024abd0(void)
+void brpBirthStartSuitCard(void)
 {
     BrpBirthWork* work;
 
@@ -167,8 +172,9 @@ void brpBirth0024abd0(void)
     work->flags |= 2;
 }
 
+// Provisional name: never ran; flag 2 is set by the starters and asserted clear by the destroy; 'persona birth' reading of the unit
 // FUN_0024ac40
-u32 brpBirth0024ac40(void)
+u32 brpBirthIsLoading(void)
 {
     K_ASSERT(gBrpBirthWork != NULL, 0x7f);
     return gBrpBirthWork->flags & 2;
@@ -177,8 +183,9 @@ u32 brpBirth0024ac40(void)
 /* Shut down the persona birth scene.
  * Asserts the loading flag is clear, shuts down the ground and sfl resources (sflGround, sflResShutdown), the brp
  * resources, the objects (mdlEffectDestroy when flags & 0x10) and the message task. */
+// Provisional name: never ran; shuts down ground, sfl and brp resources, objects and the message task
 // FUN_0024AC90
-void func_0024ac90(void)
+void brpBirthDestroy(void)
 {
     BrpBirthWork* work;
 
@@ -187,7 +194,7 @@ void func_0024ac90(void)
     K_ASSERT((~work->flags & 2) != 0, 0x103);
     sflGroundShutdown();
     sflResShutdown();
-    func_0024ba50();
+    brpResShutdown();
     gcResShutdown();
     if ((work->flags & 0x10) != 0)
     {
@@ -211,20 +218,21 @@ void func_0024ac90(void)
     }
     if ((work->flags & 8) != 0)
     {
-        func_0020ac80(&work->frame);
+        sflDataNoOp(&work->frame);
     }
     RwFree(work);
     gBrpBirthWork = NULL;
 }
 
-extern void func_0024bb30(void);
+extern void brpResUpdate(void);
 extern u32 psModelIsReady(KwlnTask* task);
 extern u32 psModelStartAnim(KwlnTask* task, u32 phase, u32 duration, u32 flags);
 extern void psModelAddFlags(KwlnTask* task, s32 flags);
-extern void func_0024bf80(void);
+extern void brpResRequestCombineMessages(void);
 
+// Provisional name: never ran; per-flip state machine (camera orbit, message window, fades)
 // FUN_0024ADF0
-void func_0024adf0(void)
+void brpBirthUpdate(void)
 {
     BrpBirthWork* work;
     BrpBirthFrame* frame;
@@ -239,7 +247,7 @@ void func_0024adf0(void)
     K_ASSERT(gBrpBirthWork != NULL, 0x7f);
     work = gBrpBirthWork;
     axis = sBrpBirthTiltAxis;
-    func_0024bb30();
+    brpResUpdate();
     sflResUpdate();
     gcResUpdate();
     flags = work->flags;
@@ -255,13 +263,13 @@ void func_0024adf0(void)
             if ((~work->flags & 8) && gcResHasPendingRequests() == 0)
                 work->flags |= 8;
             flags = work->flags;
-            if ((flags & 4) && (flags & 8) && brpRes0024bed0() == 0)
+            if ((flags & 4) && (flags & 8) && brpResIsBirthArchiveLoading() == 0)
                 work->flags &= ~2u;
             break;
         case 1:
             if ((~flags & 8) && gcResHasPendingRequests() == 0)
                 work->flags |= 8;
-            if ((work->flags & 8) && brpRes0024bed0() == 0)
+            if ((work->flags & 8) && brpResIsBirthArchiveLoading() == 0)
                 work->flags &= ~2u;
             break;
         }
@@ -307,7 +315,7 @@ void func_0024adf0(void)
                     work->state = 5;
                     break;
                 case 1:
-                    work->objects[1] = mdlEffectCreateFromResource(brpRes0024bf20(1));
+                    work->objects[1] = mdlEffectCreateFromResource(brpResGetArchiveData(1));
                     work->flags |= 0x20;
                     origin.x = 0.0f;
                     origin.y = 100.0f;
@@ -330,7 +338,7 @@ void func_0024adf0(void)
                 work->timer++;
             } else {
                 K_ASSERT(~work->flags & 0x10, 0x1bf);
-                work->objects[0] = mdlEffectCreateFromResource(brpRes0024bf20(2));
+                work->objects[0] = mdlEffectCreateFromResource(brpResGetArchiveData(2));
                 work->flags |= 0x10;
                 origin.x = 0.0f;
                 origin.y = 100.0f;
@@ -345,7 +353,7 @@ void func_0024adf0(void)
             if (work->timer == 30) {
                 psModelAddFlags(work->message, 1);
                 K_ASSERT(~work->flags & 0x100, 0x1d6);
-                work->objects[3] = mdlEffectCreateFromResource(brpRes0024bf20(3));
+                work->objects[3] = mdlEffectCreateFromResource(brpResGetArchiveData(3));
                 work->flags |= 0x100;
                 origin.x = 0.0f;
                 origin.y = -60.0f;
@@ -356,13 +364,13 @@ void func_0024adf0(void)
                 work->timer++;
             } else {
                 work->timer = 0;
-                func_0024bf80();
+                brpResRequestCombineMessages();
                 work->state = 10;
             }
             break;
         case 10:
-            if (brpRes0024c040() == 0) {
-                nmMesWindowOpenCurrent(brpRes0024c090());
+            if (brpResIsCombineMessagesLoading() == 0) {
+                nmMesWindowOpenCurrent(brpResGetCombineMessages());
                 nmMesWindowSetCurrentString(1, datPersonaGetRow(work->date));
                 nmMesWindowRequestCurrentMessage(datGetPersonaArrivalMessage(work->date));
                 work->state = 11;
@@ -477,10 +485,11 @@ void func_0024adf0(void)
 
 
 /* Draw the persona birth scene.
- * When state != 0 draws the sfl ground (sflGroundDraw) and, with flag 8, the frame models (func_0020ac90
- * func_0020ac90, pscModelDraw). */
+ * When state != 0 draws the sfl ground (sflGroundDraw) and, with flag 8, the frame models (sflDataUpdatePanelModel
+ * sflDataUpdatePanelModel, pscModelDraw). */
+// Provisional name: never ran; draws the sfl ground and, with flag 8, the frame models: pure description
 // FUN_0024B8A0
-void func_0024b8a0(void)
+void brpBirthDraw(void)
 {
     BrpBirthWork* work;
 
@@ -491,7 +500,7 @@ void func_0024b8a0(void)
         sflGroundDraw();
         if ((work->flags & 8) != 0)
         {
-            func_0020ac90(&work->frame);
+            sflDataUpdatePanelModel(&work->frame);
             pscModelDraw(&work->frame);
         }
         if ((work->flags & 0x10) != 0)
@@ -545,6 +554,6 @@ u32 brpBirth0024b9e0(void)
 
 
 
-/* gBaiEffectWork: panel effect work installed by FUN_0024C100. */
+/* gBaiEffectWork: panel effect work installed by baiMainInit. */
 
 

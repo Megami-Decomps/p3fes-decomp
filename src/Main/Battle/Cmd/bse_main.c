@@ -34,7 +34,7 @@ void bseRequestSelection(u32 request)
     K_ASSERT(gBseMainWork != NULL, 0x1e);
     work = gBseMainWork;
     work->request = request;
-    bpRoot001fe510(request);
+    bpRootRequestSelection(request);
     work->flags |= 1;
     work->flags &= ~2u;
 }
@@ -100,7 +100,7 @@ void bseCompleteSelection(u32 result)
 #include "rw/rwplcore.h"
 #include "libc.h"
 
-void func_0021c7e0(void);
+void bpResNoOp(void);
 
 
 

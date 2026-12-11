@@ -12,10 +12,10 @@
 #include "Main/Battle/Cmd/bpe_main.h"
 #include "itfMesRecords.h"
 #include "frFontIds.h"
-extern void* func_0021c550(s32 index);
-void* FUN_00248f40(void*);
-void FUN_002491f0(void);
-void FUN_00248fc0(void*);
+extern void* bpResGetFusionSpellMessage(s32 index);
+void* bpmCreateLabel(void*);
+void bpmReleaseLabel(void);
+void bpmSetLabel(FrFontLineLayout*);
 
 
 
@@ -32,7 +32,7 @@ void bpmShutdown(void)
 {
     K_ASSERT(sBpc324 != NULL, 0x3d);
     if ((sBpc324->flags & 1u) != 0) {
-        FUN_002491f0();
+        bpmReleaseLabel();
     }
     sBpc324 = NULL;
 }
@@ -48,26 +48,26 @@ void bpmShutdown(void)
 
 
 // FUN_00248500
-void FUN_00248500(void* destination)
+void bpmShowMessage(void* destination)
 {
     K_ASSERT(sBpc324 != NULL, 0x3d);
     if ((sBpc324->flags & 1u) != 0) {
-        FUN_002491f0();
+        bpmReleaseLabel();
     }
-    FUN_00248fc0(FUN_00248f40(destination));
+    bpmSetLabel(bpmCreateLabel(destination));
 }
 
 // FUN_00248580
-void func_00248580(s32 handle, s32 recordIndex)
+void bpmShowArchiveMessage(s32 handle, s32 recordIndex)
 {
     K_ASSERT(sBpc324 != NULL, 0x3d);
     if ((sBpc324->flags & 1u) != 0) {
-        FUN_002491f0();
+        bpmReleaseLabel();
     }
-    FUN_00248fc0(itfMesMngBuildRecordTextWithSlots(100, 100, 0.0f, -1, 2, 6, handle, recordIndex));
+    bpmSetLabel(itfMesMngBuildRecordTextWithSlots(100, 100, 0.0f, -1, 2, 6, handle, recordIndex));
 }
 
-void func_00248620(void);
+void bpmUpdateLayout(void);
 #pragma push
 #pragma opt_dead_assignments off
 #pragma opt_lifetimes on
@@ -75,7 +75,7 @@ void func_00248620(void);
  * The staged cap edges and baseline all feed draw calls. BpTexGeometry is the shared
  * eight-float geometry type; f32 rect[4] instead gives nd 40 at the stack addresses. */
 // FUN_00248620
-void func_00248620(void)
+void bpmUpdateLayout(void)
 {
     u8 color[4];
     BpTexGeometry rect;
@@ -106,7 +106,7 @@ void func_00248620(void)
         if (timer < 45) {
             work->state = timer + 1;
         } else {
-            FUN_002491f0();
+            bpmReleaseLabel();
             work->flags &= ~1u;
         }
     }
@@ -245,7 +245,7 @@ void bpmDraw(void)
     flags = ~work->flags;
     if ((flags & 1u) == 0) {
         if ((flags & 2u) != 0) {
-            func_00248620();
+            bpmUpdateLayout();
         }
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
         RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
@@ -280,7 +280,7 @@ void bpmDraw(void)
 }
 
 // FUN_00248F40
-void* FUN_00248f40(void* destination)
+void* bpmCreateLabel(void* destination)
 {
     void* resource;
 
@@ -296,7 +296,7 @@ void* FUN_00248f40(void* destination)
  * Positions the label (0x640, 0x320), scale 0, colour -1, stores it in BpcPanelWork.font, sets the six banner quads
  * (atlas 1 frames 0x43, 0x44, 0, 0x42), state = 0, flags |= 1 and clears 2. */
 // FUN_00248FC0
-void FUN_00248fc0(void* destination)
+void bpmSetLabel(FrFontLineLayout* label)
 {
     BpcPanelWork* work;
     void*texture;
@@ -306,13 +306,13 @@ void FUN_00248fc0(void* destination)
     K_ASSERT(sBpc324 != NULL, 0x3d);
     work = sBpc324;
     texture = bpResGetTexture(1);
-    frFontSetLinePosition(destination, 0x640, 0x320);
-    frFontSetListDepth(destination, 0.0f);
-    frFontSetListColor(destination, (u32)-1);
-    work->font = destination;
+    frFontSetLinePosition(label, 0x640, 0x320);
+    frFontSetListDepth(label, 0.0f);
+    frFontSetListColor(label, (u32)-1);
+    work->font = label;
     frame = bpTexGetFrame(texture, 0x43);
     bpTexSetQuadFrame(&work->glyphs[0], frame);
-    func_0021e380(&work->glyphs[1], frame, 1);
+    bpTexSetQuadFrameMode(&work->glyphs[1], frame, 1);
     bpTexSetQuadFrame(&work->glyphs[2], bpTexGetFrame(texture, 0x44));
     bpTexSetQuadFrame(&work->glyphs[3], bpTexGetFrame(texture, 0));
     frame = bpTexGetFrame(texture, 0x42);
@@ -332,7 +332,7 @@ u32 bpmIsActive(void)
 }
 
 // FUN_00249180
-void bpmUpdate(void)
+void bpmHide(void)
 {
     BpcPanelWork* work;
 
@@ -340,13 +340,13 @@ void bpmUpdate(void)
     work = sBpc324;
     if (work->flags & 1)
     {
-        FUN_002491f0();
+        bpmReleaseLabel();
         work->flags &= ~1;
     }
 }
 
 // FUN_002491F0
-void FUN_002491f0(void)
+void bpmReleaseLabel(void)
 {
     K_ASSERT(sBpc324 != NULL, 0x3d);
     frFontListReleaseWhenFaded(sBpc324->font);

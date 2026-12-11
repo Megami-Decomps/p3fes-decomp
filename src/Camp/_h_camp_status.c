@@ -2131,10 +2131,10 @@ void h_campStatusDrawEquipment(CampVec2 position, f32 scale, const CampStatPrevi
             }
         }
     }
-    if (func_001fc230(persona) != 0) {
+    if (brDataHasUpcomingSkill(persona) != 0) {
         campD8DrawSprite(parent, gCampResources[8], 0x15, 411.0f + position.x, 326.0f + position.y, alpha, scale);
         campD8DrawSprite(parent, gCampResources[8], 0x17, 557.0f + position.x, 326.0f + position.y, alpha, scale);
-        rank = func_001fc3c0(persona);
+        rank = brDataGetNextSkillLevel(persona);
         if (rank >= 10) {
             campD8DrawSprite(parent, H_Maestro_GetCampFontSpritePack(2), rank / 10 + 0xb, 526.0f + position.x,
                           328.0f + position.y, alpha, scale);
@@ -2145,7 +2145,7 @@ void h_campStatusDrawEquipment(CampVec2 position, f32 scale, const CampStatPrevi
                           328.0f + position.y, alpha, scale);
         }
     }
-    func_001fb1f0(persona, equipped, &count);
+    brDataGetUpcomingSkills(persona, equipped, &count);
     i = 0;
     for (; i < count; i++) {
         if (equipped[i] != 0 && i == 0) {

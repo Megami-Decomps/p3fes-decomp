@@ -27,13 +27,13 @@ typedef void (*OpFadeRenderQuad)(void* quad, u32 layer, u32 group, u32 pass, u32
 #include "Kernel/Kwln/kwlnTask.h"
 #include "Main/Battle/Data/datPersona.h"
 #include "Main/g_data.h"
-extern void func_0024b8a0(void);
-extern void func_0024a7f0(void);
+extern void brpBirthDraw(void);
+extern void brpBirthCreate(void);
 extern void func_0024a870(void);
-extern void func_0024ac90(void);
+extern void brpBirthDestroy(void);
 extern u32 brpPersonaIsLoading(void);
-extern void func_001fb4b0(u8*, s32, s32, u8, u8*, u8*);
-extern u16 func_001fb560();
+extern void brDataFindLearnRange(u8*, s32, s32, u8, u8*, u8*);
+extern u16 brDataChooseShiftPersona();
 extern void brLvpnlDisableDrawing(void);
 extern void brLvpnlEnableDrawing(void);
 extern void sdkSndStartStream(s32, s32, s32, s32);
@@ -45,7 +45,7 @@ extern const char* gStatNameStrings[];
 extern void sprintf(void*, ...);
 extern u32 datCreateEquipmentRolled(s16 id, DatEquipment* out);
 /* Unprototyped: retail passes the halfword persona id zero-extended (lhu) to these two, while their definitions take an s16. */
-extern u32 func_001fba70();
+extern u32 brDataRollGiftItem();
 void brpSeqFinish(void);
 void brpSeqStartSkillLearn(void);
 void brpSeq00273c70(void);
@@ -148,7 +148,7 @@ void brpSeqStart(const BrpSeqParam *param)
     work->unitId = param->unitId;
     if ((~work->flags & BRPSEQ_FLAG_WINDOW_OPEN) != 0)
     {
-        nmMesWindowOpenCurrent((void *)brRes002347e0());
+        nmMesWindowOpenCurrent((void *)brResGetData());
         work->flags |= BRPSEQ_FLAG_WINDOW_OPEN;
     }
 
@@ -168,7 +168,7 @@ void brpSeqStart(const BrpSeqParam *param)
     difference = (s32)persona->level -
                  (s32)gPersonaTable[persona->id].baseLevel;
     levelDiff = work->initialBonus.levelsGained;
-    func_001fb4b0((u8 *)work->growthTable->skills, 0x10, difference,
+    brDataFindLearnRange((u8 *)work->growthTable->skills, 0x10, difference,
                  levelDiff, (u8 *)&work->nextGrowthIndex,
                  (u8 *)&work->growthCount);
 
@@ -304,7 +304,7 @@ void brpSeqUpdate(void)
         case BRPSEQ_STATE_SKILL_LEARN:
             switch (work->skillStep) {
             case 0:
-                if (func_002797a0() == 0) {
+                if (brpParamIsSkillTimerRunning() == 0) {
                     work->initialSkills[work->initialSkillCount] = work->unlockedSkills[work->unlockedSkillCursor].skillId;
                     work->initialSkillCount++;
                     nmMesWindowSetCurrentString(0, datPersonaGetRow(work->personaId));
@@ -329,10 +329,10 @@ void brpSeqUpdate(void)
                 nmMesWindowUpdateCurrent(1);
                 if (nmMesWindowCurrentOpenState() == 0) {
                     nmMesWindowCloseCurrent(1);
-                    func_002797f0();
+                    brpParamEnableSkillCursor();
                     work->cursorRow = 0;
                     work->cursorColumn = 0;
-                    func_00279890(work->cursorRow, 0);
+                    brpParamSetCursor(work->cursorRow, 0);
                     work->skillStep = 3;
                 }
                 break;
@@ -356,9 +356,9 @@ void brpSeqUpdate(void)
                             work->cursorColumn = 0;
                         }
                         if (work->cursorRow == 2) {
-                            func_00279890(work->cursorRow, 1);
+                            brpParamSetCursor(work->cursorRow, 1);
                         } else {
-                            func_00279890(work->cursorRow, work->cursorColumn);
+                            brpParamSetCursor(work->cursorRow, work->cursorColumn);
                         }
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                     } else if (work->cursorRow < 2 && (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) != 0) {
@@ -368,9 +368,9 @@ void brpSeqUpdate(void)
                             work->cursorColumn = 3;
                         }
                         if (work->cursorRow == 2) {
-                            func_00279890(work->cursorRow, 1);
+                            brpParamSetCursor(work->cursorRow, 1);
                         } else {
-                            func_00279890(work->cursorRow, work->cursorColumn);
+                            brpParamSetCursor(work->cursorRow, work->cursorColumn);
                         }
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                     } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) != 0) {
@@ -380,9 +380,9 @@ void brpSeqUpdate(void)
                             work->cursorRow = 0;
                         }
                         if (work->cursorRow == 2) {
-                            func_00279890(work->cursorRow, 1);
+                            brpParamSetCursor(work->cursorRow, 1);
                         } else {
-                            func_00279890(work->cursorRow, work->cursorColumn);
+                            brpParamSetCursor(work->cursorRow, work->cursorColumn);
                         }
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                     } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT) != 0) {
@@ -392,9 +392,9 @@ void brpSeqUpdate(void)
                             work->cursorRow = 2;
                         }
                         if (work->cursorRow == 2) {
-                            func_00279890(work->cursorRow, 1);
+                            brpParamSetCursor(work->cursorRow, 1);
                         } else {
-                            func_00279890(work->cursorRow, work->cursorColumn);
+                            brpParamSetCursor(work->cursorRow, work->cursorColumn);
                         }
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0);
                     }
@@ -466,24 +466,24 @@ void brpSeqUpdate(void)
                     case 0:
                         nmMesWindowCloseCurrent(1);
                         if ((~work->persona->flags & 8) != 0) {
-                            work->evolvePersonaId = func_001fb560(work->personaId);
+                            work->evolvePersonaId = brDataChooseShiftPersona(work->personaId);
                             work->rewardKind = BRPSEQ_REWARD_EVOLVE;
                             work->flags |= BRPSEQ_FLAG_EVOLVE_PENDING;
                             printf("shift %d\n", work->evolvePersonaId);
-                            func_0024a7f0();
+                            brpBirthCreate();
                             work->flags |= BRPSEQ_FLAG_BIRTH_SCENE;
-                            func_0024ab10(work->evolvePersonaId);
+                            brpBirthStartPersona(work->evolvePersonaId);
                             H_Fade_FadeOut();
                             H_Fade_SetType(2);
                             work->birthStep = 3;
                         } else {
-                            work->giftItemId = func_001fba70(work->personaId) & 0xffff;
+                            work->giftItemId = brDataRollGiftItem(work->personaId) & 0xffff;
                             work->rewardKind = BRPSEQ_REWARD_GIFT;
                             work->flags |= BRPSEQ_FLAG_GIFT_PENDING;
                             printf("get item %d\n", work->giftItemId);
-                            func_0024a7f0();
+                            brpBirthCreate();
                             work->flags |= BRPSEQ_FLAG_BIRTH_SCENE;
-                            brpBirth0024abd0();
+                            brpBirthStartSuitCard();
                             H_Fade_FadeOut();
                             H_Fade_SetType(2);
                             work->birthStep = 3;
@@ -509,9 +509,9 @@ void brpSeqUpdate(void)
                 }
                 break;
             case 3:
-                if (brpBirth0024ac40() == 0 && H_Fade_IsFadeOutDone() != 0) {
+                if (brpBirthIsLoading() == 0 && H_Fade_IsFadeOutDone() != 0) {
                     brpPersonaSetStateBit10();
-                    func_002798f0();
+                    brpParamHide();
                     brLvpnlDisableDrawing();
                     func_0024a870();
                     work->birthStep = 4;
@@ -519,7 +519,7 @@ void brpSeqUpdate(void)
                 break;
             case 4:
                 if (brpBirth0024b9e0() == 0) {
-                    nmMesWindowOpenCurrent((void*)brRes002347e0());
+                    nmMesWindowOpenCurrent((void*)brResGetData());
                     switch (work->rewardKind) {
                     case BRPSEQ_REWARD_EVOLVE:
                         nmMesWindowSetCurrentString(0, datPersonaGetRow(work->personaId));
@@ -556,9 +556,9 @@ void brpSeqUpdate(void)
                 break;
             case 5:
                 if (brpBirth0024b9e0() == 0) {
-                    func_0024ac90();
+                    brpBirthDestroy();
                     work->flags &= ~BRPSEQ_FLAG_BIRTH_SCENE;
-                    func_002798f0();
+                    brpParamHide();
                     brpPersonaSetStateBit8();
                     brLvpnlEnableDrawing();
                     work->birthStep = 6;
@@ -615,7 +615,7 @@ void brpSeqUpdate(void)
             break;
         }
         if ((work->flags & BRPSEQ_FLAG_BIRTH_SCENE) != 0) {
-            func_0024adf0();
+            brpBirthUpdate();
         }
     }
 }
@@ -634,7 +634,7 @@ void brpSeqDrawBirthScene(void)
 {
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     if ((gBrpSeqWork->flags & BRPSEQ_FLAG_BIRTH_SCENE) != 0) {
-        func_0024b8a0();
+        brpBirthDraw();
     }
 }
 
@@ -768,7 +768,7 @@ void brpSeqStartSkillLearn(void)
 
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
-    func_00279750();
+    brpParamStartSkillTimer();
     sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 8, 2);
     work->skillStep = 0;
     work->state = BRPSEQ_STATE_SKILL_LEARN;
@@ -907,15 +907,15 @@ void brpSeqFinishSkillLearn(void)
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
     work->unlockedSkillCursor += 1;
-    func_00279120();
-    func_002792c0();
+    brpParamReleaseSkillTexts();
+    brpParamReleaseLabel();
     brpSeqUpdateParamPanel();
-    func_00279840();
+    brpParamDisableSkillCursor();
     if (work->unlockedSkillCursor < work->pendingSkillCount)
     {
         K_ASSERT(gBrpSeqWork != NULL, 0xb0);
         work = gBrpSeqWork;
-        func_00279750();
+        brpParamStartSkillTimer();
         sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 8, 2);
         work->skillStep = 0;
         work->state = BRPSEQ_STATE_SKILL_LEARN;
@@ -1286,11 +1286,11 @@ void brpSeqUpdateParamPanel(void)
     for (i = 0; i < work->initialSkillCount; i++)
     {
         u16 *skill = &work->initialSkills[i];
-        func_002791b0(*skill);
+        brpParamAddSkillText(*skill);
     }
     if (brpSeqHasUpcomingSkill() != 0)
     {
-        func_00279330(brpSeqGetUpcomingSkillId());
+        brpParamSetLabel(brpSeqGetUpcomingSkillId());
         brpParamSetUnlockedSkillLevel(brpSeqGetUpcomingSkillLevel());
     }
     brpParamSetUnlockedSkillIndex((u32)brpSeqCountFurtherUpcomingSkills());
@@ -1561,7 +1561,7 @@ void brpCreatePersonaGrowTasks(void)
     brResInit(&work->res);
     brLvpnlInit(&work->lvpnl);
     brpPersonaInit(&work->persona);
-    func_00276d10(&work->brpParam);
+    brpParamInit(&work->brpParam);
     work->growTask = kwlnTaskCreateWithAutoPriority(NULL, 10, "persona grow",
                                        brpRootUpdatePersonaGrowTask, NULL, NULL);
     work->growDrawTask = kwlnTaskInitEx("persona grow draw", 0x18ab,

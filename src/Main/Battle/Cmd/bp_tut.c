@@ -13,7 +13,7 @@
 
 
 /* Recovered battle-misc support prelude */
-void FUN_00251a20(void);
+void bpTutClose(void);
 
 u32 H_Maestro_IsCutInLoaded(KwlnTask* task);
 u32 nmMesWindowCloseCurrent(s32 param_1);
@@ -59,8 +59,8 @@ void bpTutShutdown(void)
 }
 
 /* Per-flip update of the battle tutorial (message window + movie).
- * While flags & 1 steps the tutorial phases: waits for bpRes0021c860, opens the tutorial message window and the movie
- * (H_Maestro_IsCutInLoaded/H_Maestro_StartCutIn task), advances on pad input, closes with FUN_00251A20. */
+ * While flags & 1 steps the tutorial phases: waits for bpResIsTutorialArchiveLoading, opens the tutorial message window and the movie
+ * (H_Maestro_IsCutInLoaded/H_Maestro_StartCutIn task), advances on pad input, closes with bpTutClose. */
 // FUN_002510D0
 void bpTutUpdate(void)
 {
@@ -78,9 +78,9 @@ void bpTutUpdate(void)
     if ((~work->flags & 1) == 0) {
         switch (work->phase) {
         case 0:
-            if ((bpRes0021c860() == 0) &&
+            if ((bpResIsTutorialArchiveLoading() == 0) &&
                 (H_Maestro_IsCutInLoaded(work->task) != 0)) {
-                nmMesWindowOpenCurrent(func_0021c8b0(0));
+                nmMesWindowOpenCurrent(bpResGetTutorialBuffer(0));
                 H_Maestro_StartCutIn(work->task);
                 switch (work->type) {
                 case 0:
@@ -269,7 +269,7 @@ void bpTutUpdate(void)
             case 4:
                 result = kwlnTaskExists(work->task);
                 if (result == 0) {
-                    fclMiscCreatePopupWindow(func_0021c8b0(1));
+                    fclMiscCreatePopupWindow(bpResGetTutorialBuffer(1));
                     fclMiscShowMessage(0);
                     work->step = 5;
                 }
@@ -280,7 +280,7 @@ void bpTutUpdate(void)
                 if (nmMesWindowCurrentOpenState() == 0) {
                     nmMesWindowCloseCurrent(1);
                     fclDestroyMessage();
-                    nmMesWindowOpenCurrent(func_0021c8b0(0));
+                    nmMesWindowOpenCurrent(bpResGetTutorialBuffer(0));
                     nmMesWindowRequestCurrentMessage(8);
                     nmMesWindowQueueCurrentChoice(9);
                     nmMesWindowSetCurrentDefaultChoice(0);
@@ -302,7 +302,7 @@ void bpTutUpdate(void)
 
             case 7:
                 if (kwlnTaskExists(work->task) == 0) {
-                    FUN_00251a20();
+                    bpTutClose();
                     work->flags &= ~1;
                 }
                 break;
@@ -312,13 +312,14 @@ void bpTutUpdate(void)
     }
 }
 
-/* Start the battle tutorial of the given mode (0..3).
- * Sets the tutorial-seen flag 0x1307..0x130a by mode 0..3, bpResRequestTutorialArchive and starts the movie task
- * (H_Maestro_CreateCutInPlayerTask). */
+/* Mark the tutorial of the given mode (0..3) as seen (FLG_BATTLE_TUTORIAL_1..4_SEEN), request the tutorial archive
+ * (bpResRequestTutorialArchive) and start a stream task (H_Maestro_CreateCutInPlayerTask with dimensions {4, 4, 2, 0}); sets phase 0,
+ * flags |= 1 and the type. */
+// Provisional name: never ran; the 'movie' task it starts (0x00110f80) and the module's tutorial role are read from the seen flags FLG_BATTLE_TUTORIAL_1..4_SEEN and bp_tutorial.bin only
 // FUN_002518B0
 
 
-void func_002518b0(s32 mode)
+void bpTutStart(s32 mode)
 {
     BpTutWork* work;
     MaestroStreamDimensions dimensions;
@@ -352,10 +353,11 @@ void func_002518b0(s32 mode)
     work->type = mode;
 }
 
+// Provisional name: never ran; returns flags & 1 behind the module assert; bcmUpdate state 10 waits on it
 // FUN_002519D0
 
 
-u32 FUN_002519d0(void)
+u32 bpTutIsActive(void)
 
 
 
@@ -371,11 +373,12 @@ u32 FUN_002519d0(void)
 }
 
 /* Close the tutorial message window and free its buffers.
- * Asserts gBpTutWork, closes the message window (fclDestroyMessage) and frees the tutorial buffers (bpRes0021c930). */
+ * Asserts gBpTutWork, closes the message window (fclDestroyMessage) and frees the tutorial buffers (bpResFreeTutorialBuffers). */
+// Provisional name: never ran; closes the message window and frees the tutorial buffers
 // FUN_00251A20
 
 
-void FUN_00251a20(void)
+void bpTutClose(void)
 
 
 
@@ -388,7 +391,7 @@ void FUN_00251a20(void)
 
   fclDestroyMessage();
 
-  bpRes0021c930();
+  bpResFreeTutorialBuffers();
 
   return;
 
